@@ -14,6 +14,12 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
   - Import / parse: `godot --headless --path . --import`
   - Run briefly: `godot --headless --path . --quit-after 5`
   - Re-apply settings: `godot --headless --path . --script res://tools/apply_project_settings.gd`
+  - Movement smoke test: `godot --headless --path . --script res://tests/movement_smoke_test.gd` (must print PASS)
+
+## Current prototype content
+- Player: `game/player/player.tscn` (temporary "Female Adventurer" sprite, 6 facings, 48×64 frames, origin at feet).
+- Temporary world: `game/world/test_map.tscn`, built by `tools/build_prototype_scenes.gd` from generated 16×16 placeholder tiles (`tools/gen_placeholder_tiles.py`). Re-running the build script overwrites the scenes; after hand-editing them in the editor, don't re-run it.
+- Tile size for now: 16×16.
 
 ## Conventions
 - Static typing everywhere (`var hp: int`, `func f(x: float) -> void`). Untyped declarations warn.

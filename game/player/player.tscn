@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/player/player.gd" id="1_8soms"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/adventurer/adventurer_shadow.png" id="2_a4w0n"]
+[ext_resource type="SpriteFrames" path="res://game/player/adventurer_frames.tres" id="3_5fytw"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4ste8"]
+size = Vector2(10, 5)
+
+[node name="Player" type="CharacterBody2D" unique_id=139834710]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1_8soms")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=884960385]
+texture = ExtResource("2_a4w0n")
+offset = Vector2(0, -11)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1477321686]
+sprite_frames = ExtResource("3_5fytw")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -11)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1130698889]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_4ste8")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=924193036]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
