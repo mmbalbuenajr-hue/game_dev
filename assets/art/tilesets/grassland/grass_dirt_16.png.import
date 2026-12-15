@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://davwst1u7wet1"
-path="res://.godot/imported/adventurer_idle.png-d72b566a1f3df9f2dde81d1c7131f44b.ctex"
+uid="uid://chwoj6klerdad"
+path="res://.godot/imported/grass_dirt_16.png-08d2fc8971174c706f95f6f9e22630c4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/adventurer/adventurer_idle.png"
-dest_files=["res://.godot/imported/adventurer_idle.png-d72b566a1f3df9f2dde81d1c7131f44b.ctex"]
+source_file="res://assets/art/tilesets/grassland/grass_dirt_16.png"
+dest_files=["res://.godot/imported/grass_dirt_16.png-08d2fc8971174c706f95f6f9e22630c4.ctex"]
 
 [params]
 

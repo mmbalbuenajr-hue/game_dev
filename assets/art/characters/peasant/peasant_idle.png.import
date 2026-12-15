@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn433mp65y4xf"
-path="res://.godot/imported/adventurer_death.png-13d9c1027da3c75bbfe9ecd70fffc76d.ctex"
+uid="uid://isti1kwtg7gi"
+path="res://.godot/imported/peasant_idle.png-e649e1f90235092480f9a8bbaa44e49d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/adventurer/adventurer_death.png"
-dest_files=["res://.godot/imported/adventurer_death.png-13d9c1027da3c75bbfe9ecd70fffc76d.ctex"]
+source_file="res://assets/art/characters/peasant/peasant_idle.png"
+dest_files=["res://.godot/imported/peasant_idle.png-e649e1f90235092480f9a8bbaa44e49d.ctex"]
 
 [params]
 

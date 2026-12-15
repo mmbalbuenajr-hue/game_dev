@@ -1,16 +1,18 @@
 class_name Player
 extends CharacterBody2D
-## Top-down player: 8-way movement with acceleration/friction.
-## The sprite has 6 facings (no pure left/right), so horizontal-only input
-## keeps the up/down lean of the previous facing.
+## Top-down player: 8-way movement with acceleration/friction and 8-direction animations.
 
-const FACINGS: Array[StringName] = [&"down", &"left_down", &"left_up", &"up", &"right_up", &"right_down"]
+## Animation suffixes, indexed by direction: 0 = east, then clockwise in 45° steps (Godot's +y is down).
+const FACINGS: Array[StringName] = [
+	&"east", &"south_east", &"south", &"south_west",
+	&"west", &"north_west", &"north", &"north_east",
+]
 
 @export var max_speed: float = 90.0
 @export var acceleration: float = 900.0
 @export var friction: float = 1100.0
 
-var facing: StringName = &"down"
+var facing: StringName = &"south"
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
@@ -22,7 +24,7 @@ func _physics_process(delta: float) -> void:
 
 	if moving:
 		velocity = velocity.move_toward(input * max_speed, acceleration * delta)
-		facing = _facing_from(input)
+		facing = facing_from(input)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
@@ -38,18 +40,9 @@ func set_camera_limits(world_rect: Rect2) -> void:
 	camera.reset_smoothing()
 
 
-func _facing_from(dir: Vector2) -> StringName:
-	const EPS := 0.01
-	if absf(dir.x) < EPS:
-		return &"up" if dir.y < 0.0 else &"down"
-	var side := "left" if dir.x < 0.0 else "right"
-	if dir.y < -EPS:
-		return StringName(side + "_up")
-	if dir.y > EPS:
-		return StringName(side + "_down")
-	# Pure horizontal: keep the previous vertical lean.
-	var lean := "_up" if String(facing).ends_with("up") else "_down"
-	return StringName(side + lean)
+static func facing_from(dir: Vector2) -> StringName:
+	var index := wrapi(roundi(dir.angle() / (PI / 4.0)), 0, 8)
+	return FACINGS[index]
 
 
 func _update_animation(moving: bool) -> void:

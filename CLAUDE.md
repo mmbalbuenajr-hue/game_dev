@@ -17,9 +17,14 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
   - Movement smoke test: `godot --headless --path . --script res://tests/movement_smoke_test.gd` (must print PASS)
 
 ## Current prototype content
-- Player: `game/player/player.tscn` (temporary "Female Adventurer" sprite, 6 facings, 48×64 frames, origin at feet).
-- Temporary world: `game/world/test_map.tscn`, built by `tools/build_prototype_scenes.gd` from generated 16×16 placeholder tiles (`tools/gen_placeholder_tiles.py`). Re-running the build script overwrites the scenes; after hand-editing them in the editor, don't re-run it.
-- Tile size for now: 16×16.
+- Player: `game/player/player.tscn` — PixelLab peasant (`assets/art/characters/peasant/`, see its SOURCE.md): 8 directions, 48×48 frames, walk (8 frames) + idle (4 frames), origin at feet.
+- World: `game/world/test_map.tscn` — 64×40 grassland with dirt patches, PixelLab 16×16 Wang tileset (`assets/art/tilesets/grassland/`) set up as a "Match Corners" terrain set (Grass, Dirt) for painting in the editor. Invisible `Bounds` keep the player on the map.
+- `tools/build_prototype_scenes.gd` regenerates these scenes; re-running it overwrites them, so don't re-run after hand-editing the scenes in the editor.
+- Tile size: 16×16.
+
+## PixelLab workflow
+- Generate with the PixelLab connector; the workspace cannot download from PixelLab directly. To get pixels, use `pixelart_workbench` `join`/`inspect` and cut the sheet out of the saved preview (drop the label header, key out the flat preview background #1f252c).
+- Record each asset's PixelLab id and settings in a SOURCE.md next to it, so it can be extended (new animations, outfits, chained tilesets).
 
 ## Conventions
 - Static typing everywhere (`var hp: int`, `func f(x: float) -> void`). Untyped declarations warn.
@@ -31,7 +36,7 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
 - Commit `.uid` files. Never commit `.godot/`.
 
 ## Art (PixelLab)
-Art standards are not finalized yet (tile size, sprite size, palette, directions). Ask before generating production assets. Exports go in `assets/art/<category>/`.
+Current standard: 16×16 tiles, characters ~27px tall on 48×48 frames, 8 directions, low top-down view, dark muted medieval palette (see the peasant and grassland assets). Ask before generating new production assets. Exports go in `assets/art/<category>/`.
 
 ## Git
 Work on a branch and open a PR; `main` must always import and run headless without errors.

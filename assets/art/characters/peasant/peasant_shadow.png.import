@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rhm5c5pq18v3"
-path="res://.godot/imported/adventurer_walk.png-f614c7db49bb0fe9924908f135da7b3c.ctex"
+uid="uid://drpjwdkpcx6wt"
+path="res://.godot/imported/peasant_shadow.png-a1fd7bcd273085eaa1afc29d1fedd2e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/adventurer/adventurer_walk.png"
-dest_files=["res://.godot/imported/adventurer_walk.png-f614c7db49bb0fe9924908f135da7b3c.ctex"]
+source_file="res://assets/art/characters/peasant/peasant_shadow.png"
+dest_files=["res://.godot/imported/peasant_shadow.png-a1fd7bcd273085eaa1afc29d1fedd2e6.ctex"]
 
 [params]
 

@@ -1,37 +1,40 @@
 extends SceneTree
-## Builds the movement-prototype resources and scenes:
-##   game/player/adventurer_frames.tres, game/player/player.tscn,
-##   game/world/placeholder_tileset.tres, game/world/test_map.tscn, game/main/main.tscn
+## Builds the prototype's resources and scenes from the PixelLab art:
+##   game/player/peasant_frames.tres, game/player/player.tscn,
+##   game/world/grassland_tileset.tres, game/world/test_map.tscn, game/main/main.tscn
 ## Run after importing art:
-##   python3 tools/gen_placeholder_tiles.py
 ##   godot --headless --path . --import
 ##   godot --headless --path . --script res://tools/build_prototype_scenes.gd
 ## Scenes are normal Godot scenes afterwards; edit them in the editor freely
 ## (re-running this script overwrites them).
 
-const FRAME := Vector2i(48, 64)
-const FEET_OFFSET := Vector2(0, -11)
-const DIRS: Array[String] = ["down", "left_down", "left_up", "up", "right_up", "right_down"]
-const ART := "res://assets/art/characters/adventurer/"
+const ART := "res://assets/art/characters/peasant/"
+const FRAME := Vector2i(48, 48)
+const FEET_OFFSET := Vector2(0, -12) # feet sit at y=36 in a 48px frame
+## Row order of the PixelLab sheets (peasant_idle.png, peasant_walk.png).
+const SHEET_ROWS: Array[String] = [
+	"south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west",
+]
+const ANIMS := [["idle", "peasant_idle.png", 6.0], ["walk", "peasant_walk.png", 10.0]]
 
+const TILESET_IMAGE := "res://assets/art/tilesets/grassland/grass_dirt_16.png"
 const T := 16
 const MAP_W := 64
 const MAP_H := 40
-
-# Atlas columns (must match tools/gen_placeholder_tiles.py)
-const GRASS_A := Vector2i(0, 0)
-const GRASS_B := Vector2i(1, 0)
-const GRASS_TUFT := Vector2i(2, 0)
-const DIRT := Vector2i(3, 0)
-const STONE := Vector2i(4, 0)
-const STONE_CRACKED := Vector2i(5, 0)
-const WATER := Vector2i(6, 0)
-const WALL_TOP := Vector2i(7, 0)
-const WALL_FACE := Vector2i(8, 0)
-const ROCK := Vector2i(9, 0)
-const BUSH := Vector2i(10, 0)
-const STUMP := Vector2i(11, 0)
-const TILE_COUNT := 12
+const GRASS := 0 # terrain ids in terrain set 0
+const DIRT := 1
+## Wang tiles by corners NW, NE, SW, SE (G = grass, D = dirt), from PixelLab's metadata.
+const WANG := {
+	"GGDG": Vector2i(0, 0), "GDGD": Vector2i(1, 0), "DGDD": Vector2i(2, 0), "GGDD": Vector2i(3, 0),
+	"DGGD": Vector2i(0, 1), "GDDD": Vector2i(1, 1), "DDDD": Vector2i(2, 1), "DDDG": Vector2i(3, 1),
+	"GDGG": Vector2i(0, 2), "DDGG": Vector2i(1, 2), "DDGD": Vector2i(2, 2), "DGDG": Vector2i(3, 2),
+	"GGGG": Vector2i(0, 3), "GGGD": Vector2i(1, 3), "GDDG": Vector2i(2, 3), "DGGG": Vector2i(3, 3),
+}
+## Full grass and full dirt tiles also get flipped/rotated copies so big areas don't repeat visibly.
+const VARIANT_FLAGS := [
+	[false, false, false], [true, false, false], [false, true, false], [true, true, false],
+	[false, false, true], [true, false, true], [false, true, true], [true, true, true],
+]
 
 const LAYER_WORLD := 1 << 0
 const LAYER_PLAYER := 1 << 1
@@ -42,10 +45,10 @@ var rng := RandomNumberGenerator.new()
 func _init() -> void:
 	rng.seed = 2026
 	var frames := _build_frames()
-	_save(frames, "res://game/player/adventurer_frames.tres")
+	_save(frames, "res://game/player/peasant_frames.tres")
 	_save_scene(_build_player(frames), "res://game/player/player.tscn")
 	var tileset := _build_tileset()
-	_save(tileset, "res://game/world/placeholder_tileset.tres")
+	_save(tileset, "res://game/world/grassland_tileset.tres")
 	_save_scene(_build_test_map(tileset), "res://game/world/test_map.tscn")
 	_save_scene(_build_main(), "res://game/main/main.tscn")
 	quit()
@@ -56,15 +59,15 @@ func _init() -> void:
 func _build_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
-	var anims := [["idle", "adventurer_idle.png", 8.0], ["walk", "adventurer_walk.png", 12.0]]
-	for a: Array in anims:
+	for a: Array in ANIMS:
 		var tex := load(ART + String(a[1])) as Texture2D
-		for row in DIRS.size():
-			var anim_name := StringName("%s_%s" % [a[0], DIRS[row]])
+		var columns := tex.get_width() / FRAME.x
+		for row in SHEET_ROWS.size():
+			var anim_name := StringName("%s_%s" % [a[0], SHEET_ROWS[row]])
 			frames.add_animation(anim_name)
 			frames.set_animation_speed(anim_name, float(a[2]))
 			frames.set_animation_loop(anim_name, true)
-			for col in 8:
+			for col in columns:
 				var at := AtlasTexture.new()
 				at.atlas = tex
 				at.region = Rect2(col * FRAME.x, row * FRAME.y, FRAME.x, FRAME.y)
@@ -82,15 +85,15 @@ func _build_player(frames: SpriteFrames) -> Node:
 
 	var shadow := Sprite2D.new()
 	shadow.name = "Shadow"
-	shadow.texture = load(ART + "adventurer_shadow.png")
+	shadow.texture = load(ART + "peasant_shadow.png")
 	shadow.offset = FEET_OFFSET
 	_add(player, shadow, player)
 
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite"
 	sprite.sprite_frames = frames
-	sprite.animation = &"idle_down"
-	sprite.autoplay = "idle_down"
+	sprite.animation = &"idle_south"
+	sprite.autoplay = "idle_south"
 	sprite.offset = FEET_OFFSET
 	_add(player, sprite, player)
 
@@ -115,31 +118,42 @@ func _build_player(frames: SpriteFrames) -> Node:
 func _build_tileset() -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(T, T)
-	ts.add_physics_layer()
-	ts.set_physics_layer_collision_layer(0, LAYER_WORLD)
-	ts.set_physics_layer_collision_mask(0, 0)
+	ts.add_terrain_set()
+	ts.set_terrain_set_mode(0, TileSet.TERRAIN_MODE_MATCH_CORNERS)
+	ts.add_terrain(0)
+	ts.set_terrain_name(0, GRASS, "Grass")
+	ts.set_terrain_color(0, GRASS, Color(0.55, 0.6, 0.3))
+	ts.add_terrain(0)
+	ts.set_terrain_name(0, DIRT, "Dirt")
+	ts.set_terrain_color(0, DIRT, Color(0.45, 0.35, 0.25))
 
 	var src := TileSetAtlasSource.new()
-	src.texture = load("res://assets/art/tilesets/placeholder/placeholder_tiles.png")
+	src.texture = load(TILESET_IMAGE)
 	src.texture_region_size = Vector2i(T, T)
 	ts.add_source(src, 0)
-	for i in TILE_COUNT:
-		src.create_tile(Vector2i(i, 0))
-
-	var full := PackedVector2Array([Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)])
-	var base := PackedVector2Array([Vector2(-5, 0), Vector2(5, 0), Vector2(5, 6), Vector2(-5, 6)])
-	for c: Vector2i in [WATER, WALL_TOP, WALL_FACE]:
-		_collide(src, c, full, 8)
-	for c: Vector2i in [ROCK, BUSH, STUMP]:
-		_collide(src, c, base, 5)
+	for key: String in WANG:
+		var coords: Vector2i = WANG[key]
+		src.create_tile(coords)
+		_set_corners(src.get_tile_data(coords, 0), key)
+		if key == "GGGG" or key == "DDDD":
+			for i in range(1, VARIANT_FLAGS.size()):
+				var alt := src.create_alternative_tile(coords)
+				var data := src.get_tile_data(coords, alt)
+				data.flip_h = VARIANT_FLAGS[i][0]
+				data.flip_v = VARIANT_FLAGS[i][1]
+				data.transpose = VARIANT_FLAGS[i][2]
+				_set_corners(data, key)
 	return ts
 
 
-func _collide(src: TileSetAtlasSource, coords: Vector2i, poly: PackedVector2Array, y_origin: int) -> void:
-	var data := src.get_tile_data(coords, 0)
-	data.add_collision_polygon(0)
-	data.set_collision_polygon_points(0, 0, poly)
-	data.y_sort_origin = y_origin
+func _set_corners(data: TileData, key: String) -> void:
+	var t := func(c: String) -> int: return GRASS if c == "G" else DIRT
+	data.terrain_set = 0
+	data.terrain = GRASS if key.count("G") >= 2 else DIRT
+	data.set_terrain_peering_bit(TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER, t.call(key[0]))
+	data.set_terrain_peering_bit(TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER, t.call(key[1]))
+	data.set_terrain_peering_bit(TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER, t.call(key[2]))
+	data.set_terrain_peering_bit(TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER, t.call(key[3]))
 
 
 # ---------------------------------------------------------------- map
@@ -159,104 +173,67 @@ func _build_test_map(ts: TileSet) -> Node:
 	entities.y_sort_enabled = true
 	_add(root, entities, root)
 
-	var obstacles := TileMapLayer.new()
-	obstacles.name = "Obstacles"
-	obstacles.tile_set = ts
-	obstacles.y_sort_enabled = true
-	_add(entities, obstacles, root)
+	# Corner grid: true = grass. Mostly grass with patches of bare dirt.
+	var noise := FastNoiseLite.new()
+	noise.seed = 2026
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.07
+	noise.fractal_octaves = 3
+	var spawn := Vector2i(12, 20)
+	var grass: Array[PackedByteArray] = []
+	for y in MAP_H + 1:
+		var row := PackedByteArray()
+		row.resize(MAP_W + 1)
+		for x in MAP_W + 1:
+			var dirt := noise.get_noise_2d(x, y) > 0.36
+			if Vector2(x, y).distance_to(Vector2(spawn)) < 5.0:
+				dirt = false
+			row[x] = 0 if dirt else 1
+		grass.append(row)
 
-	var reserved := {} # cells kept clear of scattered props
-	var spawn := Vector2i(8, 20)
-
-	# Grass everywhere
 	for y in MAP_H:
 		for x in MAP_W:
-			var r := rng.randf()
-			var g := GRASS_A if r < 0.6 else (GRASS_B if r < 0.9 else GRASS_TUFT)
-			ground.set_cell(Vector2i(x, y), 0, g)
+			var key := ""
+			for c: Vector2i in [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x, y + 1), Vector2i(x + 1, y + 1)]:
+				key += "G" if grass[c.y][c.x] == 1 else "D"
+			var alt := 0
+			if key == "GGGG" or key == "DDDD":
+				alt = rng.randi_range(0, VARIANT_FLAGS.size() - 1)
+			ground.set_cell(Vector2i(x, y), 0, WANG[key], alt)
 
-	# Winding dirt path west -> east, with a branch north into the ruins
-	for x in range(1, MAP_W - 1):
-		var cy := 20 + int(round(sin(x * 0.18) * 3.0))
-		for dy in range(-1, 1):
-			_paint(ground, Vector2i(x, cy + dy), DIRT, reserved)
-	for y in range(15, 22):
-		for dx in range(-1, 1):
-			_paint(ground, Vector2i(44 + dx, y), DIRT, reserved)
-
-	# Pond south of the path
-	var pond_c := Vector2(24, 30)
-	for y in range(24, 37):
-		for x in range(16, 33):
-			var d := Vector2((x - pond_c.x) / 7.5, (y - pond_c.y) / 4.5)
-			if d.length() < 1.0 + rng.randf_range(-0.08, 0.08):
-				_paint(ground, Vector2i(x, y), WATER, reserved)
-	_reserve_ring(reserved, Rect2i(15, 23, 19, 15))
-
-	# Ruined courtyard in the north-east
-	var ruin := Rect2i(36, 4, 17, 12) # x 36..52, y 4..15
-	for y in range(ruin.position.y, ruin.end.y):
-		for x in range(ruin.position.x, ruin.end.x):
-			_paint(ground, Vector2i(x, y), STONE_CRACKED if rng.randf() < 0.25 else STONE, reserved)
-	var gaps := [Vector2i(43, 15), Vector2i(44, 15), Vector2i(36, 9), Vector2i(52, 7), Vector2i(48, 4)]
-	for x in range(ruin.position.x, ruin.end.x):
-		_wall(obstacles, Vector2i(x, ruin.position.y), WALL_TOP, gaps)
-		_wall(obstacles, Vector2i(x, ruin.position.y + 1), WALL_FACE, gaps + [Vector2i(48, 5)])
-		_wall(obstacles, Vector2i(x, ruin.end.y - 1), WALL_FACE, gaps)
-	for y in range(ruin.position.y, ruin.end.y - 1):
-		_wall(obstacles, Vector2i(ruin.position.x, y), WALL_TOP, gaps)
-		_wall(obstacles, Vector2i(ruin.end.x - 1, y), WALL_TOP, gaps)
-	# A broken pillar row inside the courtyard
-	for x in [40, 44, 48]:
-		obstacles.set_cell(Vector2i(x, 9), 0, WALL_TOP)
-		obstacles.set_cell(Vector2i(x, 10), 0, WALL_FACE)
-	for y in range(ruin.position.y - 1, ruin.end.y + 1):
-		for x in range(ruin.position.x - 1, ruin.end.x + 1):
-			reserved[Vector2i(x, y)] = true
-
-	# Map border: wall face on top, wall tops elsewhere
-	for x in MAP_W:
-		obstacles.set_cell(Vector2i(x, 0), 0, WALL_TOP)
-		obstacles.set_cell(Vector2i(x, 1), 0, WALL_FACE)
-		obstacles.set_cell(Vector2i(x, MAP_H - 1), 0, WALL_FACE)
-	for y in MAP_H - 1:
-		obstacles.set_cell(Vector2i(0, y), 0, WALL_TOP)
-		obstacles.set_cell(Vector2i(MAP_W - 1, y), 0, WALL_TOP)
-
-	# Keep the spawn area clear
-	for y in range(spawn.y - 3, spawn.y + 4):
-		for x in range(spawn.x - 3, spawn.x + 4):
-			reserved[Vector2i(x, y)] = true
-
-	# Scatter props on open grass
-	for y in range(3, MAP_H - 2):
-		for x in range(2, MAP_W - 2):
-			var c := Vector2i(x, y)
-			if reserved.has(c) or rng.randf() > 0.06:
-				continue
-			var r := rng.randf()
-			obstacles.set_cell(c, 0, ROCK if r < 0.4 else (BUSH if r < 0.8 else STUMP))
+	_add(root, _build_bounds(), root)
 
 	var player := (load("res://game/player/player.tscn") as PackedScene).instantiate() as Node2D
-	player.position = Vector2(spawn * T) + Vector2(T / 2.0, T / 2.0)
+	player.position = Vector2(spawn * T)
 	_add(entities, player, root)
 	return root
 
 
-func _paint(layer: TileMapLayer, c: Vector2i, tile: Vector2i, reserved: Dictionary) -> void:
-	layer.set_cell(c, 0, tile)
-	reserved[c] = true
-
-
-func _wall(layer: TileMapLayer, c: Vector2i, tile: Vector2i, gaps: Array) -> void:
-	if not gaps.has(c):
-		layer.set_cell(c, 0, tile)
-
-
-func _reserve_ring(reserved: Dictionary, r: Rect2i) -> void:
-	for y in range(r.position.y, r.end.y):
-		for x in range(r.position.x, r.end.x):
-			reserved[Vector2i(x, y)] = true
+## Invisible walls just outside the map edge.
+func _build_bounds() -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.name = "Bounds"
+	body.collision_layer = LAYER_WORLD
+	body.collision_mask = 0
+	var w := float(MAP_W * T)
+	var h := float(MAP_H * T)
+	var thick := 32.0
+	var rects := [
+		Rect2(-thick, -thick, w + thick * 2, thick), # top
+		Rect2(-thick, h, w + thick * 2, thick), # bottom
+		Rect2(-thick, 0, thick, h), # left
+		Rect2(w, 0, thick, h), # right
+	]
+	for i in rects.size():
+		var r: Rect2 = rects[i]
+		var shape := RectangleShape2D.new()
+		shape.size = r.size
+		var col := CollisionShape2D.new()
+		col.name = "Edge%d" % i
+		col.shape = shape
+		col.position = r.get_center()
+		body.add_child(col)
+	return body
 
 
 # ---------------------------------------------------------------- main
@@ -275,6 +252,16 @@ func _build_main() -> Node:
 func _add(parent: Node, child: Node, owner_node: Node) -> void:
 	parent.add_child(child)
 	child.owner = owner_node
+	# Children created in code (not from a scene file) belong to the saved scene too.
+	if child.scene_file_path.is_empty():
+		for c in child.get_children():
+			_own(c, owner_node)
+
+
+func _own(node: Node, owner_node: Node) -> void:
+	node.owner = owner_node
+	for c in node.get_children():
+		_own(c, owner_node)
 
 
 func _save(res: Resource, path: String) -> void:

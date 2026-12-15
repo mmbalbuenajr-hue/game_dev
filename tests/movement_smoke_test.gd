@@ -23,29 +23,29 @@ func _run() -> void:
 	player = main.get_node("TestMap/Entities/Player") as Player
 	await create_timer(0.3).timeout
 	await _shot("01_idle")
-	_check(player.sprite.animation == &"idle_down", "starts idle_down (got %s)" % player.sprite.animation)
+	_check(player.sprite.animation == &"idle_south", "starts idle_south (got %s)" % player.sprite.animation)
 
 	var p0 := player.global_position
 	await _hold([&"move_right"], 0.6)
 	_check(player.global_position.x - p0.x > 30.0, "D moves right (dx=%.1f)" % (player.global_position.x - p0.x))
-	_check(player.sprite.animation == &"walk_right_down", "walking right plays walk_right_down (got %s)" % player.sprite.animation)
+	_check(player.sprite.animation == &"walk_east", "walking right plays walk_east (got %s)" % player.sprite.animation)
 	await _shot("02_walk_right")
 	_release_all()
 	await create_timer(0.4).timeout
 	_check(player.velocity.length() < 1.0, "stops when keys released")
-	_check(player.sprite.animation == &"idle_right_down", "idles facing right_down (got %s)" % player.sprite.animation)
+	_check(player.sprite.animation == &"idle_east", "idles facing east (got %s)" % player.sprite.animation)
 
 	var p1 := player.global_position
 	await _hold([&"move_up", &"move_left"], 0.5)
 	_check(player.global_position.x < p1.x and player.global_position.y < p1.y, "W+A moves up-left")
-	_check(player.sprite.animation == &"walk_left_up", "up-left plays walk_left_up (got %s)" % player.sprite.animation)
+	_check(player.sprite.animation == &"walk_north_west", "up-left plays walk_north_west (got %s)" % player.sprite.animation)
 	await _hold([&"move_left"], 0.2)
-	_check(player.sprite.animation == &"walk_left_up", "pure left keeps the up lean (got %s)" % player.sprite.animation)
+	_check(player.sprite.animation == &"walk_west", "A plays walk_west (got %s)" % player.sprite.animation)
 	await _shot("03_walk_left_up")
 	_release_all()
 
 	await _hold([&"move_down"], 0.4)
-	_check(player.sprite.animation == &"walk_down", "S plays walk_down (got %s)" % player.sprite.animation)
+	_check(player.sprite.animation == &"walk_south", "S plays walk_south (got %s)" % player.sprite.animation)
 	_release_all()
 
 	var diag_start := player.global_position
@@ -54,11 +54,11 @@ func _run() -> void:
 	_check(diag_speed <= player.max_speed * 1.05, "diagonal is not faster than max speed (%.1f px/s)" % diag_speed)
 	_release_all()
 
-	# Collision: west border wall occupies x 0..16
-	player.global_position = Vector2(40, 20 * 16 + 8)
+	# Collision: invisible bounds start at the map's west edge (x = 0)
+	player.global_position = Vector2(24, 20 * 16 + 8)
 	player.velocity = Vector2.ZERO
 	await _hold([&"move_left"], 1.0)
-	_check(player.global_position.x >= 16.0 + 4.0, "border wall blocks the player (x=%.1f)" % player.global_position.x)
+	_check(player.global_position.x >= 4.0, "map edge blocks the player (x=%.1f)" % player.global_position.x)
 	_release_all()
 
 	if failures.is_empty():
