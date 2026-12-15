@@ -140,26 +140,53 @@ func _run() -> void:
 	var bonfire := map.get_node("Entities/Bonfire") as Node2D
 	_check(bonfire.global_position.distance_to(Vector2(24, 22) * 16) < 64.0, "bonfire is next to the start")
 	var clock := root.get_node("GameClock") # looked up at runtime: autoload names don't exist when test scripts compile
-	var clock_label := main.get_node("HUD/TopLeft/Clock/Row/Time") as Label
-	clock.set_time(12, 0)
+	var hud := "HUD/TopLeft/Clock/Row/"
+	var phase_label := main.get_node(hud + "Info/PhaseRow/Phase") as Label
+	var season_label := main.get_node(hud + "Info/Season") as Label
+	var day_label := main.get_node(hud + "Dial/DayNumber") as Label
+	var dial := main.get_node(hud + "Dial") as TextureRect
+	_check(is_equal_approx(clock.DAY_SECONDS, 480.0) and clock.SEGMENTS == 16, "a day is 16 segments of 30 s (8 min)")
+	_check(clock.season == &"autumn" and clock.day == 1, "the game starts on day 1 of autumn")
+	var seg_sum: int = clock.segments.x + clock.segments.y + clock.segments.z
+	_check(seg_sum == 16, "today's day/dusk/night segments add up to 16 (got %d)" % seg_sum)
+	var mid_autumn: Vector3i = clock.segments_for(&"autumn", 10)
+	var mid_winter: Vector3i = clock.segments_for(&"winter", 8)
+	_check(mid_autumn == Vector3i(8, 6, 2), "mid-autumn is 8 day / 6 dusk / 2 night (got %s)" % mid_autumn)
+	_check(mid_winter == Vector3i(5, 5, 6), "mid-winter is 5 day / 5 dusk / 6 night (got %s)" % mid_winter)
+	clock.set_phase(&"day", 60.0)
 	await process_frame
-	_check(clock_label.text == "12:00", "HUD shows the time (got %s)" % clock_label.text)
+	await process_frame
+	_check(phase_label.text == "DAY" and season_label.text == "AUTUMN" and day_label.text == "1",
+		"HUD shows day 1, autumn, day phase (got %s / %s / %s)" % [day_label.text, season_label.text, phase_label.text])
+	_check(dial.texture != null and dial.texture.get_width() == 39, "HUD dial is drawn")
 	var tint := map.get_node("DayNight") as CanvasModulate
-	await process_frame
 	var noon := tint.color.v
 	var light := bonfire.get_node("Light") as PointLight2D
 	var noon_light := light.energy
 	await _shot("05_noon")
-	clock.set_time(23, 30)
+	clock.set_phase(&"dusk", 20.0)
 	await process_frame
 	await process_frame
-	_check(tint.color.v < noon * 0.5, "night is darker than noon (%.2f vs %.2f)" % [tint.color.v, noon])
+	var dusk := tint.color.v
+	_check(phase_label.text == "DUSK", "HUD shows dusk (got %s)" % phase_label.text)
+	_check(dusk < noon * 0.9, "dusk is dimmer than day (%.2f vs %.2f)" % [dusk, noon])
+	clock.set_phase(&"night", 20.0)
+	await process_frame
+	await process_frame
+	_check(tint.color.v < dusk * 0.6, "night is darker than dusk (%.2f vs %.2f)" % [tint.color.v, dusk])
 	_check(light.energy > noon_light * 2.0, "bonfire glows brighter at night (%.2f vs %.2f)" % [light.energy, noon_light])
-	_check(clock_label.text == "23:30", "HUD follows the clock (got %s)" % clock_label.text)
+	_check(phase_label.text == "NIGHT", "HUD shows night (got %s)" % phase_label.text)
 	await _shot("06_night")
 	var day_before: int = clock.day
-	clock.advance(60.0)
-	_check(clock.day == day_before + 1, "midnight starts a new day")
+	clock.advance(clock.DAY_SECONDS - clock.elapsed + 1.0)
+	_check(clock.day == day_before + 1 and clock.phase() == &"day", "the night ends in a new day")
+	await process_frame
+	_check(day_label.text == str(day_before + 1), "HUD day number follows (got %s)" % day_label.text)
+	var to_winter: int = 21 - clock.day
+	clock.advance(to_winter * clock.DAY_SECONDS)
+	_check(clock.season == &"winter" and clock.day_in_season == 1, "day 21 is the first day of winter (got %s, %d)" % [clock.season, clock.day_in_season])
+	await process_frame
+	_check(season_label.text == "WINTER", "HUD shows the season (got %s)" % season_label.text)
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")

@@ -17,26 +17,26 @@ size = Vector2(58, 39)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pls2v"]
 size = Vector2(22, 8)
 
-[node name="FernLarge" type="Node2D" unique_id=467976782]
+[node name="FernLarge" type="Node2D" unique_id=566036906]
 script = ExtResource("1_1ta2l")
 drop = &"fiber"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=337674188]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=682578248]
 material = SubResource("ShaderMaterial_qq1u4")
 texture = ExtResource("3_maqcv")
 centered = false
 offset = Vector2(-35, -49)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1860199457]
+[node name="HitArea" type="Area2D" parent="." unique_id=1301531452]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1701488259]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=2051589896]
 position = Vector2(0, -19.5)
 shape = SubResource("RectangleShape2D_2ect0")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=485661170]
+[node name="Reactor" type="Area2D" parent="." unique_id=333114789]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -44,6 +44,6 @@ script = ExtResource("4_0du31")
 bend = 0.32
 kick = 2.2
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=194461281]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1251017644]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_pls2v")

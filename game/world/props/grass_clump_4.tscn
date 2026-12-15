@@ -13,15 +13,15 @@ shader_parameter/rigid = 0.05
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4dyjo"]
 size = Vector2(10, 8)
 
-[node name="GrassClump4" type="Node2D" unique_id=1902372623]
+[node name="GrassClump4" type="Node2D" unique_id=1692711064]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=290618197]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1427986894]
 material = SubResource("ShaderMaterial_4v7k7")
 texture = ExtResource("2_gpdkg")
 centered = false
 offset = Vector2(-8, -10)
 
-[node name="Reactor" type="Area2D" parent="." unique_id=237525420]
+[node name="Reactor" type="Area2D" parent="." unique_id=1846648460]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -29,6 +29,6 @@ script = ExtResource("3_frhwr")
 bend = 0.45
 kick = 2.8
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=2099095606]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1675928010]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_4dyjo")

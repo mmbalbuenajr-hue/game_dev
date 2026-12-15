@@ -14,10 +14,10 @@ default_font = ExtResource("4_7q7ho")
 default_font_size = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yj2gc"]
-content_margin_left = 4.0
-content_margin_top = 2.0
-content_margin_right = 5.0
-content_margin_bottom = 2.0
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
 bg_color = Color(0.08, 0.07, 0.06, 0.78)
 border_width_left = 1
 border_width_top = 1
@@ -26,22 +26,22 @@ border_width_bottom = 1
 border_color = Color(0.33333334, 0.29803923, 0.21960784, 1)
 anti_aliasing = false
 
-[node name="Main" type="Node2D" unique_id=349079125]
+[node name="Main" type="Node2D" unique_id=697322793]
 script = ExtResource("1_2st6t")
 
-[node name="TestMap" type="Node2D" parent="." unique_id=137771465 instance=ExtResource("2_kk62w")]
+[node name="TestMap" type="Node2D" parent="." unique_id=1112531725 instance=ExtResource("2_kk62w")]
 script = ExtResource("3_xvake")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1178969012]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1917850620]
 layer = 10
 
-[node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=970323535]
+[node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=831263587]
 mouse_filter = 2
 theme = SubResource("Theme_g7cwu")
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 
-[node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=518618627]
+[node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=1414344200]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_yj2gc")
 script = ExtResource("5_els08")
@@ -49,21 +49,43 @@ sun = ExtResource("6_6idrh")
 moon = ExtResource("7_0j5er")
 horizon = ExtResource("8_2v5lu")
 
-[node name="Row" type="HBoxContainer" parent="HUD/TopLeft/Clock" unique_id=646024384]
+[node name="Row" type="HBoxContainer" parent="HUD/TopLeft/Clock" unique_id=882356829]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row" unique_id=1044779985]
+[node name="Dial" type="TextureRect" parent="HUD/TopLeft/Clock/Row" unique_id=1454020738]
+texture_filter = 1
+custom_minimum_size = Vector2(39, 39)
+layout_mode = 2
+stretch_mode = 3
+
+[node name="DayNumber" type="Label" parent="HUD/TopLeft/Clock/Row/Dial" unique_id=1986547477]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.9098039, 0.8627451, 0.7529412, 1)
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Info" type="VBoxContainer" parent="HUD/TopLeft/Clock/Row" unique_id=830336684]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Season" type="Label" parent="HUD/TopLeft/Clock/Row/Info" unique_id=1100925389]
+layout_mode = 2
+text = "AUTUMN"
+
+[node name="PhaseRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=95745731]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=1724330615]
 custom_minimum_size = Vector2(11, 11)
 layout_mode = 2
 stretch_mode = 3
 
-[node name="Day" type="Label" parent="HUD/TopLeft/Clock/Row" unique_id=90964775]
+[node name="Phase" type="Label" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=881683300]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.59607846, 0.5019608, 0.3372549, 1)
-text = "DAY 1"
-
-[node name="Time" type="Label" parent="HUD/TopLeft/Clock/Row" unique_id=1444697985]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9098039, 0.8627451, 0.7529412, 1)
-text = "08:00"
+text = "DAY"

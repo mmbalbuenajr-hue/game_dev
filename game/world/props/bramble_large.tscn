@@ -17,27 +17,27 @@ size = Vector2(51, 38)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dskn7"]
 size = Vector2(22, 8)
 
-[node name="BrambleLarge" type="Node2D" unique_id=1251299703]
+[node name="BrambleLarge" type="Node2D" unique_id=37244098]
 script = ExtResource("1_unvuq")
 drop = &"fiber"
 hits = 2
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1303562169]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1667765591]
 material = SubResource("ShaderMaterial_2h0th")
 texture = ExtResource("3_blqa4")
 centered = false
 offset = Vector2(-32, -48)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=546714543]
+[node name="HitArea" type="Area2D" parent="." unique_id=1380792244]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1558818761]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=2116397737]
 position = Vector2(0, -19)
 shape = SubResource("RectangleShape2D_ptl7l")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=2120797414]
+[node name="Reactor" type="Area2D" parent="." unique_id=1070480379]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -45,6 +45,6 @@ script = ExtResource("4_6t15p")
 bend = 0.32
 kick = 2.2
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1363238687]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=900401038]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_dskn7")

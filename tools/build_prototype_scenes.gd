@@ -397,27 +397,14 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	return root
 
 
-## Whole-world tint by time of day (the HUD and vignette live on other layers and stay unaffected).
+## Whole-world tint by Don't Starve phase (the HUD and vignette live on other layers and stay unaffected).
 func _build_day_night() -> CanvasModulate:
 	var cm := CanvasModulate.new()
 	cm.name = "DayNight"
 	cm.set_script(load("res://game/world/day_night.gd"))
-	var g := Gradient.new()
-	var night := Color(0.20, 0.22, 0.36)
-	# offsets are fractions of the day: hour / 24
-	var keys := [
-		[0.0, night], [4.5 / 24.0, night], [5.5 / 24.0, Color(0.42, 0.36, 0.48)],
-		[6.5 / 24.0, Color(0.88, 0.72, 0.62)], [8.0 / 24.0, Color(1, 1, 1)],
-		[17.0 / 24.0, Color(1, 1, 1)], [18.2 / 24.0, Color(1.0, 0.78, 0.58)],
-		[19.2 / 24.0, Color(0.55, 0.40, 0.48)], [20.2 / 24.0, night], [1.0, night],
-	]
-	g.set_offset(0, keys[0][0])
-	g.set_color(0, keys[0][1])
-	g.set_offset(1, keys[-1][0])
-	g.set_color(1, keys[-1][1])
-	for i in range(1, keys.size() - 1):
-		g.add_point(keys[i][0], keys[i][1])
-	cm.set("tint", g)
+	cm.set("day_color", Color(1, 1, 1))
+	cm.set("dusk_color", Color(0.80, 0.58, 0.50))
+	cm.set("night_color", Color(0.20, 0.22, 0.36))
 	return cm
 
 
@@ -846,7 +833,7 @@ func _build_main() -> Node:
 	return root
 
 
-## Top-left clock: [icon] DAY n  HH:MM, in the Silkscreen pixel font.
+## Top-left Don't Starve-style clock: segmented dial with the day number, then season and phase.
 func _build_hud() -> CanvasLayer:
 	var layer := CanvasLayer.new()
 	layer.name = "HUD"
@@ -873,10 +860,10 @@ func _build_hud() -> CanvasLayer:
 	box.bg_color = Color(0.08, 0.07, 0.06, 0.78)
 	box.border_color = Color("554c38")
 	box.set_border_width_all(1)
-	box.content_margin_left = 4
-	box.content_margin_right = 5
-	box.content_margin_top = 2
-	box.content_margin_bottom = 2
+	box.content_margin_left = 3
+	box.content_margin_right = 6
+	box.content_margin_top = 3
+	box.content_margin_bottom = 3
 	box.anti_aliasing = false
 	panel.add_theme_stylebox_override("panel", box)
 	margin.add_child(panel)
@@ -885,21 +872,44 @@ func _build_hud() -> CanvasLayer:
 	row.name = "Row"
 	row.add_theme_constant_override("separation", 5)
 	panel.add_child(row)
+
+	var dial := TextureRect.new()
+	dial.name = "Dial"
+	dial.custom_minimum_size = Vector2(39, 39)
+	dial.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	dial.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	row.add_child(dial)
+	var day_num := Label.new()
+	day_num.name = "DayNumber"
+	day_num.text = "1"
+	day_num.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	day_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	day_num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	day_num.add_theme_color_override("font_color", Color("e8dcc0"))
+	dial.add_child(day_num)
+
+	var info := VBoxContainer.new()
+	info.name = "Info"
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override("separation", 2)
+	row.add_child(info)
+	var season := Label.new()
+	season.name = "Season"
+	season.text = "AUTUMN"
+	info.add_child(season)
+	var phase_row := HBoxContainer.new()
+	phase_row.name = "PhaseRow"
+	phase_row.add_theme_constant_override("separation", 3)
+	info.add_child(phase_row)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	icon.custom_minimum_size = Vector2(11, 11)
-	row.add_child(icon)
-	var day := Label.new()
-	day.name = "Day"
-	day.text = "DAY 1"
-	day.add_theme_color_override("font_color", Color("988056"))
-	row.add_child(day)
-	var time := Label.new()
-	time.name = "Time"
-	time.text = "08:00"
-	time.add_theme_color_override("font_color", Color("e8dcc0"))
-	row.add_child(time)
+	phase_row.add_child(icon)
+	var phase := Label.new()
+	phase.name = "Phase"
+	phase.text = "DAY"
+	phase_row.add_child(phase)
 	return layer
 
 

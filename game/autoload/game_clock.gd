@@ -1,106 +1,174 @@
 extends Node
-## Global game time (autoload "GameClock"). Drives day/night now; farming, NPC schedules
-## and shops can listen to it later.
+## Global game time (autoload "GameClock"), modelled on Don't Starve:
+## - a day lasts 8 real minutes, split into 16 segments of 30 seconds;
+## - each day runs Day -> Dusk -> Night; how many segments each phase gets depends on the season;
+## - seasons: Autumn (20 days) -> Winter (15) -> Spring (20) -> Summer (15), starting in Autumn;
+## - segment counts are the mid-season values; near a season's start/end they shift gradually
+##   toward the neighbouring season's, meeting halfway on the day the season changes.
 
-signal minute_passed(minute_of_day: int)
-signal hour_passed(hour: int)
-signal day_passed(day: int)
+signal segment_passed(segment: int)
 signal phase_changed(phase: StringName)
+signal day_passed(day: int)
+signal season_changed(season: StringName)
 
-const MINUTES_PER_DAY := 24 * 60
+const SEGMENT_SECONDS := 30.0
+const SEGMENTS := 16
+const DAY_SECONDS := SEGMENT_SECONDS * SEGMENTS
+const SEASONS: Array[StringName] = [&"autumn", &"winter", &"spring", &"summer"]
+const SEASON_DAYS := {&"autumn": 20, &"winter": 15, &"spring": 20, &"summer": 15}
+## Mid-season [day, dusk, night] segments.
+const SEASON_SEGMENTS := {
+	&"autumn": [8, 6, 2], &"winter": [5, 5, 6], &"spring": [5, 8, 3], &"summer": [11, 1, 4],
+}
+## Seconds the light takes to change when a phase begins.
+const TRANSITION := 8.0
+## How dark each phase gets (0 = full daylight, 1 = pitch black without a light source).
+const PHASE_DARKNESS := Vector3(0.0, 0.5, 1.0)
 
-## Game minutes that pass per real second (2.0 = a full day every 12 real minutes).
-@export var minutes_per_second: float = 2.0
+## Real-time multiplier (1 = Don't Starve speed).
+@export var time_scale: float = 1.0
 ## Speed while the debug "time_fast" key is held.
-@export var fast_forward: float = 40.0
+@export var fast_forward: float = 30.0
 
 var day: int = 1
-## Minutes since midnight, 0..1440.
-var time: float = 8.0 * 60.0
+var season: StringName = &"autumn"
+var day_in_season: int = 1
+## Seconds since the start of the current day, 0..480.
+var elapsed: float = 0.0
+## Today's [day, dusk, night] segment counts.
+var segments: Vector3i = Vector3i(8, 6, 2)
 var paused: bool = false
 
-var _last_minute: int = -1
-var _last_hour: int = -1
+var _last_segment: int = -1
 var _last_phase: StringName = &""
+
+
+func _ready() -> void:
+	segments = segments_for(season, day_in_season)
+	_emit_changes()
 
 
 func _process(delta: float) -> void:
 	if paused:
 		return
-	var speed := minutes_per_second
+	var speed := time_scale
 	if InputMap.has_action(&"time_fast") and Input.is_action_pressed(&"time_fast"):
 		speed *= fast_forward
 	advance(delta * speed)
 
 
-## Moves time forward by game minutes (also usable for sleeping or tests).
-func advance(minutes: float) -> void:
-	time += minutes
-	while time >= MINUTES_PER_DAY:
-		time -= MINUTES_PER_DAY
-		day += 1
-		day_passed.emit(day)
+## Moves time forward by real seconds (also for sleeping or tests).
+func advance(seconds: float) -> void:
+	elapsed += seconds
+	while elapsed >= DAY_SECONDS:
+		elapsed -= DAY_SECONDS
+		_next_day()
 	_emit_changes()
 
 
-func set_time(hour: int, minute: int = 0) -> void:
-	time = clampf(hour * 60.0 + minute, 0.0, MINUTES_PER_DAY - 0.01)
+## Jumps to the start of a phase today (plus an offset in seconds). For debugging and tests.
+func set_phase(phase_name: StringName, seconds_in: float = 0.0) -> void:
+	elapsed = clampf(phase_start(phase_name) + seconds_in, 0.0, DAY_SECONDS - 0.001)
 	_emit_changes()
 
 
-func hour() -> int:
-	return int(time) / 60
+## Seconds into the day at which a phase begins.
+func phase_start(phase_name: StringName) -> float:
+	match phase_name:
+		&"dusk":
+			return segments.x * SEGMENT_SECONDS
+		&"night":
+			return (segments.x + segments.y) * SEGMENT_SECONDS
+	return 0.0
 
 
-func minute() -> int:
-	return int(time) % 60
+func segment() -> int:
+	return int(elapsed / SEGMENT_SECONDS)
 
 
-## 0..1 through the day (0 = midnight).
+## 0..1 through the day (0 = dawn, the start of the Day phase).
 func day_fraction() -> float:
-	return time / MINUTES_PER_DAY
+	return elapsed / DAY_SECONDS
 
 
 func phase() -> StringName:
-	var h := time / 60.0
-	if h >= 5.0 and h < 7.0:
-		return &"dawn"
-	if h >= 7.0 and h < 18.0:
+	var s := segment()
+	if s < segments.x:
 		return &"day"
-	if h >= 18.0 and h < 20.0:
+	if s < segments.x + segments.y:
 		return &"dusk"
 	return &"night"
-
-
-## 0 in full daylight, 1 at night, easing through dawn (05-07h) and dusk (18-20h).
-func darkness() -> float:
-	var h := time / 60.0
-	if h < 5.0 or h >= 20.0:
-		return 1.0
-	if h < 7.0:
-		return 1.0 - smoothstep(5.0, 7.0, h)
-	if h < 18.0:
-		return 0.0
-	return smoothstep(18.0, 20.0, h)
 
 
 func is_night() -> bool:
 	return phase() == &"night"
 
 
-func clock_text() -> String:
-	return "%02d:%02d" % [hour(), minute()]
+## How much of each phase's light is showing right now (x = day, y = dusk, z = night),
+## easing over TRANSITION seconds after each phase begins. Sums to 1.
+func phase_weights() -> Vector3:
+	var cur := phase()
+	var prev: StringName = {&"day": &"night", &"dusk": &"day", &"night": &"dusk"}[cur]
+	var t := smoothstep(0.0, TRANSITION, elapsed - phase_start(cur))
+	return _onehot(prev).lerp(_onehot(cur), t)
+
+
+## 0 in daylight, about 0.5 at dusk, 1 at night.
+func darkness() -> float:
+	return phase_weights().dot(PHASE_DARKNESS)
+
+
+## [day, dusk, night] segments for a day of a season, blended toward the neighbouring seasons
+## near the season's edges (halfway at the change-over, pure mid-season values in the middle).
+static func segments_for(season_name: StringName, day_of_season: int) -> Vector3i:
+	var i := SEASONS.find(season_name)
+	var length: float = SEASON_DAYS[season_name]
+	var cur := _segs(season_name)
+	var pos := (day_of_season - 0.5) / length # 0..1 through the season
+	var other: Vector3
+	var t: float
+	if pos < 0.5:
+		other = _segs(SEASONS[(i - 1 + SEASONS.size()) % SEASONS.size()])
+		t = 0.5 * (1.0 - pos / 0.5)
+	else:
+		other = _segs(SEASONS[(i + 1) % SEASONS.size()])
+		t = 0.5 * ((pos - 0.5) / 0.5)
+	var mixed := cur.lerp(other, t)
+	var d := clampi(roundi(mixed.x), 1, SEGMENTS - 2)
+	var n := clampi(roundi(mixed.z), 1, SEGMENTS - d - 1)
+	return Vector3i(d, SEGMENTS - d - n, n)
+
+
+static func _segs(season_name: StringName) -> Vector3:
+	var s: Array = SEASON_SEGMENTS[season_name]
+	return Vector3(s[0], s[1], s[2])
+
+
+static func _onehot(phase_name: StringName) -> Vector3:
+	match phase_name:
+		&"dusk":
+			return Vector3(0, 1, 0)
+		&"night":
+			return Vector3(0, 0, 1)
+	return Vector3(1, 0, 0)
+
+
+func _next_day() -> void:
+	day += 1
+	day_in_season += 1
+	if day_in_season > SEASON_DAYS[season]:
+		day_in_season = 1
+		season = SEASONS[(SEASONS.find(season) + 1) % SEASONS.size()]
+		season_changed.emit(season)
+	segments = segments_for(season, day_in_season)
+	day_passed.emit(day)
 
 
 func _emit_changes() -> void:
-	var m := int(time)
-	if m != _last_minute:
-		_last_minute = m
-		minute_passed.emit(m)
-	var h := hour()
-	if h != _last_hour:
-		_last_hour = h
-		hour_passed.emit(h)
+	var s := segment()
+	if s != _last_segment:
+		_last_segment = s
+		segment_passed.emit(s)
 	var p := phase()
 	if p != _last_phase:
 		_last_phase = p

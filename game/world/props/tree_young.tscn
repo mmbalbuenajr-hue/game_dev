@@ -32,35 +32,35 @@ size = Vector2(12, 10)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_my3yt"]
 size = Vector2(56, 95)
 
-[node name="TreeYoung" type="Node2D" unique_id=205960662]
+[node name="TreeYoung" type="Node2D" unique_id=1393358153]
 script = ExtResource("1_wxoso")
 tool = &"axe"
 drop = &"wood"
 hits = 2
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1676116165]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=9743543]
 material = SubResource("ShaderMaterial_uns3f")
 texture = ExtResource("3_ccfdj")
 centered = false
 offset = Vector2(-31, -99)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=749033262]
+[node name="Body" type="StaticBody2D" parent="." unique_id=122470502]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1775966845]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1195824097]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_ksxbl")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=878447610]
+[node name="HitArea" type="Area2D" parent="." unique_id=548882407]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1138149223]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=738053124]
 position = Vector2(0, -15)
 shape = SubResource("RectangleShape2D_7lgaq")
 
-[node name="LeafBurst" type="CPUParticles2D" parent="." unique_id=1704917741]
+[node name="LeafBurst" type="CPUParticles2D" parent="." unique_id=601684734]
 position = Vector2(0, -67.6)
 emitting = false
 amount = 6
@@ -80,7 +80,7 @@ angular_velocity_max = 150.0
 color_ramp = SubResource("Gradient_i75xi")
 color_initial_ramp = SubResource("Gradient_axi2n")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=551583671]
+[node name="Reactor" type="Area2D" parent="." unique_id=1238271550]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -91,16 +91,16 @@ stiffness = 160.0
 damping = 5.0
 burst_path = NodePath("../LeafBurst")
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1119315118]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1584366401]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_jtgf8")
 
-[node name="Canopy" type="Area2D" parent="." unique_id=1821632553]
+[node name="Canopy" type="Area2D" parent="." unique_id=2116248773]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("6_lqlfy")
 
-[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1059343062]
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=782894663]
 position = Vector2(0, -49.5)
 shape = SubResource("RectangleShape2D_my3yt")
