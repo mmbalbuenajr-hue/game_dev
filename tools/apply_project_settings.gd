@@ -5,11 +5,13 @@ extends SceneTree
 
 func _init() -> void:
 	# --- Display: 640x360 base, scaled up in whole steps (2x = 720p, 3x = 1080p) ---
+	# "canvas_items" draws 2D at screen resolution: art stays crisp (Nearest) but motion,
+	# sway and the camera move in screen pixels, so they look smooth. ("viewport" = chunky steps.)
 	_put("display/window/size/viewport_width", 640)
 	_put("display/window/size/viewport_height", 360)
 	_put("display/window/size/window_width_override", 1280)
 	_put("display/window/size/window_height_override", 720)
-	_put("display/window/stretch/mode", "viewport")
+	_put("display/window/stretch/mode", "canvas_items")
 	_put("display/window/stretch/scale_mode", "integer")
 
 	# --- Rendering: Compatibility renderer, crisp pixels ---

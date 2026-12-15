@@ -1,18 +1,34 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="1_4q83x"]
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/grass_clump_7.png" id="2_ro4ka"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="1_ro4ka"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/grass_clump_7.png" id="2_awf5c"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="3_ojo3u"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_awf5c"]
-shader = ExtResource("1_4q83x")
-shader_parameter/strength = 1.0
-shader_parameter/speed = 1.6
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ghxgd"]
+shader = ExtResource("1_ro4ka")
+shader_parameter/strength = 1.5
+shader_parameter/speed = 1.3
 shader_parameter/rigid = 0.05
 
-[node name="GrassClump7" type="Node2D" unique_id=129925134]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ksdra"]
+size = Vector2(14, 8)
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1661003011]
-material = SubResource("ShaderMaterial_awf5c")
-texture = ExtResource("2_ro4ka")
+[node name="GrassClump7" type="Node2D" unique_id=1493244790]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1526938596]
+material = SubResource("ShaderMaterial_ghxgd")
+texture = ExtResource("2_awf5c")
 centered = false
 offset = Vector2(-10, -8)
+
+[node name="Reactor" type="Area2D" parent="." unique_id=893888060]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_ojo3u")
+bend = 0.45
+kick = 2.8
+
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1390380999]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_ksdra")

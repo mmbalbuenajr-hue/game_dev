@@ -212,9 +212,10 @@ func _build_prop_scenes() -> Dictionary:
 		if float(entry["sway"]) > 0.0:
 			var mat := ShaderMaterial.new()
 			mat.shader = sway_shader
-			mat.set_shader_parameter("strength", float(entry["sway"]))
+			var boost := 1.0 if kind == "tree" else 1.5
+			mat.set_shader_parameter("strength", float(entry["sway"]) * boost)
 			mat.set_shader_parameter("rigid", SWAY_RIGID[kind])
-			mat.set_shader_parameter("speed", 1.1 if kind == "tree" else 1.6)
+			mat.set_shader_parameter("speed", 0.8 if kind == "tree" else 1.3)
 			sprite.material = mat
 		_add(root, sprite, root)
 
@@ -235,6 +236,11 @@ func _build_prop_scenes() -> Dictionary:
 			area.add_child(_rect_shape("Hit", Vector2(entry["hit"][0], entry["hit"][1])))
 			_add(root, area, root)
 
+		if float(entry["sway"]) > 0.0 and kind != "camp":
+			_add_reactor(root, entry, kind)
+		if kind == "tree" or prop_name == "tent_old":
+			_add_canopy_fader(root, entry)
+
 		var path := PROP_SCENES + prop_name + ".tscn"
 		_save_scene(root, path)
 		var foot: Variant = entry["footprint"]
@@ -244,6 +250,81 @@ func _build_prop_scenes() -> Dictionary:
 			"width": int(entry["size"][0]), "base_x": int(entry["base"][0]),
 		}
 	return scenes
+
+
+## Lets plants react to the player: walk-through plants bend away and spring back; trees
+## shudder (and drop a few leaves) when the player bumps the trunk. See plant_reactor.gd.
+func _add_reactor(root: Node2D, entry: Dictionary, kind: String) -> void:
+	var area := Area2D.new()
+	area.name = "Reactor"
+	area.collision_layer = 0
+	area.collision_mask = LAYER_PLAYER
+	area.monitorable = false
+	area.set_script(load("res://game/world/plant_reactor.gd"))
+	var w := float(entry["size"][0]) - 6.0
+	var h := float(entry["size"][1])
+	if entry["footprint"] != null:
+		# Solid (trees): a ring just outside the trunk, so touching it counts as a bump.
+		area.add_child(_rect_shape("Touch", Vector2(entry["footprint"][0] + 6.0, entry["footprint"][1] + 6.0)))
+		(area.get_child(0) as CollisionShape2D).position.y += 3.0
+		area.set("bend", 0.0)
+		area.set("kick", 0.8)
+		area.set("stiffness", 160.0)
+		area.set("damping", 5.0)
+		if kind == "tree" and not String(entry["name"]).begins_with("dead"):
+			var burst := CPUParticles2D.new()
+			burst.name = "LeafBurst"
+			burst.texture = load(PROP_ART + "fx_leaf.png")
+			burst.emitting = false
+			burst.one_shot = true
+			burst.explosiveness = 0.8
+			burst.amount = 6
+			burst.lifetime = 2.5
+			burst.position = Vector2(0, -h * 0.65)
+			burst.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			burst.emission_rect_extents = Vector2(w * 0.3, h * 0.15)
+			burst.direction = Vector2(0, 1)
+			burst.spread = 40.0
+			burst.gravity = Vector2(3, 18)
+			burst.initial_velocity_min = 2.0
+			burst.initial_velocity_max = 8.0
+			burst.angular_velocity_min = -150.0
+			burst.angular_velocity_max = 150.0
+			var tint := Gradient.new()
+			tint.set_color(0, Color("92784b"))
+			tint.set_color(1, Color("756138"))
+			burst.color_initial_ramp = tint
+			var fade := Gradient.new()
+			fade.set_color(0, Color(1, 1, 1, 1))
+			fade.set_color(1, Color(1, 1, 1, 0))
+			fade.add_point(0.75, Color(1, 1, 1, 1))
+			burst.color_ramp = fade
+			root.add_child(burst)
+			burst.owner = root
+			area.set("burst_path", NodePath("../LeafBurst"))
+	else:
+		# Walk-through plants: a patch around the base.
+		var size := Vector2(clampf(w, 8.0, 22.0), 8.0)
+		area.add_child(_rect_shape("Touch", size))
+		(area.get_child(0) as CollisionShape2D).position.y += 2.0
+		area.set("bend", 0.45 if kind == "ground_cover" else 0.32)
+		area.set("kick", 2.8 if kind == "ground_cover" else 2.2)
+	_add(root, area, root)
+
+
+## See-through when the player walks behind: an area covering the object's body above the base.
+func _add_canopy_fader(root: Node2D, entry: Dictionary) -> void:
+	var area := Area2D.new()
+	area.name = "Canopy"
+	area.collision_layer = 0
+	area.collision_mask = LAYER_PLAYER
+	area.monitorable = false
+	area.set_script(load("res://game/world/canopy_fader.gd"))
+	var size := Vector2(float(entry["size"][0]) - 8.0, float(entry["base"][1]) - 4.0)
+	var shape := _rect_shape("Cover", size)
+	shape.position.y -= 2.0 # starts just above the base line, so standing in front doesn't fade it
+	area.add_child(shape)
+	_add(root, area, root)
 
 
 ## A rectangle whose bottom edge sits on the origin (the ground line).

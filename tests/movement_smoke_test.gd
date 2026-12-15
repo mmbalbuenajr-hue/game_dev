@@ -93,6 +93,47 @@ func _run() -> void:
 		tree.take_hit(&"axe")
 		_check(tree.hits == before - 1, "an axe hit counts down (%d -> %d)" % [before, tree.hits])
 
+	# Plants react: walking through grass bends it, then it springs back upright.
+	player.global_position = Vector2(24, 22) * 16
+	player.velocity = Vector2.ZERO
+	var tuft := (load("res://game/world/props/grass_tuft.tscn") as PackedScene).instantiate() as Node2D
+	tuft.position = player.global_position + Vector2(-30, 4)
+	main.get_node("TestMap/Entities").add_child(tuft)
+	await physics_frame
+	var tuft_sprite := tuft.get_node("Sprite") as Node2D
+	var max_bend := 0.0
+	Input.action_press(&"move_left")
+	for i in 40:
+		await physics_frame
+		max_bend = maxf(max_bend, absf(tuft_sprite.skew))
+	Input.action_release(&"move_left")
+	_check(max_bend > 0.1, "grass bends when walked through (max skew %.2f)" % max_bend)
+	await create_timer(2.0).timeout
+	_check(absf(tuft_sprite.skew) < 0.01, "grass springs back upright (skew %.3f)" % tuft_sprite.skew)
+	tuft.queue_free()
+
+	# Trees: bumping the trunk shudders the tree; walking behind fades the canopy.
+	player.global_position = Vector2(24, 22) * 16 + Vector2(0, 14)
+	player.velocity = Vector2.ZERO
+	var test_tree := (load("res://game/world/props/tree_round.tscn") as PackedScene).instantiate() as Node2D
+	test_tree.position = player.global_position + Vector2(-60, -3)
+	main.get_node("TestMap/Entities").add_child(test_tree)
+	await physics_frame
+	var tree_sprite := test_tree.get_node("Sprite") as Node2D
+	var shudder := 0.0
+	Input.action_press(&"move_left")
+	for i in 50:
+		await physics_frame
+		shudder = maxf(shudder, absf(tree_sprite.skew))
+	Input.action_release(&"move_left")
+	_check(shudder > 0.01, "bumping a trunk shudders the tree (max skew %.3f)" % shudder)
+	_check(tree_sprite.self_modulate.a > 0.95, "canopy stays solid with the player in front")
+	player.global_position = test_tree.global_position + Vector2(0, -30)
+	for i in 20:
+		await physics_frame
+	_check(tree_sprite.self_modulate.a < 0.6, "canopy fades with the player behind it (alpha %.2f)" % tree_sprite.self_modulate.a)
+	test_tree.queue_free()
+
 	# Camp, clock, HUD and day/night.
 	var map := main.get_node("TestMap")
 	_check(map.has_node("Entities/Bonfire") and map.has_node("Entities/TentOld"), "camp has a bonfire and a tent")

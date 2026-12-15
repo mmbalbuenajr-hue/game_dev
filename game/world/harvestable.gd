@@ -21,7 +21,7 @@ signal harvested(drop: StringName, amount: int)
 ## Hits with the right tool before it is collected.
 @export var hits: int = 1
 
-@onready var sprite: Sprite2D = $Sprite
+@onready var sprite: Node2D = $Sprite
 
 
 func can_harvest_with(used_tool: StringName) -> bool:

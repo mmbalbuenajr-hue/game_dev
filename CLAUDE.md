@@ -9,7 +9,7 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
 
 ## Engine
 - **Godot 4.8-stable, standard build, GDScript only.** Never change `config/features` or upgrade the engine version.
-- Renderer: Compatibility. Base resolution 640×360, integer scaling, Nearest filtering, 2D pixel snap.
+- Renderer: Compatibility. Base resolution 640×360, integer scaling, stretch mode `canvas_items` (2D drawn at screen resolution: art stays crisp with Nearest filtering, but motion, wind sway and the camera move in screen pixels so they look smooth), 2D pixel snap.
 - Headless checks:
   - Import / parse: `godot --headless --path . --import`
   - Run briefly: `godot --headless --path . --quit-after 5`
@@ -20,7 +20,7 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
 ## Current prototype content
 - Player: `game/player/player.tscn` — PixelLab peasant (`assets/art/characters/peasant/`, see its SOURCE.md): 8 directions, 48×48 frames, origin at feet. Animations: `idle_*` (8-frame breathing loop), `walk_*`, and one-shot idle fidgets (`fidget_scratch_*`) that play after standing still (`fidget_interval`, `fidgets` on the Player).
 - World: `game/world/test_map.tscn` — 64×40 dark forest: PixelLab 16×16 grass/dirt Wang tileset (`assets/art/tilesets/forest/`, a "Match Corners" terrain set for painting), trees/props as scenes in `game/world/props/`, falling leaves + dust (`Ambience`), vignette (`Atmosphere`), invisible `Bounds`.
-- World objects are future collectables. `data/world/forest_props.json` (designer-editable) defines per object: base point, solid footprint, hit box, `tool` (hand/axe/pickaxe), `drop`, `hits`, `sway`. `tools/make_forest_catalog.py` regenerates it; footprints of solid objects are hand-set there. Each prop scene: root `Harvestable` (`game/world/harvestable.gd`, `take_hit(tool)` stub, not wired to input yet) → `Sprite` (base-anchored, `sway.gdshader` wind for plants) → `Body` (StaticBody2D footprint, layer world) → `HitArea` (Area2D, layer interactables).
+- World objects are future collectables. `data/world/forest_props.json` (designer-editable) defines per object: base point, solid footprint, hit box, `tool` (hand/axe/pickaxe), `drop`, `hits`, `sway`. `tools/make_forest_catalog.py` regenerates it; footprints of solid objects are hand-set there. Each prop scene: root `Harvestable` (`game/world/harvestable.gd`, `take_hit(tool)` stub, not wired to input yet) → `Sprite` (base-anchored, `sway.gdshader` smooth wind for plants) → `Body` (StaticBody2D footprint, layer world) → `HitArea` (Area2D, layer interactables) → `Reactor` (plants: `plant_reactor.gd`, walk-through plants bend away from the player and spring back; trees shudder and drop leaves when the trunk is bumped) → `Canopy` (trees and the tent: `canopy_fader.gd`, see-through while the player is behind them).
 - Starting camp around the spawn (tile 24,22): animated `Bonfire` (flames, flickering PointLight2D, sparks, smoke; `game/world/campfire.gd`), old tent, bedroll, log seat, firewood, stump with axe. Layout in `CAMP_LAYOUT` / `BONFIRE_CELL` in the build script.
 - Time: autoload `GameClock` (`game/autoload/game_clock.gd`): day count, minutes, phase (dawn/day/dusk/night), `darkness()` 0..1, signals `minute_passed`/`hour_passed`/`day_passed`/`phase_changed`. Default 2 game minutes per real second (a day = 12 real minutes), starts Day 1 08:00. Hold **T** (`time_fast`) to fast-forward for testing.
 - Day/night: `DayNight` CanvasModulate (`day_night.gd`, tint gradient over the day); vignette deepens at night; fireflies on the `NightFX` layer fade in at night; the bonfire light is the main light source at night.
@@ -32,7 +32,8 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
 
 ## PixelLab workflow
 - Generate with the PixelLab connector; the workspace cannot download from PixelLab directly. To get pixels, use `pixelart_workbench` `join`/`inspect` and cut the sheet out of the saved preview (drop the label header, key out the flat preview background #1f252c).
-- Record each asset's PixelLab id and settings in a SOURCE.md next to it, so it can be extended (new animations, outfits, chained tilesets).
+- Record each asset's PixelLab id and settings in a SOURCE.md next to it, so it can be extended (new animations, outfits, chained tilesets). Environment object ids: `tools/pixellab_objects.json`.
+- Don't use PixelLab frame animations (animate_object v3) for foliage: each frame is redrawn, so trees/bushes shimmer instead of swaying. Plant motion is procedural (`sway.gdshader` + `plant_reactor.gd`).
 
 ## Conventions
 - Static typing everywhere (`var hp: int`, `func f(x: float) -> void`). Untyped declarations warn.

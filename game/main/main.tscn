@@ -26,22 +26,22 @@ border_width_bottom = 1
 border_color = Color(0.33333334, 0.29803923, 0.21960784, 1)
 anti_aliasing = false
 
-[node name="Main" type="Node2D" unique_id=48750065]
+[node name="Main" type="Node2D" unique_id=349079125]
 script = ExtResource("1_2st6t")
 
-[node name="TestMap" type="Node2D" parent="." unique_id=1041025435 instance=ExtResource("2_kk62w")]
+[node name="TestMap" type="Node2D" parent="." unique_id=137771465 instance=ExtResource("2_kk62w")]
 script = ExtResource("3_xvake")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=121381251]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1178969012]
 layer = 10
 
-[node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=744165097]
+[node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=970323535]
 mouse_filter = 2
 theme = SubResource("Theme_g7cwu")
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 
-[node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=1018604580]
+[node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=518618627]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_yj2gc")
 script = ExtResource("5_els08")
@@ -49,21 +49,21 @@ sun = ExtResource("6_6idrh")
 moon = ExtResource("7_0j5er")
 horizon = ExtResource("8_2v5lu")
 
-[node name="Row" type="HBoxContainer" parent="HUD/TopLeft/Clock" unique_id=1567899023]
+[node name="Row" type="HBoxContainer" parent="HUD/TopLeft/Clock" unique_id=646024384]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row" unique_id=1790762085]
+[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row" unique_id=1044779985]
 custom_minimum_size = Vector2(11, 11)
 layout_mode = 2
 stretch_mode = 3
 
-[node name="Day" type="Label" parent="HUD/TopLeft/Clock/Row" unique_id=874072539]
+[node name="Day" type="Label" parent="HUD/TopLeft/Clock/Row" unique_id=90964775]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.59607846, 0.5019608, 0.3372549, 1)
 text = "DAY 1"
 
-[node name="Time" type="Label" parent="HUD/TopLeft/Clock/Row" unique_id=1154779746]
+[node name="Time" type="Label" parent="HUD/TopLeft/Clock/Row" unique_id=1444697985]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9098039, 0.8627451, 0.7529412, 1)
 text = "08:00"
