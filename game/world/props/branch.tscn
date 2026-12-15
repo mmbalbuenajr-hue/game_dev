@@ -6,20 +6,20 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_oayc6"]
 size = Vector2(20, 15)
 
-[node name="Branch" type="Node2D" unique_id=445962065]
+[node name="Branch" type="Node2D" unique_id=826377855]
 script = ExtResource("1_mj4ku")
 drop = &"sticks"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=141610493]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1442954331]
 texture = ExtResource("2_0j5kc")
 centered = false
 offset = Vector2(-3, -19)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1360012243]
+[node name="HitArea" type="Area2D" parent="." unique_id=600776555]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=2045364497]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1773535624]
 position = Vector2(0, -7.5)
 shape = SubResource("RectangleShape2D_oayc6")

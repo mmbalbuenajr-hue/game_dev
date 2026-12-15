@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_mr5uc"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/camp/log_seat.png" id="2_5tun3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1f6xu"]
+size = Vector2(26, 7)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b7p6u"]
+size = Vector2(28, 14)
+
+[node name="LogSeat" type="Node2D" unique_id=821589742]
+script = ExtResource("1_mr5uc")
+tool = &"axe"
+drop = &"wood"
+hits = 2
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=545185508]
+texture = ExtResource("2_5tun3")
+centered = false
+offset = Vector2(-15, -18)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=539563390]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=168435070]
+position = Vector2(0, -3.5)
+shape = SubResource("RectangleShape2D_1f6xu")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=574510678]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1844290834]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_b7p6u")

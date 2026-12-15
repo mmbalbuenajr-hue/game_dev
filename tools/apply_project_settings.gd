@@ -37,6 +37,10 @@ func _init() -> void:
 	_action("interact", [KEY_E])
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])
+	_action("time_fast", [KEY_T]) # debug: hold to fast-forward the clock
+
+	# --- Autoloads ---
+	_put("autoload/GameClock", "*res://game/autoload/game_clock.gd")
 
 	var err := ProjectSettings.save()
 	print("Project settings saved: ", error_string(err))

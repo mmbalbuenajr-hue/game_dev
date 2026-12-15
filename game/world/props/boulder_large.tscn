@@ -9,29 +9,29 @@ size = Vector2(46, 14)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tab4x"]
 size = Vector2(50, 34)
 
-[node name="BoulderLarge" type="Node2D" unique_id=454110711]
+[node name="BoulderLarge" type="Node2D" unique_id=1251278474]
 script = ExtResource("1_r031d")
 tool = &"pickaxe"
 drop = &"stone"
 hits = 6
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=976677225]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=660256750]
 texture = ExtResource("2_kfg5i")
 centered = false
 offset = Vector2(-28, -45)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=272006369]
+[node name="Body" type="StaticBody2D" parent="." unique_id=2076470898]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=312884866]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=359726075]
 position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_dsawh")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1107829966]
+[node name="HitArea" type="Area2D" parent="." unique_id=659136752]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=2026926393]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=506628758]
 position = Vector2(0, -17)
 shape = SubResource("RectangleShape2D_tab4x")

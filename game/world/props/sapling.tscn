@@ -13,21 +13,21 @@ shader_parameter/rigid = 0.15
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_v00eb"]
 size = Vector2(15, 20)
 
-[node name="Sapling" type="Node2D" unique_id=1648860382]
+[node name="Sapling" type="Node2D" unique_id=305336741]
 script = ExtResource("1_dwrm3")
 drop = &"sapling"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=2022837143]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2016331694]
 material = SubResource("ShaderMaterial_tdcih")
 texture = ExtResource("3_7ofsn")
 centered = false
 offset = Vector2(-12, -25)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=558737853]
+[node name="HitArea" type="Area2D" parent="." unique_id=1422784138]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1846347495]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1101612337]
 position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_v00eb")

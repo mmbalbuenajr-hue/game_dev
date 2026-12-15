@@ -13,21 +13,21 @@ shader_parameter/rigid = 0.15
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tsugo"]
 size = Vector2(16, 16)
 
-[node name="GrassTuft" type="Node2D" unique_id=657387506]
+[node name="GrassTuft" type="Node2D" unique_id=928390805]
 script = ExtResource("1_nh6ql")
 drop = &"fiber"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1856412339]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1701689014]
 material = SubResource("ShaderMaterial_igsfu")
 texture = ExtResource("3_yderp")
 centered = false
 offset = Vector2(-12, -21)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=961792383]
+[node name="HitArea" type="Area2D" parent="." unique_id=1408646649]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=934950369]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=3692371]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_tsugo")

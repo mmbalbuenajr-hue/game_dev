@@ -9,9 +9,9 @@ shader_parameter/strength = 1.0
 shader_parameter/speed = 1.6
 shader_parameter/rigid = 0.05
 
-[node name="GrassClump4" type="Node2D" unique_id=1307622490]
+[node name="GrassClump4" type="Node2D" unique_id=1084760847]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1978185736]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=982910615]
 material = SubResource("ShaderMaterial_gpdkg")
 texture = ExtResource("2_2lnaj")
 centered = false

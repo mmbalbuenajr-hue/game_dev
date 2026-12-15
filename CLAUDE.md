@@ -14,12 +14,17 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
   - Import / parse: `godot --headless --path . --import`
   - Run briefly: `godot --headless --path . --quit-after 5`
   - Re-apply settings: `godot --headless --path . --script res://tools/apply_project_settings.gd`
-  - Movement smoke test: `godot --headless --path . --script res://tests/movement_smoke_test.gd` (must print PASS)
+  - Smoke test: `godot --headless --path . --script res://tests/movement_smoke_test.gd` (must print PASS; covers movement, idle, collectables, camp, clock, day/night)
+- SceneTree scripts (tools/tests) compile before autoloads exist: do scene work in `_initialize()`, and in tests reach autoloads with `root.get_node("GameClock")`, not the global name.
 
 ## Current prototype content
 - Player: `game/player/player.tscn` — PixelLab peasant (`assets/art/characters/peasant/`, see its SOURCE.md): 8 directions, 48×48 frames, origin at feet. Animations: `idle_*` (8-frame breathing loop), `walk_*`, and one-shot idle fidgets (`fidget_scratch_*`) that play after standing still (`fidget_interval`, `fidgets` on the Player).
 - World: `game/world/test_map.tscn` — 64×40 dark forest: PixelLab 16×16 grass/dirt Wang tileset (`assets/art/tilesets/forest/`, a "Match Corners" terrain set for painting), trees/props as scenes in `game/world/props/`, falling leaves + dust (`Ambience`), vignette (`Atmosphere`), invisible `Bounds`.
 - World objects are future collectables. `data/world/forest_props.json` (designer-editable) defines per object: base point, solid footprint, hit box, `tool` (hand/axe/pickaxe), `drop`, `hits`, `sway`. `tools/make_forest_catalog.py` regenerates it; footprints of solid objects are hand-set there. Each prop scene: root `Harvestable` (`game/world/harvestable.gd`, `take_hit(tool)` stub, not wired to input yet) → `Sprite` (base-anchored, `sway.gdshader` wind for plants) → `Body` (StaticBody2D footprint, layer world) → `HitArea` (Area2D, layer interactables).
+- Starting camp around the spawn (tile 24,22): animated `Bonfire` (flames, flickering PointLight2D, sparks, smoke; `game/world/campfire.gd`), old tent, bedroll, log seat, firewood, stump with axe. Layout in `CAMP_LAYOUT` / `BONFIRE_CELL` in the build script.
+- Time: autoload `GameClock` (`game/autoload/game_clock.gd`): day count, minutes, phase (dawn/day/dusk/night), `darkness()` 0..1, signals `minute_passed`/`hour_passed`/`day_passed`/`phase_changed`. Default 2 game minutes per real second (a day = 12 real minutes), starts Day 1 08:00. Hold **T** (`time_fast`) to fast-forward for testing.
+- Day/night: `DayNight` CanvasModulate (`day_night.gd`, tint gradient over the day); vignette deepens at night; fireflies on the `NightFX` layer fade in at night; the bonfire light is the main light source at night.
+- HUD: `HUD` CanvasLayer in `main.tscn`, top-left clock (`game/ui/hud_clock.gd`): sun/moon/horizon icon, `DAY n`, `HH:MM`, Silkscreen pixel font at 8px.
 - Placement is grid-based: solids stand at tile centres with a free one-tile ring (always reachable), collectables take one tile each, ground-cover grass fills gaps. Keep this when adding objects so cutting/mining stays clean.
 - All environment art shares one 32-colour palette (listed in `assets/art/environment/forest/SOURCE.md`); pass it to PixelLab for new environment assets.
 - `tools/build_prototype_scenes.gd` regenerates these scenes; re-running it overwrites them, so don't re-run after hand-editing the scenes in the editor.

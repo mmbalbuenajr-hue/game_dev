@@ -93,6 +93,33 @@ func _run() -> void:
 		tree.take_hit(&"axe")
 		_check(tree.hits == before - 1, "an axe hit counts down (%d -> %d)" % [before, tree.hits])
 
+	# Camp, clock, HUD and day/night.
+	var map := main.get_node("TestMap")
+	_check(map.has_node("Entities/Bonfire") and map.has_node("Entities/TentOld"), "camp has a bonfire and a tent")
+	var bonfire := map.get_node("Entities/Bonfire") as Node2D
+	_check(bonfire.global_position.distance_to(Vector2(24, 22) * 16) < 64.0, "bonfire is next to the start")
+	var clock := root.get_node("GameClock") # looked up at runtime: autoload names don't exist when test scripts compile
+	var clock_label := main.get_node("HUD/TopLeft/Clock/Row/Time") as Label
+	clock.set_time(12, 0)
+	await process_frame
+	_check(clock_label.text == "12:00", "HUD shows the time (got %s)" % clock_label.text)
+	var tint := map.get_node("DayNight") as CanvasModulate
+	await process_frame
+	var noon := tint.color.v
+	var light := bonfire.get_node("Light") as PointLight2D
+	var noon_light := light.energy
+	await _shot("05_noon")
+	clock.set_time(23, 30)
+	await process_frame
+	await process_frame
+	_check(tint.color.v < noon * 0.5, "night is darker than noon (%.2f vs %.2f)" % [tint.color.v, noon])
+	_check(light.energy > noon_light * 2.0, "bonfire glows brighter at night (%.2f vs %.2f)" % [light.energy, noon_light])
+	_check(clock_label.text == "23:30", "HUD follows the clock (got %s)" % clock_label.text)
+	await _shot("06_night")
+	var day_before: int = clock.day
+	clock.advance(60.0)
+	_check(clock.day == day_before + 1, "midnight starts a new day")
+
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
 		quit(0)

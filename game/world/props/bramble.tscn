@@ -13,21 +13,21 @@ shader_parameter/rigid = 0.15
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xv13g"]
 size = Vector2(23, 16)
 
-[node name="Bramble" type="Node2D" unique_id=1099315577]
+[node name="Bramble" type="Node2D" unique_id=1256583913]
 script = ExtResource("1_8qowl")
 drop = &"fiber"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=47525374]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=823792097]
 material = SubResource("ShaderMaterial_rx14s")
 texture = ExtResource("3_0fprm")
 centered = false
 offset = Vector2(-15, -21)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=574938101]
+[node name="HitArea" type="Area2D" parent="." unique_id=463077732]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=161790857]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=97825055]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_xv13g")

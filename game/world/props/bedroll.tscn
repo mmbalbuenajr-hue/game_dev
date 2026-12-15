@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/camp/bedroll.png" id="1_4jdav"]
+
+[node name="Bedroll" type="Node2D" unique_id=391910873]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1640319810]
+texture = ExtResource("1_4jdav")
+centered = false
+offset = Vector2(-12, -24)

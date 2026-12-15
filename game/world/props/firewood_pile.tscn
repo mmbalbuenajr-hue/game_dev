@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_h53lb"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/camp/firewood_pile.png" id="2_l1f7j"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8ixxl"]
+size = Vector2(24, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vd3rw"]
+size = Vector2(26, 18)
+
+[node name="FirewoodPile" type="Node2D" unique_id=169292633]
+script = ExtResource("1_h53lb")
+drop = &"wood"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1280182183]
+texture = ExtResource("2_l1f7j")
+centered = false
+offset = Vector2(-15, -22)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=240917766]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1879680113]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_8ixxl")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=891046184]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1675975663]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_vd3rw")

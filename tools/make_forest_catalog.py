@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-ART = ROOT / 'assets/art/environment/forest'
+ART_ROOT = ROOT / 'assets/art/environment'
 OUT = ROOT / 'data/world/forest_props.json'
 PAD = 3
 
@@ -56,6 +56,17 @@ SPEC = {
 for i in range(1, 9):  # tiny ground-cover grass: decoration only
     SPEC[f'grass_clump_{i}'] = ('ground_cover', None, None, None, '', '', 0, 1)
 
+# Starting camp (placed by hand around the spawn, not scattered). Art in environment/camp/.
+CAMP = {
+    'tent_old':        ('camp', (31, 54), (48, 14), (50, 44), '', '', 0, 0),
+    'log_seat':        ('camp', (15, 18), (26, 7), (28, 14), 'axe', 'wood', 2, 0),
+    'firewood_pile':   ('camp', (15, 22), (24, 8), (26, 18), 'hand', 'wood', 1, 0),
+    'stump_axe':       ('camp', (12, 26), (18, 7), (20, 18), '', '', 0, 0),
+    'bedroll':         ('camp', None, None, None, '', '', 0, 0),
+    'cooking_tripod':  ('camp', None, (20, 6), (24, 26), '', '', 0, 0),
+}
+SPEC.update(CAMP)
+
 
 def measured_base(a):
     h = a.shape[0]
@@ -66,7 +77,8 @@ def measured_base(a):
 
 entries = []
 for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
-    path = ART / f'{name}.png'
+    folder = 'camp' if kind == 'camp' else 'forest'
+    path = ART_ROOT / folder / f'{name}.png'
     img = np.array(Image.open(path).convert('RGBA'))
     padded = img[:, :PAD, 3].max() == 0 and img[:, -PAD:, 3].max() == 0 and img.shape[1] > 2 * PAD + 2
     if sway and not padded:
@@ -83,7 +95,7 @@ for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
         ys = np.nonzero(img[..., 3] > 0)[0]
         hit = (max(8, w - 2 * shift - 4), max(6, int((by - ys.min()) * 0.8)))
     entries.append({
-        'name': name, 'kind': kind, 'size': [w, h], 'base': [bx, by],
+        'name': name, 'kind': kind, 'art': f'res://assets/art/environment/{folder}/{name}.png', 'size': [w, h], 'base': [bx, by],
         'footprint': list(foot) if foot else None, 'hit': list(hit),
         'tool': tool, 'drop': drop, 'hits': hits, 'sway': sway,
     })

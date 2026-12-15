@@ -2,6 +2,7 @@
  {
   "name": "oak_large",
   "kind": "tree",
+  "art": "res://assets/art/environment/forest/oak_large.png",
   "size": [
    127,
    117
@@ -26,6 +27,7 @@
  {
   "name": "tree_round",
   "kind": "tree",
+  "art": "res://assets/art/environment/forest/tree_round.png",
   "size": [
    94,
    100
@@ -50,6 +52,7 @@
  {
   "name": "birch",
   "kind": "tree",
+  "art": "res://assets/art/environment/forest/birch.png",
   "size": [
    62,
    113
@@ -74,6 +77,7 @@
  {
   "name": "dead_tree",
   "kind": "tree",
+  "art": "res://assets/art/environment/forest/dead_tree.png",
   "size": [
    101,
    109
@@ -98,6 +102,7 @@
  {
   "name": "tree_tall",
   "kind": "tree",
+  "art": "res://assets/art/environment/forest/tree_tall.png",
   "size": [
    108,
    120
@@ -122,6 +127,7 @@
  {
   "name": "birch_pair",
   "kind": "tree",
+  "art": "res://assets/art/environment/forest/birch_pair.png",
   "size": [
    75,
    115
@@ -146,6 +152,7 @@
  {
   "name": "tree_young",
   "kind": "tree",
+  "art": "res://assets/art/environment/forest/tree_young.png",
   "size": [
    64,
    104
@@ -170,6 +177,7 @@
  {
   "name": "dead_trunk_broken",
   "kind": "tree",
+  "art": "res://assets/art/environment/forest/dead_trunk_broken.png",
   "size": [
    100,
    105
@@ -194,6 +202,7 @@
  {
   "name": "twig_shrub_large",
   "kind": "prop_large",
+  "art": "res://assets/art/environment/forest/twig_shrub_large.png",
   "size": [
    56,
    53
@@ -215,6 +224,7 @@
  {
   "name": "stump_large",
   "kind": "prop_large",
+  "art": "res://assets/art/environment/forest/stump_large.png",
   "size": [
    60,
    52
@@ -239,6 +249,7 @@
  {
   "name": "log_large",
   "kind": "prop_large",
+  "art": "res://assets/art/environment/forest/log_large.png",
   "size": [
    62,
    46
@@ -263,6 +274,7 @@
  {
   "name": "boulder_large",
   "kind": "prop_large",
+  "art": "res://assets/art/environment/forest/boulder_large.png",
   "size": [
    57,
    49
@@ -287,6 +299,7 @@
  {
   "name": "fern_large",
   "kind": "prop_large",
+  "art": "res://assets/art/environment/forest/fern_large.png",
   "size": [
    68,
    51
@@ -308,6 +321,7 @@
  {
   "name": "bramble_large",
   "kind": "prop_large",
+  "art": "res://assets/art/environment/forest/bramble_large.png",
   "size": [
    61,
    49
@@ -329,6 +343,7 @@
  {
   "name": "twig_shrub",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/twig_shrub.png",
   "size": [
    33,
    27
@@ -350,6 +365,7 @@
  {
   "name": "dead_bush",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/dead_bush.png",
   "size": [
    33,
    25
@@ -371,6 +387,7 @@
  {
   "name": "stump_cut",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/stump_cut.png",
   "size": [
    28,
    24
@@ -395,6 +412,7 @@
  {
   "name": "stump_mossy",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/stump_mossy.png",
   "size": [
    30,
    27
@@ -419,6 +437,7 @@
  {
   "name": "bush_round",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/bush_round.png",
   "size": [
    30,
    22
@@ -440,6 +459,7 @@
  {
   "name": "shrub_leafy",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/shrub_leafy.png",
   "size": [
    34,
    21
@@ -461,6 +481,7 @@
  {
   "name": "sapling",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/sapling.png",
   "size": [
    25,
    26
@@ -482,6 +503,7 @@
  {
   "name": "rock_small",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/rock_small.png",
   "size": [
    23,
    17
@@ -506,6 +528,7 @@
  {
   "name": "stones",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/stones.png",
   "size": [
    25,
    14
@@ -527,6 +550,7 @@
  {
   "name": "fern",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/fern.png",
   "size": [
    34,
    21
@@ -548,6 +572,7 @@
  {
   "name": "grass_tuft",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/grass_tuft.png",
   "size": [
    26,
    22
@@ -569,6 +594,7 @@
  {
   "name": "mushrooms",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/mushrooms.png",
   "size": [
    22,
    19
@@ -590,6 +616,7 @@
  {
   "name": "sticks",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/sticks.png",
   "size": [
    29,
    20
@@ -611,6 +638,7 @@
  {
   "name": "bramble",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/bramble.png",
   "size": [
    33,
    22
@@ -632,6 +660,7 @@
  {
   "name": "dead_sapling",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/dead_sapling.png",
   "size": [
    25,
    28
@@ -653,6 +682,7 @@
  {
   "name": "branch",
   "kind": "prop",
+  "art": "res://assets/art/environment/forest/branch.png",
   "size": [
    24,
    20
@@ -674,6 +704,7 @@
  {
   "name": "grass_clump_1",
   "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_1.png",
   "size": [
    20,
    12
@@ -695,6 +726,7 @@
  {
   "name": "grass_clump_2",
   "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_2.png",
   "size": [
    16,
    14
@@ -716,6 +748,7 @@
  {
   "name": "grass_clump_3",
   "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_3.png",
   "size": [
    20,
    10
@@ -737,6 +770,7 @@
  {
   "name": "grass_clump_4",
   "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_4.png",
   "size": [
    16,
    11
@@ -758,6 +792,7 @@
  {
   "name": "grass_clump_5",
   "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_5.png",
   "size": [
    19,
    11
@@ -779,6 +814,7 @@
  {
   "name": "grass_clump_6",
   "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_6.png",
   "size": [
    20,
    14
@@ -800,6 +836,7 @@
  {
   "name": "grass_clump_7",
   "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_7.png",
   "size": [
    20,
    9
@@ -821,6 +858,7 @@
  {
   "name": "grass_clump_8",
   "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_8.png",
   "size": [
    20,
    13
@@ -838,5 +876,152 @@
   "drop": "",
   "hits": 0,
   "sway": 1
+ },
+ {
+  "name": "tent_old",
+  "kind": "camp",
+  "art": "res://assets/art/environment/camp/tent_old.png",
+  "size": [
+   62,
+   58
+  ],
+  "base": [
+   31,
+   54
+  ],
+  "footprint": [
+   48,
+   14
+  ],
+  "hit": [
+   50,
+   44
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0
+ },
+ {
+  "name": "log_seat",
+  "kind": "camp",
+  "art": "res://assets/art/environment/camp/log_seat.png",
+  "size": [
+   30,
+   21
+  ],
+  "base": [
+   15,
+   18
+  ],
+  "footprint": [
+   26,
+   7
+  ],
+  "hit": [
+   28,
+   14
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 2,
+  "sway": 0
+ },
+ {
+  "name": "firewood_pile",
+  "kind": "camp",
+  "art": "res://assets/art/environment/camp/firewood_pile.png",
+  "size": [
+   30,
+   25
+  ],
+  "base": [
+   15,
+   22
+  ],
+  "footprint": [
+   24,
+   8
+  ],
+  "hit": [
+   26,
+   18
+  ],
+  "tool": "hand",
+  "drop": "wood",
+  "hits": 1,
+  "sway": 0
+ },
+ {
+  "name": "stump_axe",
+  "kind": "camp",
+  "art": "res://assets/art/environment/camp/stump_axe.png",
+  "size": [
+   24,
+   29
+  ],
+  "base": [
+   12,
+   26
+  ],
+  "footprint": [
+   18,
+   7
+  ],
+  "hit": [
+   20,
+   18
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0
+ },
+ {
+  "name": "bedroll",
+  "kind": "camp",
+  "art": "res://assets/art/environment/camp/bedroll.png",
+  "size": [
+   32,
+   25
+  ],
+  "base": [
+   12,
+   24
+  ],
+  "footprint": null,
+  "hit": [
+   28,
+   19
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0
+ },
+ {
+  "name": "cooking_tripod",
+  "kind": "camp",
+  "art": "res://assets/art/environment/camp/cooking_tripod.png",
+  "size": [
+   30,
+   28
+  ],
+  "base": [
+   15,
+   27
+  ],
+  "footprint": [
+   20,
+   6
+  ],
+  "hit": [
+   24,
+   26
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0
  }
 ]

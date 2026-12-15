@@ -55,12 +55,20 @@ const PICK_WEIGHT := {
 	"stump_cut": 0.3, "stump_mossy": 0.6, "mushrooms": 0.6, "stones": 0.7, "rock_small": 0.6,
 	"stump_large": 0.5, "boulder_large": 0.6,
 }
-const SWAY_RIGID := {"tree": 0.35, "prop_large": 0.2, "prop": 0.15, "ground_cover": 0.05}
+const SWAY_RIGID := {"tree": 0.35, "prop_large": 0.2, "prop": 0.15, "ground_cover": 0.05, "camp": 0.2}
+## Starting camp around the spawn tile: prop name -> cell. The bonfire is its own scene.
+const CAMP_LAYOUT := {
+	"tent_old": Vector2i(21, 20), "bedroll": Vector2i(21, 22), "log_seat": Vector2i(26, 24),
+	"firewood_pile": Vector2i(28, 21), "stump_axe": Vector2i(29, 23),
+}
+const BONFIRE_CELL := Vector2i(26, 22)
+const CAMP_ART := "res://assets/art/environment/camp/"
 
 var rng := RandomNumberGenerator.new()
 
 
-func _init() -> void:
+## Runs after autoloads (GameClock) are registered, so scripts that use them compile.
+func _initialize() -> void:
 	rng.seed = 2026
 	var frames := _build_frames()
 	_save(frames, "res://game/player/peasant_frames.tres")
@@ -198,7 +206,7 @@ func _build_prop_scenes() -> Dictionary:
 
 		var sprite := Sprite2D.new()
 		sprite.name = "Sprite"
-		sprite.texture = load(PROP_ART + prop_name + ".png")
+		sprite.texture = load(String(entry["art"]))
 		sprite.centered = false
 		sprite.offset = -base
 		if float(entry["sway"]) > 0.0:
@@ -302,8 +310,72 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_add(entities, player, root)
 
 	_add(root, _build_ambience(), root)
+	_add(root, _build_day_night(), root)
+	_add(root, _build_night_fx(), root)
 	_add(root, _build_vignette(), root)
 	return root
+
+
+## Whole-world tint by time of day (the HUD and vignette live on other layers and stay unaffected).
+func _build_day_night() -> CanvasModulate:
+	var cm := CanvasModulate.new()
+	cm.name = "DayNight"
+	cm.set_script(load("res://game/world/day_night.gd"))
+	var g := Gradient.new()
+	var night := Color(0.20, 0.22, 0.36)
+	# offsets are fractions of the day: hour / 24
+	var keys := [
+		[0.0, night], [4.5 / 24.0, night], [5.5 / 24.0, Color(0.42, 0.36, 0.48)],
+		[6.5 / 24.0, Color(0.88, 0.72, 0.62)], [8.0 / 24.0, Color(1, 1, 1)],
+		[17.0 / 24.0, Color(1, 1, 1)], [18.2 / 24.0, Color(1.0, 0.78, 0.58)],
+		[19.2 / 24.0, Color(0.55, 0.40, 0.48)], [20.2 / 24.0, night], [1.0, night],
+	]
+	g.set_offset(0, keys[0][0])
+	g.set_color(0, keys[0][1])
+	g.set_offset(1, keys[-1][0])
+	g.set_color(1, keys[-1][1])
+	for i in range(1, keys.size() - 1):
+		g.add_point(keys[i][0], keys[i][1])
+	cm.set("tint", g)
+	return cm
+
+
+## Fireflies on an unshaded layer that tracks the world, fading in at night.
+func _build_night_fx() -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.name = "NightFX"
+	layer.layer = 1
+	layer.follow_viewport_enabled = true
+	var holder := Node2D.new()
+	holder.name = "Fireflies"
+	holder.set_script(load("res://game/world/fireflies.gd"))
+	var ff := CPUParticles2D.new()
+	ff.name = "Particles"
+	ff.texture = load(PROP_ART + "fx_dust.png")
+	ff.amount = 28
+	ff.lifetime = 6.0
+	ff.preprocess = 6.0
+	ff.local_coords = false
+	ff.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	ff.emission_rect_extents = Vector2(330, 190)
+	ff.direction = Vector2(0, -1)
+	ff.spread = 180.0
+	ff.gravity = Vector2.ZERO
+	ff.initial_velocity_min = 2.0
+	ff.initial_velocity_max = 6.0
+	ff.tangential_accel_min = -5.0
+	ff.tangential_accel_max = 5.0
+	var c := Gradient.new()
+	c.set_color(0, Color(0.85, 1.0, 0.45, 0.0))
+	c.set_color(1, Color(0.85, 1.0, 0.45, 0.0))
+	c.add_point(0.2, Color(0.9, 1.0, 0.5, 1.0))
+	c.add_point(0.35, Color(0.9, 1.0, 0.5, 0.25))
+	c.add_point(0.55, Color(0.95, 1.0, 0.55, 1.0))
+	c.add_point(0.8, Color(0.9, 1.0, 0.5, 0.3))
+	ff.color_ramp = c
+	holder.add_child(ff)
+	layer.add_child(holder)
+	return layer
 
 
 ## Grid-based placement, so every object owns its tile(s) and can later be collected cleanly:
@@ -316,7 +388,7 @@ func _scatter_forest(entities: Node2D, root: Node, props: Dictionary, spawn_px: 
 	var density := FastNoiseLite.new()
 	density.seed = 77
 	density.frequency = 0.012
-	var by_kind := {"tree": [], "prop_large": [], "prop": [], "ground_cover": []}
+	var by_kind := {"tree": [], "prop_large": [], "prop": [], "ground_cover": [], "camp": []}
 	for prop_name: String in props:
 		(by_kind[props[prop_name]["kind"]] as Array).append(prop_name)
 	for k: String in by_kind:
@@ -330,6 +402,18 @@ func _scatter_forest(entities: Node2D, root: Node, props: Dictionary, spawn_px: 
 	for y in range(1, MAP_H - 1):
 		for x in range(1, MAP_W - 1):
 			cells.append(Vector2i(x, y))
+
+	# The starting camp goes first, at fixed tiles.
+	for prop_name: String in CAMP_LAYOUT:
+		_place_fixed(entities, root, props, prop_name, CAMP_LAYOUT[prop_name], solid, no_solid, taken)
+	var bonfire := _build_bonfire()
+	bonfire.position = _cell_base(BONFIRE_CELL)
+	_add(entities, bonfire, root)
+	for dx in range(-1, 2):
+		solid[BONFIRE_CELL + Vector2i(dx, 0)] = true
+		for dy in range(-1, 2):
+			no_solid[BONFIRE_CELL + Vector2i(dx, dy)] = true
+			taken[BONFIRE_CELL + Vector2i(dx, dy)] = true
 
 	# Trees first, then large props.
 	_shuffle(cells)
@@ -416,6 +500,118 @@ func _try_place_any(entities: Node2D, root: Node, props: Dictionary, prop_name: 
 	var jitter := Vector2(rng.randi_range(-3, 3), rng.randi_range(-2, 1))
 	_place(entities, root, props, prop_name, _cell_base(c) + jitter)
 	return true
+
+
+## Places a prop at an exact tile, ignoring spacing rules, and claims its tiles.
+func _place_fixed(entities: Node2D, root: Node, props: Dictionary, prop_name: String, c: Vector2i,
+		solid: Dictionary, no_solid: Dictionary, taken: Dictionary) -> void:
+	var tiles: Array[Vector2i] = [c]
+	if props[prop_name]["footprint_w"] > 0.0:
+		tiles = _footprint_cells(props, prop_name, c)
+		for t in tiles:
+			solid[t] = true
+	for t in tiles:
+		taken[t] = true
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				no_solid[t + Vector2i(dx, dy)] = true
+	var node := (props[prop_name]["scene"] as PackedScene).instantiate() as Node2D
+	node.position = _cell_base(c)
+	node.name = prop_name.to_pascal_case()
+	_add(entities, node, root)
+
+
+## Bonfire: solid stone ring, animated flames, warm flickering light, sparks and a little smoke.
+func _build_bonfire() -> Node2D:
+	var root := Node2D.new()
+	root.name = "Bonfire"
+	root.set_script(load("res://game/world/campfire.gd"))
+	var base := Vector2(16, 27)
+
+	var body := StaticBody2D.new()
+	body.name = "Body"
+	body.collision_layer = LAYER_WORLD
+	body.collision_mask = 0
+	body.add_child(_rect_shape("Footprint", Vector2(22, 8)))
+	root.add_child(body)
+
+	var sheet := load(CAMP_ART + "bonfire_burning.png") as Texture2D
+	var frames := SpriteFrames.new()
+	frames.set_animation_speed(&"default", 10.0)
+	for i in sheet.get_width() / 32:
+		var at := AtlasTexture.new()
+		at.atlas = sheet
+		at.region = Rect2(i * 32, 0, 32, 32)
+		frames.add_frame(&"default", at)
+	var fire := AnimatedSprite2D.new()
+	fire.name = "Fire"
+	fire.sprite_frames = frames
+	fire.autoplay = "default"
+	fire.centered = false
+	fire.offset = -base
+	root.add_child(fire)
+
+	var glow := GradientTexture2D.new()
+	glow.width = 128
+	glow.height = 128
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.35, Color(1, 1, 1, 0.55))
+	glow.gradient = g
+	var light := PointLight2D.new()
+	light.name = "Light"
+	light.texture = glow
+	light.texture_scale = 2.4
+	light.color = Color(1.0, 0.62, 0.32)
+	light.energy = 1.0
+	light.position = Vector2(0, -10)
+	root.add_child(light)
+
+	var sparks := CPUParticles2D.new()
+	sparks.name = "Sparks"
+	sparks.texture = load(PROP_ART + "fx_dust.png")
+	sparks.amount = 10
+	sparks.lifetime = 1.6
+	sparks.position = Vector2(0, -14)
+	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	sparks.emission_rect_extents = Vector2(5, 2)
+	sparks.direction = Vector2(0, -1)
+	sparks.spread = 18.0
+	sparks.gravity = Vector2(2, -6)
+	sparks.initial_velocity_min = 10.0
+	sparks.initial_velocity_max = 22.0
+	sparks.tangential_accel_min = -8.0
+	sparks.tangential_accel_max = 8.0
+	var sc := Gradient.new()
+	sc.set_color(0, Color(1.0, 0.88, 0.5, 1))
+	sc.set_color(1, Color(0.9, 0.3, 0.1, 0))
+	sparks.color_ramp = sc
+	root.add_child(sparks)
+
+	var smoke := CPUParticles2D.new()
+	smoke.name = "Smoke"
+	smoke.texture = load(PROP_ART + "fx_leaf.png")
+	smoke.amount = 6
+	smoke.lifetime = 3.5
+	smoke.position = Vector2(0, -22)
+	smoke.direction = Vector2(0.3, -1)
+	smoke.spread = 12.0
+	smoke.gravity = Vector2(3, -3)
+	smoke.initial_velocity_min = 4.0
+	smoke.initial_velocity_max = 8.0
+	smoke.scale_amount_min = 1.0
+	smoke.scale_amount_max = 2.0
+	var smc := Gradient.new()
+	smc.set_color(0, Color(0.45, 0.42, 0.4, 0.0))
+	smc.set_color(1, Color(0.45, 0.42, 0.4, 0.0))
+	smc.add_point(0.25, Color(0.45, 0.42, 0.4, 0.28))
+	smoke.color_ramp = smc
+	root.add_child(smoke)
+	return root
 
 
 func _pick(pool: Array) -> String:
@@ -525,6 +721,7 @@ func _build_vignette() -> CanvasLayer:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://game/world/vignette.gdshader")
 	rect.material = mat
+	rect.set_script(load("res://game/world/vignette.gd"))
 	layer.add_child(rect)
 	return layer
 
@@ -564,7 +761,65 @@ func _build_main() -> Node:
 	root.set_script(load("res://game/main/main.gd"))
 	var map := (load("res://game/world/test_map.tscn") as PackedScene).instantiate()
 	_add(root, map, root)
+	_add(root, _build_hud(), root)
 	return root
+
+
+## Top-left clock: [icon] DAY n  HH:MM, in the Silkscreen pixel font.
+func _build_hud() -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.name = "HUD"
+	layer.layer = 10
+	var theme := Theme.new()
+	theme.default_font = load("res://assets/fonts/silkscreen.woff2")
+	theme.default_font_size = 8
+
+	var margin := MarginContainer.new()
+	margin.name = "TopLeft"
+	margin.theme = theme
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "top"]:
+		margin.add_theme_constant_override("margin_" + side, 6)
+	layer.add_child(margin)
+
+	var panel := PanelContainer.new()
+	panel.name = "Clock"
+	panel.set_script(load("res://game/ui/hud_clock.gd"))
+	panel.set("sun", load("res://assets/art/ui/icon_sun.png"))
+	panel.set("moon", load("res://assets/art/ui/icon_moon.png"))
+	panel.set("horizon", load("res://assets/art/ui/icon_horizon.png"))
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.08, 0.07, 0.06, 0.78)
+	box.border_color = Color("554c38")
+	box.set_border_width_all(1)
+	box.content_margin_left = 4
+	box.content_margin_right = 5
+	box.content_margin_top = 2
+	box.content_margin_bottom = 2
+	box.anti_aliasing = false
+	panel.add_theme_stylebox_override("panel", box)
+	margin.add_child(panel)
+
+	var row := HBoxContainer.new()
+	row.name = "Row"
+	row.add_theme_constant_override("separation", 5)
+	panel.add_child(row)
+	var icon := TextureRect.new()
+	icon.name = "Icon"
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icon.custom_minimum_size = Vector2(11, 11)
+	row.add_child(icon)
+	var day := Label.new()
+	day.name = "Day"
+	day.text = "DAY 1"
+	day.add_theme_color_override("font_color", Color("988056"))
+	row.add_child(day)
+	var time := Label.new()
+	time.name = "Time"
+	time.text = "08:00"
+	time.add_theme_color_override("font_color", Color("e8dcc0"))
+	row.add_child(time)
+	return layer
 
 
 # ---------------------------------------------------------------- helpers

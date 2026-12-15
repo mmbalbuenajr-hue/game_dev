@@ -13,21 +13,21 @@ shader_parameter/rigid = 0.15
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4o2vp"]
 size = Vector2(23, 20)
 
-[node name="TwigShrub" type="Node2D" unique_id=1092044020]
+[node name="TwigShrub" type="Node2D" unique_id=945995906]
 script = ExtResource("1_haahf")
 drop = &"twigs"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=827320131]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=683892056]
 material = SubResource("ShaderMaterial_icfre")
 texture = ExtResource("3_73ssd")
 centered = false
 offset = Vector2(-16, -26)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=821358831]
+[node name="HitArea" type="Area2D" parent="." unique_id=1399273540]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=304683184]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=352444780]
 position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_4o2vp")
