@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/tree_young.png" id="1_kllht"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_njxs5"]
+size = Vector2(6, 4)
+
+[node name="TreeYoung" type="StaticBody2D" unique_id=1749840381]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=672245519]
+texture = ExtResource("1_kllht")
+centered = false
+offset = Vector2(-29, -98)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=711383315]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_njxs5")

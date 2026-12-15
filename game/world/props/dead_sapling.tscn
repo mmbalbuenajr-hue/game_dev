@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_sapling.png" id="1_nrbrp"]
+
+[node name="DeadSapling" type="Node2D" unique_id=868630999]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=770750011]
+texture = ExtResource("1_nrbrp")
+centered = false
+offset = Vector2(-8, -26)

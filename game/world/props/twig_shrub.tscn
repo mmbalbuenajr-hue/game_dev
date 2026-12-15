@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/twig_shrub.png" id="1_cgrc1"]
+
+[node name="TwigShrub" type="Node2D" unique_id=2128837872]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2066452522]
+texture = ExtResource("1_cgrc1")
+centered = false
+offset = Vector2(-13, -25)

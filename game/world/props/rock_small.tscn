@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/rock_small.png" id="1_xntrm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qm0pe"]
+size = Vector2(14, 5)
+
+[node name="RockSmall" type="StaticBody2D" unique_id=803463772]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1546286317]
+texture = ExtResource("1_xntrm")
+centered = false
+offset = Vector2(-11, -15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1779059006]
+position = Vector2(0, -1.5)
+shape = SubResource("RectangleShape2D_qm0pe")

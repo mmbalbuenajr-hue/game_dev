@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_tree.png" id="1_32nik"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a01c4"]
+size = Vector2(10, 5)
+
+[node name="DeadTree" type="StaticBody2D" unique_id=269128165]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2013312381]
+texture = ExtResource("1_32nik")
+centered = false
+offset = Vector2(-46, -103)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1346480146]
+position = Vector2(0, -1.5)
+shape = SubResource("RectangleShape2D_a01c4")

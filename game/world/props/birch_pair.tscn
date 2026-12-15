@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/birch_pair.png" id="1_b4m6t"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_msgwx"]
+size = Vector2(12, 5)
+
+[node name="BirchPair" type="StaticBody2D" unique_id=72569928]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1664611585]
+texture = ExtResource("1_b4m6t")
+centered = false
+offset = Vector2(-39, -109)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1693475077]
+position = Vector2(0, -1.5)
+shape = SubResource("RectangleShape2D_msgwx")

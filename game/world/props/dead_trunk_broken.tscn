@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_trunk_broken.png" id="1_m1aee"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xkrqt"]
+size = Vector2(14, 6)
+
+[node name="DeadTrunkBroken" type="StaticBody2D" unique_id=259681421]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1104667865]
+texture = ExtResource("1_m1aee")
+centered = false
+offset = Vector2(-47, -99)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2059117950]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_xkrqt")

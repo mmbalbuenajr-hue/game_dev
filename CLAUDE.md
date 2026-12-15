@@ -18,7 +18,8 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
 
 ## Current prototype content
 - Player: `game/player/player.tscn` — PixelLab peasant (`assets/art/characters/peasant/`, see its SOURCE.md): 8 directions, 48×48 frames, walk (8 frames) + idle (4 frames), origin at feet.
-- World: `game/world/test_map.tscn` — 64×40 grassland with dirt patches, PixelLab 16×16 Wang tileset (`assets/art/tilesets/grassland/`) set up as a "Match Corners" terrain set (Grass, Dirt) for painting in the editor. Invisible `Bounds` keep the player on the map.
+- World: `game/world/test_map.tscn` — 64×40 dark forest: PixelLab 16×16 grass/dirt Wang tileset (`assets/art/tilesets/forest/`, a "Match Corners" terrain set for painting), trees and props from `assets/art/environment/forest/` as scenes in `game/world/props/` (origin at the base, y-sorted under `Entities`), invisible `Bounds`, and a vignette (`Atmosphere`).
+- All environment art shares one 32-colour palette (listed in `assets/art/environment/forest/SOURCE.md`); pass it to PixelLab for new environment assets.
 - `tools/build_prototype_scenes.gd` regenerates these scenes; re-running it overwrites them, so don't re-run after hand-editing the scenes in the editor.
 - Tile size: 16×16.
 

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/stones.png" id="1_38e60"]
+
+[node name="Stones" type="Node2D" unique_id=443390398]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2065884925]
+texture = ExtResource("1_38e60")
+centered = false
+offset = Vector2(-7, -12)

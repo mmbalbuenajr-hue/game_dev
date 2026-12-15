@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/tree_round.png" id="1_pir2k"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hh0j7"]
+size = Vector2(10, 5)
+
+[node name="TreeRound" type="StaticBody2D" unique_id=1986323824]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=854827972]
+texture = ExtResource("1_pir2k")
+centered = false
+offset = Vector2(-43, -94)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=77557738]
+position = Vector2(0, -1.5)
+shape = SubResource("RectangleShape2D_hh0j7")

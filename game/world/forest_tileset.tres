@@ -1,9 +1,9 @@
 [gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/tilesets/grassland/grass_dirt_16.png" id="1_nrqrh"]
+[ext_resource type="Texture2D" path="res://assets/art/tilesets/forest/forest_grass_dirt_16.png" id="1_r70ds"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xaonv"]
-texture = ExtResource("1_nrqrh")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qnvtg"]
+texture = ExtResource("1_r70ds")
 0:0/0 = 0
 0:0/0/terrain_set = 0
 0:0/0/terrain = 0
@@ -247,4 +247,4 @@ terrain_set_0/terrain_0/name = "Grass"
 terrain_set_0/terrain_0/color = Color(0.55, 0.6, 0.3, 1)
 terrain_set_0/terrain_1/name = "Dirt"
 terrain_set_0/terrain_1/color = Color(0.45, 0.35, 0.25, 1)
-sources/0 = SubResource("TileSetAtlasSource_xaonv")
+sources/0 = SubResource("TileSetAtlasSource_qnvtg")

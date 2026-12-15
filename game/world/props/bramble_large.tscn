@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/bramble_large.png" id="1_3g4ui"]
+
+[node name="BrambleLarge" type="Node2D" unique_id=131831249]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1504351994]
+texture = ExtResource("1_3g4ui")
+centered = false
+offset = Vector2(-29, -47)

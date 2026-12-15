@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/grass_tuft.png" id="1_76lxw"]
+
+[node name="GrassTuft" type="Node2D" unique_id=1785255610]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=68524606]
+texture = ExtResource("1_76lxw")
+centered = false
+offset = Vector2(-10, -20)

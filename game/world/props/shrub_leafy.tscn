@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/shrub_leafy.png" id="1_ldtws"]
+
+[node name="ShrubLeafy" type="Node2D" unique_id=1059248351]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=265150785]
+texture = ExtResource("1_ldtws")
+centered = false
+offset = Vector2(-14, -19)

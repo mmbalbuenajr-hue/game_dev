@@ -1,7 +1,7 @@
 extends SceneTree
 ## Builds the prototype's resources and scenes from the PixelLab art:
 ##   game/player/peasant_frames.tres, game/player/player.tscn,
-##   game/world/grassland_tileset.tres, game/world/test_map.tscn, game/main/main.tscn
+##   game/world/forest_tileset.tres, game/world/props/*.tscn, game/world/test_map.tscn, game/main/main.tscn
 ## Run after importing art:
 ##   godot --headless --path . --import
 ##   godot --headless --path . --script res://tools/build_prototype_scenes.gd
@@ -17,7 +17,10 @@ const SHEET_ROWS: Array[String] = [
 ]
 const ANIMS := [["idle", "peasant_idle.png", 6.0], ["walk", "peasant_walk.png", 10.0]]
 
-const TILESET_IMAGE := "res://assets/art/tilesets/grassland/grass_dirt_16.png"
+const TILESET_IMAGE := "res://assets/art/tilesets/forest/forest_grass_dirt_16.png"
+const PROPS_CATALOG := "res://game/world/props_catalog.json"
+const PROP_ART := "res://assets/art/environment/forest/"
+const PROP_SCENES := "res://game/world/props/"
 const T := 16
 const MAP_W := 64
 const MAP_H := 40
@@ -48,8 +51,9 @@ func _init() -> void:
 	_save(frames, "res://game/player/peasant_frames.tres")
 	_save_scene(_build_player(frames), "res://game/player/player.tscn")
 	var tileset := _build_tileset()
-	_save(tileset, "res://game/world/grassland_tileset.tres")
-	_save_scene(_build_test_map(tileset), "res://game/world/test_map.tscn")
+	_save(tileset, "res://game/world/forest_tileset.tres")
+	var props := _build_prop_scenes()
+	_save_scene(_build_test_map(tileset, props), "res://game/world/test_map.tscn")
 	_save_scene(_build_main(), "res://game/main/main.tscn")
 	quit()
 
@@ -156,9 +160,48 @@ func _set_corners(data: TileData, key: String) -> void:
 	data.set_terrain_peering_bit(TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER, t.call(key[3]))
 
 
+# ---------------------------------------------------------------- props
+
+## One scene per tree/prop in the catalog: origin at the base (where it touches the ground),
+## so y-sorting and placement work, plus a small collision footprint for solid things.
+func _build_prop_scenes() -> Dictionary:
+	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(PROPS_CATALOG))
+	var scenes := {}
+	for entry: Dictionary in catalog:
+		var prop_name: String = entry["name"]
+		var base := Vector2(entry["base"][0], entry["base"][1])
+		var root: Node2D
+		if entry["collision"] != null:
+			var body := StaticBody2D.new()
+			body.collision_layer = LAYER_WORLD
+			body.collision_mask = 0
+			root = body
+		else:
+			root = Node2D.new()
+		root.name = prop_name.to_pascal_case()
+		var sprite := Sprite2D.new()
+		sprite.name = "Sprite"
+		sprite.texture = load(PROP_ART + prop_name + ".png")
+		sprite.centered = false
+		sprite.offset = -base
+		_add(root, sprite, root)
+		if entry["collision"] != null:
+			var shape := RectangleShape2D.new()
+			shape.size = Vector2(entry["collision"][0], entry["collision"][1])
+			var col := CollisionShape2D.new()
+			col.name = "CollisionShape2D"
+			col.shape = shape
+			col.position = Vector2(0, -shape.size.y / 2.0 + 1.0)
+			_add(root, col, root)
+		var path := PROP_SCENES + prop_name + ".tscn"
+		_save_scene(root, path)
+		scenes[prop_name] = {"scene": load(path), "kind": entry["kind"], "solid": entry["collision"] != null}
+	return scenes
+
+
 # ---------------------------------------------------------------- map
 
-func _build_test_map(ts: TileSet) -> Node:
+func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	var root := Node2D.new()
 	root.name = "TestMap"
 	root.set_script(load("res://game/world/test_map.gd"))
@@ -173,21 +216,21 @@ func _build_test_map(ts: TileSet) -> Node:
 	entities.y_sort_enabled = true
 	_add(root, entities, root)
 
-	# Corner grid: true = grass. Mostly grass with patches of bare dirt.
+	# Corner grid: true = grass. Mossy grass with worn dirt patches and trails.
 	var noise := FastNoiseLite.new()
 	noise.seed = 2026
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.07
+	noise.frequency = 0.08
 	noise.fractal_octaves = 3
-	var spawn := Vector2i(12, 20)
+	var spawn := Vector2i(24, 22)
 	var grass: Array[PackedByteArray] = []
 	for y in MAP_H + 1:
 		var row := PackedByteArray()
 		row.resize(MAP_W + 1)
 		for x in MAP_W + 1:
-			var dirt := noise.get_noise_2d(x, y) > 0.36
-			if Vector2(x, y).distance_to(Vector2(spawn)) < 5.0:
-				dirt = false
+			var dirt := noise.get_noise_2d(x, y) > 0.22
+			if Vector2(x, y).distance_to(Vector2(spawn)) < 3.0:
+				dirt = true # the player starts on a small bare patch
 			row[x] = 0 if dirt else 1
 		grass.append(row)
 
@@ -202,11 +245,101 @@ func _build_test_map(ts: TileSet) -> Node:
 			ground.set_cell(Vector2i(x, y), 0, WANG[key], alt)
 
 	_add(root, _build_bounds(), root)
+	_scatter_forest(entities, root, props, Vector2(spawn * T))
 
 	var player := (load("res://game/player/player.tscn") as PackedScene).instantiate() as Node2D
 	player.position = Vector2(spawn * T)
 	_add(entities, player, root)
+
+	_add(root, _build_vignette(), root)
 	return root
+
+
+## Trees thicken toward the map edges and in noisy clusters; clearings stay open.
+## Small props are scattered everywhere, more of them near trees.
+func _scatter_forest(entities: Node2D, root: Node, props: Dictionary, spawn_px: Vector2) -> void:
+	var density := FastNoiseLite.new()
+	density.seed = 77
+	density.frequency = 0.012
+	var size := Vector2(MAP_W * T, MAP_H * T)
+	var tree_names: Array[String] = []
+	var big_props: Array[String] = []
+	var small_props: Array[String] = []
+	for prop_name: String in props:
+		var kind: String = props[prop_name]["kind"]
+		if kind == "tree":
+			tree_names.append(prop_name)
+		elif kind == "prop_large":
+			big_props.append(prop_name)
+		else:
+			small_props.append(prop_name)
+	tree_names.sort()
+	big_props.sort()
+	small_props.sort()
+
+	var placed: Array[Vector2] = []
+	var step := 18.0
+	var y := 8.0
+	while y < size.y + 8.0:
+		var x := 8.0
+		while x < size.x:
+			var p := Vector2(x, y) + Vector2(rng.randf_range(-7, 7), rng.randf_range(-7, 7))
+			var edge := minf(minf(p.x, size.x - p.x), minf(p.y, size.y - p.y))
+			var edge_bias := clampf(1.0 - edge / 160.0, 0.0, 1.0)
+			var d := (density.get_noise_2dv(p) + 1.0) * 0.5 # 0..1
+			var chance := clampf((d - 0.55) * 1.5 + edge_bias * edge_bias * 0.8, 0.0, 0.7)
+			if p.distance_to(spawn_px) > 130.0 and rng.randf() < chance and _far_from(placed, p, 26.0):
+				_place(entities, root, props, tree_names[rng.randi() % tree_names.size()], p)
+				placed.append(p)
+			x += step
+		y += step
+
+	for i in 360:
+		var p := Vector2(rng.randf_range(8, size.x - 8), rng.randf_range(16, size.y - 4))
+		if p.distance_to(spawn_px) < 36.0 or not _far_from(placed, p, 14.0):
+			continue
+		var pool := small_props
+		if not big_props.is_empty() and rng.randf() < 0.12:
+			pool = big_props
+		var prop_name: String = pool[rng.randi() % pool.size()]
+		if props[prop_name]["solid"] and p.distance_to(spawn_px) < 70.0:
+			continue
+		_place(entities, root, props, prop_name, p)
+		placed.append(p)
+
+
+func _far_from(points: Array[Vector2], p: Vector2, min_dist: float) -> bool:
+	for q in points:
+		if q.distance_to(p) < min_dist:
+			return false
+	return true
+
+
+func _place(entities: Node2D, root: Node, props: Dictionary, prop_name: String, p: Vector2) -> void:
+	var node := (props[prop_name]["scene"] as PackedScene).instantiate() as Node2D
+	node.position = p.round()
+	node.name = "%s_%d" % [prop_name.to_pascal_case(), entities.get_child_count()]
+	if rng.randf() < 0.5:
+		# Mirror for variety, keeping the base (trunk) on the node's origin.
+		var sprite := node.get_node("Sprite") as Sprite2D
+		sprite.flip_h = true
+		sprite.offset.x = -(sprite.texture.get_width() + sprite.offset.x)
+	_add(entities, node, root)
+
+
+func _build_vignette() -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.name = "Atmosphere"
+	layer.layer = 5
+	var rect := ColorRect.new()
+	rect.name = "Vignette"
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://game/world/vignette.gdshader")
+	rect.material = mat
+	layer.add_child(rect)
+	return layer
 
 
 ## Invisible walls just outside the map edge.
