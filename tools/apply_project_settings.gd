@@ -1,0 +1,62 @@
+extends SceneTree
+## Applies the team's baseline project settings and saves project.godot.
+## Run: godot --headless --path . --script res://tools/apply_project_settings.gd
+
+
+func _init() -> void:
+	# --- Display: 640x360 base, scaled up in whole steps (2x = 720p, 3x = 1080p) ---
+	_put("display/window/size/viewport_width", 640)
+	_put("display/window/size/viewport_height", 360)
+	_put("display/window/size/window_width_override", 1280)
+	_put("display/window/size/window_height_override", 720)
+	_put("display/window/stretch/mode", "viewport")
+	_put("display/window/stretch/scale_mode", "integer")
+
+	# --- Rendering: Compatibility renderer, crisp pixels ---
+	_put("rendering/renderer/rendering_method", "gl_compatibility")
+	_put("rendering/renderer/rendering_method.mobile", "gl_compatibility")
+	_put("rendering/textures/canvas_textures/default_texture_filter", 0) # Nearest
+	_put("rendering/2d/snap/snap_2d_transforms_to_pixel", true)
+	_put("rendering/2d/snap/snap_2d_vertices_to_pixel", true)
+
+	# --- Physics layers (2D) ---
+	var layers := ["world", "player", "enemies", "player_hitbox", "enemy_hitbox", "pickups", "interactables"]
+	for i in layers.size():
+		_put("layer_names/2d_physics/layer_%d" % (i + 1), layers[i])
+
+	# --- GDScript: nudge toward static typing ---
+	_put("debug/gdscript/warnings/untyped_declaration", 1) # warn
+
+	# --- Input map ---
+	_action("move_up", [KEY_W, KEY_UP])
+	_action("move_down", [KEY_S, KEY_DOWN])
+	_action("move_left", [KEY_A, KEY_LEFT])
+	_action("move_right", [KEY_D, KEY_RIGHT])
+	_action("attack", [KEY_J], [MOUSE_BUTTON_LEFT])
+	_action("dodge", [KEY_SPACE])
+	_action("interact", [KEY_E])
+	_action("inventory", [KEY_TAB, KEY_I])
+	_action("pause", [KEY_ESCAPE])
+
+	var err := ProjectSettings.save()
+	print("Project settings saved: ", error_string(err))
+	quit(err)
+
+
+func _put(key: String, value: Variant) -> void:
+	ProjectSettings.set_setting(key, value)
+
+
+func _action(action_name: String, keys: Array, mouse_buttons: Array = []) -> void:
+	var events: Array = []
+	for k: int in keys:
+		var ev := InputEventKey.new()
+		ev.device = -1 # any device, same as the editor
+		ev.physical_keycode = k
+		events.append(ev)
+	for b: int in mouse_buttons:
+		var mb := InputEventMouseButton.new()
+		mb.device = -1
+		mb.button_index = b
+		events.append(mb)
+	ProjectSettings.set_setting("input/" + action_name, {"deadzone": 0.2, "events": events})

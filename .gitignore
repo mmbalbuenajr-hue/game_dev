@@ -1,0 +1,20 @@
+# Godot 4 cache and import data (regenerated on open)
+.godot/
+/android/
+
+# Exported builds
+/builds/
+*.exe
+*.pck
+*.zip
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+.vscode/
+.idea/
+
+# Local Claude settings
+.claude/settings.local.json
