@@ -1,10 +1,34 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/bramble_large.png" id="1_3g4ui"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_hbjye"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_unvuq"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/bramble_large.png" id="3_10dcq"]
 
-[node name="BrambleLarge" type="Node2D" unique_id=131831249]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blqa4"]
+shader = ExtResource("2_unvuq")
+shader_parameter/strength = 1.0
+shader_parameter/speed = 1.6
+shader_parameter/rigid = 0.2
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1504351994]
-texture = ExtResource("1_3g4ui")
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6t15p"]
+size = Vector2(51, 38)
+
+[node name="BrambleLarge" type="Node2D" unique_id=1514184612]
+script = ExtResource("1_hbjye")
+drop = &"fiber"
+hits = 2
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=413524050]
+material = SubResource("ShaderMaterial_blqa4")
+texture = ExtResource("3_10dcq")
 centered = false
-offset = Vector2(-29, -47)
+offset = Vector2(-32, -48)
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1139389066]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=42379689]
+position = Vector2(0, -19)
+shape = SubResource("RectangleShape2D_6t15p")

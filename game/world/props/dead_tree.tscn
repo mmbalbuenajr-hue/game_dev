@@ -1,18 +1,45 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_tree.png" id="1_32nik"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_4esik"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_1xpfk"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_tree.png" id="3_1xrhq"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_a01c4"]
-size = Vector2(10, 5)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7o7o0"]
+shader = ExtResource("2_1xpfk")
+shader_parameter/strength = 1.0
+shader_parameter/speed = 1.1
+shader_parameter/rigid = 0.35
 
-[node name="DeadTree" type="StaticBody2D" unique_id=269128165]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l55q1"]
+size = Vector2(14, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sreoq"]
+size = Vector2(16, 36)
+
+[node name="DeadTree" type="Node2D" unique_id=469862299]
+script = ExtResource("1_4esik")
+tool = &"axe"
+drop = &"dry_wood"
+hits = 4
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=242458808]
+material = SubResource("ShaderMaterial_7o7o0")
+texture = ExtResource("3_1xrhq")
+centered = false
+offset = Vector2(-51, -103)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1159167073]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=2013312381]
-texture = ExtResource("1_32nik")
-centered = false
-offset = Vector2(-46, -103)
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1238401101]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_l55q1")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1346480146]
-position = Vector2(0, -1.5)
-shape = SubResource("RectangleShape2D_a01c4")
+[node name="HitArea" type="Area2D" parent="." unique_id=586699825]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=536144611]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_sreoq")

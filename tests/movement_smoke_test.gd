@@ -7,6 +7,7 @@ extends SceneTree
 var failures: Array[String] = []
 var shots_dir := ""
 var player: Player
+var main: Node
 
 
 func _initialize() -> void:
@@ -18,7 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var main := (load("res://game/main/main.tscn") as PackedScene).instantiate()
+	main = (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	player = main.get_node("TestMap/Entities/Player") as Player
 	await create_timer(0.3).timeout
@@ -60,6 +61,37 @@ func _run() -> void:
 	await _hold([&"move_left"], 1.0)
 	_check(player.global_position.x >= 4.0, "map edge blocks the player (x=%.1f)" % player.global_position.x)
 	_release_all()
+
+	# Idle life: breathing loop, then a fidget after standing still, then back to idle.
+	_check(player.sprite.sprite_frames.get_frame_count(&"idle_south") >= 8, "idle breathing loop has 8+ frames")
+	player.fidget_interval = Vector2(0.3, 0.3)
+	player.reset_idle_timer()
+	await create_timer(0.6).timeout
+	_check(String(player.sprite.animation).begins_with("fidget_scratch"), "fidget plays after standing still (got %s)" % player.sprite.animation)
+	await _shot("04_fidget")
+	player.fidget_interval = Vector2(60, 60)
+	player.reset_idle_timer()
+	await create_timer(1.6).timeout
+	_check(String(player.sprite.animation).begins_with("idle_"), "returns to idle after the fidget (got %s)" % player.sprite.animation)
+
+	# Collectable world objects: hit areas on the interactables layer, tool rules.
+	var trees := 0
+	var with_hit := 0
+	var tree: Harvestable = null
+	for n in main.get_node("TestMap/Entities").get_children():
+		if n is Harvestable:
+			if n.has_node("HitArea"):
+				with_hit += 1
+			if n.tool == &"axe" and tree == null:
+				tree = n
+			if n.tool == &"axe":
+				trees += 1
+	_check(trees > 20 and with_hit > 100, "map has collectables with hit areas (axe objects %d, hit areas %d)" % [trees, with_hit])
+	if tree:
+		var before := tree.hits
+		_check(not tree.take_hit(&"hand") and tree.hits == before, "an axe object ignores bare hands")
+		tree.take_hit(&"axe")
+		_check(tree.hits == before - 1, "an axe hit counts down (%d -> %d)" % [before, tree.hits])
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")

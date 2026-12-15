@@ -11,11 +11,23 @@ const FACINGS: Array[StringName] = [
 @export var max_speed: float = 90.0
 @export var acceleration: float = 900.0
 @export var friction: float = 1100.0
+## Seconds of standing still before an idle fidget (random within this range).
+@export var fidget_interval: Vector2 = Vector2(6.0, 12.0)
+## Idle fidget animations; each needs "<name>_<facing>" in the SpriteFrames.
+@export var fidgets: Array[StringName] = [&"fidget_scratch"]
 
 var facing: StringName = &"south"
+var _idle_time: float = 0.0
+var _next_fidget: float = 0.0
+var _fidgeting: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
+
+
+func _ready() -> void:
+	sprite.animation_finished.connect(_on_animation_finished)
+	reset_idle_timer()
 
 
 func _physics_process(delta: float) -> void:
@@ -29,7 +41,7 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
 	move_and_slide()
-	_update_animation(moving)
+	_update_animation(moving, delta)
 
 
 func set_camera_limits(world_rect: Rect2) -> void:
@@ -45,7 +57,22 @@ static func facing_from(dir: Vector2) -> StringName:
 	return FACINGS[index]
 
 
-func _update_animation(moving: bool) -> void:
+## Restart the countdown to the next idle fidget.
+func reset_idle_timer() -> void:
+	_idle_time = 0.0
+	_next_fidget = randf_range(fidget_interval.x, fidget_interval.y)
+
+
+func _update_animation(moving: bool, delta: float) -> void:
+	if moving:
+		_fidgeting = false
+		reset_idle_timer()
+	else:
+		if _fidgeting:
+			return # let the fidget finish; _on_animation_finished returns to idle
+		_idle_time += delta
+		if _idle_time >= _next_fidget and _start_fidget():
+			return
 	var anim := StringName(("walk_" if moving else "idle_") + facing)
 	if sprite.animation == anim:
 		return
@@ -56,3 +83,21 @@ func _update_animation(moving: bool) -> void:
 	sprite.play(anim)
 	if keep_phase:
 		sprite.set_frame_and_progress(frame, progress)
+
+
+func _start_fidget() -> bool:
+	reset_idle_timer()
+	if fidgets.is_empty():
+		return false
+	var anim := StringName("%s_%s" % [fidgets.pick_random(), facing])
+	if not sprite.sprite_frames.has_animation(anim):
+		return false
+	_fidgeting = true
+	sprite.play(anim)
+	return true
+
+
+func _on_animation_finished() -> void:
+	if _fidgeting:
+		_fidgeting = false
+		sprite.play(StringName("idle_" + facing))

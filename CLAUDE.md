@@ -17,8 +17,10 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
   - Movement smoke test: `godot --headless --path . --script res://tests/movement_smoke_test.gd` (must print PASS)
 
 ## Current prototype content
-- Player: `game/player/player.tscn` — PixelLab peasant (`assets/art/characters/peasant/`, see its SOURCE.md): 8 directions, 48×48 frames, walk (8 frames) + idle (4 frames), origin at feet.
-- World: `game/world/test_map.tscn` — 64×40 dark forest: PixelLab 16×16 grass/dirt Wang tileset (`assets/art/tilesets/forest/`, a "Match Corners" terrain set for painting), trees and props from `assets/art/environment/forest/` as scenes in `game/world/props/` (origin at the base, y-sorted under `Entities`), invisible `Bounds`, and a vignette (`Atmosphere`).
+- Player: `game/player/player.tscn` — PixelLab peasant (`assets/art/characters/peasant/`, see its SOURCE.md): 8 directions, 48×48 frames, origin at feet. Animations: `idle_*` (8-frame breathing loop), `walk_*`, and one-shot idle fidgets (`fidget_scratch_*`) that play after standing still (`fidget_interval`, `fidgets` on the Player).
+- World: `game/world/test_map.tscn` — 64×40 dark forest: PixelLab 16×16 grass/dirt Wang tileset (`assets/art/tilesets/forest/`, a "Match Corners" terrain set for painting), trees/props as scenes in `game/world/props/`, falling leaves + dust (`Ambience`), vignette (`Atmosphere`), invisible `Bounds`.
+- World objects are future collectables. `data/world/forest_props.json` (designer-editable) defines per object: base point, solid footprint, hit box, `tool` (hand/axe/pickaxe), `drop`, `hits`, `sway`. `tools/make_forest_catalog.py` regenerates it; footprints of solid objects are hand-set there. Each prop scene: root `Harvestable` (`game/world/harvestable.gd`, `take_hit(tool)` stub, not wired to input yet) → `Sprite` (base-anchored, `sway.gdshader` wind for plants) → `Body` (StaticBody2D footprint, layer world) → `HitArea` (Area2D, layer interactables).
+- Placement is grid-based: solids stand at tile centres with a free one-tile ring (always reachable), collectables take one tile each, ground-cover grass fills gaps. Keep this when adding objects so cutting/mining stays clean.
 - All environment art shares one 32-colour palette (listed in `assets/art/environment/forest/SOURCE.md`); pass it to PixelLab for new environment assets.
 - `tools/build_prototype_scenes.gd` regenerates these scenes; re-running it overwrites them, so don't re-run after hand-editing the scenes in the editor.
 - Tile size: 16×16.

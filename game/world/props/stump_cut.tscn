@@ -1,18 +1,37 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/stump_cut.png" id="1_ulltb"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_lelnf"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/stump_cut.png" id="2_1wkxl"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lelnf"]
-size = Vector2(12, 5)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r6cbn"]
+size = Vector2(20, 7)
 
-[node name="StumpCut" type="StaticBody2D" unique_id=873734576]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e7f7f"]
+size = Vector2(22, 18)
+
+[node name="StumpCut" type="Node2D" unique_id=179183077]
+script = ExtResource("1_lelnf")
+tool = &"axe"
+drop = &"wood"
+hits = 2
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=153965539]
+texture = ExtResource("2_1wkxl")
+centered = false
+offset = Vector2(-14, -21)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=529073906]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=2004189263]
-texture = ExtResource("1_ulltb")
-centered = false
-offset = Vector2(-14, -22)
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=863023844]
+position = Vector2(0, -3.5)
+shape = SubResource("RectangleShape2D_r6cbn")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=995950452]
-position = Vector2(0, -1.5)
-shape = SubResource("RectangleShape2D_lelnf")
+[node name="HitArea" type="Area2D" parent="." unique_id=1401753253]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=983067559]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_e7f7f")

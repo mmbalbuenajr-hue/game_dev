@@ -14,6 +14,8 @@ Original drawings in that mood — not copies of any game's sprites.
 Palette (hex): 141210 1f1910 291d0f 2c2416 3a2516 332c1c 3e331f 4d311f 463c26 573928 514428 614030 554c38 67522b
 6d4838 635637 824b39 6c5f42 756138 8a5c4c 876e3f 7f6e48 887754 92784b 97695a 79747a 988056 a07368 8b878e af7f73 c38b80 b0abb3
 
-Each PNG is trimmed to its pixels. `game/world/props_catalog.json` holds each sprite's base point (where it meets the
-ground: the scene origin, used for y-sorting) and its collision footprint, if solid. `tools/build_prototype_scenes.gd`
-turns the catalog into one scene per prop in `game/world/props/`.
+| Ground cover: grass_clump_1..8 | 8 picks from a 16px set (tag `forest`) | 16 |
+
+Each PNG is trimmed to its pixels; swaying ones have 3px transparent side padding for the wind shader.
+`data/world/forest_props.json` (built by `tools/make_forest_catalog.py`) holds each sprite's base point, solid footprint,
+hit box and harvest data. `fx_leaf.png` / `fx_dust.png` are hand-made particle textures.

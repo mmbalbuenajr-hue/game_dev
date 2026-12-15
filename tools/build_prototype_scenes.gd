@@ -15,10 +15,15 @@ const FEET_OFFSET := Vector2(0, -12) # feet sit at y=36 in a 48px frame
 const SHEET_ROWS: Array[String] = [
 	"south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west",
 ]
-const ANIMS := [["idle", "peasant_idle.png", 6.0], ["walk", "peasant_walk.png", 10.0]]
+## name, sheet, fps, loops
+const ANIMS := [
+	["idle", "peasant_idle.png", 7.0, true],
+	["walk", "peasant_walk.png", 10.0, true],
+	["fidget_scratch", "peasant_fidget_scratch.png", 8.0, false],
+]
 
 const TILESET_IMAGE := "res://assets/art/tilesets/forest/forest_grass_dirt_16.png"
-const PROPS_CATALOG := "res://game/world/props_catalog.json"
+const PROPS_CATALOG := "res://data/world/forest_props.json"
 const PROP_ART := "res://assets/art/environment/forest/"
 const PROP_SCENES := "res://game/world/props/"
 const T := 16
@@ -41,6 +46,16 @@ const VARIANT_FLAGS := [
 
 const LAYER_WORLD := 1 << 0
 const LAYER_PLAYER := 1 << 1
+const LAYER_INTERACTABLES := 1 << 6
+## Wind sway: how much of the sprite (from the bottom) stays rigid, by kind.
+## How often each object is picked when scattering (default 1.0).
+const PICK_WEIGHT := {
+	"oak_large": 1.3, "tree_round": 1.3, "tree_tall": 1.3, "birch": 0.8, "birch_pair": 0.6,
+	"tree_young": 0.8, "dead_tree": 0.5, "dead_trunk_broken": 0.25,
+	"stump_cut": 0.3, "stump_mossy": 0.6, "mushrooms": 0.6, "stones": 0.7, "rock_small": 0.6,
+	"stump_large": 0.5, "boulder_large": 0.6,
+}
+const SWAY_RIGID := {"tree": 0.35, "prop_large": 0.2, "prop": 0.15, "ground_cover": 0.05}
 
 var rng := RandomNumberGenerator.new()
 
@@ -70,7 +85,7 @@ func _build_frames() -> SpriteFrames:
 			var anim_name := StringName("%s_%s" % [a[0], SHEET_ROWS[row]])
 			frames.add_animation(anim_name)
 			frames.set_animation_speed(anim_name, float(a[2]))
-			frames.set_animation_loop(anim_name, true)
+			frames.set_animation_loop(anim_name, bool(a[3]))
 			for col in columns:
 				var at := AtlasTexture.new()
 				at.atlas = tex
@@ -162,41 +177,76 @@ func _set_corners(data: TileData, key: String) -> void:
 
 # ---------------------------------------------------------------- props
 
-## One scene per tree/prop in the catalog: origin at the base (where it touches the ground),
-## so y-sorting and placement work, plus a small collision footprint for solid things.
+## One scene per tree/prop in the catalog. Origin = where it meets the ground (for y-sorting and
+## grid placement). Solid things get a footprint (Body, "world" layer); everything collectable gets
+## a HitArea on the "interactables" layer for future tools; plants get the wind-sway shader.
 func _build_prop_scenes() -> Dictionary:
 	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(PROPS_CATALOG))
+	var sway_shader := load("res://game/world/sway.gdshader") as Shader
 	var scenes := {}
 	for entry: Dictionary in catalog:
 		var prop_name: String = entry["name"]
+		var kind: String = entry["kind"]
 		var base := Vector2(entry["base"][0], entry["base"][1])
-		var root: Node2D
-		if entry["collision"] != null:
-			var body := StaticBody2D.new()
-			body.collision_layer = LAYER_WORLD
-			body.collision_mask = 0
-			root = body
-		else:
-			root = Node2D.new()
+		var root := Node2D.new()
 		root.name = prop_name.to_pascal_case()
+		if String(entry["tool"]) != "":
+			root.set_script(load("res://game/world/harvestable.gd"))
+			root.set("tool", StringName(entry["tool"]))
+			root.set("drop", StringName(entry["drop"]))
+			root.set("hits", int(entry["hits"]))
+
 		var sprite := Sprite2D.new()
 		sprite.name = "Sprite"
 		sprite.texture = load(PROP_ART + prop_name + ".png")
 		sprite.centered = false
 		sprite.offset = -base
+		if float(entry["sway"]) > 0.0:
+			var mat := ShaderMaterial.new()
+			mat.shader = sway_shader
+			mat.set_shader_parameter("strength", float(entry["sway"]))
+			mat.set_shader_parameter("rigid", SWAY_RIGID[kind])
+			mat.set_shader_parameter("speed", 1.1 if kind == "tree" else 1.6)
+			sprite.material = mat
 		_add(root, sprite, root)
-		if entry["collision"] != null:
-			var shape := RectangleShape2D.new()
-			shape.size = Vector2(entry["collision"][0], entry["collision"][1])
-			var col := CollisionShape2D.new()
-			col.name = "CollisionShape2D"
-			col.shape = shape
-			col.position = Vector2(0, -shape.size.y / 2.0 + 1.0)
-			_add(root, col, root)
+
+		if entry["footprint"] != null:
+			var body := StaticBody2D.new()
+			body.name = "Body"
+			body.collision_layer = LAYER_WORLD
+			body.collision_mask = 0
+			body.add_child(_rect_shape("Footprint", Vector2(entry["footprint"][0], entry["footprint"][1])))
+			_add(root, body, root)
+
+		if String(entry["tool"]) != "":
+			var area := Area2D.new()
+			area.name = "HitArea"
+			area.collision_layer = LAYER_INTERACTABLES
+			area.collision_mask = 0
+			area.monitoring = false
+			area.add_child(_rect_shape("Hit", Vector2(entry["hit"][0], entry["hit"][1])))
+			_add(root, area, root)
+
 		var path := PROP_SCENES + prop_name + ".tscn"
 		_save_scene(root, path)
-		scenes[prop_name] = {"scene": load(path), "kind": entry["kind"], "solid": entry["collision"] != null}
+		var foot: Variant = entry["footprint"]
+		scenes[prop_name] = {
+			"scene": load(path), "kind": kind,
+			"footprint_w": float(foot[0]) if foot != null else 0.0,
+			"width": int(entry["size"][0]), "base_x": int(entry["base"][0]),
+		}
 	return scenes
+
+
+## A rectangle whose bottom edge sits on the origin (the ground line).
+func _rect_shape(shape_name: String, size: Vector2) -> CollisionShape2D:
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	var col := CollisionShape2D.new()
+	col.name = shape_name
+	col.shape = shape
+	col.position = Vector2(0, -size.y / 2.0)
+	return col
 
 
 # ---------------------------------------------------------------- map
@@ -251,68 +301,141 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	player.position = Vector2(spawn * T)
 	_add(entities, player, root)
 
+	_add(root, _build_ambience(), root)
 	_add(root, _build_vignette(), root)
 	return root
 
 
-## Trees thicken toward the map edges and in noisy clusters; clearings stay open.
-## Small props are scattered everywhere, more of them near trees.
+## Grid-based placement, so every object owns its tile(s) and can later be collected cleanly:
+## - solid objects stand at a tile's centre, their footprint covers whole tiles, and a one-tile ring
+##   around them stays free of other solids (the player can always walk around and reach them);
+## - collectable non-solid props take one free tile each (with a little jitter so it looks natural);
+## - ground-cover grass fills gaps anywhere that isn't solid.
+## Trees thicken toward the map edges and in clusters; clearings stay open.
 func _scatter_forest(entities: Node2D, root: Node, props: Dictionary, spawn_px: Vector2) -> void:
 	var density := FastNoiseLite.new()
 	density.seed = 77
 	density.frequency = 0.012
-	var size := Vector2(MAP_W * T, MAP_H * T)
-	var tree_names: Array[String] = []
-	var big_props: Array[String] = []
-	var small_props: Array[String] = []
+	var by_kind := {"tree": [], "prop_large": [], "prop": [], "ground_cover": []}
 	for prop_name: String in props:
-		var kind: String = props[prop_name]["kind"]
-		if kind == "tree":
-			tree_names.append(prop_name)
-		elif kind == "prop_large":
-			big_props.append(prop_name)
-		else:
-			small_props.append(prop_name)
-	tree_names.sort()
-	big_props.sort()
-	small_props.sort()
+		(by_kind[props[prop_name]["kind"]] as Array).append(prop_name)
+	for k: String in by_kind:
+		(by_kind[k] as Array).sort()
 
-	var placed: Array[Vector2] = []
-	var step := 18.0
-	var y := 8.0
-	while y < size.y + 8.0:
-		var x := 8.0
-		while x < size.x:
-			var p := Vector2(x, y) + Vector2(rng.randf_range(-7, 7), rng.randf_range(-7, 7))
-			var edge := minf(minf(p.x, size.x - p.x), minf(p.y, size.y - p.y))
-			var edge_bias := clampf(1.0 - edge / 160.0, 0.0, 1.0)
-			var d := (density.get_noise_2dv(p) + 1.0) * 0.5 # 0..1
-			var chance := clampf((d - 0.55) * 1.5 + edge_bias * edge_bias * 0.8, 0.0, 0.7)
-			if p.distance_to(spawn_px) > 130.0 and rng.randf() < chance and _far_from(placed, p, 26.0):
-				_place(entities, root, props, tree_names[rng.randi() % tree_names.size()], p)
-				placed.append(p)
-			x += step
-		y += step
+	var solid := {} # Vector2i -> true: footprint tiles
+	var no_solid := {} # Vector2i -> true: ring around solids
+	var taken := {} # Vector2i -> true: any collectable object
+	var spawn_cell := Vector2i(spawn_px / T)
+	var cells: Array[Vector2i] = []
+	for y in range(1, MAP_H - 1):
+		for x in range(1, MAP_W - 1):
+			cells.append(Vector2i(x, y))
 
-	for i in 360:
-		var p := Vector2(rng.randf_range(8, size.x - 8), rng.randf_range(16, size.y - 4))
-		if p.distance_to(spawn_px) < 36.0 or not _far_from(placed, p, 14.0):
+	# Trees first, then large props.
+	_shuffle(cells)
+	for c in cells:
+		var p := _cell_base(c)
+		var edge := minf(minf(p.x, MAP_W * T - p.x), minf(p.y, MAP_H * T - p.y))
+		var edge_bias := clampf(1.0 - edge / 160.0, 0.0, 1.0)
+		var d := (density.get_noise_2dv(p) + 1.0) * 0.5
+		var chance := clampf((d - 0.55) * 1.2 + edge_bias * edge_bias * 0.55, 0.0, 0.5)
+		if c.distance_to(spawn_cell) < 8.0 or rng.randf() >= chance:
 			continue
-		var pool := small_props
-		if not big_props.is_empty() and rng.randf() < 0.12:
-			pool = big_props
-		var prop_name: String = pool[rng.randi() % pool.size()]
-		if props[prop_name]["solid"] and p.distance_to(spawn_px) < 70.0:
+		_try_place_solid(entities, root, props, _pick(by_kind["tree"]), c, solid, no_solid, taken)
+	_shuffle(cells)
+	for i in 45:
+		var c := cells[i]
+		if c.distance_to(spawn_cell) < 5.0:
 			continue
-		_place(entities, root, props, prop_name, p)
-		placed.append(p)
+		var pool: Array = by_kind["prop_large"]
+		_try_place_any(entities, root, props, _pick(pool), c, solid, no_solid, taken)
+
+	# Small collectables: one per free tile.
+	_shuffle(cells)
+	var small: Array = by_kind["prop"]
+	var count := 0
+	for c in cells:
+		if count >= 170:
+			break
+		if c.distance_to(spawn_cell) < 2.5 or taken.has(c) or solid.has(c):
+			continue
+		var prop_name := _pick(small)
+		if props[prop_name]["footprint_w"] > 0.0 and c.distance_to(spawn_cell) < 5.0:
+			continue # keep the start area free of anything solid
+		if _try_place_any(entities, root, props, prop_name, c, solid, no_solid, taken):
+			count += 1
+
+	# Ground-cover grass: decoration, swaying, anywhere not solid (several per tile allowed).
+	var cover: Array = by_kind["ground_cover"]
+	for i in 450:
+		var c := cells[rng.randi() % cells.size()]
+		if solid.has(c):
+			continue
+		var p := Vector2(c * T) + Vector2(rng.randi_range(2, 14), rng.randi_range(6, 15))
+		_place(entities, root, props, _pick(cover), p)
 
 
-func _far_from(points: Array[Vector2], p: Vector2, min_dist: float) -> bool:
-	for q in points:
-		if q.distance_to(p) < min_dist:
+func _cell_base(c: Vector2i) -> Vector2:
+	return Vector2(c.x * T + T / 2.0, c.y * T + T - 3.0)
+
+
+## Tiles a solid object covers, for a base at the centre of cell c.
+func _footprint_cells(props: Dictionary, prop_name: String, c: Vector2i) -> Array[Vector2i]:
+	var w: float = props[prop_name]["footprint_w"]
+	var tiles := maxi(1, ceili(w / T))
+	var first := c.x - (tiles - 1) / 2
+	var out: Array[Vector2i] = []
+	for x in range(first, first + tiles):
+		out.append(Vector2i(x, c.y))
+	return out
+
+
+func _try_place_solid(entities: Node2D, root: Node, props: Dictionary, prop_name: String, c: Vector2i,
+		solid: Dictionary, no_solid: Dictionary, taken: Dictionary) -> bool:
+	var tiles := _footprint_cells(props, prop_name, c)
+	for t in tiles:
+		if t.x < 1 or t.x >= MAP_W - 1 or solid.has(t) or no_solid.has(t) or taken.has(t):
 			return false
+	for t in tiles:
+		solid[t] = true
+		taken[t] = true
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				no_solid[t + Vector2i(dx, dy)] = true
+	_place(entities, root, props, prop_name, _cell_base(c))
 	return true
+
+
+func _try_place_any(entities: Node2D, root: Node, props: Dictionary, prop_name: String, c: Vector2i,
+		solid: Dictionary, no_solid: Dictionary, taken: Dictionary) -> bool:
+	if props[prop_name]["footprint_w"] > 0.0:
+		return _try_place_solid(entities, root, props, prop_name, c, solid, no_solid, taken)
+	if taken.has(c) or solid.has(c):
+		return false
+	taken[c] = true
+	var jitter := Vector2(rng.randi_range(-3, 3), rng.randi_range(-2, 1))
+	_place(entities, root, props, prop_name, _cell_base(c) + jitter)
+	return true
+
+
+func _pick(pool: Array) -> String:
+	var total := 0.0
+	for n: String in pool:
+		total += PICK_WEIGHT.get(n, 1.0)
+	var r := rng.randf() * total
+	for n: String in pool:
+		r -= PICK_WEIGHT.get(n, 1.0)
+		if r <= 0.0:
+			return n
+	return pool[-1]
+
+
+func _shuffle(arr: Array) -> void:
+	for i in range(arr.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp: Variant = arr[i]
+		arr[i] = arr[j]
+		arr[j] = tmp
 
 
 func _place(entities: Node2D, root: Node, props: Dictionary, prop_name: String, p: Vector2) -> void:
@@ -325,6 +448,70 @@ func _place(entities: Node2D, root: Node, props: Dictionary, prop_name: String, 
 		sprite.flip_h = true
 		sprite.offset.x = -(sprite.texture.get_width() + sprite.offset.x)
 	_add(entities, node, root)
+
+
+## Falling leaves and drifting dust around the camera.
+func _build_ambience() -> Node2D:
+	var amb := Node2D.new()
+	amb.name = "Ambience"
+	amb.set_script(load("res://game/world/ambience.gd"))
+	amb.z_index = 20
+
+	var leaves := CPUParticles2D.new()
+	leaves.name = "Leaves"
+	leaves.texture = load(PROP_ART + "fx_leaf.png")
+	leaves.amount = 22
+	leaves.lifetime = 10.0
+	leaves.preprocess = 10.0
+	leaves.local_coords = false
+	leaves.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	leaves.emission_rect_extents = Vector2(380, 230)
+	leaves.direction = Vector2(0.5, 1.0)
+	leaves.spread = 25.0
+	leaves.gravity = Vector2(4.0, 6.0)
+	leaves.initial_velocity_min = 4.0
+	leaves.initial_velocity_max = 11.0
+	leaves.angular_velocity_min = -120.0
+	leaves.angular_velocity_max = 120.0
+	leaves.angle_min = 0.0
+	leaves.angle_max = 360.0
+	leaves.tangential_accel_min = -6.0
+	leaves.tangential_accel_max = 6.0
+	var tint := Gradient.new()
+	tint.set_color(0, Color("92784b"))
+	tint.set_color(1, Color("824b39"))
+	tint.add_point(0.5, Color("756138"))
+	leaves.color_initial_ramp = tint
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.1, Color(1, 1, 1, 1))
+	fade.add_point(0.85, Color(1, 1, 1, 1))
+	leaves.color_ramp = fade
+	amb.add_child(leaves)
+
+	var dust := CPUParticles2D.new()
+	dust.name = "Dust"
+	dust.texture = load(PROP_ART + "fx_dust.png")
+	dust.amount = 30
+	dust.lifetime = 7.0
+	dust.preprocess = 7.0
+	dust.local_coords = false
+	dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	dust.emission_rect_extents = Vector2(340, 200)
+	dust.direction = Vector2(1.0, -0.3)
+	dust.spread = 60.0
+	dust.gravity = Vector2.ZERO
+	dust.initial_velocity_min = 1.5
+	dust.initial_velocity_max = 5.0
+	dust.color = Color(0.85, 0.8, 0.65, 0.35)
+	var dfade := Gradient.new()
+	dfade.set_color(0, Color(1, 1, 1, 0))
+	dfade.set_color(1, Color(1, 1, 1, 0))
+	dfade.add_point(0.5, Color(1, 1, 1, 1))
+	dust.color_ramp = dfade
+	amb.add_child(dust)
+	return amb
 
 
 func _build_vignette() -> CanvasLayer:

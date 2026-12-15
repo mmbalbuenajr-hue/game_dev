@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="1_4q83x"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/grass_clump_7.png" id="2_ro4ka"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_awf5c"]
+shader = ExtResource("1_4q83x")
+shader_parameter/strength = 1.0
+shader_parameter/speed = 1.6
+shader_parameter/rigid = 0.05
+
+[node name="GrassClump7" type="Node2D" unique_id=363558517]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1808692071]
+material = SubResource("ShaderMaterial_awf5c")
+texture = ExtResource("2_ro4ka")
+centered = false
+offset = Vector2(-10, -8)

@@ -1,18 +1,37 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_trunk_broken.png" id="1_m1aee"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_xkrqt"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_trunk_broken.png" id="2_f8ed2"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_xkrqt"]
-size = Vector2(14, 6)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_t448e"]
+size = Vector2(20, 8)
 
-[node name="DeadTrunkBroken" type="StaticBody2D" unique_id=259681421]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_igjfq"]
+size = Vector2(24, 40)
+
+[node name="DeadTrunkBroken" type="Node2D" unique_id=1302893025]
+script = ExtResource("1_xkrqt")
+tool = &"axe"
+drop = &"dry_wood"
+hits = 4
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1790351993]
+texture = ExtResource("2_f8ed2")
+centered = false
+offset = Vector2(-48, -98)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1990957894]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1104667865]
-texture = ExtResource("1_m1aee")
-centered = false
-offset = Vector2(-47, -99)
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=347649700]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_t448e")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2059117950]
-position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_xkrqt")
+[node name="HitArea" type="Area2D" parent="." unique_id=1342743801]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1435291025]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_igjfq")

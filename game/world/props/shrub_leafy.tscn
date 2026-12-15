@@ -1,10 +1,33 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/shrub_leafy.png" id="1_ldtws"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_g6ysv"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_bbreo"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/shrub_leafy.png" id="3_np3xj"]
 
-[node name="ShrubLeafy" type="Node2D" unique_id=1059248351]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ce6tj"]
+shader = ExtResource("2_bbreo")
+shader_parameter/strength = 1.0
+shader_parameter/speed = 1.6
+shader_parameter/rigid = 0.15
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=265150785]
-texture = ExtResource("1_ldtws")
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_06o1p"]
+size = Vector2(24, 16)
+
+[node name="ShrubLeafy" type="Node2D" unique_id=1750817700]
+script = ExtResource("1_g6ysv")
+drop = &"fiber"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1073448275]
+material = SubResource("ShaderMaterial_ce6tj")
+texture = ExtResource("3_np3xj")
 centered = false
-offset = Vector2(-14, -19)
+offset = Vector2(-17, -20)
+
+[node name="HitArea" type="Area2D" parent="." unique_id=503546248]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1643698867]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_06o1p")

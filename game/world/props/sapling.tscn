@@ -1,10 +1,33 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/sapling.png" id="1_7gou6"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_dwrm3"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_elnqy"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/sapling.png" id="3_7ofsn"]
 
-[node name="Sapling" type="Node2D" unique_id=1229341100]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tdcih"]
+shader = ExtResource("2_elnqy")
+shader_parameter/strength = 1.0
+shader_parameter/speed = 1.6
+shader_parameter/rigid = 0.15
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=2023256209]
-texture = ExtResource("1_7gou6")
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_v00eb"]
+size = Vector2(15, 20)
+
+[node name="Sapling" type="Node2D" unique_id=1648860382]
+script = ExtResource("1_dwrm3")
+drop = &"sapling"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2022837143]
+material = SubResource("ShaderMaterial_tdcih")
+texture = ExtResource("3_7ofsn")
 centered = false
-offset = Vector2(-9, -24)
+offset = Vector2(-12, -25)
+
+[node name="HitArea" type="Area2D" parent="." unique_id=558737853]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1846347495]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_v00eb")

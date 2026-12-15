@@ -1,0 +1,842 @@
+[
+ {
+  "name": "oak_large",
+  "kind": "tree",
+  "size": [
+   127,
+   117
+  ],
+  "base": [
+   63,
+   108
+  ],
+  "footprint": [
+   18,
+   8
+  ],
+  "hit": [
+   24,
+   40
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 6,
+  "sway": 2
+ },
+ {
+  "name": "tree_round",
+  "kind": "tree",
+  "size": [
+   94,
+   100
+  ],
+  "base": [
+   47,
+   94
+  ],
+  "footprint": [
+   14,
+   6
+  ],
+  "hit": [
+   16,
+   34
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 5,
+  "sway": 2
+ },
+ {
+  "name": "birch",
+  "kind": "tree",
+  "size": [
+   62,
+   113
+  ],
+  "base": [
+   31,
+   108
+  ],
+  "footprint": [
+   8,
+   5
+  ],
+  "hit": [
+   10,
+   40
+  ],
+  "tool": "axe",
+  "drop": "birch_wood",
+  "hits": 4,
+  "sway": 2
+ },
+ {
+  "name": "dead_tree",
+  "kind": "tree",
+  "size": [
+   101,
+   109
+  ],
+  "base": [
+   51,
+   103
+  ],
+  "footprint": [
+   14,
+   6
+  ],
+  "hit": [
+   16,
+   36
+  ],
+  "tool": "axe",
+  "drop": "dry_wood",
+  "hits": 4,
+  "sway": 1
+ },
+ {
+  "name": "tree_tall",
+  "kind": "tree",
+  "size": [
+   108,
+   120
+  ],
+  "base": [
+   54,
+   113
+  ],
+  "footprint": [
+   16,
+   7
+  ],
+  "hit": [
+   18,
+   40
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 6,
+  "sway": 2
+ },
+ {
+  "name": "birch_pair",
+  "kind": "tree",
+  "size": [
+   75,
+   115
+  ],
+  "base": [
+   39,
+   109
+  ],
+  "footprint": [
+   16,
+   6
+  ],
+  "hit": [
+   18,
+   40
+  ],
+  "tool": "axe",
+  "drop": "birch_wood",
+  "hits": 5,
+  "sway": 2
+ },
+ {
+  "name": "tree_young",
+  "kind": "tree",
+  "size": [
+   64,
+   104
+  ],
+  "base": [
+   31,
+   99
+  ],
+  "footprint": [
+   6,
+   4
+  ],
+  "hit": [
+   10,
+   30
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 2,
+  "sway": 2
+ },
+ {
+  "name": "dead_trunk_broken",
+  "kind": "tree",
+  "size": [
+   100,
+   105
+  ],
+  "base": [
+   48,
+   98
+  ],
+  "footprint": [
+   20,
+   8
+  ],
+  "hit": [
+   24,
+   40
+  ],
+  "tool": "axe",
+  "drop": "dry_wood",
+  "hits": 4,
+  "sway": 0
+ },
+ {
+  "name": "twig_shrub_large",
+  "kind": "prop_large",
+  "size": [
+   56,
+   53
+  ],
+  "base": [
+   30,
+   51
+  ],
+  "footprint": null,
+  "hit": [
+   46,
+   40
+  ],
+  "tool": "hand",
+  "drop": "twigs",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "stump_large",
+  "kind": "prop_large",
+  "size": [
+   60,
+   52
+  ],
+  "base": [
+   31,
+   47
+  ],
+  "footprint": [
+   28,
+   8
+  ],
+  "hit": [
+   32,
+   30
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 3,
+  "sway": 0
+ },
+ {
+  "name": "log_large",
+  "kind": "prop_large",
+  "size": [
+   62,
+   46
+  ],
+  "base": [
+   31,
+   41
+  ],
+  "footprint": [
+   52,
+   12
+  ],
+  "hit": [
+   56,
+   24
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 4,
+  "sway": 0
+ },
+ {
+  "name": "boulder_large",
+  "kind": "prop_large",
+  "size": [
+   57,
+   49
+  ],
+  "base": [
+   28,
+   45
+  ],
+  "footprint": [
+   46,
+   14
+  ],
+  "hit": [
+   50,
+   34
+  ],
+  "tool": "pickaxe",
+  "drop": "stone",
+  "hits": 6,
+  "sway": 0
+ },
+ {
+  "name": "fern_large",
+  "kind": "prop_large",
+  "size": [
+   68,
+   51
+  ],
+  "base": [
+   35,
+   49
+  ],
+  "footprint": null,
+  "hit": [
+   58,
+   39
+  ],
+  "tool": "hand",
+  "drop": "fiber",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "bramble_large",
+  "kind": "prop_large",
+  "size": [
+   61,
+   49
+  ],
+  "base": [
+   32,
+   48
+  ],
+  "footprint": null,
+  "hit": [
+   51,
+   38
+  ],
+  "tool": "hand",
+  "drop": "fiber",
+  "hits": 2,
+  "sway": 1
+ },
+ {
+  "name": "twig_shrub",
+  "kind": "prop",
+  "size": [
+   33,
+   27
+  ],
+  "base": [
+   16,
+   26
+  ],
+  "footprint": null,
+  "hit": [
+   23,
+   20
+  ],
+  "tool": "hand",
+  "drop": "twigs",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "dead_bush",
+  "kind": "prop",
+  "size": [
+   33,
+   25
+  ],
+  "base": [
+   16,
+   24
+  ],
+  "footprint": null,
+  "hit": [
+   23,
+   19
+  ],
+  "tool": "hand",
+  "drop": "twigs",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "stump_cut",
+  "kind": "prop",
+  "size": [
+   28,
+   24
+  ],
+  "base": [
+   14,
+   21
+  ],
+  "footprint": [
+   20,
+   7
+  ],
+  "hit": [
+   22,
+   18
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 2,
+  "sway": 0
+ },
+ {
+  "name": "stump_mossy",
+  "kind": "prop",
+  "size": [
+   30,
+   27
+  ],
+  "base": [
+   15,
+   24
+  ],
+  "footprint": [
+   22,
+   7
+  ],
+  "hit": [
+   24,
+   20
+  ],
+  "tool": "axe",
+  "drop": "wood",
+  "hits": 2,
+  "sway": 0
+ },
+ {
+  "name": "bush_round",
+  "kind": "prop",
+  "size": [
+   30,
+   22
+  ],
+  "base": [
+   14,
+   21
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   16
+  ],
+  "tool": "hand",
+  "drop": "fiber",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "shrub_leafy",
+  "kind": "prop",
+  "size": [
+   34,
+   21
+  ],
+  "base": [
+   17,
+   20
+  ],
+  "footprint": null,
+  "hit": [
+   24,
+   16
+  ],
+  "tool": "hand",
+  "drop": "fiber",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "sapling",
+  "kind": "prop",
+  "size": [
+   25,
+   26
+  ],
+  "base": [
+   12,
+   25
+  ],
+  "footprint": null,
+  "hit": [
+   15,
+   20
+  ],
+  "tool": "hand",
+  "drop": "sapling",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "rock_small",
+  "kind": "prop",
+  "size": [
+   23,
+   17
+  ],
+  "base": [
+   11,
+   14
+  ],
+  "footprint": [
+   18,
+   7
+  ],
+  "hit": [
+   20,
+   14
+  ],
+  "tool": "pickaxe",
+  "drop": "stone",
+  "hits": 2,
+  "sway": 0
+ },
+ {
+  "name": "stones",
+  "kind": "prop",
+  "size": [
+   25,
+   14
+  ],
+  "base": [
+   7,
+   13
+  ],
+  "footprint": null,
+  "hit": [
+   21,
+   10
+  ],
+  "tool": "hand",
+  "drop": "stone",
+  "hits": 1,
+  "sway": 0
+ },
+ {
+  "name": "fern",
+  "kind": "prop",
+  "size": [
+   34,
+   21
+  ],
+  "base": [
+   15,
+   20
+  ],
+  "footprint": null,
+  "hit": [
+   24,
+   16
+  ],
+  "tool": "hand",
+  "drop": "fiber",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "grass_tuft",
+  "kind": "prop",
+  "size": [
+   26,
+   22
+  ],
+  "base": [
+   12,
+   21
+  ],
+  "footprint": null,
+  "hit": [
+   16,
+   16
+  ],
+  "tool": "hand",
+  "drop": "fiber",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "mushrooms",
+  "kind": "prop",
+  "size": [
+   22,
+   19
+  ],
+  "base": [
+   12,
+   18
+  ],
+  "footprint": null,
+  "hit": [
+   18,
+   14
+  ],
+  "tool": "hand",
+  "drop": "mushroom",
+  "hits": 1,
+  "sway": 0
+ },
+ {
+  "name": "sticks",
+  "kind": "prop",
+  "size": [
+   29,
+   20
+  ],
+  "base": [
+   10,
+   19
+  ],
+  "footprint": null,
+  "hit": [
+   25,
+   15
+  ],
+  "tool": "hand",
+  "drop": "sticks",
+  "hits": 1,
+  "sway": 0
+ },
+ {
+  "name": "bramble",
+  "kind": "prop",
+  "size": [
+   33,
+   22
+  ],
+  "base": [
+   15,
+   21
+  ],
+  "footprint": null,
+  "hit": [
+   23,
+   16
+  ],
+  "tool": "hand",
+  "drop": "fiber",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "dead_sapling",
+  "kind": "prop",
+  "size": [
+   25,
+   28
+  ],
+  "base": [
+   12,
+   27
+  ],
+  "footprint": null,
+  "hit": [
+   15,
+   21
+  ],
+  "tool": "hand",
+  "drop": "twigs",
+  "hits": 1,
+  "sway": 1
+ },
+ {
+  "name": "branch",
+  "kind": "prop",
+  "size": [
+   24,
+   20
+  ],
+  "base": [
+   3,
+   19
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   15
+  ],
+  "tool": "hand",
+  "drop": "sticks",
+  "hits": 1,
+  "sway": 0
+ },
+ {
+  "name": "grass_clump_1",
+  "kind": "ground_cover",
+  "size": [
+   20,
+   12
+  ],
+  "base": [
+   10,
+   11
+  ],
+  "footprint": null,
+  "hit": [
+   10,
+   8
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1
+ },
+ {
+  "name": "grass_clump_2",
+  "kind": "ground_cover",
+  "size": [
+   16,
+   14
+  ],
+  "base": [
+   7,
+   13
+  ],
+  "footprint": null,
+  "hit": [
+   8,
+   10
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1
+ },
+ {
+  "name": "grass_clump_3",
+  "kind": "ground_cover",
+  "size": [
+   20,
+   10
+  ],
+  "base": [
+   10,
+   9
+  ],
+  "footprint": null,
+  "hit": [
+   10,
+   7
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1
+ },
+ {
+  "name": "grass_clump_4",
+  "kind": "ground_cover",
+  "size": [
+   16,
+   11
+  ],
+  "base": [
+   8,
+   10
+  ],
+  "footprint": null,
+  "hit": [
+   8,
+   8
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1
+ },
+ {
+  "name": "grass_clump_5",
+  "kind": "ground_cover",
+  "size": [
+   19,
+   11
+  ],
+  "base": [
+   8,
+   10
+  ],
+  "footprint": null,
+  "hit": [
+   9,
+   8
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1
+ },
+ {
+  "name": "grass_clump_6",
+  "kind": "ground_cover",
+  "size": [
+   20,
+   14
+  ],
+  "base": [
+   10,
+   13
+  ],
+  "footprint": null,
+  "hit": [
+   10,
+   10
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1
+ },
+ {
+  "name": "grass_clump_7",
+  "kind": "ground_cover",
+  "size": [
+   20,
+   9
+  ],
+  "base": [
+   10,
+   8
+  ],
+  "footprint": null,
+  "hit": [
+   10,
+   6
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1
+ },
+ {
+  "name": "grass_clump_8",
+  "kind": "ground_cover",
+  "size": [
+   20,
+   13
+  ],
+  "base": [
+   10,
+   12
+  ],
+  "footprint": null,
+  "hit": [
+   10,
+   9
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1
+ }
+]

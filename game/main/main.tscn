@@ -4,8 +4,8 @@
 [ext_resource type="PackedScene" path="res://game/world/test_map.tscn" id="2_8y833"]
 [ext_resource type="Script" path="res://game/world/test_map.gd" id="3_tkdpa"]
 
-[node name="Main" type="Node2D" unique_id=914492553]
+[node name="Main" type="Node2D" unique_id=1036342438]
 script = ExtResource("1_yil3p")
 
-[node name="TestMap" type="Node2D" parent="." unique_id=1394335535 instance=ExtResource("2_8y833")]
+[node name="TestMap" type="Node2D" parent="." unique_id=994515221 instance=ExtResource("2_8y833")]
 script = ExtResource("3_tkdpa")
