@@ -1446,6 +1446,13 @@ func _build_hud() -> CanvasLayer:
 	bag.name = "BagPanel"
 	bag.set_script(load("res://game/ui/bag_panel.gd"))
 	bag_margin.add_child(bag)
+	# Full world map (M, or the minimap's corner button); under the settings screen.
+	var world_map := Control.new()
+	world_map.name = "WorldMap"
+	world_map.theme = theme
+	world_map.set_script(load("res://game/ui/world_map.gd"))
+	world_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(world_map)
 	# Settings screen (Esc), over everything; pauses the game while open.
 	var settings := Control.new()
 	settings.name = "SettingsMenu"

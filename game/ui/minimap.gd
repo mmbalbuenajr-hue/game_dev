@@ -5,7 +5,8 @@ extends Control
 ## floor dark, worn dirt paths lighter, trees and rocks as dark spots, tilled plots brown. Icons
 ## for the camp (tent, bonfire, well) and an arrow for the player; the area's name underneath.
 ## The world is found through groups: "world_ground" (TileMapLayer), "player", "map_icon"
-## (meta map_icon = tent / fire / well), "farm_land".
+## (meta map_icon = tent / fire / well), "farm_land". The button in its corner (or M) opens the
+## full WorldMap, which draws the same explored picture. Group: minimap.
 
 const TILE := 16
 const PX := 3 # minimap pixels per tile
@@ -41,9 +42,11 @@ var _sub_label: Label
 
 
 func _ready() -> void:
+	add_to_group(&"minimap")
 	custom_minimum_size = VIEW + Vector2(0, 22)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add_maximize_button()
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://game/ui/minimap.gdshader")
 	mat.set_shader_parameter(&"rect_size", VIEW)
@@ -51,6 +54,65 @@ func _ready() -> void:
 	_name_label = _make_label(NAME, VIEW.y + 1)
 	_sub_label = _make_label(SUBNAME, VIEW.y + 11)
 	_bind.call_deferred()
+
+
+## Small "expand" button in the top-right corner: opens the full world map.
+func _add_maximize_button() -> void:
+	var button := Control.new()
+	button.name = "Maximize"
+	button.position = Vector2(VIEW.x - 13, 2)
+	button.size = Vector2(11, 11)
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.tooltip_text = "World map (M)"
+	button.draw.connect(func() -> void:
+		var hot := button.get_global_rect().has_point(button.get_global_mouse_position())
+		var c := ARROW if hot else NAME.darkened(0.25)
+		button.draw_rect(Rect2(Vector2.ZERO, button.size), Color(0, 0, 0, 0.55))
+		for corner: Vector2 in [Vector2(2, 2), Vector2(8, 2), Vector2(2, 8), Vector2(8, 8)]:
+			var dx := 1.0 if corner.x < 5 else -1.0
+			var dy := 1.0 if corner.y < 5 else -1.0
+			button.draw_rect(Rect2(corner, Vector2(1, 1)), c)
+			button.draw_rect(Rect2(corner + Vector2(dx, 0), Vector2(1, 1)), c)
+			button.draw_rect(Rect2(corner + Vector2(0, dy), Vector2(1, 1)), c))
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		var mb := event as InputEventMouseButton
+		if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			get_tree().call_group(&"world_map", &"open")
+			button.accept_event())
+	button.mouse_entered.connect(button.queue_redraw)
+	button.mouse_exited.connect(button.queue_redraw)
+	add_child(button)
+
+
+# ---------------------------------------------------------------- shared with WorldMap
+
+## The explored map picture (PX pixels per tile; unexplored ground is transparent).
+func world_texture() -> Texture2D:
+	return _texture
+
+
+## Map size in tiles.
+func map_size() -> Vector2i:
+	return _map_size
+
+
+func is_explored(cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.y < 0 or cell.x >= _map_size.x or cell.y >= _map_size.y:
+		return false
+	return _explored[cell.y * _map_size.x + cell.x] >= 0.5
+
+
+func farm() -> FarmLand:
+	return _farm
+
+
+func player() -> Player:
+	return _player
+
+
+func camp_position() -> Vector2:
+	return _fire_pos
 
 
 func _make_label(color: Color, y: float) -> Label:
@@ -218,30 +280,32 @@ func _draw() -> void:
 		if cell.x < 0 or cell.y < 0 or cell.x >= _map_size.x or cell.y >= _map_size.y \
 				or _explored[cell.y * _map_size.x + cell.x] < 0.5:
 			continue
-		_draw_icon(String(node.get_meta(&"map_icon", "")), to_view(world).round())
-	_draw_arrow(VIEW / 2.0, Player.facing_vector(_player.facing))
+		draw_map_icon(self, String(node.get_meta(&"map_icon", "")), to_view(world).round())
+	draw_player_arrow(self, VIEW / 2.0, Player.facing_vector(_player.facing))
 
 
-func _draw_icon(kind: String, at: Vector2) -> void:
+## A camp icon (fire / tent / well) centred on `at`, drawn on any canvas item (minimap, world map).
+static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 	match kind:
 		"fire":
-			draw_rect(Rect2(at + Vector2(-2, -2), Vector2(5, 5)), Color(0, 0, 0, 0.7))
-			draw_rect(Rect2(at + Vector2(-1, -1), Vector2(3, 3)), Color("e0702a"))
-			draw_rect(Rect2(at + Vector2(0, -2), Vector2(1, 2)), Color("ffd26a"))
+			ci.draw_rect(Rect2(at + Vector2(-2, -2), Vector2(5, 5)), Color(0, 0, 0, 0.7))
+			ci.draw_rect(Rect2(at + Vector2(-1, -1), Vector2(3, 3)), Color("e0702a"))
+			ci.draw_rect(Rect2(at + Vector2(0, -2), Vector2(1, 2)), Color("ffd26a"))
 		"tent":
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1)]),
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1)]),
 				Color("c2a873"))
-			draw_polyline(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1),
+			ci.draw_polyline(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1),
 				at + Vector2(-4, 1)]), Color(0, 0, 0, 0.8), 1.0)
 		"well":
-			draw_rect(Rect2(at + Vector2(-3, -4), Vector2(6, 5)), Color(0, 0, 0, 0.75))
-			draw_rect(Rect2(at + Vector2(-2, -3), Vector2(4, 3)), Color("6f9cc8"))
+			ci.draw_rect(Rect2(at + Vector2(-3, -4), Vector2(6, 5)), Color(0, 0, 0, 0.75))
+			ci.draw_rect(Rect2(at + Vector2(-2, -3), Vector2(4, 3)), Color("6f9cc8"))
 
 
-func _draw_arrow(at: Vector2, dir: Vector2) -> void:
+## The player's arrow at `at`, pointing along `dir`.
+static func draw_player_arrow(ci: CanvasItem, at: Vector2, dir: Vector2) -> void:
 	var side := Vector2(-dir.y, dir.x)
 	var tip := at + dir * 5.0
 	var points := PackedVector2Array([tip, at - dir * 3.0 + side * 3.5, at - dir * 1.0, at - dir * 3.0 - side * 3.5])
-	draw_colored_polygon(points, ARROW)
+	ci.draw_colored_polygon(points, ARROW)
 	points.append(tip)
-	draw_polyline(points, ARROW_EDGE, 1.0)
+	ci.draw_polyline(points, ARROW_EDGE, 1.0)

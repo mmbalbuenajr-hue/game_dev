@@ -500,6 +500,36 @@ func _run() -> void:
 	await process_frame
 	_check(not settings.visible and not paused, "Esc closes the settings and resumes")
 
+	# World map: M opens it (paused), M closes; the minimap's corner button opens it; Esc closes it.
+	var world_map := hud_layer.get_node("WorldMap") as WorldMap
+	var map_key := InputEventAction.new()
+	map_key.action = &"map"
+	map_key.pressed = true
+	Input.parse_input_event(map_key)
+	await process_frame
+	await process_frame
+	var whole := world_map.map_rect()
+	_check(world_map.visible and paused and whole.size == Vector2(304, 202) * WorldMap.SCALE
+		and Rect2(Vector2.ZERO, world_map.size).encloses(whole),
+		"M opens the world map: the whole 304x202 map on screen (%s), game paused" % whole)
+	_check(whole.has_point(world_map.to_map(player.global_position)), "the player is marked on the world map")
+	await _shot("12_world_map")
+	Input.parse_input_event(map_key)
+	await process_frame
+	await process_frame
+	_check(not world_map.visible and not paused, "M closes it again")
+	var maximize := hud_layer.get_node("TopRight/Minimap/Maximize") as Control
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	maximize.gui_input.emit(click)
+	await process_frame
+	_check(world_map.visible, "the button on the minimap's corner opens the world map")
+	Input.parse_input_event(esc)
+	await process_frame
+	await process_frame
+	_check(not world_map.visible and not paused and not settings.visible, "Esc closes the world map (not opening the settings)")
+
 	# Weather: six kinds, a forecast that takes over, rain that waters the farm, lightning, fog.
 	var weather := main.get_node("TestMap/Weather") as Weather
 	var kinds: Array[String] = []

@@ -39,6 +39,7 @@ func _init() -> void:
 	_action("interact", [KEY_E])
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])
+	_action("map", [KEY_M]) # full world map
 	_action("time_fast", [KEY_T]) # debug: hold to fast-forward the clock
 	var number_keys := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
 	for i in number_keys.size():
