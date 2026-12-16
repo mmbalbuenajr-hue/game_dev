@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/items/pickaxe.png" id="1_xe13y"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_yrfcx"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pickaxe_held.png" id="3_held"]
 
 [resource]
 script = ExtResource("2_yrfcx")
@@ -13,3 +14,5 @@ kind = 1
 tool = &"pickaxe"
 use_animation = &"tool_chop"
 base_damage = 2.0
+held_texture = ExtResource("3_held")
+grip = Vector2(3, 11)

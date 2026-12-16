@@ -56,23 +56,110 @@ def handle(d: ImageDraw.ImageDraw, x0: int, y0: int, x1: int, y1: int) -> None:
     d.line([(x0 + 1, y0), (x1 + 1, y1)], fill=WOOD_D, width=1)
 
 
+# Axe, pickaxe and shovel: chunky style (heavy outline, head top-left, handle running down to the
+# bottom-right, metal lit from the top-left, two-tone wood). Their in-hand sprites (<id>_held.png) are
+# the same pictures mirrored, so the hand holds the handle end at the bottom-left like the other items.
+HANDLE, HANDLE_D, HANDLE_END = c("876e3f"), c("614030"), c("a07368")
+TOOL_PAL = {"o": OUTLINE, "L": METAL_L, "M": METAL, "D": METAL_D, "w": HANDLE, "d": HANDLE_D, "h": HANDLE_END}
+
+AXE_MAP = [
+    "..oo............",
+    ".ohwoooooo......",
+    "..odLLLLLMo.....",
+    ".oooLMMMMDo.....",
+    "oLLLLMMMMDo.....",
+    "oLMMMMMMDDo.....",
+    "oLMMMMowdo......",
+    "oLMMMDoowdo.....",
+    ".oLMMDo.owdo....",
+    "..oLMDo..owdo...",
+    "...oLDo...owdo..",
+    "....oo.....owdo.",
+    "............owdo",
+    ".............oo.",
+    "................",
+    "................",
+]
+
+
+def _from_map(rows: list[str]) -> Image.Image:
+    img, _ = canvas()
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = TOOL_PAL[ch]
+    return img
+
+
+def _put(px, x: int, y: int, ch: str) -> None:
+    if 1 <= x <= 14 and 1 <= y <= 14:
+        px[x, y] = TOOL_PAL[ch]
+
+
+def _shade(px, mask: set) -> None:
+    """Metal lit from the top-left: light on the top/left edges, darker on the bottom/right ones."""
+    for x, y in mask:
+        top = (x, y - 1) not in mask or (x - 1, y) not in mask
+        bot = (x, y + 1) not in mask or (x + 1, y) not in mask
+        _put(px, x, y, "L" if top and not bot else ("D" if bot and not top else "M"))
+
+
+def _handle(px, rows: range) -> None:
+    """The handle: a 2px diagonal from the head down to the bottom-right (light left, dark right)."""
+    for y in rows:
+        _put(px, y + 1, y, "w")
+        _put(px, y + 2, y, "d")
+
+
 def axe() -> Image.Image:
-    img, d = canvas()
-    handle(d, 2, 14, 10, 6)
-    d.polygon([(9, 3), (12, 1), (14, 3), (14, 7), (12, 9), (10, 7)], fill=METAL)
-    d.line([(13, 2), (14, 3), (14, 6)], fill=METAL_L)
-    d.line([(10, 7), (12, 9)], fill=METAL_D)
-    d.point([(10, 5), (11, 4)], fill=WOOD_D)
-    return outlined(img)
+    return _from_map(AXE_MAP)
 
 
 def pickaxe() -> Image.Image:
-    img, d = canvas()
-    handle(d, 2, 14, 10, 6)
-    d.line([(4, 4), (6, 3), (9, 3), (11, 4), (13, 6), (14, 8), (14, 10)], fill=METAL, width=2)
-    d.line([(5, 3), (9, 2), (12, 4)], fill=METAL_L)
-    d.point([(13, 11), (3, 5)], fill=METAL_D)
+    img, _ = canvas()
+    px = img.load()
+    _handle(px, range(5, 13))
+    # The upper pick arm, thick at the eye and tapering to a point; the lower arm is its mirror image
+    # across the handle line (x - y = 1).
+    upper = {1: range(6, 14), 2: range(4, 12), 3: range(5, 9), 4: [6]}
+    mask = set()
+    for y, xs in upper.items():
+        for x in xs:
+            mask |= {(x, y), (y + 1, x - 1)}
+    mask |= {(3, 2), (4, 3), (5, 4)}
+    _shade(px, mask)
+    _put(px, 2, 1, "h")
+    _put(px, 3, 1, "w")  # the handle end poking out above the head
     return outlined(img)
+
+
+def shovel() -> Image.Image:
+    img, _ = canvas()
+    px = img.load()
+    # Positions along the handle (s = x + y) and across it (d = x - y; the handle is d = 1..2).
+    half_width = {2: 0.5, 3: 1.5, 4: 2.5, 5: 3.5, 6: 4.0, 7: 4.0, 8: 4.0, 9: 4.0, 10: 3.5, 11: 2.5, 12: 0.5}
+    blade = set()
+    for y in range(1, 15):
+        for x in range(1, 15):
+            d, s = x - y, x + y
+            if s in half_width and abs(d - 1.5) <= half_width[s]:
+                blade.add((x, y))
+            elif d in (1, 2) and 13 <= s <= 20:
+                _put(px, x, y, "w" if d == 1 else "d")
+            elif s in (21, 22) and d in (1 - (s - 20), 2 + (s - 20)):  # grip arms
+                _put(px, x, y, "w" if d < 1.5 else "d")
+            elif s in (23, 24) and -1 <= d <= 4:  # cross grip
+                _put(px, x, y, "w" if s == 23 else "d")
+    _shade(px, blade)
+    for x, y in blade:  # the pressed ridge down the middle of the blade
+        if x - y in (1, 2) and 5 <= x + y <= 10:
+            _put(px, x, y, "D")
+    return outlined(img)
+
+
+def mirrored(make):
+    return lambda: make().transpose(Image.FLIP_LEFT_RIGHT)
 
 
 def hoe() -> Image.Image:
@@ -84,19 +171,6 @@ def hoe() -> Image.Image:
     d.line([(14, 5), (15, 10)], fill=METAL_L)
     d.line([(12, 11), (15, 11)], fill=METAL_L)
     d.line([(10, 2), (13, 2)], fill=METAL)
-    return outlined(img)
-
-
-def shovel() -> Image.Image:
-    img, d = canvas()
-    # T grip at the bottom-left end (where the hand holds it), the shaft, then a spade blade at the
-    # far end, pointing up-right along the shaft.
-    d.line([(1, 12), (3, 14)], fill=WOOD_D)
-    handle(d, 2, 13, 8, 7)
-    d.polygon([(8, 4), (11, 1), (14, 1), (14, 4), (11, 7)], fill=METAL)
-    d.line([(11, 1), (14, 1), (14, 4)], fill=METAL_L)
-    d.line([(8, 4), (11, 7)], fill=METAL_D)
-    d.point([(9, 5), (10, 6)], fill=METAL_D)
     return outlined(img)
 
 
@@ -212,6 +286,7 @@ ICONS = {
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler, "hand_wraps": hand_wraps,
     "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "worn_boots": boots, "logs": logs,
     "wooden_buckler_held": buckler_held,
+    "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
 }
 
 

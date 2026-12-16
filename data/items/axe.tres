@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/items/axe.png" id="1_74bhg"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_t363m"]
+[ext_resource type="Texture2D" path="res://assets/art/items/axe_held.png" id="3_held"]
 
 [resource]
 script = ExtResource("2_t363m")
@@ -13,3 +14,5 @@ kind = 1
 tool = &"axe"
 use_animation = &"tool_chop"
 base_damage = 3.0
+held_texture = ExtResource("3_held")
+grip = Vector2(3, 11)

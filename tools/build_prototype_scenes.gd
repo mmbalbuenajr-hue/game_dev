@@ -89,11 +89,13 @@ const ITEMS := [
 	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
 ]
 ## Grip pixel (where the hand holds it) for held items, by id; others use ItemData's default.
-const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13)}
+const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13),
+	"axe": Vector2(3, 11), "pickaxe": Vector2(3, 11), "shovel": Vector2(3, 11)}
 ## Use animation (left click) by id: the body animation played, see ANIMS.
 const ITEM_USE := {"axe": "tool_chop", "pickaxe": "tool_chop", "hoe": "tool_chop", "shovel": "tool_dig"}
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
-const ITEM_HELD := ["wooden_buckler"]
+## (axe, pickaxe and shovel: their icons mirrored, so the handle end sits bottom-left in the hand)
+const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel"]
 const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers", "worn_boots"]
 const START_ITEMS := [["axe", 1], ["pickaxe", 1], ["hoe", 1], ["shovel", 1], ["wooden_club", 1], ["wooden_buckler", 1], ["hand_wraps", 1],
 	["sticks", 12], ["stones", 8], ["logs", 3], ["mushrooms", 5]]

@@ -250,7 +250,7 @@ func _run() -> void:
 	inv.select(4)
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
 	inv.select(0)
-	_check(main_hand.texture == load("res://data/items/axe.tres").icon, "selecting the axe puts it in the hand")
+	_check(main_hand.texture == load("res://data/items/axe.tres").held_texture, "selecting the axe puts it in the hand")
 	inv.select(8) # stones: not holdable -> the primary weapon (none yet)
 	_check(main_hand.texture == null, "selecting stones leaves the hand empty")
 	var base_speed: float = player.max_speed / 1.03
