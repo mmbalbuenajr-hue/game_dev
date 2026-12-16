@@ -9,4 +9,4 @@ id = &"living_bark"
 display_name = "Living Bark"
 description = "Bark from a rootling. Still warm."
 icon = ExtResource("1_hhn76")
-max_stack = 99
+max_stack = 9999

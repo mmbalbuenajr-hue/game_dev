@@ -184,7 +184,9 @@ static func draw_stack(canvas: CanvasItem, r: Rect2, stack: ItemStack, font: Fon
 	if tex:
 		canvas.draw_texture(tex, (r.position + (r.size - tex.get_size()) / 2.0).floor())
 	if stack.count > 1:
-		var text := str(stack.count)
+		# Big stacks (test kits) read as "9K" so the number fits the slot; the bag's tooltip and the
+		# crafting screen show exact counts.
+		var text := str(stack.count) if stack.count < 1000 else "%dK" % (stack.count / 1000)
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		canvas.draw_string(font, r.end - Vector2(w + 3, 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, COUNT)
 	if item.water_capacity > 0:

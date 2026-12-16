@@ -8,7 +8,7 @@ signal selected_changed(index: int)
 
 const HOTBAR_SIZE := 10
 
-@export var size: int = 30
+@export var size: int = 40
 
 var slots: Array[ItemStack] = []
 var selected: int = 0

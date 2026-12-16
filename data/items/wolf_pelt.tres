@@ -9,4 +9,4 @@ id = &"wolf_pelt"
 display_name = "Wolf Pelt"
 description = "Thick grey fur from a forest wolf."
 icon = ExtResource("1_bp1gh")
-max_stack = 99
+max_stack = 9999

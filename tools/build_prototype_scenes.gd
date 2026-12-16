@@ -113,13 +113,13 @@ const ITEMS := [
 	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
 	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
 	# Monster drops (crafting materials for the armour sets).
-	["slime_gel", "Slime Gel", "MATERIAL", "NONE", 99, {}, "", 0.0, "Cool, wobbling goo. Slimes drop it."],
-	["slime_core", "Slime Core", "MATERIAL", "NONE", 99, {}, "", 0.0, "The firm heart of a slime. Rare."],
-	["wolf_pelt", "Wolf Pelt", "MATERIAL", "NONE", 99, {}, "", 0.0, "Thick grey fur from a forest wolf."],
-	["wolf_fang", "Wolf Fang", "MATERIAL", "NONE", 99, {}, "", 0.0, "A long, sharp tooth."],
-	["living_bark", "Living Bark", "MATERIAL", "NONE", 99, {}, "", 0.0, "Bark from a rootling. Still warm."],
-	["root_fiber", "Root Fiber", "MATERIAL", "NONE", 99, {}, "", 0.0, "Tough stringy roots. Good for binding."],
-	["heartwood", "Heartwood", "MATERIAL", "NONE", 99, {}, "", 0.0, "Dense core wood of a rootling. Rare."],
+	["slime_gel", "Slime Gel", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Cool, wobbling goo. Slimes drop it."],
+	["slime_core", "Slime Core", "MATERIAL", "NONE", 9999, {}, "", 0.0, "The firm heart of a slime. Rare."],
+	["wolf_pelt", "Wolf Pelt", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Thick grey fur from a forest wolf."],
+	["wolf_fang", "Wolf Fang", "MATERIAL", "NONE", 9999, {}, "", 0.0, "A long, sharp tooth."],
+	["living_bark", "Living Bark", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Bark from a rootling. Still warm."],
+	["root_fiber", "Root Fiber", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Tough stringy roots. Good for binding."],
+	["heartwood", "Heartwood", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Dense core wood of a rootling. Rare."],
 ]
 ## Grip pixel (where the hand holds it) for held items, by id; others use ItemData's default.
 const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13),
@@ -221,7 +221,10 @@ const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers", "wor
 ## [id, count, slot]: slots 0-9 are the hotbar (keys 1-0), 10+ the bag.
 const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel", 1, 3], ["wooden_bucket", 1, 4],
 	["carrot_seeds", 10, 5], ["torch", 1, 6], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11], ["hand_wraps", 1, 12],
-	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16]]
+	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16],
+	# For testing the workbench (for now): every monster material, a full stack each, in the bag.
+	["slime_gel", 9999, 17], ["slime_core", 9999, 18], ["wolf_pelt", 9999, 19], ["wolf_fang", 9999, 20],
+	["living_bark", 9999, 21], ["root_fiber", 9999, 22], ["heartwood", 9999, 23]]
 const ITEM_DIR := "res://data/items/"
 ## Weather kinds (data/weather/<id>.tres; made once, designer edits are kept). Kept light so the
 ## world stays readable: dim at most 0.3, fog only in patches (and never right around the player).

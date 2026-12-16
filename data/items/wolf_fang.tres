@@ -9,4 +9,4 @@ id = &"wolf_fang"
 display_name = "Wolf Fang"
 description = "A long, sharp tooth."
 icon = ExtResource("1_codnt")
-max_stack = 99
+max_stack = 9999

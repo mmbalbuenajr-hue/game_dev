@@ -24,7 +24,7 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var icon: Texture2D
 @export var kind: Kind = Kind.MATERIAL
 @export var slot: Slot = Slot.NONE
-@export_range(1, 999) var max_stack: int = 1
+@export_range(1, 9999) var max_stack: int = 1
 
 @export_group("Stats")
 @export var precision: int = 0

@@ -9,4 +9,4 @@ id = &"slime_core"
 display_name = "Slime Core"
 description = "The firm heart of a slime. Rare."
 icon = ExtResource("1_dtik6")
-max_stack = 99
+max_stack = 9999

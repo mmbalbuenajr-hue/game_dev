@@ -9,4 +9,4 @@ id = &"root_fiber"
 display_name = "Root Fiber"
 description = "Tough stringy roots. Good for binding."
 icon = ExtResource("1_elyfp")
-max_stack = 99
+max_stack = 9999

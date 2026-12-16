@@ -9,4 +9,4 @@ id = &"heartwood"
 display_name = "Heartwood"
 description = "Dense core wood of a rootling. Rare."
 icon = ExtResource("1_y73t2")
-max_stack = 99
+max_stack = 9999

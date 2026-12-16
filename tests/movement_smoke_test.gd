@@ -732,7 +732,10 @@ func _run() -> void:
 		and player.inventory.count_of(gel) == gel_had - 4 and player.inventory.count_of(hood_recipe.result) == 1,
 		"crafting the Gel Hood takes 4 gel and gives the hood")
 	craft_panel.tab = 1
+	var pelt := load("res://data/items/wolf_pelt.tres") as ItemData
+	var pelts_had := player.inventory.take(pelt, 99999) # the start kit carries test materials for now
 	_check(not craft_panel.craft_selected(), "can't craft without the materials")
+	player.inventory.add(pelt, pelts_had)
 	await _shot("12_crafting")
 	craft_panel.close()
 	_check(not paused and craft_panel.is_in_group(&"esc_closes"), "it closes (Esc too) and the game goes on")
