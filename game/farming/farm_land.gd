@@ -15,6 +15,8 @@ signal plot_changed(cell: Vector2i)
 
 const T := 16
 const SOIL_TEXTURE := preload("res://assets/art/farming/soil.png")
+## soil.png holds this many looks of each tile, side by side (tools/make_farm_tiles.py).
+const SOIL_VARIANTS := 4
 const CURSOR_OK := Color(0.92, 0.86, 0.75, 0.75)
 const CURSOR_WATER := Color(0.55, 0.72, 0.9, 0.85)
 const CURSOR_BAD := Color(0.8, 0.35, 0.3, 0.55)
@@ -86,7 +88,7 @@ func _make_tileset() -> TileSet:
 	src.texture = SOIL_TEXTURE
 	src.texture_region_size = Vector2i(T, T)
 	for y in 8:
-		for x in 4:
+		for x in 4 * SOIL_VARIANTS:
 			src.create_tile(Vector2i(x, y))
 	ts.add_source(src, 0)
 	return ts
@@ -329,7 +331,8 @@ func _refresh_soil(cell: Vector2i) -> void:
 		var mask := (1 if plots.has(c + Vector2i.UP) else 0) | (2 if plots.has(c + Vector2i.RIGHT) else 0) \
 			| (4 if plots.has(c + Vector2i.DOWN) else 0) | (8 if plots.has(c + Vector2i.LEFT) else 0)
 		var wet := 4 if plots[c]["watered"] else 0
-		_soil.set_cell(c, 0, Vector2i(mask % 4, mask / 4 + wet))
+		var variant := absi(c.x * 7 + c.y * 13) % SOIL_VARIANTS # so big beds don't repeat one tile
+		_soil.set_cell(c, 0, Vector2i(variant * 4 + mask % 4, mask / 4 + wet))
 
 
 func _refresh_crop(cell: Vector2i) -> void:

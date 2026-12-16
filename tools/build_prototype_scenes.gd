@@ -33,8 +33,10 @@ const PROPS_CATALOG := "res://data/world/forest_props.json"
 const PROP_ART := "res://assets/art/environment/forest/"
 const PROP_SCENES := "res://game/world/props/"
 const T := 16
-const MAP_W := 96
-const MAP_H := 64
+const MAP_W := 304
+const MAP_H := 202
+## Props are grouped in chunks of this many tiles a side (shown only near the camera).
+const CHUNK := 24
 const GRASS := 0 # terrain ids in terrain set 0
 const DIRT := 1
 ## Wang tiles by corners NW, NE, SW, SE (G = grass, D = dirt), from PixelLab's metadata.
@@ -66,21 +68,21 @@ const SWAY_RIGID := {"tree": 0.35, "prop_large": 0.2, "prop": 0.15, "ground_cove
 ## tent and bedroll west of it (the player wakes between bedroll and fire), firewood and the axe
 ## stump east, a log seat south facing the fire, and below it the farm field with the well at its
 ## east end. Nothing scattered may overlap a camp piece (_clear_camp). Prop name -> cell.
-const CAMP_CENTER := Vector2i(48, 32)
+const CAMP_CENTER := Vector2i(152, 101)
 const CAMP_LAYOUT := {
-	"tent_old": Vector2i(43, 30), "bedroll": Vector2i(43, 32), "log_seat": Vector2i(48, 34),
-	"firewood_pile": Vector2i(50, 31), "stump_axe": Vector2i(51, 33),
+	"tent_old": Vector2i(147, 99), "bedroll": Vector2i(147, 101), "log_seat": Vector2i(152, 103),
+	"firewood_pile": Vector2i(154, 100), "stump_axe": Vector2i(155, 102),
 }
-const BONFIRE_CELL := Vector2i(48, 32)
-const SPAWN_CELL := Vector2i(46, 32)
+const BONFIRE_CELL := Vector2i(152, 101)
+const SPAWN_CELL := Vector2i(150, 101)
 ## Bare ground around the camp, in tiles from CAMP_CENTER.
 const CLEARING_RADIUS := 6.5
 ## Farm: a field south of the camp (tiles there can be tilled with the hoe) and a well beside it
 ## (two tiles wide: WELL_CELL and the tile to its right). Withered plots: already tilled, with dead
 ## plants to clear (hoe or E) before planting.
-const FARM_FIELD := Rect2i(44, 36, 7, 3)
-const WITHERED_PLOTS := Rect2i(44, 36, 4, 2)
-const WELL_CELL := Vector2i(52, 37)
+const FARM_FIELD := Rect2i(148, 105, 7, 3)
+const WITHERED_PLOTS := Rect2i(148, 105, 4, 2)
+const WELL_CELL := Vector2i(156, 106)
 ## Map icons (minimap): node name -> icon.
 const MAP_ICONS := {"TentOld": "tent", "Bonfire": "fire", "Well": "well"}
 const FARM_ART := "res://assets/art/farming/"
@@ -643,6 +645,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_scatter_forest(entities, root, props, Vector2(spawn * T))
 	_build_farm(root, entities)
 	_clear_camp(entities)
+	_chunk_entities(entities, root)
 
 	var player := (load("res://game/player/player.tscn") as PackedScene).instantiate() as Node2D
 	player.position = Vector2(spawn * T)
@@ -722,6 +725,33 @@ func _clear_camp(entities: Node2D) -> void:
 				entities.remove_child(node)
 				node.free()
 				break
+
+
+## Groups the scattered props into CHUNK x CHUNK tile chunks (y-sorted Node2Ds in group map_chunk,
+## sorted together with the player). test_map.gd hides chunks far from the camera, so the renderer
+## doesn't walk every object of the big map each frame. The camp pieces stay directly in Entities.
+func _chunk_entities(entities: Node2D, root: Node) -> void:
+	var chunks := {}
+	for child in entities.get_children():
+		var node := child as Node2D
+		if node.name in MAP_ICONS or CAMP_LAYOUT.has(_snake(node.name)) or node.name == "Well":
+			continue
+		var key := Vector2i((node.position / float(CHUNK * T)).floor())
+		if not chunks.has(key):
+			var chunk := Node2D.new()
+			chunk.name = "Chunk_%d_%d" % [key.x, key.y]
+			chunk.y_sort_enabled = true
+			chunk.add_to_group(&"map_chunk", true)
+			chunk.set_meta(&"chunk_rect", Rect2(Vector2(key * CHUNK * T), Vector2(CHUNK * T, CHUNK * T)))
+			chunks[key] = chunk
+		entities.remove_child(node)
+		(chunks[key] as Node2D).add_child(node)
+	var keys := chunks.keys()
+	keys.sort()
+	for key: Vector2i in keys:
+		_add(entities, chunks[key], root)
+		for node in (chunks[key] as Node2D).get_children():
+			node.owner = root
 
 
 ## World rectangle of a prop's picture (its Sprite child).

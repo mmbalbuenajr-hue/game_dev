@@ -78,7 +78,7 @@ func _run() -> void:
 	var trees := 0
 	var with_hit := 0
 	var tree: Harvestable = null
-	for n in main.get_node("TestMap/Entities").get_children():
+	for n in _world_objects(main.get_node("TestMap/Entities")):
 		if n is Harvestable:
 			if n.has_node("HitArea"):
 				with_hit += 1
@@ -161,17 +161,17 @@ func _run() -> void:
 	var map := main.get_node("TestMap")
 	_check(map.has_node("Entities/Bonfire") and map.has_node("Entities/TentOld"), "camp has a bonfire and a tent")
 	var bonfire := map.get_node("Entities/Bonfire") as Node2D
-	_check(bonfire.global_position.distance_to(Vector2(46, 32) * 16) < 64.0, "bonfire is next to the start")
+	_check(bonfire.global_position.distance_to(Vector2(150, 101) * 16) < 64.0, "bonfire is next to the start")
 	var ground_rect := (map.get_node("Ground") as TileMapLayer).get_used_rect()
-	_check(ground_rect.size == Vector2i(96, 64) and Vector2i((bonfire.global_position / 16).floor()) == ground_rect.get_center(),
-		"the map is 96x64 with the camp at its centre (%s)" % str(ground_rect))
+	_check(ground_rect.size == Vector2i(304, 202) and Vector2i((bonfire.global_position / 16).floor()) == ground_rect.get_center(),
+		"the map is 304x202 with the camp at its centre (%s)" % str(ground_rect))
 	var camp_rects: Array[Rect2] = []
 	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well"]:
 		var piece := map.get_node("Entities/" + camp_name) as Node2D
 		var spr := piece.get_node("Sprite") as Sprite2D
 		camp_rects.append(Rect2(spr.get_rect().position + piece.global_position + spr.position, spr.get_rect().size))
 	var covering: Array[String] = []
-	for n in map.get_node("Entities").get_children():
+	for n in _world_objects(map.get_node("Entities")):
 		if n.name in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Bonfire", "Player"] \
 				or not n.has_node("Sprite"):
 			continue
@@ -181,6 +181,15 @@ func _run() -> void:
 			if r.intersects(k):
 				covering.append(String(n.name))
 	_check(covering.is_empty(), "no tree, bush or grass is drawn over the camp pieces (%s)" % str(covering))
+	await process_frame
+	var shown := 0
+	var hidden := 0
+	for chunk: Node in get_nodes_in_group(&"map_chunk"):
+		if (chunk as Node2D).visible:
+			shown += 1
+		else:
+			hidden += 1
+	_check(shown > 0 and hidden > shown * 5, "only the prop chunks near the camera are drawn (%d shown, %d hidden)" % [shown, hidden])
 	var clock := root.get_node("GameClock") # looked up at runtime: autoload names don't exist when test scripts compile
 	var hud := "HUD/TopLeft/Clock/Row/"
 	var phase_label := main.get_node(hud + "Info/PhaseRow/Phase") as Label
@@ -368,15 +377,15 @@ func _run() -> void:
 	# refill the bucket at the well.
 	var farm := main.get_node("TestMap/FarmLand") as FarmLand
 	var game_clock := root.get_node("GameClock")
-	player.global_position = Vector2(49 * 16 + 8, 35 * 16 + 10) # just north of the free part of the field
+	player.global_position = Vector2(153 * 16 + 8, 104 * 16 + 10) # just north of the free part of the field
 	await physics_frame
-	var plot := Vector2i(49, 36)
-	_check(not farm.can_till(Vector2i(52, 37)), "the well's tile can't be tilled")
-	_check(farm.is_withered(Vector2i(44, 36)) and farm.is_withered(Vector2i(47, 37)) and not farm.can_plant(Vector2i(44, 36)),
+	var plot := Vector2i(153, 105)
+	_check(not farm.can_till(Vector2i(156, 106)), "the well's tile can't be tilled")
+	_check(farm.is_withered(Vector2i(148, 105)) and farm.is_withered(Vector2i(151, 106)) and not farm.can_plant(Vector2i(148, 105)),
 		"the farm starts with withered plots that can't be planted yet")
-	_check(farm.till(Vector2i(44, 36)) and not farm.is_withered(Vector2i(44, 36)) and farm.can_plant(Vector2i(44, 36)),
+	_check(farm.till(Vector2i(148, 105)) and not farm.is_withered(Vector2i(148, 105)) and farm.can_plant(Vector2i(148, 105)),
 		"the hoe clears a withered plot, ready to plant")
-	_check(farm.interact(farm.cell_center(Vector2i(45, 36))) and farm.can_plant(Vector2i(45, 36)), "E pulls a withered plant")
+	_check(farm.interact(farm.cell_center(Vector2i(149, 105))) and farm.can_plant(Vector2i(149, 105)), "E pulls a withered plant")
 	inv.select(2) # hoe
 	var stamina_before := player.stamina
 	player.use_held_item(player.global_position + Vector2(0, 60))
@@ -408,7 +417,7 @@ func _run() -> void:
 	_check(player.interact_ahead() and inv.count_of(carrot) == 1 and farm.is_tilled(plot) and farm.crop_at(plot) == null,
 		"E harvests the grown carrot into the inventory; the soil stays tilled")
 	inv.set_water(4, 0)
-	player.global_position = Vector2(52 * 16 + 8, 38 * 16 + 12) # just south of the well
+	player.global_position = Vector2(156 * 16 + 8, 107 * 16 + 12) # just south of the well
 	await physics_frame
 	await create_timer(0.5).timeout
 	_check(player.use_held_item(player.global_position + Vector2(0, -60)) and inv.get_stack(4).water == 10,
@@ -481,3 +490,14 @@ func _shot(shot_name: String) -> void:
 	var img := root.get_texture().get_image()
 	if img:
 		img.save_png(shots_dir.path_join(shot_name + ".png"))
+
+
+## Everything standing in the world: Entities' children, with the prop chunks opened up.
+func _world_objects(entities: Node) -> Array[Node]:
+	var out: Array[Node] = []
+	for n in entities.get_children():
+		if n.is_in_group(&"map_chunk"):
+			out.append_array(n.get_children())
+		else:
+			out.append(n)
+	return out

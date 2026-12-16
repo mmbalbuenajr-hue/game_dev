@@ -102,7 +102,13 @@ func _build_base() -> void:
 			var t := inverse_lerp(lo, hi, warmth[_tile_key(Vector2i(x, y))]) if hi > lo else 0.0
 			_fill_tile(_base, Vector2i(x, y), FLOOR_DARK.lerp(FLOOR_LIGHT, smoothstep(0.25, 0.75, t)))
 	# Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
+	var objects: Array[Node] = []
 	for node in _player.get_parent().get_children():
+		if node.is_in_group(&"map_chunk"):
+			objects.append_array(node.get_children()) # scattered props are grouped in chunks
+		else:
+			objects.append(node)
+	for node in objects:
 		if node == _player or not node is Node2D or not node.has_node("Body"):
 			continue
 		var base := Vector2(((node as Node2D).global_position / TILE).floor())
