@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeatherType" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/weather/icon_light_rain.png" id="1_oh2mt"]
+[ext_resource type="Script" path="res://game/weather/weather_type.gd" id="2_rblw2"]
+
+[resource]
+script = ExtResource("2_rblw2")
+id = &"light_rain"
+display_name = "Light Rain"
+icon = ExtResource("1_oh2mt")
+rain = 0.35
+clouds = 0.6
+fog = 0.08
+dim = 0.42
+season_weights = PackedFloat32Array(3, 1.5, 3.5, 1.5)
+follows = Array[StringName]([&"overcast", &"fog", &"heavy_rain", &"thunderstorm"])
+waters_crops = true

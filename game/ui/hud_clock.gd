@@ -1,8 +1,9 @@
 extends PanelContainer
 ## Top-left Don't Starve-style clock: a round dial of 16 segments (yellow day, red dusk, blue night,
 ## split by today's season), a hand sweeping clockwise from the top over the day, the day number
-## in the middle, and the season and current phase beside it. Drawn pixel by pixel into a small
-## texture so it stays crisp at any window scale.
+## in the middle, and the season and current phase beside it. Below them the weather (Weather,
+## group weather) and the forecast; a pip on the dial's rim marks when the forecast weather arrives.
+## Drawn pixel by pixel into a small texture so it stays crisp at any window scale.
 
 const SIZE := 39
 const DAY_COLOR := Color("c9a24a")
@@ -13,6 +14,11 @@ const OUTLINE_COLOR := Color("17130d")
 const HUB_COLOR := Color("1d1912")
 const HAND_COLOR := Color("efe4c6")
 const HAND_SHADE := Color("6d6248")
+const WEATHER_COLOR := Color("b0abb3")
+const FORECAST_COLOR := Color("8b878e")
+## The forecast turns this colour in its last segment, so the change doesn't come unannounced.
+const FORECAST_SOON := Color("e8b050")
+const PIP_COLOR := Color("efe4c6")
 const SEASON_COLORS := {
 	&"autumn": Color("c07a3c"), &"winter": Color("9fb7c9"),
 	&"spring": Color("7fa35a"), &"summer": Color("d6b14a"),
@@ -27,12 +33,19 @@ const SEASON_COLORS := {
 @onready var season_label: Label = $Row/Info/Season
 @onready var icon: TextureRect = $Row/Info/PhaseRow/Icon
 @onready var phase_label: Label = $Row/Info/PhaseRow/Phase
+@onready var weather_icon: TextureRect = $Row/Info/WeatherRow/Icon
+@onready var weather_label: Label = $Row/Info/WeatherRow/Name
+@onready var next_label: Label = $Row/Info/ForecastRow/Next
+@onready var next_icon: TextureRect = $Row/Info/ForecastRow/Icon
+@onready var next_name: Label = $Row/Info/ForecastRow/Name
 
 var _face: Image ## the dial without the hand, rebuilt when today's split changes
 var _face_segments: Vector3i = Vector3i(-1, -1, -1)
 var _image: Image
 var _texture: ImageTexture
 var _hand_step: int = -1
+var _weather: Weather
+var _pip_angle: float = -1.0 ## degrees clockwise from the top where the forecast weather arrives
 
 
 func _ready() -> void:
@@ -44,10 +57,42 @@ func _ready() -> void:
 	GameClock.season_changed.connect(func(_s: StringName) -> void: _refresh_labels())
 	_refresh_labels()
 	_redraw(true)
+	_bind_weather.call_deferred()
+
+
+func _bind_weather() -> void:
+	_weather = get_tree().get_first_node_in_group(&"weather") as Weather
+	if _weather == null:
+		for n: Node in [weather_icon, weather_label, next_label, next_icon, next_name]:
+			(n as CanvasItem).visible = false
+		return
+	_weather.weather_changed.connect(func(_w: WeatherType) -> void: _refresh_weather())
+	_weather.forecast_changed.connect(func(_w: WeatherType) -> void: _refresh_weather())
+	weather_label.add_theme_color_override("font_color", WEATHER_COLOR)
+	next_name.add_theme_color_override("font_color", FORECAST_COLOR)
+	_refresh_weather()
 
 
 func _process(_delta: float) -> void:
+	if _weather and _weather.current:
+		var soon := _weather.time_left < GameClock.SEGMENT_SECONDS
+		next_label.add_theme_color_override("font_color", FORECAST_SOON if soon else FORECAST_COLOR)
+		var pip := fposmod((GameClock.elapsed + _weather.time_left) / GameClock.DAY_SECONDS * 360.0, 360.0)
+		if absf(pip - _pip_angle) > 0.4:
+			_pip_angle = pip
+			_hand_step = -1 # redraw with the pip moved
 	_redraw(false)
+
+
+func _refresh_weather() -> void:
+	if _weather == null or _weather.current == null:
+		return
+	weather_icon.texture = _weather.current.icon
+	weather_label.text = _weather.current.display_name.to_upper()
+	if _weather.upcoming:
+		next_icon.texture = _weather.upcoming.icon
+		next_name.text = _weather.upcoming.display_name.to_upper()
+	_hand_step = -1
 
 
 ## Hand angle in degrees, clockwise from 12 o'clock.
@@ -82,6 +127,8 @@ func _redraw(force: bool) -> void:
 		return
 	_hand_step = step
 	_image.copy_from(_face)
+	if _pip_angle >= 0.0:
+		_draw_pip(deg_to_rad(_pip_angle))
 	_draw_hand(deg_to_rad(hand_angle()))
 	_texture.update(_image)
 
@@ -143,6 +190,15 @@ func _draw_hand(a: float) -> void:
 		_plot(p, HAND_COLOR)
 		if t > 13.0:
 			_plot(p - side * 0.8, HAND_COLOR)
+
+
+## Forecast marker: a small bright notch on the rim at the time the next weather arrives.
+func _draw_pip(a: float) -> void:
+	var c := (SIZE - 1) / 2.0
+	var dir := Vector2(sin(a), -cos(a))
+	for t in [c - 1.5, c - 2.5, c - 3.5]:
+		_plot(Vector2(c, c) + dir * t, PIP_COLOR)
+	_plot(Vector2(c, c) + dir * (c - 4.5), OUTLINE_COLOR)
 
 
 func _plot(p: Vector2, col: Color) -> void:

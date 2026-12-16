@@ -131,6 +131,22 @@ const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel"
 	["carrot_seeds", 10, 5], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11], ["hand_wraps", 1, 12],
 	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16]]
 const ITEM_DIR := "res://data/items/"
+## Weather kinds (data/weather/<id>.tres; made once, designer edits are kept):
+## [id, name, rain, clouds, fog, dim, lightning, waters crops, min/max segments,
+##  weights autumn/winter/spring/summer, can follow (empty = anything)]
+const WEATHER_DIR := "res://data/weather/"
+const WEATHER := [
+	[&"clear", "Clear", 0.0, 0.0, 0.0, 0.0, false, false, 6, 14, [3.0, 2.0, 2.5, 5.0], []],
+	[&"overcast", "Overcast", 0.0, 0.75, 0.0, 0.35, false, false, 4, 10, [3.0, 3.0, 3.0, 2.0], []],
+	[&"light_rain", "Light Rain", 0.35, 0.6, 0.08, 0.42, false, true, 4, 10, [3.0, 1.5, 3.5, 1.5],
+		[&"overcast", &"fog", &"heavy_rain", &"thunderstorm"]],
+	[&"heavy_rain", "Heavy Rain", 1.0, 0.85, 0.15, 0.58, false, true, 3, 8, [2.0, 1.0, 2.0, 1.0],
+		[&"overcast", &"light_rain", &"thunderstorm"]],
+	[&"thunderstorm", "Thunderstorm", 1.0, 0.95, 0.1, 0.72, true, true, 3, 6, [1.0, 0.3, 1.0, 2.0],
+		[&"overcast", &"heavy_rain"]],
+	[&"fog", "Fog", 0.0, 0.15, 0.85, 0.3, false, false, 4, 10, [2.0, 2.5, 1.5, 0.5],
+		[&"clear", &"overcast", &"light_rain"]],
+]
 const CROP_DIR := "res://data/crops/"
 const ITEM_ART := "res://assets/art/items/"
 ## Paperdoll layers over the body, in draw order (feet first, head last).
@@ -153,6 +169,7 @@ func _initialize() -> void:
 	rng.seed = 2026
 	_build_audio()
 	_build_items()
+	_build_weather_types()
 	_build_paperdoll_layers()
 	_build_skeleton()
 	var frames := _build_frames()
@@ -191,6 +208,46 @@ func _build_audio() -> void:
 
 ## Item resources (only made when missing, so a designer's edits in data/items/ are kept) and the
 ## start kit.
+## Weather kinds: one WeatherType .tres each (only made when missing, so a designer's edits are kept).
+func _build_weather_types() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(WEATHER_DIR))
+	for row: Array in WEATHER:
+		var path := WEATHER_DIR + String(row[0]) + ".tres"
+		if ResourceLoader.exists(path):
+			continue
+		var w: Resource = (load("res://game/weather/weather_type.gd") as GDScript).new()
+		w.set("id", row[0])
+		w.set("display_name", row[1])
+		w.set("icon", load("res://assets/art/weather/icon_%s.png" % row[0]))
+		w.set("rain", row[2])
+		w.set("clouds", row[3])
+		w.set("fog", row[4])
+		w.set("dim", row[5])
+		w.set("lightning", row[6])
+		w.set("waters_crops", row[7])
+		w.set("min_segments", row[8])
+		w.set("max_segments", row[9])
+		w.set("season_weights", PackedFloat32Array(row[10]))
+		var follows: Array[StringName] = []
+		follows.assign(row[11])
+		w.set("follows", follows)
+		_save(w, path)
+
+
+## The world's weather (game/weather/weather.gd): just before Entities, so its rain splashes lie on
+## the ground under everything standing; its rain, clouds and fog draw on top (z_index).
+func _build_weather(root: Node2D) -> void:
+	var weather := Node2D.new()
+	weather.name = "Weather"
+	weather.set_script(load("res://game/weather/weather.gd"))
+	var types: Array = []
+	for row: Array in WEATHER:
+		types.append(load(WEATHER_DIR + String(row[0]) + ".tres"))
+	(weather.get("types") as Array).assign(types) # fills the typed Array[WeatherType] in place
+	_add(root, weather, root)
+	root.move_child(weather, root.get_node("Entities").get_index())
+
+
 func _build_items() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ITEM_DIR))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/player/"))
@@ -644,6 +701,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_add(root, _build_bounds(), root)
 	_scatter_forest(entities, root, props, Vector2(spawn * T))
 	_build_farm(root, entities)
+	_build_weather(root)
 	_clear_camp(entities)
 	_chunk_entities(entities, root)
 
@@ -1303,6 +1361,37 @@ func _build_hud() -> CanvasLayer:
 	phase.name = "Phase"
 	phase.text = "DAY"
 	phase_row.add_child(phase)
+	# Weather now, and the forecast (the dial also marks when it arrives).
+	var weather_row := HBoxContainer.new()
+	weather_row.name = "WeatherRow"
+	weather_row.add_theme_constant_override("separation", 3)
+	info.add_child(weather_row)
+	var weather_icon := TextureRect.new()
+	weather_icon.name = "Icon"
+	weather_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	weather_icon.custom_minimum_size = Vector2(11, 11)
+	weather_row.add_child(weather_icon)
+	var weather_name := Label.new()
+	weather_name.name = "Name"
+	weather_name.text = "CLEAR"
+	weather_row.add_child(weather_name)
+	var forecast_row := HBoxContainer.new()
+	forecast_row.name = "ForecastRow"
+	forecast_row.add_theme_constant_override("separation", 3)
+	info.add_child(forecast_row)
+	var next_label := Label.new()
+	next_label.name = "Next"
+	next_label.text = "NEXT"
+	forecast_row.add_child(next_label)
+	var next_icon := TextureRect.new()
+	next_icon.name = "Icon"
+	next_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	next_icon.custom_minimum_size = Vector2(11, 11)
+	forecast_row.add_child(next_icon)
+	var next_name := Label.new()
+	next_name.name = "Name"
+	next_name.text = ""
+	forecast_row.add_child(next_name)
 	# Hotbar along the bottom, equipment panel (Tab / I) on the left.
 	var bottom := MarginContainer.new()
 	bottom.name = "Bottom"

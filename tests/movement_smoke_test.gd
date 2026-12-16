@@ -490,6 +490,62 @@ func _run() -> void:
 	await process_frame
 	_check(not settings.visible and not paused, "Esc closes the settings and resumes")
 
+	# Weather: six kinds, a forecast that takes over, rain that waters the farm, lightning, fog.
+	var weather := main.get_node("TestMap/Weather") as Weather
+	var kinds: Array[String] = []
+	for t: WeatherType in weather.types:
+		kinds.append(t.display_name)
+	_check(kinds == ["Clear", "Overcast", "Light Rain", "Heavy Rain", "Thunderstorm", "Fog"], "six kinds of weather (%s)" % str(kinds))
+	_check(weather.current != null and weather.upcoming != null and weather.upcoming != weather.current and weather.time_left > 0.0,
+		"there is a current weather and a different one forecast")
+	var info := "TopLeft/Clock/Row/Info/"
+	await process_frame
+	_check((hud_layer.get_node(info + "WeatherRow/Name") as Label).text == weather.current.display_name.to_upper()
+		and (hud_layer.get_node(info + "ForecastRow/Name") as Label).text == weather.upcoming.display_name.to_upper()
+		and (hud_layer.get_node(info + "ForecastRow/Icon") as TextureRect).texture == weather.upcoming.icon,
+		"the clock shows the weather and the forecast")
+	var forecast := weather.upcoming
+	weather.advance(weather.time_left + 0.1)
+	await process_frame
+	_check(weather.current == forecast and weather.upcoming != forecast
+		and (hud_layer.get_node(info + "WeatherRow/Name") as Label).text == forecast.display_name.to_upper(),
+		"when a spell ends the forecast weather arrives and a new forecast is made")
+	var ok_order := true
+	for i in 300:
+		var before := weather.current
+		weather.advance(weather.time_left + 0.01)
+		if weather.current == before or not weather.current.can_follow(before):
+			ok_order = false
+	_check(ok_order, "300 changes of weather all follow the rules (never the same twice, storms build from rain or clouds)")
+	weather.set_weather(&"heavy_rain", true)
+	await process_frame
+	var dry := 0
+	for cell: Vector2i in farm.plots:
+		if not farm.plots[cell]["watered"]:
+			dry += 1
+	_check(weather.is_raining() and dry == 0 and not farm.plots.is_empty(), "rain waters every plot (%d plots)" % farm.plots.size())
+	_check((weather.get_node("RainHeavy") as CPUParticles2D).emitting and (weather.get_node("CloudShadows") as CanvasItem).visible,
+		"heavy rain falls under cloud shadows")
+	var day_night := main.get_node("TestMap/DayNight") as CanvasModulate
+	_check(weather.tint().v < 0.9, "the light dims under rain")
+	await _shot("09_rain")
+	weather.set_weather(&"thunderstorm", true)
+	var struck: Array[bool] = [false]
+	weather.lightning_struck.connect(func() -> void: struck[0] = true)
+	weather.advance(16.0)
+	_check(struck[0], "thunderstorms bring lightning")
+	weather.set_weather(&"fog", true)
+	await process_frame
+	_check((weather.get_node("Fog") as CanvasItem).visible and not (weather.get_node("RainHeavy") as CPUParticles2D).emitting,
+		"fog rolls in and the rain stops")
+	await _shot("10_fog")
+	weather.set_weather(&"clear")
+	weather.advance(5.0)
+	_check(weather.fog > 0.1 and weather.fog < 0.85, "weather changes blend in gradually (fog %.2f)" % weather.fog)
+	weather.set_weather(&"clear", true)
+	await process_frame
+	_check(not (weather.get_node("Fog") as CanvasItem).visible and weather.tint().is_equal_approx(Color.WHITE), "clear skies")
+
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
 		quit(0)

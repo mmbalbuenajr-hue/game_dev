@@ -34,22 +34,22 @@ border_width_bottom = 1
 border_color = Color(0.33333334, 0.29803923, 0.21960784, 1)
 anti_aliasing = false
 
-[node name="Main" type="Node2D" unique_id=615393587]
+[node name="Main" type="Node2D" unique_id=490137360]
 script = ExtResource("1_g7cwu")
 
-[node name="TestMap" type="Node2D" parent="." unique_id=2040396842 instance=ExtResource("2_yj2gc")]
+[node name="TestMap" type="Node2D" parent="." unique_id=2072950917 instance=ExtResource("2_yj2gc")]
 script = ExtResource("3_kmyu1")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=14785419]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1138763610]
 layer = 10
 
-[node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=77169761]
+[node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=1566711142]
 mouse_filter = 2
 theme = SubResource("Theme_w52mn")
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 
-[node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=685330166]
+[node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=1671499548]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_qfxf6")
 script = ExtResource("5_lw3xc")
@@ -57,17 +57,17 @@ sun = ExtResource("6_0d1l5")
 moon = ExtResource("7_bbfrq")
 horizon = ExtResource("8_1bifg")
 
-[node name="Row" type="HBoxContainer" parent="HUD/TopLeft/Clock" unique_id=1713714124]
+[node name="Row" type="HBoxContainer" parent="HUD/TopLeft/Clock" unique_id=639234062]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="Dial" type="TextureRect" parent="HUD/TopLeft/Clock/Row" unique_id=621868590]
+[node name="Dial" type="TextureRect" parent="HUD/TopLeft/Clock/Row" unique_id=606324789]
 texture_filter = 1
 custom_minimum_size = Vector2(39, 39)
 layout_mode = 2
 stretch_mode = 3
 
-[node name="DayNumber" type="Label" parent="HUD/TopLeft/Clock/Row/Dial" unique_id=2136865847]
+[node name="DayNumber" type="Label" parent="HUD/TopLeft/Clock/Row/Dial" unique_id=1295861765]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -76,29 +76,58 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Info" type="VBoxContainer" parent="HUD/TopLeft/Clock/Row" unique_id=76573061]
+[node name="Info" type="VBoxContainer" parent="HUD/TopLeft/Clock/Row" unique_id=1365699062]
 layout_mode = 2
 theme_override_constants/separation = 2
 alignment = 1
 
-[node name="Season" type="Label" parent="HUD/TopLeft/Clock/Row/Info" unique_id=231830286]
+[node name="Season" type="Label" parent="HUD/TopLeft/Clock/Row/Info" unique_id=316552390]
 layout_mode = 2
 text = "AUTUMN"
 
-[node name="PhaseRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=874492839]
+[node name="PhaseRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=1962781547]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=1738631059]
+[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=69413512]
 custom_minimum_size = Vector2(11, 11)
 layout_mode = 2
 stretch_mode = 3
 
-[node name="Phase" type="Label" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=522320135]
+[node name="Phase" type="Label" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=1948058381]
 layout_mode = 2
 text = "DAY"
 
-[node name="Bottom" type="MarginContainer" parent="HUD" unique_id=1781822224]
+[node name="WeatherRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=1277045168]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/WeatherRow" unique_id=1537402802]
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+stretch_mode = 3
+
+[node name="Name" type="Label" parent="HUD/TopLeft/Clock/Row/Info/WeatherRow" unique_id=1028420629]
+layout_mode = 2
+text = "CLEAR"
+
+[node name="ForecastRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=2025870435]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Next" type="Label" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=1920598516]
+layout_mode = 2
+text = "NEXT"
+
+[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=2013233325]
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+stretch_mode = 3
+
+[node name="Name" type="Label" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=1658561213]
+layout_mode = 2
+
+[node name="Bottom" type="MarginContainer" parent="HUD" unique_id=477034323]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -110,21 +139,21 @@ mouse_filter = 2
 theme = SubResource("Theme_w52mn")
 theme_override_constants/margin_bottom = 2
 
-[node name="Hotbar" type="Control" parent="HUD/Bottom" unique_id=73678707]
+[node name="Hotbar" type="Control" parent="HUD/Bottom" unique_id=1783291106]
 layout_mode = 2
 script = ExtResource("9_vbnl1")
 
-[node name="Left" type="MarginContainer" parent="HUD" unique_id=846893937]
+[node name="Left" type="MarginContainer" parent="HUD" unique_id=1579257025]
 mouse_filter = 2
 theme = SubResource("Theme_w52mn")
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 58
 
-[node name="CharacterPanel" type="Control" parent="HUD/Left" unique_id=114663405]
+[node name="CharacterPanel" type="Control" parent="HUD/Left" unique_id=173826704]
 layout_mode = 2
 script = ExtResource("10_pwodh")
 
-[node name="TopRight" type="MarginContainer" parent="HUD" unique_id=2069428624]
+[node name="TopRight" type="MarginContainer" parent="HUD" unique_id=1993496599]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -134,21 +163,21 @@ theme = SubResource("Theme_w52mn")
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 
-[node name="Minimap" type="Control" parent="HUD/TopRight" unique_id=1968956602]
+[node name="Minimap" type="Control" parent="HUD/TopRight" unique_id=202456026]
 layout_mode = 2
 script = ExtResource("11_bfeae")
 
-[node name="Right" type="MarginContainer" parent="HUD" unique_id=979034122]
+[node name="Right" type="MarginContainer" parent="HUD" unique_id=888556514]
 mouse_filter = 2
 theme = SubResource("Theme_w52mn")
 theme_override_constants/margin_left = 178
 theme_override_constants/margin_top = 58
 
-[node name="BagPanel" type="Control" parent="HUD/Right" unique_id=58619240]
+[node name="BagPanel" type="Control" parent="HUD/Right" unique_id=1094450069]
 layout_mode = 2
 script = ExtResource("12_teqhh")
 
-[node name="SettingsMenu" type="Control" parent="HUD" unique_id=843742861]
+[node name="SettingsMenu" type="Control" parent="HUD" unique_id=1458797312]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -156,14 +185,14 @@ anchor_bottom = 1.0
 theme = SubResource("Theme_w52mn")
 script = ExtResource("13_8nvb1")
 
-[node name="Music" type="Node" parent="." unique_id=1972173703]
+[node name="Music" type="Node" parent="." unique_id=1147070672]
 process_mode = 3
 script = ExtResource("14_6q5ef")
 
-[node name="Day" type="AudioStreamPlayer" parent="Music" unique_id=1575247098]
+[node name="Day" type="AudioStreamPlayer" parent="Music" unique_id=1029705455]
 stream = ExtResource("15_8uf10")
 bus = &"Music"
 
-[node name="Night" type="AudioStreamPlayer" parent="Music" unique_id=878970196]
+[node name="Night" type="AudioStreamPlayer" parent="Music" unique_id=1100882952]
 stream = ExtResource("16_3uspg")
 bus = &"Music"

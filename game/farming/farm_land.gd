@@ -44,6 +44,7 @@ var _cursor_color := Color.TRANSPARENT
 var _player: Player
 var _entities: Node2D
 var _ground: TileMapLayer
+var _weather: Weather
 
 
 func _ready() -> void:
@@ -70,6 +71,26 @@ func _bind_player() -> void:
 	_player = get_tree().get_first_node_in_group(&"player") as Player
 	if _player:
 		_player.tool_used.connect(_on_tool_used)
+	_weather = get_tree().get_first_node_in_group(&"weather") as Weather
+	if _weather:
+		_weather.weather_changed.connect(func(_w: WeatherType) -> void: _rain_on_plots())
+
+
+## Rain waters every plot (and keeps doing so after the daily drying while it lasts).
+func _rain_on_plots() -> void:
+	if _weather == null or not _weather.is_raining():
+		return
+	for cell: Vector2i in plots:
+		if not plots[cell]["watered"]:
+			plots[cell]["watered"] = true
+			_refresh_soil(cell)
+			plot_changed.emit(cell)
+
+
+## A tile tilled while it rains is watered right away.
+func _rained_on(cell: Vector2i) -> void:
+	if _weather and _weather.is_raining() and plots.has(cell):
+		plots[cell]["watered"] = true
 
 
 func _add_withered_plots() -> void:
@@ -168,6 +189,7 @@ func till(cell: Vector2i) -> bool:
 	for grass: Node in get_tree().get_nodes_in_group(&"ground_cover"):
 		if grass is Node2D and cell_at((grass as Node2D).global_position) == cell:
 			grass.queue_free()
+	_rained_on(cell)
 	_refresh_soil(cell)
 	_puff(cell, Color("614030"))
 	plot_changed.emit(cell)
@@ -235,6 +257,7 @@ func _on_day_passed(_day: int) -> void:
 		plot["watered"] = false
 		_refresh_soil(cell)
 		plot_changed.emit(cell)
+	_rain_on_plots()
 
 
 # ---------------------------------------------------------------- player hooks
