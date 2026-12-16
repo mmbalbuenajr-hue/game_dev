@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/patched_trousers.png" id="1_vy8nu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_cdedx"]
+
+[resource]
+script = ExtResource("2_cdedx")
+id = &"patched_trousers"
+display_name = "Patched Trousers"
+description = "Mended more than once."
+icon = ExtResource("1_vy8nu")
+kind = 3
+slot = 4
+endurance = 1

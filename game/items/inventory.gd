@@ -1,0 +1,99 @@
+class_name Inventory
+extends Node
+## The player's item slots. The first HOTBAR_SIZE slots are the hotbar; one of them is selected
+## (keys 1-0, mouse wheel).
+
+signal slot_changed(index: int)
+signal selected_changed(index: int)
+
+const HOTBAR_SIZE := 10
+
+@export var size: int = 30
+
+var slots: Array[ItemStack] = []
+var selected: int = 0
+
+
+func _init() -> void:
+	_resize()
+
+
+func _ready() -> void:
+	_resize()
+
+
+func _resize() -> void:
+	while slots.size() < size:
+		slots.append(ItemStack.new())
+
+
+func get_stack(index: int) -> ItemStack:
+	return slots[index]
+
+
+func selected_item() -> ItemData:
+	return slots[selected].item if not slots[selected].is_empty() else null
+
+
+func select(index: int) -> void:
+	index = wrapi(index, 0, HOTBAR_SIZE)
+	if index != selected:
+		selected = index
+		selected_changed.emit(index)
+
+
+func select_next(step: int) -> void:
+	select(selected + step)
+
+
+## Adds items, filling matching stacks first, then empty slots (hotbar first). Returns what didn't fit.
+func add(item: ItemData, count: int = 1) -> int:
+	for i in slots.size():
+		var s := slots[i]
+		if count > 0 and s.item == item and s.count < item.max_stack:
+			var n := mini(count, item.max_stack - s.count)
+			s.count += n
+			count -= n
+			slot_changed.emit(i)
+	for i in slots.size():
+		var s := slots[i]
+		if count > 0 and s.is_empty():
+			var n := mini(count, item.max_stack)
+			s.item = item
+			s.count = n
+			count -= n
+			slot_changed.emit(i)
+	return count
+
+
+## Puts items into one slot (it must be empty or hold the same item). Returns what didn't fit.
+func put(index: int, item: ItemData, count: int = 1) -> int:
+	var s := slots[index]
+	if not s.is_empty() and s.item != item:
+		return count
+	var n := mini(count, item.max_stack - (s.count if not s.is_empty() else 0))
+	s.item = item
+	s.count = (s.count if s.count > 0 else 0) + n
+	slot_changed.emit(index)
+	return count - n
+
+
+func remove(index: int, count: int = 1) -> ItemData:
+	var s := slots[index]
+	if s.is_empty():
+		return null
+	var item := s.item
+	s.count -= count
+	if s.count <= 0:
+		s.item = null
+		s.count = 0
+	slot_changed.emit(index)
+	return item
+
+
+func count_of(item: ItemData) -> int:
+	var n := 0
+	for s in slots:
+		if s.item == item:
+			n += s.count
+	return n

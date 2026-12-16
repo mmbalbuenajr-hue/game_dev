@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Builds the peasant's per-frame skeleton: data/player/peasant_skeleton.json.
+
+PixelLab's estimate_skeleton gave 18 joints on each of the 8 rotations (40px,
+assets/art/characters/peasant/skeleton_estimates.json; the rotations themselves are in
+peasant_rotations_40.png). This script:
+  1. aligns each rotation onto frame 0 of every animation (the game frames are 48px, re-gridded),
+  2. follows every joint through the animation's frames by patch matching (each joint looks for
+     the spot whose pixels best match where it was a frame ago, and where it sits on the
+     rotation, within a few pixels, preferring small moves),
+  3. writes joints relative to the sprite's origin (the feet), per animation/direction/frame.
+It also writes /tmp/skeleton_check.png, every frame with its skeleton drawn, to check by eye.
+
+Run: python3 tools/make_skeleton.py
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+ART = ROOT / "assets/art/characters/peasant"
+OUT = ROOT / "data/player/peasant_skeleton.json"
+DIRS = ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"]
+ANIMS = {"idle": "peasant_idle.png", "walk": "peasant_walk.png", "fidget_scratch": "peasant_fidget_scratch.png"}
+FRAME = 48
+ORIGIN = (24, 36)  # feet, as the Player sprite is placed (FEET_OFFSET)
+LABELS = ["NOSE", "NECK", "RIGHT SHOULDER", "RIGHT ELBOW", "RIGHT ARM", "LEFT SHOULDER", "LEFT ELBOW",
+          "LEFT ARM", "RIGHT HIP", "RIGHT KNEE", "RIGHT LEG", "LEFT HIP", "LEFT KNEE", "LEFT LEG",
+          "RIGHT EYE", "LEFT EYE", "RIGHT EAR", "LEFT EAR"]
+NAMES = ["nose", "neck", "shoulder_r", "elbow_r", "hand_r", "shoulder_l", "elbow_l", "hand_l", "hip_r",
+         "knee_r", "foot_r", "hip_l", "knee_l", "foot_l", "eye_r", "eye_l", "ear_r", "ear_l"]
+BONES = [(0, 1), (1, 2), (2, 3), (3, 4), (1, 5), (5, 6), (6, 7), (1, 8), (8, 9), (9, 10), (1, 11), (11, 12),
+         (12, 13), (8, 11), (14, 15), (16, 14), (15, 17)]
+R = 3  # patch radius
+SEARCH = 3  # max pixels a joint moves between frames
+
+
+def patch(img: np.ndarray, x: float, y: float) -> np.ndarray:
+    xi, yi = int(round(x)), int(round(y))
+    pad = np.pad(img, ((R + SEARCH + 2,) * 2, (R + SEARCH + 2,) * 2, (0, 0)))
+    o = R + SEARCH + 2
+    return pad[yi + o - R: yi + o + R + 1, xi + o - R: xi + o + R + 1].astype(float)
+
+
+def align(rot: np.ndarray, frame: np.ndarray) -> tuple[int, int]:
+    best = None
+    for dy in range(-2, 11):
+        for dx in range(-2, 11):
+            canvas = np.zeros((FRAME, FRAME, 4), int)
+            canvas[max(dy, 0):min(dy + 40, FRAME), max(dx, 0):min(dx + 40, FRAME)] = \
+                rot[max(-dy, 0):min(40, FRAME - dy), max(-dx, 0):min(40, FRAME - dx)]
+            a, b = canvas[..., 3] > 0, frame[..., 3] > 0
+            score = (a & b).sum() - (a ^ b).sum()
+            if best is None or score > best[0]:
+                best = (score, dx, dy)
+    return best[1], best[2]
+
+
+def track(frames: list[np.ndarray], start: np.ndarray, ref: np.ndarray) -> list[np.ndarray]:
+    """start: (18,2) joints on frame 0; ref: frame 0 (the joints' look)."""
+    out = [start.copy()]
+    ref_patches = [patch(ref, *p) for p in start]
+    for k in range(1, len(frames)):
+        prev_img, img, prev = frames[k - 1], frames[k], out[-1]
+        cur = np.zeros_like(prev)
+        for j, (px, py) in enumerate(prev):
+            p_prev = patch(prev_img, px, py)
+            best = None
+            for dy in range(-SEARCH, SEARCH + 1):
+                for dx in range(-SEARCH, SEARCH + 1):
+                    c = patch(img, px + dx, py + dy)
+                    cost = np.square(c - p_prev).mean() + 0.5 * np.square(c - ref_patches[j]).mean() \
+                        + 60.0 * (dx * dx + dy * dy)
+                    if best is None or cost < best[0]:
+                        best = (cost, dx, dy)
+            cur[j] = (px + best[1], py + best[2])
+        out.append(cur)
+    return out
+
+
+def main() -> None:
+    est = json.loads((ART / "skeleton_estimates.json").read_text())
+    rots = np.array(Image.open(ART / "peasant_rotations_40.png").convert("RGBA")).astype(int)
+    data = {
+        "_about": "Joints of the peasant per animation/direction/frame, in pixels relative to the sprite origin "
+                  "(the feet; +x right, +y down). Made by tools/make_skeleton.py from PixelLab estimate_skeleton. "
+                  "z: per direction, 0 = nearest the camera, negative = behind the body.",
+        "names": NAMES, "bones": BONES, "z": {}, "anims": {},
+    }
+    check_rows = []
+    for anim, sheet_name in ANIMS.items():
+        sheet = np.array(Image.open(ART / sheet_name).convert("RGBA")).astype(int)
+        cols = sheet.shape[1] // FRAME
+        data["anims"][anim] = {}
+        for r, d in enumerate(DIRS):
+            frames = [sheet[r * FRAME:(r + 1) * FRAME, c * FRAME:(c + 1) * FRAME] for c in range(cols)]
+            frames = [f for f in frames if f[..., 3].any()]
+            joints = {k["label"]: k for k in est[d]}
+            rot = rots[:, r * 40:(r + 1) * 40]
+            dx, dy = align(rot, frames[0])
+            start = np.array([[joints[l]["x"] * 40 + dx, joints[l]["y"] * 40 + dy] for l in LABELS])
+            seq = track(frames, start, frames[0])
+            data["anims"][anim][d] = [[[round(float(x - ORIGIN[0]), 1), round(float(y - ORIGIN[1]), 1)]
+                                       for x, y in f] for f in seq]
+            data["z"][d] = [joints[l]["z_index"] for l in LABELS]
+            check_rows.append((anim, d, frames, seq))
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(data, separators=(",", ":")))
+    print(f"wrote {OUT.relative_to(ROOT)}")
+
+    # Check sheet: frames at 4x with the skeleton drawn.
+    s = 4
+    width = max(len(r[2]) for r in check_rows) * FRAME * s
+    img = Image.new("RGBA", (width, len(check_rows) * FRAME * s), (40, 46, 52, 255))
+    draw = ImageDraw.Draw(img)
+    for row, (_, _, frames, seq) in enumerate(check_rows):
+        for c, (f, js) in enumerate(zip(frames, seq)):
+            tile = Image.fromarray(f.astype(np.uint8)).resize((FRAME * s, FRAME * s), Image.NEAREST)
+            ox, oy = c * FRAME * s, row * FRAME * s
+            img.alpha_composite(tile, (ox, oy))
+            pts = [(ox + (x + 0.5) * s, oy + (y + 0.5) * s) for x, y in js]
+            for a, b in BONES:
+                draw.line([pts[a], pts[b]], fill=(80, 220, 255, 255), width=1)
+            for i, p in enumerate(pts):
+                col = (255, 80, 80, 255) if i in (4, 7) else (255, 230, 90, 255)
+                draw.ellipse([p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2], fill=col)
+    img.save("/tmp/skeleton_check.png")
+
+
+if __name__ == "__main__":
+    main()

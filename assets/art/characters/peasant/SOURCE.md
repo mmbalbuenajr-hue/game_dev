@@ -25,3 +25,12 @@ Feet sit at y=36 inside each frame, so the sprite uses `offset = (0, -12)` to pu
 
 Cleanup: stray detached pixel islands (<20 px) are removed after export.
 Future outfits/equipment can be added to the same PixelLab character (character_equipment / create_character_state).
+
+## Skeleton
+
+PixelLab `estimate_skeleton` (18 humanoid joints) on each of the 8 rotations
+(`peasant_rotations_40.png`; results in `skeleton_estimates.json`). `tools/make_skeleton.py` lines
+each rotation up with frame 0 of every animation and follows every joint through the frames
+(patch matching), writing `data/player/peasant_skeleton.json`; the build turns that into
+`data/player/peasant_skeleton.tres` (SkeletonFrames). Re-run both after changing an animation.
+Note PixelLab's labels: "RIGHT ARM" = right hand, "RIGHT LEG" = right foot (character's own right).

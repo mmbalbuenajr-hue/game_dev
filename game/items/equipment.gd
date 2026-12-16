@@ -1,0 +1,52 @@
+class_name Equipment
+extends Node
+## What the player wears and holds: five armour slots (each with its main stat) and two weapons.
+##   Headgear - Precision, Chest Armor - Defense, Gauntlets - Offense, Leg Armor - Endurance,
+##   Boots - Mobility, plus Primary and Secondary weapon.
+
+signal changed(slot: ItemData.Slot, item: ItemData)
+
+const SLOTS: Array[ItemData.Slot] = [
+	ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.HANDS, ItemData.Slot.LEGS, ItemData.Slot.FEET,
+	ItemData.Slot.PRIMARY, ItemData.Slot.SECONDARY,
+]
+
+var _items: Dictionary = {} # ItemData.Slot -> ItemData
+
+
+func get_item(slot: ItemData.Slot) -> ItemData:
+	return _items.get(slot) as ItemData
+
+
+## Puts an item in its slot. Returns what was there before (null if empty), or the item itself
+## if it can't be equipped.
+func equip(item: ItemData) -> ItemData:
+	if item == null or not item.is_equippable():
+		return item
+	var previous := get_item(item.slot)
+	_items[item.slot] = item
+	changed.emit(item.slot, item)
+	return previous
+
+
+func unequip(slot: ItemData.Slot) -> ItemData:
+	var previous := get_item(slot)
+	if previous:
+		_items.erase(slot)
+		changed.emit(slot, null)
+	return previous
+
+
+## Sum of every equipped item's stats: {&"precision": n, &"defense": n, ...}.
+func total_stats() -> Dictionary:
+	var totals := {}
+	for s: StringName in ItemData.STATS:
+		totals[s] = 0
+	for item: ItemData in _items.values():
+		for s: StringName in ItemData.STATS:
+			totals[s] += item.stat(s)
+	return totals
+
+
+func total(stat_name: StringName) -> int:
+	return int(total_stats().get(stat_name, 0))

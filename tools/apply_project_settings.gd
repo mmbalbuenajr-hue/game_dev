@@ -40,6 +40,12 @@ func _init() -> void:
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])
 	_action("time_fast", [KEY_T]) # debug: hold to fast-forward the clock
+	var number_keys := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
+	for i in number_keys.size():
+		_action("hotbar_%d" % (i + 1), [number_keys[i]])
+	_action("hotbar_next", [], [MOUSE_BUTTON_WHEEL_DOWN])
+	_action("hotbar_prev", [], [MOUSE_BUTTON_WHEEL_UP])
+	_action("debug_skeleton", [KEY_F3]) # debug: draw the character's skeleton
 
 	# --- Autoloads ---
 	_put("autoload/GameClock", "*res://game/autoload/game_clock.gd")

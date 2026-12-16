@@ -1,6 +1,8 @@
 class_name Player
 extends CharacterBody2D
 ## Top-down player: 8-way movement with acceleration/friction and 8-direction animations.
+## Carries an Inventory (hotbar = first 10 slots) and Equipment (5 armour slots + 2 weapons);
+## the SkeletonRig puts held items in his hands. Mobility from gear makes him faster.
 
 ## Animation suffixes, indexed by direction: 0 = east, then clockwise in 45° steps (Godot's +y is down).
 const FACINGS: Array[StringName] = [
@@ -15,19 +17,95 @@ const FACINGS: Array[StringName] = [
 @export var fidget_interval: Vector2 = Vector2(6.0, 12.0)
 ## Idle fidget animations; each needs "<name>_<facing>" in the SpriteFrames.
 @export var fidgets: Array[StringName] = [&"fidget_scratch"]
+## Gear and items he starts with.
+@export var start_kit: StartKit
+## Speed bonus per point of Mobility (0.03 = +3% each).
+@export var speed_per_mobility: float = 0.03
 
 var facing: StringName = &"south"
 var _idle_time: float = 0.0
 var _next_fidget: float = 0.0
 var _fidgeting: bool = false
+var _base_speed: float = 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
+@onready var inventory: Inventory = $Inventory
+@onready var equipment: Equipment = $Equipment
+@onready var rig: SkeletonRig = $Skeleton
 
 
 func _ready() -> void:
+	add_to_group(&"player")
+	_base_speed = max_speed
 	sprite.animation_finished.connect(_on_animation_finished)
+	equipment.changed.connect(_on_equipment_changed)
+	inventory.selected_changed.connect(func(_i: int) -> void: _refresh_held())
+	inventory.slot_changed.connect(func(_i: int) -> void: _refresh_held())
+	if start_kit:
+		for item in start_kit.equipped:
+			equipment.equip(item)
+		for i in start_kit.items.size():
+			inventory.add(start_kit.items[i], start_kit.counts[i] if i < start_kit.counts.size() else 1)
+	_refresh_held()
 	reset_idle_timer()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	for i in Inventory.HOTBAR_SIZE:
+		if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
+			inventory.select(i)
+			get_viewport().set_input_as_handled()
+			return
+	if event.is_action_pressed(&"hotbar_next"):
+		inventory.select_next(1)
+	elif event.is_action_pressed(&"hotbar_prev"):
+		inventory.select_next(-1)
+	elif event.is_action_pressed(&"debug_skeleton"):
+		rig.show_skeleton = not rig.show_skeleton
+
+
+## Moves the item in an inventory slot into its equipment slot; what was worn goes back to the inventory.
+func equip_from_inventory(index: int) -> bool:
+	var stack := inventory.get_stack(index)
+	if stack.is_empty() or not stack.item.is_equippable():
+		return false
+	var item := inventory.remove(index, 1)
+	var previous := equipment.equip(item)
+	if previous and inventory.put(index, previous) > 0:
+		inventory.add(previous)
+	return true
+
+
+## Takes off a piece of gear into the inventory (stays on if there is no room).
+func unequip_to_inventory(slot: ItemData.Slot) -> bool:
+	var item := equipment.get_item(slot)
+	if item == null:
+		return false
+	if inventory.add(item) > 0:
+		return false
+	equipment.unequip(slot)
+	return true
+
+
+## The item in the main hand: the selected hotbar tool/weapon, otherwise the primary weapon.
+func main_hand_item() -> ItemData:
+	var selected := inventory.selected_item()
+	if selected and selected.is_holdable() and selected.slot != ItemData.Slot.SECONDARY:
+		return selected
+	return equipment.get_item(ItemData.Slot.PRIMARY)
+
+
+func _on_equipment_changed(_slot: ItemData.Slot, _item: ItemData) -> void:
+	max_speed = _base_speed * (1.0 + speed_per_mobility * equipment.total(&"mobility"))
+	_refresh_held()
+
+
+func _refresh_held() -> void:
+	if rig == null:
+		return
+	rig.hold(rig.main_hand, main_hand_item())
+	rig.hold(rig.off_hand, equipment.get_item(ItemData.Slot.SECONDARY))
 
 
 func _physics_process(delta: float) -> void:

@@ -6,20 +6,20 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_idwqe"]
 size = Vector2(18, 14)
 
-[node name="Mushrooms" type="Node2D" unique_id=1604942655]
+[node name="Mushrooms" type="Node2D" unique_id=1833195337]
 script = ExtResource("1_spjds")
 drop = &"mushroom"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1185750399]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=729097236]
 texture = ExtResource("2_2wmi8")
 centered = false
 offset = Vector2(-12, -18)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1605689511]
+[node name="HitArea" type="Area2D" parent="." unique_id=1601760189]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=872293270]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=662121376]
 position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_idwqe")

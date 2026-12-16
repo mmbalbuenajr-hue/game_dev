@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/axe.png" id="1_74bhg"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_t363m"]
+
+[resource]
+script = ExtResource("2_t363m")
+id = &"axe"
+display_name = "Axe"
+description = "Fells trees. A poor weapon in a pinch."
+icon = ExtResource("1_74bhg")
+kind = 1
+tool = &"axe"
+base_damage = 3.0

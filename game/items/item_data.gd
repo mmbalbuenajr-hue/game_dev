@@ -1,0 +1,61 @@
+class_name ItemData
+extends Resource
+## One kind of item (designer-editable .tres files in data/items/). Stacks of it live in an
+## Inventory; gear goes into an Equipment slot.
+
+enum Kind { MATERIAL, TOOL, WEAPON, ARMOR, FOOD }
+## Where it is worn or held. NONE: cannot be equipped.
+enum Slot { NONE, HEAD, CHEST, HANDS, LEGS, FEET, PRIMARY, SECONDARY }
+
+## Each armour slot's main stat (the design: what that piece of gear is for).
+const SLOT_STAT := {
+	Slot.HEAD: &"precision", Slot.CHEST: &"defense", Slot.HANDS: &"offense",
+	Slot.LEGS: &"endurance", Slot.FEET: &"mobility",
+}
+const SLOT_NAMES := {
+	Slot.HEAD: "Headgear", Slot.CHEST: "Chest Armor", Slot.HANDS: "Gauntlets", Slot.LEGS: "Leg Armor",
+	Slot.FEET: "Boots", Slot.PRIMARY: "Primary Weapon", Slot.SECONDARY: "Secondary Weapon",
+}
+const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endurance", &"mobility"]
+
+@export var id: StringName
+@export var display_name: String = ""
+@export_multiline var description: String = ""
+@export var icon: Texture2D
+@export var kind: Kind = Kind.MATERIAL
+@export var slot: Slot = Slot.NONE
+@export_range(1, 999) var max_stack: int = 1
+
+@export_group("Stats")
+@export var precision: int = 0
+@export var defense: int = 0
+@export var offense: int = 0
+@export var endurance: int = 0
+@export var mobility: int = 0
+
+@export_group("Use")
+## Harvest tool this item counts as (hand / axe / pickaxe); see Harvestable.
+@export var tool: StringName = &""
+## Damage before the monster's element multiplier (effective = base_damage x multiplier[element]).
+@export var base_damage: float = 0.0
+@export var element: StringName = &"physical"
+
+@export_group("Look")
+## Drawn in the hand (weapons, tools). Default: the icon.
+@export var held_texture: Texture2D
+## Pixel of held_texture that sits in the hand.
+@export var grip: Vector2 = Vector2(3, 12)
+## Paperdoll layer: the same animations as the body ("walk_east"...), drawn over it while worn.
+@export var layer_frames: SpriteFrames
+
+
+func stat(stat_name: StringName) -> int:
+	return int(get(stat_name))
+
+
+func is_equippable() -> bool:
+	return slot != Slot.NONE
+
+
+func is_holdable() -> bool:
+	return kind == Kind.TOOL or kind == Kind.WEAPON

@@ -223,6 +223,76 @@ func _run() -> void:
 	await process_frame
 	_check(season_label.text == "WINTER", "HUD shows the season (got %s)" % season_label.text)
 
+
+	# Equipment, hotbar and skeleton.
+	player.global_position = Vector2(24, 22) * 16
+	player.velocity = Vector2.ZERO
+	var eq: Equipment = player.equipment
+	var inv: Inventory = player.inventory
+	var stats := eq.total_stats()
+	_check(eq.get_item(ItemData.Slot.HEAD) != null and eq.get_item(ItemData.Slot.HEAD).id == &"peasant_hood",
+		"starts wearing the peasant hood")
+	_check(stats[&"precision"] == 1 and stats[&"defense"] == 1 and stats[&"endurance"] == 1 and stats[&"mobility"] == 1
+		and stats[&"offense"] == 0, "starter outfit stats (%s)" % str(stats))
+	_check(inv.get_stack(0).item.id == &"axe" and inv.count_of(load("res://data/items/sticks.tres")) == 12,
+		"hotbar holds the start kit (axe first, 12 sticks)")
+	var key3 := InputEventAction.new()
+	key3.action = &"hotbar_3"
+	key3.pressed = true
+	Input.parse_input_event(key3)
+	await process_frame
+	await process_frame
+	_check(inv.selected == 2, "key 3 selects hotbar slot 3 (got %d)" % (inv.selected + 1))
+	var main_hand := player.rig.main_hand
+	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
+	inv.select(0)
+	_check(main_hand.texture == load("res://data/items/axe.tres").icon, "selecting the axe puts it in the hand")
+	inv.select(6) # stones: not holdable -> the primary weapon (none yet)
+	_check(main_hand.texture == null, "selecting stones leaves the hand empty")
+	var base_speed: float = player.max_speed / 1.03
+	_check(player.equip_from_inventory(4) and eq.get_item(ItemData.Slot.HANDS).id == &"hand_wraps"
+		and inv.get_stack(4).is_empty(), "hand wraps go on the Gauntlets slot")
+	_check(eq.total(&"offense") == 1, "gauntlets add Offense")
+	_check(player.equip_from_inventory(3) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
+	_check(eq.total(&"defense") == 3, "the buckler adds Defense (got %d)" % eq.total(&"defense"))
+	_check(player.equip_from_inventory(2) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
+		"the club becomes the primary weapon")
+	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the primary weapon is held when the hotbar item isn't")
+	_check(player.unequip_to_inventory(ItemData.Slot.FEET) and eq.total(&"mobility") == 0
+		and is_equal_approx(player.max_speed, base_speed), "taking boots off removes their Mobility speed bonus")
+	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
+		return st.item != null and st.item.id == &"worn_boots")) and player.max_speed > base_speed,
+		"putting the boots back on makes him faster")
+	var rig: SkeletonRig = player.rig
+	var body := player.sprite
+	player.set_physics_process(false) # hold the animation still while we step through it
+	body.play(&"walk_east")
+	body.frame = 0
+	await process_frame
+	_check(rig.current.size() == 18, "the skeleton has 18 joints on every frame")
+	var hand_a := (rig.get_node("HandR") as Node2D).position
+	var foot_a := (rig.get_node("FootR") as Node2D).position
+	body.frame = 3
+	await process_frame
+	var foot_b := (rig.get_node("FootR") as Node2D).position
+	_check(foot_a != foot_b, "the feet move with the walk (%s -> %s)" % [foot_a, foot_b])
+	_check(hand_a.y > -24 and hand_a.y < -4, "the right hand sits at hand height (%s)" % hand_a)
+	_check((rig.get_node("Head") as Node2D).position.y < (rig.get_node("Hips") as Node2D).position.y,
+		"head above hips")
+	body.play(&"idle_south")
+	player.set_physics_process(true)
+	var hud_layer := main.get_node("HUD")
+	_check(hud_layer.has_node("Bottom/Hotbar") and hud_layer.has_node("Left/CharacterPanel"), "HUD has the hotbar and the equipment panel")
+	var panel := hud_layer.get_node("Left/CharacterPanel") as Control
+	var tab := InputEventAction.new()
+	tab.action = &"inventory"
+	tab.pressed = true
+	Input.parse_input_event(tab)
+	await process_frame
+	await process_frame
+	_check(panel.visible, "Tab opens the equipment panel")
+	await _shot("07_equipment")
+
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
 		quit(0)

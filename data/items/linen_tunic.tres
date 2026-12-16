@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/linen_tunic.png" id="1_e3mrf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_32g66"]
+
+[resource]
+script = ExtResource("2_32g66")
+id = &"linen_tunic"
+display_name = "Linen Tunic"
+description = "Worn brown linen with a rope belt."
+icon = ExtResource("1_e3mrf")
+kind = 3
+slot = 2
+defense = 1

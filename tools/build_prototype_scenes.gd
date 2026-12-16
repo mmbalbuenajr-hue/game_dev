@@ -63,6 +63,35 @@ const CAMP_LAYOUT := {
 }
 const BONFIRE_CELL := Vector2i(26, 22)
 const CAMP_ART := "res://assets/art/environment/camp/"
+## Items: one ItemData .tres each in data/items/ (made once; the build keeps designer edits).
+## [id, name, kind, slot, max_stack, {stats}, tool, base_damage, description]
+const ITEMS := [
+	["axe", "Axe", "TOOL", "NONE", 1, {}, "axe", 3.0, "Fells trees. A poor weapon in a pinch."],
+	["pickaxe", "Pickaxe", "TOOL", "NONE", 1, {}, "pickaxe", 2.0, "Breaks rocks and stone."],
+	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 6.0, "A heavy branch, roughly shaped. Blunt."],
+	["wooden_buckler", "Wooden Buckler", "WEAPON", "SECONDARY", 1, {"defense": 2}, "", 0.0, "A small plank shield."],
+	["hand_wraps", "Hand Wraps", "ARMOR", "HANDS", 1, {"offense": 1}, "", 0.0, "Linen strips. Better grip, harder hits."],
+	["peasant_hood", "Peasant Hood", "ARMOR", "HEAD", 1, {"precision": 1}, "", 0.0, "Keeps the rain out of your eyes."],
+	["linen_tunic", "Linen Tunic", "ARMOR", "CHEST", 1, {"defense": 1}, "", 0.0, "Worn brown linen with a rope belt."],
+	["patched_trousers", "Patched Trousers", "ARMOR", "LEGS", 1, {"endurance": 1}, "", 0.0, "Mended more than once."],
+	["worn_boots", "Worn Boots", "ARMOR", "FEET", 1, {"mobility": 1}, "", 0.0, "Soft old leather."],
+	["sticks", "Sticks", "MATERIAL", "NONE", 99, {}, "", 0.0, "Kindling and crafting."],
+	["stones", "Stones", "MATERIAL", "NONE", 99, {}, "", 0.0, "Small stones."],
+	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
+	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
+]
+## Grip pixel (where the hand holds it) for held items, by id; others use ItemData's default.
+const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13)}
+## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
+const ITEM_HELD := ["wooden_buckler"]
+const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers", "worn_boots"]
+const START_ITEMS := [["axe", 1], ["pickaxe", 1], ["wooden_club", 1], ["wooden_buckler", 1], ["hand_wraps", 1],
+	["sticks", 12], ["stones", 8], ["logs", 3], ["mushrooms", 5]]
+const ITEM_DIR := "res://data/items/"
+const ITEM_ART := "res://assets/art/items/"
+## Paperdoll layers over the body, in draw order (feet first, head last).
+const LAYER_SLOTS := ["Feet", "Legs", "Chest", "Hands", "Head"]
+
 ## Sound effects (tools/make_sfx.py writes the WAVs): each set becomes an AudioStreamRandomizer .tres.
 const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3}
@@ -79,6 +108,8 @@ var rng := RandomNumberGenerator.new()
 func _initialize() -> void:
 	rng.seed = 2026
 	_build_audio()
+	_build_items()
+	_build_skeleton()
 	var frames := _build_frames()
 	_save(frames, "res://game/player/peasant_frames.tres")
 	_save_scene(_build_player(frames), "res://game/player/player.tscn")
@@ -109,6 +140,66 @@ func _build_audio() -> void:
 		for i in int(SFX_SETS[set_name]):
 			r.add_stream(-1, load(SFX_DIR + "%s_%d.wav" % [set_name, i + 1]))
 		_save(r, SFX_DIR + set_name + ".tres")
+
+
+# ---------------------------------------------------------------- items
+
+## Item resources (only made when missing, so a designer's edits in data/items/ are kept) and the
+## start kit.
+func _build_items() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ITEM_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/player/"))
+	for row: Array in ITEMS:
+		var path: String = ITEM_DIR + String(row[0]) + ".tres"
+		if ResourceLoader.exists(path):
+			continue
+		var item := ItemData.new()
+		item.id = StringName(row[0])
+		item.display_name = row[1]
+		item.kind = ItemData.Kind[row[2]]
+		item.slot = ItemData.Slot[row[3]]
+		item.max_stack = row[4]
+		for stat: String in row[5]:
+			item.set(stat, row[5][stat])
+		item.tool = StringName(row[6])
+		item.base_damage = row[7]
+		item.description = row[8]
+		item.icon = load(ITEM_ART + String(row[0]) + ".png")
+		if ITEM_GRIPS.has(row[0]):
+			item.grip = ITEM_GRIPS[row[0]]
+		if String(row[0]) in ITEM_HELD:
+			item.held_texture = load(ITEM_ART + String(row[0]) + "_held.png")
+		_save(item, path)
+	var kit_path := "res://data/player/start_kit.tres"
+	if not ResourceLoader.exists(kit_path):
+		var kit := StartKit.new()
+		for id: String in START_EQUIPPED:
+			kit.equipped.append(load(ITEM_DIR + id + ".tres"))
+		for pair: Array in START_ITEMS:
+			kit.items.append(load(ITEM_DIR + String(pair[0]) + ".tres"))
+			kit.counts.append(int(pair[1]))
+		_save(kit, kit_path)
+
+
+## Per-frame skeleton (data/player/peasant_skeleton.json from tools/make_skeleton.py) as a resource.
+func _build_skeleton() -> void:
+	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/player/peasant_skeleton.json"))
+	var skel := SkeletonFrames.new()
+	skel.names = PackedStringArray(json["names"])
+	for b: Array in json["bones"]:
+		skel.bones.append(Vector2i(int(b[0]), int(b[1])))
+	for facing: String in json["z"]:
+		skel.depth[facing] = PackedInt32Array(json["z"][facing])
+	for anim: String in json["anims"]:
+		for facing: String in json["anims"][anim]:
+			var seq: Array = []
+			for frame: Array in json["anims"][anim][facing]:
+				var pts := PackedVector2Array()
+				for p: Array in frame:
+					pts.append(Vector2(p[0], p[1]))
+				seq.append(pts)
+			skel.frames["%s_%s" % [anim, facing]] = seq
+	_save(skel, "res://data/player/peasant_skeleton.tres")
 
 
 # ---------------------------------------------------------------- player
@@ -153,6 +244,42 @@ func _build_player(frames: SpriteFrames) -> Node:
 	sprite.autoplay = "idle_south"
 	sprite.offset = FEET_OFFSET
 	_add(player, sprite, player)
+
+	# Paperdoll layers (worn gear drawn over the body), kept on the body's frame by the rig.
+	var layer_paths: Array[NodePath] = []
+	for layer_name: String in LAYER_SLOTS:
+		var layer := AnimatedSprite2D.new()
+		layer.name = layer_name + "Layer"
+		layer.offset = FEET_OFFSET
+		layer.visible = false
+		_add(player, layer, player)
+		layer_paths.append(NodePath("../" + layer.name))
+
+	# Skeleton rig: joint markers that follow the animation, with the held items in the hands.
+	var rig := Node2D.new()
+	rig.name = "Skeleton"
+	rig.set_script(load("res://game/player/skeleton_rig.gd"))
+	rig.set("data", load("res://data/player/peasant_skeleton.tres"))
+	rig.set("layer_paths", layer_paths)
+	for marker_name: String in ["Head", "Chest", "Hips", "HandR", "HandL", "FootR", "FootL"]:
+		var m := Marker2D.new()
+		m.name = marker_name
+		rig.add_child(m)
+		if marker_name == "HandR" or marker_name == "HandL":
+			var held := Sprite2D.new()
+			held.name = "MainHand" if marker_name == "HandR" else "OffHand"
+			m.add_child(held)
+	_add(player, rig, player)
+
+	var inv := Node.new()
+	inv.name = "Inventory"
+	inv.set_script(load("res://game/items/inventory.gd"))
+	_add(player, inv, player)
+	var equip := Node.new()
+	equip.name = "Equipment"
+	equip.set_script(load("res://game/items/equipment.gd"))
+	_add(player, equip, player)
+	player.set("start_kit", load("res://data/player/start_kit.tres"))
 
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(10, 5)
@@ -961,6 +1088,31 @@ func _build_hud() -> CanvasLayer:
 	phase.name = "Phase"
 	phase.text = "DAY"
 	phase_row.add_child(phase)
+	# Hotbar along the bottom, equipment panel (Tab / I) on the left.
+	var bottom := MarginContainer.new()
+	bottom.name = "Bottom"
+	bottom.theme = theme
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bottom.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom.add_theme_constant_override("margin_bottom", 5)
+	layer.add_child(bottom)
+	var hotbar := Control.new()
+	hotbar.name = "Hotbar"
+	hotbar.set_script(load("res://game/ui/hotbar.gd"))
+	bottom.add_child(hotbar)
+	var panel_margin := MarginContainer.new()
+	panel_margin.name = "Left"
+	panel_margin.theme = theme
+	panel_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_margin.add_theme_constant_override("margin_left", 6)
+	panel_margin.add_theme_constant_override("margin_top", 58)
+	layer.add_child(panel_margin)
+	var char_panel := Control.new()
+	char_panel.name = "CharacterPanel"
+	char_panel.set_script(load("res://game/ui/character_panel.gd"))
+	panel_margin.add_child(char_panel)
 	return layer
 
 
