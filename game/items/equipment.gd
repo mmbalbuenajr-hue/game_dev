@@ -11,6 +11,9 @@ const SLOTS: Array[ItemData.Slot] = [
 	ItemData.Slot.PRIMARY, ItemData.Slot.SECONDARY,
 ]
 
+## Sets whose bonuses count (data/sets/), given by the build.
+@export var armor_sets: Array[ArmorSet] = []
+
 var _items: Dictionary = {} # ItemData.Slot -> ItemData
 
 
@@ -45,7 +48,40 @@ func total_stats() -> Dictionary:
 	for item: ItemData in _items.values():
 		for s: StringName in ItemData.STATS:
 			totals[s] += item.stat(s)
+	var bonus := set_bonus_stats()
+	for s: StringName in ItemData.STATS:
+		totals[s] += int(bonus.get(s, 0))
 	return totals
+
+
+## How many pieces of each armor set are worn: {set id: count}.
+func set_counts() -> Dictionary:
+	var counts := {}
+	for item: ItemData in _items.values():
+		if item.armor_set != &"":
+			counts[item.armor_set] = int(counts.get(item.armor_set, 0)) + 1
+	return counts
+
+
+## Every active set bonus added up: gear stats and max_health / max_stamina / health_regen /
+## stamina_regen.
+func set_bonus_stats() -> Dictionary:
+	var total := {}
+	var counts := set_counts()
+	for armor_set: ArmorSet in armor_sets:
+		if armor_set == null or not counts.has(armor_set.id):
+			continue
+		var b := armor_set.bonus_for(int(counts[armor_set.id]))
+		for k: StringName in b:
+			total[k] = float(total.get(k, 0.0)) + float(b[k])
+	return total
+
+
+func get_set(set_id: StringName) -> ArmorSet:
+	for armor_set: ArmorSet in armor_sets:
+		if armor_set and armor_set.id == set_id:
+			return armor_set
+	return null
 
 
 func total(stat_name: StringName) -> int:

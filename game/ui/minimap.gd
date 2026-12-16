@@ -299,6 +299,11 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 		"well":
 			ci.draw_rect(Rect2(at + Vector2(-3, -4), Vector2(6, 5)), Color(0, 0, 0, 0.75))
 			ci.draw_rect(Rect2(at + Vector2(-2, -3), Vector2(4, 3)), Color("6f9cc8"))
+		"bench": # the workbench: a plank on two legs
+			ci.draw_rect(Rect2(at + Vector2(-4, -3), Vector2(9, 6)), Color(0, 0, 0, 0.75))
+			ci.draw_rect(Rect2(at + Vector2(-3, -2), Vector2(7, 2)), Color("b08a5a"))
+			ci.draw_rect(Rect2(at + Vector2(-3, 0), Vector2(1, 2)), Color("7a5a3a"))
+			ci.draw_rect(Rect2(at + Vector2(3, 0), Vector2(1, 2)), Color("7a5a3a"))
 
 
 ## The player's arrow at `at`, pointing along `dir`.

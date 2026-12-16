@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_v486s"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="2_m2oh1"]
+[ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="3_hxj2i"]
+[ext_resource type="Resource" path="res://data/items/bark_helm.tres" id="4_igj2b"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_hn0lf"]
+
+[resource]
+script = ExtResource("5_hn0lf")
+id = &"bark_helm"
+result = ExtResource("4_igj2b")
+ingredients = Array[ExtResource("1_v486s")]([ExtResource("2_m2oh1"), ExtResource("3_hxj2i")])
+amounts = PackedInt32Array(3, 1)
+category = "Rootwarden"

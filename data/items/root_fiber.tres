@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/root_fiber.png" id="1_elyfp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_rhmla"]
+
+[resource]
+script = ExtResource("2_rhmla")
+id = &"root_fiber"
+display_name = "Root Fiber"
+description = "Tough stringy roots. Good for binding."
+icon = ExtResource("1_elyfp")
+max_stack = 99

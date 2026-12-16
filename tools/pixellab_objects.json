@@ -49,5 +49,30 @@
   "withered_2": "3be17c9e-4f64-4275-894d-5a36f24c8b04",
   "withered_3": "3f8d2abe-8d97-4c5f-9726-87142c84ad8c",
   "withered_4": "abdfc98f-d9c7-41b5-8740-d0db1e3bcab1",
-  "withered_5": "ee8d2db3-6362-45f2-afd3-037490b9e44d"
+  "withered_5": "ee8d2db3-6362-45f2-afd3-037490b9e44d",
+  "item_icons": {
+    "slime_gel": "cc8586ae-28fa-429c-bdda-4f30b67bccc3",
+    "slime_core": "8b9ef91c-423e-48ae-873c-9470b64322b4",
+    "wolf_pelt": "731723ee-f3a6-41ec-8c32-7792044ea270",
+    "wolf_fang": "0709a3c4-d1c6-4012-a730-078f850c529f",
+    "living_bark": "72f5764d-d40d-471c-94b9-f3155d6168bb",
+    "root_fiber": "42ac502e-9412-40da-94fb-afff1bc036bb",
+    "heartwood": "a4abaff6-eebb-42de-8f4c-745a8d8e30d9",
+    "gel_hood": "f90349ce-c523-4c91-b86f-34c3f45cdb67",
+    "gel_jerkin": "da8a6d8f-dfc8-4c91-aed4-c0522fcbff7c",
+    "gel_gloves": "8d36d980-7b1d-4542-97ae-a6c874c05daf",
+    "gel_greaves": "74db43e2-5360-4543-ab6f-a5623826f73e",
+    "gel_boots": "cf6f4d33-4a7d-4e79-8703-e6086b476414",
+    "wolfpelt_hood": "db879f50-7c12-409d-bda6-de248faa2970",
+    "wolfpelt_vest": "37681b66-fb1a-4d95-9738-e7f3d34a4a3e",
+    "fang_gauntlets": "b654e656-5ab5-42ea-add6-57cdaf7e03ec",
+    "wolfpelt_leggings": "b0383ea9-6f4f-48b1-b805-29d6f6951877",
+    "wolfpelt_boots": "534d1258-65fc-44f1-9c8c-66389da38091",
+    "bark_helm": "6c57b3f8-0258-4920-9bd6-c7caa090634b",
+    "barkplate": "fa658f2b-c8d5-4729-980b-7d7e70cb8dd1",
+    "rootbound_gauntlets": "73210f66-60d6-40c0-88d6-b687b7253ba0",
+    "bark_greaves": "b71d4de2-572f-4d13-b0d1-16af440df81e",
+    "rootbound_boots": "87e311ed-ac8b-4a27-9d35-b5787eb58a41"
+  },
+  "workbench": "05a7385c-9036-4aa3-8e4d-94d6a1daa33f"
 }

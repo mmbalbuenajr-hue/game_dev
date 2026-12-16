@@ -106,7 +106,7 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
 	var panel := _panel_rect()
-	_draw_frame(panel)
+	UiFrame.panel(self, panel)
 	var r := map_rect()
 	draw_rect(r, UNEXPLORED)
 	draw_texture_rect(_minimap.world_texture(), r, false)
@@ -133,23 +133,6 @@ func _draw() -> void:
 	draw_texture(RIBBON, ribbon_pos)
 	_text_centered("WHISPERWOOD", Vector2(ribbon_pos.x + RIBBON.get_width() / 2.0, ribbon_pos.y + 11), INK)
 	_text_centered("M / ESC  CLOSE", Vector2(panel.get_center().x, panel.end.y - 4), DIM)
-
-
-## Slate panel with a bevel and cream corner brackets (same look as the settings screen).
-func _draw_frame(r: Rect2) -> void:
-	draw_rect(r, PANEL)
-	draw_rect(r, INK, false, 1.0)
-	draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 1)), PANEL_LIT)
-	draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(1, r.size.y - 2)), PANEL_LIT)
-	draw_rect(Rect2(r.position + Vector2(1, r.size.y - 2), Vector2(r.size.x - 2, 1)), PANEL_DARK)
-	draw_rect(Rect2(r.position + Vector2(r.size.x - 2, 1), Vector2(1, r.size.y - 2)), PANEL_DARK)
-	for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
-		var dx := 1.0 if corner.x == r.position.x else -1.0
-		var dy := 1.0 if corner.y == r.position.y else -1.0
-		var o := corner + Vector2(3 * dx, 3 * dy) - Vector2(1 if dx < 0 else 0, 1 if dy < 0 else 0)
-		draw_rect(Rect2(o, Vector2(10 * dx, 1)).abs(), CREAM)
-		draw_rect(Rect2(o, Vector2(1, 10 * dy)).abs(), CREAM)
-		draw_rect(Rect2(o + Vector2(3 * dx, 3 * dy), Vector2(1, 1)), CREAM)
 
 
 func _text_centered(t: String, center: Vector2, colour: Color) -> void:

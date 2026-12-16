@@ -11,5 +11,6 @@ description = "A heavy branch, roughly shaped. Blunt."
 icon = ExtResource("1_5h0y4")
 kind = 2
 slot = 6
-base_damage = 6.0
+use_animation = &"attack_strike"
+base_damage = 7.0
 grip = Vector2(3, 13)

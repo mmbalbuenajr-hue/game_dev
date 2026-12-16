@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_6hfew"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="2_x123e"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="3_ftalx"]
+[ext_resource type="Resource" path="res://data/items/wolfpelt_boots.tres" id="4_kqoap"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_1udfi"]
+
+[resource]
+script = ExtResource("5_1udfi")
+id = &"wolfpelt_boots"
+result = ExtResource("4_kqoap")
+ingredients = Array[ExtResource("1_6hfew")]([ExtResource("2_x123e"), ExtResource("3_ftalx")])
+amounts = PackedInt32Array(2, 1)
+category = "Wolfpelt"

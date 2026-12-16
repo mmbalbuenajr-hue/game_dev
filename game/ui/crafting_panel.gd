@@ -1,0 +1,296 @@
+class_name CraftingPanel
+extends Control
+## The workbench's crafting panel (opened with E at a Workbench): armor sets as tabs on the left,
+## each set's five pieces under it; on the right the selected piece with its stats, the set's bonuses
+## (the tiers reached with what is worn now are lit) and the materials it needs (have / need, red when
+## short), and a CRAFT button. The game pauses while it is open; E / Enter crafts, A/D change set,
+## W/S choose a piece, Esc closes (group esc_closes). Recipes come from `recipes` (the build fills it
+## from data/recipes/); sets from the player's Equipment. Group: crafting_panel.
+
+signal crafted(recipe: Recipe)
+
+const PANEL_SIZE := Vector2(440, 262)
+const LIST_W := 150.0
+const ROW_H := 20.0
+const TAB_H := 14.0
+const GOOD := Color("8fbf6a")
+const BAD := Color("d0644a")
+const BACKDROP := Color(0.02, 0.03, 0.04, 0.6)
+const HILITE := Color(0.79, 0.66, 0.51, 0.16)
+
+@export var recipes: Array[Recipe] = []
+
+var tab: int = 0
+var selected: int = 0
+var _station: StringName = &"workbench"
+var _player: Player
+var _paused_by_me: bool = false
+var _message: String = ""
+var _message_ok: bool = true
+var _message_left: float = 0.0
+
+
+func _ready() -> void:
+	add_to_group(&"crafting_panel")
+	add_to_group(&"esc_closes")
+	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	visibility_changed.connect(_on_visibility_changed)
+
+
+## Opens for a station (the Workbench node, or nothing for the default station).
+func open(at: Node = null) -> void:
+	if visible:
+		return
+	_player = get_tree().get_first_node_in_group(&"player") as Player
+	if _player == null:
+		return
+	if at and &"station" in at:
+		_station = at.get(&"station")
+	tab = clampi(tab, 0, maxi(categories().size() - 1, 0))
+	selected = clampi(selected, 0, maxi(_tab_recipes().size() - 1, 0))
+	_message_left = 0.0
+	visible = true
+
+
+func close() -> void:
+	visible = false
+
+
+func _on_visibility_changed() -> void:
+	if visible:
+		_paused_by_me = not get_tree().paused
+		get_tree().paused = true
+		queue_redraw()
+	elif _paused_by_me:
+		_paused_by_me = false
+		get_tree().paused = false
+
+
+## Set names in the order their recipes come.
+func categories() -> Array[String]:
+	var out: Array[String] = []
+	for r in recipes:
+		if r and r.station == _station and not out.has(r.category):
+			out.append(r.category)
+	return out
+
+
+func _tab_recipes() -> Array[Recipe]:
+	var cats := categories()
+	var out: Array[Recipe] = []
+	if cats.is_empty():
+		return out
+	for r in recipes:
+		if r and r.station == _station and r.category == cats[clampi(tab, 0, cats.size() - 1)]:
+			out.append(r)
+	return out
+
+
+func selected_recipe() -> Recipe:
+	var list := _tab_recipes()
+	return list[selected] if selected >= 0 and selected < list.size() else null
+
+
+## Crafts the selected recipe. True if it was made.
+func craft_selected() -> bool:
+	var r := selected_recipe()
+	if r == null or _player == null:
+		return false
+	if not r.can_craft(_player.inventory):
+		_say("NOT ENOUGH MATERIALS", false)
+		return false
+	if not r.craft(_player.inventory):
+		_say("NO ROOM IN THE BAG", false)
+		return false
+	_say("MADE: " + r.result.display_name.to_upper(), true)
+	crafted.emit(r)
+	return true
+
+
+func _say(t: String, ok: bool) -> void:
+	_message = t
+	_message_ok = ok
+	_message_left = 2.5
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if visible and _message_left > 0.0:
+		_message_left -= delta
+		if _message_left <= 0.0:
+			queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	var cats := categories().size()
+	if _pressed(event, [&"move_left", &"ui_left"]):
+		tab = posmod(tab - 1, maxi(cats, 1))
+		selected = 0
+	elif _pressed(event, [&"move_right", &"ui_right"]):
+		tab = posmod(tab + 1, maxi(cats, 1))
+		selected = 0
+	elif _pressed(event, [&"move_up", &"ui_up"]):
+		selected = posmod(selected - 1, maxi(_tab_recipes().size(), 1))
+	elif _pressed(event, [&"move_down", &"ui_down"]):
+		selected = posmod(selected + 1, maxi(_tab_recipes().size(), 1))
+	elif _pressed(event, [&"interact", &"ui_accept"]):
+		craft_selected()
+	elif _pressed(event, [&"inventory", &"map", &"attack"]):
+		pass # nothing else while crafting
+	else:
+		return
+	queue_redraw()
+	get_viewport().set_input_as_handled()
+
+
+func _pressed(event: InputEvent, actions: Array[StringName]) -> bool:
+	for a in actions:
+		if InputMap.has_action(a) and event.is_action_pressed(a, true):
+			return true
+	return false
+
+
+func _gui_input(event: InputEvent) -> void:
+	accept_event()
+	var mb := event as InputEventMouseButton
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	for i in categories().size():
+		if _tab_rect(i).has_point(mb.position):
+			tab = i
+			selected = 0
+			queue_redraw()
+			return
+	for i in _tab_recipes().size():
+		if _row_rect(i).has_point(mb.position):
+			selected = i
+			queue_redraw()
+			return
+	if _button_rect().has_point(mb.position):
+		craft_selected()
+		queue_redraw()
+	elif not _panel_rect().has_point(mb.position):
+		close()
+
+
+# ---------------------------------------------------------------- layout
+
+func _panel_rect() -> Rect2:
+	return Rect2(((size - PANEL_SIZE) / 2.0).floor() + Vector2(0, 4), PANEL_SIZE)
+
+
+func _tab_rect(i: int) -> Rect2:
+	var p := _panel_rect().position + Vector2(10, 20)
+	return Rect2(p + Vector2(0, i * (TAB_H + 2)), Vector2(LIST_W, TAB_H))
+
+
+func _row_rect(i: int) -> Rect2:
+	var top := _tab_rect(categories().size() - 1).end.y + 8.0
+	return Rect2(Vector2(_panel_rect().position.x + 10, top + i * ROW_H), Vector2(LIST_W, ROW_H - 2))
+
+
+func _button_rect() -> Rect2:
+	var p := _panel_rect()
+	return Rect2(Vector2(p.end.x - 86, p.end.y - 30), Vector2(74, 18))
+
+
+# ---------------------------------------------------------------- drawing
+
+func _draw() -> void:
+	if _player == null:
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
+	var p := _panel_rect()
+	UiFrame.panel(self, p)
+	UiFrame.banner(self, p, "WORKBENCH")
+	var cats := categories()
+	var worn := _player.equipment.set_counts()
+	for i in cats.size():
+		var r := _tab_rect(i)
+		var on := i == tab
+		draw_rect(r, Color("2b4a30") if on else Color("1f2832"))
+		draw_rect(r, UiFrame.INK, false, 1.0)
+		var label := cats[i].to_upper()
+		var set_data := _set_named(cats[i])
+		if set_data and worn.has(set_data.id):
+			label += "  %d/5" % int(worn[set_data.id])
+		UiFrame.text(self, label, r.position + Vector2(6, 10), UiFrame.CREAM_LIT if on else UiFrame.CREAM)
+	var list := _tab_recipes()
+	for i in list.size():
+		var r := _row_rect(i)
+		var recipe := list[i]
+		if i == selected:
+			draw_rect(r, HILITE)
+		if recipe.result.icon:
+			draw_texture(recipe.result.icon, r.position + Vector2(1, 1))
+		var ok := recipe.can_craft(_player.inventory)
+		UiFrame.text(self, recipe.result.display_name.to_upper(), r.position + Vector2(21, 12),
+			UiFrame.CREAM_LIT if i == selected else (UiFrame.CREAM if ok else UiFrame.DIM))
+		if ok:
+			draw_rect(Rect2(r.end - Vector2(6, 11), Vector2(3, 3)), GOOD)
+	draw_rect(Rect2(Vector2(p.position.x + LIST_W + 18, p.position.y + 18), Vector2(1, p.size.y - 30)), UiFrame.PANEL_LIT)
+	_draw_detail(selected_recipe(), Vector2(p.position.x + LIST_W + 28, p.position.y + 22))
+	UiFrame.text(self, "A/D SET   W/S PIECE   E CRAFT   ESC CLOSE", Vector2(p.position.x + 10, p.end.y - 8), UiFrame.DIM, false)
+	if _message_left > 0.0:
+		UiFrame.text(self, _message, Vector2(p.position.x + LIST_W + 28, p.end.y - 35), GOOD if _message_ok else BAD)
+
+
+func _draw_detail(recipe: Recipe, at: Vector2) -> void:
+	if recipe == null:
+		UiFrame.text(self, "NOTHING TO MAKE HERE", at + Vector2(0, 10), UiFrame.DIM)
+		return
+	var item := recipe.result
+	if item.icon:
+		draw_texture_rect(item.icon, Rect2(at, Vector2(32, 32)), false)
+	UiFrame.text(self, item.display_name.to_upper(), at + Vector2(40, 10), UiFrame.CREAM_LIT)
+	UiFrame.text(self, String(ItemData.SLOT_NAMES.get(item.slot, "")).to_upper(), at + Vector2(40, 21), UiFrame.DIM)
+	var stats: Array[String] = []
+	for s: StringName in ItemData.STATS:
+		var v := item.stat(s)
+		if v != 0:
+			stats.append("%s%d %s" % ["+" if v > 0 else "", v, String(s).to_upper()])
+	UiFrame.text(self, "   ".join(stats), at + Vector2(40, 32), GOOD)
+	var y := at.y + 50
+	var armor_set := _set_named(recipe.category)
+	if armor_set:
+		var worn := int(_player.equipment.set_counts().get(armor_set.id, 0))
+		UiFrame.text(self, "%s SET   %d/5 WORN" % [armor_set.display_name.to_upper(), worn], Vector2(at.x, y), UiFrame.CREAM)
+		y += 11
+		var tiers := armor_set.bonus_text.keys()
+		tiers.sort()
+		for tier: int in tiers:
+			var lit := worn >= tier
+			UiFrame.text(self, "%d: %s" % [tier, String(armor_set.bonus_text[tier]).to_upper()], Vector2(at.x + 4, y),
+				GOOD if lit else UiFrame.DIM)
+			y += 10
+	y += 6
+	UiFrame.text(self, "NEEDS", Vector2(at.x, y), UiFrame.CREAM)
+	y += 4
+	for i in recipe.ingredients.size():
+		var ing := recipe.ingredients[i]
+		var have := _player.inventory.count_of(ing)
+		var need := recipe.amount(i)
+		if ing.icon:
+			draw_texture(ing.icon, Vector2(at.x, y))
+		UiFrame.text(self, ing.display_name.to_upper(), Vector2(at.x + 20, y + 11), UiFrame.CREAM)
+		UiFrame.text(self, "%d/%d" % [have, need], Vector2(at.x + 160, y + 11), GOOD if have >= need else BAD)
+		y += 17
+	var b := _button_rect()
+	var ok := recipe.can_craft(_player.inventory)
+	draw_rect(b, Color("2b4a30") if ok else Color("2a2f36"))
+	draw_rect(b, UiFrame.INK, false, 1.0)
+	draw_rect(Rect2(b.position + Vector2(1, 1), Vector2(b.size.x - 2, 1)), Color(1, 1, 1, 0.12))
+	UiFrame.text_centered(self, "CRAFT", b.get_center() + Vector2(0, 4), UiFrame.CREAM_LIT if ok else UiFrame.DIM)
+
+
+func _set_named(set_name: String) -> ArmorSet:
+	if _player == null:
+		return null
+	for s: ArmorSet in _player.equipment.armor_sets:
+		if s and s.display_name == set_name:
+			return s
+	return null

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_hood.png" id="1_4u37t"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/sets/wolfpelt_head_frames.tres" id="2_6dkd4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_c2627"]
+
+[resource]
+script = ExtResource("3_c2627")
+id = &"wolfpelt_hood"
+display_name = "Wolfpelt Hood"
+description = "A wolf's head pulled low. Sharpens the eye."
+icon = ExtResource("1_4u37t")
+kind = 3
+slot = 1
+precision = 3
+armor_set = &"wolfpelt"
+layer_frames = ExtResource("2_6dkd4")

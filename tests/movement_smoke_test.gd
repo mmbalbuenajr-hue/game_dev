@@ -166,14 +166,14 @@ func _run() -> void:
 	_check(ground_rect.size == Vector2i(304, 202) and Vector2i((bonfire.global_position / 16).floor()) == ground_rect.get_center(),
 		"the map is 304x202 with the camp at its centre (%s)" % str(ground_rect))
 	var camp_rects: Array[Rect2] = []
-	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well"]:
+	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench"]:
 		var piece := map.get_node("Entities/" + camp_name) as Node2D
 		var spr := piece.get_node("Sprite") as Sprite2D
 		camp_rects.append(Rect2(spr.get_rect().position + piece.global_position + spr.position, spr.get_rect().size))
 	var covering: Array[String] = []
 	for n in _world_objects(map.get_node("Entities")):
-		if n.name in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Bonfire", "Player"] \
-				or not n.has_node("Sprite"):
+		if n.name in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench", "Bonfire", "Player"] \
+				or not (n.get_node_or_null("Sprite") is Sprite2D):
 			continue
 		var spr := n.get_node("Sprite") as Sprite2D
 		var r := Rect2(spr.get_rect().position + (n as Node2D).global_position + spr.position, spr.get_rect().size)
@@ -367,7 +367,10 @@ func _run() -> void:
 		"facing west, the axe in his far hand is drawn behind the body (not under the ground)")
 	await create_timer(0.8).timeout
 	inv.select(8)
-	_check(not player.use_held_item(player.global_position + Vector2(60, 0)), "the club has no use animation yet")
+	_check(player.use_held_item(player.global_position + Vector2(60, 0)) and body.animation == &"attack_strike_east",
+		"the club strikes (%s)" % body.animation)
+	await create_timer(1.0).timeout
+	_check(not player.is_using(), "the strike ends")
 	inv.select(5)
 	_check(player.rig.main_hand.texture == null and player.rig.off_hand.texture == null,
 		"with seeds selected the weapons are put away")
@@ -621,6 +624,142 @@ func _run() -> void:
 	await process_frame
 	_check(player.rig.held_light() == null, "putting the torch away puts it out")
 	torch_clock.set_phase(&"day")
+
+	# Monsters, combat, drops, crafting and armour sets.
+	var monster_kinds := {}
+	var nearest := INF
+	for node in get_nodes_in_group(&"monster"):
+		var mon := node as Monster
+		monster_kinds[mon.data.id] = int(monster_kinds.get(mon.data.id, 0)) + 1
+		nearest = minf(nearest, mon.global_position.distance_to(player.respawn_point))
+	_check(int(monster_kinds.get(&"slime", 0)) >= 20 and int(monster_kinds.get(&"wolf", 0)) >= 10 and int(monster_kinds.get(&"rootling", 0)) >= 15,
+		"slimes, wolves and rootlings roam the forest (%s)" % str(monster_kinds))
+	_check(nearest > 200.0, "none start near the camp (nearest %.0f px)" % nearest)
+	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var slime_data := load("res://data/monsters/slime.tres") as MonsterData
+	var wolf_data := load("res://data/monsters/wolf.tres") as MonsterData
+	var root_data := load("res://data/monsters/rootling.tres") as MonsterData
+	var club := load("res://data/items/wooden_club.tres") as ItemData
+	var axe_item := load("res://data/items/axe.tres") as ItemData
+	var torch_item := load("res://data/items/torch.tres") as ItemData
+	_check(club.element == &"blunt" and axe_item.element == &"slash" and torch_item.element == &"fire"
+		and club.use_animation == &"attack_strike" and torch_item.use_animation == &"attack_strike",
+		"the club is blunt, the axe slashes, the torch burns; club and torch strike")
+	_check(slime_data.max_health < wolf_data.max_health and wolf_data.max_health < root_data.max_health
+		and root_data.damage <= 12.0 and slime_data.frames.has_animation(&"walk")
+		and wolf_data.frames.has_animation(&"attack_east") and root_data.frames.has_animation(&"death_north"),
+		"basic monsters: modest health and damage, with walk / attack / death animations")
+	player.global_position = player.respawn_point
+	player.facing = &"east"
+	await physics_frame
+	var rootling := spawner.spawn(root_data, player.global_position + Vector2(14, 0))
+	var slime := spawner.spawn(slime_data, player.global_position + Vector2(14, 4))
+	await process_frame
+	var club_on_root := rootling.damage_from(club.base_damage, club.element)
+	var axe_on_root := rootling.damage_from(axe_item.base_damage, axe_item.element)
+	var club_on_slime := slime.damage_from(club.base_damage, club.element)
+	var axe_on_slime := slime.damage_from(axe_item.base_damage, axe_item.element)
+	_check(axe_on_root > club_on_root and club_on_slime > axe_on_slime,
+		"the stronger weapon isn't always best: the axe hurts a rootling more than the club (%.1f vs %.1f), the club a slime (%.1f vs %.1f)"
+		% [axe_on_root, club_on_root, club_on_slime, axe_on_slime])
+	var hp0 := rootling.health
+	_check(player.strike(axe_item) >= 1, "a swing hits the monsters in front of him")
+	var dealt := hp0 - rootling.health
+	var offense_mult := 1.0 + player.damage_per_offense * player.equipment.total(&"offense")
+	_check(dealt >= axe_on_root * offense_mult - 0.01 and dealt <= axe_on_root * offense_mult * player.crit_multiplier + 0.01,
+		"damage = base x the monster's multiplier for the element (+ Offense, crits) (%.2f)" % dealt)
+	var behind := spawner.spawn(slime_data, player.global_position + Vector2(-16, 0))
+	await process_frame
+	var behind_hp := behind.health
+	player.strike(club)
+	_check(is_equal_approx(behind.health, behind_hp), "a swing doesn't hit what is behind him")
+	for m: Monster in [rootling, slime, behind]:
+		m.take_hit(999.0, player.global_position)
+	await create_timer(0.3).timeout
+	# A sure drop (every chance 100%) to check drops and pickups.
+	var sure := slime_data.duplicate() as MonsterData
+	sure.drop_chances = PackedFloat32Array([1.0, 1.0])
+	var gel := load("res://data/items/slime_gel.tres") as ItemData
+	var core := load("res://data/items/slime_core.tres") as ItemData
+	var gel_before := player.inventory.count_of(gel)
+	var core_before := player.inventory.count_of(core)
+	var goo := spawner.spawn(sure, player.global_position + Vector2(8, 0))
+	await process_frame
+	goo.take_hit(999.0, player.global_position)
+	_check(goo.state == Monster.State.DEAD and not goo.is_in_group(&"monster"), "a monster dies at 0 health")
+	_check(get_nodes_in_group(&"pickup").size() >= 2, "it drops its loot on the ground")
+	await create_timer(1.5).timeout
+	_check(player.inventory.count_of(gel) > gel_before and player.inventory.count_of(core) == core_before + 1,
+		"walking near the drops picks them up (gel %d -> %d)" % [gel_before, player.inventory.count_of(gel)])
+	await create_timer(1.0).timeout
+	_check(not is_instance_valid(goo), "the body fades away")
+
+	# Being hit: armour blocks part of it, then a moment of invulnerability.
+	player.heal(999.0)
+	await create_timer(1.0).timeout # past any invulnerability
+	var taken := player.take_hit(10.0, player.global_position + Vector2(10, 0))
+	_check(is_equal_approx(taken, 10.0 * (1.0 - player.resistance())) and player.resistance() > 0.0,
+		"armour (Defense) blocks part of a hit (%.1f of 10)" % taken)
+	_check(player.take_hit(10.0, player.global_position) == 0.0, "no second hit right away")
+	await create_timer(1.0).timeout
+	var hurt_by := [0.0]
+	player.hurt.connect(func(amount: float) -> void: hurt_by[0] += amount)
+	var wolf := spawner.spawn(wolf_data, player.global_position + Vector2(18, 0))
+	await create_timer(3.0).timeout
+	_check(hurt_by[0] > 0.0, "a wolf next to him attacks and bites (%.1f damage)" % hurt_by[0])
+	if is_instance_valid(wolf):
+		wolf.take_hit(999.0, player.global_position)
+	player.global_position = player.respawn_point + Vector2(40, 0)
+	player.take_damage(player.health)
+	_check(player.is_knocked_out(), "at 0 health he is knocked out")
+	await create_timer(player.knockout_time + 0.4).timeout
+	_check(not player.is_knocked_out() and player.global_position.distance_to(player.respawn_point) < 1.0
+		and is_equal_approx(player.health, player.max_health), "and wakes up at the camp, healed")
+
+	# The workbench: E next to it opens crafting; crafting takes the materials.
+	var bench := map.get_node("Entities/Workbench") as Node2D
+	_check(bench != null and bench.is_in_group(&"map_icon"), "a workbench stands at the camp (on the map)")
+	var craft_panel := main.get_node("HUD/CraftingPanel") as CraftingPanel
+	player.global_position = bench.global_position + Vector2(0, 14)
+	await physics_frame
+	player.inventory.add(gel, 10)
+	bench.call(&"interact", bench.global_position)
+	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
+	_check(craft_panel.categories() == ["Slimeguard", "Wolfpelt", "Rootwarden"], "three sets to craft (%s)" % str(craft_panel.categories()))
+	var hood_recipe := craft_panel.selected_recipe()
+	var gel_had := player.inventory.count_of(gel)
+	_check(hood_recipe != null and hood_recipe.result.id == &"gel_hood" and craft_panel.craft_selected()
+		and player.inventory.count_of(gel) == gel_had - 4 and player.inventory.count_of(hood_recipe.result) == 1,
+		"crafting the Gel Hood takes 4 gel and gives the hood")
+	craft_panel.tab = 1
+	_check(not craft_panel.craft_selected(), "can't craft without the materials")
+	await _shot("12_crafting")
+	craft_panel.close()
+	_check(not paused and craft_panel.is_in_group(&"esc_closes"), "it closes (Esc too) and the game goes on")
+
+	# Armour sets: bonuses for pieces of one set worn together; the worn look changes.
+	var equipment := player.equipment
+	var mob0 := equipment.total(&"mobility")
+	var prec0 := equipment.total(&"precision")
+	var wolf_set := equipment.get_set(&"wolfpelt")
+	for piece: ItemData in wolf_set.pieces:
+		equipment.equip(piece)
+	await process_frame
+	_check(int(equipment.set_counts().get(&"wolfpelt", 0)) == 5, "all five Wolfpelt pieces worn")
+	var piece_mob := 0
+	for piece: ItemData in wolf_set.pieces:
+		piece_mob += piece.mobility
+	_check(equipment.total(&"mobility") == piece_mob + 4 and equipment.total(&"precision") >= prec0 + 5,
+		"set bonuses add up (mobility %d -> %d)" % [mob0, equipment.total(&"mobility")])
+	var set_head_layer := player.get_node("HeadLayer") as AnimatedSprite2D
+	_check(set_head_layer.visible and set_head_layer.sprite_frames == wolf_set.pieces[0].layer_frames,
+		"the Wolfpelt hood is drawn in its own colours")
+	var health_max0 := player.max_health
+	for piece: ItemData in equipment.get_set(&"rootwarden").pieces:
+		equipment.equip(piece)
+	await process_frame
+	_check(is_equal_approx(player.max_health, health_max0 + 30.0), "five Rootwarden pieces: +30 max health (%.0f)" % player.max_health)
+	await _shot("13_rootwarden")
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")

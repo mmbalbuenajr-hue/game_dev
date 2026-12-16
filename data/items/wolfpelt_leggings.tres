@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_leggings.png" id="1_28nno"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_nb622"]
+
+[resource]
+script = ExtResource("2_nb622")
+id = &"wolfpelt_leggings"
+display_name = "Wolfpelt Leggings"
+description = "Fur-lined leggings for long hunts."
+icon = ExtResource("1_28nno")
+kind = 3
+slot = 4
+endurance = 2
+armor_set = &"wolfpelt"

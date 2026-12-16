@@ -142,7 +142,7 @@ def main() -> None:
 
 # ---------------------------------------------------------------- tool-use clips (projected poses)
 
-TOOL_ANIMS = ["tool_chop", "tool_dig"]
+TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike"]
 FACING_VEC = {"south": (0, 1), "south_east": (1, 1), "east": (1, 0), "north_east": (1, -1), "north": (0, -1),
               "north_west": (-1, -1), "west": (-1, 0), "south_west": (-1, 1)}
 ## Screen pixels per box unit of depth (toward the camera = down the screen). The rest skeleton can't

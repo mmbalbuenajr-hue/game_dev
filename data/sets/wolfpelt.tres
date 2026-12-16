@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_qn7gu"]
+[ext_resource type="Resource" path="res://data/items/wolfpelt_hood.tres" id="2_8qqtg"]
+[ext_resource type="Resource" path="res://data/items/wolfpelt_vest.tres" id="3_qncsg"]
+[ext_resource type="Resource" path="res://data/items/fang_gauntlets.tres" id="4_0p8jl"]
+[ext_resource type="Resource" path="res://data/items/wolfpelt_leggings.tres" id="5_robrw"]
+[ext_resource type="Resource" path="res://data/items/wolfpelt_boots.tres" id="6_hbdlf"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="7_fc85q"]
+
+[resource]
+script = ExtResource("7_fc85q")
+id = &"wolfpelt"
+display_name = "Wolfpelt"
+pieces = Array[ExtResource("1_qn7gu")]([ExtResource("2_8qqtg"), ExtResource("3_qncsg"), ExtResource("4_0p8jl"), ExtResource("5_robrw"), ExtResource("6_hbdlf")])
+bonuses = {
+2: {
+"mobility": 2
+},
+3: {
+"precision": 5
+},
+5: {
+"mobility": 2,
+"offense": 3
+}
+}
+bonus_text = {
+2: "+2 mobility",
+3: "+5 precision",
+5: "+3 offense, +2 mobility"
+}

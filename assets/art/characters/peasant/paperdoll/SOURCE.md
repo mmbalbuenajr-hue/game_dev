@@ -18,6 +18,20 @@ frame). "two-handed overhead chop" is used by the axe, hoe and pickaxe; "digging
 shovel (PixelLab added a little flying dirt to it, kept). Captured as `source/tools_bare.png` and
 `source/tools_<layer>.png` (rows 0-7 chop, 8-15 dig, 48px cells).
 
+Weapon strike: attack_strike `8da5ff98-a163-44a7-841c-d499ade81aea` (skeleton-v3 custom poses,
+"one-handed diagonal strike, empty hands", 8 frames, 8 directions, 48px canvas lined up with walk;
+24 generations, dressed with hood + tunic + belt + boots for 82). Used by the club and the torch.
+The poses and the weapon direction per frame are in `tool_poses.json` (`attack_strike`, impact
+frame 3). A first try described "swings a club down" and PixelLab drew a club into his hand (the game
+draws it already), so it was deleted: keep weapon clips empty-handed. Captured as
+`source/attack_bare.png` and `source/attack_<layer>.png` (rows = the 8 directions).
+
+Monster armour sets (`sets/<set>/<part>_<anim>.png`): not new PixelLab art. `tools/make_set_layers.py`
+recolours the hood, tunic+belt and boots layers into each set's colours (Slimeguard olive gel,
+Wolfpelt grey fur, Rootwarden bark), ranked by brightness so outlines and shading keep their shape.
+The set's head / chest / feet pieces wear them; gloves and greaves have no layer yet (their icons
+show them).
+
 ## How the pixels were captured (no download access)
 `pixelart_workbench join <GIF links> --as rows` fetches PixelLab's own GIF exports server-side
 (`/mcp/characters/<id>/gif?animation_group_id=…&direction=…[&outfit=worn]`). Single-item GIFs

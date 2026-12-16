@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_webv6"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="2_8u60m"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="3_1ovui"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/wolf/wolf_frames.tres" id="4_63niu"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_vje5y"]
+
+[resource]
+script = ExtResource("5_vje5y")
+id = &"wolf"
+display_name = "Forest Wolf"
+max_health = 26.0
+multipliers = {
+&"blunt": 1.2,
+&"fire": 1.4,
+&"pierce": 1.3,
+&"slash": 1.0
+}
+knockback = 110.0
+damage = 7.0
+wander_speed = 22.0
+chase_speed = 68.0
+aggro_radius = 110.0
+leash_radius = 260.0
+attack_range = 20.0
+hit_reach = 26.0
+attack_cooldown = 1.4
+lunge_speed = 110.0
+drop_items = Array[ExtResource("1_webv6")]([ExtResource("2_8u60m"), ExtResource("3_1ovui")])
+drop_chances = PackedFloat32Array(0.8, 0.5)
+drop_min = PackedInt32Array(1, 1)
+drop_max = PackedInt32Array(1, 2)
+frames = ExtResource("4_63niu")
+sprite_offset = Vector2(0, -17)
+body_radius = 7.0
+shadow_width = 24.0
+bar_height = 30.0
+attack_hit_frame = 4

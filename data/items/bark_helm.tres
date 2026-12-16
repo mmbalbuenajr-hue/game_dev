@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bark_helm.png" id="1_nlsbd"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/sets/rootwarden_head_frames.tres" id="2_vp2w7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_dhuib"]
+
+[resource]
+script = ExtResource("3_dhuib")
+id = &"bark_helm"
+display_name = "Bark Helm"
+description = "A cap of living bark. Heavy, but it holds."
+icon = ExtResource("1_nlsbd")
+kind = 3
+slot = 1
+precision = 1
+defense = 1
+armor_set = &"rootwarden"
+layer_frames = ExtResource("2_vp2w7")

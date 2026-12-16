@@ -33,6 +33,9 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var endurance: int = 0
 @export var mobility: int = 0
 
+## Armor: the set it belongs to (ArmorSet.id), for set bonuses.
+@export var armor_set: StringName = &""
+
 @export_group("Use")
 ## Tool this item counts as (hand / axe / pickaxe for harvesting, see Harvestable; hoe for tilling,
 ## shovel for digging).
@@ -42,7 +45,8 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var use_animation: StringName = &""
 ## Damage before the monster's element multiplier (effective = base_damage x multiplier[element]).
 @export var base_damage: float = 0.0
-@export var element: StringName = &"physical"
+## blunt, slash, pierce or fire: monsters take more or less of each (MonsterData.multipliers).
+@export var element: StringName = &"blunt"
 ## Seeds: the crop they grow (data/crops/<crop>.tres), planted on tilled soil with left click.
 @export var crop: StringName = &""
 ## Water carriers (the bucket): how many waterings a full one holds. Refilled at a well.
@@ -95,9 +99,10 @@ func is_tool() -> bool:
 	return kind == Kind.TOOL
 
 
-## Swung tools (axe, hoe...) hang head-down between uses; a bucket is simply carried.
+## Swung tools (axe, hoe...) hang head-down between uses; a bucket is simply carried, and the torch
+## (which strikes too) is held up.
 func is_swung() -> bool:
-	return kind == Kind.TOOL and use_animation != &""
+	return kind == Kind.TOOL and use_animation != &"" and not rests_raised()
 
 
 ## Used with left click on the tile in front (seeds, the bucket) rather than with a body animation.

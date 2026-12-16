@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_boots.png" id="1_d4ku1"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/sets/wolfpelt_feet_frames.tres" id="2_mvl16"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_4p4sv"]
+
+[resource]
+script = ExtResource("3_4p4sv")
+id = &"wolfpelt_boots"
+display_name = "Wolfpelt Boots"
+description = "Soft paws. A hunter's quiet step."
+icon = ExtResource("1_d4ku1")
+kind = 3
+slot = 5
+mobility = 3
+armor_set = &"wolfpelt"
+layer_frames = ExtResource("2_mvl16")

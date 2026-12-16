@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/gel_greaves.png" id="1_pf0up"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_x1s3b"]
+
+[resource]
+script = ExtResource("2_x1s3b")
+id = &"gel_greaves"
+display_name = "Gel Greaves"
+description = "Wobbly shin guards that soak up a knock."
+icon = ExtResource("1_pf0up")
+kind = 3
+slot = 4
+endurance = 2
+armor_set = &"slimeguard"

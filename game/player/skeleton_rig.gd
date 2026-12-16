@@ -215,7 +215,7 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		sprite.offset = Vector2(-(size.x - grip.x) if flip else -grip.x, -grip.y)
 	if sprite == main_hand and data and data.has_held_pose(_body.animation):
 		var pose := data.held_pose(_body.animation, _body.frame)
-		sprite.transform = swing_transform(pose.x, pose.z, flip)
+		sprite.transform = swing_transform(pose.x, pose.z, flip, sprite.get_meta(&"upright", false))
 		_set_behind(sprite, pose.y > 0.5)
 		return
 	if sprite.get_meta(&"carry_down", false):

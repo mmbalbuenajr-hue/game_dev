@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_gmqvi"]
+[ext_resource type="Resource" path="res://data/items/bark_helm.tres" id="2_4ef0u"]
+[ext_resource type="Resource" path="res://data/items/barkplate.tres" id="3_3m6na"]
+[ext_resource type="Resource" path="res://data/items/rootbound_gauntlets.tres" id="4_3qfci"]
+[ext_resource type="Resource" path="res://data/items/bark_greaves.tres" id="5_po1uy"]
+[ext_resource type="Resource" path="res://data/items/rootbound_boots.tres" id="6_kkti5"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="7_eor13"]
+
+[resource]
+script = ExtResource("7_eor13")
+id = &"rootwarden"
+display_name = "Rootwarden"
+pieces = Array[ExtResource("1_gmqvi")]([ExtResource("2_4ef0u"), ExtResource("3_3m6na"), ExtResource("4_3qfci"), ExtResource("5_po1uy"), ExtResource("6_kkti5")])
+bonuses = {
+2: {
+"defense": 2
+},
+3: {
+"stamina_regen": 1.5
+},
+5: {
+"health_regen": 0.5,
+"max_health": 30.0
+}
+}
+bonus_text = {
+2: "+2 defense",
+3: "Stamina comes back 1.5 a second faster",
+5: "+30 max health, regain 0.5 health a second"
+}

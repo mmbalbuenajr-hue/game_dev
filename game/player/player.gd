@@ -16,6 +16,14 @@ signal tool_used(item: ItemData, at: Vector2)
 signal item_used(item: ItemData, result: StringName)
 ## Health or stamina changed (the HUD orbs).
 signal vitals_changed
+## A monster hit him (after armor): how much.
+signal hurt(amount: float)
+## Health reached 0: he is knocked out and wakes at camp a moment later.
+signal knocked_out
+## An item was picked up from the ground (monster drops).
+signal item_picked_up(item: ItemData)
+## A swing landed on monsters: how many were hit.
+signal struck(hits: int)
 
 ## Tile size, for aiming at the tile in front.
 const TILE := 16
@@ -38,7 +46,7 @@ const FACINGS: Array[StringName] = [
 ## Speed bonus per point of Mobility (0.03 = +3% each).
 @export var speed_per_mobility: float = 0.03
 ## Use animation -> the frame (from 0) the tool hits on (tool_used is emitted then).
-@export var use_impact_frames: Dictionary = {&"tool_chop": 3, &"tool_dig": 3}
+@export var use_impact_frames: Dictionary = {&"tool_chop": 3, &"tool_dig": 3, &"attack_strike": 3}
 ## Seconds he is busy after using seeds or the bucket.
 @export var ground_use_time: float = 0.45
 
@@ -50,10 +58,40 @@ const FACINGS: Array[StringName] = [
 @export var stamina_regen: float = 6.0 # per second
 @export var tool_stamina_cost: float = 4.0 # each swing (axe, hoe, pickaxe, shovel)
 @export var ground_use_stamina_cost: float = 1.0 # planting, watering, filling the bucket
+@export_group("Combat")
+## How far a swing reaches (pixels from his middle) and how wide its arc is (degrees each side).
+@export var weapon_reach: float = 26.0
+@export var tool_reach: float = 20.0
+@export var swing_arc: float = 75.0
+## Gear stats: each Offense point adds this much damage (0.05 = +5%), each Precision point this
+## much critical chance (a critical hit does crit_multiplier), each Defense point blocks this much
+## of a monster's hit (capped at max_resist), each Endurance point adds this much max stamina.
+@export var damage_per_offense: float = 0.05
+@export var crit_per_precision: float = 0.02
+@export var crit_multiplier: float = 1.5
+@export var resist_per_defense: float = 0.02
+@export var max_resist: float = 0.75
+@export var stamina_per_endurance: float = 5.0
+## After a hit he can't be hurt again for this long (seconds), and is pushed back this hard.
+@export var invulnerable_time: float = 0.7
+@export var hit_knockback: float = 160.0
+## Seconds knocked out before waking at the camp.
+@export var knockout_time: float = 2.5
 @export_group("")
 
 var health: float = 100.0
 var stamina: float = 100.0
+## Where he wakes after being knocked out (his start position: the camp).
+var respawn_point: Vector2
+var _base_max_health: float = 100.0
+var _base_max_stamina: float = 100.0
+var _health_regen: float = 0.0
+var _stamina_regen_bonus: float = 0.0
+var _invulnerable: float = 0.0
+var _knock: Vector2 = Vector2.ZERO
+var _flash: float = 0.0
+var _knocked_out: float = 0.0
+var _rng := RandomNumberGenerator.new()
 
 ## Armour slot -> the paperdoll layer sprite that draws it over the body.
 const LAYER_NODES := {
@@ -78,8 +116,12 @@ var _using: ItemData = null
 func _ready() -> void:
 	add_to_group(&"player")
 	_base_speed = max_speed
+	_base_max_health = max_health
+	_base_max_stamina = max_stamina
 	health = max_health
 	stamina = max_stamina
+	respawn_point = global_position
+	_rng.randomize()
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.frame_changed.connect(_on_frame_changed)
 	equipment.changed.connect(_on_equipment_changed)
@@ -123,7 +165,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## use animation; seeds / a bucket act on the tile in front; anything else harvests a grown crop
 ## there. False when nothing happened or he is already busy using something.
 func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
-	if _using:
+	if _using or _knocked_out > 0.0:
 		return false
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	if target.distance_to(global_position) > 1.0:
@@ -153,10 +195,84 @@ func spend_stamina(amount: float, force: bool = false) -> bool:
 	return true
 
 
-## Takes damage (resistances come later). Health doesn't go below 0.
+## Takes damage straight (no armor, no knockback). Health doesn't go below 0.
 func take_damage(amount: float) -> void:
 	health = clampf(health - amount, 0.0, max_health)
 	vitals_changed.emit()
+	if health <= 0.0 and _knocked_out <= 0.0:
+		_knock_out()
+
+
+## A monster's hit from `from`: armor (Defense) blocks part of it, he flashes, is pushed back and
+## can't be hurt again for a moment. Returns the damage taken (0 while invulnerable or down).
+func take_hit(amount: float, from: Vector2) -> float:
+	if _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0:
+		return 0.0
+	var dealt := amount * (1.0 - resistance())
+	_invulnerable = invulnerable_time
+	_flash = 1.0
+	_knock = (global_position - from).normalized() * hit_knockback
+	hurt.emit(dealt)
+	take_damage(dealt)
+	return dealt
+
+
+## Share of a monster's hit his armor blocks (Defense, capped).
+func resistance() -> float:
+	return clampf(equipment.total(&"defense") * resist_per_defense, 0.0, max_resist)
+
+
+func is_knocked_out() -> bool:
+	return _knocked_out > 0.0
+
+
+func _knock_out() -> void:
+	_knocked_out = knockout_time
+	_using = null
+	velocity = Vector2.ZERO
+	knocked_out.emit()
+	var t := create_tween()
+	t.tween_property(self, ^"modulate:a", 0.0, 0.8)
+
+
+func _wake_at_camp() -> void:
+	global_position = respawn_point
+	health = max_health
+	stamina = max_stamina
+	_invulnerable = 2.0
+	camera.reset_smoothing()
+	modulate = Color.WHITE
+	sprite.play(StringName("idle_" + facing))
+	vitals_changed.emit()
+
+
+## A swing with `item` lands: every monster in reach in front of him is hit (base damage x the
+## monster's multiplier for the item's element, more with Offense, sometimes critical with
+## Precision). Returns how many were hit.
+func strike(item: ItemData) -> int:
+	if item == null or item.base_damage <= 0.0:
+		return 0
+	var reach := tool_reach if item.is_tool() else weapon_reach
+	var center := global_position + Vector2(0, -6)
+	var ahead := facing_vector(facing)
+	var hits := 0
+	for node: Node in get_tree().get_nodes_in_group(&"monster"):
+		var m := node as Monster
+		if m == null:
+			continue
+		var to := m.global_position + Vector2(0, -6) - center
+		if to.length() > reach + m.data.body_radius:
+			continue
+		if to.length() > 8.0 and rad_to_deg(absf(ahead.angle_to(to))) > swing_arc:
+			continue
+		var dmg := m.damage_from(item.base_damage, item.element) * (1.0 + damage_per_offense * equipment.total(&"offense"))
+		if _rng.randf() < crit_per_precision * equipment.total(&"precision"):
+			dmg *= crit_multiplier
+		m.take_hit(dmg, global_position)
+		hits += 1
+	if hits > 0:
+		struck.emit(hits)
+	return hits
 
 
 func heal(amount: float) -> void:
@@ -261,6 +377,7 @@ func main_hand_item() -> ItemData:
 
 func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 	max_speed = _base_speed * (1.0 + speed_per_mobility * equipment.total(&"mobility"))
+	_apply_gear_vitals()
 	if LAYER_NODES.has(slot):
 		var layer := get_node(LAYER_NODES[slot]) as AnimatedSprite2D
 		layer.sprite_frames = item.layer_frames if item else null
@@ -281,9 +398,38 @@ func _refresh_held() -> void:
 	rig.hold(rig.off_hand, null if farming else equipment.get_item(ItemData.Slot.SECONDARY))
 
 
+## Max health / stamina and regeneration from gear (Endurance, set bonuses).
+func _apply_gear_vitals() -> void:
+	var bonus := equipment.set_bonus_stats()
+	max_health = _base_max_health + float(bonus.get(&"max_health", 0.0))
+	max_stamina = _base_max_stamina + float(bonus.get(&"max_stamina", 0.0)) \
+		+ stamina_per_endurance * equipment.total(&"endurance")
+	_health_regen = float(bonus.get(&"health_regen", 0.0))
+	_stamina_regen_bonus = float(bonus.get(&"stamina_regen", 0.0))
+	health = minf(health, max_health)
+	stamina = minf(stamina, max_stamina)
+	vitals_changed.emit()
+
+
 func _physics_process(delta: float) -> void:
+	if _knocked_out > 0.0:
+		_knocked_out -= delta
+		if _knocked_out <= 0.0:
+			_wake_at_camp()
+		return
+	_invulnerable = maxf(_invulnerable - delta, 0.0)
+	if _flash > 0.0:
+		_flash = maxf(_flash - delta * 5.0, 0.0)
+		modulate = Color.WHITE.lerp(Color(2.0, 0.7, 0.7), _flash) # the whole figure: body, clothes, held items
+	elif _invulnerable > 0.0:
+		modulate = Color(1, 1, 1, 0.55 if int(_invulnerable * 12.0) % 2 == 0 else 1.0) # blink while protected
+	elif modulate != Color.WHITE:
+		modulate = Color.WHITE
 	if not _using and stamina < max_stamina:
-		stamina = minf(stamina + stamina_regen * delta, max_stamina)
+		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus) * delta, max_stamina)
+		vitals_changed.emit()
+	if _health_regen > 0.0 and health < max_health and health > 0.0:
+		health = minf(health + _health_regen * delta, max_health)
 		vitals_changed.emit()
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if _using:
@@ -296,7 +442,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
+	velocity += _knock
+	_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
 	move_and_slide()
+	velocity -= _knock # the push isn't kept as his own speed
 	_update_animation(moving, delta)
 
 
@@ -373,6 +522,7 @@ func _on_frame_changed() -> void:
 	var anim := String(sprite.animation)
 	var use_anim := anim.trim_suffix("_" + String(facing))
 	if sprite.frame == int(use_impact_frames.get(StringName(use_anim), -1)):
+		strike(_using)
 		tool_used.emit(_using, front_point())
 
 

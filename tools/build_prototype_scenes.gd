@@ -23,6 +23,7 @@ const ANIMS := [
 	["fidget_scratch", 8.0, false],
 	["tool_chop", 12.0, false], # axe / hoe / pickaxe (left click)
 	["tool_dig", 10.0, false], # shovel
+	["attack_strike", 13.0, false], # weapons and the torch: a one-handed diagonal strike
 ]
 const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
 ## Paperdoll layer -> the starter item that wears it.
@@ -84,21 +85,23 @@ const FARM_FIELD := Rect2i(148, 105, 7, 3)
 const WITHERED_PLOTS := Rect2i(148, 105, 4, 2)
 const WELL_CELL := Vector2i(156, 106)
 ## Map icons (minimap): node name -> icon.
-const MAP_ICONS := {"TentOld": "tent", "Bonfire": "fire", "Well": "well"}
+const MAP_ICONS := {"TentOld": "tent", "Bonfire": "fire", "Well": "well", "Workbench": "bench"}
+## The wooden workbench (crafting), east of the fire.
+const WORKBENCH_CELL := Vector2i(156, 99)
 const FARM_ART := "res://assets/art/farming/"
 const CAMP_ART := "res://assets/art/environment/camp/"
 ## Items: one ItemData .tres each in data/items/ (made once; the build keeps designer edits).
 ## [id, name, kind, slot, max_stack, {stats}, tool, base_damage, description]
 const ITEMS := [
 	["axe", "Axe", "TOOL", "NONE", 1, {}, "axe", 3.0, "Fells trees. A poor weapon in a pinch."],
-	["pickaxe", "Pickaxe", "TOOL", "NONE", 1, {}, "pickaxe", 2.0, "Breaks rocks and stone."],
+	["pickaxe", "Pickaxe", "TOOL", "NONE", 1, {}, "pickaxe", 3.0, "Breaks rocks and stone."],
 	["hoe", "Hoe", "TOOL", "NONE", 1, {}, "hoe", 2.0, "Tills soil for planting."],
 	["shovel", "Shovel", "TOOL", "NONE", 1, {}, "shovel", 2.0, "Digs holes and moves earth."],
 	["wooden_bucket", "Wooden Bucket", "TOOL", "NONE", 1, {}, "water", 0.0, "Waters crops. Refill it at a well."],
 	["torch", "Fire Torch", "TOOL", "NONE", 1, {}, "", 0.0, "A burning brand. Lights the way at night."],
 	["carrot_seeds", "Carrot Seeds", "SEED", "NONE", 99, {}, "", 0.0, "Plant on tilled soil. Water daily."],
 	["carrot", "Carrot", "FOOD", "NONE", 99, {}, "", 0.0, "Crunchy and sweet."],
-	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 6.0, "A heavy branch, roughly shaped. Blunt."],
+	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 7.0, "A heavy branch, roughly shaped. Blunt."],
 	["wooden_buckler", "Wooden Buckler", "WEAPON", "SECONDARY", 1, {"defense": 2}, "", 0.0, "A small plank shield."],
 	["hand_wraps", "Hand Wraps", "ARMOR", "HANDS", 1, {"offense": 1}, "", 0.0, "Linen strips. Better grip, harder hits."],
 	["peasant_hood", "Peasant Hood", "ARMOR", "HEAD", 1, {"precision": 1}, "", 0.0, "Keeps the rain out of your eyes."],
@@ -109,12 +112,33 @@ const ITEMS := [
 	["stones", "Stones", "MATERIAL", "NONE", 99, {}, "", 0.0, "Small stones."],
 	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
 	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
+	# Monster drops (crafting materials for the armour sets).
+	["slime_gel", "Slime Gel", "MATERIAL", "NONE", 99, {}, "", 0.0, "Cool, wobbling goo. Slimes drop it."],
+	["slime_core", "Slime Core", "MATERIAL", "NONE", 99, {}, "", 0.0, "The firm heart of a slime. Rare."],
+	["wolf_pelt", "Wolf Pelt", "MATERIAL", "NONE", 99, {}, "", 0.0, "Thick grey fur from a forest wolf."],
+	["wolf_fang", "Wolf Fang", "MATERIAL", "NONE", 99, {}, "", 0.0, "A long, sharp tooth."],
+	["living_bark", "Living Bark", "MATERIAL", "NONE", 99, {}, "", 0.0, "Bark from a rootling. Still warm."],
+	["root_fiber", "Root Fiber", "MATERIAL", "NONE", 99, {}, "", 0.0, "Tough stringy roots. Good for binding."],
+	["heartwood", "Heartwood", "MATERIAL", "NONE", 99, {}, "", 0.0, "Dense core wood of a rootling. Rare."],
 ]
 ## Grip pixel (where the hand holds it) for held items, by id; others use ItemData's default.
 const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13),
 	"axe": Vector2(3, 11), "pickaxe": Vector2(3, 11), "shovel": Vector2(3, 11)}
 ## Use animation (left click) by id: the body animation played, see ANIMS.
-const ITEM_USE := {"axe": "tool_chop", "pickaxe": "tool_chop", "hoe": "tool_chop", "shovel": "tool_dig"}
+const ITEM_USE := {"axe": "tool_chop", "pickaxe": "tool_chop", "hoe": "tool_chop", "shovel": "tool_dig",
+	"wooden_club": "attack_strike", "torch": "attack_strike"}
+## Damage element by id (default blunt): monsters take more or less of each (data/monsters/).
+const ITEM_ELEMENT := {"axe": "slash", "pickaxe": "pierce", "hoe": "slash", "shovel": "blunt",
+	"wooden_club": "blunt", "torch": "fire"}
+## Combat values for items that already exist in data/items/: applied once (when the field is still
+## at its old default), so the designer's later edits are kept. id -> {field: [old default, new value]}.
+const ITEM_COMBAT_UPGRADE := {
+	"wooden_club": {"base_damage": [6.0, 7.0], "use_animation": [&"", &"attack_strike"]},
+	"pickaxe": {"base_damage": [2.0, 3.0], "element": [&"blunt", &"pierce"]},
+	"axe": {"element": [&"blunt", &"slash"]},
+	"hoe": {"element": [&"blunt", &"slash"]},
+	"torch": {"base_damage": [0.0, 2.0], "element": [&"blunt", &"fire"], "use_animation": [&"", &"attack_strike"]},
+}
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
 ## (axe, pickaxe and shovel: their icons mirrored, so the handle end sits bottom-left in the hand)
 const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket", "torch"]
@@ -122,8 +146,74 @@ const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket
 const ITEM_EXTRA := {
 	"wooden_bucket": {"water_capacity": 10, "icon_empty": "wooden_bucket_empty", "grip": Vector2(5, 0)},
 	"carrot_seeds": {"crop": "carrot"},
-	"torch": {"grip": Vector2(2, 9), "light_radius": 92.0, "light_point": Vector2(2, 2), "held_upright": true},
+	"torch": {"grip": Vector2(2, 9), "light_radius": 92.0, "light_point": Vector2(2, 2), "held_upright": true,
+		"base_damage": 2.0},
 }
+
+## Monster armour sets (data/sets/<id>.tres, pieces in data/items/, recipes in data/recipes/; all made
+## once). Worn look: head / chest / feet pieces wear the starter layers recoloured into the set's
+## colours (tools/make_set_layers.py -> paperdoll/sets/<id>/). Bonuses by pieces worn (they add up):
+## gear stats, or max_health / max_stamina / health_regen / stamina_regen (per second).
+## [id, name, {tier: {stat: value}}, {tier: text}, pieces: [id, name, slot, {stats}, description, {ingredient: amount}]]
+const SET_DIR := "res://data/sets/"
+const RECIPE_DIR := "res://data/recipes/"
+const ARMOR_SETS := [
+	["slimeguard", "Slimeguard", {2: {"health_regen": 0.5}, 3: {"max_stamina": 15.0}, 5: {"max_health": 25.0}},
+		{2: "Regain 0.5 health a second", 3: "+15 max stamina", 5: "+25 max health"}, [
+		["gel_hood", "Gel Hood", "HEAD", {"precision": 2}, "A hood glazed with set slime gel. Sheds rain and blows.", {"slime_gel": 4}],
+		["gel_jerkin", "Gel Jerkin", "CHEST", {"defense": 2, "endurance": 1}, "Layers of hardened gel over linen. Springy.", {"slime_gel": 6, "slime_core": 1}],
+		["gel_gloves", "Gel Gloves", "HANDS", {"offense": 1, "precision": 1}, "Tacky gloves. Nothing slips from them.", {"slime_gel": 3}],
+		["gel_greaves", "Gel Greaves", "LEGS", {"endurance": 2}, "Wobbly shin guards that soak up a knock.", {"slime_gel": 5}],
+		["gel_boots", "Gel Boots", "FEET", {"mobility": 2}, "Bouncy soles. Light on the feet.", {"slime_gel": 3, "slime_core": 1}],
+	]],
+	["wolfpelt", "Wolfpelt", {2: {"mobility": 2}, 3: {"precision": 5}, 5: {"offense": 3, "mobility": 2}},
+		{2: "+2 mobility", 3: "+5 precision", 5: "+3 offense, +2 mobility"}, [
+		["wolfpelt_hood", "Wolfpelt Hood", "HEAD", {"precision": 3}, "A wolf's head pulled low. Sharpens the eye.", {"wolf_pelt": 2, "wolf_fang": 1}],
+		["wolfpelt_vest", "Wolfpelt Vest", "CHEST", {"defense": 2, "mobility": 1}, "Warm fur over the shoulders. Doesn't slow you.", {"wolf_pelt": 4}],
+		["fang_gauntlets", "Fang Gauntlets", "HANDS", {"offense": 3}, "Fangs stitched over the knuckles.", {"wolf_pelt": 1, "wolf_fang": 3}],
+		["wolfpelt_leggings", "Wolfpelt Leggings", "LEGS", {"endurance": 2}, "Fur-lined leggings for long hunts.", {"wolf_pelt": 3}],
+		["wolfpelt_boots", "Wolfpelt Boots", "FEET", {"mobility": 3}, "Soft paws. A hunter's quiet step.", {"wolf_pelt": 2, "wolf_fang": 1}],
+	]],
+	["rootwarden", "Rootwarden", {2: {"defense": 2}, 3: {"stamina_regen": 1.5}, 5: {"max_health": 30.0, "health_regen": 0.5}},
+		{2: "+2 defense", 3: "Stamina comes back 1.5 a second faster", 5: "+30 max health, regain 0.5 health a second"}, [
+		["bark_helm", "Bark Helm", "HEAD", {"precision": 1, "defense": 1}, "A cap of living bark. Heavy, but it holds.", {"living_bark": 3, "root_fiber": 1}],
+		["barkplate", "Barkplate", "CHEST", {"defense": 4, "mobility": -1}, "Bark plates bound with roots. Stout and slow.", {"living_bark": 5, "root_fiber": 2, "heartwood": 1}],
+		["rootbound_gauntlets", "Rootbound Gauntlets", "HANDS", {"offense": 2, "defense": 1}, "Roots wound tight around the fists.", {"living_bark": 2, "root_fiber": 3}],
+		["bark_greaves", "Bark Greaves", "LEGS", {"endurance": 3, "defense": 1}, "Shin guards of living bark.", {"living_bark": 4, "root_fiber": 1}],
+		["rootbound_boots", "Rootbound Boots", "FEET", {"mobility": 1, "defense": 1}, "Rooted soles. Sure-footed on any ground.", {"living_bark": 2, "root_fiber": 2, "heartwood": 1}],
+	]],
+]
+## Worn layer of a set piece, by slot (paperdoll part recoloured per set).
+const SET_LAYER_PART := {"HEAD": "head", "CHEST": "chest", "FEET": "feet"}
+
+## Monsters (data/monsters/<id>.tres, made once; designer edits kept). Art: assets/art/monsters/<id>/
+## (tools/import_monsters.py cuts the PixelLab captures; frames.json gives cell size and counts).
+## Basic monsters of the first biome: low health and damage (the player has 100 health).
+const MONSTER_DIR := "res://data/monsters/"
+const MONSTER_ART := "res://assets/art/monsters/"
+const MONSTERS := [
+	{"id": "slime", "name": "Slime", "max_health": 14.0, "multipliers": {"blunt": 0.8, "slash": 1.3, "pierce": 1.0, "fire": 1.5},
+		"knockback": 150.0, "damage": 4.0, "wander_speed": 12.0, "chase_speed": 30.0, "aggro_radius": 70.0,
+		"leash_radius": 200.0, "attack_range": 14.0, "hit_reach": 20.0, "attack_cooldown": 1.6, "attack_windup": 0.4,
+		"lunge_speed": 70.0, "bouncy": true, "body_radius": 5.0, "shadow_width": 14.0, "bar_height": 20.0,
+		"attack_hit_frame": 4, "fps": {"walk": 8.0, "attack": 11.0, "death": 10.0},
+		"drops": [["slime_gel", 0.9, 1, 2], ["slime_core", 0.2, 1, 1]]},
+	{"id": "wolf", "name": "Forest Wolf", "max_health": 26.0, "multipliers": {"blunt": 1.2, "slash": 1.0, "pierce": 1.3, "fire": 1.4},
+		"knockback": 110.0, "damage": 7.0, "wander_speed": 22.0, "chase_speed": 68.0, "aggro_radius": 110.0,
+		"leash_radius": 260.0, "attack_range": 20.0, "hit_reach": 26.0, "attack_cooldown": 1.4, "attack_windup": 0.35,
+		"lunge_speed": 110.0, "bouncy": false, "body_radius": 7.0, "shadow_width": 24.0, "bar_height": 30.0,
+		"attack_hit_frame": 4, "fps": {"walk": 10.0, "attack": 12.0, "death": 10.0},
+		"drops": [["wolf_pelt", 0.8, 1, 1], ["wolf_fang", 0.5, 1, 2]]},
+	{"id": "rootling", "name": "Rootling", "max_health": 34.0, "multipliers": {"blunt": 0.7, "slash": 2.0, "pierce": 0.6, "fire": 2.5},
+		"knockback": 60.0, "damage": 10.0, "wander_speed": 10.0, "chase_speed": 26.0, "aggro_radius": 60.0,
+		"leash_radius": 180.0, "attack_range": 18.0, "hit_reach": 24.0, "attack_cooldown": 2.2, "attack_windup": 0.6,
+		"lunge_speed": 0.0, "bouncy": false, "body_radius": 6.0, "shadow_width": 16.0, "bar_height": 34.0,
+		"attack_hit_frame": 5, "fps": {"walk": 7.0, "attack": 10.0, "death": 9.0},
+		"drops": [["living_bark", 0.85, 1, 2], ["root_fiber", 0.7, 1, 2], ["heartwood", 0.15, 1, 1]]},
+]
+## How many roam the map (in packs of pack size), away from the camp.
+const MONSTER_COUNTS := {"slime": 36, "wolf": 18, "rootling": 24}
+const MONSTER_PACKS := {"slime": 2, "wolf": 3, "rootling": 1}
 ## Crops (data/crops/<id>.tres, made once): stage pictures <id>_0.. in FARM_ART, watered days per
 ## stage, harvest item and count.
 const CROPS := [["carrot", "Carrot", 5, [0, 1, 2, 3, 4], "carrot", 1]]
@@ -174,6 +264,8 @@ func _initialize() -> void:
 	_build_items()
 	_build_weather_types()
 	_build_paperdoll_layers()
+	_build_sets()
+	_build_monsters()
 	_build_skeleton()
 	var frames := _build_frames()
 	_save(frames, "res://game/player/peasant_frames.tres")
@@ -272,6 +364,7 @@ func _build_items() -> void:
 		item.icon = load(ITEM_ART + String(row[0]) + ".png")
 		if ITEM_USE.has(row[0]):
 			item.use_animation = StringName(ITEM_USE[row[0]])
+		item.element = StringName(ITEM_ELEMENT.get(row[0], "blunt"))
 		if ITEM_GRIPS.has(row[0]):
 			item.grip = ITEM_GRIPS[row[0]]
 		if String(row[0]) in ITEM_HELD:
@@ -285,6 +378,21 @@ func _build_items() -> void:
 				value = StringName(value)
 			item.set(key, value)
 		_save(item, path)
+	# Combat values for items made before combat existed (only where still at the old default).
+	for id: String in ITEM_COMBAT_UPGRADE:
+		var item_path := ITEM_DIR + id + ".tres"
+		var existing := load(item_path) as ItemData
+		if existing == null:
+			continue
+		var changed := false
+		var fields: Dictionary = ITEM_COMBAT_UPGRADE[id]
+		for field: String in fields:
+			var pair: Array = fields[field]
+			if existing.get(field) == pair[0]:
+				existing.set(field, pair[1])
+				changed = true
+		if changed:
+			_save(existing, item_path)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CROP_DIR))
 	for row: Array in CROPS:
 		var crop_path: String = CROP_DIR + String(row[0]) + ".tres"
@@ -341,11 +449,11 @@ func _build_skeleton() -> void:
 
 # ---------------------------------------------------------------- player
 
-func _build_frames(part: String = "body") -> SpriteFrames:
+func _build_frames(part: String = "body", dir: String = PAPERDOLL) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	for a: Array in ANIMS:
-		var tex := load(PAPERDOLL + "%s_%s.png" % [part, a[0]]) as Texture2D
+		var tex := load(dir + "%s_%s.png" % [part, a[0]]) as Texture2D
 		var columns := tex.get_width() / FRAME.x
 		for row in SHEET_ROWS.size():
 			var anim_name := StringName("%s_%s" % [a[0], SHEET_ROWS[row]])
@@ -372,6 +480,186 @@ func _build_paperdoll_layers() -> void:
 		if item and item.layer_frames == null:
 			item.layer_frames = load(path)
 			_save(item, item_path)
+
+
+## Monster armour sets: the pieces (data/items/), their recipes (data/recipes/) and the set
+## (data/sets/), each made once. Head, chest and feet pieces get the set's recoloured worn layer.
+func _build_sets() -> void:
+	for dir: String in [SET_DIR, RECIPE_DIR, "res://data/player/paperdoll/sets/"]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	for row: Array in ARMOR_SETS:
+		var set_id := String(row[0])
+		var pieces: Array[ItemData] = []
+		var layers := {}
+		for part: String in SET_LAYER_PART.values():
+			var layer_path := "res://data/player/paperdoll/sets/%s_%s_frames.tres" % [set_id, part]
+			_save(_build_frames(part, PAPERDOLL + "sets/%s/" % set_id), layer_path)
+			layers[part] = layer_path
+		for piece: Array in row[4]:
+			var id := String(piece[0])
+			var path := ITEM_DIR + id + ".tres"
+			if not ResourceLoader.exists(path):
+				var item := ItemData.new()
+				item.id = StringName(id)
+				item.display_name = piece[1]
+				item.kind = ItemData.Kind.ARMOR
+				item.slot = ItemData.Slot[piece[2]]
+				item.max_stack = 1
+				for stat: String in piece[3]:
+					item.set(stat, piece[3][stat])
+				item.description = piece[4]
+				item.armor_set = StringName(set_id)
+				item.icon = load(ITEM_ART + id + ".png")
+				if SET_LAYER_PART.has(piece[2]):
+					item.layer_frames = load(layers[SET_LAYER_PART[piece[2]]])
+				_save(item, path)
+			pieces.append(load(path))
+			var recipe_path := RECIPE_DIR + id + ".tres"
+			if not ResourceLoader.exists(recipe_path):
+				var recipe := Recipe.new()
+				recipe.id = StringName(id)
+				recipe.result = load(path)
+				recipe.category = row[1]
+				var needs: Dictionary = piece[5]
+				var amounts := PackedInt32Array()
+				for ingredient: String in needs:
+					recipe.ingredients.append(load(ITEM_DIR + ingredient + ".tres"))
+					amounts.append(int(needs[ingredient]))
+				recipe.amounts = amounts
+				_save(recipe, recipe_path)
+		var set_path := SET_DIR + set_id + ".tres"
+		if not ResourceLoader.exists(set_path):
+			var armor_set := ArmorSet.new()
+			armor_set.id = StringName(set_id)
+			armor_set.display_name = row[1]
+			armor_set.pieces = pieces
+			armor_set.bonuses = row[2]
+			armor_set.bonus_text = row[3]
+			_save(armor_set, set_path)
+
+
+func _armor_sets() -> Array[ArmorSet]:
+	var out: Array[ArmorSet] = []
+	for row: Array in ARMOR_SETS:
+		out.append(load(SET_DIR + String(row[0]) + ".tres"))
+	return out
+
+
+func _recipes() -> Array[Recipe]:
+	var out: Array[Recipe] = []
+	for row: Array in ARMOR_SETS:
+		for piece: Array in row[4]:
+			out.append(load(RECIPE_DIR + String(piece[0]) + ".tres"))
+	return out
+
+
+## Monsters: SpriteFrames from the cut PixelLab strips (assets/art/monsters/<id>/), saved next to
+## them and always rebuilt; the MonsterData .tres is made once (designer edits kept).
+func _build_monsters() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(MONSTER_DIR))
+	for m: Dictionary in MONSTERS:
+		var id: String = m["id"]
+		var art := MONSTER_ART + id + "/"
+		var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(art + "frames.json"))
+		var cell := int(info["cell"])
+		var counts: Dictionary = info["anims"]
+		var frames := SpriteFrames.new()
+		frames.remove_animation(&"default")
+		var fps: Dictionary = m["fps"]
+		# One-view monsters (the slime, drawn from the south only) get plain "walk", "attack", "death".
+		var one_view := not counts.has("walk_east")
+		for key: String in counts:
+			var base := key.get_slice("_", 0)
+			var anim := StringName(base if one_view else key)
+			frames.add_animation(anim)
+			frames.set_animation_speed(anim, float(fps.get(base, 10.0)))
+			frames.set_animation_loop(anim, base == "walk")
+			var tex := load(art + key + ".png") as Texture2D
+			for i in int(counts[key]):
+				var at := AtlasTexture.new()
+				at.atlas = tex
+				at.region = Rect2(i * cell, 0, cell, cell)
+				frames.add_frame(anim, at)
+		var frames_path := art + id + "_frames.tres"
+		_save(frames, frames_path)
+		var path := MONSTER_DIR + id + ".tres"
+		if ResourceLoader.exists(path):
+			continue
+		var data := MonsterData.new()
+		data.id = StringName(id)
+		data.display_name = m["name"]
+		for field: String in ["max_health", "knockback", "damage", "wander_speed", "chase_speed", "aggro_radius",
+				"leash_radius", "attack_range", "hit_reach", "attack_cooldown", "attack_windup", "lunge_speed",
+				"bouncy", "body_radius", "shadow_width", "bar_height", "attack_hit_frame"]:
+			data.set(field, m[field])
+		var mult := {}
+		for element: String in m["multipliers"]:
+			mult[StringName(element)] = float(m["multipliers"][element])
+		data.multipliers = mult
+		var chances := PackedFloat32Array()
+		var lo := PackedInt32Array()
+		var hi := PackedInt32Array()
+		for drop: Array in m["drops"]:
+			data.drop_items.append(load(ITEM_DIR + String(drop[0]) + ".tres"))
+			chances.append(float(drop[1]))
+			lo.append(int(drop[2]))
+			hi.append(int(drop[3]))
+		data.drop_chances = chances
+		data.drop_min = lo
+		data.drop_max = hi
+		data.frames = load(frames_path)
+		# Feet at the node: the frame's lowest opaque row ("base") lands on y = 0.
+		data.sprite_offset = Vector2(0, cell / 2.0 - float(info["base"]))
+		data.mirror_west = true
+		_save(data, path)
+
+
+func _build_monster_spawner() -> Node2D:
+	var spawner := Node2D.new()
+	spawner.name = "MonsterSpawner"
+	spawner.set_script(load("res://game/monsters/monster_spawner.gd"))
+	var species: Array[MonsterData] = []
+	var counts := PackedInt32Array()
+	var packs := PackedInt32Array()
+	for m: Dictionary in MONSTERS:
+		species.append(load(MONSTER_DIR + String(m["id"]) + ".tres"))
+		counts.append(int(MONSTER_COUNTS[m["id"]]))
+		packs.append(int(MONSTER_PACKS[m["id"]]))
+	(spawner.get("species") as Array).assign(species)
+	spawner.set("counts", counts)
+	spawner.set("pack_sizes", packs)
+	spawner.set("rng_seed", 2026)
+	return spawner
+
+
+func _build_workbench() -> Node2D:
+	var bench := Node2D.new()
+	bench.name = "Workbench"
+	bench.set_script(load("res://game/crafting/workbench.gd"))
+	bench.position = _cell_base(WORKBENCH_CELL)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	sprite.texture = load("res://assets/art/crafting/workbench.png")
+	sprite.centered = false
+	sprite.offset = Vector2(-13, -24) # legs on the origin
+	bench.add_child(sprite)
+	var body := StaticBody2D.new()
+	body.name = "Body"
+	body.collision_layer = LAYER_WORLD
+	body.collision_mask = 0
+	var shape := _rect_shape("Footprint", Vector2(24, 8))
+	shape.position = Vector2(0, -4)
+	body.add_child(shape)
+	bench.add_child(body)
+	var hit := Area2D.new()
+	hit.name = "HitArea"
+	hit.collision_layer = LAYER_INTERACTABLES
+	hit.collision_mask = 0
+	var hit_shape := _rect_shape("Box", Vector2(26, 22))
+	hit_shape.position = Vector2(0, -11)
+	hit.add_child(hit_shape)
+	bench.add_child(hit)
+	return bench
 
 
 func _build_player(frames: SpriteFrames) -> Node:
@@ -434,6 +722,7 @@ func _build_player(frames: SpriteFrames) -> Node:
 	var equip := Node.new()
 	equip.name = "Equipment"
 	equip.set_script(load("res://game/items/equipment.gd"))
+	(equip.get("armor_sets") as Array).assign(_armor_sets())
 	_add(player, equip, player)
 	player.set("start_kit", load("res://data/player/start_kit.tres"))
 
@@ -704,6 +993,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_add(root, _build_bounds(), root)
 	_scatter_forest(entities, root, props, Vector2(spawn * T))
 	_build_farm(root, entities)
+	_add(entities, _build_workbench(), root)
 	_build_weather(root)
 	_clear_camp(entities)
 	_chunk_entities(entities, root)
@@ -711,6 +1001,8 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	var player := (load("res://game/player/player.tscn") as PackedScene).instantiate() as Node2D
 	player.position = Vector2(spawn * T)
 	_add(entities, player, root)
+	# Monsters roam the forest away from the camp (spawned at run time into Entities).
+	_add(root, _build_monster_spawner(), root)
 
 	_add(root, _build_ambience(), root)
 	_add(root, _build_day_night(), root)
@@ -770,6 +1062,7 @@ func _clear_camp(entities: Node2D) -> void:
 	for prop_name: String in CAMP_LAYOUT:
 		keep.append(_picture_rect(entities.get_node(prop_name.to_pascal_case()) as Node2D))
 	keep.append(_picture_rect(entities.get_node("Well") as Node2D))
+	keep.append(_picture_rect(entities.get_node("Workbench") as Node2D).grow(6.0))
 	var fire_base := _cell_base(BONFIRE_CELL)
 	keep.append(Rect2(fire_base - Vector2(28, 40), Vector2(56, 46)))
 	keep.append(Rect2(Vector2(FARM_FIELD.position * T), Vector2(FARM_FIELD.size * T)))
@@ -778,7 +1071,7 @@ func _clear_camp(entities: Node2D) -> void:
 		if node.name in MAP_ICONS:
 			node.add_to_group(&"map_icon", true)
 			node.set_meta(&"map_icon", MAP_ICONS[node.name])
-		if not node.has_node("Sprite") or node.name == "Well" or CAMP_LAYOUT.has(_snake(node.name)):
+		if not node.has_node("Sprite") or node.name in MAP_ICONS or CAMP_LAYOUT.has(_snake(node.name)):
 			continue
 		var r := _picture_rect(node)
 		for k in keep:
@@ -1453,6 +1746,14 @@ func _build_hud() -> CanvasLayer:
 	world_map.set_script(load("res://game/ui/world_map.gd"))
 	world_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(world_map)
+	# Workbench crafting (E at the bench); pauses the game while open.
+	var crafting := Control.new()
+	crafting.name = "CraftingPanel"
+	crafting.theme = theme
+	crafting.set_script(load("res://game/ui/crafting_panel.gd"))
+	crafting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	(crafting.get("recipes") as Array).assign(_recipes())
+	layer.add_child(crafting)
 	# Settings screen (Esc), over everything; pauses the game while open.
 	var settings := Control.new()
 	settings.name = "SettingsMenu"

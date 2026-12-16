@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_f3p7k"]
+[ext_resource type="Resource" path="res://data/items/slime_gel.tres" id="2_qginj"]
+[ext_resource type="Resource" path="res://data/items/gel_greaves.tres" id="3_mpjb2"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_mi5lx"]
+
+[resource]
+script = ExtResource("4_mi5lx")
+id = &"gel_greaves"
+result = ExtResource("3_mpjb2")
+ingredients = Array[ExtResource("1_f3p7k")]([ExtResource("2_qginj")])
+amounts = PackedInt32Array(5)
+category = "Slimeguard"

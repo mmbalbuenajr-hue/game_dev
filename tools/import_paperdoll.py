@@ -32,7 +32,7 @@ HEADER = 18
 BG = np.array([31, 37, 44])
 FRAME = 48
 FEET_Y = 36
-ANIMS = ["walk", "idle", "fidget_scratch", "tool_chop", "tool_dig"]
+ANIMS = ["walk", "idle", "fidget_scratch", "tool_chop", "tool_dig", "attack_strike"]
 TOOL_ANIMS = ["tool_chop", "tool_dig"]  # 48px skeleton clips, rows 0-7 and 8-15 of tools_*.png
 LAYERS = ["chest", "feet", "head"]
 TOLERANCE = 30  # colour difference that counts as "the item is here" (GIF palettes differ slightly)
@@ -115,6 +115,9 @@ def main() -> None:
     tools_bare = load_sheet(SRC / "tools_bare.png", 48)
     for i, anim in enumerate(TOOL_ANIMS):
         bare[anim] = tools_bare[i * 8:(i + 1) * 8]
+    # The weapon strike (one-handed, skeleton-v3 custom poses, 48px canvas like the tool clips):
+    # attack_bare.png and attack_<layer>.png, rows = the 8 directions.
+    bare["attack_strike"] = load_sheet(SRC / "attack_bare.png", 48)[:8]
     worn = {}
     for layer in LAYERS:
         wi = load_sheet(SRC / f"walkidle_{layer}.png", 48)
@@ -124,6 +127,7 @@ def main() -> None:
         tw = load_sheet(SRC / f"tools_{layer}.png", 48)
         for i, anim in enumerate(TOOL_ANIMS):
             worn[(anim, layer)] = tw[i * 8:(i + 1) * 8]
+        worn[("attack_strike", layer)] = load_sheet(SRC / f"attack_{layer}.png", 48)[:8]
 
     # Placement on the 48px grid: walk is shifted so its lowest foot pixel sits on FEET_Y; idle and
     # fidget are lined up onto walk's first frame (one offset per animation, the median over directions).
@@ -134,7 +138,7 @@ def main() -> None:
     for anim in ("idle", "fidget_scratch"):
         found = [align(walk0[d], bare[anim][d][0]) for d in range(8)]
         offsets[anim] = (int(np.median([f[0] for f in found])), int(np.median([f[1] for f in found])))
-    for anim in TOOL_ANIMS:
+    for anim in TOOL_ANIMS + ["attack_strike"]:
         offsets[anim] = offsets["walk"]
     print("offsets", offsets)
 

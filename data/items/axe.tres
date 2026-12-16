@@ -14,5 +14,6 @@ kind = 1
 tool = &"axe"
 use_animation = &"tool_chop"
 base_damage = 3.0
+element = &"slash"
 held_texture = ExtResource("3_held")
 grip = Vector2(3, 11)

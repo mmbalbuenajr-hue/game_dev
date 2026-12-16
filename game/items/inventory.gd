@@ -121,3 +121,18 @@ func count_of(item: ItemData) -> int:
 		if s.item == item:
 			n += s.count
 	return n
+
+
+## Removes `count` of an item from wherever it is (bag first, then the hotbar). Returns how many
+## were taken (less than count if there weren't enough).
+func take(item: ItemData, count: int = 1) -> int:
+	var taken := 0
+	for i in range(slots.size() - 1, -1, -1):
+		if taken >= count:
+			break
+		var s := slots[i]
+		if s.item == item:
+			var n := mini(count - taken, s.count)
+			remove(i, n)
+			taken += n
+	return taken

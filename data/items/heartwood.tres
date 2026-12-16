@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/heartwood.png" id="1_y73t2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_x5m8e"]
+
+[resource]
+script = ExtResource("2_x5m8e")
+id = &"heartwood"
+display_name = "Heartwood"
+description = "Dense core wood of a rootling. Rare."
+icon = ExtResource("1_y73t2")
+max_stack = 99

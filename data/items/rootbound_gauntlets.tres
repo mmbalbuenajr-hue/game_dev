@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootbound_gauntlets.png" id="1_lgsqi"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_gsh1t"]
+
+[resource]
+script = ExtResource("2_gsh1t")
+id = &"rootbound_gauntlets"
+display_name = "Rootbound Gauntlets"
+description = "Roots wound tight around the fists."
+icon = ExtResource("1_lgsqi")
+kind = 3
+slot = 3
+defense = 1
+offense = 2
+armor_set = &"rootwarden"

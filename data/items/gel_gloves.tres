@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/gel_gloves.png" id="1_dckp1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_qtsu8"]
+
+[resource]
+script = ExtResource("2_qtsu8")
+id = &"gel_gloves"
+display_name = "Gel Gloves"
+description = "Tacky gloves. Nothing slips from them."
+icon = ExtResource("1_dckp1")
+kind = 3
+slot = 3
+precision = 1
+offense = 1
+armor_set = &"slimeguard"

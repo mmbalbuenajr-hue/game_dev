@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_kx518"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="2_i2xci"]
+[ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="3_whq0p"]
+[ext_resource type="Resource" path="res://data/items/heartwood.tres" id="4_iet6g"]
+[ext_resource type="Resource" path="res://data/items/rootbound_boots.tres" id="5_ita4t"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_pnjd4"]
+
+[resource]
+script = ExtResource("6_pnjd4")
+id = &"rootbound_boots"
+result = ExtResource("5_ita4t")
+ingredients = Array[ExtResource("1_kx518")]([ExtResource("2_i2xci"), ExtResource("3_whq0p"), ExtResource("4_iet6g")])
+amounts = PackedInt32Array(2, 2, 1)
+category = "Rootwarden"
