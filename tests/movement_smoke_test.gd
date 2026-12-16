@@ -244,18 +244,21 @@ func _run() -> void:
 	await process_frame
 	_check(inv.selected == 2, "key 3 selects hotbar slot 3 (got %d)" % (inv.selected + 1))
 	var main_hand := player.rig.main_hand
+	_check(inv.get_stack(2).item.id == &"hoe", "the hoe is in hotbar slot 3")
+	_check(main_hand.texture == load("res://data/items/hoe.tres").icon, "the selected hoe is held in the hand")
+	inv.select(3)
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
 	inv.select(0)
 	_check(main_hand.texture == load("res://data/items/axe.tres").icon, "selecting the axe puts it in the hand")
-	inv.select(6) # stones: not holdable -> the primary weapon (none yet)
+	inv.select(7) # stones: not holdable -> the primary weapon (none yet)
 	_check(main_hand.texture == null, "selecting stones leaves the hand empty")
 	var base_speed: float = player.max_speed / 1.03
-	_check(player.equip_from_inventory(4) and eq.get_item(ItemData.Slot.HANDS).id == &"hand_wraps"
-		and inv.get_stack(4).is_empty(), "hand wraps go on the Gauntlets slot")
+	_check(player.equip_from_inventory(5) and eq.get_item(ItemData.Slot.HANDS).id == &"hand_wraps"
+		and inv.get_stack(5).is_empty(), "hand wraps go on the Gauntlets slot")
 	_check(eq.total(&"offense") == 1, "gauntlets add Offense")
-	_check(player.equip_from_inventory(3) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
+	_check(player.equip_from_inventory(4) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
 	_check(eq.total(&"defense") == 3, "the buckler adds Defense (got %d)" % eq.total(&"defense"))
-	_check(player.equip_from_inventory(2) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
+	_check(player.equip_from_inventory(3) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
 		"the club becomes the primary weapon")
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the primary weapon is held when the hotbar item isn't")
 	var head_layer := player.get_node("HeadLayer") as AnimatedSprite2D

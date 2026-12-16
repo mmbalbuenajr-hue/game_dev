@@ -75,6 +75,18 @@ def pickaxe() -> Image.Image:
     return outlined(img)
 
 
+def hoe() -> Image.Image:
+    img, d = canvas()
+    handle(d, 1, 14, 10, 5)
+    # metal collar at the top of the handle, then a flat blade hanging straight down (a "7")
+    d.rectangle([10, 2, 13, 4], fill=METAL_D)
+    d.polygon([(12, 4), (14, 4), (15, 11), (12, 11)], fill=METAL)
+    d.line([(14, 5), (15, 10)], fill=METAL_L)
+    d.line([(12, 11), (15, 11)], fill=METAL_L)
+    d.line([(10, 2), (13, 2)], fill=METAL)
+    return outlined(img)
+
+
 def club() -> Image.Image:
     img, d = canvas()
     d.line([(2, 14), (6, 10)], fill=WOOD, width=2)
@@ -184,7 +196,7 @@ def crop_art(name: str, box: tuple[int, int, int, int] | None = None) -> Image.I
 
 
 ICONS = {
-    "axe": axe, "pickaxe": pickaxe, "wooden_club": club, "wooden_buckler": buckler, "hand_wraps": hand_wraps,
+    "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "wooden_club": club, "wooden_buckler": buckler, "hand_wraps": hand_wraps,
     "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "worn_boots": boots, "logs": logs,
     "wooden_buckler_held": buckler_held,
 }

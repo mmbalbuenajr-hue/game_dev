@@ -72,6 +72,7 @@ const CAMP_ART := "res://assets/art/environment/camp/"
 const ITEMS := [
 	["axe", "Axe", "TOOL", "NONE", 1, {}, "axe", 3.0, "Fells trees. A poor weapon in a pinch."],
 	["pickaxe", "Pickaxe", "TOOL", "NONE", 1, {}, "pickaxe", 2.0, "Breaks rocks and stone."],
+	["hoe", "Hoe", "TOOL", "NONE", 1, {}, "hoe", 2.0, "Tills soil for planting."],
 	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 6.0, "A heavy branch, roughly shaped. Blunt."],
 	["wooden_buckler", "Wooden Buckler", "WEAPON", "SECONDARY", 1, {"defense": 2}, "", 0.0, "A small plank shield."],
 	["hand_wraps", "Hand Wraps", "ARMOR", "HANDS", 1, {"offense": 1}, "", 0.0, "Linen strips. Better grip, harder hits."],
@@ -89,7 +90,7 @@ const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
 const ITEM_HELD := ["wooden_buckler"]
 const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers", "worn_boots"]
-const START_ITEMS := [["axe", 1], ["pickaxe", 1], ["wooden_club", 1], ["wooden_buckler", 1], ["hand_wraps", 1],
+const START_ITEMS := [["axe", 1], ["pickaxe", 1], ["hoe", 1], ["wooden_club", 1], ["wooden_buckler", 1], ["hand_wraps", 1],
 	["sticks", 12], ["stones", 8], ["logs", 3], ["mushrooms", 5]]
 const ITEM_DIR := "res://data/items/"
 const ITEM_ART := "res://assets/art/items/"

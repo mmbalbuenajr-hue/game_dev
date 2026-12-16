@@ -34,7 +34,7 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var mobility: int = 0
 
 @export_group("Use")
-## Harvest tool this item counts as (hand / axe / pickaxe); see Harvestable.
+## Tool this item counts as (hand / axe / pickaxe for harvesting, see Harvestable; hoe for tilling).
 @export var tool: StringName = &""
 ## Damage before the monster's element multiplier (effective = base_damage x multiplier[element]).
 @export var base_damage: float = 0.0
