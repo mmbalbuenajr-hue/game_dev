@@ -391,7 +391,64 @@ def carrot() -> Image.Image:
     return _farm_map(CARROT_MAP)
 
 
+# Torch: upright, a pitch-soaked cloth wrap on a stick with a flame on top (icon), and a smaller
+# version for the hand. The flame in the game is also animated (particles + light, HeldLight).
+TORCH_PAL = {"o": OUTLINE, "Y": c("fde08a"), "O": c("f6b347"), "R": c("e8792a"), "c": c("887754"),
+             "C": c("92784b"), "w": HANDLE, "d": HANDLE_D, "h": HANDLE_END}
+TORCH_MAP = [
+    "......oo........",
+    ".....oYo........",
+    ".....oYYo.......",
+    "....oYYOo.......",
+    "....oYOOOo......",
+    "...oYOORROo.....",
+    "...oOORRRo......",
+    "....oRRRRo......",
+    "....occCCo......",
+    "....oCCcco......",
+    ".....owdo.......",
+    ".....owdo.......",
+    ".....owdo.......",
+    ".....owdo.......",
+    ".....ohdo.......",
+    "......oo........",
+]
+TORCH_HELD_MAP = [
+    "..oo..",
+    ".oYYo.",
+    "oYOOYo",
+    "oORROo",
+    ".oRRo.",
+    ".occo.",
+    ".oCCo.",
+    ".owdo.",
+    ".owdo.",
+    ".owdo.",
+    ".owdo.",
+    "..oo..",
+]
+
+
+def _torch_map(rows: list[str]) -> Image.Image:
+    img = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = TORCH_PAL[ch]
+    return img
+
+
+def torch() -> Image.Image:
+    return _torch_map(TORCH_MAP)
+
+
+def torch_held() -> Image.Image:
+    return _torch_map(TORCH_HELD_MAP)
+
+
 ICONS = {
+    "torch": torch, "torch_held": torch_held,
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler, "hand_wraps": hand_wraps,
     "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "worn_boots": boots, "logs": logs,
     "wooden_buckler_held": buckler_held,

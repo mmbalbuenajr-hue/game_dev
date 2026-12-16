@@ -47,6 +47,7 @@ var pour: float = 0.0:
 		pour = value
 		if main_hand:
 			_place_held(main_hand, &"hand_r")
+			_place_light()
 
 @export var data: SkeletonFrames
 @export var body_path: NodePath = ^"../Sprite"
@@ -66,6 +67,8 @@ var _body: AnimatedSprite2D
 var _layers: Array[AnimatedSprite2D] = []
 var _index_cache: Dictionary = {}
 var _behind_copies: Dictionary = {} # held Sprite2D -> its copy behind the body
+var _held_light: HeldLight ## flame + glow of a carried light (the torch) in the main hand
+var _light_item: ItemData
 
 @onready var main_hand: Sprite2D = $HandR/MainHand
 @onready var off_hand: Sprite2D = $HandL/OffHand
@@ -139,6 +142,7 @@ func refresh() -> void:
 			sum += joint(j)
 		m.position = (sum / joints.size()).round()
 	_place_held(main_hand, &"hand_r")
+	_place_light()
 	_place_held(off_hand, &"hand_l")
 	for layer in _layers:
 		if layer.visible and layer.sprite_frames and layer.sprite_frames.has_animation(_body.animation):
@@ -158,6 +162,40 @@ func hold(sprite: Sprite2D, item: ItemData) -> void:
 	sprite.set_meta(&"weapon_rest", item != null and item.kind == ItemData.Kind.WEAPON
 		and item.slot != ItemData.Slot.SECONDARY)
 	_place_held(sprite, &"hand_r" if sprite == main_hand else &"hand_l")
+	if sprite == main_hand:
+		_set_light(item)
+
+
+## A light-giving item (the torch) in the main hand gets a HeldLight at its flame; anything else
+## removes it.
+func _set_light(item: ItemData) -> void:
+	var wanted := item if item and item.gives_light() else null
+	if wanted == _light_item and (_held_light != null) == (wanted != null):
+		_place_light()
+		return
+	if _held_light:
+		_held_light.queue_free()
+		_held_light = null
+	_light_item = wanted
+	if wanted:
+		_held_light = HeldLight.make(wanted)
+		add_child(_held_light) # after the hands: drawn in front of the body
+		_place_light()
+
+
+## Keeps the flame on the held item's light_point as the hand moves and turns.
+func held_light() -> HeldLight:
+	return _held_light
+
+
+func _place_light() -> void:
+	if _held_light == null or main_hand == null or main_hand.texture == null:
+		return
+	var p := _light_item.light_point
+	if main_hand.flip_h:
+		p.x = main_hand.texture.get_width() - 1 - p.x
+	var local := main_hand.offset + p + Vector2(0.5, 0.5)
+	_held_light.position = (main_hand.get_parent() as Node2D).position + main_hand.transform * local
 
 
 func _place_held(sprite: Sprite2D, hand: StringName) -> void:

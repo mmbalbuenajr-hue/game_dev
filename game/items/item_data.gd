@@ -58,9 +58,21 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## Paperdoll layer: the same animations as the body ("walk_east"...), drawn over it while worn.
 @export var layer_frames: SpriteFrames
 
+@export_group("Light")
+## Carried light (the torch): radius in pixels of the glow while it is in hand. 0 = none.
+@export var light_radius: float = 0.0
+@export var light_color: Color = Color(1.0, 0.72, 0.42)
+## Pixel of held_texture where the flame sits.
+@export var light_point: Vector2 = Vector2.ZERO
+
 
 func stat(stat_name: StringName) -> int:
 	return int(get(stat_name))
+
+
+## A carried light source (the torch): glows and burns while in hand.
+func gives_light() -> bool:
+	return light_radius > 0.0
 
 
 func is_equippable() -> bool:

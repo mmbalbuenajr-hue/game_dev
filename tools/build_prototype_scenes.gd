@@ -95,6 +95,7 @@ const ITEMS := [
 	["hoe", "Hoe", "TOOL", "NONE", 1, {}, "hoe", 2.0, "Tills soil for planting."],
 	["shovel", "Shovel", "TOOL", "NONE", 1, {}, "shovel", 2.0, "Digs holes and moves earth."],
 	["wooden_bucket", "Wooden Bucket", "TOOL", "NONE", 1, {}, "water", 0.0, "Waters crops. Refill it at a well."],
+	["torch", "Fire Torch", "TOOL", "NONE", 1, {}, "", 0.0, "A burning brand. Lights the way at night."],
 	["carrot_seeds", "Carrot Seeds", "SEED", "NONE", 99, {}, "", 0.0, "Plant on tilled soil. Water daily."],
 	["carrot", "Carrot", "FOOD", "NONE", 99, {}, "", 0.0, "Crunchy and sweet."],
 	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 6.0, "A heavy branch, roughly shaped. Blunt."],
@@ -116,11 +117,12 @@ const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 
 const ITEM_USE := {"axe": "tool_chop", "pickaxe": "tool_chop", "hoe": "tool_chop", "shovel": "tool_dig"}
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
 ## (axe, pickaxe and shovel: their icons mirrored, so the handle end sits bottom-left in the hand)
-const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket"]
+const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket", "torch"]
 ## Extra ItemData fields by id (water carriers, seeds).
 const ITEM_EXTRA := {
 	"wooden_bucket": {"water_capacity": 10, "icon_empty": "wooden_bucket_empty", "grip": Vector2(5, 0)},
 	"carrot_seeds": {"crop": "carrot"},
+	"torch": {"grip": Vector2(2, 9), "light_radius": 92.0, "light_point": Vector2(2, 2)},
 }
 ## Crops (data/crops/<id>.tres, made once): stage pictures <id>_0.. in FARM_ART, watered days per
 ## stage, harvest item and count.
@@ -128,7 +130,7 @@ const CROPS := [["carrot", "Carrot", 5, [0, 1, 2, 3, 4], "carrot", 1]]
 const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers", "worn_boots"]
 ## [id, count, slot]: slots 0-9 are the hotbar (keys 1-0), 10+ the bag.
 const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel", 1, 3], ["wooden_bucket", 1, 4],
-	["carrot_seeds", 10, 5], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11], ["hand_wraps", 1, 12],
+	["carrot_seeds", 10, 5], ["torch", 1, 6], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11], ["hand_wraps", 1, 12],
 	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16]]
 const ITEM_DIR := "res://data/items/"
 ## Weather kinds (data/weather/<id>.tres; made once, designer edits are kept). Kept light so the

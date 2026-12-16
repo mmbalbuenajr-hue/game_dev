@@ -1,28 +1,29 @@
 [gd_resource type="Resource" script_class="StartKit" format=3]
 
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ft47d"]
-[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_aks1o"]
-[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_wu0x8"]
-[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_ssr4e"]
-[ext_resource type="Resource" path="res://data/items/worn_boots.tres" id="5_jluwm"]
-[ext_resource type="Resource" path="res://data/items/axe.tres" id="6_nb404"]
-[ext_resource type="Resource" path="res://data/items/pickaxe.tres" id="7_pxexj"]
-[ext_resource type="Resource" path="res://data/items/hoe.tres" id="8_s0tn3"]
-[ext_resource type="Resource" path="res://data/items/shovel.tres" id="9_wua0x"]
-[ext_resource type="Resource" path="res://data/items/wooden_bucket.tres" id="10_6psse"]
-[ext_resource type="Resource" path="res://data/items/carrot_seeds.tres" id="11_e3r22"]
-[ext_resource type="Resource" path="res://data/items/wooden_club.tres" id="12_pftco"]
-[ext_resource type="Resource" path="res://data/items/wooden_buckler.tres" id="13_op7f4"]
-[ext_resource type="Resource" path="res://data/items/hand_wraps.tres" id="14_ldjkw"]
-[ext_resource type="Resource" path="res://data/items/sticks.tres" id="15_f0oki"]
-[ext_resource type="Resource" path="res://data/items/stones.tres" id="16_4d84l"]
-[ext_resource type="Resource" path="res://data/items/logs.tres" id="17_hwsdu"]
-[ext_resource type="Resource" path="res://data/items/mushrooms.tres" id="18_kah26"]
-[ext_resource type="Script" path="res://game/items/start_kit.gd" id="19_ilktd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_aks1o"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_wu0x8"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_ssr4e"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_jluwm"]
+[ext_resource type="Resource" path="res://data/items/worn_boots.tres" id="5_nb404"]
+[ext_resource type="Resource" path="res://data/items/axe.tres" id="6_pxexj"]
+[ext_resource type="Resource" path="res://data/items/pickaxe.tres" id="7_s0tn3"]
+[ext_resource type="Resource" path="res://data/items/hoe.tres" id="8_wua0x"]
+[ext_resource type="Resource" path="res://data/items/shovel.tres" id="9_6psse"]
+[ext_resource type="Resource" path="res://data/items/wooden_bucket.tres" id="10_e3r22"]
+[ext_resource type="Resource" path="res://data/items/carrot_seeds.tres" id="11_pftco"]
+[ext_resource type="Resource" path="res://data/items/torch.tres" id="12_op7f4"]
+[ext_resource type="Resource" path="res://data/items/wooden_club.tres" id="13_ldjkw"]
+[ext_resource type="Resource" path="res://data/items/wooden_buckler.tres" id="14_f0oki"]
+[ext_resource type="Resource" path="res://data/items/hand_wraps.tres" id="15_4d84l"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="16_hwsdu"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="17_kah26"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="18_ilktd"]
+[ext_resource type="Resource" path="res://data/items/mushrooms.tres" id="19_4b8xi"]
+[ext_resource type="Script" path="res://game/items/start_kit.gd" id="20_65vp7"]
 
 [resource]
-script = ExtResource("19_ilktd")
-equipped = Array[ExtResource("1_ft47d")]([ExtResource("2_aks1o"), ExtResource("3_wu0x8"), ExtResource("4_ssr4e"), ExtResource("5_jluwm")])
-items = Array[ExtResource("1_ft47d")]([ExtResource("6_nb404"), ExtResource("7_pxexj"), ExtResource("8_s0tn3"), ExtResource("9_wua0x"), ExtResource("10_6psse"), ExtResource("11_e3r22"), ExtResource("12_pftco"), ExtResource("13_op7f4"), ExtResource("14_ldjkw"), ExtResource("15_f0oki"), ExtResource("16_4d84l"), ExtResource("17_hwsdu"), ExtResource("18_kah26")])
-counts = Array[int]([1, 1, 1, 1, 1, 10, 1, 1, 1, 12, 8, 3, 5])
-slots = Array[int]([0, 1, 2, 3, 4, 5, 10, 11, 12, 13, 14, 15, 16])
+script = ExtResource("20_65vp7")
+equipped = Array[ExtResource("1_aks1o")]([ExtResource("2_wu0x8"), ExtResource("3_ssr4e"), ExtResource("4_jluwm"), ExtResource("5_nb404")])
+items = Array[ExtResource("1_aks1o")]([ExtResource("6_pxexj"), ExtResource("7_s0tn3"), ExtResource("8_wua0x"), ExtResource("9_6psse"), ExtResource("10_e3r22"), ExtResource("11_pftco"), ExtResource("12_op7f4"), ExtResource("13_ldjkw"), ExtResource("14_f0oki"), ExtResource("15_4d84l"), ExtResource("16_hwsdu"), ExtResource("17_kah26"), ExtResource("18_ilktd"), ExtResource("19_4b8xi")])
+counts = Array[int]([1, 1, 1, 1, 1, 10, 1, 1, 1, 1, 12, 8, 3, 5])
+slots = Array[int]([0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16])

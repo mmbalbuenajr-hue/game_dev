@@ -3,13 +3,14 @@ extends Node2D
 ## Farm plots, Stardew-style: the hoe turns an empty tile into tilled soil, seeds are planted on
 ## it, the bucket waters it (dark, wet soil), and a planted crop grows one day for each day it was
 ## watered (checked when the day rolls over; the soil then dries). A grown crop is harvested by
-## using anything on it, or with E (interact).
+## using anything on it, or with E (interact). The shovel fills a tilled tile back in (untill).
 ##
 ## Withered plots (withered_plots) start tilled with a dead plant on them: the hoe or E clears it,
 ## then the plot can be planted.
 ##
 ## The player asks every node in group "item_use_handler" to handle a seed / bucket use
-## (handle_item_use) and E presses (interact). Tilling comes from the player's tool_used signal.
+## (handle_item_use) and E presses (interact). Tilling (hoe) and filling soil back in (shovel) come
+## from the player's tool_used signal.
 
 signal plot_changed(cell: Vector2i)
 
@@ -207,6 +208,21 @@ func clear_withered(cell: Vector2i) -> bool:
 	return true
 
 
+## Shovel: fills a tilled tile back in, so it is plain ground again. Whatever grew on it (a crop
+## or a withered plant) is dug up with it. False if the tile isn't tilled.
+func untill(cell: Vector2i) -> bool:
+	if not plots.has(cell):
+		return false
+	var sprite: Sprite2D = plots[cell]["sprite"]
+	if sprite:
+		sprite.queue_free()
+	plots.erase(cell)
+	_refresh_soil(cell) # also re-joins the neighbouring beds
+	_puff(cell, Color("4d311f"))
+	plot_changed.emit(cell)
+	return true
+
+
 func _new_plot() -> Dictionary:
 	return {"watered": false, "crop": null, "days": 0, "withered": false, "sprite": null}
 
@@ -265,6 +281,8 @@ func _on_day_passed(_day: int) -> void:
 func _on_tool_used(item: ItemData, at: Vector2) -> void:
 	if item.tool == &"hoe":
 		till(cell_at(at))
+	elif item.tool == &"shovel":
+		untill(cell_at(at))
 
 
 ## Seeds / bucket used on the tile at `at` (slot = the inventory slot used). Returns what
@@ -322,6 +340,8 @@ func _process(_delta: float) -> void:
 		if item:
 			if item.tool == &"hoe":
 				color = CURSOR_OK if can_till(cell) else CURSOR_BAD
+			elif item.tool == &"shovel" and plots.has(cell):
+				color = CURSOR_OK # the shovel fills tilled soil back in
 			elif item.crop != &"":
 				color = CURSOR_OK if (can_plant(cell) or is_grown(cell)) else CURSOR_BAD
 			elif item.water_capacity > 0:

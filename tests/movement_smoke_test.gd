@@ -267,7 +267,7 @@ func _run() -> void:
 	_check(inv.get_stack(4).item.id == &"wooden_bucket" and inv.get_stack(4).water == 10,
 		"a full wooden bucket in hotbar slot 5 (%d water)" % inv.get_stack(4).water)
 	_check(inv.get_stack(5).item.id == &"carrot_seeds" and inv.get_stack(5).count == 10, "carrot seeds in hotbar slot 6")
-	_check(inv.get_stack(6).is_empty() and inv.get_stack(9).is_empty() and inv.get_stack(13).item.id == &"sticks"
+	_check(inv.get_stack(7).is_empty() and inv.get_stack(9).is_empty() and inv.get_stack(13).item.id == &"sticks"
 		and inv.get_stack(10).item.id == &"wooden_club", "the club, buckler, sticks... moved to the bag")
 	var key3 := InputEventAction.new()
 	key3.action = &"hotbar_3"
@@ -280,9 +280,9 @@ func _run() -> void:
 	_check(inv.get_stack(2).item.id == &"hoe", "the hoe is in hotbar slot 3")
 	_check(main_hand.texture == load("res://data/items/hoe.tres").icon, "the selected hoe is held in the hand")
 	_check(inv.get_stack(3).item.id == &"shovel", "the shovel is in hotbar slot 4")
-	inv.swap(10, 6) # bag -> hotbar slot 7
-	_check(inv.get_stack(6).item.id == &"wooden_club" and inv.get_stack(10).is_empty(), "a bag item swaps into the hotbar")
-	inv.select(6)
+	inv.swap(10, 7) # bag -> hotbar slot 8
+	_check(inv.get_stack(7).item.id == &"wooden_club" and inv.get_stack(10).is_empty(), "a bag item swaps into the hotbar")
+	inv.select(7)
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
 	inv.select(0)
 	_check(main_hand.texture == load("res://data/items/axe.tres").held_texture, "selecting the axe puts it in the hand")
@@ -294,7 +294,7 @@ func _run() -> void:
 	_check(eq.total(&"offense") == 1, "gauntlets add Offense")
 	_check(player.equip_from_inventory(11) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
 	_check(eq.total(&"defense") == 3, "the buckler adds Defense (got %d)" % eq.total(&"defense"))
-	_check(player.equip_from_inventory(6) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
+	_check(player.equip_from_inventory(7) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
 		"the club becomes the primary weapon")
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the primary weapon is held when the hotbar item isn't")
 	var head_layer := player.get_node("HeadLayer") as AnimatedSprite2D
@@ -386,6 +386,16 @@ func _run() -> void:
 	_check(farm.till(Vector2i(148, 105)) and not farm.is_withered(Vector2i(148, 105)) and farm.can_plant(Vector2i(148, 105)),
 		"the hoe clears a withered plot, ready to plant")
 	_check(farm.interact(farm.cell_center(Vector2i(149, 105))) and farm.can_plant(Vector2i(149, 105)), "E pulls a withered plant")
+	var shovel := load("res://data/items/shovel.tres") as ItemData
+	var soil := farm.get_node("Soil") as TileMapLayer
+	var dug := Vector2i(152, 107)
+	_check(farm.till(dug) and soil.get_cell_source_id(dug) >= 0, "the hoe tills a tile to fill back in")
+	player.tool_used.emit(shovel, farm.cell_center(dug))
+	_check(not farm.plots.has(dug) and soil.get_cell_source_id(dug) == -1 and farm.can_till(dug),
+		"the shovel fills tilled soil back in (plain ground, can be tilled again)")
+	player.tool_used.emit(shovel, farm.cell_center(Vector2i(151, 106)))
+	_check(not farm.plots.has(Vector2i(151, 106)) and not farm.is_withered(Vector2i(151, 106)),
+		"the shovel digs up a withered plot with its dead plant")
 	inv.select(2) # hoe
 	var stamina_before := player.stamina
 	player.use_held_item(player.global_position + Vector2(0, 60))
@@ -552,6 +562,30 @@ func _run() -> void:
 	weather.set_weather(&"clear", true)
 	await process_frame
 	_check(not (weather.get_node("Fog") as CanvasItem).visible and weather.tint().is_equal_approx(Color.WHITE), "clear skies")
+
+	# The fire torch: hotbar slot 7; in hand it burns (flame + light), brighter at night.
+	_check(inv.get_stack(6) != null and inv.get_stack(6).item.id == &"torch", "the fire torch is in hotbar slot 7")
+	inv.select(6)
+	await process_frame
+	await process_frame
+	var torch_light := player.rig.held_light()
+	_check(torch_light != null and torch_light.light().enabled, "a torch in hand burns and gives light")
+	var torch_clock := root.get_node("GameClock")
+	torch_clock.set_phase(&"day", 30.0) # past the light's fade-in
+	await process_frame
+	var day_glow := torch_light.light().energy
+	torch_clock.set_phase(&"night", 20.0)
+	await process_frame
+	await process_frame
+	_check(torch_light.light().energy > day_glow * 2.0, "the torch matters at night (%.2f vs %.2f by day)" % [torch_light.light().energy, day_glow])
+	var hand_pos := player.rig.main_hand.global_position
+	_check(torch_light.global_position.distance_to(hand_pos) < 16.0 and torch_light.global_position.y < hand_pos.y,
+		"the flame sits on top of the torch, above the hand")
+	await _shot("11_torch")
+	inv.select(0)
+	await process_frame
+	_check(player.rig.held_light() == null, "putting the torch away puts it out")
+	torch_clock.set_phase(&"day")
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
