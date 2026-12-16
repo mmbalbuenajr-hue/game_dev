@@ -22,6 +22,7 @@ var _player: Player
 
 func _ready() -> void:
 	visible = false
+	add_to_group(&"esc_closes") # Esc closes it (SettingsMenu) before opening the settings
 	size = Vector2(WIDTH, _height())
 	custom_minimum_size = size
 	mouse_filter = Control.MOUSE_FILTER_STOP

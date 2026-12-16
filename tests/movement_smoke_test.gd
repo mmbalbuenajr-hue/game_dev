@@ -453,6 +453,43 @@ func _run() -> void:
 	_check((hud_layer.get_node("Right/BagPanel") as Control).visible, "the bag opens with it")
 	await _shot("07_equipment")
 
+	# Esc: closes the inventory first, then opens the settings (game paused), then closes them.
+	var settings := hud_layer.get_node("SettingsMenu") as SettingsMenu
+	var esc := InputEventAction.new()
+	esc.action = &"pause"
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await process_frame
+	await process_frame
+	_check(not panel.visible and not (hud_layer.get_node("Right/BagPanel") as Control).visible and not settings.visible,
+		"Esc closes the inventory (and does not open the settings)")
+	Input.parse_input_event(esc)
+	await process_frame
+	await process_frame
+	_check(settings.visible and paused, "Esc opens the settings and pauses the game")
+	var music_bus := AudioServer.get_bus_index(&"Music")
+	var music_node := main.get_node("Music")
+	_check(music_node.can_process(), "the music keeps playing while paused")
+	var left := InputEventAction.new()
+	left.action = &"move_left"
+	left.pressed = true
+	Input.parse_input_event(left) # the music row is selected: one step down
+	await process_frame
+	var left_up := InputEventAction.new()
+	left_up.action = &"move_left"
+	Input.parse_input_event(left_up)
+	_check(GameSettings.volume(&"Music") == GameSettings.VOLUME_STEPS - 1 and AudioServer.get_bus_volume_db(music_bus) < -0.5,
+		"A lowers the music volume (%d, %.1f dB)" % [GameSettings.volume(&"Music"), AudioServer.get_bus_volume_db(music_bus)])
+	await _shot("08_settings")
+	GameSettings.set_volume(&"Music", 0)
+	_check(AudioServer.is_bus_mute(music_bus), "music at 0 is muted")
+	GameSettings.set_volume(&"Music", GameSettings.VOLUME_STEPS)
+	_check(not AudioServer.is_bus_mute(music_bus) and is_equal_approx(AudioServer.get_bus_volume_db(music_bus), 0.0), "music back to full")
+	Input.parse_input_event(esc)
+	await process_frame
+	await process_frame
+	_check(not settings.visible and not paused, "Esc closes the settings and resumes")
+
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
 		quit(0)

@@ -1215,6 +1215,7 @@ func _build_music() -> Node:
 	var music := Node.new()
 	music.name = "Music"
 	music.set_script(load("res://game/audio/music.gd"))
+	music.process_mode = Node.PROCESS_MODE_ALWAYS # keeps playing while the settings screen pauses the game
 	for track: Array in [["Day", MUSIC_DAY], ["Night", MUSIC_NIGHT]]:
 		var p := AudioStreamPlayer.new()
 		p.name = track[0]
@@ -1353,6 +1354,13 @@ func _build_hud() -> CanvasLayer:
 	bag.name = "BagPanel"
 	bag.set_script(load("res://game/ui/bag_panel.gd"))
 	bag_margin.add_child(bag)
+	# Settings screen (Esc), over everything; pauses the game while open.
+	var settings := Control.new()
+	settings.name = "SettingsMenu"
+	settings.theme = theme
+	settings.set_script(load("res://game/ui/settings_menu.gd"))
+	settings.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(settings)
 	return layer
 
 
