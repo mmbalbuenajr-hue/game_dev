@@ -26,11 +26,31 @@ frame 3). A first try described "swings a club down" and PixelLab drew a club in
 draws it already), so it was deleted: keep weapon clips empty-handed. Captured as
 `source/attack_bare.png` and `source/attack_<layer>.png` (rows = the 8 directions).
 
-Monster armour sets (`sets/<set>/<part>_<anim>.png`): not new PixelLab art. `tools/make_set_layers.py`
-recolours the hood, tunic+belt and boots layers into each set's colours (Slimeguard olive gel,
-Wolfpelt grey fur, Rootwarden bark), ranked by brightness so outlines and shading keep their shape.
-The set's head / chest / feet pieces wear them; gloves and greaves have no layer yet (their icons
-show them).
+Monster armour sets (`gear/<piece>_<anim>.png`): one PixelLab equipment item per piece, made on
+this character with `character_equipment` (make_item, then dressed on walk, idle, tool_chop, tool_dig
+and attack_strike; not on fidget_scratch, so set gear has no fidget and the Player skips it). Three
+pieces per set: headgear (slot head), armor = vest + gauntlets (slot top), leggings = leggings +
+boots (slot bottoms), described from the workbench icons so the worn look matches them.
+
+| piece | PixelLab item id |
+|---|---|
+| gel_hood | d4cbb4ec-a5bb-485b-a507-292f23950dbe |
+| gel_armor | 758843a5-6fee-4b3b-877c-32c8e85c08b9 |
+| gel_leggings | 6df9bbb5-2789-4bd1-9e08-2317d9816203 |
+| wolfpelt_hood | 65fd88a7-252d-4538-bbc7-1d72ac92e51c |
+| wolfpelt_armor | c92b1fb1-e16c-45a7-a4e5-45aeb8cde36a |
+| wolfpelt_leggings | 7314db9a-5893-4ad2-995e-1266ee5e29c6 |
+| bark_helm | b9635797-baff-45b9-8e47-2b3c912da387 |
+| barkplate | b2c4f456-88ef-4607-8e14-17b7af6a0ddd |
+| bark_greaves | 8e827a2f-92a8-4199-b281-835388e133b2 |
+
+Captures in `source/gear/`: `walkidle_<id>.png` (walk rows 0-7, idle rows 8-15),
+`tools_<id>.png` (chop rows 0-7, dig rows 8-15), `attack_<id>.png` (8 rows), each the raw join
+preview (18px label header, #1f252c background) with only that piece worn. PixelLab redraws the dig
+dirt per item, so the importer keeps only layer pixels within 3px of the body (`near_body`).
+Cost for the 9 pieces: 54 generations to make, about 830 to dress the five animations.
+To add a piece: make_item on this character, dress the five groups, wear it alone, join the three
+captures, add its id to `GEAR` in `tools/import_paperdoll.py`, run it, then the build.
 
 ## How the pixels were captured (no download access)
 `pixelart_workbench join <GIF links> --as rows` fetches PixelLab's own GIF exports server-side

@@ -449,8 +449,8 @@ def torch_held() -> Image.Image:
 
 ICONS = {
     "torch": torch, "torch_held": torch_held,
-    "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler, "hand_wraps": hand_wraps,
-    "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "worn_boots": boots, "logs": logs,
+    "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler,
+    "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "logs": logs,
     "wooden_buckler_held": buckler_held,
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
     "wooden_bucket": wooden_bucket, "wooden_bucket_empty": wooden_bucket_empty, "wooden_bucket_held": wooden_bucket_held,

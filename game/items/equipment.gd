@@ -1,14 +1,13 @@
 class_name Equipment
 extends Node
-## What the player wears and holds: five armour slots (each with its main stat) and two weapons.
-##   Headgear - Precision, Chest Armor - Defense, Gauntlets - Offense, Leg Armor - Endurance,
-##   Boots - Mobility, plus Primary and Secondary weapon.
+## What the player wears and holds: three armour slots (each with its main stats) and two weapons.
+##   Headgear - Precision, Armor (vest + gauntlets) - Defense and Offense,
+##   Leggings (leggings + boots) - Endurance and Mobility, plus Primary and Secondary weapon.
 
 signal changed(slot: ItemData.Slot, item: ItemData)
 
 const SLOTS: Array[ItemData.Slot] = [
-	ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.HANDS, ItemData.Slot.LEGS, ItemData.Slot.FEET,
-	ItemData.Slot.PRIMARY, ItemData.Slot.SECONDARY,
+	ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY, ItemData.Slot.SECONDARY,
 ]
 
 ## Sets whose bonuses count (data/sets/), given by the build.
@@ -24,7 +23,7 @@ func get_item(slot: ItemData.Slot) -> ItemData:
 ## Puts an item in its slot. Returns what was there before (null if empty), or the item itself
 ## if it can't be equipped.
 func equip(item: ItemData) -> ItemData:
-	if item == null or not item.is_equippable():
+	if item == null or not item.is_equippable() or not item.slot in SLOTS:
 		return item
 	var previous := get_item(item.slot)
 	_items[item.slot] = item

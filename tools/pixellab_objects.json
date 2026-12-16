@@ -59,20 +59,26 @@
     "root_fiber": "42ac502e-9412-40da-94fb-afff1bc036bb",
     "heartwood": "a4abaff6-eebb-42de-8f4c-745a8d8e30d9",
     "gel_hood": "f90349ce-c523-4c91-b86f-34c3f45cdb67",
-    "gel_jerkin": "da8a6d8f-dfc8-4c91-aed4-c0522fcbff7c",
-    "gel_gloves": "8d36d980-7b1d-4542-97ae-a6c874c05daf",
-    "gel_greaves": "74db43e2-5360-4543-ab6f-a5623826f73e",
-    "gel_boots": "cf6f4d33-4a7d-4e79-8703-e6086b476414",
     "wolfpelt_hood": "db879f50-7c12-409d-bda6-de248faa2970",
-    "wolfpelt_vest": "37681b66-fb1a-4d95-9738-e7f3d34a4a3e",
-    "fang_gauntlets": "b654e656-5ab5-42ea-add6-57cdaf7e03ec",
-    "wolfpelt_leggings": "b0383ea9-6f4f-48b1-b805-29d6f6951877",
-    "wolfpelt_boots": "534d1258-65fc-44f1-9c8c-66389da38091",
+    "wolfpelt_leggings": "e6a54268-02bc-4816-bb5f-83fdd6caa12c",
     "bark_helm": "6c57b3f8-0258-4920-9bd6-c7caa090634b",
-    "barkplate": "fa658f2b-c8d5-4729-980b-7d7e70cb8dd1",
-    "rootbound_gauntlets": "73210f66-60d6-40c0-88d6-b687b7253ba0",
-    "bark_greaves": "b71d4de2-572f-4d13-b0d1-16af440df81e",
-    "rootbound_boots": "87e311ed-ac8b-4a27-9d35-b5787eb58a41"
+    "barkplate": "b24188c6-ff26-4802-bb14-a8b2ec7a1c7a",
+    "bark_greaves": "3582a872-e8b9-4c51-97e6-a7dd1b577b5f",
+    "gel_armor": "f8514fc0-1c0f-49bc-b10f-68439fc6d364",
+    "gel_leggings": "d5f452c2-c8b3-49c1-b271-e890658d818f",
+    "wolfpelt_armor": "978bbdfa-0eb8-44a6-8553-ade1008a95ff"
   },
-  "workbench": "05a7385c-9036-4aa3-8e4d-94d6a1daa33f"
+  "workbench": "05a7385c-9036-4aa3-8e4d-94d6a1daa33f",
+  "paperdoll_gear_items": {
+    "_note": "PixelLab equipment items on character 18ae889d-3d52-4a1b-9221-fa694237ea4b (worn armour-set layers)",
+    "gel_hood": "d4cbb4ec-a5bb-485b-a507-292f23950dbe",
+    "gel_armor": "758843a5-6fee-4b3b-877c-32c8e85c08b9",
+    "gel_leggings": "6df9bbb5-2789-4bd1-9e08-2317d9816203",
+    "wolfpelt_hood": "65fd88a7-252d-4538-bbc7-1d72ac92e51c",
+    "wolfpelt_armor": "c92b1fb1-e16c-45a7-a4e5-45aeb8cde36a",
+    "wolfpelt_leggings": "7314db9a-5893-4ad2-995e-1266ee5e29c6",
+    "bark_helm": "b9635797-baff-45b9-8e47-2b3c912da387",
+    "barkplate": "b2c4f456-88ef-4607-8e14-17b7af6a0ddd",
+    "bark_greaves": "8e827a2f-92a8-4199-b281-835388e133b2"
+  }
 }

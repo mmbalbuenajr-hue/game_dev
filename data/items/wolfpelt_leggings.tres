@@ -1,15 +1,18 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_leggings.png" id="1_28nno"]
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_nb622"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_leggings.png" id="1_nb622"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/gear/wolfpelt_leggings_frames.tres" id="2_tfffn"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_msrtd"]
 
 [resource]
-script = ExtResource("2_nb622")
+script = ExtResource("3_msrtd")
 id = &"wolfpelt_leggings"
 display_name = "Wolfpelt Leggings"
-description = "Fur-lined leggings for long hunts."
-icon = ExtResource("1_28nno")
+description = "Fur-lined leggings on soft fur boots. A hunter's quiet step."
+icon = ExtResource("1_nb622")
 kind = 3
 slot = 4
 endurance = 2
+mobility = 3
 armor_set = &"wolfpelt"
+layer_frames = ExtResource("2_tfffn")

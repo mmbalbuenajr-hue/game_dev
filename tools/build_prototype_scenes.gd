@@ -27,7 +27,7 @@ const ANIMS := [
 ]
 const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
 ## Paperdoll layer -> the starter item that wears it.
-const PAPERDOLL_ITEMS := {"head": "peasant_hood", "chest": "linen_tunic", "feet": "worn_boots"}
+const PAPERDOLL_ITEMS := {"head": "peasant_hood", "chest": "linen_tunic", "feet": "patched_trousers"}
 
 const TILESET_IMAGE := "res://assets/art/tilesets/forest/forest_grass_dirt_16.png"
 const PROPS_CATALOG := "res://data/world/forest_props.json"
@@ -103,11 +103,10 @@ const ITEMS := [
 	["carrot", "Carrot", "FOOD", "NONE", 99, {}, "", 0.0, "Crunchy and sweet."],
 	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 7.0, "A heavy branch, roughly shaped. Blunt."],
 	["wooden_buckler", "Wooden Buckler", "WEAPON", "SECONDARY", 1, {"defense": 2}, "", 0.0, "A small plank shield."],
-	["hand_wraps", "Hand Wraps", "ARMOR", "HANDS", 1, {"offense": 1}, "", 0.0, "Linen strips. Better grip, harder hits."],
 	["peasant_hood", "Peasant Hood", "ARMOR", "HEAD", 1, {"precision": 1}, "", 0.0, "Keeps the rain out of your eyes."],
 	["linen_tunic", "Linen Tunic", "ARMOR", "CHEST", 1, {"defense": 1}, "", 0.0, "Worn brown linen with a rope belt."],
-	["patched_trousers", "Patched Trousers", "ARMOR", "LEGS", 1, {"endurance": 1}, "", 0.0, "Mended more than once."],
-	["worn_boots", "Worn Boots", "ARMOR", "FEET", 1, {"mobility": 1}, "", 0.0, "Soft old leather."],
+	["patched_trousers", "Patched Trousers", "ARMOR", "LEGS", 1, {"endurance": 1, "mobility": 1}, "", 0.0,
+		"Mended trousers tucked into soft old boots."],
 	["sticks", "Sticks", "MATERIAL", "NONE", 99, {}, "", 0.0, "Kindling and crafting."],
 	["stones", "Stones", "MATERIAL", "NONE", 99, {}, "", 0.0, "Small stones."],
 	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
@@ -151,40 +150,42 @@ const ITEM_EXTRA := {
 }
 
 ## Monster armour sets (data/sets/<id>.tres, pieces in data/items/, recipes in data/recipes/; all made
-## once). Worn look: head / chest / feet pieces wear the starter layers recoloured into the set's
-## colours (tools/make_set_layers.py -> paperdoll/sets/<id>/). Bonuses by pieces worn (they add up):
-## gear stats, or max_health / max_stamina / health_regen / stamina_regen (per second).
+## once). Three pieces each, one per armour slot: headgear, armor (vest and gauntlets in one piece) and
+## leggings (leggings and boots in one piece). Worn look: PixelLab draws each piece on the paperdoll
+## after its icon (character_equipment, see paperdoll/SOURCE.md), captured into
+## paperdoll/gear/<id>_<anim>.png; the build makes data/player/paperdoll/gear/<id>_frames.tres.
+## Bonuses by pieces worn (they add up): gear stats, or max_health / max_stamina / health_regen /
+## stamina_regen (per second).
 ## [id, name, {tier: {stat: value}}, {tier: text}, pieces: [id, name, slot, {stats}, description, {ingredient: amount}]]
 const SET_DIR := "res://data/sets/"
 const RECIPE_DIR := "res://data/recipes/"
+const GEAR_ART := PAPERDOLL + "gear/"
 const ARMOR_SETS := [
-	["slimeguard", "Slimeguard", {2: {"health_regen": 0.5}, 3: {"max_stamina": 15.0}, 5: {"max_health": 25.0}},
-		{2: "Regain 0.5 health a second", 3: "+15 max stamina", 5: "+25 max health"}, [
+	["slimeguard", "Slimeguard", {2: {"health_regen": 0.5, "max_stamina": 15.0}, 3: {"max_health": 25.0}},
+		{2: "Regain 0.5 health a second, +15 max stamina", 3: "+25 max health"}, [
 		["gel_hood", "Gel Hood", "HEAD", {"precision": 2}, "A hood glazed with set slime gel. Sheds rain and blows.", {"slime_gel": 4}],
-		["gel_jerkin", "Gel Jerkin", "CHEST", {"defense": 2, "endurance": 1}, "Layers of hardened gel over linen. Springy.", {"slime_gel": 6, "slime_core": 1}],
-		["gel_gloves", "Gel Gloves", "HANDS", {"offense": 1, "precision": 1}, "Tacky gloves. Nothing slips from them.", {"slime_gel": 3}],
-		["gel_greaves", "Gel Greaves", "LEGS", {"endurance": 2}, "Wobbly shin guards that soak up a knock.", {"slime_gel": 5}],
-		["gel_boots", "Gel Boots", "FEET", {"mobility": 2}, "Bouncy soles. Light on the feet.", {"slime_gel": 3, "slime_core": 1}],
+		["gel_armor", "Gel Armor", "CHEST", {"defense": 2, "offense": 1, "endurance": 1},
+			"A springy gel jerkin with tacky gloves. Nothing slips from them.", {"slime_gel": 9, "slime_core": 1}],
+		["gel_leggings", "Gel Leggings", "LEGS", {"endurance": 2, "mobility": 2},
+			"Wobbly greaves on bouncy gel boots. Light on the feet.", {"slime_gel": 8, "slime_core": 1}],
 	]],
-	["wolfpelt", "Wolfpelt", {2: {"mobility": 2}, 3: {"precision": 5}, 5: {"offense": 3, "mobility": 2}},
-		{2: "+2 mobility", 3: "+5 precision", 5: "+3 offense, +2 mobility"}, [
+	["wolfpelt", "Wolfpelt", {2: {"mobility": 2, "precision": 5}, 3: {"offense": 3, "mobility": 2}},
+		{2: "+2 mobility, +5 precision", 3: "+3 offense, +2 mobility"}, [
 		["wolfpelt_hood", "Wolfpelt Hood", "HEAD", {"precision": 3}, "A wolf's head pulled low. Sharpens the eye.", {"wolf_pelt": 2, "wolf_fang": 1}],
-		["wolfpelt_vest", "Wolfpelt Vest", "CHEST", {"defense": 2, "mobility": 1}, "Warm fur over the shoulders. Doesn't slow you.", {"wolf_pelt": 4}],
-		["fang_gauntlets", "Fang Gauntlets", "HANDS", {"offense": 3}, "Fangs stitched over the knuckles.", {"wolf_pelt": 1, "wolf_fang": 3}],
-		["wolfpelt_leggings", "Wolfpelt Leggings", "LEGS", {"endurance": 2}, "Fur-lined leggings for long hunts.", {"wolf_pelt": 3}],
-		["wolfpelt_boots", "Wolfpelt Boots", "FEET", {"mobility": 3}, "Soft paws. A hunter's quiet step.", {"wolf_pelt": 2, "wolf_fang": 1}],
+		["wolfpelt_armor", "Wolfpelt Armor", "CHEST", {"defense": 2, "offense": 3, "mobility": 1},
+			"A warm fur vest and gauntlets with fangs over the knuckles.", {"wolf_pelt": 5, "wolf_fang": 3}],
+		["wolfpelt_leggings", "Wolfpelt Leggings", "LEGS", {"endurance": 2, "mobility": 3},
+			"Fur-lined leggings on soft fur boots. A hunter's quiet step.", {"wolf_pelt": 5, "wolf_fang": 1}],
 	]],
-	["rootwarden", "Rootwarden", {2: {"defense": 2}, 3: {"stamina_regen": 1.5}, 5: {"max_health": 30.0, "health_regen": 0.5}},
-		{2: "+2 defense", 3: "Stamina comes back 1.5 a second faster", 5: "+30 max health, regain 0.5 health a second"}, [
+	["rootwarden", "Rootwarden", {2: {"defense": 2, "stamina_regen": 1.5}, 3: {"max_health": 30.0, "health_regen": 0.5}},
+		{2: "+2 defense, stamina comes back 1.5 a second faster", 3: "+30 max health, regain 0.5 health a second"}, [
 		["bark_helm", "Bark Helm", "HEAD", {"precision": 1, "defense": 1}, "A cap of living bark. Heavy, but it holds.", {"living_bark": 3, "root_fiber": 1}],
-		["barkplate", "Barkplate", "CHEST", {"defense": 4, "mobility": -1}, "Bark plates bound with roots. Stout and slow.", {"living_bark": 5, "root_fiber": 2, "heartwood": 1}],
-		["rootbound_gauntlets", "Rootbound Gauntlets", "HANDS", {"offense": 2, "defense": 1}, "Roots wound tight around the fists.", {"living_bark": 2, "root_fiber": 3}],
-		["bark_greaves", "Bark Greaves", "LEGS", {"endurance": 3, "defense": 1}, "Shin guards of living bark.", {"living_bark": 4, "root_fiber": 1}],
-		["rootbound_boots", "Rootbound Boots", "FEET", {"mobility": 1, "defense": 1}, "Rooted soles. Sure-footed on any ground.", {"living_bark": 2, "root_fiber": 2, "heartwood": 1}],
+		["barkplate", "Barkplate", "CHEST", {"defense": 5, "offense": 2, "mobility": -1},
+			"Bark plates and root-bound gauntlets. Stout and slow.", {"living_bark": 7, "root_fiber": 5, "heartwood": 1}],
+		["bark_greaves", "Bark Greaves", "LEGS", {"endurance": 3, "defense": 2, "mobility": 1},
+			"Bark shin guards on rooted boots. Sure-footed on any ground.", {"living_bark": 6, "root_fiber": 3, "heartwood": 1}],
 	]],
 ]
-## Worn layer of a set piece, by slot (paperdoll part recoloured per set).
-const SET_LAYER_PART := {"HEAD": "head", "CHEST": "chest", "FEET": "feet"}
 
 ## Monsters (data/monsters/<id>.tres, made once; designer edits kept). Art: assets/art/monsters/<id>/
 ## (tools/import_monsters.py cuts the PixelLab captures; frames.json gives cell size and counts).
@@ -217,10 +218,10 @@ const MONSTER_PACKS := {"slime": 2, "wolf": 3, "rootling": 1}
 ## Crops (data/crops/<id>.tres, made once): stage pictures <id>_0.. in FARM_ART, watered days per
 ## stage, harvest item and count.
 const CROPS := [["carrot", "Carrot", 5, [0, 1, 2, 3, 4], "carrot", 1]]
-const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers", "worn_boots"]
+const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers"]
 ## [id, count, slot]: slots 0-9 are the hotbar (keys 1-0), 10+ the bag.
 const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel", 1, 3], ["wooden_bucket", 1, 4],
-	["carrot_seeds", 10, 5], ["torch", 1, 6], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11], ["hand_wraps", 1, 12],
+	["carrot_seeds", 10, 5], ["torch", 1, 6], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11],
 	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16],
 	# For testing the workbench (for now): every monster material, a full stack each, in the bag.
 	["slime_gel", 9999, 17], ["slime_core", 9999, 18], ["wolf_pelt", 9999, 19], ["wolf_fang", 9999, 20],
@@ -246,7 +247,7 @@ const WEATHER := [
 const CROP_DIR := "res://data/crops/"
 const ITEM_ART := "res://assets/art/items/"
 ## Paperdoll layers over the body, in draw order (feet first, head last).
-const LAYER_SLOTS := ["Feet", "Legs", "Chest", "Hands", "Head"]
+const LAYER_SLOTS := ["Legs", "Chest", "Head"]
 
 ## Sound effects (tools/make_sfx.py writes the WAVs): each set becomes an AudioStreamRandomizer .tres.
 const SFX_DIR := "res://assets/audio/sfx/"
@@ -456,7 +457,10 @@ func _build_frames(part: String = "body", dir: String = PAPERDOLL) -> SpriteFram
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	for a: Array in ANIMS:
-		var tex := load(dir + "%s_%s.png" % [part, a[0]]) as Texture2D
+		var sheet := dir + "%s_%s.png" % [part, a[0]]
+		if not ResourceLoader.exists(sheet):
+			continue # not drawn for this part (the monster sets have no fidget)
+		var tex := load(sheet) as Texture2D
 		var columns := tex.get_width() / FRAME.x
 		for row in SHEET_ROWS.size():
 			var anim_name := StringName("%s_%s" % [a[0], SHEET_ROWS[row]])
@@ -486,20 +490,19 @@ func _build_paperdoll_layers() -> void:
 
 
 ## Monster armour sets: the pieces (data/items/), their recipes (data/recipes/) and the set
-## (data/sets/), each made once. Head, chest and feet pieces get the set's recoloured worn layer.
+## (data/sets/), each made once. A piece wears its PixelLab layer (paperdoll/gear/) once it is captured.
 func _build_sets() -> void:
-	for dir: String in [SET_DIR, RECIPE_DIR, "res://data/player/paperdoll/sets/"]:
+	for dir: String in [SET_DIR, RECIPE_DIR, "res://data/player/paperdoll/gear/"]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	for row: Array in ARMOR_SETS:
 		var set_id := String(row[0])
 		var pieces: Array[ItemData] = []
-		var layers := {}
-		for part: String in SET_LAYER_PART.values():
-			var layer_path := "res://data/player/paperdoll/sets/%s_%s_frames.tres" % [set_id, part]
-			_save(_build_frames(part, PAPERDOLL + "sets/%s/" % set_id), layer_path)
-			layers[part] = layer_path
 		for piece: Array in row[4]:
 			var id := String(piece[0])
+			# The piece's worn look (rebuilt every time; only once its captures exist).
+			var layer_path := "res://data/player/paperdoll/gear/%s_frames.tres" % id
+			if ResourceLoader.exists(GEAR_ART + "%s_walk.png" % id):
+				_save(_build_frames(id, GEAR_ART), layer_path)
 			var path := ITEM_DIR + id + ".tres"
 			if not ResourceLoader.exists(path):
 				var item := ItemData.new()
@@ -513,9 +516,14 @@ func _build_sets() -> void:
 				item.description = piece[4]
 				item.armor_set = StringName(set_id)
 				item.icon = load(ITEM_ART + id + ".png")
-				if SET_LAYER_PART.has(piece[2]):
-					item.layer_frames = load(layers[SET_LAYER_PART[piece[2]]])
+				if ResourceLoader.exists(layer_path):
+					item.layer_frames = load(layer_path)
 				_save(item, path)
+			else:
+				var existing := load(path) as ItemData
+				if existing.layer_frames == null and ResourceLoader.exists(layer_path):
+					existing.layer_frames = load(layer_path)
+					_save(existing, path)
 			pieces.append(load(path))
 			var recipe_path := RECIPE_DIR + id + ".tres"
 			if not ResourceLoader.exists(recipe_path):

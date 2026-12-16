@@ -1,16 +1,19 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/items/bark_greaves.png" id="1_rmipv"]
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_sckvk"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bark_greaves.png" id="1_sckvk"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/gear/bark_greaves_frames.tres" id="2_hgyqy"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_4u3fv"]
 
 [resource]
-script = ExtResource("2_sckvk")
+script = ExtResource("3_4u3fv")
 id = &"bark_greaves"
 display_name = "Bark Greaves"
-description = "Shin guards of living bark."
-icon = ExtResource("1_rmipv")
+description = "Bark shin guards on rooted boots. Sure-footed on any ground."
+icon = ExtResource("1_sckvk")
 kind = 3
 slot = 4
-defense = 1
+defense = 2
 endurance = 3
+mobility = 1
 armor_set = &"rootwarden"
+layer_frames = ExtResource("2_hgyqy")

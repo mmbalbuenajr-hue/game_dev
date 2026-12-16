@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/gel_armor.png" id="1_ngxgw"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/gear/gel_armor_frames.tres" id="2_vvrx0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_gtfuy"]
+
+[resource]
+script = ExtResource("3_gtfuy")
+id = &"gel_armor"
+display_name = "Gel Armor"
+description = "A springy gel jerkin with tacky gloves. Nothing slips from them."
+icon = ExtResource("1_ngxgw")
+kind = 3
+slot = 2
+defense = 2
+offense = 1
+endurance = 1
+armor_set = &"slimeguard"
+layer_frames = ExtResource("2_vvrx0")

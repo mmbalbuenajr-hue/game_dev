@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_rakyv"]
+[ext_resource type="Resource" path="res://data/items/slime_gel.tres" id="2_b1lby"]
+[ext_resource type="Resource" path="res://data/items/slime_core.tres" id="3_pyxvp"]
+[ext_resource type="Resource" path="res://data/items/gel_leggings.tres" id="4_e6gn8"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_1ql8g"]
+
+[resource]
+script = ExtResource("5_1ql8g")
+id = &"gel_leggings"
+result = ExtResource("4_e6gn8")
+ingredients = Array[ExtResource("1_rakyv")]([ExtResource("2_b1lby"), ExtResource("3_pyxvp")])
+amounts = PackedInt32Array(8, 1)
+category = "Slimeguard"

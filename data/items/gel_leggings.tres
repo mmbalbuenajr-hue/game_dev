@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/gel_leggings.png" id="1_xgyxr"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/gear/gel_leggings_frames.tres" id="2_cy6iy"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_e1no6"]
+
+[resource]
+script = ExtResource("3_e1no6")
+id = &"gel_leggings"
+display_name = "Gel Leggings"
+description = "Wobbly greaves on bouncy gel boots. Light on the feet."
+icon = ExtResource("1_xgyxr")
+kind = 3
+slot = 4
+endurance = 2
+mobility = 2
+armor_set = &"slimeguard"
+layer_frames = ExtResource("2_cy6iy")

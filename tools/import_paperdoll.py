@@ -35,6 +35,13 @@ FEET_Y = 36
 ANIMS = ["walk", "idle", "fidget_scratch", "tool_chop", "tool_dig", "attack_strike"]
 TOOL_ANIMS = ["tool_chop", "tool_dig"]  # 48px skeleton clips, rows 0-7 and 8-15 of tools_*.png
 LAYERS = ["chest", "feet", "head"]
+# Monster armour pieces (PixelLab character_equipment items drawn after their icons), captured like the
+# starter layers into source/gear/ (walkidle_<id> = walk rows 0-7 + idle rows 8-15, tools_<id> = chop
+# rows 0-7 + dig rows 8-15, attack_<id>; no fidget) and written to
+# gear/<id>_<anim>.png. A piece is skipped until all three captures exist.
+GEAR = ["gel_hood", "gel_armor", "gel_leggings", "wolfpelt_hood", "wolfpelt_armor", "wolfpelt_leggings",
+        "bark_helm", "barkplate", "bark_greaves"]
+GEAR_ANIMS = ["walk", "idle", "tool_chop", "tool_dig", "attack_strike"]
 TOLERANCE = 30  # colour difference that counts as "the item is here" (GIF palettes differ slightly)
 
 
@@ -98,6 +105,27 @@ def clean(img: np.ndarray, min_size: int = 3) -> np.ndarray:
     return img
 
 
+def near_body(layer: np.ndarray, body: np.ndarray, margin: int = 3) -> np.ndarray:
+    """Keeps only the layer pixels on or next to the body (within `margin` px): PixelLab redraws the dig's
+    flying dirt a little differently for every item, and those pixels aren't part of the item."""
+    from scipy.ndimage import label
+    lab, n = label(body[..., 3] > 0, structure=np.ones((3, 3)))
+    if n == 0:
+        return layer
+    sizes = np.bincount(lab.ravel())[1:]
+    near = lab == (int(np.argmax(sizes)) + 1)  # the figure itself, not the dirt flying off the shovel
+    for _ in range(margin):
+        grown = near.copy()
+        grown[1:] |= near[:-1]
+        grown[:-1] |= near[1:]
+        grown[:, 1:] |= near[:, :-1]
+        grown[:, :-1] |= near[:, 1:]
+        near = grown
+    out = layer.copy()
+    out[~near] = 0
+    return out
+
+
 def save(frames: list[list[np.ndarray]], path: Path) -> None:
     sheet = np.zeros((len(frames) * FRAME, max(len(r) for r in frames) * FRAME, 4), np.uint8)
     for r, row in enumerate(frames):
@@ -153,6 +181,24 @@ def main() -> None:
                 frames.append([layer_of(to48(w, dx, dy), b) for w, b in zip(worn[(anim, layer)][d], body[d])])
             save(frames, DIR / f"{layer}_{anim}.png")
         print(anim, "done")
+
+    gear_src = SRC / "gear"
+    (DIR / "gear").mkdir(exist_ok=True)
+    for piece in GEAR:
+        files = [gear_src / f"{kind}_{piece}.png" for kind in ("walkidle", "tools", "attack")]
+        if not all(f.exists() for f in files):
+            continue
+        wi = load_sheet(files[0], 48)
+        tw = load_sheet(files[1], 48)
+        worn_p = {"walk": wi[:8], "idle": [[unpad(f) for f in row] for row in wi[8:16]],
+                  "tool_chop": tw[:8], "tool_dig": tw[8:16], "attack_strike": load_sheet(files[2], 48)[:8]}
+        for anim in GEAR_ANIMS:
+            dx, dy = offsets[anim]
+            body = [[to48(f, dx, dy) for f in row] for row in bare[anim]]
+            frames = [[near_body(layer_of(to48(w, dx, dy), b), b) for w, b in zip(worn_p[anim][d], body[d])]
+                      for d in range(8)]
+            save(frames, DIR / "gear" / f"{piece}_{anim}.png")
+        print(piece, "done")
 
 
 if __name__ == "__main__":

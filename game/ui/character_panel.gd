@@ -1,6 +1,6 @@
 class_name CharacterPanel
 extends Control
-## Equipment panel (Tab / I): the seven slots, each with its role, the worn item and its main stat,
+## Equipment panel (Tab / I): the five slots, each with its role, the worn item and its main stat,
 ## then the stat totals. Right-click a slot to take that piece off (back into the inventory);
 ## right-click gear in the hotbar to put it on.
 
@@ -80,7 +80,7 @@ func _draw() -> void:
 		if role != "":
 			var w := font.get_string_size(role, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 			draw_string(font, Vector2(r.end.x - w, r.position.y + 8), role, HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
-				STAT_COLORS.get(ItemData.SLOT_STAT.get(slot, &""), DIM))
+				STAT_COLORS.get((ItemData.SLOT_STATS.get(slot, [&""]) as Array)[0], DIM))
 		if item:
 			if item.icon:
 				var tex := item.icon
@@ -106,17 +106,21 @@ func _draw() -> void:
 
 ## The stat a slot is for, shown at the right of its row.
 func _role(slot: ItemData.Slot) -> String:
-	if ItemData.SLOT_STAT.has(slot):
-		return String(ItemData.SLOT_STAT[slot]).substr(0, 4).to_upper()
-	return ""
+	var parts: Array[String] = []
+	for s: StringName in ItemData.SLOT_STATS.get(slot, []):
+		parts.append(String(s).substr(0, 3).to_upper())
+	return "/".join(parts)
 
 
 func _item_line(item: ItemData) -> String:
 	var text := item.display_name.to_upper()
 	if item.base_damage > 0.0:
 		text += "  DMG %d" % int(item.base_damage)
-	elif ItemData.SLOT_STAT.has(item.slot):
-		text += "  +%d" % item.stat(ItemData.SLOT_STAT[item.slot])
+	elif ItemData.SLOT_STATS.has(item.slot):
+		var total := 0
+		for s: StringName in ItemData.SLOT_STATS[item.slot]:
+			total += item.stat(s)
+		text += "  +%d" % total
 	elif item.defense > 0:
 		text += "  DEF +%d" % item.defense
 	return text

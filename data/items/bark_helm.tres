@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/items/bark_helm.png" id="1_nlsbd"]
-[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/sets/rootwarden_head_frames.tres" id="2_vp2w7"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/gear/bark_helm_frames.tres" id="2_vp2w7"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3_dhuib"]
 
 [resource]

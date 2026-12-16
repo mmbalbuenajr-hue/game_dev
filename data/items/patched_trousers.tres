@@ -2,13 +2,16 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/items/patched_trousers.png" id="1_vy8nu"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_cdedx"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/feet_frames.tres" id="2_n3vta"]
 
 [resource]
 script = ExtResource("2_cdedx")
 id = &"patched_trousers"
 display_name = "Patched Trousers"
-description = "Mended more than once."
+description = "Mended trousers tucked into soft old boots."
 icon = ExtResource("1_vy8nu")
 kind = 3
 slot = 4
 endurance = 1
+mobility = 1
+layer_frames = ExtResource("2_n3vta")

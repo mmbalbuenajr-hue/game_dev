@@ -217,7 +217,7 @@ func _draw() -> void:
 		var label := cats[i].to_upper()
 		var set_data := _set_named(cats[i])
 		if set_data and worn.has(set_data.id):
-			label += "  %d/5" % int(worn[set_data.id])
+			label += "  %d/%d" % [int(worn[set_data.id]), set_data.pieces.size()]
 		UiFrame.text(self, label, r.position + Vector2(6, 10), UiFrame.CREAM_LIT if on else UiFrame.CREAM)
 	var list := _tab_recipes()
 	for i in list.size():
@@ -258,7 +258,8 @@ func _draw_detail(recipe: Recipe, at: Vector2) -> void:
 	var armor_set := _set_named(recipe.category)
 	if armor_set:
 		var worn := int(_player.equipment.set_counts().get(armor_set.id, 0))
-		UiFrame.text(self, "%s SET   %d/5 WORN" % [armor_set.display_name.to_upper(), worn], Vector2(at.x, y), UiFrame.CREAM)
+		UiFrame.text(self, "%s SET   %d/%d WORN" % [armor_set.display_name.to_upper(), worn, armor_set.pieces.size()],
+			Vector2(at.x, y), UiFrame.CREAM)
 		y += 11
 		var tiers := armor_set.bonus_text.keys()
 		tiers.sort()

@@ -1,31 +1,26 @@
 [gd_resource type="Resource" script_class="ArmorSet" format=3]
 
-[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_uf0g2"]
-[ext_resource type="Resource" path="res://data/items/gel_hood.tres" id="2_gjsv3"]
-[ext_resource type="Resource" path="res://data/items/gel_jerkin.tres" id="3_875i6"]
-[ext_resource type="Resource" path="res://data/items/gel_gloves.tres" id="4_hyeju"]
-[ext_resource type="Resource" path="res://data/items/gel_greaves.tres" id="5_rem0v"]
-[ext_resource type="Resource" path="res://data/items/gel_boots.tres" id="6_srq1f"]
-[ext_resource type="Script" path="res://game/items/armor_set.gd" id="7_hcjft"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_vdguc"]
+[ext_resource type="Resource" path="res://data/items/gel_hood.tres" id="2_fa52v"]
+[ext_resource type="Resource" path="res://data/items/gel_armor.tres" id="3_uf0g2"]
+[ext_resource type="Resource" path="res://data/items/gel_leggings.tres" id="4_gjsv3"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_875i6"]
 
 [resource]
-script = ExtResource("7_hcjft")
+script = ExtResource("5_875i6")
 id = &"slimeguard"
 display_name = "Slimeguard"
-pieces = Array[ExtResource("1_uf0g2")]([ExtResource("2_gjsv3"), ExtResource("3_875i6"), ExtResource("4_hyeju"), ExtResource("5_rem0v"), ExtResource("6_srq1f")])
+pieces = Array[ExtResource("1_vdguc")]([ExtResource("2_fa52v"), ExtResource("3_uf0g2"), ExtResource("4_gjsv3")])
 bonuses = {
 2: {
-"health_regen": 0.5
-},
-3: {
+"health_regen": 0.5,
 "max_stamina": 15.0
 },
-5: {
+3: {
 "max_health": 25.0
 }
 }
 bonus_text = {
-2: "Regain 0.5 health a second",
-3: "+15 max stamina",
-5: "+25 max health"
+2: "Regain 0.5 health a second, +15 max stamina",
+3: "+25 max health"
 }

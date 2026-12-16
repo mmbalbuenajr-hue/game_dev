@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_armor.png" id="1_s8o0m"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/gear/wolfpelt_armor_frames.tres" id="2_0eppo"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_g0fsk"]
+
+[resource]
+script = ExtResource("3_g0fsk")
+id = &"wolfpelt_armor"
+display_name = "Wolfpelt Armor"
+description = "A warm fur vest and gauntlets with fangs over the knuckles."
+icon = ExtResource("1_s8o0m")
+kind = 3
+slot = 2
+defense = 2
+offense = 3
+mobility = 1
+armor_set = &"wolfpelt"
+layer_frames = ExtResource("2_0eppo")

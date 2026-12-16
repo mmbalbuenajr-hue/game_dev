@@ -5,7 +5,7 @@ in the shared forest palette (wood, metal, materials) and the peasant's own colo
 trousers, boots) so the clothing icons match what he wears. Placeholders until proper item art.
 
 - Drawn: axe, pickaxe, wooden_club, wooden_buckler (+ smaller `wooden_buckler_held` for the hand),
-  hand_wraps, peasant_hood, linen_tunic, patched_trousers, worn_boots, logs.
+  peasant_hood, linen_tunic, patched_trousers, logs.
 - Cut from the forest props: sticks (branch.png), stones (stones.png, left part), mushrooms.
 
 Item data: `data/items/<id>.tres` (ItemData). Held items are drawn at `grip` on the hand joint.
@@ -15,7 +15,9 @@ Item data: `data/items/<id>.tres` (ItemData). Held items are drawn at `grip` on 
 the forest palette and the existing icons as the style reference; one review `81816c2d`, candidates
 picked: 0, 2, 4, 6, 8, 10, 12, 14, 17, 18, 20, 22, 24, 27, 28, 30, 32, 34, 36, 38, 41, 42).
 - Materials: slime_gel, slime_core, wolf_pelt, wolf_fang, living_bark, root_fiber, heartwood.
-- Slimeguard: gel_hood, gel_jerkin, gel_gloves, gel_greaves, gel_boots.
-- Wolfpelt: wolfpelt_hood, wolfpelt_vest, fang_gauntlets, wolfpelt_leggings, wolfpelt_boots.
-- Rootwarden: bark_helm, barkplate, rootbound_gauntlets, bark_greaves, rootbound_boots.
+- Headgear kept from that review: gel_hood, wolfpelt_hood, bark_helm.
+Armor and leggings (each piece shows the combined outfit: vest + gauntlets, leggings + boots) were
+redone when the sets went to three slots: review `2ef50fde` (tag `combined_armor_icons`, candidates
+6, 19, 20, 9, 4, 22) → gel_armor, wolfpelt_armor, barkplate, gel_leggings, wolfpelt_leggings,
+bark_greaves.
 Object ids are in `tools/pixellab_objects.json`.

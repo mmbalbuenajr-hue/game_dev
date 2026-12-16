@@ -4,17 +4,18 @@ extends Resource
 ## Inventory; gear goes into an Equipment slot.
 
 enum Kind { MATERIAL, TOOL, WEAPON, ARMOR, FOOD, SEED }
-## Where it is worn or held. NONE: cannot be equipped.
+## Where it is worn or held. NONE: cannot be equipped. Three armour slots: HEAD (headgear), CHEST
+## (armor: vest and gauntlets in one piece) and LEGS (leggings and boots in one piece). HANDS and FEET
+## are retired (kept only so the numbers saved in .tres files stay the same); nothing uses them.
 enum Slot { NONE, HEAD, CHEST, HANDS, LEGS, FEET, PRIMARY, SECONDARY }
 
-## Each armour slot's main stat (the design: what that piece of gear is for).
-const SLOT_STAT := {
-	Slot.HEAD: &"precision", Slot.CHEST: &"defense", Slot.HANDS: &"offense",
-	Slot.LEGS: &"endurance", Slot.FEET: &"mobility",
+## Each armour slot's main stats (the design: what that piece of gear is for).
+const SLOT_STATS := {
+	Slot.HEAD: [&"precision"], Slot.CHEST: [&"defense", &"offense"], Slot.LEGS: [&"endurance", &"mobility"],
 }
 const SLOT_NAMES := {
-	Slot.HEAD: "Headgear", Slot.CHEST: "Chest Armor", Slot.HANDS: "Gauntlets", Slot.LEGS: "Leg Armor",
-	Slot.FEET: "Boots", Slot.PRIMARY: "Primary Weapon", Slot.SECONDARY: "Secondary Weapon",
+	Slot.HEAD: "Headgear", Slot.CHEST: "Armor", Slot.LEGS: "Leggings",
+	Slot.PRIMARY: "Primary Weapon", Slot.SECONDARY: "Secondary Weapon",
 }
 const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endurance", &"mobility"]
 

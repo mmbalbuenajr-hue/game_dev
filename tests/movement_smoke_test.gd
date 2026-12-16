@@ -289,9 +289,8 @@ func _run() -> void:
 	inv.select(8) # an empty slot -> the primary weapon (none yet)
 	_check(main_hand.texture == null, "selecting an empty slot leaves the hand empty")
 	var base_speed: float = player.max_speed / 1.03
-	_check(player.equip_from_inventory(12) and eq.get_item(ItemData.Slot.HANDS).id == &"hand_wraps"
-		and inv.get_stack(12).is_empty(), "hand wraps (from the bag) go on the Gauntlets slot")
-	_check(eq.total(&"offense") == 1, "gauntlets add Offense")
+	_check(Equipment.SLOTS == [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY,
+		ItemData.Slot.SECONDARY], "three armour slots: headgear, armor (vest + gauntlets), leggings (+ boots)")
 	_check(player.equip_from_inventory(11) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
 	_check(eq.total(&"defense") == 3, "the buckler adds Defense (got %d)" % eq.total(&"defense"))
 	_check(player.equip_from_inventory(7) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
@@ -302,11 +301,13 @@ func _run() -> void:
 	_check(player.unequip_to_inventory(ItemData.Slot.HEAD) and not head_layer.visible, "taking the hood off hides its layer")
 	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
 		return st.item != null and st.item.id == &"peasant_hood")) and head_layer.visible, "putting the hood back on shows it again")
-	_check(player.unequip_to_inventory(ItemData.Slot.FEET) and eq.total(&"mobility") == 0
-		and is_equal_approx(player.max_speed, base_speed), "taking boots off removes their Mobility speed bonus")
+	var legs_layer := player.get_node("LegsLayer") as AnimatedSprite2D
+	_check(legs_layer.visible, "the trousers' boots are drawn on the leggings layer")
+	_check(player.unequip_to_inventory(ItemData.Slot.LEGS) and eq.total(&"mobility") == 0 and not legs_layer.visible
+		and is_equal_approx(player.max_speed, base_speed), "taking the leggings off removes their Mobility speed bonus")
 	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
-		return st.item != null and st.item.id == &"worn_boots")) and player.max_speed > base_speed,
-		"putting the boots back on makes him faster")
+		return st.item != null and st.item.id == &"patched_trousers")) and player.max_speed > base_speed,
+		"putting the leggings back on makes him faster")
 	var rig: SkeletonRig = player.rig
 	var body := player.sprite
 	player.set_physics_process(false) # hold the animation still while we step through it
@@ -748,7 +749,7 @@ func _run() -> void:
 	for piece: ItemData in wolf_set.pieces:
 		equipment.equip(piece)
 	await process_frame
-	_check(int(equipment.set_counts().get(&"wolfpelt", 0)) == 5, "all five Wolfpelt pieces worn")
+	_check(int(equipment.set_counts().get(&"wolfpelt", 0)) == 3, "all three Wolfpelt pieces worn")
 	var piece_mob := 0
 	for piece: ItemData in wolf_set.pieces:
 		piece_mob += piece.mobility
@@ -761,7 +762,7 @@ func _run() -> void:
 	for piece: ItemData in equipment.get_set(&"rootwarden").pieces:
 		equipment.equip(piece)
 	await process_frame
-	_check(is_equal_approx(player.max_health, health_max0 + 30.0), "five Rootwarden pieces: +30 max health (%.0f)" % player.max_health)
+	_check(is_equal_approx(player.max_health, health_max0 + 30.0), "three Rootwarden pieces: +30 max health (%.0f)" % player.max_health)
 	await _shot("13_rootwarden")
 
 	if failures.is_empty():

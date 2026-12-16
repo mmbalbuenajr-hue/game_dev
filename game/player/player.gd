@@ -95,8 +95,7 @@ var _rng := RandomNumberGenerator.new()
 
 ## Armour slot -> the paperdoll layer sprite that draws it over the body.
 const LAYER_NODES := {
-	ItemData.Slot.FEET: ^"FeetLayer", ItemData.Slot.LEGS: ^"LegsLayer", ItemData.Slot.CHEST: ^"ChestLayer",
-	ItemData.Slot.HANDS: ^"HandsLayer", ItemData.Slot.HEAD: ^"HeadLayer",
+	ItemData.Slot.LEGS: ^"LegsLayer", ItemData.Slot.CHEST: ^"ChestLayer", ItemData.Slot.HEAD: ^"HeadLayer",
 }
 
 var facing: StringName = &"south"
@@ -499,6 +498,12 @@ func _start_fidget() -> bool:
 	var anim := StringName("%s_%s" % [fidgets.pick_random(), facing])
 	if not sprite.sprite_frames.has_animation(anim):
 		return false
+	# Worn gear is only drawn for some animations (the monster sets have no fidget): skip the fidget
+	# rather than show him without it.
+	for node_path: NodePath in LAYER_NODES.values():
+		var layer := get_node(node_path) as AnimatedSprite2D
+		if layer.visible and layer.sprite_frames and not layer.sprite_frames.has_animation(anim):
+			return false
 	_fidgeting = true
 	sprite.play(anim)
 	return true
