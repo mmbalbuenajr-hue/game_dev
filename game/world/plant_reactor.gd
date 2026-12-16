@@ -52,6 +52,19 @@ func _on_body_entered(body: Node2D) -> void:
 		set_physics_process(true)
 
 
+## A push from outside (a tool hit): kicks the top toward `direction` (+1 right, -1 left) and
+## drops a few leaves, without a contact sound.
+func nudge(direction: float, strength: float = 1.0) -> void:
+	if kick <= 0.0:
+		return # rigid (a dead trunk): it doesn't sway
+	_vel += signf(direction) * kick * strength
+	if not burst_path.is_empty():
+		var burst := get_node_or_null(burst_path) as CPUParticles2D
+		if burst:
+			burst.restart()
+	set_physics_process(true)
+
+
 ## Plays the contact sound (created on first use, so hundreds of plants cost nothing until touched).
 func play_sound() -> void:
 	if sound == null or Time.get_ticks_msec() - _last_sound_ms < int(sound_cooldown * 1000.0):

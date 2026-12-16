@@ -9,29 +9,32 @@ size = Vector2(28, 8)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lr2tl"]
 size = Vector2(32, 30)
 
-[node name="StumpLarge" type="Node2D" unique_id=1762401016]
+[node name="StumpLarge" type="Node2D" unique_id=939424018]
 script = ExtResource("1_hf344")
 tool = &"axe"
-drop = &"wood"
 hits = 3
+drop_items = Array[StringName]([&"logs"])
+drop_min = PackedInt32Array(2)
+drop_max = PackedInt32Array(3)
+height = 47.0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=81260504]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=109186441]
 texture = ExtResource("2_e1vby")
 centered = false
 offset = Vector2(-31, -47)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=533439230]
+[node name="Body" type="StaticBody2D" parent="." unique_id=918539632]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1061368407]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1129784271]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_q6sd5")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=205813143]
+[node name="HitArea" type="Area2D" parent="." unique_id=614281371]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=920788798]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1540031899]
 position = Vector2(0, -15)
 shape = SubResource("RectangleShape2D_lr2tl")

@@ -1,0 +1,13 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pluck_1.wav" id="1_1282f"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pluck_2.wav" id="2_tu5u6"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pluck_3.wav" id="3_e1ulm"]
+
+[resource]
+random_pitch = 1.12
+random_volume_offset_db = 2.0
+streams_count = 3
+stream_0/stream = ExtResource("1_1282f")
+stream_1/stream = ExtResource("2_tu5u6")
+stream_2/stream = ExtResource("3_e1ulm")

@@ -32,6 +32,7 @@ var _ground: TileMapLayer
 var _farm: FarmLand
 var _map_size := Vector2i.ZERO
 var _base: Image # whole map, PX per tile, fully drawn
+var _floor: Image # the same without trees and rocks (to repaint where one is cut down)
 var _shown: Image # what has been explored so far (alpha 0 elsewhere)
 var _texture: ImageTexture
 var _explored := PackedFloat32Array()
@@ -139,6 +140,9 @@ func _bind() -> void:
 			_fire_pos = (node as Node2D).global_position
 	_build_base()
 	_reveal(Vector2(_player.current_cell()), START_REVEAL)
+	var harvesting := get_tree().get_first_node_in_group(&"harvesting")
+	if harvesting and harvesting.has_signal(&"object_broken"):
+		harvesting.connect(&"object_broken", func(at: Vector2, _tree: bool) -> void: refresh_around(at))
 
 
 ## Paints the whole map once: ground brightness from each tile's picture, solid things dark.
@@ -163,21 +167,61 @@ func _build_base() -> void:
 		for x in _map_size.x:
 			var t := inverse_lerp(lo, hi, warmth[_tile_key(Vector2i(x, y))]) if hi > lo else 0.0
 			_fill_tile(_base, Vector2i(x, y), FLOOR_DARK.lerp(FLOOR_LIGHT, smoothstep(0.25, 0.75, t)))
+	_floor = _base.duplicate() as Image
 	# Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
+	for node in _solid_objects(Rect2i(Vector2i.ZERO, _map_size)):
+		_paint_solid(node)
+	_texture = ImageTexture.create_from_image(_shown)
+
+
+## Standing solid things (trees, rocks, stumps, camp pieces) whose tile is inside `area`.
+func _solid_objects(area: Rect2i) -> Array[Node2D]:
 	var objects: Array[Node] = []
 	for node in _player.get_parent().get_children():
 		if node.is_in_group(&"map_chunk"):
+			var rect: Variant = node.get_meta(&"chunk_rect", null) # world pixels
+			if rect is Rect2 and not (rect as Rect2).grow(TILE * 2).intersects(Rect2(area.position * TILE, area.size * TILE)):
+				continue
 			objects.append_array(node.get_children()) # scattered props are grouped in chunks
 		else:
 			objects.append(node)
+	var out: Array[Node2D] = []
 	for node in objects:
-		if node == _player or not node is Node2D or not node.has_node("Body"):
+		if node == _player or not node is Node2D or not node.has_node("Body") or node.is_queued_for_deletion():
 			continue
-		var base := Vector2(((node as Node2D).global_position / TILE).floor())
-		if node.has_node("Canopy") and not node.has_meta(&"map_icon"):
-			_disc(base + Vector2(0.5, -1.5), 1.9, CANOPY)
-		_fill_tile(_base, Vector2i(base), SOLID)
-	_texture = ImageTexture.create_from_image(_shown)
+		if node is Harvestable and (node as Harvestable).is_breaking():
+			continue
+		if area.has_point(Vector2i(((node as Node2D).global_position / TILE).floor())):
+			out.append(node as Node2D)
+	return out
+
+
+func _paint_solid(node: Node2D) -> void:
+	var base := Vector2((node.global_position / TILE).floor())
+	if node.has_node("Canopy") and not node.has_meta(&"map_icon"):
+		_disc(base + Vector2(0.5, -1.5), 1.9, CANOPY)
+	_fill_tile(_base, Vector2i(base), SOLID)
+
+
+## Repaints the map around `world` (a tree was felled or a rock broken there): ground first, then
+## whatever still stands nearby (and the stump it left), then the explored picture.
+func refresh_around(world: Vector2) -> void:
+	if _base == null or _floor == null:
+		return
+	var cell := Vector2i((world / TILE).floor())
+	var area := Rect2i(cell - Vector2i(3, 4), Vector2i(7, 7)).intersection(Rect2i(Vector2i.ZERO, _map_size))
+	_base.blit_rect(_floor, Rect2i(area.position * PX, area.size * PX), area.position * PX)
+	for node in _solid_objects(area.grow(3)):
+		_paint_solid(node)
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var a := _explored[y * _map_size.x + x]
+			if a <= 0.0:
+				continue
+			var col := _base.get_pixel(x * PX, y * PX)
+			col.a = a
+			_shown.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), col)
+	_texture.update(_shown)
 
 
 func _tile_key(cell: Vector2i) -> Vector3i:

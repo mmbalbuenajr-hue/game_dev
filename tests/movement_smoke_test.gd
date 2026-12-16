@@ -765,6 +765,8 @@ func _run() -> void:
 	_check(is_equal_approx(player.max_health, health_max0 + 30.0), "three Rootwarden pieces: +30 max health (%.0f)" % player.max_health)
 	await _shot("13_rootwarden")
 
+	await _harvesting_checks()
+
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
 		quit(0)
@@ -773,6 +775,118 @@ func _run() -> void:
 			printerr("FAIL: " + f)
 		print("MOVEMENT SMOKE TEST: FAIL (%d)" % failures.size())
 		quit(1)
+
+
+## Harvesting: the axe fells a tree (it topples, leaves a stump, drops logs and the minimap loses
+## its crown), the stump chops apart, the pickaxe breaks a rock the axe only clinks off, any swing
+## breaks a twig shrub, E picks mushrooms, camp pieces can't be taken apart.
+func _harvesting_checks() -> void:
+	var harvesting := main.get_node_or_null("TestMap/Harvesting") as Harvesting
+	_check(harvesting != null, "the map has a Harvesting node")
+	if harvesting == null:
+		return
+	var entities := main.get_node("TestMap/Entities")
+	var spot := Vector2i(40, 30)
+	for n in _world_objects(entities):
+		if n is Node2D and n != player and Vector2(((n as Node2D).global_position / 16.0).floor()).distance_to(Vector2(spot)) < 9.0:
+			n.free()
+	for m in get_nodes_in_group(&"monster"):
+		m.queue_free()
+	var base := Vector2(spot.x * 16 + 8, spot.y * 16 + 13)
+	var tree := (load("res://game/world/props/oak_large.tscn") as PackedScene).instantiate() as Harvestable
+	tree.position = base
+	entities.add_child(tree)
+	player.global_position = base + Vector2(0, 16)
+	player.velocity = Vector2.ZERO
+	player.health = player.max_health
+	player.inventory.selected = 0 # the axe
+	_check(player.inventory.selected_item().id == &"axe", "the axe is selected")
+	var logs := load("res://data/items/logs.tres") as ItemData
+	var logs0 := player.inventory.count_of(logs)
+	player.facing = &"north"
+	await physics_frame
+	await physics_frame
+	_check(harvesting.target_at(player.front_point(), &"axe") == tree, "the tree in front is the target")
+	var swings := 0
+	var hits0 := tree.hits
+	while is_instance_valid(tree) and not tree.is_breaking() and swings < 12:
+		player.stamina = player.max_stamina
+		if player.use_held_item(base + Vector2(0, -10)):
+			swings += 1
+		await create_timer(0.1).timeout
+		while player.is_using():
+			await process_frame
+	_check(swings == hits0, "the oak falls after %d axe swings (took %d)" % [hits0, swings])
+	await create_timer(0.5).timeout
+	_check(is_instance_valid(tree) and absf(tree.sprite.rotation) > 1.0, "the tree topples over")
+	await _shot("14_tree_falling")
+	await create_timer(1.5).timeout
+	_check(not is_instance_valid(tree), "the felled tree is gone")
+	var stump: Harvestable = null
+	for n in entities.get_children():
+		if n is Harvestable and (n as Node2D).position.distance_to(base) < 1.0:
+			stump = n
+	_check(stump != null and stump.scene_file_path.ends_with("stump_cut.tscn"), "it leaves a stump")
+	var drops := get_nodes_in_group(&"pickup")
+	_check(drops.size() >= 6, "logs and sticks lie on the ground (%d pickups)" % drops.size())
+	for d in drops:
+		(d as Node2D).global_position = player.global_position + Vector2(2, 0)
+	await create_timer(1.0).timeout
+	_check(player.inventory.count_of(logs) >= logs0 + 5, "the logs go into the bag (%d -> %d)" % [logs0, player.inventory.count_of(logs)])
+	var minimap := main.get_node("HUD").find_child("Minimap", true, false)
+	_check(minimap != null, "the minimap is there to redraw the felled tree")
+	if stump:
+		var at := player.front_point()
+		var broke := false
+		for i in 4:
+			broke = harvesting.hit_at(at, &"axe") or broke
+			if broke:
+				break
+		_check(broke, "the stump chops apart")
+	await create_timer(0.3).timeout
+
+	var rock := (load("res://game/world/props/rock_small.tscn") as PackedScene).instantiate() as Harvestable
+	rock.position = base
+	entities.add_child(rock)
+	await physics_frame
+	await physics_frame
+	var rock_hits := rock.hits
+	_check(not harvesting.hit_at(player.front_point(), &"axe") and rock.hits == rock_hits, "the axe clinks off a rock")
+	var pickups0 := get_nodes_in_group(&"pickup").size()
+	var rock_broke := false
+	for i in rock_hits:
+		rock_broke = harvesting.hit_at(player.front_point(), &"pickaxe")
+	_check(rock_broke, "the pickaxe breaks the rock in %d hits" % rock_hits)
+	await process_frame
+	var stones := 0
+	for d in get_nodes_in_group(&"pickup"):
+		if (d.get(&"item") as ItemData).id == &"stones":
+			stones += 1
+	_check(stones >= 2 and get_nodes_in_group(&"pickup").size() > pickups0, "stones drop (%d)" % stones)
+	await create_timer(0.3).timeout
+
+	var shrub := (load("res://game/world/props/twig_shrub.tscn") as PackedScene).instantiate() as Harvestable
+	shrub.position = base
+	entities.add_child(shrub)
+	await physics_frame
+	await physics_frame
+	_check(not harvesting.interact(player.front_point()), "E doesn't pull up a twig shrub")
+	_check(harvesting.hit_at(player.front_point(), &"hoe"), "any tool swing breaks a twig shrub")
+	await create_timer(0.3).timeout
+
+	var shroom := (load("res://game/world/props/mushrooms.tscn") as PackedScene).instantiate() as Harvestable
+	shroom.position = base
+	entities.add_child(shroom)
+	await physics_frame
+	await physics_frame
+	_check(harvesting.interact(player.front_point()), "E picks the mushrooms")
+	await create_timer(0.3).timeout
+
+	var seat := (load("res://game/world/props/log_seat.tscn") as PackedScene).instantiate() as Harvestable
+	_check(seat != null and not seat.can_harvest_with(&"axe"), "camp pieces can't be chopped")
+	if seat:
+		seat.free()
+	await _shot("15_harvested")
 
 
 func _hold(actions: Array[StringName], seconds: float) -> void:

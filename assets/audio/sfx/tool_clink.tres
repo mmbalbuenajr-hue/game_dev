@@ -1,0 +1,13 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tool_clink_1.wav" id="1_0fnd4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tool_clink_2.wav" id="2_bxn00"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tool_clink_3.wav" id="3_3gtim"]
+
+[resource]
+random_pitch = 1.12
+random_volume_offset_db = 2.0
+streams_count = 3
+stream_0/stream = ExtResource("1_0fnd4")
+stream_1/stream = ExtResource("2_bxn00")
+stream_2/stream = ExtResource("3_3gtim")

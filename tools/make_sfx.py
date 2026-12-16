@@ -7,8 +7,17 @@ Every sound is built from shaped noise, so it is deterministic (fixed seeds) and
   twig_snap_N      brittle crack + small cracks + dry twig crackle (twig shrubs, dead bushes, brambles)
   tree_bump_N      dull trunk thud + leaves shaking overhead (bumping a tree)
   trunk_knock_N    hollow knock of a dead, leafless trunk
+Harvesting (game/world/harvestable.gd):
+  axe_chop_N       axe biting into wood: a sharp knock with a woody ring and a splinter crack
+  tree_fall_N      a felled tree giving way: creaking fibres, then a tearing crack
+  tree_crash_N     the trunk hitting the ground: low thump, branches snapping, leaves
+  wood_break_N     a stump or log coming apart
+  pick_hit_N       pickaxe on stone: bright clink and a gritty crunch
+  rock_break_N     a rock bursting into rubble
+  tool_clink_N     a tool glancing off something it can't cut
+  pluck_N          picking up a mushroom or a stick
 
-Run:  python3 tools/make_sfx.py
+Run:  python3 tools/make_sfx.py [set names...]   (all sets when none are given)
 """
 from pathlib import Path
 
@@ -136,18 +145,141 @@ def trunk_knock(seed: int) -> np.ndarray:
     return finish(thud + 0.6 * hollow + crackle, 0.7)
 
 
+def ring(rng: np.random.Generator, t: np.ndarray, freqs: tuple, decay: tuple) -> np.ndarray:
+    """A few decaying partials (random phase and decay inside the given range)."""
+    out = np.zeros_like(t)
+    for f in freqs:
+        out += np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28)) * np.exp(-t / rng.uniform(*decay))
+    return out
+
+
+def place(x: np.ndarray, y: np.ndarray, at: float, gain: float = 1.0) -> None:
+    """Adds y into x starting at `at` seconds (cut to fit)."""
+    s = int(at * RATE)
+    n = min(y.size, x.size - s)
+    if n > 0:
+        x[s:s + n] += y[:n] * gain
+
+
+def axe_chop(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.32)
+    knock = band(rng.normal(0, 1, t.size), 180, 900) * np.exp(-t / 0.03)
+    body = ring(rng, t, (rng.uniform(180, 240), rng.uniform(380, 470), rng.uniform(700, 820)), (0.02, 0.05))
+    bite = highpass(rng.normal(0, 1, t.size) * np.exp(-t / 0.004), 2500)
+    x = knock * 1.0 + body * 0.5 + bite * 0.8
+    place(x, woody_crack(rng, int(0.06 * RATE), 0.5), rng.uniform(0.01, 0.03))
+    place(x, highpass(grains(rng, 0.2, 12, (0.001, 0.004), lambda r: r.uniform(0.0, 0.15), (0.1, 0.3)), 2000), 0.02)
+    return finish(x, 0.8)
+
+
+def tree_fall(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    dur = 1.0
+    t = t_axis(dur)
+    # Creak: a slow stick-slip of fibres (a pulse train whose rate wanders), filtered woody.
+    rate = 55 + 30 * np.sin(2 * np.pi * rng.uniform(0.6, 1.0) * t) + 20 * t
+    phase = np.cumsum(rate / RATE)
+    pulses = (np.diff(np.floor(phase), prepend=0) > 0).astype(float) * (0.6 + 0.4 * rng.random(t.size))
+    creak = band(np.convolve(pulses, np.exp(-np.arange(400) / 60.0), mode="same"), 250, 1600)
+    swell = np.minimum(t / 0.25, 1.0) * np.clip(1.15 - t, 0, 1)
+    x = creak * swell * 1.2
+    for k in range(5):
+        place(x, woody_crack(rng, int(0.07 * RATE), rng.uniform(0.3, 0.7)), 0.45 + k * rng.uniform(0.05, 0.1))
+    place(x, leaves_rustle(seed + 7) * 0.6, 0.35)
+    return finish(x, 0.65)
+
+
+def tree_crash(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    dur = 1.3
+    t = t_axis(dur)
+    f0 = rng.uniform(48, 62)
+    boom = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.8 * np.exp(-t / 0.03))) / RATE) * np.exp(-t / 0.18)
+    thump = lowpass(rng.normal(0, 1, t.size) * np.exp(-t / 0.06), 500)
+    x = boom * 1.1 + thump * 0.8
+    for _ in range(9):
+        place(x, woody_crack(rng, int(0.07 * RATE), rng.uniform(0.25, 0.8)), abs(rng.normal(0.08, 0.12)))
+    rustle = np.concatenate([leaves_rustle(seed + 3), leaves_rustle(seed + 4)])
+    place(x, rustle * 0.9, 0.02)
+    place(x, band(grains(rng, 0.8, 60, (0.004, 0.02), lambda r: abs(r.normal(0.15, 0.15)), (0.2, 0.8)), 200, 2500) * 0.5, 0.0)
+    return finish(x, 0.8)
+
+
+def wood_break(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.5)
+    thud = np.sin(2 * np.pi * np.cumsum(rng.uniform(90, 120) * (1 + 0.5 * np.exp(-t / 0.02))) / RATE) * np.exp(-t / 0.08)
+    x = thud * 0.9 + band(rng.normal(0, 1, t.size), 200, 1200) * np.exp(-t / 0.04) * 0.6
+    for _ in range(4):
+        place(x, woody_crack(rng, int(0.07 * RATE), rng.uniform(0.4, 0.9)), abs(rng.normal(0.02, 0.06)))
+    return finish(x, 0.75)
+
+
+def pick_hit(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.35)
+    clink = ring(rng, t, (rng.uniform(1900, 2300), rng.uniform(3300, 3900), rng.uniform(5200, 6100)), (0.01, 0.04))
+    crunch = band(grains(rng, 0.35, 40, (0.001, 0.006), lambda r: abs(r.normal(0.02, 0.04)), (0.2, 1.0)), 900, 6000)
+    knock = lowpass(rng.normal(0, 1, t.size) * np.exp(-t / 0.012), 700)
+    return finish(clink * 0.45 + crunch * 0.9 + knock * 0.6, 0.75)
+
+
+def rock_break(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    dur = 0.8
+    t = t_axis(dur)
+    x = lowpass(rng.normal(0, 1, t.size) * np.exp(-t / 0.05), 400) * 0.9
+    x += band(grains(rng, dur, 120, (0.002, 0.012), lambda r: abs(r.normal(0.08, 0.15)), (0.2, 1.0)), 500, 5000)
+    for _ in range(10):  # pebbles clacking as they land
+        n = int(0.02 * RATE)
+        tt = np.arange(n) / RATE
+        clack = np.sin(2 * np.pi * rng.uniform(1500, 3500) * tt) * np.exp(-tt / 0.004)
+        place(x, clack * rng.uniform(0.15, 0.4), rng.uniform(0.08, 0.6))
+    place(x, pick_hit(seed + 50) * 0.6, 0.0)
+    return finish(x, 0.8)
+
+
+def tool_clink(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.25)
+    tink = ring(rng, t, (rng.uniform(1300, 1600), rng.uniform(2600, 3100)), (0.015, 0.035))
+    thud = lowpass(rng.normal(0, 1, t.size) * np.exp(-t / 0.008), 1000)
+    return finish(tink * 0.6 + thud * 0.7, 0.55)
+
+
+def pluck(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.18)
+    pop = np.sin(2 * np.pi * np.cumsum(rng.uniform(160, 220) * (1 + 1.5 * np.exp(-t / 0.01))) / RATE) * np.exp(-t / 0.03)
+    tear = band(rng.normal(0, 1, t.size), 1200, 6000) * np.exp(-t / 0.025)
+    return finish(pop * 0.8 + tear * 0.4, 0.5)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
     "twig_snap": (twig_snap, 4),
     "tree_bump": (tree_bump, 3),
     "trunk_knock": (trunk_knock, 3),
+    "axe_chop": (axe_chop, 4),
+    "tree_fall": (tree_fall, 2),
+    "tree_crash": (tree_crash, 2),
+    "wood_break": (wood_break, 3),
+    "pick_hit": (pick_hit, 4),
+    "rock_break": (rock_break, 3),
+    "tool_clink": (tool_clink, 3),
+    "pluck": (pluck, 3),
 }
 
 
 def main() -> None:
+    import sys
+    only = set(sys.argv[1:])
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (make, count) in SETS.items():
+        if only and name not in only:
+            continue
         for i in range(count):
             data = make(1000 * (list(SETS).index(name) + 1) + i)
             path = OUT / f"{name}_{i + 1}.wav"

@@ -439,6 +439,38 @@ def _torch_map(rows: list[str]) -> Image.Image:
     return img
 
 
+# ---- Plant fiber (bushes, ferns, grass): a bundle of pale green-tan strands tied with twine.
+FIBER_PAL = {"o": OUTLINE, "g": c("8a9a4a"), "G": c("5f6e32"), "y": c("b4b46a"), "r": ROPE, "R": c("6b5634")}
+FIBER_MAP = [
+    "................",
+    "......o...o.....",
+    "...o..yo.oy..o..",
+    "...yo.gy.yg.oy..",
+    "....gogyogGoy...",
+    "....oggyggGgo...",
+    ".....gGygGgo....",
+    ".....oGyggGo....",
+    ".....rrRrrRr....",
+    ".....RrrRrrR....",
+    ".....gGygGgo....",
+    "....ogGyggGgo...",
+    "....gGgygGgGgo..",
+    "...ogG.yg.Gg.o..",
+    "...o...o...o....",
+    "................",
+]
+
+
+def plant_fiber() -> Image.Image:
+    img, _ = canvas()
+    px = img.load()
+    for y, row in enumerate(FIBER_MAP):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = FIBER_PAL[ch]
+    return img
+
+
 def torch() -> Image.Image:
     return _torch_map(TORCH_MAP)
 
@@ -454,7 +486,7 @@ ICONS = {
     "wooden_buckler_held": buckler_held,
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
     "wooden_bucket": wooden_bucket, "wooden_bucket_empty": wooden_bucket_empty, "wooden_bucket_held": wooden_bucket_held,
-    "carrot_seeds": carrot_seeds, "carrot": carrot,
+    "carrot_seeds": carrot_seeds, "carrot": carrot, "plant_fiber": plant_fiber,
 }
 
 

@@ -111,6 +111,7 @@ const ITEMS := [
 	["stones", "Stones", "MATERIAL", "NONE", 99, {}, "", 0.0, "Small stones."],
 	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
 	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
+	["plant_fiber", "Plant Fiber", "MATERIAL", "NONE", 99, {}, "", 0.0, "Tough strands from bushes, ferns and grass."],
 	# Monster drops (crafting materials for the armour sets).
 	["slime_gel", "Slime Gel", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Cool, wobbling goo. Slimes drop it."],
 	["slime_core", "Slime Core", "MATERIAL", "NONE", 9999, {}, "", 0.0, "The firm heart of a slime. Rare."],
@@ -251,7 +252,9 @@ const LAYER_SLOTS := ["Legs", "Chest", "Head"]
 
 ## Sound effects (tools/make_sfx.py writes the WAVs): each set becomes an AudioStreamRandomizer .tres.
 const SFX_DIR := "res://assets/audio/sfx/"
-const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3}
+const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
+	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
+	"pluck": 3}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -813,9 +816,23 @@ func _build_prop_scenes() -> Dictionary:
 		root.name = prop_name.to_pascal_case()
 		if String(entry["tool"]) != "":
 			root.set_script(load("res://game/world/harvestable.gd"))
-			root.set("tool", StringName(entry["tool"]))
-			root.set("drop", StringName(entry["drop"]))
+			# Camp pieces stay put: they shake when hit but can't be taken apart.
+			root.set("tool", StringName(entry["tool"]) if kind != "camp" else &"none")
 			root.set("hits", int(entry["hits"]))
+			var drop_items: Array[StringName] = []
+			var drop_min := PackedInt32Array()
+			var drop_max := PackedInt32Array()
+			for d: Array in entry.get("drops", []):
+				drop_items.append(StringName(d[0]))
+				drop_min.append(int(d[1]))
+				drop_max.append(int(d[2]))
+			root.set("drop_items", drop_items)
+			root.set("drop_min", drop_min)
+			root.set("drop_max", drop_max)
+			root.set("fx", StringName(entry.get("fx", "wood")))
+			root.set("leaves", StringName(entry.get("leaves", "")))
+			root.set("falls", bool(entry.get("falls", false)))
+			root.set("height", float(entry["base"][1]))
 
 		var sprite := Sprite2D.new()
 		sprite.name = "Sprite"
@@ -1014,6 +1031,11 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_add(entities, player, root)
 	# Monsters roam the forest away from the camp (spawned at run time into Entities).
 	_add(root, _build_monster_spawner(), root)
+	# Chopping, mining and breaking things with tools (game/world/harvesting.gd).
+	var harvesting := Node.new()
+	harvesting.name = "Harvesting"
+	harvesting.set_script(load("res://game/world/harvesting.gd"))
+	_add(root, harvesting, root)
 
 	_add(root, _build_ambience(), root)
 	_add(root, _build_day_night(), root)

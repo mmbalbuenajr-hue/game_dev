@@ -20,37 +20,37 @@ PAD = 3
 #       tool, drop, hits, sway (pixels at the top; 0 = rigid); 'sound' comes from SOUND_GROUPS below
 SPEC = {
     # trees
-    'oak_large':         ('tree', (60, 108), (18, 8), (24, 40), 'axe', 'wood', 6, 2),
-    'tree_round':        ('tree', (44, 94), (14, 6), (16, 34), 'axe', 'wood', 5, 2),
-    'birch':             ('tree', (28, 108), (8, 5), (10, 40), 'axe', 'birch_wood', 4, 2),
-    'dead_tree':         ('tree', (48, 103), (14, 6), (16, 36), 'axe', 'dry_wood', 4, 1),
-    'tree_tall':         ('tree', (51, 113), (16, 7), (18, 40), 'axe', 'wood', 6, 2),
-    'birch_pair':        ('tree', (36, 109), (16, 6), (18, 40), 'axe', 'birch_wood', 5, 2),
-    'tree_young':        ('tree', (28, 99), (6, 4), (10, 30), 'axe', 'wood', 2, 2),
-    'dead_trunk_broken': ('tree', (48, 98), (20, 8), (24, 40), 'axe', 'dry_wood', 4, 0),
+    'oak_large':         ('tree', (60, 108), (18, 8), (24, 40), 'axe', 'logs', 6, 2),
+    'tree_round':        ('tree', (44, 94), (14, 6), (16, 34), 'axe', 'logs', 5, 2),
+    'birch':             ('tree', (28, 108), (8, 5), (10, 40), 'axe', 'logs', 4, 2),
+    'dead_tree':         ('tree', (48, 103), (14, 6), (16, 36), 'axe', 'logs', 4, 1),
+    'tree_tall':         ('tree', (51, 113), (16, 7), (18, 40), 'axe', 'logs', 6, 2),
+    'birch_pair':        ('tree', (36, 109), (16, 6), (18, 40), 'axe', 'logs', 5, 2),
+    'tree_young':        ('tree', (28, 99), (6, 4), (10, 30), 'axe', 'logs', 2, 2),
+    'dead_trunk_broken': ('tree', (48, 98), (20, 8), (24, 40), 'axe', 'logs', 4, 0),
     # large props
-    'twig_shrub_large':  ('prop_large', None, None, None, 'hand', 'twigs', 1, 1),
-    'stump_large':       ('prop_large', (31, 47), (28, 8), (32, 30), 'axe', 'wood', 3, 0),
-    'log_large':         ('prop_large', (31, 41), (52, 12), (56, 24), 'axe', 'wood', 4, 0),
-    'boulder_large':     ('prop_large', (28, 45), (46, 14), (50, 34), 'pickaxe', 'stone', 6, 0),
-    'fern_large':        ('prop_large', None, None, None, 'hand', 'fiber', 1, 1),
-    'bramble_large':     ('prop_large', None, None, None, 'hand', 'fiber', 2, 1),
+    'twig_shrub_large':  ('prop_large', None, None, None, 'any', 'sticks', 1, 1),
+    'stump_large':       ('prop_large', (31, 47), (28, 8), (32, 30), 'axe', 'logs', 3, 0),
+    'log_large':         ('prop_large', (31, 41), (52, 12), (56, 24), 'axe', 'logs', 4, 0),
+    'boulder_large':     ('prop_large', (28, 45), (46, 14), (50, 34), 'pickaxe', 'stones', 6, 0),
+    'fern_large':        ('prop_large', None, None, None, 'any', 'plant_fiber', 1, 1),
+    'bramble_large':     ('prop_large', None, None, None, 'any', 'plant_fiber', 2, 1),
     # small props
-    'twig_shrub':        ('prop', None, None, None, 'hand', 'twigs', 1, 1),
-    'dead_bush':         ('prop', None, None, None, 'hand', 'twigs', 1, 1),
-    'stump_cut':         ('prop', (14, 21), (20, 7), (22, 18), 'axe', 'wood', 2, 0),
-    'stump_mossy':       ('prop', (15, 24), (22, 7), (24, 20), 'axe', 'wood', 2, 0),
-    'bush_round':        ('prop', None, None, None, 'hand', 'fiber', 1, 1),
-    'shrub_leafy':       ('prop', None, None, None, 'hand', 'fiber', 1, 1),
-    'sapling':           ('prop', None, None, None, 'hand', 'sapling', 1, 1),
-    'rock_small':        ('prop', (11, 14), (18, 7), (20, 14), 'pickaxe', 'stone', 2, 0),
-    'stones':            ('prop', None, None, None, 'hand', 'stone', 1, 0),
-    'fern':              ('prop', None, None, None, 'hand', 'fiber', 1, 1),
-    'grass_tuft':        ('prop', None, None, None, 'hand', 'fiber', 1, 1),
-    'mushrooms':         ('prop', None, None, None, 'hand', 'mushroom', 1, 0),
+    'twig_shrub':        ('prop', None, None, None, 'any', 'sticks', 1, 1),
+    'dead_bush':         ('prop', None, None, None, 'any', 'sticks', 1, 1),
+    'stump_cut':         ('prop', (14, 21), (20, 7), (22, 18), 'axe', 'logs', 2, 0),
+    'stump_mossy':       ('prop', (15, 24), (22, 7), (24, 20), 'axe', 'logs', 2, 0),
+    'bush_round':        ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
+    'shrub_leafy':       ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
+    'sapling':           ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
+    'rock_small':        ('prop', (11, 14), (18, 7), (20, 14), 'pickaxe', 'stones', 2, 0),
+    'stones':            ('prop', None, None, None, 'hand', 'stones', 1, 0),
+    'fern':              ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
+    'grass_tuft':        ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
+    'mushrooms':         ('prop', None, None, None, 'hand', 'mushrooms', 1, 0),
     'sticks':            ('prop', None, None, None, 'hand', 'sticks', 1, 0),
-    'bramble':           ('prop', None, None, None, 'hand', 'fiber', 1, 1),
-    'dead_sapling':      ('prop', None, None, None, 'hand', 'twigs', 1, 1),
+    'bramble':           ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
+    'dead_sapling':      ('prop', None, None, None, 'any', 'sticks', 1, 1),
     'branch':            ('prop', None, None, None, 'hand', 'sticks', 1, 0),
 }
 for i in range(1, 9):  # tiny ground-cover grass: decoration only
@@ -59,8 +59,8 @@ for i in range(1, 9):  # tiny ground-cover grass: decoration only
 # Starting camp (placed by hand around the spawn, not scattered). Art in environment/camp/.
 CAMP = {
     'tent_old':        ('camp', (31, 54), (48, 14), (50, 44), '', '', 0, 0),
-    'log_seat':        ('camp', (15, 18), (26, 7), (28, 14), 'axe', 'wood', 2, 0),
-    'firewood_pile':   ('camp', (15, 22), (24, 8), (26, 18), 'hand', 'wood', 1, 0),
+    'log_seat':        ('camp', (15, 18), (26, 7), (28, 14), 'axe', 'logs', 2, 0),
+    'firewood_pile':   ('camp', (15, 22), (24, 8), (26, 18), 'hand', 'logs', 1, 0),
     'stump_axe':       ('camp', (12, 26), (18, 7), (20, 18), '', '', 0, 0),
     'bedroll':         ('camp', None, None, None, '', '', 0, 0),
     'cooking_tripod':  ('camp', None, (20, 6), (24, 26), '', '', 0, 0),
@@ -86,6 +86,50 @@ SOUND_GROUPS = {
 }
 SOUND = {n: s for s, names in SOUND_GROUPS.items() for n in names}
 
+# What breaking an object gives and how it breaks (read by tools/build_prototype_scenes.gd):
+#   drops   [[item id (data/items/), min, max], ...] popped out as pickups
+#   leaves  prop left standing where it was (a felled tree's stump)
+#   falls   trees topple over away from the player instead of bursting
+#   fx      particles per hit / on breaking: wood (chips), stone (shards), leaf, twig, shroom
+# 'tool': axe / pickaxe need that tool; 'any' = any tool or weapon swing breaks it; 'hand' = also
+# picked up with E (or bare hands).
+def _h(drops, fx, leaves='', falls=False):
+    return {'drops': drops, 'fx': fx, 'leaves': leaves, 'falls': falls}
+
+
+HARVEST = {
+    'oak_large':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_cut', True),
+    'tree_round':        _h([['logs', 4, 5], ['sticks', 0, 2]], 'wood', 'stump_cut', True),
+    'birch':             _h([['logs', 3, 4], ['sticks', 1, 1]], 'wood', 'stump_cut', True),
+    'dead_tree':         _h([['logs', 2, 3], ['sticks', 2, 3]], 'wood', 'stump_mossy', True),
+    'tree_tall':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_cut', True),
+    'birch_pair':        _h([['logs', 4, 6], ['sticks', 1, 1]], 'wood', 'stump_cut', True),
+    'tree_young':        _h([['logs', 1, 2], ['sticks', 1, 1]], 'wood', '', True),
+    'dead_trunk_broken': _h([['logs', 3, 4]], 'wood'),
+    'stump_large':       _h([['logs', 2, 3]], 'wood'),
+    'stump_cut':         _h([['logs', 1, 2]], 'wood'),
+    'stump_mossy':       _h([['logs', 1, 2], ['mushrooms', 0, 1]], 'wood'),
+    'log_large':         _h([['logs', 4, 5]], 'wood'),
+    'boulder_large':     _h([['stones', 6, 9]], 'stone'),
+    'rock_small':        _h([['stones', 2, 3]], 'stone'),
+    'stones':            _h([['stones', 1, 2]], 'stone'),
+    'twig_shrub_large':  _h([['sticks', 2, 3]], 'twig'),
+    'twig_shrub':        _h([['sticks', 1, 2]], 'twig'),
+    'dead_bush':         _h([['sticks', 1, 2]], 'twig'),
+    'dead_sapling':      _h([['sticks', 1, 1]], 'twig'),
+    'sticks':            _h([['sticks', 1, 2]], 'twig'),
+    'branch':            _h([['sticks', 2, 2]], 'twig'),
+    'bush_round':        _h([['plant_fiber', 1, 2], ['sticks', 0, 1]], 'leaf'),
+    'shrub_leafy':       _h([['plant_fiber', 1, 2]], 'leaf'),
+    'fern':              _h([['plant_fiber', 1, 1]], 'leaf'),
+    'fern_large':        _h([['plant_fiber', 1, 2]], 'leaf'),
+    'bramble':           _h([['plant_fiber', 1, 1], ['sticks', 0, 1]], 'twig'),
+    'bramble_large':     _h([['plant_fiber', 1, 2], ['sticks', 1, 1]], 'twig'),
+    'grass_tuft':        _h([['plant_fiber', 1, 1]], 'leaf'),
+    'sapling':           _h([['plant_fiber', 1, 1], ['sticks', 0, 1]], 'leaf'),
+    'mushrooms':         _h([['mushrooms', 1, 2]], 'shroom'),
+}
+
 entries = []
 for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
     folder = 'camp' if kind == 'camp' else 'forest'
@@ -109,6 +153,7 @@ for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
         'name': name, 'kind': kind, 'art': f'res://assets/art/environment/{folder}/{name}.png', 'size': [w, h], 'base': [bx, by],
         'footprint': list(foot) if foot else None, 'hit': list(hit),
         'tool': tool, 'drop': drop, 'hits': hits, 'sway': sway, 'sound': SOUND.get(name, ''),
+        **HARVEST.get(name, {}),
     })
 
 OUT.write_text(json.dumps(entries, indent=1))

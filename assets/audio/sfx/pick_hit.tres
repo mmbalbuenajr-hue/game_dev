@@ -1,0 +1,15 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pick_hit_1.wav" id="1_gs55p"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pick_hit_2.wav" id="2_kypiu"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pick_hit_3.wav" id="3_0iq6t"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pick_hit_4.wav" id="4_is4k2"]
+
+[resource]
+random_pitch = 1.12
+random_volume_offset_db = 2.0
+streams_count = 4
+stream_0/stream = ExtResource("1_gs55p")
+stream_1/stream = ExtResource("2_kypiu")
+stream_2/stream = ExtResource("3_0iq6t")
+stream_3/stream = ExtResource("4_is4k2")

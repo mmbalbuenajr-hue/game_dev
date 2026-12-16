@@ -1,50 +1,361 @@
 class_name Harvestable
 extends Node2D
-## A world object the player will later be able to collect (chop, mine or pick up).
-## Data comes from game/world/props_catalog.json via tools/build_prototype_scenes.gd.
+## A world object the player can break with his tools, Stardew-style:
+##   trees   — the axe, a few hits. Each hit shudders the tree and knocks out wood chips; the last
+##             one topples it away from the player (creak, crash, dust, a little camera shake) and
+##             leaves a stump, which takes a couple more hits.
+##   rocks   — the pickaxe. Shards fly on each hit, then the rock bursts.
+##   debris  — twigs, bushes, ferns, brambles, grass tufts ("any"): any tool or weapon swing.
+##   pickups — mushrooms, sticks, branches, loose stones ("hand"): a swing, or picked up with E.
+## A wrong tool (an axe on a rock) just clinks off. What it gives pops out as ItemPickups.
+## Harvesting (game/world/harvesting.gd) sends the player's swings and E presses here.
+## Data comes from data/world/forest_props.json via tools/build_prototype_scenes.gd.
 ##
 ## Scene layout (origin = where the object meets the ground):
 ##   Sprite   — the art, base-anchored
 ##   Body     — StaticBody2D on the "world" layer, the solid footprint (only on solid objects)
-##   HitArea  — Area2D on the "interactables" layer, what tools/cursor target
-##
-## Not wired to player input yet: harvesting arrives with the tools milestone.
+##   HitArea  — Area2D on the "interactables" layer, what tools target
+##   Reactor  — optional plant_reactor.gd (sway when bumped / hit)
+##   Canopy   — optional canopy_fader.gd (trees)
 
 signal hit_taken(remaining: int)
-signal harvested(drop: StringName, amount: int)
+## item id -> count, rolled when it breaks.
+signal harvested(drops: Dictionary)
 
-## Tool needed: &"hand", &"axe", &"pickaxe" (or &"" for decoration that can't be collected).
+const ITEM_DIR := "res://data/items/"
+const PROP_DIR := "res://game/world/props/"
+const SFX_DIR := "res://assets/audio/sfx/"
+const PICKUP := preload("res://game/items/item_pickup.gd")
+const LEAF_TEXTURE := preload("res://assets/art/environment/forest/fx_leaf.png")
+const DUST_TEXTURE := preload("res://assets/art/environment/forest/fx_dust.png")
+
+## Particle colours per fx (from the forest palette).
+const FX_COLORS := {
+	&"wood": [Color("af7f73"), Color("97695a"), Color("824b39"), Color("c38b80")],
+	&"stone": [Color("b0abb3"), Color("8b878e"), Color("79747a"), Color("554c38")],
+	&"twig": [Color("876e3f"), Color("614030"), Color("92784b")],
+	&"leaf": [Color("92784b"), Color("756138"), Color("6c5f42")],
+	&"shroom": [Color("c38b80"), Color("8a5c4c"), Color("af7f73")],
+}
+## Sound set (assets/audio/sfx/<name>.tres) per fx: on a hit, and when it breaks.
+const HIT_SOUND := {&"wood": &"axe_chop", &"stone": &"pick_hit", &"twig": &"twig_snap", &"leaf": &"leaves_rustle", &"shroom": &"pluck"}
+const BREAK_SOUND := {&"wood": &"wood_break", &"stone": &"rock_break", &"twig": &"twig_snap", &"leaf": &"leaves_rustle", &"shroom": &"pluck"}
+
+## Tool needed: &"axe", &"pickaxe"; &"any" = any tool or weapon swing; &"hand" = that, or picked up
+## with E; &"none" = can't be taken apart (camp pieces).
 @export var tool: StringName = &"hand"
-## Item id this object drops when collected.
-@export var drop: StringName = &""
-@export var drop_amount: int = 1
-## Hits with the right tool before it is collected.
+## Hits with the right tool before it breaks.
 @export var hits: int = 1
+## What it gives: item ids (data/items/) with a random count between drop_min and drop_max each.
+@export var drop_items: Array[StringName] = []
+@export var drop_min := PackedInt32Array()
+@export var drop_max := PackedInt32Array()
+## Particles and sounds: &"wood", &"stone", &"twig", &"leaf", &"shroom".
+@export var fx: StringName = &"wood"
+## Prop (game/world/props/<name>.tscn) left where it stood: a felled tree's stump.
+@export var leaves: StringName = &""
+## Trees topple over instead of bursting apart.
+@export var falls: bool = false
+## Art height above the base, in pixels (how long a felled tree lies).
+@export var height: float = 16.0
+
+static var _streams: Dictionary = {}
+static var _dot: ImageTexture # a 1x1 white pixel: chips and shards are plain squares of it
+
+var _breaking: bool = false
 
 @onready var sprite: Node2D = $Sprite
 
 
+## True if `used_tool` can break it: &"axe" / &"pickaxe" / &"hoe" / &"shovel" for tools,
+## &"weapon" for a weapon swing, &"hand" for bare hands (E).
 func can_harvest_with(used_tool: StringName) -> bool:
-	return tool != &"" and (tool == &"hand" or used_tool == tool)
+	match tool:
+		&"none", &"":
+			return false
+		&"hand":
+			return true
+		&"any":
+			return used_tool != &"hand"
+	return used_tool == tool
 
 
-## Call when the player strikes this object. Returns true when it was collected.
-func take_hit(used_tool: StringName) -> bool:
+## True while it is falling over / bursting (it can't be hit any more).
+func is_breaking() -> bool:
+	return _breaking
+
+
+## A strike with `used_tool` from `from` (the player's position). Returns true when it broke.
+func take_hit(used_tool: StringName, from: Vector2 = Vector2.INF) -> bool:
+	if _breaking:
+		return false
+	var away := _away_from(from)
 	if not can_harvest_with(used_tool):
 		_shake(1.0)
+		if used_tool in [&"axe", &"pickaxe"] and tool != &"none":
+			_play(&"tool_clink")
 		return false
 	hits -= 1
 	hit_taken.emit(hits)
+	_hit_burst(away)
+	_play(HIT_SOUND.get(fx, &"axe_chop"))
 	if hits > 0:
-		_shake(2.0)
+		_wobble(away)
 		return false
-	harvested.emit(drop, drop_amount)
-	queue_free()
+	_break(away)
 	return true
 
 
-func _shake(pixels: float) -> void:
+## Rolls the drops: item id -> count (zero counts left out).
+func roll_drops() -> Dictionary:
+	var out := {}
+	for i in drop_items.size():
+		var lo := drop_min[i] if i < drop_min.size() else 1
+		var hi := drop_max[i] if i < drop_max.size() else lo
+		var n := randi_range(lo, maxi(lo, hi))
+		if n > 0:
+			out[drop_items[i]] = int(out.get(drop_items[i], 0)) + n
+	return out
+
+
+func _break(away: float) -> void:
+	_breaking = true
+	for child_name: String in ["Body", "HitArea"]:
+		var child := get_node_or_null(child_name)
+		if child:
+			child.queue_free()
+	var drops := roll_drops()
+	harvested.emit(drops)
+	if leaves != &"":
+		_leave_stump()
+	if falls:
+		_fall(away, drops)
+	else:
+		_burst_apart(drops)
+
+
+## The stump (or whatever it leaves) appears under it as it goes.
+func _leave_stump() -> void:
+	var scene := load(PROP_DIR + String(leaves) + ".tscn") as PackedScene
+	if scene == null or get_parent() == null:
+		return
+	var stump := scene.instantiate() as Node2D
+	stump.position = position
+	get_parent().add_child(stump)
+	get_parent().move_child(stump, get_index())
+
+
+## Topples over away from the player: slow at first, faster, a small bounce on landing, then the
+## trunk breaks up into its drops and fades.
+func _fall(away: float, drops: Dictionary) -> void:
+	for child_name: String in ["Canopy", "Reactor"]:
+		var child := get_node_or_null(child_name)
+		if child:
+			child.queue_free()
+	sprite.skew = 0.0
+	sprite.position = Vector2.ZERO
+	sprite.self_modulate.a = 1.0
+	if sprite is CanvasItem:
+		(sprite as CanvasItem).material = null # no wind sway while it lies on the ground
+	_play(&"tree_fall")
+	var lie := away * deg_to_rad(86.0)
 	var t := create_tween()
-	t.tween_property(sprite, "position:x", pixels, 0.05)
-	t.tween_property(sprite, "position:x", -pixels, 0.08)
-	t.tween_property(sprite, "position:x", 0.0, 0.05)
+	t.tween_property(sprite, ^"rotation", away * deg_to_rad(6.0), 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(sprite, ^"rotation", lie, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(_land.bind(away, drops))
+	t.tween_property(sprite, ^"rotation", lie - away * deg_to_rad(5.0), 0.09).set_ease(Tween.EASE_OUT)
+	t.tween_property(sprite, ^"rotation", lie, 0.12).set_ease(Tween.EASE_IN)
+	t.tween_interval(0.35)
+	t.tween_property(sprite, ^"modulate:a", 0.0, 0.4)
+	t.tween_callback(queue_free)
+
+
+func _land(away: float, drops: Dictionary) -> void:
+	_play(&"tree_crash")
+	_shake_camera(2.5)
+	var length := height * 0.9
+	var mid := Vector2(away * length * 0.5, -3.0)
+	_particles(mid, Vector2(length * 0.5, 3.0), DUST_TEXTURE, [Color(0.55, 0.46, 0.33, 0.8)], 14, 0.9,
+		Vector2(0, -1), 90.0, Vector2(4, 16), Vector2(0, -2), 1.0, 2.0)
+	if fx == &"wood" and not _is_dead_tree():
+		_particles(Vector2(away * length * 0.8, -6.0), Vector2(length * 0.2, 6.0), LEAF_TEXTURE, FX_COLORS[&"leaf"],
+			10, 1.8, Vector2(0, -1), 70.0, Vector2(8, 26), Vector2(4, 22), 1.0, 1.0)
+	_particles(mid, Vector2(length * 0.45, 2.0), null, FX_COLORS[&"wood"], 10, 0.6,
+		Vector2(0, -1), 60.0, Vector2(20, 45), Vector2(0, 140), 1.0, 2.0)
+	_spawn_drops(drops, func(_i: int) -> Vector2:
+		return Vector2(away * randf_range(0.25, 0.95) * length, randf_range(-3.0, 3.0)))
+
+
+## Bursts apart where it stands: a spray of chips / shards / leaves, a squash, gone.
+func _burst_apart(drops: Dictionary) -> void:
+	_play(BREAK_SOUND.get(fx, &"twig_snap"))
+	var colors: Array = FX_COLORS.get(fx, FX_COLORS[&"wood"])
+	var big := fx in [&"wood", &"stone"]
+	var size := Vector2(maxf(height * 0.4, 4.0), maxf(height * 0.25, 2.0))
+	_particles(Vector2(0, -height * 0.35), size, null, colors, 16 if big else 9, 0.7,
+		Vector2(0, -1), 75.0, Vector2(25, 60) if big else Vector2(15, 40), Vector2(0, 160), 1.0, 2.0)
+	if fx == &"leaf":
+		_particles(Vector2(0, -height * 0.4), size, LEAF_TEXTURE, colors, 6, 1.4,
+			Vector2(0, -1), 80.0, Vector2(6, 20), Vector2(3, 20), 1.0, 1.0)
+	if big:
+		_particles(Vector2(0, -2), Vector2(size.x, 2), DUST_TEXTURE, [Color(0.55, 0.5, 0.42, 0.7)], 8, 0.8,
+			Vector2(0, -1), 90.0, Vector2(3, 12), Vector2(0, -2), 1.0, 1.5)
+	if fx == &"stone" and height > 24.0:
+		_shake_camera(1.5)
+	var radius := clampf(height * 0.35, 6.0, 16.0)
+	_spawn_drops(drops, func(_i: int) -> Vector2:
+		var a := randf() * TAU
+		return Vector2(cos(a), sin(a) * 0.6) * randf_range(radius * 0.4, radius))
+	var t := create_tween().set_parallel()
+	t.tween_property(sprite, ^"scale", Vector2(1.15, 0.6), 0.12).set_ease(Tween.EASE_OUT)
+	t.tween_property(sprite, ^"modulate:a", 0.0, 0.12)
+	t.chain().tween_callback(queue_free)
+
+
+## Drops as pickups, one per item, each popping out to `where.call(i)` (relative to the base).
+func _spawn_drops(drops: Dictionary, where: Callable) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var i := 0
+	for id: StringName in drops:
+		var item := load(ITEM_DIR + String(id) + ".tres") as ItemData
+		if item == null:
+			push_warning("Harvestable %s: no item %s" % [name, id])
+			continue
+		for n in int(drops[id]):
+			var pickup := Node2D.new()
+			pickup.set_script(PICKUP)
+			pickup.set(&"item", item)
+			pickup.position = position + Vector2(0, -2)
+			parent.add_child(pickup)
+			pickup.call(&"pop", where.call(i))
+			i += 1
+
+
+## Chips / shards / leaves knocked out by a hit, flying back toward the player.
+func _hit_burst(away: float) -> void:
+	var colors: Array = FX_COLORS.get(fx, FX_COLORS[&"wood"])
+	var side := 6.0 if falls else 3.0 # the trunk's edge facing the player
+	var at := Vector2(-away * side, -clampf(height * 0.1, 3.0, 8.0))
+	var count := 8 if fx in [&"wood", &"stone"] else 5
+	_particles(at, Vector2(1, 2), null, colors, count, 0.6, Vector2(-away, -1.4).normalized(), 30.0,
+		Vector2(35, 70), Vector2(0, 220), 2.0, 3.0)
+	if falls and fx == &"wood" and not _is_dead_tree():
+		_particles(Vector2(0, -height * 0.7), Vector2(height * 0.25, height * 0.12), LEAF_TEXTURE,
+			FX_COLORS[&"leaf"], 3, 2.0, Vector2(0, 1), 40.0, Vector2(2, 8), Vector2(3, 18), 1.0, 1.0)
+
+
+## A one-shot burst of square pixels (texture null) or textured flakes, freed when done.
+## Relative to the base; emitted in a rect of half-size `extents`.
+func _particles(at: Vector2, extents: Vector2, texture: Texture2D, colors: Array, amount: int,
+		lifetime: float, direction: Vector2, spread: float, speed: Vector2, gravity: Vector2,
+		size_min: float, size_max: float) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var p := CPUParticles2D.new()
+	p.position = position + at
+	p.z_index = 1
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = amount
+	p.lifetime = lifetime
+	if texture == null:
+		if _dot == null:
+			var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+			img.fill(Color.WHITE)
+			_dot = ImageTexture.create_from_image(img)
+		texture = _dot
+	p.texture = texture
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = extents
+	p.direction = direction
+	p.spread = spread
+	p.initial_velocity_min = speed.x
+	p.initial_velocity_max = speed.y
+	p.gravity = gravity
+	p.damping_min = 10.0
+	p.damping_max = 30.0
+	p.scale_amount_min = size_min
+	p.scale_amount_max = size_max
+	if texture != _dot:
+		p.angular_velocity_min = -160.0
+		p.angular_velocity_max = 160.0
+	var tint := Gradient.new()
+	tint.set_color(0, colors[0])
+	tint.set_color(1, colors[colors.size() - 1])
+	for k in range(1, colors.size() - 1):
+		tint.add_point(float(k) / float(colors.size() - 1), colors[k])
+	p.color_initial_ramp = tint
+	var fade := Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.7, Color.WHITE)
+	p.color_ramp = fade
+	p.finished.connect(p.queue_free)
+	parent.add_child(p)
+	p.emitting = true
+
+
+## A hit that didn't break it: a tree sways (top moves, base stays), anything else jolts sideways.
+func _wobble(away: float) -> void:
+	var reactor := get_node_or_null("Reactor")
+	if reactor and reactor.has_method(&"nudge"):
+		reactor.call(&"nudge", away, 3.0 if falls else 1.5)
+		_shake(1.0 if falls else 1.5)
+	else:
+		_shake(1.5)
+
+
+func _shake(pixels: float) -> void:
+	if sprite == null:
+		return
+	var t := create_tween()
+	t.tween_property(sprite, ^"position:x", pixels, 0.04)
+	t.tween_property(sprite, ^"position:x", -pixels, 0.07)
+	t.tween_property(sprite, ^"position:x", 0.0, 0.05)
+
+
+func _shake_camera(pixels: float) -> void:
+	var camera := get_viewport().get_camera_2d() if get_viewport() else null
+	if camera == null:
+		return
+	var t := camera.create_tween()
+	for k in 4:
+		var f := pixels * (1.0 - k * 0.25)
+		t.tween_property(camera, ^"offset", Vector2(randf_range(-f, f), randf_range(-f, f)), 0.035)
+	t.tween_property(camera, ^"offset", Vector2.ZERO, 0.05)
+
+
+## +1 to fall / fly right (the player is on the left), -1 for left.
+func _away_from(from: Vector2) -> float:
+	if from == Vector2.INF or absf(global_position.x - from.x) < 1.0:
+		return 1.0 if randf() < 0.5 else -1.0
+	return signf(global_position.x - from.x)
+
+
+## Leafless trees (no LeafBurst) shed no leaves.
+func _is_dead_tree() -> bool:
+	return not has_node("LeafBurst")
+
+
+## One-shot sound at the object, left playing even after it is gone.
+func _play(set_name: StringName) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	if not _streams.has(set_name):
+		var path := SFX_DIR + String(set_name) + ".tres"
+		_streams[set_name] = load(path) if ResourceLoader.exists(path) else null
+	var stream := _streams[set_name] as AudioStream
+	if stream == null:
+		return
+	var player := AudioStreamPlayer2D.new()
+	player.stream = stream
+	player.bus = &"SFX"
+	player.max_distance = 500.0
+	player.position = position
+	player.finished.connect(player.queue_free)
+	parent.add_child(player)
+	player.play()

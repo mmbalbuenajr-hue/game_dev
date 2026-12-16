@@ -1,4 +1,4 @@
-# Foliage sound effects
+# Foliage and harvesting sound effects
 
 Synthesized from shaped noise by `tools/make_sfx.py` (deterministic seeds; re-run to regenerate,
 tune the recipes there). Mono 16-bit WAV, 44.1 kHz. No third-party audio.
@@ -10,7 +10,17 @@ tune the recipes there). Mono 16-bit WAV, 44.1 kHz. No third-party audio.
 | twig_snap | 4 | twig shrubs, dead bush/sapling, brambles, sticks, branch |
 | tree_bump | 3 | leafy trees (trunk thud + leaves overhead) |
 | trunk_knock | 3 | dead tree, broken dead trunk |
+| axe_chop | 4 | each axe hit on a tree, stump or log (harvestable.gd, fx wood) |
+| tree_fall | 2 | a felled tree giving way (creak, tearing crack) |
+| tree_crash | 2 | the trunk landing (thump, snapping branches, leaves) |
+| wood_break | 3 | a stump or log coming apart |
+| pick_hit | 4 | each pickaxe hit on stone |
+| rock_break | 3 | a rock bursting into rubble |
+| tool_clink | 3 | an axe or pickaxe glancing off something it can't break |
+| pluck | 3 | picking mushrooms |
 
 Each set has a `<set>.tres` AudioStreamRandomizer (made by `tools/build_prototype_scenes.gd`):
 random variation without repeats, pitch spread ×1.12, ±2 dB. Loudness per set: `SOUND_DB` in the
-build script. Played by `plant_reactor.gd` on the `SFX` bus.
+build script. Foliage sets are played by `plant_reactor.gd`, harvesting sets by `game/world/harvestable.gd`
+(`HIT_SOUND` / `BREAK_SOUND` per fx; twig and leaf debris reuse twig_snap / leaves_rustle), all on
+the `SFX` bus. `python3 tools/make_sfx.py axe_chop pick_hit` regenerates just those sets.

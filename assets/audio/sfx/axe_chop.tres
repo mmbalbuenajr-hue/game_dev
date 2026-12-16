@@ -1,0 +1,15 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/axe_chop_1.wav" id="1_a8dhv"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/axe_chop_2.wav" id="2_31oes"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/axe_chop_3.wav" id="3_q0nqo"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/axe_chop_4.wav" id="4_qtqri"]
+
+[resource]
+random_pitch = 1.12
+random_volume_offset_db = 2.0
+streams_count = 4
+stream_0/stream = ExtResource("1_a8dhv")
+stream_1/stream = ExtResource("2_31oes")
+stream_2/stream = ExtResource("3_q0nqo")
+stream_3/stream = ExtResource("4_qtqri")
