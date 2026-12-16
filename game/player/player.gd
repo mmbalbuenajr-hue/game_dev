@@ -14,6 +14,8 @@ extends CharacterBody2D
 signal tool_used(item: ItemData, at: Vector2)
 ## Emitted after seeds / a bucket were used: what happened (&"planted", &"watered", &"filled"...).
 signal item_used(item: ItemData, result: StringName)
+## Health or stamina changed (the HUD orbs).
+signal vitals_changed
 
 ## Tile size, for aiming at the tile in front.
 const TILE := 16
@@ -40,6 +42,19 @@ const FACINGS: Array[StringName] = [
 ## Seconds he is busy after using seeds or the bucket.
 @export var ground_use_time: float = 0.45
 
+@export_group("Vitals")
+@export var max_health: float = 100.0
+## Stamina: swinging a tool or using seeds / the bucket spends it; it comes back while not working.
+## A tool can't be used without enough stamina for it.
+@export var max_stamina: float = 100.0
+@export var stamina_regen: float = 6.0 # per second
+@export var tool_stamina_cost: float = 4.0 # each swing (axe, hoe, pickaxe, shovel)
+@export var ground_use_stamina_cost: float = 1.0 # planting, watering, filling the bucket
+@export_group("")
+
+var health: float = 100.0
+var stamina: float = 100.0
+
 ## Armour slot -> the paperdoll layer sprite that draws it over the body.
 const LAYER_NODES := {
 	ItemData.Slot.FEET: ^"FeetLayer", ItemData.Slot.LEGS: ^"LegsLayer", ItemData.Slot.CHEST: ^"ChestLayer",
@@ -63,6 +78,8 @@ var _using: ItemData = null
 func _ready() -> void:
 	add_to_group(&"player")
 	_base_speed = max_speed
+	health = max_health
+	stamina = max_stamina
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.frame_changed.connect(_on_frame_changed)
 	equipment.changed.connect(_on_equipment_changed)
@@ -118,13 +135,33 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	if item == null or item.use_animation == &"":
 		return interact_ahead()
 	var anim := StringName("%s_%s" % [item.use_animation, facing])
-	if not sprite.sprite_frames.has_animation(anim):
+	if not sprite.sprite_frames.has_animation(anim) or not spend_stamina(tool_stamina_cost):
 		return false
 	_using = item
 	_fidgeting = false
 	reset_idle_timer()
 	sprite.play(anim)
 	return true
+
+
+## Spends stamina if there is enough (or always, with force: it just bottoms out). False if too tired.
+func spend_stamina(amount: float, force: bool = false) -> bool:
+	if stamina < amount and not force:
+		return false
+	stamina = maxf(stamina - amount, 0.0)
+	vitals_changed.emit()
+	return true
+
+
+## Takes damage (resistances come later). Health doesn't go below 0.
+func take_damage(amount: float) -> void:
+	health = clampf(health - amount, 0.0, max_health)
+	vitals_changed.emit()
+
+
+func heal(amount: float) -> void:
+	health = clampf(health + amount, 0.0, max_health)
+	vitals_changed.emit()
 
 
 ## True while a use animation is playing.
@@ -172,6 +209,8 @@ func _use_on_ground(item: ItemData) -> bool:
 	_play_idle()
 	if result == &"":
 		return false
+	if result != &"harvested":
+		spend_stamina(ground_use_stamina_cost, true)
 	_using = item
 	if result == &"watered" or result == &"poured":
 		rig.pour_once()
@@ -243,6 +282,9 @@ func _refresh_held() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not _using and stamina < max_stamina:
+		stamina = minf(stamina + stamina_regen * delta, max_stamina)
+		vitals_changed.emit()
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if _using:
 		input = Vector2.ZERO # planted while swinging

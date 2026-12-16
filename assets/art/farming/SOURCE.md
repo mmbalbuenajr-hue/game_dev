@@ -9,12 +9,14 @@
 | carrot_2.png | young tuft | 2064292c-0a32-4490-b606-de44192e0001 |
 | carrot_3.png | tall leaves | 5b7ce318-f361-4eb7-935e-bfd122a7eaac |
 | carrot_4.png | grown, orange top showing (harvestable) | 74e9f7bb-a454-40a3-837c-23c5ea9f617d |
+| withered_0..5.png | withered plants on the starting plots (dead carrot, dead carrot, dry stalks, dry stalks, dead weeds, dead weeds) | ed944770-2c0f-4eae-a2b2-ced67002e159, b4c9dbb3-f502-4962-8ea2-e55d9be16cc4, 3be17c9e-4f64-4275-894d-5a36f24c8b04, 3f8d2abe-8d97-4c5f-9726-87142c84ad8c, abdfc98f-d9c7-41b5-8740-d0db1e3bcab1, ee8d2db3-6362-45f2-afd3-037490b9e44d |
 | well.png | old stone well with a wooden roof and crank (trimmed; base of the ring at 19,43) | 72afed7a-37a0-4fb3-b0eb-0079dc322b51 |
 
 The carrot stages were picked from one 64-candidate 16px sheet (per-item descriptions "stage 1: a few
 tiny carrot seeds in a small dark soil dimple" ... "stage 5: fully grown carrot ready to harvest, orange
 carrot top showing in the ground under lush feathery green leaves"); the well from a 16-candidate 48px
-sheet. 10 generations each. Stages are 16x16, drawn on their tile, bottom-aligned (FarmLand).
+sheet; the withered plants from another 64-candidate 16px sheet ("withered dead carrot plant...",
+"dead wilted crop stalks...", "small clump of dead dry weeds..."). 10 generations each. Stages are 16x16, drawn on their tile, bottom-aligned (FarmLand).
 
 ## Made in code
 

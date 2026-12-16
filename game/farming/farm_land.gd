@@ -5,6 +5,9 @@ extends Node2D
 ## watered (checked when the day rolls over; the soil then dries). A grown crop is harvested by
 ## using anything on it, or with E (interact).
 ##
+## Withered plots (withered_plots) start tilled with a dead plant on them: the hoe or E clears it,
+## then the plot can be planted.
+##
 ## The player asks every node in group "item_use_handler" to handle a seed / bucket use
 ## (handle_item_use) and E presses (interact). Tilling comes from the player's tool_used signal.
 
@@ -23,9 +26,13 @@ const SPLASH := Color("7d9bb8")
 @export var entities_path: NodePath = ^"../Entities"
 ## The ground; tiles outside its used area can't be tilled.
 @export var ground_path: NodePath = ^"../Ground"
+## Plots that start tilled with a withered plant on them.
+@export var withered_plots: Array[Vector2i] = []
+## Pictures of withered plants (one is picked per plot).
+@export var withered_textures: Array[Texture2D] = []
 
 ## Vector2i -> {"watered": bool, "crop": CropData or null, "days": int (watered days grown),
-## "sprite": Sprite2D or null}
+## "withered": bool, "sprite": Sprite2D or null}
 var plots: Dictionary = {}
 
 var _soil: TileMapLayer
@@ -39,6 +46,7 @@ var _ground: TileMapLayer
 
 func _ready() -> void:
 	add_to_group(&"item_use_handler")
+	add_to_group(&"farm_land")
 	_entities = get_node_or_null(entities_path) as Node2D
 	_ground = get_node_or_null(ground_path) as TileMapLayer
 	_soil = TileMapLayer.new()
@@ -49,6 +57,7 @@ func _ready() -> void:
 	_cursor.name = "Cursor"
 	_cursor.draw.connect(_draw_cursor)
 	add_child(_cursor)
+	_add_withered_plots.call_deferred()
 	var clock := get_node_or_null(^"/root/GameClock")
 	if clock:
 		clock.day_passed.connect(_on_day_passed)
@@ -59,6 +68,15 @@ func _bind_player() -> void:
 	_player = get_tree().get_first_node_in_group(&"player") as Player
 	if _player:
 		_player.tool_used.connect(_on_tool_used)
+
+
+func _add_withered_plots() -> void:
+	for cell in withered_plots:
+		plots[cell] = _new_plot()
+		plots[cell]["withered"] = not withered_textures.is_empty()
+	for cell in withered_plots:
+		_refresh_soil(cell)
+		_refresh_crop(cell)
 
 
 func _make_tileset() -> TileSet:
@@ -102,6 +120,10 @@ func stage_at(cell: Vector2i) -> int:
 	return crop.stage_for(plots[cell]["days"]) if crop else -1
 
 
+func is_withered(cell: Vector2i) -> bool:
+	return plots.has(cell) and plots[cell]["withered"]
+
+
 func is_grown(cell: Vector2i) -> bool:
 	var crop := crop_at(cell)
 	return crop != null and crop.is_grown(plots[cell]["days"])
@@ -110,14 +132,14 @@ func is_grown(cell: Vector2i) -> bool:
 ## Inside the map, not tilled yet, and nothing standing on it (trees, rocks, collectables, the well).
 func can_till(cell: Vector2i) -> bool:
 	if plots.has(cell):
-		return false
+		return is_withered(cell) # the hoe clears a withered plant
 	if _ground and not _ground.get_used_rect().grow(-1).has_point(cell):
 		return false
 	return _tile_is_free(cell)
 
 
 func can_plant(cell: Vector2i) -> bool:
-	return plots.has(cell) and plots[cell]["crop"] == null
+	return plots.has(cell) and plots[cell]["crop"] == null and not plots[cell]["withered"]
 
 
 func _tile_is_free(cell: Vector2i) -> bool:
@@ -136,9 +158,11 @@ func _tile_is_free(cell: Vector2i) -> bool:
 
 ## Hoe: empty tile -> tilled soil (clears ground-cover grass on it). False if it can't be tilled.
 func till(cell: Vector2i) -> bool:
+	if is_withered(cell):
+		return clear_withered(cell)
 	if not can_till(cell):
 		return false
-	plots[cell] = {"watered": false, "crop": null, "days": 0, "sprite": null}
+	plots[cell] = _new_plot()
 	for grass: Node in get_tree().get_nodes_in_group(&"ground_cover"):
 		if grass is Node2D and cell_at((grass as Node2D).global_position) == cell:
 			grass.queue_free()
@@ -146,6 +170,21 @@ func till(cell: Vector2i) -> bool:
 	_puff(cell, Color("614030"))
 	plot_changed.emit(cell)
 	return true
+
+
+## Pulls the withered plant off a plot (it stays tilled, ready to plant).
+func clear_withered(cell: Vector2i) -> bool:
+	if not is_withered(cell):
+		return false
+	plots[cell]["withered"] = false
+	_refresh_crop(cell)
+	_puff(cell, Color("6c5f42"))
+	plot_changed.emit(cell)
+	return true
+
+
+func _new_plot() -> Dictionary:
+	return {"watered": false, "crop": null, "days": 0, "withered": false, "sprite": null}
 
 
 func plant(cell: Vector2i, crop: CropData) -> bool:
@@ -234,9 +273,10 @@ func handle_item_use(slot: int, at: Vector2) -> StringName:
 	return &""
 
 
-## E / using an item with no use of its own: harvest a grown crop there.
+## E / using an item with no use of its own: harvest a grown crop there, or pull a withered plant.
 func interact(at: Vector2) -> bool:
-	return harvest(cell_at(at)) != null
+	var cell := cell_at(at)
+	return harvest(cell) != null or clear_withered(cell)
 
 
 func _water_source_at(at: Vector2) -> bool:
@@ -265,7 +305,7 @@ func _process(_delta: float) -> void:
 				else:
 					var stack := _player.inventory.get_stack(_player.inventory.selected)
 					color = CURSOR_WATER if stack.water > 0 and plots.has(cell) else CURSOR_BAD
-		if color == Color.TRANSPARENT and is_grown(cell):
+		if color == Color.TRANSPARENT and (is_grown(cell) or is_withered(cell)):
 			color = CURSOR_OK
 	if cell != _cursor_cell or color != _cursor_color:
 		_cursor_cell = cell
@@ -296,7 +336,12 @@ func _refresh_crop(cell: Vector2i) -> void:
 	var plot: Dictionary = plots[cell]
 	var crop: CropData = plot["crop"]
 	var sprite: Sprite2D = plot["sprite"]
-	if crop == null or crop.stages.is_empty():
+	var texture: Texture2D = null
+	if plot["withered"] and not withered_textures.is_empty():
+		texture = withered_textures[absi(cell.x * 7 + cell.y * 13) % withered_textures.size()]
+	elif crop and not crop.stages.is_empty():
+		texture = crop.stages[crop.stage_for(plot["days"])]
+	if texture == null:
 		if sprite:
 			sprite.queue_free()
 			plot["sprite"] = null
@@ -309,7 +354,7 @@ func _refresh_crop(cell: Vector2i) -> void:
 		sprite.position = Vector2(cell.x * T + T / 2.0, cell.y * T + T - 2)
 		(_entities if _entities else self).add_child(sprite)
 		plot["sprite"] = sprite
-	sprite.texture = crop.stages[crop.stage_for(plot["days"])]
+	sprite.texture = texture
 
 
 func _splash(cell: Vector2i) -> void:

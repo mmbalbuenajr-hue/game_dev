@@ -5,7 +5,7 @@ extends Control
 ## Hovering a slot shows the item's name.
 
 const COLUMNS := 5
-const SLOT := 26
+const SLOT := 24
 const GAP := 2
 const PAD := 5
 const TOP := 16
@@ -20,6 +20,8 @@ const DIM := Color("988056")
 
 var _player: Player
 var _hover: int = -1
+var _slot_tex: Texture2D = preload("res://assets/art/ui/hud/slot.png")
+var _slot_hover_tex: Texture2D = preload("res://assets/art/ui/hud/slot_selected.png")
 
 
 func _ready() -> void:
@@ -103,8 +105,7 @@ func _draw() -> void:
 	draw_string(font, Vector2(PAD, 11), "BAG", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, TITLE)
 	for i in slot_count():
 		var r := slot_rect(i)
-		draw_rect(r, Color(0, 0, 0, 0.35))
-		draw_rect(r.grow(-0.5), TITLE if i == _hover else BORDER, false, 1.0)
+		draw_texture(_slot_hover_tex if i == _hover else _slot_tex, r.position)
 		Hotbar.draw_stack(self, r, _player.inventory.get_stack(index_of(i)), font)
 	# Bottom line: the hovered item's name, otherwise how to use the bag.
 	var stack := _player.inventory.get_stack(index_of(_hover)) if _hover >= 0 else null

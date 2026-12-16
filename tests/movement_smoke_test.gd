@@ -161,7 +161,26 @@ func _run() -> void:
 	var map := main.get_node("TestMap")
 	_check(map.has_node("Entities/Bonfire") and map.has_node("Entities/TentOld"), "camp has a bonfire and a tent")
 	var bonfire := map.get_node("Entities/Bonfire") as Node2D
-	_check(bonfire.global_position.distance_to(Vector2(24, 22) * 16) < 64.0, "bonfire is next to the start")
+	_check(bonfire.global_position.distance_to(Vector2(46, 32) * 16) < 64.0, "bonfire is next to the start")
+	var ground_rect := (map.get_node("Ground") as TileMapLayer).get_used_rect()
+	_check(ground_rect.size == Vector2i(96, 64) and Vector2i((bonfire.global_position / 16).floor()) == ground_rect.get_center(),
+		"the map is 96x64 with the camp at its centre (%s)" % str(ground_rect))
+	var camp_rects: Array[Rect2] = []
+	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well"]:
+		var piece := map.get_node("Entities/" + camp_name) as Node2D
+		var spr := piece.get_node("Sprite") as Sprite2D
+		camp_rects.append(Rect2(spr.get_rect().position + piece.global_position + spr.position, spr.get_rect().size))
+	var covering: Array[String] = []
+	for n in map.get_node("Entities").get_children():
+		if n.name in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Bonfire", "Player"] \
+				or not n.has_node("Sprite"):
+			continue
+		var spr := n.get_node("Sprite") as Sprite2D
+		var r := Rect2(spr.get_rect().position + (n as Node2D).global_position + spr.position, spr.get_rect().size)
+		for k in camp_rects:
+			if r.intersects(k):
+				covering.append(String(n.name))
+	_check(covering.is_empty(), "no tree, bush or grass is drawn over the camp pieces (%s)" % str(covering))
 	var clock := root.get_node("GameClock") # looked up at runtime: autoload names don't exist when test scripts compile
 	var hud := "HUD/TopLeft/Clock/Row/"
 	var phase_label := main.get_node(hud + "Info/PhaseRow/Phase") as Label
@@ -349,12 +368,19 @@ func _run() -> void:
 	# refill the bucket at the well.
 	var farm := main.get_node("TestMap/FarmLand") as FarmLand
 	var game_clock := root.get_node("GameClock")
-	player.global_position = Vector2(23 * 16 + 8, 25 * 16 + 10) # just north of the farm field
+	player.global_position = Vector2(49 * 16 + 8, 35 * 16 + 10) # just north of the free part of the field
 	await physics_frame
-	var plot := Vector2i(23, 26)
-	_check(not farm.can_till(Vector2i(28, 27)), "the well's tile can't be tilled")
+	var plot := Vector2i(49, 36)
+	_check(not farm.can_till(Vector2i(52, 37)), "the well's tile can't be tilled")
+	_check(farm.is_withered(Vector2i(44, 36)) and farm.is_withered(Vector2i(47, 37)) and not farm.can_plant(Vector2i(44, 36)),
+		"the farm starts with withered plots that can't be planted yet")
+	_check(farm.till(Vector2i(44, 36)) and not farm.is_withered(Vector2i(44, 36)) and farm.can_plant(Vector2i(44, 36)),
+		"the hoe clears a withered plot, ready to plant")
+	_check(farm.interact(farm.cell_center(Vector2i(45, 36))) and farm.can_plant(Vector2i(45, 36)), "E pulls a withered plant")
 	inv.select(2) # hoe
+	var stamina_before := player.stamina
 	player.use_held_item(player.global_position + Vector2(0, 60))
+	_check(player.stamina < stamina_before, "swinging a tool spends stamina (%.1f -> %.1f)" % [stamina_before, player.stamina])
 	await create_timer(1.0).timeout
 	_check(farm.is_tilled(plot), "the hoe turns the empty tile in front of him into tilled soil")
 	inv.select(5) # seeds
@@ -382,14 +408,30 @@ func _run() -> void:
 	_check(player.interact_ahead() and inv.count_of(carrot) == 1 and farm.is_tilled(plot) and farm.crop_at(plot) == null,
 		"E harvests the grown carrot into the inventory; the soil stays tilled")
 	inv.set_water(4, 0)
-	player.global_position = Vector2(28 * 16 + 8, 28 * 16 + 12) # just south of the well
+	player.global_position = Vector2(52 * 16 + 8, 38 * 16 + 12) # just south of the well
 	await physics_frame
 	await create_timer(0.5).timeout
 	_check(player.use_held_item(player.global_position + Vector2(0, -60)) and inv.get_stack(4).water == 10,
 		"using the bucket on the well fills it (%d)" % inv.get_stack(4).water)
 	await create_timer(0.5).timeout
 	inv.select(0)
+	player.stamina = 1.0
+	_check(not player.use_held_item(player.global_position + Vector2(60, 0)), "too tired to swing with no stamina left")
+	await create_timer(0.5).timeout
+	_check(player.stamina > 1.0, "stamina comes back while resting (%.1f)" % player.stamina)
+	player.stamina = player.max_stamina
+	# The club held facing the camera leans away from his face (up and to the left of the screen).
+	inv.select(8)
+	player.facing = &"south"
+	player.sprite.play(&"idle_south")
+	await process_frame
+	var club_dir := player.rig.main_hand.transform.basis_xform(Vector2(1, -1))
+	_check(eq.get_item(ItemData.Slot.PRIMARY) != null and club_dir.x < 0.0 and club_dir.y < 0.0,
+		"facing the camera, the club points up-left, away from the face (%s)" % club_dir)
+	inv.select(0)
 	var hud_layer := main.get_node("HUD")
+	var minimap := hud_layer.get_node("TopRight/Minimap") as Minimap
+	_check(minimap != null and minimap.visible, "the minimap is in the top-right corner")
 	_check(hud_layer.has_node("Bottom/Hotbar") and hud_layer.has_node("Left/CharacterPanel"), "HUD has the hotbar and the equipment panel")
 	var panel := hud_layer.get_node("Left/CharacterPanel") as Control
 	var tab := InputEventAction.new()

@@ -18,26 +18,26 @@ size = Vector2(24, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lxcye"]
 size = Vector2(22, 8)
 
-[node name="Fern" type="Node2D" unique_id=349342535]
+[node name="Fern" type="Node2D" unique_id=94023172]
 script = ExtResource("1_pc7ag")
 drop = &"fiber"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=401669561]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1987889857]
 material = SubResource("ShaderMaterial_8ymxw")
 texture = ExtResource("3_8q14t")
 centered = false
 offset = Vector2(-15, -20)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=654145068]
+[node name="HitArea" type="Area2D" parent="." unique_id=1373306337]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=2039709334]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1085790732]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_hcgpu")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=1870156725]
+[node name="Reactor" type="Area2D" parent="." unique_id=182092978]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -47,6 +47,6 @@ kick = 2.2
 sound = ExtResource("5_ud7gp")
 sound_db = -3.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=457446134]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=149259710]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_lxcye")

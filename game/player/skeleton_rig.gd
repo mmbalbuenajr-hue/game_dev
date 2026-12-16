@@ -30,6 +30,12 @@ const CARRY_ANGLES := {
 	"east": 72.0, "south_east": 80.0, "south": 90.0, "south_west": 100.0,
 	"west": 108.0, "north_west": 100.0, "north": 90.0, "north_east": 80.0,
 }
+## Screen angle (degrees) a held weapon points at, per facing: up and outward, away from his head
+## (facing the camera his right hand is on the left of the screen, so the club leans left).
+const WEAPON_ANGLES := {
+	"south": -120.0, "south_east": -115.0, "south_west": -120.0, "west": -120.0,
+	"east": -60.0, "north_east": -60.0, "north": -60.0, "north_west": -70.0,
+}
 ## How long a carried tool looks (fraction of its full length).
 const CARRY_LENGTH := 0.8
 ## How far a bucket tips when pouring (degrees).
@@ -149,6 +155,8 @@ func hold(sprite: Sprite2D, item: ItemData) -> void:
 	sprite.set_meta(&"centered", item != null and item.kind == ItemData.Kind.WEAPON
 		and item.slot == ItemData.Slot.SECONDARY)
 	sprite.set_meta(&"carry_down", item != null and item.is_swung())
+	sprite.set_meta(&"weapon_rest", item != null and item.kind == ItemData.Kind.WEAPON
+		and item.slot != ItemData.Slot.SECONDARY)
 	_place_held(sprite, &"hand_r" if sprite == main_hand else &"hand_l")
 
 
@@ -174,6 +182,8 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		return
 	if sprite.get_meta(&"carry_down", false):
 		sprite.transform = swing_transform(CARRY_ANGLES.get(facing, 90.0), CARRY_LENGTH, flip)
+	elif sprite.get_meta(&"weapon_rest", false):
+		sprite.transform = swing_transform(WEAPON_ANGLES.get(facing, -60.0), 1.0, flip)
 	elif sprite == main_hand and pour > 0.0:
 		# Tipping a carried item (the bucket) forward, about the hand.
 		var away := facing.ends_with("west") or facing == &"north"

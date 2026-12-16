@@ -1,0 +1,241 @@
+class_name Minimap
+extends Control
+## Top-right minimap, Diablo 4 style: a borderless, softly fading window on the land around the
+## player. Only explored ground shows (it is revealed in a circle around him as he walks): forest
+## floor dark, worn dirt paths lighter, trees and rocks as dark spots, tilled plots brown. Icons
+## for the camp (tent, bonfire, well) and an arrow for the player; the area's name underneath.
+## The world is found through groups: "world_ground" (TileMapLayer), "player", "map_icon"
+## (meta map_icon = tent / fire / well), "farm_land".
+
+const TILE := 16
+const PX := 3 # minimap pixels per tile
+const VIEW := Vector2(108, 108) # minimap window, in screen pixels (36 x 36 tiles)
+const REVEAL_RADIUS := 12.0 # tiles
+const START_REVEAL := 15.0
+const BACKDROP := Color(0.03, 0.03, 0.025, 0.4)
+const FLOOR_DARK := Color("2e2c20") # mossy forest floor
+const FLOOR_LIGHT := Color("a8916a") # bare dirt: paths and clearings
+const SOLID := Color("12110c")
+const CANOPY := Color("1b1a13")
+const PLOT := Color("6a3f24")
+const PLOT_WET := Color("3c2414")
+const ARROW := Color("f2e3b8")
+const ARROW_EDGE := Color("1a1206")
+const NAME := Color("e8dcc0")
+const SUBNAME := Color("9a8a68")
+## Area names: within this many tiles of the bonfire it's the camp.
+const CAMP_RADIUS := 12.0
+
+var _player: Player
+var _ground: TileMapLayer
+var _farm: FarmLand
+var _map_size := Vector2i.ZERO
+var _base: Image # whole map, PX per tile, fully drawn
+var _shown: Image # what has been explored so far (alpha 0 elsewhere)
+var _texture: ImageTexture
+var _explored := PackedFloat32Array()
+var _last_cell := Vector2i(-9999, -9999)
+var _fire_pos := Vector2.INF
+var _name_label: Label
+var _sub_label: Label
+
+
+func _ready() -> void:
+	custom_minimum_size = VIEW + Vector2(0, 22)
+	size = custom_minimum_size
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://game/ui/minimap.gdshader")
+	mat.set_shader_parameter(&"rect_size", VIEW)
+	material = mat
+	_name_label = _make_label(NAME, VIEW.y + 1)
+	_sub_label = _make_label(SUBNAME, VIEW.y + 11)
+	_bind.call_deferred()
+
+
+func _make_label(color: Color, y: float) -> Label:
+	var label := Label.new()
+	label.position = Vector2(0, y)
+	label.size = Vector2(VIEW.x, 10)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override(&"font_color", color)
+	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
+	label.add_theme_constant_override(&"shadow_offset_x", 1)
+	label.add_theme_constant_override(&"shadow_offset_y", 1)
+	add_child(label)
+	return label
+
+
+func _bind() -> void:
+	_player = get_tree().get_first_node_in_group(&"player") as Player
+	_ground = get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
+	_farm = get_tree().get_first_node_in_group(&"farm_land") as FarmLand
+	if _player == null or _ground == null:
+		return
+	for node in get_tree().get_nodes_in_group(&"map_icon"):
+		if node.get_meta(&"map_icon", "") == "fire":
+			_fire_pos = (node as Node2D).global_position
+	_build_base()
+	_reveal(Vector2(_player.current_cell()), START_REVEAL)
+
+
+## Paints the whole map once: ground brightness from each tile's picture, solid things dark.
+func _build_base() -> void:
+	var used := _ground.get_used_rect()
+	_map_size = used.end
+	_base = Image.create(_map_size.x * PX, _map_size.y * PX, false, Image.FORMAT_RGBA8)
+	_shown = Image.create(_map_size.x * PX, _map_size.y * PX, false, Image.FORMAT_RGBA8)
+	_explored.resize(_map_size.x * _map_size.y)
+	# Ground: how "dirt-like" each tile picture is, spread over the dark..light range of this map.
+	var warmth := {}
+	var lo := INF
+	var hi := -INF
+	for y in _map_size.y:
+		for x in _map_size.x:
+			var key := _tile_key(Vector2i(x, y))
+			if not warmth.has(key):
+				warmth[key] = _tile_warmth(key)
+				lo = minf(lo, warmth[key])
+				hi = maxf(hi, warmth[key])
+	for y in _map_size.y:
+		for x in _map_size.x:
+			var t := inverse_lerp(lo, hi, warmth[_tile_key(Vector2i(x, y))]) if hi > lo else 0.0
+			_fill_tile(_base, Vector2i(x, y), FLOOR_DARK.lerp(FLOOR_LIGHT, smoothstep(0.25, 0.75, t)))
+	# Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
+	for node in _player.get_parent().get_children():
+		if node == _player or not node is Node2D or not node.has_node("Body"):
+			continue
+		var base := Vector2(((node as Node2D).global_position / TILE).floor())
+		if node.has_node("Canopy") and not node.has_meta(&"map_icon"):
+			_disc(base + Vector2(0.5, -1.5), 1.9, CANOPY)
+		_fill_tile(_base, Vector2i(base), SOLID)
+	_texture = ImageTexture.create_from_image(_shown)
+
+
+func _tile_key(cell: Vector2i) -> Vector3i:
+	var a := _ground.get_cell_atlas_coords(cell)
+	return Vector3i(_ground.get_cell_source_id(cell), a.x, a.y)
+
+
+## A filled circle on the base map (radius in tiles, centre in tiles).
+func _disc(center: Vector2, radius: float, color: Color) -> void:
+	var c := center * PX
+	var r := radius * PX
+	for y in range(floori(c.y - r), ceili(c.y + r) + 1):
+		for x in range(floori(c.x - r), ceili(c.x + r) + 1):
+			if x >= 0 and y >= 0 and x < _base.get_width() and y < _base.get_height() \
+					and Vector2(x + 0.5, y + 0.5).distance_to(c) <= r:
+				_base.set_pixel(x, y, color)
+
+
+## How much a ground tile looks like bare dirt (redder and brighter than the mossy grass).
+func _tile_warmth(key: Vector3i) -> float:
+	var src := _ground.tile_set.get_source(key.x) as TileSetAtlasSource
+	if src == null or src.texture == null:
+		return 0.0
+	var img := src.texture.get_image()
+	var region := src.get_tile_texture_region(Vector2i(key.y, key.z))
+	var sum := 0.0
+	var reds := 0.0
+	for y in range(region.position.y, region.end.y, 2):
+		for x in range(region.position.x, region.end.x, 2):
+			var p := img.get_pixel(x, y)
+			sum += p.get_luminance()
+			reds += p.r - p.g
+	var n := float(region.size.x * region.size.y) / 4.0
+	return reds / n * 2.0 + sum / n
+
+
+func _fill_tile(img: Image, cell: Vector2i, color: Color) -> void:
+	if cell.x < 0 or cell.y < 0 or cell.x >= _map_size.x or cell.y >= _map_size.y:
+		return
+	img.fill_rect(Rect2i(cell * PX, Vector2i(PX, PX)), color)
+
+
+## Uncovers the ground within `radius` tiles (soft edge).
+func _reveal(center: Vector2, radius: float) -> void:
+	var r := ceili(radius)
+	var changed := false
+	for y in range(int(center.y) - r, int(center.y) + r + 1):
+		for x in range(int(center.x) - r, int(center.x) + r + 1):
+			if x < 0 or y < 0 or x >= _map_size.x or y >= _map_size.y:
+				continue
+			var a := clampf((radius - Vector2(x, y).distance_to(center)) / 2.0, 0.0, 1.0)
+			var i := y * _map_size.x + x
+			if a <= _explored[i]:
+				continue
+			_explored[i] = a
+			var col := _base.get_pixel(x * PX, y * PX)
+			col.a = a
+			_shown.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), col)
+			changed = true
+	if changed:
+		_texture.update(_shown)
+
+
+func _process(_delta: float) -> void:
+	if _player == null or _texture == null:
+		return
+	var cell := _player.current_cell()
+	if cell != _last_cell:
+		_last_cell = cell
+		_reveal(Vector2(cell), REVEAL_RADIUS)
+		_update_name()
+	queue_redraw()
+
+
+func _update_name() -> void:
+	var at_camp := _fire_pos != Vector2.INF and _player.global_position.distance_to(_fire_pos) < CAMP_RADIUS * TILE
+	_name_label.text = "THE OLD CAMP" if at_camp else "WHISPERWOOD"
+	_sub_label.text = "WHISPERWOOD" if at_camp else "WILDS"
+
+
+## Where a world position lands in the minimap window (the player is in the middle).
+func to_view(world: Vector2) -> Vector2:
+	return (world - _player.global_position) / TILE * PX + VIEW / 2.0
+
+
+func _draw() -> void:
+	if _player == null or _texture == null:
+		return
+	draw_rect(Rect2(Vector2.ZERO, VIEW), BACKDROP)
+	var origin := (_player.global_position / TILE * PX - VIEW / 2.0).round()
+	draw_texture_rect_region(_texture, Rect2(Vector2.ZERO, VIEW), Rect2(origin, VIEW))
+	if _farm:
+		for cell: Vector2i in _farm.plots:
+			var p := to_view(Vector2(cell * TILE)).round()
+			if Rect2(Vector2.ZERO, VIEW).has_point(p) and _explored[cell.y * _map_size.x + cell.x] > 0.5:
+				draw_rect(Rect2(p, Vector2(PX, PX)), PLOT_WET if _farm.is_watered(cell) else PLOT)
+	for node in get_tree().get_nodes_in_group(&"map_icon"):
+		var world := (node as Node2D).global_position
+		var cell := Vector2i((world / TILE).floor())
+		if cell.x < 0 or cell.y < 0 or cell.x >= _map_size.x or cell.y >= _map_size.y \
+				or _explored[cell.y * _map_size.x + cell.x] < 0.5:
+			continue
+		_draw_icon(String(node.get_meta(&"map_icon", "")), to_view(world).round())
+	_draw_arrow(VIEW / 2.0, Player.facing_vector(_player.facing))
+
+
+func _draw_icon(kind: String, at: Vector2) -> void:
+	match kind:
+		"fire":
+			draw_rect(Rect2(at + Vector2(-2, -2), Vector2(5, 5)), Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(at + Vector2(-1, -1), Vector2(3, 3)), Color("e0702a"))
+			draw_rect(Rect2(at + Vector2(0, -2), Vector2(1, 2)), Color("ffd26a"))
+		"tent":
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1)]),
+				Color("c2a873"))
+			draw_polyline(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1),
+				at + Vector2(-4, 1)]), Color(0, 0, 0, 0.8), 1.0)
+		"well":
+			draw_rect(Rect2(at + Vector2(-3, -4), Vector2(6, 5)), Color(0, 0, 0, 0.75))
+			draw_rect(Rect2(at + Vector2(-2, -3), Vector2(4, 3)), Color("6f9cc8"))
+
+
+func _draw_arrow(at: Vector2, dir: Vector2) -> void:
+	var side := Vector2(-dir.y, dir.x)
+	var tip := at + dir * 5.0
+	var points := PackedVector2Array([tip, at - dir * 3.0 + side * 3.5, at - dir * 1.0, at - dir * 3.0 - side * 3.5])
+	draw_colored_polygon(points, ARROW)
+	points.append(tip)
+	draw_polyline(points, ARROW_EDGE, 1.0)

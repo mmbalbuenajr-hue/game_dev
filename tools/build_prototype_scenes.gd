@@ -33,8 +33,8 @@ const PROPS_CATALOG := "res://data/world/forest_props.json"
 const PROP_ART := "res://assets/art/environment/forest/"
 const PROP_SCENES := "res://game/world/props/"
 const T := 16
-const MAP_W := 64
-const MAP_H := 40
+const MAP_W := 96
+const MAP_H := 64
 const GRASS := 0 # terrain ids in terrain set 0
 const DIRT := 1
 ## Wang tiles by corners NW, NE, SW, SE (G = grass, D = dirt), from PixelLab's metadata.
@@ -62,16 +62,27 @@ const PICK_WEIGHT := {
 	"stump_large": 0.5, "boulder_large": 0.6,
 }
 const SWAY_RIGID := {"tree": 0.35, "prop_large": 0.2, "prop": 0.15, "ground_cover": 0.05, "camp": 0.2}
-## Starting camp around the spawn tile: prop name -> cell. The bonfire is its own scene.
+## The starting camp sits in a clearing at the centre of the map: the bonfire in the middle, the
+## tent and bedroll west of it (the player wakes between bedroll and fire), firewood and the axe
+## stump east, a log seat south facing the fire, and below it the farm field with the well at its
+## east end. Nothing scattered may overlap a camp piece (_clear_camp). Prop name -> cell.
+const CAMP_CENTER := Vector2i(48, 32)
 const CAMP_LAYOUT := {
-	"tent_old": Vector2i(21, 20), "bedroll": Vector2i(21, 22), "log_seat": Vector2i(26, 24),
-	"firewood_pile": Vector2i(28, 21), "stump_axe": Vector2i(29, 23),
+	"tent_old": Vector2i(43, 30), "bedroll": Vector2i(43, 32), "log_seat": Vector2i(48, 34),
+	"firewood_pile": Vector2i(50, 31), "stump_axe": Vector2i(51, 33),
 }
-const BONFIRE_CELL := Vector2i(26, 22)
-## Farm: a cleared field south of the camp (tiles there can be tilled with the hoe) and a well
-## beside it (two tiles wide: WELL_CELL and the tile to its right). Props there are removed.
-const FARM_FIELD := Rect2i(21, 26, 6, 3)
-const WELL_CELL := Vector2i(28, 27)
+const BONFIRE_CELL := Vector2i(48, 32)
+const SPAWN_CELL := Vector2i(46, 32)
+## Bare ground around the camp, in tiles from CAMP_CENTER.
+const CLEARING_RADIUS := 6.5
+## Farm: a field south of the camp (tiles there can be tilled with the hoe) and a well beside it
+## (two tiles wide: WELL_CELL and the tile to its right). Withered plots: already tilled, with dead
+## plants to clear (hoe or E) before planting.
+const FARM_FIELD := Rect2i(44, 36, 7, 3)
+const WITHERED_PLOTS := Rect2i(44, 36, 4, 2)
+const WELL_CELL := Vector2i(52, 37)
+## Map icons (minimap): node name -> icon.
+const MAP_ICONS := {"TentOld": "tent", "Bonfire": "fire", "Well": "well"}
 const FARM_ART := "res://assets/art/farming/"
 const CAMP_ART := "res://assets/art/environment/camp/"
 ## Items: one ItemData .tres each in data/items/ (made once; the build keeps designer edits).
@@ -606,15 +617,15 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.08
 	noise.fractal_octaves = 3
-	var spawn := Vector2i(24, 22)
+	var spawn := SPAWN_CELL
 	var grass: Array[PackedByteArray] = []
 	for y in MAP_H + 1:
 		var row := PackedByteArray()
 		row.resize(MAP_W + 1)
 		for x in MAP_W + 1:
 			var dirt := noise.get_noise_2d(x, y) > 0.22
-			if Vector2(x, y).distance_to(Vector2(spawn)) < 3.0:
-				dirt = true # the player starts on a small bare patch
+			if Vector2(x, y).distance_to(Vector2(CAMP_CENTER)) < CLEARING_RADIUS:
+				dirt = true # the camp clearing
 			row[x] = 0 if dirt else 1
 		grass.append(row)
 
@@ -631,6 +642,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_add(root, _build_bounds(), root)
 	_scatter_forest(entities, root, props, Vector2(spawn * T))
 	_build_farm(root, entities)
+	_clear_camp(entities)
 
 	var player := (load("res://game/player/player.tscn") as PackedScene).instantiate() as Node2D
 	player.position = Vector2(spawn * T)
@@ -646,17 +658,20 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 ## The farm: FarmLand (tilled soil and crops; drawn over the ground, under everything standing) and
 ## the well, on a field cleared of the scattered props.
 func _build_farm(root: Node2D, entities: Node2D) -> void:
-	var well_area := Rect2i(WELL_CELL - Vector2i(1, 1), Vector2i(4, 3))
-	for child in entities.get_children():
-		var cell := Vector2i(((child as Node2D).position / T).floor())
-		if child.name.begins_with("Player") or child.name == "Bonfire":
-			continue
-		if FARM_FIELD.grow(1).has_point(cell) or well_area.has_point(cell):
-			entities.remove_child(child)
-			child.free()
 	var farm := Node2D.new()
 	farm.name = "FarmLand"
 	farm.set_script(load("res://game/farming/farm_land.gd"))
+	var withered: Array[Vector2i] = []
+	for y in range(WITHERED_PLOTS.position.y, WITHERED_PLOTS.end.y):
+		for x in range(WITHERED_PLOTS.position.x, WITHERED_PLOTS.end.x):
+			withered.append(Vector2i(x, y))
+	farm.set("withered_plots", withered)
+	var dead: Array[Texture2D] = []
+	var i := 0
+	while ResourceLoader.exists(FARM_ART + "withered_%d.png" % i):
+		dead.append(load(FARM_ART + "withered_%d.png" % i))
+		i += 1
+	farm.set("withered_textures", dead)
 	_add(root, farm, root)
 	root.move_child(farm, root.get_node("Entities").get_index())
 	_add(entities, _build_well(), root)
@@ -682,6 +697,43 @@ func _build_well() -> Node2D:
 	body.add_child(shape)
 	well.add_child(body)
 	return well
+
+
+## Keeps the camp readable: removes every scattered prop (trees, bushes, rocks, grass) whose picture
+## overlaps a camp piece, the bonfire, the well or the farm field, and tags the minimap icons.
+func _clear_camp(entities: Node2D) -> void:
+	var keep: Array[Rect2] = []
+	for prop_name: String in CAMP_LAYOUT:
+		keep.append(_picture_rect(entities.get_node(prop_name.to_pascal_case()) as Node2D))
+	keep.append(_picture_rect(entities.get_node("Well") as Node2D))
+	var fire_base := _cell_base(BONFIRE_CELL)
+	keep.append(Rect2(fire_base - Vector2(28, 40), Vector2(56, 46)))
+	keep.append(Rect2(Vector2(FARM_FIELD.position * T), Vector2(FARM_FIELD.size * T)))
+	for child in entities.get_children():
+		var node := child as Node2D
+		if node.name in MAP_ICONS:
+			node.add_to_group(&"map_icon", true)
+			node.set_meta(&"map_icon", MAP_ICONS[node.name])
+		if not node.has_node("Sprite") or node.name == "Well" or CAMP_LAYOUT.has(_snake(node.name)):
+			continue
+		var r := _picture_rect(node)
+		for k in keep:
+			if r.intersects(k.grow(3.0)):
+				entities.remove_child(node)
+				node.free()
+				break
+
+
+## World rectangle of a prop's picture (its Sprite child).
+func _picture_rect(node: Node2D) -> Rect2:
+	var sprite := node.get_node("Sprite") as Sprite2D
+	var r := sprite.get_rect()
+	r.position += node.position + sprite.position
+	return r
+
+
+func _snake(node_name: String) -> String:
+	return node_name.to_snake_case()
 
 
 ## Whole-world tint by Don't Starve phase (the HUD and vignette live on other layers and stay unaffected).
@@ -782,7 +834,8 @@ func _scatter_forest(entities: Node2D, root: Node, props: Dictionary, spawn_px: 
 			continue
 		_try_place_solid(entities, root, props, _pick(by_kind["tree"]), c, solid, no_solid, taken)
 	_shuffle(cells)
-	for i in 45:
+	var area := float(MAP_W * MAP_H) / (64.0 * 40.0) # counts below were tuned on a 64x40 map
+	for i in int(45 * area):
 		var c := cells[i]
 		if c.distance_to(spawn_cell) < 5.0:
 			continue
@@ -794,7 +847,7 @@ func _scatter_forest(entities: Node2D, root: Node, props: Dictionary, spawn_px: 
 	var small: Array = by_kind["prop"]
 	var count := 0
 	for c in cells:
-		if count >= 170:
+		if count >= int(170 * area):
 			break
 		if c.distance_to(spawn_cell) < 2.5 or taken.has(c) or solid.has(c):
 			continue
@@ -806,7 +859,7 @@ func _scatter_forest(entities: Node2D, root: Node, props: Dictionary, spawn_px: 
 
 	# Ground-cover grass: decoration, swaying, anywhere not solid (several per tile allowed).
 	var cover: Array = by_kind["ground_cover"]
-	for i in 450:
+	for i in int(450 * area):
 		var c := cells[rng.randi() % cells.size()]
 		if solid.has(c):
 			continue
@@ -1223,7 +1276,7 @@ func _build_hud() -> CanvasLayer:
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	bottom.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bottom.add_theme_constant_override("margin_bottom", 5)
+	bottom.add_theme_constant_override("margin_bottom", 2)
 	layer.add_child(bottom)
 	var hotbar := Control.new()
 	hotbar.name = "Hotbar"
@@ -1240,6 +1293,20 @@ func _build_hud() -> CanvasLayer:
 	char_panel.name = "CharacterPanel"
 	char_panel.set_script(load("res://game/ui/character_panel.gd"))
 	panel_margin.add_child(char_panel)
+	# Minimap, top right (Diablo 4 style).
+	var map_margin := MarginContainer.new()
+	map_margin.name = "TopRight"
+	map_margin.theme = theme
+	map_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	map_margin.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	map_margin.add_theme_constant_override("margin_right", 6)
+	map_margin.add_theme_constant_override("margin_top", 6)
+	layer.add_child(map_margin)
+	var minimap := Control.new()
+	minimap.name = "Minimap"
+	minimap.set_script(load("res://game/ui/minimap.gd"))
+	map_margin.add_child(minimap)
 	# The bag opens with it, to its right.
 	var bag_margin := MarginContainer.new()
 	bag_margin.name = "Right"
