@@ -749,8 +749,12 @@ func _chunk_entities(entities: Node2D, root: Node) -> void:
 	var keys := chunks.keys()
 	keys.sort()
 	for key: Vector2i in keys:
-		_add(entities, chunks[key], root)
-		for node in (chunks[key] as Node2D).get_children():
+		var chunk := chunks[key] as Node2D
+		entities.add_child(chunk)
+		chunk.owner = root
+		# Only the props themselves belong to the map scene; their insides come from their own
+		# scene files (owning those too would save every prop's nodes into test_map.tscn).
+		for node in chunk.get_children():
 			node.owner = root
 
 
