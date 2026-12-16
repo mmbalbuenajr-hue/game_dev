@@ -18,26 +18,26 @@ size = Vector2(46, 40)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o0ufa"]
 size = Vector2(22, 8)
 
-[node name="TwigShrubLarge" type="Node2D" unique_id=179862182]
+[node name="TwigShrubLarge" type="Node2D" unique_id=331719827]
 script = ExtResource("1_5rip7")
 drop = &"twigs"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=908943127]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=131278861]
 material = SubResource("ShaderMaterial_nhobb")
 texture = ExtResource("3_dmacy")
 centered = false
 offset = Vector2(-30, -51)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1481062820]
+[node name="HitArea" type="Area2D" parent="." unique_id=1498307649]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1028546044]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=87626791]
 position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_wskv6")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=975383800]
+[node name="Reactor" type="Area2D" parent="." unique_id=1771420959]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -47,6 +47,6 @@ kick = 2.2
 sound = ExtResource("5_uake8")
 sound_db = -1.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=71755819]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1548832892]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_o0ufa")

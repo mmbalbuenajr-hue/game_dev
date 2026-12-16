@@ -246,19 +246,20 @@ func _run() -> void:
 	var main_hand := player.rig.main_hand
 	_check(inv.get_stack(2).item.id == &"hoe", "the hoe is in hotbar slot 3")
 	_check(main_hand.texture == load("res://data/items/hoe.tres").icon, "the selected hoe is held in the hand")
-	inv.select(3)
+	_check(inv.get_stack(3).item.id == &"shovel", "the shovel is in hotbar slot 4")
+	inv.select(4)
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
 	inv.select(0)
 	_check(main_hand.texture == load("res://data/items/axe.tres").icon, "selecting the axe puts it in the hand")
-	inv.select(7) # stones: not holdable -> the primary weapon (none yet)
+	inv.select(8) # stones: not holdable -> the primary weapon (none yet)
 	_check(main_hand.texture == null, "selecting stones leaves the hand empty")
 	var base_speed: float = player.max_speed / 1.03
-	_check(player.equip_from_inventory(5) and eq.get_item(ItemData.Slot.HANDS).id == &"hand_wraps"
-		and inv.get_stack(5).is_empty(), "hand wraps go on the Gauntlets slot")
+	_check(player.equip_from_inventory(6) and eq.get_item(ItemData.Slot.HANDS).id == &"hand_wraps"
+		and inv.get_stack(6).is_empty(), "hand wraps go on the Gauntlets slot")
 	_check(eq.total(&"offense") == 1, "gauntlets add Offense")
-	_check(player.equip_from_inventory(4) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
+	_check(player.equip_from_inventory(5) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
 	_check(eq.total(&"defense") == 3, "the buckler adds Defense (got %d)" % eq.total(&"defense"))
-	_check(player.equip_from_inventory(3) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
+	_check(player.equip_from_inventory(4) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
 		"the club becomes the primary weapon")
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the primary weapon is held when the hotbar item isn't")
 	var head_layer := player.get_node("HeadLayer") as AnimatedSprite2D
@@ -292,6 +293,47 @@ func _run() -> void:
 		% [chest_layer.animation, chest_layer.frame])
 	body.play(&"idle_south")
 	player.set_physics_process(true)
+
+	# Tool use (left click): the axe chops, the shovel digs, weapons are put away while a tool is out.
+	inv.select(0) # axe
+	_check(player.rig.off_hand.texture == null, "the buckler is put away while a tool is in hand")
+	inv.select(8) # stones -> the primary club is held
+	_check(player.rig.off_hand.texture != null, "the buckler comes back out with the weapon")
+	inv.select(0)
+	var hits: Array = []
+	player.tool_used.connect(func(item: ItemData, at: Vector2) -> void: hits.append([item, at]))
+	_check(player.use_held_item(player.global_position + Vector2(60, 0)), "left click uses the axe")
+	_check(body.animation == &"tool_chop_east" and player.is_using(), "the axe chops toward the click (%s)" % body.animation)
+	_check(not player.use_held_item(player.global_position + Vector2(0, 60)), "no second swing while one is playing")
+	await create_timer(0.12).timeout
+	_check(main_hand.transform != Transform2D.IDENTITY, "the axe swings with the hands")
+	var layer_frame := (player.get_node("ChestLayer") as AnimatedSprite2D).animation
+	_check(layer_frame == &"tool_chop_east", "the tunic follows the chop (%s)" % layer_frame)
+	await create_timer(0.9).timeout
+	_check(hits.size() == 1 and hits[0][0].id == &"axe" and hits[0][1].x > player.global_position.x,
+		"the chop lands once, in front of him (%s)" % str(hits))
+	_check(not player.is_using() and body.animation == &"idle_east", "back to idle after the chop (%s)" % body.animation)
+	_check(main_hand.transform.is_equal_approx(SkeletonRig.swing_transform(SkeletonRig.CARRY_ANGLES["east"],
+		SkeletonRig.CARRY_LENGTH, false)), "between swings the axe hangs head-down at his side")
+	inv.select(2) # hoe
+	_check(player.use_held_item(player.global_position + Vector2(0, -60)) and body.animation == &"tool_chop_north",
+		"the hoe uses the same chop (%s)" % body.animation)
+	await create_timer(1.0).timeout
+	inv.select(3) # shovel
+	_check(player.use_held_item(player.global_position + Vector2(0, 60)) and body.animation == &"tool_dig_south",
+		"the shovel digs (%s)" % body.animation)
+	await create_timer(1.0).timeout
+	_check(hits.size() == 3 and hits[2][0].id == &"shovel", "the dig lands (%d hits)" % hits.size())
+	inv.select(0)
+	player.use_held_item(player.global_position + Vector2(-60, 0))
+	await create_timer(0.3).timeout
+	var behind_copy := player.get_node("BehindBody/MainHandBehind") as Sprite2D
+	_check(player.rig.is_held_behind(main_hand) and behind_copy.texture == main_hand.texture and not main_hand.visible,
+		"facing west, the axe in his far hand is drawn behind the body (not under the ground)")
+	await create_timer(0.8).timeout
+	inv.select(8)
+	_check(not player.use_held_item(player.global_position + Vector2(60, 0)), "stones have no use animation")
+	inv.select(0)
 	var hud_layer := main.get_node("HUD")
 	_check(hud_layer.has_node("Bottom/Hotbar") and hud_layer.has_node("Left/CharacterPanel"), "HUD has the hotbar and the equipment panel")
 	var panel := hud_layer.get_node("Left/CharacterPanel") as Control

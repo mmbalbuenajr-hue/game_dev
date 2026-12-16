@@ -21,6 +21,8 @@ const ANIMS := [
 	["idle", 7.0, true],
 	["walk", 10.0, true],
 	["fidget_scratch", 8.0, false],
+	["tool_chop", 12.0, false], # axe / hoe / pickaxe (left click)
+	["tool_dig", 10.0, false], # shovel
 ]
 const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
 ## Paperdoll layer -> the starter item that wears it.
@@ -73,6 +75,7 @@ const ITEMS := [
 	["axe", "Axe", "TOOL", "NONE", 1, {}, "axe", 3.0, "Fells trees. A poor weapon in a pinch."],
 	["pickaxe", "Pickaxe", "TOOL", "NONE", 1, {}, "pickaxe", 2.0, "Breaks rocks and stone."],
 	["hoe", "Hoe", "TOOL", "NONE", 1, {}, "hoe", 2.0, "Tills soil for planting."],
+	["shovel", "Shovel", "TOOL", "NONE", 1, {}, "shovel", 2.0, "Digs holes and moves earth."],
 	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 6.0, "A heavy branch, roughly shaped. Blunt."],
 	["wooden_buckler", "Wooden Buckler", "WEAPON", "SECONDARY", 1, {"defense": 2}, "", 0.0, "A small plank shield."],
 	["hand_wraps", "Hand Wraps", "ARMOR", "HANDS", 1, {"offense": 1}, "", 0.0, "Linen strips. Better grip, harder hits."],
@@ -87,10 +90,12 @@ const ITEMS := [
 ]
 ## Grip pixel (where the hand holds it) for held items, by id; others use ItemData's default.
 const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13)}
+## Use animation (left click) by id: the body animation played, see ANIMS.
+const ITEM_USE := {"axe": "tool_chop", "pickaxe": "tool_chop", "hoe": "tool_chop", "shovel": "tool_dig"}
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
 const ITEM_HELD := ["wooden_buckler"]
 const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers", "worn_boots"]
-const START_ITEMS := [["axe", 1], ["pickaxe", 1], ["hoe", 1], ["wooden_club", 1], ["wooden_buckler", 1], ["hand_wraps", 1],
+const START_ITEMS := [["axe", 1], ["pickaxe", 1], ["hoe", 1], ["shovel", 1], ["wooden_club", 1], ["wooden_buckler", 1], ["hand_wraps", 1],
 	["sticks", 12], ["stones", 8], ["logs", 3], ["mushrooms", 5]]
 const ITEM_DIR := "res://data/items/"
 const ITEM_ART := "res://assets/art/items/"
@@ -171,6 +176,8 @@ func _build_items() -> void:
 		item.base_damage = row[7]
 		item.description = row[8]
 		item.icon = load(ITEM_ART + String(row[0]) + ".png")
+		if ITEM_USE.has(row[0]):
+			item.use_animation = StringName(ITEM_USE[row[0]])
 		if ITEM_GRIPS.has(row[0]):
 			item.grip = ITEM_GRIPS[row[0]]
 		if String(row[0]) in ITEM_HELD:
@@ -205,6 +212,13 @@ func _build_skeleton() -> void:
 					pts.append(Vector2(p[0], p[1]))
 				seq.append(pts)
 			skel.frames["%s_%s" % [anim, facing]] = seq
+	var held: Dictionary = json.get("held", {})
+	for anim: String in held:
+		for facing: String in held[anim]:
+			var poses := PackedVector3Array()
+			for h: Array in held[anim][facing]:
+				poses.append(Vector3(h[0], h[1], h[2]))
+			skel.held["%s_%s" % [anim, facing]] = poses
 	_save(skel, "res://data/player/peasant_skeleton.tres")
 
 
@@ -256,6 +270,11 @@ func _build_player(frames: SpriteFrames) -> Node:
 	shadow.texture = load(ART + "peasant_shadow.png")
 	shadow.offset = FEET_OFFSET
 	_add(player, shadow, player)
+
+	# Held items on the far side of the body are drawn here, before the body (see SkeletonRig).
+	var behind := Node2D.new()
+	behind.name = "BehindBody"
+	_add(player, behind, player)
 
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite"

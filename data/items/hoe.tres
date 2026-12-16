@@ -11,4 +11,5 @@ description = "Tills soil for planting."
 icon = ExtResource("1_tfyuf")
 kind = 1
 tool = &"hoe"
+use_animation = &"tool_chop"
 base_damage = 2.0

@@ -34,8 +34,12 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var mobility: int = 0
 
 @export_group("Use")
-## Tool this item counts as (hand / axe / pickaxe for harvesting, see Harvestable; hoe for tilling).
+## Tool this item counts as (hand / axe / pickaxe for harvesting, see Harvestable; hoe for tilling,
+## shovel for digging).
 @export var tool: StringName = &""
+## Body animation played when it is used (left click), e.g. tool_chop (axe, hoe, pickaxe) or tool_dig
+## (shovel): "<name>_<facing>" in the player's SpriteFrames. Empty: using it does nothing yet.
+@export var use_animation: StringName = &""
 ## Damage before the monster's element multiplier (effective = base_damage x multiplier[element]).
 @export var base_damage: float = 0.0
 @export var element: StringName = &"physical"
@@ -59,3 +63,8 @@ func is_equippable() -> bool:
 
 func is_holdable() -> bool:
 	return kind == Kind.TOOL or kind == Kind.WEAPON
+
+
+## Work tools (axe, hoe, shovel...): while one is in hand the weapons are put away.
+func is_tool() -> bool:
+	return kind == Kind.TOOL

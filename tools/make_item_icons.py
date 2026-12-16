@@ -87,6 +87,19 @@ def hoe() -> Image.Image:
     return outlined(img)
 
 
+def shovel() -> Image.Image:
+    img, d = canvas()
+    # T grip at the bottom-left end (where the hand holds it), the shaft, then a spade blade at the
+    # far end, pointing up-right along the shaft.
+    d.line([(1, 12), (3, 14)], fill=WOOD_D)
+    handle(d, 2, 13, 8, 7)
+    d.polygon([(8, 4), (11, 1), (14, 1), (14, 4), (11, 7)], fill=METAL)
+    d.line([(11, 1), (14, 1), (14, 4)], fill=METAL_L)
+    d.line([(8, 4), (11, 7)], fill=METAL_D)
+    d.point([(9, 5), (10, 6)], fill=METAL_D)
+    return outlined(img)
+
+
 def club() -> Image.Image:
     img, d = canvas()
     d.line([(2, 14), (6, 10)], fill=WOOD, width=2)
@@ -196,7 +209,7 @@ def crop_art(name: str, box: tuple[int, int, int, int] | None = None) -> Image.I
 
 
 ICONS = {
-    "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "wooden_club": club, "wooden_buckler": buckler, "hand_wraps": hand_wraps,
+    "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler, "hand_wraps": hand_wraps,
     "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "worn_boots": boots, "logs": logs,
     "wooden_buckler_held": buckler_held,
 }

@@ -5,16 +5,16 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fmctn"]
 size = Vector2(20, 6)
 
-[node name="CookingTripod" type="Node2D" unique_id=1352831383]
+[node name="CookingTripod" type="Node2D" unique_id=1024429605]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1925796553]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=107143514]
 texture = ExtResource("1_6c8vs")
 centered = false
 offset = Vector2(-15, -27)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=220163764]
+[node name="Body" type="StaticBody2D" parent="." unique_id=128236247]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=55725458]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=454124968]
 position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_fmctn")

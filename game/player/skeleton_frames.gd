@@ -14,6 +14,10 @@ extends Resource
 @export var depth: Dictionary = {}
 ## Per animation ("walk_east"...): one PackedVector2Array of joints per frame.
 @export var frames: Dictionary = {}
+## Tool-use animations ("tool_chop_east"...): the held tool per frame, a PackedVector3Array of
+## (screen angle in degrees from the hand toward the tool's head, 0 = right / 90 = down,
+## 1 when it is behind the body else 0, how long it looks: 1 = full length).
+@export var held: Dictionary = {}
 
 
 func joint_index(joint_name: StringName) -> int:
@@ -25,3 +29,13 @@ func joints(animation: StringName, frame: int) -> PackedVector2Array:
 	if seq.is_empty():
 		return PackedVector2Array()
 	return seq[clampi(frame, 0, seq.size() - 1)]
+
+
+## The held tool's pose on a tool-use frame; has_held_pose() first.
+func held_pose(animation: StringName, frame: int) -> Vector3:
+	var seq: PackedVector3Array = held.get(String(animation), PackedVector3Array())
+	return seq[clampi(frame, 0, seq.size() - 1)] if not seq.is_empty() else Vector3(0, 0, 1)
+
+
+func has_held_pose(animation: StringName) -> bool:
+	return held.has(String(animation))

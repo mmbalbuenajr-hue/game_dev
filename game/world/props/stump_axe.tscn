@@ -5,16 +5,16 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4rojw"]
 size = Vector2(18, 7)
 
-[node name="StumpAxe" type="Node2D" unique_id=269902070]
+[node name="StumpAxe" type="Node2D" unique_id=193645224]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=96253312]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2094006252]
 texture = ExtResource("1_jq2f6")
 centered = false
 offset = Vector2(-12, -26)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=2123424537]
+[node name="Body" type="StaticBody2D" parent="." unique_id=16704947]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=560610144]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=148985081]
 position = Vector2(0, -3.5)
 shape = SubResource("RectangleShape2D_4rojw")

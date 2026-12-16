@@ -3,7 +3,13 @@ extends Node2D
 ## Follows the body sprite frame by frame and keeps attachment points on the character's joints:
 ## Head, Chest, Hips, HandR, HandL, FootR, FootL (Marker2D children). Held items sit on the hands
 ## (MainHand on the right hand, OffHand on the left), drawn behind the body when that hand is on
-## the far side. Paperdoll layers (worn gear) are kept on the same animation frame as the body.
+## the far side: then a copy of it is shown in the player's BehindBody node, which is drawn before the
+## body (a negative z_index would sink it under the ground tiles). Paperdoll layers (worn gear) are
+## kept on the same animation frame as the body.
+## On tool-use animations (SkeletonFrames.held) the main-hand item swings with the hands: it is
+## turned to the frame's angle, shortened when it points toward or away from the camera, and drawn
+## behind the body when it is on the far side. Between uses a work tool hangs head-down at his side
+## (CARRY_ANGLES), so a big blade doesn't cover his face.
 ## Toggle the debug skeleton with F3 (debug_skeleton).
 
 const FACING_SUFFIXES: Array[String] = [
@@ -18,8 +24,19 @@ const MARKERS := {
 	&"FootR": [&"foot_r"], &"FootL": [&"foot_l"],
 }
 
+## Screen angle (degrees, 90 = straight down) a work tool hangs at when not in use, per facing:
+## head down, tipped a little toward where he faces.
+const CARRY_ANGLES := {
+	"east": 72.0, "south_east": 80.0, "south": 90.0, "south_west": 100.0,
+	"west": 108.0, "north_west": 100.0, "north": 90.0, "north_east": 80.0,
+}
+## How long a carried tool looks (fraction of its full length).
+const CARRY_LENGTH := 0.8
+
 @export var data: SkeletonFrames
 @export var body_path: NodePath = ^"../Sprite"
+## Drawn before the body: held items on the far side go here.
+@export var behind_path: NodePath = ^"../BehindBody"
 ## Paperdoll layer sprites (AnimatedSprite2D) kept in step with the body.
 @export var layer_paths: Array[NodePath] = []
 @export var show_skeleton: bool = false:
@@ -33,6 +50,7 @@ var current: PackedVector2Array = PackedVector2Array()
 var _body: AnimatedSprite2D
 var _layers: Array[AnimatedSprite2D] = []
 var _index_cache: Dictionary = {}
+var _behind_copies: Dictionary = {} # held Sprite2D -> its copy behind the body
 
 @onready var main_hand: Sprite2D = $HandR/MainHand
 @onready var off_hand: Sprite2D = $HandL/OffHand
@@ -42,6 +60,14 @@ func _ready() -> void:
 	_body = get_node(body_path) as AnimatedSprite2D
 	for p in layer_paths:
 		_layers.append(get_node(p) as AnimatedSprite2D)
+	var behind := get_node_or_null(behind_path) as Node2D
+	if behind:
+		for held: Sprite2D in [main_hand, off_hand]:
+			var copy := Sprite2D.new()
+			copy.name = String(held.name) + "Behind"
+			copy.visible = false
+			behind.add_child(copy)
+			_behind_copies[held] = copy
 	_body.frame_changed.connect(refresh)
 	_body.animation_changed.connect(refresh)
 	refresh()
@@ -58,6 +84,12 @@ static func facing_of(animation: String) -> String:
 func joint(joint_name: StringName) -> Vector2:
 	var i := _index(joint_name)
 	return current[i] if i >= 0 and i < current.size() else Vector2.ZERO
+
+
+## True when a held item is currently drawn behind the body.
+func is_held_behind(sprite: Sprite2D) -> bool:
+	var copy: Sprite2D = _behind_copies.get(sprite)
+	return copy != null and copy.visible
 
 
 ## True when that joint is on the far side of the body for the current facing.
@@ -99,11 +131,15 @@ func hold(sprite: Sprite2D, item: ItemData) -> void:
 	sprite.set_meta(&"grip", item.grip if item else Vector2.ZERO)
 	sprite.set_meta(&"centered", item != null and item.kind == ItemData.Kind.WEAPON
 		and item.slot == ItemData.Slot.SECONDARY)
+	sprite.set_meta(&"carry_down", item != null and item.is_tool())
 	_place_held(sprite, &"hand_r" if sprite == main_hand else &"hand_l")
 
 
 func _place_held(sprite: Sprite2D, hand: StringName) -> void:
-	if sprite == null or sprite.texture == null:
+	if sprite == null:
+		return
+	if sprite.texture == null:
+		_set_behind(sprite, false)
 		return
 	var flip := facing.ends_with("west")
 	var size := sprite.texture.get_size()
@@ -114,8 +150,44 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		sprite.offset = (-size / 2.0).round()
 	else:
 		sprite.offset = Vector2(-(size.x - grip.x) if flip else -grip.x, -grip.y)
+	if sprite == main_hand and data and data.has_held_pose(_body.animation):
+		var pose := data.held_pose(_body.animation, _body.frame)
+		sprite.transform = swing_transform(pose.x, pose.z, flip)
+		_set_behind(sprite, pose.y > 0.5)
+		return
+	if sprite.get_meta(&"carry_down", false):
+		sprite.transform = swing_transform(CARRY_ANGLES.get(facing, 90.0), CARRY_LENGTH, flip)
+	else:
+		sprite.transform = Transform2D.IDENTITY
 	# The far hand's item goes behind the body, the near hand's in front.
-	sprite.z_index = -1 if is_behind(hand) else 1
+	_set_behind(sprite, is_behind(hand))
+
+
+## Shows a held item in front of the body (the sprite itself, drawn after the body) or behind it
+## (its copy in BehindBody, drawn before the body).
+func _set_behind(sprite: Sprite2D, behind: bool) -> void:
+	var copy: Sprite2D = _behind_copies.get(sprite)
+	if copy == null:
+		sprite.visible = true
+		return
+	behind = behind and sprite.texture != null
+	sprite.visible = not behind
+	copy.visible = behind
+	if behind:
+		copy.texture = sprite.texture
+		copy.centered = sprite.centered
+		copy.flip_h = sprite.flip_h
+		copy.offset = sprite.offset
+		copy.transform = Transform2D(0.0, position + (sprite.get_parent() as Node2D).position) * sprite.transform
+
+
+## Turns a held item (handle drawn diagonally up-right from the grip, the icons' layout; up-left when
+## flipped) to point at angle_deg, squashed to `length` along the handle.
+static func swing_transform(angle_deg: float, length: float, flip: bool) -> Transform2D:
+	var handle := Vector2(-1, -1).normalized() if flip else Vector2(1, -1).normalized()
+	var squash := Transform2D(Vector2(1, 0) + (length - 1.0) * handle.x * handle,
+		Vector2(0, 1) + (length - 1.0) * handle.y * handle, Vector2.ZERO)
+	return Transform2D(deg_to_rad(angle_deg) - handle.angle(), Vector2.ZERO) * squash
 
 
 func _index(joint_name: StringName) -> int:

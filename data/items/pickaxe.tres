@@ -11,4 +11,5 @@ description = "Breaks rocks and stone."
 icon = ExtResource("1_xe13y")
 kind = 1
 tool = &"pickaxe"
+use_animation = &"tool_chop"
 base_damage = 2.0

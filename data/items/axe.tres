@@ -11,4 +11,5 @@ description = "Fells trees. A poor weapon in a pinch."
 icon = ExtResource("1_74bhg")
 kind = 1
 tool = &"axe"
+use_animation = &"tool_chop"
 base_damage = 3.0

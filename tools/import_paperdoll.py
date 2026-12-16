@@ -8,6 +8,8 @@ character's GIFs (see paperdoll/source/ and the peasant SOURCE.md):
   *_bare_top.png      rows 0-7: bare body (8 directions)
   walkidle_<layer>    rows 0-7: walk wearing only <layer>, rows 8-15: idle wearing only <layer>
   fidget_<layer>      rows 0-7: fidget wearing only <layer>
+  tools_bare.png      rows 0-7: tool_chop bare, rows 8-15: tool_dig bare (48px cells)
+  tools_<layer>       the same rows wearing only <layer>
 Each layer is the difference between "body wearing it" and "bare body", so it holds exactly the
 item's pixels. Single-item GIFs from PixelLab merge identical frames, which is why the worn
 composites (always 8 distinct frames) are used instead.
@@ -30,7 +32,8 @@ HEADER = 18
 BG = np.array([31, 37, 44])
 FRAME = 48
 FEET_Y = 36
-ANIMS = ["walk", "idle", "fidget_scratch"]
+ANIMS = ["walk", "idle", "fidget_scratch", "tool_chop", "tool_dig"]
+TOOL_ANIMS = ["tool_chop", "tool_dig"]  # 48px skeleton clips, rows 0-7 and 8-15 of tools_*.png
 LAYERS = ["chest", "feet", "head"]
 TOLERANCE = 30  # colour difference that counts as "the item is here" (GIF palettes differ slightly)
 
@@ -109,21 +112,30 @@ def main() -> None:
         "idle": load_sheet(SRC / "idle_bare_top.png", 40)[:8],
         "fidget_scratch": load_sheet(SRC / "fidget_bare_top.png", 40)[:8],
     }
+    tools_bare = load_sheet(SRC / "tools_bare.png", 48)
+    for i, anim in enumerate(TOOL_ANIMS):
+        bare[anim] = tools_bare[i * 8:(i + 1) * 8]
     worn = {}
     for layer in LAYERS:
         wi = load_sheet(SRC / f"walkidle_{layer}.png", 48)
         worn[("walk", layer)] = wi[:8]
         worn[("idle", layer)] = [[unpad(f) for f in row] for row in wi[8:16]]
         worn[("fidget_scratch", layer)] = load_sheet(SRC / f"fidget_{layer}.png", 40)[:8]
+        tw = load_sheet(SRC / f"tools_{layer}.png", 48)
+        for i, anim in enumerate(TOOL_ANIMS):
+            worn[(anim, layer)] = tw[i * 8:(i + 1) * 8]
 
     # Placement on the 48px grid: walk is shifted so its lowest foot pixel sits on FEET_Y; idle and
     # fidget are lined up onto walk's first frame (one offset per animation, the median over directions).
+    # The tool clips share walk's 48px skeleton canvas, so they take walk's offset.
     walk_dy = FEET_Y - max(bottom(f) for row in bare["walk"] for f in row)
     offsets = {"walk": (0, walk_dy)}
     walk0 = [to48(row[0], 0, walk_dy) for row in bare["walk"]]
     for anim in ("idle", "fidget_scratch"):
         found = [align(walk0[d], bare[anim][d][0]) for d in range(8)]
         offsets[anim] = (int(np.median([f[0] for f in found])), int(np.median([f[1] for f in found])))
+    for anim in TOOL_ANIMS:
+        offsets[anim] = offsets["walk"]
     print("offsets", offsets)
 
     DIR.mkdir(parents=True, exist_ok=True)

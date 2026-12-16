@@ -2,9 +2,9 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/environment/camp/bedroll.png" id="1_4jdav"]
 
-[node name="Bedroll" type="Node2D" unique_id=2043943240]
+[node name="Bedroll" type="Node2D" unique_id=43382087]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=862254642]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1657289062]
 texture = ExtResource("1_4jdav")
 centered = false
 offset = Vector2(-12, -24)

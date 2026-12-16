@@ -8,7 +8,15 @@ bottoms and hair (both came back EMPTY: the tunic and hood hid them on the origi
 
 Animations on the base (groups): walk `27beabe5-…` (template walking-8-frames, 48px canvas),
 idle_breathe `efd6256f-…` (v3 custom, 8 frames, 40px), fidget_scratch `686bbad3-…` (v3 custom,
-8 frames, 40px). Every item was fitted to all three with `dress_animation`.
+8 frames, 40px), tool_chop `bfdba9a6-8096-4fb9-9dc6-04e669796dea` and tool_dig
+`4fec6fac-64f5-4fa0-b8fd-fdd570774d4e` (skeleton-v3 custom poses, 8 frames, 48px canvas lined up with
+walk; the poses are in `tool_poses.json`). Every item was fitted to all of them with `dress_animation`
+(84 generations per 8-direction animation for hood + tunic + belt + boots).
+
+Tool clips: drawn with empty hands (the game draws the held tool from the item's icon, turned per
+frame). "two-handed overhead chop" is used by the axe, hoe and pickaxe; "digging, two-handed" by the
+shovel (PixelLab added a little flying dirt to it, kept). Captured as `source/tools_bare.png` and
+`source/tools_<layer>.png` (rows 0-7 chop, 8-15 dig, 48px cells).
 
 ## How the pixels were captured (no download access)
 `pixelart_workbench join <GIF links> --as rows` fetches PixelLab's own GIF exports server-side

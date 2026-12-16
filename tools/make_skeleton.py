@@ -9,6 +9,11 @@ paperdoll/rotations_40.png). This script:
      the spot whose pixels best match where it was a frame ago, and where it sits on the
      rotation, within a few pixels, preferring small moves),
   3. writes joints relative to the sprite's origin (the feet), per animation/direction/frame.
+The tool-use clips (tool_chop, tool_dig) move too fast to track this way. They were generated from 3D
+poses (paperdoll/tool_poses.json), so their joints are those poses projected into each direction
+with a camera fitted to the rest skeleton, the hands snapped onto the nearest skin pixel of the drawn
+frame. Each of their frames also gets the held tool's screen angle and whether it is behind the body
+("held" in the JSON).
 It also writes /tmp/skeleton_check.png, every frame with its skeleton drawn, to check by eye.
 
 Run: python3 tools/make_skeleton.py
@@ -111,6 +116,7 @@ def main() -> None:
                                        for x, y in f] for f in seq]
             data["z"][d] = [joints[l]["z_index"] for l in LABELS]
             check_rows.append((anim, d, frames, seq))
+    check_rows += add_tool_anims(data)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":")))
     print(f"wrote {OUT.relative_to(ROOT)}")
@@ -132,6 +138,120 @@ def main() -> None:
                 col = (255, 80, 80, 255) if i in (4, 7) else (255, 230, 90, 255)
                 draw.ellipse([p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2], fill=col)
     img.save("/tmp/skeleton_check.png")
+
+
+# ---------------------------------------------------------------- tool-use clips (projected poses)
+
+TOOL_ANIMS = ["tool_chop", "tool_dig"]
+FACING_VEC = {"south": (0, 1), "south_east": (1, 1), "east": (1, 0), "north_east": (1, -1), "north": (0, -1),
+              "north_west": (-1, -1), "west": (-1, 0), "south_west": (-1, 1)}
+## Screen pixels per box unit of depth (toward the camera = down the screen). The rest skeleton can't
+## pin it down (it is nearly flat), so it was set by eye on the chop/dig frames.
+DEPTH_PX = 12.0
+SNAP = 4  # pixels a projected hand may move to land on the drawn hand
+TOOL_LEN = 0.45  # a held tool's length in box units (the 16px icons' handle-to-head, ~13px)
+MIN_LOOK = 0.6  # shortest a tool is drawn (fraction of its full length)
+REST_JOINTS = ["neck", "nose", "shoulder_r", "hand_r", "foot_r", "shoulder_l", "hand_l", "foot_l"]
+
+
+def _basis(d: str) -> tuple[np.ndarray, np.ndarray]:
+    f = np.array(FACING_VEC[d], float)
+    f /= np.linalg.norm(f)
+    return np.array([-f[1], f[0]]), f  # the character's right, forward (screen x/y on the ground)
+
+
+def _fit_camera(data: dict, rest: dict) -> tuple[float, float, dict]:
+    """Pixels per unit across (S) and up (V), and each direction's origin, from the idle skeleton."""
+    rows, rhs = [], []
+    ph = rest["pelvis_height"]
+    for di, d in enumerate(DIRS):
+        right, fwd = _basis(d)
+        j = data["anims"]["idle"][d][0]
+        for n in REST_JOINTS:
+            r, f, u = rest[n]
+            g = r * right + f * fwd
+            x, y = j[NAMES.index(n)]
+            a = np.zeros(2 + 2 * len(DIRS)); a[0] = g[0]; a[2 + 2 * di] = 1
+            b = np.zeros(2 + 2 * len(DIRS)); b[1] = -(u + ph); b[3 + 2 * di] = 1
+            rows += [a, b]
+            rhs += [x, y - DEPTH_PX * g[1]]
+    sol = np.linalg.lstsq(np.array(rows), np.array(rhs), rcond=None)[0]
+    return sol[0], sol[1], {d: sol[2 + 2 * i: 4 + 2 * i] for i, d in enumerate(DIRS)}
+
+
+def _is_skin(px: np.ndarray) -> np.ndarray:
+    r, g, b, a = px[..., 0], px[..., 1], px[..., 2], px[..., 3]
+    return (a > 0) & (r > 150) & (g > 110) & (r - b > 25) & (r - b < 90)
+
+
+def add_tool_anims(data: dict) -> list:
+    poses = json.loads((ART / "tool_poses.json").read_text())
+    rest = poses["rest"]
+    S, V, origin = _fit_camera(data, rest)
+    ph = rest["pelvis_height"]
+    data["held"] = {}
+    rows = []
+
+    def proj(p, d):
+        right, fwd = _basis(d)
+        g = p[0] * right + p[1] * fwd
+        return np.array([S * g[0], DEPTH_PX * g[1] - V * (p[2] + ph)]) + origin[d]
+
+    def depth(p, d):  # toward the camera, in box units
+        right, fwd = _basis(d)
+        return (p[0] * right + p[1] * fwd)[1]
+
+    for anim in TOOL_ANIMS:
+        dressed = Image.open(ART / f"body_{anim}.png").convert("RGBA")
+        for layer in TRACK_LAYERS:
+            dressed.alpha_composite(Image.open(ART / f"{layer}_{anim}.png").convert("RGBA"))
+        sheet = np.array(dressed).astype(int)
+        data["anims"][anim], data["held"][anim] = {}, {}
+        for r, d in enumerate(DIRS):
+            rest2d = np.array(data["anims"]["idle"][d][0])
+            seq, held, frames = [], [], []
+            for k, fr in enumerate(poses[anim]["frames"]):
+                img = sheet[r * FRAME:(r + 1) * FRAME, k * FRAME:(k + 1) * FRAME]
+                frames.append(img)
+                skin = np.argwhere(_is_skin(img))  # (y, x) in the 48px frame
+                pel = np.array(fr["pelvis"], float)
+                shift = proj(pel, d) - proj(np.zeros(3), d)
+                j = rest2d + shift
+                for side in ("r", "l"):
+                    word = "right" if side == "r" else "left"
+                    hand = proj(pel + np.array(fr[word + "_hand"]), d)
+                    if skin.size:
+                        px = skin[:, ::-1] - np.array(ORIGIN)
+                        dist = np.linalg.norm(px - hand, axis=1)
+                        if dist.min() <= SNAP:
+                            hand = px[dist.argmin()].astype(float)
+                    j[NAMES.index(f"hand_{side}")] = hand
+                    j[NAMES.index(f"elbow_{side}")] = (j[NAMES.index(f"shoulder_{side}")] + hand) / 2
+                    foot = fr.get(word + "_foot")
+                    if foot:  # a move from rest: its screen offset, added to the rest foot
+                        j[NAMES.index(f"foot_{side}")] = rest2d[NAMES.index(f"foot_{side}")] + \
+                            proj(np.array(foot, float), d) - proj(np.zeros(3), d)
+                seq.append(j)
+                # The tool: [screen angle in degrees (0 = pointing right, clockwise), 1 when it is further
+                # from the camera than the chest (drawn behind the body), how long it looks (1 = full
+                # length; shorter when it points toward or away from the camera)]. Its head is kept above
+                # the ground: a tool that would go through it tips forward instead.
+                t = np.array(fr["tool"], float)
+                t /= np.linalg.norm(t)
+                hand3 = pel + np.array(fr["right_hand"])
+                floor = -ph - hand3[2]  # the ground, from the hand (negative)
+                if TOOL_LEN * t[2] < floor:
+                    flat = np.hypot(t[0], t[1]) or 1.0
+                    t[2] = floor / TOOL_LEN
+                    t[:2] *= np.sqrt(max(1.0 - t[2] ** 2, 0.0)) / flat
+                v = proj(hand3 + TOOL_LEN * t, d) - proj(hand3, d)
+                behind = depth(hand3 + 0.5 * TOOL_LEN * t, d) < depth(pel + np.array([0, 0, 0.15]), d) - 0.03
+                look = float(np.clip(np.linalg.norm(v) / (TOOL_LEN * (S + V) / 2), MIN_LOOK, 1.0))
+                held.append([round(float(np.degrees(np.arctan2(v[1], v[0]))), 1), int(behind), round(look, 2)])
+            data["anims"][anim][d] = [[[round(float(x), 1), round(float(y), 1)] for x, y in f] for f in seq]
+            data["held"][anim][d] = held
+            rows.append((anim, d, frames, [f + np.array(ORIGIN) for f in seq]))
+    return rows
 
 
 if __name__ == "__main__":

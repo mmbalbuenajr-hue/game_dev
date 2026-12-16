@@ -3,6 +3,11 @@ extends CharacterBody2D
 ## Top-down player: 8-way movement with acceleration/friction and 8-direction animations.
 ## Carries an Inventory (hotbar = first 10 slots) and Equipment (5 armour slots + 2 weapons);
 ## the SkeletonRig puts held items in his hands. Mobility from gear makes him faster.
+## Left click (attack) uses the item in hand: tools play their use animation (ItemData.use_animation)
+## toward the mouse, and hold the button to keep working. While a tool is out, the weapons are put away.
+
+## Emitted on the frame a tool hits (chop lands, spade goes in): the item and the spot in front of him.
+signal tool_used(item: ItemData, at: Vector2)
 
 ## Animation suffixes, indexed by direction: 0 = east, then clockwise in 45° steps (Godot's +y is down).
 const FACINGS: Array[StringName] = [
@@ -21,6 +26,10 @@ const FACINGS: Array[StringName] = [
 @export var start_kit: StartKit
 ## Speed bonus per point of Mobility (0.03 = +3% each).
 @export var speed_per_mobility: float = 0.03
+## Use animation -> the frame (from 0) the tool hits on (tool_used is emitted then).
+@export var use_impact_frames: Dictionary = {&"tool_chop": 3, &"tool_dig": 3}
+## How far in front of him a tool hits, in pixels.
+@export var use_reach: float = 14.0
 
 ## Armour slot -> the paperdoll layer sprite that draws it over the body.
 const LAYER_NODES := {
@@ -33,6 +42,7 @@ var _idle_time: float = 0.0
 var _next_fidget: float = 0.0
 var _fidgeting: bool = false
 var _base_speed: float = 0.0
+var _using: ItemData = null
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
@@ -45,6 +55,7 @@ func _ready() -> void:
 	add_to_group(&"player")
 	_base_speed = max_speed
 	sprite.animation_finished.connect(_on_animation_finished)
+	sprite.frame_changed.connect(_on_frame_changed)
 	equipment.changed.connect(_on_equipment_changed)
 	inventory.selected_changed.connect(func(_i: int) -> void: _refresh_held())
 	inventory.slot_changed.connect(func(_i: int) -> void: _refresh_held())
@@ -69,6 +80,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		inventory.select_next(-1)
 	elif event.is_action_pressed(&"debug_skeleton"):
 		rig.show_skeleton = not rig.show_skeleton
+	elif event.is_action_pressed(&"attack"):
+		if use_held_item():
+			get_viewport().set_input_as_handled()
+
+
+## Uses the item in hand (a tool: its use animation), facing `toward` (a world position; default the
+## mouse). False when there is nothing usable in hand or he is already busy using something.
+func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
+	var item := main_hand_item()
+	if _using or item == null or item.use_animation == &"":
+		return false
+	var target := get_global_mouse_position() if toward == Vector2.INF else toward
+	if target.distance_to(global_position) > 1.0:
+		facing = facing_from(target - global_position)
+	var anim := StringName("%s_%s" % [item.use_animation, facing])
+	if not sprite.sprite_frames.has_animation(anim):
+		return false
+	_using = item
+	_fidgeting = false
+	reset_idle_timer()
+	sprite.play(anim)
+	return true
+
+
+## True while a use animation is playing.
+func is_using() -> bool:
+	return _using != null
 
 
 ## Moves the item in an inventory slot into its equipment slot; what was worn goes back to the inventory.
@@ -116,12 +154,16 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 func _refresh_held() -> void:
 	if rig == null:
 		return
-	rig.hold(rig.main_hand, main_hand_item())
-	rig.hold(rig.off_hand, equipment.get_item(ItemData.Slot.SECONDARY))
+	var main := main_hand_item()
+	rig.hold(rig.main_hand, main)
+	# Work tools take both hands: the secondary weapon (like the primary) is put away meanwhile.
+	rig.hold(rig.off_hand, null if main and main.is_tool() else equipment.get_item(ItemData.Slot.SECONDARY))
 
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if _using:
+		input = Vector2.ZERO # planted while swinging
 	var moving := input != Vector2.ZERO
 
 	if moving:
@@ -154,6 +196,8 @@ func reset_idle_timer() -> void:
 
 
 func _update_animation(moving: bool, delta: float) -> void:
+	if _using:
+		return # the use animation plays out; _on_animation_finished takes over
 	if moving:
 		_fidgeting = false
 		reset_idle_timer()
@@ -188,6 +232,26 @@ func _start_fidget() -> bool:
 
 
 func _on_animation_finished() -> void:
-	if _fidgeting:
+	if _using:
+		_using = null
+		# Holding the button keeps working (re-aimed at the mouse each swing).
+		if Input.is_action_pressed(&"attack") and use_held_item():
+			return
+		sprite.play(StringName("idle_" + facing))
+	elif _fidgeting:
 		_fidgeting = false
 		sprite.play(StringName("idle_" + facing))
+
+
+func _on_frame_changed() -> void:
+	if _using == null:
+		return
+	var anim := String(sprite.animation)
+	var use_anim := anim.trim_suffix("_" + String(facing))
+	if sprite.frame == int(use_impact_frames.get(StringName(use_anim), -1)):
+		tool_used.emit(_using, global_position + facing_vector(facing) * use_reach)
+
+
+## Unit vector of a facing (&"south_east" -> (0.71, 0.71)).
+static func facing_vector(f: StringName) -> Vector2:
+	return Vector2.RIGHT.rotated(FACINGS.find(f) * PI / 4.0)
