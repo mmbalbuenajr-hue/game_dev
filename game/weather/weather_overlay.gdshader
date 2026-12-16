@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // World-space weather overlay (Weather): drifting cloud shadows or fog banks. The noise is sampled
 // at world positions (snapped to whole world pixels), so it stays on the ground while the camera
-// moves and drifts with the wind.
+// moves and drifts with the wind. An optional clear pocket keeps the area around the player readable.
 
 uniform sampler2D noise : repeat_enable, filter_linear;
 uniform vec4 tint : source_color = vec4(0.05, 0.06, 0.10, 0.5);
@@ -13,6 +13,9 @@ uniform vec2 wind = vec2(10.0, 3.0);
 // Coverage: 0 = only the densest patches, 1 = everywhere.
 uniform float coverage = 0.5;
 uniform float softness = 0.18;
+// Clear pocket around a point (the player): none inside radius x, full from radius y (0 = no pocket).
+uniform vec2 clear_center = vec2(0.0);
+uniform vec2 clear_radius = vec2(0.0);
 
 varying vec2 world;
 
@@ -25,5 +28,8 @@ void fragment() {
 	vec2 p = (w - wind * TIME) * scale;
 	float n = texture(noise, p).r * 0.65 + texture(noise, p * 2.7 + vec2(0.31, 0.17)).r * 0.35;
 	float a = smoothstep(1.0 - coverage - softness, 1.0 - coverage + softness, n);
+	if (clear_radius.y > 0.0) {
+		a *= smoothstep(clear_radius.x, clear_radius.y, distance(w, clear_center));
+	}
 	COLOR = vec4(tint.rgb, tint.a * a * amount);
 }

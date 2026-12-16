@@ -527,7 +527,11 @@ func _run() -> void:
 	_check((weather.get_node("RainHeavy") as CPUParticles2D).emitting and (weather.get_node("CloudShadows") as CanvasItem).visible,
 		"heavy rain falls under cloud shadows")
 	var day_night := main.get_node("TestMap/DayNight") as CanvasModulate
-	_check(weather.tint().v < 0.9, "the light dims under rain")
+	_check(weather.tint().v < 1.0, "the light dims a little under rain")
+	var darkest := 1.0
+	for t: WeatherType in weather.types:
+		darkest = minf(darkest, Color.WHITE.lerp(weather.dim_color, t.dim).v)
+	_check(darkest >= 0.9, "no weather dims the daylight by more than 10%% (darkest %.2f)" % darkest)
 	await _shot("09_rain")
 	weather.set_weather(&"thunderstorm", true)
 	var struck: Array[bool] = [false]
@@ -538,6 +542,9 @@ func _run() -> void:
 	await process_frame
 	_check((weather.get_node("Fog") as CanvasItem).visible and not (weather.get_node("RainHeavy") as CPUParticles2D).emitting,
 		"fog rolls in and the rain stops")
+	var fog_mat := (weather.get_node("Fog") as CanvasItem).material as ShaderMaterial
+	_check((fog_mat.get_shader_parameter(&"clear_center") as Vector2).distance_to(player.global_position) < 20.0
+		and (fog_mat.get_shader_parameter(&"clear_radius") as Vector2).y > 0.0, "fog keeps clear around the player")
 	await _shot("10_fog")
 	weather.set_weather(&"clear")
 	weather.advance(5.0)

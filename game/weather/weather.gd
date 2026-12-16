@@ -40,7 +40,9 @@ const HEAVY_FROM := 0.45
 ## Seconds a change of weather takes to blend in.
 @export var blend_seconds: float = 20.0
 ## Daylight colour at full dim (overcast / storm light).
-@export var dim_color: Color = Color(0.6, 0.66, 0.78)
+@export var dim_color: Color = Color(0.7, 0.75, 0.85)
+## Fog thins out around the player: none within x pixels, full from y.
+@export var fog_clear_radius: Vector2 = Vector2(40.0, 110.0)
 ## Seconds between lightning strikes in a thunderstorm (random in this range).
 @export var lightning_interval: Vector2 = Vector2(5.0, 15.0)
 
@@ -55,6 +57,7 @@ var fog: float = 0.0
 var dim: float = 0.0
 
 var _clock: Node
+var _player: Node2D
 var _rng := RandomNumberGenerator.new()
 var _by_id: Dictionary = {}
 var _clouds_rect: ColorRect
@@ -207,11 +210,13 @@ func _build_visuals() -> void:
 	# Splashes on the ground (under everything standing), rain and overlays above.
 	_splash_light = _make_splash(45)
 	_splash_heavy = _make_splash(130)
-	_clouds_rect = _make_overlay("CloudShadows", noise, Color(0.03, 0.04, 0.08, 0.55), 0.0016, Vector2(14, 4), 0.5, 0.18, 30)
-	# Fog: an even haze everywhere with thicker banks drifting through it.
-	_fog_rect = _make_overlay("Fog", noise, Color(0.66, 0.70, 0.76, 0.5), 0.0022, Vector2(6, 1.5), 0.8, 0.4, 32)
+	# Kept light so objects stay readable: faint cloud shadows; fog only in drifting patches, with a
+	# clear pocket around the player (fog_clear_radius).
+	_clouds_rect = _make_overlay("CloudShadows", noise, Color(0.03, 0.04, 0.08, 0.26), 0.0016, Vector2(14, 4), 0.5, 0.18, 30)
+	_fog_rect = _make_overlay("Fog", noise, Color(0.70, 0.73, 0.78, 0.42), 0.003, Vector2(6, 1.5), 0.36, 0.22, 32)
+	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"clear_radius", fog_clear_radius)
 	_rain_light = _make_rain("RainLight", 220, 1.0)
-	_rain_heavy = _make_rain("RainHeavy", 560, 1.25)
+	_rain_heavy = _make_rain("RainHeavy", 400, 1.2)
 	# Lightning: a flash over the whole screen (above the world tint, below the HUD).
 	var layer := CanvasLayer.new()
 	layer.name = "Lightning"
@@ -276,7 +281,7 @@ func _make_rain(node_name: String, amount: int, size: float) -> CPUParticles2D:
 	p.particle_flag_align_y = true
 	p.scale_amount_min = size
 	p.scale_amount_max = size * 1.3
-	p.color = Color(1, 1, 1, 0.75)
+	p.color = Color(1, 1, 1, 0.5)
 	add_child(p)
 	return p
 
@@ -330,6 +335,10 @@ func _update_visuals(delta: float) -> void:
 		rect.size = cover.size.ceil()
 	_set_overlay(_clouds_rect, clouds)
 	_set_overlay(_fog_rect, fog)
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Node2D
+	if _player:
+		(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"clear_center", _player.global_position + Vector2(0, -12))
 
 	var light := clampf(rain / LIGHT_FULL, 0.0, 1.0)
 	var heavy := clampf((rain - HEAVY_FROM) / (1.0 - HEAVY_FROM), 0.0, 1.0)
@@ -354,9 +363,10 @@ func _update_visuals(delta: float) -> void:
 			s.stop()
 
 	_flash_t += delta
-	var flash := 0.75 * exp(-_flash_t * 12.0)
+	# A soft flicker, not a white-out: the world stays visible through it.
+	var flash := 0.3 * exp(-_flash_t * 12.0)
 	if _flash_t > 0.12:
-		flash += 0.55 * exp(-(_flash_t - 0.12) * 8.0) # the second, longer flicker
+		flash += 0.2 * exp(-(_flash_t - 0.12) * 8.0) # the second, longer flicker
 	_flash_rect.color.a = flash if _flash_t < 1.5 else 0.0
 
 

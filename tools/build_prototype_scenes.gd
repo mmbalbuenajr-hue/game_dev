@@ -131,20 +131,21 @@ const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel"
 	["carrot_seeds", 10, 5], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11], ["hand_wraps", 1, 12],
 	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16]]
 const ITEM_DIR := "res://data/items/"
-## Weather kinds (data/weather/<id>.tres; made once, designer edits are kept):
+## Weather kinds (data/weather/<id>.tres; made once, designer edits are kept). Kept light so the
+## world stays readable: dim at most 0.3, fog only in patches (and never right around the player).
 ## [id, name, rain, clouds, fog, dim, lightning, waters crops, min/max segments,
 ##  weights autumn/winter/spring/summer, can follow (empty = anything)]
 const WEATHER_DIR := "res://data/weather/"
 const WEATHER := [
 	[&"clear", "Clear", 0.0, 0.0, 0.0, 0.0, false, false, 6, 14, [3.0, 2.0, 2.5, 5.0], []],
-	[&"overcast", "Overcast", 0.0, 0.75, 0.0, 0.35, false, false, 4, 10, [3.0, 3.0, 3.0, 2.0], []],
-	[&"light_rain", "Light Rain", 0.35, 0.6, 0.08, 0.42, false, true, 4, 10, [3.0, 1.5, 3.5, 1.5],
+	[&"overcast", "Overcast", 0.0, 0.7, 0.0, 0.15, false, false, 4, 10, [3.0, 3.0, 3.0, 2.0], []],
+	[&"light_rain", "Light Rain", 0.35, 0.5, 0.0, 0.18, false, true, 4, 10, [3.0, 1.5, 3.5, 1.5],
 		[&"overcast", &"fog", &"heavy_rain", &"thunderstorm"]],
-	[&"heavy_rain", "Heavy Rain", 1.0, 0.85, 0.15, 0.58, false, true, 3, 8, [2.0, 1.0, 2.0, 1.0],
+	[&"heavy_rain", "Heavy Rain", 1.0, 0.7, 0.0, 0.25, false, true, 3, 8, [2.0, 1.0, 2.0, 1.0],
 		[&"overcast", &"light_rain", &"thunderstorm"]],
-	[&"thunderstorm", "Thunderstorm", 1.0, 0.95, 0.1, 0.72, true, true, 3, 6, [1.0, 0.3, 1.0, 2.0],
+	[&"thunderstorm", "Thunderstorm", 1.0, 0.75, 0.0, 0.3, true, true, 3, 6, [1.0, 0.3, 1.0, 2.0],
 		[&"overcast", &"heavy_rain"]],
-	[&"fog", "Fog", 0.0, 0.15, 0.85, 0.3, false, false, 4, 10, [2.0, 2.5, 1.5, 0.5],
+	[&"fog", "Fog", 0.0, 0.1, 1.0, 0.08, false, false, 4, 10, [2.0, 2.5, 1.5, 0.5],
 		[&"clear", &"overcast", &"light_rain"]],
 ]
 const CROP_DIR := "res://data/crops/"
