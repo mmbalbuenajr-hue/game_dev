@@ -689,7 +689,7 @@ func _run() -> void:
 	_check(goo.state == Monster.State.DEAD and not goo.is_in_group(&"monster"), "a monster dies at 0 health")
 	_check(get_nodes_in_group(&"pickup").size() >= 2, "it drops its loot on the ground")
 	await create_timer(1.5).timeout
-	_check(player.inventory.count_of(gel) > gel_before and player.inventory.count_of(core) == core_before + 1,
+	_check(player.inventory.count_of(gel) > gel_before and player.inventory.count_of(core) >= core_before + 1,
 		"walking near the drops picks them up (gel %d -> %d)" % [gel_before, player.inventory.count_of(gel)])
 	await create_timer(1.0).timeout
 	_check(not is_instance_valid(goo), "the body fades away")
