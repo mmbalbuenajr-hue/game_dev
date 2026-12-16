@@ -1,0 +1,23 @@
+# Farming art
+
+## PixelLab (`create_1_direction_object`, view top-down, the forest's 32-colour palette, tag `farming`)
+
+| File | What | PixelLab object id |
+|---|---|---|
+| carrot_0.png | seeds in a soil dimple (stage 0) | b7e9baf4-a3da-4a02-86bc-625d0f8388c2 |
+| carrot_1.png | sprout | 0b1cea56-541a-4afb-9431-0fe1e4e2ca60 |
+| carrot_2.png | young tuft | 2064292c-0a32-4490-b606-de44192e0001 |
+| carrot_3.png | tall leaves | 5b7ce318-f361-4eb7-935e-bfd122a7eaac |
+| carrot_4.png | grown, orange top showing (harvestable) | 74e9f7bb-a454-40a3-837c-23c5ea9f617d |
+| well.png | old stone well with a wooden roof and crank (trimmed; base of the ring at 19,43) | 72afed7a-37a0-4fb3-b0eb-0079dc322b51 |
+
+The carrot stages were picked from one 64-candidate 16px sheet (per-item descriptions "stage 1: a few
+tiny carrot seeds in a small dark soil dimple" ... "stage 5: fully grown carrot ready to harvest, orange
+carrot top showing in the ground under lush feathery green leaves"); the well from a 16-candidate 48px
+sheet. 10 generations each. Stages are 16x16, drawn on their tile, bottom-aligned (FarmLand).
+
+## Made in code
+
+- `soil.png`: tilled soil, `tools/make_farm_tiles.py` (4x8 atlas: neighbour-mask autotiles, rows 0-3 dry,
+  4-7 watered).
+- Item icons (bucket full/empty/in hand, carrot seeds, carrot): `tools/make_item_icons.py`.

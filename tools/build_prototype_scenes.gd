@@ -68,6 +68,11 @@ const CAMP_LAYOUT := {
 	"firewood_pile": Vector2i(28, 21), "stump_axe": Vector2i(29, 23),
 }
 const BONFIRE_CELL := Vector2i(26, 22)
+## Farm: a cleared field south of the camp (tiles there can be tilled with the hoe) and a well
+## beside it (two tiles wide: WELL_CELL and the tile to its right). Props there are removed.
+const FARM_FIELD := Rect2i(21, 26, 6, 3)
+const WELL_CELL := Vector2i(28, 27)
+const FARM_ART := "res://assets/art/farming/"
 const CAMP_ART := "res://assets/art/environment/camp/"
 ## Items: one ItemData .tres each in data/items/ (made once; the build keeps designer edits).
 ## [id, name, kind, slot, max_stack, {stats}, tool, base_damage, description]
@@ -76,6 +81,9 @@ const ITEMS := [
 	["pickaxe", "Pickaxe", "TOOL", "NONE", 1, {}, "pickaxe", 2.0, "Breaks rocks and stone."],
 	["hoe", "Hoe", "TOOL", "NONE", 1, {}, "hoe", 2.0, "Tills soil for planting."],
 	["shovel", "Shovel", "TOOL", "NONE", 1, {}, "shovel", 2.0, "Digs holes and moves earth."],
+	["wooden_bucket", "Wooden Bucket", "TOOL", "NONE", 1, {}, "water", 0.0, "Waters crops. Refill it at a well."],
+	["carrot_seeds", "Carrot Seeds", "SEED", "NONE", 99, {}, "", 0.0, "Plant on tilled soil. Water daily."],
+	["carrot", "Carrot", "FOOD", "NONE", 99, {}, "", 0.0, "Crunchy and sweet."],
 	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 6.0, "A heavy branch, roughly shaped. Blunt."],
 	["wooden_buckler", "Wooden Buckler", "WEAPON", "SECONDARY", 1, {"defense": 2}, "", 0.0, "A small plank shield."],
 	["hand_wraps", "Hand Wraps", "ARMOR", "HANDS", 1, {"offense": 1}, "", 0.0, "Linen strips. Better grip, harder hits."],
@@ -95,11 +103,22 @@ const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 
 const ITEM_USE := {"axe": "tool_chop", "pickaxe": "tool_chop", "hoe": "tool_chop", "shovel": "tool_dig"}
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
 ## (axe, pickaxe and shovel: their icons mirrored, so the handle end sits bottom-left in the hand)
-const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel"]
+const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket"]
+## Extra ItemData fields by id (water carriers, seeds).
+const ITEM_EXTRA := {
+	"wooden_bucket": {"water_capacity": 10, "icon_empty": "wooden_bucket_empty", "grip": Vector2(5, 0)},
+	"carrot_seeds": {"crop": "carrot"},
+}
+## Crops (data/crops/<id>.tres, made once): stage pictures <id>_0.. in FARM_ART, watered days per
+## stage, harvest item and count.
+const CROPS := [["carrot", "Carrot", 5, [0, 1, 2, 3, 4], "carrot", 1]]
 const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers", "worn_boots"]
-const START_ITEMS := [["axe", 1], ["pickaxe", 1], ["hoe", 1], ["shovel", 1], ["wooden_club", 1], ["wooden_buckler", 1], ["hand_wraps", 1],
-	["sticks", 12], ["stones", 8], ["logs", 3], ["mushrooms", 5]]
+## [id, count, slot]: slots 0-9 are the hotbar (keys 1-0), 10+ the bag.
+const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel", 1, 3], ["wooden_bucket", 1, 4],
+	["carrot_seeds", 10, 5], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11], ["hand_wraps", 1, 12],
+	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16]]
 const ITEM_DIR := "res://data/items/"
+const CROP_DIR := "res://data/crops/"
 const ITEM_ART := "res://assets/art/items/"
 ## Paperdoll layers over the body, in draw order (feet first, head last).
 const LAYER_SLOTS := ["Feet", "Legs", "Chest", "Hands", "Head"]
@@ -184,7 +203,29 @@ func _build_items() -> void:
 			item.grip = ITEM_GRIPS[row[0]]
 		if String(row[0]) in ITEM_HELD:
 			item.held_texture = load(ITEM_ART + String(row[0]) + "_held.png")
+		var extra: Dictionary = ITEM_EXTRA.get(row[0], {})
+		for key: String in extra:
+			var value: Variant = extra[key]
+			if key == "icon_empty":
+				value = load(ITEM_ART + String(value) + ".png")
+			elif key == "crop":
+				value = StringName(value)
+			item.set(key, value)
 		_save(item, path)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CROP_DIR))
+	for row: Array in CROPS:
+		var crop_path: String = CROP_DIR + String(row[0]) + ".tres"
+		if ResourceLoader.exists(crop_path):
+			continue
+		var crop := CropData.new()
+		crop.id = StringName(row[0])
+		crop.display_name = row[1]
+		for i in int(row[2]):
+			crop.stages.append(load(FARM_ART + "%s_%d.png" % [row[0], i]))
+		crop.stage_days.assign(row[3])
+		crop.harvest_item = load(ITEM_DIR + String(row[4]) + ".tres")
+		crop.harvest_count = row[5]
+		_save(crop, crop_path)
 	var kit_path := "res://data/player/start_kit.tres"
 	if not ResourceLoader.exists(kit_path):
 		var kit := StartKit.new()
@@ -193,6 +234,7 @@ func _build_items() -> void:
 		for pair: Array in START_ITEMS:
 			kit.items.append(load(ITEM_DIR + String(pair[0]) + ".tres"))
 			kit.counts.append(int(pair[1]))
+			kit.slots.append(int(pair[2]) if pair.size() > 2 else -1)
 		_save(kit, kit_path)
 
 
@@ -588,6 +630,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 
 	_add(root, _build_bounds(), root)
 	_scatter_forest(entities, root, props, Vector2(spawn * T))
+	_build_farm(root, entities)
 
 	var player := (load("res://game/player/player.tscn") as PackedScene).instantiate() as Node2D
 	player.position = Vector2(spawn * T)
@@ -598,6 +641,47 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_add(root, _build_night_fx(), root)
 	_add(root, _build_vignette(), root)
 	return root
+
+
+## The farm: FarmLand (tilled soil and crops; drawn over the ground, under everything standing) and
+## the well, on a field cleared of the scattered props.
+func _build_farm(root: Node2D, entities: Node2D) -> void:
+	var well_area := Rect2i(WELL_CELL - Vector2i(1, 1), Vector2i(4, 3))
+	for child in entities.get_children():
+		var cell := Vector2i(((child as Node2D).position / T).floor())
+		if child.name.begins_with("Player") or child.name == "Bonfire":
+			continue
+		if FARM_FIELD.grow(1).has_point(cell) or well_area.has_point(cell):
+			entities.remove_child(child)
+			child.free()
+	var farm := Node2D.new()
+	farm.name = "FarmLand"
+	farm.set_script(load("res://game/farming/farm_land.gd"))
+	_add(root, farm, root)
+	root.move_child(farm, root.get_node("Entities").get_index())
+	_add(entities, _build_well(), root)
+
+
+func _build_well() -> Node2D:
+	var well := Node2D.new()
+	well.name = "Well"
+	well.set_script(load("res://game/farming/well.gd"))
+	well.position = Vector2((WELL_CELL.x + 1) * T, WELL_CELL.y * T + T - 2)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	sprite.texture = load(FARM_ART + "well.png")
+	sprite.centered = false
+	sprite.offset = Vector2(-19, -43) # base of the stone ring on the origin
+	well.add_child(sprite)
+	var body := StaticBody2D.new()
+	body.name = "Body"
+	body.collision_layer = 1 # world
+	body.collision_mask = 0
+	var shape := _rect_shape("Footprint", Vector2(28, 10))
+	shape.position = Vector2(0, -5)
+	body.add_child(shape)
+	well.add_child(body)
+	return well
 
 
 ## Whole-world tint by Don't Starve phase (the HUD and vignette live on other layers and stay unaffected).
@@ -907,6 +991,8 @@ func _shuffle(arr: Array) -> void:
 
 func _place(entities: Node2D, root: Node, props: Dictionary, prop_name: String, p: Vector2) -> void:
 	var node := (props[prop_name]["scene"] as PackedScene).instantiate() as Node2D
+	if props[prop_name]["kind"] == "ground_cover":
+		node.add_to_group(&"ground_cover", true) # cleared when its tile is tilled
 	node.position = p.round()
 	node.name = "%s_%d" % [prop_name.to_pascal_case(), entities.get_child_count()]
 	if rng.randf() < 0.5:
@@ -1154,6 +1240,18 @@ func _build_hud() -> CanvasLayer:
 	char_panel.name = "CharacterPanel"
 	char_panel.set_script(load("res://game/ui/character_panel.gd"))
 	panel_margin.add_child(char_panel)
+	# The bag opens with it, to its right.
+	var bag_margin := MarginContainer.new()
+	bag_margin.name = "Right"
+	bag_margin.theme = theme
+	bag_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bag_margin.add_theme_constant_override("margin_left", 6 + 168 + 4)
+	bag_margin.add_theme_constant_override("margin_top", 58)
+	layer.add_child(bag_margin)
+	var bag := Control.new()
+	bag.name = "BagPanel"
+	bag.set_script(load("res://game/ui/bag_panel.gd"))
+	bag_margin.add_child(bag)
 	return layer
 
 

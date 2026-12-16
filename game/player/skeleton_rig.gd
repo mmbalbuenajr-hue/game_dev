@@ -32,6 +32,15 @@ const CARRY_ANGLES := {
 }
 ## How long a carried tool looks (fraction of its full length).
 const CARRY_LENGTH := 0.8
+## How far a bucket tips when pouring (degrees).
+const POUR_ANGLE := 70.0
+
+## 0..1: how far the main-hand item is tipped (pour_once() animates it).
+var pour: float = 0.0:
+	set(value):
+		pour = value
+		if main_hand:
+			_place_held(main_hand, &"hand_r")
 
 @export var data: SkeletonFrames
 @export var body_path: NodePath = ^"../Sprite"
@@ -86,6 +95,14 @@ func joint(joint_name: StringName) -> Vector2:
 	return current[i] if i >= 0 and i < current.size() else Vector2.ZERO
 
 
+## Tips the main-hand item forward and back (the bucket pouring).
+func pour_once() -> void:
+	var tween := create_tween()
+	tween.tween_property(self, ^"pour", 1.0, 0.12)
+	tween.tween_interval(0.18)
+	tween.tween_property(self, ^"pour", 0.0, 0.15)
+
+
 ## True when a held item is currently drawn behind the body.
 func is_held_behind(sprite: Sprite2D) -> bool:
 	var copy: Sprite2D = _behind_copies.get(sprite)
@@ -131,7 +148,7 @@ func hold(sprite: Sprite2D, item: ItemData) -> void:
 	sprite.set_meta(&"grip", item.grip if item else Vector2.ZERO)
 	sprite.set_meta(&"centered", item != null and item.kind == ItemData.Kind.WEAPON
 		and item.slot == ItemData.Slot.SECONDARY)
-	sprite.set_meta(&"carry_down", item != null and item.is_tool())
+	sprite.set_meta(&"carry_down", item != null and item.is_swung())
 	_place_held(sprite, &"hand_r" if sprite == main_hand else &"hand_l")
 
 
@@ -157,6 +174,10 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		return
 	if sprite.get_meta(&"carry_down", false):
 		sprite.transform = swing_transform(CARRY_ANGLES.get(facing, 90.0), CARRY_LENGTH, flip)
+	elif sprite == main_hand and pour > 0.0:
+		# Tipping a carried item (the bucket) forward, about the hand.
+		var away := facing.ends_with("west") or facing == &"north"
+		sprite.transform = Transform2D(deg_to_rad(POUR_ANGLE) * pour * (-1.0 if away else 1.0), Vector2.ZERO)
 	else:
 		sprite.transform = Transform2D.IDENTITY
 	# The far hand's item goes behind the body, the near hand's in front.

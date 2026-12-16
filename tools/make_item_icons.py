@@ -282,11 +282,122 @@ def crop_art(name: str, box: tuple[int, int, int, int] | None = None) -> Image.I
     return img.crop(img.getbbox())
 
 
+# ---- Farming: wooden bucket (full / empty / in the hand), carrot seeds, carrot. Same chunky style.
+WATER, WATER_L, INSIDE = c("4f6f8f"), c("7d9bb8"), c("291d0f")
+STAVE, STAVE_D, STAVE_L = HANDLE, HANDLE_D, c("a08050")
+PAPER, PAPER_D, PAPER_L = c("c2a873"), c("9c8352"), c("dcc896")
+CARROT, CARROT_D, CARROT_L = c("d07a35"), c("a2552a"), c("e89a52")
+LEAF, LEAF_D = c("7f9a3e"), c("4d6328")
+FARM_PAL = {"o": OUTLINE, "L": METAL_L, "M": METAL, "D": METAL_D, "b": WATER, "B": WATER_L, "x": INSIDE,
+            "w": STAVE, "d": STAVE_D, "h": STAVE_L, "p": PAPER, "P": PAPER_D, "q": PAPER_L,
+            "r": CARROT, "R": CARROT_D, "y": CARROT_L, "g": LEAF, "G": LEAF_D}
+
+BUCKET_MAP = [
+    "................",
+    ".....oooooo.....",
+    "....o......o....",
+    "...o........o...",
+    "..oooooooooooo..",
+    ".oMbbbbbbbbbbDo.",
+    ".oMBBBBbbbbbbDo.",
+    ".oooooooooooooo.",
+    "..ohwwwwwwwwdo..",
+    "..oLMMMMMMMMDo..",
+    "..ohwwwwwwwwdo..",
+    "...ohwwwwwwdo...",
+    "...oLMMMMMMDo...",
+    "...ohwwwwwwdo...",
+    "....oooooooo....",
+    "................",
+]
+BUCKET_HELD_MAP = [  # 10x11: hangs from its handle (grip 5,0)
+    "...oooo...",
+    "..o....o..",
+    ".oooooooo.",
+    "oMbbbbbbDo",
+    "oooooooooo",
+    ".ohwwwwdo.",
+    ".oLMMMMDo.",
+    ".ohwwwwdo.",
+    "..ohwwdo..",
+    "..oLMMDo..",
+    "...oooo...",
+]
+SEEDS_MAP = [
+    "................",
+    "....oooooooo....",
+    "...oqpqpqpqpo...",
+    "...oqqqqqqqqo...",
+    "...opppppppPo...",
+    "...opppGgpppo...",
+    "...oppGgGpPPo...",
+    "...opppyrpppo...",
+    "...oppprRpPPo...",
+    "...opppryRppo...",
+    "...oppppRrpPo...",
+    "...oppppprpPo...",
+    "...opppppppPo...",
+    "...oPPPPPPPPo...",
+    "....oooooooo....",
+    "................",
+]
+CARROT_MAP = [
+    "...........oo...",
+    "..........ogGo..",
+    "........oogGoo..",
+    "......oogGGgGGo.",
+    ".......ooGGGoo..",
+    "......oyrRGGo...",
+    ".....oyrrRRo....",
+    "....oyrrrRo.....",
+    "...oyrrRRo......",
+    "...orrrRo.......",
+    "..oyrrRo........",
+    "..orRRo.........",
+    ".orRo...........",
+    ".oRo............",
+    "..o.............",
+    "................",
+]
+
+
+def _farm_map(rows: list[str], w: int = 16, h: int = 16) -> Image.Image:
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = FARM_PAL[ch]
+    return img
+
+
+def wooden_bucket() -> Image.Image:
+    return _farm_map(BUCKET_MAP)
+
+
+def wooden_bucket_empty() -> Image.Image:
+    return _farm_map([r.replace("b", "x").replace("B", "x") for r in BUCKET_MAP])
+
+
+def wooden_bucket_held() -> Image.Image:
+    return _farm_map(BUCKET_HELD_MAP, 10, 11)
+
+
+def carrot_seeds() -> Image.Image:
+    return _farm_map(SEEDS_MAP)
+
+
+def carrot() -> Image.Image:
+    return _farm_map(CARROT_MAP)
+
+
 ICONS = {
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler, "hand_wraps": hand_wraps,
     "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "worn_boots": boots, "logs": logs,
     "wooden_buckler_held": buckler_held,
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
+    "wooden_bucket": wooden_bucket, "wooden_bucket_empty": wooden_bucket_empty, "wooden_bucket_held": wooden_bucket_held,
+    "carrot_seeds": carrot_seeds, "carrot": carrot,
 }
 
 

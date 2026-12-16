@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wooden_bucket_held.png" id="1_fcy3u"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wooden_bucket.png" id="2_ijyuh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wooden_bucket_empty.png" id="3_0mtpa"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="4_suv6s"]
+
+[resource]
+script = ExtResource("4_suv6s")
+id = &"wooden_bucket"
+display_name = "Wooden Bucket"
+description = "Waters crops. Refill it at a well."
+icon = ExtResource("2_ijyuh")
+kind = 1
+tool = &"water"
+water_capacity = 10
+held_texture = ExtResource("1_fcy3u")
+icon_empty = ExtResource("3_0mtpa")
+grip = Vector2(5, 0)

@@ -18,34 +18,34 @@ size = Vector2(26, 14)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ym5t4"]
 size = Vector2(92, 94)
 
-[node name="DeadTrunkBroken" type="Node2D" unique_id=332459555]
+[node name="DeadTrunkBroken" type="Node2D" unique_id=1480233356]
 script = ExtResource("1_igjfq")
 tool = &"axe"
 drop = &"dry_wood"
 hits = 4
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1772666375]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1734359032]
 texture = ExtResource("2_qklvu")
 centered = false
 offset = Vector2(-48, -98)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1400828161]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1492506091]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1862541200]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1872139963]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_spr08")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1207064843]
+[node name="HitArea" type="Area2D" parent="." unique_id=1892795382]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=730369280]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=242664599]
 position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_gloa6")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=2054752188]
+[node name="Reactor" type="Area2D" parent="." unique_id=909009983]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -57,16 +57,16 @@ damping = 5.0
 sound = ExtResource("4_ci38b")
 sound_db = -1.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1940639739]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1230868648]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_l26xn")
 
-[node name="Canopy" type="Area2D" parent="." unique_id=1256034198]
+[node name="Canopy" type="Area2D" parent="." unique_id=1231255383]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("5_xs033")
 
-[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1109609469]
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=2042253060]
 position = Vector2(0, -49)
 shape = SubResource("RectangleShape2D_ym5t4")

@@ -3,7 +3,7 @@ extends Resource
 ## One kind of item (designer-editable .tres files in data/items/). Stacks of it live in an
 ## Inventory; gear goes into an Equipment slot.
 
-enum Kind { MATERIAL, TOOL, WEAPON, ARMOR, FOOD }
+enum Kind { MATERIAL, TOOL, WEAPON, ARMOR, FOOD, SEED }
 ## Where it is worn or held. NONE: cannot be equipped.
 enum Slot { NONE, HEAD, CHEST, HANDS, LEGS, FEET, PRIMARY, SECONDARY }
 
@@ -43,10 +43,16 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## Damage before the monster's element multiplier (effective = base_damage x multiplier[element]).
 @export var base_damage: float = 0.0
 @export var element: StringName = &"physical"
+## Seeds: the crop they grow (data/crops/<crop>.tres), planted on tilled soil with left click.
+@export var crop: StringName = &""
+## Water carriers (the bucket): how many waterings a full one holds. Refilled at a well.
+@export var water_capacity: int = 0
 
 @export_group("Look")
 ## Drawn in the hand (weapons, tools). Default: the icon.
 @export var held_texture: Texture2D
+## Shown instead of the icon when a water carrier is empty.
+@export var icon_empty: Texture2D
 ## Pixel of held_texture that sits in the hand.
 @export var grip: Vector2 = Vector2(3, 12)
 ## Paperdoll layer: the same animations as the body ("walk_east"...), drawn over it while worn.
@@ -65,6 +71,16 @@ func is_holdable() -> bool:
 	return kind == Kind.TOOL or kind == Kind.WEAPON
 
 
-## Work tools (axe, hoe, shovel...): while one is in hand the weapons are put away.
+## Work tools (axe, hoe, shovel, bucket...): while one is in hand the weapons are put away.
 func is_tool() -> bool:
 	return kind == Kind.TOOL
+
+
+## Swung tools (axe, hoe...) hang head-down between uses; a bucket is simply carried.
+func is_swung() -> bool:
+	return kind == Kind.TOOL and use_animation != &""
+
+
+## Used with left click on the tile in front (seeds, the bucket) rather than with a body animation.
+func is_used_on_ground() -> bool:
+	return crop != &"" or water_capacity > 0

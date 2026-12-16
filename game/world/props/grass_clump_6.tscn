@@ -14,15 +14,15 @@ shader_parameter/rigid = 0.05
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0mutf"]
 size = Vector2(14, 8)
 
-[node name="GrassClump6" type="Node2D" unique_id=1365318739]
+[node name="GrassClump6" type="Node2D" unique_id=1510365090]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1169071130]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=852869463]
 material = SubResource("ShaderMaterial_5qvir")
 texture = ExtResource("2_83p1j")
 centered = false
 offset = Vector2(-10, -13)
 
-[node name="Reactor" type="Area2D" parent="." unique_id=146420779]
+[node name="Reactor" type="Area2D" parent="." unique_id=477614575]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -32,6 +32,6 @@ kick = 2.8
 sound = ExtResource("4_rgc6s")
 sound_db = -5.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1743467572]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1962602895]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_0mutf")

@@ -61,6 +61,7 @@ func add(item: ItemData, count: int = 1) -> int:
 			var n := mini(count, item.max_stack)
 			s.item = item
 			s.count = n
+			s.water = item.water_capacity # water carriers come full
 			count -= n
 			slot_changed.emit(i)
 	return count
@@ -72,10 +73,33 @@ func put(index: int, item: ItemData, count: int = 1) -> int:
 	if not s.is_empty() and s.item != item:
 		return count
 	var n := mini(count, item.max_stack - (s.count if not s.is_empty() else 0))
+	if s.is_empty():
+		s.water = item.water_capacity
 	s.item = item
 	s.count = (s.count if s.count > 0 else 0) + n
 	slot_changed.emit(index)
 	return count - n
+
+
+## Swaps two slots (moving items between the hotbar and the bag).
+func swap(a: int, b: int) -> void:
+	if a == b:
+		return
+	var t := slots[a]
+	slots[a] = slots[b]
+	slots[b] = t
+	slot_changed.emit(a)
+	slot_changed.emit(b)
+
+
+## Changes the water in a slot's water carrier (clamped to its capacity). Returns the new amount.
+func set_water(index: int, amount: int) -> int:
+	var s := slots[index]
+	if s.is_empty() or s.item.water_capacity <= 0:
+		return 0
+	s.water = clampi(amount, 0, s.item.water_capacity)
+	slot_changed.emit(index)
+	return s.water
 
 
 func remove(index: int, count: int = 1) -> ItemData:

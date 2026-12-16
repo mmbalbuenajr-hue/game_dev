@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/carrot_seeds.png" id="1_k1we8"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_jk56c"]
+
+[resource]
+script = ExtResource("2_jk56c")
+id = &"carrot_seeds"
+display_name = "Carrot Seeds"
+description = "Plant on tilled soil. Water daily."
+icon = ExtResource("1_k1we8")
+kind = 5
+max_stack = 99
+crop = &"carrot"

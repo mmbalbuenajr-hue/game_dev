@@ -235,7 +235,12 @@ func _run() -> void:
 	_check(stats[&"precision"] == 1 and stats[&"defense"] == 1 and stats[&"endurance"] == 1 and stats[&"mobility"] == 1
 		and stats[&"offense"] == 0, "starter outfit stats (%s)" % str(stats))
 	_check(inv.get_stack(0).item.id == &"axe" and inv.count_of(load("res://data/items/sticks.tres")) == 12,
-		"hotbar holds the start kit (axe first, 12 sticks)")
+		"the start kit is in the inventory (axe first, 12 sticks)")
+	_check(inv.get_stack(4).item.id == &"wooden_bucket" and inv.get_stack(4).water == 10,
+		"a full wooden bucket in hotbar slot 5 (%d water)" % inv.get_stack(4).water)
+	_check(inv.get_stack(5).item.id == &"carrot_seeds" and inv.get_stack(5).count == 10, "carrot seeds in hotbar slot 6")
+	_check(inv.get_stack(6).is_empty() and inv.get_stack(9).is_empty() and inv.get_stack(13).item.id == &"sticks"
+		and inv.get_stack(10).item.id == &"wooden_club", "the club, buckler, sticks... moved to the bag")
 	var key3 := InputEventAction.new()
 	key3.action = &"hotbar_3"
 	key3.pressed = true
@@ -247,19 +252,21 @@ func _run() -> void:
 	_check(inv.get_stack(2).item.id == &"hoe", "the hoe is in hotbar slot 3")
 	_check(main_hand.texture == load("res://data/items/hoe.tres").icon, "the selected hoe is held in the hand")
 	_check(inv.get_stack(3).item.id == &"shovel", "the shovel is in hotbar slot 4")
-	inv.select(4)
+	inv.swap(10, 6) # bag -> hotbar slot 7
+	_check(inv.get_stack(6).item.id == &"wooden_club" and inv.get_stack(10).is_empty(), "a bag item swaps into the hotbar")
+	inv.select(6)
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
 	inv.select(0)
 	_check(main_hand.texture == load("res://data/items/axe.tres").held_texture, "selecting the axe puts it in the hand")
-	inv.select(8) # stones: not holdable -> the primary weapon (none yet)
-	_check(main_hand.texture == null, "selecting stones leaves the hand empty")
+	inv.select(8) # an empty slot -> the primary weapon (none yet)
+	_check(main_hand.texture == null, "selecting an empty slot leaves the hand empty")
 	var base_speed: float = player.max_speed / 1.03
-	_check(player.equip_from_inventory(6) and eq.get_item(ItemData.Slot.HANDS).id == &"hand_wraps"
-		and inv.get_stack(6).is_empty(), "hand wraps go on the Gauntlets slot")
+	_check(player.equip_from_inventory(12) and eq.get_item(ItemData.Slot.HANDS).id == &"hand_wraps"
+		and inv.get_stack(12).is_empty(), "hand wraps (from the bag) go on the Gauntlets slot")
 	_check(eq.total(&"offense") == 1, "gauntlets add Offense")
-	_check(player.equip_from_inventory(5) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
+	_check(player.equip_from_inventory(11) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
 	_check(eq.total(&"defense") == 3, "the buckler adds Defense (got %d)" % eq.total(&"defense"))
-	_check(player.equip_from_inventory(4) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
+	_check(player.equip_from_inventory(6) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
 		"the club becomes the primary weapon")
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the primary weapon is held when the hotbar item isn't")
 	var head_layer := player.get_node("HeadLayer") as AnimatedSprite2D
@@ -297,7 +304,7 @@ func _run() -> void:
 	# Tool use (left click): the axe chops, the shovel digs, weapons are put away while a tool is out.
 	inv.select(0) # axe
 	_check(player.rig.off_hand.texture == null, "the buckler is put away while a tool is in hand")
-	inv.select(8) # stones -> the primary club is held
+	inv.select(8) # empty slot -> the primary club is held
 	_check(player.rig.off_hand.texture != null, "the buckler comes back out with the weapon")
 	inv.select(0)
 	var hits: Array = []
@@ -332,7 +339,55 @@ func _run() -> void:
 		"facing west, the axe in his far hand is drawn behind the body (not under the ground)")
 	await create_timer(0.8).timeout
 	inv.select(8)
-	_check(not player.use_held_item(player.global_position + Vector2(60, 0)), "stones have no use animation")
+	_check(not player.use_held_item(player.global_position + Vector2(60, 0)), "the club has no use animation yet")
+	inv.select(5)
+	_check(player.rig.main_hand.texture == null and player.rig.off_hand.texture == null,
+		"with seeds selected the weapons are put away")
+	inv.select(0)
+
+	# Farming: hoe an empty tile, plant a carrot, water it, it grows on watered days, harvest it,
+	# refill the bucket at the well.
+	var farm := main.get_node("TestMap/FarmLand") as FarmLand
+	var game_clock := root.get_node("GameClock")
+	player.global_position = Vector2(23 * 16 + 8, 25 * 16 + 10) # just north of the farm field
+	await physics_frame
+	var plot := Vector2i(23, 26)
+	_check(not farm.can_till(Vector2i(28, 27)), "the well's tile can't be tilled")
+	inv.select(2) # hoe
+	player.use_held_item(player.global_position + Vector2(0, 60))
+	await create_timer(1.0).timeout
+	_check(farm.is_tilled(plot), "the hoe turns the empty tile in front of him into tilled soil")
+	inv.select(5) # seeds
+	_check(player.use_held_item(player.global_position + Vector2(0, 60)) and farm.stage_at(plot) == 0
+		and inv.get_stack(5).count == 9, "a carrot seed is planted on the tilled soil (%d seeds left)" % inv.get_stack(5).count)
+	await create_timer(0.5).timeout
+	_check(not player.use_held_item(player.global_position + Vector2(0, 60)) and inv.get_stack(5).count == 9,
+		"can't plant twice on one plot")
+	inv.select(4) # bucket
+	await create_timer(0.5).timeout
+	_check(player.use_held_item(player.global_position + Vector2(0, 60)) and farm.is_watered(plot)
+		and inv.get_stack(4).water == 9, "the bucket waters the plot (9 water left)")
+	await create_timer(0.1).timeout
+	_check(player.rig.pour > 0.0 and player.rig.off_hand.texture == null, "the bucket tips as it pours")
+	game_clock.advance(GameClock.DAY_SECONDS)
+	_check(farm.stage_at(plot) == 1 and not farm.is_watered(plot), "a watered day grows it a stage; the soil dries overnight")
+	game_clock.advance(GameClock.DAY_SECONDS)
+	_check(farm.stage_at(plot) == 1, "a day without water: no growth")
+	for d in 3:
+		farm.water(plot)
+		game_clock.advance(GameClock.DAY_SECONDS)
+	_check(farm.is_grown(plot) and farm.stage_at(plot) == 4, "after 4 watered days the carrot is grown (stage %d)" % farm.stage_at(plot))
+	var carrot := load("res://data/items/carrot.tres") as ItemData
+	await create_timer(0.5).timeout
+	_check(player.interact_ahead() and inv.count_of(carrot) == 1 and farm.is_tilled(plot) and farm.crop_at(plot) == null,
+		"E harvests the grown carrot into the inventory; the soil stays tilled")
+	inv.set_water(4, 0)
+	player.global_position = Vector2(28 * 16 + 8, 28 * 16 + 12) # just south of the well
+	await physics_frame
+	await create_timer(0.5).timeout
+	_check(player.use_held_item(player.global_position + Vector2(0, -60)) and inv.get_stack(4).water == 10,
+		"using the bucket on the well fills it (%d)" % inv.get_stack(4).water)
+	await create_timer(0.5).timeout
 	inv.select(0)
 	var hud_layer := main.get_node("HUD")
 	_check(hud_layer.has_node("Bottom/Hotbar") and hud_layer.has_node("Left/CharacterPanel"), "HUD has the hotbar and the equipment panel")
@@ -344,6 +399,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(panel.visible, "Tab opens the equipment panel")
+	_check((hud_layer.get_node("Right/BagPanel") as Control).visible, "the bag opens with it")
 	await _shot("07_equipment")
 
 	if failures.is_empty():
