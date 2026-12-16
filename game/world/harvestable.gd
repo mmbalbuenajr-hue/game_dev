@@ -1,9 +1,10 @@
 class_name Harvestable
 extends Node2D
 ## A world object the player can break with his tools, Stardew-style:
-##   trees   — the axe, a few hits. Each hit shudders the tree and knocks out wood chips; the last
-##             one topples it away from the player (creak, crash, dust, a little camera shake) and
-##             leaves a stump, which takes a couple more hits.
+##   trees   — the axe, a few hits low on the trunk. Each hit shudders the tree and knocks out
+##             wood chips; the last one cuts it through: the stump stays and the trunk above the cut
+##             topples away from the player (creak, crash, dust, a little camera shake). The stump
+##             takes a couple more hits.
 ##   rocks   — the pickaxe. Shards fly on each hit, then the rock bursts.
 ##   debris  — twigs, bushes, ferns, brambles, grass tufts ("any"): any tool or weapon swing.
 ##   pickups — mushrooms, sticks, branches, loose stones ("hand"): a swing, or picked up with E.
@@ -58,6 +59,9 @@ const BREAK_SOUND := {&"wood": &"wood_break", &"stone": &"rock_break", &"twig": 
 @export var falls: bool = false
 ## Art height above the base, in pixels (how long a felled tree lies).
 @export var height: float = 16.0
+## Trees: where the axe cuts, in pixels above the base. Only the part above falls; below it the
+## stump stays (the stump prop, or the tree's own stub when it leaves none).
+@export var cut_height: float = 0.0
 
 static var _streams: Dictionary = {}
 static var _dot: ImageTexture # a 1x1 white pixel: chips and shards are plain squares of it
@@ -145,45 +149,80 @@ func _leave_stump() -> void:
 	get_parent().move_child(stump, get_index())
 
 
-## Topples over away from the player: slow at first, faster, a small bounce on landing, then the
-## trunk breaks up into its drops and fades.
+## Cut through at cut_height: the trunk above the cut topples away from the player, pivoting on
+## the stump (slow at first, faster, a small bounce on landing) and sliding off it onto the ground,
+## then breaks up into its drops and fades. Below the cut the stump prop stands, or (no stump) the
+## tree's own stub, which fades with it.
 func _fall(away: float, drops: Dictionary) -> void:
 	for child_name: String in ["Canopy", "Reactor"]:
 		var child := get_node_or_null(child_name)
 		if child:
 			child.queue_free()
-	sprite.skew = 0.0
-	sprite.position = Vector2.ZERO
-	sprite.self_modulate.a = 1.0
-	if sprite is CanvasItem:
-		(sprite as CanvasItem).material = null # no wind sway while it lies on the ground
+	var trunk := sprite as Sprite2D
+	trunk.skew = 0.0
+	trunk.position = Vector2.ZERO
+	trunk.self_modulate.a = 1.0
+	trunk.material = null # no wind sway while it falls and lies on the ground
+	var size := trunk.texture.get_size()
+	var base := -trunk.offset # the base point in the picture
+	var cut := minf(cut_height, base.y - 4.0)
+	if cut > 0.0:
+		var stub: Sprite2D = null
+		if leaves == &"":
+			stub = Sprite2D.new()
+			stub.name = "Stub"
+			stub.texture = trunk.texture
+			stub.centered = false
+			stub.region_enabled = true
+			stub.region_rect = Rect2(0, base.y - cut, size.x, size.y - (base.y - cut))
+			stub.offset = Vector2(-base.x, -cut)
+			add_child(stub)
+			move_child(stub, 0)
+		trunk.region_enabled = true
+		trunk.region_rect = Rect2(0, 0, size.x, base.y - cut)
+		trunk.offset = Vector2(-base.x, -(base.y - cut))
+		trunk.position = Vector2(0, -cut)
+		if stub:
+			var fade := create_tween()
+			fade.tween_interval(1.9)
+			fade.tween_property(stub, ^"modulate:a", 0.0, 0.4)
 	_play(&"tree_fall")
 	var lie := away * deg_to_rad(86.0)
 	var t := create_tween()
-	t.tween_property(sprite, ^"rotation", away * deg_to_rad(6.0), 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	t.tween_property(sprite, ^"rotation", lie, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(trunk, ^"rotation", away * deg_to_rad(6.0), 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(trunk, ^"rotation", lie, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# The cut end slides off the stump as it goes over, so the trunk ends up lying on the ground.
+	t.parallel().tween_property(trunk, ^"position", Vector2(away * cut * 0.5, -minf(cut, 3.0)), 0.7) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(_land.bind(away, drops))
-	t.tween_property(sprite, ^"rotation", lie - away * deg_to_rad(5.0), 0.09).set_ease(Tween.EASE_OUT)
-	t.tween_property(sprite, ^"rotation", lie, 0.12).set_ease(Tween.EASE_IN)
+	t.tween_property(trunk, ^"rotation", lie - away * deg_to_rad(5.0), 0.09).set_ease(Tween.EASE_OUT)
+	t.tween_property(trunk, ^"rotation", lie, 0.12).set_ease(Tween.EASE_IN)
 	t.tween_interval(0.35)
-	t.tween_property(sprite, ^"modulate:a", 0.0, 0.4)
+	t.tween_property(trunk, ^"modulate:a", 0.0, 0.4)
 	t.tween_callback(queue_free)
 
 
 func _land(away: float, drops: Dictionary) -> void:
 	_play(&"tree_crash")
 	_shake_camera(2.5)
-	var length := height * 0.9
-	var mid := Vector2(away * length * 0.5, -3.0)
+	var start := sprite.position.x # where the cut end came to rest
+	var length := (height - cut_height) * 0.9
+	var mid := Vector2(start + away * length * 0.5, -3.0)
 	_particles(mid, Vector2(length * 0.5, 3.0), DUST_TEXTURE, [Color(0.55, 0.46, 0.33, 0.8)], 14, 0.9,
 		Vector2(0, -1), 90.0, Vector2(4, 16), Vector2(0, -2), 1.0, 2.0)
 	if fx == &"wood" and not _is_dead_tree():
-		_particles(Vector2(away * length * 0.8, -6.0), Vector2(length * 0.2, 6.0), LEAF_TEXTURE, FX_COLORS[&"leaf"],
+		_particles(Vector2(start + away * length * 0.8, -6.0), Vector2(length * 0.2, 6.0), LEAF_TEXTURE, FX_COLORS[&"leaf"],
 			10, 1.8, Vector2(0, -1), 70.0, Vector2(8, 26), Vector2(4, 22), 1.0, 1.0)
 	_particles(mid, Vector2(length * 0.45, 2.0), null, FX_COLORS[&"wood"], 10, 0.6,
-		Vector2(0, -1), 60.0, Vector2(20, 45), Vector2(0, 140), 1.0, 2.0)
-	_spawn_drops(drops, func(_i: int) -> Vector2:
-		return Vector2(away * randf_range(0.25, 0.95) * length, randf_range(-3.0, 3.0)))
+		Vector2(0, -1), 60.0, Vector2(20, 45), Vector2(0, 140), 2.0, 3.0)
+	# Drops spread evenly along the fallen trunk (a little jitter), not piled on one spot.
+	var total := 0
+	for id: StringName in drops:
+		total += int(drops[id])
+	_spawn_drops(drops, func(i: int) -> Vector2:
+		var along := (float(i) + 0.5) / float(maxi(total, 1))
+		return Vector2(start + away * lerpf(length * 0.15, length * 0.95, along) + randf_range(-2.0, 2.0),
+			randf_range(-5.0, 5.0)))
 
 
 ## Bursts apart where it stands: a spray of chips / shards / leaves, a squash, gone.
@@ -202,10 +241,14 @@ func _burst_apart(drops: Dictionary) -> void:
 			Vector2(0, -1), 90.0, Vector2(3, 12), Vector2(0, -2), 1.0, 1.5)
 	if fx == &"stone" and height > 24.0:
 		_shake_camera(1.5)
-	var radius := clampf(height * 0.35, 6.0, 16.0)
-	_spawn_drops(drops, func(_i: int) -> Vector2:
-		var a := randf() * TAU
-		return Vector2(cos(a), sin(a) * 0.6) * randf_range(radius * 0.4, radius))
+	var radius := clampf(height * 0.35, 8.0, 16.0)
+	var total := 0
+	for id: StringName in drops:
+		total += int(drops[id])
+	var turn := randf() * TAU
+	_spawn_drops(drops, func(i: int) -> Vector2:
+		var a := turn + TAU * float(i) / float(maxi(total, 1)) + randf_range(-0.3, 0.3)
+		return Vector2(cos(a), sin(a) * 0.6) * randf_range(radius * 0.7, radius))
 	var t := create_tween().set_parallel()
 	t.tween_property(sprite, ^"scale", Vector2(1.15, 0.6), 0.12).set_ease(Tween.EASE_OUT)
 	t.tween_property(sprite, ^"modulate:a", 0.0, 0.12)
@@ -217,27 +260,30 @@ func _spawn_drops(drops: Dictionary, where: Callable) -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
-	var i := 0
+	var items: Array[ItemData] = []
 	for id: StringName in drops:
 		var item := load(ITEM_DIR + String(id) + ".tres") as ItemData
 		if item == null:
 			push_warning("Harvestable %s: no item %s" % [name, id])
 			continue
 		for n in int(drops[id]):
-			var pickup := Node2D.new()
-			pickup.set_script(PICKUP)
-			pickup.set(&"item", item)
-			pickup.position = position + Vector2(0, -2)
-			parent.add_child(pickup)
-			pickup.call(&"pop", where.call(i))
-			i += 1
+			items.append(item)
+	items.shuffle() # logs and sticks mixed along the trunk, not in two heaps
+	for i in items.size():
+		var pickup := Node2D.new()
+		pickup.set_script(PICKUP)
+		pickup.set(&"item", items[i])
+		pickup.position = position + Vector2(0, -2)
+		parent.add_child(pickup)
+		pickup.call(&"pop", where.call(i))
 
 
 ## Chips / shards / leaves knocked out by a hit, flying back toward the player.
 func _hit_burst(away: float) -> void:
 	var colors: Array = FX_COLORS.get(fx, FX_COLORS[&"wood"])
 	var side := 6.0 if falls else 3.0 # the trunk's edge facing the player
-	var at := Vector2(-away * side, -clampf(height * 0.1, 3.0, 8.0))
+	var low := cut_height if falls and cut_height > 0.0 else clampf(height * 0.1, 3.0, 8.0)
+	var at := Vector2(-away * side, -low)
 	var count := 8 if fx in [&"wood", &"stone"] else 5
 	_particles(at, Vector2(1, 2), null, colors, count, 0.6, Vector2(-away, -1.4).normalized(), 30.0,
 		Vector2(35, 70), Vector2(0, 220), 2.0, 3.0)

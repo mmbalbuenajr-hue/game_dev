@@ -5,8 +5,9 @@ in the shared forest palette (wood, metal, materials) and the peasant's own colo
 trousers, boots) so the clothing icons match what he wears. Placeholders until proper item art.
 
 - Drawn: axe, pickaxe, wooden_club, wooden_buckler (+ smaller `wooden_buckler_held` for the hand),
-  peasant_hood, linen_tunic, patched_trousers, logs, plant_fiber.
-- Cut from the forest props: sticks (branch.png), stones (stones.png, left part), mushrooms.
+  peasant_hood, linen_tunic, patched_trousers, and the gathered materials logs, stones, sticks,
+  mushrooms, plant_fiber (16x16; they used to be crops of the forest props, which looked like
+  rocks and branches still standing when dropped).
 
 Item data: `data/items/<id>.tres` (ItemData). Held items are drawn at `grip` on the hand joint.
 

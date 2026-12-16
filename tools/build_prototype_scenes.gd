@@ -833,6 +833,7 @@ func _build_prop_scenes() -> Dictionary:
 			root.set("leaves", StringName(entry.get("leaves", "")))
 			root.set("falls", bool(entry.get("falls", false)))
 			root.set("height", float(entry["base"][1]))
+			root.set("cut_height", float(entry.get("cut", 0)))
 
 		var sprite := Sprite2D.new()
 		sprite.name = "Sprite"

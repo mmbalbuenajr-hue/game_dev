@@ -266,13 +266,68 @@ def boots() -> Image.Image:
 
 
 def logs() -> Image.Image:
+    """Two short logs: dark bark, pale cut ends with a ring (not pink: reads as wood on the ground)."""
     img, d = canvas()
-    for y0, x0 in ((8, 1), (3, 4)):
-        d.rectangle([x0 + 2, y0, x0 + 11, y0 + 4], fill=WOOD)
-        d.line([(x0 + 2, y0 + 4), (x0 + 11, y0 + 4)], fill=WOOD_D)
-        d.line([(x0 + 3, y0 + 1), (x0 + 9, y0 + 1)], fill=WOOD_L)
-        d.ellipse([x0 + 9, y0, x0 + 13, y0 + 4], fill=c("af7f73"))
-        d.point((x0 + 11, y0 + 2), fill=WOOD)
+    bark_d, bark, bark_l = c("4d311f"), c("614030"), c("824b39")
+    face, ring, heart = c("c2a873"), c("9c8352"), c("876e3f")
+    for x0, y0, length in ((4, 4, 9), (1, 8, 10)):
+        d.rectangle([x0, y0, x0 + length - 1, y0 + 4], fill=bark)
+        d.line([(x0, y0), (x0 + length - 2, y0)], fill=bark_l)
+        d.line([(x0, y0 + 4), (x0 + length - 1, y0 + 4)], fill=bark_d)
+        d.point((x0 + 2, y0 + 2), fill=bark_d)
+        d.point((x0 + length - 5, y0 + 1), fill=bark_d)
+        ex = x0 + length - 2
+        d.ellipse([ex, y0, ex + 3, y0 + 4], fill=face)
+        d.point((ex + 1, y0 + 1), fill=ring)
+        d.point((ex + 2, y0 + 3), fill=ring)
+        d.point((ex + 1, y0 + 2), fill=heart)
+        d.point((ex + 2, y0 + 2), fill=heart)
+    return outlined(img)
+
+
+def stones() -> Image.Image:
+    """Two whole grey stones, lit from the top-left, each with its own outline."""
+    img, d = canvas()
+    dark, mid, light, shade = c("554c38"), c("8b878e"), c("b0abb3"), c("79747a")
+    d.ellipse([7, 3, 14, 10], fill=mid, outline=OUTLINE)     # small stone behind
+    d.line([(9, 5), (11, 5)], fill=light)
+    d.line([(9, 9), (12, 9)], fill=shade)
+    d.ellipse([1, 6, 11, 14], fill=mid, outline=OUTLINE)     # big stone in front
+    d.line([(3, 8), (6, 8)], fill=light)
+    d.point((3, 9), fill=light)
+    d.line([(3, 12), (9, 12)], fill=shade)
+    d.line([(4, 13), (8, 13)], fill=dark)
+    return outlined(img)
+
+
+def mushrooms() -> Image.Image:
+    """Two forest mushrooms: brown caps, pale stems."""
+    img, d = canvas()
+    cap, cap_d, cap_l = c("8a5c4c"), c("6d4838"), c("af7f73")
+    stem, stem_d = c("c2a873"), c("9c8352")
+    d.rectangle([4, 9, 5, 14], fill=stem)                  # tall one
+    d.point((5, 14), fill=stem_d)
+    d.ellipse([1, 4, 8, 10], fill=cap)
+    d.line([(2, 9), (7, 9)], fill=cap_d)
+    d.line([(3, 5), (5, 5)], fill=cap_l)
+    d.rectangle([11, 11, 12, 14], fill=stem)               # short one
+    d.point((12, 14), fill=stem_d)
+    d.ellipse([9, 8, 14, 12], fill=cap)
+    d.line([(10, 12), (13, 12)], fill=cap_d)
+    d.point((11, 9), fill=cap_l)
+    return outlined(img)
+
+
+def sticks() -> Image.Image:
+    """A small bundle of dry sticks."""
+    img, d = canvas()
+    wood, wood_d, wood_l = c("876e3f"), c("614030"), c("a08050")
+    d.line([(1, 12), (13, 3)], fill=wood, width=2)
+    d.line([(2, 13), (14, 4)], fill=wood_d)
+    d.line([(2, 5), (14, 12)], fill=wood_l, width=1)
+    d.line([(2, 6), (14, 13)], fill=wood_d)
+    d.line([(8, 7), (9, 3)], fill=wood)          # a side twig
+    d.point((10, 2), fill=wood_l)
     return outlined(img)
 
 
@@ -482,7 +537,7 @@ def torch_held() -> Image.Image:
 ICONS = {
     "torch": torch, "torch_held": torch_held,
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler,
-    "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "logs": logs,
+    "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "logs": logs, "stones": stones, "sticks": sticks, "mushrooms": mushrooms,
     "wooden_buckler_held": buckler_held,
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
     "wooden_bucket": wooden_bucket, "wooden_bucket_empty": wooden_bucket_empty, "wooden_bucket_held": wooden_bucket_held,
@@ -494,9 +549,6 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, make in ICONS.items():
         make().save(OUT / f"{name}.png")
-    crop_art("branch").save(OUT / "sticks.png")
-    crop_art("stones", (0, 0, 19, 14)).save(OUT / "stones.png")
-    crop_art("mushrooms").save(OUT / "mushrooms.png")
     # preview sheet
     files = sorted(OUT.glob("*.png"))
     sheet = Image.new("RGBA", (len(files) * 28, 28), (40, 44, 48, 255))

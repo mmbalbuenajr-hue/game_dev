@@ -14,6 +14,11 @@ signal object_broken(at: Vector2, was_tree: bool)
 ## Radius around the tile centre that counts as hitting an object there, in pixels. Small, so a
 ## swing at an empty tile next to a tree doesn't hit the tree.
 @export var reach_radius: float = 3.0
+## Footprints are smaller than a tile, so the player can stand inside an object's tile (walking up
+## to a rock from the north) and the tile in front is then past it. So a swing also reaches this
+## far ahead of his feet, within probe_radius.
+@export var probe_ahead: float = 10.0
+@export var probe_radius: float = 6.0
 
 var _player: Player
 
@@ -63,26 +68,42 @@ func interact(at: Vector2) -> bool:
 	return hit_at(at, &"hand")
 
 
-## The breakable object at `at`: one the tool can break first, else the nearest.
+## The breakable object a swing at `at` hits: whatever is on that tile or just ahead of the
+## player's feet; one the tool can break first, else the nearest.
 func target_at(at: Vector2, used_tool: StringName) -> Harvestable:
-	var space := get_viewport().get_world_2d().direct_space_state
+	var found := _query(at, reach_radius)
+	var probe := at
+	if _player:
+		probe = _player.global_position + Player.facing_vector(_player.facing) * probe_ahead
+		for h: Harvestable in _query(probe, probe_radius):
+			if not h in found:
+				found.append(h)
+	var best: Harvestable = null
+	var best_score := INF
+	for h in found:
+		if h.is_breaking():
+			continue
+		var d := minf(h.global_position.distance_to(at), h.global_position.distance_to(probe))
+		var score := d + (0.0 if h.can_harvest_with(used_tool) else 1000.0)
+		if score < best_score:
+			best_score = score
+			best = h
+	return best
+
+
+func _query(at: Vector2, radius: float) -> Array[Harvestable]:
+	var out: Array[Harvestable] = []
 	var shape := CircleShape2D.new()
-	shape.radius = reach_radius
+	shape.radius = radius
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = Transform2D(0.0, at)
 	query.collision_mask = target_mask
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
-	var best: Harvestable = null
-	var best_score := INF
-	for hit: Dictionary in space.intersect_shape(query, 16):
+	for hit: Dictionary in get_viewport().get_world_2d().direct_space_state.intersect_shape(query, 16):
 		var area := hit["collider"] as Node
 		var h := area.get_parent() as Harvestable if area else null
-		if h == null or h.is_breaking():
-			continue
-		var score := h.global_position.distance_to(at) + (0.0 if h.can_harvest_with(used_tool) else 1000.0)
-		if score < best_score:
-			best_score = score
-			best = h
-	return best
+		if h and not h in out:
+			out.append(h)
+	return out

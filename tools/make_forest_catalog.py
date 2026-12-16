@@ -90,21 +90,22 @@ SOUND = {n: s for s, names in SOUND_GROUPS.items() for n in names}
 #   drops   [[item id (data/items/), min, max], ...] popped out as pickups
 #   leaves  prop left standing where it was (a felled tree's stump)
 #   falls   trees topple over away from the player instead of bursting
+#   cut     height (px above the base) where a falling tree is cut: the part above falls, the stump stays
 #   fx      particles per hit / on breaking: wood (chips), stone (shards), leaf, twig, shroom
 # 'tool': axe / pickaxe need that tool; 'any' = any tool or weapon swing breaks it; 'hand' = also
 # picked up with E (or bare hands).
-def _h(drops, fx, leaves='', falls=False):
-    return {'drops': drops, 'fx': fx, 'leaves': leaves, 'falls': falls}
+def _h(drops, fx, leaves='', falls=False, cut=0):
+    return {'drops': drops, 'fx': fx, 'leaves': leaves, 'falls': falls, 'cut': cut}
 
 
 HARVEST = {
-    'oak_large':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_cut', True),
-    'tree_round':        _h([['logs', 4, 5], ['sticks', 0, 2]], 'wood', 'stump_cut', True),
-    'birch':             _h([['logs', 3, 4], ['sticks', 1, 1]], 'wood', 'stump_cut', True),
-    'dead_tree':         _h([['logs', 2, 3], ['sticks', 2, 3]], 'wood', 'stump_mossy', True),
-    'tree_tall':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_cut', True),
-    'birch_pair':        _h([['logs', 4, 6], ['sticks', 1, 1]], 'wood', 'stump_cut', True),
-    'tree_young':        _h([['logs', 1, 2], ['sticks', 1, 1]], 'wood', '', True),
+    'oak_large':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_cut', True, 13),
+    'tree_round':        _h([['logs', 4, 5], ['sticks', 0, 2]], 'wood', 'stump_cut', True, 13),
+    'birch':             _h([['logs', 3, 4], ['sticks', 1, 1]], 'wood', 'stump_cut', True, 13),
+    'dead_tree':         _h([['logs', 2, 3], ['sticks', 2, 3]], 'wood', 'stump_mossy', True, 14),
+    'tree_tall':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_cut', True, 13),
+    'birch_pair':        _h([['logs', 4, 6], ['sticks', 1, 1]], 'wood', 'stump_cut', True, 13),
+    'tree_young':        _h([['logs', 1, 2], ['sticks', 1, 1]], 'wood', '', True, 4),
     'dead_trunk_broken': _h([['logs', 3, 4]], 'wood'),
     'stump_large':       _h([['logs', 2, 3]], 'wood'),
     'stump_cut':         _h([['logs', 1, 2]], 'wood'),

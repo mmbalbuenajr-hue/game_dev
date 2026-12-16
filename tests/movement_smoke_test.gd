@@ -852,6 +852,15 @@ func _harvesting_checks() -> void:
 	await physics_frame
 	var rock_hits := rock.hits
 	_check(not harvesting.hit_at(player.front_point(), &"axe") and rock.hits == rock_hits, "the axe clinks off a rock")
+	# From the north he can stand inside the rock's tile (its footprint is low): the swing still lands.
+	var south_pos := player.global_position
+	player.global_position = base + Vector2(0, -9)
+	player.facing = &"south"
+	await physics_frame
+	_check(harvesting.target_at(player.front_point(), &"pickaxe") == rock, "a rock is hit from the north side too")
+	player.global_position = south_pos
+	player.facing = &"north"
+	await physics_frame
 	var pickups0 := get_nodes_in_group(&"pickup").size()
 	var rock_broke := false
 	for i in rock_hits:

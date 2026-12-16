@@ -38,7 +38,8 @@
   ],
   "fx": "wood",
   "leaves": "stump_cut",
-  "falls": true
+  "falls": true,
+  "cut": 13
  },
  {
   "name": "tree_round",
@@ -79,7 +80,8 @@
   ],
   "fx": "wood",
   "leaves": "stump_cut",
-  "falls": true
+  "falls": true,
+  "cut": 13
  },
  {
   "name": "birch",
@@ -120,7 +122,8 @@
   ],
   "fx": "wood",
   "leaves": "stump_cut",
-  "falls": true
+  "falls": true,
+  "cut": 13
  },
  {
   "name": "dead_tree",
@@ -161,7 +164,8 @@
   ],
   "fx": "wood",
   "leaves": "stump_mossy",
-  "falls": true
+  "falls": true,
+  "cut": 14
  },
  {
   "name": "tree_tall",
@@ -202,7 +206,8 @@
   ],
   "fx": "wood",
   "leaves": "stump_cut",
-  "falls": true
+  "falls": true,
+  "cut": 13
  },
  {
   "name": "birch_pair",
@@ -243,7 +248,8 @@
   ],
   "fx": "wood",
   "leaves": "stump_cut",
-  "falls": true
+  "falls": true,
+  "cut": 13
  },
  {
   "name": "tree_young",
@@ -284,7 +290,8 @@
   ],
   "fx": "wood",
   "leaves": "",
-  "falls": true
+  "falls": true,
+  "cut": 4
  },
  {
   "name": "dead_trunk_broken",
@@ -320,7 +327,8 @@
   ],
   "fx": "wood",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "twig_shrub_large",
@@ -353,7 +361,8 @@
   ],
   "fx": "twig",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "stump_large",
@@ -389,7 +398,8 @@
   ],
   "fx": "wood",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "log_large",
@@ -425,7 +435,8 @@
   ],
   "fx": "wood",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "boulder_large",
@@ -461,7 +472,8 @@
   ],
   "fx": "stone",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "fern_large",
@@ -494,7 +506,8 @@
   ],
   "fx": "leaf",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "bramble_large",
@@ -532,7 +545,8 @@
   ],
   "fx": "twig",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "twig_shrub",
@@ -565,7 +579,8 @@
   ],
   "fx": "twig",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "dead_bush",
@@ -598,7 +613,8 @@
   ],
   "fx": "twig",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "stump_cut",
@@ -634,7 +650,8 @@
   ],
   "fx": "wood",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "stump_mossy",
@@ -675,7 +692,8 @@
   ],
   "fx": "wood",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "bush_round",
@@ -713,7 +731,8 @@
   ],
   "fx": "leaf",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "shrub_leafy",
@@ -746,7 +765,8 @@
   ],
   "fx": "leaf",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "sapling",
@@ -784,7 +804,8 @@
   ],
   "fx": "leaf",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "rock_small",
@@ -820,7 +841,8 @@
   ],
   "fx": "stone",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "stones",
@@ -853,7 +875,8 @@
   ],
   "fx": "stone",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "fern",
@@ -886,7 +909,8 @@
   ],
   "fx": "leaf",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "grass_tuft",
@@ -919,7 +943,8 @@
   ],
   "fx": "leaf",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "mushrooms",
@@ -952,7 +977,8 @@
   ],
   "fx": "shroom",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "sticks",
@@ -985,7 +1011,8 @@
   ],
   "fx": "twig",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "bramble",
@@ -1023,7 +1050,8 @@
   ],
   "fx": "twig",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "dead_sapling",
@@ -1056,7 +1084,8 @@
   ],
   "fx": "twig",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "branch",
@@ -1089,7 +1118,8 @@
   ],
   "fx": "twig",
   "leaves": "",
-  "falls": false
+  "falls": false,
+  "cut": 0
  },
  {
   "name": "grass_clump_1",
