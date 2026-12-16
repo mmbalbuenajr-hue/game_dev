@@ -108,6 +108,10 @@ func _run() -> void:
 		max_bend = maxf(max_bend, absf(tuft_sprite.skew))
 	Input.action_release(&"move_left")
 	_check(max_bend > 0.1, "grass bends when walked through (max skew %.2f)" % max_bend)
+	var tuft_reactor := tuft.get_node("Reactor")
+	_check(tuft_reactor.sounds_played >= 1 and tuft_reactor.get_node_or_null("Sound") is AudioStreamPlayer2D,
+		"walking through grass rustles (%d sounds)" % tuft_reactor.sounds_played)
+	_check((tuft_reactor.get_node("Sound") as AudioStreamPlayer2D).bus == &"SFX", "foliage sounds use the SFX bus")
 	await create_timer(2.0).timeout
 	_check(absf(tuft_sprite.skew) < 0.01, "grass springs back upright (skew %.3f)" % tuft_sprite.skew)
 	tuft.queue_free()
@@ -127,12 +131,31 @@ func _run() -> void:
 		shudder = maxf(shudder, absf(tree_sprite.skew))
 	Input.action_release(&"move_left")
 	_check(shudder > 0.01, "bumping a trunk shudders the tree (max skew %.3f)" % shudder)
+	_check(test_tree.get_node("Reactor").sounds_played >= 1, "bumping a trunk thuds")
 	_check(tree_sprite.self_modulate.a > 0.95, "canopy stays solid with the player in front")
 	player.global_position = test_tree.global_position + Vector2(0, -30)
 	for i in 20:
 		await physics_frame
 	_check(tree_sprite.self_modulate.a < 0.6, "canopy fades with the player behind it (alpha %.2f)" % tree_sprite.self_modulate.a)
 	test_tree.queue_free()
+
+	# Twigs on the ground snap underfoot; every foliage sound set is wired.
+	player.global_position = Vector2(24, 22) * 16 + Vector2(0, 30)
+	player.velocity = Vector2.ZERO
+	var sticks := (load("res://game/world/props/sticks.tscn") as PackedScene).instantiate() as Node2D
+	sticks.position = player.global_position + Vector2(-30, 4)
+	main.get_node("TestMap/Entities").add_child(sticks)
+	await physics_frame
+	Input.action_press(&"move_left")
+	for i in 40:
+		await physics_frame
+	Input.action_release(&"move_left")
+	_check(sticks.get_node("Reactor").sounds_played >= 1, "stepping on sticks snaps twigs")
+	sticks.queue_free()
+	for set_name in ["grass_rustle", "leaves_rustle", "twig_snap", "tree_bump", "trunk_knock"]:
+		var r := load("res://assets/audio/sfx/%s.tres" % set_name) as AudioStreamRandomizer
+		_check(r != null and r.streams_count >= 3, "sound set %s has variations" % set_name)
+	_check(AudioServer.get_bus_index(&"Music") > 0 and AudioServer.get_bus_index(&"SFX") > 0, "Music and SFX buses exist")
 
 	# Camp, clock, HUD and day/night.
 	var map := main.get_node("TestMap")
@@ -159,6 +182,15 @@ func _run() -> void:
 	_check(phase_label.text == "DAY" and season_label.text == "AUTUMN" and day_label.text == "1",
 		"HUD shows day 1, autumn, day phase (got %s / %s / %s)" % [day_label.text, season_label.text, phase_label.text])
 	_check(dial.texture != null and dial.texture.get_width() == 39, "HUD dial is drawn")
+	var music := main.get_node("Music")
+	var day_track := music.get_node("Day") as AudioStreamPlayer
+	var night_track := music.get_node("Night") as AudioStreamPlayer
+	_check(day_track.stream != null and night_track.stream != null, "day and night music tracks are loaded")
+	_check(day_track.playing and day_track.bus == &"Music", "music plays on the Music bus")
+	music.fade_seconds = 0.05
+	await process_frame
+	await process_frame
+	_check(day_track.volume_db > night_track.volume_db + 20.0, "the day theme plays by day (%.1f vs %.1f dB)" % [day_track.volume_db, night_track.volume_db])
 	var tint := map.get_node("DayNight") as CanvasModulate
 	var noon := tint.color.v
 	var light := bonfire.get_node("Light") as PointLight2D
@@ -176,6 +208,9 @@ func _run() -> void:
 	_check(tint.color.v < dusk * 0.6, "night is darker than dusk (%.2f vs %.2f)" % [tint.color.v, dusk])
 	_check(light.energy > noon_light * 2.0, "bonfire glows brighter at night (%.2f vs %.2f)" % [light.energy, noon_light])
 	_check(phase_label.text == "NIGHT", "HUD shows night (got %s)" % phase_label.text)
+	for i in 5:
+		await process_frame
+	_check(night_track.volume_db > day_track.volume_db + 20.0, "the night theme takes over at night (%.1f vs %.1f dB)" % [night_track.volume_db, day_track.volume_db])
 	await _shot("06_night")
 	var day_before: int = clock.day
 	clock.advance(clock.DAY_SECONDS - clock.elapsed + 1.0)

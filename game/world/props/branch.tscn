@@ -1,25 +1,44 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_mj4ku"]
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/branch.png" id="2_0j5kc"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_oayc6"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/branch.png" id="2_b4g1v"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="3_w1ole"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/twig_snap.tres" id="4_mj6mu"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_oayc6"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kovax"]
 size = Vector2(20, 15)
 
-[node name="Branch" type="Node2D" unique_id=1941573712]
-script = ExtResource("1_mj4ku")
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6ua1j"]
+size = Vector2(18, 8)
+
+[node name="Branch" type="Node2D" unique_id=1951628538]
+script = ExtResource("1_oayc6")
 drop = &"sticks"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1594444788]
-texture = ExtResource("2_0j5kc")
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1325535654]
+texture = ExtResource("2_b4g1v")
 centered = false
 offset = Vector2(-3, -19)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1062338774]
+[node name="HitArea" type="Area2D" parent="." unique_id=158648119]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=143432267]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=394327373]
 position = Vector2(0, -7.5)
-shape = SubResource("RectangleShape2D_oayc6")
+shape = SubResource("RectangleShape2D_kovax")
+
+[node name="Reactor" type="Area2D" parent="." unique_id=1732927506]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_w1ole")
+bend = 0.0
+kick = 0.0
+sound = ExtResource("4_mj6mu")
+sound_db = -1.0
+
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=571937447]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_6ua1j")

@@ -3,6 +3,7 @@ extends Area2D
 ## through and spring back; trees (solid) shudder when the player bumps their trunk.
 ## Works by skewing the sibling "Sprite" around its base (the scene origin), so the base stays
 ## planted while the top moves. Sleeps (no processing) while at rest.
+## Also plays the object's contact sound (rustle, twig snap, trunk thud) on the "SFX" bus.
 
 ## Lean (skew, radians) while the player stands in the plant. 0 for trees: they only shudder.
 @export var bend: float = 0.3
@@ -12,6 +13,16 @@ extends Area2D
 @export var damping: float = 9.0
 ## Optional one-shot particles (falling leaves) to play on contact.
 @export var burst_path: NodePath
+## Sound played on contact (an AudioStreamRandomizer of variations); null = silent.
+@export var sound: AudioStream
+@export var sound_db: float = 0.0
+## Minimum seconds between two sounds from this object.
+@export var sound_cooldown: float = 0.25
+
+var sounds_played: int = 0
+
+var _player: AudioStreamPlayer2D
+var _last_sound_ms: int = -100000
 
 var _skew: float = 0.0
 var _vel: float = 0.0
@@ -36,7 +47,27 @@ func _on_body_entered(body: Node2D) -> void:
 		var burst := get_node_or_null(burst_path) as CPUParticles2D
 		if burst:
 			burst.restart()
-	set_physics_process(true)
+	play_sound()
+	if bend > 0.0 or kick > 0.0:
+		set_physics_process(true)
+
+
+## Plays the contact sound (created on first use, so hundreds of plants cost nothing until touched).
+func play_sound() -> void:
+	if sound == null or Time.get_ticks_msec() - _last_sound_ms < int(sound_cooldown * 1000.0):
+		return
+	_last_sound_ms = Time.get_ticks_msec()
+	sounds_played += 1
+	if _player == null:
+		_player = AudioStreamPlayer2D.new()
+		_player.name = "Sound"
+		_player.stream = sound
+		_player.volume_db = sound_db
+		_player.bus = &"SFX"
+		_player.max_distance = 400.0
+		add_child(_player)
+	_player.play()
+
 
 
 func _on_body_exited(body: Node2D) -> void:

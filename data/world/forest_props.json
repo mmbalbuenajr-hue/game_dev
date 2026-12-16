@@ -22,7 +22,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 6,
-  "sway": 2
+  "sway": 2,
+  "sound": "tree_bump"
  },
  {
   "name": "tree_round",
@@ -47,7 +48,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 5,
-  "sway": 2
+  "sway": 2,
+  "sound": "tree_bump"
  },
  {
   "name": "birch",
@@ -72,7 +74,8 @@
   "tool": "axe",
   "drop": "birch_wood",
   "hits": 4,
-  "sway": 2
+  "sway": 2,
+  "sound": "tree_bump"
  },
  {
   "name": "dead_tree",
@@ -97,7 +100,8 @@
   "tool": "axe",
   "drop": "dry_wood",
   "hits": 4,
-  "sway": 1
+  "sway": 1,
+  "sound": "trunk_knock"
  },
  {
   "name": "tree_tall",
@@ -122,7 +126,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 6,
-  "sway": 2
+  "sway": 2,
+  "sound": "tree_bump"
  },
  {
   "name": "birch_pair",
@@ -147,7 +152,8 @@
   "tool": "axe",
   "drop": "birch_wood",
   "hits": 5,
-  "sway": 2
+  "sway": 2,
+  "sound": "tree_bump"
  },
  {
   "name": "tree_young",
@@ -172,7 +178,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 2,
-  "sway": 2
+  "sway": 2,
+  "sound": "tree_bump"
  },
  {
   "name": "dead_trunk_broken",
@@ -197,7 +204,8 @@
   "tool": "axe",
   "drop": "dry_wood",
   "hits": 4,
-  "sway": 0
+  "sway": 0,
+  "sound": "trunk_knock"
  },
  {
   "name": "twig_shrub_large",
@@ -219,7 +227,8 @@
   "tool": "hand",
   "drop": "twigs",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "twig_snap"
  },
  {
   "name": "stump_large",
@@ -244,7 +253,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 3,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "log_large",
@@ -269,7 +279,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 4,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "boulder_large",
@@ -294,7 +305,8 @@
   "tool": "pickaxe",
   "drop": "stone",
   "hits": 6,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "fern_large",
@@ -316,7 +328,8 @@
   "tool": "hand",
   "drop": "fiber",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "leaves_rustle"
  },
  {
   "name": "bramble_large",
@@ -338,7 +351,8 @@
   "tool": "hand",
   "drop": "fiber",
   "hits": 2,
-  "sway": 1
+  "sway": 1,
+  "sound": "twig_snap"
  },
  {
   "name": "twig_shrub",
@@ -360,7 +374,8 @@
   "tool": "hand",
   "drop": "twigs",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "twig_snap"
  },
  {
   "name": "dead_bush",
@@ -382,7 +397,8 @@
   "tool": "hand",
   "drop": "twigs",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "twig_snap"
  },
  {
   "name": "stump_cut",
@@ -407,7 +423,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 2,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "stump_mossy",
@@ -432,7 +449,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 2,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "bush_round",
@@ -454,7 +472,8 @@
   "tool": "hand",
   "drop": "fiber",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "leaves_rustle"
  },
  {
   "name": "shrub_leafy",
@@ -476,7 +495,8 @@
   "tool": "hand",
   "drop": "fiber",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "leaves_rustle"
  },
  {
   "name": "sapling",
@@ -498,7 +518,8 @@
   "tool": "hand",
   "drop": "sapling",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "leaves_rustle"
  },
  {
   "name": "rock_small",
@@ -523,7 +544,8 @@
   "tool": "pickaxe",
   "drop": "stone",
   "hits": 2,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "stones",
@@ -545,7 +567,8 @@
   "tool": "hand",
   "drop": "stone",
   "hits": 1,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "fern",
@@ -567,7 +590,8 @@
   "tool": "hand",
   "drop": "fiber",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "leaves_rustle"
  },
  {
   "name": "grass_tuft",
@@ -589,7 +613,8 @@
   "tool": "hand",
   "drop": "fiber",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "mushrooms",
@@ -611,7 +636,8 @@
   "tool": "hand",
   "drop": "mushroom",
   "hits": 1,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "sticks",
@@ -633,7 +659,8 @@
   "tool": "hand",
   "drop": "sticks",
   "hits": 1,
-  "sway": 0
+  "sway": 0,
+  "sound": "twig_snap"
  },
  {
   "name": "bramble",
@@ -655,7 +682,8 @@
   "tool": "hand",
   "drop": "fiber",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "twig_snap"
  },
  {
   "name": "dead_sapling",
@@ -677,7 +705,8 @@
   "tool": "hand",
   "drop": "twigs",
   "hits": 1,
-  "sway": 1
+  "sway": 1,
+  "sound": "twig_snap"
  },
  {
   "name": "branch",
@@ -699,7 +728,8 @@
   "tool": "hand",
   "drop": "sticks",
   "hits": 1,
-  "sway": 0
+  "sway": 0,
+  "sound": "twig_snap"
  },
  {
   "name": "grass_clump_1",
@@ -721,7 +751,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "grass_clump_2",
@@ -743,7 +774,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "grass_clump_3",
@@ -765,7 +797,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "grass_clump_4",
@@ -787,7 +820,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "grass_clump_5",
@@ -809,7 +843,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "grass_clump_6",
@@ -831,7 +866,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "grass_clump_7",
@@ -853,7 +889,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "grass_clump_8",
@@ -875,7 +912,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 1
+  "sway": 1,
+  "sound": "grass_rustle"
  },
  {
   "name": "tent_old",
@@ -900,7 +938,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "log_seat",
@@ -925,7 +964,8 @@
   "tool": "axe",
   "drop": "wood",
   "hits": 2,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "firewood_pile",
@@ -950,7 +990,8 @@
   "tool": "hand",
   "drop": "wood",
   "hits": 1,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "stump_axe",
@@ -975,7 +1016,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "bedroll",
@@ -997,7 +1039,8 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  },
  {
   "name": "cooking_tripod",
@@ -1022,6 +1065,7 @@
   "tool": "",
   "drop": "",
   "hits": 0,
-  "sway": 0
+  "sway": 0,
+  "sound": ""
  }
 ]

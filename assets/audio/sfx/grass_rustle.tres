@@ -1,0 +1,17 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle_1.wav" id="1_i0koo"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle_2.wav" id="2_7u4g5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle_3.wav" id="3_wh6lf"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle_4.wav" id="4_gj51p"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle_5.wav" id="5_01wrw"]
+
+[resource]
+random_pitch = 1.12
+random_volume_offset_db = 2.0
+streams_count = 5
+stream_0/stream = ExtResource("1_i0koo")
+stream_1/stream = ExtResource("2_7u4g5")
+stream_2/stream = ExtResource("3_wh6lf")
+stream_3/stream = ExtResource("4_gj51p")
+stream_4/stream = ExtResource("5_01wrw")

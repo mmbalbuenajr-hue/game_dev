@@ -17,7 +17,7 @@ OUT = ROOT / 'data/world/forest_props.json'
 PAD = 3
 
 # name: kind, base (x,y) or None=measure, footprint (w,h) or None=walk-through, hit (w,h) or None=measure,
-#       tool, drop, hits, sway (pixels at the top; 0 = rigid)
+#       tool, drop, hits, sway (pixels at the top; 0 = rigid); 'sound' comes from SOUND_GROUPS below
 SPEC = {
     # trees
     'oak_large':         ('tree', (60, 108), (18, 8), (24, 40), 'axe', 'wood', 6, 2),
@@ -75,6 +75,17 @@ def measured_base(a):
     return int(round(xs.mean())), h - max(1, band // 3)
 
 
+# Sound when the player walks into / bumps the object (assets/audio/sfx/<sound>.tres); '' = silent.
+SOUND_GROUPS = {
+    'grass_rustle': ['grass_tuft'] + [f'grass_clump_{i}' for i in range(1, 9)],
+    'leaves_rustle': ['fern', 'fern_large', 'bush_round', 'shrub_leafy', 'sapling'],
+    'twig_snap': ['twig_shrub', 'twig_shrub_large', 'dead_bush', 'dead_sapling', 'bramble', 'bramble_large',
+                  'sticks', 'branch'],
+    'tree_bump': ['oak_large', 'tree_round', 'birch', 'birch_pair', 'tree_tall', 'tree_young'],
+    'trunk_knock': ['dead_tree', 'dead_trunk_broken'],
+}
+SOUND = {n: s for s, names in SOUND_GROUPS.items() for n in names}
+
 entries = []
 for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
     folder = 'camp' if kind == 'camp' else 'forest'
@@ -97,7 +108,7 @@ for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
     entries.append({
         'name': name, 'kind': kind, 'art': f'res://assets/art/environment/{folder}/{name}.png', 'size': [w, h], 'base': [bx, by],
         'footprint': list(foot) if foot else None, 'hit': list(hit),
-        'tool': tool, 'drop': drop, 'hits': hits, 'sway': sway,
+        'tool': tool, 'drop': drop, 'hits': hits, 'sway': sway, 'sound': SOUND.get(name, ''),
     })
 
 OUT.write_text(json.dumps(entries, indent=1))

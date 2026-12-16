@@ -63,6 +63,14 @@ const CAMP_LAYOUT := {
 }
 const BONFIRE_CELL := Vector2i(26, 22)
 const CAMP_ART := "res://assets/art/environment/camp/"
+## Sound effects (tools/make_sfx.py writes the WAVs): each set becomes an AudioStreamRandomizer .tres.
+const SFX_DIR := "res://assets/audio/sfx/"
+const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3}
+## Per-set loudness, dB (grass is everywhere, so it is the quietest).
+const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
+## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
+const MUSIC_DAY := "res://assets/audio/music/forest_day.ogg"
+const MUSIC_NIGHT := "res://assets/audio/music/forest_night.ogg"
 
 var rng := RandomNumberGenerator.new()
 
@@ -70,6 +78,7 @@ var rng := RandomNumberGenerator.new()
 ## Runs after autoloads (GameClock) are registered, so scripts that use them compile.
 func _initialize() -> void:
 	rng.seed = 2026
+	_build_audio()
 	var frames := _build_frames()
 	_save(frames, "res://game/player/peasant_frames.tres")
 	_save_scene(_build_player(frames), "res://game/player/player.tscn")
@@ -79,6 +88,27 @@ func _initialize() -> void:
 	_save_scene(_build_test_map(tileset, props), "res://game/world/test_map.tscn")
 	_save_scene(_build_main(), "res://game/main/main.tscn")
 	quit()
+
+
+# ---------------------------------------------------------------- audio
+
+## Buses (Master <- Music, SFX) saved as the project's default bus layout, and one randomizer per
+## sound-effect set (random variation, slight pitch and volume spread so repeats don't sound copied).
+func _build_audio() -> void:
+	AudioServer.bus_count = 3
+	for i in [1, 2]:
+		AudioServer.set_bus_name(i, ["", "Music", "SFX"][i])
+		AudioServer.set_bus_send(i, &"Master")
+	AudioServer.set_bus_volume_db(1, -2.0)
+	_save(AudioServer.generate_bus_layout(), "res://default_bus_layout.tres")
+	for set_name: String in SFX_SETS:
+		var r := AudioStreamRandomizer.new()
+		r.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+		r.random_pitch = 1.12
+		r.random_volume_offset_db = 2.0
+		for i in int(SFX_SETS[set_name]):
+			r.add_stream(-1, load(SFX_DIR + "%s_%d.wav" % [set_name, i + 1]))
+		_save(r, SFX_DIR + set_name + ".tres")
 
 
 # ---------------------------------------------------------------- player
@@ -236,7 +266,7 @@ func _build_prop_scenes() -> Dictionary:
 			area.add_child(_rect_shape("Hit", Vector2(entry["hit"][0], entry["hit"][1])))
 			_add(root, area, root)
 
-		if float(entry["sway"]) > 0.0 and kind != "camp":
+		if (float(entry["sway"]) > 0.0 or String(entry.get("sound", "")) != "") and kind != "camp":
 			_add_reactor(root, entry, kind)
 		if kind == "tree" or prop_name == "tent_old":
 			_add_canopy_fader(root, entry)
@@ -263,12 +293,17 @@ func _add_reactor(root: Node2D, entry: Dictionary, kind: String) -> void:
 	area.set_script(load("res://game/world/plant_reactor.gd"))
 	var w := float(entry["size"][0]) - 6.0
 	var h := float(entry["size"][1])
+	var sound_name := String(entry.get("sound", ""))
+	if sound_name != "":
+		area.set("sound", load(SFX_DIR + sound_name + ".tres"))
+		area.set("sound_db", SOUND_DB.get(sound_name, 0.0))
+	var rigid := float(entry["sway"]) <= 0.0
 	if entry["footprint"] != null:
 		# Solid (trees): a ring just outside the trunk, so touching it counts as a bump.
 		area.add_child(_rect_shape("Touch", Vector2(entry["footprint"][0] + 6.0, entry["footprint"][1] + 6.0)))
 		(area.get_child(0) as CollisionShape2D).position.y += 3.0
 		area.set("bend", 0.0)
-		area.set("kick", 0.8)
+		area.set("kick", 0.0 if rigid else 0.8)
 		area.set("stiffness", 160.0)
 		area.set("damping", 5.0)
 		if kind == "tree" and not String(entry["name"]).begins_with("dead"):
@@ -307,8 +342,8 @@ func _add_reactor(root: Node2D, entry: Dictionary, kind: String) -> void:
 		var size := Vector2(clampf(w, 8.0, 22.0), 8.0)
 		area.add_child(_rect_shape("Touch", size))
 		(area.get_child(0) as CollisionShape2D).position.y += 2.0
-		area.set("bend", 0.45 if kind == "ground_cover" else 0.32)
-		area.set("kick", 2.8 if kind == "ground_cover" else 2.2)
+		area.set("bend", 0.0 if rigid else (0.45 if kind == "ground_cover" else 0.32))
+		area.set("kick", 0.0 if rigid else (2.8 if kind == "ground_cover" else 2.2))
 	_add(root, area, root)
 
 
@@ -830,7 +865,23 @@ func _build_main() -> Node:
 	var map := (load("res://game/world/test_map.tscn") as PackedScene).instantiate()
 	_add(root, map, root)
 	_add(root, _build_hud(), root)
+	_add(root, _build_music(), root)
 	return root
+
+
+## Background music: day theme through day and dusk, crossfading to the night theme at night.
+func _build_music() -> Node:
+	var music := Node.new()
+	music.name = "Music"
+	music.set_script(load("res://game/audio/music.gd"))
+	for track: Array in [["Day", MUSIC_DAY], ["Night", MUSIC_NIGHT]]:
+		var p := AudioStreamPlayer.new()
+		p.name = track[0]
+		p.bus = &"Music"
+		if ResourceLoader.exists(track[1]):
+			p.stream = load(track[1])
+		music.add_child(p)
+	return music
 
 
 ## Top-left Don't Starve-style clock: segmented dial with the day number, then season and phase.

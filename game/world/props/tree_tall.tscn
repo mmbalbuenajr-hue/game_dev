@@ -1,70 +1,71 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_602s5"]
-[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_fjen8"]
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/tree_tall.png" id="3_5vy3r"]
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/fx_leaf.png" id="4_47l58"]
-[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="5_4q1nk"]
-[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="6_qpfhx"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_fjen8"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_5vy3r"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/tree_tall.png" id="3_47l58"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/fx_leaf.png" id="4_4q1nk"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="5_qpfhx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tree_bump.tres" id="6_wqfo8"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="7_ab3im"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wqfo8"]
-shader = ExtResource("2_fjen8")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s52l5"]
+shader = ExtResource("2_5vy3r")
 shader_parameter/strength = 2.0
 shader_parameter/speed = 0.8
 shader_parameter/rigid = 0.35
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ab3im"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ufqig"]
 size = Vector2(16, 7)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_s52l5"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wv2sy"]
 size = Vector2(18, 40)
 
-[sub_resource type="Gradient" id="Gradient_ufqig"]
+[sub_resource type="Gradient" id="Gradient_5uwmi"]
 offsets = PackedFloat32Array(0, 1, 0.75)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1)
 
-[sub_resource type="Gradient" id="Gradient_wv2sy"]
+[sub_resource type="Gradient" id="Gradient_mkggn"]
 colors = PackedColorArray(0.57254905, 0.47058824, 0.29411766, 1, 0.45882353, 0.38039216, 0.21960784, 1)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5uwmi"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cr7r1"]
 size = Vector2(22, 13)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_mkggn"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vurgx"]
 size = Vector2(100, 109)
 
-[node name="TreeTall" type="Node2D" unique_id=2038575939]
-script = ExtResource("1_602s5")
+[node name="TreeTall" type="Node2D" unique_id=1066305517]
+script = ExtResource("1_fjen8")
 tool = &"axe"
 drop = &"wood"
 hits = 6
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1531037963]
-material = SubResource("ShaderMaterial_wqfo8")
-texture = ExtResource("3_5vy3r")
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1029122354]
+material = SubResource("ShaderMaterial_s52l5")
+texture = ExtResource("3_47l58")
 centered = false
 offset = Vector2(-54, -113)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=924927553]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1525451091]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1235569078]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=990429359]
 position = Vector2(0, -3.5)
-shape = SubResource("RectangleShape2D_ab3im")
+shape = SubResource("RectangleShape2D_ufqig")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1557261850]
+[node name="HitArea" type="Area2D" parent="." unique_id=668603757]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1669046943]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1163542151]
 position = Vector2(0, -20)
-shape = SubResource("RectangleShape2D_s52l5")
+shape = SubResource("RectangleShape2D_wv2sy")
 
-[node name="LeafBurst" type="CPUParticles2D" parent="." unique_id=31018528]
+[node name="LeafBurst" type="CPUParticles2D" parent="." unique_id=559402080]
 position = Vector2(0, -78)
 emitting = false
 amount = 6
-texture = ExtResource("4_47l58")
+texture = ExtResource("4_4q1nk")
 lifetime = 2.5
 one_shot = true
 explosiveness = 0.8
@@ -77,30 +78,31 @@ initial_velocity_min = 2.0
 initial_velocity_max = 8.0
 angular_velocity_min = -150.0
 angular_velocity_max = 150.0
-color_ramp = SubResource("Gradient_ufqig")
-color_initial_ramp = SubResource("Gradient_wv2sy")
+color_ramp = SubResource("Gradient_5uwmi")
+color_initial_ramp = SubResource("Gradient_mkggn")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=1215227564]
+[node name="Reactor" type="Area2D" parent="." unique_id=215963887]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("5_4q1nk")
+script = ExtResource("5_qpfhx")
 bend = 0.0
 kick = 0.8
 stiffness = 160.0
 damping = 5.0
 burst_path = NodePath("../LeafBurst")
+sound = ExtResource("6_wqfo8")
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1888953470]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=26019319]
 position = Vector2(0, -3.5)
-shape = SubResource("RectangleShape2D_5uwmi")
+shape = SubResource("RectangleShape2D_cr7r1")
 
-[node name="Canopy" type="Area2D" parent="." unique_id=793859940]
+[node name="Canopy" type="Area2D" parent="." unique_id=2047702587]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("6_qpfhx")
+script = ExtResource("7_ab3im")
 
-[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1842654831]
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1810984675]
 position = Vector2(0, -56.5)
-shape = SubResource("RectangleShape2D_mkggn")
+shape = SubResource("RectangleShape2D_vurgx")

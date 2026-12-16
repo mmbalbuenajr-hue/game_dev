@@ -1,34 +1,37 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="1_fa0a3"]
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/grass_clump_1.png" id="2_v8slp"]
-[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="3_wl0se"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="1_v8slp"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/grass_clump_1.png" id="2_wl0se"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="3_nmkl0"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle.tres" id="4_6x5el"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_nmkl0"]
-shader = ExtResource("1_fa0a3")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bjkoa"]
+shader = ExtResource("1_v8slp")
 shader_parameter/strength = 1.5
 shader_parameter/speed = 1.3
 shader_parameter/rigid = 0.05
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_6x5el"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1e1uf"]
 size = Vector2(14, 8)
 
-[node name="GrassClump1" type="Node2D" unique_id=1225884656]
+[node name="GrassClump1" type="Node2D" unique_id=566827850]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=236688740]
-material = SubResource("ShaderMaterial_nmkl0")
-texture = ExtResource("2_v8slp")
+[node name="Sprite" type="Sprite2D" parent="." unique_id=30075730]
+material = SubResource("ShaderMaterial_bjkoa")
+texture = ExtResource("2_wl0se")
 centered = false
 offset = Vector2(-10, -11)
 
-[node name="Reactor" type="Area2D" parent="." unique_id=788795273]
+[node name="Reactor" type="Area2D" parent="." unique_id=105078596]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("3_wl0se")
+script = ExtResource("3_nmkl0")
 bend = 0.45
 kick = 2.8
+sound = ExtResource("4_6x5el")
+sound_db = -5.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=391470136]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=865472233]
 position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_6x5el")
+shape = SubResource("RectangleShape2D_1e1uf")

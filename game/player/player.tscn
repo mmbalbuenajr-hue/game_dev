@@ -7,25 +7,25 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4ste8"]
 size = Vector2(10, 5)
 
-[node name="Player" type="CharacterBody2D" unique_id=1674843080]
+[node name="Player" type="CharacterBody2D" unique_id=175325877]
 collision_layer = 2
 motion_mode = 1
 script = ExtResource("1_8soms")
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=906865491]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1303032756]
 texture = ExtResource("2_a4w0n")
 offset = Vector2(0, -12)
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=460526017]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=715440649]
 sprite_frames = ExtResource("3_5fytw")
 animation = &"idle_south"
 autoplay = "idle_south"
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=139154719]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1988416770]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_4ste8")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=289548127]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1308540935]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0

@@ -1,49 +1,52 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_y11tj"]
-[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_hak60"]
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_bush.png" id="3_cyy66"]
-[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="4_wj8oh"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_hak60"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_cyy66"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/dead_bush.png" id="3_wj8oh"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="4_ltb87"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/twig_snap.tres" id="5_28qq1"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ltb87"]
-shader = ExtResource("2_hak60")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_inn86"]
+shader = ExtResource("2_cyy66")
 shader_parameter/strength = 1.5
 shader_parameter/speed = 1.3
 shader_parameter/rigid = 0.15
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_28qq1"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lmthe"]
 size = Vector2(23, 19)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_inn86"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ojh0c"]
 size = Vector2(22, 8)
 
-[node name="DeadBush" type="Node2D" unique_id=40907528]
-script = ExtResource("1_y11tj")
+[node name="DeadBush" type="Node2D" unique_id=1595941676]
+script = ExtResource("1_hak60")
 drop = &"twigs"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=706907886]
-material = SubResource("ShaderMaterial_ltb87")
-texture = ExtResource("3_cyy66")
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1971894640]
+material = SubResource("ShaderMaterial_inn86")
+texture = ExtResource("3_wj8oh")
 centered = false
 offset = Vector2(-16, -24)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=2063885033]
+[node name="HitArea" type="Area2D" parent="." unique_id=1440965012]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=54947664]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=800308838]
 position = Vector2(0, -9.5)
-shape = SubResource("RectangleShape2D_28qq1")
+shape = SubResource("RectangleShape2D_lmthe")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=756801586]
+[node name="Reactor" type="Area2D" parent="." unique_id=714896790]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("4_wj8oh")
+script = ExtResource("4_ltb87")
 bend = 0.32
 kick = 2.2
+sound = ExtResource("5_28qq1")
+sound_db = -1.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=384859145]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1107261791]
 position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_inn86")
+shape = SubResource("RectangleShape2D_ojh0c")

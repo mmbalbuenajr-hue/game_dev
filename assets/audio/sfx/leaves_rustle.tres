@@ -1,0 +1,15 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/leaves_rustle_1.wav" id="1_bx3s5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/leaves_rustle_2.wav" id="2_lbs0l"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/leaves_rustle_3.wav" id="3_f025t"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/leaves_rustle_4.wav" id="4_j37xa"]
+
+[resource]
+random_pitch = 1.12
+random_volume_offset_db = 2.0
+streams_count = 4
+stream_0/stream = ExtResource("1_bx3s5")
+stream_1/stream = ExtResource("2_lbs0l")
+stream_2/stream = ExtResource("3_f025t")
+stream_3/stream = ExtResource("4_j37xa")
