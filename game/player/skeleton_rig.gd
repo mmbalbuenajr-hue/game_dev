@@ -33,8 +33,8 @@ const CARRY_ANGLES := {
 ## Screen angle (degrees) a held weapon points at, per facing: up and outward, away from his head
 ## (facing the camera his right hand is on the left of the screen, so the club leans left).
 const WEAPON_ANGLES := {
-	"south": -120.0, "south_east": -115.0, "south_west": -120.0, "west": -120.0,
-	"east": -60.0, "north_east": -60.0, "north": -60.0, "north_west": -70.0,
+	"south": -120.0, "south_east": -115.0, "south_west": -120.0, "west": -150.0,
+	"east": -30.0, "north_east": -60.0, "north": -60.0, "north_west": -70.0,
 }
 ## How long a carried tool looks (fraction of its full length).
 const CARRY_LENGTH := 0.8
@@ -159,8 +159,8 @@ func hold(sprite: Sprite2D, item: ItemData) -> void:
 	sprite.set_meta(&"centered", item != null and item.kind == ItemData.Kind.WEAPON
 		and item.slot == ItemData.Slot.SECONDARY)
 	sprite.set_meta(&"carry_down", item != null and item.is_swung())
-	sprite.set_meta(&"weapon_rest", item != null and item.kind == ItemData.Kind.WEAPON
-		and item.slot != ItemData.Slot.SECONDARY)
+	sprite.set_meta(&"weapon_rest", item != null and item.rests_raised())
+	sprite.set_meta(&"upright", item != null and item.held_upright)
 	_place_held(sprite, &"hand_r" if sprite == main_hand else &"hand_l")
 	if sprite == main_hand:
 		_set_light(item)
@@ -221,7 +221,7 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 	if sprite.get_meta(&"carry_down", false):
 		sprite.transform = swing_transform(CARRY_ANGLES.get(facing, 90.0), CARRY_LENGTH, flip)
 	elif sprite.get_meta(&"weapon_rest", false):
-		sprite.transform = swing_transform(WEAPON_ANGLES.get(facing, -60.0), 1.0, flip)
+		sprite.transform = swing_transform(WEAPON_ANGLES.get(facing, -60.0), 1.0, flip, sprite.get_meta(&"upright", false))
 	elif sprite == main_hand and pour > 0.0:
 		# Tipping a carried item (the bucket) forward, about the hand.
 		var away := facing.ends_with("west") or facing == &"north"
@@ -251,9 +251,12 @@ func _set_behind(sprite: Sprite2D, behind: bool) -> void:
 
 
 ## Turns a held item (handle drawn diagonally up-right from the grip, the icons' layout; up-left when
-## flipped) to point at angle_deg, squashed to `length` along the handle.
-static func swing_transform(angle_deg: float, length: float, flip: bool) -> Transform2D:
+## flipped; straight up when upright, like the torch) to point at angle_deg, squashed to `length`
+## along the handle.
+static func swing_transform(angle_deg: float, length: float, flip: bool, upright: bool = false) -> Transform2D:
 	var handle := Vector2(-1, -1).normalized() if flip else Vector2(1, -1).normalized()
+	if upright:
+		handle = Vector2.UP
 	var squash := Transform2D(Vector2(1, 0) + (length - 1.0) * handle.x * handle,
 		Vector2(0, 1) + (length - 1.0) * handle.y * handle, Vector2.ZERO)
 	return Transform2D(deg_to_rad(angle_deg) - handle.angle(), Vector2.ZERO) * squash

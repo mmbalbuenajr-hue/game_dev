@@ -13,5 +13,6 @@ icon = ExtResource("2_q1tgn")
 kind = 1
 held_texture = ExtResource("1_xpojn")
 grip = Vector2(2, 9)
+held_upright = true
 light_radius = 92.0
 light_point = Vector2(2, 2)

@@ -581,6 +581,11 @@ func _run() -> void:
 	var hand_pos := player.rig.main_hand.global_position
 	_check(torch_light.global_position.distance_to(hand_pos) < 16.0 and torch_light.global_position.y < hand_pos.y,
 		"the flame sits on top of the torch, above the hand")
+	player.sprite.play(&"idle_south")
+	await process_frame
+	var torch_dir := player.rig.main_hand.transform.basis_xform(Vector2.UP)
+	_check(torch_dir.x < -0.3 and torch_dir.y < 0.0,
+		"facing the camera, the torch leans up-left like the club, away from the face (%s)" % torch_dir)
 	await _shot("11_torch")
 	inv.select(0)
 	await process_frame

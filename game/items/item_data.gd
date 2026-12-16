@@ -55,6 +55,8 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var icon_empty: Texture2D
 ## Pixel of held_texture that sits in the hand.
 @export var grip: Vector2 = Vector2(3, 12)
+## held_texture is drawn straight up (the torch) instead of diagonally up-right like the icons.
+@export var held_upright: bool = false
 ## Paperdoll layer: the same animations as the body ("walk_east"...), drawn over it while worn.
 @export var layer_frames: SpriteFrames
 
@@ -73,6 +75,11 @@ func stat(stat_name: StringName) -> int:
 ## A carried light source (the torch): glows and burns while in hand.
 func gives_light() -> bool:
 	return light_radius > 0.0
+
+
+## Held raised and angled away from the face while not in use (weapons, the torch).
+func rests_raised() -> bool:
+	return (kind == Kind.WEAPON and slot != Slot.SECONDARY) or gives_light()
 
 
 func is_equippable() -> bool:
