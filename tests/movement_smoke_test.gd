@@ -258,6 +258,11 @@ func _run() -> void:
 	_check(player.equip_from_inventory(2) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
 		"the club becomes the primary weapon")
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the primary weapon is held when the hotbar item isn't")
+	var head_layer := player.get_node("HeadLayer") as AnimatedSprite2D
+	_check(head_layer.visible and head_layer.sprite_frames != null, "the worn hood is drawn as a paperdoll layer")
+	_check(player.unequip_to_inventory(ItemData.Slot.HEAD) and not head_layer.visible, "taking the hood off hides its layer")
+	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
+		return st.item != null and st.item.id == &"peasant_hood")) and head_layer.visible, "putting the hood back on shows it again")
 	_check(player.unequip_to_inventory(ItemData.Slot.FEET) and eq.total(&"mobility") == 0
 		and is_equal_approx(player.max_speed, base_speed), "taking boots off removes their Mobility speed bonus")
 	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
@@ -279,6 +284,9 @@ func _run() -> void:
 	_check(hand_a.y > -24 and hand_a.y < -4, "the right hand sits at hand height (%s)" % hand_a)
 	_check((rig.get_node("Head") as Node2D).position.y < (rig.get_node("Hips") as Node2D).position.y,
 		"head above hips")
+	var chest_layer := player.get_node("ChestLayer") as AnimatedSprite2D
+	_check(chest_layer.animation == &"walk_east" and chest_layer.frame == 3, "gear layers follow the body's frame (%s %d)"
+		% [chest_layer.animation, chest_layer.frame])
 	body.play(&"idle_south")
 	player.set_physics_process(true)
 	var hud_layer := main.get_node("HUD")

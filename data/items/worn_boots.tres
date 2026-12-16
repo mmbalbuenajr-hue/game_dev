@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/items/worn_boots.png" id="1_11lnd"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_1ae2i"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/feet_frames.tres" id="2_yb0q1"]
 
 [resource]
 script = ExtResource("2_1ae2i")
@@ -12,3 +13,4 @@ icon = ExtResource("1_11lnd")
 kind = 3
 slot = 5
 mobility = 1
+layer_frames = ExtResource("2_yb0q1")

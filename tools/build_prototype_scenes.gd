@@ -15,12 +15,16 @@ const FEET_OFFSET := Vector2(0, -12) # feet sit at y=36 in a 48px frame
 const SHEET_ROWS: Array[String] = [
 	"south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west",
 ]
-## name, sheet, fps, loops
+## name, fps, loops. Sheets: paperdoll/<part>_<name>.png (tools/import_paperdoll.py); the body is
+## the bare paperdoll base, worn gear is drawn over it as layers.
 const ANIMS := [
-	["idle", "peasant_idle.png", 7.0, true],
-	["walk", "peasant_walk.png", 10.0, true],
-	["fidget_scratch", "peasant_fidget_scratch.png", 8.0, false],
+	["idle", 7.0, true],
+	["walk", 10.0, true],
+	["fidget_scratch", 8.0, false],
 ]
+const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
+## Paperdoll layer -> the starter item that wears it.
+const PAPERDOLL_ITEMS := {"head": "peasant_hood", "chest": "linen_tunic", "feet": "worn_boots"}
 
 const TILESET_IMAGE := "res://assets/art/tilesets/forest/forest_grass_dirt_16.png"
 const PROPS_CATALOG := "res://data/world/forest_props.json"
@@ -109,6 +113,7 @@ func _initialize() -> void:
 	rng.seed = 2026
 	_build_audio()
 	_build_items()
+	_build_paperdoll_layers()
 	_build_skeleton()
 	var frames := _build_frames()
 	_save(frames, "res://game/player/peasant_frames.tres")
@@ -204,23 +209,37 @@ func _build_skeleton() -> void:
 
 # ---------------------------------------------------------------- player
 
-func _build_frames() -> SpriteFrames:
+func _build_frames(part: String = "body") -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	for a: Array in ANIMS:
-		var tex := load(ART + String(a[1])) as Texture2D
+		var tex := load(PAPERDOLL + "%s_%s.png" % [part, a[0]]) as Texture2D
 		var columns := tex.get_width() / FRAME.x
 		for row in SHEET_ROWS.size():
 			var anim_name := StringName("%s_%s" % [a[0], SHEET_ROWS[row]])
 			frames.add_animation(anim_name)
-			frames.set_animation_speed(anim_name, float(a[2]))
-			frames.set_animation_loop(anim_name, bool(a[3]))
+			frames.set_animation_speed(anim_name, float(a[1]))
+			frames.set_animation_loop(anim_name, bool(a[2]))
 			for col in columns:
 				var at := AtlasTexture.new()
 				at.atlas = tex
 				at.region = Rect2(col * FRAME.x, row * FRAME.y, FRAME.x, FRAME.y)
 				frames.add_frame(anim_name, at)
 	return frames
+
+
+## Worn-gear layers: one SpriteFrames per paperdoll part, given to the starter item that wears it
+## (only when the item has no layer yet, so a designer's choice is kept).
+func _build_paperdoll_layers() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/player/paperdoll/"))
+	for part: String in PAPERDOLL_ITEMS:
+		var path := "res://data/player/paperdoll/%s_frames.tres" % part
+		_save(_build_frames(part), path)
+		var item_path := ITEM_DIR + String(PAPERDOLL_ITEMS[part]) + ".tres"
+		var item := load(item_path) as ItemData
+		if item and item.layer_frames == null:
+			item.layer_frames = load(path)
+			_save(item, item_path)
 
 
 func _build_player(frames: SpriteFrames) -> Node:

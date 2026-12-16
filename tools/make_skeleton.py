@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Builds the peasant's per-frame skeleton: data/player/peasant_skeleton.json.
 
-PixelLab's estimate_skeleton gave 18 joints on each of the 8 rotations (40px,
-assets/art/characters/peasant/skeleton_estimates.json; the rotations themselves are in
-peasant_rotations_40.png). This script:
+PixelLab's estimate_skeleton gave 18 joints on each of the 8 rotations of the paperdoll body (40px,
+assets/art/characters/peasant/paperdoll/skeleton_estimates.json; the rotations themselves are in
+paperdoll/rotations_40.png). This script:
   1. aligns each rotation onto frame 0 of every animation (the game frames are 48px, re-gridded),
   2. follows every joint through the animation's frames by patch matching (each joint looks for
      the spot whose pixels best match where it was a frame ago, and where it sits on the
@@ -20,10 +20,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-ART = ROOT / "assets/art/characters/peasant"
+ART = ROOT / "assets/art/characters/peasant/paperdoll"
 OUT = ROOT / "data/player/peasant_skeleton.json"
 DIRS = ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"]
-ANIMS = {"idle": "peasant_idle.png", "walk": "peasant_walk.png", "fidget_scratch": "peasant_fidget_scratch.png"}
+ANIMS = ["idle", "walk", "fidget_scratch"]
+## The body is tracked dressed (body + worn layers): clothes give the joints texture to follow.
+TRACK_LAYERS = ["feet", "chest", "head"]
 FRAME = 48
 ORIGIN = (24, 36)  # feet, as the Player sprite is placed (FEET_OFFSET)
 LABELS = ["NOSE", "NECK", "RIGHT SHOULDER", "RIGHT ELBOW", "RIGHT ARM", "LEFT SHOULDER", "LEFT ELBOW",
@@ -82,7 +84,7 @@ def track(frames: list[np.ndarray], start: np.ndarray, ref: np.ndarray) -> list[
 
 def main() -> None:
     est = json.loads((ART / "skeleton_estimates.json").read_text())
-    rots = np.array(Image.open(ART / "peasant_rotations_40.png").convert("RGBA")).astype(int)
+    rots = np.array(Image.open(ART / "rotations_40.png").convert("RGBA")).astype(int)
     data = {
         "_about": "Joints of the peasant per animation/direction/frame, in pixels relative to the sprite origin "
                   "(the feet; +x right, +y down). Made by tools/make_skeleton.py from PixelLab estimate_skeleton. "
@@ -90,8 +92,11 @@ def main() -> None:
         "names": NAMES, "bones": BONES, "z": {}, "anims": {},
     }
     check_rows = []
-    for anim, sheet_name in ANIMS.items():
-        sheet = np.array(Image.open(ART / sheet_name).convert("RGBA")).astype(int)
+    for anim in ANIMS:
+        dressed = Image.open(ART / f"body_{anim}.png").convert("RGBA")
+        for layer in TRACK_LAYERS:
+            dressed.alpha_composite(Image.open(ART / f"{layer}_{anim}.png").convert("RGBA"))
+        sheet = np.array(dressed).astype(int)
         cols = sheet.shape[1] // FRAME
         data["anims"][anim] = {}
         for r, d in enumerate(DIRS):

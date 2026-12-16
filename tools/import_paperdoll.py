@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Builds the peasant's paperdoll sheets from PixelLab GIF captures.
+
+PixelLab's paperdoll (character 18ae889d-3d52-4a1b-9221-fa694237ea4b: the peasant made bare, his
+outfit taken apart into items and fitted to every animation) can't be downloaded from this
+workspace, so the frames were captured as `pixelart_workbench join ... --as rows` sheets of the
+character's GIFs (see paperdoll/source/ and the peasant SOURCE.md):
+  *_bare_top.png      rows 0-7: bare body (8 directions)
+  walkidle_<layer>    rows 0-7: walk wearing only <layer>, rows 8-15: idle wearing only <layer>
+  fidget_<layer>      rows 0-7: fidget wearing only <layer>
+Each layer is the difference between "body wearing it" and "bare body", so it holds exactly the
+item's pixels. Single-item GIFs from PixelLab merge identical frames, which is why the worn
+composites (always 8 distinct frames) are used instead.
+
+Output (assets/art/characters/peasant/paperdoll/): body_<anim>.png and <layer>_<anim>.png,
+48x48 frames, rows = directions (south, south_east, east, north_east, north, north_west, west,
+south_west), feet at y=36 like the other character sheets.
+
+Run: python3 tools/import_paperdoll.py
+"""
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+DIR = ROOT / "assets/art/characters/peasant/paperdoll"
+SRC = DIR / "source"
+HEADER = 18
+BG = np.array([31, 37, 44])
+FRAME = 48
+FEET_Y = 36
+ANIMS = ["walk", "idle", "fidget_scratch"]
+LAYERS = ["chest", "feet", "head"]
+TOLERANCE = 30  # colour difference that counts as "the item is here" (GIF palettes differ slightly)
+
+
+def load_sheet(path: Path, cell: int) -> list[list[np.ndarray]]:
+    img = np.array(Image.open(path).convert("RGBA")).astype(int)[HEADER:]
+    alpha = (np.abs(img[..., :3] - BG).sum(-1) > 0)
+    img[..., 3] = np.where(alpha, 255, 0)
+    rows = img.shape[0] // cell
+    cols = img.shape[1] // cell
+    return [[img[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] for c in range(cols)] for r in range(rows)]
+
+
+def unpad(frame: np.ndarray) -> np.ndarray:
+    """A 40px picture that join padded to 48 (centred, on the bottom edge) back to 40px."""
+    return frame[8:48, 4:44]
+
+
+def to48(frame: np.ndarray, dx: int, dy: int) -> np.ndarray:
+    out = np.zeros((FRAME, FRAME, 4), int)
+    h, w = frame.shape[:2]
+    ys, xs = max(dy, 0), max(dx, 0)
+    ye, xe = min(dy + h, FRAME), min(dx + w, FRAME)
+    out[ys:ye, xs:xe] = frame[ys - dy:ye - dy, xs - dx:xe - dx]
+    return out
+
+
+def bottom(frame: np.ndarray) -> int:
+    rows = np.nonzero(frame[..., 3].any(1))[0]
+    return int(rows.max()) if rows.size else 0
+
+
+def align(a: np.ndarray, b: np.ndarray) -> tuple[int, int]:
+    """Offset putting silhouette b (any size) best onto silhouette a (48px)."""
+    best = None
+    for dy in range(-4, 13):
+        for dx in range(-4, 13):
+            c = to48(b, dx, dy)
+            sa, sb = a[..., 3] > 0, c[..., 3] > 0
+            score = (sa & sb).sum() - (sa ^ sb).sum()
+            if best is None or score > best[0]:
+                best = (score, dx, dy)
+    return best[1], best[2]
+
+
+def layer_of(worn: np.ndarray, bare: np.ndarray) -> np.ndarray:
+    diff = np.abs(worn[..., :3] - bare[..., :3]).sum(-1)
+    item = (worn[..., 3] > 0) & ((bare[..., 3] == 0) | (diff > TOLERANCE))
+    out = np.zeros_like(worn)
+    out[item] = worn[item]
+    return clean(out)
+
+
+def clean(img: np.ndarray, min_size: int = 3) -> np.ndarray:
+    """Drops stray islands smaller than min_size pixels (GIF dithering noise)."""
+    from scipy.ndimage import label
+    mask = img[..., 3] > 0
+    lab, n = label(mask, structure=np.ones((3, 3)))
+    for i in range(1, n + 1):
+        if (lab == i).sum() < min_size:
+            img[lab == i] = 0
+    return img
+
+
+def save(frames: list[list[np.ndarray]], path: Path) -> None:
+    sheet = np.zeros((len(frames) * FRAME, max(len(r) for r in frames) * FRAME, 4), np.uint8)
+    for r, row in enumerate(frames):
+        for c, f in enumerate(row):
+            sheet[r * FRAME:(r + 1) * FRAME, c * FRAME:(c + 1) * FRAME] = f
+    Image.fromarray(sheet).save(path)
+
+
+def main() -> None:
+    bare = {
+        "walk": load_sheet(SRC / "walk_bare_top.png", 48)[:8],
+        "idle": load_sheet(SRC / "idle_bare_top.png", 40)[:8],
+        "fidget_scratch": load_sheet(SRC / "fidget_bare_top.png", 40)[:8],
+    }
+    worn = {}
+    for layer in LAYERS:
+        wi = load_sheet(SRC / f"walkidle_{layer}.png", 48)
+        worn[("walk", layer)] = wi[:8]
+        worn[("idle", layer)] = [[unpad(f) for f in row] for row in wi[8:16]]
+        worn[("fidget_scratch", layer)] = load_sheet(SRC / f"fidget_{layer}.png", 40)[:8]
+
+    # Placement on the 48px grid: walk is shifted so its lowest foot pixel sits on FEET_Y; idle and
+    # fidget are lined up onto walk's first frame (one offset per animation, the median over directions).
+    walk_dy = FEET_Y - max(bottom(f) for row in bare["walk"] for f in row)
+    offsets = {"walk": (0, walk_dy)}
+    walk0 = [to48(row[0], 0, walk_dy) for row in bare["walk"]]
+    for anim in ("idle", "fidget_scratch"):
+        found = [align(walk0[d], bare[anim][d][0]) for d in range(8)]
+        offsets[anim] = (int(np.median([f[0] for f in found])), int(np.median([f[1] for f in found])))
+    print("offsets", offsets)
+
+    DIR.mkdir(parents=True, exist_ok=True)
+    for anim in ANIMS:
+        dx, dy = offsets[anim]
+        body = [[to48(f, dx, dy) for f in row] for row in bare[anim]]
+        save([[clean(f.copy(), 3) for f in row] for row in body], DIR / f"body_{anim}.png")
+        for layer in LAYERS:
+            frames = []
+            for d in range(8):
+                frames.append([layer_of(to48(w, dx, dy), b) for w, b in zip(worn[(anim, layer)][d], body[d])])
+            save(frames, DIR / f"{layer}_{anim}.png")
+        print(anim, "done")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,8 +1,8 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/characters/peasant/peasant_fidget_scratch.png" id="1_fsl8j"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/peasant/peasant_idle.png" id="2_dghjd"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/peasant/peasant_walk.png" id="3_w1r1v"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/peasant/paperdoll/body_fidget_scratch.png" id="1_fsl8j"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/peasant/paperdoll/body_idle.png" id="2_dghjd"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/peasant/paperdoll/body_walk.png" id="3_w1r1v"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lawju"]
 atlas = ExtResource("1_fsl8j")

@@ -12,75 +12,75 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2mv0n"]
 size = Vector2(10, 5)
 
-[node name="Player" type="CharacterBody2D" unique_id=1825316990]
+[node name="Player" type="CharacterBody2D" unique_id=1738696209]
 collision_layer = 2
 motion_mode = 1
 script = ExtResource("1_epvkq")
 start_kit = ExtResource("2_5ghna")
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1641097089]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1710764134]
 texture = ExtResource("3_j0mij")
 offset = Vector2(0, -12)
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1462487271]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1966561739]
 sprite_frames = ExtResource("4_gb4gm")
 animation = &"idle_south"
 autoplay = "idle_south"
 offset = Vector2(0, -12)
 
-[node name="FeetLayer" type="AnimatedSprite2D" parent="." unique_id=1557128990]
+[node name="FeetLayer" type="AnimatedSprite2D" parent="." unique_id=904237870]
 visible = false
 offset = Vector2(0, -12)
 
-[node name="LegsLayer" type="AnimatedSprite2D" parent="." unique_id=641624610]
+[node name="LegsLayer" type="AnimatedSprite2D" parent="." unique_id=1282618481]
 visible = false
 offset = Vector2(0, -12)
 
-[node name="ChestLayer" type="AnimatedSprite2D" parent="." unique_id=490656101]
+[node name="ChestLayer" type="AnimatedSprite2D" parent="." unique_id=1704344931]
 visible = false
 offset = Vector2(0, -12)
 
-[node name="HandsLayer" type="AnimatedSprite2D" parent="." unique_id=1459427583]
+[node name="HandsLayer" type="AnimatedSprite2D" parent="." unique_id=774702888]
 visible = false
 offset = Vector2(0, -12)
 
-[node name="HeadLayer" type="AnimatedSprite2D" parent="." unique_id=1257091484]
+[node name="HeadLayer" type="AnimatedSprite2D" parent="." unique_id=814202782]
 visible = false
 offset = Vector2(0, -12)
 
-[node name="Skeleton" type="Node2D" parent="." unique_id=903209409]
+[node name="Skeleton" type="Node2D" parent="." unique_id=763658120]
 script = ExtResource("5_uv2nh")
 data = ExtResource("6_n270p")
 layer_paths = Array[NodePath]([NodePath("../FeetLayer"), NodePath("../LegsLayer"), NodePath("../ChestLayer"), NodePath("../HandsLayer"), NodePath("../HeadLayer")])
 
-[node name="Head" type="Marker2D" parent="Skeleton" unique_id=1965160143]
+[node name="Head" type="Marker2D" parent="Skeleton" unique_id=1419062098]
 
-[node name="Chest" type="Marker2D" parent="Skeleton" unique_id=2071278181]
+[node name="Chest" type="Marker2D" parent="Skeleton" unique_id=2078599843]
 
-[node name="Hips" type="Marker2D" parent="Skeleton" unique_id=514233629]
+[node name="Hips" type="Marker2D" parent="Skeleton" unique_id=1829537709]
 
-[node name="HandR" type="Marker2D" parent="Skeleton" unique_id=987540557]
+[node name="HandR" type="Marker2D" parent="Skeleton" unique_id=1660200117]
 
-[node name="MainHand" type="Sprite2D" parent="Skeleton/HandR" unique_id=1944766981]
+[node name="MainHand" type="Sprite2D" parent="Skeleton/HandR" unique_id=1430125848]
 
-[node name="HandL" type="Marker2D" parent="Skeleton" unique_id=1751229307]
+[node name="HandL" type="Marker2D" parent="Skeleton" unique_id=1617120755]
 
-[node name="OffHand" type="Sprite2D" parent="Skeleton/HandL" unique_id=410064593]
+[node name="OffHand" type="Sprite2D" parent="Skeleton/HandL" unique_id=878520776]
 
-[node name="FootR" type="Marker2D" parent="Skeleton" unique_id=1049261452]
+[node name="FootR" type="Marker2D" parent="Skeleton" unique_id=1586276074]
 
-[node name="FootL" type="Marker2D" parent="Skeleton" unique_id=411683819]
+[node name="FootL" type="Marker2D" parent="Skeleton" unique_id=1081088527]
 
-[node name="Inventory" type="Node" parent="." unique_id=440017313]
+[node name="Inventory" type="Node" parent="." unique_id=2076224351]
 script = ExtResource("7_3ep63")
 
-[node name="Equipment" type="Node" parent="." unique_id=524013401]
+[node name="Equipment" type="Node" parent="." unique_id=508217334]
 script = ExtResource("8_rqcxa")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1605948817]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=847437428]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_2mv0n")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=770103461]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1087471100]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0

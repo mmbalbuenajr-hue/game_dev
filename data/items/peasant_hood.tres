@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/items/peasant_hood.png" id="1_6e3jx"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_b15kd"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/head_frames.tres" id="2_towv6"]
 
 [resource]
 script = ExtResource("2_b15kd")
@@ -12,3 +13,4 @@ icon = ExtResource("1_6e3jx")
 kind = 3
 slot = 1
 precision = 1
+layer_frames = ExtResource("2_towv6")

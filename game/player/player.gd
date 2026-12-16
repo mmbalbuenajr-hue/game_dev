@@ -22,6 +22,12 @@ const FACINGS: Array[StringName] = [
 ## Speed bonus per point of Mobility (0.03 = +3% each).
 @export var speed_per_mobility: float = 0.03
 
+## Armour slot -> the paperdoll layer sprite that draws it over the body.
+const LAYER_NODES := {
+	ItemData.Slot.FEET: ^"FeetLayer", ItemData.Slot.LEGS: ^"LegsLayer", ItemData.Slot.CHEST: ^"ChestLayer",
+	ItemData.Slot.HANDS: ^"HandsLayer", ItemData.Slot.HEAD: ^"HeadLayer",
+}
+
 var facing: StringName = &"south"
 var _idle_time: float = 0.0
 var _next_fidget: float = 0.0
@@ -96,8 +102,14 @@ func main_hand_item() -> ItemData:
 	return equipment.get_item(ItemData.Slot.PRIMARY)
 
 
-func _on_equipment_changed(_slot: ItemData.Slot, _item: ItemData) -> void:
+func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 	max_speed = _base_speed * (1.0 + speed_per_mobility * equipment.total(&"mobility"))
+	if LAYER_NODES.has(slot):
+		var layer := get_node(LAYER_NODES[slot]) as AnimatedSprite2D
+		layer.sprite_frames = item.layer_frames if item else null
+		layer.visible = item != null and item.layer_frames != null
+		if rig:
+			rig.refresh()
 	_refresh_held()
 
 
