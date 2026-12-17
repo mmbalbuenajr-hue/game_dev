@@ -1,0 +1,73 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/critters/fish/idle.png" id="1_uorif"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/fish/move.png" id="2_ntcyd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jmpfr"]
+atlas = ExtResource("1_uorif")
+region = Rect2(0, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lviwi"]
+atlas = ExtResource("1_uorif")
+region = Rect2(13, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t8syd"]
+atlas = ExtResource("1_uorif")
+region = Rect2(26, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8ua7r"]
+atlas = ExtResource("1_uorif")
+region = Rect2(39, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0f4rr"]
+atlas = ExtResource("2_ntcyd")
+region = Rect2(0, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y4eh6"]
+atlas = ExtResource("2_ntcyd")
+region = Rect2(13, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w0gyy"]
+atlas = ExtResource("2_ntcyd")
+region = Rect2(26, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10bhr"]
+atlas = ExtResource("2_ntcyd")
+region = Rect2(39, 0, 13, 7)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jmpfr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lviwi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t8syd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8ua7r")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0f4rr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y4eh6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w0gyy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10bhr")
+}],
+"loop": 1,
+"name": &"move",
+"speed": 8.0
+}]

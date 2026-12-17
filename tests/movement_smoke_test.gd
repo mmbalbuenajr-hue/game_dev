@@ -1122,8 +1122,8 @@ func _critter_checks() -> void:
 	var ids: Array[StringName] = []
 	for d in spawner.species:
 		ids.append(d.id)
-	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly"],
-		"squirrels, crows, rabbits, earthworms, butterflies, fireflies, frogs and dragonflies (%s)" % str(ids))
+	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly", &"fish"],
+		"squirrels, crows, rabbits, earthworms, butterflies, fireflies, frogs, dragonflies and fish (%s)" % str(ids))
 	var spot := Vector2(140 * 16, 95 * 16) # the forest just north-west of the camp
 	player.global_position = spot
 	player.reset_physics_interpolation()
@@ -1299,6 +1299,36 @@ func _pond_checks() -> void:
 	frog.startle_away(frog.global_position + (frog.global_position - pond.global_position).normalized() * 30.0)
 	await create_timer(2.2).timeout
 	_check(not is_instance_valid(frog), "a startled frog leaps into the pond")
+	# moving water and fish swimming under it
+	var mat := water.material as ShaderMaterial
+	_check(mat != null and mat.shader != null and mat.shader.resource_path.ends_with("pond_water.gdshader"),
+		"the pond water is animated (ripple shader)")
+	var life := get_first_node_in_group(&"pond_life")
+	var fish_data := load("res://data/critters/fish.tres") as CritterData
+	var fish: Array[Critter] = []
+	for i in 3:
+		var at := spawner._over_water(pond.global_position)
+		if at != Vector2.INF and spawner.is_water(at):
+			fish.append(spawner.spawn(fish_data, at))
+	_check(fish.size() > 0 and fish[0].get_parent() == life, "fish swim under the surface (below the lily pads)")
+	var starts: Array[Vector2] = []
+	for f in fish:
+		starts.append(f.global_position)
+	await create_timer(4.0).timeout
+	var moved := false
+	var wet := true
+	for i in fish.size():
+		if is_instance_valid(fish[i]):
+			moved = moved or fish[i].global_position.distance_to(starts[i]) > 2.0
+			wet = wet and spawner.is_water(fish[i].global_position)
+	_check(moved, "the fish swim about")
+	_check(wet, "and stay in the water")
+	var rings := life.get_child_count()
+	spawner.ripple(pond.global_position)
+	_check(life.get_child_count() == rings + 1, "a fish rising (or a frog leaping in) rings the surface")
+	for f in fish:
+		if is_instance_valid(f):
+			f.free()
 
 
 func _critter_counts() -> Dictionary:

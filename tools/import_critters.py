@@ -158,9 +158,61 @@ def dragonfly() -> None:
     save("dragonfly", {"idle": frames, "move": frames}, (w, h))
 
 
+def fish() -> None:
+    """A fish seen from above under the water, head east: a pale body (tinted and made see-through in
+    the game: a dark carp shadow, an ochre one), its tail flicking side to side (4 frames), 13x7."""
+    w, h = 13, 7
+    edge, body, back, fin = rgba("8f918a"), rgba("c4c6bd"), rgba("e8e8de"), rgba("a7a9a0")
+    frames = []
+    for f in range(4):
+        img = np.zeros((h, w, 4), np.uint8)
+        cx, cy = 7.6, 3.0
+        for y in range(h):
+            for x in range(3, w):
+                dx, dy = (x - cx) / 4.7, (y - cy) / (1.7 if x > cx else 1.3)
+                d = dx * dx + dy * dy
+                if d <= 1.0:
+                    img[y, x] = back if abs(y - cy) < 0.6 and x < w - 2 else body
+                    if d > 0.6:
+                        img[y, x] = edge
+        sway = [0, 1, 0, -1][f]  # the tail beats
+        for tx, dy in ((3, 0), (2, 0), (2, -1), (2, 1), (1, -1), (1, 1), (0, -2), (0, 2)):  # forked tail
+            y = int(cy) + dy + (sway if tx < 3 else 0)
+            if 0 <= y < h:
+                img[y, tx] = fin
+        img[int(cy) - 2, 8] = fin  # pectoral fins
+        img[int(cy) + 2, 8] = fin
+        frames.append(img)
+    save("fish", {"idle": frames, "move": frames}, (w, h))
+
+
+def ripple() -> None:
+    """A ring spreading on still water (fish rising, a frog jumping in): 6 frames, 17x11, saved as
+    assets/art/fx/pond/ripple.png."""
+    w, h = 17, 11
+    frames = []
+    for f in range(6):
+        img = np.zeros((h, w, 4), np.uint8)
+        rx = 1.5 + f * 1.25
+        ry = rx * 0.55
+        alpha = int(230 - f * 34)
+        for y in range(h):
+            for x in range(w):
+                d = (((x - 8) / rx) ** 2 + ((y - 5) / ry) ** 2) ** 0.5
+                if abs(d - 1.0) * ry < 0.5 or (f == 0 and d < 1.0):  # a 1 px ring (a dot to start)
+                    img[y, x] = rgba("b0abb3" if f < 3 else "8f9a96", alpha)
+        frames.append(img)
+    out = ROOT / "assets/art/fx/pond"
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.concatenate(frames, axis=1), "RGBA").save(out / "ripple.png")
+    print("ripple", len(frames), "frames")
+
+
 if __name__ == "__main__":
     cut_captures()
     worm()
     butterfly()
     firefly()
     dragonfly()
+    fish()
+    ripple()

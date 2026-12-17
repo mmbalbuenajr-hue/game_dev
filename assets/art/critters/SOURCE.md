@@ -31,3 +31,5 @@ source sheet and add the row to `CAPTURES`.
 - butterfly: 9x7, 4-frame flap, pale (tinted per critter from `tints` in its data)
 - firefly: 7x7 glowing mote (blinks in the game, additive, on the NightFX layer)
 - dragonfly: 13x7 side view, slate-teal body, glassy wings flickering (3 frames)
+- fish: 13x7 seen from above, head east, pale (tinted see-through in the game), tail beating (4 frames)
+- the ripple ring on pond water: `assets/art/fx/pond/ripple.png`, 6 frames of 17x11

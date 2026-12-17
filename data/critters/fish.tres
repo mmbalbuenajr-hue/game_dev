@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/fish/fish_frames.tres" id="1_7mowa"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_5tbou"]
+
+[resource]
+script = ExtResource("2_5tbou")
+id = &"fish"
+display_name = "Fish"
+kind = &"fish"
+frames = ExtResource("1_7mowa")
+sprite_offset = Vector2(0, -2.5)
+habitat = &"water"
+active = Array[StringName]([&"day", &"dusk", &"night"])
+max_near = 7
+group_size = 2
+move_speed = 9.0
+flee_speed = 45.0
+idle_time = Vector2(1.5, 4.5)
+flee_radius = 34.0
+tints = Array[Color]([Color(0.46, 0.55, 0.52, 0.8), Color(0.46, 0.55, 0.52, 0.8), Color(0.55, 0.56, 0.47, 0.8), Color(0.92, 0.7, 0.42, 0.85)])

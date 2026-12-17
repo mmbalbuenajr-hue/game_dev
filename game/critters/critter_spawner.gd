@@ -9,6 +9,7 @@ extends Node2D
 
 const CRITTER_SCRIPT := preload("res://game/critters/critter.gd")
 const BUCKET := 128.0 # px: the habitat index's grid
+const RIPPLE := preload("res://assets/art/fx/pond/ripple.png") # 6 frames: a ring spreading on the water
 const VIEW_HALF := Vector2(330, 190) # just past half the 640x360 view
 
 @export var species: Array[CritterData] = []
@@ -21,6 +22,7 @@ var _entities: Node2D
 var _night_layer: Node
 var _ground: TileMapLayer
 var _water: TileMapLayer
+var _pond_life: Node # fish and ripples: over the water, under the lily pads
 var _player: Node2D
 var _index := {} # habitat -> {Vector2i bucket: Array[Node2D]}
 var _wait: float = 0.0
@@ -42,6 +44,7 @@ func _setup() -> void:
 	_night_layer = get_parent().get_node_or_null(^"NightFX")
 	_ground = get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
 	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
+	_pond_life = get_tree().get_first_node_in_group(&"pond_life")
 	_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	if _entities:
 		_index_props(_entities)
@@ -122,6 +125,8 @@ func find_home(data: CritterData) -> Vector2:
 			continue
 		if outside and view.has_point(at):
 			continue
+		if data.kind == &"fish" and not (is_water(at) and is_water(at + Vector2(6, 0)) and is_water(at - Vector2(6, 0))):
+			continue
 		if data.habitat in [&"plant", &"open", &"wet"] and data.kind != &"firefly" and data.kind != &"butterfly" and not is_free(at):
 			continue
 		return at
@@ -136,6 +141,8 @@ func spawn(data: CritterData, at: Vector2) -> Critter:
 	c.position = at
 	# fireflies glow on the unshaded night layer so the night tint doesn't dim them
 	var parent: Node = _night_layer if data.glow and _night_layer else _entities
+	if data.kind == &"fish" and _pond_life:
+		parent = _pond_life # under the surface: below the lily pads
 	parent.add_child(c, true)
 	return c as Critter
 
@@ -160,6 +167,20 @@ func refuge(habitat: StringName, from_pos: Vector2, radius: float, threat: Vecto
 			best_score = score
 			best = prop.global_position + Vector2(0, 2)
 	return best
+
+
+## A ring spreading on the water at `at` (a fish rising, a frog leaping in).
+func ripple(at: Vector2) -> void:
+	if _pond_life == null or not is_water(at):
+		return
+	var ring := Sprite2D.new()
+	ring.texture = RIPPLE
+	ring.hframes = 6
+	ring.position = at.round()
+	_pond_life.add_child(ring)
+	var t := ring.create_tween()
+	t.tween_property(ring, ^"frame", 5, 0.9).from(0)
+	t.tween_callback(ring.queue_free)
 
 
 ## True if that spot is pond water (the Water layer's tile there is mostly water).

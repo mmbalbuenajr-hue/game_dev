@@ -27,6 +27,8 @@ var _phase: float = 0.0
 var _flee_dir: Vector2 = Vector2.RIGHT
 var _sound_wait: float = 0.0
 var _life: float = INF # seconds before a worm burrows again
+var _velocity: Vector2 = Vector2.ZERO # fish: they glide and turn rather than step
+var _rise: float = 0.0 # fish: seconds until it next rises and rings the surface
 var _rng := RandomNumberGenerator.new()
 
 static var _dot: ImageTexture
@@ -63,6 +65,12 @@ func _ready() -> void:
 		_sprite.material = add
 	add_child(_sprite)
 	_sprite.flip_h = _rng.randf() < 0.5
+	if data.kind == &"fish":
+		_sprite.flip_h = false # turned to its heading instead
+		_sprite.offset = Vector2.ZERO
+		_velocity = Vector2.RIGHT.rotated(_rng.randf() * TAU) * 3.0
+		_sprite.rotation = _velocity.angle()
+		_rise = _rng.randf_range(3.0, 12.0)
 	_sound_wait = _rng.randf_range(4.0, 14.0)
 	if data.kind == &"worm":
 		_sprite.scale.y = 0.0 # crawls up out of the soil
@@ -91,6 +99,9 @@ func _process(delta: float) -> void:
 	var to_player := _player.global_position - global_position
 	if to_player.length() > 640.0:
 		queue_free() # the spawner places new ones nearer him
+		return
+	if data.kind == &"fish":
+		_swim(delta, to_player.length())
 		return
 	_life -= delta
 	if state != State.LEAVE and state != State.FLEE:
@@ -228,10 +239,76 @@ func _climb() -> void:
 	t.tween_callback(queue_free)
 
 
+## A fish under the water: glides toward spots in its pond, turning smoothly, rests drifting, now and
+## then rises and rings the surface; darts off when he comes to the edge near it. It never leaves the
+## water (each step is checked with the spawner's is_water, a little ahead of its nose).
+func _swim(delta: float, player_distance: float) -> void:
+	var startle := data.flee_radius
+	if _player.has_method(&"is_sprinting") and (_player.call(&"is_sprinting") or _player.call(&"is_dashing")):
+		startle *= 1.6
+	if player_distance < startle and state != State.FLEE:
+		state = State.FLEE
+		_timer = 0.9
+		var away := (global_position - _player.global_position).normalized()
+		_velocity = away.rotated(_rng.randf_range(-0.6, 0.6)) * data.flee_speed
+		_ripple()
+	match state:
+		State.FLEE:
+			_timer -= delta
+			_velocity = _velocity.move_toward(Vector2.ZERO, data.flee_speed * 0.9 * delta)
+			if _timer <= 0.0:
+				_idle()
+		State.IDLE:
+			_timer -= delta
+			_velocity = _velocity.move_toward(Vector2.ZERO, 3.0 * delta) # drifts to a stop
+			if _timer <= 0.0:
+				_target = _water_spot()
+				state = State.MOVE
+		State.MOVE:
+			var want := (_target - global_position).limit_length(1.0) * data.move_speed
+			_velocity = _velocity.lerp(want, clampf(delta * 1.6, 0.0, 1.0))
+			if global_position.distance_to(_target) < 3.0:
+				_idle()
+	var ahead := _velocity.normalized() * 5.0
+	var step := _velocity * delta
+	if _velocity.length() > 0.1 and not _in_water(global_position + step + ahead):
+		_velocity = -_velocity * 0.4 # bumped the bank: turn back
+		_target = _water_spot()
+		state = State.MOVE
+	else:
+		global_position += step
+	if _velocity.length() > 0.6:
+		_sprite.rotation = lerp_angle(_sprite.rotation, _velocity.angle(), clampf(delta * 6.0, 0.0, 1.0))
+	_sprite.speed_scale = 0.4 + _velocity.length() / 14.0
+	_rise -= delta
+	if _rise <= 0.0:
+		_rise = _rng.randf_range(7.0, 18.0)
+		_ripple()
+
+
+func _in_water(at: Vector2) -> bool:
+	return _spawner != null and _spawner.has_method(&"is_water") and bool(_spawner.call(&"is_water", at))
+
+
+## A spot in the water near where it lives (or where it is, if none is found).
+func _water_spot() -> Vector2:
+	for i in 10:
+		var at := home + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(4.0, data.wander_radius)
+		if _in_water(at) and _in_water(at + Vector2(5, 0)) and _in_water(at - Vector2(5, 0)):
+			return at
+	return global_position
+
+
+func _ripple() -> void:
+	if _spawner and _spawner.has_method(&"ripple"):
+		_spawner.call(&"ripple", global_position)
+
+
 ## Plops into the water: a ring of droplets, a splash, gone.
 func _splash() -> void:
 	state = State.LEAVE
 	_play_sound(&"water_plop")
+	_ripple()
 	var drops := CPUParticles2D.new()
 	drops.position = position
 	drops.one_shot = true

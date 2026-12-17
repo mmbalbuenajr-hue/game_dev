@@ -11,6 +11,7 @@ extends Resource
 ##   firefly   - glows and drifts round plants at dusk and night
 ##   frog      - croaks among the reeds by a pond; startled, it leaps into the water with a plop
 ##   dragonfly - hovers and darts over pond water by day
+##   fish      - swims under a pond's surface (glides, rests, rises with a ripple), darts off from him
 
 @export var id: StringName
 @export var display_name: String = ""

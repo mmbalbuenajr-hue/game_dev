@@ -290,6 +290,12 @@ const CRITTERS := [
 		"max_near": 4, "group_size": 1, "move_speed": 55.0, "flee_speed": 70.0, "wander_radius": 34.0,
 		"idle_time": Vector2(1.5, 3.5), "flee_radius": 22.0, "fps": {"idle": 20.0, "move": 24.0},
 		"tints": [Color("ffffff"), Color("c8d8d0"), Color("d8c8b0")]},
+	{"id": "fish", "name": "Fish", "kind": "fish", "habitat": "water", "active": ["day", "dusk", "night"],
+		"max_near": 7, "group_size": 2, "move_speed": 9.0, "flee_speed": 45.0, "wander_radius": 40.0,
+		"idle_time": Vector2(1.5, 4.5), "flee_radius": 34.0, "fps": {"idle": 6.0, "move": 8.0},
+		# seen through the water: dark carp shadows mostly, now and then a muddy-gold one
+		"tints": [Color(0.46, 0.55, 0.52, 0.8), Color(0.46, 0.55, 0.52, 0.8), Color(0.55, 0.56, 0.47, 0.8),
+			Color(0.92, 0.7, 0.42, 0.85)]},
 ]
 ## How many roam the map (in packs of pack size), away from the camp.
 const MONSTER_COUNTS := {"slime": 36, "wolf": 18, "rootling": 24}
@@ -1482,6 +1488,10 @@ func _build_water_layer(ponds: Array[Dictionary], prng: RandomNumberGenerator) -
 	var layer := TileMapLayer.new()
 	layer.name = "Water"
 	layer.tile_set = ts
+	# Moving water: drifting ripple lines, a slow swell, glints (per world pixel, so it stays crisp).
+	var water_mat := ShaderMaterial.new()
+	water_mat.shader = load("res://game/world/pond_water.gdshader")
+	layer.material = water_mat
 	layer.add_to_group(&"world_water", true)
 	for y in MAP_H:
 		for x in MAP_W:
@@ -1506,10 +1516,15 @@ func _build_ponds(root: Node2D, entities: Node2D, props: Dictionary, ponds: Arra
 		if node and node.has_node("Sprite") and _pond_value(ponds, node.position / T) < 2.3:
 			entities.remove_child(node)
 			node.free()
+	var life := Node2D.new()
+	life.name = "PondLife" # fish under the surface and their ripples (CritterSpawner puts them here)
+	life.add_to_group(&"pond_life", true)
+	_add(root, life, root)
+	root.move_child(life, water.get_index() + 1)
 	var decor := Node2D.new()
-	decor.name = "PondDecor" # lily pads: flat on the water, under everything standing
+	decor.name = "PondDecor" # lily pads: flat on the water, over the fish, under everything standing
 	_add(root, decor, root)
-	root.move_child(decor, water.get_index() + 1)
+	root.move_child(decor, life.get_index() + 1)
 	var markers := Node2D.new()
 	markers.name = "Ponds"
 	_add(root, markers, root)
