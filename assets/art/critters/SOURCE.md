@@ -14,8 +14,12 @@ Animations: `animate_character` mode `pixminimax`, east only, 8 frames, keep_fir
 | Squirrel | 503acb8e-72c5-4e8c-b402-9a2d3e52834e | cat | scurry: move, nibble: idle |
 | Crow | b1de6d63-54bf-4648-8c7f-f54a37073e48 | custom | peck: idle, hop: move, fly: flee |
 | Rabbit | 5f5ff8cb-1506-42a4-b007-325335411b36 | cat | hop: move, sniff: idle |
+| Frog | 9bdbe9aa-ea4e-419f-8990-614cf7c7060e | custom (view "side", no palette) | hop: move, croak: idle |
 
-Captures: `source/squirrel_crow_sheet.png` (40 px cells) and `source/rabbit_sheet.png` (36 px cells)
+(An earlier frog, 040224d6-978a-4fb2-9c16-9a195e477c44, came out muddy and is unused.)
+
+Captures: `source/squirrel_crow_sheet.png` (40 px cells), `source/rabbit_sheet.png` (36 px cells) and
+`source/frog_sheet.png` (32 px cells)
 are `pixelart_workbench join character:<id>:east:<anim> ... --as rows` previews (18 px label header,
 flat #1f252c background), rows in the order listed in `CAPTURES` in the import script.
 To add an animation: animate the character (east), join the rows again, save the preview over the
@@ -26,3 +30,4 @@ source sheet and add the row to `CAPTURES`.
 - earthworm: 12x6, 6-frame inch-along crawl
 - butterfly: 9x7, 4-frame flap, pale (tinted per critter from `tints` in its data)
 - firefly: 7x7 glowing mote (blinks in the game, additive, on the NightFX layer)
+- dragonfly: 13x7 side view, slate-teal body, glassy wings flickering (3 frames)

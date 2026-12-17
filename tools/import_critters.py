@@ -1,9 +1,10 @@
 """Ambient critter art: cuts the PixelLab captures and draws the tiny ones.
 
-PixelLab (squirrel, crow, rabbit): source/<sheet>.png is a `pixelart_workbench join ... --as rows`
+PixelLab (squirrel, crow, rabbit, frog): source/<sheet>.png is a `pixelart_workbench join ... --as rows`
 preview (an 18 px label header, then one animation per row on the flat #1f252c background, cells
 of the animation's canvas). CAPTURES names each sheet's rows. Drawn here (too small to generate
-well): the earthworm, the butterfly (pale, tinted per critter in the game) and the firefly.
+well): the earthworm, the butterfly (pale, tinted per critter in the game), the firefly and the
+dragonfly.
 
 Output: assets/art/critters/<id>/<anim>.png (frames side by side) and frames.json (cell [w, h],
 frame counts, and `base`: the lowest opaque row of the first idle frame, the critter's feet).
@@ -27,6 +28,7 @@ CAPTURES = {
     "squirrel_crow_sheet.png": (40, [("squirrel", "move"), ("squirrel", "idle"),
                                      ("crow", "idle"), ("crow", "move"), ("crow", "flee")]),
     "rabbit_sheet.png": (36, [("rabbit", "move"), ("rabbit", "idle")]),
+    "frog_sheet.png": (32, [("frog", "move"), ("frog", "idle")]),
 }
 
 
@@ -132,8 +134,33 @@ def firefly() -> None:
     save("firefly", {"idle": [img], "move": [img]}, (w, h))
 
 
+def dragonfly() -> None:
+    """A dragonfly seen from the side: long slate-teal body, two pairs of glassy wings flickering
+    (3 frames), 13x7."""
+    w, h = 13, 7
+    body, body_l, eye = rgba("2a3b39"), rgba("4e6662"), rgba("667c76")
+    wing_a, wing_b = rgba("b0abb3", 150), rgba("d8d2c4", 110)
+    frames = []
+    for f in range(3):
+        img = np.zeros((h, w, 4), np.uint8)
+        for x in range(1, 11):  # body, tail toward the left
+            img[4, x] = body if x < 8 else body_l
+        img[3, 9] = body_l
+        img[4, 11] = eye
+        img[3, 11] = eye
+        lift = [0, 2, 1][f]  # wings: down, up, middle
+        for dx in range(0, 4):
+            for wx in (7 - dx, 9 - dx):
+                y = 3 - lift + (1 if dx > 2 else 0)
+                if 0 <= y < h:
+                    img[y, wx] = wing_a if dx < 2 else wing_b
+        frames.append(img)
+    save("dragonfly", {"idle": frames, "move": frames}, (w, h))
+
+
 if __name__ == "__main__":
     cut_captures()
     worm()
     butterfly()
     firefly()
+    dragonfly()

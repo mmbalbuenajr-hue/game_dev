@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/dragonfly/dragonfly_frames.tres" id="1_jhsm1"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_ki7gt"]
+
+[resource]
+script = ExtResource("2_ki7gt")
+id = &"dragonfly"
+display_name = "Dragonfly"
+kind = &"dragonfly"
+frames = ExtResource("1_jhsm1")
+sprite_offset = Vector2(0, -1.5)
+habitat = &"water"
+max_near = 4
+move_speed = 55.0
+flee_speed = 70.0
+wander_radius = 34.0
+idle_time = Vector2(1.5, 3.5)
+flee_radius = 22.0
+tints = Array[Color]([Color(1, 1, 1, 1), Color(0.78431374, 0.84705883, 0.8156863, 1), Color(0.84705883, 0.78431374, 0.6901961, 1)])

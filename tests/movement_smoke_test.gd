@@ -775,6 +775,7 @@ func _run() -> void:
 	await _sprint_dash_checks()
 	await _skill_checks()
 	await _critter_checks()
+	await _pond_checks()
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
@@ -1121,8 +1122,8 @@ func _critter_checks() -> void:
 	var ids: Array[StringName] = []
 	for d in spawner.species:
 		ids.append(d.id)
-	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly"],
-		"squirrels, crows, rabbits, earthworms, butterflies and fireflies (%s)" % str(ids))
+	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly"],
+		"squirrels, crows, rabbits, earthworms, butterflies, fireflies, frogs and dragonflies (%s)" % str(ids))
 	var spot := Vector2(140 * 16, 95 * 16) # the forest just north-west of the camp
 	player.global_position = spot
 	player.reset_physics_interpolation()
@@ -1204,6 +1205,100 @@ func _critter_checks() -> void:
 	clock.call(&"set_phase", &"day", 5.0)
 	await create_timer(1.5).timeout
 	_check(not _critter_counts().has(&"firefly"), "and go again by day")
+
+
+## Ponds: water that blocks the way, a muddy shore with reeds, marshwort to pick, lily pads, frogs that
+## leap in when startled, dragonflies over the water, and the pond's name on the minimap.
+func _pond_checks() -> void:
+	var clock := root.get_node("GameClock")
+	clock.call(&"set_phase", &"day", 5.0)
+	var ponds := get_nodes_in_group(&"pond")
+	_check(ponds.size() == 7, "seven ponds in the forest (%d)" % ponds.size())
+	var water := get_first_node_in_group(&"world_water") as TileMapLayer
+	var spawner := get_first_node_in_group(&"critter_spawner") as CritterSpawner
+	_check(water != null and spawner.is_water((ponds[0] as Node2D).global_position), "pond water on the Water layer")
+	var camp := player.respawn_point
+	var far_enough := true
+	var dry := true
+	for p: Node2D in ponds:
+		far_enough = far_enough and p.global_position.distance_to(camp) > 25.0 * 16.0
+		var q := PhysicsPointQueryParameters2D.new()
+		q.position = p.global_position
+		q.collision_mask = 1
+		dry = dry and not player.get_world_2d().direct_space_state.intersect_point(q, 1).is_empty()
+	_check(far_enough, "ponds lie away from the camp")
+	_check(dry, "the water blocks the way (solid on the world layer)")
+	var pond := ponds[0] as Node2D
+	var props_in_water := 0
+	var herbs: Array[Harvestable] = []
+	var reeds := 0
+	var lilies := 0
+	for chunk in player.get_parent().get_children():
+		if not chunk.is_in_group(&"map_chunk"):
+			continue
+		for n in chunk.get_children():
+			var node := n as Node2D
+			if node == null:
+				continue
+			var d := node.global_position.distance_to(pond.global_position)
+			if d < 160.0:
+				if String(node.name).begins_with("Marshwort"):
+					herbs.append(node as Harvestable)
+				elif String(node.name).begins_with("Reeds") or String(node.name).begins_with("Cattails"):
+					reeds += 1
+			if spawner.is_water(node.global_position) and not String(node.name).begins_with("Reeds") \
+					and not String(node.name).begins_with("Cattails"):
+				props_in_water += 1
+	for n in main.find_child("PondDecor", true, false).get_children():
+		if (n as Node2D).global_position.distance_to(pond.global_position) < 160.0:
+			lilies += 1
+	_check(props_in_water == 0, "no trees or rocks stand in the water (%d)" % props_in_water)
+	_check(reeds >= 4 and lilies >= 1 and herbs.size() >= 2,
+		"reeds and cattails on the bank, lily pads on the water, marshwort by it (%d reeds, %d pads, %d herbs)" % [reeds, lilies, herbs.size()])
+	# picking marshwort
+	var marsh := load("res://data/items/marshwort.tres") as ItemData
+	var before := player.inventory.count_of(marsh)
+	var herb := herbs[0]
+	player.global_position = herb.global_position + Vector2(0, 14)
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	await create_timer(0.3).timeout
+	var harvesting := get_first_node_in_group(&"harvesting")
+	_check(bool(harvesting.call(&"interact", herb.global_position)), "F picks marshwort")
+	await create_timer(1.5).timeout
+	_check(player.inventory.count_of(marsh) > before, "it goes into the bag as an ingredient (%d)" % player.inventory.count_of(marsh))
+	# the minimap names the pond
+	var minimap := main.find_child("Minimap", true, false)
+	player.global_position = pond.global_position + Vector2(0, float(pond.get_meta(&"ry")) + 30.0)
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	await create_timer(0.4).timeout
+	var label := minimap.get(&"_name_label") as Label
+	_check(label != null and label.text == String(pond.get_meta(&"pond_name")),
+		"the minimap names the pond (%s)" % (label.text if label else "?"))
+	# frogs by the reeds leap into the water; dragonflies over it
+	for n in get_nodes_in_group(&"critter"):
+		n.free()
+	for i in 4:
+		spawner.top_up()
+	var kinds := _critter_counts()
+	_check(int(kinds.get(&"frog", 0)) > 0 and int(kinds.get(&"dragonfly", 0)) > 0,
+		"frogs and dragonflies round the pond (%s)" % str(kinds))
+	var over_water := true
+	for n in get_nodes_in_group(&"critter"):
+		var c := n as Critter
+		if c.data.kind == &"dragonfly":
+			over_water = over_water and c.global_position.distance_to(pond.global_position) < float(pond.get_meta(&"rx")) + 8.0
+	_check(over_water, "dragonflies hover over the water")
+	for n in get_nodes_in_group(&"critter"):
+		n.free()
+	var frog_data := load("res://data/critters/frog.tres") as CritterData
+	var reed := spawner._random_prop(&"pond", pond.global_position, 200.0)
+	var frog := spawner.spawn(frog_data, reed.global_position + Vector2(0, 4))
+	await process_frame
+	frog.startle_away(frog.global_position + (frog.global_position - pond.global_position).normalized() * 30.0)
+	await create_timer(2.2).timeout
+	_check(not is_instance_valid(frog), "a startled frog leaps into the pond")
 
 
 func _critter_counts() -> Dictionary:

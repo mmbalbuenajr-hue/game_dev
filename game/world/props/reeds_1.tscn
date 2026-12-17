@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_fa5pg"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_2g03m"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/pond/reeds_1.png" id="3_tmjxi"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="4_7wgxv"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle.tres" id="5_ywnt8"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8nxu1"]
+shader = ExtResource("2_2g03m")
+shader_parameter/strength = 1.5
+shader_parameter/speed = 1.3
+shader_parameter/rigid = 0.12
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8ajlv"]
+size = Vector2(21, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nowc4"]
+size = Vector2(22, 8)
+
+[node name="Reeds1" type="Node2D" unique_id=439493486]
+script = ExtResource("1_fa5pg")
+tool = &"any"
+drop_items = Array[StringName]([&"plant_fiber"])
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(2)
+fx = &"leaf"
+height = 28.0
+metadata/habitat = "pond"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=4953892]
+material = SubResource("ShaderMaterial_8nxu1")
+texture = ExtResource("3_tmjxi")
+centered = false
+offset = Vector2(-15, -28)
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1542850464]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1727288968]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_8ajlv")
+
+[node name="Reactor" type="Area2D" parent="." unique_id=1956409519]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_7wgxv")
+bend = 0.32
+kick = 2.2
+sound = ExtResource("5_ywnt8")
+sound_db = -5.0
+
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1894417259]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_nowc4")

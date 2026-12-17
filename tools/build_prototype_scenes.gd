@@ -66,7 +66,8 @@ const PICK_WEIGHT := {
 	"stump_cut": 0.3, "stump_mossy": 0.6, "mushrooms": 0.6, "stones": 0.7, "rock_small": 0.6,
 	"stump_large": 0.5, "boulder_large": 0.6,
 }
-const SWAY_RIGID := {"tree": 0.35, "prop_large": 0.2, "prop": 0.15, "ground_cover": 0.05, "camp": 0.2}
+const SWAY_RIGID := {"tree": 0.35, "prop_large": 0.2, "prop": 0.15, "ground_cover": 0.05, "camp": 0.2, "pond": 0.12,
+	"lily": 0.0}
 ## The starting camp sits in a clearing at the centre of the map: the bonfire in the middle, the
 ## tent and bedroll west of it (the player wakes between bedroll and fire), firewood and the axe
 ## stump east, a log seat south facing the fire, and below it the farm field with the well at its
@@ -80,6 +81,18 @@ const BONFIRE_CELL := Vector2i(152, 101)
 const SPAWN_CELL := Vector2i(150, 101)
 ## Bare ground around the camp, in tiles from CAMP_CENTER.
 const CLEARING_RADIUS := 6.5
+## Ponds: a PixelLab water / dirt Wang set chained to the forest dirt (assets/art/tilesets/pond/),
+## painted on the Water layer over the ground; each pond gets a muddy dirt shore, reeds, cattails,
+## sedge, marshwort and mossy stones on the bank and lily pads on the water (art: environment/pond/).
+## Placed with their own random numbers so the rest of the forest stays as it was.
+const POND_TILESET_IMAGE := "res://assets/art/tilesets/pond/pond_water_dirt_16.png"
+const POND_COUNT := 7
+const POND_SEED := 4711
+const POND_NAMES := ["STILLWATER", "MIRKMERE", "REEDY HOLLOW", "BLACKWATER POOL", "FROGMIRE", "WILLOW MERE",
+	"GREYMERE"]
+## Keep ponds this many tiles from these spots: the camp, and the open ground the smoke test runs on.
+const POND_AVOID := {Vector2i(152, 101): 30.0, Vector2i(40, 34): 14.0, Vector2i(140, 95): 12.0}
+const WATER := 2 # terrain id of the water in the pond tileset's terrain set (dirt is DIRT)
 ## Farm: a field south of the camp (tiles there can be tilled with the hoe) and a well beside it
 ## (two tiles wide: WELL_CELL and the tile to its right). Withered plots: already tilled, with dead
 ## plants to clear (hoe or E) before planting.
@@ -114,6 +127,7 @@ const ITEMS := [
 	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
 	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
 	["plant_fiber", "Plant Fiber", "MATERIAL", "NONE", 99, {}, "", 0.0, "Tough strands from bushes, ferns and grass."],
+	["marshwort", "Marshwort", "MATERIAL", "NONE", 99, {}, "", 0.0, "A bitter pond-side herb with pale violet flowers. Healers steep it."],
 	# Monster drops (crafting materials for the armour sets).
 	["slime_gel", "Slime Gel", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Cool, wobbling goo. Slimes drop it."],
 	["slime_core", "Slime Core", "MATERIAL", "NONE", 9999, {}, "", 0.0, "The firm heart of a slime. Rare."],
@@ -268,6 +282,14 @@ const CRITTERS := [
 	{"id": "firefly", "name": "Firefly", "kind": "firefly", "habitat": "plant", "active": ["dusk", "night"],
 		"max_near": 14, "group_size": 3, "move_speed": 6.0, "flee_speed": 30.0, "wander_radius": 30.0,
 		"idle_time": Vector2(1.0, 3.0), "flee_radius": 26.0, "fps": {"idle": 1.0, "move": 1.0}, "glow": true},
+	{"id": "frog", "name": "Frog", "kind": "frog", "habitat": "pond", "active": ["day", "dusk", "night"],
+		"max_near": 4, "group_size": 1, "move_speed": 24.0, "flee_speed": 70.0, "wander_radius": 20.0,
+		"idle_time": Vector2(2.5, 6.0), "flee_radius": 40.0, "fps": {"idle": 8.0, "move": 14.0},
+		"idle_sound": "frog_croak"},
+	{"id": "dragonfly", "name": "Dragonfly", "kind": "dragonfly", "habitat": "water", "active": ["day", "dusk"],
+		"max_near": 4, "group_size": 1, "move_speed": 55.0, "flee_speed": 70.0, "wander_radius": 34.0,
+		"idle_time": Vector2(1.5, 3.5), "flee_radius": 22.0, "fps": {"idle": 20.0, "move": 24.0},
+		"tints": [Color("ffffff"), Color("c8d8d0"), Color("d8c8b0")]},
 ]
 ## How many roam the map (in packs of pack size), away from the camp.
 const MONSTER_COUNTS := {"slime": 36, "wolf": 18, "rootling": 24}
@@ -311,7 +333,7 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
 	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
-	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2}
+	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -996,7 +1018,9 @@ func _build_prop_scenes() -> Dictionary:
 		var root := Node2D.new()
 		root.name = prop_name.to_pascal_case()
 		# Where critters live: squirrels round trees, rabbits / butterflies / fireflies round plants.
-		if kind == "tree" and prop_name != "dead_trunk_broken":
+		if kind == "pond" and not prop_name.begins_with("pond_stone"):
+			root.set_meta(&"habitat", "pond") # frogs sit among the reeds
+		elif kind == "tree" and prop_name != "dead_trunk_broken":
 			root.set_meta(&"habitat", "tree")
 		elif String(entry["tool"]) == "any" or kind == "ground_cover":
 			root.set_meta(&"habitat", "plant")
@@ -1184,6 +1208,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	noise.frequency = 0.08
 	noise.fractal_octaves = 3
 	var spawn := SPAWN_CELL
+	var ponds := _plan_ponds()
 	var grass: Array[PackedByteArray] = []
 	for y in MAP_H + 1:
 		var row := PackedByteArray()
@@ -1195,18 +1220,39 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 			row[x] = 0 if dirt else 1
 		grass.append(row)
 
+	# Pond shores are bare mud: dirt round every pond. (The variant rolls below follow the ground as
+	# it was before the ponds, so the rest of the forest is laid out exactly as before.)
+	var shore: Array[PackedByteArray] = []
+	for y in MAP_H + 1:
+		var row := grass[y].duplicate()
+		for x in MAP_W + 1:
+			if _pond_value(ponds, Vector2(x, y)) < 1.9:
+				row[x] = 0
+		shore.append(row)
+	var pond_rng := RandomNumberGenerator.new()
+	pond_rng.seed = POND_SEED
 	for y in MAP_H:
 		for x in MAP_W:
 			var key := ""
+			var before := ""
 			for c: Vector2i in [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x, y + 1), Vector2i(x + 1, y + 1)]:
-				key += "G" if grass[c.y][c.x] == 1 else "D"
+				key += "G" if shore[c.y][c.x] == 1 else "D"
+				before += "G" if grass[c.y][c.x] == 1 else "D"
 			var alt := 0
-			if key == "GGGG" or key == "DDDD":
+			if before == "GGGG" or before == "DDDD":
 				alt = rng.randi_range(0, VARIANT_FLAGS.size() - 1)
+			if (key == "GGGG" or key == "DDDD") and key != before:
+				alt = pond_rng.randi_range(0, VARIANT_FLAGS.size() - 1)
+			elif key != "GGGG" and key != "DDDD":
+				alt = 0
 			ground.set_cell(Vector2i(x, y), 0, WANG[key], alt)
+	var water := _build_water_layer(ponds, pond_rng)
+	_add(root, water, root)
+	root.move_child(water, ground.get_index() + 1)
 
 	_add(root, _build_bounds(), root)
 	_scatter_forest(entities, root, props, Vector2(spawn * T))
+	_build_ponds(root, entities, props, ponds, water, pond_rng)
 	_build_farm(root, entities)
 	_add(entities, _build_workbench(), root)
 	_build_weather(root)
@@ -1335,6 +1381,213 @@ func _chunk_entities(entities: Node2D, root: Node) -> void:
 
 
 ## World rectangle of a prop's picture (its Sprite child).
+# ---------------------------------------------------------------- ponds
+
+## Where the ponds go: centres (in tile corners) far from the camp, the map edge and each other,
+## each an uneven ellipse (rx, ry tiles) with a name for the minimap.
+func _plan_ponds() -> Array[Dictionary]:
+	var prng := RandomNumberGenerator.new()
+	prng.seed = POND_SEED
+	var noise := FastNoiseLite.new()
+	noise.seed = POND_SEED
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.22
+	var ponds: Array[Dictionary] = []
+	var tries := 0
+	while ponds.size() < POND_COUNT and tries < 2000:
+		tries += 1
+		var c := Vector2(prng.randf_range(14, MAP_W - 14), prng.randf_range(12, MAP_H - 12))
+		var ok := true
+		for spot: Vector2i in POND_AVOID:
+			if c.distance_to(Vector2(spot)) < float(POND_AVOID[spot]):
+				ok = false
+		for other in ponds:
+			if c.distance_to(other["center"]) < 34.0:
+				ok = false
+		if not ok:
+			continue
+		ponds.append({"center": c, "rx": prng.randf_range(5.0, 7.5), "ry": prng.randf_range(3.5, 5.5),
+			"name": POND_NAMES[ponds.size() % POND_NAMES.size()], "noise": noise})
+	return ponds
+
+
+## 0 at a pond's middle, 1 on its waterline, growing outward (the nearest pond; uneven edges).
+func _pond_value(ponds: Array[Dictionary], at: Vector2) -> float:
+	var best := INF
+	for pond in ponds:
+		var d: Vector2 = (at - pond["center"]) / Vector2(pond["rx"], pond["ry"])
+		if d.length_squared() > 9.0:
+			continue
+		var n := (pond["noise"] as FastNoiseLite).get_noise_2dv(at) * 0.6 # uneven, natural banks
+		best = minf(best, d.length_squared() + n)
+	return best
+
+
+## The pond water and its muddy bank: a Wang set (water / dirt) whose dirt is the forest's own dirt
+## tile, so the bank meets the ground seamlessly. Water quarters of each tile are solid (world layer),
+## and each tile says how much of it is water (custom data "water", 0..1) for the minimap.
+func _build_water_layer(ponds: Array[Dictionary], prng: RandomNumberGenerator) -> TileMapLayer:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(T, T)
+	ts.add_physics_layer()
+	ts.set_physics_layer_collision_layer(0, 1) # world: nothing walks into the water
+	ts.set_physics_layer_collision_mask(0, 0)
+	ts.add_custom_data_layer()
+	ts.set_custom_data_layer_name(0, "water")
+	ts.set_custom_data_layer_type(0, TYPE_FLOAT)
+	ts.add_terrain_set()
+	ts.set_terrain_set_mode(0, TileSet.TERRAIN_MODE_MATCH_CORNERS)
+	ts.add_terrain(0)
+	ts.set_terrain_name(0, 0, "Water")
+	ts.set_terrain_color(0, 0, Color(0.2, 0.3, 0.3))
+	ts.add_terrain(0)
+	ts.set_terrain_name(0, 1, "Dirt")
+	ts.set_terrain_color(0, 1, Color(0.45, 0.35, 0.25))
+	var src := TileSetAtlasSource.new()
+	src.texture = load(POND_TILESET_IMAGE)
+	src.texture_region_size = Vector2i(T, T)
+	ts.add_source(src, 0)
+	# Same sheet layout as the forest set: its "upper" (G) is our dirt, its "lower" (D) our water.
+	var pond_wang := {}
+	for key: String in WANG:
+		pond_wang[key.replace("D", "W").replace("G", "D")] = WANG[key]
+	var quarters := [Rect2(-8, -8, 8, 8), Rect2(0, -8, 8, 8), Rect2(-8, 0, 8, 8), Rect2(0, 0, 8, 8)]
+	for key: String in pond_wang:
+		var coords: Vector2i = pond_wang[key]
+		src.create_tile(coords)
+		var alts := [0]
+		if key == "WWWW":
+			for i in range(1, VARIANT_FLAGS.size()):
+				alts.append(src.create_alternative_tile(coords))
+		for alt: int in alts:
+			var data := src.get_tile_data(coords, alt)
+			if alt > 0:
+				data.flip_h = VARIANT_FLAGS[alt][0]
+				data.flip_v = VARIANT_FLAGS[alt][1]
+				data.transpose = VARIANT_FLAGS[alt][2]
+			data.set_custom_data("water", float(key.count("W")) / 4.0)
+			data.terrain_set = 0
+			data.terrain = 0 if key.count("W") >= 2 else 1
+			var bits := [TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER, TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER,
+				TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER, TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER]
+			for i in 4:
+				data.set_terrain_peering_bit(bits[i], 0 if key[i] == "W" else 1)
+				if key[i] == "W":
+					var q: Rect2 = quarters[i]
+					var poly := PackedVector2Array([q.position, Vector2(q.end.x, q.position.y), q.end,
+						Vector2(q.position.x, q.end.y)])
+					var n := data.get_collision_polygons_count(0)
+					data.add_collision_polygon(0)
+					data.set_collision_polygon_points(0, n, poly)
+	var layer := TileMapLayer.new()
+	layer.name = "Water"
+	layer.tile_set = ts
+	layer.add_to_group(&"world_water", true)
+	for y in MAP_H:
+		for x in MAP_W:
+			var key := ""
+			for c: Vector2i in [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x, y + 1), Vector2i(x + 1, y + 1)]:
+				key += "W" if _pond_value(ponds, Vector2(c)) < 1.0 else "D"
+			if key == "DDDD":
+				continue
+			var alt := prng.randi_range(0, VARIANT_FLAGS.size() - 1) if key == "WWWW" else 0
+			layer.set_cell(Vector2i(x, y), 0, pond_wang[key], alt)
+	return layer
+
+
+## Clears the forest out of the ponds and their shores, then dresses them: reeds, cattails and sedge
+## on the bank, marshwort (picked for potions later) and mossy stones near the water, lily pads on it.
+## Each pond is a Marker2D in group "pond" (meta pond_name, rx / ry in pixels) for the minimap name
+## and the critters (frogs leap in, dragonflies hover over it).
+func _build_ponds(root: Node2D, entities: Node2D, props: Dictionary, ponds: Array[Dictionary],
+		water: TileMapLayer, prng: RandomNumberGenerator) -> void:
+	for child in entities.get_children():
+		var node := child as Node2D
+		if node and node.has_node("Sprite") and _pond_value(ponds, node.position / T) < 2.3:
+			entities.remove_child(node)
+			node.free()
+	var decor := Node2D.new()
+	decor.name = "PondDecor" # lily pads: flat on the water, under everything standing
+	_add(root, decor, root)
+	root.move_child(decor, water.get_index() + 1)
+	var markers := Node2D.new()
+	markers.name = "Ponds"
+	_add(root, markers, root)
+	var reeds := ["reeds_1", "reeds_2", "reeds_3", "reeds_4", "cattails_1", "cattails_2", "cattails_3", "cattails_4"]
+	var lilies := ["lily_pad_1", "lily_pad_2", "lily_pad_3", "lily_pad_4", "lily_pad_5"]
+	for pi in ponds.size():
+		var pond := ponds[pi]
+		var marker := Marker2D.new()
+		marker.name = "Pond%d" % (pi + 1)
+		marker.position = (pond["center"] as Vector2) * T
+		marker.set_meta(&"pond_name", pond["name"])
+		marker.set_meta(&"rx", float(pond["rx"]) * T)
+		marker.set_meta(&"ry", float(pond["ry"]) * T)
+		marker.add_to_group(&"pond", true)
+		_add(markers, marker, root)
+		var c: Vector2 = pond["center"]
+		var lo := Vector2i(int(c.x - pond["rx"] * 2.2), int(c.y - pond["ry"] * 2.2))
+		var hi := Vector2i(int(c.x + pond["rx"] * 2.2), int(c.y + pond["ry"] * 2.2))
+		var herbs := 0
+		var lily_cells := {}
+		var shore_cells: Array[Vector2i] = []
+		for y in range(maxi(lo.y, 1), mini(hi.y, MAP_H - 1)):
+			for x in range(maxi(lo.x, 1), mini(hi.x, MAP_W - 1)):
+				var cell := Vector2i(x, y)
+				var wet := 0
+				for k: Vector2i in [cell, cell + Vector2i(1, 0), cell + Vector2i(0, 1), cell + Vector2i(1, 1)]:
+					if _pond_value(ponds, Vector2(k)) < 1.0:
+						wet += 1
+				var mid := Vector2(cell) + Vector2(0.5, 0.5)
+				if wet == 4:
+					var near_lily := false
+					for d: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
+						near_lily = near_lily or lily_cells.has(cell + d)
+					if not near_lily and prng.randf() < 0.3:
+						lily_cells[cell] = true
+						var lily: String = lilies[prng.randi() % lilies.size()]
+						if prng.randf() < 0.22:
+							lily = "lily_flower_%d" % prng.randi_range(1, 2)
+						_place_pond_prop(decor, root, props, lily, mid * T + Vector2(prng.randf_range(-3, 3), prng.randf_range(3, 6)), prng)
+				elif wet >= 1:
+					if prng.randf() < 0.5:
+						_place_pond_prop(entities, root, props, reeds[prng.randi() % reeds.size()],
+							mid * T + Vector2(prng.randf_range(-3, 3), prng.randf_range(2, 6)), prng)
+				elif _pond_value(ponds, mid) < 1.8:
+					shore_cells.append(cell)
+		prng_shuffle(shore_cells, prng)
+		for cell in shore_cells:
+			var at := (Vector2(cell) + Vector2(0.5, 0.75)) * T + Vector2(prng.randf_range(-3, 3), 0)
+			var roll := prng.randf()
+			if herbs < 3 or roll < 0.08:
+				_place_pond_prop(entities, root, props, "marshwort_%d" % prng.randi_range(1, 3), at, prng)
+				herbs += 1
+			elif roll < 0.13:
+				_place_pond_prop(entities, root, props, "pond_stone_%d" % prng.randi_range(1, 2), at, prng)
+			elif roll < 0.4:
+				_place_pond_prop(entities, root, props, "sedge_%d" % prng.randi_range(1, 2), at, prng)
+
+
+func prng_shuffle(cells: Array[Vector2i], prng: RandomNumberGenerator) -> void:
+	for i in range(cells.size() - 1, 0, -1):
+		var j := prng.randi_range(0, i)
+		var t := cells[i]
+		cells[i] = cells[j]
+		cells[j] = t
+
+
+func _place_pond_prop(parent: Node2D, root: Node, props: Dictionary, prop_name: String, p: Vector2,
+		prng: RandomNumberGenerator) -> void:
+	var node := (props[prop_name]["scene"] as PackedScene).instantiate() as Node2D
+	node.position = p.round()
+	node.name = "%s_%d" % [prop_name.to_pascal_case(), parent.get_child_count()]
+	if prng.randf() < 0.5:
+		var sprite := node.get_node("Sprite") as Sprite2D
+		sprite.flip_h = true
+		sprite.offset.x = -(sprite.texture.get_width() + sprite.offset.x)
+	_add(parent, node, root)
+
+
 func _picture_rect(node: Node2D) -> Rect2:
 	var sprite := node.get_node("Sprite") as Sprite2D
 	var r := sprite.get_rect()
@@ -1405,7 +1658,7 @@ func _scatter_forest(entities: Node2D, root: Node, props: Dictionary, spawn_px: 
 	var density := FastNoiseLite.new()
 	density.seed = 77
 	density.frequency = 0.012
-	var by_kind := {"tree": [], "prop_large": [], "prop": [], "ground_cover": [], "camp": []}
+	var by_kind := {"tree": [], "prop_large": [], "prop": [], "ground_cover": [], "camp": [], "pond": [], "lily": []}
 	for prop_name: String in props:
 		(by_kind[props[prop_name]["kind"]] as Array).append(prop_name)
 	for k: String in by_kind:

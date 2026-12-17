@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/pond/lily_pad_5.png" id="1_s7pkn"]
+
+[node name="LilyPad5" type="Node2D" unique_id=1905296789]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1166367541]
+texture = ExtResource("1_s7pkn")
+centered = false
+offset = Vector2(-8, -18)

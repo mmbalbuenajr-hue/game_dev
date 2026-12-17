@@ -1,0 +1,59 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/critters/dragonfly/idle.png" id="1_jee2x"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/dragonfly/move.png" id="2_aruxe"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dv3wg"]
+atlas = ExtResource("1_jee2x")
+region = Rect2(0, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1mru"]
+atlas = ExtResource("1_jee2x")
+region = Rect2(13, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8elxh"]
+atlas = ExtResource("1_jee2x")
+region = Rect2(26, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3m3qh"]
+atlas = ExtResource("2_aruxe")
+region = Rect2(0, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mi6ut"]
+atlas = ExtResource("2_aruxe")
+region = Rect2(13, 0, 13, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_258ch"]
+atlas = ExtResource("2_aruxe")
+region = Rect2(26, 0, 13, 7)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dv3wg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1mru")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8elxh")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3m3qh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mi6ut")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_258ch")
+}],
+"loop": 1,
+"name": &"move",
+"speed": 24.0
+}]

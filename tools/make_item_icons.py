@@ -8,6 +8,7 @@ his clothes (so the hood/tunic/trousers/boots icons match what he wears).
 Run: python3 tools/make_item_icons.py
 """
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageDraw
 
@@ -526,6 +527,39 @@ def plant_fiber() -> Image.Image:
     return img
 
 
+# Marshwort: a little bundle of pond-side herb, leafy stems with pale violet flowers, tied with twine.
+MARSHWORT_PAL = {"o": OUTLINE, "g": c("5a6b3a"), "G": c("6f7f45"), "d": c("3e4a2a"), "v": c("8c8fb0"),
+                 "V": c("b8b6d6"), "t": c("92784b"), "T": c("6c5f42")}
+MARSHWORT_MAP = [
+    "....o..o........",
+    "...oVo.oVo..o...",
+    "...ovo.ovoooVo..",
+    "....oGo.oGovo...",
+    "..o..oGooGoo....",
+    ".oVo..oGgGo..o..",
+    ".ovo.oGggGoooVo.",
+    "..oGoogGGgGovo..",
+    "...ogGgdGgGgo...",
+    "....oogGgdoo....",
+    ".....oTttTo.....",
+    "......ogdo......",
+    "......ogdo......",
+    ".....oodgoo.....",
+    "......oooo......",
+    "................",
+]
+
+
+def marshwort() -> Image.Image:
+    img, _ = canvas()
+    px = img.load()
+    for y, row in enumerate(MARSHWORT_MAP):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = MARSHWORT_PAL[ch]
+    return img
+
+
 def torch() -> Image.Image:
     return _torch_map(TORCH_MAP)
 
@@ -541,14 +575,16 @@ ICONS = {
     "wooden_buckler_held": buckler_held,
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
     "wooden_bucket": wooden_bucket, "wooden_bucket_empty": wooden_bucket_empty, "wooden_bucket_held": wooden_bucket_held,
-    "carrot_seeds": carrot_seeds, "carrot": carrot, "plant_fiber": plant_fiber,
+    "carrot_seeds": carrot_seeds, "carrot": carrot, "plant_fiber": plant_fiber, "marshwort": marshwort,
 }
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    only = set(sys.argv[1:])  # names to (re)draw; all when none are given
     for name, make in ICONS.items():
-        make().save(OUT / f"{name}.png")
+        if not only or name in only:
+            make().save(OUT / f"{name}.png")
     # preview sheet
     files = sorted(OUT.glob("*.png"))
     sheet = Image.new("RGBA", (len(files) * 28, 28), (40, 44, 48, 255))

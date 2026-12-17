@@ -20,6 +20,7 @@ const VIEW_HALF := Vector2(330, 190) # just past half the 640x360 view
 var _entities: Node2D
 var _night_layer: Node
 var _ground: TileMapLayer
+var _water: TileMapLayer
 var _player: Node2D
 var _index := {} # habitat -> {Vector2i bucket: Array[Node2D]}
 var _wait: float = 0.0
@@ -40,6 +41,7 @@ func _setup() -> void:
 	_entities = get_parent().get_node_or_null(^"Entities") as Node2D
 	_night_layer = get_parent().get_node_or_null(^"NightFX")
 	_ground = get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
+	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	if _entities:
 		_index_props(_entities)
@@ -108,13 +110,19 @@ func find_home(data: CritterData) -> Vector2:
 						else Vector2(_rng.randf_range(-8, 8), _rng.randf_range(-4, 6)))
 			&"wet":
 				at = _wet_spot(centre)
+			&"water":
+				at = _over_water(centre)
+			&"pond":
+				var reed := _random_prop(&"pond", centre, reach)
+				if reed:
+					at = reed.global_position + Vector2(_rng.randf_range(-6, 6), _rng.randf_range(2, 6))
 			_:
 				at = centre + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(160.0, reach)
 		if at == Vector2.INF:
 			continue
 		if outside and view.has_point(at):
 			continue
-		if data.habitat != &"tree" and data.kind != &"firefly" and data.kind != &"butterfly" and not is_free(at):
+		if data.habitat in [&"plant", &"open", &"wet"] and data.kind != &"firefly" and data.kind != &"butterfly" and not is_free(at):
 			continue
 		return at
 	return Vector2.INF
@@ -133,8 +141,15 @@ func spawn(data: CritterData, at: Vector2) -> Critter:
 
 
 ## Somewhere to run to: the nearest prop of `habitat` within `radius` of `from_pos`, preferring
-## ones away from `threat`. INF if none.
+## ones away from `threat` (&"water": the middle of the nearest pond). INF if none.
 func refuge(habitat: StringName, from_pos: Vector2, radius: float, threat: Vector2) -> Vector2:
+	if habitat == &"water":
+		var nearest := Vector2.INF
+		for pond: Node in get_tree().get_nodes_in_group(&"pond"):
+			var c := (pond as Node2D).global_position
+			if c.distance_to(from_pos) < nearest.distance_to(from_pos):
+				nearest = c
+		return nearest if nearest.distance_to(from_pos) <= radius + 120.0 else Vector2.INF
 	var best := Vector2.INF
 	var best_score := INF
 	var away := (from_pos - threat).normalized()
@@ -145,6 +160,27 @@ func refuge(habitat: StringName, from_pos: Vector2, radius: float, threat: Vecto
 			best_score = score
 			best = prop.global_position + Vector2(0, 2)
 	return best
+
+
+## True if that spot is pond water (the Water layer's tile there is mostly water).
+func is_water(at: Vector2) -> bool:
+	if _water == null:
+		return false
+	var data := _water.get_cell_tile_data(_water.local_to_map(_water.to_local(at)))
+	return data != null and float(data.get_custom_data("water")) >= 0.75
+
+
+## A point over a pond near the player (dragonflies), INF if no pond is near.
+func _over_water(centre: Vector2) -> Vector2:
+	var ponds: Array[Node2D] = []
+	for pond: Node in get_tree().get_nodes_in_group(&"pond"):
+		if (pond as Node2D).global_position.distance_to(centre) <= reach:
+			ponds.append(pond as Node2D)
+	if ponds.is_empty():
+		return Vector2.INF
+	var p := ponds[_rng.randi() % ponds.size()]
+	var r := Vector2(float(p.get_meta(&"rx", 48.0)), float(p.get_meta(&"ry", 32.0))) * 0.6
+	return p.global_position + Vector2.RIGHT.rotated(_rng.randf() * TAU) * r * sqrt(_rng.randf())
 
 
 ## True if nothing solid (trees, rocks, the camp) is on that spot.

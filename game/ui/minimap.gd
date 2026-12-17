@@ -2,8 +2,9 @@ class_name Minimap
 extends Control
 ## Top-right minimap, Diablo 4 style: a borderless, softly fading window on the land around the
 ## player. Only explored ground shows (it is revealed in a circle around him as he walks): forest
-## floor dark, worn dirt paths lighter, trees and rocks as dark spots, tilled plots brown. Icons
-## for the camp (tent, bonfire, well) and an arrow for the player; the area's name underneath.
+## floor dark, worn dirt paths lighter, trees and rocks as dark spots, tilled plots brown, ponds
+## slate (group "world_water"). Icons for the camp (tent, bonfire, well) and an arrow for the player;
+## the area's name underneath (a pond's name on its shore, group "pond").
 ## The world is found through groups: "world_ground" (TileMapLayer), "player", "map_icon"
 ## (meta map_icon = tent / fire / well), "farm_land". The button in its corner (or M) opens the
 ## full WorldMap, which draws the same explored picture. Group: minimap.
@@ -20,6 +21,8 @@ const SOLID := Color("12110c")
 const CANOPY := Color("1b1a13")
 const PLOT := Color("6a3f24")
 const PLOT_WET := Color("3c2414")
+const WATER := Color("2a3d3f") # ponds
+const WATER_EDGE := Color("3a3828") # half-water bank tiles
 const ARROW := Color("f2e3b8")
 const ARROW_EDGE := Color("1a1206")
 const NAME := Color("e8dcc0")
@@ -167,6 +170,14 @@ func _build_base() -> void:
 		for x in _map_size.x:
 			var t := inverse_lerp(lo, hi, warmth[_tile_key(Vector2i(x, y))]) if hi > lo else 0.0
 			_fill_tile(_base, Vector2i(x, y), FLOOR_DARK.lerp(FLOOR_LIGHT, smoothstep(0.25, 0.75, t)))
+	# Ponds over it (group world_water: tiles say how much of them is water).
+	var water := get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
+	if water:
+		for cell in water.get_used_cells():
+			var data := water.get_cell_tile_data(cell)
+			var share := float(data.get_custom_data("water")) if data else 0.0
+			if share >= 0.5:
+				_fill_tile(_base, cell, WATER if share >= 0.75 else WATER.lerp(WATER_EDGE, 0.5))
 	_floor = _base.duplicate() as Image
 	# Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
 	for node in _solid_objects(Rect2i(Vector2i.ZERO, _map_size)):
@@ -298,8 +309,24 @@ func _process(_delta: float) -> void:
 
 func _update_name() -> void:
 	var at_camp := _fire_pos != Vector2.INF and _player.global_position.distance_to(_fire_pos) < CAMP_RADIUS * TILE
-	_name_label.text = "THE OLD CAMP" if at_camp else "WHISPERWOOD"
-	_sub_label.text = "WHISPERWOOD" if at_camp else "WILDS"
+	var pond := pond_near(_player.global_position)
+	if at_camp:
+		_name_label.text = "THE OLD CAMP"
+	elif pond:
+		_name_label.text = String(pond.get_meta(&"pond_name", "POND"))
+	else:
+		_name_label.text = "WHISPERWOOD"
+	_sub_label.text = "WHISPERWOOD" if at_camp or pond else "WILDS"
+
+
+## The pond (group pond, a marker with its name and size) whose shore he is on, or null.
+func pond_near(at: Vector2) -> Node2D:
+	for node in get_tree().get_nodes_in_group(&"pond"):
+		var p := node as Node2D
+		var r := Vector2(float(p.get_meta(&"rx", 64.0)), float(p.get_meta(&"ry", 48.0))) + Vector2(6, 6) * TILE
+		if ((at - p.global_position) / r).length() <= 1.0:
+			return p
+	return null
 
 
 ## Where a world position lands in the minimap window (the player is in the middle).

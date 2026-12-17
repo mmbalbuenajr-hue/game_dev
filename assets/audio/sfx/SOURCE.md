@@ -25,6 +25,8 @@ tune the recipes there). Mono 16-bit WAV, 44.1 kHz. No third-party audio.
 | crow_caw | 3 | a crow cawing now and then (data/critters/crow.tres) |
 | squirrel_chitter | 2 | a startled squirrel (data/critters/squirrel.tres) |
 | wings_flap | 2 | crows taking off (data/critters/crow.tres) |
+| frog_croak | 3 | frogs croaking among the reeds (data/critters/frog.tres) |
+| water_plop | 2 | a frog leaping into a pond (game/critters/critter.gd) |
 
 Each set has a `<set>.tres` AudioStreamRandomizer (made by `tools/build_prototype_scenes.gd`):
 random variation without repeats, pitch spread ×1.12, ±2 dB. Loudness per set: `SOUND_DB` in the

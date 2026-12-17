@@ -371,6 +371,40 @@ def wings_flap(seed: int) -> np.ndarray:
     return finish(x, 0.45)
 
 
+def frog_croak(seed: int) -> np.ndarray:
+    """A pond frog's low 'rrbbit': a ratchety burst of throaty pulses, sometimes twice."""
+    rng = np.random.default_rng(seed)
+    dur = 0.6
+    t = t_axis(dur)
+    x = np.zeros_like(t)
+    for k in range(rng.integers(1, 3)):
+        n = int(rng.uniform(0.16, 0.22) * RATE)
+        tc = np.arange(n) / RATE
+        f0 = rng.uniform(170, 230)
+        tone = np.sin(2 * np.pi * f0 * tc) + 0.6 * np.sin(2 * np.pi * f0 * 2.02 * tc) + 0.3 * np.sin(2 * np.pi * f0 * 3.1 * tc)
+        pulses = (np.sin(2 * np.pi * rng.uniform(26, 34) * tc) > 0.1).astype(float)  # the rattle
+        env = np.clip(tc / 0.015, 0, 1) * np.clip((tc[-1] - tc) / 0.04, 0, 1)
+        place(x, band(tone * pulses * env, 120, 1400), 0.02 + k * rng.uniform(0.26, 0.32))
+    return finish(x, 0.5)
+
+
+def water_plop(seed: int) -> np.ndarray:
+    """Something small dropping into still water: a bubbly 'plop' with a few drips after."""
+    rng = np.random.default_rng(seed)
+    dur = 0.5
+    t = t_axis(dur)
+    f = rng.uniform(500, 650) * (1.0 + 1.4 * np.exp(-t / 0.02))  # pitch rises as the bubble forms
+    plop = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t / 0.05)
+    splash = band(rng.normal(0, 1, t.size), 1500, 7000) * np.exp(-t / 0.03) * 0.5
+    x = plop + splash
+    for _ in range(3):
+        n = int(0.04 * RATE)
+        tc = np.arange(n) / RATE
+        drip = np.sin(2 * np.pi * rng.uniform(900, 1600) * (1 + 0.8 * tc / tc[-1]) * tc) * np.exp(-tc / 0.01)
+        place(x, drip * rng.uniform(0.15, 0.3), rng.uniform(0.12, 0.35))
+    return finish(x, 0.55)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -392,6 +426,8 @@ SETS = {
     "crow_caw": (crow_caw, 3),
     "squirrel_chitter": (squirrel_chitter, 2),
     "wings_flap": (wings_flap, 2),
+    "frog_croak": (frog_croak, 3),
+    "water_plop": (water_plop, 2),
 }
 
 

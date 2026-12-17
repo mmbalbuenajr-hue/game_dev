@@ -1457,5 +1457,676 @@
   "hits": 0,
   "sway": 0,
   "sound": ""
+ },
+ {
+  "name": "reeds_1",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/reeds_1.png",
+  "size": [
+   31,
+   29
+  ],
+  "base": [
+   15,
+   28
+  ],
+  "footprint": null,
+  "hit": [
+   21,
+   22
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "cattails_1",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/cattails_1.png",
+  "size": [
+   28,
+   30
+  ],
+  "base": [
+   14,
+   29
+  ],
+  "footprint": null,
+  "hit": [
+   18,
+   23
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "reeds_2",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/reeds_2.png",
+  "size": [
+   30,
+   29
+  ],
+  "base": [
+   15,
+   28
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   22
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "cattails_2",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/cattails_2.png",
+  "size": [
+   28,
+   28
+  ],
+  "base": [
+   14,
+   27
+  ],
+  "footprint": null,
+  "hit": [
+   18,
+   21
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "reeds_3",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/reeds_3.png",
+  "size": [
+   29,
+   25
+  ],
+  "base": [
+   14,
+   24
+  ],
+  "footprint": null,
+  "hit": [
+   19,
+   19
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "cattails_3",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/cattails_3.png",
+  "size": [
+   27,
+   28
+  ],
+  "base": [
+   14,
+   27
+  ],
+  "footprint": null,
+  "hit": [
+   17,
+   21
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "reeds_4",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/reeds_4.png",
+  "size": [
+   33,
+   25
+  ],
+  "base": [
+   15,
+   24
+  ],
+  "footprint": null,
+  "hit": [
+   23,
+   19
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "cattails_4",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/cattails_4.png",
+  "size": [
+   28,
+   28
+  ],
+  "base": [
+   14,
+   27
+  ],
+  "footprint": null,
+  "hit": [
+   18,
+   21
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "marshwort_1",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/marshwort_1.png",
+  "size": [
+   29,
+   25
+  ],
+  "base": [
+   14,
+   24
+  ],
+  "footprint": null,
+  "hit": [
+   19,
+   19
+  ],
+  "tool": "hand",
+  "drop": "marshwort",
+  "hits": 1,
+  "sway": 1,
+  "sound": "leaves_rustle",
+  "drops": [
+   [
+    "marshwort",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "marshwort_2",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/marshwort_2.png",
+  "size": [
+   29,
+   25
+  ],
+  "base": [
+   14,
+   24
+  ],
+  "footprint": null,
+  "hit": [
+   19,
+   19
+  ],
+  "tool": "hand",
+  "drop": "marshwort",
+  "hits": 1,
+  "sway": 1,
+  "sound": "leaves_rustle",
+  "drops": [
+   [
+    "marshwort",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "marshwort_3",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/marshwort_3.png",
+  "size": [
+   30,
+   25
+  ],
+  "base": [
+   15,
+   24
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   19
+  ],
+  "tool": "hand",
+  "drop": "marshwort",
+  "hits": 1,
+  "sway": 1,
+  "sound": "leaves_rustle",
+  "drops": [
+   [
+    "marshwort",
+    1,
+    2
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "sedge_1",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/sedge_1.png",
+  "size": [
+   32,
+   23
+  ],
+  "base": [
+   16,
+   22
+  ],
+  "footprint": null,
+  "hit": [
+   22,
+   17
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    1
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "pond_stone_1",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/pond_stone_1.png",
+  "size": [
+   28,
+   22
+  ],
+  "base": [
+   14,
+   21
+  ],
+  "footprint": null,
+  "hit": [
+   24,
+   16
+  ],
+  "tool": "hand",
+  "drop": "stones",
+  "hits": 1,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    1,
+    2
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "lily_flower_1",
+  "kind": "lily",
+  "art": "res://assets/art/environment/pond/lily_flower_1.png",
+  "size": [
+   24,
+   21
+  ],
+  "base": [
+   12,
+   20
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": ""
+ },
+ {
+  "name": "sedge_2",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/sedge_2.png",
+  "size": [
+   27,
+   19
+  ],
+  "base": [
+   13,
+   18
+  ],
+  "footprint": null,
+  "hit": [
+   17,
+   14
+  ],
+  "tool": "any",
+  "drop": "plant_fiber",
+  "hits": 1,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "plant_fiber",
+    1,
+    1
+   ]
+  ],
+  "fx": "leaf",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "pond_stone_2",
+  "kind": "pond",
+  "art": "res://assets/art/environment/pond/pond_stone_2.png",
+  "size": [
+   26,
+   17
+  ],
+  "base": [
+   12,
+   16
+  ],
+  "footprint": null,
+  "hit": [
+   22,
+   12
+  ],
+  "tool": "hand",
+  "drop": "stones",
+  "hits": 1,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    1,
+    2
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "lily_flower_2",
+  "kind": "lily",
+  "art": "res://assets/art/environment/pond/lily_flower_2.png",
+  "size": [
+   24,
+   19
+  ],
+  "base": [
+   11,
+   18
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": ""
+ },
+ {
+  "name": "lily_pad_1",
+  "kind": "lily",
+  "art": "res://assets/art/environment/pond/lily_pad_1.png",
+  "size": [
+   24,
+   18
+  ],
+  "base": [
+   12,
+   17
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": ""
+ },
+ {
+  "name": "lily_pad_2",
+  "kind": "lily",
+  "art": "res://assets/art/environment/pond/lily_pad_2.png",
+  "size": [
+   24,
+   19
+  ],
+  "base": [
+   13,
+   18
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": ""
+ },
+ {
+  "name": "lily_pad_3",
+  "kind": "lily",
+  "art": "res://assets/art/environment/pond/lily_pad_3.png",
+  "size": [
+   24,
+   19
+  ],
+  "base": [
+   12,
+   18
+  ],
+  "footprint": null,
+  "hit": [
+   20,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": ""
+ },
+ {
+  "name": "lily_pad_4",
+  "kind": "lily",
+  "art": "res://assets/art/environment/pond/lily_pad_4.png",
+  "size": [
+   26,
+   21
+  ],
+  "base": [
+   17,
+   20
+  ],
+  "footprint": null,
+  "hit": [
+   22,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": ""
+ },
+ {
+  "name": "lily_pad_5",
+  "kind": "lily",
+  "art": "res://assets/art/environment/pond/lily_pad_5.png",
+  "size": [
+   26,
+   19
+  ],
+  "base": [
+   8,
+   18
+  ],
+  "footprint": null,
+  "hit": [
+   22,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": ""
  }
 ]

@@ -67,6 +67,22 @@ CAMP = {
 }
 SPEC.update(CAMP)
 
+# Ponds (placed round the ponds by the build script, not scattered). Art in environment/pond/
+# (tools/import_pond_art.py). 'pond' = shore plants and stones; 'lily' = flat pads on the water.
+POND = {}
+for i in range(1, 5):
+    POND[f'reeds_{i}'] = ('pond', None, None, None, 'any', 'plant_fiber', 1, 1)
+    POND[f'cattails_{i}'] = ('pond', None, None, None, 'any', 'plant_fiber', 1, 1)
+for i in range(1, 4):
+    POND[f'marshwort_{i}'] = ('pond', None, None, None, 'hand', 'marshwort', 1, 1)
+for i in range(1, 3):
+    POND[f'sedge_{i}'] = ('pond', None, None, None, 'any', 'plant_fiber', 1, 1)
+    POND[f'pond_stone_{i}'] = ('pond', None, None, None, 'hand', 'stones', 1, 0)
+    POND[f'lily_flower_{i}'] = ('lily', None, None, None, '', '', 0, 0)
+for i in range(1, 6):
+    POND[f'lily_pad_{i}'] = ('lily', None, None, None, '', '', 0, 0)
+SPEC.update(POND)
+
 
 def measured_base(a):
     h = a.shape[0]
@@ -77,8 +93,10 @@ def measured_base(a):
 
 # Sound when the player walks into / bumps the object (assets/audio/sfx/<sound>.tres); '' = silent.
 SOUND_GROUPS = {
-    'grass_rustle': ['grass_tuft'] + [f'grass_clump_{i}' for i in range(1, 9)],
-    'leaves_rustle': ['fern', 'fern_large', 'bush_round', 'shrub_leafy', 'sapling'],
+    'grass_rustle': ['grass_tuft'] + [f'grass_clump_{i}' for i in range(1, 9)]
+                    + [f'reeds_{i}' for i in range(1, 5)] + [f'cattails_{i}' for i in range(1, 5)] + ['sedge_1', 'sedge_2'],
+    'leaves_rustle': ['fern', 'fern_large', 'bush_round', 'shrub_leafy', 'sapling', 'marshwort_1', 'marshwort_2',
+                      'marshwort_3'],
     'twig_snap': ['twig_shrub', 'twig_shrub_large', 'dead_bush', 'dead_sapling', 'bramble', 'bramble_large',
                   'sticks', 'branch'],
     'tree_bump': ['oak_large', 'tree_round', 'birch', 'birch_pair', 'tree_tall', 'tree_young'],
@@ -93,7 +111,7 @@ SOUND = {n: s for s, names in SOUND_GROUPS.items() for n in names}
 #   cut     height (px above the base) where a falling tree is cut: the part above falls, the stump stays
 #   fx      particles per hit / on breaking: wood (chips), stone (shards), leaf, twig, shroom
 # 'tool': axe / pickaxe need that tool; 'any' = any tool or weapon swing breaks it; 'hand' = also
-# picked up with E (or bare hands).
+# picked up with F (or bare hands).
 def _h(drops, fx, leaves='', falls=False, cut=0):
     return {'drops': drops, 'fx': fx, 'leaves': leaves, 'falls': falls, 'cut': cut}
 
@@ -130,10 +148,18 @@ HARVEST = {
     'sapling':           _h([['plant_fiber', 1, 1], ['sticks', 0, 1]], 'leaf'),
     'mushrooms':         _h([['mushrooms', 1, 2]], 'shroom'),
 }
+for _i in range(1, 5):
+    HARVEST[f'reeds_{_i}'] = _h([['plant_fiber', 1, 2]], 'leaf')
+    HARVEST[f'cattails_{_i}'] = _h([['plant_fiber', 1, 2]], 'leaf')
+for _i in range(1, 4):
+    HARVEST[f'marshwort_{_i}'] = _h([['marshwort', 1, 2]], 'leaf')
+for _i in range(1, 3):
+    HARVEST[f'sedge_{_i}'] = _h([['plant_fiber', 1, 1]], 'leaf')
+    HARVEST[f'pond_stone_{_i}'] = _h([['stones', 1, 2]], 'stone')
 
 entries = []
 for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
-    folder = 'camp' if kind == 'camp' else 'forest'
+    folder = {'camp': 'camp', 'pond': 'pond', 'lily': 'pond'}.get(kind, 'forest')
     path = ART_ROOT / folder / f'{name}.png'
     img = np.array(Image.open(path).convert('RGBA'))
     padded = img[:, :PAD, 3].max() == 0 and img[:, -PAD:, 3].max() == 0 and img.shape[1] > 2 * PAD + 2

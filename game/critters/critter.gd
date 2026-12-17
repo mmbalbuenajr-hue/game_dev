@@ -43,7 +43,7 @@ func _ready() -> void:
 		var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 		img.fill(Color.WHITE)
 		_dot = ImageTexture.create_from_image(img)
-	if data.kind in [&"butterfly", &"firefly"]:
+	if data.kind in [&"butterfly", &"firefly", &"dragonfly"]:
 		height = _rng.randf_range(6.0, 14.0)
 		if data.kind == &"butterfly":
 			_shadow = Sprite2D.new()
@@ -160,6 +160,9 @@ func startle_away(from: Vector2) -> void:
 		&"rabbit":
 			_target = _spot(&"plant", 150.0, from)
 			_play(&"move", 1.7)
+		&"frog":
+			_target = _spot(&"water", 160.0, from)
+			_play(&"move", 1.5)
 		&"crow":
 			_play(&"flee")
 			# the rest of the flock goes too, a moment later
@@ -190,6 +193,13 @@ func _flee(delta: float) -> void:
 						_climb()
 					else:
 						_vanish(true)
+		&"frog":
+			# leaps for the pond and plops in
+			var to := _target if _target != Vector2.INF else global_position + _flee_dir * 40.0
+			_move_toward(to, data.flee_speed, delta)
+			var in_water := _spawner != null and _spawner.has_method(&"is_water") and bool(_spawner.call(&"is_water", global_position))
+			if in_water or global_position.distance_to(to) < 3.0 or _timer > 1.6:
+				_splash()
 		&"crow":
 			# takes off: away from the player, climbing, then gone
 			global_position += _flee_dir * data.flee_speed * delta
@@ -218,6 +228,32 @@ func _climb() -> void:
 	t.tween_callback(queue_free)
 
 
+## Plops into the water: a ring of droplets, a splash, gone.
+func _splash() -> void:
+	state = State.LEAVE
+	_play_sound(&"water_plop")
+	var drops := CPUParticles2D.new()
+	drops.position = position
+	drops.one_shot = true
+	drops.explosiveness = 0.95
+	drops.amount = 10
+	drops.lifetime = 0.45
+	drops.direction = Vector2.UP
+	drops.spread = 70.0
+	drops.initial_velocity_min = 18.0
+	drops.initial_velocity_max = 34.0
+	drops.gravity = Vector2(0, 120)
+	drops.color = Color("8fa39d")
+	drops.z_index = 1
+	drops.finished.connect(drops.queue_free)
+	get_parent().add_child(drops)
+	drops.emitting = true
+	var t := create_tween()
+	t.tween_property(_sprite, ^"scale", Vector2(0.4, 0.4), 0.12)
+	t.parallel().tween_property(self, ^"modulate:a", 0.0, 0.12)
+	t.tween_callback(queue_free)
+
+
 ## Fades out (into a bush: shrinking into it).
 func _vanish(into_bush: bool = false) -> void:
 	state = State.LEAVE
@@ -231,7 +267,7 @@ func _vanish(into_bush: bool = false) -> void:
 func _idle() -> void:
 	state = State.IDLE
 	_timer = _rng.randf_range(data.idle_time.x, data.idle_time.y)
-	if data.kind in [&"butterfly", &"firefly", &"worm"]:
+	if data.kind in [&"butterfly", &"firefly", &"worm", &"dragonfly"]:
 		_timer *= 0.3 # always a little on the move
 	_play(&"idle")
 
@@ -239,7 +275,7 @@ func _idle() -> void:
 func _wander() -> void:
 	var reach := data.wander_radius
 	_target = home + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(reach * 0.3, reach)
-	if data.kind in [&"crow", &"rabbit"]:
+	if data.kind in [&"crow", &"rabbit", &"frog"]:
 		_target = global_position + (_target - global_position).limit_length(18.0) # short hops
 	state = State.MOVE
 	_play(&"move")
@@ -263,6 +299,8 @@ func _face(dx: float) -> void:
 func _update_height(_delta: float) -> void:
 	if data.kind == &"butterfly":
 		height = 10.0 + sin(_time * 3.0 + _phase) * 3.0
+	elif data.kind == &"dragonfly":
+		height = 9.0 + sin(_time * 5.0 + _phase) * 1.0 # hovers, then darts (fast moves, short rests)
 	elif data.kind == &"firefly":
 		height = 12.0 + sin(_time * 0.9 + _phase) * 5.0
 		# blinks: a slow pulse with dark spells

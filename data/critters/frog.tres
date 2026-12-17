@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/frog/frog_frames.tres" id="1_r3yie"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_y6omg"]
+
+[resource]
+script = ExtResource("2_y6omg")
+id = &"frog"
+display_name = "Frog"
+kind = &"frog"
+frames = ExtResource("1_r3yie")
+sprite_offset = Vector2(0, -11)
+habitat = &"pond"
+active = Array[StringName]([&"day", &"dusk", &"night"])
+max_near = 4
+move_speed = 24.0
+flee_speed = 70.0
+wander_radius = 20.0
+idle_time = Vector2(2.5, 6)
+flee_radius = 40.0
+idle_sound = &"frog_croak"

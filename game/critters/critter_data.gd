@@ -9,6 +9,8 @@ extends Resource
 ##   worm      - crawls out of wet soil (watered plots, or any ground while it rains), burrows again
 ##   butterfly - flutters round plants by day
 ##   firefly   - glows and drifts round plants at dusk and night
+##   frog      - croaks among the reeds by a pond; startled, it leaps into the water with a plop
+##   dragonfly - hovers and darts over pond water by day
 
 @export var id: StringName
 @export var display_name: String = ""
@@ -19,7 +21,8 @@ extends Resource
 @export var sprite_offset: Vector2 = Vector2.ZERO
 
 @export_group("Where and when")
-## &"tree" (round a tree), &"plant" (bushes, ferns, grass), &"open" (free ground), &"wet" (wet soil).
+## &"tree" (round a tree), &"plant" (bushes, ferns, grass), &"open" (free ground), &"wet" (wet soil),
+## &"pond" (among the reeds on a pond's bank), &"water" (over a pond).
 @export var habitat: StringName = &"open"
 ## Day phases it is out in (&"day", &"dusk", &"night").
 @export var active: Array[StringName] = [&"day", &"dusk"]
