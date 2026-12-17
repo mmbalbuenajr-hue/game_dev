@@ -320,6 +320,57 @@ def potion_drink(seed: int) -> np.ndarray:
     return finish(x + clink, 0.6)
 
 
+def crow_caw(seed: int) -> np.ndarray:
+    """A crow's harsh 'kraa': a buzzy, falling tone with rough formants, once or twice."""
+    rng = np.random.default_rng(seed)
+    dur = 0.75
+    t = t_axis(dur)
+    x = np.zeros_like(t)
+    calls = rng.integers(1, 3)
+    for k in range(calls):
+        n = int(rng.uniform(0.22, 0.3) * RATE)
+        tc = np.arange(n) / RATE
+        f0 = rng.uniform(430, 520) * (1.0 - 0.25 * tc / tc[-1])
+        phase = 2 * np.pi * np.cumsum(f0) / RATE
+        buzz = np.sign(np.sin(phase)) * 0.6 + np.sin(phase * 2) * 0.4  # harsh, reedy
+        buzz += rng.normal(0, 0.35, n)  # rasp
+        voice = band(buzz, 700, 2600) + band(buzz, 1800, 3400) * 0.6
+        env = np.clip(tc / 0.02, 0, 1) * np.clip((tc[-1] - tc) / 0.06, 0, 1)
+        place(x, voice * env, 0.02 + k * rng.uniform(0.32, 0.4))
+    return finish(x, 0.5)
+
+
+def squirrel_chitter(seed: int) -> np.ndarray:
+    """A squirrel's scolding chitter: a fast run of high clicks and squeaks."""
+    rng = np.random.default_rng(seed)
+    dur = 0.6
+    t = t_axis(dur)
+    x = np.zeros_like(t)
+    at = 0.0
+    while at < dur - 0.05:
+        n = int(rng.uniform(0.012, 0.025) * RATE)
+        tc = np.arange(n) / RATE
+        f = rng.uniform(2600, 4200) * (1.0 + 0.3 * tc / tc[-1])
+        chirp = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.sin(np.pi * tc / tc[-1])
+        place(x, chirp * rng.uniform(0.4, 0.9), at)
+        at += rng.uniform(0.035, 0.055)
+    return finish(band(x, 1500, 7000), 0.4)
+
+
+def wings_flap(seed: int) -> np.ndarray:
+    """A bird taking off: a few quick soft whumps of wings."""
+    rng = np.random.default_rng(seed)
+    dur = 0.6
+    t = t_axis(dur)
+    x = np.zeros_like(t)
+    for k in range(rng.integers(3, 5)):
+        n = int(0.07 * RATE)
+        tc = np.arange(n) / RATE
+        flap = band(rng.normal(0, 1, n), 250, 1800) * np.sin(np.pi * tc / tc[-1]) ** 2
+        place(x, flap * (1.0 - 0.15 * k), k * rng.uniform(0.1, 0.13))
+    return finish(x, 0.45)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -338,6 +389,9 @@ SETS = {
     "skill_slash": (skill_slash, 3),
     "skill_thrust": (skill_thrust, 3),
     "potion_drink": (potion_drink, 3),
+    "crow_caw": (crow_caw, 3),
+    "squirrel_chitter": (squirrel_chitter, 2),
+    "wings_flap": (wings_flap, 2),
 }
 
 

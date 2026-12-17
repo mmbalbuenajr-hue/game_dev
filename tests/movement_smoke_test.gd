@@ -774,6 +774,7 @@ func _run() -> void:
 	await _harvesting_checks()
 	await _sprint_dash_checks()
 	await _skill_checks()
+	await _critter_checks()
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
@@ -1104,6 +1105,114 @@ func _potion_checks(away: Vector2) -> void:
 		"resting at the bonfire refills the flasks")
 	player.heal(999.0)
 	player.stamina = player.max_stamina
+
+
+## Ambient critters: squirrels by trees, crows on open ground, rabbits and butterflies by plants by
+## day; fireflies at dusk and night; worms on wet soil. Each is startled by the player and leaves.
+func _critter_checks() -> void:
+	var clock := root.get_node("GameClock")
+	clock.call(&"set_phase", &"day", 5.0)
+	for n in get_nodes_in_group(&"critter"):
+		n.free()
+	var spawner := get_first_node_in_group(&"critter_spawner") as CritterSpawner
+	_check(spawner != null, "a critter spawner in the world")
+	if spawner == null:
+		return
+	var ids: Array[StringName] = []
+	for d in spawner.species:
+		ids.append(d.id)
+	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly"],
+		"squirrels, crows, rabbits, earthworms, butterflies and fireflies (%s)" % str(ids))
+	var spot := Vector2(140 * 16, 95 * 16) # the forest just north-west of the camp
+	player.global_position = spot
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	await create_timer(0.3).timeout
+	_check(spawner._props_near(&"tree", spot, 300.0).size() > 10 and spawner._props_near(&"plant", spot, 300.0).size() > 30,
+		"trees and plants are mapped for them")
+	for i in 4:
+		spawner.top_up()
+	var kinds := _critter_counts()
+	_check(int(kinds.get(&"squirrel", 0)) > 0 and int(kinds.get(&"crow", 0)) > 0 and int(kinds.get(&"rabbit", 0)) > 0
+		and int(kinds.get(&"butterfly", 0)) > 0 and not kinds.has(&"firefly"),
+		"by day: squirrels, crows, rabbits and butterflies round him, no fireflies (%s)" % str(kinds))
+	var view := Rect2(player.global_position - Vector2(320, 180), Vector2(640, 360))
+	var outside := true
+	for n in get_nodes_in_group(&"critter"):
+		var c := n as Critter
+		if c.data.kind in [&"squirrel", &"crow", &"rabbit"] and view.has_point(c.home):
+			outside = false
+	_check(outside, "ground critters appear just outside the view, not in front of him")
+	for n in get_nodes_in_group(&"critter"):
+		n.free()
+	# a crow flock takes off when he comes close
+	var crow_data := load("res://data/critters/crow.tres") as CritterData
+	var crow := spawner.spawn(crow_data, spot + Vector2(40, 0))
+	var mate := spawner.spawn(crow_data, spot + Vector2(80, 6))
+	await create_timer(0.6).timeout
+	_check(crow.state == Critter.State.FLEE and mate.state == Critter.State.FLEE, "crows near him fly off, the flock with them")
+	await create_timer(0.5).timeout
+	_check(not is_instance_valid(crow) or crow.height > 20.0, "rising into the air")
+	await create_timer(1.2).timeout
+	_check(not is_instance_valid(crow) and not is_instance_valid(mate), "and are gone")
+	# a squirrel runs up a tree, a rabbit dives into a bush
+	var tree := spawner._random_prop(&"tree", spot, 200.0)
+	var squirrel := spawner.spawn(load("res://data/critters/squirrel.tres") as CritterData, tree.global_position + Vector2(14, 6))
+	await process_frame
+	squirrel.startle_away(tree.global_position + Vector2(60, 0))
+	await create_timer(0.8).timeout
+	_check(not is_instance_valid(squirrel) or squirrel.state == Critter.State.LEAVE, "a startled squirrel climbs its tree")
+	var bush := spawner._random_prop(&"plant", spot, 200.0)
+	var rabbit := spawner.spawn(load("res://data/critters/rabbit.tres") as CritterData, bush.global_position + Vector2(30, 0))
+	await process_frame
+	rabbit.startle_away(bush.global_position + Vector2(70, 0))
+	await create_timer(2.5).timeout
+	_check(not is_instance_valid(rabbit), "a startled rabbit hides in a bush")
+	# worms come up on wet soil
+	var farm := get_first_node_in_group(&"farm_land")
+	var plots: Dictionary = farm.get(&"plots")
+	var worm_data := load("res://data/critters/earthworm.tres") as CritterData
+	for cell: Vector2i in plots:
+		plots[cell]["watered"] = false
+	player.global_position = player.respawn_point
+	player.reset_physics_interpolation()
+	var weather := get_first_node_in_group(&"weather")
+	var dry_spot := spawner.find_home(worm_data) if not bool(weather.call(&"is_raining")) else Vector2.INF
+	_check(dry_spot == Vector2.INF or bool(weather.call(&"is_raining")), "no worms on dry soil")
+	var wet_cell: Vector2i = plots.keys()[0]
+	plots[wet_cell]["watered"] = true
+	var wet_spot := spawner.find_home(worm_data)
+	var ground := get_first_node_in_group(&"world_ground") as TileMapLayer
+	_check(wet_spot != Vector2.INF and wet_spot.distance_to(ground.map_to_local(wet_cell)) < 8.0,
+		"earthworms crawl out of a watered plot")
+	plots[wet_cell]["watered"] = false
+	# at night: fireflies on the night layer, butterflies leave
+	player.global_position = spot
+	player.reset_physics_interpolation()
+	var fly := spawner.spawn(load("res://data/critters/butterfly.tres") as CritterData, spot + Vector2(60, 40))
+	clock.call(&"set_phase", &"night", 5.0)
+	await create_timer(0.3).timeout
+	_check(not is_instance_valid(fly) or fly.state == Critter.State.LEAVE, "butterflies leave at night")
+	spawner.top_up()
+	spawner.top_up()
+	var glowing := 0
+	for n in get_nodes_in_group(&"critter"):
+		var c := n as Critter
+		if c.data.kind == &"firefly" and c.get_parent().name == &"NightFX":
+			glowing += 1
+	_check(glowing > 0, "fireflies come out at night, glowing on the night layer (%d)" % glowing)
+	clock.call(&"set_phase", &"day", 5.0)
+	await create_timer(1.5).timeout
+	_check(not _critter_counts().has(&"firefly"), "and go again by day")
+
+
+func _critter_counts() -> Dictionary:
+	var d := {}
+	for n in get_nodes_in_group(&"critter"):
+		var c := n as Critter
+		if c.state != Critter.State.LEAVE:
+			d[c.data.id] = int(d.get(c.data.id, 0)) + 1
+	return d
 
 
 func _has_mouse(action: StringName, button: MouseButton) -> bool:

@@ -1,0 +1,209 @@
+class_name CritterSpawner
+extends Node2D
+## Keeps the forest alive round the player: a few of each ambient critter (CritterData in
+## data/critters/) within reach, in their habitat and their hours. Ground critters appear just
+## outside the view; butterflies, fireflies and worms fade or crawl in where they live. Critters
+## that left (startled, out of their hours, far away) are replaced after a while.
+## Habitats come from the world's props (meta "habitat" on each prop scene: "tree" or "plant"),
+## free ground (nothing solid there) and wet soil (watered farm plots, or any ground in the rain).
+
+const CRITTER_SCRIPT := preload("res://game/critters/critter.gd")
+const BUCKET := 128.0 # px: the habitat index's grid
+const VIEW_HALF := Vector2(330, 190) # just past half the 640x360 view
+
+@export var species: Array[CritterData] = []
+## Seconds between top-ups, and how far from the player critters are kept (pixels).
+@export var interval: float = 0.8
+@export var reach: float = 420.0
+@export var rng_seed: int = 0
+
+var _entities: Node2D
+var _night_layer: Node
+var _ground: TileMapLayer
+var _player: Node2D
+var _index := {} # habitat -> {Vector2i bucket: Array[Node2D]}
+var _wait: float = 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	add_to_group(&"critter_spawner")
+	if rng_seed != 0:
+		_rng.seed = rng_seed
+	else:
+		_rng.randomize()
+	_setup.call_deferred()
+
+
+func _setup() -> void:
+	await get_tree().physics_frame # world bodies are in the physics space from now on
+	_entities = get_parent().get_node_or_null(^"Entities") as Node2D
+	_night_layer = get_parent().get_node_or_null(^"NightFX")
+	_ground = get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
+	_player = get_tree().get_first_node_in_group(&"player") as Node2D
+	if _entities:
+		_index_props(_entities)
+
+
+func _index_props(node: Node) -> void:
+	for child in node.get_children():
+		if child.has_meta(&"habitat"):
+			var n := child as Node2D
+			var habitat := StringName(child.get_meta(&"habitat"))
+			var cell := Vector2i((n.global_position / BUCKET).floor())
+			var buckets: Dictionary = _index.get_or_add(habitat, {})
+			(buckets.get_or_add(cell, []) as Array).append(n)
+		elif child.is_in_group(&"map_chunk"):
+			_index_props(child)
+
+
+func _process(delta: float) -> void:
+	_wait -= delta
+	if _wait > 0.0 or _player == null or _entities == null:
+		return
+	_wait = interval
+	top_up()
+
+
+## Brings every species back up to its number round the player (if it is out now).
+func top_up() -> void:
+	var counts := {}
+	for node: Node in get_tree().get_nodes_in_group(&"critter"):
+		var c := node as Critter
+		if c and c.state != Critter.State.LEAVE:
+			counts[c.data] = int(counts.get(c.data, 0)) + 1
+	for data in species:
+		if data == null or not is_out(data):
+			continue
+		var missing := data.max_near - int(counts.get(data, 0))
+		if missing <= 0:
+			continue
+		var at := find_home(data)
+		if at == Vector2.INF:
+			continue
+		for k in mini(data.group_size, missing):
+			var spot := at if k == 0 else at + Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-10, 10))
+			spawn(data, spot)
+
+
+## Out in this part of the day; worms only while there is wet soil near.
+func is_out(data: CritterData) -> bool:
+	return Critter.phase_now(self) in data.active
+
+
+## A place for a new one: its habitat, within reach of the player; ground critters just outside the
+## view so they don't pop up in front of him. INF if there is none now.
+func find_home(data: CritterData) -> Vector2:
+	var centre := _player.global_position
+	var view := Rect2(_view_centre() - VIEW_HALF, VIEW_HALF * 2.0)
+	var outside := data.kind in [&"squirrel", &"crow", &"rabbit"]
+	for attempt in 24:
+		var at := Vector2.INF
+		match data.habitat:
+			&"tree", &"plant":
+				var prop := _random_prop(data.habitat, centre, reach)
+				if prop:
+					var side := -1.0 if _rng.randf() < 0.5 else 1.0
+					at = prop.global_position + (Vector2(side * 12.0, 6.0) if data.habitat == &"tree" \
+						else Vector2(_rng.randf_range(-8, 8), _rng.randf_range(-4, 6)))
+			&"wet":
+				at = _wet_spot(centre)
+			_:
+				at = centre + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(160.0, reach)
+		if at == Vector2.INF:
+			continue
+		if outside and view.has_point(at):
+			continue
+		if data.habitat != &"tree" and data.kind != &"firefly" and data.kind != &"butterfly" and not is_free(at):
+			continue
+		return at
+	return Vector2.INF
+
+
+func spawn(data: CritterData, at: Vector2) -> Critter:
+	var c := Node2D.new()
+	c.set_script(CRITTER_SCRIPT)
+	c.name = String(data.id).capitalize().replace(" ", "")
+	c.set(&"data", data)
+	c.position = at
+	# fireflies glow on the unshaded night layer so the night tint doesn't dim them
+	var parent: Node = _night_layer if data.glow and _night_layer else _entities
+	parent.add_child(c, true)
+	return c as Critter
+
+
+## Somewhere to run to: the nearest prop of `habitat` within `radius` of `from_pos`, preferring
+## ones away from `threat`. INF if none.
+func refuge(habitat: StringName, from_pos: Vector2, radius: float, threat: Vector2) -> Vector2:
+	var best := Vector2.INF
+	var best_score := INF
+	var away := (from_pos - threat).normalized()
+	for prop in _props_near(habitat, from_pos, radius):
+		var to := prop.global_position - from_pos
+		var score := to.length() - to.normalized().dot(away) * 60.0
+		if to.length() <= radius and score < best_score:
+			best_score = score
+			best = prop.global_position + Vector2(0, 2)
+	return best
+
+
+## True if nothing solid (trees, rocks, the camp) is on that spot.
+func is_free(at: Vector2) -> bool:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = at
+	query.collision_mask = 1 # world
+	query.collide_with_areas = false
+	return get_world_2d().direct_space_state.intersect_point(query, 1).is_empty()
+
+
+func _view_centre() -> Vector2:
+	var cam := get_viewport().get_camera_2d()
+	return cam.get_screen_center_position() if cam else _player.global_position
+
+
+func _props_near(habitat: StringName, at: Vector2, radius: float) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	var buckets: Dictionary = _index.get(habitat, {})
+	var lo := Vector2i(((at - Vector2(radius, radius)) / BUCKET).floor())
+	var hi := Vector2i(((at + Vector2(radius, radius)) / BUCKET).floor())
+	for by in range(lo.y, hi.y + 1):
+		for bx in range(lo.x, hi.x + 1):
+			var bucket: Array = buckets.get(Vector2i(bx, by), [])
+			for i in range(bucket.size() - 1, -1, -1):
+				var n: Variant = bucket[i]
+				if not is_instance_valid(n):
+					bucket.remove_at(i) # cut down / broken since
+					continue
+				var prop := n as Node2D
+				if prop.is_inside_tree() and not prop.is_queued_for_deletion():
+					out.append(prop)
+	return out
+
+
+func _random_prop(habitat: StringName, at: Vector2, radius: float) -> Node2D:
+	var props := _props_near(habitat, at, radius)
+	props.shuffle()
+	for p in props:
+		if p.global_position.distance_to(at) <= radius:
+			return p
+	return null
+
+
+## Wet soil near the player: a watered farm plot, or (in the rain) any free ground.
+func _wet_spot(centre: Vector2) -> Vector2:
+	var weather := get_tree().get_first_node_in_group(&"weather")
+	var raining := weather != null and weather.has_method(&"is_raining") and bool(weather.call(&"is_raining"))
+	var farm := get_tree().get_first_node_in_group(&"farm_land")
+	if farm and _ground:
+		var wet: Array[Vector2i] = []
+		var plots: Dictionary = farm.get(&"plots")
+		for cell: Vector2i in plots:
+			if raining or plots[cell]["watered"]:
+				wet.append(cell)
+		if not wet.is_empty():
+			var at := _ground.map_to_local(wet[_rng.randi() % wet.size()]) + Vector2(_rng.randf_range(-4, 4), _rng.randf_range(-3, 3))
+			if at.distance_to(centre) <= reach:
+				return at
+	if raining:
+		return centre + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(40.0, 260.0)
+	return Vector2.INF

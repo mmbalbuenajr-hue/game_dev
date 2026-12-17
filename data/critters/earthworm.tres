@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/earthworm/earthworm_frames.tres" id="1_r8jyv"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_ctp1b"]
+
+[resource]
+script = ExtResource("2_ctp1b")
+id = &"earthworm"
+display_name = "Earthworm"
+kind = &"worm"
+frames = ExtResource("1_r8jyv")
+sprite_offset = Vector2(0, -3)
+habitat = &"wet"
+active = Array[StringName]([&"day", &"dusk", &"night"])
+max_near = 4
+move_speed = 3.0
+flee_speed = 0.0
+wander_radius = 8.0
+idle_time = Vector2(1, 3)
+flee_radius = 18.0

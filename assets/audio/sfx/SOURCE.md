@@ -22,6 +22,9 @@ tune the recipes there). Mono 16-bit WAV, 44.1 kHz. No third-party audio.
 | skill_slash | 3 | Wide Slash (right click), played on the hit (data/skills/wide_slash.tres) |
 | skill_thrust | 3 | Piercing Thrust (R), played on the hit (data/skills/piercing_thrust.tres) |
 | potion_drink | 3 | drinking a potion (Q / E; data/potions/) |
+| crow_caw | 3 | a crow cawing now and then (data/critters/crow.tres) |
+| squirrel_chitter | 2 | a startled squirrel (data/critters/squirrel.tres) |
+| wings_flap | 2 | crows taking off (data/critters/crow.tres) |
 
 Each set has a `<set>.tres` AudioStreamRandomizer (made by `tools/build_prototype_scenes.gd`):
 random variation without repeats, pitch spread ×1.12, ±2 dB. Loudness per set: `SOUND_DB` in the

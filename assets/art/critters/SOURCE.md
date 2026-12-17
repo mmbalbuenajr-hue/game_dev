@@ -1,0 +1,28 @@
+# Ambient critters
+
+Cut into `<id>/<anim>.png` strips + `frames.json` by `tools/import_critters.py`; the build turns them
+into `<id>/<id>_frames.tres` and `data/critters/<id>.tres`. Every critter is drawn facing **east** and
+flipped in the game for west. Animations: `idle`, `move`, and `flee` (the crow's flight).
+
+## PixelLab (Pro Flash characters, 32x32, view "low top-down", 2 directions, the forest palette)
+
+Palette: the 32-colour "dark forest dusk" palette in `assets/art/environment/forest/SOURCE.md`.
+Animations: `animate_character` mode `pixminimax`, east only, 8 frames, keep_first_frame false.
+
+| Critter | Character id | Template | Animations (name: clip) |
+|---|---|---|---|
+| Squirrel | 503acb8e-72c5-4e8c-b402-9a2d3e52834e | cat | scurry: move, nibble: idle |
+| Crow | b1de6d63-54bf-4648-8c7f-f54a37073e48 | custom | peck: idle, hop: move, fly: flee |
+| Rabbit | 5f5ff8cb-1506-42a4-b007-325335411b36 | cat | hop: move, sniff: idle |
+
+Captures: `source/squirrel_crow_sheet.png` (40 px cells) and `source/rabbit_sheet.png` (36 px cells)
+are `pixelart_workbench join character:<id>:east:<anim> ... --as rows` previews (18 px label header,
+flat #1f252c background), rows in the order listed in `CAPTURES` in the import script.
+To add an animation: animate the character (east), join the rows again, save the preview over the
+source sheet and add the row to `CAPTURES`.
+
+## Drawn by the import script (too small to generate cleanly)
+
+- earthworm: 12x6, 6-frame inch-along crawl
+- butterfly: 9x7, 4-frame flap, pale (tinted per critter from `tints` in its data)
+- firefly: 7x7 glowing mote (blinks in the game, additive, on the NightFX layer)

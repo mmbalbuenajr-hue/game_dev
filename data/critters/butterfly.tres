@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/butterfly/butterfly_frames.tres" id="1_kgqmm"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_gj664"]
+
+[resource]
+script = ExtResource("2_gj664")
+id = &"butterfly"
+display_name = "Butterfly"
+kind = &"butterfly"
+frames = ExtResource("1_kgqmm")
+sprite_offset = Vector2(0, -2.5)
+habitat = &"plant"
+active = Array[StringName]([&"day"])
+max_near = 6
+group_size = 2
+move_speed = 16.0
+flee_speed = 45.0
+wander_radius = 36.0
+idle_time = Vector2(1, 2.5)
+flee_radius = 24.0
+tints = Array[Color]([Color(0.9098039, 0.8392157, 0.627451, 1), Color(0.84705883, 0.6431373, 0.6039216, 1), Color(0.78431374, 0.7764706, 0.8392157, 1), Color(0.8784314, 0.7254902, 0.41568628, 1)])

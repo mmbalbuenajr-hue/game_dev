@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/squirrel/squirrel_frames.tres" id="1_qki5n"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_2f3ok"]
+
+[resource]
+script = ExtResource("2_2f3ok")
+id = &"squirrel"
+display_name = "Squirrel"
+kind = &"squirrel"
+frames = ExtResource("1_qki5n")
+sprite_offset = Vector2(0, -14)
+habitat = &"tree"
+move_speed = 45.0
+flee_speed = 115.0
+wander_radius = 26.0
+idle_time = Vector2(2, 5)
+flee_radius = 48.0
+flee_sound = &"squirrel_chitter"

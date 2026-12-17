@@ -241,6 +241,34 @@ const POTIONS := [
 	{"id": "potion_stamina", "name": "Stamina Potion", "action": "potion_stamina", "stat": "stamina", "amount": 60.0,
 		"seconds": 0.8, "max_charges": 5, "cooldown": 1.5, "color": Color(0.55, 1.0, 0.45)},
 ]
+## Ambient critters (data/critters/<id>.tres, made once; designer edits kept). Art: assets/art/critters/
+## (tools/import_critters.py: PixelLab captures for squirrel, crow and rabbit; the earthworm,
+## butterfly and firefly drawn there). Behaviour per kind: game/critters/critter.gd.
+const CRITTER_DIR := "res://data/critters/"
+const CRITTER_ART := "res://assets/art/critters/"
+const CRITTERS := [
+	{"id": "squirrel", "name": "Squirrel", "kind": "squirrel", "habitat": "tree", "active": ["day", "dusk"],
+		"max_near": 3, "group_size": 1, "move_speed": 45.0, "flee_speed": 115.0, "wander_radius": 26.0,
+		"idle_time": Vector2(2.0, 5.0), "flee_radius": 48.0, "fps": {"idle": 8.0, "move": 14.0},
+		"flee_sound": "squirrel_chitter"},
+	{"id": "crow", "name": "Crow", "kind": "crow", "habitat": "open", "active": ["day", "dusk"],
+		"max_near": 5, "group_size": 3, "move_speed": 18.0, "flee_speed": 85.0, "wander_radius": 30.0,
+		"idle_time": Vector2(1.5, 4.0), "flee_radius": 56.0, "fps": {"idle": 9.0, "move": 12.0, "flee": 14.0},
+		"idle_sound": "crow_caw", "flee_sound": "wings_flap"},
+	{"id": "rabbit", "name": "Rabbit", "kind": "rabbit", "habitat": "plant", "active": ["day", "dusk"],
+		"max_near": 3, "group_size": 1, "move_speed": 28.0, "flee_speed": 120.0, "wander_radius": 40.0,
+		"idle_time": Vector2(1.5, 4.5), "flee_radius": 64.0, "fps": {"idle": 7.0, "move": 14.0}},
+	{"id": "earthworm", "name": "Earthworm", "kind": "worm", "habitat": "wet", "active": ["day", "dusk", "night"],
+		"max_near": 4, "group_size": 1, "move_speed": 3.0, "flee_speed": 0.0, "wander_radius": 8.0,
+		"idle_time": Vector2(1.0, 3.0), "flee_radius": 18.0, "fps": {"idle": 5.0, "move": 6.0}},
+	{"id": "butterfly", "name": "Butterfly", "kind": "butterfly", "habitat": "plant", "active": ["day"],
+		"max_near": 6, "group_size": 2, "move_speed": 16.0, "flee_speed": 45.0, "wander_radius": 36.0,
+		"idle_time": Vector2(1.0, 2.5), "flee_radius": 24.0, "fps": {"idle": 12.0, "move": 14.0},
+		"tints": [Color("e8d6a0"), Color("d8a49a"), Color("c8c6d6"), Color("e0b96a")]},
+	{"id": "firefly", "name": "Firefly", "kind": "firefly", "habitat": "plant", "active": ["dusk", "night"],
+		"max_near": 14, "group_size": 3, "move_speed": 6.0, "flee_speed": 30.0, "wander_radius": 30.0,
+		"idle_time": Vector2(1.0, 3.0), "flee_radius": 26.0, "fps": {"idle": 1.0, "move": 1.0}, "glow": true},
+]
 ## How many roam the map (in packs of pack size), away from the camp.
 const MONSTER_COUNTS := {"slime": 36, "wolf": 18, "rootling": 24}
 const MONSTER_PACKS := {"slime": 2, "wolf": 3, "rootling": 1}
@@ -282,7 +310,8 @@ const LAYER_SLOTS := ["Legs", "Chest", "Head"]
 const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
-	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3}
+	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
+	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -301,6 +330,7 @@ func _initialize() -> void:
 	_build_paperdoll_layers()
 	_build_sets()
 	_build_monsters()
+	_build_critters()
 	_build_skills()
 	_build_potions()
 	_build_skeleton()
@@ -705,6 +735,68 @@ func _skills() -> Array[SkillData]:
 	return out
 
 
+## Critters: SpriteFrames from assets/art/critters/<id>/ (always rebuilt, saved there); the
+## CritterData .tres is made once (designer edits kept).
+func _build_critters() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CRITTER_DIR))
+	for k: Dictionary in CRITTERS:
+		var id: String = k["id"]
+		var art := CRITTER_ART + id + "/"
+		var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(art + "frames.json"))
+		var cell := Vector2(info["cell"][0], info["cell"][1])
+		var frames := SpriteFrames.new()
+		frames.remove_animation(&"default")
+		var fps: Dictionary = k["fps"]
+		for anim: String in info["anims"]:
+			frames.add_animation(anim)
+			frames.set_animation_speed(anim, float(fps.get(anim, 10.0)))
+			frames.set_animation_loop(anim, true)
+			var tex := load(art + anim + ".png") as Texture2D
+			for i in int(info["anims"][anim]):
+				var at := AtlasTexture.new()
+				at.atlas = tex
+				at.region = Rect2(i * cell.x, 0, cell.x, cell.y)
+				frames.add_frame(anim, at)
+		var frames_path := art + id + "_frames.tres"
+		_save(frames, frames_path)
+		var path := CRITTER_DIR + id + ".tres"
+		if ResourceLoader.exists(path):
+			continue
+		var data := CritterData.new()
+		data.id = StringName(id)
+		data.display_name = k["name"]
+		data.kind = StringName(k["kind"])
+		data.habitat = StringName(k["habitat"])
+		var active: Array[StringName] = []
+		for phase: String in k["active"]:
+			active.append(StringName(phase))
+		data.active = active
+		for field: String in ["max_near", "group_size", "move_speed", "flee_speed", "wander_radius", "idle_time", "flee_radius"]:
+			data.set(field, k[field])
+		if k.has("tints"):
+			var tints: Array[Color] = []
+			tints.assign(k["tints"])
+			data.tints = tints
+		data.glow = bool(k.get("glow", false))
+		data.idle_sound = StringName(k.get("idle_sound", ""))
+		data.flee_sound = StringName(k.get("flee_sound", ""))
+		data.frames = load(frames_path)
+		# Feet on the node: the cell's lowest opaque row ("base") lands on y = 0.
+		data.sprite_offset = Vector2(0, cell.y / 2.0 - float(info["base"]))
+		_save(data, path)
+
+
+func _build_critter_spawner() -> Node2D:
+	var spawner := Node2D.new()
+	spawner.name = "CritterSpawner"
+	spawner.set_script(load("res://game/critters/critter_spawner.gd"))
+	var species: Array[CritterData] = []
+	for k: Dictionary in CRITTERS:
+		species.append(load(CRITTER_DIR + String(k["id"]) + ".tres"))
+	(spawner.get("species") as Array).assign(species)
+	return spawner
+
+
 func _build_monster_spawner() -> Node2D:
 	var spawner := Node2D.new()
 	spawner.name = "MonsterSpawner"
@@ -903,6 +995,11 @@ func _build_prop_scenes() -> Dictionary:
 		var base := Vector2(entry["base"][0], entry["base"][1])
 		var root := Node2D.new()
 		root.name = prop_name.to_pascal_case()
+		# Where critters live: squirrels round trees, rabbits / butterflies / fireflies round plants.
+		if kind == "tree" and prop_name != "dead_trunk_broken":
+			root.set_meta(&"habitat", "tree")
+		elif String(entry["tool"]) == "any" or kind == "ground_cover":
+			root.set_meta(&"habitat", "plant")
 		if String(entry["tool"]) != "":
 			root.set_script(load("res://game/world/harvestable.gd"))
 			# Camp pieces stay put: they shake when hit but can't be taken apart.
@@ -1121,6 +1218,8 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_add(entities, player, root)
 	# Monsters roam the forest away from the camp (spawned at run time into Entities).
 	_add(root, _build_monster_spawner(), root)
+	# Ambient critters round the player (spawned at run time into Entities, fireflies into NightFX).
+	_add(root, _build_critter_spawner(), root)
 	# Chopping, mining and breaking things with tools (game/world/harvesting.gd).
 	var harvesting := Node.new()
 	harvesting.name = "Harvesting"

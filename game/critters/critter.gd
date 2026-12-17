@@ -1,0 +1,305 @@
+class_name Critter
+extends Node2D
+## An ambient critter (see CritterData for each kind's habits). Wanders round where it appeared,
+## idles, and is startled by the player: then it runs, flies, climbs, hides or burrows, and leaves.
+## The CritterSpawner (group critter_spawner) places them near the player and replaces the ones that
+## left; a critter frees itself once gone, far from the player, or out of its hours.
+
+enum State { IDLE, MOVE, FLEE, LEAVE }
+
+signal startled
+
+var data: CritterData
+var state: State = State.IDLE
+## Where it appeared; it wanders round here.
+var home: Vector2
+## How high it flies above its ground spot (butterflies, fireflies, a crow taking off).
+var height: float = 0.0
+
+var _sprite: AnimatedSprite2D
+var _shadow: Sprite2D
+var _player: Node2D
+var _spawner: Node
+var _target: Vector2
+var _timer: float = 0.0
+var _time: float = 0.0
+var _phase: float = 0.0
+var _flee_dir: Vector2 = Vector2.RIGHT
+var _sound_wait: float = 0.0
+var _life: float = INF # seconds before a worm burrows again
+var _rng := RandomNumberGenerator.new()
+
+static var _dot: ImageTexture
+
+
+func _ready() -> void:
+	add_to_group(&"critter")
+	_rng.randomize()
+	_phase = _rng.randf() * TAU
+	home = global_position
+	_player = get_tree().get_first_node_in_group(&"player") as Node2D
+	_spawner = get_tree().get_first_node_in_group(&"critter_spawner")
+	if _dot == null:
+		var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+		_dot = ImageTexture.create_from_image(img)
+	if data.kind in [&"butterfly", &"firefly"]:
+		height = _rng.randf_range(6.0, 14.0)
+		if data.kind == &"butterfly":
+			_shadow = Sprite2D.new()
+			_shadow.texture = _dot
+			_shadow.scale = Vector2(3, 1)
+			_shadow.modulate = Color(0, 0, 0, 0.25)
+			add_child(_shadow)
+	_sprite = AnimatedSprite2D.new()
+	_sprite.sprite_frames = data.frames
+	_sprite.centered = true
+	_sprite.offset = data.sprite_offset
+	if not data.tints.is_empty():
+		_sprite.modulate = data.tints[_rng.randi() % data.tints.size()]
+	if data.glow:
+		var add := CanvasItemMaterial.new()
+		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_sprite.material = add
+	add_child(_sprite)
+	_sprite.flip_h = _rng.randf() < 0.5
+	_sound_wait = _rng.randf_range(4.0, 14.0)
+	if data.kind == &"worm":
+		_sprite.scale.y = 0.0 # crawls up out of the soil
+		create_tween().tween_property(_sprite, ^"scale:y", 1.0, 0.6)
+		_life = _rng.randf_range(10.0, 22.0)
+	else:
+		modulate.a = 0.0 # fades in where it appeared
+		create_tween().tween_property(self, ^"modulate:a", 1.0, 0.5)
+	_idle()
+
+
+func _play(anim: StringName, speed: float = 1.0) -> void:
+	var clip := anim if data.frames.has_animation(anim) else &"idle"
+	if _sprite.animation != clip:
+		_sprite.play(clip)
+		_sprite.frame = _rng.randi() % maxi(data.frames.get_frame_count(clip), 1)
+	_sprite.speed_scale = speed
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Node2D
+		if _player == null:
+			return
+	var to_player := _player.global_position - global_position
+	if to_player.length() > 640.0:
+		queue_free() # the spawner places new ones nearer him
+		return
+	_life -= delta
+	if state != State.LEAVE and state != State.FLEE:
+		if (not _is_out() or _life <= 0.0) and _leave_quietly():
+			return
+		var startle := data.flee_radius
+		if _player.has_method(&"is_sprinting") and (_player.call(&"is_sprinting") or _player.call(&"is_dashing")):
+			startle *= 2.0
+		if to_player.length() < startle:
+			startle_away(_player.global_position)
+	match state:
+		State.IDLE:
+			_timer -= delta
+			_idle_sounds(delta, to_player.length())
+			if _timer <= 0.0:
+				_wander()
+		State.MOVE:
+			_move_toward(_target, data.move_speed, delta)
+			if global_position.distance_to(_target) < 1.5:
+				_idle()
+		State.FLEE:
+			_flee(delta)
+	_update_height(delta)
+
+
+## Out in this part of the day.
+func _is_out() -> bool:
+	return Critter.phase_now(self) in data.active
+
+
+## The day phase (&"day", &"dusk", &"night") from the GameClock autoload (reached by path, so this
+## script also compiles in tools and tests, which load before autoloads).
+static func phase_now(from: Node) -> StringName:
+	var clock := from.get_node_or_null(^"/root/GameClock")
+	return clock.call(&"phase") if clock else &"day"
+
+
+## Leaves the way its kind does when its hours end: butterflies flutter off, fireflies fade, worms
+## burrow; the rest fade where they are. True if it started leaving.
+func _leave_quietly() -> bool:
+	state = State.LEAVE
+	var t := create_tween()
+	if data.kind == &"worm":
+		t.tween_property(_sprite, ^"scale:y", 0.0, 0.6)
+	else:
+		t.tween_property(self, ^"modulate:a", 0.0, 1.2)
+	t.tween_callback(queue_free)
+	return true
+
+
+## Something startled it (the player came close, a crow of its flock took off).
+func startle_away(from: Vector2) -> void:
+	if state == State.FLEE or state == State.LEAVE:
+		return
+	state = State.FLEE
+	_flee_dir = (global_position - from).normalized()
+	if _flee_dir == Vector2.ZERO:
+		_flee_dir = Vector2.RIGHT.rotated(_rng.randf() * TAU)
+	_timer = 0.0
+	startled.emit()
+	if data.flee_sound != &"":
+		_play_sound(data.flee_sound)
+	match data.kind:
+		&"squirrel":
+			_target = _spot(&"tree", 140.0, from)
+			_play(&"flee" if data.frames.has_animation(&"flee") else &"move", 1.4)
+		&"rabbit":
+			_target = _spot(&"plant", 150.0, from)
+			_play(&"move", 1.7)
+		&"crow":
+			_play(&"flee")
+			# the rest of the flock goes too, a moment later
+			for other: Node in get_tree().get_nodes_in_group(&"critter"):
+				var c := other as Critter
+				if c and c != self and c.data == data and c.global_position.distance_to(global_position) < 70.0:
+					get_tree().create_timer(_rng.randf_range(0.05, 0.35)).timeout.connect(func() -> void:
+						if is_instance_valid(c):
+							c.startle_away(from))
+		&"worm":
+			_leave_quietly()
+		_:
+			_play(&"move", 1.6)
+
+
+func _flee(delta: float) -> void:
+	_timer += delta
+	match data.kind:
+		&"squirrel", &"rabbit":
+			if _target == Vector2.INF:
+				_move_toward(global_position + _flee_dir * 40.0, data.flee_speed, delta)
+				if _timer > 1.2:
+					_vanish()
+			else:
+				_move_toward(_target, data.flee_speed, delta)
+				if global_position.distance_to(_target) < 2.0 or _timer > 3.0:
+					if data.kind == &"squirrel":
+						_climb()
+					else:
+						_vanish(true)
+		&"crow":
+			# takes off: away from the player, climbing, then gone
+			global_position += _flee_dir * data.flee_speed * delta
+			height = minf(height + 55.0 * delta, 90.0)
+			_face(_flee_dir.x)
+			if _timer > 1.4:
+				_vanish()
+		_:
+			# butterflies and fireflies flit away a little, then carry on
+			global_position += _flee_dir * data.flee_speed * delta
+			_face(_flee_dir.x)
+			if _timer > 0.8:
+				state = State.IDLE
+				home = global_position
+				_idle()
+
+
+## Runs up the tree trunk (turned upright) and is lost in the leaves.
+func _climb() -> void:
+	state = State.LEAVE
+	_sprite.rotation = deg_to_rad(90.0 if _sprite.flip_h else -90.0)
+	_play(&"move", 1.6)
+	var t := create_tween()
+	t.tween_property(self, ^"position:y", position.y - 34.0, 0.9)
+	t.parallel().tween_property(self, ^"modulate:a", 0.0, 0.35).set_delay(0.55)
+	t.tween_callback(queue_free)
+
+
+## Fades out (into a bush: shrinking into it).
+func _vanish(into_bush: bool = false) -> void:
+	state = State.LEAVE
+	var t := create_tween()
+	t.tween_property(self, ^"modulate:a", 0.0, 0.3)
+	if into_bush:
+		t.parallel().tween_property(_sprite, ^"scale", Vector2(0.6, 0.6), 0.3)
+	t.tween_callback(queue_free)
+
+
+func _idle() -> void:
+	state = State.IDLE
+	_timer = _rng.randf_range(data.idle_time.x, data.idle_time.y)
+	if data.kind in [&"butterfly", &"firefly", &"worm"]:
+		_timer *= 0.3 # always a little on the move
+	_play(&"idle")
+
+
+func _wander() -> void:
+	var reach := data.wander_radius
+	_target = home + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(reach * 0.3, reach)
+	if data.kind in [&"crow", &"rabbit"]:
+		_target = global_position + (_target - global_position).limit_length(18.0) # short hops
+	state = State.MOVE
+	_play(&"move")
+
+
+func _move_toward(to: Vector2, speed: float, delta: float) -> void:
+	var step := to - global_position
+	if data.kind == &"butterfly":
+		step += Vector2(sin(_time * 7.0 + _phase), cos(_time * 5.0 + _phase)) * 6.0 # fluttering
+	elif data.kind == &"firefly":
+		step += Vector2(sin(_time * 1.7 + _phase), cos(_time * 1.3 + _phase)) * 4.0
+	_face(step.x)
+	global_position += step.limit_length(speed * delta)
+
+
+func _face(dx: float) -> void:
+	if absf(dx) > 0.2:
+		_sprite.flip_h = dx < 0.0 # drawn facing east
+
+
+func _update_height(_delta: float) -> void:
+	if data.kind == &"butterfly":
+		height = 10.0 + sin(_time * 3.0 + _phase) * 3.0
+	elif data.kind == &"firefly":
+		height = 12.0 + sin(_time * 0.9 + _phase) * 5.0
+		# blinks: a slow pulse with dark spells
+		var glow := clampf(0.55 + 0.45 * sin(_time * 2.2 + _phase), 0.0, 1.0)
+		if sin(_time * 0.37 + _phase * 2.0) > 0.75:
+			glow *= 0.15
+		_sprite.modulate.a = glow
+	_sprite.position.y = -roundf(height)
+	if _shadow:
+		_shadow.visible = height > 1.0
+
+
+func _idle_sounds(delta: float, player_distance: float) -> void:
+	if data.idle_sound == &"" or player_distance > 260.0:
+		return
+	_sound_wait -= delta
+	if _sound_wait <= 0.0:
+		_sound_wait = _rng.randf_range(7.0, 18.0)
+		_play_sound(data.idle_sound)
+
+
+## A spot of `habitat` within `radius`, away from `from` if it can (the spawner's index); INF if none.
+func _spot(habitat: StringName, radius: float, from: Vector2) -> Vector2:
+	if _spawner and _spawner.has_method(&"refuge"):
+		return _spawner.call(&"refuge", habitat, global_position, radius, from)
+	return Vector2.INF
+
+
+func _play_sound(set_name: StringName) -> void:
+	var path := "res://assets/audio/sfx/%s.tres" % set_name
+	if not ResourceLoader.exists(path):
+		return
+	var p := AudioStreamPlayer2D.new()
+	p.stream = load(path)
+	p.bus = &"SFX"
+	p.max_distance = 360.0
+	p.volume_db = -6.0
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.play()

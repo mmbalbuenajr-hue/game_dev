@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/crow/crow_frames.tres" id="1_0yg51"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_5xh6b"]
+
+[resource]
+script = ExtResource("2_5xh6b")
+id = &"crow"
+display_name = "Crow"
+frames = ExtResource("1_0yg51")
+sprite_offset = Vector2(0, -14)
+max_near = 5
+group_size = 3
+move_speed = 18.0
+flee_speed = 85.0
+wander_radius = 30.0
+flee_radius = 56.0
+idle_sound = &"crow_caw"
+flee_sound = &"wings_flap"

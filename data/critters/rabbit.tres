@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/rabbit/rabbit_frames.tres" id="1_0c2o4"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_8ed6l"]
+
+[resource]
+script = ExtResource("2_8ed6l")
+id = &"rabbit"
+display_name = "Rabbit"
+kind = &"rabbit"
+frames = ExtResource("1_0c2o4")
+sprite_offset = Vector2(0, -12)
+habitat = &"plant"
+move_speed = 28.0
+flee_speed = 120.0
+idle_time = Vector2(1.5, 4.5)
+flee_radius = 64.0
