@@ -222,7 +222,7 @@ const MONSTERS := [
 ## the skill's element. Art: tools/make_skill_art.py; sounds: tools/make_sfx.py.
 const SKILL_DIR := "res://data/skills/"
 const SKILLS := [
-	{"id": "wide_slash", "name": "Wide Slash", "action": "skill_1", "element": "slash", "damage_multiplier": 1.3,
+	{"id": "wide_slash", "name": "Wide Slash", "action": "skill_1", # right click "element": "slash", "damage_multiplier": 1.3,
 		"shape": SkillData.Shape.ARC, "reach": 34.0, "arc": 115.0, "width": 0.0, "stamina_cost": 18.0, "cooldown": 5.0,
 		"speed_scale": 1.15, "lunge": 4.0, "effect_frames": 6, "effect_seconds": 0.28, "effect_origin": Vector2(36, 36),
 		"sound": "skill_slash"},
@@ -230,6 +230,16 @@ const SKILLS := [
 		"shape": SkillData.Shape.LINE, "reach": 62.0, "arc": 0.0, "width": 7.0, "stamina_cost": 22.0, "cooldown": 7.0,
 		"speed_scale": 1.3, "lunge": 14.0, "effect_frames": 6, "effect_seconds": 0.3, "effect_origin": Vector2(4, 12),
 		"sound": "skill_thrust"},
+]
+## Potions beside the orbs (data/potions/<id>.tres, made once; designer edits kept): restore `amount`
+## over `seconds`, `max_charges` drinks, refilled by resting at the bonfire. Flask art:
+## tools/make_skill_art.py (assets/art/ui/potions/).
+const POTION_DIR := "res://data/potions/"
+const POTIONS := [
+	{"id": "potion_health", "name": "Health Potion", "action": "potion_health", "stat": "health", "amount": 40.0,
+		"seconds": 1.2, "max_charges": 5, "cooldown": 1.5, "color": Color(1.0, 0.38, 0.32)},
+	{"id": "potion_stamina", "name": "Stamina Potion", "action": "potion_stamina", "stat": "stamina", "amount": 60.0,
+		"seconds": 0.8, "max_charges": 5, "cooldown": 1.5, "color": Color(0.55, 1.0, 0.45)},
 ]
 ## How many roam the map (in packs of pack size), away from the camp.
 const MONSTER_COUNTS := {"slime": 36, "wolf": 18, "rootling": 24}
@@ -272,7 +282,7 @@ const LAYER_SLOTS := ["Legs", "Chest", "Head"]
 const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
-	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3}
+	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -292,6 +302,7 @@ func _initialize() -> void:
 	_build_sets()
 	_build_monsters()
 	_build_skills()
+	_build_potions()
 	_build_skeleton()
 	var frames := _build_frames()
 	_save(frames, "res://game/player/peasant_frames.tres")
@@ -669,6 +680,24 @@ func _build_skills() -> void:
 		_save(skill, path)
 
 
+## Potions (data/potions/<id>.tres), each made once.
+func _build_potions() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(POTION_DIR))
+	for k: Dictionary in POTIONS:
+		var path := POTION_DIR + String(k["id"]) + ".tres"
+		if ResourceLoader.exists(path):
+			continue
+		var potion := PotionData.new()
+		potion.id = StringName(k["id"])
+		potion.display_name = k["name"]
+		potion.action = StringName(k["action"])
+		potion.stat = StringName(k["stat"])
+		for field: String in ["amount", "seconds", "max_charges", "cooldown", "color"]:
+			potion.set(field, k[field])
+		potion.icon = load("res://assets/art/ui/potions/%s.png" % k["id"])
+		_save(potion, path)
+
+
 func _skills() -> Array[SkillData]:
 	var out: Array[SkillData] = []
 	for k: Dictionary in SKILLS:
@@ -793,6 +822,10 @@ func _build_player(frames: SpriteFrames) -> Node:
 	_add(player, equip, player)
 	player.set("start_kit", load("res://data/player/start_kit.tres"))
 	(player.get("skills") as Array).assign(_skills())
+	var potions: Array[PotionData] = []
+	for k: Dictionary in POTIONS:
+		potions.append(load(POTION_DIR + String(k["id"]) + ".tres") as PotionData)
+	(player.get("potions") as Array).assign(potions)
 
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(10, 5)
@@ -1796,7 +1829,26 @@ func _build_hud() -> CanvasLayer:
 	hotbar.name = "Hotbar"
 	hotbar.set_script(load("res://game/ui/hotbar.gd"))
 	bottom.add_child(hotbar)
-	# Skill wheel, lower right: attack in the middle, dash lowest, skills (E, R) around it.
+	# Potions beside the orbs: health (Q) up-left of the health orb, stamina (E) up-right of the stamina
+	# orb; positions from the bottom centre of the screen.
+	for flask: Array in [["HealthPotion", 0, false, Vector2(-220, -83)], ["StaminaPotion", 1, true, Vector2(166, -83)]]:
+		var slot := Control.new()
+		slot.name = flask[0]
+		slot.theme = theme
+		slot.set_script(load("res://game/ui/potion_slot.gd"))
+		slot.set("index", flask[1])
+		slot.set("text_right", flask[2])
+		var at: Vector2 = flask[3]
+		slot.anchor_left = 0.5
+		slot.anchor_right = 0.5
+		slot.anchor_top = 1.0
+		slot.anchor_bottom = 1.0
+		slot.offset_left = at.x
+		slot.offset_top = at.y
+		slot.offset_right = at.x + 54
+		slot.offset_bottom = at.y + 40
+		layer.add_child(slot)
+	# Skill wheel, lower right: attack in the middle, dash lowest, skills (right click, R) around it.
 	var corner := MarginContainer.new()
 	corner.name = "BottomRight"
 	corner.theme = theme

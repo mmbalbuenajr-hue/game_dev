@@ -44,8 +44,10 @@ func _init() -> void:
 		ProjectSettings.clear("input/dodge") # renamed to "dash"
 	_action("dash", [KEY_SPACE]) # quick burst in the moving (or facing) direction
 	_action("sprint", [KEY_SHIFT]) # hold to run, drains stamina
-	_action("interact", [KEY_F]) # pick up, harvest, open the workbench (E is the first skill)
-	_action("skill_1", [KEY_E]) # skill wheel: Wide Slash
+	_action("interact", [KEY_F]) # pick up, harvest, open the workbench (E is the stamina potion)
+	_action("skill_1", [], [MOUSE_BUTTON_RIGHT]) # skill wheel: Wide Slash
+	_action("potion_health", [KEY_Q]) # drink a health potion
+	_action("potion_stamina", [KEY_E]) # drink a stamina potion
 	_action("skill_2", [KEY_R]) # skill wheel: Piercing Thrust
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])

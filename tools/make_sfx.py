@@ -299,6 +299,27 @@ def skill_thrust(seed: int) -> np.ndarray:
     return finish(rush * 0.8 + tip * 0.35 + click * 0.5, 0.6)
 
 
+def potion_drink(seed: int) -> np.ndarray:
+    """A cork pop, then a few gulps (low, bubbly thumps) and a little glassy clink."""
+    rng = np.random.default_rng(seed)
+    dur = 0.75
+    t = t_axis(dur)
+    x = np.zeros_like(t)
+    n = int(0.03 * RATE)
+    tt = np.arange(n) / RATE
+    pop = np.sin(2 * np.pi * (rng.uniform(500, 650) + 900 * np.exp(-tt / 0.006)) * tt) * np.exp(-tt / 0.008)
+    place(x, pop * 0.8, 0.0)
+    for k in range(3):  # gulps: a falling low tone with a bubbly burst
+        m = int(0.09 * RATE)
+        tg = np.arange(m) / RATE
+        f = rng.uniform(140, 190) * (1.0 + 0.6 * np.exp(-tg / 0.02))
+        gulp = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.sin(np.pi * np.clip(tg / 0.09, 0, 1)) ** 2
+        bubble = lowpass(rng.normal(0, 1, m), 900) * np.exp(-tg / 0.02) * 0.6
+        place(x, (gulp + bubble) * rng.uniform(0.6, 0.8), 0.12 + k * rng.uniform(0.16, 0.19))
+    clink = ring(rng, t, (rng.uniform(2600, 2900), rng.uniform(4300, 4700)), (0.02, 0.06)) * 0.12
+    return finish(x + clink, 0.6)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -316,6 +337,7 @@ SETS = {
     "dash_whoosh": (dash_whoosh, 3),
     "skill_slash": (skill_slash, 3),
     "skill_thrust": (skill_thrust, 3),
+    "potion_drink": (potion_drink, 3),
 }
 
 

@@ -975,18 +975,20 @@ func _sprint_dash_checks() -> void:
 	player.stamina = player.max_stamina
 
 
-## Skill wheel: E = Wide Slash (a wide arc, slash), R = Piercing Thrust (a long line, pierce); both
-## swing the item in hand, cost stamina and go on cooldown. F picks up / interacts now.
+## Skill wheel: right click = Wide Slash (a wide arc, slash), R = Piercing Thrust (a long line, pierce);
+## both swing the item in hand, cost stamina and go on cooldown. F picks up / interacts. Q / E drink the
+## health / stamina potions (charges, refilled at the bonfire).
 func _skill_checks() -> void:
 	_release_all()
-	_check(_has_key(&"skill_1", KEY_E) and _has_key(&"skill_2", KEY_R) and _has_key(&"interact", KEY_F)
-		and not _has_key(&"interact", KEY_E), "E and R use the skills; F interacts")
+	_check(_has_mouse(&"skill_1", MOUSE_BUTTON_RIGHT) and _has_key(&"skill_2", KEY_R) and _has_key(&"interact", KEY_F)
+		and _has_key(&"potion_health", KEY_Q) and _has_key(&"potion_stamina", KEY_E) and not _has_key(&"skill_1", KEY_E),
+		"right click and R use the skills, Q and E drink potions, F interacts")
 	_check(player.skills.size() == 2 and player.skills[0].id == &"wide_slash" and player.skills[1].id == &"piercing_thrust"
 		and player.skills[0].action == &"skill_1" and player.skills[1].action == &"skill_2",
-		"the player has Wide Slash (E) and Piercing Thrust (R)")
+		"the player has Wide Slash (right click) and Piercing Thrust (R)")
 	var wheel := main.find_child("SkillWheel", true, false) as SkillWheel
-	_check(wheel != null and wheel.buttons() == 3 and wheel.key_label(0) == "SPC" and wheel.key_label(1) == "E"
-		and wheel.key_label(2) == "R" and wheel.key_label(-1) == "LMB", "the skill wheel shows attack, dash, E and R")
+	_check(wheel != null and wheel.buttons() == 3 and wheel.key_label(0) == "SPC" and wheel.key_label(1) == "RMB"
+		and wheel.key_label(2) == "R" and wheel.key_label(-1) == "LMB", "the skill wheel shows attack, dash, RMB and R")
 	var hud_rect := wheel.get_global_rect() if wheel else Rect2()
 	_check(hud_rect.end.x <= 640.0 and hud_rect.end.y <= 360.0 and hud_rect.position.x > 500.0,
 		"the wheel sits in the lower right (%s)" % hud_rect)
@@ -1010,7 +1012,7 @@ func _skill_checks() -> void:
 	var hp := side.health
 	var expected := side.damage_from(club.base_damage * player.skills[0].damage_multiplier, &"slash") \
 		* (1.0 + player.damage_per_offense * player.equipment.total(&"offense"))
-	_check(player.use_skill(0, start + Vector2(60, -6)), "E starts Wide Slash")
+	_check(player.use_skill(0, start + Vector2(60, -6)), "right click starts Wide Slash")
 	_check(String(player.sprite.animation).begins_with("attack_strike_"), "with the strike animation (%s)" % player.sprite.animation)
 	_check(is_equal_approx(player.stamina, player.max_stamina - player.skills[0].stamina_cost), "it costs stamina")
 	_check(not player.use_skill(0), "not again while swinging / cooling down")
@@ -1054,6 +1056,61 @@ func _skill_checks() -> void:
 	await create_timer(0.3).timeout
 	_check(not player.can_afford_skill(0) and not player.use_skill(0), "no skill without the stamina")
 	player.stamina = player.max_stamina
+	await _potion_checks(start)
+
+
+func _potion_checks(away: Vector2) -> void:
+	_check(player.potions.size() == 2 and player.potions[0].stat == &"health" and player.potions[1].stat == &"stamina"
+		and player.potions[0].action == &"potion_health" and player.potions[1].action == &"potion_stamina",
+		"a health potion (Q) and a stamina potion (E)")
+	var hp_slot := main.find_child("HealthPotion", true, false) as PotionSlot
+	var st_slot := main.find_child("StaminaPotion", true, false) as PotionSlot
+	_check(hp_slot != null and st_slot != null and hp_slot.potion() == player.potions[0] and st_slot.potion() == player.potions[1],
+		"their buttons are on the HUD")
+	if hp_slot and st_slot:
+		var bar := (main.find_child("Hotbar", true, false) as Control).get_global_rect()
+		_check(hp_slot.get_global_rect().get_center().x < bar.position.x + 60.0 and st_slot.get_global_rect().get_center().x > bar.end.x - 60.0,
+			"health potion by the health orb (left), stamina potion by the stamina orb (right)")
+	player.global_position = away # far from the bonfire, which refills them
+	player.reset_physics_interpolation()
+	await create_timer(0.6).timeout
+	player.refill_potions()
+	var full := player.potions[0].max_charges
+	_check(player.potion_charges(0) == full and player.potion_charges(1) == player.potions[1].max_charges, "flasks start full")
+	player.heal(999.0)
+	_check(not player.drink_potion(0), "no drinking a health potion at full health")
+	player.take_damage(50.0)
+	var hp := player.health
+	_check(player.drink_potion(0), "Q drinks a health potion")
+	_check(player.potion_charges(0) == full - 1, "using one charge (%d/%d)" % [player.potion_charges(0), full])
+	_check(not player.drink_potion(0), "not again during its cooldown")
+	await create_timer(player.potions[0].seconds + 0.3).timeout
+	_check(player.health >= minf(hp + player.potions[0].amount - 0.5, player.max_health),
+		"it heals %.0f over %.1f s (%.0f -> %.0f)" % [player.potions[0].amount, player.potions[0].seconds, hp, player.health])
+	player.stamina = 10.0
+	_check(player.drink_potion(1), "E drinks a stamina potion")
+	await create_timer(player.potions[1].seconds + 0.2).timeout
+	_check(player.stamina >= 10.0 + player.potions[1].amount - 1.0, "it restores stamina (%.0f)" % player.stamina)
+	for i in full:
+		await create_timer(player.potions[0].cooldown + 0.05).timeout
+		player.take_damage(5.0)
+		player.drink_potion(0)
+	_check(player.potion_charges(0) == 0 and not player.drink_potion(0), "an empty flask can't be drunk")
+	var fire := get_first_node_in_group(&"rest_point") as Node2D
+	player.global_position = fire.global_position + Vector2(0, 24)
+	player.reset_physics_interpolation()
+	await create_timer(0.7).timeout
+	_check(player.potion_charges(0) == full and player.potion_charges(1) == player.potions[1].max_charges,
+		"resting at the bonfire refills the flasks")
+	player.heal(999.0)
+	player.stamina = player.max_stamina
+
+
+func _has_mouse(action: StringName, button: MouseButton) -> bool:
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == button:
+			return true
+	return false
 
 
 func _has_key(action: StringName, key: Key) -> bool:

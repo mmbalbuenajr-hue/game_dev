@@ -7,7 +7,8 @@ extends CharacterBody2D
 ## toward the mouse, and hold the button to keep working. While a tool is out, the weapons are put away.
 ## Seeds and the bucket are used on the tile in front of him (the neighbour tile toward the mouse):
 ## every node in group "item_use_handler" (FarmLand) is asked to handle_item_use(slot, at); F
-## (interact) asks them to interact(at) (harvesting a grown crop). E and R use the skills (skills).
+## (interact) asks them to interact(at) (harvesting a grown crop). Right click and R use the skills
+## (skills); Q and E drink the potions (potions), refilled at the bonfire.
 
 ## Emitted on the frame a tool hits (chop lands, spade goes in): the item and the centre of the
 ## tile in front of him.
@@ -28,6 +29,10 @@ signal struck(hits: int)
 signal dashed(direction: Vector2)
 ## A skill (index in `skills`) was used.
 signal skill_used(index: int)
+## A potion (index in `potions`) was drunk.
+signal potion_drunk(index: int)
+## Potion charges changed (drunk, or refilled at the bonfire: refilled = true).
+signal potions_changed(refilled: bool)
 
 ## Tile size, for aiming at the tile in front.
 const TILE := 16
@@ -59,6 +64,9 @@ const FACINGS: Array[StringName] = [
 @export_group("Skills")
 ## Combat skills on the skill wheel, each used with its action (Wide Slash on E, Piercing Thrust on R).
 @export var skills: Array[SkillData] = []
+@export_group("Potions")
+## Flasks beside the orbs: the health potion (Q) and the stamina potion (E). Refilled at the bonfire.
+@export var potions: Array[PotionData] = []
 @export_group("Camera")
 ## How quickly the camera catches up with him (higher = tighter).
 @export var camera_follow_speed: float = 8.0
@@ -140,6 +148,10 @@ var _dust_step: float = 0.0
 var _skill: SkillData = null # the skill being swung (with _using)
 var _skill_aim: Vector2 = Vector2.RIGHT
 var _skill_cooldowns: Dictionary = {} # skill index -> seconds left
+var _potion_charges: Dictionary = {} # potion index -> drinks left
+var _potion_cooldowns: Dictionary = {} # potion index -> seconds left
+var _restoring: Array[Dictionary] = [] # {stat, per_second, left}: potions still working
+var _rest_check: float = 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
@@ -174,6 +186,8 @@ func _ready() -> void:
 				inventory.put(at, start_kit.items[i], n)
 			else:
 				inventory.add(start_kit.items[i], n)
+	for i in potions.size():
+		_potion_charges[i] = potions[i].max_charges if potions[i] else 0
 	_refresh_held()
 	reset_idle_timer()
 
@@ -192,6 +206,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		rig.show_skeleton = not rig.show_skeleton
 	elif event.is_action_pressed(&"attack"):
 		if use_held_item():
+			get_viewport().set_input_as_handled()
+	elif _potion_index_for(event) >= 0:
+		if drink_potion(_potion_index_for(event)):
 			get_viewport().set_input_as_handled()
 	elif _skill_index_for(event) >= 0:
 		if use_skill(_skill_index_for(event)):
@@ -224,6 +241,111 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	reset_idle_timer()
 	sprite.play(anim)
 	return true
+
+
+func _potion_index_for(event: InputEvent) -> int:
+	for i in potions.size():
+		if potions[i] and potions[i].action != &"" and event.is_action_pressed(potions[i].action):
+			return i
+	return -1
+
+
+## Drinks potion `index`: one charge, then it restores its vital over its seconds (sparkles, a gulp).
+## Not with no charges left, on its cooldown, knocked out, or when that vital is already full.
+func drink_potion(index: int) -> bool:
+	if index < 0 or index >= potions.size() or potions[index] == null or _knocked_out > 0.0:
+		return false
+	var potion := potions[index]
+	if potion_charges(index) <= 0 or potion_cooldown_left(index) > 0.0 or _vital_full(potion.stat):
+		return false
+	_potion_charges[index] = potion_charges(index) - 1
+	_potion_cooldowns[index] = potion.cooldown
+	if potion.seconds <= 0.0:
+		_restore(potion.stat, potion.amount)
+	else:
+		_restoring.append({"stat": potion.stat, "per_second": potion.amount / potion.seconds, "left": potion.seconds})
+	_sparkle(potion.color)
+	if potion.sound != &"":
+		_play_sound(potion.sound)
+	potion_drunk.emit(index)
+	potions_changed.emit(false)
+	return true
+
+
+func potion_charges(index: int) -> int:
+	return int(_potion_charges.get(index, 0))
+
+
+func potion_cooldown_left(index: int) -> float:
+	return float(_potion_cooldowns.get(index, 0.0))
+
+
+## Fills every flask back up (resting at the bonfire, waking at camp).
+func refill_potions() -> void:
+	var changed := false
+	for i in potions.size():
+		if potions[i] and potion_charges(i) < potions[i].max_charges:
+			_potion_charges[i] = potions[i].max_charges
+			changed = true
+	if changed:
+		potions_changed.emit(true)
+
+
+func _vital_full(stat: StringName) -> bool:
+	return health >= max_health if stat == &"health" else stamina >= max_stamina
+
+
+func _restore(stat: StringName, amount: float) -> void:
+	if stat == &"health":
+		heal(amount)
+	else:
+		stamina = minf(stamina + amount, max_stamina)
+		vitals_changed.emit()
+
+
+## Potions still working, potion cooldowns, and refilling by the bonfire.
+func _update_potions(delta: float) -> void:
+	for i: int in _potion_cooldowns.keys():
+		_potion_cooldowns[i] = maxf(float(_potion_cooldowns[i]) - delta, 0.0)
+	for r in _restoring:
+		var step := minf(delta, float(r["left"]))
+		_restore(r["stat"], float(r["per_second"]) * step)
+		r["left"] = float(r["left"]) - step
+	_restoring = _restoring.filter(func(r: Dictionary) -> bool: return float(r["left"]) > 0.0)
+	_rest_check -= delta
+	if _rest_check <= 0.0:
+		_rest_check = 0.5
+		for node: Node in get_tree().get_nodes_in_group(&"rest_point"):
+			var fire := node as Node2D
+			if fire and fire.global_position.distance_to(global_position) <= float(fire.get(&"rest_radius")):
+				refill_potions()
+				break
+
+
+## Coloured motes rising around him (a potion working).
+func _sparkle(color: Color) -> void:
+	var p := CPUParticles2D.new()
+	p.position = Vector2(0, -10)
+	p.one_shot = true
+	p.explosiveness = 0.2
+	p.amount = 14
+	p.lifetime = 0.9
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(7, 8)
+	p.direction = Vector2.UP
+	p.spread = 15.0
+	p.initial_velocity_min = 10.0
+	p.initial_velocity_max = 22.0
+	p.gravity = Vector2.ZERO
+	p.color = color
+	var fade := Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	p.z_index = 1
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.emitting = true
 
 
 func _skill_index_for(event: InputEvent) -> int:
@@ -387,6 +509,8 @@ func _wake_at_camp() -> void:
 	health = max_health
 	stamina = max_stamina
 	_invulnerable = 2.0
+	_restoring.clear()
+	refill_potions()
 	snap_camera()
 	modulate = Color.WHITE
 	sprite.play(StringName("idle_" + facing))
@@ -582,6 +706,7 @@ func _physics_process(delta: float) -> void:
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
 	for i: int in _skill_cooldowns.keys():
 		_skill_cooldowns[i] = maxf(float(_skill_cooldowns[i]) - delta, 0.0)
+	_update_potions(delta)
 	if Input.is_action_just_pressed(&"dash"):
 		dash(input)
 

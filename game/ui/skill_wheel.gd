@@ -14,14 +14,12 @@ const SMALL := 30
 const BIG_INNER := 14
 const SMALL_INNER := 9
 ## Small buttons around the big one: distance between centres and angles (degrees, 0 = right,
-## clockwise since y is down), lowest first: Dash, then each skill.
+## clockwise since y is down), lowest first: Dash, then each skill (Wide Slash on right click, Piercing
+## Thrust on R).
 const RING := 38.0
 const ANGLES := [155.0, 210.0, 265.0, 320.0]
 const NAME_SECONDS := 1.5
 const TEXT := Color("e8dcc0")
-const KEY := Color("c9a35e")
-const SHADE := Color(0.0, 0.0, 0.0, 0.7)
-const SWEEP := Color(0.93, 0.8, 0.5, 0.75) # the bright edge of the cooldown sweep
 const TIRED := Color(1.0, 0.45, 0.4, 0.55)
 
 var _player: Player
@@ -30,7 +28,6 @@ var _font: Font
 var _hover: int = -2 # -1 = the big button, 0 = dash, 1.. = skills; -2 = none
 var _ready_flash: Array[float] = [] # per small button, seconds of the "ready" glow left
 var _was_cooling: Array[bool] = []
-var _pie: Array = [] # per pixel of a small button's inside: [Vector2i offset, clockwise angle 0..1]
 
 
 func _ready() -> void:
@@ -39,11 +36,6 @@ func _ready() -> void:
 	custom_minimum_size = WHEEL
 	size = WHEEL
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	for y in SMALL:
-		for x in SMALL:
-			var d := Vector2(x + 0.5, y + 0.5) - Vector2(SMALL, SMALL) / 2.0
-			if d.length() < SMALL_INNER - 0.5:
-				_pie.append([Vector2i(x, y), fposmod(atan2(d.x, -d.y), TAU) / TAU])
 	_bind.call_deferred()
 
 
@@ -109,11 +101,7 @@ func key_label(i: int) -> String:
 	if i == -1:
 		return "LMB"
 	var action := &"dash" if i == 0 else (_player.skills[i - 1].action if _player and _player.skills[i - 1] else &"")
-	for ev: InputEvent in (InputMap.action_get_events(action) if InputMap.has_action(action) else []):
-		if ev is InputEventKey:
-			var code := (ev as InputEventKey).physical_keycode
-			return "SPC" if code == KEY_SPACE else OS.get_keycode_string(code).to_upper()
-	return ""
+	return RoundButton.key_label(action)
 
 
 func _process(delta: float) -> void:
@@ -176,16 +164,7 @@ func _draw() -> void:
 			draw_texture(icon, r.position + Vector2(7, 7), Color.WHITE if afford else TIRED)
 		var cd := cooldown(i)
 		if cd.x > 0.0 and cd.y > 0.0:
-			var left := clampf(cd.x / cd.y, 0.0, 1.0)
-			var edge := 1.0 - left
-			for p: Array in _pie:
-				var a := float(p[1])
-				if a >= edge:
-					draw_rect(Rect2(r.position + Vector2(p[0]), Vector2.ONE), SHADE)
-				var off: Vector2i = p[0]
-				var d := Vector2(off) + Vector2(0.5, 0.5) - Vector2(SMALL, SMALL) / 2.0
-				if absf(a - edge) * TAU * d.length() < 0.6: # the line from the centre at the sweep's angle
-					draw_rect(Rect2(r.position + Vector2(off), Vector2.ONE), SWEEP)
+			RoundButton.cooldown_sweep(self, r.position, SMALL, SMALL_INNER, cd.x / cd.y)
 			if cd.x >= 0.95:
 				_centred(r.get_center() + Vector2(0, 3), str(ceili(cd.x)), TEXT)
 		if _ready_flash[i] > 0.0:
@@ -202,17 +181,10 @@ func _draw() -> void:
 
 ## A small dark key plate centred on x at `at`.
 func _badge(at: Vector2, text: String) -> void:
-	if text.is_empty():
-		return
 	var w := ceilf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x)
-	var plate := Rect2(Vector2(roundf(at.x - w / 2.0) - 2, at.y), Vector2(w + 4, 8))
-	draw_rect(plate, Color("0a0908"))
-	draw_rect(plate.grow(-1), Color("1d1915"))
-	draw_string(_font, plate.position + Vector2(2, 7), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, KEY)
+	RoundButton.badge(self, _font, Vector2(roundf(at.x - w / 2.0) - 2, at.y), text)
 
 
 func _centred(at: Vector2, text: String, color: Color) -> void:
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	var pos := Vector2(roundf(at.x - w / 2.0), at.y)
-	draw_string_outline(_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0, 0, 0, 0.9))
-	draw_string(_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
+	RoundButton.text(self, _font, Vector2(roundf(at.x - w / 2.0), at.y), text, color)

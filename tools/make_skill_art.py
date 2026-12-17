@@ -7,6 +7,8 @@ assets/art/ui/skills/
 assets/art/fx/skills/
 - wide_slash.png       6 frames of 72x72: a crescent sweeping around him (centre at 36,36, aimed right)
 - piercing_thrust.png  6 frames of 84x24: a lance of light shooting ahead (starts at 4,12, aimed right)
+assets/art/ui/potions/
+- potion_health.png, potion_stamina.png   16x16 flasks for the potion buttons beside the orbs
 
 Same iron / brass as the HUD bar (tools/make_hud_art.py), lit from the top-left. The effects are
 drawn on black-free transparency and shown with additive blending in the game.
@@ -179,6 +181,43 @@ def icon_piercing_thrust() -> Image.Image:
     return cv.image()
 
 
+POTION_LIQUIDS = {
+    "health": [c("4a0707"), c("8e1515"), c("c02a22"), c("ee5a40")],
+    "stamina": [c("12401a"), c("23692a"), c("3f9a3a"), c("8fd679")],
+}
+GLASS = [c("3b4a52"), c("6e8790"), c("b9ced2")]
+CORK = [c("4a2e17"), c("7a5230"), c("a87a4c")]
+
+
+def potion(kind: str) -> Image.Image:
+    """A round-bellied flask with a cork, filled with the vital's colour, lit from the top-left."""
+    liquid = POTION_LIQUIDS[kind]
+    cv = Canvas()
+    cx, cy, r = 7.5, 10.0, 5.2
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            d = hypot(dx, dy)
+            if d <= r:
+                if d > r - 0.9:
+                    cv.px[(x, y)] = GLASS[0] if dx + dy > 0 else GLASS[1]  # the glass wall
+                elif y >= cy - 2:
+                    t = 0.55 - 0.4 * (dy / r) - 0.25 * (dx / r)  # liquid: lighter top-left
+                    cv.px[(x, y)] = ramp(liquid, t)
+                else:
+                    cv.px[(x, y)] = c("1a2226")  # the empty top of the flask
+    for y in range(2, 6):  # neck
+        for x in (6, 7, 8, 9):
+            cv.px[(x, y)] = GLASS[1] if x in (6, 9) else c("1a2226")
+    for x in (6, 7, 8, 9):  # cork
+        cv.px[(x, 1)] = CORK[2] if x < 8 else CORK[1]
+        cv.px[(x, 2)] = CORK[1] if x < 8 else CORK[0]
+    for p in ((5, 8), (4, 9), (4, 10)):  # highlight on the glass
+        cv.px[p] = GLASS[2]
+    cv.px[(9, 9)] = liquid[3]  # a bubble
+    return cv.image()
+
+
 # ---------------------------------------------------------------- hit effects
 
 def put(px, w: int, h: int, x: int, y: int, col: tuple, alpha: float) -> None:
@@ -268,6 +307,9 @@ def piercing_thrust() -> Image.Image:
 def main() -> None:
     UI.mkdir(parents=True, exist_ok=True)
     FX.mkdir(parents=True, exist_ok=True)
+    (ROOT / "assets/art/ui/potions").mkdir(parents=True, exist_ok=True)
+    for kind in POTION_LIQUIDS:
+        potion(kind).save(ROOT / f"assets/art/ui/potions/potion_{kind}.png")
     socket(14, 3.4).save(UI / "socket_big.png")
     socket(9, 2.4).save(UI / "socket_small.png")
     icon_dash().save(UI / "icon_dash.png")
@@ -275,7 +317,7 @@ def main() -> None:
     icon_piercing_thrust().save(UI / "icon_piercing_thrust.png")
     wide_slash().save(FX / "wide_slash.png")
     piercing_thrust().save(FX / "piercing_thrust.png")
-    for p in sorted(UI.glob("*.png")) + sorted(FX.glob("*.png")):
+    for p in sorted(UI.glob("*.png")) + sorted(FX.glob("*.png")) + sorted((ROOT / "assets/art/ui/potions").glob("*.png")):
         print(p.relative_to(ROOT), Image.open(p).size)
 
 

@@ -1,40 +1,41 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/main/main.gd" id="1_6q5ef"]
-[ext_resource type="PackedScene" path="res://game/world/test_map.tscn" id="2_8uf10"]
-[ext_resource type="Script" path="res://game/world/test_map.gd" id="3_3uspg"]
-[ext_resource type="FontFile" path="res://assets/fonts/silkscreen.woff2" id="4_w52mn"]
-[ext_resource type="Script" path="res://game/ui/hud_clock.gd" id="5_qfxf6"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/icon_sun.png" id="6_uyy1o"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/icon_moon.png" id="7_e46pp"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/icon_horizon.png" id="8_m5ywm"]
-[ext_resource type="Script" path="res://game/ui/hotbar.gd" id="9_fcuso"]
-[ext_resource type="Script" path="res://game/ui/skill_wheel.gd" id="10_0sbp2"]
-[ext_resource type="Script" path="res://game/ui/character_panel.gd" id="11_p63cf"]
-[ext_resource type="Script" path="res://game/ui/minimap.gd" id="12_jvcmg"]
-[ext_resource type="Script" path="res://game/ui/bag_panel.gd" id="13_e8msk"]
-[ext_resource type="Script" path="res://game/ui/world_map.gd" id="14_25ivp"]
-[ext_resource type="Script" path="res://game/ui/crafting_panel.gd" id="15_kxcex"]
-[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="16_873xb"]
-[ext_resource type="Resource" path="res://data/recipes/gel_hood.tres" id="17_11etk"]
-[ext_resource type="Resource" path="res://data/recipes/gel_armor.tres" id="18_tm1wi"]
-[ext_resource type="Resource" path="res://data/recipes/gel_leggings.tres" id="19_ip5y8"]
-[ext_resource type="Resource" path="res://data/recipes/wolfpelt_hood.tres" id="20_fjw5i"]
-[ext_resource type="Resource" path="res://data/recipes/wolfpelt_armor.tres" id="21_mfvav"]
-[ext_resource type="Resource" path="res://data/recipes/wolfpelt_leggings.tres" id="22_xeauh"]
-[ext_resource type="Resource" path="res://data/recipes/bark_helm.tres" id="23_h270u"]
-[ext_resource type="Resource" path="res://data/recipes/barkplate.tres" id="24_w0qoj"]
-[ext_resource type="Resource" path="res://data/recipes/bark_greaves.tres" id="25_0myvo"]
-[ext_resource type="Script" path="res://game/ui/settings_menu.gd" id="26_yvrhf"]
-[ext_resource type="Script" path="res://game/audio/music.gd" id="27_bf8pb"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/forest_day.ogg" id="28_7qal7"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/forest_night.ogg" id="29_aa2ef"]
+[ext_resource type="Script" path="res://game/main/main.gd" id="1_8uf10"]
+[ext_resource type="PackedScene" path="res://game/world/test_map.tscn" id="2_3uspg"]
+[ext_resource type="Script" path="res://game/world/test_map.gd" id="3_w52mn"]
+[ext_resource type="FontFile" path="res://assets/fonts/silkscreen.woff2" id="4_qfxf6"]
+[ext_resource type="Script" path="res://game/ui/hud_clock.gd" id="5_uyy1o"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icon_sun.png" id="6_e46pp"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icon_moon.png" id="7_m5ywm"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icon_horizon.png" id="8_fcuso"]
+[ext_resource type="Script" path="res://game/ui/hotbar.gd" id="9_0sbp2"]
+[ext_resource type="Script" path="res://game/ui/potion_slot.gd" id="10_p63cf"]
+[ext_resource type="Script" path="res://game/ui/skill_wheel.gd" id="11_jvcmg"]
+[ext_resource type="Script" path="res://game/ui/character_panel.gd" id="12_e8msk"]
+[ext_resource type="Script" path="res://game/ui/minimap.gd" id="13_25ivp"]
+[ext_resource type="Script" path="res://game/ui/bag_panel.gd" id="14_kxcex"]
+[ext_resource type="Script" path="res://game/ui/world_map.gd" id="15_873xb"]
+[ext_resource type="Script" path="res://game/ui/crafting_panel.gd" id="16_11etk"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="17_tm1wi"]
+[ext_resource type="Resource" path="res://data/recipes/gel_hood.tres" id="18_ip5y8"]
+[ext_resource type="Resource" path="res://data/recipes/gel_armor.tres" id="19_fjw5i"]
+[ext_resource type="Resource" path="res://data/recipes/gel_leggings.tres" id="20_mfvav"]
+[ext_resource type="Resource" path="res://data/recipes/wolfpelt_hood.tres" id="21_xeauh"]
+[ext_resource type="Resource" path="res://data/recipes/wolfpelt_armor.tres" id="22_h270u"]
+[ext_resource type="Resource" path="res://data/recipes/wolfpelt_leggings.tres" id="23_w0qoj"]
+[ext_resource type="Resource" path="res://data/recipes/bark_helm.tres" id="24_0myvo"]
+[ext_resource type="Resource" path="res://data/recipes/barkplate.tres" id="25_yvrhf"]
+[ext_resource type="Resource" path="res://data/recipes/bark_greaves.tres" id="26_bf8pb"]
+[ext_resource type="Script" path="res://game/ui/settings_menu.gd" id="27_7qal7"]
+[ext_resource type="Script" path="res://game/audio/music.gd" id="28_aa2ef"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/forest_day.ogg" id="29_8qr63"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/forest_night.ogg" id="30_jvl6a"]
 
-[sub_resource type="Theme" id="Theme_8qr63"]
-default_font = ExtResource("4_w52mn")
+[sub_resource type="Theme" id="Theme_irmnb"]
+default_font = ExtResource("4_qfxf6")
 default_font_size = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jvl6a"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mlfyf"]
 content_margin_left = 3.0
 content_margin_top = 3.0
 content_margin_right = 6.0
@@ -47,41 +48,41 @@ border_width_bottom = 1
 border_color = Color(0.33333334, 0.29803923, 0.21960784, 1)
 anti_aliasing = false
 
-[node name="Main" type="Node2D" unique_id=22417810]
+[node name="Main" type="Node2D" unique_id=476501054]
 physics_interpolation_mode = 2
-script = ExtResource("1_6q5ef")
+script = ExtResource("1_8uf10")
 
-[node name="TestMap" type="Node2D" parent="." unique_id=2016661650 instance=ExtResource("2_8uf10")]
-script = ExtResource("3_3uspg")
+[node name="TestMap" type="Node2D" parent="." unique_id=1974351468 instance=ExtResource("2_3uspg")]
+script = ExtResource("3_w52mn")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1599400222]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=738780431]
 layer = 10
 
-[node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=1215342423]
+[node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=130865519]
 mouse_filter = 2
-theme = SubResource("Theme_8qr63")
+theme = SubResource("Theme_irmnb")
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 
-[node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=264220667]
+[node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=1858810690]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_jvl6a")
-script = ExtResource("5_qfxf6")
-sun = ExtResource("6_uyy1o")
-moon = ExtResource("7_e46pp")
-horizon = ExtResource("8_m5ywm")
+theme_override_styles/panel = SubResource("StyleBoxFlat_mlfyf")
+script = ExtResource("5_uyy1o")
+sun = ExtResource("6_e46pp")
+moon = ExtResource("7_m5ywm")
+horizon = ExtResource("8_fcuso")
 
-[node name="Row" type="HBoxContainer" parent="HUD/TopLeft/Clock" unique_id=1926295371]
+[node name="Row" type="HBoxContainer" parent="HUD/TopLeft/Clock" unique_id=825462962]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="Dial" type="TextureRect" parent="HUD/TopLeft/Clock/Row" unique_id=448773833]
+[node name="Dial" type="TextureRect" parent="HUD/TopLeft/Clock/Row" unique_id=90615359]
 texture_filter = 1
 custom_minimum_size = Vector2(39, 39)
 layout_mode = 2
 stretch_mode = 3
 
-[node name="DayNumber" type="Label" parent="HUD/TopLeft/Clock/Row/Dial" unique_id=303436665]
+[node name="DayNumber" type="Label" parent="HUD/TopLeft/Clock/Row/Dial" unique_id=1546255876]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -90,58 +91,58 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Info" type="VBoxContainer" parent="HUD/TopLeft/Clock/Row" unique_id=1298283594]
+[node name="Info" type="VBoxContainer" parent="HUD/TopLeft/Clock/Row" unique_id=692920938]
 layout_mode = 2
 theme_override_constants/separation = 2
 alignment = 1
 
-[node name="Season" type="Label" parent="HUD/TopLeft/Clock/Row/Info" unique_id=522432932]
+[node name="Season" type="Label" parent="HUD/TopLeft/Clock/Row/Info" unique_id=1138784542]
 layout_mode = 2
 text = "AUTUMN"
 
-[node name="PhaseRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=1990678629]
+[node name="PhaseRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=1974050120]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=1585155035]
+[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=1335043812]
 custom_minimum_size = Vector2(11, 11)
 layout_mode = 2
 stretch_mode = 3
 
-[node name="Phase" type="Label" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=1645496957]
+[node name="Phase" type="Label" parent="HUD/TopLeft/Clock/Row/Info/PhaseRow" unique_id=421098152]
 layout_mode = 2
 text = "DAY"
 
-[node name="WeatherRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=106887575]
+[node name="WeatherRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=2000583757]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/WeatherRow" unique_id=327806708]
+[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/WeatherRow" unique_id=1698219648]
 custom_minimum_size = Vector2(11, 11)
 layout_mode = 2
 stretch_mode = 3
 
-[node name="Name" type="Label" parent="HUD/TopLeft/Clock/Row/Info/WeatherRow" unique_id=1973222427]
+[node name="Name" type="Label" parent="HUD/TopLeft/Clock/Row/Info/WeatherRow" unique_id=1608084116]
 layout_mode = 2
 text = "CLEAR"
 
-[node name="ForecastRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=897778008]
+[node name="ForecastRow" type="HBoxContainer" parent="HUD/TopLeft/Clock/Row/Info" unique_id=290748532]
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="Next" type="Label" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=1203067113]
+[node name="Next" type="Label" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=1968542745]
 layout_mode = 2
 text = "NEXT"
 
-[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=1438632855]
+[node name="Icon" type="TextureRect" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=737051687]
 custom_minimum_size = Vector2(11, 11)
 layout_mode = 2
 stretch_mode = 3
 
-[node name="Name" type="Label" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=1313219681]
+[node name="Name" type="Label" parent="HUD/TopLeft/Clock/Row/Info/ForecastRow" unique_id=1635414038]
 layout_mode = 2
 
-[node name="Bottom" type="MarginContainer" parent="HUD" unique_id=566204156]
+[node name="Bottom" type="MarginContainer" parent="HUD" unique_id=1259319531]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -150,14 +151,44 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme = SubResource("Theme_8qr63")
+theme = SubResource("Theme_irmnb")
 theme_override_constants/margin_bottom = 2
 
-[node name="Hotbar" type="Control" parent="HUD/Bottom" unique_id=450064215]
+[node name="Hotbar" type="Control" parent="HUD/Bottom" unique_id=1141397681]
 layout_mode = 2
-script = ExtResource("9_fcuso")
+script = ExtResource("9_0sbp2")
 
-[node name="BottomRight" type="MarginContainer" parent="HUD" unique_id=225312172]
+[node name="HealthPotion" type="Control" parent="HUD" unique_id=361435394]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -83.0
+offset_right = -166.0
+offset_bottom = -43.0
+theme = SubResource("Theme_irmnb")
+script = ExtResource("10_p63cf")
+
+[node name="StaminaPotion" type="Control" parent="HUD" unique_id=826196743]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 166.0
+offset_top = -83.0
+offset_right = 220.0
+offset_bottom = -43.0
+theme = SubResource("Theme_irmnb")
+script = ExtResource("10_p63cf")
+index = 1
+text_right = true
+
+[node name="BottomRight" type="MarginContainer" parent="HUD" unique_id=1185845169]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -166,81 +197,81 @@ anchor_bottom = 1.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme = SubResource("Theme_8qr63")
+theme = SubResource("Theme_irmnb")
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 2
 
-[node name="SkillWheel" type="Control" parent="HUD/BottomRight" unique_id=421019062]
+[node name="SkillWheel" type="Control" parent="HUD/BottomRight" unique_id=357844503]
 layout_mode = 2
-script = ExtResource("10_0sbp2")
+script = ExtResource("11_jvcmg")
 
-[node name="Left" type="MarginContainer" parent="HUD" unique_id=786070986]
+[node name="Left" type="MarginContainer" parent="HUD" unique_id=714242773]
 mouse_filter = 2
-theme = SubResource("Theme_8qr63")
+theme = SubResource("Theme_irmnb")
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 58
 
-[node name="CharacterPanel" type="Control" parent="HUD/Left" unique_id=1425499520]
+[node name="CharacterPanel" type="Control" parent="HUD/Left" unique_id=1666865469]
 layout_mode = 2
-script = ExtResource("11_p63cf")
+script = ExtResource("12_e8msk")
 
-[node name="TopRight" type="MarginContainer" parent="HUD" unique_id=101470556]
+[node name="TopRight" type="MarginContainer" parent="HUD" unique_id=37424634]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 grow_horizontal = 0
 mouse_filter = 2
-theme = SubResource("Theme_8qr63")
+theme = SubResource("Theme_irmnb")
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 
-[node name="Minimap" type="Control" parent="HUD/TopRight" unique_id=1027613448]
+[node name="Minimap" type="Control" parent="HUD/TopRight" unique_id=1401347015]
 layout_mode = 2
-script = ExtResource("12_jvcmg")
+script = ExtResource("13_25ivp")
 
-[node name="Right" type="MarginContainer" parent="HUD" unique_id=495227817]
+[node name="Right" type="MarginContainer" parent="HUD" unique_id=1995765252]
 mouse_filter = 2
-theme = SubResource("Theme_8qr63")
+theme = SubResource("Theme_irmnb")
 theme_override_constants/margin_left = 178
 theme_override_constants/margin_top = 58
 
-[node name="BagPanel" type="Control" parent="HUD/Right" unique_id=1087129191]
+[node name="BagPanel" type="Control" parent="HUD/Right" unique_id=950441416]
 layout_mode = 2
-script = ExtResource("13_e8msk")
+script = ExtResource("14_kxcex")
 
-[node name="WorldMap" type="Control" parent="HUD" unique_id=1267467237]
+[node name="WorldMap" type="Control" parent="HUD" unique_id=393508195]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = SubResource("Theme_8qr63")
-script = ExtResource("14_25ivp")
+theme = SubResource("Theme_irmnb")
+script = ExtResource("15_873xb")
 
-[node name="CraftingPanel" type="Control" parent="HUD" unique_id=334468296]
+[node name="CraftingPanel" type="Control" parent="HUD" unique_id=1263909782]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = SubResource("Theme_8qr63")
-script = ExtResource("15_kxcex")
-recipes = Array[ExtResource("16_873xb")]([ExtResource("17_11etk"), ExtResource("18_tm1wi"), ExtResource("19_ip5y8"), ExtResource("20_fjw5i"), ExtResource("21_mfvav"), ExtResource("22_xeauh"), ExtResource("23_h270u"), ExtResource("24_w0qoj"), ExtResource("25_0myvo")])
+theme = SubResource("Theme_irmnb")
+script = ExtResource("16_11etk")
+recipes = Array[ExtResource("17_tm1wi")]([ExtResource("18_ip5y8"), ExtResource("19_fjw5i"), ExtResource("20_mfvav"), ExtResource("21_xeauh"), ExtResource("22_h270u"), ExtResource("23_w0qoj"), ExtResource("24_0myvo"), ExtResource("25_yvrhf"), ExtResource("26_bf8pb")])
 
-[node name="SettingsMenu" type="Control" parent="HUD" unique_id=249280299]
+[node name="SettingsMenu" type="Control" parent="HUD" unique_id=676186175]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = SubResource("Theme_8qr63")
-script = ExtResource("26_yvrhf")
+theme = SubResource("Theme_irmnb")
+script = ExtResource("27_7qal7")
 
-[node name="Music" type="Node" parent="." unique_id=1421866358]
+[node name="Music" type="Node" parent="." unique_id=1640452141]
 process_mode = 3
-script = ExtResource("27_bf8pb")
+script = ExtResource("28_aa2ef")
 
-[node name="Day" type="AudioStreamPlayer" parent="Music" unique_id=1396114225]
-stream = ExtResource("28_7qal7")
+[node name="Day" type="AudioStreamPlayer" parent="Music" unique_id=1842782463]
+stream = ExtResource("29_8qr63")
 bus = &"Music"
 
-[node name="Night" type="AudioStreamPlayer" parent="Music" unique_id=85860198]
-stream = ExtResource("29_aa2ef")
+[node name="Night" type="AudioStreamPlayer" parent="Music" unique_id=1170631585]
+stream = ExtResource("30_jvl6a")
 bus = &"Music"

@@ -19,8 +19,9 @@ tune the recipes there). Mono 16-bit WAV, 44.1 kHz. No third-party audio.
 | tool_clink | 3 | an axe or pickaxe glancing off something it can't break |
 | pluck | 3 | picking mushrooms |
 | dash_whoosh | 3 | the player's dash (game/player/player.gd) |
-| skill_slash | 3 | Wide Slash (E), played on the hit (data/skills/wide_slash.tres) |
+| skill_slash | 3 | Wide Slash (right click), played on the hit (data/skills/wide_slash.tres) |
 | skill_thrust | 3 | Piercing Thrust (R), played on the hit (data/skills/piercing_thrust.tres) |
+| potion_drink | 3 | drinking a potion (Q / E; data/potions/) |
 
 Each set has a `<set>.tres` AudioStreamRandomizer (made by `tools/build_prototype_scenes.gd`):
 random variation without repeats, pitch spread ×1.12, ±2 dB. Loudness per set: `SOUND_DB` in the

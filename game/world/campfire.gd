@@ -1,8 +1,11 @@
 extends Node2D
 ## Bonfire: animated flames, a flickering warm light that matters most at night, rising sparks.
+## A rest point (group rest_point): standing within rest_radius refills the player's potions.
 
 @export var day_energy: float = 0.35
 @export var night_energy: float = 1.15
+## Standing this close (pixels) to the fire refills the player's potions.
+@export var rest_radius: float = 40.0
 
 var _t: float = 0.0
 var _base_scale: float = 1.0
@@ -11,6 +14,7 @@ var _base_scale: float = 1.0
 
 
 func _ready() -> void:
+	add_to_group(&"rest_point")
 	_base_scale = light.texture_scale
 
 
