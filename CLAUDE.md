@@ -9,7 +9,7 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
 
 ## Engine
 - **Godot 4.8-stable, standard build, GDScript only.** Never change `config/features` or upgrade the engine version.
-- Renderer: Compatibility. Base resolution 640×360, integer scaling, stretch mode `canvas_items` (2D drawn at screen resolution: art stays crisp with Nearest filtering, but motion, wind sway and the camera move in screen pixels so they look smooth), 2D pixel snap.
+- Renderer: Compatibility. Base resolution 640×360, integer scaling, stretch mode `canvas_items` (2D drawn at screen resolution: art stays crisp with Nearest filtering, but motion, wind sway and the camera move in screen pixels so they look smooth), 2D pixel snap. Physics interpolation is on (`physics/common/physics_interpolation`), so things moved in the physics step look smooth on 120/144 Hz screens; the build switches it off at `Main` and back on only for the Player and monsters (anything placed every frame, like held items, tweens and pickups, stays off). Teleport with `reset_physics_interpolation()` (the Player: `snap_camera()` too). The camera has no built-in smoothing: `Player._follow_camera` trails him by whole pixels, so with pixel snap he stays put on screen instead of jittering a pixel (it read as blur when running).
 - Headless checks:
   - Import / parse: `godot --headless --path . --import`
   - Run briefly: `godot --headless --path . --quit-after 5`

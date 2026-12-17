@@ -43,6 +43,10 @@ var _player: Player
 
 func _ready() -> void:
 	add_to_group(&"monster")
+	# Moves in the physics step: interpolated so it doesn't shake against the smooth camera on screens
+	# faster than 60 Hz (the rest of the world has interpolation off, see the build script).
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	reset_physics_interpolation.call_deferred()
 	_rng.randomize()
 	home = global_position
 	health = data.max_health

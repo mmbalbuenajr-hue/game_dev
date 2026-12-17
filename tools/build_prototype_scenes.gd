@@ -684,6 +684,7 @@ func _build_workbench() -> Node2D:
 func _build_player(frames: SpriteFrames) -> Node:
 	var player := CharacterBody2D.new()
 	player.name = "Player"
+	player.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON # smooth at any refresh rate
 	player.set_script(load("res://game/player/player.gd"))
 	player.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	player.collision_layer = LAYER_PLAYER
@@ -698,6 +699,7 @@ func _build_player(frames: SpriteFrames) -> Node:
 	# Held items on the far side of the body are drawn here, before the body (see SkeletonRig).
 	var behind := Node2D.new()
 	behind.name = "BehindBody"
+	behind.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # held items set every frame
 	_add(player, behind, player)
 
 	var sprite := AnimatedSprite2D.new()
@@ -721,6 +723,9 @@ func _build_player(frames: SpriteFrames) -> Node:
 	# Skeleton rig: joint markers that follow the animation, with the held items in the hands.
 	var rig := Node2D.new()
 	rig.name = "Skeleton"
+	# Moves the hands and held items every frame, not in the physics step: drawn as placed (it still
+	# rides on the Player's interpolated position).
+	rig.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	rig.set_script(load("res://game/player/skeleton_rig.gd"))
 	rig.set("data", load("res://data/player/peasant_skeleton.tres"))
 	rig.set("layer_paths", layer_paths)
@@ -755,8 +760,10 @@ func _build_player(frames: SpriteFrames) -> Node:
 
 	var cam := Camera2D.new()
 	cam.name = "Camera2D"
-	cam.position_smoothing_enabled = true
-	cam.position_smoothing_speed = 8.0
+	# No built-in smoothing: Player._follow_camera trails him by whole pixels (see there). Updated in
+	# the physics step with him, so physics interpolation moves both alike between steps.
+	cam.position_smoothing_enabled = false
+	cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	_add(player, cam, player)
 	return player
 
@@ -1596,6 +1603,10 @@ func _build_main() -> Node:
 	var root := Node2D.new()
 	root.name = "Main"
 	root.set_script(load("res://game/main/main.gd"))
+	# Physics interpolation (project setting) only for what moves in the physics step: the Player (and
+	# his camera) and the monsters switch it back on. Everything else (tweens, pickups, falling trees,
+	# the HUD) is drawn exactly where its code puts it each frame, as before.
+	root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var map := (load("res://game/world/test_map.tscn") as PackedScene).instantiate()
 	_add(root, map, root)
 	_add(root, _build_hud(), root)

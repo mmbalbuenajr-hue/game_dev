@@ -20,6 +20,11 @@ func _init() -> void:
 	_put("rendering/textures/canvas_textures/default_texture_filter", 0) # Nearest
 	_put("rendering/2d/snap/snap_2d_transforms_to_pixel", true)
 	_put("rendering/2d/snap/snap_2d_vertices_to_pixel", true)
+	# Physics runs at 60 Hz but screens refresh faster (120/144 Hz): without interpolation the player
+	# moves on every other frame while the smoothed camera glides every frame, so he shakes back and
+	# forth a pixel each frame, which reads as blur at sprint speed. Interpolation draws physics-moved
+	# nodes at in-between positions every frame.
+	_put("physics/common/physics_interpolation", true)
 
 	# --- Physics layers (2D) ---
 	var layers := ["world", "player", "enemies", "player_hitbox", "enemy_hitbox", "pickups", "interactables"]

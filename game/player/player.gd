@@ -53,6 +53,9 @@ const FACINGS: Array[StringName] = [
 @export var dash_cooldown: float = 0.4
 ## Seconds between afterimages left behind during a dash.
 @export var dash_ghost_interval: float = 0.035
+@export_group("Camera")
+## How quickly the camera catches up with him (higher = tighter).
+@export var camera_follow_speed: float = 8.0
 @export_group("")
 ## Seconds of standing still before an idle fidget (random within this range).
 @export var fidget_interval: Vector2 = Vector2(6.0, 12.0)
@@ -131,6 +134,7 @@ var _dust_step: float = 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
+var _cam_follow: Vector2 # where the camera's smooth follow has got to (world)
 @onready var inventory: Inventory = $Inventory
 @onready var equipment: Equipment = $Equipment
 @onready var rig: SkeletonRig = $Skeleton
@@ -139,6 +143,7 @@ var _dust_step: float = 0.0
 func _ready() -> void:
 	add_to_group(&"player")
 	_base_speed = max_speed
+	_cam_follow = global_position
 	_base_max_health = max_health
 	_base_max_stamina = max_stamina
 	health = max_health
@@ -260,10 +265,11 @@ func _knock_out() -> void:
 
 func _wake_at_camp() -> void:
 	global_position = respawn_point
+	reset_physics_interpolation() # a jump, not a move: don't slide there
 	health = max_health
 	stamina = max_stamina
 	_invulnerable = 2.0
-	camera.reset_smoothing()
+	snap_camera()
 	modulate = Color.WHITE
 	sprite.play(StringName("idle_" + facing))
 	vitals_changed.emit()
@@ -487,6 +493,7 @@ func _physics_process(delta: float) -> void:
 	_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
 	move_and_slide()
 	velocity -= _knock # the push isn't kept as his own speed
+	_follow_camera(delta)
 	_update_animation(moving, delta)
 
 
@@ -495,7 +502,24 @@ func set_camera_limits(world_rect: Rect2) -> void:
 	camera.limit_top = int(world_rect.position.y)
 	camera.limit_right = int(world_rect.end.x)
 	camera.limit_bottom = int(world_rect.end.y)
+	snap_camera()
+
+
+## The camera trails him smoothly, but always a whole number of pixels away from him. With pixel snap
+## on, a camera at a fractional offset rounds differently from his own position every frame, so he
+## jittered a pixel back and forth on screen while running (it read as blur). Physics interpolation
+## moves both by the same amount between physics steps, so he stays put on screen and the world scrolls.
+func _follow_camera(delta: float) -> void:
+	_cam_follow = _cam_follow.lerp(global_position, 1.0 - exp(-camera_follow_speed * delta))
+	camera.position = (_cam_follow - global_position).round()
+
+
+## Puts the camera straight on him (after a jump such as waking at camp), with no catching up.
+func snap_camera() -> void:
+	_cam_follow = global_position
+	camera.position = Vector2.ZERO
 	camera.reset_smoothing()
+	camera.reset_physics_interpolation()
 
 
 static func facing_from(dir: Vector2) -> StringName:
