@@ -6,8 +6,8 @@ extends CharacterBody2D
 ## Left click (attack) uses the item in hand: tools play their use animation (ItemData.use_animation)
 ## toward the mouse, and hold the button to keep working. While a tool is out, the weapons are put away.
 ## Seeds and the bucket are used on the tile in front of him (the neighbour tile toward the mouse):
-## every node in group "item_use_handler" (FarmLand) is asked to handle_item_use(slot, at); E
-## (interact) asks them to interact(at) (harvesting a grown crop).
+## every node in group "item_use_handler" (FarmLand) is asked to handle_item_use(slot, at); F
+## (interact) asks them to interact(at) (harvesting a grown crop). E and R use the skills (skills).
 
 ## Emitted on the frame a tool hits (chop lands, spade goes in): the item and the centre of the
 ## tile in front of him.
@@ -26,6 +26,8 @@ signal item_picked_up(item: ItemData)
 signal struck(hits: int)
 ## A dash started (toward `direction`).
 signal dashed(direction: Vector2)
+## A skill (index in `skills`) was used.
+signal skill_used(index: int)
 
 ## Tile size, for aiming at the tile in front.
 const TILE := 16
@@ -50,9 +52,13 @@ const FACINGS: Array[StringName] = [
 @export var dash_speed: float = 300.0
 @export var dash_time: float = 0.22
 @export var dash_stamina_cost: float = 15.0
-@export var dash_cooldown: float = 0.4
+## Seconds after a dash before the next (the skill wheel shows it counting down).
+@export var dash_cooldown: float = 1.5
 ## Seconds between afterimages left behind during a dash.
 @export var dash_ghost_interval: float = 0.035
+@export_group("Skills")
+## Combat skills on the skill wheel, each used with its action (Wide Slash on E, Piercing Thrust on R).
+@export var skills: Array[SkillData] = []
 @export_group("Camera")
 ## How quickly the camera catches up with him (higher = tighter).
 @export var camera_follow_speed: float = 8.0
@@ -131,6 +137,9 @@ var _dash_dir: Vector2 = Vector2.ZERO
 var _dash_cooldown_left: float = 0.0
 var _ghost_left: float = 0.0
 var _dust_step: float = 0.0
+var _skill: SkillData = null # the skill being swung (with _using)
+var _skill_aim: Vector2 = Vector2.RIGHT
+var _skill_cooldowns: Dictionary = {} # skill index -> seconds left
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
@@ -184,6 +193,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"attack"):
 		if use_held_item():
 			get_viewport().set_input_as_handled()
+	elif _skill_index_for(event) >= 0:
+		if use_skill(_skill_index_for(event)):
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact"):
 		if not _using and interact_ahead():
 			get_viewport().set_input_as_handled()
@@ -212,6 +224,110 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	reset_idle_timer()
 	sprite.play(anim)
 	return true
+
+
+func _skill_index_for(event: InputEvent) -> int:
+	for i in skills.size():
+		if skills[i] and skills[i].action != &"" and event.is_action_pressed(skills[i].action):
+			return i
+	return -1
+
+
+## Uses skill `index` toward `toward` (a world position; default the mouse): swings the item in hand
+## with the skill's animation; it hits on the impact frame (_skill_hit). Needs something that does
+## damage in hand, the stamina, and the skill off cooldown. True if he started it.
+func use_skill(index: int, toward: Vector2 = Vector2.INF) -> bool:
+	if index < 0 or index >= skills.size() or skills[index] == null:
+		return false
+	var skill := skills[index]
+	if _using or _knocked_out > 0.0 or is_dashing() or skill_cooldown_left(index) > 0.0:
+		return false
+	var item := skill_item()
+	if item == null or stamina < skill.stamina_cost:
+		return false
+	var target := get_global_mouse_position() if toward == Vector2.INF else toward
+	var to := target - (global_position + Vector2(0, -6))
+	_skill_aim = to.normalized() if to.length() > 1.0 else facing_vector(facing)
+	facing = facing_from(_skill_aim)
+	var anim := StringName("%s_%s" % [skill.animation, facing])
+	if not sprite.sprite_frames.has_animation(anim):
+		return false
+	spend_stamina(skill.stamina_cost)
+	_skill_cooldowns[index] = skill.cooldown
+	_using = item
+	_skill = skill
+	_fidgeting = false
+	reset_idle_timer()
+	sprite.play(anim)
+	sprite.speed_scale = skill.speed_scale
+	skill_used.emit(index)
+	return true
+
+
+## What a skill swings: the item in hand if it does damage, else the primary weapon.
+func skill_item() -> ItemData:
+	var item := main_hand_item()
+	if item and item.base_damage > 0.0:
+		return item
+	var primary := equipment.get_item(ItemData.Slot.PRIMARY)
+	return primary if primary and primary.base_damage > 0.0 else null
+
+
+func skill_cooldown_left(index: int) -> float:
+	return float(_skill_cooldowns.get(index, 0.0))
+
+
+func dash_cooldown_left() -> float:
+	return _dash_cooldown_left
+
+
+## True when skill `index` could be used right now as far as gear and stamina go (the wheel dims it
+## otherwise; the cooldown is shown separately).
+func can_afford_skill(index: int) -> bool:
+	return index >= 0 and index < skills.size() and skills[index] != null \
+		and skill_item() != null and stamina >= skills[index].stamina_cost
+
+
+## The skill lands: every monster in its shape (a wide arc, or a line ahead) is hit with the item's
+## base damage x the skill's multiplier, in the skill's element. Steps forward (lunge), flashes its
+## effect, plays its sound. Returns how many were hit.
+func _skill_hit(skill: SkillData, item: ItemData) -> int:
+	var center := global_position + Vector2(0, -6)
+	var element := skill.element if skill.element != &"" else item.element
+	var base := item.base_damage * skill.damage_multiplier
+	var hits := 0
+	for node: Node in get_tree().get_nodes_in_group(&"monster"):
+		var m := node as Monster
+		if m == null:
+			continue
+		var to := m.global_position + Vector2(0, -6) - center
+		var r := m.data.body_radius
+		if skill.shape == SkillData.Shape.LINE:
+			var along := to.dot(_skill_aim)
+			if along < -r or along > skill.reach + r or absf(_skill_aim.cross(to)) > skill.width + r:
+				continue
+		else:
+			if to.length() > skill.reach + r:
+				continue
+			if to.length() > 8.0 and rad_to_deg(absf(_skill_aim.angle_to(to))) > skill.arc:
+				continue
+		_hit_monster(m, base, element)
+		hits += 1
+	if skill.lunge > 0.0:
+		velocity += _skill_aim * sqrt(2.0 * friction * skill.lunge) # friction stops him after `lunge` px
+	SkillEffect.spawn(skill, get_parent(), position + Vector2(0, -6), _skill_aim)
+	if skill.sound != &"":
+		_play_sound(skill.sound)
+	if hits > 0:
+		struck.emit(hits)
+	return hits
+
+
+func _hit_monster(m: Monster, base_damage: float, element: StringName) -> void:
+	var dmg := m.damage_from(base_damage, element) * (1.0 + damage_per_offense * equipment.total(&"offense"))
+	if _rng.randf() < crit_per_precision * equipment.total(&"precision"):
+		dmg *= crit_multiplier
+	m.take_hit(dmg, global_position)
 
 
 ## Spends stamina if there is enough (or always, with force: it just bottoms out). False if too tired.
@@ -257,6 +373,8 @@ func is_knocked_out() -> bool:
 func _knock_out() -> void:
 	_knocked_out = knockout_time
 	_using = null
+	_skill = null
+	sprite.speed_scale = 1.0
 	velocity = Vector2.ZERO
 	knocked_out.emit()
 	var t := create_tween()
@@ -294,10 +412,7 @@ func strike(item: ItemData) -> int:
 			continue
 		if to.length() > 8.0 and rad_to_deg(absf(ahead.angle_to(to))) > swing_arc:
 			continue
-		var dmg := m.damage_from(item.base_damage, item.element) * (1.0 + damage_per_offense * equipment.total(&"offense"))
-		if _rng.randf() < crit_per_precision * equipment.total(&"precision"):
-			dmg *= crit_multiplier
-		m.take_hit(dmg, global_position)
+		_hit_monster(m, item.base_damage, item.element)
 		hits += 1
 	if hits > 0:
 		struck.emit(hits)
@@ -465,6 +580,8 @@ func _physics_process(delta: float) -> void:
 		input = Vector2.ZERO # planted while swinging
 	var moving := input != Vector2.ZERO
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
+	for i: int in _skill_cooldowns.keys():
+		_skill_cooldowns[i] = maxf(float(_skill_cooldowns[i]) - delta, 0.0)
 	if Input.is_action_just_pressed(&"dash"):
 		dash(input)
 
@@ -734,6 +851,8 @@ func _start_fidget() -> bool:
 func _on_animation_finished() -> void:
 	if _using:
 		_using = null
+		_skill = null
+		sprite.speed_scale = 1.0
 		# Holding the button keeps working (re-aimed at the mouse each swing).
 		if Input.is_action_pressed(&"attack") and use_held_item():
 			return
@@ -749,6 +868,9 @@ func _on_frame_changed() -> void:
 	var anim := String(sprite.animation)
 	var use_anim := anim.trim_suffix("_" + String(facing))
 	if sprite.frame == int(use_impact_frames.get(StringName(use_anim), -1)):
+		if _skill:
+			_skill_hit(_skill, _using)
+			return
 		strike(_using)
 		tool_used.emit(_using, front_point())
 

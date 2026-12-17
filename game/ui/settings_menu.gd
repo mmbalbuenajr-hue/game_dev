@@ -4,7 +4,7 @@ extends Control
 ## "SETTINGS" banner, with Music and Sounds volume sliders and Resume. The game pauses while it is
 ## open. Esc first closes any open panel in group esc_closes (the inventory); with none open it
 ## toggles this screen.
-## Keys: W/S or up/down choose a row, A/D or left/right change a volume, E / Enter picks Resume.
+## Keys: W/S or up/down choose a row, A/D or left/right change a volume, F / Enter picks Resume.
 ## Mouse: drag a slider, click Resume. Volumes are saved (GameSettings).
 
 const PANEL := preload("res://assets/art/ui/settings/panel.png")

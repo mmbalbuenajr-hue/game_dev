@@ -773,6 +773,7 @@ func _run() -> void:
 
 	await _harvesting_checks()
 	await _sprint_dash_checks()
+	await _skill_checks()
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
@@ -972,6 +973,94 @@ func _sprint_dash_checks() -> void:
 	player.stamina = 5.0
 	_check(not player.dash(Vector2.LEFT), "no dash without the stamina")
 	player.stamina = player.max_stamina
+
+
+## Skill wheel: E = Wide Slash (a wide arc, slash), R = Piercing Thrust (a long line, pierce); both
+## swing the item in hand, cost stamina and go on cooldown. F picks up / interacts now.
+func _skill_checks() -> void:
+	_release_all()
+	_check(_has_key(&"skill_1", KEY_E) and _has_key(&"skill_2", KEY_R) and _has_key(&"interact", KEY_F)
+		and not _has_key(&"interact", KEY_E), "E and R use the skills; F interacts")
+	_check(player.skills.size() == 2 and player.skills[0].id == &"wide_slash" and player.skills[1].id == &"piercing_thrust"
+		and player.skills[0].action == &"skill_1" and player.skills[1].action == &"skill_2",
+		"the player has Wide Slash (E) and Piercing Thrust (R)")
+	var wheel := main.find_child("SkillWheel", true, false) as SkillWheel
+	_check(wheel != null and wheel.buttons() == 3 and wheel.key_label(0) == "SPC" and wheel.key_label(1) == "E"
+		and wheel.key_label(2) == "R" and wheel.key_label(-1) == "LMB", "the skill wheel shows attack, dash, E and R")
+	var hud_rect := wheel.get_global_rect() if wheel else Rect2()
+	_check(hud_rect.end.x <= 640.0 and hud_rect.end.y <= 360.0 and hud_rect.position.x > 500.0,
+		"the wheel sits in the lower right (%s)" % hud_rect)
+	var club := load("res://data/items/wooden_club.tres") as ItemData
+	player.equipment.equip(club)
+	player.inventory.select(9) # an empty hotbar slot: the club is in hand
+	await process_frame
+	_check(player.skill_item() == club, "a skill swings the weapon in hand")
+	var start := Vector2(40 * 16 + 8, 34 * 16 + 13)
+	player.global_position = start
+	player.reset_physics_interpolation()
+	player.velocity = Vector2.ZERO
+	player.facing = &"east"
+	player.stamina = player.max_stamina
+	await create_timer(1.6).timeout # past the dash cooldown from the dash checks
+	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var root_data := load("res://data/monsters/rootling.tres") as MonsterData
+	# Wide Slash reaches round to his side (a plain swing covers 75 degrees each way, this 115).
+	var side := spawner.spawn(root_data, start + Vector2(-4, 20))
+	await process_frame
+	var hp := side.health
+	var expected := side.damage_from(club.base_damage * player.skills[0].damage_multiplier, &"slash") \
+		* (1.0 + player.damage_per_offense * player.equipment.total(&"offense"))
+	_check(player.use_skill(0, start + Vector2(60, -6)), "E starts Wide Slash")
+	_check(String(player.sprite.animation).begins_with("attack_strike_"), "with the strike animation (%s)" % player.sprite.animation)
+	_check(is_equal_approx(player.stamina, player.max_stamina - player.skills[0].stamina_cost), "it costs stamina")
+	_check(not player.use_skill(0), "not again while swinging / cooling down")
+	await create_timer(0.45).timeout
+	var dealt := hp - side.health
+	_check(dealt >= expected - 0.01 and dealt <= expected * player.crit_multiplier + 0.01,
+		"Wide Slash hits beside him as slash: base x 1.3 x the rootling's slash weakness (%.1f, expected %.1f)" % [dealt, expected])
+	_check(player.skill_cooldown_left(0) > 3.0 and wheel.cooldown(1).x > 3.0, "then it cools down (shown on the wheel)")
+	_check(not player.use_skill(0), "no Wide Slash during its cooldown")
+	side.take_hit(999.0, player.global_position)
+	await create_timer(0.3).timeout
+	# Piercing Thrust: far ahead in a line, nothing behind him.
+	player.global_position = start
+	player.reset_physics_interpolation()
+	player.velocity = Vector2.ZERO
+	player.stamina = player.max_stamina
+	await physics_frame
+	var far := spawner.spawn(root_data, start + Vector2(52, 0))
+	var back := spawner.spawn(root_data, start + Vector2(-34, 0))
+	await process_frame
+	var far_hp := far.health
+	var back_hp := back.health
+	_check(player.use_skill(1, start + Vector2(80, -6)), "R starts Piercing Thrust")
+	await create_timer(0.1).timeout
+	var effects := 0
+	for i in 20:
+		await process_frame
+		for n in player.get_parent().get_children():
+			if n is SkillEffect:
+				effects += 1
+		if effects > 0:
+			break
+	await create_timer(0.3).timeout
+	_check(far.health < far_hp, "Piercing Thrust reaches %d px ahead (a plain swing: %d)" % [52, int(player.weapon_reach)])
+	_check(is_equal_approx(back.health, back_hp), "but not behind him")
+	_check(effects > 0, "the skill flashes its effect")
+	_check(player.global_position.x > start.x + 6.0, "he lunges into the thrust (%.0f px)" % (player.global_position.x - start.x))
+	for m: Monster in [far, back]:
+		m.take_hit(999.0, player.global_position)
+	player.stamina = 5.0
+	await create_timer(0.3).timeout
+	_check(not player.can_afford_skill(0) and not player.use_skill(0), "no skill without the stamina")
+	player.stamina = player.max_stamina
+
+
+func _has_key(action: StringName, key: Key) -> bool:
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey and (ev as InputEventKey).physical_keycode == key:
+			return true
+	return false
 
 
 func _hold(actions: Array[StringName], seconds: float) -> void:

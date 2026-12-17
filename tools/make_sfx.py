@@ -272,6 +272,33 @@ def dash_whoosh(seed: int) -> np.ndarray:
     return finish(x + cloth * 0.4, 0.45)
 
 
+def skill_slash(seed: int) -> np.ndarray:
+    """Wide Slash: a fast, sharp swish sweeping across, with a faint ring of the edge."""
+    rng = np.random.default_rng(seed)
+    dur = 0.34
+    t = t_axis(dur)
+    env = np.clip(t / 0.03, 0, 1) * np.exp(-t / 0.09)
+    noise = rng.normal(0, 1, t.size)
+    lo, hi = band(noise, 900, 2400), band(noise, 2400, 7000)
+    sweep = np.clip(t / 0.12, 0, 1)
+    x = (lo * (1 - sweep) + hi * sweep) * env
+    edge = ring(rng, t, (rng.uniform(3000, 3400), rng.uniform(4700, 5200)), (0.04, 0.09)) * np.clip((t - 0.03) / 0.02, 0, 1)
+    return finish(x + edge * 0.18, 0.55)
+
+
+def skill_thrust(seed: int) -> np.ndarray:
+    """Piercing Thrust: a short rush of air that snaps to a bright point (the tip landing)."""
+    rng = np.random.default_rng(seed)
+    dur = 0.4
+    t = t_axis(dur)
+    rush = band(rng.normal(0, 1, t.size), 700, 3000) * np.clip(t / 0.07, 0, 1) ** 2 * np.exp(-np.clip(t - 0.07, 0, None) / 0.03)
+    snap = t - 0.075
+    tip = ring(rng, np.clip(snap, 0, None), (rng.uniform(2500, 2800), rng.uniform(4100, 4500), rng.uniform(6200, 6800)), (0.03, 0.12))
+    tip *= (snap > 0)
+    click = band(rng.normal(0, 1, t.size) * np.exp(-np.clip(snap, 0, None) / 0.004) * (snap > 0), 1500, 8000)
+    return finish(rush * 0.8 + tip * 0.35 + click * 0.5, 0.6)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -287,6 +314,8 @@ SETS = {
     "tool_clink": (tool_clink, 3),
     "pluck": (pluck, 3),
     "dash_whoosh": (dash_whoosh, 3),
+    "skill_slash": (skill_slash, 3),
+    "skill_thrust": (skill_thrust, 3),
 }
 
 

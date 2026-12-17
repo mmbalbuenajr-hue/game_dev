@@ -7,9 +7,9 @@ extends Node2D
 ##             takes a couple more hits.
 ##   rocks   — the pickaxe. Shards fly on each hit, then the rock bursts.
 ##   debris  — twigs, bushes, ferns, brambles, grass tufts ("any"): any tool or weapon swing.
-##   pickups — mushrooms, sticks, branches, loose stones ("hand"): a swing, or picked up with E.
+##   pickups — mushrooms, sticks, branches, loose stones ("hand"): a swing, or picked up with F.
 ## A wrong tool (an axe on a rock) just clinks off. What it gives pops out as ItemPickups.
-## Harvesting (game/world/harvesting.gd) sends the player's swings and E presses here.
+## Harvesting (game/world/harvesting.gd) sends the player's swings and F presses here.
 ## Data comes from data/world/forest_props.json via tools/build_prototype_scenes.gd.
 ##
 ## Scene layout (origin = where the object meets the ground):
@@ -43,7 +43,7 @@ const HIT_SOUND := {&"wood": &"axe_chop", &"stone": &"pick_hit", &"twig": &"twig
 const BREAK_SOUND := {&"wood": &"wood_break", &"stone": &"rock_break", &"twig": &"twig_snap", &"leaf": &"leaves_rustle", &"shroom": &"pluck"}
 
 ## Tool needed: &"axe", &"pickaxe"; &"any" = any tool or weapon swing; &"hand" = that, or picked up
-## with E; &"none" = can't be taken apart (camp pieces).
+## with F; &"none" = can't be taken apart (camp pieces).
 @export var tool: StringName = &"hand"
 ## Hits with the right tool before it breaks.
 @export var hits: int = 1
@@ -72,7 +72,7 @@ var _breaking: bool = false
 
 
 ## True if `used_tool` can break it: &"axe" / &"pickaxe" / &"hoe" / &"shovel" for tools,
-## &"weapon" for a weapon swing, &"hand" for bare hands (E).
+## &"weapon" for a weapon swing, &"hand" for bare hands (F).
 func can_harvest_with(used_tool: StringName) -> bool:
 	match tool:
 		&"none", &"":

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/fx/skills/wide_slash.png" id="1_7orrv"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/skills/icon_wide_slash.png" id="2_madge"]
+[ext_resource type="Script" path="res://game/skills/skill_data.gd" id="3_kgn3k"]
+
+[resource]
+script = ExtResource("3_kgn3k")
+id = &"wide_slash"
+display_name = "Wide Slash"
+action = &"skill_1"
+icon = ExtResource("2_madge")
+element = &"slash"
+damage_multiplier = 1.3
+reach = 34.0
+arc = 115.0
+width = 0.0
+stamina_cost = 18.0
+speed_scale = 1.15
+lunge = 4.0
+effect = ExtResource("1_7orrv")
+effect_seconds = 0.28
+effect_origin = Vector2(36, 36)
+sound = &"skill_slash"

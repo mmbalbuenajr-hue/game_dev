@@ -1,10 +1,10 @@
 class_name Harvesting
 extends Node
-## Sends the player's swings and E presses to the breakable world object in front of him
+## Sends the player's swings and F presses to the breakable world object in front of him
 ## (a Harvestable's HitArea on the interactables layer, at the tile he acts on): the axe chops
-## trees and stumps, the pickaxe breaks rocks, any swing breaks twigs, bushes and mushrooms, and E
+## trees and stumps, the pickaxe breaks rocks, any swing breaks twigs, bushes and mushrooms, and F
 ## picks up the small things (mushrooms, sticks, loose stones). Group: harvesting (and
-## item_use_handler, for E). Emits object_broken so the minimap can drop felled trees.
+## item_use_handler, for F). Emits object_broken so the minimap can drop felled trees.
 
 ## A Harvestable broke at `at` (world position). `was_tree`: it fell over.
 signal object_broken(at: Vector2, was_tree: bool)
@@ -60,7 +60,7 @@ func hit_at(at: Vector2, used_tool: StringName) -> bool:
 	return false
 
 
-## E: picks up a small thing (mushrooms, sticks, a loose stone) on the tile in front.
+## F: picks up a small thing (mushrooms, sticks, a loose stone) on the tile in front.
 func interact(at: Vector2) -> bool:
 	var target := target_at(at, &"hand")
 	if target == null or target.tool != &"hand":

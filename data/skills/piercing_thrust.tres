@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/fx/skills/piercing_thrust.png" id="1_yygvj"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/skills/icon_piercing_thrust.png" id="2_m7ihl"]
+[ext_resource type="Script" path="res://game/skills/skill_data.gd" id="3_bgjh8"]
+
+[resource]
+script = ExtResource("3_bgjh8")
+id = &"piercing_thrust"
+display_name = "Piercing Thrust"
+action = &"skill_2"
+icon = ExtResource("2_m7ihl")
+element = &"pierce"
+damage_multiplier = 1.8
+shape = 1
+reach = 62.0
+arc = 0.0
+width = 7.0
+stamina_cost = 22.0
+cooldown = 7.0
+speed_scale = 1.3
+lunge = 14.0
+effect = ExtResource("1_yygvj")
+effect_origin = Vector2(4, 12)
+sound = &"skill_thrust"

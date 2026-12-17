@@ -3,13 +3,13 @@ extends Node2D
 ## Farm plots, Stardew-style: the hoe turns an empty tile into tilled soil, seeds are planted on
 ## it, the bucket waters it (dark, wet soil), and a planted crop grows one day for each day it was
 ## watered (checked when the day rolls over; the soil then dries). A grown crop is harvested by
-## using anything on it, or with E (interact). The shovel fills a tilled tile back in (untill).
+## using anything on it, or with F (interact). The shovel fills a tilled tile back in (untill).
 ##
-## Withered plots (withered_plots) start tilled with a dead plant on them: the hoe or E clears it,
+## Withered plots (withered_plots) start tilled with a dead plant on them: the hoe or F clears it,
 ## then the plot can be planted.
 ##
 ## The player asks every node in group "item_use_handler" to handle a seed / bucket use
-## (handle_item_use) and E presses (interact). Tilling (hoe) and filling soil back in (shovel) come
+## (handle_item_use) and F presses (interact). Tilling (hoe) and filling soil back in (shovel) come
 ## from the player's tool_used signal.
 
 signal plot_changed(cell: Vector2i)
@@ -316,7 +316,7 @@ func handle_item_use(slot: int, at: Vector2) -> StringName:
 	return &""
 
 
-## E / using an item with no use of its own: harvest a grown crop there, or pull a withered plant.
+## F / using an item with no use of its own: harvest a grown crop there, or pull a withered plant.
 func interact(at: Vector2) -> bool:
 	var cell := cell_at(at)
 	return harvest(cell) != null or clear_withered(cell)

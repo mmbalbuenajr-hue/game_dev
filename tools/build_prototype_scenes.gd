@@ -217,6 +217,20 @@ const MONSTERS := [
 		"attack_hit_frame": 5, "fps": {"walk": 7.0, "attack": 10.0, "death": 9.0},
 		"drops": [["living_bark", 0.85, 1, 2], ["root_fiber", 0.7, 1, 2], ["heartwood", 0.15, 1, 1]]},
 ]
+## Combat skills on the skill wheel (data/skills/<id>.tres, made once; designer edits kept). Each
+## swings the item in hand: hit = its base_damage x damage_multiplier x the monster's multiplier for
+## the skill's element. Art: tools/make_skill_art.py; sounds: tools/make_sfx.py.
+const SKILL_DIR := "res://data/skills/"
+const SKILLS := [
+	{"id": "wide_slash", "name": "Wide Slash", "action": "skill_1", "element": "slash", "damage_multiplier": 1.3,
+		"shape": SkillData.Shape.ARC, "reach": 34.0, "arc": 115.0, "width": 0.0, "stamina_cost": 18.0, "cooldown": 5.0,
+		"speed_scale": 1.15, "lunge": 4.0, "effect_frames": 6, "effect_seconds": 0.28, "effect_origin": Vector2(36, 36),
+		"sound": "skill_slash"},
+	{"id": "piercing_thrust", "name": "Piercing Thrust", "action": "skill_2", "element": "pierce", "damage_multiplier": 1.8,
+		"shape": SkillData.Shape.LINE, "reach": 62.0, "arc": 0.0, "width": 7.0, "stamina_cost": 22.0, "cooldown": 7.0,
+		"speed_scale": 1.3, "lunge": 14.0, "effect_frames": 6, "effect_seconds": 0.3, "effect_origin": Vector2(4, 12),
+		"sound": "skill_thrust"},
+]
 ## How many roam the map (in packs of pack size), away from the camp.
 const MONSTER_COUNTS := {"slime": 36, "wolf": 18, "rootling": 24}
 const MONSTER_PACKS := {"slime": 2, "wolf": 3, "rootling": 1}
@@ -258,7 +272,7 @@ const LAYER_SLOTS := ["Legs", "Chest", "Head"]
 const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
-	"pluck": 3, "dash_whoosh": 3}
+	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -277,6 +291,7 @@ func _initialize() -> void:
 	_build_paperdoll_layers()
 	_build_sets()
 	_build_monsters()
+	_build_skills()
 	_build_skeleton()
 	var frames := _build_frames()
 	_save(frames, "res://game/player/peasant_frames.tres")
@@ -633,6 +648,34 @@ func _build_monsters() -> void:
 		_save(data, path)
 
 
+## Skills (data/skills/<id>.tres), each made once.
+func _build_skills() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SKILL_DIR))
+	for k: Dictionary in SKILLS:
+		var path := SKILL_DIR + String(k["id"]) + ".tres"
+		if ResourceLoader.exists(path):
+			continue
+		var skill := SkillData.new()
+		skill.id = StringName(k["id"])
+		skill.display_name = k["name"]
+		skill.action = StringName(k["action"])
+		skill.element = StringName(k["element"])
+		skill.sound = StringName(k["sound"])
+		for field: String in ["damage_multiplier", "shape", "reach", "arc", "width", "stamina_cost", "cooldown",
+				"speed_scale", "lunge", "effect_frames", "effect_seconds", "effect_origin"]:
+			skill.set(field, k[field])
+		skill.icon = load("res://assets/art/ui/skills/icon_%s.png" % k["id"])
+		skill.effect = load("res://assets/art/fx/skills/%s.png" % k["id"])
+		_save(skill, path)
+
+
+func _skills() -> Array[SkillData]:
+	var out: Array[SkillData] = []
+	for k: Dictionary in SKILLS:
+		out.append(load(SKILL_DIR + String(k["id"]) + ".tres") as SkillData)
+	return out
+
+
 func _build_monster_spawner() -> Node2D:
 	var spawner := Node2D.new()
 	spawner.name = "MonsterSpawner"
@@ -749,6 +792,7 @@ func _build_player(frames: SpriteFrames) -> Node:
 	(equip.get("armor_sets") as Array).assign(_armor_sets())
 	_add(player, equip, player)
 	player.set("start_kit", load("res://data/player/start_kit.tres"))
+	(player.get("skills") as Array).assign(_skills())
 
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(10, 5)
@@ -1752,6 +1796,21 @@ func _build_hud() -> CanvasLayer:
 	hotbar.name = "Hotbar"
 	hotbar.set_script(load("res://game/ui/hotbar.gd"))
 	bottom.add_child(hotbar)
+	# Skill wheel, lower right: attack in the middle, dash lowest, skills (E, R) around it.
+	var corner := MarginContainer.new()
+	corner.name = "BottomRight"
+	corner.theme = theme
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	corner.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	corner.add_theme_constant_override("margin_right", 4)
+	corner.add_theme_constant_override("margin_bottom", 2)
+	layer.add_child(corner)
+	var wheel := Control.new()
+	wheel.name = "SkillWheel"
+	wheel.set_script(load("res://game/ui/skill_wheel.gd"))
+	corner.add_child(wheel)
 	var panel_margin := MarginContainer.new()
 	panel_margin.name = "Left"
 	panel_margin.theme = theme
@@ -1796,7 +1855,7 @@ func _build_hud() -> CanvasLayer:
 	world_map.set_script(load("res://game/ui/world_map.gd"))
 	world_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(world_map)
-	# Workbench crafting (E at the bench); pauses the game while open.
+	# Workbench crafting (F at the bench); pauses the game while open.
 	var crafting := Control.new()
 	crafting.name = "CraftingPanel"
 	crafting.theme = theme

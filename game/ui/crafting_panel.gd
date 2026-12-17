@@ -1,9 +1,9 @@
 class_name CraftingPanel
 extends Control
-## The workbench's crafting panel (opened with E at a Workbench): armor sets as tabs on the left,
+## The workbench's crafting panel (opened with F at a Workbench): armor sets as tabs on the left,
 ## each set's five pieces under it; on the right the selected piece with its stats, the set's bonuses
 ## (the tiers reached with what is worn now are lit) and the materials it needs (have / need, red when
-## short), and a CRAFT button. The game pauses while it is open; E / Enter crafts, A/D change set,
+## short), and a CRAFT button. The game pauses while it is open; F / Enter crafts, A/D change set,
 ## W/S choose a piece, Esc closes (group esc_closes). Recipes come from `recipes` (the build fills it
 ## from data/recipes/); sets from the player's Equipment. Group: crafting_panel.
 
@@ -234,7 +234,7 @@ func _draw() -> void:
 			draw_rect(Rect2(r.end - Vector2(6, 11), Vector2(3, 3)), GOOD)
 	draw_rect(Rect2(Vector2(p.position.x + LIST_W + 18, p.position.y + 18), Vector2(1, p.size.y - 30)), UiFrame.PANEL_LIT)
 	_draw_detail(selected_recipe(), Vector2(p.position.x + LIST_W + 28, p.position.y + 22))
-	UiFrame.text(self, "A/D SET   W/S PIECE   E CRAFT   ESC CLOSE", Vector2(p.position.x + 10, p.end.y - 8), UiFrame.DIM, false)
+	UiFrame.text(self, "A/D SET   W/S PIECE   F CRAFT   ESC CLOSE", Vector2(p.position.x + 10, p.end.y - 8), UiFrame.DIM, false)
 	if _message_left > 0.0:
 		UiFrame.text(self, _message, Vector2(p.position.x + LIST_W + 28, p.end.y - 35), GOOD if _message_ok else BAD)
 
