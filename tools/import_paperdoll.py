@@ -10,6 +10,9 @@ character's GIFs (see paperdoll/source/ and the peasant SOURCE.md):
   fidget_<layer>      rows 0-7: fidget wearing only <layer>
   tools_bare.png      rows 0-7: tool_chop bare, rows 8-15: tool_dig bare (48px cells)
   tools_<layer>       the same rows wearing only <layer>
+  move_bare.png       rows 0-7: sprint bare, rows 8-15: dash bare (48px cells, skeleton-v3 like walk)
+  move_<layer>        the same rows wearing only <layer> (starter layers only: the armour sets have no
+                      sprint or dash, the Player falls back to a faster walk / no clip for them)
 Each layer is the difference between "body wearing it" and "bare body", so it holds exactly the
 item's pixels. Single-item GIFs from PixelLab merge identical frames, which is why the worn
 composites (always 8 distinct frames) are used instead.
@@ -32,7 +35,8 @@ HEADER = 18
 BG = np.array([31, 37, 44])
 FRAME = 48
 FEET_Y = 36
-ANIMS = ["walk", "idle", "fidget_scratch", "tool_chop", "tool_dig", "attack_strike"]
+ANIMS = ["walk", "idle", "fidget_scratch", "tool_chop", "tool_dig", "attack_strike", "sprint", "dash"]
+MOVE_ANIMS = ["sprint", "dash"]  # rows 0-7 and 8-15 of move_*.png
 TOOL_ANIMS = ["tool_chop", "tool_dig"]  # 48px skeleton clips, rows 0-7 and 8-15 of tools_*.png
 LAYERS = ["chest", "feet", "head"]
 # Monster armour pieces (PixelLab character_equipment items drawn after their icons), captured like the
@@ -146,6 +150,9 @@ def main() -> None:
     # The weapon strike (one-handed, skeleton-v3 custom poses, 48px canvas like the tool clips):
     # attack_bare.png and attack_<layer>.png, rows = the 8 directions.
     bare["attack_strike"] = load_sheet(SRC / "attack_bare.png", 48)[:8]
+    move_bare = load_sheet(SRC / "move_bare.png", 48)
+    for i, anim in enumerate(MOVE_ANIMS):
+        bare[anim] = move_bare[i * 8:(i + 1) * 8]
     worn = {}
     for layer in LAYERS:
         wi = load_sheet(SRC / f"walkidle_{layer}.png", 48)
@@ -156,6 +163,9 @@ def main() -> None:
         for i, anim in enumerate(TOOL_ANIMS):
             worn[(anim, layer)] = tw[i * 8:(i + 1) * 8]
         worn[("attack_strike", layer)] = load_sheet(SRC / f"attack_{layer}.png", 48)[:8]
+        mw = load_sheet(SRC / f"move_{layer}.png", 48)
+        for i, anim in enumerate(MOVE_ANIMS):
+            worn[(anim, layer)] = mw[i * 8:(i + 1) * 8]
 
     # Placement on the 48px grid: walk is shifted so its lowest foot pixel sits on FEET_Y; idle and
     # fidget are lined up onto walk's first frame (one offset per animation, the median over directions).
@@ -166,7 +176,7 @@ def main() -> None:
     for anim in ("idle", "fidget_scratch"):
         found = [align(walk0[d], bare[anim][d][0]) for d in range(8)]
         offsets[anim] = (int(np.median([f[0] for f in found])), int(np.median([f[1] for f in found])))
-    for anim in TOOL_ANIMS + ["attack_strike"]:
+    for anim in TOOL_ANIMS + ["attack_strike"] + MOVE_ANIMS:
         offsets[anim] = offsets["walk"]
     print("offsets", offsets)
 

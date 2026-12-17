@@ -72,7 +72,7 @@ func _on_visibility_changed() -> void:
 func categories() -> Array[String]:
 	var out: Array[String] = []
 	for r in recipes:
-		if r and r.station == _station and not out.has(r.category):
+		if r and r.enabled and r.station == _station and not out.has(r.category):
 			out.append(r.category)
 	return out
 
@@ -83,7 +83,7 @@ func _tab_recipes() -> Array[Recipe]:
 	if cats.is_empty():
 		return out
 	for r in recipes:
-		if r and r.station == _station and r.category == cats[clampi(tab, 0, cats.size() - 1)]:
+		if r and r.enabled and r.station == _station and r.category == cats[clampi(tab, 0, cats.size() - 1)]:
 			out.append(r)
 	return out
 
@@ -241,7 +241,7 @@ func _draw() -> void:
 
 func _draw_detail(recipe: Recipe, at: Vector2) -> void:
 	if recipe == null:
-		UiFrame.text(self, "NOTHING TO MAKE HERE", at + Vector2(0, 10), UiFrame.DIM)
+		UiFrame.text(self, "NOTHING TO CRAFT YET", at + Vector2(0, 10), UiFrame.DIM)
 		return
 	var item := recipe.result
 	if item.icon:

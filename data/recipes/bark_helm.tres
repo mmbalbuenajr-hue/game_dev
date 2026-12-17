@@ -13,3 +13,4 @@ result = ExtResource("4_igj2b")
 ingredients = Array[ExtResource("1_v486s")]([ExtResource("2_m2oh1"), ExtResource("3_hxj2i")])
 amounts = PackedInt32Array(3, 1)
 category = "Rootwarden"
+enabled = false

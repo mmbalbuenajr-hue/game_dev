@@ -726,6 +726,10 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
+	_check(craft_panel.categories().is_empty() and craft_panel.selected_recipe() == null,
+		"the armour recipes are switched off for now: nothing to craft (%s)" % str(craft_panel.categories()))
+	for r: Recipe in craft_panel.recipes:
+		r.enabled = true # the crafting itself still works: test it with the recipes switched on
 	_check(craft_panel.categories() == ["Slimeguard", "Wolfpelt", "Rootwarden"], "three sets to craft (%s)" % str(craft_panel.categories()))
 	var hood_recipe := craft_panel.selected_recipe()
 	var gel_had := player.inventory.count_of(gel)
@@ -738,6 +742,8 @@ func _run() -> void:
 	_check(not craft_panel.craft_selected(), "can't craft without the materials")
 	player.inventory.add(pelt, pelts_had)
 	await _shot("12_crafting")
+	for r: Recipe in craft_panel.recipes:
+		r.enabled = false
 	craft_panel.close()
 	_check(not paused and craft_panel.is_in_group(&"esc_closes"), "it closes (Esc too) and the game goes on")
 
@@ -766,6 +772,7 @@ func _run() -> void:
 	await _shot("13_rootwarden")
 
 	await _harvesting_checks()
+	await _sprint_dash_checks()
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
@@ -896,6 +903,75 @@ func _harvesting_checks() -> void:
 	if seat:
 		seat.free()
 	await _shot("15_harvested")
+
+
+## Sprint (Shift): faster, the PixelLab run cycle, stamina drains, winded when it runs out.
+## Dash (Space): a quick burst with its own clip, afterimages, a stamina cost, hits go through it.
+func _sprint_dash_checks() -> void:
+	_release_all()
+	# The starter outfit has sprint and dash drawn (the armour sets don't: he sprints with a faster walk).
+	for id: String in ["peasant_hood", "linen_tunic", "patched_trousers"]:
+		player.equipment.equip(load("res://data/items/%s.tres" % id) as ItemData)
+	await process_frame
+	var start := Vector2(40 * 16 + 8, 34 * 16 + 13)
+	player.global_position = start
+	player.velocity = Vector2.ZERO
+	player.stamina = player.max_stamina
+	await physics_frame
+	await _hold([&"move_right"], 0.5)
+	var walked := player.global_position.x - start.x
+	await create_timer(0.3).timeout
+	player.global_position = start
+	player.stamina = player.max_stamina
+	await physics_frame
+	Input.action_press(&"sprint")
+	Input.action_press(&"move_right")
+	await create_timer(0.25).timeout
+	_check(player.is_sprinting() and player.sprite.animation == &"sprint_east",
+		"Shift sprints with the run cycle (%s)" % player.sprite.animation)
+	_check((player.get_node("HeadLayer") as AnimatedSprite2D).animation == &"sprint_east",
+		"the hood is drawn running too")
+	await create_timer(0.25).timeout
+	Input.action_release(&"move_right")
+	Input.action_release(&"sprint")
+	var sprinted := player.global_position.x - start.x
+	_check(sprinted > walked * 1.35, "sprinting covers more ground (%.0f vs %.0f px)" % [sprinted, walked])
+	_check(player.stamina < player.max_stamina - 3.0, "sprinting drains stamina (%.0f)" % player.stamina)
+	await _shot("16_sprint")
+	await create_timer(0.3).timeout
+	player.stamina = 1.0
+	Input.action_press(&"sprint")
+	Input.action_press(&"move_right")
+	await create_timer(0.3).timeout
+	_check(not player.is_sprinting(), "out of stamina he can't sprint")
+	Input.action_release(&"move_right")
+	Input.action_release(&"sprint")
+	await create_timer(0.2).timeout
+
+	player.global_position = start
+	player.velocity = Vector2.ZERO
+	player.stamina = player.max_stamina
+	await physics_frame
+	_check(player.dash(Vector2.RIGHT), "Space dashes")
+	_check(player.sprite.animation == &"dash_east", "with the dash clip (%s)" % player.sprite.animation)
+	_check(is_equal_approx(player.stamina, player.max_stamina - player.dash_stamina_cost), "a dash costs stamina")
+	var hp := player.health
+	_check(player.take_hit(10.0, player.global_position + Vector2(10, 0)) == 0.0 and player.health == hp,
+		"hits go through him mid-dash")
+	await create_timer(0.1).timeout
+	var ghosts := 0
+	for n in player.get_parent().get_children():
+		if n is Node2D and n.get_child_count() > 0 and n.get_child(0) is Sprite2D and n.modulate.b > n.modulate.r:
+			ghosts += 1
+	_check(ghosts >= 2, "afterimages trail behind (%d)" % ghosts)
+	await _shot("17_dash")
+	await create_timer(0.3).timeout
+	var dashed := player.global_position.x - start.x
+	_check(dashed > 45.0 and not player.is_dashing(), "the dash carries him forward (%.0f px)" % dashed)
+	await create_timer(0.5).timeout
+	player.stamina = 5.0
+	_check(not player.dash(Vector2.LEFT), "no dash without the stamina")
+	player.stamina = player.max_stamina
 
 
 func _hold(actions: Array[StringName], seconds: float) -> void:

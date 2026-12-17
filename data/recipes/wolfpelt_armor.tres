@@ -13,3 +13,4 @@ result = ExtResource("4_l1a5f")
 ingredients = Array[ExtResource("1_1adlv")]([ExtResource("2_gvjy2"), ExtResource("3_bd17i")])
 amounts = PackedInt32Array(5, 3)
 category = "Wolfpelt"
+enabled = false

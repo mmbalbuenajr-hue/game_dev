@@ -26,6 +26,16 @@ frame 3). A first try described "swings a club down" and PixelLab drew a club in
 draws it already), so it was deleted: keep weapon clips empty-handed. Captured as
 `source/attack_bare.png` and `source/attack_<layer>.png` (rows = the 8 directions).
 
+Sprint and dash (starter outfit only, the armour sets are not drawn for them):
+- sprint `43d29e14-4b33-4e51-9ef5-59ae66143455`: skeleton-v3 template `running-8-frames`, 8 directions,
+  48px canvas like walk (24 generations); dressed with hood + tunic + belt + boots (82).
+- dash `96f4aa2e-f672-4a3d-bf40-25c5fcae85b3`: skeleton-v3 custom poses "quick low forward dash"
+  (8 frames: crouch, burst leaning forward with the arms swept back, hold, recover; PixelLab trimmed the
+  lean on frames 2-4 to keep the hands in reach), 8 directions (24); dressed with the same four (79).
+  The poses are in `tool_poses.json` under `dash`.
+Captured as `source/move_bare.png` (no outfit parameter: with nothing worn `outfit=worn` returns 409)
+and `source/move_<layer>.png` (rows 0-7 sprint, 8-15 dash). The skeleton tracks them like walk.
+
 Monster armour sets (`gear/<piece>_<anim>.png`): one PixelLab equipment item per piece, made on
 this character with `character_equipment` (make_item, then dressed on walk, idle, tool_chop, tool_dig
 and attack_strike; not on fidget_scratch, so set gear has no fidget and the Player skips it). Three

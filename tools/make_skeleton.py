@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "assets/art/characters/peasant/paperdoll"
 OUT = ROOT / "data/player/peasant_skeleton.json"
 DIRS = ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"]
-ANIMS = ["idle", "walk", "fidget_scratch"]
+ANIMS = ["idle", "walk", "fidget_scratch", "sprint", "dash"]
 ## The body is tracked dressed (body + worn layers): clothes give the joints texture to follow.
 TRACK_LAYERS = ["feet", "chest", "head"]
 FRAME = 48

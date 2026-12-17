@@ -18,6 +18,7 @@ tune the recipes there). Mono 16-bit WAV, 44.1 kHz. No third-party audio.
 | rock_break | 3 | a rock bursting into rubble |
 | tool_clink | 3 | an axe or pickaxe glancing off something it can't break |
 | pluck | 3 | picking mushrooms |
+| dash_whoosh | 3 | the player's dash (game/player/player.gd) |
 
 Each set has a `<set>.tres` AudioStreamRandomizer (made by `tools/build_prototype_scenes.gd`):
 random variation without repeats, pitch spread ×1.12, ±2 dB. Loudness per set: `SOUND_DB` in the

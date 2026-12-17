@@ -24,9 +24,12 @@ signal knocked_out
 signal item_picked_up(item: ItemData)
 ## A swing landed on monsters: how many were hit.
 signal struck(hits: int)
+## A dash started (toward `direction`).
+signal dashed(direction: Vector2)
 
 ## Tile size, for aiming at the tile in front.
 const TILE := 16
+const DUST_TEXTURE := preload("res://assets/art/environment/forest/fx_dust.png")
 
 ## Animation suffixes, indexed by direction: 0 = east, then clockwise in 45° steps (Godot's +y is down).
 const FACINGS: Array[StringName] = [
@@ -37,6 +40,20 @@ const FACINGS: Array[StringName] = [
 @export var max_speed: float = 90.0
 @export var acceleration: float = 900.0
 @export var friction: float = 1100.0
+@export_group("Sprint and dash")
+## Holding sprint (Shift) while moving: speed x this, the sprint_* run cycle, stamina drains.
+@export var sprint_multiplier: float = 1.6
+@export var sprint_stamina_per_second: float = 9.0
+## Out of stamina, he can't sprint again until it is back above this.
+@export var sprint_recover_stamina: float = 20.0
+## Dash (Space): a burst toward the move direction (or where he faces), dodging hits on the way.
+@export var dash_speed: float = 300.0
+@export var dash_time: float = 0.22
+@export var dash_stamina_cost: float = 15.0
+@export var dash_cooldown: float = 0.4
+## Seconds between afterimages left behind during a dash.
+@export var dash_ghost_interval: float = 0.035
+@export_group("")
 ## Seconds of standing still before an idle fidget (random within this range).
 @export var fidget_interval: Vector2 = Vector2(6.0, 12.0)
 ## Idle fidget animations; each needs "<name>_<facing>" in the SpriteFrames.
@@ -104,6 +121,13 @@ var _next_fidget: float = 0.0
 var _fidgeting: bool = false
 var _base_speed: float = 0.0
 var _using: ItemData = null
+var _sprinting: bool = false
+var _winded: bool = false # ran out of stamina sprinting
+var _dash_left: float = 0.0
+var _dash_dir: Vector2 = Vector2.ZERO
+var _dash_cooldown_left: float = 0.0
+var _ghost_left: float = 0.0
+var _dust_step: float = 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
@@ -164,7 +188,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## use animation; seeds / a bucket act on the tile in front; anything else harvests a grown crop
 ## there. False when nothing happened or he is already busy using something.
 func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
-	if _using or _knocked_out > 0.0:
+	if _using or _knocked_out > 0.0 or is_dashing():
 		return false
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	if target.distance_to(global_position) > 1.0:
@@ -205,8 +229,8 @@ func take_damage(amount: float) -> void:
 ## A monster's hit from `from`: armor (Defense) blocks part of it, he flashes, is pushed back and
 ## can't be hurt again for a moment. Returns the damage taken (0 while invulnerable or down).
 func take_hit(amount: float, from: Vector2) -> float:
-	if _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0:
-		return 0.0
+	if _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0 or is_dashing():
+		return 0.0 # a dash goes through hits
 	var dealt := amount * (1.0 - resistance())
 	_invulnerable = invulnerable_time
 	_flash = 1.0
@@ -424,7 +448,7 @@ func _physics_process(delta: float) -> void:
 		modulate = Color(1, 1, 1, 0.55 if int(_invulnerable * 12.0) % 2 == 0 else 1.0) # blink while protected
 	elif modulate != Color.WHITE:
 		modulate = Color.WHITE
-	if not _using and stamina < max_stamina:
+	if not _using and not _sprinting and not is_dashing() and stamina < max_stamina:
 		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus) * delta, max_stamina)
 		vitals_changed.emit()
 	if _health_regen > 0.0 and health < max_health and health > 0.0:
@@ -434,12 +458,30 @@ func _physics_process(delta: float) -> void:
 	if _using:
 		input = Vector2.ZERO # planted while swinging
 	var moving := input != Vector2.ZERO
+	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
+	if Input.is_action_just_pressed(&"dash"):
+		dash(input)
 
-	if moving:
-		velocity = velocity.move_toward(input * max_speed, acceleration * delta)
-		facing = facing_from(input)
+	if is_dashing():
+		_dash_left -= delta
+		# Full speed, then easing off over the last third so it doesn't stop dead.
+		var t := clampf(_dash_left / (dash_time * 0.35), 0.0, 1.0)
+		velocity = _dash_dir * lerpf(max_speed, dash_speed, t)
+		_ghost_left -= delta
+		if _ghost_left <= 0.0:
+			_ghost_left = dash_ghost_interval
+			_leave_ghost()
+		if _dash_left <= 0.0:
+			_end_dash()
+		moving = true
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+		_update_sprint(moving, delta)
+		var speed := max_speed * (sprint_multiplier if _sprinting else 1.0)
+		if moving:
+			velocity = velocity.move_toward(input * speed, acceleration * (1.5 if _sprinting else 1.0) * delta)
+			facing = facing_from(input)
+		else:
+			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
 	velocity += _knock
 	_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
@@ -479,16 +521,172 @@ func _update_animation(moving: bool, delta: float) -> void:
 		_idle_time += delta
 		if _idle_time >= _next_fidget and _start_fidget():
 			return
-	var anim := StringName(("walk_" if moving else "idle_") + facing)
+	if is_dashing():
+		return # the dash clip plays out
+	var gait := "walk"
+	sprite.speed_scale = 1.0
+	if moving and _sprinting:
+		if can_play(StringName("sprint_" + facing)):
+			gait = "sprint"
+		else:
+			sprite.speed_scale = sprint_multiplier # worn gear without a run cycle: a faster walk
+	var anim := StringName((gait + "_" if moving else "idle_") + facing)
 	if sprite.animation == anim:
 		return
-	# Keep the walk cycle in step when only the direction changes.
-	var keep_phase := moving and String(sprite.animation).begins_with("walk_")
+	# Keep the cycle in step when only the direction changes.
+	var keep_phase := moving and String(sprite.animation).begins_with(gait + "_")
 	var frame := sprite.frame
 	var progress := sprite.frame_progress
 	sprite.play(anim)
 	if keep_phase:
 		sprite.set_frame_and_progress(frame, progress)
+
+
+## True if the body and every worn layer have `anim` (worn gear is only drawn for some clips).
+func can_play(anim: StringName) -> bool:
+	if not sprite.sprite_frames.has_animation(anim):
+		return false
+	for node_path: NodePath in LAYER_NODES.values():
+		var layer := get_node(node_path) as AnimatedSprite2D
+		if layer.visible and layer.sprite_frames and not layer.sprite_frames.has_animation(anim):
+			return false
+	return true
+
+
+func is_sprinting() -> bool:
+	return _sprinting
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
+
+
+## Sprint while the button is held, he is moving and has stamina; out of stamina he is winded
+## until it is back above sprint_recover_stamina.
+func _update_sprint(moving: bool, delta: float) -> void:
+	if _winded and stamina >= sprint_recover_stamina:
+		_winded = false
+	var want := moving and not _using and not _winded and Input.is_action_pressed(&"sprint")
+	if want and stamina > 0.0:
+		_sprinting = true
+		stamina = maxf(stamina - sprint_stamina_per_second * delta, 0.0)
+		vitals_changed.emit()
+		if stamina <= 0.0:
+			_winded = true
+			_sprinting = false
+		_dust_step -= delta
+		if _dust_step <= 0.0:
+			_dust_step = 0.2
+			_kick_dust(4, 0.4)
+	else:
+		_sprinting = false
+
+
+## A quick burst toward `direction` (zero: where he faces). Costs stamina; not while swinging, knocked
+## out or cooling down. True if he dashed.
+func dash(direction: Vector2 = Vector2.ZERO) -> bool:
+	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or stamina < dash_stamina_cost:
+		return false
+	_dash_dir = direction.normalized() if direction != Vector2.ZERO else facing_vector(facing)
+	facing = facing_from(_dash_dir)
+	stamina -= dash_stamina_cost
+	vitals_changed.emit()
+	_dash_left = dash_time
+	_ghost_left = 0.0
+	_fidgeting = false
+	reset_idle_timer()
+	var anim := StringName("dash_" + facing)
+	sprite.speed_scale = 1.0
+	if can_play(anim):
+		# The clip's first frames are the crouch before the burst: start on the push-off.
+		sprite.play(anim)
+		sprite.frame = 1
+	_kick_dust(8, 0.6)
+	_play_sound(&"dash_whoosh")
+	dashed.emit(_dash_dir)
+	return true
+
+
+func _end_dash() -> void:
+	_dash_left = 0.0
+	_dash_cooldown_left = dash_cooldown
+	velocity = _dash_dir * max_speed
+	sprite.play(StringName("idle_" + facing))
+
+
+## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
+func _leave_ghost() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var ghost := Node2D.new()
+	ghost.position = position
+	ghost.modulate = Color(0.75, 0.85, 1.0, 0.45)
+	for node: AnimatedSprite2D in [sprite] + _layer_sprites():
+		if not node.visible or node.sprite_frames == null or not node.sprite_frames.has_animation(node.animation):
+			continue
+		var copy := Sprite2D.new()
+		copy.texture = node.sprite_frames.get_frame_texture(node.animation, node.frame)
+		copy.centered = node.centered
+		copy.offset = node.offset
+		copy.position = node.position
+		copy.flip_h = node.flip_h
+		ghost.add_child(copy)
+	parent.add_child(ghost)
+	parent.move_child(ghost, get_index()) # behind him when level
+	var t := ghost.create_tween()
+	t.tween_property(ghost, ^"modulate:a", 0.0, 0.25)
+	t.tween_callback(ghost.queue_free)
+
+
+func _layer_sprites() -> Array[AnimatedSprite2D]:
+	var out: Array[AnimatedSprite2D] = []
+	for node_path: NodePath in LAYER_NODES.values():
+		out.append(get_node(node_path) as AnimatedSprite2D)
+	return out
+
+
+## A puff of dust at his feet (sprint steps, dash take-off).
+func _kick_dust(amount: int, lifetime: float) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var p := CPUParticles2D.new()
+	p.position = position + Vector2(0, -1)
+	p.texture = DUST_TEXTURE
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = amount
+	p.lifetime = lifetime
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(4, 1)
+	p.direction = Vector2(-velocity.normalized().x, -0.6) if velocity.length() > 1.0 else Vector2(0, -1)
+	p.spread = 50.0
+	p.initial_velocity_min = 6.0
+	p.initial_velocity_max = 18.0
+	p.gravity = Vector2(0, -4)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.0
+	p.color = Color(0.62, 0.53, 0.40, 0.55)
+	var fade := Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	p.finished.connect(p.queue_free)
+	parent.add_child(p)
+	p.emitting = true
+
+
+func _play_sound(set_name: StringName) -> void:
+	var path := "res://assets/audio/sfx/%s.tres" % set_name
+	if not ResourceLoader.exists(path):
+		return
+	var player := AudioStreamPlayer2D.new()
+	player.stream = load(path)
+	player.bus = &"SFX"
+	player.finished.connect(player.queue_free)
+	add_child(player)
+	player.play()
 
 
 func _start_fidget() -> bool:

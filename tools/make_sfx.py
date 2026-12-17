@@ -16,6 +16,8 @@ Harvesting (game/world/harvestable.gd):
   rock_break_N     a rock bursting into rubble
   tool_clink_N     a tool glancing off something it can't cut
   pluck_N          picking up a mushroom or a stick
+Player (game/player/player.gd):
+  dash_whoosh_N    a dash: a quick rising-then-falling rush of air and cloth
 
 Run:  python3 tools/make_sfx.py [set names...]   (all sets when none are given)
 """
@@ -256,6 +258,20 @@ def pluck(seed: int) -> np.ndarray:
     return finish(pop * 0.8 + tear * 0.4, 0.5)
 
 
+def dash_whoosh(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    dur = 0.32
+    t = t_axis(dur)
+    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.6 * np.exp(-t / 0.25)
+    noise = rng.normal(0, 1, t.size)
+    # A band that sweeps up then down, like air past the ear.
+    lo, hi = band(noise, 500, 1400), band(noise, 1400, 3200)
+    mix = np.clip(np.sin(np.pi * t / dur) * 1.2, 0, 1)
+    x = (lo * (1 - mix) + hi * mix) * env
+    cloth = band(grains(rng, dur, 14, (0.004, 0.012), lambda r: r.uniform(0.02, 0.2), (0.1, 0.35)), 300, 2000)
+    return finish(x + cloth * 0.4, 0.45)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -270,6 +286,7 @@ SETS = {
     "rock_break": (rock_break, 3),
     "tool_clink": (tool_clink, 3),
     "pluck": (pluck, 3),
+    "dash_whoosh": (dash_whoosh, 3),
 }
 
 

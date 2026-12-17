@@ -13,3 +13,4 @@ result = ExtResource("4_e6gn8")
 ingredients = Array[ExtResource("1_rakyv")]([ExtResource("2_b1lby"), ExtResource("3_pyxvp")])
 amounts = PackedInt32Array(8, 1)
 category = "Slimeguard"
+enabled = false

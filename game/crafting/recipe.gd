@@ -12,6 +12,8 @@ extends Resource
 @export var station: StringName = &"workbench"
 ## Group it is listed under at the station (the armor set's name, e.g. "Slimeguard").
 @export var category: String = ""
+## Off: kept in data/ but not offered at the station (the armour sets are switched off for now).
+@export var enabled: bool = true
 
 
 func amount(i: int) -> int:

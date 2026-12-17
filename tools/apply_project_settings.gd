@@ -35,7 +35,10 @@ func _init() -> void:
 	_action("move_left", [KEY_A, KEY_LEFT])
 	_action("move_right", [KEY_D, KEY_RIGHT])
 	_action("attack", [KEY_J], [MOUSE_BUTTON_LEFT])
-	_action("dodge", [KEY_SPACE])
+	if ProjectSettings.has_setting("input/dodge"):
+		ProjectSettings.clear("input/dodge") # renamed to "dash"
+	_action("dash", [KEY_SPACE]) # quick burst in the moving (or facing) direction
+	_action("sprint", [KEY_SHIFT]) # hold to run, drains stamina
 	_action("interact", [KEY_E])
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])

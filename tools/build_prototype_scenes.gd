@@ -24,6 +24,8 @@ const ANIMS := [
 	["tool_chop", 12.0, false], # axe / hoe / pickaxe (left click)
 	["tool_dig", 10.0, false], # shovel
 	["attack_strike", 13.0, false], # weapons and the torch: a one-handed diagonal strike
+	["sprint", 14.0, true], # Shift: PixelLab running-8-frames
+	["dash", 32.0, false], # Space: a quick low lunge (frames 1-7 play over the 0.22 s burst)
 ]
 const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
 ## Paperdoll layer -> the starter item that wears it.
@@ -160,6 +162,8 @@ const ITEM_EXTRA := {
 ## [id, name, {tier: {stat: value}}, {tier: text}, pieces: [id, name, slot, {stats}, description, {ingredient: amount}]]
 const SET_DIR := "res://data/sets/"
 const RECIPE_DIR := "res://data/recipes/"
+## The armour sets' recipes are made switched off (Recipe.enabled): not offered at the workbench for now.
+const ARMOR_RECIPES_ENABLED := false
 const GEAR_ART := PAPERDOLL + "gear/"
 const ARMOR_SETS := [
 	["slimeguard", "Slimeguard", {2: {"health_regen": 0.5, "max_stamina": 15.0}, 3: {"max_health": 25.0}},
@@ -254,7 +258,7 @@ const LAYER_SLOTS := ["Legs", "Chest", "Head"]
 const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
-	"pluck": 3}
+	"pluck": 3, "dash_whoosh": 3}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -534,6 +538,7 @@ func _build_sets() -> void:
 				recipe.id = StringName(id)
 				recipe.result = load(path)
 				recipe.category = row[1]
+				recipe.enabled = ARMOR_RECIPES_ENABLED
 				var needs: Dictionary = piece[5]
 				var amounts := PackedInt32Array()
 				for ingredient: String in needs:
