@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_qm0pe"]
 [ext_resource type="Texture2D" path="res://assets/art/environment/forest/rock_small.png" id="2_h0t7k"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_d3gee"]
-size = Vector2(18, 7)
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_d3gee"]
+points = PackedVector2Array(-11, -5, -7, -10, 9, -10, 12, -5, 11, 0, -10, 0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lqfkv"]
-size = Vector2(20, 14)
+size = Vector2(28, 16)
 
-[node name="RockSmall" type="Node2D" unique_id=533020377]
+[node name="RockSmall" type="Node2D" unique_id=2069295106]
 script = ExtResource("1_qm0pe")
 tool = &"pickaxe"
 hits = 2
@@ -19,23 +19,22 @@ drop_max = PackedInt32Array(3)
 fx = &"stone"
 height = 14.0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1703968349]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1782983589]
 texture = ExtResource("2_h0t7k")
 centered = false
 offset = Vector2(-11, -14)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=133754081]
+[node name="Body" type="StaticBody2D" parent="." unique_id=240043719]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=214292455]
-position = Vector2(0, -3.5)
-shape = SubResource("RectangleShape2D_d3gee")
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1139572975]
+shape = SubResource("ConvexPolygonShape2D_d3gee")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=938565783]
+[node name="HitArea" type="Area2D" parent="." unique_id=1409959928]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=920180452]
-position = Vector2(0, -7)
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1697946832]
+position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_lqfkv")

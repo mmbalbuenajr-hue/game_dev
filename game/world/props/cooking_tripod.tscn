@@ -2,19 +2,18 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/environment/camp/cooking_tripod.png" id="1_6c8vs"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fmctn"]
-size = Vector2(20, 6)
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_fmctn"]
+points = PackedVector2Array(-6, -6, 7, -6, 8, -1, 7, 0, -6, 0, -8, -2)
 
-[node name="CookingTripod" type="Node2D" unique_id=1874847478]
+[node name="CookingTripod" type="Node2D" unique_id=861555459]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1274942960]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=21775760]
 texture = ExtResource("1_6c8vs")
 centered = false
 offset = Vector2(-15, -27)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1822036537]
+[node name="Body" type="StaticBody2D" parent="." unique_id=677546274]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=424326560]
-position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_fmctn")
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=312574354]
+shape = SubResource("ConvexPolygonShape2D_fmctn")

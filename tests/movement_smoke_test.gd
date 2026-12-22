@@ -813,6 +813,7 @@ func _harvesting_checks() -> void:
 	_check(player.inventory.selected_item().id == &"axe", "the axe is selected")
 	var logs := load("res://data/items/logs.tres") as ItemData
 	var logs0 := player.inventory.count_of(logs)
+	var sticks0 := player.inventory.count_of(load("res://data/items/sticks.tres") as ItemData)
 	player.facing = &"north"
 	await physics_frame
 	await physics_frame
@@ -838,7 +839,10 @@ func _harvesting_checks() -> void:
 			stump = n
 	_check(stump != null and stump.scene_file_path.ends_with("stump_cut.tscn"), "it leaves a stump")
 	var drops := get_nodes_in_group(&"pickup")
-	_check(drops.size() >= 6, "logs and sticks lie on the ground (%d pickups)" % drops.size())
+	# one may already have floated to him (the first lies near the stump, inside the pickup magnet)
+	var sticks := load("res://data/items/sticks.tres") as ItemData
+	var gained := player.inventory.count_of(logs) - logs0 + player.inventory.count_of(sticks) - sticks0
+	_check(drops.size() + gained >= 6, "logs and sticks drop (%d on the ground, %d already picked up)" % [drops.size(), gained])
 	for d in drops:
 		(d as Node2D).global_position = player.global_position + Vector2(2, 0)
 	await create_timer(1.0).timeout
@@ -883,6 +887,28 @@ func _harvesting_checks() -> void:
 			stones += 1
 	_check(stones >= 2 and get_nodes_in_group(&"pickup").size() > pickups0, "stones drop (%d)" % stones)
 	await create_timer(0.3).timeout
+
+	# Footprints follow the art: walking from the side into a big stump or boulder he stops at its
+	# roots / rock (the old footprints were thin strips at the base, so he walked into the picture).
+	for solid_name: String in ["stump_large", "boulder_large"]:
+		var solid := (load("res://game/world/props/%s.tscn" % solid_name) as PackedScene).instantiate() as Node2D
+		solid.position = base
+		entities.add_child(solid)
+		var start := player.global_position
+		player.global_position = base + Vector2(-56, -8)
+		player.reset_physics_interpolation()
+		await physics_frame
+		Input.action_press(&"move_right")
+		await create_timer(0.9).timeout
+		Input.action_release(&"move_right")
+		await physics_frame
+		_check(player.global_position.x < base.x - 22.0,
+			"he can't walk into the %s from the side (stops %.0f px from its middle)" % [solid_name, base.x - player.global_position.x])
+		solid.free()
+		player.global_position = start
+		player.facing = &"north"
+		player.reset_physics_interpolation()
+		await physics_frame
 
 	var shrub := (load("res://game/world/props/twig_shrub.tscn") as PackedScene).instantiate() as Harvestable
 	shrub.position = base

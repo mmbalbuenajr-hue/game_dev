@@ -1,8 +1,9 @@
 """Builds data/world/forest_props.json from the trimmed sprites in assets/art/environment/forest/.
 
 Each entry: sprite size, base (ground-contact point = scene origin), solid footprint (blocks movement),
-hit box (what tools will target), harvest data and wind sway. Footprints/bases of solid objects are set
-by hand from the art; everything else is measured. Swaying sprites get 3px side padding so the shader
+hit box (what tools will target), harvest data and wind sway. Bases of solid objects are set by hand
+from the art; their footprints are polygons fitted to the art (FOOT_SHAPE below); everything else is
+measured. Swaying sprites get 3px side padding so the shader
 can move their tops without clipping (run once; padding is detected and not added twice).
 Usage: python3 tools/make_forest_catalog.py
 """
@@ -157,6 +158,82 @@ for _i in range(1, 3):
     HARVEST[f'sedge_{_i}'] = _h([['plant_fiber', 1, 1]], 'leaf')
     HARVEST[f'pond_stone_{_i}'] = _h([['stones', 1, 2]], 'stone')
 
+# Solid footprints: the ground an object visibly covers, so nobody walks into its roots or rock.
+# ('hull', band): convex hull of the art's opaque pixels from `band` px above the base down to the base
+#   (per row only the run holding / nearest the base, so loose debris beside it is ignored).
+# ('oval', w, h): an octagon w x h px sitting on the base, for trees (their art has a ground patch and
+#   grass round the trunk that is walkable; the roots and trunk are not).
+# Points are relative to the base (y up is negative); 'footprint' keeps the bounding size (w, h).
+FOOT_SHAPE = {
+    'oak_large': ('oval', 50, 16), 'tree_round': ('oval', 22, 8), 'birch': ('oval', 12, 6),
+    'dead_tree': ('oval', 26, 11), 'tree_tall': ('oval', 26, 10), 'birch_pair': ('oval', 26, 9),
+    'tree_young': ('oval', 9, 5), 'dead_trunk_broken': ('oval', 46, 14),
+    'stump_large': ('hull', 24), 'log_large': ('hull', 22), 'boulder_large': ('hull', 26),
+    'stump_cut': ('hull', 12), 'stump_mossy': ('hull', 13), 'rock_small': ('hull', 10),
+    'tent_old': ('hull', 30), 'log_seat': ('hull', 11), 'firewood_pile': ('hull', 14),
+    'stump_axe': ('hull', 13), 'cooking_tripod': ('hull', 6),
+}
+
+
+def _convex_hull(pts):
+    pts = sorted(set(pts))
+    if len(pts) < 3:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
+            up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+
+
+def _simplify(poly, min_area=3.0, max_points=12):
+    """Drops hull corners that barely bend the outline (tiny triangles), keeping at most max_points."""
+    poly = list(poly)
+    while len(poly) > 4:
+        areas = []
+        for i in range(len(poly)):
+            a, b, c = poly[i - 1], poly[i], poly[(i + 1) % len(poly)]
+            areas.append(abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2.0)
+        i = int(np.argmin(areas))
+        if areas[i] >= min_area and len(poly) <= max_points:
+            break
+        poly.pop(i)
+    return poly
+
+
+def footprint_poly(img, bx, by, shape):
+    if shape[0] == 'oval':
+        w, h = shape[1], shape[2]
+        hw, cx, cy = w / 2.0, round(w * 0.22), round(h * 0.35)
+        pts = [(-hw + cx, -h), (hw - cx, -h), (hw, -h + cy), (hw, -cy), (hw - cx, 0), (-hw + cx, 0),
+               (-hw, -cy), (-hw, -h + cy)]
+        return [[round(x, 1), y] for x, y in pts]
+    a = img[..., 3] > 0
+    pts = []
+    for y in range(max(0, by - shape[1]), min(a.shape[0], by)):
+        xs = np.nonzero(a[y])[0]
+        if not len(xs):
+            continue
+        runs, start, prev = [], xs[0], xs[0]
+        for x in xs[1:]:
+            if x - prev > 3:
+                runs.append((start, prev))
+                start = x
+            prev = x
+        runs.append((start, prev))
+        r = min(runs, key=lambda r: 0 if r[0] <= bx <= r[1] else min(abs(r[0] - bx), abs(r[1] - bx)))
+        pts += [(int(r[0]), y), (int(r[1]) + 1, y), (int(r[0]), y + 1), (int(r[1]) + 1, y + 1)]
+    return [[int(x - bx), int(y - by)] for x, y in _simplify(_convex_hull(pts))]
+
+
 entries = []
 for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
     folder = {'camp': 'camp', 'pond': 'pond', 'lily': 'pond'}.get(kind, 'forest')
@@ -176,9 +253,16 @@ for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
     if hit is None:
         ys = np.nonzero(img[..., 3] > 0)[0]
         hit = (max(8, w - 2 * shift - 4), max(6, int((by - ys.min()) * 0.8)))
+    poly = None
+    if foot:
+        poly = footprint_poly(img, bx, by, FOOT_SHAPE[name])
+        xs_, ys_ = [p[0] for p in poly], [p[1] for p in poly]
+        foot = (int(round(2 * max(-min(xs_), max(xs_)))), int(round(-min(ys_))))
+        # tools must still find it from anywhere round the (now bigger) footprint
+        hit = (max(hit[0], foot[0] + 4), max(hit[1], foot[1] + 6))
     entries.append({
         'name': name, 'kind': kind, 'art': f'res://assets/art/environment/{folder}/{name}.png', 'size': [w, h], 'base': [bx, by],
-        'footprint': list(foot) if foot else None, 'hit': list(hit),
+        'footprint': list(foot) if foot else None, 'footprint_poly': poly, 'hit': list(hit),
         'tool': tool, 'drop': drop, 'hits': hits, 'sway': sway, 'sound': SOUND.get(name, ''),
         **HARVEST.get(name, {}),
     })

@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_nnrfn"]
 [ext_resource type="Texture2D" path="res://assets/art/environment/forest/log_large.png" id="2_pakqt"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_i232h"]
-size = Vector2(52, 12)
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_i232h"]
+points = PackedVector2Array(-31, -22, 22, -22, 27, -20, 30, -16, 31, -5, 28, 0, 3, 0, 0, -1, -21, -10, -29, -14)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_leads"]
-size = Vector2(56, 24)
+size = Vector2(66, 28)
 
-[node name="LogLarge" type="Node2D" unique_id=1572693934]
+[node name="LogLarge" type="Node2D" unique_id=1562974760]
 script = ExtResource("1_nnrfn")
 tool = &"axe"
 hits = 4
@@ -18,23 +18,22 @@ drop_min = PackedInt32Array(4)
 drop_max = PackedInt32Array(5)
 height = 41.0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=366035049]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1448710198]
 texture = ExtResource("2_pakqt")
 centered = false
 offset = Vector2(-31, -41)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=802925628]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1713258578]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=310491469]
-position = Vector2(0, -6)
-shape = SubResource("RectangleShape2D_i232h")
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1020755973]
+shape = SubResource("ConvexPolygonShape2D_i232h")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1738782805]
+[node name="HitArea" type="Area2D" parent="." unique_id=1186373332]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=247787785]
-position = Vector2(0, -12)
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=525922834]
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_leads")

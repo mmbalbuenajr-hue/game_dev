@@ -858,9 +858,7 @@ func _build_workbench() -> Node2D:
 	body.name = "Body"
 	body.collision_layer = LAYER_WORLD
 	body.collision_mask = 0
-	var shape := _rect_shape("Footprint", Vector2(24, 8))
-	shape.position = Vector2(0, -4)
-	body.add_child(shape)
+	body.add_child(_poly_shape("Footprint", _octagon(24.0, 12.0)))
 	bench.add_child(body)
 	var hit := Area2D.new()
 	hit.name = "HitArea"
@@ -1071,7 +1069,7 @@ func _build_prop_scenes() -> Dictionary:
 			body.name = "Body"
 			body.collision_layer = LAYER_WORLD
 			body.collision_mask = 0
-			body.add_child(_rect_shape("Footprint", Vector2(entry["footprint"][0], entry["footprint"][1])))
+			body.add_child(_poly_shape("Footprint", _footprint_points(entry)))
 			_add(root, body, root)
 
 		if String(entry["tool"]) != "":
@@ -1094,6 +1092,7 @@ func _build_prop_scenes() -> Dictionary:
 		scenes[prop_name] = {
 			"scene": load(path), "kind": kind,
 			"footprint_w": float(foot[0]) if foot != null else 0.0,
+			"footprint_h": float(foot[1]) if foot != null else 0.0,
 			"width": int(entry["size"][0]), "base_x": int(entry["base"][0]),
 		}
 	return scenes
@@ -1116,9 +1115,9 @@ func _add_reactor(root: Node2D, entry: Dictionary, kind: String) -> void:
 		area.set("sound_db", SOUND_DB.get(sound_name, 0.0))
 	var rigid := float(entry["sway"]) <= 0.0
 	if entry["footprint"] != null:
-		# Solid (trees): a ring just outside the trunk, so touching it counts as a bump.
-		area.add_child(_rect_shape("Touch", Vector2(entry["footprint"][0] + 6.0, entry["footprint"][1] + 6.0)))
-		(area.get_child(0) as CollisionShape2D).position.y += 3.0
+		# Solid (trees): a ring just outside the footprint, so touching it counts as a bump.
+		var grown := Geometry2D.offset_polygon(_footprint_points(entry), 3.0, Geometry2D.JOIN_MITER)
+		area.add_child(_poly_shape("Touch", grown[0] if not grown.is_empty() else _footprint_points(entry)))
 		area.set("bend", 0.0)
 		area.set("kick", 0.0 if rigid else 0.8)
 		area.set("stiffness", 160.0)
@@ -1177,6 +1176,38 @@ func _add_canopy_fader(root: Node2D, entry: Dictionary) -> void:
 	shape.position.y -= 2.0 # starts just above the base line, so standing in front doesn't fade it
 	area.add_child(shape)
 	_add(root, area, root)
+
+
+## A solid object's footprint: the polygon fitted to its art in the catalog (points relative to the
+## base), or for older entries a rectangle standing on the base.
+func _footprint_points(entry: Dictionary) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var poly: Variant = entry.get("footprint_poly")
+	if poly is Array and (poly as Array).size() >= 3:
+		for p: Array in poly:
+			pts.append(Vector2(float(p[0]), float(p[1])))
+		return pts
+	var w := float(entry["footprint"][0]) / 2.0
+	var h := float(entry["footprint"][1])
+	return PackedVector2Array([Vector2(-w, -h), Vector2(w, -h), Vector2(w, 0), Vector2(-w, 0)])
+
+
+func _poly_shape(shape_name: String, points: PackedVector2Array) -> CollisionShape2D:
+	var shape := ConvexPolygonShape2D.new()
+	shape.points = points
+	var col := CollisionShape2D.new()
+	col.name = shape_name
+	col.shape = shape
+	return col
+
+
+## An octagon w x h standing on the origin (rounded corners, so the player slides round it).
+func _octagon(w: float, h: float) -> PackedVector2Array:
+	var hw := w / 2.0
+	var cx := roundf(w * 0.22)
+	var cy := roundf(h * 0.35)
+	return PackedVector2Array([Vector2(-hw + cx, -h), Vector2(hw - cx, -h), Vector2(hw, -h + cy),
+		Vector2(hw, -cy), Vector2(hw - cx, 0), Vector2(-hw + cx, 0), Vector2(-hw, -cy), Vector2(-hw, -h + cy)])
 
 
 ## A rectangle whose bottom edge sits on the origin (the ground line).
@@ -1322,9 +1353,7 @@ func _build_well() -> Node2D:
 	body.name = "Body"
 	body.collision_layer = 1 # world
 	body.collision_mask = 0
-	var shape := _rect_shape("Footprint", Vector2(28, 10))
-	shape.position = Vector2(0, -5)
-	body.add_child(shape)
+	body.add_child(_poly_shape("Footprint", _octagon(28.0, 16.0))) # the stone ring's ground
 	well.add_child(body)
 	return well
 
@@ -1749,14 +1778,23 @@ func _cell_base(c: Vector2i) -> Vector2:
 	return Vector2(c.x * T + T / 2.0, c.y * T + T - 3.0)
 
 
-## Tiles a solid object covers, for a base at the centre of cell c.
+## Tiles a solid object covers, for a base at the centre of cell c: every tile its footprint reaches
+## more than FOOT_SLACK px into (rows above the base too: deep footprints like roots and boulders), so
+## nothing collectable is placed inside it.
+const FOOT_SLACK := 3.0
+
+
 func _footprint_cells(props: Dictionary, prop_name: String, c: Vector2i) -> Array[Vector2i]:
-	var w: float = props[prop_name]["footprint_w"]
-	var tiles := maxi(1, ceili(w / T))
-	var first := c.x - (tiles - 1) / 2
+	var half: float = props[prop_name]["footprint_w"] / 2.0
+	var h: float = props[prop_name]["footprint_h"]
+	var base := _cell_base(c)
+	var x0 := floori((base.x - half + FOOT_SLACK) / T)
+	var x1 := floori((base.x + half - FOOT_SLACK) / T)
+	var y0 := floori((base.y - h + FOOT_SLACK) / T)
 	var out: Array[Vector2i] = []
-	for x in range(first, first + tiles):
-		out.append(Vector2i(x, c.y))
+	for y in range(mini(y0, c.y), c.y + 1):
+		for x in range(mini(x0, c.x), maxi(x1, c.x) + 1):
+			out.append(Vector2i(x, y))
 	return out
 
 
@@ -1764,7 +1802,7 @@ func _try_place_solid(entities: Node2D, root: Node, props: Dictionary, prop_name
 		solid: Dictionary, no_solid: Dictionary, taken: Dictionary) -> bool:
 	var tiles := _footprint_cells(props, prop_name, c)
 	for t in tiles:
-		if t.x < 1 or t.x >= MAP_W - 1 or solid.has(t) or no_solid.has(t) or taken.has(t):
+		if t.x < 1 or t.x >= MAP_W - 1 or t.y < 1 or solid.has(t) or no_solid.has(t) or taken.has(t):
 			return false
 	for t in tiles:
 		solid[t] = true
@@ -1818,7 +1856,7 @@ func _build_bonfire() -> Node2D:
 	body.name = "Body"
 	body.collision_layer = LAYER_WORLD
 	body.collision_mask = 0
-	body.add_child(_rect_shape("Footprint", Vector2(22, 8)))
+	body.add_child(_poly_shape("Footprint", _octagon(28.0, 12.0))) # the stone ring
 	root.add_child(body)
 
 	var sheet := load(CAMP_ART + "bonfire_burning.png") as Texture2D
