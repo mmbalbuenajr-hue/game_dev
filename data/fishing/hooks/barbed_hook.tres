@@ -7,4 +7,4 @@ script = ExtResource("1_lt70g")
 id = &"barbed_hook"
 display_name = "Barbed Hook"
 reaction_window = 0.85
-hold = 0.35
+escape_resistance = 0.35

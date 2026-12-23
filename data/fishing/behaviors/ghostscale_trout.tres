@@ -1,25 +1,36 @@
 [gd_resource type="Resource" script_class="FishBehavior" format=3]
 
-[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_cardw"]
+[ext_resource type="Script" path="res://game/fishing/fish_timing_phase.gd" id="1_bg0hq"]
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="2_ewj00"]
+
+[sub_resource type="Resource" id="Resource_843iq"]
+script = ExtResource("1_bg0hq")
+speed = 232.2
+zone_width = 35.8
+perfect_width = 10.8
+zone_move_range = 35.0
+zone_move_speed = 45.0
+event_interval = Vector2(2.5, 3.5)
+speed_up_weight = 1.0
+reverse_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_bd2md"]
+script = ExtResource("1_bg0hq")
+from_progress = 0.5
+callout = "IT FLICKERS!"
+speed = 216.0
+zone_width = 32.9
+perfect_width = 10.0
+zone_count = 2
+zone_move_range = 30.0
+zone_move_speed = 40.0
+event_interval = Vector2(2.5, 3.5)
+reverse_weight = 1.0
 
 [resource]
-script = ExtResource("1_cardw")
-pattern = 2
-alt_pattern = 3
-alt_pattern_chance = 0.45
-pull_strength = 0.75
-turn_interval = Vector2(0.9, 1.6)
-turn_rate = 200.0
-course_spread = 120.0
-swim_speed = 20.0
-stamina = 7.1
-exhausted_time = 1.8
-recovers = true
-recover_time = 1.4
-recover_rate = 0.9
-refill_fraction = 0.5
-reel_resistance = 7.5
-pull_away = 0.09
-dash_chance = 0.3
+script = ExtResource("2_ewj00")
+phases = Array[ExtResource("1_bg0hq")]([SubResource("Resource_843iq"), SubResource("Resource_bd2md")])
+progress_scale = 0.55
+strain = 0.07
 splash_chance = 0.3
-jump_chance = 0.5
+leap_chance = 0.5

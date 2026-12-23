@@ -7,57 +7,67 @@ const DIR := "res://data/fishing/"
 const ITEM_DIR := "res://data/items/"
 const ITEM_ART := "res://assets/art/items/"
 
-## Behaviour profiles: [id, {field: value}] (FishBehavior; unlisted fields keep their defaults).
-## Pattern: 0 wander, 1 zigzag, 2 circle, 3 dart, 4 dive.
+## Behaviour profiles (FishBehavior): progress_scale, strain, miss_power, struggle_speed, splash /
+## leap chances, and the timing phases (FishTimingPhase fields; unlisted ones keep their defaults).
+## Each species has its own rhythm, not just bigger numbers: see docs/fishing.md.
 const BEHAVIORS := {
-	"mud_carp": {"pattern": 0, "pull_strength": 0.3, "turn_interval": Vector2(2.4, 3.4), "turn_rate": 70.0,
-		"course_spread": 60.0, "swim_speed": 10.0, "stamina": 2.1, "exhausted_time": 2.6, "refill_fraction": 0.35,
-		"reel_resistance": 2.8, "pull_away": 0.04, "splash_chance": 0.1},
-	"reed_perch": {"pattern": 0, "pull_strength": 0.34, "turn_interval": Vector2(1.8, 2.8), "turn_rate": 100.0,
-		"swim_speed": 13.0, "stamina": 1.7, "exhausted_time": 2.2, "refill_fraction": 0.35, "reel_resistance": 2.5,
-		"pull_away": 0.05},
-	"silver_roach": {"pattern": 3, "pull_strength": 0.32, "turn_interval": Vector2(1.6, 2.6), "turn_rate": 120.0,
-		"swim_speed": 15.0, "stamina": 1.9, "exhausted_time": 2.2, "refill_fraction": 0.35, "reel_resistance": 2.7,
-		"pull_away": 0.05},
-	"spotted_tench": {"pattern": 0, "alt_pattern": 1, "alt_pattern_chance": 0.3, "pull_strength": 0.45,
-		"turn_interval": Vector2(1.4, 2.4), "turn_rate": 110.0, "swim_speed": 12.0, "stamina": 2.6, "exhausted_time": 2.0,
-		"recovers": true, "recover_time": 1.2, "recover_rate": 0.5, "refill_fraction": 0.45, "reel_resistance": 3.5,
-		"pull_away": 0.06, "splash_chance": 0.15},
-	"bog_pike": {"pattern": 3, "pull_strength": 0.55, "turn_interval": Vector2(1.2, 2.0), "turn_rate": 150.0,
-		"swim_speed": 18.0, "stamina": 2.9, "exhausted_time": 1.8, "recovers": true, "recover_time": 1.2,
-		"recover_rate": 0.6, "refill_fraction": 0.45, "reel_resistance": 3.5, "pull_away": 0.07, "splash_chance": 0.25},
-	"ashen_bream": {"pattern": 2, "pull_strength": 0.5, "turn_interval": Vector2(1.5, 2.5), "turn_rate": 100.0,
-		"swim_speed": 12.0, "stamina": 2.7, "exhausted_time": 2.0, "recovers": true, "recover_time": 1.4,
-		"recover_rate": 0.5, "refill_fraction": 0.45, "reel_resistance": 3.7, "pull_away": 0.06},
-	"gloomfin_eel": {"pattern": 1, "pull_strength": 0.6, "turn_interval": Vector2(1.0, 1.6), "turn_rate": 180.0,
-		"course_spread": 110.0, "swim_speed": 16.0, "stamina": 3.4, "exhausted_time": 1.8, "recovers": true,
-		"recover_time": 1.3, "recover_rate": 0.7, "refill_fraction": 0.5, "reel_resistance": 3.6, "pull_away": 0.05,
-		"dash_chance": 0.25, "dash_power": 1.9, "dash_cooldown": 3.5, "splash_chance": 0.2},
-	"barbed_catfish": {"pattern": 4, "alt_pattern": 0, "alt_pattern_chance": 0.3, "pull_strength": 0.7,
-		"turn_interval": Vector2(1.6, 2.6), "turn_rate": 120.0, "swim_speed": 13.0, "stamina": 4.2, "exhausted_time": 2.0,
-		"recovers": true, "recover_time": 1.4, "recover_rate": 0.7, "refill_fraction": 0.5, "reel_resistance": 4.4,
-		"pull_away": 0.08, "dash_chance": 0.2, "dash_power": 2.0, "splash_chance": 0.2},
-	"ghostscale_trout": {"pattern": 2, "alt_pattern": 3, "alt_pattern_chance": 0.45, "pull_strength": 0.75,
-		"turn_interval": Vector2(0.9, 1.6), "turn_rate": 200.0, "course_spread": 120.0, "swim_speed": 20.0,
-		"stamina": 7.1, "exhausted_time": 1.8, "recovers": true, "recover_time": 1.4, "recover_rate": 0.9,
-		"refill_fraction": 0.5, "reel_resistance": 7.5, "pull_away": 0.09, "dash_chance": 0.3, "dash_power": 2.2,
-		"splash_chance": 0.3, "jump_chance": 0.5},
-	"lantern_koi": {"pattern": 2, "alt_pattern": 1, "alt_pattern_chance": 0.4, "pull_strength": 0.7,
-		"turn_interval": Vector2(1.0, 1.8), "turn_rate": 170.0, "course_spread": 130.0, "swim_speed": 16.0,
-		"stamina": 7.3, "exhausted_time": 2.0, "recovers": true, "recover_time": 1.5, "recover_rate": 0.8,
-		"refill_fraction": 0.5, "reel_resistance": 7.7, "pull_away": 0.08, "dash_chance": 0.25, "dash_power": 2.0,
-		"splash_chance": 0.25, "jump_chance": 0.4},
-	"ironjaw_sturgeon": {"pattern": 4, "alt_pattern": 1, "alt_pattern_chance": 0.35, "pull_strength": 0.9,
-		"turn_interval": Vector2(1.4, 2.2), "turn_rate": 110.0, "swim_speed": 14.0, "stamina": 7.8, "exhausted_time": 2.2,
-		"recovers": true, "recover_time": 1.6, "recover_rate": 0.9, "refill_fraction": 0.5, "reel_resistance": 7.8,
-		"pull_away": 0.09, "dash_chance": 0.25, "dash_power": 1.8, "final_struggle": true, "final_at": 0.85,
-		"final_time": 3.0, "final_power": 1.25, "final_stamina": 0.6, "splash_chance": 0.25},
-	"old_mossback": {"pattern": 4, "alt_pattern": 2, "alt_pattern_chance": 0.5, "pull_strength": 1.0,
-		"turn_interval": Vector2(1.0, 1.8), "turn_rate": 160.0, "course_spread": 130.0, "swim_speed": 18.0,
-		"stamina": 9.6, "exhausted_time": 2.0, "recovers": true, "recover_time": 1.6, "recover_rate": 1.0,
-		"refill_fraction": 0.55, "reel_resistance": 10.5, "pull_away": 0.1, "dash_chance": 0.4, "dash_power": 2.4,
-		"dash_warning": 0.6, "dash_cooldown": 2.6, "final_struggle": true, "final_at": 0.8, "final_time": 5.0,
-		"final_power": 1.6, "final_stamina": 0.9, "splash_chance": 0.35, "jump_chance": 0.35},
+	# Common: wide zones, slow steady needles, no surprises.
+	"mud_carp": {"progress_scale": 1.0, "strain": 0.0, "splash_chance": 0.05, "phases": [
+		{"speed": 120.0, "zone_width": 90.0, "perfect_width": 26.0}]},
+	"reed_perch": {"progress_scale": 1.0, "strain": 0.0, "phases": [
+		{"speed": 140.0, "acceleration": 6.0, "max_speed": 190.0, "zone_width": 80.0, "perfect_width": 24.0}]},
+	"silver_roach": {"progress_scale": 1.05, "strain": 0.0, "phases": [
+		{"speed": 175.0, "zone_width": 78.0, "perfect_width": 22.0}]},
+	# Uncommon: narrower, a little quicker, the odd change of pace.
+	"spotted_tench": {"progress_scale": 0.85, "strain": 0.02, "phases": [
+		{"speed": 165.0, "zone_width": 66.0, "perfect_width": 20.0, "slow_down_weight": 1.0, "speed_up_weight": 0.5,
+		"event_interval": Vector2(3.5, 5.0)}]},
+	"bog_pike": {"progress_scale": 0.85, "strain": 0.03, "splash_chance": 0.25, "phases": [
+		{"speed": 195.0, "zone_width": 60.0, "perfect_width": 18.0, "speed_up_weight": 1.0,
+		"speed_change": Vector2(1.3, 1.5), "event_interval": Vector2(3.0, 4.5)}]},
+	"ashen_bream": {"progress_scale": 0.85, "strain": 0.02, "phases": [
+		{"speed": 185.0, "acceleration": -10.0, "min_speed": 110.0, "zone_width": 64.0, "perfect_width": 19.0,
+		"slow_down_weight": 0.6, "event_interval": Vector2(3.5, 5.0)}]},
+	# Rare: small zones, changing speed, reversals.
+	"gloomfin_eel": {"progress_scale": 0.68, "strain": 0.04, "struggle_speed": 1.4, "phases": [
+		{"speed": 205.0, "zone_width": 52.0, "perfect_width": 15.0, "reverse_weight": 1.0, "speed_up_weight": 0.5,
+		"event_interval": Vector2(2.5, 4.0)}]},
+	"barbed_catfish": {"progress_scale": 0.68, "strain": 0.05, "miss_power": 1.2, "phases": [
+		{"speed": 175.0, "zone_width": 50.0, "perfect_width": 15.0, "reverse_weight": 0.5, "slow_down_weight": 0.5,
+		"pause_weight": 0.6, "event_interval": Vector2(2.5, 4.0)},
+		{"from_progress": 0.6, "callout": "IT HUGS THE BOTTOM!", "speed": 160.0, "zone_width": 46.0,
+		"perfect_width": 14.0, "pause_weight": 1.0, "reverse_weight": 0.6, "event_interval": Vector2(2.0, 3.0)}]},
+	# Epic: tight windows, lively needles, moving zones.
+	"ghostscale_trout": {"progress_scale": 0.55, "strain": 0.07, "leap_chance": 0.5, "splash_chance": 0.3, "phases": [
+		{"speed": 232.2, "zone_width": 35.8, "perfect_width": 10.8, "zone_move_range": 35.0, "zone_move_speed": 45.0,
+		"speed_up_weight": 1.0, "reverse_weight": 1.0, "event_interval": Vector2(2.5, 3.5)},
+		{"from_progress": 0.5, "callout": "IT FLICKERS!", "speed": 216.0, "zone_width": 32.9, "perfect_width": 10.0,
+		"zone_count": 2, "zone_move_range": 30.0, "zone_move_speed": 40.0, "reverse_weight": 1.0,
+		"event_interval": Vector2(2.5, 3.5)}]},
+	"lantern_koi": {"progress_scale": 0.55, "strain": 0.08, "leap_chance": 0.4, "phases": [
+		{"speed": 194.4, "zone_width": 32.6, "perfect_width": 10.8, "zone_count": 2, "zone_move_range": 25.0,
+		"zone_move_speed": 30.0, "slow_down_weight": 0.8, "pause_weight": 0.6, "speed_up_weight": 0.8, "reverse_weight": 0.5, "event_interval": Vector2(2.5, 4.0)}]},
+	"ironjaw_sturgeon": {"progress_scale": 0.55, "strain": 0.09, "miss_power": 1.4, "struggle_speed": 1.2, "phases": [
+		{"speed": 162.8, "acceleration": 12.0, "max_speed": 280.0, "zone_width": 44.2, "perfect_width": 11.9,
+		"zone_shrink": 0.25, "zone_min_scale": 0.55, "speed_up_weight": 1.0, "reverse_weight": 0.4,
+		"event_interval": Vector2(3.0, 4.0)},
+		{"from_progress": 0.6, "callout": "IT RAMS THE BANK!", "speed": 241.5, "zone_width": 40.8,
+		"perfect_width": 11.0, "zone_shrink": 0.3, "zone_min_scale": 0.5, "speed_up_weight": 1.0,
+		"reverse_weight": 0.8, "event_interval": Vector2(2.5, 3.5)}]},
+	# Legendary: four phases, then a final challenge.
+	"old_mossback": {"progress_scale": 0.42, "strain": 0.1, "miss_power": 1.5, "struggle_speed": 1.35,
+		"leap_chance": 0.4, "splash_chance": 0.35, "phases": [
+		{"callout": "THE OLD ONE STIRS...", "speed": 178.2, "zone_width": 37.4, "perfect_width": 10.1,
+		"reverse_weight": 0.6, "pause_weight": 0.4, "event_interval": Vector2(2.5, 3.5)},
+		{"from_progress": 0.35, "callout": "IT DIVES DEEP!", "speed": 237.6, "acceleration": 10.0, "max_speed": 300.0,
+		"zone_width": 34.3, "perfect_width": 9.4, "zone_move_range": 30.0, "zone_move_speed": 40.0,
+		"speed_up_weight": 0.8, "reverse_weight": 0.8, "event_interval": Vector2(2.0, 3.0)},
+		{"from_progress": 0.68, "callout": "IT THRASHES!", "speed": 264.6, "zone_width": 32.8, "perfect_width": 8.6,
+		"zone_count": 2, "zone_shrink": 0.3, "zone_min_scale": 0.55, "reverse_weight": 1.0, "pause_weight": 0.5,
+		"speed_up_weight": 0.6, "event_interval": Vector2(1.8, 2.8)},
+		{"from_progress": 0.9, "callout": "FINAL PULL! HIT EVERY MARK!", "speed": 205.2, "zone_width": 26.5,
+		"perfect_width": 7.8, "zone_count": 3, "clear_all_zones": true, "reverse_weight": 0.5,
+		"warning_time": 0.8, "event_interval": Vector2(3.0, 4.0)}]},
 }
 
 ## Fish: [id, name, rarity 0-4, silhouette, shadow tint, weight kg min/max, phases, description].
@@ -90,25 +100,26 @@ const FISH := [
 
 ## Lines, hooks, rods, baits.
 const LINES := [
-	["linen_line", "Linen Line", {"strength": 1.0, "tension_recovery": 0.9, "durability": 0.9}],
-	["braided_silk_line", "Braided Silk Line", {"strength": 1.35, "tension_recovery": 1.15, "durability": 1.4}],
+	["linen_line", "Linen Line", {"strength": 1.0, "tension_recovery": 0.03, "miss_resistance": 0.0, "break_warning": 1.2}],
+	["braided_silk_line", "Braided Silk Line", {"strength": 1.4, "tension_recovery": 0.04, "miss_resistance": 0.25,
+		"break_warning": 1.8}],
 ]
 const HOOKS := [
-	["bent_hook", "Bent Hook", {"reaction_window": 0.65, "hold": 0.0}],
-	["barbed_hook", "Barbed Hook", {"reaction_window": 0.85, "hold": 0.35}],
+	["bent_hook", "Bent Hook", {"reaction_window": 0.65, "escape_resistance": 0.0}],
+	["barbed_hook", "Barbed Hook", {"reaction_window": 0.85, "escape_resistance": 0.35}],
 ]
 ## [rod id = item id, item name, line, hook, fields, description]
 const RODS := [
 	["willow_rod", "Willow Rod", "linen_line", "bent_hook",
-		{"min_cast": 24.0, "max_cast": 92.0, "charge_time": 1.1, "reel_speed": 1.0, "counter_effectiveness": 1.0,
+		{"min_cast": 24.0, "max_cast": 92.0, "charge_time": 1.1, "progress_multiplier": 1.0, "zone_size_multiplier": 1.0,
 		"flexibility": 1.0, "length": 21.0, "wood_color": Color("92784b"), "wood_light": Color("b8a070"),
 		"grip_color": Color("614030")},
 		"A springy willow rod with linen line and a bent hook. Reaches the shallows and the middle of a pond."],
 	["ironwood_rod", "Ironwood Rod", "braided_silk_line", "barbed_hook",
-		{"min_cast": 24.0, "max_cast": 150.0, "charge_time": 1.25, "reel_speed": 1.25, "counter_effectiveness": 1.2,
-		"flexibility": 1.35, "tolerance_bonus": 5.0, "length": 25.0, "wood_color": Color("4d311f"),
+		{"min_cast": 24.0, "max_cast": 150.0, "charge_time": 1.25, "progress_multiplier": 1.2,
+		"zone_size_multiplier": 1.15, "flexibility": 1.35, "length": 25.0, "wood_color": Color("4d311f"),
 		"wood_light": Color("824b39"), "grip_color": Color("2c2416")},
-		"Dark ironwood, silk line and a barbed hook. Casts far enough to reach deep water."],
+		"Dark ironwood, silk line and a barbed hook. Casts far enough to reach deep water, reels harder and widens the marks."],
 ]
 const BAITS := [
 	["earthworm", "Earthworm", {"wait_multiplier": 0.6},
@@ -121,15 +132,15 @@ const AREAS := [
 	["pond", "Forest Pond", 0, 2.0, 4.0, Vector2(4.0, 9.0), {
 		"shallow": [[["mud_carp", 50], ["reed_perch", 35], ["silver_roach", 15]], 14, 7],
 		"medium": [[["silver_roach", 30], ["reed_perch", 20], ["spotted_tench", 25], ["bog_pike", 15],
-			["gloomfin_eel", 6]], 10, 5],
+			["gloomfin_eel", 3]], 10, 5],
 		"deep": [[["bog_pike", 40], ["gloomfin_eel", 30], ["barbed_catfish", 30]], 4, 2],
 	}],
 	["lake", "Duskmere Lake", 1, 2.0, 4.5, Vector2(5.0, 11.0), {
 		"shallow": [[["mud_carp", 30], ["reed_perch", 30], ["silver_roach", 25], ["spotted_tench", 15]], 20, 10],
 		"medium": [[["silver_roach", 15], ["spotted_tench", 20], ["ashen_bream", 25], ["bog_pike", 20],
-			["gloomfin_eel", 12], ["barbed_catfish", 8], ["lantern_koi", 4]], 16, 8],
-		"deep": [[["barbed_catfish", 28], ["gloomfin_eel", 14], ["bog_pike", 10], ["ghostscale_trout", 22],
-			["lantern_koi", 10], ["ironjaw_sturgeon", 16], ["old_mossback", 5]], 10, 4],
+			["gloomfin_eel", 5], ["barbed_catfish", 3]], 16, 8],
+		"deep": [[["barbed_catfish", 28], ["gloomfin_eel", 18], ["bog_pike", 6], ["ghostscale_trout", 22],
+			["lantern_koi", 14], ["ironjaw_sturgeon", 16], ["old_mossback", 5]], 10, 4],
 	}],
 ]
 
@@ -146,7 +157,14 @@ static func build() -> void:
 		var b := FishBehavior.new()
 		var fields: Dictionary = BEHAVIORS[id]
 		for key: String in fields:
+			if key == "phases":
+				continue
 			b.set(key, fields[key])
+		for spec: Dictionary in fields["phases"]:
+			var ph := FishTimingPhase.new()
+			for key: String in spec:
+				ph.set(key, spec[key])
+			b.phases.append(ph)
 		_save(b, path)
 	for row: Array in FISH:
 		var id: String = row[0]

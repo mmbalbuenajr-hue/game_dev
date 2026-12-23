@@ -19,14 +19,14 @@
 [sub_resource type="Resource" id="Resource_urfpu"]
 script = ExtResource("9_sra20")
 fish = Array[ExtResource("1_15cek")]([ExtResource("2_ypiiy"), ExtResource("3_i6ea7"), ExtResource("4_r4n8l"), ExtResource("5_alhtx"), ExtResource("6_n0yh7"), ExtResource("7_rtw0m"), ExtResource("8_ea3pe")])
-weights = PackedFloat32Array(28, 14, 10, 22, 10, 16, 5)
+weights = PackedFloat32Array(28, 18, 6, 22, 14, 16, 5)
 population = 10
 regrow_per_day = 4
 
 [sub_resource type="Resource" id="Resource_mo4kl"]
 script = ExtResource("9_sra20")
-fish = Array[ExtResource("1_15cek")]([ExtResource("10_tnxjr"), ExtResource("11_situs"), ExtResource("12_pdx7x"), ExtResource("4_r4n8l"), ExtResource("3_i6ea7"), ExtResource("2_ypiiy"), ExtResource("6_n0yh7")])
-weights = PackedFloat32Array(15, 20, 25, 20, 12, 8, 4)
+fish = Array[ExtResource("1_15cek")]([ExtResource("10_tnxjr"), ExtResource("11_situs"), ExtResource("12_pdx7x"), ExtResource("4_r4n8l"), ExtResource("3_i6ea7"), ExtResource("2_ypiiy")])
+weights = PackedFloat32Array(15, 20, 25, 20, 5, 3)
 population = 16
 regrow_per_day = 8
 

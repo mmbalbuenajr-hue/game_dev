@@ -1,31 +1,67 @@
 [gd_resource type="Resource" script_class="FishBehavior" format=3]
 
-[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_6q8ei"]
+[ext_resource type="Script" path="res://game/fishing/fish_timing_phase.gd" id="1_bodp1"]
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="2_ot6pe"]
+
+[sub_resource type="Resource" id="Resource_l0v7u"]
+script = ExtResource("1_bodp1")
+callout = "THE OLD ONE STIRS..."
+speed = 178.2
+zone_width = 37.4
+perfect_width = 10.1
+event_interval = Vector2(2.5, 3.5)
+reverse_weight = 0.6
+pause_weight = 0.4
+
+[sub_resource type="Resource" id="Resource_qvhri"]
+script = ExtResource("1_bodp1")
+from_progress = 0.35
+callout = "IT DIVES DEEP!"
+speed = 237.6
+acceleration = 10.0
+max_speed = 300.0
+zone_width = 34.3
+perfect_width = 9.4
+zone_move_range = 30.0
+zone_move_speed = 40.0
+event_interval = Vector2(2, 3)
+speed_up_weight = 0.8
+reverse_weight = 0.8
+
+[sub_resource type="Resource" id="Resource_2iloy"]
+script = ExtResource("1_bodp1")
+from_progress = 0.68
+callout = "IT THRASHES!"
+speed = 264.6
+zone_width = 32.8
+perfect_width = 8.6
+zone_count = 2
+zone_shrink = 0.3
+zone_min_scale = 0.55
+event_interval = Vector2(1.8, 2.8)
+speed_up_weight = 0.6
+reverse_weight = 1.0
+pause_weight = 0.5
+
+[sub_resource type="Resource" id="Resource_wdr6a"]
+script = ExtResource("1_bodp1")
+from_progress = 0.9
+callout = "FINAL PULL! HIT EVERY MARK!"
+speed = 205.2
+zone_width = 26.5
+perfect_width = 7.8
+zone_count = 3
+clear_all_zones = true
+event_interval = Vector2(3, 4)
+warning_time = 0.8
+reverse_weight = 0.5
 
 [resource]
-script = ExtResource("1_6q8ei")
-pattern = 4
-alt_pattern = 2
-alt_pattern_chance = 0.5
-pull_strength = 1.0
-turn_interval = Vector2(1, 1.8)
-turn_rate = 160.0
-course_spread = 130.0
-swim_speed = 18.0
-stamina = 9.6
-exhausted_time = 2.0
-recovers = true
-recover_rate = 1.0
-refill_fraction = 0.55
-reel_resistance = 10.5
-pull_away = 0.1
-dash_chance = 0.4
-dash_warning = 0.6
-dash_power = 2.4
-dash_cooldown = 2.6
-final_struggle = true
-final_time = 5.0
-final_power = 1.6
-final_stamina = 0.9
+script = ExtResource("2_ot6pe")
+phases = Array[ExtResource("1_bodp1")]([SubResource("Resource_l0v7u"), SubResource("Resource_qvhri"), SubResource("Resource_2iloy"), SubResource("Resource_wdr6a")])
+progress_scale = 0.42
+strain = 0.1
+struggle_speed = 1.35
+miss_power = 1.5
 splash_chance = 0.35
-jump_chance = 0.35
+leap_chance = 0.4

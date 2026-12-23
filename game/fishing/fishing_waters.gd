@@ -148,17 +148,19 @@ func _nearest_body(at: Vector2) -> int:
 	return best
 
 
-## One pixel per tile: 0 shallow, 0.5 medium, 1 deep (filtered smooth between tiles) -> the shader.
+## One pixel per tile, filtered smooth between tiles -> the shader: 0 at the bank, rising through
+## the shallows to 1/3 at the area's shallow_max, 2/3 at medium_max, and 1 three tiles into the deep.
+## So the colour bands follow the fishing depths.
 func _make_depth_map(w: int, h: int) -> void:
 	var img := Image.create(w, h, false, Image.FORMAT_L8)
 	for y in h:
 		for x in w:
 			var i := y * w + x
 			var v := 0.0
-			if _body[i] >= 0:
+			if _body[i] >= 0 and _frac[i] >= 1.0:
 				var area := _bodies[_body[i]]["area"] as WaterAreaData
 				if area:
-					v = float(area.depth_for(_dist[i])) * 0.5
+					v = depth_shade(_dist[i], area)
 			img.set_pixel(x, y, Color(v, v, v))
 	depth_texture = ImageTexture.create_from_image(img)
 	var mat := _water.material as ShaderMaterial
@@ -166,6 +168,15 @@ func _make_depth_map(w: int, h: int) -> void:
 		mat.set_shader_parameter(&"depth_map", depth_texture)
 		mat.set_shader_parameter(&"depth_origin", _tile_world(_rect.position) - Vector2(8, 8))
 		mat.set_shader_parameter(&"depth_size", Vector2(_rect.size) * 16.0)
+
+
+## How dark the water is drawn at that many tiles from the bank (0 bank .. 1 deep).
+static func depth_shade(tiles: float, area: WaterAreaData) -> float:
+	if tiles <= area.shallow_max:
+		return tiles / maxf(area.shallow_max, 0.1) / 3.0
+	if tiles <= area.medium_max:
+		return 1.0 / 3.0 + (tiles - area.shallow_max) / maxf(area.medium_max - area.shallow_max, 0.1) / 3.0
+	return 2.0 / 3.0 + minf((tiles - area.medium_max) / 3.0, 1.0) / 3.0
 
 
 func _index(at: Vector2) -> int:

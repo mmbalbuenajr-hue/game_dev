@@ -1,59 +1,63 @@
 class_name FishingAutoPlayer
 extends RefCounted
-## A pretend angler for the fishing minigame: plays a FishingEncounter by itself at a chosen skill.
-## Used by the debug panel (simulate good or bad input) and by the balancing check, which plays every
-## species many times to measure how long fights last (tests/fishing_balance.gd).
+## A pretend angler for the reeling minigame: aims each click at a zone's middle, off by a timing
+## error drawn per attempt and fooled for a moment by sudden changes (its skill). Used by the debug panel (simulate good or bad play)
+## and by the balance check, which plays every species many times (tests/fishing_balance.gd).
 
 enum Skill { PERFECT, SKILLED, CLUMSY, WRONG, IDLE }
 const SKILL_NAMES := ["Perfect", "Skilled", "Clumsy", "Wrong", "Idle"]
 
 var skill: Skill = Skill.SKILLED
-## Seconds it takes to notice a new pull direction.
-var reaction: float = 0.25
-var _seen: int = -1
-var _seen_for: float = 0.0
-var _answer: Vector2 = Vector2.ZERO
+## Spread of its timing error, seconds (one standard deviation).
+var timing_error: float = 0.03
+## Seconds it takes to take in a change of the needle's speed or direction (0: sees it at once).
+var perception: float = 0.3
+var _seen: float = 0.0 ## the needle's speed as it judges it
+var _click_at: float = INF ## when it will click (committed)
+var _clock: float = 0.0
 var _rng := RandomNumberGenerator.new()
-var _fumble: float = 0.0
 
 
 func _init(how: Skill = Skill.SKILLED, seed_value: int = 0) -> void:
 	skill = how
-	reaction = [0.0, 0.25, 0.5, 0.0, 0.0][how]
+	timing_error = [0.0, 0.035, 0.07, 0.0, 0.0][how]
+	perception = [0.02, 0.3, 0.45, 0.3, 0.3][how]
 	if seed_value != 0:
 		_rng.seed = seed_value
 	else:
 		_rng.randomize()
 
 
-## Its input for this step: {"counter": Vector2, "reel": bool}.
-func decide(enc: FishingEncounter, delta: float) -> Dictionary:
-	if skill == Skill.IDLE:
-		return {"counter": Vector2.ZERO, "reel": false}
+## Whether it clicks this step. Like a person, it judges the needle's speed from what it has been
+## seeing (seen_speed eases toward the real one over `perception` seconds), commits to a click
+## time when the needle is ~0.35 s from a zone's middle, and clicks then, off by its timing error.
+## So a sudden speed-up, reversal or pause after it has committed can make it miss.
+func decide(enc: FishingEncounter, delta: float) -> bool:
+	_clock += delta
+	var omega := enc.angular_velocity()
+	_seen += (omega - _seen) * clampf(delta / perception, 0.0, 1.0)
+	if skill == Skill.IDLE or enc.zones.is_empty():
+		return false
 	if skill == Skill.WRONG:
-		return {"counter": enc.pull_vector(), "reel": true}
-	if enc.pull_index != _seen:
-		_seen = enc.pull_index
-		_seen_for = 0.0
-	_seen_for += delta
-	if _seen_for >= reaction:
-		_answer = enc.counter_vector()
-	var counter := _answer
-	if skill == Skill.CLUMSY:
-		_fumble -= delta
-		if _fumble <= 0.0 and _rng.randf() < 0.6 * delta:
-			_fumble = 0.4 # a moment of pressing the wrong way
-		if _fumble > 0.0:
-			counter = counter.rotated(PI * 0.5)
-	var reel := false
-	var zone := enc.tension_zone()
-	match enc.state:
-		FishingEncounter.State.EXHAUSTED, FishingEncounter.State.RECOVERING:
-			reel = zone < 3
-			counter = Vector2.ZERO if skill != Skill.CLUMSY else counter
-		FishingEncounter.State.STRUGGLING, FishingEncounter.State.FINAL_STRUGGLE:
-			var limit := 0.62 if skill == Skill.PERFECT else (0.55 if skill == Skill.SKILLED else 0.75)
-			reel = enc.tension < limit and enc.input_quality >= 1.0
-		_:
-			reel = false # never reel into a dash
-	return {"counter": counter, "reel": reel}
+		if enc.cooldown > 0.0 or absf(omega) < 1.0:
+			return false
+		var z: Dictionary = enc.zones[0]
+		return absf(FishingEncounter.diff(enc.angle, float(z["center"]) + 180.0)) < absf(omega) / 60.0 + 2.0
+	if _click_at != INF:
+		if _clock >= _click_at:
+			_click_at = INF
+			return enc.cooldown <= 0.0
+		return false
+	if enc.cooldown > 0.0 or absf(_seen) < 20.0:
+		return false
+	var sign := signf(_seen)
+	for z in enc.zones:
+		var ahead := FishingEncounter.diff(enc.angle, float(z["center"])) * sign # degrees still to go
+		if ahead < -float(z["width"]) * 0.25:
+			continue
+		var arrive := ahead / absf(_seen)
+		if arrive <= 0.35:
+			var err := _rng.randfn(0.0, timing_error) if timing_error > 0.0 else 0.0
+			_click_at = _clock + maxf(arrive + err, 0.0)
+			return false
+	return false

@@ -1,18 +1,18 @@
 [gd_resource type="Resource" script_class="FishBehavior" format=3]
 
-[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_lc017"]
+[ext_resource type="Script" path="res://game/fishing/fish_timing_phase.gd" id="1_scme0"]
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="2_34wvb"]
+
+[sub_resource type="Resource" id="Resource_nyor2"]
+script = ExtResource("1_scme0")
+speed = 165.0
+zone_width = 66.0
+perfect_width = 20.0
+event_interval = Vector2(3.5, 5)
+speed_up_weight = 0.5
+slow_down_weight = 1.0
 
 [resource]
-script = ExtResource("1_lc017")
-alt_pattern = 1
-alt_pattern_chance = 0.3
-pull_strength = 0.45
-turn_interval = Vector2(1.4, 2.4)
-turn_rate = 110.0
-swim_speed = 12.0
-stamina = 2.6
-exhausted_time = 2.0
-recovers = true
-recover_time = 1.2
-recover_rate = 0.5
-reel_resistance = 3.5
+script = ExtResource("2_34wvb")
+phases = Array[ExtResource("1_scme0")]([SubResource("Resource_nyor2")])
+progress_scale = 0.85

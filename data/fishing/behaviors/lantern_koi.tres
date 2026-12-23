@@ -1,26 +1,25 @@
 [gd_resource type="Resource" script_class="FishBehavior" format=3]
 
-[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_2kkyu"]
+[ext_resource type="Script" path="res://game/fishing/fish_timing_phase.gd" id="1_p1xdu"]
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="2_mias4"]
+
+[sub_resource type="Resource" id="Resource_0wulo"]
+script = ExtResource("1_p1xdu")
+speed = 194.4
+zone_width = 32.6
+perfect_width = 10.8
+zone_count = 2
+zone_move_range = 25.0
+zone_move_speed = 30.0
+event_interval = Vector2(2.5, 4)
+speed_up_weight = 0.8
+slow_down_weight = 0.8
+reverse_weight = 0.5
+pause_weight = 0.6
 
 [resource]
-script = ExtResource("1_2kkyu")
-pattern = 2
-alt_pattern = 1
-alt_pattern_chance = 0.4
-pull_strength = 0.7
-turn_interval = Vector2(1, 1.8)
-turn_rate = 170.0
-course_spread = 130.0
-swim_speed = 16.0
-stamina = 7.3
-exhausted_time = 2.0
-recovers = true
-recover_time = 1.5
-recover_rate = 0.8
-refill_fraction = 0.5
-reel_resistance = 7.7
-pull_away = 0.08
-dash_chance = 0.25
-dash_power = 2.0
-splash_chance = 0.25
-jump_chance = 0.4
+script = ExtResource("2_mias4")
+phases = Array[ExtResource("1_p1xdu")]([SubResource("Resource_0wulo")])
+progress_scale = 0.55
+strain = 0.08
+leap_chance = 0.4

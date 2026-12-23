@@ -1,10 +1,11 @@
 # Fishing
 
-A skill-based fishing system: calm for ordinary fish, tactical for rare ones. The core is the
-**Directional Resistance minigame**: the hooked fish pulls in one of 8 directions and you counter it
-with WASD (press the opposite way) while reeling with the left mouse button.
+A timing-based fishing system: relaxing for casual players, satisfying for skilled ones, challenging
+for rare and legendary fish. The core is the **Timing-Based Reeling minigame**: once a fish is
+hooked a needle runs round a ring by the float, and you click (LMB) when it is in the marked zone,
+in its gold middle for a Perfect.
 
-Code: `game/fishing/`. HUD: `game/ui/fishing_hud.gd`, debug panel: `game/ui/fishing_debug_panel.gd`.
+Code: `game/fishing/`. HUD hint: `game/ui/fishing_hud.gd`, debug panel: `game/ui/fishing_debug_panel.gd`.
 Data: `data/fishing/` (all Resources, editable in the Inspector; the build only makes missing files,
 so your edits are kept). Tables that seed it: `tools/fishing_data_builder.gd`.
 
@@ -18,12 +19,25 @@ so your edits are kept). Tables that seed it: `tools/fishing_data_builder.gd`.
 * `FishingWaters` (node `Waters` in `test_map.tscn`, group `fishing_waters`) reads the Water layer at
   start: connected bodies of water, each tile's distance from the bank (in tiles), and each body's
   `WaterAreaData` (from its marker's `water_area` meta). Depth band = distance vs the area's
-  `shallow_max` / `medium_max`. It feeds a depth map to `pond_water.gdshader`: deeper water is a
-  little darker and cooler, in three dithered bands.
+  `shallow_max` / `medium_max`. It feeds a depth map to `pond_water.gdshader` (see The look of the water).
 * **More water types later**: `WaterAreaData.kind` already lists rivers, swamps, underground lakes and
   the ocean; a new body only needs a marker in group `pond` with its own area resource.
 * **Fish stock**: each body and depth band has a `FishTable.population`; catches take one, and
   `regrow_per_day` come back each morning. Empty: "NOTHING'S BITING HERE".
+
+## The look of the water
+
+* **Depth colour**: `pond_water.gdshader` colours each water pixel from FishingWaters' depth map:
+  a lighter, greener shallow by the banks, through the middle, to a dark deep (6 dithered bands; the
+  colours are `shallow_color` / `middle_color` / `deep_color` on the Water layer's material). The
+  bands follow the fishing depths (1/3 at the area's `shallow_max`, 2/3 at `medium_max`), so you can
+  read where the deep water is. The tile art's pale specks are smoothed away (only its darker shading
+  stays, faintly); the drifting wave lines that show the flow stay.
+* **Reflections**: `WaterReflections` (`game/world/water_reflections.gd`, node right over the Water
+  layer): the water is cut into 256 px blocks, each a mask of its water pixels that clips mirrored
+  copies of what stands near: trees, reeds, stones (made once, updated when one is cut down), him,
+  monsters and critters in view (every frame). Mirrored about their feet, tinted and see-through,
+  with a small shimmer (`water_reflection.gdshader`).
 
 ## The sequence
 
@@ -32,121 +46,129 @@ so your edits are kept). Tables that seed it: `tools/fishing_data_builder.gd`.
    (SHALLOW / MEDIUM / DEEP) on reachable open water, red with the reason otherwise (NOT WATER, OUT OF
    REACH, TOO CLOSE, SOMETHING'S IN THE WAY: trees and rocks block the line of sight).
 3. Hold LMB: the cast charges (the mark sweeps out to the rod's `max_cast` and back; a power bar at
-   his feet). Release to cast. From here he is planted (`Player.fishing_lock`).
+   his feet). Release to cast: the float flies in an arc on its line. From here he is planted
+   (`Player.fishing_lock`).
 4. The float lands and bobs. After a random wait (area `bite_wait` x bait `wait_multiplier`) a fish's
    shadow swims up, nibbles 1-3 times (small dips, tiny rings, a "plip"), then pulls the float under
    (splash, a bloop, the camera nudges). The nibbles are random, so the bite can't be timed exactly.
 5. LMB within the hook's `reaction_window` sets the hook (too slow: TOO SLOW..., the float waits again;
    LMB before the bite reels the float in). A worm from the bag is used up.
-6. The fight (below). Landed: the fish swings out to him, is held up, a banner shows its name, rarity
-   and weight, and it goes into the bag (or drops at his feet if the bag is full).
+6. The reeling minigame (below). Landed: the fish swings out to him, is held up, a banner shows its
+   name, rarity and weight, and it goes into the bag (or drops at his feet if the bag is full).
 
 Esc cancels at any point (the fishing HUD is an `esc_closes` panel); taking damage, being knocked
 out, entering combat stance or putting the rod away interrupts it.
 
-## The fight (FishingEncounter)
+## The reeling minigame (FishingEncounter)
 
 `game/fishing/fishing_encounter.gd`: a pure simulation (no nodes), stepped by the controller every
-physics frame, and by the tests and the balance check headless. Deterministic per seed.
+physics frame and by the tests and the balance check headless. All on delta time (same at 30 or 120
+fps); a click is judged where the needle was drawn (the time since the last step is added).
 
-* **The fish** swims its course inside the water (it turns smoothly at its `turn_rate`, never
-  through the bank, never teleports) and within the line's reach. Its heading is its pull. The pull
-  shown is one of 8 directions (with hysteresis, so it doesn't flicker).
-* **Counter**: your WASD direction is scored against the opposite of the pull: within
-  `counter_tolerance` (35 deg + the rod's bonus) = a full counter; up to `partial_margin` more = half;
-  across it or with it = wrong. So an exact diagonal (S+A) or the near cardinal both work.
-* **Three meters**, kept separate:
-  * **Line tension** (0..1.2): from the fish's pull (/ line strength), your counter (good steadies it,
-    none lets line out, wrong jerks it), reeling, a fish running out against a short line. Rises at
-    most `tension_rise / rod.flexibility` per second, eases at `line.tension_recovery`. Zones: slack
-    (< `low_tension`), good, high, critical (>= `critical_tension`). The line **snaps** after
-    `line.durability` seconds at critical (it recovers below). Slack for `slack_escape_time` x (1 +
-    hook hold) and the fish **throws the hook**.
-  * **Fish stamina**: good counters drain it (x rod counter effectiveness, best at good tension).
-  * **Catch progress** (starts at `start_progress`): reeling raises it, fully while the fish is tired,
-    a little while it struggles (only if you also counter it); an unopposed or wrongly-countered
-    fish takes line back. 100% = landed; 0% = it ran off with the line.
-* **States** (`FishBehavior` decides which a fish uses):
-  * STRUGGLING: pulls on its course; counter it. Stamina 0 -> EXHAUSTED.
-  * EXHAUSTED: lies tired: hold LMB to reel it in safely. Then RECOVERING (if `recovers`) or
-    straight back to STRUGGLING with `refill_fraction` of its stamina.
-  * RECOVERING: regains stamina, pulls weakly; reel carefully.
-  * DASH_WARNING -> DASHING: the arrow flashes and "!" shows for `dash_warning` seconds, then a bolt at
-    `dash_power` x pull. Don't reel into it; counter it.
-  * FINAL_STRUGGLE: once progress passes `final_at`, a wild last fight (more pull, faster turns).
-* **Patterns** per fish: wander, zigzag, circle, dart, dive (+ an alternate pattern some of the time).
+* **The ring** (`FishingOverlay`, above the hooked fish): a wooden rim with iron rivets, a dark track,
+  the success zone (muted green, hatched, with bright end caps) and its perfect middle (gold, and
+  wider than the track, so shape tells them apart, not colour alone), the needle, the catch progress
+  filling the hub in gold, the line-tension bar under it (red at the snapping end), Perfect-streak pips.
+* **A reel (LMB)**: PERFECT in the gold, GOOD in the zone, MISS elsewhere (rules in
+  `data/fishing/rules.tres`):
+  | | Catch progress | Tension | |
+  |---|---|---|---|
+  | Perfect | +30% | −12% | bright bell, his strongest pull |
+  | Good | +20% | −3% (holds it) | reel clicks, he pulls back |
+  | Miss | −10% | +25% (x fish's miss_power, − line's miss_resistance) | the reel slips, he staggers, the fish struggles (needle faster for 0.8 s) |
+  Progress is x the fish's `progress_scale` and the rod's `progress_multiplier`. After any reel the
+  zone moves to a new spot 150-300 degrees ahead, and clicks are ignored for `input_recovery`
+  (0.22 s): spamming only earns misses.
+* **Perfect streaks**: 2 in a row +5% progress; 3 in a row −10% more tension; 4+ +10% reeling per
+  extra Perfect, up to +30%. Good or Miss ends the streak. Never needed for ordinary fish.
+* **Line tension**: the fish strains it every second (`strain` / line `strength`, less the line's
+  `tension_recovery`; more while it struggles); misses add, good reels take off. At full tension
+  "LINE SNAPPING!" flashes for the line's `break_warning` seconds; a Good or Perfect in time saves it.
+* **Escape**: no reel for `idle_grace` (4 s) shows "IT'S SLIPPING!"; at `idle_escape` (8 s, x 1 +
+  the hook's escape_resistance) it is off the hook.
+* **Fish behaviour** (`FishBehavior.phases`, each a `FishTimingPhase` taking over at `from_progress`,
+  with an optional callout): needle `speed`, gradual `acceleration` (− = slowing) between min and
+  max; surprises every `event_interval` (sudden speed-up, slow-down, reversal, pause; weights per
+  kind), each announced `warning_time` ahead (FASTER! / SLOWER... / REVERSE! / PAUSE! over the ring,
+  the rim and needle flash orange) and eased in, never instant; moving zones (`zone_move_range` /
+  `zone_move_speed`), shrinking zones (`zone_shrink`), several zones at once (`zone_count`), and a
+  final challenge (`clear_all_zones`: hit every mark; a miss brings them all back).
 
 ## Feedback
 
-* By the fish (`FishingOverlay`, not dimmed at night): a ring of 8 dots with a bold arrow the way it
-  pulls and the keys to press under it (S+A); the ring turns gold while you counter right, flashes
-  before a dash, goes grey ("TIRED" / "RESTING").
-* HUD (`FishingHud`, over the hotbar): rarity-coloured "???", the state, the tension meter with its
-  zones, fish stamina, catch %, and one instruction: COUNTER LEFT (A), FISH EXHAUSTED - HOLD TO REEL,
-  RELEASE LINE!, BRACE!, DON'T REEL!, SLACK LINE, EASE OFF, FINAL STRUGGLE!
-* The rod bows with tension and swings toward your counter; the line sags when slack, straightens and
-  trembles near critical; he takes a braced stance (combat_idle) during the fight.
-* On the water (`FishingView`): float, shadows (tinted per species; one picture per size: fish_s/m/l/xl,
-  eel), ripples where the line cuts the water, wakes behind a running fish, splashes, leaps.
+* PERFECT! / GOOD! / MISS! pop up over the ring (PERFECT! x3 for a streak); LINE TENSION HIGH!,
+  LINE SNAPPING!, IT'S SLIPPING!, the warnings, and phase callouts (IT DIVES DEEP!); CAUGHT! on the HUD.
+* He pulls the rod back on every good reel (the rod snaps up), staggers on a miss
+  (block_hit_light), and holds a braced stance (combat_idle) between; the rod bows with tension and
+  more while the fish struggles; the line sags when slack and trembles when tight.
+* The fish's shadow circles under the water and comes in toward the bank as the catch progresses,
+  darting about while it struggles; wakes, ripples where the line cuts the water, splashes small and
+  large, leaps.
 * Sounds (`tools/make_sfx.py`): fishing_cast, bobber_plop, fish_approach, fish_nibble, fish_bite,
-  reel_click, line_strain, line_warning, fish_splash, line_snap, fish_catch. Quiet for ordinary fishing,
-  louder for strain, dashes and final struggles.
+  reel_good, reel_perfect (a soft bell, a little higher with each streak), reel_miss, line_strain,
+  line_warning, fish_splash, line_snap, fish_catch. Quiet by design.
 
 ## Fish
 
-| Fish | Rarity | Where | How it fights |
-|---|---|---|---|
-| Mud Carp | Common | shallows | slow wander |
-| Reed Perch | Common | shallows, pond middle | quick little wander |
-| Silver Roach | Common | shallows, middle | darts |
-| Spotted Tench | Uncommon | middle | wander / zigzag, rests |
-| Bog Pike | Uncommon | middle, pond deep | fast darts |
-| Ashen Bream | Uncommon | lake middle | circles |
-| Gloomfin Eel | Rare | middle, deep | sharp zigzags, dashes |
-| Barbed Catfish | Rare | deep (lake middle) | dives, dashes |
-| Ghostscale Trout | Epic | lake deep | circles and darts, leaps |
-| Lantern Koi | Epic | lake middle / deep, dusk and night only | circles / zigzags, leaps |
-| Ironjaw Sturgeon | Epic | lake deep | heavy dives, a final struggle |
-| Old Mossback | Legendary | lake deep | dives and circles, big dashes, a long final struggle, leaps |
+Rarer fish keep to deeper water: the shallows hold only common and uncommon fish, the middle mostly
+those with the odd rare one, and the deep is where the rare, epic and legendary fish are (Duskmere's
+deep middle; the ponds have almost none).
 
-Fish are `FishData` (`data/fishing/fish/`) with a `FishBehavior` profile each
-(`data/fishing/behaviors/`): individual numbers, not rarity multipliers. Each catch is a FOOD item
-(`data/items/<fish>.tres`) for cooking and alchemy later; `FishData.item` can be any item, so sunken
-relics, chests and quest items can be added as "fish" with their own fight profile.
+| Fish | Rarity | Where | Its rhythm |
+|---|---|---|---|
+| Mud Carp | Common | shallows | slow, steady, wide zone |
+| Reed Perch | Common | shallows, pond middle | steady, slowly quickening |
+| Silver Roach | Common | shallows, middle | quick but steady |
+| Spotted Tench | Uncommon | middle | now and then slows (or quickens) |
+| Bog Pike | Uncommon | middle | sudden lunges (speed-ups) |
+| Ashen Bream | Uncommon | lake middle | starts fast, tires (decelerates) |
+| Gloomfin Eel | Rare | deep (rarely the middle) | reversals, small zone |
+| Barbed Catfish | Rare | deep | reversals, pauses as it sulks; a second, pausier phase |
+| Ghostscale Trout | Epic | lake deep | moving zones, speed-ups, reversals; then two zones; leaps |
+| Lantern Koi | Epic | lake deep, dusk and night only | two drifting zones, pauses, changes of pace |
+| Ironjaw Sturgeon | Epic | lake deep | ever faster, shrinking zones; then rams the bank |
+| Old Mossback | Legendary | lake deep | four phases (stirs, dives, thrashes with two shrinking zones) and a final pull: hit three marks |
+
+Fish are `FishData` (`data/fishing/fish/`) with a `FishBehavior` each (`data/fishing/behaviors/`).
+Each catch is a FOOD item (`data/items/<fish>.tres`); `FishData.item` can be any item, so treasure,
+relics, ingredients and quest items can be added as catches with their own rhythm.
 
 ## Gear
 
 | | Willow Rod (start, hotbar 9) | Ironwood Rod (bag) |
 |---|---|---|
 | Cast | 24-92 px: shallows and middle | 24-150 px: reaches deep water |
-| Reel / counter / flex | 1.0 / 1.0 / 1.0 | 1.25 / 1.2 / 1.35, +5 deg tolerance |
-| Line | Linen: strength 1.0, recovery 0.9, 0.9 s at critical | Braided silk: 1.35, 1.15, 1.4 s |
-| Hook | Bent: 0.65 s to strike | Barbed: 0.85 s, holds 35% better |
+| Catch progress / zone size | x1.0 / x1.0 | x1.2 / x1.15 |
+| Line | Linen: strength 1.0, recovery 0.03/s, misses in full, 1.2 s warning | Braided silk: 1.4, 0.04/s, misses −25%, 1.8 s |
+| Hook | Bent: 0.65 s to strike | Barbed: 0.85 s, escape resistance 35% |
 
 Bait (`BaitData` on an item): the Earthworm (dug from rain-soaked mud) cuts the wait by 40%, draws
 carp, tench and catfish, and nudges rare and epic fish up. No bait: slower, and rare+ fish come half
-as often. Rods carry their line and hook (`FishingRodData.line` / `.hook`); swapping them as separate
-items is a later step.
+as often. Rods carry their line and hook (`FishingRodData.line` / `.hook`).
 
 ## Balance
 
-`tests/fishing_balance.gd` plays every species 24 times with the auto angler (`FishingAutoPlayer`):
-skilled (0.25 s reactions), clumsy (slow, sometimes wrong) and perfect, with each rod. Target fight
-lengths for a skilled angler (willow rod up to rare, ironwood for epic and legendary): common 3-6 s,
-uncommon 5-10 s, rare 10-15 s, epic 15-25 s, legendary 25-40 s. Current means: about 4, 8, 12, 21
-and 37 s. Epic and legendary fish mostly snap a willow line; clumsy play loses most epics.
+`tests/fishing_balance.gd` plays every species 40 times with the auto angler (`FishingAutoPlayer`:
+skilled ~35 ms timing spread, clumsy ~70 ms, perfect; it judges speed from what it has seen, so
+surprises fool it for a moment) with each rod. Targets for a skilled angler (willow up to rare,
+ironwood for epic and legendary), successful reels per catch: common 3-5, uncommon 4-6, rare 5-8,
+epic 6-10, legendary 8-12; skilled win rates at least 95 / 90 / 80 / 70 / 60%; a clumsy angler still
+lands commons, but loses epics (≤85%) and legendaries (≤65%) often. Currently: 4, 4.6, 6.4, 6.9 and
+11.2 reels; a clumsy angler lands Old Mossback about 30% of the time with the ironwood rod.
 
 Run: `godot --headless --path . --script res://tests/fishing_balance.gd` (prints PASS).
-Tune per fish in `data/fishing/behaviors/*.tres`, rules in `data/fishing/rules.tres`.
 
 ## Debug (F6)
 
 The panel drives `FishingController`'s debug settings (also in the Inspector on Player/Fishing):
-force a species, rarity, depth or fight state; x pull and stamina; let the auto angler play (perfect,
-skilled, clumsy, always wrong, idle) to see right and wrong inputs; quick bites; keep bait; cast to
-the nearest water; bite now; max tension (watch it snap); hurt him (interrupts); cancel; refill the
-fish; preview the poses (charge, cast, hook, fight, land, snap). The readout shows phase, water,
-depth, stock, fish, state, stamina, tension, progress, pull, input score and the critical / slack timers.
+force a species, rarity or depth; x needle speed, x zone size, x perfect (gold) size; set off a
+surprise (faster, slower, reverse, pause); score a reel as Perfect / Good / Miss; let the auto
+angler play (perfect, skilled, clumsy, always wrong, idle); quick bites; keep bait; cast to the
+nearest water; bite now; max tension (watch the warning, then the snap); let it slip (idle escape);
+hurt him (interrupts); cancel; swap the willow and ironwood rods (gear modifiers); refill the fish;
+preview the poses. The readout shows phase, water, depth, stock, fish, the fight's phase, needle
+speed, zones, tension, catch %, streak, Perfect / Good / Miss counts, idle time, how many of that fish
+are in the bag, and the rod's modifiers.
 
 ## Animations
 
@@ -161,5 +183,5 @@ reel / land clips can replace these later (`FishingController._pose`).
 
 Each player has their own `Fishing` node and encounter; nothing is global except `FishingWaters`
 (shared water, depths and stock). `FishingEncounter` is deterministic for a seed and has
-`visual_state()` (state, fish position, heading, tension, progress, pull) for sending to other
-players; `FishingController.aim_point` lets a remote player's aim drive the cast mark.
+`visual_state()` (needle, direction, zones, progress, tension, streak, warning) for sending to
+other players; `FishingController.aim_point` lets a remote player's aim drive the cast mark.

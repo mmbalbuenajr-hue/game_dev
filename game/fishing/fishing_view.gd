@@ -204,14 +204,13 @@ func _update_shadow(c: FishingController, delta: float) -> void:
 	_shadow.frame = int(_frame_t * speed) % 4
 	if c.phase == FishingController.Phase.FIGHTING and c.encounter:
 		var enc := c.encounter
-		var moving := enc.state != FishingEncounter.State.EXHAUSTED
 		_wake_left -= delta
-		if moving and _wake_left <= 0.0:
-			_wake_left = 0.09 if enc.state == FishingEncounter.State.DASHING else 0.16
+		if _wake_left <= 0.0:
+			_wake_left = 0.08 if enc.is_struggling() else 0.18
 			_wakes.append({"pos": c.shadow_pos, "angle": c.shadow_heading, "age": 0.0})
 		_ring_left -= delta
 		if _ring_left <= 0.0:
-			_ring_left = 0.5 if enc.is_fighting() else 1.1
+			_ring_left = 0.5 if enc.is_struggling() else 1.0
 			ripple(c.shadow_pos, 0.6) # where the line cuts the water
 
 

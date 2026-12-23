@@ -1,12 +1,14 @@
 extends PanelContainer
 ## Fishing debug tools (F6, debug_fishing; groups fishing_debug + esc_closes): drives the player's
 ## FishingController's debug settings while you play.
-##   Force a species, a rarity, a water depth or a fight state (hold the fish in it);
-##   scale the fish's pull and stamina; let a pretend angler play the fight (perfect / skilled /
-##   clumsy / always wrong / idle) to see right and wrong counters;
-##   cast to the nearest water, make a fish bite now, push the line to max tension (watch it snap),
-##   hurt him (damage interrupts) or cancel; preview the fishing poses; refill the water's fish.
-## The live readout shows the phase, water, depth, fish, state, stamina, tension and progress.
+##   Force a species, a rarity or a water depth; scale the needle's speed and the success / perfect
+##   zones; set off a surprise (faster, slower, reverse, pause); score a reel as Perfect / Good /
+##   Miss; let a pretend angler play (perfect / skilled / clumsy / always wrong / idle);
+##   cast to the nearest water, make a fish bite now, push the line to full tension (watch the
+##   warning, then the snap), let it slip away, hurt him (damage interrupts) or cancel; swap the
+##   willow and ironwood rods (gear modifiers); preview the fishing poses; refill the water's fish.
+## The live readout shows the phase, water, depth, stock, fish, phase of the fight, needle, zones,
+## tension, progress, streak and the reel counts, and how many of that fish are in the bag.
 
 var _controller: FishingController
 var _status: Label
@@ -51,10 +53,6 @@ func _ready() -> void:
 				_fish_pick.add_item(f.display_name.to_upper())
 	_option(grid, "RARITY", ["ANY", "COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY"], _on_rarity)
 	_option(grid, "DEPTH", ["AS IT IS", "SHALLOW", "MEDIUM", "DEEP"], _on_depth)
-	var states: Array[String] = ["FREE"]
-	for s: String in FishingEncounter.STATE_NAMES:
-		states.append(s.to_upper())
-	_option(grid, "STATE", states, _on_state)
 	var bots: Array[String] = ["YOU"]
 	for s: String in FishingAutoPlayer.SKILL_NAMES:
 		bots.append(s.to_upper())
@@ -62,8 +60,9 @@ func _ready() -> void:
 	var tune := HBoxContainer.new()
 	tune.add_theme_constant_override(&"separation", 3)
 	grid.add_child(Label.new())
-	_stepper(tune, "PULL", _on_pull)
-	_stepper(tune, "STAM", _on_stamina)
+	_stepper(tune, "SPEED", _on_speed)
+	_stepper(tune, "ZONE", _on_zone)
+	_stepper(tune, "GOLD", _on_perfect)
 	box.add_child(tune)
 	var row := HBoxContainer.new()
 	box.add_child(row)
@@ -77,9 +76,27 @@ func _ready() -> void:
 	_button(actions, "CAST HERE", _on_cast)
 	_button(actions, "BITE NOW", _on_bite)
 	_button(actions, "MAX TENSION", _on_max_tension)
+	_button(actions, "LET IT SLIP", _on_slip)
 	_button(actions, "HURT ME", _on_hurt)
 	_button(actions, "CANCEL", _on_cancel)
+	_button(actions, "SWAP ROD", _on_swap_rod)
 	_button(actions, "REFILL FISH", _on_refill)
+	var reels := HBoxContainer.new()
+	reels.add_theme_constant_override(&"separation", 2)
+	box.add_child(reels)
+	var rl := Label.new()
+	rl.text = "REEL"
+	reels.add_child(rl)
+	for i in 3:
+		_button(reels, ["PERFECT", "GOOD", "MISS"][i], _on_reel.bind(i))
+	var surprises := HBoxContainer.new()
+	surprises.add_theme_constant_override(&"separation", 2)
+	box.add_child(surprises)
+	var sl := Label.new()
+	sl.text = "FISH"
+	surprises.add_child(sl)
+	for i in 4:
+		_button(surprises, ["FASTER", "SLOWER", "REVERSE", "PAUSE"][i], _on_surprise.bind(i + 1))
 	var poses := HBoxContainer.new()
 	poses.add_theme_constant_override(&"separation", 2)
 	box.add_child(poses)
@@ -147,10 +164,17 @@ func _process(_delta: float) -> void:
 		lines.append("FISH %s (%s)" % [c.fish.display_name.to_upper(), c.fish.rarity_name().to_upper()])
 	var enc := c.encounter
 	if enc:
-		lines.append("%s  %.1fS" % [String(FishingEncounter.STATE_NAMES[enc.state]).to_upper(), enc.time])
-		lines.append("STAM %.2f/%.2f  TENS %.2f  CATCH %d%%" % [enc.stamina, enc.max_stamina, enc.tension, roundi(enc.progress * 100.0)])
-		lines.append("PULL %s  INPUT %.1f  CRIT %.1fS  SLACK %.1fS" % [String(FishingEncounter.DIR_NAMES[enc.pull_index]).to_upper(),
-			enc.input_quality, enc.critical_time, enc.slack_time])
+		var z := "-"
+		if not enc.zones.is_empty():
+			z = "%d ZONES %.0f/%.0f DEG" % [enc.zones.size(), float(enc.zones[0]["width"]), float(enc.zones[0]["perfect"])]
+		lines.append("PHASE %d  %.1fS  NEEDLE %.0f DEG/S  %s" % [enc.phase_index + 1, enc.time, absf(enc.angular_velocity()), z])
+		lines.append("TENS %.2f  CATCH %d%%  STREAK %d  P/G/M %d/%d/%d  IDLE %.1fS" % [enc.tension,
+			roundi(enc.progress * 100.0), enc.streak, enc.perfects, enc.successes - enc.perfects, enc.misses, enc.idle])
+	if c.fish and c.fish.item:
+		lines.append("IN THE BAG: %d %s" % [c.player.inventory.count_of(c.fish.item), c.fish.display_name.to_upper()])
+	var r := c.rod()
+	if r:
+		lines.append("ROD %s  x%.2f CATCH  x%.2f ZONES" % [String(r.id).to_upper(), r.progress_multiplier, r.zone_size_multiplier])
 	_status.text = "\n".join(lines)
 
 
@@ -232,28 +256,61 @@ func _on_depth(i: int) -> void:
 		_controller.debug_force_depth = i - 1
 
 
-func _on_state(i: int) -> void:
-	if _find():
-		_controller.debug_force_state = i - 1
-		if _controller.encounter:
-			_controller.encounter.force_state(i - 1)
-
-
 func _on_bot(i: int) -> void:
 	if _find():
 		_controller.debug_auto_play = i - 1
 
 
-func _on_pull(v: float) -> void:
+func _on_speed(v: float) -> void:
 	if _find():
-		_controller.debug_pull_multiplier = v
-		if _controller.encounter:
-			_controller.encounter.pull_multiplier = v
+		_controller.debug_speed = v
 
 
-func _on_stamina(v: float) -> void:
+func _on_zone(v: float) -> void:
 	if _find():
-		_controller.debug_stamina_multiplier = v
+		_controller.debug_zone = v
+
+
+func _on_perfect(v: float) -> void:
+	if _find():
+		_controller.debug_perfect = v
+
+
+func _on_reel(outcome: int) -> void:
+	if _find():
+		_controller.debug_reel(outcome)
+
+
+func _on_surprise(kind: int) -> void:
+	if _find():
+		_controller.debug_surprise(kind)
+
+
+func _on_slip() -> void:
+	if _find():
+		_controller.debug_idle_escape()
+
+
+## Swaps the willow and ironwood rods between the hotbar and the bag (to compare gear).
+func _on_swap_rod() -> void:
+	if not _find() or _controller.is_active():
+		return
+	var inv := _controller.player.inventory
+	var willow := load("res://data/items/willow_rod.tres") as ItemData
+	var iron := load("res://data/items/ironwood_rod.tres") as ItemData
+	var a := -1
+	var b := -1
+	for i in inv.size:
+		var s := inv.get_stack(i)
+		if s.is_empty():
+			continue
+		if s.item == willow:
+			a = i
+		elif s.item == iron:
+			b = i
+	if a >= 0 and b >= 0:
+		inv.swap(a, b)
+		inv.select(mini(a, b) if mini(a, b) < Inventory.HOTBAR_SIZE else inv.selected)
 
 
 func _on_quick(on: bool) -> void:

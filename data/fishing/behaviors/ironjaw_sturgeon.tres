@@ -1,26 +1,37 @@
 [gd_resource type="Resource" script_class="FishBehavior" format=3]
 
-[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_sia3i"]
+[ext_resource type="Script" path="res://game/fishing/fish_timing_phase.gd" id="1_gnddh"]
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="2_i4yn4"]
+
+[sub_resource type="Resource" id="Resource_mt8aw"]
+script = ExtResource("1_gnddh")
+speed = 162.8
+acceleration = 12.0
+max_speed = 280.0
+zone_width = 44.2
+perfect_width = 11.9
+zone_shrink = 0.25
+zone_min_scale = 0.55
+event_interval = Vector2(3, 4)
+speed_up_weight = 1.0
+reverse_weight = 0.4
+
+[sub_resource type="Resource" id="Resource_chfqo"]
+script = ExtResource("1_gnddh")
+from_progress = 0.6
+callout = "IT RAMS THE BANK!"
+speed = 241.5
+zone_width = 40.8
+perfect_width = 11.0
+zone_shrink = 0.3
+event_interval = Vector2(2.5, 3.5)
+speed_up_weight = 1.0
+reverse_weight = 0.8
 
 [resource]
-script = ExtResource("1_sia3i")
-pattern = 4
-alt_pattern = 1
-alt_pattern_chance = 0.35
-pull_strength = 0.9
-turn_interval = Vector2(1.4, 2.2)
-turn_rate = 110.0
-stamina = 7.8
-recovers = true
-recover_rate = 0.9
-refill_fraction = 0.5
-reel_resistance = 7.8
-pull_away = 0.09
-dash_chance = 0.25
-dash_power = 1.8
-final_struggle = true
-final_at = 0.85
-final_time = 3.0
-final_power = 1.25
-final_stamina = 0.6
-splash_chance = 0.25
+script = ExtResource("2_i4yn4")
+phases = Array[ExtResource("1_gnddh")]([SubResource("Resource_mt8aw"), SubResource("Resource_chfqo")])
+progress_scale = 0.55
+strain = 0.09
+struggle_speed = 1.2
+miss_power = 1.4

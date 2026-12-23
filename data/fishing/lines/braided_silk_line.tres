@@ -6,6 +6,7 @@
 script = ExtResource("1_4jx3x")
 id = &"braided_silk_line"
 display_name = "Braided Silk Line"
-strength = 1.35
-tension_recovery = 1.15
-durability = 1.4
+strength = 1.4
+tension_recovery = 0.04
+miss_resistance = 0.25
+break_warning = 1.8

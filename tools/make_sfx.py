@@ -21,7 +21,7 @@ Player (game/player/player.gd):
   dash_whoosh_N    a dash: a quick rising-then-falling rush of air and cloth
 
 Fishing (game/fishing/): fishing_cast, bobber_plop, fish_nibble, fish_bite, reel_click, line_strain,
-  line_warning, fish_splash, line_snap, fish_catch, fish_approach
+  line_warning, fish_splash, line_snap, fish_catch, fish_approach, reel_good, reel_perfect, reel_miss
 
 Run:  python3 tools/make_sfx.py [set names...]   (all sets when none are given)
 """
@@ -591,6 +591,43 @@ def fish_approach(seed: int) -> np.ndarray:
     return finish(lowpass(x, 3000), 0.22)
 
 
+def reel_good(seed: int) -> np.ndarray:
+    """A good reel: a quick run of ratchet clicks and the line hissing in."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.3 * RATE))
+    for i in range(6):
+        n = int(0.005 * RATE)
+        tc = np.arange(n) / RATE
+        click = band(rng.normal(0, 1, n), 2500, 9000) * np.exp(-tc / 0.001)
+        place(x, click * rng.uniform(0.5, 0.9), i * 0.028)
+    t = t_axis(0.3)
+    hiss = band(rng.normal(0, 1, t.size), 3000, 8000) * np.exp(-t / 0.08) * 0.25
+    return finish(x + hiss, 0.4)
+
+
+def reel_perfect(seed: int) -> np.ndarray:
+    """A perfect reel: crisp ratchet clicks under a soft, bright bell (pleasant, not loud)."""
+    rng = np.random.default_rng(seed)
+    x = reel_good(seed) * 0.6
+    x = np.pad(x, (0, int(0.25 * RATE)))
+    tc = np.arange(int(0.5 * RATE)) / RATE
+    note = rng.choice([880.0, 987.77])
+    bell = (np.sin(2 * np.pi * note * tc) + 0.4 * np.sin(2 * np.pi * note * 2.01 * tc)) * np.exp(-tc / 0.16)
+    place(x, bell * 0.35, 0.02)
+    return finish(x, 0.45)
+
+
+def reel_miss(seed: int) -> np.ndarray:
+    """A missed reel: the reel slipping (a grinding rattle), a dull thump and the fish thrashing."""
+    rng = np.random.default_rng(seed)
+    dur = 0.45
+    t = t_axis(dur)
+    grind = band(rng.normal(0, 1, t.size) * (np.sin(2 * np.pi * 60 * t) > 0.2), 600, 3500) * np.exp(-t / 0.12) * 0.6
+    thump = np.sin(2 * np.pi * np.cumsum(140 * (1 - 0.4 * t / dur)) / RATE) * np.exp(-t / 0.05)
+    splash = band(rng.normal(0, 1, t.size), 800, 6000) * np.exp(-((t - 0.12) / 0.06) ** 2) * 0.4
+    return finish(grind + thump * 0.7 + splash, 0.5)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -627,6 +664,9 @@ SETS = {
     "line_snap": (line_snap, 2),
     "fish_catch": (fish_catch, 2),
     "fish_approach": (fish_approach, 2),
+    "reel_good": (reel_good, 3),
+    "reel_perfect": (reel_perfect, 2),
+    "reel_miss": (reel_miss, 3),
 }
 
 

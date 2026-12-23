@@ -5,14 +5,15 @@ extends Node2D
 ##   aim with the mouse (a mark shows where the float would land: valid water, depth, in range and
 ##   in sight) -> hold LMB to charge the cast (the mark sweeps out and back) -> release to cast ->
 ##   the float drifts, a fish comes, nibbles, then pulls it under -> LMB within the hook's reaction
-##   window sets the hook -> the fight (FishingEncounter): WASD counters the fish's pull, hold LMB to
-##   reel -> landed (into the bag), or the line snaps, or it gets away. LMB before a bite reels in;
+##   window sets the hook -> the reeling minigame (FishingEncounter): a needle runs round a ring by
+##   the float; LMB when it is in the marked zone (Perfect in its gold middle) reels the fish in ->
+##   landed (into the bag), or the line snaps, or it gets away. LMB before a bite reels in;
 ##   Esc cancels (the HUD is in group esc_closes); being hurt, changing stance or putting the rod
 ##   away interrupts it.
 ## While a cast is out he is planted (Player.fishing_lock): no walking, dashing or other actions.
 ## It draws the rod and line (FishingRodView, front and behind his body), the float, fish shadows,
-## ripples, wakes and splashes (FishingView on the water), the aim mark, pull arrow and notices
-## (FishingOverlay), and the fight meters are on the HUD (FishingHud). Sounds: assets/audio/sfx/.
+## ripples, wakes and splashes (FishingView on the water), the aim mark, the timing ring and notices
+## (FishingOverlay), and a small hint panel on the HUD (FishingHud). Sounds: assets/audio/sfx/.
 ## Data: FishingRules (rules), the rod item's FishingRodData (line, hook), bait items' BaitData, the
 ## water's WaterAreaData and FishTable (FishingWaters). Debug: the exports below and FishingDebugPanel.
 
@@ -29,6 +30,8 @@ signal fish_hooked(fish: FishData)
 signal fish_caught(fish: FishData, weight: float)
 ## caught, line_broke, escaped, missed, reeled_in, cancelled or interrupted.
 signal fishing_ended(result: StringName)
+## A reel during the minigame: FishingEncounter.Reel (perfect / good / miss) and the perfect streak.
+signal reeled(outcome: int, streak: int)
 
 @export var rules: FishingRules
 ## Seconds a landed fish is held up and shown.
@@ -43,11 +46,10 @@ signal fishing_ended(result: StringName)
 @export_range(-1, 4) var debug_force_rarity: int = -1
 ## Treat the water as this depth (−1: as it is). 0 shallow, 1 medium, 2 deep.
 @export_range(-1, 2) var debug_force_depth: int = -1
-## Hold the hooked fish in one FishingEncounter.State (−1: let it fight).
-@export_range(-1, 5) var debug_force_state: int = -1
-## x the fish's pull / stamina.
-@export var debug_pull_multiplier: float = 1.0
-@export var debug_stamina_multiplier: float = 1.0
+## x the needle's speed, x the success zones' width, x the perfect zones' width.
+@export var debug_speed: float = 1.0
+@export var debug_zone: float = 1.0
+@export var debug_perfect: float = 1.0
 ## Let a pretend angler play the fight (FishingAutoPlayer.Skill: 0 perfect .. 4 idle; −1 off: you play).
 @export_range(-1, 4) var debug_auto_play: int = -1
 ## A fish comes at once (no waiting).
@@ -81,7 +83,8 @@ var landed_weight: float = 0.0
 var line_slack: float = 1.0 ## drawing: 1 hanging slack .. 0 taut
 var rod_pose: Vector2 = Vector2(0.0, 55.0) ## drawing: (yaw degrees, elevation degrees), eased
 var rod_extend: float = 0.0 ## 0..1: the rod drawn out to its length when taken in hand
-var lean: Vector2 = Vector2.ZERO ## his body leaning into a counter (px)
+var rod_kick: float = 0.0 ## drawing: the rod snapped up by a good reel (1) easing back (0)
+var fish_pos: Vector2 = Vector2.INF ## the hooked fish under the water
 ## Aim at this world point instead of the mouse (tests, a co-op peer's aim); INF: the mouse.
 var aim_point: Vector2 = Vector2.INF
 
@@ -97,10 +100,13 @@ var _overlay: FishingOverlay
 var _rod_front: FishingRodView
 var _rod_back: FishingRodView
 var _strain_sound: float = 0.0
-var _reel_sound: float = 0.0
 var _land_from: Vector2
 var _quiet: bool = false ## nothing left to bite where the float is
-var _last_zone: int = 1
+var _hook_point: Vector2
+var _land_point: Vector2
+var _pose_back: float = 0.0 ## seconds until he settles back into his fighting stance
+var _step_usec: int = 0 ## when the encounter last stepped (to judge a click where the needle was seen)
+var _swim_t: float = 0.0
 
 
 func _ready() -> void:
@@ -235,8 +241,11 @@ func _on_click() -> bool:
 				return false
 			start_charging()
 			return true
-		Phase.CHARGING, Phase.CASTING, Phase.HOOKING, Phase.FIGHTING, Phase.LANDING, Phase.SHOWING, Phase.SNAPPED, Phase.ESCAPED:
-			return true # reeling is read every step while the button is held
+		Phase.FIGHTING:
+			reel_now()
+			return true
+		Phase.CHARGING, Phase.CASTING, Phase.HOOKING, Phase.LANDING, Phase.SHOWING, Phase.SNAPPED, Phase.ESCAPED:
+			return true
 		Phase.BITE:
 			set_hook()
 			return true
@@ -446,20 +455,21 @@ func set_hook() -> void:
 		return
 	var r := rod()
 	encounter = FishingEncounter.new()
-	encounter.pull_multiplier = debug_pull_multiplier
-	encounter.stamina_multiplier = debug_stamina_multiplier
-	var water_check := Callable()
-	if waters:
-		water_check = waters.is_water
-	encounter.start(fish, rules, r, bobber_pos, player.global_position, water_check, 0, line(), hook())
-	if debug_force_state >= 0:
-		encounter.force_state(debug_force_state)
-	if debug_auto_play >= 0:
-		_bot = FishingAutoPlayer.new(debug_auto_play as FishingAutoPlayer.Skill)
-	else:
-		_bot = null
+	encounter.start(fish, rules, r, 0, line(), hook())
+	encounter.debug_speed = debug_speed
+	encounter.debug_zone = debug_zone
+	encounter.debug_perfect = debug_perfect
+	_step_usec = Time.get_ticks_usec()
+	_bot = null
 	_use_bait()
 	shadow_pos = bobber_pos
+	fish_pos = bobber_pos
+	_hook_point = bobber_pos
+	_land_point = bobber_pos
+	if waters:
+		var shore := waters.first_water(player.global_position, bobber_pos)
+		if shore != Vector2.INF:
+			_land_point = shore + (bobber_pos - shore).normalized() * 6.0
 	_timer = 0.22
 	_set_phase(Phase.HOOKING)
 	player.facing = Player.facing_from(bobber_pos - player.global_position)
@@ -469,7 +479,7 @@ func set_hook() -> void:
 	fish_hooked.emit(fish)
 	if fish.rarity >= FishData.Rarity.RARE:
 		notice.emit("SOMETHING BIG!" if fish.rarity >= FishData.Rarity.EPIC else "A STRONG ONE!",
-			fish.rarity_color(), bobber_pos + Vector2(0, -22))
+			fish.rarity_color(), bobber_pos + Vector2(0, -66))
 
 
 func _use_bait() -> void:
@@ -496,31 +506,89 @@ func _missed() -> void:
 # ------------------------------------------------------------------ the fight
 
 func _fight(delta: float) -> void:
-	var counter := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	var reel := Input.is_action_pressed(&"attack")
+	encounter.debug_speed = debug_speed
+	encounter.debug_zone = debug_zone
+	encounter.debug_perfect = debug_perfect
+	encounter.step(delta)
+	_step_usec = Time.get_ticks_usec()
+	for e in encounter.events:
+		_on_event(e)
 	if debug_auto_play >= 0 and (_bot == null or _bot.skill != debug_auto_play):
 		_bot = FishingAutoPlayer.new(debug_auto_play as FishingAutoPlayer.Skill)
 	elif debug_auto_play < 0:
 		_bot = null
-	if _bot:
-		var act := _bot.decide(encounter, delta)
-		counter = act["counter"]
-		reel = act["reel"]
-	encounter.step(delta, counter, reel)
-	shadow_pos = encounter.position
-	shadow_heading = encounter.heading
-	bobber_pos = encounter.position
-	for e in encounter.events:
-		_on_event(e)
-	lean = lean.lerp(counter.normalized() * (1.0 if encounter.input_quality > 0.0 else 0.4), clampf(delta * 10.0, 0.0, 1.0))
-	var want_facing := Player.facing_from(encounter.position - player.global_position)
+	if _bot and not encounter.is_over() and _bot.decide(encounter, delta):
+		reel_now()
+		if phase != Phase.FIGHTING:
+			return # that reel landed it
+	_swim(delta)
+	var want_facing := Player.facing_from(fish_pos - player.global_position)
 	if want_facing != player.facing:
 		player.facing = want_facing
 		_pose(_fight_anim())
-	player.sprite.speed_scale = 1.6 if reel else 1.0
-	_sounds_while_fighting(delta, reel)
+	_pose_back -= delta
+	if _pose_back <= 0.0 and _pose_back > -delta - 0.001:
+		_pose(_fight_anim())
+	_sounds_while_fighting(delta)
 	if encounter.is_over():
 		_finish_fight()
+
+
+## LMB in the minigame: reel. Judged where the needle was drawn (the time since the last step).
+func reel_now() -> int:
+	if encounter == null or phase != Phase.FIGHTING:
+		return -1
+	var since := float(Time.get_ticks_usec() - _step_usec) / 1000000.0
+	var outcome := encounter.reel(since)
+	if outcome < 0:
+		return outcome
+	_on_reel(outcome)
+	for e in encounter.events:
+		_on_event(e)
+	if encounter.is_over():
+		_finish_fight()
+	return outcome
+
+
+## Feedback for one reel: his pull (or a stagger on a miss), the rod, sound, water.
+func _on_reel(outcome: int) -> void:
+	reeled.emit(outcome, encounter.streak)
+	match outcome:
+		FishingEncounter.Reel.PERFECT:
+			rod_kick = 1.0
+			_pose(&"tool_chop", 4, true, 2.6) # a strong pull back
+			_pose_back = 0.3
+			_sound(&"reel_perfect", player.global_position, -4.0, 1.0 + 0.06 * mini(encounter.streak - 1, 4))
+			_view.ripple(fish_pos, 0.8)
+		FishingEncounter.Reel.GOOD:
+			rod_kick = 0.7
+			_pose(&"tool_chop", 4, true, 2.2)
+			_pose_back = 0.3
+			_sound(&"reel_good", player.global_position, -6.0)
+		_:
+			rod_kick = 0.0
+			_pose(&"block_hit_light" if player.can_play(StringName("block_hit_light_" + String(player.facing))) else &"hit_react")
+			_pose_back = 0.45
+			_sound(&"reel_miss", player.global_position, -3.0)
+			_view.splash(fish_pos, 0.9)
+			player.shake_camera(0.8)
+
+
+## The hooked fish under the water: it circles out where it was hooked and comes in toward the bank
+## as the catch progresses; a struggling fish darts about. Kept in the water.
+func _swim(delta: float) -> void:
+	_swim_t += delta * (2.4 if encounter.is_struggling() else 1.0)
+	var target := _hook_point.lerp(_land_point, encounter.progress)
+	var wobble := 10.0 + (8.0 if encounter.is_struggling() else 0.0)
+	target += Vector2(cos(_swim_t * 1.3), sin(_swim_t * 1.7) * 0.6) * wobble
+	var speed := 30.0 if encounter.is_struggling() else 16.0
+	var next := fish_pos.move_toward(target, speed * delta)
+	if waters == null or waters.is_water(next):
+		if next.distance_to(fish_pos) > 0.05:
+			shadow_heading = (next - fish_pos).angle()
+		fish_pos = next
+	shadow_pos = fish_pos
+	bobber_pos = fish_pos
 
 
 func _fight_anim() -> StringName:
@@ -530,38 +598,27 @@ func _fight_anim() -> StringName:
 func _on_event(e: StringName) -> void:
 	match e:
 		&"splash":
-			_view.splash(encounter.position, 0.8)
-			_sound(&"fish_splash", encounter.position, -3.0)
-		&"jump":
-			_view.jump(fish, encounter.position, encounter.heading)
-			_sound(&"fish_splash", encounter.position)
-		&"dash_warning":
-			_view.ripple(encounter.position)
-		&"dash":
-			_view.splash(encounter.position, 1.0)
-			_sound(&"fish_splash", encounter.position)
-			player.shake_camera(1.2)
-		&"final":
-			notice.emit("IT'S FIGHTING FOR ITS LIFE!", fish.rarity_color(), encounter.position + Vector2(0, -22))
-			_view.splash(encounter.position, 1.2)
-			player.shake_camera(1.5)
-		&"exhausted":
-			_view.ripple(encounter.position, 0.7)
-		&"critical":
+			_view.splash(fish_pos, 0.6)
+			_sound(&"fish_splash", fish_pos, -6.0)
+		&"leap":
+			_view.jump(fish, fish_pos, shadow_heading)
+			_sound(&"fish_splash", fish_pos)
+		&"phase":
+			if encounter.phase.callout != "":
+				notice.emit(encounter.phase.callout, fish.rarity_color(), fish_pos + Vector2(0, -50))
+			_view.splash(fish_pos, 1.0)
+			player.shake_camera(1.0)
+		&"max_tension":
 			_sound(&"line_warning", player.global_position)
+		&"zone_cleared":
+			_view.ripple(fish_pos, 0.7)
 
 
-func _sounds_while_fighting(delta: float, reel: bool) -> void:
-	_reel_sound -= delta
-	if reel and _reel_sound <= 0.0:
-		_reel_sound = 0.16
-		_sound(&"reel_click", player.global_position, -8.0)
+func _sounds_while_fighting(delta: float) -> void:
 	_strain_sound -= delta
-	var zone := encounter.tension_zone()
-	if zone >= 2 and _strain_sound <= 0.0:
-		_strain_sound = 0.65 if zone == 2 else 0.45
-		_sound(&"line_strain" if zone == 2 else &"line_warning", player.global_position, -6.0 if zone == 2 else -2.0)
-	_last_zone = zone
+	if encounter.tension >= rules.high_tension and _strain_sound <= 0.0:
+		_strain_sound = 0.7 if encounter.tension < 1.0 else 0.45
+		_sound(&"line_strain" if encounter.tension < 1.0 else &"line_warning", player.global_position, -8.0 if encounter.tension < 1.0 else -3.0)
 
 
 func _finish_fight() -> void:
@@ -590,7 +647,7 @@ func _finish_fight() -> void:
 
 
 func _land() -> void:
-	_land_from = encounter.position
+	_land_from = fish_pos
 	_timer = 0.0
 	_set_phase(Phase.LANDING)
 	_pose(&"tool_chop", 6, true, 1.4) # lifting it out
@@ -661,7 +718,8 @@ func _end(how: StringName) -> void:
 	bobber_pos = Vector2.INF
 	bobber_under = false
 	_bot = null
-	lean = Vector2.ZERO
+	rod_kick = 0.0
+	fish_pos = Vector2.INF
 	if _view:
 		_view.hide_shadow()
 	_set_phase(Phase.AIMING if rod_in_hand() else Phase.IDLE)
@@ -735,8 +793,7 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_end(&"done")
 	bobber_dip = maxf(bobber_dip - delta, 0.0)
-	if encounter and debug_force_state >= 0 and phase == Phase.FIGHTING:
-		encounter.force_state(debug_force_state)
+	rod_kick = move_toward(rod_kick, 0.0, delta * 3.5)
 	_ease_drawing(delta)
 
 
@@ -745,7 +802,7 @@ func _approach(delta: float) -> void:
 	shadow_alpha = minf(shadow_alpha + delta * 1.5, 1.0)
 	var want := to.angle()
 	shadow_heading = rotate_toward(shadow_heading, want, delta * 3.0)
-	var speed := (fish.behavior.swim_speed if fish.behavior else 12.0) * 0.55
+	var speed := 9.0 if fish.rarity <= FishData.Rarity.UNCOMMON else 12.0 # a slow, wary approach
 	shadow_pos += Vector2.from_angle(shadow_heading) * minf(speed * delta, to.length())
 	if to.length() < 5.0:
 		_nibbles_left = _rng.randi_range(rules.nibbles.x, rules.nibbles.y)
@@ -783,11 +840,9 @@ func _ease_drawing(delta: float) -> void:
 			slack = 0.0
 		Phase.FIGHTING:
 			if encounter:
-				# The rod swings toward his counter, bowing more the harder the line pulls.
-				var lean_yaw := rad_to_deg(lean.angle()) if lean.length() > 0.3 else yaw
-				yaw = rad_to_deg(lerp_angle(deg_to_rad(yaw), deg_to_rad(lean_yaw), 0.35 * minf(lean.length(), 1.0)))
-				elev = 48.0 + 14.0 * encounter.tension
-				slack = clampf(0.55 - encounter.tension * 1.6, 0.0, 1.0)
+				# Raised more as the line tightens; a good reel snaps it up (rod_kick), a miss lets it dip.
+				elev = 42.0 + 16.0 * encounter.tension + 28.0 * rod_kick - (10.0 if encounter.is_struggling() else 0.0)
+				slack = clampf(0.45 - encounter.tension * 1.2, 0.0, 1.0)
 		Phase.LANDING:
 			elev = lerpf(50.0, 85.0, _timer)
 			slack = 0.0
@@ -818,7 +873,7 @@ func rod_points() -> PackedVector2Array:
 	var tip := hand + v * length
 	var bend := 0.0
 	if encounter and phase == Phase.FIGHTING:
-		bend = encounter.tension * (r.flexibility if r else 1.0) * 6.0
+		bend = (0.25 + encounter.tension + (0.4 if encounter.is_struggling() else 0.0)) * (r.flexibility if r else 1.0) * 5.0
 	elif phase == Phase.LANDING:
 		bend = 3.0
 	elif phase == Phase.NIBBLING or phase == Phase.BITE:
@@ -845,7 +900,7 @@ func line_end_world() -> Vector2:
 		Phase.WAITING, Phase.APPROACH, Phase.NIBBLING, Phase.BITE, Phase.HOOKING:
 			return bobber_pos
 		Phase.FIGHTING:
-			return encounter.position if encounter else bobber_pos
+			return fish_pos if fish_pos != Vector2.INF else bobber_pos
 		Phase.LANDING:
 			return landing_position()
 	return Vector2.INF
@@ -894,7 +949,7 @@ func _pose(anim: StringName, from_frame: int = -1, backwards: bool = false, spee
 		sprite.pause()
 
 
-func _sound(set_name: StringName, at: Vector2, volume_db: float = 0.0) -> void:
+func _sound(set_name: StringName, at: Vector2, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	var path := "res://assets/audio/sfx/%s.tres" % set_name
 	if not ResourceLoader.exists(path) or _view == null:
 		return
@@ -902,6 +957,7 @@ func _sound(set_name: StringName, at: Vector2, volume_db: float = 0.0) -> void:
 	p.stream = load(path)
 	p.bus = &"SFX"
 	p.volume_db = volume_db
+	p.pitch_scale = pitch
 	p.position = at
 	p.finished.connect(p.queue_free)
 	_view.add_child(p)
@@ -944,10 +1000,33 @@ func debug_cast_nearest() -> bool:
 	return true
 
 
-## Debug: line tension straight to `value` (1.0+ = past critical: watch it snap).
+## Debug: line tension straight to `value` (1.0 = full: the warning runs, then it snaps).
 func debug_set_tension(value: float) -> void:
 	if encounter:
 		encounter.tension = value
+
+
+## Debug: score the next reel as Perfect / Good / Miss (FishingEncounter.Reel) without timing it.
+func debug_reel(outcome: int) -> void:
+	if encounter and phase == Phase.FIGHTING:
+		encounter.force_reel(outcome as FishingEncounter.Reel)
+		_on_reel(outcome)
+		for e in encounter.events:
+			_on_event(e)
+		if encounter.is_over():
+			_finish_fight()
+
+
+## Debug: this surprise next (FishingEncounter.Surprise: 1 speed-up, 2 slow-down, 3 reverse, 4 pause).
+func debug_surprise(kind: int) -> void:
+	if encounter:
+		encounter.force_surprise(kind as FishingEncounter.Surprise)
+
+
+## Debug: let the fish sit unreeled until it is about to slip away.
+func debug_idle_escape() -> void:
+	if encounter:
+		encounter.idle = maxf(encounter.idle, encounter.rules.idle_escape * (1.0 + encounter.hook.escape_resistance) - 1.5)
 
 
 ## Debug: plays a fishing pose on its own (cast, hook, fight, land, snap, idle).

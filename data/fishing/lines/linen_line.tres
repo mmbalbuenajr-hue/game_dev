@@ -6,3 +6,4 @@
 script = ExtResource("1_7xbya")
 id = &"linen_line"
 display_name = "Linen Line"
+break_warning = 1.2

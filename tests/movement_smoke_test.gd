@@ -742,6 +742,24 @@ func _run() -> void:
 	var water_mat := (get_first_node_in_group(&"world_water") as CanvasItem).material as ShaderMaterial
 	_check(water_mat.get_shader_parameter(&"depth_map") != null and (water_mat.get_shader_parameter(&"depth_size") as Vector2).x > 0.0,
 		"deeper water is drawn darker (the depth map is on the water shader)")
+	var lake_area := waters.area_at(waters.body_marker(lake).global_position)
+	_check(FishingWaters.depth_shade(0.5, lake_area) < FishingWaters.depth_shade(3.0, lake_area)
+		and FishingWaters.depth_shade(3.0, lake_area) < FishingWaters.depth_shade(8.0, lake_area),
+		"the water is lighter by the banks and darker out in the deep")
+	var rare_deep := 0.0
+	var rare_shallow := 0.0
+	for d in 3:
+		var table := lake_area.table(d as WaterAreaData.Depth)
+		for i in table.fish.size():
+			if table.fish[i].rarity >= FishData.Rarity.RARE:
+				if d == 2:
+					rare_deep += table.weights[i]
+				elif d == 0:
+					rare_shallow += table.weights[i]
+	_check(rare_shallow == 0.0 and rare_deep > 50.0, "rare fish keep to deep water")
+	var reflections := get_first_node_in_group(&"water_reflections") as WaterReflections
+	_check(reflections != null and reflections.block_count() > 5 and reflections.static_count() > 100,
+		"the water reflects the bank (%d blocks, %d reflected props)" % [reflections.block_count(), reflections.static_count()])
 	var fishing := player.get_node(^"Fishing") as FishingController
 	var rod_item := load("res://data/items/willow_rod.tres") as ItemData
 	var rod_at := -1
@@ -770,6 +788,7 @@ func _run() -> void:
 	fishing.aim_point = stand + bank_dir * 40.0 # inland
 	await physics_frame
 	_check(fishing.cast_problem == "NOT WATER", "aiming at dry land: no cast (%s)" % fishing.cast_problem)
+	_check(reflections.mover_count() > 0, "standing on the bank, he is reflected in the water")
 	fishing.aim_point = stand - bank_dir * 400.0
 	await physics_frame
 	_check(fishing.cast_target.distance_to(stand) <= fishing.rod().max_cast + 0.5, "the cast is limited to the rod's reach")
@@ -825,55 +844,152 @@ func _run() -> void:
 	_check(fishing.phase == FishingController.Phase.FIGHTING and fishing.encounter != null, "LMB in time sets the hook: the fight starts")
 	_check(inv.count_of(load("res://data/items/earthworm.tres")) == bait_before - 1, "the worm is used up")
 	var fenc := fishing.encounter
-	_check(fenc.counter_quality(fenc.counter_vector()) == 1.0 and fenc.counter_quality(fenc.pull_vector()) == -1.0
-		and fenc.counter_quality(Vector2.ZERO) == 0.0, "countering the pull is right; pulling with it is wrong")
-	var exact := Vector2.from_angle(fenc.heading + PI)
-	_check(fenc.counter_quality(exact.rotated(deg_to_rad(30.0))) == 1.0
-		and fenc.counter_quality(exact.rotated(deg_to_rad(50.0))) == 0.5,
-		"a little off still counts (tolerance), further off counts half")
-	_check(FishingEncounter.keys_for(Vector2(1, 0)) == "D" and FishingEncounter.keys_for(Vector2(-1, 1).normalized()) == "S+A",
-		"counter keys: east D, south-west S+A")
-	# simulated input: wrong counters raise tension, good ones tire the fish
-	var test_enc := FishingEncounter.new()
-	var perch := load("res://data/fishing/fish/bog_pike.tres") as FishData
-	test_enc.start(perch, fishing.rules, fishing.rod(), Vector2(70, 0), Vector2.ZERO, Callable(), 99)
+	_check(not fenc.zones.is_empty() and (get_first_node_in_group(&"fishing_hud") as Control).visible,
+		"the reeling minigame: a needle, a marked zone, the HUD")
+	# Perfect in the gold middle, Good in the f_zone, Miss outside; spamming is ignored
+	var f_zone: Dictionary = fenc.zones[0]
+	fenc.angle = float(f_zone["center"])
+	var f_before_progress := fenc.progress
+	var f_scale := fenc.behavior.progress_scale * fenc.rod.progress_multiplier
+	_check(fishing.reel_now() == FishingEncounter.Reel.PERFECT and is_equal_approx(fenc.progress,
+		f_before_progress + fenc.rules.perfect_progress * f_scale), "a reel in the gold middle is PERFECT (+%d%%)"
+		% roundi(fenc.rules.perfect_progress * f_scale * 100.0))
+	_check(fishing.reel_now() == -1, "clicking again at once is ignored (input recovery: no spamming)")
+	_check(absf(FishingEncounter.diff(float(f_zone["center"]), float(fenc.zones[0]["center"]))) > 1.0,
+		"after a reel the zone moves to a new spot")
+	fenc.cooldown = 0.0
+	f_zone = fenc.zones[0]
+	fenc.angle = float(f_zone["center"]) + float(f_zone["perfect"]) * 0.5 + 2.0
+	f_before_progress = fenc.progress
+	_check(fishing.reel_now() == FishingEncounter.Reel.GOOD and fenc.streak == 0
+		and is_equal_approx(fenc.progress, f_before_progress + fenc.rules.good_progress * f_scale),
+		"in the zone but off the gold: GOOD (and the perfect streak ends)")
+	fenc.cooldown = 0.0
+	fenc.angle = float(fenc.zones[0]["center"]) + 180.0
+	var f_before_tension := fenc.tension
+	f_before_progress = fenc.progress
+	_check(fishing.reel_now() == FishingEncounter.Reel.MISS and fenc.tension > f_before_tension + 0.2
+		and fenc.progress < f_before_progress and fenc.is_struggling(),
+		"outside the zone: MISS (tension up, progress down, the fish struggles)")
+	# f_rules on their own encounters: streaks, timing behaviours, frame-rate independence
+	var f_rules := fishing.rules
+	var f_plain := FishData.new()
+	f_plain.behavior = FishBehavior.new()
+	f_plain.behavior.phases.append(FishTimingPhase.new())
+	var f_streak_enc := FishingEncounter.new()
+	f_streak_enc.start(f_plain, f_rules, fishing.rod(), 5)
+	f_streak_enc.force_reel(FishingEncounter.Reel.PERFECT)
+	f_streak_enc.force_reel(FishingEncounter.Reel.PERFECT)
+	_check(f_streak_enc.events.has(&"streak2") and is_equal_approx(f_streak_enc.progress,
+		(2.0 * f_rules.perfect_progress + f_rules.streak2_progress) * fishing.rod().progress_multiplier),
+		"two Perfects in a row: a small progress bonus")
+	f_streak_enc.tension = 0.5
+	f_streak_enc.force_reel(FishingEncounter.Reel.PERFECT)
+	_check(f_streak_enc.events.has(&"streak3") and is_equal_approx(f_streak_enc.tension,
+		0.5 - f_rules.perfect_tension_relief - f_rules.streak3_relief), "three in a row: extra tension relief")
+	var f_a30 := FishingEncounter.new()
+	var f_a120 := FishingEncounter.new()
+	f_a30.start(f_plain, f_rules, fishing.rod(), 9)
+	f_a120.start(f_plain, f_rules, fishing.rod(), 9)
 	for i in 60:
-		test_enc.step(1.0 / 60.0, test_enc.pull_vector(), true)
-	var wrong_tension := test_enc.tension
-	var test_enc2 := FishingEncounter.new()
-	test_enc2.start(perch, fishing.rules, fishing.rod(), Vector2(70, 0), Vector2.ZERO, Callable(), 99)
+		f_a30.step(1.0 / 30.0)
+	for i in 240:
+		f_a120.step(1.0 / 120.0)
+	_check(absf(FishingEncounter.diff(f_a30.angle, f_a120.angle)) < 0.5, "the needle runs the same at 30 and 120 fps")
+	var f_surprise := FishTimingPhase.new()
+	f_surprise.reverse_weight = 1.0
+	f_surprise.event_interval = Vector2(0.2, 0.2)
+	var f_tricky := FishData.new()
+	f_tricky.behavior = FishBehavior.new()
+	f_tricky.behavior.phases.append(f_surprise)
+	var f_rev := FishingEncounter.new()
+	f_rev.start(f_tricky, f_rules, fishing.rod(), 3)
+	var f_warned := false
 	for i in 60:
-		test_enc2.step(1.0 / 60.0, test_enc2.counter_vector(), false)
-	_check(wrong_tension > test_enc2.tension + 0.15 and test_enc2.stamina < test_enc2.max_stamina * 0.8
-		and test_enc.stamina >= test_enc.max_stamina * 0.99,
-		"wrong input strains the line (%.2f vs %.2f); good counters tire the fish" % [wrong_tension, test_enc2.tension])
-	_check(test_enc2.progress >= test_enc2.rules.start_progress - 0.001 and test_enc.progress < test_enc.rules.start_progress,
-		"countered, it gains no line; pulled wrong, it takes line back")
+		f_rev.step(1.0 / 60.0)
+		f_warned = f_warned or f_rev.warning == FishingEncounter.Surprise.REVERSE
+	_check(f_warned and f_rev.angular_velocity() < 0.0, "a reversal is announced first, then the needle turns back")
+	f_surprise.reverse_weight = 0.0
+	f_surprise.pause_weight = 1.0
+	var f_paused := FishingEncounter.new()
+	f_paused.start(f_tricky, f_rules, fishing.rod(), 4)
+	var f_stopped := false
+	for i in 90:
+		f_paused.step(1.0 / 60.0)
+		f_stopped = f_stopped or (f_paused.paused_left > 0.0 and f_paused.angular_velocity() == 0.0)
+	_check(f_stopped, "a pause: the needle stops for a moment (after a warning)")
+	var f_moving := FishTimingPhase.new()
+	f_moving.zone_move_range = 30.0
+	f_moving.zone_move_speed = 40.0
+	f_moving.zone_shrink = 0.3
+	f_moving.zone_count = 2
+	f_moving.acceleration = 30.0
+	var f_lively := FishData.new()
+	f_lively.behavior = FishBehavior.new()
+	f_lively.behavior.phases.append(f_moving)
+	var f_mz := FishingEncounter.new()
+	f_mz.start(f_lively, f_rules, fishing.rod(), 6)
+	var f_c0 := float(f_mz.zones[0]["center"])
+	var f_w0 := float(f_mz.zones[0]["width"])
+	var f_v0 := absf(f_mz.angular_velocity())
+	for i in 60:
+		f_mz.step(1.0 / 60.0)
+	_check(f_mz.zones.size() == 2 and absf(FishingEncounter.diff(f_c0, float(f_mz.zones[0]["center"]))) > 3.0
+		and float(f_mz.zones[0]["width"]) < f_w0 and absf(f_mz.angular_velocity()) > f_v0 + 20.0,
+		"two zones, moving and shrinking, and a needle speeding up")
+	var f_final_phase := FishTimingPhase.new()
+	f_final_phase.clear_all_zones = true
+	f_final_phase.zone_count = 3
+	var f_finale := FishData.new()
+	f_finale.behavior = FishBehavior.new()
+	f_finale.behavior.phases.append(f_final_phase)
+	var f_fin := FishingEncounter.new()
+	f_fin.start(f_finale, f_rules, fishing.rod(), 7)
+	for i in 3:
+		f_fin.angle = float(f_fin.zones[0]["center"])
+		f_fin.cooldown = 0.0
+		f_fin.reel()
+	_check(f_fin.result == FishingEncounter.Result.CAUGHT, "the final challenge: hit every mark to land it")
+	var f_tense := FishingEncounter.new()
+	f_tense.start(f_plain, f_rules, fishing.rod(), 8)
+	f_tense.tension = 1.0
+	f_tense.step(0.2)
+	f_tense.force_reel(FishingEncounter.Reel.GOOD)
+	f_tense.force_reel(FishingEncounter.Reel.PERFECT)
+	_check(f_tense.result == FishingEncounter.Result.NONE and f_tense.tension < 1.0, "at full tension a good reel saves the line")
+	f_tense.tension = 1.0
+	f_plain.behavior.strain = 0.5 # a strong fish keeps it there
+	for i in int(f_tense.line.break_warning * 60.0) + 5:
+		f_tense.step(1.0 / 60.0)
+	_check(f_tense.result == FishingEncounter.Result.LINE_BROKE, "left at full tension, it snaps after the warning")
+	f_plain.behavior.strain = 0.0
+	var f_lazy := FishingEncounter.new()
+	f_lazy.start(f_plain, f_rules, fishing.rod(), 10)
+	for i in int(f_rules.idle_escape * 60.0) + 5:
+		f_lazy.step(1.0 / 60.0)
+	_check(f_lazy.result == FishingEncounter.Result.ESCAPED, "left alone too long, the fish slips away")
 	# the whole fight with a pretend angler: landed into the bag
 	var perch_item := load("res://data/items/reed_perch.tres") as ItemData
 	var had := inv.count_of(perch_item)
 	var stock_before := waters.stock(lake, fishing.depth)
 	fishing.debug_force_fish = null
-	fishing.encounter.fish = load("res://data/fishing/fish/reed_perch.tres")
-	fishing.fish = fishing.encounter.fish
 	fishing.debug_auto_play = FishingAutoPlayer.Skill.PERFECT
-	var states_seen := {}
+	var perfects_seen := 0
 	for i in 60 * 30:
 		await physics_frame
 		if fishing.encounter:
-			states_seen[fishing.encounter.state] = true
+			perfects_seen = fishing.encounter.perfects
 		if fishing.phase == FishingController.Phase.SHOWING:
 			break
 	_check(fishing.phase == FishingController.Phase.SHOWING and inv.count_of(perch_item) == had + 1,
-		"reeled in, landed and in the bag: a Reed Perch")
-	_check(states_seen.has(FishingEncounter.State.STRUGGLING) and states_seen.has(FishingEncounter.State.EXHAUSTED),
-		"it struggled, tired, and was reeled in")
+		"reeled in on the marks, landed and in the bag: a Reed Perch")
+	_check(perfects_seen >= 2, "timed right, the reels were Perfect (%d)" % perfects_seen)
 	_check(waters.stock(lake, fishing.depth) == stock_before - 1 or stock_before < 0, "a catch thins the water's stock")
 	await _shot("10c_fishing_catch")
 	for i in 150:
 		await physics_frame
 	_check(fishing.phase == FishingController.Phase.AIMING and not player.fishing_lock, "then he is free again, rod in hand")
-	# the line snaps after too long at critical tension
+	# the line snaps when held at full tension
 	fishing.debug_auto_play = FishingAutoPlayer.Skill.IDLE
 	fishing.debug_force_fish = load("res://data/fishing/fish/bog_pike.tres")
 	fishing.aim_point = stand - bank_dir * 60.0
@@ -887,15 +1003,15 @@ func _run() -> void:
 	var snapped := false
 	for i in 60 * 6:
 		if fishing.encounter:
-			fishing.debug_set_tension(1.2)
+			fishing.debug_set_tension(1.0)
 		await physics_frame
 		if fishing.phase == FishingController.Phase.SNAPPED:
 			snapped = true
 			break
-	_check(snapped, "held past critical tension, the line snaps")
+	_check(snapped, "held at full tension, the line snaps")
 	for i in 90:
 		await physics_frame
-	# an unopposed fish runs off with the line
+	# a fish left on an idle line slips away
 	fishing.debug_auto_play = FishingAutoPlayer.Skill.IDLE
 	fishing.start_charging()
 	fishing._charge_time = 0.6 * fishing.rod().charge_time

@@ -1,22 +1,17 @@
 extends Control
 ## The fishing HUD (in the HUD, over the hotbar; groups fishing_hud + esc_closes): shown only while a
-## cast is out. A small slate panel with, during the fight, the line tension meter (slack / good /
-## high / critical zones), the fish's stamina, catch progress and one line of what to do now
-## (COUNTER LEFT (A), HOLD TO REEL, RELEASE LINE!, FISH EXHAUSTED...). While waiting it shows the
-## water, depth and bait; a landed fish gets a banner with its name, rarity and weight.
+## cast is out. A small slate panel with one line of what to do now: while waiting the water, depth
+## and bait; during the reeling minigame (whose ring sits by the fish, FishingOverlay) the fish's
+## rarity colour, the perfect streak and a hint; a landed fish gets a banner with its name, rarity
+## and weight.
 ## Esc hides it (as an esc_closes panel): that cancels the fishing.
 
 const W := 150.0
-const H_FIGHT := 52.0
+const H_FIGHT := 28.0
 const H_WAIT := 26.0
 const BOTTOM_GAP := 92.0 ## px above the screen's bottom edge (clear of the potion slots)
-const SLACK_COL := Color("5a6f80")
-const GOOD_COL := Color("6f9a58")
-const HIGH_COL := Color("c09040")
 const CRIT_COL := Color("c0503c")
-const STAMINA_COL := Color("d08848")
 const PROGRESS_COL := Color("e0c070")
-const BAR_BACK := Color("0c1014")
 
 var _controller: FishingController
 var _self_hiding: bool = false
@@ -160,74 +155,23 @@ func _where(c: FishingController) -> String:
 
 func _draw_fight(c: FishingController, r: Rect2, x0: float, y: float) -> void:
 	var enc := c.encounter
-	var rules := c.rules
-	var bar_w := r.size.x - 16.0
-	# who's on the line: a name only once landed; the rarity shows in the colour
-	var who := "???"
-	UiFrame.text(self, who, Vector2(x0, y), enc.fish.rarity_color())
-	var state_text := String(FishingEncounter.STATE_NAMES[enc.state]).to_upper()
-	UiFrame.text(self, state_text, Vector2(r.end.x - 8.0 - UiFrame.width(state_text), y), UiFrame.DIM)
-	# tension: zones, then a marker
-	var ty := y + 4.0
-	var bar := Rect2(Vector2(x0, ty), Vector2(bar_w, 5))
-	draw_rect(bar.grow(1), BAR_BACK)
-	var low := rules.low_tension / 1.2
-	var crit := rules.critical_tension / 1.2
-	var high := lerpf(rules.low_tension, rules.critical_tension, 0.82) / 1.2
-	_zone(bar, 0.0, low, SLACK_COL)
-	_zone(bar, low, high, GOOD_COL)
-	_zone(bar, high, crit, HIGH_COL)
-	_zone(bar, crit, 1.0, CRIT_COL)
-	var tx := bar.position.x + roundf(bar_w * clampf(enc.tension / 1.2, 0.0, 1.0))
-	var marker := UiFrame.CREAM_LIT
-	if enc.tension_zone() == 3 and fmod(_t * 8.0, 1.0) < 0.5:
-		marker = CRIT_COL
-	draw_rect(Rect2(Vector2(tx - 1, ty - 2), Vector2(3, 9)), BAR_BACK)
-	draw_rect(Rect2(Vector2(tx, ty - 1), Vector2(1, 7)), marker)
-	# fish stamina and catch progress
-	_meter(Rect2(Vector2(x0, ty + 9), Vector2(bar_w, 2)), enc.stamina / maxf(enc.max_stamina, 0.01), STAMINA_COL)
-	_meter(Rect2(Vector2(x0, ty + 14), Vector2(bar_w, 2)), enc.progress, PROGRESS_COL)
-	UiFrame.text(self, "FISH", Vector2(x0, ty + 23), STAMINA_COL.darkened(0.1))
-	UiFrame.text(self, "CATCH %d%%" % roundi(enc.progress * 100.0), Vector2(x0 + 30, ty + 23), PROGRESS_COL.darkened(0.1))
-	# what to do now
+	UiFrame.text(self, "???", Vector2(x0, y), enc.fish.rarity_color())
+	var streak := "PERFECT STREAK x%d" % enc.streak if enc.streak >= 2 else ""
+	if streak != "":
+		UiFrame.text(self, streak, Vector2(r.end.x - 8.0 - UiFrame.width(streak), y), PROGRESS_COL)
 	var hint := _hint(enc)
 	UiFrame.text_centered(self, hint[0], Vector2(r.get_center().x, r.end.y - 6.0), hint[1])
 
 
-func _zone(bar: Rect2, from: float, to: float, col: Color) -> void:
-	var x := bar.position.x + roundf(bar.size.x * from)
-	var w := roundf(bar.size.x * to) - roundf(bar.size.x * from)
-	draw_rect(Rect2(Vector2(x, bar.position.y), Vector2(w, bar.size.y)), col.darkened(0.35))
-	draw_rect(Rect2(Vector2(x, bar.position.y), Vector2(w, 1)), col)
-
-
-func _meter(r: Rect2, v: float, col: Color) -> void:
-	draw_rect(r.grow(1), BAR_BACK)
-	draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * clampf(v, 0.0, 1.0)), r.size.y)), col)
-
-
-## [text, colour] for what he should do right now.
+## [text, colour]: one short line of what to do right now.
 func _hint(enc: FishingEncounter) -> Array:
-	var counter := enc.counter_vector()
-	var how := "COUNTER %s (%s)" % [FishingEncounter.words_for(counter), FishingEncounter.keys_for(counter)]
-	if enc.tension_zone() == 3:
-		return ["RELEASE LINE!", CRIT_COL if fmod(_t * 6.0, 1.0) < 0.5 else UiFrame.CREAM_LIT]
-	match enc.state:
-		FishingEncounter.State.EXHAUSTED:
-			return ["FISH EXHAUSTED - HOLD TO REEL", PROGRESS_COL]
-		FishingEncounter.State.RECOVERING:
-			return ["IT'S RESTING - REEL CAREFULLY", UiFrame.CREAM]
-		FishingEncounter.State.DASH_WARNING:
-			return ["BRACE! " + how, Color.WHITE]
-		FishingEncounter.State.DASHING:
-			return ["DON'T REEL! " + how, HIGH_COL]
-		FishingEncounter.State.FINAL_STRUGGLE:
-			return ["FINAL STRUGGLE! " + how, CRIT_COL]
-	if enc.tension_zone() == 0:
-		return ["SLACK LINE - " + how, SLACK_COL.lightened(0.3)]
-	if enc.tension_zone() == 2:
-		return ["EASE OFF - " + how, HIGH_COL]
-	return [how, UiFrame.CREAM_LIT if enc.input_quality >= 1.0 else UiFrame.CREAM]
+	if enc.tension >= 1.0:
+		return ["HIT THE MARK TO SAVE THE LINE!", CRIT_COL if fmod(_t * 6.0, 1.0) < 0.5 else UiFrame.CREAM_LIT]
+	if enc.phase.clear_all_zones:
+		return ["HIT EVERY MARK!", PROGRESS_COL]
+	if enc.is_slipping():
+		return ["REEL OR IT SLIPS AWAY!", Color("c38b80")]
+	return ["LMB WHEN THE NEEDLE IS ON THE MARK", UiFrame.CREAM]
 
 
 ## The catch: the fish's picture, name, rarity and weight, high on the screen for a moment.

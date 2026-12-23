@@ -1,47 +1,46 @@
 class_name FishingRules
 extends Resource
-## Rules shared by every fishing encounter (data/fishing/rules.tres): tension zones, counter
-## tolerance, slack and progress settings. Per-fish numbers live in FishBehavior, gear in the rod,
-## line, hook and bait resources.
+## Rules shared by every reeling fight (data/fishing/rules.tres; all tunable in the Inspector).
+## Per-fish timing lives in FishBehavior / FishTimingPhase, gear in the rod, line, hook and bait.
 
-@export_group("Tension")
-## Below this the line is slack (a fish can throw the hook).
-@export_range(0.0, 0.5) var low_tension: float = 0.2
-## Above this it is critical: it snaps after the line's durability.
-@export_range(0.6, 1.0) var critical_tension: float = 0.86
-## Tension a struggling fish puts on the line when countered well: base + pull x this.
-@export var counter_tension_base: float = 0.36
-@export var counter_tension_per_pull: float = 0.36
-## Unopposed (no input): the line pays out.
-@export var free_tension_base: float = 0.24
-@export var free_tension_per_pull: float = 0.3
-## Wrong input (pulling with the fish or across it): jerks the line.
-@export var wrong_tension_base: float = 0.5
-@export var wrong_tension_per_pull: float = 0.55
-## Reeling adds this while the fish fights (x the rod's reel speed), and tired_reel_tension while it is tired.
-@export var reel_tension: float = 0.32
-@export var tired_reel_tension: float = 0.32
-## Tension rises at most this fast, per second (divided by the rod's flexibility).
-@export var tension_rise: float = 1.3
+@export_group("Reel results")
+## Catch progress per Perfect / Good reel (x the fish's progress_scale and the rod), and lost on a Miss.
+@export var perfect_progress: float = 0.30
+@export var good_progress: float = 0.20
+@export var miss_progress: float = -0.10
+## Tension added by a Miss (x the fish's miss_power, less the line's miss_resistance); taken off by
+## a Good (0: holds it steady) and a Perfect.
+@export var miss_tension: float = 0.25
+@export var good_tension_relief: float = 0.03
+@export var perfect_tension_relief: float = 0.12
+## After any reel, clicks are ignored this long (no winning by spamming).
+@export var input_recovery: float = 0.22
 
-@export_group("Counter")
-## Degrees off the exact counter direction that still count as a full counter.
-@export_range(10.0, 80.0) var counter_tolerance: float = 35.0
-## Up to this many degrees more: half credit.
-@export_range(0.0, 60.0) var partial_margin: float = 25.0
+@export_group("Perfect streaks")
+## 2 Perfects in a row: this much extra progress.
+@export var streak2_progress: float = 0.05
+## 3 in a row: this much extra tension relief.
+@export var streak3_relief: float = 0.10
+## 4+: reeling efficiency +this per extra Perfect, up to streak_efficiency_cap.
+@export var streak_efficiency_step: float = 0.1
+@export var streak_efficiency_cap: float = 0.3
 
-@export_group("Slack and progress")
-## Seconds of slack line (below low_tension) before the fish throws the hook.
-@export var slack_escape_time: float = 2.4
-## Catch progress at the hook-set (0 = it is out at the end of the line).
-@export_range(0.05, 0.6) var start_progress: float = 0.2
-## Reeling while it fights (and is countered well): this share of the tired reeling rate.
-@export_range(0.0, 1.0) var struggle_reel_share: float = 0.22
-## Shortest the line gets: the fish is landed this many px from the bank in front of him.
-@export var land_distance: float = 10.0
+@export_group("Tension and escape")
+## Tension from which the HUD warns LINE TENSION HIGH!
+@export_range(0.3, 0.95) var high_tension: float = 0.75
+## Seconds without a reel before the fish starts slipping away, and before it is gone.
+@export var idle_grace: float = 4.0
+@export var idle_escape: float = 8.0
+## After a miss the fish struggles this long (needle faster, fish thrashing).
+@export var struggle_time: float = 0.8
+
+@export_group("Zones")
+## A new zone is placed this many degrees ahead of the needle (random in range), in its direction.
+@export var zone_ahead: Vector2 = Vector2(150.0, 300.0)
 
 @export_group("Bite")
-## Nibbles before the real bite (random in range).
+## Nibbles before the real bite (random in range), and the gaps between them.
 @export var nibbles: Vector2i = Vector2i(1, 3)
-## Seconds between a nibble and the next (random in range).
 @export var nibble_gap: Vector2 = Vector2(0.7, 1.8)
+## Shortest the line gets: the fish is landed this many px from the bank in front of him.
+@export var land_distance: float = 10.0

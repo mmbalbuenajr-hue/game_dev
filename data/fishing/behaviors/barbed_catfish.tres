@@ -1,23 +1,32 @@
 [gd_resource type="Resource" script_class="FishBehavior" format=3]
 
-[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_fp4wo"]
+[ext_resource type="Script" path="res://game/fishing/fish_timing_phase.gd" id="1_3u06y"]
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="2_0jxc6"]
+
+[sub_resource type="Resource" id="Resource_l7bxe"]
+script = ExtResource("1_3u06y")
+speed = 175.0
+zone_width = 50.0
+perfect_width = 15.0
+event_interval = Vector2(2.5, 4)
+slow_down_weight = 0.5
+reverse_weight = 0.5
+pause_weight = 0.6
+
+[sub_resource type="Resource" id="Resource_y8tle"]
+script = ExtResource("1_3u06y")
+from_progress = 0.6
+callout = "IT HUGS THE BOTTOM!"
+speed = 160.0
+zone_width = 46.0
+perfect_width = 14.0
+event_interval = Vector2(2, 3)
+reverse_weight = 0.6
+pause_weight = 1.0
 
 [resource]
-script = ExtResource("1_fp4wo")
-pattern = 4
-alt_pattern_chance = 0.3
-pull_strength = 0.7
-turn_interval = Vector2(1.6, 2.6)
-turn_rate = 120.0
-swim_speed = 13.0
-stamina = 4.2
-exhausted_time = 2.0
-recovers = true
-recover_time = 1.4
-recover_rate = 0.7
-refill_fraction = 0.5
-reel_resistance = 4.4
-pull_away = 0.08
-dash_chance = 0.2
-dash_power = 2.0
-splash_chance = 0.2
+script = ExtResource("2_0jxc6")
+phases = Array[ExtResource("1_3u06y")]([SubResource("Resource_l7bxe"), SubResource("Resource_y8tle")])
+progress_scale = 0.68
+strain = 0.05
+miss_power = 1.2

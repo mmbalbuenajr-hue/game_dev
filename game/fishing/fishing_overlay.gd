@@ -5,21 +5,23 @@ extends CanvasLayer
 ##   aiming: a dotted line toward the mouse and a mark where the float would land, gold on water it
 ##   can reach (with the depth: SHALLOW / MEDIUM / DEEP), red where it can't (and why);
 ##   charging: the mark sweeping out and back, and a small power bar at his feet;
-##   the fight: by the fish, a ring with an arrow for the way it pulls and the keys to counter it
-##   (gold while he counters right), flashing before a dash, grey while it is tired;
+##   the fight: the timing ring over the hooked fish (see _draw_ring);
 ##   notices (TOO SLOW..., THE LINE SNAPPED!) rising and fading where they happen.
 
 const GOLD := Color("e0c070")
 const RED := Color("d0604a")
 const DIM := Color(0.9, 0.88, 0.82, 0.35)
-const PULL := Color("e08850")
-const TIRED := Color("8b878e")
 const OUTLINE := Color("141210")
+const RING_SIZE := 44
 
 var controller: FishingController
 var _draw_node: Node2D
 var _font: Font
 var _notices: Array[Dictionary] = [] ## {text, color, at, age}
+var _pops: Array[Dictionary] = [] ## reel results over the ring: {text, color, age}
+var _ring_at: Vector2 = Vector2.INF
+var _ring_img: Image
+var _ring_tex: ImageTexture
 
 
 func _ready() -> void:
@@ -32,13 +34,28 @@ func _ready() -> void:
 	_draw_node.draw.connect(_on_draw)
 	if controller:
 		controller.notice.connect(_on_notice)
+		controller.reeled.connect(_on_reeled)
 
 
 func _on_notice(text: String, color: Color, at: Vector2) -> void:
 	_notices.append({"text": text, "color": color, "at": at, "age": 0.0})
 
 
+func _on_reeled(outcome: int, streak: int) -> void:
+	var text: String = FishingEncounter.REEL_NAMES[outcome]
+	if outcome == FishingEncounter.Reel.PERFECT and streak >= 2:
+		text += " x%d" % streak
+	var col: Color = [GOLD, Color("a8c890"), RED][outcome]
+	_pops = [{"text": text, "color": col, "age": 0.0}]
+
+
 func _process(delta: float) -> void:
+	for p in _pops:
+		p["age"] = float(p["age"]) + delta
+	while not _pops.is_empty() and float(_pops[0]["age"]) > 0.8:
+		_pops.pop_front()
+	if controller and controller.phase != FishingController.Phase.FIGHTING:
+		_ring_at = Vector2.INF
 	for n in _notices:
 		n["age"] = float(n["age"]) + delta
 	while not _notices.is_empty() and float(_notices[0]["age"]) > 1.6:
@@ -54,7 +71,7 @@ func _on_draw() -> void:
 		FishingController.Phase.AIMING, FishingController.Phase.CHARGING:
 			_draw_aim(c)
 		FishingController.Phase.FIGHTING:
-			_draw_pull(c)
+			_draw_ring(c)
 	for n in _notices:
 		var k := float(n["age"]) / 1.6
 		var col: Color = n["color"]
@@ -105,51 +122,130 @@ func _draw_aim(c: FishingController) -> void:
 		_draw_node.draw_rect(Rect2(bar.position, Vector2(roundf(16.0 * c.charge), 2)), GOLD)
 
 
-func _draw_pull(c: FishingController) -> void:
+## The timing ring above the hooked fish: a wooden rim with iron rivets, the dark track, success
+## zones (muted green, hatched, with bright end caps) and their perfect middles (gold, standing
+## proud of the track), the needle, and a gold progress fill in the hub. Above it: surprise warnings,
+## LINE TENSION HIGH!, IT'S SLIPPING!; below: the line-tension bar and the catch %. Reel results
+## (PERFECT! / GOOD! / MISS!) pop up over it. Drawn into a small image each frame, pixel by pixel.
+func _draw_ring(c: FishingController) -> void:
 	var enc := c.encounter
-	if enc == null:
+	if enc == null or c.fish_pos == Vector2.INF:
 		return
-	var centre := (enc.position + Vector2(0, -16)).round()
-	var state := enc.state
+	var want := c.fish_pos + Vector2(0, -40)
+	if _ring_at == Vector2.INF or _ring_at.distance_to(want) > 120.0:
+		_ring_at = want
+	_ring_at = _ring_at.lerp(want, clampf(get_process_delta_time() * 2.0, 0.0, 1.0))
 	var t := Time.get_ticks_msec() / 1000.0
-	var ring := PULL
-	if state == FishingEncounter.State.EXHAUSTED or state == FishingEncounter.State.RECOVERING:
-		ring = TIRED
-	elif state == FishingEncounter.State.DASH_WARNING:
-		ring = Color.WHITE if fmod(t * 8.0, 1.0) < 0.5 else RED
-	elif state == FishingEncounter.State.FINAL_STRUGGLE:
-		ring = RED.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 12.0))
-	var good := enc.input_quality >= 1.0
-	# ring of eight dots: gold while he holds the right counter
-	for i in 8:
-		var p := centre + Vector2.from_angle(i * PI / 4.0) * 9.0
-		_dot(p.round(), Color(GOLD, 0.9) if good else Color(ring, 0.5))
-	if state == FishingEncounter.State.EXHAUSTED or state == FishingEncounter.State.RECOVERING:
-		_text("TIRED" if state == FishingEncounter.State.EXHAUSTED else "RESTING", centre + Vector2(0, 16), TIRED)
-		return
-	# the pull: a bold arrow from the middle out through the ring, the way it swims
-	var pull := enc.pull_vector()
-	_arrow(centre - pull * 3.0, centre + pull * 12.0, ring, true)
-	# the counter: the keys to press, under the ring
-	var keys := FishingEncounter.keys_for(enc.counter_vector())
-	if state == FishingEncounter.State.DASH_WARNING:
-		_text("!", centre + Vector2(0, -14), Color.WHITE)
-	_text(keys, centre + Vector2(0, 18), GOLD if good else Color(0.95, 0.92, 0.85))
+	var shake := Vector2(roundf(sin(t * 70.0)), 0) if enc.is_struggling() else Vector2.ZERO
+	var centre := _ring_at.round() + shake
+	var since := float(Time.get_ticks_usec() - c._step_usec) / 1000000.0
+	_paint_ring(enc, enc.angle_at(since), t)
+	_draw_node.draw_texture(_ring_tex, centre - Vector2(RING_SIZE, RING_SIZE) * 0.5)
+	# above: what is about to happen, or what's wrong
+	var label := ""
+	var label_col := Color.WHITE
+	var flash := fmod(t * 6.0, 1.0) < 0.55
+	if enc.warning != FishingEncounter.Surprise.NONE:
+		label = ["", "FASTER!", "SLOWER...", "REVERSE!", "PAUSE!"][enc.warning]
+		label_col = Color("e08850") if flash else Color.WHITE
+	elif enc.tension >= 1.0:
+		label = "LINE SNAPPING!"
+		label_col = RED if flash else Color.WHITE
+	elif enc.tension >= c.rules.high_tension:
+		label = "LINE TENSION HIGH!"
+		label_col = RED
+	elif enc.is_slipping():
+		label = "IT'S SLIPPING!"
+		label_col = Color("c38b80") if flash else Color("988056")
+	if label != "":
+		_text(label, centre + Vector2(0, -27), label_col)
+	# below: line tension and catch progress
+	var bar := Rect2(centre + Vector2(-18, 22), Vector2(36, 3))
+	_draw_node.draw_rect(bar.grow(1), OUTLINE)
+	var tcol := Color("6f9a58") if enc.tension < 0.5 else (Color("c09040") if enc.tension < c.rules.high_tension else RED)
+	if enc.tension >= 1.0 and not flash:
+		tcol = Color.WHITE
+	_draw_node.draw_rect(Rect2(bar.position, Vector2(roundf(36.0 * enc.tension), 3)), tcol)
+	_draw_node.draw_rect(Rect2(bar.end.x - 1, bar.position.y - 1, 1, 5), RED) # where it snaps
+	_text("%d%%" % roundi(enc.progress * 100.0), centre + Vector2(0, 32), GOLD)
+	# perfect streak: gold pips to the right
+	for i in mini(enc.streak, 5):
+		_draw_node.draw_rect(Rect2(centre + Vector2(22, 8 - i * 4), Vector2(2, 2)), GOLD)
+	# reel results popping up
+	for p in _pops:
+		var k := float(p["age"]) / 0.8
+		var col: Color = p["color"]
+		col.a = 1.0 if k < 0.6 else (1.0 - k) / 0.4
+		_text(String(p["text"]), centre + Vector2(0, -38.0 - 8.0 * k), col)
 
 
-func _arrow(from: Vector2, to: Vector2, col: Color, bold: bool = false) -> void:
-	var length := from.distance_to(to)
-	var dir := (to - from).normalized()
-	var side := dir.orthogonal()
-	var steps := int(length) + 1
-	for i in steps:
-		var p := from + dir * float(i)
-		_dot(p.round(), col)
-		if bold and i < steps - 2:
-			_dot((p + side * 0.7).round(), col)
-	for k in ([1.0, 2.0, 3.0] if bold else [1.0, 2.0]):
-		_dot((to - dir * k + side * k).round(), col)
-		_dot((to - dir * k - side * k).round(), col)
+func _paint_ring(enc: FishingEncounter, needle: float, t: float) -> void:
+	if _ring_img == null:
+		_ring_img = Image.create(RING_SIZE, RING_SIZE, false, Image.FORMAT_RGBA8)
+		_ring_tex = ImageTexture.create_from_image(_ring_img)
+	_ring_img.fill(Color(0, 0, 0, 0))
+	var half := RING_SIZE * 0.5
+	var warn := enc.warning != FishingEncounter.Surprise.NONE and fmod(t * 6.0, 1.0) < 0.55
+	var ripple := 18.5 + fmod(t * 3.0, 3.0)
+	for y in RING_SIZE:
+		for x in RING_SIZE:
+			var dx := x + 0.5 - half
+			var dy := y + 0.5 - half
+			var r := sqrt(dx * dx + dy * dy)
+			if r > 21.5:
+				continue
+			var a := fposmod(rad_to_deg(atan2(dx, -dy)), 360.0)
+			var col := Color(0, 0, 0, 0)
+			if r >= 18.2:
+				if absf(r - ripple) < 0.5:
+					col = Color(0.75, 0.82, 0.85, 0.22 * (1.0 - (ripple - 18.5) / 3.0)) # a faint ripple round the dial
+			elif r >= 16.0:
+				# the rim: dark wood, lit on top, iron rivets every 45 degrees
+				col = Color("4d311f") if r < 17.4 else Color("2c2416")
+				if r < 16.6:
+					col = Color("1f1910")
+				if dy < -8.0 and r >= 16.6 and r < 17.4:
+					col = Color("614030")
+				if warn:
+					col = col.lerp(Color("e08850"), 0.6)
+				for k in 8:
+					if absf(FishingEncounter.diff(a, k * 45.0)) < 4.5 and r >= 16.4 and r < 17.8:
+						col = Color("b0abb3") if dy < 0.0 else Color("8b878e")
+			elif r >= 11.0:
+				col = Color("1d2630") if r >= 12.0 else Color(0, 0, 0, 0)
+				var zone_col := _zone_pixel(enc, a, r, x, y)
+				if zone_col.a > 0.0:
+					col = zone_col
+			else:
+				col = Color(0.08, 0.07, 0.06, 0.88)
+				if r < 9.5 and a <= enc.progress * 360.0:
+					col = Color("8a6d2c") if r < 8.5 else Color("c9a03a") # catch progress fills the hub
+			if col.a > 0.0:
+				_ring_img.set_pixel(x, y, col)
+	# the needle, from the hub to the rim
+	var dir := Vector2(sin(deg_to_rad(needle)), -cos(deg_to_rad(needle)))
+	var ncol := Color("e08850") if warn else Color("efdcb6")
+	for i in range(4, 17):
+		var p := Vector2(half, half) + dir * (float(i) + 0.3)
+		var px := Vector2i(int(floor(p.x)), int(floor(p.y)))
+		if px.x >= 0 and px.y >= 0 and px.x < RING_SIZE and px.y < RING_SIZE:
+			_ring_img.set_pixelv(px, Color.WHITE if i >= 14 else ncol)
+	_ring_tex.update(_ring_img)
+
+
+## A success zone's pixel (green, hatched, bright caps) or its perfect middle (gold, wider ring).
+func _zone_pixel(enc: FishingEncounter, a: float, r: float, x: int, y: int) -> Color:
+	for z in enc.zones:
+		var d := absf(FishingEncounter.diff(a, float(z["center"])))
+		var w := float(z["width"]) * 0.5
+		var pw := float(z["perfect"]) * 0.5
+		if d <= pw and r >= 11.0:
+			return Color("e0c070") if r >= 14.5 else Color("c9a03a")
+		if d <= w and r >= 12.0:
+			if d >= w - 2.5:
+				return Color("a8c890") # bright end caps mark the zone's edges
+			return Color("6f8f58") if (x + y) % 3 == 0 else Color("4f6b3e")
+	return Color(0, 0, 0, 0)
 
 
 func _dot(p: Vector2, col: Color) -> void:

@@ -94,8 +94,8 @@ func _draw_line(c: FishingController) -> void:
 	var sag := c.line_slack * minf(16.0, dist * 0.22)
 	var ctrl := (tip + end) * 0.5 + Vector2(0, sag)
 	var shake := 0.0
-	if c.encounter and c.is_fighting() and c.encounter.tension_zone() >= 2:
-		shake = 1.0 if c.encounter.tension_zone() == 3 else 0.5
+	if c.encounter and c.is_fighting() and c.encounter.tension >= c.rules.high_tension:
+		shake = 1.0 if c.encounter.tension >= 1.0 else 0.5
 	var t := Time.get_ticks_msec() / 1000.0
 	var normal := (end - tip).orthogonal().normalized()
 	var steps := int(dist * 1.3) + 2

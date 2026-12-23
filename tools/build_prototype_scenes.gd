@@ -490,7 +490,8 @@ const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_
 	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
 	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "puddle_step": 4,
 	"fishing_cast": 2, "bobber_plop": 3, "fish_nibble": 3, "fish_bite": 2, "reel_click": 3, "line_strain": 2,
-	"line_warning": 2, "fish_splash": 3, "line_snap": 2, "fish_catch": 2, "fish_approach": 2}
+	"line_warning": 2, "fish_splash": 3, "line_snap": 2, "fish_catch": 2, "fish_approach": 2,
+	"reel_good": 3, "reel_perfect": 2, "reel_miss": 3}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -1983,6 +1984,12 @@ func _build_fishing_waters(root: Node2D, water: TileMapLayer) -> void:
 	node.set("default_area", load(POND_AREA))
 	_add(root, node, root)
 	root.move_child(node, water.get_index() + 1)
+	# Reflections of the bank, him, monsters and critters on the water (under fish, lilies, everything).
+	var mirror := Node2D.new()
+	mirror.name = "WaterReflections"
+	mirror.set_script(load("res://game/world/water_reflections.gd"))
+	_add(root, mirror, root)
+	root.move_child(mirror, water.get_index() + 1)
 
 
 func prng_shuffle(cells: Array[Vector2i], prng: RandomNumberGenerator) -> void:
