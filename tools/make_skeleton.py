@@ -168,10 +168,14 @@ def main() -> None:
 
 TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "weapon_draw"]
 ## Combat clips where the shield moves (per-frame hands) but the sword only rests raised (no "held").
-PLAIN_ANIMS = ["shield_bash", "shield_swipe", "shield_slam", "block_raise", "hit_react"]
+PLAIN_ANIMS = ["shield_bash", "shield_swipe", "shield_slam", "block_raise", "hit_react", "block_hit_light",
+               "block_hit_heavy", "combat_dodge"]
 ## The knight's guard clips (combat stance): projected like the tool clips from the hand positions they
 ## were made with (tool_poses.json), but nothing swings, so no "held" angles (the sword rests raised).
 ## Their first frame is the guard, not the rotation's rest pose, so patch tracking can't start them.
+## Clips that start and end on block_hold's pose: their hands are block_hold's grip moved by the pose's
+## offset from it (no snapping to the drawn skin), so the shield doesn't jump when a blocked hit lands.
+RECOIL_ANIMS = ["block_hit_light", "block_hit_heavy"]
 GUARD_ANIMS = ["combat_idle", "combat_walk", "block_hold", "combat_walk_back", "combat_strafe_left",
                "combat_strafe_right", "block_walk"]
 FACING_VEC = {"south": (0, 1), "south_east": (1, 1), "east": (1, 0), "north_east": (1, -1), "north": (0, -1),
@@ -255,7 +259,12 @@ def add_tool_anims(data: dict, which: list) -> list:
                     word = "right" if side == "r" else "left"
                     hand = proj(pel + np.array(fr[word + "_hand"]), d)
                     lift = float(fr.get(word + "_lift", 0.0))  # px the held item is raised past the hand
-                    if lift:  # held high overhead (the arm can only reach the top of the head)
+                    hold = data["anims"].get("block_hold", {}).get(d)
+                    if anim in RECOIL_ANIMS and hold:
+                        base = poses["block_hold"]["frames"][0]
+                        moved = hand - proj(np.array(base["pelvis"], float) + np.array(base[word + "_hand"]), d)
+                        hand = np.array(hold[0][NAMES.index(f"hand_{side}")], float) + moved
+                    elif lift:  # held high overhead (the arm can only reach the top of the head)
                         hand = hand + np.array([0.0, -lift])
                     elif skin.size:
                         px = skin[:, ::-1] - np.array(ORIGIN)

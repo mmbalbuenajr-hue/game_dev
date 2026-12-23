@@ -1291,7 +1291,18 @@ func _combat_checks() -> void:
 	var hp0 := player.health
 	var through := player.take_hit(20.0, front)
 	_check(through < 20.0 * 0.5 and player.stamina < sta, "a hit from the front is blocked: little damage, stamina spent (%.1f)" % through)
+	_check(String(player.sprite.animation).begins_with("block_hit_heavy_"),
+		"a heavy blow on the shield rocks him back (%s)" % player.sprite.animation)
+	await create_timer(0.8).timeout
+	_check(player.is_blocking() and String(player.sprite.animation).begins_with("block_hold_"),
+		"then he settles back into the guard (%s)" % player.sprite.animation)
 	player._invulnerable = 0.0
+	player.take_hit(player.block_heavy_threshold - 3.0, front)
+	_check(String(player.sprite.animation).begins_with("block_hit_light_"),
+		"a light blow only jolts the guard (%s)" % player.sprite.animation)
+	await create_timer(0.5).timeout
+	player._invulnerable = 0.0
+	player.stamina = player.max_stamina
 	player.stamina = 1.0
 	player.take_hit(20.0, front)
 	_check(player.is_guard_broken() and not player.is_blocking(), "out of stamina the guard breaks")
@@ -1301,6 +1312,7 @@ func _combat_checks() -> void:
 	player.stamina = player.max_stamina
 	Input.action_press(&"block")
 	await create_timer(0.1).timeout
+	behind = player.global_position - Player.facing_vector(player.facing) * 20.0 # the blocked blows pushed him back
 	var from_back := player.take_hit(10.0, behind)
 	_check(from_back > 5.0 and not player.is_blocking(), "a hit from behind gets round the shield (%.1f)" % from_back)
 	Input.action_release(&"block")
@@ -1690,6 +1702,19 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		and wc.finisher_for("LLL") == null, "Shield Slam is the HHH finisher (the only finisher made)")
 	_check(slam.source == AttackData.Source.SECONDARY and is_equal_approx(slam.damage_scale, 1.2)
 		and slam.split_for(shield).keys() == [&"blunt"], "1.2x the shield's power, blunt")
+	# Attack weight (the overhaul kept each attack's length within a few hundredths of a second): shield
+	# strikes quick, sword strikes committed, and the hit lands on the clip's contact frame.
+	var lengths := {}
+	for id: String in ["shield_bash", "shield_swipe", "sword_heavy_1", "sword_heavy_2"]:
+		var a := load("res://data/attacks/%s.tres" % id) as AttackData
+		var n := player.sprite.sprite_frames.get_frame_count(StringName(id + "_east"))
+		lengths[id] = snappedf(player._frames_seconds(StringName(id + "_east"), 0, n - 1) / a.speed_scale, 0.01)
+		_check(a.hit_frames[0] > 2 and a.hit_frames[a.hit_frames.size() - 1] < n - 3 and a.trail_frames.x >= 0
+			and a.trail_frames.x <= a.hit_frames[0] and a.trail_frames.y >= a.hit_frames[a.hit_frames.size() - 1],
+			"%s: hits on frame %s of %d, its trail spans the contact" % [id, str(a.hit_frames), n])
+	_check(lengths["shield_bash"] < lengths["sword_heavy_1"] and lengths["shield_bash"] <= 0.62
+		and lengths["sword_heavy_1"] >= 0.65 and lengths["sword_heavy_1"] <= 0.75,
+		"shield strikes are quicker than the committed sword strikes (%s)" % str(lengths))
 	var secs := player._frames_seconds(StringName("shield_slam_east"), 0, 11) / slam.speed_scale
 	_check(secs >= 0.65 and secs <= 0.85, "the slam takes %.2f s (0.65-0.85)" % secs)
 	_check(slam.callout == "SHIELD SLAM!" and &"shockwave" in slam.events.get(slam.hit_frames[0], [])
@@ -1846,7 +1871,13 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	await create_timer(0.03).timeout
 	var slamming := player.is_attacking() and player.current_attack().id == &"shield_slam"
 	_check(slamming and player.dash(Vector2.DOWN) and not player.is_attacking(), "a dash cancels the slam")
-	await create_timer(0.5).timeout
+	_check(String(player.sprite.animation).begins_with("combat_dodge_"),
+		"on guard Space is the knight's dodge, weapons kept ready (%s)" % player.sprite.animation)
+	await create_timer(0.24).timeout
+	_check(not player.is_dashing() and String(player.sprite.animation).begins_with("combat_dodge_"),
+		"after the burst he lands and recovers on the dodge's own frames (%s)" % player.sprite.animation)
+	await create_timer(0.3).timeout
+	_check(String(player.sprite.animation).begins_with("combat_idle_"), "then he is back on guard (%s)" % player.sprite.animation)
 	player._dash_cooldown_left = 0.0
 
 

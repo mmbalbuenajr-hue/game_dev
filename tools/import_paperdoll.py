@@ -69,10 +69,14 @@ KNIGHT_SHEETS = {"walkidle": ("walk", "idle", True), "tools": ("tool_chop", "too
                  "combat": ("combat_idle", "combat_walk", False)}
 KNIGHT_LAYERS = {"chest": "knight_chest", "legs": "knight_legs"}
 ## Combat framework clip sheets: name -> its clips, 8 rows each (bare_<name>.png + <state>_<name>.png).
-KNIGHT_CLIP_SHEETS = {"shield": ["shield_bash", "shield_swipe"], "heavy": ["sword_heavy_1", "sword_heavy_2"],
-                      "block": ["block_raise", "block_hold"], "steps": ["combat_walk_back", "combat_strafe_left"],
-                      "drawstrafe": ["weapon_draw", "combat_strafe_right"], "react": ["hit_react"],
-                      "blockwalk": ["block_walk"], "slam": ["shield_slam"]}
+## None = that sheet's rows hold an older version of a clip, replaced by a later sheet (kept for the record).
+KNIGHT_CLIP_SHEETS = {"block": [None, "block_hold"], "drawstrafe": ["weapon_draw", None], "react": ["hit_react"],
+                      "blockwalk": ["block_walk"], "slam": ["shield_slam"],
+                      # The combat overhaul (docs/combat.md "Animation quality"): one clip per sheet.
+                      "heavy1v2": ["sword_heavy_1"], "heavy2v2": ["sword_heavy_2"], "bashv2": ["shield_bash"],
+                      "swipev2": ["shield_swipe"], "raisev2": ["block_raise"], "blockhitl": ["block_hit_light"],
+                      "blockhith": ["block_hit_heavy"], "strafel2": ["combat_strafe_left"],
+                      "strafer2": ["combat_strafe_right"], "walkback2": ["combat_walk_back"], "dodge": ["combat_dodge"]}
 MOVE_ANIMS = ["sprint", "dash"]  # rows 0-7 and 8-15 of move_*.png
 TOOL_ANIMS = ["tool_chop", "tool_dig"]  # 48px skeleton clips, rows 0-7 and 8-15 of tools_*.png
 LAYERS = ["chest", "feet", "head"]
@@ -320,7 +324,7 @@ def unmerge_fit(row: list[np.ndarray], bare_row: list[np.ndarray]) -> list[np.nd
             head[rows[0]:rows[0] + 7] = body[rows[0]:rows[0] + 7]
         for j, h in enumerate(frames):
             hair = h[..., 3] > 0
-            fit[k, j] = (hair & body).sum() - 2.0 * (hair & ~body).sum() - 1.5 * (head & ~hair).sum()
+            fit[k, j] = (hair & body).sum() - 2.0 * (hair & ~body).sum() - 3.0 * (head & ~hair).sum()
     best = np.full((n, m), -np.inf)
     back = np.zeros((n, m), int)
     best[0, 0] = fit[0, 0]
@@ -413,6 +417,8 @@ def import_knight_clips(offset: tuple) -> None:
                     out.append(f)
                 rows["hair"].append(out)
         for i, anim in enumerate(anims):
+            if anim is None:
+                continue
             bare_rows = [[f for f in row if f[..., 3].any()] for row in rows["bare"][i * 8:(i + 1) * 8]]
             body = [[keep_figure(to48(f, dx, dy)) for f in row] for row in bare_rows]
             worn = {"hair": [unmerge(rows["hair"][i * 8 + d][:len(bare_rows[d])], bare_rows[d]) for d in range(8)]}

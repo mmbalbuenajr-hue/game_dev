@@ -12,21 +12,24 @@ source = 1
 animation = &"shield_bash"
 speed_scale = 1.4
 events = {
-3: [&"lunge"],
-4: [&"impact"]
+4: [&"lunge"],
+5: [&"impact"]
 }
 effect = &"shield_impact"
 sound = &"trunk_knock"
+trail_frames = Vector2i(4, 6)
+trail_color = Color(1, 0.84, 0.5, 1)
 poise_damage = 14.0
 stagger_power = 1.5
 knockback = 150.0
 status_amounts = PackedFloat32Array()
-hit_frames = PackedInt32Array(4)
+hit_frames = PackedInt32Array(5)
 reach = 22.0
 arc_degrees = 60.0
 move_distance = 6.0
-move_frames = Vector2i(3, 4)
+move_frames = Vector2i(4, 5)
 stamina_cost = 7.0
-cancel_from_frame = 7
+buffer_from_frame = 3
+cancel_from_frame = 9
 hitstop = 0.06
 camera_shake = 1.0

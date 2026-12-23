@@ -29,6 +29,9 @@ enum Source { PRIMARY, SECONDARY }
 @export var swing_sound: StringName = &"" ## SFX set played as the swing starts
 ## Said in a chat bubble over his head as it starts (special skills: "SHIELD SLAM!"); empty = none.
 @export var callout: String = ""
+## Frames (first, last) during which the weapon leaves a trail (WeaponTrail); x < 0 = none.
+@export var trail_frames: Vector2i = Vector2i(-1, -1)
+@export var trail_color: Color = Color(0.92, 0.96, 1.0)
 
 @export_group("Damage")
 @export var delivery: Delivery = Delivery.MELEE

@@ -132,6 +132,9 @@ const FACINGS: Array[StringName] = [
 ## After a hit he can't be hurt again for this long (seconds), and is pushed back this hard.
 @export var invulnerable_time: float = 0.7
 @export var hit_knockback: float = 160.0
+## A blocked hit at least this strong (before the shield's reduction) rocks him back (block_hit_heavy:
+## a bigger recoil, sparks and dust, more push and shake); lighter ones only jolt the guard.
+@export var block_heavy_threshold: float = 8.0
 ## Seconds knocked out before waking at the camp.
 @export var knockout_time: float = 2.5
 @export_group("")
@@ -197,6 +200,7 @@ var combat_stance: bool = false
 @onready var camera: Camera2D = $Camera2D
 var _cam_follow: Vector2 # where the camera's smooth follow has got to (world)
 var _cam_offset: Vector2 = Vector2.ZERO # whole-pixel trail of the camera behind him
+var _trail: WeaponTrail # the weapon's smear while an attack's trail window is open
 var _block_held: bool = false # Shift was down last step (a fresh press cancels an attack)
 var _phys_prev: Vector2 # his position at the start of the current physics step (for _place_camera)
 @onready var inventory: Inventory = $Inventory
@@ -543,8 +547,14 @@ func _deliver_attack(first: bool) -> int:
 			hits = DamageZone.place(get_parent(), center, attack, _attack_weapon, self, offense).hit_count
 		_:
 			for m in AttackResolver.targets(get_tree(), attack, center, _attack_aim):
-				AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
+				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
 				hits += 1
+				# The hit on the target, as big as the hit: cut sparks for health damage, a shock ring
+				# for blunt (poise) hits.
+				var split := attack.split_for(_attack_weapon)
+				var kind: StringName = split.keys()[0] if not split.is_empty() else &"blunt"
+				ImpactFx.spawn(get_parent(), m.global_position + Vector2(0, -8), _attack_aim, kind,
+					h.health_damage / 6.0 + h.poise_damage / 20.0)
 	if first:
 		AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
 		if attack.sound != &"":
@@ -699,11 +709,24 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		return through
 	spend_stamina(cost, true)
 	var dealt := amount * (1.0 - wc.block_reduction) * (1.0 - resistance())
+	var heavy := amount >= block_heavy_threshold
 	_invulnerable = 0.25
-	_knock = (global_position - from).normalized() * hit_knockback * 0.35
+	_knock = (global_position - from).normalized() * hit_knockback * (0.7 if heavy else 0.35)
 	blocked.emit(amount)
 	_play_sound(&"tool_clink")
-	shake_camera(1.0)
+	if heavy:
+		_play_sound(&"trunk_knock")
+	shake_camera(2.4 if heavy else 1.0)
+	hitstop(0.07 if heavy else 0.03)
+	# The guard takes it: a light hit jolts the shield, a heavy one rocks him back on his heels.
+	var react := StringName(("block_hit_heavy_" if heavy else "block_hit_light_") + facing)
+	if can_play(react):
+		sprite.play(react)
+	var hand := rig.get_node_or_null(^"HandL") as Node2D
+	var at := hand.global_position if hand else global_position + Vector2(0, -10)
+	_impact_burst(at, (from - at).normalized(), heavy) # sparks fly back toward the attacker
+	if heavy:
+		_kick_dust(10, 0.6)
 	if dealt > 0.0:
 		take_damage(dealt)
 	return dealt
@@ -714,12 +737,13 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 ## with it). Turning keeps the clip's frame, so the guard doesn't restart.
 func _update_block_animation(moving: bool) -> void:
 	var current := String(sprite.animation)
-	if current.begins_with("block_raise_") and sprite.is_playing():
-		if current != "block_raise_" + String(facing):
-			var f := sprite.frame
-			sprite.play(StringName("block_raise_" + facing)) # turned mid-raise: same frame, new facing
-			sprite.frame = f
-		return
+	for one_shot: String in ["block_raise_", "block_hit_light_", "block_hit_heavy_"]:
+		if current.begins_with(one_shot) and sprite.is_playing():
+			if current != one_shot + String(facing):
+				var f := sprite.frame
+				sprite.play(StringName(one_shot + facing)) # turned mid-clip: same frame, new facing
+				sprite.frame = f
+			return
 	var want := StringName(("block_walk_" if moving else "block_hold_") + facing)
 	if not can_play(want):
 		want = StringName("block_hold_" + facing)
@@ -1157,7 +1181,7 @@ func _physics_process(delta: float) -> void:
 			_leave_ghost()
 		if _dash_left <= 0.0:
 			_end_dash()
-		moving = true
+		moving = is_dashing() or moving # the burst counts as moving; once over, only input does (the dodge lands)
 	elif _hitstop_left > 0.0:
 		velocity = Vector2.ZERO # frozen for the hit's weight
 	elif _lunge_left > 0.0:
@@ -1221,6 +1245,39 @@ func _place_camera() -> void:
 
 func _process(_delta: float) -> void:
 	_place_camera()
+	_feed_trail()
+
+
+## Feeds the weapon trail the swung weapon's two ends while the attack's trail window is open:
+## the sword from a third of the way up the blade to its tip, the shield across its face.
+func _feed_trail() -> void:
+	if _trail == null:
+		if not is_inside_tree() or get_parent() == null:
+			return
+		_trail = WeaponTrail.new()
+		get_parent().add_child.call_deferred(_trail)
+		return
+	if _attack == null or _attack.trail_frames.x < 0 or sprite.frame < _attack.trail_frames.x \
+			or sprite.frame > _attack.trail_frames.y:
+		return
+	var shield := _attack.source == AttackData.Source.SECONDARY
+	var held := rig.off_hand if shield else rig.main_hand
+	if held == null or held.texture == null:
+		return
+	var size := held.texture.get_size()
+	var inner: Vector2
+	var outer: Vector2
+	if shield:
+		var c := held.global_transform * (held.offset + size / 2.0)
+		inner = c - _attack_aim * 2.0
+		outer = c + _attack_aim * (size.x * 0.5)
+	else:
+		# The grip is the sprite's origin (its offset is set from the grip); the blade's tip is the
+		# texture's top far corner (icons are drawn handle bottom-left, blade up-right; mirrored when flipped).
+		var tip_local := held.offset + (Vector2(1, 1) if held.flip_h else Vector2(size.x - 1, 1))
+		inner = held.global_transform * (tip_local * 0.35)
+		outer = held.global_transform * tip_local
+	_trail.feed(inner, outer, _attack.trail_color)
 
 
 ## Puts the camera straight on him (after a jump such as waking at camp), with no catching up.
@@ -1265,6 +1322,8 @@ func _update_animation(moving: bool, delta: float) -> void:
 			return
 	if is_dashing():
 		return # the dash clip plays out
+	if not moving and _dodge_recovering():
+		return # landing from the dodge (moving on cuts it short)
 	var gait := _gait(true)
 	sprite.speed_scale = 1.0
 	if moving and _sprinting:
@@ -1355,8 +1414,14 @@ func dash(direction: Vector2 = Vector2.ZERO) -> bool:
 	_fidgeting = false
 	reset_idle_timer()
 	var anim := StringName("dash_" + facing)
+	var dodge := StringName("combat_dodge_" + facing)
 	sprite.speed_scale = 1.0
-	if can_play(anim):
+	if can_play(dodge) and (combat_stance or not can_play(anim)):
+		# The knight's dodge: weapons kept ready; frame 0 is the crouch, so start on the push-off.
+		# Its last frames (landing, recovery) play on after the burst unless he moves on.
+		sprite.play(dodge)
+		sprite.frame = 1
+	elif can_play(anim):
 		# The clip's first frames are the crouch before the burst: start on the push-off.
 		sprite.play(anim)
 		sprite.frame = 1
@@ -1370,8 +1435,15 @@ func _end_dash() -> void:
 	_dash_left = 0.0
 	_dash_cooldown_left = dash_cooldown
 	velocity = _dash_dir * max_speed
-	sprite.play(idle_animation())
+	if not _dodge_recovering(): # the dodge lands and recovers on its own frames
+		sprite.play(idle_animation())
+	_kick_dust(6, 0.5)
 	_refresh_held()
+
+
+## The combat dodge's landing and recovery frames still playing (after the burst).
+func _dodge_recovering() -> bool:
+	return String(sprite.animation).begins_with("combat_dodge_") and sprite.is_playing()
 
 
 ## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
@@ -1439,7 +1511,7 @@ func _shield_glint() -> void:
 
 
 ## A tight, fast spray of bright chips and sparks along `dir` (a heavy shield impact).
-func _impact_burst(at: Vector2, dir: Vector2) -> void:
+func _impact_burst(at: Vector2, dir: Vector2, big: bool = false) -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
@@ -1448,7 +1520,7 @@ func _impact_burst(at: Vector2, dir: Vector2) -> void:
 		p.z_index = 2
 		p.one_shot = true
 		p.explosiveness = 1.0
-		p.amount = 10 if i == 0 else 7
+		p.amount = (10 if i == 0 else 7) * (2 if big else 1)
 		p.lifetime = 0.28 if i == 0 else 0.4
 		p.direction = dir
 		p.spread = 28.0 if i == 0 else 45.0
@@ -1540,8 +1612,12 @@ func _on_animation_finished() -> void:
 		sprite.play(idle_animation())
 		return
 	if _blocking:
-		if String(sprite.animation).begins_with("block_raise_"):
+		var a := String(sprite.animation)
+		if a.begins_with("block_raise_") or a.begins_with("block_hit_"):
 			sprite.play(StringName("block_hold_" + facing)) # _update_block_animation keeps it after this
+		return
+	if String(sprite.animation).begins_with("combat_dodge_"):
+		sprite.play(idle_animation())
 		return
 	if _reacting > 0.0:
 		_reacting = 0.0

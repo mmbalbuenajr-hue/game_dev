@@ -28,9 +28,9 @@ const ANIMS := [
 	["dash", 32.0, false], # Space: a quick low lunge (frames 1-7 play over the 0.22 s burst)
 	["combat_idle", 7.0, true], # combat stance (R): guard up, sword and shield ready
 	["combat_walk", 10.0, true], # combat stance: walking on guard (toward the aim)
-	["combat_walk_back", 9.0, true], # combat stance: backing away from the aim
-	["combat_strafe_left", 10.0, true], # combat stance: side-stepping (his left / right of the aim)
-	["combat_strafe_right", 10.0, true],
+	["combat_walk_back", 15.0, true], # combat stance: backing away from the aim (long steps; fps matched to speed)
+	["combat_strafe_left", 16.0, true], # combat stance: side-shuffling (his left / right of the aim), two shuffles a cycle
+	["combat_strafe_right", 16.0, true],
 	["shield_bash", 14.0, false], # light attack 1 (left click): shield punched forward
 	["shield_swipe", 14.0, false], # light attack 2: shield swept across
 	["shield_slam", 14.0, false], # the shield chain's finisher (HHH): shield raised overhead, slammed into the ground
@@ -39,18 +39,27 @@ const ANIMS := [
 	["block_raise", 18.0, false], # Shift in combat stance: shield up...
 	["block_hold", 5.0, true], # ...and held
 	["block_walk", 8.0, true], # ...or held up while shuffling along (30% speed)
+	["block_hit_light", 16.0, false], # a light blow on the raised shield: a jolt
+	["block_hit_heavy", 14.0, false], # a heavy blow: rocked back on his heels, braces, pushes forward
+	["combat_dodge", 30.0, false], # Space with the knight gear: a low leap on guard (frames 1-6 the burst, then the landing)
 	["weapon_draw", 14.0, false], # R: sword out of the scabbard into guard (reversed to sheathe)
 	["hit_react", 12.0, false], # flinch when hit
 ]
 ## Per-frame timing (duration multipliers, 1 = one frame at the clip's fps) for clips with weight:
 ## slow anticipation, a snappy strike, a held impact, then recovery (docs/combat.md).
 const FRAME_TIMING := {
-	"shield_bash": [1.0, 1.3, 1.6, 0.6, 0.8, 1.8, 1.0, 1.0, 0.9, 0.9],
-	"shield_swipe": [1.0, 1.3, 1.5, 0.6, 0.8, 1.7, 1.0, 1.0, 0.9, 0.9],
+	# guard, coil, coil, held, drive, IMPACT, overshoot, follow-through, recover x3, guard (12 frames)
+	"shield_bash": [1.0, 0.9, 1.0, 1.1, 0.5, 1.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+	"shield_swipe": [1.0, 0.9, 1.0, 1.1, 0.5, 1.4, 1.0, 0.9, 0.9, 0.9, 0.9, 0.9],
 	# guard, lift, overhead, held at the peak, down fast, IMPACT (held), hold, crouch, rise, recover x3
 	"shield_slam": [1.0, 1.0, 1.2, 2.2, 0.5, 2.0, 1.2, 1.0, 0.9, 0.9, 0.9, 0.9],
-	"sword_heavy_1": [1.0, 1.2, 1.6, 2.0, 0.6, 0.8, 1.8, 1.2, 1.0, 1.0, 0.9, 0.9],
-	"sword_heavy_2": [1.0, 1.2, 1.6, 1.9, 0.6, 0.8, 1.6, 1.2, 1.0, 1.0, 0.9, 0.9],
+	# guard, wind-up x3, held at the top, accelerate, IMPACT, follow-through x2, recover x4, guard (14)
+	"sword_heavy_1": [1.0, 1.0, 1.1, 1.2, 1.5, 0.5, 1.3, 1.0, 1.0, 0.9, 0.9, 0.8, 0.8, 0.8],
+	"sword_heavy_2": [1.0, 1.0, 1.1, 1.2, 1.4, 0.5, 1.0, 1.1, 1.1, 1.0, 0.9, 0.8, 0.8, 0.8],
+	"block_raise": [0.8, 0.7, 0.9, 1.2, 1.3, 1.0],
+	"block_hit_light": [0.6, 1.4, 1.0, 1.0, 1.0],
+	"block_hit_heavy": [0.6, 1.2, 1.6, 1.2, 1.0, 1.0, 1.0, 1.0],
+	"combat_dodge": [1.0, 0.8, 0.9, 0.9, 1.0, 1.2, 1.2, 1.1, 1.0, 1.0],
 	"weapon_draw": [1.0, 1.2, 1.0, 0.8, 0.8, 1.0, 1.0, 1.2],
 }
 const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
@@ -303,6 +312,9 @@ const STATUS_EFFECTS := [
 	{"id": "stun", "display_name": "Stunned", "kind": StatusEffectData.Kind.CROWD, "cc_category": &"stun", "duration": 1.2,
 		"refresh": StatusEffectData.Refresh.IGNORE},
 ]
+## Weapon trail colours (AttackData.trail_color): pale steel for the sword, warm brass for the shield.
+const SWORD_TRAIL := Color(0.9, 0.95, 1.0)
+const SHIELD_TRAIL := Color(1.0, 0.84, 0.5)
 ## How fast the attack clips play (1 = the clips' own timing); hit, lunge and cancel frames scale with it.
 const ATTACK_SPEED := 1.4
 ## Sword & Shield: left click (&"light") = the sword, right click (&"heavy") = the shield. Hit frames count
@@ -310,28 +322,30 @@ const ATTACK_SPEED := 1.4
 const ATTACKS := [
 	{"id": "shield_bash", "display_name": "Shield Bash", "input": &"heavy", "source": AttackData.Source.SECONDARY,
 		"animation": &"shield_bash", "speed_scale": ATTACK_SPEED, "damage_scale": 1.0, "poise_damage": 14.0, "stagger_power": 1.5, "knockback": 150.0,
-		"hit_frames": [4], "shape": AttackData.Shape.ARC, "reach": 22.0, "arc_degrees": 60.0,
-		"move_distance": 6.0, "move_frames": Vector2i(3, 4), "stamina_cost": 7.0, "buffer_from_frame": 2,
-		"cancel_from_frame": 7, "hitstop": 0.06, "camera_shake": 1.0, "effect": &"shield_impact", "sound": &"trunk_knock",
-		"events": {3: [&"lunge"], 4: [&"impact"]}},
+		"hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 22.0, "arc_degrees": 60.0,
+		"move_distance": 6.0, "move_frames": Vector2i(4, 5), "stamina_cost": 7.0, "buffer_from_frame": 3,
+		"cancel_from_frame": 9, "hitstop": 0.06, "camera_shake": 1.0, "effect": &"shield_impact", "sound": &"trunk_knock",
+		"events": {4: [&"lunge"], 5: [&"impact"]}, "trail_frames": Vector2i(4, 6), "trail_color": SHIELD_TRAIL},
 	{"id": "shield_swipe", "display_name": "Shield Swipe", "input": &"heavy", "source": AttackData.Source.SECONDARY,
 		"animation": &"shield_swipe", "speed_scale": ATTACK_SPEED, "damage_scale": 0.9, "poise_damage": 10.0, "stagger_power": 1.2, "knockback": 110.0,
-		"hit_frames": [4], "shape": AttackData.Shape.ARC, "reach": 24.0, "arc_degrees": 85.0,
-		"move_distance": 4.0, "move_frames": Vector2i(3, 4), "stamina_cost": 7.0, "buffer_from_frame": 2,
-		"cancel_from_frame": 7, "hitstop": 0.05, "camera_shake": 0.8, "effect": &"shield_impact", "sound": &"trunk_knock",
-		"status": [["armor_break", 1.0]], "events": {4: [&"impact"]}},
+		"hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 24.0, "arc_degrees": 85.0,
+		"move_distance": 4.0, "move_frames": Vector2i(4, 5), "stamina_cost": 7.0, "buffer_from_frame": 3,
+		"cancel_from_frame": 9, "hitstop": 0.05, "camera_shake": 0.8, "effect": &"shield_impact", "sound": &"trunk_knock",
+		"status": [["armor_break", 1.0]], "events": {5: [&"impact"]}, "trail_frames": Vector2i(4, 7), "trail_color": SHIELD_TRAIL},
 	{"id": "sword_heavy_1", "display_name": "Heavy Cut", "input": &"light", "source": AttackData.Source.PRIMARY,
 		"animation": &"sword_heavy_1", "speed_scale": ATTACK_SPEED, "damage_scale": 1.4, "poise_damage": 16.0, "armor_penetration": 0.3,
-		"stagger_power": 1.8, "knockback": 140.0, "hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 28.0,
-		"arc_degrees": 70.0, "move_distance": 8.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0,
-		"buffer_from_frame": 3, "cancel_from_frame": 9, "hitstop": 0.09, "camera_shake": 2.0, "effect": &"sword_arc",
-		"sound": &"skill_slash", "status": [["bleeding", 40.0]], "events": {3: [&"windup_peak"], 5: [&"impact"]}},
+		"stagger_power": 1.8, "knockback": 140.0, "hit_frames": [6], "shape": AttackData.Shape.ARC, "reach": 28.0,
+		"arc_degrees": 70.0, "move_distance": 8.0, "move_frames": Vector2i(5, 6), "stamina_cost": 14.0,
+		"buffer_from_frame": 4, "cancel_from_frame": 10, "hitstop": 0.09, "camera_shake": 2.0, "effect": &"sword_arc",
+		"sound": &"skill_slash", "status": [["bleeding", 40.0]], "events": {4: [&"windup_peak"], 6: [&"impact"]},
+		"trail_frames": Vector2i(5, 8), "trail_color": SWORD_TRAIL},
 	{"id": "sword_heavy_2", "display_name": "Heavy Sweep", "input": &"light", "source": AttackData.Source.PRIMARY,
 		"animation": &"sword_heavy_2", "speed_scale": ATTACK_SPEED, "delivery": AttackData.Delivery.MULTI_HIT, "damage_scale": 0.7, "poise_damage": 7.0,
-		"stagger_power": 1.4, "knockback": 90.0, "hit_frames": [5, 6], "shape": AttackData.Shape.ARC, "reach": 30.0,
-		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0,
-		"buffer_from_frame": 3, "cancel_from_frame": 9, "hitstop": 0.06, "camera_shake": 1.5, "effect": &"sword_sweep",
-		"sound": &"skill_slash", "status": [["bleeding", 25.0]], "events": {5: [&"impact"], 6: [&"impact"]}},
+		"stagger_power": 1.4, "knockback": 90.0, "hit_frames": [6, 7], "shape": AttackData.Shape.ARC, "reach": 30.0,
+		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(5, 6), "stamina_cost": 14.0,
+		"buffer_from_frame": 4, "cancel_from_frame": 10, "hitstop": 0.06, "camera_shake": 1.5, "effect": &"sword_sweep",
+		"sound": &"skill_slash", "status": [["bleeding", 25.0]], "events": {6: [&"impact"], 7: [&"impact"]},
+		"trail_frames": Vector2i(5, 9), "trail_color": SWORD_TRAIL},
 	# Finisher of the shield chain (right click x3, "HHH"), a special: he calls "SHIELD SLAM!", raises the
 	# shield overhead and slams it into the ground; a circular shockwave staggers everything around him.
 	# Built for interrupting and breaking poise, not for damage (1.2x the shield's power, below the
@@ -346,7 +360,7 @@ const ATTACKS := [
 		"move_distance": 5.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0, "buffer_from_frame": 8,
 		"cancel_from_frame": 10, "hitstop": 0.13, "camera_shake": 3.0, "effect": &"",
 		"sound": &"shield_slam", "events": {2: [&"shield_glint"], 3: [&"windup_peak"], 4: [&"whoosh"],
-			5: [&"impact", &"shockwave", &"dust"]}},
+			5: [&"impact", &"shockwave", &"dust"]}, "trail_frames": Vector2i(4, 5), "trail_color": SHIELD_TRAIL},
 ]
 ## Weapon classes: chains per input by combo position (the last position is the finisher slot),
 ## the finisher sequences reserved for later, and the block. Bow and Dagger: later.

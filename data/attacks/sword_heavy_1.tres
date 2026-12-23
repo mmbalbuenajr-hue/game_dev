@@ -8,15 +8,16 @@
 script = ExtResource("1_xyfol")
 id = &"sword_heavy_1"
 display_name = "Heavy Cut"
-input = &"light"
 animation = &"sword_heavy_1"
 speed_scale = 1.4
 events = {
-3: [&"windup_peak"],
-5: [&"impact"]
+4: [&"windup_peak"],
+6: [&"impact"]
 }
 effect = &"sword_arc"
 sound = &"skill_slash"
+trail_frames = Vector2i(5, 8)
+trail_color = Color(0.9, 0.95, 1, 1)
 damage_scale = 1.4
 poise_damage = 16.0
 armor_penetration = 0.3
@@ -24,13 +25,13 @@ stagger_power = 1.8
 knockback = 140.0
 status_effects = Array[ExtResource("2_73xdi")]([ExtResource("3_kohke")])
 status_amounts = PackedFloat32Array(40)
-hit_frames = PackedInt32Array(5)
+hit_frames = PackedInt32Array(6)
 reach = 28.0
 arc_degrees = 70.0
 move_distance = 8.0
-move_frames = Vector2i(4, 5)
+move_frames = Vector2i(5, 6)
 stamina_cost = 14.0
-buffer_from_frame = 3
-cancel_from_frame = 9
+buffer_from_frame = 4
+cancel_from_frame = 10
 hitstop = 0.09
 camera_shake = 2.0

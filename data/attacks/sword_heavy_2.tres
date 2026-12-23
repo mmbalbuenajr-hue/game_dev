@@ -8,15 +8,16 @@
 script = ExtResource("1_u58qj")
 id = &"sword_heavy_2"
 display_name = "Heavy Sweep"
-input = &"light"
 animation = &"sword_heavy_2"
 speed_scale = 1.4
 events = {
-5: [&"impact"],
-6: [&"impact"]
+6: [&"impact"],
+7: [&"impact"]
 }
 effect = &"sword_sweep"
 sound = &"skill_slash"
+trail_frames = Vector2i(5, 9)
+trail_color = Color(0.9, 0.95, 1, 1)
 delivery = 2
 damage_scale = 0.7
 poise_damage = 7.0
@@ -24,13 +25,13 @@ stagger_power = 1.4
 knockback = 90.0
 status_effects = Array[ExtResource("2_d6agp")]([ExtResource("3_nrs6g")])
 status_amounts = PackedFloat32Array(25)
-hit_frames = PackedInt32Array(5, 6)
+hit_frames = PackedInt32Array(6, 7)
 reach = 30.0
 arc_degrees = 115.0
 move_distance = 6.0
-move_frames = Vector2i(4, 5)
+move_frames = Vector2i(5, 6)
 stamina_cost = 14.0
-buffer_from_frame = 3
-cancel_from_frame = 9
+buffer_from_frame = 4
+cancel_from_frame = 10
 hitstop = 0.06
 camera_shake = 1.5

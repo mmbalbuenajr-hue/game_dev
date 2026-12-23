@@ -168,20 +168,44 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
 
 ## Animation quality
 
-- Every attack clip is a PixelLab skeleton-v3 animation with its own poses (`tool_poses.json`). Each
-  one goes anticipation → impact → follow-through → recovery and ends on the guard pose, so clips chain
-  without popping.
-- All 8 directions are generated: none are mirrored, so the sword stays in the right hand.
-- Frame counts are set by the motion, not capped: shield clips have 10 frames, heavy cuts 12, block
-  raise 5, hold 6, shield-up walk 8, steps and strafes 8, the draw 8, and the flinch 6.
-- Per-frame timing (`FRAME_TIMING` in the build script) holds anticipation frames longer, snaps
-  through the strike and holds the impact.
-- Hit frames, lunges and events are frame numbers in each AttackData. The hit area is live only on
-  those frames, and the lunge covers its distance over exactly its `move_frames`.
-- A connecting hit freezes attacker and target for `hitstop` (50-90 ms) and shakes the camera by
-  `camera_shake` pixels.
-- Weapons are drawn by the game from the item icons (`SkeletonRig`), never by PixelLab. The clips are
-  generated empty-handed, and held angles come from the poses' tool vectors.
+The combat overhaul aims for deliberate, weighty strikes (inspired by the feel of slower monster-hunting
+action games, with original animation): every attack has five phases, all frame-driven.
+
+| Phase | What happens | Timing |
+|---|---|---|
+| Anticipation | the body loads the opposite way: knees bend, the weight shifts back, shoulders and hips turn away | slow, the last pose held (1.1-1.7 frames) |
+| Acceleration | the front foot steps as the weapon starts to travel | one fast frame (0.5) |
+| Impact | the contact pose: lunge planted, body lowest, the hit area live on exactly this frame | held (1.3-1.5) |
+| Follow-through | the weapon carries on past the target, the body keeps turning | 1-2 frames |
+| Recovery | four frames easing back to the exact guard pose, so the next clip chains without a pop | 0.8-0.9 each |
+
+- Every clip is a PixelLab skeleton-v3 animation with its own poses (`tool_poses.json`), all 8
+  directions generated (none mirrored: the sword stays in the right hand), drawn empty-handed (the
+  game draws the sword and shield from the item icons, held angles from the poses' tool vectors).
+- Light (shield) strikes are compact (12 frames, about 0.58 s): a short coil, an explosive thrust or
+  sweep with the shoulder and torso behind it. Sword strikes are committed (14 frames, about 0.7 s): a
+  bigger wind-up behind the shoulder, held at the top, weight transfer, a readable arc, a deep
+  follow-through. The overhaul kept each attack's total time within a few hundredths of a second of
+  before (balance unchanged); damage, poise, stamina and the cancel / buffer windows are unchanged
+  (their frame numbers moved with the clips).
+- Hit frames, lunges and events are frame numbers in each AttackData, on the clip's contact frame;
+  the lunge covers its distance over exactly its `move_frames`.
+- Feedback scales with the attack: `hitstop` (30-130 ms) and `camera_shake`; a weapon trail
+  (`WeaponTrail`, `trail_frames` / `trail_color`: pale steel for the sword, brass for the shield) over
+  the swing's active frames; on each target an `ImpactFx` as strong as the hit (a bright cut line and
+  sparks for slash damage, a shock ring and dust for blunt / poise hits); the monster's own flash,
+  stagger and poise-break reactions.
+- Blocking: the raise snaps up with an overshoot and settles exactly on the hold pose; a blocked hit
+  plays `block_hit_light` (a jolt) or, from `block_heavy_threshold` (8) up, `block_hit_heavy` (rocked
+  back on the heels, braces, pushes forward) with more push, shake, a short hitstop, sparks and dust.
+- Movement on guard: long decisive steps (strafes: two side-shuffles a cycle; walking back: long
+  back-steps with a bob) played faster (15-16 fps) so the feet slide far less at the 54 px/s combat
+  speed; the guard is held throughout.
+- Dodge: on guard (and with the knight gear) Space plays `combat_dodge`: a crouch, an explosive low
+  push-off, airborne, a crouched landing; its landing frames play on after the 0.22 s burst unless he
+  moves on. Weapons stay ready.
+- Pixel art stays pixel art: no frame blending; trails, rings and sparks are drawn on whole world
+  pixels.
 
 ## Adding a weapon class (Bow, Dagger)
 

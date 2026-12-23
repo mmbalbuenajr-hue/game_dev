@@ -19,6 +19,8 @@ events = {
 }
 sound = &"shield_slam"
 callout = "SHIELD SLAM!"
+trail_frames = Vector2i(4, 5)
+trail_color = Color(1, 0.84, 0.5, 1)
 damage_scale = 1.2
 damage_split = {
 &"blunt": 1.0

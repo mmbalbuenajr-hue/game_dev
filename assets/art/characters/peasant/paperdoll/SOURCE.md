@@ -111,26 +111,46 @@ To give him headgear later: make_item (slot head) and fit_hair, dress the ten gr
 and add a layer for it like knight_chest.
 
 ### Combat framework clips (docs/combat.md)
-Eleven more skeleton-v3 clips, poses written out in `tool_poses.json` (each starts and ends on the guard
+The first skeleton-v3 combat clips, poses written out in `tool_poses.json` (each starts and ends on the guard
 pose, so they chain), all 8 directions generated (nothing mirrored: the sword stays in the right hand),
 drawn empty-handed. Descriptions say "bare empty hands, no weapon": with "sword" or "shield" in the
 description PixelLab drew one (those frames were regenerated).
 
 | clip | frames | PixelLab group |
 |---|---|---|
-| shield_bash | 10 | 31416aa4-0af6-48b9-80d5-3f9b6be610f8 |
-| shield_swipe | 10 | 485eba15-6abf-40c8-8ea2-4e2666392e31 |
-| sword_heavy_1 | 12 | 6772990d-f15e-4450-b35b-59cb4fa0b867 (west replaced from a regenerated run) |
-| sword_heavy_2 | 12 | 3e6f8257-1282-4d66-9acf-1867e9aa644b |
-| block_raise | 5 | bbc29a10-4ecd-40a4-b7ad-0d8c421b81a6 |
 | block_hold | 6 | 4c03766f-a83c-4ede-84a9-2e2585206c74 |
-| combat_walk_back | 8 | bd8b93f1-db7a-416d-9c4d-ed85267b4c75 |
-| combat_strafe_left | 8 | 9f9610dc-4c5c-49eb-bf44-e08dde87de59 |
-| combat_strafe_right | 8 | 3c77dd0f-3774-4553-b695-31a28b283443 |
 | weapon_draw | 8 | aa38fb64-ff0f-4595-b063-9e21c12d5798 |
 | hit_react | 6 | a980d11a-2267-4120-80ca-b4560764fe9d |
 | block_walk | 8 | 792bc60a-1bea-4e14-bba4-2e49c1c5ba93 (shield-up shuffle; sheet `blockwalk`) |
 | shield_slam | 12 | 639fbb48-147f-41e6-8adc-6b9c3bc67c25 (the HHH finisher: shield raised overhead, slammed into the ground; sheet `slam`; 24 to generate, 63 to dress. The first, forward-slam version ce2be126-8ea8-4795-8d8c-2fb67eea0415 is unused) |
+
+### Combat animation overhaul (docs/combat.md "Animation quality")
+These replace the first versions of the attacks, block raise, strafes and back-step (old groups:
+shield_bash 31416aa4-…, shield_swipe 485eba15-…, sword_heavy_1 6772990d-…, sword_heavy_2 3e6f8257-…,
+block_raise bbc29a10-…, combat_walk_back bd8b93f1-…, strafes 9f9610dc-… / 3c77dd0f-…; unused now) and
+add the blocked-hit recoils and the knight's dodge. Each attack has anticipation → acceleration → impact →
+follow-through → recovery, with per-frame timing in the build script's `FRAME_TIMING`. 24 generations a
+clip (3 per direction), 42-63 to dress with the three knight items.
+
+| clip | frames | PixelLab group | sheet |
+|---|---|---|---|
+| sword_heavy_1 | 14 | e5d64b02-163b-4d43-ab48-d57b7a7b1ee2 | heavy1v2 |
+| sword_heavy_2 | 14 | 1d194e5d-3b05-477e-b026-c9588213dc78 | heavy2v2 |
+| shield_bash | 12 | 4246d3ef-eb20-47e3-88c7-99173fe1d13e | bashv2 |
+| shield_swipe | 12 | 4f88bf11-7078-4c6a-ac88-f613495c5365 | swipev2 |
+| block_raise | 6 | e402f51c-780b-48dc-a78a-247744bf7a39 | raisev2 |
+| block_hit_light | 5 | 72558da3-b3ad-495b-af04-9de6a0d237f8 | blockhitl |
+| block_hit_heavy | 8 | 2c4e7885-38c3-40b4-956f-e0f73b7ae381 | blockhith |
+| combat_strafe_left | 8 | 148c9f0a-2c9f-46f3-8507-f13aee689acb | strafel2 |
+| combat_strafe_right | 8 | df6011c5-3d52-464a-83df-be1d01bcf097 | strafer2 |
+| combat_walk_back | 8 | d2c9989d-e5c2-4436-bfca-b7f58322da97 | walkback2 |
+| combat_dodge | 10 | 4635c4d2-7184-4e49-9ec3-13e842e37545 | dodge |
+
+Strafes: a first try with both feet spreading at once (188467e2-…, 92c0a84b-…, unused) had PixelLab
+drop him into the splits on the wide frames: keep the feet within ~0.22 box units and move one foot at a
+time. New clips are cheapest to try in two directions (south, east) first, then add the other six to the
+same group without poses. Hair captures (`hairitem_<sheet>.png`, `outfit=<hair id>`) usually come back a
+frame or two short per row (identical frames merged): the importer puts them back.
 
 All three knight items dressed on each (42-55 generations a clip). Captures in `source/knight/`:
 `bare_<sheet>.png` from `character:<id>:<dir>:<group or name>` refs and `<state>_<sheet>.png` GIF joins
@@ -138,6 +158,8 @@ All three knight items dressed on each (42-55 generations a clip). Captures in `
 drawstrafe (weapon_draw + strafe_right) and react. `import_paperdoll.py` (`import_knight_clips`) keeps only
 the figure (`keep_figure`: PixelLab sometimes draws a loose swoosh streak beside a swing).
 `make_skeleton.py`: the sword clips and the draw are projected with held sword angles (TOOL_ANIMS); the
-shield clips, block_raise and hit_react per frame without them (PLAIN_ANIMS); block_hold, walk_back and
-the strafes with one guard grip per direction (GUARD_ANIMS); shield_slam is a PLAIN_ANIMS clip. Other finisher clips and Bow / Dagger clips are
+shield clips, block_raise, hit_react, the blocked-hit recoils and the dodge per frame without them
+(PLAIN_ANIMS; the recoils, RECOIL_ANIMS, take block_hold's grip moved by the pose's offset from it, so the
+shield doesn't jump when a hit lands); block_hold, walk_back and the strafes with one guard grip per
+direction (GUARD_ANIMS); shield_slam is a PLAIN_ANIMS clip. Other finisher clips and Bow / Dagger clips are
 not made yet (docs/combat.md).
