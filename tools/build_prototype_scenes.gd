@@ -37,6 +37,7 @@ const ANIMS := [
 	["sword_heavy_2", 14.0, false], # heavy attack 2: horizontal sweep
 	["block_raise", 18.0, false], # Shift in combat stance: shield up...
 	["block_hold", 5.0, true], # ...and held
+	["block_walk", 8.0, true], # ...or held up while shuffling along (30% speed)
 	["weapon_draw", 14.0, false], # R: sword out of the scabbard into guard (reversed to sheathe)
 	["hit_react", 12.0, false], # flinch when hit
 ]

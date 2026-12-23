@@ -14,7 +14,7 @@ The rules every weapon class shares (Sword & Shield now; Bow and Dagger later). 
 | Normal | Left click | Use the selected tool, or draw the sword and swing it |
 | Combat | Left click | Sword attack (input `light`, letter L) |
 | Combat | Right click | Shield attack (input `heavy`, letter H) |
-| Combat | Shift (hold) | Block with the shield: he faces the aim and can still move, at 30% speed. There's no sprint in combat |
+| Combat | Shift (hold) | Block with the shield: he keeps turning to the aim (the shield with him) and can still move at 30% speed, with a shield-up walk. There's no sprint in combat |
 | Combat | Space | Directional dash (cancels the block, and an attack's recovery once its last hit is out) |
 | Combat | R | Back to normal stance (weapon_draw reversed) |
 | Both | Mouse | Aim. The aiming mark at his feet shows it; on guard he faces it |
@@ -153,7 +153,7 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   without popping.
 - All 8 directions are generated: none are mirrored, so the sword stays in the right hand.
 - Frame counts are set by the motion, not capped: shield clips have 10 frames, heavy cuts 12, block
-  raise 5, hold 6, steps and strafes 8, the draw 8, and the flinch 6.
+  raise 5, hold 6, shield-up walk 8, steps and strafes 8, the draw 8, and the flinch 6.
 - Per-frame timing (`FRAME_TIMING` in the build script) holds anticipation frames longer, snaps
   through the strike and holds the impact.
 - Hit frames, lunges and events are frame numbers in each AttackData. The hit area is live only on

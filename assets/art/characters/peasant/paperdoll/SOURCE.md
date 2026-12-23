@@ -129,6 +129,7 @@ description PixelLab drew one (those frames were regenerated).
 | combat_strafe_right | 8 | 3c77dd0f-3774-4553-b695-31a28b283443 |
 | weapon_draw | 8 | aa38fb64-ff0f-4595-b063-9e21c12d5798 |
 | hit_react | 6 | a980d11a-2267-4120-80ca-b4560764fe9d |
+| block_walk | 8 | 792bc60a-1bea-4e14-bba4-2e49c1c5ba93 (shield-up shuffle; sheet `blockwalk`) |
 
 All three knight items dressed on each (42-55 generations a clip). Captures in `source/knight/`:
 `bare_<sheet>.png` from `character:<id>:<dir>:<group or name>` refs and `<state>_<sheet>.png` GIF joins

@@ -266,5 +266,20 @@
       {"right_foot": [0.07, -0.0775, 0.0], "head": [-9.5, -1.5], "left_foot": [-0.06, 0.08, 0.0], "hips": -13.25, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.0075, -0.0387], "right_hand": [0.1812, 0.0775, 0.1113], "left_hand": [-0.1125, 0.145, 0.1713], "chest": -8.0, "lean": [2.0, 1.0]},
       {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]}
     ]
+  },
+  "block_walk": {
+    "group": "792bc60a-1bea-4e14-bba4-2e49c1c5ba93",
+    "action_description": "shuffling steps with the left forearm held up in front of the chest on guard, bare empty hands, nothing held",
+    "note": "walking with the shield up (30% speed): the block_hold upper body with short shuffling steps in place (feet move \u00b10.03 forward), so it reads in any direction he moves relative to his facing.",
+    "frames": [
+      {"pelvis": [0, -0.005, -0.05], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.088, 0], "left_foot": [-0.06, 0.12, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.056], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.1, 0], "left_foot": [-0.06, 0.108, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.056], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.07, 0.03], "left_foot": [-0.06, 0.096, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.05], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.04, 0.012], "left_foot": [-0.06, 0.084, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.05], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.04, 0], "left_foot": [-0.06, 0.072, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.056], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.052, 0], "left_foot": [-0.06, 0.06, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.056], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.064, 0], "left_foot": [-0.06, 0.09, 0.03], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.05], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.076, 0], "left_foot": [-0.06, 0.12, 0.012], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]}
+    ]
   }
 }

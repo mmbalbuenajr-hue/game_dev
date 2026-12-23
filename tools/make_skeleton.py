@@ -173,7 +173,7 @@ PLAIN_ANIMS = ["shield_bash", "shield_swipe", "block_raise", "hit_react"]
 ## were made with (tool_poses.json), but nothing swings, so no "held" angles (the sword rests raised).
 ## Their first frame is the guard, not the rotation's rest pose, so patch tracking can't start them.
 GUARD_ANIMS = ["combat_idle", "combat_walk", "block_hold", "combat_walk_back", "combat_strafe_left",
-               "combat_strafe_right"]
+               "combat_strafe_right", "block_walk"]
 FACING_VEC = {"south": (0, 1), "south_east": (1, 1), "east": (1, 0), "north_east": (1, -1), "north": (0, -1),
               "north_west": (-1, -1), "west": (-1, 0), "south_west": (-1, 1)}
 ## Screen pixels per box unit of depth (toward the camera = down the screen). The rest skeleton can't

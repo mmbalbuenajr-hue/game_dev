@@ -35,6 +35,8 @@ body captured from the character's own frames (bare_<sheet>.png) and each item w
   <state|bare>_steps.png       combat_walk_back, combat_strafe_left (8)
   <state|bare>_drawstrafe.png  weapon_draw, combat_strafe_right    (8)
   <state|bare>_react.png       hit_react (6)
+  <state|bare>_blockwalk.png   block_walk (8; the hair as hairitem_blockwalk.png: the hair item alone,
+                               laid over the bare frames)
 A sheet is imported once all four captures of it exist. The hair is part of him: body_<anim>.png is
 the hair capture itself (no headgear yet); the armour becomes knight_chest_<anim>.png and
 knight_legs_<anim>.png.
@@ -69,7 +71,8 @@ KNIGHT_LAYERS = {"chest": "knight_chest", "legs": "knight_legs"}
 ## Combat framework clip sheets: name -> its clips, 8 rows each (bare_<name>.png + <state>_<name>.png).
 KNIGHT_CLIP_SHEETS = {"shield": ["shield_bash", "shield_swipe"], "heavy": ["sword_heavy_1", "sword_heavy_2"],
                       "block": ["block_raise", "block_hold"], "steps": ["combat_walk_back", "combat_strafe_left"],
-                      "drawstrafe": ["weapon_draw", "combat_strafe_right"], "react": ["hit_react"]}
+                      "drawstrafe": ["weapon_draw", "combat_strafe_right"], "react": ["hit_react"],
+                      "blockwalk": ["block_walk"]}
 MOVE_ANIMS = ["sprint", "dash"]  # rows 0-7 and 8-15 of move_*.png
 TOOL_ANIMS = ["tool_chop", "tool_dig"]  # 48px skeleton clips, rows 0-7 and 8-15 of tools_*.png
 LAYERS = ["chest", "feet", "head"]
@@ -352,11 +355,27 @@ def import_knight_clips(offset: tuple) -> None:
     states = ["hair"] + list(KNIGHT_LAYERS)
     tops = [legs_top(d) for d in range(8)]
     for sheet, anims in KNIGHT_CLIP_SHEETS.items():
-        paths = [KNIGHT / f"{st}_{sheet}.png" for st in ["bare"] + states]
+        hair_item = KNIGHT / f"hairitem_{sheet}.png"  # the hair alone (outfit=<hair id>) instead of base + hair
+        paths = [KNIGHT / f"{st}_{sheet}.png" for st in ["bare"] + states if not (st == "hair" and hair_item.exists())]
         if not all(p.exists() for p in paths):
             print("knight: skipping", sheet, "(captures missing)")
             continue
-        rows = {st: load_sheet(KNIGHT / f"{st}_{sheet}.png", 48) for st in ["bare"] + states}
+        rows = {st: load_sheet(KNIGHT / f"{st}_{sheet}.png", 48) for st in ["bare"] + states
+                if not (st == "hair" and hair_item.exists())}
+        if hair_item.exists():
+            # Build "base wearing the hair" from the bare frames and the hair layer (repeats put back where
+            # the GIF merged identical hair frames).
+            hair_rows = load_sheet(hair_item, 48)
+            rows["hair"] = []
+            for r, bare_row in enumerate(rows["bare"]):
+                frames_b = [f for f in bare_row if f[..., 3].any()]
+                hair = unmerge_like(hair_rows[r][:len(frames_b)], frames_b)
+                out = []
+                for b_f, h_f in zip(frames_b, hair):
+                    f = b_f.copy()
+                    f[h_f[..., 3] > 0] = h_f[h_f[..., 3] > 0]
+                    out.append(f)
+                rows["hair"].append(out)
         for i, anim in enumerate(anims):
             bare_rows = [[f for f in row if f[..., 3].any()] for row in rows["bare"][i * 8:(i + 1) * 8]]
             body = [[keep_figure(to48(f, dx, dy)) for f in row] for row in bare_rows]

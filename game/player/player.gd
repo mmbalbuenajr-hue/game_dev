@@ -689,6 +689,33 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 	return dealt
 
 
+## Shield up: the raise plays out, then he holds it (block_hold) or shuffles with it up (block_walk)
+## while moving, always in the facing he has now (on guard he turns to the mouse, so the shield turns
+## with it). Turning keeps the clip's frame, so the guard doesn't restart.
+func _update_block_animation(moving: bool) -> void:
+	var current := String(sprite.animation)
+	if current.begins_with("block_raise_") and sprite.is_playing():
+		if current != "block_raise_" + String(facing):
+			var f := sprite.frame
+			sprite.play(StringName("block_raise_" + facing)) # turned mid-raise: same frame, new facing
+			sprite.frame = f
+		return
+	var want := StringName(("block_walk_" if moving else "block_hold_") + facing)
+	if not can_play(want):
+		want = StringName("block_hold_" + facing)
+	if not can_play(want):
+		want = idle_animation()
+	if sprite.animation == want:
+		return
+	var same_clip := current.get_slice("_", 0) + "_" + current.get_slice("_", 1) \
+		== String(want).get_slice("_", 0) + "_" + String(want).get_slice("_", 1)
+	var frame := sprite.frame
+	var progress := sprite.frame_progress
+	sprite.play(want)
+	if same_clip:
+		sprite.set_frame_and_progress(frame, progress)
+
+
 ## A flinch: breaks off what he was doing and plays hit_react (if drawn for what he wears).
 func _react() -> void:
 	cancel_attack()
@@ -739,8 +766,6 @@ func _update_combat_timers(delta: float) -> void:
 	var want_block := combat_stance and Input.is_action_pressed(&"block")
 	if want_block != _blocking:
 		_set_blocking(want_block)
-	if _blocking and sprite.animation == StringName("block_raise_" + facing) and not sprite.is_playing():
-		sprite.play(StringName("block_hold_" + facing))
 
 
 ## A swing of a weapon without a weapon class (the club, the torch) or a work tool: one hit in an arc
@@ -1177,8 +1202,11 @@ func reset_idle_timer() -> void:
 
 
 func _update_animation(moving: bool, delta: float) -> void:
+	if _blocking and not _using and not _attack and _reacting <= 0.0:
+		_update_block_animation(moving)
+		return
 	if _using or _attack or _reacting > 0.0 or _blocking:
-		return # the use / attack / flinch / block clip plays out; _on_animation_finished takes over
+		return # the use / attack / flinch clip plays out; _on_animation_finished takes over
 	if _drawing != 0 and not moving:
 		return # drawing or sheathing the weapons
 	if moving:
@@ -1408,7 +1436,7 @@ func _on_animation_finished() -> void:
 		return
 	if _blocking:
 		if String(sprite.animation).begins_with("block_raise_"):
-			sprite.play(StringName("block_hold_" + facing))
+			sprite.play(StringName("block_hold_" + facing)) # _update_block_animation keeps it after this
 		return
 	if _reacting > 0.0:
 		_reacting = 0.0

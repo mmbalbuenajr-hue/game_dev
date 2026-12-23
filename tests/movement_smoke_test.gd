@@ -1241,6 +1241,14 @@ func _combat_checks() -> void:
 	Input.action_press(&"move_right")
 	await create_timer(0.15).timeout
 	_check(player.is_blocking() and not player.is_sprinting(), "Shift in combat stance raises the shield (no sprint on guard)")
+	await create_timer(0.3).timeout # the raise plays out first
+	_check(String(player.sprite.animation).begins_with("block_walk_"),
+		"moving with the shield up plays the shield-up walk (%s)" % player.sprite.animation)
+	player.facing = &"west" # on guard he turns to the aim; the shield turns with him
+	await physics_frame
+	await physics_frame
+	_check(player.sprite.animation == &"block_walk_west", "turning while blocking turns the clip too (%s, facing %s)"
+		% [player.sprite.animation, player.facing])
 	var block_speed := player.velocity.length()
 	_check(block_speed > 5.0 and block_speed <= player.max_speed * 0.3 + 0.5,
 		"with the shield up he still moves, at 30%% speed (%.1f of %.1f)" % [block_speed, player.max_speed])
