@@ -26,10 +26,11 @@
 [ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="24_pjscw"]
 [ext_resource type="Resource" path="res://data/items/heartwood.tres" id="25_ldj8r"]
 [ext_resource type="Script" path="res://game/items/start_kit.gd" id="26_cvbkj"]
+[ext_resource type="Resource" path="res://data/items/sickle.tres" id="26_wua0x"]
 
 [resource]
 script = ExtResource("26_cvbkj")
 equipped = Array[ExtResource("1_s0tn3")]([ExtResource("2_wua0x"), ExtResource("3_6psse"), ExtResource("4_e3r22"), ExtResource("5_pftco")])
-items = Array[ExtResource("1_s0tn3")]([ExtResource("6_op7f4"), ExtResource("7_ldjkw"), ExtResource("8_f0oki"), ExtResource("9_4d84l"), ExtResource("10_hwsdu"), ExtResource("11_kah26"), ExtResource("12_ilktd"), ExtResource("13_4b8xi"), ExtResource("14_65vp7"), ExtResource("15_nipou"), ExtResource("16_lbubq"), ExtResource("17_ep6qk"), ExtResource("18_8koeq"), ExtResource("19_k8sq8"), ExtResource("20_0pf0p"), ExtResource("21_nwkkn"), ExtResource("22_m6em3"), ExtResource("23_r05go"), ExtResource("24_pjscw"), ExtResource("25_ldj8r")])
-counts = Array[int]([1, 1, 1, 1, 1, 10, 1, 1, 1, 12, 8, 3, 5, 9999, 9999, 9999, 9999, 9999, 9999, 9999])
-slots = Array[int]([0, 1, 2, 3, 4, 5, 6, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23])
+items = Array[ExtResource("1_s0tn3")]([ExtResource("6_op7f4"), ExtResource("7_ldjkw"), ExtResource("8_f0oki"), ExtResource("9_4d84l"), ExtResource("10_hwsdu"), ExtResource("11_kah26"), ExtResource("12_ilktd"), ExtResource("13_4b8xi"), ExtResource("14_65vp7"), ExtResource("15_nipou"), ExtResource("16_lbubq"), ExtResource("17_ep6qk"), ExtResource("18_8koeq"), ExtResource("19_k8sq8"), ExtResource("20_0pf0p"), ExtResource("21_nwkkn"), ExtResource("22_m6em3"), ExtResource("23_r05go"), ExtResource("24_pjscw"), ExtResource("25_ldj8r"), ExtResource("26_wua0x")])
+counts = Array[int]([1, 1, 1, 1, 1, 10, 1, 1, 1, 12, 8, 3, 5, 9999, 9999, 9999, 9999, 9999, 9999, 9999, 1])
+slots = Array[int]([0, 1, 2, 3, 4, 5, 6, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 7])

@@ -175,6 +175,20 @@ def hoe() -> Image.Image:
     return outlined(img)
 
 
+def sickle() -> Image.Image:
+    """A sickle: wooden grip at the bottom-right, the steel blade hooking up and over to the right,
+    its point turned down (the inner edge is the cutting edge)."""
+    img, d = canvas()
+    handle(d, 13, 14, 9, 10)
+    d.line([(9, 10), (8, 9)], fill=METAL_D, width=1)  # ferrule
+    blade = [(8, 9), (6, 7), (5, 5), (5, 3), (7, 1), (10, 1), (12, 2), (13, 4)]
+    d.line(blade, fill=METAL, width=2)
+    d.line([(4, 5), (4, 3), (6, 1)], fill=METAL_L, width=1)  # light on the back of the blade
+    d.line([(7, 3), (10, 3)], fill=METAL_D, width=1)  # the inner (cutting) edge in shadow
+    d.point([(13, 5), (14, 6)], fill=METAL_L)  # the point
+    return outlined(img)
+
+
 def club() -> Image.Image:
     img, d = canvas()
     d.line([(2, 14), (6, 10)], fill=WOOD, width=2)
@@ -728,6 +742,7 @@ ICONS = {
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler,
     "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "logs": logs, "stones": stones, "sticks": sticks, "mushrooms": mushrooms,
     "wooden_buckler_held": buckler_held,
+    "sickle": sickle, "sickle_held": mirrored(sickle),
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
     "wooden_bucket": wooden_bucket, "wooden_bucket_empty": wooden_bucket_empty, "wooden_bucket_held": wooden_bucket_held,
     "carrot_seeds": carrot_seeds, "carrot": carrot, "plant_fiber": plant_fiber, "marshwort": marshwort,

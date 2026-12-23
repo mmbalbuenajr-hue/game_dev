@@ -270,7 +270,8 @@ func _run() -> void:
 	_check(inv.get_stack(4).item.id == &"wooden_bucket" and inv.get_stack(4).water == 10,
 		"a full wooden bucket in hotbar slot 5 (%d water)" % inv.get_stack(4).water)
 	_check(inv.get_stack(5).item.id == &"carrot_seeds" and inv.get_stack(5).count == 10, "carrot seeds in hotbar slot 6")
-	_check(inv.get_stack(7).is_empty() and inv.get_stack(9).is_empty() and inv.get_stack(13).item.id == &"sticks"
+	_check(inv.get_stack(7).item.id == &"sickle", "the sickle is in hotbar slot 8")
+	_check(inv.get_stack(8).is_empty() and inv.get_stack(9).is_empty() and inv.get_stack(13).item.id == &"sticks"
 		and inv.get_stack(10).item.id == &"wooden_club", "the club, buckler, sticks... moved to the bag")
 	var key3 := InputEventAction.new()
 	key3.action = &"hotbar_3"
@@ -283,13 +284,13 @@ func _run() -> void:
 	_check(inv.get_stack(2).item.id == &"hoe", "the hoe is in hotbar slot 3")
 	_check(main_hand.texture == load("res://data/items/hoe.tres").icon, "the selected hoe is held in the hand")
 	_check(inv.get_stack(3).item.id == &"shovel", "the shovel is in hotbar slot 4")
-	inv.swap(10, 7) # bag -> hotbar slot 8
-	_check(inv.get_stack(7).item.id == &"wooden_club" and inv.get_stack(10).is_empty(), "a bag item swaps into the hotbar")
-	inv.select(7)
+	inv.swap(10, 8) # bag -> hotbar slot 9
+	_check(inv.get_stack(8).item.id == &"wooden_club" and inv.get_stack(10).is_empty(), "a bag item swaps into the hotbar")
+	inv.select(8)
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
 	inv.select(0)
 	_check(main_hand.texture == load("res://data/items/axe.tres").held_texture, "selecting the axe puts it in the hand")
-	inv.select(8) # an empty slot: in normal stance the sword stays in its scabbard
+	inv.select(9) # an empty slot: in normal stance the sword stays in its scabbard
 	_check(main_hand.texture == null, "selecting an empty slot leaves the hand empty (sword sheathed)")
 	var sword := load("res://data/items/knight_sword.tres") as ItemData
 	var shield := load("res://data/items/knight_shield.tres") as ItemData
@@ -355,7 +356,7 @@ func _run() -> void:
 	player.set_physics_process(true)
 
 	# Tool use (left click): the axe chops, the shovel digs, weapons are put away while a tool is out.
-	inv.select(8)
+	inv.select(9)
 	player.set_combat_stance(true, false)
 	_check(player.rig.off_hand.texture != null, "in combat stance the shield is on his arm")
 	inv.select(0) # axe
@@ -392,7 +393,7 @@ func _run() -> void:
 	_check(player.rig.is_held_behind(main_hand) and behind_copy.texture == main_hand.texture and not main_hand.visible,
 		"facing west, the axe in his far hand is drawn behind the body (not under the ground)")
 	await create_timer(0.8).timeout
-	inv.select(8)
+	inv.select(9) # an empty slot: the sword is in hand
 	_check(player.use_held_item(player.global_position + Vector2(60, 0)) and player.is_attacking()
 		and player.current_attack().id == &"sword_heavy_1" and player.combat_stance,
 		"left click with the sword in hand draws it and swings it (%s)" % body.animation)
@@ -471,7 +472,7 @@ func _run() -> void:
 	_check(player.stamina > 1.0, "stamina comes back while resting (%.1f)" % player.stamina)
 	player.stamina = player.max_stamina
 	# The sword held facing the camera leans away from his face (up and to the left of the screen).
-	inv.select(8)
+	inv.select(9)
 	player.facing = &"south"
 	player.set_combat_stance(true, false)
 	player.sprite.play(player.idle_animation())
@@ -624,6 +625,112 @@ func _run() -> void:
 	weather.set_weather(&"clear", true)
 	await process_frame
 	_check(not (weather.get_node("Fog") as CanvasItem).visible and weather.tint().is_equal_approx(Color.WHITE), "clear skies")
+
+	# Rain puddles: they fill in the rain (higher in heavy rain), dry afterwards (slower in Winter),
+	# and ripple and splash when walked through.
+	var puddles := main.get_node("TestMap/Puddles") as Puddles
+	_check(puddles.site_count() > 100, "puddle sites on the forest's dirt (%d)" % puddles.site_count())
+	puddles.set_wetness(0.0)
+	weather.set_weather(&"light_rain", true)
+	puddles.advance(600.0)
+	_check(puddles.wetness > 0.4 and puddles.wetness < 0.6, "light rain leaves the ground half soaked (%.2f)" % puddles.wetness)
+	weather.set_weather(&"heavy_rain", true)
+	puddles.advance(puddles.fill_seconds)
+	_check(puddles.wetness > 0.97, "heavy rain soaks it within %d s (%.2f)" % [puddles.fill_seconds, puddles.wetness])
+	var pud := puddles.puddle_near(player.global_position, 600.0)
+	_check(pud != Vector2.INF and puddles.is_puddle(pud), "a puddle near the camp holds water")
+	var before_puddle := player.global_position
+	player.global_position = pud + Vector2(0, -40)
+	player.snap_camera()
+	await physics_frame
+	await process_frame
+	_check(puddles.shown_count() > 0, "puddles in view are drawn (%d)" % puddles.shown_count())
+	_check(not puddles.splash(Vector2(-500, -500)), "no splash on dry ground")
+	player.global_position = pud
+	await physics_frame
+	await physics_frame
+	await process_frame
+	_check(puddles.ripple_count() > 0, "stepping into a puddle sends out ripples")
+	await _shot("10b_puddle")
+	weather.set_weather(&"clear", true)
+	var pud_clock := root.get_node("GameClock")
+	var season_was: StringName = pud_clock.season
+	pud_clock.season = &"autumn"
+	var autumn_rate := puddles.drying_factor()
+	pud_clock.season = &"winter"
+	_check(puddles.drying_factor() < autumn_rate * 0.6, "puddles dry slower in Winter")
+	pud_clock.season = &"summer"
+	_check(puddles.drying_factor() > autumn_rate * 1.5, "and faster in Summer")
+	pud_clock.season = season_was
+	puddles.advance(puddles.dry_seconds * 0.5 / puddles.drying_factor())
+	_check(puddles.wetness > 0.4 and puddles.wetness < 0.6, "after the rain they shrink as they dry (%.2f)" % puddles.wetness)
+	puddles.advance(puddles.dry_seconds * 3.0 / puddles.drying_factor())
+	await process_frame
+	_check(puddles.wetness == 0.0 and puddles.dampness == 0.0 and not puddles.is_puddle(pud) and puddles.shown_count() == 0,
+		"and in time they're gone, damp soil and all")
+	player.global_position = before_puddle
+	player.snap_camera()
+	await physics_frame
+
+	# Tall grass: meadows that slow him down; the sickle and the sword cut it, the shield doesn't;
+	# cut grass grows back.
+	var grass := main.get_node("TestMap/TallGrass") as TallGrass
+	_check(grass.clump_count() > 1000, "tall grass meadows across the forest (%d clumps)" % grass.clump_count())
+	var meadow := grass.meadow_spot(3, player.global_position)
+	_check(meadow != Vector2.INF, "a meadow big enough to walk in")
+	var before_grass := player.global_position
+	player.set_combat_stance(false, false)
+	player.global_position = meadow
+	player.snap_camera()
+	await physics_frame
+	_check(grass.is_grass(player.global_position) and is_equal_approx(grass.speed_scale_at(player.global_position), grass.slow_factor),
+		"he stands in tall grass")
+	Input.action_press(&"move_right")
+	await create_timer(0.3).timeout
+	var grass_speed := player.velocity.length()
+	var grass_steps := player.sprite.speed_scale
+	Input.action_release(&"move_right")
+	_check(grass_speed > player.max_speed * grass.slow_factor * 0.85 and grass_speed < player.max_speed * grass.slow_factor * 1.1,
+		"tall grass slows him (%.0f px/s of %.0f)" % [grass_speed, player.max_speed])
+	_check(grass_steps < 0.7, "and his steps slow with him")
+	await _shot("10c_tall_grass")
+	await create_timer(0.3).timeout
+	player.global_position = meadow
+	player.stamina = player.max_stamina
+	inv.select(7)
+	await process_frame
+	var cut_before := grass.cut_count()
+	_check(player.use_held_item(meadow + Vector2(40, 0)), "he swings the sickle")
+	await create_timer(0.7).timeout
+	var by_sickle := grass.cut_count() - cut_before
+	_check(by_sickle >= 4, "the sickle cuts a wide swath (%d clumps)" % by_sickle)
+	await _shot("10d_sickle")
+	grass.regrow_all()
+	_check(grass.cut_count() == 0, "cut grass can grow back")
+	player.stamina = player.max_stamina
+	player.set_combat_stance(true, false)
+	await process_frame
+	_check(player.combat_input(&"light", meadow + Vector2(40, 0)), "a sword cut into the grass")
+	await create_timer(0.9).timeout
+	var by_sword := grass.cut_count()
+	_check(by_sword > 0, "the sword mows the grass it sweeps through (%d clumps)" % by_sword)
+	for d in grass.regrow_days - 1:
+		grass._on_day_passed(d)
+	_check(grass.cut_count() == by_sword, "cut grass stays cut for a while")
+	grass._on_day_passed(grass.regrow_days)
+	_check(grass.cut_count() == 0, "and grows back after %d days" % grass.regrow_days)
+	await create_timer(0.5).timeout
+	player.stamina = player.max_stamina
+	_check(player.combat_input(&"heavy", meadow + Vector2(40, 0)), "a shield bash into the grass")
+	await create_timer(0.9).timeout
+	_check(grass.cut_count() == 0, "the shield doesn't cut grass")
+	player.set_combat_stance(false, false)
+	inv.select(0)
+	player.global_position = before_grass
+	player.facing = &"south"
+	player.sprite.play(&"idle_south")
+	player.snap_camera()
+	await physics_frame
 
 	# The fire torch: hotbar slot 7; in hand it burns (flame + light), brighter at night.
 	_check(inv.get_stack(6) != null and inv.get_stack(6).item.id == &"torch", "the fire torch is in hotbar slot 7")

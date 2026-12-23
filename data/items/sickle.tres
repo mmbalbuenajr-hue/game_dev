@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/sickle_held.png" id="1_gc273"]
+[ext_resource type="Texture2D" path="res://assets/art/items/sickle.png" id="2_xjiy2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_yw3ig"]
+
+[resource]
+script = ExtResource("3_yw3ig")
+id = &"sickle"
+display_name = "Sickle"
+description = "Cuts tall grass in a wide sweep. A poor weapon."
+icon = ExtResource("2_xjiy2")
+kind = 1
+tool = &"sickle"
+sweep_reach = 30.0
+sweep_arc = 170.0
+use_animation = &"attack_strike"
+base_damage = 3.0
+element = &"slash"
+held_texture = ExtResource("1_gc273")
+grip = Vector2(4, 12)

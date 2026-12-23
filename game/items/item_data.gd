@@ -41,6 +41,9 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## Tool this item counts as (hand / axe / pickaxe for harvesting, see Harvestable; hoe for tilling,
 ## shovel for digging).
 @export var tool: StringName = &""
+## A swing's sweep (tall grass it cuts, if it cuts grass): reach in px from his middle, and the arc.
+@export var sweep_reach: float = 20.0
+@export var sweep_arc: float = 80.0
 ## Body animation played when it is used (left click), e.g. tool_chop (axe, hoe, pickaxe) or tool_dig
 ## (shovel): "<name>_<facing>" in the player's SpriteFrames. Empty: using it does nothing yet.
 @export var use_animation: StringName = &""

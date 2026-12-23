@@ -246,7 +246,8 @@ func _random_prop(habitat: StringName, at: Vector2, radius: float) -> Node2D:
 	return null
 
 
-## Wet soil near the player: a watered farm plot, or (in the rain) any free ground.
+## Wet soil near the player: a watered farm plot, damp ground by a rain puddle, or (in the rain)
+## any free ground.
 func _wet_spot(centre: Vector2) -> Vector2:
 	var weather := get_tree().get_first_node_in_group(&"weather")
 	var raining := weather != null and weather.has_method(&"is_raining") and bool(weather.call(&"is_raining"))
@@ -261,6 +262,12 @@ func _wet_spot(centre: Vector2) -> Vector2:
 			var at := _ground.map_to_local(wet[_rng.randi() % wet.size()]) + Vector2(_rng.randf_range(-4, 4), _rng.randf_range(-3, 3))
 			if at.distance_to(centre) <= reach:
 				return at
+	# damp soil round the rain puddles (it stays a while after the rain)
+	var puddles := get_tree().get_first_node_in_group(&"puddles")
+	if puddles and (not raining or _rng.randf() < 0.5):
+		var damp: Vector2 = puddles.call(&"damp_spot_near", centre, reach)
+		if damp != Vector2.INF:
+			return damp
 	if raining:
 		return centre + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(40.0, 260.0)
 	return Vector2.INF

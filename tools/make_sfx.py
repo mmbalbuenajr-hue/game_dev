@@ -406,6 +406,25 @@ def water_plop(seed: int) -> np.ndarray:
     return finish(x, 0.55)
 
 
+def puddle_step(seed: int) -> np.ndarray:
+    """A foot coming down in a shallow rain puddle: a soft wet slap, a spatter of fine drops thrown up,
+    and a couple of quiet drips falling back."""
+    rng = np.random.default_rng(seed)
+    dur = 0.38
+    t = t_axis(dur)
+    slap = band(rng.normal(0, 1, t.size), rng.uniform(250, 350), rng.uniform(1800, 2400)) * np.exp(-t / 0.022)
+    body = np.sin(2 * np.pi * np.cumsum(rng.uniform(170, 230) * (1 + 0.6 * np.exp(-t / 0.015))) / RATE) * np.exp(-t / 0.03)
+    spatter = band(grains(rng, 0.16, 22, (0.0008, 0.003), lambda r: r.uniform(0.1, 0.6), (0.005, 0.12)), 2500, 9000)
+    spatter = np.pad(spatter, (0, t.size - spatter.size))
+    x = 0.9 * slap + 0.35 * body + 0.6 * spatter
+    for _ in range(2):
+        n = int(0.03 * RATE)
+        tc = np.arange(n) / RATE
+        drip = np.sin(2 * np.pi * rng.uniform(1100, 1900) * (1 + 0.7 * tc / tc[-1]) * tc) * np.exp(-tc / 0.008)
+        place(x, drip * rng.uniform(0.08, 0.16), rng.uniform(0.1, 0.28))
+    return finish(x, 0.45)
+
+
 def shield_slam(seed: int) -> np.ndarray:
     """Shield Slam: the shield driven into the ground. A heavy body-weight thud, a dull metal clang off
     the shield boss, a cracking of earth, a long low rumble of the shockwave and pattering debris."""
@@ -447,6 +466,7 @@ SETS = {
     "frog_croak": (frog_croak, 3),
     "water_plop": (water_plop, 2),
     "shield_slam": (shield_slam, 3),
+    "puddle_step": (puddle_step, 4),
 }
 
 

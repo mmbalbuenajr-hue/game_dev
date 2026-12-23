@@ -22,6 +22,9 @@ extends CharacterBody2D
 ## Emitted on the frame a tool hits (chop lands, spade goes in): the item and the centre of the
 ## tile in front of him.
 signal tool_used(item: ItemData, at: Vector2)
+## A swing went through the air in front of him (tall grass cuts on it): the item, his middle, the
+## aim, reach and arc in degrees (360: all round), and the damage kind (&"slash", &"blunt"...).
+signal swept(item: ItemData, origin: Vector2, aim: Vector2, reach: float, arc_degrees: float, kind: StringName)
 ## Emitted after seeds / a bucket were used: what happened (&"planted", &"watered", &"filled"...).
 signal item_used(item: ItemData, result: StringName)
 ## Health or stamina changed (the HUD orbs).
@@ -165,6 +168,9 @@ var _fidgeting: bool = false
 var _base_speed: float = 0.0
 var _using: ItemData = null
 var _sprinting: bool = false
+## Speed of the ground underfoot (tall grass slows him; 1 elsewhere), and where it is looked up.
+var _ground_scale: float = 1.0
+var _grass: Node
 var _winded: bool = false # ran out of stamina sprinting
 var _dash_left: float = 0.0
 var _dash_dir: Vector2 = Vector2.ZERO
@@ -560,6 +566,10 @@ func _deliver_attack(first: bool) -> int:
 		if attack.sound != &"":
 			_play_sound(attack.sound)
 		tool_used.emit(_attack_weapon, front_point()) # sweeps through shrubs and grass like any swing
+		var swept_split := attack.split_for(_attack_weapon)
+		swept.emit(_attack_weapon, center, _attack_aim, attack.reach,
+			360.0 if attack.shape == AttackData.Shape.CIRCLE else attack.arc_degrees,
+			swept_split.keys()[0] if not swept_split.is_empty() else &"blunt")
 	if hits > 0:
 		_attack_hits += hits
 		hitstop(attack.hitstop)
@@ -1189,7 +1199,8 @@ func _physics_process(delta: float) -> void:
 		velocity = _attack_aim * _lunge_speed # the attack's step, in time with the clip
 	else:
 		_update_sprint(moving, delta)
-		var speed := max_speed * (sprint_multiplier if _sprinting else 1.0)
+		_ground_scale = _ground_speed_scale()
+		var speed := max_speed * (sprint_multiplier if _sprinting else 1.0) * _ground_scale
 		if moving and _blocking:
 			speed *= weapon_class().block_move_scale # shield up: a slow shuffle (the guard holds)
 		elif moving and combat_stance:
@@ -1331,6 +1342,8 @@ func _update_animation(moving: bool, delta: float) -> void:
 			gait = "sprint"
 		else:
 			sprite.speed_scale = sprint_multiplier # worn gear without a run cycle: a faster walk
+	if moving:
+		sprite.speed_scale *= _ground_scale # wading through tall grass: shorter, slower steps
 	var anim := StringName(gait + "_" + facing) if moving else idle_animation()
 	if moving and combat_stance and not _sprinting:
 		anim = _combat_move(velocity if velocity.length() > 1.0 else facing_vector(facing))["anim"]
@@ -1648,6 +1661,17 @@ func _on_frame_changed() -> void:
 	if sprite.frame == int(use_impact_frames.get(StringName(use_anim), -1)):
 		strike(_using)
 		tool_used.emit(_using, front_point())
+		swept.emit(_using, global_position + Vector2(0, -4), (front_point() - global_position).normalized(),
+			_using.sweep_reach, _using.sweep_arc, _using.element)
+
+
+## How fast the ground here lets him walk: tall grass (group tall_grass) slows him; 1 elsewhere.
+func _ground_speed_scale() -> float:
+	if _grass == null or not is_instance_valid(_grass):
+		_grass = get_tree().get_first_node_in_group(&"tall_grass")
+		if _grass == null:
+			return 1.0
+	return float(_grass.call(&"speed_scale_at", global_position))
 
 
 ## One tile step in a facing (&"south_east" -> (1, 1)).

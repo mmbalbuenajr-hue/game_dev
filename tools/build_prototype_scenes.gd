@@ -148,6 +148,7 @@ const ITEMS := [
 	["pickaxe", "Pickaxe", "TOOL", "NONE", 1, {}, "pickaxe", 3.0, "Breaks rocks and stone."],
 	["hoe", "Hoe", "TOOL", "NONE", 1, {}, "hoe", 2.0, "Tills soil for planting."],
 	["shovel", "Shovel", "TOOL", "NONE", 1, {}, "shovel", 2.0, "Digs holes and moves earth."],
+	["sickle", "Sickle", "TOOL", "NONE", 1, {}, "sickle", 3.0, "Cuts tall grass in a wide sweep. A poor weapon."],
 	["wooden_bucket", "Wooden Bucket", "TOOL", "NONE", 1, {}, "water", 0.0, "Waters crops. Refill it at a well."],
 	["torch", "Fire Torch", "TOOL", "NONE", 1, {}, "", 0.0, "A burning brand. Lights the way at night."],
 	["carrot_seeds", "Carrot Seeds", "SEED", "NONE", 99, {}, "", 0.0, "Plant on tilled soil. Water daily."],
@@ -183,13 +184,13 @@ const ITEMS := [
 ]
 ## Grip pixel (where the hand holds it) for held items, by id; others use ItemData's default.
 const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13), "knight_sword": Vector2(3, 11),
-	"axe": Vector2(3, 11), "pickaxe": Vector2(3, 11), "shovel": Vector2(3, 11)}
+	"axe": Vector2(3, 11), "pickaxe": Vector2(3, 11), "shovel": Vector2(3, 11), "sickle": Vector2(4, 12)}
 ## Use animation (left click) by id: the body animation played, see ANIMS.
 const ITEM_USE := {"axe": "tool_chop", "pickaxe": "tool_chop", "hoe": "tool_chop", "shovel": "tool_dig",
-	"wooden_club": "attack_strike", "torch": "attack_strike", "knight_sword": "attack_strike"}
+	"wooden_club": "attack_strike", "torch": "attack_strike", "knight_sword": "attack_strike", "sickle": "attack_strike"}
 ## Damage element by id (default blunt): monsters take more or less of each (data/monsters/).
 const ITEM_ELEMENT := {"axe": "slash", "pickaxe": "pierce", "hoe": "slash", "shovel": "blunt",
-	"wooden_club": "blunt", "torch": "fire", "knight_sword": "slash"}
+	"wooden_club": "blunt", "torch": "fire", "knight_sword": "slash", "sickle": "slash"}
 ## Combat values for items that already exist in data/items/: applied once (when the field is still
 ## at its old default), so the designer's later edits are kept. id -> {field: [old default, new value]}.
 const ITEM_COMBAT_UPGRADE := {
@@ -202,11 +203,13 @@ const ITEM_COMBAT_UPGRADE := {
 }
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
 ## (axe, pickaxe and shovel: their icons mirrored, so the handle end sits bottom-left in the hand)
-const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket", "torch", "knight_shield"]
+const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket", "torch", "knight_shield", "sickle"]
 ## Extra ItemData fields by id (water carriers, seeds).
 const ITEM_EXTRA := {
 	"wooden_bucket": {"water_capacity": 10, "icon_empty": "wooden_bucket_empty", "grip": Vector2(5, 0)},
 	"carrot_seeds": {"crop": "carrot"},
+	# The sickle sweeps a wide arc in front of him (tall grass, game/world/tall_grass.gd).
+	"sickle": {"sweep_reach": 30.0, "sweep_arc": 170.0},
 	# Put away out of combat stance (R): the sword in its scabbard at the hip, the shield on the back.
 	"knight_sword": {"stow": &"hip", "stowed_texture": "knight_sword_sheathed"},
 	"knight_shield": {"stow": &"back"},
@@ -432,11 +435,13 @@ const CROPS := [["carrot", "Carrot", 5, [0, 1, 2, 3, 4], "carrot", 1]]
 const START_EQUIPPED := ["knight_breastplate", "knight_greaves", "knight_sword", "knight_shield"]
 ## [id, count, slot]: slots 0-9 are the hotbar (keys 1-0), 10+ the bag.
 const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel", 1, 3], ["wooden_bucket", 1, 4],
-	["carrot_seeds", 10, 5], ["torch", 1, 6], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11],
+	["carrot_seeds", 10, 5], ["torch", 1, 6], ["sickle", 1, 7], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11],
 	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16],
 	# For testing the workbench (for now): every monster material, a full stack each, in the bag.
 	["slime_gel", 9999, 17], ["slime_core", 9999, 18], ["wolf_pelt", 9999, 19], ["wolf_fang", 9999, 20],
 	["living_bark", 9999, 21], ["root_fiber", 9999, 22], ["heartwood", 9999, 23]]
+## Items added to a start kit made before them (only when it lacks them and the slot is free).
+const KIT_ADDITIONS := [["sickle", 1, 7]]
 const ITEM_DIR := "res://data/items/"
 ## Weather kinds (data/weather/<id>.tres; made once, designer edits are kept). Kept light so the
 ## world stays readable: dim at most 0.3, fog only in patches (and never right around the player).
@@ -465,7 +470,7 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
 	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
-	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3}
+	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "puddle_step": 4}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -564,6 +569,24 @@ func _build_weather(root: Node2D) -> void:
 	root.move_child(weather, root.get_node("Entities").get_index())
 
 
+## Rain puddles (game/weather/puddles.gd): on the ground just under the Weather node, so the rain's
+## splashes land on top of them and everything standing draws over them.
+func _build_puddles(root: Node2D) -> void:
+	var puddles := Node2D.new()
+	puddles.name = "Puddles"
+	puddles.set_script(load("res://game/weather/puddles.gd"))
+	_add(root, puddles, root)
+	root.move_child(puddles, root.get_node("Weather").get_index())
+
+
+## Tall grass meadows (game/world/tall_grass.gd): placed at run time, into chunks under Entities.
+func _build_tall_grass(root: Node2D) -> void:
+	var grass := Node2D.new()
+	grass.name = "TallGrass"
+	grass.set_script(load("res://game/world/tall_grass.gd"))
+	_add(root, grass, root)
+
+
 func _build_items() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ITEM_DIR))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/player/"))
@@ -638,6 +661,19 @@ func _build_items() -> void:
 			kit.counts.append(int(pair[1]))
 			kit.slots.append(int(pair[2]) if pair.size() > 2 else -1)
 		_save(kit, kit_path)
+	else:
+		var kit := load(kit_path) as StartKit
+		var added := false
+		for pair: Array in KIT_ADDITIONS:
+			var item := load(ITEM_DIR + String(pair[0]) + ".tres") as ItemData
+			if item == null or kit.items.has(item) or kit.slots.has(int(pair[2])):
+				continue
+			kit.items.append(item)
+			kit.counts.append(int(pair[1]))
+			kit.slots.append(int(pair[2]))
+			added = true
+		if added:
+			_save(kit, kit_path)
 
 
 ## Per-frame skeleton (data/player/peasant_skeleton.json from tools/make_skeleton.py) as a resource.
@@ -1464,6 +1500,8 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_build_farm(root, entities)
 	_add(entities, _build_workbench(), root)
 	_build_weather(root)
+	_build_puddles(root)
+	_build_tall_grass(root)
 	_clear_camp(entities)
 	_chunk_entities(entities, root)
 

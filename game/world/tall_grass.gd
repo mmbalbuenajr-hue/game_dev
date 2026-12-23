@@ -1,0 +1,352 @@
+class_name TallGrass
+extends Node2D
+## Tall grass meadows across the forest. Group: tall_grass.
+##
+## Placed at the start (from a noise map, so the same every game) on the mossy grass floor: one
+## clump per tile, in patches, never on dirt paths, by the ponds, near the camp and the test ground
+## (`keep_clear`), or where anything solid stands. The clumps are Sprite2Ds in y-sorted chunks under
+## Entities, so the knight wades through them (clumps in front of him cover his legs; see
+## tall_grass.gdshader: they sway, part round him and go faint over his body above the knee).
+## Chunks away from the camera are hidden.
+##
+## Walking in it slows the player (`speed_scale_at`, used by Player; a dash goes through at full
+## speed). Slashing cuts it: the sickle (a wide sweep) and slashing weapon attacks (the sword), through
+## Player.swept. A cut clump leaves stubble, sometimes drops Plant Fiber, and grows back after
+## `regrow_days` days.
+
+const SHADER := preload("res://game/world/tall_grass.gdshader")
+const ART := "res://assets/art/environment/tall_grass/"
+const PICKUP := preload("res://game/items/item_pickup.gd")
+const FIBER_PATH := "res://data/items/plant_fiber.tres"
+const RUSTLE_PATH := "res://assets/audio/sfx/grass_rustle.tres"
+const CLUMPS := 5
+const STUBBLES := 3
+## Chunk size in tiles (culling).
+const CHUNK := 16
+const CHUNK_MARGIN := 48.0
+## Dirt corners of each ground tile by atlas coords (the build script's WANG table): grass grows where
+## a tile is at most this dirty.
+const MAX_DIRT := 1
+
+## Seed for where the meadows are.
+@export var rng_seed: int = 9090
+## Meadow noise: higher threshold = fewer, smaller patches.
+@export var noise_frequency: float = 0.07
+@export var patch_threshold: float = 0.2
+## Movement speed in tall grass (1 = no slowdown).
+@export var slow_factor: float = 0.55
+## Days until cut grass grows back.
+@export var regrow_days: int = 3
+## Chance a cut clump drops Plant Fiber.
+@export var fiber_chance: float = 0.2
+## No grass within these radii (tiles) of these cells: the camp and the smoke test's open ground.
+@export var keep_clear: Dictionary = {Vector2i(152, 101): 30.0, Vector2i(40, 34): 14.0, Vector2i(140, 95): 12.0,
+	Vector2i(24, 22): 12.0}
+
+var _ground: TileMapLayer
+var _water: TileMapLayer
+var _player: Node2D
+var _material: ShaderMaterial
+var _clumps: Array[Texture2D] = []
+var _stubbles: Array[Texture2D] = []
+var _cells: Dictionary = {} # Vector2i -> Sprite2D
+var _cut: Dictionary = {} # Vector2i -> day it was cut
+var _chunks: Array[Node2D] = []
+var _last_view := Rect2()
+var _day: int = 0
+var _built := false
+var _rustle: AudioStreamPlayer2D
+var _rustle_left: float = 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	add_to_group(&"tall_grass")
+	_rng.seed = rng_seed
+	for i in CLUMPS:
+		_clumps.append(load(ART + "tall_grass_%d.png" % (i + 1)))
+	for i in STUBBLES:
+		_stubbles.append(load(ART + "stubble_%d.png" % (i + 1)))
+	_material = ShaderMaterial.new()
+	_material.shader = SHADER
+	_rustle = AudioStreamPlayer2D.new()
+	_rustle.bus = &"SFX"
+	_rustle.max_distance = 360.0
+	if ResourceLoader.exists(RUSTLE_PATH):
+		_rustle.stream = load(RUSTLE_PATH)
+	add_child(_rustle)
+	var clock := get_node_or_null(^"/root/GameClock")
+	if clock:
+		clock.connect(&"day_passed", _on_day_passed)
+
+
+func _physics_process(delta: float) -> void:
+	if not _built:
+		_build()
+		_bind_player()
+	var player := _player_node()
+	if player == null:
+		return
+	_material.set_shader_parameter(&"pusher", player.global_position)
+	# a soft rustle now and then while he pushes through
+	var body := player as CharacterBody2D
+	if body and body.velocity.length() > 10.0 and is_grass(player.global_position):
+		_rustle_left -= delta
+		if _rustle_left <= 0.0:
+			_rustle_left = _rng.randf_range(0.35, 0.55)
+			_rustle.global_position = player.global_position
+			_rustle.volume_db = -14.0
+			_rustle.pitch_scale = _rng.randf_range(0.95, 1.15)
+			_rustle.play()
+	else:
+		_rustle_left = 0.0
+
+
+func _process(_delta: float) -> void:
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	if view.position.distance_to(_last_view.position) < 8.0 and view.size.is_equal_approx(_last_view.size):
+		return
+	_last_view = view
+	var reach := view.grow(CHUNK_MARGIN)
+	for chunk in _chunks:
+		chunk.visible = reach.intersects(chunk.get_meta(&"chunk_rect"))
+
+
+## Uncut tall grass on this spot's tile?
+func is_grass(at: Vector2) -> bool:
+	if _ground == null:
+		return false
+	var cell := _ground.local_to_map(_ground.to_local(at))
+	return _cells.has(cell) and not _cut.has(cell)
+
+
+## How fast something walks here (slow_factor in uncut tall grass, else 1).
+func speed_scale_at(at: Vector2) -> float:
+	return slow_factor if is_grass(at) else 1.0
+
+
+func clump_count() -> int:
+	return _cells.size()
+
+
+func cut_count() -> int:
+	return _cut.size()
+
+
+## The middle of a meadow at least `radius` tiles deep all round (uncut grass on every tile), the
+## nearest one to `near`; Vector2.INF if there is none. Tests and debugging.
+func meadow_spot(radius: int, near: Vector2 = Vector2.ZERO) -> Vector2:
+	var best := Vector2.INF
+	for cell: Vector2i in _cells:
+		var at := _ground.to_global(_ground.map_to_local(cell))
+		if at.distance_to(near) >= best.distance_to(near):
+			continue
+		var full := true
+		for y in range(-radius, radius + 1):
+			for x in range(-radius, radius + 1):
+				var c := cell + Vector2i(x, y)
+				if not _cells.has(c) or _cut.has(c):
+					full = false
+					break
+			if not full:
+				break
+		if full:
+			best = at
+	return best
+
+
+## Cuts every uncut clump within reach of origin and inside the arc toward aim. Returns how many.
+func cut_arc(origin: Vector2, aim: Vector2, reach: float, arc_degrees: float) -> int:
+	if _ground == null:
+		return 0
+	var half := deg_to_rad(arc_degrees) / 2.0
+	var from := _ground.local_to_map(_ground.to_local(origin - Vector2(reach, reach) - Vector2(8, 8)))
+	var to := _ground.local_to_map(_ground.to_local(origin + Vector2(reach, reach) + Vector2(8, 16)))
+	var cut: Array[Vector2i] = []
+	for y in range(from.y, to.y + 1):
+		for x in range(from.x, to.x + 1):
+			var cell := Vector2i(x, y)
+			if not _cells.has(cell) or _cut.has(cell):
+				continue
+			var s: Sprite2D = _cells[cell]
+			var v := (s.global_position + Vector2(0, -5)) - origin # the clump's middle
+			if v.length() > reach + 6.0:
+				continue
+			if v.length() > 9.0 and absf(aim.angle_to(v)) > half:
+				continue
+			cut.append(cell)
+	for cell in cut:
+		_cut_cell(cell, origin)
+	if not cut.is_empty():
+		_rustle.global_position = origin
+		_rustle.volume_db = -4.0
+		_rustle.pitch_scale = _rng.randf_range(1.05, 1.25)
+		_rustle.play()
+	return cut.size()
+
+
+# ---------------------------------------------------------------- cutting
+
+func _bind_player() -> void:
+	var player := _player_node()
+	if player and player.has_signal(&"swept") and not player.is_connected(&"swept", _on_swept):
+		player.connect(&"swept", _on_swept)
+
+
+## A swing went through here: the sickle and slashing weapon attacks cut grass.
+func _on_swept(item: ItemData, origin: Vector2, aim: Vector2, reach: float, arc_degrees: float, kind: StringName) -> void:
+	if item == null:
+		return
+	if item.tool == &"sickle" or (item.kind == ItemData.Kind.WEAPON and kind == &"slash"):
+		cut_arc(origin, aim, reach, arc_degrees)
+
+
+func _cut_cell(cell: Vector2i, from: Vector2) -> void:
+	var s: Sprite2D = _cells[cell]
+	s.texture = _stubbles[_rng.randi() % _stubbles.size()]
+	_cut[cell] = _day
+	_burst(s, (s.global_position - from).normalized())
+	if _rng.randf() < fiber_chance and ResourceLoader.exists(FIBER_PATH):
+		var pickup := Node2D.new()
+		pickup.set_script(PICKUP)
+		pickup.set(&"item", load(FIBER_PATH))
+		pickup.position = s.global_position + Vector2(0, -2)
+		var parent := _ground.get_parent().get_node_or_null(^"Entities")
+		(parent if parent else get_parent()).add_child(pickup)
+		pickup.call(&"pop", Vector2(_rng.randf_range(-10, 10), _rng.randf_range(2, 8)))
+
+
+## Cut blades flung off the clump, away from the swing.
+func _burst(s: Sprite2D, away: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.texture = load(ART + "grass_bit.png")
+	p.position = s.position + Vector2(0, -8)
+	p.z_index = 1
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.amount = 7
+	p.lifetime = 0.7
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(6, 4)
+	p.direction = Vector2(away.x, -1.2).normalized()
+	p.spread = 50.0
+	p.initial_velocity_min = 25.0
+	p.initial_velocity_max = 60.0
+	p.gravity = Vector2(0, 200)
+	p.damping_min = 20.0
+	p.damping_max = 40.0
+	p.angular_velocity_min = -300.0
+	p.angular_velocity_max = 300.0
+	p.angle_min = -180.0
+	p.angle_max = 180.0
+	s.get_parent().add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
+func _on_day_passed(_day_number: int = 0) -> void:
+	_day += 1
+	for cell: Vector2i in _cut.keys():
+		if _day - int(_cut[cell]) >= regrow_days:
+			_regrow(cell)
+
+
+## Grows a cut clump back at once (tests and debugging use it too).
+func _regrow(cell: Vector2i) -> void:
+	var s: Sprite2D = _cells[cell]
+	s.texture = _clumps[absi(cell.x * 7 + cell.y * 13) % _clumps.size()]
+	_cut.erase(cell)
+
+
+## Grows every cut clump back now.
+func regrow_all() -> void:
+	for cell: Vector2i in _cut.keys():
+		_regrow(cell)
+
+
+# ---------------------------------------------------------------- placing
+
+func _build() -> void:
+	_ground = get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
+	if _ground == null:
+		return
+	_built = true
+	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
+	var entities := _ground.get_parent().get_node_or_null(^"Entities") as Node2D
+	if entities == null:
+		return
+	var noise := FastNoiseLite.new()
+	noise.seed = rng_seed
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = noise_frequency
+	noise.fractal_octaves = 2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed + 3
+	var space := get_world_2d().direct_space_state
+	var chunks: Dictionary = {}
+	for cell: Vector2i in _ground.get_used_cells():
+		if noise.get_noise_2d(cell.x, cell.y) < patch_threshold or _dirt(cell) > MAX_DIRT:
+			continue
+		if _kept_clear(cell) or _near_water(cell):
+			continue
+		var at := _ground.to_global(_ground.map_to_local(cell))
+		# well off the tile grid, so the meadow doesn't show rows
+		var base := (at + Vector2(rng.randf_range(-6, 6), rng.randf_range(-1, 9))).round()
+		if not _free(space, at) or not _free(space, base + Vector2(0, -1)):
+			continue
+		var key := Vector2i(floori(float(cell.x) / CHUNK), floori(float(cell.y) / CHUNK))
+		var chunk: Node2D = chunks.get(key)
+		if chunk == null:
+			chunk = Node2D.new()
+			chunk.name = "Grass_%d_%d" % [key.x, key.y]
+			chunk.y_sort_enabled = true
+			var tile := Vector2(_ground.tile_set.tile_size)
+			chunk.set_meta(&"chunk_rect", Rect2(Vector2(key * CHUNK) * tile - Vector2(16, 32),
+				Vector2(CHUNK, CHUNK) * tile + Vector2(32, 48)))
+			entities.add_child(chunk)
+			chunks[key] = chunk
+			_chunks.append(chunk)
+		var s := Sprite2D.new()
+		s.texture = _clumps[rng.randi() % _clumps.size()]
+		s.centered = false
+		s.offset = Vector2(-12, -23) # the clump's base on the node
+		s.flip_h = rng.randf() < 0.5
+		s.material = _material
+		s.position = base
+		chunk.add_child(s)
+		_cells[cell] = s
+	_last_view = Rect2() # cull on the next frame
+
+
+func _dirt(cell: Vector2i) -> int:
+	return int(Puddles.DIRT_CORNERS.get(_ground.get_cell_atlas_coords(cell), 4))
+
+
+func _kept_clear(cell: Vector2i) -> bool:
+	for spot: Vector2i in keep_clear:
+		if Vector2(cell).distance_to(Vector2(spot)) < float(keep_clear[spot]):
+			return true
+	return false
+
+
+func _near_water(cell: Vector2i) -> bool:
+	if _water == null:
+		return false
+	for y in range(-2, 3):
+		for x in range(-2, 3):
+			if _water.get_cell_source_id(cell + Vector2i(x, y)) >= 0:
+				return true
+	return false
+
+
+func _free(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = at
+	query.collision_mask = 1 # world
+	return space.intersect_point(query, 1).is_empty()
+
+
+func _player_node() -> Node2D:
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Node2D
+	return _player
