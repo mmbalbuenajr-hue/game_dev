@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_pof0p"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_xs8aj"]
+
+[resource]
+script = ExtResource("1_pof0p")
+id = &"shield_slam"
+display_name = "Shield Slam"
+input = &"heavy"
+source = 1
+animation = &"shield_slam"
+speed_scale = 1.4
+events = {
+3: [&"windup_peak"],
+5: [&"impact", &"impact_burst", &"dust"]
+}
+effect = &"shield_impact"
+sound = &"shield_slam"
+damage_scale = 1.2
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 34.0
+stagger_power = 2.6
+knockback = 170.0
+crowd_control = &"stun"
+cc_duration = 1.0
+interrupt_poise_bonus = 0.5
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 21.0
+arc_degrees = 70.0
+move_distance = 9.0
+move_frames = Vector2i(4, 5)
+stamina_cost = 12.0
+buffer_from_frame = 7
+cancel_from_frame = 10
+hitstop = 0.11
+camera_shake = 1.6
+finisher_sequence = "HHH"

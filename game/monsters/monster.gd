@@ -239,6 +239,7 @@ func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 	if state == State.DEAD:
 		return 0.0
 	var attack := hit.attack
+	var was_attacking := state == State.ATTACK # winding up or swinging: interrupt bonuses apply
 	_apply_damage(hit.health_damage, hit.crit)
 	if state == State.DEAD:
 		return hit.health_damage
@@ -251,7 +252,10 @@ func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 			apply_crowd_control(attack.crowd_control, attack.cc_duration, hit.source)
 		if attack.hitstop > 0.0:
 			_hitstop = maxf(_hitstop, attack.hitstop)
-	_take_poise(hit.poise_damage)
+	var poise_damage := hit.poise_damage
+	if attack and was_attacking:
+		poise_damage *= 1.0 + attack.interrupt_poise_bonus
+	_take_poise(poise_damage)
 	if state not in [State.BROKEN, State.STUNNED, State.DEAD] and attack:
 		_try_stagger(attack.stagger_power)
 	return hit.health_damage
@@ -275,6 +279,8 @@ func defense() -> DamageCalc.Defense:
 func apply_crowd_control(category: StringName, duration: float, _source: Node = null) -> float:
 	if state == State.DEAD:
 		return 0.0
+	if data.is_boss and category in [&"stun", &"freeze"]:
+		return 0.0 # bosses are never stunned outright: they only take the hit's poise damage
 	var got := _cc.apply(category, duration, _now(), data.cc_resistance)
 	if got <= 0.0:
 		return 0.0

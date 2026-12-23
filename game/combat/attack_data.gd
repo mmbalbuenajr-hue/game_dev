@@ -46,6 +46,9 @@ enum Source { PRIMARY, SECONDARY }
 ## Crowd control applied on hit (&"stun", &"root"...; empty = none) and its full duration.
 @export var crowd_control: StringName = &""
 @export var cc_duration: float = 0.0
+## Extra poise damage (a fraction: 0.5 = +50%) against a target caught winding up or attacking, so an
+## interrupting attack pays off most against aggressive foes.
+@export var interrupt_poise_bonus: float = 0.0
 ## Status effects applied on hit, with the amount for each (buildup, or stacks for instant ones).
 @export var status_effects: Array[StatusEffectData] = []
 @export var status_amounts: PackedFloat32Array = PackedFloat32Array()

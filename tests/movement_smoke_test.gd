@@ -1242,6 +1242,18 @@ func _combat_checks() -> void:
 		"a dash cancels an attack even in its wind-up")
 	await create_timer(0.5).timeout
 	player._dash_cooldown_left = 0.0
+	# Shift cancels an attack too (a fresh press; clicking while already holding it still attacks).
+	player.stamina = player.max_stamina
+	player.combat_input(&"light", ahead)
+	await create_timer(0.03).timeout
+	var was := player.is_attacking()
+	Input.action_press(&"block")
+	await physics_frame
+	await physics_frame
+	_check(was and not player.is_attacking() and player.is_blocking(), "pressing Shift cancels an attack into the block")
+	Input.action_release(&"block")
+	await create_timer(0.3).timeout
+	await _shield_slam_checks(start, spawner, root_data, shield, sword, ahead)
 
 	# --- block
 	player.stamina = player.max_stamina
@@ -1661,6 +1673,175 @@ func _hold(actions: Array[StringName], seconds: float) -> void:
 	await create_timer(seconds).timeout
 	for a in actions:
 		Input.action_release(a)
+
+
+## Shield Slam, the shield chain's finisher (HHH), against training dummies made from the rootling:
+## Standard (no resistances), Heavy (half stun resistance, tough poise), Reactive (caught winding up)
+## and a Boss (never stunned). Stun, diminishing returns, poise, boss resistance, combo damage,
+## timing, transitions and the hit area's direction.
+func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: MonsterData, shield: ItemData,
+		sword: ItemData, ahead: Vector2) -> void:
+	var slam := load("res://data/attacks/shield_slam.tres") as AttackData
+	var bash := load("res://data/attacks/shield_bash.tres") as AttackData
+	var swipe := load("res://data/attacks/shield_swipe.tres") as AttackData
+	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
+	var wc := player.weapon_class()
+	_check(slam != null and wc.finisher_for("HHH") == slam and slam.finisher_sequence == "HHH"
+		and wc.finisher_for("LLL") == null, "Shield Slam is the HHH finisher (the only finisher made)")
+	_check(slam.source == AttackData.Source.SECONDARY and is_equal_approx(slam.damage_scale, 1.2)
+		and slam.split_for(shield).keys() == [&"blunt"], "1.2x the shield's power, blunt")
+	var secs := player._frames_seconds(StringName("shield_slam_east"), 0, 11) / slam.speed_scale
+	_check(secs >= 0.65 and secs <= 0.85, "the slam takes %.2f s (0.65-0.85)" % secs)
+	_check(player.sprite.sprite_frames.has_animation(&"shield_slam_south_west")
+		and player.sprite.sprite_frames.get_frame_count(&"shield_slam_north") == 12, "drawn in all 8 directions, 12 frames")
+
+	# Training dummies: no element weaknesses or resistances (every type x1), lots of health.
+	var standard := root_data.duplicate() as MonsterData
+	standard.max_health = 999.0
+	standard.multipliers = {}
+	var heavy_d := root_data.duplicate() as MonsterData
+	heavy_d.max_health = 999.0
+	heavy_d.max_poise = root_data.max_poise * 3.0
+	heavy_d.cc_resistance = 0.5
+	heavy_d.multipliers = {}
+	var boss := root_data.duplicate() as MonsterData
+	boss.max_health = 999.0
+	boss.is_boss = true
+	boss.multipliers = {}
+	var from := Vector2(-10, 0)
+	var make := func(d: MonsterData, at: Vector2) -> Monster:
+		var m := spawner.spawn(d, at)
+		m.set_physics_process(false)
+		return m
+
+	# Standard: a full 1 s stun, then the diminishing returns: 0.6, 0.3, immune.
+	var std: Monster = make.call(standard, start + Vector2(220, 0))
+	await process_frame
+	var stuns: Array = []
+	for i in 4:
+		std.receive_hit(DamageCalc.resolve(slam, shield, std.defense()), std.global_position + from)
+		stuns.append(snappedf(std._timer, 0.01) if std.state == Monster.State.STUNNED else 0.0)
+		std.state = Monster.State.IDLE
+		std._timer = 0.0
+		std.poise = std.data.max_poise
+	_check(is_equal_approx(stuns[0], 1.0) and is_equal_approx(stuns[1], 0.6) and is_equal_approx(stuns[2], 0.3)
+		and stuns[3] == 0.0, "Standard dummy: stunned 1 s, then 0.6, 0.3, then immune (%s)" % str(stuns))
+	var slam_hit := DamageCalc.resolve(slam, shield, std.defense())
+	var bash_hit := DamageCalc.resolve(bash, shield, std.defense())
+	var cut_hit := DamageCalc.resolve(cut, sword, std.defense())
+	_check(slam_hit.poise_damage >= 2.0 * bash_hit.poise_damage and slam_hit.poise_damage > cut_hit.poise_damage,
+		"very high poise damage (%.0f vs bash %.0f, heavy cut %.0f)" % [slam_hit.poise_damage, bash_hit.poise_damage, cut_hit.poise_damage])
+	_check(slam_hit.health_damage < cut_hit.health_damage,
+		"but less health damage than the sword (%.1f vs %.1f)" % [slam_hit.health_damage, cut_hit.health_damage])
+	var sweep := load("res://data/attacks/sword_heavy_2.tres") as AttackData
+	var hhh := bash_hit.health_damage + DamageCalc.resolve(swipe, shield, std.defense()).health_damage + slam_hit.health_damage
+	var lll := cut_hit.health_damage * 2.0 + DamageCalc.resolve(sweep, sword, std.defense()).health_damage * sweep.hit_frames.size()
+	_check(hhh < lll, "combo damage on the Standard dummy: HHH %.1f (bash + swipe + slam) < LLL %.1f (sword)" % [hhh, lll])
+	std.take_hit(99999.0, player.global_position)
+
+	# Heavy: stun-resistant (half the stun), its big poise bar still drained hard.
+	var hv: Monster = make.call(heavy_d, start + Vector2(220, 30))
+	await process_frame
+	var poise0 := hv.poise
+	hv.receive_hit(DamageCalc.resolve(slam, shield, hv.defense()), hv.global_position + from)
+	_check(hv.state == Monster.State.STUNNED and is_equal_approx(snappedf(hv._timer, 0.01), 0.5) and hv.poise < poise0,
+		"Heavy dummy (50%% stun resistance): 0.5 s stun, poise %.0f -> %.0f" % [poise0, hv.poise])
+	hv.take_hit(99999.0, player.global_position)
+
+	# Boss: no stun at all, only the poise damage.
+	var bs: Monster = make.call(boss, start + Vector2(220, 60))
+	await process_frame
+	poise0 = bs.poise
+	bs.receive_hit(DamageCalc.resolve(slam, shield, bs.defense()), bs.global_position + from)
+	_check(bs.state != Monster.State.STUNNED and bs.poise < poise0,
+		"Boss: never stunned, takes the poise damage (%.0f -> %.0f)" % [poise0, bs.poise])
+	bs.take_hit(99999.0, player.global_position)
+
+	# Reactive: caught winding up its attack, it is interrupted and loses half again as much poise.
+	var rx: Monster = make.call(standard, start + Vector2(220, 90))
+	await process_frame
+	rx.state = Monster.State.ATTACK
+	poise0 = rx.poise
+	var calm_loss := DamageCalc.resolve(slam, shield, rx.defense()).poise_damage
+	rx.receive_hit(DamageCalc.resolve(slam, shield, rx.defense()), rx.global_position + from)
+	var lost := poise0 - rx.poise if not rx.is_broken() else poise0
+	_check(rx.state in [Monster.State.STUNNED, Monster.State.BROKEN] and (rx.is_broken() or lost > calm_loss * 1.4),
+		"Reactive dummy: its wind-up is interrupted, +50%% poise damage (%.0f vs %.0f)" % [lost, calm_loss])
+	rx.take_hit(99999.0, player.global_position)
+
+	# The hit area: short and wide, in front only.
+	var center := start + Vector2(0, -6)
+	var probes := {"front": Vector2(18, 0), "front_wide": Vector2(9, 15), "behind": Vector2(-16, 0),
+		"too_far": Vector2(34, 0)}
+	var got := {}
+	for key: String in probes:
+		var m: Monster = make.call(standard, center + probes[key])
+		await physics_frame
+		got[key] = m in AttackResolver.targets(get_root().get_tree(), slam, center, Vector2.RIGHT)
+		m.take_hit(99999.0, player.global_position)
+		await process_frame
+	_check(got["front"] and got["front_wide"] and not got["behind"] and not got["too_far"],
+		"short, wide frontal hit area (%s)" % str(got))
+
+	# The live combo: right click x3 plays bash, swipe, then the slam; one hit; combo over after it.
+	player.global_position = start
+	player.reset_physics_interpolation()
+	player.stamina = player.max_stamina
+	await create_timer(0.3).timeout
+	var target: Monster = make.call(standard, start + Vector2(18, -2))
+	await physics_frame
+	var hp0 := target.health
+	var started: Array = []
+	var hits_seen: Array = []
+	var on_start := func(a: AttackData, _s: String) -> void: started.append(a.id)
+	var on_struck := func(n: int) -> void: hits_seen.append([player.current_attack().id if player.current_attack() else &"", n])
+	player.attack_started.connect(on_start)
+	player.struck.connect(on_struck)
+	var facing_locked := true
+	for i in 3:
+		var waited := 0.0
+		while player.is_attacking() and player.sprite.frame < player.current_attack().buffer_from_frame and waited < 2.0:
+			await create_timer(0.02).timeout
+			waited += 0.02
+		player.combat_input(&"heavy", ahead)
+		waited = 0.0
+		while started.size() < i + 1 and waited < 2.0:
+			await create_timer(0.02).timeout
+			waited += 0.02
+	# Mid-slam the aim is locked: the mouse (top-left of the view here) doesn't turn him.
+	while player.is_attacking() and player.current_attack().id == &"shield_slam" and player.sprite.frame < 8:
+		facing_locked = facing_locked and player.facing == &"east"
+		await create_timer(0.02).timeout
+	var waited2 := 0.0
+	while player.is_attacking() and waited2 < 2.0:
+		await create_timer(0.02).timeout
+		waited2 += 0.02
+	await create_timer(0.1).timeout
+	player.attack_started.disconnect(on_start)
+	player.struck.disconnect(on_struck)
+	var slam_hits := hits_seen.filter(func(h: Array) -> bool: return h[0] == &"shield_slam")
+	_check(started == [&"shield_bash", &"shield_swipe", &"shield_slam"], "right click x3: bash, swipe, Shield Slam (%s)" % str(started))
+	_check(slam_hits.size() == 1, "the slam hits once (no duplicate hits: %s)" % str(slam_hits))
+	_check(facing_locked, "his direction is locked while the slam commits")
+	_check(not player.is_attacking() and player.combo_sequence() == "" and player.combat_stance
+		and String(player.sprite.animation).begins_with("combat_idle"),
+		"then the combo resets and he is back on guard (%s)" % player.sprite.animation)
+	_check(target.health < hp0, "the whole HHH combo dealt %.1f damage" % (hp0 - target.health))
+	target.take_hit(99999.0, player.global_position)
+
+	# A dash or Shift still cuts the slam short.
+	player.stamina = player.max_stamina
+	player._dash_cooldown_left = 0.0
+	player.combo.reset()
+	for i in 2:
+		player.combo.advance(&"heavy")
+		player.combo.attack_finished()
+	player.combat_input(&"heavy", ahead)
+	await create_timer(0.03).timeout
+	var slamming := player.is_attacking() and player.current_attack().id == &"shield_slam"
+	_check(slamming and player.dash(Vector2.DOWN) and not player.is_attacking(), "a dash cancels the slam")
+	await create_timer(0.5).timeout
+	player._dash_cooldown_left = 0.0
 
 
 func _release_all() -> void:

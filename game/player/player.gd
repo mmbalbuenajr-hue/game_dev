@@ -197,6 +197,7 @@ var combat_stance: bool = false
 @onready var camera: Camera2D = $Camera2D
 var _cam_follow: Vector2 # where the camera's smooth follow has got to (world)
 var _cam_offset: Vector2 = Vector2.ZERO # whole-pixel trail of the camera behind him
+var _block_held: bool = false # Shift was down last step (a fresh press cancels an attack)
 var _phys_prev: Vector2 # his position at the start of the current physics step (for _place_camera)
 @onready var inventory: Inventory = $Inventory
 @onready var equipment: Equipment = $Equipment
@@ -506,6 +507,11 @@ func _attack_frame(f: int) -> void:
 		_attack_frames_done[f] = true
 		_deliver_attack(_attack_frames_done.size() == 1)
 	for event: StringName in _attack.events.get(f, []):
+		match event:
+			&"dust": # a stamped step: a small dust burst at his feet
+				_kick_dust(9, 0.55)
+			&"impact_burst": # concentrated shards where the shield meets the target
+				_impact_burst(global_position + Vector2(0, -7) + _attack_aim * 15.0, _attack_aim)
 		attack_event.emit(event, _attack)
 	if _attack.move_distance > 0.0 and f == _attack.move_frames.x and f > 0:
 		_start_lunge()
@@ -770,6 +776,9 @@ func _update_combat_timers(delta: float) -> void:
 		if _hitstop_left <= 0.0:
 			sprite.speed_scale = _attack.speed_scale if _attack else 1.0
 	var want_block := combat_stance and Input.is_action_pressed(&"block")
+	if want_block and not _block_held and _attack:
+		cancel_attack() # pressing Shift cuts an attack short, like a dash (clicking while holding it still attacks)
+	_block_held = want_block
 	if want_block != _blocking:
 		_set_blocking(want_block)
 
@@ -1388,6 +1397,38 @@ func _layer_sprites() -> Array[AnimatedSprite2D]:
 
 
 ## A puff of dust at his feet (sprint steps, dash take-off).
+## A tight, fast spray of bright chips and sparks along `dir` (a heavy shield impact).
+func _impact_burst(at: Vector2, dir: Vector2) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	for i in 2: # warm sparks, then pale wood / steel chips
+		var p := CPUParticles2D.new()
+		p.z_index = 2
+		p.one_shot = true
+		p.explosiveness = 1.0
+		p.amount = 10 if i == 0 else 7
+		p.lifetime = 0.28 if i == 0 else 0.4
+		p.direction = dir
+		p.spread = 28.0 if i == 0 else 45.0
+		p.initial_velocity_min = 70.0 if i == 0 else 40.0
+		p.initial_velocity_max = 130.0 if i == 0 else 80.0
+		p.damping_min = 220.0
+		p.damping_max = 320.0
+		p.gravity = Vector2(0, 160.0 if i == 1 else 0.0)
+		p.scale_amount_min = 1.0
+		p.scale_amount_max = 2.0 if i == 1 else 1.0
+		p.color = Color(1.0, 0.86, 0.5) if i == 0 else Color(0.82, 0.78, 0.7)
+		var fade := Gradient.new()
+		fade.set_color(0, p.color)
+		fade.set_color(1, Color(p.color, 0.0))
+		p.color_ramp = fade
+		p.finished.connect(p.queue_free)
+		parent.add_child(p)
+		p.global_position = at
+		p.emitting = true
+
+
 func _kick_dust(amount: int, lifetime: float) -> void:
 	var parent := get_parent()
 	if parent == null:

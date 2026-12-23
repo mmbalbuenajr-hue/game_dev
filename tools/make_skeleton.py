@@ -168,7 +168,7 @@ def main() -> None:
 
 TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "weapon_draw"]
 ## Combat clips where the shield moves (per-frame hands) but the sword only rests raised (no "held").
-PLAIN_ANIMS = ["shield_bash", "shield_swipe", "block_raise", "hit_react"]
+PLAIN_ANIMS = ["shield_bash", "shield_swipe", "shield_slam", "block_raise", "hit_react"]
 ## The knight's guard clips (combat stance): projected like the tool clips from the hand positions they
 ## were made with (tool_poses.json), but nothing swings, so no "held" angles (the sword rests raised).
 ## Their first frame is the guard, not the rotation's rest pose, so patch tracking can't start them.

@@ -281,5 +281,24 @@
       {"pelvis": [0, -0.005, -0.056], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.064, 0], "left_foot": [-0.06, 0.09, 0.03], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
       {"pelvis": [0, -0.005, -0.05], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.076, 0], "left_foot": [-0.06, 0.12, 0.012], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]}
     ]
+  },
+  "shield_slam": {
+    "group": "ce2be126-8ea8-4795-8d8c-2fb67eea0415",
+    "action_description": "forceful forward body slam, bare empty hands",
+    "note": "Shield Slam, the shield chain's finisher (HHH): shield pulled in, knees bent with the weight back (held), a step, the shield arm driven out with the shoulder turned in, impact held, follow-through, back to guard; impact frame 6 (index 5). The sword rests raised (no tool angles).",
+    "frames": [
+      {"pelvis": [0, -0.005, -0.0425], "hips": -10, "chest": -6, "lean": [1.5, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.1875, 0.045, 0.1075], "left_hand": [-0.12, 0.105, 0.1675], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.012, -0.046], "hips": 0, "chest": 8, "lean": [-2, 0], "head": [-4, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.1875, 0.045, 0.1075], "left_hand": [-0.11, 0.03, 0.15], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.03, -0.07], "hips": 8, "chest": 16, "lean": [-7, 0], "head": [-2, -2], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.19, 0.0, 0.105], "left_hand": [-0.15, -0.02, 0.14], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.035, -0.075], "hips": 10, "chest": 18, "lean": [-8, 0], "head": [-2, -2], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.19, -0.01, 0.105], "left_hand": [-0.16, -0.03, 0.135], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.02, -0.07], "hips": -6, "chest": -2, "lean": [6, 0], "head": [-6, 2], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.17, 0], "right_hand": [0.19, -0.03, 0.11], "left_hand": [-0.11, 0.13, 0.15], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.06, -0.08], "hips": -20, "chest": -20, "lean": [18, 0], "head": [-8, 6], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.23, 0], "right_hand": [0.2, -0.06, 0.115], "left_hand": [-0.03, 0.33, 0.15], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.062, -0.082], "hips": -20, "chest": -20, "lean": [18, 0], "head": [-8, 6], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.23, 0], "right_hand": [0.2, -0.06, 0.115], "left_hand": [-0.035, 0.325, 0.148], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.058, -0.078], "hips": -19, "chest": -20, "lean": [16, 0], "head": [-8, 5], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.23, 0], "right_hand": [0.2, -0.05, 0.115], "left_hand": [-0.045, 0.31, 0.15], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.045, -0.066], "hips": -17, "chest": -18, "lean": [12, 0], "head": [-8, 4], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.2, 0], "right_hand": [0.195, -0.02, 0.112], "left_hand": [-0.07, 0.25, 0.155], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.025, -0.055], "hips": -14, "chest": -13, "lean": [8, 0], "head": [-8, 2], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.15, 0], "right_hand": [0.19, 0.01, 0.11], "left_hand": [-0.09, 0.19, 0.16], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.008, -0.046], "hips": -12, "chest": -9, "lean": [4, 0], "head": [-8, 1], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.11, 0], "right_hand": [0.188, 0.035, 0.108], "left_hand": [-0.11, 0.13, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.0425], "hips": -10, "chest": -6, "lean": [1.5, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.1875, 0.045, 0.1075], "left_hand": [-0.12, 0.105, 0.1675], "left_elbow": [-0.3, 0, -1]}
+    ]
   }
 }

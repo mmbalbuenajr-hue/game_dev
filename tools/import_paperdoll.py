@@ -72,7 +72,7 @@ KNIGHT_LAYERS = {"chest": "knight_chest", "legs": "knight_legs"}
 KNIGHT_CLIP_SHEETS = {"shield": ["shield_bash", "shield_swipe"], "heavy": ["sword_heavy_1", "sword_heavy_2"],
                       "block": ["block_raise", "block_hold"], "steps": ["combat_walk_back", "combat_strafe_left"],
                       "drawstrafe": ["weapon_draw", "combat_strafe_right"], "react": ["hit_react"],
-                      "blockwalk": ["block_walk"]}
+                      "blockwalk": ["block_walk"], "slam": ["shield_slam"]}
 MOVE_ANIMS = ["sprint", "dash"]  # rows 0-7 and 8-15 of move_*.png
 TOOL_ANIMS = ["tool_chop", "tool_dig"]  # 48px skeleton clips, rows 0-7 and 8-15 of tools_*.png
 LAYERS = ["chest", "feet", "head"]

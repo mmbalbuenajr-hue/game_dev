@@ -321,7 +321,9 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		# (south, south-east, south-west, and west, where that arm is the near one), and is behind him
 		# only when he faces away (north-ish) or side-on east (that arm on the far side).
 		# With the shield raised (block clips) it is out in front of him, so side-on east shows it too.
-		var raised := String(_body.animation).begins_with("block")
+		# Raised (block clips) or driven out in a shield attack, it is out in front of him.
+		var anim_name := String(_body.animation)
+		var raised := anim_name.begins_with("block") or anim_name.begins_with("shield_")
 		# Facing the camera the shield sits off to his left (screen right) so it doesn't hide his face.
 		sprite.transform.origin += OFF_HAND_NUDGE.get(facing, Vector2.ZERO)
 		_set_behind(sprite, facing in OFF_HAND_BEHIND and not (raised and facing == &"east"))

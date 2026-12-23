@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/attacks/sword_heavy_1.tres" id="3_64c0j"]
 [ext_resource type="Resource" path="res://data/attacks/sword_heavy_2.tres" id="4_84rgo"]
 [ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="5_0ayhk"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam.tres" id="5_woclw"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -14,8 +15,7 @@ chains = {
 &"heavy": [ExtResource("1_pg6sl"), ExtResource("2_woclw"), ExtResource("1_pg6sl")],
 &"light": [ExtResource("3_64c0j"), ExtResource("4_84rgo"), ExtResource("3_64c0j")]
 }
+finishers = {
+"HHH": ExtResource("5_woclw")
+}
 reserved_sequences = PackedStringArray("LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH")
-block_move_scale = 0.3
-combat_speed_forward = 0.6
-combat_speed_strafe = 0.6
-combat_speed_back = 0.6

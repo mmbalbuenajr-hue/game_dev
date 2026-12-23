@@ -33,6 +33,7 @@ const ANIMS := [
 	["combat_strafe_right", 10.0, true],
 	["shield_bash", 14.0, false], # light attack 1 (left click): shield punched forward
 	["shield_swipe", 14.0, false], # light attack 2: shield swept across
+	["shield_slam", 14.0, false], # the shield chain's finisher (HHH): wind-up, step and a full-body slam
 	["sword_heavy_1", 14.0, false], # heavy attack 1 (right click): diagonal cut
 	["sword_heavy_2", 14.0, false], # heavy attack 2: horizontal sweep
 	["block_raise", 18.0, false], # Shift in combat stance: shield up...
@@ -46,6 +47,8 @@ const ANIMS := [
 const FRAME_TIMING := {
 	"shield_bash": [1.0, 1.3, 1.6, 0.6, 0.8, 1.8, 1.0, 1.0, 0.9, 0.9],
 	"shield_swipe": [1.0, 1.3, 1.5, 0.6, 0.8, 1.7, 1.0, 1.0, 0.9, 0.9],
+	# guard, pull in, crouch back, held wind-up, step, SLAM (held), hold, hold, follow-through, recover x3
+	"shield_slam": [1.0, 1.2, 1.4, 1.7, 0.6, 1.8, 1.1, 1.0, 1.0, 0.9, 0.9, 0.9],
 	"sword_heavy_1": [1.0, 1.2, 1.6, 2.0, 0.6, 0.8, 1.8, 1.2, 1.0, 1.0, 0.9, 0.9],
 	"sword_heavy_2": [1.0, 1.2, 1.6, 1.9, 0.6, 0.8, 1.6, 1.2, 1.0, 1.0, 0.9, 0.9],
 	"weapon_draw": [1.0, 1.2, 1.0, 0.8, 0.8, 1.0, 1.0, 1.2],
@@ -329,13 +332,26 @@ const ATTACKS := [
 		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0,
 		"buffer_from_frame": 3, "cancel_from_frame": 9, "hitstop": 0.06, "camera_shake": 1.5, "effect": &"sword_sweep",
 		"sound": &"skill_slash", "status": [["bleeding", 25.0]], "events": {5: [&"impact"], 6: [&"impact"]}},
+	# Finisher of the shield chain (right click x3, "HHH"): built for interrupting and breaking poise,
+	# not for damage (1.2x the shield's power, below the sword's hits). A 1 s stun, cut by the crowd-
+	# control diminishing returns (stun 100 / 60 / 30% then immune) and by stun resistance; bosses only
+	# take the poise damage. Half again as much poise damage on a foe caught winding up or attacking.
+	{"id": "shield_slam", "display_name": "Shield Slam", "input": &"heavy", "source": AttackData.Source.SECONDARY,
+		"animation": &"shield_slam", "speed_scale": ATTACK_SPEED, "finisher_sequence": "HHH",
+		"damage_scale": 1.2, "damage_split": {&"blunt": 1.0}, "poise_damage": 34.0, "interrupt_poise_bonus": 0.5,
+		"stagger_power": 2.6, "knockback": 170.0, "crowd_control": &"stun", "cc_duration": 1.0,
+		"hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 21.0, "arc_degrees": 70.0, "max_targets": 0,
+		"move_distance": 9.0, "move_frames": Vector2i(4, 5), "stamina_cost": 12.0, "buffer_from_frame": 7,
+		"cancel_from_frame": 10, "hitstop": 0.11, "camera_shake": 1.6, "effect": &"shield_impact",
+		"sound": &"shield_slam", "events": {3: [&"windup_peak"], 5: [&"impact", &"impact_burst", &"dust"]}},
 ]
 ## Weapon classes: chains per input by combo position (the last position is the finisher slot),
 ## the finisher sequences reserved for later, and the block. Bow and Dagger: later.
 const WEAPON_CLASSES := [
 	{"id": "sword_shield", "display_name": "Sword & Shield",
 		"chains": {&"light": ["sword_heavy_1", "sword_heavy_2", "sword_heavy_1"], &"heavy": ["shield_bash", "shield_swipe", "shield_bash"]},
-		"reserved": ["LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH"], "items": ["knight_sword"]},
+		"reserved": ["LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH"], "items": ["knight_sword"],
+		"finishers": {"HHH": "shield_slam"}},
 ]
 ## Potions beside the orbs (data/potions/<id>.tres, made once; designer edits kept): restore `amount`
 ## over `seconds`, `max_charges` drinks, refilled by resting at the bonfire. Flask art:
@@ -432,7 +448,7 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
 	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
-	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2}
+	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -868,6 +884,15 @@ func _build_combat() -> void:
 			wc.chains = chains
 			wc.reserved_sequences = PackedStringArray(k["reserved"])
 			_save(wc, path)
+		# Finishers are added to the class when made (one already in the file is left as the designer set it).
+		var existing := load(path) as WeaponClass
+		var added := false
+		for seq: String in k.get("finishers", {}):
+			if not existing.finishers.has(seq):
+				existing.finishers[seq] = load(ATTACK_DIR + String(k["finishers"][seq]) + ".tres")
+				added = true
+		if added:
+			_save(existing, path)
 		for item_id: String in k["items"]:
 			var item := load(ITEM_DIR + item_id + ".tres") as ItemData
 			if item and item.weapon_class == null:

@@ -14,7 +14,7 @@ The rules every weapon class shares (Sword & Shield now; Bow and Dagger later). 
 | Normal | Left click | Use the selected tool, or draw the sword and swing it |
 | Combat | Left click | Sword attack (input `light`, letter L) |
 | Combat | Right click | Shield attack (input `heavy`, letter H) |
-| Combat | Shift (hold) | Block with the shield: he keeps turning to the aim (the shield with him) and can still move at 30% speed, with a shield-up walk. There's no sprint in combat |
+| Combat | Shift (hold) | Block with the shield: he keeps turning to the aim (the shield with him) and can still move at 30% speed, with a shield-up walk. Pressing it cancels an attack (clicking while holding it still attacks). There's no sprint in combat |
 | Combat | Space | Directional dash, 4 s cooldown (cancels the block, and any attack at any point, wind-up included) |
 | Combat | R | Back to normal stance (weapon_draw reversed) |
 | Both | Mouse | Aim. The aiming mark at his feet shows it; on guard he faces it |
@@ -127,13 +127,26 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
 | L | 3 | Heavy Cut (until the finisher is made) |
 | H (right click) | 1 | Shield Bash |
 | H | 2 | Shield Swipe |
-| H | 3 | Shield Bash (until the finisher is made) |
+| H | 3 | **Shield Slam** (the HHH finisher) |
 
 - **Shield Bash**: shield 4 blunt; poise 14, stagger 1.5; 6 px lunge.
 - **Shield Swipe**: × 0.9 blunt; poise 10; 85° arc; applies 1 stack of Armor Break (−3 armor, up to
   3 stacks).
 - **Heavy Cut**: × 1.4 slash; poise 16; 30% penetration; stagger 1.8; 40 bleed buildup; 8 px lunge.
 - **Heavy Sweep**: multi-hit on 2 frames, × 0.7 each; 115° arc; 25 bleed buildup each.
+- **Shield Slam** (finisher HHH, `data/attacks/shield_slam.tres`, clip `shield_slam`, 12 frames, about
+  0.7 s): shield pulled in, knees bent with the weight back, a step and a full-body slam, the impact held,
+  follow-through, back to guard. Built for interrupting and breaking poise, not for damage:
+  - × 1.2 of the shield's power, blunt (below every sword hit);
+  - poise 34, +50% against a foe caught winding up or attacking (`interrupt_poise_bonus`);
+    stagger 2.6 (beats the rootling's interrupt resistance);
+  - a 1 s stun through the crowd-control rules: 1 / 0.6 / 0.3 s, then 6 s immune, so repeated slams
+    never lock a foe; `cc_resistance` shortens it (the Heavy training dummy, 50%: 0.5 s);
+  - bosses (`MonsterData.is_boss`) are never stunned or frozen: they take only the poise damage;
+  - short, wide hit area in front (21 px, 70° each side), hits once on frame 6; a 9 px step;
+  - knockback 170; hitstop 0.11 s; camera shake 1.6; `shield_impact` strip, a tight spray of sparks and
+    chips (`impact_burst` event), a dust burst at his feet (`dust` event), the `shield_slam` sound.
+  - The aim is locked while it plays; Shift or Space cancel it; after it the combo starts over.
 - **Block**:
   - stops 80% of a hit inside 70° of his facing;
   - costs 1.5 stamina per point of damage blocked;
@@ -142,7 +155,8 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
   (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`
   under its sequence, the chain's standard third attack plays and `Player.finisher_started(sequence,
-  null)` is emitted. Finishers have no cooldowns.
+  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Shield Slam.
+- **Cancels**: Space (dash) and a fresh Shift press (block) cut any attack short, wind-up included.
 - **Input buffer**: from an attack's `buffer_from_frame` the next input is remembered (earlier presses are ignored, so mashing does nothing). From
   `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on
   if the next input comes within `combo_grace` (0.35 s) after an attack.

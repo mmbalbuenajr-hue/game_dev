@@ -130,6 +130,7 @@ description PixelLab drew one (those frames were regenerated).
 | weapon_draw | 8 | aa38fb64-ff0f-4595-b063-9e21c12d5798 |
 | hit_react | 6 | a980d11a-2267-4120-80ca-b4560764fe9d |
 | block_walk | 8 | 792bc60a-1bea-4e14-bba4-2e49c1c5ba93 (shield-up shuffle; sheet `blockwalk`) |
+| shield_slam | 12 | ce2be126-8ea8-4795-8d8c-2fb67eea0415 (the HHH finisher; sheet `slam`; 24 to generate, 55 to dress) |
 
 All three knight items dressed on each (42-55 generations a clip). Captures in `source/knight/`:
 `bare_<sheet>.png` from `character:<id>:<dir>:<group or name>` refs and `<state>_<sheet>.png` GIF joins
@@ -138,5 +139,5 @@ drawstrafe (weapon_draw + strafe_right) and react. `import_paperdoll.py` (`impor
 the figure (`keep_figure`: PixelLab sometimes draws a loose swoosh streak beside a swing).
 `make_skeleton.py`: the sword clips and the draw are projected with held sword angles (TOOL_ANIMS); the
 shield clips, block_raise and hit_react per frame without them (PLAIN_ANIMS); block_hold, walk_back and
-the strafes with one guard grip per direction (GUARD_ANIMS). Finisher clips and Bow / Dagger clips are
+the strafes with one guard grip per direction (GUARD_ANIMS); shield_slam is a PLAIN_ANIMS clip. Other finisher clips and Bow / Dagger clips are
 not made yet (docs/combat.md).
