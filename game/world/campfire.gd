@@ -5,12 +5,13 @@ extends Node2D
 ## It has `fuel_slots` (6) fuel slots, filled with any item whose `burn_seconds` > 0: charcoal (240
 ## game s, half a day) or logs (80 s: they go three times as fast). The first slot burns; when it is
 ## spent the next one catches. On game time (T speeds it up). It starts with `start_charcoal` charcoal.
-## Clicking the fire or F beside it opens the fire's panel (FirePanel in the HUD: its slots, buttons to
-## add charcoal or a log, and items dragged from the hotbar or bag); a gauge of six pips above it (dark
-## orange charcoal, brown logs, the burning one part full) shows the fuel while he is near. While the
-## last piece burns its light dims. With nothing left it goes out: the flames, light and sparks go, a
-## cold burnt-out fire (bonfire_out.png) is left with a thin wisp of smoke, and it is no longer a rest
-## point (no potion refills there) until new fuel relights it. Signals fuel_changed, went_out, relit.
+## The fire itself shows its fuel: `strength()` (0..1, pieces left out of six) picks one of four flame
+## sizes (`FLAMES`: small flames on the last piece, full ones with five or six) and scales the light's
+## brightness and reach and the sparks. Exact fuel is only shown in its panel (FirePanel in the HUD),
+## opened by clicking the fire or F beside it. With nothing left it goes out: the flames, light and
+## sparks go, a cold burnt-out fire (bonfire_out.png) is left with a thin wisp of smoke, and it is no
+## longer a rest point (no potion refills there) until new fuel relights it. Signals fuel_changed,
+## went_out, relit.
 ##
 ## Charcoal comes from the charcoal kiln at the camp (CharcoalKiln), logs from felled trees.
 
@@ -18,10 +19,11 @@ signal fuel_changed
 signal went_out
 signal relit
 
-const FONT := preload("res://assets/fonts/silkscreen.woff2")
 const OUT_TEXTURE := "res://assets/art/environment/camp/bonfire_out.png"
 const CHARCOAL := "res://data/items/charcoal.tres"
 const LOGS := "res://data/items/logs.tres"
+## Flame animations on the Fire sprite, weakest first: [animation, up to how many pieces, sparks].
+const FLAMES: Array[Array] = [[&"low_1", 1.0, 2], [&"low_2", 2.5, 4], [&"low_3", 4.0, 7], [&"default", 99.0, 10]]
 
 @export var day_energy: float = 0.35
 @export var night_energy: float = 1.15
@@ -43,10 +45,9 @@ var _base_scale: float = 1.0
 var _player: Node2D
 var _near := false
 var _hint: Node2D
-var _hint_left := 0.0
-var _flash := ""
-var _flash_left := 0.0
 var _out: Sprite2D
+var _stage := -1
+var _glow := 1.0 ## strength(), eased, for the light
 
 @onready var light: PointLight2D = $Light
 
@@ -98,6 +99,40 @@ func burning_fraction() -> float:
 	return clampf(burn_left / maxf(fuel[0].burn_seconds, 0.01), 0.0, 1.0)
 
 
+## Pieces of fuel left, the burning one counted by what's left of it (0..fuel_slots).
+func pieces() -> float:
+	return maxf(fuel.size() - 1, 0.0) + burning_fraction()
+
+
+## How strongly it burns, 0 (out) .. 1 (full of fuel).
+func strength() -> float:
+	return clampf(pieces() / maxf(fuel_slots, 1), 0.0, 1.0)
+
+
+## Flame size: -1 out, 0 the smallest .. 3 full.
+func flame_stage() -> int:
+	if not is_lit():
+		return -1
+	for i in FLAMES.size():
+		if pieces() <= float(FLAMES[i][1]):
+			return i
+	return FLAMES.size() - 1
+
+
+func _update_flames() -> void:
+	var stage := flame_stage()
+	if stage == _stage:
+		return
+	_stage = stage
+	if stage < 0:
+		return
+	var flames := $Fire as AnimatedSprite2D
+	var frame := flames.frame
+	flames.play(FLAMES[stage][0])
+	flames.frame = frame
+	(get_node(^"Sparks") as CPUParticles2D).amount = int(FLAMES[stage][2])
+
+
 ## Puts up to `count` of a fuel item on the fire (relighting it if it was out). Returns how many went on.
 func add_fuel(item: ItemData, count: int = 1) -> int:
 	if not is_fuel(item):
@@ -113,7 +148,6 @@ func add_fuel(item: ItemData, count: int = 1) -> int:
 		_show_lit(true)
 		relit.emit()
 	fuel_changed.emit()
-	_hint.queue_redraw()
 	return n
 
 
@@ -124,7 +158,6 @@ func take_fuel(slot: int) -> ItemData:
 	var item: ItemData = fuel[slot]
 	fuel.remove_at(slot)
 	fuel_changed.emit()
-	_hint.queue_redraw()
 	return item
 
 
@@ -141,7 +174,6 @@ func burn(seconds: float) -> void:
 			burn_left += fuel[0].burn_seconds
 	if changed:
 		fuel_changed.emit()
-		_hint.queue_redraw()
 	if fuel.is_empty():
 		burn_left = 0.0
 		_show_lit(false)
@@ -157,12 +189,12 @@ func _show_lit(on: bool) -> void:
 	_out.visible = not on
 
 
-## F beside it: opens its panel.
+## F beside it: opens its panel (or closes it again).
 func interact(_at: Vector2) -> bool:
 	var p := _find_player()
 	if p == null or p.global_position.distance_to(global_position) > reach:
 		return false
-	return open_panel()
+	return open_panel(true)
 
 
 ## A left click on the fire (the player asks group clickable before swinging): opens its panel.
@@ -170,17 +202,19 @@ func click_at(world: Vector2) -> bool:
 	if not Rect2(global_position + Vector2(-17, -30), Vector2(34, 34)).has_point(world):
 		return false
 	var p := _find_player()
-	if p and p.global_position.distance_to(global_position) > click_reach:
-		_say("TOO FAR")
-		return true
+	if p == null or p.global_position.distance_to(global_position) > click_reach:
+		return false
 	return open_panel()
 
 
-func open_panel() -> bool:
-	var panel := get_tree().get_first_node_in_group(&"fire_panel")
+func open_panel(toggle: bool = false) -> bool:
+	var panel := get_tree().get_first_node_in_group(&"fire_panel") as StationPanel
 	if panel == null:
 		return false
-	panel.call(&"open", self)
+	if toggle and panel.is_open_for(self):
+		panel.close()
+	else:
+		panel.open_at(self)
 	return true
 
 
@@ -192,12 +226,6 @@ func _find_player() -> Node2D:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	return _player
-
-
-func _say(text: String) -> void:
-	_flash = text
-	_flash_left = 1.6
-	_hint.queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -212,47 +240,19 @@ func _process(delta: float) -> void:
 		_t += delta
 		var flicker := 1.0 + 0.08 * sin(_t * 9.3) + 0.05 * sin(_t * 23.1 + 1.7) + 0.04 * sin(_t * 4.1)
 		var dark: float = clock.call(&"darkness") if clock else 0.0
-		var last := burning_fraction() if fuel.size() == 1 else 1.0 # the last piece: the light dims
-		light.energy = lerpf(day_energy, night_energy, dark) * flicker * lerpf(0.55, 1.0, last)
-		light.texture_scale = _base_scale * (1.0 + 0.03 * sin(_t * 6.7)) * lerpf(0.8, 1.0, last)
+		_glow = lerpf(_glow, strength(), 1.0 - exp(-3.0 * delta))
+		light.energy = lerpf(day_energy, night_energy, dark) * flicker * lerpf(0.35, 1.0, _glow)
+		light.texture_scale = _base_scale * (1.0 + 0.03 * sin(_t * 6.7)) * lerpf(0.5, 1.0, _glow)
+	_update_flames()
 	var p := _find_player()
-	var near := p != null and p.global_position.distance_to(global_position) <= reach + 16.0
-	if _flash_left > 0.0:
-		_flash_left -= delta
-		if _flash_left <= 0.0:
-			_hint.queue_redraw()
-	_hint_left -= delta
-	if near != _near or (near and _hint_left <= 0.0):
+	var near := p != null and p.global_position.distance_to(global_position) <= reach \
+		and not StationPanel.open_on(self)
+	if near != _near:
 		_near = near
-		_hint_left = 0.5
 		_hint.queue_redraw()
 
 
-## The pip colour for a fuel item: dark orange for charcoal, brown-orange for logs.
-static func pip_color(item: ItemData) -> Color:
-	return Color("e8792a") if item.id == &"charcoal" else Color("a0612e")
-
-
+## Only the F key while he's in reach.
 func _draw_hint() -> void:
-	if not _near and _flash_left <= 0.0:
-		return
-	var y := -40.0
 	if _near:
-		var x0 := -float(fuel_slots * 6 - 1) / 2.0
-		_hint.draw_rect(Rect2(Vector2(x0 - 2, y - 2), Vector2(fuel_slots * 6 + 3, 9)), Color(0.05, 0.06, 0.08, 0.75))
-		for i in fuel_slots:
-			var r := Rect2(Vector2(roundf(x0 + i * 6), y), Vector2(5, 5))
-			_hint.draw_rect(r, Color(0.16, 0.13, 0.11))
-			if i < fuel.size():
-				var f := burning_fraction() if i == 0 else 1.0
-				_hint.draw_rect(Rect2(r.position, Vector2(maxf(1.0, roundf(5.0 * f)), 5)), pip_color(fuel[i]))
-		y -= 6.0
-	var text := _flash if _flash_left > 0.0 else ""
-	if text == "" and _near:
-		text = "F  FUEL" if is_lit() else "THE FIRE IS OUT  F  FUEL"
-	if text == "":
-		return
-	var w := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	var at := Vector2(-w / 2.0, y).floor()
-	_hint.draw_rect(Rect2(at + Vector2(-3, -8), Vector2(w + 6, 11)), Color(0.05, 0.06, 0.08, 0.75))
-	_hint.draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("e8dcc0"))
+		WorldHint.draw_key(_hint, Vector2(0, -34))

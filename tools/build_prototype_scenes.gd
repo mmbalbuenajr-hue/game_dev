@@ -2360,6 +2360,17 @@ func _build_bonfire() -> Node2D:
 		at.atlas = sheet
 		at.region = Rect2(i * 32, 0, 32, 32)
 		frames.add_frame(&"default", at)
+	# with little fuel: smaller flames (bonfire_low.png, weakest row first; Campfire.FLAMES)
+	var low := load(CAMP_ART + "bonfire_low.png") as Texture2D
+	for row in 3:
+		var anim := StringName("low_%d" % (row + 1))
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim, 10.0)
+		for i in 8:
+			var at := AtlasTexture.new()
+			at.atlas = low
+			at.region = Rect2(i * 32, row * 32, 32, 32)
+			frames.add_frame(anim, at)
 	var fire := AnimatedSprite2D.new()
 	fire.name = "Fire"
 	fire.sprite_frames = frames
@@ -2826,12 +2837,13 @@ func _build_hud() -> CanvasLayer:
 	crafting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	(crafting.get("recipes") as Array).assign(_recipes())
 	layer.add_child(crafting)
-	# The bonfire's fuel panel (click the fire or F beside it), above the hotbar; doesn't pause.
-	var fire_panel := Control.new()
-	fire_panel.name = "FirePanel"
-	fire_panel.theme = theme
-	fire_panel.set_script(load("res://game/ui/fire_panel.gd"))
-	layer.add_child(fire_panel)
+	# Station panels that float over the bonfire and the charcoal kiln (click them or F); don't pause.
+	for station: Array in [["FirePanel", "fire_panel"], ["KilnPanel", "kiln_panel"]]:
+		var station_panel := Control.new()
+		station_panel.name = station[0]
+		station_panel.theme = theme
+		station_panel.set_script(load("res://game/ui/%s.gd" % station[1]))
+		layer.add_child(station_panel)
 	# Settings screen (Esc), over everything; pauses the game while open.
 	var settings := Control.new()
 	settings.name = "SettingsMenu"

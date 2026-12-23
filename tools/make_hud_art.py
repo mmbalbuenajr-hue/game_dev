@@ -6,6 +6,8 @@
 - orb_empty.png   the dark inside of an empty orb
 - orb_health.png / orb_stamina.png   the liquid (a full disc; the game shows the part below the level)
 - orb_glass.png   highlight and shading of the glass (drawn over the liquid)
+- station_panel.png / station_tab.png   plate and title tab of the kiln / bonfire panels (stretched)
+- station_arrow.png / station_arrow_full.png   what goes in -> what comes out, empty and glowing
 
 Original drawings in the game's dark gothic mood (lit from the top-left).
 Run: python3 tools/make_hud_art.py
@@ -209,6 +211,73 @@ def orb_glass() -> Image.Image:
     return img
 
 
+def station_panel() -> Image.Image:
+    """The body of the kiln / bonfire panels, stretched from its 8 px corners: an iron plate like the
+    bottom bar's with a thin brass edge and a rivet in each corner."""
+    n = 32
+    img = Image.new("RGBA", (n, n), BLACK)
+    px = img.load()
+    for y in range(1, n - 1):
+        for x in range(1, n - 1):
+            d = min(x, y, n - 1 - x, n - 1 - y)
+            tl = x + y < n - 1
+            if d == 1:
+                px[x, y] = BRASS[3] if tl else BRASS[1]
+            elif d == 2:
+                px[x, y] = BLACK
+            elif d == 3:
+                px[x, y] = IRON[3] if tl else IRON[0]
+            else:
+                px[x, y] = IRON[1]
+    for x, y in ((0, 0), (n - 1, 0), (0, n - 1), (n - 1, n - 1)):
+        px[x, y] = (0, 0, 0, 0)
+    for x, y in ((5, 5), (n - 7, 5), (5, n - 7), (n - 7, n - 7)):
+        px[x, y] = BRASS[4]
+        px[x + 1, y] = px[x, y + 1] = BRASS[2]
+        px[x + 1, y + 1] = BRASS[0]
+    return img
+
+
+def station_tab() -> Image.Image:
+    """The title tab on top of the panel (6 px corners), open at the bottom so it joins the plate."""
+    w, h = 24, 16
+    img = Image.new("RGBA", (w, h), BLACK)
+    px = img.load()
+    for y in range(1, h):
+        for x in range(1, w - 1):
+            d = min(x, y, w - 1 - x)
+            left = x < w - 1 - x
+            if d == 1:
+                px[x, y] = BRASS[3] if (left or y == 1) else BRASS[1]
+            elif d == 2:
+                px[x, y] = BLACK
+            elif d == 3:
+                px[x, y] = IRON[3] if (left or y == 3) else IRON[0]
+            else:
+                px[x, y] = IRON[1]
+    px[0, 0] = px[w - 1, 0] = (0, 0, 0, 0)
+    return img
+
+
+def station_arrow(full: bool) -> Image.Image:
+    """The arrow from what goes in to what comes out: a dark recess, and the glowing fill."""
+    rows = ["....#.....", "....##....", "....###...", "########..", "#########.", "#########.", "########..",
+            "....###...", "....##....", "....#....."]
+    img = Image.new("RGBA", (12, 12), (0, 0, 0, 0))
+    px = img.load()
+    on = {(x + 1, y + 1) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch == "#"}
+    for y in range(12):
+        for x in range(12):
+            if (x, y) in on:
+                if full:
+                    px[x, y] = c("f6b347") if (x, y - 1) not in on else c("e8792a") if (x, y + 1) in on else c("c4461b")
+                else:
+                    px[x, y] = RECESS[0] if (x, y - 1) not in on else RECESS[1]
+            elif not full and any((x + dx, y + dy) in on for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[x, y] = BLACK if (x, y + 1) in on else IRON[3]
+    return img
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     bar().save(OUT / "bar.png")
@@ -219,6 +288,10 @@ def main() -> None:
     disc(LIQUIDS["health"], True).save(OUT / "orb_health.png")
     disc(LIQUIDS["stamina"], True).save(OUT / "orb_stamina.png")
     orb_glass().save(OUT / "orb_glass.png")
+    station_panel().save(OUT / "station_panel.png")
+    station_tab().save(OUT / "station_tab.png")
+    station_arrow(False).save(OUT / "station_arrow.png")
+    station_arrow(True).save(OUT / "station_arrow_full.png")
     print("hud art ->", OUT, "bar", BAR_W, "x", BAR_H)
 
 

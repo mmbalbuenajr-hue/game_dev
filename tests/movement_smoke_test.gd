@@ -1998,15 +1998,32 @@ func _charcoal_checks() -> void:
 	player.global_position = kiln.global_position + Vector2(-26, 6)
 	player.reset_physics_interpolation()
 	await physics_frame
-	_check(kiln.interact(Vector2.ZERO) and kiln.logs == 7 and inv.count_of(logs) == 0 and kiln.is_burning(),
-		"F at the kiln loads his logs and it starts burning (%d logs)" % kiln.logs)
+	var kiln_panel := get_first_node_in_group(&"kiln_panel") as KilnPanel
+	_check(kiln.interact(Vector2.ZERO) and kiln_panel.visible and kiln.logs == 0 and inv.count_of(logs) == 7,
+		"F at the kiln only opens its panel")
+	_check(kiln.interact(Vector2.ZERO) and not kiln_panel.visible, "F again closes it")
+	_check(player.click_world(kiln.global_position + Vector2(0, -20)) and kiln_panel.visible, "clicking the kiln opens it too")
+	kiln_panel._clicked(kiln_panel.product_rect().get_center(), false)
+	_check(kiln.logs == kiln.logs_per_charcoal and kiln.is_burning(), "clicking the charcoal on top loads the logs for one")
+	kiln_panel._clicked(kiln_panel.input_rect().get_center(), false)
+	_check(kiln.logs == 7 and inv.count_of(logs) == 0, "clicking the log slot loads all he carries (%d)" % kiln.logs)
+	kiln_panel._clicked(kiln_panel.input_rect().get_center(), true)
+	_check(kiln.logs == 0 and inv.count_of(logs) == 7 and not kiln.is_burning(), "right-click takes the logs back out")
+	var kiln_slot := -1
+	for i in inv.slots.size():
+		if inv.slots[i].item == logs:
+			kiln_slot = i
+	_check(kiln_panel._can_drop_data(Vector2.ZERO, {"inventory_slot": kiln_slot})
+		and not kiln_panel._can_drop_data(Vector2.ZERO, {"inventory_slot": 0}), "logs can be dropped on it, an axe can't")
+	kiln_panel._drop_data(Vector2.ZERO, {"inventory_slot": kiln_slot})
+	_check(kiln.logs == 7 and inv.count_of(logs) == 0, "dropping them loads the kiln")
 	kiln.advance(kiln.seconds_per_charcoal * 3.0 + 0.5)
 	_check(kiln.charcoal == 3 and kiln.logs == 1 and not kiln.is_burning(),
 		"every %d logs become a charcoal over time (%d charcoal, %d log left, idle)" % [kiln.logs_per_charcoal, kiln.charcoal, kiln.logs])
-	kiln.interact(Vector2.ZERO)
-	_check(inv.count_of(coal) == 3 and kiln.charcoal == 0, "F takes the charcoal out")
+	kiln_panel._clicked(kiln_panel.output_rect().get_center(), false)
+	_check(inv.count_of(coal) == 3 and kiln.charcoal == 0, "clicking the charcoal slot takes it out")
 	inv.add(logs, 20)
-	kiln.interact(Vector2.ZERO)
+	kiln_panel._clicked(kiln_panel.input_rect().get_center(), false)
 	_check(kiln.logs == kiln.log_capacity and inv.count_of(logs) == 20 - (kiln.log_capacity - 1),
 		"it holds at most %d logs" % kiln.log_capacity)
 	# the bonfire: six fuel slots, charcoal or logs, logs burn faster
@@ -2017,6 +2034,25 @@ func _charcoal_checks() -> void:
 	fire.burn(fire.time_left() + 1.0)
 	_check(not fire.is_lit() and not (fire.get_node("Fire") as CanvasItem).visible and not fire.light.visible,
 		"without fuel the bonfire goes out")
+	# the flames show how much fuel is in it
+	var stages: Array[int] = []
+	var glows: Array[float] = []
+	for n in 6:
+		fire.add_fuel(coal, 1)
+		stages.append(fire.flame_stage())
+		glows.append(fire.strength())
+	_check(stages == [0, 1, 2, 2, 3, 3] and glows[0] < 0.2 and is_equal_approx(glows[5], 1.0),
+		"the more fuel, the stronger the fire (%s)" % str(stages))
+	await process_frame
+	await process_frame
+	var full_flames := (fire.get_node("Fire") as AnimatedSprite2D).animation
+	fire.burn(fire.time_left() - 10.0)
+	await process_frame
+	await process_frame
+	_check(full_flames == &"default" and (fire.get_node("Fire") as AnimatedSprite2D).animation == &"low_1",
+		"it burns low on the last piece")
+	fire.burn(fire.time_left() + 1.0)
+	_check(fire.flame_stage() == -1 and not fire.is_lit(), "and out again")
 	player.global_position = fire.global_position + Vector2(0, 24)
 	player.reset_physics_interpolation()
 	player.take_damage(5.0)
@@ -2028,6 +2064,7 @@ func _charcoal_checks() -> void:
 	var panel := get_first_node_in_group(&"fire_panel") as FirePanel
 	_check(player.click_world(fire.global_position + Vector2(0, -10)) and panel.visible and panel.fire == fire,
 		"clicking the bonfire opens its fuel panel")
+	_check(not kiln_panel.visible, "only one station panel is open at a time")
 	_check(panel.add_one(coal) and fire.is_lit() and fire.fuel.size() == 1 and inv.count_of(coal) == 2,
 		"+ CHARCOAL puts one on and relights it")
 	await create_timer(0.7).timeout

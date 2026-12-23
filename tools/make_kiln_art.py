@@ -10,6 +10,9 @@
                                           the bonfire gone out (from bonfire_burning.png's first
                                           frame): flames gone, the logs charred to ash. 32x32, base
                                           point (16, 27), like the burning strip.
+  assets/art/environment/camp/bonfire_low.png
+                                          the bonfire with little fuel: 3 rows (weakest first) of 8
+                                          frames, smaller flames on the same stones and logs.
 
 The burnt-out bonfire is drawn here. Run: python3 tools/make_kiln_art.py
 """
@@ -119,10 +122,57 @@ def bonfire_out() -> Image.Image:
     return src
 
 
+# ---------------------------------------------------------------- the bonfire burning low
+
+FLAME_ROOT = (16, 20)  # the flames shrink toward this point (the heart of the logs)
+LOW = [(0.45, 0.32), (0.68, 0.55), (0.86, 0.78)]  # (width, height) of the flames per weaker stage
+
+
+def bonfire_low() -> Image.Image:
+    """The bonfire with little fuel: 3 rows (weakest first) of the 8 burning frames, the same stones
+    and logs with smaller flames."""
+    strip = Image.open(CAMP / "bonfire_burning.png").convert("RGBA")
+    frames = [strip.crop((i * 32, 0, i * 32 + 32, 32)) for i in range(8)]
+    fire = {c(h)[:3] for h in FIRE}
+    is_fire = [[[f.getpixel((x, y))[3] > 0 and f.getpixel((x, y))[:3] in fire for x in range(32)]
+                for y in range(32)] for f in frames]
+    out = bonfire_out()
+    base = Image.new("RGBA", (32, 32), (0, 0, 0, 0))  # what is behind the flames
+    for y in range(32):
+        for x in range(32):
+            seen = [f.getpixel((x, y)) for k, f in enumerate(frames) if not is_fire[k][y][x]]
+            solid = [p for p in seen if p[3]]
+            if y < 13:
+                p = out.getpixel((x, y))
+            else:
+                p = max(set(solid), key=solid.count) if solid else out.getpixel((x, y))
+            if p[3] and y < 19 and p[0] > 90 and p[0] > 2 * p[1]:
+                p = c("3e331f")  # a leftover flame edge: soot
+            base.putpixel((x, y), p)
+    sheet = Image.new("RGBA", (256, 96), (0, 0, 0, 0))
+    rx, ry = FLAME_ROOT
+    for row, (sx, sy) in enumerate(LOW):
+        for k, f in enumerate(frames):
+            img = base.copy()
+            for y in range(32):
+                for x in range(32):
+                    if y > ry + 1:  # embers between the stones stay as they are
+                        if is_fire[k][y][x]:
+                            img.putpixel((x, y), f.getpixel((x, y)))
+                        continue
+                    u = round(rx + (x - rx) / sx)
+                    v = round(ry + (y - ry) / sy)
+                    if 0 <= u < 32 and 0 <= v < 32 and is_fire[k][v][u]:
+                        img.putpixel((x, y), f.getpixel((u, v)))
+            sheet.paste(img, (k * 32, row * 32))
+    return sheet
+
+
 def main() -> None:
     KILN_OUT.parent.mkdir(parents=True, exist_ok=True)
     kiln_sheet().save(KILN_OUT)
     bonfire_out().save(CAMP / "bonfire_out.png")
+    bonfire_low().save(CAMP / "bonfire_low.png")
     print("kiln", KILN_OUT.name, "bonfire_out")
 
 

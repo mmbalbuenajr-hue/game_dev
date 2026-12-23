@@ -31,3 +31,13 @@ static func attach(owner_node: Node2D, draw_callback: Callable) -> Node2D:
 func _process(_delta: float) -> void:
 	if anchor and is_instance_valid(anchor):
 		pen.position = anchor.global_position.round()
+
+
+## A small "F" key drawn at `at` (its bottom centre): this can be used. No words, no status.
+static func draw_key(ci: CanvasItem, at: Vector2, key: String = "F") -> void:
+	var font := load("res://assets/fonts/silkscreen.woff2") as Font
+	var r := Rect2((at - Vector2(5, 11)).round(), Vector2(11, 11))
+	ci.draw_rect(r, Color("0a0908"))
+	ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(9, 8)), Color("3d3731"))
+	ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(9, 1)), Color("776c5c"))
+	ci.draw_string(font, r.position + Vector2(3, 8), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ecd08f"))
