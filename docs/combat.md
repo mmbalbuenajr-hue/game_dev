@@ -15,7 +15,7 @@ The rules every weapon class shares (Sword & Shield now; Bow and Dagger later). 
 | Combat | Left click | Sword attack (input `light`, letter L) |
 | Combat | Right click | Shield attack (input `heavy`, letter H) |
 | Combat | Shift (hold) | Block with the shield: he keeps turning to the aim (the shield with him) and can still move at 30% speed, with a shield-up walk. There's no sprint in combat |
-| Combat | Space | Directional dash (cancels the block, and an attack's recovery once its last hit is out) |
+| Combat | Space | Directional dash, 4 s cooldown (cancels the block, and any attack at any point, wind-up included) |
 | Combat | R | Back to normal stance (weapon_draw reversed) |
 | Both | Mouse | Aim. The aiming mark at his feet shows it; on guard he faces it |
 
@@ -27,7 +27,8 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
 - **DamageTypes**: physical `slash`, `blunt`, `pierce` (reduced by armor); elemental `fire`, `frost`,
   `lightning`, `earth` (not reduced by armor). Any new type is just a new StringName.
 - **AttackData** (`data/attacks/*.tres`) describes one attack:
-  - its animation, hit frames and named events per frame;
+  - its animation and how fast it plays (`speed_scale`, 1.4 for the sword and shield), hit frames and
+    named events per frame;
   - delivery (`MELEE`, `MULTI_HIT`, `PROJECTILE`, `AREA`, `ZONE`) and shape (arc / line / circle);
   - damage scale and split by type, flat extras, poise damage, armor penetration, stagger power,
     knockback, crowd control, and status effects with their amounts;

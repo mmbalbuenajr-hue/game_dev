@@ -1031,6 +1031,9 @@ func _sprint_dash_checks() -> void:
 	player.stamina = 5.0
 	_check(not player.dash(Vector2.LEFT), "no dash without the stamina")
 	player.stamina = player.max_stamina
+	_check(is_equal_approx(player.dash_cooldown, 4.0) and player.dash_cooldown_left() > 2.0
+		and not player.dash(Vector2.LEFT), "the dash then cools down for 4 s (%.1f s left)" % player.dash_cooldown_left())
+	player._dash_cooldown_left = 0.0
 
 
 ## Combat framework (docs/combat.md): the damage order, armor reduction vs penetration, poise breaks,
@@ -1231,6 +1234,14 @@ func _combat_checks() -> void:
 	await create_timer(0.1).timeout
 	_check(player.combo_sequence() == "", "after the finisher the combo starts over")
 	target.take_hit(9999.0, player.global_position)
+	_check(is_equal_approx(heavy.speed_scale, 1.4), "attacks play faster than the clips' own timing (x%.1f)" % heavy.speed_scale)
+	player.stamina = player.max_stamina
+	player.combat_input(&"light", ahead)
+	await create_timer(0.03).timeout
+	_check(player.is_attacking() and player.dash(Vector2.DOWN) and not player.is_attacking() and player.is_dashing(),
+		"a dash cancels an attack even in its wind-up")
+	await create_timer(0.5).timeout
+	player._dash_cooldown_left = 0.0
 
 	# --- block
 	player.stamina = player.max_stamina
@@ -1285,10 +1296,20 @@ func _combat_checks() -> void:
 	player._invulnerable = 0.0
 	Input.action_press(&"block")
 	await create_timer(0.1).timeout
+	player._dash_cooldown_left = 0.0
 	_check(player.is_blocking() and player.dash(Vector2.LEFT) and not player.is_blocking(), "a dash drops the guard")
 	Input.action_release(&"block")
 	player.health = player.max_health
 	await create_timer(0.5).timeout
+	# The shield (off hand) shows whenever he faces the camera or west, and only hides when he faces away.
+	player.face_mouse_on_guard = false
+	var shown := []
+	for face: StringName in [&"south", &"south_west", &"west", &"south_east", &"north"]:
+		player.facing = face
+		await create_timer(0.15).timeout
+		shown.append(player.rig.off_hand.visible)
+	player.face_mouse_on_guard = true
+	_check(shown == [true, true, true, true, false], "the shield is in front facing S / SW / W / SE, behind facing N (%s)" % str(shown))
 
 	# --- projectile and zone deliveries (prepared for bows and spells)
 	var mark := spawner.spawn(root_data, start + Vector2(90, 0))

@@ -10,6 +10,7 @@ id = &"sword_heavy_2"
 display_name = "Heavy Sweep"
 input = &"light"
 animation = &"sword_heavy_2"
+speed_scale = 1.4
 events = {
 5: [&"impact"],
 6: [&"impact"]

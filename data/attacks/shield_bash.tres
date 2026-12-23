@@ -10,6 +10,7 @@ display_name = "Shield Bash"
 input = &"heavy"
 source = 1
 animation = &"shield_bash"
+speed_scale = 1.4
 events = {
 3: [&"lunge"],
 4: [&"impact"]

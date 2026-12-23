@@ -10,6 +10,7 @@ id = &"sword_heavy_1"
 display_name = "Heavy Cut"
 input = &"light"
 animation = &"sword_heavy_1"
+speed_scale = 1.4
 events = {
 3: [&"windup_peak"],
 5: [&"impact"]

@@ -300,29 +300,31 @@ const STATUS_EFFECTS := [
 	{"id": "stun", "display_name": "Stunned", "kind": StatusEffectData.Kind.CROWD, "cc_category": &"stun", "duration": 1.2,
 		"refresh": StatusEffectData.Refresh.IGNORE},
 ]
+## How fast the attack clips play (1 = the clips' own timing); hit, lunge and cancel frames scale with it.
+const ATTACK_SPEED := 1.4
 ## Sword & Shield: left click (&"light") = the sword, right click (&"heavy") = the shield. Hit frames count
 ## from 0 in the clip (see FRAME_TIMING for how long each frame is held).
 const ATTACKS := [
 	{"id": "shield_bash", "display_name": "Shield Bash", "input": &"heavy", "source": AttackData.Source.SECONDARY,
-		"animation": &"shield_bash", "damage_scale": 1.0, "poise_damage": 14.0, "stagger_power": 1.5, "knockback": 150.0,
+		"animation": &"shield_bash", "speed_scale": ATTACK_SPEED, "damage_scale": 1.0, "poise_damage": 14.0, "stagger_power": 1.5, "knockback": 150.0,
 		"hit_frames": [4], "shape": AttackData.Shape.ARC, "reach": 22.0, "arc_degrees": 60.0,
 		"move_distance": 6.0, "move_frames": Vector2i(3, 4), "stamina_cost": 7.0, "buffer_from_frame": 2,
 		"cancel_from_frame": 7, "hitstop": 0.06, "camera_shake": 1.0, "effect": &"shield_impact", "sound": &"trunk_knock",
 		"events": {3: [&"lunge"], 4: [&"impact"]}},
 	{"id": "shield_swipe", "display_name": "Shield Swipe", "input": &"heavy", "source": AttackData.Source.SECONDARY,
-		"animation": &"shield_swipe", "damage_scale": 0.9, "poise_damage": 10.0, "stagger_power": 1.2, "knockback": 110.0,
+		"animation": &"shield_swipe", "speed_scale": ATTACK_SPEED, "damage_scale": 0.9, "poise_damage": 10.0, "stagger_power": 1.2, "knockback": 110.0,
 		"hit_frames": [4], "shape": AttackData.Shape.ARC, "reach": 24.0, "arc_degrees": 85.0,
 		"move_distance": 4.0, "move_frames": Vector2i(3, 4), "stamina_cost": 7.0, "buffer_from_frame": 2,
 		"cancel_from_frame": 7, "hitstop": 0.05, "camera_shake": 0.8, "effect": &"shield_impact", "sound": &"trunk_knock",
 		"status": [["armor_break", 1.0]], "events": {4: [&"impact"]}},
 	{"id": "sword_heavy_1", "display_name": "Heavy Cut", "input": &"light", "source": AttackData.Source.PRIMARY,
-		"animation": &"sword_heavy_1", "damage_scale": 1.4, "poise_damage": 16.0, "armor_penetration": 0.3,
+		"animation": &"sword_heavy_1", "speed_scale": ATTACK_SPEED, "damage_scale": 1.4, "poise_damage": 16.0, "armor_penetration": 0.3,
 		"stagger_power": 1.8, "knockback": 140.0, "hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 28.0,
 		"arc_degrees": 70.0, "move_distance": 8.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0,
 		"buffer_from_frame": 3, "cancel_from_frame": 9, "hitstop": 0.09, "camera_shake": 2.0, "effect": &"sword_arc",
 		"sound": &"skill_slash", "status": [["bleeding", 40.0]], "events": {3: [&"windup_peak"], 5: [&"impact"]}},
 	{"id": "sword_heavy_2", "display_name": "Heavy Sweep", "input": &"light", "source": AttackData.Source.PRIMARY,
-		"animation": &"sword_heavy_2", "delivery": AttackData.Delivery.MULTI_HIT, "damage_scale": 0.7, "poise_damage": 7.0,
+		"animation": &"sword_heavy_2", "speed_scale": ATTACK_SPEED, "delivery": AttackData.Delivery.MULTI_HIT, "damage_scale": 0.7, "poise_damage": 7.0,
 		"stagger_power": 1.4, "knockback": 90.0, "hit_frames": [5, 6], "shape": AttackData.Shape.ARC, "reach": 30.0,
 		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0,
 		"buffer_from_frame": 3, "cancel_from_frame": 9, "hitstop": 0.06, "camera_shake": 1.5, "effect": &"sword_sweep",

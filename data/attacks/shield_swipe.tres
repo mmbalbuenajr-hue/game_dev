@@ -11,6 +11,7 @@ display_name = "Shield Swipe"
 input = &"heavy"
 source = 1
 animation = &"shield_swipe"
+speed_scale = 1.4
 events = {
 4: [&"impact"]
 }

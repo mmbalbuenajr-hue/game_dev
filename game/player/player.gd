@@ -82,7 +82,7 @@ const FACINGS: Array[StringName] = [
 @export var dash_time: float = 0.22
 @export var dash_stamina_cost: float = 15.0
 ## Seconds after a dash before the next (the skill wheel shows it counting down).
-@export var dash_cooldown: float = 1.5
+@export var dash_cooldown: float = 4.0
 ## Seconds between afterimages left behind during a dash.
 @export var dash_ghost_interval: float = 0.035
 @export_group("Potions")
@@ -196,6 +196,8 @@ var combat_stance: bool = false
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
 var _cam_follow: Vector2 # where the camera's smooth follow has got to (world)
+var _cam_offset: Vector2 = Vector2.ZERO # whole-pixel trail of the camera behind him
+var _phys_prev: Vector2 # his position at the start of the current physics step (for _place_camera)
 @onready var inventory: Inventory = $Inventory
 @onready var equipment: Equipment = $Equipment
 @onready var rig: SkeletonRig = $Skeleton
@@ -205,6 +207,10 @@ func _ready() -> void:
 	add_to_group(&"player")
 	_base_speed = max_speed
 	_cam_follow = global_position
+	camera.top_level = true # placed by _place_camera at his drawn position (see there)
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	camera.global_position = global_position
+	_phys_prev = global_position
 	_base_max_health = max_health
 	_base_max_stamina = max_stamina
 	health = max_health
@@ -1084,6 +1090,7 @@ func _apply_gear_vitals() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_phys_prev = global_position
 	if _knocked_out > 0.0:
 		_knocked_out -= delta
 		if _knocked_out <= 0.0:
@@ -1179,13 +1186,32 @@ func _follow_camera(delta: float) -> void:
 	if _shake > 0.05: # a hit's shake: random whole-pixel jolts, easing off
 		jolt = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
 		_shake = move_toward(_shake, 0.0, delta * 18.0)
-	camera.position = (_cam_follow - global_position + jolt).round()
+	_cam_offset = (_cam_follow - global_position + jolt).round()
+	_place_camera()
+
+
+## The camera is top-level and placed every drawn frame at his *drawn* (interpolated) position plus the
+## whole-pixel trail, so he sits on exactly the same screen pixel frame after frame. (As a child of
+## the interpolated body it was interpolated separately and he wobbled half a pixel on screen; at slow
+## speeds, like walking with the shield up, that read as the whole screen shaking.)
+func _place_camera() -> void:
+	if camera:
+		# His drawn position between the last two physics steps (what physics interpolation draws).
+		var drawn := _phys_prev.lerp(global_position, Engine.get_physics_interpolation_fraction()) \
+			if is_physics_interpolated_and_enabled() else global_position
+		camera.global_position = drawn + _cam_offset
+
+
+func _process(_delta: float) -> void:
+	_place_camera()
 
 
 ## Puts the camera straight on him (after a jump such as waking at camp), with no catching up.
 func snap_camera() -> void:
 	_cam_follow = global_position
-	camera.position = Vector2.ZERO
+	_cam_offset = Vector2.ZERO
+	_phys_prev = global_position
+	camera.global_position = global_position
 	camera.reset_smoothing()
 	camera.reset_physics_interpolation()
 
@@ -1296,10 +1322,7 @@ func dash(direction: Vector2 = Vector2.ZERO) -> bool:
 	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or stamina < dash_stamina_cost \
 			or _guard_broken > 0.0:
 		return false
-	if _attack: # an attack's recovery can be dashed out of, once its last hit is out
-		var frames := _attack_hit_frames()
-		if frames.size() > 0 and sprite.frame <= frames[frames.size() - 1]:
-			return false
+	if _attack: # a dash cuts any attack short, wind-up included (its hits that haven't landed are lost)
 		cancel_attack()
 	_set_blocking(false) # a dash drops the guard
 	_drawing = 0
