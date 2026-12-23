@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/old_mossback.tres" id="1_ye2ni"]
+[ext_resource type="Resource" path="res://data/items/old_mossback.tres" id="2_xepjd"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_3fkjy"]
+
+[resource]
+script = ExtResource("3_3fkjy")
+id = &"old_mossback"
+display_name = "Old Mossback"
+description = "The giant catfish of Duskmere, green with moss and older than the camp. Few have seen it; none have kept it."
+rarity = 4
+behavior = ExtResource("1_ye2ni")
+item = ExtResource("2_xepjd")
+silhouette = &"fish_xl"
+shadow_tint = Color(0.08, 0.12, 0.07, 0.72)
+weight_range = Vector2(40, 90)

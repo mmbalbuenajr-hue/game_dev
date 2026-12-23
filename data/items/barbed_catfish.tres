@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/barbed_catfish.png" id="1_8v33l"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8ccsn"]
+
+[resource]
+script = ExtResource("2_8ccsn")
+id = &"barbed_catfish"
+display_name = "Barbed Catfish"
+description = "Whiskered bottom-dweller with venomous spines on its fins."
+icon = ExtResource("1_8v33l")
+kind = 4
+max_stack = 20

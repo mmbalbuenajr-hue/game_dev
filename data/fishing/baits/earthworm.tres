@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BaitData" format=3]
+
+[ext_resource type="Script" path="res://game/fishing/bait_data.gd" id="1_oh7f0"]
+
+[resource]
+script = ExtResource("1_oh7f0")
+id = &"earthworm"
+display_name = "Earthworm"
+wait_multiplier = 0.6
+species = {
+&"barbed_catfish": 1.4,
+&"mud_carp": 1.4,
+&"old_mossback": 1.2,
+&"spotted_tench": 1.5
+}
+rarity_multipliers = PackedFloat32Array(1, 1, 1.15, 1.15, 1)

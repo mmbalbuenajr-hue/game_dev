@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FishBehavior" format=3]
+
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_sia3i"]
+
+[resource]
+script = ExtResource("1_sia3i")
+pattern = 4
+alt_pattern = 1
+alt_pattern_chance = 0.35
+pull_strength = 0.9
+turn_interval = Vector2(1.4, 2.2)
+turn_rate = 110.0
+stamina = 7.8
+recovers = true
+recover_rate = 0.9
+refill_fraction = 0.5
+reel_resistance = 7.8
+pull_away = 0.09
+dash_chance = 0.25
+dash_power = 1.8
+final_struggle = true
+final_at = 0.85
+final_time = 3.0
+final_power = 1.25
+final_stamina = 0.6
+splash_chance = 0.25

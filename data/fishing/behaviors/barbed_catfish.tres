@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FishBehavior" format=3]
+
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_fp4wo"]
+
+[resource]
+script = ExtResource("1_fp4wo")
+pattern = 4
+alt_pattern_chance = 0.3
+pull_strength = 0.7
+turn_interval = Vector2(1.6, 2.6)
+turn_rate = 120.0
+swim_speed = 13.0
+stamina = 4.2
+exhausted_time = 2.0
+recovers = true
+recover_time = 1.4
+recover_rate = 0.7
+refill_fraction = 0.5
+reel_resistance = 4.4
+pull_away = 0.08
+dash_chance = 0.2
+dash_power = 2.0
+splash_chance = 0.2

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/barbed_catfish.tres" id="1_vetu2"]
+[ext_resource type="Resource" path="res://data/items/barbed_catfish.tres" id="2_k4i6p"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_x13a7"]
+
+[resource]
+script = ExtResource("3_x13a7")
+id = &"barbed_catfish"
+display_name = "Barbed Catfish"
+description = "Whiskered bottom-dweller with venomous spines on its fins."
+rarity = 2
+behavior = ExtResource("1_vetu2")
+item = ExtResource("2_k4i6p")
+silhouette = &"fish_l"
+shadow_tint = Color(0.1, 0.09, 0.07, 0.65)
+weight_range = Vector2(2, 9)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FishBehavior" format=3]
+
+[ext_resource type="Script" path="res://game/fishing/fish_behavior.gd" id="1_lc017"]
+
+[resource]
+script = ExtResource("1_lc017")
+alt_pattern = 1
+alt_pattern_chance = 0.3
+pull_strength = 0.45
+turn_interval = Vector2(1.4, 2.4)
+turn_rate = 110.0
+swim_speed = 12.0
+stamina = 2.6
+exhausted_time = 2.0
+recovers = true
+recover_time = 1.2
+recover_rate = 0.5
+reel_resistance = 3.5

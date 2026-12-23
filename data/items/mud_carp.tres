@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mud_carp.png" id="1_o0vox"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_m1v5a"]
+
+[resource]
+script = ExtResource("2_m1v5a")
+id = &"mud_carp"
+display_name = "Mud Carp"
+description = "A slow, bronze-sided carp that grubs in the silt. Hearty in a stew."
+icon = ExtResource("1_o0vox")
+kind = 4
+max_stack = 20

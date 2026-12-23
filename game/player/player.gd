@@ -201,6 +201,9 @@ var _restoring: Array[Dictionary] = [] # {stat, per_second, left}: potions still
 var _rest_check: float = 0.0
 ## Combat stance (R): weapons in hand, guarded idle and walk. See set_combat_stance().
 var combat_stance: bool = false
+## Set by the fishing (Fishing node, game/fishing/fishing_controller.gd) while a cast is out: he stays
+## planted, ignores walking, dashing and interacting, and leaves his body animation to it.
+var fishing_lock: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
@@ -280,7 +283,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if drink_potion(_potion_index_for(event)):
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact"):
-		if not _using and interact_ahead():
+		if not _using and not fishing_lock and interact_ahead():
 			get_viewport().set_input_as_handled()
 
 
@@ -297,6 +300,8 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	if selected and selected.is_used_on_ground():
 		return _use_on_ground(selected)
 	var item := main_hand_item()
+	if item and item.fishing_rod:
+		return false # a fishing rod casts (the Fishing node handles left click)
 	if item == null or item.use_animation == &"":
 		return interact_ahead()
 	if item == equipment.get_item(ItemData.Slot.PRIMARY) and weapon_class():
@@ -1057,7 +1062,8 @@ func _refresh_held() -> void:
 	var drawn := weapons_drawn()
 	# Out of combat stance the sword stays in its scabbard: the hand holds only a selected tool.
 	var shown := main if drawn or main != primary else null
-	rig.hold(rig.main_hand, shown)
+	# A fishing rod is drawn by the fishing itself (it bends and carries the line): not as a held sprite.
+	rig.hold(rig.main_hand, shown if not (shown and shown.fishing_rod) else null)
 	# Work tools (and seeds) take both hands: the weapons are put away meanwhile.
 	var farming := (shown and shown.is_tool()) or (selected and selected.kind == ItemData.Kind.SEED)
 	var shield := secondary if drawn and not farming else null
@@ -1163,8 +1169,8 @@ func _physics_process(delta: float) -> void:
 		vitals_changed.emit()
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	_update_combat_timers(delta)
-	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0:
-		input = Vector2.ZERO # planted while swinging or staggered
+	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0 or fishing_lock:
+		input = Vector2.ZERO # planted while swinging, staggered or fishing
 	if _blocking and weapon_class() and weapon_class().block_move_scale <= 0.0:
 		input = Vector2.ZERO # a weapon class that roots its block
 	var moving := input != Vector2.ZERO
@@ -1173,7 +1179,7 @@ func _physics_process(delta: float) -> void:
 		_refresh_held()
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
 	_update_potions(delta)
-	if Input.is_action_just_pressed(&"dash"):
+	if Input.is_action_just_pressed(&"dash") and not fishing_lock:
 		dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 	if combat_stance and face_mouse_on_guard and not _attack and not is_dashing() and _reacting <= 0.0:
 		var to_mouse := get_global_mouse_position() - global_position
@@ -1319,6 +1325,8 @@ func reset_idle_timer() -> void:
 
 
 func _update_animation(moving: bool, delta: float) -> void:
+	if fishing_lock:
+		return # the fishing poses him
 	if _blocking and not _using and not _attack and _reacting <= 0.0:
 		_update_block_animation(moving)
 		return

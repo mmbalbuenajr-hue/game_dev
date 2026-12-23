@@ -1,0 +1,11 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fishing_cast_1.wav" id="1_aicwg"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fishing_cast_2.wav" id="2_tej7k"]
+
+[resource]
+random_pitch = 1.12
+random_volume_offset_db = 2.0
+streams_count = 2
+stream_0/stream = ExtResource("1_aicwg")
+stream_1/stream = ExtResource("2_tej7k")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/silver_roach.png" id="1_ovuol"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_hds6h"]
+
+[resource]
+script = ExtResource("2_hds6h")
+id = &"silver_roach"
+display_name = "Silver Roach"
+description = "A quick little silver fish with red eyes. Good bait for bigger things."
+icon = ExtResource("1_ovuol")
+kind = 4
+max_stack = 20

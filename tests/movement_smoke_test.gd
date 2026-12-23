@@ -271,8 +271,8 @@ func _run() -> void:
 		"a full wooden bucket in hotbar slot 5 (%d water)" % inv.get_stack(4).water)
 	_check(inv.get_stack(5).item.id == &"carrot_seeds" and inv.get_stack(5).count == 10, "carrot seeds in hotbar slot 6")
 	_check(inv.get_stack(7).item.id == &"sickle", "the sickle is in hotbar slot 8")
-	_check(inv.get_stack(8).is_empty() and inv.get_stack(9).is_empty() and inv.get_stack(13).item.id == &"sticks"
-		and inv.get_stack(10).item.id == &"wooden_club", "the club, buckler, sticks... moved to the bag")
+	_check(inv.get_stack(8).item.id == &"willow_rod" and inv.get_stack(9).is_empty() and inv.get_stack(13).item.id == &"sticks"
+		and inv.get_stack(10).item.id == &"wooden_club", "the willow rod in hotbar slot 9; the club, buckler, sticks... in the bag")
 	var key3 := InputEventAction.new()
 	key3.action = &"hotbar_3"
 	key3.pressed = true
@@ -285,7 +285,8 @@ func _run() -> void:
 	_check(main_hand.texture == load("res://data/items/hoe.tres").icon, "the selected hoe is held in the hand")
 	_check(inv.get_stack(3).item.id == &"shovel", "the shovel is in hotbar slot 4")
 	inv.swap(10, 8) # bag -> hotbar slot 9
-	_check(inv.get_stack(8).item.id == &"wooden_club" and inv.get_stack(10).is_empty(), "a bag item swaps into the hotbar")
+	_check(inv.get_stack(8).item.id == &"wooden_club" and inv.get_stack(10).item.id == &"willow_rod",
+		"a bag item swaps with a hotbar one")
 	inv.select(8)
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
 	inv.select(0)
@@ -714,6 +715,248 @@ func _run() -> void:
 	puddles.dampness = 0.0
 	player.global_position = before_puddle
 	player.snap_camera()
+	await physics_frame
+
+	# Fishing: the lake and depths, casting (aim checks, the cast, he's planted), bites (nibbles, the
+	# strike window), the fight (counters, tension, stamina, progress), catching, snapping, escaping,
+	# and what interrupts it.
+	var waters := get_first_node_in_group(&"fishing_waters") as FishingWaters
+	_check(waters != null and waters.body_count() >= 8, "the fishing waters know every pond and the lake (%d bodies)"
+		% (waters.body_count() if waters else 0))
+	var lake := waters.body_by_name("DUSKMERE LAKE")
+	var lake_depths := waters.body_depth_counts(lake)
+	var pond_open := 0.0
+	var ponds_n := 0
+	for b in waters.body_count():
+		if b != lake:
+			var dc := waters.body_depth_counts(b)
+			pond_open += dc[0] + dc[1] + dc[2]
+			ponds_n += 1
+	var lake_open := lake_depths[0] + lake_depths[1] + lake_depths[2]
+	var ratio := float(lake_tiles_or(waters, lake)) / (float(_pond_tiles(waters, lake)) / ponds_n)
+	_check(lake >= 0 and ratio >= 3.0 and ratio <= 4.5, "Duskmere Lake is %.1fx a pond's water" % ratio)
+	_check(lake_depths[0] > 0 and lake_depths[1] > 0 and lake_depths[2] > 30,
+		"the lake has shallow, medium and deep water (%s)" % lake_depths)
+	_check(waters.area_at(waters.body_marker(lake).global_position).id == &"lake" and lake_open > pond_open / ponds_n,
+		"the lake has its own fish tables")
+	var water_mat := (get_first_node_in_group(&"world_water") as CanvasItem).material as ShaderMaterial
+	_check(water_mat.get_shader_parameter(&"depth_map") != null and (water_mat.get_shader_parameter(&"depth_size") as Vector2).x > 0.0,
+		"deeper water is drawn darker (the depth map is on the water shader)")
+	var fishing := player.get_node(^"Fishing") as FishingController
+	var rod_item := load("res://data/items/willow_rod.tres") as ItemData
+	var rod_at := -1
+	for i in inv.size:
+		if not inv.get_stack(i).is_empty() and inv.get_stack(i).item == rod_item:
+			rod_at = i
+	inv.swap(rod_at, 9)
+	inv.select(9)
+	await physics_frame
+	_check(fishing.rod_in_hand() == rod_item and fishing.phase == FishingController.Phase.AIMING
+		and player.rig.main_hand.texture == null, "the willow rod in hand: aiming (the rod is drawn by the fishing)")
+	_check(inv.count_of(load("res://data/items/earthworm.tres")) > 0 and (load("res://data/items/earthworm.tres") as ItemData).bait != null,
+		"earthworms are bait")
+	# stand on the lake's west bank, facing the water
+	var lake_centre := waters.body_marker(lake).global_position
+	var bank_dir := Vector2.from_angle(deg_to_rad(200.0))
+	var bank_d := 40.0
+	while waters.is_water(lake_centre + bank_dir * bank_d):
+		bank_d += 2.0
+	var stand := lake_centre + bank_dir * (bank_d + 10.0)
+	var before_fishing := player.global_position
+	player.global_position = stand
+	player.snap_camera()
+	player.reset_physics_interpolation()
+	await physics_frame
+	fishing.aim_point = stand + bank_dir * 40.0 # inland
+	await physics_frame
+	_check(fishing.cast_problem == "NOT WATER", "aiming at dry land: no cast (%s)" % fishing.cast_problem)
+	fishing.aim_point = stand - bank_dir * 400.0
+	await physics_frame
+	_check(fishing.cast_target.distance_to(stand) <= fishing.rod().max_cast + 0.5, "the cast is limited to the rod's reach")
+	_check(fishing.check_cast(stand - bank_dir * (fishing.rod().max_cast + 30.0)) == "OUT OF REACH", "beyond the rod's reach: out of reach")
+	fishing.aim_point = stand - bank_dir * 60.0
+	await physics_frame
+	_check(fishing.cast_problem == "", "aiming at the lake within reach: a good cast (%s)" % fishing.cast_problem)
+	_check(waters.depth_at(stand - bank_dir * 20.0) == WaterAreaData.Depth.SHALLOW, "water by the bank is shallow")
+	fishing.start_charging()
+	_check(fishing.phase == FishingController.Phase.CHARGING and player.fishing_lock, "holding LMB charges the cast; he is planted")
+	Input.action_press(&"move_right")
+	for i in 20:
+		await physics_frame
+	_check(player.velocity.length() < 1.0 and player.global_position.distance_to(stand) < 1.0, "no walking while the line is out")
+	Input.action_release(&"move_right")
+	_check(fishing.charge > 0.2, "the charge grows while held (%.2f)" % fishing.charge)
+	fishing._charge_time = 0.6 * fishing.rod().charge_time
+	fishing._update_aim(true)
+	fishing._release_cast()
+	_check(fishing.phase == FishingController.Phase.CASTING, "releasing LMB casts")
+	for i in 90:
+		await physics_frame
+		if fishing.phase == FishingController.Phase.WAITING:
+			break
+	_check(fishing.phase == FishingController.Phase.WAITING and waters.can_float(fishing.bobber_pos),
+		"the float lands on the water and waits")
+	_check(fishing.body == lake and fishing.bait_item != null, "fishing the lake with a worm on the hook")
+	_check((get_first_node_in_group(&"fishing_hud") as Control).visible, "the fishing HUD shows while the line is out")
+	# a bite: nibbles first, then the float goes under; too slow and it's gone
+	fishing.debug_force_fish = load("res://data/fishing/fish/reed_perch.tres")
+	fishing.debug_quick_bite = true
+	fishing._start_wait()
+	var nibbled := false
+	for i in 60 * 12:
+		await physics_frame
+		nibbled = nibbled or fishing.phase == FishingController.Phase.NIBBLING
+		if fishing.phase == FishingController.Phase.BITE:
+			break
+	_check(nibbled and fishing.phase == FishingController.Phase.BITE and fishing.bobber_under,
+		"a fish comes, nibbles, then pulls the float under")
+	var window := fishing.hook().reaction_window
+	for i in int(window * 60.0) + 10:
+		await physics_frame
+	_check(fishing.phase == FishingController.Phase.WAITING, "missing the strike window: the fish is gone, the float waits again")
+	for i in 60 * 12:
+		await physics_frame
+		if fishing.phase == FishingController.Phase.BITE:
+			break
+	var bait_before := inv.count_of(load("res://data/items/earthworm.tres"))
+	fishing.set_hook()
+	for i in 20:
+		await physics_frame
+	_check(fishing.phase == FishingController.Phase.FIGHTING and fishing.encounter != null, "LMB in time sets the hook: the fight starts")
+	_check(inv.count_of(load("res://data/items/earthworm.tres")) == bait_before - 1, "the worm is used up")
+	var fenc := fishing.encounter
+	_check(fenc.counter_quality(fenc.counter_vector()) == 1.0 and fenc.counter_quality(fenc.pull_vector()) == -1.0
+		and fenc.counter_quality(Vector2.ZERO) == 0.0, "countering the pull is right; pulling with it is wrong")
+	var exact := Vector2.from_angle(fenc.heading + PI)
+	_check(fenc.counter_quality(exact.rotated(deg_to_rad(30.0))) == 1.0
+		and fenc.counter_quality(exact.rotated(deg_to_rad(50.0))) == 0.5,
+		"a little off still counts (tolerance), further off counts half")
+	_check(FishingEncounter.keys_for(Vector2(1, 0)) == "D" and FishingEncounter.keys_for(Vector2(-1, 1).normalized()) == "S+A",
+		"counter keys: east D, south-west S+A")
+	# simulated input: wrong counters raise tension, good ones tire the fish
+	var test_enc := FishingEncounter.new()
+	var perch := load("res://data/fishing/fish/bog_pike.tres") as FishData
+	test_enc.start(perch, fishing.rules, fishing.rod(), Vector2(70, 0), Vector2.ZERO, Callable(), 99)
+	for i in 60:
+		test_enc.step(1.0 / 60.0, test_enc.pull_vector(), true)
+	var wrong_tension := test_enc.tension
+	var test_enc2 := FishingEncounter.new()
+	test_enc2.start(perch, fishing.rules, fishing.rod(), Vector2(70, 0), Vector2.ZERO, Callable(), 99)
+	for i in 60:
+		test_enc2.step(1.0 / 60.0, test_enc2.counter_vector(), false)
+	_check(wrong_tension > test_enc2.tension + 0.15 and test_enc2.stamina < test_enc2.max_stamina * 0.8
+		and test_enc.stamina >= test_enc.max_stamina * 0.99,
+		"wrong input strains the line (%.2f vs %.2f); good counters tire the fish" % [wrong_tension, test_enc2.tension])
+	_check(test_enc2.progress >= test_enc2.rules.start_progress - 0.001 and test_enc.progress < test_enc.rules.start_progress,
+		"countered, it gains no line; pulled wrong, it takes line back")
+	# the whole fight with a pretend angler: landed into the bag
+	var perch_item := load("res://data/items/reed_perch.tres") as ItemData
+	var had := inv.count_of(perch_item)
+	var stock_before := waters.stock(lake, fishing.depth)
+	fishing.debug_force_fish = null
+	fishing.encounter.fish = load("res://data/fishing/fish/reed_perch.tres")
+	fishing.fish = fishing.encounter.fish
+	fishing.debug_auto_play = FishingAutoPlayer.Skill.PERFECT
+	var states_seen := {}
+	for i in 60 * 30:
+		await physics_frame
+		if fishing.encounter:
+			states_seen[fishing.encounter.state] = true
+		if fishing.phase == FishingController.Phase.SHOWING:
+			break
+	_check(fishing.phase == FishingController.Phase.SHOWING and inv.count_of(perch_item) == had + 1,
+		"reeled in, landed and in the bag: a Reed Perch")
+	_check(states_seen.has(FishingEncounter.State.STRUGGLING) and states_seen.has(FishingEncounter.State.EXHAUSTED),
+		"it struggled, tired, and was reeled in")
+	_check(waters.stock(lake, fishing.depth) == stock_before - 1 or stock_before < 0, "a catch thins the water's stock")
+	await _shot("10c_fishing_catch")
+	for i in 150:
+		await physics_frame
+	_check(fishing.phase == FishingController.Phase.AIMING and not player.fishing_lock, "then he is free again, rod in hand")
+	# the line snaps after too long at critical tension
+	fishing.debug_auto_play = FishingAutoPlayer.Skill.IDLE
+	fishing.debug_force_fish = load("res://data/fishing/fish/bog_pike.tres")
+	fishing.aim_point = stand - bank_dir * 60.0
+	fishing.start_charging()
+	fishing._charge_time = 0.6 * fishing.rod().charge_time
+	fishing._release_cast()
+	for i in 90:
+		await physics_frame
+	fishing.debug_bite_now()
+	fishing.set_hook()
+	var snapped := false
+	for i in 60 * 6:
+		if fishing.encounter:
+			fishing.debug_set_tension(1.2)
+		await physics_frame
+		if fishing.phase == FishingController.Phase.SNAPPED:
+			snapped = true
+			break
+	_check(snapped, "held past critical tension, the line snaps")
+	for i in 90:
+		await physics_frame
+	# an unopposed fish runs off with the line
+	fishing.debug_auto_play = FishingAutoPlayer.Skill.IDLE
+	fishing.start_charging()
+	fishing._charge_time = 0.6 * fishing.rod().charge_time
+	fishing._release_cast()
+	for i in 90:
+		await physics_frame
+	fishing.debug_bite_now()
+	fishing.set_hook()
+	var got_away := false
+	for i in 60 * 20:
+		await physics_frame
+		if fishing.phase == FishingController.Phase.ESCAPED:
+			got_away = true
+			break
+	_check(got_away, "left alone, the fish gets away")
+	for i in 90:
+		await physics_frame
+	# what stops it: damage, Esc, LMB before a bite, combat stance
+	fishing.debug_auto_play = -1
+	fishing.start_charging()
+	fishing._charge_time = 0.6 * fishing.rod().charge_time
+	fishing._release_cast()
+	for i in 90:
+		await physics_frame
+	fishing.debug_bite_now()
+	fishing.set_hook()
+	for i in 10:
+		await physics_frame
+	player.take_hit(1.0, player.global_position + Vector2(0, -20))
+	await physics_frame
+	_check(not fishing.is_active() and not player.fishing_lock, "taking damage interrupts the fight")
+	for i in 50:
+		await physics_frame # out of the hit's invulnerable blink
+	fishing.start_charging()
+	fishing._charge_time = 0.6 * fishing.rod().charge_time
+	fishing._release_cast()
+	for i in 90:
+		await physics_frame
+	(get_first_node_in_group(&"fishing_hud") as Control).visible = false # what Esc does (esc_closes)
+	await physics_frame
+	_check(not fishing.is_active(), "Esc cancels the cast")
+	fishing.start_charging()
+	fishing._release_cast()
+	for i in 90:
+		await physics_frame
+	fishing.reel_in()
+	_check(not fishing.is_active() and fishing.phase == FishingController.Phase.AIMING, "LMB before a bite reels the float back in")
+	fishing.start_charging()
+	await physics_frame
+	player.set_combat_stance(true, false)
+	await physics_frame
+	_check(not fishing.is_active() and fishing.rod_in_hand() == null, "drawing the sword (combat stance) stops fishing; no fishing on guard")
+	player.set_combat_stance(false, false)
+	fishing.debug_force_fish = null
+	fishing.debug_quick_bite = false
+	fishing.aim_point = Vector2.INF
+	inv.swap(9, rod_at)
+	inv.select(0)
+	player.global_position = before_fishing
+	player.snap_camera()
+	player.reset_physics_interpolation()
 	await physics_frame
 
 	# Tall grass: meadows that slow him down; the sickle and the sword cut it, the shield doesn't;
@@ -1689,7 +1932,7 @@ func _pond_checks() -> void:
 	var clock := root.get_node("GameClock")
 	clock.call(&"set_phase", &"day", 5.0)
 	var ponds := get_nodes_in_group(&"pond")
-	_check(ponds.size() == 7, "seven ponds in the forest (%d)" % ponds.size())
+	_check(ponds.size() == 8, "seven ponds and the lake in the forest (%d)" % ponds.size())
 	var water := get_first_node_in_group(&"world_water") as TileMapLayer
 	var spawner := get_first_node_in_group(&"critter_spawner") as CritterSpawner
 	_check(water != null and spawner.is_water((ponds[0] as Node2D).global_position), "pond water on the Water layer")
@@ -2051,6 +2294,19 @@ func _shot(shot_name: String) -> void:
 	var img := root.get_texture().get_image()
 	if img:
 		img.save_png(shots_dir.path_join(shot_name + ".png"))
+
+
+## Every water tile of a body (bank tiles too), and of all other bodies together.
+func lake_tiles_or(waters: FishingWaters, body: int) -> int:
+	return waters.body_tiles(body)
+
+
+func _pond_tiles(waters: FishingWaters, lake: int) -> int:
+	var n := 0
+	for b in waters.body_count():
+		if b != lake:
+			n += waters.body_tiles(b)
+	return n
 
 
 ## Everything standing in the world: Entities' children, with the prop chunks opened up.

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
+[ext_resource type="Resource" path="res://data/fishing/baits/earthworm.tres" id="1_e2mlp"]
 [ext_resource type="Texture2D" path="res://assets/art/items/earthworm.png" id="1_pcxpd"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_e2mlp"]
 
@@ -10,3 +11,4 @@ display_name = "Earthworm"
 description = "A fat worm dug from rain-soaked soil. Bait for fishing."
 icon = ExtResource("1_pcxpd")
 max_stack = 99
+bait = ExtResource("1_e2mlp")

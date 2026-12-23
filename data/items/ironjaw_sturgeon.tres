@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ironjaw_sturgeon.png" id="1_01vwh"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_3ny2p"]
+
+[resource]
+script = ExtResource("2_3ny2p")
+id = &"ironjaw_sturgeon"
+display_name = "Ironjaw Sturgeon"
+description = "Armoured with bony plates, older than the forest's oldest oaks. Pulls like an ox."
+icon = ExtResource("1_01vwh")
+kind = 4
+max_stack = 20

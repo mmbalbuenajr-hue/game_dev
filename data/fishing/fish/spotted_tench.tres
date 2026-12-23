@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/spotted_tench.tres" id="1_4gg8k"]
+[ext_resource type="Resource" path="res://data/items/spotted_tench.tres" id="2_2lt8h"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_h81co"]
+
+[resource]
+script = ExtResource("3_h81co")
+id = &"spotted_tench"
+display_name = "Spotted Tench"
+description = "Slime-green and freckled with gold. Folk say its slime heals cuts."
+rarity = 1
+behavior = ExtResource("1_4gg8k")
+item = ExtResource("2_2lt8h")
+shadow_tint = Color(0.12, 0.16, 0.1, 0.58)
+weight_range = Vector2(0.8, 3)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishingRodData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/hooks/bent_hook.tres" id="1_2paku"]
+[ext_resource type="Resource" path="res://data/fishing/lines/linen_line.tres" id="2_selat"]
+[ext_resource type="Script" path="res://game/fishing/fishing_rod_data.gd" id="3_aog70"]
+
+[resource]
+script = ExtResource("3_aog70")
+id = &"willow_rod"
+max_cast = 92.0
+line = ExtResource("2_selat")
+hook = ExtResource("1_2paku")
+length = 21.0
+wood_color = Color(0.57254905, 0.47058824, 0.29411766, 1)
+wood_light = Color(0.72156864, 0.627451, 0.4392157, 1)
+grip_color = Color(0.38039216, 0.2509804, 0.1882353, 1)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/gloomfin_eel.png" id="1_0jyt4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_238av"]
+
+[resource]
+script = ExtResource("2_238av")
+id = &"gloomfin_eel"
+display_name = "Gloomfin Eel"
+description = "A black eel that twists like smoke. Its oil burns with a blue flame."
+icon = ExtResource("1_0jyt4")
+kind = 4
+max_stack = 20

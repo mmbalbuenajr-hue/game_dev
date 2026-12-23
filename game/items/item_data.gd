@@ -61,6 +61,12 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## Water carriers (the bucket): how many waterings a full one holds. Refilled at a well.
 @export var water_capacity: int = 0
 
+@export_group("Fishing")
+## A fishing rod (Kind TOOL): its cast, fight and rig (game/fishing/). Left click casts it.
+@export var fishing_rod: FishingRodData
+## Bait: one is put on the hook from the bag each time a fish is hooked (the best there is).
+@export var bait: BaitData
+
 @export_group("Look")
 ## Drawn in the hand (weapons, tools). Default: the icon.
 @export var held_texture: Texture2D
@@ -117,6 +123,10 @@ func is_tool() -> bool:
 ## (which strikes too) is held up.
 func is_swung() -> bool:
 	return kind == Kind.TOOL and use_animation != &"" and not rests_raised()
+
+
+func is_fishing_rod() -> bool:
+	return fishing_rod != null
 
 
 ## Used with left click on the tile in front (seeds, the bucket) rather than with a body animation.

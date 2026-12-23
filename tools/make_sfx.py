@@ -20,6 +20,9 @@ Harvesting (game/world/harvestable.gd):
 Player (game/player/player.gd):
   dash_whoosh_N    a dash: a quick rising-then-falling rush of air and cloth
 
+Fishing (game/fishing/): fishing_cast, bobber_plop, fish_nibble, fish_bite, reel_click, line_strain,
+  line_warning, fish_splash, line_snap, fish_catch, fish_approach
+
 Run:  python3 tools/make_sfx.py [set names...]   (all sets when none are given)
 """
 from pathlib import Path
@@ -442,6 +445,152 @@ def shield_slam(seed: int) -> np.ndarray:
     patter = band(grains(rng, dur, 26, (0.002, 0.006), lambda r: r.uniform(0.05, 0.3), (0.15, 0.8)), 600, 4000)
     return finish(1.3 * thud + 0.8 * punch + 0.3 * clang + 0.5 * crack + 1.1 * rumble + 0.5 * patter, 0.9)
 
+# ---------------------------------------------------------------- fishing (game/fishing/)
+
+def fishing_cast(seed: int) -> np.ndarray:
+    """A cast: the rod's swish through the air and the reel's spool whirring out after it."""
+    rng = np.random.default_rng(seed)
+    dur = 0.6
+    t = t_axis(dur)
+    sw = swish(rng, 0.22, 0.05, 900, 4200)
+    x = np.zeros(t.size)
+    place(x, sw, 0.0, 0.8)
+    whirr_t = t_axis(0.42)
+    rate = 55 * np.exp(-whirr_t / 0.35) + 12  # clicks slowing as the line runs out
+    phase = np.cumsum(rate) / RATE
+    clicks = (np.diff(np.floor(phase), prepend=0) > 0).astype(float)
+    tick = np.exp(-np.arange(int(0.003 * RATE)) / (0.0006 * RATE))
+    whirr = band(np.convolve(clicks, tick)[:whirr_t.size] * rng.normal(1, 0.2, whirr_t.size), 2000, 7000)
+    place(x, whirr * np.exp(-whirr_t / 0.3), 0.12, 0.25)
+    return finish(x, 0.5)
+
+
+def bobber_plop(seed: int) -> np.ndarray:
+    """The float landing on still water: a light 'plip' and a soft spatter."""
+    rng = np.random.default_rng(seed)
+    dur = 0.35
+    t = t_axis(dur)
+    f = rng.uniform(750, 950) * (1.0 + 1.0 * np.exp(-t / 0.012))
+    plip = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t / 0.03)
+    spatter = band(rng.normal(0, 1, t.size), 2000, 8000) * np.exp(-t / 0.02) * 0.35
+    return finish(plip + spatter, 0.4)
+
+
+def fish_nibble(seed: int) -> np.ndarray:
+    """A fish mouthing the bait: a tiny bubbly tick at the float."""
+    rng = np.random.default_rng(seed)
+    dur = 0.18
+    t = t_axis(dur)
+    f = rng.uniform(1100, 1500) * (1.0 + 0.6 * t / dur)
+    blip = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t / 0.018)
+    return finish(blip + band(rng.normal(0, 1, t.size), 3000, 9000) * np.exp(-t / 0.008) * 0.2, 0.28)
+
+
+def fish_bite(seed: int) -> np.ndarray:
+    """The float yanked under: a deep 'bloop', a slap of water and a bubble trail."""
+    rng = np.random.default_rng(seed)
+    dur = 0.55
+    t = t_axis(dur)
+    f = rng.uniform(180, 240) * (1.0 + 1.8 * np.exp(-t / 0.03))
+    bloop = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t / 0.09)
+    slap = band(rng.normal(0, 1, t.size), 600, 5000) * np.exp(-t / 0.04) * 0.7
+    x = bloop + slap
+    for _ in range(4):
+        n = int(0.035 * RATE)
+        tc = np.arange(n) / RATE
+        bub = np.sin(2 * np.pi * rng.uniform(700, 1300) * (1 + 1.2 * tc / tc[-1]) * tc) * np.exp(-tc / 0.01)
+        place(x, bub * rng.uniform(0.15, 0.3), rng.uniform(0.12, 0.4))
+    return finish(x, 0.65)
+
+
+def reel_click(seed: int) -> np.ndarray:
+    """One turn of the reel: a few quick ratchet clicks (played over and over while reeling)."""
+    rng = np.random.default_rng(seed)
+    dur = 0.16
+    x = np.zeros(int(dur * RATE))
+    for i in range(4):
+        n = int(0.006 * RATE)
+        tc = np.arange(n) / RATE
+        click = band(rng.normal(0, 1, n), 2500, 9000) * np.exp(-tc / 0.0012)
+        click += np.sin(2 * np.pi * rng.uniform(3200, 3800) * tc) * np.exp(-tc / 0.002) * 0.5
+        place(x, click * rng.uniform(0.6, 1.0), i * 0.038 + rng.uniform(0, 0.004))
+    return finish(x, 0.3)
+
+
+def line_strain(seed: int) -> np.ndarray:
+    """The line under load and the rod creaking: a thin, wavering whine with a woody creak."""
+    rng = np.random.default_rng(seed)
+    dur = 0.7
+    t = t_axis(dur)
+    f = rng.uniform(1800, 2300) * (1 + 0.02 * np.sin(2 * np.pi * rng.uniform(5, 9) * t))
+    whine = np.sin(2 * np.pi * np.cumsum(f) / RATE) * 0.25
+    creak = band(rng.normal(0, 1, t.size) * (np.sin(2 * np.pi * 23 * t) > 0.6), 300, 1500) * 0.6
+    env = np.minimum(1.0, t / 0.08) * np.minimum(1.0, (dur - t) / 0.15)
+    return finish((whine + creak) * env, 0.32)
+
+
+def line_warning(seed: int) -> np.ndarray:
+    """Critical tension: a sharp rising creak and a high twang, close to breaking."""
+    rng = np.random.default_rng(seed)
+    dur = 0.45
+    t = t_axis(dur)
+    f = 2600 * (1 + 0.5 * t / dur)
+    twang = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t / 0.2) * 0.5
+    creak = band(rng.normal(0, 1, t.size) * (np.sin(2 * np.pi * 41 * t) > 0.3), 500, 2500) * np.exp(-t / 0.25)
+    return finish(twang + creak, 0.45)
+
+
+def fish_splash(seed: int) -> np.ndarray:
+    """A fish thrashing at the surface: a burst of splashing water."""
+    rng = np.random.default_rng(seed)
+    dur = 0.6
+    t = t_axis(dur)
+    body = band(rng.normal(0, 1, t.size), 400, 6000) * np.exp(-t / 0.12)
+    drops = band(grains(rng, dur, 30, (0.002, 0.008), lambda r: r.uniform(0.05, 0.5), (0.05, 0.25)), 1500, 9000)
+    return finish(body + 0.8 * drops, 0.55)
+
+
+def line_snap(seed: int) -> np.ndarray:
+    """The line snapping: a hard crack and the rod whipping back with a twang."""
+    rng = np.random.default_rng(seed)
+    dur = 0.5
+    t = t_axis(dur)
+    crack = band(rng.normal(0, 1, t.size), 1500, 10000) * np.exp(-t / 0.01)
+    twang = np.sin(2 * np.pi * np.cumsum(900 * (1 - 0.5 * t / dur)) / RATE) * np.exp(-t / 0.12) * 0.5
+    whip = swish(rng, 0.2, 0.02, 600, 3000)
+    x = crack + twang
+    place(x, whip, 0.02, 0.6)
+    return finish(x, 0.6)
+
+
+def fish_catch(seed: int) -> np.ndarray:
+    """Landing a fish: a wet flop on the bank and a small rising chime."""
+    rng = np.random.default_rng(seed)
+    dur = 0.9
+    t = t_axis(dur)
+    flop = band(rng.normal(0, 1, t.size), 200, 3000) * np.exp(-t / 0.05)
+    x = flop * 0.7
+    for i, note in enumerate((523.25, 659.25, 783.99)):
+        n = int(0.5 * RATE)
+        tc = np.arange(n) / RATE
+        tone = (np.sin(2 * np.pi * note * tc) + 0.3 * np.sin(4 * np.pi * note * tc)) * np.exp(-tc / 0.18)
+        place(x, tone * 0.35, 0.12 + i * 0.09)
+    return finish(x, 0.5)
+
+
+def fish_approach(seed: int) -> np.ndarray:
+    """Something stirring under the float: a few soft bubbles rising."""
+    rng = np.random.default_rng(seed)
+    dur = 0.7
+    x = np.zeros(int(dur * RATE))
+    for _ in range(5):
+        n = int(0.05 * RATE)
+        tc = np.arange(n) / RATE
+        bub = np.sin(2 * np.pi * rng.uniform(400, 800) * (1 + 1.5 * tc / tc[-1]) * tc) * np.exp(-tc / 0.015)
+        place(x, bub * rng.uniform(0.2, 0.45), rng.uniform(0.0, 0.6))
+    return finish(lowpass(x, 3000), 0.22)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -467,6 +616,17 @@ SETS = {
     "water_plop": (water_plop, 2),
     "shield_slam": (shield_slam, 3),
     "puddle_step": (puddle_step, 4),
+    "fishing_cast": (fishing_cast, 2),
+    "bobber_plop": (bobber_plop, 3),
+    "fish_nibble": (fish_nibble, 3),
+    "fish_bite": (fish_bite, 2),
+    "reel_click": (reel_click, 3),
+    "line_strain": (line_strain, 2),
+    "line_warning": (line_warning, 2),
+    "fish_splash": (fish_splash, 3),
+    "line_snap": (line_snap, 2),
+    "fish_catch": (fish_catch, 2),
+    "fish_approach": (fish_approach, 2),
 }
 
 

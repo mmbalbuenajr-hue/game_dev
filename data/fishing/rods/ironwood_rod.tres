@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FishingRodData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/hooks/barbed_hook.tres" id="1_6i88x"]
+[ext_resource type="Resource" path="res://data/fishing/lines/braided_silk_line.tres" id="2_fdsf8"]
+[ext_resource type="Script" path="res://game/fishing/fishing_rod_data.gd" id="3_kymkd"]
+
+[resource]
+script = ExtResource("3_kymkd")
+id = &"ironwood_rod"
+max_cast = 150.0
+charge_time = 1.25
+reel_speed = 1.25
+counter_effectiveness = 1.2
+flexibility = 1.35
+tolerance_bonus = 5.0
+line = ExtResource("2_fdsf8")
+hook = ExtResource("1_6i88x")
+length = 25.0
+wood_color = Color(0.3019608, 0.19215687, 0.12156863, 1)
+wood_light = Color(0.50980395, 0.29411766, 0.22352941, 1)
+grip_color = Color(0.17254902, 0.14117648, 0.08627451, 1)

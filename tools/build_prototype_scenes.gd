@@ -128,6 +128,20 @@ const POND_NAMES := ["STILLWATER", "MIRKMERE", "REEDY HOLLOW", "BLACKWATER POOL"
 	"GREYMERE"]
 ## Keep ponds this many tiles from these spots: the camp, and the open ground the smoke test runs on.
 const POND_AVOID := {Vector2i(152, 101): 30.0, Vector2i(40, 34): 14.0, Vector2i(140, 95): 12.0}
+## The lake: Duskmere, east of the camp, about 3-4 times the open water of a pond, so it has shallow
+## banks, a medium ring and a deep middle (fishing depths, FishingWaters). An uneven union of
+## ellipses (lobes: [dx, dy, rx, ry] in tiles from the centre) with a spit of land (spit, same form)
+## reaching into it from the north, so there is a way out toward deeper water. Its own random numbers
+## (LAKE_SEED), so the ponds and the forest stay as they were.
+const LAKE := {"name": "DUSKMERE LAKE", "center": Vector2(194, 97),
+	"lobes": [[0.0, 0.0, 12.5, 7.5], [9.5, 4.0, 6.5, 4.5], [-8.5, -2.5, 6.0, 4.0], [2.0, 6.0, 6.0, 3.5]],
+	"spit": [3.0, -8.0, 1.7, 4.8]}
+const LAKE_SEED := 9137
+## Fishing spots: shore cells (bearing in degrees from the lake's centre) kept free of reeds and
+## shore plants, so he can stand at the water and cast.
+const LAKE_LANDINGS := [0.0, 55.0, 130.0, 200.0, 250.0, 305.0]
+const POND_AREA := "res://data/fishing/areas/pond.tres"
+const LAKE_AREA := "res://data/fishing/areas/lake.tres"
 const WATER := 2 # terrain id of the water in the pond tileset's terrain set (dirt is DIRT)
 ## Farm: a field south of the camp (tiles there can be tilled with the hoe) and a well beside it
 ## (two tiles wide: WELL_CELL and the tile to its right). Withered plots: already tilled, with dead
@@ -441,9 +455,11 @@ const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel"
 	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16],
 	# For testing the workbench (for now): every monster material, a full stack each, in the bag.
 	["slime_gel", 9999, 17], ["slime_core", 9999, 18], ["wolf_pelt", 9999, 19], ["wolf_fang", 9999, 20],
-	["living_bark", 9999, 21], ["root_fiber", 9999, 22], ["heartwood", 9999, 23]]
+	["living_bark", 9999, 21], ["root_fiber", 9999, 22], ["heartwood", 9999, 23],
+	# Fishing: the willow rod in the hotbar (slot 9), the ironwood rod (deep water) and worms in the bag.
+	["willow_rod", 1, 8], ["ironwood_rod", 1, 12], ["earthworm", 10, 24]]
 ## Items added to a start kit made before them (only when it lacks them and the slot is free).
-const KIT_ADDITIONS := [["sickle", 1, 7]]
+const KIT_ADDITIONS := [["sickle", 1, 7], ["willow_rod", 1, 8], ["ironwood_rod", 1, 12], ["earthworm", 10, 24]]
 const ITEM_DIR := "res://data/items/"
 ## Weather kinds (data/weather/<id>.tres; made once, designer edits are kept). Kept light so the
 ## world stays readable: dim at most 0.3, fog only in patches (and never right around the player).
@@ -472,7 +488,9 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
 	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
-	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "puddle_step": 4}
+	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "puddle_step": 4,
+	"fishing_cast": 2, "bobber_plop": 3, "fish_nibble": 3, "fish_bite": 2, "reel_click": 3, "line_strain": 2,
+	"line_warning": 2, "fish_splash": 3, "line_snap": 2, "fish_catch": 2, "fish_approach": 2}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -653,6 +671,8 @@ func _build_items() -> void:
 		crop.harvest_item = load(ITEM_DIR + String(row[4]) + ".tres")
 		crop.harvest_count = row[5]
 		_save(crop, crop_path)
+	# Fishing: rules, fish, behaviours, rods, lines, hooks, bait, water areas, and the fish / rod items.
+	(load("res://tools/fishing_data_builder.gd") as GDScript).call(&"build")
 	var kit_path := "res://data/player/start_kit.tres"
 	if not ResourceLoader.exists(kit_path):
 		var kit := StartKit.new()
@@ -1139,6 +1159,13 @@ func _build_player(frames: SpriteFrames) -> Node:
 			m.add_child(held)
 	_add(player, rig, player)
 
+	# Fishing (game/fishing/): casting, bites, the fight; draws the rod and line itself.
+	var fishing := Node2D.new()
+	fishing.name = "Fishing"
+	fishing.set_script(load("res://game/fishing/fishing_controller.gd"))
+	fishing.set("rules", load("res://data/fishing/rules.tres"))
+	_add(player, fishing, player)
+
 	var inv := Node.new()
 	inv.name = "Inventory"
 	inv.set_script(load("res://game/items/inventory.gd"))
@@ -1472,11 +1499,13 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	for y in MAP_H + 1:
 		var row := grass[y].duplicate()
 		for x in MAP_W + 1:
-			if _pond_value(ponds, Vector2(x, y)) < 1.9:
+			if _water_value(ponds, Vector2(x, y)) < 1.9:
 				row[x] = 0
 		shore.append(row)
 	var pond_rng := RandomNumberGenerator.new()
 	pond_rng.seed = POND_SEED
+	var lake_rng := RandomNumberGenerator.new()
+	lake_rng.seed = LAKE_SEED
 	for y in MAP_H:
 		for x in MAP_W:
 			var key := ""
@@ -1488,17 +1517,20 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 			if before == "GGGG" or before == "DDDD":
 				alt = rng.randi_range(0, VARIANT_FLAGS.size() - 1)
 			if (key == "GGGG" or key == "DDDD") and key != before:
-				alt = pond_rng.randi_range(0, VARIANT_FLAGS.size() - 1)
+				var by_lake := _lake_value(Vector2(x, y)) < 3.0
+				alt = (lake_rng if by_lake else pond_rng).randi_range(0, VARIANT_FLAGS.size() - 1)
 			elif key != "GGGG" and key != "DDDD":
 				alt = 0
 			ground.set_cell(Vector2i(x, y), 0, WANG[key], alt)
-	var water := _build_water_layer(ponds, pond_rng)
+	var water := _build_water_layer(ponds, pond_rng, lake_rng)
 	_add(root, water, root)
 	root.move_child(water, ground.get_index() + 1)
 
 	_add(root, _build_bounds(), root)
 	_scatter_forest(entities, root, props, Vector2(spawn * T))
 	_build_ponds(root, entities, props, ponds, water, pond_rng)
+	_build_lake(root, entities, props, lake_rng)
+	_build_fishing_waters(root, water)
 	_build_farm(root, entities)
 	_add(entities, _build_workbench(), root)
 	_build_weather(root)
@@ -1669,10 +1701,47 @@ func _pond_value(ponds: Array[Dictionary], at: Vector2) -> float:
 	return best
 
 
+var _lake_noise: FastNoiseLite
+var _pond_serial: int = 0
+
+
+## The lake, like _pond_value: 0 deep inside, 1 on its waterline, growing outward (by distance in
+## tiles from the waterline, so its muddy shore is as wide as a pond's, not scaled up with it).
+func _lake_value(at: Vector2) -> float:
+	var c: Vector2 = LAKE["center"]
+	if absf(at.x - c.x) > 32.0 or absf(at.y - c.y) > 24.0:
+		return INF
+	if _lake_noise == null:
+		_lake_noise = FastNoiseLite.new()
+		_lake_noise.seed = LAKE_SEED
+		_lake_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		_lake_noise.frequency = 0.16
+	var p := at - c
+	var dist := INF # tiles outside the waterline (negative inside)
+	for lobe: Array in LAKE["lobes"]:
+		dist = minf(dist, _ellipse_distance(p - Vector2(lobe[0], lobe[1]), lobe[2], lobe[3]))
+	var spit: Array = LAKE["spit"]
+	dist = maxf(dist, -_ellipse_distance(p - Vector2(spit[0], spit[1]), spit[2], spit[3]) - 0.6)
+	dist += _lake_noise.get_noise_2dv(at) * 1.3 # uneven bays and points
+	return 1.0 + 0.4 * dist
+
+
+## Signed distance (tiles, about) from an ellipse's rim: negative inside.
+func _ellipse_distance(p: Vector2, rx: float, ry: float) -> float:
+	var r := rx * ry / sqrt(pow(ry * cos(p.angle()), 2.0) + pow(rx * sin(p.angle()), 2.0)) if p.length() > 0.001 else minf(rx, ry)
+	return p.length() - r
+
+
+## The nearest water's value (ponds and the lake).
+func _water_value(ponds: Array[Dictionary], at: Vector2) -> float:
+	return minf(_pond_value(ponds, at), _lake_value(at))
+
+
 ## The pond water and its muddy bank: a Wang set (water / dirt) whose dirt is the forest's own dirt
 ## tile, so the bank meets the ground seamlessly. Water quarters of each tile are solid (world layer),
 ## and each tile says how much of it is water (custom data "water", 0..1) for the minimap.
-func _build_water_layer(ponds: Array[Dictionary], prng: RandomNumberGenerator) -> TileMapLayer:
+func _build_water_layer(ponds: Array[Dictionary], prng: RandomNumberGenerator,
+		lake_rng: RandomNumberGenerator) -> TileMapLayer:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(T, T)
 	ts.add_physics_layer()
@@ -1737,10 +1806,11 @@ func _build_water_layer(ponds: Array[Dictionary], prng: RandomNumberGenerator) -
 		for x in MAP_W:
 			var key := ""
 			for c: Vector2i in [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x, y + 1), Vector2i(x + 1, y + 1)]:
-				key += "W" if _pond_value(ponds, Vector2(c)) < 1.0 else "D"
+				key += "W" if _water_value(ponds, Vector2(c)) < 1.0 else "D"
 			if key == "DDDD":
 				continue
-			var alt := prng.randi_range(0, VARIANT_FLAGS.size() - 1) if key == "WWWW" else 0
+			var roll_rng := lake_rng if _lake_value(Vector2(x, y)) < 3.0 else prng
+			var alt := roll_rng.randi_range(0, VARIANT_FLAGS.size() - 1) if key == "WWWW" else 0
 			layer.set_cell(Vector2i(x, y), 0, pond_wang[key], alt)
 	return layer
 
@@ -1778,6 +1848,7 @@ func _build_ponds(root: Node2D, entities: Node2D, props: Dictionary, ponds: Arra
 		marker.set_meta(&"pond_name", pond["name"])
 		marker.set_meta(&"rx", float(pond["rx"]) * T)
 		marker.set_meta(&"ry", float(pond["ry"]) * T)
+		marker.set_meta(&"water_area", POND_AREA)
 		marker.add_to_group(&"pond", true)
 		_add(markers, marker, root)
 		var c: Vector2 = pond["center"]
@@ -1823,6 +1894,97 @@ func _build_ponds(root: Node2D, entities: Node2D, props: Dictionary, ponds: Arra
 				_place_pond_prop(entities, root, props, "sedge_%d" % prng.randi_range(1, 2), at, prng)
 
 
+## The lake: clears the forest from it and its shore, puts its marker (group "pond", the lake's
+## WaterAreaData), and dresses it like a pond: reeds and cattails at the water's edge (but not at the
+## fishing spots, LAKE_LANDINGS), lily pads only near the bank (open water further out), sedge,
+## mossy stones and marshwort on the shore.
+func _build_lake(root: Node2D, entities: Node2D, props: Dictionary, prng: RandomNumberGenerator) -> void:
+	for child in entities.get_children():
+		var node := child as Node2D
+		if node and node.has_node("Sprite") and _lake_value(node.position / T) < 2.3:
+			entities.remove_child(node)
+			node.free()
+	var c: Vector2 = LAKE["center"]
+	var marker := Marker2D.new()
+	marker.name = "Lake"
+	marker.position = c * T
+	marker.set_meta(&"pond_name", LAKE["name"])
+	marker.set_meta(&"rx", 20.0 * T)
+	marker.set_meta(&"ry", 12.0 * T)
+	marker.set_meta(&"water_area", LAKE_AREA)
+	marker.add_to_group(&"pond", true)
+	_add(root.get_node("Ponds"), marker, root)
+	var decor := root.get_node("PondDecor") as Node2D
+	var reeds := ["reeds_1", "reeds_2", "reeds_3", "reeds_4", "cattails_1", "cattails_2", "cattails_3", "cattails_4"]
+	var lilies := ["lily_pad_1", "lily_pad_2", "lily_pad_3", "lily_pad_4", "lily_pad_5"]
+	var lily_cells := {}
+	var shore_cells: Array[Vector2i] = []
+	var herbs := 0
+	for y in range(int(c.y) - 24, int(c.y) + 24):
+		for x in range(int(c.x) - 32, int(c.x) + 32):
+			var cell := Vector2i(x, y)
+			if x < 1 or y < 1 or x >= MAP_W - 1 or y >= MAP_H - 1:
+				continue
+			var wet := 0
+			for k: Vector2i in [cell, cell + Vector2i(1, 0), cell + Vector2i(0, 1), cell + Vector2i(1, 1)]:
+				if _lake_value(Vector2(k)) < 1.0:
+					wet += 1
+			var mid := Vector2(cell) + Vector2(0.5, 0.5)
+			var v := _lake_value(mid)
+			var landing := _lake_landing(mid)
+			if wet == 4:
+				var near_lily := false
+				for d: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
+					near_lily = near_lily or lily_cells.has(cell + d)
+				# Lilies keep to the shallows (within ~2 tiles of the bank) and off the fishing spots.
+				if v > 0.25 and not landing and not near_lily and prng.randf() < 0.35:
+					lily_cells[cell] = true
+					var lily: String = lilies[prng.randi() % lilies.size()]
+					if prng.randf() < 0.22:
+						lily = "lily_flower_%d" % prng.randi_range(1, 2)
+					_place_pond_prop(decor, root, props, lily, mid * T + Vector2(prng.randf_range(-3, 3), prng.randf_range(3, 6)), prng)
+			elif wet >= 1:
+				if not landing and prng.randf() < 0.55:
+					_place_pond_prop(entities, root, props, reeds[prng.randi() % reeds.size()],
+						mid * T + Vector2(prng.randf_range(-3, 3), prng.randf_range(2, 6)), prng)
+			elif v < 1.8 and not landing:
+				shore_cells.append(cell)
+	prng_shuffle(shore_cells, prng)
+	for cell in shore_cells:
+		var at := (Vector2(cell) + Vector2(0.5, 0.75)) * T + Vector2(prng.randf_range(-3, 3), 0)
+		var roll := prng.randf()
+		if herbs < 5 or roll < 0.06:
+			_place_pond_prop(entities, root, props, "marshwort_%d" % prng.randi_range(1, 3), at, prng)
+			herbs += 1
+		elif roll < 0.12:
+			_place_pond_prop(entities, root, props, "pond_stone_%d" % prng.randi_range(1, 2), at, prng)
+		elif roll < 0.36:
+			_place_pond_prop(entities, root, props, "sedge_%d" % prng.randi_range(1, 2), at, prng)
+
+
+## True near one of the lake's fishing spots (a bearing in LAKE_LANDINGS, within ~2.5 tiles of the
+## waterline): kept clear so he can walk up to the water there.
+func _lake_landing(at: Vector2) -> bool:
+	var v := _lake_value(at)
+	if v < 0.55 or v > 2.2:
+		return false
+	var bearing := fposmod(rad_to_deg((at - (LAKE["center"] as Vector2)).angle()), 360.0)
+	for b: float in LAKE_LANDINGS:
+		if absf(angle_difference(deg_to_rad(bearing), deg_to_rad(b))) < deg_to_rad(7.0):
+			return true
+	return false
+
+
+## Fishing waters: reads the Water layer at run time for depths, areas and fish stock (FishingWaters).
+func _build_fishing_waters(root: Node2D, water: TileMapLayer) -> void:
+	var node := Node.new()
+	node.name = "Waters"
+	node.set_script(load("res://game/fishing/fishing_waters.gd"))
+	node.set("default_area", load(POND_AREA))
+	_add(root, node, root)
+	root.move_child(node, water.get_index() + 1)
+
+
 func prng_shuffle(cells: Array[Vector2i], prng: RandomNumberGenerator) -> void:
 	for i in range(cells.size() - 1, 0, -1):
 		var j := prng.randi_range(0, i)
@@ -1835,7 +1997,8 @@ func _place_pond_prop(parent: Node2D, root: Node, props: Dictionary, prop_name: 
 		prng: RandomNumberGenerator) -> void:
 	var node := (props[prop_name]["scene"] as PackedScene).instantiate() as Node2D
 	node.position = p.round()
-	node.name = "%s_%d" % [prop_name.to_pascal_case(), parent.get_child_count()]
+	_pond_serial += 1 # unique, so names stay readable when the chunks gather them (tests go by name)
+	node.name = "%s_P%d" % [prop_name.to_pascal_case(), _pond_serial]
 	if prng.randf() < 0.5:
 		var sprite := node.get_node("Sprite") as Sprite2D
 		sprite.flip_h = true
@@ -2516,6 +2679,19 @@ func _build_hud() -> CanvasLayer:
 	bag.name = "BagPanel"
 	bag.set_script(load("res://game/ui/bag_panel.gd"))
 	bag_margin.add_child(bag)
+	# Fishing: the fight meters over the hotbar while a cast is out, and the debug panel (F6).
+	var fishing_hud := Control.new()
+	fishing_hud.name = "FishingHud"
+	fishing_hud.theme = theme
+	fishing_hud.set_script(load("res://game/ui/fishing_hud.gd"))
+	fishing_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fishing_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(fishing_hud)
+	var fishing_debug := PanelContainer.new()
+	fishing_debug.name = "FishingDebugPanel"
+	fishing_debug.set_script(load("res://game/ui/fishing_debug_panel.gd"))
+	fishing_debug.position = Vector2(6, 58)
+	layer.add_child(fishing_debug)
 	# Full world map (M, or the minimap's corner button); under the settings screen.
 	var world_map := Control.new()
 	world_map.name = "WorldMap"

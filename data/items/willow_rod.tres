@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/rods/willow_rod.tres" id="1_apu0t"]
+[ext_resource type="Texture2D" path="res://assets/art/items/willow_rod.png" id="2_0pgar"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_e5rgp"]
+
+[resource]
+script = ExtResource("3_e5rgp")
+id = &"willow_rod"
+display_name = "Willow Rod"
+description = "A springy willow rod with linen line and a bent hook. Reaches the shallows and the middle of a pond."
+icon = ExtResource("2_0pgar")
+kind = 1
+tool = &"rod"
+fishing_rod = ExtResource("1_apu0t")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FishingHookData" format=3]
+
+[ext_resource type="Script" path="res://game/fishing/fishing_hook_data.gd" id="1_lt70g"]
+
+[resource]
+script = ExtResource("1_lt70g")
+id = &"barbed_hook"
+display_name = "Barbed Hook"
+reaction_window = 0.85
+hold = 0.35

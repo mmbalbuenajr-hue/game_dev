@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bog_pike.png" id="1_5jx12"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_y2vi6"]
+
+[resource]
+script = ExtResource("2_y2vi6")
+id = &"bog_pike"
+display_name = "Bog Pike"
+description = "A long ambush hunter with a mouth full of needles. Mind your fingers."
+icon = ExtResource("1_5jx12")
+kind = 4
+max_stack = 20

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="FishingHookData" format=3]
+
+[ext_resource type="Script" path="res://game/fishing/fishing_hook_data.gd" id="1_f75jo"]
+
+[resource]
+script = ExtResource("1_f75jo")
+id = &"bent_hook"
+display_name = "Bent Hook"

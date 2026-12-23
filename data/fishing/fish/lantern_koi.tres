@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/lantern_koi.tres" id="1_jygpn"]
+[ext_resource type="Resource" path="res://data/items/lantern_koi.tres" id="2_ko7nj"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_pef1j"]
+
+[resource]
+script = ExtResource("3_pef1j")
+id = &"lantern_koi"
+display_name = "Lantern Koi"
+description = "A koi that glows faintly gold after dark. Alchemists pay well for its scales."
+rarity = 3
+behavior = ExtResource("1_jygpn")
+item = ExtResource("2_ko7nj")
+shadow_tint = Color(0.42, 0.3, 0.12, 0.5)
+weight_range = Vector2(1, 4)
+active_phases = Array[StringName]([&"dusk", &"night"])

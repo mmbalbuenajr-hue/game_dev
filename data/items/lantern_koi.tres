@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_koi.png" id="1_46uiu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_m2vq3"]
+
+[resource]
+script = ExtResource("2_m2vq3")
+id = &"lantern_koi"
+display_name = "Lantern Koi"
+description = "A koi that glows faintly gold after dark. Alchemists pay well for its scales."
+icon = ExtResource("1_46uiu")
+kind = 4
+max_stack = 20

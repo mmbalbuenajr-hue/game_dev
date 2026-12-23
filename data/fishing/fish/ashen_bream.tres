@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/ashen_bream.tres" id="1_fwivb"]
+[ext_resource type="Resource" path="res://data/items/ashen_bream.tres" id="2_5mqdb"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_v86oo"]
+
+[resource]
+script = ExtResource("3_v86oo")
+id = &"ashen_bream"
+display_name = "Ashen Bream"
+description = "A deep-bodied grey bream that circles the middle waters in shoals."
+rarity = 1
+behavior = ExtResource("1_fwivb")
+item = ExtResource("2_5mqdb")
+shadow_tint = Color(0.17, 0.17, 0.17, 0.55)
+weight_range = Vector2(0.8, 3.5)

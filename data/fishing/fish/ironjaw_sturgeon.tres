@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/ironjaw_sturgeon.tres" id="1_qm14j"]
+[ext_resource type="Resource" path="res://data/items/ironjaw_sturgeon.tres" id="2_ytvm8"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_yxl30"]
+
+[resource]
+script = ExtResource("3_yxl30")
+id = &"ironjaw_sturgeon"
+display_name = "Ironjaw Sturgeon"
+description = "Armoured with bony plates, older than the forest's oldest oaks. Pulls like an ox."
+rarity = 3
+behavior = ExtResource("1_qm14j")
+item = ExtResource("2_ytvm8")
+silhouette = &"fish_xl"
+shadow_tint = Color(0.1, 0.11, 0.11, 0.65)
+weight_range = Vector2(8, 30)

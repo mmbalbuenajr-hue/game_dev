@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/bog_pike.tres" id="1_csvj4"]
+[ext_resource type="Resource" path="res://data/items/bog_pike.tres" id="2_ksudp"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_y3ny2"]
+
+[resource]
+script = ExtResource("3_y3ny2")
+id = &"bog_pike"
+display_name = "Bog Pike"
+description = "A long ambush hunter with a mouth full of needles. Mind your fingers."
+rarity = 1
+behavior = ExtResource("1_csvj4")
+item = ExtResource("2_ksudp")
+silhouette = &"fish_l"
+shadow_tint = Color(0.12, 0.14, 0.1, 0.6)
+weight_range = Vector2(1.5, 6)

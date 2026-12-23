@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ghostscale_trout.png" id="1_roa0x"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_cw2ps"]
+
+[resource]
+script = ExtResource("2_cw2ps")
+id = &"ghostscale_trout"
+display_name = "Ghostscale Trout"
+description = "Its scales are nearly clear; you can see the bones through them. Leaps when hooked."
+icon = ExtResource("1_roa0x")
+kind = 4
+max_stack = 20

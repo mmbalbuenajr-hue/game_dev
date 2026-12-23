@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="WaterAreaData" format=3]
+
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="1_15cek"]
+[ext_resource type="Resource" path="res://data/fishing/fish/barbed_catfish.tres" id="2_ypiiy"]
+[ext_resource type="Resource" path="res://data/fishing/fish/gloomfin_eel.tres" id="3_i6ea7"]
+[ext_resource type="Resource" path="res://data/fishing/fish/bog_pike.tres" id="4_r4n8l"]
+[ext_resource type="Resource" path="res://data/fishing/fish/ghostscale_trout.tres" id="5_alhtx"]
+[ext_resource type="Resource" path="res://data/fishing/fish/lantern_koi.tres" id="6_n0yh7"]
+[ext_resource type="Resource" path="res://data/fishing/fish/ironjaw_sturgeon.tres" id="7_rtw0m"]
+[ext_resource type="Resource" path="res://data/fishing/fish/old_mossback.tres" id="8_ea3pe"]
+[ext_resource type="Script" path="res://game/fishing/fish_table.gd" id="9_sra20"]
+[ext_resource type="Resource" path="res://data/fishing/fish/silver_roach.tres" id="10_tnxjr"]
+[ext_resource type="Resource" path="res://data/fishing/fish/spotted_tench.tres" id="11_situs"]
+[ext_resource type="Resource" path="res://data/fishing/fish/ashen_bream.tres" id="12_pdx7x"]
+[ext_resource type="Script" path="res://game/fishing/water_area_data.gd" id="13_bxxem"]
+[ext_resource type="Resource" path="res://data/fishing/fish/mud_carp.tres" id="14_5smxx"]
+[ext_resource type="Resource" path="res://data/fishing/fish/reed_perch.tres" id="15_yjud4"]
+
+[sub_resource type="Resource" id="Resource_urfpu"]
+script = ExtResource("9_sra20")
+fish = Array[ExtResource("1_15cek")]([ExtResource("2_ypiiy"), ExtResource("3_i6ea7"), ExtResource("4_r4n8l"), ExtResource("5_alhtx"), ExtResource("6_n0yh7"), ExtResource("7_rtw0m"), ExtResource("8_ea3pe")])
+weights = PackedFloat32Array(28, 14, 10, 22, 10, 16, 5)
+population = 10
+regrow_per_day = 4
+
+[sub_resource type="Resource" id="Resource_mo4kl"]
+script = ExtResource("9_sra20")
+fish = Array[ExtResource("1_15cek")]([ExtResource("10_tnxjr"), ExtResource("11_situs"), ExtResource("12_pdx7x"), ExtResource("4_r4n8l"), ExtResource("3_i6ea7"), ExtResource("2_ypiiy"), ExtResource("6_n0yh7")])
+weights = PackedFloat32Array(15, 20, 25, 20, 12, 8, 4)
+population = 16
+regrow_per_day = 8
+
+[sub_resource type="Resource" id="Resource_cvfi5"]
+script = ExtResource("9_sra20")
+fish = Array[ExtResource("1_15cek")]([ExtResource("14_5smxx"), ExtResource("15_yjud4"), ExtResource("10_tnxjr"), ExtResource("11_situs")])
+weights = PackedFloat32Array(30, 30, 25, 15)
+population = 20
+regrow_per_day = 10
+
+[resource]
+script = ExtResource("13_bxxem")
+id = &"lake"
+display_name = "Duskmere Lake"
+kind = 1
+shallow_max = 2.0
+medium_max = 4.5
+shallow = SubResource("Resource_cvfi5")
+medium = SubResource("Resource_mo4kl")
+deep = SubResource("Resource_urfpu")
+bite_wait = Vector2(5, 11)
+rarity_multipliers = PackedFloat32Array(1, 1, 1, 1, 1)

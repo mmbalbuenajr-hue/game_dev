@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/reed_perch.png" id="1_cdinx"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_laq2u"]
+
+[resource]
+script = ExtResource("2_laq2u")
+id = &"reed_perch"
+display_name = "Reed Perch"
+description = "Barred green perch that hide among the reeds. Bony, but sweet."
+icon = ExtResource("1_cdinx")
+kind = 4
+max_stack = 20

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/ghostscale_trout.tres" id="1_plrm1"]
+[ext_resource type="Resource" path="res://data/items/ghostscale_trout.tres" id="2_jwfol"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_xj75g"]
+
+[resource]
+script = ExtResource("3_xj75g")
+id = &"ghostscale_trout"
+display_name = "Ghostscale Trout"
+description = "Its scales are nearly clear; you can see the bones through them. Leaps when hooked."
+rarity = 3
+behavior = ExtResource("1_plrm1")
+item = ExtResource("2_jwfol")
+silhouette = &"fish_l"
+shadow_tint = Color(0.3, 0.33, 0.36, 0.45)
+weight_range = Vector2(1.5, 5.5)

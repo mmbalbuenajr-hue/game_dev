@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/silver_roach.tres" id="1_ai6ro"]
+[ext_resource type="Resource" path="res://data/items/silver_roach.tres" id="2_3hifl"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_npw7w"]
+
+[resource]
+script = ExtResource("3_npw7w")
+id = &"silver_roach"
+display_name = "Silver Roach"
+description = "A quick little silver fish with red eyes. Good bait for bigger things."
+behavior = ExtResource("1_ai6ro")
+item = ExtResource("2_3hifl")
+silhouette = &"fish_s"
+shadow_tint = Color(0.17, 0.18, 0.18, 0.5)
+weight_range = Vector2(0.1, 0.6)

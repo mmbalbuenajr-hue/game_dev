@@ -756,6 +756,183 @@ def knight_greaves() -> Image.Image:
     return _knight_map(GREAVES_MAP)
 
 
+# ---------------------------------------------------------------- fishing
+
+def fish_icon(length: int, height: int, back: str, side: str, belly: str, light: str, fin: str,
+              tail: str = "fork", pattern: str = "", barbels: bool = False, eel: bool = False,
+              accent: str = "") -> Image.Image:
+    """A fish seen from the side, head to the right, centred on the 16x16 canvas: back / side / belly
+    bands, a lit stripe, fins, a forked or round tail, an eye, and a pattern (spots, bars, scales,
+    plates, moss, glow) that tells the species apart."""
+    img, d = canvas()
+    px = img.load()
+    x0 = (16 - length) // 2 + (1 if tail else 0)
+    x1 = x0 + length - 1
+    cy = 8
+    half = height / 2.0
+    rows = {}
+    for x in range(x0, x1 + 1):
+        t = (x - x0) / max(1, x1 - x0)
+        wave = 0
+        if eel:
+            h = 1.0 if t < 0.85 else 0.6
+            wave = int(round(1.6 * __import__("math").sin(t * 7.5)))
+        else:
+            h = half * max(0.0, 1.0 - ((t - 0.6) / 0.62) ** 2) ** 0.5
+            h = max(h, 0.6) if t < 0.18 else h  # the narrow wrist before the tail
+        top = int(round(cy + wave - h))
+        bot = int(round(cy + wave + h - 0.2))
+        rows[x] = (top, bot)
+        for y in range(top, bot + 1):
+            f = (y - top) / max(1, bot - top)
+            px[x, y] = c(back) if f < 0.3 else (c(side) if f < 0.72 else c(belly))
+        if bot - top >= 3 and 0.1 < t < 0.85:
+            px[x, top + 1 + (bot - top) // 4] = c(light)
+    # tail
+    if tail == "fork":
+        for dy in range(-3, 4):
+            if abs(dy) >= 1:
+                px[x0 - 1, cy + dy] = c(fin)
+        for dy in (-3, -2, 2, 3):
+            px[max(0, x0 - 2), cy + dy] = c(fin)
+    elif tail == "round":
+        for dy in range(-2, 3):
+            px[x0 - 1, cy + dy] = c(fin)
+        for dy in (-1, 0, 1):
+            px[max(0, x0 - 2), cy + dy] = c(fin)
+    # fins: dorsal on top, pelvic below
+    if not eel:
+        mid = x0 + length // 2 - 1
+        top = rows[mid][0]
+        for i, dx in enumerate((-1, 0, 1, 2)):
+            if i < 3:
+                px[mid + dx, top - 1] = c(fin)
+        px[mid, top - 2] = c(fin)
+        bot = rows[mid + 1][1]
+        px[mid + 1, bot + 1] = c(fin)
+        px[mid + 2, bot + 1] = c(fin)
+    else:
+        for x in range(x0 + 1, x1 - 2, 2):
+            px[x, rows[x][0] - 1] = c(fin)
+    # pattern
+    for x in range(x0 + 1, x1 - 1):
+        top, bot = rows[x]
+        if pattern == "bars" and (x - x0) % 3 == 0:
+            for y in range(top, top + max(1, (bot - top) * 2 // 3)):
+                px[x, y] = c(accent or back)
+        elif pattern == "spots" and (x * 7) % 5 == 0 and bot - top >= 2:
+            px[x, top + 1 + (x % 2)] = c(accent or light)
+        elif pattern == "scales" and bot - top >= 3:
+            for y in range(top + 1, bot):
+                if (x + y) % 2 == 0 and y < bot - 1:
+                    px[x, y] = c(accent or light)
+        elif pattern == "plates" and x % 2 == 0:
+            px[x, top] = c(accent or light)
+        elif pattern == "moss" and ((x * 13 + top * 5) % 7) < 2:
+            px[x, top] = c(accent)
+            if bot - top > 2:
+                px[x, top + 1] = c(accent)
+        elif pattern == "glow" and bot - top >= 2 and (x % 3) == 1:
+            px[x, (top + bot) // 2] = c(accent)
+    # eye and mouth
+    ex = x1 - 2
+    top, bot = rows[ex]
+    ey = top + max(1, (bot - top) // 3)
+    px[ex, ey] = c("141210")
+    if bot - top >= 4:
+        px[ex, ey - 1] = c("b0abb3")
+    if barbels:  # whiskers trailing back from the mouth
+        mouth_y = rows[x1][1]
+        for i in range(3):
+            if mouth_y + 1 + i // 2 < 16:
+                px[x1 - i, mouth_y + 1 + i // 2] = c(light)
+    return outlined(img)
+
+
+def mud_carp() -> Image.Image:
+    return fish_icon(12, 7, "463c26", "6d5f42", "988056", "a07368", "573928", "fork", "scales", accent="876e3f")
+
+
+def reed_perch() -> Image.Image:
+    return fish_icon(10, 6, "3e331f", "6c5f42", "988056", "8b878e", "824b39", "fork", "bars", accent="332c1c")
+
+
+def silver_roach() -> Image.Image:
+    return fish_icon(10, 5, "554c38", "8b878e", "b0abb3", "b0abb3", "824b39", "fork", "", accent="")
+
+
+def spotted_tench() -> Image.Image:
+    return fish_icon(11, 7, "332c1c", "514428", "6c5f42", "7f6e48", "3e331f", "round", "spots", accent="92784b")
+
+
+def bog_pike() -> Image.Image:
+    return fish_icon(14, 5, "3e331f", "635637", "887754", "8a8f6f", "514428", "fork", "spots", accent="988056")
+
+
+def ashen_bream() -> Image.Image:
+    return fish_icon(11, 8, "554c38", "79747a", "8b878e", "b0abb3", "554c38", "fork", "scales", accent="8b878e")
+
+
+def gloomfin_eel() -> Image.Image:
+    return fish_icon(14, 3, "1f1910", "3a2516", "4d311f", "635637", "141210", "", "", eel=True)
+
+
+def barbed_catfish() -> Image.Image:
+    return fish_icon(13, 7, "291d0f", "463c26", "6c5f42", "7f6e48", "332c1c", "round", "spots", barbels=True,
+                     accent="1f1910")
+
+
+def ghostscale_trout() -> Image.Image:
+    return fish_icon(12, 6, "79747a", "b0abb3", "c8c4ca", "e0dde2", "8b878e", "fork", "spots", accent="af7f73")
+
+
+def lantern_koi() -> Image.Image:
+    return fish_icon(11, 7, "824b39", "c38b80", "e0c08a", "f0d8a0", "a07368", "fork", "glow", accent="f0d070")
+
+
+def ironjaw_sturgeon() -> Image.Image:
+    return fish_icon(14, 6, "2c2416", "554c38", "79747a", "8b878e", "3e331f", "fork", "plates", barbels=True,
+                     accent="b0abb3")
+
+
+def old_mossback() -> Image.Image:
+    return fish_icon(14, 8, "1f1910", "3e331f", "554c38", "635637", "291d0f", "round", "moss", barbels=True,
+                     accent="5a7040")
+
+
+def fishing_rod(wood: str, wood_l: str, grip: str) -> Image.Image:
+    """A rod lying corner to corner: cork grip at the bottom left, a reel above it, the tip at the top
+    right with the line hanging from it to a hook."""
+    img, d = canvas()
+    px = img.load()
+    pts = [(2 + i, 14 - i) for i in range(12)]
+    for i, (x, y) in enumerate(pts):
+        px[x, y] = c(grip) if i < 3 else c(wood)
+        if 3 <= i < 10:
+            px[x, y - 1] = c(wood_l) if i % 3 else c(wood)
+    px[5, 13] = c("8b878e")  # the reel
+    px[6, 13] = c("b0abb3")
+    px[5, 12] = c("79747a")
+    for y in range(3, 11):  # the line hanging from the tip
+        px[14, y] = c("b0abb3")
+    px[13, 11] = c("8b878e")  # the hook
+    px[13, 10] = c("8b878e")
+    out = outlined(img)
+    op = out.load()
+    for y in range(4, 10):
+        op[14, y] = c("b0abb3")  # keep the line thin (no outline round it)
+        op[15, y] = (0, 0, 0, 0)
+    return out
+
+
+def willow_rod() -> Image.Image:
+    return fishing_rod("92784b", "b8a070", "614030")
+
+
+def ironwood_rod() -> Image.Image:
+    return fishing_rod("4d311f", "824b39", "2c2416")
+
+
 ICONS = {
     "torch": torch, "torch_held": torch_held,
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler,
@@ -768,6 +945,10 @@ ICONS = {
     "knight_sword": knight_sword, "knight_sword_sheathed": knight_sword_sheathed, "knight_shield": knight_shield,
     "knight_shield_held": knight_shield_held, "knight_breastplate": knight_breastplate,
     "knight_greaves": knight_greaves,
+    "mud_carp": mud_carp, "reed_perch": reed_perch, "silver_roach": silver_roach, "spotted_tench": spotted_tench,
+    "bog_pike": bog_pike, "ashen_bream": ashen_bream, "gloomfin_eel": gloomfin_eel, "barbed_catfish": barbed_catfish,
+    "ghostscale_trout": ghostscale_trout, "lantern_koi": lantern_koi, "ironjaw_sturgeon": ironjaw_sturgeon,
+    "old_mossback": old_mossback, "willow_rod": willow_rod, "ironwood_rod": ironwood_rod,
 }
 
 

@@ -2,13 +2,20 @@ shader_type canvas_item;
 // Animated pond water on the Water TileMapLayer, kept on the pixel grid (every effect is worked out
 // per world pixel, so nothing blurs): thin dashed ripple lines drifting across the surface, a slow
 // darker / lighter swell, and the odd glint twinkling. Only water pixels change (blue-green ones);
-// the muddy bank (browns) is left as drawn.
+// the muddy bank (browns) is left as drawn. Depth (FishingWaters' depth map: 0 shallow, 0.5 medium,
+// 1 deep per tile) darkens the water a little and cools it toward deep_tint, in three dithered bands.
 
 uniform vec4 crest_color : source_color = vec4(0.40, 0.49, 0.46, 1.0); // ripple line (from the palette, 667c76-ish)
 uniform vec4 glint_color : source_color = vec4(0.69, 0.67, 0.70, 1.0); // a sparkle (b0abb3)
 uniform float speed = 1.0;
 uniform float crest_strength = 0.55;
 uniform float swell_strength = 0.12;
+uniform sampler2D depth_map : filter_linear, repeat_disable;
+uniform vec2 depth_origin = vec2(0.0); // world px of the map's top-left corner
+uniform vec2 depth_size = vec2(0.0); // world px the map covers (0: no depth shading)
+uniform vec4 deep_tint : source_color = vec4(0.10, 0.17, 0.19, 1.0);
+uniform float depth_darken = 0.16;
+uniform float depth_cool = 0.22;
 
 varying vec2 world;
 
@@ -48,6 +55,18 @@ void fragment() {
 	float h = hash(p);
 	float twinkle = step(0.9975, h) * step(0.9, sin(t * 2.3 + h * 97.0));
 	col = mix(col, glint_color.rgb, twinkle * 0.85);
+
+	if (depth_size.x > 0.0) {
+		float v = texture(depth_map, (world - depth_origin) / depth_size).r;
+		// 4x4 ordered dither so the bands meet in a pixel pattern, not a soft blend
+		int bx = int(mod(p.x, 4.0));
+		int by = int(mod(p.y, 4.0));
+		int b = (bx + by * 4);
+		float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+		float level = floor(clamp(v * 2.0 + (bayer[b] / 16.0 - 0.47) * 0.9, 0.0, 2.0) + 0.5) * 0.5;
+		col *= 1.0 - depth_darken * level;
+		col = mix(col, deep_tint.rgb, depth_cool * level);
+	}
 
 	COLOR = vec4(mix(c.rgb, col, watery), c.a);
 }

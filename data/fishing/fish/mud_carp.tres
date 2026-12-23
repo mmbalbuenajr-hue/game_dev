@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/mud_carp.tres" id="1_6vjjg"]
+[ext_resource type="Resource" path="res://data/items/mud_carp.tres" id="2_jym6f"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_ymjpi"]
+
+[resource]
+script = ExtResource("3_ymjpi")
+id = &"mud_carp"
+display_name = "Mud Carp"
+description = "A slow, bronze-sided carp that grubs in the silt. Hearty in a stew."
+behavior = ExtResource("1_6vjjg")
+item = ExtResource("2_jym6f")
+shadow_tint = Color(0.16, 0.15, 0.1, 0.55)
+weight_range = Vector2(0.6, 2.8)

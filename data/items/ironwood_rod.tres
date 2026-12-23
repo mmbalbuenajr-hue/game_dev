@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/rods/ironwood_rod.tres" id="1_m1ieo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ironwood_rod.png" id="2_i567j"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_8f10m"]
+
+[resource]
+script = ExtResource("3_8f10m")
+id = &"ironwood_rod"
+display_name = "Ironwood Rod"
+description = "Dark ironwood, silk line and a barbed hook. Casts far enough to reach deep water."
+icon = ExtResource("2_i567j")
+kind = 1
+tool = &"rod"
+fishing_rod = ExtResource("1_m1ieo")

@@ -60,6 +60,7 @@ func _init() -> void:
 	_action("hotbar_next", [], [MOUSE_BUTTON_WHEEL_DOWN])
 	_action("hotbar_prev", [], [MOUSE_BUTTON_WHEEL_UP])
 	_action("debug_skeleton", [KEY_F3]) # debug: draw the character's skeleton
+	_action("debug_fishing", [KEY_F6]) # debug: the fishing debug panel
 
 	# Retired: the Wide Slash / Piercing Thrust skills (replaced by combat stance combos).
 	for retired in ["skill_1", "skill_2"]:

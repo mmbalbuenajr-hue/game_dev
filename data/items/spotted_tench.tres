@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/spotted_tench.png" id="1_scmxv"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_abrxp"]
+
+[resource]
+script = ExtResource("2_abrxp")
+id = &"spotted_tench"
+display_name = "Spotted Tench"
+description = "Slime-green and freckled with gold. Folk say its slime heals cuts."
+icon = ExtResource("1_scmxv")
+kind = 4
+max_stack = 20

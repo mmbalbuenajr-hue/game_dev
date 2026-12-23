@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishData" format=3]
+
+[ext_resource type="Resource" path="res://data/fishing/behaviors/gloomfin_eel.tres" id="1_7x3kf"]
+[ext_resource type="Resource" path="res://data/items/gloomfin_eel.tres" id="2_qk83g"]
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="3_51lqs"]
+
+[resource]
+script = ExtResource("3_51lqs")
+id = &"gloomfin_eel"
+display_name = "Gloomfin Eel"
+description = "A black eel that twists like smoke. Its oil burns with a blue flame."
+rarity = 2
+behavior = ExtResource("1_7x3kf")
+item = ExtResource("2_qk83g")
+silhouette = &"eel"
+shadow_tint = Color(0.08, 0.09, 0.1, 0.62)
+weight_range = Vector2(0.8, 3.2)
