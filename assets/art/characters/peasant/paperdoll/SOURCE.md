@@ -91,8 +91,12 @@ with `character_equipment make_item` on this character:
 (The peasant's own hair item came back empty under his hood, so the hair was made new.) Two clips were
 added for the combat stance, skeleton-v3 custom motion, 8 frames, 8 directions, 48px canvas like walk
 (24 generations each), drawn empty-handed (the game draws the sword and shield):
-- combat_idle `5f9ac8cd-537f-4126-b8a0-8f8497de108c`: library move `guard` (energy 0.7), hands on top.
-- combat_walk `c2afd741-e473-4419-9e0e-945813dae1c0`: library move `walk` (energy 0.9), same hands.
+- combat_idle = PixelLab `combat_idle_wide` `880a26ba-54d3-4fd9-bc08-a82330b0f994`: poses written out, a wide low
+  fighting stance (feet apart, left foot forward, knees bent, slow bob), hands on guard.
+- combat_walk = PixelLab `combat_walk_low` `47da8910-b58c-49a7-a78e-c1915038881e`: library move `walk` (energy 1.0)
+  with the pelvis held low and the same guard hands.
+(The first, upright versions, `combat_idle` 5f9ac8cd-… and `combat_walk` c2afd741-…, are still on the character but
+unused.)
 The hand positions are in `tool_poses.json` (`combat_idle`, `combat_walk`); `tools/make_skeleton.py`
 projects them (their first frame is the guard, so patch tracking can't start from the rotation).
 All three items were dressed on all ten animations (42-63 generations each, ~500 in all).
