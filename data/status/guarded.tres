@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_jslha"]
+
+[resource]
+script = ExtResource("1_jslha")
+id = &"guarded"
+display_name = "Guarded"
+duration = 2.0
+strength = -0.3
+stat = &"damage_taken"

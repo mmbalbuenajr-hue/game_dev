@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_xyfol"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_73xdi"]
+[ext_resource type="Resource" path="res://data/status/bleeding.tres" id="3_kohke"]
+
+[resource]
+script = ExtResource("1_xyfol")
+id = &"sword_heavy_1"
+display_name = "Heavy Cut"
+input = &"heavy"
+animation = &"sword_heavy_1"
+events = {
+3: [&"windup_peak"],
+5: [&"impact"]
+}
+effect = &"sword_arc"
+sound = &"skill_slash"
+damage_scale = 1.4
+poise_damage = 16.0
+armor_penetration = 0.3
+stagger_power = 1.8
+knockback = 140.0
+status_effects = Array[ExtResource("2_73xdi")]([ExtResource("3_kohke")])
+status_amounts = PackedFloat32Array(40)
+hit_frames = PackedInt32Array(5)
+reach = 28.0
+arc_degrees = 70.0
+move_distance = 8.0
+move_frames = Vector2i(4, 5)
+stamina_cost = 14.0
+buffer_from_frame = 3
+cancel_from_frame = 9
+hitstop = 0.09
+camera_shake = 2.0

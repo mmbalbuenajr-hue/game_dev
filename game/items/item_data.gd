@@ -48,6 +48,11 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var base_damage: float = 0.0
 ## blunt, slash, pierce or fire: monsters take more or less of each (MonsterData.multipliers).
 @export var element: StringName = &"blunt"
+## Flat extra damage by type on every attack with it (elemental weapons later: {&"fire": 2.0}).
+@export var extra_damage: Dictionary = {}
+## How a primary weapon fights (data/weapon_classes/): its combo chains, finishers and block. Empty on
+## tools and off-hand items.
+@export var weapon_class: WeaponClass
 ## Seeds: the crop they grow (data/crops/<crop>.tres), planted on tilled soil with left click.
 @export var crop: StringName = &""
 ## Water carriers (the bucket): how many waterings a full one holds. Refilled at a well.
@@ -64,7 +69,7 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var held_upright: bool = false
 ## Paperdoll layer: the same animations as the body ("walk_east"...), drawn over it while worn.
 @export var layer_frames: SpriteFrames
-## Weapons out of combat stance (Y): where it is carried while put away. &"hip": in its scabbard at
+## Weapons out of combat stance (R): where it is carried while put away. &"hip": in its scabbard at
 ## the left hip (stowed_texture); &"back": slung on the back (shields, held_texture). Empty: not shown.
 @export var stow: StringName = &""
 ## Drawn at the hip while put away (the sword in its scabbard). Default: held_texture / the icon.

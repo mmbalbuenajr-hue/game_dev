@@ -1,0 +1,112 @@
+class_name AttackData
+extends Resource
+## One attack (designer-editable .tres in data/attacks/): what it looks like, when it hits, how much
+## health and poise damage it deals, of which damage types, how it is delivered (melee swing,
+## projectile, multi-hit, area, persistent zone) and what it applies (crowd control, status effects).
+## Every weapon class builds its moves from these; every delivery goes through DamageCalc.
+## Timing is in animation frames of `animation` ("<animation>_<facing>" in the player's SpriteFrames).
+
+enum Delivery { MELEE, PROJECTILE, MULTI_HIT, AREA, ZONE }
+enum Shape { ARC, LINE, CIRCLE }
+## Which equipped weapon supplies the base damage (shield attacks use the shield).
+enum Source { PRIMARY, SECONDARY }
+
+@export var id: StringName
+@export var display_name: String = ""
+## &"light" or &"heavy" (the input that performs it; weapon classes may add others).
+@export var input: StringName = &"light"
+@export var source: Source = Source.PRIMARY
+
+@export_group("Animation")
+@export var animation: StringName = &"attack_strike"
+## Playback speed (1 = the clip's own frame rate and per-frame timing).
+@export var speed_scale: float = 1.0
+## Animation events by frame: {frame: [names]} (e.g. {5: [&"swoosh"]}); the Player emits
+## attack_event(name, attack) on that frame. Finishers hook their effects here.
+@export var events: Dictionary = {}
+@export var effect: StringName = &"" ## SkillEffect strip shown on the first hit (slash, thrust...)
+@export var sound: StringName = &"" ## SFX set played on the first hit frame
+@export var swing_sound: StringName = &"" ## SFX set played as the swing starts
+
+@export_group("Damage")
+@export var delivery: Delivery = Delivery.MELEE
+## Health damage = the source weapon's base_damage x damage_scale, split over damage types by
+## damage_split ({type: share}); empty split = the weapon's own element.
+@export var damage_scale: float = 1.0
+@export var damage_split: Dictionary = {}
+## Flat extra damage by type, added on top (elemental add-ons: {&"fire": 2.0}).
+@export var extra_damage: Dictionary = {}
+@export var poise_damage: float = 10.0
+## Fraction (0..1) of the target's armor ignored by this hit only.
+@export_range(0.0, 1.0) var armor_penetration: float = 0.0
+## Compared with the target's stagger / interruption resistance: higher interrupts tougher foes.
+@export var stagger_power: float = 1.0
+## Push on the target (pixels per second), scaled by its knockback diminishing returns.
+@export var knockback: float = 120.0
+## Crowd control applied on hit (&"stun", &"root"...; empty = none) and its full duration.
+@export var crowd_control: StringName = &""
+@export var cc_duration: float = 0.0
+## Status effects applied on hit, with the amount for each (buildup, or stacks for instant ones).
+@export var status_effects: Array[StatusEffectData] = []
+@export var status_amounts: PackedFloat32Array = PackedFloat32Array()
+
+@export_group("Hit area")
+## Frames on which the hit area is active. More than one frame = a multi-hit attack (each target can
+## be hit once per listed frame).
+@export var hit_frames: PackedInt32Array = PackedInt32Array([3])
+@export var shape: Shape = Shape.ARC
+## ARC / CIRCLE radius, LINE length (pixels from his chest).
+@export var reach: float = 26.0
+## ARC: degrees each side of the aim.
+@export var arc_degrees: float = 75.0
+## LINE: half width.
+@export var width: float = 7.0
+## Most targets one hit frame can damage (0 = all in the area).
+@export var max_targets: int = 0
+
+@export_group("Movement")
+## Steps this far toward the aim over move_frames (x = first frame, y = last): the lunge is part of the
+## animation, so the body moves with the drawn step.
+@export var move_distance: float = 0.0
+@export var move_frames: Vector2i = Vector2i(0, 0)
+
+@export_group("Flow")
+@export var stamina_cost: float = 8.0
+## Frame from which the next attack input is remembered (buffered), and frame from which the next
+## attack may start (the rest of this one is cancelled). -1 = only after it ends.
+@export var buffer_from_frame: int = 2
+@export var cancel_from_frame: int = -1
+## Seconds the game freezes the attacker and the target on a hit (weight), and camera shake strength.
+@export var hitstop: float = 0.05
+@export var camera_shake: float = 0.0
+
+@export_group("Projectile")
+@export var projectile_texture: Texture2D
+@export var projectile_speed: float = 220.0
+@export var projectile_range: float = 200.0
+## How many targets it passes through after the first (0 = stops at the first).
+@export var projectile_pierce: int = 0
+@export var projectile_count: int = 1
+## Degrees between projectiles when projectile_count > 1.
+@export var projectile_spread: float = 10.0
+
+@export_group("Zone")
+## AREA: one burst of radius `reach` around the impact point. ZONE: stays for zone_duration and hits
+## everything inside every zone_tick seconds.
+@export var zone_duration: float = 3.0
+@export var zone_tick: float = 0.5
+
+@export_group("Combo")
+## Set on finisher attacks (the 3rd hit of a Sword & Shield combo): the input sequence, e.g. "LLH".
+@export var finisher_sequence: String = ""
+
+
+## The damage split for a hit with `weapon` (its element when the attack gives none).
+func split_for(weapon: ItemData) -> Dictionary:
+	if not damage_split.is_empty():
+		return damage_split
+	return {weapon.element if weapon else DamageTypes.BLUNT: 1.0}
+
+
+func status_amount(i: int) -> float:
+	return status_amounts[i] if i < status_amounts.size() else 1.0

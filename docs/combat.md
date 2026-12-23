@@ -1,0 +1,173 @@
+# Combat framework
+
+The rules every weapon class shares (Sword & Shield now; Bow and Dagger later). Code lives in
+`game/combat/`; designer data in `data/combat/`, `data/status/`, `data/attacks/`,
+`data/weapon_classes/` and per monster in `data/monsters/`. All of it is checked by the smoke test
+(`_combat_checks`).
+
+## Controls
+
+| Stance | Input | Action |
+|---|---|---|
+| Normal | R | Enter combat stance (weapon_draw plays) |
+| Normal | Shift (hold) | Sprint |
+| Normal | Left click | Use the selected tool, or draw the sword and do a light attack |
+| Combat | Left click | Light attack: shield (Sword & Shield) |
+| Combat | Right click | Heavy attack: sword |
+| Combat | Shift (hold) | Block with the shield (rooted, faces the aim). There's no sprint in combat |
+| Combat | Space | Directional dash (cancels the block, and an attack's recovery once its last hit is out) |
+| Combat | R | Back to normal stance (weapon_draw reversed) |
+| Both | Mouse | Aim. The aiming mark at his feet shows it; on guard he faces it |
+
+On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_strafe_left` /
+`combat_strafe_right`) relative to the aim, at the weapon class's speed factors.
+
+## Pieces
+
+- **DamageTypes**: physical `slash`, `blunt`, `pierce` (reduced by armor); elemental `fire`, `frost`,
+  `lightning`, `earth` (not reduced by armor). Any new type is just a new StringName.
+- **AttackData** (`data/attacks/*.tres`) describes one attack:
+  - its animation, hit frames and named events per frame;
+  - delivery (`MELEE`, `MULTI_HIT`, `PROJECTILE`, `AREA`, `ZONE`) and shape (arc / line / circle);
+  - damage scale and split by type, flat extras, poise damage, armor penetration, stagger power,
+    knockback, crowd control, and status effects with their amounts;
+  - lunge distance over frames, stamina, buffer and cancel frames, hitstop, camera shake and effect.
+- **WeaponClass** (`data/weapon_classes/*.tres`) holds:
+  - the input map;
+  - chains per input by combo position, and the combo length and grace;
+  - finishers by sequence, plus the reserved sequences;
+  - block values and combat movement speeds.
+
+  The primary weapon names its class in `ItemData.weapon_class`.
+- **ComboTracker**: the sequence so far for any class. The next attack comes from the chain at
+  position `sequence.length()`. At the last position, it is the finisher for the full sequence if one
+  is made.
+- **AttackResolver**: shape tests, and one `hit()` used by melee swings, multi-hits, projectiles and
+  zones alike.
+- **Projectile** / **DamageZone** are the projectile and persistent-zone deliveries (AREA = a zone
+  with one pulse). They are minimal now, but tested.
+- **StatusEffectData** / **StatusEffects** handle id, duration, strength, stack limit, refresh rule
+  (refresh / add stack / extend / ignore), tick interval, resistances (per monster), source, expiry
+  (remove all / one stack), buildup, conditions (damage type, minimum damage) and reapply cooldown.
+  - Kinds: `MODIFIER` (armor, armor_reduction, damage_taken, poise_taken, speed), `DOT`, and `CROWD`.
+  - Sword & Shield uses `armor_break` (shield swipe) and `bleeding` (sword buildup).
+  - `vulnerable`, `guarded`, `slowed` and `stun` are ready for later attacks.
+- **CrowdControlRules** (`data/combat/crowd_control.tres`) sets diminishing returns per category.
+
+## Damage calculation order
+
+`DamageCalc.resolve(attack, weapon, defense, offense, precision)` works per damage type in the hit:
+
+1. **Base.** `weapon.base_damage × attack.damage_scale × type share`, plus flat extras (attack and
+   weapon).
+2. **Attacker.** `× (1 + 5% per Offense)`. A critical hit (2% chance per Precision) is `× 1.5`.
+   DOT ticks skip this step.
+3. **Type.** `× target multiplier[type]`: below 1 is resistance, above 1 is vulnerability, and a
+   missing type counts as 1.
+4. **Armor** (physical types only).
+   - Effective armor = `max(armor − armor_reduction, 0) × (1 − armor_penetration)`.
+   - Damage `× 20 / (20 + effective armor)`.
+   - **Armor reduction** is a status on the target. It lasts and helps every later hit, from any
+     attacker.
+   - **Armor penetration** belongs to one attack and helps only that hit.
+   - Percentages, not flat subtraction, so fast multi-hit weapons and slow heavy ones lose the same
+     share to armor.
+5. **Target modifiers.** `× (1 + damage_taken)`: vulnerability (the poise-break bonus, the
+   `vulnerable` status) adds to it, and damage reduction (`guarded`) subtracts from it.
+6. **Floor.** Steps 4 and 5 together never remove more than **75%**, and any hit that had damage
+   deals at least **1**. No pile of defences makes a target invulnerable.
+
+Poise damage = `attack.poise_damage × (1 + 5% per Offense) × (1 − poise_resistance) × (1 + poise_taken)`.
+It is 0 while the target is already broken.
+
+Example: the Knight's Sword (8 slash) uses Heavy Cut (× 1.4, 30% penetration) on a rootling (slash ×
+2.0, armor 4), with Offense 1:
+
+- 8 × 1.4 = 11.2;
+- × 1.05 (Offense) = 11.76;
+- × 2.0 (slash) = 23.52;
+- effective armor 4 × 0.7 = 2.8, so × 20 / 22.8 = **20.6**.
+
+## Poise, stagger, vulnerability
+
+Each monster has `max_poise`, `poise_resistance`, `poise_regen` (per second) after
+`poise_regen_delay`, `vulnerable_time`, `vulnerable_damage_bonus`, `stagger_resistance`,
+`interrupt_resistance`, `stagger_time`, `cc_resistance`, `status_resistances` and `is_boss`.
+
+- Every attack hit takes poise. At 0 the monster is **poise-broken**:
+  - its action is interrupted;
+  - it takes `vulnerable_damage_bonus` more damage for `vulnerable_time`, then its poise refills;
+  - the look is procedural for now: it wobbles and tilts, its outline flashes, dizzy stars circle its
+    head, and a small bar shows how long it stays open.
+- A normal hit interrupts (staggers) only if `attack.stagger_power` reaches the monster's
+  `stagger_resistance`. If the monster is mid-attack, it must reach `interrupt_resistance` instead.
+  Bosses ignore normal staggers, and only a poise break interrupts them.
+- Rootling example: shield hits (1.5 / 1.2) stagger it while it's idle, but only heavy cuts (1.8)
+  interrupt its attack (1.6).
+
+## Crowd control diminishing returns
+
+Stun, stagger, knockback, slow, root and freeze each keep a count per target within a recovery
+window. The defaults for stun are:
+
+- 100%, then 60%, then 30% of the full duration;
+- then immune for 6 s;
+- the count resets after 8 s without a stun.
+
+One tracker per target is shared by every attack and weapon class, so mixing classes can't lock a
+monster. `cc_resistance` cuts every duration first. Health and poise damage are never reduced by this.
+
+## Sword & Shield
+
+| Input | Combo position | Attack |
+|---|---|---|
+| L | 1 | Shield Bash |
+| L | 2 | Shield Swipe |
+| L | 3 | Shield Bash (until the finisher is made) |
+| H | 1 | Heavy Cut |
+| H | 2 | Heavy Sweep |
+| H | 3 | Heavy Cut (until the finisher is made) |
+
+- **Shield Bash**: shield 4 blunt; poise 14, stagger 1.5; 6 px lunge.
+- **Shield Swipe**: × 0.9 blunt; poise 10; 85° arc; applies 1 stack of Armor Break (−3 armor, up to
+  3 stacks).
+- **Heavy Cut**: × 1.4 slash; poise 16; 30% penetration; stagger 1.8; 40 bleed buildup; 8 px lunge.
+- **Heavy Sweep**: multi-hit on 2 frames, × 0.7 each; 115° arc; 25 bleed buildup each.
+- **Block**:
+  - stops 80% of a hit inside 70° of his facing;
+  - costs 1.5 stamina per point of damage blocked;
+  - the attacker takes 6 poise;
+  - at 0 stamina the guard breaks (0.8 s stagger).
+- **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
+  (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`
+  under its sequence, the chain's standard third attack plays and `Player.finisher_started(sequence,
+  null)` is emitted. Finishers have no cooldowns.
+- **Input buffer**: from an attack's `buffer_from_frame` the next input is remembered (earlier presses are ignored, so mashing does nothing). From
+  `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on
+  if the next input comes within `combo_grace` (0.35 s) after an attack.
+
+## Animation quality
+
+- Every attack clip is a PixelLab skeleton-v3 animation with its own poses (`tool_poses.json`). Each
+  one goes anticipation → impact → follow-through → recovery and ends on the guard pose, so clips chain
+  without popping.
+- All 8 directions are generated: none are mirrored, so the sword stays in the right hand.
+- Frame counts are set by the motion, not capped: shield clips have 10 frames, heavy cuts 12, block
+  raise 5, hold 6, steps and strafes 8, the draw 8, and the flinch 6.
+- Per-frame timing (`FRAME_TIMING` in the build script) holds anticipation frames longer, snaps
+  through the strike and holds the impact.
+- Hit frames, lunges and events are frame numbers in each AttackData. The hit area is live only on
+  those frames, and the lunge covers its distance over exactly its `move_frames`.
+- A connecting hit freezes attacker and target for `hitstop` (50-90 ms) and shakes the camera by
+  `camera_shake` pixels.
+- Weapons are drawn by the game from the item icons (`SkeletonRig`), never by PixelLab. The clips are
+  generated empty-handed, and held angles come from the poses' tool vectors.
+
+## Adding a weapon class (Bow, Dagger)
+
+1. Make its AttackData files: a bow's use `delivery = PROJECTILE` (projectile_* fields); a dagger's
+   use fast `MULTI_HIT` frames, and the percentage armor keeps them fair.
+2. Make a WeaponClass with its inputs, chains, `combo_length` and block (`can_block = false` for a
+   bow), and set it on the weapon item.
+3. Generate its clips and add their ANIMS / FRAME_TIMING rows. Nothing in the Player assumes three
+   hits, two inputs or a shield.

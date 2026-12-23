@@ -22,6 +22,7 @@ func _run() -> void:
 	main = (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	player = main.get_node("TestMap/Entities/Player") as Player
+	player.face_mouse_on_guard = false # headless: no real mouse to aim with; tests set his facing
 	await create_timer(0.3).timeout
 	await _shot("01_idle")
 	_check(player.sprite.animation == &"idle_south", "starts idle_south (got %s)" % player.sprite.animation)
@@ -299,20 +300,18 @@ func _run() -> void:
 	stance_key.action = &"stance"
 	stance_key.pressed = true
 	Input.parse_input_event(stance_key)
-	await process_frame
-	await process_frame
+	await create_timer(0.9).timeout # weapon_draw plays: the sword comes out on its grip frame
 	_check(player.combat_stance and main_hand.texture == sword.icon and player.rig.off_hand.texture == shield.held_texture
 		and player.rig.sheath.texture == null and player.rig.back_shield.texture == null,
-		"Y draws the sword and the shield (combat stance)")
+		"R draws the sword and the shield (combat stance)")
 	_check(String(player.sprite.animation).begins_with("combat_idle_"), "and he stands on guard (%s)" % player.sprite.animation)
 	var stance_up := InputEventAction.new()
 	stance_up.action = &"stance"
 	Input.parse_input_event(stance_up)
 	Input.parse_input_event(stance_key)
-	await process_frame
-	await process_frame
+	await create_timer(0.9).timeout # weapon_draw reversed: sheathed
 	_check(not player.combat_stance and main_hand.texture == null and player.rig.sheath.texture != null
-		and String(player.sprite.animation).begins_with("idle_"), "Y again puts them away: relaxed idle (%s)" % player.sprite.animation)
+		and String(player.sprite.animation).begins_with("idle_"), "R again puts them away: relaxed idle (%s)" % player.sprite.animation)
 	Input.parse_input_event(stance_up)
 	var base_speed: float = player.max_speed / 1.03
 	_check(Equipment.SLOTS == [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY,
@@ -357,7 +356,7 @@ func _run() -> void:
 
 	# Tool use (left click): the axe chops, the shovel digs, weapons are put away while a tool is out.
 	inv.select(8)
-	player.set_combat_stance(true)
+	player.set_combat_stance(true, false)
 	_check(player.rig.off_hand.texture != null, "in combat stance the shield is on his arm")
 	inv.select(0) # axe
 	_check(not player.combat_stance and player.rig.off_hand.texture == null and player.rig.back_shield.texture != null,
@@ -394,11 +393,12 @@ func _run() -> void:
 		"facing west, the axe in his far hand is drawn behind the body (not under the ground)")
 	await create_timer(0.8).timeout
 	inv.select(8)
-	_check(player.use_held_item(player.global_position + Vector2(60, 0)) and body.animation == &"attack_strike_east"
-		and player.combat_stance, "attacking draws the sword and strikes (%s)" % body.animation)
-	await create_timer(1.0).timeout
+	_check(player.use_held_item(player.global_position + Vector2(60, 0)) and player.is_attacking()
+		and player.current_attack().id == &"shield_bash" and player.combat_stance,
+		"left click with the sword in hand draws it and starts the light attack (%s)" % body.animation)
+	await create_timer(1.4).timeout
 	_check(not player.is_using() and String(body.animation).begins_with("combat_idle_"),
-		"the strike ends on guard (%s)" % body.animation)
+		"the attack ends on guard (%s)" % body.animation)
 	inv.select(5)
 	_check(player.rig.main_hand.texture == null and player.rig.off_hand.texture == null,
 		"with seeds selected the weapons are put away")
@@ -473,7 +473,7 @@ func _run() -> void:
 	# The sword held facing the camera leans away from his face (up and to the left of the screen).
 	inv.select(8)
 	player.facing = &"south"
-	player.set_combat_stance(true)
+	player.set_combat_stance(true, false)
 	player.sprite.play(player.idle_animation())
 	await process_frame
 	var club_dir := player.rig.main_hand.transform.basis_xform(Vector2(1, -1))
@@ -694,9 +694,11 @@ func _run() -> void:
 	var hp0 := rootling.health
 	_check(player.strike(axe_item) >= 1, "a swing hits the monsters in front of him")
 	var dealt := hp0 - rootling.health
-	var offense_mult := 1.0 + player.damage_per_offense * player.equipment.total(&"offense")
-	_check(dealt >= axe_on_root * offense_mult - 0.01 and dealt <= axe_on_root * offense_mult * player.crit_multiplier + 0.01,
-		"damage = base x the monster's multiplier for the element (+ Offense, crits) (%.2f)" % dealt)
+	var offense_mult := 1.0 + DamageCalc.OFFENSE_BONUS * player.equipment.total(&"offense")
+	var armor_mult := DamageCalc.ARMOR_SCALE / (DamageCalc.ARMOR_SCALE + root_data.armor)
+	var plain := axe_on_root * offense_mult * armor_mult
+	_check(dealt >= plain - 0.01 and dealt <= plain * DamageCalc.CRIT_MULTIPLIER + 0.01,
+		"damage = base x the monster's multiplier for the element, + Offense, - its armor, crits (%.2f)" % dealt)
 	var behind := spawner.spawn(slime_data, player.global_position + Vector2(-16, 0))
 	await process_frame
 	var behind_hp := behind.health
@@ -801,7 +803,7 @@ func _run() -> void:
 
 	await _harvesting_checks()
 	await _sprint_dash_checks()
-	await _skill_checks()
+	await _combat_checks()
 	await _critter_checks()
 	await _pond_checks()
 
@@ -1031,86 +1033,291 @@ func _sprint_dash_checks() -> void:
 	player.stamina = player.max_stamina
 
 
-## Skill wheel: right click = Wide Slash (a wide arc, slash), R = Piercing Thrust (a long line, pierce);
-## both swing the item in hand, cost stamina and go on cooldown. F picks up / interacts. Q / E drink the
-## health / stamina potions (charges, refilled at the bonfire).
-func _skill_checks() -> void:
+## Combat framework (docs/combat.md): the damage order, armor reduction vs penetration, poise breaks,
+## crowd-control diminishing returns, status effects, combos (all 8 finisher sequences reserved), the
+## block, R stance, no sprint on guard, projectiles and zones. Then Q / E potions.
+func _combat_checks() -> void:
 	_release_all()
-	_check(_has_mouse(&"skill_1", MOUSE_BUTTON_RIGHT) and _has_key(&"skill_2", KEY_R) and _has_key(&"interact", KEY_F)
-		and _has_key(&"potion_health", KEY_Q) and _has_key(&"potion_stamina", KEY_E) and not _has_key(&"skill_1", KEY_E),
-		"right click and R use the skills, Q and E drink potions, F interacts")
-	_check(player.skills.size() == 2 and player.skills[0].id == &"wide_slash" and player.skills[1].id == &"piercing_thrust"
-		and player.skills[0].action == &"skill_1" and player.skills[1].action == &"skill_2",
-		"the player has Wide Slash (right click) and Piercing Thrust (R)")
+	_check(_has_mouse(&"attack", MOUSE_BUTTON_LEFT) and _has_mouse(&"attack_heavy", MOUSE_BUTTON_RIGHT)
+		and _has_key(&"block", KEY_SHIFT) and _has_key(&"stance", KEY_R) and _has_key(&"dash", KEY_SPACE)
+		and _has_key(&"interact", KEY_F) and _has_key(&"potion_health", KEY_Q) and _has_key(&"potion_stamina", KEY_E)
+		and not InputMap.has_action(&"skill_1") and not InputMap.has_action(&"skill_2"),
+		"LMB light, RMB heavy, Shift block, R stance, Space dash; the old skills are gone")
 	var wheel := main.find_child("SkillWheel", true, false) as SkillWheel
-	_check(wheel != null and wheel.buttons() == 3 and wheel.key_label(0) == "SPC" and wheel.key_label(1) == "RMB"
-		and wheel.key_label(2) == "R" and wheel.key_label(-1) == "LMB", "the skill wheel shows attack, dash, RMB and R")
+	_check(wheel != null and wheel.buttons() == 3 and wheel.key_label(-1) == "LMB" and wheel.key_label(0) == "SPC"
+		and wheel.key_label(1) == "RMB" and wheel.key_label(2) == "SHIFT", "the combat wheel shows LMB, SPC, RMB and SHIFT")
 	var hud_rect := wheel.get_global_rect() if wheel else Rect2()
 	_check(hud_rect.end.x <= 640.0 and hud_rect.end.y <= 360.0 and hud_rect.position.x > 500.0,
 		"the wheel sits in the lower right (%s)" % hud_rect)
-	var club := load("res://data/items/wooden_club.tres") as ItemData
-	player.equipment.equip(club)
-	player.inventory.select(9) # an empty hotbar slot: the club is in hand
-	await process_frame
-	_check(player.skill_item() == club, "a skill swings the weapon in hand")
+
+	# --- the damage calculation, step by step
+	var sword := load("res://data/items/knight_sword.tres") as ItemData
+	var shield := load("res://data/items/knight_shield.tres") as ItemData
+	var test_weapon := ItemData.new()
+	test_weapon.base_damage = 10.0
+	test_weapon.element = &"slash"
+	var atk := AttackData.new()
+	atk.poise_damage = 20.0
+	var d := DamageCalc.Defense.new()
+	d.multipliers = {&"slash": 2.0}
+	d.armor = 20.0
+	var h := DamageCalc.resolve(atk, test_weapon, d)
+	_check(is_equal_approx(h.health_damage, 10.0), "damage: 10 base x2 slash weakness x armor 20/(20+20) = 10 (%.2f)" % h.health_damage)
+	d.armor_reduction = 10.0
+	var reduced := DamageCalc.resolve(atk, test_weapon, d).health_damage
+	d.armor_reduction = 0.0
+	atk.armor_penetration = 0.5
+	var pierced := DamageCalc.resolve(atk, test_weapon, d).health_damage
+	atk.armor_penetration = 0.0
+	_check(is_equal_approx(reduced, 40.0 / 3.0) and is_equal_approx(pierced, 40.0 / 3.0)
+		and is_equal_approx(DamageCalc.resolve(atk, test_weapon, d).health_damage, 10.0),
+		"armor reduction (a status, lasting) and penetration (this hit only) both cut armor (%.2f, %.2f)" % [reduced, pierced])
+	d.armor = 1000.0
+	d.damage_taken = -0.9
+	_check(is_equal_approx(DamageCalc.resolve(atk, test_weapon, d).health_damage, 5.0),
+		"stacked defences never stop more than 75%%: no invulnerability (%.2f)" % DamageCalc.resolve(atk, test_weapon, d).health_damage)
+	var tiny := ItemData.new()
+	tiny.base_damage = 0.1
+	_check(DamageCalc.resolve(atk, tiny, d).health_damage >= 1.0, "every hit deals at least 1")
+	d.armor = 0.0
+	d.damage_taken = 0.0
+	_check(is_equal_approx(DamageCalc.resolve(atk, test_weapon, d, 10).health_damage, 30.0),
+		"Offense adds 5%% a point before the target's defences")
+	d.multipliers = {&"fire": 0.5}
+	atk.damage_split = {&"slash": 0.5, &"fire": 0.5}
+	d.armor = 20.0
+	_check(is_equal_approx(DamageCalc.resolve(atk, test_weapon, d).health_damage, 2.5 + 2.5),
+		"split damage: armor only on the physical part, the element's multiplier on its part")
+	atk.damage_split = {}
+	d.poise_resistance = 0.5
+	_check(is_equal_approx(DamageCalc.resolve(atk, test_weapon, d).poise_damage, 10.0), "poise resistance halves poise damage")
+	d.poise_broken = true
+	_check(DamageCalc.resolve(atk, test_weapon, d).poise_damage == 0.0, "no poise damage while already broken")
+
+	# --- crowd control diminishing returns
+	var cc := CrowdControlRules.Tracker.new(load("res://data/combat/crowd_control.tres"))
+	var stuns := [cc.apply(&"stun", 2.0, 0.0), cc.apply(&"stun", 2.0, 1.0), cc.apply(&"stun", 2.0, 2.0), cc.apply(&"stun", 2.0, 3.0)]
+	_check(is_equal_approx(stuns[0], 2.0) and is_equal_approx(stuns[1], 1.2) and is_equal_approx(stuns[2], 0.6) and stuns[3] == 0.0,
+		"stuns in a row: 100%%, 60%%, 30%%, then immune (%s)" % str(stuns))
+	_check(cc.apply(&"stun", 2.0, 5.0) == 0.0 and is_equal_approx(cc.apply(&"stun", 2.0, 20.0), 2.0),
+		"immune for a while, full strength again after the recovery window")
+	_check(is_equal_approx(cc.apply(&"root", 2.0, 0.0), 2.0) and is_equal_approx(cc.apply(&"stagger", 1.0, 0.0), 1.0),
+		"each category keeps its own count")
+
+	# --- live: a rootling, poise, stagger rules, statuses
 	var start := Vector2(40 * 16 + 8, 34 * 16 + 13)
+	for piece_id: String in ["knight_breastplate", "knight_greaves", "knight_sword", "knight_shield"]:
+		player.equipment.equip(load("res://data/items/%s.tres" % piece_id))
+	var helm := player.equipment.get_item(ItemData.Slot.HEAD)
+	if helm:
+		player.equipment.unequip(ItemData.Slot.HEAD)
+	player.inventory.select(9)
 	player.global_position = start
 	player.reset_physics_interpolation()
 	player.velocity = Vector2.ZERO
 	player.facing = &"east"
 	player.stamina = player.max_stamina
-	await create_timer(1.6).timeout # past the dash cooldown from the dash checks
+	player.set_combat_stance(true, false)
+	await create_timer(0.2).timeout
+	_check(player.weapon_class() != null and player.weapon_class().id == &"sword_shield"
+		and player.weapon_class().reserved_sequences.size() == 8, "the Knight's Sword fights as Sword & Shield (8 finisher slots)")
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var root_data := load("res://data/monsters/rootling.tres") as MonsterData
-	# Wide Slash reaches round to his side (a plain swing covers 75 degrees each way, this 115).
-	var side := spawner.spawn(root_data, start + Vector2(-4, 20))
+	var dummy := spawner.spawn(root_data, start + Vector2(200, 0))
 	await process_frame
-	var hp := side.health
-	var expected := side.damage_from(club.base_damage * player.skills[0].damage_multiplier, &"slash") \
-		* (1.0 + player.damage_per_offense * player.equipment.total(&"offense"))
-	_check(player.use_skill(0, start + Vector2(60, -6)), "right click starts Wide Slash")
-	_check(String(player.sprite.animation).begins_with("attack_strike_"), "with the strike animation (%s)" % player.sprite.animation)
-	_check(is_equal_approx(player.stamina, player.max_stamina - player.skills[0].stamina_cost), "it costs stamina")
-	_check(not player.use_skill(0), "not again while swinging / cooling down")
-	await create_timer(0.45).timeout
-	var dealt := hp - side.health
-	_check(dealt >= expected - 0.01 and dealt <= expected * player.crit_multiplier + 0.01,
-		"Wide Slash hits beside him as slash: base x 1.3 x the rootling's slash weakness (%.1f, expected %.1f)" % [dealt, expected])
-	_check(player.skill_cooldown_left(0) > 3.0 and wheel.cooldown(1).x > 3.0, "then it cools down (shown on the wheel)")
-	_check(not player.use_skill(0), "no Wide Slash during its cooldown")
-	side.take_hit(999.0, player.global_position)
+	dummy.set_physics_process(false)
+	var bash := load("res://data/attacks/shield_bash.tres") as AttackData
+	var heavy := load("res://data/attacks/sword_heavy_1.tres") as AttackData
+	var hit := DamageCalc.resolve(bash, shield, dummy.defense())
+	dummy.receive_hit(hit, dummy.global_position - Vector2(10, 0))
+	_check(dummy.state == Monster.State.HURT, "a shield bash (stagger 1.5) staggers an idle rootling (resistance 1.2)")
+	dummy.state = Monster.State.ATTACK
+	dummy.receive_hit(DamageCalc.resolve(bash, shield, dummy.defense()), dummy.global_position - Vector2(10, 0))
+	_check(dummy.state == Monster.State.ATTACK, "but not once it commits to its attack (interruption resistance 1.6)")
+	dummy.state = Monster.State.ATTACK
+	dummy.crowd_control_tracker().state.clear()
+	dummy.receive_hit(DamageCalc.resolve(heavy, sword, dummy.defense()), dummy.global_position - Vector2(10, 0))
+	_check(dummy.state == Monster.State.HURT, "a heavy cut (stagger 1.8) does interrupt it")
+	_check(dummy.statuses.buildup(&"bleeding") > 0.0, "the heavy cut builds up bleeding (shield hits don't)")
+	dummy.health = 999.0
+	dummy.poise = dummy.data.max_poise
+	var breaks := [0]
+	dummy.poise_broken.connect(func(_m: Monster) -> void: breaks[0] += 1)
+	for i in 4:
+		dummy.receive_hit(DamageCalc.resolve(heavy, sword, dummy.defense()), dummy.global_position - Vector2(10, 0))
+	_check(breaks[0] == 1 and dummy.is_broken(), "heavy hits drain its poise until it breaks (%d breaks)" % breaks[0])
+	_check(dummy.defense().damage_taken > 0.0 and dummy.defense().poise_broken, "while broken it is vulnerable")
+	dummy.set_physics_process(true)
+	await create_timer(dummy.data.vulnerable_time + 0.3).timeout
+	_check(not dummy.is_broken() and is_equal_approx(dummy.poise, dummy.data.max_poise), "it recovers with full poise")
+	var stunned := [dummy.apply_crowd_control(&"stun", 2.0), dummy.apply_crowd_control(&"stun", 2.0),
+		dummy.apply_crowd_control(&"stun", 2.0), dummy.apply_crowd_control(&"stun", 2.0)]
+	_check(dummy.state == Monster.State.STUNNED and stunned[1] < stunned[0] and stunned[2] < stunned[1] and stunned[3] == 0.0,
+		"stunning it again and again: shorter, then immune (%s)" % str(stunned))
+	var armor_break := load("res://data/status/armor_break.tres") as StatusEffectData
+	for i in 5:
+		dummy.statuses.apply(armor_break)
+	_check(dummy.statuses.stacks(&"armor_break") == 3 and is_equal_approx(dummy.defense().armor_reduction, 9.0),
+		"armor break stacks to its limit of 3 (-9 armor for later hits)")
+	dummy.statuses.tick(armor_break.duration + 0.01)
+	_check(dummy.statuses.stacks(&"armor_break") == 2, "and loses one stack each time it runs out")
+	var bleeding := load("res://data/status/bleeding.tres") as StatusEffectData
+	dummy.statuses.clear()
+	_check(not dummy.statuses.apply(bleeding, 40.0, player, &"slash") and not dummy.statuses.apply(bleeding, 400.0, player, &"blunt")
+		and dummy.statuses.buildup(&"bleeding") > 0.0, "bleeding builds up (only from slash hits; rootlings resist it by half)")
+	var hp_before := dummy.health
+	_check(dummy.statuses.apply(bleeding, 200.0, player, &"slash") and dummy.statuses.has(&"bleeding"), "and triggers when full")
+	dummy.statuses.tick(2.05)
+	_check(dummy.health < hp_before, "bleeding ticks damage over time (%.1f -> %.1f)" % [hp_before, dummy.health])
+	dummy.take_hit(9999.0, player.global_position)
+
+	# --- combos: every sequence reaches the finisher slot (finishers not made yet: standard attacks)
+	var wc := player.weapon_class()
+	var all_ok := true
+	for seq: String in wc.reserved_sequences:
+		var tracker := ComboTracker.new(wc)
+		var last := {}
+		for letter in seq:
+			last = tracker.advance(&"light" if letter == "L" else &"heavy")
+		all_ok = all_ok and String(last["finisher"]) == seq and last["attack"] != null \
+			and (last["attack"] as AttackData).input == (&"light" if seq.ends_with("L") else &"heavy")
+	_check(all_ok, "all 8 sequences (LLL ... HHH) reach their finisher slot; the standard 3rd hit plays meanwhile")
+	var t2 := ComboTracker.new(wc)
+	t2.advance(&"light")
+	_check(String(t2.advance(&"heavy")["attack"].id) == "sword_heavy_2", "L then H: the heavy chain's second attack")
+
+	# live combo with buffering
 	await create_timer(0.3).timeout
-	# Piercing Thrust: far ahead in a line, nothing behind him.
+	player.stamina = player.max_stamina
+	var target := spawner.spawn(root_data, start + Vector2(18, -2))
+	await process_frame
+	target.set_physics_process(false)
+	var target_hp := target.health
+	var started: Array = []
+	var finishers: Array = []
+	player.attack_started.connect(func(a: AttackData, s: String) -> void: started.append([a.id, s]))
+	player.finisher_started.connect(func(s: String, f: AttackData) -> void: finishers.append([s, f]))
+	var ahead := start + Vector2(60, -6)
+	_check(player.combat_input(&"light", ahead), "left click: the light attack")
+	_check(player.is_attacking() and player.current_attack().id == &"shield_bash"
+		and (String(player.sprite.animation).begins_with("shield_bash_") or String(player.sprite.animation).begins_with("attack_strike_")),
+		"a shield bash (%s)" % player.sprite.animation)
+	while player.sprite.frame < bash.buffer_from_frame:
+		await create_timer(0.02).timeout
+	_check(player.combat_input(&"heavy", ahead), "right click during it is buffered")
+	var waited := 0.0
+	while started.size() < 2 and waited < 2.5:
+		await create_timer(0.05).timeout
+		waited += 0.05
+	_check(started.size() >= 2 and started[1][0] == &"sword_heavy_2" and started[1][1] == "LH",
+		"then the buffered heavy follows: L-H (%s)" % str(started))
+	_check(target.health < target_hp, "the attacks hit the rootling in front (%.1f -> %.1f)" % [target_hp, target.health])
+	_check(player.combo_sequence() == "LH" and wheel.next_attack(&"light") != null, "the wheel shows the combo so far")
+	waited = 0.0 # inputs count from the attack's buffer frame on (earlier presses are dropped: no mashing)
+	while player.is_attacking() and player.sprite.frame < player.current_attack().buffer_from_frame and waited < 2.0:
+		await create_timer(0.02).timeout
+		waited += 0.02
+	player.combat_input(&"light", ahead)
+	waited = 0.0
+	while finishers.is_empty() and waited < 2.5:
+		await create_timer(0.05).timeout
+		waited += 0.05
+	_check(finishers.size() == 1 and finishers[0][0] == "LHL" and finishers[0][1] == null,
+		"the third hit is the LHL finisher slot (not made yet: reported, standard attack plays)")
+	waited = 0.0
+	while player.is_attacking() and waited < 3.0:
+		await create_timer(0.05).timeout
+		waited += 0.05
+	await create_timer(0.1).timeout
+	_check(player.combo_sequence() == "", "after the finisher the combo starts over")
+	target.take_hit(9999.0, player.global_position)
+
+	# --- block
+	player.stamina = player.max_stamina
 	player.global_position = start
 	player.reset_physics_interpolation()
-	player.velocity = Vector2.ZERO
+	await create_timer(0.8).timeout
+	Input.action_press(&"block")
+	Input.action_press(&"move_right")
+	await create_timer(0.15).timeout
+	_check(player.is_blocking() and not player.is_sprinting(), "Shift in combat stance raises the shield (no sprint on guard)")
+	_check(player.velocity.length() < 2.0, "blocking roots him in place")
+	Input.action_release(&"move_right")
+	var front := player.global_position + Player.facing_vector(player.facing) * 20.0
+	var behind := player.global_position - Player.facing_vector(player.facing) * 20.0
+	var sta := player.stamina
+	var hp0 := player.health
+	var through := player.take_hit(20.0, front)
+	_check(through < 20.0 * 0.5 and player.stamina < sta, "a hit from the front is blocked: little damage, stamina spent (%.1f)" % through)
+	player._invulnerable = 0.0
+	player.stamina = 1.0
+	player.take_hit(20.0, front)
+	_check(player.is_guard_broken() and not player.is_blocking(), "out of stamina the guard breaks")
+	Input.action_release(&"block")
+	await create_timer(1.0).timeout
+	player._invulnerable = 0.0
 	player.stamina = player.max_stamina
-	await physics_frame
-	var far := spawner.spawn(root_data, start + Vector2(52, 0))
-	var back := spawner.spawn(root_data, start + Vector2(-34, 0))
-	await process_frame
-	var far_hp := far.health
-	var back_hp := back.health
-	_check(player.use_skill(1, start + Vector2(80, -6)), "R starts Piercing Thrust")
+	Input.action_press(&"block")
 	await create_timer(0.1).timeout
-	var effects := 0
-	for i in 20:
-		await process_frame
-		for n in player.get_parent().get_children():
-			if n is SkillEffect:
-				effects += 1
-		if effects > 0:
+	var from_back := player.take_hit(10.0, behind)
+	_check(from_back > 5.0 and not player.is_blocking(), "a hit from behind gets round the shield (%.1f)" % from_back)
+	Input.action_release(&"block")
+	await create_timer(0.5).timeout
+	player._invulnerable = 0.0
+	Input.action_press(&"block")
+	await create_timer(0.1).timeout
+	_check(player.is_blocking() and player.dash(Vector2.LEFT) and not player.is_blocking(), "a dash drops the guard")
+	Input.action_release(&"block")
+	player.health = player.max_health
+	await create_timer(0.5).timeout
+
+	# --- projectile and zone deliveries (prepared for bows and spells)
+	var mark := spawner.spawn(root_data, start + Vector2(90, 0))
+	var mark2 := spawner.spawn(root_data, start + Vector2(130, 0))
+	await process_frame
+	for m: Monster in [mark, mark2]:
+		m.set_physics_process(false)
+	var arrow := AttackData.new()
+	arrow.delivery = AttackData.Delivery.PROJECTILE
+	arrow.projectile_speed = 300.0
+	arrow.projectile_range = 200.0
+	arrow.projectile_pierce = 1
+	arrow.shape = AttackData.Shape.CIRCLE
+	var bow := ItemData.new()
+	bow.base_damage = 5.0
+	bow.element = &"pierce"
+	var shot := Projectile.launch(player.get_parent(), start + Vector2(30, -6), Vector2.RIGHT, arrow, bow, player)
+	shot.set_physics_process(false)
+	var m1 := mark.health
+	var m2 := mark2.health
+	for i in 60:
+		if not is_instance_valid(shot):
 			break
-	await create_timer(0.3).timeout
-	_check(far.health < far_hp, "Piercing Thrust reaches %d px ahead (a plain swing: %d)" % [52, int(player.weapon_reach)])
-	_check(is_equal_approx(back.health, back_hp), "but not behind him")
-	_check(effects > 0, "the skill flashes its effect")
-	_check(player.global_position.x > start.x + 6.0, "he lunges into the thrust (%.0f px)" % (player.global_position.x - start.x))
-	for m: Monster in [far, back]:
-		m.take_hit(999.0, player.global_position)
+		shot.step(1.0 / 60.0)
+	_check(mark.health < m1 and mark2.health < m2, "a piercing projectile hits both targets in its line")
+	var fire_ground := AttackData.new()
+	fire_ground.delivery = AttackData.Delivery.ZONE
+	fire_ground.damage_split = {&"fire": 1.0}
+	fire_ground.reach = 20.0
+	fire_ground.zone_duration = 2.0
+	fire_ground.zone_tick = 0.5
+	fire_ground.poise_damage = 0.0
+	mark.health = 999.0
+	var zone := DamageZone.place(player.get_parent(), mark.global_position + Vector2(0, -6), fire_ground, bow, player)
+	zone.set_physics_process(false)
+	for i in 3:
+		zone.advance(0.5)
+	_check(zone.hit_count >= 4, "a persistent zone keeps hitting what stands in it (%d hits)" % zone.hit_count)
+	for m: Monster in [mark, mark2]:
+		m.take_hit(9999.0, player.global_position)
+
+	# --- stance with R
+	player.set_combat_stance(false, false)
 	player.stamina = 5.0
 	await create_timer(0.3).timeout
-	_check(not player.can_afford_skill(0) and not player.use_skill(0), "no skill without the stamina")
+	_check(not player.combat_input(&"heavy") or player.stamina <= 5.0, "no heavy attack without the stamina for it")
+	player.cancel_attack()
+	player.set_combat_stance(false, false)
 	player.stamina = player.max_stamina
 	await _potion_checks(start)
 

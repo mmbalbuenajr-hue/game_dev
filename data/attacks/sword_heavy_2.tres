@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_u58qj"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_d6agp"]
+[ext_resource type="Resource" path="res://data/status/bleeding.tres" id="3_nrs6g"]
+
+[resource]
+script = ExtResource("1_u58qj")
+id = &"sword_heavy_2"
+display_name = "Heavy Sweep"
+input = &"heavy"
+animation = &"sword_heavy_2"
+events = {
+5: [&"impact"],
+6: [&"impact"]
+}
+effect = &"sword_sweep"
+sound = &"skill_slash"
+delivery = 2
+damage_scale = 0.7
+poise_damage = 7.0
+stagger_power = 1.4
+knockback = 90.0
+status_effects = Array[ExtResource("2_d6agp")]([ExtResource("3_nrs6g")])
+status_amounts = PackedFloat32Array(25)
+hit_frames = PackedInt32Array(5, 6)
+reach = 30.0
+arc_degrees = 115.0
+move_distance = 6.0
+move_frames = Vector2i(4, 5)
+stamina_cost = 14.0
+buffer_from_frame = 3
+cancel_from_frame = 9
+hitstop = 0.06
+camera_shake = 1.5

@@ -1,0 +1,65 @@
+class_name WeaponClass
+extends Resource
+## How a weapon class fights (designer-editable .tres in data/weapon_classes/): Sword & Shield now,
+## Bow and Dagger later. The Player reads it from the primary weapon (ItemData.weapon_class) and maps
+## the combat inputs to it, so a new class only needs a new resource (and, where its rules differ, a
+## ComboController / attack delivery of its own); nothing assumes three hits or two inputs.
+##
+## Inputs: action name -> input id. Sword & Shield: attack (LMB) -> light, attack_heavy (RMB) -> heavy;
+## block (Shift) defends.
+## Chains: `chains[input]` = the attacks for that input at combo positions 0, 1, 2... (the next
+## position is taken from the length of the sequence so far, whatever inputs made it).
+## Finishers: at position combo_length - 1 the attack is replaced by `finishers[sequence]` (e.g. "LHH"),
+## if there is one; a missing entry means "not made yet": the standard attack plays and the Player
+## still reports the finisher (finisher_started) so later work can hook it.
+
+@export var id: StringName
+@export var display_name: String = ""
+@export var inputs: Dictionary = {&"attack": &"light", &"attack_heavy": &"heavy"}
+## Letter used for each input in combo sequences ("L", "H").
+@export var input_letters: Dictionary = {&"light": "L", &"heavy": "H"}
+@export var chains: Dictionary = {}
+@export var combo_length: int = 3
+@export var finishers: Dictionary = {}
+## Every sequence that has (or will have) a finisher; others just restart the chain.
+@export var reserved_sequences: PackedStringArray = PackedStringArray()
+## Seconds after an attack ends during which the next input still continues the combo.
+@export var combo_grace: float = 0.35
+
+@export_group("Defense")
+@export var can_block: bool = true
+## Fraction of a blocked hit's damage the block stops.
+@export_range(0.0, 1.0) var block_reduction: float = 0.8
+## Degrees each side of his facing that the shield covers.
+@export var block_arc: float = 70.0
+## Stamina lost per point of damage blocked (before reduction).
+@export var block_stamina_per_damage: float = 1.5
+## Poise damage the attacker takes when its hit is blocked (the shield turns the blow).
+@export var block_poise_damage: float = 6.0
+## Seconds he is staggered when a block runs out of stamina (guard break).
+@export var guard_break_time: float = 0.8
+## Movement while blocking (0 = rooted, turns to aim only).
+@export var block_move_scale: float = 0.0
+
+@export_group("Movement")
+## Move speed in combat stance (x the normal speed): forward, sideways and backward.
+@export var combat_speed_forward: float = 0.85
+@export var combat_speed_strafe: float = 0.75
+@export var combat_speed_back: float = 0.65
+
+
+## The attack for `input` at combo `position` (wraps to the chain's last entry).
+func attack_for(input: StringName, position: int) -> AttackData:
+	var chain: Array = chains.get(input, [])
+	if chain.is_empty():
+		return null
+	return chain[mini(position, chain.size() - 1)] as AttackData
+
+
+func letter(input: StringName) -> String:
+	return String(input_letters.get(input, String(input).substr(0, 1).to_upper()))
+
+
+## The finisher made for `sequence`, or null (not made yet / not a finisher sequence).
+func finisher_for(sequence: String) -> AttackData:
+	return finishers.get(sequence) as AttackData

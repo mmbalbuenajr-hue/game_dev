@@ -26,9 +26,29 @@ const ANIMS := [
 	["attack_strike", 13.0, false], # weapons and the torch: a one-handed diagonal strike
 	["sprint", 14.0, true], # Shift: PixelLab running-8-frames
 	["dash", 32.0, false], # Space: a quick low lunge (frames 1-7 play over the 0.22 s burst)
-	["combat_idle", 7.0, true], # combat stance (Y): guard up, sword and shield ready
-	["combat_walk", 10.0, true], # combat stance: walking on guard
+	["combat_idle", 7.0, true], # combat stance (R): guard up, sword and shield ready
+	["combat_walk", 10.0, true], # combat stance: walking on guard (toward the aim)
+	["combat_walk_back", 9.0, true], # combat stance: backing away from the aim
+	["combat_strafe_left", 10.0, true], # combat stance: side-stepping (his left / right of the aim)
+	["combat_strafe_right", 10.0, true],
+	["shield_bash", 14.0, false], # light attack 1 (left click): shield punched forward
+	["shield_swipe", 14.0, false], # light attack 2: shield swept across
+	["sword_heavy_1", 14.0, false], # heavy attack 1 (right click): diagonal cut
+	["sword_heavy_2", 14.0, false], # heavy attack 2: horizontal sweep
+	["block_raise", 18.0, false], # Shift in combat stance: shield up...
+	["block_hold", 5.0, true], # ...and held
+	["weapon_draw", 14.0, false], # R: sword out of the scabbard into guard (reversed to sheathe)
+	["hit_react", 12.0, false], # flinch when hit
 ]
+## Per-frame timing (duration multipliers, 1 = one frame at the clip's fps) for clips with weight:
+## slow anticipation, a snappy strike, a held impact, then recovery (docs/combat.md).
+const FRAME_TIMING := {
+	"shield_bash": [1.0, 1.3, 1.6, 0.6, 0.8, 1.8, 1.0, 1.0, 0.9, 0.9],
+	"shield_swipe": [1.0, 1.3, 1.5, 0.6, 0.8, 1.7, 1.0, 1.0, 0.9, 0.9],
+	"sword_heavy_1": [1.0, 1.2, 1.6, 2.0, 0.6, 0.8, 1.8, 1.2, 1.0, 1.0, 0.9, 0.9],
+	"sword_heavy_2": [1.0, 1.2, 1.6, 1.9, 0.6, 0.8, 1.6, 1.2, 1.0, 1.0, 0.9, 0.9],
+	"weapon_draw": [1.0, 1.2, 1.0, 0.8, 0.8, 1.0, 1.0, 1.2],
+}
 const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
 ## Paperdoll layer -> the starter item that wears it.
 const PAPERDOLL_ITEMS := {"head": "peasant_hood", "chest": "linen_tunic", "feet": "patched_trousers",
@@ -127,8 +147,8 @@ const ITEMS := [
 		"Mended trousers tucked into soft old boots."],
 	# The knight's starting gear (no headgear yet).
 	["knight_sword", "Knight's Sword", "WEAPON", "PRIMARY", 1, {}, "", 8.0, "A plain steel arming sword. Slash."],
-	["knight_shield", "Round Shield", "WEAPON", "SECONDARY", 1, {"defense": 3}, "", 0.0,
-		"Oak boards in a brass rim, with a steel boss."],
+	["knight_shield", "Round Shield", "WEAPON", "SECONDARY", 1, {"defense": 3}, "", 4.0,
+		"Oak boards in a brass rim, with a steel boss. Blunt, and it blocks."],
 	["knight_breastplate", "Knight's Breastplate", "ARMOR", "CHEST", 1, {"defense": 3, "offense": 1}, "", 0.0,
 		"A polished steel breastplate with pauldrons and plate gauntlets."],
 	["knight_greaves", "Knight's Greaves", "ARMOR", "LEGS", 1, {"endurance": 2, "mobility": 1}, "", 0.0,
@@ -165,6 +185,7 @@ const ITEM_COMBAT_UPGRADE := {
 	"axe": {"element": [&"blunt", &"slash"]},
 	"hoe": {"element": [&"blunt", &"slash"]},
 	"torch": {"base_damage": [0.0, 2.0], "element": [&"blunt", &"fire"], "use_animation": [&"", &"attack_strike"]},
+	"knight_shield": {"base_damage": [0.0, 4.0]},
 }
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
 ## (axe, pickaxe and shovel: their icons mirrored, so the handle end sits bottom-left in the hand)
@@ -173,7 +194,7 @@ const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket
 const ITEM_EXTRA := {
 	"wooden_bucket": {"water_capacity": 10, "icon_empty": "wooden_bucket_empty", "grip": Vector2(5, 0)},
 	"carrot_seeds": {"crop": "carrot"},
-	# Put away out of combat stance (Y): the sword in its scabbard at the hip, the shield on the back.
+	# Put away out of combat stance (R): the sword in its scabbard at the hip, the shield on the back.
 	"knight_sword": {"stow": &"hip", "stowed_texture": "knight_sword_sheathed"},
 	"knight_shield": {"stow": &"back"},
 	"torch": {"grip": Vector2(2, 9), "light_radius": 92.0, "light_point": Vector2(2, 2), "held_upright": true,
@@ -245,19 +266,73 @@ const MONSTERS := [
 		"attack_hit_frame": 5, "fps": {"walk": 7.0, "attack": 10.0, "death": 9.0},
 		"drops": [["living_bark", 0.85, 1, 2], ["root_fiber", 0.7, 1, 2], ["heartwood", 0.15, 1, 1]]},
 ]
-## Combat skills on the skill wheel (data/skills/<id>.tres, made once; designer edits kept). Each
-## swings the item in hand: hit = its base_damage x damage_multiplier x the monster's multiplier for
-## the skill's element. Art: tools/make_skill_art.py; sounds: tools/make_sfx.py.
-const SKILL_DIR := "res://data/skills/"
-const SKILLS := [
-	{"id": "wide_slash", "name": "Wide Slash", "action": "skill_1", # right click "element": "slash", "damage_multiplier": 1.3,
-		"shape": SkillData.Shape.ARC, "reach": 34.0, "arc": 115.0, "width": 0.0, "stamina_cost": 18.0, "cooldown": 5.0,
-		"speed_scale": 1.15, "lunge": 4.0, "effect_frames": 6, "effect_seconds": 0.28, "effect_origin": Vector2(36, 36),
-		"sound": "skill_slash"},
-	{"id": "piercing_thrust", "name": "Piercing Thrust", "action": "skill_2", "element": "pierce", "damage_multiplier": 1.8,
-		"shape": SkillData.Shape.LINE, "reach": 62.0, "arc": 0.0, "width": 7.0, "stamina_cost": 22.0, "cooldown": 7.0,
-		"speed_scale": 1.3, "lunge": 14.0, "effect_frames": 6, "effect_seconds": 0.3, "effect_origin": Vector2(4, 12),
-		"sound": "skill_thrust"},
+## Poise, armor and stagger per monster (docs/combat.md): set when the .tres is made, and once on
+## monsters made before poise existed (while max_poise is still MonsterData's default, 30).
+const MONSTER_COMBAT := {
+	"slime": {"max_poise": 12.0, "poise_regen": 6.0, "vulnerable_time": 2.0, "stagger_resistance": 0.0,
+		"interrupt_resistance": 1.0},
+	"wolf": {"max_poise": 20.0, "poise_regen": 8.0, "vulnerable_time": 2.0, "stagger_resistance": 0.0,
+		"interrupt_resistance": 1.3, "status_resistances": {&"bleeding": 0.0}},
+	"rootling": {"max_poise": 40.0, "poise_resistance": 0.2, "poise_regen": 5.0, "armor": 4.0, "vulnerable_time": 3.0,
+		"stagger_resistance": 1.2, "interrupt_resistance": 1.6, "status_resistances": {&"bleeding": 0.5}},
+}
+## Combat framework data (docs/combat.md), each file made once (designer edits kept):
+## data/combat/crowd_control.tres (diminishing returns), data/status/<id>.tres (status effects),
+## data/attacks/<id>.tres (attacks), data/weapon_classes/<id>.tres (combo chains, finishers, block).
+const COMBAT_DIR := "res://data/combat/"
+const STATUS_DIR := "res://data/status/"
+const ATTACK_DIR := "res://data/attacks/"
+const WEAPON_CLASS_DIR := "res://data/weapon_classes/"
+const STATUS_EFFECTS := [
+	{"id": "armor_break", "display_name": "Armor Break", "kind": StatusEffectData.Kind.MODIFIER, "stat": &"armor_reduction",
+		"strength": 3.0, "duration": 6.0, "max_stacks": 3, "refresh": StatusEffectData.Refresh.ADD_STACK,
+		"expire": StatusEffectData.Expire.REMOVE_STACK},
+	{"id": "bleeding", "display_name": "Bleeding", "kind": StatusEffectData.Kind.DOT, "strength": 1.0, "tick_interval": 1.0,
+		"damage_type": &"slash", "duration": 5.0, "max_stacks": 3, "refresh": StatusEffectData.Refresh.ADD_STACK,
+		"buildup_threshold": 100.0, "buildup_decay": 15.0, "requires_damage_type": &"slash", "reapply_cooldown": 2.0},
+	{"id": "vulnerable", "display_name": "Vulnerable", "kind": StatusEffectData.Kind.MODIFIER, "stat": &"damage_taken",
+		"strength": 0.25, "duration": 3.0},
+	{"id": "guarded", "display_name": "Guarded", "kind": StatusEffectData.Kind.MODIFIER, "stat": &"damage_taken",
+		"strength": -0.3, "duration": 2.0},
+	{"id": "slowed", "display_name": "Slowed", "kind": StatusEffectData.Kind.MODIFIER, "stat": &"speed",
+		"strength": -0.35, "duration": 3.0, "refresh": StatusEffectData.Refresh.REFRESH},
+	{"id": "stun", "display_name": "Stunned", "kind": StatusEffectData.Kind.CROWD, "cc_category": &"stun", "duration": 1.2,
+		"refresh": StatusEffectData.Refresh.IGNORE},
+]
+## Sword & Shield: light (left click) = the shield, heavy (right click) = the sword. Hit frames count
+## from 0 in the clip (see FRAME_TIMING for how long each frame is held).
+const ATTACKS := [
+	{"id": "shield_bash", "display_name": "Shield Bash", "input": &"light", "source": AttackData.Source.SECONDARY,
+		"animation": &"shield_bash", "damage_scale": 1.0, "poise_damage": 14.0, "stagger_power": 1.5, "knockback": 150.0,
+		"hit_frames": [4], "shape": AttackData.Shape.ARC, "reach": 22.0, "arc_degrees": 60.0,
+		"move_distance": 6.0, "move_frames": Vector2i(3, 4), "stamina_cost": 7.0, "buffer_from_frame": 2,
+		"cancel_from_frame": 7, "hitstop": 0.06, "camera_shake": 1.0, "effect": &"shield_impact", "sound": &"trunk_knock",
+		"events": {3: [&"lunge"], 4: [&"impact"]}},
+	{"id": "shield_swipe", "display_name": "Shield Swipe", "input": &"light", "source": AttackData.Source.SECONDARY,
+		"animation": &"shield_swipe", "damage_scale": 0.9, "poise_damage": 10.0, "stagger_power": 1.2, "knockback": 110.0,
+		"hit_frames": [4], "shape": AttackData.Shape.ARC, "reach": 24.0, "arc_degrees": 85.0,
+		"move_distance": 4.0, "move_frames": Vector2i(3, 4), "stamina_cost": 7.0, "buffer_from_frame": 2,
+		"cancel_from_frame": 7, "hitstop": 0.05, "camera_shake": 0.8, "effect": &"shield_impact", "sound": &"trunk_knock",
+		"status": [["armor_break", 1.0]], "events": {4: [&"impact"]}},
+	{"id": "sword_heavy_1", "display_name": "Heavy Cut", "input": &"heavy", "source": AttackData.Source.PRIMARY,
+		"animation": &"sword_heavy_1", "damage_scale": 1.4, "poise_damage": 16.0, "armor_penetration": 0.3,
+		"stagger_power": 1.8, "knockback": 140.0, "hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 28.0,
+		"arc_degrees": 70.0, "move_distance": 8.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0,
+		"buffer_from_frame": 3, "cancel_from_frame": 9, "hitstop": 0.09, "camera_shake": 2.0, "effect": &"sword_arc",
+		"sound": &"skill_slash", "status": [["bleeding", 40.0]], "events": {3: [&"windup_peak"], 5: [&"impact"]}},
+	{"id": "sword_heavy_2", "display_name": "Heavy Sweep", "input": &"heavy", "source": AttackData.Source.PRIMARY,
+		"animation": &"sword_heavy_2", "delivery": AttackData.Delivery.MULTI_HIT, "damage_scale": 0.7, "poise_damage": 7.0,
+		"stagger_power": 1.4, "knockback": 90.0, "hit_frames": [5, 6], "shape": AttackData.Shape.ARC, "reach": 30.0,
+		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0,
+		"buffer_from_frame": 3, "cancel_from_frame": 9, "hitstop": 0.06, "camera_shake": 1.5, "effect": &"sword_sweep",
+		"sound": &"skill_slash", "status": [["bleeding", 25.0]], "events": {5: [&"impact"], 6: [&"impact"]}},
+]
+## Weapon classes: chains per input by combo position (the last position is the finisher slot),
+## the finisher sequences reserved for later, and the block. Bow and Dagger: later.
+const WEAPON_CLASSES := [
+	{"id": "sword_shield", "display_name": "Sword & Shield",
+		"chains": {&"light": ["shield_bash", "shield_swipe", "shield_bash"], &"heavy": ["sword_heavy_1", "sword_heavy_2", "sword_heavy_1"]},
+		"reserved": ["LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH"], "items": ["knight_sword"]},
 ]
 ## Potions beside the orbs (data/potions/<id>.tres, made once; designer edits kept): restore `amount`
 ## over `seconds`, `max_charges` drinks, refilled by resting at the bonfire. Flask art:
@@ -374,7 +449,7 @@ func _initialize() -> void:
 	_build_sets()
 	_build_monsters()
 	_build_critters()
-	_build_skills()
+	_build_combat()
 	_build_potions()
 	_build_skeleton()
 	var frames := _build_frames()
@@ -577,7 +652,8 @@ func _build_frames(part: String = "body", dir: String = PAPERDOLL) -> SpriteFram
 				var at := AtlasTexture.new()
 				at.atlas = tex
 				at.region = Rect2(col * FRAME.x, row * FRAME.y, FRAME.x, FRAME.y)
-				frames.add_frame(anim_name, at)
+				var timing: Array = FRAME_TIMING.get(a[0], [])
+				frames.add_frame(anim_name, at, float(timing[col]) if col < timing.size() else 1.0)
 	return frames
 
 
@@ -702,6 +778,11 @@ func _build_monsters() -> void:
 		_save(frames, frames_path)
 		var path := MONSTER_DIR + id + ".tres"
 		if ResourceLoader.exists(path):
+			var existing := load(path) as MonsterData
+			if existing and is_equal_approx(existing.max_poise, 30.0) and MONSTER_COMBAT.has(id):
+				for field: String in MONSTER_COMBAT[id]:
+					existing.set(field, MONSTER_COMBAT[id][field])
+				_save(existing, path)
 			continue
 		var data := MonsterData.new()
 		data.id = StringName(id)
@@ -714,6 +795,8 @@ func _build_monsters() -> void:
 		for element: String in m["multipliers"]:
 			mult[StringName(element)] = float(m["multipliers"][element])
 		data.multipliers = mult
+		for field: String in MONSTER_COMBAT.get(id, {}):
+			data.set(field, MONSTER_COMBAT[id][field])
 		var chances := PackedFloat32Array()
 		var lo := PackedInt32Array()
 		var hi := PackedInt32Array()
@@ -732,25 +815,61 @@ func _build_monsters() -> void:
 		_save(data, path)
 
 
-## Skills (data/skills/<id>.tres), each made once.
-func _build_skills() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SKILL_DIR))
-	for k: Dictionary in SKILLS:
-		var path := SKILL_DIR + String(k["id"]) + ".tres"
+## Combat data (crowd control, status effects, attacks, weapon classes), each file made once; the
+## weapon class is linked to its items where they have none yet.
+func _build_combat() -> void:
+	for dir: String in [COMBAT_DIR, STATUS_DIR, ATTACK_DIR, WEAPON_CLASS_DIR]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	if not ResourceLoader.exists(COMBAT_DIR + "crowd_control.tres"):
+		_save(CrowdControlRules.new(), COMBAT_DIR + "crowd_control.tres")
+	for k: Dictionary in STATUS_EFFECTS:
+		var path := STATUS_DIR + String(k["id"]) + ".tres"
 		if ResourceLoader.exists(path):
 			continue
-		var skill := SkillData.new()
-		skill.id = StringName(k["id"])
-		skill.display_name = k["name"]
-		skill.action = StringName(k["action"])
-		skill.element = StringName(k["element"])
-		skill.sound = StringName(k["sound"])
-		for field: String in ["damage_multiplier", "shape", "reach", "arc", "width", "stamina_cost", "cooldown",
-				"speed_scale", "lunge", "effect_frames", "effect_seconds", "effect_origin"]:
-			skill.set(field, k[field])
-		skill.icon = load("res://assets/art/ui/skills/icon_%s.png" % k["id"])
-		skill.effect = load("res://assets/art/fx/skills/%s.png" % k["id"])
-		_save(skill, path)
+		var effect := StatusEffectData.new()
+		for field: String in k:
+			effect.set(field, StringName(k[field]) if field == "id" else k[field])
+		_save(effect, path)
+	for k: Dictionary in ATTACKS:
+		var path := ATTACK_DIR + String(k["id"]) + ".tres"
+		if ResourceLoader.exists(path):
+			continue
+		var attack := AttackData.new()
+		for field: String in k:
+			match field:
+				"id":
+					attack.id = StringName(k["id"])
+				"hit_frames":
+					attack.hit_frames = PackedInt32Array(k["hit_frames"])
+				"status":
+					var amounts := PackedFloat32Array()
+					for pair: Array in k["status"]:
+						attack.status_effects.append(load(STATUS_DIR + String(pair[0]) + ".tres") as StatusEffectData)
+						amounts.append(float(pair[1]))
+					attack.status_amounts = amounts
+				_:
+					attack.set(field, k[field])
+		_save(attack, path)
+	for k: Dictionary in WEAPON_CLASSES:
+		var path := WEAPON_CLASS_DIR + String(k["id"]) + ".tres"
+		if not ResourceLoader.exists(path):
+			var wc := WeaponClass.new()
+			wc.id = StringName(k["id"])
+			wc.display_name = k["display_name"]
+			var chains := {}
+			for input: StringName in k["chains"]:
+				var chain: Array = []
+				for attack_id: String in k["chains"][input]:
+					chain.append(load(ATTACK_DIR + attack_id + ".tres"))
+				chains[input] = chain
+			wc.chains = chains
+			wc.reserved_sequences = PackedStringArray(k["reserved"])
+			_save(wc, path)
+		for item_id: String in k["items"]:
+			var item := load(ITEM_DIR + item_id + ".tres") as ItemData
+			if item and item.weapon_class == null:
+				item.weapon_class = load(path)
+				_save(item, ITEM_DIR + item_id + ".tres")
 
 
 ## Potions (data/potions/<id>.tres), each made once.
@@ -769,13 +888,6 @@ func _build_potions() -> void:
 			potion.set(field, k[field])
 		potion.icon = load("res://assets/art/ui/potions/%s.png" % k["id"])
 		_save(potion, path)
-
-
-func _skills() -> Array[SkillData]:
-	var out: Array[SkillData] = []
-	for k: Dictionary in SKILLS:
-		out.append(load(SKILL_DIR + String(k["id"]) + ".tres") as SkillData)
-	return out
 
 
 ## Critters: SpriteFrames from assets/art/critters/<id>/ (always rebuilt, saved there); the
@@ -954,7 +1066,6 @@ func _build_player(frames: SpriteFrames) -> Node:
 	(equip.get("armor_sets") as Array).assign(_armor_sets())
 	_add(player, equip, player)
 	player.set("start_kit", load("res://data/player/start_kit.tres"))
-	(player.get("skills") as Array).assign(_skills())
 	var potions: Array[PotionData] = []
 	for k: Dictionary in POTIONS:
 		potions.append(load(POTION_DIR + String(k["id"]) + ".tres") as PotionData)
@@ -2268,7 +2379,7 @@ func _build_hud() -> CanvasLayer:
 		slot.offset_right = at.x + 54
 		slot.offset_bottom = at.y + 40
 		layer.add_child(slot)
-	# Skill wheel, lower right: attack in the middle, dash lowest, skills (right click, R) around it.
+	# Combat wheel, lower right: the attack in the middle (left click), dash, heavy attack and block around it.
 	var corner := MarginContainer.new()
 	corner.name = "BottomRight"
 	corner.theme = theme

@@ -112,7 +112,7 @@ def main() -> None:
                   "z: per direction, 0 = nearest the camera, negative = behind the body.",
         "names": NAMES, "bones": BONES, "z": {}, "anims": {},
     }
-    only = [a for a in sys.argv[1:] if a in ANIMS + TOOL_ANIMS + GUARD_ANIMS]
+    only = [a for a in sys.argv[1:] if a in ANIMS + TOOL_ANIMS + PLAIN_ANIMS + GUARD_ANIMS]
     if only:
         data = json.loads(OUT.read_text())
     check_rows = []
@@ -138,7 +138,7 @@ def main() -> None:
                                        for x, y in f] for f in seq]
             data["z"][d] = [joints[l]["z_index"] for l in LABELS]
             check_rows.append((anim, d, frames, seq))
-    projected = [a for a in TOOL_ANIMS + GUARD_ANIMS if not only or a in only]
+    projected = [a for a in TOOL_ANIMS + PLAIN_ANIMS + GUARD_ANIMS if not only or a in only]
     if projected:
         check_rows += add_tool_anims(data, projected)
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -166,11 +166,14 @@ def main() -> None:
 
 # ---------------------------------------------------------------- tool-use clips (projected poses)
 
-TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike"]
+TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "weapon_draw"]
+## Combat clips where the shield moves (per-frame hands) but the sword only rests raised (no "held").
+PLAIN_ANIMS = ["shield_bash", "shield_swipe", "block_raise", "hit_react"]
 ## The knight's guard clips (combat stance): projected like the tool clips from the hand positions they
 ## were made with (tool_poses.json), but nothing swings, so no "held" angles (the sword rests raised).
 ## Their first frame is the guard, not the rotation's rest pose, so patch tracking can't start them.
-GUARD_ANIMS = ["combat_idle", "combat_walk"]
+GUARD_ANIMS = ["combat_idle", "combat_walk", "block_hold", "combat_walk_back", "combat_strafe_left",
+               "combat_strafe_right"]
 FACING_VEC = {"south": (0, 1), "south_east": (1, 1), "east": (1, 0), "north_east": (1, -1), "north": (0, -1),
               "north_west": (-1, -1), "west": (-1, 0), "south_west": (-1, 1)}
 ## Screen pixels per box unit of depth (toward the camera = down the screen). The rest skeleton can't

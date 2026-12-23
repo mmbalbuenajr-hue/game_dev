@@ -1,12 +1,13 @@
-"""Pixel art for the skill wheel and the skills' hit effects.
+"""Pixel art for the combat wheel and the attacks' hit effects.
 
 assets/art/ui/skills/
 - socket_big.png    the big attack button: iron ring, brass rim, dark recess (inner radius 14)
-- socket_small.png  a skill button (inner radius 9)
-- icon_dash.png, icon_wide_slash.png, icon_piercing_thrust.png   16x16 skill icons
+- socket_small.png  a small button (inner radius 9)
+- icon_dash.png, icon_block.png   16x16 icons (the attack buttons show the weapon's own icon)
 assets/art/fx/skills/
-- wide_slash.png       6 frames of 72x72: a crescent sweeping around him (centre at 36,36, aimed right)
-- piercing_thrust.png  6 frames of 84x24: a lance of light shooting ahead (starts at 4,12, aimed right)
+- sword_sweep.png    6 frames of 72x72: a wide crescent sweeping around him (centre 36,36, aimed right)
+- sword_arc.png      6 frames of 64x64: a thick diagonal cut (centre 32,32, aimed right)
+- shield_impact.png  5 frames of 40x40: a short shock crescent from a shield hit (origin 8,20, aimed right)
 assets/art/ui/potions/
 - potion_health.png, potion_stamina.png   16x16 flasks for the potion buttons beside the orbs
 
@@ -135,50 +136,8 @@ def icon_dash() -> Image.Image:
     return cv.image()
 
 
-def icon_wide_slash() -> Image.Image:
-    cv = Canvas()
-    cx, cy, r = 4.0, 12.0, 10.0
-    a0, a1 = -100.0, 5.0
-    steps = 80
-    for i in range(steps + 1):
-        t = i / steps
-        a = radians(a0 + (a1 - a0) * t)
-        thick = 0.6 + 2.6 * sin(pi * min(t * 1.15, 1.0)) ** 1.2
-        for k in range(int(thick * 2) + 1):
-            rr = r - k * 0.5
-            shade = STEEL[4] if k == 0 else STEEL[3] if k <= 2 else STEEL[2] if k <= 4 else STEEL[1]
-            cv.dot(cx + cos(a) * rr, cy + sin(a) * rr, shade)
-    # a glint where the edge leaves the sweep, and two small sparks
-    cv.dot(14, 13, STEEL[4])
-    cv.dot(13, 14, STEEL[2])
-    cv.dot(15, 12, STEEL[2])
-    cv.dot(11, 3, STEEL[3])
-    return cv.image()
 
 
-def icon_piercing_thrust() -> Image.Image:
-    cv = Canvas()
-    # shaft from the bottom left
-    cv.line(1, 14, 8, 7, WOOD[1])
-    cv.line(2, 14, 8, 8, WOOD[0])
-    cv.line(1, 13, 7, 7, WOOD[2])
-    # spearhead: a long diamond toward the top right
-    tip = (14.5, 1.5)
-    base = (8.0, 8.0)
-    for i in range(0, 21):
-        t = i / 20
-        x = base[0] + (tip[0] - base[0]) * t
-        y = base[1] + (tip[1] - base[1]) * t
-        w = 2.2 * sin(pi * min(t * 1.4, 1.0)) * (1.0 - t) ** 0.3
-        for k in range(-int(w * 2), int(w * 2) + 1):
-            o = k / 2
-            col = GOLD[4] if abs(o) < 0.3 else GOLD[3] if o < 0 else GOLD[2]
-            cv.dot(x + o * 0.7071, y + o * 0.7071, col)
-    cv.dot(*tip, GOLD[4])
-    # speed lines along the thrust
-    cv.line(3, 9, 6, 6, GOLD[1])
-    cv.line(7, 13, 10, 10, GOLD[1])
-    return cv.image()
 
 
 POTION_LIQUIDS = {
@@ -187,6 +146,29 @@ POTION_LIQUIDS = {
 }
 GLASS = [c("3b4a52"), c("6e8790"), c("b9ced2")]
 CORK = [c("4a2e17"), c("7a5230"), c("a87a4c")]
+
+
+def icon_block() -> Image.Image:
+    """A round shield held up, with a guard arc in front of it."""
+    cv = Canvas()
+    cx, cy = 8.0, 8.5
+    for y in range(16):
+        for x in range(16):
+            d = hypot(x - cx + 0.5, y - cy + 0.5)
+            if d <= 5.6:
+                rim = d > 4.4
+                lightness = (x - y) / 14.0
+                if rim:
+                    col = GOLD[3] if lightness > 0 else GOLD[2]
+                else:
+                    col = STEEL[3] if lightness > 0.15 else STEEL[2] if lightness > -0.2 else STEEL[1]
+                cv.dot(x, y, col)
+    cv.dot(8, 8, GOLD[4])
+    cv.dot(7, 8, GOLD[3])
+    for i in range(0, 13):
+        a = radians(-160 + i * 11.5)
+        cv.dot(cx + cos(a) * 7.4, cy + sin(a) * 7.4, WIND[3] if 3 <= i <= 9 else WIND[2])
+    return cv.image()
 
 
 def potion(kind: str) -> Image.Image:
@@ -230,7 +212,6 @@ def put(px, w: int, h: int, x: int, y: int, col: tuple, alpha: float) -> None:
 
 
 SLASH = [c("4f6d7a"), c("8fb0ba"), c("cfe2e4"), c("fffbf0")]
-LANCE = [c("7a5420"), c("c79a45"), c("f1d58e"), c("fffbe8")]
 
 
 def wide_slash() -> Image.Image:
@@ -273,35 +254,75 @@ def wide_slash() -> Image.Image:
     return sheet
 
 
-def piercing_thrust() -> Image.Image:
-    fw, fh = 84, 24
-    ox, oy = 4, 12
-    full = 70
-    # (tail, tip, brightness): shoots out, holds, the tail catches up and fades
-    frames = [(0, 26, 1.0), (0, 52, 1.0), (4, full, 1.0), (22, full, 0.85), (46, full, 0.5), (62, full, 0.25)]
+def sword_arc() -> Image.Image:
+    """A heavy diagonal cut: a narrower, thicker crescent than the sweep, top right to bottom left."""
+    fw = fh = 64
+    cx, cy = 32, 32
+    radius = 24.0
+    frames = [(-80, -40, 1.0), (-80, 10, 1.0), (-70, 70, 1.0), (-20, 80, 0.9), (30, 80, 0.55), (60, 80, 0.25)]
     sheet = Image.new("RGBA", (fw * len(frames), fh), (0, 0, 0, 0))
-    for f, (tail, tip, bright) in enumerate(frames):
+    rnd = random.Random(11)
+    for f, (tail, head, bright) in enumerate(frames):
         img = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
         px = img.load()
-        span = max(tip - tail, 1)
-        for i in range(tail, tip + 1):
-            u = (i - tail) / span  # 0 at the tail, 1 at the tip
-            # a lance: thin tail, widest just behind the tip, sharp point
-            w = 0.6 + 2.6 * u ** 1.5 if u < 0.85 else 3.2 * (1.0 - u) / 0.15
-            x = ox + i
-            for k in range(-int(w + 0.5), int(w + 0.5) + 1):
-                d = abs(k) / max(w, 0.6)
-                col = LANCE[3] if abs(k) == 0 else LANCE[2] if d < 0.5 else LANCE[1] if d < 0.9 else LANCE[0]
-                put(px, fw, fh, x, oy + k, col, bright * (0.45 + 0.55 * u) * (1.0 - 0.4 * d))
-        # speed lines alongside, trailing
-        for dy, lo, hi in ((-6, 0.15, 0.55), (6, 0.3, 0.7), (-9, 0.45, 0.65)):
-            for i in range(int(tail + span * lo), int(tail + span * hi)):
-                put(px, fw, fh, ox + i, oy + dy, LANCE[1], bright * 0.55)
-        if f == 2:  # a flash at the tip as it lands
-            for dx, dy in ((0, -3), (0, 3), (2, 0), (-2, -2), (-2, 2), (1, -1), (1, 1)):
-                put(px, fw, fh, ox + tip + dx, oy + dy, LANCE[3], 1.0)
+        for y in range(fh):
+            for x in range(fw):
+                dx, dy = x - cx + 0.5, y - cy + 0.5
+                r = hypot(dx, dy)
+                a = degrees(atan2(dy, dx))
+                if not (tail <= a <= head):
+                    continue
+                t = (a - tail) / max(head - tail, 1.0)
+                thick = 2.0 + 10.0 * t ** 1.2 if f < 4 else 1.0 + 5.0 * t
+                depth = radius + 1.0 - r
+                if depth < 0 or depth > thick:
+                    continue
+                u = depth / thick
+                col = SLASH[3] if u < 0.2 else SLASH[2] if u < 0.5 else SLASH[1] if u < 0.8 else SLASH[0]
+                put(px, fw, fh, x, y, col, bright * (0.55 + 0.45 * t) * (1.0 - 0.5 * u))
+        if f <= 3:
+            ha = radians(head)
+            for _ in range(5):
+                rr = radius + rnd.uniform(-3, 4)
+                aa = ha - radians(rnd.uniform(0, 14))
+                put(px, fw, fh, int(cx + cos(aa) * rr), int(cy + sin(aa) * rr), SLASH[3], bright)
         sheet.paste(img, (f * fw, 0))
     return sheet
+
+
+def shield_impact() -> Image.Image:
+    """A blunt shield hit: a short bright shock crescent with dust motes, pointing right."""
+    fw, fh = 40, 40
+    cx, cy = 8, 20
+    gold = [c("6b4a1c"), c("b48a43"), c("efd391"), c("fff8e6")]
+    frames = [(12, 1.0, 0.6), (16, 1.0, 1.0), (20, 0.85, 1.0), (24, 0.55, 0.9), (27, 0.3, 0.8)]
+    sheet = Image.new("RGBA", (fw * len(frames), fh), (0, 0, 0, 0))
+    rnd = random.Random(5)
+    for f, (radius, bright, spread) in enumerate(frames):
+        img = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        px = img.load()
+        for y in range(fh):
+            for x in range(fw):
+                dx, dy = x - cx + 0.5, y - cy + 0.5
+                r = hypot(dx, dy)
+                a = degrees(atan2(dy, dx))
+                if abs(a) > 55 * spread:
+                    continue
+                band = 2.6 - f * 0.35
+                d = abs(r - radius)
+                if d > band:
+                    continue
+                u = d / band
+                col = gold[3] if u < 0.3 else gold[2] if u < 0.65 else gold[1]
+                put(px, fw, fh, x, y, col, bright * (1.0 - abs(a) / (60 * spread)) * (1.0 - 0.4 * u))
+        for _ in range(6):
+            aa = radians(rnd.uniform(-50, 50))
+            rr = radius + rnd.uniform(-6, 2)
+            put(px, fw, fh, int(cx + cos(aa) * rr), int(cy + sin(aa) * rr), gold[2], bright * 0.8)
+        sheet.paste(img, (f * fw, 0))
+    return sheet
+
+
 
 
 def main() -> None:
@@ -313,10 +334,10 @@ def main() -> None:
     socket(14, 3.4).save(UI / "socket_big.png")
     socket(9, 2.4).save(UI / "socket_small.png")
     icon_dash().save(UI / "icon_dash.png")
-    icon_wide_slash().save(UI / "icon_wide_slash.png")
-    icon_piercing_thrust().save(UI / "icon_piercing_thrust.png")
-    wide_slash().save(FX / "wide_slash.png")
-    piercing_thrust().save(FX / "piercing_thrust.png")
+    icon_block().save(UI / "icon_block.png")
+    wide_slash().save(FX / "sword_sweep.png")
+    sword_arc().save(FX / "sword_arc.png")
+    shield_impact().save(FX / "shield_impact.png")
     for p in sorted(UI.glob("*.png")) + sorted(FX.glob("*.png")) + sorted((ROOT / "assets/art/ui/potions").glob("*.png")):
         print(p.relative_to(ROOT), Image.open(p).size)
 

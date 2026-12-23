@@ -39,17 +39,17 @@ func _init() -> void:
 	_action("move_down", [KEY_S, KEY_DOWN])
 	_action("move_left", [KEY_A, KEY_LEFT])
 	_action("move_right", [KEY_D, KEY_RIGHT])
-	_action("attack", [KEY_J], [MOUSE_BUTTON_LEFT])
+	_action("attack", [KEY_J], [MOUSE_BUTTON_LEFT]) # tools; combat stance: light attack (shield)
+	_action("attack_heavy", [KEY_K], [MOUSE_BUTTON_RIGHT]) # combat stance: heavy attack (sword)
 	if ProjectSettings.has_setting("input/dodge"):
 		ProjectSettings.clear("input/dodge") # renamed to "dash"
 	_action("dash", [KEY_SPACE]) # quick burst in the moving (or facing) direction
-	_action("sprint", [KEY_SHIFT]) # hold to run, drains stamina
+	_action("sprint", [KEY_SHIFT]) # normal stance: hold to run, drains stamina
+	_action("block", [KEY_SHIFT]) # combat stance: hold to raise the shield
 	_action("interact", [KEY_F]) # pick up, harvest, open the workbench (E is the stamina potion)
-	_action("skill_1", [], [MOUSE_BUTTON_RIGHT]) # skill wheel: Wide Slash
 	_action("potion_health", [KEY_Q]) # drink a health potion
 	_action("potion_stamina", [KEY_E]) # drink a stamina potion
-	_action("skill_2", [KEY_R]) # skill wheel: Piercing Thrust
-	_action("stance", [KEY_Y]) # combat stance (sword and shield drawn) / normal stance
+	_action("stance", [KEY_R]) # combat stance (weapons drawn) / normal stance
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])
 	_action("map", [KEY_M]) # full world map
@@ -60,6 +60,11 @@ func _init() -> void:
 	_action("hotbar_next", [], [MOUSE_BUTTON_WHEEL_DOWN])
 	_action("hotbar_prev", [], [MOUSE_BUTTON_WHEEL_UP])
 	_action("debug_skeleton", [KEY_F3]) # debug: draw the character's skeleton
+
+	# Retired: the Wide Slash / Piercing Thrust skills (replaced by combat stance combos).
+	for retired in ["skill_1", "skill_2"]:
+		if ProjectSettings.has_setting("input/" + retired):
+			ProjectSettings.set_setting("input/" + retired, null)
 
 	# --- Autoloads ---
 	_put("autoload/GameClock", "*res://game/autoload/game_clock.gd")

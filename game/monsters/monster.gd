@@ -6,19 +6,27 @@ extends CharacterBody2D
 ## led too far from home. Hits knock it back, flash it and show its health bar; at 0 health it plays
 ## its death, scatters its drops (ItemPickup) and fades. Monsters far from the player sleep (no
 ## processing, hidden). Group: monster. Physics layer: enemies.
+## Combat (docs/combat.md): receive_hit() takes a DamageCalc hit: health, poise (a break interrupts it
+## and leaves it vulnerable, shown procedurally: wobble, tilt, flashing outline, dizzy stars), a
+## stagger only if the attack is strong enough for its stagger / interruption resistance, crowd control
+## through diminishing returns (CrowdControlRules), status effects (StatusEffects child) and hitstop.
 
 signal died(monster: Monster)
+## Its poise ran out (it is interrupted and vulnerable for data.vulnerable_time).
+signal poise_broken(monster: Monster)
+## Any damage taken (after mitigation).
+signal damaged(monster: Monster, amount: float)
 
-enum State { IDLE, WANDER, CHASE, ATTACK, HURT, DEAD }
+enum State { IDLE, WANDER, CHASE, ATTACK, HURT, DEAD, BROKEN, STUNNED }
 
 const FONT := preload("res://assets/fonts/silkscreen.woff2")
 const PICKUP := preload("res://game/items/item_pickup.gd")
 ## Only monsters this close to the player think and draw (pixels).
 const ACTIVE_RANGE := 460.0
-const HURT_TIME := 0.22
 const BAR_TIME := 4.0
 const LAYER_ENEMIES := 4 # physics layer 3
 const MASK := 1 | 4 # world + other monsters
+const CC_RULES_PATH := "res://data/combat/crowd_control.tres"
 
 @export var data: MonsterData
 
@@ -39,6 +47,14 @@ var _bar_left: float = 0.0
 var _flash: float = 0.0
 var _hop: float = 0.0
 var _player: Player
+## Poise left (refills to data.max_poise after a break).
+var poise: float = 1.0
+var statuses: StatusEffects
+var _cc: CrowdControlRules.Tracker
+var _poise_wait: float = 0.0 # seconds before poise regenerates
+var _hitstop: float = 0.0
+var _fx: Node2D # dizzy stars over its head while broken / stunned
+var _fx_time: float = 0.0
 
 
 func _ready() -> void:
@@ -50,6 +66,14 @@ func _ready() -> void:
 	_rng.randomize()
 	home = global_position
 	health = data.max_health
+	poise = data.max_poise
+	var rules := load(CC_RULES_PATH) as CrowdControlRules if ResourceLoader.exists(CC_RULES_PATH) else null
+	_cc = CrowdControlRules.Tracker.new(rules if rules else CrowdControlRules.new())
+	statuses = StatusEffects.new()
+	statuses.name = "Statuses"
+	statuses.owner_target = self
+	statuses.resistances = data.status_resistances
+	add_child(statuses)
 	collision_layer = LAYER_ENEMIES
 	collision_mask = MASK
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -70,6 +94,11 @@ func _ready() -> void:
 	_bar.z_index = 20
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
+	_fx = Node2D.new()
+	_fx.name = "StatusFX"
+	_fx.z_index = 21
+	_fx.draw.connect(_draw_fx)
+	add_child(_fx)
 	_idle(randf_range(0.5, 3.0))
 	_play(&"walk")
 	_sprite.frame = _rng.randi_range(0, 3)
@@ -94,6 +123,11 @@ func _physics_process(delta: float) -> void:
 	visible = near
 	if not near:
 		return # asleep while far away
+	if _hitstop > 0.0: # frozen for a moment by a heavy hit (weight)
+		_hitstop -= delta
+		_sprite.speed_scale = 0.0
+		return
+	_update_poise(delta)
 	_attack_cd = maxf(_attack_cd - delta, 0.0)
 	_timer -= delta
 	_think()
@@ -111,9 +145,13 @@ func _physics_process(delta: float) -> void:
 				_land_hit()
 			if _hit_done and _timer <= -0.35 and data.attack_hit_frame < 0:
 				_end_attack()
-		State.HURT:
+		State.HURT, State.STUNNED:
 			if _timer <= 0.0:
 				state = State.CHASE
+		State.BROKEN:
+			if _timer <= 0.0:
+				_recover_from_break()
+	want *= _speed_factor()
 	velocity = want + _knock
 	_knock = _knock.move_toward(Vector2.ZERO, 700.0 * delta)
 	move_and_slide()
@@ -126,11 +164,12 @@ func _physics_process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
 		_sprite.modulate = Color(1, 1, 1).lerp(Color(2.2, 0.9, 0.9), _flash)
+	_animate_dazed(delta)
 
 
 ## Decides what to do: hunt the player when he is near (and it isn't too far from home), else roam.
 func _think() -> void:
-	if state in [State.ATTACK, State.HURT]:
+	if state in [State.ATTACK, State.HURT, State.BROKEN, State.STUNNED]:
 		return
 	var alive := _player.health > 0.0
 	var d := global_position.distance_to(_player.global_position)
@@ -173,7 +212,7 @@ func _land_hit() -> void:
 	if data.lunge_speed > 0.0:
 		_knock = to.normalized() * data.lunge_speed
 	if to.length() <= data.hit_reach and _player.health > 0.0:
-		_player.take_hit(data.damage, global_position)
+		_player.take_hit(data.damage, global_position, self)
 
 
 func _end_attack() -> void:
@@ -182,30 +221,200 @@ func _end_attack() -> void:
 	_play(&"walk")
 
 
-## Takes a hit: damage already multiplied for the element. Returns the damage dealt.
+## Takes plain damage (already final: no poise, armor or statuses; used by old callers and tests):
+## knocks it back and staggers it like a light hit. Returns the damage dealt.
 func take_hit(amount: float, from: Vector2) -> float:
 	if state == State.DEAD:
 		return 0.0
-	health -= amount
-	_bar_left = BAR_TIME
-	_flash = 1.0
-	_spawn_number(amount)
-	var away := (global_position - from).normalized()
-	_knock = away * data.knockback
-	_bar.queue_redraw()
-	if health <= 0.0:
-		_die()
-	else:
-		state = State.HURT # a hit interrupts its attack
-		_timer = HURT_TIME
-		if _sprite.animation.begins_with("attack"):
-			_play(&"walk")
+	_apply_damage(amount)
+	if state != State.DEAD:
+		_knockback(from, data.knockback)
+		_try_stagger(1.0)
 	return amount
+
+
+## Takes a hit from an attack, already worked out by DamageCalc against defense(): health, poise,
+## stagger, knockback, crowd control and status effects, and a short hitstop. Returns the damage dealt.
+func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
+	if state == State.DEAD:
+		return 0.0
+	var attack := hit.attack
+	_apply_damage(hit.health_damage, hit.crit)
+	if state == State.DEAD:
+		return hit.health_damage
+	if attack:
+		_knockback(from, attack.knockback * data.knockback / 120.0)
+		var dominant := _dominant_type(hit.by_type)
+		for i in attack.status_effects.size():
+			statuses.apply(attack.status_effects[i], attack.status_amount(i), hit.source, dominant, hit.health_damage)
+		if attack.crowd_control != &"" and attack.cc_duration > 0.0:
+			apply_crowd_control(attack.crowd_control, attack.cc_duration, hit.source)
+		if attack.hitstop > 0.0:
+			_hitstop = maxf(_hitstop, attack.hitstop)
+	_take_poise(hit.poise_damage)
+	if state not in [State.BROKEN, State.STUNNED, State.DEAD] and attack:
+		_try_stagger(attack.stagger_power)
+	return hit.health_damage
+
+
+## What its defences are right now (data, plus statuses, plus the vulnerable bonus while broken).
+func defense() -> DamageCalc.Defense:
+	var d := DamageCalc.Defense.new()
+	d.multipliers = data.multipliers
+	d.armor = data.armor + statuses.modifier(&"armor")
+	d.armor_reduction = statuses.modifier(&"armor_reduction")
+	d.damage_taken = statuses.modifier(&"damage_taken") + (data.vulnerable_damage_bonus if state == State.BROKEN else 0.0)
+	d.poise_resistance = data.poise_resistance
+	d.poise_taken = statuses.modifier(&"poise_taken")
+	d.poise_broken = state == State.BROKEN
+	return d
+
+
+## Applies crowd control of `category` (stun, freeze, root, slow...) for up to `duration` seconds,
+## shortened by its resistance and diminishing returns. Returns the seconds actually applied.
+func apply_crowd_control(category: StringName, duration: float, _source: Node = null) -> float:
+	if state == State.DEAD:
+		return 0.0
+	var got := _cc.apply(category, duration, _now(), data.cc_resistance)
+	if got <= 0.0:
+		return 0.0
+	if category in [&"stun", &"freeze"] and state != State.BROKEN:
+		_interrupt()
+		state = State.STUNNED
+		_timer = got
+	return got
+
+
+## A damage-over-time tick from one of its status effects.
+func receive_status_tick(effect: StatusEffectData, by_type: Dictionary, _source: Node) -> void:
+	if state == State.DEAD:
+		return
+	var hit := DamageCalc.resolve_tick(by_type, defense(), effect.dot_uses_armor)
+	_apply_damage(hit.health_damage)
+
+
+func crowd_control_tracker() -> CrowdControlRules.Tracker:
+	return _cc
+
+
+## Freezes it in place for `seconds` (hit weight).
+func hitstop(seconds: float) -> void:
+	_hitstop = maxf(_hitstop, seconds)
+
+
+## Poise damage from outside an attack (his shield turning a blow).
+func take_poise(amount: float) -> void:
+	if state != State.DEAD:
+		_take_poise(amount * clampf(1.0 - data.poise_resistance, 0.0, 1.0))
+
+
+func is_broken() -> bool:
+	return state == State.BROKEN
 
 
 ## Damage this monster would take from a hit with `item` (base damage x its element multiplier).
 func damage_from(base_damage: float, element: StringName) -> float:
 	return base_damage * data.multiplier(element)
+
+
+func _apply_damage(amount: float, crit: bool = false) -> void:
+	if amount <= 0.0:
+		return
+	health -= amount
+	_bar_left = BAR_TIME
+	_flash = 1.0
+	_spawn_number(amount, crit)
+	_bar.queue_redraw()
+	damaged.emit(self, amount)
+	if health <= 0.0:
+		_die()
+
+
+func _knockback(from: Vector2, strength: float) -> void:
+	var k := _cc.apply(&"knockback", strength, _now(), data.cc_resistance)
+	if k > 0.0:
+		_knock = (global_position - from).normalized() * k
+
+
+## A hit interrupts it only if strong enough (bosses only by poise breaks); diminishing returns
+## shorten repeated staggers, so fast weapons can't lock it.
+func _try_stagger(power: float) -> void:
+	if data.is_boss:
+		return
+	var need := data.interrupt_resistance if state == State.ATTACK else data.stagger_resistance
+	if power < need:
+		return
+	var t := _cc.apply(&"stagger", data.stagger_time, _now(), data.cc_resistance)
+	if t <= 0.0:
+		return
+	_interrupt()
+	state = State.HURT
+	_timer = t
+
+
+func _take_poise(amount: float) -> void:
+	if amount <= 0.0 or state == State.BROKEN:
+		return
+	poise -= amount
+	_poise_wait = data.poise_regen_delay
+	if poise <= 0.0:
+		_break_poise()
+
+
+func _break_poise() -> void:
+	poise = 0.0
+	_interrupt()
+	state = State.BROKEN
+	_timer = data.vulnerable_time
+	_fx_time = 0.0
+	poise_broken.emit(self)
+
+
+func _recover_from_break() -> void:
+	poise = data.max_poise
+	state = State.CHASE
+	_sprite.rotation = 0.0
+	_sprite.position = Vector2.ZERO
+	_sprite.modulate = Color.WHITE
+	_fx.queue_redraw()
+
+
+func _update_poise(delta: float) -> void:
+	if state == State.BROKEN:
+		return
+	if _poise_wait > 0.0:
+		_poise_wait -= delta
+	elif poise < data.max_poise:
+		poise = minf(poise + data.poise_regen * delta, data.max_poise)
+
+
+func _interrupt() -> void:
+	if _sprite.animation.begins_with("attack"):
+		_play(&"walk")
+	if state == State.ATTACK:
+		_attack_cd = data.attack_cooldown * 0.5
+	if state == State.STUNNED:
+		_sprite.rotation = 0.0
+
+
+func _speed_factor() -> float:
+	if state in [State.BROKEN, State.STUNNED] or statuses.has(&"root"):
+		return 0.0
+	return maxf(1.0 + statuses.modifier(&"speed"), 0.1)
+
+
+func _dominant_type(by_type: Dictionary) -> StringName:
+	var best := &""
+	var most := -1.0
+	for t: StringName in by_type:
+		if float(by_type[t]) > most:
+			most = float(by_type[t])
+			best = t
+	return best
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 
 func _die() -> void:
@@ -218,6 +427,9 @@ func _die() -> void:
 	_bar_left = 0.0
 	_bar.queue_redraw()
 	_sprite.modulate = Color.WHITE
+	_sprite.rotation = 0.0
+	statuses.clear()
+	_fx.queue_redraw()
 	_play(&"death", true)
 	for drop: Array in data.roll_drops(_rng):
 		for n in int(drop[1]):
@@ -268,6 +480,10 @@ func _play(anim: StringName, restart: bool = false) -> void:
 
 
 func _animate(delta: float, moving: bool) -> void:
+	if state in [State.BROKEN, State.STUNNED]:
+		_play(&"walk")
+		_sprite.speed_scale = 0.15
+		return
 	if state == State.ATTACK:
 		_play(&"attack")
 		return
@@ -305,13 +521,55 @@ func _draw_bar() -> void:
 	var a := clampf(_bar_left, 0.0, 1.0)
 	_bar.draw_rect(Rect2(at - Vector2(1, 1), Vector2(w + 2, 4)), Color(0.05, 0.04, 0.03, 0.85 * a))
 	_bar.draw_rect(Rect2(at, Vector2(w * clampf(health / data.max_health, 0.0, 1.0), 2)), Color(0.78, 0.2, 0.16, a))
+	if data.max_poise > 0.0: # poise: a thin pale bar under the health
+		_bar.draw_rect(Rect2(at + Vector2(0, 2), Vector2(w * clampf(poise / data.max_poise, 0.0, 1.0), 1)), Color(0.9, 0.82, 0.55, a))
 
 
-func _spawn_number(amount: float) -> void:
+## Poise break / stun look, all procedural: the sprite wobbles and tilts, its outline flashes, and
+## dizzy stars circle over its head; it straightens up when it recovers.
+func _animate_dazed(delta: float) -> void:
+	if state != State.BROKEN and state != State.STUNNED:
+		if _sprite.rotation != 0.0:
+			_sprite.rotation = 0.0
+			_fx.queue_redraw()
+		return
+	_fx_time += delta
+	var t := _fx_time
+	var lean := 0.22 if state == State.BROKEN else 0.12
+	_sprite.rotation = sin(t * 7.0) * lean * 0.5 + lean * 0.5 * signf(sin(t * 1.3) + 0.001)
+	if not data.bouncy:
+		_sprite.position = Vector2(sin(t * 7.0), 0.0)
+	if state == State.BROKEN and _flash <= 0.0:
+		var pulse := 0.5 + 0.5 * sin(t * 14.0)
+		_sprite.modulate = Color(1, 1, 1).lerp(Color(1.9, 1.75, 1.1), pulse * 0.8)
+	_fx.queue_redraw()
+
+
+func _draw_fx() -> void:
+	if state != State.BROKEN and state != State.STUNNED:
+		return
+	var c := Vector2(0, -data.bar_height - 8.0)
+	for i in 3:
+		var a := _fx_time * 4.0 + TAU * i / 3.0
+		var p := c + Vector2(cos(a) * 7.0, sin(a) * 2.5)
+		var col := Color(1.0, 0.9, 0.35) if state == State.BROKEN else Color(0.75, 0.85, 1.0)
+		var front := sin(a) > 0.0
+		col.a = 1.0 if front else 0.55
+		var r := 1.5 if front else 1.0
+		_fx.draw_rect(Rect2(p - Vector2(r, 0.5), Vector2(r * 2.0, 1.0)), col)
+		_fx.draw_rect(Rect2(p - Vector2(0.5, r), Vector2(1.0, r * 2.0)), col)
+	if state == State.BROKEN: # how long it stays open, as a little bar
+		var w := 14.0 * clampf(_timer / maxf(data.vulnerable_time, 0.01), 0.0, 1.0)
+		_fx.draw_rect(Rect2(c + Vector2(-7, 4), Vector2(w, 1)), Color(1.0, 0.85, 0.3, 0.9))
+
+
+func _spawn_number(amount: float, crit: bool = false) -> void:
 	var n := Node2D.new()
 	n.z_index = 30
 	n.position = position + Vector2(randf_range(-4, 4), -data.bar_height - 4)
 	var text := str(roundi(amount)) if amount >= 1.0 else str(snappedf(amount, 0.1))
+	if crit:
+		text += "!"
 	var life := [0.0]
 	n.draw.connect(func() -> void:
 		var a := clampf(1.4 - life[0] * 1.6, 0.0, 1.0)

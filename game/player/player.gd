@@ -7,12 +7,17 @@ extends CharacterBody2D
 ## toward the mouse, and hold the button to keep working. While a tool is out, the weapons are put away.
 ## Seeds and the bucket are used on the tile in front of him (the neighbour tile toward the mouse):
 ## every node in group "item_use_handler" (FarmLand) is asked to handle_item_use(slot, at); F
-## (interact) asks them to interact(at) (harvesting a grown crop). Right click and R use the skills
-## (skills); Q and E drink the potions (potions), refilled at the bonfire.
-## Y switches stance: in combat stance the sword and shield are in his hands and he stands and walks on
-## guard (combat_idle / combat_walk); in normal stance he stands relaxed with the sword in its scabbard
-## at the hip and the shield on his back. Attacking with the sword (or a skill) draws it; picking a
-## work tool or seeds puts the weapons away. Sprinting puts them away while he runs.
+## (interact) asks them to interact(at) (harvesting a grown crop). Q and E drink the potions
+## (potions), refilled at the bonfire.
+## R switches stance (weapon_draw plays, reversed to sheathe). Normal stance: relaxed idle and walk,
+## sword in its scabbard at the hip, shield on his back; Shift sprints. Combat stance (docs/combat.md):
+## he faces the mouse and walks forward / backward / sideways on guard; left click is the light attack
+## and right click the heavy one of his weapon class (Sword & Shield: shield and sword), three-hit
+## combos whose third hit is a finisher picked by the sequence (ComboTracker, WeaponClass), inputs
+## buffered and cancel windows per attack (AttackData); Shift holds the shield up (block: rooted,
+## stamina per blocked hit, guard break at 0); Space dashes. Hits go through AttackResolver and
+## DamageCalc (poise, armor, statuses), with hitstop and camera shake. Picking a work tool or seeds
+## puts the weapons away.
 
 ## Emitted on the frame a tool hits (chop lands, spade goes in): the item and the centre of the
 ## tile in front of him.
@@ -31,8 +36,21 @@ signal item_picked_up(item: ItemData)
 signal struck(hits: int)
 ## A dash started (toward `direction`).
 signal dashed(direction: Vector2)
-## A skill (index in `skills`) was used.
-signal skill_used(index: int)
+## An attack of his weapon class started: the attack and the combo sequence so far ("LH").
+signal attack_started(attack: AttackData, sequence: String)
+## A named animation event of the current attack reached its frame (AttackData.events).
+signal attack_event(event: StringName, attack: AttackData)
+## The combo reached its finisher slot with `sequence` (e.g. "LLH"); `finisher` is the finisher made
+## for it, or null while it isn't made yet (the standard attack plays instead).
+signal finisher_started(sequence: String, finisher: AttackData)
+## The combo sequence changed (an attack started, or the combo ended: "").
+signal combo_changed(sequence: String)
+## The shield went up (true) or down.
+signal block_changed(on: bool)
+## A hit was blocked (its damage before the shield).
+signal blocked(amount: float)
+## Blocking ran out of stamina: the guard broke and he staggered.
+signal guard_broken
 ## A potion (index in `potions`) was drunk.
 signal potion_drunk(index: int)
 ## Weapons drawn (combat stance) or put away (normal stance).
@@ -67,9 +85,6 @@ const FACINGS: Array[StringName] = [
 @export var dash_cooldown: float = 1.5
 ## Seconds between afterimages left behind during a dash.
 @export var dash_ghost_interval: float = 0.035
-@export_group("Skills")
-## Combat skills on the skill wheel, each used with its action (Wide Slash on E, Piercing Thrust on R).
-@export var skills: Array[SkillData] = []
 @export_group("Potions")
 ## Flasks beside the orbs: the health potion (Q) and the stamina potion (E). Refilled at the bonfire.
 @export var potions: Array[PotionData] = []
@@ -99,16 +114,18 @@ const FACINGS: Array[StringName] = [
 @export var tool_stamina_cost: float = 4.0 # each swing (axe, hoe, pickaxe, shovel)
 @export var ground_use_stamina_cost: float = 1.0 # planting, watering, filling the bucket
 @export_group("Combat")
+## On guard he turns to face the mouse (the aim). Tests switch it off to set his facing themselves.
+@export var face_mouse_on_guard: bool = true
+## Frame of weapon_draw on which the sword and shield move from scabbard and back into his hands (and
+## back again when it plays reversed to sheathe).
+@export var draw_grip_frame: int = 4
 ## How far a swing reaches (pixels from his middle) and how wide its arc is (degrees each side).
 @export var weapon_reach: float = 26.0
 @export var tool_reach: float = 20.0
 @export var swing_arc: float = 75.0
-## Gear stats: each Offense point adds this much damage (0.05 = +5%), each Precision point this
-## much critical chance (a critical hit does crit_multiplier), each Defense point blocks this much
-## of a monster's hit (capped at max_resist), each Endurance point adds this much max stamina.
-@export var damage_per_offense: float = 0.05
-@export var crit_per_precision: float = 0.02
-@export var crit_multiplier: float = 1.5
+## Gear stats: Offense and Precision work through DamageCalc (+5% damage, +2% crit chance a point);
+## each Defense point blocks this much of a monster's hit (capped at max_resist), each Endurance
+## point adds this much max stamina.
 @export var resist_per_defense: float = 0.02
 @export var max_resist: float = 0.75
 @export var stamina_per_endurance: float = 5.0
@@ -151,14 +168,29 @@ var _dash_dir: Vector2 = Vector2.ZERO
 var _dash_cooldown_left: float = 0.0
 var _ghost_left: float = 0.0
 var _dust_step: float = 0.0
-var _skill: SkillData = null # the skill being swung (with _using)
-var _skill_aim: Vector2 = Vector2.RIGHT
-var _skill_cooldowns: Dictionary = {} # skill index -> seconds left
+var combo := ComboTracker.new()
+var _attack: AttackData = null # the weapon-class attack playing
+var _attack_weapon: ItemData = null
+var _attack_aim: Vector2 = Vector2.RIGHT
+var _attack_frames_done: Dictionary = {}
+var _attack_hits: int = 0
+var _attack_fallback: bool = false
+var _buffered: StringName = &"" # next combat input, remembered during an attack
+var _buffered_toward: Vector2 = Vector2.INF
+var _lunge_left: float = 0.0
+var _lunge_speed: float = 0.0
+var _hitstop_left: float = 0.0
+var _shake: float = 0.0
+var _blocking: bool = false
+var _guard_broken: float = 0.0
+var _reacting: float = 0.0
+var _drawing: int = 0 # 1 drawing the weapons (weapon_draw), -1 sheathing (it reversed), 0 neither
+var aim_indicator: Node2D
 var _potion_charges: Dictionary = {} # potion index -> drinks left
 var _potion_cooldowns: Dictionary = {} # potion index -> seconds left
 var _restoring: Array[Dictionary] = [] # {stat, per_second, left}: potions still working
 var _rest_check: float = 0.0
-## Combat stance (Y): weapons in hand, guarded idle and walk. See set_combat_stance().
+## Combat stance (R): weapons in hand, guarded idle and walk. See set_combat_stance().
 var combat_stance: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
@@ -196,6 +228,12 @@ func _ready() -> void:
 				inventory.add(start_kit.items[i], n)
 	for i in potions.size():
 		_potion_charges[i] = potions[i].max_charges if potions[i] else 0
+	combo.weapon_class = weapon_class()
+	aim_indicator = Node2D.new()
+	aim_indicator.name = "AimIndicator"
+	aim_indicator.set_script(load("res://game/player/aim_indicator.gd"))
+	add_child(aim_indicator)
+	move_child(aim_indicator, 0) # under the body
 	_refresh_held()
 	reset_idle_timer()
 
@@ -216,13 +254,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_combat_stance(not combat_stance)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"attack"):
-		if use_held_item():
+		if (combat_input(&"light") if combat_stance and weapon_class() else use_held_item()):
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"attack_heavy"):
+		if combat_input(&"heavy"):
 			get_viewport().set_input_as_handled()
 	elif _potion_index_for(event) >= 0:
 		if drink_potion(_potion_index_for(event)):
-			get_viewport().set_input_as_handled()
-	elif _skill_index_for(event) >= 0:
-		if use_skill(_skill_index_for(event)):
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact"):
 		if not _using and interact_ahead():
@@ -233,7 +271,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## use animation; seeds / a bucket act on the tile in front; anything else harvests a grown crop
 ## there. False when nothing happened or he is already busy using something.
 func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
-	if _using or _knocked_out > 0.0 or is_dashing():
+	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0:
 		return false
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	if target.distance_to(global_position) > 1.0:
@@ -244,12 +282,15 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	var item := main_hand_item()
 	if item == null or item.use_animation == &"":
 		return interact_ahead()
+	if item == equipment.get_item(ItemData.Slot.PRIMARY) and weapon_class():
+		return combat_input(&"light", toward) # the sword in hand: draw it and fight with its weapon class
 	if not combat_stance and item == equipment.get_item(ItemData.Slot.PRIMARY):
-		set_combat_stance(true) # swinging the sword draws it
+		set_combat_stance(true, false) # swinging a primary weapon draws it
 	var anim := StringName("%s_%s" % [item.use_animation, facing])
 	if not sprite.sprite_frames.has_animation(anim) or not spend_stamina(tool_stamina_cost):
 		return false
 	_using = item
+	_drawing = 0
 	_fidgeting = false
 	reset_idle_timer()
 	sprite.play(anim)
@@ -361,110 +402,357 @@ func _sparkle(color: Color) -> void:
 	p.emitting = true
 
 
-func _skill_index_for(event: InputEvent) -> int:
-	for i in skills.size():
-		if skills[i] and skills[i].action != &"" and event.is_action_pressed(skills[i].action):
-			return i
-	return -1
-
-
-## Uses skill `index` toward `toward` (a world position; default the mouse): swings the item in hand
-## with the skill's animation; it hits on the impact frame (_skill_hit). Needs something that does
-## damage in hand, the stamina, and the skill off cooldown. True if he started it.
-func use_skill(index: int, toward: Vector2 = Vector2.INF) -> bool:
-	if index < 0 or index >= skills.size() or skills[index] == null:
-		return false
-	var skill := skills[index]
-	if _using or _knocked_out > 0.0 or is_dashing() or skill_cooldown_left(index) > 0.0:
-		return false
-	var item := skill_item()
-	if item == null or stamina < skill.stamina_cost:
-		return false
-	if not combat_stance and item == equipment.get_item(ItemData.Slot.PRIMARY):
-		set_combat_stance(true)
-	var target := get_global_mouse_position() if toward == Vector2.INF else toward
-	var to := target - (global_position + Vector2(0, -6))
-	_skill_aim = to.normalized() if to.length() > 1.0 else facing_vector(facing)
-	facing = facing_from(_skill_aim)
-	var anim := StringName("%s_%s" % [skill.animation, facing])
-	if not sprite.sprite_frames.has_animation(anim):
-		return false
-	spend_stamina(skill.stamina_cost)
-	_skill_cooldowns[index] = skill.cooldown
-	_using = item
-	_skill = skill
-	_fidgeting = false
-	reset_idle_timer()
-	sprite.play(anim)
-	sprite.speed_scale = skill.speed_scale
-	skill_used.emit(index)
-	return true
-
-
-## What a skill swings: the item in hand if it does damage, else the primary weapon.
-func skill_item() -> ItemData:
-	var item := main_hand_item()
-	if item and item.base_damage > 0.0:
-		return item
-	var primary := equipment.get_item(ItemData.Slot.PRIMARY)
-	return primary if primary and primary.base_damage > 0.0 else null
-
-
-func skill_cooldown_left(index: int) -> float:
-	return float(_skill_cooldowns.get(index, 0.0))
-
-
 func dash_cooldown_left() -> float:
 	return _dash_cooldown_left
 
 
-## True when skill `index` could be used right now as far as gear and stamina go (the wheel dims it
-## otherwise; the cooldown is shown separately).
-func can_afford_skill(index: int) -> bool:
-	return index >= 0 and index < skills.size() and skills[index] != null \
-		and skill_item() != null and stamina >= skills[index].stamina_cost
+# ---------------------------------------------------------------- combat (weapon classes)
+
+## The weapon class of the primary weapon (its combo chains, finishers, block); null for a weapon
+## without one (the club swings its plain strike).
+func weapon_class() -> WeaponClass:
+	var primary := equipment.get_item(ItemData.Slot.PRIMARY) if equipment else null
+	return primary.weapon_class if primary else null
 
 
-## The skill lands: every monster in its shape (a wide arc, or a line ahead) is hit with the item's
-## base damage x the skill's multiplier, in the skill's element. Steps forward (lunge), flashes its
-## effect, plays its sound. Returns how many were hit.
-func _skill_hit(skill: SkillData, item: ItemData) -> int:
+## A combat input (&"light" on left click, &"heavy" on right click for Sword & Shield): starts the
+## next attack of the combo, or is remembered (buffered) if an attack is playing and past its
+## buffer_from_frame; from its cancel_from_frame the remembered attack starts at once. Out of combat
+## stance it draws the weapons first (no draw animation: straight into the swing). Aimed at `toward`
+## (a world position; default the mouse). True if handled.
+func combat_input(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
+	if _knocked_out > 0.0 or _reacting > 0.0 or _guard_broken > 0.0:
+		return false
+	var wc := weapon_class()
+	if wc == null or _using:
+		return false
+	if not combat_stance:
+		set_combat_stance(true, false)
+	if _attack:
+		if sprite.frame >= _attack.buffer_from_frame:
+			_buffered = input
+			_buffered_toward = toward
+			if _attack.cancel_from_frame >= 0 and sprite.frame >= _attack.cancel_from_frame:
+				_finish_attack()
+		return true
+	if is_dashing():
+		return false
+	_set_blocking(false)
+	return _start_attack(input, toward)
+
+
+func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
+	if combo.weapon_class != weapon_class():
+		combo.weapon_class = weapon_class()
+		combo.reset()
+	var before := combo.sequence
+	var step := combo.advance(input)
+	var attack := step["attack"] as AttackData
+	if attack == null or stamina < attack.stamina_cost:
+		combo.sequence = before # nothing happened: the combo stays where it was
+		return false
+	var weapon := equipment.get_item(ItemData.Slot.SECONDARY if attack.source == AttackData.Source.SECONDARY \
+		else ItemData.Slot.PRIMARY)
+	if weapon == null:
+		combo.sequence = before
+		return false
+	spend_stamina(attack.stamina_cost)
+	var target := get_global_mouse_position() if toward == Vector2.INF else toward
+	var to := target - (global_position + Vector2(0, -6))
+	_attack_aim = to.normalized() if to.length() > 2.0 else facing_vector(facing)
+	facing = facing_from(_attack_aim)
+	_attack = attack
+	_attack_weapon = weapon
+	_drawing = 0
+	_attack_frames_done.clear()
+	_attack_hits = 0
+	_buffered = &""
+	_fidgeting = false
+	reset_idle_timer()
+	var anim := StringName("%s_%s" % [attack.animation, facing])
+	_attack_fallback = not can_play(anim)
+	if _attack_fallback:
+		anim = StringName("attack_strike_" + facing) # clip not imported yet: the old strike
+	sprite.play(anim)
+	sprite.speed_scale = attack.speed_scale
+	if attack.move_distance > 0.0 and attack.move_frames.x <= 0:
+		_start_lunge()
+	if attack.swing_sound != &"":
+		_play_sound(attack.swing_sound)
+	attack_started.emit(attack, String(step["sequence"]))
+	combo_changed.emit(combo.sequence)
+	if String(step["finisher"]) != "":
+		# The finisher slot: its own attack once made; until then the standard attack plays here.
+		finisher_started.emit(String(step["finisher"]), combo.weapon_class.finisher_for(String(step["finisher"])))
+	_refresh_held()
+	return true
+
+
+## Frames on which the current attack hits (the old strike clip hits on its impact frame).
+func _attack_hit_frames() -> PackedInt32Array:
+	if _attack_fallback:
+		return PackedInt32Array([int(use_impact_frames.get(&"attack_strike", 3))])
+	return _attack.hit_frames
+
+
+func _attack_frame(f: int) -> void:
+	if f in _attack_hit_frames() and not _attack_frames_done.has(f):
+		_attack_frames_done[f] = true
+		_deliver_attack(_attack_frames_done.size() == 1)
+	for event: StringName in _attack.events.get(f, []):
+		attack_event.emit(event, _attack)
+	if _attack.move_distance > 0.0 and f == _attack.move_frames.x and f > 0:
+		_start_lunge()
+
+
+## The hit area of the current attack is active: deals its hits (or launches its projectile / places
+## its zone), shows its effect, and gives the hit its weight (hitstop, shake). Returns targets hit.
+func _deliver_attack(first: bool) -> int:
+	var attack := _attack
 	var center := global_position + Vector2(0, -6)
-	var element := skill.element if skill.element != &"" else item.element
-	var base := item.base_damage * skill.damage_multiplier
+	var offense := equipment.total(&"offense")
+	var precision := equipment.total(&"precision")
 	var hits := 0
-	for node: Node in get_tree().get_nodes_in_group(&"monster"):
-		var m := node as Monster
-		if m == null:
-			continue
-		var to := m.global_position + Vector2(0, -6) - center
-		var r := m.data.body_radius
-		if skill.shape == SkillData.Shape.LINE:
-			var along := to.dot(_skill_aim)
-			if along < -r or along > skill.reach + r or absf(_skill_aim.cross(to)) > skill.width + r:
-				continue
-		else:
-			if to.length() > skill.reach + r:
-				continue
-			if to.length() > 8.0 and rad_to_deg(absf(_skill_aim.angle_to(to))) > skill.arc:
-				continue
-		_hit_monster(m, base, element)
-		hits += 1
-	if skill.lunge > 0.0:
-		velocity += _skill_aim * sqrt(2.0 * friction * skill.lunge) # friction stops him after `lunge` px
-	SkillEffect.spawn(skill, get_parent(), position + Vector2(0, -6), _skill_aim)
-	if skill.sound != &"":
-		_play_sound(skill.sound)
+	match attack.delivery:
+		AttackData.Delivery.PROJECTILE:
+			for i in attack.projectile_count:
+				var spread := deg_to_rad(attack.projectile_spread * (i - (attack.projectile_count - 1) / 2.0))
+				Projectile.launch(get_parent(), center, _attack_aim.rotated(spread), attack, _attack_weapon, self,
+					offense, precision)
+		AttackData.Delivery.AREA, AttackData.Delivery.ZONE:
+			hits = DamageZone.place(get_parent(), center, attack, _attack_weapon, self, offense).hit_count
+		_:
+			for m in AttackResolver.targets(get_tree(), attack, center, _attack_aim):
+				AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
+				hits += 1
+	if first:
+		AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
+		if attack.sound != &"":
+			_play_sound(attack.sound)
+		tool_used.emit(_attack_weapon, front_point()) # sweeps through shrubs and grass like any swing
 	if hits > 0:
+		_attack_hits += hits
+		hitstop(attack.hitstop)
+		shake_camera(attack.camera_shake)
 		struck.emit(hits)
 	return hits
 
 
-func _hit_monster(m: Monster, base_damage: float, element: StringName) -> void:
-	var dmg := m.damage_from(base_damage, element) * (1.0 + damage_per_offense * equipment.total(&"offense"))
-	if _rng.randf() < crit_per_precision * equipment.total(&"precision"):
-		dmg *= crit_multiplier
-	m.take_hit(dmg, global_position)
+## The attack's step forward: move_distance over its move_frames, in time with the drawn lunge.
+func _start_lunge() -> void:
+	var seconds := _frames_seconds(sprite.animation, _attack.move_frames.x, _attack.move_frames.y) \
+		/ maxf(_attack.speed_scale, 0.01)
+	_lunge_left = maxf(seconds, 0.05)
+	_lunge_speed = _attack.move_distance / _lunge_left
+
+
+## Seconds frames `from`..`to` of `anim` take at speed 1 (per-frame durations included).
+func _frames_seconds(anim: StringName, from: int, to: int) -> float:
+	var frames := sprite.sprite_frames
+	if not frames.has_animation(anim):
+		return 0.0
+	var fps := frames.get_animation_speed(anim)
+	var total := 0.0
+	for i in range(maxi(from, 0), mini(to, frames.get_frame_count(anim) - 1) + 1):
+		total += frames.get_frame_duration(anim, i) / maxf(fps, 0.01)
+	return total
+
+
+## The current attack ended (its clip finished, or was cancelled into the buffered one).
+func _finish_attack() -> void:
+	if _attack == null:
+		return
+	_attack = null
+	_attack_weapon = null
+	_lunge_left = 0.0
+	_hitstop_left = 0.0
+	sprite.speed_scale = 1.0
+	combo.attack_finished()
+	combo_changed.emit(combo.sequence)
+	var next := _buffered
+	_buffered = &""
+	if next != &"" and _start_attack(next, _buffered_toward):
+		return
+	if Input.is_action_pressed(&"block") and combat_stance:
+		_set_blocking(true)
+		return
+	sprite.play(idle_animation())
+
+
+## Breaks off the attack without continuing the combo (hurt, knocked out).
+func cancel_attack() -> void:
+	if _attack:
+		_buffered = &""
+		_attack = null
+		_attack_weapon = null
+		_lunge_left = 0.0
+		sprite.speed_scale = 1.0
+		combo.reset()
+		combo_changed.emit(combo.sequence)
+
+
+func is_attacking() -> bool:
+	return _attack != null
+
+
+func current_attack() -> AttackData:
+	return _attack
+
+
+## Letters of the combo so far ("LH"), for the HUD.
+func combo_sequence() -> String:
+	return combo.sequence
+
+
+## Freezes his swing for `seconds` (a hit's weight).
+func hitstop(seconds: float) -> void:
+	if seconds > 0.0:
+		_hitstop_left = maxf(_hitstop_left, seconds)
+		sprite.speed_scale = 0.0
+
+
+## Shakes the camera by up to `strength` pixels, easing off.
+func shake_camera(strength: float) -> void:
+	_shake = maxf(_shake, strength)
+
+
+func is_blocking() -> bool:
+	return _blocking
+
+
+func is_guard_broken() -> bool:
+	return _guard_broken > 0.0
+
+
+## Raises or lowers the shield (block held in combat stance; needs a weapon class that can block and
+## something in the off hand).
+func _set_blocking(on: bool) -> void:
+	if on:
+		var wc := weapon_class()
+		if not combat_stance or wc == null or not wc.can_block or _attack or is_dashing() or _using \
+				or _guard_broken > 0.0 or _reacting > 0.0 or _knocked_out > 0.0 \
+				or equipment.get_item(ItemData.Slot.SECONDARY) == null:
+			on = false
+	if on == _blocking:
+		return
+	_blocking = on
+	_fidgeting = false
+	if on:
+		_drawing = 0
+		var raise := StringName("block_raise_" + facing)
+		sprite.play(raise if can_play(raise) else idle_animation())
+	elif not _attack and not is_dashing() and _knocked_out <= 0.0:
+		sprite.play(idle_animation())
+	block_changed.emit(on)
+	_refresh_held()
+
+
+## Whether a hit from `from` meets the raised shield (inside the block arc in front of him).
+func _blocks_from(from: Vector2) -> bool:
+	if not _blocking:
+		return false
+	var wc := weapon_class()
+	var to := from - global_position
+	return wc != null and (to.length() < 1.0 or rad_to_deg(absf(facing_vector(facing).angle_to(to))) <= wc.block_arc)
+
+
+## A blocked hit: the shield stops block_reduction of it, stamina pays for it (out of stamina: guard
+## break, a stagger) and the attacker's poise takes a knock. Returns the damage that got through.
+func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
+	var wc := weapon_class()
+	var cost := amount * wc.block_stamina_per_damage
+	if attacker and attacker.has_method(&"take_poise"):
+		attacker.call(&"take_poise", wc.block_poise_damage)
+	if stamina < cost:
+		stamina = 0.0
+		vitals_changed.emit()
+		_guard_broken = wc.guard_break_time
+		_set_blocking(false)
+		guard_broken.emit()
+		_react()
+		var through := amount * (1.0 - wc.block_reduction) * (1.0 - resistance())
+		_flash = 1.0
+		_knock = (global_position - from).normalized() * hit_knockback
+		hurt.emit(through)
+		take_damage(through)
+		shake_camera(3.0)
+		return through
+	spend_stamina(cost, true)
+	var dealt := amount * (1.0 - wc.block_reduction) * (1.0 - resistance())
+	_invulnerable = 0.25
+	_knock = (global_position - from).normalized() * hit_knockback * 0.35
+	blocked.emit(amount)
+	_play_sound(&"tool_clink")
+	shake_camera(1.0)
+	if dealt > 0.0:
+		take_damage(dealt)
+	return dealt
+
+
+## A flinch: breaks off what he was doing and plays hit_react (if drawn for what he wears).
+func _react() -> void:
+	cancel_attack()
+	_set_blocking(false)
+	_drawing = 0
+	var anim := StringName("hit_react_" + facing)
+	_reacting = 0.3
+	if can_play(anim):
+		sprite.play(anim)
+		_reacting = maxf(_frames_seconds(anim, 0, 99), 0.2)
+	_refresh_held()
+
+
+## In combat stance he faces the mouse while moving, and walks forward, backward or sideways
+## relative to it: the clip and a speed factor for moving along `input`.
+func _combat_move(input: Vector2) -> Dictionary:
+	var wc := weapon_class()
+	var ahead := facing_vector(facing)
+	var angle := rad_to_deg(ahead.angle_to(input))
+	var base := "combat_walk"
+	var speed := wc.combat_speed_forward if wc else 1.0
+	if absf(angle) > 125.0:
+		base = "combat_walk_back"
+		speed = wc.combat_speed_back if wc else 1.0
+	elif absf(angle) > 55.0:
+		base = "combat_strafe_right" if angle > 0.0 else "combat_strafe_left"
+		speed = wc.combat_speed_strafe if wc else 1.0
+	var anim := StringName(base + "_" + facing)
+	if not can_play(anim):
+		anim = StringName("combat_walk_" + facing)
+		if not can_play(anim):
+			anim = StringName("walk_" + facing)
+	return {"anim": anim, "speed": speed}
+
+
+func _update_combat_timers(delta: float) -> void:
+	combo.tick(delta, _attack != null)
+	if _reacting > 0.0:
+		_reacting = maxf(_reacting - delta, 0.0)
+		if _reacting <= 0.0 and not _attack and not is_dashing():
+			sprite.play(idle_animation())
+	if _guard_broken > 0.0:
+		_guard_broken = maxf(_guard_broken - delta, 0.0)
+	if _hitstop_left > 0.0:
+		_hitstop_left -= delta
+		if _hitstop_left <= 0.0:
+			sprite.speed_scale = _attack.speed_scale if _attack else 1.0
+	var want_block := combat_stance and Input.is_action_pressed(&"block")
+	if want_block != _blocking:
+		_set_blocking(want_block)
+	if _blocking and sprite.animation == StringName("block_raise_" + facing) and not sprite.is_playing():
+		sprite.play(StringName("block_hold_" + facing))
+
+
+## A swing of a weapon without a weapon class (the club, the torch) or a work tool: one hit in an arc
+## in front of him, through DamageCalc like every attack.
+func _basic_attack(item: ItemData) -> AttackData:
+	var a := AttackData.new()
+	a.reach = tool_reach if item.is_tool() else weapon_reach
+	a.arc_degrees = swing_arc
+	a.poise_damage = 4.0 if item.is_tool() else 8.0
+	a.hitstop = 0.0 if item.is_tool() else 0.04
+	a.knockback = 120.0
+	return a
 
 
 ## Spends stamina if there is enough (or always, with force: it just bottoms out). False if too tired.
@@ -484,17 +772,23 @@ func take_damage(amount: float) -> void:
 		_knock_out()
 
 
-## A monster's hit from `from`: armor (Defense) blocks part of it, he flashes, is pushed back and
-## can't be hurt again for a moment. Returns the damage taken (0 while invulnerable or down).
-func take_hit(amount: float, from: Vector2) -> float:
+## A monster's hit from `from` (by `attacker`): a raised shield facing it blocks most of it (see
+## _take_blocked); otherwise armor (Defense) blocks part of it, he flinches (hit_react, breaking off an
+## attack), flashes, is pushed back and can't be hurt again for a moment. Returns the damage taken (0
+## while invulnerable, dashing or down).
+func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	if _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0 or is_dashing():
 		return 0.0 # a dash goes through hits
+	if _blocks_from(from):
+		return _take_blocked(amount, from, attacker)
 	var dealt := amount * (1.0 - resistance())
 	_invulnerable = invulnerable_time
 	_flash = 1.0
 	_knock = (global_position - from).normalized() * hit_knockback
 	hurt.emit(dealt)
 	take_damage(dealt)
+	if _knocked_out <= 0.0:
+		_react()
 	return dealt
 
 
@@ -510,7 +804,9 @@ func is_knocked_out() -> bool:
 func _knock_out() -> void:
 	_knocked_out = knockout_time
 	_using = null
-	_skill = null
+	cancel_attack()
+	_set_blocking(false)
+	_reacting = 0.0
 	sprite.speed_scale = 1.0
 	velocity = Vector2.ZERO
 	knocked_out.emit()
@@ -538,22 +834,15 @@ func _wake_at_camp() -> void:
 func strike(item: ItemData) -> int:
 	if item == null or item.base_damage <= 0.0:
 		return 0
-	var reach := tool_reach if item.is_tool() else weapon_reach
+	var attack := _basic_attack(item)
 	var center := global_position + Vector2(0, -6)
-	var ahead := facing_vector(facing)
 	var hits := 0
-	for node: Node in get_tree().get_nodes_in_group(&"monster"):
-		var m := node as Monster
-		if m == null:
-			continue
-		var to := m.global_position + Vector2(0, -6) - center
-		if to.length() > reach + m.data.body_radius:
-			continue
-		if to.length() > 8.0 and rad_to_deg(absf(ahead.angle_to(to))) > swing_arc:
-			continue
-		_hit_monster(m, item.base_damage, item.element)
+	for m in AttackResolver.targets(get_tree(), attack, center, facing_vector(facing)):
+		AttackResolver.hit(m, attack, item, self, global_position, equipment.total(&"offense"),
+			equipment.total(&"precision"), _rng)
 		hits += 1
 	if hits > 0:
+		hitstop(attack.hitstop)
 		struck.emit(hits)
 	return hits
 
@@ -563,9 +852,9 @@ func heal(amount: float) -> void:
 	vitals_changed.emit()
 
 
-## True while a use animation is playing.
+## True while a use animation or an attack is playing.
 func is_using() -> bool:
-	return _using != null
+	return _using != null or _attack != null
 
 
 ## The tile he stands on (his feet).
@@ -697,13 +986,17 @@ func _refresh_held() -> void:
 	rig.stow(sword_away, shield_away)
 
 
-## Weapons out: combat stance, except while sprinting (he runs with them put away).
+## Weapons out: combat stance, except while sprinting (he runs with them put away). While drawing or
+## sheathing they are in his hands from draw_grip_frame of weapon_draw on.
 func weapons_drawn() -> bool:
+	if _drawing != 0:
+		return sprite.frame >= draw_grip_frame
 	return combat_stance and not _sprinting
 
 
-## Switches between combat stance (weapons drawn, guarded idle and walk) and normal stance.
-func set_combat_stance(on: bool) -> void:
+## Switches between combat stance (weapons drawn, guarded idle and walk) and normal stance. With
+## `animate`, standing still, he plays weapon_draw (reversed to sheathe); walking cancels it.
+func set_combat_stance(on: bool, animate: bool = true) -> void:
 	if on == combat_stance:
 		return
 	if on and equipment.get_item(ItemData.Slot.PRIMARY) == null:
@@ -711,10 +1004,23 @@ func set_combat_stance(on: bool) -> void:
 	combat_stance = on
 	_fidgeting = false
 	reset_idle_timer()
-	_refresh_held()
-	if not _using and not is_dashing():
+	if not on:
+		_set_blocking(false)
+		cancel_attack()
+		combo.reset()
+	_drawing = 0
+	if not _using and not _attack and not is_dashing():
 		var moving := velocity.length() > 5.0
-		sprite.play(StringName(_gait(moving) + "_" + facing))
+		var draw := StringName("weapon_draw_" + facing)
+		if animate and not moving and can_play(draw):
+			_drawing = 1 if on else -1
+			if on:
+				sprite.play(draw)
+			else:
+				sprite.play_backwards(draw)
+		else:
+			sprite.play(StringName(_gait(moving) + "_" + facing))
+	_refresh_held()
 	stance_changed.emit(on)
 
 
@@ -726,7 +1032,7 @@ func idle_animation() -> StringName:
 ## Animation base name for standing (moving false) or walking in the current stance.
 func _gait(moving: bool) -> String:
 	var base := "walk" if moving else "idle"
-	if weapons_drawn() and can_play(StringName("combat_%s_%s" % [base, facing])):
+	if combat_stance and not _sprinting and can_play(StringName("combat_%s_%s" % [base, facing])):
 		return "combat_" + base
 	return base
 
@@ -735,7 +1041,7 @@ func _on_selected_changed(_index: int) -> void:
 	# Taking out a work tool or seeds puts the weapons away.
 	var selected := inventory.selected_item()
 	if combat_stance and selected and (selected.is_tool() or selected.kind == ItemData.Kind.SEED):
-		set_combat_stance(false)
+		set_combat_stance(false, false) # straight to the tool: no sheathing clip
 	_refresh_held()
 
 
@@ -766,22 +1072,30 @@ func _physics_process(delta: float) -> void:
 		modulate = Color(1, 1, 1, 0.55 if int(_invulnerable * 12.0) % 2 == 0 else 1.0) # blink while protected
 	elif modulate != Color.WHITE:
 		modulate = Color.WHITE
-	if not _using and not _sprinting and not is_dashing() and stamina < max_stamina:
+	if not _using and not _attack and not _blocking and not _sprinting and not is_dashing() and stamina < max_stamina:
 		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus) * delta, max_stamina)
 		vitals_changed.emit()
 	if _health_regen > 0.0 and health < max_health and health > 0.0:
 		health = minf(health + _health_regen * delta, max_health)
 		vitals_changed.emit()
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	if _using:
-		input = Vector2.ZERO # planted while swinging
+	_update_combat_timers(delta)
+	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0:
+		input = Vector2.ZERO # planted while swinging or staggered
+	if _blocking:
+		input *= weapon_class().block_move_scale if weapon_class() else 0.0
 	var moving := input != Vector2.ZERO
+	if moving and _drawing != 0:
+		_drawing = 0 # walking off cancels drawing / sheathing: straight into the stance's walk
+		_refresh_held()
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
-	for i: int in _skill_cooldowns.keys():
-		_skill_cooldowns[i] = maxf(float(_skill_cooldowns[i]) - delta, 0.0)
 	_update_potions(delta)
 	if Input.is_action_just_pressed(&"dash"):
-		dash(input)
+		dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
+	if combat_stance and face_mouse_on_guard and not _attack and not is_dashing() and _reacting <= 0.0:
+		var to_mouse := get_global_mouse_position() - global_position
+		if to_mouse.length() > 4.0:
+			facing = facing_from(to_mouse) # on guard he faces his aim
 
 	if is_dashing():
 		_dash_left -= delta
@@ -795,12 +1109,20 @@ func _physics_process(delta: float) -> void:
 		if _dash_left <= 0.0:
 			_end_dash()
 		moving = true
+	elif _hitstop_left > 0.0:
+		velocity = Vector2.ZERO # frozen for the hit's weight
+	elif _lunge_left > 0.0:
+		_lunge_left -= delta
+		velocity = _attack_aim * _lunge_speed # the attack's step, in time with the clip
 	else:
 		_update_sprint(moving, delta)
 		var speed := max_speed * (sprint_multiplier if _sprinting else 1.0)
+		if moving and combat_stance:
+			speed *= float(_combat_move(input)["speed"])
 		if moving:
 			velocity = velocity.move_toward(input * speed, acceleration * (1.5 if _sprinting else 1.0) * delta)
-			facing = facing_from(input)
+			if not combat_stance:
+				facing = facing_from(input)
 		else:
 			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
@@ -826,7 +1148,11 @@ func set_camera_limits(world_rect: Rect2) -> void:
 ## moves both by the same amount between physics steps, so he stays put on screen and the world scrolls.
 func _follow_camera(delta: float) -> void:
 	_cam_follow = _cam_follow.lerp(global_position, 1.0 - exp(-camera_follow_speed * delta))
-	camera.position = (_cam_follow - global_position).round()
+	var jolt := Vector2.ZERO
+	if _shake > 0.05: # a hit's shake: random whole-pixel jolts, easing off
+		jolt = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
+		_shake = move_toward(_shake, 0.0, delta * 18.0)
+	camera.position = (_cam_follow - global_position + jolt).round()
 
 
 ## Puts the camera straight on him (after a jump such as waking at camp), with no catching up.
@@ -849,8 +1175,10 @@ func reset_idle_timer() -> void:
 
 
 func _update_animation(moving: bool, delta: float) -> void:
-	if _using:
-		return # the use animation plays out; _on_animation_finished takes over
+	if _using or _attack or _reacting > 0.0 or _blocking:
+		return # the use / attack / flinch / block clip plays out; _on_animation_finished takes over
+	if _drawing != 0 and not moving:
+		return # drawing or sheathing the weapons
 	if moving:
 		_fidgeting = false
 		reset_idle_timer()
@@ -870,6 +1198,9 @@ func _update_animation(moving: bool, delta: float) -> void:
 		else:
 			sprite.speed_scale = sprint_multiplier # worn gear without a run cycle: a faster walk
 	var anim := StringName(gait + "_" + facing) if moving else idle_animation()
+	if moving and combat_stance and not _sprinting:
+		anim = _combat_move(velocity if velocity.length() > 1.0 else facing_vector(facing))["anim"]
+		gait = String(anim).trim_suffix("_" + String(facing))
 	if sprite.animation == anim:
 		return
 	# Keep the cycle in step when only the direction changes.
@@ -912,7 +1243,8 @@ func _update_sprint(moving: bool, delta: float) -> void:
 func _update_sprint_state(moving: bool, delta: float) -> void:
 	if _winded and stamina >= sprint_recover_stamina:
 		_winded = false
-	var want := moving and not _using and not _winded and Input.is_action_pressed(&"sprint")
+	# No sprinting on guard: in combat stance Shift raises the shield instead.
+	var want := moving and not _using and not _winded and not combat_stance and Input.is_action_pressed(&"sprint")
 	if want and stamina > 0.0:
 		_sprinting = true
 		stamina = maxf(stamina - sprint_stamina_per_second * delta, 0.0)
@@ -931,8 +1263,17 @@ func _update_sprint_state(moving: bool, delta: float) -> void:
 ## A quick burst toward `direction` (zero: where he faces). Costs stamina; not while swinging, knocked
 ## out or cooling down. True if he dashed.
 func dash(direction: Vector2 = Vector2.ZERO) -> bool:
-	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or stamina < dash_stamina_cost:
+	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or stamina < dash_stamina_cost \
+			or _guard_broken > 0.0:
 		return false
+	if _attack: # an attack's recovery can be dashed out of, once its last hit is out
+		var frames := _attack_hit_frames()
+		if frames.size() > 0 and sprite.frame <= frames[frames.size() - 1]:
+			return false
+		cancel_attack()
+	_set_blocking(false) # a dash drops the guard
+	_drawing = 0
+	_reacting = 0.0
 	_dash_dir = direction.normalized() if direction != Vector2.ZERO else facing_vector(facing)
 	facing = facing_from(_dash_dir)
 	stamina -= dash_stamina_cost
@@ -958,6 +1299,7 @@ func _end_dash() -> void:
 	_dash_cooldown_left = dash_cooldown
 	velocity = _dash_dir * max_speed
 	sprite.play(idle_animation())
+	_refresh_held()
 
 
 ## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
@@ -1054,9 +1396,24 @@ func _start_fidget() -> bool:
 
 
 func _on_animation_finished() -> void:
+	if _attack:
+		_finish_attack()
+		return
+	if _drawing != 0:
+		_drawing = 0
+		_refresh_held()
+		sprite.play(idle_animation())
+		return
+	if _blocking:
+		if String(sprite.animation).begins_with("block_raise_"):
+			sprite.play(StringName("block_hold_" + facing))
+		return
+	if _reacting > 0.0:
+		_reacting = 0.0
+		sprite.play(idle_animation())
+		return
 	if _using:
 		_using = null
-		_skill = null
 		sprite.speed_scale = 1.0
 		# Holding the button keeps working (re-aimed at the mouse each swing).
 		if Input.is_action_pressed(&"attack") and use_held_item():
@@ -1068,14 +1425,16 @@ func _on_animation_finished() -> void:
 
 
 func _on_frame_changed() -> void:
+	if _drawing != 0:
+		_refresh_held() # the sword changes hands at draw_grip_frame
+	if _attack:
+		_attack_frame(sprite.frame)
+		return
 	if _using == null:
 		return
 	var anim := String(sprite.animation)
 	var use_anim := anim.trim_suffix("_" + String(facing))
 	if sprite.frame == int(use_impact_frames.get(StringName(use_anim), -1)):
-		if _skill:
-			_skill_hit(_skill, _using)
-			return
 		strike(_using)
 		tool_used.emit(_using, front_point())
 

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_elvvb"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_oy5r0"]
+[ext_resource type="Resource" path="res://data/status/armor_break.tres" id="3_uxxai"]
+
+[resource]
+script = ExtResource("1_elvvb")
+id = &"shield_swipe"
+display_name = "Shield Swipe"
+source = 1
+animation = &"shield_swipe"
+events = {
+4: [&"impact"]
+}
+effect = &"shield_impact"
+sound = &"trunk_knock"
+damage_scale = 0.9
+stagger_power = 1.2
+knockback = 110.0
+status_effects = Array[ExtResource("2_oy5r0")]([ExtResource("3_uxxai")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(4)
+reach = 24.0
+arc_degrees = 85.0
+move_distance = 4.0
+move_frames = Vector2i(3, 4)
+stamina_cost = 7.0
+cancel_from_frame = 7
+camera_shake = 0.8

@@ -109,3 +109,33 @@ capture: the importer puts it back (`unmerge`). The importer writes `body_<anim>
 capture (the hair is part of him) and `knight_chest_<anim>.png` / `knight_legs_<anim>.png`.
 To give him headgear later: make_item (slot head) and fit_hair, dress the ten groups, capture it alone,
 and add a layer for it like knight_chest.
+
+### Combat framework clips (docs/combat.md)
+Eleven more skeleton-v3 clips, poses written out in `tool_poses.json` (each starts and ends on the guard
+pose, so they chain), all 8 directions generated (nothing mirrored: the sword stays in the right hand),
+drawn empty-handed. Descriptions say "bare empty hands, no weapon": with "sword" or "shield" in the
+description PixelLab drew one (those frames were regenerated).
+
+| clip | frames | PixelLab group |
+|---|---|---|
+| shield_bash | 10 | 31416aa4-0af6-48b9-80d5-3f9b6be610f8 |
+| shield_swipe | 10 | 485eba15-6abf-40c8-8ea2-4e2666392e31 |
+| sword_heavy_1 | 12 | 6772990d-f15e-4450-b35b-59cb4fa0b867 (west replaced from a regenerated run) |
+| sword_heavy_2 | 12 | 3e6f8257-1282-4d66-9acf-1867e9aa644b |
+| block_raise | 5 | bbc29a10-4ecd-40a4-b7ad-0d8c421b81a6 |
+| block_hold | 6 | 4c03766f-a83c-4ede-84a9-2e2585206c74 |
+| combat_walk_back | 8 | bd8b93f1-db7a-416d-9c4d-ed85267b4c75 |
+| combat_strafe_left | 8 | 9f9610dc-4c5c-49eb-bf44-e08dde87de59 |
+| combat_strafe_right | 8 | 3c77dd0f-3774-4553-b695-31a28b283443 |
+| weapon_draw | 8 | aa38fb64-ff0f-4595-b063-9e21c12d5798 |
+| hit_react | 6 | a980d11a-2267-4120-80ca-b4560764fe9d |
+
+All three knight items dressed on each (42-55 generations a clip). Captures in `source/knight/`:
+`bare_<sheet>.png` from `character:<id>:<dir>:<group or name>` refs and `<state>_<sheet>.png` GIF joins
+(`outfit=worn`, one item worn at a time) for the sheets shield, heavy, block, steps (walk_back + strafe_left),
+drawstrafe (weapon_draw + strafe_right) and react. `import_paperdoll.py` (`import_knight_clips`) keeps only
+the figure (`keep_figure`: PixelLab sometimes draws a loose swoosh streak beside a swing).
+`make_skeleton.py`: the sword clips and the draw are projected with held sword angles (TOOL_ANIMS); the
+shield clips, block_raise and hit_react per frame without them (PLAIN_ANIMS); block_hold, walk_back and
+the strafes with one guard grip per direction (GUARD_ANIMS). Finisher clips and Bow / Dagger clips are
+not made yet (docs/combat.md).

@@ -18,6 +18,9 @@ multipliers = {
 &"slash": 1.3
 }
 knockback = 150.0
+max_poise = 12.0
+poise_regen = 6.0
+vulnerable_time = 2.0
 damage = 4.0
 wander_speed = 12.0
 chase_speed = 30.0

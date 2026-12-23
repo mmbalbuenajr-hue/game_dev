@@ -1,10 +1,11 @@
 class_name SkillWheel
 extends Control
-## Lower-right skill wheel (action-RPG style): a big button for the attack (left click: the item in
-## hand) and small buttons curving around it: Dash (Space) lowest, then the Player's skills (Wide
-## Slash on E, Piercing Thrust on R). A button on cooldown is darkened by a sweep that clears
-## clockwise, with the seconds left; it flashes when ready again. A skill he can't afford (stamina, or
-## nothing that hurts in hand) is dimmed red. Hover a button for its name; click it to use it.
+## Lower-right combat wheel (action-RPG style). The big button is the left click: in combat stance the
+## light attack of his weapon class (Sword & Shield: the shield), otherwise the item in hand. Small
+## buttons curve around it: Dash (Space, with its cooldown sweep), the heavy attack (right click: the
+## sword) and Block (Shift, lit while the shield is up, red when the guard is broken). Over the big
+## button, pips show the combo so far (L / H letters), the last pip gold for the finisher slot. A button
+## he can't afford (stamina) is dimmed red. Hover a button for its name; click it to use it.
 ## Art: assets/art/ui/skills/ (tools/make_skill_art.py).
 
 const ART := "res://assets/art/ui/skills/"
@@ -14,24 +15,27 @@ const SMALL := 30
 const BIG_INNER := 14
 const SMALL_INNER := 9
 ## Small buttons around the big one: distance between centres and angles (degrees, 0 = right,
-## clockwise since y is down), lowest first: Dash, then each skill (Wide Slash on right click, Piercing
-## Thrust on R).
+## clockwise since y is down), lowest first: Dash, Heavy, Block.
 const RING := 38.0
-const ANGLES := [155.0, 210.0, 265.0, 320.0]
-const NAME_SECONDS := 1.5
+const ANGLES := [155.0, 210.0, 265.0]
+const DASH := 0
+const HEAVY := 1
+const BLOCK := 2
 const TEXT := Color("e8dcc0")
 const TIRED := Color(1.0, 0.45, 0.4, 0.55)
+const PIP := Color("c9a35e")
+const PIP_DIM := Color(0.2, 0.17, 0.12, 0.8)
 
 var _player: Player
 var _tex := {}
 var _font: Font
-var _hover: int = -2 # -1 = the big button, 0 = dash, 1.. = skills; -2 = none
-var _ready_flash: Array[float] = [] # per small button, seconds of the "ready" glow left
-var _was_cooling: Array[bool] = []
+var _hover: int = -2 # -1 = the big button, 0.. = small buttons; -2 = none
+var _ready_flash: float = 0.0
+var _was_cooling: bool = false
 
 
 func _ready() -> void:
-	for n in ["socket_big", "socket_small", "icon_dash"]:
+	for n in ["socket_big", "socket_small", "icon_dash", "icon_block"]:
 		_tex[n] = load(ART + n + ".png")
 	custom_minimum_size = WHEEL
 	size = WHEEL
@@ -41,16 +45,10 @@ func _ready() -> void:
 
 func _bind() -> void:
 	_player = get_tree().get_first_node_in_group(&"player") as Player
-	var n := buttons()
-	_ready_flash.resize(n)
-	_ready_flash.fill(0.0)
-	_was_cooling.resize(n)
-	_was_cooling.fill(false)
 
 
-## Small buttons: Dash plus one per skill (at most as many as ANGLES).
 func buttons() -> int:
-	return mini(1 + (_player.skills.size() if _player else 0), ANGLES.size())
+	return ANGLES.size()
 
 
 func big_rect() -> Rect2:
@@ -62,7 +60,7 @@ func small_rect(i: int) -> Rect2:
 	return Rect2((centre - Vector2(SMALL, SMALL) / 2.0).round(), Vector2(SMALL, SMALL))
 
 
-## Which button is at `pos` (local): -1 the big one, 0 dash, 1.. skills, -2 none.
+## Which button is at `pos` (local): -1 the big one, 0.. the small ones, -2 none.
 func button_at(pos: Vector2) -> int:
 	if pos.distance_to(big_rect().get_center()) <= BIG / 2.0:
 		return -1
@@ -77,42 +75,67 @@ func _has_point(point: Vector2) -> bool:
 	return button_at(point) != -2
 
 
-## Seconds of cooldown left and the full cooldown, for small button `i`.
+## Seconds of cooldown left and the full cooldown, for small button `i` (only Dash has one).
 func cooldown(i: int) -> Vector2:
-	if _player == null:
+	if _player == null or i != DASH:
 		return Vector2.ZERO
-	if i == 0:
-		return Vector2(_player.dash_cooldown_left(), _player.dash_cooldown)
-	var skill := _player.skills[i - 1]
-	return Vector2(_player.skill_cooldown_left(i - 1), skill.cooldown if skill else 0.0)
+	return Vector2(_player.dash_cooldown_left(), _player.dash_cooldown)
+
+
+## The attack the light / heavy input would do next (null when out of combat or no weapon class).
+func next_attack(input: StringName) -> AttackData:
+	if _player == null:
+		return null
+	var wc := _player.weapon_class()
+	if wc == null:
+		return null
+	var pos := _player.combo_sequence().length()
+	if pos >= wc.combo_length:
+		pos = 0
+	return wc.attack_for(input, pos)
 
 
 func button_name(i: int) -> String:
-	if i == -1:
-		var item := _player.main_hand_item() if _player else null
-		return "ATTACK" + ("  " + item.display_name.to_upper() if item else "")
-	if i == 0:
-		return "DASH"
-	var skill := _player.skills[i - 1] if _player else null
-	return skill.display_name.to_upper() if skill else ""
+	if _player == null:
+		return ""
+	match i:
+		-1:
+			var light := next_attack(&"light")
+			if _player.combat_stance and light:
+				return "LIGHT  " + light.display_name.to_upper()
+			var item := _player.main_hand_item()
+			return "USE" + ("  " + item.display_name.to_upper() if item else "")
+		DASH:
+			return "DASH"
+		HEAVY:
+			var heavy := next_attack(&"heavy")
+			return "HEAVY" + ("  " + heavy.display_name.to_upper() if heavy else "")
+		BLOCK:
+			return "BLOCK"
+	return ""
 
 
 func key_label(i: int) -> String:
-	if i == -1:
-		return "LMB"
-	var action := &"dash" if i == 0 else (_player.skills[i - 1].action if _player and _player.skills[i - 1] else &"")
-	return RoundButton.key_label(action)
+	match i:
+		-1:
+			return "LMB"
+		DASH:
+			return RoundButton.key_label(&"dash")
+		HEAVY:
+			return "RMB"
+		BLOCK:
+			return RoundButton.key_label(&"block")
+	return ""
 
 
 func _process(delta: float) -> void:
 	if _player == null:
 		return
-	for i in buttons():
-		var cooling := cooldown(i).x > 0.0
-		if _was_cooling[i] and not cooling:
-			_ready_flash[i] = 0.35
-		_was_cooling[i] = cooling
-		_ready_flash[i] = maxf(_ready_flash[i] - delta, 0.0)
+	var cooling := cooldown(DASH).x > 0.0
+	if _was_cooling and not cooling:
+		_ready_flash = 0.35
+	_was_cooling = cooling
+	_ready_flash = maxf(_ready_flash - delta, 0.0)
 	queue_redraw()
 
 
@@ -122,15 +145,17 @@ func _gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT or _player == null:
 		return
-	# Used from the wheel, he acts toward where he faces (the mouse is down here on the HUD).
-	var ahead := _player.global_position + Player.facing_vector(_player.facing) * 24.0
 	match button_at(mb.position):
 		-1:
-			_player.use_held_item(ahead)
-		0:
+			if _player.combat_stance:
+				_player.combat_input(&"light")
+			else:
+				# Used from the wheel, he acts toward where he faces (the mouse is down here on the HUD).
+				_player.use_held_item(_player.global_position + Player.facing_vector(_player.facing) * 24.0)
+		DASH:
 			_player.dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
-		var i when i > 0:
-			_player.use_skill(i - 1, ahead)
+		HEAVY:
+			_player.combat_input(&"heavy")
 	accept_event()
 
 
@@ -139,44 +164,101 @@ func _notification(what: int) -> void:
 		_hover = -2
 
 
+func _icon(i: int) -> Texture2D:
+	match i:
+		-1:
+			if _player.combat_stance:
+				var shield := _player.equipment.get_item(ItemData.Slot.SECONDARY)
+				if shield and shield.icon:
+					return shield.icon
+			var item := _player.main_hand_item()
+			return item.icon if item else null
+		DASH:
+			return _tex["icon_dash"]
+		HEAVY:
+			var sword := _player.equipment.get_item(ItemData.Slot.PRIMARY)
+			return sword.icon if sword else null
+		BLOCK:
+			return _tex["icon_block"]
+	return null
+
+
+func _affordable(i: int) -> bool:
+	match i:
+		-1:
+			var light := next_attack(&"light")
+			return not _player.combat_stance or light == null or _player.stamina >= light.stamina_cost
+		DASH:
+			return _player.stamina >= _player.dash_stamina_cost
+		HEAVY:
+			var heavy := next_attack(&"heavy")
+			return heavy != null and _player.stamina >= heavy.stamina_cost
+		BLOCK:
+			return _player.combat_stance and not _player.is_guard_broken()
+	return true
+
+
 func _draw() -> void:
 	if _player == null:
 		return
 	_font = get_theme_default_font()
-	# the big attack button: the item in hand
+	# the big button: light attack on guard, the item in hand otherwise
 	var big := big_rect()
 	draw_texture(_tex["socket_big"], big.position)
-	var item := _player.main_hand_item()
-	if item and item.icon:
-		draw_texture(item.icon, big.position + Vector2(13, 13))
-	if _player.is_using():
+	var icon := _icon(-1)
+	if icon:
+		draw_texture(icon, big.position + Vector2(13, 13), Color.WHITE if _affordable(-1) else TIRED)
+	var current := _player.current_attack()
+	if _player.is_using() and (current == null or current.input == &"light"):
 		draw_arc(big.get_center(), BIG_INNER + 1.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.5, 0.5), 1.0)
 	_badge(big.position + Vector2(BIG - 13, BIG - 7), key_label(-1))
 	# small buttons
 	for i in buttons():
 		var r := small_rect(i)
 		draw_texture(_tex["socket_small"], r.position)
-		var icon: Texture2D = _tex["icon_dash"] if i == 0 else (_player.skills[i - 1].icon if _player.skills[i - 1] else null)
-		var afford := true if i == 0 else _player.can_afford_skill(i - 1)
-		if i == 0:
-			afford = _player.stamina >= _player.dash_stamina_cost
-		if icon:
-			draw_texture(icon, r.position + Vector2(7, 7), Color.WHITE if afford else TIRED)
+		var small_icon := _icon(i)
+		if small_icon:
+			draw_texture(small_icon, r.position + Vector2(7, 7), Color.WHITE if _affordable(i) else TIRED)
 		var cd := cooldown(i)
 		if cd.x > 0.0 and cd.y > 0.0:
 			RoundButton.cooldown_sweep(self, r.position, SMALL, SMALL_INNER, cd.x / cd.y)
 			if cd.x >= 0.95:
 				_centred(r.get_center() + Vector2(0, 3), str(ceili(cd.x)), TEXT)
-		if _ready_flash[i] > 0.0:
-			draw_arc(r.get_center(), SMALL_INNER + 0.5, 0.0, TAU, 24, Color(1.0, 0.95, 0.8, _ready_flash[i] / 0.35), 1.0)
+		if i == DASH and _ready_flash > 0.0:
+			draw_arc(r.get_center(), SMALL_INNER + 0.5, 0.0, TAU, 24, Color(1.0, 0.95, 0.8, _ready_flash / 0.35), 1.0)
+		if i == BLOCK and _player.is_blocking():
+			draw_arc(r.get_center(), SMALL_INNER + 0.5, 0.0, TAU, 24, Color(0.62, 0.8, 1.0, 0.9), 1.0)
+		if i == HEAVY and current and current.input == &"heavy":
+			draw_arc(r.get_center(), SMALL_INNER + 0.5, 0.0, TAU, 24, Color(1.0, 0.85, 0.5, 0.6), 1.0)
 		_badge(Vector2(r.get_center().x, r.end.y - 4), key_label(i))
+	_draw_combo(big)
 	# hovered button's name, above the wheel
 	if _hover != -2:
 		var text := button_name(_hover)
 		var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		var x := clampf(size.x - w - 2, 0.0, size.x - w)
+		var x := clampf(size.x - w - 2, -60.0, size.x - w)
 		draw_string_outline(_font, Vector2(x, 7), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0, 0, 0, 0.8))
 		draw_string(_font, Vector2(x, 7), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, TEXT)
+
+
+## Combo pips over the big button: one per combo position, lit with the letter of each hit so far.
+func _draw_combo(big: Rect2) -> void:
+	var wc := _player.weapon_class()
+	if wc == null or not _player.combat_stance:
+		return
+	var seq := _player.combo_sequence()
+	var n := wc.combo_length
+	var w := 9.0
+	var x0 := big.get_center().x - w * n / 2.0
+	var y := big.position.y - 9.0
+	for i in n:
+		var r := Rect2(Vector2(x0 + i * w + 1, y), Vector2(w - 2, 8))
+		var finisher := i == n - 1
+		draw_rect(r, PIP_DIM)
+		draw_rect(r, (Color(1.0, 0.85, 0.35) if finisher else PIP) * Color(1, 1, 1, 0.9), false, 1.0)
+		if i < seq.length():
+			draw_rect(r.grow(-1), Color(0.55, 0.38, 0.12, 0.9))
+			_centred(r.get_center() + Vector2(0.5, 3.5), seq.substr(i, 1), TEXT)
 
 
 ## A small dark key plate centred on x at `at`.

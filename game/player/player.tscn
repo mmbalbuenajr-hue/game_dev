@@ -1,95 +1,91 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/player/player.gd" id="1_usp30"]
-[ext_resource type="Script" path="res://game/skills/skill_data.gd" id="2_0e4oy"]
-[ext_resource type="Resource" path="res://data/skills/wide_slash.tres" id="3_eeltd"]
-[ext_resource type="Resource" path="res://data/skills/piercing_thrust.tres" id="4_088ty"]
-[ext_resource type="Script" path="res://game/potions/potion_data.gd" id="5_epc1c"]
-[ext_resource type="Resource" path="res://data/potions/potion_health.tres" id="6_kjljb"]
-[ext_resource type="Resource" path="res://data/potions/potion_stamina.tres" id="7_brh81"]
-[ext_resource type="Resource" path="res://data/player/start_kit.tres" id="8_ib3u0"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/peasant/peasant_shadow.png" id="9_bp242"]
-[ext_resource type="SpriteFrames" path="res://game/player/peasant_frames.tres" id="10_cgi3i"]
-[ext_resource type="Script" path="res://game/player/skeleton_rig.gd" id="11_y6drd"]
-[ext_resource type="Resource" path="res://data/player/peasant_skeleton.tres" id="12_w24bm"]
-[ext_resource type="Script" path="res://game/items/inventory.gd" id="13_22cju"]
-[ext_resource type="Script" path="res://game/items/equipment.gd" id="14_wrff0"]
-[ext_resource type="Script" path="res://game/items/armor_set.gd" id="15_n0jev"]
-[ext_resource type="Resource" path="res://data/sets/slimeguard.tres" id="16_uv21l"]
-[ext_resource type="Resource" path="res://data/sets/wolfpelt.tres" id="17_qxyrc"]
-[ext_resource type="Resource" path="res://data/sets/rootwarden.tres" id="18_cy4e0"]
+[ext_resource type="Script" path="res://game/player/player.gd" id="1_rqcxa"]
+[ext_resource type="Script" path="res://game/potions/potion_data.gd" id="2_2mv0n"]
+[ext_resource type="Resource" path="res://data/potions/potion_health.tres" id="3_gh012"]
+[ext_resource type="Resource" path="res://data/potions/potion_stamina.tres" id="4_usp30"]
+[ext_resource type="Resource" path="res://data/player/start_kit.tres" id="5_0e4oy"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/peasant/peasant_shadow.png" id="6_eeltd"]
+[ext_resource type="SpriteFrames" path="res://game/player/peasant_frames.tres" id="7_088ty"]
+[ext_resource type="Script" path="res://game/player/skeleton_rig.gd" id="8_epc1c"]
+[ext_resource type="Resource" path="res://data/player/peasant_skeleton.tres" id="9_kjljb"]
+[ext_resource type="Script" path="res://game/items/inventory.gd" id="10_brh81"]
+[ext_resource type="Script" path="res://game/items/equipment.gd" id="11_ib3u0"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="12_bp242"]
+[ext_resource type="Resource" path="res://data/sets/slimeguard.tres" id="13_cgi3i"]
+[ext_resource type="Resource" path="res://data/sets/wolfpelt.tres" id="14_y6drd"]
+[ext_resource type="Resource" path="res://data/sets/rootwarden.tres" id="15_w24bm"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_x6a6n"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_22cju"]
 size = Vector2(10, 5)
 
-[node name="Player" type="CharacterBody2D" unique_id=1464771043]
+[node name="Player" type="CharacterBody2D" unique_id=111941492]
 physics_interpolation_mode = 1
 collision_layer = 2
 motion_mode = 1
-script = ExtResource("1_usp30")
-skills = Array[ExtResource("2_0e4oy")]([ExtResource("3_eeltd"), ExtResource("4_088ty")])
-potions = Array[ExtResource("5_epc1c")]([ExtResource("6_kjljb"), ExtResource("7_brh81")])
-start_kit = ExtResource("8_ib3u0")
+script = ExtResource("1_rqcxa")
+potions = Array[ExtResource("2_2mv0n")]([ExtResource("3_gh012"), ExtResource("4_usp30")])
+start_kit = ExtResource("5_0e4oy")
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1609479358]
-texture = ExtResource("9_bp242")
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1160851187]
+texture = ExtResource("6_eeltd")
 offset = Vector2(0, -12)
 
-[node name="BehindBody" type="Node2D" parent="." unique_id=1519463729]
+[node name="BehindBody" type="Node2D" parent="." unique_id=673040481]
 physics_interpolation_mode = 2
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1582434499]
-sprite_frames = ExtResource("10_cgi3i")
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1210453392]
+sprite_frames = ExtResource("7_088ty")
 animation = &"idle_south"
 autoplay = "idle_south"
 offset = Vector2(0, -12)
 
-[node name="LegsLayer" type="AnimatedSprite2D" parent="." unique_id=184168314]
+[node name="LegsLayer" type="AnimatedSprite2D" parent="." unique_id=489578543]
 visible = false
 offset = Vector2(0, -12)
 
-[node name="ChestLayer" type="AnimatedSprite2D" parent="." unique_id=7096891]
+[node name="ChestLayer" type="AnimatedSprite2D" parent="." unique_id=667545904]
 visible = false
 offset = Vector2(0, -12)
 
-[node name="HeadLayer" type="AnimatedSprite2D" parent="." unique_id=1974494296]
+[node name="HeadLayer" type="AnimatedSprite2D" parent="." unique_id=1052617949]
 visible = false
 offset = Vector2(0, -12)
 
-[node name="Skeleton" type="Node2D" parent="." unique_id=2092776906]
+[node name="Skeleton" type="Node2D" parent="." unique_id=338347455]
 physics_interpolation_mode = 2
-script = ExtResource("11_y6drd")
-data = ExtResource("12_w24bm")
+script = ExtResource("8_epc1c")
+data = ExtResource("9_kjljb")
 layer_paths = Array[NodePath]([NodePath("../LegsLayer"), NodePath("../ChestLayer"), NodePath("../HeadLayer")])
 
-[node name="Head" type="Marker2D" parent="Skeleton" unique_id=1407237078]
+[node name="Head" type="Marker2D" parent="Skeleton" unique_id=1971304493]
 
-[node name="Chest" type="Marker2D" parent="Skeleton" unique_id=1694455605]
+[node name="Chest" type="Marker2D" parent="Skeleton" unique_id=1729479607]
 
-[node name="Hips" type="Marker2D" parent="Skeleton" unique_id=534499969]
+[node name="Hips" type="Marker2D" parent="Skeleton" unique_id=467166341]
 
-[node name="HandR" type="Marker2D" parent="Skeleton" unique_id=814673301]
+[node name="HandR" type="Marker2D" parent="Skeleton" unique_id=1770469666]
 
-[node name="MainHand" type="Sprite2D" parent="Skeleton/HandR" unique_id=239463461]
+[node name="MainHand" type="Sprite2D" parent="Skeleton/HandR" unique_id=1537565104]
 
-[node name="HandL" type="Marker2D" parent="Skeleton" unique_id=1870852328]
+[node name="HandL" type="Marker2D" parent="Skeleton" unique_id=504069276]
 
-[node name="OffHand" type="Sprite2D" parent="Skeleton/HandL" unique_id=845802482]
+[node name="OffHand" type="Sprite2D" parent="Skeleton/HandL" unique_id=1284178914]
 
-[node name="FootR" type="Marker2D" parent="Skeleton" unique_id=1805403214]
+[node name="FootR" type="Marker2D" parent="Skeleton" unique_id=888647894]
 
-[node name="FootL" type="Marker2D" parent="Skeleton" unique_id=2016869186]
+[node name="FootL" type="Marker2D" parent="Skeleton" unique_id=746650021]
 
-[node name="Inventory" type="Node" parent="." unique_id=283763324]
-script = ExtResource("13_22cju")
+[node name="Inventory" type="Node" parent="." unique_id=2035101731]
+script = ExtResource("10_brh81")
 
-[node name="Equipment" type="Node" parent="." unique_id=552213290]
-script = ExtResource("14_wrff0")
-armor_sets = Array[ExtResource("15_n0jev")]([ExtResource("16_uv21l"), ExtResource("17_qxyrc"), ExtResource("18_cy4e0")])
+[node name="Equipment" type="Node" parent="." unique_id=1936585557]
+script = ExtResource("11_ib3u0")
+armor_sets = Array[ExtResource("12_bp242")]([ExtResource("13_cgi3i"), ExtResource("14_y6drd"), ExtResource("15_w24bm")])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1691148377]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1299200649]
 position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_x6a6n")
+shape = SubResource("RectangleShape2D_22cju")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1359717104]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=548722082]
 process_callback = 0

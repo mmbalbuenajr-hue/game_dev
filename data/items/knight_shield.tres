@@ -13,5 +13,6 @@ icon = ExtResource("2_ef84x")
 kind = 2
 slot = 7
 defense = 3
+base_damage = 4.0
 held_texture = ExtResource("1_6nkp6")
 stow = &"back"

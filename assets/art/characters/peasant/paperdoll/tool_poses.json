@@ -96,5 +96,175 @@
       {"pelvis": [0, 0, -0.035], "lean": [6, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165]},
       {"pelvis": [0, 0, -0.045], "lean": [6, 0], "right_hand": [0.185, 0.09, 0.1], "left_hand": [-0.11, 0.16, 0.16]}
     ]
+  },
+  "shield_bash": {
+    "group": "31416aa4-0af6-48b9-80d5-3f9b6be610f8",
+    "action_description": "shield bash forward, empty hands",
+    "note": "light attack 1: the left (shield) hand punched forward with a lunge; impact frame 5 (index 4). The sword rests raised (no tool angles).",
+    "frames": [
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.09, 0.0], "hips": -10.0, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.005, -0.0425], "right_hand": [0.1875, 0.045, 0.1075], "left_hand": [-0.12, 0.105, 0.1675], "chest": -6.0, "lean": [1.5, 0.0]},
+      {"pelvis": [0, -0.01, -0.045], "hips": -5, "chest": -2, "lean": [-3, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.19, 0.0, 0.11], "left_hand": [-0.13, 0.05, 0.17], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.01, -0.045], "hips": -5, "chest": -2, "lean": [-3, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.19, 0.0, 0.11], "left_hand": [-0.13, 0.05, 0.17], "left_elbow": [-0.3, 0, -1]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 2.4], "left_foot": [-0.06, 0.15, 0.0], "hips": -14.0, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.02, -0.054], "right_hand": [0.19, -0.018, 0.116], "left_hand": [-0.1, 0.194, 0.17], "chest": -12.8, "lean": [7.2, 0.0]},
+      {"pelvis": [0, 0.04, -0.06], "hips": -20, "chest": -20, "lean": [14, 0], "head": [-8, 4], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.19, 0], "right_hand": [0.19, -0.03, 0.12], "left_hand": [-0.08, 0.29, 0.17], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.05, -0.068], "hips": -20, "chest": -20, "lean": [17, 0], "head": [-8, 6], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.19, 0], "right_hand": [0.19, -0.04, 0.115], "left_hand": [-0.07, 0.27, 0.15], "left_elbow": [-0.3, 0, -1]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 3.9], "left_foot": [-0.06, 0.155, 0.0], "hips": -18.25, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0325, -0.0582], "right_hand": [0.1883, 0.0055, 0.1115], "left_hand": [-0.084, 0.2315, 0.1552], "chest": -16.5, "lean": [13.15, 0.0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 2.1], "left_foot": [-0.06, 0.125, 0.0], "hips": -16.75, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0175, -0.0498], "right_hand": [0.1867, 0.0445, 0.1085], "left_hand": [-0.096, 0.1985, 0.1598], "chest": -13.5, "lean": [9.85, 0.0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.72], "left_foot": [-0.06, 0.102, 0.0], "hips": -15.6, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.006, -0.0434], "right_hand": [0.1856, 0.0744, 0.1062], "left_hand": [-0.1052, 0.1732, 0.1632], "chest": -11.2, "lean": [7.32, 0.0]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]}
+    ]
+  },
+  "shield_swipe": {
+    "group": "485eba15-6abf-40c8-8ea2-4e2666392e31",
+    "action_description": "shield swept across the front, empty hands",
+    "note": "light attack 2: the left hand swept from out left across the front; impact frame 5 (index 4).",
+    "frames": [
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.09, 0.0], "hips": -3.5, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.005, -0.0425], "right_hand": [0.1925, 0.055, 0.1125], "left_hand": [-0.19, 0.095, 0.1675], "chest": 2.0, "lean": [4.0, 0.0]},
+      {"pelvis": [0, -0.01, -0.045], "hips": 8, "chest": 14, "lean": [2, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.2, 0.02, 0.12], "left_hand": [-0.27, 0.03, 0.17], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.01, -0.045], "hips": 8, "chest": 14, "lean": [2, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.2, 0.02, 0.12], "left_hand": [-0.27, 0.03, 0.17], "left_elbow": [-0.3, 0, -1]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.126, 0.0], "hips": -7.6, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.014, -0.0528], "right_hand": [0.206, -0.016, 0.12], "left_hand": [-0.126, 0.162, 0.176], "chest": -6.4, "lean": [6.8, 2.4]},
+      {"pelvis": [0, 0.03, -0.058], "hips": -18, "chest": -20, "lean": [10, 4], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.15, 0], "right_hand": [0.21, -0.04, 0.12], "left_hand": [-0.03, 0.25, 0.18], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0.035, -0.062], "hips": -20, "chest": -20, "lean": [10, 8], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.15, 0], "right_hand": [0.22, -0.05, 0.12], "left_hand": [0.12, 0.19, 0.17], "left_elbow": [-0.3, 0, -1]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.129, 0.0], "hips": -18.25, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0228, -0.0543], "right_hand": [0.2077, -0.001, 0.1147], "left_hand": [0.0395, 0.1795, 0.1683], "chest": -16.5, "lean": [8.6, 5.2]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.111, 0.0], "hips": -16.75, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0123, -0.0477], "right_hand": [0.1973, 0.041, 0.1103], "left_hand": [-0.0295, 0.1705, 0.1668], "chest": -13.5, "lean": [7.4, 2.8]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.0972, 0.0], "hips": -15.6, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0042, -0.0426], "right_hand": [0.1892, 0.0732, 0.1068], "left_hand": [-0.0824, 0.1636, 0.1656], "chest": -11.2, "lean": [6.48, 0.96]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]}
+    ]
+  },
+  "sword_heavy_1": {
+    "group": "6772990d-f15e-4450-b35b-59cb4fa0b867",
+    "action_description": "heavy diagonal sword slash, empty hands",
+    "note": "heavy attack 1: wind-up high on the right (frames 3-4 held), diagonal cut down to the left; impact index 5. West direction regenerated with 'heavy diagonal chop with the right arm, bare empty hands, no weapon' (PixelLab drew a sword) and saved into this group.",
+    "frames": [
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, -1.4], "left_foot": [-0.06, 0.09, 0.0], "tool": [0.35, 0.3, 0.9], "right_elbow": [1, -0.6, 0.3], "hips": -12.55, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.007, -0.0365], "right_hand": [0.1815, 0.0169, 0.2006], "left_hand": [-0.1205, 0.146, 0.1598], "chest": -13.5, "lean": [2.5, 0.0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, -3.0], "left_foot": [-0.06, 0.09, 0.0], "tool": [0.35, -0.7, 0.6], "right_elbow": [1, -0.6, 0.3], "hips": -9.75, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.015, -0.0325], "right_hand": [0.1775, -0.0668, 0.3098], "left_hand": [-0.1325, 0.13, 0.1537], "chest": -17.5, "lean": [-1.5, 0.0]},
+      {"pelvis": [0, -0.02, -0.03], "hips": -8, "chest": -20, "lean": [-4, 0], "head": [-8, -4], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.175, -0.119, 0.378], "left_hand": [-0.14, 0.12, 0.15], "left_elbow": [-0.3, 0, -1], "right_elbow": [1, -0.6, 0.3], "tool": [0.35, -0.7, 0.6]},
+      {"pelvis": [0, -0.02, -0.03], "hips": -8, "chest": -20, "lean": [-4, 0], "head": [-8, -4], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.175, -0.119, 0.378], "left_hand": [-0.14, 0.12, 0.15], "left_elbow": [-0.3, 0, -1], "right_elbow": [1, -0.6, 0.3], "tool": [0.35, -0.7, 0.6]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-3.6, 1.5], "left_foot": [-0.06, 0.156, 0.0], "tool": [0.1, 0.2, 1.0], "right_elbow": [1, -0.6, 0.3], "hips": 3.0, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.013, -0.0493], "right_hand": [0.1348, 0.0796, 0.2416], "left_hand": [-0.1565, 0.087, 0.139], "chest": 2.0, "lean": [6.45, 0.0]},
+      {"pelvis": [0, 0.04, -0.065], "hips": 12, "chest": 20, "lean": [15, 0], "head": [0, 6], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.21, 0], "right_hand": [0.102, 0.242, 0.13], "left_hand": [-0.17, 0.06, 0.13], "left_elbow": [-0.3, 0, -1], "tool": [-0.35, 0.85, -0.2]},
+      {"pelvis": [0, 0.05, -0.075], "hips": 12, "chest": 20, "lean": [20, -8], "head": [0, 8], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.21, 0], "right_hand": [0.001, 0.15, 0.059], "left_hand": [-0.18, 0.04, 0.12], "left_elbow": [-0.3, 0, -1], "tool": [-0.7, 0.45, -0.55]},
+      {"pelvis": [0, 0.05, -0.075], "hips": 12, "chest": 20, "lean": [20, -8], "head": [0, 8], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.21, 0], "right_hand": [0.001, 0.15, 0.059], "left_hand": [-0.18, 0.04, 0.12], "left_elbow": [-0.3, 0, -1], "tool": [-0.7, 0.45, -0.55]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-2.4, 5.6], "left_foot": [-0.06, 0.174, 0.0], "tool": [-0.7, 0.45, -0.55], "hips": 3.9, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.035, -0.0645], "right_hand": [0.0562, 0.132, 0.0728], "left_hand": [-0.159, 0.076, 0.1335], "chest": 11.0, "lean": [15.8, -5.6]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-4.4, 3.6], "left_foot": [-0.06, 0.144, 0.0], "tool": [0.35, 0.3, 0.9], "hips": -2.85, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0225, -0.0557], "right_hand": [0.1022, 0.117, 0.0843], "left_hand": [-0.1415, 0.106, 0.1447], "chest": 3.5, "lean": [12.3, -3.6]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-6.4, 1.6], "left_foot": [-0.06, 0.114, 0.0], "tool": [0.35, 0.3, 0.9], "hips": -9.6, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.01, -0.047], "right_hand": [0.1482, 0.102, 0.0958], "left_hand": [-0.124, 0.136, 0.156], "chest": -4.0, "lean": [8.8, -1.6]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1], "tool": [0.35, 0.3, 0.9]}
+    ]
+  },
+  "sword_heavy_2": {
+    "group": "3e6f8257-1282-4d66-9acf-1867e9aa644b",
+    "action_description": "heavy horizontal sword sweep, empty hands",
+    "note": "heavy attack 2: wound back on the right, sweeping right to left; hits on indices 5 and 6.",
+    "frames": [
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.09, 0.0], "tool": [0.35, 0.3, 0.9], "right_elbow": [0.3, 0, -1], "hips": -13.25, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.0052, -0.04], "right_hand": [0.2263, 0.0126, 0.1449], "left_hand": [-0.117, 0.153, 0.1633], "chest": -13.5, "lean": [3.9, 0.0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.09, 0.0], "tool": [0.6, -0.75, 0.15], "right_elbow": [0.3, 0, -1], "hips": -11.25, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.0112, -0.04], "right_hand": [0.2735, -0.0758, 0.1905], "left_hand": [-0.125, 0.145, 0.1613], "chest": -17.5, "lean": [1.5, 0.0]},
+      {"pelvis": [0, -0.015, -0.04], "hips": -10, "chest": -20, "lean": [0, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.303, -0.131, 0.219], "left_hand": [-0.13, 0.14, 0.16], "left_elbow": [-0.3, 0, -1], "right_elbow": [0.3, 0, -1], "tool": [0.6, -0.75, 0.15]},
+      {"pelvis": [0, -0.015, -0.04], "hips": -10, "chest": -20, "lean": [0, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.303, -0.131, 0.219], "left_hand": [-0.13, 0.14, 0.16], "left_elbow": [-0.3, 0, -1], "right_elbow": [0.3, 0, -1], "tool": [0.6, -0.75, 0.15]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.134, 0.0], "tool": [0.45, 0.6, 0.1], "right_elbow": [0.3, 0, -1], "hips": -0.1, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0125, -0.051], "right_hand": [0.2078, 0.0753, 0.2047], "left_hand": [-0.152, 0.0905, 0.149], "chest": -3.5, "lean": [5.5, 0.0]},
+      {"pelvis": [0, 0.035, -0.06], "hips": 8, "chest": 10, "lean": [10, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.17, 0], "right_hand": [0.13, 0.244, 0.193], "left_hand": [-0.17, 0.05, 0.14], "left_elbow": [-0.3, 0, -1], "tool": [-0.1, 1, 0.05]},
+      {"pelvis": [0, 0.04, -0.068], "hips": 15, "chest": 20, "lean": [10, -8], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.17, 0], "right_hand": [-0.06, 0.157, 0.201], "left_hand": [-0.18, 0.0, 0.13], "left_elbow": [-0.3, 0, -1], "tool": [-1, 0.2, 0]},
+      {"pelvis": [0, 0.04, -0.068], "hips": 15, "chest": 20, "lean": [10, -8], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.17, 0], "right_hand": [-0.06, 0.157, 0.201], "left_hand": [-0.18, 0.0, 0.13], "left_elbow": [-0.3, 0, -1], "tool": [-1, 0.2, 0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.146, 0.0], "tool": [-1, 0.2, 0], "hips": 6.0, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.028, -0.0596], "right_hand": [0.0135, 0.1369, 0.1722], "left_hand": [-0.159, 0.048, 0.1405], "chest": 11.0, "lean": [8.8, -5.6]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.126, 0.0], "tool": [0.35, 0.3, 0.9], "hips": -1.5, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.018, -0.0526], "right_hand": [0.0748, 0.1201, 0.1482], "left_hand": [-0.1415, 0.088, 0.1492], "chest": 3.5, "lean": [7.8, -3.6]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-8.0, 0.0], "left_foot": [-0.06, 0.106, 0.0], "tool": [0.35, 0.3, 0.9], "hips": -9.0, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.008, -0.0456], "right_hand": [0.136, 0.1034, 0.1242], "left_hand": [-0.124, 0.128, 0.158], "chest": -4.0, "lean": [6.8, -1.6]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1], "tool": [0.35, 0.3, 0.9]}
+    ]
+  },
+  "block_raise": {
+    "group": "bbc29a10-4ecd-40a4-b7ad-0d8c421b81a6",
+    "action_description": "raises the left forearm in front of the chest to guard, bare empty hands, nothing held",
+    "note": "Shift in combat stance. (A first version described 'a shield' and PixelLab drew one; deleted.)",
+    "frames": [
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-7.1, 2.4], "left_foot": [-0.06, 0.09, 0.0], "hips": -15.9, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.0015, -0.043], "right_hand": [0.1895, 0.063, 0.1095], "left_hand": [-0.092, 0.163, 0.1935], "chest": -11.5, "lean": [5.4, 0.0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-6.2, 4.8], "left_foot": [-0.06, 0.09, 0.0], "hips": -16.8, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.003, -0.046], "right_hand": [0.194, 0.036, 0.114], "left_hand": [-0.074, 0.166, 0.222], "chest": -13.0, "lean": [4.8, 0.0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-5.45, 6.8], "left_foot": [-0.06, 0.09, 0.0], "hips": -17.55, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.0043, -0.0485], "right_hand": [0.1978, 0.0135, 0.1177], "left_hand": [-0.059, 0.1685, 0.2458], "chest": -14.25, "lean": [4.3, 0.0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-5.0, 8.0], "left_foot": [-0.06, 0.09, 0.0], "hips": -18.0, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.005, -0.05], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "chest": -15.0, "lean": [4.0, 0.0]},
+      {"right_foot": [0.07, -0.07, 0.0], "head": [-5.0, 8.0], "left_foot": [-0.06, 0.09, 0.0], "hips": -18.0, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.005, -0.05], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "chest": -15.0, "lean": [4.0, 0.0]}
+    ]
+  },
+  "block_hold": {
+    "group": "4c03766f-a83c-4ede-84a9-2e2585206c74",
+    "action_description": "holds the left forearm up in front of the chest on guard, bare empty hands, nothing held",
+    "note": "held block, a slight breathing bob.",
+    "frames": [
+      {"pelvis": [0, -0.005, -0.05], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.053000000000000005], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.055], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.056], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.054000000000000006], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.005, -0.051000000000000004], "hips": -18, "chest": -15, "lean": [4, 0], "head": [-5, 8], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.2, 0.0, 0.12], "left_hand": [-0.05, 0.17, 0.26], "left_elbow": [-0.3, 0, -1]}
+    ]
+  },
+  "combat_walk_back": {
+    "group": "bd8b93f1-db7a-416d-9c4d-ed85267b4c75",
+    "action_description": "walking backward on guard, empty hands",
+    "note": "feet step backward from rest, upper body held on guard.",
+    "frames": [
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, 0.001, 0], "left_foot": [0.033, -0.005, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, 0.025, 0], "left_foot": [0.033, 0.019, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, -0.035, 0.035], "left_foot": [0.033, 0.043, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, -0.095, 0.015], "left_foot": [0.033, 0.067, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, -0.095, 0], "left_foot": [0.033, 0.091, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, -0.071, 0], "left_foot": [0.033, 0.115, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, -0.047, 0], "left_foot": [0.033, 0.055, 0.035], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, -0.023, 0], "left_foot": [0.033, -0.005, 0.015], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]}
+    ]
+  },
+  "combat_strafe_left": {
+    "group": "9f9610dc-4c5c-49eb-bf44-e08dde87de59",
+    "action_description": "side-stepping to its left on guard, empty hands",
+    "note": "side steps to his left (feet move along x).",
+    "frames": [
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.003, -0.035, 0], "left_foot": [-0.027, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.027, -0.035, 0], "left_foot": [-0.003, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, -0.035, 0.035], "left_foot": [0.021, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.093, -0.035, 0.015], "left_foot": [0.045, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.093, -0.035, 0], "left_foot": [0.069, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.069, -0.035, 0], "left_foot": [0.093, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.045, -0.035, 0], "left_foot": [0.033, 0.055, 0.035], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.021, -0.035, 0], "left_foot": [-0.027, 0.055, 0.015], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]}
+    ]
+  },
+  "combat_strafe_right": {
+    "group": "3c77dd0f-3774-4553-b695-31a28b283443",
+    "action_description": "side-stepping to its right on guard, empty hands",
+    "note": "side steps to his right.",
+    "frames": [
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.069, -0.035, 0], "left_foot": [0.093, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.093, -0.035, 0], "left_foot": [0.069, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.033, -0.035, 0.035], "left_foot": [0.045, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.027, -0.035, 0.015], "left_foot": [0.021, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.027, -0.035, 0], "left_foot": [-0.003, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.003, -0.035, 0], "left_foot": [-0.027, 0.055, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.046], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.021, -0.035, 0], "left_foot": [0.033, 0.055, 0.035], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [-0.045, -0.035, 0], "left_foot": [0.093, 0.055, 0.015], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]}
+    ]
+  },
+  "weapon_draw": {
+    "group": "aa38fb64-ff0f-4595-b063-9e21c12d5798",
+    "action_description": "reaches across to the left hip, then raises the right arm into a fighting stance, bare empty hands, no weapon",
+    "note": "R: from relaxed rest the right hand crosses to the left hip (scabbard) and draws up into guard; played reversed to sheathe. PixelLab moved frames 1-3's right hand to full reach. The sword changes hands at index 4 (Player.draw_grip_frame).",
+    "frames": [
+      {"pelvis": [0.0, 0.0, -0.005], "right_foot": [0.0, 0.0, 0.0], "right_hand": [0.073, 0.023, 0.0305], "head": [5.0, 4.0], "left_foot": [0.0, 0.0, 0.0], "left_hand": [-0.2085, -0.0165, 0.0415], "chest": 7.5, "hips": 2.5, "lean": [0.0, 0.0], "tool": [0.35, 0.3, 0.9]},
+      {"pelvis": [0, 0, -0.01], "hips": 5, "chest": 15, "lean": [0, 0], "head": [10, 8], "right_foot": [0, 0, 0], "left_foot": [0, 0, 0], "right_hand": [-0.07, 0.06, 0.03], "left_hand": [-0.2, -0.02, 0.05], "tool": [0.35, 0.3, 0.9]},
+      {"pelvis": [0, 0, -0.01], "hips": 5, "chest": 15, "lean": [0, 0], "head": [10, 8], "right_foot": [0, 0, 0], "left_foot": [0, 0, 0], "right_hand": [-0.07, 0.06, 0.03], "left_hand": [-0.2, -0.02, 0.05], "tool": [0.35, 0.3, 0.9]},
+      {"right_foot": [0.0175, -0.0175, 0.0], "head": [3.0, 4.0], "left_foot": [-0.015, 0.0225, 0.0], "tool": [0.5, 0.1, 0.85], "hips": 0.0, "pelvis": [0.0, 0.0, -0.015], "right_hand": [0.085, 0.06, 0.15], "left_hand": [-0.18, 0.03, 0.075], "chest": 2.5, "lean": [0.0, 0.0]},
+      {"pelvis": [0, 0, -0.02], "hips": -5, "chest": -10, "lean": [0, 0], "head": [-4, 0], "right_foot": [0.035, -0.035, 0], "left_foot": [-0.03, 0.045, 0], "right_hand": [0.24, 0.06, 0.27], "left_hand": [-0.16, 0.08, 0.1], "tool": [0.5, 0.1, 0.85]},
+      {"right_foot": [0.049, -0.049, 0.0], "head": [-5.6, 0.0], "left_foot": [-0.042, 0.063, 0.0], "tool": [0.35, 0.3, 0.9], "hips": -9.0, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0, -0.028], "right_hand": [0.218, 0.072, 0.204], "left_hand": [-0.14, 0.112, 0.126], "chest": -10.0, "lean": [2.4, 0.0]},
+      {"right_foot": [0.0613, -0.0613, 0.0], "head": [-7.0, 0.0], "left_foot": [-0.0525, 0.0788, 0.0], "tool": [0.35, 0.3, 0.9], "hips": -12.5, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, 0.0, -0.035], "right_hand": [0.1987, 0.0825, 0.1462], "left_hand": [-0.1225, 0.14, 0.1487], "chest": -10.0, "lean": [4.5, 0.0]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1], "tool": [0.35, 0.3, 0.9]}
+    ]
+  },
+  "hit_react": {
+    "group": "a980d11a-2267-4120-80ca-b4560764fe9d",
+    "action_description": "flinches back from a hit, bare empty hands, no weapon",
+    "note": "knocked back a little, head snaps back, guard pulled in, back to guard.",
+    "frames": [
+      {"right_foot": [0.07, -0.091, 0.0], "head": [-12.2, -4.2], "left_foot": [-0.06, 0.062, 0.0], "hips": -10.1, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.021, -0.0365], "right_hand": [0.1745, 0.055, 0.1225], "left_hand": [-0.117, 0.118, 0.1825], "chest": -4.4, "lean": [-5.2, 2.8]},
+      {"pelvis": [0, -0.03, -0.035], "hips": -8, "chest": -2, "lean": [-10, 4], "head": [-14, -6], "right_foot": [0.07, -0.1, 0], "left_foot": [-0.06, 0.05, 0], "right_hand": [0.17, 0.04, 0.13], "left_hand": [-0.12, 0.1, 0.19], "left_elbow": [-0.3, 0, -1]},
+      {"pelvis": [0, -0.03, -0.035], "hips": -8, "chest": -2, "lean": [-10, 4], "head": [-14, -6], "right_foot": [0.07, -0.1, 0], "left_foot": [-0.06, 0.05, 0], "right_hand": [0.17, 0.04, 0.13], "left_hand": [-0.12, 0.1, 0.19], "left_elbow": [-0.3, 0, -1]},
+      {"right_foot": [0.07, -0.088, 0.0], "head": [-11.6, -3.6], "left_foot": [-0.06, 0.066, 0.0], "hips": -10.8, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.018, -0.037], "right_hand": [0.176, 0.06, 0.12], "left_hand": [-0.116, 0.124, 0.18], "chest": -5.2, "lean": [-3.6, 2.4]},
+      {"right_foot": [0.07, -0.0775, 0.0], "head": [-9.5, -1.5], "left_foot": [-0.06, 0.08, 0.0], "hips": -13.25, "left_elbow": [-0.3, 0, -1], "pelvis": [0.0, -0.0075, -0.0387], "right_hand": [0.1812, 0.0775, 0.1113], "left_hand": [-0.1125, 0.145, 0.1713], "chest": -8.0, "lean": [2.0, 1.0]},
+      {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]}
+    ]
   }
 }

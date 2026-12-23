@@ -19,6 +19,16 @@ multipliers = {
 &"slash": 2.0
 }
 knockback = 60.0
+armor = 4.0
+max_poise = 40.0
+poise_resistance = 0.2
+poise_regen = 5.0
+vulnerable_time = 3.0
+stagger_resistance = 1.2
+interrupt_resistance = 1.6
+status_resistances = {
+&"bleeding": 0.5
+}
 damage = 10.0
 wander_speed = 10.0
 chase_speed = 26.0

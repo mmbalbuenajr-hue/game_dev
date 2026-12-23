@@ -26,7 +26,16 @@ breastplate and steel greaves (PixelLab items, see SOURCE.md), with two more ani
   <state>_attackfidget.png attack_strike 0-7, fidget_scratch 8-15 (40px, padded)
   <state>_move.png         sprint 0-7, dash 8-15
   <state>_combat.png       combat_idle 0-7, combat_walk 8-15
-with <state> = hair, chest (breastplate) or legs (greaves). The hair is part of him: body_<anim>.png is
+with <state> = hair, chest (breastplate) or legs (greaves).
+The combat framework's clips (docs/combat.md) come in sheets of their own, eight rows per clip, the bare
+body captured from the character's own frames (bare_<sheet>.png) and each item worn alone as above:
+  <state|bare>_shield.png      shield_bash, shield_swipe           (10 frames)
+  <state|bare>_heavy.png       sword_heavy_1, sword_heavy_2        (12 frames)
+  <state|bare>_block.png       block_raise (5), block_hold (6)
+  <state|bare>_steps.png       combat_walk_back, combat_strafe_left (8)
+  <state|bare>_drawstrafe.png  weapon_draw, combat_strafe_right    (8)
+  <state|bare>_react.png       hit_react (6)
+A sheet is imported once all four captures of it exist. The hair is part of him: body_<anim>.png is
 the hair capture itself (no headgear yet); the armour becomes knight_chest_<anim>.png and
 knight_legs_<anim>.png.
 
@@ -57,6 +66,10 @@ KNIGHT_SHEETS = {"walkidle": ("walk", "idle", True), "tools": ("tool_chop", "too
                  "attackfidget": ("attack_strike", "fidget_scratch", True), "move": ("sprint", "dash", False),
                  "combat": ("combat_idle", "combat_walk", False)}
 KNIGHT_LAYERS = {"chest": "knight_chest", "legs": "knight_legs"}
+## Combat framework clip sheets: name -> its clips, 8 rows each (bare_<name>.png + <state>_<name>.png).
+KNIGHT_CLIP_SHEETS = {"shield": ["shield_bash", "shield_swipe"], "heavy": ["sword_heavy_1", "sword_heavy_2"],
+                      "block": ["block_raise", "block_hold"], "steps": ["combat_walk_back", "combat_strafe_left"],
+                      "drawstrafe": ["weapon_draw", "combat_strafe_right"], "react": ["hit_react"]}
 MOVE_ANIMS = ["sprint", "dash"]  # rows 0-7 and 8-15 of move_*.png
 TOOL_ANIMS = ["tool_chop", "tool_dig"]  # 48px skeleton clips, rows 0-7 and 8-15 of tools_*.png
 LAYERS = ["chest", "feet", "head"]
@@ -127,6 +140,17 @@ def clean(img: np.ndarray, min_size: int = 3) -> np.ndarray:
     for i in range(1, n + 1):
         if (lab == i).sum() < min_size:
             img[lab == i] = 0
+    return img
+
+
+def keep_figure(img: np.ndarray) -> np.ndarray:
+    """Only the figure itself (the largest connected shape): drops swoosh streaks and other loose bits
+    PixelLab sometimes draws beside a swing."""
+    from scipy.ndimage import label
+    lab, n = label(img[..., 3] > 0, structure=np.ones((3, 3)))
+    if n > 1:
+        sizes = np.bincount(lab.ravel())[1:]
+        img[(lab != int(np.argmax(sizes)) + 1) & (lab > 0)] = 0
     return img
 
 
@@ -258,6 +282,23 @@ def unmerge(row: list[np.ndarray], bare_row: list[np.ndarray]) -> list[np.ndarra
     return best[1]
 
 
+def unmerge_like(row: list[np.ndarray], bare_row: list[np.ndarray]) -> list[np.ndarray]:
+    """unmerge() for an item-alone capture (no body to compare with): the dropped frames are repeats
+    where the bare frames repeat (the pairs of neighbouring bare frames that differ least)."""
+    frames = [f for f in row if f[..., 3].any()]
+    missing = len(bare_row) - len(frames)
+    if missing <= 0 or not frames:
+        return row
+    diffs = [(int((np.abs(bare_row[k] - bare_row[k - 1]).sum(-1) > 0).sum()), k) for k in range(1, len(bare_row))]
+    dups = sorted(k for _, k in sorted(diffs)[:missing])
+    out, j = [], 0
+    for k in range(len(bare_row)):
+        if k > 0 and k not in dups:
+            j += 1
+        out.append(frames[min(j, len(frames) - 1)])
+    return out
+
+
 def import_knight(bare: dict, offsets: dict) -> None:
     """The knight: body_<anim> = the base wearing his hair; his armour as knight_chest / knight_legs."""
     if not (KNIGHT / "combat_bare.png").exists():
@@ -287,6 +328,54 @@ def import_knight(bare: dict, offsets: dict) -> None:
                       for d in range(8)]
             save(frames, DIR / f"{layer}_{anim}.png")
         print("knight", anim, "done")
+    import_knight_clips(offsets["walk"])
+
+
+def legs_top(direction: int) -> int:
+    """Highest row the greaves reach standing (relaxed or on guard), from their idle sheets."""
+    tops = []
+    for anim in ("idle", "combat_idle"):
+        sheet = np.array(Image.open(DIR / f"knight_legs_{anim}.png").convert("RGBA"))
+        rows = np.where(sheet[direction * FRAME:(direction + 1) * FRAME, :, 3].any(1))[0]
+        if rows.size:
+            tops.append(int(rows.min()))
+    return min(tops) if tops else 0
+
+
+def import_knight_clips(offset: tuple) -> None:
+    """The combat framework's clips: same 48px skeleton canvas as walk, so walk's offset.
+    Here the armour captures are the item alone (`outfit=<item id>` GIFs: just its layer, no body), used
+    as the layer directly. The greaves layer is cut at the greaves' standing top (`legs_top`): on a few
+    clips PixelLab drew a whole suit of armour into the greaves item, and above the hips that only
+    doubles the breastplate."""
+    dx, dy = offset
+    states = ["hair"] + list(KNIGHT_LAYERS)
+    tops = [legs_top(d) for d in range(8)]
+    for sheet, anims in KNIGHT_CLIP_SHEETS.items():
+        paths = [KNIGHT / f"{st}_{sheet}.png" for st in ["bare"] + states]
+        if not all(p.exists() for p in paths):
+            print("knight: skipping", sheet, "(captures missing)")
+            continue
+        rows = {st: load_sheet(KNIGHT / f"{st}_{sheet}.png", 48) for st in ["bare"] + states}
+        for i, anim in enumerate(anims):
+            bare_rows = [[f for f in row if f[..., 3].any()] for row in rows["bare"][i * 8:(i + 1) * 8]]
+            body = [[keep_figure(to48(f, dx, dy)) for f in row] for row in bare_rows]
+            worn = {"hair": [unmerge(rows["hair"][i * 8 + d][:len(bare_rows[d])], bare_rows[d]) for d in range(8)]}
+            for st in KNIGHT_LAYERS:
+                worn[st] = [unmerge_like(rows[st][i * 8 + d][:len(bare_rows[d])], bare_rows[d]) for d in range(8)]
+            save([[keep_figure(to48(f, dx, dy)) for f in row] for row in worn["hair"]], DIR / f"body_{anim}.png")
+            for state, layer in KNIGHT_LAYERS.items():
+                frames = []
+                for d in range(8):
+                    row = []
+                    for w, b in zip(worn[state][d], body[d]):
+                        f = near_body(to48(w, dx, dy), b)
+                        if state == "legs":
+                            f[:max(tops[d] - 1, 0)] = 0
+                        row.append(f)
+                    frames.append(row)
+                save(frames, DIR / f"{layer}_{anim}.png")
+            print("knight", anim, "done")
 
 
 if __name__ == "__main__":

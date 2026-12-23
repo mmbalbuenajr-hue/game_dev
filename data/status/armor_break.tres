@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_w74a2"]
+
+[resource]
+script = ExtResource("1_w74a2")
+id = &"armor_break"
+display_name = "Armor Break"
+duration = 6.0
+strength = 3.0
+max_stacks = 3
+refresh = 1
+expire = 1
+stat = &"armor_reduction"

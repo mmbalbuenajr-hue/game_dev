@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_hsav5"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_453g6"]
+
+[resource]
+script = ExtResource("1_hsav5")
+id = &"shield_bash"
+display_name = "Shield Bash"
+source = 1
+animation = &"shield_bash"
+events = {
+3: [&"lunge"],
+4: [&"impact"]
+}
+effect = &"shield_impact"
+sound = &"trunk_knock"
+poise_damage = 14.0
+stagger_power = 1.5
+knockback = 150.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 22.0
+arc_degrees = 60.0
+move_distance = 6.0
+move_frames = Vector2i(3, 4)
+stamina_cost = 7.0
+cancel_from_frame = 7
+hitstop = 0.06
+camera_shake = 1.0

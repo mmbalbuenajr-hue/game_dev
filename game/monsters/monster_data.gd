@@ -2,7 +2,9 @@ class_name MonsterData
 extends Resource
 ## One kind of monster (designer-editable .tres in data/monsters/): how tough it is, how it hunts,
 ## what hurts it (per-element damage multipliers) and what it drops.
-## Damage rule: effective_hit = base_damage x multipliers[element] (missing element: 1.0).
+## Damage rule: effective_hit = base_damage x multipliers[element] (missing element: 1.0), then armor,
+## status modifiers and the mitigation cap (DamageCalc, docs/combat.md). Poise, stagger and crowd
+## control resistances below.
 
 @export var id: StringName
 @export var display_name: String = ""
@@ -13,6 +15,34 @@ extends Resource
 @export var multipliers: Dictionary = {}
 ## How far it is pushed back when hit (pixels per second of knockback; 0 = immovable).
 @export var knockback: float = 120.0
+
+## Reduces physical damage (slash, blunt, pierce): damage x 20 / (20 + armor). See DamageCalc.
+@export var armor: float = 0.0
+
+@export_group("Poise")
+## Poise: the stagger meter. Every hit takes poise damage; at 0 the monster is poise-broken: its action
+## is interrupted and it is vulnerable (takes vulnerable_damage_bonus more damage) for vulnerable_time,
+## then its poise refills. Poise regenerates poise_regen per second after poise_regen_delay without hits.
+@export var max_poise: float = 30.0
+## Fraction (0..1) of poise damage ignored.
+@export_range(0.0, 1.0) var poise_resistance: float = 0.0
+@export var poise_regen: float = 8.0
+@export var poise_regen_delay: float = 2.0
+@export var vulnerable_time: float = 2.5
+@export var vulnerable_damage_bonus: float = 0.3
+## A hit interrupts it (a short stagger) only if the attack's stagger_power is at least this; a hit
+## during its attack needs interrupt_resistance instead (tougher once committed). Poise break always
+## interrupts.
+@export var stagger_resistance: float = 0.0
+@export var interrupt_resistance: float = 1.0
+## Seconds a normal (non-break) stagger lasts at full strength (diminishing returns apply).
+@export var stagger_time: float = 0.22
+## Fraction (0..1) cut from every crowd control on it (stun, root, slow, knockback...). Bosses: high.
+@export_range(0.0, 1.0) var cc_resistance: float = 0.0
+## Effect id -> resistance (0..1, 1 = immune), e.g. {&"bleeding": 0.5}.
+@export var status_resistances: Dictionary = {}
+## Bosses ignore normal staggers (only a poise break interrupts them).
+@export var is_boss: bool = false
 
 @export_group("Hunting")
 @export var damage: float = 5.0
