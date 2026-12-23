@@ -34,6 +34,7 @@ var progress: float = 0.0 ## 0..1 toward the next charcoal
 var _t := 0.0
 var _player: Node2D
 var _near := false
+var _shown := false ## smoke and light are on
 var _hint: Node2D
 var _log_item: ItemData
 var _charcoal_item: ItemData
@@ -134,6 +135,7 @@ func _find_player() -> Node2D:
 
 
 func _show(burning: bool) -> void:
+	_shown = burning
 	var smoke := get_node_or_null(^"Smoke") as CPUParticles2D
 	if smoke:
 		smoke.emitting = burning
@@ -149,10 +151,9 @@ func _process(delta: float) -> void:
 		speed = float(clock.get(&"time_scale"))
 		if InputMap.has_action(&"time_fast") and Input.is_action_pressed(&"time_fast"):
 			speed *= float(clock.get(&"fast_forward"))
-	var was := is_burning()
 	advance(delta * speed)
 	var burning := is_burning()
-	if burning != was:
+	if burning != _shown: # however it started: logs come in from the panel, between frames
 		_show(burning)
 	_t += delta
 	var sprite := get_node_or_null(^"Sprite") as Sprite2D
@@ -174,4 +175,4 @@ func _process(delta: float) -> void:
 ## Only the F key while he's in reach.
 func _draw_hint() -> void:
 	if _near:
-		WorldHint.draw_key(_hint, Vector2(0, -66))
+		WorldHint.draw_key(_hint, Vector2(-17, -44)) # beside the chimney, clear of its smoke

@@ -6,6 +6,7 @@
                                           PixelLab picture source/charcoal_kiln_pixellab.png (object
                                           e2d4b390-a6b0-46fb-9051-4e5fcb0c222e, see
                                           assets/art/crafting/SOURCE.md).
+  assets/art/crafting/smoke_puff.png      a puff of the kiln's chimney smoke (9x9, white).
   assets/art/environment/camp/bonfire_out.png
                                           the bonfire gone out (from bonfire_burning.png's first
                                           frame): flames gone, the logs charred to ash. 32x32, base
@@ -168,9 +169,23 @@ def bonfire_low() -> Image.Image:
     return sheet
 
 
+def smoke_puff() -> Image.Image:
+    """One round puff of smoke, 9x9, lit from the top-left; white: the particles tint it."""
+    img = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
+    for y in range(9):
+        for x in range(9):
+            dx, dy = x - 4, y - 4
+            if dx * dx + dy * dy <= 17:
+                lit = dx + dy
+                v = 255 if lit < -1 else 220 if lit < 3 else 180
+                img.putpixel((x, y), (v, v, v, 255))
+    return img
+
+
 def main() -> None:
     KILN_OUT.parent.mkdir(parents=True, exist_ok=True)
     kiln_sheet().save(KILN_OUT)
+    smoke_puff().save(KILN_OUT.parent / "smoke_puff.png")
     bonfire_out().save(CAMP / "bonfire_out.png")
     bonfire_low().save(CAMP / "bonfire_low.png")
     print("kiln", KILN_OUT.name, "bonfire_out")

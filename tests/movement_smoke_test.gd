@@ -2007,7 +2007,14 @@ func _charcoal_checks() -> void:
 	_check(kiln.logs == kiln.logs_per_charcoal and kiln.is_burning(), "clicking the charcoal on top loads the logs for one")
 	kiln_panel._clicked(kiln_panel.input_rect().get_center(), false)
 	_check(kiln.logs == 7 and inv.count_of(logs) == 0, "clicking the log slot loads all he carries (%d)" % kiln.logs)
+	await process_frame
+	await process_frame
+	_check((kiln.get_node("Smoke") as CPUParticles2D).emitting and (kiln.get_node("Light") as CanvasItem).visible,
+		"in use, its chimney smokes and its mouth glows")
 	kiln_panel._clicked(kiln_panel.input_rect().get_center(), true)
+	await process_frame
+	await process_frame
+	_check(not (kiln.get_node("Smoke") as CPUParticles2D).emitting, "idle, the smoke stops")
 	_check(kiln.logs == 0 and inv.count_of(logs) == 7 and not kiln.is_burning(), "right-click takes the logs back out")
 	var kiln_slot := -1
 	for i in inv.slots.size():

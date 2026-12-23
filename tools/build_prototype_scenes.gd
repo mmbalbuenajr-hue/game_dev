@@ -1144,22 +1144,33 @@ func _build_charcoal_kiln() -> Node2D:
 	kiln.add_child(light)
 	var smoke := CPUParticles2D.new()
 	smoke.name = "Smoke"
-	smoke.texture = load(PROP_ART + "fx_leaf.png")
+	smoke.texture = load("res://assets/art/crafting/smoke_puff.png")
 	smoke.emitting = false
-	smoke.amount = 10
-	smoke.lifetime = 4.0
+	smoke.amount = 20
+	smoke.lifetime = 3.6
+	smoke.z_index = 20 # over trees and anyone behind the kiln
 	smoke.position = Vector2(0, -59) # the chimney top
-	smoke.direction = Vector2(0.25, -1)
-	smoke.spread = 10.0
-	smoke.gravity = Vector2(4, -3)
-	smoke.initial_velocity_min = 5.0
-	smoke.initial_velocity_max = 9.0
-	smoke.scale_amount_min = 1.5
-	smoke.scale_amount_max = 3.0
+	smoke.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	smoke.emission_rect_extents = Vector2(2, 0)
+	smoke.direction = Vector2(0.1, -1)
+	smoke.spread = 8.0
+	smoke.gravity = Vector2(3.5, -1)
+	smoke.initial_velocity_min = 10.0
+	smoke.initial_velocity_max = 14.0
+	# puffs leave the chimney small and swell as they thin out
+	smoke.scale_amount_min = 0.9
+	smoke.scale_amount_max = 1.3
+	var swell := Curve.new()
+	swell.max_value = 2.0
+	swell.add_point(Vector2(0, 0.45))
+	swell.add_point(Vector2(0.35, 1.0))
+	swell.add_point(Vector2(1, 1.7))
+	smoke.scale_amount_curve = swell
 	var smc := Gradient.new()
-	smc.set_color(0, Color(0.3, 0.28, 0.27, 0.0))
-	smc.set_color(1, Color(0.45, 0.42, 0.4, 0.0))
-	smc.add_point(0.2, Color(0.32, 0.3, 0.29, 0.45))
+	smc.set_color(0, Color(0.27, 0.25, 0.24, 0.0))
+	smc.set_color(1, Color(0.62, 0.6, 0.58, 0.0))
+	smc.add_point(0.08, Color(0.3, 0.28, 0.27, 0.9))
+	smc.add_point(0.5, Color(0.5, 0.48, 0.46, 0.55))
 	smoke.color_ramp = smc
 	kiln.add_child(smoke)
 	return kiln
