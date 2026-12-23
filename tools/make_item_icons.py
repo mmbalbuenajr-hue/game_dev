@@ -319,6 +319,21 @@ def logs() -> Image.Image:
     return outlined(img)
 
 
+def charcoal() -> Image.Image:
+    """Three black lumps of charcoal with a cold blue-grey sheen on their facets and the grain of
+    the wood still showing."""
+    img, d = canvas()
+    black, dark, sheen, glint = c("141210"), c("291d0f"), c("554c38"), c("8b878e")
+    for (x0, y0, w, h) in ((2, 7, 7, 5), (7, 5, 7, 6), (5, 10, 6, 4)):
+        d.rectangle([x0, y0, x0 + w - 1, y0 + h - 1], fill=dark)
+        d.line([(x0, y0), (x0 + w - 2, y0)], fill=sheen)  # the lit top facet
+        d.point((x0 + 1, y0 + 1), fill=glint)
+        for k in range(1, h - 1, 2):
+            d.line([(x0 + 2, y0 + k + 1), (x0 + w - 2, y0 + k + 1)], fill=black)  # the grain
+        d.point((x0 + w - 1, y0), fill=(0, 0, 0, 0))
+    return outlined(img)
+
+
 def stones() -> Image.Image:
     """Two whole grey stones, lit from the top-left, each with its own outline."""
     img, d = canvas()
@@ -942,7 +957,7 @@ def ironwood_rod() -> Image.Image:
 ICONS = {
     "torch": torch, "torch_held": torch_held,
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler,
-    "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "logs": logs, "stones": stones, "sticks": sticks, "mushrooms": mushrooms,
+    "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "logs": logs, "charcoal": charcoal, "stones": stones, "sticks": sticks, "mushrooms": mushrooms,
     "wooden_buckler_held": buckler_held,
     "sickle": sickle, "sickle_held": mirrored(sickle), "earthworm": earthworm,
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),

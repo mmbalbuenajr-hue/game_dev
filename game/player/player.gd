@@ -397,6 +397,8 @@ func _update_potions(delta: float) -> void:
 		_rest_check = 0.5
 		for node: Node in get_tree().get_nodes_in_group(&"rest_point"):
 			var fire := node as Node2D
+			if fire and fire.has_method(&"is_lit") and not bool(fire.call(&"is_lit")):
+				continue # a fire gone out is no rest point
 			if fire and fire.global_position.distance_to(global_position) <= float(fire.get(&"rest_radius")):
 				refill_potions()
 				break

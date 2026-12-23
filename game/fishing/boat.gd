@@ -75,11 +75,7 @@ func _ready() -> void:
 	_front.region_enabled = true
 	_front.position = Vector2(0, -FRONT_SORT)
 	holder.add_child(_front)
-	_prompt = Node2D.new()
-	_prompt.name = "Prompt"
-	_prompt.z_index = 3
-	_prompt.draw.connect(_draw_prompt)
-	add_child(_prompt)
+	_prompt = WorldHint.attach(self, _draw_prompt) # its own layer: not darkened at night
 	_font = load("res://assets/fonts/silkscreen.woff2") as Font
 	_splash = AudioStreamPlayer2D.new()
 	_splash.stream = load("res://assets/audio/sfx/puddle_step.tres") as AudioStream

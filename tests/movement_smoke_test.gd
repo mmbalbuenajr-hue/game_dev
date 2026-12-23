@@ -167,13 +167,13 @@ func _run() -> void:
 	_check(ground_rect.size == Vector2i(304, 202) and Vector2i((bonfire.global_position / 16).floor()) == ground_rect.get_center(),
 		"the map is 304x202 with the camp at its centre (%s)" % str(ground_rect))
 	var camp_rects: Array[Rect2] = []
-	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench"]:
+	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench", "CharcoalKiln"]:
 		var piece := map.get_node("Entities/" + camp_name) as Node2D
 		var spr := piece.get_node("Sprite") as Sprite2D
 		camp_rects.append(Rect2(spr.get_rect().position + piece.global_position + spr.position, spr.get_rect().size))
 	var covering: Array[String] = []
 	for n in _world_objects(map.get_node("Entities")):
-		if n.name in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench", "Bonfire", "Player"] \
+		if n.name in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench", "CharcoalKiln", "Bonfire", "Player"] \
 				or not (n.get_node_or_null("Sprite") is Sprite2D):
 			continue
 		var spr := n.get_node("Sprite") as Sprite2D
@@ -1942,8 +1942,73 @@ func _potion_checks(away: Vector2) -> void:
 	await create_timer(0.7).timeout
 	_check(player.potion_charges(0) == full and player.potion_charges(1) == player.potions[1].max_charges,
 		"resting at the bonfire refills the flasks")
+	await _charcoal_checks()
 	player.heal(999.0)
 	player.stamina = player.max_stamina
+
+
+## The charcoal kiln turns logs into charcoal; charcoal fuels the bonfire (6 at most), which burns it
+## very slowly and goes out without it (and then is no rest point) until charcoal relights it.
+func _charcoal_checks() -> void:
+	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
+	var fire := get_first_node_in_group(&"campfire") as Campfire
+	_check(kiln != null and fire != null and kiln.global_position.distance_to(fire.global_position) < 112.0,
+		"a charcoal kiln stands at the camp")
+	if kiln == null or fire == null:
+		return
+	var inv := player.inventory
+	var logs := kiln.log_item()
+	var coal := kiln.charcoal_item()
+	var had_logs := inv.count_of(logs)
+	var had_coal := inv.count_of(coal)
+	inv.take(logs, had_logs)
+	inv.take(coal, had_coal)
+	inv.add(logs, 7)
+	player.global_position = kiln.global_position + Vector2(-26, 6)
+	player.reset_physics_interpolation()
+	await physics_frame
+	_check(kiln.interact(Vector2.ZERO) and kiln.logs == 7 and inv.count_of(logs) == 0 and kiln.is_burning(),
+		"F at the kiln loads his logs and it starts burning (%d logs)" % kiln.logs)
+	kiln.advance(kiln.seconds_per_charcoal * 3.0 + 0.5)
+	_check(kiln.charcoal == 3 and kiln.logs == 1 and not kiln.is_burning(),
+		"every %d logs become a charcoal over time (%d charcoal, %d log left, idle)" % [kiln.logs_per_charcoal, kiln.charcoal, kiln.logs])
+	kiln.interact(Vector2.ZERO)
+	_check(inv.count_of(coal) == 3 and kiln.charcoal == 0, "F takes the charcoal out")
+	inv.add(logs, 20)
+	kiln.interact(Vector2.ZERO)
+	_check(kiln.logs == kiln.log_capacity and inv.count_of(logs) == 20 - (kiln.log_capacity - 1),
+		"it holds at most %d logs" % kiln.log_capacity)
+	# the bonfire
+	_check(fire.max_fuel == 6.0 and fire.max_fuel * fire.seconds_per_charcoal >= 3.0 * 480.0,
+		"the bonfire holds 6 charcoal and a full fire burns for days (%.0f game s)" % (fire.max_fuel * fire.seconds_per_charcoal))
+	var was_fuel := fire.fuel
+	fire.burn(fire.fuel * fire.seconds_per_charcoal + 1.0)
+	_check(not fire.is_lit() and not (fire.get_node("Fire") as CanvasItem).visible and not fire.light.visible,
+		"without charcoal the bonfire goes out")
+	player.global_position = fire.global_position + Vector2(0, 24)
+	player.reset_physics_interpolation()
+	player.take_damage(5.0)
+	player.drink_potion(0)
+	var charges := player.potion_charges(0)
+	await create_timer(0.7).timeout
+	_check(player.potion_charges(0) == charges, "a cold fire refills no flasks")
+	_check(fire.interact(Vector2.ZERO) and fire.is_lit() and is_equal_approx(fire.fuel, 3.0) and inv.count_of(coal) == 0,
+		"F at the fire feeds it his charcoal and it's lit again (fuel %.1f)" % fire.fuel)
+	await create_timer(0.7).timeout
+	_check(player.potion_charges(0) > charges, "lit again, it refills the flasks")
+	inv.add(coal, 10)
+	fire.interact(Vector2.ZERO)
+	_check(absf(fire.fuel - 6.0) < 0.05 and inv.count_of(coal) == 7, "it takes no more than 6 (%.1f, %d kept)" % [fire.fuel, inv.count_of(coal)])
+	fire.burn(fire.seconds_per_charcoal)
+	_check(absf(fire.fuel - 5.0) < 0.06, "one charcoal burns away every %.0f game s" % fire.seconds_per_charcoal)
+	# put things back
+	fire.fuel = was_fuel
+	kiln.logs = 0
+	kiln.charcoal = 0
+	inv.take(logs, inv.count_of(logs))
+	inv.take(coal, inv.count_of(coal))
+	inv.add(logs, had_logs)
+	inv.add(coal, had_coal)
 
 
 ## Ambient critters: squirrels by trees, crows on open ground, rabbits and butterflies by plants by

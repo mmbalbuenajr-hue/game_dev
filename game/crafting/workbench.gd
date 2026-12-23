@@ -18,11 +18,7 @@ var _hint: Node2D
 func _ready() -> void:
 	add_to_group(&"workbench")
 	add_to_group(&"item_use_handler")
-	_hint = Node2D.new()
-	_hint.name = "Hint"
-	_hint.z_index = 25 # above trees and the player
-	_hint.draw.connect(_draw_hint)
-	add_child(_hint)
+	_hint = WorldHint.attach(self, _draw_hint) # its own layer: not darkened at night
 
 
 func _process(_delta: float) -> void:

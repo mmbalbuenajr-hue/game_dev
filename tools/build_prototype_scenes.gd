@@ -153,9 +153,12 @@ const FARM_FIELD := Rect2i(148, 105, 7, 3)
 const WITHERED_PLOTS := Rect2i(148, 105, 4, 2)
 const WELL_CELL := Vector2i(156, 106)
 ## Map icons (minimap): node name -> icon.
-const MAP_ICONS := {"TentOld": "tent", "Bonfire": "fire", "Well": "well", "Workbench": "bench"}
+const MAP_ICONS := {"TentOld": "tent", "Bonfire": "fire", "Well": "well", "Workbench": "bench",
+	"CharcoalKiln": "kiln"}
 ## The wooden workbench (crafting), east of the fire.
 const WORKBENCH_CELL := Vector2i(156, 99)
+## The charcoal kiln (logs -> charcoal, the bonfire's fuel), east of the firewood and the axe stump.
+const KILN_CELL := Vector2i(158, 102)
 const FARM_ART := "res://assets/art/farming/"
 const CAMP_ART := "res://assets/art/environment/camp/"
 ## Items: one ItemData .tres each in data/items/ (made once; the build keeps designer edits).
@@ -187,6 +190,7 @@ const ITEMS := [
 	["sticks", "Sticks", "MATERIAL", "NONE", 99, {}, "", 0.0, "Kindling and crafting."],
 	["stones", "Stones", "MATERIAL", "NONE", 99, {}, "", 0.0, "Small stones."],
 	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
+	["charcoal", "Charcoal", "MATERIAL", "NONE", 99, {}, "", 0.0, "Wood burned slow in the kiln. Fuels the bonfire: one lump burns half a day."],
 	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
 	["plant_fiber", "Plant Fiber", "MATERIAL", "NONE", 99, {}, "", 0.0, "Tough strands from bushes, ferns and grass."],
 	["marshwort", "Marshwort", "MATERIAL", "NONE", 99, {}, "", 0.0, "A bitter pond-side herb with pale violet flowers. Healers steep it."],
@@ -1086,6 +1090,78 @@ func _build_monster_spawner() -> Node2D:
 	return spawner
 
 
+## The charcoal kiln (game/crafting/charcoal_kiln.gd): a stone beehive kiln, 4 frames (cold, 3
+## burning) from tools/make_kiln_art.py, a solid round footprint, a warm light from its mouth and
+## smoke from its chimney (both shown only while it burns).
+func _build_charcoal_kiln() -> Node2D:
+	var kiln := Node2D.new()
+	kiln.name = "CharcoalKiln"
+	kiln.set_script(load("res://game/crafting/charcoal_kiln.gd"))
+	kiln.position = _cell_base(KILN_CELL)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	sprite.texture = load("res://assets/art/crafting/charcoal_kiln.png")
+	sprite.centered = false
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(0, 0, 40, 52)
+	sprite.offset = Vector2(-20, -48) # base point on the origin
+	kiln.add_child(sprite)
+	var body := StaticBody2D.new()
+	body.name = "Body"
+	body.collision_layer = LAYER_WORLD
+	body.collision_mask = 0
+	body.add_child(_poly_shape("Footprint", _octagon(30.0, 12.0)))
+	kiln.add_child(body)
+	var hit := Area2D.new()
+	hit.name = "HitArea"
+	hit.collision_layer = LAYER_INTERACTABLES
+	hit.collision_mask = 0
+	var hit_shape := _rect_shape("Box", Vector2(30, 34))
+	hit_shape.position = Vector2(0, -17)
+	hit.add_child(hit_shape)
+	kiln.add_child(hit)
+	var glow := GradientTexture2D.new()
+	glow.width = 64
+	glow.height = 64
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	glow.gradient = g
+	var light := PointLight2D.new()
+	light.name = "Light"
+	light.texture = glow
+	light.texture_scale = 1.4
+	light.color = Color(1.0, 0.55, 0.25)
+	light.energy = 0.5
+	light.position = Vector2(0, -6) # the mouth
+	light.visible = false
+	kiln.add_child(light)
+	var smoke := CPUParticles2D.new()
+	smoke.name = "Smoke"
+	smoke.texture = load(PROP_ART + "fx_leaf.png")
+	smoke.emitting = false
+	smoke.amount = 10
+	smoke.lifetime = 4.0
+	smoke.position = Vector2(5, -44) # the chimney top
+	smoke.direction = Vector2(0.25, -1)
+	smoke.spread = 10.0
+	smoke.gravity = Vector2(4, -3)
+	smoke.initial_velocity_min = 5.0
+	smoke.initial_velocity_max = 9.0
+	smoke.scale_amount_min = 1.5
+	smoke.scale_amount_max = 3.0
+	var smc := Gradient.new()
+	smc.set_color(0, Color(0.3, 0.28, 0.27, 0.0))
+	smc.set_color(1, Color(0.45, 0.42, 0.4, 0.0))
+	smc.add_point(0.2, Color(0.32, 0.3, 0.29, 0.45))
+	smoke.color_ramp = smc
+	kiln.add_child(smoke)
+	return kiln
+
+
 func _build_workbench() -> Node2D:
 	var bench := Node2D.new()
 	bench.name = "Workbench"
@@ -1546,6 +1622,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_build_fishing_waters(root, water)
 	_build_farm(root, entities)
 	_add(entities, _build_workbench(), root)
+	_add(entities, _build_charcoal_kiln(), root)
 	_build_weather(root)
 	_build_puddles(root)
 	_build_footprints(root)
@@ -1624,6 +1701,7 @@ func _clear_camp(entities: Node2D) -> void:
 		keep.append(_picture_rect(entities.get_node(prop_name.to_pascal_case()) as Node2D))
 	keep.append(_picture_rect(entities.get_node("Well") as Node2D))
 	keep.append(_picture_rect(entities.get_node("Workbench") as Node2D).grow(6.0))
+	keep.append(_picture_rect(entities.get_node("CharcoalKiln") as Node2D).grow(6.0))
 	var fire_base := _cell_base(BONFIRE_CELL)
 	keep.append(Rect2(fire_base - Vector2(28, 40), Vector2(56, 46)))
 	keep.append(Rect2(Vector2(FARM_FIELD.position * T), Vector2(FARM_FIELD.size * T)))

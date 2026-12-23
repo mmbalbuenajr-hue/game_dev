@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/charcoal.png" id="1_14k1x"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_83k2g"]
+
+[resource]
+script = ExtResource("2_83k2g")
+id = &"charcoal"
+display_name = "Charcoal"
+description = "Wood burned slow in the kiln. Fuels the bonfire: one lump burns half a day."
+icon = ExtResource("1_14k1x")
+max_stack = 99
