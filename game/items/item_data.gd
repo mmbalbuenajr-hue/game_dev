@@ -64,6 +64,11 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var held_upright: bool = false
 ## Paperdoll layer: the same animations as the body ("walk_east"...), drawn over it while worn.
 @export var layer_frames: SpriteFrames
+## Weapons out of combat stance (Y): where it is carried while put away. &"hip": in its scabbard at
+## the left hip (stowed_texture); &"back": slung on the back (shields, held_texture). Empty: not shown.
+@export var stow: StringName = &""
+## Drawn at the hip while put away (the sword in its scabbard). Default: held_texture / the icon.
+@export var stowed_texture: Texture2D
 
 @export_group("Light")
 ## Carried light (the torch): radius in pixels of the glow while it is in hand. 0 = none.

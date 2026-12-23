@@ -49,6 +49,7 @@ func _init() -> void:
 	_action("potion_health", [KEY_Q]) # drink a health potion
 	_action("potion_stamina", [KEY_E]) # drink a stamina potion
 	_action("skill_2", [KEY_R]) # skill wheel: Piercing Thrust
+	_action("stance", [KEY_Y]) # combat stance (sword and shield drawn) / normal stance
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])
 	_action("map", [KEY_M]) # full world map

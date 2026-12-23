@@ -77,3 +77,31 @@ Skeleton: `skeleton_estimates.json` (estimate_skeleton on `rotations_40.png`), t
 To add gear: `character_equipment make_item` (slot + description) on the base, `dress_animation`
 for the three groups, capture it the same way, add a layer name to `tools/import_paperdoll.py`
 and `PAPERDOLL_ITEMS` in the build script.
+
+## The knight (current player look)
+The same paperdoll base, dressed as a blond knight (an original design; no headgear yet). Items made
+with `character_equipment make_item` on this character:
+
+| piece | slot | PixelLab item id |
+|---|---|---|
+| Golden Hair (gold) | hair | 89a6f237-5e5c-4b57-9c82-2ffa378bd8dc (a recolour, #dcb453, of cf4e0703-ea5b-47fa-85aa-491277f58142) |
+| Knight Breastplate (steel breastplate, pauldrons, navy collar, plate gauntlets) | top | 12d4673c-9012-4217-a2a3-41efcb46d8ae |
+| Knight Greaves (steel greaves, short navy skirt, sabatons) | bottoms | 9e50a78b-b21a-47af-9c20-158cf72ec28c |
+
+(The peasant's own hair item came back empty under his hood, so the hair was made new.) Two clips were
+added for the combat stance, skeleton-v3 custom motion, 8 frames, 8 directions, 48px canvas like walk
+(24 generations each), drawn empty-handed (the game draws the sword and shield):
+- combat_idle `5f9ac8cd-537f-4126-b8a0-8f8497de108c`: library move `guard` (energy 0.7), hands on top.
+- combat_walk `c2afd741-e473-4419-9e0e-945813dae1c0`: library move `walk` (energy 0.9), same hands.
+The hand positions are in `tool_poses.json` (`combat_idle`, `combat_walk`); `tools/make_skeleton.py`
+projects them (their first frame is the guard, so patch tracking can't start from the rotation).
+All three items were dressed on all ten animations (42-63 generations each, ~500 in all).
+
+Captured one item worn at a time into `source/knight/` (see `tools/import_paperdoll.py`):
+`<state>_walkidle|tools|attackfidget|move|combat.png` for state hair / chest / legs (GIF joins,
+`outfit=worn`) and `combat_bare.png` (the bare combat clips, joined from `character:<id>:<dir>:combat_idle`
+refs, since bare GIFs merge identical frames). GIFs can still drop a repeated frame from a worn
+capture: the importer puts it back (`unmerge`). The importer writes `body_<anim>.png` from the hair
+capture (the hair is part of him) and `knight_chest_<anim>.png` / `knight_legs_<anim>.png`.
+To give him headgear later: make_item (slot head) and fit_hair, dress the ten groups, capture it alone,
+and add a layer for it like knight_chest.

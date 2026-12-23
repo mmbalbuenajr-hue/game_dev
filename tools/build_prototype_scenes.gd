@@ -26,10 +26,13 @@ const ANIMS := [
 	["attack_strike", 13.0, false], # weapons and the torch: a one-handed diagonal strike
 	["sprint", 14.0, true], # Shift: PixelLab running-8-frames
 	["dash", 32.0, false], # Space: a quick low lunge (frames 1-7 play over the 0.22 s burst)
+	["combat_idle", 7.0, true], # combat stance (Y): guard up, sword and shield ready
+	["combat_walk", 10.0, true], # combat stance: walking on guard
 ]
 const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
 ## Paperdoll layer -> the starter item that wears it.
-const PAPERDOLL_ITEMS := {"head": "peasant_hood", "chest": "linen_tunic", "feet": "patched_trousers"}
+const PAPERDOLL_ITEMS := {"head": "peasant_hood", "chest": "linen_tunic", "feet": "patched_trousers",
+	"knight_chest": "knight_breastplate", "knight_legs": "knight_greaves"}
 
 const TILESET_IMAGE := "res://assets/art/tilesets/forest/forest_grass_dirt_16.png"
 const PROPS_CATALOG := "res://data/world/forest_props.json"
@@ -122,6 +125,14 @@ const ITEMS := [
 	["linen_tunic", "Linen Tunic", "ARMOR", "CHEST", 1, {"defense": 1}, "", 0.0, "Worn brown linen with a rope belt."],
 	["patched_trousers", "Patched Trousers", "ARMOR", "LEGS", 1, {"endurance": 1, "mobility": 1}, "", 0.0,
 		"Mended trousers tucked into soft old boots."],
+	# The knight's starting gear (no headgear yet).
+	["knight_sword", "Knight's Sword", "WEAPON", "PRIMARY", 1, {}, "", 8.0, "A plain steel arming sword. Slash."],
+	["knight_shield", "Round Shield", "WEAPON", "SECONDARY", 1, {"defense": 3}, "", 0.0,
+		"Oak boards in a brass rim, with a steel boss."],
+	["knight_breastplate", "Knight's Breastplate", "ARMOR", "CHEST", 1, {"defense": 3, "offense": 1}, "", 0.0,
+		"A polished steel breastplate with pauldrons and plate gauntlets."],
+	["knight_greaves", "Knight's Greaves", "ARMOR", "LEGS", 1, {"endurance": 2, "mobility": 1}, "", 0.0,
+		"Steel greaves and sabatons under a short navy skirt."],
 	["sticks", "Sticks", "MATERIAL", "NONE", 99, {}, "", 0.0, "Kindling and crafting."],
 	["stones", "Stones", "MATERIAL", "NONE", 99, {}, "", 0.0, "Small stones."],
 	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
@@ -138,14 +149,14 @@ const ITEMS := [
 	["heartwood", "Heartwood", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Dense core wood of a rootling. Rare."],
 ]
 ## Grip pixel (where the hand holds it) for held items, by id; others use ItemData's default.
-const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13),
+const ITEM_GRIPS := {"wooden_buckler": Vector2(5, 5), "wooden_club": Vector2(3, 13), "knight_sword": Vector2(3, 11),
 	"axe": Vector2(3, 11), "pickaxe": Vector2(3, 11), "shovel": Vector2(3, 11)}
 ## Use animation (left click) by id: the body animation played, see ANIMS.
 const ITEM_USE := {"axe": "tool_chop", "pickaxe": "tool_chop", "hoe": "tool_chop", "shovel": "tool_dig",
-	"wooden_club": "attack_strike", "torch": "attack_strike"}
+	"wooden_club": "attack_strike", "torch": "attack_strike", "knight_sword": "attack_strike"}
 ## Damage element by id (default blunt): monsters take more or less of each (data/monsters/).
 const ITEM_ELEMENT := {"axe": "slash", "pickaxe": "pierce", "hoe": "slash", "shovel": "blunt",
-	"wooden_club": "blunt", "torch": "fire"}
+	"wooden_club": "blunt", "torch": "fire", "knight_sword": "slash"}
 ## Combat values for items that already exist in data/items/: applied once (when the field is still
 ## at its old default), so the designer's later edits are kept. id -> {field: [old default, new value]}.
 const ITEM_COMBAT_UPGRADE := {
@@ -157,11 +168,14 @@ const ITEM_COMBAT_UPGRADE := {
 }
 ## Separate in-hand sprites, by id (assets/art/items/<id>_held.png).
 ## (axe, pickaxe and shovel: their icons mirrored, so the handle end sits bottom-left in the hand)
-const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket", "torch"]
+const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket", "torch", "knight_shield"]
 ## Extra ItemData fields by id (water carriers, seeds).
 const ITEM_EXTRA := {
 	"wooden_bucket": {"water_capacity": 10, "icon_empty": "wooden_bucket_empty", "grip": Vector2(5, 0)},
 	"carrot_seeds": {"crop": "carrot"},
+	# Put away out of combat stance (Y): the sword in its scabbard at the hip, the shield on the back.
+	"knight_sword": {"stow": &"hip", "stowed_texture": "knight_sword_sheathed"},
+	"knight_shield": {"stow": &"back"},
 	"torch": {"grip": Vector2(2, 9), "light_radius": 92.0, "light_point": Vector2(2, 2), "held_upright": true,
 		"base_damage": 2.0},
 }
@@ -303,7 +317,8 @@ const MONSTER_PACKS := {"slime": 2, "wolf": 3, "rootling": 1}
 ## Crops (data/crops/<id>.tres, made once): stage pictures <id>_0.. in FARM_ART, watered days per
 ## stage, harvest item and count.
 const CROPS := [["carrot", "Carrot", 5, [0, 1, 2, 3, 4], "carrot", 1]]
-const START_EQUIPPED := ["peasant_hood", "linen_tunic", "patched_trousers"]
+## The knight starts in his armour (no headgear yet) with sword and shield.
+const START_EQUIPPED := ["knight_breastplate", "knight_greaves", "knight_sword", "knight_shield"]
 ## [id, count, slot]: slots 0-9 are the hotbar (keys 1-0), 10+ the bag.
 const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel", 1, 3], ["wooden_bucket", 1, 4],
 	["carrot_seeds", 10, 5], ["torch", 1, 6], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11],
@@ -467,7 +482,7 @@ func _build_items() -> void:
 		var extra: Dictionary = ITEM_EXTRA.get(row[0], {})
 		for key: String in extra:
 			var value: Variant = extra[key]
-			if key == "icon_empty":
+			if key == "icon_empty" or key == "stowed_texture":
 				value = load(ITEM_ART + String(value) + ".png")
 			elif key == "crop":
 				value = StringName(value)

@@ -258,10 +258,12 @@ func _run() -> void:
 	var eq: Equipment = player.equipment
 	var inv: Inventory = player.inventory
 	var stats := eq.total_stats()
-	_check(eq.get_item(ItemData.Slot.HEAD) != null and eq.get_item(ItemData.Slot.HEAD).id == &"peasant_hood",
-		"starts wearing the peasant hood")
-	_check(stats[&"precision"] == 1 and stats[&"defense"] == 1 and stats[&"endurance"] == 1 and stats[&"mobility"] == 1
-		and stats[&"offense"] == 0, "starter outfit stats (%s)" % str(stats))
+	_check(eq.get_item(ItemData.Slot.HEAD) == null and eq.get_item(ItemData.Slot.CHEST).id == &"knight_breastplate"
+		and eq.get_item(ItemData.Slot.LEGS).id == &"knight_greaves", "the knight starts in his breastplate and greaves (no headgear)")
+	_check(eq.get_item(ItemData.Slot.PRIMARY).id == &"knight_sword" and eq.get_item(ItemData.Slot.SECONDARY).id == &"knight_shield",
+		"with the sword and the round shield")
+	_check(stats[&"precision"] == 0 and stats[&"defense"] == 6 and stats[&"offense"] == 1 and stats[&"endurance"] == 2
+		and stats[&"mobility"] == 1, "knight's stats (%s)" % str(stats))
 	_check(inv.get_stack(0).item.id == &"axe" and inv.count_of(load("res://data/items/sticks.tres")) == 12,
 		"the start kit is in the inventory (axe first, 12 sticks)")
 	_check(inv.get_stack(4).item.id == &"wooden_bucket" and inv.get_stack(4).water == 10,
@@ -286,27 +288,50 @@ func _run() -> void:
 	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the selected club is held in the hand")
 	inv.select(0)
 	_check(main_hand.texture == load("res://data/items/axe.tres").held_texture, "selecting the axe puts it in the hand")
-	inv.select(8) # an empty slot -> the primary weapon (none yet)
-	_check(main_hand.texture == null, "selecting an empty slot leaves the hand empty")
+	inv.select(8) # an empty slot: in normal stance the sword stays in its scabbard
+	_check(main_hand.texture == null, "selecting an empty slot leaves the hand empty (sword sheathed)")
+	var sword := load("res://data/items/knight_sword.tres") as ItemData
+	var shield := load("res://data/items/knight_shield.tres") as ItemData
+	_check(not player.combat_stance and player.rig.sheath.texture == sword.stowed_texture
+		and player.rig.back_shield.texture == shield.held_texture and player.rig.off_hand.texture == null,
+		"normal stance: the sword at his hip, the shield on his back")
+	var stance_key := InputEventAction.new()
+	stance_key.action = &"stance"
+	stance_key.pressed = true
+	Input.parse_input_event(stance_key)
+	await process_frame
+	await process_frame
+	_check(player.combat_stance and main_hand.texture == sword.icon and player.rig.off_hand.texture == shield.held_texture
+		and player.rig.sheath.texture == null and player.rig.back_shield.texture == null,
+		"Y draws the sword and the shield (combat stance)")
+	_check(String(player.sprite.animation).begins_with("combat_idle_"), "and he stands on guard (%s)" % player.sprite.animation)
+	var stance_up := InputEventAction.new()
+	stance_up.action = &"stance"
+	Input.parse_input_event(stance_up)
+	Input.parse_input_event(stance_key)
+	await process_frame
+	await process_frame
+	_check(not player.combat_stance and main_hand.texture == null and player.rig.sheath.texture != null
+		and String(player.sprite.animation).begins_with("idle_"), "Y again puts them away: relaxed idle (%s)" % player.sprite.animation)
+	Input.parse_input_event(stance_up)
 	var base_speed: float = player.max_speed / 1.03
 	_check(Equipment.SLOTS == [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY,
 		ItemData.Slot.SECONDARY], "three armour slots: headgear, armor (vest + gauntlets), leggings (+ boots)")
-	_check(player.equip_from_inventory(11) and player.rig.off_hand.texture != null, "the buckler is held in the off hand")
-	_check(eq.total(&"defense") == 3, "the buckler adds Defense (got %d)" % eq.total(&"defense"))
-	_check(player.equip_from_inventory(7) and eq.get_item(ItemData.Slot.PRIMARY).id == &"wooden_club",
-		"the club becomes the primary weapon")
-	_check(main_hand.texture == load("res://data/items/wooden_club.tres").icon, "the primary weapon is held when the hotbar item isn't")
-	var head_layer := player.get_node("HeadLayer") as AnimatedSprite2D
-	_check(head_layer.visible and head_layer.sprite_frames != null, "the worn hood is drawn as a paperdoll layer")
-	_check(player.unequip_to_inventory(ItemData.Slot.HEAD) and not head_layer.visible, "taking the hood off hides its layer")
+	_check(not (player.get_node("HeadLayer") as AnimatedSprite2D).visible, "no headgear layer")
+	var chest_layer_k := player.get_node("ChestLayer") as AnimatedSprite2D
+	_check(chest_layer_k.visible and chest_layer_k.sprite_frames != null
+		and chest_layer_k.sprite_frames.has_animation(&"combat_idle_south"),
+		"the breastplate is drawn as a paperdoll layer (combat clips too)")
+	_check(player.unequip_to_inventory(ItemData.Slot.CHEST) and not chest_layer_k.visible, "taking the breastplate off hides its layer")
 	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
-		return st.item != null and st.item.id == &"peasant_hood")) and head_layer.visible, "putting the hood back on shows it again")
+		return st.item != null and st.item.id == &"knight_breastplate")) and chest_layer_k.visible,
+		"putting it back on (from the bag) shows it again")
 	var legs_layer := player.get_node("LegsLayer") as AnimatedSprite2D
-	_check(legs_layer.visible, "the trousers' boots are drawn on the leggings layer")
+	_check(legs_layer.visible, "the greaves are drawn on the leggings layer")
 	_check(player.unequip_to_inventory(ItemData.Slot.LEGS) and eq.total(&"mobility") == 0 and not legs_layer.visible
 		and is_equal_approx(player.max_speed, base_speed), "taking the leggings off removes their Mobility speed bonus")
 	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
-		return st.item != null and st.item.id == &"patched_trousers")) and player.max_speed > base_speed,
+		return st.item != null and st.item.id == &"knight_greaves")) and player.max_speed > base_speed,
 		"putting the leggings back on makes him faster")
 	var rig: SkeletonRig = player.rig
 	var body := player.sprite
@@ -331,11 +356,12 @@ func _run() -> void:
 	player.set_physics_process(true)
 
 	# Tool use (left click): the axe chops, the shovel digs, weapons are put away while a tool is out.
+	inv.select(8)
+	player.set_combat_stance(true)
+	_check(player.rig.off_hand.texture != null, "in combat stance the shield is on his arm")
 	inv.select(0) # axe
-	_check(player.rig.off_hand.texture == null, "the buckler is put away while a tool is in hand")
-	inv.select(8) # empty slot -> the primary club is held
-	_check(player.rig.off_hand.texture != null, "the buckler comes back out with the weapon")
-	inv.select(0)
+	_check(not player.combat_stance and player.rig.off_hand.texture == null and player.rig.back_shield.texture != null,
+		"picking the axe puts the weapons away (shield back on his back)")
 	var hits: Array = []
 	player.tool_used.connect(func(item: ItemData, at: Vector2) -> void: hits.append([item, at]))
 	_check(player.use_held_item(player.global_position + Vector2(60, 0)), "left click uses the axe")
@@ -368,10 +394,11 @@ func _run() -> void:
 		"facing west, the axe in his far hand is drawn behind the body (not under the ground)")
 	await create_timer(0.8).timeout
 	inv.select(8)
-	_check(player.use_held_item(player.global_position + Vector2(60, 0)) and body.animation == &"attack_strike_east",
-		"the club strikes (%s)" % body.animation)
+	_check(player.use_held_item(player.global_position + Vector2(60, 0)) and body.animation == &"attack_strike_east"
+		and player.combat_stance, "attacking draws the sword and strikes (%s)" % body.animation)
 	await create_timer(1.0).timeout
-	_check(not player.is_using(), "the strike ends")
+	_check(not player.is_using() and String(body.animation).begins_with("combat_idle_"),
+		"the strike ends on guard (%s)" % body.animation)
 	inv.select(5)
 	_check(player.rig.main_hand.texture == null and player.rig.off_hand.texture == null,
 		"with seeds selected the weapons are put away")
@@ -443,14 +470,15 @@ func _run() -> void:
 	await create_timer(0.5).timeout
 	_check(player.stamina > 1.0, "stamina comes back while resting (%.1f)" % player.stamina)
 	player.stamina = player.max_stamina
-	# The club held facing the camera leans away from his face (up and to the left of the screen).
+	# The sword held facing the camera leans away from his face (up and to the left of the screen).
 	inv.select(8)
 	player.facing = &"south"
-	player.sprite.play(&"idle_south")
+	player.set_combat_stance(true)
+	player.sprite.play(player.idle_animation())
 	await process_frame
 	var club_dir := player.rig.main_hand.transform.basis_xform(Vector2(1, -1))
 	_check(eq.get_item(ItemData.Slot.PRIMARY) != null and club_dir.x < 0.0 and club_dir.y < 0.0,
-		"facing the camera, the club points up-left, away from the face (%s)" % club_dir)
+		"facing the camera, the sword points up-left, away from the face (%s)" % club_dir)
 	inv.select(0)
 	var hud_layer := main.get_node("HUD")
 	var minimap := hud_layer.get_node("TopRight/Minimap") as Minimap

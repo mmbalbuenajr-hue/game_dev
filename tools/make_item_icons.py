@@ -568,6 +568,161 @@ def torch_held() -> Image.Image:
     return _torch_map(TORCH_HELD_MAP)
 
 
+# Knight gear (the starting knight: steel sword, round wooden shield with a brass rim, plate armour
+# with dark navy cloth). Sword pictures are drawn like the other weapons: grip at the bottom-left,
+# tip at the top-right, so the game turns them per facing from the grip.
+STEEL_D, STEEL, STEEL_L, STEEL_W = c("5d5a60"), c("8b878e"), c("b0abb3"), c("d6d3d8")
+BRASS_D, BRASS, BRASS_L = c("7a5a26"), c("a8823a"), c("d0ac5a")
+NAVY_D, NAVY, NAVY_L = c("1c2233"), c("2a3550"), c("3d4c6e")
+GRIP_D, GRIP = c("3a2516"), c("614030")
+KNIGHT_PAL = {"o": OUTLINE, "s": STEEL_D, "m": STEEL, "l": STEEL_L, "w": STEEL_W, "b": BRASS_D, "B": BRASS,
+              "y": BRASS_L, "n": NAVY_D, "N": NAVY, "v": NAVY_L, "g": GRIP_D, "G": GRIP, "W": WOOD, "D": WOOD_D,
+              "L": WOOD_L}
+
+
+def _knight_map(rows: list[str]) -> Image.Image:
+    img = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = KNIGHT_PAL[ch]
+    return img
+
+
+SWORD_MAP = [
+    "............ooo.",
+    "...........owlo.",
+    "..........owlmo.",
+    ".........owlmo..",
+    "........owlmo...",
+    ".......owlmo....",
+    "......owlmo.....",
+    "..o..owlmo......",
+    ".oyooolmo.......",
+    "..obBBmo........",
+    "...oGbBo........",
+    "..oGgoyo........",
+    ".oGgo.o.........",
+    "oyBo............",
+    ".oo.............",
+    "................",
+]
+
+SCABBARD_MAP = [
+    "............oo..",
+    "...........oBbo.",
+    "..........oNNbo.",
+    ".........oNvNo..",
+    "........oNvNo...",
+    ".......oNvNo....",
+    "......onvNo.....",
+    "..o..oBybo......",
+    ".oyooonNo.......",
+    "..obBBno........",
+    "...oGbBo........",
+    "..oGgoyo........",
+    ".oGgo.o.........",
+    "oyBo............",
+    ".oo.............",
+    "................",
+]
+
+SHIELD_MAP = [
+    ".....oooooo.....",
+    "...ooyBBBBboo...",
+    "..oyBLWWWWDBbo..",
+    ".oyLWWDWWDWWDbo.",
+    ".oBWWDWWDWWDWbo.",
+    "oyLWWDWllmWDWWbo",
+    "oBWWDWlwlmsDWWbo",
+    "oBWWDWlllmsDWWbo",
+    "oBWWDWmmmssDWWbo",
+    "oBWWDWWssDWWDWbo",
+    ".oBWWDWWDWWDWbo.",
+    ".obWWDWWDWWDWbo.",
+    "..obBWWWDWWBbo..",
+    "...oobBBBBboo...",
+    ".....oooooo.....",
+    "................",
+]
+
+SHIELD_HELD_MAP = [
+    "...ooooo...",
+    "..oyBBBbo..",
+    ".oyWWDWWbo.",
+    "oyWDlwmDWbo",
+    "oBWDlmsDWbo",
+    "oBWDmssDWbo",
+    "oBWWDsDWWbo",
+    ".obWDWDWbo.",
+    "..obBBBbo..",
+    "...ooooo...",
+]
+
+BREASTPLATE_MAP = [
+    "................",
+    "..ooo.oooo.ooo..",
+    ".olmmonnnnommso.",
+    "olmmsoNvvNosmmso",
+    "olmsolwlmmlosmso",
+    "olmsolwlmmmsosso",
+    ".oooolllmmmsooo.",
+    "....olwlmmmso...",
+    "....olllmmsso...",
+    "....ollmmmsso...",
+    "....oyBBBBBbo...",
+    "....onNNvNNno...",
+    "....onNNvNNno...",
+    ".....oooooooo...",
+    "................",
+    "................",
+]
+
+GREAVES_MAP = [
+    "................",
+    "...oooooooooo...",
+    "...onNNNvNNNo...",
+    "...onNNovNNNo...",
+    "...olmsoolmso...",
+    "...olmsoolmso...",
+    "...owlsoowlso...",
+    "...olmsoolmso...",
+    "...olmsoolmso...",
+    "...olmsoolmso...",
+    "...olmsoolmso...",
+    "..olmmsoolmmso..",
+    ".olmmmsoolmmmso.",
+    ".oooooo..oooooo.",
+    "................",
+    "................",
+]
+
+
+def knight_sword() -> Image.Image:
+    return _knight_map(SWORD_MAP)
+
+
+def knight_sword_sheathed() -> Image.Image:
+    return _knight_map(SCABBARD_MAP)
+
+
+def knight_shield() -> Image.Image:
+    return _knight_map(SHIELD_MAP)
+
+
+def knight_shield_held() -> Image.Image:
+    return _knight_map(SHIELD_HELD_MAP)
+
+
+def knight_breastplate() -> Image.Image:
+    return _knight_map(BREASTPLATE_MAP)
+
+
+def knight_greaves() -> Image.Image:
+    return _knight_map(GREAVES_MAP)
+
+
 ICONS = {
     "torch": torch, "torch_held": torch_held,
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler,
@@ -576,6 +731,9 @@ ICONS = {
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
     "wooden_bucket": wooden_bucket, "wooden_bucket_empty": wooden_bucket_empty, "wooden_bucket_held": wooden_bucket_held,
     "carrot_seeds": carrot_seeds, "carrot": carrot, "plant_fiber": plant_fiber, "marshwort": marshwort,
+    "knight_sword": knight_sword, "knight_sword_sheathed": knight_sword_sheathed, "knight_shield": knight_shield,
+    "knight_shield_held": knight_shield_held, "knight_breastplate": knight_breastplate,
+    "knight_greaves": knight_greaves,
 }
 
 

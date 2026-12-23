@@ -38,6 +38,26 @@ const WEAPON_ANGLES := {
 }
 ## How long a carried tool looks (fraction of its full length).
 const CARRY_LENGTH := 0.8
+## Put-away weapons (out of combat stance). The sword hangs in its scabbard at the left hip, pointing
+## down and back: screen angle of its tip and how long it looks (foreshortened when it points toward
+## or away from the camera), per facing.
+const SHEATH_ANGLES := {
+	"south": [80.0, 0.55], "south_east": [96.0, 0.6], "east": [104.0, 0.68], "north_east": [100.0, 0.6],
+	"north": [100.0, 0.55], "north_west": [80.0, 0.6], "west": [76.0, 0.68], "south_west": [84.0, 0.6],
+}
+## Where the scabbard's grip sits, from the left hip joint (px), per facing: at the belt, the hilt
+## sticking up past it.
+const SHEATH_OFFSETS := {
+	"south": Vector2(0, -2), "south_east": Vector2(0, -2), "east": Vector2(-1, -2), "north_east": Vector2(-1, -2),
+	"north": Vector2(0, -2), "north_west": Vector2(1, -2), "west": Vector2(1, -2), "south_west": Vector2(0, -2),
+}
+## The shield on his back: offset from the chest marker (px) and how wide it looks (edge-on from the
+## side), per facing.
+const BACK_SHIELD := {
+	"south": [Vector2(0, -1), 1.0], "south_east": [Vector2(-2, -1), 0.7], "east": [Vector2(-4, 0), 0.45],
+	"north_east": [Vector2(-2, 0), 0.75], "north": [Vector2(0, 0), 1.0], "north_west": [Vector2(2, 0), 0.75],
+	"west": [Vector2(4, 0), 0.45], "south_west": [Vector2(2, -1), 0.7],
+}
 ## How far a bucket tips when pouring (degrees).
 const POUR_ANGLE := 70.0
 
@@ -72,15 +92,33 @@ var _light_item: ItemData
 
 @onready var main_hand: Sprite2D = $HandR/MainHand
 @onready var off_hand: Sprite2D = $HandL/OffHand
+## Put-away weapons, made in _ready: the sword in its scabbard at the hip, the shield on the back.
+var sheath: Sprite2D
+var back_shield: Sprite2D
+var _stowed_parent: Node2D
 
 
 func _ready() -> void:
 	_body = get_node(body_path) as AnimatedSprite2D
 	for p in layer_paths:
 		_layers.append(get_node(p) as AnimatedSprite2D)
+	# Put-away weapons hang off the rig itself (at its origin), so their behind-copies line up the same
+	# way as the hands' items.
+	_stowed_parent = Node2D.new()
+	_stowed_parent.name = "Stowed"
+	add_child(_stowed_parent)
+	move_child(_stowed_parent, 0) # under the held items when both are in front
+	sheath = Sprite2D.new()
+	sheath.name = "Sheath"
+	back_shield = Sprite2D.new()
+	back_shield.name = "BackShield"
+	for s: Sprite2D in [sheath, back_shield]:
+		s.centered = false
+		s.visible = false
+		_stowed_parent.add_child(s)
 	var behind := get_node_or_null(behind_path) as Node2D
 	if behind:
-		for held: Sprite2D in [main_hand, off_hand]:
+		for held: Sprite2D in [main_hand, off_hand, sheath, back_shield]:
 			var copy := Sprite2D.new()
 			copy.name = String(held.name) + "Behind"
 			copy.visible = false
@@ -144,6 +182,7 @@ func refresh() -> void:
 	_place_held(main_hand, &"hand_r")
 	_place_light()
 	_place_held(off_hand, &"hand_l")
+	_place_stowed()
 	for layer in _layers:
 		if layer.visible and layer.sprite_frames and layer.sprite_frames.has_animation(_body.animation):
 			if layer.animation != _body.animation:
@@ -164,6 +203,51 @@ func hold(sprite: Sprite2D, item: ItemData) -> void:
 	_place_held(sprite, &"hand_r" if sprite == main_hand else &"hand_l")
 	if sprite == main_hand:
 		_set_light(item)
+
+
+## Shows the put-away weapons: `sword` in its scabbard at the hip, `shield` on the back (null hides
+## either).
+func stow(sword: ItemData, shield: ItemData) -> void:
+	sheath.texture = null
+	back_shield.texture = null
+	if sword:
+		sheath.texture = sword.stowed_texture if sword.stowed_texture else \
+			(sword.held_texture if sword.held_texture else sword.icon)
+		sheath.set_meta(&"grip", sword.grip)
+	if shield:
+		back_shield.texture = shield.held_texture if shield.held_texture else shield.icon
+	_place_stowed()
+
+
+func _place_stowed() -> void:
+	if sheath == null or current.is_empty():
+		return
+	var flip := facing.ends_with("west")
+	if sheath.texture:
+		var size := sheath.texture.get_size()
+		var grip: Vector2 = sheath.get_meta(&"grip", Vector2(3, 12))
+		sheath.flip_h = flip
+		sheath.offset = Vector2(-(size.x - grip.x) if flip else -grip.x, -grip.y)
+		var a: Array = SHEATH_ANGLES.get(facing, [90.0, 0.8])
+		sheath.transform = Transform2D(0.0, (joint(&"hip_l") + SHEATH_OFFSETS.get(facing, Vector2.ZERO)).round()) \
+			* swing_transform(float(a[0]), float(a[1]), flip)
+		# The left hip is on the far side facing east (and north-east, south-east): behind the body.
+		_set_behind(sheath, is_behind(&"hip_l") or facing in ["east", "north_east", "south_east"])
+	else:
+		_set_behind(sheath, false)
+		sheath.visible = false
+	if back_shield.texture:
+		var size := back_shield.texture.get_size()
+		var b: Array = BACK_SHIELD.get(facing, [Vector2.ZERO, 1.0])
+		var chest := (get_node(^"Chest") as Node2D).position
+		back_shield.flip_h = false
+		back_shield.offset = (-size / 2.0).round()
+		back_shield.transform = Transform2D(Vector2(float(b[1]), 0), Vector2(0, 1), chest + (b[0] as Vector2))
+		# Seen from behind it is in front of him; from the front and the sides it is behind him.
+		_set_behind(back_shield, not facing.begins_with("north"))
+	else:
+		_set_behind(back_shield, false)
+		back_shield.visible = false
 
 
 ## A light-giving item (the torch) in the main hand gets a HeldLight at its flame; anything else

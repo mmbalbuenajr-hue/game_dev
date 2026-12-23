@@ -66,5 +66,35 @@
       {"frame":  7, "pelvis":  [0, 0.005, -0.008], "lean":  [4, 0], "right_foot":  [0, 0.02, 0]},
       {"frame":  8, "pelvis":  [0, 0, -0.002], "lean":  [1, 0]}
     ]
+  },
+  "combat_idle": {
+    "group": "5f9ac8cd-537f-4126-b8a0-8f8497de108c",
+    "action_description": "guarded fighting stance, empty hands",
+    "note": "the knight's combat stance idle: skeleton-v3 library move 'guard' (energy 0.7) with the hands held on top (right hand = the sword, forward at the waist; left hand = the shield, up in front of the chest, left elbow pointing down [-0.3, 0, -1]). The pelvis bounce comes from the move; the game projects these with pelvis 0 and snaps the hands onto the drawn hands. No tool angles: the sword rests raised.",
+    "frames": [
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.125], "left_hand": [-0.11, 0.16, 0.185]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.12], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.115], "left_hand": [-0.11, 0.16, 0.175]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.112], "left_hand": [-0.11, 0.16, 0.172]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.115], "left_hand": [-0.11, 0.16, 0.175]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.12], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.125], "left_hand": [-0.11, 0.16, 0.185]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.127], "left_hand": [-0.11, 0.16, 0.187]}
+    ]
+  },
+  "combat_walk": {
+    "group": "c2afd741-e473-4419-9e0e-945813dae1c0",
+    "action_description": "walking on guard, empty hands",
+    "note": "skeleton-v3 library move 'walk' (energy 0.9) with the same guard hands on every frame.",
+    "frames": [
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.122], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.122], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.122], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.122], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.122], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.122], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.122], "left_hand": [-0.11, 0.16, 0.18]},
+      {"pelvis": [0, 0, 0], "right_hand": [0.185, 0.09, 0.122], "left_hand": [-0.11, 0.16, 0.18]}
+    ]
   }
 }

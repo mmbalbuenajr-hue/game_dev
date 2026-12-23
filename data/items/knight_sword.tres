@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_sword.png" id="1_ibtta"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8dt8u"]
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_sword_sheathed.png" id="3_0vbav"]
+
+[resource]
+script = ExtResource("2_8dt8u")
+id = &"knight_sword"
+display_name = "Knight's Sword"
+description = "A plain steel arming sword. Slash."
+icon = ExtResource("1_ibtta")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.0
+element = &"slash"
+grip = Vector2(3, 11)
+stow = &"hip"
+stowed_texture = ExtResource("3_0vbav")

@@ -16,8 +16,12 @@ frame. Each of their frames also gets the held tool's screen angle and whether i
 ("held" in the JSON).
 It also writes /tmp/skeleton_check.png, every frame with its skeleton drawn, to check by eye.
 
-Run: python3 tools/make_skeleton.py
+Run: python3 tools/make_skeleton.py [anim ...]
+With animation names, only those are tracked again and every other animation keeps the joints already in
+the JSON (patch tracking is touchy: redrawing the body, e.g. giving him hair, nudges joints that were
+checked by eye). The knight's combat_idle / combat_walk were added that way.
 """
+import sys
 import json
 from pathlib import Path
 
@@ -29,8 +33,10 @@ ART = ROOT / "assets/art/characters/peasant/paperdoll"
 OUT = ROOT / "data/player/peasant_skeleton.json"
 DIRS = ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"]
 ANIMS = ["idle", "walk", "fidget_scratch", "sprint", "dash"]
-## The body is tracked dressed (body + worn layers): clothes give the joints texture to follow.
+## The body is tracked dressed (body + worn layers): clothes give the joints texture to follow. The
+## combat clips were only drawn for the knight, so they are tracked in his armour.
 TRACK_LAYERS = ["feet", "chest", "head"]
+TRACK_LAYERS_KNIGHT = ["knight_legs", "knight_chest"]
 FRAME = 48
 ORIGIN = (24, 36)  # feet, as the Player sprite is placed (FEET_OFFSET)
 LABELS = ["NOSE", "NECK", "RIGHT SHOULDER", "RIGHT ELBOW", "RIGHT ARM", "LEFT SHOULDER", "LEFT ELBOW",
@@ -51,7 +57,17 @@ def patch(img: np.ndarray, x: float, y: float) -> np.ndarray:
     return pad[yi + o - R: yi + o + R + 1, xi + o - R: xi + o + R + 1].astype(float)
 
 
+def without_hair(frame: np.ndarray) -> np.ndarray:
+    """The frame with the knight's golden hair cleared: the rotations the joints were estimated on are
+    the bald base, so lining them up ignores the hair."""
+    out = frame.copy()
+    r, b = frame[..., 0].astype(int), frame[..., 2].astype(int)
+    out[(r - b > 70) & (r > 90), 3] = 0
+    return out
+
+
 def align(rot: np.ndarray, frame: np.ndarray) -> tuple[int, int]:
+    frame = without_hair(frame)
     best = None
     for dy in range(-2, 11):
         for dx in range(-2, 11):
@@ -96,10 +112,16 @@ def main() -> None:
                   "z: per direction, 0 = nearest the camera, negative = behind the body.",
         "names": NAMES, "bones": BONES, "z": {}, "anims": {},
     }
+    only = [a for a in sys.argv[1:] if a in ANIMS + TOOL_ANIMS + GUARD_ANIMS]
+    if only:
+        data = json.loads(OUT.read_text())
     check_rows = []
     for anim in ANIMS:
+        if only and anim not in only:
+            continue
         dressed = Image.open(ART / f"body_{anim}.png").convert("RGBA")
-        for layer in TRACK_LAYERS:
+        layers = TRACK_LAYERS if (ART / f"chest_{anim}.png").exists() else TRACK_LAYERS_KNIGHT
+        for layer in layers:
             dressed.alpha_composite(Image.open(ART / f"{layer}_{anim}.png").convert("RGBA"))
         sheet = np.array(dressed).astype(int)
         cols = sheet.shape[1] // FRAME
@@ -116,7 +138,9 @@ def main() -> None:
                                        for x, y in f] for f in seq]
             data["z"][d] = [joints[l]["z_index"] for l in LABELS]
             check_rows.append((anim, d, frames, seq))
-    check_rows += add_tool_anims(data)
+    projected = [a for a in TOOL_ANIMS + GUARD_ANIMS if not only or a in only]
+    if projected:
+        check_rows += add_tool_anims(data, projected)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":")))
     print(f"wrote {OUT.relative_to(ROOT)}")
@@ -143,6 +167,10 @@ def main() -> None:
 # ---------------------------------------------------------------- tool-use clips (projected poses)
 
 TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike"]
+## The knight's guard clips (combat stance): projected like the tool clips from the hand positions they
+## were made with (tool_poses.json), but nothing swings, so no "held" angles (the sword rests raised).
+## Their first frame is the guard, not the rotation's rest pose, so patch tracking can't start them.
+GUARD_ANIMS = ["combat_idle", "combat_walk"]
 FACING_VEC = {"south": (0, 1), "south_east": (1, 1), "east": (1, 0), "north_east": (1, -1), "north": (0, -1),
               "north_west": (-1, -1), "west": (-1, 0), "south_west": (-1, 1)}
 ## Screen pixels per box unit of depth (toward the camera = down the screen). The rest skeleton can't
@@ -184,12 +212,12 @@ def _is_skin(px: np.ndarray) -> np.ndarray:
     return (a > 0) & (r > 150) & (g > 110) & (r - b > 25) & (r - b < 90)
 
 
-def add_tool_anims(data: dict) -> list:
+def add_tool_anims(data: dict, which: list) -> list:
     poses = json.loads((ART / "tool_poses.json").read_text())
     rest = poses["rest"]
     S, V, origin = _fit_camera(data, rest)
     ph = rest["pelvis_height"]
-    data["held"] = {}
+    data.setdefault("held", {})
     rows = []
 
     def proj(p, d):
@@ -201,12 +229,15 @@ def add_tool_anims(data: dict) -> list:
         right, fwd = _basis(d)
         return (p[0] * right + p[1] * fwd)[1]
 
-    for anim in TOOL_ANIMS:
+    for anim in which:
         dressed = Image.open(ART / f"body_{anim}.png").convert("RGBA")
-        for layer in TRACK_LAYERS:
+        layers = TRACK_LAYERS if (ART / f"chest_{anim}.png").exists() else TRACK_LAYERS_KNIGHT
+        for layer in layers:
             dressed.alpha_composite(Image.open(ART / f"{layer}_{anim}.png").convert("RGBA"))
         sheet = np.array(dressed).astype(int)
-        data["anims"][anim], data["held"][anim] = {}, {}
+        data["anims"][anim] = {}
+        if anim in TOOL_ANIMS:
+            data["held"][anim] = {}
         for r, d in enumerate(DIRS):
             rest2d = np.array(data["anims"]["idle"][d][0])
             seq, held, frames = [], [], []
@@ -232,6 +263,8 @@ def add_tool_anims(data: dict) -> list:
                         j[NAMES.index(f"foot_{side}")] = rest2d[NAMES.index(f"foot_{side}")] + \
                             proj(np.array(foot, float), d) - proj(np.zeros(3), d)
                 seq.append(j)
+                if "tool" not in fr:
+                    continue
                 # The tool: [screen angle in degrees (0 = pointing right, clockwise), 1 when it is further
                 # from the camera than the chest (drawn behind the body), how long it looks (1 = full
                 # length; shorter when it points toward or away from the camera)]. Its head is kept above
@@ -249,7 +282,8 @@ def add_tool_anims(data: dict) -> list:
                 look = float(np.clip(np.linalg.norm(v) / (TOOL_LEN * (S + V) / 2), MIN_LOOK, 1.0))
                 held.append([round(float(np.degrees(np.arctan2(v[1], v[0]))), 1), int(behind), round(look, 2)])
             data["anims"][anim][d] = [[[round(float(x), 1), round(float(y), 1)] for x, y in f] for f in seq]
-            data["held"][anim][d] = held
+            if anim in TOOL_ANIMS:
+                data["held"][anim][d] = held
             rows.append((anim, d, frames, [f + np.array(ORIGIN) for f in seq]))
     return rows
 

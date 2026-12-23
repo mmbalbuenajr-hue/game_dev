@@ -9,6 +9,10 @@ extends CharacterBody2D
 ## every node in group "item_use_handler" (FarmLand) is asked to handle_item_use(slot, at); F
 ## (interact) asks them to interact(at) (harvesting a grown crop). Right click and R use the skills
 ## (skills); Q and E drink the potions (potions), refilled at the bonfire.
+## Y switches stance: in combat stance the sword and shield are in his hands and he stands and walks on
+## guard (combat_idle / combat_walk); in normal stance he stands relaxed with the sword in its scabbard
+## at the hip and the shield on his back. Attacking with the sword (or a skill) draws it; picking a
+## work tool or seeds puts the weapons away. Sprinting puts them away while he runs.
 
 ## Emitted on the frame a tool hits (chop lands, spade goes in): the item and the centre of the
 ## tile in front of him.
@@ -31,6 +35,8 @@ signal dashed(direction: Vector2)
 signal skill_used(index: int)
 ## A potion (index in `potions`) was drunk.
 signal potion_drunk(index: int)
+## Weapons drawn (combat stance) or put away (normal stance).
+signal stance_changed(combat: bool)
 ## Potion charges changed (drunk, or refilled at the bonfire: refilled = true).
 signal potions_changed(refilled: bool)
 
@@ -152,6 +158,8 @@ var _potion_charges: Dictionary = {} # potion index -> drinks left
 var _potion_cooldowns: Dictionary = {} # potion index -> seconds left
 var _restoring: Array[Dictionary] = [] # {stat, per_second, left}: potions still working
 var _rest_check: float = 0.0
+## Combat stance (Y): weapons in hand, guarded idle and walk. See set_combat_stance().
+var combat_stance: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
@@ -174,7 +182,7 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.frame_changed.connect(_on_frame_changed)
 	equipment.changed.connect(_on_equipment_changed)
-	inventory.selected_changed.connect(func(_i: int) -> void: _refresh_held())
+	inventory.selected_changed.connect(_on_selected_changed)
 	inventory.slot_changed.connect(func(_i: int) -> void: _refresh_held())
 	if start_kit:
 		for item in start_kit.equipped:
@@ -204,6 +212,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		inventory.select_next(-1)
 	elif event.is_action_pressed(&"debug_skeleton"):
 		rig.show_skeleton = not rig.show_skeleton
+	elif event.is_action_pressed(&"stance"):
+		set_combat_stance(not combat_stance)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"attack"):
 		if use_held_item():
 			get_viewport().set_input_as_handled()
@@ -233,6 +244,8 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	var item := main_hand_item()
 	if item == null or item.use_animation == &"":
 		return interact_ahead()
+	if not combat_stance and item == equipment.get_item(ItemData.Slot.PRIMARY):
+		set_combat_stance(true) # swinging the sword draws it
 	var anim := StringName("%s_%s" % [item.use_animation, facing])
 	if not sprite.sprite_frames.has_animation(anim) or not spend_stamina(tool_stamina_cost):
 		return false
@@ -367,6 +380,8 @@ func use_skill(index: int, toward: Vector2 = Vector2.INF) -> bool:
 	var item := skill_item()
 	if item == null or stamina < skill.stamina_cost:
 		return false
+	if not combat_stance and item == equipment.get_item(ItemData.Slot.PRIMARY):
+		set_combat_stance(true)
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	var to := target - (global_position + Vector2(0, -6))
 	_skill_aim = to.normalized() if to.length() > 1.0 else facing_vector(facing)
@@ -513,7 +528,7 @@ func _wake_at_camp() -> void:
 	refill_potions()
 	snap_camera()
 	modulate = Color.WHITE
-	sprite.play(StringName("idle_" + facing))
+	sprite.play(idle_animation())
 	vitals_changed.emit()
 
 
@@ -606,7 +621,7 @@ func _use_on_ground(item: ItemData) -> bool:
 func _play_idle() -> void:
 	_fidgeting = false
 	reset_idle_timer()
-	sprite.play(StringName("idle_" + facing))
+	sprite.play(idle_animation())
 
 
 ## Moves the item in an inventory slot into its equipment slot; what was worn goes back to the inventory.
@@ -636,6 +651,10 @@ func unequip_to_inventory(slot: ItemData.Slot) -> bool:
 ## (none while seeds are selected: farming puts the weapons away).
 func main_hand_item() -> ItemData:
 	var selected := inventory.selected_item()
+	if combat_stance:
+		var primary := equipment.get_item(ItemData.Slot.PRIMARY)
+		if primary:
+			return primary # combat stance: the sword, whatever the hotbar holds
 	if selected and selected.is_holdable() and selected.slot != ItemData.Slot.SECONDARY:
 		return selected
 	if selected and selected.kind == ItemData.Kind.SEED:
@@ -644,6 +663,8 @@ func main_hand_item() -> ItemData:
 
 
 func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
+	if slot == ItemData.Slot.PRIMARY and item == null and combat_stance:
+		set_combat_stance(false) # nothing left to fight with
 	max_speed = _base_speed * (1.0 + speed_per_mobility * equipment.total(&"mobility"))
 	_apply_gear_vitals()
 	if LAYER_NODES.has(slot):
@@ -660,10 +681,62 @@ func _refresh_held() -> void:
 		return
 	var main := main_hand_item()
 	var selected := inventory.selected_item()
-	rig.hold(rig.main_hand, main)
+	var primary := equipment.get_item(ItemData.Slot.PRIMARY)
+	var secondary := equipment.get_item(ItemData.Slot.SECONDARY)
+	var drawn := weapons_drawn()
+	# Out of combat stance the sword stays in its scabbard: the hand holds only a selected tool.
+	var shown := main if drawn or main != primary else null
+	rig.hold(rig.main_hand, shown)
 	# Work tools (and seeds) take both hands: the weapons are put away meanwhile.
-	var farming := (main and main.is_tool()) or (selected and selected.kind == ItemData.Kind.SEED)
-	rig.hold(rig.off_hand, null if farming else equipment.get_item(ItemData.Slot.SECONDARY))
+	var farming := (shown and shown.is_tool()) or (selected and selected.kind == ItemData.Kind.SEED)
+	var shield := secondary if drawn and not farming else null
+	rig.hold(rig.off_hand, shield)
+	# What isn't in hand is carried: the sword at the hip, the shield on the back.
+	var sword_away := primary if primary and shown != primary and primary.stow == &"hip" else null
+	var shield_away := secondary if secondary and shield == null and secondary.stow == &"back" else null
+	rig.stow(sword_away, shield_away)
+
+
+## Weapons out: combat stance, except while sprinting (he runs with them put away).
+func weapons_drawn() -> bool:
+	return combat_stance and not _sprinting
+
+
+## Switches between combat stance (weapons drawn, guarded idle and walk) and normal stance.
+func set_combat_stance(on: bool) -> void:
+	if on == combat_stance:
+		return
+	if on and equipment.get_item(ItemData.Slot.PRIMARY) == null:
+		return # nothing to draw
+	combat_stance = on
+	_fidgeting = false
+	reset_idle_timer()
+	_refresh_held()
+	if not _using and not is_dashing():
+		var moving := velocity.length() > 5.0
+		sprite.play(StringName(_gait(moving) + "_" + facing))
+	stance_changed.emit(on)
+
+
+## The idle animation for the stance: combat_idle on guard, idle when relaxed.
+func idle_animation() -> StringName:
+	return StringName(_gait(false) + "_" + facing)
+
+
+## Animation base name for standing (moving false) or walking in the current stance.
+func _gait(moving: bool) -> String:
+	var base := "walk" if moving else "idle"
+	if weapons_drawn() and can_play(StringName("combat_%s_%s" % [base, facing])):
+		return "combat_" + base
+	return base
+
+
+func _on_selected_changed(_index: int) -> void:
+	# Taking out a work tool or seeds puts the weapons away.
+	var selected := inventory.selected_item()
+	if combat_stance and selected and (selected.is_tool() or selected.kind == ItemData.Kind.SEED):
+		set_combat_stance(false)
+	_refresh_held()
 
 
 ## Max health / stamina and regeneration from gear (Endurance, set bonuses).
@@ -789,14 +862,14 @@ func _update_animation(moving: bool, delta: float) -> void:
 			return
 	if is_dashing():
 		return # the dash clip plays out
-	var gait := "walk"
+	var gait := _gait(true)
 	sprite.speed_scale = 1.0
 	if moving and _sprinting:
 		if can_play(StringName("sprint_" + facing)):
 			gait = "sprint"
 		else:
 			sprite.speed_scale = sprint_multiplier # worn gear without a run cycle: a faster walk
-	var anim := StringName((gait + "_" if moving else "idle_") + facing)
+	var anim := StringName(gait + "_" + facing) if moving else idle_animation()
 	if sprite.animation == anim:
 		return
 	# Keep the cycle in step when only the direction changes.
@@ -830,6 +903,13 @@ func is_dashing() -> bool:
 ## Sprint while the button is held, he is moving and has stamina; out of stamina he is winded
 ## until it is back above sprint_recover_stamina.
 func _update_sprint(moving: bool, delta: float) -> void:
+	var was_sprinting := _sprinting
+	_update_sprint_state(moving, delta)
+	if _sprinting != was_sprinting and combat_stance:
+		_refresh_held() # weapons away while running, back in hand after
+
+
+func _update_sprint_state(moving: bool, delta: float) -> void:
 	if _winded and stamina >= sprint_recover_stamina:
 		_winded = false
 	var want := moving and not _using and not _winded and Input.is_action_pressed(&"sprint")
@@ -877,7 +957,7 @@ func _end_dash() -> void:
 	_dash_left = 0.0
 	_dash_cooldown_left = dash_cooldown
 	velocity = _dash_dir * max_speed
-	sprite.play(StringName("idle_" + facing))
+	sprite.play(idle_animation())
 
 
 ## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
@@ -957,8 +1037,8 @@ func _play_sound(set_name: StringName) -> void:
 
 func _start_fidget() -> bool:
 	reset_idle_timer()
-	if fidgets.is_empty():
-		return false
+	if fidgets.is_empty() or weapons_drawn():
+		return false # no fidgeting on guard
 	var anim := StringName("%s_%s" % [fidgets.pick_random(), facing])
 	if not sprite.sprite_frames.has_animation(anim):
 		return false
@@ -981,10 +1061,10 @@ func _on_animation_finished() -> void:
 		# Holding the button keeps working (re-aimed at the mouse each swing).
 		if Input.is_action_pressed(&"attack") and use_held_item():
 			return
-		sprite.play(StringName("idle_" + facing))
+		sprite.play(idle_animation())
 	elif _fidgeting:
 		_fidgeting = false
-		sprite.play(StringName("idle_" + facing))
+		sprite.play(idle_animation())
 
 
 func _on_frame_changed() -> void:

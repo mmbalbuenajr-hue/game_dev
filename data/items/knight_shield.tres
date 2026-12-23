@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_shield_held.png" id="1_6nkp6"]
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_shield.png" id="2_ef84x"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_0i1t3"]
+
+[resource]
+script = ExtResource("3_0i1t3")
+id = &"knight_shield"
+display_name = "Round Shield"
+description = "Oak boards in a brass rim, with a steel boss."
+icon = ExtResource("2_ef84x")
+kind = 2
+slot = 7
+defense = 3
+held_texture = ExtResource("1_6nkp6")
+stow = &"back"
