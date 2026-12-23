@@ -394,8 +394,8 @@ func _run() -> void:
 	await create_timer(0.8).timeout
 	inv.select(8)
 	_check(player.use_held_item(player.global_position + Vector2(60, 0)) and player.is_attacking()
-		and player.current_attack().id == &"shield_bash" and player.combat_stance,
-		"left click with the sword in hand draws it and starts the light attack (%s)" % body.animation)
+		and player.current_attack().id == &"sword_heavy_1" and player.combat_stance,
+		"left click with the sword in hand draws it and swings it (%s)" % body.animation)
 	await create_timer(1.4).timeout
 	_check(not player.is_using() and String(body.animation).begins_with("combat_idle_"),
 		"the attack ends on guard (%s)" % body.animation)
@@ -1042,7 +1042,7 @@ func _combat_checks() -> void:
 		and _has_key(&"block", KEY_SHIFT) and _has_key(&"stance", KEY_R) and _has_key(&"dash", KEY_SPACE)
 		and _has_key(&"interact", KEY_F) and _has_key(&"potion_health", KEY_Q) and _has_key(&"potion_stamina", KEY_E)
 		and not InputMap.has_action(&"skill_1") and not InputMap.has_action(&"skill_2"),
-		"LMB light, RMB heavy, Shift block, R stance, Space dash; the old skills are gone")
+		"LMB sword, RMB shield, Shift block, R stance, Space dash; the old skills are gone")
 	var wheel := main.find_child("SkillWheel", true, false) as SkillWheel
 	_check(wheel != null and wheel.buttons() == 3 and wheel.key_label(-1) == "LMB" and wheel.key_label(0) == "SPC"
 		and wheel.key_label(1) == "RMB" and wheel.key_label(2) == "SHIFT", "the combat wheel shows LMB, SPC, RMB and SHIFT")
@@ -1184,7 +1184,7 @@ func _combat_checks() -> void:
 	_check(all_ok, "all 8 sequences (LLL ... HHH) reach their finisher slot; the standard 3rd hit plays meanwhile")
 	var t2 := ComboTracker.new(wc)
 	t2.advance(&"light")
-	_check(String(t2.advance(&"heavy")["attack"].id) == "sword_heavy_2", "L then H: the heavy chain's second attack")
+	_check(String(t2.advance(&"heavy")["attack"].id) == "shield_swipe", "L then H: the shield chain's second attack")
 
 	# live combo with buffering
 	await create_timer(0.3).timeout
@@ -1198,19 +1198,19 @@ func _combat_checks() -> void:
 	player.attack_started.connect(func(a: AttackData, s: String) -> void: started.append([a.id, s]))
 	player.finisher_started.connect(func(s: String, f: AttackData) -> void: finishers.append([s, f]))
 	var ahead := start + Vector2(60, -6)
-	_check(player.combat_input(&"light", ahead), "left click: the light attack")
-	_check(player.is_attacking() and player.current_attack().id == &"shield_bash"
-		and (String(player.sprite.animation).begins_with("shield_bash_") or String(player.sprite.animation).begins_with("attack_strike_")),
-		"a shield bash (%s)" % player.sprite.animation)
-	while player.sprite.frame < bash.buffer_from_frame:
+	_check(player.combat_input(&"light", ahead), "left click: the sword")
+	_check(player.is_attacking() and player.current_attack().id == &"sword_heavy_1"
+		and String(player.sprite.animation).begins_with("sword_heavy_1_"),
+		"a sword cut (%s)" % player.sprite.animation)
+	while player.sprite.frame < heavy.buffer_from_frame:
 		await create_timer(0.02).timeout
-	_check(player.combat_input(&"heavy", ahead), "right click during it is buffered")
+	_check(player.combat_input(&"heavy", ahead), "right click (the shield) during it is buffered")
 	var waited := 0.0
 	while started.size() < 2 and waited < 2.5:
 		await create_timer(0.05).timeout
 		waited += 0.05
-	_check(started.size() >= 2 and started[1][0] == &"sword_heavy_2" and started[1][1] == "LH",
-		"then the buffered heavy follows: L-H (%s)" % str(started))
+	_check(started.size() >= 2 and started[1][0] == &"shield_swipe" and started[1][1] == "LH",
+		"then the buffered shield swipe follows: L-H (%s)" % str(started))
 	_check(target.health < target_hp, "the attacks hit the rootling in front (%.1f -> %.1f)" % [target_hp, target.health])
 	_check(player.combo_sequence() == "LH" and wheel.next_attack(&"light") != null, "the wheel shows the combo so far")
 	waited = 0.0 # inputs count from the attack's buffer frame on (earlier presses are dropped: no mashing)
@@ -1315,7 +1315,7 @@ func _combat_checks() -> void:
 	player.set_combat_stance(false, false)
 	player.stamina = 5.0
 	await create_timer(0.3).timeout
-	_check(not player.combat_input(&"heavy") or player.stamina <= 5.0, "no heavy attack without the stamina for it")
+	_check(not player.combat_input(&"light") or player.stamina <= 5.0, "no sword swing without the stamina for it")
 	player.cancel_attack()
 	player.set_combat_stance(false, false)
 	player.stamina = player.max_stamina

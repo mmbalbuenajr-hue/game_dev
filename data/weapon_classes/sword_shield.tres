@@ -11,7 +11,7 @@ script = ExtResource("5_0ayhk")
 id = &"sword_shield"
 display_name = "Sword & Shield"
 chains = {
-&"heavy": [ExtResource("3_64c0j"), ExtResource("4_84rgo"), ExtResource("3_64c0j")],
-&"light": [ExtResource("1_pg6sl"), ExtResource("2_woclw"), ExtResource("1_pg6sl")]
+&"heavy": [ExtResource("1_pg6sl"), ExtResource("2_woclw"), ExtResource("1_pg6sl")],
+&"light": [ExtResource("3_64c0j"), ExtResource("4_84rgo"), ExtResource("3_64c0j")]
 }
 reserved_sequences = PackedStringArray("LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH")

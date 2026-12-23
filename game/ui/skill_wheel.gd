@@ -1,9 +1,10 @@
 class_name SkillWheel
 extends Control
 ## Lower-right combat wheel (action-RPG style). The big button is the left click: in combat stance the
-## light attack of his weapon class (Sword & Shield: the shield), otherwise the item in hand. Small
-## buttons curve around it: Dash (Space, with its cooldown sweep), the heavy attack (right click: the
-## sword) and Block (Shift, lit while the shield is up, red when the guard is broken). Over the big
+## left-click attack of his weapon class (Sword & Shield: the sword), otherwise the item in hand. Small
+## buttons curve around it: Dash (Space, with its cooldown sweep), the right-click attack (the shield)
+## and Block (Shift, lit while the shield is up, red when the guard is broken). Each attack button shows
+## the icon of the weapon its next attack uses. Over the big
 ## button, pips show the combo so far (L / H letters), the last pip gold for the finisher slot. A button
 ## he can't afford (stamina) is dimmed red. Hover a button for its name; click it to use it.
 ## Art: assets/art/ui/skills/ (tools/make_skill_art.py).
@@ -102,14 +103,14 @@ func button_name(i: int) -> String:
 		-1:
 			var light := next_attack(&"light")
 			if _player.combat_stance and light:
-				return "LIGHT  " + light.display_name.to_upper()
+				return light.display_name.to_upper()
 			var item := _player.main_hand_item()
 			return "USE" + ("  " + item.display_name.to_upper() if item else "")
 		DASH:
 			return "DASH"
 		HEAVY:
 			var heavy := next_attack(&"heavy")
-			return "HEAVY" + ("  " + heavy.display_name.to_upper() if heavy else "")
+			return heavy.display_name.to_upper() if heavy else ""
 		BLOCK:
 			return "BLOCK"
 	return ""
@@ -167,20 +168,27 @@ func _notification(what: int) -> void:
 func _icon(i: int) -> Texture2D:
 	match i:
 		-1:
-			if _player.combat_stance:
-				var shield := _player.equipment.get_item(ItemData.Slot.SECONDARY)
-				if shield and shield.icon:
-					return shield.icon
+			if _player.combat_stance and _attack_icon(&"light"):
+				return _attack_icon(&"light")
 			var item := _player.main_hand_item()
 			return item.icon if item else null
 		DASH:
 			return _tex["icon_dash"]
 		HEAVY:
-			var sword := _player.equipment.get_item(ItemData.Slot.PRIMARY)
-			return sword.icon if sword else null
+			return _attack_icon(&"heavy")
 		BLOCK:
 			return _tex["icon_block"]
 	return null
+
+
+## The icon of the weapon the next attack for `input` swings (its AttackData.source).
+func _attack_icon(input: StringName) -> Texture2D:
+	var attack := next_attack(input)
+	if attack == null:
+		return null
+	var weapon := _player.equipment.get_item(ItemData.Slot.SECONDARY if attack.source == AttackData.Source.SECONDARY \
+		else ItemData.Slot.PRIMARY)
+	return weapon.icon if weapon else null
 
 
 func _affordable(i: int) -> bool:

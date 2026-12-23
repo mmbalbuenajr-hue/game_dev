@@ -8,7 +8,7 @@
 script = ExtResource("1_u58qj")
 id = &"sword_heavy_2"
 display_name = "Heavy Sweep"
-input = &"heavy"
+input = &"light"
 animation = &"sword_heavy_2"
 events = {
 5: [&"impact"],

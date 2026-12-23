@@ -8,7 +8,7 @@
 script = ExtResource("1_xyfol")
 id = &"sword_heavy_1"
 display_name = "Heavy Cut"
-input = &"heavy"
+input = &"light"
 animation = &"sword_heavy_1"
 events = {
 3: [&"windup_peak"],

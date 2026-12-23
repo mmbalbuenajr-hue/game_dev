@@ -11,8 +11,8 @@ extends CharacterBody2D
 ## (potions), refilled at the bonfire.
 ## R switches stance (weapon_draw plays, reversed to sheathe). Normal stance: relaxed idle and walk,
 ## sword in its scabbard at the hip, shield on his back; Shift sprints. Combat stance (docs/combat.md):
-## he faces the mouse and walks forward / backward / sideways on guard; left click is the light attack
-## and right click the heavy one of his weapon class (Sword & Shield: shield and sword), three-hit
+## he faces the mouse and walks forward / backward / sideways on guard; left click (&"light") and right
+## click (&"heavy") attack with his weapon class (Sword & Shield: the sword, the shield), three-hit
 ## combos whose third hit is a finisher picked by the sequence (ComboTracker, WeaponClass), inputs
 ## buffered and cancel windows per attack (AttackData); Shift holds the shield up (block: rooted,
 ## stamina per blocked hit, guard break at 0); Space dashes. Hits go through AttackResolver and
@@ -415,7 +415,7 @@ func weapon_class() -> WeaponClass:
 	return primary.weapon_class if primary else null
 
 
-## A combat input (&"light" on left click, &"heavy" on right click for Sword & Shield): starts the
+## A combat input (&"light" on left click: the sword, &"heavy" on right click: the shield): starts the
 ## next attack of the combo, or is remembered (buffered) if an attack is playing and past its
 ## buffer_from_frame; from its cancel_from_frame the remembered attack starts at once. Out of combat
 ## stance it draws the weapons first (no draw animation: straight into the swing). Aimed at `toward`

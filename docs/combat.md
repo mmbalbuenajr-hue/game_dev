@@ -11,9 +11,9 @@ The rules every weapon class shares (Sword & Shield now; Bow and Dagger later). 
 |---|---|---|
 | Normal | R | Enter combat stance (weapon_draw plays) |
 | Normal | Shift (hold) | Sprint |
-| Normal | Left click | Use the selected tool, or draw the sword and do a light attack |
-| Combat | Left click | Light attack: shield (Sword & Shield) |
-| Combat | Right click | Heavy attack: sword |
+| Normal | Left click | Use the selected tool, or draw the sword and swing it |
+| Combat | Left click | Sword attack (input `light`, letter L) |
+| Combat | Right click | Shield attack (input `heavy`, letter H) |
 | Combat | Shift (hold) | Block with the shield (rooted, faces the aim). There's no sprint in combat |
 | Combat | Space | Directional dash (cancels the block, and an attack's recovery once its last hit is out) |
 | Combat | R | Back to normal stance (weapon_draw reversed) |
@@ -121,12 +121,12 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
 
 | Input | Combo position | Attack |
 |---|---|---|
-| L | 1 | Shield Bash |
-| L | 2 | Shield Swipe |
-| L | 3 | Shield Bash (until the finisher is made) |
-| H | 1 | Heavy Cut |
-| H | 2 | Heavy Sweep |
-| H | 3 | Heavy Cut (until the finisher is made) |
+| L (left click) | 1 | Heavy Cut |
+| L | 2 | Heavy Sweep |
+| L | 3 | Heavy Cut (until the finisher is made) |
+| H (right click) | 1 | Shield Bash |
+| H | 2 | Shield Swipe |
+| H | 3 | Shield Bash (until the finisher is made) |
 
 - **Shield Bash**: shield 4 blunt; poise 14, stagger 1.5; 6 px lunge.
 - **Shield Swipe**: × 0.9 blunt; poise 10; 85° arc; applies 1 stack of Armor Break (−3 armor, up to
