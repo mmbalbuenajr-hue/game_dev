@@ -297,6 +297,8 @@ func check_cast(at: Vector2) -> String:
 		return "TOO CLOSE"
 	if waters == null or not waters.can_float(at):
 		return "NOT WATER"
+	if not player.in_boat() and waters.depth_at(at) == WaterAreaData.Depth.DEEP:
+		return "NEED A BOAT"
 	if not _clear_line(player.global_position + Vector2(0, -12), at):
 		return "BLOCKED"
 	return ""
@@ -344,6 +346,8 @@ func _problem_text(problem: String) -> String:
 			return "CAST INTO WATER"
 		"BLOCKED":
 			return "SOMETHING'S IN THE WAY"
+		"NEED A BOAT":
+			return "TOO DEEP - TAKE THE BOAT"
 	return problem
 
 
@@ -441,6 +445,7 @@ func _bite() -> void:
 	bobber_dip = 0.0
 	_timer = hook().reaction_window if hook() else 0.65
 	_set_phase(Phase.BITE)
+	notice.emit("!", Color("e0c070"), bobber_pos + Vector2(0, -10)) # the bite: click now
 	_view.splash(bobber_pos, 0.7)
 	_view.ripple(bobber_pos)
 	_sound(&"fish_bite", bobber_pos)

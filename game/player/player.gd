@@ -204,6 +204,10 @@ var combat_stance: bool = false
 ## Set by the fishing (Fishing node, game/fishing/fishing_controller.gd) while a cast is out: he stays
 ## planted, ignores walking, dashing and interacting, and leaves his body animation to it.
 var fishing_lock: bool = false
+## The boat he is standing in (Boat, game/fishing/boat.gd), or null. Aboard, WASD rows it (Boat.row
+## moves the hull and he stands on its seat): no walking, sprint, dash, combat stance or tool use;
+## he may fish (deep water only from it). F takes him ashore.
+var boat: Boat = null
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: Camera2D = $Camera2D
@@ -291,7 +295,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## use animation; seeds / a bucket act on the tile in front; anything else harvests a grown crop
 ## there. False when nothing happened or he is already busy using something.
 func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
-	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0:
+	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or boat:
 		return false
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	if target.distance_to(global_position) > 1.0:
@@ -884,6 +888,10 @@ func resistance() -> float:
 	return clampf(equipment.total(&"defense") * resist_per_defense, 0.0, max_resist)
 
 
+func in_boat() -> bool:
+	return boat != null
+
+
 func is_knocked_out() -> bool:
 	return _knocked_out > 0.0
 
@@ -902,6 +910,8 @@ func _knock_out() -> void:
 
 
 func _wake_at_camp() -> void:
+	if boat:
+		boat.cast_adrift() # knocked out aboard: it drifts back to its mooring
 	global_position = respawn_point
 	reset_physics_interpolation() # a jump, not a move: don't slide there
 	health = max_health
@@ -1085,6 +1095,8 @@ func weapons_drawn() -> bool:
 ## Switches between combat stance (weapons drawn, guarded idle and walk) and normal stance. With
 ## `animate`, standing still, he plays weapon_draw (reversed to sheathe); walking cancels it.
 func set_combat_stance(on: bool, animate: bool = true) -> void:
+	if on and boat:
+		return # no fighting stance in a rowboat
 	if on == combat_stance:
 		return
 	if on and equipment.get_item(ItemData.Slot.PRIMARY) == null:
@@ -1179,6 +1191,16 @@ func _physics_process(delta: float) -> void:
 		_refresh_held()
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
 	_update_potions(delta)
+	if boat:
+		_sprinting = false
+		_knock = Vector2.ZERO
+		global_position = boat.row(input, delta)
+		velocity = Vector2.ZERO
+		if input != Vector2.ZERO:
+			facing = facing_from(input)
+		_follow_camera(delta)
+		_update_animation(false, delta)
+		return
 	if Input.is_action_just_pressed(&"dash") and not fishing_lock:
 		dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 	if combat_stance and face_mouse_on_guard and not _attack and not is_dashing() and _reacting <= 0.0:
@@ -1422,6 +1444,8 @@ func _update_sprint_state(moving: bool, delta: float) -> void:
 ## A quick burst toward `direction` (zero: where he faces). Costs stamina; not while swinging, knocked
 ## out or cooling down. True if he dashed.
 func dash(direction: Vector2 = Vector2.ZERO) -> bool:
+	if boat:
+		return false
 	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or stamina < dash_stamina_cost \
 			or _guard_broken > 0.0:
 		return false

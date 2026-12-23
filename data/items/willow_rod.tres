@@ -8,7 +8,7 @@
 script = ExtResource("3_e5rgp")
 id = &"willow_rod"
 display_name = "Willow Rod"
-description = "A springy willow rod with linen line and a bent hook. Reaches the shallows and the middle of a pond."
+description = "A springy willow pole with linen line on a wooden winder and a bent hook. Reaches the shallows and the middle waters (deep water from the boat)."
 icon = ExtResource("2_0pgar")
 kind = 1
 tool = &"rod"

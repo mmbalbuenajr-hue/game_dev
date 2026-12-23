@@ -168,6 +168,8 @@ func _draw_ring(c: FishingController) -> void:
 	_draw_node.draw_rect(Rect2(bar.position, Vector2(roundf(36.0 * enc.tension), 3)), tcol)
 	_draw_node.draw_rect(Rect2(bar.end.x - 1, bar.position.y - 1, 1, 5), RED) # where it snaps
 	_text("%d%%" % roundi(enc.progress * 100.0), centre + Vector2(0, 32), GOLD)
+	if enc.time < 4.0 and enc.successes + enc.misses == 0:
+		_text("CLICK ON THE MARK", centre + Vector2(0, 42), Color(0.95, 0.92, 0.85, 0.9)) # first reel only
 	# perfect streak: gold pips to the right
 	for i in mini(enc.streak, 5):
 		_draw_node.draw_rect(Rect2(centre + Vector2(22, 8 - i * 4), Vector2(2, 2)), GOLD)

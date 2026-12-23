@@ -5,17 +5,22 @@ for rare and legendary fish. The core is the **Timing-Based Reeling minigame**: 
 hooked a needle runs round a ring by the float, and you click (LMB) when it is in the marked zone,
 in its gold middle for a Perfect.
 
-Code: `game/fishing/`. HUD hint: `game/ui/fishing_hud.gd`, debug panel: `game/ui/fishing_debug_panel.gd`.
+Code: `game/fishing/` (the rowboat: `boat.gd`). Catch banner: `game/ui/fishing_hud.gd`, debug panel: `game/ui/fishing_debug_panel.gd`.
 Data: `data/fishing/` (all Resources, editable in the Inspector; the build only makes missing files,
 so your edits are kept). Tables that seed it: `tools/fishing_data_builder.gd`.
 
 ## Waters and depth
 
-* **Ponds** (7, unchanged) are the beginner water: mostly shallow, some medium, almost no deep.
+* **Ponds** (7, unchanged) are the beginner water: shallow by the banks and a middle band to their
+  centre, but no deep water (the pond area's `medium_max` is 99; their pike, eels and catfish live in
+  the middle band).
 * **Duskmere Lake** (east of the camp, ~3.6x a pond's area) has a wide shallow rim, a medium ring and
   a deep middle, irregular bays, a spit of land reaching in from the north, and six reed-free fishing
   spots round its bank (`LAKE`, `LAKE_LANDINGS` in `tools/build_prototype_scenes.gd`). Lily pads keep
   to the shallows. It uses the pond tiles, decor and shader, and is named on the minimap.
+* **Deep water needs the boat.** From the bank a cast into DEEP water is refused (the aim mark says
+  NEED A BOAT, a cast there: TOO DEEP - TAKE THE BOAT). A rowboat is moored off the lake's west fishing
+  spot, toward the camp (`BOAT_LANDING` / `BOAT_OFFSHORE` in the build script; see The boat).
 * `FishingWaters` (node `Waters` in `test_map.tscn`, group `fishing_waters`) reads the Water layer at
   start: connected bodies of water, each tile's distance from the bank (in tiles), and each body's
   `WaterAreaData` (from its marker's `water_area` meta). Depth band = distance vs the area's
@@ -39,24 +44,46 @@ so your edits are kept). Tables that seed it: `tools/fishing_data_builder.gd`.
   monsters and critters in view (every frame). Mirrored about their feet, tinted and see-through,
   with a small shimmer (`water_reflection.gdshader`).
 
+## The boat
+
+`Boat` (`game/fishing/boat.gd`, node `Entities/Boat` in `test_map.tscn`; groups `boat`,
+`item_use_handler`, map icon `boat`): a top-down rowboat in 8 headings with two oar strokes
+(`assets/art/fishing/boat.png`, and `boat_front.png`, its near half, drawn over him so he stands in
+it; both from `tools/make_fishing_art.py`).
+
+* **F beside it** (within `board_reach`) boards it: "F  BOARD" shows under the hull when he's close.
+* **WASD rows it** (`speed` 52 px/s, it glides to a stop): only over water. Every hull point
+  (`HULL`, turned to the heading) must be on water for a step (whole, else along one axis), so it
+  slides along the bank and can't be beached. The oars swap stroke while it moves, with ripples at
+  the blades and a soft splash. Aboard there is no sprint, dash, combat stance or tool use; he can
+  fish (deep water too) and drink potions. `Player.boat` / `in_boat()`; `Boat.row(input, delta)`
+  moves the hull and returns where his feet go.
+* **F again** takes him ashore on the nearest dry, open spot within `land_reach` ("F  GO ASHORE"
+  shows when there is one and no line is out); out in the middle: NO PLACE TO LAND.
+* Knocked out aboard, he wakes at camp and the boat drifts back to its mooring (`cast_adrift()`).
+* The hull is reflected on the water; he isn't while standing in it. The minimap shows it.
+
 ## The sequence
 
 1. Select a fishing rod (Willow Rod: hotbar slot 9). Normal stance only (R puts the sword away).
 2. Aim with the mouse: a dotted line and a mark show where the float would land, gold with the depth
    (SHALLOW / MEDIUM / DEEP) on reachable open water, red with the reason otherwise (NOT WATER, OUT OF
-   REACH, TOO CLOSE, SOMETHING'S IN THE WAY: trees and rocks block the line of sight).
+   REACH, TOO CLOSE, NEED A BOAT for deep water from the bank, SOMETHING'S IN THE WAY: trees and rocks
+   block the line of sight).
 3. Hold LMB: the cast charges (the mark sweeps out to the rod's `max_cast` and back; a power bar at
    his feet). Release to cast: the float flies in an arc on its line. From here he is planted
    (`Player.fishing_lock`).
 4. The float lands and bobs. After a random wait (area `bite_wait` x bait `wait_multiplier`) a fish's
    shadow swims up, nibbles 1-3 times (small dips, tiny rings, a "plip"), then pulls the float under
-   (splash, a bloop, the camera nudges). The nibbles are random, so the bite can't be timed exactly.
+   (splash, a bloop, the camera nudges, a gold "!" over the float). The nibbles are random, so the
+   bite can't be timed exactly. No panel is shown while waiting, so nothing covers the float.
 5. LMB within the hook's `reaction_window` sets the hook (too slow: TOO SLOW..., the float waits again;
    LMB before the bite reels the float in). A worm from the bag is used up.
 6. The reeling minigame (below). Landed: the fish swings out to him, is held up, a banner shows its
    name, rarity and weight, and it goes into the bag (or drops at his feet if the bag is full).
 
-Esc cancels at any point (the fishing HUD is an `esc_closes` panel); taking damage, being knocked
+Esc cancels at any point (the fishing HUD is an `esc_closes` panel, kept "visible" while a line is out
+but drawing nothing but the catch banner); taking damage, being knocked
 out, entering combat stance or putting the rod away interrupts it.
 
 ## The reeling minigame (FishingEncounter)
@@ -97,7 +124,8 @@ fps); a click is judged where the needle was drawn (the time since the last step
 ## Feedback
 
 * PERFECT! / GOOD! / MISS! pop up over the ring (PERFECT! x3 for a streak); LINE TENSION HIGH!,
-  LINE SNAPPING!, IT'S SLIPPING!, the warnings, and phase callouts (IT DIVES DEEP!); CAUGHT! on the HUD.
+  LINE SNAPPING!, IT'S SLIPPING!, the warnings, and phase callouts (IT DIVES DEEP!); CLICK ON THE MARK
+  under the ring until the first reel; CAUGHT! on the HUD.
 * He pulls the rod back on every good reel (the rod snaps up), staggers on a miss
   (block_hit_light), and holds a braced stance (combat_idle) between; the rod bows with tension and
   more while the fish struggles; the line sags when slack and trembles when tight.
@@ -112,7 +140,7 @@ fps); a click is judged where the needle was drawn (the time since the last step
 
 Rarer fish keep to deeper water: the shallows hold only common and uncommon fish, the middle mostly
 those with the odd rare one, and the deep is where the rare, epic and legendary fish are (Duskmere's
-deep middle; the ponds have almost none).
+deep middle, fished from the boat; the ponds have no deep water).
 
 | Fish | Rarity | Where | Its rhythm |
 |---|---|---|---|
@@ -137,7 +165,7 @@ relics, ingredients and quest items can be added as catches with their own rhyth
 
 | | Willow Rod (start, hotbar 9) | Ironwood Rod (bag) |
 |---|---|---|
-| Cast | 24-92 px: shallows and middle | 24-150 px: reaches deep water |
+| Cast | 24-92 px | 24-150 px |
 | Catch progress / zone size | x1.0 / x1.0 | x1.2 / x1.15 |
 | Line | Linen: strength 1.0, recovery 0.03/s, misses in full, 1.2 s warning | Braided silk: 1.4, 0.04/s, misses −25%, 1.8 s |
 | Hook | Bent: 0.65 s to strike | Barbed: 0.85 s, escape resistance 35% |
@@ -145,6 +173,12 @@ relics, ingredients and quest items can be added as catches with their own rhyth
 Bait (`BaitData` on an item): the Earthworm (dug from rain-soaked mud) cuts the wait by 40%, draws
 carp, tench and catfish, and nudges rare and epic fish up. No bait: slower, and rare+ fish come half
 as often. Rods carry their line and hook (`FishingRodData.line` / `.hook`).
+
+The look is medieval (`FishingRodView`, in code, so it fits every outfit): a wooden pole with a
+leather-wrapped butt, twine (willow) or iron (ironwood) bindings along the shaft (`binding_color`),
+a pale tip with the line knotted on, and a wooden line winder across the grip instead of a reel. The
+float is a goose quill standing in a twine-bound cork (`bobber.png`, 5x9; `bobber_low.png` when it
+dips, from `tools/make_fishing_art.py`); the rod icons match (`tools/make_item_icons.py`).
 
 ## Balance
 
@@ -175,7 +209,8 @@ are in the bag, and the rod's modifiers.
 No new PixelLab clips yet (a dressed 8-direction clip costs ~170 generations with the knight's
 three items; 113 were left this cycle). Fishing reuses his clips: the axe swing's wind-up (held) to
 charge, its forward swing to cast, its first frames backwards to strike and to lift a fish out, the
-braced combat stance to fight, hit_react when the line snaps, idle to wait. The rod is drawn in code
+braced combat stance to fight, hit_react when the line snaps, idle to wait (in the boat too: he
+stands in it, the near gunwale over his legs). The rod is drawn in code
 (it bends with tension and points where he aims), so it works with every outfit. Dedicated cast /
 reel / land clips can replace these later (`FishingController._pose`).
 

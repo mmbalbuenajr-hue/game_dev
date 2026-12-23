@@ -30,7 +30,7 @@ func _ready() -> void:
 	_dot = ImageTexture.create_from_image(img)
 	_bobber = Sprite2D.new()
 	_bobber.texture = BOBBER
-	_bobber.offset = Vector2(0, -3)
+	_bobber.offset = Vector2(0, -4) # its waterline (the twine band) sits on the water
 	_bobber.visible = false
 	add_child(_bobber)
 	_held = Sprite2D.new()

@@ -232,12 +232,15 @@ func _update_movers(view: Rect2) -> void:
 	candidates.append_array(get_tree().get_nodes_in_group(&"player"))
 	candidates.append_array(get_tree().get_nodes_in_group(&"monster"))
 	candidates.append_array(get_tree().get_nodes_in_group(&"critter"))
+	candidates.append_array(get_tree().get_nodes_in_group(&"boat"))
 	for n in candidates:
 		var m := n as Node2D
 		if m == null or not m.is_visible_in_tree() or m.global_position.distance_to(near) > mover_radius:
 			continue
 		if m.is_in_group(&"critter") and m.get_parent() and m.get_parent().is_in_group(&"pond_life"):
 			continue # fish swim under the surface: no reflection
+		if m.has_method(&"in_boat") and bool(m.call(&"in_boat")):
+			continue # standing in the boat: its hull reflects instead
 		var shift := Vector2.ZERO
 		if m.has_method(&"drawn_position"):
 			shift = (m.call(&"drawn_position") as Vector2) - m.global_position

@@ -170,12 +170,16 @@ func _make_depth_map(w: int, h: int) -> void:
 		mat.set_shader_parameter(&"depth_size", Vector2(_rect.size) * 16.0)
 
 
+const MIDDLE_RAMP := 2.5
+
 ## How dark the water is drawn at that many tiles from the bank (0 bank .. 1 deep).
 static func depth_shade(tiles: float, area: WaterAreaData) -> float:
 	if tiles <= area.shallow_max:
 		return tiles / maxf(area.shallow_max, 0.1) / 3.0
 	if tiles <= area.medium_max:
-		return 1.0 / 3.0 + (tiles - area.shallow_max) / maxf(area.medium_max - area.shallow_max, 0.1) / 3.0
+		# the middle colour is reached at most MIDDLE_RAMP tiles past the shallows (a pond has no deep)
+		var ramp := maxf(minf(area.medium_max - area.shallow_max, MIDDLE_RAMP), 0.1)
+		return 1.0 / 3.0 + minf((tiles - area.shallow_max) / ramp, 1.0) / 3.0
 	return 2.0 / 3.0 + minf((tiles - area.medium_max) / 3.0, 1.0) / 3.0
 
 

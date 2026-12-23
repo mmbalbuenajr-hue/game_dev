@@ -113,13 +113,13 @@ const RODS := [
 	["willow_rod", "Willow Rod", "linen_line", "bent_hook",
 		{"min_cast": 24.0, "max_cast": 92.0, "charge_time": 1.1, "progress_multiplier": 1.0, "zone_size_multiplier": 1.0,
 		"flexibility": 1.0, "length": 21.0, "wood_color": Color("92784b"), "wood_light": Color("b8a070"),
-		"grip_color": Color("614030")},
-		"A springy willow rod with linen line and a bent hook. Reaches the shallows and the middle of a pond."],
+		"grip_color": Color("614030"), "binding_color": Color("573928")},
+		"A springy willow pole with linen line on a wooden winder and a bent hook. Reaches the shallows and the middle waters (deep water from the boat)."],
 	["ironwood_rod", "Ironwood Rod", "braided_silk_line", "barbed_hook",
 		{"min_cast": 24.0, "max_cast": 150.0, "charge_time": 1.25, "progress_multiplier": 1.2,
 		"zone_size_multiplier": 1.15, "flexibility": 1.35, "length": 25.0, "wood_color": Color("4d311f"),
-		"wood_light": Color("824b39"), "grip_color": Color("2c2416")},
-		"Dark ironwood, silk line and a barbed hook. Casts far enough to reach deep water, reels harder and widens the marks."],
+		"wood_light": Color("824b39"), "grip_color": Color("2c2416"), "binding_color": Color("8b878e")},
+		"Dark ironwood bound with iron, silk line and a barbed hook. Casts far, reels harder and widens the marks."],
 ]
 const BAITS := [
 	["earthworm", "Earthworm", {"wait_multiplier": 0.6},
@@ -129,10 +129,12 @@ const BAITS := [
 
 ## Areas: [id, name, kind, shallow_max, medium_max, bite_wait, {depth: [[fish, weight]...], population, regrow}]
 const AREAS := [
-	["pond", "Forest Pond", 0, 2.0, 4.0, Vector2(4.0, 9.0), {
+	# Ponds have no deep water (deep water is fished from a boat, and the boat is on the lake): the middle
+	# band runs to the pond's centre and holds the pond's pike, eels and catfish.
+	["pond", "Forest Pond", 0, 2.0, 99.0, Vector2(4.0, 9.0), {
 		"shallow": [[["mud_carp", 50], ["reed_perch", 35], ["silver_roach", 15]], 14, 7],
-		"medium": [[["silver_roach", 30], ["reed_perch", 20], ["spotted_tench", 25], ["bog_pike", 15],
-			["gloomfin_eel", 3]], 10, 5],
+		"medium": [[["silver_roach", 30], ["reed_perch", 20], ["spotted_tench", 25], ["bog_pike", 18],
+			["gloomfin_eel", 5], ["barbed_catfish", 4]], 12, 6],
 		"deep": [[["bog_pike", 40], ["gloomfin_eel", 30], ["barbed_catfish", 30]], 4, 2],
 	}],
 	["lake", "Duskmere Lake", 1, 2.0, 4.5, Vector2(5.0, 11.0), {

@@ -6,7 +6,7 @@ extends Control
 ## slate (group "world_water"). Icons for the camp (tent, bonfire, well) and an arrow for the player;
 ## the area's name underneath (a pond's name on its shore, group "pond").
 ## The world is found through groups: "world_ground" (TileMapLayer), "player", "map_icon"
-## (meta map_icon = tent / fire / well), "farm_land". The button in its corner (or M) opens the
+## (meta map_icon = tent / fire / well / bench / boat), "farm_land". The button in its corner (or M) opens the
 ## full WorldMap, which draws the same explored picture. Group: minimap.
 
 const TILE := 16
@@ -370,6 +370,10 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 		"well":
 			ci.draw_rect(Rect2(at + Vector2(-3, -4), Vector2(6, 5)), Color(0, 0, 0, 0.75))
 			ci.draw_rect(Rect2(at + Vector2(-2, -3), Vector2(4, 3)), Color("6f9cc8"))
+		"boat": # the rowboat: a small brown hull
+			ci.draw_rect(Rect2(at + Vector2(-4, -2), Vector2(9, 4)), Color(0, 0, 0, 0.75))
+			ci.draw_rect(Rect2(at + Vector2(-3, -1), Vector2(7, 2)), Color("8a5a36"))
+			ci.draw_rect(Rect2(at + Vector2(4, -1), Vector2(1, 1)), Color("8a5a36"))
 		"bench": # the workbench: a plank on two legs
 			ci.draw_rect(Rect2(at + Vector2(-4, -3), Vector2(9, 6)), Color(0, 0, 0, 0.75))
 			ci.draw_rect(Rect2(at + Vector2(-3, -2), Vector2(7, 2)), Color("b08a5a"))

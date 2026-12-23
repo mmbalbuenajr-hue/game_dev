@@ -1,12 +1,9 @@
 class_name FishingRodView
 extends Node2D
-## Draws the fishing rod in his hands and the line from its tip, pixel by pixel so it stays crisp at
+## Draws the fishing rod (a medieval pole) in his hands and the line from its tip, pixel by pixel so it stays crisp at
 ## any angle and can bow under tension (FishingController.rod_points). Two of them on the Player: one
 ## in BehindBody (the rod while his right hand is on the far side) and one over the body (the rod
 ## otherwise, and always the line).
-
-const METAL := Color("8b878e")
-const METAL_LIGHT := Color("b0abb3")
 
 var controller: FishingController
 var front: bool = true
@@ -36,6 +33,9 @@ func _local(player_local: Vector2) -> Vector2:
 	return to_local(controller.player.to_global(player_local))
 
 
+## A medieval pole: a leather-wrapped butt (grip colour with dark wraps), the shaft in the rod's
+## wood with a lit edge and twine (or iron) bindings every few pixels, a pale tip with the line tied
+## on, and a wooden line winder (a peg wound with line) across the grip.
 func _draw_rod(c: FishingController) -> void:
 	var r := c.rod()
 	var pts := c.rod_points()
@@ -44,11 +44,9 @@ func _draw_rod(c: FishingController) -> void:
 	var mid := _local(pts[2])
 	var tip := _local(pts[3])
 	var drawn := {}
-	# grip: butt to hand
 	var steps := int(butt.distance_to(hand) * 1.5) + 1
 	for i in steps + 1:
-		_px(drawn, butt.lerp(hand, float(i) / steps), r.grip_color)
-	# shaft: a bowed curve from the hand to the tip
+		_px(drawn, butt.lerp(hand, float(i) / steps), r.grip_color.darkened(0.35) if i % 2 == 0 else r.grip_color)
 	var length := hand.distance_to(mid) + mid.distance_to(tip)
 	steps = int(length * 1.6) + 2
 	var count := 0
@@ -56,20 +54,21 @@ func _draw_rod(c: FishingController) -> void:
 		var s := float(i) / steps
 		var p := hand.lerp(mid, s).lerp(mid.lerp(tip, s), s)
 		var col := r.wood_color
-		if s > 0.82:
+		if s > 0.86:
 			col = r.wood_light # the thin, pale tip
+		elif count > 2 and count % 6 == 0:
+			col = r.binding_color # a binding
 		elif count % 3 == 1:
 			col = r.wood_light
 		if _px(drawn, p, col):
 			count += 1
-	# the reel, just above the hand, its handle turning while he reels
+	_px(drawn, tip + (tip - mid).normalized(), Color("b0abb3")) # the line's knot at the tip
+	# the line winder: a short wooden peg across the grip, wound with line
 	var along := (mid - hand).normalized()
-	var reel := (hand + along * 2.0).round()
-	draw_rect(Rect2(reel + Vector2(-1, 0), Vector2(2, 2)), METAL)
-	draw_rect(Rect2(reel + Vector2(-1, 0), Vector2(1, 1)), METAL_LIGHT)
-	var turn := Time.get_ticks_msec() / 1000.0 * (14.0 if c.is_fighting() and Input.is_action_pressed(&"attack") else 0.0)
-	var knob := (reel + Vector2(0, 1) + Vector2.from_angle(turn) * 2.0).round()
-	draw_rect(Rect2(knob, Vector2(1, 1)), METAL_LIGHT)
+	var across := along.orthogonal()
+	var winder := hand + along * 1.5
+	for k in [-2.0, -1.0, 1.0, 2.0]:
+		_px(drawn, winder + across * k, r.wood_light if absf(k) > 1.5 else Color("b0abb3"))
 
 
 ## Draws one pixel (once). True if it was new.

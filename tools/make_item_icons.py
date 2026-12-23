@@ -900,37 +900,43 @@ def old_mossback() -> Image.Image:
                      accent="5a7040")
 
 
-def fishing_rod(wood: str, wood_l: str, grip: str) -> Image.Image:
-    """A rod lying corner to corner: cork grip at the bottom left, a reel above it, the tip at the top
-    right with the line hanging from it to a hook."""
+def fishing_rod(wood: str, wood_l: str, grip: str, binding: str) -> Image.Image:
+    """A medieval fishing pole lying corner to corner: a leather-wrapped butt with a wooden line
+    winder, twine (or iron) bindings along the shaft, and the line hanging from the tip to a quill
+    float."""
     img, d = canvas()
     px = img.load()
     pts = [(2 + i, 14 - i) for i in range(12)]
     for i, (x, y) in enumerate(pts):
         px[x, y] = c(grip) if i < 3 else c(wood)
         if 3 <= i < 10:
-            px[x, y - 1] = c(wood_l) if i % 3 else c(wood)
-    px[5, 13] = c("8b878e")  # the reel
-    px[6, 13] = c("b0abb3")
-    px[5, 12] = c("79747a")
-    for y in range(3, 11):  # the line hanging from the tip
+            px[x, y - 1] = c(wood_l) if i % 2 else c(wood)
+        if i in (5, 8, 11):
+            px[x, y] = c(binding)  # bindings
+    for x, y in ((4, 13), (2, 12)):  # leather wraps on the butt
+        px[x, y] = c("3a2516")
+    px[3, 11] = c(wood_l)  # the line winder: a peg across the grip
+    px[5, 13] = c(wood_l)
+    for y in range(3, 9):  # the line hanging from the tip
         px[14, y] = c("b0abb3")
-    px[13, 11] = c("8b878e")  # the hook
-    px[13, 10] = c("8b878e")
+    px[14, 9] = c("e8e4da")  # the quill float
+    px[14, 10] = c("92784b")
+    px[14, 11] = c("b8a070")
     out = outlined(img)
     op = out.load()
-    for y in range(4, 10):
+    for y in range(4, 9):
         op[14, y] = c("b0abb3")  # keep the line thin (no outline round it)
         op[15, y] = (0, 0, 0, 0)
     return out
 
 
 def willow_rod() -> Image.Image:
-    return fishing_rod("92784b", "b8a070", "614030")
+    return fishing_rod("92784b", "b8a070", "614030", "573928")
 
 
 def ironwood_rod() -> Image.Image:
-    return fishing_rod("4d311f", "824b39", "2c2416")
+    return fishing_rod("4d311f", "824b39", "2c2416", "8b878e")
+
 
 
 ICONS = {

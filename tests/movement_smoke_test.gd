@@ -816,7 +816,8 @@ func _run() -> void:
 	_check(fishing.phase == FishingController.Phase.WAITING and waters.can_float(fishing.bobber_pos),
 		"the float lands on the water and waits")
 	_check(fishing.body == lake and fishing.bait_item != null, "fishing the lake with a worm on the hook")
-	_check((get_first_node_in_group(&"fishing_hud") as Control).visible, "the fishing HUD shows while the line is out")
+	_check((get_first_node_in_group(&"fishing_hud") as Control).visible,
+		"the fishing HUD is up while the line is out (it draws no panel over the float; Esc closes it)")
 	# a bite: nibbles first, then the float goes under; too slow and it's gone
 	fishing.debug_force_fish = load("res://data/fishing/fish/reed_perch.tres")
 	fishing.debug_quick_bite = true
@@ -1065,6 +1066,7 @@ func _run() -> void:
 	await physics_frame
 	_check(not fishing.is_active() and fishing.rod_in_hand() == null, "drawing the sword (combat stance) stops fishing; no fishing on guard")
 	player.set_combat_stance(false, false)
+	await _boat_checks(waters, lake, fishing, stand)
 	fishing.debug_force_fish = null
 	fishing.debug_quick_bite = false
 	fishing.aim_point = Vector2.INF
@@ -2164,6 +2166,105 @@ func _pond_checks() -> void:
 	for f in fish:
 		if is_instance_valid(f):
 			f.free()
+
+
+## The rowboat on Duskmere Lake: deep water can only be fished from it; F boards it from the bank,
+## WASD rows it over the water only, no dash or combat stance aboard, F takes him ashore (not out in
+## the middle), and knocked out aboard it drifts back to its mooring.
+func _boat_checks(waters: FishingWaters, lake: int, fishing: FishingController, stand: Vector2) -> void:
+	var boat := get_first_node_in_group(&"boat") as Boat
+	_check(boat != null and waters.body_at(boat.global_position) == lake and boat.fits(boat.global_position),
+		"a rowboat is moored on Duskmere Lake")
+	if boat == null:
+		return
+	var centre := waters.body_marker(lake).global_position
+	var deep := Vector2.INF # a spot out in the deep where the boat floats, with deep water 50 px east
+	for y in range(-48, 49, 8):
+		for x in range(-120, 121, 8):
+			var at := centre + Vector2(x, y)
+			if deep == Vector2.INF and waters.depth_at(at) == WaterAreaData.Depth.DEEP and boat.fits(at) \
+					and waters.depth_at(at + Vector2(50, 0)) == WaterAreaData.Depth.DEEP:
+				deep = at
+	_check(deep != Vector2.INF, "the lake has deep water room for the boat")
+	# from the bank: deep water is out of bounds (a bank spot within the rod's reach of deep water)
+	var deep_from_bank := Vector2.INF
+	var bank := Vector2.INF
+	for y in range(-64, 65, 8):
+		for x in range(-140, 141, 8):
+			var at := centre + Vector2(x, y)
+			if bank != Vector2.INF or not waters.can_float(at) or waters.depth_at(at) != WaterAreaData.Depth.DEEP:
+				continue
+			for k in 16:
+				var dir := Vector2.from_angle(k * TAU / 16.0)
+				var r := 0.0
+				while waters.can_float(at + dir * r) and r < 120.0:
+					r += 2.0
+				if bank == Vector2.INF and r + 8.0 <= fishing.rod().max_cast - 4.0:
+					bank = at + dir * (r + 8.0)
+					deep_from_bank = at
+	_check(bank != Vector2.INF, "a bank spot within the rod's reach of deep water")
+	if bank != Vector2.INF:
+		player.global_position = bank
+		player.reset_physics_interpolation()
+		await physics_frame
+		_check(fishing.check_cast(deep_from_bank) == "NEED A BOAT",
+			"from the bank a cast into deep water is refused: %s" % fishing.check_cast(deep_from_bank))
+	# board
+	var land := boat.landing_spot()
+	_check(land != Vector2.INF and not waters.can_float(land), "there is dry bank beside the moored boat")
+	player.global_position = land
+	player.reset_physics_interpolation()
+	await physics_frame
+	_check(boat.interact(Vector2.ZERO) and player.in_boat() and boat.is_boarded()
+		and player.global_position.distance_to(boat.global_position + Boat.SEAT) < 0.5, "F beside the boat boards it")
+	# row out
+	var moored := boat.global_position
+	await _hold([&"move_right"], 1.2)
+	for i in 20:
+		await physics_frame
+	_check(boat.global_position.distance_to(moored) > 30.0 and boat.strokes > 0 and boat.fits(boat.global_position)
+		and player.global_position.distance_to(boat.global_position + Boat.SEAT) < 1.0,
+		"WASD rows the boat out onto the lake (%d px, %d strokes), with him in it" % [roundi(boat.global_position.distance_to(moored)), boat.strokes])
+	await _hold([&"move_left"], 2.5) # back toward the bank and on into it
+	for i in 20:
+		await physics_frame
+	_check(boat.fits(boat.global_position) and waters.can_float(player.global_position),
+		"the boat stays on the water (it can't be rowed onto the bank)")
+	_check(not player.dash(Vector2.RIGHT), "no dashing in the boat")
+	player.set_combat_stance(true, false)
+	_check(not player.combat_stance, "no combat stance in the boat")
+	# out to the deep: a deep cast is fine from the boat
+	boat.global_position = deep
+	boat.reset_physics_interpolation()
+	await physics_frame
+	await physics_frame
+	_check(player.global_position.distance_to(deep + Boat.SEAT) < 1.0, "he goes where the boat goes")
+	_check(fishing.check_cast(deep + Vector2(50, 0)) == "", "from the boat deep water can be fished: '%s'" % fishing.check_cast(deep + Vector2(50, 0)))
+	_check(not boat.interact(Vector2.ZERO) and player.in_boat(), "out in the middle there is no place to land")
+	# back to the mooring and ashore
+	boat.global_position = moored
+	boat.reset_physics_interpolation()
+	await physics_frame
+	await physics_frame
+	_check(boat.interact(Vector2.ZERO) and not player.in_boat() and not boat.is_boarded()
+		and not waters.can_float(player.global_position), "F by the bank takes him ashore")
+	# knocked out aboard: it drifts home
+	boat.interact(Vector2.ZERO)
+	boat.global_position = deep
+	boat.reset_physics_interpolation()
+	await physics_frame
+	player._knock_out()
+	var waited := 0.0
+	while player.is_knocked_out() and waited < player.knockout_time + 1.0:
+		await physics_frame
+		waited += 1.0 / 60.0
+	await physics_frame
+	_check(not player.in_boat() and boat.global_position.distance_to(boat.home) < 0.5 and not boat.is_boarded(),
+		"knocked out aboard, he wakes at camp and the boat drifts back to its mooring")
+	player.global_position = stand
+	player.snap_camera()
+	player.reset_physics_interpolation()
+	await physics_frame
 
 
 func _critter_counts() -> Dictionary:

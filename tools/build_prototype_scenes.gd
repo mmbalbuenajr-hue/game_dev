@@ -140,6 +140,9 @@ const LAKE_SEED := 9137
 ## Fishing spots: shore cells (bearing in degrees from the lake's centre) kept free of reeds and
 ## shore plants, so he can stand at the water and cast.
 const LAKE_LANDINGS := [0.0, 55.0, 130.0, 200.0, 250.0, 305.0]
+## The rowboat's mooring: off the fishing spot at this bearing (the camp side), this many tiles out.
+const BOAT_LANDING := 200.0
+const BOAT_OFFSHORE := 1.9
 const POND_AREA := "res://data/fishing/areas/pond.tres"
 const LAKE_AREA := "res://data/fishing/areas/lake.tres"
 const WATER := 2 # terrain id of the water in the pond tileset's terrain set (dirt is DIRT)
@@ -1539,6 +1542,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_build_tall_grass(root)
 	_clear_camp(entities)
 	_chunk_entities(entities, root)
+	_build_boat(entities, root)
 
 	var player := (load("res://game/player/player.tscn") as PackedScene).instantiate() as Node2D
 	player.position = Vector2(spawn * T)
@@ -1974,6 +1978,23 @@ func _lake_landing(at: Vector2) -> bool:
 		if absf(angle_difference(deg_to_rad(bearing), deg_to_rad(b))) < deg_to_rad(7.0):
 			return true
 	return false
+
+
+## The rowboat (game/fishing/boat.gd): moored about BOAT_OFFSHORE tiles out from the lake's fishing
+## spot at BOAT_LANDING (toward the camp), its bow pointing into the lake. Deep water is fished from it.
+## Directly in Entities (it moves, so it isn't put in a chunk).
+func _build_boat(entities: Node2D, root: Node) -> void:
+	var c: Vector2 = LAKE["center"]
+	var dir := Vector2.RIGHT.rotated(deg_to_rad(BOAT_LANDING))
+	var r := 0.0
+	while _lake_value(c + dir * r) < 1.0 and r < 40.0:
+		r += 0.1 # out to the waterline
+	var boat := Node2D.new()
+	boat.name = "Boat"
+	boat.set_script(load("res://game/fishing/boat.gd"))
+	boat.position = ((c + dir * (r - BOAT_OFFSHORE)) * T).round()
+	boat.set("heading", posmod(roundi((-dir).angle() / (PI / 4.0)), 8))
+	_add(entities, boat, root)
 
 
 ## Fishing waters: reads the Water layer at run time for depths, areas and fish stock (FishingWaters).

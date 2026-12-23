@@ -20,10 +20,8 @@ regrow_per_day = 2
 
 [sub_resource type="Resource" id="Resource_jtacf"]
 script = ExtResource("5_kvgrl")
-fish = Array[ExtResource("1_ecv0j")]([ExtResource("6_ren08"), ExtResource("7_1muhb"), ExtResource("8_hbl11"), ExtResource("2_qtdnc"), ExtResource("3_7yf1t")])
-weights = PackedFloat32Array(30, 20, 25, 15, 3)
-population = 10
-regrow_per_day = 5
+fish = Array[ExtResource("1_ecv0j")]([ExtResource("6_ren08"), ExtResource("7_1muhb"), ExtResource("8_hbl11"), ExtResource("2_qtdnc"), ExtResource("3_7yf1t"), ExtResource("4_x4l5w")])
+weights = PackedFloat32Array(30, 20, 25, 18, 5, 4)
 
 [sub_resource type="Resource" id="Resource_fycgx"]
 script = ExtResource("5_kvgrl")
@@ -37,7 +35,7 @@ script = ExtResource("9_htw22")
 id = &"pond"
 display_name = "Forest Pond"
 shallow_max = 2.0
-medium_max = 4.0
+medium_max = 99.0
 shallow = SubResource("Resource_fycgx")
 medium = SubResource("Resource_jtacf")
 deep = SubResource("Resource_i8dvy")

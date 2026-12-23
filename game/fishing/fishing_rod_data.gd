@@ -1,6 +1,6 @@
 class_name FishingRodData
 extends Resource
-## A fishing rod (data/fishing/rods/, carried by a rod item's ItemData.fishing_rod): cast range, how
+## A fishing rod, a medieval pole with a line winder at the grip (data/fishing/rods/, carried by a rod item's ItemData.fishing_rod): cast range, how
 ## much each reel brings in, how wide the timing zones are, and the line and hook it comes with.
 
 @export var id: StringName
@@ -25,3 +25,5 @@ extends Resource
 @export var wood_color: Color = Color("824b39")
 @export var wood_light: Color = Color("a07368")
 @export var grip_color: Color = Color("3a2516")
+## Twine (or iron) bindings along the pole, and the wooden line winder at the grip.
+@export var binding_color: Color = Color("573928")

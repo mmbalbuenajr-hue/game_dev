@@ -8,7 +8,7 @@
 script = ExtResource("3_8f10m")
 id = &"ironwood_rod"
 display_name = "Ironwood Rod"
-description = "Dark ironwood, silk line and a barbed hook. Casts far enough to reach deep water."
+description = "Dark ironwood bound with iron, silk line and a barbed hook. Casts far, reels harder and widens the marks."
 icon = ExtResource("2_i567j")
 kind = 1
 tool = &"rod"
