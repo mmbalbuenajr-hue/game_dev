@@ -10,13 +10,14 @@ extends Node2D
 ## warm light shines from it and smoke rises from the chimney. When he is near, a label shows what F
 ## does, what it holds and a bar for the charcoal being made. Signal charcoal_made(ready).
 ##
-## Art: assets/art/crafting/charcoal_kiln.png (tools/make_kiln_art.py): 4 frames of 40x52 (cold,
-## then 3 burning), base point (20, 48); the build adds the Sprite, Body, HitArea, Light and Smoke.
+## Art: assets/art/crafting/charcoal_kiln.png (a PixelLab tower kiln, frames by tools/make_kiln_art.py):
+## 4 frames of 37x64 (cold, then 3 burning), base point (19, 61); the build adds the Sprite, Body,
+## HitArea, Light and Smoke. Clicking it (group clickable, click_at) does what F does.
 
 signal charcoal_made(ready: int)
 
 const FONT := preload("res://assets/fonts/silkscreen.woff2")
-const FRAME := Vector2i(40, 52)
+const FRAME := Vector2i(37, 64)
 
 @export var logs_per_charcoal: int = 2
 @export var log_capacity: int = 12
@@ -44,6 +45,7 @@ var _charcoal_item: ItemData
 func _ready() -> void:
 	add_to_group(&"charcoal_kiln")
 	add_to_group(&"item_use_handler")
+	add_to_group(&"clickable")
 	add_to_group(&"map_icon")
 	set_meta(&"map_icon", "kiln")
 	_hint = WorldHint.attach(self, _draw_hint) # its own layer: not darkened at night
@@ -125,6 +127,18 @@ func interact(_at: Vector2) -> bool:
 	return true
 
 
+## A left click on the kiln (the player asks group clickable before swinging): F's job, from closer.
+func click_at(world: Vector2) -> bool:
+	if not Rect2(global_position + Vector2(-16, -60), Vector2(32, 62)).has_point(world):
+		return false
+	var p := _find_player()
+	if p and p.global_position.distance_to(global_position) > reach:
+		_say("TOO FAR")
+		return true
+	interact(world)
+	return true
+
+
 func handle_item_use(_slot: int, _at: Vector2) -> StringName:
 	return &""
 
@@ -194,7 +208,7 @@ func _label(text: String, y: float, colour: Color) -> void:
 func _draw_hint() -> void:
 	if not _near and _flash_left <= 0.0:
 		return
-	var y := -58.0
+	var y := -70.0
 	if _near:
 		_label("LOGS %d/%d   CHARCOAL %d" % [logs, log_capacity, charcoal], y, Color("b0abb3"))
 		if is_burning():

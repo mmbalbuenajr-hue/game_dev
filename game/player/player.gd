@@ -278,7 +278,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_combat_stance(not combat_stance)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"attack"):
-		if (combat_input(&"light") if combat_stance and weapon_class() else use_held_item()):
+		if event is InputEventMouseButton and click_world(get_global_mouse_position()):
+			get_viewport().set_input_as_handled() # clicked the bonfire / kiln: no swing
+		elif (combat_input(&"light") if combat_stance and weapon_class() else use_held_item()):
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"attack_heavy"):
 		if combat_input(&"heavy"):
@@ -289,6 +291,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"interact"):
 		if not _using and not fishing_lock and interact_ahead():
 			get_viewport().set_input_as_handled()
+
+
+## A left click on something in the world that answers clicks (group clickable, `click_at(world)`:
+## the bonfire opens its fuel panel, the kiln does what F does). True when one took the click.
+func click_world(at: Vector2) -> bool:
+	if _knocked_out > 0.0 or fishing_lock or _using or _attack:
+		return false
+	for node: Node in get_tree().get_nodes_in_group(&"clickable"):
+		if node.has_method(&"click_at") and bool(node.call(&"click_at", at)):
+			return true
+	return false
 
 
 ## Uses the selected item, facing `toward` (a world position; default the mouse): a tool plays its

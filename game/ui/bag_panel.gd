@@ -90,6 +90,14 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+## Dragging a bag slot (to the bonfire's panel, FirePanel).
+func _get_drag_data(at: Vector2) -> Variant:
+	var i := slot_at(at)
+	if i < 0 or _player == null:
+		return null
+	return Hotbar.drag_slot(self, _player.inventory, index_of(i))
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT and _hover != -1:
 		_hover = -1

@@ -1947,6 +1947,37 @@ func _potion_checks(away: Vector2) -> void:
 	player.stamina = player.max_stamina
 
 
+## A left-button drag with real mouse events (press, moves, release), in window pixels.
+func _mouse_drag(from: Vector2, to: Vector2) -> void:
+	var b := InputEventMouseButton.new()
+	b.button_index = MOUSE_BUTTON_LEFT
+	b.pressed = true
+	b.button_mask = MOUSE_BUTTON_MASK_LEFT
+	b.position = from
+	b.global_position = from
+	root.push_input(b)
+	await process_frame
+	var last := from
+	for k in 12:
+		var at := from.lerp(to, (k + 1) / 12.0)
+		var m := InputEventMouseMotion.new()
+		m.position = at
+		m.global_position = at
+		m.relative = at - last
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		root.push_input(m)
+		last = at
+		await process_frame
+	var r := InputEventMouseButton.new()
+	r.button_index = MOUSE_BUTTON_LEFT
+	r.pressed = false
+	r.position = to
+	r.global_position = to
+	root.push_input(r)
+	await process_frame
+	await process_frame
+
+
 ## The charcoal kiln turns logs into charcoal; charcoal fuels the bonfire (6 at most), which burns it
 ## very slowly and goes out without it (and then is no rest point) until charcoal relights it.
 func _charcoal_checks() -> void:
@@ -1978,13 +2009,14 @@ func _charcoal_checks() -> void:
 	kiln.interact(Vector2.ZERO)
 	_check(kiln.logs == kiln.log_capacity and inv.count_of(logs) == 20 - (kiln.log_capacity - 1),
 		"it holds at most %d logs" % kiln.log_capacity)
-	# the bonfire
-	_check(fire.max_fuel == 6.0 and fire.max_fuel * fire.seconds_per_charcoal >= 3.0 * 480.0,
-		"the bonfire holds 6 charcoal and a full fire burns for days (%.0f game s)" % (fire.max_fuel * fire.seconds_per_charcoal))
-	var was_fuel := fire.fuel
-	fire.burn(fire.fuel * fire.seconds_per_charcoal + 1.0)
+	# the bonfire: six fuel slots, charcoal or logs, logs burn faster
+	_check(fire.fuel_slots == 6 and coal.burn_seconds >= logs.burn_seconds * 2.0 and logs.burn_seconds > 0.0,
+		"the bonfire takes 6 pieces of fuel; logs burn faster than charcoal (%.0f s vs %.0f s)" % [logs.burn_seconds, coal.burn_seconds])
+	var was_fuel: Array[ItemData] = fire.fuel.duplicate()
+	var was_left := fire.burn_left
+	fire.burn(fire.time_left() + 1.0)
 	_check(not fire.is_lit() and not (fire.get_node("Fire") as CanvasItem).visible and not fire.light.visible,
-		"without charcoal the bonfire goes out")
+		"without fuel the bonfire goes out")
 	player.global_position = fire.global_position + Vector2(0, 24)
 	player.reset_physics_interpolation()
 	player.take_damage(5.0)
@@ -1992,17 +2024,74 @@ func _charcoal_checks() -> void:
 	var charges := player.potion_charges(0)
 	await create_timer(0.7).timeout
 	_check(player.potion_charges(0) == charges, "a cold fire refills no flasks")
-	_check(fire.interact(Vector2.ZERO) and fire.is_lit() and is_equal_approx(fire.fuel, 3.0) and inv.count_of(coal) == 0,
-		"F at the fire feeds it his charcoal and it's lit again (fuel %.1f)" % fire.fuel)
+	# its panel: click the fire (or F)
+	var panel := get_first_node_in_group(&"fire_panel") as FirePanel
+	_check(player.click_world(fire.global_position + Vector2(0, -10)) and panel.visible and panel.fire == fire,
+		"clicking the bonfire opens its fuel panel")
+	_check(panel.add_one(coal) and fire.is_lit() and fire.fuel.size() == 1 and inv.count_of(coal) == 2,
+		"+ CHARCOAL puts one on and relights it")
 	await create_timer(0.7).timeout
 	_check(player.potion_charges(0) > charges, "lit again, it refills the flasks")
-	inv.add(coal, 10)
-	fire.interact(Vector2.ZERO)
-	_check(absf(fire.fuel - 6.0) < 0.05 and inv.count_of(coal) == 7, "it takes no more than 6 (%.1f, %d kept)" % [fire.fuel, inv.count_of(coal)])
-	fire.burn(fire.seconds_per_charcoal)
-	_check(absf(fire.fuel - 5.0) < 0.06, "one charcoal burns away every %.0f game s" % fire.seconds_per_charcoal)
+	var log_slot := -1
+	for i in inv.slots.size():
+		if inv.slots[i].item == logs:
+			log_slot = i
+	var hotbar := get_first_node_in_group(&"hotbar") as Hotbar
+	var bag_logs := inv.count_of(logs)
+	_check(log_slot >= 0 and panel._can_drop_data(Vector2.ZERO, {"inventory_slot": log_slot}),
+		"a stack of logs can be dragged onto the panel")
+	panel._drop_data(Vector2.ZERO, {"inventory_slot": log_slot})
+	_check(fire.fuel.size() == 6 and inv.count_of(logs) == bag_logs - 5 and fire.room() == 0,
+		"dropping it fills the free slots (%d in the fire, %d logs kept)" % [fire.fuel.size(), inv.count_of(logs)])
+	_check(not panel._can_drop_data(Vector2.ZERO, {"inventory_slot": log_slot}) and not panel.add_one(coal),
+		"a full fire takes no more")
+	var axe_slot := 0
+	_check(hotbar != null and hotbar.slot_at(hotbar.slot_rect(axe_slot).get_center()) == axe_slot,
+		"hotbar slots can be found under the mouse for dragging")
+	_check(panel.take_back(5) and fire.fuel.size() == 5 and inv.count_of(logs) == bag_logs - 4,
+		"right-click takes a waiting piece back")
+	_check(not panel.take_back(0), "the burning piece can't be taken back")
+	var left := fire.time_left()
+	_check(absf(left - (fire.burn_left + 4.0 * logs.burn_seconds)) < 0.01, "the panel knows when it goes out (%.0f s)" % left)
+	fire.burn(fire.burn_left + 0.5)
+	_check(fire.fuel.size() == 4 and fire.fuel[0] == logs, "when one is spent the next one catches")
+	player.global_position = fire.global_position + Vector2(200, 0)
+	player.reset_physics_interpolation()
+	await process_frame
+	await process_frame
+	_check(not panel.visible, "walking away closes the panel")
+	# a real mouse drag: from a hotbar slot onto the open panel
+	player.global_position = fire.global_position + Vector2(-26, 12)
+	player.reset_physics_interpolation()
+	await physics_frame
+	fire.open_panel()
+	await process_frame
+	var old_item: ItemData = inv.slots[9].item
+	var old_count: int = inv.slots[9].count
+	inv.slots[9].item = null
+	inv.slots[9].count = 0
+	inv.put(9, logs, 5)
+	var room_before := fire.room()
+	var window_was := root.size
+	root.size = Vector2i(1280, 720) # a real window size (headless starts tiny)
+	await process_frame
+	await process_frame
+	var screen := root.get_final_transform() # canvas -> window pixels
+	var from := screen * (hotbar.get_global_transform_with_canvas() * hotbar.slot_rect(9).get_center())
+	var to := screen * (panel.get_global_transform_with_canvas() * panel.slot_rect(4).get_center())
+	await _mouse_drag(from, to)
+	root.size = window_was
+	_check(room_before > 0 and fire.room() == 0 and inv.slots[9].count == 5 - room_before,
+		"dragging logs from the hotbar onto the fire's panel puts them on (%d went in)" % (5 - inv.slots[9].count))
+	inv.slots[9].item = old_item
+	inv.slots[9].count = old_count
+	inv.slot_changed.emit(9)
+	panel.close()
+	# the new kiln and the fire answer clicks; a click elsewhere doesn't
+	_check(not player.click_world(fire.global_position + Vector2(300, 300)), "a click on open ground is not taken")
 	# put things back
 	fire.fuel = was_fuel
+	fire.burn_left = was_left
 	kiln.logs = 0
 	kiln.charcoal = 0
 	inv.take(logs, inv.count_of(logs))

@@ -231,6 +231,9 @@ const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket
 const ITEM_EXTRA := {
 	"wooden_bucket": {"water_capacity": 10, "icon_empty": "wooden_bucket_empty", "grip": Vector2(5, 0)},
 	"carrot_seeds": {"crop": "carrot"},
+	# Bonfire fuel (game seconds one burns): charcoal half a day, logs a third as long.
+	"charcoal": {"burn_seconds": 240.0},
+	"logs": {"burn_seconds": 80.0},
 	# The sickle sweeps a wide arc in front of him (tall grass, game/world/tall_grass.gd).
 	"sickle": {"sweep_reach": 30.0, "sweep_arc": 170.0},
 	# Put away out of combat stance (R): the sword in its scabbard at the hip, the shield on the back.
@@ -1090,7 +1093,7 @@ func _build_monster_spawner() -> Node2D:
 	return spawner
 
 
-## The charcoal kiln (game/crafting/charcoal_kiln.gd): a stone beehive kiln, 4 frames (cold, 3
+## The charcoal kiln (game/crafting/charcoal_kiln.gd): a PixelLab tower kiln, 4 frames (cold, 3
 ## burning) from tools/make_kiln_art.py, a solid round footprint, a warm light from its mouth and
 ## smoke from its chimney (both shown only while it burns).
 func _build_charcoal_kiln() -> Node2D:
@@ -1103,8 +1106,8 @@ func _build_charcoal_kiln() -> Node2D:
 	sprite.texture = load("res://assets/art/crafting/charcoal_kiln.png")
 	sprite.centered = false
 	sprite.region_enabled = true
-	sprite.region_rect = Rect2(0, 0, 40, 52)
-	sprite.offset = Vector2(-20, -48) # base point on the origin
+	sprite.region_rect = Rect2(0, 0, 37, 64)
+	sprite.offset = Vector2(-19, -61) # base point on the origin
 	kiln.add_child(sprite)
 	var body := StaticBody2D.new()
 	body.name = "Body"
@@ -1116,8 +1119,8 @@ func _build_charcoal_kiln() -> Node2D:
 	hit.name = "HitArea"
 	hit.collision_layer = LAYER_INTERACTABLES
 	hit.collision_mask = 0
-	var hit_shape := _rect_shape("Box", Vector2(30, 34))
-	hit_shape.position = Vector2(0, -17)
+	var hit_shape := _rect_shape("Box", Vector2(30, 56))
+	hit_shape.position = Vector2(0, -28)
 	hit.add_child(hit_shape)
 	kiln.add_child(hit)
 	var glow := GradientTexture2D.new()
@@ -1136,7 +1139,7 @@ func _build_charcoal_kiln() -> Node2D:
 	light.texture_scale = 1.4
 	light.color = Color(1.0, 0.55, 0.25)
 	light.energy = 0.5
-	light.position = Vector2(0, -6) # the mouth
+	light.position = Vector2(1, -5) # the mouth
 	light.visible = false
 	kiln.add_child(light)
 	var smoke := CPUParticles2D.new()
@@ -1145,7 +1148,7 @@ func _build_charcoal_kiln() -> Node2D:
 	smoke.emitting = false
 	smoke.amount = 10
 	smoke.lifetime = 4.0
-	smoke.position = Vector2(5, -44) # the chimney top
+	smoke.position = Vector2(0, -59) # the chimney top
 	smoke.direction = Vector2(0.25, -1)
 	smoke.spread = 10.0
 	smoke.gravity = Vector2(4, -3)
@@ -2823,6 +2826,12 @@ func _build_hud() -> CanvasLayer:
 	crafting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	(crafting.get("recipes") as Array).assign(_recipes())
 	layer.add_child(crafting)
+	# The bonfire's fuel panel (click the fire or F beside it), above the hotbar; doesn't pause.
+	var fire_panel := Control.new()
+	fire_panel.name = "FirePanel"
+	fire_panel.theme = theme
+	fire_panel.set_script(load("res://game/ui/fire_panel.gd"))
+	layer.add_child(fire_panel)
 	# Settings screen (Esc), over everything; pauses the game while open.
 	var settings := Control.new()
 	settings.name = "SettingsMenu"

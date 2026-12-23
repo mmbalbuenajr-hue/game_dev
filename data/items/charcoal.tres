@@ -10,3 +10,4 @@ display_name = "Charcoal"
 description = "Wood burned slow in the kiln. Fuels the bonfire: one lump burns half a day."
 icon = ExtResource("1_14k1x")
 max_stack = 99
+burn_seconds = 240.0

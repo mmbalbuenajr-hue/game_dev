@@ -3,7 +3,8 @@ extends Control
 ## Bottom bar, Diablo-style: the first 10 inventory slots (keys 1-0, with stack counts) on an iron
 ## plate between two orbs, health (left) and stamina (right), whose liquid level shows the
 ## player's vitals. The selected slot glows; its item's name shows above the bar for a moment;
-## hovering an orb shows its value. Left-click selects a slot, right-click equips (gear, weapons).
+## hovering an orb shows its value. Left-click selects a slot, right-click equips (gear, weapons);
+## a slot can be dragged to the bonfire's fuel panel (FirePanel).
 ## A water carrier (the bucket) shows how full it is as a blue bar along the bottom of its slot.
 ## Art: assets/art/ui/hud/ (tools/make_hud_art.py).
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(ORB * 2 + bar_w - ORB_OVERLAP * 2, NAME_HEIGHT + ORB_H)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_to_group(&"hotbar")
 	_bind.call_deferred()
 
 
@@ -105,6 +107,31 @@ func _gui_input(event: InputEvent) -> void:
 	elif mb.button_index == MOUSE_BUTTON_RIGHT:
 		_player.equip_from_inventory(i)
 		accept_event()
+
+
+## Dragging a slot (to the bonfire's panel, FirePanel): the data names the inventory slot.
+func _get_drag_data(at: Vector2) -> Variant:
+	var i := slot_at(at)
+	if i < 0 or _player == null:
+		return null
+	return drag_slot(self, _player.inventory, i)
+
+
+## Starts dragging inventory slot `index` from a control: a preview of its icon follows the mouse.
+## Returns {"inventory_slot": index}, or null for an empty slot.
+static func drag_slot(from: Control, inv: Inventory, index: int) -> Variant:
+	var stack: ItemStack = inv.slots[index]
+	if stack.is_empty() or stack.item.icon == null:
+		return null
+	var preview := TextureRect.new()
+	preview.texture = stack.item.icon
+	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	preview.position = -stack.item.icon.get_size() / 2.0
+	var holder := Control.new()
+	holder.add_child(preview)
+	holder.modulate = Color(1, 1, 1, 0.85)
+	from.set_drag_preview(holder)
+	return {"inventory_slot": index}
 
 
 func _notification(what: int) -> void:
