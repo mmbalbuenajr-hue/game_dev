@@ -713,6 +713,7 @@ func _run() -> void:
 	weather.set_weather(&"clear", true)
 	puddles.set_wetness(0.0)
 	puddles.dampness = 0.0
+	await _footprint_checks(weather, puddles)
 	player.global_position = before_puddle
 	player.snap_camera()
 	await physics_frame
@@ -2166,6 +2167,69 @@ func _pond_checks() -> void:
 	for f in fish:
 		if is_instance_valid(f):
 			f.free()
+
+
+## The footprint trail: he leaves prints as he walks, alternating feet; how they show and fade follows
+## the soil (dry faint, light rain moderate, heavy rain clear but washed away, after rain deep and dark
+## and lasting, drying soil paler); none in water or tall grass.
+func _footprint_checks(weather: Node, puddles: Puddles) -> void:
+	var fp := get_first_node_in_group(&"footprints") as Footprints
+	_check(fp != null, "the footprint trail is in the world")
+	if fp == null:
+		return
+	var spot := Vector2(152 * 16 - 70, 101 * 16 + 20) # the camp's bare dirt
+	player.global_position = spot
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	await physics_frame
+	fp.clear()
+	await _hold([&"move_right"], 0.7)
+	for i in 5:
+		await physics_frame
+	var feet := {}
+	for i in fp.print_count():
+		feet[int(fp._prints[i][2])] = true
+	_check(fp.print_count() >= 4 and feet.size() == 2 and int(fp.newest()[1]) == 0,
+		"walking leaves a trail of prints, left and right, heading his way (%d)" % fp.print_count())
+	var at := spot + Vector2(30, 0)
+	var stats := {}
+	for row: Array in [["dry", &"clear", 0.0, 0.0], ["light rain", &"light_rain", 0.45, 0.45],
+			["heavy rain", &"heavy_rain", 0.95, 0.95], ["after rain", &"clear", 0.9, 0.95]]:
+		weather.set_weather(row[1], true)
+		puddles.set_wetness(row[2])
+		puddles.dampness = row[3]
+		fp.clear()
+		fp.stamp(at, 0, 0)
+		stats[row[0]] = [fp.newest_alpha(), fp.life_now()]
+	var dry: Array = stats["dry"]
+	var light: Array = stats["light rain"]
+	var heavy: Array = stats["heavy rain"]
+	var after: Array = stats["after rain"]
+	_check(float(dry[0]) > 0.15 and float(dry[0]) < 0.4, "dry weather: faint prints (%.2f)" % dry[0])
+	_check(float(light[0]) > float(dry[0]) + 0.1 and float(light[0]) < float(after[0]),
+		"light rain: moderately visible (%.2f)" % light[0])
+	_check(float(heavy[0]) > float(light[0]) and float(heavy[1]) < float(dry[1]) * 0.6,
+		"heavy rain: clearly visible (%.2f) but washed away soon (%.0f s)" % [heavy[0], heavy[1]])
+	_check(float(after[0]) > 0.75 and float(after[1]) > float(dry[1]) * 4.0,
+		"after rain: deep, dark and lasting (%.2f, %.0f s)" % [after[0], after[1]])
+	_check(fp.print_color().v < fp.dust_color.v - 0.01, "wet prints are darker mud")
+	var was := fp.newest_alpha()
+	puddles.set_wetness(0.0)
+	puddles.dampness = 0.3
+	_check(fp.newest_alpha() < was * 0.8, "drying soil: the same prints grow paler (%.2f -> %.2f)" % [was, fp.newest_alpha()])
+	weather.set_weather(&"heavy_rain", true)
+	fp.advance(float(heavy[1]) * 1.2)
+	_check(fp.print_count() == 0, "a heavy rain washes the old prints away")
+	weather.set_weather(&"clear", true)
+	puddles.set_wetness(0.0)
+	puddles.dampness = 0.0
+	var waters := get_first_node_in_group(&"fishing_waters") as FishingWaters
+	var lake := waters.body_marker(waters.body_by_name("DUSKMERE LAKE")).global_position
+	var grass := get_first_node_in_group(&"tall_grass") as TallGrass
+	var meadow := grass.meadow_spot(2000.0, spot)
+	_check(not fp.stamp(lake, 0, 0) and (meadow == Vector2.INF or not fp.stamp(meadow, 0, 0)),
+		"no prints on water or in tall grass")
+	fp.clear()
 
 
 ## The rowboat on Duskmere Lake: deep water can only be fished from it; F boards it from the bank,

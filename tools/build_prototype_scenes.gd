@@ -603,6 +603,15 @@ func _build_puddles(root: Node2D) -> void:
 	root.move_child(puddles, root.get_node("Weather").get_index())
 
 
+## The footprint trail (game/weather/footprints.gd): right after Puddles (on the mud), before Weather.
+func _build_footprints(root: Node2D) -> void:
+	var prints := Node2D.new()
+	prints.name = "Footprints"
+	prints.set_script(load("res://game/weather/footprints.gd"))
+	_add(root, prints, root)
+	root.move_child(prints, root.get_node("Weather").get_index())
+
+
 ## Tall grass meadows (game/world/tall_grass.gd): placed at run time, into chunks under Entities.
 func _build_tall_grass(root: Node2D) -> void:
 	var grass := Node2D.new()
@@ -1539,6 +1548,7 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_add(entities, _build_workbench(), root)
 	_build_weather(root)
 	_build_puddles(root)
+	_build_footprints(root)
 	_build_tall_grass(root)
 	_clear_camp(entities)
 	_chunk_entities(entities, root)
