@@ -173,6 +173,8 @@ const ITEMS := [
 	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
 	["plant_fiber", "Plant Fiber", "MATERIAL", "NONE", 99, {}, "", 0.0, "Tough strands from bushes, ferns and grass."],
 	["marshwort", "Marshwort", "MATERIAL", "NONE", 99, {}, "", 0.0, "A bitter pond-side herb with pale violet flowers. Healers steep it."],
+	["earthworm", "Earthworm", "MATERIAL", "NONE", 99, {}, "", 0.0,
+		"A fat worm dug from rain-soaked soil. Bait for fishing."],
 	# Monster drops (crafting materials for the armour sets).
 	["slime_gel", "Slime Gel", "MATERIAL", "NONE", 9999, {}, "", 0.0, "Cool, wobbling goo. Slimes drop it."],
 	["slime_core", "Slime Core", "MATERIAL", "NONE", 9999, {}, "", 0.0, "The firm heart of a slime. Rare."],

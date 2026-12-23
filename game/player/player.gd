@@ -1248,10 +1248,14 @@ func _follow_camera(delta: float) -> void:
 ## speeds, like walking with the shield up, that read as the whole screen shaking.)
 func _place_camera() -> void:
 	if camera:
-		# His drawn position between the last two physics steps (what physics interpolation draws).
-		var drawn := _phys_prev.lerp(global_position, Engine.get_physics_interpolation_fraction()) \
-			if is_physics_interpolated_and_enabled() else global_position
-		camera.global_position = drawn + _cam_offset
+		camera.global_position = drawn_position() + _cam_offset
+
+
+## His drawn position between the last two physics steps (what physics interpolation draws).
+func drawn_position() -> Vector2:
+	if is_physics_interpolated_and_enabled():
+		return _phys_prev.lerp(global_position, Engine.get_physics_interpolation_fraction())
+	return global_position
 
 
 func _process(_delta: float) -> void:

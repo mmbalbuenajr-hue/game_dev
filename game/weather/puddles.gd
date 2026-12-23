@@ -1,25 +1,36 @@
 class_name Puddles
 extends Node2D
-## Rain puddles on the forest's bare dirt. Group: puddles.
+## Rain puddles and rain-soaked mud. Group: puddles.
 ##
 ## The ground has a `wetness` (0..1): rain raises it (faster and higher in heavier rain: light rain
 ## tops out about halfway), and once the rain stops it dries back to 0, quicker in Summer and by day,
-## slower in Winter, at night, under cloud or in fog. Puddle sites are picked once, at the start, on
-## all-dirt tiles with room round them (away from solid things, ponds and the bonfire), each with a
-## depth map (a few shapes made here, mirrored at random) and a threshold: low ones are the hollows
-## that fill first and dry last. A puddle's water spreads from its deepest point as wetness rises
-## past its threshold and shrinks back unevenly as it dries, with darker damp soil round it that
-## lingers a while after the water is gone. Nothing is solid: puddles never block movement, and a
-## site under a tilled farm plot stays dry.
+## slower in Winter, at night, under cloud or in fog. `dampness` follows it but dries slower.
 ##
-## Drawing (game/weather/puddle.gdshader): only sites near the camera get a sprite (pooled). Rain
-## drops ring the water; when the player (or a monster) walks through, each step sends two ripple
-## rings out from the foot, throws up a few drops and plays a splash (puddle_step). Runs on game time
-## like Weather (pauses with the game, speeds up with the debug fast-forward key).
+## Every rain that falls on dry ground is a new episode: the puddles and mud patches are scattered
+## afresh, in random places (bare dirt, and open grass now and then; never in tall grass, by ponds, on
+## or under anything standing). Puddles come in five sizes, the big pools rarer; each has a depth map
+## (made here, mirrored at random) and a threshold: low ones are the hollows that fill first and dry
+## last, high ones (the big pools lean high) only fill in heavy rain, and a puddle spreads from its
+## deepest point as wetness rises past its threshold, so heavy rain brings more and bigger puddles.
+## Damp soil rings them and lingers after the water.
+##
+## Drawing (game/weather/puddle.gdshader): only sites near the camera get sprites (pooled): the damp
+## ring underneath, then the water, whose texture is the water at that fill (`FILL_LEVELS` pictures per
+## shape), so it clips its reflections to the water: the player, monsters and the props standing just
+## behind it, mirrored about their feet and tinted. Rain drops ring the water; walking through it
+## (player, and monsters in view) sends two ripple rings out from each step, throws up drops and plays
+## puddle_step.
+##
+## Mud: rain soaks patches of soil (dark glossy mud with worm casts). The shovel digs Earthworms out of
+## one (`dig_at`, on the player's tool_used): 1-3, bait for fishing; the patch is then turned earth.
+## Mud dries off with the ground. Worms (the critters) come up there too.
 
 const CLOCK := preload("res://game/autoload/game_clock.gd")
 const SHADER := preload("res://game/weather/puddle.gdshader")
+const PICKUP := preload("res://game/items/item_pickup.gd")
 const STEP_SOUND_PATH := "res://assets/audio/sfx/puddle_step.tres"
+const DIG_SOUND_PATH := "res://assets/audio/sfx/pluck.tres"
+const WORM_PATH := "res://data/items/earthworm.tres"
 ## Dirt corners (0..4) of each ground tile, by atlas coords (the build script's WANG table).
 const DIRT_CORNERS := {
 	Vector2i(0, 0): 1, Vector2i(1, 0): 2, Vector2i(2, 0): 3, Vector2i(3, 0): 2,
@@ -27,24 +38,38 @@ const DIRT_CORNERS := {
 	Vector2i(0, 2): 1, Vector2i(1, 2): 2, Vector2i(2, 2): 3, Vector2i(3, 2): 2,
 	Vector2i(0, 3): 0, Vector2i(1, 3): 1, Vector2i(2, 3): 2, Vector2i(3, 3): 1,
 }
-## Puddle shapes: small, medium, large (px; even, so they sit on the pixel grid), 4 of each.
-const SIZES := [Vector2i(28, 14), Vector2i(42, 20), Vector2i(58, 28)]
+## Puddle shapes (px; even, so they sit on the pixel grid) and how often each size is picked.
+const SIZES := [Vector2i(28, 14), Vector2i(42, 20), Vector2i(58, 28), Vector2i(76, 34), Vector2i(96, 42)]
+const SIZE_WEIGHTS := [0.27, 0.26, 0.22, 0.15, 0.1]
+## Mud patch shapes.
+const MUD_SIZES := [Vector2i(30, 16), Vector2i(38, 20), Vector2i(46, 22)]
 const SHAPES_PER_SIZE := 4
-const TILE := 16.0
+## Water pictures per shape (the water at 1/n .. n/n of its fill).
+const FILL_LEVELS := 20
 const BUCKET := 128.0
 const RIPPLE_LIFE := 1.2
 const MAX_RIPPLES := 6
 ## A brim-full puddle covers this much of its depth map; the rest is the muddy rim.
 const FULL := 0.88
+## Reflections: tint (and see-through), drawn over the water.
+const REFLECT_TINT := Color(0.6, 0.7, 0.76, 0.5)
+const PUDDLE := &"puddle"
+const MUD := &"mud"
 
-## Seed for where the puddles are and their shapes.
-@export var rng_seed: int = 4242
-## Chance that an all-dirt tile gets a puddle site (before spacing).
-@export var site_chance: float = 0.2
+## Seed for each rain's scatter (0 = a different one every time).
+@export var rng_seed: int = 0
+## How many puddles and mud patches a rain scatters over the map, and how many tries it takes at most.
+@export var puddle_target: int = 650
+@export var mud_target: int = 320
+@export var max_tries: int = 30000
+## Tries per physics frame while a rain's scatter is still going (the first batch is made at once).
+@export var tries_per_frame: int = 1200
+## Chance that a try on grass (not bare dirt) is kept: puddles mostly lie on the dirt paths.
+@export var grass_chance: float = 0.35
 ## No two sites closer than this many tiles.
-@export var site_spacing: int = 4
-## Highest threshold a site can have (it fills only in heavy rain, and dries first).
-@export var max_threshold: float = 0.7
+@export var site_spacing: int = 3
+## Highest threshold a puddle can have (it fills only in heavy rain, and dries first).
+@export var max_threshold: float = 0.75
 ## Game seconds to fill dry ground in the heaviest rain (lighter rain is slower and stops lower).
 @export var fill_seconds: float = 60.0
 ## Game seconds for full puddles to dry out completely (Autumn, by day, clear sky).
@@ -57,24 +82,35 @@ const FULL := 0.88
 @export var step_interval: float = 0.32
 ## Sprites are kept for sites this far outside the view (px).
 @export var view_margin: float = 64.0
+## Earthworms dug from a mud patch: weights for 1, 2, 3.
+@export var worm_weights: PackedFloat32Array = PackedFloat32Array([0.5, 0.35, 0.15])
 
 ## Ground wetness, 0 (dry) .. 1 (soaked: every puddle full).
 var wetness: float = 0.0
-## Like wetness, but slower to dry: the damp soil round the puddles.
+## Like wetness, but slower to dry: the damp soil round the puddles, and the mud.
 var dampness: float = 0.0
+## Rains so far that began on dry ground (each scatters the puddles afresh).
+var episode: int = 0
 
 var _clock: Node
 var _weather: Node
 var _ground: TileMapLayer
 var _water: TileMapLayer
 var _farm: Node
+var _grass: Node
 var _player: Node2D
-var _built := false
-var _shapes: Array[Dictionary] = [] # {image: Image, texture: ImageTexture, size: Vector2i}
-var _sites: Array[Dictionary] = [] # {pos: Vector2, cell: Vector2i, shape: int, flip: bool, threshold: float}
+var _ready_world := false
+var _shapes: Array[Dictionary] = [] # {image, texture, size, levels: Array[ImageTexture]}
+var _mud_shapes: Array[Dictionary] = []
+var _sites: Array[Dictionary] = [] # {pos, cell, kind, shape, flip, threshold, dug, seed}
 var _buckets: Dictionary = {} # Vector2i -> Array[int]
-var _active: Dictionary = {} # site index -> Sprite2D
-var _pool: Array[Sprite2D] = []
+var _props: Dictionary = {} # Vector2i bucket -> Array[Node2D] (things standing)
+var _fires: Array[Vector2] = []
+var _active: Dictionary = {} # site index -> {under, water, reflect}
+var _pool_under: Array[Sprite2D] = []
+var _pool_water: Array[Sprite2D] = []
+var _under_layer: Node2D
+var _water_layer: Node2D
 var _ripples: Array[Vector4] = [] # world x, y, start time, strength
 var _anim_time: float = 0.0
 var _was_inside := false
@@ -85,7 +121,13 @@ var _drop_next: int = 0
 var _sounds: Array[AudioStreamPlayer2D] = []
 var _sound_next: int = 0
 var _step_sound: AudioStream
+var _dig_sound: AudioStream
 var _rng := RandomNumberGenerator.new()
+var _scatter_rng := RandomNumberGenerator.new()
+var _scatter_left: int = 0
+var _scatter_taken: Dictionary = {}
+var _scatter_puddles: int = 0
+var _scatter_muds: int = 0
 
 
 func _ready() -> void:
@@ -93,15 +135,22 @@ func _ready() -> void:
 	_clock = get_node_or_null(^"/root/GameClock")
 	if ResourceLoader.exists(STEP_SOUND_PATH):
 		_step_sound = load(STEP_SOUND_PATH)
-	_rng.seed = rng_seed
+	if ResourceLoader.exists(DIG_SOUND_PATH):
+		_dig_sound = load(DIG_SOUND_PATH)
+	_rng.randomize()
 	_make_shapes()
+	_under_layer = Node2D.new()
+	_under_layer.name = "Damp"
+	add_child(_under_layer)
+	_water_layer = Node2D.new()
+	_water_layer.name = "Water"
+	add_child(_water_layer)
 	for i in 4:
 		var drops := _make_drops()
 		add_child(drops)
 		_drops.append(drops)
 		var sound := AudioStreamPlayer2D.new()
 		sound.bus = &"SFX"
-		sound.stream = _step_sound
 		sound.max_distance = 420.0
 		add_child(sound)
 		_sounds.append(sound)
@@ -117,15 +166,20 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _built:
-		_build_sites()
+	if not _ready_world:
+		_find_world()
+	if _scatter_left > 0:
+		_scatter(tries_per_frame)
 	_check_steps(delta)
 
 
-## Moves the ground's wetness on by game seconds (rain soaks it, dry weather dries it).
+## Moves the ground's wetness on by game seconds (rain soaks it, dry weather dries it). Rain on dry
+## ground scatters new puddles.
 func advance(seconds: float) -> void:
 	var rain := _rain()
 	if rain > 0.02:
+		if dampness <= 0.0 or _sites.is_empty():
+			new_episode()
 		var cap := 0.25 + 0.75 * rain
 		if wetness < cap:
 			wetness = minf(cap, wetness + seconds / maxf(fill_seconds, 0.01) * sqrt(rain))
@@ -136,10 +190,13 @@ func advance(seconds: float) -> void:
 	dampness = maxf(wetness, dampness - seconds / maxf(dry_seconds, 0.01) * 0.5 * drying_factor())
 
 
-## Sets the ground's wetness (and dampness) at once: tests and debugging.
+## Sets the ground's wetness (and dampness) at once: tests and debugging. Scatters puddles if there
+## are none yet.
 func set_wetness(value: float) -> void:
 	wetness = clampf(value, 0.0, 1.0)
 	dampness = wetness
+	if wetness > 0.0 and _sites.is_empty():
+		new_episode()
 
 
 ## How fast puddles dry now (1 = Autumn day, clear sky).
@@ -154,38 +211,71 @@ func drying_factor() -> float:
 	return f
 
 
-## How full a site's puddle is (0..FULL: even brim-full, its outermost rim stays wet mud).
+## How full a puddle is (0..FULL), or how far a mud patch has soaked (0..1).
 func site_fill(i: int) -> float:
-	var th: float = _sites[i]["threshold"]
+	var site := _sites[i]
+	var th: float = site["threshold"]
+	if site["kind"] == MUD:
+		return clampf((dampness * 2.0 - th) / (1.0 - th), 0.0, 1.0)
 	return clampf((wetness - th) / (1.0 - th), 0.0, 1.0) * FULL
 
 
 func site_damp(i: int) -> float:
-	if dampness <= 0.005:
+	if dampness <= 0.005 or _sites[i]["kind"] == MUD:
 		return 0.0
 	var th: float = _sites[i]["threshold"]
 	return clampf((dampness * 1.2 - th) / (1.0 - th), 0.0, 1.0)
 
 
 func site_count() -> int:
-	if not _built:
-		_build_sites()
 	return _sites.size()
+
+
+func puddle_count() -> int:
+	return _sites.filter(func(s: Dictionary) -> bool: return s["kind"] == PUDDLE).size()
+
+
+func mud_count() -> int:
+	return _sites.filter(func(s: Dictionary) -> bool: return s["kind"] == MUD).size()
+
+
+## The widest puddle this rain (px).
+func largest_puddle() -> int:
+	var w := 0
+	for s in _sites:
+		if s["kind"] == PUDDLE:
+			w = maxi(w, (_shapes[s["shape"]]["size"] as Vector2i).x)
+	return w
+
+
+## Where the puddles of this rain are (tests).
+func puddle_positions() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for s in _sites:
+		if s["kind"] == PUDDLE:
+			out.append(s["pos"])
+	return out
+
+
+## Water on the ground now: the puddles' fill × their area (tests).
+func water_amount() -> float:
+	var total := 0.0
+	for i in _sites.size():
+		if _sites[i]["kind"] == PUDDLE:
+			var size: Vector2i = _shapes[_sites[i]["shape"]]["size"]
+			total += site_fill(i) * size.x * size.y
+	return total
 
 
 ## How far inside a puddle's water that point is (0 = dry ground).
 func water_depth(at: Vector2) -> float:
-	if not _built:
-		_build_sites()
 	if wetness <= 0.0:
 		return 0.0
-	var b := Vector2i((at / BUCKET).floor())
-	for y in range(b.y - 1, b.y + 2):
-		for x in range(b.x - 1, b.x + 2):
-			for i: int in _buckets.get(Vector2i(x, y), []):
-				var d := _depth_in(i, at)
-				if d > 0.0:
-					return d
+	for i in _sites_in(Rect2(at, Vector2.ZERO).grow(64.0)):
+		if _sites[i]["kind"] == PUDDLE:
+			var d := _depth_in(i, at)
+			if d > 0.0:
+				return d
 	return 0.0
 
 
@@ -193,33 +283,61 @@ func is_puddle(at: Vector2) -> bool:
 	return water_depth(at) > 0.0
 
 
-## The centre of the nearest site with water within radius (Vector2.INF if none).
-func puddle_near(at: Vector2, radius: float) -> Vector2:
-	if not _built:
-		_build_sites()
-	var best := Vector2.INF
-	for i in _sites_in(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0)):
-		var pos: Vector2 = _sites[i]["pos"]
-		if site_fill(i) > 0.0 and is_puddle(pos) and pos.distance_to(at) <= radius \
-				and pos.distance_to(at) < best.distance_to(at):
-			best = pos
-	return best
+## The centre of the nearest puddle with water within radius, at least `min_width` px wide
+## (Vector2.INF if none).
+func puddle_near(at: Vector2, radius: float, min_width: int = 0) -> Vector2:
+	return _nearest(at, radius, func(i: int) -> bool: return _has_water(i) and (_shape_of(i)["size"] as Vector2i).x >= min_width)
 
 
-## A damp spot by a puddle near there (worms come up there), or Vector2.INF.
+func _has_water(i: int) -> bool:
+	return _sites[i]["kind"] == PUDDLE and site_fill(i) > 0.0 and is_puddle(_sites[i]["pos"])
+
+
+## The centre of the nearest soaked mud patch not dug yet within radius (Vector2.INF if none).
+func mud_near(at: Vector2, radius: float) -> Vector2:
+	return _nearest(at, radius, _diggable)
+
+
+## A damp spot near there for a worm (the critter) to come up: a soaked mud patch, or the damp soil by
+## a puddle. Vector2.INF if there's none.
 func damp_spot_near(at: Vector2, radius: float) -> Vector2:
-	if not _built:
-		_build_sites()
 	var found: Array[int] = []
-	for i in _sites_in(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0)):
-		if site_damp(i) > 0.2 and (_sites[i]["pos"] as Vector2).distance_to(at) <= radius and not _under_plot(i):
+	for i in _sites_in(Rect2(at, Vector2.ZERO).grow(radius)):
+		var pos: Vector2 = _sites[i]["pos"]
+		if pos.distance_to(at) > radius or _under_plot(i):
+			continue
+		if (_sites[i]["kind"] == MUD and site_fill(i) > 0.2) or site_damp(i) > 0.2:
 			found.append(i)
 	if found.is_empty():
 		return Vector2.INF
 	var i: int = found[_rng.randi() % found.size()]
-	var size: Vector2i = _shapes[_sites[i]["shape"]]["size"]
-	var edge := Vector2.from_angle(_rng.randf() * TAU) * Vector2(size) * Vector2(0.5, 0.45)
+	var edge := Vector2.from_angle(_rng.randf() * TAU) * Vector2(_shape_of(i)["size"]) * Vector2(0.4, 0.35)
 	return (_sites[i]["pos"] as Vector2) + edge
+
+
+## Digs a soaked mud patch at that spot (the shovel): 1-3 Earthworms pop out and the patch is turned
+## earth. False if there's no diggable mud there.
+func dig_at(at: Vector2) -> bool:
+	for i in _sites_in(Rect2(at, Vector2.ZERO).grow(48.0)):
+		if not _diggable(i):
+			continue
+		var size: Vector2i = _shape_of(i)["size"]
+		var d := (at - (_sites[i]["pos"] as Vector2)) / (Vector2(size) / 2.0 + Vector2(4, 4))
+		if d.length() > 1.0:
+			continue
+		_sites[i]["dug"] = true
+		_dig_effects(_sites[i]["pos"])
+		var worm: ItemData = load(WORM_PATH) if ResourceLoader.exists(WORM_PATH) else null
+		if worm:
+			for k in 1 + _pick(worm_weights):
+				var pickup := Node2D.new()
+				pickup.set_script(PICKUP)
+				pickup.set(&"item", worm)
+				pickup.position = (_sites[i]["pos"] as Vector2) + Vector2(0, -2)
+				_entities().add_child(pickup)
+				pickup.call(&"pop", Vector2(_rng.randf_range(-12, 12), _rng.randf_range(4, 12)))
+		return true
+	return false
 
 
 ## Ripples, drops and a splash where something stepped into a puddle. False if there's no water there.
@@ -236,13 +354,7 @@ func splash(at: Vector2, strength: float = 1.0, volume_db: float = -6.0) -> bool
 	drops.amount = clampi(int(6 * strength), 3, 14)
 	drops.initial_velocity_max = 50.0 * strength
 	drops.restart()
-	if _step_sound:
-		var sound := _sounds[_sound_next]
-		_sound_next = (_sound_next + 1) % _sounds.size()
-		sound.global_position = spot
-		sound.volume_db = volume_db + 4.0 * (strength - 1.0)
-		sound.pitch_scale = _rng.randf_range(0.9, 1.1)
-		sound.play()
+	_play(_step_sound, spot, volume_db + 4.0 * (strength - 1.0))
 	return true
 
 
@@ -255,69 +367,147 @@ func ripple_count() -> int:
 	return n
 
 
-## How many sites have a sprite now (tests).
+## How many sites have sprites now (tests).
 func shown_count() -> int:
 	return _active.size()
 
 
-# ---------------------------------------------------------------- sites
+## How many mirrored pictures the drawn puddles hold now (tests).
+func reflection_count() -> int:
+	var n := 0
+	for i: int in _active:
+		var r: Node2D = _active[i].get("reflect")
+		if r:
+			for holder in r.get_children():
+				for copy in holder.get_children():
+					n += 1 if (copy as CanvasItem).visible else 0
+	return n
 
-func _build_sites() -> void:
-	_ground = get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
-	if _ground == null:
-		return
-	_built = true
-	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
-	_farm = get_tree().get_first_node_in_group(&"farm_land")
-	var rng := RandomNumberGenerator.new()
-	rng.seed = rng_seed + 1
-	var fires: Array[Vector2] = []
-	for f: Node in get_tree().get_nodes_in_group(&"rest_point"):
-		fires.append((f as Node2D).global_position)
-	var props := _prop_positions()
-	var taken: Dictionary = {}
-	for cell: Vector2i in _ground.get_used_cells():
-		if _dirt(cell) < 4 or rng.randf() >= site_chance:
+
+# ---------------------------------------------------------------- episodes
+
+## Scatters this rain's puddles and mud patches afresh, in random places (the old ones go).
+func new_episode(seed_value: int = 0) -> void:
+	if not _ready_world:
+		_find_world()
+		if not _ready_world:
+			return
+	episode += 1
+	_release_all()
+	_sites.clear()
+	_buckets.clear()
+	_ripples.clear()
+	if seed_value != 0:
+		_scatter_rng.seed = seed_value
+	elif rng_seed != 0:
+		_scatter_rng.seed = rng_seed + episode
+	else:
+		_scatter_rng.randomize()
+	_scatter_left = max_tries
+	_scatter_taken.clear()
+	_scatter_puddles = 0
+	_scatter_muds = 0
+	_scatter(tries_per_frame) # the first batch at once; the rest over the next frames
+
+
+## Finishes this rain's scatter now (tests).
+func finish_scatter() -> void:
+	while _scatter_left > 0:
+		_scatter(tries_per_frame)
+
+
+## Tries `tries` random tiles for this rain's puddles and mud patches.
+func _scatter(tries: int) -> void:
+	var rng := _scatter_rng
+	var rect := _ground.get_used_rect()
+	for t in mini(tries, _scatter_left):
+		_scatter_left -= 1
+		if _scatter_puddles >= puddle_target and _scatter_muds >= mud_target:
+			_scatter_left = 0
+			return
+		var cell := rect.position + Vector2i(rng.randi_range(0, rect.size.x - 1), rng.randi_range(0, rect.size.y - 1))
+		if _ground.get_cell_source_id(cell) < 0:
 			continue
-		if _near_taken(taken, cell) or _near_water(cell):
+		if _dirt(cell) < 3 and rng.randf() > grass_chance:
+			continue
+		if _near_taken(_scatter_taken, cell) or _near_water(cell):
 			continue
 		var at := _ground.to_global(_ground.map_to_local(cell)).round()
-		if fires.any(func(f: Vector2) -> bool: return f.distance_to(at) < 56.0):
+		if _fires.any(func(f: Vector2) -> bool: return f.distance_to(at) < 56.0):
 			continue
-		# the biggest shape the dirt round it and the free ground allow
-		var dirt_round := 0
-		for c: Vector2i in [cell + Vector2i.LEFT, cell + Vector2i.RIGHT, cell + Vector2i.UP, cell + Vector2i.DOWN]:
-			dirt_round += 1 if _dirt(c) >= 3 else 0
-		var size_class := rng.randi_range(0, 2 if dirt_round == 4 else (1 if dirt_round >= 2 else 0))
-		while size_class >= 0 and not (_room_for(at, SIZES[size_class]) and _clear_of_props(props, at, SIZES[size_class])):
-			size_class -= 1
-		if size_class < 0:
-			continue
-		var site := {
-			"pos": at, "cell": cell, "flip": rng.randf() < 0.5,
-			"shape": size_class * SHAPES_PER_SIZE + rng.randi_range(0, SHAPES_PER_SIZE - 1),
-			# hollows (low thresholds) are commoner than high spots
-			"threshold": max_threshold * pow(rng.randf(), 1.4),
-		}
+		var mud_turn := _scatter_muds < mud_target and (_scatter_puddles >= puddle_target or rng.randf() < 0.33)
+		var kind := MUD if mud_turn else PUDDLE
+		var site := {"pos": at, "cell": cell, "kind": kind, "flip": rng.randf() < 0.5, "dug": false,
+			"seed": rng.randf() * 100.0}
+		if kind == MUD:
+			var shape_i := rng.randi_range(0, _mud_shapes.size() - 1)
+			if not _room_for(at, _mud_shapes[shape_i]["size"]):
+				continue
+			site["shape"] = shape_i
+			site["threshold"] = rng.randf_range(0.0, 0.35)
+			_scatter_muds += 1
+		else:
+			var size_class := _pick(PackedFloat32Array(SIZE_WEIGHTS), rng)
+			while size_class >= 0 and not _room_for(at, SIZES[size_class]):
+				size_class -= 1
+			if size_class < 0:
+				continue
+			site["shape"] = size_class * SHAPES_PER_SIZE + rng.randi_range(0, SHAPES_PER_SIZE - 1)
+			# hollows (low thresholds) are commoner than high spots; the big pools lean late
+			site["threshold"] = minf(max_threshold, max_threshold * pow(rng.randf(), 1.4) + 0.06 * size_class)
+			_scatter_puddles += 1
 		var i := _sites.size()
 		_sites.append(site)
-		taken[cell] = true
+		_scatter_taken[cell] = true
 		var b := Vector2i((at / BUCKET).floor())
 		if not _buckets.has(b):
 			_buckets[b] = []
 		(_buckets[b] as Array).append(i)
 
 
+func _find_world() -> void:
+	_ground = get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
+	if _ground == null:
+		return
+	_ready_world = true
+	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
+	_farm = get_tree().get_first_node_in_group(&"farm_land")
+	_grass = get_tree().get_first_node_in_group(&"tall_grass")
+	_fires.clear()
+	for f: Node in get_tree().get_nodes_in_group(&"rest_point"):
+		_fires.append((f as Node2D).global_position)
+	_index_props()
+
+
+## Everything standing (by 128 px bucket): Entities' children with the prop chunks opened, less the
+## ground-cover grass (tufts poking out of a puddle are fine), the tall grass, pickups and the player.
+func _index_props() -> void:
+	_props.clear()
+	var nodes: Array[Node] = []
+	for c in _entities().get_children():
+		if c.is_in_group(&"map_chunk"):
+			nodes.append_array(c.get_children())
+		elif not String(c.name).begins_with("Grass_"):
+			nodes.append(c)
+	for n in nodes:
+		if not n is Node2D or n.is_in_group(&"ground_cover") or n.is_in_group(&"player") or n.is_in_group(&"pickup") \
+				or n.is_in_group(&"monster"):
+			continue
+		var at := (n as Node2D).global_position
+		var b := Vector2i((at / BUCKET).floor())
+		if not _props.has(b):
+			_props[b] = []
+		(_props[b] as Array).append(n)
+
+
 func _dirt(cell: Vector2i) -> int:
-	if _ground.get_cell_source_id(cell) < 0:
-		return 0
 	return int(DIRT_CORNERS.get(_ground.get_cell_atlas_coords(cell), 0))
 
 
 func _near_taken(taken: Dictionary, cell: Vector2i) -> bool:
 	for y in range(-site_spacing, site_spacing + 1):
 		for x in range(-site_spacing, site_spacing + 1):
-			if Vector2(x, y).length() < site_spacing and taken.has(cell + Vector2i(x, y)):
+			if taken.has(cell + Vector2i(x, y)):
 				return true
 	return false
 
@@ -332,54 +522,34 @@ func _near_water(cell: Vector2i) -> bool:
 	return false
 
 
-## Where everything standing is (by 128 px bucket): Entities' children with the prop chunks opened,
-## less the ground-cover grass (tufts poking out of a puddle are fine) and the player.
-func _prop_positions() -> Dictionary:
-	var out: Dictionary = {}
-	var entities := _ground.get_parent().get_node_or_null(^"Entities")
-	if entities == null:
-		return out
-	var nodes: Array[Node] = []
-	for c in entities.get_children():
-		if c.is_in_group(&"map_chunk"):
-			nodes.append_array(c.get_children())
-		else:
-			nodes.append(c)
-	for n in nodes:
-		if not n is Node2D or n.is_in_group(&"ground_cover") or n.is_in_group(&"player"):
-			continue
-		var at := (n as Node2D).global_position
-		var b := Vector2i((at / BUCKET).floor())
-		if not out.has(b):
-			out[b] = []
-		(out[b] as Array).append(at)
-	return out
-
-
-## True if no prop's picture would cover the puddle: nothing standing just behind it (its base on
-## the puddle) or in front of it (its picture rising over the water).
-func _clear_of_props(props: Dictionary, at: Vector2, size: Vector2i) -> bool:
+## True if a site of that size fits there: nothing solid on it (a grid of points over the oval), no
+## tall grass on it, and no prop whose picture would cover it.
+func _room_for(at: Vector2, size: Vector2i) -> bool:
 	var b := Vector2i((at / BUCKET).floor())
 	for y in range(b.y - 1, b.y + 2):
 		for x in range(b.x - 1, b.x + 2):
-			for p: Vector2 in props.get(Vector2i(x, y), []):
+			for item: Variant in _props.get(Vector2i(x, y), []):
+				if not is_instance_valid(item):
+					continue
+				var p := (item as Node2D).global_position
 				if absf(p.x - at.x) < size.x / 2.0 + 10.0 and p.y > at.y - size.y / 2.0 - 6.0 and p.y < at.y + 56.0:
 					return false
-	return true
-
-
-## True if nothing solid stands where a puddle of that size would lie.
-func _room_for(at: Vector2, size: Vector2i) -> bool:
-	var space := get_world_2d().direct_space_state
 	var half := Vector2(size) / 2.0 - Vector2(2, 1)
-	for offset: Vector2 in [Vector2.ZERO, Vector2(-half.x, 0), Vector2(half.x, 0), Vector2(0, -half.y),
-			Vector2(0, half.y), Vector2(-half.x, -half.y) * 0.6, Vector2(half.x, half.y) * 0.6,
-			Vector2(half.x, -half.y) * 0.6, Vector2(-half.x, half.y) * 0.6]:
-		var query := PhysicsPointQueryParameters2D.new()
-		query.position = at + offset
-		query.collision_mask = 1 # world
-		if not space.intersect_point(query, 1).is_empty():
-			return false
+	var space := get_world_2d().direct_space_state
+	var steps := Vector2i(maxi(2, int(size.x / 14.0)), maxi(1, int(size.y / 10.0)))
+	for gy in range(-steps.y, steps.y + 1):
+		for gx in range(-steps.x, steps.x + 1):
+			var o := Vector2(half.x * gx / steps.x, half.y * gy / steps.y)
+			if (o / half).length() > 1.0:
+				continue
+			var p := at + o
+			if _grass and bool(_grass.call(&"is_grass", p)):
+				return false
+			var query := PhysicsPointQueryParameters2D.new()
+			query.position = p
+			query.collision_mask = 1 # world
+			if not space.intersect_point(query, 1).is_empty():
+				return false
 	return true
 
 
@@ -394,10 +564,27 @@ func _sites_in(rect: Rect2) -> Array[int]:
 	return out
 
 
-## How deep inside site i's water that point is (0 = not in it).
+func _nearest(at: Vector2, radius: float, ok: Callable) -> Vector2:
+	var best := Vector2.INF
+	for i in _sites_in(Rect2(at, Vector2.ZERO).grow(radius)):
+		var pos: Vector2 = _sites[i]["pos"]
+		if pos.distance_to(at) <= radius and pos.distance_to(at) < best.distance_to(at) and ok.call(i):
+			best = pos
+	return best
+
+
+func _shape_of(i: int) -> Dictionary:
+	return _mud_shapes[_sites[i]["shape"]] if _sites[i]["kind"] == MUD else _shapes[_sites[i]["shape"]]
+
+
+func _diggable(i: int) -> bool:
+	return _sites[i]["kind"] == MUD and not _sites[i]["dug"] and site_fill(i) > 0.3 and not _under_plot(i)
+
+
+## How deep inside puddle i's water that point is (0 = not in it).
 func _depth_in(i: int, at: Vector2) -> float:
 	var site := _sites[i]
-	var shape := _shapes[site["shape"]]
+	var shape := _shape_of(i)
 	var size: Vector2i = shape["size"]
 	var local := (at - (site["pos"] as Vector2) + Vector2(size) / 2.0).floor()
 	var x := int(local.x)
@@ -430,94 +617,197 @@ func _under_plot(i: int) -> bool:
 	return false
 
 
+## An index picked by weight.
+func _pick(weights: PackedFloat32Array, rng: RandomNumberGenerator = null) -> int:
+	var total := 0.0
+	for w in weights:
+		total += w
+	var r := (rng if rng else _rng).randf() * total
+	for k in weights.size():
+		r -= weights[k]
+		if r <= 0.0:
+			return k
+	return weights.size() - 1
+
+
 # ---------------------------------------------------------------- shapes
 
-## Depth maps: an uneven oval (wobbly rim from noise), sometimes with a second hollow beside it,
-## and an uneven bottom, so puddles shrink into one or two lopsided pools as they dry.
+## Depth maps: an uneven oval (wobbly rim from noise), sometimes with a second hollow beside it, and an
+## uneven bottom, so puddles shrink into one or two lopsided pools as they dry. Each puddle shape also
+## gets its water at FILL_LEVELS fills (alpha = water, `_level`), which its sprite shows and clips to.
 func _make_shapes() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = rng_seed + 7
+	rng.seed = 4249
 	for size: Vector2i in SIZES:
 		for k in SHAPES_PER_SIZE:
-			var noise := FastNoiseLite.new()
-			noise.seed = rng.randi()
-			noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-			noise.frequency = 0.9
-			var centre := Vector2(size) / 2.0 - Vector2(0.5, 0.5)
-			var radius := Vector2(size) / 2.0 - Vector2(1.5, 1.5)
-			var lobe := rng.randf() < 0.6
-			var lobe_at := Vector2(rng.randf_range(-0.45, 0.45), rng.randf_range(-0.3, 0.3))
-			var lobe_r := rng.randf_range(0.4, 0.62)
-			var depth := PackedFloat32Array()
-			depth.resize(size.x * size.y)
-			var top := 0.0
-			for y in size.y:
-				for x in size.x:
-					var n := Vector2((x - centre.x) / radius.x, (y - centre.y) / radius.y)
-					var dir := Vector2.from_angle(n.angle())
-					var rim := 0.8 + 0.2 * noise.get_noise_2d(dir.x * 1.6, dir.y * 1.6)
-					var d := 1.0 - n.length() / rim
-					if lobe:
-						d = maxf(d, (1.0 - ((n - lobe_at) / lobe_r).length()) * 0.8)
-					d += 0.08 * noise.get_noise_2d(x * 0.4, y * 0.7 + 40.0)
-					if x == 0 or y == 0 or x == size.x - 1 or y == size.y - 1:
-						d = 0.0
-					depth[y * size.x + x] = d
-					top = maxf(top, d)
-			var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
-			for y in size.y:
-				for x in size.x:
-					var d := depth[y * size.x + x] / maxf(top, 0.001)
-					if d > 0.0:
-						var v := clampf(d, 0.004, 1.0)
-						img.set_pixel(x, y, Color(v, v, v, 1.0))
-			_shapes.append({"image": img, "texture": ImageTexture.create_from_image(img), "size": size})
+			var shape := _shape(size, rng, true)
+			shape["levels"] = {} # made when first needed (_level)
+			_shapes.append(shape)
+	for size: Vector2i in MUD_SIZES:
+		for k in 3:
+			_mud_shapes.append(_shape(size, rng, false))
+
+
+## Puddle shape `shape_i`'s water at fill level `level` (0 .. FILL_LEVELS - 1): its depth map, only
+## the pixels under water kept. Made the first time it's needed.
+func _level(shape_i: int, level: int) -> ImageTexture:
+	var shape := _shapes[shape_i]
+	var levels: Dictionary = shape["levels"]
+	if levels.has(level):
+		return levels[level]
+	var img: Image = shape["image"]
+	var data := img.get_data()
+	var cut := int((1.0 - float(level + 1) / FILL_LEVELS * FULL) * 255.0)
+	for k in range(0, data.size(), 4):
+		if data[k + 3] < 128 or data[k] <= cut:
+			data[k + 3] = 0
+	var size: Vector2i = shape["size"]
+	var tex := ImageTexture.create_from_image(Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, data))
+	levels[level] = tex
+	return tex
+
+
+func _shape(size: Vector2i, rng: RandomNumberGenerator, lobes: bool) -> Dictionary:
+	var noise := FastNoiseLite.new()
+	noise.seed = rng.randi()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.9
+	var centre := Vector2(size) / 2.0 - Vector2(0.5, 0.5)
+	var radius := Vector2(size) / 2.0 - Vector2(1.5, 1.5)
+	var lobe := lobes and rng.randf() < 0.65
+	var lobe_at := Vector2(rng.randf_range(-0.45, 0.45), rng.randf_range(-0.3, 0.3))
+	var lobe_r := rng.randf_range(0.4, 0.62)
+	var depth := PackedFloat32Array()
+	depth.resize(size.x * size.y)
+	var top := 0.0
+	for y in size.y:
+		for x in size.x:
+			var n := Vector2((x - centre.x) / radius.x, (y - centre.y) / radius.y)
+			var dir := Vector2.from_angle(n.angle())
+			var rim := 0.8 + 0.2 * noise.get_noise_2d(dir.x * 1.6, dir.y * 1.6)
+			var d := 1.0 - n.length() / rim
+			if lobe:
+				d = maxf(d, (1.0 - ((n - lobe_at) / lobe_r).length()) * 0.8)
+			# an uneven bottom, its lumps the same size whatever the puddle's size
+			d += 0.08 * noise.get_noise_2d(x * 0.4 * 42.0 / size.x, y * 0.7 * 20.0 / size.y + 40.0)
+			if x == 0 or y == 0 or x == size.x - 1 or y == size.y - 1:
+				d = 0.0
+			depth[y * size.x + x] = d
+			top = maxf(top, d)
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	for y in size.y:
+		for x in size.x:
+			var d := depth[y * size.x + x] / maxf(top, 0.001)
+			if d > 0.0:
+				var v := clampf(d, 0.004, 1.0)
+				img.set_pixel(x, y, Color(v, v, v, 1.0))
+	return {"image": img, "texture": ImageTexture.create_from_image(img), "size": size}
 
 
 # ---------------------------------------------------------------- drawing
 
 func _refresh_sprites() -> void:
-	if not _built:
+	if not _ready_world:
 		return
+	var view := _view_rect()
 	var want: Dictionary = {}
-	if wetness > 0.0 or dampness > 0.005:
-		for i in _sites_in(_view_rect()):
-			if (site_fill(i) > 0.0 or site_damp(i) > 0.0) and not _under_plot(i) \
-					and _view_rect().has_point(_sites[i]["pos"]):
+	if dampness > 0.005:
+		for i in _sites_in(view):
+			if (site_fill(i) > 0.0 or site_damp(i) > 0.0) and not _under_plot(i) and view.has_point(_sites[i]["pos"]):
 				want[i] = true
 	for i: int in _active.keys():
 		if not want.has(i):
-			var s: Sprite2D = _active[i]
-			s.visible = false
-			_pool.append(s)
-			_active.erase(i)
+			_release(i)
 	var rain := _rain()
+	var movers := _movers(view)
 	for i: int in want:
-		var s: Sprite2D = _active.get(i)
-		if s == null:
-			s = _pool.pop_back() if not _pool.is_empty() else _new_sprite()
-			var site := _sites[i]
-			s.texture = _shapes[site["shape"]]["texture"]
-			s.flip_h = site["flip"]
-			s.position = site["pos"]
-			s.visible = true
-			_active[i] = s
-		var mat := s.material as ShaderMaterial
-		mat.set_shader_parameter(&"fill", site_fill(i))
-		mat.set_shader_parameter(&"damp", site_damp(i))
-		mat.set_shader_parameter(&"rain", rain)
-		mat.set_shader_parameter(&"now", _anim_time)
-		mat.set_shader_parameter(&"ripples", _ripples_for(s))
+		var entry: Dictionary = _active.get(i, {})
+		if entry.is_empty():
+			entry = _activate(i)
+		var site := _sites[i]
+		var fill := site_fill(i)
+		var under: Sprite2D = entry["under"]
+		var um := under.material as ShaderMaterial
+		um.set_shader_parameter(&"fill", fill)
+		um.set_shader_parameter(&"damp", site_damp(i))
+		um.set_shader_parameter(&"dug", site["dug"])
+		um.set_shader_parameter(&"now", _anim_time)
+		var water: Sprite2D = entry.get("water")
+		if water == null:
+			continue
+		var level := clampi(int(ceil(fill / FULL * FILL_LEVELS)) - 1, -1, FILL_LEVELS - 1)
+		water.visible = level >= 0
+		if level < 0:
+			continue
+		water.texture = _level(site["shape"], level)
+		var wm := water.material as ShaderMaterial
+		wm.set_shader_parameter(&"fill", fill)
+		wm.set_shader_parameter(&"rain", rain)
+		wm.set_shader_parameter(&"now", _anim_time)
+		wm.set_shader_parameter(&"ripples", _ripples_for(water))
+		_update_reflections(entry, water, movers)
 
 
-func _new_sprite() -> Sprite2D:
+func _activate(i: int) -> Dictionary:
+	var site := _sites[i]
+	var shape := _shape_of(i)
+	var under: Sprite2D = _pool_under.pop_back() if not _pool_under.is_empty() else _new_sprite(_under_layer, false)
+	under.texture = shape["texture"]
+	under.flip_h = site["flip"]
+	under.position = site["pos"]
+	under.visible = true
+	var um := under.material as ShaderMaterial
+	um.set_shader_parameter(&"mode", 2 if site["kind"] == MUD else 1)
+	um.set_shader_parameter(&"seed", site["seed"])
+	var entry := {"under": under}
+	if site["kind"] == PUDDLE:
+		var water: Sprite2D = _pool_water.pop_back() if not _pool_water.is_empty() else _new_sprite(_water_layer, true)
+		water.flip_h = site["flip"]
+		water.position = site["pos"]
+		water.texture = _level(site["shape"], FILL_LEVELS - 1)
+		water.visible = true
+		entry["water"] = water
+		var reflect := Node2D.new()
+		reflect.name = "Reflections"
+		reflect.modulate = REFLECT_TINT
+		water.add_child(reflect)
+		entry["reflect"] = reflect
+		_add_static_reflections(entry, i)
+	_active[i] = entry
+	return entry
+
+
+func _release(i: int) -> void:
+	var entry: Dictionary = _active[i]
+	var under: Sprite2D = entry["under"]
+	under.visible = false
+	_pool_under.append(under)
+	var water: Sprite2D = entry.get("water")
+	if water:
+		var reflect: Node2D = entry.get("reflect")
+		if reflect:
+			water.remove_child(reflect)
+			reflect.queue_free()
+		water.visible = false
+		_pool_water.append(water)
+	_active.erase(i)
+
+
+func _release_all() -> void:
+	for i: int in _active.keys():
+		_release(i)
+
+
+func _new_sprite(layer: Node2D, clips: bool) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.centered = true
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
+	mat.set_shader_parameter(&"mode", 0)
 	s.material = mat
-	add_child(s)
-	move_child(s, 0) # under the splash drops
+	if clips:
+		s.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW # its reflections stay on the water
+	layer.add_child(s)
 	return s
 
 
@@ -548,6 +838,126 @@ func _view_rect() -> Rect2:
 	return Rect2(centre - size / 2.0, size).grow(view_margin)
 
 
+# ---------------------------------------------------------------- reflections
+
+## Props standing just behind a puddle (their base above its middle, within reach): mirrored once.
+func _add_static_reflections(entry: Dictionary, i: int) -> void:
+	var at: Vector2 = _sites[i]["pos"]
+	var size: Vector2i = _shape_of(i)["size"]
+	var b := Vector2i((at / BUCKET).floor())
+	for y in range(b.y - 1, b.y + 2):
+		for x in range(b.x - 1, b.x + 2):
+			for item: Variant in _props.get(Vector2i(x, y), []):
+				if not is_instance_valid(item) or not (item as Node2D).is_visible_in_tree():
+					continue
+				var n := item as Node2D
+				var p := n.global_position
+				if absf(p.x - at.x) < size.x / 2.0 + 40.0 and p.y < at.y + 2.0 and p.y > at.y - size.y / 2.0 - 70.0:
+					_mirror(_holder(entry, n), n, false)
+
+
+## The player and the monsters in view (they move: mirrored again every frame).
+func _movers(view: Rect2) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	var player := _player_node()
+	if player:
+		out.append(player)
+	for m: Node in get_tree().get_nodes_in_group(&"monster"):
+		if m is Node2D and view.has_point((m as Node2D).global_position):
+			out.append(m)
+	return out
+
+
+func _update_reflections(entry: Dictionary, water: Sprite2D, movers: Array[Node2D]) -> void:
+	var reflect: Node2D = entry["reflect"]
+	var rect := Rect2(water.position - water.texture.get_size() / 2.0, water.texture.get_size())
+	var near: Dictionary = {}
+	for m in movers:
+		var feet := m.global_position
+		# its reflection reaches the water: standing above the water's bottom edge, close by
+		if feet.x > rect.position.x - 24.0 and feet.x < rect.end.x + 24.0 and feet.y < rect.end.y + 4.0 \
+				and feet.y > rect.position.y - 40.0:
+			near[m.get_instance_id()] = true
+			_mirror(_holder(entry, m), m, true)
+	for holder in reflect.get_children():
+		if holder.has_meta(&"moves") and not near.has(int(holder.get_meta(&"source"))):
+			reflect.remove_child(holder)
+			holder.queue_free()
+
+
+func _holder(entry: Dictionary, source: Node2D) -> Node2D:
+	var reflect: Node2D = entry["reflect"]
+	var key := "R%d" % source.get_instance_id()
+	var holder := reflect.get_node_or_null(key) as Node2D
+	if holder == null:
+		holder = Node2D.new()
+		holder.name = key
+		holder.set_meta(&"source", source.get_instance_id())
+		reflect.add_child(holder)
+	return holder
+
+
+## Copies every visible sprite of `source` into `holder`, mirrored about the source's feet line.
+func _mirror(holder: Node2D, source: Node2D, moves: bool) -> void:
+	if moves:
+		holder.set_meta(&"moves", true)
+	# where it is drawn (the player is drawn between physics steps), mirrored about its feet line
+	var shift := Vector2.ZERO
+	if source.has_method(&"drawn_position"):
+		shift = (source.call(&"drawn_position") as Vector2) - source.global_position
+	var mirror := Transform2D(0.0, Vector2(1, -1), 0.0, Vector2(0, 2.0 * (source.global_position.y + shift.y))) \
+		* Transform2D(0.0, shift)
+	var sprites: Array[CanvasItem] = []
+	_collect(source, sprites)
+	while holder.get_child_count() < sprites.size():
+		holder.add_child(Sprite2D.new())
+	for k in holder.get_child_count():
+		var copy := holder.get_child(k) as Sprite2D
+		if k >= sprites.size():
+			copy.visible = false
+			continue
+		copy.visible = true
+		var s := sprites[k]
+		copy.global_transform = mirror * s.get_global_transform()
+		if s is AnimatedSprite2D:
+			var a := s as AnimatedSprite2D
+			copy.texture = a.sprite_frames.get_frame_texture(a.animation, a.frame) if a.sprite_frames else null
+			copy.centered = a.centered
+			copy.offset = a.offset
+			copy.flip_h = a.flip_h
+			copy.flip_v = a.flip_v
+			copy.hframes = 1
+			copy.vframes = 1
+			copy.frame = 0
+			copy.region_enabled = false
+		else:
+			var sp := s as Sprite2D
+			copy.texture = sp.texture
+			copy.centered = sp.centered
+			copy.offset = sp.offset
+			copy.flip_h = sp.flip_h
+			copy.flip_v = sp.flip_v
+			copy.hframes = sp.hframes
+			copy.vframes = sp.vframes
+			copy.frame = sp.frame
+			copy.region_enabled = sp.region_enabled
+			copy.region_rect = sp.region_rect
+		copy.self_modulate = Color(1, 1, 1, s.self_modulate.a * s.modulate.a)
+
+
+## The sprites that make up a thing's picture, in drawing order (bars, aim marks, labels and particles
+## are not sprites).
+func _collect(node: Node, out: Array[CanvasItem]) -> void:
+	for c in node.get_children():
+		if not c is CanvasItem or not (c as CanvasItem).visible or c is CPUParticles2D:
+			continue
+		if c is Sprite2D or c is AnimatedSprite2D:
+			out.append(c)
+		_collect(c, out)
+
+
+# ---------------------------------------------------------------- effects
+
 func _make_drops() -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	p.emitting = false
@@ -571,14 +981,54 @@ func _make_drops() -> CPUParticles2D:
 	return p
 
 
-# ---------------------------------------------------------------- steps
+## Clods of mud flung up by the shovel.
+func _dig_effects(at: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at + Vector2(0, -2)
+	p.z_index = 1
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 12
+	p.lifetime = 0.6
+	p.direction = Vector2.UP
+	p.spread = 60.0
+	p.initial_velocity_min = 30.0
+	p.initial_velocity_max = 70.0
+	p.gravity = Vector2(0, 300)
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color("614030"))
+	ramp.set_color(1, Color(0.17, 0.14, 0.09, 0.0))
+	p.color_ramp = ramp
+	_entities().add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+	_play(_dig_sound, at, -6.0)
 
-## Step ripples for the player, and for monsters near the view.
+
+func _play(stream: AudioStream, at: Vector2, volume_db: float) -> void:
+	if stream == null:
+		return
+	var sound := _sounds[_sound_next]
+	_sound_next = (_sound_next + 1) % _sounds.size()
+	sound.stream = stream
+	sound.global_position = at
+	sound.volume_db = volume_db
+	sound.pitch_scale = _rng.randf_range(0.9, 1.1)
+	sound.play()
+
+
+# ---------------------------------------------------------------- steps and digging
+
+## Step ripples for the player, and for monsters near the view; the shovel digs mud.
 func _check_steps(delta: float) -> void:
-	if not _built or wetness <= 0.0:
+	var player := _player_node()
+	if player and player.has_signal(&"tool_used") and not player.is_connected(&"tool_used", _on_tool_used):
+		player.connect(&"tool_used", _on_tool_used)
+	if not _ready_world or wetness <= 0.0:
 		_was_inside = false
 		return
-	var player := _player_node()
 	if player and player is CharacterBody2D:
 		var feet := player.global_position
 		var speed := (player as CharacterBody2D).velocity.length()
@@ -605,8 +1055,21 @@ func _check_steps(delta: float) -> void:
 		_monster_steps[id] = maxf(left, 0.0)
 
 
+func _on_tool_used(item: ItemData, at: Vector2) -> void:
+	if item and item.tool == &"shovel":
+		dig_at(at)
+
+
 func _interval(speed: float) -> float:
 	return clampf(step_interval * 90.0 / maxf(speed, 1.0), 0.14, 0.45)
+
+
+func _entities() -> Node:
+	if _ground:
+		var e := _ground.get_parent().get_node_or_null(^"Entities")
+		if e:
+			return e
+	return get_parent()
 
 
 func _player_node() -> Node2D:

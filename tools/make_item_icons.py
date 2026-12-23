@@ -189,6 +189,25 @@ def sickle() -> Image.Image:
     return outlined(img)
 
 
+def earthworm() -> Image.Image:
+    """A fat earthworm in an S-curl, pink-brown with a pale band (its saddle) and a lit top edge."""
+    img, d = canvas()
+    body = [(3, 11), (4, 12), (5, 12), (6, 11), (7, 10), (7, 9), (8, 8), (9, 7), (10, 7), (11, 8), (12, 9), (12, 10),
+            (11, 11)]
+    px = img.load()
+    for i, (x, y) in enumerate(body):
+        px[x, y] = c("af7f73")
+        px[x, y + 1] = c("97695a")  # the underside, in shadow
+        if 5 <= i <= 6:
+            px[x, y] = c("c38b80")  # the saddle band
+            px[x, y + 1] = c("af7f73")
+    px[3, 11] = c("c38b80")  # the head end, lit
+    px[11, 11] = c("97695a")
+    for x, y in [(9, 6), (10, 6), (8, 7)]:
+        px[x, y] = c("c38b80")  # light along the top of the curl
+    return outlined(img)
+
+
 def club() -> Image.Image:
     img, d = canvas()
     d.line([(2, 14), (6, 10)], fill=WOOD, width=2)
@@ -742,7 +761,7 @@ ICONS = {
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler,
     "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "logs": logs, "stones": stones, "sticks": sticks, "mushrooms": mushrooms,
     "wooden_buckler_held": buckler_held,
-    "sickle": sickle, "sickle_held": mirrored(sickle),
+    "sickle": sickle, "sickle_held": mirrored(sickle), "earthworm": earthworm,
     "axe_held": mirrored(axe), "pickaxe_held": mirrored(pickaxe), "shovel_held": mirrored(shovel),
     "wooden_bucket": wooden_bucket, "wooden_bucket_empty": wooden_bucket_empty, "wooden_bucket_held": wooden_bucket_held,
     "carrot_seeds": carrot_seeds, "carrot": carrot, "plant_fiber": plant_fiber, "marshwort": marshwort,

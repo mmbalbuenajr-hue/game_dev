@@ -626,25 +626,37 @@ func _run() -> void:
 	await process_frame
 	_check(not (weather.get_node("Fog") as CanvasItem).visible and weather.tint().is_equal_approx(Color.WHITE), "clear skies")
 
-	# Rain puddles: they fill in the rain (higher in heavy rain), dry afterwards (slower in Winter),
-	# and ripple and splash when walked through.
+	# Rain puddles: every rain on dry ground scatters them afresh; they fill in the rain (more and
+	# bigger in heavy rain), reflect him, dry afterwards (slower in Winter), and ripple and splash when
+	# walked through. Rain-soaked mud: the shovel digs earthworms out of it.
 	var puddles := main.get_node("TestMap/Puddles") as Puddles
-	_check(puddles.site_count() > 100, "puddle sites on the forest's dirt (%d)" % puddles.site_count())
 	puddles.set_wetness(0.0)
+	puddles.dampness = 0.0
 	weather.set_weather(&"light_rain", true)
+	puddles.advance(1.0)
+	puddles.finish_scatter()
+	_check(puddles.puddle_count() > 300 and puddles.mud_count() > 100,
+		"rain scatters puddles and soaked mud over the forest (%d, %d)" % [puddles.puddle_count(), puddles.mud_count()])
+	_check(puddles.largest_puddle() >= 76, "some are big pools (%d px wide)" % puddles.largest_puddle())
 	puddles.advance(600.0)
+	var light_water := puddles.water_amount()
 	_check(puddles.wetness > 0.4 and puddles.wetness < 0.6, "light rain leaves the ground half soaked (%.2f)" % puddles.wetness)
 	weather.set_weather(&"heavy_rain", true)
 	puddles.advance(puddles.fill_seconds)
 	_check(puddles.wetness > 0.97, "heavy rain soaks it within %d s (%.2f)" % [puddles.fill_seconds, puddles.wetness])
-	var pud := puddles.puddle_near(player.global_position, 600.0)
+	_check(puddles.water_amount() > light_water * 1.8, "heavy rain: more and bigger puddles (%.0f vs %.0f)"
+		% [puddles.water_amount(), light_water])
+	var pud := puddles.puddle_near(player.global_position, 1600.0, 42)
 	_check(pud != Vector2.INF and puddles.is_puddle(pud), "a puddle near the camp holds water")
 	var before_puddle := player.global_position
-	player.global_position = pud + Vector2(0, -40)
+	player.global_position = pud + Vector2(0, -6)
 	player.snap_camera()
 	await physics_frame
 	await process_frame
+	await process_frame
 	_check(puddles.shown_count() > 0, "puddles in view are drawn (%d)" % puddles.shown_count())
+	_check(puddles.reflection_count() > 0, "standing at the water's edge, he's reflected in it (%d pictures)"
+		% puddles.reflection_count())
 	_check(not puddles.splash(Vector2(-500, -500)), "no splash on dry ground")
 	player.global_position = pud
 	await physics_frame
@@ -652,6 +664,22 @@ func _run() -> void:
 	await process_frame
 	_check(puddles.ripple_count() > 0, "stepping into a puddle sends out ripples")
 	await _shot("10b_puddle")
+	var mud := puddles.mud_near(player.global_position, 2400.0)
+	_check(mud != Vector2.INF, "the rain has soaked some patches of soil")
+	var worm := load("res://data/items/earthworm.tres") as ItemData
+	var worms_before := inv.count_of(worm)
+	player.global_position = mud + Vector2(0, -16)
+	player.facing = &"south"
+	player.snap_camera()
+	await physics_frame
+	player.stamina = player.max_stamina
+	inv.select(3) # the shovel
+	await process_frame
+	_check(player.use_held_item(mud), "he digs the mud with the shovel")
+	await create_timer(1.8).timeout
+	_check(inv.count_of(worm) > worms_before, "and digs up earthworms (%d)" % (inv.count_of(worm) - worms_before))
+	_check(not puddles.dig_at(mud), "a dug patch gives no more")
+	inv.select(0)
 	weather.set_weather(&"clear", true)
 	var pud_clock := root.get_node("GameClock")
 	var season_was: StringName = pud_clock.season
@@ -666,8 +694,24 @@ func _run() -> void:
 	_check(puddles.wetness > 0.4 and puddles.wetness < 0.6, "after the rain they shrink as they dry (%.2f)" % puddles.wetness)
 	puddles.advance(puddles.dry_seconds * 3.0 / puddles.drying_factor())
 	await process_frame
+	await process_frame
 	_check(puddles.wetness == 0.0 and puddles.dampness == 0.0 and not puddles.is_puddle(pud) and puddles.shown_count() == 0,
-		"and in time they're gone, damp soil and all")
+		"and in time they're gone, damp soil and mud and all (wet %.2f, damp %.2f, puddle %s, shown %d)"
+		% [puddles.wetness, puddles.dampness, puddles.is_puddle(pud), puddles.shown_count()])
+	var old_spots := puddles.puddle_positions()
+	var old_episode := puddles.episode
+	weather.set_weather(&"light_rain", true)
+	puddles.advance(1.0)
+	puddles.finish_scatter()
+	var same_spots := 0
+	for p in puddles.puddle_positions():
+		if old_spots.has(p):
+			same_spots += 1
+	_check(puddles.episode == old_episode + 1 and same_spots < puddles.puddle_count() / 5,
+		"the next rain makes its puddles in new places (%d of %d the same)" % [same_spots, puddles.puddle_count()])
+	weather.set_weather(&"clear", true)
+	puddles.set_wetness(0.0)
+	puddles.dampness = 0.0
 	player.global_position = before_puddle
 	player.snap_camera()
 	await physics_frame
