@@ -254,7 +254,10 @@ def add_tool_anims(data: dict, which: list) -> list:
                 for side in ("r", "l"):
                     word = "right" if side == "r" else "left"
                     hand = proj(pel + np.array(fr[word + "_hand"]), d)
-                    if skin.size:
+                    lift = float(fr.get(word + "_lift", 0.0))  # px the held item is raised past the hand
+                    if lift:  # held high overhead (the arm can only reach the top of the head)
+                        hand = hand + np.array([0.0, -lift])
+                    elif skin.size:
                         px = skin[:, ::-1] - np.array(ORIGIN)
                         dist = np.linalg.norm(px - hand, axis=1)
                         if dist.min() <= SNAP:

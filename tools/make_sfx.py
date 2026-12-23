@@ -7,7 +7,7 @@ Every sound is built from shaped noise, so it is deterministic (fixed seeds) and
   twig_snap_N      brittle crack + small cracks + dry twig crackle (twig shrubs, dead bushes, brambles)
   tree_bump_N      dull trunk thud + leaves shaking overhead (bumping a tree)
   trunk_knock_N    hollow knock of a dead, leafless trunk
-  shield_slam_N    heavy shield impact (thud, metal clang, wood crack) for the Shield Slam
+  shield_slam_N    the Shield Slam: shield into the ground (thud, clang, earth crack, rumble, debris)
 Harvesting (game/world/harvestable.gd):
   axe_chop_N       axe biting into wood: a sharp knock with a woody ring and a splinter crack
   tree_fall_N      a felled tree giving way: creaking fibres, then a tearing crack
@@ -407,20 +407,21 @@ def water_plop(seed: int) -> np.ndarray:
 
 
 def shield_slam(seed: int) -> np.ndarray:
-    """Shield Slam: a heavy body-weight thud with a dull metal clang off the shield boss, a short
-    wooden crack from the shield's planks and a low rumble tail."""
+    """Shield Slam: the shield driven into the ground. A heavy body-weight thud, a dull metal clang off
+    the shield boss, a cracking of earth, a long low rumble of the shockwave and pattering debris."""
     rng = np.random.default_rng(seed)
-    dur = 0.6
+    dur = 1.1
     t = t_axis(dur)
-    f0 = rng.uniform(62, 78)
-    thud = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 1.2 * np.exp(-t / 0.02))) / RATE) * np.exp(-t / 0.11)
-    punch = band(rng.normal(0, 1, t.size), 90, 600) * np.exp(-t / 0.025)
+    f0 = rng.uniform(52, 64)
+    thud = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 1.4 * np.exp(-t / 0.02))) / RATE) * np.exp(-t / 0.14)
+    punch = band(rng.normal(0, 1, t.size), 80, 500) * np.exp(-t / 0.03)
     clang = ring(rng, t, (rng.uniform(310, 360), rng.uniform(690, 760), rng.uniform(1180, 1300), rng.uniform(2050, 2250)),
                  (0.05, 0.16)) * np.exp(-t / 0.2)
-    planks = band(rng.normal(0, 1, t.size), 700, 3000) * np.exp(-t / 0.012)
-    rumble = lowpass(rng.normal(0, 1, t.size), 160) * np.exp(-t / 0.2)
-    return finish(1.3 * thud + 0.8 * punch + 0.32 * clang + 0.35 * planks + 0.6 * rumble, 0.85)
-
+    crack = highpass(grains(rng, 0.18, 18, (0.001, 0.004), lambda r: r.uniform(0.2, 0.8), (0.0, 0.12)), 1200)
+    crack = np.pad(crack, (0, t.size - crack.size))
+    rumble = lowpass(rng.normal(0, 1, t.size), 120) * np.exp(-t / 0.38) * (1 - np.exp(-t / 0.03))
+    patter = band(grains(rng, dur, 26, (0.002, 0.006), lambda r: r.uniform(0.05, 0.3), (0.15, 0.8)), 600, 4000)
+    return finish(1.3 * thud + 0.8 * punch + 0.3 * clang + 0.5 * crack + 1.1 * rumble + 0.5 * patter, 0.9)
 
 SETS = {
     "grass_rustle": (grass_rustle, 5),

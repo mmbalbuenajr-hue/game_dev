@@ -1692,6 +1692,8 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		and slam.split_for(shield).keys() == [&"blunt"], "1.2x the shield's power, blunt")
 	var secs := player._frames_seconds(StringName("shield_slam_east"), 0, 11) / slam.speed_scale
 	_check(secs >= 0.65 and secs <= 0.85, "the slam takes %.2f s (0.65-0.85)" % secs)
+	_check(slam.callout == "SHIELD SLAM!" and &"shockwave" in slam.events.get(slam.hit_frames[0], [])
+		and &"shield_glint" in slam.events.get(2, []), "it calls out its name, glints on the way up and shockwaves on impact")
 	_check(player.sprite.sprite_frames.has_animation(&"shield_slam_south_west")
 		and player.sprite.sprite_frames.get_frame_count(&"shield_slam_north") == 12, "drawn in all 8 directions, 12 frames")
 
@@ -1769,10 +1771,10 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		"Reactive dummy: its wind-up is interrupted, +50%% poise damage (%.0f vs %.0f)" % [lost, calm_loss])
 	rx.take_hit(99999.0, player.global_position)
 
-	# The hit area: short and wide, in front only.
+	# The hit area: a circular shockwave all round him (in front, beside, behind), not further.
 	var center := start + Vector2(0, -6)
-	var probes := {"front": Vector2(18, 0), "front_wide": Vector2(9, 15), "behind": Vector2(-16, 0),
-		"too_far": Vector2(34, 0)}
+	var probes := {"front": Vector2(18, 0), "side": Vector2(0, 30), "behind": Vector2(-34, 0),
+		"too_far": Vector2(60, 0)}
 	var got := {}
 	for key: String in probes:
 		var m: Monster = make.call(standard, center + probes[key])
@@ -1780,8 +1782,8 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		got[key] = m in AttackResolver.targets(get_root().get_tree(), slam, center, Vector2.RIGHT)
 		m.take_hit(99999.0, player.global_position)
 		await process_frame
-	_check(got["front"] and got["front_wide"] and not got["behind"] and not got["too_far"],
-		"short, wide frontal hit area (%s)" % str(got))
+	_check(slam.shape == AttackData.Shape.CIRCLE and got["front"] and got["side"] and got["behind"]
+		and not got["too_far"], "a circular shockwave round him, radius %.0f (%s)" % [slam.reach, str(got)])
 
 	# The live combo: right click x3 plays bash, swipe, then the slam; one hit; combo over after it.
 	player.global_position = start
@@ -1808,6 +1810,8 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		while started.size() < i + 1 and waited < 2.0:
 			await create_timer(0.02).timeout
 			waited += 0.02
+	var bubble := player.get_node_or_null(^"SpeechBubble") as SpeechBubble
+	_check(bubble != null and bubble.text == "SHIELD SLAM!", "a chat bubble says SHIELD SLAM! over his head")
 	# Mid-slam the aim is locked: the mouse (top-left of the view here) doesn't turn him.
 	while player.is_attacking() and player.current_attack().id == &"shield_slam" and player.sprite.frame < 8:
 		facing_locked = facing_locked and player.facing == &"east"
@@ -1820,6 +1824,8 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	player.attack_started.disconnect(on_start)
 	player.struck.disconnect(on_struck)
 	var slam_hits := hits_seen.filter(func(h: Array) -> bool: return h[0] == &"shield_slam")
+	var waves := get_nodes_in_group(&"shockwave")
+	_check(waves.size() >= 1, "the impact spawns the shockwave effect (ring, cracks, dust, debris, sparks)")
 	_check(started == [&"shield_bash", &"shield_swipe", &"shield_slam"], "right click x3: bash, swipe, Shield Slam (%s)" % str(started))
 	_check(slam_hits.size() == 1, "the slam hits once (no duplicate hits: %s)" % str(slam_hits))
 	_check(facing_locked, "his direction is locked while the slam commits")

@@ -486,6 +486,8 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 		_start_lunge()
 	if attack.swing_sound != &"":
 		_play_sound(attack.swing_sound)
+	if attack.callout != "":
+		SpeechBubble.say(self, attack.callout)
 	attack_started.emit(attack, String(step["sequence"]))
 	combo_changed.emit(combo.sequence)
 	if String(step["finisher"]) != "":
@@ -512,6 +514,12 @@ func _attack_frame(f: int) -> void:
 				_kick_dust(9, 0.55)
 			&"impact_burst": # concentrated shards where the shield meets the target
 				_impact_burst(global_position + Vector2(0, -7) + _attack_aim * 15.0, _attack_aim)
+			&"shockwave": # the ground slam's ring, cracks, dust, debris and sparks, out to the hit radius
+				ShockwaveEffect.spawn(get_parent(), global_position + _attack_aim * 6.0, _attack.reach)
+			&"shield_glint": # the raised shield catches the light
+				_shield_glint()
+			&"whoosh":
+				_play_sound(&"dash_whoosh")
 		attack_event.emit(event, _attack)
 	if _attack.move_distance > 0.0 and f == _attack.move_frames.x and f > 0:
 		_start_lunge()
@@ -1217,6 +1225,8 @@ func _process(_delta: float) -> void:
 
 ## Puts the camera straight on him (after a jump such as waking at camp), with no catching up.
 func snap_camera() -> void:
+	if camera == null: # before _ready: _ready places it
+		return
 	_cam_follow = global_position
 	_cam_offset = Vector2.ZERO
 	_phys_prev = global_position
@@ -1397,6 +1407,37 @@ func _layer_sprites() -> Array[AnimatedSprite2D]:
 
 
 ## A puff of dust at his feet (sprint steps, dash take-off).
+## A twinkling star and a swirl of golden motes on the shield in his off hand (a special's wind-up).
+func _shield_glint() -> void:
+	var hand := rig.get_node_or_null(^"HandL") as Node2D
+	if hand == null:
+		return
+	var glint := GlintFx.new()
+	hand.add_child(glint)
+	glint.position = Vector2(0, -3)
+	var p := CPUParticles2D.new()
+	p.amount = 14
+	p.lifetime = 0.45
+	p.one_shot = true
+	p.explosiveness = 0.6
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 6.0
+	p.direction = Vector2(0, -1)
+	p.spread = 180.0
+	p.initial_velocity_min = 6.0
+	p.initial_velocity_max = 18.0
+	p.gravity = Vector2(0, -20)
+	p.color = Color(1.0, 0.86, 0.42)
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.95, 0.7))
+	fade.set_color(1, Color(1.0, 0.7, 0.2, 0.0))
+	p.color_ramp = fade
+	p.z_index = 5
+	p.finished.connect(p.queue_free)
+	hand.add_child(p)
+	p.emitting = true
+
+
 ## A tight, fast spray of bright chips and sparks along `dir` (a heavy shield impact).
 func _impact_burst(at: Vector2, dir: Vector2) -> void:
 	var parent := get_parent()

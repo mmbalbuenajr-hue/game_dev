@@ -302,6 +302,42 @@ def unmerge_like(row: list[np.ndarray], bare_row: list[np.ndarray]) -> list[np.n
     return out
 
 
+def unmerge_fit(row: list[np.ndarray], bare_row: list[np.ndarray]) -> list[np.ndarray]:
+    """unmerge_like() for a hair layer, by fit instead of guessing: each bare frame gets the hair frame
+    (in order, a repeat where the GIF dropped one) that sits best on its head: hair pixels over the
+    figure count for, hair over empty space counts twice against, and so does a bare top of the head.
+    Dynamic programming over the order."""
+    frames = [f for f in row if f[..., 3].any()]
+    n, m = len(bare_row), len(frames)
+    if m >= n or not frames:
+        return row
+    fit = np.zeros((n, m))
+    for k, b in enumerate(bare_row):
+        body = b[..., 3] > 0
+        rows = np.nonzero(body.any(1))[0]
+        head = np.zeros_like(body)
+        if rows.size:  # the top of the head: the figure's first 7 rows
+            head[rows[0]:rows[0] + 7] = body[rows[0]:rows[0] + 7]
+        for j, h in enumerate(frames):
+            hair = h[..., 3] > 0
+            fit[k, j] = (hair & body).sum() - 2.0 * (hair & ~body).sum() - 1.5 * (head & ~hair).sum()
+    best = np.full((n, m), -np.inf)
+    back = np.zeros((n, m), int)
+    best[0, 0] = fit[0, 0]
+    for k in range(1, n):
+        for j in range(m):
+            stay = best[k - 1, j]
+            step = best[k - 1, j - 1] if j > 0 else -np.inf
+            back[k, j] = j if stay >= step else j - 1
+            best[k, j] = max(stay, step) + fit[k, j]
+    j = m - 1
+    picks = [0] * n
+    for k in range(n - 1, -1, -1):
+        picks[k] = j
+        j = back[k, j]
+    return [frames[j] for j in picks]
+
+
 def import_knight(bare: dict, offsets: dict) -> None:
     """The knight: body_<anim> = the base wearing his hair; his armour as knight_chest / knight_legs."""
     if not (KNIGHT / "combat_bare.png").exists():
@@ -369,7 +405,7 @@ def import_knight_clips(offset: tuple) -> None:
             rows["hair"] = []
             for r, bare_row in enumerate(rows["bare"]):
                 frames_b = [f for f in bare_row if f[..., 3].any()]
-                hair = unmerge_like(hair_rows[r][:len(frames_b)], frames_b)
+                hair = unmerge_fit(hair_rows[r][:len(frames_b)], frames_b)
                 out = []
                 for b_f, h_f in zip(frames_b, hair):
                     f = b_f.copy()

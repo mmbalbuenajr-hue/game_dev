@@ -10,32 +10,34 @@ display_name = "Shield Slam"
 input = &"heavy"
 source = 1
 animation = &"shield_slam"
-speed_scale = 1.4
+speed_scale = 1.2
 events = {
+2: [&"shield_glint"],
 3: [&"windup_peak"],
-5: [&"impact", &"impact_burst", &"dust"]
+4: [&"whoosh"],
+5: [&"impact", &"shockwave", &"dust"]
 }
-effect = &"shield_impact"
 sound = &"shield_slam"
+callout = "SHIELD SLAM!"
 damage_scale = 1.2
 damage_split = {
 &"blunt": 1.0
 }
 poise_damage = 34.0
 stagger_power = 2.6
-knockback = 170.0
+knockback = 130.0
 crowd_control = &"stun"
 cc_duration = 1.0
 interrupt_poise_bonus = 0.5
 status_amounts = PackedFloat32Array()
 hit_frames = PackedInt32Array(5)
-reach = 21.0
-arc_degrees = 70.0
-move_distance = 9.0
+shape = 2
+reach = 40.0
+move_distance = 5.0
 move_frames = Vector2i(4, 5)
-stamina_cost = 12.0
-buffer_from_frame = 7
+stamina_cost = 14.0
+buffer_from_frame = 8
 cancel_from_frame = 10
-hitstop = 0.11
-camera_shake = 1.6
+hitstop = 0.13
+camera_shake = 3.0
 finisher_sequence = "HHH"

@@ -27,6 +27,8 @@ enum Source { PRIMARY, SECONDARY }
 @export var effect: StringName = &"" ## SkillEffect strip shown on the first hit (slash, thrust...)
 @export var sound: StringName = &"" ## SFX set played on the first hit frame
 @export var swing_sound: StringName = &"" ## SFX set played as the swing starts
+## Said in a chat bubble over his head as it starts (special skills: "SHIELD SLAM!"); empty = none.
+@export var callout: String = ""
 
 @export_group("Damage")
 @export var delivery: Delivery = Delivery.MELEE

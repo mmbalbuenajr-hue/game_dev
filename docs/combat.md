@@ -134,18 +134,23 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   3 stacks).
 - **Heavy Cut**: × 1.4 slash; poise 16; 30% penetration; stagger 1.8; 40 bleed buildup; 8 px lunge.
 - **Heavy Sweep**: multi-hit on 2 frames, × 0.7 each; 115° arc; 25 bleed buildup each.
-- **Shield Slam** (finisher HHH, `data/attacks/shield_slam.tres`, clip `shield_slam`, 12 frames, about
-  0.7 s): shield pulled in, knees bent with the weight back, a step and a full-body slam, the impact held,
-  follow-through, back to guard. Built for interrupting and breaking poise, not for damage:
+- **Shield Slam** (finisher HHH, a special: `data/attacks/shield_slam.tres`, clip `shield_slam`, 12
+  frames, about 0.8 s at speed 1.2): a "SHIELD SLAM!" chat bubble pops over his head (`AttackData.callout`,
+  `SpeechBubble`); he lifts the shield high overhead (a golden glint and motes on it, `shield_glint`),
+  holds it at the peak, then drives it into the ground in a deep crouch and rises back to guard. The
+  impact sends out a circular shockwave that staggers everything round him (`ShockwaveEffect`: a
+  white-gold flash, a gold ring racing out to the hit radius and a pale echo ring, glowing cracks that
+  split the ground, a ring of dust, thrown rocks and dirt that bounce, a fountain of sparks; hitstop
+  0.13 s, camera shake 3, the `shield_slam` sound: thud, clang, earth crack, rumble, debris).
+  Built for interrupting and breaking poise, not for damage:
   - × 1.2 of the shield's power, blunt (below every sword hit);
   - poise 34, +50% against a foe caught winding up or attacking (`interrupt_poise_bonus`);
     stagger 2.6 (beats the rootling's interrupt resistance);
   - a 1 s stun through the crowd-control rules: 1 / 0.6 / 0.3 s, then 6 s immune, so repeated slams
     never lock a foe; `cc_resistance` shortens it (the Heavy training dummy, 50%: 0.5 s);
   - bosses (`MonsterData.is_boss`) are never stunned or frozen: they take only the poise damage;
-  - short, wide hit area in front (21 px, 70° each side), hits once on frame 6; a 9 px step;
-  - knockback 170; hitstop 0.11 s; camera shake 1.6; `shield_impact` strip, a tight spray of sparks and
-    chips (`impact_burst` event), a dust burst at his feet (`dust` event), the `shield_slam` sound.
+  - hit area: a circle of 40 px round him (CIRCLE shape), hitting each foe once on frame 6; knockback
+    130 outward; a small 5 px step in.
   - The aim is locked while it plays; Shift or Space cancel it; after it the combo starts over.
 - **Block**:
   - stops 80% of a hit inside 70° of his facing;

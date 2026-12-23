@@ -1,0 +1,93 @@
+class_name SpeechBubble
+extends Node2D
+## A pixel-art chat bubble over a character's head (a special skill's name: "SHIELD SLAM!"). Pops in
+## with a little overshoot, holds, then rises and fades. Drawn in world pixels (Silkscreen 8 px), so it
+## stays crisp at the game's scale. SpeechBubble.say(parent, text) makes one; a new one replaces the old.
+
+const FONT := preload("res://assets/fonts/silkscreen.woff2")
+const FONT_SIZE := 8
+const PAPER := Color("f4e7c6")
+const PAPER_SHADE := Color("d9c69a")
+const INK := Color("2a1a12")
+const TEXT := Color("8a2a14")
+const GOLD := Color("e8b341")
+
+var text: String = ""
+var hold: float = 1.1
+var _t: float = 0.0
+var _size: Vector2i
+
+
+## Shows `text` over `parent` (a character), `height` px above its feet.
+static func say(parent: Node2D, text: String, height: float = 38.0, hold_seconds: float = 1.1) -> SpeechBubble:
+	for c in parent.get_children():
+		if c is SpeechBubble:
+			c.queue_free()
+	var b := SpeechBubble.new()
+	b.text = text
+	b.hold = hold_seconds
+	b.position = Vector2(0, -height)
+	b.z_index = 50
+	b.z_as_relative = false
+	b.name = "SpeechBubble"
+	parent.add_child(b)
+	return b
+
+
+func _ready() -> void:
+	var w := int(ceil(FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x))
+	_size = Vector2i(w + 10, 13)
+	scale = Vector2.ZERO
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var pop := 0.14
+	if _t < pop: # pop in with a small overshoot
+		var k := _t / pop
+		var s := 1.0 + 0.25 * sin(k * PI)
+		scale = Vector2.ONE * minf(k * 1.25, 1.0) * s
+	elif _t < pop + 0.08:
+		scale = Vector2.ONE
+	var out_start := pop + hold
+	if _t > out_start: # drift up and fade
+		var k := (_t - out_start) / 0.35
+		modulate.a = 1.0 - k
+		position.y -= delta * 14.0
+		if k >= 1.0:
+			queue_free()
+	queue_redraw()
+
+
+func _draw() -> void:
+	var w := _size.x
+	var h := _size.y
+	var x0 := -w / 2
+	var y0 := -h
+	# Body: a rounded box (1 px corners cut), dark ink outline, paper fill with a shaded bottom row.
+	var r := Rect2i(x0, y0, w, h)
+	_box(r, INK)
+	_box(r.grow(-1), PAPER)
+	draw_rect(Rect2(x0 + 1, y0 + h - 2, w - 2, 1), PAPER_SHADE)
+	# Tail, pointing down to the speaker.
+	for i in 3:
+		draw_rect(Rect2(-2 + i, y0 + h - 1 + i, 4 - 2 * i, 1), PAPER if i < 2 else INK)
+		draw_rect(Rect2(-3 + i, y0 + h - 1 + i, 1, 1), INK)
+		draw_rect(Rect2(2 - i, y0 + h - 1 + i, 1, 1), INK)
+	# Gold sparks at the corners on the pop.
+	if _t < 0.45:
+		var a := 1.0 - _t / 0.45
+		for p: Vector2 in [Vector2(x0 - 2, y0 - 2), Vector2(x0 + w + 1, y0 - 2), Vector2(x0 + w + 1, y0 + h - 1)]:
+			draw_rect(Rect2(p, Vector2(1, 1)), Color(GOLD, a))
+			draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), Color(GOLD, a * 0.5))
+			draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), Color(GOLD, a * 0.5))
+	# The text, with a one-pixel drop shadow.
+	var base := Vector2(x0 + 5, y0 + 9)
+	draw_string(FONT, base + Vector2(0, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, PAPER_SHADE)
+	draw_string(FONT, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
+
+
+func _box(r: Rect2i, c: Color) -> void:
+	draw_rect(Rect2(r.position.x + 1, r.position.y, r.size.x - 2, r.size.y), c)
+	draw_rect(Rect2(r.position.x, r.position.y + 1, r.size.x, r.size.y - 2), c)

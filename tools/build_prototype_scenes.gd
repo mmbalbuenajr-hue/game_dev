@@ -33,7 +33,7 @@ const ANIMS := [
 	["combat_strafe_right", 10.0, true],
 	["shield_bash", 14.0, false], # light attack 1 (left click): shield punched forward
 	["shield_swipe", 14.0, false], # light attack 2: shield swept across
-	["shield_slam", 14.0, false], # the shield chain's finisher (HHH): wind-up, step and a full-body slam
+	["shield_slam", 14.0, false], # the shield chain's finisher (HHH): shield raised overhead, slammed into the ground
 	["sword_heavy_1", 14.0, false], # heavy attack 1 (right click): diagonal cut
 	["sword_heavy_2", 14.0, false], # heavy attack 2: horizontal sweep
 	["block_raise", 18.0, false], # Shift in combat stance: shield up...
@@ -47,8 +47,8 @@ const ANIMS := [
 const FRAME_TIMING := {
 	"shield_bash": [1.0, 1.3, 1.6, 0.6, 0.8, 1.8, 1.0, 1.0, 0.9, 0.9],
 	"shield_swipe": [1.0, 1.3, 1.5, 0.6, 0.8, 1.7, 1.0, 1.0, 0.9, 0.9],
-	# guard, pull in, crouch back, held wind-up, step, SLAM (held), hold, hold, follow-through, recover x3
-	"shield_slam": [1.0, 1.2, 1.4, 1.7, 0.6, 1.8, 1.1, 1.0, 1.0, 0.9, 0.9, 0.9],
+	# guard, lift, overhead, held at the peak, down fast, IMPACT (held), hold, crouch, rise, recover x3
+	"shield_slam": [1.0, 1.0, 1.2, 2.2, 0.5, 2.0, 1.2, 1.0, 0.9, 0.9, 0.9, 0.9],
 	"sword_heavy_1": [1.0, 1.2, 1.6, 2.0, 0.6, 0.8, 1.8, 1.2, 1.0, 1.0, 0.9, 0.9],
 	"sword_heavy_2": [1.0, 1.2, 1.6, 1.9, 0.6, 0.8, 1.6, 1.2, 1.0, 1.0, 0.9, 0.9],
 	"weapon_draw": [1.0, 1.2, 1.0, 0.8, 0.8, 1.0, 1.0, 1.2],
@@ -332,18 +332,21 @@ const ATTACKS := [
 		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0,
 		"buffer_from_frame": 3, "cancel_from_frame": 9, "hitstop": 0.06, "camera_shake": 1.5, "effect": &"sword_sweep",
 		"sound": &"skill_slash", "status": [["bleeding", 25.0]], "events": {5: [&"impact"], 6: [&"impact"]}},
-	# Finisher of the shield chain (right click x3, "HHH"): built for interrupting and breaking poise,
-	# not for damage (1.2x the shield's power, below the sword's hits). A 1 s stun, cut by the crowd-
-	# control diminishing returns (stun 100 / 60 / 30% then immune) and by stun resistance; bosses only
-	# take the poise damage. Half again as much poise damage on a foe caught winding up or attacking.
+	# Finisher of the shield chain (right click x3, "HHH"), a special: he calls "SHIELD SLAM!", raises the
+	# shield overhead and slams it into the ground; a circular shockwave staggers everything around him.
+	# Built for interrupting and breaking poise, not for damage (1.2x the shield's power, below the
+	# sword's hits). A 1 s stun, cut by the crowd-control diminishing returns (stun 100 / 60 / 30% then
+	# immune) and by stun resistance; bosses only take the poise damage. Half again as much poise damage
+	# on a foe caught winding up or attacking.
 	{"id": "shield_slam", "display_name": "Shield Slam", "input": &"heavy", "source": AttackData.Source.SECONDARY,
-		"animation": &"shield_slam", "speed_scale": ATTACK_SPEED, "finisher_sequence": "HHH",
+		"animation": &"shield_slam", "speed_scale": 1.2, "finisher_sequence": "HHH", "callout": "SHIELD SLAM!",
 		"damage_scale": 1.2, "damage_split": {&"blunt": 1.0}, "poise_damage": 34.0, "interrupt_poise_bonus": 0.5,
-		"stagger_power": 2.6, "knockback": 170.0, "crowd_control": &"stun", "cc_duration": 1.0,
-		"hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 21.0, "arc_degrees": 70.0, "max_targets": 0,
-		"move_distance": 9.0, "move_frames": Vector2i(4, 5), "stamina_cost": 12.0, "buffer_from_frame": 7,
-		"cancel_from_frame": 10, "hitstop": 0.11, "camera_shake": 1.6, "effect": &"shield_impact",
-		"sound": &"shield_slam", "events": {3: [&"windup_peak"], 5: [&"impact", &"impact_burst", &"dust"]}},
+		"stagger_power": 2.6, "knockback": 130.0, "crowd_control": &"stun", "cc_duration": 1.0,
+		"hit_frames": [5], "shape": AttackData.Shape.CIRCLE, "reach": 40.0, "max_targets": 0,
+		"move_distance": 5.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0, "buffer_from_frame": 8,
+		"cancel_from_frame": 10, "hitstop": 0.13, "camera_shake": 3.0, "effect": &"",
+		"sound": &"shield_slam", "events": {2: [&"shield_glint"], 3: [&"windup_peak"], 4: [&"whoosh"],
+			5: [&"impact", &"shockwave", &"dust"]}},
 ]
 ## Weapon classes: chains per input by combo position (the last position is the finisher slot),
 ## the finisher sequences reserved for later, and the block. Bow and Dagger: later.

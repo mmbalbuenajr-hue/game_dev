@@ -130,7 +130,7 @@ description PixelLab drew one (those frames were regenerated).
 | weapon_draw | 8 | aa38fb64-ff0f-4595-b063-9e21c12d5798 |
 | hit_react | 6 | a980d11a-2267-4120-80ca-b4560764fe9d |
 | block_walk | 8 | 792bc60a-1bea-4e14-bba4-2e49c1c5ba93 (shield-up shuffle; sheet `blockwalk`) |
-| shield_slam | 12 | ce2be126-8ea8-4795-8d8c-2fb67eea0415 (the HHH finisher; sheet `slam`; 24 to generate, 55 to dress) |
+| shield_slam | 12 | 639fbb48-147f-41e6-8adc-6b9c3bc67c25 (the HHH finisher: shield raised overhead, slammed into the ground; sheet `slam`; 24 to generate, 63 to dress. The first, forward-slam version ce2be126-8ea8-4795-8d8c-2fb67eea0415 is unused) |
 
 All three knight items dressed on each (42-55 generations a clip). Captures in `source/knight/`:
 `bare_<sheet>.png` from `character:<id>:<dir>:<group or name>` refs and `<state>_<sheet>.png` GIF joins
