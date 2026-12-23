@@ -2,8 +2,8 @@ class_name Campfire
 extends Node2D
 ## The camp bonfire and its fuel. Groups: campfire, rest_point, item_use_handler, clickable.
 ##
-## It has `fuel_slots` (6) fuel slots, filled with any item whose `burn_seconds` > 0: charcoal (240
-## game s, half a day) or logs (80 s: they go three times as fast). The first slot burns; when it is
+## It has `fuel_slots` (6) fuel slots, filled with any item whose `burn_seconds` > 0: charcoal (480
+## game s, a whole day) or logs (240 s: they go twice as fast). The first slot burns; when it is
 ## spent the next one catches. On game time (T speeds it up). It starts with `start_charcoal` charcoal.
 ## The fire itself shows its fuel: `strength()` (0..1, pieces left out of six) picks one of four flame
 ## sizes (`FLAMES`: small flames on the last piece, full ones with five or six) and scales the light's
@@ -26,7 +26,7 @@ const LOGS := "res://data/items/logs.tres"
 const FLAMES: Array[Array] = [[&"low_1", 1.0, 2], [&"low_2", 2.5, 4], [&"low_3", 4.0, 7], [&"default", 99.0, 10]]
 
 @export var day_energy: float = 0.35
-@export var night_energy: float = 1.15
+@export var night_energy: float = 2.1 ## brighter than the torch (HeldLight) even on its last piece
 ## Standing this close (pixels) to the lit fire refills the player's potions.
 @export var rest_radius: float = 40.0
 @export_group("Fuel")
@@ -47,7 +47,7 @@ var _near := false
 var _hint: Node2D
 var _out: Sprite2D
 var _stage := -1
-var _glow := 1.0 ## strength(), eased, for the light
+var _glow := 1.0 ## square root of strength(), eased, for the light
 
 @onready var light: PointLight2D = $Light
 
@@ -240,9 +240,9 @@ func _process(delta: float) -> void:
 		_t += delta
 		var flicker := 1.0 + 0.08 * sin(_t * 9.3) + 0.05 * sin(_t * 23.1 + 1.7) + 0.04 * sin(_t * 4.1)
 		var dark: float = clock.call(&"darkness") if clock else 0.0
-		_glow = lerpf(_glow, strength(), 1.0 - exp(-3.0 * delta))
-		light.energy = lerpf(day_energy, night_energy, dark) * flicker * lerpf(0.35, 1.0, _glow)
-		light.texture_scale = _base_scale * (1.0 + 0.03 * sin(_t * 6.7)) * lerpf(0.5, 1.0, _glow)
+		_glow = lerpf(_glow, sqrt(strength()), 1.0 - exp(-3.0 * delta))
+		light.energy = lerpf(day_energy, night_energy, dark) * flicker * lerpf(0.6, 1.0, _glow)
+		light.texture_scale = _base_scale * (1.0 + 0.03 * sin(_t * 6.7)) * lerpf(0.65, 1.0, _glow)
 	_update_flames()
 	var p := _find_player()
 	var near := p != null and p.global_position.distance_to(global_position) <= reach \

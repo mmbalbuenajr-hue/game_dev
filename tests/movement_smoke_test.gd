@@ -2058,6 +2058,14 @@ func _charcoal_checks() -> void:
 	await process_frame
 	_check(full_flames == &"default" and (fire.get_node("Fire") as AnimatedSprite2D).animation == &"low_1",
 		"it burns low on the last piece")
+	var fire_clock := root.get_node("GameClock")
+	var was_elapsed: float = fire_clock.elapsed
+	fire_clock.set_phase(&"night", 30.0)
+	await create_timer(2.5).timeout # the light eases down
+	var last_reach := fire.light.texture_scale * 64.0
+	_check(fire.flame_stage() == 0 and fire.light.energy > HeldLight.NIGHT_ENERGY * 1.1 and last_reach > 92.0,
+		"even its last embers outshine the torch at night (%.2f, %.0f px)" % [fire.light.energy, last_reach])
+	fire_clock.elapsed = was_elapsed
 	fire.burn(fire.time_left() + 1.0)
 	_check(fire.flame_stage() == -1 and not fire.is_lit(), "and out again")
 	player.global_position = fire.global_position + Vector2(0, 24)

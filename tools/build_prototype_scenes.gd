@@ -190,7 +190,7 @@ const ITEMS := [
 	["sticks", "Sticks", "MATERIAL", "NONE", 99, {}, "", 0.0, "Kindling and crafting."],
 	["stones", "Stones", "MATERIAL", "NONE", 99, {}, "", 0.0, "Small stones."],
 	["logs", "Logs", "MATERIAL", "NONE", 99, {}, "", 0.0, "Firewood and timber."],
-	["charcoal", "Charcoal", "MATERIAL", "NONE", 99, {}, "", 0.0, "Wood burned slow in the kiln. Fuels the bonfire: one lump burns half a day."],
+	["charcoal", "Charcoal", "MATERIAL", "NONE", 99, {}, "", 0.0, "Wood burned slow in the kiln. Fuels the bonfire: one lump burns a whole day."],
 	["mushrooms", "Mushrooms", "FOOD", "NONE", 20, {}, "", 0.0, "Forest mushrooms. Better cooked."],
 	["plant_fiber", "Plant Fiber", "MATERIAL", "NONE", 99, {}, "", 0.0, "Tough strands from bushes, ferns and grass."],
 	["marshwort", "Marshwort", "MATERIAL", "NONE", 99, {}, "", 0.0, "A bitter pond-side herb with pale violet flowers. Healers steep it."],
@@ -231,9 +231,9 @@ const ITEM_HELD := ["wooden_buckler", "axe", "pickaxe", "shovel", "wooden_bucket
 const ITEM_EXTRA := {
 	"wooden_bucket": {"water_capacity": 10, "icon_empty": "wooden_bucket_empty", "grip": Vector2(5, 0)},
 	"carrot_seeds": {"crop": "carrot"},
-	# Bonfire fuel (game seconds one burns): charcoal half a day, logs a third as long.
-	"charcoal": {"burn_seconds": 240.0},
-	"logs": {"burn_seconds": 80.0},
+	# Bonfire fuel (game seconds one burns): charcoal a whole day, logs half a day.
+	"charcoal": {"burn_seconds": 480.0},
+	"logs": {"burn_seconds": 240.0},
 	# The sickle sweeps a wide arc in front of him (tall grass, game/world/tall_grass.gd).
 	"sickle": {"sweep_reach": 30.0, "sweep_arc": 170.0},
 	# Put away out of combat stance (R): the sword in its scabbard at the hip, the shield on the back.
@@ -2404,8 +2404,8 @@ func _build_bonfire() -> Node2D:
 	var light := PointLight2D.new()
 	light.name = "Light"
 	light.texture = glow
-	light.texture_scale = 2.4
-	light.color = Color(1.0, 0.62, 0.32)
+	light.texture_scale = 2.8
+	light.color = Color(1.0, 0.7, 0.4)
 	light.energy = 1.0
 	light.position = Vector2(0, -10)
 	root.add_child(light)

@@ -60,8 +60,8 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var crop: StringName = &""
 ## Water carriers (the bucket): how many waterings a full one holds. Refilled at a well.
 @export var water_capacity: int = 0
-## Fuel: game seconds one burns for in the bonfire (Campfire); 0 = not fuel. Charcoal 240 (half a
-## day), logs 80 (a third as long).
+## Fuel: game seconds one burns for in the bonfire (Campfire); 0 = not fuel. Charcoal 480 (a whole
+## day), logs 240 (half a day).
 @export var burn_seconds: float = 0.0
 
 @export_group("Fishing")

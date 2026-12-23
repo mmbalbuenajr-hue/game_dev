@@ -10,4 +10,4 @@ display_name = "Logs"
 description = "Firewood and timber."
 icon = ExtResource("1_cjiy5")
 max_stack = 99
-burn_seconds = 80.0
+burn_seconds = 240.0

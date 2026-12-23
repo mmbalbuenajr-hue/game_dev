@@ -7,7 +7,7 @@
 script = ExtResource("2_83k2g")
 id = &"charcoal"
 display_name = "Charcoal"
-description = "Wood burned slow in the kiln. Fuels the bonfire: one lump burns half a day."
+description = "Wood burned slow in the kiln. Fuels the bonfire: one lump burns a whole day."
 icon = ExtResource("1_14k1x")
 max_stack = 99
-burn_seconds = 240.0
+burn_seconds = 480.0
