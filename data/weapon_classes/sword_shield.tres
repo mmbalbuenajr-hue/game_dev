@@ -15,3 +15,7 @@ chains = {
 &"light": [ExtResource("3_64c0j"), ExtResource("4_84rgo"), ExtResource("3_64c0j")]
 }
 reserved_sequences = PackedStringArray("LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH")
+block_move_scale = 0.3
+combat_speed_forward = 0.6
+combat_speed_strafe = 0.6
+combat_speed_back = 0.6

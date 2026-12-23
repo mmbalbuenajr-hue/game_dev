@@ -14,13 +14,13 @@ The rules every weapon class shares (Sword & Shield now; Bow and Dagger later). 
 | Normal | Left click | Use the selected tool, or draw the sword and swing it |
 | Combat | Left click | Sword attack (input `light`, letter L) |
 | Combat | Right click | Shield attack (input `heavy`, letter H) |
-| Combat | Shift (hold) | Block with the shield (rooted, faces the aim). There's no sprint in combat |
+| Combat | Shift (hold) | Block with the shield: he faces the aim and can still move, at 30% speed. There's no sprint in combat |
 | Combat | Space | Directional dash (cancels the block, and an attack's recovery once its last hit is out) |
 | Combat | R | Back to normal stance (weapon_draw reversed) |
 | Both | Mouse | Aim. The aiming mark at his feet shows it; on guard he faces it |
 
 On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_strafe_left` /
-`combat_strafe_right`) relative to the aim, at the weapon class's speed factors.
+`combat_strafe_right`) relative to the aim, at 60% of his normal speed (the weapon class's `combat_speed_*`).
 
 ## Pieces
 

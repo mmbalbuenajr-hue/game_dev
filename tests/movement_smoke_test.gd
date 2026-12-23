@@ -1241,8 +1241,19 @@ func _combat_checks() -> void:
 	Input.action_press(&"move_right")
 	await create_timer(0.15).timeout
 	_check(player.is_blocking() and not player.is_sprinting(), "Shift in combat stance raises the shield (no sprint on guard)")
-	_check(player.velocity.length() < 2.0, "blocking roots him in place")
+	var block_speed := player.velocity.length()
+	_check(block_speed > 5.0 and block_speed <= player.max_speed * 0.3 + 0.5,
+		"with the shield up he still moves, at 30%% speed (%.1f of %.1f)" % [block_speed, player.max_speed])
 	Input.action_release(&"move_right")
+	Input.action_release(&"block")
+	Input.action_press(&"move_right")
+	await create_timer(0.4).timeout
+	var guard_speed := player.velocity.length()
+	_check(absf(guard_speed - player.max_speed * 0.6) < 1.0, "on guard he walks at 60%% speed (%.1f of %.1f)" % [guard_speed, player.max_speed])
+	Input.action_release(&"move_right")
+	Input.action_press(&"block")
+	await create_timer(0.15).timeout
+	player.velocity = Vector2.ZERO
 	var front := player.global_position + Player.facing_vector(player.facing) * 20.0
 	var behind := player.global_position - Player.facing_vector(player.facing) * 20.0
 	var sta := player.stamina

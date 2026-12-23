@@ -14,7 +14,7 @@ extends CharacterBody2D
 ## he faces the mouse and walks forward / backward / sideways on guard; left click (&"light") and right
 ## click (&"heavy") attack with his weapon class (Sword & Shield: the sword, the shield), three-hit
 ## combos whose third hit is a finisher picked by the sequence (ComboTracker, WeaponClass), inputs
-## buffered and cancel windows per attack (AttackData); Shift holds the shield up (block: rooted,
+## buffered and cancel windows per attack (AttackData); Shift holds the shield up (block: 30% speed,
 ## stamina per blocked hit, guard break at 0); Space dashes. Hits go through AttackResolver and
 ## DamageCalc (poise, armor, statuses), with hitstop and camera shake. Picking a work tool or seeds
 ## puts the weapons away.
@@ -1082,8 +1082,8 @@ func _physics_process(delta: float) -> void:
 	_update_combat_timers(delta)
 	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0:
 		input = Vector2.ZERO # planted while swinging or staggered
-	if _blocking:
-		input *= weapon_class().block_move_scale if weapon_class() else 0.0
+	if _blocking and weapon_class() and weapon_class().block_move_scale <= 0.0:
+		input = Vector2.ZERO # a weapon class that roots its block
 	var moving := input != Vector2.ZERO
 	if moving and _drawing != 0:
 		_drawing = 0 # walking off cancels drawing / sheathing: straight into the stance's walk
@@ -1117,7 +1117,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		_update_sprint(moving, delta)
 		var speed := max_speed * (sprint_multiplier if _sprinting else 1.0)
-		if moving and combat_stance:
+		if moving and _blocking:
+			speed *= weapon_class().block_move_scale # shield up: a slow shuffle (the guard holds)
+		elif moving and combat_stance:
 			speed *= float(_combat_move(input)["speed"])
 		if moving:
 			velocity = velocity.move_toward(input * speed, acceleration * (1.5 if _sprinting else 1.0) * delta)
