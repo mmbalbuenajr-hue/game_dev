@@ -60,6 +60,8 @@ const BACK_SHIELD := {
 }
 ## Facings in which the off-hand item (the shield) is drawn behind the body.
 const OFF_HAND_BEHIND: Array[StringName] = [&"north", &"north_east", &"north_west", &"east"]
+## Px the off-hand shield is moved, per facing, so his face shows past it.
+const OFF_HAND_NUDGE := {&"south": Vector2(4, 0), &"south_east": Vector2(4, 0), &"south_west": Vector2(3, 0)}
 ## How far a bucket tips when pouring (degrees).
 const POUR_ANGLE := 70.0
 
@@ -320,6 +322,8 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		# only when he faces away (north-ish) or side-on east (that arm on the far side).
 		# With the shield raised (block clips) it is out in front of him, so side-on east shows it too.
 		var raised := String(_body.animation).begins_with("block")
+		# Facing the camera the shield sits off to his left (screen right) so it doesn't hide his face.
+		sprite.transform.origin += OFF_HAND_NUDGE.get(facing, Vector2.ZERO)
 		_set_behind(sprite, facing in OFF_HAND_BEHIND and not (raised and facing == &"east"))
 		return
 	# The far hand's item goes behind the body, the near hand's in front.
