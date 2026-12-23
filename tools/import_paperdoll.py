@@ -90,6 +90,23 @@ GEAR_ANIMS = ["walk", "idle", "tool_chop", "tool_dig", "attack_strike"]
 TOLERANCE = 30  # colour difference that counts as "the item is here" (GIF palettes differ slightly)
 
 
+## Knight sheets captured with the directions joined the other way round (south, south_west, west,
+## north_west, north, north_east, east, south_east): their rows are put back into this tool's order
+## (south, south_east, east, ...) when loaded, so east is east. New captures should be joined in the
+## tool's order and left out of this list.
+MIRRORED_ORDER_SHEETS = {"slam", "heavy1v2", "heavy2v2", "bashv2", "swipev2", "raisev2", "blockhitl",
+                         "blockhith", "strafel2", "strafer2", "walkback2", "dodge"}
+
+
+def reorder_mirrored(rows: list) -> list:
+    """Rows joined south, south_west, west, ... back to south, south_east, east, ... (per 8-row clip)."""
+    out = []
+    for block in range(0, len(rows), 8):
+        clip = rows[block:block + 8]
+        out.extend(clip[(8 - d) % 8] for d in range(len(clip)))
+    return out
+
+
 def load_sheet(path: Path, cell: int) -> list[list[np.ndarray]]:
     img = np.array(Image.open(path).convert("RGBA")).astype(int)[HEADER:]
     alpha = (np.abs(img[..., :3] - BG).sum(-1) > 0)
@@ -402,10 +419,14 @@ def import_knight_clips(offset: tuple) -> None:
             continue
         rows = {st: load_sheet(KNIGHT / f"{st}_{sheet}.png", 48) for st in ["bare"] + states
                 if not (st == "hair" and hair_item.exists())}
+        if sheet in MIRRORED_ORDER_SHEETS:
+            rows = {st: reorder_mirrored(r) for st, r in rows.items()}
         if hair_item.exists():
             # Build "base wearing the hair" from the bare frames and the hair layer (repeats put back where
             # the GIF merged identical hair frames).
             hair_rows = load_sheet(hair_item, 48)
+            if sheet in MIRRORED_ORDER_SHEETS:
+                hair_rows = reorder_mirrored(hair_rows)
             rows["hair"] = []
             for r, bare_row in enumerate(rows["bare"]):
                 frames_b = [f for f in bare_row if f[..., 3].any()]

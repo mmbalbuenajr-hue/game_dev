@@ -155,7 +155,11 @@ frame or two short per row (identical frames merged): the importer puts them bac
 All three knight items dressed on each (42-55 generations a clip). Captures in `source/knight/`:
 `bare_<sheet>.png` from `character:<id>:<dir>:<group or name>` refs and `<state>_<sheet>.png` GIF joins
 (`outfit=worn`, one item worn at a time) for the sheets shield, heavy, block, steps (walk_back + strafe_left),
-drawstrafe (weapon_draw + strafe_right) and react. `import_paperdoll.py` (`import_knight_clips`) keeps only
+drawstrafe (weapon_draw + strafe_right) and react. **Join the eight directions in the importer's row order:
+south, south-east, east, north-east, north, north-west, west, south-west.** The overhaul sheets and the
+slam (`MIRRORED_ORDER_SHEETS` in the importer) were joined the other way round (south, south-west, west, ...),
+which put the west drawing in the east row (he faced away from his swings); the importer reorders those rows,
+so leave them as they are and keep new captures out of that list. `import_paperdoll.py` (`import_knight_clips`) keeps only
 the figure (`keep_figure`: PixelLab sometimes draws a loose swoosh streak beside a swing).
 `make_skeleton.py`: the sword clips and the draw are projected with held sword angles (TOOL_ANIMS); the
 shield clips, block_raise, hit_react, the blocked-hit recoils and the dodge per frame without them
