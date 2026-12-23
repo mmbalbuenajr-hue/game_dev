@@ -281,6 +281,15 @@ def add_tool_anims(data: dict, which: list) -> list:
                 behind = depth(hand3 + 0.5 * TOOL_LEN * t, d) < depth(pel + np.array([0, 0, 0.15]), d) - 0.03
                 look = float(np.clip(np.linalg.norm(v) / (TOOL_LEN * (S + V) / 2), MIN_LOOK, 1.0))
                 held.append([round(float(np.degrees(np.arctan2(v[1], v[0]))), 1), int(behind), round(look, 2)])
+            if anim in GUARD_ANIMS:
+                # On guard the sword and shield are held still: one grip per direction (the median of the
+                # snapped hands), so the frame-to-frame snapping doesn't make them twitch.
+                for side in ("r", "l"):
+                    h, e, sh = NAMES.index(f"hand_{side}"), NAMES.index(f"elbow_{side}"), NAMES.index(f"shoulder_{side}")
+                    grip = np.round(np.median(np.array([f[h] for f in seq]), axis=0))
+                    for f in seq:
+                        f[h] = grip
+                        f[e] = (f[sh] + grip) / 2
             data["anims"][anim][d] = [[[round(float(x), 1), round(float(y), 1)] for x, y in f] for f in seq]
             if anim in TOOL_ANIMS:
                 data["held"][anim][d] = held
