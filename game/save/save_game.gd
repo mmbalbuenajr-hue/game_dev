@@ -20,7 +20,7 @@ const VERSION := 1
 ## Key in the file -> group of the node, in the order they are given their state.
 const PARTS := {"harvesting": &"harvesting", "farm": &"farm_land", "fire": &"campfire", "kiln": &"charcoal_kiln",
 	"weather": &"weather", "puddles": &"puddles", "grass": &"tall_grass", "map": &"minimap", "bestiary": &"bestiary",
-	"player": &"player"}
+	"player": &"player", "coop": &"coop"}
 const SETTLE_FRAMES := 6 ## physics frames the new world gets to build itself (tall grass, minimap, plots)
 
 ## State waiting for the scene that is starting up.
@@ -79,6 +79,8 @@ func blocked() -> String:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	if player == null or player.is_knocked_out():
 		return "NOT WHILE KNOCKED OUT"
+	if Coop.guest():
+		return "ONLY THE HOST SAVES THIS WORLD"
 	if player.in_boat():
 		return "GO ASHORE FIRST"
 	return ""
@@ -106,14 +108,19 @@ func save(slot: int) -> bool:
 ## Restarts the world from a slot. False if there is nothing in it.
 func load_slot(slot: int) -> bool:
 	var data := read(slot)
-	if data.is_empty():
+	if data.is_empty() or Coop.active():
 		return false
+	start(data)
+	return true
+
+
+## Restarts the world as `data` has it (a save, or the host's world in co-op).
+func start(data: Dictionary) -> void:
 	pending = data
 	_cover.visible = true
 	_cover.modulate.a = 1.0
 	get_tree().paused = false
 	get_tree().reload_current_scene.call_deferred()
-	return true
 
 
 # ---------------------------------------------------------------- the world's state
@@ -164,6 +171,8 @@ func _start_loaded() -> void:
 	apply(data)
 	await get_tree().physics_frame
 	loaded.emit()
+	if Coop.me:
+		Coop.me.world_ready()
 	var t := create_tween()
 	t.tween_property(_cover, ^"modulate:a", 0.0, 0.5)
 	t.tween_callback(_cover.hide)

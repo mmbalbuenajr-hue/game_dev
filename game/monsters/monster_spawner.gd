@@ -37,6 +37,8 @@ func _ready() -> void:
 
 
 func _spawn_all() -> void:
+	if Coop.guest():
+		return # the host's monsters are the only ones
 	await get_tree().physics_frame # the world's bodies are in the physics space from now on
 	_entities = get_parent().get_node_or_null(^"Entities") as Node2D
 	_ground = get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer

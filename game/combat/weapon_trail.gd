@@ -58,7 +58,8 @@ func _draw() -> void:
 		# The band: from the inner ends to the outer ends, see-through, its outer edge bright.
 		var quad := PackedVector2Array([s0["a"], s0["b"], s1["b"], s1["a"]])
 		var body := Color(color, 0.42 * k)
-		draw_colored_polygon(quad, body)
+		# A primitive, not a polygon: a band that crosses itself can't be triangulated.
+		draw_primitive(quad, PackedColorArray([body, body, body, body]), PackedVector2Array())
 		var edge := Color(color.lerp(Color.WHITE, 0.5), 0.85 * k)
 		_pixel_line(s0["b"], s1["b"], edge)
 		if k > 0.6: # a second bright row just inside the edge on the newest part

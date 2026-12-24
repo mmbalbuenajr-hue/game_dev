@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 func open() -> void:
-	if visible or (get_tree().paused and not _paused_by_me):
+	if visible or (Coop.is_paused(get_tree()) and not _paused_by_me):
 		return # not over the settings screen
 	_minimap = get_tree().get_first_node_in_group(&"minimap") as Minimap
 	if _minimap == null or _minimap.world_texture() == null:
@@ -61,12 +61,12 @@ func toggle() -> void:
 
 func _on_visibility_changed() -> void:
 	if visible:
-		_paused_by_me = not get_tree().paused
-		get_tree().paused = true
+		_paused_by_me = not Coop.is_paused(get_tree())
+		Coop.pause(get_tree(), true)
 		queue_redraw()
 	elif _paused_by_me:
 		_paused_by_me = false
-		get_tree().paused = false
+		Coop.pause(get_tree(), false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -128,6 +128,11 @@ func _draw() -> void:
 	var player := _minimap.player()
 	if player:
 		Minimap.draw_player_arrow(self, to_map(player.global_position).round(), Player.facing_vector(player.facing))
+	if Coop.active():
+		for who: Array in Coop.me.others():
+			var knight := (who[3] as RemotePlayer).knight
+			Minimap.draw_player_arrow(self, to_map(knight.global_position).round(), Player.facing_vector(knight.facing), who[1])
+			_text_centered(who[0], to_map(knight.global_position) + Vector2(0, -7), who[1])
 	# Banner and footer.
 	var ribbon_pos := Vector2(panel.position.x + (panel.size.x - RIBBON.get_width()) / 2.0, panel.position.y - 7).floor()
 	draw_texture(RIBBON, ribbon_pos)

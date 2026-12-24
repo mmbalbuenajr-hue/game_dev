@@ -1,0 +1,932 @@
+class_name Coop
+extends Node
+## Online co-op for up to MAX_PLAYERS (autoload "CoopSession"; docs/coop.md). One game hosts its world, the
+## others join it over ENet (UDP, PORT). Off by default: everything here is idle in a solo game.
+##
+## Who decides what:
+##   the host   monsters (they are simulated only there; guests see puppets), the clock, the weather, the
+##              bonfire and the kiln;
+##   each player his own knight: he moves, swings, blocks and is hurt on his own PC and tells the others
+##              (RemotePlayer draws them). Loot is each player's own;
+##   everyone   what they break, cut, till, plant and water: told to all as an event and repeated there.
+## Joining: the host sends his world as a saved game (SaveGame.capture), the guest loads it. The guest's own
+## knight (bag, gear, book of monsters) is kept in the host's save under the guest's id.
+##
+## Other scripts use the statics: Coop.active(), Coop.guest(), Coop.players(tree), Coop.pause(tree, on),
+## Coop.tell(kind, args).
+
+## The session, the roster or the status line changed (the menu's page redraws).
+signal changed
+## Something to tell him ("ANNA JOINED").
+signal notice(text: String)
+
+enum Mode { OFF, HOST, JOINING, GUEST }
+
+const PORT := 24565
+const MAX_PLAYERS := 4
+## Raise it whenever what is sent changes: only equal versions play together.
+const PROTOCOL := 1
+const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
+const SETTINGS := "user://settings.cfg"
+const JOIN_TIMEOUT := 15.0
+const STATE_RATE := 1.0 / 20.0
+const MONSTER_RATE := 1.0 / 15.0
+const TIME_RATE := 0.25
+const MONSTER_REACH := 500.0 ## px round a guest in which he is told of monsters
+const FORGET := 2.0 ## s without news before a guest drops a monster
+
+static var me: Coop
+## A pausing screen is open during co-op: the world goes on, but his knight ignores the keys.
+static var busy: bool = false
+
+var mode: Mode = Mode.OFF
+var status: String = ""
+## peer id -> {"name", "color" (index), "id" (the player's own lasting id), "here" (in the world)}
+var roster: Dictionary = {}
+var my_name: String = "HUNTER"
+var my_id: String = ""
+var last_address: String = ""
+## What the host knows about reaching him from outside ("" until found out).
+var public_address: String = ""
+
+var _guests: Dictionary = {} # guest id -> {"name", "player", "bestiary"}: saved with the host's world
+var _bodies: Dictionary = {} # peer id -> RemotePlayer
+var _in_world: bool = false
+var _waiting_events: Array = [] # events that came while the world was loading
+var _entering: bool = false # the host's world is loading
+var _join_left: float = 0.0
+var _state_left: float = 0.0
+var _monster_left: float = 0.0
+var _time_left: float = 0.0
+var _slow_left: float = 0.0
+var _last_look: int = 0
+var _was_aboard: bool = false
+var _next_monster: int = 1
+var _monsters: Dictionary = {} # net id -> Monster
+var _heard: Dictionary = {} # net id -> s since a guest last heard of it
+var _kinds: Array[MonsterData] = []
+var _plots_known: Dictionary = {} # cell -> state as everyone has it
+var _fire_known: Array = []
+var _kiln_known := Vector2i(-1, -1)
+var _upnp: Thread
+
+
+# ---------------------------------------------------------------- for other scripts
+
+static func active() -> bool:
+	return me != null and (me.mode == Mode.HOST or me.mode == Mode.GUEST)
+
+
+static func hosting() -> bool:
+	return me != null and me.mode == Mode.HOST
+
+
+## Playing in someone else's world (or loading it).
+static func guest() -> bool:
+	return me != null and (me.mode == Mode.GUEST or me._entering)
+
+
+## Every knight in the world: this PC's player first, then the others.
+static func players(tree: SceneTree) -> Array[Player]:
+	var out: Array[Player] = []
+	var own := tree.get_first_node_in_group(&"player") as Player
+	if own:
+		out.append(own)
+	if active():
+		for node in tree.get_nodes_in_group(&"remote_player"):
+			out.append(node as Player)
+	return out
+
+
+## Screens that stop the game call this instead of setting tree.paused: with others in the world time goes
+## on, only his own knight stands still.
+static func pause(tree: SceneTree, on: bool) -> void:
+	busy = on and active()
+	tree.paused = on and not active()
+
+
+static func is_paused(tree: SceneTree) -> bool:
+	return tree.paused or busy
+
+
+## Tells the others about something he did (see _apply_event for the kinds).
+static func tell(kind: StringName, args: Array) -> void:
+	if active() and me._in_world:
+		me._event.rpc(kind, args)
+
+
+## Asks the host to do something (from a guest).
+static func ask(kind: StringName, args: Array) -> void:
+	if guest() and me._in_world:
+		me._event.rpc_id(1, kind, args)
+
+
+## Can this build play together? (Browsers can't open the connections.)
+static func available() -> bool:
+	return not OS.has_feature("web") and ClassDB.class_exists(&"ENetMultiplayerPeer")
+
+
+# ---------------------------------------------------------------- session
+
+func _ready() -> void:
+	me = self
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(&"coop")
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	my_name = String(cfg.get_value("coop", "name", my_name))
+	my_id = String(cfg.get_value("coop", "id", ""))
+	last_address = String(cfg.get_value("coop", "address", ""))
+	if my_id == "":
+		my_id = Crypto.new().generate_random_bytes(8).hex_encode()
+		_remember()
+	multiplayer.peer_disconnected.connect(_on_peer_gone)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(func() -> void: _failed("COULD NOT REACH THAT ADDRESS"))
+	multiplayer.server_disconnected.connect(_on_host_gone)
+	var hud := CanvasLayer.new()
+	hud.layer = 9 # under the HUD's screens
+	hud.name = "Hud"
+	hud.add_child(CoopHud.new())
+	add_child(hud)
+
+
+func _exit_tree() -> void:
+	if _upnp and _upnp.is_started():
+		_upnp.wait_to_finish()
+
+
+func _remember() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("coop", "name", my_name)
+	cfg.set_value("coop", "id", my_id)
+	cfg.set_value("coop", "address", last_address)
+	cfg.save(SETTINGS)
+
+
+func set_player_name(text: String) -> void:
+	my_name = clean_name(text)
+	_remember()
+
+
+static func clean_name(text: String) -> String:
+	var out := ""
+	for c in text.strip_edges().to_upper().left(12):
+		if (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c in [" ", "-", "_"]:
+			out += c
+	return out.strip_edges() if out.strip_edges() != "" else "HUNTER"
+
+
+## Opens this world to others. False (see `status`) if it can't.
+func host(port: int = PORT) -> bool:
+	if mode != Mode.OFF or not available():
+		return false
+	var peer: MultiplayerPeer = ClassDB.instantiate(&"ENetMultiplayerPeer")
+	if int(peer.call(&"create_server", port, MAX_PLAYERS - 1)) != OK:
+		_say("PORT %d IS IN USE: IS ANOTHER GAME HOSTING?" % port)
+		return false
+	multiplayer.multiplayer_peer = peer
+	mode = Mode.HOST
+	roster = {1: {"name": my_name, "color": 0, "id": my_id, "here": true}}
+	_in_world = true
+	_reset_known()
+	_say("YOUR WORLD IS OPEN")
+	_repause()
+	if port == PORT:
+		_open_router(port)
+	return true
+
+
+## Joins a world at "address" or "address:port".
+func join(address: String) -> bool:
+	if mode != Mode.OFF or not available():
+		return false
+	var host_name := address.strip_edges()
+	var port := PORT
+	if host_name.count(":") == 1:
+		port = int(host_name.get_slice(":", 1))
+		host_name = host_name.get_slice(":", 0)
+	if host_name == "" or port <= 0:
+		_say("TYPE THE HOST'S ADDRESS FIRST")
+		return false
+	var peer: MultiplayerPeer = ClassDB.instantiate(&"ENetMultiplayerPeer")
+	if int(peer.call(&"create_client", host_name, port)) != OK:
+		_say("THAT ADDRESS IS NOT RIGHT")
+		return false
+	last_address = address.strip_edges()
+	_remember()
+	multiplayer.multiplayer_peer = peer
+	mode = Mode.JOINING
+	_in_world = false
+	_join_left = JOIN_TIMEOUT
+	_waiting_events.clear()
+	_say("CONNECTING...")
+	return true
+
+
+## Closes the session. A guest plays on alone in a copy of the world.
+func leave() -> void:
+	if mode == Mode.OFF:
+		return
+	if mode == Mode.GUEST and _in_world:
+		_send_own_state()
+		await get_tree().create_timer(0.2, true).timeout # let it go out before hanging up
+	_close("YOU LEFT")
+
+
+func is_joining() -> bool:
+	return mode == Mode.JOINING
+
+
+func _say(text: String) -> void:
+	status = text
+	changed.emit()
+
+
+func _failed(why: String) -> void:
+	if mode == Mode.JOINING:
+		_close(why)
+
+
+func _close(why: String) -> void:
+	var was_guest := mode == Mode.GUEST and _in_world
+	var world := {}
+	if was_guest:
+		world = _saves().capture() if _saves() else {}
+	for peer: int in _bodies.keys():
+		_remove_body(peer)
+	_free_boat()
+	roster.clear()
+	mode = Mode.OFF
+	_in_world = false
+	_entering = false
+	_monsters.clear()
+	_heard.clear()
+	public_address = ""
+	if multiplayer.multiplayer_peer:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	_say(why)
+	_repause()
+	if was_guest and not world.is_empty(): # his copy of the world, with monsters of its own again
+		busy = false
+		notice.emit(why + ": YOU PLAY ON ALONE")
+		_saves().start(world)
+
+
+## A pausing screen is open while the session starts or ends: stop or free the world accordingly.
+func _repause() -> void:
+	var menu := get_tree().root.find_child("SettingsMenu", true, false) as Control
+	if menu and menu.visible:
+		pause(get_tree(), true)
+	elif mode == Mode.OFF:
+		busy = false
+
+
+func _saves() -> SaveGame:
+	return get_tree().get_first_node_in_group(&"save_game") as SaveGame
+
+
+func _own() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+func _reset_known() -> void:
+	_plots_known.clear()
+	var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand
+	if farm:
+		for cell: Vector2i in farm.plots:
+			_plots_known[cell] = farm.plot_state(cell)
+	_bind_world()
+	_fire_known = []
+	_kiln_known = Vector2i(-1, -1)
+	_last_look = 0
+
+
+func _bind_world() -> void:
+	var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand
+	if farm and not farm.plot_changed.is_connected(_on_plot_changed):
+		farm.plot_changed.connect(_on_plot_changed)
+	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
+	if weather and not weather.forecast_changed.is_connected(_on_weather):
+		weather.forecast_changed.connect(_on_weather)
+	var player := _own()
+	if player and not player.attack_started.is_connected(_on_attack):
+		player.attack_started.connect(_on_attack)
+		player.hurt.connect(func(_amount: float) -> void: tell(&"hurt", []))
+
+
+# ---------------------------------------------------------------- finding the way in
+
+## The addresses others can use on the same network or VPN: [[address, what it is], ...].
+static func local_addresses() -> Array:
+	var out: Array = []
+	for a in IP.get_local_addresses():
+		if a.contains(":") or a.begins_with("127.") or a.begins_with("169.254."):
+			continue
+		var second := int(a.get_slice(".", 1))
+		if a.begins_with("100.") and second >= 64 and second <= 127:
+			out.push_front([a, "TAILSCALE"])
+		elif a.begins_with("192.168.") or a.begins_with("10.") or (a.begins_with("172.") and second >= 16 and second <= 31):
+			out.append([a, "SAME WI-FI"])
+	return out
+
+
+## Asks the router (UPnP) to let the others in, and what the outside address is. In the background.
+func _open_router(port: int) -> void:
+	public_address = "ASKING YOUR ROUTER..."
+	if not ClassDB.class_exists(&"UPNP") or (_upnp and _upnp.is_started()):
+		public_address = ""
+		return
+	_upnp = Thread.new()
+	_upnp.start(func() -> void:
+		var found := ""
+		var upnp: RefCounted = ClassDB.instantiate(&"UPNP")
+		if int(upnp.call(&"discover", 2500, 2, "InternetGatewayDevice")) == 0:
+			var gateway: Variant = upnp.call(&"get_gateway")
+			if gateway and bool(gateway.call(&"is_valid_gateway")) \
+					and int(upnp.call(&"add_port_mapping", port, port, "Monster Hunting RPG", "UDP", 0)) == 0:
+				found = String(upnp.call(&"query_external_address"))
+		_router_answered.call_deferred(found))
+
+
+func _router_answered(address: String) -> void:
+	_upnp.wait_to_finish()
+	if mode == Mode.HOST:
+		# Behind a provider's shared address (CGNAT) the opened port leads nowhere.
+		var second := int(address.get_slice(".", 1)) if address.count(".") == 3 else 0
+		var shared := address.begins_with("100.") and second >= 64 and second <= 127
+		public_address = "" if shared or address.begins_with("10.") or address.begins_with("192.168.") else address
+		changed.emit()
+
+
+# ---------------------------------------------------------------- joining
+
+func _on_connected() -> void:
+	_say("ASKING TO JOIN...")
+	_hello.rpc_id(1, PROTOCOL, my_name, my_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _hello(protocol: int, their_name: String, their_id: String) -> void:
+	if mode != Mode.HOST:
+		return
+	var peer := multiplayer.get_remote_sender_id()
+	if protocol != PROTOCOL:
+		_refuse(peer, "THE GAME VERSIONS DIFFER")
+		return
+	if roster.size() >= MAX_PLAYERS:
+		_refuse(peer, "THE CAMP IS FULL")
+		return
+	var taken: Array = roster.values().map(func(r: Dictionary) -> int: return r["color"])
+	var color := 1
+	while color in taken:
+		color += 1
+	roster[peer] = {"name": clean_name(their_name), "color": color, "id": their_id.left(32), "here": false}
+	var world := _saves().capture()
+	for own: String in ["player", "bestiary", "coop"]:
+		world.erase(own)
+	var camp := _own().respawn_point + Vector2(12.0 * color, 14.0)
+	_welcome.rpc_id(peer, world, _guests.get(their_id.left(32), {}), camp)
+	_send_roster()
+
+
+func _refuse(peer: int, why: String) -> void:
+	_refused.rpc_id(peer, why)
+	await get_tree().create_timer(0.5, true).timeout
+	if mode == Mode.HOST and peer in multiplayer.get_peers():
+		multiplayer.multiplayer_peer.disconnect_peer(peer)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _refused(why: String) -> void:
+	_close(why)
+
+
+## The host's world, and this player's knight as it was kept there (or {}: he brings the one he has).
+@rpc("authority", "call_remote", "reliable")
+func _welcome(world: Dictionary, kept: Dictionary, camp: Vector2) -> void:
+	if mode != Mode.JOINING:
+		return
+	_say("ENTERING THE WORLD...")
+	_join_left = 60.0
+	var knight: Dictionary = kept.get("player", {})
+	if knight.is_empty() and _own():
+		knight = _own().save_state()
+		knight["position"] = camp
+	var book: Dictionary = kept.get("bestiary", {})
+	if book.is_empty():
+		var bestiary := get_tree().get_first_node_in_group(&"bestiary")
+		book = bestiary.call(&"save_state") if bestiary else {}
+	world["player"] = knight
+	world["bestiary"] = book
+	busy = false
+	_waiting_events.clear()
+	_entering = true
+	_saves().start(world)
+
+
+## SaveGame: a loaded world is ready.
+func world_ready() -> void:
+	busy = false
+	_bodies.clear()
+	_monsters.clear()
+	_heard.clear()
+	if mode != Mode.JOINING:
+		return
+	mode = Mode.GUEST
+	_entering = false
+	_in_world = true
+	_reset_known()
+	_say("YOU ARE IN")
+	for e: Array in _waiting_events:
+		_apply_event(e[0], e[1], e[2])
+	_waiting_events.clear()
+	_arrived.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _arrived() -> void:
+	var peer := multiplayer.get_remote_sender_id()
+	if mode == Mode.HOST and roster.has(peer):
+		roster[peer]["here"] = true
+		_send_roster()
+		_last_look = 0
+		_fire_known = []
+		_kiln_known = Vector2i(-1, -1)
+		notice.emit("%s JOINED" % roster[peer]["name"])
+
+
+func _send_roster() -> void:
+	_roster.rpc(roster)
+	changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _roster(list: Dictionary) -> void:
+	for peer: int in list:
+		if mode == Mode.GUEST and peer != multiplayer.get_unique_id() and bool(list[peer]["here"]) \
+				and (not roster.has(peer) or not bool(roster[peer]["here"])):
+			if not roster.is_empty() and peer != 1:
+				notice.emit("%s JOINED" % list[peer]["name"])
+	for peer: int in roster:
+		if not list.has(peer):
+			_remove_body(peer)
+	roster = list
+	_last_look = 0 # newcomers must be told what he wears
+	changed.emit()
+
+
+func _on_peer_gone(peer: int) -> void:
+	if mode == Mode.HOST and roster.has(peer):
+		notice.emit("%s LEFT" % roster[peer]["name"])
+		roster.erase(peer)
+		_remove_body(peer)
+		_send_roster()
+
+
+func _on_host_gone() -> void:
+	if mode == Mode.JOINING:
+		_close("THE HOST CLOSED THE WORLD")
+	elif mode == Mode.GUEST:
+		_close("THE HOST LEFT")
+
+
+# ---------------------------------------------------------------- every step
+
+func _physics_process(delta: float) -> void:
+	if mode == Mode.OFF:
+		return
+	if mode == Mode.JOINING:
+		_join_left -= delta
+		if _join_left <= 0.0:
+			_close("NO ANSWER FROM THAT ADDRESS")
+		return
+	if not _in_world:
+		return
+	_state_left -= delta
+	if _state_left <= 0.0:
+		_state_left = STATE_RATE
+		_send_state()
+	if mode == Mode.HOST:
+		_track_monsters()
+		_monster_left -= delta
+		if _monster_left <= 0.0:
+			_monster_left = MONSTER_RATE
+			_send_monsters()
+		_time_left -= delta
+		if _time_left <= 0.0:
+			_time_left = TIME_RATE
+			_send_time()
+	else:
+		for id: int in _heard.keys():
+			_heard[id] += delta
+			if _heard[id] > FORGET:
+				_heard.erase(id)
+				var m := _monsters.get(id) as Monster
+				_monsters.erase(id)
+				if is_instance_valid(m) and m.state != Monster.State.DEAD:
+					m.queue_free()
+	_slow_left -= delta
+	if _slow_left <= 0.0:
+		_slow_left = 8.0
+		if mode == Mode.GUEST:
+			_send_own_state()
+	_check_stations()
+
+
+# ---------------------------------------------------------------- players
+
+func _send_state() -> void:
+	var p := _own()
+	if p == null or roster.size() < 2:
+		return
+	var look := _look_of(p)
+	if look.hash() != _last_look:
+		_last_look = look.hash()
+		_look.rpc(look)
+	var flags := (1 if p.combat_stance else 0) | (2 if p.is_sprinting() else 0) | (4 if p.is_dashing() else 0) \
+		| (8 if p.is_knocked_out() else 0) | (16 if p.in_boat() else 0) | (32 if p._blocking else 0)
+	var state: Array = [p.global_position, p.sprite.animation, p.sprite.frame, p.sprite.speed_scale, p.facing, flags,
+		p.health / p.max_health, p.shield_share(), p._drawing]
+	if p.boat:
+		state.append_array([p.boat.global_position, p.boat.heading, p.boat.oar])
+		_was_aboard = true
+	elif _was_aboard:
+		_was_aboard = false
+		var boat := get_tree().get_first_node_in_group(&"boat") as Boat
+		tell(&"boat_left", [boat.global_position, boat.heading])
+	_state.rpc(state)
+
+
+## What he wears and holds: sent when it changes.
+func _look_of(p: Player) -> Dictionary:
+	var held := p.inventory.selected_item()
+	return {"gear": p.equipment.save_state(), "held": held.resource_path if held else ""}
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _state(state: Array) -> void:
+	var body := _body_of(multiplayer.get_remote_sender_id())
+	if body:
+		body.heard(state)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _look(look: Dictionary) -> void:
+	var peer := multiplayer.get_remote_sender_id()
+	if roster.has(peer):
+		roster[peer]["look"] = look
+	var body := _body_of(peer)
+	if body:
+		body.wear(look)
+
+
+## The knight of another player, made when first heard of (null while this world isn't ready).
+func _body_of(peer: int) -> RemotePlayer:
+	if not _in_world or not roster.has(peer):
+		return null
+	var body := _bodies.get(peer) as RemotePlayer
+	if body and is_instance_valid(body):
+		return body
+	var own := _own()
+	if own == null:
+		return null
+	body = RemotePlayer.make(own.get_parent(), roster[peer], peer)
+	_bodies[peer] = body
+	if roster[peer].has("look"):
+		body.wear(roster[peer]["look"])
+	return body
+
+
+func _remove_body(peer: int) -> void:
+	var body := _bodies.get(peer) as RemotePlayer
+	_bodies.erase(peer)
+	if is_instance_valid(body):
+		if body.aboard:
+			_free_boat()
+		body.knight.queue_free()
+
+
+func _free_boat() -> void:
+	var boat := get_tree().get_first_node_in_group(&"boat") as Boat
+	if boat:
+		boat.taken = false
+
+
+func body(peer: int) -> RemotePlayer:
+	return _bodies.get(peer) as RemotePlayer
+
+
+## The others in the world: [[name, colour, health share, RemotePlayer], ...].
+func others() -> Array:
+	var out: Array = []
+	for peer: int in _bodies:
+		var b := _bodies[peer] as RemotePlayer
+		if is_instance_valid(b) and roster.has(peer):
+			out.append([roster[peer]["name"], COLORS[int(roster[peer]["color"]) % COLORS.size()], b.health_share, b])
+	return out
+
+
+## A guest's own knight, for the host to keep with his world.
+func _send_own_state() -> void:
+	var p := _own()
+	var book := get_tree().get_first_node_in_group(&"bestiary")
+	if p and not p.is_knocked_out() and not p.in_boat():
+		_keep.rpc_id(1, p.save_state(), book.call(&"save_state") if book else {})
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _keep(knight: Dictionary, book: Dictionary) -> void:
+	var peer := multiplayer.get_remote_sender_id()
+	if mode == Mode.HOST and roster.has(peer):
+		_guests[roster[peer]["id"]] = {"name": roster[peer]["name"], "player": knight, "bestiary": book}
+
+
+## A monster on the host struck the knight of peer `peer`: his own PC works out dash, block and armor.
+func strike_player(peer: int, amount: float, from: Vector2, monster: Monster) -> void:
+	_struck.rpc_id(peer, amount, from, monster.net_id if monster else 0)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _struck(amount: float, from: Vector2, monster_id: int) -> void:
+	var p := _own()
+	if p and _in_world:
+		p.take_hit(amount, from, _monsters.get(monster_id) as Monster)
+
+
+func _on_attack(attack: AttackData, _sequence: String) -> void:
+	var p := _own()
+	tell(&"attack", [attack.resource_path, p._attack_weapon.resource_path if p._attack_weapon else "", p._attack_aim])
+
+
+# ---------------------------------------------------------------- monsters
+
+func _track_monsters() -> void:
+	for node in get_tree().get_nodes_in_group(&"monster"):
+		var m := node as Monster
+		if m and m.net_id == 0:
+			m.net_id = _next_monster
+			_next_monster += 1
+			_monsters[m.net_id] = m
+			m.damaged.connect(func(who: Monster, amount: float) -> void: tell(&"mhurt", [who.net_id, amount]))
+			m.died.connect(func(who: Monster) -> void:
+				tell(&"mdied", [who.net_id, who.global_position, who.facing])
+				_monsters.erase(who.net_id))
+
+
+func _kind_index(data: MonsterData) -> int:
+	if _kinds.is_empty():
+		var book := get_tree().get_first_node_in_group(&"bestiary") as Bestiary
+		if book:
+			_kinds = book.kinds
+	return _kinds.find(data)
+
+
+## Each guest hears of the monsters round him: id, kind, place, state, facing, aim, health, poise, clip frame.
+func _send_monsters() -> void:
+	for peer: int in _bodies:
+		var b := _bodies[peer] as RemotePlayer
+		if not is_instance_valid(b) or not bool(roster[peer]["here"]):
+			continue
+		var out := StreamPeerBuffer.new()
+		for id: int in _monsters.keys():
+			var m := _monsters[id] as Monster
+			if not is_instance_valid(m):
+				_monsters.erase(id)
+				continue
+			var kind := _kind_index(m.data)
+			if kind < 0 or m.state == Monster.State.DEAD or m.global_position.distance_to(b.knight.global_position) > MONSTER_REACH:
+				continue
+			out.put_u32(id)
+			out.put_u8(kind)
+			out.put_float(m.global_position.x)
+			out.put_float(m.global_position.y)
+			out.put_u8(m.state)
+			out.put_u8(maxi(MonsterPage.FACINGS.find(m.facing), 0))
+			out.put_float(m._aim.angle())
+			out.put_u8(clampi(roundi(m.health / m.data.max_health * 255.0), 1, 255))
+			out.put_u8(clampi(roundi(m.poise / maxf(m.data.max_poise, 0.1) * 255.0), 0, 255))
+			out.put_u8(m._sprite.frame)
+		if out.get_size() > 0:
+			_monster_news.rpc_id(peer, out.data_array)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _monster_news(bytes: PackedByteArray) -> void:
+	var p := _own()
+	if not _in_world or p == null:
+		return
+	var from := StreamPeerBuffer.new()
+	from.data_array = bytes
+	while from.get_available_bytes() >= 22:
+		var id := from.get_u32()
+		var kind := from.get_u8()
+		var at := Vector2(from.get_float(), from.get_float())
+		var state := from.get_u8()
+		var facing: StringName = MonsterPage.FACINGS[from.get_u8() % 4]
+		var aim := Vector2.RIGHT.rotated(from.get_float())
+		var health := from.get_u8() / 255.0
+		var poise := from.get_u8() / 255.0
+		var frame := from.get_u8()
+		_kind_index(null)
+		if kind >= _kinds.size():
+			continue
+		var m := _monsters.get(id) as Monster
+		if m == null or not is_instance_valid(m):
+			m = Monster.new()
+			m.data = _kinds[kind]
+			m.puppet = true
+			m.net_id = id
+			m.position = at
+			m.name = "Puppet%d" % id
+			p.get_parent().add_child(m)
+			_monsters[id] = m
+		_heard[id] = 0.0
+		m.heard(at, state, facing, aim, health * m.data.max_health, poise * m.data.max_poise, frame)
+
+
+## A guest hit a monster: the host works it out with his gear. `attack` is null for a plain tool swing.
+func hit_monster(m: Monster, hit: DamageCalc.Hit, from: Vector2) -> void:
+	var p := _own()
+	var weapon := p._attack_weapon if p._attack else p._using
+	ask(&"hit", [m.net_id, hit.attack.resource_path if hit.attack else "", weapon.resource_path if weapon else "", from])
+
+
+# ---------------------------------------------------------------- events
+
+@rpc("any_peer", "call_remote", "reliable")
+func _event(kind: StringName, args: Array) -> void:
+	var sender := multiplayer.get_remote_sender_id()
+	if not _in_world:
+		if _entering:
+			_waiting_events.append([kind, args, sender])
+		return
+	_apply_event(kind, args, sender)
+
+
+func _apply_event(kind: StringName, args: Array, sender: int) -> void:
+	var tree := get_tree()
+	match kind:
+		# --- the world
+		&"broke": # [place, tool, from, did it break]
+			(tree.get_first_node_in_group(&"harvesting") as Harvesting).remote_hit(args[0], args[1], args[2], args[3])
+		&"cut": # [cells, from]
+			(tree.get_first_node_in_group(&"tall_grass") as TallGrass).remote_cut(args[0], args[1])
+		&"plot": # [cell, state or {}]
+			_plots_known[args[0]] = args[1]
+			(tree.get_first_node_in_group(&"farm_land") as FarmLand).set_plot(args[0], args[1])
+		&"fuel_add": # guest -> host: [item, count]
+			if mode == Mode.HOST:
+				(tree.get_first_node_in_group(&"campfire") as Campfire).add_fuel(SaveGame.resource(args[0]) as ItemData, args[1])
+		&"fuel_take": # guest -> host: [slot]
+			if mode == Mode.HOST:
+				(tree.get_first_node_in_group(&"campfire") as Campfire).take_fuel(args[0])
+		&"kiln": # guest -> host: [logs more, charcoal more]
+			if mode == Mode.HOST:
+				var kiln := tree.get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
+				kiln.logs = clampi(kiln.logs + int(args[0]), 0, kiln.log_capacity)
+				kiln.charcoal = clampi(kiln.charcoal + int(args[1]), 0, kiln.charcoal_capacity)
+		&"stations": # host -> all: [fire state, kiln state]
+			if sender == 1:
+				_take_stations(args[0], args[1])
+		&"weather":
+			if sender == 1:
+				var weather := tree.get_first_node_in_group(&"weather") as Weather
+				if weather.current == null or weather.current.id != args[0]["current"]:
+					weather.set_weather(args[0]["current"])
+				weather.foretell(args[0]["upcoming"], args[0]["time_left"])
+		&"boat_left": # [place, heading]
+			var boat := tree.get_first_node_in_group(&"boat") as Boat
+			boat.follow(args[0], args[1], 0)
+			boat.taken = false
+		# --- players
+		&"attack":
+			var b := _body_of(sender)
+			var attack := SaveGame.resource(args[0]) as AttackData
+			if b and attack:
+				b.attack(attack, SaveGame.resource(args[1]) as ItemData, args[2])
+		&"hurt":
+			var b := _body_of(sender)
+			if b:
+				b.flash = 1.0
+		&"blocked": # [toward, power, share left, broken]
+			var b := _body_of(sender)
+			if b:
+				b.blocked(args[0], args[1], args[2], args[3])
+		# --- monsters
+		&"hit": # guest -> host
+			if mode == Mode.HOST:
+				_take_hit(sender, args)
+		&"poise":
+			if mode == Mode.HOST and is_instance_valid(_monsters.get(args[0])):
+				(_monsters[args[0]] as Monster).take_poise(args[1])
+		&"stop":
+			if mode == Mode.HOST and is_instance_valid(_monsters.get(args[0])):
+				(_monsters[args[0]] as Monster).hitstop(minf(args[1], 0.3))
+		&"mhurt":
+			if sender == 1 and is_instance_valid(_monsters.get(args[0])):
+				(_monsters[args[0]] as Monster).show_damage(args[1])
+		&"mdied":
+			if sender == 1 and is_instance_valid(_monsters.get(args[0])):
+				var m := _monsters[args[0]] as Monster
+				_monsters.erase(args[0])
+				_heard.erase(args[0])
+				m.global_position = args[1]
+				m.facing = args[2]
+				m._die()
+
+
+func _take_hit(sender: int, args: Array) -> void:
+	var b := _body_of(sender)
+	var m: Variant = _monsters.get(args[0])
+	if b == null or not is_instance_valid(m):
+		return
+	var weapon := SaveGame.resource(args[2]) as ItemData
+	var attack := SaveGame.resource(args[1]) as AttackData
+	if attack == null:
+		if weapon == null:
+			return
+		attack = b.knight._basic_attack(weapon)
+	AttackResolver.hit(m as Monster, attack, weapon, b.knight, args[3], b.knight.equipment.total(&"offense"),
+		b.knight.equipment.total(&"precision"))
+
+
+# ---------------------------------------------------------------- the shared world
+
+func _on_plot_changed(cell: Vector2i) -> void:
+	if mode == Mode.OFF:
+		return
+	var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand
+	var state := farm.plot_state(cell)
+	if _plots_known.get(cell, {}) == state:
+		return
+	_plots_known[cell] = state
+	tell(&"plot", [cell, state])
+
+
+func _on_weather(_next: WeatherType) -> void:
+	if mode == Mode.HOST:
+		tell(&"weather", [(get_tree().get_first_node_in_group(&"weather") as Weather).save_state()])
+
+
+func _send_time() -> void:
+	var clock := get_node(^"/root/GameClock")
+	var puddles := get_tree().get_first_node_in_group(&"puddles") as Puddles
+	_time.rpc(int(clock.get(&"day")), float(clock.get(&"elapsed")), puddles.wetness if puddles else 0.0)
+
+
+## The host's clock: a guest's runs by itself and is brought in step (never back: it waits).
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _time(day: int, elapsed: float, wetness: float) -> void:
+	if not _in_world:
+		return
+	var clock := get_node(^"/root/GameClock")
+	var ahead := (day - int(clock.get(&"day"))) * 480.0 + elapsed - float(clock.get(&"elapsed"))
+	clock.set(&"paused", ahead < -0.3)
+	if ahead > 0.3:
+		clock.call(&"advance", ahead)
+	var puddles := get_tree().get_first_node_in_group(&"puddles") as Puddles
+	if puddles and absf(puddles.wetness - wetness) > 0.1:
+		puddles.set_wetness(wetness)
+
+
+## The bonfire and the kiln: the host tells their state; what a guest does to them goes to him.
+func _check_stations() -> void:
+	var fire := get_tree().get_first_node_in_group(&"campfire") as Campfire
+	var kiln := get_tree().get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
+	if fire == null or kiln == null:
+		return
+	var now := Vector2i(kiln.logs, kiln.charcoal)
+	if mode == Mode.HOST:
+		var pieces: Array = fire.save_state()["fuel"]
+		pieces.append(int(fire.burn_left / 5.0))
+		if pieces != _fire_known or now != _kiln_known:
+			_fire_known = pieces
+			_kiln_known = now
+			tell(&"stations", [fire.save_state(), kiln.save_state()])
+	elif _kiln_known.x >= 0 and now != _kiln_known:
+		ask(&"kiln", [now.x - _kiln_known.x, now.y - _kiln_known.y])
+		_kiln_known = now
+
+
+func _take_stations(fire_state: Dictionary, kiln_state: Dictionary) -> void:
+	var fire := get_tree().get_first_node_in_group(&"campfire") as Campfire
+	var kiln := get_tree().get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
+	if fire.save_state()["fuel"] != fire_state["fuel"]:
+		fire.load_state(fire_state)
+	fire.burn_left = float(fire_state["burn_left"])
+	kiln.load_state(kiln_state)
+	_kiln_known = Vector2i(kiln.logs, kiln.charcoal)
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+## The guests' knights, kept with the host's world.
+func save_state() -> Dictionary:
+	return {"guests": _guests.duplicate(true)}
+
+
+func load_state(state: Dictionary) -> void:
+	_guests = (state.get("guests", {}) as Dictionary).duplicate(true)

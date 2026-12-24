@@ -56,11 +56,35 @@ func hit_at(at: Vector2, used_tool: StringName) -> bool:
 	var from := _player.global_position if _player else Vector2.INF
 	var falls := target.falls
 	var pos := target.global_position
+	var broke := target.take_hit(used_tool, from)
+	Coop.tell(&"broke", [pos, used_tool, from, broke])
+	if broke:
+		_broken.append(pos)
+		object_broken.emit(pos, falls)
+	return broke
+
+
+## Another player's blow (co-op): the same thing is struck here; what it drops is his.
+func remote_hit(pos: Vector2, used_tool: StringName, from: Vector2, broke: bool) -> void:
+	var target: Harvestable = null
+	for node in _player.get_parent().get_children():
+		if node.is_in_group(&"map_chunk") and not (node.get_meta(&"chunk_rect") as Rect2).grow(64.0).has_point(pos):
+			continue
+		for thing: Node in (node.get_children() if node.is_in_group(&"map_chunk") else [node]):
+			var h := thing as Harvestable
+			if h and not h.is_breaking() and not h.is_queued_for_deletion() and h.global_position.distance_to(pos) < 1.0:
+				target = h
+	if target == null:
+		return
+	target.loot = false
+	if target.can_harvest_with(used_tool):
+		target.hits = 1 if broke else maxi(target.hits, 2)
+	var falls := target.falls
 	if target.take_hit(used_tool, from):
 		_broken.append(pos)
 		object_broken.emit(pos, falls)
-		return true
-	return false
+	elif is_instance_valid(target):
+		target.loot = true
 
 
 ## F: picks up a small thing (mushrooms, sticks, a loose stone) on the tile in front.

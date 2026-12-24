@@ -94,6 +94,9 @@ func _confirm() -> void:
 	if loading and not used:
 		_note = "This slot is empty."
 		return
+	if loading and Coop.active():
+		_note = "You can't load a game while playing together."
+		return
 	if not loading and _saves.blocked() != "":
 		_note = "You can't save now: %s." % _saves.blocked().to_lower()
 		return

@@ -86,6 +86,9 @@ func advance(seconds: float) -> void:
 		progress = 0.0
 		return
 	progress += seconds / maxf(seconds_per_charcoal, 0.01)
+	if Coop.guest():
+		progress = minf(progress, 0.99) # the host says when one is done
+		return
 	while progress >= 1.0 and is_burning():
 		progress -= 1.0
 		logs -= logs_per_charcoal

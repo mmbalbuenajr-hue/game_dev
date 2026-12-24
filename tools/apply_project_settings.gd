@@ -69,6 +69,7 @@ func _init() -> void:
 
 	# --- Autoloads ---
 	_put("autoload/GameClock", "*res://game/autoload/game_clock.gd")
+	_put("autoload/CoopSession", "*res://game/net/coop.gd")
 
 	var err := ProjectSettings.save()
 	print("Project settings saved: ", error_string(err))

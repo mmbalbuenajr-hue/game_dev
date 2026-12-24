@@ -67,6 +67,8 @@ static var _streams: Dictionary = {}
 static var _dot: ImageTexture # a 1x1 white pixel: chips and shards are plain squares of it
 
 var _breaking: bool = false
+## False while another player strikes it (co-op): what it drops is his.
+var loot: bool = true
 
 @onready var sprite: Node2D = $Sprite
 
@@ -128,7 +130,7 @@ func _break(away: float) -> void:
 		var child := get_node_or_null(child_name)
 		if child:
 			child.queue_free()
-	var drops := roll_drops()
+	var drops := roll_drops() if loot else {}
 	harvested.emit(drops)
 	if leaves != &"":
 		_leave_stump()

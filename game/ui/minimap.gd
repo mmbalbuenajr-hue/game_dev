@@ -357,6 +357,16 @@ func _draw() -> void:
 				or _explored[cell.y * _map_size.x + cell.x] < 0.5:
 			continue
 		draw_map_icon(self, String(node.get_meta(&"map_icon", "")), to_view(world).round())
+	if Coop.active():
+		for who: Array in Coop.me.others(): # the others: on the map, or an arrow at its edge toward them
+			var knight := (who[3] as RemotePlayer).knight
+			var at := to_view(knight.global_position)
+			var off := at - VIEW / 2.0
+			if off.length() > 44.0:
+				at = VIEW / 2.0 + off.normalized() * 44.0
+				draw_player_arrow(self, at.round(), off.normalized(), who[1])
+			else:
+				draw_player_arrow(self, at.round(), Player.facing_vector(knight.facing), who[1])
 	draw_player_arrow(self, VIEW / 2.0, Player.facing_vector(_player.facing))
 
 
@@ -392,11 +402,11 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 
 
 ## The player's arrow at `at`, pointing along `dir`.
-static func draw_player_arrow(ci: CanvasItem, at: Vector2, dir: Vector2) -> void:
+static func draw_player_arrow(ci: CanvasItem, at: Vector2, dir: Vector2, color: Color = ARROW) -> void:
 	var side := Vector2(-dir.y, dir.x)
 	var tip := at + dir * 5.0
 	var points := PackedVector2Array([tip, at - dir * 3.0 + side * 3.5, at - dir * 1.0, at - dir * 3.0 - side * 3.5])
-	ci.draw_colored_polygon(points, ARROW)
+	ci.draw_colored_polygon(points, color)
 	points.append(tip)
 	ci.draw_polyline(points, ARROW_EDGE, 1.0)
 

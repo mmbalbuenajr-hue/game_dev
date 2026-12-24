@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 	if paused:
 		return
 	var speed := time_scale
-	if InputMap.has_action(&"time_fast") and Input.is_action_pressed(&"time_fast"):
+	if InputMap.has_action(&"time_fast") and Input.is_action_pressed(&"time_fast") and not Coop.guest():
 		speed *= fast_forward
 	advance(delta * speed)
 

@@ -60,12 +60,12 @@ func close() -> void:
 
 func _on_visibility_changed() -> void:
 	if visible:
-		_paused_by_me = not get_tree().paused
-		get_tree().paused = true
+		_paused_by_me = not Coop.is_paused(get_tree())
+		Coop.pause(get_tree(), true)
 		queue_redraw()
 	elif _paused_by_me:
 		_paused_by_me = false
-		get_tree().paused = false
+		Coop.pause(get_tree(), false)
 
 
 ## Set names in the order their recipes come.

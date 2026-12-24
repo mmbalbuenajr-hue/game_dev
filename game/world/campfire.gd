@@ -140,6 +140,8 @@ func add_fuel(item: ItemData, count: int = 1) -> int:
 	var n := mini(count, room())
 	if n <= 0:
 		return 0
+	if is_inside_tree() and is_node_ready():
+		Coop.ask(&"fuel_add", [item.resource_path, n])
 	var was_lit := is_lit()
 	for i in n:
 		fuel.append(item)
@@ -156,6 +158,7 @@ func take_fuel(slot: int) -> ItemData:
 	if slot <= 0 or slot >= fuel.size():
 		return null
 	var item: ItemData = fuel[slot]
+	Coop.ask(&"fuel_take", [slot])
 	fuel.remove_at(slot)
 	fuel_changed.emit()
 	return item
@@ -166,6 +169,9 @@ func burn(seconds: float) -> void:
 	if fuel.is_empty():
 		return
 	burn_left -= seconds
+	if Coop.guest():
+		burn_left = maxf(burn_left, 0.1) # the host says when a piece is spent
+		return
 	var changed := false
 	while burn_left <= 0.0 and not fuel.is_empty():
 		fuel.pop_front()

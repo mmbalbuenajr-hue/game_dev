@@ -1,0 +1,58 @@
+# Co-op (2 to 4 players)
+
+One PC hosts its world, the others join it. Windows version only: a browser can't open these connections.
+Everyone needs the **same version** of the game (`Coop.PROTOCOL`).
+
+## Connecting
+
+**Host:** Esc → PLAY TOGETHER → type a name → OPEN MY WORLD. Allow the game if Windows Firewall asks.
+Give the others one of the addresses shown (a click copies it).
+**Others:** Esc → PLAY TOGETHER → type a name → type or paste the address → JOIN.
+
+Which address:
+
+| Where the other PC is | Use |
+|---|---|
+| Same house | the SAME WI-FI address (192.168...) |
+| Somewhere else | the TAILSCALE address (100...), see below |
+| Somewhere else, no Tailscale | the OVER THE INTERNET address if the page shows one (the router opened the port), or forward **UDP 24565** to the host PC on the router. Doesn't work with providers that share one address between homes (CGNAT). |
+
+Tailscale (free for personal use): the host and each friend install it from tailscale.com and sign in. The host opens
+the Machines page of the admin console, picks his PC, **Share**, and sends the link; the friend accepts it.
+Then host, and give them the 100... address.
+
+"NO ANSWER FROM THAT ADDRESS": is the host's world open, did the firewall ask, is the address right, is Tailscale on
+on both PCs? "THE GAME VERSIONS DIFFER": give everyone the same .exe.
+
+## What is shared
+
+- Host's PC decides: monsters, clock and weather, bonfire, kiln. **T** works for the host only.
+- Told to everyone: broken and cut things, farm plots, the boat, attacks, blocks, gear and held items.
+- Each player's own: bag, gear, health, loot (a kill drops loot for each hunter who can see the monster), book of
+  monsters, critters, items on the ground, the explored map, fish.
+- Screens (menu, map, workbench) don't stop the world while playing together.
+- Only the host saves. The guests' knights are kept in his save, under each guest's own id (`user://settings.cfg`),
+  sent every 8 s and on leaving. A guest's first visit brings the knight he has.
+- When the host leaves, a guest plays on alone in a copy of the world.
+
+Not shown yet: another player's fishing line.
+
+## Code
+
+- `game/net/coop.gd` (autoload `CoopSession`, class `Coop`): session, roster, all messages. ENet is only reached through
+  `ClassDB`, because the web build has no such class. Players 20 times a second and monsters near each guest 15 times a
+  second (unreliable); everything else is one reliable `_event(kind, args)` (`_apply_event`).
+- `game/net/remote_player.gd`: another player's knight, a `player.tscn` with `remote = true`, group `remote_player`.
+- Guests' monsters are puppets (`Monster.puppet`, `heard()`); their hits go to the host, who works them out with that
+  player's gear. A monster that strikes a remote knight tells that player's PC, which works out dash, block and armor.
+- `game/net/coop_hud.gd`, `game/ui/menu/coop_page.gd`.
+
+Rules for new features:
+- New lasting world state: `save_state()` / `load_state()` (joining uses the saved game) and, if it changes in play, an
+  event kind: `Coop.tell(kind, args)` where it happens, a case in `_apply_event`.
+- Something random or timed that all must see the same: only when `not Coop.guest()`, then tell the result.
+- Never set `get_tree().paused`: use `Coop.pause(tree, on)`. Never assume one player: `Coop.players(tree)`.
+- Raise `Coop.PROTOCOL` when a message changes.
+
+Test: `python3 tests/run_coop_test.py` (two real games over loopback; must print COOP TEST: PASS).
+Windows build: `godot --headless --path . --export-release "Windows" builds/windows/MonsterHuntingRPG.exe`.

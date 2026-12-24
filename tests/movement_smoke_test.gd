@@ -1416,7 +1416,7 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "QUESTS", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["AUDIO", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"

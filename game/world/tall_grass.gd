@@ -182,11 +182,20 @@ func cut_arc(origin: Vector2, aim: Vector2, reach: float, arc_degrees: float) ->
 	for cell in cut:
 		_cut_cell(cell, origin)
 	if not cut.is_empty():
+		Coop.tell(&"cut", [cut, origin])
+	if not cut.is_empty():
 		_rustle.global_position = origin
 		_rustle.volume_db = -4.0
 		_rustle.pitch_scale = _rng.randf_range(1.05, 1.25)
 		_rustle.play()
 	return cut.size()
+
+
+## Another player cut these (co-op); the fibre is his.
+func remote_cut(cells: Array, origin: Vector2) -> void:
+	for cell: Vector2i in cells:
+		if _cells.has(cell) and not _cut.has(cell):
+			_cut_cell(cell, origin, false)
 
 
 # ---------------------------------------------------------------- cutting
@@ -205,12 +214,12 @@ func _on_swept(item: ItemData, origin: Vector2, aim: Vector2, reach: float, arc_
 		cut_arc(origin, aim, reach, arc_degrees)
 
 
-func _cut_cell(cell: Vector2i, from: Vector2) -> void:
+func _cut_cell(cell: Vector2i, from: Vector2, loot: bool = true) -> void:
 	var s: Sprite2D = _cells[cell]
 	s.texture = _stubbles[_rng.randi() % _stubbles.size()]
 	_cut[cell] = _day
 	_burst(s, (s.global_position - from).normalized())
-	if _rng.randf() < fiber_chance and ResourceLoader.exists(FIBER_PATH):
+	if loot and _rng.randf() < fiber_chance and ResourceLoader.exists(FIBER_PATH):
 		var pickup := Node2D.new()
 		pickup.set_script(PICKUP)
 		pickup.set(&"item", load(FIBER_PATH))

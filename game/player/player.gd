@@ -166,6 +166,10 @@ const LAYER_NODES := {
 	ItemData.Slot.LEGS: ^"LegsLayer", ItemData.Slot.CHEST: ^"ChestLayer", ItemData.Slot.HEAD: ^"HeadLayer",
 }
 
+## Another player's knight (co-op, RemotePlayer): no input, camera or simulation here, his own PC tells.
+var remote: bool = false
+var remote_peer: int = 0
+var remote_boat: bool = false
 var facing: StringName = &"south"
 var _idle_time: float = 0.0
 var _next_fidget: float = 0.0
@@ -232,7 +236,10 @@ var _phys_prev: Vector2 # his position at the start of the current physics step 
 
 
 func _ready() -> void:
-	add_to_group(&"player")
+	add_to_group(&"remote_player" if remote else &"player")
+	if remote:
+		_ready_remote()
+		return
 	_base_speed = max_speed
 	_cam_follow = global_position
 	camera.top_level = true # placed by _place_camera at his drawn position (see there)
@@ -275,7 +282,51 @@ func _ready() -> void:
 	reset_idle_timer()
 
 
+## Another player's knight: only what drawing him needs.
+func _ready_remote() -> void:
+	_base_speed = max_speed
+	_base_max_health = max_health
+	_base_max_stamina = max_stamina
+	health = max_health
+	_phys_prev = global_position
+	camera = null
+	equipment.changed.connect(_on_equipment_changed)
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+	_refresh_held()
+
+
+## Plays another player's attack: the trail, sounds and effects, from his clip's frames. The hits are his.
+func remote_attack(attack: AttackData, weapon: ItemData, aim: Vector2) -> void:
+	_attack = attack
+	_attack_weapon = weapon
+	_attack_aim = aim
+	_attack_frames_done.clear()
+	_attack_fallback = not can_play(StringName("%s_%s" % [attack.animation, facing]))
+	if attack.swing_sound != &"":
+		_play_sound(attack.swing_sound)
+	if attack.callout != "":
+		SpeechBubble.say(self, attack.callout)
+
+
+func remote_frame() -> void:
+	if _attack == null:
+		return
+	var anim := String(sprite.animation)
+	if anim.begins_with(String(_attack.animation)) or anim.begins_with("attack_strike"):
+		_attack_frame(sprite.frame)
+	elif not _attack_frames_done.is_empty():
+		_attack = null
+
+
+## Is a key held for him? (Not while a screen is open over a co-op game.)
+func _held(action: StringName) -> bool:
+	return not Coop.busy and Input.is_action_pressed(action)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if Coop.busy:
+		return
 	for i in Inventory.HOTBAR_SIZE:
 		if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
 			inventory.select(i)
@@ -578,6 +629,12 @@ func _attack_frame(f: int) -> void:
 func _deliver_attack(first: bool) -> int:
 	var attack := _attack
 	var center := global_position + Vector2(0, -6)
+	if remote: # another player's swing: only its look and sound
+		if first:
+			AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
+			if attack.sound != &"":
+				_play_sound(attack.sound)
+		return 0
 	var offense := equipment.total(&"offense")
 	var precision := equipment.total(&"precision")
 	var hits := 0
@@ -658,7 +715,7 @@ func _finish_attack() -> void:
 	_buffered = &""
 	if next != &"" and _start_attack(next, _buffered_toward):
 		return
-	if Input.is_action_pressed(&"block") and combat_stance:
+	if _held(&"block") and combat_stance:
 		_set_blocking(true)
 		return
 	sprite.play(idle_animation())
@@ -807,6 +864,7 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 	if shield <= 0.0:
 		_shield_broken = wc.shield_break_seconds
 		ShieldImpact.spawn(self, at, toward, 2.0, 0.0, true)
+		Coop.tell(&"blocked", [toward, 2.0, 0.0, true])
 		_play_sound(&"shield_break")
 		SpeechBubble.say(self, "SHIELD BROKEN!")
 		_guard_broken = wc.guard_break_time
@@ -839,6 +897,7 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 	if can_play(react):
 		sprite.play(react)
 	ShieldImpact.spawn(self, at, toward, 1.5 if heavy else 0.8, shield_share())
+	Coop.tell(&"blocked", [toward, 1.5 if heavy else 0.8, shield_share(), false])
 	_impact_burst(at, toward, heavy) # sparks fly back toward the attacker
 	if heavy:
 		_kick_dust(10, 0.6)
@@ -923,7 +982,7 @@ func _update_combat_timers(delta: float) -> void:
 		_hitstop_left -= delta
 		if _hitstop_left <= 0.0:
 			sprite.speed_scale = _attack.speed_scale if _attack else 1.0
-	var want_block := combat_stance and Input.is_action_pressed(&"block")
+	var want_block := combat_stance and _held(&"block")
 	if want_block and not _block_held and _attack:
 		cancel_attack() # pressing Shift cuts an attack short, like a dash (clicking while holding it still attacks)
 	_block_held = want_block
@@ -965,6 +1024,10 @@ func take_damage(amount: float) -> void:
 ## attack), flashes, is pushed back and can't be hurt again for a moment. Returns the damage taken (0
 ## while invulnerable, dashing or down).
 func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
+	if remote: # his own PC decides (he may have dashed or raised his shield)
+		if Coop.active():
+			Coop.me.strike_player(remote_peer, amount, from, attacker as Monster)
+		return 0.0
 	if _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0 or is_dashing():
 		return 0.0 # a dash goes through hits
 	if _blocks_from(from):
@@ -986,7 +1049,7 @@ func resistance() -> float:
 
 
 func in_boat() -> bool:
-	return boat != null
+	return boat != null or remote_boat
 
 
 func is_knocked_out() -> bool:
@@ -1278,6 +1341,8 @@ func _physics_process(delta: float) -> void:
 		health = minf(health + _health_regen * delta, max_health)
 		vitals_changed.emit()
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if Coop.busy:
+		input = Vector2.ZERO
 	_update_combat_timers(delta)
 	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0 or fishing_lock:
 		input = Vector2.ZERO # planted while swinging, staggered or fishing
@@ -1299,9 +1364,9 @@ func _physics_process(delta: float) -> void:
 		_follow_camera(delta)
 		_update_animation(false, delta)
 		return
-	if Input.is_action_just_pressed(&"dash") and not fishing_lock:
+	if Input.is_action_just_pressed(&"dash") and not fishing_lock and not Coop.busy:
 		dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
-	if combat_stance and face_mouse_on_guard and not _attack and not is_dashing() and _reacting <= 0.0:
+	if combat_stance and face_mouse_on_guard and not Coop.busy and not _attack and not is_dashing() and _reacting <= 0.0:
 		var to_mouse := get_global_mouse_position() - global_position
 		if to_mouse.length() > 4.0:
 			facing = facing_from(to_mouse) # on guard he faces his aim
@@ -1385,7 +1450,8 @@ func drawn_position() -> Vector2:
 
 
 func _process(_delta: float) -> void:
-	_place_camera()
+	if not remote:
+		_place_camera()
 	_feed_trail()
 
 
@@ -1523,7 +1589,7 @@ func _update_sprint_state(moving: bool, delta: float) -> void:
 	if _winded and stamina >= sprint_recover_stamina:
 		_winded = false
 	# No sprinting on guard: in combat stance Shift raises the shield instead.
-	var want := moving and not _using and not _winded and not combat_stance and Input.is_action_pressed(&"sprint")
+	var want := moving and not _using and not _winded and not combat_stance and _held(&"sprint")
 	if want and stamina > 0.0:
 		_sprinting = true
 		stamina = maxf(stamina - sprint_stamina_per_second * delta, 0.0)
@@ -1774,7 +1840,7 @@ func _on_animation_finished() -> void:
 		_using = null
 		sprite.speed_scale = 1.0
 		# Holding the button keeps working (re-aimed at the mouse each swing).
-		if Input.is_action_pressed(&"attack") and use_held_item():
+		if _held(&"attack") and use_held_item():
 			return
 		sprite.play(idle_animation())
 	elif _fidgeting:

@@ -29,7 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # works while the game is paused
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	GameSettings.load_and_apply()
-	for page: MenuPage in [AudioPage.new(), ControlsPage.new(), ComboPage.new(), MonsterPage.new(), QuestPage.new(), SavePage.new()]:
+	for page: MenuPage in [AudioPage.new(), ControlsPage.new(), ComboPage.new(), MonsterPage.new(), QuestPage.new(), CoopPage.new(), SavePage.new()]:
 		page.menu = self
 		page.position = PAGE.position
 		page.size = PAGE.size
@@ -42,7 +42,7 @@ func _ready() -> void:
 
 func open() -> void:
 	visible = true
-	get_tree().paused = true
+	Coop.pause(get_tree(), true)
 	_hidden.clear()
 	for node in get_parent().get_children(): # the rest of the HUD steps aside
 		var other := node as CanvasItem
@@ -58,7 +58,7 @@ func close() -> void:
 		if is_instance_valid(other):
 			other.visible = true
 	_hidden.clear()
-	get_tree().paused = false
+	Coop.pause(get_tree(), false)
 
 
 func current_page() -> MenuPage:

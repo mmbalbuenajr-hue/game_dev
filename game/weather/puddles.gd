@@ -401,6 +401,8 @@ func new_episode(seed_value: int = 0) -> void:
 		_scatter_rng.seed = seed_value
 	elif rng_seed != 0:
 		_scatter_rng.seed = rng_seed + episode
+	elif Coop.active() and _clock: # co-op: the same puddles for everyone that day
+		_scatter_rng.seed = 7919 * int(_clock.get(&"day")) + 17
 	else:
 		_scatter_rng.randomize()
 	_scatter_left = max_tries

@@ -63,7 +63,12 @@ var _areas_drawn: bool = false
 var _aim := Vector2.DOWN # the direction its attack is committed to
 var _strike_left: float = 0.0 # seconds its bite / blow stays dangerous
 var _anger: float = 0.0 # seconds it keeps after whoever hurt it, however far from home
-var _player: Player
+var _player: Player # the knight it minds: the nearest one
+var _look_left: float = 0.0
+## Co-op: its number in the session, and whether it only mirrors the host's monster (Coop).
+var net_id: int = 0
+var puppet: bool = false
+var _goal: Vector2
 ## Poise left (refills to data.max_poise after a break).
 var poise: float = 1.0
 var statuses: StatusEffects
@@ -137,10 +142,16 @@ func _physics_process(delta: float) -> void:
 		_fx.queue_redraw()
 	if state == State.DEAD:
 		return
-	if _player == null or not is_instance_valid(_player):
-		_player = get_tree().get_first_node_in_group(&"player") as Player
+	if puppet:
+		_mirror(delta)
+		return
+	_look_left -= delta
+	if _look_left <= 0.0 or not is_instance_valid(_player):
+		_look_left = 0.4
+		_player = _nearest_player()
 	var near := _player != null and global_position.distance_to(_player.global_position) < ACTIVE_RANGE
-	visible = near
+	var own := get_tree().get_first_node_in_group(&"player") as Player if Coop.active() else _player
+	visible = near and own != null and global_position.distance_to(own.global_position) < ACTIVE_RANGE
 	if not near:
 		return # asleep while far away
 	if _hitstop > 0.0: # frozen for a moment by a heavy hit (weight)
@@ -186,13 +197,18 @@ func _physics_process(delta: float) -> void:
 	if want.length() > 1.0 and state != State.ATTACK:
 		_face(want)
 	_animate(delta, want.length() > 1.0)
+	_fade_marks(delta)
+	_animate_dazed(delta)
+
+
+## The bars and the red flash wear off.
+func _fade_marks(delta: float) -> void:
 	if _bar_left > 0.0:
 		_bar_left -= delta
 		_bar.queue_redraw()
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
 		_sprite.modulate = Color(1, 1, 1).lerp(Color(2.2, 0.9, 0.9), _flash)
-	_animate_dazed(delta)
 
 
 ## Monsters stand neither inside him nor inside each other: movement into that space slides along its
@@ -223,10 +239,16 @@ func _keep_apart(v: Vector2, delta: float) -> Vector2:
 				v += side * signf(turn) * -into * 0.8
 			if room < 0.0:
 				v += out * minf(-room * 0.5 / step, PACK_PUSH)
-	if _player.is_knocked_out() or _player.in_boat() or _player.is_dashing():
+	for who in Coop.players(get_tree()):
+		v = _keep_off(who, v, step)
+	return v
+
+
+func _keep_off(who: Player, v: Vector2, step: float) -> Vector2:
+	if who.is_knocked_out() or who.in_boat() or who.is_dashing():
 		return v
-	var space := _player_space()
-	var from_him := global_position - _player.global_position
+	var space := _player_space(who)
+	var from_him := global_position - who.global_position
 	if from_him.length() < 0.5:
 		from_him = -_aim
 	var gap := from_him.length() - _edge(space, from_him)
@@ -247,9 +269,9 @@ static func _edge(half: Vector2, dir: Vector2) -> float:
 
 ## The space round his feet that it stays out of (half width, half depth), for how it faces and whether it
 ## stands in front of him, where its body would hide him.
-func _player_space() -> Vector2:
+func _player_space(who: Player) -> Vector2:
 	var space := data.ground(facing) + PLAYER_GROUND
-	if global_position.y > _player.global_position.y:
+	if global_position.y > who.global_position.y:
 		space.y += data.hurt_box(facing).size.y * COVER
 	return space
 
@@ -257,7 +279,7 @@ func _player_space() -> Vector2:
 ## Pixels between its body and his (0 = touching), whichever way its body lies.
 func room_to_player() -> float:
 	var away := global_position - _player.global_position
-	return away.length() - _edge(_player_space(), away) if away.length() > 0.5 else -PLAYER_RADIUS
+	return away.length() - _edge(_player_space(_player), away) if away.length() > 0.5 else -PLAYER_RADIUS
 
 
 ## attack_range / hit_reach (between centres) as a distance from the edge of its body.
@@ -270,6 +292,71 @@ func hurt_box() -> Rect2:
 	var box := data.hurt_box(facing)
 	box.position += global_position
 	return box
+
+
+## The knight to mind: the nearest one on his feet, but it stays with the one it is after unless another is
+## clearly nearer.
+func _nearest_player() -> Player:
+	var best: Player = null
+	var best_d := INF
+	for who in Coop.players(get_tree()):
+		var d := global_position.distance_to(who.global_position)
+		if who.is_knocked_out() or who.health <= 0.0:
+			d += 5000.0
+		elif who == _player and state in [State.CHASE, State.ATTACK]:
+			d -= 30.0
+		if d < best_d:
+			best_d = d
+			best = who
+	return best
+
+
+# ---------------------------------------------------------------- co-op: mirroring the host's monster
+
+## News from the host (Coop._monster_news).
+func heard(at: Vector2, new_state: int, new_facing: StringName, aim: Vector2, new_health: float, new_poise: float, frame: int) -> void:
+	if state == State.DEAD:
+		return
+	_goal = at
+	if global_position.distance_to(at) > 80.0:
+		global_position = at
+		reset_physics_interpolation()
+	var before := state
+	state = new_state as State
+	facing = new_facing
+	_aim = aim
+	health = new_health
+	poise = new_poise
+	if state == State.ATTACK and (before != State.ATTACK or frame < _sprite.frame - 3):
+		_sprite.position = Vector2.ZERO
+		_sprite.scale = Vector2.ONE
+		_play(&"attack", true)
+		_sprite.frame = frame
+	elif state == State.BROKEN and before != State.BROKEN:
+		_fx_time = 0.0
+		_timer = data.vulnerable_time
+
+
+func _mirror(delta: float) -> void:
+	_player = get_tree().get_first_node_in_group(&"player") as Player
+	if _hitstop > 0.0:
+		_hitstop -= delta
+		_sprite.speed_scale = 0.0
+		return
+	_timer -= delta
+	var before := global_position
+	global_position = global_position.lerp(_goal, 1.0 - exp(-14.0 * delta))
+	_animate(delta, before.distance_to(global_position) > 0.12)
+	_fade_marks(delta)
+	_animate_dazed(delta)
+
+
+## A hit the host counted: the number, the flash and the bars.
+func show_damage(amount: float) -> void:
+	_bar_left = BAR_TIME
+	_flash = 1.0
+	_spawn_number(amount)
+	_bar.queue_redraw()
 
 
 ## Decides what to do: hunt the player when he is near (and it isn't too far from home), else roam.
@@ -367,6 +454,12 @@ func take_hit(amount: float, from: Vector2) -> float:
 func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 	if state == State.DEAD:
 		return 0.0
+	if puppet: # the host works it out; here only the blow is felt
+		_flash = 1.0
+		if hit.attack:
+			_hitstop = maxf(_hitstop, hit.attack.hitstop)
+		Coop.me.hit_monster(self, hit, from)
+		return hit.health_damage
 	var attack := hit.attack
 	var was_attacking := state == State.ATTACK # winding up or swinging: interrupt bonuses apply
 	_apply_damage(hit.health_damage, hit.crit)
@@ -435,10 +528,15 @@ func crowd_control_tracker() -> CrowdControlRules.Tracker:
 ## Freezes it in place for `seconds` (hit weight).
 func hitstop(seconds: float) -> void:
 	_hitstop = maxf(_hitstop, seconds)
+	if puppet:
+		Coop.ask(&"stop", [net_id, seconds])
 
 
 ## Poise damage from outside an attack (his shield turning a blow).
 func take_poise(amount: float) -> void:
+	if puppet:
+		Coop.ask(&"poise", [net_id, amount])
+		return
 	if state != State.DEAD:
 		_take_poise(amount * clampf(1.0 - data.poise_resistance, 0.0, 1.0))
 
@@ -643,13 +741,13 @@ func _animate(delta: float, moving: bool) -> void:
 
 
 func _on_frame_changed() -> void:
-	if state == State.ATTACK and data.attack_hit_frame >= 0 and not _hit_done \
+	if not puppet and state == State.ATTACK and data.attack_hit_frame >= 0 and not _hit_done \
 			and _sprite.frame == data.attack_hit_frame:
 		_land_hit()
 
 
 func _on_animation_finished() -> void:
-	if state == State.ATTACK and _sprite.animation.begins_with("attack"):
+	if not puppet and state == State.ATTACK and _sprite.animation.begins_with("attack"):
 		if not _hit_done:
 			_land_hit()
 		_end_attack()

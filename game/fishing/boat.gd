@@ -39,6 +39,7 @@ var home := Vector2.INF ## its mooring (set on the first frame if not given)
 var home_heading: int = 0
 var velocity := Vector2.ZERO
 var rider: Player = null
+var taken: bool = false ## another player rows it (co-op)
 var oar: int = 0
 var strokes: int = 0
 
@@ -96,7 +97,7 @@ func waters() -> FishingWaters:
 
 
 func is_boarded() -> bool:
-	return rider != null
+	return rider != null or taken
 
 
 ## A hull point (along, across) on screen for a heading.
@@ -156,6 +157,14 @@ func row(input: Vector2, delta: float) -> Vector2:
 	return global_position + SEAT
 
 
+## Where another player has rowed it (co-op).
+func follow(at: Vector2, dir: int, stroke: int) -> void:
+	global_position = at if global_position.distance_to(at) > 60.0 else global_position.lerp(at, 0.6)
+	heading = dir
+	oar = stroke
+	_refresh_frame()
+
+
 ## Swaps the oars' stroke; at each pull the blades dip with a ripple and a soft splash.
 func _stroke() -> void:
 	oar = 1 - oar
@@ -180,7 +189,7 @@ func _refresh_frame() -> void:
 
 ## Puts him in the boat (from the bank within board_reach).
 func board(p: Player) -> bool:
-	if rider != null or p == null or p.boat != null:
+	if rider != null or taken or p == null or p.boat != null:
 		return false
 	rider = p
 	p.boat = self
@@ -293,7 +302,7 @@ func _process(delta: float) -> void:
 			var busy: bool = fishing != null and bool(fishing.call(&"is_active"))
 			if not busy and velocity.length() < 6.0 and landing_spot() != Vector2.INF:
 				text = "F  GO ASHORE"
-		elif p.boat == null and p.global_position.distance_to(global_position) <= board_reach:
+		elif p.boat == null and not taken and p.global_position.distance_to(global_position) <= board_reach:
 			text = "F  BOARD"
 	if text != _prompt_text:
 		_prompt_text = text

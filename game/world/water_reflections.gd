@@ -230,6 +230,7 @@ func _update_movers(view: Rect2) -> void:
 	var live: Dictionary = {}
 	var candidates: Array[Node] = []
 	candidates.append_array(get_tree().get_nodes_in_group(&"player"))
+	candidates.append_array(get_tree().get_nodes_in_group(&"remote_player"))
 	candidates.append_array(get_tree().get_nodes_in_group(&"monster"))
 	candidates.append_array(get_tree().get_nodes_in_group(&"critter"))
 	candidates.append_array(get_tree().get_nodes_in_group(&"boat"))

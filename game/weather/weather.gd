@@ -95,7 +95,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var speed: float = _clock.time_scale if _clock else 1.0
-	if _clock and InputMap.has_action(&"time_fast") and Input.is_action_pressed(&"time_fast"):
+	if _clock and InputMap.has_action(&"time_fast") and Input.is_action_pressed(&"time_fast") and not Coop.guest():
 		speed *= float(_clock.fast_forward)
 	advance(delta * speed)
 	_update_visuals(delta)
@@ -106,7 +106,7 @@ func advance(seconds: float) -> void:
 	if current == null:
 		return
 	time_left -= seconds
-	while time_left <= 0.0:
+	while time_left <= 0.0 and not Coop.guest(): # (co-op: the host picks the weather)
 		_begin(upcoming, time_left)
 	var step := seconds / maxf(blend_seconds, 0.01)
 	rain = move_toward(rain, current.rain, step)
@@ -134,6 +134,13 @@ func set_weather(id: StringName, instant: bool = false, segments: int = -1) -> v
 		time_left = segments * CLOCK.SEGMENT_SECONDS
 	if instant:
 		_snap_levels()
+
+
+## The forecast as the host has it (co-op).
+func foretell(next: StringName, seconds: float) -> void:
+	upcoming = _by_id.get(next, upcoming)
+	time_left = seconds
+	forecast_changed.emit(upcoming)
 
 
 ## Daylight multiplier for DayNight (grey-blue under clouds and rain).
