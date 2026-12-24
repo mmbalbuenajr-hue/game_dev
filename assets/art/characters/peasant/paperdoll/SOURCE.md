@@ -79,7 +79,7 @@ for the three groups, capture it the same way, add a layer name to `tools/import
 and `PAPERDOLL_ITEMS` in the build script.
 
 ## The knight (current player look)
-The same paperdoll base, dressed as a blond knight (an original design; no headgear yet). Items made
+The same paperdoll base, dressed as a blond knight (an original design). Items made
 with `character_equipment make_item` on this character:
 
 | piece | slot | PixelLab item id |
@@ -107,8 +107,14 @@ Captured one item worn at a time into `source/knight/` (see `tools/import_paperd
 refs, since bare GIFs merge identical frames). GIFs can still drop a repeated frame from a worn
 capture: the importer puts it back (`unmerge`). The importer writes `body_<anim>.png` from the hair
 capture (the hair is part of him) and `knight_chest_<anim>.png` / `knight_legs_<anim>.png`.
-To give him headgear later: make_item (slot head) and fit_hair, dress the ten groups, capture it alone,
-and add a layer for it like knight_chest.
+
+**Knight Helm** (slot head): item `857fba20-4aa9-4d56-8e44-3010168b1242`, 6 generations: "a polished steel kettle
+helm: a tall rounded steel dome covering the whole top, sides and back of the head and all the hair, a raised ridge
+running over the middle, a wide flared steel brim with a dark rolled edge low over the brow, bright white highlights
+on grey steel, face open below the brim, no plume, no visor". Not dressed on the clips (26 clips would cost hundreds):
+its 8 rotation layers (`source/knight/helm_rotations.png`, S SE E NE N NW W SW, joined from the item's layer links)
+are seated on his head in every frame by `tools/make_knight_helm.py`, which finds the head of
+`hair_rotations.png` (the same rotations bareheaded) in each `body_*` frame. Any rigid headgear can be made this way.
 
 ### Combat framework clips (docs/combat.md)
 The first skeleton-v3 combat clips, poses written out in `tool_poses.json` (each starts and ends on the guard

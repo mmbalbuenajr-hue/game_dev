@@ -35,7 +35,7 @@ const STAT_COLORS := {&"precision": Color("a7c4d6"), &"defense": Color("b0abb3")
 	&"endurance": Color("9fb07a"), &"mobility": Color("d6b14a")}
 ## Gear slots inside the gear plate, and the faint picture of what goes there.
 const GEAR_SLOTS := {
-	ItemData.Slot.HEAD: [Vector2(16, 10), "gel_hood"], ItemData.Slot.CHEST: [Vector2(16, 38), "knight_breastplate"],
+	ItemData.Slot.HEAD: [Vector2(16, 10), "knight_helm"], ItemData.Slot.CHEST: [Vector2(16, 38), "knight_breastplate"],
 	ItemData.Slot.LEGS: [Vector2(16, 66), "knight_greaves"], ItemData.Slot.PRIMARY: [Vector2(140, 24), "knight_sword"],
 	ItemData.Slot.SECONDARY: [Vector2(140, 52), "knight_shield"],
 }

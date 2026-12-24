@@ -68,6 +68,8 @@ const TILE := 16
 ## The kneel when his shield breaks: the Shield Slam clip held on its lowest frame, then played on to its end.
 const KNEEL_CLIP := "shield_slam"
 const KNEEL_FRAME := 6
+## His body as it is under a helm (ItemData.hides_hair).
+const HELMLESS := "res://data/player/paperdoll/helmless_frames.tres"
 const DUST_TEXTURE := preload("res://assets/art/environment/forest/fx_dust.png")
 
 ## Animation suffixes, indexed by direction: 0 = east, then clockwise in 45° steps (Godot's +y is down).
@@ -217,6 +219,7 @@ var _shield_rest: float = 0.0 # seconds until it starts to recover
 var _shield_flash: float = 0.0
 var _reacting: float = 0.0
 var _kneel: int = 0 # 1 down on one knee (his shield broke), 2 getting up
+var _bareheaded: SpriteFrames # his body with all his hair
 var _exhausted: bool = false # out of stamina, panting until it is back above sprint_recover_stamina
 ## Monsters the last swing or attack hit (Harvesting: a blow that met one doesn't ring off the tree behind).
 var last_swing_hits: int = 0
@@ -1332,9 +1335,32 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 		var layer := get_node(LAYER_NODES[slot]) as AnimatedSprite2D
 		layer.sprite_frames = item.layer_frames if item else null
 		layer.visible = item != null and item.layer_frames != null
+		if slot == ItemData.Slot.HEAD:
+			_cover_hair(item != null and item.hides_hair)
 		if rig:
 			rig.refresh()
 	_refresh_held()
+
+
+## Swaps the body's pictures for the ones without the hair a helm covers (or back), in mid-clip.
+func _cover_hair(on: bool) -> void:
+	if _bareheaded == null:
+		_bareheaded = sprite.sprite_frames
+	var want: SpriteFrames = load(HELMLESS) if on else _bareheaded
+	if sprite.sprite_frames == want or want == null:
+		return
+	var anim := sprite.animation
+	var at := sprite.frame
+	var progress := sprite.frame_progress
+	var speed := sprite.speed_scale
+	var playing := sprite.is_playing()
+	sprite.sprite_frames = want
+	if want.has_animation(anim):
+		sprite.play(anim)
+		sprite.set_frame_and_progress(at, progress)
+		sprite.speed_scale = speed
+		if not playing:
+			sprite.pause()
 
 
 func _refresh_held() -> void:

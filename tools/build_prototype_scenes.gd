@@ -65,7 +65,8 @@ const FRAME_TIMING := {
 const PAPERDOLL := "res://assets/art/characters/peasant/paperdoll/"
 ## Paperdoll layer -> the starter item that wears it.
 const PAPERDOLL_ITEMS := {"head": "peasant_hood", "chest": "linen_tunic", "feet": "patched_trousers",
-	"knight_chest": "knight_breastplate", "knight_legs": "knight_greaves"}
+	"knight_chest": "knight_breastplate", "knight_legs": "knight_greaves",
+	"knight_helm": "knight_helm"} # (its frames, and helmless_*: tools/make_knight_helm.py)
 
 const TILESET_IMAGE := "res://assets/art/tilesets/forest/forest_grass_dirt_16.png"
 const PROPS_CATALOG := "res://data/world/forest_props.json"
@@ -183,6 +184,8 @@ const ITEMS := [
 	["knight_sword", "Knight's Sword", "WEAPON", "PRIMARY", 1, {}, "", 8.0, "A plain steel arming sword. Slash."],
 	["knight_shield", "Round Shield", "WEAPON", "SECONDARY", 1, {"defense": 3}, "", 4.0,
 		"Oak boards in a brass rim, with a steel boss. Blunt, and it blocks."],
+	["knight_helm", "Knight's Helm", "ARMOR", "HEAD", 1, {"precision": 1, "defense": 2}, "", 0.0,
+		"A polished steel kettle helm with a broad brim. Turns blows and rain alike."],
 	["knight_breastplate", "Knight's Breastplate", "ARMOR", "CHEST", 1, {"defense": 3, "offense": 1}, "", 0.0,
 		"A polished steel breastplate with pauldrons and plate gauntlets."],
 	["knight_greaves", "Knight's Greaves", "ARMOR", "LEGS", 1, {"endurance": 2, "mobility": 1}, "", 0.0,
@@ -239,6 +242,7 @@ const ITEM_EXTRA := {
 	# Put away out of combat stance (R): the sword in its scabbard at the hip, the shield on the back.
 	"knight_sword": {"stow": &"hip", "stowed_texture": "knight_sword_sheathed"},
 	"knight_shield": {"stow": &"back"},
+	"knight_helm": {"hides_hair": true},
 	"torch": {"grip": Vector2(2, 9), "light_radius": 92.0, "light_point": Vector2(2, 2), "held_upright": true, "light_seconds": 200.0,
 		"base_damage": 2.0},
 }
@@ -485,7 +489,7 @@ const MONSTER_PACKS := {"slime": 2, "wolf": 3, "rootling": 1}
 ## stage, harvest item and count.
 const CROPS := [["carrot", "Carrot", 5, [0, 1, 2, 3, 4], "carrot", 1]]
 ## The knight starts in his armour (no headgear yet) with sword and shield.
-const START_EQUIPPED := ["knight_breastplate", "knight_greaves", "knight_sword", "knight_shield"]
+const START_EQUIPPED := ["knight_helm", "knight_breastplate", "knight_greaves", "knight_sword", "knight_shield"]
 ## [id, count, slot]: slots 0-9 are the hotbar (keys 1-0), 10+ the bag.
 const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel", 1, 3], ["wooden_bucket", 1, 4],
 	["carrot_seeds", 10, 5], ["torch", 3, 6], ["sickle", 1, 7], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11],
@@ -804,6 +808,7 @@ func _build_frames(part: String = "body", dir: String = PAPERDOLL) -> SpriteFram
 ## (only when the item has no layer yet, so a designer's choice is kept).
 func _build_paperdoll_layers() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/player/paperdoll/"))
+	_save(_build_frames("helmless"), "res://data/player/paperdoll/helmless_frames.tres")
 	for part: String in PAPERDOLL_ITEMS:
 		var path := "res://data/player/paperdoll/%s_frames.tres" % part
 		_save(_build_frames(part), path)

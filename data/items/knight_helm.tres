@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_helm.png" id="1_daheu"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/knight_helm_frames.tres" id="2_hualb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_p41dn"]
+
+[resource]
+script = ExtResource("3_p41dn")
+id = &"knight_helm"
+display_name = "Knight's Helm"
+description = "A polished steel kettle helm with a broad brim. Turns blows and rain alike."
+icon = ExtResource("1_daheu")
+kind = 3
+slot = 1
+precision = 1
+defense = 2
+layer_frames = ExtResource("2_hualb")
+hides_hair = true

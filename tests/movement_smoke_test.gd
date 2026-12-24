@@ -259,11 +259,11 @@ func _run() -> void:
 	var eq: Equipment = player.equipment
 	var inv: Inventory = player.inventory
 	var stats := eq.total_stats()
-	_check(eq.get_item(ItemData.Slot.HEAD) == null and eq.get_item(ItemData.Slot.CHEST).id == &"knight_breastplate"
-		and eq.get_item(ItemData.Slot.LEGS).id == &"knight_greaves", "the knight starts in his breastplate and greaves (no headgear)")
+	_check(eq.get_item(ItemData.Slot.HEAD).id == &"knight_helm" and eq.get_item(ItemData.Slot.CHEST).id == &"knight_breastplate"
+		and eq.get_item(ItemData.Slot.LEGS).id == &"knight_greaves", "the knight starts in his helm, breastplate and greaves")
 	_check(eq.get_item(ItemData.Slot.PRIMARY).id == &"knight_sword" and eq.get_item(ItemData.Slot.SECONDARY).id == &"knight_shield",
 		"with the sword and the round shield")
-	_check(stats[&"precision"] == 0 and stats[&"defense"] == 6 and stats[&"offense"] == 1 and stats[&"endurance"] == 2
+	_check(stats[&"precision"] == 1 and stats[&"defense"] == 8 and stats[&"offense"] == 1 and stats[&"endurance"] == 2
 		and stats[&"mobility"] == 1, "knight's stats (%s)" % str(stats))
 	_check(inv.get_stack(0).item.id == &"axe" and inv.count_of(load("res://data/items/sticks.tres")) == 12,
 		"the start kit is in the inventory (axe first, 12 sticks)")
@@ -318,7 +318,18 @@ func _run() -> void:
 	var base_speed: float = player.max_speed / 1.03
 	_check(Equipment.SLOTS == [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY,
 		ItemData.Slot.SECONDARY], "three armour slots: headgear, armor (vest + gauntlets), leggings (+ boots)")
-	_check(not (player.get_node("HeadLayer") as AnimatedSprite2D).visible, "no headgear layer")
+	var helm_layer := player.get_node("HeadLayer") as AnimatedSprite2D
+	var clips := player.sprite.sprite_frames.get_animation_names()
+	var all_drawn := true
+	for clip in clips:
+		all_drawn = all_drawn and helm_layer.sprite_frames.has_animation(clip) \
+			and helm_layer.sprite_frames.get_frame_count(clip) == player.sprite.sprite_frames.get_frame_count(clip)
+	_check(helm_layer.visible and clips.size() >= 200 and all_drawn, "the helm is drawn for every clip he has (%d)" % clips.size())
+	var under := player.sprite.sprite_frames
+	player.unequip_to_inventory(ItemData.Slot.HEAD)
+	_check(not helm_layer.visible and player.sprite.sprite_frames != under and player.sprite.is_playing(), "taken off, all his hair shows")
+	player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool: return not st.is_empty() and st.item.id == &"knight_helm"))
+	_check(helm_layer.visible and player.sprite.sprite_frames == under, "and is tucked away under it again")
 	var chest_layer_k := player.get_node("ChestLayer") as AnimatedSprite2D
 	_check(chest_layer_k.visible and chest_layer_k.sprite_frames != null
 		and chest_layer_k.sprite_frames.has_animation(&"combat_idle_south"),

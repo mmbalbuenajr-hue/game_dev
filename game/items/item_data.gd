@@ -81,6 +81,8 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var held_upright: bool = false
 ## Paperdoll layer: the same animations as the body ("walk_east"...), drawn over it while worn.
 @export var layer_frames: SpriteFrames
+## Headgear that covers his hair (a helm): the body is drawn without the hair that would stick out over it.
+@export var hides_hair: bool = false
 ## Weapons out of combat stance (R): where it is carried while put away. &"hip": in its scabbard at
 ## the left hip (stowed_texture); &"back": slung on the back (shields, held_texture). Empty: not shown.
 @export var stow: StringName = &""
