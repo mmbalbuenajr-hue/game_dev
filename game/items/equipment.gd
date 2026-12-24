@@ -85,3 +85,20 @@ func get_set(set_id: StringName) -> ArmorSet:
 
 func total(stat_name: StringName) -> int:
 	return int(total_stats().get(stat_name, 0))
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	var out := {}
+	for slot: int in _items:
+		out[slot] = (_items[slot] as ItemData).resource_path
+	return out
+
+
+func load_state(state: Dictionary) -> void:
+	for slot in SLOTS:
+		unequip(slot)
+		if state.has(int(slot)):
+			equip(SaveGame.resource(String(state[int(slot)])) as ItemData)

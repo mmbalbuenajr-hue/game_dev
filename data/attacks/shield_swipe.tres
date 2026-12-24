@@ -8,6 +8,7 @@
 script = ExtResource("1_elvvb")
 id = &"shield_swipe"
 display_name = "Shield Swipe"
+description = "The shield swept across in a wide arc. Hits all in front and cracks their armor."
 input = &"heavy"
 source = 1
 animation = &"shield_swipe"

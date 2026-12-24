@@ -13,6 +13,8 @@ enum Source { PRIMARY, SECONDARY }
 
 @export var id: StringName
 @export var display_name: String = ""
+## What it does, for the menu's Combo Skills page.
+@export_multiline var description: String = ""
 ## &"light" or &"heavy" (the input that performs it; weapon classes may add others).
 @export var input: StringName = &"light"
 @export var source: Source = Source.PRIMARY

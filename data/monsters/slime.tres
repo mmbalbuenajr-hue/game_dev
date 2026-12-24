@@ -10,6 +10,11 @@
 script = ExtResource("5_xulun")
 id = &"slime"
 display_name = "Slime"
+book_order = 1
+kind = "OOZE"
+habitat = "DAMP FOREST FLOOR"
+lore = "Old rain that forgot to dry. Slimes gather where rot runs deep, and swallow what the forest drops: leaves, beetles, now and then a boot."
+advice = "Fire boils it away and a blade splits it. A club only makes it wobble."
 max_health = 14.0
 multipliers = {
 &"blunt": 0.8,

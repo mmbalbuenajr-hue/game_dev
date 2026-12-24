@@ -1087,3 +1087,16 @@ func _weather_node() -> Node:
 func _rain() -> float:
 	var w := _weather_node()
 	return float(w.get(&"rain")) if w else 0.0
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	return {"wetness": wetness, "dampness": dampness}
+
+
+## The ground is as wet as it was (the puddles themselves are scattered afresh).
+func load_state(state: Dictionary) -> void:
+	set_wetness(float(state.get("wetness", 0.0)))
+	dampness = float(state.get("dampness", wetness))

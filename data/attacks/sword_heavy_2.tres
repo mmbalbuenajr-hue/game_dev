@@ -8,6 +8,7 @@
 script = ExtResource("1_u58qj")
 id = &"sword_heavy_2"
 display_name = "Heavy Sweep"
+description = "A wide sweep that hits everything in front of you twice."
 animation = &"sword_heavy_2"
 speed_scale = 1.8
 events = {

@@ -318,6 +318,18 @@ const MONSTER_COMBAT := {
 	"rootling": {"max_poise": 40.0, "poise_resistance": 0.2, "poise_regen": 5.0, "armor": 4.0, "vulnerable_time": 3.0,
 		"stagger_resistance": 1.2, "interrupt_resistance": 1.6, "status_resistances": {&"bleeding": 0.5}},
 }
+## The Book of Monsters' pages (MonsterData): set when the .tres is made, and once on monsters made before.
+const MONSTER_BOOK := {
+	"slime": {"book_order": 1, "kind": "OOZE", "habitat": "DAMP FOREST FLOOR",
+		"lore": "Old rain that forgot to dry. Slimes gather where rot runs deep, and swallow what the forest drops: leaves, beetles, now and then a boot.",
+		"advice": "Fire boils it away and a blade splits it. A club only makes it wobble."},
+	"wolf": {"book_order": 2, "kind": "BEAST", "habitat": "DEEP WOODS, IN PACKS",
+		"lore": "The Whisperwood packs once kept clear of men. Since the camp was left, they have grown thin, bold and patient. If you see one, two more have already seen you.",
+		"advice": "It bites where it aimed: step aside, then strike. Points and fire hurt it most. Don't let the pack get round you."},
+	"rootling": {"book_order": 3, "kind": "BLIGHTWOOD", "habitat": "OLD GROVES",
+		"lore": "A stump that got up and walked. Woodcutters say each rootling carries the grudge of one felled tree. They count them, and sleep badly.",
+		"advice": "Slow, but it hits hard. Its bark turns points and clubs, so bring an axe, a sword or a torch."},
+}
 ## Hit areas over the drawn bodies (MonsterData.hurt_side / hurt_front), relative to the feet: set when the
 ## .tres is made, and once on monsters made before they existed.
 const MONSTER_HURT := {
@@ -359,26 +371,30 @@ const ATTACK_SPEED := 1.8
 ## Sword & Shield: left click (&"light") = the sword, right click (&"heavy") = the shield. Hit frames count
 ## from 0 in the clip (see FRAME_TIMING for how long each frame is held).
 const ATTACKS := [
-	{"id": "shield_bash", "display_name": "Shield Bash", "input": &"heavy", "source": AttackData.Source.SECONDARY,
+	{"id": "shield_bash", "display_name": "Shield Bash",
+		"description": "A quick punch with the shield. Knocks the foe back and wears down its poise.", "input": &"heavy", "source": AttackData.Source.SECONDARY,
 		"animation": &"shield_bash", "speed_scale": ATTACK_SPEED, "damage_scale": 1.0, "poise_damage": 14.0, "stagger_power": 1.5, "knockback": 150.0,
 		"hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 22.0, "arc_degrees": 60.0,
 		"move_distance": 6.0, "move_frames": Vector2i(4, 5), "stamina_cost": 7.0, "buffer_from_frame": 3,
 		"cancel_from_frame": 9, "hitstop": 0.06, "camera_shake": 1.0, "effect": &"shield_impact", "sound": &"trunk_knock",
 		"events": {4: [&"lunge"], 5: [&"impact"]}, "trail_frames": Vector2i(4, 6), "trail_color": SHIELD_TRAIL},
-	{"id": "shield_swipe", "display_name": "Shield Swipe", "input": &"heavy", "source": AttackData.Source.SECONDARY,
+	{"id": "shield_swipe", "display_name": "Shield Swipe",
+		"description": "The shield swept across in a wide arc. Hits all in front and cracks their armor.", "input": &"heavy", "source": AttackData.Source.SECONDARY,
 		"animation": &"shield_swipe", "speed_scale": ATTACK_SPEED, "damage_scale": 0.9, "poise_damage": 10.0, "stagger_power": 1.2, "knockback": 110.0,
 		"hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 24.0, "arc_degrees": 85.0,
 		"move_distance": 4.0, "move_frames": Vector2i(4, 5), "stamina_cost": 7.0, "buffer_from_frame": 3,
 		"cancel_from_frame": 9, "hitstop": 0.05, "camera_shake": 0.8, "effect": &"shield_impact", "sound": &"trunk_knock",
 		"status": [["armor_break", 1.0]], "events": {5: [&"impact"]}, "trail_frames": Vector2i(4, 7), "trail_color": SHIELD_TRAIL},
-	{"id": "sword_heavy_1", "display_name": "Heavy Cut", "input": &"light", "source": AttackData.Source.PRIMARY,
+	{"id": "sword_heavy_1", "display_name": "Heavy Cut",
+		"description": "A slow, heavy diagonal cut. Bites through armor and starts a bleed.", "input": &"light", "source": AttackData.Source.PRIMARY,
 		"animation": &"sword_heavy_1", "speed_scale": ATTACK_SPEED, "damage_scale": 1.4, "poise_damage": 16.0, "armor_penetration": 0.3,
 		"stagger_power": 1.8, "knockback": 140.0, "hit_frames": [6], "shape": AttackData.Shape.ARC, "reach": 28.0,
 		"arc_degrees": 70.0, "move_distance": 8.0, "move_frames": Vector2i(5, 6), "stamina_cost": 14.0,
 		"buffer_from_frame": 4, "cancel_from_frame": 10, "hitstop": 0.09, "camera_shake": 2.0, "effect": &"sword_arc",
 		"sound": &"skill_slash", "status": [["bleeding", 40.0]], "events": {4: [&"windup_peak"], 6: [&"impact"]},
 		"trail_frames": Vector2i(5, 8), "trail_color": SWORD_TRAIL},
-	{"id": "sword_heavy_2", "display_name": "Heavy Sweep", "input": &"light", "source": AttackData.Source.PRIMARY,
+	{"id": "sword_heavy_2", "display_name": "Heavy Sweep",
+		"description": "A wide sweep that hits everything in front of you twice.", "input": &"light", "source": AttackData.Source.PRIMARY,
 		"animation": &"sword_heavy_2", "speed_scale": ATTACK_SPEED, "delivery": AttackData.Delivery.MULTI_HIT, "damage_scale": 0.7, "poise_damage": 7.0,
 		"stagger_power": 1.4, "knockback": 90.0, "hit_frames": [6, 7], "shape": AttackData.Shape.ARC, "reach": 30.0,
 		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(5, 6), "stamina_cost": 14.0,
@@ -391,7 +407,8 @@ const ATTACKS := [
 	# sword's hits). A 1 s stun, cut by the crowd-control diminishing returns (stun 100 / 60 / 30% then
 	# immune) and by stun resistance; bosses only take the poise damage. Half again as much poise damage
 	# on a foe caught winding up or attacking.
-	{"id": "shield_slam", "display_name": "Shield Slam", "input": &"heavy", "source": AttackData.Source.SECONDARY,
+	{"id": "shield_slam", "display_name": "Shield Slam",
+		"description": "Raise the shield high and drive it into the ground. The shockwave hits all around you and stuns.", "input": &"heavy", "source": AttackData.Source.SECONDARY,
 		"animation": &"shield_slam", "speed_scale": 1.5, "finisher_sequence": "HHH", "callout": "SHIELD SLAM!",
 		"damage_scale": 1.2, "damage_split": {&"blunt": 1.0}, "poise_damage": 34.0, "interrupt_poise_bonus": 0.5,
 		"stagger_power": 2.6, "knockback": 130.0, "crowd_control": &"stun", "cc_duration": 1.0,
@@ -911,6 +928,10 @@ func _build_monsters() -> void:
 				for field: String in MONSTER_HURT[id]:
 					existing.set(field, MONSTER_HURT[id][field])
 				_save(existing, path)
+			if existing and existing.lore == "" and MONSTER_BOOK.has(id):
+				for field: String in MONSTER_BOOK[id]:
+					existing.set(field, MONSTER_BOOK[id][field])
+				_save(existing, path)
 			continue
 		var data := MonsterData.new()
 		data.id = StringName(id)
@@ -925,6 +946,8 @@ func _build_monsters() -> void:
 		data.multipliers = mult
 		for field: String in MONSTER_COMBAT.get(id, {}):
 			data.set(field, MONSTER_COMBAT[id][field])
+		for field: String in MONSTER_BOOK.get(id, {}):
+			data.set(field, MONSTER_BOOK[id][field])
 		for field: String in MONSTER_HURT.get(id, {}):
 			data.set(field, MONSTER_HURT[id][field])
 		var chances := PackedFloat32Array()

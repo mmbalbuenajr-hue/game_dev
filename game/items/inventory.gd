@@ -136,3 +136,25 @@ func take(item: ItemData, count: int = 1) -> int:
 			remove(i, n)
 			taken += n
 	return taken
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	var out: Array = []
+	for s in slots:
+		out.append([] if s.is_empty() else [s.item.resource_path, s.count, s.water])
+	return {"slots": out, "selected": selected}
+
+
+func load_state(state: Dictionary) -> void:
+	var saved: Array = state.get("slots", [])
+	for i in slots.size():
+		var s := slots[i]
+		var entry: Array = saved[i] if i < saved.size() else []
+		s.item = SaveGame.resource(String(entry[0])) as ItemData if entry.size() >= 3 else null
+		s.count = int(entry[1]) if s.item else 0
+		s.water = int(entry[2]) if s.item else 0
+		slot_changed.emit(i)
+	select(int(state.get("selected", 0)))

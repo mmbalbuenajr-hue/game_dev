@@ -256,3 +256,23 @@ func _process(delta: float) -> void:
 func _draw_hint() -> void:
 	if _near:
 		WorldHint.draw_key(_hint, Vector2(0, -34))
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	return {"fuel": fuel.map(func(item: ItemData) -> String: return item.resource_path), "burn_left": burn_left}
+
+
+func load_state(state: Dictionary) -> void:
+	fuel.clear()
+	for path: String in state.get("fuel", []):
+		var item := SaveGame.resource(path) as ItemData
+		if item:
+			fuel.append(item)
+	burn_left = float(state.get("burn_left", 0.0)) if is_lit() else 0.0
+	_stage = -2 # redraw the flames whatever they were
+	_show_lit(is_lit())
+	_update_flames()
+	fuel_changed.emit()

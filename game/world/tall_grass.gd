@@ -364,3 +364,22 @@ func _player_node() -> Node2D:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	return _player
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	var ages := {}
+	for cell: Vector2i in _cut:
+		ages[cell] = _day - int(_cut[cell]) # days since it was cut
+	return {"cut": ages}
+
+
+func load_state(state: Dictionary) -> void:
+	regrow_all()
+	var ages: Dictionary = state.get("cut", {})
+	for cell: Vector2i in ages:
+		if _cells.has(cell):
+			(_cells[cell] as Sprite2D).texture = _stubbles[absi(cell.x + cell.y) % _stubbles.size()]
+			_cut[cell] = _day - int(ages[cell])

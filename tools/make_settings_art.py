@@ -5,6 +5,9 @@
 - knob.png           cream diamond: the slider handle
 - knob_end.png       small hollow diamond at each end of a slider
 - bullet.png         small diamond marking the selected row
+- ribbon_wide.png    the banner over the menu's page
+- tab.png, tab_on.png  a category plate with pointed ends (plain iron; lit brass with a leaf pattern)
+- icon_<name>.png    small pictures: the categories, the elements, mouse buttons, a lock
 
 Original drawings in a dark medieval look (slate, parchment cream, banner green), lit from the
 top-left. Layout and colours must match game/ui/settings_menu.gd.
@@ -95,8 +98,8 @@ def panel() -> Image.Image:
     return img
 
 
-def ribbon() -> Image.Image:
-    w, h = RIBBON_W, RIBBON_H
+def ribbon(w: int = RIBBON_W) -> Image.Image:
+    h = RIBBON_H
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     tail = 9  # width of each folded tail
     body_top, body_bottom = 1, h - 4
@@ -156,10 +159,97 @@ def diamond(size: int, hollow: bool) -> Image.Image:
     return img
 
 
+TAB_W, TAB_H = 132, 17
+
+
+def tab(on: bool) -> Image.Image:
+    """A plate with pointed ends: a dark one with an iron edge, or the chosen one in brass."""
+    w, h = TAB_W, TAB_H
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    mid = h // 2
+    edge, edge_low = (c("f3dfae"), c("a37a42")) if on else (c("8d8a86"), c("4a4a4c"))
+    for y in range(h):
+        inset = abs(y - mid)
+        for x in range(inset, w - inset):
+            d = min(x - inset, w - 1 - inset - x, y, h - 1 - y)
+            if d == 0:
+                col = INK
+            elif d == 1 or (x - inset == 2 and d == 2) or (w - 1 - inset - x == 2 and d == 2):
+                col = edge if y <= mid else edge_low
+            elif on:
+                f = y / (h - 1)
+                a, b = (176, 134, 84), (112, 76, 44)
+                col = tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3)) + (255,)
+            else:
+                f = y / (h - 1)
+                a, b = (30, 32, 36), (14, 16, 19)
+                col = tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3)) + (238,)
+            put(img, x, y, col)
+    if on:  # a row of little oak leaves pressed into the brass
+        leaf = ["..o..", ".ooo.", "ooooo", ".ooo.", "..o..", "..o.."]
+        for x0 in range(14, w - 18, 11):
+            for ly, row in enumerate(leaf):
+                for lx, ch in enumerate(row):
+                    if ch == "o":
+                        put(img, x0 + lx, mid - 3 + ly, c("93683c") if lx != 2 else c("a0744a"))
+    return img
+
+
+# Small pictures. C cream, L light, D shade, K ink, S steel, s dark steel, B wood, R red, O orange, Y yellow,
+# G green.
+COLORS = {"C": CREAM, "L": c("efdcb6"), "D": CREAM_SHADE, "K": INK, "S": c("c6ccd2"), "s": c("7d858e"), "B": c("7a5638"),
+          "R": c("c0392b"), "O": c("e8792a"), "Y": c("ffd65c"), "G": GREEN_LIT}
+ICONS = {
+    "audio": ["....C......", "...CC...C..", "..CCC.C..C.", "CCCCC..C.C.", "CCCCC..C.C.", "CCCCC..C.C.", "..CCC.C..C.",
+              "...CC...C..", "....C......"],
+    "controls": [".CCCCCCCCC.", "C.........C", "C.C.C.C.C.C", "C.........C", "C..C.C.C..C", "C.........C", "C..CCCCC..C",
+                 "C.........C", ".CCCCCCCCC."],
+    "combos": ["S.........S", "SS.......SS", ".SS.....SS.", "..SS...SS..", "...SS.SS...", "....SSS....", "...SS.SS...",
+               "D.SS...SS.D", ".DS.....SD.", ".BD.....DB.", "B..D...D..B"],
+    "monsters": ["CC.......CC", "CDC.....CDC", "CDDCCCCCDDC", ".CDDDDDDDC.", ".CDDDDDDDC.", ".CRDDDDDRC.", "..CDDDDDC..",
+                 "...CDDDC...", "...CKKKC...", "....CCC...."],
+    "quests": [".CCCCCCCC..", "CD.......C.", "CDCCCCCC.C.", ".C.......C.", ".C.DDDDD.C.", ".C.......C.", ".C.DDD...C.",
+               ".C.....RRC.", ".C.....RRC.", ".CCCCCCCCCC"],
+    "save": [".CCCCCCCCC.", "CBBBBBBBBBC", "CBCCCCCCCBC", "CBCDDDDDCBC", "CBCCCCCCCBC", "CBBBBBBBBBC", "CBBBBBBBBBC",
+             "CLLLLLLLLLC", "CDDDDDDDDDC", ".CCCCCCCCC."],
+    "resume": ["CC.........", "CCCC.......", "CCCCCC.....", "CCCCCCCC...", "CCCCCCCCCC.", "CCCCCCCC...", "CCCCCC.....",
+               "CCCC.......", "CC........."],
+    "slash": [".........SS", "........SLS", ".......SLS.", "......SLS..", ".....SLS...", "....SLS....", "D..SLS.....",
+              ".DSLS......", "..DS.......", ".B.D.......", "B...D......"],
+    "blunt": [".....ssss..", "....sSSSSs.", "...sSSSSSSs", "...sSSSSSSs", "...sSSSSSSs", "....sSSSSs.", "...BBssss..",
+              "..BB.......", ".BB........", "BB.........", "B.........."],
+    "pierce": [".......SSSS", "........SSS", ".......BSSS", "......BB..S", ".....BB....", "....BB.....", "...BB......",
+               "..BB.......", ".BB........", "BB.........", "R.........."],
+    "fire": [".....O.....", ".....OO....", "...O.OO....", "...OOOOO...", "..OOOOOOO..", ".OOOYYOOO..", ".OOYYYYOO..",
+             ".OOYLLYOO..", ".OOYLLYOO..", "..OOYYOO...", "...OOOO...."],
+    "lmb": ["..CCCCC..", ".RRRCDDC.", "RRRRCDDDC", "RRRRCDDDC", "RRRRCDDDC", "CCCCCCCCC", "CDDDDDDDC", "CDDDDDDDC", "CDDDDDDDC",
+            "CDDDDDDDC", ".CDDDDDC.", "..CCCCC.."],
+    "rmb": ["..CCCCC..", ".CDDCRRR.", "CDDDCRRRR", "CDDDCRRRR", "CDDDCRRRR", "CCCCCCCCC", "CDDDDDDDC", "CDDDDDDDC", "CDDDDDDDC",
+            "CDDDDDDDC", ".CDDDDDC.", "..CCCCC.."],
+    "wheel": ["..CCCCC..", ".CDDRDDC.", "CDDRRRDDC", "CDDRRRDDC", "CDDRRRDDC", "CDDDRDDDC", "CDDDDDDDC", "CDDDDDDDC", "CDDDDDDDC",
+              "CDDDDDDDC", ".CDDDDDC.", "..CCCCC.."],
+    "lock": ["..sss..", ".s...s.", ".s...s.", "sssssss", "sSSSSSs", "sSSKSSs", "sSSKSSs", "sssssss"],
+}
+
+
+def icon(rows: list[str]) -> Image.Image:
+    img = Image.new("RGBA", (max(map(len, rows)), len(rows)), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in COLORS:
+                put(img, x, y, COLORS[ch])
+    return img
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     panel().save(OUT / "panel.png")
     ribbon().save(OUT / "ribbon.png")
+    ribbon(168).save(OUT / "ribbon_wide.png")
+    tab(False).save(OUT / "tab.png")
+    tab(True).save(OUT / "tab_on.png")
+    for name, rows in ICONS.items():
+        icon(rows).save(OUT / f"icon_{name}.png")
     diamond(9, False).save(OUT / "knob.png")
     diamond(7, True).save(OUT / "knob_end.png")
     diamond(5, False).save(OUT / "bullet.png")

@@ -7,6 +7,7 @@
 script = ExtResource("1_hsav5")
 id = &"shield_bash"
 display_name = "Shield Bash"
+description = "A quick punch with the shield. Knocks the foe back and wears down its poise."
 input = &"heavy"
 source = 1
 animation = &"shield_bash"

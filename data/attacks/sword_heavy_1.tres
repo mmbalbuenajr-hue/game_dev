@@ -8,6 +8,7 @@
 script = ExtResource("1_xyfol")
 id = &"sword_heavy_1"
 display_name = "Heavy Cut"
+description = "A slow, heavy diagonal cut. Bites through armor and starts a bleed."
 animation = &"sword_heavy_1"
 speed_scale = 1.8
 events = {

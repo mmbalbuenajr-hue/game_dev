@@ -21,6 +21,8 @@ signal object_broken(at: Vector2, was_tree: bool)
 @export var probe_radius: float = 6.0
 
 var _player: Player
+## Where things were broken or picked up, in order (a felled tree, then its stump: the same place twice).
+var _broken: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -55,6 +57,7 @@ func hit_at(at: Vector2, used_tool: StringName) -> bool:
 	var falls := target.falls
 	var pos := target.global_position
 	if target.take_hit(used_tool, from):
+		_broken.append(pos)
 		object_broken.emit(pos, falls)
 		return true
 	return false
@@ -107,3 +110,33 @@ func _query(at: Vector2, radius: float) -> Array[Harvestable]:
 		if h and not h in out:
 			out.append(h)
 	return out
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	return {"broken": PackedVector2Array(_broken)}
+
+
+## Takes away everything that had been broken (on a freshly loaded map), leaving the stumps.
+func load_state(state: Dictionary) -> void:
+	var standing := {} # rounded position -> Harvestable
+	var entities := _player.get_parent() if _player else get_tree().get_first_node_in_group(&"player").get_parent()
+	for node in entities.get_children():
+		for thing: Node in (node.get_children() if node.is_in_group(&"map_chunk") else [node]):
+			if thing is Harvestable and not thing.is_queued_for_deletion():
+				standing[Vector2i((thing as Harvestable).global_position.round())] = thing
+	_broken.clear()
+	for at: Vector2 in state.get("broken", PackedVector2Array()):
+		_broken.append(at)
+		var key := Vector2i(at.round())
+		var thing := standing.get(key) as Harvestable
+		if thing == null:
+			continue
+		var left := thing.vanish() as Harvestable
+		if left:
+			standing[key] = left
+		else:
+			standing.erase(key)
+		object_broken.emit(at, thing.falls)

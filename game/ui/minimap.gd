@@ -319,6 +319,11 @@ func _update_name() -> void:
 	_sub_label.text = "WHISPERWOOD" if at_camp or pond else "WILDS"
 
 
+## The name of the place he is at.
+func place_name() -> String:
+	return _name_label.text
+
+
 ## The pond (group pond, a marker with its name and size) whose shore he is on, or null.
 func pond_near(at: Vector2) -> Node2D:
 	for node in get_tree().get_nodes_in_group(&"pond"):
@@ -394,3 +399,33 @@ static func draw_player_arrow(ci: CanvasItem, at: Vector2, dir: Vector2) -> void
 	ci.draw_colored_polygon(points, ARROW)
 	points.append(tip)
 	ci.draw_polyline(points, ARROW_EDGE, 1.0)
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+## Which tiles have been explored (a byte a tile, packed).
+func save_state() -> Dictionary:
+	var bytes := PackedByteArray()
+	bytes.resize(_explored.size())
+	for i in _explored.size():
+		bytes[i] = roundi(_explored[i] * 255.0)
+	return {"size": bytes.size(), "explored": bytes.compress(FileAccess.COMPRESSION_DEFLATE)}
+
+
+func load_state(state: Dictionary) -> void:
+	if _base == null or int(state.get("size", 0)) != _explored.size():
+		return
+	var bytes := (state["explored"] as PackedByteArray).decompress(_explored.size(), FileAccess.COMPRESSION_DEFLATE)
+	if bytes.size() != _explored.size():
+		return
+	_shown.fill(Color.TRANSPARENT)
+	for i in bytes.size():
+		_explored[i] = bytes[i] / 255.0
+		if bytes[i] > 0:
+			var cell := Vector2i(i % _map_size.x, i / _map_size.x) * PX
+			var col := _base.get_pixelv(cell)
+			col.a = _explored[i]
+			_shown.fill_rect(Rect2i(cell, Vector2i(PX, PX)), col)
+	_texture.update(_shown)
+	_last_cell = Vector2i(-9999, -9999)

@@ -173,3 +173,26 @@ func _emit_changes() -> void:
 	if p != _last_phase:
 		_last_phase = p
 		phase_changed.emit(p)
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	return {"day": day, "season": season, "day_in_season": day_in_season, "elapsed": elapsed}
+
+
+func load_state(state: Dictionary) -> void:
+	day = int(state.get("day", 1))
+	season = state.get("season", &"autumn")
+	day_in_season = int(state.get("day_in_season", 1))
+	elapsed = clampf(float(state.get("elapsed", 0.0)), 0.0, DAY_SECONDS - 0.001)
+	segments = segments_for(season, day_in_season)
+	_last_segment = -1
+	_last_phase = &""
+	_emit_changes()
+
+
+## A new game: dawn of the first day.
+func restart() -> void:
+	load_state({})

@@ -139,14 +139,24 @@ func _break(away: float) -> void:
 
 
 ## The stump (or whatever it leaves) appears under it as it goes.
-func _leave_stump() -> void:
+func _leave_stump() -> Node2D:
 	var scene := load(PROP_DIR + String(leaves) + ".tscn") as PackedScene
 	if scene == null or get_parent() == null:
-		return
+		return null
 	var stump := scene.instantiate() as Node2D
 	stump.position = position
 	get_parent().add_child(stump)
 	get_parent().move_child(stump, get_index())
+	return stump
+
+
+## Gone at once, with no drops or fuss (a loaded game: it was broken before). Returns the stump it leaves,
+## or null.
+func vanish() -> Node2D:
+	_breaking = true
+	var left := _leave_stump() if leaves != &"" else null
+	queue_free()
+	return left
 
 
 ## Cut through at cut_height: the trunk above the cut topples away from the player, pivoting on

@@ -1817,3 +1817,38 @@ static func facing_step(f: StringName) -> Vector2i:
 ## Unit vector of a facing (&"south_east" -> (0.71, 0.71)).
 static func facing_vector(f: StringName) -> Vector2:
 	return Vector2.RIGHT.rotated(FACINGS.find(f) * PI / 4.0)
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	var charges: Array[int] = []
+	for i in potions.size():
+		charges.append(potion_charges(i))
+	return {"position": global_position, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
+		"potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
+
+
+func load_state(state: Dictionary) -> void:
+	set_combat_stance(false, false)
+	inventory.load_state(state.get("inventory", {}))
+	equipment.load_state(state.get("equipment", {}))
+	_apply_gear_vitals()
+	var charges: Array = state.get("potions", [])
+	for i in mini(charges.size(), potions.size()):
+		_potion_charges[i] = clampi(int(charges[i]), 0, potions[i].max_charges)
+	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
+	stamina = clampf(float(state.get("stamina", max_stamina)), 0.0, max_stamina)
+	restore_shield()
+	shield = clampf(float(state.get("shield", shield_max())), 1.0, shield_max())
+	facing = state.get("facing", &"south")
+	global_position = state.get("position", global_position)
+	velocity = Vector2.ZERO
+	reset_physics_interpolation()
+	snap_camera()
+	_invulnerable = 2.0 # a moment to look round
+	sprite.play(idle_animation())
+	_refresh_held()
+	vitals_changed.emit()
+	potions_changed.emit(false)

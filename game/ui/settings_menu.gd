@@ -1,66 +1,77 @@
 class_name SettingsMenu
 extends Control
-## Settings screen (Esc), dark medieval style: a slate panel with filigree corners under a green
-## "SETTINGS" banner, with Music and Sounds volume sliders and Resume. The game pauses while it is
-## open. Esc first closes any open panel in group esc_closes (the inventory); with none open it
-## toggles this screen.
-## Keys: W/S or up/down choose a row, A/D or left/right change a volume, F / Enter picks Resume.
-## Mouse: drag a slider, click Resume. Volumes are saved (GameSettings).
+## The menu (Esc), like a hunting game's options screen: category plates down the left, the chosen page in
+## a gilded frame on the right under a banner, a line of help at the bottom. Pages: MenuPage scripts in
+## game/ui/menu/ (audio, controls, combo skills, book of monsters, quests, save data), then Resume. The
+## game pauses while it is open. Esc first closes any open panel in group esc_closes (the inventory); with
+## none open it toggles this menu.
+## Keys: Q / E turn to the previous / next page, W A S D and F / Enter work the page. Mouse: click a plate,
+## and everything on the pages.
 
-const PANEL := preload("res://assets/art/ui/settings/panel.png")
-const RIBBON := preload("res://assets/art/ui/settings/ribbon.png")
-const KNOB := preload("res://assets/art/ui/settings/knob.png")
-const KNOB_END := preload("res://assets/art/ui/settings/knob_end.png")
-const BULLET := preload("res://assets/art/ui/settings/bullet.png")
-## A short sound played on the SFX bus when its volume changes, so it can be heard.
-const SFX_SAMPLE := "res://assets/audio/sfx/leaves_rustle.tres"
+const TAB := preload("res://assets/art/ui/settings/tab.png")
+const TAB_ON := preload("res://assets/art/ui/settings/tab_on.png")
+const RIBBON := preload("res://assets/art/ui/settings/ribbon_wide.png")
+const BACKDROP := Color(0.02, 0.025, 0.03, 0.42)
+const TAB_AT := Vector2(14, 48)
+const TAB_STEP := 24.0
+const FRAME := Rect2(162, 26, 464, 272)
+const PAGE := Rect2(166, 38, 456, 256) ## where the page draws, inside the frame
+const HINT := Rect2(14, 322, 612, 20)
 
-const CREAM := Color("caa982")
-const CREAM_LIT := Color("efdcb6")
-const DIM := Color("6f6455")
-const INK := Color("0c1014")
-const TRACK_EMPTY := Color("2c3542")
-const BACKDROP := Color(0.02, 0.03, 0.04, 0.6)
-const FONT_SIZE := 8
-
-## Rows: [label, audio bus or "" for the Resume button].
-const ROWS := [["MUSIC", &"Music"], ["SOUNDS", &"SFX"], ["RESUME", &""]]
-const ROW_TOP := 30
-const ROW_STEP := 20
-const LABEL_X := 26
-const TRACK_X := 92
-const TRACK_W := 96
-
-var selected: int = 0
-var _dragging: int = -1
-var _font: Font
-var _sample: AudioStreamPlayer
+var tab: int = 0
+var pages: Array[MenuPage] = []
+var _hover_tab: int = -1
+var _hidden: Array[CanvasItem] = []
 
 
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS # works while the game is paused
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_font = get_theme_font(&"font", &"Label")
 	GameSettings.load_and_apply()
-	if ResourceLoader.exists(SFX_SAMPLE):
-		_sample = AudioStreamPlayer.new()
-		_sample.stream = load(SFX_SAMPLE)
-		_sample.bus = &"SFX"
-		add_child(_sample)
+	for page: MenuPage in [AudioPage.new(), ControlsPage.new(), ComboPage.new(), MonsterPage.new(), QuestPage.new(), SavePage.new()]:
+		page.menu = self
+		page.position = PAGE.position
+		page.size = PAGE.size
+		page.clip_contents = true
+		page.visible = false
+		page.draw.connect(queue_redraw) # the help line follows what the page does
+		pages.append(page)
+		add_child(page)
 
 
 func open() -> void:
-	selected = 0
 	visible = true
 	get_tree().paused = true
-	queue_redraw()
+	_hidden.clear()
+	for node in get_parent().get_children(): # the rest of the HUD steps aside
+		var other := node as CanvasItem
+		if other and other != self and other.visible:
+			other.visible = false
+			_hidden.append(other)
+	show_page(tab)
 
 
 func close() -> void:
 	visible = false
-	_dragging = -1
+	for other in _hidden:
+		if is_instance_valid(other):
+			other.visible = true
+	_hidden.clear()
 	get_tree().paused = false
+
+
+func current_page() -> MenuPage:
+	return pages[tab]
+
+
+func show_page(index: int) -> void:
+	tab = posmod(index, pages.size())
+	for i in pages.size():
+		pages[i].visible = i == tab
+	pages[tab].opened()
+	pages[tab].queue_redraw()
+	queue_redraw()
 
 
 ## Hides every open panel that Esc should close first. True if one was open.
@@ -84,147 +95,132 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not visible:
 		return
-	if _pressed(event, [&"move_up", &"ui_up"]):
-		selected = posmod(selected - 1, ROWS.size())
-	elif _pressed(event, [&"move_down", &"ui_down"]):
-		selected = posmod(selected + 1, ROWS.size())
-	elif _pressed(event, [&"move_left", &"ui_left"]):
-		_nudge(selected, -1)
-	elif _pressed(event, [&"move_right", &"ui_right"]):
-		_nudge(selected, 1)
-	elif _pressed(event, [&"interact", &"ui_accept"]) and _bus(selected) == &"":
-		close()
-		get_viewport().set_input_as_handled()
-		return
+	get_viewport().set_input_as_handled() # nothing behind the menu hears the keys
+	if _pressed(event, [&"potion_health"]):
+		show_page(tab - 1)
+	elif _pressed(event, [&"potion_stamina"]):
+		show_page(tab + 1)
 	else:
-		return
-	queue_redraw()
-	get_viewport().set_input_as_handled()
+		for what: Array in [[&"up", [&"move_up", &"ui_up"]], [&"down", [&"move_down", &"ui_down"]], [&"left", [&"move_left", &"ui_left"]],
+				[&"right", [&"move_right", &"ui_right"]], [&"accept", [&"interact", &"ui_accept"]]]:
+			if _pressed(event, what[1]):
+				current_page().act(what[0])
+				current_page().queue_redraw()
+				queue_redraw()
+				return
 
 
-func _pressed(event: InputEvent, actions: Array[StringName]) -> bool:
-	for a in actions:
+func _pressed(event: InputEvent, actions: Array) -> bool:
+	for a: StringName in actions:
 		if InputMap.has_action(a) and event.is_action_pressed(a, true):
 			return true
 	return false
 
 
-func _gui_input(event: InputEvent) -> void:
-	var motion := event as InputEventMouseMotion
-	if motion:
-		if _dragging >= 0:
-			_set_from_x(_dragging, motion.position.x)
-		else:
-			var row := _row_at(motion.position)
-			if row >= 0 and row != selected:
-				selected = row
-				queue_redraw()
-		accept_event()
-		return
-	var mb := event as InputEventMouseButton
-	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
-		return
-	accept_event()
-	if not mb.pressed:
-		_dragging = -1
-		return
-	var row := _row_at(mb.position)
-	if row < 0:
-		return
-	selected = row
-	if _bus(row) == &"":
-		close()
-		return
-	_dragging = row
-	_set_from_x(row, mb.position.x)
+func tab_rect(i: int) -> Rect2:
+	return Rect2(TAB_AT + Vector2(0, i * TAB_STEP + (10.0 if i == pages.size() else 0.0)), TAB.get_size())
 
 
-func _bus(row: int) -> StringName:
-	return ROWS[row][1]
-
-
-func _nudge(row: int, by: int) -> void:
-	var bus := _bus(row)
-	if bus != &"":
-		_set_volume(bus, GameSettings.volume(bus) + by)
-
-
-func _set_from_x(row: int, x: float) -> void:
-	var t := clampf((x - (_panel_pos().x + TRACK_X)) / TRACK_W, 0.0, 1.0)
-	_set_volume(_bus(row), roundi(t * GameSettings.VOLUME_STEPS))
-
-
-func _set_volume(bus: StringName, steps: int) -> void:
-	steps = clampi(steps, 0, GameSettings.VOLUME_STEPS)
-	if steps == GameSettings.volume(bus):
-		return
-	GameSettings.set_volume(bus, steps)
-	if bus == &"SFX" and _sample and steps > 0:
-		_sample.play()
-	queue_redraw()
-
-
-# ---------------------------------------------------------------- layout and drawing
-
-func _panel_pos() -> Vector2:
-	return ((size - PANEL.get_size()) / 2.0).floor()
-
-
-func _row_rect(row: int) -> Rect2:
-	var p := _panel_pos()
-	return Rect2(p.x + 10, p.y + ROW_TOP + row * ROW_STEP - 7, PANEL.get_width() - 20, ROW_STEP - 2)
-
-
-func _row_at(pos: Vector2) -> int:
-	for i in ROWS.size():
-		if _row_rect(i).has_point(pos):
+func _tab_at(at: Vector2) -> int:
+	for i in pages.size() + 1:
+		if tab_rect(i).has_point(at):
 			return i
 	return -1
 
 
+func _gui_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion and _tab_at(motion.position) != _hover_tab:
+		_hover_tab = _tab_at(motion.position)
+		queue_redraw()
+	var mb := event as InputEventMouseButton
+	if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		var i := _tab_at(mb.position)
+		if i == pages.size():
+			close()
+		elif i >= 0:
+			show_page(i)
+	accept_event()
+
+
+# ---------------------------------------------------------------- drawing
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
-	var p := _panel_pos()
-	draw_texture(PANEL, p)
-	var ribbon_pos := Vector2(p.x + (PANEL.get_width() - RIBBON.get_width()) / 2.0, p.y - 9).floor()
-	draw_texture(RIBBON, ribbon_pos)
-	_text_centered("SETTINGS", Vector2(ribbon_pos.x + RIBBON.get_width() / 2.0, ribbon_pos.y + 11), INK)
-	for i in ROWS.size():
-		var y := p.y + ROW_TOP + i * ROW_STEP
-		var on := i == selected
-		var colour := CREAM_LIT if on else CREAM
-		if on:
-			draw_texture(BULLET, Vector2(p.x + LABEL_X - 10, y - 3))
-		var bus := _bus(i)
-		if bus == &"":
-			_text(ROWS[i][0], Vector2(p.x + LABEL_X, y + 3), colour)
+	# a darker band behind the plates, fading toward the page
+	var band := FRAME.position.x + 10.0
+	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(band, 0), Vector2(band, size.y), Vector2(0, size.y)]),
+		PackedColorArray([Color(0, 0, 0, 0.55), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.55)]))
+	for i in pages.size() + 1:
+		_draw_tab(i)
+	# Q / E beside the plates
+	var top := tab_rect(0).position
+	var x := top.x + 16.0
+	x += MenuPage.key_cap(self, _key(&"potion_health"), Vector2(x, top.y - 20)) + 3
+	x += MenuPage.key_cap(self, _key(&"potion_stamina"), Vector2(x, top.y - 20)) + 5
+	UiFrame.text(self, "TURN PAGE", Vector2(x, top.y - 11), MenuPage.DIM)
+	_draw_frame(FRAME)
+	var ribbon := Vector2(FRAME.get_center().x - RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
+	draw_texture(RIBBON, ribbon)
+	UiFrame.text_centered(self, current_page().title(), Vector2(FRAME.get_center().x, ribbon.y + 11), UiFrame.INK, false)
+	_draw_keys()
+	draw_rect(HINT, Color(0.02, 0.025, 0.03, 0.9))
+	draw_rect(Rect2(HINT.position, Vector2(HINT.size.x, 1)), MenuPage.GOLD.darkened(0.35))
+	draw_rect(Rect2(HINT.position + Vector2(0, HINT.size.y - 1), Vector2(HINT.size.x, 1)), MenuPage.GOLD.darkened(0.55))
+	UiFrame.text(self, current_page().hint().to_upper(), HINT.position + Vector2(10, 13), UiFrame.CREAM_LIT)
+
+
+func _draw_tab(i: int) -> void:
+	var r := tab_rect(i)
+	var on := i == tab
+	var resume := i == pages.size()
+	if on:
+		r.position.x += 6 # the chosen plate slides toward its page
+	draw_texture(TAB_ON if on else TAB, r.position, Color.WHITE if on or i != _hover_tab else Color(1.35, 1.3, 1.2))
+	var icon := MenuPage.art("icon_" + ("resume" if resume else pages[i].icon()))
+	draw_texture(icon, (r.position + Vector2(17 - icon.get_width() / 2.0, (r.size.y - icon.get_height()) / 2.0)).floor(),
+		Color("241509") if on and icon else Color.WHITE)
+	var label := "RESUME" if resume else pages[i].title()
+	UiFrame.text(self, label, r.position + Vector2(28, 11), Color("241509") if on else UiFrame.CREAM, not on)
+
+
+## The gilded frame: near-black, a double gold line, a square knot on each corner.
+func _draw_frame(r: Rect2) -> void:
+	draw_rect(r, Color(0.035, 0.04, 0.05, 0.95))
+	draw_rect(r, UiFrame.INK, false, 1.0)
+	draw_rect(r.grow(-1), Color("b08d4e"), false, 1.0)
+	draw_rect(r.grow(-2), Color("5c4526"), false, 1.0)
+	draw_rect(r.grow(-5), Color("5c4526"), false, 1.0)
+	for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
+		var c := corner + Vector2(3 if corner.x == r.position.x else -4, 3 if corner.y == r.position.y else -4)
+		draw_rect(Rect2(c - Vector2(5, 5), Vector2(11, 11)), UiFrame.INK)
+		draw_rect(Rect2(c - Vector2(4, 4), Vector2(9, 9)), Color("d9b566"), false, 1.0)
+		draw_rect(Rect2(c - Vector2(2, 2), Vector2(5, 5)), Color("8a6a38"))
+		draw_rect(Rect2(c - Vector2(1, 1), Vector2(3, 3)), Color("f3dfae"))
+	for side: float in [r.position.x + 1.0, r.end.x - 2.0]: # a diamond half way down each side
+		var m := Vector2(side, r.get_center().y).floor()
+		for d in 4:
+			draw_rect(Rect2(m + Vector2(-d, -3 + d), Vector2(2 * d + 1, 1)), Color("d9b566"))
+			draw_rect(Rect2(m + Vector2(-d, 3 - d), Vector2(2 * d + 1, 1)), Color("b08d4e"))
+
+
+## What the keys do on this page, right-aligned under the frame.
+func _draw_keys() -> void:
+	var list: Array = current_page().keys().duplicate()
+	list.append(["ESC", "CLOSE"])
+	var width := 0.0
+	for k: Array in list:
+		width += UiFrame.width(k[0]) + 7.0 + (UiFrame.width(k[1]) + 14.0 if k[1] != "" else 2.0)
+	var x := FRAME.end.x - width + 8.0
+	for k: Array in list:
+		x += MenuPage.key_cap(self, k[0], Vector2(x, FRAME.end.y + 5))
+		if k[1] == "":
+			x += 2.0
 			continue
-		_text(ROWS[i][0], Vector2(p.x + LABEL_X, y + 3), colour)
-		_draw_slider(Vector2(p.x + TRACK_X, y), GameSettings.volume(bus), on)
-	_text_centered("ESC  RESUME      A / D  ADJUST", Vector2(p.x + PANEL.get_width() / 2.0, p.y + PANEL.get_height() - 12), DIM)
+		UiFrame.text(self, k[1], Vector2(x + 4, FRAME.end.y + 14), MenuPage.DIM)
+		x += UiFrame.width(k[1]) + 14.0
 
 
-## A slider: hollow diamonds at both ends, a cream line up to the handle, dark after it.
-func _draw_slider(left: Vector2, steps: int, on: bool) -> void:
-	var t := float(steps) / GameSettings.VOLUME_STEPS
-	var knob_x := roundf(left.x + t * TRACK_W)
-	draw_rect(Rect2(left.x, left.y, TRACK_W, 2), TRACK_EMPTY)
-	draw_rect(Rect2(left.x, left.y, knob_x - left.x, 2), CREAM if on else CREAM.darkened(0.25))
-	# Tick marks for each step.
-	for s in range(1, GameSettings.VOLUME_STEPS):
-		var x := roundf(left.x + float(s) / GameSettings.VOLUME_STEPS * TRACK_W)
-		draw_rect(Rect2(x, left.y + 3, 1, 1), DIM)
-	draw_texture(KNOB_END, Vector2(left.x - 3 - 4, left.y - 2))
-	draw_texture(KNOB_END, Vector2(left.x + TRACK_W + 4 - 3, left.y - 2))
-	draw_texture(KNOB, Vector2(knob_x - 4, left.y - 3))
-	var label := "OFF" if steps == 0 else str(steps * 10)
-	_text(label, Vector2(left.x + TRACK_W + 12, left.y + 4), CREAM_LIT if on else CREAM)
-
-
-func _text(t: String, at: Vector2, colour: Color) -> void:
-	draw_string(_font, at.floor(), t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, colour)
-
-
-func _text_centered(t: String, center: Vector2, colour: Color) -> void:
-	var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	_text(t, Vector2(center.x - w / 2.0, center.y), colour)
+func _key(action: StringName) -> String:
+	var names := MenuPage.keys_of(action)
+	return names[0] if not names.is_empty() else "?"

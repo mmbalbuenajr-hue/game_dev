@@ -176,3 +176,16 @@ func _process(delta: float) -> void:
 func _draw_hint() -> void:
 	if _near:
 		WorldHint.draw_key(_hint, Vector2(-17, -44)) # beside the chimney, clear of its smoke
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	return {"logs": logs, "charcoal": charcoal, "progress": progress}
+
+
+func load_state(state: Dictionary) -> void:
+	logs = int(state.get("logs", 0))
+	charcoal = int(state.get("charcoal", 0))
+	progress = float(state.get("progress", 0.0))

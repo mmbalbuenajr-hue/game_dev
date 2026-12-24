@@ -11,6 +11,11 @@
 script = ExtResource("6_f5ssp")
 id = &"rootling"
 display_name = "Rootling"
+book_order = 3
+kind = "BLIGHTWOOD"
+habitat = "OLD GROVES"
+lore = "A stump that got up and walked. Woodcutters say each rootling carries the grudge of one felled tree. They count them, and sleep badly."
+advice = "Slow, but it hits hard. Its bark turns points and clubs, so bring an axe, a sword or a torch."
 max_health = 34.0
 multipliers = {
 &"blunt": 0.7,

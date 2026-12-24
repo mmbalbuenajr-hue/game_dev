@@ -9,6 +9,15 @@ extends Resource
 @export var id: StringName
 @export var display_name: String = ""
 
+@export_group("Book of monsters")
+## Its page in the Book of Monsters (MonsterPage): place in the book, what kind of creature, where it
+## lives, its story and a hunter's advice. Shown once he has met one (Bestiary).
+@export var book_order: int = 0
+@export var kind: String = ""
+@export var habitat: String = ""
+@export_multiline var lore: String = ""
+@export_multiline var advice: String = ""
+
 @export_group("Toughness")
 @export var max_health: float = 20.0
 ## element (&"blunt", &"slash", &"pierce", &"fire"...) -> multiplier. 2.0 = weak to it, 0.5 = resists it.

@@ -529,6 +529,7 @@ func _run() -> void:
 	_check(AudioServer.is_bus_mute(music_bus), "music at 0 is muted")
 	GameSettings.set_volume(&"Music", GameSettings.VOLUME_STEPS)
 	_check(not AudioServer.is_bus_mute(music_bus) and is_equal_approx(AudioServer.get_bus_volume_db(music_bus), 0.0), "music back to full")
+	await _menu_checks(settings)
 	Input.parse_input_event(esc)
 	await process_frame
 	await process_frame
@@ -1319,6 +1320,7 @@ func _run() -> void:
 	await _combat_checks()
 	await _critter_checks()
 	await _pond_checks()
+	await _save_checks()
 
 	if failures.is_empty():
 		print("MOVEMENT SMOKE TEST: PASS")
@@ -1409,6 +1411,115 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 	player.global_position = start
 	player.reset_physics_interpolation()
 	await create_timer(1.0).timeout
+
+
+## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
+func _menu_checks(menu: SettingsMenu) -> void:
+	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
+	_check(names == ["AUDIO", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "QUESTS", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
+	var turn := InputEventAction.new()
+	turn.action = &"potion_stamina"
+	turn.pressed = true
+	var charges := player.potion_charges(1)
+	Input.parse_input_event(turn)
+	await process_frame
+	await process_frame
+	_check(menu.current_page() is ControlsPage and menu.current_page().visible and player.potion_charges(1) == charges,
+		"E turns the page (and drinks nothing)")
+	_check(MenuPage.keys_of(&"attack")[0] == "LMB" and "SPACE" in MenuPage.keys_of(&"dash"), "keys are read from the input map")
+	for line: Variant in ControlsPage.LIST:
+		if line is Array:
+			for action: StringName in line[0]:
+				_check(InputMap.has_action(action) or action == &"", "the key list names a real action (%s)" % action)
+	for i in ControlsPage.LIST.size() + 3:
+		menu.current_page().act(&"down")
+	_check(menu.current_page().hint() != "", "the key list scrolls to its end")
+	await _shot("08b_controls")
+	menu.show_page(2)
+	var moves := (menu.current_page() as ComboPage).moves()
+	var skills := moves.filter(func(m: Array) -> bool: return m[2])
+	_check(moves.size() == 12 and skills.size() == 8 and skills[0][0] == "HHH" and (skills[0][1] as AttackData).id == &"shield_slam"
+		and skills[1][1] == null, "combo skills: four attacks, Shield Slam, seven locked")
+	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
+	await _shot("08c_combos")
+	menu.show_page(3)
+	var book := get_first_node_in_group(&"bestiary") as Bestiary
+	_check(book.kinds.size() == 3 and book.kinds[0].id == &"slime", "three monsters in the book")
+	for data in book.kinds:
+		_check(data.lore != "" and data.advice != "" and data.habitat != "", "%s has its page written" % data.id)
+	_check(MonsterPage.pips(2.5) == 3 and MonsterPage.pips(1.2) == 2 and MonsterPage.pips(1.0) == 1 and MonsterPage.pips(0.6) == 0,
+		"weakness pips: 3 weak, 1 normal, 0 resists")
+	await _shot("08d_monsters")
+	menu.show_page(4)
+	await _shot("08e_quests")
+	menu.show_page(0)
+	await process_frame
+
+
+## Saving and loading: a slot is written, the world restarts and everything is as it was.
+func _save_checks() -> void:
+	SaveGame.file_name = "user://smoke_save_%d.dat"
+	for i in SaveGame.SLOTS:
+		DirAccess.remove_absolute(SaveGame.path(i + 1))
+	var saves := get_first_node_in_group(&"save_game") as SaveGame
+	var book := get_first_node_in_group(&"bestiary") as Bestiary
+	_check(book.is_known(&"slime") and book.is_known(&"wolf") and book.slain(&"rootling") > 0, "the monsters he fought are in the book")
+	_check(SaveGame.summary(1).is_empty() and not saves.load_slot(1), "an empty slot can't be loaded")
+	var clock := root.get_node("GameClock")
+	clock.day = 7
+	clock.set_phase(&"dusk", 30.0)
+	var harvest := get_first_node_in_group(&"harvesting") as Harvesting
+	var broken := harvest._broken.size()
+	_check(broken > 0, "what he broke is remembered (%d)" % broken)
+	var farm := get_first_node_in_group(&"farm_land") as FarmLand
+	var plots := farm.plots.size()
+	var fire := get_first_node_in_group(&"campfire") as Campfire
+	fire.fuel.clear()
+	fire.add_fuel(load("res://data/items/logs.tres") as ItemData, 2)
+	player.global_position = player.respawn_point + Vector2(0, 14)
+	player.health = 61.0
+	var gel := load("res://data/items/slime_gel.tres") as ItemData
+	var gels := player.inventory.count_of(gel)
+	var sword := player.equipment.get_item(ItemData.Slot.PRIMARY)
+	var spot := player.global_position
+	var explored: float = 0.0
+	var map := get_first_node_in_group(&"minimap") as Minimap
+	for v in map._explored:
+		explored += v
+	var slain := book.slain(&"rootling")
+	_check(saves.save(2) and int(SaveGame.summary(2)["day"]) == 7 and SaveGame.summary(1).is_empty(), "the game is saved in slot 2 (day 7)")
+	# change things, then load
+	player.inventory.take(gel, 99999)
+	player.equipment.unequip(ItemData.Slot.PRIMARY)
+	clock.day = 9
+	current_scene = main
+	_check(saves.load_slot(2), "loading it")
+	await create_timer(3.0).timeout
+	main = current_scene
+	player = get_first_node_in_group(&"player") as Player
+	_check(player != null and player.global_position.distance_to(spot) < 2.0 and absf(player.health - 61.0) < 2.0,
+		"he is back where he saved, with the same health (%s, %.0f)" % [player.global_position - spot, player.health])
+	_check(player.inventory.count_of(gel) == gels and player.equipment.get_item(ItemData.Slot.PRIMARY) == sword, "with his bag and his sword")
+	_check(clock.day == 7 and clock.phase() == &"dusk", "on the same evening")
+	_check((get_first_node_in_group(&"farm_land") as FarmLand).plots.size() == plots, "the farm is as it was (%d plots)" % plots)
+	fire = get_first_node_in_group(&"campfire") as Campfire
+	_check(fire.fuel.size() == 2 and fire.fuel[0].id == &"logs", "two logs in the fire")
+	harvest = get_first_node_in_group(&"harvesting") as Harvesting
+	var back := 0
+	for at in harvest._broken:
+		for thing in _world_objects(player.get_parent()):
+			if thing is Harvestable and not String(thing.scene_file_path).contains("stump") \
+					and (thing as Harvestable).global_position.distance_to(at) < 0.6:
+				back += 1
+	_check(harvest._broken.size() == broken and back == 0, "what was broken stays broken (%d, %d back)" % [broken, back])
+	_check((get_first_node_in_group(&"bestiary") as Bestiary).slain(&"rootling") == slain, "the book of monsters is kept")
+	var seen: float = 0.0
+	for v in (get_first_node_in_group(&"minimap") as Minimap)._explored:
+		seen += v
+	_check(absf(seen - explored) < 60.0, "and so is the explored map (%.0f of %.0f tiles)" % [seen, explored])
+	for i in SaveGame.SLOTS:
+		DirAccess.remove_absolute(SaveGame.path(i + 1))
 
 
 ## Harvesting: the axe fells a tree (it topples, leaves a stump, drops logs and the minimap loses

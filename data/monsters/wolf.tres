@@ -10,6 +10,11 @@
 script = ExtResource("5_vje5y")
 id = &"wolf"
 display_name = "Forest Wolf"
+book_order = 2
+kind = "BEAST"
+habitat = "DEEP WOODS, IN PACKS"
+lore = "The Whisperwood packs once kept clear of men. Since the camp was left, they have grown thin, bold and patient. If you see one, two more have already seen you."
+advice = "It bites where it aimed: step aside, then strike. Points and fire hurt it most. Don't let the pack get round you."
 max_health = 26.0
 multipliers = {
 &"blunt": 1.2,

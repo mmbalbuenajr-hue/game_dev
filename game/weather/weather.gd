@@ -378,3 +378,18 @@ func _set_overlay(rect: ColorRect, amount: float) -> void:
 func _set_particles(p: CPUParticles2D, alpha: float) -> void:
 	p.emitting = alpha > 0.01
 	p.modulate.a = alpha
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	return {"current": current.id if current else &"clear", "upcoming": upcoming.id if upcoming else &"overcast",
+		"time_left": time_left}
+
+
+func load_state(state: Dictionary) -> void:
+	set_weather(state.get("current", &"clear"), true)
+	time_left = float(state.get("time_left", time_left))
+	upcoming = _by_id.get(state.get("upcoming", &""), upcoming)
+	forecast_changed.emit(upcoming)

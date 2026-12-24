@@ -431,3 +431,40 @@ func _burst(cell: Vector2i, color: Color, amount: int, gravity: Vector2, life: f
 	add_child(p)
 	p.emitting = true
 	p.finished.connect(p.queue_free)
+
+
+# ---------------------------------------------------------------- saving (SaveGame)
+
+
+func save_state() -> Dictionary:
+	var out := {}
+	for cell: Vector2i in plots:
+		var p: Dictionary = plots[cell]
+		var crop := p["crop"] as CropData
+		out[cell] = {"watered": p["watered"], "crop": crop.resource_path if crop else "", "days": p["days"],
+			"withered": p["withered"]}
+	return out
+
+
+func load_state(state: Dictionary) -> void:
+	var old := plots.keys()
+	for cell: Vector2i in old:
+		var sprite := plots[cell]["sprite"] as Sprite2D
+		if sprite:
+			sprite.queue_free()
+	plots.clear()
+	for cell: Vector2i in old:
+		_refresh_soil(cell)
+	for cell: Vector2i in state:
+		var saved: Dictionary = state[cell]
+		plots[cell] = _new_plot()
+		plots[cell]["watered"] = bool(saved["watered"])
+		plots[cell]["crop"] = SaveGame.resource(String(saved["crop"])) as CropData
+		plots[cell]["days"] = int(saved["days"])
+		plots[cell]["withered"] = bool(saved["withered"])
+	for grass: Node in get_tree().get_nodes_in_group(&"ground_cover"):
+		if grass is Node2D and plots.has(cell_at((grass as Node2D).global_position)):
+			grass.queue_free()
+	for cell: Vector2i in plots:
+		_refresh_soil(cell)
+		_refresh_crop(cell)
