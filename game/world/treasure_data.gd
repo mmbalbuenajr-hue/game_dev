@@ -5,9 +5,9 @@ extends Resource
 
 @export var rolls: int = 4
 @export var items: Array[ItemData] = []
-@export var weights: PackedFloat32Array = []
-@export var lows: PackedInt32Array = []
-@export var highs: PackedInt32Array = []
+@export var weights: PackedFloat32Array = PackedFloat32Array()
+@export var lows: PackedInt32Array = PackedInt32Array()
+@export var highs: PackedInt32Array = PackedInt32Array()
 
 
 ## item -> how many.

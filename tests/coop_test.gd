@@ -262,6 +262,7 @@ func _guest() -> void:
 	var treasure := get_first_node_in_group(&"treasure") as BuriedTreasure
 	var chest := p.respawn_point + Vector2(-40, 40)
 	_check(await _until(func() -> bool: return treasure.mark_at(chest) >= 0, 20.0), "the X of the host's chest shows")
+	_check(treasure.treasure.weights.size() == treasure.treasure.items.size() and treasure.treasure.items.size() > 5, "the loot table came through the export")
 	for i in 3:
 		treasure.dig(chest)
 	_check(await _until(func() -> bool: return get_nodes_in_group(&"pickup").size() > 2), "she digs it up and it is hers")
