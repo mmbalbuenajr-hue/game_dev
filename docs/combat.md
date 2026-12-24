@@ -63,10 +63,13 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
 - **Being hit**: a monster commits to a direction when it starts its attack. From its hit frame the blow is live for
   `STRIKE_TIME` (0.14 s, covering the lunge), within `hit_reach` and `STRIKE_ARC` (65 degrees either side); the aim
   is corrected by at most `TURN_LIMIT` (35 degrees), so stepping round it or dashing works. One hit per attack.
-- **Room**: monsters stop at 0.9 x `attack_range` and never stand inside him (`body_radius` + `PLAYER_RADIUS`); he is
-  never blocked by them.
+- **Room**: `MonsterData.ground_side` / `ground_front` are the ground its body takes up (half width, half depth of an
+  ellipse, by facing). Monsters keep that off him and off each other (`Monster._keep_apart`), a little further when
+  they stand in front of him so they don't hide him; a pack goes round whoever is in the way. He is never blocked by
+  them. `attack_range` and `hit_reach` count from the edge of that ground (`room_to_player()`), so a long wolf
+  bites from its nose, not from its middle.
 - A monster he hurts keeps after him for `ANGER_TIME` (6 s), even past its aggro and leash distances.
-- **F3** draws the hit areas (green) and a monster's reach while it attacks (orange, red while live).
+- **F3** draws the hit areas (green), the ground they take up (blue) and a monster's reach while it attacks (orange, red while live).
 
 ## Damage calculation order
 

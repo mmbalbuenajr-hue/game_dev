@@ -27,12 +27,16 @@ const BAR_TIME := 4.0
 const STRIKE_TIME := 0.14 ## s an attack can connect from its hit frame (it covers the lunge)
 const STRIKE_ARC := 65.0 ## degrees either side of its aim
 const TURN_LIMIT := 35.0 ## degrees it can still correct its aim when the blow lands
-const PLAYER_RADIUS := 6.0 ## it keeps this much room (plus body_radius) to the player's feet
-const PUSH_SPEED := 110.0 ## px/s it is shoved out of the player's space
+const PLAYER_RADIUS := 6.0 ## attack_range and hit_reach are centre to centre for a body of body_radius + this
+const PLAYER_GROUND := Vector2(7.0, 5.0) ## the ground he takes up (half width, half depth)
+const COVER := 0.35 ## standing in front of him (south) it keeps this much of its height further off, so he shows
+const PUSH_SPEED := 150.0 ## px/s it is shoved out of the player's space
+const PACK_PUSH := 70.0 ## px/s monsters shove each other apart
+const PACK_DEPTH := 5.0 ## extra depth between two monsters, so one isn't drawn over the other
 const ANGER_TIME := 6.0
 const ATTACK_LIMIT := 3.0 ## s: no attack lasts longer (a safety net)
 const LAYER_ENEMIES := 4 # physics layer 3
-const MASK := 1 | 4 # world + other monsters
+const MASK := 1 # world (monsters keep off each other in _keep_apart)
 const CC_RULES_PATH := "res://data/combat/crowd_control.tres"
 
 @export var data: MonsterData
@@ -157,7 +161,7 @@ func _physics_process(delta: float) -> void:
 				_idle(randf_range(1.0, 3.5))
 		State.CHASE:
 			var to := _player.global_position - global_position
-			if to.length() > data.attack_range * 0.9:
+			if room_to_player() > _from_edge(data.attack_range) * 0.6:
 				want = to.normalized() * data.chase_speed
 			else:
 				_face(to) # close enough: it squares up instead of walking into him
@@ -191,21 +195,74 @@ func _physics_process(delta: float) -> void:
 	_animate_dazed(delta)
 
 
-## Monsters don't stand inside him: movement into his space is stopped, and one already in it is shoved
-## out (he can walk into them and dash through them; they never block him).
+## Monsters stand neither inside him nor inside each other: movement into that space slides along its
+## edge, and one already in it is shoved out (he can walk into them and dash through; they never block him).
 func _keep_apart(v: Vector2, delta: float) -> Vector2:
+	var step := maxf(delta, 0.001)
+	if state != State.ATTACK: # an attacker holds its ground; the others make way
+		for node in get_tree().get_nodes_in_group(&"monster"):
+			var other := node as Monster
+			if other == null or other == self or absf(other.global_position.x - global_position.x) > 60.0 \
+					or absf(other.global_position.y - global_position.y) > 60.0:
+				continue
+			var size := data.ground(facing) + other.data.ground(other.facing) + Vector2(0, PACK_DEPTH)
+			var away := global_position - other.global_position
+			if away.length() < 0.5:
+				away = Vector2.RIGHT.rotated(float(get_instance_id() % 628) / 100.0)
+			var room := away.length() - _edge(size, away)
+			if room > 1.0:
+				continue
+			var out := (away / (size * size)).normalized()
+			var into := minf(v.dot(out), 0.0)
+			v -= out * into
+			if into < -1.0 and state == State.CHASE: # someone in the way: go round
+				var side := out.orthogonal()
+				var turn := side.dot(_player.global_position - global_position)
+				if absf(turn) < 4.0:
+					turn = 1.0 if get_instance_id() % 2 == 0 else -1.0
+				v += side * signf(turn) * -into * 0.8
+			if room < 0.0:
+				v += out * minf(-room * 0.5 / step, PACK_PUSH)
 	if _player.is_knocked_out() or _player.in_boat() or _player.is_dashing():
 		return v
-	var away := global_position - _player.global_position
-	var gap := data.body_radius + PLAYER_RADIUS
-	var d := away.length()
-	if d > gap + 2.0:
+	var space := _player_space()
+	var from_him := global_position - _player.global_position
+	if from_him.length() < 0.5:
+		from_him = -_aim
+	var gap := from_him.length() - _edge(space, from_him)
+	if gap > 1.0:
 		return v
-	var out := away / d if d > 0.5 else -_aim
-	v -= out * minf(v.dot(out), 0.0)
-	if d < gap:
-		v += out * minf((gap - d) / maxf(delta, 0.001), PUSH_SPEED)
+	var normal := (from_him / (space * space)).normalized()
+	v -= normal * minf(v.dot(normal), 0.0)
+	if gap < 0.0:
+		v += normal * minf(-gap / step, PUSH_SPEED)
 	return v
+
+
+## Distance from an ellipse's middle to its edge toward `dir` (`half`: half width and half depth).
+static func _edge(half: Vector2, dir: Vector2) -> float:
+	var d := dir.normalized()
+	return 1.0 / maxf((d / half).length(), 0.001)
+
+
+## The space round his feet that it stays out of (half width, half depth), for how it faces and whether it
+## stands in front of him, where its body would hide him.
+func _player_space() -> Vector2:
+	var space := data.ground(facing) + PLAYER_GROUND
+	if global_position.y > _player.global_position.y:
+		space.y += data.hurt_box(facing).size.y * COVER
+	return space
+
+
+## Pixels between its body and his (0 = touching), whichever way its body lies.
+func room_to_player() -> float:
+	var away := global_position - _player.global_position
+	return away.length() - _edge(_player_space(), away) if away.length() > 0.5 else -PLAYER_RADIUS
+
+
+## attack_range / hit_reach (between centres) as a distance from the edge of its body.
+func _from_edge(distance: float) -> float:
+	return maxf(distance - data.body_radius - PLAYER_RADIUS, 2.0)
 
 
 ## Its hit area in the world now (see MonsterData.hurt_side / hurt_front).
@@ -225,7 +282,7 @@ func _think() -> void:
 	if state == State.CHASE:
 		if not alive or (_anger <= 0.0 and (d > data.aggro_radius * 1.8 or from_home > data.leash_radius)):
 			_wander(home + Vector2(randf_range(-20, 20), randf_range(-20, 20)))
-		elif d <= data.attack_range and _attack_cd <= 0.0:
+		elif room_to_player() <= _from_edge(data.attack_range) and _attack_cd <= 0.0:
 			_start_attack()
 	elif alive and d <= data.aggro_radius and from_home <= data.leash_radius:
 		state = State.CHASE
@@ -284,7 +341,7 @@ func _strike(delta: float) -> void:
 func can_reach_player() -> bool:
 	var to := _player.global_position - global_position
 	var d := to.length()
-	return d <= data.hit_reach and (d <= data.body_radius + 2.0 or rad_to_deg(absf(_aim.angle_to(to))) <= STRIKE_ARC)
+	return room_to_player() <= _from_edge(data.hit_reach) and (d <= data.body_radius + 2.0 or rad_to_deg(absf(_aim.angle_to(to))) <= STRIKE_ARC)
 
 
 func _end_attack() -> void:
@@ -634,10 +691,14 @@ func _animate_dazed(delta: float) -> void:
 func _draw_fx() -> void:
 	if show_hit_areas and state != State.DEAD:
 		_fx.draw_rect(data.hurt_box(facing), Color(0.4, 1.0, 0.5, 0.9), false, 1.0)
+		var ground := data.ground(facing)
+		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, ground.y / ground.x))
+		_fx.draw_arc(Vector2.ZERO, ground.x, 0.0, TAU, 32, Color(0.5, 0.8, 1.0, 0.9), 1.0)
+		_fx.draw_set_transform(Vector2.ZERO)
 		if state == State.ATTACK:
 			var live := Color(1.0, 0.25, 0.2, 0.9) if _strike_left > 0.0 else Color(1.0, 0.7, 0.2, 0.6)
 			var half := deg_to_rad(STRIKE_ARC)
-			_fx.draw_arc(Vector2.ZERO, data.hit_reach, _aim.angle() - half, _aim.angle() + half, 16, live, 1.0)
+			_fx.draw_arc(Vector2.ZERO, _edge(ground + PLAYER_GROUND, _aim) + _from_edge(data.hit_reach), _aim.angle() - half, _aim.angle() + half, 16, live, 1.0)
 	if state != State.BROKEN and state != State.STUNNED:
 		return
 	var c := Vector2(0, -data.bar_height - 8.0)

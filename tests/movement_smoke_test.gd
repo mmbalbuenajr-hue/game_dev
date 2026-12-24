@@ -1363,8 +1363,7 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 		player.global_position = start
 		m.global_position = start + Vector2(3, 0)
 		await create_timer(0.5).timeout
-		var gap := m.global_position.distance_to(player.global_position)
-		_check(gap >= data.body_radius + Monster.PLAYER_RADIUS - 1.5, "%s doesn't stand inside him (%.1f px)" % [id, gap])
+		_check(m.room_to_player() >= -1.5, "%s doesn't stand inside him (%.1f px of room)" % [id, m.room_to_player()])
 		# its blow has a direction
 		m.set_physics_process(false)
 		m._aim = Vector2.LEFT
@@ -1377,7 +1376,38 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 		m.take_hit(99999.0, player.global_position)
 		_check(m.state == Monster.State.DEAD and m._sprite.speed_scale == 1.0 and m._sprite.position == Vector2.ZERO,
 			"%s: its death plays at full speed" % id)
+	# a pack: every wolf's whole body keeps off him and off the others, and they still bite
+	player.global_position = start
+	player.set_combat_stance(false, false)
 	player.heal(999.0)
+	player._invulnerable = 0.0
+	var pack: Array[Monster] = []
+	for i in 3:
+		pack.append(spawner.spawn(load("res://data/monsters/wolf.tres") as MonsterData, start + Vector2(-50 - i * 6, i * 8 - 8)))
+	await create_timer(1.5).timeout
+	var bitten := [0]
+	var count_bite := func(_amount: float) -> void: bitten[0] += 1
+	player.hurt.connect(count_bite)
+	var inside := 0
+	var stacked := 0
+	for i in 180:
+		await physics_frame
+		player.health = player.max_health
+		for a in pack:
+			inside += 1 if a.room_to_player() < -3.0 else 0
+			for b in pack:
+				if a != b and absf(a.global_position.x - b.global_position.x) < 12.0 and absf(a.global_position.y - b.global_position.y) < 6.0:
+					stacked += 1
+	player.hurt.disconnect(count_bite)
+	_check(inside < 25, "a wolf pack doesn't cover him (%d of 540 samples)" % inside)
+	_check(stacked < 50, "nor do the wolves stand in one another (%d of 1080)" % stacked)
+	_check(bitten[0] >= 1, "and they still bite (%d)" % bitten[0])
+	for a in pack:
+		a.take_hit(99999.0, player.global_position)
+	player.heal(999.0)
+	player.set_combat_stance(true, false)
+	player.global_position = start
+	player.reset_physics_interpolation()
 	await create_timer(1.0).timeout
 
 

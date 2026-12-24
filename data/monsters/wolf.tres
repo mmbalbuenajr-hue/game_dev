@@ -26,6 +26,8 @@ status_resistances = {
 }
 hurt_side = Rect2(-21, -25, 43, 24)
 hurt_front = Rect2(-8, -26, 16, 26)
+ground_side = Vector2(20, 7)
+ground_front = Vector2(8, 10)
 damage = 7.0
 wander_speed = 22.0
 chase_speed = 68.0

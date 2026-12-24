@@ -50,6 +50,11 @@ extends Resource
 ## F3 in the game draws them.
 @export var hurt_side: Rect2 = Rect2()
 @export var hurt_front: Rect2 = Rect2()
+## The ground its body takes up, as an ellipse's half width and half depth round its feet: seen from the
+## side, and from the front / back. It keeps this off the player and off other monsters. Empty: a small
+## circle (body_radius).
+@export var ground_side: Vector2 = Vector2.ZERO
+@export var ground_front: Vector2 = Vector2.ZERO
 
 @export_group("Hunting")
 @export var damage: float = 5.0
@@ -103,6 +108,12 @@ func hurt_box(facing: StringName) -> Rect2:
 	if facing == &"west":
 		box.position.x = -box.end.x
 	return box
+
+
+## Half width and half depth of the ground it takes up while it faces `facing`.
+func ground(facing: StringName) -> Vector2:
+	var half := ground_side if facing in [&"east", &"west"] else ground_front
+	return half if half.x > 0.0 and half.y > 0.0 else Vector2(body_radius, body_radius * 0.7)
 
 
 ## How much an element hurts it (1.0 if not listed).
