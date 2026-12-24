@@ -15,7 +15,7 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 - Space closed in by walls and doors is a room with an unseen roof: no rain, splashes, leaves, fog or puddles, hand torches and
   wall torches burn as in the dry, the rain sounds far off.
 - Doors open by themselves for players, not for monsters. The walls on our side are cut down while he is inside.
-- F or a click opens a chest or wardrobe (20): click moves a stack, right click one. Crates and barrels are decoration.
+- F or a click opens a chest or wardrobe (20): click moves a stack, right click one; the small buttons sort the chest or the bag (type, name, amount). Crates and barrels are decoration.
 - **Shelves show what is in them**: the bookshelf (12) takes books, the dresser (8) tableware (`Furnishing.shelf` / `shelf_at`,
   `ItemData.shelf`; pictures `on_<item>_1..3` in `make_home_art.py` for one, two, three of it). The items are made at the
   workbench ("Books and ware", table `SHELVED`).

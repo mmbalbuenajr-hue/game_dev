@@ -12,6 +12,7 @@ const FOLDER := "res://data/monsters/"
 
 ## Every kind there is, by `book_order`.
 var kinds: Array[MonsterData] = []
+var item_book := ItemBook.new() ## what he knows of things; saved in here too
 var _seen: Dictionary = {} # monster id -> day he first met it
 var _slain: Dictionary = {} # monster id -> how many he has killed
 var _watched: Dictionary = {} # instance ids whose death is counted
@@ -20,6 +21,7 @@ var _next_look: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"bestiary")
+	add_child(item_book)
 	for file in ResourceLoader.list_directory(FOLDER):
 		var data := load(FOLDER + file) as MonsterData if file.ends_with(".tres") else null
 		if data:
@@ -76,9 +78,10 @@ func _on_died(monster: Monster) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"seen": _seen.duplicate(), "slain": _slain.duplicate()}
+	return {"seen": _seen.duplicate(), "slain": _slain.duplicate(), "items": item_book.save_state()}
 
 
 func load_state(state: Dictionary) -> void:
 	_seen = (state.get("seen", {}) as Dictionary).duplicate()
 	_slain = (state.get("slain", {}) as Dictionary).duplicate()
+	item_book.load_state(state.get("items", []))

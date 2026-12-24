@@ -1828,7 +1828,7 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"
@@ -1865,6 +1865,25 @@ func _menu_checks(menu: SettingsMenu) -> void:
 		"weakness pips: 3 weak, 1 normal, 0 resists")
 	await _shot("08d_monsters")
 	menu.show_page(5)
+	var things := get_first_node_in_group(&"item_book") as ItemBook
+	var page := menu.current_page() as ItemPage
+	_check(things.items.size() > 120 and things.is_known(&"axe") and not things.is_known(&"dusk_heart"), "the Book of Items: %d things, %d known" % [things.items.size(), things.known_count()])
+	_check(things.items.all(func(it: ItemData) -> bool: return it.icon != null and it.description != "" and not things.sources(it.id).is_empty()), "each with a picture, a line and where it comes from")
+	_check(things.sources(&"wolf_pelt")[0][1] == &"wolf" and things.sources(&"logs")[0][0] == "Trees" and things.recipe_for(&"torch") != null
+		and things.uses(&"sticks").size() > 5, "wolves leave pelts, trees logs; a torch has its recipe and sticks their uses")
+	_check(not things.items.any(func(it: ItemData) -> bool: return it.id == &"gel_hood") or things.is_known(&"gel_hood"), "what can't be had isn't listed")
+	for g in ItemPage.TABS.size():
+		page.show_group(g)
+		_check(not page.shown.is_empty(), "%s: %d" % [page.group_name(), page.shown.size()])
+	page.show_group(0)
+	page.act(&"down")
+	page.act(&"right")
+	_check(page.selected == ItemPage.COLUMNS + 1, "W A S D walk through the shelves")
+	things._known.erase(&"axe")
+	things.learn(load("res://data/items/axe.tres") as ItemData)
+	_check(things.is_known(&"axe") and &"axe" in things.save_state(), "what he picks up is written down and saved")
+	await _shot("08d_items")
+	menu.show_page(6)
 	await _shot("08e_quests")
 	menu.show_page(0)
 	await process_frame
@@ -2844,6 +2863,20 @@ func _inventory_checks(screen: InventoryScreen) -> void:
 	var hotbar := get_first_node_in_group(&"hotbar") as Hotbar
 	hotbar._drop_data(hotbar.slot_rect(9).get_center(), {"inventory_slot": free})
 	_check(inv.get_stack(9).item == sticks, "and drop into the hotbar")
+	# sorting
+	for i in inv.size:
+		inv.remove(i, 99999)
+	for entry: Array in [[2, "sticks", 1], [12, "sticks", 5], [14, "carrot", 3], [17, "wooden_club", 1], [20, "sticks", 9], [25, "mud_carp", 1], [30, "logs", 40]]:
+		inv.put(entry[0], load("res://data/items/%s.tres" % entry[1]) as ItemData, entry[2])
+	var order := func() -> Array:
+		return inv.slots.slice(10, 16).map(func(s: ItemStack) -> String: return "-" if s.is_empty() else "%s %d" % [s.item.id, s.count])
+	screen._clicked(screen.thing_at(screen.sort_buttons.rect(0).get_center()))
+	_check(order.call() == ["wooden_club 1", "carrot 3", "mud_carp 1", "logs 40", "sticks 14", "-"] and inv.get_stack(2).count == 1,
+		"sorted by type: weapons, food, fish, materials; stacks joined, the hotbar left alone (%s)" % str(order.call()))
+	screen._clicked(screen.thing_at(screen.sort_buttons.rect(1).get_center()))
+	_check(order.call() == ["carrot 3", "logs 40", "mud_carp 1", "sticks 14", "wooden_club 1", "-"], "by name (%s)" % str(order.call()))
+	screen._clicked(screen.thing_at(screen.sort_buttons.rect(2).get_center()))
+	_check(order.call().slice(0, 3) == ["logs 40", "sticks 14", "carrot 3"], "by amount (%s)" % str(order.call()))
 	inv.load_state(saved)
 	player.equipment.load_state(worn)
 	await process_frame
@@ -3102,6 +3135,8 @@ func _critter_checks() -> void:
 	await create_timer(0.3).timeout
 	_check(spawner._props_near(&"tree", spot, 300.0).size() > 10 and spawner._props_near(&"plant", spot, 300.0).size() > 30,
 		"trees and plants are mapped for them")
+	for n in get_nodes_in_group(&"critter"): # those placed while he stood elsewhere
+		n.free()
 	for i in 4:
 		spawner.top_up()
 	var kinds := _critter_counts()
@@ -4124,6 +4159,13 @@ func _home_checks() -> void:
 	_check(player.inventory.count_of(piece) == bag + 1 and store.slots[0].count == 998, "right click takes one")
 	home._panel._clicked(home._panel.slot_rect(0, false).get_center(), false)
 	_check(store.slots[0].is_empty() and player.inventory.count_of(piece) == bag + 999, "a click takes the stack")
+	home._panel.move(player.inventory, 0, store, 1)
+	player.inventory.add(piece, 0)
+	store.put(19, load("res://data/items/carrot.tres") as ItemData, 2)
+	var things := store.slots.filter(func(s: ItemStack) -> bool: return not s.is_empty()).size()
+	home._panel._clicked(home._panel.sort_store.rect(0).get_center(), false)
+	_check(range(things).all(func(i: int) -> bool: return not store.slots[i].is_empty()) and ItemGroups.of(store.slots[0].item) <= ItemGroups.of(store.slots[things - 1].item)
+		and store.slots[19].is_empty(), "the chest's own buttons put it in order (%d stacks)" % things)
 	home._panel.close()
 	_check(not home.pieces[key_now]["open"] and not home.take_away(key_now), "shut again; a chest with things in it can't be taken away")
 	# Building: a shed of his own outside.

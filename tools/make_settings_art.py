@@ -208,6 +208,8 @@ ICONS = {
                "D.SS...SS.D", ".DS.....SD.", ".BD.....DB.", "B..D...D..B"],
     "monsters": ["CC.......CC", "CDC.....CDC", "CDDCCCCCDDC", ".CDDDDDDDC.", ".CDDDDDDDC.", ".CRDDDDDRC.", "..CDDDDDC..",
                  "...CDDDC...", "...CKKKC...", "....CCC...."],
+    "items": ["...CCCCC...", "....CDC....", "...YYYYY...", "..CBBBBBC..", ".CBBBBBBBC.", "CBBBBBBBBBC", "CBBBYYYBBBC", "CBBBYDYBBBC",
+              "CBBBYYYBBBC", ".CBBBBBBBC.", "..CCCCCCC.."],
     "quests": [".CCCCCCCC..", "CD.......C.", "CDCCCCCC.C.", ".C.......C.", ".C.DDDDD.C.", ".C.......C.", ".C.DDD...C.",
                ".C.....RRC.", ".C.....RRC.", ".CCCCCCCCCC"],
     "save": [".CCCCCCCCC.", "CBBBBBBBBBC", "CBCCCCCCCBC", "CBCDDDDDCBC", "CBCCCCCCCBC", "CBBBBBBBBBC", "CBBBBBBBBBC",

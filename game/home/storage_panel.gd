@@ -1,15 +1,17 @@
 class_name StoragePanel
 extends StationPanel
 ## An open chest, crate or cupboard (Home): its slots on top, his bag and hotbar below. A click moves a
-## whole stack across, a right click one piece. Made by Home; closes with Esc, F or walking away.
+## whole stack across, a right click one piece. The three buttons over each part sort it (not the hotbar). Made by Home; closes with Esc, F or walking away.
 
 const COLUMNS := 10
 const STEP := SLOT + GAP
-const SPLIT := 8.0 ## px between the chest and the bag
+const SPLIT := 19.0 ## px between the chest and the bag
 
 var home: Home
 var key := Vector3i.MAX
 var store: Inventory
+var sort_store := SortButtons.new()
+var sort_bag := SortButtons.new()
 
 
 func _ready() -> void:
@@ -33,6 +35,8 @@ func open_store(at: Vector3i, node: Node2D, slots: Inventory, name_: String) -> 
 	var rows := ceili(store.slots.size() / float(COLUMNS))
 	body = Vector2(COLUMNS * STEP + 18.0, (rows + 4) * STEP + SPLIT + 16.0)
 	lift = 40.0
+	sort_store.corner = Vector2(body.x - 6.0, TAB_H)
+	sort_bag.corner = Vector2(body.x - 6.0, slot_rect(COLUMNS, true).position.y - 2.0)
 	open_at(node)
 
 
@@ -86,8 +90,23 @@ func move(from: Inventory, i: int, to: Inventory, count: int) -> int:
 	return moved
 
 
+## Puts the chest, or the bag, in order.
+func sort(which: Inventory, by: ItemGroups.By) -> void:
+	which.sort(by, 0 if which == store else Inventory.HOTBAR_SIZE)
+	if home:
+		home._sound(&"pluck", anchor.global_position)
+		if which == store:
+			home.store_changed(key)
+
+
 func _clicked(at: Vector2, right: bool) -> void:
 	if store == null:
+		return
+	if sort_store.at(at) >= 0:
+		sort(store, sort_store.at(at) as ItemGroups.By)
+		return
+	if sort_bag.at(at) >= 0:
+		sort(_player.inventory, sort_bag.at(at) as ItemGroups.By)
 		return
 	for i in store.slots.size():
 		if slot_rect(i, false).has_point(at):
@@ -113,11 +132,14 @@ func _draw_body() -> void:
 				draw_item(r, s.item, s.count, bag and not fits(s.item))
 				if r.has_point(_mouse):
 					over = s.item
-	var line := slot_rect(COLUMNS, true).position.y - SPLIT / 2.0 - 1.0
-	draw_rect(Rect2(10, line, body.x - 20, 1), Color(0, 0, 0, 0.5))
-	if over: # its name, where the pointer is
-		var text := over.display_name.to_upper()
+	var line := slot_rect(COLUMNS, true).position.y - 9.0
+	draw_rect(Rect2(10, line, body.x - 20 - SortButtons.WIDTH, 1), Color(0, 0, 0, 0.5))
+	sort_store.draw(self, _mouse)
+	sort_bag.draw(self, _mouse)
+	var by := maxi(sort_store.at(_mouse), sort_bag.at(_mouse))
+	if over or by >= 0: # its name, where the pointer is
+		var text: String = over.display_name.to_upper() if over else SortButtons.NAMES[by]
 		var w := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		var at := Vector2(clampf(_mouse.x - w / 2.0, 4, size.x - w - 6), maxf(_mouse.y - 12.0, 12.0)).round()
+		var at := Vector2(clampf(_mouse.x - w / 2.0, 4, size.x - w - 6), maxf(_mouse.y - 12.0, 12.0) if over else _mouse.y + 22.0).round()
 		draw_rect(Rect2(at + Vector2(-3, -8), Vector2(w + 6, 11)), SHADOW)
 		draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, TITLE)

@@ -129,6 +129,29 @@ func move(from: int, to: int) -> void:
 	slot_changed.emit(to)
 
 
+## Puts the slots from `from` on in order (ItemGroups.By), filling up stacks of the same thing first. The
+## hotbar is left alone with `from` = HOTBAR_SIZE.
+func sort(by: ItemGroups.By, from: int = 0) -> void:
+	var stacks: Array[ItemStack] = []
+	for i in range(from, slots.size()):
+		var s := slots[i]
+		if s.is_empty():
+			continue
+		if s.wear <= 0.0 and s.item.water_capacity == 0: # worn and filled ones stay as they are
+			for t in stacks:
+				if t.item == s.item and t.wear <= 0.0 and s.count > 0:
+					var n := mini(s.count, s.item.max_stack - t.count)
+					t.count += n
+					s.count -= n
+			if s.count <= 0:
+				continue
+		stacks.append(s)
+	stacks.sort_custom(ItemGroups.stack_before.bind(by))
+	for i in range(from, slots.size()):
+		slots[i] = stacks[i - from] if i - from < stacks.size() else ItemStack.new()
+		slot_changed.emit(i)
+
+
 func remove(index: int, count: int = 1) -> ItemData:
 	var s := slots[index]
 	if s.is_empty():

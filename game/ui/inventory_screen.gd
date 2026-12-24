@@ -6,7 +6,7 @@ extends Control
 ##
 ## Mouse: drag anything between the bag, the hotbar and the gear slots (same items stack); left click swaps a
 ## bag slot with the hotbar's selected one; right click puts gear on or takes it off; a click on something he
-## can make makes it. Hovering shows what a thing is, and what it takes to make (have / need).
+## can make makes it; the three buttons over the bag sort it (not the hotbar). Hovering shows what a thing is, and what it takes to make (have / need).
 ## Hand recipes: data/recipes/ with station "hand".
 
 signal crafted(recipe: Recipe)
@@ -56,6 +56,7 @@ var _slot: Texture2D
 var _slot_lit: Texture2D
 var _ghosts: Dictionary = {}
 var _sound: AudioStreamPlayer
+var sort_buttons := SortButtons.new()
 
 
 func _ready() -> void:
@@ -64,6 +65,7 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	size = Vector2(WIDTH, BAG.end.y)
+	sort_buttons.corner = Vector2(BAG.end.x - 6.0, BAG.position.y)
 	_plate.texture = load(ART + "station_panel.png")
 	_plate.set_texture_margin_all(8.0)
 	_tab.texture = load(ART + "station_tab.png")
@@ -117,7 +119,7 @@ func _place() -> void:
 
 ## Only the plates take the mouse, not the gaps between them.
 func _has_point(at: Vector2) -> bool:
-	return CRAFT.grow(3).has_point(at) or GEAR.grow(3).has_point(at) or BAG.grow(3).has_point(at)
+	return sort_buttons.at(at) >= 0 or CRAFT.grow(3).has_point(at) or GEAR.grow(3).has_point(at) or BAG.grow(3).has_point(at)
 
 
 # ---------------------------------------------------------------- where things are
@@ -140,8 +142,10 @@ func recipe_rect(i: int) -> Rect2:
 	return Rect2(CRAFT.position + Vector2(9 + (i % CRAFT_COLUMNS) * STEP, 10 + (i / CRAFT_COLUMNS) * STEP), Vector2(SLOT, SLOT))
 
 
-## What is at a point: {"bag": index}, {"gear": slot}, {"recipe": i} or {}.
+## What is at a point: {"bag": index}, {"gear": slot}, {"recipe": i}, {"sort": by} or {}.
 func thing_at(at: Vector2) -> Dictionary:
+	if sort_buttons.at(at) >= 0:
+		return {"sort": sort_buttons.at(at)}
 	for i in bag_count():
 		if bag_rect(Inventory.HOTBAR_SIZE + i).has_point(at):
 			return {"bag": Inventory.HOTBAR_SIZE + i}
@@ -183,6 +187,9 @@ func _clicked(thing: Dictionary) -> void:
 		_player.inventory.swap(thing["bag"], _player.inventory.selected)
 	elif thing.has("recipe"):
 		craft(recipes[thing["recipe"]])
+	elif thing.has("sort"):
+		_player.inventory.sort(thing["sort"], Inventory.HOTBAR_SIZE)
+		_sound.play()
 
 
 ## Makes something by hand. False without the materials or the room.
@@ -267,6 +274,7 @@ func _draw() -> void:
 	_draw_plate(CRAFT, "CRAFT")
 	_draw_plate(GEAR, "KNIGHT")
 	_draw_plate(BAG, "BAG")
+	sort_buttons.draw(self, _mouse)
 	_draw_recipes()
 	_draw_gear()
 	for i in bag_count():
@@ -338,6 +346,9 @@ func _draw_knight(box: Rect2) -> void:
 
 func _draw_tooltip() -> void:
 	var thing := thing_at(_mouse)
+	if thing.has("sort"):
+		_box([[SortButtons.NAMES[thing["sort"]], TITLE]], null)
+		return
 	var item: ItemData = null
 	var recipe: Recipe = null
 	var stack: ItemStack = null
