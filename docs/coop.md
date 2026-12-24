@@ -57,3 +57,5 @@ Rules for new features:
 
 Test: `python3 tests/run_coop_test.py` (two real games over loopback; must print COOP TEST: PASS).
 Windows build: `godot --headless --path . --export-release "Windows" builds/windows/MonsterHuntingRPG.exe`.
+
+Connections are given `Coop.PATIENCE` (40 s) without a word before they count as lost: a slow PC is silent while it loads the world.

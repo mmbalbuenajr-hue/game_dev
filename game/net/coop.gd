@@ -28,7 +28,8 @@ const MAX_PLAYERS := 4
 const PROTOCOL := 5
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
-const JOIN_TIMEOUT := 15.0
+const JOIN_TIMEOUT := 25.0
+const PATIENCE := 40000 ## ms without a word before a connection counts as lost: a slow PC says nothing while it loads the world
 const STATE_RATE := 1.0 / 20.0
 const MONSTER_RATE := 1.0 / 15.0
 const TIME_RATE := 0.25
@@ -141,6 +142,7 @@ func _ready() -> void:
 		my_id = Crypto.new().generate_random_bytes(8).hex_encode()
 		_remember()
 	multiplayer.peer_disconnected.connect(_on_peer_gone)
+	multiplayer.peer_connected.connect(_be_patient)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func() -> void: _failed("COULD NOT REACH THAT ADDRESS"))
 	multiplayer.server_disconnected.connect(_on_host_gone)
@@ -390,6 +392,15 @@ func _hello(protocol: int, their_name: String, their_id: String) -> void:
 	var camp := _own().respawn_point + Vector2(12.0 * color, 14.0)
 	_welcome.rpc_id(peer, world, _guests.get(their_id.left(32), {}), camp)
 	_send_roster()
+
+
+## Gives the other side time (ENet alone gives up after about 5 s).
+func _be_patient(peer: int) -> void:
+	var link := multiplayer.multiplayer_peer
+	if link and link.has_method(&"get_peer"):
+		var packets: Object = link.call(&"get_peer", peer)
+		if packets:
+			packets.call(&"set_timeout", 64, PATIENCE, PATIENCE * 2)
 
 
 func _refuse(peer: int, why: String) -> void:
