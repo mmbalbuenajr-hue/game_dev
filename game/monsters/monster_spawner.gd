@@ -83,6 +83,13 @@ func _process(delta: float) -> void:
 	turn_over(4)
 
 
+## The season's monsters at once (testing: Seasons.jump_to); those in sight stay.
+func renew() -> void:
+	_take_season()
+	turn_over(1000) # those that don't belong go
+	turn_over.call_deferred(1000)
+
+
 ## How many of each kind live now.
 func census() -> Dictionary:
 	var out := {}

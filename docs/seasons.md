@@ -1,7 +1,8 @@
 # The four seasons
 
 Spring → Summer → Autumn → Winter, 14 days each; a day is 20 real minutes (16 segments of 75 s), a year 56 days
-(18 h 40 min). A new game starts on spring's first day. **F7** jumps to the next season (debug), **T** runs time 30×.
+(18 h 40 min). A new game starts on spring's first day. **F7** runs on to the next season (debug: the days in between happen, the look turns slowly), the four buttons under
+the clock switch at once and skip the days (`SeasonButtons`, `SHOWN`; `Seasons.jump_to`), **T** runs time 30×.
 
 ## Only in the forest
 

@@ -82,7 +82,26 @@ func _start() -> void:
 	_show_at_once()
 
 
+## This season now, all of it at once: the look, the ice, weather that belongs to it and its monsters (testing:
+## the buttons under the clock).
+func jump_to(to: StringName) -> void:
+	if to == season or Coop.guest():
+		return
+	_clock.call(&"jump_to", to)
+	_become(to, true)
+	_clock.emit_signal(&"season_changed", to)
+	SeasonCard.show_for(get_tree(), data)
+	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
+	if weather:
+		weather.settle()
+	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	if spawner:
+		spawner.renew()
+
+
 func _on_season_changed(next: StringName) -> void:
+	if next == season:
+		return
 	_become(next, _age < 3.0)
 	if _age >= 3.0:
 		SeasonCard.show_for(get_tree(), data)

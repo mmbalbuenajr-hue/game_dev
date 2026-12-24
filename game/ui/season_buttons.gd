@@ -1,0 +1,61 @@
+class_name SeasonButtons
+extends Control
+## For testing: four buttons under the clock, one a season; a click makes it that season at once (Seasons.jump_to).
+## Made by Main. Set SHOWN to false to take them out of the game. A co-op guest doesn't see them (the host's
+## season counts), nor does anyone where there are no seasons.
+
+const SHOWN := true
+const SIZE := Vector2(22, 20)
+const GAP := 2.0
+
+var _hover: int = -1
+var _seasons: Array[SeasonData] = []
+
+
+func _ready() -> void:
+	name = "SeasonButtons"
+	for id: String in ["spring", "summer", "autumn", "winter"]:
+		_seasons.append(load("res://data/seasons/%s.tres" % id) as SeasonData)
+	size = Vector2(4 * SIZE.x + 3 * GAP, SIZE.y)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	mouse_exited.connect(func() -> void: _hover = -1)
+
+
+func button_rect(i: int) -> Rect2:
+	return Rect2(Vector2(i * (SIZE.x + GAP), 0), SIZE)
+
+
+func _process(_delta: float) -> void:
+	var there := Seasons.of(get_tree()) != null and not Coop.guest()
+	modulate.a = 1.0 if there else 0.0
+	mouse_filter = Control.MOUSE_FILTER_STOP if there else Control.MOUSE_FILTER_IGNORE
+	var clock := get_parent().get_node_or_null(^"TopLeft/Clock") as Control
+	if clock:
+		position = (clock.global_position + Vector2(0, clock.size.y + 3)).round()
+	queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_hover = -1
+		for i in 4:
+			if button_rect(i).has_point((event as InputEventMouse).position):
+				_hover = i
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and _hover >= 0:
+		accept_event()
+		Seasons.of(get_tree()).jump_to(_seasons[_hover].id)
+
+
+func _draw() -> void:
+	var seasons := Seasons.of(get_tree())
+	for i in 4:
+		var r := button_rect(i)
+		var on := seasons != null and seasons.season == _seasons[i].id
+		draw_rect(r, Color(0.08, 0.07, 0.05, 0.88))
+		if on or i == _hover:
+			draw_rect(r, Color(_seasons[i].color, 0.4 if on else 0.2))
+		draw_rect(r.grow(-0.5), Color("c9a35e") if on else Color("554c38"), false, 1.0)
+		var mark := _seasons[i].mark
+		draw_texture(mark, (r.get_center() - mark.get_size() / 2.0).round(), Color.WHITE if on or i == _hover else Color(0.75, 0.75, 0.75))

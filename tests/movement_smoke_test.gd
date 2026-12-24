@@ -1482,6 +1482,19 @@ func _season_checks() -> void:
 	_check(farm.is_tilled(bed) and not farm.plant(bed, CropData.load_crop(&"cabbage")) and farm.plant(bed, CropData.load_crop(&"leek")),
 		"in winter only leeks go into the ground")
 	farm.untill(bed)
+	# the testing buttons
+	var buttons := main.get_node("HUD/SeasonButtons") as SeasonButtons
+	var hour: float = clock.elapsed
+	for i: int in [2, 3]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = buttons.button_rect(i).get_center()
+		buttons._gui_input(click)
+		await process_frame
+		_check(clock.season == [&"spring", &"summer", &"autumn", &"winter"][i] and seasons.season == clock.season and seasons.turned >= 1.0
+			and clock.day_in_season == 1 and (clock.day - 1) % 14 == 0 and absf(clock.elapsed - hour) < 5.0 and seasons.frozen_at(on_pond) == (i == 3),
+			"the button under the clock makes it %s at once" % clock.season)
 	# spring again: the ice breaks, the look changes over time
 	player.global_position = on_pond
 	clock.next_season()

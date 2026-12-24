@@ -237,6 +237,12 @@ func _season() -> StringName:
 	return _clock.season if _clock else &"autumn"
 
 
+## The weather there is now, fully, without blending in.
+func settle() -> void:
+	if current:
+		_snap_levels()
+
+
 func _snap_levels() -> void:
 	rain = current.rain
 	clouds = current.clouds

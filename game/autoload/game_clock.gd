@@ -73,6 +73,17 @@ func set_phase(phase_name: StringName, seconds_in: float = 0.0) -> void:
 	_emit_changes()
 
 
+## Straight to the first day of `to`, the next time it comes round, at the same hour: the days between are left
+## out, so nothing grows or withers (testing, Seasons.jump_to).
+func jump_to(to: StringName) -> void:
+	while season != to:
+		day += int(SEASON_DAYS[season]) - day_in_season + 1
+		day_in_season = 1
+		season = SEASONS[(SEASONS.find(season) + 1) % SEASONS.size()]
+	segments = segments_for(season, day_in_season)
+	_emit_changes()
+
+
 ## To the dawn of the next season, day by day (debug: F7).
 func next_season() -> void:
 	var now := season
