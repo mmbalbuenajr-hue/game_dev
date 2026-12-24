@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/items/tattered_leather.tres" id="3_xox54"]
 [ext_resource type="Resource" path="res://data/items/stones.tres" id="4_4r7qt"]
 [ext_resource type="Resource" path="res://data/items/torch.tres" id="5_k2bqn"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="6_xox54"]
 
 [resource]
 script = ExtResource("3_8osce")
@@ -43,10 +44,10 @@ attack_cooldown = 1.7
 attack_windup = 0.45
 lunge_speed = 50.0
 corrupted = true
-drop_items = Array[ExtResource("1_r4jim")]([ExtResource("2_vwhp3"), ExtResource("3_xox54"), ExtResource("4_4r7qt"), ExtResource("5_k2bqn")])
-drop_chances = PackedFloat32Array(0.55, 0.8, 0.4, 0.12)
-drop_min = PackedInt32Array(1, 1, 1, 1)
-drop_max = PackedInt32Array(1, 1, 2, 1)
+drop_items = Array[ExtResource("1_r4jim")]([ExtResource("2_vwhp3"), ExtResource("3_xox54"), ExtResource("4_4r7qt"), ExtResource("5_k2bqn"), ExtResource("6_xox54")])
+drop_chances = PackedFloat32Array(0.55, 0.8, 0.4, 0.12, 0.9)
+drop_min = PackedInt32Array(1, 1, 1, 1, 3)
+drop_max = PackedInt32Array(1, 1, 2, 1, 8)
 frames = ExtResource("2_waxjl")
 sprite_offset = Vector2(0, -18)
 body_radius = 6.0

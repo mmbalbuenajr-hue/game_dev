@@ -33,8 +33,7 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 - **Work table** (the kitchen's, or a counter): prepares food (recipes with station `kitchen`, table `FOOD`): cut carrots and mushrooms,
   crushed nuts, fillets of any fish (`ItemData.any_of` / `food_group`), then salad, fish platter, hunter's board (eaten with left
   click: `eat_health`, `eat_stamina`) and stew makings.
-- **Wat the woodcutter** (`game/npc/woodcutter.gd`): fells trees outside the walls, feeds the kiln, takes the charcoal round to the
-  fires that need it. By day he works, at night he stays in and still feeds fires. F: a word. Tests: `Woodcutter.at_work`.
+- **Wat** fells trees and burns charcoal, **Tam** the lamplighter feeds every fire (docs/town.md). Tests: `Settlement.at_work`.
 - The hearth refills the potions. Wall torches also hang on the fort's log walls.
 - The three chests in the town's house hold 999 of every piece (testing: `HomeStarter.STOCK`), the kitchen chest materials, fuel and food.
 
@@ -43,9 +42,8 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 - `_settle()` floods from outside: what it can't reach is indoors. `is_indoor`, `is_roofed`, `is_taken`, `is_solid`,
   `Home.sheltered(tree, at)` (also a fort's tower). New rain-like effects: use `roof_clip.gdshader` (see `_clip_weather`).
 - Many pieces at once: `Fort.batch(true)` … `batch(false)`, so the ground is cleared in one go.
-- Co-op events `home_put`, `home_gone`, `home_open` (a chest in use is locked for others), `home_store`, `home_fuel` (and `fort_fuel`), `slept`, `woodcutter`.
-- The town's plan is in two places that must agree: `TOWN_*` in `tools/build_prototype_scenes.gd` (ground, camp pieces) and
-  `Fort.CAMP*` / `HomeStarter` (walls, house, yard). Raise `Fort.TOWN_PLAN` when the camp's walls move: older saves then get
+- Co-op events `home_put`, `home_gone`, `home_open` (a chest in use is locked for others), `home_store`, `home_fuel` (and `fort_fuel`), `slept`.
+- The town's plan is `TownPlan` (docs/town.md), his own house `HomeStarter`. Raise `Fort.TOWN_PLAN` when the camp's walls move: older saves then get
   the new walls and keep what was built outside.
 - To add a piece: a row in `THINGS`, its picture in `make_home_art.py`, run both.
 - Sizes: 15 px to the metre, he is 27 px tall. `SIZE` in `make_home_art.py` says how big each piece is; `squeeze()` takes rows and

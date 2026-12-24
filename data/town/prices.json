@@ -1,0 +1,12 @@
+{
+	"logs": 3, "sticks": 1, "stones": 1, "charcoal": 5, "plant_fiber": 1, "iron_ore": 6, "iron_ingot": 22, "iron_tools": 60, "leather": 12,
+	"carrot": 3, "cabbage": 4, "turnip": 3, "leek": 4, "barley": 3, "flour": 5, "mushrooms": 3, "nuts": 2, "wild_garlic": 3, "bilberries": 3, "rosehips": 3, "penny_bun": 5, "boar_meat": 7,
+	"carrot_seeds": 2, "cabbage_seeds": 2, "turnip_seeds": 2, "leek_seeds": 2, "barley_seeds": 2,
+	"mud_carp": 4, "silver_roach": 5, "reed_perch": 6, "spotted_tench": 7, "ashen_bream": 9, "bog_pike": 12, "gloomfin_eel": 14, "lantern_koi": 24, "barbed_catfish": 22, "ghostscale_trout": 40, "ironjaw_sturgeon": 55, "old_mossback": 150,
+	"fish_soup": 12, "carrot_soup": 9, "barley_porridge": 8, "barley_bread": 9, "boar_pottage": 20, "hearty_stew": 24, "roast_boar": 22, "ale": 5, "salve": 16, "marshwort": 3, "sunwort": 5, "frostbloom": 9, "primrose": 3,
+	"wolf_pelt": 12, "wolf_fang": 6, "boar_hide": 11, "boar_tusk": 9, "slime_gel": 3, "slime_core": 14, "root_fiber": 4, "living_bark": 9, "heartwood": 22, "spider_silk": 7, "tattered_leather": 5,
+	"frozen_gel": 14, "frost_fang": 18, "amber_bark": 18, "toxic_silk": 18, "mossback_hide": 30, "frostbound_leather": 20, "dusk_shard": 16, "duskwood": 20, "wisp_essence": 26, "dusk_heart": 250, "nightbell": 18, "gloomcap": 14,
+	"torch": 5, "horn_lantern": 45, "earthworm": 1, "axe": 24, "pickaxe": 24, "hoe": 20, "shovel": 20, "sickle": 20, "wooden_bucket": 10, "willow_rod": 18, "ironwood_rod": 60, "wooden_club": 10, "wooden_buckler": 14, "cooking_pot": 16,
+	"knight_sword": 180, "knight_shield": 140, "knight_helm": 150, "knight_breastplate": 220, "knight_greaves": 170, "peasant_hood": 12, "linen_tunic": 18, "patched_trousers": 14,
+	"pewter_cup": 8, "pewter_plate": 10, "clay_jug": 7, "wooden_bowl": 4, "book_red": 30, "book_green": 30, "book_blue": 35, "book_brown": 20, "great_tome": 70, "scrolls": 12, "coin": 1
+}

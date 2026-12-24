@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_mpnpo"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_5c21p"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_msmoh"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="4_gkufk"]
+[ext_resource type="Resource" path="res://data/items/willow_rod.tres" id="5_adqfb"]
+
+[resource]
+script = ExtResource("4_gkufk")
+id = &"perrin"
+display_name = "PERRIN"
+trade = "Fisherman"
+order = 1
+home = &"perrin"
+workplace = &"shore"
+spots = PackedVector2Array(178, 104, 177, 102)
+outdoors = true
+needs_pieces = Array[StringName]([&"fish_rack"])
+makes = Array[Dictionary]([{
+"count": 1.6,
+"item": &"mud_carp",
+"needs": {}
+}, {
+"count": 1.4,
+"item": &"silver_roach",
+"needs": {}
+}, {
+"count": 1.0,
+"item": &"reed_perch",
+"needs": {}
+}, {
+"count": 0.6,
+"item": &"spotted_tench",
+"needs": {}
+}, {
+"count": 2.0,
+"item": &"earthworm",
+"needs": {}
+}])
+keeps = {
+&"earthworm": 6,
+&"mud_carp": 3
+}
+season_yield = {
+&"autumn": 1.0,
+&"long_dusk": 0.5,
+&"spring": 1.1,
+&"summer": 1.2,
+&"winter": 0.6
+}
+likes = Array[StringName]([&"ale", &"pewter_cup"])
+starts_with = {
+&"earthworm": 6,
+&"mud_carp": 4
+}
+gold = 18
+clothes = Array[ExtResource("1_mpnpo")]([ExtResource("2_5c21p"), ExtResource("3_msmoh")])
+chest_tint = Color(0.56078434, 0.654902, 0.72156864, 1)
+legs_tint = Color(0.43529412, 0.4862745, 0.53333336, 1)
+hair_dark = Color(0.16470589, 0.14901961, 0.13333334, 1)
+hair_light = Color(0.2901961, 0.26666668, 0.23529412, 1)
+tool = ExtResource("5_adqfb")
+lines = PackedStringArray("THE BIG ONES KEEP TO THE DEEP", "QUIET, YOU\'LL SCARE THEM", "OLD MOSSBACK\'S IN THERE. I KNOW IT.", "SMELLS LIKE HOME, DOESN\'T IT?")

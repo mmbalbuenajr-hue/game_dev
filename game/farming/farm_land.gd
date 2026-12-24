@@ -157,7 +157,7 @@ func is_grown(cell: Vector2i) -> bool:
 func can_till(cell: Vector2i) -> bool:
 	if plots.has(cell):
 		return is_withered(cell) # the hoe clears a withered plant
-	if _ground and not _ground.get_used_rect().grow(-1).has_point(cell):
+	if _ground and not Wilds.land(get_tree()).grow(-1).has_point(cell):
 		return false
 	return _tile_is_free(cell)
 

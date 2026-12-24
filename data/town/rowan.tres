@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_4ut7a"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_ifc0d"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_boy1p"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_rrn3s"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_bxrjo"]
+[ext_resource type="Resource" path="res://data/items/wooden_club.tres" id="6_j0x8g"]
+
+[resource]
+script = ExtResource("5_bxrjo")
+id = &"rowan"
+display_name = "ROWAN"
+trade = "Hunter"
+order = 4
+home = &"lodge"
+workplace = &"lodge"
+spots = PackedVector2Array(92, 110, 86, 104, 90, 118, 94, 100)
+outdoors = true
+needs_pieces = Array[StringName]([&"hide_rack"])
+makes = Array[Dictionary]([{
+"count": 1.6,
+"item": &"boar_meat",
+"needs": {}
+}, {
+"count": 0.5,
+"item": &"boar_hide",
+"needs": {}
+}, {
+"count": 0.5,
+"item": &"wolf_pelt",
+"needs": {}
+}, {
+"count": 1.0,
+"item": &"leather",
+"needs": {
+&"boar_hide": 1
+}
+}, {
+"count": 1.0,
+"item": &"mushrooms",
+"needs": {},
+"seasons": [&"autumn", &"summer"]
+}])
+keeps = {
+&"boar_meat": 3
+}
+season_yield = {
+&"autumn": 1.1,
+&"long_dusk": 0.45,
+&"spring": 1.0,
+&"summer": 1.1,
+&"winter": 0.7
+}
+likes = Array[StringName]([&"ale", &"leather"])
+starts_with = {
+&"boar_meat": 4,
+&"wolf_pelt": 1
+}
+clothes = Array[ExtResource("1_4ut7a")]([ExtResource("2_ifc0d"), ExtResource("3_boy1p"), ExtResource("4_rrn3s")])
+chest_tint = Color(0.41568628, 0.41568628, 0.28235295, 1)
+legs_tint = Color(0.37254903, 0.32941177, 0.2509804, 1)
+hood_tint = Color(0.43529412, 0.49803922, 0.34509805, 1)
+hair_dark = Color(0.41568628, 0.20392157, 0.09411765, 1)
+hair_light = Color(0.627451, 0.3529412, 0.17254902, 1)
+tool = ExtResource("6_j0x8g")
+lines = PackedStringArray("WOLVES HUNT IN THREES. SO COUNT.", "WALK DOWNWIND", "THE BOARS ARE FAT THIS YEAR", "SOMETHING BIG CAME THROUGH LAST NIGHT")

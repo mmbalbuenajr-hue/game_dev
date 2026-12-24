@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_jbsip"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_x7ijy"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_0nmxp"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="4_3vfns"]
+
+[resource]
+script = ExtResource("4_3vfns")
+id = &"bart"
+display_name = "BART"
+trade = "Cook"
+order = 6
+home = &"tavern"
+workplace = &"tavern"
+works_at = Array[StringName]([&"kitchen", &"counter", &"kitchen"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"kitchen"])
+makes = Array[Dictionary]([{
+"count": 2.0,
+"item": &"fish_soup",
+"needs": {
+&"any_fish": 1,
+&"any_veg": 1
+}
+}, {
+"count": 3.0,
+"item": &"ale",
+"needs": {
+&"barley": 2
+}
+}, {
+"count": 2.0,
+"item": &"barley_bread",
+"needs": {
+&"barley": 2
+}
+}, {
+"count": 2.0,
+"item": &"boar_pottage",
+"needs": {
+&"any_veg": 1,
+&"boar_meat": 1
+}
+}])
+keeps = {
+&"ale": 4,
+&"barley": 6,
+&"carrot": 3
+}
+likes = Array[StringName]([&"pewter_plate", &"clay_jug"])
+starts_with = {
+&"ale": 6,
+&"barley": 10,
+&"boar_meat": 2,
+&"carrot": 6,
+&"mud_carp": 3
+}
+gold = 35
+clothes = Array[ExtResource("1_jbsip")]([ExtResource("2_x7ijy"), ExtResource("3_0nmxp")])
+chest_tint = Color(0.84705883, 0.8039216, 0.72156864, 1)
+legs_tint = Color(0.47843137, 0.3764706, 0.28235295, 1)
+hair_dark = Color(0.47843137, 0.22745098, 0.10980392, 1)
+hair_light = Color(0.72156864, 0.38431373, 0.18039216, 1)
+lines = PackedStringArray("SIT DOWN BEFORE YOU FALL DOWN", "POTTAGE. IT\'S ALWAYS POTTAGE.", "THE ALE\'S FRESH. ISH.", "EAT, THEN HUNT")

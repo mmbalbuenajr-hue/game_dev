@@ -60,7 +60,7 @@ func refresh() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([now, "shrines"])
-	var land := ground.get_used_rect().grow(-8)
+	var land := (WildsGen.CORE if Wilds.of(get_tree()) else ground.get_used_rect()).grow(-8)
 	var water := get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	var tries := 0
 	while stones.size() < data.shrines and tries < 6000:
@@ -68,6 +68,8 @@ func refresh() -> void:
 		var cell := Vector2i(rng.randi_range(land.position.x, land.end.x - 1), rng.randi_range(land.position.y, land.end.y - 1))
 		var at := Vector2(cell * 16) + Vector2(8, 12)
 		if at.distance_to(player.respawn_point) < FROM_CAMP or stones.any(func(s: Shrine) -> bool: return s.position.distance_to(at) < APART):
+			continue
+		if TownPlan.TOWN.grow(8).has_point(cell):
 			continue
 		if water and range(-3, 4).any(func(x: int) -> bool: return water.get_cell_source_id(cell + Vector2i(x, 0)) >= 0):
 			continue

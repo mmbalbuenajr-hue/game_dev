@@ -297,7 +297,11 @@ func _set_ice() -> void:
 		_lake_wall.add_to_group(&"water_wall")
 		var tile := Vector2(_water.tile_set.tile_size)
 		var lake := Rect2()
+		var duskmere := get_parent().get_node_or_null(^"Ponds/Lake") as Node2D
+		var near := Rect2(duskmere.global_position, Vector2.ZERO).grow(640.0) if duskmere else Rect2()
 		for cell in _water.get_used_cells():
+			if not near.has_point(Vector2(cell * 16)):
+				continue
 			var at := _water.to_global(_water.map_to_local(cell))
 			var mine := false
 			for d: Vector2 in [Vector2.ZERO, Vector2(tile.x, 0), Vector2(-tile.x, 0), Vector2(0, tile.y), Vector2(0, -tile.y), tile, -tile, Vector2(tile.x, -tile.y), Vector2(-tile.x, tile.y)]:

@@ -16,11 +16,11 @@ signal saved(slot: int)
 signal loaded
 
 const SLOTS := 3
-const VERSION := 1
+const VERSION := 2 ## (2: the land is 20 times as wide and the town was built anew)
 ## Key in the file -> group of the node, in the order they are given their state.
 const PARTS := {"harvesting": &"harvesting", "farm": &"farm_land", "fire": &"campfire", "kiln": &"charcoal_kiln",
 	"weather": &"weather", "puddles": &"puddles", "grass": &"tall_grass", "map": &"minimap", "bestiary": &"bestiary",
-	"treasure": &"treasure", "graves": &"gravestones", "fort": &"fort", "home": &"home", "forage": &"forage", "shrines": &"shrines", "woodcutter": &"woodcutter", "player": &"player", "coop": &"coop"}
+	"treasure": &"treasure", "graves": &"gravestones", "fort": &"fort", "home": &"home", "forage": &"forage", "shrines": &"shrines", "town": &"settlement", "player": &"player", "coop": &"coop"}
 const SETTLE_FRAMES := 6 ## physics frames the new world gets to build itself (tall grass, minimap, plots)
 
 ## State waiting for the scene that is starting up.
@@ -170,6 +170,9 @@ func _start_loaded() -> void:
 	var data := pending
 	pending = {}
 	apply(data)
+	await get_tree().physics_frame
+	if Wilds.of(get_tree()):
+		Wilds.of(get_tree()).settle()
 	await get_tree().physics_frame
 	loaded.emit()
 	if Coop.me:

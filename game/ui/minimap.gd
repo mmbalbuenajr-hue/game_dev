@@ -10,6 +10,7 @@ extends Control
 ## full WorldMap, which draws the same explored picture. Group: minimap.
 
 const TILE := 16
+const PAGE := WildsGen.CHUNK # tiles
 const PX := 3 # minimap pixels per tile
 const VIEW := Vector2(108, 108) # minimap window, in screen pixels (36 x 36 tiles)
 const REVEAL_RADIUS := 12.0 # tiles
@@ -39,12 +40,11 @@ var _player: Player
 var _season: StringName = &""
 var _ground: TileMapLayer
 var _farm: FarmLand
-var _map_size := Vector2i.ZERO
-var _base: Image # whole map, PX per tile, fully drawn
-var _floor: Image # the same without trees and rocks (to repaint where one is cut down)
-var _shown: Image # what has been explored so far (alpha 0 elsewhere)
-var _texture: ImageTexture
-var _explored := PackedFloat32Array()
+## The land in squares of PAGE tiles: the first tile / PAGE -> how much of each tile he knows (0..255).
+var _explored: Dictionary = {}
+## Their pictures, made when they are first looked at: -> {"base": Image, "shown": Image, "texture": ImageTexture}
+var _pages: Dictionary = {}
+var _warmth: Dictionary = {} # ground tile -> how much it looks like bare dirt (0..1)
 var _last_cell := Vector2i(-9999, -9999)
 var _fire_pos := Vector2.INF
 var _name_label: Label
@@ -97,20 +97,40 @@ func _add_maximize_button() -> void:
 
 # ---------------------------------------------------------------- shared with WorldMap
 
-## The explored map picture (PX pixels per tile; unexplored ground is transparent).
-func world_texture() -> Texture2D:
-	return _texture
+## The land's tiles.
+func land() -> Rect2i:
+	return Wilds.land(get_tree())
 
 
-## Map size in tiles.
-func map_size() -> Vector2i:
-	return _map_size
+## The squares of the land he has seen something of.
+func known_pages() -> Array:
+	return _explored.keys()
+
+
+## The picture of a square (PX pixels a tile; unexplored ground is transparent). With `make` false: null if it
+## hasn't been drawn yet.
+func page_texture(page: Vector2i, make: bool = true) -> Texture2D:
+	if not _pages.has(page):
+		if not make or not _explored.has(page):
+			return null
+		_make_page(page)
+	return _pages[page]["texture"]
+
+
+func known(cell: Vector2i) -> float:
+	var page := _page_of(cell)
+	if not _explored.has(page):
+		return 0.0
+	var at := cell - page * PAGE
+	return (_explored[page] as PackedByteArray)[at.y * PAGE + at.x] / 255.0
 
 
 func is_explored(cell: Vector2i) -> bool:
-	if cell.x < 0 or cell.y < 0 or cell.x >= _map_size.x or cell.y >= _map_size.y:
-		return false
-	return _explored[cell.y * _map_size.x + cell.x] >= 0.5
+	return known(cell) >= 0.5
+
+
+static func _page_of(cell: Vector2i) -> Vector2i:
+	return Vector2i((Vector2(cell) / PAGE).floor())
 
 
 func farm() -> FarmLand:
@@ -147,7 +167,7 @@ func _bind() -> void:
 	for node in get_tree().get_nodes_in_group(&"map_icon"):
 		if node.get_meta(&"map_icon", "") == "fire":
 			_fire_pos = (node as Node2D).global_position
-	_build_base()
+	_measure_ground()
 	_reveal(Vector2(_player.current_cell()), START_REVEAL)
 	var harvesting := get_tree().get_first_node_in_group(&"harvesting")
 	if harvesting and harvesting.has_signal(&"object_broken"):
@@ -171,56 +191,88 @@ func set_season(season: StringName) -> void:
 	if season == _season:
 		return
 	_season = season
-	if _base == null:
-		return
-	var known := _explored.duplicate()
-	_build_base()
-	_explored = known
-	for y in _map_size.y:
-		for x in _map_size.x:
-			var a := _explored[y * _map_size.x + x]
-			if a > 0.0:
-				var col := _base.get_pixel(x * PX, y * PX)
-				col.a = a
-				_shown.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), col)
-	_texture.update(_shown)
+	_pages.clear() # drawn anew when they are looked at
 
 
-## Paints the whole map once: ground brightness from each tile's picture, solid things dark.
-func _build_base() -> void:
-	var used := _ground.get_used_rect()
-	_map_size = used.end
-	_base = Image.create(_map_size.x * PX, _map_size.y * PX, false, Image.FORMAT_RGBA8)
-	_shown = Image.create(_map_size.x * PX, _map_size.y * PX, false, Image.FORMAT_RGBA8)
-	_explored.resize(_map_size.x * _map_size.y)
-	# Ground: how "dirt-like" each tile picture is, spread over the dark..light range of this map.
-	var warmth := {}
+## How much each ground tile's picture looks like bare dirt, spread over the darkest to the lightest.
+func _measure_ground() -> void:
+	var src := _ground.tile_set.get_source(0) as TileSetAtlasSource
 	var lo := INF
 	var hi := -INF
-	for y in _map_size.y:
-		for x in _map_size.x:
-			var key := _tile_key(Vector2i(x, y))
-			if not warmth.has(key):
-				warmth[key] = _tile_warmth(key)
-				lo = minf(lo, warmth[key])
-				hi = maxf(hi, warmth[key])
-	for y in _map_size.y:
-		for x in _map_size.x:
-			var t := inverse_lerp(lo, hi, warmth[_tile_key(Vector2i(x, y))]) if hi > lo else 0.0
-			_fill_tile(_base, Vector2i(x, y), (_colors()[0] as Color).lerp(_colors()[1], smoothstep(0.25, 0.75, t)))
-	# Ponds over it (group world_water: tiles say how much of them is water).
+	for i in src.get_tiles_count():
+		var at := src.get_tile_id(i)
+		_warmth[at] = _tile_warmth(Vector3i(0, at.x, at.y))
+		lo = minf(lo, _warmth[at])
+		hi = maxf(hi, _warmth[at])
+	for at: Vector2i in _warmth:
+		_warmth[at] = smoothstep(0.25, 0.75, inverse_lerp(lo, hi, _warmth[at])) if hi > lo else 0.0
+
+
+## Draws a square of the land: ground, water, what stands on it, then as much of it as he knows.
+func _make_page(page: Vector2i) -> void:
+	var base := Image.create(PAGE * PX, PAGE * PX, false, Image.FORMAT_RGBA8)
+	var from := page * PAGE
+	var wilds := Wilds.of(get_tree())
 	var water := get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
-	if water:
-		for cell in water.get_used_cells():
-			var data := water.get_cell_tile_data(cell)
+	for y in PAGE:
+		for x in PAGE:
+			var cell := from + Vector2i(x, y)
+			var picture := wilds.atlas(cell) if wilds else _ground.get_cell_atlas_coords(cell)
+			if picture.x < 0:
+				continue
+			var color := (_colors()[0] as Color).lerp(_colors()[1], float(_warmth.get(picture, 0.0)))
+			var data := water.get_cell_tile_data(cell) if water else null
 			var share := float(data.get_custom_data("water")) if data else 0.0
 			if share >= 0.5:
-				_fill_tile(_base, cell, _water_color(cell) if share >= 0.75 else _water_color(cell).lerp(WATER_EDGE, 0.5))
-	_floor = _base.duplicate() as Image
+				color = _water_color(cell) if share >= 0.75 else _water_color(cell).lerp(WATER_EDGE, 0.5)
+			base.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), color)
 	# Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
-	for node in _solid_objects(Rect2i(Vector2i.ZERO, _map_size)):
-		_paint_solid(node)
-	_texture = ImageTexture.create_from_image(_shown)
+	for thing: Array in _solids(Rect2i(from, Vector2i(PAGE, PAGE)).grow(3)):
+		var foot := Vector2((thing[0] / TILE).floor()) - Vector2(from)
+		if thing[1]:
+			_disc(base, foot + Vector2(0.5, -1.5), 1.9, _colors()[3])
+		if Rect2(0, 0, PAGE, PAGE).has_point(foot):
+			base.fill_rect(Rect2i(Vector2i(foot) * PX, Vector2i(PX, PX)), _colors()[2])
+	var shown := base.duplicate() as Image
+	var seen: PackedByteArray = _explored[page]
+	for y in PAGE:
+		for x in PAGE:
+			_show_tile(base, shown, x, y, seen[y * PAGE + x])
+	_pages[page] = {"base": base, "shown": shown, "texture": ImageTexture.create_from_image(shown)}
+
+
+static func _show_tile(base: Image, shown: Image, x: int, y: int, seen: int) -> void:
+	var col := base.get_pixel(x * PX, y * PX)
+	if seen == 255:
+		shown.blit_rect(base, Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), Vector2i(x, y) * PX)
+		return
+	col.a = seen / 255.0
+	shown.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), col)
+
+
+## What stands in an area: [its foot, is it a tree]. In the wilds by what grows there (it may not be up).
+func _solids(area: Rect2i) -> Array:
+	var out: Array = []
+	for node in _solid_objects(area):
+		if WildsGen.CORE.has_point(Vector2i((node.global_position / TILE).floor())) or Wilds.of(get_tree()) == null:
+			out.append([node.global_position, node.has_node("Canopy") and not node.has_meta(&"map_icon")])
+	var wilds := Wilds.of(get_tree())
+	if wilds == null or WildsGen.CORE.encloses(area):
+		return out
+	var gone := {}
+	var harvesting := get_tree().get_first_node_in_group(&"harvesting") as Harvesting
+	if harvesting:
+		for at in harvesting._broken:
+			gone[Vector2i(at.round())] = true
+	for y in range(floori(float(area.position.y) / PAGE), floori(float(area.end.y - 1) / PAGE) + 1):
+		for x in range(floori(float(area.position.x) / PAGE), floori(float(area.end.x - 1) / PAGE) + 1):
+			if not Wilds._has_wild(Vector2i(x, y)):
+				continue
+			for p: Array in wilds.data(Vector2i(x, y))["props"]:
+				if area.has_point(Vector2i(((p[1] as Vector2) / TILE).floor())) and not gone.has(Vector2i((p[1] as Vector2).round())) \
+						and (wilds.gen._feet[p[0]] as Vector2).x > 0.0:
+					out.append([p[1], WildsGen.TREES.has(p[0])])
+	return out
 
 
 ## Standing solid things (trees, rocks, stumps, camp pieces) whose tile is inside `area`.
@@ -245,48 +297,22 @@ func _solid_objects(area: Rect2i) -> Array[Node2D]:
 	return out
 
 
-func _paint_solid(node: Node2D) -> void:
-	var base := Vector2((node.global_position / TILE).floor())
-	if node.has_node("Canopy") and not node.has_meta(&"map_icon"):
-		_disc(base + Vector2(0.5, -1.5), 1.9, _colors()[3])
-	_fill_tile(_base, Vector2i(base), _colors()[2])
-
-
-## Repaints the map around `world` (a tree was felled or a rock broken there): ground first, then
-## whatever still stands nearby (and the stump it left), then the explored picture.
+## The land around `world` has changed (a tree was felled, a rock broken there): drawn anew.
 func refresh_around(world: Vector2) -> void:
-	if _base == null or _floor == null:
-		return
 	var cell := Vector2i((world / TILE).floor())
-	var area := Rect2i(cell - Vector2i(3, 4), Vector2i(7, 7)).intersection(Rect2i(Vector2i.ZERO, _map_size))
-	_base.blit_rect(_floor, Rect2i(area.position * PX, area.size * PX), area.position * PX)
-	for node in _solid_objects(area.grow(3)):
-		_paint_solid(node)
-	for y in range(area.position.y, area.end.y):
-		for x in range(area.position.x, area.end.x):
-			var a := _explored[y * _map_size.x + x]
-			if a <= 0.0:
-				continue
-			var col := _base.get_pixel(x * PX, y * PX)
-			col.a = a
-			_shown.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), col)
-	_texture.update(_shown)
-
-
-func _tile_key(cell: Vector2i) -> Vector3i:
-	var a := _ground.get_cell_atlas_coords(cell)
-	return Vector3i(_ground.get_cell_source_id(cell), a.x, a.y)
+	for corner: Vector2i in [Vector2i(-3, -4), Vector2i(3, -4), Vector2i(-3, 2), Vector2i(3, 2)]:
+		_pages.erase(_page_of(cell + corner))
 
 
 ## A filled circle on the base map (radius in tiles, centre in tiles).
-func _disc(center: Vector2, radius: float, color: Color) -> void:
+func _disc(img: Image, center: Vector2, radius: float, color: Color) -> void:
 	var c := center * PX
 	var r := radius * PX
 	for y in range(floori(c.y - r), ceili(c.y + r) + 1):
 		for x in range(floori(c.x - r), ceili(c.x + r) + 1):
-			if x >= 0 and y >= 0 and x < _base.get_width() and y < _base.get_height() \
+			if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height() \
 					and Vector2(x + 0.5, y + 0.5).distance_to(c) <= r:
-				_base.set_pixel(x, y, color)
+				img.set_pixel(x, y, color)
 
 
 ## How much a ground tile looks like bare dirt (redder and brighter than the mossy grass).
@@ -307,35 +333,36 @@ func _tile_warmth(key: Vector3i) -> float:
 	return reds / n * 2.0 + sum / n
 
 
-func _fill_tile(img: Image, cell: Vector2i, color: Color) -> void:
-	if cell.x < 0 or cell.y < 0 or cell.x >= _map_size.x or cell.y >= _map_size.y:
-		return
-	img.fill_rect(Rect2i(cell * PX, Vector2i(PX, PX)), color)
-
-
 ## Uncovers the ground within `radius` tiles (soft edge).
 func _reveal(center: Vector2, radius: float) -> void:
 	var r := ceili(radius)
-	var changed := false
+	var all := land()
+	var changed := {}
 	for y in range(int(center.y) - r, int(center.y) + r + 1):
 		for x in range(int(center.x) - r, int(center.x) + r + 1):
-			if x < 0 or y < 0 or x >= _map_size.x or y >= _map_size.y:
+			var cell := Vector2i(x, y)
+			var a := roundi(clampf((radius - Vector2(cell).distance_to(center)) / 2.0, 0.0, 1.0) * 255.0)
+			if a <= 0 or not all.has_point(cell):
 				continue
-			var a := clampf((radius - Vector2(x, y).distance_to(center)) / 2.0, 0.0, 1.0)
-			var i := y * _map_size.x + x
-			if a <= _explored[i]:
+			var page := _page_of(cell)
+			if not _explored.has(page):
+				var blank := PackedByteArray()
+				blank.resize(PAGE * PAGE)
+				_explored[page] = blank
+			var at := cell - page * PAGE
+			var i := at.y * PAGE + at.x
+			if a <= int(_explored[page][i]):
 				continue
-			_explored[i] = a
-			var col := _base.get_pixel(x * PX, y * PX)
-			col.a = a
-			_shown.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), col)
-			changed = true
-	if changed:
-		_texture.update(_shown)
+			_explored[page][i] = a # (a cast here would write to a copy)
+			if _pages.has(page):
+				_show_tile(_pages[page]["base"], _pages[page]["shown"], at.x, at.y, a)
+				changed[page] = true
+	for page: Vector2i in changed:
+		(_pages[page]["texture"] as ImageTexture).update(_pages[page]["shown"])
 
 
 func _process(_delta: float) -> void:
-	if _player == null or _texture == null:
+	if _player == null or _ground == null:
 		return
 	var cell := _player.current_cell()
 	if cell != _last_cell:
@@ -346,15 +373,17 @@ func _process(_delta: float) -> void:
 
 
 func _update_name() -> void:
-	var at_camp := _fire_pos != Vector2.INF and _player.global_position.distance_to(_fire_pos) < CAMP_RADIUS * TILE
+	var at_camp := TownPlan.TOWN.has_point(_player.current_cell())
 	var pond := pond_near(_player.global_position)
+	var region := WildsGen.region_name(_player.current_cell())
 	if at_camp:
-		_name_label.text = "THE OLD CAMP"
+		var house := TownPlan.building_at(_player.current_cell())
+		_name_label.text = String(TownPlan.BUILDINGS[house]["name"]) if house != &"" else "THE TOWN"
 	elif pond:
 		_name_label.text = String(pond.get_meta(&"pond_name", "POND"))
 	else:
-		_name_label.text = "WHISPERWOOD"
-	_sub_label.text = "WHISPERWOOD" if at_camp or pond else "WILDS"
+		_name_label.text = region
+	_sub_label.text = region if at_camp or pond else "WILDS"
 
 
 ## The name of the place he is at.
@@ -378,15 +407,22 @@ func to_view(world: Vector2) -> Vector2:
 
 
 func _draw() -> void:
-	if _player == null or _texture == null:
+	if _player == null or _ground == null:
 		return
 	draw_rect(Rect2(Vector2.ZERO, VIEW), BACKDROP)
 	var origin := (_player.global_position / TILE * PX - VIEW / 2.0).round()
-	draw_texture_rect_region(_texture, Rect2(Vector2.ZERO, VIEW), Rect2(origin, VIEW))
+	var side := float(PAGE * PX)
+	for y in range(floori(origin.y / side), floori((origin.y + VIEW.y) / side) + 1):
+		for x in range(floori(origin.x / side), floori((origin.x + VIEW.x) / side) + 1):
+			var picture := page_texture(Vector2i(x, y))
+			if picture:
+				var at := Vector2(x, y) * side - origin
+				var part := Rect2(at, Vector2(side, side)).intersection(Rect2(Vector2.ZERO, VIEW))
+				draw_texture_rect_region(picture, part, Rect2(part.position - at, part.size))
 	if _farm:
 		for cell: Vector2i in _farm.plots:
 			var p := to_view(Vector2(cell * TILE)).round()
-			if Rect2(Vector2.ZERO, VIEW).has_point(p) and _explored[cell.y * _map_size.x + cell.x] > 0.5:
+			if Rect2(Vector2.ZERO, VIEW).has_point(p) and is_explored(cell):
 				draw_rect(Rect2(p, Vector2(PX, PX)), PLOT_WET if _farm.is_watered(cell) else PLOT)
 	var home := get_tree().get_first_node_in_group(&"home") as Home
 	if home:
@@ -404,8 +440,7 @@ func _draw() -> void:
 	for node in get_tree().get_nodes_in_group(&"map_icon"):
 		var world := (node as Node2D).global_position
 		var cell := Vector2i((world / TILE).floor())
-		if cell.x < 0 or cell.y < 0 or cell.x >= _map_size.x or cell.y >= _map_size.y \
-				or _explored[cell.y * _map_size.x + cell.x] < 0.5:
+		if not is_explored(cell):
 			continue
 		draw_map_icon(self, String(node.get_meta(&"map_icon", "")), to_view(world).round())
 	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
@@ -486,28 +521,20 @@ static func draw_player_arrow(ci: CanvasItem, at: Vector2, dir: Vector2, color: 
 # ---------------------------------------------------------------- saving (SaveGame)
 
 
-## Which tiles have been explored (a byte a tile, packed).
+## How much he knows of each square of the land (a byte a tile, packed).
 func save_state() -> Dictionary:
-	var bytes := PackedByteArray()
-	bytes.resize(_explored.size())
-	for i in _explored.size():
-		bytes[i] = roundi(_explored[i] * 255.0)
-	return {"size": bytes.size(), "explored": bytes.compress(FileAccess.COMPRESSION_DEFLATE)}
+	var out := {}
+	for page: Vector2i in _explored:
+		out[page] = (_explored[page] as PackedByteArray).compress(FileAccess.COMPRESSION_DEFLATE)
+	return {"pages": out}
 
 
 func load_state(state: Dictionary) -> void:
-	if _base == null or int(state.get("size", 0)) != _explored.size():
-		return
-	var bytes := (state["explored"] as PackedByteArray).decompress(_explored.size(), FileAccess.COMPRESSION_DEFLATE)
-	if bytes.size() != _explored.size():
-		return
-	_shown.fill(Color.TRANSPARENT)
-	for i in bytes.size():
-		_explored[i] = bytes[i] / 255.0
-		if bytes[i] > 0:
-			var cell := Vector2i(i % _map_size.x, i / _map_size.x) * PX
-			var col := _base.get_pixelv(cell)
-			col.a = _explored[i]
-			_shown.fill_rect(Rect2i(cell, Vector2i(PX, PX)), col)
-	_texture.update(_shown)
+	_explored.clear()
+	_pages.clear()
+	var saved: Dictionary = state.get("pages", {})
+	for page: Vector2i in saved:
+		var bytes := (saved[page] as PackedByteArray).decompress(PAGE * PAGE, FileAccess.COMPRESSION_DEFLATE)
+		if bytes.size() == PAGE * PAGE:
+			_explored[page] = bytes
 	_last_cell = Vector2i(-9999, -9999)

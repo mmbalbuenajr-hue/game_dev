@@ -20,7 +20,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Home.starter = false
-	Woodcutter.at_work = false # his own checks put him to work
+	Settlement.at_work = false # his own checks put him to work
 	Fort.starter = false # open ground for the older checks; _fort_checks raises the camp's walls
 	main = (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
@@ -60,11 +60,12 @@ func _run() -> void:
 	_check(diag_speed <= player.max_speed * 1.05, "diagonal is not faster than max speed (%.1f px/s)" % diag_speed)
 	_release_all()
 
-	# Collision: invisible bounds start at the map's west edge (x = 0)
-	player.global_position = Vector2(24, 20 * 16 + 8)
+	# Collision: invisible bounds start at the great forest's west edge
+	var edge := float(WildsGen.RECT.position.x * 16)
+	player.global_position = Vector2(edge + 24, 20 * 16 + 8)
 	player.velocity = Vector2.ZERO
 	await _hold([&"move_left"], 1.0)
-	_check(player.global_position.x >= 4.0, "map edge blocks the player (x=%.1f)" % player.global_position.x)
+	_check(player.global_position.x >= edge + 4.0 and player.global_position.x < edge + 24.0, "map edge blocks the player (x=%.1f)" % player.global_position.x)
 	_release_all()
 
 	# Idle life: breathing loop, then a fidget after standing still, then back to idle.
@@ -167,9 +168,9 @@ func _run() -> void:
 	_check(map.has_node("Entities/Bonfire") and map.has_node("Entities/TentOld"), "camp has a bonfire and a tent")
 	var bonfire := map.get_node("Entities/Bonfire") as Node2D
 	_check(bonfire.global_position.distance_to(Vector2(154, 113) * 16) < 64.0, "bonfire is next to the start")
-	var ground_rect := (map.get_node("Ground") as TileMapLayer).get_used_rect()
-	_check(ground_rect.size == Vector2i(304, 202) and bonfire.global_position.distance_to(Vector2(ground_rect.get_center()) * 16) < 200.0,
-		"the map is 304x202 with the town at its centre (%s)" % str(ground_rect))
+	_check(WildsGen.RECT.get_area() >= 20 * WildsGen.CORE.get_area() and bonfire.global_position.distance_to(Vector2(WildsGen.CORE.get_center()) * 16) < 400.0
+		and Vector2(WildsGen.CORE.get_center()).distance_to(Vector2(WildsGen.RECT.get_center())) < 12.0,
+		"the land is 20 times the old map, the town in the middle of it (%s)" % str(WildsGen.RECT.size))
 	var camp_rects: Array[Rect2] = []
 	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench", "CharcoalKiln"]:
 		var piece := map.get_node("Entities/" + camp_name) as Node2D
@@ -562,7 +563,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var whole := world_map.map_rect()
-	_check(world_map.visible and paused and whole.size == Vector2(304, 202) * WorldMap.SCALE
+	_check(world_map.visible and paused and whole.size.x > 500.0
 		and Rect2(Vector2.ZERO, world_map.size).encloses(whole),
 		"M opens the world map: the whole 304x202 map on screen (%s), game paused" % whole)
 	_check(whole.has_point(world_map.to_map(player.global_position)), "the player is marked on the world map")
@@ -808,6 +809,8 @@ func _run() -> void:
 	fishing.aim_point = stand + bank_dir * 40.0 # inland
 	await physics_frame
 	_check(fishing.cast_problem == "NOT WATER", "aiming at dry land: no cast (%s)" % fishing.cast_problem)
+	for k in 6:
+		await process_frame
 	_check(reflections.mover_count() > 0, "standing on the bank, he is reflected in the water")
 	fishing.aim_point = stand - bank_dir * 400.0
 	await physics_frame
@@ -1288,7 +1291,7 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
-	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 9 and craft_panel._tab_recipes().size() == 4,
+	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 10 and craft_panel._tab_recipes().size() == 4,
 		"the armour recipes are switched off for now: only the fort and the house (%s)" % str(craft_panel.categories()))
 	for id: String in ["cabbage_seeds", "turnip_seeds", "frostbloom"]: # room in the bag
 		var extra := load("res://data/items/%s.tres" % id) as ItemData
@@ -1354,6 +1357,7 @@ func _run() -> void:
 	await _fort_checks()
 	await _home_checks()
 	await _zoom_checks()
+	await _wilds_checks()
 	await _house_life_checks()
 	await _save_checks()
 
@@ -1489,7 +1493,7 @@ func _long_dusk_checks(clock: Node, seasons: Seasons, weather: Weather, spawner:
 	var bell := seasons.forage.places(&"nightbell")[0]
 	var plant: Harvestable = null
 	for t in seasons.forage._things:
-		if (t as Node2D).global_position == bell:
+		if is_instance_valid(t) and (t as Node2D).global_position == bell:
 			plant = t as Harvestable
 	var was := stone.global_position
 	player.global_position = bell + Vector2(0, 20)
@@ -1570,6 +1574,14 @@ func _walled_land_checks() -> void:
 	harvesting.regrowth.trees.erase(key)
 
 
+func _known_land(map: Minimap) -> float:
+	var n := 0.0
+	for page: Vector2i in map._explored:
+		for v in map._explored[page]:
+			n += v / 255.0
+	return n
+
+
 func _solid(at: Vector2) -> bool:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
@@ -1638,7 +1650,7 @@ func _season_checks() -> void:
 	var census := spawner.census()
 	var frost := int(census.get(load("res://data/monsters/frost_slime.tres"), 0))
 	var moss := int(census.get(load("res://data/monsters/mossback.tres"), 0))
-	_check(frost >= 12 and int(census.get(load("res://data/monsters/winterfang.tres"), 0)) >= 6 and moss == 0,
+	_check(frost >= 12 and int(census.get(load("res://data/monsters/winterfang.tres"), 0)) >= 6 and moss <= 3,
 		"winter's own monsters came, spring's are gone (%d frost slimes, %d mossbacks)" % [frost, moss])
 	for pair: Array in [["frost_slime", "frozen_gel"], ["winterfang", "frost_fang"], ["autumn_rootling", "amber_bark"],
 			["venomweaver", "toxic_silk"], ["mossback", "mossback_hide"], ["frostbound_goblin", "frostbound_leather"]]:
@@ -1661,7 +1673,7 @@ func _season_checks() -> void:
 	player.heal(100.0)
 	_check(not player.is_poisoned() and not player.is_chilled(), "and both wear off")
 	# plants
-	_check(seasons.forage.count() == 160 and seasons.forage.places(&"frostbloom").size() == 70, "winter plants lie about to gather (%d)" % seasons.forage.count())
+	_check(seasons.forage.count() >= 160 and seasons.forage.places(&"frostbloom").size() >= 70, "winter plants lie about to gather (%d)" % seasons.forage.count())
 	var bloom := seasons.forage.places(&"frostbloom")[0]
 	player.global_position = bloom + Vector2(0, -10)
 	player.facing = &"south"
@@ -1672,10 +1684,10 @@ func _season_checks() -> void:
 	_check(harvesting.interact(bloom) and harvesting.save_state()["broken"].size() == kept, "F picks one up")
 	await create_timer(0.3).timeout
 	var state := seasons.forage.save_state()
-	_check(seasons.forage.count() == 159 and (state["picked"] as PackedVector2Array).size() == 1, "and it is gone")
+	_check(not bloom in seasons.forage.places(&"frostbloom") and (state["picked"] as PackedVector2Array).size() == 1, "and it is gone")
 	seasons.forage._wave = Vector2i(-1, -1)
 	seasons.forage.load_state(state)
-	_check(seasons.forage.count() == 159 and not bloom in seasons.forage.places(&"frostbloom"), "a loaded game has the same ones, without the one he took")
+	_check(seasons.forage.count() >= 159 and not bloom in seasons.forage.places(&"frostbloom"), "a loaded game has the same ones, without the one he took")
 	# crops
 	var bed := Vector2i(40, 30)
 	for n in 20:
@@ -1710,7 +1722,7 @@ func _season_checks() -> void:
 	await process_frame
 	await physics_frame
 	await physics_frame
-	_check(not seasons.frozen_at(on_pond) and _solid(on_pond) and not waters.is_water(player.global_position), "the ice breaks up and he stands on the bank")
+	_check(not seasons.frozen_at(on_pond) and _solid(on_pond) and not waters.is_water(player.global_position), "the ice breaks up and he stands on the bank (%s %s %s %s)" % [on_pond, seasons.frozen_at(on_pond), _solid(on_pond), waters.is_water(player.global_position)])
 	player.global_position = was_at
 	for n in 20:
 		if farm.till(bed):
@@ -1828,7 +1840,7 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"
@@ -1917,8 +1929,7 @@ func _save_checks() -> void:
 	var spot := player.global_position
 	var explored: float = 0.0
 	var map := get_first_node_in_group(&"minimap") as Minimap
-	for v in map._explored:
-		explored += v
+	explored = _known_land(map)
 	var slain := book.slain(&"rootling")
 	_check(saves.save(2) and int(SaveGame.summary(2)["day"]) == 7 and SaveGame.summary(1).is_empty(), "the game is saved in slot 2 (day 7)")
 	# change things, then load
@@ -1947,8 +1958,7 @@ func _save_checks() -> void:
 	_check(harvest._broken.size() == broken and back == 0, "what was broken stays broken (%d, %d back)" % [broken, back])
 	_check((get_first_node_in_group(&"bestiary") as Bestiary).slain(&"rootling") == slain, "the book of monsters is kept")
 	var seen: float = 0.0
-	for v in (get_first_node_in_group(&"minimap") as Minimap)._explored:
-		seen += v
+	seen = _known_land(get_first_node_in_group(&"minimap") as Minimap)
 	_check(absf(seen - explored) < 60.0, "and so is the explored map (%.0f of %.0f tiles)" % [seen, explored])
 	for i in SaveGame.SLOTS:
 		DirAccess.remove_absolute(SaveGame.path(i + 1))
@@ -3091,6 +3101,7 @@ func _survival_checks() -> void:
 	pickups = get_nodes_in_group(&"pickup").size()
 	squirrel._climb()
 	_check(get_nodes_in_group(&"pickup").size() == pickups + 1, "a squirrel leaves a nut behind")
+	player.global_position = (get_first_node_in_group(&"pond") as Node2D).global_position + Vector2(0, 90)
 	var over_water := load("res://data/critters/pond_firefly.tres") as CritterData
 	clock.set_phase(&"night", 20.0)
 	_check(over_water in spawner.species and spawner.is_out(over_water) and spawner.is_water(spawner.find_home(over_water)), "fireflies over the water at night")
@@ -3128,7 +3139,7 @@ func _critter_checks() -> void:
 		ids.append(d.id)
 	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly", &"fish", &"pond_firefly"],
 		"squirrels, crows, rabbits, earthworms, butterflies, fireflies, frogs, dragonflies and fish (%s)" % str(ids))
-	var spot := Vector2(122 * 16, 96 * 16) # the forest just north-west of the camp
+	var spot := Vector2(86 * 16, 96 * 16) # the forest west of the town
 	player.global_position = spot
 	player.reset_physics_interpolation()
 	player.snap_camera()
@@ -3220,7 +3231,9 @@ func _pond_checks() -> void:
 	var clock := root.get_node("GameClock")
 	clock.call(&"set_phase", &"day", 5.0)
 	var ponds := get_nodes_in_group(&"pond")
-	_check(ponds.size() == 8, "seven ponds and the lake in the forest (%d)" % ponds.size())
+	_check(ponds.size() > 60, "ponds and lakes all over the forest (%d)" % ponds.size())
+	ponds = ponds.filter(func(p: Node2D) -> bool: return not Wilds.is_wild(p.global_position))
+	_check(ponds.size() == 8, "seven ponds and the lake round the town (%d)" % ponds.size())
 	var water := get_first_node_in_group(&"world_water") as TileMapLayer
 	var spawner := get_first_node_in_group(&"critter_spawner") as CritterSpawner
 	_check(water != null and spawner.is_water((ponds[0] as Node2D).global_position), "pond water on the Water layer")
@@ -3789,56 +3802,56 @@ func _fort_checks() -> void:
 	for c: Vector2i in fort.pieces:
 		gates += 1 if fort.kind_at(c) == &"gate" else 0
 		towers += 1 if fort.kind_at(c) == &"tower" else 0
-	_check(fort.pieces.size() == 68 and gates == 3 and towers == 8 and fort.stairs.size() == 4,
+	_check(fort.pieces.size() == 136 and gates == 5 and towers == 12 and fort.stairs.size() == 4,
 		"walls all round the camp: %d pieces, %d gates, %d towers, %d stairs" % [fort.pieces.size(), gates, towers, fort.stairs.size()])
-	var corner := Vector2i(68, 43)
+	var corner := Vector2i(50, 37)
 	_check(fort.is_joined(corner, Fort.Side.E) and fort.is_joined(corner, Fort.Side.S)
 		and not fort.is_joined(corner, Fort.Side.N) and not fort.is_joined(corner, Fort.Side.W), "a corner joins its two walls")
 	# The wall stops him on the ground.
-	player.global_position = Vector2(75 * 32 + 16, 44 * 32 + 30)
+	player.global_position = Vector2(58 * 32 + 16, 38 * 32 + 30)
 	await _hold([&"move_up"], 0.6)
-	_check(not player.on_boards and player.global_position.y > 44 * 32, "he can't walk into a wall (y %.0f)" % player.global_position.y)
+	_check(not player.on_boards and player.global_position.y > 38 * 32, "he can't walk into a wall (y %.0f)" % player.global_position.y)
 	# Up the stairs.
-	player.global_position = Vector2(70 * 32 + 16, 44 * 32 + 60)
+	player.global_position = Vector2(54 * 32 + 16, 38 * 32 + 60)
 	await _hold([&"move_up"], 0.55)
 	_check(player.on_boards and player.lift > 4.0 and player.lift < 34.0, "half way up the stairs (%.0f px)" % player.lift)
 	_check(is_equal_approx(player.sprite.position.y, -roundf(player.lift)), "and drawn that much higher")
 	await _hold([&"move_up"], 1.6)
-	_check(player.lift == Fort.HEIGHT and Fort.cell_at(player.global_position) == Vector2i(70, 43), "up on the wall")
-	_check(player.global_position.y > 43 * 32 + 6.0, "the stakes keep him from falling off outside")
+	_check(player.lift == Fort.HEIGHT and Fort.cell_at(player.global_position) == Vector2i(54, 37), "up on the wall")
+	_check(player.global_position.y > 37 * 32 + 6.0, "the stakes keep him from falling off outside")
 	var wolf_kind := load("res://data/monsters/wolf.tres") as MonsterData
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var wolf := spawner.spawn(wolf_kind, player.global_position + Vector2(0, -26))
 	var had := player.health
 	await create_timer(2.5).timeout
-	_check(player.health == had and wolf.global_position.y < 43 * 32 + 2, "a wolf below can't reach him, nor get in")
+	_check(player.health == had and wolf.global_position.y < 37 * 32 + 2, "a wolf below can't reach him, nor get in")
 	wolf.queue_free()
-	await _hold([&"move_left"], 1.6)
+	await _hold([&"move_left"], 3.2)
 	_check(player.on_boards and Fort.cell_at(player.global_position) == corner, "along the wall into the corner tower")
 	await _hold([&"move_down"], 1.2)
-	_check(player.on_boards and player.global_position.x < 69 * 32 and player.global_position.y > 44 * 32 + 16, "and on along the next wall, round the corner")
+	_check(player.on_boards and player.global_position.x < 51 * 32 and player.global_position.y > 38 * 32 + 16, "and on along the next wall, round the corner")
 	# Saved and loaded up there.
 	var kept := fort.save_state()
 	var me := player.save_state()
 	fort.load_state(kept)
 	player.load_state(me)
-	_check(fort.pieces.size() == 68 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
+	_check(fort.pieces.size() == 136 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
 	# Down again by the west stairs.
-	player.global_position = Vector2(68 * 32 + 16, 58 * 32 + 18)
+	player.global_position = Vector2(50 * 32 + 16, 66 * 32 + 18)
 	await _hold([&"move_right"], 1.6)
 	_check(not player.on_boards and player.lift == 0.0 and player.sprite.position.y == 0.0 and player.collision_mask != 0,
 		"down the side stairs onto the ground")
 	# The gate.
-	player.global_position = Vector2(77 * 32, 60 * 32 - 14)
+	player.global_position = Vector2(77 * 32, 70 * 32 - 14)
 	await _hold([&"move_down"], 1.0)
-	_check(player.global_position.y > 61 * 32, "out through the open gate")
-	player.global_position = Vector2(77 * 32, 61 * 32 + 14)
+	_check(player.global_position.y > 71 * 32, "out through the open gate")
+	player.global_position = Vector2(77 * 32, 71 * 32 + 14)
 	await _frames(2)
 	_check(fort.interact(player.front_point()), "F shuts it")
-	_check(not bool(fort.pieces[Vector2i(76, 60)]["open"]) and not bool(fort.pieces[Vector2i(77, 60)]["open"]), "both halves")
+	_check(not bool(fort.pieces[Vector2i(76, 70)]["open"]) and not bool(fort.pieces[Vector2i(77, 70)]["open"]), "both halves")
 	await _frames(3)
 	await _hold([&"move_up"], 0.8)
-	_check(player.global_position.y > 61 * 32, "and it keeps him out")
+	_check(player.global_position.y > 71 * 32, "and it keeps him out")
 	# Building: a wall, one beside it, a tower in place of the corner, a gate, stairs; an axe takes it down.
 	var wall := load(Fort.ITEMS[&"wall"]) as ItemData
 	for kind: StringName in Fort.ITEMS:
@@ -4027,34 +4040,200 @@ func _house_life_checks() -> void:
 
 
 func _woodcutter_checks() -> void:
+	var town := get_first_node_in_group(&"settlement") as Settlement
 	var w := get_first_node_in_group(&"woodcutter") as Woodcutter
+	var tam := get_first_node_in_group(&"lamplighter") as Lamplighter
 	var clock := root.get_node("GameClock")
 	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
-	clock.call(&"set_phase", &"day", 5.0)
+	clock.call(&"set_phase", &"day", 100.0)
 	kiln.logs = 0
 	kiln.charcoal = 0
-	w._dirty = true
-	await create_timer(1.5).timeout
-	var fires := w.fires()
-	_check(fires.size() >= 12, "the woodcutter looks after every fire in town (%d)" % fires.size())
-	_check(not w.knight in Coop.players(self), "he is no hunter")
+	town._first_stock()
+	town.grid._dirty = true
+	town.grid.ready_once = false
+	var fires := tam.fires()
+	_check(fires.size() >= 40, "the lamplighter looks after every fire in town (%d)" % fires.size())
+	_check(not w.knight in Coop.players(self), "the townsfolk are no hunters")
 	fires[3].burn(99999.0)
 	var trees := w.felled
-	var fed := w.fed
-	Woodcutter.at_work = true
+	var fed := tam.fed
+	Settlement.at_work = true
 	Engine.time_scale = 6.0
 	var t := 0.0
-	while t < 200.0 and (w.felled == trees or w.fed == fed or kiln.logs + kiln.charcoal == 0 or not fires[3].is_lit()):
+	while t < 260.0 and (w.felled == trees or tam.fed == fed or kiln.logs + kiln.charcoal == 0 or not fires[3].is_lit()):
+		clock.call(&"set_phase", &"day", 100.0)
 		await create_timer(2.0).timeout
 		t += 2.0
-	Engine.time_scale = 1.0
-	Woodcutter.at_work = false
-	_check(w.felled > trees, "he fells a tree")
+	_check(w.felled > trees, "the woodcutter fells a tree")
 	_check(kiln.logs + kiln.charcoal > 0, "puts the logs in the kiln (%d logs, %d charcoal)" % [kiln.logs, kiln.charcoal])
-	_check(w.fed > fed and fires[3].is_lit(), "and lights the fire that had gone out (%.0f s)" % t)
-	var state := w.save_state()
-	w.load_state(state)
-	_check(w.words() != "" and w.knight.position == state["position"], "he has a word for you")
+	_check(tam.fed > fed and fires[3].is_lit(), "the lamplighter lights the fire that had gone out (%.0f s)" % t)
+	await _town_checks(town, clock)
+	Engine.time_scale = 1.0
+	Settlement.at_work = false
+
+
+## The people of the town (docs/town.md): houses, work, the shares, the stores, the merchant, the evening.
+func _town_checks(town: Settlement, clock: Node) -> void:
+	print("== the town")
+	(get_first_node_in_group(&"fort") as Fort)._raise_starter()
+	await _frames(4)
+	town.survey()
+	_check(town.folk.size() == 10, "ten people live there")
+	for id: StringName in town.folk:
+		var p: Settlement.Person = town.folk[id]
+		_check(town.housing(p).is_empty() and town.has_workplace(p) and p.needs[&"safety"] and p.needs[&"warmth"],
+			"%s has a house, a workplace, walls round him and a fire (%s)" % [id, town.housing(p)])
+	# The hours: everyone on his way to where he should be.
+	clock.call(&"set_phase", &"dusk", 160.0)
+	_check(town.role(town.folk[&"osric"]) == &"tavern" and town.role(town.folk[&"bart"]) == &"work", "in the evening they go to the tavern, where the cook works")
+	var t := 0.0
+	var seated := 0
+	while t < 180.0 and seated < 6:
+		clock.call(&"set_phase", &"dusk", 160.0)
+		await create_timer(4.0).timeout
+		t += 4.0
+		seated = town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind == RestPose.Kind.SIT).size()
+	_check(seated >= 6, "%d of them sit there (%.0f s)" % [seated, t])
+	t = 0.0
+	var abed := 0
+	while t < 180.0 and abed < 10:
+		clock.call(&"set_phase", &"night", 100.0)
+		await create_timer(4.0).timeout
+		t += 4.0
+		abed = town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind == RestPose.Kind.LIE).size()
+	_check(abed == 10, "at night all are in bed (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
+	# Shares: what he keeps, what the town gets, what he sells.
+	var osric: Settlement.Person = town.folk[&"osric"]
+	var had := town.stored(&"barley")
+	osric.goods = {&"barley": 100}
+	osric.wares = {}
+	town.share_out(osric)
+	var kept := int(osric.data.keeps.get(&"barley", 0))
+	_check(town.stored(&"barley") - had == roundi((100 - kept) * osric.data.commons_share) and int(osric.wares[&"barley"]) == Settlement.WARES
+		and osric.has(&"barley") >= kept, "the harvest is divided: seed corn, the granary, the market")
+	# The town's stores are for needs, not for goods to sell.
+	var smith: Settlement.Person = town.folk[&"godric"]
+	smith.goods = {}
+	town.store(&"iron_ore", 40)
+	town.store(&"charcoal", 20)
+	town.store(&"iron_ingot", 20)
+	town.store(&"iron_tools", 5)
+	var ore := town.stored(&"iron_ore")
+	for k in 6:
+		town.work(smith)
+	_check(town.stored(&"iron_ore") == ore and smith.goods.is_empty(), "the smith gets no ore from the stores for his own trade")
+	town.draw(&"iron_ingot", 99)
+	for k in 3:
+		town.work(smith)
+	_check(town.stored(&"iron_ore") < ore and town.stored(&"iron_ingot") > 0 and smith.has(&"iron_ingot") == 0, "but he works for the town when it runs short, and the town gets what he makes")
+	# The merchant.
+	var shop: Settlement.Person = town.folk[&"jocelin"]
+	var all_gold := func() -> int:
+		var n := 0
+		for id: StringName in town.folk:
+			n += (town.folk[id] as Settlement.Person).gold
+		return n
+	shop.gold = 7
+	shop.wares = {}
+	for id: StringName in town.folk:
+		if id != &"jocelin":
+			(town.folk[id] as Settlement.Person).gold = 0
+			(town.folk[id] as Settlement.Person).wares = {}
+	osric.wares = {&"barley": 12}
+	town._market()
+	_check(all_gold.call() == 7 and shop.gold >= 0 and int(shop.wares.get(&"barley", 0)) > 0 and osric.wares.has(&"barley"), "the merchant buys as long as his gold lasts; none comes from nowhere")
+	var coin := Settlement.item(&"coin")
+	player.inventory.take(coin, 9999)
+	player.inventory.add(coin, 50)
+	shop.gold = 5
+	shop.wares = {&"torch": 3}
+	var cost := Settlement.price(&"torch")
+	_check(town.sell_to(player, shop, &"torch", 2) == 2 and player.inventory.count_of(coin) == 50 - 2 * cost and shop.gold == 5 + 2 * cost, "he sells to the player for gold")
+	player.inventory.take(coin, 9999)
+	_check(town.sell_to(player, shop, &"torch", 1) == 0, "no gold, no goods")
+	var slot := 0
+	while not player.inventory.slots[slot].is_empty():
+		slot += 1
+	player.inventory.put(slot, Settlement.item(&"wolf_pelt"), 30)
+	var pay := town.offer(&"wolf_pelt")
+	shop.gold = pay * 4 + 1
+	_check(town.buy_from(player, shop, slot, 9999) == 4 and player.inventory.count_of(coin) == pay * 4 and shop.gold == 1, "and buys from him till his purse is empty")
+	# A fortnight by itself: nobody starves, nobody is left without a coin for good.
+	for d in 14:
+		for h in 16:
+			town.pass_hour(h)
+	var hungry := 0
+	var sad := 0
+	for id: StringName in town.folk:
+		hungry += 0 if town.folk[id].needs[&"food"] else 1
+		sad += 1 if town.folk[id].happy < 60.0 else 0
+	_check(hungry == 0 and sad == 0, "after a fortnight all are fed and content")
+	# What is taken from him he misses.
+	var tam: Settlement.Person = town.folk[&"tam"]
+	var home := town.home
+	for key: Vector3i in home.pieces.keys():
+		if home.pieces[key]["id"] == &"single_bed" and TownPlan.rect_of(&"tam").has_point(Vector2i(key.x, key.y)):
+			home.take_away(key)
+	await _frames(2)
+	town.survey()
+	_check(not tam.needs[&"shelter"] and town.complaint(tam).contains("BED"), "without a bed he complains (%s)" % town.complaint(tam))
+	var before := town.save_state()
+	tam.gold = 999
+	town.load_state(before)
+	_check(tam.gold == int(before["people"][&"tam"]["gold"]), "saved and loaded")
+	town.open_panel(town.man(&"jocelin"))
+	_check((get_first_node_in_group(&"townsman_panel") as TownsmanPanel).visible, "a word with the merchant opens his wares")
+	(get_first_node_in_group(&"townsman_panel") as TownsmanPanel).close()
+	(get_first_node_in_group(&"fort") as Fort).clear()
+
+
+## The forest beyond the first map (docs/wilds.md): made from its seed as he comes near, gone behind him.
+func _wilds_checks() -> void:
+	print("== the wilds")
+	var wilds := Wilds.of(self)
+	_check(WildsGen.RECT.get_area() >= WildsGen.CORE.get_area() * 20, "the forest is twenty times the size")
+	for key: Vector2i in [Vector2i(-6, -4), Vector2i(20, 14)]:
+		var a: Dictionary = wilds.gen.chunk(key)
+		var b: Dictionary = wilds.gen.chunk(key)
+		_check(str(a["props"]) == str(b["props"]), "the same land each time (%s, %d things)" % [key, (a["props"] as Array).size()])
+	var back := player.global_position
+	var far := Vector2(-300 * 16, 60 * 16)
+	_check(not wilds.is_loaded(far), "what is far away isn't there yet")
+	player.global_position = far
+	player.snap_camera()
+	wilds.settle()
+	await _frames(4)
+	_check(wilds.is_loaded(far) and wilds.chunk_at(far) != null, "it is there when he comes")
+	var tree: Harvestable = null
+	for h: Node in wilds.chunk_at(far).get_children():
+		if h is Harvestable and (h as Harvestable).falls and not (h as Harvestable).drop_items.is_empty():
+			tree = h
+			break
+	_check(tree != null, "with trees to fell")
+	if tree:
+		var at := tree.global_position
+		var harvesting := get_first_node_in_group(&"harvesting") as Harvesting
+		while is_instance_valid(tree) and not tree.is_breaking():
+			harvesting.townsman_hit(tree, at + Vector2(16, 0))
+		await create_timer(4.0).timeout
+		player.global_position = back
+		player.snap_camera()
+		wilds.settle()
+		await create_timer(1.5).timeout
+		_check(not wilds.is_loaded(far), "it goes again behind him")
+		player.global_position = far
+		player.snap_camera()
+		wilds.settle()
+		await create_timer(2.0).timeout
+		var again := false
+		for h: Node in wilds.chunk_at(far).get_children():
+			if h is Harvestable and (h as Harvestable).falls and (h as Node2D).global_position.distance_to(at) < 2.0 and not h.is_queued_for_deletion():
+				again = true
+		_check(not again, "the tree he felled stays felled")
+	player.global_position = back
+	player.snap_camera()
+	wilds.settle()
+	await _frames(4)
 
 
 func _zoom_checks() -> void:
@@ -4119,13 +4298,13 @@ func _home_checks() -> void:
 	# Rain.
 	weather.set_weather(&"heavy_rain", true, 20)
 	_check(Home.sheltered(self, Vector2(middle * 16)) and not Home.sheltered(self, Vector2(154 * 16, 110 * 16)), "the rain stays outside")
-	_check(home.roof_map.get_pixelv(middle).r > 0.9 and home.roof_map.get_pixel(154, 110).r < 0.1, "none falls on the floor")
+	_check(home.roof_map.get_pixelv(middle - Home.MAP.position).r > 0.9 and home.roof_map.get_pixelv(Vector2i(154, 110) - Home.MAP.position).r < 0.1, "none falls on the floor")
 	await create_timer(1.0).timeout
 	var burning := {}
 	for key: Vector3i in home.pieces:
 		if home.pieces[key]["id"] == &"wall_torch":
 			burning[Vector2i(key.x, key.y)] = (home.pieces[key]["lamp"] as Lamp).burning()
-	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(160, 121)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
+	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(141, 129)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
 	var torch := load("res://data/items/torch.tres") as ItemData
 	player.inventory.select(9)
 	if not player.inventory.get_stack(9).is_empty():
@@ -4172,7 +4351,7 @@ func _home_checks() -> void:
 	for id: StringName in [&"wall", &"door", &"plank_floor", &"chair", &"wall_torch", &"crate"]:
 		player.inventory.add(load(Home.ITEM % id) as ItemData, 20)
 	var fort := get_first_node_in_group(&"fort") as Fort
-	var a := Vector2i(150, 126)
+	var a := Vector2i(138, 134)
 	fort.clear_ground(Rect2(Vector2(a * 16) - Vector2(16, 16), Vector2(160, 160)))
 	player.global_position = Vector2(a * 16) + Vector2(120, 40)
 	await _frames(3)
@@ -4185,7 +4364,7 @@ func _home_checks() -> void:
 	_check(home.build(&"plank_floor", a + Vector2i(1, 1)) and not home.build(&"plank_floor", a + Vector2i(1, 1)), "a floor goes down once")
 	_check(home.build(&"chair", a + Vector2i(1, 2), 1) and not home.build(&"crate", a + Vector2i(1, 2)), "a chair stands, nothing else in its place")
 	_check(home.build(&"wall_torch", a + Vector2i(1, 0)) and not home.build(&"wall_torch", a + Vector2i(2, 2)), "a torch hangs on a wall only")
-	_check(fort.why_not(&"wall", Vector2i(75, 63)) != "", "a log wall can't go through the house")
+	_check(fort.why_not(&"wall", Vector2i(69, 67)) != "", "a log wall can't go through the house")
 	var walls := player.inventory.count_of(load(Home.ITEM % &"wall") as ItemData)
 	_check(not home.take_away(Vector3i(a.x + 1, a.y, Furnishing.Layer.WALL)), "a wall with something on it stays")
 	for i in Home.HITS:

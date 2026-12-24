@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/shop_counter.tres" id="1_mta5q"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_shop_counter.png" id="2_w3gwt"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_a81cc"]
+
+[resource]
+script = ExtResource("3_a81cc")
+id = &"home_shop_counter"
+display_name = "Shop Counter"
+description = "Goods to look at, not to touch."
+icon = ExtResource("2_w3gwt")
+max_stack = 999
+furnishing = ExtResource("1_mta5q")

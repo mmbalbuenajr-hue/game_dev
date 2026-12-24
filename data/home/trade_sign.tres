@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_msqnu"]
+
+[resource]
+script = ExtResource("1_msqnu")
+id = &"trade_sign"
+layer = 4
+pics = PackedStringArray("sign_tavern", "sign_smith", "sign_trade", "sign_farm", "sign_fish", "sign_wood", "sign_mine", "sign_hunt", "sign_alch", "sign_lamp", "sign_grain", "sign_stock")
+solid = false
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

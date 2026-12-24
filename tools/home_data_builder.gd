@@ -66,6 +66,20 @@ const THINGS := {
 	"log_stack": ["Stacked Logs", "Hall and yard", F.THING, Vector2i(2, 1), ["log_stack"], {"logs": 6}, "Split and dry.", {}],
 	"bucket": ["Water Bucket", "Hall and yard", F.THING, Vector2i(1, 1), ["bucket"], {"logs": 1}, "Full to the brim.", {}],
 	"potted_herb": ["Potted Herb", "Hall and yard", F.THING, Vector2i(1, 1), ["potted_herb"], {"stones": 1, "marshwort": 1}, "Something green.", {}],
+
+	"forge": ["Smith's Forge", "Trades", F.THING, Vector2i(4, 1), ["forge"], {"stones": 24, "logs": 4, "leather": 1}, "Bellows, coals and a hood of iron. A smith needs one.", {"flame": &"hearth", "fuel": 6, "light": 105.0, "fire": true}],
+	"ore_seam": ["Iron Seam", "Trades", F.THING, Vector2i(3, 2), ["ore_seam"], {"stones": 30, "iron_ore": 12}, "A rock with iron all through it. A miner never sees the end of it.", {}],
+	"chopping_block": ["Chopping Block", "Trades", F.THING, Vector2i(2, 1), ["chopping_block"], {"logs": 2, "stones": 2}, "For the lumberjack. Mind the axe.", {}],
+	"alchemy_table": ["Alchemy Table", "Trades", F.THING, Vector2i(4, 1), ["alchemy_table", "alchemy_table:flip"], {"logs": 5, "stones": 4, "marshwort": 3}, "Still, mortar and little bottles.", {}],
+	"shop_counter": ["Shop Counter", "Trades", F.THING, Vector2i(4, 1), ["shop_counter", "shop_counter:flip"], {"logs": 5, "plant_fiber": 4}, "Goods to look at, not to touch.", {}],
+	"market_stall": ["Market Stall", "Trades", F.THING, Vector2i(4, 1), ["market_stall"], {"logs": 6, "plant_fiber": 8}, "A striped awning keeps the sun off the cabbages.", {}],
+	"grain_bin": ["Granary Bin", "Trades", F.THING, Vector2i(3, 1), ["grain_bin"], {"logs": 8, "stones": 2}, "The whole town's food and seeds. Holds 40 things.", {"slots": 40, "use": &"granary"}],
+	"stock_rack": ["Stockpile", "Trades", F.THING, Vector2i(4, 1), ["stock_rack"], {"logs": 8, "stones": 6}, "The whole town's timber, stone, ore and fuel. Holds 40 things.", {"slots": 40, "use": &"stockpile"}],
+	"fuel_bin": ["Charcoal Bin", "Trades", F.THING, Vector2i(2, 1), ["fuel_bin"], {"logs": 3, "stones": 1}, "Full of fire that hasn't happened yet.", {}],
+	"fish_rack": ["Fish Rack", "Trades", F.THING, Vector2i(3, 1), ["fish_rack"], {"logs": 2, "sticks": 4}, "The smell keeps thieves away.", {}],
+	"hide_rack": ["Tanner's Frame", "Trades", F.THING, Vector2i(2, 1), ["hide_rack"], {"logs": 1, "sticks": 4, "wolf_pelt": 1}, "A hide, stretched to dry.", {}],
+	"trade_sign": ["Trade Sign", "Trades", F.HUNG, Vector2i(1, 1), ["sign_tavern", "sign_smith", "sign_trade", "sign_farm", "sign_fish", "sign_wood", "sign_mine", "sign_hunt", "sign_alch", "sign_lamp", "sign_grain", "sign_stock"], {"logs": 1, "sticks": 1}, "Says what goes on inside. Right click for another trade.", {}],
+	"lamp_post": ["Street Cresset", "Fire and light", F.THING, Vector2i(1, 1), ["lamp_post"], {"logs": 2, "stones": 3}, "A basket of fire on a post. Burns charcoal or logs.", {"flame": &"torch", "fuel": 2, "thrift": 4.0, "light": 92.0, "fire": true}],
 }
 
 

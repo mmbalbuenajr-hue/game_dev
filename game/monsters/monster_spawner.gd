@@ -22,6 +22,8 @@ const MONSTER_SCRIPT := preload("res://game/monsters/monster.gd")
 ## 0 = a different layout every game.
 @export var rng_seed: int = 0
 
+const LIVING := Vector2(2432, 1616) ## px either way of a player: the size of the old map
+
 var _rng := RandomNumberGenerator.new()
 var _entities: Node2D
 var _ground: TileMapLayer
@@ -50,7 +52,7 @@ func _spawn_all() -> void:
 	if _entities == null or _ground == null:
 		return
 	_camp = player.global_position if player else Vector2.ZERO
-	_cells = _ground.get_used_rect()
+	_cells = WildsGen.CORE if Wilds.of(get_tree()) else _ground.get_used_rect()
 	_take_season()
 	_wait = 5.0
 	for i in species.size():
@@ -80,6 +82,7 @@ func _process(delta: float) -> void:
 		return
 	_wait = 1.0
 	_take_season()
+	_let_go()
 	turn_over(4)
 
 
@@ -88,6 +91,29 @@ func renew() -> void:
 	_take_season()
 	turn_over(1000) # those that don't belong go
 	turn_over.call_deferred(1000)
+
+
+## The land is wide: monsters live round the players only (as many as the old map held), and those left far
+## behind are let go.
+func _let_go() -> void:
+	if Wilds.of(get_tree()) == null:
+		return
+	var folk := Coop.players(get_tree())
+	for node in get_tree().get_nodes_in_group(&"monster"):
+		var m := node as Monster
+		if m and m.has_meta(&"wild") and not m.data.is_boss and folk.all(func(p: Player) -> bool:
+				var d := (p.global_position - m.global_position).abs()
+				return d.x > LIVING.x * 1.25 or d.y > LIVING.y * 1.25):
+			m.queue_free()
+
+
+## The land monsters may come up in now: round one of the players.
+func _living_cells() -> Rect2i:
+	var folk := Coop.players(get_tree())
+	if Wilds.of(get_tree()) == null or folk.is_empty():
+		return _cells
+	var at := folk[_rng.randi() % folk.size()].global_position
+	return Rect2i(Vector2i(((at - LIVING) / 16.0).floor()), Vector2i(LIVING / 8.0)).intersection(WildsGen.RECT)
 
 
 ## How many of each kind live now.
@@ -158,12 +184,15 @@ func _seen(at: Vector2) -> bool:
 
 ## Puts `size` monsters together on a free spot at least `away` pixels from `from`. Returns how many.
 func _spawn_pack(data: MonsterData, size: int, from: Vector2, away: float) -> int:
+	var cells := _living_cells()
 	for attempt in 40:
-		var cell := Vector2i(_rng.randi_range(_cells.position.x + 3, _cells.end.x - 4),
-			_rng.randi_range(_cells.position.y + 3, _cells.end.y - 4))
+		var cell := Vector2i(_rng.randi_range(cells.position.x + 3, cells.end.x - 4),
+			_rng.randi_range(cells.position.y + 3, cells.end.y - 4))
 		var at := _ground.map_to_local(cell)
 		if Fort.enclosed(get_tree(), at):
 			continue # walled land is his
+		if TownPlan.TOWN.grow(14).has_point(cell):
+			continue
 		if at.distance_to(from) < away or at.distance_to(_camp) < safe_radius or not is_free(at):
 			continue
 		var n := 0
@@ -178,6 +207,9 @@ func _spawn_pack(data: MonsterData, size: int, from: Vector2, away: float) -> in
 
 ## True if nothing solid (trees, rocks, the camp) is on that spot.
 func is_free(at: Vector2) -> bool:
+	var wilds := Wilds.of(get_tree())
+	if wilds and not wilds.is_loaded(at):
+		return wilds.is_open(at)
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
 	query.collision_mask = 1 # world

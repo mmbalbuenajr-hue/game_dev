@@ -55,6 +55,22 @@ func _setup() -> void:
 	_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	if _entities:
 		_index_props(_entities)
+	var wilds := Wilds.of(get_tree())
+	if wilds:
+		wilds.chunk_loaded.connect(func(_key: Vector2i, chunk: Node2D) -> void: _index_props(chunk))
+		wilds.chunk_unloaded.connect(_forget)
+
+
+## A piece of the wilds goes: so do its places to live.
+func _forget(key: Vector2i) -> void:
+	var r := Wilds.chunk_rect(key)
+	for habitat: StringName in _index:
+		var buckets: Dictionary = _index[habitat]
+		for by in range(floori(r.position.y / BUCKET), floori(r.end.y / BUCKET)):
+			for bx in range(floori(r.position.x / BUCKET), floori(r.end.x / BUCKET)):
+				if buckets.has(Vector2i(bx, by)):
+					buckets[Vector2i(bx, by)] = (buckets[Vector2i(bx, by)] as Array).filter(func(n: Variant) -> bool:
+						return is_instance_valid(n) and not Wilds.is_wild((n as Node2D).global_position))
 
 
 func _index_props(node: Node) -> void:

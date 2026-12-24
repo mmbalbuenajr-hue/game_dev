@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/fuel_bin.tres" id="1_pukrc"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_fuel_bin.png" id="2_3fvka"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_hlen3"]
+
+[resource]
+script = ExtResource("3_hlen3")
+id = &"home_fuel_bin"
+display_name = "Charcoal Bin"
+description = "Full of fire that hasn't happened yet."
+icon = ExtResource("2_3fvka")
+max_stack = 999
+furnishing = ExtResource("1_pukrc")

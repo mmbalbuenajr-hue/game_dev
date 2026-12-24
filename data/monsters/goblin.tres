@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/stones.tres" id="3_r0ur3"]
 [ext_resource type="Resource" path="res://data/items/torch.tres" id="4_n065f"]
 [ext_resource type="SpriteFrames" path="res://assets/art/monsters/goblin/goblin_frames.tres" id="5_fsndp"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="5_ltyc5"]
 [ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_7y3d8"]
 
 [resource]
@@ -41,10 +42,10 @@ hit_reach = 26.0
 attack_cooldown = 1.7
 attack_windup = 0.45
 lunge_speed = 50.0
-drop_items = Array[ExtResource("1_8oxl7")]([ExtResource("2_ltyc5"), ExtResource("3_r0ur3"), ExtResource("4_n065f")])
-drop_chances = PackedFloat32Array(0.8, 0.4, 0.12)
-drop_min = PackedInt32Array(1, 1, 1)
-drop_max = PackedInt32Array(1, 2, 1)
+drop_items = Array[ExtResource("1_8oxl7")]([ExtResource("2_ltyc5"), ExtResource("3_r0ur3"), ExtResource("4_n065f"), ExtResource("5_ltyc5")])
+drop_chances = PackedFloat32Array(0.8, 0.4, 0.12, 0.8)
+drop_min = PackedInt32Array(1, 1, 1, 2)
+drop_max = PackedInt32Array(1, 2, 1, 5)
 frames = ExtResource("5_fsndp")
 sprite_offset = Vector2(0, -18)
 body_radius = 6.0

@@ -92,6 +92,11 @@ func _pose(to: Kind, at: Vector3i, spot: int) -> void:
 		_seat.set_shader_parameter(&"side", 1.0 if who.facing == &"east" else -1.0 if who.facing == &"west" else 0.0)
 		_seat.set_shader_parameter(&"up", float((home.pieces[key]["data"] as Furnishing).seat_height) + (0.0 if who.facing in [&"east", &"west"] else 2.0))
 		sat = _seat
+		var hair := who.get_meta(&"hair", null) as ShaderMaterial # (a townsman's own hair)
+		_seat.set_shader_parameter(&"dyed", hair != null)
+		if hair:
+			for part: StringName in [&"dark", &"light"]:
+				_seat.set_shader_parameter(part, hair.get_shader_parameter(part))
 	for n: String in ["Sprite", "LegsLayer", "ChestLayer", "HeadLayer"]:
 		(who.get_node(n) as CanvasItem).material = sat
 	(who.get_node(^"Shadow") as CanvasItem).visible = kind == Kind.NONE
@@ -169,6 +174,7 @@ static func pass_night(tree: SceneTree) -> void:
 				(n as FuelFire).burn(s)
 		for n in tree.get_nodes_in_group(&"cooker"):
 			(n as Cooker).advance(s)
-		for n in tree.get_nodes_in_group(&"woodcutter"):
-			n.call(&"night_shift")
+		for group: StringName in [&"woodcutter", &"lamplighter"]:
+			for n in tree.get_nodes_in_group(group):
+				n.call(&"night_shift")
 	clock.call(&"advance", left)

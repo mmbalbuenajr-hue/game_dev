@@ -24,6 +24,36 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group(&"forage")
+	_bind.call_deferred()
+
+
+func _bind() -> void:
+	var wilds := Wilds.of(get_tree())
+	if wilds:
+		wilds.chunk_loaded.connect(_on_chunk_loaded)
+
+
+## A piece of the wilds: its share of the season's plants, laid out from the day and the place alone.
+func _on_chunk_loaded(key: Vector2i, chunk: Node2D) -> void:
+	_things = _things.filter(func(t: Variant) -> bool: return is_instance_valid(t))
+	var data := (get_parent() as Seasons).data
+	if data == null or _wave.x < 0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_wave, key])
+	var wilds := Wilds.of(get_tree())
+	for i in data.forage.size():
+		var want := float(data.forage_counts[i] if i < data.forage_counts.size() else 30) * WildsGen.CHUNK * WildsGen.CHUNK / WildsGen.CORE.get_area()
+		var n := int(want) + (1 if rng.randf() < fposmod(want, 1.0) else 0)
+		var item := data.forage[i]
+		for k in n:
+			var cell := key * WildsGen.CHUNK + Vector2i(rng.randi_range(1, WildsGen.CHUNK - 1), rng.randi_range(1, WildsGen.CHUNK - 1))
+			var at := Vector2(cell) * 16.0 + Vector2(8, 11)
+			if not Wilds.is_wild(at) or not wilds.is_open(at) or Fort.enclosed(get_tree(), at) or _picked.any(func(p: Vector2) -> bool: return p.distance_to(at) < 1.0):
+				continue
+			var thing := _make(item, load(ART % PICTURE.get(item.id, item.id)) as Texture2D, at)
+			chunk.add_child(thing)
+			_things.append(thing)
 
 
 func new_day() -> void:
@@ -94,11 +124,12 @@ func refresh() -> void:
 	_things.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(_wave)
-	var land := ground.get_used_rect().grow(-3)
+	var wilds := Wilds.of(get_tree())
+	var land := (WildsGen.CORE if wilds else ground.get_used_rect()).grow(-3)
 	var water := get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	var chunks := {}
 	for n in player.get_parent().get_children():
-		if n.is_in_group(&"map_chunk"):
+		if n.is_in_group(&"map_chunk") and not n.has_meta(&"wild"):
 			chunks[n] = n.get_meta(&"chunk_rect")
 	for i in data.forage.size():
 		var item := data.forage[i]
@@ -124,6 +155,9 @@ func refresh() -> void:
 				holder.add_child(thing)
 				_things.append(thing)
 				want -= 1
+	if wilds:
+		for key: Vector2i in wilds.chunks():
+			_on_chunk_loaded(key, wilds.chunks()[key])
 
 
 func _free(at: Vector2) -> bool:
@@ -179,7 +213,10 @@ func load_state(state: Dictionary) -> void:
 	if state.get("wave", Vector2i.ZERO) != _wave:
 		return
 	for at: Vector2 in state.get("picked", PackedVector2Array()):
+		if Wilds.is_wild(at):
+			_picked.append(at)
 		for t in _things:
 			if is_instance_valid(t) and (t as Node2D).position.distance_to(at) < 1.0:
-				_picked.append(at)
+				if not at in _picked:
+					_picked.append(at)
 				t.queue_free()

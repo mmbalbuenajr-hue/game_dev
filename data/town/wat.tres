@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_no4om"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_2seo2"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_l5k1i"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_pxjtg"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_orvhw"]
+[ext_resource type="Resource" path="res://data/items/axe.tres" id="6_pekxv"]
+
+[resource]
+script = ExtResource("5_orvhw")
+id = &"wat"
+display_name = "WAT"
+trade = "Lumberjack"
+order = 9
+home = &"wat"
+workplace = &"kilnyard"
+works_at = Array[StringName]([&"chopping_block"])
+spots = PackedVector2Array()
+outdoors = true
+needs_pieces = Array[StringName]([&"chopping_block"])
+makes = Array[Dictionary]([{
+"count": 3.0,
+"item": &"sticks",
+"needs": {}
+}, {
+"count": 1.5,
+"item": &"plant_fiber",
+"needs": {}
+}])
+keeps = {
+&"sticks": 2
+}
+commons_share = 0.6
+likes = Array[StringName]([&"ale", &"wooden_bowl"])
+starts_with = {
+&"sticks": 4
+}
+clothes = Array[ExtResource("1_no4om")]([ExtResource("2_2seo2"), ExtResource("3_l5k1i"), ExtResource("4_pxjtg")])
+chest_tint = Color(0.72156864, 0.85882354, 0.61960787, 1)
+hood_tint = Color(0.72156864, 0.85882354, 0.61960787, 1)
+hair_dark = Color(0.3019608, 0.16862746, 0.101960786, 1)
+hair_light = Color(0.36078432, 0.21176471, 0.12941177, 1)
+tool = ExtResource("6_pekxv")
+work_clip = "tool_chop"
+lines = PackedStringArray("MIND YOUR HEAD!", "OAK\'S SLOW, PINE\'S QUICK", "THE KILN NEVER HAS ENOUGH")

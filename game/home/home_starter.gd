@@ -1,7 +1,7 @@
 class_name HomeStarter
 extends RefCounted
-## The town's house as it stands on the first day, and what lies about in the yard. All ordinary pieces: he can
-## take any of it down, move it, and craft more. Tiles; the same ground as TOWN_HOUSE in the build script.
+## His house as it stands on the first day, and with it the whole town of TownPlan. All ordinary pieces: he can
+## take any of it down, move it, and craft more. Tiles.
 
 const HOUSE := Rect2i(145, 91, 18, 13) ## its walls included
 const DOORS: Array[Vector2i] = [Vector2i(153, 103), Vector2i(154, 103)]
@@ -19,14 +19,8 @@ const INSIDE: Array = [
 	["chair", Vector2i(153, 100), 2], ["chair", Vector2i(154, 100), 2], ["chair", Vector2i(151, 99), 1], ["chair", Vector2i(156, 99), 3],
 	["candle_stand", Vector2i(149, 98), 0],
 	["potted_herb", Vector2i(161, 98), 0], ["candle_stand", Vector2i(158, 97), 0], ["chest", Vector2i(160, 99), 0], ["chest", Vector2i(160, 101), 0],
-	["chest", Vector2i(157, 102), 0], ["keg", Vector2i(150, 102), 0],
+	["chest", Vector2i(157, 102), 0], ["chest", Vector2i(157, 100), 0], ["keg", Vector2i(150, 102), 0],
 	["wall_torch", Vector2i(152, 103), 1], ["wall_torch", Vector2i(155, 103), 0], ["banner", Vector2i(150, 103), 0], ["banner", Vector2i(156, 103), 0],
-]
-const YARD: Array = [
-	["log_stack", Vector2i(164, 93), 0], ["crate", Vector2i(166, 93), 1], ["crate", Vector2i(167, 93), 0], ["barrel", Vector2i(168, 93), 0],
-	["crate", Vector2i(167, 94), 1], ["barrel", Vector2i(168, 94), 0], ["anvil", Vector2i(163, 109), 0], ["weapon_rack", Vector2i(158, 117), 0],
-	["sword_barrel", Vector2i(160, 117), 0], ["wash_tub", Vector2i(144, 106), 0], ["bucket", Vector2i(143, 105), 0], ["bench", Vector2i(151, 113), 0],
-	["wall_torch", Vector2i(143, 87), 0], ["wall_torch", Vector2i(164, 87), 1], ["wall_torch", Vector2i(147, 121), 0], ["wall_torch", Vector2i(160, 121), 1],
 ]
 const STOCK := 999 ## of every piece, in the three chests (for testing)
 ## In the kitchen's chest: materials, fuel and something to cook with.
@@ -46,7 +40,9 @@ static func furnish(home: Home) -> void:
 			if x == HOUSE.position.x or x == HOUSE.end.x - 1 or y == HOUSE.position.y or y == HOUSE.end.y - 1:
 				home.put(&"door" if t in DOORS else &"window" if t in WINDOWS else &"wall", t)
 	var stock := _stock()
-	for row: Array in INSIDE + YARD:
+	for id: StringName in TownPlan.BUILDINGS:
+		_raise(home, TownPlan.BUILDINGS[id])
+	for row: Array in INSIDE + TownPlan.YARD:
 		var contents: Array = []
 		if row[0] == "chest" and KITCHEN[1].has_point(row[1]):
 			for id: String in MATERIALS:
@@ -61,6 +57,24 @@ static func furnish(home: Home) -> void:
 		home.stock_fire(row[1], home.kind(StringName(row[0])))
 
 
+## One building of the town: floor, walls, doors, windows, and what is in it.
+static func _raise(home: Home, b: Dictionary) -> void:
+	var r: Rect2i = b["rect"]
+	var parted: int = b.get("inner_x", -1)
+	for y in r.size.y:
+		for x in r.size.x:
+			var at := Vector2i(x, y)
+			home.put(b["floor_right"] if parted >= 0 and x > parted else b["floor"], r.position + at)
+			if x == 0 or y == 0 or x == r.size.x - 1 or y == r.size.y - 1:
+				home.put(&"door" if at in b["doors"] else &"window" if at in b["windows"] else &"wall", r.position + at)
+			elif x == parted:
+				home.put(&"door" if y == int(b["inner_door"]) else &"wall", r.position + at)
+	for row: Array in b["things"]:
+		var at: Vector2i = r.position + (row[1] as Vector2i)
+		home.put(StringName(row[0]), at, row[2])
+		home.stock_fire(at, home.kind(StringName(row[0])))
+
+
 ## Every piece there is, in the order of the workbench's tabs, as storage slots.
 static func _stock() -> Array:
 	var by_tab := {}
@@ -71,6 +85,6 @@ static func _stock() -> Array:
 				by_tab[r.category] = []
 			(by_tab[r.category] as Array).append([r.result.resource_path, STOCK, 0, 0.0])
 	var out: Array = []
-	for tab: String in ["House", "Furniture", "Kitchen", "Storage", "Fire and light", "On the wall", "Hall and yard"]:
+	for tab: String in ["House", "Furniture", "Kitchen", "Storage", "Fire and light", "On the wall", "Hall and yard", "Trades"]:
 		out.append_array(by_tab.get(tab, []))
 	return out

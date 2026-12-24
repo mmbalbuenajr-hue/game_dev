@@ -15,7 +15,7 @@ const DATA := "res://data/world/treasure.tres"
 @export var digs: int = 3
 ## Tiles from the camp.
 @export var nearest: float = 38.0
-@export var farthest: float = 105.0
+@export var farthest: float = 260.0
 
 var treasure: TreasureData
 var marks: Array[Dictionary] = [] # {"at": Vector2, "left": int, "sprite": Sprite2D}
@@ -59,7 +59,8 @@ func bury() -> Vector2:
 		var at := _player.respawn_point + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(nearest, farthest) * 16.0
 		var cell := _ground.local_to_map(_ground.to_local(at))
 		at = _ground.to_global(_ground.map_to_local(cell))
-		if _ground.get_cell_source_id(cell) >= 0 and _is_free(at):
+		var wilds := Wilds.of(get_tree())
+		if (wilds.is_open(at) if wilds and not wilds.is_loaded(at) else _ground.get_cell_source_id(cell) >= 0 and _is_free(at)):
 			mark(at)
 			Coop.tell(&"mark", [at])
 			return at
@@ -67,6 +68,8 @@ func bury() -> Vector2:
 
 
 func _is_free(at: Vector2) -> bool:
+	if TownPlan.TOWN.grow(2).has_point(Vector2i((at / 16.0).floor())):
+		return false
 	var grass := get_tree().get_first_node_in_group(&"tall_grass") as TallGrass
 	if grass and grass.is_grass(at):
 		return false

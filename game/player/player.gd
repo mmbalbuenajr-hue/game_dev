@@ -1289,7 +1289,23 @@ func in_boat() -> bool:
 func asleep_pictures() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	var body := _bareheaded if _bareheaded else sprite.sprite_frames
-	out.append(body.get_frame_texture(&"idle_south", 0))
+	if has_meta(&"hair"): # one of the townsfolk: his own hair (hair.gdshader, once, into a picture)
+		if not has_meta(&"asleep"):
+			var hair := get_meta(&"hair") as ShaderMaterial
+			var picture := body.get_frame_texture(&"idle_south", 0).get_image()
+			picture.convert(Image.FORMAT_RGBA8)
+			var dark: Vector3 = hair.get_shader_parameter(&"dark")
+			var light: Vector3 = hair.get_shader_parameter(&"light")
+			for y in picture.get_height():
+				for x in picture.get_width():
+					var c := picture.get_pixel(x, y)
+					if c.a > 0.0 and c.b < c.r * 0.52 and c.g > c.r * 0.55 and c.r > 0.2:
+						var h := dark.lerp(light, smoothstep(0.35, 0.9, c.r))
+						picture.set_pixel(x, y, Color(h.x, h.y, h.z, c.a))
+			set_meta(&"asleep", ImageTexture.create_from_image(picture))
+		out.append(get_meta(&"asleep"))
+	else:
+		out.append(body.get_frame_texture(&"idle_south", 0))
 	var shirt := get_node(^"ChestLayer") as AnimatedSprite2D
 	if shirt.visible and shirt.sprite_frames and shirt.sprite_frames.has_animation(&"idle_south"):
 		out.append(shirt.sprite_frames.get_frame_texture(&"idle_south", 0))

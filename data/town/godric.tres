@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_61iur"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_c3n40"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_c17ca"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="4_1hega"]
+[ext_resource type="Resource" path="res://data/items/pickaxe.tres" id="5_ly6s2"]
+
+[resource]
+script = ExtResource("4_1hega")
+id = &"godric"
+display_name = "GODRIC"
+trade = "Blacksmith"
+order = 2
+home = &"smithy"
+workplace = &"smithy"
+works_at = Array[StringName]([&"anvil", &"forge", &"anvil"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"forge", &"anvil"])
+makes = Array[Dictionary]([{
+"count": 1.0,
+"item": &"iron_ingot",
+"needs": {
+&"charcoal": 1,
+&"iron_ore": 2
+}
+}, {
+"count": 1.0,
+"item": &"iron_ingot",
+"needs": {
+&"charcoal": 1,
+&"iron_ore": 2
+}
+}, {
+"count": 0.5,
+"item": &"iron_tools",
+"needs": {
+&"iron_ingot": 1,
+&"sticks": 1
+}
+}])
+keeps = {
+&"charcoal": 4,
+&"iron_ingot": 2,
+&"iron_ore": 6,
+&"sticks": 2
+}
+commons_share = 0.35
+likes = Array[StringName]([&"ale", &"book_brown"])
+starts_with = {
+&"charcoal": 6,
+&"iron_ore": 8,
+&"iron_tools": 1,
+&"sticks": 4
+}
+gold = 60
+clothes = Array[ExtResource("1_61iur")]([ExtResource("2_c3n40"), ExtResource("3_c17ca")])
+chest_tint = Color(0.42745098, 0.3529412, 0.2901961, 1)
+legs_tint = Color(0.3529412, 0.32156864, 0.3137255, 1)
+hair_dark = Color(0.10980392, 0.101960786, 0.101960786, 1)
+hair_light = Color(0.20392157, 0.1882353, 0.18039216, 1)
+tool = ExtResource("5_ly6s2")
+work_clip = "tool_chop"
+lines = PackedStringArray("BRING ME IRON AND I\'LL MAKE IT SING", "STAND BACK FROM THE SPARKS", "A DULL BLADE IS A LONG NIGHT", "THAT SWORD WANTS CARE")

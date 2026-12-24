@@ -63,6 +63,8 @@ var _material: ShaderMaterial
 var _clumps: Array[Texture2D] = []
 var _stubbles: Array[Texture2D] = []
 var _cells: Dictionary = {} # Vector2i -> Sprite2D
+var _noise := FastNoiseLite.new()
+var _wild: Dictionary = {} # wilds chunk -> its cells with grass on them
 var _cut: Dictionary = {} # Vector2i -> day it was cut
 var _tufts: Dictionary = {} # Vector2i -> the short grass there (Node2D)
 var _mown: Dictionary = {} # Vector2i -> day it was cut
@@ -283,9 +285,13 @@ func remote_cut(cells: Array, origin: Vector2, tufts: Array = []) -> void:
 	for cell: Vector2i in tufts:
 		if _tufts.has(cell) and not _mown.has(cell) and is_instance_valid(_tufts[cell]):
 			_mow(cell, origin, false)
+		elif not _tufts.has(cell):
+			_mown[cell] = _day # he is far from there
 	for cell: Vector2i in cells:
 		if _cells.has(cell) and not _cut.has(cell):
 			_cut_cell(cell, origin, false)
+		elif not _cells.has(cell):
+			_cut[cell] = _day
 
 
 # ---------------------------------------------------------------- cutting
@@ -394,11 +400,12 @@ func _on_day_passed(_day_number: int = 0) -> void:
 		if _day - int(_cut[cell]) >= regrow_days and not (_fort_node() and _fort_node().is_enclosed(cell)):
 			_regrow(cell)
 	for cell: Vector2i in _mown.keys():
-		if not is_instance_valid(_tufts[cell]):
+		if _tufts.has(cell) and not is_instance_valid(_tufts[cell]):
 			_mown.erase(cell) # built on or dug up
 		elif _day - int(_mown[cell]) >= regrow_days and not (_fort_node() and _fort_node().is_enclosed(cell)):
 			_mown.erase(cell)
-			_show_tuft(_tufts[cell], true)
+			if _tufts.has(cell):
+				_show_tuft(_tufts[cell], true)
 
 
 func _fort_node() -> Fort:
@@ -407,8 +414,8 @@ func _fort_node() -> Fort:
 
 ## Grows a cut clump back at once (tests and debugging use it too).
 func _regrow(cell: Vector2i) -> void:
-	var s: Sprite2D = _cells[cell]
-	_paint(s, _clump_for(cell))
+	if _cells.has(cell): # (out in the wilds it grows unseen)
+		_paint(_cells[cell] as Sprite2D, _clump_for(cell))
 	_cut.erase(cell)
 
 
@@ -417,7 +424,7 @@ func regrow_all() -> void:
 	for cell: Vector2i in _cut.keys():
 		_regrow(cell)
 	for cell: Vector2i in _mown.keys():
-		if is_instance_valid(_tufts[cell]):
+		if is_instance_valid(_tufts.get(cell)):
 			_show_tuft(_tufts[cell], true)
 	_mown.clear()
 
@@ -435,17 +442,16 @@ func _build() -> void:
 	var entities := _ground.get_parent().get_node_or_null(^"Entities") as Node2D
 	if entities == null:
 		return
-	var noise := FastNoiseLite.new()
-	noise.seed = rng_seed
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = noise_frequency
-	noise.fractal_octaves = 2
+	_noise.seed = rng_seed
+	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_noise.frequency = noise_frequency
+	_noise.fractal_octaves = 2
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed + 3
 	var space := get_world_2d().direct_space_state
 	var chunks: Dictionary = {}
 	for cell: Vector2i in _ground.get_used_cells():
-		if noise.get_noise_2d(cell.x, cell.y) < patch_threshold or _dirt(cell) > MAX_DIRT:
+		if not WildsGen.CORE.has_point(cell) or _noise.get_noise_2d(cell.x, cell.y) < patch_threshold or _dirt(cell) > MAX_DIRT:
 			continue
 		if _kept_clear(cell) or _near_water(cell):
 			continue
@@ -466,16 +472,64 @@ func _build() -> void:
 			entities.add_child(chunk)
 			chunks[key] = chunk
 			_chunks.append(chunk)
-		var s := Sprite2D.new()
-		_paint(s, _clump_for(cell))
-		s.centered = false
-		s.offset = Vector2(-19, -31) # the clump's base on the node
-		s.flip_h = rng.randf() < 0.5
-		s.material = _material
-		s.position = base
-		chunk.add_child(s)
-		_cells[cell] = s
+		_plant(chunk, cell, base, rng.randf() < 0.5)
 	_last_view = Rect2() # cull on the next frame
+	var wilds := Wilds.of(get_tree())
+	if wilds:
+		wilds.chunk_loaded.connect(_on_chunk_loaded)
+		wilds.chunk_unloaded.connect(_on_chunk_unloaded)
+		for key: Vector2i in wilds.chunks():
+			_on_chunk_loaded(key, wilds.chunks()[key])
+
+
+## A piece of the wilds is there: its meadows grow in it (always the same ones), cut where he cut them.
+func _on_chunk_loaded(key: Vector2i, chunk: Node2D) -> void:
+	var mine: Array[Vector2i] = []
+	for n in chunk.get_children():
+		if n.is_in_group(&"ground_cover"):
+			var cell := Vector2i(((n as Node2D).position / 16.0).floor())
+			_tufts[cell] = n
+			mine.append(cell)
+			if _mown.has(cell):
+				_show_tuft(n as Node2D, false)
+	var wilds := Wilds.of(get_tree())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([rng_seed, key])
+	var solid: Dictionary = wilds.data(key)["solid"]
+	for y in WildsGen.CHUNK:
+		for x in WildsGen.CHUNK:
+			var cell := key * WildsGen.CHUNK + Vector2i(x, y)
+			if WildsGen.CORE.has_point(cell) or _noise.get_noise_2d(cell.x, cell.y) < patch_threshold or _dirt(cell) > MAX_DIRT \
+					or solid.has(Vector2i(x, y)) or not WildsGen.RECT.has_point(cell):
+				continue
+			var base := (Vector2(cell * 16) + Vector2(8, 8) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-1, 9))).round()
+			var flip := rng.randf() < 0.5
+			if _kept_clear(cell) or _near_water(cell):
+				continue
+			_plant(chunk, cell, base, flip)
+			mine.append(cell)
+			if _cut.has(cell):
+				_paint(_cells[cell] as Sprite2D, _stubbles[absi(cell.x + cell.y) % _stubbles.size()])
+	_wild[key] = mine
+
+
+func _on_chunk_unloaded(key: Vector2i) -> void:
+	for cell: Vector2i in _wild.get(key, []):
+		_cells.erase(cell)
+		_tufts.erase(cell)
+	_wild.erase(key)
+
+
+func _plant(chunk: Node2D, cell: Vector2i, base: Vector2, flip: bool) -> void:
+	var s := Sprite2D.new()
+	_paint(s, _clump_for(cell))
+	s.centered = false
+	s.offset = Vector2(-19, -31) # the clump's base on the node
+	s.flip_h = flip
+	s.material = _material
+	s.position = base
+	chunk.add_child(s)
+	_cells[cell] = s
 
 
 ## This tile's clump (always the same one, so it grows back as it was): plain grass, or here and there
@@ -489,7 +543,12 @@ func _clump_for(cell: Vector2i) -> Texture2D:
 
 
 func _dirt(cell: Vector2i) -> int:
-	return int(Puddles.DIRT_CORNERS.get(_ground.get_cell_atlas_coords(cell), 4))
+	return int(Puddles.DIRT_CORNERS.get(_atlas(cell), 4))
+
+
+func _atlas(cell: Vector2i) -> Vector2i:
+	var wilds := Wilds.of(get_tree())
+	return wilds.atlas(cell) if wilds else _ground.get_cell_atlas_coords(cell)
 
 
 ## Nothing grows under what is built there (Fort).
@@ -504,6 +563,8 @@ func clear_under(rect: Rect2) -> void:
 
 
 func _kept_clear(cell: Vector2i) -> bool:
+	if TownPlan.TOWN.grow(3).has_point(cell):
+		return true
 	if _fort == null:
 		_fort = get_tree().get_first_node_in_group(&"fort")
 	if _fort and bool(_fort.call(&"is_taken", cell)):
@@ -559,9 +620,12 @@ func load_state(state: Dictionary) -> void:
 	for cell: Vector2i in ages:
 		if _cells.has(cell):
 			_paint(_cells[cell] as Sprite2D, _stubbles[absi(cell.x + cell.y) % _stubbles.size()])
+		if _cells.has(cell) or not WildsGen.CORE.has_point(cell):
 			_cut[cell] = _day - int(ages[cell])
 	var mown: Dictionary = state.get("mown", {})
 	for cell: Vector2i in mown:
 		if _tufts.has(cell) and is_instance_valid(_tufts[cell]):
 			_show_tuft(_tufts[cell], false)
+			_mown[cell] = _day - int(mown[cell])
+		elif not WildsGen.CORE.has_point(cell):
 			_mown[cell] = _day - int(mown[cell])

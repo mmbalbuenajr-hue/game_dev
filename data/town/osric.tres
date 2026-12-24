@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_46i0r"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_5j52v"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_ts4sr"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_bwdkn"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_uel7a"]
+[ext_resource type="Resource" path="res://data/items/hoe.tres" id="6_wfsvr"]
+
+[resource]
+script = ExtResource("5_uel7a")
+id = &"osric"
+display_name = "OSRIC"
+trade = "Farmer"
+home = &"farm"
+workplace = &"fields"
+spots = PackedVector2Array(115, 90, 119, 93, 124, 91, 121, 95, 116, 102, 123, 103)
+outdoors = true
+makes = Array[Dictionary]([{
+"count": 3.0,
+"item": &"barley",
+"needs": {},
+"seasons": [&"summer", &"autumn"]
+}, {
+"count": 2.5,
+"item": &"cabbage",
+"needs": {},
+"seasons": [&"spring", &"autumn"]
+}, {
+"count": 3.0,
+"item": &"carrot",
+"needs": {},
+"seasons": [&"spring", &"summer", &"autumn"]
+}, {
+"count": 2.5,
+"item": &"turnip",
+"needs": {},
+"seasons": [&"spring", &"autumn"]
+}, {
+"count": 3.0,
+"item": &"leek",
+"needs": {},
+"seasons": [&"autumn", &"winter", &"long_dusk"]
+}, {
+"count": 1.0,
+"item": &"barley_seeds",
+"needs": {},
+"seasons": [&"spring", &"summer", &"autumn"]
+}, {
+"count": 1.0,
+"item": &"carrot_seeds",
+"needs": {},
+"seasons": [&"spring", &"summer", &"autumn"]
+}])
+keeps = {
+&"barley": 4,
+&"barley_seeds": 6,
+&"carrot": 4,
+&"carrot_seeds": 6
+}
+commons_share = 0.45
+season_yield = {
+&"autumn": 1.6,
+&"long_dusk": 0.15,
+&"spring": 1.0,
+&"summer": 1.4,
+&"winter": 0.35
+}
+likes = Array[StringName]([&"clay_jug", &"ale"])
+starts_with = {
+&"barley": 6,
+&"carrot": 6,
+&"carrot_seeds": 6
+}
+clothes = Array[ExtResource("1_46i0r")]([ExtResource("2_5j52v"), ExtResource("3_ts4sr"), ExtResource("4_bwdkn")])
+chest_tint = Color(0.72156864, 0.627451, 0.41568628, 1)
+legs_tint = Color(0.5411765, 0.47843137, 0.3529412, 1)
+hood_tint = Color(0.8509804, 0.76862746, 0.56078434, 1)
+hair_dark = Color(0.2901961, 0.18431373, 0.09411765, 1)
+hair_light = Color(0.47843137, 0.32156864, 0.1882353, 1)
+tool = ExtResource("6_wfsvr")
+work_clip = "tool_chop"
+lines = PackedStringArray("RAIN\'S GOOD. MUD\'S LESS GOOD.", "THE GRANARY WON\'T FILL ITSELF", "TURNIPS DON\'T COMPLAIN", "MIND THE FURROWS!")

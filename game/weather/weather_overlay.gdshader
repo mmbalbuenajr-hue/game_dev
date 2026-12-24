@@ -20,6 +20,7 @@ uniform vec2 clear_radius = vec2(0.0);
 // Houses: one texel a map tile, 1 under a roof (Home).
 uniform sampler2D roof : filter_nearest, hint_default_black;
 uniform vec2 map_size = vec2(4864.0, 3232.0);
+uniform vec2 map_from = vec2(0.0);
 
 varying vec2 world;
 
@@ -32,7 +33,7 @@ void fragment() {
 	vec2 p = (w - wind * TIME) * scale;
 	float n = texture(noise, p).r * 0.65 + texture(noise, p * 2.7 + vec2(0.31, 0.17)).r * 0.35;
 	float a = smoothstep(1.0 - coverage - softness, 1.0 - coverage + softness, n);
-	a *= 1.0 - step(0.5, texture(roof, w / map_size).r);
+	a *= 1.0 - step(0.5, texture(roof, (w - map_from) / map_size).r);
 	if (clear_radius.y > 0.0) {
 		a *= smoothstep(clear_radius.x, clear_radius.y, distance(w, clear_center));
 	}

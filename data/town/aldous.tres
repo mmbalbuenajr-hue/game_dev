@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_chcpg"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_dbpli"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_1xen6"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_hmjbx"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_gv6u0"]
+
+[resource]
+script = ExtResource("5_gv6u0")
+id = &"aldous"
+display_name = "ALDOUS"
+trade = "Alchemist"
+order = 5
+home = &"apothecary"
+workplace = &"apothecary"
+works_at = Array[StringName]([&"alchemy_table", &"cauldron", &"alchemy_table"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"alchemy_table"])
+makes = Array[Dictionary]([{
+"count": 2.5,
+"item": &"marshwort",
+"needs": {}
+}, {
+"count": 1.0,
+"item": &"salve",
+"needs": {
+&"marshwort": 2
+}
+}, {
+"count": 1.0,
+"item": &"salve",
+"needs": {
+&"marshwort": 2
+}
+}])
+keeps = {
+&"marshwort": 6
+}
+commons_share = 0.3
+season_yield = {
+&"autumn": 1.1,
+&"long_dusk": 0.45,
+&"spring": 1.0,
+&"summer": 1.1,
+&"winter": 0.7
+}
+likes = Array[StringName]([&"book_green", &"scrolls"])
+starts_with = {
+&"marshwort": 8,
+&"salve": 2
+}
+gold = 30
+clothes = Array[ExtResource("1_chcpg")]([ExtResource("2_dbpli"), ExtResource("3_1xen6"), ExtResource("4_hmjbx")])
+chest_tint = Color(0.41568628, 0.36078432, 0.53333336, 1)
+legs_tint = Color(0.32941177, 0.29803923, 0.3764706, 1)
+hood_tint = Color(0.47843137, 0.41568628, 0.59607846, 1)
+hair_dark = Color(0.5411765, 0.5254902, 0.5019608, 1)
+hair_light = Color(0.78431374, 0.76862746, 0.7372549, 1)
+lines = PackedStringArray("DON\'T TOUCH THE PURPLE ONE", "NIGHTBELLS OPEN ONLY IN THE DARK", "A LITTLE MARSHWORT CURES MOST THINGS", "DID YOU SMELL BURNING?")

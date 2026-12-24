@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/ore_seam.tres" id="1_swqug"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_ore_seam.png" id="2_t6t5e"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_bmfnx"]
+
+[resource]
+script = ExtResource("3_bmfnx")
+id = &"home_ore_seam"
+display_name = "Iron Seam"
+description = "A rock with iron all through it. A miner never sees the end of it."
+icon = ExtResource("2_t6t5e")
+max_stack = 999
+furnishing = ExtResource("1_swqug")

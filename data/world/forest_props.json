@@ -1349,6 +1349,74 @@
   "cut": 0
  },
  {
+  "name": "iron_rock",
+  "kind": "prop",
+  "art": "res://assets/art/environment/forest/iron_rock.png",
+  "size": [
+   23,
+   17
+  ],
+  "base": [
+   11,
+   14
+  ],
+  "footprint": [
+   24,
+   10
+  ],
+  "footprint_poly": [
+   [
+    -11,
+    -5
+   ],
+   [
+    -7,
+    -10
+   ],
+   [
+    9,
+    -10
+   ],
+   [
+    12,
+    -5
+   ],
+   [
+    11,
+    0
+   ],
+   [
+    -10,
+    0
+   ]
+  ],
+  "hit": [
+   28,
+   16
+  ],
+  "tool": "pickaxe",
+  "drop": "iron_ore",
+  "hits": 4,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "iron_ore",
+    2,
+    3
+   ],
+   [
+    "stones",
+    1,
+    2
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
   "name": "stones",
   "kind": "prop",
   "art": "res://assets/art/environment/forest/stones.png",

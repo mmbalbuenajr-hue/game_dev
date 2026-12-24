@@ -19,3 +19,6 @@ Palette (hex): 141210 1f1910 291d0f 2c2416 3a2516 332c1c 3e331f 4d311f 463c26 57
 Each PNG is trimmed to its pixels; swaying ones have 3px transparent side padding for the wind shader.
 `data/world/forest_props.json` (built by `tools/make_forest_catalog.py`) holds each sprite's base point, solid footprint,
 hit box and harvest data. `fx_leaf.png` / `fx_dust.png` are hand-made particle textures.
+
+## iron_rock
+Drawn by script from the small rock: `tools/make_iron_rock.py` (rust veins; winter and Long Dusk pictures too).

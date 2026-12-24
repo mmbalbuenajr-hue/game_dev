@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_6if3m"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_7ck86"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="3_lo0dq"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="4_th7b7"]
+[ext_resource type="Resource" path="res://data/items/home_forge.tres" id="5_1r8kt"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_yc0sn"]
+
+[resource]
+script = ExtResource("6_yc0sn")
+id = &"home_forge"
+result = ExtResource("5_1r8kt")
+ingredients = Array[ExtResource("1_6if3m")]([ExtResource("2_7ck86"), ExtResource("3_lo0dq"), ExtResource("4_th7b7")])
+amounts = PackedInt32Array(24, 4, 1)
+category = "Trades"

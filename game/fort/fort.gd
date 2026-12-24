@@ -18,7 +18,7 @@ extends Node
 
 signal changed
 
-const TOWN_PLAN := 2 ## raise it when the camp's own walls move
+const TOWN_PLAN := 3 ## raise it when the camp's own walls move
 
 const CELL := 32
 const TILE := 16
@@ -99,12 +99,11 @@ func _player() -> Player:
 
 # ---------------------------------------------------------------- the camp's walls
 
-const CAMP := Rect2i(68, 43, 18, 18) ## cells: the outer wall runs along the edge of this
-const CAMP_TOWERS: Array[Vector2i] = [Vector2i(68, 43), Vector2i(85, 43), Vector2i(68, 52), Vector2i(85, 51),
-	Vector2i(68, 60), Vector2i(85, 60), Vector2i(75, 60), Vector2i(78, 60)]
-const CAMP_GATES: Array[Vector2i] = [Vector2i(76, 60), Vector2i(77, 60), Vector2i(85, 54)]
-const CAMP_STAIRS: Array[Vector3i] = [Vector3i(70, 43, Side.S), Vector3i(83, 43, Side.S), Vector3i(68, 58, Side.E),
-	Vector3i(85, 48, Side.W)]
+const CAMP := TownPlan.WALLS ## cells: the outer wall runs along the edge of this
+const CAMP_TOWERS := TownPlan.TOWERS
+const CAMP_GATES := TownPlan.GATES
+const CAMP_STAIRS: Array[Vector3i] = [Vector3i(54, 37, Side.S), Vector3i(82, 37, Side.S), Vector3i(50, 66, Side.E),
+	Vector3i(85, 49, Side.W)]
 
 
 func _raise_starter() -> void:
@@ -356,7 +355,7 @@ func why_not(kind: StringName, cell: Vector2i, side: int = -1) -> String:
 			return "TAKEN"
 	var ground := get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
 	if ground:
-		var land := Rect2(ground.get_used_rect().grow(-1))
+		var land := Rect2(Wilds.land(get_tree()).grow(-1))
 		if not Rect2(land.position * TILE, land.size * TILE).encloses(rect):
 			return "NO ROOM"
 	var home := get_tree().get_first_node_in_group(&"home") as Home

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_v74ww"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_3rhmw"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_iou1c"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_t7l57"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_0us2v"]
+[ext_resource type="Resource" path="res://data/items/pickaxe.tres" id="6_iagrc"]
+
+[resource]
+script = ExtResource("5_0us2v")
+id = &"hob"
+display_name = "HOB"
+trade = "Miner"
+order = 3
+home = &"hob"
+workplace = &"quarry"
+works_at = Array[StringName]([&"ore_seam"])
+spots = PackedVector2Array()
+outdoors = true
+needs_pieces = Array[StringName]([&"ore_seam"])
+makes = Array[Dictionary]([{
+"count": 2.0,
+"item": &"iron_ore",
+"needs": {}
+}, {
+"count": 3.0,
+"item": &"stones",
+"needs": {}
+}, {
+"count": 2.0,
+"item": &"iron_ore",
+"needs": {}
+}])
+keeps = {
+&"stones": 4
+}
+season_yield = {
+&"long_dusk": 0.6,
+&"winter": 0.8
+}
+likes = Array[StringName]([&"ale", &"wooden_bowl"])
+starts_with = {
+&"iron_ore": 4,
+&"stones": 6
+}
+gold = 15
+clothes = Array[ExtResource("1_v74ww")]([ExtResource("2_3rhmw"), ExtResource("3_iou1c"), ExtResource("4_t7l57")])
+chest_tint = Color(0.47843137, 0.4392157, 0.40784314, 1)
+legs_tint = Color(0.36078432, 0.3372549, 0.3137255, 1)
+hood_tint = Color(0.5411765, 0.5411765, 0.5647059, 1)
+hair_dark = Color(0.3529412, 0.22745098, 0.1254902, 1)
+hair_light = Color(0.5411765, 0.36078432, 0.20392157, 1)
+tool = ExtResource("6_iagrc")
+work_clip = "tool_chop"
+lines = PackedStringArray("THERE\'S IRON IN THEM YET", "HEAR THAT? GOOD ROCK.", "DUST FOR SUPPER AGAIN", "THE HILLS OUT THERE ARE RED WITH ORE")

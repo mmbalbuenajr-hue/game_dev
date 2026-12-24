@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 7
+const PROTOCOL := 8
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -802,10 +802,20 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"slept": # host -> all: everyone is in bed, the night passes
 			if sender == 1 and _own().is_resting():
 				_own().rest.sleep()
-		&"woodcutter": # Woodcutter.remote
-			var cutter := tree.get_first_node_in_group(&"woodcutter") as Woodcutter
-			if cutter and sender == 1:
-				cutter.remote(args)
+		&"folk": # host -> all: [townsman -> where he is and what he does]
+			var town := tree.get_first_node_in_group(&"settlement") as Settlement
+			if town and sender == 1:
+				town.remote_folk(args[0])
+		&"town": # host -> all: [townsman -> what is his]
+			var town := tree.get_first_node_in_group(&"settlement") as Settlement
+			if town and sender == 1:
+				town.take_people(args[0])
+		&"talk": # guest -> host: [townsman]
+			var man := (tree.get_first_node_in_group(&"settlement") as Settlement).man(args[0])
+			if man:
+				man.listen()
+		&"trade": # guest -> host: [townsman, item, how many he has more, gold he has more]
+			(tree.get_first_node_in_group(&"settlement") as Settlement).remote_trade(args)
 		&"plot": # [cell, state or {}]
 			_plots_known[args[0]] = args[1]
 			(tree.get_first_node_in_group(&"farm_land") as FarmLand).set_plot(args[0], args[1])

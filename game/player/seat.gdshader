@@ -8,6 +8,9 @@ uniform float cut = 4.0;    // rows of hip taken out
 uniform float hip = 27.0;   // the first of them
 uniform float side = 0.0;   // 1 facing right, -1 facing left, 0 toward or away from us
 uniform float knee = 4.0;   // how far the thighs reach forward
+uniform bool dyed = false;  // a townsman: his own hair and skin, as in hair.gdshader
+uniform vec3 dark = vec3(0.30, 0.17, 0.10);
+uniform vec3 light = vec3(0.36, 0.21, 0.13);
 
 varying vec4 tint;
 
@@ -32,6 +35,10 @@ void fragment() {
 	if (x < 0.0 || x > 47.0 || y < 0.0 || y > 47.0) {
 		COLOR = vec4(0.0);
 	} else {
-		COLOR = texture(TEXTURE, (cell + vec2(x, y) + 0.5) * TEXTURE_PIXEL_SIZE) * tint;
+		vec4 c = texture(TEXTURE, (cell + vec2(x, y) + 0.5) * TEXTURE_PIXEL_SIZE);
+		if (dyed && c.b < c.r * 0.52 && c.g > c.r * 0.55 && c.r > 0.2) {
+			c.rgb = mix(dark, light, smoothstep(0.35, 0.9, c.r));
+		}
+		COLOR = c * tint;
 	}
 }

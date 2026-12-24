@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/fish_rack.tres" id="1_hgfki"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_fish_rack.png" id="2_dx1ec"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_hwxas"]
+
+[resource]
+script = ExtResource("3_hwxas")
+id = &"home_fish_rack"
+display_name = "Fish Rack"
+description = "The smell keeps thieves away."
+icon = ExtResource("2_dx1ec")
+max_stack = 999
+furnishing = ExtResource("1_hgfki")

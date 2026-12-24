@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/iron_tools.png" id="1_dji22"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_cowpm"]
+
+[resource]
+script = ExtResource("2_cowpm")
+id = &"iron_tools"
+display_name = "Iron Tools"
+description = "Hammer and tongs. Townsfolk work better with them."
+icon = ExtResource("1_dji22")
+max_stack = 20

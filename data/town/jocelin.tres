@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_os4j8"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_1ihhf"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_2c4bl"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_3wsqc"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_jl72s"]
+
+[resource]
+script = ExtResource("5_jl72s")
+id = &"jocelin"
+display_name = "JOCELIN"
+trade = "Merchant"
+order = 7
+home = &"trading"
+workplace = &"market"
+works_at = Array[StringName]([&"market_stall"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"shop_counter", &"market_stall"])
+commons_share = 0.0
+likes = Array[StringName]([&"pewter_cup", &"book_red"])
+starts_with = {
+&"barley": 4
+}
+gold = 260
+clothes = Array[ExtResource("1_os4j8")]([ExtResource("2_1ihhf"), ExtResource("3_2c4bl"), ExtResource("4_3wsqc")])
+chest_tint = Color(0.6039216, 0.26666668, 0.21960784, 1)
+legs_tint = Color(0.36078432, 0.2901961, 0.34509805, 1)
+hood_tint = Color(0.54901963, 0.22745098, 0.20392157, 1)
+hair_dark = Color(0.17254902, 0.10980392, 0.078431375, 1)
+hair_light = Color(0.29803923, 0.20392157, 0.14117648, 1)
+lines = PackedStringArray("BUY LOW, SELL TO YOU", "EVERYTHING HAS A PRICE. MOST THINGS HAVE TWO.", "THE CARAVAN COMES AT DAWN", "NO REFUNDS ON CABBAGES")

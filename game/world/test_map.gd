@@ -1,5 +1,5 @@
 extends Node2D
-## Temporary test environment. Placeholder tiles; replace with real tilesets later.
+## The forest: the old map with the town and the lake in the middle, the wilds (Wilds) all round it.
 ## The scattered props sit in chunks (group map_chunk, meta chunk_rect, made by the build script);
 ## only the chunks near the camera are visible, which keeps the big map cheap to draw.
 
@@ -16,12 +16,29 @@ var _last_view := Rect2()
 func _ready() -> void:
 	add_child(Seasons.new()) # the forest has seasons; a dungeon's map makes none
 	ground.add_to_group(&"world_ground") # the minimap reads it
-	var cells := ground.get_used_rect()
-	var tile := Vector2(ground.tile_set.tile_size)
-	player.set_camera_limits(Rect2(Vector2(cells.position) * tile, Vector2(cells.size) * tile))
+	var wilds := Wilds.new()
+	wilds.setup(ground, $Entities as Node2D, $PondDecor as Node2D, $Water as TileMapLayer, $Ponds)
+	add_child(wilds)
+	var land := Rect2(WildsGen.RECT.position * 16, WildsGen.RECT.size * 16)
+	player.set_camera_limits(land)
+	_move_bounds(land)
 	for node: Node in get_tree().get_nodes_in_group(&"map_chunk"):
 		if is_ancestor_of(node):
 			_chunks.append(node as Node2D)
+
+
+## The invisible walls stand at the ends of the land.
+func _move_bounds(land: Rect2) -> void:
+	var bounds := get_node_or_null(^"Bounds")
+	if bounds == null:
+		return
+	var sides := [Rect2(land.position - Vector2(32, 32), Vector2(land.size.x + 64, 32)), Rect2(land.position.x - 32, land.end.y, land.size.x + 64, 32),
+		Rect2(land.position.x - 32, land.position.y, 32, land.size.y), Rect2(land.end.x, land.position.y, 32, land.size.y)]
+	for i in sides.size():
+		var edge := bounds.get_node("Edge%d" % i) as CollisionShape2D
+		edge.shape = RectangleShape2D.new()
+		(edge.shape as RectangleShape2D).size = (sides[i] as Rect2).size
+		edge.position = (sides[i] as Rect2).get_center()
 
 
 func _process(_delta: float) -> void:

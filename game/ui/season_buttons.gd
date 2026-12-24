@@ -28,6 +28,8 @@ func button_rect(i: int) -> Rect2:
 
 func _process(_delta: float) -> void:
 	var there := Seasons.of(get_tree()) != null and not Coop.guest()
+	var map := get_tree().get_first_node_in_group(&"world_map") as Control
+	there = there and not (map and map.visible)
 	modulate.a = 1.0 if there else 0.0
 	mouse_filter = Control.MOUSE_FILTER_STOP if there else Control.MOUSE_FILTER_IGNORE
 	var clock := get_parent().get_node_or_null(^"TopLeft/Clock") as Control

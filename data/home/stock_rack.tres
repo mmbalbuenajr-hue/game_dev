@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_b1m6a"]
+
+[resource]
+script = ExtResource("1_b1m6a")
+id = &"stock_rack"
+size = Vector2i(4, 1)
+pics = PackedStringArray("stock_rack")
+slots = 40
+shelf_at = PackedVector2Array()
+use = &"stockpile"
+places = PackedVector2Array()

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ldk53"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_fvl8v"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_j5hal"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_jdp78"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_26syi"]
+[ext_resource type="Resource" path="res://data/items/torch.tres" id="6_563xy"]
+
+[resource]
+script = ExtResource("5_26syi")
+id = &"tam"
+display_name = "TAM"
+trade = "Lamplighter"
+order = 8
+home = &"tam"
+workplace = &"tam"
+works_at = Array[StringName]([&"fuel_bin"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"fuel_bin"])
+makes = Array[Dictionary]([{
+"count": 1.0,
+"item": &"torch",
+"needs": {
+&"plant_fiber": 1,
+&"sticks": 2
+}
+}])
+keeps = {
+&"plant_fiber": 4,
+&"sticks": 6
+}
+likes = Array[StringName]([&"book_blue", &"ale"])
+starts_with = {
+&"plant_fiber": 6,
+&"sticks": 12,
+&"torch": 2
+}
+gold = 16
+clothes = Array[ExtResource("1_ldk53")]([ExtResource("2_fvl8v"), ExtResource("3_j5hal"), ExtResource("4_jdp78")])
+chest_tint = Color(0.5411765, 0.41568628, 0.23529412, 1)
+legs_tint = Color(0.3529412, 0.29803923, 0.23529412, 1)
+hood_tint = Color(0.72156864, 0.5254902, 0.23529412, 1)
+hair_dark = Color(0.23529412, 0.14117648, 0.078431375, 1)
+hair_light = Color(0.41568628, 0.26666668, 0.14901961, 1)
+tool = ExtResource("6_563xy")
+lines = PackedStringArray("NO DARK CORNER ON MY ROUND", "FORTY FIRES AND TWO FEET", "THE NIGHTS ARE GETTING LONGER", "LEAVE A LIGHT ON")

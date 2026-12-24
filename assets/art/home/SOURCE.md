@@ -16,3 +16,6 @@ Books, tableware and food icons: `tools/make_shelf_icons.py` (drawn, no PixelLab
 Sizes: 32 px sheets for anything a man can lift or stand beside (he is 27 px tall), 64 px for beds, tables and tall cupboards.
 
 Kitchen: PixelLab create_image_pixen `7ce63f54-2cfd-48cb-a8dd-a12877c74d5f` (source/), made ready by `tools/make_kitchen_art.py`.
+
+## Trades pieces
+Forge, ore seam, alchemy table, shop counter, market stall, grain bin, stock rack, drying racks, fuel bin, chopping block, lamp post, trade signs, coin / iron / leather / salve / ale icons and the need icons are drawn by script: `tools/make_trade_art.py`.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_23lra"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_ouifw"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_72a84"]
+[ext_resource type="Resource" path="res://data/items/home_market_stall.tres" id="4_ib5te"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_dbhbk"]
+
+[resource]
+script = ExtResource("5_dbhbk")
+id = &"home_market_stall"
+result = ExtResource("4_ib5te")
+ingredients = Array[ExtResource("1_23lra")]([ExtResource("2_ouifw"), ExtResource("3_72a84")])
+amounts = PackedInt32Array(6, 8)
+category = "Trades"

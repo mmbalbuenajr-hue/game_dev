@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ale.png" id="1_krjtx"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ixr56"]
+
+[resource]
+script = ExtResource("2_ixr56")
+id = &"ale"
+display_name = "Ale"
+description = "Brown, warm, and it puts heart in you."
+icon = ExtResource("1_krjtx")
+kind = 4
+max_stack = 20
+eat_health = 5.0
+eat_stamina = 30.0

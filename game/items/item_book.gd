@@ -16,7 +16,7 @@ const STATIONS := {
 const SEASONS := {&"spring": "Spring", &"summer": "Summer", &"autumn": "Autumn", &"winter": "Winter", &"long_dusk": "The Long Dusk"}
 ## What the forest's objects are called, by how their names begin.
 const OBJECTS := {
-	"stump": "Tree stumps", "log": "Fallen logs", "rock": "Rocks", "boulder": "Boulders", "stones": "Loose stones",
+	"stump": "Tree stumps", "log": "Fallen logs", "rock": "Rocks", "iron_rock": "Rusty rocks", "boulder": "Boulders", "stones": "Loose stones",
 	"pond": "Pond shores", "marshwort": "Pond shores", "cattails": "Reeds", "reeds": "Reeds", "sedge": "Reeds",
 	"mushrooms": "Forest floor", "sticks": "Forest floor", "branch": "Forest floor", "grass": "Tall grass", "fern": "Ferns",
 }
@@ -134,6 +134,11 @@ func prepare() -> void:
 		_from(c.seed_item, "Harvests")
 	for f: FishData in _all("res://data/fishing/fish/"):
 		_from(f.item, "Fishing" + ("  (rare)" if f.rarity > FishData.Rarity.UNCOMMON else ""))
+	for t: TownsmanData in _all(Settlement.FOLK):
+		for line in t.makes:
+			_from(by_id.get(line["item"]), "%s the %s" % [t.display_name.capitalize(), t.trade.to_lower()])
+	for id: StringName in Settlement.FOREIGN:
+		_from(by_id.get(id), "The merchant's caravan")
 	for id: StringName in ELSEWHERE:
 		_from(by_id.get(id), ELSEWHERE[id])
 	for item in (load("res://data/world/treasure.tres") as TreasureData).items:

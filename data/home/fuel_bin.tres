@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_lhfkk"]
+
+[resource]
+script = ExtResource("1_lhfkk")
+id = &"fuel_bin"
+size = Vector2i(2, 1)
+pics = PackedStringArray("fuel_bin")
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

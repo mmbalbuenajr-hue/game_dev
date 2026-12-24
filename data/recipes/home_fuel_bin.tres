@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_3e2nk"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_ftqw5"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_txmju"]
+[ext_resource type="Resource" path="res://data/items/home_fuel_bin.tres" id="4_4jtwp"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_fdypi"]
+
+[resource]
+script = ExtResource("5_fdypi")
+id = &"home_fuel_bin"
+result = ExtResource("4_4jtwp")
+ingredients = Array[ExtResource("1_3e2nk")]([ExtResource("2_ftqw5"), ExtResource("3_txmju")])
+amounts = PackedInt32Array(3, 1)
+category = "Trades"

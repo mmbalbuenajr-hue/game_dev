@@ -22,6 +22,8 @@ const SHADER := preload("res://game/world/water_reflection.gdshader")
 @export var view_margin: float = 420.0
 
 var _water: TileMapLayer
+var _by_block: Dictionary = {} ## blocks still to be made -> their water tiles
+var _atlas: Image
 var _blocks: Dictionary = {} ## Vector2i -> Sprite2D (mask holder)
 var _static: Array[Dictionary] = [] ## {source: Sprite2D, copy: Sprite2D, base: float}
 var _movers: Dictionary = {} ## Node2D -> {Vector2i block: Node2D holder}
@@ -60,6 +62,21 @@ func _build() -> void:
 		return
 	_build_masks()
 	_build_static()
+	var wilds := Wilds.of(get_tree())
+	if wilds:
+		wilds.chunk_loaded.connect(_on_chunk_loaded)
+
+
+func _on_chunk_loaded(key: Vector2i, chunk: Node2D) -> void:
+	var r := Wilds.chunk_rect(key).grow(BLOCK)
+	for b: Vector2i in _by_block.keys():
+		if r.intersects(Rect2(Vector2(b * BLOCK), Vector2(BLOCK, BLOCK))):
+			_make_block(b)
+	if _blocks_over(Wilds.chunk_rect(key).grow(120.0)).is_empty():
+		return
+	for p in chunk.get_children():
+		if not p is Sprite2D:
+			_reflect(p as Node2D)
 
 
 ## One mask per 256 px block that holds water: alpha 1 on each water pixel of the tiles there.
@@ -75,35 +92,49 @@ func _build_masks() -> void:
 		if not by_block.has(b):
 			by_block[b] = []
 		(by_block[b] as Array).append(cell)
-	for b: Vector2i in by_block:
-		var img := Image.create(BLOCK, BLOCK, false, Image.FORMAT_LA8)
-		var any := false
-		for cell: Vector2i in by_block[b]:
-			var data := _water.get_cell_tile_data(cell)
-			if data == null or float(data.get_custom_data("water")) <= 0.0:
-				continue
-			var origin := Vector2i(cell.x * 16 - b.x * BLOCK, cell.y * 16 - b.y * BLOCK)
-			var full := float(data.get_custom_data("water")) >= 1.0
-			var at := _water.get_cell_atlas_coords(cell) * 16
-			for y in 16:
-				for x in 16:
-					var wet := full
-					if not full and atlas:
-						var c := atlas.get_pixel(at.x + x, at.y + y)
-						wet = c.b > c.r + 0.015 and c.r < c.g + 0.04
-					if wet:
-						img.set_pixel(origin.x + x, origin.y + y, Color(1, 1, 1, 1))
-						any = true
-		if not any:
+	_by_block = by_block
+	_atlas = atlas
+	for b: Vector2i in by_block.keys(): # (_make_block takes them out)
+		if not Wilds.is_wild(Vector2(b * BLOCK) + Vector2(BLOCK, BLOCK) / 2.0):
+			_make_block(b) # (those of the wilds when he comes near)
+
+
+func _make_block(b: Vector2i) -> void:
+	var atlas := _atlas
+	var by_block := _by_block
+	var img := Image.create(BLOCK, BLOCK, false, Image.FORMAT_LA8)
+	var any := false
+	for cell: Vector2i in by_block[b]:
+		var data := _water.get_cell_tile_data(cell)
+		if data == null or float(data.get_custom_data("water")) <= 0.0:
 			continue
-		var holder := Sprite2D.new()
-		holder.name = "Block_%d_%d" % [b.x, b.y]
-		holder.centered = false
-		holder.texture = ImageTexture.create_from_image(img)
-		holder.position = Vector2(b * BLOCK) + _water.global_position - global_position
-		holder.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
-		add_child(holder)
-		_blocks[b] = holder
+		var origin := Vector2i(cell.x * 16 - b.x * BLOCK, cell.y * 16 - b.y * BLOCK)
+		var full := float(data.get_custom_data("water")) >= 1.0
+		var at := _water.get_cell_atlas_coords(cell) * 16
+		if full:
+			img.fill_rect(Rect2i(origin, Vector2i(16, 16)), Color.WHITE)
+			any = true
+			continue
+		for y in 16:
+			for x in 16:
+				var wet := full
+				if not full and atlas:
+					var c := atlas.get_pixel(at.x + x, at.y + y)
+					wet = c.b > c.r + 0.015 and c.r < c.g + 0.04
+				if wet:
+					img.set_pixel(origin.x + x, origin.y + y, Color(1, 1, 1, 1))
+					any = true
+	by_block.erase(b)
+	if not any:
+		return
+	var holder := Sprite2D.new()
+	holder.name = "Block_%d_%d" % [b.x, b.y]
+	holder.centered = false
+	holder.texture = ImageTexture.create_from_image(img)
+	holder.position = Vector2(b * BLOCK) + _water.global_position - global_position
+	holder.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	add_child(holder)
+	_blocks[b] = holder
 
 
 ## Copies of the props standing near the water (once; kept in step by _check_static).
@@ -120,17 +151,21 @@ func _build_static() -> void:
 		elif n is Node2D:
 			props.append(n as Node2D)
 	for p in props:
-		var sprite := p.get_node_or_null(^"Sprite") as Sprite2D
-		if sprite == null or sprite.texture == null:
-			continue
-		var base := p.global_position.y
-		var rect := _mirrored_rect(sprite, base)
-		for b: Vector2i in _blocks_over(rect):
-			var copy := Sprite2D.new()
-			copy.material = _mat
-			(_blocks[b] as Node2D).add_child(copy)
-			_static.append({"source": sprite, "copy": copy, "base": base})
-			_sync(copy, sprite, base)
+		_reflect(p)
+
+
+func _reflect(p: Node2D) -> void:
+	var sprite := p.get_node_or_null(^"Sprite") as Sprite2D
+	if sprite == null or sprite.texture == null:
+		return
+	var base := p.global_position.y
+	var rect := _mirrored_rect(sprite, base)
+	for b: Vector2i in _blocks_over(rect):
+		var copy := Sprite2D.new()
+		copy.material = _mat
+		(_blocks[b] as Node2D).add_child(copy)
+		_static.append({"source": sprite, "copy": copy, "base": base})
+		_sync(copy, sprite, base)
 
 
 ## The picture's rect after mirroring about the feet line `base`.
@@ -196,6 +231,8 @@ func _process(delta: float) -> void:
 		var holder := _blocks[b] as Sprite2D
 		var r := Rect2(holder.global_position, Vector2(BLOCK, BLOCK))
 		holder.visible = r.intersects(view.grow(view_margin - 200.0))
+		if not holder.visible:
+			continue
 		var frozen := 0.0 if _seasons == null or _near_lake(r) else _seasons.ice
 		holder.self_modulate.a = 1.0
 		for c in holder.get_children():

@@ -1,0 +1,41 @@
+class_name TownsmanData
+extends Resource
+## One of the town's people (data/town/<id>.tres, designer-editable): who he is, where he lives and works, what his
+## trade needs and makes, and how he shares it out. Settlement runs the trade, Townsman walks about.
+
+@export var id: StringName
+@export var display_name: String = ""
+@export var trade: String = "" ## "Farmer"
+@export var order: int = 0
+@export_group("Place")
+@export var home: StringName ## his building in TownPlan (his bed is in it)
+@export var workplace: StringName ## the building or yard he works in
+@export var works_at: Array[StringName] = [] ## pieces there he goes to (Furnishing ids)
+@export var spots: PackedVector2Array = PackedVector2Array() ## tiles he goes to instead: the shore, the hunting ground
+@export var outdoors: bool = false ## a storm keeps him from it
+@export var needs_pieces: Array[StringName] = [] ## his workplace must have all of these
+@export_group("Trade")
+## What he makes: {"item": id, "count": a work hour, "needs": {id: count}, "seasons": [..] (empty: always),
+## "chance": 0..1}. One line after another, those he has the makings for.
+@export var makes: Array[Dictionary] = []
+## Kept back so he can go on working, before anything is shared: id -> how many.
+@export var keeps: Dictionary = {}
+## Of the rest: this share goes to the granary and the stockpile, the other he sells.
+@export_range(0.0, 1.0) var commons_share: float = 0.4
+## How much his trade gives by season (1 when missing).
+@export var season_yield: Dictionary = {}
+## Things he wants to buy when he has the gold (luxuries), by id.
+@export var likes: Array[StringName] = []
+@export var starts_with: Dictionary = {} ## goods, id -> count
+@export var gold: int = 20
+@export_group("Look")
+@export var clothes: Array[ItemData] = []
+@export var chest_tint: Color = Color.WHITE
+@export var legs_tint: Color = Color.WHITE
+@export var hood_tint: Color = Color.WHITE
+@export var hair_dark: Color = Color(0.30, 0.17, 0.10)
+@export var hair_light: Color = Color(0.36, 0.21, 0.13)
+@export var tool: ItemData ## in his hand at work
+@export var work_clip: String = "" ## &"tool_chop", &"tool_dig" or &"attack_strike"; empty: he stands at it
+@export_group("Talk")
+@export var lines: PackedStringArray = PackedStringArray()

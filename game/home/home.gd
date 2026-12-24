@@ -59,6 +59,7 @@ var _kitchen: KitchenPanel
 var _lost: Array = [] # what a loaded game kept in things that hold nothing now
 var _faded: Dictionary = {}
 var _roof_tex: ImageTexture
+var _doors: Array[Vector2i] = []
 var roof_map: Image ## one pixel a map tile, white where no rain falls
 var _clips: Array[ShaderMaterial] = []
 var _kinds: Dictionary = {}
@@ -213,6 +214,10 @@ func _settle() -> void:
 					and (_indoor.has(above + Vector2i.LEFT) or _indoor.has(above + Vector2i.RIGHT))):
 				_front[t] = true
 	_update_roof()
+	_doors.clear()
+	for t: Vector2i in _at[Furnishing.Layer.WALL]:
+		if wall_at(t) == &"door":
+			_doors.append(t)
 	for key: Vector3i in pieces:
 		if key.z == Furnishing.Layer.WALL or key.z == Furnishing.Layer.HUNG:
 			(pieces[key]["node"] as Node2D).queue_redraw()
@@ -220,7 +225,7 @@ func _settle() -> void:
 
 # ---------------------------------------------------------------- keeping the weather out
 
-const MAP := Vector2i(304, 202)
+const MAP := WildsGen.RECT ## tiles
 
 
 ## Rain, splashes, falling leaves and fog get told where the roofs are.
@@ -238,19 +243,20 @@ func _clip_weather() -> void:
 			m.shader = preload("res://game/home/roof_clip.gdshader")
 			var strip := p.material as CanvasItemMaterial
 			m.set_shader_parameter(&"frames", float(strip.particles_anim_h_frames) if strip and strip.particles_animation else 1.0)
-			m.set_shader_parameter(&"map_size", Vector2(MAP * TILE))
+			m.set_shader_parameter(&"map_size", Vector2(MAP.size * TILE))
+			m.set_shader_parameter(&"map_from", Vector2(MAP.position * TILE))
 			p.material = m
 			_clips.append(m)
 	_update_roof()
 
 
 func _update_roof() -> void:
-	var img := Image.create(MAP.x, MAP.y, false, Image.FORMAT_R8)
+	var img := Image.create(MAP.size.x, MAP.size.y, false, Image.FORMAT_R8)
 	for t: Vector2i in _roofed:
 		for up in 3: # the walls stand two tiles tall on screen
 			var p := t - Vector2i(0, up)
-			if p.x >= 0 and p.y >= 0 and p.x < MAP.x and p.y < MAP.y:
-				img.set_pixelv(p, Color.WHITE)
+			if MAP.has_point(p):
+				img.set_pixelv(p - MAP.position, Color.WHITE)
 	roof_map = img
 	if _roof_tex == null:
 		_roof_tex = ImageTexture.create_from_image(img)
@@ -260,7 +266,7 @@ func _update_roof() -> void:
 		m.set_shader_parameter(&"roof", _roof_tex)
 	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
 	if weather:
-		weather.set_roof(_roof_tex, Vector2(MAP * TILE))
+		weather.set_roof(_roof_tex, Rect2(MAP.position * TILE, MAP.size * TILE))
 
 
 # ---------------------------------------------------------------- building
@@ -303,7 +309,7 @@ func why_not(data: Furnishing, origin: Vector2i) -> String:
 		return ""
 	var rect := _rect_of(data, origin)
 	var ground := get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
-	if ground and not ground.get_used_rect().grow(-1).encloses(Rect2i(origin, data.size)):
+	if ground and not Wilds.land(get_tree()).grow(-1).encloses(Rect2i(origin, data.size)):
 		return "NO ROOM"
 	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 	var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand
@@ -438,7 +444,7 @@ func _light_up(p: Dictionary, origin: Vector2i, fuel: Variant) -> void:
 	var lamp := Lamp.new()
 	lamp.radius = data.light
 	lamp.fire = data.fire
-	lamp.stands_at = rect.get_center()
+	lamp.stands_at = rect.get_center() + (Vector2(0, 16) if data.layer == Furnishing.Layer.HUNG else Vector2.ZERO) # (on a wall: the ground in front of it)
 	lamp.day = 0.35 if data.fire else 0.12
 	lamp.rest_radius = 40.0 if data.rest else 0.0
 	lamp.flame = data.flame
@@ -794,6 +800,9 @@ func sitter(key: Vector3i, i: int) -> Player:
 	for who in Coop.players(get_tree()):
 		if who.rest.key == key and who.rest.place == i:
 			return who
+	for who in get_tree().get_nodes_in_group(&"townsfolk"):
+		if (who as Player).rest.key == key and (who as Player).rest.place == i:
+			return who as Player
 	return null
 
 
@@ -909,7 +918,7 @@ func _process(delta: float) -> void:
 
 ## Doors stand open while someone is by them.
 func _open_doors() -> void:
-	for t: Vector2i in _at[Furnishing.Layer.WALL]:
+	for t: Vector2i in _doors:
 		if wall_at(t) != &"door":
 			continue
 		var p := piece_at(t, Furnishing.Layer.WALL)
@@ -1159,6 +1168,32 @@ func _draw_hint() -> void:
 	if (p["data"] as Furnishing).flame != &"":
 		top -= 8.0 # clear of the flames
 	WorldHint.draw_key(_hint, Vector2(r.get_center().x, top - 2.0) - _entities.global_position)
+
+
+## Everything in the room a tile lies in (walls and doors end it): {"tiles", "pieces": [keys], "doors": n}, or {}
+## in the open.
+func room_of(tile: Vector2i) -> Dictionary:
+	if not is_indoor(tile):
+		return {}
+	var tiles := {tile: true}
+	var queue: Array[Vector2i] = [tile]
+	var keys := {}
+	var doors := {}
+	while not queue.is_empty() and tiles.size() < 600:
+		var t: Vector2i = queue.pop_back()
+		for layer: int in [Furnishing.Layer.THING, Furnishing.Layer.HUNG]:
+			if _at[layer].has(t):
+				keys[_at[layer][t]] = true
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n := t + d
+			if tiles.has(n):
+				continue
+			if wall_at(n) == &"door":
+				doors[n] = true
+			elif wall_at(n) == &"" and is_indoor(n):
+				tiles[n] = true
+				queue.append(n)
+	return {"tiles": tiles, "pieces": keys.keys(), "doors": doors.size()}
 
 
 ## On the maps: tile -> colour.

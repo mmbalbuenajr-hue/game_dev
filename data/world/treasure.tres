@@ -11,10 +11,11 @@
 [ext_resource type="Resource" path="res://data/items/marshwort.tres" id="9_4asam"]
 [ext_resource type="Resource" path="res://data/items/carrot_seeds.tres" id="10_2k5gt"]
 [ext_resource type="Script" path="res://game/world/treasure_data.gd" id="11_5ebuu"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="11_m0hj3"]
 
 [resource]
 script = ExtResource("11_5ebuu")
-items = Array[ExtResource("1_qfwjh")]([ExtResource("2_m0hj3"), ExtResource("3_0t7jy"), ExtResource("4_dn8yk"), ExtResource("5_arsjq"), ExtResource("6_hhmu6"), ExtResource("7_w1xgf"), ExtResource("8_ljtof"), ExtResource("9_4asam"), ExtResource("10_2k5gt")])
-weights = PackedFloat32Array(3, 2, 2, 1.5, 1.5, 1.5, 1, 2, 1.5)
-lows = PackedInt32Array(2, 1, 3, 1, 1, 1, 1, 2, 3)
-highs = PackedInt32Array(4, 2, 6, 3, 2, 3, 2, 4, 6)
+items = Array[ExtResource("1_qfwjh")]([ExtResource("2_m0hj3"), ExtResource("3_0t7jy"), ExtResource("4_dn8yk"), ExtResource("5_arsjq"), ExtResource("6_hhmu6"), ExtResource("7_w1xgf"), ExtResource("8_ljtof"), ExtResource("9_4asam"), ExtResource("10_2k5gt"), ExtResource("11_m0hj3")])
+weights = PackedFloat32Array(3, 2, 2, 1.5, 1.5, 1.5, 1, 2, 1.5, 3)
+lows = PackedInt32Array(2, 1, 3, 1, 1, 1, 1, 2, 3, 12)
+highs = PackedInt32Array(4, 2, 6, 3, 2, 3, 2, 4, 6, 30)

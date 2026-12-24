@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/alchemy_table.tres" id="1_jxj80"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_alchemy_table.png" id="2_x7ya3"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_alw7h"]
+
+[resource]
+script = ExtResource("3_alw7h")
+id = &"home_alchemy_table"
+display_name = "Alchemy Table"
+description = "Still, mortar and little bottles."
+icon = ExtResource("2_x7ya3")
+max_stack = 999
+furnishing = ExtResource("1_jxj80")

@@ -74,6 +74,14 @@ func step(key: Vector2i, stage: int, animate: bool = true) -> void:
 		harvesting.forget(Vector2(key))
 
 
+## A piece of the wilds is back: the trees growing again in it stand as high as they are.
+func restore(area: Rect2) -> void:
+	for key: Vector2i in trees:
+		var stage := int(trees[key]["stage"])
+		if stage != Stage.STUMP and area.has_point(Vector2(key)) and Wilds.is_wild(Vector2(key)):
+			_place(Vector2(key), STAGE_PROP.get(stage, trees[key]["prop"]), bool(trees[key]["flip"]), false)
+
+
 func _blocked(at: Vector2, stage: int) -> bool:
 	var room := 14.0 if stage == Stage.SAPLING else 26.0
 	for who in Coop.players(get_tree()):
@@ -98,6 +106,9 @@ func _blocked(at: Vector2, stage: int) -> bool:
 
 
 func _place(at: Vector2, prop: String, flip: bool, animate: bool) -> void:
+	var wilds := Wilds.of(get_tree())
+	if wilds and not wilds.is_loaded(at):
+		return # it grows unseen; restore() sets it there when someone comes
 	var old := harvesting.thing_at(at)
 	if old:
 		old.queue_free()

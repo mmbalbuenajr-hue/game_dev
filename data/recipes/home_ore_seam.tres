@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_0xg33"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_es8en"]
+[ext_resource type="Resource" path="res://data/items/iron_ore.tres" id="3_bfvhn"]
+[ext_resource type="Resource" path="res://data/items/home_ore_seam.tres" id="4_lwaoh"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_l0qi2"]
+
+[resource]
+script = ExtResource("5_l0qi2")
+id = &"home_ore_seam"
+result = ExtResource("4_lwaoh")
+ingredients = Array[ExtResource("1_0xg33")]([ExtResource("2_es8en"), ExtResource("3_bfvhn")])
+amounts = PackedInt32Array(30, 12)
+category = "Trades"

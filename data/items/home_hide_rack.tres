@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/hide_rack.tres" id="1_ugjm6"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_hide_rack.png" id="2_2t40m"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_tai8c"]
+
+[resource]
+script = ExtResource("3_tai8c")
+id = &"home_hide_rack"
+display_name = "Tanner's Frame"
+description = "A hide, stretched to dry."
+icon = ExtResource("2_2t40m")
+max_stack = 999
+furnishing = ExtResource("1_ugjm6")

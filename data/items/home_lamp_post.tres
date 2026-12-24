@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/lamp_post.tres" id="1_siqbw"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_lamp_post.png" id="2_wpvn7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_qveux"]
+
+[resource]
+script = ExtResource("3_qveux")
+id = &"home_lamp_post"
+display_name = "Street Cresset"
+description = "A basket of fire on a post. Burns charcoal or logs."
+icon = ExtResource("2_wpvn7")
+max_stack = 999
+furnishing = ExtResource("1_siqbw")

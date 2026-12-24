@@ -39,6 +39,9 @@ func _ready() -> void:
 
 func _bind_player() -> void:
 	_player = get_tree().get_first_node_in_group(&"player") as Player
+	var wilds := Wilds.of(get_tree())
+	if wilds:
+		wilds.chunk_loaded.connect(_on_chunk_loaded)
 	if _player:
 		_player.tool_used.connect(_on_tool_used)
 
@@ -118,8 +121,11 @@ func forget(at: Vector2) -> void:
 ## The map chunk `at` lies in (its parent for things put there), or Entities.
 func chunk_for(at: Vector2) -> Node:
 	var entities := get_tree().get_first_node_in_group(&"player").get_parent()
+	var wilds := Wilds.of(get_tree())
+	if wilds and wilds.chunk_at(at):
+		return wilds.chunk_at(at)
 	for node in entities.get_children():
-		if node.is_in_group(&"map_chunk") and (node.get_meta(&"chunk_rect") as Rect2).has_point(at):
+		if node.is_in_group(&"map_chunk") and not node.has_meta(&"wild") and (node.get_meta(&"chunk_rect") as Rect2).has_point(at):
 			return node
 	return entities
 
@@ -141,12 +147,51 @@ func thing_at(at: Vector2) -> Harvestable:
 func remote_hit(pos: Vector2, used_tool: StringName, from: Vector2, broke: bool) -> void:
 	var target := thing_at(pos)
 	if target == null:
+		_broke_unseen(pos, broke)
 		return
 	target.loot = false
 	if target.can_harvest_with(used_tool):
 		target.hits = 1 if broke else maxi(target.hits, 2)
 	if not _strike(target, used_tool, from) and is_instance_valid(target):
 		target.loot = true
+
+
+## It stands in a part of the wilds that isn't up here: only written down.
+func _broke_unseen(pos: Vector2, broke: bool) -> void:
+	var wilds := Wilds.of(get_tree())
+	if not broke or wilds == null or wilds.is_loaded(pos):
+		return
+	var prop := wilds.prop_at(pos)
+	if not prop.is_empty() and not regrowth.broke(pos, prop[0], prop[2], (prop[0] as String) in WildsGen.TREES):
+		_broken.append(pos)
+
+
+## A piece of the wilds is back: what he broke there is gone again, and what grows back is as far as it is.
+func _on_chunk_loaded(key: Vector2i, chunk: Node2D) -> void:
+	var r := Wilds.chunk_rect(key)
+	var standing := {}
+	for at in _broken:
+		if not r.has_point(at) or not Wilds.is_wild(at):
+			continue
+		if standing.is_empty():
+			for thing in chunk.get_children():
+				if thing is Harvestable:
+					standing[Vector2i((thing as Harvestable).global_position.round())] = thing
+		_take_away(at, standing)
+	regrowth.restore(r)
+
+
+func _take_away(at: Vector2, standing: Dictionary) -> void:
+	var key := Vector2i(at.round())
+	var thing := standing.get(key) as Harvestable
+	if thing == null:
+		return
+	var left := thing.vanish() as Harvestable
+	if left:
+		standing[key] = left
+	else:
+		standing.erase(key)
+	object_broken.emit(at, thing.falls)
 
 
 ## The woodcutter's blow at `target`. Returns the logs in it when it falls, 0 while it stands.
@@ -228,14 +273,5 @@ func load_state(state: Dictionary) -> void:
 	_broken.clear()
 	for at: Vector2 in state.get("broken", PackedVector2Array()):
 		_broken.append(at)
-		var key := Vector2i(at.round())
-		var thing := standing.get(key) as Harvestable
-		if thing == null:
-			continue
-		var left := thing.vanish() as Harvestable
-		if left:
-			standing[key] = left
-		else:
-			standing.erase(key)
-		object_broken.emit(at, thing.falls)
+		_take_away(at, standing)
 	regrowth.load_state(state.get("regrow", []))

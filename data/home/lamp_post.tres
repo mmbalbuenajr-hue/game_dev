@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_0epve"]
+
+[resource]
+script = ExtResource("1_0epve")
+id = &"lamp_post"
+pics = PackedStringArray("lamp_post")
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()
+light = 92.0
+flame = &"torch"
+fuel_slots = 2
+thrift = 4.0
+fire = true

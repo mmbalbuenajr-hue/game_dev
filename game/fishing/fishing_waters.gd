@@ -20,7 +20,8 @@ var _rect: Rect2i
 var _frac: PackedFloat32Array ## share of each tile that is water (0..1)
 var _dist: PackedFloat32Array ## tiles from the bank (0 on the bank / dry land)
 var _body: PackedInt32Array ## body index of each tile, -1 when dry
-var _bodies: Array[Dictionary] = [] ## {area, name, marker, tiles, centre}
+var _wet: PackedInt32Array ## the tiles with water in them, row by row
+var _bodies: Array[Dictionary] = [] ## {cells, area, name, marker, tiles, centre}
 var _stock: Dictionary = {} ## Vector2i(body, depth) -> fish left
 var depth_texture: ImageTexture
 
@@ -42,82 +43,68 @@ func _build() -> void:
 	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	if _water == null:
 		return
-	_rect = _water.get_used_rect()
+	_rect = _water.get_used_rect().grow(1)
 	var w := _rect.size.x
 	var h := _rect.size.y
-	var n := w * h
-	_frac.resize(n)
-	_dist.resize(n)
-	_body.resize(n)
-	for y in h:
-		for x in w:
-			var data := _water.get_cell_tile_data(_rect.position + Vector2i(x, y))
-			_frac[y * w + x] = float(data.get_custom_data("water")) if data else 0.0
-			_body[y * w + x] = -1
-	_measure_depth(w, h)
-	_find_bodies(w, h)
+	_frac.resize(w * h)
+	_frac.fill(0.0)
+	_dist.resize(w * h)
+	_dist.fill(0.0)
+	_body.resize(w * h)
+	_body.fill(-1)
+	_wet.clear()
+	var share := {} # tile picture -> how much of it is water
+	for cell in _water.get_used_cells():
+		var picture := _water.get_cell_atlas_coords(cell)
+		if not share.has(picture):
+			var data := _water.get_cell_tile_data(cell)
+			share[picture] = float(data.get_custom_data("water")) if data else 0.0
+		if float(share[picture]) > 0.0:
+			var i := (cell.y - _rect.position.y) * w + cell.x - _rect.position.x
+			_frac[i] = share[picture]
+			_wet.append(i)
+	_wet.sort()
+	_measure_depth(w)
+	_find_bodies(w)
 	_make_depth_map(w, h)
 
 
 ## Chamfer distance (3-4) from every tile that isn't wholly water: tiles from the bank.
-func _measure_depth(w: int, h: int) -> void:
-	var big := 1.0e9
-	for i in w * h:
-		_dist[i] = big if _frac[i] >= 1.0 else 0.0
-	for y in h:
-		for x in w:
-			var i := y * w + x
-			if _dist[i] == 0.0:
-				continue
-			var d := _dist[i]
-			if x > 0: d = minf(d, _dist[i - 1] + 3.0)
-			if y > 0:
-				d = minf(d, _dist[i - w] + 3.0)
-				if x > 0: d = minf(d, _dist[i - w - 1] + 4.0)
-				if x < w - 1: d = minf(d, _dist[i - w + 1] + 4.0)
-			_dist[i] = d
-	for y in range(h - 1, -1, -1):
-		for x in range(w - 1, -1, -1):
-			var i := y * w + x
-			if _dist[i] == 0.0:
-				continue
-			var d := _dist[i]
-			if x < w - 1: d = minf(d, _dist[i + 1] + 3.0)
-			if y < h - 1:
-				d = minf(d, _dist[i + w] + 3.0)
-				if x < w - 1: d = minf(d, _dist[i + w + 1] + 4.0)
-				if x > 0: d = minf(d, _dist[i + w - 1] + 4.0)
-			_dist[i] = d
-	for i in w * h:
-		_dist[i] = _dist[i] / 3.0 if _dist[i] < big else 0.0
+func _measure_depth(w: int) -> void:
+	for i in _wet:
+		_dist[i] = 1.0e9 if _frac[i] >= 1.0 else 0.0
+	for i in _wet:
+		if _dist[i] > 0.0:
+			_dist[i] = minf(_dist[i], minf(minf(_dist[i - 1], _dist[i - w]) + 3.0, minf(_dist[i - w - 1], _dist[i - w + 1]) + 4.0))
+	for k in range(_wet.size() - 1, -1, -1):
+		var i := _wet[k]
+		if _dist[i] > 0.0:
+			_dist[i] = minf(_dist[i], minf(minf(_dist[i + 1], _dist[i + w]) + 3.0, minf(_dist[i + w + 1], _dist[i + w - 1]) + 4.0))
+	for i in _wet:
+		_dist[i] /= 3.0
 
 
 ## Connected water (any tile with water in it) -> bodies; each takes the area of the marker on it.
-func _find_bodies(w: int, h: int) -> void:
+func _find_bodies(w: int) -> void:
 	_bodies.clear()
-	for start in w * h:
-		if _frac[start] <= 0.0 or _body[start] >= 0:
+	for start in _wet:
+		if _body[start] >= 0:
 			continue
 		var id := _bodies.size()
-		var stack: Array[int] = [start]
+		var cells := PackedInt32Array([start])
 		_body[start] = id
-		var count := 0
 		var sum := Vector2.ZERO
-		while not stack.is_empty():
-			var i: int = stack.pop_back()
-			count += 1
+		var next := 0
+		while next < cells.size():
+			var i := cells[next]
+			next += 1
 			sum += Vector2(i % w, i / w)
-			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var x := i % w + o.x
-				var y := i / w + o.y
-				if x < 0 or y < 0 or x >= w or y >= h:
-					continue
-				var j := y * w + x
+			for j: int in [i + 1, i - 1, i + w, i - w]:
 				if _frac[j] > 0.0 and _body[j] < 0:
 					_body[j] = id
-					stack.append(j)
-		var centre := _tile_world(Vector2i(sum / count) + _rect.position)
-		_bodies.append({"area": default_area, "name": "", "marker": null, "tiles": count, "centre": centre})
+					cells.append(j)
+		var centre := _tile_world(Vector2i(sum / cells.size()) + _rect.position)
+		_bodies.append({"area": default_area, "name": "", "marker": null, "tiles": cells.size(), "centre": centre, "cells": cells})
 	for marker: Node in get_tree().get_nodes_in_group(&"pond"):
 		var m := marker as Node2D
 		var b := _nearest_body(m.global_position)
@@ -153,15 +140,11 @@ func _nearest_body(at: Vector2) -> int:
 ## So the colour bands follow the fishing depths.
 func _make_depth_map(w: int, h: int) -> void:
 	var img := Image.create(w, h, false, Image.FORMAT_L8)
-	for y in h:
-		for x in w:
-			var i := y * w + x
-			var v := 0.0
-			if _body[i] >= 0 and _frac[i] >= 1.0:
-				var area := _bodies[_body[i]]["area"] as WaterAreaData
-				if area:
-					v = depth_shade(_dist[i], area)
-			img.set_pixel(x, y, Color(v, v, v))
+	for i in _wet:
+		var area := _bodies[_body[i]]["area"] as WaterAreaData
+		if _frac[i] >= 1.0 and area:
+			var v := depth_shade(_dist[i], area)
+			img.set_pixel(i % w, i / w, Color(v, v, v))
 	depth_texture = ImageTexture.create_from_image(img)
 	var mat := _water.material as ShaderMaterial
 	if mat:
@@ -259,8 +242,8 @@ func body_depth_counts(body: int) -> PackedInt32Array:
 	if body < 0 or body >= _bodies.size():
 		return counts
 	var area := _bodies[body]["area"] as WaterAreaData
-	for i in _body.size():
-		if _body[i] == body and _frac[i] >= 1.0 and area:
+	for i: int in _bodies[body]["cells"]:
+		if _frac[i] >= 1.0 and area:
 			counts[area.depth_for(_dist[i])] += 1
 	return counts
 
@@ -282,8 +265,8 @@ func water_spot(body: int, depth: int = -1, near: Vector2 = Vector2.INF, rng: Ra
 	var best := Vector2.INF
 	var best_d := INF
 	var area := _bodies[body]["area"] as WaterAreaData if body >= 0 and body < _bodies.size() else null
-	for i in _body.size():
-		if _body[i] != body or _frac[i] < 1.0:
+	for i: int in (_bodies[body]["cells"] if area else []):
+		if _frac[i] < 1.0:
 			continue
 		if depth >= 0 and area and int(area.depth_for(_dist[i])) != depth:
 			continue

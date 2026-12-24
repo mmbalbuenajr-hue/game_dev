@@ -32,6 +32,7 @@ var _burning: float = 1.0
 var _look: float = 0.0
 var _frame: int = -1
 var _seen: bool = true
+var _owed: float = 0.0 ## time not yet burned
 
 
 func _ready() -> void:
@@ -127,8 +128,12 @@ func open_panel(toggle: bool = false) -> bool:
 
 func _process(delta: float) -> void:
 	_t += delta
-	burn(game_time(delta))
+	_owed += delta
 	_look -= delta
+	if not _seen and _look > 0.0:
+		return # far away: a look now and then does (there are sixty of them in town)
+	burn(game_time(_owed))
+	_owed = 0.0
 	if _look <= 0.0:
 		_look = 0.4
 		var player := get_tree().get_first_node_in_group(&"player") as Node2D

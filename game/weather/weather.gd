@@ -493,11 +493,12 @@ func _update_visuals(delta: float) -> void:
 
 
 ## Home: where the roofs are (one texel a map tile), so fog and cloud shadows stay out of the rooms.
-func set_roof(roof: Texture2D, map_px: Vector2) -> void:
+func set_roof(roof: Texture2D, land: Rect2) -> void:
 	for rect: ColorRect in [_clouds_rect, _fog_rect]:
 		if rect:
 			(rect.material as ShaderMaterial).set_shader_parameter(&"roof", roof)
-			(rect.material as ShaderMaterial).set_shader_parameter(&"map_size", map_px)
+			(rect.material as ShaderMaterial).set_shader_parameter(&"map_size", land.size)
+			(rect.material as ShaderMaterial).set_shader_parameter(&"map_from", land.position)
 
 
 func _set_overlay(rect: ColorRect, amount: float) -> void:

@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/stones.tres" id="4_6363q"]
 [ext_resource type="Resource" path="res://data/items/torch.tres" id="5_weik8"]
 [ext_resource type="SpriteFrames" path="res://assets/art/monsters/frostbound_goblin/frostbound_goblin_frames.tres" id="6_bkfpp"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="6_enfvf"]
 [ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="7_b220d"]
 
 [resource]
@@ -44,10 +45,10 @@ attack_cooldown = 1.7
 attack_windup = 0.45
 lunge_speed = 50.0
 hit_chill = 2.0
-drop_items = Array[ExtResource("1_wwix1")]([ExtResource("2_enfvf"), ExtResource("3_u200q"), ExtResource("4_6363q"), ExtResource("5_weik8")])
-drop_chances = PackedFloat32Array(1, 0.8, 0.4, 0.12)
-drop_min = PackedInt32Array(1, 1, 1, 1)
-drop_max = PackedInt32Array(2, 1, 2, 1)
+drop_items = Array[ExtResource("1_wwix1")]([ExtResource("2_enfvf"), ExtResource("3_u200q"), ExtResource("4_6363q"), ExtResource("5_weik8"), ExtResource("6_enfvf")])
+drop_chances = PackedFloat32Array(1, 0.8, 0.4, 0.12, 0.9)
+drop_min = PackedInt32Array(1, 1, 1, 1, 3)
+drop_max = PackedInt32Array(2, 1, 2, 1, 8)
 frames = ExtResource("6_bkfpp")
 sprite_offset = Vector2(0, -18)
 body_radius = 6.0

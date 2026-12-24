@@ -125,6 +125,9 @@ var _dig_sound: AudioStream
 var _rng := RandomNumberGenerator.new()
 var _scatter_rng := RandomNumberGenerator.new()
 var _scatter_left: int = 0
+var _wild_queue: Array[Vector2i] = [] # chunks of the wilds waiting for their puddles
+var _wild_sites: Dictionary = {} # chunk -> its sites
+var _wild_seed: int = 0
 var _scatter_taken: Dictionary = {}
 var _scatter_puddles: int = 0
 var _scatter_muds: int = 0
@@ -170,6 +173,7 @@ func _physics_process(delta: float) -> void:
 		_find_world()
 	if _scatter_left > 0:
 		_scatter(tries_per_frame)
+	_scatter_wild()
 	_check_steps(delta)
 
 
@@ -410,6 +414,59 @@ func new_episode(seed_value: int = 0) -> void:
 	_scatter_puddles = 0
 	_scatter_muds = 0
 	_scatter(tries_per_frame) # the first batch at once; the rest over the next frames
+	_wild_sites.clear()
+	_wild_seed = _scatter_rng.seed
+	var wilds := Wilds.of(get_tree())
+	if wilds:
+		for key: Vector2i in wilds.chunks():
+			_wild_queue.append(key)
+
+
+## Out in the wilds each chunk gets its share of this rain's puddles when it comes up.
+func _on_chunk_loaded(key: Vector2i, chunk: Node2D) -> void:
+	for n in chunk.get_children():
+		if n is Node2D and not n.is_in_group(&"ground_cover") and not n is Sprite2D:
+			var b := Vector2i(((n as Node2D).global_position / BUCKET).floor())
+			if not _props.has(b):
+				_props[b] = []
+			(_props[b] as Array).append(n)
+	if episode > 0:
+		_wild_queue.append(key)
+
+
+func _on_chunk_unloaded(key: Vector2i) -> void:
+	_wild_queue.erase(key)
+	for i: int in _wild_sites.get(key, []):
+		if _active.has(i):
+			_release(i)
+		var b := Vector2i(((_sites[i]["pos"] as Vector2) / BUCKET).floor())
+		if _buckets.has(b):
+			(_buckets[b] as Array).erase(i)
+	_wild_sites.erase(key)
+	var from := Vector2i((Wilds.chunk_rect(key).position / BUCKET).floor())
+	for y in range(0, 4):
+		for x in range(0, 4):
+			var b := from + Vector2i(x, y)
+			if _props.has(b):
+				_props[b] = (_props[b] as Array).filter(func(n: Variant) -> bool: return is_instance_valid(n) and not (n as Node).is_queued_for_deletion() and Wilds.key_at((n as Node2D).global_position) != key)
+
+
+func _scatter_wild() -> void:
+	if _wild_queue.is_empty() or _scatter_left > 0:
+		return
+	var key: Vector2i = _wild_queue.pop_front()
+	if _wild_sites.has(key):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_wild_seed, key])
+	var mine: Array[int] = []
+	for t in 60:
+		if mine.size() >= 9:
+			break
+		var i := _try_site(key * WildsGen.CHUNK + Vector2i(rng.randi_range(0, WildsGen.CHUNK - 1), rng.randi_range(0, WildsGen.CHUNK - 1)), rng.randf() < 0.33, rng)
+		if i >= 0:
+			mine.append(i)
+	_wild_sites[key] = mine
 
 
 ## Finishes this rain's scatter now (tests).
@@ -421,50 +478,57 @@ func finish_scatter() -> void:
 ## Tries `tries` random tiles for this rain's puddles and mud patches.
 func _scatter(tries: int) -> void:
 	var rng := _scatter_rng
-	var rect := _ground.get_used_rect()
+	var rect := WildsGen.CORE if Wilds.of(get_tree()) else _ground.get_used_rect()
 	for t in mini(tries, _scatter_left):
 		_scatter_left -= 1
 		if _scatter_puddles >= puddle_target and _scatter_muds >= mud_target:
 			_scatter_left = 0
 			return
 		var cell := rect.position + Vector2i(rng.randi_range(0, rect.size.x - 1), rng.randi_range(0, rect.size.y - 1))
-		if _ground.get_cell_source_id(cell) < 0:
-			continue
-		if _dirt(cell) < 3 and rng.randf() > grass_chance:
-			continue
-		if _near_taken(_scatter_taken, cell) or _near_water(cell):
-			continue
-		var at := _ground.to_global(_ground.map_to_local(cell)).round()
-		if _fires.any(func(f: Vector2) -> bool: return f.distance_to(at) < 56.0):
-			continue
 		var mud_turn := _scatter_muds < mud_target and (_scatter_puddles >= puddle_target or rng.randf() < 0.33)
-		var kind := MUD if mud_turn else PUDDLE
-		var site := {"pos": at, "cell": cell, "kind": kind, "flip": rng.randf() < 0.5, "dug": false,
-			"seed": rng.randf() * 100.0}
-		if kind == MUD:
-			var shape_i := rng.randi_range(0, _mud_shapes.size() - 1)
-			if not _room_for(at, _mud_shapes[shape_i]["size"]):
-				continue
-			site["shape"] = shape_i
-			site["threshold"] = rng.randf_range(0.0, 0.35)
-			_scatter_muds += 1
-		else:
-			var size_class := _pick(PackedFloat32Array(SIZE_WEIGHTS), rng)
-			while size_class >= 0 and not _room_for(at, SIZES[size_class]):
-				size_class -= 1
-			if size_class < 0:
-				continue
-			site["shape"] = size_class * SHAPES_PER_SIZE + rng.randi_range(0, SHAPES_PER_SIZE - 1)
-			# hollows (low thresholds) are commoner than high spots; the big pools lean late
-			site["threshold"] = minf(max_threshold, max_threshold * pow(rng.randf(), 1.4) + 0.06 * size_class)
-			_scatter_puddles += 1
-		var i := _sites.size()
-		_sites.append(site)
-		_scatter_taken[cell] = true
-		var b := Vector2i((at / BUCKET).floor())
-		if not _buckets.has(b):
-			_buckets[b] = []
-		(_buckets[b] as Array).append(i)
+		if _try_site(cell, mud_turn, rng) >= 0:
+			if mud_turn:
+				_scatter_muds += 1
+			else:
+				_scatter_puddles += 1
+
+
+## A puddle (or a patch of mud) at that tile if there is room for one: its number, or -1.
+func _try_site(cell: Vector2i, mud: bool, rng: RandomNumberGenerator) -> int:
+	if _ground.get_cell_source_id(cell) < 0:
+		return -1
+	if _dirt(cell) < 3 and rng.randf() > grass_chance:
+		return -1
+	if _near_taken(_scatter_taken, cell) or _near_water(cell):
+		return -1
+	var at := _ground.to_global(_ground.map_to_local(cell)).round()
+	if _fires.any(func(f: Vector2) -> bool: return f.distance_to(at) < 56.0):
+		return -1
+	var site := {"pos": at, "cell": cell, "kind": MUD if mud else PUDDLE, "flip": rng.randf() < 0.5, "dug": false,
+		"seed": rng.randf() * 100.0}
+	if mud:
+		var shape_i := rng.randi_range(0, _mud_shapes.size() - 1)
+		if not _room_for(at, _mud_shapes[shape_i]["size"]):
+			return -1
+		site["shape"] = shape_i
+		site["threshold"] = rng.randf_range(0.0, 0.35)
+	else:
+		var size_class := _pick(PackedFloat32Array(SIZE_WEIGHTS), rng)
+		while size_class >= 0 and not _room_for(at, SIZES[size_class]):
+			size_class -= 1
+		if size_class < 0:
+			return -1
+		site["shape"] = size_class * SHAPES_PER_SIZE + rng.randi_range(0, SHAPES_PER_SIZE - 1)
+		# hollows (low thresholds) are commoner than high spots; the big pools lean late
+		site["threshold"] = minf(max_threshold, max_threshold * pow(rng.randf(), 1.4) + 0.06 * size_class)
+	var i := _sites.size()
+	_sites.append(site)
+	_scatter_taken[cell] = true
+	var b := Vector2i((at / BUCKET).floor())
+	if not _buckets.has(b):
+		_buckets[b] = []
+	(_buckets[b] as Array).append(i)
+	return i
 
 
 func _find_world() -> void:
@@ -479,6 +543,10 @@ func _find_world() -> void:
 	for f: Node in get_tree().get_nodes_in_group(&"rest_point"):
 		_fires.append((f as Node2D).global_position)
 	_index_props()
+	var wilds := Wilds.of(get_tree())
+	if wilds and not wilds.chunk_loaded.is_connected(_on_chunk_loaded):
+		wilds.chunk_loaded.connect(_on_chunk_loaded)
+		wilds.chunk_unloaded.connect(_on_chunk_unloaded)
 
 
 ## Everything standing (by 128 px bucket): Entities' children with the prop chunks opened, less the
@@ -503,7 +571,8 @@ func _index_props() -> void:
 
 
 func _dirt(cell: Vector2i) -> int:
-	return int(DIRT_CORNERS.get(_ground.get_cell_atlas_coords(cell), 0))
+	var wilds := Wilds.of(get_tree())
+	return int(DIRT_CORNERS.get(wilds.atlas(cell) if wilds else _ground.get_cell_atlas_coords(cell), 0))
 
 
 func _near_taken(taken: Dictionary, cell: Vector2i) -> bool:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/trade_sign.tres" id="1_753u3"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_trade_sign.png" id="2_r3gj6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_4jh2j"]
+
+[resource]
+script = ExtResource("3_4jh2j")
+id = &"home_trade_sign"
+display_name = "Trade Sign"
+description = "Says what goes on inside. Right click for another trade."
+icon = ExtResource("2_r3gj6")
+max_stack = 999
+furnishing = ExtResource("1_753u3")
