@@ -9,7 +9,7 @@ script = ExtResource("1_u58qj")
 id = &"sword_heavy_2"
 display_name = "Heavy Sweep"
 animation = &"sword_heavy_2"
-speed_scale = 1.4
+speed_scale = 1.8
 events = {
 6: [&"impact"],
 7: [&"impact"]

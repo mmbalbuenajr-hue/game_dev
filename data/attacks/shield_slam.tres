@@ -10,7 +10,7 @@ display_name = "Shield Slam"
 input = &"heavy"
 source = 1
 animation = &"shield_slam"
-speed_scale = 1.2
+speed_scale = 1.5
 events = {
 2: [&"shield_glint"],
 3: [&"windup_peak"],

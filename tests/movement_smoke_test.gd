@@ -1747,7 +1747,7 @@ func _combat_checks() -> void:
 	await create_timer(0.1).timeout
 	_check(player.combo_sequence() == "", "after the finisher the combo starts over")
 	target.take_hit(9999.0, player.global_position)
-	_check(is_equal_approx(heavy.speed_scale, 1.4), "attacks play faster than the clips' own timing (x%.1f)" % heavy.speed_scale)
+	_check(is_equal_approx(heavy.speed_scale, 1.8), "attacks play faster than the clips' own timing (x%.1f)" % heavy.speed_scale)
 	player.stamina = player.max_stamina
 	player.combat_input(&"light", ahead)
 	await create_timer(0.03).timeout
@@ -2593,11 +2593,11 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		_check(a.hit_frames[0] > 2 and a.hit_frames[a.hit_frames.size() - 1] < n - 3 and a.trail_frames.x >= 0
 			and a.trail_frames.x <= a.hit_frames[0] and a.trail_frames.y >= a.hit_frames[a.hit_frames.size() - 1],
 			"%s: hits on frame %s of %d, its trail spans the contact" % [id, str(a.hit_frames), n])
-	_check(lengths["shield_bash"] < lengths["sword_heavy_1"] and lengths["shield_bash"] <= 0.62
-		and lengths["sword_heavy_1"] >= 0.65 and lengths["sword_heavy_1"] <= 0.75,
+	_check(lengths["shield_bash"] < lengths["sword_heavy_1"] and lengths["shield_bash"] <= 0.5
+		and lengths["sword_heavy_1"] >= 0.5 and lengths["sword_heavy_1"] <= 0.6,
 		"shield strikes are quicker than the committed sword strikes (%s)" % str(lengths))
 	var secs := player._frames_seconds(StringName("shield_slam_east"), 0, 11) / slam.speed_scale
-	_check(secs >= 0.65 and secs <= 0.85, "the slam takes %.2f s (0.65-0.85)" % secs)
+	_check(secs >= 0.55 and secs <= 0.75, "the slam takes %.2f s (0.55-0.75)" % secs)
 	_check(slam.callout == "SHIELD SLAM!" and &"shockwave" in slam.events.get(slam.hit_frames[0], [])
 		and &"shield_glint" in slam.events.get(2, []), "it calls out its name, glints on the way up and shockwaves on impact")
 	_check(player.sprite.sprite_frames.has_animation(&"shield_slam_south_west")

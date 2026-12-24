@@ -27,7 +27,7 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
 - **DamageTypes**: physical `slash`, `blunt`, `pierce` (reduced by armor); elemental `fire`, `frost`,
   `lightning`, `earth` (not reduced by armor). Any new type is just a new StringName.
 - **AttackData** (`data/attacks/*.tres`) describes one attack:
-  - its animation and how fast it plays (`speed_scale`, 1.4 for the sword and shield), hit frames and
+  - its animation and how fast it plays (`speed_scale`, 1.8 for the sword and shield, 1.5 for the Shield Slam), hit frames and
     named events per frame;
   - delivery (`MELEE`, `MULTI_HIT`, `PROJECTILE`, `AREA`, `ZONE`) and shape (arc / line / circle);
   - damage scale and split by type, flat extras, poise damage, armor penetration, stagger power,
@@ -135,7 +135,7 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
 - **Heavy Cut**: × 1.4 slash; poise 16; 30% penetration; stagger 1.8; 40 bleed buildup; 8 px lunge.
 - **Heavy Sweep**: multi-hit on 2 frames, × 0.7 each; 115° arc; 25 bleed buildup each.
 - **Shield Slam** (finisher HHH, a special: `data/attacks/shield_slam.tres`, clip `shield_slam`, 12
-  frames, about 0.8 s at speed 1.2): a "SHIELD SLAM!" chat bubble pops over his head (`AttackData.callout`,
+  frames, about 0.65 s at speed 1.5): a "SHIELD SLAM!" chat bubble pops over his head (`AttackData.callout`,
   `SpeechBubble`); he lifts the shield high overhead (a golden glint and motes on it, `shield_glint`),
   holds it at the peak, then drives it into the ground in a deep crouch and rises back to guard. The
   impact sends out a circular shockwave that staggers everything round him (`ShockwaveEffect`: a
@@ -182,8 +182,8 @@ action games, with original animation): every attack has five phases, all frame-
 - Every clip is a PixelLab skeleton-v3 animation with its own poses (`tool_poses.json`), all 8
   directions generated (none mirrored: the sword stays in the right hand), drawn empty-handed (the
   game draws the sword and shield from the item icons, held angles from the poses' tool vectors).
-- Light (shield) strikes are compact (12 frames, about 0.58 s): a short coil, an explosive thrust or
-  sweep with the shoulder and torso behind it. Sword strikes are committed (14 frames, about 0.7 s): a
+- Light (shield) strikes are compact (12 frames, about 0.45 s): a short coil, an explosive thrust or
+  sweep with the shoulder and torso behind it. Sword strikes are committed (14 frames, about 0.55 s): a
   bigger wind-up behind the shoulder, held at the top, weight transfer, a readable arc, a deep
   follow-through. The overhaul kept each attack's total time within a few hundredths of a second of
   before (balance unchanged); damage, poise, stamina and the cancel / buffer windows are unchanged

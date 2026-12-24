@@ -345,7 +345,7 @@ const STATUS_EFFECTS := [
 const SWORD_TRAIL := Color(0.9, 0.95, 1.0)
 const SHIELD_TRAIL := Color(1.0, 0.84, 0.5)
 ## How fast the attack clips play (1 = the clips' own timing); hit, lunge and cancel frames scale with it.
-const ATTACK_SPEED := 1.4
+const ATTACK_SPEED := 1.8
 ## Sword & Shield: left click (&"light") = the sword, right click (&"heavy") = the shield. Hit frames count
 ## from 0 in the clip (see FRAME_TIMING for how long each frame is held).
 const ATTACKS := [
@@ -382,7 +382,7 @@ const ATTACKS := [
 	# immune) and by stun resistance; bosses only take the poise damage. Half again as much poise damage
 	# on a foe caught winding up or attacking.
 	{"id": "shield_slam", "display_name": "Shield Slam", "input": &"heavy", "source": AttackData.Source.SECONDARY,
-		"animation": &"shield_slam", "speed_scale": 1.2, "finisher_sequence": "HHH", "callout": "SHIELD SLAM!",
+		"animation": &"shield_slam", "speed_scale": 1.5, "finisher_sequence": "HHH", "callout": "SHIELD SLAM!",
 		"damage_scale": 1.2, "damage_split": {&"blunt": 1.0}, "poise_damage": 34.0, "interrupt_poise_bonus": 0.5,
 		"stagger_power": 2.6, "knockback": 130.0, "crowd_control": &"stun", "cc_duration": 1.0,
 		"hit_frames": [5], "shape": AttackData.Shape.CIRCLE, "reach": 40.0, "max_targets": 0,

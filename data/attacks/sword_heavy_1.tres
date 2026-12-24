@@ -9,7 +9,7 @@ script = ExtResource("1_xyfol")
 id = &"sword_heavy_1"
 display_name = "Heavy Cut"
 animation = &"sword_heavy_1"
-speed_scale = 1.4
+speed_scale = 1.8
 events = {
 4: [&"windup_peak"],
 6: [&"impact"]
