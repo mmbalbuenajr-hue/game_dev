@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/carrot_soup.png" id="1_hv4gu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_1oasu"]
+
+[resource]
+script = ExtResource("2_1oasu")
+id = &"carrot_soup"
+display_name = "Carrot Soup"
+description = "Sweet and simple."
+icon = ExtResource("1_hv4gu")
+kind = 4
+max_stack = 20
+eat_health = 35.0
+eat_stamina = 10.0

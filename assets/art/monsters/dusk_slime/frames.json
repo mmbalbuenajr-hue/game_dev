@@ -1,0 +1,9 @@
+{
+ "cell": 48,
+ "anims": {
+  "walk_south": 8,
+  "attack_south": 8,
+  "death_south": 9
+ },
+ "base": 34
+}

@@ -13,3 +13,4 @@ kind = 4
 max_stack = 99
 eat_health = 8.0
 eat_stamina = 5.0
+food_group = &"veg"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ccwhq"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="2_ro0p8"]
+[ext_resource type="Resource" path="res://data/items/barley_bread.tres" id="3_whpsx"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_ql7oj"]
+
+[resource]
+script = ExtResource("4_ql7oj")
+id = &"food_barley_bread"
+result = ExtResource("3_whpsx")
+result_count = 2
+ingredients = Array[ExtResource("1_ccwhq")]([ExtResource("2_ro0p8")])
+amounts = PackedInt32Array(3)
+cook_seconds = 35.0
+station = &"oven"
+category = "1a"

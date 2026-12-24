@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_87klu"]
+
+[resource]
+script = ExtResource("1_87klu")
+id = &"kitchen"
+size = Vector2i(6, 1)
+pics = PackedStringArray("kitchen")
+shelf_at = PackedVector2Array()
+use = &"cook"
+places = PackedVector2Array()
+light = 120.0
+flame = &"hearth"
+fuel_slots = 6
+fire = true

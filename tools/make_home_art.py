@@ -5,6 +5,7 @@ data/home/art.json (name -> [x, y, w, h]) and the bag's icons (assets/art/items/
 import json, os, random
 import numpy as np
 from PIL import Image
+from make_kitchen_art import parts as kitchen_parts, FIRE as KITCHEN_FIRE, SPOTS as KITCHEN_SPOTS
 from make_fort_art import Pic, hx, stake, BARK, MOSS, TIP, WOOD, IRON, CLEAR
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -488,6 +489,11 @@ def main():
             parts[n], fires[n] = unlit(n, parts[n])
     parts["table_laid"], fires["table_laid"] = table_laid(), [[40, 3]]
     parts["hearth"], fires["hearth"] = hearth_cold(), [[24, 45]]
+    parts.update(kitchen_parts())
+    whole = parts["kitchen"].copy()
+    whole.alpha_composite(parts["kitchen_pot"])
+    parts["kitchen_whole"] = whole  # the ghost in his hand and the icon
+    fires["kitchen"] = [KITCHEN_FIRE]
     parts["bookshelf_full"], parts["dresser_full"] = parts["bookshelf"], parts["dresser"]
     parts["bookshelf"], parts["dresser"] = bare("bookshelf"), bare("dresser")
     things = shelf_things()
@@ -524,6 +530,7 @@ def main():
     sheet.save(os.path.join(HERE, "assets/art/home/home.png"))
     os.makedirs(os.path.join(HERE, "data/home"), exist_ok=True)
     where["fires"] = fires
+    where["cooks"] = {"kitchen": KITCHEN_SPOTS}
     json.dump(where, open(os.path.join(HERE, "data/home/art.json"), "w"), indent=0, sort_keys=True)
     items = os.path.join(HERE, "assets/art/items")
     face = parts["wall_face_0"].copy()
@@ -535,6 +542,7 @@ def main():
     for n in PIECES:
         if n not in ("chest_open", "crate_plain", "chair_back", "chair_side", "table"):
             made["home_" + names.get(n, n)] = parts[n]
+    made["home_kitchen"] = parts["kitchen_whole"]
     for n, im in made.items():
         icon(im).save(os.path.join(items, n + ".png"))
     print("home.png", sheet.size, len(where)); print({n: parts[n].size for n in PIECES})

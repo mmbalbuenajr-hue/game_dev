@@ -13,3 +13,4 @@ kind = 4
 max_stack = 99
 eat_health = 6.0
 eat_stamina = 8.0
+food_group = &"berry"

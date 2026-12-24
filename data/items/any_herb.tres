@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/any_herb.png" id="1_uyvee"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_7pwne"]
+
+[resource]
+script = ExtResource("2_7pwne")
+id = &"any_herb"
+display_name = "Any Herb"
+description = "Whatever there is."
+icon = ExtResource("1_uyvee")
+any_of = &"herb"

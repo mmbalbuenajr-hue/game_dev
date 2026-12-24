@@ -8,7 +8,9 @@ extends Resource
 @export var result_count: int = 1
 @export var ingredients: Array[ItemData] = []
 @export var amounts: PackedInt32Array = PackedInt32Array()
-## Where it is made (&"workbench").
+## Food cooked over a fire: game seconds it takes (Cooker).
+@export var cook_seconds: float = 0.0
+## Where it is made (&"workbench", &"hand"; food: &"kitchen", &"pot", &"stew", &"oven", &"spit", see Cooker).
 @export var station: StringName = &"workbench"
 ## Group it is listed under at the station (the armor set's name, e.g. "Slimeguard").
 @export var category: String = ""

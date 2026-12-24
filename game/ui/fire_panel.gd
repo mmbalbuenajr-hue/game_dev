@@ -6,6 +6,7 @@ extends StationPanel
 ## with an ember bar for what's left of it). Mouse only, no labels:
 ##   charcoal / logs on top   click: puts one on the fire (dim when he has none)
 ##   a waiting piece          right-click: takes it back
+##   the pot (bonfire only)   click: hangs his cooking pot over the fire, or opens it; right-click: takes it down
 ## Any fuel (burn_seconds > 0) can also be dragged onto the panel from the hotbar or bag: the whole
 ## stack, as much as fits.
 
@@ -36,7 +37,23 @@ func slot_rect(i: int) -> Rect2:
 
 
 func choice_rect(i: int) -> Rect2:
-	return row_rect(i, 2, 9.0, 34.0)
+	return row_rect(i, 3, 9.0, 27.0) if camp() else row_rect(i, 2, 9.0, 34.0)
+
+
+## The bonfire (it takes a pot), or null.
+func camp() -> Campfire:
+	return anchor as Campfire
+
+
+func pot_rect() -> Rect2:
+	return choice_rect(2)
+
+
+## Hangs his pot, or opens the one that hangs there.
+func use_pot() -> bool:
+	if camp() == null or _player == null or not (camp().pot or camp().hang_pot(_player.inventory)):
+		return false
+	return camp().open_panel()
 
 
 func choice_item(i: int) -> ItemData:
@@ -85,7 +102,13 @@ func take_back(slot: int) -> bool:
 
 func _clicked(at: Vector2, right: bool) -> void:
 	if right:
+		if camp() and pot_rect().has_point(at):
+			camp().take_pot(_player.inventory)
+			return
 		take_back(slot_at(at))
+		return
+	if camp() and pot_rect().has_point(at):
+		use_pot()
 		return
 	for i in 2:
 		if choice_rect(i).has_point(at):
@@ -95,11 +118,17 @@ func _clicked(at: Vector2, right: bool) -> void:
 func _can_drop_data(at: Vector2, data: Variant) -> bool:
 	_mouse = at
 	var stack := dragged_stack(data)
+	if stack and camp() and not camp().pot and stack.item.resource_path == Campfire.POT:
+		return true
 	_drag_ok = stack != null and fire != null and FuelFire.is_fuel(stack.item) and fire.room() > 0
 	return _drag_ok
 
 
 func _drop_data(_at: Vector2, data: Variant) -> void:
+	var stack := dragged_stack(data)
+	if stack and stack.item.resource_path == Campfire.POT:
+		use_pot()
+		return
 	add_from_slot(int(data["inventory_slot"]))
 
 
@@ -117,6 +146,12 @@ func _draw_body() -> void:
 		draw_item(r, choice_item(i), have, have == 0)
 		if r.has_point(_mouse) and have > 0:
 			draw_brackets(r)
+	if camp():
+		var r := pot_rect()
+		var pot := load(Campfire.POT) as ItemData
+		var has := camp().pot or (_player and _player.inventory.count_of(pot) > 0)
+		draw_slot(r, camp().pot)
+		draw_item(r, pot, 1, not has)
 	for i in fire.fuel_slots:
 		var r := slot_rect(i)
 		draw_slot(r, (i == 0 and fire.is_lit()) or (_drag_ok and i >= fire.fuel.size())) # where a drop goes

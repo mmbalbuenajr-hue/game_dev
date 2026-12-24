@@ -13,8 +13,14 @@ extends FuelFire
 ## longer a rest point (no potion refills there) until new fuel relights it. Signals fuel_changed,
 ## went_out, relit.
 ##
+## A cooking pot (item cooking_pot) can be hung over it: click the fire with it in hand, drag it onto the fire's
+## panel, or click its slot there. Then F or a click opens the pot (KitchenPanel, basic dishes; its flame mark
+## leads to the fuel), and a right click on the pot in the fuel panel takes it down again.
+##
 ## Charcoal comes from the charcoal kiln at the camp (CharcoalKiln), logs from felled trees.
 
+const POT := "res://data/items/cooking_pot.tres"
+const POT_ART := "res://assets/art/environment/camp/cooking_pot.png"
 const OUT_TEXTURE := "res://assets/art/environment/camp/bonfire_out.png"
 ## Flame animations on the Fire sprite, weakest first: [animation, up to how many pieces, sparks].
 const FLAMES: Array[Array] = [[&"low_1", 1.0, 2], [&"low_2", 2.5, 4], [&"low_3", 4.0, 7], [&"default", 99.0, 10]]
@@ -28,7 +34,11 @@ const FLAMES: Array[Array] = [[&"low_1", 1.0, 2], [&"low_2", 2.5, 4], [&"low_3",
 @export var reach: float = 34.0 ## px he can use it from (F)
 @export var click_reach: float = 72.0 ## px he can open it from by clicking it
 
+var pot: bool = false ## the cooking pot hangs over it
+var cooker: Cooker
+
 var _t: float = 0.0
+var _stand: Sprite2D
 var _base_scale: float = 1.0
 var _player: Node2D
 var _near := false
@@ -53,11 +63,66 @@ func _ready() -> void:
 	_out.centered = false
 	_out.offset = Vector2(-16, -27) # base point (16, 27), like the burning strip
 	add_child(_out)
+	_stand = Sprite2D.new()
+	_stand.name = "Pot"
+	_stand.texture = load(POT_ART) as Texture2D
+	_stand.centered = false
+	_stand.offset = Vector2(-18, -44)
+	_stand.visible = false
+	add_child(_stand)
+	cooker = Cooker.new()
+	cooker.name = "Cooker"
+	cooker.fire = self
+	cooker.spots = {&"pot": Vector2(0, -28)}
+	cooker.tell = _tell_cook
+	add_child(cooker)
 	_hint = WorldHint.attach(self, _draw_hint) # its own layer: not darkened at night
 	var coal := load(CHARCOAL) as ItemData
 	if coal:
 		add_fuel(coal, start_charcoal)
 	_show_lit(is_lit())
+
+
+## Hangs the pot from his bag over the fire.
+func hang_pot(from: Inventory) -> bool:
+	if pot or from.take(load(POT) as ItemData, 1) < 1:
+		return false
+	show_pot(true)
+	_tell_cook()
+	return true
+
+
+## Takes it down again (not while something is in it).
+func take_pot(into: Inventory) -> bool:
+	if not pot or not cooker.is_empty() or not into.has_room(load(POT) as ItemData, 1):
+		return false
+	into.add(load(POT) as ItemData, 1)
+	show_pot(false)
+	_tell_cook()
+	return true
+
+
+func show_pot(on: bool) -> void:
+	pot = on
+	_stand.visible = on
+	fuel_changed.emit()
+
+
+func _tell_cook() -> void:
+	Coop.tell(&"camp_cook", [pot, cooker.save_state()])
+
+
+## Another player hung the pot, or cooked something (co-op).
+func take_cook(hangs: bool, cooking: Dictionary) -> void:
+	show_pot(hangs)
+	cooker.load_state(cooking)
+
+
+func save_state() -> Dictionary:
+	var out := super()
+	out["pot"] = pot
+	out["cook"] = cooker.save_state()
+	return out
 
 
 ## What it clears of the night (NightVision): more with more fuel.
@@ -116,7 +181,7 @@ func interact(_at: Vector2) -> bool:
 
 ## A left click on the fire (the player asks group clickable before swinging): opens its panel.
 func click_at(world: Vector2) -> bool:
-	if not Rect2(global_position + Vector2(-17, -30), Vector2(34, 34)).has_point(world):
+	if not Rect2(global_position + Vector2(-17, -42 if pot else -30), Vector2(34, 46 if pot else 34)).has_point(world):
 		return false
 	var p := _find_player()
 	if p == null or p.global_position.distance_to(global_position) > click_reach:
@@ -125,6 +190,20 @@ func click_at(world: Vector2) -> bool:
 
 
 func open_panel(toggle: bool = false) -> bool:
+	var him := _find_player() as Player
+	var held := him.inventory.selected_item() if him else null
+	if held and held.resource_path == POT and not him.combat_stance:
+		hang_pot(him.inventory)
+	if pot:
+		var kitchen := get_tree().get_first_node_in_group(&"kitchen_panel") as KitchenPanel
+		if kitchen:
+			var fuel_panel := get_tree().get_first_node_in_group(&"fire_panel") as StationPanel
+			if toggle and (kitchen.is_open_for(self) or (fuel_panel and fuel_panel.is_open_for(self))):
+				kitchen.close()
+				fuel_panel.close()
+			else:
+				kitchen.open_kitchen(self, cooker, false)
+			return true
 	var panel := get_tree().get_first_node_in_group(&"fire_panel") as StationPanel
 	if panel == null:
 		return false
@@ -167,7 +246,7 @@ func _process(delta: float) -> void:
 ## Only the F key while he's in reach.
 func _draw_hint() -> void:
 	if _near:
-		WorldHint.draw_key(_hint, Vector2(0, -34))
+		WorldHint.draw_key(_hint, Vector2(0, -48 if pot else -34))
 
 
 # ---------------------------------------------------------------- saving (SaveGame)
@@ -176,4 +255,6 @@ func _draw_hint() -> void:
 func load_state(state: Dictionary) -> void:
 	_stage = -2 # redraw the flames whatever they were
 	super(state)
+	show_pot(bool(state.get("pot", false)))
+	cooker.load_state(state.get("cook", {}))
 	_update_flames()

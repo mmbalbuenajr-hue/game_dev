@@ -167,6 +167,8 @@ static func pass_night(tree: SceneTree) -> void:
 		for group: StringName in [&"campfire", &"lamp"]:
 			for n in tree.get_nodes_in_group(group):
 				(n as FuelFire).burn(s)
+		for n in tree.get_nodes_in_group(&"cooker"):
+			(n as Cooker).advance(s)
 		for n in tree.get_nodes_in_group(&"woodcutter"):
 			n.call(&"night_shift")
 	clock.call(&"advance", left)

@@ -24,7 +24,8 @@ enum Layer { FLOOR, RUG, WALL, THING, HUNG }
 @export var shelf: StringName = &""
 @export var shelf_at: PackedVector2Array = PackedVector2Array()
 @export_group("Use")
-## What F does at it: &"sleep", &"sit" or &"prepare" (the kitchen counter's food).
+## What F does at it: &"sleep", &"sit" &"prepare" (food cut up on a counter) or &"cook" (the whole
+## kitchen: table, pot, oven and spit, KitchenPanel).
 @export var use: StringName = &""
 ## Beds: where a head rests, from the picture's top left corner. Seats: where someone sits, from the middle of
 ## its foot.

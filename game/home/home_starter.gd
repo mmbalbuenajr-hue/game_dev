@@ -5,21 +5,21 @@ extends RefCounted
 
 const HOUSE := Rect2i(145, 91, 18, 13) ## its walls included
 const DOORS: Array[Vector2i] = [Vector2i(153, 103), Vector2i(154, 103)]
-const WINDOWS: Array[Vector2i] = [Vector2i(157, 91), Vector2i(148, 103), Vector2i(159, 103)]
-const KITCHEN := Rect2i(146, 94, 4, 9) ## flagstones
+const WINDOWS: Array[Vector2i] = [Vector2i(148, 103), Vector2i(159, 103)]
+const KITCHEN: Array[Rect2i] = [Rect2i(146, 92, 6, 5), Rect2i(146, 97, 4, 6)] ## flagstones
 ## [what, tile (north-west), turn]
 const INSIDE: Array = [
-	["rug_big", Vector2i(151, 97), 0], ["bear_rug", Vector2i(152, 93), 0], ["rug_small", Vector2i(157, 95), 0],
-	["bookshelf", Vector2i(146, 92), 0], ["dresser", Vector2i(149, 92), 0], ["hearth", Vector2i(152, 92), 0],
-	["nightstand", Vector2i(157, 92), 0], ["double_bed", Vector2i(158, 92), 0], ["wall_torch", Vector2i(156, 91), 0],
-	["counter", Vector2i(146, 95), 0], ["churn", Vector2i(146, 97), 0], ["barrel", Vector2i(146, 98), 0],
+	["rug_big", Vector2i(151, 97), 0], ["bear_rug", Vector2i(152, 93), 0], ["rug_small", Vector2i(157, 98), 0],
+	["bookshelf", Vector2i(156, 92), 0], ["dresser", Vector2i(159, 92), 0], ["kitchen", Vector2i(146, 92), 0], ["hearth", Vector2i(152, 92), 0],
+	["nightstand", Vector2i(158, 95), 0], ["double_bed", Vector2i(159, 95), 0],
+	["churn", Vector2i(146, 97), 0], ["barrel", Vector2i(146, 98), 0],
 	["chest", Vector2i(146, 100), 0], ["crate", Vector2i(148, 100), 1], ["barrel", Vector2i(146, 101), 0], ["crate", Vector2i(147, 101), 0],
-	["grain_sacks", Vector2i(146, 102), 0], ["veg_crate", Vector2i(148, 102), 0], ["broom", Vector2i(150, 94), 0],
+	["grain_sacks", Vector2i(146, 102), 0], ["veg_crate", Vector2i(148, 102), 0], ["broom", Vector2i(147, 98), 0],
 	["table", Vector2i(152, 98), 0], ["chair", Vector2i(153, 97), 0], ["chair", Vector2i(154, 97), 0],
 	["chair", Vector2i(153, 100), 2], ["chair", Vector2i(154, 100), 2], ["chair", Vector2i(151, 99), 1], ["chair", Vector2i(156, 99), 3],
 	["candle_stand", Vector2i(149, 98), 0],
-	["potted_herb", Vector2i(161, 92), 0], ["candle_stand", Vector2i(161, 95), 0], ["chest", Vector2i(160, 97), 0], ["chest", Vector2i(160, 99), 0],
-	["chest", Vector2i(160, 101), 0], ["keg", Vector2i(150, 102), 0],
+	["potted_herb", Vector2i(161, 98), 0], ["candle_stand", Vector2i(158, 97), 0], ["chest", Vector2i(160, 99), 0], ["chest", Vector2i(160, 101), 0],
+	["chest", Vector2i(157, 102), 0], ["keg", Vector2i(150, 102), 0],
 	["wall_torch", Vector2i(152, 103), 1], ["wall_torch", Vector2i(155, 103), 0], ["banner", Vector2i(150, 103), 0], ["banner", Vector2i(156, 103), 0],
 ]
 const YARD: Array = [
@@ -31,7 +31,7 @@ const YARD: Array = [
 const STOCK := 999 ## of every piece, in the three chests (for testing)
 ## In the kitchen's chest: materials, fuel and something to cook with.
 const MATERIALS := {"logs": 99, "sticks": 99, "stones": 99, "plant_fiber": 99, "charcoal": 40, "marshwort": 10, "carrot": 20,
-	"mushrooms": 20, "nuts": 20, "mud_carp": 6}
+	"mushrooms": 20, "nuts": 20, "mud_carp": 6, "barley": 20, "boar_meat": 10, "bilberries": 12, "wild_garlic": 8, "cooking_pot": 1}
 ## On the shelves, slot by slot.
 const BOOKS: Array = [["book_red", 3], ["book_green", 2], [], ["scrolls", 3], ["great_tome", 1], [], ["book_blue", 3], [], [], ["scrolls", 1],
 	["book_brown", 2], []]
@@ -42,13 +42,13 @@ static func furnish(home: Home) -> void:
 	for y in range(HOUSE.position.y, HOUSE.end.y):
 		for x in range(HOUSE.position.x, HOUSE.end.x):
 			var t := Vector2i(x, y)
-			home.put(&"stone_floor" if KITCHEN.has_point(t) else &"plank_floor", t)
+			home.put(&"stone_floor" if KITCHEN.any(func(r: Rect2i) -> bool: return r.has_point(t)) else &"plank_floor", t)
 			if x == HOUSE.position.x or x == HOUSE.end.x - 1 or y == HOUSE.position.y or y == HOUSE.end.y - 1:
 				home.put(&"door" if t in DOORS else &"window" if t in WINDOWS else &"wall", t)
 	var stock := _stock()
 	for row: Array in INSIDE + YARD:
 		var contents: Array = []
-		if row[0] == "chest" and KITCHEN.has_point(row[1]):
+		if row[0] == "chest" and KITCHEN[1].has_point(row[1]):
 			for id: String in MATERIALS:
 				contents.append(["res://data/items/%s.tres" % id, MATERIALS[id], 0, 0.0])
 		elif row[0] == "chest":

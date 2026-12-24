@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/hearty_stew.png" id="1_wupec"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_shadl"]
+
+[resource]
+script = ExtResource("2_shadl")
+id = &"hearty_stew"
+display_name = "Hearty Stew"
+description = "It keeps the cold out for hours."
+icon = ExtResource("1_wupec")
+kind = 4
+max_stack = 20
+eat_health = 80.0
+eat_stamina = 40.0
+meal = {
+&"max_health": 20.0,
+&"warm": 1
+}
+meal_seconds = 600.0

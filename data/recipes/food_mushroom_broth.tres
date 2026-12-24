@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_2ctgw"]
+[ext_resource type="Resource" path="res://data/items/mushrooms.tres" id="2_y0ps3"]
+[ext_resource type="Resource" path="res://data/items/mushroom_broth.tres" id="3_ackxl"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_5lshv"]
+
+[resource]
+script = ExtResource("4_5lshv")
+id = &"food_mushroom_broth"
+result = ExtResource("3_ackxl")
+ingredients = Array[ExtResource("1_2ctgw")]([ExtResource("2_y0ps3")])
+amounts = PackedInt32Array(3)
+cook_seconds = 20.0
+station = &"pot"
+category = "1a"

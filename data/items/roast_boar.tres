@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/roast_boar.png" id="1_bgdqc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_yqqxj"]
+
+[resource]
+script = ExtResource("2_yqqxj")
+id = &"roast_boar"
+display_name = "Roast Boar"
+description = "The hunter's own dinner."
+icon = ExtResource("1_bgdqc")
+kind = 4
+max_stack = 20
+eat_health = 100.0
+eat_stamina = 50.0
+meal = {
+&"offense": 4
+}
+meal_seconds = 600.0

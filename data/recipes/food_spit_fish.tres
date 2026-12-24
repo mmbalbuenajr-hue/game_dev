@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_nfp02"]
+[ext_resource type="Resource" path="res://data/items/any_fish.tres" id="2_nfuxc"]
+[ext_resource type="Resource" path="res://data/items/any_herb.tres" id="3_yrbce"]
+[ext_resource type="Resource" path="res://data/items/spit_fish.tres" id="4_sqkf0"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_ay8kf"]
+
+[resource]
+script = ExtResource("5_ay8kf")
+id = &"food_spit_fish"
+result = ExtResource("4_sqkf0")
+ingredients = Array[ExtResource("1_nfp02")]([ExtResource("2_nfuxc"), ExtResource("3_yrbce")])
+amounts = PackedInt32Array(2, 1)
+cook_seconds = 35.0
+station = &"spit"
+category = "1b"

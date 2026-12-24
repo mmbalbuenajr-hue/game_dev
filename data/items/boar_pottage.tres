@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/boar_pottage.png" id="1_lbiig"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_bva0i"]
+
+[resource]
+script = ExtResource("2_bva0i")
+id = &"boar_pottage"
+display_name = "Boar Pottage"
+description = "Thick enough to stand a spoon in."
+icon = ExtResource("1_lbiig")
+kind = 4
+max_stack = 20
+eat_health = 90.0
+eat_stamina = 30.0
+meal = {
+&"defense": 5
+}
+meal_seconds = 600.0

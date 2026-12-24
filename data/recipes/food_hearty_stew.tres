@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_y2pym"]
+[ext_resource type="Resource" path="res://data/items/stew_makings.tres" id="2_eek60"]
+[ext_resource type="Resource" path="res://data/items/any_veg.tres" id="3_gw7t4"]
+[ext_resource type="Resource" path="res://data/items/hearty_stew.tres" id="4_wlo2l"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_g7ajx"]
+
+[resource]
+script = ExtResource("5_g7ajx")
+id = &"food_hearty_stew"
+result = ExtResource("4_wlo2l")
+ingredients = Array[ExtResource("1_y2pym")]([ExtResource("2_eek60"), ExtResource("3_gw7t4")])
+amounts = PackedInt32Array(1, 1)
+cook_seconds = 40.0
+station = &"stew"
+category = "2a"

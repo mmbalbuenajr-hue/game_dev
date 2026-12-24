@@ -80,6 +80,11 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var food_group: StringName = &""
 @export var any_of: StringName = &""
 
+## A good meal: what it gives him for `meal_seconds` (one at a time, the last one eaten counts): gear stats,
+## max_health, max_stamina, health_regen, stamina_regen, or &"warm" (the cold can't slow him).
+@export var meal: Dictionary = {}
+@export var meal_seconds: float = 0.0
+
 @export_group("Fishing")
 ## A fishing rod (Kind TOOL): its cast, fight and rig (game/fishing/). Left click casts it.
 @export var fishing_rod: FishingRodData
@@ -161,3 +166,15 @@ func is_fishing_rod() -> bool:
 ## Used with left click on the tile in front (seeds, the bucket) rather than with a body animation.
 func is_used_on_ground() -> bool:
 	return crop != &"" or water_capacity > 0
+
+
+## What the meal gives, in a few words ("+4 OFFENSE").
+func meal_text() -> String:
+	var out: PackedStringArray = []
+	for k: StringName in meal:
+		if k == &"warm":
+			out.append("WARM")
+		else:
+			var n := float(meal[k])
+			out.append("+%s %s" % [str(int(n)) if is_equal_approx(n, roundf(n)) else str(n), String(k).replace("_", " ").to_upper()])
+	return ", ".join(out)

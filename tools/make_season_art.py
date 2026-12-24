@@ -23,6 +23,11 @@ SPRING = ramp("10231e 1b3a30 2a563d 3f7548 5f934f 8fb35f")
 SUMMER = ramp("10220f 1d3a17 2f561e 467326 668f33 93ae49")
 WINTER = ramp("1b2433 2c394c 485a71 7a8ea8 b3c4d8 e8f0f7")
 FROST = ramp("28303c 3c4857 5c6c7e 8899ac b6c5d5 e2ebf3")
+# The Long Dusk: colour gone out of everything but a violet cast; crowns and grass each a little apart
+UMBRA = ramp("0d0a14 1c1628 2d2440 43365c 5e4d7a 82709c")
+MURK = ramp("0e0d14 1e1d2a 302f42 474660 63627e 8887a0")
+WITHER = ramp("120c12 251824 3a2636 54394c 725064 967086")
+GLOWS = [(142, 96, 214), (108, 206, 196), (196, 120, 220)]
 BLOSSOM = ramp("2e1a24 57303f 8a4e60 b97486 dca0ab f3cdd0")
 RUSSET = ramp("271010 471a13 6e2a18 963f1f b95f2a d88a3d")
 GOLD = ramp("2c180b 55300f 834915 ac6a1f cd902f e6b750")
@@ -121,6 +126,20 @@ def leaves_of(a, crown, trunk):
     return m
 
 
+def dusk(a, m, colours, lo, hi, name, glow=0.0):
+    """The Long Dusk's look: greyed violet all over, the leaves in `colours`, and a few that glow."""
+    out = a.copy()
+    grey = light(a)
+    tint = np.stack([grey * 0.80 + 6, grey * 0.72 + 3, grey * 0.98 + 12], -1)
+    on = a[..., 3] > 0
+    out[on, :3] = np.clip(tint * 0.75 + a[..., :3] * 0.13, 0, 255)[on].astype(int)
+    if m.any():
+        out[m] = paint(a, m, colours, lo, hi)[m]
+        if glow:
+            out = specks(out, m, GLOWS, glow, 11)
+    save(out, "long_dusk", name)
+
+
 def tree(name, crown, trunk, fall):
     a = load("environment/forest/%s.png" % name)
     m = leaves_of(a, crown, trunk)
@@ -135,6 +154,7 @@ def tree(name, crown, trunk, fall):
     save(paint(a, m, fall, lo, hi), "autumn", name)
     w = paint(cool(a, a[..., 3] > 0, 0.3), m, WINTER, lo, hi)
     save(caps(w, 2, 5), "winter", name)
+    dusk(a, m, {"oak_large": UMBRA, "tree_tall": UMBRA, "tree_round": MURK, "tree_young": WITHER}.get(name, WITHER), lo, hi, name, 0.006)
 
 
 def plant(path, name, fall, blossom=0.0):
@@ -151,6 +171,7 @@ def plant(path, name, fall, blossom=0.0):
     save(paint(a, m, SUMMER, lo, hi), "summer", name)
     save(paint(a, m, fall, lo, hi), "autumn", name)
     save(caps(paint(a, m, FROST, lo, hi), 1, 5, 0.75), "winter", name)
+    dusk(a, m, WITHER if fall in (CRIMSON, RUSSET) else MURK if fall is STRAW else UMBRA, lo, hi, name, 0.012)
 
 
 def solid(path, name, mossy):
@@ -164,6 +185,7 @@ def solid(path, name, mossy):
             out[..., :3] = np.where(m[..., None], (a[..., :3] * 0.55 + p[..., :3] * 0.45).astype(int), a[..., :3])
             save(out, season, name)
     save(caps(cool(a, a[..., 3] > 0), 3 if a.shape[0] > 24 else 2, 5), "winter", name)
+    dusk(a, np.zeros(a.shape[:2], bool), UMBRA, 0, 1, name)
 
 
 def ground():
@@ -175,6 +197,7 @@ def ground():
         "spring": ("1c3327 27452f 335639 406543 4f764c 678b58", "33231a 45301f 553b28 644834 775a42 8d7257"),
         "summer": ("1c3016 2a431c 385623 47672b 587834 738f45", "38271a 4b3420 5f4329 725233 866543 a18257"),
         "autumn": ("2a2010 3f3017 55421f 6a5429 7f6733 99803f", "2e1a12 41241a 522f21 633c2a 764b36 8d6148"),
+        "long_dusk": ("15121f 1f1b2e 2b263e 38324f 48415f 5d5576", "130e14 1f1720 2c212c 3b2d39 4e3d4a 6a5663"),
         "winter": ("8fa3bb a3b6cb b6c7d9 c6d5e3 d5e1ec e8f0f7", "4d5a6e 5a687d 68778d 76869c 8797ac a3b2c4"),
     }
     # the full grass tile has a darker last row, which shows as a grid on pale ground: level it

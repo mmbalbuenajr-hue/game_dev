@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_pie.png" id="1_dtk5u"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_kya8t"]
+
+[resource]
+script = ExtResource("2_kya8t")
+id = &"mushroom_pie"
+display_name = "Mushroom Pie"
+description = "Eat it hot, with the lid on."
+icon = ExtResource("1_dtk5u")
+kind = 4
+max_stack = 20
+eat_health = 60.0
+eat_stamina = 40.0
+meal = {
+&"precision": 5
+}
+meal_seconds = 600.0

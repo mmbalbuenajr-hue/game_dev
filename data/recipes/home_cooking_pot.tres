@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_21w1o"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_usuar"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_y5dt0"]
+[ext_resource type="Resource" path="res://data/items/cooking_pot.tres" id="4_lekee"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_4awg7"]
+
+[resource]
+script = ExtResource("5_4awg7")
+id = &"home_cooking_pot"
+result = ExtResource("4_lekee")
+ingredients = Array[ExtResource("1_21w1o")]([ExtResource("2_usuar"), ExtResource("3_y5dt0")])
+amounts = PackedInt32Array(6, 3)
+category = "Kitchen"

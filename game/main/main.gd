@@ -24,6 +24,7 @@ func _ready() -> void:
 	if SeasonButtons.SHOWN:
 		get_node(^"HUD").add_child(SeasonButtons.new())
 	add_child(Home.new())
+	get_node(^"HUD").add_child(MealBadge.new())
 	add_child(Woodcutter.new())
 	var saves := SaveGame.new()
 	saves.name = "SaveGame"

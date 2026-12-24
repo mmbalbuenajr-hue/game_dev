@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_0161m"]
+[ext_resource type="Resource" path="res://data/items/boar_meat.tres" id="2_r0n8r"]
+[ext_resource type="Resource" path="res://data/items/any_herb.tres" id="3_v1215"]
+[ext_resource type="Resource" path="res://data/items/roast_boar.tres" id="4_des1d"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_8ue8c"]
+
+[resource]
+script = ExtResource("5_8ue8c")
+id = &"food_roast_boar"
+result = ExtResource("4_des1d")
+ingredients = Array[ExtResource("1_0161m")]([ExtResource("2_r0n8r"), ExtResource("3_v1215")])
+amounts = PackedInt32Array(2, 1)
+cook_seconds = 50.0
+station = &"spit"
+category = "1a"

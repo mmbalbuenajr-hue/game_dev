@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_p244p"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="2_cy1dv"]
+[ext_resource type="Resource" path="res://data/items/fish_fillet.tres" id="3_t26v2"]
+[ext_resource type="Resource" path="res://data/items/fish_pie.tres" id="4_tcl2t"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_67isy"]
+
+[resource]
+script = ExtResource("5_67isy")
+id = &"food_fish_pie"
+result = ExtResource("4_tcl2t")
+ingredients = Array[ExtResource("1_p244p")]([ExtResource("2_cy1dv"), ExtResource("3_t26v2")])
+amounts = PackedInt32Array(2, 2)
+cook_seconds = 45.0
+station = &"oven"
+category = "1c"

@@ -10,3 +10,4 @@ display_name = "Marshwort"
 description = "A bitter pond-side herb with pale violet flowers. Healers steep it."
 icon = ExtResource("1_363s1")
 max_stack = 99
+food_group = &"herb"

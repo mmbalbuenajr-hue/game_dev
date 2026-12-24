@@ -13,6 +13,9 @@ const SLOTS: Array[ItemData.Slot] = [
 ## Sets whose bonuses count (data/sets/), given by the build.
 @export var armor_sets: Array[ArmorSet] = []
 
+## What a good meal adds while it lasts (Player.meal): counted like a set bonus.
+var meal: Dictionary = {}
+
 var _items: Dictionary = {} # ItemData.Slot -> ItemData
 
 
@@ -73,6 +76,8 @@ func set_bonus_stats() -> Dictionary:
 		var b := armor_set.bonus_for(int(counts[armor_set.id]))
 		for k: StringName in b:
 			total[k] = float(total.get(k, 0.0)) + float(b[k])
+	for k: StringName in meal:
+		total[k] = float(total.get(k, 0.0)) + float(meal[k])
 	return total
 
 

@@ -27,6 +27,7 @@ const THINGS := {
 	"rug_small": ["Small Rug", "Furniture", F.RUG, Vector2i(3, 2), ["rug_small"], {"plant_fiber": 5}, "For cold mornings.", {}],
 	"bear_rug": ["Bear Hide", "Furniture", F.RUG, Vector2i(4, 4), ["bear_rug"], {"wolf_pelt": 4}, "It lost.", {}],
 
+	"kitchen": ["Kitchen", "Kitchen", F.THING, Vector2i(6, 1), ["kitchen"], {"stones": 24, "logs": 8, "sticks": 4}, "Table, pot, oven and spit: cook anything here. Burns charcoal or logs.", {"use": &"cook", "flame": &"hearth", "fuel": 6, "light": 120.0, "fire": true}],
 	"counter": ["Kitchen Counter", "Kitchen", F.THING, Vector2i(4, 1), ["counter", "counter:flip"], {"logs": 4, "stones": 2}, "Cut, crush and fillet here: food made ready.", {"use": &"prepare"}],
 	"cauldron": ["Iron Cauldron", "Kitchen", F.THING, Vector2i(2, 1), ["cauldron"], {"stones": 6}, "Black with old soup.", {}],
 	"wash_stand": ["Wash Stand", "Kitchen", F.THING, Vector2i(2, 1), ["wash_stand"], {"logs": 1, "stones": 1}, "Bowl and jug.", {}],

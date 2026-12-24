@@ -365,6 +365,10 @@ func _draw_tooltip() -> void:
 			stats.append("%+d %s" % [item.stat(s), String(s).left(3).to_upper()])
 	if not stats.is_empty():
 		lines.append(["   ".join(stats), GOOD])
+	if item.eat_health > 0.0 or item.eat_stamina > 0.0:
+		lines.append(["+%d HEALTH   +%d STAMINA" % [int(item.eat_health), int(item.eat_stamina)], GOOD])
+	if not item.meal.is_empty():
+		lines.append(["%s, %d MIN" % [item.meal_text(), int(item.meal_seconds / 60.0)], TITLE])
 	_box(lines, recipe)
 
 

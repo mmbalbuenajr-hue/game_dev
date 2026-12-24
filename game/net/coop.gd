@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 6
+const PROTOCOL := 7
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -815,6 +815,8 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"fuel_take": # guest -> host: [slot]
 			if mode == Mode.HOST:
 				(tree.get_first_node_in_group(&"campfire") as Campfire).take_fuel(args[0])
+		&"camp_cook": # [does the pot hang, what cooks in it]
+			(tree.get_first_node_in_group(&"campfire") as Campfire).take_cook(args[0], args[1])
 		&"kiln": # guest -> host: [logs more, charcoal more]
 			if mode == Mode.HOST:
 				var kiln := tree.get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln

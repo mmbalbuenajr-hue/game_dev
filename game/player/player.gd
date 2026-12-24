@@ -169,6 +169,8 @@ var _base_max_stamina: float = 100.0
 var _health_regen: float = 0.0
 var _stamina_regen_bonus: float = 0.0
 var _invulnerable: float = 0.0
+var meal: ItemData # the good meal in him, and how long it lasts yet
+var meal_left: float = 0.0
 var _chill: float = 0.0 # s of cold left in his limbs
 var _poison: float = 0.0 # s of venom left
 var _poison_rate: float = 0.0
@@ -489,15 +491,27 @@ func eat(item: ItemData) -> bool:
 	if item == null or not item.is_food() or _eating > 0.0 or _knocked_out > 0.0:
 		return false
 	var hungry := (item.eat_health > 0.0 and not _vital_full(&"health")) or (item.eat_stamina > 0.0 and not _vital_full(&"stamina"))
-	if not hungry or inventory.take(item, 1) < 1:
+	if not hungry and item.meal.is_empty():
+		return false
+	if inventory.take(item, 1) < 1:
 		return false
 	_eating = EAT_SECONDS
+	if not item.meal.is_empty():
+		set_meal(item, item.meal_seconds)
 	for part: Array in [[&"health", item.eat_health], [&"stamina", item.eat_stamina]]:
 		if float(part[1]) > 0.0:
 			_restoring.append({"stat": part[0], "per_second": float(part[1]) / EAT_SECONDS, "left": EAT_SECONDS})
 	_sparkle(Color("d8b36a"))
 	_play_sound(&"pluck")
 	return true
+
+
+## A good meal in him (ItemData.meal) for `seconds`; the last one eaten counts. Null: none.
+func set_meal(item: ItemData, seconds: float) -> void:
+	meal = item if seconds > 0.0 else null
+	meal_left = seconds if meal else 0.0
+	equipment.meal = meal.meal if meal else {}
+	_apply_gear_vitals()
 
 
 func potion_charges(index: int) -> int:
@@ -1214,7 +1228,8 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 func _suffer(from: MonsterData) -> void:
 	if _knocked_out > 0.0 or from == null:
 		return
-	_chill = maxf(_chill, from.hit_chill)
+	if not equipment.meal.has(&"warm"):
+		_chill = maxf(_chill, from.hit_chill)
 	if from.hit_poison > 0.0:
 		_poison = maxf(_poison, from.hit_poison_time)
 		_poison_rate = from.hit_poison
@@ -1230,6 +1245,10 @@ func is_poisoned() -> bool:
 
 func _wear_off(delta: float) -> void:
 	_chill = maxf(_chill - delta, 0.0)
+	if meal:
+		meal_left -= delta
+		if meal_left <= 0.0:
+			set_meal(null, 0.0)
 	if _poison > 0.0:
 		var before := ceili(_poison)
 		_poison = maxf(_poison - delta, 0.0)
@@ -2255,14 +2274,15 @@ func save_state() -> Dictionary:
 	for i in potions.size():
 		charges.append(potion_charges(i))
 	return {"position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
-		"potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
+		"meal": [meal.resource_path if meal else "", meal_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
 
 
 func load_state(state: Dictionary) -> void:
 	set_combat_stance(false, false)
 	inventory.load_state(state.get("inventory", {}))
 	equipment.load_state(state.get("equipment", {}))
-	_apply_gear_vitals()
+	var ate: Array = state.get("meal", ["", 0.0])
+	set_meal(SaveGame.resource(String(ate[0])) as ItemData if ate[0] != "" else null, float(ate[1]) if ate[0] != "" else 0.0)
 	var charges: Array = state.get("potions", [])
 	for i in mini(charges.size(), potions.size()):
 		_potion_charges[i] = clampi(int(charges[i]), 0, potions[i].max_charges)

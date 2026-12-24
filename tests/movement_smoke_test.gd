@@ -1367,6 +1367,70 @@ func _run() -> void:
 
 ## Hit areas that fit the drawn monsters, attacks that can't freeze, room between him and them, bites
 ## that only land in front, and clean deaths.
+## Cooking: the kitchen's pot, oven and spit, good meals, and the pot over the bonfire.
+func _cooking_checks(home: Home, kitchen: KitchenPanel) -> void:
+	var item := func(id: String) -> ItemData: return load("res://data/items/%s.tres" % id) as ItemData
+	var inv := player.inventory
+	var key := Vector3i(146, 92, Furnishing.Layer.THING)
+	var lamp := home.pieces[key]["lamp"] as Lamp
+	for need: Array in [["boar_meat", 2], ["wild_garlic", 1], ["barley", 4], ["mushrooms", 3]]:
+		inv.add(item.call(need[0]), need[1])
+	home.use(key)
+	_check(kitchen.cooker.dishes(&"pot").size() == 8 and kitchen.cooker.dishes(&"oven").size() == 4 and kitchen.cooker.dishes(&"spit").size() == 2,
+		"fourteen dishes to cook here")
+	kitchen._clicked(kitchen.tab_rect(3).get_center(), false)
+	_check(kitchen.kind() == &"spit" and kitchen.recipes[kitchen.chosen].id == &"food_roast_boar" and kitchen.prepare()
+		and inv.count_of(item.call("boar_meat")) == 0 and lamp.cooker.jobs.has(&"spit"), "a boar roast goes on the spit")
+	kitchen._clicked(kitchen.tab_rect(1).get_center(), false)
+	_check(kitchen.prepare() and lamp.cooker.jobs.size() == 2, "and a broth in the pot beside it")
+	_check(not home.take_away(key), "the kitchen can't be taken down while it cooks")
+	lamp.cooker.advance(21.0)
+	_check(lamp.cooker.is_ready_to_eat(&"pot") and not lamp.cooker.is_ready_to_eat(&"spit"), "each in its own time")
+	var kept := lamp.save_state()
+	lamp.cooker.jobs.clear()
+	lamp.load_state(kept)
+	_check(lamp.cooker.jobs.size() == 2, "what cooks is saved")
+	lamp.cooker.advance(40.0)
+	kitchen._clicked(kitchen.result_rect().get_center(), false)
+	kitchen._clicked(kitchen.tab_rect(3).get_center(), false)
+	kitchen._clicked(kitchen.result_rect().get_center(), false)
+	var roast := item.call("roast_boar") as ItemData
+	_check(inv.count_of(item.call("mushroom_broth")) == 1 and inv.count_of(roast) == 1 and lamp.cooker.is_empty(), "a click takes each out")
+	kitchen.close()
+	await create_timer(0.1).timeout
+	var strong := player.equipment.total(&"offense")
+	player.health = player.max_health
+	_check(player.eat(roast) and player.equipment.total(&"offense") == strong + 4 and player.meal_left > 500.0, "a good meal makes him stronger for a while")
+	player.set_meal(item.call("hearty_stew"), 100.0)
+	player._suffer(load("res://data/monsters/winterfang.tres") as MonsterData)
+	_check(player.equipment.total(&"offense") == strong and not player.is_chilled(), "one meal at a time; stew keeps the cold out")
+	player.set_meal(null, 0.0)
+	# the pot over the bonfire
+	var fire := get_first_node_in_group(&"campfire") as Campfire
+	var fuel_panel := get_first_node_in_group(&"fire_panel") as FirePanel
+	if not fire.is_lit():
+		fire.add_fuel(load(FuelFire.LOGS) as ItemData, 2)
+	player.global_position = fire.global_position + Vector2(-24, 4)
+	player.reset_physics_interpolation()
+	inv.add(item.call("cooking_pot"), 1)
+	await physics_frame
+	fire.open_panel()
+	_check(fuel_panel.visible and not kitchen.visible, "without a pot the bonfire only opens its fuel")
+	fuel_panel._clicked(fuel_panel.pot_rect().get_center(), false)
+	_check(fire.pot and inv.count_of(item.call("cooking_pot")) == 0 and kitchen.visible and kitchen.recipes.size() == 6 and kitchen.tabs == [&"pot"],
+		"the pot hangs over the bonfire: the six basic dishes")
+	inv.add(item.call("mushrooms"), 3)
+	kitchen.show_tab(0)
+	_check(kitchen.prepare() and not fire.take_pot(inv), "a broth cooks; the pot stays while something is in it")
+	fire.cooker.advance(30.0)
+	_check(kitchen.prepare() and inv.count_of(item.call("mushroom_broth")) == 2, "and is ladled out")
+	kitchen._clicked(kitchen.fire_rect().get_center(), false)
+	_check(fuel_panel.visible and not kitchen.visible, "the flame mark leads to the fuel")
+	fuel_panel._clicked(fuel_panel.pot_rect().get_center(), true)
+	_check(not fire.pot and inv.count_of(item.call("cooking_pot")) == 1, "a right click takes the pot down")
+	fuel_panel.close()
+
+
 func _solid(at: Vector2) -> bool:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
@@ -3673,7 +3737,7 @@ func _house_life_checks() -> void:
 		player.inventory.remove(i, 9999)
 	await _frames(4)
 	# Shelves.
-	var shelf := Vector3i(146, 92, thing)
+	var shelf := Vector3i(156, 92, thing)
 	var books: Inventory = home.pieces[shelf]["store"]
 	_check(books.slots.size() == 12 and books.slots[0].item.id == &"book_red", "books stand on the bookshelf")
 	for id: String in ["book_red", "scrolls", "great_tome", "pewter_plate", "pewter_cup", "clay_jug", "wooden_bowl", "book_blue", "book_green", "book_brown"]:
@@ -3698,7 +3762,7 @@ func _house_life_checks() -> void:
 		now += (home.pieces[key]["store"] as Inventory).count_of(stones) if home.pieces[key]["store"] else 0
 	_check(now == had + 7 and chest.count_of(stones) >= 99, "what an old game kept in a crate moves to a chest")
 	# Fires.
-	var torch := home.pieces[Vector3i(156, 91, Furnishing.Layer.HUNG)]["lamp"] as Lamp
+	var torch := home.pieces[Vector3i(152, 103, Furnishing.Layer.HUNG)]["lamp"] as Lamp
 	var hearth := home.pieces[Vector3i(152, 92, thing)]["lamp"] as Lamp
 	var candles := home.pieces[Vector3i(149, 98, thing)]["lamp"] as Lamp
 	_check(torch.flame == &"torch" and hearth.flame == &"hearth" and candles.flames.size() == 3, "torch, hearth and all three candles have moving flames")
@@ -3717,13 +3781,13 @@ func _house_life_checks() -> void:
 	player.inventory.put(23, load(FuelFire.LOGS) as ItemData, 3)
 	player.global_position = Vector2(156 * 16 + 8, 93 * 16)
 	var fire_panel := get_first_node_in_group(&"fire_panel") as FirePanel
-	_check(home.use(Vector3i(156, 91, Furnishing.Layer.HUNG)) and fire_panel.fire == torch and fire_panel.title == "WALL TORCH", "F at the torch opens its fuel")
+	_check(home.use(Vector3i(152, 103, Furnishing.Layer.HUNG)) and fire_panel.fire == torch and fire_panel.title == "WALL TORCH", "F at the torch opens its fuel")
 	_check(fire_panel.add_from_slot(22) == 2 and torch.is_lit() and torch.fuel.size() == 2 and player.inventory.count_of(load(FuelFire.CHARCOAL) as ItemData) == 1, "charcoal lights it again, two pieces fit")
 	fire_panel.close()
 	_check(hearth.add_fuel(load(FuelFire.LOGS) as ItemData, 1) == 1 and hearth.is_lit(), "a log does for the hearth")
 	var kept := home.save_state()
 	home.load_state(kept)
-	torch = home.pieces[Vector3i(156, 91, Furnishing.Layer.HUNG)]["lamp"] as Lamp
+	torch = home.pieces[Vector3i(152, 103, Furnishing.Layer.HUNG)]["lamp"] as Lamp
 	_check(torch.fuel.size() == 2 and (home.pieces[Vector3i(152, 92, thing)]["lamp"] as Lamp).fuel.size() == 1, "their fuel is saved")
 	# Chairs.
 	await _frames(2)
@@ -3740,7 +3804,7 @@ func _house_life_checks() -> void:
 	_check(home.seat_facing(Vector3i(151, 99, thing)) == &"east" and home.seat_facing(Vector3i(156, 99, thing)) == &"west"
 		and home.seat_facing(Vector3i(153, 100, thing)) == &"north", "each chair faces the table")
 	# Bed.
-	var bed := Vector3i(158, 92, thing)
+	var bed := Vector3i(159, 95, thing)
 	clock.call(&"set_phase", &"day", 60.0)
 	player.global_position = Vector2(159 * 16, 96 * 16)
 	_check(home.use(bed) and player.rest.kind == RestPose.Kind.LIE, "he lies down in the bed")
@@ -3760,7 +3824,8 @@ func _house_life_checks() -> void:
 		inv.add(load("res://data/items/%s.tres" % need[0]) as ItemData, need[1])
 	player.global_position = Vector2(148 * 16, 97 * 16)
 	var kitchen := get_first_node_in_group(&"kitchen_panel") as KitchenPanel
-	_check(home.use(Vector3i(146, 95, thing)) and kitchen.visible and kitchen.recipes.size() == 8, "the counter opens the kitchen")
+	_check(home.use(Vector3i(146, 92, thing)) and kitchen.visible and kitchen.recipes.size() == 9 and kitchen.tabs.size() == 4,
+		"the kitchen: a table, a pot, an oven and a spit in one")
 	for dish: StringName in [&"food_chopped_carrots", &"food_crushed_nuts", &"food_fish_fillet", &"food_herb_salad"]:
 		for i in kitchen.recipes.size():
 			if kitchen.recipes[i].id == dish:
@@ -3775,6 +3840,7 @@ func _house_life_checks() -> void:
 	player.health = 50.0
 	_check(player.eat(salad) and inv.count_of(salad) == 0, "he eats it")
 	await create_timer(3.2).timeout
+	await _cooking_checks(home, kitchen)
 	_check(player.health > 70.0, "and feels better (%.0f)" % player.health)
 	player.health = player.max_health
 	await _woodcutter_checks()
@@ -3906,7 +3972,7 @@ func _home_checks() -> void:
 	# A chest.
 	player.global_position = Vector2(159 * 16, 98 * 16 + 8)
 	await _frames(2)
-	var chest := Vector3i(160, 97, Furnishing.Layer.THING)
+	var chest := Vector3i(160, 99, Furnishing.Layer.THING)
 	_check(home.interact(player.front_point()) and home._panel.visible, "F opens a chest")
 	var key_now := home._panel.key
 	var store: Inventory = home._panel.store
@@ -3950,7 +4016,7 @@ func _home_checks() -> void:
 	var count := home.pieces.size()
 	var kept := home.save_state()
 	home.load_state(kept)
-	_check(home.pieces.size() == count and (home.pieces[Vector3i(160, 99, Furnishing.Layer.THING)]["store"] as Inventory).slots[0].count == 999,
+	_check(home.pieces.size() == count and (home.pieces[Vector3i(160, 101, Furnishing.Layer.THING)]["store"] as Inventory).slots[0].count == 999,
 		"saved and loaded, with what is in the chests (%d pieces)" % count)
 	await _shot("31_house")
 	home.clear()

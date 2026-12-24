@@ -329,6 +329,155 @@ def flakes():
     streak.save(ART / "weather/snow_streak.png")
 
 
+DUSK = {
+    "nightbell": """
+...1....1.
+..121..121
+.12321.1W1
+..1W1.g.1.
+..g1g.g.g.
+...g.gg.g.
+.l.gGgGg..
+lGlGgGgGl.
+.lGGGGGl..
+""",
+    "nightbell_shut": """
+..........
+...g....g.
+..gGg..gG.
+...G..g.g.
+...g..g.g.
+...g.gg.g.
+.l.gGgGg..
+lGlGgGgGl.
+.lGGGGGl..
+""",
+    "gloomcap": """
+...3333....
+.331W1133..
+3112111213.
+.3.4w4..3..
+...4w4.333.
+...4w4311W3
+...4w4..4..
+..44w44.4..
+""",
+    "gloomcap_shut": """
+...........
+...3333....
+..333333...
+...4w4.....
+...4w4.33..
+...4w43333.
+...4w4..4..
+..44w44.4..
+""",
+}
+DUSK_COL = {"1": "9a6ad8", "2": "c8a0f4", "3": "4a3a68", "W": "f0e0ff", "4": "8a84a0", "w": "b8b2c8", "g": "3a4a4c", "G": "4e6664", "l": "6a8a80"}
+DUSK_ITEMS = {
+    "dusk_shard": """
+......1....
+.....121...
+....12W21..
+..1.12W21..
+.121.1221..
+.12211221.1
+.1W21122.12
+.12211221W1
+..1221122 1
+...11..11..
+""",
+    "wisp_essence": """
+....444....
+....3w3....
+...3...3...
+..3.2.2.3..
+.3.21W12.3.
+.32.1WW1.3.
+.3122W1213.
+.3.12121.3.
+..3333333..
+""",
+    "duskwood": """
+.......333.
+.....33553.
+...3355513.
+.33555 1533
+355515553..
+35515553...
+.3551533...
+..33333....
+""",
+    "dusk_heart": """
+..33...33..
+.3123.3213.
+312W1312213
+31W1121W113
+312112W1213
+.3121W1213.
+..312W213..
+...31213...
+....313....
+.....3.....
+""",
+    "horn_lantern": """
+....kkk....
+...k...k...
+...kkkkk...
+..kSSSSSk..
+..kyYWYyk..
+..kyYWYyk..
+..kyWWWyk..
+..kyYWYyk..
+..koyYyok..
+..kSSSSSk..
+...kkkkk...
+""",
+}
+
+
+def dusk_items():
+    cols = dict(DUSK_COL)
+    cols["5"] = "6a5870"
+    for name, rows in DUSK.items():
+        img = draw_with(rows, cols)
+        img.save(FORAGE / f"{name}.png")
+        if not name.endswith("_shut"):
+            img.save(ITEMS / f"{name}.png")
+    for name, rows in DUSK_ITEMS.items():
+        draw_with(rows, {} if name == "horn_lantern" else cols).save(ITEMS / f"{name}.png")
+    held = Image.new("RGBA", (10, 16))
+    lamp = draw_with(DUSK_ITEMS["horn_lantern"], {})
+    held.alpha_composite(lamp.crop((3, 2, 13, 16)), (0, 1))
+    held.save(ITEMS / "horn_lantern_held.png")
+    shrine = Image.open(ART / "environment/shrine/source/shrine.png").convert("RGBA")
+    a = np.array(shrine).astype(int)
+    body = (a[..., 3] > 0) & (a[..., :3].max(-1) > 40)  # stray black twigs off
+    near = np.zeros_like(body)
+    for dy in range(-1, 2):
+        for dx in range(-1, 2):
+            near |= np.roll(np.roll(body, dy, 0), dx, 1)
+    a[~near, 3] = 0
+    cold, lit = a.copy(), a.copy()
+    warm = (a[..., 3] > 0) & (a[..., 0] > a[..., 2] + 30)
+    cold[warm, :3] = (58, 52, 74)  # its candles are out
+    v = a[..., :3] @ np.array([0.3, 0.59, 0.11])
+    rune = (a[..., 3] > 0) & (v > 168) & ~warm
+    cold[rune, :3] = (np.array([96, 90, 122]) + (v[rune][:, None] - 168) * 0.3).astype(int)
+    lit[rune, :3] = np.clip(np.array([150, 90, 226]) + (v[rune][:, None] - 168) * np.array([1.2, 1.7, 0.5]), 0, 255).astype(int)
+    for n, p in (("shrine", cold), ("shrine_lit", lit)):
+        Image.fromarray(np.clip(p, 0, 255).astype("uint8"), "RGBA").save(ART / f"environment/shrine/{n}.png")
+
+
+def draw_with(rows, cols):
+    keep = dict(P)
+    P.update(cols)
+    img = draw(rows)
+    P.clear()
+    P.update(keep)
+    return img
+
+
 CLOUD = """
 ...SSS....
 .SSWWWSSS.
@@ -396,6 +545,21 @@ yyyYYYYYYYyyy
 ......o......
 ......b......
 """,
+    "long_dusk": """
+.....VVV.....
+...VVvvvVV...
+..Vvk...kvV..
+.Vvk.....kvV.
+.Vk.......kV.
+Vvk.......kvV
+Vvk.......kvV
+Vvk.......kvV
+.Vk.......kV.
+.Vvk.....kvV.
+..Vvk...kvV..
+...VVvvvVV...
+.....VVV.....
+""".replace("v", "u").replace("V", "U").replace(".......", "kkkkkkk").replace("k.....k", "kkkkkkk").replace("k...k", "kkkkk"),
     "winter": """
 ......C......
 ....C.W.C....
@@ -443,6 +607,11 @@ def main():
             img.save(ITEMS / f"{kind}.png")
     flakes()
     weather_icons()
+    dusk_items()
+    fog = Image.open(WEATHER / "icon_fog.png").convert("RGBA")
+    f = np.array(fog)
+    f[f[..., 3] > 0, :3] = (168, 128, 214)
+    Image.fromarray(f, "RGBA").save(WEATHER / "icon_gloom.png")
     for season, rows in MARKS.items():
         draw(rows).save(ART / f"ui/hud/season_{season}.png")
 

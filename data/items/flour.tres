@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/flour.png" id="1_w42rf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_42tad"]
+
+[resource]
+script = ExtResource("2_42tad")
+id = &"flour"
+display_name = "Flour"
+description = "Ground barley. For the oven."
+icon = ExtResource("1_w42rf")
+kind = 4
+max_stack = 20

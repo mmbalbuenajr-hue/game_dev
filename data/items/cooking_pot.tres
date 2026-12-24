@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/cooking_pot.png" id="1_hvjy0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_my6w1"]
+
+[resource]
+script = ExtResource("2_my6w1")
+id = &"cooking_pot"
+display_name = "Cooking Pot"
+description = "Hang it over the bonfire for simple hot food."
+icon = ExtResource("1_hvjy0")

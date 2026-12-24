@@ -25,6 +25,7 @@ var anchor: Node2D
 var title := ""
 var body := Vector2(94, 74)
 var lift := 40.0
+var aside := 0.0 ## px it stands to the right of its anchor (a wide station stays in view)
 var leave_distance := 80.0 ## px from the anchor at which it closes by itself
 
 var _player: Player
@@ -82,7 +83,7 @@ func _place() -> void:
 	size = Vector2(body.x, body.y + TAB_H)
 	var view := get_viewport_rect().size
 	var at := anchor.get_global_transform_with_canvas().origin
-	var want := Vector2(at.x - size.x / 2.0, at.y - lift * CameraZoom.now - size.y)
+	var want := Vector2(at.x + aside * CameraZoom.now - size.x / 2.0, at.y - lift * CameraZoom.now - size.y)
 	position = want.clamp(Vector2(4, 4), Vector2(view.x - size.x - 4, view.y - HUD_CLEAR - size.y)).round()
 
 

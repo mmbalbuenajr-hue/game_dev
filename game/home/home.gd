@@ -44,6 +44,7 @@ var _cut: float = 0.0 # 0: the near walls stand, 1: cut down
 var _art: Texture2D
 var _map: Dictionary = {}
 var _fires: Dictionary = {} # picture -> where its flames stand
+var _cooks: Dictionary = {} # picture -> where its pot, oven and spit are
 var _entities: Node2D
 var _flat: Node2D # floors and rugs, under everything standing
 var _floor_parts: Dictionary = {} # 8x8-tile block -> Node2D
@@ -70,7 +71,9 @@ func _ready() -> void:
 	_art = load(ART_PATH)
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ART_MAP))
 	_fires = raw["fires"]
+	_cooks = raw["cooks"]
 	raw.erase("fires")
+	raw.erase("cooks")
 	for key: String in raw:
 		var r: Array = raw[key]
 		_map[key] = Rect2(r[0], r[1], r[2], r[3])
@@ -447,6 +450,23 @@ func _light_up(p: Dictionary, origin: Vector2i, fuel: Variant) -> void:
 	for at in spots:
 		lamp.flames.append(corner + at - lamp.position)
 	lamp.tell = func() -> void: Coop.tell(&"home_fuel", [key, lamp.save_state()])
+	if data.use == &"cook":
+		var pic := pic_name(data, p["turn"])
+		var from := corner - lamp.position
+		lamp.glow_pic = _map[pic + "_glow"]
+		lamp.glow_at = from
+		var cooker := Cooker.new()
+		cooker.kinds = [&"pot", &"oven", &"spit"]
+		cooker.advanced = true
+		cooker.fire = lamp
+		cooker.pot_pic = _map[pic + "_pot"]
+		cooker.roast_pic = _map[pic + "_roast"]
+		cooker.pics_at = from
+		for kind_: String in _cooks[pic]:
+			cooker.spots[StringName(kind_)] = from + Vector2(_cooks[pic][kind_][0], _cooks[pic][kind_][1])
+		cooker.tell = lamp.tell
+		lamp.cooker = cooker
+		lamp.add_child(cooker)
 	(p["node"] as Node2D).add_child(lamp)
 	p["lamp"] = lamp
 	if fuel is Dictionary:
@@ -511,6 +531,8 @@ func take_away(key: Vector3i, give: bool = true) -> bool:
 		var store := p["store"] as Inventory
 		if store and store.slots.any(func(s: ItemStack) -> bool: return not s.is_empty()):
 			return false
+		if p["lamp"] and (p["lamp"] as Lamp).cooker and not (p["lamp"] as Lamp).cooker.is_empty():
+			return false # something is on the fire
 		if key.z == Furnishing.Layer.WALL and _at[Furnishing.Layer.HUNG].has(Vector2i(key.x, key.y)):
 			return false
 		_give(p["id"], Vector2i(key.x, key.y))
@@ -732,7 +754,10 @@ func use(key: Vector3i) -> bool:
 		&"sleep", &"sit":
 			return _player().rest.take(key)
 		&"prepare":
-			_kitchen.open_at(p["node"])
+			_kitchen.open_kitchen(p["node"], null, true)
+			return true
+		&"cook":
+			_kitchen.open_kitchen(p["node"], (p["lamp"] as Lamp).cooker, true)
 			return true
 	return (p["lamp"] as Lamp).open_panel(true)
 

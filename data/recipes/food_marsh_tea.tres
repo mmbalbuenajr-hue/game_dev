@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_k1vm1"]
+[ext_resource type="Resource" path="res://data/items/marshwort.tres" id="2_fg63v"]
+[ext_resource type="Resource" path="res://data/items/marsh_tea.tres" id="3_wli7o"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_jmuc2"]
+
+[resource]
+script = ExtResource("4_jmuc2")
+id = &"food_marsh_tea"
+result = ExtResource("3_wli7o")
+ingredients = Array[ExtResource("1_k1vm1")]([ExtResource("2_fg63v")])
+amounts = PackedInt32Array(2)
+cook_seconds = 12.0
+station = &"pot"
+category = "1e"

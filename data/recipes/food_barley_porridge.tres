@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_nwm6c"]
+[ext_resource type="Resource" path="res://data/items/barley.tres" id="2_m1y3x"]
+[ext_resource type="Resource" path="res://data/items/barley_porridge.tres" id="3_31wd6"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_4yqo5"]
+
+[resource]
+script = ExtResource("4_4yqo5")
+id = &"food_barley_porridge"
+result = ExtResource("3_31wd6")
+ingredients = Array[ExtResource("1_nwm6c")]([ExtResource("2_m1y3x")])
+amounts = PackedInt32Array(2)
+cook_seconds = 20.0
+station = &"pot"
+category = "1d"

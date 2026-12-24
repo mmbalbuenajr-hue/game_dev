@@ -21,6 +21,9 @@ var flame: StringName = &"" ## &"candle", &"torch", &"hearth" ("": the picture s
 var flames: PackedVector2Array = PackedVector2Array() ## where each flame's foot is, from here
 var title: String = "LANTERN" ## its panel's name
 var tell: Callable ## called with nothing when someone changed its fuel here: the others must hear of it
+var cooker: Cooker ## the kitchen: what cooks over it
+var glow_pic: Rect2 ## the kitchen: the lit fireplace, drawn under the flames while it burns
+var glow_at := Vector2.ZERO
 var _light: PointLight2D
 var _sparks: CPUParticles2D
 var _t: float = randf() * 10.0
@@ -158,11 +161,27 @@ func _draw() -> void:
 				var r: Array = map["flame_%s_%d" % [kind, i]]
 				strip.append(Rect2(r[0], r[1], r[2], r[3]))
 			_strips[kind] = strip
+	if glow_pic.has_area():
+		draw_texture_rect_region(ART, Rect2(glow_at, glow_pic.size), glow_pic, Color(1, 1, 1, 0.8 + 0.2 * sin(_t * 9.0)))
 	for i in flames.size(): # each at its own moment, so they don't flicker in step
 		var r: Rect2 = _strips[flame][posmod(_frame + i * 3, FRAMES)]
 		var tall := r.size.y if _burning > 0.95 else roundf(r.size.y * lerpf(0.5, 1.0, _burning))
 		var at := (flames[i] - Vector2(floorf(r.size.x / 2.0), tall)).round()
 		draw_texture_rect_region(ART, Rect2(at, Vector2(r.size.x, tall)), r)
+
+
+## With what cooks over it.
+func save_state() -> Dictionary:
+	var out := super()
+	if cooker:
+		out["cook"] = cooker.save_state()
+	return out
+
+
+func load_state(state: Dictionary) -> void:
+	super(state)
+	if cooker:
+		cooker.load_state(state.get("cook", {}))
 
 
 func night_light() -> Vector2:
