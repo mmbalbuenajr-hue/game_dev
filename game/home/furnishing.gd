@@ -19,8 +19,24 @@ enum Layer { FLOOR, RUG, WALL, THING, HUNG }
 ## Slots it stores things in (0: none), and how it looks open.
 @export var slots: int = 0
 @export var open_pic: String = ""
+## Shelves: the only items it takes (ItemData.shelf: &"book", &"ware"), and where each slot's stands in the
+## picture (its top left corner). What is in it is what you see on it.
+@export var shelf: StringName = &""
+@export var shelf_at: PackedVector2Array = PackedVector2Array()
+@export_group("Use")
+## What F does at it: &"sleep", &"sit" or &"prepare" (the kitchen counter's food).
+@export var use: StringName = &""
+## Beds: where a head rests, from the picture's top left corner. Seats: where someone sits, from the middle of
+## its foot.
+@export var places: PackedVector2Array = PackedVector2Array()
+@export var seat_height: int = 2 ## px a sitter's feet are off the ground
+## Beds: the picture's rows from here down are the blanket, drawn over the sleeper.
+@export var blanket: int = 0
 @export_group("Light")
 @export var light: float = 0.0 ## px it lights at night
-@export var light_at: Vector2 = Vector2.ZERO ## its flame, from the middle of the picture's foot
+@export var light_at: Vector2 = Vector2.ZERO ## the glow, if the picture has no flame (art.json "fires")
+@export var flame: StringName = &"" ## its moving flames: &"candle", &"torch" or &"hearth"
+@export var fuel_slots: int = 0 ## pieces of charcoal or logs it holds
+@export var thrift: float = 1.0 ## how many times longer than in the bonfire a piece lasts
 @export var fire: bool = false ## a real fire: sparks; outdoors the rain beats it down
 @export var rest: bool = false ## resting by it refills the potions, like the bonfire

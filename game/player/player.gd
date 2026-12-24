@@ -253,6 +253,9 @@ var lift: float = 0.0
 var on_boards: bool = false
 var _raised: float = 0.0 # px his child nodes are raised by now
 var _ground_mask: int = 0
+const EAT_SECONDS := 3.0
+var _eating: float = 0.0
+var rest: RestPose # sitting and lying down
 var zoom: CameraZoom # the mouse wheel (not on other players' knights)
 var _phys_prev: Vector2 # his position at the start of the current physics step (for _place_camera)
 @onready var inventory: Inventory = $Inventory
@@ -263,6 +266,8 @@ var _phys_prev: Vector2 # his position at the start of the current physics step 
 func _ready() -> void:
 	add_to_group(&"remote_player" if remote else &"player")
 	_ground_mask = collision_mask
+	rest = RestPose.new()
+	add_child(rest)
 	child_entered_tree.connect(func(node: Node) -> void:
 		if node is Node2D and _raised != 0.0 and not node is Camera2D:
 			(node as Node2D).position.y -= _raised)
@@ -362,6 +367,12 @@ func _held(action: StringName) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if Coop.busy:
 		return
+	if is_resting():
+		for action: StringName in [&"attack", &"attack_heavy", &"interact", &"stance"]:
+			if event.is_action_pressed(action):
+				rest.get_up()
+				get_viewport().set_input_as_handled()
+				return
 	for i in Inventory.HOTBAR_SIZE:
 		if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
 			inventory.select(i)
@@ -408,7 +419,7 @@ func click_world(at: Vector2) -> bool:
 ## use animation; seeds / a bucket act on the tile in front; anything else harvests a grown crop
 ## there. False when nothing happened or he is already busy using something.
 func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
-	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or _guard_broken > 0.0 or boat:
+	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or _guard_broken > 0.0 or boat or is_resting():
 		return false
 	_kneel = 0
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
@@ -417,6 +428,8 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	var selected := inventory.selected_item()
 	if selected and selected.is_used_on_ground():
 		return _use_on_ground(selected)
+	if selected and selected.is_food():
+		return interact_ahead() or eat(selected)
 	var item := main_hand_item()
 	if item and item.fishing_rod:
 		return false # a fishing rod casts (the Fishing node handles left click)
@@ -463,6 +476,22 @@ func drink_potion(index: int) -> bool:
 		_play_sound(potion.sound)
 	potion_drunk.emit(index)
 	potions_changed.emit(false)
+	return true
+
+
+## Eats one of `item` from the bag: health and stamina back over EAT_SECONDS. Not when he needs neither.
+func eat(item: ItemData) -> bool:
+	if item == null or not item.is_food() or _eating > 0.0 or _knocked_out > 0.0:
+		return false
+	var hungry := (item.eat_health > 0.0 and not _vital_full(&"health")) or (item.eat_stamina > 0.0 and not _vital_full(&"stamina"))
+	if not hungry or inventory.take(item, 1) < 1:
+		return false
+	_eating = EAT_SECONDS
+	for part: Array in [[&"health", item.eat_health], [&"stamina", item.eat_stamina]]:
+		if float(part[1]) > 0.0:
+			_restoring.append({"stat": part[0], "per_second": float(part[1]) / EAT_SECONDS, "left": EAT_SECONDS})
+	_sparkle(Color("d8b36a"))
+	_play_sound(&"pluck")
 	return true
 
 
@@ -1160,6 +1189,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 		return 0.0
 	if _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0 or is_dashing():
 		return 0.0 # a dash goes through hits
+	rest.get_up()
 	if _blocks_from(from):
 		return _take_blocked(amount, from, attacker)
 	var dealt := amount * (1.0 - resistance()) * (kneeling_damage if _guard_broken > 0.0 else 1.0)
@@ -1180,6 +1210,22 @@ func resistance() -> float:
 
 func in_boat() -> bool:
 	return boat != null or remote_boat
+
+
+## What Home draws of him in bed: his body with its hair (no helm), and his shirt.
+func asleep_pictures() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	var body := _bareheaded if _bareheaded else sprite.sprite_frames
+	out.append(body.get_frame_texture(&"idle_south", 0))
+	var shirt := get_node(^"ChestLayer") as AnimatedSprite2D
+	if shirt.visible and shirt.sprite_frames and shirt.sprite_frames.has_animation(&"idle_south"):
+		out.append(shirt.sprite_frames.get_frame_texture(&"idle_south", 0))
+	return out
+
+
+## Sitting or lying down (RestPose).
+func is_resting() -> bool:
+	return rest != null and rest.kind != RestPose.Kind.NONE
 
 
 func is_knocked_out() -> bool:
@@ -1383,8 +1429,21 @@ func _cover_hair(on: bool) -> void:
 			sprite.pause()
 
 
+func refresh_held() -> void:
+	_refresh_held()
+
+
+func play_sound(set_name: StringName) -> void:
+	_play_sound(set_name)
+
+
 func _refresh_held() -> void:
 	if rig == null:
+		return
+	if is_resting(): # hands and back free
+		rig.hold(rig.main_hand, null)
+		rig.hold(rig.off_hand, null)
+		rig.stow(null, null)
 		return
 	var main := main_hand_item()
 	var selected := inventory.selected_item()
@@ -1518,6 +1577,19 @@ func _physics_process(delta: float) -> void:
 	_burn_torch(delta)
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
 	_update_potions(delta)
+	_eating = maxf(_eating - delta, 0.0)
+	if is_resting():
+		if input != Vector2.ZERO or (Input.is_action_just_pressed(&"dash") and not Coop.busy):
+			rest.get_up()
+		else:
+			_sprinting = false
+			_knock = Vector2.ZERO
+			velocity = Vector2.ZERO
+			reset_idle_timer() # no fidgets
+			if rest.kind == RestPose.Kind.LIE:
+				modulate.a = 0.0 # the bed draws him (Home)
+			_follow_camera(delta)
+			return
 	if boat:
 		_sprinting = false
 		_knock = Vector2.ZERO
@@ -2133,7 +2205,7 @@ func save_state() -> Dictionary:
 	var charges: Array[int] = []
 	for i in potions.size():
 		charges.append(potion_charges(i))
-	return {"position": global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
+	return {"position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
 		"potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
 
 

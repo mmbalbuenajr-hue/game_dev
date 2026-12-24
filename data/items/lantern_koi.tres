@@ -11,3 +11,4 @@ description = "A koi that glows faintly gold after dark. Alchemists pay well for
 icon = ExtResource("1_46uiu")
 kind = 4
 max_stack = 20
+food_group = &"fish"

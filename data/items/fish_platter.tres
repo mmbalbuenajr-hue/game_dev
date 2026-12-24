@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/fish_platter.png" id="1_7fu2g"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_wsc66"]
+
+[resource]
+script = ExtResource("2_wsc66")
+id = &"fish_platter"
+display_name = "Cured Fish Platter"
+description = "Cured with marshwort, on pewter."
+icon = ExtResource("1_7fu2g")
+kind = 4
+max_stack = 20
+eat_health = 45.0
+eat_stamina = 10.0

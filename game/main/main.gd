@@ -22,6 +22,7 @@ func _ready() -> void:
 	(map.get_node(^"NightFX") as CanvasLayer).layer = NightVision.LAYER + 1 # fireflies shine over the dark
 	add_child(Fort.new())
 	add_child(Home.new())
+	add_child(Woodcutter.new())
 	var saves := SaveGame.new()
 	saves.name = "SaveGame"
 	add_child(saves)

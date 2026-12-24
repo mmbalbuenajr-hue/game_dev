@@ -12,22 +12,22 @@ const THINGS := {
 	"plank_floor": ["Plank Floor", "House", F.FLOOR, Vector2i(1, 1), ["floor_plank"], {"logs": 1}, "Good dry boards. A shovel lifts them.", {"many": 4}],
 	"stone_floor": ["Flagstone Floor", "House", F.FLOOR, Vector2i(1, 1), ["floor_stone"], {"stones": 1}, "For kitchens and hearths.", {"many": 2}],
 
-	"double_bed": ["Oak Bed", "Furniture", F.THING, Vector2i(3, 3), ["double_bed"], {"logs": 6, "plant_fiber": 8}, "Linen, wool and a proper headboard.", {}],
-	"single_bed": ["Fur Bed", "Furniture", F.THING, Vector2i(2, 3), ["single_bed"], {"logs": 4, "plant_fiber": 4, "wolf_pelt": 1}, "Narrow, but the fur is warm.", {}],
+	"double_bed": ["Oak Bed", "Furniture", F.THING, Vector2i(3, 3), ["double_bed"], {"logs": 6, "plant_fiber": 8}, "Sleep here at night and it is morning.", {"use": &"sleep", "places": [Vector2(12, 14), Vector2(29, 14)], "blanket": 21}],
+	"single_bed": ["Fur Bed", "Furniture", F.THING, Vector2i(2, 3), ["single_bed"], {"logs": 4, "plant_fiber": 4, "wolf_pelt": 1}, "Narrow, but the fur is warm. Sleep the night away.", {"use": &"sleep", "places": [Vector2(14, 12)], "blanket": 17}],
 	"straw_bed": ["Straw Bedroll", "Furniture", F.THING, Vector2i(2, 1), ["straw_bed", "straw_bed:flip"], {"plant_fiber": 6}, "Better than the ground.", {"solid": false}],
-	"table": ["Oak Table", "Furniture", F.THING, Vector2i(4, 2), ["table_laid", "table"], {"logs": 5, "sticks": 2}, "Seats six. Right click clears it.", {"light": 40.0, "light_at": Vector2(14, -38)}],
-	"round_table": ["Small Table", "Furniture", F.THING, Vector2i(2, 1), ["round_table", "round_table:flip"], {"logs": 2, "sticks": 1}, "A mug and a candle on it.", {"light": 34.0, "light_at": Vector2(4, -22)}],
-	"chair": ["Oak Chair", "Furniture", F.THING, Vector2i(1, 1), ["chair_front", "chair_side", "chair_back", "chair_side:flip"], {"logs": 1, "sticks": 2}, "Right click turns it.", {}],
-	"bench": ["Long Bench", "Furniture", F.THING, Vector2i(4, 1), ["bench"], {"logs": 2, "sticks": 2}, "Room for friends.", {}],
-	"stool": ["Milking Stool", "Furniture", F.THING, Vector2i(1, 1), ["stool"], {"logs": 1, "sticks": 1}, "Three legs never wobble.", {}],
-	"nightstand": ["Bedside Table", "Furniture", F.THING, Vector2i(1, 1), ["nightstand"], {"logs": 2}, "With a candle.", {"light": 40.0, "light_at": Vector2(0, -23)}],
-	"desk": ["Writing Desk", "Furniture", F.THING, Vector2i(3, 1), ["desk", "desk:flip"], {"logs": 3, "sticks": 2}, "Parchment, quill and candle.", {"light": 42.0, "light_at": Vector2(15, -39)}],
+	"table": ["Oak Table", "Furniture", F.THING, Vector2i(4, 2), ["table_laid", "table"], {"logs": 5, "sticks": 2}, "Seats six. Right click clears it.", {"flame": &"candle", "fuel": 2, "thrift": 6.0, "light": 40.0}],
+	"round_table": ["Small Table", "Furniture", F.THING, Vector2i(2, 1), ["round_table", "round_table:flip"], {"logs": 2, "sticks": 1}, "A mug and a candle on it.", {"flame": &"candle", "fuel": 2, "thrift": 6.0, "light": 34.0}],
+	"chair": ["Oak Chair", "Furniture", F.THING, Vector2i(1, 1), ["chair_front", "chair_side", "chair_back", "chair_side:flip"], {"logs": 1, "sticks": 2}, "Right click turns it.", {"use": &"sit", "places": [Vector2(0, 0)], "seat": 2}],
+	"bench": ["Long Bench", "Furniture", F.THING, Vector2i(4, 1), ["bench"], {"logs": 2, "sticks": 2}, "Room for friends.", {"use": &"sit", "places": [Vector2(-15, 0), Vector2(0, 0), Vector2(15, 0)], "seat": 1}],
+	"stool": ["Milking Stool", "Furniture", F.THING, Vector2i(1, 1), ["stool"], {"logs": 1, "sticks": 1}, "Three legs never wobble.", {"use": &"sit", "places": [Vector2(0, 0)], "seat": 1}],
+	"nightstand": ["Bedside Table", "Furniture", F.THING, Vector2i(1, 1), ["nightstand"], {"logs": 2}, "With a candle to put out last.", {"flame": &"candle", "fuel": 2, "thrift": 6.0, "light": 40.0}],
+	"desk": ["Writing Desk", "Furniture", F.THING, Vector2i(3, 1), ["desk", "desk:flip"], {"logs": 3, "sticks": 2}, "Parchment, quill and candle.", {"flame": &"candle", "fuel": 2, "thrift": 6.0, "light": 42.0}],
 	"spinning_wheel": ["Spinning Wheel", "Furniture", F.THING, Vector2i(2, 1), ["spinning_wheel", "spinning_wheel:flip"], {"logs": 2, "sticks": 4, "plant_fiber": 2}, "For long evenings.", {}],
 	"rug_big": ["Great Rug", "Furniture", F.RUG, Vector2i(6, 4), ["rug_big"], {"plant_fiber": 12}, "Green wool with a gold border.", {}],
 	"rug_small": ["Small Rug", "Furniture", F.RUG, Vector2i(3, 2), ["rug_small"], {"plant_fiber": 5}, "For cold mornings.", {}],
 	"bear_rug": ["Bear Hide", "Furniture", F.RUG, Vector2i(4, 4), ["bear_rug"], {"wolf_pelt": 4}, "It lost.", {}],
 
-	"counter": ["Kitchen Counter", "Kitchen", F.THING, Vector2i(4, 1), ["counter", "counter:flip"], {"logs": 4, "stones": 2}, "Bread, pan and flour sacks. Holds 5 things.", {"slots": 5}],
+	"counter": ["Kitchen Counter", "Kitchen", F.THING, Vector2i(4, 1), ["counter", "counter:flip"], {"logs": 4, "stones": 2}, "Cut, crush and fillet here: food made ready.", {"use": &"prepare"}],
 	"cauldron": ["Iron Cauldron", "Kitchen", F.THING, Vector2i(2, 1), ["cauldron"], {"stones": 6}, "Black with old soup.", {}],
 	"wash_stand": ["Wash Stand", "Kitchen", F.THING, Vector2i(2, 1), ["wash_stand"], {"logs": 1, "stones": 1}, "Bowl and jug.", {}],
 	"wash_tub": ["Wash Tub", "Kitchen", F.THING, Vector2i(2, 1), ["wash_tub"], {"logs": 3}, "Saturday's.", {}],
@@ -39,16 +39,16 @@ const THINGS := {
 	"broom": ["Straw Broom", "Kitchen", F.THING, Vector2i(1, 1), ["broom", "broom:flip"], {"sticks": 1, "plant_fiber": 1}, "It doesn't sweep by itself.", {"solid": false}],
 
 	"chest": ["Iron-bound Chest", "Storage", F.THING, Vector2i(2, 1), ["chest"], {"logs": 4, "stones": 3}, "Holds 20 things.", {"slots": 20, "open": "chest_open"}],
-	"crate": ["Storage Crate", "Storage", F.THING, Vector2i(1, 1), ["crate", "crate_plain"], {"logs": 3}, "Holds 10 things.", {"slots": 10}],
-	"barrel": ["Oak Barrel", "Storage", F.THING, Vector2i(1, 1), ["barrel"], {"logs": 2, "stones": 1}, "Holds 5 things.", {"slots": 5}],
+	"crate": ["Storage Crate", "Storage", F.THING, Vector2i(1, 1), ["crate", "crate_plain"], {"logs": 3}, "Full of who knows what.", {}],
+	"barrel": ["Oak Barrel", "Storage", F.THING, Vector2i(1, 1), ["barrel"], {"logs": 2, "stones": 1}, "Salted something.", {}],
 	"wardrobe": ["Wardrobe", "Storage", F.THING, Vector2i(3, 1), ["wardrobe"], {"logs": 6, "stones": 1}, "Holds 20 things.", {"slots": 20}],
-	"dresser": ["Pewter Dresser", "Storage", F.THING, Vector2i(3, 1), ["dresser"], {"logs": 5, "stones": 1}, "Holds 10 things.", {"slots": 10}],
-	"bookshelf": ["Shelf of Books", "Storage", F.THING, Vector2i(3, 1), ["bookshelf"], {"logs": 5, "plant_fiber": 2}, "Books, scrolls and jars. Holds 10 things.", {"slots": 10}],
+	"dresser": ["Pewter Dresser", "Storage", F.THING, Vector2i(3, 1), ["dresser"], {"logs": 5, "stones": 1}, "Shows the plates, cups and jugs you put in it.", {"slots": 8, "shelf": &"ware", "shelf_at": [4, 8.5, 4, 10, 22]}],
+	"bookshelf": ["Shelf of Books", "Storage", F.THING, Vector2i(3, 1), ["bookshelf"], {"logs": 5, "plant_fiber": 2}, "Shows the books you put on it.", {"slots": 12, "shelf": &"book", "shelf_at": [3, 9.0, 4, 8, 22, 35]}],
 
-	"hearth": ["Stone Hearth", "Fire and light", F.THING, Vector2i(4, 1), ["hearth"], {"stones": 14, "logs": 4}, "Always burning. Rest by it to refill your potions.", {"light": 120.0, "light_at": Vector2(0, -17), "fire": true, "rest": true}],
-	"wall_torch": ["Wall Torch", "Fire and light", F.HUNG, Vector2i(1, 1), ["wall_torch", "wall_torch:flip"], {"sticks": 1, "plant_fiber": 1, "stones": 1}, "For house walls and log walls. Rain beats it low outdoors.", {"light": 78.0, "light_at": Vector2(3, -10), "fire": true}],
-	"candle_stand": ["Candle Stand", "Fire and light", F.THING, Vector2i(1, 1), ["candle_stand"], {"stones": 3}, "Wrought iron, three candles.", {"light": 62.0, "light_at": Vector2(0, -26)}],
-	"books": ["Books and Candle", "Fire and light", F.THING, Vector2i(1, 1), ["books"], {"logs": 1, "plant_fiber": 1}, "Read by it, not into it.", {"light": 36.0, "light_at": Vector2(0, -25)}],
+	"hearth": ["Stone Hearth", "Fire and light", F.THING, Vector2i(4, 1), ["hearth"], {"stones": 14, "logs": 4}, "Burns charcoal or logs. Rest by it to refill your potions.", {"flame": &"hearth", "fuel": 6, "light": 120.0, "fire": true, "rest": true}],
+	"wall_torch": ["Wall Torch", "Fire and light", F.HUNG, Vector2i(1, 1), ["wall_torch", "wall_torch:flip"], {"sticks": 1, "plant_fiber": 1, "stones": 1}, "For any wall. Burns charcoal or logs; rain beats it low outdoors.", {"flame": &"torch", "fuel": 2, "thrift": 4.0, "light": 78.0, "fire": true}],
+	"candle_stand": ["Candle Stand", "Fire and light", F.THING, Vector2i(1, 1), ["candle_stand"], {"stones": 3}, "Wrought iron, three candles. Give it charcoal or a log.", {"flame": &"candle", "fuel": 2, "thrift": 6.0, "light": 62.0}],
+	"books": ["Books and Candle", "Fire and light", F.THING, Vector2i(1, 1), ["books"], {"logs": 1, "plant_fiber": 1}, "Read by it, not into it.", {"flame": &"candle", "fuel": 2, "thrift": 6.0, "light": 36.0}],
 
 	"wall_shelf": ["Shelf of Jars", "On the wall", F.HUNG, Vector2i(2, 1), ["wall_shelf", "wall_shelf:flip"], {"logs": 1, "stones": 1}, "Salves and spices.", {}],
 	"cloth_shelf": ["Wash Shelf", "On the wall", F.HUNG, Vector2i(2, 1), ["cloth_shelf", "cloth_shelf:flip"], {"logs": 1, "plant_fiber": 1}, "Bowl, jug and linen.", {}],
@@ -68,8 +68,35 @@ const THINGS := {
 }
 
 
+## Books and tableware, for the shelves: id -> [name, kind of shelf, {materials}, what it is]
+const SHELVED := {
+	"book_red": ["Book of Beasts", &"book", {"plant_fiber": 3, "slime_gel": 1}, "What bites, and where to hit it."],
+	"book_green": ["Herbal", &"book", {"plant_fiber": 3, "marshwort": 1}, "Leaves, roots and what they cure."],
+	"book_blue": ["Book of Hours", &"book", {"plant_fiber": 3, "charcoal": 1}, "Prayers for every bell of the day."],
+	"book_brown": ["Household Ledger", &"book", {"plant_fiber": 3, "sticks": 1}, "Mostly debts."],
+	"great_tome": ["Great Tome", &"book", {"plant_fiber": 6, "wolf_pelt": 1}, "Too heavy to steal."],
+	"scrolls": ["Scrolls", &"book", {"plant_fiber": 2}, "Maps and letters, rolled up."],
+	"pewter_plate": ["Pewter Plate", &"ware", {"stones": 2}, "Dented by a hundred suppers."],
+	"pewter_cup": ["Pewter Cup", &"ware", {"stones": 1}, "For ale."],
+	"clay_jug": ["Clay Jug", &"ware", {"stones": 2}, "Holds more than it looks."],
+	"wooden_bowl": ["Wooden Bowl", &"ware", {"logs": 1}, "Turned from one piece."],
+}
+## Food of the kitchen counter: id -> [name, {what it takes}, how many, health, stamina, what it is, place on the panel]
+const FOOD := {
+	"chopped_carrots": ["Chopped Carrots", {"carrot": 1}, 2, 4.0, 4.0, "Ready for the pot.", "1a"],
+	"cut_mushrooms": ["Cut Mushrooms", {"mushrooms": 1}, 2, 0.0, 0.0, "Ready for the pot. Not raw!", "1b"],
+	"crushed_nuts": ["Crushed Nuts", {"nuts": 2}, 1, 0.0, 12.0, "Good on anything.", "1c"],
+	"fish_fillet": ["Fish Fillet", {"any_fish": 1}, 2, 0.0, 0.0, "Cleaned and boned, any fish.", "1d"],
+	"herb_salad": ["Herb Salad", {"chopped_carrots": 1, "crushed_nuts": 1, "marshwort": 1}, 1, 25.0, 30.0, "Fresh from the marsh and the field.", "2a"],
+	"fish_platter": ["Cured Fish Platter", {"fish_fillet": 2, "marshwort": 1}, 1, 45.0, 10.0, "Cured with marshwort, on pewter.", "2b"],
+	"hunters_board": ["Hunter's Board", {"fish_fillet": 1, "chopped_carrots": 1, "crushed_nuts": 1}, 1, 30.0, 50.0, "Eat before a long hunt.", "2c"],
+	"stew_makings": ["Stew Makings", {"chopped_carrots": 2, "cut_mushrooms": 2, "fish_fillet": 1}, 1, 0.0, 0.0, "All cut and in the pot. It wants a fire.", "2d"],
+}
+
+
 func _initialize() -> void:
 	build()
+	build_shelved()
 	quit()
 
 
@@ -89,6 +116,15 @@ static func build() -> void:
 			f.solid = rest.get("solid", row[2] == F.THING or row[2] == F.WALL)
 			f.slots = rest.get("slots", 0)
 			f.open_pic = rest.get("open", "")
+			f.shelf = rest.get("shelf", &"")
+			f.shelf_at = _shelf_places(rest.get("shelf_at", []))
+			f.use = rest.get("use", &"")
+			f.places = PackedVector2Array(rest.get("places", []))
+			f.seat_height = rest.get("seat", 2)
+			f.blanket = rest.get("blanket", 0)
+			f.flame = rest.get("flame", &"")
+			f.fuel_slots = rest.get("fuel", 0)
+			f.thrift = rest.get("thrift", 1.0)
 			f.light = rest.get("light", 0.0)
 			f.light_at = rest.get("light_at", Vector2.ZERO)
 			f.fire = rest.get("fire", false)
@@ -117,6 +153,61 @@ static func build() -> void:
 				r.ingredients.append(load("res://data/items/%s.tres" % need))
 				r.amounts.append(int(row[5][need]))
 			_save(r, recipe_path)
+
+
+## [left, step, columns, y of each shelf ...] -> where each slot's things stand
+static func _shelf_places(row: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for y: float in row.slice(3):
+		for x in int(row[2]):
+			out.append(Vector2(roundf(row[0] + x * row[1]), y))
+	return out
+
+
+static func build_shelved() -> void:
+	for id: String in SHELVED:
+		var row: Array = SHELVED[id]
+		_item(id, row[0], row[3], 20, func(item: ItemData) -> void: item.shelf = row[1])
+		_recipe("shelf_" + id, id, 1, &"workbench", "Books and ware", row[2])
+	_item("any_fish", "Any Fish", "Whatever bit.", 1, func(item: ItemData) -> void: item.any_of = &"fish")
+	for id: String in FOOD:
+		var row: Array = FOOD[id]
+		_item(id, row[0], row[5], 20, func(item: ItemData) -> void:
+			item.kind = ItemData.Kind.FOOD
+			item.eat_health = row[3]
+			item.eat_stamina = row[4])
+	for id: String in FOOD:
+		_recipe("food_" + id, id, FOOD[id][2], &"kitchen", FOOD[id][6], FOOD[id][1])
+
+
+static func _item(id: String, title: String, about: String, stack: int, more: Callable) -> void:
+	var path := "res://data/items/%s.tres" % id
+	if ResourceLoader.exists(path):
+		return
+	var item := ItemData.new()
+	item.id = StringName(id)
+	item.display_name = title
+	item.description = about
+	item.max_stack = stack
+	item.icon = load("res://assets/art/items/%s.png" % id)
+	more.call(item)
+	_save(item, path)
+
+
+static func _recipe(id: String, result: String, many: int, station: StringName, category: String, needs: Dictionary) -> void:
+	var path := "res://data/recipes/%s.tres" % id
+	if ResourceLoader.exists(path):
+		return
+	var r := Recipe.new()
+	r.id = StringName(id)
+	r.result = load("res://data/items/%s.tres" % result)
+	r.result_count = many
+	r.station = station
+	r.category = category
+	for need: String in needs:
+		r.ingredients.append(load("res://data/items/%s.tres" % need))
+		r.amounts.append(int(needs[need]))
+	_save(r, path)
 
 
 static func _save(res: Resource, path: String) -> void:

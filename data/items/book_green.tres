@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/book_green.png" id="1_og80t"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_b5g8a"]
+
+[resource]
+script = ExtResource("2_b5g8a")
+id = &"book_green"
+display_name = "Herbal"
+description = "Leaves, roots and what they cure."
+icon = ExtResource("1_og80t")
+max_stack = 20
+shelf = &"book"

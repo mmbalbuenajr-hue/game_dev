@@ -11,3 +11,4 @@ description = "A deep-bodied grey bream that circles the middle waters in shoals
 icon = ExtResource("1_4hbl5")
 kind = 4
 max_stack = 20
+food_group = &"fish"

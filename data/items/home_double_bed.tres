@@ -8,7 +8,7 @@
 script = ExtResource("3_kx7am")
 id = &"home_double_bed"
 display_name = "Oak Bed"
-description = "Linen, wool and a proper headboard."
+description = "Sleep here at night and it is morning."
 icon = ExtResource("2_fkv4e")
 max_stack = 999
 furnishing = ExtResource("1_sqxbe")

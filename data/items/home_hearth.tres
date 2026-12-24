@@ -8,7 +8,7 @@
 script = ExtResource("3_tynjl")
 id = &"home_hearth"
 display_name = "Stone Hearth"
-description = "Always burning. Rest by it to refill your potions."
+description = "Burns charcoal or logs. Rest by it to refill your potions."
 icon = ExtResource("2_xynt5")
 max_stack = 999
 furnishing = ExtResource("1_k5kg1")

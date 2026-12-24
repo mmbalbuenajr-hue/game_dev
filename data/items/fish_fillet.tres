@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/fish_fillet.png" id="1_rgypj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_cdjcm"]
+
+[resource]
+script = ExtResource("2_cdjcm")
+id = &"fish_fillet"
+display_name = "Fish Fillet"
+description = "Cleaned and boned, any fish."
+icon = ExtResource("1_rgypj")
+kind = 4
+max_stack = 20

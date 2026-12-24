@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pewter_plate.png" id="1_4qtet"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_j8ofl"]
+
+[resource]
+script = ExtResource("2_j8ofl")
+id = &"pewter_plate"
+display_name = "Pewter Plate"
+description = "Dented by a hundred suppers."
+icon = ExtResource("1_4qtet")
+max_stack = 20
+shelf = &"ware"

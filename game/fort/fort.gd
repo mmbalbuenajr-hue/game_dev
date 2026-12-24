@@ -29,6 +29,7 @@ const REACH := 120.0 ## px from him a piece can be put down
 const HITS := 3
 const CABIN := 36 ## px from a tower's walkway to its eaves
 const STEP_IN := 12.0 ## he steps onto stairs only up to this height (from their foot)
+const LANTERN_THRIFT := 4.0 ## a piece of charcoal lasts a tower's lantern four days
 const KINDS: Array[StringName] = [&"wall", &"gate", &"tower"]
 const ITEMS := {&"wall": "res://data/items/wooden_wall.tres", &"gate": "res://data/items/wooden_gate.tres",
 	&"tower": "res://data/items/wooden_tower.tres", &"stairs": "res://data/items/wooden_stairs.tres"}
@@ -66,6 +67,7 @@ var _plan: Dictionary = {} # what a click would do now: {"kind", "cell", "side",
 var _row: bool = false # the button is held after placing: go on along the row
 var _faded: Dictionary = {} # nodes that are see-through now
 var _gate_near: Vector2i = Vector2i.MAX
+var _lantern_near: Lamp
 
 
 func _ready() -> void:
@@ -112,6 +114,7 @@ func _raise_starter() -> void:
 			if x == CAMP.position.x or x == CAMP.end.x - 1 or y == CAMP.position.y or y == CAMP.end.y - 1:
 				var cell := Vector2i(x, y)
 				_set_piece(cell, &"tower" if cell in CAMP_TOWERS else &"gate" if cell in CAMP_GATES else &"wall", true)
+				_stock(cell)
 	for s in CAMP_STAIRS:
 		clear_ground(stairs_rect(s).grow(18), false) # room to walk up
 		_set_stairs(s)
@@ -471,10 +474,22 @@ func _set_piece(cell: Vector2i, kind: StringName, open: bool) -> void:
 		_add_node(p, "roof", top_left + Vector2(0, CELL - 0.4), _draw_roof.bind(cell))
 		var lamp := Lamp.new()
 		lamp.position = top_left + Vector2(CELL / 2.0, CELL - HEIGHT - 26.0)
+		lamp.fuel_slots = 2
+		lamp.thrift = LANTERN_THRIFT
+		lamp.title = "TOWER LANTERN"
+		lamp.tell = func() -> void: Coop.tell(&"fort_fuel", [cell, lamp.save_state()])
 		_entities.add_child(lamp)
 		p["lamp"] = lamp
 	_make_body(cell)
 	_refresh_round(cell)
+
+
+## Fuel in a tower's lantern that burned from the first day.
+func _stock(cell: Vector2i) -> void:
+	if kind_at(cell) == &"tower":
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(cell)
+		(pieces[cell]["lamp"] as Lamp).stock(rng)
 
 
 func _set_stairs(key: Vector3i) -> void:
@@ -762,7 +777,23 @@ func interact(at: Vector2) -> bool:
 	if player.on_boards:
 		return false
 	var cell := _gate_by(player, at)
-	return cell != Vector2i.MAX and toggle_gate(cell)
+	if cell != Vector2i.MAX:
+		return toggle_gate(cell)
+	var lamp := _lantern_by(player)
+	return lamp != null and lamp.open_panel(true)
+
+
+## The lantern of the tower he stands at the foot of.
+func _lantern_by(player: Player) -> Lamp:
+	var here := cell_at(player.global_position)
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var c := here + Vector2i(x, y)
+			if kind_at(c) == &"tower":
+				var r := cell_rect(c)
+				if player.global_position.distance_to(player.global_position.clamp(r.position, r.end)) < 14.0:
+					return pieces[c]["lamp"]
+	return null
 
 
 func _gate_by(player: Player, front: Vector2 = Vector2.INF) -> Vector2i:
@@ -808,8 +839,10 @@ func _process(_delta: float) -> void:
 	if before != _plan:
 		_ghost.queue_redraw()
 	var gate := Vector2i.MAX if player.on_boards or player.in_boat() else _gate_by(player)
-	if gate != _gate_near:
+	var lantern := _lantern_by(player) if gate == Vector2i.MAX and not player.on_boards and not player.in_boat() else null
+	if gate != _gate_near or lantern != _lantern_near:
 		_gate_near = gate
+		_lantern_near = lantern
 		_hint.queue_redraw()
 	_fade_over(player)
 
@@ -1035,6 +1068,8 @@ func _draw_hint() -> void:
 		elif _half(_gate_near) == 1 and not gate_sideways(_gate_near):
 			at.x -= CELL / 2.0
 		WorldHint.draw_key(_hint, at + Vector2(0, -HEIGHT - 6))
+	elif _lantern_near and is_instance_valid(_lantern_near):
+		WorldHint.draw_key(_hint, _lantern_near.global_position - _entities.global_position + Vector2(0, -12))
 
 
 ## He went up or came down: gates draw their walkway under or over him.
@@ -1118,12 +1153,16 @@ func remote(kind: StringName, args: Array) -> void:
 		&"fort_gate":
 			set_gate(args[0], args[1])
 			_sound(&"trunk_knock", cell_center(args[0]))
+		&"fort_fuel":
+			if kind_at(args[0]) == &"tower":
+				(pieces[args[0]]["lamp"] as Lamp).load_state(args[1])
 
 
 func save_state() -> Dictionary:
 	var list: Array = []
 	for cell: Vector2i in pieces:
-		list.append([cell, pieces[cell]["kind"], pieces[cell]["open"]])
+		var lamp: Lamp = pieces[cell].get("lamp")
+		list.append([cell, pieces[cell]["kind"], pieces[cell]["open"], lamp.save_state() if lamp else null])
 	return {"town": TOWN_PLAN, "pieces": list, "stairs": stairs.keys()}
 
 
@@ -1138,6 +1177,10 @@ func load_state(state: Dictionary) -> void:
 	batch(true)
 	for row: Array in state.get("pieces", []):
 		_set_piece(row[0], StringName(row[1]), bool(row[2]))
+		if row.size() > 3 and row[3] is Dictionary:
+			(pieces[row[0]]["lamp"] as Lamp).load_state(row[3])
+		elif row.size() <= 3: # a game from before lanterns needed fuel
+			_stock(row[0])
 	for key: Vector3i in state.get("stairs", []):
 		_set_stairs(key)
 	batch(false)

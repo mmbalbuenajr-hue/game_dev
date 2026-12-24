@@ -12,4 +12,5 @@ PixelLab `create_1_direction_object`, style images = our kiln `e2d4b390…`, tre
 | front.png | 64 px, 4 a row | acf051e1-bb99-4810-8e9a-e6e6b0cbc43a | tables, bench, fur bed, wardrobe, desk, bear hide |
 
 `tools/make_home_art.py` picks them by cell and draws walls, floors, doors, the window and the rugs itself.
+Books, tableware and food icons: `tools/make_shelf_icons.py` (drawn, no PixelLab). Flames: drawn in `make_home_art.py`.
 Sizes: 32 px sheets for anything a man can lift or stand beside (he is 27 px tall), 64 px for beds, tables and tall cupboards.

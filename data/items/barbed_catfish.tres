@@ -11,3 +11,4 @@ description = "Whiskered bottom-dweller with venomous spines on its fins."
 icon = ExtResource("1_8v33l")
 kind = 4
 max_stack = 20
+food_group = &"fish"

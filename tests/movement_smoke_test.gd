@@ -20,13 +20,14 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Home.starter = false
+	Woodcutter.at_work = false # his own checks put him to work
 	Fort.starter = false # open ground for the older checks; _fort_checks raises the camp's walls
 	main = (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	player = main.get_node("TestMap/Entities/Player") as Player
-	player.zoom.set_zoom(1.0, true)
 	player.face_mouse_on_guard = false # headless: no real mouse to aim with; tests set his facing
 	await create_timer(0.3).timeout
+	player.zoom.set_zoom(1.0, true)
 	await _shot("01_idle")
 	_check(player.sprite.animation == &"idle_south", "starts idle_south (got %s)" % player.sprite.animation)
 
@@ -1284,7 +1285,7 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
-	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 8 and craft_panel._tab_recipes().size() == 4,
+	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 9 and craft_panel._tab_recipes().size() == 4,
 		"the armour recipes are switched off for now: only the fort and the house (%s)" % str(craft_panel.categories()))
 	for r: Recipe in craft_panel.recipes:
 		r.enabled = true # the crafting itself still works: test it with the recipes switched on
@@ -1345,6 +1346,7 @@ func _run() -> void:
 	await _fort_checks()
 	await _home_checks()
 	await _zoom_checks()
+	await _house_life_checks()
 	await _save_checks()
 
 	if failures.is_empty():
@@ -3467,6 +3469,160 @@ func _wheel(button: MouseButton, at: Vector2) -> void:
 		e.global_position = e.position
 		Input.parse_input_event(e)
 	await create_timer(0.1).timeout
+
+
+## Shelves that show what is in them, fires that burn fuel, beds, chairs, the kitchen and the woodcutter.
+func _house_life_checks() -> void:
+	print("== life in the house")
+	var home := get_first_node_in_group(&"home") as Home
+	var clock := root.get_node("GameClock")
+	var thing := Furnishing.Layer.THING
+	home.clear()
+	HomeStarter.furnish(home)
+	for i in player.inventory.slots.size():
+		player.inventory.remove(i, 9999)
+	await _frames(4)
+	# Shelves.
+	var shelf := Vector3i(146, 92, thing)
+	var books: Inventory = home.pieces[shelf]["store"]
+	_check(books.slots.size() == 12 and books.slots[0].item.id == &"book_red", "books stand on the bookshelf")
+	for id: String in ["book_red", "scrolls", "great_tome", "pewter_plate", "pewter_cup", "clay_jug", "wooden_bowl", "book_blue", "book_green", "book_brown"]:
+		_check(home._map.has("on_%s_1" % id), "%s has its picture on a shelf" % id)
+	player.global_position = Vector2(147 * 16 + 8, 94 * 16)
+	_check(home.open_store(shelf), "the bookshelf opens")
+	player.inventory.put(20, load("res://data/items/stones.tres") as ItemData, 5)
+	player.inventory.put(21, load("res://data/items/book_blue.tres") as ItemData, 1)
+	_check(home._panel.move(player.inventory, 20, home._panel.store, 5) == 0 and home._panel.move(player.inventory, 21, home._panel.store, 1) == 1,
+		"it takes books, not stones")
+	home._panel.close()
+	_check(home.pieces[Vector3i(148, 100, thing)]["store"] == null and home.kind(&"barrel").slots == 0, "crates and barrels are only there to look at")
+	home.put(&"crate", Vector2i(148, 100), 0, [["res://data/items/stones.tres", 7, 0, 0.0]])
+	var chest: Inventory = home.pieces[Vector3i(146, 100, thing)]["store"]
+	var stones := load("res://data/items/stones.tres") as ItemData
+	var had := 0
+	for key: Vector3i in home.pieces:
+		had += (home.pieces[key]["store"] as Inventory).count_of(stones) if home.pieces[key]["store"] else 0
+	home._find_places()
+	var now := 0
+	for key: Vector3i in home.pieces:
+		now += (home.pieces[key]["store"] as Inventory).count_of(stones) if home.pieces[key]["store"] else 0
+	_check(now == had + 7 and chest.count_of(stones) >= 99, "what an old game kept in a crate moves to a chest")
+	# Fires.
+	var torch := home.pieces[Vector3i(156, 91, Furnishing.Layer.HUNG)]["lamp"] as Lamp
+	var hearth := home.pieces[Vector3i(152, 92, thing)]["lamp"] as Lamp
+	var candles := home.pieces[Vector3i(149, 98, thing)]["lamp"] as Lamp
+	_check(torch.flame == &"torch" and hearth.flame == &"hearth" and candles.flames.size() == 3, "torch, hearth and all three candles have moving flames")
+	_check(torch.is_lit() and hearth.fuel.size() == 6, "they burn charcoal from the first day")
+	var left := torch.time_left()
+	torch.burn(100.0)
+	_check(absf(left - torch.time_left() - 100.0) < 1.0, "their fuel burns away")
+	torch.burn(99999.0)
+	hearth.burn(99999.0)
+	_check(not torch.is_lit() and torch.night_light() == Vector2.ZERO and not hearth.is_lit(), "and with none left they go out")
+	player._potion_charges[0] = 1
+	player.global_position = Vector2(154 * 16, 94 * 16)
+	await create_timer(0.6).timeout
+	_check(player.potion_charges(0) == 1, "a cold hearth is no place to rest")
+	player.inventory.put(22, load(FuelFire.CHARCOAL) as ItemData, 3)
+	player.inventory.put(23, load(FuelFire.LOGS) as ItemData, 3)
+	player.global_position = Vector2(156 * 16 + 8, 93 * 16)
+	var fire_panel := get_first_node_in_group(&"fire_panel") as FirePanel
+	_check(home.use(Vector3i(156, 91, Furnishing.Layer.HUNG)) and fire_panel.fire == torch and fire_panel.title == "WALL TORCH", "F at the torch opens its fuel")
+	_check(fire_panel.add_from_slot(22) == 2 and torch.is_lit() and torch.fuel.size() == 2 and player.inventory.count_of(load(FuelFire.CHARCOAL) as ItemData) == 1, "charcoal lights it again, two pieces fit")
+	fire_panel.close()
+	_check(hearth.add_fuel(load(FuelFire.LOGS) as ItemData, 1) == 1 and hearth.is_lit(), "a log does for the hearth")
+	var kept := home.save_state()
+	home.load_state(kept)
+	torch = home.pieces[Vector3i(156, 91, Furnishing.Layer.HUNG)]["lamp"] as Lamp
+	_check(torch.fuel.size() == 2 and (home.pieces[Vector3i(152, 92, thing)]["lamp"] as Lamp).fuel.size() == 1, "their fuel is saved")
+	# Chairs.
+	await _frames(2)
+	var chair := Vector3i(153, 97, thing)
+	player.global_position = Vector2(153 * 16 + 8, 96 * 16 + 4)
+	var stood := player.global_position
+	_check(home.use(chair) and player.is_resting() and player.facing == &"south" and player.sprite.material != null, "he sits on a chair")
+	_check(player.global_position.y > (home.pieces[chair]["node"] as Node2D).position.y, "in front of its back")
+	await create_timer(0.3).timeout
+	_check(player.rest.kind == RestPose.Kind.SIT and player.velocity == Vector2.ZERO, "and stays there")
+	await _hold([&"move_left"], 0.1)
+	_check(not player.is_resting() and player.sprite.material == null and player.global_position.distance_to(stood) < 14.0, "a step and he is up")
+	_release_all()
+	_check(home.seat_facing(Vector3i(151, 99, thing)) == &"east" and home.seat_facing(Vector3i(156, 99, thing)) == &"west"
+		and home.seat_facing(Vector3i(153, 100, thing)) == &"north", "each chair faces the table")
+	# Bed.
+	var bed := Vector3i(158, 92, thing)
+	clock.call(&"set_phase", &"day", 60.0)
+	player.global_position = Vector2(159 * 16, 96 * 16)
+	_check(home.use(bed) and player.rest.kind == RestPose.Kind.LIE, "he lies down in the bed")
+	var day: int = clock.get(&"day")
+	await create_timer(2.2).timeout
+	_check(clock.get(&"day") == day and not player.asleep_pictures().is_empty(), "by day he only rests")
+	player.take_damage(40.0)
+	clock.call(&"set_phase", &"night", 20.0)
+	await create_timer(3.6).timeout
+	_check(int(clock.get(&"day")) == day + 1 and String(clock.call(&"phase")) == "day" and player.health == player.max_health, "at night he sleeps till morning and wakes healed")
+	player.rest.get_up()
+	# The kitchen.
+	var inv := player.inventory
+	for i in inv.slots.size():
+		inv.remove(i, 9999)
+	for need: Array in [["carrot", 2], ["nuts", 2], ["marshwort", 1], ["reed_perch", 1]]:
+		inv.add(load("res://data/items/%s.tres" % need[0]) as ItemData, need[1])
+	player.global_position = Vector2(148 * 16, 97 * 16)
+	var kitchen := get_first_node_in_group(&"kitchen_panel") as KitchenPanel
+	_check(home.use(Vector3i(146, 95, thing)) and kitchen.visible and kitchen.recipes.size() == 8, "the counter opens the kitchen")
+	for dish: StringName in [&"food_chopped_carrots", &"food_crushed_nuts", &"food_fish_fillet", &"food_herb_salad"]:
+		for i in kitchen.recipes.size():
+			if kitchen.recipes[i].id == dish:
+				kitchen._clicked(kitchen.dish_rect(i).get_center(), false)
+				if kitchen.progress < 0.0:
+					kitchen._clicked(kitchen.dish_rect(i).get_center(), false)
+		await create_timer(KitchenPanel.WORK + 0.2).timeout
+	_check(inv.count_of(load("res://data/items/fish_fillet.tres") as ItemData) == 2, "any fish makes fillets")
+	var salad := load("res://data/items/herb_salad.tres") as ItemData
+	_check(inv.count_of(salad) == 1, "and what is cut up makes a salad")
+	kitchen.close()
+	player.health = 50.0
+	_check(player.eat(salad) and inv.count_of(salad) == 0, "he eats it")
+	await create_timer(3.2).timeout
+	_check(player.health > 70.0, "and feels better (%.0f)" % player.health)
+	player.health = player.max_health
+	await _woodcutter_checks()
+	await _shot("33_house_life")
+	home.clear()
+	player.global_position = player.respawn_point
+	await _frames(3)
+
+
+func _woodcutter_checks() -> void:
+	var w := get_first_node_in_group(&"woodcutter") as Woodcutter
+	var clock := root.get_node("GameClock")
+	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
+	clock.call(&"set_phase", &"day", 5.0)
+	kiln.logs = 0
+	kiln.charcoal = 0
+	w._dirty = true
+	await create_timer(1.5).timeout
+	var fires := w.fires()
+	_check(fires.size() >= 12, "the woodcutter looks after every fire in town (%d)" % fires.size())
+	_check(not w.knight in Coop.players(self), "he is no hunter")
+	fires[3].burn(99999.0)
+	var trees := w.felled
+	var fed := w.fed
+	Woodcutter.at_work = true
+	Engine.time_scale = 6.0
+	var t := 0.0
+	while t < 200.0 and (w.felled == trees or w.fed == fed or kiln.logs + kiln.charcoal == 0 or not fires[3].is_lit()):
+		await create_timer(2.0).timeout
+		t += 2.0
+	Engine.time_scale = 1.0
+	Woodcutter.at_work = false
+	_check(w.felled > trees, "he fells a tree")
+	_check(kiln.logs + kiln.charcoal > 0, "puts the logs in the kiln (%d logs, %d charcoal)" % [kiln.logs, kiln.charcoal])
+	_check(w.fed > fed and fires[3].is_lit(), "and lights the fire that had gone out (%.0f s)" % t)
+	var state := w.save_state()
+	w.load_state(state)
+	_check(w.words() != "" and w.knight.position == state["position"], "he has a word for you")
 
 
 func _zoom_checks() -> void:

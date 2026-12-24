@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/scrolls.png" id="1_ivoh7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_m8fya"]
+
+[resource]
+script = ExtResource("2_m8fya")
+id = &"scrolls"
+display_name = "Scrolls"
+description = "Maps and letters, rolled up."
+icon = ExtResource("1_ivoh7")
+max_stack = 20
+shelf = &"book"

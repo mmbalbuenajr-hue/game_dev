@@ -8,7 +8,7 @@
 script = ExtResource("3_qyvi8")
 id = &"home_counter"
 display_name = "Kitchen Counter"
-description = "Bread, pan and flour sacks. Holds 5 things."
+description = "Cut, crush and fillet here: food made ready."
 icon = ExtResource("2_ypp1u")
 max_stack = 999
 furnishing = ExtResource("1_qfpi2")

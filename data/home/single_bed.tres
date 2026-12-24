@@ -7,3 +7,7 @@ script = ExtResource("1_ck8a5")
 id = &"single_bed"
 size = Vector2i(2, 3)
 pics = PackedStringArray("single_bed")
+shelf_at = PackedVector2Array()
+use = &"sleep"
+places = PackedVector2Array(14, 12)
+blanket = 17

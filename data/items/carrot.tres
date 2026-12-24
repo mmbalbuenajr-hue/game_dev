@@ -11,3 +11,5 @@ description = "Crunchy and sweet."
 icon = ExtResource("1_cmqf5")
 kind = 4
 max_stack = 99
+eat_health = 5.0
+eat_stamina = 5.0

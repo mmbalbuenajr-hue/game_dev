@@ -13,7 +13,7 @@ const INSIDE: Array = [
 	["bookshelf", Vector2i(146, 92), 0], ["dresser", Vector2i(149, 92), 0], ["hearth", Vector2i(152, 92), 0],
 	["nightstand", Vector2i(157, 92), 0], ["double_bed", Vector2i(158, 92), 0], ["wall_torch", Vector2i(156, 91), 0],
 	["counter", Vector2i(146, 95), 0], ["churn", Vector2i(146, 97), 0], ["barrel", Vector2i(146, 98), 0],
-	["crate", Vector2i(146, 100), 0], ["crate", Vector2i(147, 100), 1], ["barrel", Vector2i(146, 101), 0],
+	["chest", Vector2i(146, 100), 0], ["crate", Vector2i(148, 100), 1], ["barrel", Vector2i(146, 101), 0], ["crate", Vector2i(147, 101), 0],
 	["grain_sacks", Vector2i(146, 102), 0], ["veg_crate", Vector2i(148, 102), 0], ["broom", Vector2i(150, 94), 0],
 	["table", Vector2i(152, 98), 0], ["chair", Vector2i(153, 97), 0], ["chair", Vector2i(154, 97), 0],
 	["chair", Vector2i(153, 100), 2], ["chair", Vector2i(154, 100), 2], ["chair", Vector2i(151, 99), 1], ["chair", Vector2i(156, 99), 3],
@@ -29,7 +29,13 @@ const YARD: Array = [
 	["wall_torch", Vector2i(143, 87), 0], ["wall_torch", Vector2i(164, 87), 1], ["wall_torch", Vector2i(147, 121), 0], ["wall_torch", Vector2i(160, 121), 1],
 ]
 const STOCK := 999 ## of every piece, in the three chests (for testing)
-const MATERIALS := {"logs": 99, "sticks": 99, "stones": 99, "plant_fiber": 99, "marshwort": 10}
+## In the kitchen's chest: materials, fuel and something to cook with.
+const MATERIALS := {"logs": 99, "sticks": 99, "stones": 99, "plant_fiber": 99, "charcoal": 40, "marshwort": 10, "carrot": 20,
+	"mushrooms": 20, "nuts": 20, "mud_carp": 6}
+## On the shelves, slot by slot.
+const BOOKS: Array = [["book_red", 3], ["book_green", 2], [], ["scrolls", 3], ["great_tome", 1], [], ["book_blue", 3], [], [], ["scrolls", 1],
+	["book_brown", 2], []]
+const WARE: Array = [["pewter_plate", 1], ["pewter_plate", 1], [], ["clay_jug", 1], ["wooden_bowl", 2], ["pewter_cup", 2], [], []]
 
 
 static func furnish(home: Home) -> void:
@@ -40,17 +46,19 @@ static func furnish(home: Home) -> void:
 			if x == HOUSE.position.x or x == HOUSE.end.x - 1 or y == HOUSE.position.y or y == HOUSE.end.y - 1:
 				home.put(&"door" if t in DOORS else &"window" if t in WINDOWS else &"wall", t)
 	var stock := _stock()
-	var materials := false
 	for row: Array in INSIDE + YARD:
 		var contents: Array = []
-		if row[0] == "chest":
-			contents = stock.slice(0, 20)
-			stock = stock.slice(20)
-		elif row[0] == "crate" and not materials:
-			materials = true
+		if row[0] == "chest" and KITCHEN.has_point(row[1]):
 			for id: String in MATERIALS:
 				contents.append(["res://data/items/%s.tres" % id, MATERIALS[id], 0, 0.0])
+		elif row[0] == "chest":
+			contents = stock.slice(0, 20)
+			stock = stock.slice(20)
+		elif row[0] in ["bookshelf", "dresser"]:
+			for e: Array in (BOOKS if row[0] == "bookshelf" else WARE):
+				contents.append(["res://data/items/%s.tres" % e[0], e[1], 0, 0.0] if not e.is_empty() else [])
 		home.put(StringName(row[0]), row[1], row[2], contents)
+		home.stock_fire(row[1], home.kind(StringName(row[0])))
 
 
 ## Every piece there is, in the order of the workbench's tabs, as storage slots.

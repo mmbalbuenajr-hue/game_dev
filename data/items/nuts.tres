@@ -11,3 +11,4 @@ description = "A squirrel's own store, dropped in a hurry."
 icon = ExtResource("1_yfiw2")
 kind = 4
 max_stack = 99
+eat_stamina = 5.0

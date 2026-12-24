@@ -8,7 +8,7 @@
 script = ExtResource("3_jjioy")
 id = &"home_barrel"
 display_name = "Oak Barrel"
-description = "Holds 5 things."
+description = "Salted something."
 icon = ExtResource("2_qup52")
 max_stack = 999
 furnishing = ExtResource("1_y35as")

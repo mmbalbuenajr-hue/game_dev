@@ -8,7 +8,7 @@
 script = ExtResource("3_g86hg")
 id = &"home_single_bed"
 display_name = "Fur Bed"
-description = "Narrow, but the fur is warm."
+description = "Narrow, but the fur is warm. Sleep the night away."
 icon = ExtResource("2_suvix")
 max_stack = 999
 furnishing = ExtResource("1_7dead")

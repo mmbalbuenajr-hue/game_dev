@@ -45,10 +45,16 @@ func slot_rect(i: int, bag: bool) -> Rect2:
 	return Rect2(Vector2(10.0 + (i % COLUMNS) * STEP, TAB_H + y), Vector2(SLOT, SLOT))
 
 
+## A bookshelf takes books, a dresser tableware, a chest anything.
+func fits(item: ItemData) -> bool:
+	var data: Furnishing = home.pieces[key]["data"] if home and home.pieces.has(key) else null
+	return data == null or data.shelf == &"" or item.shelf == data.shelf
+
+
 ## Moves up to `count` of a slot's stack to the other side. Returns how many went.
 func move(from: Inventory, i: int, to: Inventory, count: int) -> int:
 	var s := from.slots[i]
-	if s.is_empty():
+	if s.is_empty() or (to == store and not fits(s.item)):
 		return 0
 	var moved := 0
 	count = mini(count, s.count)
@@ -104,7 +110,7 @@ func _draw_body() -> void:
 			var s := from.slots[i]
 			draw_slot(r)
 			if not s.is_empty():
-				draw_item(r, s.item, s.count)
+				draw_item(r, s.item, s.count, bag and not fits(s.item))
 				if r.has_point(_mouse):
 					over = s.item
 	var line := slot_rect(COLUMNS, true).position.y - SPLIT / 2.0 - 1.0

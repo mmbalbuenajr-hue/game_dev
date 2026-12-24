@@ -11,3 +11,4 @@ description = "A black eel that twists like smoke. Its oil burns with a blue fla
 icon = ExtResource("1_0jyt4")
 kind = 4
 max_stack = 20
+food_group = &"fish"

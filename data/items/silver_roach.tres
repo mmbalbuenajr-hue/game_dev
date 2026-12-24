@@ -11,3 +11,4 @@ description = "A quick little silver fish with red eyes. Good bait for bigger th
 icon = ExtResource("1_ovuol")
 kind = 4
 max_stack = 20
+food_group = &"fish"

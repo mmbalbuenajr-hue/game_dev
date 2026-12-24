@@ -1,5 +1,5 @@
 class_name Campfire
-extends Node2D
+extends FuelFire
 ## The camp bonfire and its fuel. Groups: campfire, rest_point, item_use_handler, clickable.
 ##
 ## It has `fuel_slots` (6) fuel slots, filled with any item whose `burn_seconds` > 0: charcoal (480
@@ -15,13 +15,7 @@ extends Node2D
 ##
 ## Charcoal comes from the charcoal kiln at the camp (CharcoalKiln), logs from felled trees.
 
-signal fuel_changed
-signal went_out
-signal relit
-
 const OUT_TEXTURE := "res://assets/art/environment/camp/bonfire_out.png"
-const CHARCOAL := "res://data/items/charcoal.tres"
-const LOGS := "res://data/items/logs.tres"
 ## Flame animations on the Fire sprite, weakest first: [animation, up to how many pieces, sparks].
 const FLAMES: Array[Array] = [[&"low_1", 1.0, 2], [&"low_2", 2.5, 4], [&"low_3", 4.0, 7], [&"default", 99.0, 10]]
 
@@ -30,15 +24,9 @@ const FLAMES: Array[Array] = [[&"low_1", 1.0, 2], [&"low_2", 2.5, 4], [&"low_3",
 ## Standing this close (pixels) to the lit fire refills the player's potions.
 @export var rest_radius: float = 40.0
 @export_group("Fuel")
-@export var fuel_slots: int = 6
 @export var start_charcoal: int = 3
 @export var reach: float = 34.0 ## px he can use it from (F)
 @export var click_reach: float = 72.0 ## px he can open it from by clicking it
-
-## The fuel in the fire, burning first.
-var fuel: Array[ItemData] = []
-## Game seconds left on the burning piece.
-var burn_left: float = 0.0
 
 var _t: float = 0.0
 var _base_scale: float = 1.0
@@ -77,44 +65,6 @@ func night_light() -> Vector2:
 	return Vector2(190.0 + 110.0 * strength(), 1.0) if is_lit() else Vector2.ZERO
 
 
-func is_lit() -> bool:
-	return not fuel.is_empty()
-
-
-static func is_fuel(item: ItemData) -> bool:
-	return item != null and item.burn_seconds > 0.0
-
-
-## Empty fuel slots.
-func room() -> int:
-	return maxi(fuel_slots - fuel.size(), 0)
-
-
-## Game seconds until it goes out, as it stands.
-func time_left() -> float:
-	var t := burn_left
-	for i in range(1, fuel.size()):
-		t += fuel[i].burn_seconds
-	return t
-
-
-## How much of the burning piece is left (0..1).
-func burning_fraction() -> float:
-	if fuel.is_empty():
-		return 0.0
-	return clampf(burn_left / maxf(fuel[0].burn_seconds, 0.01), 0.0, 1.0)
-
-
-## Pieces of fuel left, the burning one counted by what's left of it (0..fuel_slots).
-func pieces() -> float:
-	return maxf(fuel.size() - 1, 0.0) + burning_fraction()
-
-
-## How strongly it burns, 0 (out) .. 1 (full of fuel).
-func strength() -> float:
-	return clampf(pieces() / maxf(fuel_slots, 1), 0.0, 1.0)
-
-
 ## Flame size: -1 out, 0 the smallest .. 3 full.
 func flame_stage() -> int:
 	if not is_lit():
@@ -139,57 +89,12 @@ func _update_flames() -> void:
 	(get_node(^"Sparks") as CPUParticles2D).amount = int(FLAMES[stage][2])
 
 
-## Puts up to `count` of a fuel item on the fire (relighting it if it was out). Returns how many went on.
-func add_fuel(item: ItemData, count: int = 1) -> int:
-	if not is_fuel(item):
-		return 0
-	var n := mini(count, room())
-	if n <= 0:
-		return 0
-	if is_inside_tree() and is_node_ready():
-		Coop.ask(&"fuel_add", [item.resource_path, n])
-	var was_lit := is_lit()
-	for i in n:
-		fuel.append(item)
-	if not was_lit:
-		burn_left = fuel[0].burn_seconds
-		_show_lit(true)
-		relit.emit()
-	fuel_changed.emit()
-	return n
+func _added(item: ItemData, count: int) -> void:
+	Coop.ask(&"fuel_add", [item.resource_path, count])
 
 
-## Takes back a piece not yet burning (slot 1..); null for the burning one or an empty slot.
-func take_fuel(slot: int) -> ItemData:
-	if slot <= 0 or slot >= fuel.size():
-		return null
-	var item: ItemData = fuel[slot]
+func _taken(slot: int) -> void:
 	Coop.ask(&"fuel_take", [slot])
-	fuel.remove_at(slot)
-	fuel_changed.emit()
-	return item
-
-
-## Burns `seconds` of game time.
-func burn(seconds: float) -> void:
-	if fuel.is_empty():
-		return
-	burn_left -= seconds
-	if Coop.guest():
-		burn_left = maxf(burn_left, 0.1) # the host says when a piece is spent
-		return
-	var changed := false
-	while burn_left <= 0.0 and not fuel.is_empty():
-		fuel.pop_front()
-		changed = true
-		if not fuel.is_empty():
-			burn_left += fuel[0].burn_seconds
-	if changed:
-		fuel_changed.emit()
-	if fuel.is_empty():
-		burn_left = 0.0
-		_show_lit(false)
-		went_out.emit()
 
 
 func _show_lit(on: bool) -> void:
@@ -241,13 +146,8 @@ func _find_player() -> Node2D:
 
 
 func _process(delta: float) -> void:
-	var speed := 1.0
 	var clock := get_node_or_null(^"/root/GameClock")
-	if clock:
-		speed = float(clock.get(&"time_scale"))
-		if InputMap.has_action(&"time_fast") and Input.is_action_pressed(&"time_fast"):
-			speed *= float(clock.get(&"fast_forward"))
-	burn(delta * speed)
+	burn(game_time(delta))
 	if is_lit():
 		_t += delta
 		var flicker := 1.0 + 0.08 * sin(_t * 9.3) + 0.05 * sin(_t * 23.1 + 1.7) + 0.04 * sin(_t * 4.1)
@@ -273,18 +173,7 @@ func _draw_hint() -> void:
 # ---------------------------------------------------------------- saving (SaveGame)
 
 
-func save_state() -> Dictionary:
-	return {"fuel": fuel.map(func(item: ItemData) -> String: return item.resource_path), "burn_left": burn_left}
-
-
 func load_state(state: Dictionary) -> void:
-	fuel.clear()
-	for path: String in state.get("fuel", []):
-		var item := SaveGame.resource(path) as ItemData
-		if item:
-			fuel.append(item)
-	burn_left = float(state.get("burn_left", 0.0)) if is_lit() else 0.0
 	_stage = -2 # redraw the flames whatever they were
-	_show_lit(is_lit())
+	super(state)
 	_update_flames()
-	fuel_changed.emit()

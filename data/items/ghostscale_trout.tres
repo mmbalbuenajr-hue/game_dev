@@ -11,3 +11,4 @@ description = "Its scales are nearly clear; you can see the bones through them. 
 icon = ExtResource("1_roa0x")
 kind = 4
 max_stack = 20
+food_group = &"fish"

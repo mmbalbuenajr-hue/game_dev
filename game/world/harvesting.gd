@@ -148,6 +148,18 @@ func remote_hit(pos: Vector2, used_tool: StringName, from: Vector2, broke: bool)
 		target.loot = true
 
 
+## The woodcutter's blow at `target`. Returns the logs in it when it falls, 0 while it stands.
+func townsman_hit(target: Harvestable, from: Vector2) -> int:
+	var pos := target.global_position
+	var logs := int(target.roll_drops().get(&"logs", 0))
+	target.loot = false # he shoulders it himself
+	var broke := _strike(target, &"axe", from)
+	if not broke:
+		target.loot = true
+	Coop.tell(&"broke", [pos, &"axe", from, broke])
+	return logs if broke else 0
+
+
 ## F: picks up a small thing (mushrooms, sticks, a loose stone) on the tile in front.
 func interact(at: Vector2) -> bool:
 	var target := target_at(at, &"hand")

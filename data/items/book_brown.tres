@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/book_brown.png" id="1_khwri"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_lltu1"]
+
+[resource]
+script = ExtResource("2_lltu1")
+id = &"book_brown"
+display_name = "Household Ledger"
+description = "Mostly debts."
+icon = ExtResource("1_khwri")
+max_stack = 20
+shelf = &"book"

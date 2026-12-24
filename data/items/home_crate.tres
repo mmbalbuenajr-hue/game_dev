@@ -8,7 +8,7 @@
 script = ExtResource("3_87ci6")
 id = &"home_crate"
 display_name = "Storage Crate"
-description = "Holds 10 things."
+description = "Full of who knows what."
 icon = ExtResource("2_237pw")
 max_stack = 999
 furnishing = ExtResource("1_n682i")

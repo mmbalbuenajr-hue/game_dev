@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/crushed_nuts.png" id="1_f15cj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8r6gm"]
+
+[resource]
+script = ExtResource("2_8r6gm")
+id = &"crushed_nuts"
+display_name = "Crushed Nuts"
+description = "Good on anything."
+icon = ExtResource("1_f15cj")
+kind = 4
+max_stack = 20
+eat_stamina = 12.0

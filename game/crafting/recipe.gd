@@ -20,10 +20,36 @@ func amount(i: int) -> int:
 	return amounts[i] if i < amounts.size() else 1
 
 
+## How many he carries of an ingredient. One with `any_of` (any fish) counts everything of that food_group.
+static func have(inventory: Inventory, item: ItemData) -> int:
+	if item.any_of == &"":
+		return inventory.count_of(item)
+	var n := 0
+	for s in inventory.slots:
+		if not s.is_empty() and s.item.food_group == item.any_of:
+			n += s.count
+	return n
+
+
+## Takes an ingredient out of the bag. Returns what was taken: [[item, count], ...].
+static func take(inventory: Inventory, item: ItemData, count: int) -> Array:
+	if item.any_of == &"":
+		return [[item, inventory.take(item, count)]]
+	var out: Array = []
+	for i in inventory.slots.size():
+		var s := inventory.slots[i]
+		if count > 0 and not s.is_empty() and s.item.food_group == item.any_of:
+			var n := mini(count, s.count)
+			out.append([s.item, n])
+			inventory.remove(i, n)
+			count -= n
+	return out
+
+
 ## True if the inventory holds every ingredient.
 func can_craft(inventory: Inventory) -> bool:
 	for i in ingredients.size():
-		if inventory.count_of(ingredients[i]) < amount(i):
+		if have(inventory, ingredients[i]) < amount(i):
 			return false
 	return true
 
@@ -33,11 +59,12 @@ func can_craft(inventory: Inventory) -> bool:
 func craft(inventory: Inventory) -> bool:
 	if not can_craft(inventory):
 		return false
+	var used: Array = []
 	for i in ingredients.size():
-		inventory.take(ingredients[i], amount(i))
+		used.append_array(take(inventory, ingredients[i], amount(i)))
 	if not inventory.has_room(result, result_count):
-		for i in ingredients.size():
-			inventory.add(ingredients[i], amount(i))
+		for u: Array in used:
+			inventory.add(u[0], u[1])
 		return false
 	inventory.add(result, result_count)
 	return true

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_xf3a8"]
+[ext_resource type="Resource" path="res://data/items/fish_fillet.tres" id="2_dh15j"]
+[ext_resource type="Resource" path="res://data/items/marshwort.tres" id="3_36jpi"]
+[ext_resource type="Resource" path="res://data/items/fish_platter.tres" id="4_hsbg8"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_wt88o"]
+
+[resource]
+script = ExtResource("5_wt88o")
+id = &"food_fish_platter"
+result = ExtResource("4_hsbg8")
+ingredients = Array[ExtResource("1_xf3a8")]([ExtResource("2_dh15j"), ExtResource("3_36jpi")])
+amounts = PackedInt32Array(2, 1)
+station = &"kitchen"
+category = "2b"

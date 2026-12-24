@@ -11,3 +11,4 @@ description = "A slow, bronze-sided carp that grubs in the silt. Hearty in a ste
 icon = ExtResource("1_o0vox")
 kind = 4
 max_stack = 20
+food_group = &"fish"

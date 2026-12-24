@@ -15,19 +15,35 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 - Space closed in by walls and doors is a room with an unseen roof: no rain, splashes, leaves, fog or puddles, hand torches and
   wall torches burn as in the dry, the rain sounds far off.
 - Doors open by themselves for players, not for monsters. The walls on our side are cut down while he is inside.
-- F or a click opens a chest (20), crate (10), barrel (5), wardrobe, dresser, shelf or counter: click moves a stack, right click one.
+- F or a click opens a chest or wardrobe (20): click moves a stack, right click one. Crates and barrels are decoration.
+- **Shelves show what is in them**: the bookshelf (12) takes books, the dresser (8) tableware (`Furnishing.shelf` / `shelf_at`,
+  `ItemData.shelf`; pictures `on_<item>_1..3` in `make_home_art.py` for one, two, three of it). The items are made at the
+  workbench ("Books and ware", table `SHELVED`).
+- **Every fire burns fuel** (`FuelFire`, `game/world/fuel_fire.gd`: the bonfire and every `Lamp`): charcoal or logs, put in by F or a
+  click (`FirePanel`). Without it it goes out: no light, no resting. Pieces a fire holds and how long one lasts: hearth 6 (a
+  day), torch and tower lantern 2 (4 days each), candles 2 (6 days). One he builds himself starts cold.
+- **Beds** (F): at dusk or night everyone in bed sleeps till morning, healed; by day he just lies there. **Chairs, stools and
+  benches** (F): he sits; a step gets him up. `RestPose` (`game/player/rest_pose.gd`): sitting is a shader on the idle clips
+  (`seat.gdshader`), the sleeper is drawn by Home (`_draw_sleepers`). `Furnishing.use`, `places`, `blanket`, `seat_height`.
+- **Kitchen counter** (F, `KitchenPanel`): prepares food (recipes with station `kitchen`, table `FOOD`): cut carrots and mushrooms,
+  crushed nuts, fillets of any fish (`ItemData.any_of` / `food_group`), then salad, fish platter, hunter's board (eaten with left
+  click: `eat_health`, `eat_stamina`) and stew makings, which wait for cooking over a fire (not made yet).
+- **Wat the woodcutter** (`game/npc/woodcutter.gd`): fells trees outside the walls, feeds the kiln, takes the charcoal round to the
+  fires that need it. By day he works, at night he stays in and still feeds fires. F: a word. Tests: `Woodcutter.at_work`.
 - The hearth refills the potions. Wall torches also hang on the fort's log walls.
-- The three chests in the town's house hold 999 of every piece (testing: `HomeStarter.STOCK`), the kitchen crate materials.
+- The three chests in the town's house hold 999 of every piece (testing: `HomeStarter.STOCK`), the kitchen chest materials, fuel and food.
 
 ## How it works
 - Pieces are keyed `Vector3i(x, y, layer)` by their north-west tile; layers FLOOR, RUG, WALL, THING, HUNG hold one piece per tile.
 - `_settle()` floods from outside: what it can't reach is indoors. `is_indoor`, `is_roofed`, `is_taken`, `is_solid`,
   `Home.sheltered(tree, at)` (also a fort's tower). New rain-like effects: use `roof_clip.gdshader` (see `_clip_weather`).
 - Many pieces at once: `Fort.batch(true)` … `batch(false)`, so the ground is cleared in one go.
-- Co-op events `home_put`, `home_gone`, `home_open` (a chest in use is locked for others), `home_store`.
+- Co-op events `home_put`, `home_gone`, `home_open` (a chest in use is locked for others), `home_store`, `home_fuel` (and `fort_fuel`), `slept`, `woodcutter`.
 - The town's plan is in two places that must agree: `TOWN_*` in `tools/build_prototype_scenes.gd` (ground, camp pieces) and
   `Fort.CAMP*` / `HomeStarter` (walls, house, yard). Raise `Fort.TOWN_PLAN` when the camp's walls move: older saves then get
   the new walls and keep what was built outside.
 - To add a piece: a row in `THINGS`, its picture in `make_home_art.py`, run both.
+- Sizes: 15 px to the metre, he is 27 px tall. `SIZE` in `make_home_art.py` says how big each piece is; `squeeze()` takes rows and
+  columns out of the PixelLab picture, so it stays crisp. Flames are taken off the pictures (`unlit`) and drawn moving.
 
-Not there yet: sleeping in beds, sitting, cooking.
+Not there yet: cooking over a fire.

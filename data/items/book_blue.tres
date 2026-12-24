@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/book_blue.png" id="1_q7msn"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_tcwab"]
+
+[resource]
+script = ExtResource("2_tcwab")
+id = &"book_blue"
+display_name = "Book of Hours"
+description = "Prayers for every bell of the day."
+icon = ExtResource("1_q7msn")
+max_stack = 20
+shelf = &"book"

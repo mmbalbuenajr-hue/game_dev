@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 4
+const PROTOCOL := 5
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 15.0
@@ -549,7 +549,7 @@ func _send_state() -> void:
 	var flags := (1 if p.combat_stance else 0) | (2 if p.is_sprinting() else 0) | (4 if p.is_dashing() else 0) \
 		| (8 if p.is_knocked_out() else 0) | (16 if p.in_boat() else 0) | (32 if p._blocking else 0)
 	var state: Array = [p.global_position, p.sprite.animation, p.sprite.frame, p.sprite.speed_scale, p.facing, flags,
-		p.health / p.max_health, p.shield_share(), p._drawing, p.lift]
+		p.health / p.max_health, p.shield_share(), p._drawing, p.lift, p.rest.state()]
 	if p.boat:
 		state.append_array([p.boat.global_position, p.boat.heading, p.boat.oar])
 		_was_aboard = true
@@ -782,12 +782,19 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 				(tree.get_first_node_in_group(&"treasure") as BuriedTreasure).mark(args[0])
 		&"treasure": # [the chest he dug up]
 			(tree.get_first_node_in_group(&"treasure") as BuriedTreasure).unearth(args[0], false)
-		&"fort_piece", &"fort_stairs", &"fort_gone", &"fort_gate": # Fort.remote
+		&"fort_piece", &"fort_stairs", &"fort_gone", &"fort_gate", &"fort_fuel": # Fort.remote
 			(tree.get_first_node_in_group(&"fort") as Fort).remote(kind, args)
-		&"home_put", &"home_gone", &"home_open", &"home_store": # Home.remote
+		&"home_put", &"home_gone", &"home_open", &"home_store", &"home_fuel": # Home.remote
 			(tree.get_first_node_in_group(&"home") as Home).remote(kind, args)
 		&"grave": # [place, name, day]
 			(tree.get_first_node_in_group(&"gravestones") as Gravestones).raise(args[0], clean_name(String(args[1])), int(args[2]))
+		&"slept": # host -> all: everyone is in bed, the night passes
+			if sender == 1 and _own().is_resting():
+				_own().rest.sleep()
+		&"woodcutter": # Woodcutter.remote
+			var cutter := tree.get_first_node_in_group(&"woodcutter") as Woodcutter
+			if cutter and sender == 1:
+				cutter.remote(args)
 		&"plot": # [cell, state or {}]
 			_plots_known[args[0]] = args[1]
 			(tree.get_first_node_in_group(&"farm_land") as FarmLand).set_plot(args[0], args[1])

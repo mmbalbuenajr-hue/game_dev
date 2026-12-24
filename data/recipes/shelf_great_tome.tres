@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_eq1dl"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="2_33srg"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="3_ot8uy"]
+[ext_resource type="Resource" path="res://data/items/great_tome.tres" id="4_ikavh"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_lcx07"]
+
+[resource]
+script = ExtResource("5_lcx07")
+id = &"shelf_great_tome"
+result = ExtResource("4_ikavh")
+ingredients = Array[ExtResource("1_eq1dl")]([ExtResource("2_33srg"), ExtResource("3_ot8uy")])
+amounts = PackedInt32Array(6, 1)
+category = "Books and ware"

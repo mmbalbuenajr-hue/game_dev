@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_r1d2y"]
+[ext_resource type="Resource" path="res://data/items/chopped_carrots.tres" id="2_p4but"]
+[ext_resource type="Resource" path="res://data/items/crushed_nuts.tres" id="3_g0nf5"]
+[ext_resource type="Resource" path="res://data/items/marshwort.tres" id="4_kni8t"]
+[ext_resource type="Resource" path="res://data/items/herb_salad.tres" id="5_5imer"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_onqgv"]
+
+[resource]
+script = ExtResource("6_onqgv")
+id = &"food_herb_salad"
+result = ExtResource("5_5imer")
+ingredients = Array[ExtResource("1_r1d2y")]([ExtResource("2_p4but"), ExtResource("3_g0nf5"), ExtResource("4_kni8t")])
+amounts = PackedInt32Array(1, 1, 1)
+station = &"kitchen"
+category = "2a"

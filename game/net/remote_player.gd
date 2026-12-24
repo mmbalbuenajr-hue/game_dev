@@ -78,11 +78,12 @@ func heard(state: Array) -> void:
 		knight._refresh_held()
 	knight.on_boards = float(state[9]) > 0.0
 	knight.set_lift(float(state[9]))
-	if state.size() >= 13:
+	knight.rest.follow(state[10])
+	if state.size() >= 14:
 		var boat := get_tree().get_first_node_in_group(&"boat") as Boat
 		if boat:
 			boat.taken = true
-			boat.follow(state[10], state[11], state[12])
+			boat.follow(state[11], state[12], state[13])
 			aboard = true
 	elif aboard:
 		aboard = false
@@ -146,7 +147,7 @@ func _process(delta: float) -> void:
 	flash = maxf(flash - delta * 5.0, 0.0)
 	_fade = move_toward(_fade, 0.0 if knight.is_knocked_out() else 1.0, delta * 1.5)
 	knight.modulate = Color.WHITE.lerp(Color(2.0, 0.7, 0.7), flash)
-	knight.modulate.a = _fade
+	knight.modulate.a = _fade if knight.rest.kind != RestPose.Kind.LIE else 0.0
 	if _label:
 		_label.queue_redraw()
 

@@ -8,7 +8,7 @@
 script = ExtResource("3_6xys3")
 id = &"home_dresser"
 display_name = "Pewter Dresser"
-description = "Holds 10 things."
+description = "Shows the plates, cups and jugs you put in it."
 icon = ExtResource("2_7r4hu")
 max_stack = 999
 furnishing = ExtResource("1_mqoah")

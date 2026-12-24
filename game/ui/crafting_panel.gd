@@ -11,7 +11,7 @@ signal crafted(recipe: Recipe)
 
 ## Tabs in this order; ones not named here come first.
 const ORDER: Array[String] = ["Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "House", "Furniture", "Kitchen", "Storage",
-	"Fire and light", "On the wall", "Hall and yard"]
+	"Fire and light", "On the wall", "Hall and yard", "Books and ware"]
 const RECIPES := "res://data/recipes/"
 const PANEL_SIZE := Vector2(440, 262)
 const LIST_W := 150.0

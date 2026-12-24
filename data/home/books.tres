@@ -6,5 +6,9 @@
 script = ExtResource("1_cmnjr")
 id = &"books"
 pics = PackedStringArray("books")
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()
 light = 36.0
-light_at = Vector2(0, -25)
+flame = &"candle"
+fuel_slots = 2
+thrift = 6.0

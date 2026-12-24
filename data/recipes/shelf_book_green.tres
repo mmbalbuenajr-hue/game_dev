@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_t6lo2"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="2_los0v"]
+[ext_resource type="Resource" path="res://data/items/marshwort.tres" id="3_hdbg2"]
+[ext_resource type="Resource" path="res://data/items/book_green.tres" id="4_ku5fh"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_3yk6n"]
+
+[resource]
+script = ExtResource("5_3yk6n")
+id = &"shelf_book_green"
+result = ExtResource("4_ku5fh")
+ingredients = Array[ExtResource("1_t6lo2")]([ExtResource("2_los0v"), ExtResource("3_hdbg2")])
+amounts = PackedInt32Array(3, 1)
+category = "Books and ware"

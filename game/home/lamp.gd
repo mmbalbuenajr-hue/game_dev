@@ -1,27 +1,39 @@
 class_name Lamp
-extends Node2D
-## A fire or candle of the house or a tower's lantern: a warm glow, strongest at night (group night_light),
-## sparks for real fires. Rain beats an outdoor fire down (`shelter`), a roof keeps it whole.
+extends FuelFire
+## A fire or candle of the house or a tower's lantern: moving flames, a warm glow, strongest at night (group
+## night_light), sparks for real fires. It burns charcoal or logs (FuelFire) and is dark without them. Rain
+## beats an outdoor fire down (`shelter`), a roof keeps it whole. Home and Fort make it and open its panel.
 
 const NEAR := 330.0 ## px from the player: those further off keep their light out (nobody sees it)
+const FPS := 11.0
+const FRAMES := 8
+const ART := preload("res://assets/art/home/home.png")
 
 static var _glow: GradientTexture2D
+static var _strips: Dictionary = {} # flame -> [Rect2, ...] in ART
 
 var radius: float = 62.0
 var day: float = 0.0 ## how strong it glows by day
 var fire: bool = false
 var rest_radius: float = 0.0 ## > 0: a place to rest (group rest_point)
 var stands_at := Vector2.INF ## the spot on the ground that says whether it is under a roof
+var flame: StringName = &"" ## &"candle", &"torch", &"hearth" ("": the picture shows no flame)
+var flames: PackedVector2Array = PackedVector2Array() ## where each flame's foot is, from here
+var title: String = "LANTERN" ## its panel's name
+var tell: Callable ## called with nothing when someone changed its fuel here: the others must hear of it
 var _light: PointLight2D
 var _sparks: CPUParticles2D
 var _t: float = randf() * 10.0
 var _dark: float = 0.0
 var _burning: float = 1.0
 var _look: float = 0.0
+var _frame: int = -1
+var _seen: bool = true
 
 
 func _ready() -> void:
 	add_to_group(&"night_light")
+	add_to_group(&"lamp")
 	if rest_radius > 0.0:
 		add_to_group(&"rest_point")
 	if _glow == null:
@@ -58,28 +70,69 @@ func _ready() -> void:
 		ramp.set_color(1, Color(0.9, 0.35, 0.15, 0.0))
 		_sparks.color_ramp = ramp
 		add_child(_sparks)
+	_show_lit(is_lit())
 
 
-## A fire someone can rest at (Player asks every rest point).
-func is_lit() -> bool:
-	return true
+## Filled up as on the first day: how far each has burned differs, so they don't all go out at once.
+func stock(rng: RandomNumberGenerator) -> void:
+	fuel.clear()
+	var coal := load(CHARCOAL) as ItemData
+	for i in fuel_slots:
+		fuel.append(coal)
+	burn_left = coal.burn_seconds * rng.randf_range(0.35, 1.0)
+	_show_lit(true)
 
 
-## 1 in the dry, down to a low flicker in the rain.
+## 1 in the dry, down to a low flicker in the rain, 0 when it is out.
 func burning() -> float:
-	return _burning
+	return _burning if is_lit() else 0.0
+
+
+func _show_lit(on: bool) -> void:
+	_look = 0.0
+	if _sparks:
+		_sparks.emitting = on and _seen
+	queue_redraw()
+
+
+func _added(_item: ItemData, _count: int) -> void:
+	if tell.is_valid():
+		tell.call()
+
+
+func _taken(_slot: int) -> void:
+	if tell.is_valid():
+		tell.call()
+
+
+func _spent() -> void:
+	if Coop.hosting() and tell.is_valid():
+		tell.call()
+
+
+## F or a click on it: its fuel (FirePanel).
+func open_panel(toggle: bool = false) -> bool:
+	var panel := get_tree().get_first_node_in_group(&"fire_panel") as StationPanel
+	if panel == null:
+		return false
+	if toggle and panel.is_open_for(self):
+		panel.close()
+	else:
+		panel.open_at(self)
+	return true
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	burn(game_time(delta))
 	_look -= delta
 	if _look <= 0.0:
 		_look = 0.4
 		var player := get_tree().get_first_node_in_group(&"player") as Node2D
-		var near := player != null and player.global_position.distance_to(global_position) < NEAR * CameraZoom.wide()
-		_light.enabled = near and (_dark > 0.05 or day > 0.0)
+		_seen = player != null and player.global_position.distance_to(global_position) < NEAR * CameraZoom.wide()
+		_light.enabled = _seen and is_lit() and (_dark > 0.05 or day > 0.0)
 		if _sparks:
-			_sparks.emitting = near
+			_sparks.emitting = _seen and is_lit()
 		var weather := get_tree().get_first_node_in_group(&"weather") as Weather
 		var rain := weather.rain if weather and fire else 0.0
 		_burning = 1.0 if rain <= 0.0 or Home.sheltered(get_tree(), stands_at if stands_at != Vector2.INF else global_position) else lerpf(1.0, 0.45, rain)
@@ -88,7 +141,29 @@ func _process(delta: float) -> void:
 	if _burning < 0.95:
 		flicker *= 0.85 + 0.15 * signf(sin(_t * 17.0) + sin(_t * 6.1))
 	_light.energy = lerpf(day, 1.0, _dark) * flicker * _burning
+	var f := int(_t * FPS)
+	if flame != &"" and _seen and is_lit() and f != _frame:
+		_frame = f
+		queue_redraw()
+
+
+func _draw() -> void:
+	if flame == &"" or not is_lit():
+		return
+	if _strips.is_empty():
+		var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Home.ART_MAP))
+		for kind: StringName in [&"candle", &"torch", &"hearth"]:
+			var strip: Array[Rect2] = []
+			for i in FRAMES:
+				var r: Array = map["flame_%s_%d" % [kind, i]]
+				strip.append(Rect2(r[0], r[1], r[2], r[3]))
+			_strips[kind] = strip
+	for i in flames.size(): # each at its own moment, so they don't flicker in step
+		var r: Rect2 = _strips[flame][posmod(_frame + i * 3, FRAMES)]
+		var tall := r.size.y if _burning > 0.95 else roundf(r.size.y * lerpf(0.5, 1.0, _burning))
+		var at := (flames[i] - Vector2(floorf(r.size.x / 2.0), tall)).round()
+		draw_texture_rect_region(ART, Rect2(at, Vector2(r.size.x, tall)), r)
 
 
 func night_light() -> Vector2:
-	return Vector2(radius * 1.5 * _burning, minf(_dark * 1.6, 1.0))
+	return Vector2(radius * 1.5 * _burning, minf(_dark * 1.6, 1.0)) if is_lit() else Vector2.ZERO

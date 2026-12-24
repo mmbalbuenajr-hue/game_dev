@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/stew_makings.png" id="1_u7kq7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_r686y"]
+
+[resource]
+script = ExtResource("2_r686y")
+id = &"stew_makings"
+display_name = "Stew Makings"
+description = "All cut and in the pot. It wants a fire."
+icon = ExtResource("1_u7kq7")
+kind = 4
+max_stack = 20

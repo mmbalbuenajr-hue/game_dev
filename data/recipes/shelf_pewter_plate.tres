@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_maxpa"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_8tjx0"]
+[ext_resource type="Resource" path="res://data/items/pewter_plate.tres" id="3_w5l3r"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_rl4at"]
+
+[resource]
+script = ExtResource("4_rl4at")
+id = &"shelf_pewter_plate"
+result = ExtResource("3_w5l3r")
+ingredients = Array[ExtResource("1_maxpa")]([ExtResource("2_8tjx0")])
+amounts = PackedInt32Array(2)
+category = "Books and ware"

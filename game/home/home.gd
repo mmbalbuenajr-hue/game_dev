@@ -9,7 +9,9 @@ extends Node
 ##
 ## Building works as with the fort: the item in hand (ItemData.furnishing) shows a ghost, a click puts it
 ## down, right click turns it, an axe takes it away again (a shovel lifts floors and rugs). Chests, crates
-## and cupboards store things: F or a click opens them. Doors open for whoever comes near.
+## and cupboards store things: F or a click opens them; what stands on a shelf is what is in it. F also sits
+## him on a chair, lays him in a bed (RestPose), prepares food at the counter (KitchenPanel) and feeds a fire
+## (every torch, candle and hearth is a Lamp that burns charcoal or logs). Doors open for whoever comes near.
 
 signal changed
 
@@ -41,6 +43,7 @@ var _dirty: bool = false
 var _cut: float = 0.0 # 0: the near walls stand, 1: cut down
 var _art: Texture2D
 var _map: Dictionary = {}
+var _fires: Dictionary = {} # picture -> where its flames stand
 var _entities: Node2D
 var _flat: Node2D # floors and rugs, under everything standing
 var _floor_parts: Dictionary = {} # 8x8-tile block -> Node2D
@@ -49,8 +52,10 @@ var _hint: Node2D
 var _plan: Dictionary = {}
 var _turn: int = 0
 var _row: bool = false
-var _near_store: Vector3i = Vector3i.MAX
+var _near_use: Vector3i = Vector3i.MAX
 var _panel: StoragePanel
+var _kitchen: KitchenPanel
+var _lost: Array = [] # what a loaded game kept in things that hold nothing now
 var _faded: Dictionary = {}
 var _roof_tex: ImageTexture
 var roof_map: Image ## one pixel a map tile, white where no rain falls
@@ -64,6 +69,8 @@ func _ready() -> void:
 		add_to_group(g)
 	_art = load(ART_PATH)
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ART_MAP))
+	_fires = raw["fires"]
+	raw.erase("fires")
 	for key: String in raw:
 		var r: Array = raw[key]
 		_map[key] = Rect2(r[0], r[1], r[2], r[3])
@@ -81,6 +88,8 @@ func _ready() -> void:
 	var hud := get_tree().get_first_node_in_group(&"kiln_panel")
 	if hud:
 		hud.get_parent().add_child.call_deferred(_panel)
+		_kitchen = KitchenPanel.new()
+		hud.get_parent().add_child.call_deferred(_kitchen)
 	_clip_weather()
 	if starter:
 		var fort := get_tree().get_first_node_in_group(&"fort") as Fort
@@ -346,7 +355,8 @@ func build(id: StringName, origin: Vector2i, turn: int = 0) -> bool:
 
 
 ## Sets a piece without asking (the town's house, loading, co-op).
-func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = []) -> void:
+## `fuel`: a Lamp's save_state, or null for a fire nobody has fed yet.
+func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], fuel: Variant = null) -> void:
 	var data := kind(id)
 	if data == null:
 		return
@@ -356,7 +366,7 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = []) 
 			_erase(_at[layer][t])
 	var key := Vector3i(origin.x, origin.y, layer)
 	var p := {"id": id, "data": data, "turn": posmod(turn, maxi(data.pics.size(), 1)), "hits": HITS, "node": null, "body": null,
-		"lamp": null, "store": null, "open": false}
+		"lamp": null, "store": null, "open": false, "key": key}
 	pieces[key] = p
 	for t in tiles_of(data, origin):
 		_at[layer][t] = key
@@ -400,23 +410,96 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = []) 
 				store.size = data.slots
 				store.slots.resize(data.slots)
 				p["store"] = store
-				_fill(store, contents)
+				_fill(store, _fitting(data, contents))
+			else:
+				_lost.append_array(contents.filter(func(e: Array) -> bool: return not e.is_empty()))
 		Furnishing.Layer.HUNG:
 			node.position = Vector2(rect.get_center().x, rect.end.y + 0.3)
 			node.draw.connect(func() -> void: _draw_hung(node, p))
 			_entities.add_child(node)
-	if data.light > 0.0:
-		var lamp := Lamp.new()
-		lamp.radius = data.light
-		lamp.fire = data.fire
-		lamp.stands_at = rect.get_center()
-		lamp.day = 0.35 if data.fire else 0.0
-		lamp.rest_radius = 40.0 if data.rest else 0.0
-		var foot := 0.0 if layer == Furnishing.Layer.THING else -17.0
-		lamp.position = data.light_at + Vector2(0, foot) if not pic_flipped(data, p["turn"]) else Vector2(-data.light_at.x, data.light_at.y + foot)
-		(p["node"] as Node2D).add_child(lamp)
-		p["lamp"] = lamp
+	_light_up(p, origin, fuel)
 	changed.emit()
+
+
+## The piece's fire, if its picture has one.
+func _light_up(p: Dictionary, origin: Vector2i, fuel: Variant) -> void:
+	var data: Furnishing = p["data"]
+	var spots := flames_of(data, p["turn"])
+	if data.light <= 0.0 or (spots.is_empty() and data.flame != &""):
+		return
+	var key := Vector3i(origin.x, origin.y, data.layer)
+	var rect := _rect_of(data, origin)
+	var lamp := Lamp.new()
+	lamp.radius = data.light
+	lamp.fire = data.fire
+	lamp.stands_at = rect.get_center()
+	lamp.day = 0.35 if data.fire else 0.12
+	lamp.rest_radius = 40.0 if data.rest else 0.0
+	lamp.flame = data.flame
+	lamp.fuel_slots = data.fuel_slots
+	lamp.thrift = data.thrift
+	lamp.title = _name_of(p["id"])
+	var corner := _corner(p, rect)
+	var middle := Vector2.ZERO
+	for at in spots:
+		middle += corner + at
+	lamp.position = (middle / spots.size() if not spots.is_empty() else data.light_at) - Vector2(0, 3)
+	for at in spots:
+		lamp.flames.append(corner + at - lamp.position)
+	lamp.tell = func() -> void: Coop.tell(&"home_fuel", [key, lamp.save_state()])
+	(p["node"] as Node2D).add_child(lamp)
+	p["lamp"] = lamp
+	if fuel is Dictionary:
+		lamp.load_state(fuel)
+
+
+## Where a picture's flames stand, from its top left corner as it is turned.
+func flames_of(data: Furnishing, turn: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if data.pics.is_empty():
+		return out
+	for at: Array in _fires.get(pic_name(data, turn), []):
+		var x := float(at[0])
+		if pic_flipped(data, turn):
+			x = pic_rect(data, turn).size.x - 1.0 - x
+		out.append(Vector2(x + 0.5, float(at[1]) + 1.0))
+	return out
+
+
+## The top left corner of a standing or hanging piece's picture, from its node.
+func _corner(p: Dictionary, rect: Rect2) -> Vector2:
+	var size := pic_rect(p["data"], p["turn"]).size
+	if (p["data"] as Furnishing).layer == Furnishing.Layer.HUNG:
+		return Vector2(-size.x / 2.0, -17.0 - size.y / 2.0).round()
+	return Vector2(roundf(-size.x / 2.0), roundf(rect.end.y - (p["node"] as Node2D).position.y - size.y))
+
+
+## Only what a shelf takes; the rest is kept aside (_find_places).
+func _fitting(data: Furnishing, contents: Array) -> Array:
+	var out: Array = []
+	for i in contents.size():
+		var e: Array = contents[i]
+		var item := SaveGame.resource(String(e[0])) as ItemData if not e.is_empty() else null
+		if item and (i >= data.slots or (data.shelf != &"" and item.shelf != data.shelf)):
+			_lost.append(e)
+			e = []
+		out.append(e)
+	return out
+
+
+## What an older game kept in barrels, crates or among the books goes into the chests, else into his bag.
+func _find_places() -> void:
+	for e: Array in _lost:
+		var item := SaveGame.resource(String(e[0])) as ItemData
+		if item == null:
+			continue
+		var left := int(e[1])
+		for key: Vector3i in pieces:
+			if left > 0 and (pieces[key]["data"] as Furnishing).slots > 0 and (pieces[key]["data"] as Furnishing).shelf == &"":
+				left = (pieces[key]["store"] as Inventory).add(item, left)
+		if left > 0:
+			left = _player().inventory.add(item, left)
+	_lost.clear()
 
 
 ## Takes a piece away again, into his bag. False if it holds something, or the wall has things on it.
@@ -431,6 +514,9 @@ func take_away(key: Vector3i, give: bool = true) -> bool:
 		if key.z == Furnishing.Layer.WALL and _at[Furnishing.Layer.HUNG].has(Vector2i(key.x, key.y)):
 			return false
 		_give(p["id"], Vector2i(key.x, key.y))
+		if p["lamp"]: # the fuel that hadn't caught yet
+			for i in range(1, (p["lamp"] as Lamp).fuel.size()):
+				_player().inventory.add((p["lamp"] as Lamp).fuel[i], 1)
 		Coop.tell(&"home_gone", [key])
 	_thump(_rect_of(p["data"], Vector2i(key.x, key.y)))
 	_erase(key)
@@ -512,8 +598,14 @@ func click_at(world: Vector2) -> bool:
 		else:
 			_sound(&"tool_clink", world)
 		return true
-	var key := _store_under(world)
-	return key != Vector3i.MAX and open_store(key)
+	var key := _use_under(world)
+	if key == Vector3i.MAX:
+		return false
+	var item := _player().inventory.selected_item()
+	var store := pieces[key]["store"] as Inventory
+	if item and item.tool == &"axe" and (store == null or store.slots.all(func(s: ItemStack) -> bool: return s.is_empty())):
+		return false # the axe is for taking it away
+	return use(key)
 
 
 ## Right click turns the piece in his hand.
@@ -577,11 +669,12 @@ func interact(_at_point: Vector2) -> bool:
 	var player := _player()
 	if player.on_boards:
 		return false
-	if _panel and _panel.visible:
-		_panel.close()
-		return true
-	var key := _store_near(player.global_position)
-	return key != Vector3i.MAX and open_store(key)
+	for panel: StationPanel in [_panel, _kitchen]:
+		if panel and panel.visible:
+			panel.close()
+			return true
+	var key := _use_near(player.global_position)
+	return key != Vector3i.MAX and use(key)
 
 
 func handle_item_use(_slot: int, _at_point: Vector2) -> StringName:
@@ -590,36 +683,117 @@ func handle_item_use(_slot: int, _at_point: Vector2) -> StringName:
 
 # ---------------------------------------------------------------- storing things
 
-func _store_near(at: Vector2) -> Vector3i:
+## Does F do something at that piece?
+static func _is_useful(p: Dictionary) -> bool:
+	return p["store"] != null or (p["data"] as Furnishing).use != &"" or p["lamp"] != null
+
+
+func _use_near(at: Vector2) -> Vector3i:
 	var best := Vector3i.MAX
 	var near := HANDS
-	for y in range(-3, 3):
-		for x in range(-3, 4):
-			var key: Vector3i = _at[Furnishing.Layer.THING].get(tile_at(at) + Vector2i(x, y), Vector3i.MAX)
-			if key == Vector3i.MAX or pieces[key]["store"] == null:
-				continue
-			var r := _rect_of(pieces[key]["data"], Vector2i(key.x, key.y))
-			var d := at.distance_to(at.clamp(r.position, r.end)) + 0.1 * at.distance_to(r.get_center())
-			if d < near - 10.0:
-				near = d + 10.0
-				best = key
+	for layer: int in [Furnishing.Layer.THING, Furnishing.Layer.HUNG]:
+		for y in range(-3, 3):
+			for x in range(-3, 4):
+				var key: Vector3i = _at[layer].get(tile_at(at) + Vector2i(x, y), Vector3i.MAX)
+				if key == Vector3i.MAX or not _is_useful(pieces[key]):
+					continue
+				var r := _rect_of(pieces[key]["data"], Vector2i(key.x, key.y))
+				var d := at.distance_to(at.clamp(r.position, r.end)) + 0.1 * at.distance_to(r.get_center())
+				if layer == Furnishing.Layer.HUNG:
+					d += 3.0 # what stands there comes first
+				if d < near - 10.0:
+					near = d + 10.0
+					best = key
 	return best
 
 
-func _store_under(world: Vector2) -> Vector3i:
-	for y in 5:
-		var key: Vector3i = _at[Furnishing.Layer.THING].get(tile_at(world) + Vector2i(0, y), Vector3i.MAX)
-		if key == Vector3i.MAX or pieces[key]["store"] == null:
-			continue
-		var p: Dictionary = pieces[key]
-		var r := _rect_of(p["data"], Vector2i(key.x, key.y))
-		var pic := pic_rect(p["data"], p["turn"])
-		var drawn := Rect2(r.get_center().x - pic.size.x / 2.0, r.end.y - pic.size.y, pic.size.x, pic.size.y)
-		var at := _player().global_position
-		if drawn.has_point(world) and at.distance_to(at.clamp(r.position, r.end)) < HANDS:
-			return key
+func _use_under(world: Vector2) -> Vector3i:
+	var at := _player().global_position
+	for layer: int in [Furnishing.Layer.THING, Furnishing.Layer.HUNG]:
+		for y in 5:
+			var key: Vector3i = _at[layer].get(tile_at(world) + Vector2i(0, y), Vector3i.MAX)
+			if key == Vector3i.MAX or not _is_useful(pieces[key]):
+				continue
+			var p: Dictionary = pieces[key]
+			var r := _rect_of(p["data"], Vector2i(key.x, key.y))
+			var pic := pic_rect(p["data"], p["turn"])
+			var drawn := Rect2((p["node"] as Node2D).position + _corner(p, r), pic.size).grow_individual(0, 8, 0, 0)
+			if drawn.has_point(world) and at.distance_to(at.clamp(r.position, r.end)) < HANDS:
+				return key
 	return Vector3i.MAX
 
+
+## F or a click at a piece.
+func use(key: Vector3i) -> bool:
+	var p: Dictionary = pieces[key]
+	if p["store"]:
+		return open_store(key)
+	match (p["data"] as Furnishing).use:
+		&"sleep", &"sit":
+			return _player().rest.take(key)
+		&"prepare":
+			_kitchen.open_at(p["node"])
+			return true
+	return (p["lamp"] as Lamp).open_panel(true)
+
+
+# ---------------------------------------------------------------- chairs and beds (RestPose)
+
+func seat_facing(key: Vector3i) -> StringName:
+	var p: Dictionary = pieces[key]
+	var side := pic_flipped(p["data"], p["turn"])
+	match pic_name(p["data"], p["turn"]):
+		"chair_side":
+			return &"west" if side else &"east"
+		"chair_back":
+			return &"north"
+	return &"south"
+
+
+## Where someone's feet are on place `i` of a seat or bed: just in front of it, or behind a chair whose back is
+## to us, so the right one covers the other.
+func place_at(key: Vector3i, i: int) -> Vector2:
+	var p: Dictionary = pieces[key]
+	var data: Furnishing = p["data"]
+	var node := p["node"] as Node2D
+	if data.use == &"sleep":
+		return node.position + Vector2(data.places[i].x - pic_rect(data, p["turn"]).size.x / 2.0, -14.0)
+	return node.position + Vector2(data.places[i].x, -2.0 if seat_facing(key) == &"north" else 1.6)
+
+
+## Who sits or lies there (or null).
+func sitter(key: Vector3i, i: int) -> Player:
+	for who in Coop.players(get_tree()):
+		if who.rest.key == key and who.rest.place == i:
+			return who
+	return null
+
+
+## Those in a bed: head on the pillow, eyes shut, the blanket over the rest.
+func _draw_sleepers(ci: Node2D, p: Dictionary, corner: Vector2) -> void:
+	var data: Furnishing = p["data"]
+	var key: Vector3i = p["key"]
+	var anyone := false
+	for i in data.places.size():
+		var who := sitter(key, i)
+		if who == null:
+			continue
+		anyone = true
+		var breath := 1.0 if sin(Time.get_ticks_msec() / 1000.0 * 1.9) > 0.35 else 0.0
+		var head := corner + data.places[i]
+		for tex: Texture2D in who.asleep_pictures():
+			ci.draw_texture_rect_region(tex, Rect2(head - Vector2(24, 17), Vector2(48, 30)), Rect2(0, 0, 48, 30))
+		for x: int in [-3, 0]: # shut eyes
+			ci.draw_rect(Rect2(head + Vector2(x, 2), Vector2(1, 1)), Color("e9d0b8"))
+		if breath > 0.0:
+			ci.draw_rect(Rect2(head + Vector2(-9, 9), Vector2(18, 1)), Color(1, 1, 1, 0.25))
+	if anyone:
+		var r := pic_rect(data, p["turn"])
+		ci.draw_texture_rect_region(_art, Rect2(corner + Vector2(0, data.blanket), Vector2(r.size.x, r.size.y - data.blanket)),
+			Rect2(r.position + Vector2(0, data.blanket), Vector2(r.size.x, r.size.y - data.blanket)))
+
+
+# ---------------------------------------------------------------- chests and shelves
 
 func open_store(key: Vector3i) -> bool:
 	var p: Dictionary = pieces.get(key, {})
@@ -649,6 +823,7 @@ func store_closed(key: Vector3i) -> void:
 
 func store_changed(key: Vector3i) -> void:
 	if pieces.has(key):
+		(pieces[key]["node"] as Node2D).queue_redraw() # a shelf shows what is on it
 		Coop.tell(&"home_store", [key, _contents(pieces[key]["store"])])
 
 
@@ -694,9 +869,11 @@ func _process(delta: float) -> void:
 			_row = false
 	if before != _plan:
 		_ghost.queue_redraw()
-	var near := Vector3i.MAX if player.on_boards or data or (_panel and _panel.visible) else _store_near(player.global_position)
-	if near != _near_store:
-		_near_store = near
+	var busy := player.on_boards or data or player.is_resting() or get_tree().get_nodes_in_group(&"station_panel").any(
+		func(n: Node) -> bool: return (n as Control).visible)
+	var near := Vector3i.MAX if busy else _use_near(player.global_position)
+	if near != _near_use:
+		_near_use = near
 		_hint.queue_redraw()
 	_open_doors()
 	_cut_walls(player, delta)
@@ -715,6 +892,8 @@ func _open_doors() -> void:
 		var open := false
 		for who in Coop.players(get_tree()):
 			open = open or (who.lift <= 0.0 and who.global_position.distance_to(middle) < DOOR)
+		for who in get_tree().get_nodes_in_group(&"townsfolk"):
+			open = open or (who as Node2D).global_position.distance_to(middle) < DOOR
 		if open != bool(p["open"]):
 			p["open"] = open
 			((p["body"] as Node).get_child(0) as CollisionShape2D).set_deferred(&"disabled", open)
@@ -823,7 +1002,20 @@ func _draw_thing(ci: Node2D, p: Dictionary, rect: Rect2) -> void:
 	if data.solid: # a little shade under it
 		var w := minf(r.size.x, rect.size.x) - 2.0
 		ci.draw_rect(Rect2(-w / 2.0, foot - 3.0, w, 4), Color(0.02, 0.015, 0.01, 0.3))
-	_pic(ci, name_, Vector2(roundf(-r.size.x / 2.0), roundf(foot - r.size.y)), pic_flipped(data, p["turn"]))
+	var corner := Vector2(roundf(-r.size.x / 2.0), roundf(foot - r.size.y))
+	_pic(ci, name_, corner, pic_flipped(data, p["turn"]))
+	if data.shelf != &"":
+		var store := p["store"] as Inventory
+		for i in mini(store.slots.size(), data.shelf_at.size()):
+			var stack := store.slots[i]
+			if not stack.is_empty():
+				for n in range(mini(stack.count, 3), 0, -1): # as many as there are, up to three
+					var pic := "on_%s_%d" % [stack.item.id, n]
+					if _map.has(pic):
+						_pic(ci, pic, corner + data.shelf_at[i])
+						break
+	if data.use == &"sleep":
+		_draw_sleepers(ci, p, corner)
 
 
 func _draw_hung(ci: Node2D, p: Dictionary) -> void:
@@ -931,11 +1123,14 @@ func _draw_ghost() -> void:
 
 
 func _draw_hint() -> void:
-	if not pieces.has(_near_store):
+	if not pieces.has(_near_use):
 		return
-	var p: Dictionary = pieces[_near_store]
-	var r := _rect_of(p["data"], Vector2i(_near_store.x, _near_store.y))
-	WorldHint.draw_key(_hint, Vector2(r.get_center().x, r.end.y - pic_rect(p["data"], p["turn"]).size.y - 2.0) - _entities.global_position)
+	var p: Dictionary = pieces[_near_use]
+	var r := _rect_of(p["data"], Vector2i(_near_use.x, _near_use.y))
+	var top := (p["node"] as Node2D).position.y + _corner(p, r).y
+	if (p["data"] as Furnishing).flame != &"":
+		top -= 8.0 # clear of the flames
+	WorldHint.draw_key(_hint, Vector2(r.get_center().x, top - 2.0) - _entities.global_position)
 
 
 ## On the maps: tile -> colour.
@@ -1003,13 +1198,18 @@ func remote(event: StringName, args: Array) -> void:
 		&"home_store":
 			if pieces.has(args[0]) and pieces[args[0]]["store"]:
 				_fill(pieces[args[0]]["store"], args[1])
+				(pieces[args[0]]["node"] as Node2D).queue_redraw()
+		&"home_fuel":
+			if pieces.has(args[0]) and pieces[args[0]]["lamp"]:
+				(pieces[args[0]]["lamp"] as Lamp).load_state(args[1])
 
 
 func save_state() -> Dictionary:
 	var list: Array = []
 	for key: Vector3i in pieces:
 		var p: Dictionary = pieces[key]
-		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"])])
+		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
+			(p["lamp"] as Lamp).save_state() if p["lamp"] else null])
 	return {"pieces": list}
 
 
@@ -1018,6 +1218,18 @@ func load_state(state: Dictionary) -> void:
 	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 	fort.batch(true)
 	for row: Array in state.get("pieces", []):
-		put(StringName(row[0]), row[1], int(row[2]), row[3])
+		put(StringName(row[0]), row[1], int(row[2]), row[3], row[4] if row.size() > 4 else null)
+		if row.size() <= 4: # a game from before fires needed fuel
+			stock_fire(row[1], kind(StringName(row[0])))
+	_find_places()
 	fort.batch(false)
 	_settle()
+
+
+## Fuel in a fire that stood there from the start.
+func stock_fire(origin: Vector2i, data: Furnishing) -> void:
+	var p: Dictionary = pieces.get(Vector3i(origin.x, origin.y, data.layer), {}) if data else {}
+	if not p.is_empty() and p["lamp"]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(origin)
+		(p["lamp"] as Lamp).stock(rng)

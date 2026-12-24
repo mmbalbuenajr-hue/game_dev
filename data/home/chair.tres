@@ -6,3 +6,6 @@
 script = ExtResource("1_f4e36")
 id = &"chair"
 pics = PackedStringArray("chair_front", "chair_side", "chair_back", "chair_side:flip")
+shelf_at = PackedVector2Array()
+use = &"sit"
+places = PackedVector2Array(0, 0)

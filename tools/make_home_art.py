@@ -3,6 +3,7 @@
 assets/art/home/source/, see SOURCE.md) into assets/art/home/home.png, where each picture lies into
 data/home/art.json (name -> [x, y, w, h]) and the bag's icons (assets/art/items/<id>.png)."""
 import json, os, random
+import numpy as np
 from PIL import Image
 from make_fort_art import Pic, hx, stake, BARK, MOSS, TIP, WOOD, IRON, CLEAR
 
@@ -36,7 +37,51 @@ PIECES = {
 }
 
 
+# How big each piece stands next to the knight (27 px tall, 15 px to the metre): [w, h]. The sheets came out
+# man-high; squeeze() takes out the rows and columns nobody misses, so the pixels stay crisp.
+SIZE = {
+    "double_bed": (42, 50), "single_bed": (28, 44), "straw_bed": (30, 21), "table": (54, 29), "round_table": (21, 21), "bench": (48, 14),
+    "chair_front": (13, 21), "chair_side": (12, 21), "chair_back": (13, 20), "stool": (14, 13), "nightstand": (14, 20), "desk": (40, 32),
+    "spinning_wheel": (21, 22), "bear_rug": (46, 46),
+    "counter": (52, 27), "cauldron": (18, 19), "wash_stand": (22, 21), "wash_tub": (22, 17), "churn": (11, 20), "keg": (21, 20),
+    "basket": (18, 16), "veg_crate": (22, 17), "grain_sacks": (21, 18), "broom": (13, 23),
+    "chest": (23, 18), "chest_open": (23, 23), "crate": (16, 21), "crate_plain": (16, 20), "barrel": (15, 20), "wardrobe": (36, 46),
+    "bookshelf": (42, 48), "dresser": (42, 48),
+    "hearth": (48, 54), "wall_torch": (10, 21), "candle_stand": (13, 24), "books": (15, 18),
+    "wall_shelf": (26, 16), "cloth_shelf": (24, 22), "herbs": (24, 19), "sausages": (24, 22), "antlers": (22, 20),
+    "shield_plaque": (23, 22), "banner": (19, 25),
+    "armour_stand": (18, 26), "weapon_rack": (25, 24), "sword_barrel": (13, 23), "anvil": (19, 18), "log_stack": (24, 20),
+    "bucket": (12, 13), "potted_herb": (14, 20),
+}
+
+
+def squeeze(im, size):
+    """Takes out the rows and columns that differ least from the one before, never many side by side."""
+    a = np.asarray(im).astype(int)
+    for axis, goal in ((0, size[1]), (1, size[0])):
+        a = a if axis == 0 else a.transpose(1, 0, 2)
+        pen, idx = np.zeros(a.shape[0]), list(range(a.shape[0]))
+        while len(idx) > goal:
+            b = a[idx]
+            on = (b[..., 3] > 0).astype(int)
+            rgb = b[..., :3] * on[..., None]
+            d = np.abs(rgb[1:] - rgb[:-1]).sum(axis=(1, 2)) + 400 * np.abs(on[1:] - on[:-1]).sum(axis=1)
+            d = d / b.shape[1] + pen[idx][1:]
+            d[0] += 60
+            d[-1] += 60
+            k = int(np.argmin(d)) + 1
+            pen[max(0, idx[k - 1] - 2):idx[k - 1] + 3] += 25
+            idx.pop(k)
+        a = a[idx] if axis == 0 else a[idx].transpose(1, 0, 2)
+    return Image.fromarray(a.astype("uint8"))
+
+
 def cut(name):
+    im = cell(name)
+    return squeeze(im, SIZE[name]) if name in SIZE else im
+
+
+def cell(name):
     sheet, size, i = PIECES[name]
     im = Image.open(os.path.join(SRC, sheet + ".png")).convert("RGBA")
     cols = im.width // size
@@ -232,6 +277,193 @@ def rug(w, h, deep, light):
     return p
 
 
+# ---------------------------------------------------------------- small things on tables and shelves
+
+INK = {".": None, "k": hx("120b07"), "K": hx("2d1c12"), "w": hx("efe3c0"), "W": hx("cdb98c"), "v": hx("9a8560"),
+       "r": hx("8c3a2c"), "R": hx("5f241d"), "g": hx("55703f"), "G": hx("34482a"), "b": hx("4b5f80"), "B": hx("2f3c55"),
+       "n": hx("7d5636"), "N": hx("543621"), "y": hx("c9a14e"), "s": hx("a9adab"), "S": hx("747a78"), "d": hx("4c5150"),
+       "c": hx("b0714f"), "C": hx("7f4b34"), "o": hx("d98a3c"), "O": hx("a85f24"), "l": hx("87a853"), "p": hx("d9a08c"),
+       "P": hx("b06d5c"), "m": hx("8a6a4a"), "f": hx("c9ccc6"), "F": hx("8b9594"), "e": hx("e8dcc0")}
+
+
+def drawn(*rows):
+    p = pic(len(rows[0]), len(rows))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if INK[c]:
+                p.put(x, y, INK[c])
+    return p.im
+
+
+CANDLE = drawn(".ww.", ".wW.", ".wW.", ".wW.", "SssS", ".SS.")          # its flame is drawn by the game
+BOWL = drawn(".nnnnnn.", "nNNNNNNn", "Nnnnnnn" + "N", ".NnnnNN.", "..kkkk..")
+JUG = drawn("..CcC.", ".CkkC.", "..cC..", ".cccCC", "cpccCC", "ccccCC", ".cCCC.", "..kk..")
+SPINES = {"book_red": ("r", "R"), "book_green": ("g", "G"), "book_blue": ("b", "B"), "book_brown": ("n", "N")}
+
+
+def spines(light, dark, n):
+    """n books side by side as they stand on a shelf, 9 x 8."""
+    p = pic(9, 8)
+    for i in range(n):
+        top = (0, 1, 0)[i]
+        for y in range(top, 8):
+            p.put(i * 3, y, INK["k"]); p.put(i * 3 + 1, y, INK[light]); p.put(i * 3 + 2, y, INK[dark])
+        for y in (top + 1, 6):
+            p.put(i * 3 + 1, y, INK["y"])
+        p.put(i * 3 + 1, top, INK["W"])
+    return p.im
+
+
+# What a shelf shows for the items on it: id -> pictures for 1, 2, 3 of them.
+def shelf_things():
+    out = {}
+    for n, (a, b) in SPINES.items():
+        out[n] = [spines(a, b, i) for i in (1, 2, 3)]
+    out["scrolls"] = [drawn(".........", ".........", ".........", ".........", ".........", "..WwWwv..", ".vwwrwWv.", ".kvWrvvk."),
+                      drawn(".........", ".........", "...Wwv...", "..vwrWv..", "..kvrvk..", ".WwwWwwv.", "vwwrwwrWv", "kvvrvvrvk"),
+                      drawn("....Wv...", "...vwrv..", "..kWwrvk.", "..WwvWwv.", ".vwrWwrWv", ".WwwWwwvk", "vwwrwwrWv", "kvvrvvrvk")]
+    out["great_tome"] = [drawn(".........", ".........", ".........", ".........", "rrrryrrr.", "RRRRyRRRk", "kWwWwWwWk", "RRRRRRRRk"),
+                         drawn(".........", "..ggggygg", ".kGGGGyGG", ".kwWwWwWk", "rrrryrrrk", "RRRRyRRRk", "kWwWwWwWk", "RRRRRRRRk"),
+                         drawn(".nnnnynn.", ".kNNNyNNk", ".kwWwWwWk", ".kggggygk", "rrrryrrrk", "RRRRyRRRk", "kWwWwWwWk", "RRRRRRRRk")]
+    out["pewter_plate"] = [drawn("..ffff..", ".fFSSFf.", "fFSssSFf", "fSssssSS", "fSssssSS", "SFSssSFd", ".SFSSFd.", "..dddd..")]
+    out["pewter_cup"] = [drawn("........", "........", "..fffF..", "..fsSS..", "..fsSd..", "..fsSd..", "..sSSd..", "..kddk.."),
+                         drawn("........", "........", "fffFfffF", "fsSSfsSS", "fsSdfsSd", "fsSdfsSd", "sSSdsSSd", "kddkkddk")]
+    out["clay_jug"] = [drawn("...CcC..", "...kkkC.", "...cC.C.", "..cccCC.", ".cpccCC.", ".cpccCC.", ".ccCCCC.", "..kkkk..")]
+    out["wooden_bowl"] = [drawn("........", "........", "........", "........", ".nnnnnn.", "nNNNNNNn", ".NnnnNN.", "..kkkk.."),
+                          drawn("........", "........", ".nnnnnn.", "nNNNNNNn", ".NnnnNN.", "nNNNNNNn", ".NnnnNN.", "..kkkk..")]
+    return out
+
+
+def bare(name):
+    """The bookshelf and the dresser with nothing on them: only their dark backs."""
+    p = pic(1, 1)
+    p.im = cut(name).copy()
+    px = p.im.load()
+    rooms = ((3, 39, 7, 16), (3, 39, 19, 30), (3, 39, 33, 43)) if name == "bookshelf" else ((4, 38, 9, 18), (4, 38, 21, 30))
+    rng = random.Random(5)
+    for (x0, x1, y0, y1) in rooms:
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                c = "1b1410" if y < y0 + 2 else "241a14" if y < y1 - 2 else "33241a" if y < y1 - 1 else "4a3322"
+                if y1 - 2 > y > y0 + 1 and (x - x0) % 9 == 4 and rng.random() < 0.8:
+                    c = "1d1511"
+                px[x, y] = tuple(hx(c)[:3]) + (255,)
+        for y in (y1, y1 + 1):             # the feet of what stood there, on the board's edge
+            for x in range(x0, x1):
+                if sum(px[x, y][:3]) < 60:
+                    px[x, y] = tuple(OAK[3 if y == y1 else 4][:3]) + (255,)
+    return p.im
+
+
+def table_laid():
+    im = cut("table").copy()
+    for what, at in ((JUG, (10, 1)), (BOWL, (23, 7)), (CANDLE, (39, 4))):
+        im.alpha_composite(what, at)
+    return im
+
+
+def hearth_cold():
+    """The hearth with cold logs in it. The game draws the fire (flames.png)."""
+    im = cut("hearth").copy()
+    px = im.load()
+    for y in range(27, 52):
+        for x in range(8, 41):
+            r, g, b, a = px[x, y]
+            if r - b > 40:                 # the fire's glow on the stones round it
+                v = int(r * 0.45 + g * 0.3 + b * 0.15)
+                px[x, y] = (v, v, int(v * 0.94), 255)
+    mouth = {28: 10, 29: 14, 30: 16, 31: 18, 32: 18, 33: 20}
+    for y in range(28, 48):
+        w = mouth.get(y, 22)
+        for x in range(24 - w // 2, 24 + w // 2):
+            c = "17100d" if y < 36 else "1f1511" if y < 44 else "2c211b"
+            px[x, y] = tuple(hx(c)[:3]) + (255,)
+    logs = drawn("....kkkkkk......", "..kknnnnnnkk....", ".knNnnnNnnnNkkk.", "kcCkNNNNNNkkcCck", "kCckNnnnnNNkCcCk", ".kkkkkkkkkkkkkk.")
+    im.alpha_composite(logs, (16, 42))
+    return im
+
+
+# ---------------------------------------------------------------- flames
+
+FIRE = [hx(c) for c in ("8a2f16", "c9501d", "ee8a2b", "f9c14e", "fff0a8")]
+FRAMES = 8
+
+
+def flame(w, h, base, cool, seed):
+    """FRAMES pictures of a fire w x h that loop: heat rises from the bottom row and cools, with noise that
+    comes round again every FRAMES steps."""
+    rng = random.Random(seed)
+    steps = FRAMES * 2
+    noise = [[[rng.random() for _ in range(w)] for _ in range(h)] for _ in range(steps)]
+    drift = [[[rng.choice((-1, 0, 0, 1)) for _ in range(w)] for _ in range(h)] for _ in range(steps)]
+    heat = [[0.0] * w for _ in range(h)]
+    out = []
+    for t in range(steps * 6):
+        k = t % steps
+        new = [[0.0] * w for _ in range(h)]
+        for x in range(w):
+            u = abs(x - (w - 1) / 2) / (w / 2)
+            new[h - 1][x] = max(0.0, 1.0 - u * u * base) * (0.8 + 0.35 * noise[k][h - 1][x])
+        for y in range(h - 1):
+            for x in range(w):
+                s = min(w - 1, max(0, x + drift[k][y][x]))
+                u = abs(x - (w - 1) / 2) / (w / 2)
+                v = (heat[y + 1][s] * 2 + heat[y + 1][x]) / 3
+                new[y][x] = max(0.0, v - cool * (0.4 + noise[k][y][x]) - 0.05 * u)
+        heat = new
+        if t >= steps * 5 and k % 2 == 0:
+            p = pic(w, h)
+            for y in range(h):
+                for x in range(w):
+                    v = heat[y][x]
+                    i = 4 if v > 0.84 else 3 if v > 0.64 else 2 if v > 0.42 else 1 if v > 0.26 else 0 if v > 0.17 else -1
+                    if i >= 0:
+                        p.put(x, y, FIRE[i])
+            out.append(p.im)
+    return out
+
+
+def candle_flame():
+    o, y, w, r = FIRE[2], FIRE[3], FIRE[4], FIRE[1]
+    pics = [[(1, 0, o), (1, 1, y), (1, 2, w), (0, 2, o), (1, 3, w), (0, 3, o), (2, 3, o)],
+            [(1, 1, o), (1, 2, w), (2, 2, o), (1, 3, w), (0, 3, o), (2, 3, y)],
+            [(2, 0, r), (2, 1, o), (1, 1, o), (1, 2, w), (2, 2, y), (1, 3, w), (0, 3, o), (2, 3, o)],
+            [(1, 0, r), (1, 1, y), (1, 2, w), (2, 2, o), (0, 2, o), (1, 3, w), (0, 3, y), (2, 3, o)],
+            [(0, 1, o), (1, 1, o), (1, 2, w), (0, 2, y), (1, 3, w), (0, 3, o), (2, 3, o)],
+            [(0, 0, r), (0, 1, o), (1, 1, y), (1, 2, w), (0, 2, o), (1, 3, w), (0, 3, o), (2, 3, o)]]
+    out = []
+    for i in range(FRAMES):
+        p = pic(3, 4)
+        for (x, yy, c) in pics[i % len(pics)]:
+            p.put(x, yy, c)
+        out.append(p.im)
+    return out
+
+
+def unlit(name, im):
+    """Takes the painted flames off a picture. Returns it and where they stood: [x of the middle, y of the foot]."""
+    a = np.asarray(im).copy().astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    top = {"wall_torch": 10, "candle_stand": 10}.get(name, 6)
+    lit = (a[..., 3] > 0) & (r >= 150) & (r - b >= 80)
+    lit[top:] = False
+    if name == "wall_torch":
+        lit |= (a[..., 3] > 0) & (r >= 200) & (np.arange(a.shape[0])[:, None] < top)
+    out, seen = [], np.zeros(lit.shape, bool)
+    cols = [x for x in range(lit.shape[1]) if lit[:, x].any()]
+    groups = []
+    for x in cols:
+        if groups and x - groups[-1][-1] <= 1:
+            groups[-1].append(x)
+        else:
+            groups.append([x])
+    for gr in groups:
+        ys = np.where(lit[:, gr].any(axis=1))[0]
+        out.append([int(round((gr[0] + gr[-1]) / 2)), int(ys.max())])
+    a[lit] = 0
+    return Image.fromarray(a.astype("uint8")), out
+
+
 def icon(im):
     """A picture made small enough for a bag slot (at most 20 px)."""
     im = im.crop(im.getbbox())
@@ -249,7 +481,23 @@ def icon(im):
 
 
 def main():
-    parts = {n: cut(n) for n in PIECES}
+    parts, fires = {}, {}
+    for n in PIECES:
+        parts[n] = cut(n)
+        if n in ("wall_torch", "candle_stand", "nightstand", "round_table", "desk", "books"):
+            parts[n], fires[n] = unlit(n, parts[n])
+    parts["table_laid"], fires["table_laid"] = table_laid(), [[40, 3]]
+    parts["hearth"], fires["hearth"] = hearth_cold(), [[24, 45]]
+    parts["bookshelf_full"], parts["dresser_full"] = parts["bookshelf"], parts["dresser"]
+    parts["bookshelf"], parts["dresser"] = bare("bookshelf"), bare("dresser")
+    things = shelf_things()
+    for n, pics in things.items():
+        for i, im in enumerate(pics):
+            parts["on_%s_%d" % (n, i + 1)] = im
+    burning = {"candle": candle_flame(), "torch": flame(9, 13, 1.0, 0.078, 3), "hearth": flame(18, 17, 0.8, 0.062, 11)}
+    for n, frames in burning.items():
+        for i, im in enumerate(frames):
+            parts["flame_%s_%d" % (n, i)] = im
     for v in range(4):
         parts["floor_plank_%d" % v] = floor_planks(v).im
         parts["floor_stone_%d" % v] = floor_stone(v).im
@@ -275,6 +523,7 @@ def main():
         sheet.paste(parts[n], (px, py))
     sheet.save(os.path.join(HERE, "assets/art/home/home.png"))
     os.makedirs(os.path.join(HERE, "data/home"), exist_ok=True)
+    where["fires"] = fires
     json.dump(where, open(os.path.join(HERE, "data/home/art.json"), "w"), indent=0, sort_keys=True)
     items = os.path.join(HERE, "assets/art/items")
     face = parts["wall_face_0"].copy()

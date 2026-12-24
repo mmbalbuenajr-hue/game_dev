@@ -11,3 +11,4 @@ description = "A long ambush hunter with a mouth full of needles. Mind your fing
 icon = ExtResource("1_5jx12")
 kind = 4
 max_stack = 20
+food_group = &"fish"

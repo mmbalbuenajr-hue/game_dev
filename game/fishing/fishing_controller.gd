@@ -237,7 +237,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_click() -> bool:
 	match phase:
 		Phase.IDLE, Phase.AIMING:
-			if rod_in_hand() == null or player.is_knocked_out() or player.is_dashing() or player.is_using():
+			if rod_in_hand() == null or player.is_resting() or player.is_knocked_out() or player.is_dashing() or player.is_using():
 				return false
 			if player.click_world(player.get_global_mouse_position()):
 				return true # clicked the bonfire / kiln, not the water

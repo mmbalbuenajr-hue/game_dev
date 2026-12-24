@@ -6,4 +6,5 @@
 script = ExtResource("1_4endj")
 id = &"crate"
 pics = PackedStringArray("crate", "crate_plain")
-slots = 10
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

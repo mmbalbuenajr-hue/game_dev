@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_emi7h"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="2_e2ytp"]
+[ext_resource type="Resource" path="res://data/items/scrolls.tres" id="3_e8o2e"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_nx6cg"]
+
+[resource]
+script = ExtResource("4_nx6cg")
+id = &"shelf_scrolls"
+result = ExtResource("3_e8o2e")
+ingredients = Array[ExtResource("1_emi7h")]([ExtResource("2_e2ytp")])
+amounts = PackedInt32Array(2)
+category = "Books and ware"

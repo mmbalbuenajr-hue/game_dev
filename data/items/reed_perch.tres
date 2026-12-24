@@ -11,3 +11,4 @@ description = "Barred green perch that hide among the reeds. Bony, but sweet."
 icon = ExtResource("1_cdinx")
 kind = 4
 max_stack = 20
+food_group = &"fish"

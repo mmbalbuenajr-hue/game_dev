@@ -14,6 +14,7 @@ func _initialize() -> void:
 			role = a
 		elif a == "shots":
 			shots = true
+	Woodcutter.at_work = false # until his own check
 	SaveGame.file_name = "user://coop_test_%d.dat"
 	var main := (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
@@ -143,7 +144,11 @@ func _host() -> void:
 	_check(await _until(func() -> bool: return not bool(fort.pieces[Vector2i(77, 60)]["open"]), 5.0), "the gate she shut is shut here")
 	var home := get_first_node_in_group(&"home") as Home
 	var crate := Vector3i(156, 126, Furnishing.Layer.THING)
-	_check(await _until(func() -> bool: return home.pieces.has(crate) and (home.pieces[crate]["store"] as Inventory).slots[0].count == 3, 8.0), "her crate stands here with her three stones in it")
+	_check(await _until(func() -> bool: return home.pieces.has(crate) and (home.pieces[crate]["store"] as Inventory).slots[0].count == 3, 8.0), "her chest stands here with her three stones in it")
+	var torch := home.pieces[Vector3i(156, 91, Furnishing.Layer.HUNG)]["lamp"] as Lamp
+	_check(await _until(func() -> bool: return torch.fuel.size() == 1, 8.0), "the piece she took out of the torch is gone here")
+	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.rest.kind == RestPose.Kind.SIT, 8.0), "she is seen sitting on a chair")
+	Woodcutter.at_work = true
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
 	# she rows the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
@@ -160,7 +165,9 @@ func _host() -> void:
 	_check(kept["name"] == "ANNA" and not (kept["player"] as Dictionary).is_empty(), "under her name")
 	_check(not paused, "and his game goes on")
 	# she comes back
-	_check(await _until(func() -> bool: return _coop().others().size() == 1 and bool(_coop().roster.values()[-1]["here"]), 40.0), "she comes back")
+	var since := Time.get_ticks_msec()
+	_check(await _until(func() -> bool: return _coop().others().size() == 1 and bool(_coop().roster.values()[-1]["here"]), 40.0),
+		"she comes back (after %d s; %s %s)" % [(Time.get_ticks_msec() - since) / 1000, _coop().roster, _coop().others()])
 	await create_timer(2.0).timeout
 	_coop().leave()
 	await create_timer(0.3).timeout
@@ -286,8 +293,8 @@ func _guest() -> void:
 	_check(fort.toggle_gate(Vector2i(76, 60)), "and shuts the south gate")
 	var house := get_first_node_in_group(&"home") as Home
 	_check(house.is_indoor(Vector2i(154, 101)), "the house stands in her world too")
-	p.inventory.add(load(Home.ITEM % &"crate") as ItemData, 1)
-	_check(house.build(&"crate", Vector2i(156, 126)), "she sets a crate down (%s)" % house.why_not(house.kind(&"crate"), Vector2i(156, 126)))
+	p.inventory.add(load(Home.ITEM % &"chest") as ItemData, 1)
+	_check(house.build(&"chest", Vector2i(156, 126)), "she sets a crate down (%s)" % house.why_not(house.kind(&"chest"), Vector2i(156, 126)))
 	var crate := Vector3i(156, 126, Furnishing.Layer.THING)
 	house.open_store(crate)
 	p.inventory.add(load("res://data/items/stones.tres") as ItemData, 3)
@@ -296,6 +303,14 @@ func _guest() -> void:
 			house._panel.move(p.inventory, i, house._panel.store, 3)
 			break
 	house._panel.close()
+	var torch := house.pieces[Vector3i(156, 91, Furnishing.Layer.HUNG)]["lamp"] as Lamp
+	_check(torch.fuel.size() == 2 and torch.take_fuel(1) != null, "she takes a piece of charcoal out of the wall torch")
+	p.global_position = Vector2(153 * 16 + 8, 96 * 16 + 8)
+	_check(p.rest.take(Vector3i(153, 97, Furnishing.Layer.THING)), "she sits down")
+	var cutter := get_first_node_in_group(&"woodcutter") as Woodcutter
+	var stood := cutter.knight.position
+	_check(await _until(func() -> bool: return cutter.knight.position.distance_to(stood) > 20.0, 20.0), "she sees the woodcutter walk to his work")
+	p.rest.get_up()
 	p.global_position = Vector2(73 * 32 + 16, 43 * 32 + 18)
 	p.enter_boards(Fort.HEIGHT)
 	await create_timer(2.0).timeout

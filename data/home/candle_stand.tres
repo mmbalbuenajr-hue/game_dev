@@ -6,5 +6,9 @@
 script = ExtResource("1_1uae0")
 id = &"candle_stand"
 pics = PackedStringArray("candle_stand")
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()
 light = 62.0
-light_at = Vector2(0, -26)
+flame = &"candle"
+fuel_slots = 2
+thrift = 6.0

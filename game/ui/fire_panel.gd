@@ -1,7 +1,8 @@
 class_name FirePanel
 extends StationPanel
-## The bonfire's fuel panel (group fire_panel), opened by clicking the bonfire or F beside it: the two
-## fuels on top with how many he carries, below them the fire's six fuel slots. The first is burning (lit,
+## A fire's fuel panel (group fire_panel) for the bonfire, a hearth, a torch, a candle or a lantern (FuelFire),
+## opened by clicking it or F beside it: the two fuels on top with how many he carries, below them the fire's
+## fuel slots (six in the bonfire). The first is burning (lit,
 ## with an ember bar for what's left of it). Mouse only, no labels:
 ##   charcoal / logs on top   click: puts one on the fire (dim when he has none)
 ##   a waiting piece          right-click: takes it back
@@ -10,22 +11,28 @@ extends StationPanel
 
 const COLUMNS := 3
 
-var fire: Campfire:
-	get: return anchor as Campfire
+var fire: FuelFire:
+	get: return anchor as FuelFire
 var _drag_ok := false
 
 
 func _ready() -> void:
 	super()
 	add_to_group(&"fire_panel")
-	title = "BONFIRE"
-	body = Vector2(96, 100)
-	lift = 34.0
 	leave_distance = 96.0
 
 
+func open_at(at: Node2D) -> void:
+	var lamp := at as Lamp
+	title = lamp.title if lamp else "BONFIRE"
+	lift = 14.0 if lamp else 34.0
+	body = Vector2(96, 48 + ceili((at as FuelFire).fuel_slots / float(COLUMNS)) * (SLOT + GAP))
+	super(at)
+
+
 func slot_rect(i: int) -> Rect2:
-	return row_rect(i % COLUMNS, COLUMNS, 39.0 + (i / COLUMNS) * (SLOT + GAP))
+	var slots := fire.fuel_slots if fire else 6
+	return row_rect(i % COLUMNS, mini(slots, COLUMNS), 39.0 + (i / COLUMNS) * (SLOT + GAP))
 
 
 func choice_rect(i: int) -> Rect2:
@@ -33,11 +40,11 @@ func choice_rect(i: int) -> Rect2:
 
 
 func choice_item(i: int) -> ItemData:
-	return load(Campfire.CHARCOAL if i == 0 else Campfire.LOGS) as ItemData
+	return load(FuelFire.CHARCOAL if i == 0 else FuelFire.LOGS) as ItemData
 
 
 func slot_at(pos: Vector2) -> int:
-	for i in 6:
+	for i in (fire.fuel_slots if fire else 6):
 		if slot_rect(i).has_point(pos):
 			return i
 	return -1
@@ -88,7 +95,7 @@ func _clicked(at: Vector2, right: bool) -> void:
 func _can_drop_data(at: Vector2, data: Variant) -> bool:
 	_mouse = at
 	var stack := dragged_stack(data)
-	_drag_ok = stack != null and fire != null and Campfire.is_fuel(stack.item) and fire.room() > 0
+	_drag_ok = stack != null and fire != null and FuelFire.is_fuel(stack.item) and fire.room() > 0
 	return _drag_ok
 
 

@@ -6,4 +6,5 @@
 script = ExtResource("1_ii16d")
 id = &"barrel"
 pics = PackedStringArray("barrel")
-slots = 5
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

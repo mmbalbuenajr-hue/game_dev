@@ -69,6 +69,17 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## Something of a house (Home): a wall, a floor, furniture. Left click puts it down.
 @export var furnishing: Furnishing
 
+## Stands on a shelf (Furnishing.shelf): &"book" in a bookshelf, &"ware" on a dresser.
+@export var shelf: StringName = &""
+
+@export_group("Food")
+## Eaten with left click: what it gives back over a few seconds (0: not food to eat as it is).
+@export var eat_health: float = 0.0
+@export var eat_stamina: float = 0.0
+## The kind of food it is (&"fish"). In a recipe an item with `any_of` stands for every item of that group.
+@export var food_group: StringName = &""
+@export var any_of: StringName = &""
+
 @export_group("Fishing")
 ## A fishing rod (Kind TOOL): its cast, fight and rig (game/fishing/). Left click casts it.
 @export var fishing_rod: FishingRodData
@@ -136,6 +147,11 @@ func is_tool() -> bool:
 ## (which strikes too) is held up.
 func is_swung() -> bool:
 	return kind == Kind.TOOL and use_animation != &"" and not rests_raised()
+
+
+## Eaten with left click.
+func is_food() -> bool:
+	return eat_health > 0.0 or eat_stamina > 0.0
 
 
 func is_fishing_rod() -> bool:

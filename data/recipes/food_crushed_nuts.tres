@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_b835s"]
+[ext_resource type="Resource" path="res://data/items/nuts.tres" id="2_4upc7"]
+[ext_resource type="Resource" path="res://data/items/crushed_nuts.tres" id="3_pmn23"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_612up"]
+
+[resource]
+script = ExtResource("4_612up")
+id = &"food_crushed_nuts"
+result = ExtResource("3_pmn23")
+ingredients = Array[ExtResource("1_b835s")]([ExtResource("2_4upc7")])
+amounts = PackedInt32Array(2)
+station = &"kitchen"
+category = "1c"

@@ -8,7 +8,7 @@
 script = ExtResource("3_rgg18")
 id = &"home_nightstand"
 display_name = "Bedside Table"
-description = "With a candle."
+description = "With a candle to put out last."
 icon = ExtResource("2_71mha")
 max_stack = 999
 furnishing = ExtResource("1_gx4vs")

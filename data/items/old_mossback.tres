@@ -11,3 +11,4 @@ description = "The giant catfish of Duskmere, green with moss and older than the
 icon = ExtResource("1_bkfsa")
 kind = 4
 max_stack = 20
+food_group = &"fish"
