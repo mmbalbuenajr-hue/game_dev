@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/barley.tres" id="1_d1jkc"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_8hhfy"]
+[ext_resource type="Resource" path="res://data/items/barley_seeds.tres" id="3_a1qcs"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/barley_0.png" id="4_0r0cj"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/barley_1.png" id="5_6hpgu"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/barley_2.png" id="6_0lq40"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/barley_3.png" id="7_1w1gg"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/barley_4.png" id="8_jcj7y"]
+
+[resource]
+script = ExtResource("2_8hhfy")
+id = &"barley"
+display_name = "Barley"
+stages = Array[Texture2D]([ExtResource("4_0r0cj"), ExtResource("5_6hpgu"), ExtResource("6_0lq40"), ExtResource("7_1w1gg"), ExtResource("8_jcj7y")])
+stage_days = Array[int]([0, 1, 2, 3, 5])
+seasons = Array[StringName]([&"summer"])
+seed_item = ExtResource("3_a1qcs")
+harvest_item = ExtResource("1_d1jkc")
+harvest_count = 2

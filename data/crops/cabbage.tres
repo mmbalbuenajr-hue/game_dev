@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/cabbage.tres" id="1_f2275"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_u2wla"]
+[ext_resource type="Resource" path="res://data/items/cabbage_seeds.tres" id="3_kr8uq"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/cabbage_0.png" id="4_jykqk"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/cabbage_1.png" id="5_kmlw7"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/cabbage_2.png" id="6_ch3cg"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/cabbage_3.png" id="7_4gijm"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/cabbage_4.png" id="8_kt20c"]
+
+[resource]
+script = ExtResource("2_u2wla")
+id = &"cabbage"
+display_name = "Cabbage"
+stages = Array[Texture2D]([ExtResource("4_jykqk"), ExtResource("5_kmlw7"), ExtResource("6_ch3cg"), ExtResource("7_4gijm"), ExtResource("8_kt20c")])
+stage_days = Array[int]([0, 1, 2, 4, 5])
+seasons = Array[StringName]([&"spring", &"autumn"])
+seed_item = ExtResource("3_kr8uq")
+harvest_item = ExtResource("1_f2275")

@@ -209,6 +209,17 @@ func _shun(n: Node, seconds: float) -> void:
 	_avoid[n.get_instance_id()] = Time.get_ticks_msec() / 1000.0 + seconds
 
 
+## A blizzard keeps him by the fire.
+func _storm() -> bool:
+	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
+	return weather != null and weather.wind > 0.5
+
+
+func _season() -> StringName:
+	var seasons := Seasons.of(get_tree())
+	return seasons.season if seasons else &""
+
+
 func _night() -> bool:
 	return bool(get_node(^"/root/GameClock").call(&"is_night"))
 
@@ -232,7 +243,7 @@ func _think() -> void:
 	if (not want.is_empty() and coal == 0 and kiln.charcoal > 0) or (logs > 0 and kiln.logs <= kiln.log_capacity - 2):
 		_go(kiln, kiln.global_position, 30.0, Do.LOAD)
 		return
-	if not _night() and logs < LOGS_CARRIED - 4:
+	if not _night() and not _storm() and logs < LOGS_CARRIED - 4:
 		var tree := _find_tree()
 		if tree:
 			_go(tree, tree.global_position, 26.0, Do.CHOP, true)
@@ -242,6 +253,17 @@ func _think() -> void:
 		_go(fire, fire.global_position + Vector2(20, 6), 26.0, Do.REST)
 		return
 	_rest(fire)
+
+
+## In spring he sets a sapling by each stump: that tree is back sooner.
+func _replant(at: Vector2) -> void:
+	var regrowth := (get_tree().get_first_node_in_group(&"harvesting") as Harvesting).regrowth
+	var key := Vector2i(at.round())
+	get_tree().create_timer(2.6, false).timeout.connect(func() -> void:
+		if regrowth.trees.has(key) and int(regrowth.trees[key]["stage"]) == TreeRegrowth.Stage.STUMP:
+			regrowth.step(key, TreeRegrowth.Stage.SAPLING)
+			Coop.tell(&"grow", [key, TreeRegrowth.Stage.SAPLING])
+			SpeechBubble.say(knight, "ONE DOWN, ONE PLANTED", 36.0, 1.8))
 
 
 func _rest(fire: Node2D) -> void:
@@ -408,6 +430,8 @@ func _chop() -> void:
 		var got := (get_tree().get_first_node_in_group(&"harvesting") as Harvesting).townsman_hit(tree, knight.position)
 		if got > 0:
 			logs += got
+			if _season() == &"spring":
+				_replant(tree.global_position)
 			felled += 1
 			_wait = 1.9 # it comes down
 			doing = Do.THINK
@@ -536,6 +560,12 @@ func words() -> String:
 		return "THE WOOD'S NO PLACE AT NIGHT"
 	if doing == Do.CHOP or _then == Do.CHOP:
 		return "MIND YOUR HEAD!"
+	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
+	if weather and weather.current and weather.current.id == &"blizzard":
+		return "I'M NOT GOING OUT IN THAT"
+	var now := Seasons.now(get_tree())
+	if now and not now.wat_lines.is_empty() and randf() < 0.75:
+		return now.wat_lines[randi() % now.wat_lines.size()]
 	return "THE FIRES ARE FED, SIR"
 
 

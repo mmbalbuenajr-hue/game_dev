@@ -1,0 +1,57 @@
+# The four seasons
+
+Spring → Summer → Autumn → Winter, 14 days each; a day is 20 real minutes (16 segments of 75 s), a year 56 days
+(18 h 40 min). A new game starts on spring's first day. **F7** jumps to the next season (debug), **T** runs time 30×.
+
+## Only in the forest
+
+`Seasons` (`game/seasons/seasons.gd`, group `seasons`) is made by the forest's map script (`test_map.gd`) and stands
+nowhere else. Every system asks `Seasons.of(tree)` / `Seasons.now(tree)` (its `SeasonData`) and treats **null as "as
+usual"**. A dungeon's map simply doesn't make one: no snow, no seasonal monsters, no frost on crops. `GameClock` only
+keeps the time (season, day, how the day is split).
+
+## What a season is: `data/seasons/<id>.tres` (`SeasonData`, designer-editable)
+
+| | Spring | Summer | Autumn | Winter |
+|---|---|---|---|---|
+| Day / dusk / night (segments, mid-season) | 8 / 4 / 4 | 11 / 2 / 3 | 7 / 5 / 4 | 5 / 4 / 7 |
+| Weather | rain most days | clear, short thunderstorms | fog on 65% of mornings | snow, blizzards, no rain |
+| Monsters | more slimes, Mossback | spiders ×2, Venomweaver | wolves, boars, Autumn Rootling | Frost Slime, Winterfang, Frostbound Goblin |
+| To gather (F) | wild garlic, primrose | bilberries, sunwort | penny buns, mushrooms, nuts | rosehips, frostbloom |
+| Crops | carrot, cabbage, turnip; grow ×1.5 | carrot, barley | carrot, cabbage, turnip, leek | leek (hardy), slower |
+| Fish biting better | roach, perch, tench | koi, catfish, carp | eel, sturgeon, pike | ghostscale trout, bream |
+
+Weather chances are in each `WeatherType.season_weights` (order autumn, winter, spring, summer); what has weight 0 in
+the new season gives way when it comes. Critter shares are by `CritterData.kind`, fish by id, both 1 when missing.
+
+## Look
+
+- **Pictures**: `assets/art/seasons/<season>/<same file name>.png`, same size as the usual one, baked by
+  `tools/make_season_art.py`. `Seasons.dress(sprite)` puts the season's on; things placed later (stumps, young trees,
+  regrown grass) dress themselves. A new prop: add it to that script. No picture = it looks the same all year.
+- **Turning**: props change one by one over `turn_seconds` (90 game s), the ground (`ground.gdshader`) in patches, with
+  flowers, fallen leaves or snow drawn on it. A loaded game or a jump shows the season at once (`turned` = 1).
+- **Air**: petals, leaves (`Ambience.set_drift`); snow and blizzards in `Weather` (`snow`, `wind`). Minimap colours:
+  `Minimap.SEASON_LOOK`. The name of the new season: `SeasonCard`.
+- **Ice**: the seven ponds freeze from the banks (`Seasons.ice`, `frozen_at(at)`, `pond_water.gdshader`) and can be
+  walked on; Duskmere Lake never freezes (its banks stay solid through `LakeWall`, group `water_wall`). When the ice goes,
+  whoever stands on it is put on the bank. No fishing through it.
+- Footprints in snow are deep and blue; falling snow fills them.
+
+## Monsters
+
+New: Woodland Spider (venom), Wild Boar (charges), Goblin (packs of three). Seasonal kinds are listed only in their
+season and always leave their own material: Frost Slime → Frozen Gel, Winterfang → Frost Fang, Autumn Rootling → Amber
+Bark, Venomweaver → Toxic Silk, Mossback → Mossback Hide, Frostbound Goblin → Frostbound Leather. (Nothing is made of
+them yet: the armour recipes are still switched off.)
+`MonsterSpawner` keeps the season's numbers: `turn_over()` swaps kinds out of everyone's sight.
+`MonsterData.hit_chill` (slows him, `Player.chill_speed`) and `hit_poison` / `hit_poison_time` work unless he blocks.
+
+## Plants, crops, Wat
+
+`Forage` (group `forage`, saved): laid out from the day alone, so co-op players share them; afresh every 5 days.
+`CropData.seasons` / `hardy` / `seed_item`: sowing out of season is refused, the first winter morning withers what isn't
+hardy, a harvest gives seeds back, and cut tall grass sometimes holds a seed of the season (`TallGrass.seed_chance`).
+Wat has lines for each season, replants what he fells in spring, and stays by the fire in a blizzard.
+
+Data is made once by `tools/season_data_builder.gd` (existing files are kept).

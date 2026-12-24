@@ -545,8 +545,17 @@ func _add_node(p: Dictionary, part: String, at: Vector2, draw: Callable) -> void
 	var n := Node2D.new()
 	n.position = at
 	n.draw.connect(func() -> void: draw.call(n))
+	n.add_to_group(&"fort_picture")
 	_entities.add_child(n)
 	p["nodes"][part] = n
+
+
+## The fort's pictures for the season (snow on it in winter; Seasons).
+func set_art(sheet: Texture2D) -> void:
+	if sheet == null or sheet == _art:
+		return
+	_art = sheet
+	get_tree().call_group(&"fort_picture", &"queue_redraw")
 
 
 func _drop_nodes(p: Dictionary) -> void:

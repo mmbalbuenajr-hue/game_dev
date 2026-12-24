@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/barley.png" id="1_t7xem"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_u23jm"]
+
+[resource]
+script = ExtResource("2_u23jm")
+id = &"barley"
+display_name = "Barley"
+description = "For bread, porridge and ale."
+icon = ExtResource("1_t7xem")
+kind = 4
+max_stack = 99
+eat_health = 4.0
+eat_stamina = 8.0

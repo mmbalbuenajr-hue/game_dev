@@ -3,6 +3,7 @@
 
   rain_light.ogg   seamless 12 s loop: soft hiss of drizzle with sparse drops pattering
   rain_heavy.ogg   seamless 12 s loop: dense downpour, low roar, many drops
+  wind.ogg         seamless 12 s loop: a blizzard howling in long gusts
   thunder_N.ogg    thunder claps: a sharp crack and a long rolling rumble (1, 2), or a distant
                    rumble without a crack (3, 4)
 
@@ -77,6 +78,19 @@ def rain_heavy(seed: int) -> np.ndarray:
     return norm(loop((roar + low) * gust + pat), 0.62)
 
 
+def wind(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    n = int(13.5 * RATE)
+    t = np.linspace(0, 2 * np.pi, n)
+    gust = 0.55 + 0.3 * np.sin(t * 2) + 0.15 * np.sin(t * 5 + 1.0)
+    body = band(rng.standard_normal(n), 90, 700, 2)
+    out = body * gust
+    for lo, hi, k, amp in ((420, 500, 3, 1.5), (640, 720, 4, 1.1), (300, 350, 2, 1.4)):  # the whistle round the corners
+        out += band(rng.standard_normal(n), lo, hi, 2) * amp * np.clip(np.sin(t * k + lo), 0, 1) ** 2
+    out += band(rng.standard_normal(n), 2500, 7000) * 0.12 * gust
+    return norm(loop(out), 0.5)
+
+
 def thunder(seed: int, crack: bool) -> np.ndarray:
     rng = np.random.default_rng(seed)
     seconds = 6.5 if crack else 5.5
@@ -116,6 +130,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     write_ogg("rain_light", rain_light(5001))
     write_ogg("rain_heavy", rain_heavy(5002))
+    write_ogg("wind", wind(5003))
     for i, crack in enumerate([True, True, False, False]):
         write_ogg(f"thunder_{i + 1}", thunder(5100 + i, crack))
 

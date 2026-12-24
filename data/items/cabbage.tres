@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/cabbage.png" id="1_4feo6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_3h74g"]
+
+[resource]
+script = ExtResource("2_3h74g")
+id = &"cabbage"
+display_name = "Cabbage"
+description = "A heavy head of leaves."
+icon = ExtResource("1_4feo6")
+kind = 4
+max_stack = 99
+eat_health = 8.0
+eat_stamina = 5.0

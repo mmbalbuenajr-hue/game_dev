@@ -99,11 +99,12 @@ func _strike(target: Harvestable, used_tool: StringName, from: Vector2) -> bool:
 	var pos := target.global_position
 	var falls := target.falls
 	var prop := target.scene_file_path.get_file().get_basename()
+	var wild := target.has_meta(&"forage") # (Forage keeps those)
 	var picture := target.get_node_or_null(^"Sprite") as Sprite2D
 	var flip := picture != null and picture.flip_h
 	if not target.take_hit(used_tool, from):
 		return false
-	if not regrowth.broke(pos, prop, flip, falls):
+	if not wild and not regrowth.broke(pos, prop, flip, falls):
 		_broken.append(pos)
 	object_broken.emit(pos, falls)
 	return true

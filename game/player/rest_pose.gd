@@ -157,7 +157,7 @@ func sleep() -> void:
 ## The clock to the first light of the next day, and everything that goes on meanwhile.
 static func pass_night(tree: SceneTree) -> void:
 	var clock := tree.root.get_node(^"GameClock")
-	var left := 480.0 - float(clock.get(&"elapsed")) + 6.0
+	var left := float(clock.get(&"DAY_SECONDS")) - float(clock.get(&"elapsed")) + 6.0
 	for step in 12: # in pieces, so rain and puddles take their course
 		var s := left / 12.0
 		for group: StringName in [&"weather", &"puddles", &"charcoal_kiln"]:

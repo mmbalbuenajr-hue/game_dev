@@ -78,6 +78,12 @@ var loot: bool = true
 @onready var sprite: Node2D = $Sprite
 
 
+func _ready() -> void:
+	var seasons := Seasons.of(get_tree())
+	if seasons and seasons.is_node_ready(): # put there later (a stump, a young tree): in the season's colours
+		seasons.dress(sprite as Sprite2D)
+
+
 ## True if `used_tool` can break it: &"axe" / &"pickaxe" / &"hoe" / &"shovel" for tools,
 ## &"weapon" for a weapon swing, &"hand" for bare hands (F).
 func can_harvest_with(used_tool: StringName) -> bool:

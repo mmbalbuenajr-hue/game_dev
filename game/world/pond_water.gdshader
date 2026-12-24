@@ -21,6 +21,12 @@ uniform sampler2D depth_map : filter_linear, repeat_disable;
 uniform vec2 depth_origin = vec2(0.0); // world px of the map's top-left corner
 uniform vec2 depth_size = vec2(0.0); // world px the map covers (0: no depth map yet)
 
+// Winter (Seasons): how far the ponds are frozen (from the banks inward), snow on the muddy banks, and the
+// lake, which stays open (left, top, right, bottom in world px).
+uniform float ice = 0.0;
+uniform float snow = 0.0;
+uniform vec4 lake = vec4(0.0);
+
 varying vec2 world;
 
 void vertex() {
@@ -29,6 +35,13 @@ void vertex() {
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float blobs(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
 void fragment() {
@@ -71,5 +84,21 @@ void fragment() {
 	float twinkle = step(0.9985, h) * step(0.9, sin(t * 2.3 + h * 97.0));
 	col = mix(col, glint_color.rgb, twinkle * 0.75);
 
-	COLOR = vec4(mix(c.rgb, col, watery), c.a);
+	// ice: pale, with white cracks and blown snow by the banks
+	bool open = p.x >= lake.x && p.x < lake.z && p.y >= lake.y && p.y < lake.w;
+	if (ice > 0.0 && !open && v * 0.9 + blobs(p / 22.0) * 0.35 < ice * 1.45) {
+		vec3 sheet = mix(vec3(0.66, 0.76, 0.84), vec3(0.36, 0.50, 0.62), level * 1.1);
+		float shine = step(0.62, fract((p.x + p.y * 2.0) / 90.0 + blobs(p / 60.0) * 0.6)) * step(fract((p.x + p.y * 2.0) / 90.0), 0.92);
+		sheet += 0.035 * shine;
+		float a = blobs(p / vec2(31.0, 23.0) + 4.0);
+		float b = blobs(p / vec2(17.0, 27.0) + 31.0);
+		float crack = step(abs(a - 0.5), 0.012) + step(abs(b - 0.52), 0.008);
+		sheet = mix(sheet, vec3(0.86, 0.92, 0.96), clamp(crack, 0.0, 1.0) * 0.75);
+		float blown = step(0.62 + level * 0.5, blobs(p / vec2(26.0, 9.0) + 13.0));
+		sheet = mix(sheet, vec3(0.80, 0.87, 0.93), blown);
+		col = sheet;
+	}
+	vec3 bank = mix(vec3(0.29, 0.34, 0.42), vec3(0.56, 0.62, 0.71), clamp((lum - 0.08) * 3.6, 0.0, 1.0));
+	vec3 earth = mix(c.rgb, bank, step(blobs(p / 17.0) * 0.98 + 0.01, snow));
+	COLOR = vec4(mix(earth, col, watery), c.a);
 }

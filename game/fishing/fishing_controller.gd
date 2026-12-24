@@ -299,6 +299,9 @@ func check_cast(at: Vector2) -> String:
 		return "TOO CLOSE"
 	if waters == null or not waters.can_float(at):
 		return "NOT WATER"
+	var seasons := Seasons.of(get_tree())
+	if seasons and seasons.frozen_at(at):
+		return "FROZEN OVER"
 	if not player.in_boat() and waters.depth_at(at) == WaterAreaData.Depth.DEEP:
 		return "NEED A BOAT"
 	if not _clear_line(player.global_position + Vector2(0, -12), at):
@@ -318,7 +321,7 @@ func _clear_line(from: Vector2, to: Vector2) -> bool:
 		if hit.is_empty():
 			return true
 		var collider: Object = hit.get("collider")
-		if collider is TileMapLayer and (collider as Node).is_in_group(&"world_water"):
+		if collider is TileMapLayer and ((collider as Node).is_in_group(&"world_water") or (collider as Node).is_in_group(&"water_wall")):
 			exclude.append(hit.get("rid"))
 			continue
 		return false
@@ -405,7 +408,8 @@ func _choose_fish() -> FishData:
 	if bait_item == null:
 		for i in range(2, bonus.size()):
 			bonus[i] *= 0.5 # rare fish ignore a bare hook
-	return table.pick(_rng, bait_item.bait if bait_item else null, bonus, day_phase, debug_force_rarity)
+	var season := Seasons.now(get_tree())
+	return table.pick(_rng, bait_item.bait if bait_item else null, bonus, day_phase, debug_force_rarity, season.fish if season else {})
 
 
 # ------------------------------------------------------------------ bites

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amber_bark.png" id="1_p0eig"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8lcox"]
+
+[resource]
+script = ExtResource("2_8lcox")
+id = &"amber_bark"
+display_name = "Amber Bark"
+description = "Autumn rootling bark, glowing with old sap."
+icon = ExtResource("1_p0eig")
+max_stack = 9999

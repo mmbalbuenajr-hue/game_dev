@@ -241,11 +241,16 @@ func untill(cell: Vector2i) -> bool:
 
 
 func _new_plot() -> Dictionary:
-	return {"watered": false, "crop": null, "days": 0, "withered": false, "sprite": null}
+	return {"watered": false, "crop": null, "days": 0, "lead": 0.0, "withered": false, "sprite": null}
 
 
 func plant(cell: Vector2i, crop: CropData) -> bool:
 	if crop == null or not can_plant(cell):
+		return false
+	var now := Seasons.of(get_tree())
+	if now and not crop.grows_in(now.season):
+		if _player:
+			SpeechBubble.say(_player, "NOT IN " + String(now.season).to_upper(), 36.0, 1.6)
 		return false
 	plots[cell]["crop"] = crop
 	plots[cell]["days"] = 0
@@ -274,6 +279,8 @@ func harvest(cell: Vector2i) -> ItemData:
 		_player.inventory.add(crop.harvest_item, crop.harvest_count)
 	plots[cell]["crop"] = null
 	plots[cell]["days"] = 0
+	if _player and crop.seed_item:
+		_player.inventory.add(crop.seed_item, 2 if randf() < crop.seed_chance else 1)
 	_refresh_crop(cell)
 	_puff(cell, Color("7f6e48"))
 	plot_changed.emit(cell)
@@ -284,10 +291,18 @@ func harvest(cell: Vector2i) -> ItemData:
 func _on_day_passed(_day: int) -> void:
 	if Coop.guest():
 		return # the host's crops grow; each plot is told
+	var now := Seasons.of(get_tree())
 	for cell: Vector2i in plots:
 		var plot: Dictionary = plots[cell]
-		if plot["crop"] and plot["watered"]:
-			plot["days"] += 1
+		var crop := plot["crop"] as CropData
+		if crop and now and now.season == &"winter" and not crop.hardy: # the frost takes it
+			plot["crop"] = null
+			plot["withered"] = true
+			_refresh_crop(cell)
+		elif crop and plot["watered"] and (now == null or crop.grows_in(now.season)):
+			plot["lead"] = float(plot.get("lead", 0.0)) + (now.data.growth if now else 1.0)
+			plot["days"] += int(plot["lead"])
+			plot["lead"] = fmod(plot["lead"], 1.0)
 			_refresh_crop(cell)
 		plot["watered"] = false
 		_refresh_soil(cell)
@@ -468,7 +483,7 @@ func plot_state(cell: Vector2i) -> Dictionary:
 		return {}
 	var p: Dictionary = plots[cell]
 	var crop := p["crop"] as CropData
-	return {"watered": p["watered"], "crop": crop.resource_path if crop else "", "days": p["days"], "withered": p["withered"]}
+	return {"watered": p["watered"], "crop": crop.resource_path if crop else "", "days": p["days"], "lead": p.get("lead", 0.0), "withered": p["withered"]}
 
 
 ## Makes a plot as another player left it (co-op).
@@ -487,6 +502,7 @@ func set_plot(cell: Vector2i, saved: Dictionary) -> void:
 	plots[cell]["watered"] = bool(saved["watered"])
 	plots[cell]["crop"] = SaveGame.resource(String(saved["crop"])) as CropData
 	plots[cell]["days"] = int(saved["days"])
+	plots[cell]["lead"] = float(saved.get("lead", 0.0))
 	plots[cell]["withered"] = bool(saved["withered"])
 	_refresh_soil(cell)
 	_refresh_crop(cell)
@@ -507,6 +523,7 @@ func load_state(state: Dictionary) -> void:
 		plots[cell]["watered"] = bool(saved["watered"])
 		plots[cell]["crop"] = SaveGame.resource(String(saved["crop"])) as CropData
 		plots[cell]["days"] = int(saved["days"])
+		plots[cell]["lead"] = float(saved.get("lead", 0.0))
 		plots[cell]["withered"] = bool(saved["withered"])
 	for grass: Node in get_tree().get_nodes_in_group(&"ground_cover"):
 		if grass is Node2D and plots.has(cell_at((grass as Node2D).global_position)):

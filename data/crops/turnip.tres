@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/turnip.tres" id="1_k3lyp"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_jo84f"]
+[ext_resource type="Resource" path="res://data/items/turnip_seeds.tres" id="3_ky70t"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/turnip_0.png" id="4_y1uj6"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/turnip_1.png" id="5_yv5cv"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/turnip_2.png" id="6_rmn1x"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/turnip_3.png" id="7_ubnn0"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/turnip_4.png" id="8_c0hh0"]
+
+[resource]
+script = ExtResource("2_jo84f")
+id = &"turnip"
+display_name = "Turnip"
+stages = Array[Texture2D]([ExtResource("4_y1uj6"), ExtResource("5_yv5cv"), ExtResource("6_rmn1x"), ExtResource("7_ubnn0"), ExtResource("8_c0hh0")])
+seasons = Array[StringName]([&"spring", &"autumn"])
+seed_item = ExtResource("3_ky70t")
+harvest_item = ExtResource("1_k3lyp")

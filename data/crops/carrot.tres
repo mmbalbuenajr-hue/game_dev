@@ -2,6 +2,7 @@
 
 [ext_resource type="Resource" path="res://data/items/carrot.tres" id="1_2d1nk"]
 [ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_jxtkd"]
+[ext_resource type="Resource" path="res://data/items/carrot_seeds.tres" id="3_jxtkd"]
 [ext_resource type="Texture2D" path="res://assets/art/farming/carrot_0.png" id="3_tm0xg"]
 [ext_resource type="Texture2D" path="res://assets/art/farming/carrot_1.png" id="4_jix7m"]
 [ext_resource type="Texture2D" path="res://assets/art/farming/carrot_2.png" id="5_uun0r"]
@@ -13,4 +14,6 @@ script = ExtResource("2_jxtkd")
 id = &"carrot"
 display_name = "Carrot"
 stages = Array[Texture2D]([ExtResource("3_tm0xg"), ExtResource("4_jix7m"), ExtResource("5_uun0r"), ExtResource("6_gg1lb"), ExtResource("7_scod7")])
+seasons = Array[StringName]([&"spring", &"summer", &"autumn"])
+seed_item = ExtResource("3_jxtkd")
 harvest_item = ExtResource("1_2d1nk")

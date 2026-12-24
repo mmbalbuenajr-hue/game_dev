@@ -29,6 +29,9 @@ var _mat: ShaderMaterial
 var _check_left: float = 0.0
 
 
+var _seasons: Seasons
+
+
 func _ready() -> void:
 	add_to_group(&"water_reflections")
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -187,16 +190,30 @@ func _sync(copy: Sprite2D, s: CanvasItem, base: float, shift: Vector2 = Vector2.
 func _process(delta: float) -> void:
 	if _water == null:
 		return
+	_seasons = Seasons.of(get_tree())
 	var view := _view_rect()
 	for b: Vector2i in _blocks:
 		var holder := _blocks[b] as Sprite2D
 		var r := Rect2(holder.global_position, Vector2(BLOCK, BLOCK))
 		holder.visible = r.intersects(view.grow(view_margin - 200.0))
+		var frozen := 0.0 if _seasons == null or _near_lake(r) else _seasons.ice
+		holder.self_modulate.a = 1.0
+		for c in holder.get_children():
+			(c as CanvasItem).modulate.a = 1.0 - 0.72 * frozen
 	_check_left -= delta
 	if _check_left <= 0.0:
 		_check_left = 0.5
 		_check_static()
 	_update_movers(view)
+
+
+## The lake doesn't freeze: its blocks keep their reflections.
+func _near_lake(r: Rect2) -> bool:
+	for p in get_tree().get_nodes_in_group(&"pond"):
+		if p.name == &"Lake":
+			var half := Vector2(float(p.get_meta(&"rx", 200.0)), float(p.get_meta(&"ry", 160.0))) * 1.15
+			return r.intersects(Rect2((p as Node2D).global_position - half, half * 2.0))
+	return false
 
 
 func _view_rect() -> Rect2:

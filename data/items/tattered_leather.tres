@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/tattered_leather.png" id="1_xl83h"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_w022q"]
+
+[resource]
+script = ExtResource("2_w022q")
+id = &"tattered_leather"
+display_name = "Tattered Leather"
+description = "Patches from a goblin's coat. Smells of it, too."
+icon = ExtResource("1_xl83h")
+max_stack = 9999

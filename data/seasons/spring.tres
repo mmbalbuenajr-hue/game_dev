@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_d4gst"]
+[ext_resource type="Resource" path="res://data/items/wild_garlic.tres" id="2_jqohy"]
+[ext_resource type="Resource" path="res://data/items/primrose.tres" id="3_ycm77"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/hud/season_spring.png" id="4_87lrc"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_pkt6x"]
+[ext_resource type="Resource" path="res://data/monsters/slime.tres" id="6_bw42u"]
+[ext_resource type="Resource" path="res://data/monsters/wolf.tres" id="7_8ehpc"]
+[ext_resource type="Resource" path="res://data/monsters/rootling.tres" id="8_qutc2"]
+[ext_resource type="Resource" path="res://data/monsters/spider.tres" id="9_xteht"]
+[ext_resource type="Resource" path="res://data/monsters/boar.tres" id="10_a1uyg"]
+[ext_resource type="Resource" path="res://data/monsters/mossback.tres" id="11_reucc"]
+[ext_resource type="Resource" path="res://data/monsters/goblin.tres" id="12_d2335"]
+[ext_resource type="Script" path="res://game/seasons/season_data.gd" id="13_48kdg"]
+[ext_resource type="Resource" path="res://data/items/carrot_seeds.tres" id="14_hji01"]
+[ext_resource type="Resource" path="res://data/items/cabbage_seeds.tres" id="15_k6jbj"]
+[ext_resource type="Resource" path="res://data/items/turnip_seeds.tres" id="16_km4sy"]
+
+[resource]
+script = ExtResource("13_48kdg")
+id = &"spring"
+display_name = "Spring"
+omen = "Rain, blossom, and things waking up"
+mark = ExtResource("4_87lrc")
+color = Color(0.49803922, 0.6392157, 0.3529412, 1)
+monsters = Array[ExtResource("5_pkt6x")]([ExtResource("6_bw42u"), ExtResource("7_8ehpc"), ExtResource("8_qutc2"), ExtResource("9_xteht"), ExtResource("10_a1uyg"), ExtResource("11_reucc"), ExtResource("12_d2335")])
+monster_counts = PackedInt32Array(50, 14, 22, 12, 8, 5, 12)
+monster_packs = PackedInt32Array(2, 3, 1, 1, 1, 1, 3)
+critters = {
+&"butterfly": 1.4,
+&"dragonfly": 0.7,
+&"firefly": 0.6,
+&"frog": 1.6,
+&"rabbit": 1.7,
+&"squirrel": 1.5,
+&"worm": 1.5
+}
+fish = {
+"barbed_catfish": 0.6,
+"bog_pike": 0.8,
+"lantern_koi": 1.2,
+"reed_perch": 1.4,
+"silver_roach": 1.8,
+"spotted_tench": 1.5
+}
+forage = Array[ExtResource("1_d4gst")]([ExtResource("2_jqohy"), ExtResource("3_ycm77")])
+forage_counts = PackedInt32Array(90, 110)
+growth = 1.5
+wild_seeds = Array[ExtResource("1_d4gst")]([ExtResource("14_hji01"), ExtResource("15_k6jbj"), ExtResource("16_km4sy")])
+morning_fog = 0.1
+drift = 26
+drift_colors = PackedColorArray(0.9137255, 0.6627451, 0.7411765, 1, 0.9529412, 0.827451, 0.85882354, 1, 0.8509804, 0.5411765, 0.6431373, 1, 0.9647059, 0.9254902, 0.9019608, 1)
+wat_lines = PackedStringArray("ONE DOWN, ONE PLANTED", "THE SAP\'S RISING", "MIND THE SLIMES, THEY LIKE THE WET", "GOOD WEATHER FOR TURNIPS", "BOARS WITH MOSS ON. I\'VE SEEN THEM")

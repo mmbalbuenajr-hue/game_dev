@@ -1,7 +1,7 @@
 class_name FuelFire
 extends Node2D
 ## A fire that burns fuel: the bonfire (Campfire) and every hearth, torch, candle and lantern (Lamp).
-## It has `fuel_slots` slots for any item with `burn_seconds` > 0 (charcoal 480 game s, logs 240). The first
+## It has `fuel_slots` slots for any item with `burn_seconds` > 0 (charcoal 1200 game s, logs 600). The first
 ## burns, the next one catches from it, and with none left the fire goes out until someone feeds it. Small
 ## flames make a piece last: it burns `thrift` times as long. On game time (T speeds it up). FirePanel is
 ## where fuel goes in and out; the woodcutter (Woodcutter) feeds every fire in town by himself.

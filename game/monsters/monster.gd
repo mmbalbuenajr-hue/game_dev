@@ -713,6 +713,11 @@ func _play(anim: StringName, restart: bool = false) -> void:
 		flip = true
 	var full := StringName("%s_%s" % [anim, f])
 	var anim_name := full if frames.has_animation(full) else anim
+	if not frames.has_animation(anim_name): # drawn from one side only (some deaths)
+		for side: String in ["east", "south"]:
+			if frames.has_animation("%s_%s" % [anim, side]):
+				anim_name = StringName("%s_%s" % [anim, side])
+				break
 	if not frames.has_animation(anim_name):
 		return
 	_sprite.flip_h = flip

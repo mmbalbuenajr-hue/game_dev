@@ -44,6 +44,10 @@ const DIRT_CORNERS := Puddles.DIRT_CORNERS
 @export var dry_life: float = 30.0 ## game s a print lasts on dry ground
 @export var wet_life: float = 200.0 ## on soaked ground (no rain)
 @export var rain_wash: float = 14.0 ## game s heavy rain (rain 1) takes to wash a print away
+@export_group("Snow")
+@export var snow_color: Color = Color(0.17, 0.23, 0.35) ## the shadow in a print in snow
+@export var snow_life: float = 260.0
+@export var snow_wash: float = 45.0 ## game s a blizzard (snow 1) takes to fill a print
 @export var redraw_interval: float = 0.25
 
 ## Each print: [Vector2 at, int heading, int foot, float strength, float surface]
@@ -94,19 +98,27 @@ func rain() -> float:
 	return clampf(float(_weather.get(&"rain")), 0.0, 1.0) if _weather else 0.0
 
 
+## How much snow lies (0..1, Seasons).
+func snow() -> float:
+	var seasons := Seasons.of(get_tree())
+	return seasons.snow() if seasons else 0.0
+
+
 ## How long a print lasts now (game s), counting the rain washing it away.
 func life_now() -> float:
 	var wear := 1.0 / lerpf(dry_life, wet_life, softness()) + rain() / maxf(rain_wash, 0.01)
+	if snow() > 0.5:
+		wear = 1.0 / snow_life + (float(_weather.get(&"snow")) if _weather else 0.0) / maxf(snow_wash, 0.01)
 	return 1.0 / wear
 
 
 ## How a print shows on the soil now: pale and dusty when dry, dark mud when wet.
 func look() -> float:
-	return lerpf(dry_look, 1.0, softness())
+	return lerpf(lerpf(dry_look, 1.0, softness()), 0.85, snow())
 
 
 func print_color() -> Color:
-	return dust_color.lerp(mud_color, softness())
+	return dust_color.lerp(mud_color, softness()).lerp(snow_color, snow())
 
 
 ## How much of a print the ground there takes: 0 where none is made (water, a puddle, tall grass).
@@ -126,6 +138,8 @@ func surface_at(at: Vector2) -> float:
 	var dirt := int(DIRT_CORNERS.get(_ground.get_cell_atlas_coords(_ground.local_to_map(_ground.to_local(at))), 0))
 	if dirt >= 4:
 		return 1.0
+	if snow() > 0.5:
+		return 1.0
 	return mixed_ground if dirt >= 2 else grass_ground
 
 
@@ -136,7 +150,7 @@ func stamp(at: Vector2, heading: int, foot: int) -> bool:
 	var surface := surface_at(at)
 	if surface <= 0.0:
 		return false
-	var strength := lerpf(dry_strength, 1.0, softness())
+	var strength := lerpf(lerpf(dry_strength, 1.0, softness()), 1.0, snow())
 	if _puddles and _puddles.wetness > 0.0 and _puddles.mud_near(at, 4.0) != Vector2.INF:
 		strength = 1.0 # rain-soaked mud: a full, deep print
 		surface = 1.0

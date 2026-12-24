@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wild_garlic.png" id="1_o1o76"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_3hhkd"]
+
+[resource]
+script = ExtResource("2_3hhkd")
+id = &"wild_garlic"
+display_name = "Wild Garlic"
+description = "Sharp and green, from the spring woods."
+icon = ExtResource("1_o1o76")
+kind = 4
+max_stack = 99
+eat_health = 4.0
+eat_stamina = 6.0

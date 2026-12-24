@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeatherType" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/weather/icon_snow.png" id="1_jxhka"]
+[ext_resource type="Script" path="res://game/weather/weather_type.gd" id="2_pt6u5"]
+
+[resource]
+script = ExtResource("2_pt6u5")
+id = &"snow"
+display_name = "Snow"
+icon = ExtResource("1_jxhka")
+snow = 0.45
+clouds = 0.35
+dim = 0.14
+season_weights = PackedFloat32Array(0, 5.5, 0, 0)

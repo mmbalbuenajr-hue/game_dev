@@ -114,7 +114,8 @@ func flush(at: Vector2, ahead: Vector2) -> int:
 		if s and s.kind == kind:
 			data = s
 			break
-	if data == null:
+	var now := Seasons.now(get_tree())
+	if data == null or (now and now.critter_share(kind) <= 0.0):
 		return 0
 	var n := _rng.randi_range(3, 5) if kind == &"butterfly" else (1 if _rng.randf() < 0.7 else 2)
 	for i in n:
@@ -130,6 +131,9 @@ func _crow_visit() -> void:
 	for s in species:
 		if s and s.kind == &"crow":
 			crow = s
+	var now := Seasons.now(get_tree())
+	if now and now.critter_share(&"worm") <= 0.0:
+		return
 	if crow == null or not is_out(crow) or _rng.randf() > crow_visit_chance:
 		return
 	var spot := Vector2.INF
@@ -162,7 +166,9 @@ func top_up() -> void:
 	for data in species:
 		if data == null or not is_out(data):
 			continue
-		var missing := data.max_near - int(counts.get(data, 0))
+		var now := Seasons.now(get_tree())
+		var most := roundi(data.max_near * (now.critter_share(data.kind) if now else 1.0))
+		var missing := most - int(counts.get(data, 0))
 		if missing <= 0:
 			continue
 		var at := find_home(data)
@@ -208,6 +214,9 @@ func find_home(data: CritterData) -> Vector2:
 			continue
 		if outside and view.has_point(at):
 			continue
+		var seasons := Seasons.of(get_tree())
+		if data.habitat in [&"water", &"pond"] and seasons and seasons.ice > 0.4 and (seasons.frozen_at(at) or data.habitat == &"pond"):
+			continue # under the ice
 		if data.kind == &"fish" and not (is_water(at) and is_water(at + Vector2(6, 0)) and is_water(at - Vector2(6, 0))):
 			continue
 		if data.habitat in [&"plant", &"open", &"wet"] and data.kind != &"firefly" and data.kind != &"butterfly" and not is_free(at):
@@ -222,6 +231,9 @@ func spawn(data: CritterData, at: Vector2) -> Critter:
 	c.name = String(data.id).capitalize().replace(" ", "")
 	c.set(&"data", data)
 	c.position = at
+	var seasons := Seasons.of(get_tree())
+	if seasons and data.kind == &"rabbit" and seasons.season == &"winter":
+		c.set(&"coat", Color(2.0, 2.1, 2.3)) # its white winter coat
 	# fireflies glow on the unshaded night layer so the night tint doesn't dim them
 	var parent: Node = _night_layer if data.glow and _night_layer else _entities
 	if data.kind == &"fish" and _pond_life:

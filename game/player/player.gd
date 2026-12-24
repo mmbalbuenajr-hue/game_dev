@@ -141,6 +141,8 @@ const FACINGS: Array[StringName] = [
 @export var stamina_per_endurance: float = 5.0
 ## After a hit he can't be hurt again for this long (seconds), and is pushed back this hard.
 @export var invulnerable_time: float = 0.7
+## Walking speed while chilled by a frost monster (1 = as usual).
+@export var chill_speed: float = 0.6
 @export var hit_knockback: float = 160.0
 ## When his shield breaks he is thrown back this many times as hard, and while he kneels hits hurt this
 ## many times as much.
@@ -167,6 +169,9 @@ var _base_max_stamina: float = 100.0
 var _health_regen: float = 0.0
 var _stamina_regen_bonus: float = 0.0
 var _invulnerable: float = 0.0
+var _chill: float = 0.0 # s of cold left in his limbs
+var _poison: float = 0.0 # s of venom left
+var _poison_rate: float = 0.0
 var _knock: Vector2 = Vector2.ZERO
 var _flash: float = 0.0
 var _knocked_out: float = 0.0
@@ -1198,9 +1203,46 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	_knock = (global_position - from).normalized() * hit_knockback
 	hurt.emit(dealt)
 	take_damage(dealt)
+	if attacker is Monster:
+		_suffer((attacker as Monster).data)
 	if _knocked_out <= 0.0 and _guard_broken <= 0.0: # (on his knee he just takes it)
 		_react()
 	return dealt
+
+
+## What a blow leaves behind: the cold in his limbs, or venom.
+func _suffer(from: MonsterData) -> void:
+	if _knocked_out > 0.0 or from == null:
+		return
+	_chill = maxf(_chill, from.hit_chill)
+	if from.hit_poison > 0.0:
+		_poison = maxf(_poison, from.hit_poison_time)
+		_poison_rate = from.hit_poison
+
+
+func is_chilled() -> bool:
+	return _chill > 0.0
+
+
+func is_poisoned() -> bool:
+	return _poison > 0.0
+
+
+func _wear_off(delta: float) -> void:
+	_chill = maxf(_chill - delta, 0.0)
+	if _poison > 0.0:
+		var before := ceili(_poison)
+		_poison = maxf(_poison - delta, 0.0)
+		if ceili(_poison) < before and health > 1.0: # once a second; it never takes his last breath
+			health = maxf(health - _poison_rate, 1.0)
+			vitals_changed.emit()
+
+
+## His colour while cold or venom is in him.
+func _ail_color() -> Color:
+	if _poison > 0.0:
+		return Color(0.80, 1.05, 0.62)
+	return Color(0.70, 0.86, 1.18) if _chill > 0.0 else Color.WHITE
 
 
 ## Share of a monster's hit his armor blocks (Defense, capped).
@@ -1234,6 +1276,8 @@ func is_knocked_out() -> bool:
 
 func _knock_out() -> void:
 	_knocked_out = knockout_time
+	_chill = 0.0
+	_poison = 0.0
 	_kneel = 0
 	_guard_broken = 0.0
 	_using = null
@@ -1548,13 +1592,14 @@ func _physics_process(delta: float) -> void:
 			_wake_at_camp()
 		return
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
+	_wear_off(delta)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 5.0, 0.0)
 		modulate = Color.WHITE.lerp(Color(2.0, 0.7, 0.7), _flash) # the whole figure: body, clothes, held items
 	elif _invulnerable > 0.0:
 		modulate = Color(1, 1, 1, 0.55 if int(_invulnerable * 12.0) % 2 == 0 else 1.0) # blink while protected
-	elif modulate != Color.WHITE:
-		modulate = Color.WHITE
+	elif modulate != _ail_color():
+		modulate = _ail_color()
 	if not _using and not _attack and not _blocking and not _sprinting and not is_dashing() and stamina < max_stamina:
 		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus) * delta, max_stamina)
 		vitals_changed.emit()
@@ -2172,6 +2217,10 @@ func _on_frame_changed() -> void:
 
 ## How fast the ground here lets him walk: tall grass (group tall_grass) slows him; 1 elsewhere.
 func _ground_speed_scale() -> float:
+	return _footing() * (chill_speed if _chill > 0.0 else 1.0)
+
+
+func _footing() -> float:
 	if on_boards:
 		return 1.0
 	if _grass == null or not is_instance_valid(_grass):

@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 5
+const PROTOCOL := 6
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -703,10 +703,10 @@ func _send_monsters() -> void:
 			continue
 		var out := StreamPeerBuffer.new()
 		for id: int in _monsters.keys():
-			var m := _monsters[id] as Monster
-			if not is_instance_valid(m):
+			if not is_instance_valid(_monsters[id]): # it left with its season
 				_monsters.erase(id)
 				continue
+			var m := _monsters[id] as Monster
 			var kind := _kind_index(m.data)
 			if kind < 0 or m.state == Monster.State.DEAD or m.global_position.distance_to(b.knight.global_position) > MONSTER_REACH:
 				continue
@@ -915,7 +915,7 @@ func _time(day: int, elapsed: float, wetness: float) -> void:
 	if not _in_world:
 		return
 	var clock := get_node(^"/root/GameClock")
-	var ahead := (day - int(clock.get(&"day"))) * 480.0 + elapsed - float(clock.get(&"elapsed"))
+	var ahead := (day - int(clock.get(&"day"))) * float(clock.get(&"DAY_SECONDS")) + elapsed - float(clock.get(&"elapsed"))
 	clock.set(&"paused", ahead < -0.3)
 	if ahead > 0.3:
 		clock.call(&"advance", ahead)

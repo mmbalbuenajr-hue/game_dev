@@ -82,6 +82,12 @@ extends Resource
 ## Lunges toward the player when it attacks (pixels per second, 0 = stays put).
 @export var lunge_speed: float = 0.0
 
+## What its blow leaves on him unless he blocks it: seconds he is chilled (slower), and poison (health a second,
+## for so many seconds).
+@export var hit_chill: float = 0.0
+@export var hit_poison: float = 0.0
+@export var hit_poison_time: float = 0.0
+
 @export_group("Drops")
 ## Each entry is rolled on death: drop_chances[i] (0..1) for drop_items[i], drop_min[i]..drop_max[i] of it.
 @export var drop_items: Array[ItemData] = []

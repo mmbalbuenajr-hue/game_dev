@@ -201,19 +201,19 @@ func _run() -> void:
 	var season_label := main.get_node(hud + "Info/Season") as Label
 	var day_label := main.get_node(hud + "Dial/DayNumber") as Label
 	var dial := main.get_node(hud + "Dial") as TextureRect
-	_check(is_equal_approx(clock.DAY_SECONDS, 480.0) and clock.SEGMENTS == 16, "a day is 16 segments of 30 s (8 min)")
-	_check(clock.season == &"autumn" and clock.day == 1, "the game starts on day 1 of autumn")
+	_check(is_equal_approx(clock.DAY_SECONDS, 1200.0) and clock.SEGMENTS == 16, "a day is 16 segments of 75 s (20 min)")
+	_check(clock.season == &"spring" and clock.day == 1, "the game starts on day 1 of spring")
 	var seg_sum: int = clock.segments.x + clock.segments.y + clock.segments.z
 	_check(seg_sum == 16, "today's day/dusk/night segments add up to 16 (got %d)" % seg_sum)
-	var mid_autumn: Vector3i = clock.segments_for(&"autumn", 10)
-	var mid_winter: Vector3i = clock.segments_for(&"winter", 8)
-	_check(mid_autumn == Vector3i(8, 6, 2), "mid-autumn is 8 day / 6 dusk / 2 night (got %s)" % mid_autumn)
-	_check(mid_winter == Vector3i(5, 5, 6), "mid-winter is 5 day / 5 dusk / 6 night (got %s)" % mid_winter)
+	var mid_summer: Vector3i = clock.segments_for(&"summer", 7)
+	var mid_winter: Vector3i = clock.segments_for(&"winter", 7)
+	_check(mid_summer == Vector3i(11, 2, 3), "mid-summer is 11 day / 2 dusk / 3 night (got %s)" % mid_summer)
+	_check(mid_winter == Vector3i(5, 4, 7), "mid-winter is 5 day / 4 dusk / 7 night (got %s)" % mid_winter)
 	clock.set_phase(&"day", 60.0)
 	await process_frame
 	await process_frame
-	_check(phase_label.text == "DAY" and season_label.text == "AUTUMN" and day_label.text == "1",
-		"HUD shows day 1, autumn, day phase (got %s / %s / %s)" % [day_label.text, season_label.text, phase_label.text])
+	_check(phase_label.text == "DAY" and season_label.text == "SPRING 1" and day_label.text == "1",
+		"HUD shows day 1, spring, day phase (got %s / %s / %s)" % [day_label.text, season_label.text, phase_label.text])
 	_check(dial.texture != null and dial.texture.get_width() == 39, "HUD dial is drawn")
 	var music := main.get_node("Music")
 	var day_track := music.get_node("Day") as AudioStreamPlayer
@@ -250,11 +250,12 @@ func _run() -> void:
 	_check(clock.day == day_before + 1 and clock.phase() == &"day", "the night ends in a new day")
 	await process_frame
 	_check(day_label.text == str(day_before + 1), "HUD day number follows (got %s)" % day_label.text)
-	var to_winter: int = 21 - clock.day
+	var to_winter: int = 43 - clock.day
 	clock.advance(to_winter * clock.DAY_SECONDS)
-	_check(clock.season == &"winter" and clock.day_in_season == 1, "day 21 is the first day of winter (got %s, %d)" % [clock.season, clock.day_in_season])
+	_check(clock.season == &"winter" and clock.day_in_season == 1, "day 43 is the first day of winter (got %s, %d)" % [clock.season, clock.day_in_season])
 	await process_frame
-	_check(season_label.text == "WINTER", "HUD shows the season (got %s)" % season_label.text)
+	_check(season_label.text == "WINTER 1", "HUD shows the season (got %s)" % season_label.text)
+	await _season_checks()
 
 
 	# Equipment, hotbar and skeleton.
@@ -585,7 +586,7 @@ func _run() -> void:
 	var kinds: Array[String] = []
 	for t: WeatherType in weather.types:
 		kinds.append(t.display_name)
-	_check(kinds == ["Clear", "Overcast", "Light Rain", "Heavy Rain", "Thunderstorm", "Fog"], "six kinds of weather (%s)" % str(kinds))
+	_check(kinds.slice(0, 6) == ["Clear", "Overcast", "Light Rain", "Heavy Rain", "Thunderstorm", "Fog"] and kinds.size() == 8, "eight kinds of weather (%s)" % str(kinds))
 	_check(weather.current != null and weather.upcoming != null and weather.upcoming != weather.current and weather.time_left > 0.0,
 		"there is a current weather and a different one forecast")
 	var info := "TopLeft/Clock/Row/Info/"
@@ -1287,6 +1288,11 @@ func _run() -> void:
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
 	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 9 and craft_panel._tab_recipes().size() == 4,
 		"the armour recipes are switched off for now: only the fort and the house (%s)" % str(craft_panel.categories()))
+	for id: String in ["cabbage_seeds", "turnip_seeds", "frostbloom"]: # room in the bag
+		var extra := load("res://data/items/%s.tres" % id) as ItemData
+		for i in 40:
+			if player.inventory.get_stack(i).item == extra:
+				player.inventory.remove(i, 99)
 	for r: Recipe in craft_panel.recipes:
 		r.enabled = true # the crafting itself still works: test it with the recipes switched on
 	_check(craft_panel.categories().slice(0, 4) == ["Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "three sets to craft (%s)" % str(craft_panel.categories()))
@@ -1361,6 +1367,167 @@ func _run() -> void:
 
 ## Hit areas that fit the drawn monsters, attacks that can't freeze, room between him and them, bites
 ## that only land in front, and clean deaths.
+func _solid(at: Vector2) -> bool:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = at
+	query.collision_mask = 1
+	return not root.world_2d.direct_space_state.intersect_point(query, 1).is_empty()
+
+
+## The four seasons (docs/seasons.md). Comes in on winter's first day, leaves in summer.
+func _season_checks() -> void:
+	var clock := root.get_node("GameClock")
+	var player := get_first_node_in_group(&"player") as Player
+	var seasons := Seasons.of(self)
+	var waters := get_first_node_in_group(&"fishing_waters") as FishingWaters
+	var weather := get_first_node_in_group(&"weather") as Weather
+	var farm := get_first_node_in_group(&"farm_land") as FarmLand
+	var prints := get_first_node_in_group(&"footprints") as Footprints
+	_check(seasons != null and seasons.get_parent().name == &"TestMap", "the seasons belong to the forest's map (a dungeon has none)")
+	var year := 0
+	for d: int in clock.SEASON_DAYS.values():
+		year += d
+	_check(year == 56 and is_equal_approx(year * clock.DAY_SECONDS / 3600.0, 18.0 + 2.0 / 3.0), "a year is 56 days: 18 h 40 min")
+	await process_frame
+	seasons.turned = 0.999
+	await process_frame
+	await process_frame
+	await physics_frame
+	await physics_frame
+	_check(seasons.season == &"winter" and seasons.data.id == &"winter" and seasons.turned >= 1.0, "it is winter in the forest")
+	var dressed := 0
+	var trees := 0
+	for n in _world_objects(player.get_parent()):
+		var h := n as Harvestable
+		if h and h.falls and h.sprite is Sprite2D:
+			trees += 1
+			if (h.sprite as Sprite2D).texture.resource_path.contains("seasons/winter"):
+				dressed += 1
+	_check(trees > 100 and dressed == trees, "every tree wears snow (%d of %d)" % [dressed, trees])
+	var lake := waters.body_by_name("DUSKMERE LAKE")
+	var pond := (lake + 1) % waters.body_count()
+	var on_pond := waters.water_spot(pond)
+	var on_lake := waters.water_spot(lake, WaterAreaData.Depth.DEEP)
+	_check(seasons.frozen_at(on_pond) and not _solid(on_pond), "the ponds are frozen and carry him")
+	_check(not seasons.frozen_at(on_lake) and _solid(on_lake), "the lake is open water still")
+	var was_at := player.global_position
+	player.global_position = on_pond
+	var fishing := player.get_node(^"Fishing") as FishingController
+	_check(fishing.check_cast(on_pond + Vector2(0, 30)) != "", "no fishing through the ice")
+	_check(weather.types.size() == 8 and weather.current.weight_in(&"winter") > 0.0, "snow and blizzards are among the weather, and rain has given way")
+	for i in 40:
+		weather._begin(weather._pick_next(weather.current), 0.0)
+		if weather.current.rain > 0.0:
+			_check(false, "it rained in winter")
+			break
+	weather.set_weather(&"blizzard", true)
+	await process_frame
+	await process_frame
+	_check(weather.snow >= 1.0 and weather._snow_storm.emitting and weather._sound_wind.volume_db > -20.0, "a blizzard drives the snow and howls")
+	weather.set_weather(&"clear", true)
+	_check(prints.snow() >= 1.0 and prints.look() > 0.8 and prints.print_color().b > prints.print_color().r, "footprints stand blue in the snow")
+	# monsters
+	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	for i in 30:
+		spawner._take_season()
+		spawner.turn_over(40)
+		await physics_frame
+	var census := spawner.census()
+	var frost := int(census.get(load("res://data/monsters/frost_slime.tres"), 0))
+	var moss := int(census.get(load("res://data/monsters/mossback.tres"), 0))
+	_check(frost >= 12 and int(census.get(load("res://data/monsters/winterfang.tres"), 0)) >= 6 and moss == 0,
+		"winter's own monsters came, spring's are gone (%d frost slimes, %d mossbacks)" % [frost, moss])
+	for pair: Array in [["frost_slime", "frozen_gel"], ["winterfang", "frost_fang"], ["autumn_rootling", "amber_bark"],
+			["venomweaver", "toxic_silk"], ["mossback", "mossback_hide"], ["frostbound_goblin", "frostbound_leather"]]:
+		var data := load("res://data/monsters/%s.tres" % pair[0]) as MonsterData
+		var rng := RandomNumberGenerator.new()
+		var got := data.roll_drops(rng).any(func(d: Array) -> bool: return (d[0] as ItemData).id == StringName(pair[1]))
+		_check(got and data.frames.has_animation(&"walk") != data.frames.has_animation(&"walk_east") and data.lore != "",
+			"%s always leaves its %s" % [data.display_name, pair[1]])
+	# cold and venom
+	player.global_position = was_at
+	var full := player.health
+	player._invulnerable = 0.0
+	player._suffer(load("res://data/monsters/winterfang.tres") as MonsterData)
+	_check(player.is_chilled() and player._ground_speed_scale() < 0.7, "a frost bite slows him")
+	player._suffer(load("res://data/monsters/venomweaver.tres") as MonsterData)
+	player._wear_off(1.1)
+	player._wear_off(1.1)
+	_check(player.is_poisoned() and player.health < full - 2.0, "venom works on (%.0f -> %.0f)" % [full, player.health])
+	player._wear_off(20.0)
+	player.heal(100.0)
+	_check(not player.is_poisoned() and not player.is_chilled(), "and both wear off")
+	# plants
+	_check(seasons.forage.count() == 160 and seasons.forage.places(&"frostbloom").size() == 70, "winter plants lie about to gather (%d)" % seasons.forage.count())
+	var bloom := seasons.forage.places(&"frostbloom")[0]
+	player.global_position = bloom + Vector2(0, -10)
+	player.facing = &"south"
+	await physics_frame
+	await physics_frame
+	var harvesting := get_first_node_in_group(&"harvesting") as Harvesting
+	var kept := harvesting.save_state()["broken"].size() as int
+	_check(harvesting.interact(bloom) and harvesting.save_state()["broken"].size() == kept, "F picks one up")
+	await create_timer(0.3).timeout
+	var state := seasons.forage.save_state()
+	_check(seasons.forage.count() == 159 and (state["picked"] as PackedVector2Array).size() == 1, "and it is gone")
+	seasons.forage._wave = Vector2i(-1, -1)
+	seasons.forage.load_state(state)
+	_check(seasons.forage.count() == 159 and not bloom in seasons.forage.places(&"frostbloom"), "a loaded game has the same ones, without the one he took")
+	# crops
+	var bed := Vector2i(40, 30)
+	for n in 20:
+		if farm.till(bed):
+			break
+		bed.x += 1
+	_check(farm.is_tilled(bed) and not farm.plant(bed, CropData.load_crop(&"cabbage")) and farm.plant(bed, CropData.load_crop(&"leek")),
+		"in winter only leeks go into the ground")
+	farm.untill(bed)
+	# spring again: the ice breaks, the look changes over time
+	player.global_position = on_pond
+	clock.next_season()
+	await process_frame
+	_check(clock.season == &"spring" and seasons.season == &"spring" and seasons.turned < 0.2 and get_first_node_in_group(&"season_card") != null,
+		"spring is announced, and the forest begins to turn")
+	seasons.turned = 0.999
+	await process_frame
+	await physics_frame
+	await physics_frame
+	_check(not seasons.frozen_at(on_pond) and _solid(on_pond) and not waters.is_water(player.global_position), "the ice breaks up and he stands on the bank")
+	player.global_position = was_at
+	for n in 20:
+		if farm.till(bed):
+			break
+		bed.x += 1
+	farm.plant(bed, CropData.load_crop(&"carrot"))
+	for d in 3:
+		farm.water(bed)
+		clock.advance(clock.DAY_SECONDS)
+	_check(farm.is_grown(bed), "crops grow faster in spring: a carrot in 3 watered days")
+	farm.untill(bed)
+	clock.next_season()
+	await process_frame
+	seasons.turned = 0.999
+	await process_frame
+	farm.till(bed)
+	farm.plant(bed, CropData.load_crop(&"barley"))
+	_check(farm.crop_at(bed) != null and clock.season == &"summer", "barley is a summer crop")
+	var roach := load("res://data/fishing/fish/lantern_koi.tres") as FishData
+	var table := FishTable.new()
+	table.fish = [roach, load("res://data/fishing/fish/mud_carp.tres") as FishData]
+	table.weights = PackedFloat32Array([1.0, 1.0])
+	var winter := load("res://data/seasons/winter.tres") as SeasonData
+	var koi := 0
+	var rng2 := RandomNumberGenerator.new()
+	for i in 60:
+		if table.pick(rng2, null, PackedFloat32Array(), &"", -1, winter.fish) == roach:
+			koi += 1
+	_check(koi == 0, "lantern koi don't bite in winter")
+	farm.untill(bed)
+	weather.set_weather(&"clear", true)
+	clock.set_phase(&"day", 60.0)
+	await process_frame
+
+
 func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
 	var from := start + Vector2(0, -6)
@@ -1473,7 +1640,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	await _shot("08c_combos")
 	menu.show_page(4)
 	var book := get_first_node_in_group(&"bestiary") as Bestiary
-	_check(book.kinds.size() == 3 and book.kinds[0].id == &"slime", "three monsters in the book")
+	_check(book.kinds.size() == 12 and book.kinds[0].id == &"slime", "twelve monsters in the book")
 	for data in book.kinds:
 		_check(data.lore != "" and data.advice != "" and data.habitat != "", "%s has its page written" % data.id)
 	_check(MonsterPage.pips(2.5) == 3 and MonsterPage.pips(1.2) == 2 and MonsterPage.pips(1.0) == 1 and MonsterPage.pips(0.6) == 0,
@@ -2232,7 +2399,16 @@ func _mouse_drag(from: Vector2, to: Vector2) -> void:
 
 ## The charcoal kiln turns logs into charcoal; charcoal fuels the bonfire (6 at most), which burns it
 ## very slowly and goes out without it (and then is no rest point) until charcoal relights it.
+## Empties the last bag slots (what earlier checks picked up and made).
+func _make_room() -> void:
+	for i in range(29, 40):
+		var stack := player.inventory.get_stack(i)
+		if not stack.is_empty():
+			player.inventory.remove(i, stack.count)
+
+
 func _charcoal_checks() -> void:
+	_make_room()
 	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
 	var fire := get_first_node_in_group(&"campfire") as Campfire
 	_check(kiln != null and fire != null and kiln.global_position.distance_to(fire.global_position) < 240.0,
@@ -2492,7 +2668,7 @@ func _survival_checks() -> void:
 	var seen: Array[String] = []
 	for d in 12:
 		player.global_position = at + Vector2(-90, 40)
-		clock.call(&"advance", 480.0)
+		clock.call(&"advance", GameClock.DAY_SECONDS)
 		for m in get_nodes_in_group(&"monster"):
 			m.queue_free()
 		await process_frame
@@ -2835,6 +3011,7 @@ func _pond_checks() -> void:
 		"reeds and cattails on the bank, lily pads on the water, marshwort by it (%d reeds, %d pads, %d herbs)" % [reeds, lilies, herbs.size()])
 	# picking marshwort
 	var marsh := load("res://data/items/marshwort.tres") as ItemData
+	_make_room()
 	var before := player.inventory.count_of(marsh)
 	var herb := herbs[0]
 	player.global_position = herb.global_position + Vector2(0, 14)

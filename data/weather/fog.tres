@@ -11,5 +11,5 @@ icon = ExtResource("1_st3rn")
 clouds = 0.1
 fog = 1.0
 dim = 0.08
-season_weights = PackedFloat32Array(2, 2.5, 1.5, 0.5)
+season_weights = PackedFloat32Array(3.5, 1.2, 1.5, 0.2)
 follows = Array[StringName]([&"clear", &"overcast", &"light_rain"])

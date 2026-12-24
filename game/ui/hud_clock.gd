@@ -102,7 +102,7 @@ func hand_angle() -> float:
 
 func _refresh_labels() -> void:
 	day_label.text = str(GameClock.day)
-	season_label.text = String(GameClock.season).to_upper()
+	season_label.text = "%s %d" % [String(GameClock.season).to_upper(), GameClock.day_in_season]
 	season_label.add_theme_color_override("font_color", SEASON_COLORS.get(GameClock.season, Color.WHITE))
 	var p := GameClock.phase()
 	phase_label.text = String(p).to_upper()

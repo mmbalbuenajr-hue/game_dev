@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/leek.tres" id="1_1fdt6"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_nh4k0"]
+[ext_resource type="Resource" path="res://data/items/leek_seeds.tres" id="3_21el4"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/leek_0.png" id="4_f7i6j"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/leek_1.png" id="5_8maqo"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/leek_2.png" id="6_71dhg"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/leek_3.png" id="7_t6feh"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/leek_4.png" id="8_dnwme"]
+
+[resource]
+script = ExtResource("2_nh4k0")
+id = &"leek"
+display_name = "Leek"
+stages = Array[Texture2D]([ExtResource("4_f7i6j"), ExtResource("5_8maqo"), ExtResource("6_71dhg"), ExtResource("7_t6feh"), ExtResource("8_dnwme")])
+stage_days = Array[int]([0, 1, 3, 4, 6])
+seasons = Array[StringName]([&"autumn", &"winter"])
+hardy = true
+seed_item = ExtResource("3_21el4")
+harvest_item = ExtResource("1_1fdt6")

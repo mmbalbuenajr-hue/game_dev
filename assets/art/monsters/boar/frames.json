@@ -1,0 +1,13 @@
+{
+ "cell": 68,
+ "anims": {
+  "walk_south": 8,
+  "walk_east": 8,
+  "walk_north": 8,
+  "attack_south": 9,
+  "attack_east": 9,
+  "attack_north": 9,
+  "death_east": 9
+ },
+ "base": 54
+}

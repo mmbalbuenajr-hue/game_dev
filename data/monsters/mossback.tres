@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_pips6"]
+[ext_resource type="Resource" path="res://data/items/mossback_hide.tres" id="2_m8v0g"]
+[ext_resource type="Resource" path="res://data/items/boar_hide.tres" id="3_trcka"]
+[ext_resource type="Resource" path="res://data/items/boar_tusk.tres" id="4_f4uc8"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/mossback/mossback_frames.tres" id="5_1hnkr"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_a6u7w"]
+
+[resource]
+script = ExtResource("6_a6u7w")
+id = &"mossback"
+display_name = "Spring Mossback"
+book_order = 11
+kind = "BEAST"
+habitat = "WET MEADOWS, IN SPRING"
+lore = "Old boars sleep out the winter under the leaves. By spring the forest has begun to think they are part of it."
+advice = "The moss drinks fire and dulls the edge. Points get through. Let it charge itself tired."
+max_health = 70.0
+multipliers = {
+&"blunt": 0.8,
+&"fire": 0.7,
+&"pierce": 1.6,
+&"slash": 0.9
+}
+knockback = 60.0
+armor = 7.0
+max_poise = 60.0
+poise_resistance = 0.15
+poise_regen = 6.0
+vulnerable_time = 2.6
+stagger_resistance = 1.1
+interrupt_resistance = 1.6
+hurt_side = Rect2(-22, -29, 46, 28)
+hurt_front = Rect2(-11, -31, 22, 31)
+ground_side = Vector2(21, 7)
+ground_front = Vector2(10, 10)
+damage = 14.0
+wander_speed = 16.0
+chase_speed = 48.0
+aggro_radius = 70.0
+attack_range = 32.0
+hit_reach = 32.0
+attack_cooldown = 2.4
+attack_windup = 0.6
+lunge_speed = 210.0
+drop_items = Array[ExtResource("1_pips6")]([ExtResource("2_m8v0g"), ExtResource("3_trcka"), ExtResource("4_f4uc8")])
+drop_chances = PackedFloat32Array(1, 0.85, 0.5)
+drop_min = PackedInt32Array(1, 1, 1)
+drop_max = PackedInt32Array(2, 1, 2)
+frames = ExtResource("5_1hnkr")
+sprite_offset = Vector2(0, -19)
+body_radius = 8.0
+shadow_width = 32.0
+bar_height = 38.0
+attack_hit_frame = 5

@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_wk7kg"]
+[ext_resource type="Resource" path="res://data/items/bilberries.tres" id="2_tulva"]
+[ext_resource type="Resource" path="res://data/items/sunwort.tres" id="3_evuqx"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/hud/season_summer.png" id="4_tl03u"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_50aic"]
+[ext_resource type="Resource" path="res://data/monsters/slime.tres" id="6_5mgdk"]
+[ext_resource type="Resource" path="res://data/monsters/wolf.tres" id="7_l02ty"]
+[ext_resource type="Resource" path="res://data/monsters/rootling.tres" id="8_pdhs8"]
+[ext_resource type="Resource" path="res://data/monsters/spider.tres" id="9_fai54"]
+[ext_resource type="Resource" path="res://data/monsters/venomweaver.tres" id="10_i1qny"]
+[ext_resource type="Resource" path="res://data/monsters/boar.tres" id="11_p1xqq"]
+[ext_resource type="Resource" path="res://data/monsters/goblin.tres" id="12_4qpln"]
+[ext_resource type="Script" path="res://game/seasons/season_data.gd" id="13_vl0u7"]
+[ext_resource type="Resource" path="res://data/items/carrot_seeds.tres" id="14_ew1lk"]
+[ext_resource type="Resource" path="res://data/items/barley_seeds.tres" id="15_jmx8k"]
+
+[resource]
+script = ExtResource("13_vl0u7")
+id = &"summer"
+display_name = "Summer"
+omen = "Long days, short storms, too many legs"
+mark = ExtResource("4_tl03u")
+color = Color(0.8392157, 0.69411767, 0.2901961, 1)
+monsters = Array[ExtResource("5_50aic")]([ExtResource("6_5mgdk"), ExtResource("7_l02ty"), ExtResource("8_pdhs8"), ExtResource("9_fai54"), ExtResource("10_i1qny"), ExtResource("11_p1xqq"), ExtResource("12_4qpln")])
+monster_counts = PackedInt32Array(32, 16, 26, 22, 10, 10, 15)
+monster_packs = PackedInt32Array(2, 3, 1, 2, 1, 1, 3)
+critters = {
+&"butterfly": 2.2,
+&"dragonfly": 2.0,
+&"firefly": 1.8,
+&"frog": 1.2,
+&"worm": 0.6
+}
+fish = {
+"ashen_bream": 0.8,
+"barbed_catfish": 1.7,
+"ghostscale_trout": 0.4,
+"gloomfin_eel": 1.3,
+"lantern_koi": 1.8,
+"mud_carp": 1.4
+}
+forage = Array[ExtResource("1_wk7kg")]([ExtResource("2_tulva"), ExtResource("3_evuqx")])
+forage_counts = PackedInt32Array(120, 80)
+wild_seeds = Array[ExtResource("1_wk7kg")]([ExtResource("14_ew1lk"), ExtResource("15_jmx8k")])
+drift = 7
+drift_colors = PackedColorArray(0.56078434, 0.68235296, 0.29803923, 1, 0.72156864, 0.78039217, 0.40784314, 1, 0.43529412, 0.56078434, 0.22745098, 1)
+wat_lines = PackedStringArray("TOO HOT FOR SWINGING AN AXE", "SHAKE YOUR BOOTS OUT. SPIDERS", "THUNDER\'S COMING, MY KNEE SAYS", "THE BILBERRIES ARE RIPE", "LIGHT TILL LATE. MORE WORK, THEN")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/cabbage_seeds.png" id="1_nermt"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_d74nn"]
+
+[resource]
+script = ExtResource("2_d74nn")
+id = &"cabbage_seeds"
+display_name = "Cabbage Seeds"
+description = "Grows in spring and autumn. Water daily."
+icon = ExtResource("1_nermt")
+kind = 5
+max_stack = 99
+crop = &"cabbage"

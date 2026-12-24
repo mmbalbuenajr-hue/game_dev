@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_eqdxk"]
+[ext_resource type="Resource" path="res://data/items/boar_hide.tres" id="2_efouk"]
+[ext_resource type="Resource" path="res://data/items/boar_tusk.tres" id="3_x66hr"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/boar/boar_frames.tres" id="4_mv42u"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_lc1qs"]
+
+[resource]
+script = ExtResource("5_lc1qs")
+id = &"boar"
+display_name = "Wild Boar"
+book_order = 5
+kind = "BEAST"
+habitat = "OAK GROVES"
+lore = "Half a barrel of temper on short legs. It roots for acorns and gives way to nobody, least of all a man with a spear."
+advice = "It lowers its head, then comes like a cart downhill. Step aside, or meet it with a planted shield."
+max_health = 42.0
+multipliers = {
+&"blunt": 0.8,
+&"fire": 1.1,
+&"pierce": 1.5,
+&"slash": 1.1
+}
+knockback = 60.0
+armor = 3.0
+max_poise = 38.0
+poise_resistance = 0.15
+poise_regen = 6.0
+vulnerable_time = 2.6
+stagger_resistance = 1.1
+interrupt_resistance = 1.6
+hurt_side = Rect2(-22, -29, 46, 28)
+hurt_front = Rect2(-11, -31, 22, 31)
+ground_side = Vector2(21, 7)
+ground_front = Vector2(10, 10)
+damage = 11.0
+wander_speed = 16.0
+chase_speed = 48.0
+aggro_radius = 70.0
+attack_range = 32.0
+hit_reach = 32.0
+attack_cooldown = 2.4
+attack_windup = 0.6
+lunge_speed = 210.0
+drop_items = Array[ExtResource("1_eqdxk")]([ExtResource("2_efouk"), ExtResource("3_x66hr")])
+drop_chances = PackedFloat32Array(0.85, 0.5)
+drop_min = PackedInt32Array(1, 1)
+drop_max = PackedInt32Array(1, 2)
+frames = ExtResource("4_mv42u")
+sprite_offset = Vector2(0, -19)
+body_radius = 8.0
+shadow_width = 32.0
+bar_height = 38.0
+attack_hit_frame = 5

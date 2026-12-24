@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_0heh0"]
+[ext_resource type="Resource" path="res://data/items/frost_fang.tres" id="2_4hcf4"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="3_ggxh3"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="4_pyt7o"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/winterfang/winterfang_frames.tres" id="5_pnsob"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_xlhux"]
+
+[resource]
+script = ExtResource("6_xlhux")
+id = &"winterfang"
+display_name = "Winterfang Wolf"
+book_order = 8
+kind = "BEAST"
+habitat = "DEEP SNOW, IN WINTER"
+lore = "They come down with the first blizzard, white as breath. The forest wolves make room for them."
+advice = "You will hear it before you see it. A bitten leg is slow: fight with your back to a wall and a torch in hand."
+max_health = 42.0
+multipliers = {
+&"blunt": 1.2,
+&"fire": 1.9,
+&"pierce": 1.2,
+&"slash": 1.0
+}
+knockback = 110.0
+max_poise = 28.0
+vulnerable_time = 2.0
+interrupt_resistance = 1.3
+status_resistances = {
+&"bleeding": 0.0
+}
+hurt_side = Rect2(-21, -25, 43, 24)
+hurt_front = Rect2(-8, -26, 16, 26)
+ground_side = Vector2(20, 7)
+ground_front = Vector2(8, 10)
+damage = 10.0
+wander_speed = 22.0
+chase_speed = 74.0
+aggro_radius = 110.0
+leash_radius = 260.0
+attack_range = 20.0
+hit_reach = 26.0
+attack_cooldown = 1.4
+lunge_speed = 110.0
+hit_chill = 2.0
+drop_items = Array[ExtResource("1_0heh0")]([ExtResource("2_4hcf4"), ExtResource("3_ggxh3"), ExtResource("4_pyt7o")])
+drop_chances = PackedFloat32Array(1, 0.8, 0.5)
+drop_min = PackedInt32Array(1, 1, 1)
+drop_max = PackedInt32Array(2, 1, 2)
+frames = ExtResource("5_pnsob")
+sprite_offset = Vector2(0, -17)
+body_radius = 7.0
+shadow_width = 24.0
+bar_height = 30.0
+attack_hit_frame = 4

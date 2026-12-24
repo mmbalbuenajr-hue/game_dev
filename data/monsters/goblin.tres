@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_8oxl7"]
+[ext_resource type="Resource" path="res://data/items/tattered_leather.tres" id="2_ltyc5"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_r0ur3"]
+[ext_resource type="Resource" path="res://data/items/torch.tres" id="4_n065f"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/goblin/goblin_frames.tres" id="5_fsndp"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_7y3d8"]
+
+[resource]
+script = ExtResource("6_7y3d8")
+id = &"goblin"
+display_name = "Goblin"
+book_order = 6
+kind = "GOBLINKIN"
+habitat = "RUINS AND ROADSIDES"
+lore = "They wear what travellers no longer need. Alone a goblin begs; three together call it a toll."
+advice = "Break the first one's nerve before his friends come round behind you. The club goes up, then down: be elsewhere."
+max_health = 28.0
+multipliers = {
+&"blunt": 1.0,
+&"fire": 1.2,
+&"pierce": 1.2,
+&"slash": 1.3
+}
+max_poise = 22.0
+poise_regen = 7.0
+vulnerable_time = 2.2
+stagger_resistance = 0.5
+interrupt_resistance = 1.3
+hurt_side = Rect2(-8, -30, 17, 30)
+hurt_front = Rect2(-12, -31, 24, 31)
+ground_side = Vector2(8, 5)
+ground_front = Vector2(9, 5)
+damage = 8.0
+chase_speed = 46.0
+aggro_radius = 100.0
+leash_radius = 250.0
+attack_range = 20.0
+hit_reach = 26.0
+attack_cooldown = 1.7
+attack_windup = 0.45
+lunge_speed = 50.0
+drop_items = Array[ExtResource("1_8oxl7")]([ExtResource("2_ltyc5"), ExtResource("3_r0ur3"), ExtResource("4_n065f")])
+drop_chances = PackedFloat32Array(0.8, 0.4, 0.12)
+drop_min = PackedInt32Array(1, 1, 1)
+drop_max = PackedInt32Array(1, 2, 1)
+frames = ExtResource("5_fsndp")
+sprite_offset = Vector2(0, -18)
+body_radius = 6.0
+shadow_width = 18.0
+bar_height = 40.0
+attack_hit_frame = 5

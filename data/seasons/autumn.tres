@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_coa7x"]
+[ext_resource type="Resource" path="res://data/items/penny_bun.tres" id="2_oends"]
+[ext_resource type="Resource" path="res://data/items/mushrooms.tres" id="3_4dqmd"]
+[ext_resource type="Resource" path="res://data/items/nuts.tres" id="4_ota3w"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/hud/season_autumn.png" id="5_3p3do"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_rc8q8"]
+[ext_resource type="Resource" path="res://data/monsters/slime.tres" id="7_gu1d6"]
+[ext_resource type="Resource" path="res://data/monsters/wolf.tres" id="8_v1rbj"]
+[ext_resource type="Resource" path="res://data/monsters/rootling.tres" id="9_w80gp"]
+[ext_resource type="Resource" path="res://data/monsters/autumn_rootling.tres" id="10_020kl"]
+[ext_resource type="Resource" path="res://data/monsters/spider.tres" id="11_0j8ir"]
+[ext_resource type="Resource" path="res://data/monsters/boar.tres" id="12_ceqg1"]
+[ext_resource type="Resource" path="res://data/monsters/goblin.tres" id="13_dvm3o"]
+[ext_resource type="Script" path="res://game/seasons/season_data.gd" id="14_5n6eg"]
+[ext_resource type="Resource" path="res://data/items/turnip_seeds.tres" id="15_na2he"]
+[ext_resource type="Resource" path="res://data/items/cabbage_seeds.tres" id="16_tms7y"]
+[ext_resource type="Resource" path="res://data/items/leek_seeds.tres" id="17_yxxab"]
+
+[resource]
+script = ExtResource("14_5n6eg")
+id = &"autumn"
+display_name = "Autumn"
+omen = "Fog in the morning, wolves at dusk"
+mark = ExtResource("5_3p3do")
+color = Color(0.7529412, 0.47843137, 0.23529412, 1)
+monsters = Array[ExtResource("6_rc8q8")]([ExtResource("7_gu1d6"), ExtResource("8_v1rbj"), ExtResource("9_w80gp"), ExtResource("10_020kl"), ExtResource("11_0j8ir"), ExtResource("12_ceqg1"), ExtResource("13_dvm3o")])
+monster_counts = PackedInt32Array(26, 27, 18, 9, 12, 18, 12)
+monster_packs = PackedInt32Array(2, 3, 1, 1, 1, 2, 3)
+critters = {
+&"butterfly": 0.4,
+&"crow": 1.8,
+&"dragonfly": 0.4,
+&"firefly": 0.3,
+&"rabbit": 0.9,
+&"squirrel": 2.0
+}
+fish = {
+"bog_pike": 1.5,
+"gloomfin_eel": 1.8,
+"ironjaw_sturgeon": 1.5,
+"lantern_koi": 0.5,
+"old_mossback": 1.3,
+"silver_roach": 0.8
+}
+forage = Array[ExtResource("1_coa7x")]([ExtResource("2_oends"), ExtResource("3_4dqmd"), ExtResource("4_ota3w")])
+forage_counts = PackedInt32Array(100, 70, 110)
+wild_seeds = Array[ExtResource("1_coa7x")]([ExtResource("15_na2he"), ExtResource("16_tms7y"), ExtResource("17_yxxab")])
+morning_fog = 0.65
+drift = 64
+drift_colors = PackedColorArray(0.70980394, 0.3254902, 0.16470589, 1, 0.8156863, 0.5176471, 0.18431373, 1, 0.8745098, 0.6901961, 0.2901961, 1, 0.5529412, 0.22745098, 0.14117648, 1, 0.65882355, 0.4117647, 0.18431373, 1)
+wat_lines = PackedStringArray("STACK IT HIGH, WINTER\'S COMING", "WOLVES LAST NIGHT. CLOSE", "PENNY BUNS UNDER THE OAKS", "SOW LEEKS. THEY STAND THE FROST", "CAN\'T SEE MY OWN AXE IN THIS FOG")

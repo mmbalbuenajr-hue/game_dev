@@ -1,8 +1,9 @@
 extends Node
-## Global game time (autoload "GameClock"), modelled on Don't Starve:
-## - a day lasts 8 real minutes, split into 16 segments of 30 seconds;
+## Global game time (autoload "GameClock"):
+## - a day lasts 20 real minutes, split into 16 segments of 75 seconds;
 ## - each day runs Day -> Dusk -> Night; how many segments each phase gets depends on the season;
-## - seasons: Autumn (20 days) -> Winter (15) -> Spring (20) -> Summer (15), starting in Autumn;
+## - seasons: Spring -> Summer -> Autumn -> Winter, 14 days each (a year is 56 days, 18 h 40 min), starting in
+##   Spring. What a season does to the forest is in Seasons (docs/seasons.md); here is only the time;
 ## - segment counts are the mid-season values; near a season's start/end they shift gradually
 ##   toward the neighbouring season's, meeting halfway on the day the season changes.
 
@@ -11,32 +12,32 @@ signal phase_changed(phase: StringName)
 signal day_passed(day: int)
 signal season_changed(season: StringName)
 
-const SEGMENT_SECONDS := 30.0
+const SEGMENT_SECONDS := 75.0
 const SEGMENTS := 16
 const DAY_SECONDS := SEGMENT_SECONDS * SEGMENTS
 const SEASONS: Array[StringName] = [&"autumn", &"winter", &"spring", &"summer"]
-const SEASON_DAYS := {&"autumn": 20, &"winter": 15, &"spring": 20, &"summer": 15}
+const SEASON_DAYS := {&"autumn": 14, &"winter": 14, &"spring": 14, &"summer": 14}
 ## Mid-season [day, dusk, night] segments.
 const SEASON_SEGMENTS := {
-	&"autumn": [8, 6, 2], &"winter": [5, 5, 6], &"spring": [5, 8, 3], &"summer": [11, 1, 4],
+	&"autumn": [7, 5, 4], &"winter": [5, 4, 7], &"spring": [8, 4, 4], &"summer": [11, 2, 3],
 }
 ## Seconds the light takes to change when a phase begins.
 const TRANSITION := 8.0
 ## How dark each phase gets (0 = full daylight, 1 = pitch black without a light source).
 const PHASE_DARKNESS := Vector3(0.0, 0.5, 1.0)
 
-## Real-time multiplier (1 = Don't Starve speed).
+## Real-time multiplier (1 = a day in 20 minutes).
 @export var time_scale: float = 1.0
 ## Speed while the debug "time_fast" key is held.
 @export var fast_forward: float = 30.0
 
 var day: int = 1
-var season: StringName = &"autumn"
+var season: StringName = &"spring"
 var day_in_season: int = 1
-## Seconds since the start of the current day, 0..480.
+## Seconds since the start of the current day, 0..1200.
 var elapsed: float = 0.0
 ## Today's [day, dusk, night] segment counts.
-var segments: Vector3i = Vector3i(8, 6, 2)
+var segments: Vector3i = Vector3i(8, 4, 4)
 var paused: bool = false
 
 var _last_segment: int = -1
@@ -70,6 +71,13 @@ func advance(seconds: float) -> void:
 func set_phase(phase_name: StringName, seconds_in: float = 0.0) -> void:
 	elapsed = clampf(phase_start(phase_name) + seconds_in, 0.0, DAY_SECONDS - 0.001)
 	_emit_changes()
+
+
+## To the dawn of the next season, day by day (debug: F7).
+func next_season() -> void:
+	var now := season
+	while season == now:
+		advance(DAY_SECONDS - elapsed)
 
 
 ## Seconds into the day at which a phase begins.
@@ -179,14 +187,16 @@ func _emit_changes() -> void:
 
 
 func save_state() -> Dictionary:
-	return {"day": day, "season": season, "day_in_season": day_in_season, "elapsed": elapsed}
+	return {"day": day, "season": season, "day_in_season": day_in_season, "elapsed": elapsed,
+		"day_seconds": DAY_SECONDS}
 
 
 func load_state(state: Dictionary) -> void:
 	day = int(state.get("day", 1))
-	season = state.get("season", &"autumn")
-	day_in_season = int(state.get("day_in_season", 1))
-	elapsed = clampf(float(state.get("elapsed", 0.0)), 0.0, DAY_SECONDS - 0.001)
+	season = state.get("season", &"spring")
+	day_in_season = clampi(int(state.get("day_in_season", 1)), 1, int(SEASON_DAYS[season])) # (seasons were longer once)
+	var was_day := float(state.get("day_seconds", 480.0)) # days were 8 minutes before
+	elapsed = clampf(float(state.get("elapsed", 0.0)) * DAY_SECONDS / was_day, 0.0, DAY_SECONDS - 0.001)
 	segments = segments_for(season, day_in_season)
 	_last_segment = -1
 	_last_phase = &""

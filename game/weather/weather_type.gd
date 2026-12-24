@@ -10,6 +10,10 @@ extends Resource
 @export_group("Look")
 ## Rain amount, 0..1 (0.35 drizzle, 1 downpour). Also drives the rain sound and splashes.
 @export_range(0.0, 1.0) var rain: float = 0.0
+## Snowfall, 0..1 (0.45 quiet flakes, 1 a blizzard).
+@export_range(0.0, 1.0) var snow: float = 0.0
+## Wind, 0..1: drives the snow sideways and howls.
+@export_range(0.0, 1.0) var wind: float = 0.0
 ## Drifting cloud shadows over the ground, 0..1.
 @export_range(0.0, 1.0) var clouds: float = 0.0
 ## Fog banks, 0..1.
@@ -20,7 +24,7 @@ extends Resource
 @export var lightning: bool = false
 
 @export_group("Timing and chance")
-## How long it lasts, in GameClock segments (30 s each), picked at random in this range.
+## How long it lasts, in GameClock segments (75 s each), picked at random in this range.
 @export var min_segments: int = 4
 @export var max_segments: int = 10
 ## How likely it is to come next in autumn, winter, spring, summer (relative weights).

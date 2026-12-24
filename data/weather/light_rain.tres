@@ -12,6 +12,6 @@ rain = 0.35
 clouds = 0.5
 fog = 0.0
 dim = 0.18
-season_weights = PackedFloat32Array(3, 1.5, 3.5, 1.5)
+season_weights = PackedFloat32Array(2.5, 0, 5, 1)
 follows = Array[StringName]([&"overcast", &"fog", &"heavy_rain", &"thunderstorm"])
 waters_crops = true

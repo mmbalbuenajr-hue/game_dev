@@ -10,4 +10,4 @@ display_name = "Overcast"
 icon = ExtResource("1_wkskt")
 clouds = 0.7
 dim = 0.15
-season_weights = PackedFloat32Array(3, 3, 3, 2)
+season_weights = PackedFloat32Array(3, 3, 3, 1.5)

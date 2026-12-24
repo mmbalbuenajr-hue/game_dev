@@ -15,10 +15,14 @@ const VIEW := Vector2(108, 108) # minimap window, in screen pixels (36 x 36 tile
 const REVEAL_RADIUS := 12.0 # tiles
 const START_REVEAL := 15.0
 const BACKDROP := Color(0.03, 0.03, 0.025, 0.4)
-const FLOOR_DARK := Color("2e2c20") # mossy forest floor
-const FLOOR_LIGHT := Color("a8916a") # bare dirt: paths and clearings
-const SOLID := Color("12110c")
-const CANOPY := Color("1b1a13")
+## By season: [mossy forest floor, bare dirt (paths and clearings), solid things, tree crowns, ponds].
+const SEASON_LOOK := {
+	&"": [Color("2e2c20"), Color("a8916a"), Color("12110c"), Color("1b1a13"), Color("2a3d3f")],
+	&"spring": [Color("2f4a34"), Color("a08a66"), Color("12170f"), Color("1b2b1e"), Color("2a464a")],
+	&"summer": [Color("36481f"), Color("b0966a"), Color("13160c"), Color("1e2a12"), Color("2a464a")],
+	&"autumn": [Color("4a3a1c"), Color("a87f56"), Color("170f0a"), Color("6a3418"), Color("2a3d3f")],
+	&"winter": [Color("a9b9ca"), Color("6d7c92"), Color("2a3340"), Color("55677e"), Color("7fa0b8")],
+}
 const PLOT := Color("6a3f24")
 const PLOT_WET := Color("3c2414")
 const WATER := Color("2a3d3f") # ponds
@@ -31,6 +35,7 @@ const SUBNAME := Color("9a8a68")
 const CAMP_RADIUS := 25.0
 
 var _player: Player
+var _season: StringName = &""
 var _ground: TileMapLayer
 var _farm: FarmLand
 var _map_size := Vector2i.ZERO
@@ -148,6 +153,38 @@ func _bind() -> void:
 		harvesting.connect(&"object_broken", func(at: Vector2, _tree: bool) -> void: refresh_around(at))
 
 
+func _colors() -> Array:
+	return SEASON_LOOK.get(_season, SEASON_LOOK[&""])
+
+
+## Ponds pale under ice, the lake always open.
+func _water_color(cell: Vector2i) -> Color:
+	var seasons := Seasons.of(get_tree())
+	if _season == &"winter" and seasons and seasons._is_lake(Vector2(cell * TILE) + Vector2(8, 8)):
+		return WATER
+	return _colors()[4]
+
+
+## The land in the new season's colours (Seasons).
+func set_season(season: StringName) -> void:
+	if season == _season:
+		return
+	_season = season
+	if _base == null:
+		return
+	var known := _explored.duplicate()
+	_build_base()
+	_explored = known
+	for y in _map_size.y:
+		for x in _map_size.x:
+			var a := _explored[y * _map_size.x + x]
+			if a > 0.0:
+				var col := _base.get_pixel(x * PX, y * PX)
+				col.a = a
+				_shown.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), col)
+	_texture.update(_shown)
+
+
 ## Paints the whole map once: ground brightness from each tile's picture, solid things dark.
 func _build_base() -> void:
 	var used := _ground.get_used_rect()
@@ -169,7 +206,7 @@ func _build_base() -> void:
 	for y in _map_size.y:
 		for x in _map_size.x:
 			var t := inverse_lerp(lo, hi, warmth[_tile_key(Vector2i(x, y))]) if hi > lo else 0.0
-			_fill_tile(_base, Vector2i(x, y), FLOOR_DARK.lerp(FLOOR_LIGHT, smoothstep(0.25, 0.75, t)))
+			_fill_tile(_base, Vector2i(x, y), (_colors()[0] as Color).lerp(_colors()[1], smoothstep(0.25, 0.75, t)))
 	# Ponds over it (group world_water: tiles say how much of them is water).
 	var water := get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	if water:
@@ -177,7 +214,7 @@ func _build_base() -> void:
 			var data := water.get_cell_tile_data(cell)
 			var share := float(data.get_custom_data("water")) if data else 0.0
 			if share >= 0.5:
-				_fill_tile(_base, cell, WATER if share >= 0.75 else WATER.lerp(WATER_EDGE, 0.5))
+				_fill_tile(_base, cell, _water_color(cell) if share >= 0.75 else _water_color(cell).lerp(WATER_EDGE, 0.5))
 	_floor = _base.duplicate() as Image
 	# Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
 	for node in _solid_objects(Rect2i(Vector2i.ZERO, _map_size)):
@@ -210,8 +247,8 @@ func _solid_objects(area: Rect2i) -> Array[Node2D]:
 func _paint_solid(node: Node2D) -> void:
 	var base := Vector2((node.global_position / TILE).floor())
 	if node.has_node("Canopy") and not node.has_meta(&"map_icon"):
-		_disc(base + Vector2(0.5, -1.5), 1.9, CANOPY)
-	_fill_tile(_base, Vector2i(base), SOLID)
+		_disc(base + Vector2(0.5, -1.5), 1.9, _colors()[3])
+	_fill_tile(_base, Vector2i(base), _colors()[2])
 
 
 ## Repaints the map around `world` (a tree was felled or a rock broken there): ground first, then

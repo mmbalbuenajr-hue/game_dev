@@ -2,8 +2,8 @@ class_name Campfire
 extends FuelFire
 ## The camp bonfire and its fuel. Groups: campfire, rest_point, item_use_handler, clickable.
 ##
-## It has `fuel_slots` (6) fuel slots, filled with any item whose `burn_seconds` > 0: charcoal (480
-## game s, a whole day) or logs (240 s: they go twice as fast). The first slot burns; when it is
+## It has `fuel_slots` (6) fuel slots, filled with any item whose `burn_seconds` > 0: charcoal (1200
+## game s, a whole day) or logs (600 s: they go twice as fast). The first slot burns; when it is
 ## spent the next one catches. On game time (T speeds it up). It starts with `start_charcoal` charcoal.
 ## The fire itself shows its fuel: `strength()` (0..1, pieces left out of six) picks one of four flame
 ## sizes (`FLAMES`: small flames on the last piece, full ones with five or six) and scales the light's

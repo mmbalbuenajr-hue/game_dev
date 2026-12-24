@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_wwix1"]
+[ext_resource type="Resource" path="res://data/items/frostbound_leather.tres" id="2_enfvf"]
+[ext_resource type="Resource" path="res://data/items/tattered_leather.tres" id="3_u200q"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="4_6363q"]
+[ext_resource type="Resource" path="res://data/items/torch.tres" id="5_weik8"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/frostbound_goblin/frostbound_goblin_frames.tres" id="6_bkfpp"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="7_b220d"]
+
+[resource]
+script = ExtResource("7_b220d")
+id = &"frostbound_goblin"
+display_name = "Frostbound Goblin"
+book_order = 12
+kind = "GOBLINKIN"
+habitat = "FROZEN RUINS, IN WINTER"
+lore = "Goblins who slept in the wrong cave. Whatever lives there let them go, but not all the way."
+advice = "Slow to fall, and its club bites with cold. Fire loosens what holds it together."
+max_health = 46.0
+multipliers = {
+&"blunt": 1.3,
+&"fire": 2.0,
+&"pierce": 1.0,
+&"slash": 1.0
+}
+armor = 3.0
+max_poise = 34.0
+poise_regen = 7.0
+vulnerable_time = 2.2
+stagger_resistance = 0.5
+interrupt_resistance = 1.3
+hurt_side = Rect2(-8, -30, 17, 30)
+hurt_front = Rect2(-12, -31, 24, 31)
+ground_side = Vector2(8, 5)
+ground_front = Vector2(9, 5)
+damage = 11.0
+chase_speed = 46.0
+aggro_radius = 100.0
+leash_radius = 250.0
+attack_range = 20.0
+hit_reach = 26.0
+attack_cooldown = 1.7
+attack_windup = 0.45
+lunge_speed = 50.0
+hit_chill = 2.0
+drop_items = Array[ExtResource("1_wwix1")]([ExtResource("2_enfvf"), ExtResource("3_u200q"), ExtResource("4_6363q"), ExtResource("5_weik8")])
+drop_chances = PackedFloat32Array(1, 0.8, 0.4, 0.12)
+drop_min = PackedInt32Array(1, 1, 1, 1)
+drop_max = PackedInt32Array(2, 1, 2, 1)
+frames = ExtResource("6_bkfpp")
+sprite_offset = Vector2(0, -18)
+body_radius = 6.0
+shadow_width = 18.0
+bar_height = 40.0
+attack_hit_frame = 5

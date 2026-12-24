@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bilberries.png" id="1_63fbk"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_3lrt0"]
+
+[resource]
+script = ExtResource("2_3lrt0")
+id = &"bilberries"
+display_name = "Bilberries"
+description = "A handful of summer. They stain the fingers."
+icon = ExtResource("1_63fbk")
+kind = 4
+max_stack = 99
+eat_health = 6.0
+eat_stamina = 8.0

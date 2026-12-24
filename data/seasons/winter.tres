@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ecnrw"]
+[ext_resource type="Resource" path="res://data/items/rosehips.tres" id="2_nlhsh"]
+[ext_resource type="Resource" path="res://data/items/frostbloom.tres" id="3_vrp33"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/hud/season_winter.png" id="4_gwx2j"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_quk03"]
+[ext_resource type="Resource" path="res://data/monsters/slime.tres" id="6_6gljk"]
+[ext_resource type="Resource" path="res://data/monsters/frost_slime.tres" id="7_7xjdy"]
+[ext_resource type="Resource" path="res://data/monsters/wolf.tres" id="8_qalnc"]
+[ext_resource type="Resource" path="res://data/monsters/winterfang.tres" id="9_cjp8w"]
+[ext_resource type="Resource" path="res://data/monsters/rootling.tres" id="10_hrr48"]
+[ext_resource type="Resource" path="res://data/monsters/spider.tres" id="11_ip148"]
+[ext_resource type="Resource" path="res://data/monsters/boar.tres" id="12_cjpd4"]
+[ext_resource type="Resource" path="res://data/monsters/goblin.tres" id="13_htgul"]
+[ext_resource type="Resource" path="res://data/monsters/frostbound_goblin.tres" id="14_gov1u"]
+[ext_resource type="Script" path="res://game/seasons/season_data.gd" id="15_kw2g6"]
+[ext_resource type="Resource" path="res://data/items/leek_seeds.tres" id="16_q2ux5"]
+
+[resource]
+script = ExtResource("15_kw2g6")
+id = &"winter"
+display_name = "Winter"
+omen = "The ponds freeze. So do some of the monsters"
+mark = ExtResource("4_gwx2j")
+color = Color(0.62352943, 0.7176471, 0.7882353, 1)
+monsters = Array[ExtResource("5_quk03")]([ExtResource("6_6gljk"), ExtResource("7_7xjdy"), ExtResource("8_qalnc"), ExtResource("9_cjp8w"), ExtResource("10_hrr48"), ExtResource("11_ip148"), ExtResource("12_cjpd4"), ExtResource("13_htgul"), ExtResource("14_gov1u")])
+monster_counts = PackedInt32Array(6, 16, 12, 9, 8, 3, 6, 6, 9)
+monster_packs = PackedInt32Array(2, 2, 3, 2, 1, 1, 1, 3, 2)
+critters = {
+&"butterfly": 0.0,
+&"crow": 1.3,
+&"dragonfly": 0.0,
+&"firefly": 0.0,
+&"fish": 0.4,
+&"frog": 0.0,
+&"rabbit": 1.2,
+&"squirrel": 0.4,
+&"worm": 0.0
+}
+fish = {
+"ashen_bream": 1.6,
+"barbed_catfish": 0.3,
+"ghostscale_trout": 2.4,
+"gloomfin_eel": 0.5,
+"ironjaw_sturgeon": 1.2,
+"lantern_koi": 0.0,
+"mud_carp": 0.4,
+"spotted_tench": 0.3
+}
+forage = Array[ExtResource("1_ecnrw")]([ExtResource("2_nlhsh"), ExtResource("3_vrp33")])
+forage_counts = PackedInt32Array(90, 70)
+growth = 0.75
+wild_seeds = Array[ExtResource("1_ecnrw")]([ExtResource("16_q2ux5")])
+drift = 0
+drift_colors = PackedColorArray()
+wat_lines = PackedStringArray("KEEP THOSE FIRES FED", "THE PONDS BEAR A MAN. NOT THE LAKE", "WHITE WOLVES. BIG ONES", "ONLY LEEKS GROW NOW", "MY BEARD\'S FROZEN TO MY SCARF")

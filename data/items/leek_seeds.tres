@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/leek_seeds.png" id="1_8825i"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_cbdj1"]
+
+[resource]
+script = ExtResource("2_cbdj1")
+id = &"leek_seeds"
+display_name = "Leek Seeds"
+description = "Grows in autumn and winter. Water daily."
+icon = ExtResource("1_8825i")
+kind = 5
+max_stack = 99
+crop = &"leek"

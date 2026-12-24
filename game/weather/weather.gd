@@ -1,6 +1,6 @@
 class_name Weather
 extends Node2D
-## Dynamic weather: Clear, Overcast, Light Rain, Heavy Rain, Thunderstorm, Fog (WeatherType
+## Dynamic weather: Clear, Overcast, Light Rain, Heavy Rain, Thunderstorm, Fog, Snow, Blizzard (WeatherType
 ## resources in data/weather/). One spell lasts a few GameClock segments, then the forecast
 ## (`upcoming`, picked by season weights and what can follow what) takes over and a new forecast
 ## is made. Changes blend in over blend_seconds. Runs on game time (pauses with the game, speeds
@@ -21,6 +21,10 @@ const CLOCK := preload("res://game/autoload/game_clock.gd")
 const OVERLAY_SHADER := preload("res://game/weather/weather_overlay.gdshader")
 const RAINDROP := preload("res://assets/art/weather/raindrop.png")
 const SPLASH := preload("res://assets/art/weather/splash.png")
+const SNOW_STREAK := preload("res://assets/art/weather/snow_streak.png") # 2 lengths
+const SNOWFLAKE := preload("res://assets/art/weather/snowflake.png") # 3 shapes
+const WIND_SOUND := preload("res://assets/audio/weather/wind.ogg")
+const FOLDER := "res://data/weather/"
 const RAIN_LIGHT_SOUND := preload("res://assets/audio/weather/rain_light.ogg")
 const RAIN_HEAVY_SOUND := preload("res://assets/audio/weather/rain_heavy.ogg")
 const THUNDER_SOUNDS := [
@@ -28,6 +32,8 @@ const THUNDER_SOUNDS := [
 	preload("res://assets/audio/weather/thunder_3.ogg"), preload("res://assets/audio/weather/thunder_4.ogg"),
 ]
 ## Rain level where the light rain look is complete, and where heavy rain starts to show.
+const FOG_COLOR := Color(0.70, 0.73, 0.78, 0.42)
+const DRIFT_COLOR := Color(0.94, 0.97, 1.0, 0.62)
 const LIGHT_FULL := 0.35
 const HEAVY_FROM := 0.45
 
@@ -54,6 +60,8 @@ var time_left: float = 0.0
 var rain: float = 0.0
 var clouds: float = 0.0
 var fog: float = 0.0
+var snow: float = 0.0
+var wind: float = 0.0
 var dim: float = 0.0
 
 var _clock: Node
@@ -68,6 +76,9 @@ var _rain_heavy: CPUParticles2D
 var _splash_light: CPUParticles2D
 var _splash_heavy: CPUParticles2D
 var _flash_rect: ColorRect
+var _snow_quiet: CPUParticles2D
+var _snow_storm: CPUParticles2D
+var _sound_wind: AudioStreamPlayer
 var _sound_light: AudioStreamPlayer
 var _sound_heavy: AudioStreamPlayer
 var _thunder: AudioStreamPlayer
@@ -83,9 +94,15 @@ func _ready() -> void:
 		_rng.seed = rng_seed
 	else:
 		_rng.randomize()
+	for file in ResourceLoader.list_directory(FOLDER): # every kind there is, also those made since the map was
+		var kind := load(FOLDER + file) as WeatherType if file.ends_with(".tres") else null
+		if kind and not types.has(kind):
+			types.append(kind)
 	for t in types:
 		if t:
 			_by_id[t.id] = t
+	if _clock:
+		_clock.connect(&"season_changed", _on_season_changed)
 	_build_visuals()
 	if not types.is_empty():
 		current = _by_id.get(start_weather, types[0])
@@ -114,6 +131,8 @@ func advance(seconds: float) -> void:
 	clouds = move_toward(clouds, current.clouds, step)
 	fog = move_toward(fog, current.fog, step)
 	dim = move_toward(dim, current.dim, step)
+	snow = move_toward(snow, current.snow, step)
+	wind = move_toward(wind, current.wind, step)
 	if current.lightning and rain > 0.6:
 		_strike_in -= seconds
 		if _strike_in <= 0.0:
@@ -122,6 +141,17 @@ func advance(seconds: float) -> void:
 		_thunder_in -= seconds
 		if _thunder_in < 0.0:
 			_thunder.play()
+
+
+## No rain in winter, no snow in summer: what doesn't belong to the new season gives way.
+func _on_season_changed(_season_now: StringName) -> void:
+	if Coop.guest() or current == null:
+		return
+	if current.weight_in(_season()) <= 0.0:
+		_begin(_pick_next(current), 0.0)
+	elif upcoming and upcoming.weight_in(_season()) <= 0.0:
+		upcoming = _pick_next(current)
+		forecast_changed.emit(upcoming)
 
 
 ## Starts a weather now (by id), lasting `segments` (or its usual random length). With instant,
@@ -212,6 +242,8 @@ func _snap_levels() -> void:
 	clouds = current.clouds
 	fog = current.fog
 	dim = current.dim
+	snow = current.snow
+	wind = current.wind
 
 
 # ---------------------------------------------------------------- visuals
@@ -236,6 +268,8 @@ func _build_visuals() -> void:
 	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"clear_radius", fog_clear_radius)
 	_rain_light = _make_rain("RainLight", 220, 1.0)
 	_rain_heavy = _make_rain("RainHeavy", 400, 1.2)
+	_snow_quiet = _make_snow("Snow", 230, 5.0, Vector2(0.18, 1.0), Vector2(26, 46))
+	_snow_storm = _make_snow("Blizzard", 1000, 1.2, Vector2(1.0, 0.34), Vector2(230, 340))
 	# Lightning: a flash over the whole screen (above the world tint, below the HUD).
 	var layer := CanvasLayer.new()
 	layer.name = "Lightning"
@@ -249,6 +283,7 @@ func _build_visuals() -> void:
 	# Sound: two rain loops mixed by the rain level, and thunder.
 	_sound_light = _make_loop("RainLightSound", RAIN_LIGHT_SOUND)
 	_sound_heavy = _make_loop("RainHeavySound", RAIN_HEAVY_SOUND)
+	_sound_wind = _make_loop("WindSound", WIND_SOUND)
 	var thunder := AudioStreamRandomizer.new()
 	thunder.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
 	thunder.random_pitch = 1.12
@@ -306,6 +341,42 @@ func _make_rain(node_name: String, amount: int, size: float) -> CPUParticles2D:
 	return p
 
 
+func _make_snow(node_name: String, amount: int, life: float, direction: Vector2, speed: Vector2) -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.name = node_name
+	p.z_index = 34
+	p.amount = amount
+	p.set_meta(&"amount", amount)
+	p.lifetime = life
+	p.preprocess = life
+	p.local_coords = false
+	p.emitting = false
+	p.texture = SNOWFLAKE if life > 3.0 else SNOW_STREAK
+	var mat := CanvasItemMaterial.new()
+	mat.particles_animation = true
+	mat.particles_anim_h_frames = 3 if life > 3.0 else 2
+	mat.particles_anim_v_frames = 1
+	mat.particles_anim_loop = false
+	p.material = mat
+	p.anim_offset_min = 0.0
+	p.anim_offset_max = 0.99 # each flake its own shape
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.direction = direction
+	p.spread = 12.0 if life > 3.0 else 5.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = speed.x
+	p.initial_velocity_max = speed.y
+	if life > 3.0: # it wanders as it falls
+		p.tangential_accel_min = -7.0
+		p.tangential_accel_max = 7.0
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.12, 0.8, 1.0])
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0)])
+	p.color_ramp = fade
+	add_child(p)
+	return p
+
+
 func _make_splash(amount: int) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	p.name = "Splashes%d" % amount
@@ -356,6 +427,8 @@ func _update_visuals(delta: float) -> void:
 		rect.size = cover.size.ceil()
 	_set_overlay(_clouds_rect, clouds)
 	_set_overlay(_fog_rect, fog)
+	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"tint", FOG_COLOR.lerp(DRIFT_COLOR, snow)) # blown snow is white
+	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"coverage", lerpf(0.36, 0.62, wind))
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	if _player:
@@ -376,13 +449,22 @@ func _update_visuals(delta: float) -> void:
 	_set_particles(_rain_heavy, heavy)
 	_set_particles(_splash_light, light)
 	_set_particles(_splash_heavy, heavy)
+	var quiet := clampf(snow / 0.4, 0.0, 1.0)
+	var storm := clampf((snow - 0.5) / 0.5, 0.0, 1.0)
+	for p: CPUParticles2D in [_snow_quiet, _snow_storm]: # it falls all over the view, not only from above
+		p.global_position = view.get_center() + (Vector2(-10.0, -30.0) if p == _snow_quiet else Vector2(-170.0, -70.0))
+		p.emission_rect_extents = view.size / 2.0 + Vector2(60.0, 50.0)
+		CameraZoom.fill(p, int(p.get_meta(&"amount")), true)
+	_set_particles(_snow_quiet, quiet)
+	_set_particles(_snow_storm, storm)
 	var inside := _player != null and Home.sheltered(get_tree(), _player.global_position)
 	_muffle = move_toward(_muffle, 0.3 if inside else 1.0, delta * 2.0) # the rain on the roof
 	light *= _muffle
 	heavy *= _muffle
 	_sound_light.volume_db = linear_to_db(maxf(light * (1.0 - heavy * 0.8) * 0.8, 0.0001))
 	_sound_heavy.volume_db = linear_to_db(maxf(heavy * 0.9, 0.0001))
-	for s: AudioStreamPlayer in [_sound_light, _sound_heavy]:
+	_sound_wind.volume_db = linear_to_db(maxf(wind * _muffle * 0.8, 0.0001))
+	for s: AudioStreamPlayer in [_sound_light, _sound_heavy, _sound_wind]:
 		var audible := s.volume_db > -60.0
 		if audible and not s.playing:
 			s.play()

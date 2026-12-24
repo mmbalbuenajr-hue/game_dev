@@ -3,7 +3,9 @@ extends Node2D
 ## Scatters the forest's monsters over the map at the start (kinds and numbers in `species` /
 ## `counts`, wolves in small packs via `pack_sizes`), never near the camp, only on open ground
 ## (no tree, rock or plot on the tile). A monster that dies comes back somewhere else after
-## respawn_seconds, out of the player's sight. Monsters go into the y-sorted Entities node.
+## respawn_seconds, out of the player's sight. Where there are seasons, kinds and numbers are the season's
+## (SeasonData.monsters): when it turns, those that don't belong any more leave while nobody looks and the new
+## ones come (`turn_over`). Monsters go into the y-sorted Entities node.
 
 const MONSTER_SCRIPT := preload("res://game/monsters/monster.gd")
 
@@ -25,6 +27,8 @@ var _entities: Node2D
 var _ground: TileMapLayer
 var _camp: Vector2
 var _cells: Rect2i
+var _wait: float = 0.0
+var _pending: int = 0 # deaths that are still to be made good
 
 
 func _ready() -> void:
@@ -47,6 +51,8 @@ func _spawn_all() -> void:
 		return
 	_camp = player.global_position if player else Vector2.ZERO
 	_cells = _ground.get_used_rect()
+	_take_season()
+	_wait = 5.0
 	for i in species.size():
 		var count := counts[i] if i < counts.size() else 0
 		var pack := pack_sizes[i] if i < pack_sizes.size() else 1
@@ -58,19 +64,104 @@ func _spawn_all() -> void:
 			tries += 1
 
 
+## Kinds and numbers of the season there is now.
+func _take_season() -> void:
+	var now := Seasons.now(get_tree())
+	if now == null or now.monsters.is_empty():
+		return
+	species = now.monsters.duplicate()
+	counts = now.monster_counts.duplicate()
+	pack_sizes = now.monster_packs.duplicate()
+
+
+func _process(delta: float) -> void:
+	_wait -= delta
+	if _wait > 0.0 or _entities == null or Coop.guest():
+		return
+	_wait = 1.0
+	_take_season()
+	turn_over(4)
+
+
+## How many of each kind live now.
+func census() -> Dictionary:
+	var out := {}
+	for node in get_tree().get_nodes_in_group(&"monster"):
+		var m := node as Monster
+		if m and m.state != Monster.State.DEAD:
+			out[m.data] = int(out.get(m.data, 0)) + 1
+	return out
+
+
+## Brings the forest nearer to its season, `steps` monsters at a time, never in anyone's sight.
+func turn_over(steps: int) -> void:
+	var there := census()
+	var total := 0
+	var want := 0
+	for d: MonsterData in there:
+		total += int(there[d])
+	for i in counts.size():
+		want += counts[i]
+	for node in get_tree().get_nodes_in_group(&"monster"):
+		if steps <= 0:
+			break
+		var m := node as Monster
+		if m == null or m.state == Monster.State.DEAD or not m.has_meta(&"wild"):
+			continue
+		var i := species.find(m.data)
+		var most := counts[i] if i >= 0 else 0
+		if int(there.get(m.data, 0)) > most and not _seen(m.global_position):
+			there[m.data] = int(there[m.data]) - 1
+			total -= 1
+			steps -= 1
+			m.queue_free()
+	# newcomers, the kind that is missing most; those killed lately are waited for
+	var player := get_tree().get_first_node_in_group(&"player") as Node2D
+	while steps > 0 and total + _pending < want:
+		var i := _scarcest(there)
+		if i < 0:
+			return
+		var n := _spawn_pack(species[i], mini(maxi(pack_sizes[i], 1), counts[i] - int(there.get(species[i], 0))),
+			player.global_position if player else _camp, respawn_distance * CameraZoom.wide())
+		if n == 0:
+			return
+		there[species[i]] = int(there.get(species[i], 0)) + n
+		total += n
+		steps -= n
+
+
+## The kind that is furthest below its number (-1: none is).
+func _scarcest(there: Dictionary) -> int:
+	var best := -1
+	var least := 1.0
+	for i in species.size():
+		var share := float(there.get(species[i], 0)) / maxf(counts[i], 1.0)
+		if counts[i] > 0 and share < least:
+			least = share
+			best = i
+	return best
+
+
+func _seen(at: Vector2) -> bool:
+	for p in Coop.players(get_tree()):
+		if p.global_position.distance_to(at) < Monster.ACTIVE_RANGE / CameraZoom.FARTHEST:
+			return true
+	return false
+
+
 ## Puts `size` monsters together on a free spot at least `away` pixels from `from`. Returns how many.
 func _spawn_pack(data: MonsterData, size: int, from: Vector2, away: float) -> int:
 	for attempt in 40:
 		var cell := Vector2i(_rng.randi_range(_cells.position.x + 3, _cells.end.x - 4),
 			_rng.randi_range(_cells.position.y + 3, _cells.end.y - 4))
 		var at := _ground.map_to_local(cell)
-		if at.distance_to(from) < away or not is_free(at):
+		if at.distance_to(from) < away or at.distance_to(_camp) < safe_radius or not is_free(at):
 			continue
 		var n := 0
 		for k in size:
 			var spot := at if k == 0 else at + Vector2(_rng.randf_range(-24, 24), _rng.randf_range(-24, 24))
 			if k == 0 or is_free(spot):
-				spawn(data, spot)
+				spawn(data, spot).set_meta(&"wild", true)
 				n += 1
 		return n
 	return 0
@@ -97,7 +188,16 @@ func spawn(data: MonsterData, at: Vector2) -> Monster:
 
 
 func _on_died(monster: Monster) -> void:
+	if not monster.has_meta(&"wild"):
+		return
+	_pending += 1
 	var data := monster.data
 	get_tree().create_timer(respawn_seconds, false).timeout.connect(func() -> void:
+		_pending -= 1
+		var there := census()
+		var i := species.find(data)
+		if i < 0 or int(there.get(data, 0)) >= counts[i]: # the season has moved on
+			i = _scarcest(there)
 		var player := get_tree().get_first_node_in_group(&"player") as Node2D
-		_spawn_pack(data, 1, player.global_position if player else _camp, respawn_distance * CameraZoom.wide()))
+		if i >= 0:
+			_spawn_pack(species[i], 1, player.global_position if player else _camp, respawn_distance * CameraZoom.wide()))

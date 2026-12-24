@@ -9,9 +9,20 @@ extends Resource
 @export var stages: Array[Texture2D] = []
 ## Watered days it takes to reach each stage: stage_days[i] for stages[i] (stage 0 = 0).
 @export var stage_days: Array[int] = [0, 1, 2, 3, 4]
+## Seasons it grows in (empty: all of them). In others it can't be sown and stands still.
+@export var seasons: Array[StringName] = []
+## It outlives the first frost; the rest withers when winter comes.
+@export var hardy: bool = false
+## Seeds a harvest gives back: always one, and one more with this chance.
+@export var seed_item: ItemData
+@export_range(0.0, 1.0) var seed_chance: float = 0.4
 ## What harvesting a grown one gives.
 @export var harvest_item: ItemData
 @export var harvest_count: int = 1
+
+
+func grows_in(season: StringName) -> bool:
+	return seasons.is_empty() or seasons.has(season)
 
 
 ## Stage for a number of watered days.

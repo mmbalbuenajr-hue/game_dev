@@ -13,6 +13,7 @@ const WORM_SIGHT := 130.0 ## px a crow spots a worm from
 
 signal startled
 
+var coat: Color = Color.WHITE ## a season's coat (CritterSpawner)
 var data: CritterData
 var nut_chance: float = 0.4 ## that a fleeing squirrel drops a nut
 var state: State = State.IDLE
@@ -71,6 +72,8 @@ func _ready() -> void:
 	_sprite.offset = data.sprite_offset
 	if not data.tints.is_empty():
 		_sprite.modulate = data.tints[_rng.randi() % data.tints.size()]
+	elif coat != Color.WHITE:
+		_sprite.modulate = coat
 	if data.glow:
 		var add := CanvasItemMaterial.new()
 		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_o4pa0"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="2_5okeu"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/spider/spider_frames.tres" id="3_h1vw0"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="4_hcw6b"]
+
+[resource]
+script = ExtResource("4_hcw6b")
+id = &"spider"
+display_name = "Woodland Spider"
+book_order = 4
+kind = "VERMIN"
+habitat = "DARK THICKETS"
+lore = "It spins no web worth the name. It waits under roots with its legs folded, and what walks past does not walk far."
+advice = "It rears before it pounces: that is your moment. Its bite leaves venom, so take it on the shield."
+multipliers = {
+&"blunt": 1.4,
+&"fire": 1.7,
+&"pierce": 1.0,
+&"slash": 1.0
+}
+knockback = 140.0
+max_poise = 14.0
+poise_regen = 7.0
+vulnerable_time = 2.0
+hurt_side = Rect2(-16, -25, 33, 23)
+hurt_front = Rect2(-17, -26, 34, 24)
+ground_side = Vector2(13, 6)
+ground_front = Vector2(13, 6)
+wander_speed = 18.0
+chase_speed = 54.0
+aggro_radius = 85.0
+leash_radius = 200.0
+attack_range = 22.0
+hit_reach = 27.0
+attack_cooldown = 1.6
+attack_windup = 0.45
+lunge_speed = 120.0
+hit_poison = 1.0
+hit_poison_time = 4.0
+drop_items = Array[ExtResource("1_o4pa0")]([ExtResource("2_5okeu")])
+drop_chances = PackedFloat32Array(0.85)
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(2)
+frames = ExtResource("3_h1vw0")
+sprite_offset = Vector2(0, -16)
+body_radius = 6.0
+shadow_width = 24.0
+bar_height = 32.0
+attack_hit_frame = 5

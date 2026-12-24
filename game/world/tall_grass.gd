@@ -49,6 +49,8 @@ const TRAIL_STEP := 9.0
 @export var straighten_seconds: float = 2.5
 ## Chance a cut clump drops Plant Fiber.
 @export var fiber_chance: float = 0.2
+## Chance of a seed of the season's crops instead (SeasonData.wild_seeds).
+@export var seed_chance: float = 0.05
 ## No grass within these radii (tiles) of these cells: the camp and the smoke test's open ground.
 @export var keep_clear: Dictionary = {Vector2i(152, 101): 30.0, Vector2i(40, 34): 14.0, Vector2i(140, 95): 12.0,
 	Vector2i(24, 22): 12.0}
@@ -184,6 +186,22 @@ func speed_scale_at(at: Vector2) -> float:
 	return slow_factor if is_grass(at) else 1.0
 
 
+## Every clump's sprite (Seasons).
+func sprites() -> Array[Sprite2D]:
+	var out: Array[Sprite2D] = []
+	out.assign(_cells.values())
+	return out
+
+
+## Its picture (the season's, where there are seasons).
+func _paint(s: Sprite2D, picture: Texture2D) -> void:
+	s.texture = picture
+	s.set_meta(&"usual_art", picture)
+	var seasons := Seasons.of(get_tree())
+	if seasons:
+		seasons.dress(s)
+
+
 func clump_count() -> int:
 	return _cells.size()
 
@@ -271,13 +289,19 @@ func _on_swept(item: ItemData, origin: Vector2, aim: Vector2, reach: float, arc_
 
 func _cut_cell(cell: Vector2i, from: Vector2, loot: bool = true) -> void:
 	var s: Sprite2D = _cells[cell]
-	s.texture = _stubbles[_rng.randi() % _stubbles.size()]
+	_paint(s, _stubbles[_rng.randi() % _stubbles.size()])
 	_cut[cell] = _day
 	_burst(s, (s.global_position - from).normalized())
-	if loot and _rng.randf() < fiber_chance and ResourceLoader.exists(FIBER_PATH):
+	var now := Seasons.now(get_tree())
+	var found: ItemData = null
+	if loot and now and not now.wild_seeds.is_empty() and _rng.randf() < seed_chance:
+		found = now.wild_seeds[_rng.randi() % now.wild_seeds.size()]
+	elif loot and _rng.randf() < fiber_chance and ResourceLoader.exists(FIBER_PATH):
+		found = load(FIBER_PATH)
+	if found:
 		var pickup := Node2D.new()
 		pickup.set_script(PICKUP)
-		pickup.set(&"item", load(FIBER_PATH))
+		pickup.set(&"item", found)
 		pickup.position = s.global_position + Vector2(0, -2)
 		var parent := _ground.get_parent().get_node_or_null(^"Entities")
 		(parent if parent else get_parent()).add_child(pickup)
@@ -322,7 +346,7 @@ func _on_day_passed(_day_number: int = 0) -> void:
 ## Grows a cut clump back at once (tests and debugging use it too).
 func _regrow(cell: Vector2i) -> void:
 	var s: Sprite2D = _cells[cell]
-	s.texture = _clump_for(cell)
+	_paint(s, _clump_for(cell))
 	_cut.erase(cell)
 
 
@@ -375,7 +399,7 @@ func _build() -> void:
 			chunks[key] = chunk
 			_chunks.append(chunk)
 		var s := Sprite2D.new()
-		s.texture = _clump_for(cell)
+		_paint(s, _clump_for(cell))
 		s.centered = false
 		s.offset = Vector2(-19, -31) # the clump's base on the node
 		s.flip_h = rng.randf() < 0.5
@@ -463,5 +487,5 @@ func load_state(state: Dictionary) -> void:
 	var ages: Dictionary = state.get("cut", {})
 	for cell: Vector2i in ages:
 		if _cells.has(cell):
-			(_cells[cell] as Sprite2D).texture = _stubbles[absi(cell.x + cell.y) % _stubbles.size()]
+			_paint(_cells[cell] as Sprite2D, _stubbles[absi(cell.x + cell.y) % _stubbles.size()])
 			_cut[cell] = _day - int(ages[cell])

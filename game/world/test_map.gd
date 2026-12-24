@@ -14,6 +14,7 @@ var _last_view := Rect2()
 
 
 func _ready() -> void:
+	add_child(Seasons.new()) # the forest has seasons; a dungeon's map makes none
 	ground.add_to_group(&"world_ground") # the minimap reads it
 	var cells := ground.get_used_rect()
 	var tile := Vector2(ground.tile_set.tile_size)

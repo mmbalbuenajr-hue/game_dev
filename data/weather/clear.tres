@@ -10,4 +10,4 @@ display_name = "Clear"
 icon = ExtResource("1_wryn8")
 min_segments = 6
 max_segments = 14
-season_weights = PackedFloat32Array(3, 2, 2.5, 5)
+season_weights = PackedFloat32Array(3, 3, 2.5, 6)

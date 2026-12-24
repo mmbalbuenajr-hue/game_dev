@@ -5,7 +5,7 @@ extends MenuPage
 ## advice, and what it drops (once he has slain one).
 
 const LIST_W := 122.0
-const ROW_H := 20.0
+const ROW_H := 12.0
 const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire"]
 ## Damage multiplier from -> how many pips (under the last: it shrugs it off).
 const PIPS: Array = [[1.75, 3], [1.15, 2], [0.95, 1]]
@@ -82,7 +82,7 @@ func _draw() -> void:
 		else:
 			dashes(Vector2(r.position.x, r.end.y), r.size.x)
 		var known := _book.is_known(data.id)
-		text(data.display_name.to_upper() if known else "? ? ?", r.position + Vector2(8, 12), (LIT if on else CREAM) if known else (CREAM if on else FAINT))
+		text(data.display_name.to_upper() if known else "? ? ?", r.position + Vector2(8, 9), (LIT if on else CREAM) if known else (CREAM if on else FAINT))
 	var data := _book.kinds[selected]
 	var page := Rect2(LIST_W + 26, 10, size.x - LIST_W - 38, size.y - 20)
 	plate(page)
@@ -151,7 +151,7 @@ func _draw_drops(data: MonsterData, at: Vector2) -> void:
 		draw_texture(item.icon, Vector2(at.x, y))
 		text(item.display_name.to_upper(), Vector2(at.x + 20, y + 11), CREAM)
 		text_right("%d%%" % roundi(data.drop_chances[i] * 100.0), Vector2(at.x + LIST_W, y + 11), LIT)
-		y += 18
+		y += 16
 
 
 static func _speed(px: float) -> String:

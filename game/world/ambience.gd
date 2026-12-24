@@ -12,10 +12,31 @@ func _ready() -> void:
 			_full[p] = [p.amount, p.emission_rect_extents]
 
 
+## What the season lets drift through the air (Seasons): how many, and their colours (none: no leaves at all).
+func set_drift(amount: int, colors: PackedColorArray) -> void:
+	var p := get_node(^"Leaves") as CPUParticles2D
+	p.emitting = amount > 0
+	p.visible = amount > 0
+	if amount <= 0:
+		return
+	_full[p] = [amount, (_full[p] as Array)[1]]
+	if not colors.is_empty():
+		var g := Gradient.new()
+		g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+		var at := PackedFloat32Array()
+		for i in colors.size():
+			at.append(float(i) / colors.size())
+		g.offsets = at
+		g.colors = colors
+		p.color_initial_ramp = g
+
+
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_2d()
 	if cam:
 		global_position = cam.get_screen_center_position()
 	for p: CPUParticles2D in _full:
+		if not p.visible:
+			continue
 		p.emission_rect_extents = (_full[p][1] as Vector2) * CameraZoom.wide()
 		CameraZoom.fill(p, int(_full[p][0]))
