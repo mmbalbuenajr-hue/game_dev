@@ -1855,7 +1855,15 @@ func _combat_checks() -> void:
 	var sta := player.stamina
 	var hp0 := player.health
 	var through := player.take_hit(20.0, front)
-	_check(through < 20.0 * 0.5 and player.stamina < sta, "a hit from the front is blocked: little damage, stamina spent (%.1f)" % through)
+	_check(through < 20.0 * 0.5 and player.stamina >= sta, "a hit from the front is blocked: little damage, no stamina spent (%.1f)" % through)
+	_check(is_equal_approx(player.shield, player.shield_max() - 20.0), "the shield is worn by the blow (%.0f of %.0f)"
+		% [player.shield, player.shield_max()])
+	var impacts := 0
+	for n in player.get_parent().get_children():
+		impacts += 1 if n is ShieldImpact else 0
+	_check(impacts == 1, "the blow flares on the shield")
+	var shield_bar := player.get_node("ShieldBar") as ShieldBar
+	_check(shield_bar.wanted() and is_equal_approx(shield_bar.share(), 0.5), "the bar over his head shows half a shield")
 	_check(String(player.sprite.animation).begins_with("block_hit_heavy_"),
 		"a heavy blow on the shield rocks him back (%s)" % player.sprite.animation)
 	await create_timer(0.8).timeout
@@ -1868,11 +1876,26 @@ func _combat_checks() -> void:
 	await create_timer(0.5).timeout
 	player._invulnerable = 0.0
 	player.stamina = player.max_stamina
-	player.stamina = 1.0
+	player.shield = 5.0
 	player.take_hit(20.0, front)
-	_check(player.is_guard_broken() and not player.is_blocking(), "out of stamina the guard breaks")
+	_check(player.is_guard_broken() and player.is_shield_broken() and not player.is_blocking(), "worn out, the shield breaks")
+	_check(player.shield_broken_left() > 4.5, "for 5 seconds (%.1f)" % player.shield_broken_left())
+	await create_timer(1.5).timeout
+	_check(not player.is_guard_broken() and not player.is_blocking(), "holding Shift doesn't raise a broken shield")
+	player.stamina = player.max_stamina
+	_check(not player.combat_input(&"heavy", ahead) and not player.is_attacking(), "nor can he bash with it")
+	_check(player.combat_input(&"light", ahead) and player.is_attacking(), "but the sword still cuts")
+	await create_timer(1.0).timeout
+	_check(player.is_shield_broken(), "it stays broken")
+	await create_timer(2.8).timeout
+	_check(not player.is_shield_broken() and is_equal_approx(player.shield, player.shield_max()) and player.is_blocking(),
+		"then it is whole again and Shift raises it")
+	player.shield = 20.0
+	player._shield_rest = 0.3
 	Input.action_release(&"block")
 	await create_timer(1.0).timeout
+	_check(player.shield > 23.0 and player.shield < 32.0, "left alone, a worn shield recovers bit by bit (%.1f)" % player.shield)
+	player.restore_shield()
 	player._invulnerable = 0.0
 	player.stamina = player.max_stamina
 	Input.action_press(&"block")

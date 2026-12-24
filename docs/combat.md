@@ -167,9 +167,16 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - The aim is locked while it plays; Shift or Space cancel it; after it the combo starts over.
 - **Block**:
   - stops 80% of a hit inside 70° of his facing;
-  - costs 1.5 stamina per point of damage blocked;
+  - wears the shield, not his stamina: `Player.shield` loses the blow's full damage out of
+    `WeaponClass.shield_strength` (40: four rootling blows, six wolf bites). It recovers 10 a second from 2.5 s
+    after the last blocked hit (half as fast while held up);
+  - `ShieldBar` over his head shows it (on guard, or until it is whole), and so does the ring round the wheel's
+    Block button;
+  - every blocked hit: `ShieldImpact` (a star, a ward of light on the shield's side, sparks thrown back), the
+    shield flashes, the `shield_block` sound, shake, and both he and the attacker freeze for a beat;
   - the attacker takes 6 poise;
-  - at 0 stamina the guard breaks (0.8 s stagger).
+  - at 0 the **shield breaks**: 0.8 s stagger, then no block and no shield attacks for `shield_break_seconds` (5);
+    the sword still works. After that it is whole again (a glint, `shield_restored`).
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
   (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`
   under its sequence, the chain's standard third attack plays and `Player.finisher_started(sequence,

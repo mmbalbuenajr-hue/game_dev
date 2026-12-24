@@ -19,6 +19,7 @@ Harvesting (game/world/harvestable.gd):
   pluck_N          picking up a mushroom or a stick
 Player (game/player/player.gd):
   dash_whoosh_N    a dash: a quick rising-then-falling rush of air and cloth
+  shield_block_N, shield_break_N, shield_ready_N    a blow on the raised shield, it breaking, whole again
 
 Fishing (game/fishing/): fishing_cast, bobber_plop, fish_nibble, fish_bite, reel_click, line_strain,
   line_warning, fish_splash, line_snap, fish_catch, fish_approach, reel_good, reel_perfect, reel_miss
@@ -445,6 +446,41 @@ def shield_slam(seed: int) -> np.ndarray:
     patter = band(grains(rng, dur, 26, (0.002, 0.006), lambda r: r.uniform(0.05, 0.3), (0.15, 0.8)), 600, 4000)
     return finish(1.3 * thud + 0.8 * punch + 0.3 * clang + 0.5 * crack + 1.1 * rumble + 0.5 * patter, 0.9)
 
+
+def shield_block(seed: int) -> np.ndarray:
+    """A blow on the raised shield: a hard knock on the boards and a short dull ring off the iron boss."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.42)
+    f0 = rng.uniform(120, 150)
+    knock = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.9 * np.exp(-t / 0.012))) / RATE) * np.exp(-t / 0.05)
+    slap = band(rng.normal(0, 1, t.size), 500, 3500) * np.exp(-t / 0.012)
+    clang = ring(rng, t, (rng.uniform(520, 600), rng.uniform(1130, 1260), rng.uniform(1900, 2150)), (0.04, 0.11))
+    return finish(1.2 * knock + 0.9 * slap + 0.28 * clang, 0.8)
+
+
+def shield_break(seed: int) -> np.ndarray:
+    """The shield gives way: a heavy crack, boards splitting, a bent clang and pieces pattering down."""
+    rng = np.random.default_rng(seed)
+    dur = 0.95
+    t = t_axis(dur)
+    thud = np.sin(2 * np.pi * np.cumsum(75 * (1 + 1.5 * np.exp(-t / 0.02))) / RATE) * np.exp(-t / 0.1)
+    crack = band(rng.normal(0, 1, t.size), 300, 5000) * np.exp(-t / 0.02)
+    split = band(grains(rng, dur, 34, (0.003, 0.012), lambda r: r.uniform(0.01, 0.22), (0.3, 1.0)), 500, 5000)
+    bend = np.sin(2 * np.pi * np.cumsum(rng.uniform(430, 500) * (1 - 0.35 * t / dur)) / RATE) * np.exp(-t / 0.18)
+    patter = band(grains(rng, dur, 22, (0.002, 0.007), lambda r: r.uniform(0.25, 0.8), (0.1, 0.4)), 700, 5000)
+    return finish(1.2 * thud + 1.0 * crack + 1.0 * split + 0.25 * bend + 0.6 * patter, 0.9)
+
+
+def shield_ready(seed: int) -> np.ndarray:
+    """The shield is whole again: a soft double tap on the rim with a clear little ring."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.4)
+    tap = ring(rng, t, (880, 1320, 2640), (0.05, 0.12)) * np.exp(-t / 0.12)
+    out = 0.5 * tap
+    place(out, tap, 0.09)
+    return finish(out, 0.4)
+
+
 # ---------------------------------------------------------------- fishing (game/fishing/)
 
 def fishing_cast(seed: int) -> np.ndarray:
@@ -667,6 +703,9 @@ SETS = {
     "reel_good": (reel_good, 3),
     "reel_perfect": (reel_perfect, 2),
     "reel_miss": (reel_miss, 3),
+    "shield_block": (shield_block, 3),
+    "shield_break": (shield_break, 2),
+    "shield_ready": (shield_ready, 1),
 }
 
 

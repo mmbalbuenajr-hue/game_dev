@@ -3,7 +3,7 @@ extends Control
 ## Lower-right combat wheel (action-RPG style). The big button is the left click: in combat stance the
 ## left-click attack of his weapon class (Sword & Shield: the sword), otherwise the item in hand. Small
 ## buttons curve around it: Dash (Space, with its cooldown sweep), the right-click attack (the shield)
-## and Block (Shift, lit while the shield is up, red when the guard is broken). Each attack button shows
+## and Block (Shift, lit while the shield is up, the seconds left while the shield is broken). Each attack button shows
 ## the icon of the weapon its next attack uses. Over the big
 ## button, pips show the combo so far (L / H letters), the last pip gold for the finisher slot. A button
 ## he can't afford (stamina) is dimmed red. Hover a button for its name; click it to use it.
@@ -76,9 +76,14 @@ func _has_point(point: Vector2) -> bool:
 	return button_at(point) != -2
 
 
-## Seconds of cooldown left and the full cooldown, for small button `i` (only Dash has one).
+## Seconds of cooldown left and the full cooldown, for small button `i` (Dash, and Block while the shield is broken).
 func cooldown(i: int) -> Vector2:
-	if _player == null or i != DASH:
+	if _player == null:
+		return Vector2.ZERO
+	if i == BLOCK:
+		var wc := _player.weapon_class()
+		return Vector2(_player.shield_broken_left(), wc.shield_break_seconds if wc else 5.0)
+	if i != DASH:
 		return Vector2.ZERO
 	return Vector2(_player.dash_cooldown_left(), _player.dash_cooldown)
 
@@ -200,9 +205,10 @@ func _affordable(i: int) -> bool:
 			return _player.stamina >= _player.dash_stamina_cost
 		HEAVY:
 			var heavy := next_attack(&"heavy")
-			return heavy != null and _player.stamina >= heavy.stamina_cost
+			return heavy != null and _player.stamina >= heavy.stamina_cost \
+				and not (heavy.source == AttackData.Source.SECONDARY and _player.is_shield_broken())
 		BLOCK:
-			return _player.combat_stance and not _player.is_guard_broken()
+			return _player.combat_stance and not _player.is_shield_broken()
 	return true
 
 
@@ -234,6 +240,9 @@ func _draw() -> void:
 				_centred(r.get_center() + Vector2(0, 3), str(ceili(cd.x)), TEXT)
 		if i == DASH and _ready_flash > 0.0:
 			draw_arc(r.get_center(), SMALL_INNER + 0.5, 0.0, TAU, 24, Color(1.0, 0.95, 0.8, _ready_flash / 0.35), 1.0)
+		if i == BLOCK and not _player.is_shield_broken() and _player.shield < _player.shield_max(): # what's left of it
+			draw_arc(r.get_center(), SMALL_INNER + 2.0, -PI / 2.0, -PI / 2.0 + TAU * _player.shield / _player.shield_max(),
+				32, ShieldBar.fill_color(_player.shield / _player.shield_max()), 1.0)
 		if i == BLOCK and _player.is_blocking():
 			draw_arc(r.get_center(), SMALL_INNER + 0.5, 0.0, TAU, 24, Color(0.62, 0.8, 1.0, 0.9), 1.0)
 		if i == HEAVY and current and current.input == &"heavy":

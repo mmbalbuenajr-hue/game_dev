@@ -505,7 +505,7 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
 	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
-	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "puddle_step": 4,
+	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "shield_block": 3, "shield_break": 2, "shield_ready": 1, "puddle_step": 4,
 	"fishing_cast": 2, "bobber_plop": 3, "fish_nibble": 3, "fish_bite": 2, "reel_click": 3, "line_strain": 2,
 	"line_warning": 2, "fish_splash": 3, "line_snap": 2, "fish_catch": 2, "fish_approach": 2,
 	"reel_good": 3, "reel_perfect": 2, "reel_miss": 3}

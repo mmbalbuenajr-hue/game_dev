@@ -15,7 +15,7 @@ extends CharacterBody2D
 ## click (&"heavy") attack with his weapon class (Sword & Shield: the sword, the shield), three-hit
 ## combos whose third hit is a finisher picked by the sequence (ComboTracker, WeaponClass), inputs
 ## buffered and cancel windows per attack (AttackData); Shift holds the shield up (block: 30% speed,
-## stamina per blocked hit, guard break at 0); Space dashes. Hits go through AttackResolver and
+## blocked hits wear the shield; worn out it breaks for 5 s); Space dashes. Hits go through AttackResolver and
 ## DamageCalc (poise, armor, statuses), with hitstop and camera shake. Picking a work tool or seeds
 ## puts the weapons away.
 
@@ -52,8 +52,10 @@ signal combo_changed(sequence: String)
 signal block_changed(on: bool)
 ## A hit was blocked (its damage before the shield).
 signal blocked(amount: float)
-## Blocking ran out of stamina: the guard broke and he staggered.
+## The shield gave way under a blocked hit: he staggers and can't use it for a while.
 signal guard_broken
+## The broken shield is whole again.
+signal shield_restored
 ## A potion (index in `potions`) was drunk.
 signal potion_drunk(index: int)
 ## Weapons drawn (combat stance) or put away (normal stance).
@@ -191,7 +193,12 @@ var _lunge_speed: float = 0.0
 var _hitstop_left: float = 0.0
 var _shake: float = 0.0
 var _blocking: bool = false
-var _guard_broken: float = 0.0
+var _guard_broken: float = 0.0 # the stagger when the shield breaks
+## What the shield can still take (WeaponClass.shield_strength when whole; shown by ShieldBar).
+var shield: float = 40.0
+var _shield_broken: float = 0.0 # seconds until a broken shield is whole again
+var _shield_rest: float = 0.0 # seconds until it starts to recover
+var _shield_flash: float = 0.0
 var _reacting: float = 0.0
 var _drawing: int = 0 # 1 drawing the weapons (weapon_draw), -1 sheathing (it reversed), 0 neither
 var aim_indicator: Node2D
@@ -257,6 +264,8 @@ func _ready() -> void:
 	aim_indicator.name = "AimIndicator"
 	aim_indicator.set_script(load("res://game/player/aim_indicator.gd"))
 	add_child(aim_indicator)
+	shield = shield_max()
+	add_child(ShieldBar.new())
 	move_child(aim_indicator, 0) # under the body
 	_refresh_held()
 	reset_idle_timer()
@@ -495,8 +504,8 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 		return false
 	var weapon := equipment.get_item(ItemData.Slot.SECONDARY if attack.source == AttackData.Source.SECONDARY \
 		else ItemData.Slot.PRIMARY)
-	if weapon == null:
-		combo.sequence = before
+	if weapon == null or (attack.source == AttackData.Source.SECONDARY and is_shield_broken()):
+		combo.sequence = before # nothing in that hand, or a broken shield
 		return false
 	spend_stamina(attack.stamina_cost)
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
@@ -697,13 +706,57 @@ func is_guard_broken() -> bool:
 	return _guard_broken > 0.0
 
 
+## Broken: no blocking and no shield attacks until it is whole again (shield_broken_left).
+func is_shield_broken() -> bool:
+	return _shield_broken > 0.0
+
+
+func shield_broken_left() -> float:
+	return _shield_broken
+
+
+func shield_max() -> float:
+	var wc := weapon_class()
+	return wc.shield_strength if wc else 40.0
+
+
+## Makes the shield whole at once.
+func restore_shield() -> void:
+	var was_broken := is_shield_broken()
+	_shield_broken = 0.0
+	_shield_rest = 0.0
+	shield = shield_max()
+	if was_broken:
+		shield_restored.emit()
+
+
+func _update_shield(delta: float) -> void:
+	_shield_flash = maxf(_shield_flash - delta * 6.0, 0.0)
+	if _shield_broken > 0.0:
+		_shield_broken -= delta
+		if _shield_broken <= 0.0:
+			restore_shield()
+			if combat_stance and _knocked_out <= 0.0:
+				_shield_flash = 1.0
+				rig.off_hand.add_child(GlintFx.new())
+				_play_sound(&"shield_ready")
+	elif shield < shield_max():
+		_shield_rest -= delta
+		if _shield_rest <= 0.0:
+			shield = minf(shield + weapon_class().shield_regen * (0.5 if _blocking else 1.0) * delta, shield_max()) \
+				if weapon_class() else shield_max()
+	# the shield in his hand: a white flash when struck, dull and dark while broken
+	var look := Color(0.42, 0.38, 0.36) if _shield_broken > 0.0 else Color.WHITE
+	rig.off_hand.self_modulate = look.lerp(Color(2.4, 2.4, 2.6), _shield_flash)
+
+
 ## Raises or lowers the shield (block held in combat stance; needs a weapon class that can block and
 ## something in the off hand).
 func _set_blocking(on: bool) -> void:
 	if on:
 		var wc := weapon_class()
 		if not combat_stance or wc == null or not wc.can_block or _attack or is_dashing() or _using \
-				or _guard_broken > 0.0 or _reacting > 0.0 or _knocked_out > 0.0 \
+				or _guard_broken > 0.0 or is_shield_broken() or _reacting > 0.0 or _knocked_out > 0.0 \
 				or equipment.get_item(ItemData.Slot.SECONDARY) == null:
 			on = false
 	if on == _blocking:
@@ -729,16 +782,24 @@ func _blocks_from(from: Vector2) -> bool:
 	return wc != null and (to.length() < 1.0 or rad_to_deg(absf(facing_vector(facing).angle_to(to))) <= wc.block_arc)
 
 
-## A blocked hit: the shield stops block_reduction of it, stamina pays for it (out of stamina: guard
-## break, a stagger) and the attacker's poise takes a knock. Returns the damage that got through.
+## A blocked hit: the shield stops block_reduction of it and is worn by the whole blow (worn out: it
+## breaks, he staggers and can't use it for shield_break_seconds); the attacker's poise takes a knock.
+## Returns the damage that got through.
 func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 	var wc := weapon_class()
-	var cost := amount * wc.block_stamina_per_damage
+	var hand := rig.get_node_or_null(^"HandL") as Node2D
+	var at := hand.global_position if hand else global_position + Vector2(0, -10)
+	var toward := (from - global_position).normalized()
+	shield = maxf(shield - amount, 0.0)
+	_shield_rest = wc.shield_regen_delay
+	_shield_flash = 1.0
 	if attacker and attacker.has_method(&"take_poise"):
 		attacker.call(&"take_poise", wc.block_poise_damage)
-	if stamina < cost:
-		stamina = 0.0
-		vitals_changed.emit()
+	if shield <= 0.0:
+		_shield_broken = wc.shield_break_seconds
+		ShieldImpact.spawn(self, at, toward, 2.0, true)
+		_play_sound(&"shield_break")
+		SpeechBubble.say(self, "SHIELD BROKEN!", 44.0)
 		_guard_broken = wc.guard_break_time
 		_set_blocking(false)
 		guard_broken.emit()
@@ -748,26 +809,28 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		_knock = (global_position - from).normalized() * hit_knockback
 		hurt.emit(through)
 		take_damage(through)
-		shake_camera(3.0)
+		shake_camera(4.0)
 		return through
-	spend_stamina(cost, true)
+	if wc.block_stamina_per_damage > 0.0:
+		spend_stamina(amount * wc.block_stamina_per_damage, true)
 	var dealt := amount * (1.0 - wc.block_reduction) * (1.0 - resistance())
 	var heavy := amount >= block_heavy_threshold
 	_invulnerable = 0.25
 	_knock = (global_position - from).normalized() * hit_knockback * (0.7 if heavy else 0.35)
 	blocked.emit(amount)
-	_play_sound(&"tool_clink")
+	_play_sound(&"shield_block")
 	if heavy:
 		_play_sound(&"trunk_knock")
-	shake_camera(2.4 if heavy else 1.0)
-	hitstop(0.07 if heavy else 0.03)
+	shake_camera(2.8 if heavy else 1.4)
+	hitstop(0.09 if heavy else 0.05)
+	if attacker is Monster:
+		(attacker as Monster).hitstop(0.09 if heavy else 0.05) # both stop dead for a beat
 	# The guard takes it: a light hit jolts the shield, a heavy one rocks him back on his heels.
 	var react := StringName(("block_hit_heavy_" if heavy else "block_hit_light_") + facing)
 	if can_play(react):
 		sprite.play(react)
-	var hand := rig.get_node_or_null(^"HandL") as Node2D
-	var at := hand.global_position if hand else global_position + Vector2(0, -10)
-	_impact_burst(at, (from - at).normalized(), heavy) # sparks fly back toward the attacker
+	ShieldImpact.spawn(self, at, toward, 1.5 if heavy else 0.8)
+	_impact_burst(at, toward, heavy) # sparks fly back toward the attacker
 	if heavy:
 		_kick_dust(10, 0.6)
 	if dealt > 0.0:
@@ -846,6 +909,7 @@ func _update_combat_timers(delta: float) -> void:
 			sprite.play(idle_animation())
 	if _guard_broken > 0.0:
 		_guard_broken = maxf(_guard_broken - delta, 0.0)
+	_update_shield(delta)
 	if _hitstop_left > 0.0:
 		_hitstop_left -= delta
 		if _hitstop_left <= 0.0:
@@ -940,6 +1004,7 @@ func _wake_at_camp() -> void:
 	reset_physics_interpolation() # a jump, not a move: don't slide there
 	health = max_health
 	stamina = max_stamina
+	restore_shield()
 	_invulnerable = 2.0
 	_restoring.clear()
 	refill_potions()

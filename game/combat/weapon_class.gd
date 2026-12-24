@@ -32,11 +32,20 @@ extends Resource
 @export_range(0.0, 1.0) var block_reduction: float = 0.8
 ## Degrees each side of his facing that the shield covers.
 @export var block_arc: float = 70.0
-## Stamina lost per point of damage blocked (before reduction).
-@export var block_stamina_per_damage: float = 1.5
+## What the shield can take before it breaks: every blocked hit wears it by its damage (before the
+## reduction). See Player.shield.
+@export var shield_strength: float = 40.0
+## Seconds the shield is useless once broken (no block, no shield attacks); then it is whole again.
+@export var shield_break_seconds: float = 5.0
+## An unbroken shield recovers this much a second, from shield_regen_delay after the last blocked hit
+## (half as fast while it is held up).
+@export var shield_regen: float = 10.0
+@export var shield_regen_delay: float = 2.5
+## Stamina lost per point of damage blocked (0: the shield pays for it, not his stamina).
+@export var block_stamina_per_damage: float = 0.0
 ## Poise damage the attacker takes when its hit is blocked (the shield turns the blow).
 @export var block_poise_damage: float = 6.0
-## Seconds he is staggered when a block runs out of stamina (guard break).
+## Seconds he is staggered when his shield breaks.
 @export var guard_break_time: float = 0.8
 ## Move speed while blocking (x the normal speed; 0 = rooted, he only turns to the aim).
 @export var block_move_scale: float = 0.3
