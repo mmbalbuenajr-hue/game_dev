@@ -253,6 +253,7 @@ var lift: float = 0.0
 var on_boards: bool = false
 var _raised: float = 0.0 # px his child nodes are raised by now
 var _ground_mask: int = 0
+var zoom: CameraZoom # the mouse wheel (not on other players' knights)
 var _phys_prev: Vector2 # his position at the start of the current physics step (for _place_camera)
 @onready var inventory: Inventory = $Inventory
 @onready var equipment: Equipment = $Equipment
@@ -273,6 +274,10 @@ func _ready() -> void:
 	camera.top_level = true # placed by _place_camera at his drawn position (see there)
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.global_position = global_position
+	zoom = CameraZoom.new()
+	zoom.name = "Zoom"
+	zoom.camera = camera
+	add_child(zoom)
 	_phys_prev = global_position
 	_base_max_health = max_health
 	_base_max_stamina = max_stamina
@@ -362,10 +367,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			inventory.select(i)
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed(&"hotbar_next"):
-		inventory.select_next(1)
-	elif event.is_action_pressed(&"hotbar_prev"):
-		inventory.select_next(-1)
+	if event.is_action_pressed(&"zoom_in", true):
+		zoom.step(1)
+	elif event.is_action_pressed(&"zoom_out", true):
+		zoom.step(-1)
 	elif event.is_action_pressed(&"debug_skeleton"):
 		rig.show_skeleton = not rig.show_skeleton
 		Monster.show_hit_areas = rig.show_skeleton

@@ -286,6 +286,7 @@ func _make_rain(node_name: String, amount: int, size: float) -> CPUParticles2D:
 	p.name = node_name
 	p.z_index = 34
 	p.amount = amount
+	p.set_meta(&"amount", amount)
 	p.lifetime = 0.55
 	p.preprocess = 0.55
 	p.local_coords = false
@@ -309,6 +310,7 @@ func _make_splash(amount: int) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	p.name = "Splashes%d" % amount
 	p.amount = amount
+	p.set_meta(&"amount", amount)
 	p.lifetime = 0.32
 	p.local_coords = false
 	p.emitting = false
@@ -368,6 +370,8 @@ func _update_visuals(delta: float) -> void:
 	for p: CPUParticles2D in [_splash_light, _splash_heavy]:
 		p.global_position = view.get_center()
 		p.emission_rect_extents = view.size / 2.0
+	for p: CPUParticles2D in [_rain_light, _rain_heavy, _splash_light, _splash_heavy]: # as thick at every zoom
+		CameraZoom.fill(p, int(p.get_meta(&"amount")), true)
 	_set_particles(_rain_light, light * (1.0 - heavy * 0.5))
 	_set_particles(_rain_heavy, heavy)
 	_set_particles(_splash_light, light)

@@ -7,7 +7,7 @@ extends CanvasLayer
 ## world, under the fireflies, the hints and the HUD.
 
 const LAYER := 1
-const MAX_LIGHTS := 24
+const MAX_LIGHTS := 48
 const SHADER := preload("res://game/world/night_vision.gdshader")
 
 @export var sight: float = 150.0 ## px he sees by himself
@@ -47,7 +47,7 @@ func _process(_delta: float) -> void:
 	_material.set_shader_parameter(&"lights", _lights)
 	_material.set_shader_parameter(&"light_count", mini(_lights.size(), MAX_LIGHTS))
 	_material.set_shader_parameter(&"amount", _amount)
-	_material.set_shader_parameter(&"view", get_viewport().get_visible_rect().size)
+	_material.set_shader_parameter(&"view", get_viewport().get_visible_rect().size / CameraZoom.now)
 
 
 ## How dark the far dark is now (0 by day).
@@ -58,7 +58,7 @@ func amount() -> float:
 ## How dark a spot in the world is now, 0 (clear) .. amount().
 func darkness_at(at: Vector2) -> float:
 	_gather()
-	var p := get_viewport().get_canvas_transform() * at
+	var p := get_viewport().get_canvas_transform() * at / CameraZoom.now
 	var dark := 1.0
 	for l in _lights:
 		dark *= 1.0 - l.w * (1.0 - smoothstep(0.35, 1.0, p.distance_to(Vector2(l.x, l.y)) / l.z))
@@ -67,8 +67,9 @@ func darkness_at(at: Vector2) -> float:
 
 func _gather() -> void:
 	_lights.clear()
-	var to_screen := get_viewport().get_canvas_transform()
-	var view := get_viewport().get_visible_rect()
+	# in art pixels from the screen's corner, whatever the zoom
+	var to_screen := get_viewport().get_canvas_transform().scaled(Vector2.ONE / CameraZoom.now)
+	var view := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size / CameraZoom.now)
 	for who in Coop.players(get_tree()):
 		if who.visible:
 			_add(to_screen * (who.drawn_position() + Vector2(0, -10)), sight if not who.remote else mate_sight, 1.0, view)

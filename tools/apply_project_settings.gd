@@ -59,6 +59,8 @@ func _init() -> void:
 		_action("hotbar_%d" % (i + 1), [number_keys[i]])
 	_action("hotbar_next", [], [MOUSE_BUTTON_WHEEL_DOWN])
 	_action("hotbar_prev", [], [MOUSE_BUTTON_WHEEL_UP])
+	_action("zoom_in", [KEY_EQUAL], [MOUSE_BUTTON_WHEEL_UP]) # over the hotbar the wheel picks a slot instead
+	_action("zoom_out", [KEY_MINUS], [MOUSE_BUTTON_WHEEL_DOWN])
 	_action("debug_skeleton", [KEY_F3]) # debug: draw the character's skeleton
 	_action("debug_fishing", [KEY_F6]) # debug: the fishing debug panel
 

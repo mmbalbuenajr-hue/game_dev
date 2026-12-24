@@ -150,9 +150,10 @@ func _physics_process(delta: float) -> void:
 	if _look_left <= 0.0 or not is_instance_valid(_player):
 		_look_left = 0.4
 		_player = _nearest_player()
-	var near := _player != null and global_position.distance_to(_player.global_position) < ACTIVE_RANGE
+	var awake := ACTIVE_RANGE * (1.0 / CameraZoom.FARTHEST if Coop.active() else CameraZoom.wide()) # a mate may have zoomed out
+	var near := _player != null and global_position.distance_to(_player.global_position) < awake
 	var own := get_tree().get_first_node_in_group(&"player") as Player if Coop.active() else _player
-	visible = near and own != null and global_position.distance_to(own.global_position) < ACTIVE_RANGE
+	visible = near and own != null and global_position.distance_to(own.global_position) < awake
 	if not near:
 		return # asleep while far away
 	if _hitstop > 0.0: # frozen for a moment by a heavy hit (weight)

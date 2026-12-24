@@ -46,6 +46,20 @@ static func _apply_volume(bus: StringName, steps: int) -> void:
 
 # ---------------------------------------------------------------- display
 
+## How close the view was last time (CameraZoom).
+static func zoom() -> float:
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	return float(cfg.get_value("display", "zoom", 1.0))
+
+
+static func set_zoom(to: float) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	cfg.set_value("display", "zoom", to)
+	cfg.save(PATH)
+
+
 static var _tired_vignette: int = -1 # not read yet
 
 

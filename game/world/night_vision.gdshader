@@ -1,8 +1,8 @@
 shader_type canvas_item;
 // The dark beyond what he can see at night (NightVision): clear round each light, black-blue further out.
-// lights: x, y (px in the 640x360 view), radius, strength.
+// lights: x, y (art pixels from the view's corner), radius, strength.
 
-uniform vec4 lights[24];
+uniform vec4 lights[48];
 uniform int light_count = 0;
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 dark_color = vec3(0.012, 0.016, 0.045);

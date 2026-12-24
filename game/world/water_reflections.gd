@@ -236,7 +236,7 @@ func _update_movers(view: Rect2) -> void:
 	candidates.append_array(get_tree().get_nodes_in_group(&"boat"))
 	for n in candidates:
 		var m := n as Node2D
-		if m == null or not m.is_visible_in_tree() or m.global_position.distance_to(near) > mover_radius:
+		if m == null or not m.is_visible_in_tree() or m.global_position.distance_to(near) > mover_radius * CameraZoom.wide():
 			continue
 		if m.is_in_group(&"critter") and m.get_parent() and m.get_parent().is_in_group(&"pond_life"):
 			continue # fish swim under the surface: no reflection

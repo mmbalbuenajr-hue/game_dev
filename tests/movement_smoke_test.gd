@@ -24,6 +24,7 @@ func _run() -> void:
 	main = (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	player = main.get_node("TestMap/Entities/Player") as Player
+	player.zoom.set_zoom(1.0, true)
 	player.face_mouse_on_guard = false # headless: no real mouse to aim with; tests set his facing
 	await create_timer(0.3).timeout
 	await _shot("01_idle")
@@ -1343,6 +1344,7 @@ func _run() -> void:
 	await _pond_checks()
 	await _fort_checks()
 	await _home_checks()
+	await _zoom_checks()
 	await _save_checks()
 
 	if failures.is_empty():
@@ -3455,6 +3457,50 @@ func _frames(n: int) -> void:
 
 
 ## The house: rooms and their roof, rain, doors, furniture, building, storage, taking away, saving.
+## The mouse wheel zooms the view in crisp steps; over the hotbar it picks a slot.
+func _wheel(button: MouseButton, at: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = button
+		e.pressed = down
+		e.position = root.get_final_transform() * at
+		e.global_position = e.position
+		Input.parse_input_event(e)
+	await create_timer(0.1).timeout
+
+
+func _zoom_checks() -> void:
+	print("== zoom")
+	_check(CameraZoom.steps(3.0) == PackedFloat32Array([2.0 / 3.0, 1.0, 4.0 / 3.0, 5.0 / 3.0, 2.0]), "1080p: steps of whole pixels (%s)" % CameraZoom.steps(3.0))
+	for px in [1.0, 2.0, 3.0, 4.0, 6.0]:
+		var all := CameraZoom.steps(px)
+		_check(all.has(1.0) and all[0] >= CameraZoom.FARTHEST and all[0] < 1.0 and all[-1] <= CameraZoom.NEAREST and all[-1] > 1.0,
+			"at %d screen pixels a pixel he can zoom both ways (%s)" % [int(px), all])
+	player.zoom.set_zoom(1.0, true)
+	var middle := Vector2(320, 120)
+	var slot := player.inventory.selected
+	await _wheel(MOUSE_BUTTON_WHEEL_DOWN, middle)
+	await create_timer(0.8).timeout
+	_check(CameraZoom.now < 1.0 and is_equal_approx(player.camera.zoom.x, CameraZoom.now), "scrolling down shows more (%.2f)" % CameraZoom.now)
+	_check(player.inventory.selected == slot, "scrolling over the world leaves the hotbar alone")
+	_check(CameraZoom.wide() > 1.0, "wide() says how much more shows")
+	for k in 8:
+		await _wheel(MOUSE_BUTTON_WHEEL_UP, middle)
+	await create_timer(0.8).timeout
+	_check(is_equal_approx(CameraZoom.now, CameraZoom.NEAREST), "scrolling up looks closer, to the end of the range (%.2f)" % CameraZoom.now)
+	_check(not player.zoom.step(1), "and no closer")
+	var on_screen := root.get_canvas_transform() * player.drawn_position()
+	_check(on_screen.distance_to(Vector2(320, 180)) < 8.0, "he stays in the middle (%s)" % on_screen)
+	var bar := main.find_child("Hotbar", true, false) as Hotbar
+	var goal := CameraZoom.goal
+	await _wheel(MOUSE_BUTTON_WHEEL_DOWN, bar.get_global_transform_with_canvas() * bar.slot_rect(3).get_center())
+	_check(player.inventory.selected != slot and CameraZoom.goal == goal, "over the hotbar the wheel picks a slot")
+	await create_timer(1.2).timeout
+	_check(is_equal_approx(GameSettings.zoom(), goal), "the zoom is remembered")
+	player.zoom.set_zoom(1.0, true)
+	GameSettings.set_zoom(1.0)
+
+
 func _home_checks() -> void:
 	_release_all()
 	var home := get_first_node_in_group(&"home") as Home

@@ -182,13 +182,14 @@ func is_out(data: CritterData) -> bool:
 ## view so they don't pop up in front of him. INF if there is none now.
 func find_home(data: CritterData) -> Vector2:
 	var centre := _player.global_position
-	var view := Rect2(_view_centre() - VIEW_HALF, VIEW_HALF * 2.0)
+	var view := Rect2(_view_centre() - VIEW_HALF * CameraZoom.wide(), VIEW_HALF * 2.0 * CameraZoom.wide())
+	var reach_now := reach * CameraZoom.wide()
 	var outside := data.kind in [&"squirrel", &"crow", &"rabbit"]
 	for attempt in 24:
 		var at := Vector2.INF
 		match data.habitat:
 			&"tree", &"plant":
-				var prop := _random_prop(data.habitat, centre, reach)
+				var prop := _random_prop(data.habitat, centre, reach_now)
 				if prop:
 					var side := -1.0 if _rng.randf() < 0.5 else 1.0
 					at = prop.global_position + (Vector2(side * 12.0, 6.0) if data.habitat == &"tree" \
@@ -198,11 +199,11 @@ func find_home(data: CritterData) -> Vector2:
 			&"water":
 				at = _over_water(centre)
 			&"pond":
-				var reed := _random_prop(&"pond", centre, reach)
+				var reed := _random_prop(&"pond", centre, reach_now)
 				if reed:
 					at = reed.global_position + Vector2(_rng.randf_range(-6, 6), _rng.randf_range(2, 6))
 			_:
-				at = centre + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(160.0, reach)
+				at = centre + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(160.0, reach_now)
 		if at == Vector2.INF:
 			continue
 		if outside and view.has_point(at):
@@ -277,7 +278,7 @@ func is_water(at: Vector2) -> bool:
 func _over_water(centre: Vector2) -> Vector2:
 	var ponds: Array[Node2D] = []
 	for pond: Node in get_tree().get_nodes_in_group(&"pond"):
-		if (pond as Node2D).global_position.distance_to(centre) <= reach:
+		if (pond as Node2D).global_position.distance_to(centre) <= reach * CameraZoom.wide():
 			ponds.append(pond as Node2D)
 	if ponds.is_empty():
 		return Vector2.INF
@@ -345,12 +346,12 @@ func _wet_spot(centre: Vector2) -> Vector2:
 				wet.append(cell)
 		if not wet.is_empty():
 			var at := _ground.map_to_local(wet[_rng.randi() % wet.size()]) + Vector2(_rng.randf_range(-4, 4), _rng.randf_range(-3, 3))
-			if at.distance_to(centre) <= reach:
+			if at.distance_to(centre) <= reach * CameraZoom.wide():
 				return at
 	# damp soil round the rain puddles (it stays a while after the rain)
 	var puddles := get_tree().get_first_node_in_group(&"puddles")
 	if puddles and (not raining or _rng.randf() < 0.5):
-		var damp: Vector2 = puddles.call(&"damp_spot_near", centre, reach)
+		var damp: Vector2 = puddles.call(&"damp_spot_near", centre, reach * CameraZoom.wide())
 		if damp != Vector2.INF:
 			return damp
 	if raining:

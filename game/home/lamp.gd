@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 	if _look <= 0.0:
 		_look = 0.4
 		var player := get_tree().get_first_node_in_group(&"player") as Node2D
-		var near := player != null and player.global_position.distance_to(global_position) < NEAR
+		var near := player != null and player.global_position.distance_to(global_position) < NEAR * CameraZoom.wide()
 		_light.enabled = near and (_dark > 0.05 or day > 0.0)
 		if _sparks:
 			_sparks.emitting = near

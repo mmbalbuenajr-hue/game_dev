@@ -98,6 +98,10 @@ func _gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb == null or not mb.pressed or _player == null:
 		return
+	if mb.is_action(&"hotbar_next") or mb.is_action(&"hotbar_prev"): # the wheel over the bar picks a slot
+		_player.inventory.select_next(1 if mb.is_action(&"hotbar_next") else -1)
+		accept_event()
+		return
 	var i := slot_at(mb.position)
 	if i < 0:
 		return

@@ -136,7 +136,7 @@ func _process(delta: float) -> void:
 		if _player == null:
 			return
 	var to_player := _player.global_position - global_position
-	if to_player.length() > 640.0:
+	if to_player.length() > 640.0 * CameraZoom.wide():
 		queue_free() # the spawner places new ones nearer him
 		return
 	if data.kind == &"fish":

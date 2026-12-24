@@ -1,0 +1,111 @@
+class_name CameraZoom
+extends Node
+## Zooming the view with the mouse wheel (or = and -). Child of the local Player, made by him.
+## The steps are whole screen pixels per art pixel (1080p: 2, 3, 4, 5, 6), so the art stays crisp at
+## every step; between two steps it glides. The chosen step is kept between sessions (GameSettings).
+## Anything that counts on how much of the world is on screen asks wide() (1 at the usual view, 2 when
+## twice as much shows each way) or the canvas transform, never 640x360.
+
+const FARTHEST := 0.5
+const NEAREST := 2.0
+const GLIDE := 14.0 ## how fast the view reaches the chosen step
+const NOTCH := 0.05 ## seconds between two steps (touchpads send a flood of wheel events)
+
+static var now: float = 1.0 ## the zoom drawn at this moment
+static var goal: float = 1.0 ## the step it is heading for
+
+var camera: Camera2D
+var _wait: float = 0.0
+var _save_left: float = 0.0
+
+
+## How much further than usual the view reaches (1 .. 1 / FARTHEST).
+static func wide() -> float:
+	return maxf(1.0, 1.0 / minf(now, goal))
+
+
+## The zooms on offer when one art pixel is `pixels` screen pixels at the usual view.
+static func steps(pixels: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var whole := maxi(roundi(pixels), 1)
+	if whole == 1:
+		return PackedFloat32Array([FARTHEST, 1.0, NEAREST])
+	var stride := maxi(roundi(whole / 3.5), 1)
+	var n := whole
+	while n - stride >= whole * FARTHEST:
+		n -= stride
+	while n <= whole * NEAREST:
+		out.append(float(n) / whole)
+		n += stride
+	return out
+
+
+## Emitters that fill the view: `amount` of them at the usual view, more when more of the world shows.
+static func fill(p: CPUParticles2D, amount: int, shrink: bool = false) -> void:
+	var area := 1.0 / (goal * goal)
+	var want := maxi(roundi(amount * clampf(area, 0.25 if shrink else 1.0, 2.5)), 1)
+	if p.amount != want:
+		var on := p.emitting
+		p.amount = want
+		p.restart()
+		p.emitting = on
+
+
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	goal = _nearest(GameSettings.zoom())
+	now = goal
+	_apply()
+	get_viewport().size_changed.connect(func() -> void: goal = _nearest(goal))
+
+
+## One step closer (+1) or further away (-1). False at the end of the range.
+func step(by: int) -> bool:
+	if _wait > 0.0:
+		return false
+	var all := _steps_now()
+	var i := all.find(_nearest(goal)) + by
+	if i < 0 or i >= all.size():
+		return false
+	set_zoom(all[i])
+	_wait = NOTCH
+	return true
+
+
+func set_zoom(to: float, at_once: bool = false) -> void:
+	goal = _nearest(to)
+	_save_left = 1.0
+	if at_once:
+		now = goal
+		_apply()
+
+
+func _process(delta: float) -> void:
+	_wait = maxf(_wait - delta, 0.0)
+	if _save_left > 0.0:
+		_save_left -= delta
+		if _save_left <= 0.0:
+			GameSettings.set_zoom(goal)
+	if now == goal:
+		return
+	now = lerpf(now, goal, 1.0 - exp(-GLIDE * delta))
+	if absf(now - goal) < 0.004:
+		now = goal
+	_apply()
+
+
+func _apply() -> void:
+	if camera:
+		camera.zoom = Vector2(now, now)
+
+
+func _steps_now() -> PackedFloat32Array:
+	return steps(get_viewport().get_stretch_transform().get_scale().x)
+
+
+func _nearest(to: float) -> float:
+	var best := 1.0
+	for z in _steps_now():
+		if absf(z - to) < absf(best - to):
+			best = z
+	return best

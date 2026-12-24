@@ -100,4 +100,4 @@ func _on_died(monster: Monster) -> void:
 	var data := monster.data
 	get_tree().create_timer(respawn_seconds, false).timeout.connect(func() -> void:
 		var player := get_tree().get_first_node_in_group(&"player") as Node2D
-		_spawn_pack(data, 1, player.global_position if player else _camp, respawn_distance))
+		_spawn_pack(data, 1, player.global_position if player else _camp, respawn_distance * CameraZoom.wide()))
