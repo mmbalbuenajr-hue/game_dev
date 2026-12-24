@@ -12,7 +12,7 @@ const SEED := 2026
 const WATER_CELL := 88 ## tiles: at most one pond or lake in each square of this size
 ## Roads of beaten earth from the town's gates to the ends of the land.
 const ROADS: Array = [
-	[Vector2(131, 75), Vector2(127, 58), Vector2(128, 20), Vector2(122, -40), Vector2(150, -150), Vector2(138, -260), Vector2(150, -360)],
+	[Vector2(129, 51), Vector2(128, 40), Vector2(128, 20), Vector2(122, -40), Vector2(150, -150), Vector2(138, -260), Vector2(150, -360)],
 	[Vector2(101, 109), Vector2(84, 111), Vector2(50, 108), Vector2(0, 104), Vector2(-90, 118), Vector2(-240, 84), Vector2(-380, 110), Vector2(-528, 92)],
 	[Vector2(171, 109), Vector2(180, 113), Vector2(206, 115), Vector2(250, 106), Vector2(304, 104), Vector2(400, 128), Vector2(560, 90), Vector2(700, 122), Vector2(840, 106)],
 	[Vector2(154, 141), Vector2(150, 168), Vector2(152, 202), Vector2(170, 280), Vector2(140, 380), Vector2(166, 470), Vector2(150, 552)],

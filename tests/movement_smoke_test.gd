@@ -3802,42 +3802,42 @@ func _fort_checks() -> void:
 	for c: Vector2i in fort.pieces:
 		gates += 1 if fort.kind_at(c) == &"gate" else 0
 		towers += 1 if fort.kind_at(c) == &"tower" else 0
-	_check(fort.pieces.size() == 136 and gates == 5 and towers == 12 and fort.stairs.size() == 4,
+	_check(fort.pieces.size() == 162 and gates == 5 and towers == 12 and fort.stairs.size() == 4,
 		"walls all round the camp: %d pieces, %d gates, %d towers, %d stairs" % [fort.pieces.size(), gates, towers, fort.stairs.size()])
-	var corner := Vector2i(50, 37)
+	var corner := Vector2i(49, 25)
 	_check(fort.is_joined(corner, Fort.Side.E) and fort.is_joined(corner, Fort.Side.S)
 		and not fort.is_joined(corner, Fort.Side.N) and not fort.is_joined(corner, Fort.Side.W), "a corner joins its two walls")
 	# The wall stops him on the ground.
-	player.global_position = Vector2(58 * 32 + 16, 38 * 32 + 30)
+	player.global_position = Vector2(58 * 32 + 16, 26 * 32 + 30)
 	await _hold([&"move_up"], 0.6)
-	_check(not player.on_boards and player.global_position.y > 38 * 32, "he can't walk into a wall (y %.0f)" % player.global_position.y)
+	_check(not player.on_boards and player.global_position.y > 26 * 32, "he can't walk into a wall (y %.0f)" % player.global_position.y)
 	# Up the stairs.
-	player.global_position = Vector2(54 * 32 + 16, 38 * 32 + 60)
+	player.global_position = Vector2(53 * 32 + 16, 26 * 32 + 60)
 	await _hold([&"move_up"], 0.55)
 	_check(player.on_boards and player.lift > 4.0 and player.lift < 34.0, "half way up the stairs (%.0f px)" % player.lift)
 	_check(is_equal_approx(player.sprite.position.y, -roundf(player.lift)), "and drawn that much higher")
 	await _hold([&"move_up"], 1.6)
-	_check(player.lift == Fort.HEIGHT and Fort.cell_at(player.global_position) == Vector2i(54, 37), "up on the wall")
-	_check(player.global_position.y > 37 * 32 + 6.0, "the stakes keep him from falling off outside")
+	_check(player.lift == Fort.HEIGHT and Fort.cell_at(player.global_position) == Vector2i(53, 25), "up on the wall")
+	_check(player.global_position.y > 25 * 32 + 6.0, "the stakes keep him from falling off outside")
 	var wolf_kind := load("res://data/monsters/wolf.tres") as MonsterData
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var wolf := spawner.spawn(wolf_kind, player.global_position + Vector2(0, -26))
 	var had := player.health
 	await create_timer(2.5).timeout
-	_check(player.health == had and wolf.global_position.y < 37 * 32 + 2, "a wolf below can't reach him, nor get in")
+	_check(player.health == had and wolf.global_position.y < 25 * 32 + 2, "a wolf below can't reach him, nor get in")
 	wolf.queue_free()
 	await _hold([&"move_left"], 3.2)
 	_check(player.on_boards and Fort.cell_at(player.global_position) == corner, "along the wall into the corner tower")
 	await _hold([&"move_down"], 1.2)
-	_check(player.on_boards and player.global_position.x < 51 * 32 and player.global_position.y > 38 * 32 + 16, "and on along the next wall, round the corner")
+	_check(player.on_boards and player.global_position.x < 50 * 32 and player.global_position.y > 26 * 32 + 16, "and on along the next wall, round the corner")
 	# Saved and loaded up there.
 	var kept := fort.save_state()
 	var me := player.save_state()
 	fort.load_state(kept)
 	player.load_state(me)
-	_check(fort.pieces.size() == 136 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
+	_check(fort.pieces.size() == 162 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
 	# Down again by the west stairs.
-	player.global_position = Vector2(50 * 32 + 16, 66 * 32 + 18)
+	player.global_position = Vector2(49 * 32 + 16, 45 * 32 + 18)
 	await _hold([&"move_right"], 1.6)
 	_check(not player.on_boards and player.lift == 0.0 and player.sprite.position.y == 0.0 and player.collision_mask != 0,
 		"down the side stairs onto the ground")
@@ -4079,6 +4079,60 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	await _frames(4)
 	town.survey()
 	_check(town.folk.size() == 10, "ten people live there")
+	# The plan: every house on a row, clear of the walls and of each other, nothing standing in anything else.
+	var inner := Rect2i(TownPlan.TOWN.position + Vector2i(2, 2), TownPlan.TOWN.size - Vector2i(4, 4))
+	var rects: Array[Rect2i] = [HomeStarter.HOUSE]
+	for id: StringName in TownPlan.BUILDINGS:
+		var r: Rect2i = TownPlan.BUILDINGS[id]["rect"]
+		_check(inner.grow(-TownPlan.CLEAR).encloses(r) and r.end.y - 1 in TownPlan.ROWS and rects.all(func(o: Rect2i) -> bool: return not o.grow(1).intersects(r)),
+			"%s stands on its row, clear of the walls and its neighbours" % id)
+		rects.append(r)
+	_check(TownPlan.YARD.all(func(row: Array) -> bool: return town.home.pieces.has(Vector3i(row[1].x, row[1].y, town.home.kind(StringName(row[0])).layer))), "and everything of the yards found its place")
+	var signs := root.find_child("TownSigns", true, false) as TownSigns
+	_check(signs.boards.size() == TownPlan.BUILDINGS.size() + 1 and signs.boards.values().all(func(b: Node2D) -> bool: return b.visible), "a board with its name hangs over every door")
+	# They talk.
+	var hob := town.man(&"hob")
+	var bart := town.man(&"bart")
+	clock.call(&"set_phase", &"day", 200.0)
+	await create_timer(3.0).timeout
+	for m: Townsman in [hob, bart]:
+		m._get_up()
+		m.role = &"work"
+	hob.knight.position = TownPlan.SQUARE * 16.0
+	bart.knight.position = hob.knight.position + Vector2(40, 0)
+	player.global_position = hob.knight.position + Vector2(0, 40)
+	hob.knight.visible = true
+	bart.knight.visible = true
+	town.talk.leave(hob)
+	town.talk.leave(bart)
+	var talks := town.talk.talked
+	town.talk.start(hob, bart)
+	_check(hob.chatting and bart.chatting, "two who meet fall to talking")
+	var heard := {}
+	var waited := 0.0
+	while waited < 90.0 and (hob.chatting or bart.chatting):
+		await process_frame
+		waited += root.get_process_delta_time()
+		for m: Townsman in [hob, bart]:
+			var said := m.knight.get_node_or_null(^"SpeechBubble") as SpeechBubble
+			if said and said.text != "":
+				heard[m.data.id] = said.text
+	_check(heard.size() == 2 and town.talk.talked > talks, "both have their say, then go back to their day (%s)" % str(heard.values()))
+	var far := 0
+	for c: Dictionary in town.talk._words["chats"]:
+		for line: Array in c["lines"]:
+			far += 1 if String(line[1]).length() > 62 or (line.size() > 2 and not SpeechBubble.EMOTES.has(line[2])) else 0
+		for who: String in c["who"]:
+			far += 0 if who == "any" or town.folk.has(StringName(who)) else 1
+	_check(far == 0, "every line fits its bubble, every speaker is known")
+	hob._worked = 0.0
+	hob._wait = 0.0
+	hob.role = &"work"
+	var rested := false
+	for k in 60:
+		rested = rested or hob._pastime()
+		hob._get_up()
+	_check(rested, "they take time off")
 	for id: StringName in town.folk:
 		var p: Settlement.Person = town.folk[id]
 		_check(town.housing(p).is_empty() and town.has_workplace(p) and p.needs[&"safety"] and p.needs[&"warmth"],
@@ -4177,6 +4231,17 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	await _frames(2)
 	town.survey()
 	_check(not tam.needs[&"shelter"] and town.complaint(tam).contains("BED"), "without a bed he complains (%s)" % town.complaint(tam))
+	var older := home.save_state()
+	(older["pieces"] as Array).append([&"chest", Vector2i(140, 128), 0, [["res://data/items/iron_ore.tres", 7, 0, 0.0]]])
+	older["town"] = 1
+	var ore_before := town.stored(&"iron_ore")
+	home.load_state(older)
+	await _frames(2)
+	_check(home.pieces.has(Vector3i(110, 128, Furnishing.Layer.THING)) or home.wall_at(Vector2i(110, 128)) == &"door", "a game from before the town was laid out anew gets the new one")
+	_check(town.stored(&"iron_ore") >= mini(ore_before, 1), "with what lay in the old stores (%d)" % town.stored(&"iron_ore"))
+	for key: Vector3i in home.pieces.keys():
+		if home.pieces[key]["id"] == &"single_bed" and TownPlan.rect_of(&"tam").has_point(Vector2i(key.x, key.y)):
+			home.take_away(key)
 	var before := town.save_state()
 	tam.gold = 999
 	town.load_state(before)
@@ -4304,7 +4369,7 @@ func _home_checks() -> void:
 	for key: Vector3i in home.pieces:
 		if home.pieces[key]["id"] == &"wall_torch":
 			burning[Vector2i(key.x, key.y)] = (home.pieces[key]["lamp"] as Lamp).burning()
-	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(141, 129)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
+	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(115, 103)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
 	var torch := load("res://data/items/torch.tres") as ItemData
 	player.inventory.select(9)
 	if not player.inventory.get_stack(9).is_empty():
@@ -4351,7 +4416,7 @@ func _home_checks() -> void:
 	for id: StringName in [&"wall", &"door", &"plank_floor", &"chair", &"wall_torch", &"crate"]:
 		player.inventory.add(load(Home.ITEM % id) as ItemData, 20)
 	var fort := get_first_node_in_group(&"fort") as Fort
-	var a := Vector2i(138, 134)
+	var a := Vector2i(110, 134)
 	fort.clear_ground(Rect2(Vector2(a * 16) - Vector2(16, 16), Vector2(160, 160)))
 	player.global_position = Vector2(a * 16) + Vector2(120, 40)
 	await _frames(3)
@@ -4364,7 +4429,7 @@ func _home_checks() -> void:
 	_check(home.build(&"plank_floor", a + Vector2i(1, 1)) and not home.build(&"plank_floor", a + Vector2i(1, 1)), "a floor goes down once")
 	_check(home.build(&"chair", a + Vector2i(1, 2), 1) and not home.build(&"crate", a + Vector2i(1, 2)), "a chair stands, nothing else in its place")
 	_check(home.build(&"wall_torch", a + Vector2i(1, 0)) and not home.build(&"wall_torch", a + Vector2i(2, 2)), "a torch hangs on a wall only")
-	_check(fort.why_not(&"wall", Vector2i(69, 67)) != "", "a log wall can't go through the house")
+	_check(fort.why_not(&"wall", Vector2i(55, 67)) != "", "a log wall can't go through the house")
 	var walls := player.inventory.count_of(load(Home.ITEM % &"wall") as ItemData)
 	_check(not home.take_away(Vector3i(a.x + 1, a.y, Furnishing.Layer.WALL)), "a wall with something on it stays")
 	for i in Home.HITS:

@@ -39,10 +39,9 @@ static func furnish(home: Home) -> void:
 			home.put(&"stone_floor" if KITCHEN.any(func(r: Rect2i) -> bool: return r.has_point(t)) else &"plank_floor", t)
 			if x == HOUSE.position.x or x == HOUSE.end.x - 1 or y == HOUSE.position.y or y == HOUSE.end.y - 1:
 				home.put(&"door" if t in DOORS else &"window" if t in WINDOWS else &"wall", t)
+	raise_town(home)
 	var stock := _stock()
-	for id: StringName in TownPlan.BUILDINGS:
-		_raise(home, TownPlan.BUILDINGS[id])
-	for row: Array in INSIDE + TownPlan.YARD:
+	for row: Array in INSIDE:
 		var contents: Array = []
 		if row[0] == "chest" and KITCHEN[1].has_point(row[1]):
 			for id: String in MATERIALS:
@@ -54,6 +53,15 @@ static func furnish(home: Home) -> void:
 			for e: Array in (BOOKS if row[0] == "bookshelf" else WARE):
 				contents.append(["res://data/items/%s.tres" % e[0], e[1], 0, 0.0] if not e.is_empty() else [])
 		home.put(StringName(row[0]), row[1], row[2], contents)
+		home.stock_fire(row[1], home.kind(StringName(row[0])))
+
+
+## Everything of the town but his own house.
+static func raise_town(home: Home) -> void:
+	for id: StringName in TownPlan.BUILDINGS:
+		_raise(home, TownPlan.BUILDINGS[id])
+	for row: Array in TownPlan.YARD:
+		home.put(StringName(row[0]), row[1], row[2])
 		home.stock_fire(row[1], home.kind(StringName(row[0])))
 
 

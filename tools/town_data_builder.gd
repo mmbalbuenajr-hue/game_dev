@@ -17,54 +17,54 @@ const FOLK := {
 			{"item": &"carrot_seeds", "count": 1.0, "needs": {}, "seasons": [&"spring", &"summer", &"autumn"]}],
 		{&"barley_seeds": 6, &"carrot_seeds": 6, &"carrot": 4, &"barley": 4}, 0.45, FARM, [&"clay_jug", &"ale"], {&"carrot": 6, &"barley": 6, &"carrot_seeds": 6}, 20,
 		[true, "d9c48f", "b8a06a", "8a7a5a", "4a2f18", "7a5230"], "hoe", "tool_chop",
-		["RAIN'S GOOD. MUD'S LESS GOOD.", "THE GRANARY WON'T FILL ITSELF", "TURNIPS DON'T COMPLAIN", "MIND THE FURROWS!"]],
+		["GOOD RAIN, FOUL MUD", "THE GRANARY FILLS NOT ITSELF", "A TURNIP NEVER COMPLAINS", "MIND THE FURROWS, SIR!"]],
 	"perrin": ["PERRIN", "Fisherman", &"perrin", &"shore", [], true, [&"fish_rack"], [
 			{"item": &"mud_carp", "count": 1.6, "needs": {}}, {"item": &"silver_roach", "count": 1.4, "needs": {}}, {"item": &"reed_perch", "count": 1.0, "needs": {}},
 			{"item": &"spotted_tench", "count": 0.6, "needs": {}}, {"item": &"earthworm", "count": 2.0, "needs": {}}],
 		{&"earthworm": 6, &"mud_carp": 3}, 0.4, {&"spring": 1.1, &"summer": 1.2, &"autumn": 1.0, &"winter": 0.6, &"long_dusk": 0.5}, [&"ale", &"pewter_cup"], {&"mud_carp": 4, &"earthworm": 6}, 18,
 		[false, "", "8fa7b8", "6f7c88", "2a2622", "4a443c"], "willow_rod", "",
-		["THE BIG ONES KEEP TO THE DEEP", "QUIET, YOU'LL SCARE THEM", "OLD MOSSBACK'S IN THERE. I KNOW IT.", "SMELLS LIKE HOME, DOESN'T IT?"]],
+		["THE GREAT ONES KEEP TO THE DEEP", "SOFTLY! THOU'LT FRIGHT THEM", "OLD MOSSBACK DWELLS THERE. I SWEAR IT.", "FRIDAY FEEDS ME WELL"]],
 	"godric": ["GODRIC", "Blacksmith", &"smithy", &"smithy", [&"anvil", &"forge", &"anvil"], false, [&"forge", &"anvil"], [
 			{"item": &"iron_ingot", "count": 1.0, "needs": {&"iron_ore": 2, &"charcoal": 1}}, {"item": &"iron_ingot", "count": 1.0, "needs": {&"iron_ore": 2, &"charcoal": 1}},
 			{"item": &"iron_tools", "count": 0.5, "needs": {&"iron_ingot": 1, &"sticks": 1}}],
 		{&"iron_ore": 6, &"charcoal": 4, &"iron_ingot": 2, &"sticks": 2}, 0.35, {}, [&"ale", &"book_brown"], {&"iron_ore": 8, &"charcoal": 6, &"sticks": 4, &"iron_tools": 1}, 60,
 		[false, "", "6d5a4a", "5a5250", "1c1a1a", "34302e"], "pickaxe", "tool_chop",
-		["BRING ME IRON AND I'LL MAKE IT SING", "STAND BACK FROM THE SPARKS", "A DULL BLADE IS A LONG NIGHT", "THAT SWORD WANTS CARE"]],
+		["BRING ME IRON AND I'LL MAKE IT SING", "STAND BACK FROM THE SPARKS", "A DULL BLADE MAKES A LONG NIGHT", "THAT SWORD WANTS CARE, SIR"]],
 	"hob": ["HOB", "Miner", &"hob", &"quarry", [&"ore_seam"], true, [&"ore_seam"], [
 			{"item": &"iron_ore", "count": 2.0, "needs": {}}, {"item": &"stones", "count": 3.0, "needs": {}}, {"item": &"iron_ore", "count": 2.0, "needs": {}}],
 		{&"stones": 4}, 0.4, {&"winter": 0.8, &"long_dusk": 0.6}, [&"ale", &"wooden_bowl"], {&"iron_ore": 4, &"stones": 6}, 15,
 		[true, "8a8a90", "7a7068", "5c5650", "5a3a20", "8a5c34"], "pickaxe", "tool_chop",
-		["THERE'S IRON IN THEM YET", "HEAR THAT? GOOD ROCK.", "DUST FOR SUPPER AGAIN", "THE HILLS OUT THERE ARE RED WITH ORE"]],
+		["THERE'S IRON IN HER YET", "HARK! GOOD ROCK.", "DUST FOR SUPPER AGAIN", "THE HILLS YONDER ARE RED WITH ORE"]],
 	"rowan": ["ROWAN", "Hunter", &"lodge", &"lodge", [], true, [&"hide_rack"], [
 			{"item": &"boar_meat", "count": 1.6, "needs": {}}, {"item": &"boar_hide", "count": 0.5, "needs": {}}, {"item": &"wolf_pelt", "count": 0.5, "needs": {}},
 			{"item": &"leather", "count": 1.0, "needs": {&"boar_hide": 1}}, {"item": &"mushrooms", "count": 1.0, "needs": {}, "seasons": [&"autumn", &"summer"]}],
 		{&"boar_meat": 3}, 0.4, WILD, [&"ale", &"leather"], {&"boar_meat": 4, &"wolf_pelt": 1}, 20,
 		[true, "6f7f58", "6a6a48", "5f5440", "6a3418", "a05a2c"], "wooden_club", "",
-		["WOLVES HUNT IN THREES. SO COUNT.", "WALK DOWNWIND", "THE BOARS ARE FAT THIS YEAR", "SOMETHING BIG CAME THROUGH LAST NIGHT"]],
+		["WOLVES HUNT IN THREES. SO COUNT.", "WALK EVER DOWNWIND", "THE BOARS ARE FAT THIS YEAR", "SOME GREAT BEAST PASSED IN THE NIGHT"]],
 	"aldous": ["ALDOUS", "Alchemist", &"apothecary", &"apothecary", [&"alchemy_table", &"cauldron", &"alchemy_table"], false, [&"alchemy_table"], [
 			{"item": &"marshwort", "count": 2.5, "needs": {}}, {"item": &"salve", "count": 1.0, "needs": {&"marshwort": 2}}, {"item": &"salve", "count": 1.0, "needs": {&"marshwort": 2}}],
 		{&"marshwort": 6}, 0.3, WILD, [&"book_green", &"scrolls"], {&"marshwort": 8, &"salve": 2}, 30,
 		[true, "7a6a98", "6a5c88", "544c60", "8a8680", "c8c4bc"], "", "",
-		["DON'T TOUCH THE PURPLE ONE", "NIGHTBELLS OPEN ONLY IN THE DARK", "A LITTLE MARSHWORT CURES MOST THINGS", "DID YOU SMELL BURNING?"]],
+		["TOUCH NOT THE PURPLE ONE", "NIGHTBELLS OPEN ONLY IN THE DARK", "MARSHWORT MENDS MOST ILLS", "SMELL'ST THOU BURNING?"]],
 	"bart": ["BART", "Cook", &"tavern", &"tavern", [&"kitchen", &"counter", &"kitchen"], false, [&"kitchen"], [
 			{"item": &"fish_soup", "count": 2.0, "needs": {&"any_fish": 1, &"any_veg": 1}}, {"item": &"ale", "count": 3.0, "needs": {&"barley": 2}},
 			{"item": &"barley_bread", "count": 2.0, "needs": {&"barley": 2}}, {"item": &"boar_pottage", "count": 2.0, "needs": {&"boar_meat": 1, &"any_veg": 1}}],
 		{&"barley": 6, &"carrot": 3, &"ale": 4}, 0.4, {}, [&"pewter_plate", &"clay_jug"], {&"barley": 10, &"carrot": 6, &"mud_carp": 3, &"ale": 6, &"boar_meat": 2}, 35,
 		[false, "", "d8cdb8", "7a6048", "7a3a1c", "b8622e"], "", "",
-		["SIT DOWN BEFORE YOU FALL DOWN", "POTTAGE. IT'S ALWAYS POTTAGE.", "THE ALE'S FRESH. ISH.", "EAT, THEN HUNT"]],
+		["SIT, ERE THOU FALLEST", "POTTAGE. 'TIS EVER POTTAGE.", "THE ALE IS FRESH. NIGH FRESH.", "EAT FIRST, THEN HUNT"]],
 	"jocelin": ["JOCELIN", "Merchant", &"trading", &"market", [&"market_stall"], false, [&"shop_counter", &"market_stall"], [], {}, 0.0, {}, [&"pewter_cup", &"book_red"], {&"barley": 4}, 260,
 		[true, "8c3a34", "9a4438", "5c4a58", "2c1c14", "4c3424"], "", "",
-		["BUY LOW, SELL TO YOU", "EVERYTHING HAS A PRICE. MOST THINGS HAVE TWO.", "THE CARAVAN COMES AT DAWN", "NO REFUNDS ON CABBAGES"]],
+		["WHAT D'YE LACK, GOOD SIR?", "ALL HATH A PRICE. MOST HATH TWO.", "THE CARAVAN COMES AT DAWN", "A BARGAIN, UPON MY SOUL"]],
 	"tam": ["TAM", "Lamplighter", &"tam", &"tam", [&"fuel_bin"], false, [&"fuel_bin"], [
 			{"item": &"torch", "count": 1.0, "needs": {&"sticks": 2, &"plant_fiber": 1}}],
 		{&"sticks": 6, &"plant_fiber": 4}, 0.4, {}, [&"book_blue", &"ale"], {&"sticks": 12, &"plant_fiber": 6, &"torch": 2}, 16,
 		[true, "b8863c", "8a6a3c", "5a4c3c", "3c2414", "6a4426"], "torch", "",
-		["NO DARK CORNER ON MY ROUND", "FORTY FIRES AND TWO FEET", "THE NIGHTS ARE GETTING LONGER", "LEAVE A LIGHT ON"]],
+		["NO DARK CORNER ON MY ROUND", "FORTY FIRES AND BUT TWO FEET", "THE NIGHTS GROW LONG", "LEAVE A LIGHT BURNING"]],
 	"wat": ["WAT", "Lumberjack", &"wat", &"kilnyard", [&"chopping_block"], true, [&"chopping_block"], [
 			{"item": &"sticks", "count": 3.0, "needs": {}}, {"item": &"plant_fiber", "count": 1.5, "needs": {}}],
 		{&"sticks": 2}, 0.6, {}, [&"ale", &"wooden_bowl"], {&"sticks": 4}, 20,
 		[true, "b8db9e", "b8db9e", "ffffff", "4d2b1a", "5c3621"], "axe", "tool_chop",
-		["MIND YOUR HEAD!", "OAK'S SLOW, PINE'S QUICK", "THE KILN NEVER HAS ENOUGH"]],
+		["MIND THY HEAD!", "OAK IS SLOW, PINE IS QUICK", "THE KILN IS NEVER FULL"]],
 }
 const GOODS := {
 	"coin": ["Gold Coin", "Everyone in town takes it.", 9999, 0], "iron_ore": ["Iron Ore", "Red-brown and heavy. From rusty rocks and the quarry.", 99, 0],
@@ -146,7 +146,7 @@ func _folk(id: String, order: int) -> void:
 	d.lines = PackedStringArray(row[17])
 	match id:
 		"osric":
-			d.spots = PackedVector2Array([Vector2(115, 90), Vector2(119, 93), Vector2(124, 91), Vector2(121, 95), Vector2(116, 102), Vector2(123, 103)])
+			d.spots = PackedVector2Array([Vector2(107, 114), Vector2(113, 116), Vector2(119, 113), Vector2(124, 115), Vector2(109, 136), Vector2(118, 135)])
 		"perrin":
 			d.spots = PackedVector2Array([Vector2(178, 104), Vector2(177, 102)])
 		"rowan":

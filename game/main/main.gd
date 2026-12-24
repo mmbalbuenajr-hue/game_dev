@@ -30,6 +30,7 @@ func _ready() -> void:
 	map.add_child(field)
 	map.move_child(field, map.get_node(^"Entities").get_index())
 	add_child(Settlement.new())
+	add_child(TownSigns.new())
 	var saves := SaveGame.new()
 	saves.name = "SaveGame"
 	add_child(saves)

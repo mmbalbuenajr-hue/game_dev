@@ -1,0 +1,1793 @@
+{
+ "chats": [
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "GOOD MORROW, {1}."
+    ],
+    [
+     1,
+     "IS IT? THE COCK HASN'T CROWED."
+    ],
+    [
+     0,
+     "WE ATE HIM ON MICHAELMAS.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "SLEPT YOU WELL, {1}?"
+    ],
+    [
+     1,
+     "FIVE FLEAS AND I. THEY SNORE."
+    ],
+    [
+     0,
+     "MINE SEND THEIR REGARDS.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "HOW FARES THY BACK?"
+    ],
+    [
+     1,
+     "THE BARBER WOULD LEECH IT."
+    ],
+    [
+     0,
+     "AND DID HE?"
+    ],
+    [
+     1,
+     "THE LEECH FELL ASLEEP.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "A FRIAR SOLD ME A SAINT'S TOOTH."
+    ],
+    [
+     1,
+     "WHICH SAINT?"
+    ],
+    [
+     0,
+     "HE WASN'T SURE."
+    ],
+    [
+     1,
+     "IT'S A GOAT'S, {0}.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "WHAT NEWS FROM THE ROAD?"
+    ],
+    [
+     1,
+     "THE KING NEEDS COIN."
+    ],
+    [
+     0,
+     "THAT'S NO NEWS."
+    ],
+    [
+     1,
+     "THE KING NEEDS MORE COIN.",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THE REEVE IS COUNTING SHEEP."
+    ],
+    [
+     1,
+     "TO SLEEP?"
+    ],
+    [
+     0,
+     "TO TAX.",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "MY GRANDSIRE FOUGHT A BEAR."
+    ],
+    [
+     1,
+     "WHO WON?"
+    ],
+    [
+     0,
+     "WE HAVE A RUG. JUDGE FOR THYSELF.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "HAST EVER SEEN A DRAGON?"
+    ],
+    [
+     1,
+     "MY WIFE'S MOTHER, ONCE."
+    ],
+    [
+     0,
+     "HUSH! SHE HAS EARS LIKE ONE.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "I DREAMT I WAS A LORD."
+    ],
+    [
+     1,
+     "WERE THERE SWANS TO EAT?"
+    ],
+    [
+     0,
+     "NAUGHT BUT TURNIPS."
+    ],
+    [
+     1,
+     "A POOR LORD, THEN.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "OUR HUNTER RODE OUT AGAIN."
+    ],
+    [
+     1,
+     "HE HAS NO HORSE."
+    ],
+    [
+     0,
+     "HE WALKED OUT BOLDLY, THEN.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THEY SAY THE EARTH IS ROUND."
+    ],
+    [
+     1,
+     "THEN WHY IS MY ALE LEVEL?"
+    ],
+    [
+     0,
+     "...THOU SHOULDST BE A BISHOP.",
+     "dots"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "A MINSTREL IS COMING FOR MAY DAY."
+    ],
+    [
+     1,
+     "THE ONE WITH THE LUTE?"
+    ],
+    [
+     0,
+     "AYE."
+    ],
+    [
+     1,
+     "BAR THE GATE.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "SAW A KNIGHT AT THE FORD."
+    ],
+    [
+     1,
+     "WAS HE GALLANT?"
+    ],
+    [
+     0,
+     "HE WAS STUCK."
+    ],
+    [
+     1,
+     "THE ARMOUR, WAS IT?",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THOU OWEST ME A PENNY."
+    ],
+    [
+     1,
+     "I'LL PAY AT LAMMAS."
+    ],
+    [
+     0,
+     "WHICH LAMMAS?"
+    ],
+    [
+     1,
+     "AH. THERE'S THE RUB.",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "I BATHED TODAY."
+    ],
+    [
+     1,
+     "IS IT EASTER ALREADY?"
+    ],
+    [
+     0,
+     "I FELL IN THE POND.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "CANST THOU READ, {1}?"
+    ],
+    [
+     1,
+     "AYE. MY NAME."
+    ],
+    [
+     0,
+     "READ THIS."
+    ],
+    [
+     1,
+     "THAT'S NOT MY NAME.",
+     "dots"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "A PILGRIM ASKED THE WAY TO ROME."
+    ],
+    [
+     1,
+     "WHAT SAIDST THOU?"
+    ],
+    [
+     0,
+     "LEFT AT THE TAVERN.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THE MOON WAS RED LAST NIGHT."
+    ],
+    [
+     1,
+     "AN OMEN!"
+    ],
+    [
+     0,
+     "OF WHAT?"
+    ],
+    [
+     1,
+     "MORE POTTAGE.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "NEW BOOTS, {1}?"
+    ],
+    [
+     1,
+     "OLD BOOTS. NEW MUD."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THERE'S A WITCH IN THE WOOD."
+    ],
+    [
+     1,
+     "HOW DOST THOU KNOW?"
+    ],
+    [
+     0,
+     "SHE SOLD ME A CHEESE."
+    ],
+    [
+     1,
+     "WAS IT GOOD CHEESE?",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "WHO LEFT THE GATE UNBARRED?"
+    ],
+    [
+     1,
+     "NOT I, UPON MY SOUL."
+    ],
+    [
+     0,
+     "THEN WHY DOST WHISPER?"
+    ],
+    [
+     1,
+     "I DO NOT!",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "SOMETHING HOWLED AT MATINS."
+    ],
+    [
+     1,
+     "THAT WAS BART SINGING."
+    ],
+    [
+     0,
+     "THEN GIVE ME THE WOLVES.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "I SHALL ENTER THE TOURNEY."
+    ],
+    [
+     1,
+     "WITH WHAT LANCE?"
+    ],
+    [
+     0,
+     "A PITCHFORK."
+    ],
+    [
+     1,
+     "GOD SAVE THE OTHER FELLOW.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hob",
+    "godric"
+   ],
+   "lines": [
+    [
+     0,
+     "MORE ORE FOR THEE."
+    ],
+    [
+     1,
+     "'TIS HALF ROCK."
+    ],
+    [
+     0,
+     "SO ART THOU."
+    ],
+    [
+     1,
+     "GOOD ORE, THEN.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "godric",
+    "hob"
+   ],
+   "lines": [
+    [
+     0,
+     "HOW DEEP IS THE SEAM?"
+    ],
+    [
+     1,
+     "I NODDED TO THE DEVIL."
+    ],
+    [
+     0,
+     "DID HE NOD BACK?"
+    ],
+    [
+     1,
+     "HE ASKED THE WAY OUT.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hob",
+    "godric"
+   ],
+   "lines": [
+    [
+     0,
+     "WHAT?"
+    ],
+    [
+     1,
+     "I SPOKE NOT."
+    ],
+    [
+     0,
+     "WHAT?"
+    ],
+    [
+     1,
+     "'TIS THE HAMMER. WE'RE BOTH DEAF.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "godric",
+    "rowan"
+   ],
+   "lines": [
+    [
+     0,
+     "A SPEAR IS NOT FOR DIGGING."
+    ],
+    [
+     1,
+     "I NEVER DID!"
+    ],
+    [
+     0,
+     "THERE'S A CARROT ON IT."
+    ],
+    [
+     1,
+     "IT CHARGED ME.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "godric",
+    "jocelin"
+   ],
+   "lines": [
+    [
+     0,
+     "THE EARL WANTS A SWORD BY YULE."
+    ],
+    [
+     1,
+     "WILL HE PAY?"
+    ],
+    [
+     0,
+     "HE'LL PAY IN HONOUR."
+    ],
+    [
+     1,
+     "THEN MAKE IT OF HONOUR.",
+     "coin"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "godric",
+    "tam"
+   ],
+   "lines": [
+    [
+     0,
+     "THOU TOOK'ST MY CHARCOAL!"
+    ],
+    [
+     1,
+     "THE TOWN'S CHARCOAL."
+    ],
+    [
+     0,
+     "'TWAS IN MY HAND!"
+    ],
+    [
+     1,
+     "'TIS IN A CRESSET NOW.",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "bart",
+    "perrin"
+   ],
+   "lines": [
+    [
+     0,
+     "WHAT HAST THOU CAUGHT?"
+    ],
+    [
+     1,
+     "AN AGUE."
+    ],
+    [
+     0,
+     "I CANNOT COOK THAT."
+    ],
+    [
+     1,
+     "THAT NEVER STOPPED THEE.",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "perrin",
+    "bart"
+   ],
+   "lines": [
+    [
+     0,
+     "IT WAS AS LONG AS A LANCE!"
+    ],
+    [
+     1,
+     "AND WHERE IS IT?"
+    ],
+    [
+     0,
+     "IT HAD BUSINESS ELSEWHERE.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "bart",
+    "osric"
+   ],
+   "lines": [
+    [
+     0,
+     "FRIDAY. NO MEAT."
+    ],
+    [
+     1,
+     "THEN CABBAGE."
+    ],
+    [
+     0,
+     "AND SATURDAY?"
+    ],
+    [
+     1,
+     "THE REST OF THE CABBAGE.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "osric",
+    "bart"
+   ],
+   "lines": [
+    [
+     0,
+     "WHAT DIDST THOU TO MY TURNIPS?"
+    ],
+    [
+     1,
+     "BOILED THEM."
+    ],
+    [
+     0,
+     "FOR HOW LONG?"
+    ],
+    [
+     1,
+     "SINCE LENT.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "osric",
+    "jocelin"
+   ],
+   "lines": [
+    [
+     0,
+     "MY PLOUGH OX IS LAME."
+    ],
+    [
+     1,
+     "I'LL SELL THEE A MULE."
+    ],
+    [
+     0,
+     "IS IT YOUNG?"
+    ],
+    [
+     1,
+     "IT WAS, UNDER THE OLD KING.",
+     "coin"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "jocelin",
+    "osric"
+   ],
+   "lines": [
+    [
+     0,
+     "THREE PENCE A CABBAGE."
+    ],
+    [
+     1,
+     "THOU SOLD'ST IT FOR SIX!"
+    ],
+    [
+     0,
+     "IT MADE A LONG PILGRIMAGE."
+    ],
+    [
+     1,
+     "ACROSS THE STREET?",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "rowan",
+    "wat"
+   ],
+   "lines": [
+    [
+     0,
+     "THOU SCARED'ST MY BOAR."
+    ],
+    [
+     1,
+     "THY BOAR SCARED ME."
+    ],
+    [
+     0,
+     "IT SAID THE SAME.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "wat",
+    "rowan"
+   ],
+   "lines": [
+    [
+     0,
+     "ANY GOOD OAKS OUT THERE?"
+    ],
+    [
+     1,
+     "ONE THAT WALKED."
+    ],
+    [
+     0,
+     "WALKED WHERE?"
+    ],
+    [
+     1,
+     "TOWARD ME.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "aldous",
+    "jocelin"
+   ],
+   "lines": [
+    [
+     0,
+     "THIS PHYSICK CURES ALL ILLS."
+    ],
+    [
+     1,
+     "WHICH ILLS?"
+    ],
+    [
+     0,
+     "WHICH HAST THOU?"
+    ],
+    [
+     1,
+     "AN EMPTY PURSE.",
+     "dots"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "aldous",
+    "hob"
+   ],
+   "lines": [
+    [
+     0,
+     "THY HUMOURS ARE OUT OF ORDER."
+    ],
+    [
+     1,
+     "WHICH ONE?"
+    ],
+    [
+     0,
+     "THE LOUD ONE."
+    ],
+    [
+     1,
+     "THAT'S MY COUGH.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "aldous",
+    "godric"
+   ],
+   "lines": [
+    [
+     0,
+     "I SHALL TURN LEAD INTO GOLD."
+    ],
+    [
+     1,
+     "AND TODAY?"
+    ],
+    [
+     0,
+     "GOLD INTO SMOKE."
+    ],
+    [
+     1,
+     "WHOSE GOLD?",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "jocelin",
+    "aldous"
+   ],
+   "lines": [
+    [
+     0,
+     "HE WHO DRANK THAT TURNED GREEN."
+    ],
+    [
+     1,
+     "ONLY HIS EARS."
+    ],
+    [
+     0,
+     "I'LL TAKE A DOZEN.",
+     "coin"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "tam",
+    "aldous"
+   ],
+   "lines": [
+    [
+     0,
+     "WHAT BURNS BLUE, MASTER?"
+    ],
+    [
+     1,
+     "COPPER SALTS. WHY?"
+    ],
+    [
+     0,
+     "MY SLEEVE BURNS BLUE."
+    ],
+    [
+     1,
+     "STAND STILL. 'TIS WONDROUS.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "wat",
+    "tam"
+   ],
+   "lines": [
+    [
+     0,
+     "I FELL IT, THOU BURN'ST IT."
+    ],
+    [
+     1,
+     "A FINE GUILD WE ARE."
+    ],
+    [
+     0,
+     "HARD ON THE TREE.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "tam",
+    "wat"
+   ],
+   "lines": [
+    [
+     0,
+     "WHO GUARDS THE GATE TONIGHT?"
+    ],
+    [
+     1,
+     "THE CAT."
+    ],
+    [
+     0,
+     "THEN WE SLEEP SAFE.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "perrin",
+    "rowan"
+   ],
+   "lines": [
+    [
+     0,
+     "FISH DO NOT BITE BACK."
+    ],
+    [
+     1,
+     "THEN WHERE'S THE GLORY?"
+    ],
+    [
+     0,
+     "IN COMING HOME WITH TWO LEGS.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "rowan",
+    "perrin"
+   ],
+   "lines": [
+    [
+     0,
+     "OLD MOSSBACK. IS HE REAL?"
+    ],
+    [
+     1,
+     "HE TOOK MY HOOD."
+    ],
+    [
+     0,
+     "HE WEARS IT TO MASS.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "osric",
+    "tam"
+   ],
+   "lines": [
+    [
+     0,
+     "THOU WOK'ST MY HENS."
+    ],
+    [
+     1,
+     "THOU HAST NO HENS."
+    ],
+    [
+     0,
+     "NOT SINCE THE FOX CAME.",
+     "dots"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "wat",
+    "osric"
+   ],
+   "lines": [
+    [
+     0,
+     "THAT TREE STOOD IN THY WAY."
+    ],
+    [
+     1,
+     "THAT WAS MY SCARECROW!"
+    ],
+    [
+     0,
+     "IT FELL NOBLY.",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "jocelin",
+    "perrin"
+   ],
+   "lines": [
+    [
+     0,
+     "WILL THESE KEEP TO MARKET DAY?"
+    ],
+    [
+     1,
+     "IN SALT, AYE."
+    ],
+    [
+     0,
+     "AND WITHOUT?"
+    ],
+    [
+     1,
+     "SELL THEM UPWIND.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "aldous",
+    "bart"
+   ],
+   "lines": [
+    [
+     0,
+     "IS THAT NIGHTBELL IN THE POTTAGE?"
+    ],
+    [
+     1,
+     "'TIS PARSLEY."
+    ],
+    [
+     0,
+     "IS IT?"
+    ],
+    [
+     1,
+     "...PUT DOWN THY SPOONS!",
+     "sweat"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "TO THE HUNTER!"
+    ],
+    [
+     1,
+     "TO COMING HOME!"
+    ],
+    [
+     0,
+     "TO WHOEVER PAYS!",
+     "mug"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "IS THIS MY TANKARD?"
+    ],
+    [
+     1,
+     "IT WAS FULL WHEN I FOUND IT."
+    ],
+    [
+     0,
+     "AND NOW?",
+     "mug"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "GIVE US A BALLAD, {1}!"
+    ],
+    [
+     1,
+     "THE MILLER'S DAUGHTER?"
+    ],
+    [
+     0,
+     "ANY BUT THAT ONE!",
+     "note"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "ONE MORE CUP, THEN TO BED."
+    ],
+    [
+     1,
+     "SO THOU SAID'ST AT VESPERS."
+    ],
+    [
+     0,
+     "AND I MEANT IT THEN TOO.",
+     "mug"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "WHAT SWIMS IN THE POTTAGE?"
+    ],
+    [
+     1,
+     "LOOK NOT DOWN."
+    ],
+    [
+     0,
+     "IT LOOKED UP.",
+     "sweat"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "DICE, {1}?"
+    ],
+    [
+     1,
+     "WITH THY DICE? NAY."
+    ],
+    [
+     0,
+     "THEY'RE HONEST! MOST DAYS.",
+     "coin"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "TELL THE ONE OF THE GREEN KNIGHT."
+    ],
+    [
+     1,
+     "HE LOST HIS HEAD."
+    ],
+    [
+     0,
+     "AND THEN?"
+    ],
+    [
+     1,
+     "HE PICKED IT UP.",
+     "mug"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "bart",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "HOW IS THE STEW, GOOD SIR?"
+    ],
+    [
+     1,
+     "HOT."
+    ],
+    [
+     0,
+     "AND THE TASTE?"
+    ],
+    [
+     1,
+     "VERY HOT.",
+     "anger"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "bart"
+   ],
+   "lines": [
+    [
+     0,
+     "WHAT IS GOOD TONIGHT, COOK?"
+    ],
+    [
+     1,
+     "FASTING.",
+     "laugh"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THE CRESSETS ARE LIT."
+    ],
+    [
+     1,
+     "THEN 'TIS LATE."
+    ],
+    [
+     0,
+     "THEN 'TIS TIME FOR ALE.",
+     "mug"
+    ]
+   ],
+   "time": "dusk"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "CURFEW BELL SOON."
+    ],
+    [
+     1,
+     "WE HAVE NO BELL."
+    ],
+    [
+     0,
+     "I'LL BANG A POT.",
+     "laugh"
+    ]
+   ],
+   "time": "dusk"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "SAINT SWITHIN WEEPS AGAIN."
+    ],
+    [
+     1,
+     "FORTY DAYS OF IT, THEY SAY."
+    ],
+    [
+     0,
+     "I'LL BUILD THE ARK.",
+     "sweat"
+    ]
+   ],
+   "weather": "rain"
+  },
+  {
+   "who": [
+    "osric",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "FINE WEATHER!"
+    ],
+    [
+     1,
+     "IT POURS, MAN!"
+    ],
+    [
+     0,
+     "TELL THAT TO A TURNIP.",
+     "laugh"
+    ]
+   ],
+   "weather": "rain"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THE FOG'S SO THICK."
+    ],
+    [
+     1,
+     "WHO SPEAKS?"
+    ],
+    [
+     0,
+     "{0}."
+    ],
+    [
+     1,
+     "PROVE IT.",
+     "laugh"
+    ]
+   ],
+   "weather": "fog"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "SNOW ON THE PALISADE."
+    ],
+    [
+     1,
+     "I CANNOT FEEL MY NOSE."
+    ],
+    [
+     0,
+     "'TIS THERE. 'TIS BLUE.",
+     "laugh"
+    ]
+   ],
+   "weather": "snow"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "MAYPOLE THIS YEAR?"
+    ],
+    [
+     1,
+     "AFTER LAST YEAR?"
+    ],
+    [
+     0,
+     "WE GOT WAT DOWN IN THE END.",
+     "laugh"
+    ]
+   ],
+   "season": "spring"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "TOO HOT FOR WOOL."
+    ],
+    [
+     1,
+     "WE HAVE ONLY WOOL."
+    ],
+    [
+     0,
+     "THEN SUFFER IN STYLE.",
+     "sweat"
+    ]
+   ],
+   "season": "summer"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "HARVEST HOME IS NEAR."
+    ],
+    [
+     1,
+     "WHO'LL BE HARVEST LORD?"
+    ],
+    [
+     0,
+     "HE WHO SITS LEAST.",
+     "mug"
+    ]
+   ],
+   "season": "autumn"
+  },
+  {
+   "who": [
+    "osric",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THE GRANARY'S NIGH FULL."
+    ],
+    [
+     1,
+     "THEN REST THEE."
+    ],
+    [
+     0,
+     "NIGH, I SAID.",
+     "sweat"
+    ]
+   ],
+   "season": "autumn"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "HOW LONG TO CANDLEMAS?"
+    ],
+    [
+     1,
+     "COUNT THE CABBAGES."
+    ],
+    [
+     0,
+     "SO SOON? SO LATE?",
+     "dots"
+    ]
+   ],
+   "season": "winter"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "IS THE YULE LOG IN?"
+    ],
+    [
+     1,
+     "TAM BURNT IT."
+    ],
+    [
+     0,
+     "IN NOVEMBER?!",
+     "anger"
+    ]
+   ],
+   "season": "winter"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "KEEP TO THE LIGHT, {1}."
+    ],
+    [
+     1,
+     "I STAND IN THE FIRE."
+    ],
+    [
+     0,
+     "NEAR ENOUGH.",
+     "laugh"
+    ]
+   ],
+   "season": "long_dusk"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "SOMETHING KNOCKED LAST NIGHT."
+    ],
+    [
+     1,
+     "DIDST THOU OPEN?"
+    ],
+    [
+     0,
+     "NAY!"
+    ],
+    [
+     1,
+     "GOOD. THAT WAS NOT I.",
+     "sweat"
+    ]
+   ],
+   "season": "long_dusk"
+  }
+ ],
+ "solo": {
+  "osric": [
+   "GROW, YE GREEN SLUGGARDS",
+   "ONE FOR THE ROOK, ONE FOR THE CROW...",
+   "PLOUGH, SOW, PRAY. MOSTLY PLOUGH."
+  ],
+  "perrin": [
+   "COME, LITTLE FISH, FRIDAY'S NEAR",
+   "ONE DAY, MOSSBACK. ONE DAY.",
+   "SAINT PETER, SEND ME A TENCH"
+  ],
+  "godric": [
+   "CLANG, CLANG, CLANG... SUPPER",
+   "NIGH STRAIGHT. NIGH.",
+   "A FINE BLADE. FIT FOR A BARON."
+  ],
+  "hob": [
+   "ROCK. ROCK. ROCK. ...ROCK.",
+   "GOLD? NAY. ROCK.",
+   "I'VE NAMED THIS ONE GERTRUDE"
+  ],
+  "rowan": [
+   "TRACKS! ...NAY, MINE OWN.",
+   "HUSH... 'TIS A BUSH.",
+   "THE WIND HAS TURNED"
+  ],
+  "aldous": [
+   "A PINCH OF THIS... ALAS",
+   "IT OUGHT TO SMOKE. METHINKS.",
+   "WHERE WENT MY EYEBROWS?"
+  ],
+  "bart": [
+   "WHO HATH MY LADLE?",
+   "WANTS SALT. SALT WANTS SILVER.",
+   "'TIS NOT BURNT, 'TIS BROWN"
+  ],
+  "jocelin": [
+   "FINE CABBAGES! SCARCE USED!",
+   "SILKS! SPICES! ...TURNIPS!",
+   "WHAT D'YE LACK? WHAT D'YE LACK?"
+  ],
+  "tam": [
+   "NINE AND THIRTY, FORTY... FORTY AGAIN?",
+   "ZOUNDS! HOT. EVER HOT.",
+   "WHO SNUFFS THIS ONE EVERY NIGHT?"
+  ],
+  "wat": [
+   "'WARE BELOW! ...FORGIVE ME. HABIT.",
+   "ONE MORE STROKE. THEN ONE MORE.",
+   "MY SIRE'S AXE. THREE NEW HANDLES."
+  ]
+ },
+ "greet": [
+  "GOOD MORROW, {1}!",
+  "WELL MET, {1}.",
+  "GOD KEEP THEE, {1}.",
+  "STILL LIVING, {1}?",
+  "MIND THE MIRE, {1}"
+ ],
+ "answer": [
+  "AND THEE, {1}!",
+  "AYE.",
+  "I CANNOT TARRY!",
+  "BY GOD'S GRACE.",
+  "HMPH.",
+  "WELL MET!"
+ ],
+ "player": [
+  "HAIL, HUNTER!",
+  "KEEP THE WOLVES FROM US, EH?",
+  "THOU DRIPP'ST ON THE STREET",
+  "A FINE HELM. HEAVY?",
+  "BRING US VENISON!",
+  "WHOLE STILL? GOD BE PRAISED.",
+  "WHOSE BLOOD IS THAT?",
+  "GOD SPEED THEE, SIR KNIGHT"
+ ],
+ "ouch": [
+  "HOLD, KNAVE!",
+  "AM I A SLIME TO THEE?",
+  "POINT THAT AT A WOLF!",
+  "MERCY! I YIELD!"
+ ],
+ "nap": [
+  "A SHORT REST. TILL VESPERS.",
+  "I DO BUT REST MINE EYES"
+ ],
+ "rain": [
+  "THERE GOES MY DRY TUNIC",
+  "RAIN. SPLENDID."
+ ],
+ "snow": [
+  "BRRR",
+  "MY TOES HAVE LEFT THE PARISH"
+ ],
+ "fog": [
+  "WHO GOES THERE?"
+ ],
+ "storm": [
+  "THE HEAVENS ARE WROTH"
+ ],
+ "long_dusk": [
+  "LOOK NOT INTO THE DARK",
+  "IS IT DAY? THE COCK KNOWS NOT"
+ ]
+}

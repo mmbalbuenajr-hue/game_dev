@@ -28,6 +28,27 @@ Hour 0 at home (caravan, breakfast) → work → one market hour → two tavern 
 who work outside (`outdoors`) at home. An hour's work is `work(p)`: the next line of `TownsmanData.makes`
 `{item, count, needs, seasons}`, times `productivity()` (mood, tools, `season_yield`).
 
+## Signs
+`TownSigns` (`town_signs.gd`): a board with the building's name (`TownPlan.BUILDINGS` "name") over every door, posts at the yards (`POSTS`).
+
+## Talk and time off
+- `TownTalk` (`game/town/town_talk.gd`, child of Settlement): two who stand or sit near each other (same room) fall to talking,
+  turn to each other and speak in turn. They greet in passing, mutter at work, call to the player who comes near, protest when he
+  swings at them, snore. **All words are in `data/town/talk.json`**: `chats` (`who`: two ids or "any"; `lines`: [speaker 0/1, words,
+  the other's picture at the end]; optional `season`, `weather` rain / snow / fog / storm, `time` day / dusk / night, `place` a
+  building), `solo` per person, `greet`, `answer`, `player`, `ouch`, `nap` and the weathers. `{0}` / `{1}` are the two names. **Keep them medieval** (feast days, the reeve, pilgrims,
+  thee and thou; nothing modern). At most
+  62 letters a line (two lines in the bubble). Pictures: `SpeechBubble.EMOTES`. A finished talk cheers both a little.
+- `Townsman._break` / `_pastime`: now and then he leaves his work: a seat (rather beside someone), a nap at home, the bonfire, the
+  pond, a visit, a stretch. In the tavern they get up for the keg or the fire. It costs the town nothing: work is counted by the hour.
+- Co-op: only the host decides; `say` tells the others.
+
+## The plan
+Blocks: streets east-west at y 70, 86, 109 (main, west gate to east gate) and 132, the avenue at x 129 (north gate) and his lane at
+x 154 (square to south gate). Every house's front stands on a row of `TownPlan.ROWS`, with a garden and a path to its street, at least
+`CLEAR` (4) tiles from the log walls; the smoke test checks it. Keep seats 4 tiles or more from a house's south wall: the wall hides
+what is nearer. The village pond (one of the forest's) lies inside the walls.
+
 ## Whose is it?
 - **His own** (`Person.goods`, `gold`, `wares`): nobody can take it. The player buys his wares with Gold Coins.
 - **The town's**: every Granary Bin (food, seeds) and Stockpile (the rest), pieces of the "Trades" tab; more can be built. The
@@ -53,7 +74,9 @@ fields give little and the town lives on the granary; Wat stays near.
 
 ## Changing it
 - **Move or add a building**: `TownPlan`, then `godot --headless --path . --script res://tools/town_layout.gd` (clears the forest,
-  lays the streets in `test_map.tscn`). Raise `Fort.TOWN_PLAN` when the walls move.
+  lays the streets in `test_map.tscn`). Raise `TownPlan.VERSION`
+  when buildings move and `Fort.TOWN_PLAN` when the walls do: older games then get the new town (his house and what he built outside stay, the
+  old stores' contents move over, what he built inside the old town goes).
 - **Add someone**: a row in `FOLK` in the data builder (or a new `.tres`), a building with bed, lamp, chest and door.
-- Co-op: the host's town is the real one. Events `folk` (where they are), `town` (what is theirs), `talk`, `trade`.
+- Co-op: the host's town is the real one. Events `folk` (where they are), `town` (what is theirs), `talk`, `say`, `trade`.
 - Tests: `Settlement.at_work = false` gives everyone the day off; `pass_hour(h)` runs an hour's economy.

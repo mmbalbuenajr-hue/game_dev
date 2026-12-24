@@ -66,6 +66,7 @@ class Person:
 
 var folk: Dictionary = {} # id -> Person
 var grid: TownGrid
+var talk: TownTalk
 var home: Home
 var fort: Fort
 var _men: Array[Townsman] = []
@@ -90,6 +91,9 @@ func _ready() -> void:
 	fort = get_tree().get_first_node_in_group(&"fort") as Fort
 	grid = TownGrid.new()
 	add_child(grid)
+	talk = TownTalk.new()
+	talk.town = self
+	add_child(talk)
 	var all: Array[TownsmanData] = []
 	for file in ResourceLoader.list_directory(FOLK):
 		var d := load(FOLK + file) as TownsmanData if file.ends_with(".tres") else null
@@ -323,6 +327,27 @@ func seat_for(who: Townsman, use: StringName, building: StringName) -> Array:
 		for i in data.places.size():
 			if home.sitter(key, i) == null and not _men.any(func(m: Townsman) -> bool: return m != who and m._seat == [key, i] and m._then in [Townsman.Do.SIT, Townsman.Do.LIE]):
 				found.append([key, i])
+	return found[_rng.randi() % found.size()] if not found.is_empty() else []
+
+
+## A free seat within reach of him: out of doors, or in his own house or workplace (`indoors`: only there).
+func seat_near(who: Townsman, at: Vector2, reach: float, indoors: bool) -> Array:
+	var found: Array = []
+	for key: Vector3i in home.pieces if home else {}:
+		var data: Furnishing = home.pieces[key]["data"]
+		var tile := Vector2i(key.x, key.y)
+		if data.use != &"sit" or Vector2(tile * 16).distance_to(at) > reach or not TownPlan.TOWN.has_point(tile):
+			continue
+		var house := TownPlan.building_at(tile)
+		if (house == &"" and (indoors or home.is_indoor(tile))) or (house != &"" and not house in [who.data.home, who.data.workplace]):
+			continue
+		for i in data.places.size():
+			if home.sitter(key, i) == null and not _men.any(func(m: Townsman) -> bool: return m != who and m._seat == [key, i] and m._then == Townsman.Do.SIT):
+				found.append([key, i])
+	var beside := found.filter(func(s: Array) -> bool: # rather where someone sits already
+		return _men.any(func(m: Townsman) -> bool: return m != who and m.is_seated() and m.knight.rest.key == s[0]))
+	if not beside.is_empty() and _rng.randf() < 0.7:
+		found = beside
 	return found[_rng.randi() % found.size()] if not found.is_empty() else []
 
 
@@ -755,18 +780,18 @@ func well_being(p: Person) -> float:
 ## What troubles him most, in his own words ("" if nothing does).
 func complaint(p: Person) -> String:
 	if not p.needs[&"shelter"]:
-		return {&"bed": "I'VE NO BED TO SLEEP IN!", &"walls": "THERE'S A HOLE IN MY HOUSE!", &"door": "MY ROOM HAS NO DOOR", &"light": "IT'S PITCH DARK AT HOME",
+		return {&"bed": "I HAVE NO BED TO LIE IN!", &"walls": "THERE'S A BREACH IN MY HOUSE!", &"door": "MY ROOM HAS NO DOOR", &"light": "MY HOUSE IS DARK AS A CRYPT",
 			&"chest": "WHERE DO I PUT MY THINGS?"}.get(housing(p)[0] if not housing(p).is_empty() else &"bed", "MY HOUSE WANTS MENDING")
 	if not has_workplace(p):
-		return "I CAN'T WORK WITHOUT A " + home.kind(p.data.needs_pieces.filter(func(k: StringName) -> bool: return pieces_in(p.data.workplace, [k] as Array[StringName]).is_empty())[0]).id.capitalize().to_upper()
+		return "I CANNOT PLY MY TRADE WITHOUT A " + home.kind(p.data.needs_pieces.filter(func(k: StringName) -> bool: return pieces_in(p.data.workplace, [k] as Array[StringName]).is_empty())[0]).id.capitalize().to_upper()
 	if not p.needs[&"food"]:
-		return "THE GRANARY'S EMPTY AND SO AM I"
+		return "THE GRANARY IS EMPTY, AND SO AM I"
 	if not p.needs[&"warmth"]:
 		return "THERE'S NO FIRE IN MY HOUSE"
 	if not p.needs[&"safety"]:
 		return "THE WALL STANDS OPEN. I DON'T SLEEP."
 	if not p.needs[&"supplies"]:
-		return "I'VE NOTHING TO WORK WITH"
+		return "I HAVE NAUGHT TO WORK WITH"
 	return ""
 
 
@@ -903,12 +928,12 @@ func save_state() -> Dictionary:
 	var where := {}
 	for m in _men:
 		where[m.data.id] = m.save_state()
-	return {"people": _people(), "men": where}
+	return {"people": _people(), "men": where, "town": TownPlan.VERSION}
 
 
 func load_state(state: Dictionary) -> void:
 	take_people(state.get("people", {}))
-	var where: Dictionary = state.get("men", {})
+	var where: Dictionary = state.get("men", {}) if int(state.get("town", 1)) == TownPlan.VERSION else {}
 	for id: StringName in where:
 		var m := man(id)
 		if m:

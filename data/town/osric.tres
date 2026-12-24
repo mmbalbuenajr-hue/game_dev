@@ -14,7 +14,7 @@ display_name = "OSRIC"
 trade = "Farmer"
 home = &"farm"
 workplace = &"fields"
-spots = PackedVector2Array(115, 90, 119, 93, 124, 91, 121, 95, 116, 102, 123, 103)
+spots = PackedVector2Array(107, 114, 113, 116, 119, 113, 124, 115, 109, 136, 118, 135)
 outdoors = true
 makes = Array[Dictionary]([{
 "count": 3.0,
@@ -80,4 +80,4 @@ hair_dark = Color(0.2901961, 0.18431373, 0.09411765, 1)
 hair_light = Color(0.47843137, 0.32156864, 0.1882353, 1)
 tool = ExtResource("6_wfsvr")
 work_clip = "tool_chop"
-lines = PackedStringArray("RAIN\'S GOOD. MUD\'S LESS GOOD.", "THE GRANARY WON\'T FILL ITSELF", "TURNIPS DON\'T COMPLAIN", "MIND THE FURROWS!")
+lines = PackedStringArray("GOOD RAIN, FOUL MUD", "THE GRANARY FILLS NOT ITSELF", "A TURNIP NEVER COMPLAINS", "MIND THE FURROWS, SIR!")

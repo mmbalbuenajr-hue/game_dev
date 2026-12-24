@@ -44,6 +44,8 @@ func hungry() -> Array[FuelFire]:
 
 ## He works through the first of the evening too: that is when lamps go out.
 func _think() -> void:
+	if role == &"work" and (hungry().is_empty() or hungry()[0].time_left() > 200.0) and _break():
+		return
 	if role == &"work" or (role in [&"tavern", &"home"] and not hungry().is_empty() and hungry()[0].time_left() < 120.0):
 		_to_work()
 	else:

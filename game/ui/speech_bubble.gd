@@ -12,19 +12,37 @@ const INK := Color("2a1a12")
 const TEXT := Color("8a2a14")
 const GOLD := Color("e8b341")
 
+const LINE := 30 ## letters; longer goes on two lines
+## Little pictures, a letter a pixel (COLORS).
+const EMOTES := {
+	"laugh": ["..YYYYY..", ".YYYYYYY.", "YYKYYYKYY", "YKYKYKYKY", "YYYYYYYYY", "YKKKKKKKY", "YYKRRRKYY", ".YYKKKYY.", "..YYYYY.."],
+	"anger": ["..R...R..", "..R...R..", "RRR...RRR", ".........", ".........", "RRR...RRR", "..R...R..", "..R...R.."],
+	"dots": [".........", ".........", ".........", "KK.KK.KK.", "KK.KK.KK.", "........."],
+	"zzz": ["BBBBB....", "...B.....", "..B......", ".B...BBBB", "BBBBB..B.", "......B..", ".....BBBB"],
+	"sweat": ["...B.....", "...B.....", "..BBB....", ".BBBBB...", ".BWBBB...", ".BBBBB...", "..BBB...."],
+	"note": ["...KKKKK.", "...K...K.", "...K...K.", "...K...K.", ".KKK.KKK.", "KKKKKKKK.", ".KK..KK.."],
+	"mug": ["..WWWWW..", ".WWWWWWW.", ".OYYYYOOO", ".OYOYYO.O", ".OYOYYO.O", ".OYYYYOOO", ".OOOOOO.."],
+	"coin": ["..OOOOO..", ".OYYYYYO.", "OYYOOYYYO", "OYYOYYYYO", "OYYOOYYYO", ".OYYYYYO.", "..OOOOO.."],
+}
+const COLORS := {"Y": Color("f2c14a"), "K": Color("2a1a12"), "R": Color("c23a28"), "B": Color("4a7fa8"), "W": Color("fffaf0"), "O": Color("a8641e")}
+
 var text: String = ""
+var emote: String = ""
+var _lines: PackedStringArray = PackedStringArray()
 var hold: float = 1.1
 var _t: float = 0.0
 var _size: Vector2i
 
 
 ## Shows `text` over `parent` (a character), `height` px above its feet.
-static func say(parent: Node2D, text: String, height: float = 38.0, hold_seconds: float = 1.1) -> SpeechBubble:
+static func say(parent: Node2D, text: String, height: float = 38.0, hold_seconds: float = 1.1, emote_: String = "") -> SpeechBubble:
 	for c in parent.get_children():
 		if c is SpeechBubble:
+			c.name = "Said"
 			c.queue_free()
 	var b := SpeechBubble.new()
 	b.text = text
+	b.emote = emote_
 	b.hold = hold_seconds
 	b.position = Vector2(0, -height)
 	b.z_index = 50
@@ -35,8 +53,13 @@ static func say(parent: Node2D, text: String, height: float = 38.0, hold_seconds
 
 
 func _ready() -> void:
-	var w := int(ceil(FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x))
-	_size = Vector2i(w + 10, 13)
+	_lines = _fold(text)
+	var w := 0
+	for l in _lines:
+		w = maxi(w, ceili(_width(l)))
+	if EMOTES.has(emote):
+		w += 9 + (4 if text != "" else 0)
+	_size = Vector2i(w + 10, 13 + 9 * maxi(_lines.size() - 1, 0))
 	scale = Vector2.ZERO
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
@@ -83,9 +106,33 @@ func _draw() -> void:
 			draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), Color(GOLD, a * 0.5))
 			draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), Color(GOLD, a * 0.5))
 	# The text, with a one-pixel drop shadow.
-	var base := Vector2(x0 + 5, y0 + 9)
-	draw_string(FONT, base + Vector2(0, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, PAPER_SHADE)
-	draw_string(FONT, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
+	for i in _lines.size():
+		var base := Vector2(x0 + 5, y0 + 9 + 9 * i)
+		draw_string(FONT, base + Vector2(0, 1), _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, PAPER_SHADE)
+		draw_string(FONT, base, _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
+	if EMOTES.has(emote):
+		var picture: Array = EMOTES[emote]
+		var at := Vector2(x0 + w - 14, y0 + (h - picture.size()) / 2)
+		for y in picture.size():
+			for x in 9:
+				var c: String = picture[y][x]
+				if COLORS.has(c):
+					draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), COLORS[c])
+
+
+func _width(line: String) -> float:
+	return FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+
+
+## Two lines of about the same length when it is long.
+static func _fold(words: String) -> PackedStringArray:
+	if words.length() <= LINE:
+		return PackedStringArray([words] if words != "" else [])
+	var best := -1
+	for i in words.length():
+		if words[i] == " " and absi(i * 2 - words.length()) < absi(best * 2 - words.length()):
+			best = i
+	return PackedStringArray([words.left(best), words.substr(best + 1)]) if best > 0 else PackedStringArray([words])
 
 
 func _box(r: Rect2i, c: Color) -> void:

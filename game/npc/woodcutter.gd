@@ -190,7 +190,7 @@ func words() -> String:
 		return "MIND YOUR HEAD!"
 	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
 	if weather and weather.current and weather.current.id == &"blizzard":
-		return "I'M NOT GOING OUT IN THAT"
+		return "I'LL NOT STIR OUT IN THAT"
 	var now := Seasons.now(get_tree())
 	if now and not now.wat_lines.is_empty() and randf() < 0.5:
 		return now.wat_lines[randi() % now.wat_lines.size()]

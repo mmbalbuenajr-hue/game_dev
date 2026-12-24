@@ -18,7 +18,7 @@ extends Node
 
 signal changed
 
-const TOWN_PLAN := 3 ## raise it when the camp's own walls move
+const TOWN_PLAN := 4 ## raise it when the camp's own walls move
 
 const CELL := 32
 const TILE := 16
@@ -102,8 +102,7 @@ func _player() -> Player:
 const CAMP := TownPlan.WALLS ## cells: the outer wall runs along the edge of this
 const CAMP_TOWERS := TownPlan.TOWERS
 const CAMP_GATES := TownPlan.GATES
-const CAMP_STAIRS: Array[Vector3i] = [Vector3i(54, 37, Side.S), Vector3i(82, 37, Side.S), Vector3i(50, 66, Side.E),
-	Vector3i(85, 49, Side.W)]
+const CAMP_STAIRS := TownPlan.STAIRS
 
 
 func _raise_starter() -> void:

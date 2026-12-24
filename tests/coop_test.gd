@@ -289,7 +289,7 @@ func _guest() -> void:
 	_check(await _until(func() -> bool: return graves.graves.any(func(g: Dictionary) -> bool: return g["name"] == "BRAM")), "the host's gravestone stands here too")
 	# the fort: she builds outside the walls, opens a gate, climbs
 	var fort := get_first_node_in_group(&"fort") as Fort
-	_check(fort.pieces.size() == 136, "the camp's walls stand in her world too (%d)" % fort.pieces.size())
+	_check(fort.pieces.size() == 162, "the camp's walls stand in her world too (%d)" % fort.pieces.size())
 	var spot := Vector2i(77, 64)
 	fort.clear_ground(Fort.cell_rect(spot))
 	p.global_position = Fort.cell_center(spot) + Vector2(50, 0)
@@ -329,7 +329,7 @@ func _guest() -> void:
 	var purse := shop.gold
 	_check(town.men().size() == 10 and town.sell_to(p, shop, &"clay_jug", 1) == 1 and shop.gold == purse + Settlement.price(&"clay_jug"), "she buys a jug from the merchant")
 	p.rest.get_up()
-	p.global_position = Vector2(58 * 32 + 16, 37 * 32 + 18)
+	p.global_position = Vector2(58 * 32 + 16, 25 * 32 + 18)
 	p.enter_boards(Fort.HEIGHT)
 	await create_timer(2.0).timeout
 	p.leave_boards()

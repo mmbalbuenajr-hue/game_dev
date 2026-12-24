@@ -36,6 +36,10 @@ var _near: bool = false
 var _goal := Vector2.INF
 var _from := Vector2.ZERO ## where he stood before he sat or lay down
 var _held_id: String = ""
+var chatting: bool = false ## in a talk with a neighbour (TownTalk)
+var _to_turn: Townsman ## whom he listens to
+var _linger: float = 0.0 ## s he stays seated or lies there (0: till the hour is over)
+var _worked: float = 25.0 ## s until he may take a break
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
 
 
@@ -103,6 +107,8 @@ func _process(delta: float) -> void:
 	if now != role:
 		role = now
 		_stops.clear()
+		_linger = 0.0
+		town.talk.leave(self)
 		if doing in [Do.SIT, Do.LIE]:
 			_get_up()
 		_wait = randf_range(0.0, 3.0) # not everyone at the stroke of the bell
@@ -115,9 +121,17 @@ func _process(delta: float) -> void:
 		_heard -= delta
 		if knight.rest.kind == RestPose.Kind.NONE:
 			stand()
+	elif chatting and doing != Do.WALK:
+		if is_instance_valid(_to_turn) and not is_seated():
+			var to := _to_turn.knight.position - knight.position
+			if to.length() > 1.0:
+				knight.facing = Player.facing_from(to)
+			stand()
 	elif _wait > 0.0:
 		_wait -= delta
+		_worked -= delta
 	else:
+		_worked -= delta
 		_act(delta)
 	_shut_gate()
 
@@ -130,6 +144,11 @@ func _act(delta: float) -> void:
 			_walk(delta)
 		Do.WORK:
 			_work()
+		Do.SIT, Do.LIE:
+			if _linger > 0.0:
+				_linger -= delta
+				if _linger <= 0.0:
+								_get_up()
 
 
 ## A new part of the day begins (for those who do something then).
@@ -143,9 +162,13 @@ func _think() -> void:
 		&"sleep":
 			_to_piece(&"sleep", data.home, Do.LIE)
 		&"tavern":
-			_to_piece(&"sit", &"tavern", Do.SIT)
+			if randf() < 0.3 and _pastime():
+				return
+			_to_piece(&"sit", &"tavern", Do.SIT, randf_range(35.0, 80.0))
 		&"home":
-			_to_piece(&"sit", data.home, Do.SIT)
+			if randf() < 0.4 and _pastime():
+				return
+			_to_piece(&"sit", data.home, Do.SIT, randf_range(20.0, 50.0))
 		&"market":
 			if _stops.is_empty():
 				_stand_about()
@@ -154,7 +177,8 @@ func _think() -> void:
 				carry(stop[1])
 				go(stop[0], 30.0, Do.REST)
 		_:
-			_to_work()
+			if not _break():
+				_to_work()
 
 
 func _to_work() -> void:
@@ -212,11 +236,112 @@ func _stand_about() -> void:
 	stand()
 	_wait = randf_range(3.0, 7.0)
 	if randf() < 0.35:
-		go(Vector2(TownPlan.TOWN.position) * 16.0 + Vector2(randf_range(50, 62), randf_range(34, 40)) * 16.0, 60.0, Do.REST)
+		go((TownPlan.SQUARE + Vector2(randf_range(-5, 5), randf_range(-1, 3))) * 16.0, 60.0, Do.REST)
+
+
+# ---------------------------------------------------------------- time off
+
+## Every now and then he leaves his work a while. True when he does.
+func _break() -> bool:
+	if _worked > 0.0:
+		return false
+	_worked = randf_range(14.0, 40.0)
+	return randf() < 0.75 and _pastime()
+
+
+## Something to pass the time: a seat in the sun, a nap, a warm at the fire, a look at the pond, a neighbour, a stretch.
+func _pastime() -> bool:
+	var wet := town.talk.weather() not in ["", "fog"]
+	var fancies: Array[String] = ["stretch", "visit"]
+	if role == &"work":
+		fancies.append_array(["visit", "visit", "visit", "sit", "sit", "sit", "nap", "fire"] if not wet else ["nap", "sit"])
+		if not wet:
+			fancies.append("pond")
+	elif role == &"tavern":
+		fancies = ["keg", "hearth", "stretch"]
+	else:
+		fancies = ["nap", "stretch"]
+	match fancies[randi() % fancies.size()]:
+		"stretch":
+			hold(null)
+			play("fidget_scratch")
+			doing = Do.REST
+			_wait = 1.8
+			return true
+		"sit":
+			var seat := town.seat_near(self, knight.position, 26.0 * 16.0, wet)
+			return not seat.is_empty() and _to_seat(seat, Do.SIT, randf_range(14.0, 34.0))
+		"nap":
+			if knight.position.distance_to(_start_place()) > 45.0 * 16.0:
+				return false
+			var bed := town.seat_for(self, &"sleep", data.home)
+			var lies := not bed.is_empty() and _to_seat(bed, Do.LIE, randf_range(18.0, 34.0))
+			if lies:
+				town.talk.say(self, town.talk.nap_words(), "zzz", 1.8)
+			return lies
+		"fire":
+			return _linger_at((TownPlan.SQUARE + Vector2(randf_range(-3, 2), 1.5)) * 16.0)
+		"pond":
+			return _linger_at(TownPlan.POND * 16.0 + Vector2(randf_range(-70, 70), 0))
+		"keg", "hearth":
+			var what: Array[StringName] = [&"keg" if randf() < 0.5 else &"kitchen"]
+			var at := town.pieces_in(&"tavern", what)
+			return not at.is_empty() and _linger_at(town.foot_of(at[randi() % at.size()]))
+		"visit":
+			var who := town.men()[randi() % town.men().size()]
+			if who != self and who.free_to_talk() and knight.position.distance_to(who.knight.position) < 60.0 * 16.0:
+				return _linger_at(who.knight.position + Vector2(0, 10))
+	return false
+
+
+func _linger_at(at: Vector2) -> bool:
+	carry(null)
+	hold(null)
+	return go(at, 44.0, Do.REST)
+
+
+func is_seated() -> bool:
+	return knight.rest.kind != RestPose.Kind.NONE
+
+
+# ---------------------------------------------------------------- with a neighbour (TownTalk)
+
+func free_to_talk() -> bool:
+	return not chatting and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern"] and _heard <= 0.0 and not town.is_talking(self)
+
+
+func listen_to(who: Townsman) -> void:
+	_to_turn = who
+	if doing == Do.WORK:
+		hold(null)
+		_struck = false
+
+
+## Goes up to him. False when there is no way.
+func walk_to(who: Townsman) -> bool:
+	_to_turn = who
+	return go(who.knight.position, 26.0, Do.REST, true)
+
+
+func talk_over() -> void:
+	if chatting:
+		chatting = false
+		_to_turn = null
+		_wait = randf_range(0.4, 1.4)
+		if not is_seated():
+			doing = Do.THINK
+
+
+## Someone comes by: he looks up.
+func greet(at: Vector2) -> void:
+	if doing in [Do.THINK, Do.REST] and not is_seated():
+		knight.facing = Player.facing_from(at - knight.position)
+		stand()
+		_wait = maxf(_wait, 1.8)
 
 
 ## To a free bed or seat in that building.
-func _to_piece(use: StringName, building: StringName, then: int) -> void:
+func _to_piece(use: StringName, building: StringName, then: int, stay: float = 0.0) -> void:
 	carry(null)
 	hold(null)
 	var seat := town.seat_for(self, use, building)
@@ -229,8 +354,15 @@ func _to_piece(use: StringName, building: StringName, then: int) -> void:
 			stand()
 			_wait = 6.0
 		return
+	_to_seat(seat, then, stay)
+
+
+func _to_seat(seat: Array, then: int, stay: float) -> bool:
+	carry(null)
+	hold(null)
 	_seat = seat
-	go(town.home.place_at(seat[0], seat[1]) + Vector2(0, 6), 40.0, then)
+	_linger = stay
+	return go(town.home.place_at(seat[0], seat[1]) + Vector2(0, 6), 40.0, then)
 
 
 func _sit_down() -> void:
@@ -314,6 +446,8 @@ func _arrived() -> void:
 	if role == &"market":
 		carry(null)
 		_wait = randf_range(1.5, 3.5)
+	elif doing == Do.REST and not chatting:
+		_wait = randf_range(5.0, 12.0)
 
 
 func _shut_gate() -> void:
@@ -392,7 +526,7 @@ func interact(_at: Vector2) -> bool:
 			nearest = false
 	if not nearest:
 		return false
-	SpeechBubble.say(knight, words(), 36.0, 2.4)
+	SpeechBubble.say(knight, words(), 24.0 if is_seated() else 36.0, 2.8)
 	town.open_panel(self)
 	Coop.ask(&"talk", [data.id])
 	return true
@@ -404,9 +538,9 @@ func listen() -> void:
 
 func words() -> String:
 	var trouble := town.complaint(person)
-	if trouble != "" and randf() < 0.7:
+	if trouble != "" and randf() < 0.6:
 		return trouble
-	return data.lines[randi() % data.lines.size()] if not data.lines.is_empty() else "GOOD DAY"
+	return town.talk.mutter(self)
 
 
 func handle_item_use(_slot: int, _at: Vector2) -> StringName:
@@ -446,6 +580,9 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
+	if town.talk:
+		town.talk.leave(self)
+	_linger = 0.0
 	_get_up()
 	knight.position = state.get("position", knight.position)
 	_path = PackedVector2Array()

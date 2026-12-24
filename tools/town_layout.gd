@@ -27,6 +27,8 @@ func _initialize() -> void:
 			var want := TownPlan.ground(at)
 			if want < 0 and gen.road(at) < WildsGen.ROAD_HALF:
 				want = 0
+			if want == 1 and _by_water(water, Vector2i(x, y)):
+				want = 0 # the pond keeps its muddy shore
 			if want >= 0:
 				changed[Vector2i(x, y)] = want
 	var painted := 0
@@ -85,6 +87,14 @@ func _initialize() -> void:
 	print("painted %d tiles, took %d things away (%d at the old edges)" % [painted, gone, thinned])
 	root.free()
 	quit()
+
+
+func _by_water(water: TileMapLayer, corner: Vector2i) -> bool:
+	for y in range(-2, 2):
+		for x in range(-2, 2):
+			if water.get_cell_source_id(corner + Vector2i(x, y)) >= 0:
+				return true
+	return false
 
 
 func _in_yard(at: Vector2) -> bool:

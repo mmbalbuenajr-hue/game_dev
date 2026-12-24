@@ -133,6 +133,11 @@ func is_indoor(tile: Vector2i) -> bool:
 	return _indoor.has(tile)
 
 
+## How far the front wall at this tile is lowered (0 .. 1: he is inside).
+func front_cut(tile: Vector2i) -> float:
+	return _cut if _front.has(tile) else 0.0
+
+
 ## Indoors, or in one of the walls round it.
 func is_roofed(tile: Vector2i) -> bool:
 	_settle()
@@ -1273,20 +1278,43 @@ func save_state() -> Dictionary:
 		var p: Dictionary = pieces[key]
 		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
 			(p["lamp"] as Lamp).save_state() if p["lamp"] else null])
-	return {"pieces": list}
+	return {"pieces": list, "town": TownPlan.VERSION}
 
 
 func load_state(state: Dictionary) -> void:
 	clear()
 	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 	fort.batch(true)
-	for row: Array in state.get("pieces", []):
+	var rows: Array = state.get("pieces", [])
+	var left: Array = [] # what lay in the old town's chests and stores
+	if int(state.get("town", 1)) != TownPlan.VERSION:
+		rows = rows.filter(func(r: Array) -> bool:
+			if HomeStarter.HOUSE.has_point(r[1]) or not TownPlan.TOWN.has_point(r[1]):
+				return true
+			left.append_array((r[3] as Array).filter(func(e: Array) -> bool: return not e.is_empty()))
+			return false)
+		HomeStarter.raise_town(self)
+	for row: Array in rows:
 		put(StringName(row[0]), row[1], int(row[2]), row[3], row[4] if row.size() > 4 else null)
 		if row.size() <= 4: # a game from before fires needed fuel
 			stock_fire(row[1], kind(StringName(row[0])))
 	_find_places()
+	_move_in(left)
 	fort.batch(false)
 	_settle()
+
+
+## The town was built anew (TownPlan.VERSION): what lay in its stores goes into the new ones, the rest into his chests.
+func _move_in(things: Array) -> void:
+	for e: Array in things:
+		var item := SaveGame.resource(e[0]) as ItemData
+		var n := int(e[1])
+		if item == null:
+			continue
+		for use: StringName in [Settlement.store_for(item.id), &""]:
+			for key: Vector3i in pieces:
+				if n > 0 and pieces[key]["store"] and (pieces[key]["data"] as Furnishing).use == use and (use != &"" or HomeStarter.HOUSE.has_point(Vector2i(key.x, key.y))):
+					n = (pieces[key]["store"] as Inventory).add(item, n)
 
 
 ## Fuel in a fire that stood there from the start.
