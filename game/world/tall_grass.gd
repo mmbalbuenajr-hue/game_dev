@@ -11,8 +11,8 @@ extends Node2D
 ##
 ## Walking in it slows the player (`speed_scale_at`, used by Player; a dash goes through at full
 ## speed). Slashing cuts it: the sickle (a wide sweep) and slashing weapon attacks (the sword), through
-## Player.swept. A cut clump leaves stubble, sometimes drops Plant Fiber, and grows back after
-## `regrow_days` days.
+## Player.swept. The little tufts of short grass (group ground_cover) are cut the same way. A cut clump leaves stubble, sometimes drops Plant Fiber, and grows back after
+## `regrow_days` days, but not on land closed in by walls (Fort.enclosed).
 
 const SHADER := preload("res://game/world/tall_grass.gdshader")
 const ART := "res://assets/art/environment/tall_grass/"
@@ -64,6 +64,8 @@ var _clumps: Array[Texture2D] = []
 var _stubbles: Array[Texture2D] = []
 var _cells: Dictionary = {} # Vector2i -> Sprite2D
 var _cut: Dictionary = {} # Vector2i -> day it was cut
+var _tufts: Dictionary = {} # Vector2i -> the short grass there (Node2D)
+var _mown: Dictionary = {} # Vector2i -> day it was cut
 var _chunks: Array[Node2D] = []
 var _last_view := Rect2()
 var _day: int = 0
@@ -254,18 +256,33 @@ func cut_arc(origin: Vector2, aim: Vector2, reach: float, arc_degrees: float) ->
 			cut.append(cell)
 	for cell in cut:
 		_cut_cell(cell, origin)
-	if not cut.is_empty():
-		Coop.tell(&"cut", [cut, origin])
-	if not cut.is_empty():
+	var mown: Array[Vector2i] = []
+	for y in range(from.y, to.y + 1):
+		for x in range(from.x, to.x + 1):
+			var cell := Vector2i(x, y)
+			if not _tufts.has(cell) or _mown.has(cell) or not is_instance_valid(_tufts[cell]):
+				continue
+			var v := (_tufts[cell] as Node2D).global_position + Vector2(0, -3) - origin
+			if v.length() > reach + 6.0 or (v.length() > 9.0 and absf(aim.angle_to(v)) > half):
+				continue
+			mown.append(cell)
+	for cell in mown:
+		_mow(cell, origin)
+	if not cut.is_empty() or not mown.is_empty():
+		Coop.tell(&"cut", [cut, origin, mown])
+	if not cut.is_empty() or not mown.is_empty():
 		_rustle.global_position = origin
 		_rustle.volume_db = -4.0
 		_rustle.pitch_scale = _rng.randf_range(1.05, 1.25)
 		_rustle.play()
-	return cut.size()
+	return cut.size() + mown.size()
 
 
 ## Another player cut these (co-op); the fibre is his.
-func remote_cut(cells: Array, origin: Vector2) -> void:
+func remote_cut(cells: Array, origin: Vector2, tufts: Array = []) -> void:
+	for cell: Vector2i in tufts:
+		if _tufts.has(cell) and not _mown.has(cell) and is_instance_valid(_tufts[cell]):
+			_mow(cell, origin, false)
 	for cell: Vector2i in cells:
 		if _cells.has(cell) and not _cut.has(cell):
 			_cut_cell(cell, origin, false)
@@ -299,17 +316,52 @@ func _cut_cell(cell: Vector2i, from: Vector2, loot: bool = true) -> void:
 	elif loot and _rng.randf() < fiber_chance and ResourceLoader.exists(FIBER_PATH):
 		found = load(FIBER_PATH)
 	if found:
+		_leave(found, s.global_position)
+
+
+func _leave(item: ItemData, at: Vector2) -> void:
+	if item:
 		var pickup := Node2D.new()
 		pickup.set_script(PICKUP)
-		pickup.set(&"item", found)
-		pickup.position = s.global_position + Vector2(0, -2)
+		pickup.set(&"item", item)
+		pickup.position = at + Vector2(0, -2)
 		var parent := _ground.get_parent().get_node_or_null(^"Entities")
 		(parent if parent else get_parent()).add_child(pickup)
 		pickup.call(&"pop", Vector2(_rng.randf_range(-10, 10), _rng.randf_range(2, 8)))
 
 
+## A tuft of short grass: gone, but for a few blades in the air.
+func _mow(cell: Vector2i, from: Vector2, loot: bool = true) -> void:
+	var tuft := _tufts[cell] as Node2D
+	_burst(tuft, (tuft.global_position - from).normalized())
+	_mown[cell] = _day
+	_show_tuft(tuft, false)
+	if loot and _rng.randf() < fiber_chance * 0.5:
+		_leave(load(FIBER_PATH) as ItemData, tuft.global_position)
+
+
+func _show_tuft(tuft: Node2D, on: bool) -> void:
+	tuft.visible = on
+	tuft.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func mown_count() -> int:
+	return _mown.size()
+
+
+## A spot with short grass on it near `near`, INF if there is none (tests).
+func tuft_spot(near: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for cell: Vector2i in _tufts:
+		if is_instance_valid(_tufts[cell]) and not _mown.has(cell):
+			var at := (_tufts[cell] as Node2D).global_position
+			if at.distance_to(near) < best.distance_to(near):
+				best = at
+	return best
+
+
 ## Cut blades flung off the clump, away from the swing.
-func _burst(s: Sprite2D, away: Vector2) -> void:
+func _burst(s: Node2D, away: Vector2) -> void:
 	var p := CPUParticles2D.new()
 	p.texture = load(ART + "grass_bit.png")
 	p.position = s.position + Vector2(0, -8)
@@ -339,8 +391,18 @@ func _burst(s: Sprite2D, away: Vector2) -> void:
 func _on_day_passed(_day_number: int = 0) -> void:
 	_day += 1
 	for cell: Vector2i in _cut.keys():
-		if _day - int(_cut[cell]) >= regrow_days:
+		if _day - int(_cut[cell]) >= regrow_days and not (_fort_node() and _fort_node().is_enclosed(cell)):
 			_regrow(cell)
+	for cell: Vector2i in _mown.keys():
+		if not is_instance_valid(_tufts[cell]):
+			_mown.erase(cell) # built on or dug up
+		elif _day - int(_mown[cell]) >= regrow_days and not (_fort_node() and _fort_node().is_enclosed(cell)):
+			_mown.erase(cell)
+			_show_tuft(_tufts[cell], true)
+
+
+func _fort_node() -> Fort:
+	return get_tree().get_first_node_in_group(&"fort") as Fort
 
 
 ## Grows a cut clump back at once (tests and debugging use it too).
@@ -354,6 +416,10 @@ func _regrow(cell: Vector2i) -> void:
 func regrow_all() -> void:
 	for cell: Vector2i in _cut.keys():
 		_regrow(cell)
+	for cell: Vector2i in _mown.keys():
+		if is_instance_valid(_tufts[cell]):
+			_show_tuft(_tufts[cell], true)
+	_mown.clear()
 
 
 # ---------------------------------------------------------------- placing
@@ -363,6 +429,8 @@ func _build() -> void:
 	if _ground == null:
 		return
 	_built = true
+	for n in get_tree().get_nodes_in_group(&"ground_cover"):
+		_tufts[_ground.local_to_map(_ground.to_local((n as Node2D).global_position))] = n
 	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	var entities := _ground.get_parent().get_node_or_null(^"Entities") as Node2D
 	if entities == null:
@@ -479,7 +547,10 @@ func save_state() -> Dictionary:
 	var ages := {}
 	for cell: Vector2i in _cut:
 		ages[cell] = _day - int(_cut[cell]) # days since it was cut
-	return {"cut": ages}
+	var mown := {}
+	for cell: Vector2i in _mown:
+		mown[cell] = _day - int(_mown[cell])
+	return {"cut": ages, "mown": mown}
 
 
 func load_state(state: Dictionary) -> void:
@@ -489,3 +560,8 @@ func load_state(state: Dictionary) -> void:
 		if _cells.has(cell):
 			_paint(_cells[cell] as Sprite2D, _stubbles[absi(cell.x + cell.y) % _stubbles.size()])
 			_cut[cell] = _day - int(ages[cell])
+	var mown: Dictionary = state.get("mown", {})
+	for cell: Vector2i in mown:
+		if _tufts.has(cell) and is_instance_valid(_tufts[cell]):
+			_show_tuft(_tufts[cell], false)
+			_mown[cell] = _day - int(mown[cell])

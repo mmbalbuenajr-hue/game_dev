@@ -15,7 +15,7 @@ they share his look; not copied from the reference sheet):
 The boar, spider and goblin are animated with pixminimax (8 frames). Their attacks from behind turned to face us
 half-way; `mend()` in `tools/import_monsters.py` puts them right. The seasonal kinds (frost_slime, winterfang,
 autumn_rootling, venomweaver, mossback, frostbound_goblin) are painted from the base strips by
-`tools/make_monster_variants.py`.
+`tools/make_monster_variants.py`, and so are The Long Dusk's (dusk_*, the duskwarden from the rootling); the gloom_wisp is drawn there.
 
 West is east mirrored in the game; the slime is drawn the same from every side.
 

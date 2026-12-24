@@ -37,6 +37,21 @@ extends Resource
 ## Chance that a day begins in fog.
 @export_range(0.0, 1.0) var morning_fog: float = 0.0
 
+## The first morning of it withers every crop that isn't hardy.
+@export var kills_crops: bool = false
+
+@export_group("The dark")
+## How dark dusk is (0.5 as usual), and the light's colours at dusk and at night (clear: as usual).
+@export var dusk_darkness: float = 0.5
+@export var dusk_light: Color = Color(0, 0, 0, 0)
+@export var night_light: Color = Color(0, 0, 0, 0)
+## Out of any light he gets his breath back only half as fast.
+@export var dread: bool = false
+## Old shrines that stand in the forest while it lasts (Shrines).
+@export var shrines: int = 0
+## Townsfolk go no further than this many tiles from the walls (0: as usual).
+@export var stay_near: int = 0
+
 @export_group("Look")
 ## What drifts through the air: how many, and their colours.
 @export var drift: int = 22

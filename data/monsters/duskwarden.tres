@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_lypgy"]
+[ext_resource type="Script" path="res://game/monsters/duskwarden.gd" id="1_owjj8"]
+[ext_resource type="Resource" path="res://data/items/dusk_heart.tres" id="2_owjj8"]
+[ext_resource type="Resource" path="res://data/items/duskwood.tres" id="3_uxxoe"]
+[ext_resource type="Resource" path="res://data/items/dusk_shard.tres" id="4_xbxsq"]
+[ext_resource type="Resource" path="res://data/items/heartwood.tres" id="5_ovq6f"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/duskwarden/duskwarden_frames.tres" id="6_ffrfx"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="7_8dwmx"]
+
+[resource]
+script = ExtResource("7_8dwmx")
+id = &"duskwarden"
+display_name = "The Duskwarden"
+book_order = 20
+kind = "BOSS"
+habitat = "WHERE FOUR SHRINES BURN"
+lore = "Before there was a town there was a wood, and the wood had a keeper. It has slept since the first axe. The shrines were not built to honour it. They were built to keep it down."
+advice = "Leave the violet rings before the roots come up. Fight by the shrine's light, bring fire, and don't be greedy: it has more time than you."
+max_health = 520.0
+multipliers = {
+&"blunt": 0.8,
+&"fire": 1.8,
+&"pierce": 0.7,
+&"slash": 1.2
+}
+knockback = 0.0
+armor = 5.0
+max_poise = 130.0
+poise_resistance = 0.2
+poise_regen = 6.0
+poise_regen_delay = 4.0
+vulnerable_time = 5.0
+stagger_resistance = 99.0
+interrupt_resistance = 99.0
+cc_resistance = 0.8
+is_boss = true
+hurt_side = Rect2(-22, -66, 44, 66)
+hurt_front = Rect2(-24, -66, 48, 66)
+ground_side = Vector2(24, 11)
+ground_front = Vector2(24, 11)
+damage = 24.0
+wander_speed = 10.0
+chase_speed = 27.0
+aggro_radius = 220.0
+leash_radius = 520.0
+attack_range = 40.0
+hit_reach = 48.0
+attack_cooldown = 2.4
+attack_windup = 0.8
+lunge_speed = 40.0
+corrupted = true
+brain = ExtResource("1_owjj8")
+drop_items = Array[ExtResource("1_lypgy")]([ExtResource("2_owjj8"), ExtResource("3_uxxoe"), ExtResource("4_xbxsq"), ExtResource("5_ovq6f")])
+drop_chances = PackedFloat32Array(1, 1, 1, 1)
+drop_min = PackedInt32Array(1, 3, 5, 2)
+drop_max = PackedInt32Array(1, 5, 8, 4)
+frames = ExtResource("6_ffrfx")
+sprite_offset = Vector2(0, -38)
+body_radius = 16.0
+shadow_width = 58.0
+bar_height = 104.0
+attack_hit_frame = 5

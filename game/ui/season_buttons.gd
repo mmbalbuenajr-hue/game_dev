@@ -1,6 +1,6 @@
 class_name SeasonButtons
 extends Control
-## For testing: four buttons under the clock, one a season; a click makes it that season at once (Seasons.jump_to).
+## For testing: five buttons under the clock, one a season (the last is The Long Dusk); a click makes it that season at once (Seasons.jump_to).
 ## Made by Main. Set SHOWN to false to take them out of the game. A co-op guest doesn't see them (the host's
 ## season counts), nor does anyone where there are no seasons.
 
@@ -14,9 +14,9 @@ var _seasons: Array[SeasonData] = []
 
 func _ready() -> void:
 	name = "SeasonButtons"
-	for id: String in ["spring", "summer", "autumn", "winter"]:
+	for id: String in ["spring", "summer", "autumn", "winter", "long_dusk"]:
 		_seasons.append(load("res://data/seasons/%s.tres" % id) as SeasonData)
-	size = Vector2(4 * SIZE.x + 3 * GAP, SIZE.y)
+	size = Vector2(5 * SIZE.x + 4 * GAP, SIZE.y)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_exited.connect(func() -> void: _hover = -1)
@@ -39,7 +39,7 @@ func _process(_delta: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		_hover = -1
-		for i in 4:
+		for i in _seasons.size():
 			if button_rect(i).has_point((event as InputEventMouse).position):
 				_hover = i
 	var click := event as InputEventMouseButton
@@ -50,7 +50,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var seasons := Seasons.of(get_tree())
-	for i in 4:
+	for i in _seasons.size():
 		var r := button_rect(i)
 		var on := seasons != null and seasons.season == _seasons[i].id
 		draw_rect(r, Color(0.08, 0.07, 0.05, 0.88))

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_r4jim"]
+[ext_resource type="Resource" path="res://data/items/dusk_shard.tres" id="2_vwhp3"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/dusk_goblin/dusk_goblin_frames.tres" id="2_waxjl"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="3_8osce"]
+[ext_resource type="Resource" path="res://data/items/tattered_leather.tres" id="3_xox54"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="4_4r7qt"]
+[ext_resource type="Resource" path="res://data/items/torch.tres" id="5_k2bqn"]
+
+[resource]
+script = ExtResource("3_8osce")
+id = &"dusk_goblin"
+display_name = "Hollow Goblin"
+book_order = 18
+kind = "CORRUPTED"
+habitat = "THE DARK, IN THE LONG DUSK"
+lore = "They come without a word now. Goblins are never without a word."
+advice = "Never let them ring you in the dark. Back to a fire, shield up."
+max_health = 48.0
+multipliers = {
+&"blunt": 1.0,
+&"fire": 1.6,
+&"pierce": 1.2,
+&"slash": 1.3
+}
+max_poise = 31.0
+poise_regen = 7.0
+vulnerable_time = 2.2
+stagger_resistance = 0.5
+interrupt_resistance = 1.3
+hurt_side = Rect2(-8, -30, 17, 30)
+hurt_front = Rect2(-12, -31, 24, 31)
+ground_side = Vector2(8, 5)
+ground_front = Vector2(9, 5)
+damage = 12.0
+chase_speed = 49.68000000000001
+aggro_radius = 125.0
+leash_radius = 250.0
+attack_range = 20.0
+hit_reach = 26.0
+attack_cooldown = 1.7
+attack_windup = 0.45
+lunge_speed = 50.0
+corrupted = true
+drop_items = Array[ExtResource("1_r4jim")]([ExtResource("2_vwhp3"), ExtResource("3_xox54"), ExtResource("4_4r7qt"), ExtResource("5_k2bqn")])
+drop_chances = PackedFloat32Array(0.55, 0.8, 0.4, 0.12)
+drop_min = PackedInt32Array(1, 1, 1, 1)
+drop_max = PackedInt32Array(1, 1, 2, 1)
+frames = ExtResource("2_waxjl")
+sprite_offset = Vector2(0, -18)
+body_radius = 6.0
+shadow_width = 18.0
+bar_height = 40.0
+attack_hit_frame = 5

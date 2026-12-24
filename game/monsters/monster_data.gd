@@ -88,6 +88,11 @@ extends Resource
 @export var hit_poison: float = 0.0
 @export var hit_poison_time: float = 0.0
 
+## Corrupted (The Long Dusk): hits harder where no light reaches, and takes more harm in the light.
+@export var corrupted: bool = false
+## Its own script (a boss), extending Monster; empty: the usual one.
+@export var brain: Script
+
 @export_group("Drops")
 ## Each entry is rolled on death: drop_chances[i] (0..1) for drop_items[i], drop_min[i]..drop_max[i] of it.
 @export var drop_items: Array[ItemData] = []

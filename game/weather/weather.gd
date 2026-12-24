@@ -82,6 +82,8 @@ var _sound_wind: AudioStreamPlayer
 var _sound_light: AudioStreamPlayer
 var _sound_heavy: AudioStreamPlayer
 var _thunder: AudioStreamPlayer
+var _fog_color: Color = FOG_COLOR
+var _thick: float = 0.0
 var _strike_in: float = 4.0
 var _thunder_in: float = -1.0
 var _flash_t: float = 99.0
@@ -133,6 +135,9 @@ func advance(seconds: float) -> void:
 	dim = move_toward(dim, current.dim, step)
 	snow = move_toward(snow, current.snow, step)
 	wind = move_toward(wind, current.wind, step)
+	if current.fog > 0.0:
+		_fog_color = _fog_color.lerp(current.fog_color, minf(step * 3.0, 1.0))
+	_thick = move_toward(_thick, current.thick, step)
 	if current.lightning and rain > 0.6:
 		_strike_in -= seconds
 		if _strike_in <= 0.0:
@@ -250,6 +255,8 @@ func _snap_levels() -> void:
 	dim = current.dim
 	snow = current.snow
 	wind = current.wind
+	_fog_color = current.fog_color
+	_thick = current.thick
 
 
 # ---------------------------------------------------------------- visuals
@@ -433,8 +440,8 @@ func _update_visuals(delta: float) -> void:
 		rect.size = cover.size.ceil()
 	_set_overlay(_clouds_rect, clouds)
 	_set_overlay(_fog_rect, fog)
-	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"tint", FOG_COLOR.lerp(DRIFT_COLOR, snow)) # blown snow is white
-	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"coverage", lerpf(0.36, 0.62, wind))
+	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"tint", _fog_color.lerp(DRIFT_COLOR, snow)) # blown snow is white
+	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"coverage", lerpf(0.36, 0.66, maxf(wind if snow > 0.5 else 0.0, _thick)))
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	if _player:

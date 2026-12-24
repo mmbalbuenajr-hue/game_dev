@@ -6,12 +6,14 @@ extends MenuPage
 
 const LIST_W := 122.0
 const ROW_H := 12.0
+const ROWS := 12 ## kinds the list shows at once
 const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire"]
 ## Damage multiplier from -> how many pips (under the last: it shrugs it off).
 const PIPS: Array = [[1.75, 3], [1.15, 2], [0.95, 1]]
 const FACINGS: Array[StringName] = [&"south", &"east", &"north", &"west"]
 
 var selected: int = 0
+var _first: int = 0 ## the topmost kind shown
 var _time: float = 0.0
 var _book: Bestiary
 
@@ -43,11 +45,13 @@ func act(what: StringName) -> bool:
 	if _book == null or _book.kinds.is_empty() or (what != &"up" and what != &"down"):
 		return false
 	selected = posmod(selected + (1 if what == &"down" else -1), _book.kinds.size())
+	_first = clampi(_first, maxi(selected - ROWS + 1, 0), selected)
 	_time = 0.0
 	return true
 
 
-func hover_row(i: int) -> void:
+func hover_row(row: int) -> void:
+	var i := row + _first
 	if i != selected:
 		selected = i
 		_time = 0.0
@@ -72,9 +76,9 @@ func _draw() -> void:
 	if _book == null:
 		return
 	heading("WHISPERWOOD", Vector2(14, 20), LIST_W)
-	for i in _book.kinds.size():
+	for i in range(_first, mini(_first + ROWS, _book.kinds.size())):
 		var data := _book.kinds[i]
-		var r := Rect2(14, 27 + i * ROW_H, LIST_W, ROW_H - 1)
+		var r := Rect2(14, 27 + (i - _first) * ROW_H, LIST_W, ROW_H - 1)
 		add_row(r)
 		var on := i == selected
 		if on:
@@ -83,6 +87,10 @@ func _draw() -> void:
 			dashes(Vector2(r.position.x, r.end.y), r.size.x)
 		var known := _book.is_known(data.id)
 		text(data.display_name.to_upper() if known else "? ? ?", r.position + Vector2(8, 9), (LIT if on else CREAM) if known else (CREAM if on else FAINT))
+	if _book.kinds.size() > ROWS: # how far down the list is
+		var track := Rect2(8, 27, 2, ROWS * ROW_H)
+		draw_rect(track, LINE)
+		draw_rect(Rect2(8, 27 + track.size.y * _first / _book.kinds.size(), 2, track.size.y * ROWS / _book.kinds.size()), GOLD)
 	var data := _book.kinds[selected]
 	var page := Rect2(LIST_W + 26, 10, size.x - LIST_W - 38, size.y - 20)
 	plate(page)

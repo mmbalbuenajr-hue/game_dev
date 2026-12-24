@@ -1,7 +1,7 @@
-# The four seasons
+# The seasons
 
-Spring → Summer → Autumn → Winter, 14 days each; a day is 20 real minutes (16 segments of 75 s), a year 56 days
-(18 h 40 min). A new game starts on spring's first day. **F7** runs on to the next season (debug: the days in between happen, the look turns slowly), the four buttons under
+Spring → Summer → Autumn → Winter, 14 days each, and from the second year on **The Long Dusk** in winter's place (below); a day is 20 real minutes (16 segments of 75 s), a year 56 days
+(18 h 40 min). A new game starts on spring's first day. **F7** runs on to the next season (debug: the days in between happen, the look turns slowly), the five buttons under
 the clock switch at once and skip the days (`SeasonButtons`, `SHOWN`; `Seasons.jump_to`), **T** runs time 30×.
 
 ## Only in the forest
@@ -24,6 +24,24 @@ keeps the time (season, day, how the day is split).
 
 Weather chances are in each `WeatherType.season_weights` (order autumn, winter, spring, summer); what has weight 0 in
 the new season gives way when it comes. Critter shares are by `CritterData.kind`, fish by id, both 1 when missing.
+
+## The Long Dusk (`long_dusk`)
+
+The first year has its winter; every later year The Long Dusk stands there instead (`GameClock.year()`, `_season_after()`).
+- **No day**: 10 segments of dusk, 6 of night; `SeasonData.dusk_darkness` / `dusk_light` / `night_light`. Its weather is
+  `gloom` (thick violet fog, `WeatherType.fog_color`, `thick`), with overcast, fog and storms between.
+- **Light matters** (`SeasonData.dread`, `Seasons.in_dread(at)`): away from any light he regains stamina at half speed.
+  Corrupted monsters (`MonsterData.corrupted`) hit ×1.3 out of the light and take 30% more in it (`NightVision.lit(tree, at)`:
+  every `night_light`). Fire Torch, or the **Horn Lantern** (workbench: stones, sticks, charcoal, plant fiber), which doesn't burn down.
+- **Monsters**: the six kinds of the forest, corrupted (`dusk_*`, leave dusk shards; duskwood from the rootlings), and the
+  Gloom Wisp (wisp essence).
+- **Shrines** (`Shrines` / `Shrine`, `game/seasons/`): eight in the forest, on the minimap. F with 3 dusk shards kindles one: it
+  heals, refills the potions and stays a light and a resting place. The fourth wakes the **Duskwarden**
+  (`game/monsters/duskwarden.gd`, 520 health, once a season): claws, roots under whoever stands still (`RootBurst`: step off
+  the ring), wisps when hurt. Leaves the Dusk Heart. Boss bar: `game/ui/boss_bar.gd`.
+- **Plants**: nightbell and gloomcap, open only in the dark: they close when a light comes near (put the torch away).
+  Crops die on its first morning, as in winter. Wat stays by the town (`stay_near`).
+- Nothing is made of the new materials yet (dusk shards aside).
 
 ## Look
 

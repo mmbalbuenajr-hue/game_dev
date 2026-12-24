@@ -12,6 +12,9 @@ Items `wooden_wall` / `wooden_gate` / `wooden_tower` / `wooden_stairs` (`ItemDat
 - A tower or gate put on a wall takes its place and the wall goes back into the bag. A gate needs a straight wall;
   two side by side make one wide gate. F opens and shuts it. Monsters come in through an open gate.
 - Stairs lean on any free side. Walk up; the walkway runs on over gates and through towers.
+- **Land closed in by walls** (gates count, open or shut; the house's walls too) stays as he left it: no monsters appear there, no
+  trees, tufts, tall grass or wild plants grow back. What stands there already stays till he removes it. `Fort.enclosed(tree, at)`:
+  ask it before anything new grows or spawns.
 - An axe takes a piece down in three strokes, back into the bag (not while someone stands on it).
 
 ## How it works

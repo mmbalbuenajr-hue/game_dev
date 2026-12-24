@@ -25,6 +25,7 @@ func _ready() -> void:
 		get_node(^"HUD").add_child(SeasonButtons.new())
 	add_child(Home.new())
 	get_node(^"HUD").add_child(MealBadge.new())
+	get_node(^"HUD").add_child(BossBar.new())
 	add_child(Woodcutter.new())
 	var saves := SaveGame.new()
 	saves.name = "SaveGame"

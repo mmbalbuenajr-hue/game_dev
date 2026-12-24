@@ -21,7 +21,7 @@ const FORECAST_SOON := Color("e8b050")
 const PIP_COLOR := Color("efe4c6")
 const SEASON_COLORS := {
 	&"autumn": Color("c07a3c"), &"winter": Color("9fb7c9"),
-	&"spring": Color("7fa35a"), &"summer": Color("d6b14a"),
+	&"long_dusk": Color("a07fd0"), &"spring": Color("7fa35a"), &"summer": Color("d6b14a"),
 }
 
 @export var sun: Texture2D
@@ -44,6 +44,7 @@ var _face_segments: Vector3i = Vector3i(-1, -1, -1)
 var _image: Image
 var _texture: ImageTexture
 var _hand_step: int = -1
+var _season_shown: StringName = &""
 var _weather: Weather
 var _pip_angle: float = -1.0 ## degrees clockwise from the top where the forecast weather arrives
 
@@ -74,6 +75,9 @@ func _bind_weather() -> void:
 
 
 func _process(_delta: float) -> void:
+	if GameClock.season != _season_shown:
+		_season_shown = GameClock.season
+		_refresh_labels()
 	if _weather and _weather.current:
 		var soon := _weather.time_left < GameClock.SEGMENT_SECONDS
 		next_label.add_theme_color_override("font_color", FORECAST_SOON if soon else FORECAST_COLOR)
@@ -102,7 +106,7 @@ func hand_angle() -> float:
 
 func _refresh_labels() -> void:
 	day_label.text = str(GameClock.day)
-	season_label.text = "%s %d" % [String(GameClock.season).to_upper(), GameClock.day_in_season]
+	season_label.text = "%s %d" % [String(GameClock.season).replace("_", " ").to_upper(), GameClock.day_in_season]
 	season_label.add_theme_color_override("font_color", SEASON_COLORS.get(GameClock.season, Color.WHITE))
 	var p := GameClock.phase()
 	phase_label.text = String(p).to_upper()

@@ -15,6 +15,7 @@ const CLEAR_OF_CAMP := 330.0
 var _wave := Vector2i(-1, -1)
 var _things: Array[Node] = []
 var _picked: Array[Vector2] = []
+var _watch: float = 0.0
 
 
 func _init() -> void:
@@ -35,9 +36,27 @@ func _now() -> Vector2i:
 	return Vector2i(int(clock.get(&"day")) - into, into / days)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_watch -= delta
+	if _watch <= 0.0:
+		_watch = 0.35
+		_open_and_shut()
 	if get_tree().get_first_node_in_group(&"fishing_waters") and _wave != _now():
 		refresh()
+
+
+## Plants with a picture "<name>_shut" bloom only in the dark: near a light they close, and can't be picked.
+func _open_and_shut() -> void:
+	var player := get_tree().get_first_node_in_group(&"player") as Node2D
+	if player == null:
+		return
+	for t in _things:
+		if not is_instance_valid(t) or not t.has_meta(&"shut") or (t as Node2D).global_position.distance_to(player.global_position) > 420.0:
+			continue
+		var h := t as Harvestable
+		var shut := NightVision.lit(get_tree(), h.global_position)
+		h.tool = &"none" if shut else &"hand"
+		(h.get_node(^"Sprite") as Sprite2D).texture = h.get_meta(&"shut" if shut else &"open")
 
 
 func count() -> int:
@@ -94,7 +113,7 @@ func refresh() -> void:
 				var cell := middle + Vector2i(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
 				var at := (Vector2(cell) * 16.0 + Vector2(8, 11) + Vector2(rng.randi_range(-2, 2), rng.randi_range(-2, 2)))
 				if want <= 0 or not land.has_point(cell) or at.distance_to(player.respawn_point) < CLEAR_OF_CAMP \
-						or (water and water.get_cell_source_id(cell) >= 0) or not _free(at):
+						or Fort.enclosed(get_tree(), at) or (water and water.get_cell_source_id(cell) >= 0) or not _free(at):
 					continue
 				var holder: Node = player.get_parent()
 				for c: Node in chunks:
@@ -141,6 +160,10 @@ func _make(item: ItemData, art: Texture2D, at: Vector2) -> Harvestable:
 	shape.position = Vector2(0, -4)
 	area.add_child(shape)
 	h.add_child(area)
+	var closed := ART % ("%s_shut" % item.id)
+	if ResourceLoader.exists(closed):
+		h.set_meta(&"open", art)
+		h.set_meta(&"shut", load(closed))
 	h.harvested.connect(func(_drops: Dictionary) -> void: _picked.append(at))
 	return h
 

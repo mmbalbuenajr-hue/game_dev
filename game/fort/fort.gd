@@ -55,6 +55,8 @@ var stairs: Dictionary = {}
 ## The camp's own walls, up from the first day (the tests start without them).
 static var starter: bool = true
 
+var _inside: Dictionary = {} # tiles of land closed in by walls
+var _rings_known: bool = false
 var _batching: bool = false
 var _to_clear: Array[Rect2] = []
 var _tiles: Dictionary = {} # tile -> Vector3i: x, y, side (stairs) or -1 (a piece)
@@ -71,6 +73,7 @@ var _lantern_near: Lamp
 
 
 func _ready() -> void:
+	changed.connect(func() -> void: _rings_known = false)
 	name = "Fort"
 	_art = load(ART_PATH)
 	add_to_group(&"fort")
@@ -161,6 +164,60 @@ func is_taken(tile: Vector2i) -> bool:
 
 
 ## Does the walkway go on over this side of the piece (a neighbour, or stairs)?
+## Land closed in by walls, gates, towers and house walls all round (whether the gates stand open or not):
+## nothing comes back there that he has cleared away, and no monster turns up in it. Trees, bushes and monsters
+## that were there before stay until he sees to them.
+static func enclosed(tree: SceneTree, at: Vector2) -> bool:
+	var fort := tree.get_first_node_in_group(&"fort") as Fort
+	return fort != null and fort.is_enclosed(Vector2i((at / TILE).floor()))
+
+
+func is_enclosed(tile: Vector2i) -> bool:
+	if not _rings_known:
+		_find_rings()
+	return _inside.has(tile)
+
+
+## Floods the land from outside the furthest wall; what it can't reach is enclosed.
+func _find_rings() -> void:
+	_rings_known = true
+	_inside.clear()
+	var solid := {}
+	for cell: Vector2i in pieces:
+		for y in 2:
+			for x in 2:
+				solid[cell * 2 + Vector2i(x, y)] = true
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	if home:
+		for key: Vector3i in home.pieces:
+			if key.z == Furnishing.Layer.WALL:
+				solid[Vector2i(key.x, key.y)] = true
+	if solid.is_empty():
+		return
+	var box := Rect2i(solid.keys()[0], Vector2i.ONE)
+	for t: Vector2i in solid:
+		box = box.expand(t).expand(t + Vector2i.ONE)
+	box = box.grow(1)
+	var wide := box.size.x
+	var seen := PackedByteArray()
+	seen.resize(box.size.x * box.size.y)
+	for t: Vector2i in solid:
+		seen[(t.y - box.position.y) * wide + t.x - box.position.x] = 2
+	var queue := PackedInt32Array([0])
+	seen[0] = 1
+	while not queue.is_empty():
+		var i := queue[queue.size() - 1]
+		queue.resize(queue.size() - 1)
+		var x := i % wide
+		for n: int in [i - wide, i + wide, i - 1 if x > 0 else -1, i + 1 if x < wide - 1 else -1]:
+			if n >= 0 and n < seen.size() and seen[n] == 0:
+				seen[n] = 1
+				queue.append(n)
+	for i in seen.size():
+		if seen[i] != 1:
+			_inside[box.position + Vector2i(i % wide, i / wide)] = true
+
+
 func is_joined(cell: Vector2i, side: int) -> bool:
 	return pieces.has(cell + STEP[side]) or stairs.has(Vector3i(cell.x, cell.y, side))
 

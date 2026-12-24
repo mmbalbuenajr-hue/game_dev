@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_5ufic"]
+[ext_resource type="Resource" path="res://data/items/dusk_shard.tres" id="2_g6uu1"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/dusk_wolf/dusk_wolf_frames.tres" id="2_n6buw"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="3_enl0o"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="3_yefhp"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="4_ydqoy"]
+
+[resource]
+script = ExtResource("3_yefhp")
+id = &"dusk_wolf"
+display_name = "Duskfang Wolf"
+book_order = 14
+kind = "CORRUPTED"
+habitat = "THE DARK, IN THE LONG DUSK"
+lore = "The pack that didn't come home in autumn. They have come home now."
+advice = "They hit hardest where you can't see them. Carry a torch, and keep it lit."
+max_health = 44.0
+multipliers = {
+&"blunt": 1.2,
+&"fire": 1.6,
+&"pierce": 1.3,
+&"slash": 1.0
+}
+knockback = 110.0
+max_poise = 28.0
+vulnerable_time = 2.0
+interrupt_resistance = 1.3
+status_resistances = {
+&"bleeding": 0.0
+}
+hurt_side = Rect2(-21, -25, 43, 24)
+hurt_front = Rect2(-8, -26, 16, 26)
+ground_side = Vector2(20, 7)
+ground_front = Vector2(8, 10)
+damage = 10.0
+wander_speed = 22.0
+chase_speed = 73.44
+aggro_radius = 137.5
+leash_radius = 260.0
+attack_range = 20.0
+hit_reach = 26.0
+attack_cooldown = 1.4
+lunge_speed = 110.0
+corrupted = true
+drop_items = Array[ExtResource("1_5ufic")]([ExtResource("2_g6uu1"), ExtResource("3_enl0o"), ExtResource("4_ydqoy")])
+drop_chances = PackedFloat32Array(0.55, 0.8, 0.5)
+drop_min = PackedInt32Array(1, 1, 1)
+drop_max = PackedInt32Array(1, 1, 2)
+frames = ExtResource("2_n6buw")
+sprite_offset = Vector2(0, -17)
+body_radius = 7.0
+shadow_width = 24.0
+bar_height = 30.0
+attack_hit_frame = 4

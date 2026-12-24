@@ -16,7 +16,7 @@ const FOLDER := "res://data/seasons/%s.tres"
 const ART := "res://assets/art/seasons/%s/%s.png"
 const GROUND_ART := "forest_grass_dirt_16"
 const GROUND_SHADER := preload("res://game/seasons/ground.gdshader")
-const DECOR := {&"spring": 1, &"summer": 2, &"autumn": 3, &"winter": 4}
+const DECOR := {&"spring": 1, &"summer": 2, &"autumn": 3, &"winter": 4, &"long_dusk": 5}
 const PARTS_DIR := "res://assets/art/"
 
 @export var turn_seconds: float = 90.0
@@ -28,6 +28,7 @@ var turned: float = 1.0
 ## The ponds' ice (0 open water .. 1 frozen over).
 var ice: float = 0.0
 var forage: Forage
+var shrines: Shrines
 
 var _clock: Node
 var _from: StringName = &""
@@ -63,9 +64,15 @@ func _ready() -> void:
 	_clock.connect(&"day_passed", _on_day_passed)
 	forage = Forage.new()
 	add_child(forage)
+	shrines = Shrines.new()
+	add_child(shrines)
 	season = _clock.get(&"season")
 	data = load(FOLDER % season) as SeasonData
 	_start.call_deferred()
+
+
+func _exit_tree() -> void:
+	_clock.set(&"dusk_darkness", 0.5)
 
 
 func _start() -> void:
@@ -93,6 +100,8 @@ func jump_to(to: StringName) -> void:
 	SeasonCard.show_for(get_tree(), data)
 	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
 	if weather:
+		if to == &"long_dusk" and weather.current.id != &"gloom":
+			weather.set_weather(&"gloom")
 		weather.settle()
 	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	if spawner:
@@ -185,6 +194,11 @@ func art_named(file: String, usual: Texture2D) -> Texture2D:
 	return _art[key] if _art[key] else usual
 
 
+## Out of the light in a season whose dark is dangerous?
+func in_dread(at: Vector2) -> bool:
+	return data != null and data.dread and not NightVision.lit(get_tree(), at)
+
+
 ## Gives a world object's sprite its picture for this season.
 func dress(s: Sprite2D) -> void:
 	if s == null or s.texture == null:
@@ -235,6 +249,7 @@ func _finish_turn() -> void:
 
 
 func _set_ground() -> void:
+	_clock.set(&"dusk_darkness", data.dusk_darkness)
 	if _ground == null:
 		return
 	_ground.set_shader_parameter(&"look_a", load(ART % [_from if _from != &"" else season, GROUND_ART]))

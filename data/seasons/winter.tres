@@ -55,3 +55,4 @@ wild_seeds = Array[ExtResource("1_ecnrw")]([ExtResource("16_q2ux5")])
 drift = 0
 drift_colors = PackedColorArray()
 wat_lines = PackedStringArray("KEEP THOSE FIRES FED", "THE PONDS BEAR A MAN. NOT THE LAKE", "WHITE WOLVES. BIG ONES", "ONLY LEEKS GROW NOW", "MY BEARD\'S FROZEN TO MY SCARF")
+kills_crops = true

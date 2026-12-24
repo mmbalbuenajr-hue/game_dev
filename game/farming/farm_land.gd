@@ -250,7 +250,7 @@ func plant(cell: Vector2i, crop: CropData) -> bool:
 	var now := Seasons.of(get_tree())
 	if now and not crop.grows_in(now.season):
 		if _player:
-			SpeechBubble.say(_player, "NOT IN " + String(now.season).to_upper(), 36.0, 1.6)
+			SpeechBubble.say(_player, "NOT IN " + now.data.display_name.to_upper(), 36.0, 1.6)
 		return false
 	plots[cell]["crop"] = crop
 	plots[cell]["days"] = 0
@@ -295,7 +295,7 @@ func _on_day_passed(_day: int) -> void:
 	for cell: Vector2i in plots:
 		var plot: Dictionary = plots[cell]
 		var crop := plot["crop"] as CropData
-		if crop and now and now.season == &"winter" and not crop.hardy: # the frost takes it
+		if crop and now and now.data.kills_crops and not crop.hardy: # the frost takes it
 			plot["crop"] = null
 			plot["withered"] = true
 			_refresh_crop(cell)

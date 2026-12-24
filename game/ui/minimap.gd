@@ -21,6 +21,7 @@ const SEASON_LOOK := {
 	&"spring": [Color("2f4a34"), Color("a08a66"), Color("12170f"), Color("1b2b1e"), Color("2a464a")],
 	&"summer": [Color("36481f"), Color("b0966a"), Color("13160c"), Color("1e2a12"), Color("2a464a")],
 	&"autumn": [Color("4a3a1c"), Color("a87f56"), Color("170f0a"), Color("6a3418"), Color("2a3d3f")],
+	&"long_dusk": [Color("322a48"), Color("5c4c5e"), Color("0e0b14"), Color("1c1530"), Color("23283a")],
 	&"winter": [Color("a9b9ca"), Color("6d7c92"), Color("2a3340"), Color("55677e"), Color("7fa0b8")],
 }
 const PLOT := Color("6a3f24")
@@ -450,6 +451,10 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 			ci.draw_rect(Rect2(at + Vector2(-4, -2), Vector2(9, 4)), Color(0, 0, 0, 0.75))
 			ci.draw_rect(Rect2(at + Vector2(-3, -1), Vector2(7, 2)), Color("8a5a36"))
 			ci.draw_rect(Rect2(at + Vector2(4, -1), Vector2(1, 1)), Color("8a5a36"))
+		"shrine": # an old shrine: a standing stone
+			ci.draw_rect(Rect2(at + Vector2(-2, -5), Vector2(5, 8)), Color(0, 0, 0, 0.8))
+			ci.draw_rect(Rect2(at + Vector2(-1, -4), Vector2(3, 6)), Color("9a7ad8"))
+			ci.draw_rect(Rect2(at + Vector2(0, -3), Vector2(1, 2)), Color("e8d8ff"))
 		"bench": # the workbench: a plank on two legs
 			ci.draw_rect(Rect2(at + Vector2(-4, -3), Vector2(9, 6)), Color(0, 0, 0, 0.75))
 			ci.draw_rect(Rect2(at + Vector2(-3, -2), Vector2(7, 2)), Color("b08a5a"))

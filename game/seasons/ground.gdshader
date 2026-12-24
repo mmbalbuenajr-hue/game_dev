@@ -6,7 +6,7 @@ shader_type canvas_item;
 
 uniform sampler2D look_a : filter_nearest, repeat_disable;
 uniform sampler2D look_b : filter_nearest, repeat_disable;
-uniform int decor_a = 0; // 0 nothing, 1 spring, 2 summer, 3 autumn, 4 winter
+uniform int decor_a = 0; // 0 nothing, 1 spring, 2 summer, 3 autumn, 4 winter, 5 The Long Dusk
 uniform int decor_b = 0;
 uniform float turn = 1.0;
 uniform float stride = 18.0; // px a tile takes up in TEXTURE (16 and its padding)
@@ -72,6 +72,26 @@ vec3 decorate(vec3 c, int kind, vec2 px, float grass) {
 		c *= 0.95 + 0.09 * floor(drift * 4.0) / 3.0;
 		if (hash(px + 0.5) > 0.9975) {
 			c = mix(c, vec3(1.0), 0.7);
+		}
+	}
+	if (kind == 5) { // a few cold lights in the moss, pale threads through the ground
+		vec2 cell = floor(px / 9.0);
+		float h = hash(cell + 31.0);
+		if (grass > 0.5 && h < 0.10 * smoothstep(0.4, 0.8, blobs(px / 60.0 + 3.0))) {
+			vec2 at = floor(vec2(hash(cell + 3.0), hash(cell + 5.0)) * 6.0) + 1.0;
+			vec2 d = abs(px - cell * 9.0 - at);
+			float beat = 0.55 + 0.45 * sin(TIME * (0.6 + h * 6.0) + h * 90.0);
+			vec3 cold = hash(cell + 9.0) < 0.6 ? vec3(0.60, 0.42, 0.92) : vec3(0.42, 0.80, 0.78);
+			if (d.x + d.y < 0.5) {
+				return mix(c, cold, 0.4 + 0.6 * beat);
+			}
+			if (d.x + d.y < 1.5) {
+				return mix(c, cold, 0.35 * beat);
+			}
+		}
+		float vein = abs(blobs(px / vec2(19.0, 13.0) + 40.0) - 0.5);
+		if (vein < 0.012) {
+			c = mix(c, vec3(0.36, 0.26, 0.50), 0.55);
 		}
 	}
 	return c;

@@ -33,6 +33,8 @@ const COVER := 0.35 ## standing in front of him (south) it keeps this much of it
 const PUSH_SPEED := 150.0 ## px/s it is shoved out of the player's space
 const PACK_PUSH := 70.0 ## px/s monsters shove each other apart
 const PACK_DEPTH := 5.0 ## extra depth between two monsters, so one isn't drawn over the other
+const DARK_BONUS := 1.3 ## the corrupted hit this much harder in the dark
+const LIGHT_WOUND := 0.3 ## and take this much more harm in the light
 const ANGER_TIME := 6.0
 const ATTACK_LIMIT := 3.0 ## s: no attack lasts longer (a safety net)
 const CLIMB := 10.0 ## px up a fort's stairs it can still reach him
@@ -112,6 +114,8 @@ func _ready() -> void:
 	_sprite.frame_changed.connect(_on_frame_changed)
 	_sprite.animation_finished.connect(_on_animation_finished)
 	add_child(_sprite)
+	if data.corrupted:
+		_sprite.self_modulate = Color(1.45, 1.25, 1.6) # a glimmer of its own in the dark
 	_bar = Node2D.new()
 	_bar.name = "HealthBar"
 	_bar.z_index = 20
@@ -380,6 +384,12 @@ func _think() -> void:
 		_wander(home + Vector2(cos(a), sin(a)) * randf_range(16.0, 60.0))
 
 
+## It goes for whoever is nearest at once.
+func provoke() -> void:
+	_anger = ANGER_TIME * 3.0
+	state = State.CHASE
+
+
 func _idle(seconds: float) -> void:
 	state = State.IDLE
 	_timer = seconds
@@ -423,7 +433,7 @@ func _strike(delta: float) -> void:
 	_strike_left -= delta
 	if _player.health > 0.0 and can_reach_player():
 		_strike_left = 0.0 # one hit an attack (a dash or a block uses it up too)
-		_player.take_hit(data.damage, global_position, self)
+		_player.take_hit(data.damage * (DARK_BONUS if data.corrupted and not NightVision.lit(get_tree(), _player.global_position) else 1.0), global_position, self)
 
 
 ## Is he within hit_reach and in front of its aim?
@@ -493,7 +503,8 @@ func defense() -> DamageCalc.Defense:
 	d.multipliers = data.multipliers
 	d.armor = data.armor + statuses.modifier(&"armor")
 	d.armor_reduction = statuses.modifier(&"armor_reduction")
-	d.damage_taken = statuses.modifier(&"damage_taken") + (data.vulnerable_damage_bonus if state == State.BROKEN else 0.0)
+	d.damage_taken = statuses.modifier(&"damage_taken") + (data.vulnerable_damage_bonus if state == State.BROKEN else 0.0) \
+		+ (LIGHT_WOUND if data.corrupted and NightVision.lit(get_tree(), global_position) else 0.0)
 	d.poise_resistance = data.poise_resistance
 	d.poise_taken = statuses.modifier(&"poise_taken")
 	d.poise_broken = state == State.BROKEN

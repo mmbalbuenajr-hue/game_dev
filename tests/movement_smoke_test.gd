@@ -256,6 +256,8 @@ func _run() -> void:
 	await process_frame
 	_check(season_label.text == "WINTER 1", "HUD shows the season (got %s)" % season_label.text)
 	await _season_checks()
+	await _walled_land_checks()
+	player.inventory.remove(9, 9999) # what the checks picked up
 
 
 	# Equipment, hotbar and skeleton.
@@ -586,7 +588,7 @@ func _run() -> void:
 	var kinds: Array[String] = []
 	for t: WeatherType in weather.types:
 		kinds.append(t.display_name)
-	_check(kinds.slice(0, 6) == ["Clear", "Overcast", "Light Rain", "Heavy Rain", "Thunderstorm", "Fog"] and kinds.size() == 8, "eight kinds of weather (%s)" % str(kinds))
+	_check(kinds.slice(0, 6) == ["Clear", "Overcast", "Light Rain", "Heavy Rain", "Thunderstorm", "Fog"] and kinds.size() == 9, "nine kinds of weather (%s)" % str(kinds))
 	_check(weather.current != null and weather.upcoming != null and weather.upcoming != weather.current and weather.time_left > 0.0,
 		"there is a current weather and a different one forecast")
 	var info := "TopLeft/Clock/Row/Info/"
@@ -1431,6 +1433,143 @@ func _cooking_checks(home: Home, kitchen: KitchenPanel) -> void:
 	fuel_panel.close()
 
 
+## The Long Dusk: when it comes, its dark, its monsters, shrines and Warden. Comes in and leaves in winter.
+func _long_dusk_checks(clock: Node, seasons: Seasons, weather: Weather, spawner: MonsterSpawner) -> void:
+	var player := get_first_node_in_group(&"player") as Player
+	clock.jump_to(&"spring")
+	var y: int = clock.year()
+	clock.load_state({"day": 42, "season": &"autumn", "day_in_season": 14, "day_seconds": clock.DAY_SECONDS})
+	clock.advance(clock.DAY_SECONDS)
+	_check(y > 1 and clock.season == &"winter" and clock.day == 43, "the first year has a winter")
+	clock.load_state({"day": 98, "season": &"autumn", "day_in_season": 14, "day_seconds": clock.DAY_SECONDS})
+	clock.advance(clock.DAY_SECONDS)
+	_check(clock.season == &"long_dusk" and clock.year() == 2 and clock.phase() == &"dusk" and clock.segments.x == 0,
+		"in the second The Long Dusk stands in its place, without a day")
+	await process_frame
+	await process_frame
+	await physics_frame
+	weather.set_weather(&"gloom", true)
+	await process_frame
+	_check(clock.darkness() > 0.6 and seasons.data.dread and weather._thick >= 1.0, "dark from its first hour, in thick violet fog (%.2f)" % clock.darkness())
+	_check(weather._pick_next(weather.current).weight_in(&"long_dusk") > 0.0 and load("res://data/weather/snow.tres").weight_in(&"long_dusk") == 0.0, "with a sky of its own")
+	for i in 25:
+		spawner._take_season()
+		spawner.turn_over(60)
+		await physics_frame
+	var census := spawner.census()
+	_check(int(census.get(load("res://data/monsters/dusk_wolf.tres"), 0)) >= 8 and int(census.get(load("res://data/monsters/gloom_wisp.tres"), 0)) >= 8
+		and int(census.get(load("res://data/monsters/frost_slime.tres"), 0)) < 8, "the corrupted and the wisps have the forest, but for winter's few in sight (%s)" % str(census.values()))
+	# light and dark
+	var shrines := get_first_node_in_group(&"shrines") as Shrines
+	shrines.refresh()
+	_check(shrines.stones.size() == 8, "eight shrines stand in the forest")
+	var stone := shrines.stones[0]
+	for m in get_nodes_in_group(&"monster"):
+		if (m as Node2D).global_position.distance_to(stone.global_position) < 500.0:
+			m.queue_free()
+	player.global_position = stone.global_position + Vector2(0, 14)
+	player.reset_physics_interpolation()
+	await physics_frame
+	player.inventory.selected = 0
+	await process_frame
+	var beast := spawner.spawn(load("res://data/monsters/dusk_wolf.tres") as MonsterData, stone.global_position + Vector2(40, 30))
+	beast.set_physics_process(false)
+	_check(seasons.in_dread(player.global_position) and is_zero_approx(beast.defense().damage_taken), "out of the light the dark weighs on him")
+	var shard := load("res://data/items/dusk_shard.tres") as ItemData
+	player.inventory.take(shard, 99)
+	_check(shrines.interact(Vector2.ZERO) and shrines.lit.is_empty(), "a shrine wants dusk shards")
+	player.inventory.add(shard, 3)
+	player.health = 20.0
+	_check(shrines.interact(Vector2.ZERO) and shrines.lit.size() == 1 and player.inventory.count_of(shard) == 0 and stone.burning, "three kindle it")
+	await create_timer(1.6).timeout
+	_check(player.health > 60.0 and not seasons.in_dread(player.global_position) and beast.defense().damage_taken > 0.2,
+		"it heals him, and in its light the corrupted are weaker")
+	beast.queue_free()
+	# blooms of the dark
+	var bell := seasons.forage.places(&"nightbell")[0]
+	var plant: Harvestable = null
+	for t in seasons.forage._things:
+		if (t as Node2D).global_position == bell:
+			plant = t as Harvestable
+	var was := stone.global_position
+	player.global_position = bell + Vector2(0, 20)
+	stone.global_position = bell
+	seasons.forage._open_and_shut()
+	var shut := plant.tool == &"none"
+	stone.global_position = was
+	seasons.forage._open_and_shut()
+	_check(shut and plant.tool == &"hand", "nightbells close near a light and open in the dark")
+	# the Warden
+	for i in [1, 2]:
+		shrines.kindle(i)
+	_check(shrines.warden == null, "three shrines: it sleeps")
+	shrines.kindle(3)
+	var warden := shrines.warden as Duskwarden
+	_check(warden != null and warden.data.is_boss, "the fourth wakes the Duskwarden")
+	player.global_position = warden.global_position + Vector2(0, 60)
+	player._invulnerable = 0.0
+	player.health = player.max_health
+	warden._drive_roots()
+	await create_timer(RootBurst.WARN + 0.25).timeout
+	_check(player.health < player.max_health, "roots come up under whoever stands still")
+	warden._apply_damage(warden.data.max_health * 0.4)
+	warden._anger = 5.0
+	await physics_frame
+	await physics_frame
+	_check(warden._called == 1, "hurt, it calls the wisps")
+	var state := shrines.save_state()
+	warden._apply_damage(9999.0)
+	_check(shrines.warden_slain and state["lit"].size() == 4, "slain, it stays slain")
+	await create_timer(0.3).timeout
+	for m in get_nodes_in_group(&"pickup"):
+		m.queue_free()
+	player.set_meal(null, 0.0)
+	seasons.jump_to(&"winter")
+	await process_frame
+	await process_frame
+	_check(clock.season == &"winter" and shrines.stones.is_empty() and is_equal_approx(clock.dusk_darkness, 0.5), "gone, it takes its shrines and its dark along")
+	player.health = player.max_health
+
+
+## Land closed in by walls stays clear, and tufts of short grass can be cut.
+func _walled_land_checks() -> void:
+	var fort := get_first_node_in_group(&"fort") as Fort
+	var grass := get_first_node_in_group(&"tall_grass") as TallGrass
+	var harvesting := get_first_node_in_group(&"harvesting") as Harvesting
+	var tuft := grass.tuft_spot(Vector2(40, 34) * 16.0)
+	var player := get_first_node_in_group(&"player") as Player
+	player.global_position = tuft + Vector2(-12, 0)
+	var n := grass.mown_count()
+	grass._on_swept(load("res://data/items/sickle.tres") as ItemData, player.global_position, Vector2.RIGHT, 24.0, 120.0, &"slash")
+	_check(grass.mown_count() > n and grass.tuft_spot(tuft) != tuft, "the sickle cuts the small tufts of grass")
+	var middle := Fort.cell_at(tuft)
+	fort.batch(true)
+	for y in range(-2, 3):
+		for x in range(-2, 3):
+			if maxi(absi(x), absi(y)) == 2 and not (x == 0 and y == 2):
+				fort._set_piece(middle + Vector2i(x, y), &"wall", false)
+	fort.batch(false)
+	fort._rings_known = false
+	_check(not Fort.enclosed(self, tuft), "with a gap in the wall the land is open")
+	fort._set_piece(middle + Vector2i(0, 2), &"gate", true)
+	fort._rings_known = false
+	_check(Fort.enclosed(self, tuft) and not Fort.enclosed(self, tuft + Vector2(200, 0)), "a closed ring (a gate counts) encloses it")
+	var key := Vector2i(tuft.round())
+	harvesting.regrowth.trees[key] = {"prop": "birch", "flip": false, "stage": TreeRegrowth.Stage.STUMP, "day": -90}
+	harvesting.regrowth.grow()
+	grass._day += 9
+	grass._on_day_passed()
+	_check(int(harvesting.regrowth.trees[key]["stage"]) == TreeRegrowth.Stage.STUMP and grass.tuft_spot(tuft) != tuft, "what he cleared there doesn't grow back")
+	for y in range(-2, 3):
+		for x in range(-2, 3):
+			if maxi(absi(x), absi(y)) == 2:
+				fort.take_down(middle + Vector2i(x, y), -1, false)
+	fort._rings_known = false
+	grass._on_day_passed()
+	_check(grass.tuft_spot(tuft) == tuft, "with the walls gone it does")
+	harvesting.regrowth.trees.erase(key)
+
+
 func _solid(at: Vector2) -> bool:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
@@ -1449,8 +1588,8 @@ func _season_checks() -> void:
 	var prints := get_first_node_in_group(&"footprints") as Footprints
 	_check(seasons != null and seasons.get_parent().name == &"TestMap", "the seasons belong to the forest's map (a dungeon has none)")
 	var year := 0
-	for d: int in clock.SEASON_DAYS.values():
-		year += d
+	for s: StringName in clock.SEASONS:
+		year += int(clock.SEASON_DAYS[s])
 	_check(year == 56 and is_equal_approx(year * clock.DAY_SECONDS / 3600.0, 18.0 + 2.0 / 3.0), "a year is 56 days: 18 h 40 min")
 	await process_frame
 	seasons.turned = 0.999
@@ -1478,7 +1617,7 @@ func _season_checks() -> void:
 	player.global_position = on_pond
 	var fishing := player.get_node(^"Fishing") as FishingController
 	_check(fishing.check_cast(on_pond + Vector2(0, 30)) != "", "no fishing through the ice")
-	_check(weather.types.size() == 8 and weather.current.weight_in(&"winter") > 0.0, "snow and blizzards are among the weather, and rain has given way")
+	_check(weather.types.size() == 9 and weather.current.weight_in(&"winter") > 0.0, "snow and blizzards are among the weather, and rain has given way")
 	for i in 40:
 		weather._begin(weather._pick_next(weather.current), 0.0)
 		if weather.current.rain > 0.0:
@@ -1559,6 +1698,8 @@ func _season_checks() -> void:
 		_check(clock.season == [&"spring", &"summer", &"autumn", &"winter"][i] and seasons.season == clock.season and seasons.turned >= 1.0
 			and clock.day_in_season == 1 and (clock.day - 1) % 14 == 0 and absf(clock.elapsed - hour) < 5.0 and seasons.frozen_at(on_pond) == (i == 3),
 			"the button under the clock makes it %s at once" % clock.season)
+	await _long_dusk_checks(clock, seasons, weather, spawner)
+	player.global_position = on_pond
 	# spring again: the ice breaks, the look changes over time
 	player.global_position = on_pond
 	clock.next_season()
@@ -1717,7 +1858,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	await _shot("08c_combos")
 	menu.show_page(4)
 	var book := get_first_node_in_group(&"bestiary") as Bestiary
-	_check(book.kinds.size() == 12 and book.kinds[0].id == &"slime", "twelve monsters in the book")
+	_check(book.kinds.size() == 20 and book.kinds[0].id == &"slime", "twenty monsters in the book")
 	for data in book.kinds:
 		_check(data.lore != "" and data.advice != "" and data.habitat != "", "%s has its page written" % data.id)
 	_check(MonsterPage.pips(2.5) == 3 and MonsterPage.pips(1.2) == 2 and MonsterPage.pips(1.0) == 1 and MonsterPage.pips(0.6) == 0,
@@ -3949,7 +4090,7 @@ func _home_checks() -> void:
 	for key: Vector3i in home.pieces:
 		if home.pieces[key]["id"] == &"wall_torch":
 			burning[Vector2i(key.x, key.y)] = (home.pieces[key]["lamp"] as Lamp).burning()
-	_check(burning[Vector2i(156, 91)] == 1.0 and float(burning[Vector2i(160, 121)]) < 0.8, "a wall torch burns full indoors, low in the rain outside")
+	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(160, 121)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
 	var torch := load("res://data/items/torch.tres") as ItemData
 	player.inventory.select(9)
 	if not player.inventory.get_stack(9).is_empty():
@@ -3970,7 +4111,7 @@ func _home_checks() -> void:
 	await create_timer(0.8).timeout
 	_check(player.potion_charges(0) == player.potions[0].max_charges, "the hearth refills the potions")
 	# A chest.
-	player.global_position = Vector2(159 * 16, 98 * 16 + 8)
+	player.global_position = Vector2(159 * 16 + 8, 99 * 16 + 8)
 	await _frames(2)
 	var chest := Vector3i(160, 99, Furnishing.Layer.THING)
 	_check(home.interact(player.front_point()) and home._panel.visible, "F opens a chest")

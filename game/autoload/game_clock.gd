@@ -3,7 +3,8 @@ extends Node
 ## - a day lasts 20 real minutes, split into 16 segments of 75 seconds;
 ## - each day runs Day -> Dusk -> Night; how many segments each phase gets depends on the season;
 ## - seasons: Spring -> Summer -> Autumn -> Winter, 14 days each (a year is 56 days, 18 h 40 min), starting in
-##   Spring. What a season does to the forest is in Seasons (docs/seasons.md); here is only the time;
+##   Spring. From the second year on The Long Dusk comes in winter's place: no day at all, only dusk and
+##   night. What a season does to the forest is in Seasons (docs/seasons.md); here is only the time;
 ## - segment counts are the mid-season values; near a season's start/end they shift gradually
 ##   toward the neighbouring season's, meeting halfway on the day the season changes.
 
@@ -16,10 +17,13 @@ const SEGMENT_SECONDS := 75.0
 const SEGMENTS := 16
 const DAY_SECONDS := SEGMENT_SECONDS * SEGMENTS
 const SEASONS: Array[StringName] = [&"autumn", &"winter", &"spring", &"summer"]
-const SEASON_DAYS := {&"autumn": 14, &"winter": 14, &"spring": 14, &"summer": 14}
+const SEASON_DAYS := {&"autumn": 14, &"winter": 14, &"spring": 14, &"summer": 14, &"long_dusk": 14}
+## Stands in winter's place once a whole year has gone by.
+const LONG_DUSK := &"long_dusk"
 ## Mid-season [day, dusk, night] segments.
 const SEASON_SEGMENTS := {
 	&"autumn": [7, 5, 4], &"winter": [5, 4, 7], &"spring": [8, 4, 4], &"summer": [11, 2, 3],
+	&"long_dusk": [0, 10, 6],
 }
 ## Seconds the light takes to change when a phase begins.
 const TRANSITION := 8.0
@@ -39,6 +43,8 @@ var elapsed: float = 0.0
 ## Today's [day, dusk, night] segment counts.
 var segments: Vector3i = Vector3i(8, 4, 4)
 var paused: bool = false
+## How dark dusk is (Seasons sets it; deeper in The Long Dusk).
+var dusk_darkness: float = 0.5
 
 var _last_segment: int = -1
 var _last_phase: StringName = &""
@@ -76,12 +82,32 @@ func set_phase(phase_name: StringName, seconds_in: float = 0.0) -> void:
 ## Straight to the first day of `to`, the next time it comes round, at the same hour: the days between are left
 ## out, so nothing grows or withers (testing, Seasons.jump_to).
 func jump_to(to: StringName) -> void:
+	if to in [&"winter", LONG_DUSK] and season in [&"winter", LONG_DUSK] and year() > 1:
+		season = to # one stands in the other's place
 	while season != to:
-		day += int(SEASON_DAYS[season]) - day_in_season + 1
-		day_in_season = 1
-		season = SEASONS[(SEASONS.find(season) + 1) % SEASONS.size()]
+		_skip_season()
+		if season == LONG_DUSK and to == &"winter": # (testing: a winter in a later year after all)
+			season = to
 	segments = segments_for(season, day_in_season)
 	_emit_changes()
+
+
+func _skip_season() -> void:
+	day += int(SEASON_DAYS[season]) - day_in_season + 1
+	day_in_season = 1
+	season = _season_after(season)
+
+
+## The year it is, from 1.
+func year() -> int:
+	return (day - 1) / 56 + 1
+
+
+## What follows `this` now.
+func _season_after(this: StringName) -> StringName:
+	var i := SEASONS.find(&"winter" if this == LONG_DUSK else this)
+	var next := SEASONS[(i + 1) % SEASONS.size()]
+	return LONG_DUSK if next == &"winter" and year() > 1 else next
 
 
 ## To the dawn of the next season, day by day (debug: F7).
@@ -127,19 +153,22 @@ func is_night() -> bool:
 ## easing over TRANSITION seconds after each phase begins. Sums to 1.
 func phase_weights() -> Vector3:
 	var cur := phase()
-	var prev: StringName = {&"day": &"night", &"dusk": &"day", &"night": &"dusk"}[cur]
+	var prev: StringName = {&"day": &"night", &"dusk": &"day" if segments.x > 0 else &"night", &"night": &"dusk"}[cur]
 	var t := smoothstep(0.0, TRANSITION, elapsed - phase_start(cur))
 	return _onehot(prev).lerp(_onehot(cur), t)
 
 
 ## 0 in daylight, about 0.5 at dusk, 1 at night.
 func darkness() -> float:
-	return phase_weights().dot(PHASE_DARKNESS)
+	return phase_weights().dot(Vector3(PHASE_DARKNESS.x, dusk_darkness, PHASE_DARKNESS.z))
 
 
 ## [day, dusk, night] segments for a day of a season, blended toward the neighbouring seasons
 ## near the season's edges (halfway at the change-over, pure mid-season values in the middle).
 static func segments_for(season_name: StringName, day_of_season: int) -> Vector3i:
+	if season_name == LONG_DUSK: # it comes at once and goes at once
+		var d: Array = SEASON_SEGMENTS[LONG_DUSK]
+		return Vector3i(d[0], d[1], d[2])
 	var i := SEASONS.find(season_name)
 	var length: float = SEASON_DAYS[season_name]
 	var cur := _segs(season_name)
@@ -177,7 +206,7 @@ func _next_day() -> void:
 	day_in_season += 1
 	if day_in_season > SEASON_DAYS[season]:
 		day_in_season = 1
-		season = SEASONS[(SEASONS.find(season) + 1) % SEASONS.size()]
+		season = _season_after(season)
 		season_changed.emit(season)
 	segments = segments_for(season, day_in_season)
 	day_passed.emit(day)

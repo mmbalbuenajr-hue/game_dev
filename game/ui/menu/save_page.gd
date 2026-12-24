@@ -128,7 +128,7 @@ func _draw() -> void:
 		else:
 			text_right(String(s["saved_at"]).left(16), Vector2(r.end.x - 9, r.position.y + 12), CREAM if on else DIM)
 			text("DAY %d" % int(s["day"]), r.position + Vector2(9, 31), LIT)
-			text("%s, %s" % [String(s["season"]).to_upper(), String(s["phase"]).to_upper()], r.position + Vector2(56, 31), CREAM)
+			text("%s, %s" % [String(s["season"]).replace("_", " ").to_upper(), String(s["phase"]).to_upper()], r.position + Vector2(56, 31), CREAM)
 			text(String(s["place"]), r.position + Vector2(9, 44), CREAM)
 			text("PLAYED %s" % _time(float(s["play_seconds"])), r.position + Vector2(9, 57), DIM)
 			var gear: Array = s.get("gear", [])

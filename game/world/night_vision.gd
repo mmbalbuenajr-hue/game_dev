@@ -50,6 +50,17 @@ func _process(_delta: float) -> void:
 	_material.set_shader_parameter(&"view", get_viewport().get_visible_rect().size / CameraZoom.now)
 
 
+## Is that spot in the light of a fire, a torch, a lantern or a kindled shrine?
+static func lit(tree: SceneTree, at: Vector2) -> bool:
+	for node in tree.get_nodes_in_group(&"night_light"):
+		var n := node as Node2D
+		if n and n.is_visible_in_tree():
+			var l: Vector2 = n.call(&"night_light")
+			if l.y > 0.4 and n.global_position.distance_to(at) < l.x * 0.62:
+				return true
+	return false
+
+
 ## How dark the far dark is now (0 by day).
 func amount() -> float:
 	return _amount

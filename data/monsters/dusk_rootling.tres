@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_me8qm"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/dusk_rootling/dusk_rootling_frames.tres" id="2_4wx5w"]
+[ext_resource type="Resource" path="res://data/items/dusk_shard.tres" id="2_k41f7"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="3_hlrrg"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="3_rmc87"]
+[ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="4_bysrh"]
+[ext_resource type="Resource" path="res://data/items/heartwood.tres" id="5_p88ld"]
+
+[resource]
+script = ExtResource("3_hlrrg")
+id = &"dusk_rootling"
+display_name = "Blighted Rootling"
+book_order = 15
+kind = "CORRUPTED"
+habitat = "THE DARK, IN THE LONG DUSK"
+lore = "The grudge has got into the heartwood."
+advice = "Fire, always fire. In the light its bark goes soft."
+max_health = 58.0
+multipliers = {
+&"blunt": 0.7,
+&"fire": 2.5,
+&"pierce": 0.6,
+&"slash": 2.0
+}
+knockback = 60.0
+armor = 4.0
+max_poise = 56.0
+poise_resistance = 0.2
+poise_regen = 5.0
+vulnerable_time = 3.0
+stagger_resistance = 1.2
+interrupt_resistance = 1.6
+status_resistances = {
+&"bleeding": 0.5
+}
+hurt_side = Rect2(-9, -23, 17, 23)
+hurt_front = Rect2(-10, -22, 20, 22)
+ground_side = Vector2(9, 5)
+ground_front = Vector2(9, 5)
+damage = 15.0
+wander_speed = 10.0
+chase_speed = 28.08
+aggro_radius = 75.0
+leash_radius = 180.0
+attack_range = 18.0
+hit_reach = 24.0
+attack_cooldown = 2.2
+attack_windup = 0.6
+corrupted = true
+drop_items = Array[ExtResource("1_me8qm")]([ExtResource("2_k41f7"), ExtResource("3_rmc87"), ExtResource("4_bysrh"), ExtResource("5_p88ld")])
+drop_chances = PackedFloat32Array(0.55, 0.85, 0.7, 0.15)
+drop_min = PackedInt32Array(1, 1, 1, 1)
+drop_max = PackedInt32Array(1, 2, 2, 1)
+frames = ExtResource("2_4wx5w")
+sprite_offset = Vector2(0, -13)
+body_radius = 6.0
+shadow_width = 16.0
+bar_height = 34.0
+attack_hit_frame = 5

@@ -174,6 +174,8 @@ var meal_left: float = 0.0
 var _chill: float = 0.0 # s of cold left in his limbs
 var _poison: float = 0.0 # s of venom left
 var _poison_rate: float = 0.0
+var _dread: bool = false
+var _dread_look: float = 0.0
 var _knock: Vector2 = Vector2.ZERO
 var _flash: float = 0.0
 var _knocked_out: float = 0.0
@@ -1235,6 +1237,16 @@ func _suffer(from: MonsterData) -> void:
 		_poison_rate = from.hit_poison
 
 
+## The dark of The Long Dusk weighs on him where no light reaches (looked up now and then).
+func _in_dread(delta: float) -> bool:
+	_dread_look -= delta
+	if _dread_look <= 0.0:
+		_dread_look = 0.4
+		var seasons := Seasons.of(get_tree())
+		_dread = seasons != null and seasons.in_dread(global_position)
+	return _dread
+
+
 func is_chilled() -> bool:
 	return _chill > 0.0
 
@@ -1620,7 +1632,7 @@ func _physics_process(delta: float) -> void:
 	elif modulate != _ail_color():
 		modulate = _ail_color()
 	if not _using and not _attack and not _blocking and not _sprinting and not is_dashing() and stamina < max_stamina:
-		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus) * delta, max_stamina)
+		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus) * (0.5 if _in_dread(delta) else 1.0) * delta, max_stamina)
 		vitals_changed.emit()
 	if _health_regen > 0.0 and health < max_health and health > 0.0:
 		health = minf(health + _health_regen * delta, max_health)

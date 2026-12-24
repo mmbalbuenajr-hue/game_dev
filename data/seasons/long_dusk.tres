@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_v3vg2"]
+[ext_resource type="Resource" path="res://data/items/nightbell.tres" id="2_e65e1"]
+[ext_resource type="Resource" path="res://data/items/gloomcap.tres" id="3_6t1k5"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/hud/season_long_dusk.png" id="4_xw4nb"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_glrqq"]
+[ext_resource type="Resource" path="res://data/monsters/dusk_slime.tres" id="6_kamat"]
+[ext_resource type="Resource" path="res://data/monsters/dusk_wolf.tres" id="7_rot33"]
+[ext_resource type="Resource" path="res://data/monsters/dusk_rootling.tres" id="8_y5tuu"]
+[ext_resource type="Resource" path="res://data/monsters/dusk_spider.tres" id="9_8f77e"]
+[ext_resource type="Resource" path="res://data/monsters/dusk_boar.tres" id="10_nkd1q"]
+[ext_resource type="Resource" path="res://data/monsters/dusk_goblin.tres" id="11_e1msr"]
+[ext_resource type="Resource" path="res://data/monsters/gloom_wisp.tres" id="12_cvnxc"]
+[ext_resource type="Script" path="res://game/seasons/season_data.gd" id="13_n2045"]
+[ext_resource type="Resource" path="res://data/items/leek_seeds.tres" id="14_qjjly"]
+
+[resource]
+script = ExtResource("13_n2045")
+id = &"long_dusk"
+display_name = "The Long Dusk"
+omen = "The sun did not come up"
+mark = ExtResource("4_xw4nb")
+color = Color(0.6039216, 0.47058824, 0.78431374, 1)
+monsters = Array[ExtResource("5_glrqq")]([ExtResource("6_kamat"), ExtResource("7_rot33"), ExtResource("8_y5tuu"), ExtResource("9_8f77e"), ExtResource("10_nkd1q"), ExtResource("11_e1msr"), ExtResource("12_cvnxc")])
+monster_counts = PackedInt32Array(16, 18, 14, 12, 8, 12, 18)
+monster_packs = PackedInt32Array(2, 3, 1, 1, 1, 3, 2)
+critters = {
+&"butterfly": 0.0,
+&"crow": 1.8,
+&"dragonfly": 0.0,
+&"firefly": 1.2,
+&"fish": 0.6,
+&"frog": 0.4,
+&"rabbit": 0.3,
+&"squirrel": 0.0,
+&"worm": 0.5
+}
+fish = {
+"ghostscale_trout": 1.8,
+"gloomfin_eel": 2.4,
+"lantern_koi": 1.6,
+"mud_carp": 0.5,
+"old_mossback": 2.0,
+"silver_roach": 0.3
+}
+forage = Array[ExtResource("1_v3vg2")]([ExtResource("2_e65e1"), ExtResource("3_6t1k5")])
+forage_counts = PackedInt32Array(90, 90)
+growth = 0.5
+wild_seeds = Array[ExtResource("1_v3vg2")]([ExtResource("14_qjjly")])
+kills_crops = true
+dusk_darkness = 0.72
+dusk_light = Color(0.82, 0.70, 1.0, 1)
+night_light = Color(0.50, 0.43, 0.74, 1)
+dread = true
+shrines = 8
+stay_near = 6
+drift = 34
+drift_colors = PackedColorArray(0.5411765, 0.41568628, 0.72156864, 1, 0.36862746, 0.3019608, 0.47843137, 1, 0.7176471, 0.6039216, 0.8745098, 1, 0.2901961, 0.2784314, 0.4, 1)
+wat_lines = PackedStringArray("I GO NO FURTHER THAN THE WALL", "KEEP A LIGHT ON YOU. ALWAYS", "SOMETHING WALKED ROUND THE TOWN LAST NIGHT", "MY GRANDFATHER SAW ONE OF THESE. HE NEVER SAID MORE", "THE OLD STONES ARE HUMMING")

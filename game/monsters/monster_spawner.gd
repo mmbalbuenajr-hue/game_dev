@@ -162,6 +162,8 @@ func _spawn_pack(data: MonsterData, size: int, from: Vector2, away: float) -> in
 		var cell := Vector2i(_rng.randi_range(_cells.position.x + 3, _cells.end.x - 4),
 			_rng.randi_range(_cells.position.y + 3, _cells.end.y - 4))
 		var at := _ground.map_to_local(cell)
+		if Fort.enclosed(get_tree(), at):
+			continue # walled land is his
 		if at.distance_to(from) < away or at.distance_to(_camp) < safe_radius or not is_free(at):
 			continue
 		var n := 0
@@ -186,7 +188,7 @@ func is_free(at: Vector2) -> bool:
 func spawn(data: MonsterData, at: Vector2) -> Monster:
 	var m := CharacterBody2D.new()
 	m.name = String(data.id).capitalize().replace(" ", "")
-	m.set_script(MONSTER_SCRIPT)
+	m.set_script(data.brain if data.brain else MONSTER_SCRIPT)
 	m.set(&"data", data)
 	m.position = at
 	_entities.add_child(m, true)

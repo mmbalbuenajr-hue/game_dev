@@ -13,7 +13,6 @@ var _look: float = 0.0
 
 func _ready() -> void:
 	name = "BossBar"
-	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -37,12 +36,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not is_instance_valid(_boss):
 		return
-	var x := roundf((size.x - WIDE) / 2.0)
+	var wide := get_viewport_rect().size.x
+	var x := roundf((wide - WIDE) / 2.0)
 	var y := 24.0
 	var title := _boss.data.display_name.to_upper()
 	var w := FONT.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	draw_string_outline(FONT, Vector2(roundf((size.x - w) / 2.0), y - 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color("0a0908"))
-	draw_string(FONT, Vector2(roundf((size.x - w) / 2.0), y - 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("d8c0f0"))
+	draw_string_outline(FONT, Vector2(roundf((wide - w) / 2.0), y - 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color("0a0908"))
+	draw_string(FONT, Vector2(roundf((wide - w) / 2.0), y - 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("d8c0f0"))
 	draw_rect(Rect2(x - 2, y - 2, WIDE + 4, 10), Color("0a0908"))
 	draw_rect(Rect2(x - 1, y - 1, WIDE + 2, 8), Color("6e5a34"), false, 1.0)
 	draw_rect(Rect2(x, y, WIDE, 6), Color("1c1424"))

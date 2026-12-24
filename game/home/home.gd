@@ -176,6 +176,9 @@ func _has_face(tile: Vector2i) -> bool:
 func _settle() -> void:
 	if not _dirty:
 		return
+	var fort_ := get_tree().get_first_node_in_group(&"fort") as Fort
+	if fort_:
+		fort_._rings_known = false
 	_dirty = false
 	_indoor.clear()
 	_roofed.clear()

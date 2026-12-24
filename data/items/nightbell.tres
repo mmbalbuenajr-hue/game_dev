@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/nightbell.png" id="1_ggpvc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_bqxdo"]
+
+[resource]
+script = ExtResource("2_bqxdo")
+id = &"nightbell"
+display_name = "Nightbell"
+description = "It opens only where no light falls."
+icon = ExtResource("1_ggpvc")
+max_stack = 9999

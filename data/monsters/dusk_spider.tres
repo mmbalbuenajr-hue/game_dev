@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_p4npa"]
+[ext_resource type="Resource" path="res://data/items/dusk_shard.tres" id="2_dkt2p"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/dusk_spider/dusk_spider_frames.tres" id="2_yf2dx"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="3_dkt2p"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="3_golm5"]
+
+[resource]
+script = ExtResource("3_dkt2p")
+id = &"dusk_spider"
+display_name = "Nightweaver"
+book_order = 16
+kind = "CORRUPTED"
+habitat = "THE DARK, IN THE LONG DUSK"
+lore = "You feel the thread across your face before you see it."
+advice = "Its venom is as bad as ever. Fight it at a shrine or by a lantern."
+max_health = 34.0
+multipliers = {
+&"blunt": 1.4,
+&"fire": 1.7,
+&"pierce": 1.0,
+&"slash": 1.0
+}
+knockback = 140.0
+max_poise = 20.0
+poise_regen = 7.0
+vulnerable_time = 2.0
+hurt_side = Rect2(-16, -25, 33, 23)
+hurt_front = Rect2(-17, -26, 34, 24)
+ground_side = Vector2(13, 6)
+ground_front = Vector2(13, 6)
+damage = 7.0
+wander_speed = 18.0
+chase_speed = 58.32000000000001
+aggro_radius = 106.25
+leash_radius = 200.0
+attack_range = 22.0
+hit_reach = 27.0
+attack_cooldown = 1.6
+attack_windup = 0.45
+lunge_speed = 120.0
+hit_poison = 1.0
+hit_poison_time = 4.0
+corrupted = true
+drop_items = Array[ExtResource("1_p4npa")]([ExtResource("2_dkt2p"), ExtResource("3_golm5")])
+drop_chances = PackedFloat32Array(0.55, 0.85)
+drop_min = PackedInt32Array(1, 1)
+drop_max = PackedInt32Array(1, 2)
+frames = ExtResource("2_yf2dx")
+sprite_offset = Vector2(0, -16)
+body_radius = 6.0
+shadow_width = 24.0
+bar_height = 32.0
+attack_hit_frame = 5

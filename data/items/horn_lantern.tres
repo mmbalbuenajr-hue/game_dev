@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/horn_lantern_held.png" id="1_km3wf"]
+[ext_resource type="Texture2D" path="res://assets/art/items/horn_lantern.png" id="2_mbc52"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_7ty1h"]
+
+[resource]
+script = ExtResource("3_7ty1h")
+id = &"horn_lantern"
+display_name = "Horn Lantern"
+description = "Thin horn round a slow flame. Reaches further than a torch and burns five times as long."
+icon = ExtResource("2_mbc52")
+kind = 1
+max_stack = 5
+use_animation = &"attack_strike"
+base_damage = 2.0
+element = &"fire"
+held_texture = ExtResource("1_km3wf")
+grip = Vector2(5, 2)
+held_upright = true
+light_radius = 118.0
+light_point = Vector2(5, 9)
+light_seconds = 1000.0

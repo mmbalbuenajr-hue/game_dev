@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_uhggs"]
+[ext_resource type="Resource" path="res://data/items/wisp_essence.tres" id="2_cl7rw"]
+[ext_resource type="Resource" path="res://data/items/dusk_shard.tres" id="3_cv7f3"]
+[ext_resource type="SpriteFrames" path="res://assets/art/monsters/gloom_wisp/gloom_wisp_frames.tres" id="4_snyur"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_7qnbb"]
+
+[resource]
+script = ExtResource("5_7qnbb")
+id = &"gloom_wisp"
+display_name = "Gloom Wisp"
+book_order = 19
+kind = "SPIRIT"
+habitat = "THE FOG, IN THE LONG DUSK"
+lore = "A hood with nobody in it, and two lights that look at you. Travellers follow them. That is the last anyone hears."
+advice = "Blunt things pass through it, fire and steel do not. It is fast and frail: strike first."
+max_health = 26.0
+multipliers = {
+&"blunt": 0.4,
+&"fire": 2.4,
+&"pierce": 0.8,
+&"slash": 1.1
+}
+knockback = 170.0
+max_poise = 14.0
+vulnerable_time = 2.0
+interrupt_resistance = 0.8
+hurt_side = Rect2(-10, -32, 20, 28)
+hurt_front = Rect2(-10, -32, 20, 28)
+ground_side = Vector2(8, 5)
+ground_front = Vector2(8, 5)
+damage = 11.0
+wander_speed = 24.0
+chase_speed = 62.0
+aggro_radius = 130.0
+leash_radius = 320.0
+attack_range = 20.0
+hit_reach = 26.0
+attack_windup = 0.4
+lunge_speed = 130.0
+hit_chill = 1.5
+corrupted = true
+drop_items = Array[ExtResource("1_uhggs")]([ExtResource("2_cl7rw"), ExtResource("3_cv7f3")])
+drop_chances = PackedFloat32Array(0.8, 0.6)
+drop_min = PackedInt32Array(1, 1)
+drop_max = PackedInt32Array(1, 1)
+frames = ExtResource("4_snyur")
+sprite_offset = Vector2(0, -16)
+bouncy = true
+shadow_width = 12.0
+bar_height = 42.0
+attack_hit_frame = 4

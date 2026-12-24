@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeatherType" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/weather/icon_gloom.png" id="1_csddp"]
+[ext_resource type="Script" path="res://game/weather/weather_type.gd" id="2_qs6fc"]
+
+[resource]
+script = ExtResource("2_qs6fc")
+id = &"gloom"
+display_name = "Gloom"
+icon = ExtResource("1_csddp")
+wind = 0.18
+clouds = 0.2
+fog = 1.0
+fog_color = Color(0.46, 0.36, 0.62, 0.5)
+thick = 1.0
+min_segments = 5
+max_segments = 12
+season_weights = PackedFloat32Array(0, 0, 0, 0, 7)

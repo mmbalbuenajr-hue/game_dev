@@ -289,6 +289,8 @@ func _find_tree() -> Harvestable:
 	var best: Harvestable = null
 	var near := INF
 	var town := Rect2(TOWN.grow(1).position * 16, TOWN.grow(1).size * 16)
+	var now := Seasons.now(get_tree())
+	var stay := now.stay_near if now else 0
 	var wood := Rect2(_region.grow(-2).position * 16, _region.grow(-2).size * 16)
 	for node in knight.get_parent().get_children():
 		var chunk := node.is_in_group(&"map_chunk")
@@ -301,6 +303,8 @@ func _find_tree() -> Harvestable:
 			var at := h.global_position
 			if town.has_point(at) or not wood.has_point(at) or not &"logs" in h.drop_items:
 				continue
+			if stay > 0 and not Rect2(TOWN.grow(stay).position * 16, TOWN.grow(stay).size * 16).has_point(at):
+				continue # not one step further in this
 			var d := at.distance_to(knight.position)
 			if d < near:
 				near = d

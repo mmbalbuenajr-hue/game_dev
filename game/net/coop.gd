@@ -784,7 +784,7 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"broke": # [place, tool, from, did it break]
 			(tree.get_first_node_in_group(&"harvesting") as Harvesting).remote_hit(args[0], args[1], args[2], args[3])
 		&"cut": # [cells, from]
-			(tree.get_first_node_in_group(&"tall_grass") as TallGrass).remote_cut(args[0], args[1])
+			(tree.get_first_node_in_group(&"tall_grass") as TallGrass).remote_cut(args[0], args[1], args[2])
 		&"grow": # host -> all: [tree's place, its new stage]
 			if sender == 1:
 				(tree.get_first_node_in_group(&"harvesting") as Harvesting).regrowth.step(args[0], args[1])
@@ -815,6 +815,11 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"fuel_take": # guest -> host: [slot]
 			if mode == Mode.HOST:
 				(tree.get_first_node_in_group(&"campfire") as Campfire).take_fuel(args[0])
+		&"shrine": # [which was kindled]
+			(tree.get_first_node_in_group(&"shrines") as Shrines).kindle(int(args[0]))
+		&"roots": # host -> all: [where the Warden drives them up]
+			if sender == 1:
+				RootBurst.erupt(_own().get_parent(), args[0])
 		&"camp_cook": # [does the pot hang, what cooks in it]
 			(tree.get_first_node_in_group(&"campfire") as Campfire).take_cook(args[0], args[1])
 		&"kiln": # guest -> host: [logs more, charcoal more]
@@ -908,12 +913,12 @@ func _on_weather(_next: WeatherType) -> void:
 func _send_time() -> void:
 	var clock := get_node(^"/root/GameClock")
 	var puddles := get_tree().get_first_node_in_group(&"puddles") as Puddles
-	_time.rpc(int(clock.get(&"day")), float(clock.get(&"elapsed")), puddles.wetness if puddles else 0.0)
+	_time.rpc(int(clock.get(&"day")), float(clock.get(&"elapsed")), puddles.wetness if puddles else 0.0, clock.get(&"season"))
 
 
 ## The host's clock: a guest's runs by itself and is brought in step (never back: it waits).
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _time(day: int, elapsed: float, wetness: float) -> void:
+func _time(day: int, elapsed: float, wetness: float, season: StringName) -> void:
 	if not _in_world:
 		return
 	var clock := get_node(^"/root/GameClock")
@@ -921,6 +926,9 @@ func _time(day: int, elapsed: float, wetness: float) -> void:
 	clock.set(&"paused", ahead < -0.3)
 	if ahead > 0.3:
 		clock.call(&"advance", ahead)
+	if clock.get(&"season") != season and clock.get(&"day") == day: # (the host jumped)
+		clock.set(&"season", season)
+		clock.set(&"segments", clock.call(&"segments_for", season, clock.get(&"day_in_season")))
 	var puddles := get_tree().get_first_node_in_group(&"puddles") as Puddles
 	if puddles and absf(puddles.wetness - wetness) > 0.1:
 		puddles.set_wetness(wetness)

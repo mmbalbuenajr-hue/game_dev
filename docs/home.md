@@ -25,9 +25,14 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 - **Beds** (F): at dusk or night everyone in bed sleeps till morning, healed; by day he just lies there. **Chairs, stools and
   benches** (F): he sits; a step gets him up. `RestPose` (`game/player/rest_pose.gd`): sitting is a shader on the idle clips
   (`seat.gdshader`), the sleeper is drawn by Home (`_draw_sleepers`). `Furnishing.use`, `places`, `blanket`, `seat_height`.
-- **Kitchen counter** (F, `KitchenPanel`): prepares food (recipes with station `kitchen`, table `FOOD`): cut carrots and mushrooms,
+- **Kitchen** (6 tiles: work table, pot over the fire, oven, spit; F or a click, `KitchenPanel`, tabs with pictures): cooks everything.
+  `Cooker` (`game/home/cooker.gd`, group `cooker`): one dish at a time in each of `pot`, `oven`, `spit`, on game time, only while the
+  fire burns; the ready dish waits there. **Cooking pot** (workbench: 6 stones, 3 sticks): put on the bonfire (`Campfire.hang_pot`), it cooks
+  the basic dishes. Recipes: station `pot` (basic), `stew` (kitchen pot only), `oven`, `spit`, `kitchen` (work table), `Recipe.cook_seconds`; made once by
+  `tools/kitchen_data_builder.gd`. Advanced meals give a bonus for 10 minutes (`ItemData.meal`, `Player.set_meal`, one at a time, `MealBadge`).
+- **Work table** (the kitchen's, or a counter): prepares food (recipes with station `kitchen`, table `FOOD`): cut carrots and mushrooms,
   crushed nuts, fillets of any fish (`ItemData.any_of` / `food_group`), then salad, fish platter, hunter's board (eaten with left
-  click: `eat_health`, `eat_stamina`) and stew makings, which wait for cooking over a fire (not made yet).
+  click: `eat_health`, `eat_stamina`) and stew makings.
 - **Wat the woodcutter** (`game/npc/woodcutter.gd`): fells trees outside the walls, feeds the kiln, takes the charcoal round to the
   fires that need it. By day he works, at night he stays in and still feeds fires. F: a word. Tests: `Woodcutter.at_work`.
 - The hearth refills the potions. Wall torches also hang on the fort's log walls.
@@ -45,5 +50,3 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 - To add a piece: a row in `THINGS`, its picture in `make_home_art.py`, run both.
 - Sizes: 15 px to the metre, he is 27 px tall. `SIZE` in `make_home_art.py` says how big each piece is; `squeeze()` takes rows and
   columns out of the PixelLab picture, so it stays crisp. Flames are taken off the pictures (`unlit`) and drawn moving.
-
-Not there yet: cooking over a fire.

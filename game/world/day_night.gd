@@ -9,11 +9,20 @@ extends CanvasModulate
 @export var lightning_color: Color = Color(0.92, 0.96, 1.12)
 
 var _weather: Weather
+var _dusk: Color
+var _night: Color
+var _set: bool = false
 
 
 func _process(_delta: float) -> void:
 	var w := GameClock.phase_weights()
-	color = day_color * w.x + dusk_color * w.y + night_color * w.z
+	var season := Seasons.now(get_tree())
+	var dusk := season.dusk_light if season and season.dusk_light.a > 0.0 else dusk_color
+	var night := season.night_light if season and season.night_light.a > 0.0 else night_color
+	_dusk = _dusk.lerp(dusk, 0.02) if _set else dusk # (eases over when a season turns)
+	_night = _night.lerp(night, 0.02) if _set else night
+	_set = true
+	color = day_color * w.x + _dusk * w.y + _night * w.z
 	if _weather == null or not is_instance_valid(_weather):
 		_weather = get_tree().get_first_node_in_group(&"weather") as Weather
 	if _weather:
