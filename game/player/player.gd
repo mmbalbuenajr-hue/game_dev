@@ -274,6 +274,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		inventory.select_next(-1)
 	elif event.is_action_pressed(&"debug_skeleton"):
 		rig.show_skeleton = not rig.show_skeleton
+		Monster.show_hit_areas = rig.show_skeleton
 	elif event.is_action_pressed(&"stance"):
 		set_combat_stance(not combat_stance)
 		get_viewport().set_input_as_handled()
@@ -583,7 +584,7 @@ func _deliver_attack(first: bool) -> int:
 				# for blunt (poise) hits.
 				var split := attack.split_for(_attack_weapon)
 				var kind: StringName = split.keys()[0] if not split.is_empty() else &"blunt"
-				ImpactFx.spawn(get_parent(), m.global_position + Vector2(0, -8), _attack_aim, kind,
+				ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, kind,
 					h.health_damage / 6.0 + h.poise_damage / 20.0)
 	if first:
 		AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
@@ -600,6 +601,13 @@ func _deliver_attack(first: bool) -> int:
 		shake_camera(attack.camera_shake)
 		struck.emit(hits)
 	return hits
+
+
+## Where a swing from `center` meets a monster's body (for the hit's sparks).
+func _contact_point(m: Monster, center: Vector2) -> Vector2:
+	var body := m.hurt_box().grow(-3.0)
+	return (center + _attack_aim * minf(_attack.reach * 0.7, m.global_position.distance_to(global_position))) \
+		.clamp(body.position, body.end)
 
 
 ## The attack's step forward: move_distance over its move_frames, in time with the drawn lunge.
@@ -650,6 +658,7 @@ func cancel_attack() -> void:
 		_attack = null
 		_attack_weapon = null
 		_lunge_left = 0.0
+		_hitstop_left = 0.0
 		sprite.speed_scale = 1.0
 		combo.reset()
 		combo_changed.emit(combo.sequence)

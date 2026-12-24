@@ -24,6 +24,13 @@ const PICKUP := preload("res://game/items/item_pickup.gd")
 ## Only monsters this close to the player think and draw (pixels).
 const ACTIVE_RANGE := 460.0
 const BAR_TIME := 4.0
+const STRIKE_TIME := 0.14 ## s an attack can connect from its hit frame (it covers the lunge)
+const STRIKE_ARC := 65.0 ## degrees either side of its aim
+const TURN_LIMIT := 35.0 ## degrees it can still correct its aim when the blow lands
+const PLAYER_RADIUS := 6.0 ## it keeps this much room (plus body_radius) to the player's feet
+const PUSH_SPEED := 110.0 ## px/s it is shoved out of the player's space
+const ANGER_TIME := 6.0
+const ATTACK_LIMIT := 3.0 ## s: no attack lasts longer (a safety net)
 const LAYER_ENEMIES := 4 # physics layer 3
 const MASK := 1 | 4 # world + other monsters
 const CC_RULES_PATH := "res://data/combat/crowd_control.tres"
@@ -46,6 +53,12 @@ var _knock: Vector2 = Vector2.ZERO
 var _bar_left: float = 0.0
 var _flash: float = 0.0
 var _hop: float = 0.0
+## F3 (debug_skeleton): draws every monster's hit area, and its reach while it attacks.
+static var show_hit_areas: bool = false
+var _areas_drawn: bool = false
+var _aim := Vector2.DOWN # the direction its attack is committed to
+var _strike_left: float = 0.0 # seconds its bite / blow stays dangerous
+var _anger: float = 0.0 # seconds it keeps after whoever hurt it, however far from home
 var _player: Player
 ## Poise left (refills to data.max_poise after a break).
 var poise: float = 1.0
@@ -115,6 +128,9 @@ func _draw() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if show_hit_areas or _areas_drawn:
+		_areas_drawn = show_hit_areas
+		_fx.queue_redraw()
 	if state == State.DEAD:
 		return
 	if _player == null or not is_instance_valid(_player):
@@ -129,6 +145,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_poise(delta)
 	_attack_cd = maxf(_attack_cd - delta, 0.0)
+	_anger = maxf(_anger - delta, 0.0)
 	_timer -= delta
 	_think()
 	var want := Vector2.ZERO
@@ -139,12 +156,19 @@ func _physics_process(delta: float) -> void:
 			if to.length() <= 3.0 or _timer <= 0.0:
 				_idle(randf_range(1.0, 3.5))
 		State.CHASE:
-			want = (_player.global_position - global_position).normalized() * data.chase_speed
+			var to := _player.global_position - global_position
+			if to.length() > data.attack_range * 0.9:
+				want = to.normalized() * data.chase_speed
+			else:
+				_face(to) # close enough: it squares up instead of walking into him
 		State.ATTACK:
 			if data.attack_hit_frame < 0 and not _hit_done and _timer <= 0.0:
 				_land_hit()
 			if _hit_done and _timer <= -0.35 and data.attack_hit_frame < 0:
 				_end_attack()
+			elif _timer < -ATTACK_LIMIT:
+				_end_attack()
+			_strike(delta)
 		State.HURT, State.STUNNED:
 			if _timer <= 0.0:
 				state = State.CHASE
@@ -152,7 +176,7 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_recover_from_break()
 	want *= _speed_factor()
-	velocity = want + _knock
+	velocity = _keep_apart(want + _knock, delta)
 	_knock = _knock.move_toward(Vector2.ZERO, 700.0 * delta)
 	move_and_slide()
 	if want.length() > 1.0 and state != State.ATTACK:
@@ -167,6 +191,30 @@ func _physics_process(delta: float) -> void:
 	_animate_dazed(delta)
 
 
+## Monsters don't stand inside him: movement into his space is stopped, and one already in it is shoved
+## out (he can walk into them and dash through them; they never block him).
+func _keep_apart(v: Vector2, delta: float) -> Vector2:
+	if _player.is_knocked_out() or _player.in_boat() or _player.is_dashing():
+		return v
+	var away := global_position - _player.global_position
+	var gap := data.body_radius + PLAYER_RADIUS
+	var d := away.length()
+	if d > gap + 2.0:
+		return v
+	var out := away / d if d > 0.5 else -_aim
+	v -= out * minf(v.dot(out), 0.0)
+	if d < gap:
+		v += out * minf((gap - d) / maxf(delta, 0.001), PUSH_SPEED)
+	return v
+
+
+## Its hit area in the world now (see MonsterData.hurt_side / hurt_front).
+func hurt_box() -> Rect2:
+	var box := data.hurt_box(facing)
+	box.position += global_position
+	return box
+
+
 ## Decides what to do: hunt the player when he is near (and it isn't too far from home), else roam.
 func _think() -> void:
 	if state in [State.ATTACK, State.HURT, State.BROKEN, State.STUNNED]:
@@ -175,7 +223,7 @@ func _think() -> void:
 	var d := global_position.distance_to(_player.global_position)
 	var from_home := global_position.distance_to(home)
 	if state == State.CHASE:
-		if not alive or d > data.aggro_radius * 1.8 or from_home > data.leash_radius:
+		if not alive or (_anger <= 0.0 and (d > data.aggro_radius * 1.8 or from_home > data.leash_radius)):
 			_wander(home + Vector2(randf_range(-20, 20), randf_range(-20, 20)))
 		elif d <= data.attack_range and _attack_cd <= 0.0:
 			_start_attack()
@@ -201,18 +249,42 @@ func _start_attack() -> void:
 	state = State.ATTACK
 	_hit_done = false
 	_timer = data.attack_windup
-	_face(_player.global_position - global_position)
+	_strike_left = 0.0
+	_aim = (_player.global_position - global_position).normalized()
+	_face(_aim)
+	_sprite.scale = Vector2.ONE
+	_sprite.position = Vector2.ZERO
 	_play(&"attack", true)
 
 
-## The moment the attack lands: a lunge, and the player is hurt if still within reach.
+## The moment the attack lands: it lunges where it aimed (corrected a little toward him) and is
+## dangerous for STRIKE_TIME; he is hurt once if he is in reach in front of it (_strike).
 func _land_hit() -> void:
 	_hit_done = true
 	var to := _player.global_position - global_position
+	if to.length() > 0.5:
+		var turn := deg_to_rad(TURN_LIMIT)
+		_aim = _aim.rotated(clampf(_aim.angle_to(to), -turn, turn))
 	if data.lunge_speed > 0.0:
-		_knock = to.normalized() * data.lunge_speed
-	if to.length() <= data.hit_reach and _player.health > 0.0:
+		_knock = _aim * data.lunge_speed
+	_strike_left = STRIKE_TIME
+	_strike(0.0)
+
+
+func _strike(delta: float) -> void:
+	if _strike_left <= 0.0:
+		return
+	_strike_left -= delta
+	if _player.health > 0.0 and can_reach_player():
+		_strike_left = 0.0 # one hit an attack (a dash or a block uses it up too)
 		_player.take_hit(data.damage, global_position, self)
+
+
+## Is he within hit_reach and in front of its aim?
+func can_reach_player() -> bool:
+	var to := _player.global_position - global_position
+	var d := to.length()
+	return d <= data.hit_reach and (d <= data.body_radius + 2.0 or rad_to_deg(absf(_aim.angle_to(to))) <= STRIKE_ARC)
 
 
 func _end_attack() -> void:
@@ -327,6 +399,7 @@ func _apply_damage(amount: float, crit: bool = false) -> void:
 	if amount <= 0.0:
 		return
 	health -= amount
+	_anger = ANGER_TIME
 	_bar_left = BAR_TIME
 	_flash = 1.0
 	_spawn_number(amount, crit)
@@ -395,6 +468,7 @@ func _update_poise(delta: float) -> void:
 
 
 func _interrupt() -> void:
+	_strike_left = 0.0
 	if _sprite.animation.begins_with("attack"):
 		_play(&"walk")
 	if state == State.ATTACK:
@@ -432,8 +506,12 @@ func _die() -> void:
 	collision_mask = 0
 	_bar_left = 0.0
 	_bar.queue_redraw()
+	_strike_left = 0.0
 	_sprite.modulate = Color.WHITE
 	_sprite.rotation = 0.0
+	_sprite.position = Vector2.ZERO
+	_sprite.scale = Vector2.ONE
+	_sprite.speed_scale = 1.0 # a hitstop or a daze may have left it slow or frozen
 	statuses.clear()
 	_fx.queue_redraw()
 	_play(&"death", true)
@@ -492,6 +570,7 @@ func _animate(delta: float, moving: bool) -> void:
 		return
 	if state == State.ATTACK:
 		_play(&"attack")
+		_sprite.speed_scale = 1.0 # a hitstop or a slow idle must not leave the attack crawling or frozen
 		return
 	_play(&"walk")
 	_sprite.speed_scale = 1.0 if moving else 0.35 # a slow shuffle / breath when standing
@@ -537,6 +616,7 @@ func _animate_dazed(delta: float) -> void:
 	if state != State.BROKEN and state != State.STUNNED:
 		if _sprite.rotation != 0.0:
 			_sprite.rotation = 0.0
+			_sprite.position = Vector2.ZERO
 			_fx.queue_redraw()
 		return
 	_fx_time += delta
@@ -552,6 +632,12 @@ func _animate_dazed(delta: float) -> void:
 
 
 func _draw_fx() -> void:
+	if show_hit_areas and state != State.DEAD:
+		_fx.draw_rect(data.hurt_box(facing), Color(0.4, 1.0, 0.5, 0.9), false, 1.0)
+		if state == State.ATTACK:
+			var live := Color(1.0, 0.25, 0.2, 0.9) if _strike_left > 0.0 else Color(1.0, 0.7, 0.2, 0.6)
+			var half := deg_to_rad(STRIKE_ARC)
+			_fx.draw_arc(Vector2.ZERO, data.hit_reach, _aim.angle() - half, _aim.angle() + half, 16, live, 1.0)
 	if state != State.BROKEN and state != State.STUNNED:
 		return
 	var c := Vector2(0, -data.bar_height - 8.0)

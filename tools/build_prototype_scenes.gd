@@ -318,6 +318,13 @@ const MONSTER_COMBAT := {
 	"rootling": {"max_poise": 40.0, "poise_resistance": 0.2, "poise_regen": 5.0, "armor": 4.0, "vulnerable_time": 3.0,
 		"stagger_resistance": 1.2, "interrupt_resistance": 1.6, "status_resistances": {&"bleeding": 0.5}},
 }
+## Hit areas over the drawn bodies (MonsterData.hurt_side / hurt_front), relative to the feet: set when the
+## .tres is made, and once on monsters made before they existed.
+const MONSTER_HURT := {
+	"slime": {"hurt_side": Rect2(-9, -15, 18, 15), "hurt_front": Rect2(-9, -15, 18, 15)},
+	"wolf": {"hurt_side": Rect2(-21, -25, 43, 24), "hurt_front": Rect2(-8, -26, 16, 26)},
+	"rootling": {"hurt_side": Rect2(-9, -23, 17, 23), "hurt_front": Rect2(-10, -22, 20, 22)},
+}
 ## Combat framework data (docs/combat.md), each file made once (designer edits kept):
 ## data/combat/crowd_control.tres (diminishing returns), data/status/<id>.tres (status effects),
 ## data/attacks/<id>.tres (attacks), data/weapon_classes/<id>.tres (combo chains, finishers, block).
@@ -897,6 +904,10 @@ func _build_monsters() -> void:
 				for field: String in MONSTER_COMBAT[id]:
 					existing.set(field, MONSTER_COMBAT[id][field])
 				_save(existing, path)
+			if existing and not existing.hurt_side.has_area() and MONSTER_HURT.has(id):
+				for field: String in MONSTER_HURT[id]:
+					existing.set(field, MONSTER_HURT[id][field])
+				_save(existing, path)
 			continue
 		var data := MonsterData.new()
 		data.id = StringName(id)
@@ -911,6 +922,8 @@ func _build_monsters() -> void:
 		data.multipliers = mult
 		for field: String in MONSTER_COMBAT.get(id, {}):
 			data.set(field, MONSTER_COMBAT[id][field])
+		for field: String in MONSTER_HURT.get(id, {}):
+			data.set(field, MONSTER_HURT[id][field])
 		var chances := PackedFloat32Array()
 		var lo := PackedInt32Array()
 		var hi := PackedInt32Array()

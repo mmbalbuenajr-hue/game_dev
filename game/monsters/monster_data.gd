@@ -44,6 +44,13 @@ extends Resource
 ## Bosses ignore normal staggers (only a poise break interrupts them).
 @export var is_boss: bool = false
 
+@export_group("Hit area")
+## Where his attacks hit it: a box over its drawn body, relative to the feet, seen from the side (facing
+## east; mirrored for west) and from the front / back. Left empty: a small box round body_radius.
+## F3 in the game draws them.
+@export var hurt_side: Rect2 = Rect2()
+@export var hurt_front: Rect2 = Rect2()
+
 @export_group("Hunting")
 @export var damage: float = 5.0
 @export var wander_speed: float = 20.0
@@ -51,7 +58,8 @@ extends Resource
 ## Notices the player within this many pixels (and gives up past leash_radius from home).
 @export var aggro_radius: float = 80.0
 @export var leash_radius: float = 220.0
-## Starts an attack within this many pixels; the hit lands if the player is still within hit_reach.
+## Starts an attack within this many pixels; the hit lands if the player is still within hit_reach and
+## in front of it (it commits to a direction, so sidestepping works).
 @export var attack_range: float = 16.0
 @export var hit_reach: float = 22.0
 ## Seconds between attacks, and from the start of an attack to the moment it hits (the tell).
@@ -84,6 +92,17 @@ extends Resource
 @export var bar_height: float = 26.0
 ## Frame of the attack animation on which the hit lands (overrides attack_windup if >= 0).
 @export var attack_hit_frame: int = -1
+
+
+## The hit area (relative to the feet) while it faces `facing`.
+func hurt_box(facing: StringName) -> Rect2:
+	var side := facing in [&"east", &"west"]
+	var box := hurt_side if side else hurt_front
+	if not box.has_area():
+		return Rect2(-body_radius, -6.0 - body_radius, body_radius * 2.0, body_radius * 2.0)
+	if facing == &"west":
+		box.position.x = -box.end.x
+	return box
 
 
 ## How much an element hurts it (1.0 if not listed).

@@ -29,6 +29,8 @@ interrupt_resistance = 1.6
 status_resistances = {
 &"bleeding": 0.5
 }
+hurt_side = Rect2(-9, -23, 17, 23)
+hurt_front = Rect2(-10, -22, 20, 22)
 damage = 10.0
 wander_speed = 10.0
 chase_speed = 26.0

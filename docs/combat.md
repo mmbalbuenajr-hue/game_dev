@@ -55,6 +55,19 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
   - `vulnerable`, `guarded`, `slowed` and `stun` are ready for later attacks.
 - **CrowdControlRules** (`data/combat/crowd_control.tres`) sets diminishing returns per category.
 
+## Hit areas and monster attacks
+
+- **Hitting a monster**: each `MonsterData` has two boxes over its drawn body, relative to its feet:
+  `hurt_side` (facing east, mirrored for west) and `hurt_front` (facing the camera or away). An attack hits when any
+  part of its shape touches the box (`AttackResolver.touches`), for swings, projectiles and zones alike.
+- **Being hit**: a monster commits to a direction when it starts its attack. From its hit frame the blow is live for
+  `STRIKE_TIME` (0.14 s, covering the lunge), within `hit_reach` and `STRIKE_ARC` (65 degrees either side); the aim
+  is corrected by at most `TURN_LIMIT` (35 degrees), so stepping round it or dashing works. One hit per attack.
+- **Room**: monsters stop at 0.9 x `attack_range` and never stand inside him (`body_radius` + `PLAYER_RADIUS`); he is
+  never blocked by them.
+- A monster he hurts keeps after him for `ANGER_TIME` (6 s), even past its aggro and leash distances.
+- **F3** draws the hit areas (green) and a monster's reach while it attacks (orange, red while live).
+
 ## Damage calculation order
 
 `DamageCalc.resolve(attack, weapon, defense, offense, precision)` works per damage type in the hit:

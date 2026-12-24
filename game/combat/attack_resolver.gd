@@ -5,6 +5,8 @@ extends RefCounted
 ## that reached a target, an area burst and every tick of a persistent zone. Targets are nodes in group
 ## `monster` with defense() and receive_hit() (Monster); damage always goes through DamageCalc.
 
+const SAMPLES := 6 ## points per side tried over a hit area
+
 
 ## Monsters inside `attack`'s shape from `origin` along `aim` (unit vector). For CIRCLE the origin is
 ## the centre. At most attack.max_targets, nearest first (0 = all).
@@ -16,27 +18,39 @@ static func targets(tree: SceneTree, attack: AttackData, origin: Vector2, aim: V
 		var m := node as Monster
 		if m == null or m.state == Monster.State.DEAD:
 			continue
-		var to := m.global_position + Vector2(0, -6) - origin
-		var r := m.data.body_radius
-		match attack.shape:
-			AttackData.Shape.LINE:
-				var along := to.dot(aim)
-				if along < -r or along > reach + r or absf(aim.cross(to)) > attack.width + r:
-					continue
-			AttackData.Shape.CIRCLE:
-				if to.length() > reach + r:
-					continue
-			_:
-				if to.length() > reach + r:
-					continue
-				if to.length() > 8.0 and rad_to_deg(absf(aim.angle_to(to))) > attack.arc_degrees:
-					continue
-		found.append(m)
+		if touches(attack, origin, aim, reach, m.hurt_box()):
+			found.append(m)
 	if attack.max_targets > 0 and found.size() > attack.max_targets:
 		found.sort_custom(func(a: Monster, b: Monster) -> bool:
 			return a.global_position.distance_squared_to(origin) < b.global_position.distance_squared_to(origin))
 		found.resize(attack.max_targets)
 	return found
+
+
+## Does the attack's shape touch the box `area` (a monster's drawn body, Monster.hurt_box)? The nearest
+## point of the box and a grid of points over it are tried, so any part of it in the swing counts.
+static func touches(attack: AttackData, origin: Vector2, aim: Vector2, reach: float, area: Rect2) -> bool:
+	var nearest := origin.clamp(area.position, area.end)
+	if nearest.distance_to(origin) > maxf(reach, attack.width if attack.shape == AttackData.Shape.LINE else 0.0):
+		return false
+	if attack.shape == AttackData.Shape.CIRCLE:
+		return true
+	if _covers(attack, nearest - origin, aim, reach) or area.get_center().distance_to(origin) <= 8.0:
+		return true
+	for iy in SAMPLES:
+		for ix in SAMPLES:
+			var p := area.position + area.size * Vector2(ix, iy) / float(SAMPLES - 1)
+			if _covers(attack, p - origin, aim, reach):
+				return true
+	return false
+
+
+static func _covers(attack: AttackData, to: Vector2, aim: Vector2, reach: float) -> bool:
+	if attack.shape == AttackData.Shape.LINE:
+		var along := to.dot(aim)
+		return along >= 0.0 and along <= reach and absf(aim.cross(to)) <= attack.width
+	var d := to.length()
+	return d > 0.5 and d <= reach and rad_to_deg(absf(aim.angle_to(to))) <= attack.arc_degrees
 
 
 ## Deals one hit of `attack` (with `weapon`, by `source`) to `target`. Stats: [offense, precision].

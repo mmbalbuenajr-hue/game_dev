@@ -1330,6 +1330,57 @@ func _run() -> void:
 		quit(1)
 
 
+## Hit areas that fit the drawn monsters, attacks that can't freeze, room between him and them, bites
+## that only land in front, and clean deaths.
+func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
+	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
+	var from := start + Vector2(0, -6)
+	for id: String in ["slime", "wolf", "rootling"]:
+		var data := load("res://data/monsters/%s.tres" % id) as MonsterData
+		var m := spawner.spawn(data, start + Vector2(200, 0))
+		await process_frame
+		m.set_physics_process(false)
+		m.facing = &"west"
+		var edge := -data.hurt_box(&"west").position.x # how far its picture reaches toward him
+		m.global_position = start + Vector2(cut.reach + edge - 2.0, 0)
+		_check(AttackResolver.targets(self, cut, from, Vector2.RIGHT).has(m), "%s: a cut that touches its drawn edge hits" % id)
+		_check(not AttackResolver.targets(self, cut, from, Vector2.LEFT).has(m), "%s: a cut the other way doesn't" % id)
+		m.global_position.x += 6.0
+		_check(not AttackResolver.targets(self, cut, from, Vector2.RIGHT).has(m), "%s: nor one that falls short of it" % id)
+		# struck in the middle of its attack without being interrupted: it finishes the attack
+		player.global_position = start
+		player.heal(999.0)
+		m.global_position = start + Vector2(data.attack_range - 2.0, 0)
+		m.health = 9999.0
+		m.set_physics_process(true)
+		m._player = player
+		m._start_attack()
+		m.hitstop(0.09)
+		await create_timer(1.6).timeout
+		_check(m._attack_cd > 0.0 or m._hit_done, "%s: a hit in the middle of its attack doesn't freeze it" % id)
+		_check(m.state != Monster.State.ATTACK or m._sprite.speed_scale > 0.0, "%s: its attack clip runs on" % id)
+		# it keeps its distance
+		player.global_position = start
+		m.global_position = start + Vector2(3, 0)
+		await create_timer(0.5).timeout
+		var gap := m.global_position.distance_to(player.global_position)
+		_check(gap >= data.body_radius + Monster.PLAYER_RADIUS - 1.5, "%s doesn't stand inside him (%.1f px)" % [id, gap])
+		# its blow has a direction
+		m.set_physics_process(false)
+		m._aim = Vector2.LEFT
+		player.global_position = m.global_position + Vector2(-16, 0)
+		var front := m.can_reach_player()
+		player.global_position = m.global_position + Vector2(16, 0)
+		_check(front and not m.can_reach_player(), "%s hits in front of it, not behind" % id)
+		player.global_position = start
+		m._sprite.speed_scale = 0.0
+		m.take_hit(99999.0, player.global_position)
+		_check(m.state == Monster.State.DEAD and m._sprite.speed_scale == 1.0 and m._sprite.position == Vector2.ZERO,
+			"%s: its death plays at full speed" % id)
+	player.heal(999.0)
+	await create_timer(1.0).timeout
+
+
 ## Harvesting: the axe fells a tree (it topples, leaves a stump, drops logs and the minimap loses
 ## its crown), the stump chops apart, the pickaxe breaks a rock the axe only clinks off, any swing
 ## breaks a twig shrub, E picks mushrooms, camp pieces can't be taken apart.
@@ -1639,6 +1690,7 @@ func _combat_checks() -> void:
 		and player.weapon_class().reserved_sequences.size() == 8, "the Knight's Sword fights as Sword & Shield (8 finisher slots)")
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var root_data := load("res://data/monsters/rootling.tres") as MonsterData
+	await _monster_fight_checks(spawner, start)
 	var dummy := spawner.spawn(root_data, start + Vector2(200, 0))
 	await process_frame
 	dummy.set_physics_process(false)
@@ -2062,9 +2114,14 @@ func _charcoal_checks() -> void:
 	var was_elapsed: float = fire_clock.elapsed
 	fire_clock.set_phase(&"night", 30.0)
 	await create_timer(2.5).timeout # the light eases down
-	var last_reach := fire.light.texture_scale * 64.0
-	_check(fire.flame_stage() == 0 and fire.light.energy > HeldLight.NIGHT_ENERGY * 1.1 and last_reach > 92.0,
-		"even its last embers outshine the torch at night (%.2f, %.0f px)" % [fire.light.energy, last_reach])
+	var last_reach := 0.0
+	var last_energy := 0.0 # averaged: the light flickers
+	for i in 60:
+		await process_frame
+		last_reach += fire.light.texture_scale * 64.0 / 60.0
+		last_energy += fire.light.energy / 60.0
+	_check(fire.flame_stage() == 0 and last_energy > HeldLight.NIGHT_ENERGY * 1.1 and last_reach > 92.0,
+		"even its last embers outshine the torch at night (%.2f, %.0f px)" % [last_energy, last_reach])
 	fire_clock.elapsed = was_elapsed
 	fire.burn(fire.time_left() + 1.0)
 	_check(fire.flame_stage() == -1 and not fire.is_lit(), "and out again")
@@ -2358,13 +2415,16 @@ func _pond_checks() -> void:
 	var starts: Array[Vector2] = []
 	for f in fish:
 		starts.append(f.global_position)
-	await create_timer(4.0).timeout
 	var moved := false
 	var wet := true
-	for i in fish.size():
-		if is_instance_valid(fish[i]):
-			moved = moved or fish[i].global_position.distance_to(starts[i]) > 2.0
-			wet = wet and spawner.is_water(fish[i].global_position)
+	for tick in 30: # they rest now and then: give them up to 15 s
+		await create_timer(0.5).timeout
+		for i in fish.size():
+			if is_instance_valid(fish[i]):
+				moved = moved or fish[i].global_position.distance_to(starts[i]) > 2.0
+				wet = wet and spawner.is_water(fish[i].global_position)
+		if moved and tick >= 7:
+			break
 	_check(moved, "the fish swim about")
 	_check(wet, "and stay in the water")
 	var rings := life.get_child_count()
