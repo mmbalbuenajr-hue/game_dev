@@ -5,6 +5,8 @@ Guidance for Claude (Claude Code or Claude app) working in this repo.
 ## Project
 Top-down 2D pixel-art monster-hunting RPG. Three-person team. Core idea: a stronger weapon is not always the best weapon — monsters have per-element damage multipliers, armor sets have trade-offs, and preparation (crafting, cooking, potions) matters alongside player skill.
 
+**No character classes (Manny's decision).** Skills come only from the equipped weapon: swap the weapon and the moves, combos and finishers change. Any player can learn and master every weapon type and its combo skills. Never add classes, or skills locked to a character. (`WeaponClass` in the code means a weapon type, not a character class.) How mastery is earned is not decided yet: ask before building it.
+
 Current goal: **first playable hunt** — find and house the blacksmith, prepare a loadout, defeat a monster, forge its gear, use it on the next hunt. Do not build beyond the current milestone without asking.
 
 ## Engine
