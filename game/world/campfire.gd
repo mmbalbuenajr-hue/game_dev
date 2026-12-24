@@ -57,6 +57,7 @@ func _ready() -> void:
 	add_to_group(&"rest_point")
 	add_to_group(&"item_use_handler")
 	add_to_group(&"clickable")
+	add_to_group(&"night_light")
 	_base_scale = light.texture_scale
 	_out = Sprite2D.new()
 	_out.name = "Out"
@@ -69,6 +70,11 @@ func _ready() -> void:
 	if coal:
 		add_fuel(coal, start_charcoal)
 	_show_lit(is_lit())
+
+
+## What it clears of the night (NightVision): more with more fuel.
+func night_light() -> Vector2:
+	return Vector2(190.0 + 110.0 * strength(), 1.0) if is_lit() else Vector2.ZERO
 
 
 func is_lit() -> bool:

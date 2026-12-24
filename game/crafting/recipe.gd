@@ -35,5 +35,9 @@ func craft(inventory: Inventory) -> bool:
 		return false
 	for i in ingredients.size():
 		inventory.take(ingredients[i], amount(i))
-	var left := inventory.add(result, result_count)
-	return left == 0
+	if not inventory.has_room(result, result_count):
+		for i in ingredients.size():
+			inventory.add(ingredients[i], amount(i))
+		return false
+	inventory.add(result, result_count)
+	return true

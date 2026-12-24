@@ -1,5 +1,6 @@
 extends Node2D
-## Entry scene: the map, the HUD and the music. Adds the book of monsters and the save system.
+## Entry scene: the map, the HUD and the music. Adds the book of monsters, buried treasure,
+## gravestones, the dark of night and the save system.
 
 
 func _ready() -> void:
@@ -7,6 +8,18 @@ func _ready() -> void:
 	var bestiary := Bestiary.new()
 	bestiary.name = "Bestiary"
 	add_child(bestiary)
+	var map := get_tree().get_first_node_in_group(&"player").get_parent().get_parent()
+	var treasure := BuriedTreasure.new() # flat on the ground: under everything standing
+	treasure.name = "BuriedTreasure"
+	map.add_child(treasure)
+	map.move_child(treasure, map.get_node(^"Entities").get_index())
+	var graves := Gravestones.new()
+	graves.name = "Gravestones"
+	map.add_child(graves)
+	var night := NightVision.new()
+	night.name = "NightVision"
+	map.add_child(night)
+	(map.get_node(^"NightFX") as CanvasLayer).layer = NightVision.LAYER + 1 # fireflies shine over the dark
 	var saves := SaveGame.new()
 	saves.name = "SaveGame"
 	add_child(saves)

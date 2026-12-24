@@ -214,6 +214,8 @@ ICONS = {
              "CLLLLLLLLLC", "CDDDDDDDDDC", ".CCCCCCCCC."],
     "coop": ["...CC......", "..CCCC.....", "..CCCC.DD..", "...CC.DDDD.", ".CCCCCDDDD.", "CCCCCC.DD..", "CCCCCCDDDD.",
              "CCCCCCDDDDD", "CCCCCCDDDDD", "CCCCCCDDDDD"],
+    "display": ["CCCCCCCCCCC", "CBBBBBBBBBC", "CBBBBBLBBBC", "CBBLBBBBBBC", "CBBBBDBBBBC", "CBBBDDDBBBC", "CBDBDDDDBBC",
+                "CDDDDDDDDBC", "CCCCCCCCCCC", "....CCC....", "..CCCCCCC.."],
     "resume": ["CC.........", "CCCC.......", "CCCCCC.....", "CCCCCCCC...", "CCCCCCCCCC.", "CCCCCCCC...", "CCCCCC.....",
                "CCCC.......", "CC........."],
     "slash": [".........SS", "........SLS", ".......SLS.", "......SLS..", ".....SLS...", "....SLS....", "D..SLS.....",

@@ -61,6 +61,7 @@ func add(item: ItemData, count: int = 1) -> int:
 			var n := mini(count, item.max_stack)
 			s.item = item
 			s.count = n
+			s.wear = 0.0
 			s.water = item.water_capacity # water carriers come full
 			count -= n
 			slot_changed.emit(i)
@@ -75,6 +76,7 @@ func put(index: int, item: ItemData, count: int = 1) -> int:
 	var n := mini(count, item.max_stack - (s.count if not s.is_empty() else 0))
 	if s.is_empty():
 		s.water = item.water_capacity
+		s.wear = 0.0
 	s.item = item
 	s.count = (s.count if s.count > 0 else 0) + n
 	slot_changed.emit(index)
@@ -100,6 +102,31 @@ func set_water(index: int, amount: int) -> int:
 	s.water = clampi(amount, 0, s.item.water_capacity)
 	slot_changed.emit(index)
 	return s.water
+
+
+## Room for `count` of an item?
+func has_room(item: ItemData, count: int = 1) -> bool:
+	for s in slots:
+		if s.is_empty():
+			count -= item.max_stack
+		elif s.item == item:
+			count -= item.max_stack - s.count
+	return count <= 0
+
+
+## Moves slot `from` onto slot `to`: fills up the same item's stack, else the two change places.
+func move(from: int, to: int) -> void:
+	var a := slots[from]
+	var b := slots[to]
+	if from == to or a.is_empty():
+		return
+	if b.item != a.item or b.is_empty() or b.count >= a.item.max_stack or a.wear > 0.0 or b.wear > 0.0:
+		swap(from, to)
+		return
+	var n := mini(a.count, a.item.max_stack - b.count)
+	b.count += n
+	remove(from, n)
+	slot_changed.emit(to)
 
 
 func remove(index: int, count: int = 1) -> ItemData:
@@ -144,7 +171,7 @@ func take(item: ItemData, count: int = 1) -> int:
 func save_state() -> Dictionary:
 	var out: Array = []
 	for s in slots:
-		out.append([] if s.is_empty() else [s.item.resource_path, s.count, s.water])
+		out.append([] if s.is_empty() else [s.item.resource_path, s.count, s.water, s.wear])
 	return {"slots": out, "selected": selected}
 
 
@@ -156,5 +183,6 @@ func load_state(state: Dictionary) -> void:
 		s.item = SaveGame.resource(String(entry[0])) as ItemData if entry.size() >= 3 else null
 		s.count = int(entry[1]) if s.item else 0
 		s.water = int(entry[2]) if s.item else 0
+		s.wear = float(entry[3]) if s.item and entry.size() >= 4 else 0.0
 		slot_changed.emit(i)
 	select(int(state.get("selected", 0)))

@@ -170,7 +170,7 @@ const ITEMS := [
 	["shovel", "Shovel", "TOOL", "NONE", 1, {}, "shovel", 2.0, "Digs holes and moves earth."],
 	["sickle", "Sickle", "TOOL", "NONE", 1, {}, "sickle", 3.0, "Cuts tall grass in a wide sweep. A poor weapon."],
 	["wooden_bucket", "Wooden Bucket", "TOOL", "NONE", 1, {}, "water", 0.0, "Waters crops. Refill it at a well."],
-	["torch", "Fire Torch", "TOOL", "NONE", 1, {}, "", 0.0, "A burning brand. Lights the way at night."],
+	["torch", "Fire Torch", "TOOL", "NONE", 10, {}, "", 0.0, "A burning brand. Lights the way at night. Burns down in hand, faster in the rain."],
 	["carrot_seeds", "Carrot Seeds", "SEED", "NONE", 99, {}, "", 0.0, "Plant on tilled soil. Water daily."],
 	["carrot", "Carrot", "FOOD", "NONE", 99, {}, "", 0.0, "Crunchy and sweet."],
 	["wooden_club", "Wooden Club", "WEAPON", "PRIMARY", 1, {}, "", 7.0, "A heavy branch, roughly shaped. Blunt."],
@@ -239,7 +239,7 @@ const ITEM_EXTRA := {
 	# Put away out of combat stance (R): the sword in its scabbard at the hip, the shield on the back.
 	"knight_sword": {"stow": &"hip", "stowed_texture": "knight_sword_sheathed"},
 	"knight_shield": {"stow": &"back"},
-	"torch": {"grip": Vector2(2, 9), "light_radius": 92.0, "light_point": Vector2(2, 2), "held_upright": true,
+	"torch": {"grip": Vector2(2, 9), "light_radius": 92.0, "light_point": Vector2(2, 2), "held_upright": true, "light_seconds": 200.0,
 		"base_damage": 2.0},
 }
 
@@ -488,7 +488,7 @@ const CROPS := [["carrot", "Carrot", 5, [0, 1, 2, 3, 4], "carrot", 1]]
 const START_EQUIPPED := ["knight_breastplate", "knight_greaves", "knight_sword", "knight_shield"]
 ## [id, count, slot]: slots 0-9 are the hotbar (keys 1-0), 10+ the bag.
 const START_ITEMS := [["axe", 1, 0], ["pickaxe", 1, 1], ["hoe", 1, 2], ["shovel", 1, 3], ["wooden_bucket", 1, 4],
-	["carrot_seeds", 10, 5], ["torch", 1, 6], ["sickle", 1, 7], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11],
+	["carrot_seeds", 10, 5], ["torch", 3, 6], ["sickle", 1, 7], ["wooden_club", 1, 10], ["wooden_buckler", 1, 11],
 	["sticks", 12, 13], ["stones", 8, 14], ["logs", 3, 15], ["mushrooms", 5, 16],
 	# For testing the workbench (for now): every monster material, a full stack each, in the bag.
 	["slime_gel", 9999, 17], ["slime_core", 9999, 18], ["wolf_pelt", 9999, 19], ["wolf_fang", 9999, 20],
@@ -528,7 +528,7 @@ const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_
 	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "shield_block": 3, "shield_break": 2, "shield_ready": 1, "puddle_step": 4,
 	"fishing_cast": 2, "bobber_plop": 3, "fish_nibble": 3, "fish_bite": 2, "reel_click": 3, "line_strain": 2,
 	"line_warning": 2, "fish_splash": 3, "line_snap": 2, "fish_catch": 2, "fish_approach": 2,
-	"reel_good": 3, "reel_perfect": 2, "reel_miss": 3}
+	"reel_good": 3, "reel_perfect": 2, "reel_miss": 3, "pant": 3}
 ## Per-set loudness, dB (grass is everywhere, so it is the quietest).
 const SOUND_DB := {"grass_rustle": -5.0, "leaves_rustle": -3.0, "twig_snap": -1.0, "tree_bump": 0.0, "trunk_knock": -1.0}
 ## Music (OpenArt soundtracks, see assets/audio/music/SOURCE.md): day/dusk theme and night theme.
@@ -720,6 +720,8 @@ func _build_items() -> void:
 		_save(crop, crop_path)
 	# Fishing: rules, fish, behaviours, rods, lines, hooks, bait, water areas, and the fish / rod items.
 	(load("res://tools/fishing_data_builder.gd") as GDScript).call(&"build")
+	# Hand recipes, treasure, nuts, the fireflies over water.
+	(load("res://tools/survival_data_builder.gd") as GDScript).call(&"build")
 	var kit_path := "res://data/player/start_kit.tres"
 	if not ResourceLoader.exists(kit_path):
 		var kit := StartKit.new()
@@ -1110,6 +1112,7 @@ func _build_critter_spawner() -> Node2D:
 	var species: Array[CritterData] = []
 	for k: Dictionary in CRITTERS:
 		species.append(load(CRITTER_DIR + String(k["id"]) + ".tres"))
+	species.append(load(CRITTER_DIR + "pond_firefly.tres"))
 	(spawner.get("species") as Array).assign(species)
 	return spawner
 
@@ -2193,7 +2196,7 @@ func _build_day_night() -> CanvasModulate:
 	cm.set_script(load("res://game/world/day_night.gd"))
 	cm.set("day_color", Color(1, 1, 1))
 	cm.set("dusk_color", Color(0.80, 0.58, 0.50))
-	cm.set("night_color", Color(0.20, 0.22, 0.36))
+	cm.set("night_color", Color(0.27, 0.30, 0.45))
 	return cm
 
 
@@ -2822,17 +2825,6 @@ func _build_hud() -> CanvasLayer:
 	wheel.name = "SkillWheel"
 	wheel.set_script(load("res://game/ui/skill_wheel.gd"))
 	corner.add_child(wheel)
-	var panel_margin := MarginContainer.new()
-	panel_margin.name = "Left"
-	panel_margin.theme = theme
-	panel_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel_margin.add_theme_constant_override("margin_left", 6)
-	panel_margin.add_theme_constant_override("margin_top", 58)
-	layer.add_child(panel_margin)
-	var char_panel := Control.new()
-	char_panel.name = "CharacterPanel"
-	char_panel.set_script(load("res://game/ui/character_panel.gd"))
-	panel_margin.add_child(char_panel)
 	# Minimap, top right (Diablo 4 style).
 	var map_margin := MarginContainer.new()
 	map_margin.name = "TopRight"
@@ -2847,18 +2839,12 @@ func _build_hud() -> CanvasLayer:
 	minimap.name = "Minimap"
 	minimap.set_script(load("res://game/ui/minimap.gd"))
 	map_margin.add_child(minimap)
-	# The bag opens with it, to its right.
-	var bag_margin := MarginContainer.new()
-	bag_margin.name = "Right"
-	bag_margin.theme = theme
-	bag_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bag_margin.add_theme_constant_override("margin_left", 6 + 168 + 4)
-	bag_margin.add_theme_constant_override("margin_top", 58)
-	layer.add_child(bag_margin)
-	var bag := Control.new()
-	bag.name = "BagPanel"
-	bag.set_script(load("res://game/ui/bag_panel.gd"))
-	bag_margin.add_child(bag)
+	# The inventory (Tab): craft by hand, gear, bag. It places itself over the hotbar.
+	var inventory := Control.new()
+	inventory.name = "Inventory"
+	inventory.theme = theme
+	inventory.set_script(load("res://game/ui/inventory_screen.gd"))
+	layer.add_child(inventory)
 	# Fishing: the fight meters over the hotbar while a cast is out, and the debug panel (F6).
 	var fishing_hud := Control.new()
 	fishing_hud.name = "FishingHud"

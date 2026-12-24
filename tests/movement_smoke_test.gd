@@ -485,16 +485,16 @@ func _run() -> void:
 	var hud_layer := main.get_node("HUD")
 	var minimap := hud_layer.get_node("TopRight/Minimap") as Minimap
 	_check(minimap != null and minimap.visible, "the minimap is in the top-right corner")
-	_check(hud_layer.has_node("Bottom/Hotbar") and hud_layer.has_node("Left/CharacterPanel"), "HUD has the hotbar and the equipment panel")
-	var panel := hud_layer.get_node("Left/CharacterPanel") as Control
+	_check(hud_layer.has_node("Bottom/Hotbar") and hud_layer.has_node("Inventory"), "HUD has the hotbar and the inventory")
+	var panel := hud_layer.get_node("Inventory") as InventoryScreen
 	var tab := InputEventAction.new()
 	tab.action = &"inventory"
 	tab.pressed = true
 	Input.parse_input_event(tab)
 	await process_frame
 	await process_frame
-	_check(panel.visible, "Tab opens the equipment panel")
-	_check((hud_layer.get_node("Right/BagPanel") as Control).visible, "the bag opens with it")
+	_check(panel.visible, "Tab opens the inventory")
+	await _inventory_checks(panel)
 	await _shot("07_equipment")
 
 	# Esc: closes the inventory first, then opens the settings (game paused), then closes them.
@@ -505,7 +505,7 @@ func _run() -> void:
 	Input.parse_input_event(esc)
 	await process_frame
 	await process_frame
-	_check(not panel.visible and not (hud_layer.get_node("Right/BagPanel") as Control).visible and not settings.visible,
+	_check(not panel.visible and not settings.visible,
 		"Esc closes the inventory (and does not open the settings)")
 	Input.parse_input_event(esc)
 	await process_frame
@@ -1319,6 +1319,7 @@ func _run() -> void:
 	await _sprint_dash_checks()
 	await _combat_checks()
 	await _critter_checks()
+	await _survival_checks()
 	await _pond_checks()
 	await _save_checks()
 
@@ -1416,7 +1417,7 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"
@@ -1425,9 +1426,10 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	Input.parse_input_event(turn)
 	await process_frame
 	await process_frame
-	_check(menu.current_page() is ControlsPage and menu.current_page().visible and player.potion_charges(1) == charges,
+	_check(menu.current_page() is DisplayPage and menu.current_page().visible and player.potion_charges(1) == charges,
 		"E turns the page (and drinks nothing)")
 	_check(MenuPage.keys_of(&"attack")[0] == "LMB" and "SPACE" in MenuPage.keys_of(&"dash"), "keys are read from the input map")
+	menu.show_page(2)
 	for line: Variant in ControlsPage.LIST:
 		if line is Array:
 			for action: StringName in line[0]:
@@ -1436,14 +1438,14 @@ func _menu_checks(menu: SettingsMenu) -> void:
 		menu.current_page().act(&"down")
 	_check(menu.current_page().hint() != "", "the key list scrolls to its end")
 	await _shot("08b_controls")
-	menu.show_page(2)
+	menu.show_page(3)
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
 	_check(moves.size() == 12 and skills.size() == 8 and skills[0][0] == "HHH" and (skills[0][1] as AttackData).id == &"shield_slam"
 		and skills[1][1] == null, "combo skills: four attacks, Shield Slam, seven locked")
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
-	menu.show_page(3)
+	menu.show_page(4)
 	var book := get_first_node_in_group(&"bestiary") as Bestiary
 	_check(book.kinds.size() == 3 and book.kinds[0].id == &"slime", "three monsters in the book")
 	for data in book.kinds:
@@ -1451,7 +1453,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	_check(MonsterPage.pips(2.5) == 3 and MonsterPage.pips(1.2) == 2 and MonsterPage.pips(1.0) == 1 and MonsterPage.pips(0.6) == 0,
 		"weakness pips: 3 weak, 1 normal, 0 resists")
 	await _shot("08d_monsters")
-	menu.show_page(4)
+	menu.show_page(5)
 	await _shot("08e_quests")
 	menu.show_page(0)
 	await process_frame
@@ -2381,6 +2383,280 @@ func _charcoal_checks() -> void:
 	inv.add(coal, had_coal)
 
 
+## The inventory screen: hand crafting, dragging between bag, hotbar and gear.
+func _inventory_checks(screen: InventoryScreen) -> void:
+	var player := get_first_node_in_group(&"player") as Player
+	var inv := player.inventory
+	var saved := inv.save_state()
+	var worn := player.equipment.save_state()
+	_check(screen.recipes.size() >= 6 and screen.recipes[0].id == &"hand_torch", "things to make by hand, the torch first (%d)" % screen.recipes.size())
+	var torch := load("res://data/items/torch.tres") as ItemData
+	var sticks := load("res://data/items/sticks.tres") as ItemData
+	var fiber := load("res://data/items/plant_fiber.tres") as ItemData
+	inv.take(fiber, inv.count_of(fiber))
+	_check(not screen.craft(screen.recipes[0]), "no torch without fiber")
+	inv.add(fiber, 2)
+	var had := Vector2i(inv.count_of(torch), inv.count_of(sticks))
+	_check(screen.craft(screen.recipes[0]) and inv.count_of(torch) == had.x + 1 and inv.count_of(sticks) == had.y - 2 and inv.count_of(fiber) == 1,
+		"two sticks and a fiber make a torch, no workbench needed")
+	# gear by drag: the breastplate off into the bag and on again
+	var chest := player.equipment.get_item(ItemData.Slot.CHEST)
+	var free := -1
+	for i in range(Inventory.HOTBAR_SIZE, inv.size):
+		if inv.get_stack(i).is_empty():
+			free = i
+	screen._drop_data(screen.bag_rect(free).get_center(), {"equipment_slot": ItemData.Slot.CHEST})
+	_check(player.equipment.get_item(ItemData.Slot.CHEST) == null and inv.get_stack(free).item == chest, "gear drags off into the bag")
+	var on_chest := screen.gear_rect(ItemData.Slot.CHEST).get_center()
+	_check(screen._can_drop_data(on_chest, {"inventory_slot": free}) and not screen._can_drop_data(screen.gear_rect(ItemData.Slot.HEAD).get_center(), {"inventory_slot": free}),
+		"it only goes where it is worn")
+	screen._drop_data(on_chest, {"inventory_slot": free})
+	_check(player.equipment.get_item(ItemData.Slot.CHEST) == chest and inv.get_stack(free).is_empty(), "and back on")
+	# stacks
+	inv.put(free, sticks, 3)
+	var other := -1
+	for i in inv.size:
+		if i != free and inv.get_stack(i).item == sticks:
+			other = i
+	var n := inv.get_stack(other).count
+	screen._drop_data(screen.bag_rect(free).get_center(), {"inventory_slot": other})
+	_check(inv.get_stack(free).count == n + 3 and inv.get_stack(other).is_empty(), "the same things stack when dragged together")
+	var hotbar := get_first_node_in_group(&"hotbar") as Hotbar
+	hotbar._drop_data(hotbar.slot_rect(9).get_center(), {"inventory_slot": free})
+	_check(inv.get_stack(9).item == sticks, "and drop into the hotbar")
+	inv.load_state(saved)
+	player.equipment.load_state(worn)
+	await process_frame
+
+
+## Falling trees, regrowth, treasure, gravestones, the dark, torches, exhaustion, the kneel, bending grass,
+## and what the animals do.
+func _survival_checks() -> void:
+	var player := get_first_node_in_group(&"player") as Player
+	var clock := root.get_node("GameClock")
+	var harvesting := get_first_node_in_group(&"harvesting") as Harvesting
+	var spawner := get_first_node_in_group(&"critter_spawner") as CritterSpawner
+	for m in get_nodes_in_group(&"monster"):
+		m.queue_free()
+	player.set_combat_stance(false, false)
+	player.health = player.max_health
+	clock.set_phase(&"day", 60.0)
+	# --- a tree comes down on him, and grows back
+	var tree: Harvestable = null
+	for thing in _world_objects(player.get_parent()):
+		if thing is Harvestable and thing.scene_file_path.ends_with("/tree_round.tscn") and not (thing as Harvestable).is_breaking() \
+				and thing.global_position.x > 400.0 and thing.global_position.x < 4400.0:
+			tree = thing
+			break
+	var at := tree.global_position
+	player.global_position = at + Vector2(-16, 3)
+	player.reset_physics_interpolation()
+	await physics_frame
+	while is_instance_valid(tree) and not tree.is_breaking():
+		harvesting._strike(tree, &"axe", player.global_position)
+	player.global_position = at + Vector2(38, 0)
+	player._invulnerable = 0.0
+	await create_timer(1.35).timeout
+	_check(player.health < player.max_health - 5.0, "a falling tree hurts whoever is under it (%.0f)" % player.health)
+	player.health = player.max_health
+	player.global_position = at + Vector2(-90, 40)
+	var regrowth := harvesting.regrowth
+	var key := Vector2i(at.round())
+	_check(regrowth.trees.has(key) and harvesting.thing_at(at).scene_file_path.contains("stump"), "its stump stays")
+	var seen: Array[String] = []
+	for d in 12:
+		player.global_position = at + Vector2(-90, 40)
+		clock.call(&"advance", 480.0)
+		for m in get_nodes_in_group(&"monster"):
+			m.queue_free()
+		await process_frame
+		await process_frame
+		var thing := harvesting.thing_at(at)
+		var what := thing.scene_file_path.get_file().get_basename() if thing else "?"
+		if seen.is_empty() or seen[-1] != what:
+			seen.append(what)
+	_check(" ".join(seen) == "stump_cut sapling tree_young tree_round", "stump, sapling, young tree, full tree (%s)" % str(seen))
+	_check(not regrowth.trees.has(key) and not harvesting._broken.any(func(p: Vector2) -> bool: return p.distance_to(at) < 1.0),
+		"then it is an ordinary tree again")
+	# --- treasure
+	var treasure := get_first_node_in_group(&"treasure") as BuriedTreasure
+	_check(treasure.marks.size() >= 1 or treasure.bury() != Vector2.INF, "a chest is buried somewhere, marked with an X")
+	var spot: Vector2 = treasure.marks[0]["at"]
+	_check(spot.distance_to(player.respawn_point) > 500.0, "well away from the camp")
+	var state := treasure.save_state()
+	treasure.load_state(state)
+	_check(treasure.marks.size() == (state["marks"] as Array).size() and treasure.marks[0]["at"] == spot, "the X is saved")
+	var marks := treasure.marks.size()
+	var pickups := get_nodes_in_group(&"pickup").size()
+	_check(not treasure.dig(spot + Vector2(80, 0)), "nothing beside it")
+	for i in treasure.digs:
+		_check(treasure.dig(spot), "the shovel goes in")
+	await create_timer(1.0).timeout
+	_check(treasure.marks.size() == marks - 1 and get_nodes_in_group(&"pickup").size() > pickups + 2,
+		"three strokes bring it up, and it spills out (%d things)" % (get_nodes_in_group(&"pickup").size() - pickups))
+	# --- a wrong tool bounces off
+	var rock: Harvestable = null
+	for thing in _world_objects(player.get_parent()):
+		if thing is Harvestable and thing.scene_file_path.ends_with("/boulder_large.tscn"):
+			rock = thing
+	player.global_position = rock.global_position + Vector2(0, 14)
+	player.reset_physics_interpolation()
+	player.facing = &"north"
+	await physics_frame
+	await physics_frame
+	player._hitstop_left = 0.0
+	player.last_swing_hits = 0
+	var hits := rock.hits
+	harvesting._on_tool_used(load("res://data/items/axe.tres"), rock.global_position)
+	_check(rock.hits == hits and player._hitstop_left > 0.0 and player._knock.y > 0.0, "an axe on a boulder jolts him back")
+	player._hitstop_left = 0.0
+	player.last_swing_hits = 1
+	harvesting._on_tool_used(load("res://data/items/knight_sword.tres"), rock.global_position)
+	_check(player._hitstop_left <= 0.0, "but not a blow that met a monster in front of it")
+	player.last_swing_hits = 0
+	# --- exhaustion
+	player.stamina = 0.0
+	await create_timer(0.8).timeout
+	var tired: Exhaustion = null
+	for c in player.get_children():
+		if c is Exhaustion:
+			tired = c
+	_check(player.is_exhausted() and tired.level() > 0.5 and player.sprite.speed_scale > 2.0, "out of stamina he pants")
+	player.stamina = player.max_stamina
+	await create_timer(1.6).timeout
+	_check(not player.is_exhausted() and tired.level() < 0.1, "until he has his breath back")
+	# --- the kneel
+	player.face_mouse_on_guard = false
+	player.facing = &"east"
+	player.set_combat_stance(true, false)
+	player.restore_shield()
+	Input.action_press(&"block")
+	await create_timer(0.3).timeout
+	player.shield = 2.0
+	player._invulnerable = 0.0
+	var stood := player.global_position
+	player.take_hit(10.0, player.global_position + Vector2(20, 0))
+	await create_timer(0.4).timeout
+	_check(player.is_kneeling() and stood.x - player.global_position.x > 15.0, "his shield breaks: thrown back onto one knee (%.0f px)" % (stood.x - player.global_position.x))
+	var before := player.health
+	player._invulnerable = 0.0
+	player.take_hit(10.0, player.global_position + Vector2(20, 0))
+	_check(before - player.health > 10.0 * (1.0 - player.resistance()) and player.is_kneeling(), "open to every blow, and harder")
+	_check(not player.dash(Vector2.LEFT) and not player.combat_input(&"light"), "he can't act")
+	Input.action_release(&"block")
+	await create_timer(2.0).timeout
+	_check(not player.is_kneeling() and String(player.sprite.animation).begins_with("combat_idle"), "then he gets up (%s)" % player.sprite.animation)
+	player.set_combat_stance(false, false)
+	player.health = player.max_health
+	# --- the dark, and the torch
+	var night := get_first_node_in_group(&"night_vision") as NightVision
+	await process_frame
+	_check(night.amount() < 0.01, "no dark by day")
+	var grass := get_first_node_in_group(&"tall_grass") as TallGrass
+	grass.regrow_all()
+	var meadow := grass.meadow_spot(2, Vector2(2400, 900))
+	player.global_position = meadow
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	clock.set_phase(&"night", 20.0)
+	(get_first_node_in_group(&"weather") as Weather).set_weather(&"clear", true)
+	player.inventory.select(0)
+	await create_timer(0.3).timeout
+	var near := night.darkness_at(meadow + Vector2(30, 0))
+	var mid := night.darkness_at(meadow + Vector2(110, 0))
+	var far := night.darkness_at(meadow + Vector2(290, 0))
+	_check(near < 0.1 and mid > near and far > mid and far > 0.7, "at night it gets darker the further he looks (%.2f %.2f %.2f)" % [near, mid, far])
+	player.inventory.select(6)
+	await create_timer(0.3).timeout
+	_check(night.darkness_at(meadow + Vector2(110, 0)) < mid - 0.15, "a torch pushes the dark back (%.2f)" % night.darkness_at(meadow + Vector2(110, 0)))
+	var weather := get_first_node_in_group(&"weather") as Weather
+	var dim := night.amount()
+	weather.strike()
+	await process_frame
+	await process_frame
+	_check(weather.flash() > 0.3 and night.amount() < dim, "lightning lights the night (%.2f)" % weather.flash())
+	await create_timer(1.4).timeout
+	_check(weather.flash() < 0.01, "for a moment")
+	var stack := player.inventory.get_stack(6)
+	var count := stack.count
+	stack.wear = 0.0
+	player._burn_torch(10.0)
+	var dry := stack.wear
+	weather.rain = 1.0
+	player._burn_torch(10.0)
+	_check(dry > 5.0 and stack.wear - dry > dry * 3.0, "it burns down, much faster in the rain (%.0f, %.0f)" % [dry, stack.wear - dry])
+	weather.rain = 0.0
+	var kept := player.inventory.save_state()
+	player.inventory.load_state(kept)
+	_check(absf(player.inventory.get_stack(6).wear - stack.wear) < 0.1 and stack.wear > 10.0, "how far it has burnt is saved")
+	stack.wear = stack.item.light_seconds - 0.5
+	player._burn_torch(2.0)
+	_check(player.inventory.get_stack(6).count == count - 1 and stack.wear < 1.0, "burnt out, he lights the next one")
+	player.inventory.add(load("res://data/items/torch.tres"), 1)
+	player.inventory.select(0)
+	clock.set_phase(&"day", 60.0)
+	# --- tall grass keeps the way he went
+	Input.action_press(&"move_right")
+	await create_timer(0.8).timeout
+	Input.action_release(&"move_right")
+	_check(grass.bent_at(meadow + Vector2(16, 0)) > 0.9, "grass he walked through stays bent")
+	await create_timer(grass.bent_seconds + grass.straighten_seconds + 0.3).timeout
+	_check(grass.bent_at(meadow + Vector2(16, 0)) < 0.05, "and straightens again")
+	_check(spawner.flush(player.global_position, Vector2.RIGHT) > 0, "animals burst out of it")
+	# --- the animals
+	for n in get_nodes_in_group(&"critter"):
+		n.queue_free()
+	await process_frame
+	spawner.set_process(false)
+	var pond := get_nodes_in_group(&"pond")[0] as Node2D
+	player.global_position = pond.global_position + Vector2(0, 130)
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	var fish := spawner.spawn(load("res://data/critters/fish.tres") as CritterData, pond.global_position)
+	var leapt := false
+	for i in 20:
+		leapt = leapt or fish.leap()
+	_check(leapt and not fish.visible, "a fish jumps")
+	await create_timer(0.8).timeout
+	_check(fish.visible and spawner.is_water(fish.global_position), "and drops back into the water")
+	var frog := spawner.spawn(load("res://data/critters/frog.tres") as CritterData, player.global_position + Vector2(70, 0))
+	var meal := frog.catch_fly()
+	await create_timer(1.72).timeout
+	_check(not is_instance_valid(meal) or meal.caught, "a frog catches a fly")
+	var worm := spawner.spawn(load("res://data/critters/earthworm.tres") as CritterData, player.global_position + Vector2(-90, 0))
+	worm._life = 60.0
+	var crow := spawner.spawn(load("res://data/critters/crow.tres") as CritterData, worm.global_position)
+	crow.fly_in(worm.global_position)
+	_check(crow.height > 50.0, "a crow comes down from the sky")
+	for i in 120:
+		if not is_instance_valid(worm):
+			break
+		await create_timer(0.1).timeout
+	_check(not is_instance_valid(worm) and is_instance_valid(crow) and crow.height < 1.0, "and eats the worm it landed by")
+	var squirrel := spawner.spawn(load("res://data/critters/squirrel.tres") as CritterData, player.global_position + Vector2(120, 0))
+	squirrel.nut_chance = 1.0
+	pickups = get_nodes_in_group(&"pickup").size()
+	squirrel._climb()
+	_check(get_nodes_in_group(&"pickup").size() == pickups + 1, "a squirrel leaves a nut behind")
+	var over_water := load("res://data/critters/pond_firefly.tres") as CritterData
+	clock.set_phase(&"night", 20.0)
+	_check(over_water in spawner.species and spawner.is_out(over_water) and spawner.is_water(spawner.find_home(over_water)), "fireflies over the water at night")
+	clock.set_phase(&"day", 60.0)
+	spawner.set_process(true)
+	# --- a gravestone where he falls
+	var graves := get_first_node_in_group(&"gravestones") as Gravestones
+	var had := graves.graves.size()
+	var fell := player.global_position
+	player._invulnerable = 0.0
+	player.take_damage(9999.0)
+	await process_frame
+	_check(graves.graves.size() == had + 1 and (graves.graves[-1]["at"] as Vector2).distance_to(fell) < 2.0, "a gravestone where he fell")
+	await create_timer(player.knockout_time + 0.3).timeout
+	var stones := graves.save_state()
+	graves.load_state(stones)
+	_check(graves.graves.size() == mini(had + 1, graves.keep) and graves.graves[-1]["name"] != "", "it is saved, with his name")
+
+
 ## Ambient critters: squirrels by trees, crows on open ground, rabbits and butterflies by plants by
 ## day; fireflies at dusk and night; worms on wet soil. Each is startled by the player and leaves.
 func _critter_checks() -> void:
@@ -2395,7 +2671,7 @@ func _critter_checks() -> void:
 	var ids: Array[StringName] = []
 	for d in spawner.species:
 		ids.append(d.id)
-	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly", &"fish"],
+	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly", &"fish", &"pond_firefly"],
 		"squirrels, crows, rabbits, earthworms, butterflies, fireflies, frogs, dragonflies and fish (%s)" % str(ids))
 	var spot := Vector2(140 * 16, 95 * 16) # the forest just north-west of the camp
 	player.global_position = spot

@@ -8,7 +8,7 @@ extends CanvasLayer
 ## Use: `_hint = WorldHint.attach(self, _draw_hint)`, then draw with _hint.draw_rect / draw_string and
 ## call _hint.queue_redraw() as before.
 
-const LAYER := 1 ## over the world, under the fishing overlay (2) and the HUD (10)
+const LAYER := 2 ## over the world and the night (NightVision, 1), under the fishing overlay (3) and the HUD (10)
 
 var anchor: Node2D
 var pen: Node2D

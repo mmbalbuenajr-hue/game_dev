@@ -65,6 +65,9 @@ signal potions_changed(refilled: bool)
 
 ## Tile size, for aiming at the tile in front.
 const TILE := 16
+## The kneel when his shield breaks: the Shield Slam clip held on its lowest frame, then played on to its end.
+const KNEEL_CLIP := "shield_slam"
+const KNEEL_FRAME := 6
 const DUST_TEXTURE := preload("res://assets/art/environment/forest/fx_dust.png")
 
 ## Animation suffixes, indexed by direction: 0 = east, then clockwise in 45° steps (Godot's +y is down).
@@ -137,6 +140,12 @@ const FACINGS: Array[StringName] = [
 ## After a hit he can't be hurt again for this long (seconds), and is pushed back this hard.
 @export var invulnerable_time: float = 0.7
 @export var hit_knockback: float = 160.0
+## When his shield breaks he is thrown back this many times as hard, and while he kneels hits hurt this
+## many times as much.
+@export var guard_break_knockback: float = 2.1
+@export var kneeling_damage: float = 1.3
+## A torch in hand burns this many times as fast in the heaviest rain.
+@export var rain_torch_drain: float = 4.0
 ## A blocked hit at least this strong (before the shield's reduction) rocks him back (block_hit_heavy:
 ## a bigger recoil, sparks and dust, more push and shake); lighter ones only jolt the guard.
 @export var block_heavy_threshold: float = 8.0
@@ -207,6 +216,12 @@ var _shield_broken: float = 0.0 # seconds until a broken shield is whole again
 var _shield_rest: float = 0.0 # seconds until it starts to recover
 var _shield_flash: float = 0.0
 var _reacting: float = 0.0
+var _kneel: int = 0 # 1 down on one knee (his shield broke), 2 getting up
+var _exhausted: bool = false # out of stamina, panting until it is back above sprint_recover_stamina
+## Monsters the last swing or attack hit (Harvesting: a blow that met one doesn't ring off the tree behind).
+var last_swing_hits: int = 0
+var _clock: Node
+var _weather: Weather
 var _drawing: int = 0 # 1 drawing the weapons (weapon_draw), -1 sheathing (it reversed), 0 neither
 var aim_indicator: Node2D
 var _potion_charges: Dictionary = {} # potion index -> drinks left
@@ -274,6 +289,8 @@ func _ready() -> void:
 	aim_indicator.name = "AimIndicator"
 	aim_indicator.set_script(load("res://game/player/aim_indicator.gd"))
 	add_child(aim_indicator)
+	add_child(Exhaustion.new())
+	_clock = get_node_or_null(^"/root/GameClock")
 	shield = shield_max()
 	if show_shield_bar:
 		add_child(ShieldBar.new())
@@ -373,8 +390,9 @@ func click_world(at: Vector2) -> bool:
 ## use animation; seeds / a bucket act on the tile in front; anything else harvests a grown crop
 ## there. False when nothing happened or he is already busy using something.
 func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
-	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or boat:
+	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or _guard_broken > 0.0 or boat:
 		return false
+	_kneel = 0
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	if target.distance_to(global_position) > 1.0:
 		facing = facing_from(target - global_position)
@@ -569,6 +587,7 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	facing = facing_from(_attack_aim)
 	_attack = attack
 	_attack_weapon = weapon
+	_kneel = 0
 	_drawing = 0
 	_attack_frames_done.clear()
 	_attack_hits = 0
@@ -656,6 +675,7 @@ func _deliver_attack(first: bool) -> int:
 				var kind: StringName = split.keys()[0] if not split.is_empty() else &"blunt"
 				ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, kind,
 					h.health_damage / 6.0 + h.poise_damage / 20.0)
+	last_swing_hits = hits
 	if first:
 		AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
 		if attack.sound != &"":
@@ -870,10 +890,11 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		_guard_broken = wc.guard_break_time
 		_set_blocking(false)
 		guard_broken.emit()
-		_react()
+		_fall_to_knee()
 		var through := amount * (1.0 - wc.block_reduction) * (1.0 - resistance())
 		_flash = 1.0
-		_knock = (global_position - from).normalized() * hit_knockback
+		_knock = (global_position - from).normalized() * hit_knockback * guard_break_knockback
+		_kick_dust(16, 0.7)
 		hurt.emit(through)
 		take_damage(through)
 		shake_camera(4.0)
@@ -947,6 +968,94 @@ func _react() -> void:
 	_refresh_held()
 
 
+## His shield broke: thrown back, down on one knee behind it (the low frames of the ground slam, drawn for
+## all he wears), open to every blow until _guard_broken runs out; then he gets up.
+func _fall_to_knee() -> void:
+	cancel_attack()
+	_set_blocking(false)
+	_drawing = 0
+	_reacting = 0.0
+	var anim := StringName("%s_%s" % [KNEEL_CLIP, facing])
+	if not can_play(anim):
+		_react()
+		return
+	_kneel = 1
+	sprite.play(anim)
+	sprite.frame = KNEEL_FRAME
+	sprite.speed_scale = 0.0
+	_refresh_held()
+
+
+func is_kneeling() -> bool:
+	return _kneel == 1
+
+
+## What he struck was too hard for what he struck it with: his arms jolt and the blow is lost. `clank`: with
+## its own ring (a thing that makes no sound of its own).
+func bounce_off(item: ItemData, clank: bool = false) -> void:
+	shake_camera(1.3)
+	hitstop(0.08)
+	if item and item.is_tool():
+		_knock = -facing_vector(facing) * 40.0
+	if clank:
+		_play_sound(&"tool_clink")
+		_impact_burst(global_position + Vector2(0, -8) + facing_vector(facing) * 12.0, -facing_vector(facing))
+
+
+## Out of stamina, panting.
+func is_exhausted() -> bool:
+	return _exhausted
+
+
+func _update_exhaustion() -> void:
+	if stamina <= 0.5:
+		_exhausted = true
+	elif stamina >= minf(sprint_recover_stamina, max_stamina):
+		_exhausted = false
+
+
+## The torch in his hand burns down on game time (T too), faster in the rain; spent, the next of the
+## stack is lit.
+func _burn_torch(delta: float) -> void:
+	var light := rig.held_light()
+	var stack := inventory.get_stack(inventory.selected)
+	if light == null or stack.is_empty() or stack.item.light_seconds <= 0.0 or main_hand_item() != stack.item:
+		return
+	var speed: float = float(_clock.get(&"time_scale")) if _clock else 1.0
+	if _clock and not Coop.guest() and _held(&"time_fast"):
+		speed *= float(_clock.get(&"fast_forward"))
+	if _weather == null or not is_instance_valid(_weather):
+		_weather = get_tree().get_first_node_in_group(&"weather") as Weather
+	var rain := _weather.rain if _weather else 0.0
+	stack.wear += delta * speed * lerpf(1.0, rain_torch_drain, rain)
+	light.left = stack.left()
+	if stack.wear >= stack.item.light_seconds:
+		stack.wear = 0.0
+		_play_sound(&"wings_flap")
+		_kick_smoke(light.global_position)
+		inventory.remove(inventory.selected, 1)
+
+
+## A wisp of smoke from a spent torch.
+func _kick_smoke(at: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.texture = DUST_TEXTURE
+	p.one_shot = true
+	p.explosiveness = 0.6
+	p.amount = 8
+	p.lifetime = 1.0
+	p.direction = Vector2.UP
+	p.spread = 20.0
+	p.initial_velocity_min = 8.0
+	p.initial_velocity_max = 20.0
+	p.gravity = Vector2(0, -10)
+	p.color = Color(0.45, 0.43, 0.42, 0.6)
+	p.finished.connect(p.queue_free)
+	get_parent().add_child(p)
+	p.global_position = at
+	p.emitting = true
+
+
 ## In combat stance he faces the mouse while moving, and walks forward, backward or sideways
 ## relative to it: the clip and a speed factor for moving along `input`.
 func _combat_move(input: Vector2) -> Dictionary:
@@ -977,11 +1086,14 @@ func _update_combat_timers(delta: float) -> void:
 			sprite.play(idle_animation())
 	if _guard_broken > 0.0:
 		_guard_broken = maxf(_guard_broken - delta, 0.0)
+		if _guard_broken <= 0.0 and _kneel == 1:
+			_kneel = 2 # gets up: the rest of the clip
+			sprite.speed_scale = 1.4
 	_update_shield(delta)
 	if _hitstop_left > 0.0:
 		_hitstop_left -= delta
 		if _hitstop_left <= 0.0:
-			sprite.speed_scale = _attack.speed_scale if _attack else 1.0
+			sprite.speed_scale = _attack.speed_scale if _attack else (0.0 if _kneel == 1 else 1.0)
 	var want_block := combat_stance and _held(&"block")
 	if want_block and not _block_held and _attack:
 		cancel_attack() # pressing Shift cuts an attack short, like a dash (clicking while holding it still attacks)
@@ -1032,13 +1144,13 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 		return 0.0 # a dash goes through hits
 	if _blocks_from(from):
 		return _take_blocked(amount, from, attacker)
-	var dealt := amount * (1.0 - resistance())
+	var dealt := amount * (1.0 - resistance()) * (kneeling_damage if _guard_broken > 0.0 else 1.0)
 	_invulnerable = invulnerable_time
 	_flash = 1.0
 	_knock = (global_position - from).normalized() * hit_knockback
 	hurt.emit(dealt)
 	take_damage(dealt)
-	if _knocked_out <= 0.0:
+	if _knocked_out <= 0.0 and _guard_broken <= 0.0: # (on his knee he just takes it)
 		_react()
 	return dealt
 
@@ -1058,6 +1170,8 @@ func is_knocked_out() -> bool:
 
 func _knock_out() -> void:
 	_knocked_out = knockout_time
+	_kneel = 0
+	_guard_broken = 0.0
 	_using = null
 	cancel_attack()
 	_set_blocking(false)
@@ -1256,6 +1370,8 @@ func weapons_drawn() -> bool:
 ## Switches between combat stance (weapons drawn, guarded idle and walk) and normal stance. With
 ## `animate`, standing still, he plays weapon_draw (reversed to sheathe); walking cancels it.
 func set_combat_stance(on: bool, animate: bool = true) -> void:
+	if _guard_broken > 0.0:
+		return # on his knee
 	if on and boat:
 		return # no fighting stance in a rowboat
 	if on == combat_stance:
@@ -1352,6 +1468,8 @@ func _physics_process(delta: float) -> void:
 	if moving and _drawing != 0:
 		_drawing = 0 # walking off cancels drawing / sheathing: straight into the stance's walk
 		_refresh_held()
+	_update_exhaustion()
+	_burn_torch(delta)
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
 	_update_potions(delta)
 	if boat:
@@ -1513,6 +1631,9 @@ func reset_idle_timer() -> void:
 func _update_animation(moving: bool, delta: float) -> void:
 	if fishing_lock:
 		return # the fishing poses him
+	if _kneel == 1 or (_kneel == 2 and not moving):
+		return # on his knee, or getting up from it (moving on cuts that short)
+	_kneel = 0
 	if _blocking and not _using and not _attack and _reacting <= 0.0:
 		_update_block_animation(moving)
 		return
@@ -1527,7 +1648,7 @@ func _update_animation(moving: bool, delta: float) -> void:
 		if _fidgeting:
 			return # let the fidget finish; _on_animation_finished returns to idle
 		_idle_time += delta
-		if _idle_time >= _next_fidget and _start_fidget():
+		if _idle_time >= _next_fidget and not _exhausted and _start_fidget():
 			return
 	if is_dashing():
 		return # the dash clip plays out
@@ -1540,6 +1661,8 @@ func _update_animation(moving: bool, delta: float) -> void:
 			gait = "sprint"
 		else:
 			sprite.speed_scale = sprint_multiplier # worn gear without a run cycle: a faster walk
+	if not moving and _exhausted:
+		sprite.speed_scale = 2.6 # his chest heaves
 	if moving:
 		sprite.speed_scale *= _ground_scale # wading through tall grass: shorter, slower steps
 	var anim := StringName(gait + "_" + facing) if moving else idle_animation()
@@ -1623,6 +1746,7 @@ func dash(direction: Vector2 = Vector2.ZERO) -> bool:
 	stamina -= dash_stamina_cost
 	vitals_changed.emit()
 	_dash_left = dash_time
+	_kneel = 0
 	_ghost_left = 0.0
 	_fidgeting = false
 	reset_idle_timer()
@@ -1682,6 +1806,11 @@ func _leave_ghost() -> void:
 	var t := ghost.create_tween()
 	t.tween_property(ghost, ^"modulate:a", 0.0, 0.25)
 	t.tween_callback(ghost.queue_free)
+
+
+## The sprites of what he wears, over the body, in the order they are drawn.
+func worn_layers() -> Array[AnimatedSprite2D]:
+	return _layer_sprites()
 
 
 func _layer_sprites() -> Array[AnimatedSprite2D]:
@@ -1816,6 +1945,11 @@ func _start_fidget() -> bool:
 
 
 func _on_animation_finished() -> void:
+	if _kneel == 2: # up again
+		_kneel = 0
+		sprite.speed_scale = 1.0
+		sprite.play(idle_animation())
+		return
 	if _attack:
 		_finish_attack()
 		return
@@ -1859,7 +1993,7 @@ func _on_frame_changed() -> void:
 	var anim := String(sprite.animation)
 	var use_anim := anim.trim_suffix("_" + String(facing))
 	if sprite.frame == int(use_impact_frames.get(StringName(use_anim), -1)):
-		strike(_using)
+		last_swing_hits = strike(_using)
 		tool_used.emit(_using, front_point())
 		swept.emit(_using, global_position + Vector2(0, -4), (front_point() - global_position).normalized(),
 			_using.sweep_reach, _using.sweep_arc, _using.element)

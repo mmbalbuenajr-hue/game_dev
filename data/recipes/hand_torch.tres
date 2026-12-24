@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_yfhwh"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_3u821"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_ysbfw"]
+[ext_resource type="Resource" path="res://data/items/torch.tres" id="4_blgl5"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_oe6d1"]
+
+[resource]
+script = ExtResource("5_oe6d1")
+id = &"hand_torch"
+result = ExtResource("4_blgl5")
+result_count = 1
+ingredients = Array[ExtResource("1_yfhwh")]([ExtResource("2_3u821"), ExtResource("3_ysbfw")])
+amounts = PackedInt32Array(2, 1)
+station = &"hand"
+category = "By hand"
+enabled = true

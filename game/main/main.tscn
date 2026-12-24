@@ -11,9 +11,8 @@
 [ext_resource type="Script" path="res://game/ui/hotbar.gd" id="9_25ivp"]
 [ext_resource type="Script" path="res://game/ui/potion_slot.gd" id="10_kxcex"]
 [ext_resource type="Script" path="res://game/ui/skill_wheel.gd" id="11_873xb"]
-[ext_resource type="Script" path="res://game/ui/character_panel.gd" id="12_11etk"]
+[ext_resource type="Script" path="res://game/ui/inventory_screen.gd" id="12_11etk"]
 [ext_resource type="Script" path="res://game/ui/minimap.gd" id="13_tm1wi"]
-[ext_resource type="Script" path="res://game/ui/bag_panel.gd" id="14_ip5y8"]
 [ext_resource type="Script" path="res://game/ui/fishing_hud.gd" id="15_fjw5i"]
 [ext_resource type="Script" path="res://game/ui/fishing_debug_panel.gd" id="16_mfvav"]
 [ext_resource type="Script" path="res://game/ui/world_map.gd" id="17_xeauh"]
@@ -209,16 +208,6 @@ theme_override_constants/margin_bottom = 2
 layout_mode = 2
 script = ExtResource("11_873xb")
 
-[node name="Left" type="MarginContainer" parent="HUD" unique_id=105580226]
-mouse_filter = 2
-theme = SubResource("Theme_alh6f")
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 58
-
-[node name="CharacterPanel" type="Control" parent="HUD/Left" unique_id=2141279523]
-layout_mode = 2
-script = ExtResource("12_11etk")
-
 [node name="TopRight" type="MarginContainer" parent="HUD" unique_id=769435045]
 anchors_preset = 1
 anchor_left = 1.0
@@ -233,15 +222,9 @@ theme_override_constants/margin_right = 6
 layout_mode = 2
 script = ExtResource("13_tm1wi")
 
-[node name="Right" type="MarginContainer" parent="HUD" unique_id=1453536329]
-mouse_filter = 2
+[node name="Inventory" type="Control" parent="HUD" unique_id=2141279523]
 theme = SubResource("Theme_alh6f")
-theme_override_constants/margin_left = 178
-theme_override_constants/margin_top = 58
-
-[node name="BagPanel" type="Control" parent="HUD/Right" unique_id=1932160959]
-layout_mode = 2
-script = ExtResource("14_ip5y8")
+script = ExtResource("12_11etk")
 
 [node name="FishingHud" type="Control" parent="HUD" unique_id=1004451107]
 layout_mode = 3

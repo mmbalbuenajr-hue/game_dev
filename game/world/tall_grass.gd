@@ -29,6 +29,9 @@ const CHUNK_MARGIN := 48.0
 ## Dirt corners of each ground tile by atlas coords (the build script's WANG table): grass grows where
 ## a tile is at most this dirty.
 const MAX_DIRT := 1
+## Trampled spots the shader bends the grass for (the length of its `trail`), and px between two of them.
+const TRAIL := 32
+const TRAIL_STEP := 9.0
 
 ## Seed for where the meadows are.
 @export var rng_seed: int = 9090
@@ -41,6 +44,9 @@ const MAX_DIRT := 1
 @export var accent_chance: float = 0.07
 ## Days until cut grass grows back.
 @export var regrow_days: int = 3
+## Seconds grass he walked through stays bent the way he went, and takes to straighten.
+@export var bent_seconds: float = 2.5
+@export var straighten_seconds: float = 2.5
 ## Chance a cut clump drops Plant Fiber.
 @export var fiber_chance: float = 0.2
 ## No grass within these radii (tiles) of these cells: the camp and the smoke test's open ground.
@@ -61,6 +67,9 @@ var _day: int = 0
 var _built := false
 var _rustle: AudioStreamPlayer2D
 var _rustle_left: float = 0.0
+var _trail: Array[Dictionary] = [] # {"at", "dir", "age"}, oldest first
+var _trail_from: Dictionary = {} # player -> where he last left a spot
+var _trail_sent := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -92,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		return
 	_material.set_shader_parameter(&"pusher", player.global_position)
+	_tread(delta)
 	# a soft rustle now and then while he pushes through
 	var body := player as CharacterBody2D
 	if body and body.velocity.length() > 10.0 and is_grass(player.global_position):
@@ -104,6 +114,50 @@ func _physics_process(delta: float) -> void:
 			_rustle.play()
 	else:
 		_rustle_left = 0.0
+
+
+## Grass bends the way everyone walks through it, stays so a while and slowly straightens.
+func _tread(delta: float) -> void:
+	for spot in _trail:
+		spot["age"] += delta
+	while not _trail.is_empty() and float(_trail[0]["age"]) > bent_seconds + straighten_seconds:
+		_trail.pop_front()
+	for who in Coop.players(get_tree()):
+		var at := who.global_position
+		var last: Vector2 = _trail_from.get(who.get_instance_id(), at)
+		if not _trail_from.has(who.get_instance_id()) or at.distance_to(last) > 60.0:
+			_trail_from[who.get_instance_id()] = at # new here, or he jumped
+			continue
+		if at.distance_to(last) >= TRAIL_STEP:
+			_trail_from[who.get_instance_id()] = at
+			if is_grass(at):
+				_trail.append({"at": at, "dir": (at - last).normalized(), "age": 0.0})
+				if _trail.size() > TRAIL:
+					_trail.pop_front()
+	if _trail.is_empty() and not _trail_sent:
+		return
+	_trail_sent = not _trail.is_empty()
+	var data := PackedVector4Array()
+	for spot in _trail:
+		var bend: Vector2 = spot["dir"] * bend_of(float(spot["age"]))
+		data.append(Vector4(spot["at"].x, spot["at"].y, bend.x, bend.y))
+	data.resize(TRAIL)
+	_material.set_shader_parameter(&"trail", data)
+	_material.set_shader_parameter(&"trail_count", _trail.size())
+
+
+## How far grass trodden `age` seconds ago still leans (1 = all the way).
+func bend_of(age: float) -> float:
+	return 1.0 - smoothstep(bent_seconds, bent_seconds + straighten_seconds, age)
+
+
+## How bent the grass at a spot is now (tests).
+func bent_at(at: Vector2) -> float:
+	var most := 0.0
+	for spot in _trail:
+		if (spot["at"] as Vector2).distance_to(at) < 12.0:
+			most = maxf(most, bend_of(float(spot["age"])))
+	return most
 
 
 func _process(_delta: float) -> void:

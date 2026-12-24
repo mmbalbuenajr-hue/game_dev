@@ -123,15 +123,29 @@ static func drag_slot(from: Control, inv: Inventory, index: int) -> Variant:
 	var stack: ItemStack = inv.slots[index]
 	if stack.is_empty() or stack.item.icon == null:
 		return null
+	from.set_drag_preview(drag_picture(stack.item.icon))
+	return {"inventory_slot": index}
+
+
+## A picture that follows the mouse while something is dragged.
+static func drag_picture(icon: Texture2D) -> Control:
 	var preview := TextureRect.new()
-	preview.texture = stack.item.icon
+	preview.texture = icon
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	preview.position = -stack.item.icon.get_size() / 2.0
+	preview.position = -icon.get_size() / 2.0
 	var holder := Control.new()
 	holder.add_child(preview)
 	holder.modulate = Color(1, 1, 1, 0.85)
-	from.set_drag_preview(holder)
-	return {"inventory_slot": index}
+	return holder
+
+
+## Things dragged onto a slot (from the bag, the gear or another slot): InventoryScreen's rules.
+func _can_drop_data(at: Vector2, data: Variant) -> bool:
+	return slot_at(at) >= 0 and InventoryScreen.can_put(_player, data, slot_at(at))
+
+
+func _drop_data(at: Vector2, data: Variant) -> void:
+	InventoryScreen.put(_player, data, slot_at(at))
 
 
 func _notification(what: int) -> void:
@@ -216,6 +230,10 @@ static func draw_stack(canvas: CanvasItem, r: Rect2, stack: ItemStack, font: Fon
 		var text := str(stack.count) if stack.count < 1000 else "%dK" % (stack.count / 1000)
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		canvas.draw_string(font, r.end - Vector2(w + 3, 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, COUNT)
+	if item.light_seconds > 0.0 and stack.wear > 0.0: # how much of the torch in use is left
+		var burn := Rect2(r.position + Vector2(5, 4), Vector2(r.size.x - 10, 2))
+		canvas.draw_rect(burn.grow(1), WATER_BG)
+		canvas.draw_rect(Rect2(burn.position, Vector2(maxf(1.0, roundf(burn.size.x * stack.left())), 2)), InventoryScreen.BURN)
 	if item.water_capacity > 0:
 		var bar := Rect2(r.position + Vector2(5, r.size.y - 7), Vector2(r.size.x - 10, 2))
 		canvas.draw_rect(bar.grow(1), WATER_BG)

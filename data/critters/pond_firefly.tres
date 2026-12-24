@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/firefly/firefly_frames.tres" id="1_f7muf"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_3cj2l"]
+
+[resource]
+script = ExtResource("2_3cj2l")
+id = &"pond_firefly"
+display_name = "Water Firefly"
+kind = &"firefly"
+frames = ExtResource("1_f7muf")
+sprite_offset = Vector2(0, -3.5)
+habitat = &"water"
+active = Array[StringName]([&"night"])
+max_near = 12
+group_size = 3
+move_speed = 6.0
+flee_speed = 30.0
+idle_time = Vector2(1, 3)
+flee_radius = 26.0
+glow = true

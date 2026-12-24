@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_6tg2y"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_075wn"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_r2h6g"]
+[ext_resource type="Resource" path="res://data/items/willow_rod.tres" id="4_gf1ss"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_d8kdb"]
+
+[resource]
+script = ExtResource("5_d8kdb")
+id = &"hand_rod"
+result = ExtResource("4_gf1ss")
+result_count = 1
+ingredients = Array[ExtResource("1_6tg2y")]([ExtResource("2_075wn"), ExtResource("3_r2h6g")])
+amounts = PackedInt32Array(4, 3)
+station = &"hand"
+category = "By hand"
+enabled = true

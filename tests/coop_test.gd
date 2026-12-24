@@ -131,6 +131,13 @@ func _host() -> void:
 	p.set_combat_stance(true, false)
 	await create_timer(0.4).timeout
 	p.combat_input(&"light", p.global_position + Vector2(40, 0))
+	# he raises a chest's X, and she digs it up; a tree of his grows
+	var treasure := get_first_node_in_group(&"treasure") as BuriedTreasure
+	var chest := p.respawn_point + Vector2(-40, 40)
+	treasure.mark(chest)
+	Coop.tell(&"mark", [chest])
+	_check(await _until(func() -> bool: return treasure.mark_at(chest) < 0, 20.0), "the chest she dug up is gone here")
+	(get_first_node_in_group(&"gravestones") as Gravestones)._on_knocked_out()
 	# she rows the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
 	var moored := boat.global_position
@@ -246,12 +253,20 @@ func _guest() -> void:
 	var menu := current_scene.get_node("HUD/SettingsMenu") as SettingsMenu
 	menu.open()
 	_check(not paused and Coop.busy, "the menu doesn't stop the world")
-	menu.show_page(5)
+	menu.show_page(6)
 	await create_timer(0.4).timeout
 	await _shot("menu")
 	menu.close()
 	_check(not Coop.busy, "and lets her go when closed")
 	_check((get_first_node_in_group(&"save_game") as SaveGame).blocked() != "", "only the host saves")
+	var treasure := get_first_node_in_group(&"treasure") as BuriedTreasure
+	var chest := p.respawn_point + Vector2(-40, 40)
+	_check(await _until(func() -> bool: return treasure.mark_at(chest) >= 0, 20.0), "the X of the host's chest shows")
+	for i in 3:
+		treasure.dig(chest)
+	_check(await _until(func() -> bool: return get_nodes_in_group(&"pickup").size() > 2), "she digs it up and it is hers")
+	var graves := get_first_node_in_group(&"gravestones") as Gravestones
+	_check(await _until(func() -> bool: return graves.graves.any(func(g: Dictionary) -> bool: return g["name"] == "BRAM")), "the host's gravestone stands here too")
 	# the boat
 	p.set_combat_stance(false, false)
 	var boat := get_first_node_in_group(&"boat") as Boat

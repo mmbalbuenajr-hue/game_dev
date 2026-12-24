@@ -179,7 +179,7 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - every blocked hit: `ShieldImpact` (a star, a ward of light on the shield's side, sparks thrown back), the
     shield flashes, the `shield_block` sound, shake, and both he and the attacker freeze for a beat;
   - the attacker takes 6 poise;
-  - at 0 the **shield breaks**: 0.8 s stagger, then no block and no shield attacks for `shield_break_seconds` (5);
+  - at 0 the **shield breaks**: he is thrown back (`guard_break_knockback`) onto one knee for `guard_break_time` (1.4 s: the Shield Slam clip held on its lowest frame), hits hurt `kneeling_damage` 1.3x and he can do nothing, then no block and no shield attacks for `shield_break_seconds` (5);
     the sword still works. After that it is whole again (a glint, `shield_restored`).
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
   (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`

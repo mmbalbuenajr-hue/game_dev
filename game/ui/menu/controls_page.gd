@@ -22,7 +22,7 @@ const LIST: Array = [
 	[[&"hotbar_1", &"hotbar_10"], "Pick a slot", "Choose from the bottom bar, or scroll."],
 	[[&"attack_heavy"], "Equip", "On an item in the bar or bag: put it on."],
 	"SCREENS",
-	[[&"inventory"], "Gear and bag", "Your gear, stats and everything carried."],
+	[[&"inventory"], "Inventory", "Gear, bag and things made by hand. Drag to move."],
 	[[&"map"], "World map", "All the ground you have explored."],
 	[[&"pause"], "Menu", "This screen. Closes open panels first."],
 	"TESTING",

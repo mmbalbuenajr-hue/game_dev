@@ -125,6 +125,10 @@ func _draw() -> void:
 	var camp := _minimap.camp_position()
 	if camp != Vector2.INF and _minimap.is_explored(Vector2i((camp / Minimap.TILE).floor())):
 		_text_centered("THE OLD CAMP", to_map(camp) + Vector2(0, -9), CREAM)
+	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
+	if treasure:
+		for m in treasure.marks: # shown on unexplored ground too: that is what a treasure map is for
+			Minimap.draw_treasure_x(self, to_map(m["at"]).round())
 	var player := _minimap.player()
 	if player:
 		Minimap.draw_player_arrow(self, to_map(player.global_position).round(), Player.facing_vector(player.facing))

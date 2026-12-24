@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_tm0sn"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_6vp0r"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_f56qf"]
+[ext_resource type="Resource" path="res://data/items/wooden_bucket.tres" id="4_1eix1"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_svx4f"]
+
+[resource]
+script = ExtResource("5_svx4f")
+id = &"hand_bucket"
+result = ExtResource("4_1eix1")
+result_count = 1
+ingredients = Array[ExtResource("1_tm0sn")]([ExtResource("2_6vp0r"), ExtResource("3_f56qf")])
+amounts = PackedInt32Array(3, 2)
+station = &"hand"
+category = "By hand"
+enabled = true

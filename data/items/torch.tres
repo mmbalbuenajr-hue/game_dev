@@ -8,9 +8,10 @@
 script = ExtResource("3_aetvu")
 id = &"torch"
 display_name = "Fire Torch"
-description = "A burning brand. Lights the way at night."
+description = "A burning brand. Lights the way at night. Burns down in hand, faster in the rain."
 icon = ExtResource("2_q1tgn")
 kind = 1
+max_stack = 10
 use_animation = &"attack_strike"
 base_damage = 2.0
 element = &"fire"
@@ -18,4 +19,5 @@ held_texture = ExtResource("1_xpojn")
 grip = Vector2(2, 9)
 held_upright = true
 light_radius = 92.0
+light_seconds = 200.0
 light_point = Vector2(2, 2)

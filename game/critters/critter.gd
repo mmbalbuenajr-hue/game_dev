@@ -5,11 +5,16 @@ extends Node2D
 ## The CritterSpawner (group critter_spawner) places them near the player and replaces the ones that
 ## left; a critter frees itself once gone, far from the player, or out of its hours.
 
-enum State { IDLE, MOVE, FLEE, LEAVE }
+enum State { IDLE, MOVE, FLEE, LEAVE, ARRIVE }
+
+const NUTS := "res://data/items/nuts.tres"
+const PICKUP := preload("res://game/items/item_pickup.gd")
+const WORM_SIGHT := 130.0 ## px a crow spots a worm from
 
 signal startled
 
 var data: CritterData
+var nut_chance: float = 0.4 ## that a fleeing squirrel drops a nut
 var state: State = State.IDLE
 ## Where it appeared; it wanders round here.
 var home: Vector2
@@ -29,9 +34,16 @@ var _sound_wait: float = 0.0
 var _life: float = INF # seconds before a worm burrows again
 var _velocity: Vector2 = Vector2.ZERO # fish: they glide and turn rather than step
 var _rise: float = 0.0 # fish: seconds until it next rises and rings the surface
+var _meal: float = 0.0 # frogs: seconds until a fly comes by
+var _prey: Critter # crows: the worm it is after
+var _dug: float = 0.0 # crows: seconds it has been pulling at it
+var _jumping := false # fish: out of the water
+var _in_air: Sprite2D # its picture while it is
+var _pulse: float = 1.0 # fireflies: how bright now
 var _rng := RandomNumberGenerator.new()
 
 static var _dot: ImageTexture
+static var _halo: GradientTexture2D
 
 
 func _ready() -> void:
@@ -63,7 +75,13 @@ func _ready() -> void:
 		var add := CanvasItemMaterial.new()
 		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		_sprite.material = add
+		var halo := Sprite2D.new() # a soft light round it
+		halo.texture = _halo_texture()
+		halo.material = add
+		halo.modulate = Color(0.85, 1.0, 0.45, 0.3)
+		_sprite.add_child(halo)
 	add_child(_sprite)
+	_meal = _rng.randf_range(4.0, 16.0)
 	_sprite.flip_h = _rng.randf() < 0.5
 	if data.kind == &"fish":
 		_sprite.flip_h = false # turned to its heading instead
@@ -80,6 +98,27 @@ func _ready() -> void:
 		modulate.a = 0.0 # fades in where it appeared
 		create_tween().tween_property(self, ^"modulate:a", 1.0, 0.5)
 	_idle()
+
+
+static func _halo_texture() -> Texture2D:
+	if _halo == null:
+		_halo = GradientTexture2D.new()
+		_halo.width = 36
+		_halo.height = 36
+		_halo.fill = GradientTexture2D.FILL_RADIAL
+		_halo.fill_from = Vector2(0.5, 0.5)
+		_halo.fill_to = Vector2(1.0, 0.5)
+		var g := Gradient.new()
+		g.set_color(0, Color.WHITE)
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.35, Color(1, 1, 1, 0.35))
+		_halo.gradient = g
+	return _halo
+
+
+## How bright a firefly glows now (NightVision).
+func glow_now() -> float:
+	return _pulse * modulate.a
 
 
 func _play(anim: StringName, speed: float = 1.0) -> void:
@@ -104,7 +143,7 @@ func _process(delta: float) -> void:
 		_swim(delta, to_player.length())
 		return
 	_life -= delta
-	if state != State.LEAVE and state != State.FLEE:
+	if state not in [State.LEAVE, State.FLEE, State.ARRIVE]:
 		if (not _is_out() or _life <= 0.0) and _leave_quietly():
 			return
 		var startle := data.flee_radius
@@ -116,12 +155,20 @@ func _process(delta: float) -> void:
 		State.IDLE:
 			_timer -= delta
 			_idle_sounds(delta, to_player.length())
+			if data.kind == &"frog":
+				_watch_flies(delta)
+			elif _prey:
+				_pull_worm(delta)
 			if _timer <= 0.0:
 				_wander()
 		State.MOVE:
 			_move_toward(_target, data.move_speed, delta)
 			if global_position.distance_to(_target) < 1.5:
 				_idle()
+				if _prey:
+					_timer = 3.0
+		State.ARRIVE:
+			_land(delta)
 		State.FLEE:
 			_flee(delta)
 	_update_height(delta)
@@ -152,11 +199,107 @@ func _leave_quietly() -> bool:
 	return true
 
 
+## Bolts out of the tall grass he walks through.
+func burst_out(from: Vector2) -> void:
+	modulate.a = 1.0
+	startle_away(from)
+	_play_sound(&"grass_rustle")
+
+
+# ---------------------------------------------------------------- crows and worms, frogs and flies
+
+## A crow comes down out of the sky to `spot`.
+func fly_in(spot: Vector2) -> void:
+	state = State.ARRIVE
+	_target = spot + Vector2(6.0 if _rng.randf() < 0.5 else -6.0, 2.0)
+	home = _target
+	var side := -1.0 if _rng.randf() < 0.5 else 1.0
+	global_position = _target + Vector2(side * 150.0, -20.0)
+	height = 90.0
+	_play(&"flee", 1.0)
+
+
+func _land(delta: float) -> void:
+	var left := global_position.distance_to(_target)
+	_face(_target.x - global_position.x)
+	global_position = global_position.move_toward(_target, 105.0 * delta)
+	height = 90.0 * clampf(left / 150.0, 0.0, 1.0)
+	if left < 1.5:
+		height = 0.0
+		_play_sound(&"wings_flap")
+		_idle()
+		_timer = 0.8
+
+
+## The nearest worm a crow can see, or null.
+func _worm_in_sight() -> Critter:
+	var best: Critter = null
+	for node in get_tree().get_nodes_in_group(&"critter"):
+		var c := node as Critter
+		if c and c.data.kind == &"worm" and c.state != State.LEAVE:
+			var d := c.global_position.distance_to(global_position)
+			if d < (best.global_position.distance_to(global_position) if best else WORM_SIGHT):
+				best = c
+	return best
+
+
+## Pecks at the worm, then pulls it out and swallows it.
+func _pull_worm(delta: float) -> void:
+	if not is_instance_valid(_prey) or _prey.state == State.LEAVE:
+		_prey = null
+		return
+	_face(_prey.global_position.x - global_position.x)
+	_dug += delta
+	if _dug > 1.5:
+		_prey.eaten()
+		_prey = null
+		_dug = 0.0
+		_timer = 1.2
+
+
+## A crow got this worm.
+func eaten() -> void:
+	state = State.LEAVE
+	_play_sound(&"pluck")
+	var t := create_tween()
+	t.tween_property(_sprite, ^"scale", Vector2(0.7, 1.9), 0.22)
+	t.tween_property(_sprite, ^"scale", Vector2.ZERO, 0.08)
+	t.tween_callback(queue_free)
+
+
+## Now and then a fly comes by a resting frog, and it gets it with its tongue.
+func _watch_flies(delta: float) -> void:
+	_meal -= delta
+	if _meal > 0.0:
+		return
+	_meal = _rng.randf_range(9.0, 26.0)
+	catch_fly()
+
+
+func catch_fly() -> FrogMeal:
+	var meal := FrogMeal.new()
+	meal.side = -1.0 if _sprite.flip_h else 1.0
+	add_child(meal)
+	_timer = maxf(_timer, 2.4) # sits still for it
+	return meal
+
+
+## A squirrel in a hurry drops a nut.
+func _drop_nut() -> void:
+	var pickup := Node2D.new()
+	pickup.set_script(PICKUP)
+	pickup.set(&"item", load(NUTS))
+	pickup.position = position + Vector2(0, -2)
+	get_parent().add_child(pickup)
+	pickup.call(&"pop", Vector2(_rng.randf_range(-8, 8), _rng.randf_range(3, 8)))
+
+
 ## Something startled it (the player came close, a crow of its flock took off).
 func startle_away(from: Vector2) -> void:
 	if state == State.FLEE or state == State.LEAVE:
 		return
 	state = State.FLEE
+	_prey = null
 	_flee_dir = (global_position - from).normalized()
 	if _flee_dir == Vector2.ZERO:
 		_flee_dir = Vector2.RIGHT.rotated(_rng.randf() * TAU)
@@ -231,6 +374,8 @@ func _flee(delta: float) -> void:
 ## Runs up the tree trunk (turned upright) and is lost in the leaves.
 func _climb() -> void:
 	state = State.LEAVE
+	if _rng.randf() < nut_chance:
+		_drop_nut()
 	_sprite.rotation = deg_to_rad(90.0 if _sprite.flip_h else -90.0)
 	_play(&"move", 1.6)
 	var t := create_tween()
@@ -243,6 +388,8 @@ func _climb() -> void:
 ## then rises and rings the surface; darts off when he comes to the edge near it. It never leaves the
 ## water (each step is checked with the spawner's is_water, a little ahead of its nose).
 func _swim(delta: float, player_distance: float) -> void:
+	if _jumping:
+		return
 	var startle := data.flee_radius
 	if _player.has_method(&"is_sprinting") and (_player.call(&"is_sprinting") or _player.call(&"is_dashing")):
 		startle *= 1.6
@@ -283,7 +430,49 @@ func _swim(delta: float, player_distance: float) -> void:
 	_rise -= delta
 	if _rise <= 0.0:
 		_rise = _rng.randf_range(7.0, 18.0)
+		if state != State.FLEE and _rng.randf() < 0.3 and leap():
+			return
 		_ripple()
+
+
+## Jumps clear of the water in an arc and drops back in with a splash. False if there is no room for it.
+func leap() -> bool:
+	var side := -1.0 if _rng.randf() < 0.5 else 1.0
+	var to := global_position + Vector2(side * _rng.randf_range(13.0, 20.0), _rng.randf_range(-3.0, 3.0))
+	if not _in_water(to) or not _in_water(to + Vector2(side * 5.0, 0)):
+		return false
+	_jumping = true
+	_drops()
+	_ripple()
+	_play_sound(&"water_plop")
+	visible = false # the shape under the water is the fish in the air now
+	var fish := Sprite2D.new()
+	_in_air = fish
+	fish.texture = load("res://assets/art/items/%s.png" % (["mud_carp", "silver_roach", "reed_perch"][_rng.randi() % 3]))
+	fish.flip_h = side < 0.0
+	fish.z_index = 3
+	fish.scale = Vector2(0.75, 0.75)
+	get_parent().add_child(fish)
+	var from := position
+	var t := create_tween()
+	t.tween_method(func(k: float) -> void:
+		fish.position = (from.lerp(from + to - global_position, k) + Vector2(0, -19.0 * 4.0 * k * (1.0 - k))).round()
+		fish.rotation = side * (k - 0.5) * 1.9, 0.0, 1.0, 0.62)
+	t.tween_callback(func() -> void:
+		fish.queue_free()
+		global_position = to
+		_velocity = Vector2(side * 14.0, 0)
+		visible = true
+		_jumping = false
+		_drops()
+		_ripple()
+		_play_sound(&"water_plop"))
+	return true
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_in_air):
+		_in_air.queue_free()
 
 
 func _in_water(at: Vector2) -> bool:
@@ -309,6 +498,15 @@ func _splash() -> void:
 	state = State.LEAVE
 	_play_sound(&"water_plop")
 	_ripple()
+	_drops()
+	var t := create_tween()
+	t.tween_property(_sprite, ^"scale", Vector2(0.4, 0.4), 0.12)
+	t.parallel().tween_property(self, ^"modulate:a", 0.0, 0.12)
+	t.tween_callback(queue_free)
+
+
+## A spray of water thrown up where it is.
+func _drops() -> void:
 	var drops := CPUParticles2D.new()
 	drops.position = position
 	drops.one_shot = true
@@ -325,10 +523,6 @@ func _splash() -> void:
 	drops.finished.connect(drops.queue_free)
 	get_parent().add_child(drops)
 	drops.emitting = true
-	var t := create_tween()
-	t.tween_property(_sprite, ^"scale", Vector2(0.4, 0.4), 0.12)
-	t.parallel().tween_property(self, ^"modulate:a", 0.0, 0.12)
-	t.tween_callback(queue_free)
 
 
 ## Fades out (into a bush: shrinking into it).
@@ -354,6 +548,11 @@ func _wander() -> void:
 	_target = home + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(reach * 0.3, reach)
 	if data.kind in [&"crow", &"rabbit", &"frog"]:
 		_target = global_position + (_target - global_position).limit_length(18.0) # short hops
+	if data.kind == &"crow":
+		_prey = _worm_in_sight()
+		if _prey: # hops over to it
+			_dug = 0.0
+			_target = _prey.global_position + Vector2(5.0 if global_position.x > _prey.global_position.x else -5.0, 1.0)
 	state = State.MOVE
 	_play(&"move")
 
@@ -385,6 +584,7 @@ func _update_height(_delta: float) -> void:
 		if sin(_time * 0.37 + _phase * 2.0) > 0.75:
 			glow *= 0.15
 		_sprite.modulate.a = glow
+		_pulse = glow
 	_sprite.position.y = -roundf(height)
 	if _shadow:
 		_shadow.visible = height > 1.0

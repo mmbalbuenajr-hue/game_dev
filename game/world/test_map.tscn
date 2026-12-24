@@ -132,6 +132,7 @@
 [ext_resource type="Script" path="res://game/world/fireflies.gd" id="130_4uj13"]
 [ext_resource type="Shader" path="res://game/world/vignette.gdshader" id="131_w513l"]
 [ext_resource type="Script" path="res://game/world/vignette.gd" id="132_u5qc0"]
+[ext_resource type="Resource" path="res://data/critters/pond_firefly.tres" id="900_pfly"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6w288"]
 shader = ExtResource("3_xwfpl")
@@ -115337,7 +115338,7 @@ rng_seed = 2026
 
 [node name="CritterSpawner" type="Node2D" parent="." unique_id=829604064]
 script = ExtResource("116_i5kuh")
-species = Array[ExtResource("117_ejgwx")]([ExtResource("118_40uff"), ExtResource("119_c24w6"), ExtResource("120_lbs7r"), ExtResource("121_plmm3"), ExtResource("122_wsra7"), ExtResource("123_w7tnu"), ExtResource("124_joa75"), ExtResource("125_5rr6g"), ExtResource("126_o0cce")])
+species = Array[ExtResource("117_ejgwx")]([ExtResource("118_40uff"), ExtResource("119_c24w6"), ExtResource("120_lbs7r"), ExtResource("121_plmm3"), ExtResource("122_wsra7"), ExtResource("123_w7tnu"), ExtResource("124_joa75"), ExtResource("125_5rr6g"), ExtResource("126_o0cce"), ExtResource("900_pfly")])
 
 [node name="Harvesting" type="Node" parent="." unique_id=706685505]
 script = ExtResource("127_50ix7")

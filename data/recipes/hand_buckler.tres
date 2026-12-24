@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_n4kwe"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_vsy1r"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_1nwr6"]
+[ext_resource type="Resource" path="res://data/items/wooden_buckler.tres" id="4_crlr2"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_232pf"]
+
+[resource]
+script = ExtResource("5_232pf")
+id = &"hand_buckler"
+result = ExtResource("4_crlr2")
+result_count = 1
+ingredients = Array[ExtResource("1_n4kwe")]([ExtResource("2_vsy1r"), ExtResource("3_1nwr6")])
+amounts = PackedInt32Array(3, 3)
+station = &"hand"
+category = "By hand"
+enabled = true

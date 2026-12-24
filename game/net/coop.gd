@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 1
+const PROTOCOL := 2
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 15.0
@@ -774,6 +774,16 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 			(tree.get_first_node_in_group(&"harvesting") as Harvesting).remote_hit(args[0], args[1], args[2], args[3])
 		&"cut": # [cells, from]
 			(tree.get_first_node_in_group(&"tall_grass") as TallGrass).remote_cut(args[0], args[1])
+		&"grow": # host -> all: [tree's place, its new stage]
+			if sender == 1:
+				(tree.get_first_node_in_group(&"harvesting") as Harvesting).regrowth.step(args[0], args[1])
+		&"mark": # host -> all: [where a chest is buried]
+			if sender == 1:
+				(tree.get_first_node_in_group(&"treasure") as BuriedTreasure).mark(args[0])
+		&"treasure": # [the chest he dug up]
+			(tree.get_first_node_in_group(&"treasure") as BuriedTreasure).unearth(args[0], false)
+		&"grave": # [place, name, day]
+			(tree.get_first_node_in_group(&"gravestones") as Gravestones).raise(args[0], clean_name(String(args[1])), int(args[2]))
 		&"plot": # [cell, state or {}]
 			_plots_known[args[0]] = args[1]
 			(tree.get_first_node_in_group(&"farm_land") as FarmLand).set_plot(args[0], args[1])

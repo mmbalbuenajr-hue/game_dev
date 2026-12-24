@@ -42,3 +42,25 @@ static func _apply_volume(bus: StringName, steps: int) -> void:
 	steps = clampi(steps, 0, VOLUME_STEPS)
 	AudioServer.set_bus_mute(i, steps == 0)
 	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(float(steps) / VOLUME_STEPS, 0.0001)))
+
+
+# ---------------------------------------------------------------- display
+
+static var _tired_vignette: int = -1 # not read yet
+
+
+## A soft white round the screen's edges while he is out of stamina (Exhaustion).
+static func tired_vignette() -> bool:
+	if _tired_vignette < 0:
+		var cfg := ConfigFile.new()
+		cfg.load(PATH)
+		_tired_vignette = int(bool(cfg.get_value("display", "tired_vignette", true)))
+	return _tired_vignette == 1
+
+
+static func set_tired_vignette(on: bool) -> void:
+	_tired_vignette = int(on)
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	cfg.set_value("display", "tired_vignette", on)
+	cfg.save(PATH)

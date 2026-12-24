@@ -143,6 +143,17 @@ func foretell(next: StringName, seconds: float) -> void:
 	forecast_changed.emit(upcoming)
 
 
+## The light of a lightning stroke now, 0..1: a hard flash, a second flicker, gone in under a second.
+## It lights up the night (DayNight, NightVision).
+func flash() -> float:
+	if _flash_t > 1.2:
+		return 0.0
+	var f := exp(-_flash_t * 9.0)
+	if _flash_t > 0.12:
+		f = maxf(f, 0.85 * exp(-(_flash_t - 0.12) * 5.0))
+	return f
+
+
 ## Daylight multiplier for DayNight (grey-blue under clouds and rain).
 func tint() -> Color:
 	return Color.WHITE.lerp(dim_color, dim)

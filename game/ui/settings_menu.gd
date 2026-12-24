@@ -13,7 +13,7 @@ const TAB_ON := preload("res://assets/art/ui/settings/tab_on.png")
 const RIBBON := preload("res://assets/art/ui/settings/ribbon_wide.png")
 const BACKDROP := Color(0.02, 0.025, 0.03, 0.42)
 const TAB_AT := Vector2(14, 48)
-const TAB_STEP := 24.0
+const TAB_STEP := 23.0
 const FRAME := Rect2(162, 26, 464, 272)
 const PAGE := Rect2(166, 38, 456, 256) ## where the page draws, inside the frame
 const HINT := Rect2(14, 322, 612, 20)
@@ -29,7 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # works while the game is paused
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	GameSettings.load_and_apply()
-	for page: MenuPage in [AudioPage.new(), ControlsPage.new(), ComboPage.new(), MonsterPage.new(), QuestPage.new(), CoopPage.new(), SavePage.new()]:
+	for page: MenuPage in [AudioPage.new(), DisplayPage.new(), ControlsPage.new(), ComboPage.new(), MonsterPage.new(), QuestPage.new(), CoopPage.new(), SavePage.new()]:
 		page.menu = self
 		page.position = PAGE.position
 		page.size = PAGE.size

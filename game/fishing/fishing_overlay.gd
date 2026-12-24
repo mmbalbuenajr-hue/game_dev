@@ -25,7 +25,7 @@ var _ring_tex: ImageTexture
 
 
 func _ready() -> void:
-	layer = 2
+	layer = 3
 	follow_viewport_enabled = true
 	_font = load("res://assets/fonts/silkscreen.woff2") as Font
 	_draw_node = Node2D.new()

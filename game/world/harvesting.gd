@@ -23,11 +23,17 @@ signal object_broken(at: Vector2, was_tree: bool)
 var _player: Player
 ## Where things were broken or picked up, in order (a felled tree, then its stump: the same place twice).
 var _broken: Array[Vector2] = []
+## Felled trees growing back.
+var regrowth: TreeRegrowth
 
 
 func _ready() -> void:
 	add_to_group(&"harvesting")
 	add_to_group(&"item_use_handler")
+	regrowth = TreeRegrowth.new()
+	regrowth.name = "Regrowth"
+	regrowth.harvesting = self
+	add_child(regrowth)
 	_bind_player.call_deferred()
 
 
@@ -45,7 +51,35 @@ static func tool_of(item: ItemData) -> StringName:
 
 
 func _on_tool_used(item: ItemData, at: Vector2) -> void:
-	hit_at(at, tool_of(item))
+	var used := tool_of(item)
+	var target := target_at(at, used)
+	if target and target.can_harvest_with(used):
+		hit_at(at, used)
+		return
+	# Nothing it can work on: if something hard is there it bounces off. Not when the swing met a monster,
+	# nor for a hoe or shovel working the open tile beside it.
+	if _player.last_swing_hits > 0 or (used in [&"hoe", &"shovel"] and _query(at, reach_radius).is_empty()):
+		return
+	if target:
+		var hard := target.is_hard()
+		hit_at(at, used)
+		if hard:
+			_player.bounce_off(item)
+	elif _solid_at(at):
+		_player.bounce_off(item, true)
+
+
+## A solid thing that isn't a Harvestable (the workbench, the kiln, the well)?
+func _solid_at(at: Vector2) -> bool:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.collision_mask = 1 # world
+	for p: Vector2 in [at, _player.global_position + Player.facing_vector(_player.facing) * probe_ahead]:
+		query.position = p
+		for hit: Dictionary in get_viewport().get_world_2d().direct_space_state.intersect_point(query, 4):
+			var body := hit["collider"] as Node
+			if body is StaticBody2D and body.name != &"Bounds":
+				return true
+	return false
 
 
 ## Strikes the object at `at` with `used_tool`. Returns true when it broke.
@@ -54,36 +88,63 @@ func hit_at(at: Vector2, used_tool: StringName) -> bool:
 	if target == null:
 		return false
 	var from := _player.global_position if _player else Vector2.INF
-	var falls := target.falls
 	var pos := target.global_position
-	var broke := target.take_hit(used_tool, from)
+	var broke := _strike(target, used_tool, from)
 	Coop.tell(&"broke", [pos, used_tool, from, broke])
-	if broke:
-		_broken.append(pos)
-		object_broken.emit(pos, falls)
 	return broke
+
+
+## Strikes it and, if it broke, remembers it (and lets a felled tree grow back).
+func _strike(target: Harvestable, used_tool: StringName, from: Vector2) -> bool:
+	var pos := target.global_position
+	var falls := target.falls
+	var prop := target.scene_file_path.get_file().get_basename()
+	var picture := target.get_node_or_null(^"Sprite") as Sprite2D
+	var flip := picture != null and picture.flip_h
+	if not target.take_hit(used_tool, from):
+		return false
+	if not regrowth.broke(pos, prop, flip, falls):
+		_broken.append(pos)
+	object_broken.emit(pos, falls)
+	return true
+
+
+## The map's own tree stands at `at` again: it was never broken.
+func forget(at: Vector2) -> void:
+	_broken = _broken.filter(func(p: Vector2) -> bool: return p.distance_to(at) > 1.0)
+
+
+## The map chunk `at` lies in (its parent for things put there), or Entities.
+func chunk_for(at: Vector2) -> Node:
+	var entities := get_tree().get_first_node_in_group(&"player").get_parent()
+	for node in entities.get_children():
+		if node.is_in_group(&"map_chunk") and (node.get_meta(&"chunk_rect") as Rect2).has_point(at):
+			return node
+	return entities
+
+
+## The breakable thing standing exactly at `at`, or null.
+func thing_at(at: Vector2) -> Harvestable:
+	for node in get_tree().get_first_node_in_group(&"player").get_parent().get_children():
+		var chunk := node.is_in_group(&"map_chunk")
+		if chunk and not (node.get_meta(&"chunk_rect") as Rect2).grow(64.0).has_point(at):
+			continue
+		for thing: Node in (node.get_children() if chunk else [node]):
+			var h := thing as Harvestable
+			if h and not h.is_breaking() and not h.is_queued_for_deletion() and h.global_position.distance_to(at) < 1.0:
+				return h
+	return null
 
 
 ## Another player's blow (co-op): the same thing is struck here; what it drops is his.
 func remote_hit(pos: Vector2, used_tool: StringName, from: Vector2, broke: bool) -> void:
-	var target: Harvestable = null
-	for node in _player.get_parent().get_children():
-		if node.is_in_group(&"map_chunk") and not (node.get_meta(&"chunk_rect") as Rect2).grow(64.0).has_point(pos):
-			continue
-		for thing: Node in (node.get_children() if node.is_in_group(&"map_chunk") else [node]):
-			var h := thing as Harvestable
-			if h and not h.is_breaking() and not h.is_queued_for_deletion() and h.global_position.distance_to(pos) < 1.0:
-				target = h
+	var target := thing_at(pos)
 	if target == null:
 		return
 	target.loot = false
 	if target.can_harvest_with(used_tool):
 		target.hits = 1 if broke else maxi(target.hits, 2)
-	var falls := target.falls
-	if target.take_hit(used_tool, from):
-		_broken.append(pos)
-		object_broken.emit(pos, falls)
-	elif is_instance_valid(target):
+	if not _strike(target, used_tool, from) and is_instance_valid(target):
 		target.loot = true
 
 
@@ -140,7 +201,7 @@ func _query(at: Vector2, radius: float) -> Array[Harvestable]:
 
 
 func save_state() -> Dictionary:
-	return {"broken": PackedVector2Array(_broken)}
+	return {"broken": PackedVector2Array(_broken), "regrow": regrowth.save_state()}
 
 
 ## Takes away everything that had been broken (on a freshly loaded map), leaving the stumps.
@@ -164,3 +225,4 @@ func load_state(state: Dictionary) -> void:
 		else:
 			standing.erase(key)
 		object_broken.emit(at, thing.falls)
+	regrowth.load_state(state.get("regrow", []))

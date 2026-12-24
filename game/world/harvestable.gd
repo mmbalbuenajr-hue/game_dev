@@ -63,6 +63,11 @@ const BREAK_SOUND := {&"wood": &"wood_break", &"stone": &"rock_break", &"twig": 
 ## stump stays (the stump prop, or the tree's own stub when it leaves none).
 @export var cut_height: float = 0.0
 
+## A falling tree hurts by its height (an oak about 25), within this many px of the trunk's line.
+const CRUSH_PER_PX := 0.24
+const CRUSH_MAX := 30.0
+const CRUSH_HALF := 11.0
+
 static var _streams: Dictionary = {}
 static var _dot: ImageTexture # a 1x1 white pixel: chips and shards are plain squares of it
 
@@ -97,9 +102,7 @@ func take_hit(used_tool: StringName, from: Vector2 = Vector2.INF) -> bool:
 		return false
 	var away := _away_from(from)
 	if not can_harvest_with(used_tool):
-		_shake(1.0)
-		if used_tool in [&"axe", &"pickaxe"] and tool != &"none":
-			_play(&"tool_clink")
+		_glance_off(used_tool, away)
 		return false
 	hits -= 1
 	hit_taken.emit(hits)
@@ -110,6 +113,24 @@ func take_hit(used_tool: StringName, from: Vector2 = Vector2.INF) -> bool:
 		return false
 	_break(away)
 	return true
+
+
+## Something hard (a trunk, a rock, a camp piece): what can't cut it bounces off.
+func is_hard() -> bool:
+	return has_node(^"Body")
+
+
+## The wrong tool or a blade on it: it only shakes; something hard rings and sheds a few sparks or splinters.
+func _glance_off(used_tool: StringName, away: float) -> void:
+	if not is_hard() or used_tool == &"hand":
+		_shake(1.0)
+		return
+	_shake(1.5)
+	var stone := fx == &"stone"
+	_play(&"tool_clink" if stone or used_tool in [&"axe", &"pickaxe"] else &"trunk_knock")
+	_particles(Vector2(-away * 5.0, -clampf(height * 0.2, 5.0, 11.0)), Vector2(1, 2), null,
+		[Color("fde08a"), Color("e8792a")] if stone else FX_COLORS[&"wood"], 6 if stone else 4, 0.35,
+		Vector2(-away, -0.8).normalized(), 45.0, Vector2(45, 95), Vector2(0, 180), 1.0, 1.0 if stone else 2.0)
 
 
 ## Rolls the drops: item id -> count (zero counts left out).
@@ -219,6 +240,7 @@ func _land(away: float, drops: Dictionary) -> void:
 	_shake_camera(2.5)
 	var start := sprite.position.x # where the cut end came to rest
 	var length := (height - cut_height) * 0.9
+	_crush(start, away, length)
 	var mid := Vector2(start + away * length * 0.5, -3.0)
 	_particles(mid, Vector2(length * 0.5, 3.0), DUST_TEXTURE, [Color(0.55, 0.46, 0.33, 0.8)], 14, 0.9,
 		Vector2(0, -1), 90.0, Vector2(4, 16), Vector2(0, -2), 1.0, 2.0)
@@ -235,6 +257,24 @@ func _land(away: float, drops: Dictionary) -> void:
 		var along := (float(i) + 0.5) / float(maxi(total, 1))
 		return Vector2(start + away * lerpf(length * 0.15, length * 0.95, along) + randf_range(-2.0, 2.0),
 			randf_range(-5.0, 5.0)))
+
+
+## The trunk comes down on whoever stands under it: him (dashing clear saves him) and monsters.
+func _crush(start: float, away: float, length: float) -> void:
+	var harm := clampf(height * CRUSH_PER_PX, 8.0, CRUSH_MAX)
+	var from := global_position
+	var under := func(at: Vector2) -> bool:
+		var along := (at.x - from.x - start) * away
+		return along > 6.0 and along < length and absf(at.y - from.y + 2.0) < CRUSH_HALF
+	var him := get_tree().get_first_node_in_group(&"player") as Player
+	if him and not him.in_boat() and under.call(him.global_position): # (co-op: the tree falls on each PC)
+		him.take_hit(harm, Vector2(him.global_position.x, from.y - 8.0))
+	if Coop.guest():
+		return
+	for node in get_tree().get_nodes_in_group(&"monster"):
+		var m := node as Monster
+		if m and under.call(m.global_position):
+			m.take_hit(harm, from)
 
 
 ## Bursts apart where it stands: a spray of chips / shards / leaves, a squash, gone.
@@ -389,7 +429,7 @@ func _shake_camera(pixels: float) -> void:
 ## +1 to fall / fly right (the player is on the left), -1 for left.
 func _away_from(from: Vector2) -> float:
 	if from == Vector2.INF or absf(global_position.x - from.x) < 1.0:
-		return 1.0 if randf() < 0.5 else -1.0
+		return 1.0 if absi(hash(global_position.round())) % 2 == 0 else -1.0 # (the same way on every PC)
 	return signf(global_position.x - from.x)
 
 

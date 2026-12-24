@@ -45,8 +45,8 @@ extends Resource
 @export var block_stamina_per_damage: float = 0.0
 ## Poise damage the attacker takes when its hit is blocked (the shield turns the blow).
 @export var block_poise_damage: float = 6.0
-## Seconds he is staggered when his shield breaks.
-@export var guard_break_time: float = 0.8
+## Seconds he is down on one knee, open to everything, when his shield breaks.
+@export var guard_break_time: float = 1.4
 ## Move speed while blocking (x the normal speed; 0 = rooted, he only turns to the aim).
 @export var block_move_scale: float = 0.3
 

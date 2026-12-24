@@ -954,7 +954,39 @@ def ironwood_rod() -> Image.Image:
 
 
 
+NUT_MAP = [
+    "................",
+    "................",
+    ".........oo.....",
+    "........owo.....",
+    "....ooooodoo....",
+    "...oddwdwdwdo...",
+    "..odwdwdwdwddo..",
+    "..odddwdwdwddo..",
+    "..oooooooooooo..",
+    "...oLMMMMMMDo...",
+    "...oLMMMMMMDo...",
+    "...oLMMMMMDDo...",
+    "....oMMMMDDo....",
+    ".....oMMDDo.....",
+    "......oDDo......",
+    ".......oo.......",
+]
+
+
+def nuts() -> Image.Image:
+    """An acorn: a scaly cap over a smooth brown nut."""
+    pal = {"o": OUTLINE, "w": c("876e3f"), "d": c("614030"), "L": c("c38b80"), "M": c("a07368"), "D": c("824b39")}
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(NUT_MAP):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img.putpixel((x, y), pal[ch])
+    return img
+
+
 ICONS = {
+    "nuts": nuts,
     "torch": torch, "torch_held": torch_held,
     "axe": axe, "pickaxe": pickaxe, "hoe": hoe, "shovel": shovel, "wooden_club": club, "wooden_buckler": buckler,
     "peasant_hood": hood, "linen_tunic": tunic, "patched_trousers": trousers, "logs": logs, "charcoal": charcoal, "stones": stones, "sticks": sticks, "mushrooms": mushrooms,

@@ -11,6 +11,9 @@ const NIGHT_ENERGY := 1.05
 var _light: PointLight2D
 var _flame: CPUParticles2D
 var _t: float = 0.0
+## How much of it is left to burn (0..1): the last fifth gutters.
+var left: float = 1.0
+var _radius: float = 92.0
 var _clock: Node # GameClock (looked up at runtime: tests compile this before autoloads exist)
 
 
@@ -33,6 +36,7 @@ func _build(item: ItemData) -> void:
 	g.set_color(1, Color(1, 1, 1, 0))
 	g.add_point(0.45, Color(1, 1, 1, 0.45))
 	glow.gradient = g
+	_radius = item.light_radius
 	_light = PointLight2D.new()
 	_light.name = "Light"
 	_light.texture = glow
@@ -65,13 +69,28 @@ func _build(item: ItemData) -> void:
 
 func _ready() -> void:
 	_clock = get_node_or_null(^"/root/GameClock")
+	add_to_group(&"night_light")
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	var flicker := 1.0 + 0.1 * sin(_t * 11.0) + 0.06 * sin(_t * 27.0 + 1.3) + 0.05 * sin(_t * 5.3)
 	var dark: float = _clock.darkness() if _clock else 0.0
-	_light.energy = lerpf(DAY_ENERGY, NIGHT_ENERGY, dark) * flicker
+	var low := burn_low()
+	if low < 1.0:
+		flicker *= 0.86 + 0.14 * signf(sin(_t * 19.0) + sin(_t * 7.3))
+	_light.energy = lerpf(DAY_ENERGY, NIGHT_ENERGY, dark) * flicker * low
+	_flame.scale_amount_max = 1.0 + low
+
+
+## 1 while it burns well, falling to 0.55 over its last fifth.
+func burn_low() -> float:
+	return lerpf(0.55, 1.0, clampf(left / 0.2, 0.0, 1.0))
+
+
+## What it clears of the night (NightVision).
+func night_light() -> Vector2:
+	return Vector2(_radius * 2.5 * burn_low(), 1.0)
 
 
 func light() -> PointLight2D:

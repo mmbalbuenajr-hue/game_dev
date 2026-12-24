@@ -93,6 +93,9 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var light_color: Color = Color(1.0, 0.72, 0.42)
 ## Pixel of held_texture where the flame sits.
 @export var light_point: Vector2 = Vector2.ZERO
+## Game seconds one burns for while it is in hand (rain burns it Player.rain_torch_drain times as fast);
+## 0 = for ever.
+@export var light_seconds: float = 0.0
 
 
 func stat(stat_name: StringName) -> int:

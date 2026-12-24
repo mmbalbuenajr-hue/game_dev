@@ -357,6 +357,12 @@ func _draw() -> void:
 				or _explored[cell.y * _map_size.x + cell.x] < 0.5:
 			continue
 		draw_map_icon(self, String(node.get_meta(&"map_icon", "")), to_view(world).round())
+	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
+	if treasure:
+		for m in treasure.marks:
+			var x := to_view(m["at"]).round()
+			if x.distance_to(VIEW / 2.0) < 46.0:
+				draw_treasure_x(self, x)
 	if Coop.active():
 		for who: Array in Coop.me.others(): # the others: on the map, or an arrow at its edge toward them
 			var knight := (who[3] as RemotePlayer).knight
@@ -402,6 +408,17 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 
 
 ## The player's arrow at `at`, pointing along `dir`.
+## The X of a buried chest.
+static func draw_treasure_x(ci: CanvasItem, at: Vector2) -> void:
+	for pass_no in 2:
+		for i in range(-2, 3):
+			for s: int in [1, -1]:
+				if pass_no == 0:
+					ci.draw_rect(Rect2(at + Vector2(i - 1, i * s - 1), Vector2(3, 3)), Color("141210"))
+				else:
+					ci.draw_rect(Rect2(at + Vector2(i, i * s), Vector2.ONE), Color("e0604a"))
+
+
 static func draw_player_arrow(ci: CanvasItem, at: Vector2, dir: Vector2, color: Color = ARROW) -> void:
 	var side := Vector2(-dir.y, dir.x)
 	var tip := at + dir * 5.0

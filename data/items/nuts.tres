@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/nuts.png" id="1_yfiw2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_vhs5q"]
+
+[resource]
+script = ExtResource("2_vhs5q")
+id = &"nuts"
+display_name = "Forest Nuts"
+description = "A squirrel's own store, dropped in a hurry."
+icon = ExtResource("1_yfiw2")
+kind = 4
+max_stack = 99

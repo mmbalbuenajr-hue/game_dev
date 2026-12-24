@@ -17,6 +17,10 @@ const VIEW_HALF := Vector2(330, 190) # just past half the 640x360 view
 @export var interval: float = 0.8
 @export var reach: float = 420.0
 @export var rng_seed: int = 0
+## Walking through tall grass scares up something hidden in it every so many pixels (random between).
+@export var flush_every: Vector2 = Vector2(200.0, 480.0)
+## Chance (each top-up) that a crow comes down to a worm, or to mud with worms in it, near him.
+@export var crow_visit_chance: float = 0.09
 
 var _entities: Node2D
 var _night_layer: Node
@@ -26,6 +30,9 @@ var _pond_life: Node # fish and ripples: over the water, under the lily pads
 var _player: Node2D
 var _index := {} # habitat -> {Vector2i bucket: Array[Node2D]}
 var _wait: float = 0.0
+var _flush_left: float = 260.0
+var _last_at := Vector2.INF
+var _grass: TallGrass
 var _rng := RandomNumberGenerator.new()
 
 
@@ -63,6 +70,7 @@ func _index_props(node: Node) -> void:
 
 
 func _process(delta: float) -> void:
+	_wade()
 	_wait -= delta
 	if _wait > 0.0 or _player == null or _entities == null:
 		return
@@ -70,8 +78,82 @@ func _process(delta: float) -> void:
 	top_up()
 
 
+## A world object put there later (a regrown tree): critters live by it too.
+func add_prop(node: Node2D) -> void:
+	if node.has_meta(&"habitat"):
+		var buckets: Dictionary = _index.get_or_add(StringName(node.get_meta(&"habitat")), {})
+		(buckets.get_or_add(Vector2i((node.global_position / BUCKET).floor()), []) as Array).append(node)
+
+
+## How far he has waded through tall grass; now and then something bolts out of it.
+func _wade() -> void:
+	if _player == null or not is_instance_valid(_player):
+		return
+	var at := _player.global_position
+	if _last_at.distance_to(at) < 40.0:
+		if _grass == null or not is_instance_valid(_grass):
+			_grass = get_tree().get_first_node_in_group(&"tall_grass") as TallGrass
+		if _grass and _grass.is_grass(at):
+			_flush_left -= _last_at.distance_to(at)
+			if _flush_left <= 0.0:
+				_flush_left = _rng.randf_range(flush_every.x, flush_every.y)
+				flush(at, (at - _last_at).normalized())
+	_last_at = at
+
+
+## Small animals burst out of the grass just ahead of him and scatter: rabbits, a crow, a squirrel, a frog
+## near water, or a cloud of butterflies by day. Returns how many.
+func flush(at: Vector2, ahead: Vector2) -> int:
+	var night := Critter.phase_now(self) == &"night"
+	var pool := {&"rabbit": 5.0, &"squirrel": 2.0} if night else {&"rabbit": 5.0, &"crow": 2.0, &"squirrel": 1.5, &"butterfly": 2.0}
+	if refuge(&"water", at, 160.0, at) != Vector2.INF:
+		pool[&"frog"] = 3.0
+	var kind: StringName = pool.keys()[_rng.rand_weighted(PackedFloat32Array(pool.values()))]
+	var data: CritterData = null
+	for s in species:
+		if s and s.kind == kind:
+			data = s
+			break
+	if data == null:
+		return 0
+	var n := _rng.randi_range(3, 5) if kind == &"butterfly" else (1 if _rng.randf() < 0.7 else 2)
+	for i in n:
+		var from := at + ahead.rotated(_rng.randf_range(-0.9, 0.9)) * _rng.randf_range(16.0, 28.0)
+		var c := spawn(data, from)
+		c.burst_out(at)
+	return n
+
+
+## A crow flies in to a worm (or to mud with worms to dig for) near him: watch where they land.
+func _crow_visit() -> void:
+	var crow: CritterData = null
+	for s in species:
+		if s and s.kind == &"crow":
+			crow = s
+	if crow == null or not is_out(crow) or _rng.randf() > crow_visit_chance:
+		return
+	var spot := Vector2.INF
+	for node in get_tree().get_nodes_in_group(&"critter"):
+		var c := node as Critter
+		if c.data.kind == &"worm" and c.state != Critter.State.LEAVE \
+				and c.global_position.distance_to(_player.global_position) > crow.flee_radius + 15.0:
+			spot = c.global_position
+	var puddles := get_tree().get_first_node_in_group(&"puddles")
+	if spot == Vector2.INF and puddles:
+		var mud: Vector2 = puddles.call(&"mud_near", _player.global_position + Vector2.RIGHT.rotated(_rng.randf() * TAU) * 130.0, 110.0)
+		if mud != Vector2.INF and mud.distance_to(_player.global_position) > crow.flee_radius + 15.0:
+			spot = mud
+	if spot == Vector2.INF:
+		return
+	for node in get_tree().get_nodes_in_group(&"critter"):
+		if (node as Critter).data == crow and (node as Critter).global_position.distance_to(spot) < 40.0:
+			return
+	spawn(crow, spot).fly_in(spot)
+
+
 ## Brings every species back up to its number round the player (if it is out now).
 func top_up() -> void:
+	_crow_visit()
 	var counts := {}
 	for node: Node in get_tree().get_nodes_in_group(&"critter"):
 		var c := node as Critter

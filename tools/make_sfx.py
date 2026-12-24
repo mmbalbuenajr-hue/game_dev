@@ -664,6 +664,16 @@ def reel_miss(seed: int) -> np.ndarray:
     return finish(grind + thump * 0.7 + splash, 0.5)
 
 
+def pant(seed: int) -> np.ndarray:
+    """One tired breath: a short breathy push out, a softer pull in after it."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.5)
+    n = rng.normal(0, 1, t.size)
+    out = band(n, 500, 1900) * np.exp(-((t - 0.09) / 0.055) ** 2)
+    back = band(n, 1100, 3200) * np.exp(-((t - 0.33) / 0.06) ** 2) * 0.35
+    return finish(out + back, 0.4)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -706,6 +716,7 @@ SETS = {
     "shield_block": (shield_block, 3),
     "shield_break": (shield_break, 2),
     "shield_ready": (shield_ready, 1),
+    "pant": (pant, 3),
 }
 
 

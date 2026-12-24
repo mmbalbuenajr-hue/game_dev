@@ -44,6 +44,7 @@ func _ready() -> void:
 	add_to_group(&"charcoal_kiln")
 	add_to_group(&"item_use_handler")
 	add_to_group(&"clickable")
+	add_to_group(&"night_light")
 	add_to_group(&"map_icon")
 	set_meta(&"map_icon", "kiln")
 	_hint = WorldHint.attach(self, _draw_hint) # its own layer: not darkened at night
@@ -60,6 +61,11 @@ func charcoal_item() -> ItemData:
 	if _charcoal_item == null:
 		_charcoal_item = load(charcoal_item_path) as ItemData
 	return _charcoal_item
+
+
+## What its mouth clears of the night (NightVision).
+func night_light() -> Vector2:
+	return Vector2(80.0, 0.9) if is_burning() else Vector2.ZERO
 
 
 func is_burning() -> bool:
