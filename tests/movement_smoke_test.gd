@@ -2679,6 +2679,8 @@ func _critter_checks() -> void:
 	_check(spawner != null, "a critter spawner in the world")
 	if spawner == null:
 		return
+	var visits := spawner.crow_visit_chance
+	spawner.crow_visit_chance = 0.0 # crows that come down to a worm may land in view
 	var ids: Array[StringName] = []
 	for d in spawner.species:
 		ids.append(d.id)
@@ -2704,6 +2706,7 @@ func _critter_checks() -> void:
 		if c.data.kind in [&"squirrel", &"crow", &"rabbit"] and view.has_point(c.home):
 			outside = false
 	_check(outside, "ground critters appear just outside the view, not in front of him")
+	spawner.crow_visit_chance = visits
 	for n in get_nodes_in_group(&"critter"):
 		n.free()
 	# a crow flock takes off when he comes close
