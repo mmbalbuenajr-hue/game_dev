@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_6jlge"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_cpp64"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="3_q58qw"]
+[ext_resource type="Resource" path="res://data/items/home_antlers.tres" id="4_n4vpq"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_l5a46"]
+
+[resource]
+script = ExtResource("5_l5a46")
+id = &"home_antlers"
+result = ExtResource("4_n4vpq")
+ingredients = Array[ExtResource("1_6jlge")]([ExtResource("2_cpp64"), ExtResource("3_q58qw")])
+amounts = PackedInt32Array(1, 1)
+category = "On the wall"

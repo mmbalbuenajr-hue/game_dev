@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_8txps"]
+
+[resource]
+script = ExtResource("1_8txps")
+id = &"nightstand"
+pics = PackedStringArray("nightstand")
+light = 40.0
+light_at = Vector2(0, -23)

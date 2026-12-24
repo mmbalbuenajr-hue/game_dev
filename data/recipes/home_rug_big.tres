@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_mr6ll"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="2_plxg5"]
+[ext_resource type="Resource" path="res://data/items/home_rug_big.tres" id="3_n7wmy"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_it6p7"]
+
+[resource]
+script = ExtResource("4_it6p7")
+id = &"home_rug_big"
+result = ExtResource("3_n7wmy")
+ingredients = Array[ExtResource("1_mr6ll")]([ExtResource("2_plxg5")])
+amounts = PackedInt32Array(12)
+category = "Furniture"

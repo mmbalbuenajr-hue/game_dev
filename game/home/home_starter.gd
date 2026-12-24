@@ -1,0 +1,68 @@
+class_name HomeStarter
+extends RefCounted
+## The town's house as it stands on the first day, and what lies about in the yard. All ordinary pieces: he can
+## take any of it down, move it, and craft more. Tiles; the same ground as TOWN_HOUSE in the build script.
+
+const HOUSE := Rect2i(145, 91, 18, 13) ## its walls included
+const DOORS: Array[Vector2i] = [Vector2i(153, 103), Vector2i(154, 103)]
+const WINDOWS: Array[Vector2i] = [Vector2i(157, 91), Vector2i(148, 103), Vector2i(159, 103)]
+const KITCHEN := Rect2i(146, 94, 4, 9) ## flagstones
+## [what, tile (north-west), turn]
+const INSIDE: Array = [
+	["rug_big", Vector2i(151, 97), 0], ["bear_rug", Vector2i(152, 93), 0], ["rug_small", Vector2i(157, 95), 0],
+	["bookshelf", Vector2i(146, 92), 0], ["dresser", Vector2i(149, 92), 0], ["hearth", Vector2i(152, 92), 0],
+	["nightstand", Vector2i(157, 92), 0], ["double_bed", Vector2i(158, 92), 0], ["wall_torch", Vector2i(156, 91), 0],
+	["counter", Vector2i(146, 95), 0], ["churn", Vector2i(146, 97), 0], ["barrel", Vector2i(146, 98), 0],
+	["crate", Vector2i(146, 100), 0], ["crate", Vector2i(147, 100), 1], ["barrel", Vector2i(146, 101), 0],
+	["grain_sacks", Vector2i(146, 102), 0], ["veg_crate", Vector2i(148, 102), 0], ["broom", Vector2i(150, 94), 0],
+	["table", Vector2i(152, 98), 0], ["chair", Vector2i(153, 97), 0], ["chair", Vector2i(154, 97), 0],
+	["chair", Vector2i(153, 100), 2], ["chair", Vector2i(154, 100), 2], ["chair", Vector2i(151, 99), 1], ["chair", Vector2i(156, 99), 3],
+	["candle_stand", Vector2i(149, 98), 0],
+	["potted_herb", Vector2i(161, 92), 0], ["candle_stand", Vector2i(161, 95), 0], ["chest", Vector2i(160, 97), 0], ["chest", Vector2i(160, 99), 0],
+	["chest", Vector2i(160, 101), 0], ["keg", Vector2i(150, 102), 0],
+	["wall_torch", Vector2i(152, 103), 1], ["wall_torch", Vector2i(155, 103), 0], ["banner", Vector2i(150, 103), 0], ["banner", Vector2i(156, 103), 0],
+]
+const YARD: Array = [
+	["log_stack", Vector2i(164, 93), 0], ["crate", Vector2i(166, 93), 1], ["crate", Vector2i(167, 93), 0], ["barrel", Vector2i(168, 93), 0],
+	["crate", Vector2i(167, 94), 1], ["barrel", Vector2i(168, 94), 0], ["anvil", Vector2i(163, 109), 0], ["weapon_rack", Vector2i(158, 117), 0],
+	["sword_barrel", Vector2i(160, 117), 0], ["wash_tub", Vector2i(144, 106), 0], ["bucket", Vector2i(143, 105), 0], ["bench", Vector2i(151, 113), 0],
+	["wall_torch", Vector2i(143, 87), 0], ["wall_torch", Vector2i(164, 87), 1], ["wall_torch", Vector2i(147, 121), 0], ["wall_torch", Vector2i(160, 121), 1],
+]
+const STOCK := 999 ## of every piece, in the three chests (for testing)
+const MATERIALS := {"logs": 99, "sticks": 99, "stones": 99, "plant_fiber": 99, "marshwort": 10}
+
+
+static func furnish(home: Home) -> void:
+	for y in range(HOUSE.position.y, HOUSE.end.y):
+		for x in range(HOUSE.position.x, HOUSE.end.x):
+			var t := Vector2i(x, y)
+			home.put(&"stone_floor" if KITCHEN.has_point(t) else &"plank_floor", t)
+			if x == HOUSE.position.x or x == HOUSE.end.x - 1 or y == HOUSE.position.y or y == HOUSE.end.y - 1:
+				home.put(&"door" if t in DOORS else &"window" if t in WINDOWS else &"wall", t)
+	var stock := _stock()
+	var materials := false
+	for row: Array in INSIDE + YARD:
+		var contents: Array = []
+		if row[0] == "chest":
+			contents = stock.slice(0, 20)
+			stock = stock.slice(20)
+		elif row[0] == "crate" and not materials:
+			materials = true
+			for id: String in MATERIALS:
+				contents.append(["res://data/items/%s.tres" % id, MATERIALS[id], 0, 0.0])
+		home.put(StringName(row[0]), row[1], row[2], contents)
+
+
+## Every piece there is, in the order of the workbench's tabs, as storage slots.
+static func _stock() -> Array:
+	var by_tab := {}
+	for file in ResourceLoader.list_directory("res://data/recipes/"):
+		if file.begins_with("home_"):
+			var r := load("res://data/recipes/" + file) as Recipe
+			if not by_tab.has(r.category):
+				by_tab[r.category] = []
+			(by_tab[r.category] as Array).append([r.result.resource_path, STOCK, 0, 0.0])
+	var out: Array = []
+	for tab: String in ["House", "Furniture", "Kitchen", "Storage", "Fire and light", "On the wall", "Hall and yard"]:
+		out.append_array(by_tab.get(tab, []))
+	return out

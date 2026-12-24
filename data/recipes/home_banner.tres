@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_yb6cr"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="2_fwnnn"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_gkdwq"]
+[ext_resource type="Resource" path="res://data/items/home_banner.tres" id="4_1a8p7"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_4qypx"]
+
+[resource]
+script = ExtResource("5_4qypx")
+id = &"home_banner"
+result = ExtResource("4_1a8p7")
+ingredients = Array[ExtResource("1_yb6cr")]([ExtResource("2_fwnnn"), ExtResource("3_gkdwq")])
+amounts = PackedInt32Array(5, 1)
+category = "On the wall"

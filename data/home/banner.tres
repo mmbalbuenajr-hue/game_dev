@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_bnvxp"]
+
+[resource]
+script = ExtResource("1_bnvxp")
+id = &"banner"
+layer = 4
+size = Vector2i(2, 1)
+pics = PackedStringArray("banner")
+solid = false

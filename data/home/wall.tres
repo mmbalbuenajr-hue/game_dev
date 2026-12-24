@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_d3un0"]
+
+[resource]
+script = ExtResource("1_d3un0")
+id = &"wall"
+layer = 2
+pics = PackedStringArray("wall_face_0")
+wall = &"wall"

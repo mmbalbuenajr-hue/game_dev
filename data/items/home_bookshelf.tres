@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/bookshelf.tres" id="1_wby7y"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_bookshelf.png" id="2_x3hb7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_v1q8q"]
+
+[resource]
+script = ExtResource("3_v1q8q")
+id = &"home_bookshelf"
+display_name = "Shelf of Books"
+description = "Books, scrolls and jars. Holds 10 things."
+icon = ExtResource("2_x3hb7")
+max_stack = 999
+furnishing = ExtResource("1_wby7y")

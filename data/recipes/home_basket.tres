@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ffxt0"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="2_fvrdj"]
+[ext_resource type="Resource" path="res://data/items/home_basket.tres" id="3_e2415"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_vnf2l"]
+
+[resource]
+script = ExtResource("4_vnf2l")
+id = &"home_basket"
+result = ExtResource("3_e2415")
+ingredients = Array[ExtResource("1_ffxt0")]([ExtResource("2_fvrdj")])
+amounts = PackedInt32Array(3)
+category = "Kitchen"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/window.tres" id="1_l2vwf"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_window.png" id="2_t35h2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_4oo2l"]
+
+[resource]
+script = ExtResource("3_4oo2l")
+id = &"home_window"
+display_name = "Shuttered Window"
+description = "Horn panes in an iron lattice."
+icon = ExtResource("2_t35h2")
+max_stack = 999
+furnishing = ExtResource("1_l2vwf")

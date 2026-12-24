@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_031jx"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_k5eh5"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_n1lxm"]
+[ext_resource type="Resource" path="res://data/items/home_dresser.tres" id="4_y5oy1"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_o3hts"]
+
+[resource]
+script = ExtResource("5_o3hts")
+id = &"home_dresser"
+result = ExtResource("4_y5oy1")
+ingredients = Array[ExtResource("1_031jx")]([ExtResource("2_k5eh5"), ExtResource("3_n1lxm")])
+amounts = PackedInt32Array(5, 1)
+category = "Storage"

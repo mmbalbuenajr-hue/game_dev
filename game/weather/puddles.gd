@@ -547,12 +547,23 @@ func _room_for(at: Vector2, size: Vector2i) -> bool:
 			var p := at + o
 			if _grass and bool(_grass.call(&"is_grass", p)):
 				return false
+			if _is_built_on(p):
+				return false
 			var query := PhysicsPointQueryParameters2D.new()
 			query.position = p
 			query.collision_mask = 1 # world
 			if not space.intersect_point(query, 1).is_empty():
 				return false
 	return true
+
+
+func _is_built_on(p: Vector2) -> bool:
+	var tile := Vector2i((p / 16.0).floor())
+	for g: StringName in [&"fort", &"home"]:
+		var builder := get_tree().get_first_node_in_group(g)
+		if builder and bool(builder.call(&"is_taken", tile)):
+			return true
+	return false
 
 
 func _sites_in(rect: Rect2) -> Array[int]:

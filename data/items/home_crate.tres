@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/crate.tres" id="1_n682i"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_crate.png" id="2_237pw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_87ci6"]
+
+[resource]
+script = ExtResource("3_87ci6")
+id = &"home_crate"
+display_name = "Storage Crate"
+description = "Holds 10 things."
+icon = ExtResource("2_237pw")
+max_stack = 999
+furnishing = ExtResource("1_n682i")

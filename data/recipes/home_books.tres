@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_kc2rf"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_whu25"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_l4est"]
+[ext_resource type="Resource" path="res://data/items/home_books.tres" id="4_3pi0c"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_15m6k"]
+
+[resource]
+script = ExtResource("5_15m6k")
+id = &"home_books"
+result = ExtResource("4_3pi0c")
+ingredients = Array[ExtResource("1_kc2rf")]([ExtResource("2_whu25"), ExtResource("3_l4est")])
+amounts = PackedInt32Array(1, 1)
+category = "Fire and light"

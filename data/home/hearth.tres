@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_cmgtf"]
+
+[resource]
+script = ExtResource("1_cmgtf")
+id = &"hearth"
+size = Vector2i(4, 1)
+pics = PackedStringArray("hearth")
+light = 120.0
+light_at = Vector2(0, -17)
+fire = true
+rest = true

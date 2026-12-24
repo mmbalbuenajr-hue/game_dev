@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_rwl0h"]
+
+[resource]
+script = ExtResource("1_rwl0h")
+id = &"round_table"
+size = Vector2i(2, 1)
+pics = PackedStringArray("round_table", "round_table:flip")
+light = 34.0
+light_at = Vector2(4, -22)

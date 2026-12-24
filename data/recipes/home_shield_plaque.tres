@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_42spe"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_npjrr"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_5yu6k"]
+[ext_resource type="Resource" path="res://data/items/home_shield_plaque.tres" id="4_n0jlc"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_iivw1"]
+
+[resource]
+script = ExtResource("5_iivw1")
+id = &"home_shield_plaque"
+result = ExtResource("4_n0jlc")
+ingredients = Array[ExtResource("1_42spe")]([ExtResource("2_npjrr"), ExtResource("3_5yu6k")])
+amounts = PackedInt32Array(1, 4)
+category = "On the wall"

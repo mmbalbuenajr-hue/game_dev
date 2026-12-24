@@ -118,6 +118,12 @@ func _draw() -> void:
 			if _minimap.is_explored(cell):
 				draw_rect(Rect2(to_map(Vector2(cell * Minimap.TILE)).floor(), Vector2(2, 2)),
 					PLOT_WET if farm.is_watered(cell) else PLOT)
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	if home:
+		var rooms := home.map_tiles()
+		for tile: Vector2i in rooms:
+			if _minimap.is_explored(tile):
+				draw_rect(Rect2(to_map(Vector2(tile * Minimap.TILE)).floor(), Vector2(2, 2)), rooms[tile])
 	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 	if fort:
 		for tile: Vector2i in fort.map_tiles():

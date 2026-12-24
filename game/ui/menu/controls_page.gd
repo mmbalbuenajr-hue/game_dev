@@ -20,6 +20,7 @@ const LIST: Array = [
 	[[&"attack"], "Use item", "Chop, dig, plant, water, cast or build."],
 	[[&"interact"], "Interact", "Pick up, harvest, open gates and stations, board."],
 	[[&"hotbar_1", &"hotbar_10"], "Pick a slot", "Choose from the bottom bar, or scroll."],
+	[[&"attack_heavy"], "Turn a piece", "While placing furniture: turn it."],
 	[[&"attack_heavy"], "Equip", "On an item in the bar or bag: put it on."],
 	"SCREENS",
 	[[&"inventory"], "Inventory", "Gear, bag and things made by hand. Drag to move."],

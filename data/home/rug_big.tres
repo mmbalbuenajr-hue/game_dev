@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_lx10s"]
+
+[resource]
+script = ExtResource("1_lx10s")
+id = &"rug_big"
+layer = 1
+size = Vector2i(6, 4)
+pics = PackedStringArray("rug_big")
+solid = false

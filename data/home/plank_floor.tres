@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_om4r3"]
+
+[resource]
+script = ExtResource("1_om4r3")
+id = &"plank_floor"
+layer = 0
+pics = PackedStringArray("floor_plank")
+solid = false

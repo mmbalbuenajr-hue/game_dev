@@ -288,6 +288,9 @@ func _over_water(centre: Vector2) -> Vector2:
 
 ## True if nothing solid (trees, rocks, the camp) is on that spot.
 func is_free(at: Vector2) -> bool:
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	if home and home.is_taken(Home.tile_at(at)):
+		return false
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
 	query.collision_mask = 1 # world

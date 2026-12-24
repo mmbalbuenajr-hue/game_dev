@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/sword_barrel.tres" id="1_mh00g"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_sword_barrel.png" id="2_8db28"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ui2t4"]
+
+[resource]
+script = ExtResource("3_ui2t4")
+id = &"home_sword_barrel"
+display_name = "Barrel of Blades"
+description = "Mind your fingers."
+icon = ExtResource("2_8db28")
+max_stack = 999
+furnishing = ExtResource("1_mh00g")

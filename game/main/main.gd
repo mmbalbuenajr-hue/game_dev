@@ -1,6 +1,6 @@
 extends Node2D
 ## Entry scene: the map, the HUD and the music. Adds the book of monsters, buried treasure,
-## gravestones, the dark of night, the fort and the save system.
+## gravestones, the dark of night, the fort, the house and the save system.
 
 
 func _ready() -> void:
@@ -21,6 +21,7 @@ func _ready() -> void:
 	map.add_child(night)
 	(map.get_node(^"NightFX") as CanvasLayer).layer = NightVision.LAYER + 1 # fireflies shine over the dark
 	add_child(Fort.new())
+	add_child(Home.new())
 	var saves := SaveGame.new()
 	saves.name = "SaveGame"
 	add_child(saves)

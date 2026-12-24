@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_qlg5h"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_lftrj"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_ijhef"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="4_rp0jj"]
+[ext_resource type="Resource" path="res://data/items/home_spinning_wheel.tres" id="5_r0rm5"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_g0y1c"]
+
+[resource]
+script = ExtResource("6_g0y1c")
+id = &"home_spinning_wheel"
+result = ExtResource("5_r0rm5")
+ingredients = Array[ExtResource("1_qlg5h")]([ExtResource("2_lftrj"), ExtResource("3_ijhef"), ExtResource("4_rp0jj")])
+amounts = PackedInt32Array(2, 4, 2)
+category = "Furniture"

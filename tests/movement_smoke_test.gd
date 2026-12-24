@@ -19,6 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	Home.starter = false
 	Fort.starter = false # open ground for the older checks; _fort_checks raises the camp's walls
 	main = (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
@@ -163,10 +164,10 @@ func _run() -> void:
 	var map := main.get_node("TestMap")
 	_check(map.has_node("Entities/Bonfire") and map.has_node("Entities/TentOld"), "camp has a bonfire and a tent")
 	var bonfire := map.get_node("Entities/Bonfire") as Node2D
-	_check(bonfire.global_position.distance_to(Vector2(150, 101) * 16) < 64.0, "bonfire is next to the start")
+	_check(bonfire.global_position.distance_to(Vector2(154, 113) * 16) < 64.0, "bonfire is next to the start")
 	var ground_rect := (map.get_node("Ground") as TileMapLayer).get_used_rect()
-	_check(ground_rect.size == Vector2i(304, 202) and Vector2i((bonfire.global_position / 16).floor()) == ground_rect.get_center(),
-		"the map is 304x202 with the camp at its centre (%s)" % str(ground_rect))
+	_check(ground_rect.size == Vector2i(304, 202) and bonfire.global_position.distance_to(Vector2(ground_rect.get_center()) * 16) < 200.0,
+		"the map is 304x202 with the town at its centre (%s)" % str(ground_rect))
 	var camp_rects: Array[Rect2] = []
 	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench", "CharcoalKiln"]:
 		var piece := map.get_node("Entities/" + camp_name) as Node2D
@@ -422,24 +423,24 @@ func _run() -> void:
 	# refill the bucket at the well.
 	var farm := main.get_node("TestMap/FarmLand") as FarmLand
 	var game_clock := root.get_node("GameClock")
-	player.global_position = Vector2(153 * 16 + 8, 104 * 16 + 10) # just north of the free part of the field
+	player.global_position = Vector2(143 * 16 + 8, 94 * 16 + 10) # just north of the free part of the field
 	await physics_frame
-	var plot := Vector2i(153, 105)
-	_check(not farm.can_till(Vector2i(156, 106)), "the well's tile can't be tilled")
-	_check(farm.is_withered(Vector2i(148, 105)) and farm.is_withered(Vector2i(151, 106)) and not farm.can_plant(Vector2i(148, 105)),
+	var plot := Vector2i(143, 95)
+	_check(not farm.can_till(Vector2i(141, 104)), "the well's tile can't be tilled")
+	_check(farm.is_withered(Vector2i(138, 95)) and farm.is_withered(Vector2i(141, 96)) and not farm.can_plant(Vector2i(138, 95)),
 		"the farm starts with withered plots that can't be planted yet")
-	_check(farm.till(Vector2i(148, 105)) and not farm.is_withered(Vector2i(148, 105)) and farm.can_plant(Vector2i(148, 105)),
+	_check(farm.till(Vector2i(138, 95)) and not farm.is_withered(Vector2i(138, 95)) and farm.can_plant(Vector2i(138, 95)),
 		"the hoe clears a withered plot, ready to plant")
-	_check(farm.interact(farm.cell_center(Vector2i(149, 105))) and farm.can_plant(Vector2i(149, 105)), "E pulls a withered plant")
+	_check(farm.interact(farm.cell_center(Vector2i(139, 95))) and farm.can_plant(Vector2i(139, 95)), "E pulls a withered plant")
 	var shovel := load("res://data/items/shovel.tres") as ItemData
 	var soil := farm.get_node("Soil") as TileMapLayer
-	var dug := Vector2i(152, 107)
+	var dug := Vector2i(142, 97)
 	_check(farm.till(dug) and soil.get_cell_source_id(dug) >= 0, "the hoe tills a tile to fill back in")
 	player.tool_used.emit(shovel, farm.cell_center(dug))
 	_check(not farm.plots.has(dug) and soil.get_cell_source_id(dug) == -1 and farm.can_till(dug),
 		"the shovel fills tilled soil back in (plain ground, can be tilled again)")
-	player.tool_used.emit(shovel, farm.cell_center(Vector2i(151, 106)))
-	_check(not farm.plots.has(Vector2i(151, 106)) and not farm.is_withered(Vector2i(151, 106)),
+	player.tool_used.emit(shovel, farm.cell_center(Vector2i(141, 96)))
+	_check(not farm.plots.has(Vector2i(141, 96)) and not farm.is_withered(Vector2i(141, 96)),
 		"the shovel digs up a withered plot with its dead plant")
 	inv.select(2) # hoe
 	var stamina_before := player.stamina
@@ -472,7 +473,7 @@ func _run() -> void:
 	_check(player.interact_ahead() and inv.count_of(carrot) == 1 and farm.is_tilled(plot) and farm.crop_at(plot) == null,
 		"E harvests the grown carrot into the inventory; the soil stays tilled")
 	inv.set_water(4, 0)
-	player.global_position = Vector2(156 * 16 + 8, 107 * 16 + 12) # just south of the well
+	player.global_position = Vector2(141 * 16 + 8, 105 * 16 + 12) # just south of the well
 	await physics_frame
 	await create_timer(0.5).timeout
 	_check(player.use_held_item(player.global_position + Vector2(0, -60)) and inv.get_stack(4).water == 10,
@@ -1282,11 +1283,11 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
-	_check(craft_panel.categories() == ["Fort"] and craft_panel._tab_recipes().size() == 4,
-		"the armour recipes are switched off for now: only the fort's four pieces (%s)" % str(craft_panel.categories()))
+	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 8 and craft_panel._tab_recipes().size() == 4,
+		"the armour recipes are switched off for now: only the fort and the house (%s)" % str(craft_panel.categories()))
 	for r: Recipe in craft_panel.recipes:
 		r.enabled = true # the crafting itself still works: test it with the recipes switched on
-	_check(craft_panel.categories() == ["Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "three sets to craft (%s)" % str(craft_panel.categories()))
+	_check(craft_panel.categories().slice(0, 4) == ["Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "three sets to craft (%s)" % str(craft_panel.categories()))
 	var hood_recipe := craft_panel.selected_recipe()
 	var gel_had := player.inventory.count_of(gel)
 	_check(hood_recipe != null and hood_recipe.result.id == &"gel_hood" and craft_panel.craft_selected()
@@ -1306,7 +1307,7 @@ func _run() -> void:
 	_check(log_wall.structure == &"wall" and craft_panel.craft_selected() and player.inventory.count_of(log_wall) == 1,
 		"four logs and some fiber make a wall")
 	for r: Recipe in craft_panel.recipes:
-		r.enabled = r.category == "Fort"
+		r.enabled = not r.category in ["Slimeguard", "Wolfpelt", "Rootwarden"]
 	craft_panel.close()
 	_check(not paused and craft_panel.is_in_group(&"esc_closes"), "it closes (Esc too) and the game goes on")
 
@@ -1341,6 +1342,7 @@ func _run() -> void:
 	await _survival_checks()
 	await _pond_checks()
 	await _fort_checks()
+	await _home_checks()
 	await _save_checks()
 
 	if failures.is_empty():
@@ -2229,7 +2231,7 @@ func _mouse_drag(from: Vector2, to: Vector2) -> void:
 func _charcoal_checks() -> void:
 	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
 	var fire := get_first_node_in_group(&"campfire") as Campfire
-	_check(kiln != null and fire != null and kiln.global_position.distance_to(fire.global_position) < 112.0,
+	_check(kiln != null and fire != null and kiln.global_position.distance_to(fire.global_position) < 240.0,
 		"a charcoal kiln stands at the camp")
 	if kiln == null or fire == null:
 		return
@@ -2695,7 +2697,7 @@ func _critter_checks() -> void:
 		ids.append(d.id)
 	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly", &"fish", &"pond_firefly"],
 		"squirrels, crows, rabbits, earthworms, butterflies, fireflies, frogs, dragonflies and fish (%s)" % str(ids))
-	var spot := Vector2(140 * 16, 95 * 16) # the forest just north-west of the camp
+	var spot := Vector2(122 * 16, 96 * 16) # the forest just north-west of the camp
 	player.global_position = spot
 	player.reset_physics_interpolation()
 	player.snap_camera()
@@ -2914,7 +2916,7 @@ func _footprint_checks(weather: Node, puddles: Puddles) -> void:
 	_check(fp != null, "the footprint trail is in the world")
 	if fp == null:
 		return
-	var spot := Vector2(152 * 16 - 70, 101 * 16 + 20) # the camp's bare dirt
+	var spot := Vector2(154 * 16, 106 * 16) # the beaten earth before the house
 	player.global_position = spot
 	player.reset_physics_interpolation()
 	player.snap_camera()
@@ -3353,65 +3355,65 @@ func _fort_checks() -> void:
 	for c: Vector2i in fort.pieces:
 		gates += 1 if fort.kind_at(c) == &"gate" else 0
 		towers += 1 if fort.kind_at(c) == &"tower" else 0
-	_check(fort.pieces.size() == 48 and gates == 4 and towers == 8 and fort.stairs.size() == 4,
+	_check(fort.pieces.size() == 68 and gates == 3 and towers == 8 and fort.stairs.size() == 4,
 		"walls all round the camp: %d pieces, %d gates, %d towers, %d stairs" % [fort.pieces.size(), gates, towers, fort.stairs.size()])
-	var corner := Vector2i(71, 46)
+	var corner := Vector2i(68, 43)
 	_check(fort.is_joined(corner, Fort.Side.E) and fort.is_joined(corner, Fort.Side.S)
 		and not fort.is_joined(corner, Fort.Side.N) and not fort.is_joined(corner, Fort.Side.W), "a corner joins its two walls")
 	# The wall stops him on the ground.
-	player.global_position = Vector2(75 * 32 + 16, 47 * 32 + 30)
+	player.global_position = Vector2(75 * 32 + 16, 44 * 32 + 30)
 	await _hold([&"move_up"], 0.6)
-	_check(not player.on_boards and player.global_position.y > 47 * 32, "he can't walk into a wall (y %.0f)" % player.global_position.y)
+	_check(not player.on_boards and player.global_position.y > 44 * 32, "he can't walk into a wall (y %.0f)" % player.global_position.y)
 	# Up the stairs.
-	player.global_position = Vector2(73 * 32 + 16, 47 * 32 + 60)
+	player.global_position = Vector2(70 * 32 + 16, 44 * 32 + 60)
 	await _hold([&"move_up"], 0.55)
 	_check(player.on_boards and player.lift > 4.0 and player.lift < 34.0, "half way up the stairs (%.0f px)" % player.lift)
 	_check(is_equal_approx(player.sprite.position.y, -roundf(player.lift)), "and drawn that much higher")
 	await _hold([&"move_up"], 1.6)
-	_check(player.lift == Fort.HEIGHT and Fort.cell_at(player.global_position) == Vector2i(73, 46), "up on the wall")
-	_check(player.global_position.y > 46 * 32 + 6.0, "the stakes keep him from falling off outside")
+	_check(player.lift == Fort.HEIGHT and Fort.cell_at(player.global_position) == Vector2i(70, 43), "up on the wall")
+	_check(player.global_position.y > 43 * 32 + 6.0, "the stakes keep him from falling off outside")
 	var wolf_kind := load("res://data/monsters/wolf.tres") as MonsterData
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var wolf := spawner.spawn(wolf_kind, player.global_position + Vector2(0, -26))
 	var had := player.health
 	await create_timer(2.5).timeout
-	_check(player.health == had and wolf.global_position.y < 46 * 32 + 2, "a wolf below can't reach him, nor get in")
+	_check(player.health == had and wolf.global_position.y < 43 * 32 + 2, "a wolf below can't reach him, nor get in")
 	wolf.queue_free()
 	await _hold([&"move_left"], 1.6)
 	_check(player.on_boards and Fort.cell_at(player.global_position) == corner, "along the wall into the corner tower")
 	await _hold([&"move_down"], 1.2)
-	_check(player.on_boards and player.global_position.x < 72 * 32 and player.global_position.y > 47 * 32 + 16, "and on along the next wall, round the corner")
+	_check(player.on_boards and player.global_position.x < 69 * 32 and player.global_position.y > 44 * 32 + 16, "and on along the next wall, round the corner")
 	# Saved and loaded up there.
 	var kept := fort.save_state()
 	var me := player.save_state()
 	fort.load_state(kept)
 	player.load_state(me)
-	_check(fort.pieces.size() == 48 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
+	_check(fort.pieces.size() == 68 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
 	# Down again by the west stairs.
-	player.global_position = Vector2(71 * 32 + 16, 54 * 32 + 18)
+	player.global_position = Vector2(68 * 32 + 16, 58 * 32 + 18)
 	await _hold([&"move_right"], 1.6)
 	_check(not player.on_boards and player.lift == 0.0 and player.sprite.position.y == 0.0 and player.collision_mask != 0,
 		"down the side stairs onto the ground")
 	# The gate.
-	player.global_position = Vector2(77 * 32, 58 * 32 - 14)
+	player.global_position = Vector2(77 * 32, 60 * 32 - 14)
 	await _hold([&"move_down"], 1.0)
-	_check(player.global_position.y > 59 * 32, "out through the open gate")
-	player.global_position = Vector2(77 * 32, 59 * 32 + 14)
+	_check(player.global_position.y > 61 * 32, "out through the open gate")
+	player.global_position = Vector2(77 * 32, 61 * 32 + 14)
 	await _frames(2)
 	_check(fort.interact(player.front_point()), "F shuts it")
-	_check(not bool(fort.pieces[Vector2i(76, 58)]["open"]) and not bool(fort.pieces[Vector2i(77, 58)]["open"]), "both halves")
+	_check(not bool(fort.pieces[Vector2i(76, 60)]["open"]) and not bool(fort.pieces[Vector2i(77, 60)]["open"]), "both halves")
 	await _frames(3)
 	await _hold([&"move_up"], 0.8)
-	_check(player.global_position.y > 59 * 32, "and it keeps him out")
+	_check(player.global_position.y > 61 * 32, "and it keeps him out")
 	# Building: a wall, one beside it, a tower in place of the corner, a gate, stairs; an axe takes it down.
 	var wall := load(Fort.ITEMS[&"wall"]) as ItemData
 	for kind: StringName in Fort.ITEMS:
 		player.inventory.add(load(Fort.ITEMS[kind]) as ItemData, 20)
-	var a := Vector2i(74, 61)
-	for y in range(60, 66):
+	var a := Vector2i(74, 64)
+	for y in range(62, 70):
 		for x in range(72, 80):
 			fort.clear_ground(Fort.cell_rect(Vector2i(x, y)))
-	player.global_position = Vector2(79 * 32, 63 * 32)
+	player.global_position = Vector2(79 * 32, 66 * 32)
 	await _frames(3)
 	var walls := player.inventory.count_of(wall)
 	_check(fort.build(&"wall", a) and fort.build(&"wall", a + Vector2i(1, 0)) and fort.build(&"wall", a + Vector2i(0, 1))
@@ -3421,13 +3423,13 @@ func _fort_checks() -> void:
 	_check(fort.build(&"tower", a) and fort.kind_at(a) == &"tower" and player.inventory.count_of(wall) == walls - 3, "a tower takes the corner's place and the wall comes back")
 	_check(fort.build(&"gate", a + Vector2i(0, 1)) and fort.gate_sideways(a + Vector2i(0, 1)), "a gate in a wall that runs north-south")
 	_check(fort.build(&"stairs", a + Vector2i(1, 0), Fort.Side.S) and not fort.build(&"stairs", a + Vector2i(1, 0), Fort.Side.S), "stairs on a free side")
-	_check(fort.why_not(&"stairs", a, Fort.Side.E) != "" and fort.why_not(&"wall", Vector2i(79, 62)) != "", "nothing goes where there is no room or where he stands")
+	_check(fort.why_not(&"stairs", a, Fort.Side.E) != "" and fort.why_not(&"wall", Vector2i(79, 65)) != "", "nothing goes where there is no room or where he stands")
 	await _frames(3)
-	player.global_position = Vector2(75 * 32 + 16, 62 * 32 + 60)
+	player.global_position = Vector2(75 * 32 + 16, 65 * 32 + 60)
 	await _hold([&"move_up"], 1.8)
 	_check(player.on_boards and not fort.take_down(a + Vector2i(1, 0)), "nobody pulls a wall down from under him")
 	player.leave_boards()
-	player.global_position = Vector2(79 * 32, 63 * 32)
+	player.global_position = Vector2(79 * 32, 66 * 32)
 	var stair_item := load(Fort.ITEMS[&"stairs"]) as ItemData
 	var flights := player.inventory.count_of(stair_item)
 	for i in Fort.HITS:
@@ -3450,3 +3452,117 @@ func _fort_checks() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await physics_frame
+
+
+## The house: rooms and their roof, rain, doors, furniture, building, storage, taking away, saving.
+func _home_checks() -> void:
+	_release_all()
+	var home := get_first_node_in_group(&"home") as Home
+	var weather := get_first_node_in_group(&"weather") as Weather
+	HomeStarter.furnish(home)
+	for i in player.inventory.slots.size(): # room in the bag
+		player.inventory.remove(i, 9999)
+	await _frames(4)
+	var middle := Vector2i(154, 101)
+	_check(home.is_indoor(middle) and not home.is_indoor(Vector2i(154, 105)) and home.is_roofed(HomeStarter.DOORS[0]), "the house is a closed room with a roof")
+	var chests := 0
+	var kinds := {}
+	for key: Vector3i in home.pieces:
+		kinds[home.pieces[key]["id"]] = true
+		if home.pieces[key]["id"] == &"chest":
+			chests += 1
+	for want: StringName in [&"hearth", &"double_bed", &"table", &"chair", &"bookshelf", &"crate", &"barrel", &"wall_torch", &"rug_big", &"bear_rug", &"window"]:
+		_check(kinds.has(want), "there is a %s" % want)
+	# In through the door, by himself.
+	player.global_position = Vector2(154 * 16, 106 * 16 + 8)
+	await _hold([&"move_up"], 1.2)
+	_check(home.is_indoor(player.current_cell()), "the door opens and he walks in (%s)" % str(player.current_cell()))
+	await create_timer(0.4).timeout
+	_check(home._cut == 1.0, "the near walls are cut down while he is inside")
+	player.global_position = Vector2(149 * 16 + 8, 100 * 16)
+	await _hold([&"move_left"], 0.8)
+	_check(player.global_position.x > 146 * 16, "furniture and walls stop him")
+	# Rain.
+	weather.set_weather(&"heavy_rain", true, 20)
+	_check(Home.sheltered(self, Vector2(middle * 16)) and not Home.sheltered(self, Vector2(154 * 16, 110 * 16)), "the rain stays outside")
+	_check(home.roof_map.get_pixelv(middle).r > 0.9 and home.roof_map.get_pixel(154, 110).r < 0.1, "none falls on the floor")
+	await create_timer(1.0).timeout
+	var burning := {}
+	for key: Vector3i in home.pieces:
+		if home.pieces[key]["id"] == &"wall_torch":
+			burning[Vector2i(key.x, key.y)] = (home.pieces[key]["lamp"] as Lamp).burning()
+	_check(burning[Vector2i(156, 91)] == 1.0 and float(burning[Vector2i(160, 121)]) < 0.8, "a wall torch burns full indoors, low in the rain outside")
+	var torch := load("res://data/items/torch.tres") as ItemData
+	player.inventory.select(9)
+	if not player.inventory.get_stack(9).is_empty():
+		player.inventory.remove(9, 9999)
+	player.inventory.put(9, torch, 1)
+	player.global_position = Vector2(middle * 16)
+	player.inventory.get_stack(9).wear = 0.0
+	await create_timer(1.0).timeout
+	var dry := player.inventory.get_stack(9).wear
+	player.global_position = Vector2(154 * 16, 107 * 16)
+	player.inventory.get_stack(9).wear = 0.0
+	await create_timer(1.0).timeout
+	_check(player.inventory.get_stack(9).wear > dry * 2.0, "his torch lasts indoors (%.2f, outside %.2f)" % [dry, player.inventory.get_stack(9).wear])
+	weather.set_weather(&"clear", true, 20)
+	# Resting by the hearth.
+	player._potion_charges[0] = 1
+	player.global_position = Vector2(154 * 16, 94 * 16)
+	await create_timer(0.8).timeout
+	_check(player.potion_charges(0) == player.potions[0].max_charges, "the hearth refills the potions")
+	# A chest.
+	player.global_position = Vector2(159 * 16, 98 * 16 + 8)
+	await _frames(2)
+	var chest := Vector3i(160, 97, Furnishing.Layer.THING)
+	_check(home.interact(player.front_point()) and home._panel.visible, "F opens a chest")
+	var key_now := home._panel.key
+	var store: Inventory = home._panel.store
+	_check(home.pieces[key_now]["open"] and store.slots.size() == 20 and store.slots[0].count == 999, "it stands open, 999 of each piece in it (%s)" % str(key_now))
+	var piece := store.slots[0].item
+	var bag := player.inventory.count_of(piece)
+	home._panel._clicked(home._panel.slot_rect(0, false).get_center(), true)
+	_check(player.inventory.count_of(piece) == bag + 1 and store.slots[0].count == 998, "right click takes one")
+	home._panel._clicked(home._panel.slot_rect(0, false).get_center(), false)
+	_check(store.slots[0].is_empty() and player.inventory.count_of(piece) == bag + 999, "a click takes the stack")
+	home._panel.close()
+	_check(not home.pieces[key_now]["open"] and not home.take_away(key_now), "shut again; a chest with things in it can't be taken away")
+	# Building: a shed of his own outside.
+	for id: StringName in [&"wall", &"door", &"plank_floor", &"chair", &"wall_torch", &"crate"]:
+		player.inventory.add(load(Home.ITEM % id) as ItemData, 20)
+	var fort := get_first_node_in_group(&"fort") as Fort
+	var a := Vector2i(150, 126)
+	fort.clear_ground(Rect2(Vector2(a * 16) - Vector2(16, 16), Vector2(160, 160)))
+	player.global_position = Vector2(a * 16) + Vector2(120, 40)
+	await _frames(3)
+	var built := true
+	for y in 5:
+		for x in 5:
+			if x in [0, 4] or y in [0, 4]:
+				built = home.build(&"door" if y == 4 and x == 2 else &"wall", a + Vector2i(x, y)) and built
+	_check(built and home.is_indoor(a + Vector2i(2, 2)), "walls all round and a door make a room")
+	_check(home.build(&"plank_floor", a + Vector2i(1, 1)) and not home.build(&"plank_floor", a + Vector2i(1, 1)), "a floor goes down once")
+	_check(home.build(&"chair", a + Vector2i(1, 2), 1) and not home.build(&"crate", a + Vector2i(1, 2)), "a chair stands, nothing else in its place")
+	_check(home.build(&"wall_torch", a + Vector2i(1, 0)) and not home.build(&"wall_torch", a + Vector2i(2, 2)), "a torch hangs on a wall only")
+	_check(fort.why_not(&"wall", Vector2i(75, 63)) != "", "a log wall can't go through the house")
+	var walls := player.inventory.count_of(load(Home.ITEM % &"wall") as ItemData)
+	_check(not home.take_away(Vector3i(a.x + 1, a.y, Furnishing.Layer.WALL)), "a wall with something on it stays")
+	for i in Home.HITS:
+		home.strike(a, [Furnishing.Layer.THING, Furnishing.Layer.HUNG, Furnishing.Layer.WALL])
+	await _frames(2)
+	_check(home.wall_at(a) == &"" and player.inventory.count_of(load(Home.ITEM % &"wall") as ItemData) == walls + 1, "an axe takes a wall down, back into the bag")
+	_check(home.is_indoor(a + Vector2i(2, 2)), "a missing corner doesn't open the room")
+	home.take_away(Vector3i(a.x + 2, a.y, Furnishing.Layer.WALL))
+	_check(not home.is_indoor(a + Vector2i(2, 2)), "a hole in the wall does")
+	# Saving.
+	var count := home.pieces.size()
+	var kept := home.save_state()
+	home.load_state(kept)
+	_check(home.pieces.size() == count and (home.pieces[Vector3i(160, 99, Furnishing.Layer.THING)]["store"] as Inventory).slots[0].count == 999,
+		"saved and loaded, with what is in the chests (%d pieces)" % count)
+	await _shot("31_house")
+	home.clear()
+	player.inventory.select(0)
+	player.global_position = player.respawn_point
+	await _frames(3)
+	_check(home.map_tiles().is_empty() and not home.is_indoor(middle), "and all of it can go")

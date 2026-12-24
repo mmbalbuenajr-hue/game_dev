@@ -1039,7 +1039,7 @@ func _burn_torch(delta: float) -> void:
 		speed *= float(_clock.get(&"fast_forward"))
 	if _weather == null or not is_instance_valid(_weather):
 		_weather = get_tree().get_first_node_in_group(&"weather") as Weather
-	var rain := _weather.rain if _weather else 0.0
+	var rain := _weather.rain if _weather and not Home.sheltered(get_tree(), global_position) else 0.0
 	stack.wear += delta * speed * lerpf(1.0, rain_torch_drain, rain)
 	light.left = stack.left()
 	if stack.wear >= stack.item.light_seconds:
@@ -2115,6 +2115,12 @@ static func facing_vector(f: StringName) -> Vector2:
 	return Vector2.RIGHT.rotated(FACINGS.find(f) * PI / 4.0)
 
 
+## A wall or furniture stands where he was saved (the town was laid out anew).
+func _in_something() -> bool:
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	return home != null and home.is_solid(current_cell())
+
+
 # ---------------------------------------------------------------- saving (SaveGame)
 
 
@@ -2144,6 +2150,8 @@ func load_state(state: Dictionary) -> void:
 	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 	if fort and bool(state.get("on_boards", false)) and fort.height_at(global_position) >= 0.0:
 		enter_boards(maxf(fort.height_at(global_position), 0.5))
+	elif _in_something():
+		global_position = respawn_point
 	elif fort and fort.is_taken(current_cell()) and fort.kind_at(Fort.cell_at(global_position)) != &"gate":
 		global_position = respawn_point # a wall stands there now
 	velocity = Vector2.ZERO

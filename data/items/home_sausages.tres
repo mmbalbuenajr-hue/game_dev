@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/sausages.tres" id="1_yxl5f"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_sausages.png" id="2_83pge"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_dt1uc"]
+
+[resource]
+script = ExtResource("3_dt1uc")
+id = &"home_sausages"
+display_name = "Meat Rack"
+description = "Sausages and garlic."
+icon = ExtResource("2_83pge")
+max_stack = 999
+furnishing = ExtResource("1_yxl5f")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/bench.tres" id="1_kst31"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_bench.png" id="2_t02l6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ck6ey"]
+
+[resource]
+script = ExtResource("3_ck6ey")
+id = &"home_bench"
+display_name = "Long Bench"
+description = "Room for friends."
+icon = ExtResource("2_t02l6")
+max_stack = 999
+furnishing = ExtResource("1_kst31")

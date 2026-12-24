@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_wodxt"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_6p6fr"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_occnw"]
+[ext_resource type="Resource" path="res://data/items/home_door.tres" id="4_4cgqm"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_c2fdr"]
+
+[resource]
+script = ExtResource("5_c2fdr")
+id = &"home_door"
+result = ExtResource("4_4cgqm")
+ingredients = Array[ExtResource("1_wodxt")]([ExtResource("2_6p6fr"), ExtResource("3_occnw")])
+amounts = PackedInt32Array(3, 1)
+category = "House"

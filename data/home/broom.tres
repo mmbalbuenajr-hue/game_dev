@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_m8k3y"]
+
+[resource]
+script = ExtResource("1_m8k3y")
+id = &"broom"
+pics = PackedStringArray("broom", "broom:flip")
+solid = false

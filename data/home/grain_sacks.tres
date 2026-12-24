@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_dhp53"]
+
+[resource]
+script = ExtResource("1_dhp53")
+id = &"grain_sacks"
+size = Vector2i(2, 1)
+pics = PackedStringArray("grain_sacks")

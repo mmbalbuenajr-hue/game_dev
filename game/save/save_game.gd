@@ -20,7 +20,7 @@ const VERSION := 1
 ## Key in the file -> group of the node, in the order they are given their state.
 const PARTS := {"harvesting": &"harvesting", "farm": &"farm_land", "fire": &"campfire", "kiln": &"charcoal_kiln",
 	"weather": &"weather", "puddles": &"puddles", "grass": &"tall_grass", "map": &"minimap", "bestiary": &"bestiary",
-	"treasure": &"treasure", "graves": &"gravestones", "fort": &"fort", "player": &"player", "coop": &"coop"}
+	"treasure": &"treasure", "graves": &"gravestones", "fort": &"fort", "home": &"home", "player": &"player", "coop": &"coop"}
 const SETTLE_FRAMES := 6 ## physics frames the new world gets to build itself (tall grass, minimap, plots)
 
 ## State waiting for the scene that is starting up.
@@ -141,6 +141,7 @@ func apply(data: Dictionary) -> void:
 		var node := get_tree().get_first_node_in_group(PARTS[key])
 		if node and data.has(key):
 			node.call(&"load_state", data[key])
+	(get_tree().get_first_node_in_group(&"farm_land") as FarmLand).settle_town() # a save from before the town was laid out anew
 	play_seconds = float((data.get("summary", {}) as Dictionary).get("play_seconds", 0.0))
 
 

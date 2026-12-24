@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/plank_floor.tres" id="1_t8ib4"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_plank_floor.png" id="2_1f1si"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_71svd"]
+
+[resource]
+script = ExtResource("3_71svd")
+id = &"home_plank_floor"
+display_name = "Plank Floor"
+description = "Good dry boards. A shovel lifts them."
+icon = ExtResource("2_1f1si")
+max_stack = 999
+furnishing = ExtResource("1_t8ib4")

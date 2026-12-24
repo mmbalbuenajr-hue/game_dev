@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/wash_stand.tres" id="1_5ppjw"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_wash_stand.png" id="2_ntxxf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_7c0hq"]
+
+[resource]
+script = ExtResource("3_7c0hq")
+id = &"home_wash_stand"
+display_name = "Wash Stand"
+description = "Bowl and jug."
+icon = ExtResource("2_ntxxf")
+max_stack = 999
+furnishing = ExtResource("1_5ppjw")

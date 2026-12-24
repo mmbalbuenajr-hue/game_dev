@@ -1,0 +1,1023 @@
+class_name Home
+extends Node
+## The house and everything in it (docs/home.md). Group: home. Made by Main.
+##
+## Pieces lie on the tile grid in five layers (Furnishing.Layer): floors, rugs, walls (with windows and
+## doors), things that stand, and what hangs on walls; one of each layer per tile. Any space closed in by
+## walls and doors is indoors: it has a roof nobody sees, so rain, splashes and leaves stay out and fires
+## burn as if it were dry. The walls on our side are cut down while he is inside, so he always shows.
+##
+## Building works as with the fort: the item in hand (ItemData.furnishing) shows a ghost, a click puts it
+## down, right click turns it, an axe takes it away again (a shovel lifts floors and rugs). Chests, crates
+## and cupboards store things: F or a click opens them. Doors open for whoever comes near.
+
+signal changed
+
+const TILE := 16
+const WALL := 32 ## px a wall stands
+const LOW := 9 ## px left of the walls on our side while he is inside
+const REACH := 110.0
+const HITS := 2
+const HANDS := 34.0 ## px from him a chest can be opened
+const DOOR := 26.0 ## px from a door it opens at
+const ART_PATH := "res://assets/art/home/home.png"
+const ART_MAP := "res://data/home/art.json"
+const DATA := "res://data/home/%s.tres"
+const ITEM := "res://data/items/home_%s.tres"
+const GOOD := Color(0.75, 1.0, 0.7, 0.7)
+const BAD := Color(1.0, 0.42, 0.36, 0.6)
+
+static var starter: bool = true ## the town's house stands from the first day (tests may start without)
+
+## Vector3i(x, y, layer) of a piece's north-west tile -> {"id", "data": Furnishing, "turn", "hits", "node",
+## "body", "lamp", "store": Inventory or null, "open"}
+var pieces: Dictionary = {}
+
+var _at: Array[Dictionary] = [{}, {}, {}, {}, {}] # per layer: tile -> its piece's key
+var _indoor: Dictionary = {}
+var _roofed: Dictionary = {}
+var _front: Dictionary = {} # wall tiles between us and a room
+var _dirty: bool = false
+var _cut: float = 0.0 # 0: the near walls stand, 1: cut down
+var _art: Texture2D
+var _map: Dictionary = {}
+var _entities: Node2D
+var _flat: Node2D # floors and rugs, under everything standing
+var _floor_parts: Dictionary = {} # 8x8-tile block -> Node2D
+var _ghost: Node2D
+var _hint: Node2D
+var _plan: Dictionary = {}
+var _turn: int = 0
+var _row: bool = false
+var _near_store: Vector3i = Vector3i.MAX
+var _panel: StoragePanel
+var _faded: Dictionary = {}
+var _roof_tex: ImageTexture
+var roof_map: Image ## one pixel a map tile, white where no rain falls
+var _clips: Array[ShaderMaterial] = []
+var _kinds: Dictionary = {}
+
+
+func _ready() -> void:
+	name = "Home"
+	for g: StringName in [&"home", &"clickable", &"item_use_handler"]:
+		add_to_group(g)
+	_art = load(ART_PATH)
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ART_MAP))
+	for key: String in raw:
+		var r: Array = raw[key]
+		_map[key] = Rect2(r[0], r[1], r[2], r[3])
+	var player := _player()
+	_entities = player.get_parent() as Node2D
+	_flat = Node2D.new()
+	_flat.name = "HomeFloors"
+	_entities.get_parent().add_child(_flat)
+	_entities.get_parent().move_child(_flat, _entities.get_index())
+	player.tool_used.connect(_on_tool_used)
+	_ghost = WorldHint.attach(_entities, _draw_ghost)
+	_hint = WorldHint.attach(_entities, _draw_hint)
+	_panel = StoragePanel.new()
+	_panel.home = self
+	var hud := get_tree().get_first_node_in_group(&"kiln_panel")
+	if hud:
+		hud.get_parent().add_child.call_deferred(_panel)
+	_clip_weather()
+	if starter:
+		var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+		fort.batch(true)
+		HomeStarter.furnish(self)
+		fort.batch(false)
+
+
+func _player() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+func kind(id: StringName) -> Furnishing:
+	if not _kinds.has(id):
+		var path := DATA % id
+		_kinds[id] = load(path) as Furnishing if ResourceLoader.exists(path) else null
+	return _kinds[id]
+
+
+# ---------------------------------------------------------------- asking
+
+static func tile_at(world: Vector2) -> Vector2i:
+	return Vector2i((world / TILE).floor())
+
+
+## Out of the rain there: in a house, or in a fort's tower.
+static func sheltered(tree: SceneTree, at: Vector2) -> bool:
+	var home := tree.get_first_node_in_group(&"home") as Home
+	if home and home.is_roofed(tile_at(at)):
+		return true
+	var fort := tree.get_first_node_in_group(&"fort") as Fort
+	return fort != null and fort.kind_at(Fort.cell_at(at)) == &"tower"
+
+
+func is_indoor(tile: Vector2i) -> bool:
+	_settle()
+	return _indoor.has(tile)
+
+
+## Indoors, or in one of the walls round it.
+func is_roofed(tile: Vector2i) -> bool:
+	_settle()
+	return _roofed.has(tile)
+
+
+## Something of the house lies or stands on the tile (nothing grows, no puddles, no plots).
+func is_taken(tile: Vector2i) -> bool:
+	for layer in Furnishing.Layer.HUNG:
+		if _at[layer].has(tile):
+			return true
+	return is_indoor(tile)
+
+
+func piece_at(tile: Vector2i, layer: int) -> Dictionary:
+	return pieces[_at[layer][tile]] if _at[layer].has(tile) else {}
+
+
+func wall_at(tile: Vector2i) -> StringName:
+	return (piece_at(tile, Furnishing.Layer.WALL)["data"] as Furnishing).wall if _at[Furnishing.Layer.WALL].has(tile) else &""
+
+
+func is_solid(tile: Vector2i) -> bool:
+	if wall_at(tile) in [&"wall", &"window"]:
+		return true
+	var thing := piece_at(tile, Furnishing.Layer.THING)
+	return not thing.is_empty() and (thing["data"] as Furnishing).solid
+
+
+## Can something hang on the south face of that tile: a house wall, or a fort's log wall?
+func _has_face(tile: Vector2i) -> bool:
+	if wall_at(tile) == &"wall":
+		return wall_at(tile + Vector2i(0, 1)) == &""
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	if fort == null:
+		return false
+	var cell := Fort.cell_at(Vector2(tile * TILE) + Vector2(8, 8))
+	return posmod(tile.y, 2) == 1 and fort.kind_at(cell) in [&"wall", &"tower"] and not fort.is_joined(cell, Fort.Side.S)
+
+
+## Works out what is indoors: whatever the outside can't walk into.
+func _settle() -> void:
+	if not _dirty:
+		return
+	_dirty = false
+	_indoor.clear()
+	_roofed.clear()
+	_front.clear()
+	var walls: Dictionary = _at[Furnishing.Layer.WALL]
+	if not walls.is_empty():
+		var box := Rect2i(walls.keys()[0], Vector2i.ONE)
+		for t: Vector2i in walls:
+			box = box.expand(t).expand(t + Vector2i.ONE)
+		box = box.grow(1)
+		var out := {box.position: true}
+		var queue: Array[Vector2i] = [box.position]
+		while not queue.is_empty():
+			var t: Vector2i = queue.pop_back()
+			for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				var n := t + d
+				if box.has_point(n) and not out.has(n) and not walls.has(n):
+					out[n] = true
+					queue.append(n)
+		for y in range(box.position.y, box.end.y):
+			for x in range(box.position.x, box.end.x):
+				var t := Vector2i(x, y)
+				if not out.has(t) and not walls.has(t):
+					_indoor[t] = true
+		for t: Vector2i in _indoor:
+			for y in range(-1, 2):
+				for x in range(-1, 2):
+					_roofed[t + Vector2i(x, y)] = true
+		for t: Vector2i in walls:
+			var above := t + Vector2i.UP
+			if _indoor.has(above) or (not _indoor.has(t + Vector2i.DOWN) and not walls.has(t + Vector2i.DOWN)
+					and (_indoor.has(above + Vector2i.LEFT) or _indoor.has(above + Vector2i.RIGHT))):
+				_front[t] = true
+	_update_roof()
+	for key: Vector3i in pieces:
+		if key.z == Furnishing.Layer.WALL or key.z == Furnishing.Layer.HUNG:
+			(pieces[key]["node"] as Node2D).queue_redraw()
+
+
+# ---------------------------------------------------------------- keeping the weather out
+
+const MAP := Vector2i(304, 202)
+
+
+## Rain, splashes, falling leaves and fog get told where the roofs are.
+func _clip_weather() -> void:
+	var weather := get_tree().get_first_node_in_group(&"weather")
+	var ambience := _entities.get_parent().find_child("Ambience", true, false)
+	for parent: Node in [weather, ambience]:
+		if parent == null:
+			continue
+		for node in parent.get_children():
+			var p := node as CPUParticles2D
+			if p == null:
+				continue
+			var m := ShaderMaterial.new()
+			m.shader = preload("res://game/home/roof_clip.gdshader")
+			var strip := p.material as CanvasItemMaterial
+			m.set_shader_parameter(&"frames", float(strip.particles_anim_h_frames) if strip and strip.particles_animation else 1.0)
+			m.set_shader_parameter(&"map_size", Vector2(MAP * TILE))
+			p.material = m
+			_clips.append(m)
+	_update_roof()
+
+
+func _update_roof() -> void:
+	var img := Image.create(MAP.x, MAP.y, false, Image.FORMAT_R8)
+	for t: Vector2i in _roofed:
+		for up in 3: # the walls stand two tiles tall on screen
+			var p := t - Vector2i(0, up)
+			if p.x >= 0 and p.y >= 0 and p.x < MAP.x and p.y < MAP.y:
+				img.set_pixelv(p, Color.WHITE)
+	roof_map = img
+	if _roof_tex == null:
+		_roof_tex = ImageTexture.create_from_image(img)
+	else:
+		_roof_tex.update(img)
+	for m in _clips:
+		m.set_shader_parameter(&"roof", _roof_tex)
+	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
+	if weather:
+		weather.set_roof(_roof_tex, Vector2(MAP * TILE))
+
+
+# ---------------------------------------------------------------- building
+
+func tiles_of(data: Furnishing, origin: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in data.size.y:
+		for x in data.size.x:
+			out.append(origin + Vector2i(x, y))
+	return out
+
+
+static func _rect_of(data: Furnishing, origin: Vector2i) -> Rect2:
+	return Rect2(Vector2(origin * TILE), Vector2(data.size * TILE))
+
+
+## Why it can't go there ("" if it can).
+func why_not(data: Furnishing, origin: Vector2i) -> String:
+	var layer := data.layer
+	var tiles := tiles_of(data, origin)
+	for t in tiles:
+		if _at[layer].has(t):
+			var old: Dictionary = pieces[_at[layer][t]]
+			var swap: bool = layer in [Furnishing.Layer.FLOOR, Furnishing.Layer.WALL] and old["id"] != data.id
+			if not swap:
+				return "TAKEN"
+		match layer:
+			Furnishing.Layer.HUNG:
+				if not _has_face(t):
+					return "NEEDS A WALL"
+			Furnishing.Layer.WALL:
+				if _at[Furnishing.Layer.THING].has(t):
+					return "TAKEN"
+				if _at[Furnishing.Layer.HUNG].has(t) and data.wall != &"wall":
+					return "SOMETHING HANGS THERE"
+			_:
+				if layer != Furnishing.Layer.FLOOR and wall_at(t) != &"":
+					return "TAKEN"
+	if layer == Furnishing.Layer.HUNG:
+		return ""
+	var rect := _rect_of(data, origin)
+	var ground := get_tree().get_first_node_in_group(&"world_ground") as TileMapLayer
+	if ground and not ground.get_used_rect().grow(-1).encloses(Rect2i(origin, data.size)):
+		return "NO ROOM"
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand
+	for t in tiles:
+		if fort and fort.is_taken(t):
+			return "TAKEN"
+		if farm and farm.plots.has(t):
+			return "A PLOT"
+	if _is_blocked(rect):
+		return "BLOCKED"
+	if data.solid and layer in [Furnishing.Layer.WALL, Furnishing.Layer.THING] and data.wall != &"door" and _someone_in(rect):
+		return "IN THE WAY"
+	return ""
+
+
+func _is_blocked(rect: Rect2) -> bool:
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size - Vector2(3, 3)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, rect.get_center())
+	query.collision_mask = 1
+	for hit: Dictionary in _entities.get_world_2d().direct_space_state.intersect_shape(query, 12):
+		if not (hit["collider"] as Node).has_meta(&"home"):
+			return true
+	return false
+
+
+func _someone_in(rect: Rect2) -> bool:
+	var room := rect.grow_individual(5, 0, 5, 5)
+	for who in Coop.players(get_tree()):
+		if who.lift <= 0.0 and room.has_point(who.global_position):
+			return true
+	for m in get_tree().get_nodes_in_group(&"monster"):
+		if room.grow(3).has_point((m as Node2D).global_position):
+			return true
+	return false
+
+
+## Puts a piece from his bag down. What it replaces (a floor, a wall) goes back into the bag.
+func build(id: StringName, origin: Vector2i, turn: int = 0) -> bool:
+	var data := kind(id)
+	if data == null or why_not(data, origin) != "":
+		return false
+	var item := load(ITEM % id) as ItemData
+	if _player().inventory.take(item, 1) < 1:
+		return false
+	var key := Vector3i(origin.x, origin.y, data.layer)
+	if pieces.has(key):
+		_give(pieces[key]["id"], origin)
+	put(id, origin, turn)
+	Coop.tell(&"home_put", [id, origin, turn])
+	_thump(_rect_of(data, origin))
+	return true
+
+
+## Sets a piece without asking (the town's house, loading, co-op).
+func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = []) -> void:
+	var data := kind(id)
+	if data == null:
+		return
+	var layer := data.layer
+	for t in tiles_of(data, origin):
+		if _at[layer].has(t):
+			_erase(_at[layer][t])
+	var key := Vector3i(origin.x, origin.y, layer)
+	var p := {"id": id, "data": data, "turn": posmod(turn, maxi(data.pics.size(), 1)), "hits": HITS, "node": null, "body": null,
+		"lamp": null, "store": null, "open": false}
+	pieces[key] = p
+	for t in tiles_of(data, origin):
+		_at[layer][t] = key
+	var rect := _rect_of(data, origin)
+	if layer != Furnishing.Layer.HUNG:
+		var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+		if fort:
+			fort.clear_ground(rect)
+	var node := Node2D.new()
+	p["node"] = node
+	match layer:
+		Furnishing.Layer.FLOOR:
+			node.free()
+			p["node"] = null
+			_redraw_floor(origin)
+		Furnishing.Layer.RUG:
+			node.position = rect.position
+			node.draw.connect(func() -> void: _draw_flat(node, p, rect.size))
+			_flat.add_child(node)
+		Furnishing.Layer.WALL:
+			node.position = rect.position + Vector2(0, TILE - 0.5)
+			node.draw.connect(func() -> void: _draw_wall(node, origin))
+			_entities.add_child(node)
+			p["body"] = _make_body(rect)
+			_dirty = true
+			for t: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var beside := piece_at(origin + t, Furnishing.Layer.WALL)
+				if not beside.is_empty():
+					(beside["node"] as Node2D).queue_redraw()
+		Furnishing.Layer.THING:
+			node.position = Vector2(rect.get_center().x, rect.end.y - 1.5 if data.solid else rect.position.y)
+			node.draw.connect(func() -> void: _draw_thing(node, p, rect))
+			_entities.add_child(node)
+			if data.solid:
+				var pic := pic_rect(data, p["turn"])
+				var w := minf(pic.size.x, rect.size.x) - 4.0
+				var d := rect.size.y - 6.0
+				p["body"] = _make_body(Rect2(rect.get_center().x - w / 2.0, rect.end.y - 1.0 - d, w, d))
+			if data.slots > 0:
+				var store := Inventory.new()
+				store.size = data.slots
+				store.slots.resize(data.slots)
+				p["store"] = store
+				_fill(store, contents)
+		Furnishing.Layer.HUNG:
+			node.position = Vector2(rect.get_center().x, rect.end.y + 0.3)
+			node.draw.connect(func() -> void: _draw_hung(node, p))
+			_entities.add_child(node)
+	if data.light > 0.0:
+		var lamp := Lamp.new()
+		lamp.radius = data.light
+		lamp.fire = data.fire
+		lamp.stands_at = rect.get_center()
+		lamp.day = 0.35 if data.fire else 0.0
+		lamp.rest_radius = 40.0 if data.rest else 0.0
+		var foot := 0.0 if layer == Furnishing.Layer.THING else -17.0
+		lamp.position = data.light_at + Vector2(0, foot) if not pic_flipped(data, p["turn"]) else Vector2(-data.light_at.x, data.light_at.y + foot)
+		(p["node"] as Node2D).add_child(lamp)
+		p["lamp"] = lamp
+	changed.emit()
+
+
+## Takes a piece away again, into his bag. False if it holds something, or the wall has things on it.
+func take_away(key: Vector3i, give: bool = true) -> bool:
+	if not pieces.has(key):
+		return false
+	var p: Dictionary = pieces[key]
+	if give:
+		var store := p["store"] as Inventory
+		if store and store.slots.any(func(s: ItemStack) -> bool: return not s.is_empty()):
+			return false
+		if key.z == Furnishing.Layer.WALL and _at[Furnishing.Layer.HUNG].has(Vector2i(key.x, key.y)):
+			return false
+		_give(p["id"], Vector2i(key.x, key.y))
+		Coop.tell(&"home_gone", [key])
+	_thump(_rect_of(p["data"], Vector2i(key.x, key.y)))
+	_erase(key)
+	return true
+
+
+func _erase(key: Vector3i) -> void:
+	var p: Dictionary = pieces[key]
+	pieces.erase(key)
+	for t in tiles_of(p["data"], Vector2i(key.x, key.y)):
+		_at[key.z].erase(t)
+	if _panel and _panel.key == key:
+		_panel.close()
+	if p["node"]:
+		_faded.erase(p["node"])
+		(p["node"] as Node2D).hide()
+		(p["node"] as Node).queue_free()
+	if p["body"]:
+		(p["body"] as Node).queue_free()
+	if p["store"]:
+		(p["store"] as Node).free()
+	if key.z == Furnishing.Layer.FLOOR:
+		_redraw_floor(Vector2i(key.x, key.y))
+	elif key.z == Furnishing.Layer.WALL:
+		_dirty = true
+	changed.emit()
+
+
+func clear() -> void:
+	for key: Vector3i in pieces.keys():
+		_erase(key)
+
+
+func _give(id: StringName, tile: Vector2i) -> void:
+	var item := load(ITEM % id) as ItemData
+	if _player().inventory.has_room(item, 1):
+		_player().inventory.add(item, 1)
+		return
+	var pickup := ItemPickup.new()
+	pickup.item = item
+	pickup.position = Vector2(tile * TILE) + Vector2(8, 24)
+	_entities.add_child(pickup)
+
+
+func _make_body(rect: Rect2) -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.set_meta(&"home", true)
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = rect.size
+	shape.shape = box
+	shape.position = rect.get_center()
+	body.add_child(shape)
+	_entities.add_child(body)
+	return body
+
+
+# ---------------------------------------------------------------- his hands
+
+func _held() -> Furnishing:
+	var player := _player()
+	if player == null or player.is_knocked_out() or player.in_boat() or player.combat_stance or player.on_boards:
+		return null
+	var item := player.inventory.selected_item()
+	return item.furnishing if item else null
+
+
+## A click: puts the piece in his hand down, or opens the chest he clicked (group clickable).
+func click_at(world: Vector2) -> bool:
+	var data := _held()
+	if data:
+		_plan = _plan_at(data, world)
+		if _plan["why"] == "":
+			build(data.id, _plan["tile"], _turn)
+			_row = true
+			_ghost.queue_redraw()
+		else:
+			_sound(&"tool_clink", world)
+		return true
+	var key := _store_under(world)
+	return key != Vector3i.MAX and open_store(key)
+
+
+## Right click turns the piece in his hand.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"attack_heavy") and not Coop.busy:
+		var data := _held()
+		if data and data.pics.size() > 1:
+			_turn = (_turn + 1) % data.pics.size()
+			_ghost.queue_redraw()
+			get_viewport().set_input_as_handled()
+
+
+func _plan_at(data: Furnishing, world: Vector2) -> Dictionary:
+	var t := tile_at(world)
+	if data.layer == Furnishing.Layer.HUNG:
+		for down in 3: # pointing at the wall's face: the wall stands below it
+			if _has_face(t + Vector2i(0, down)):
+				t.y += down
+				break
+	var origin := t - Vector2i((data.size.x - 1) / 2, data.size.y - 1 if data.layer == Furnishing.Layer.THING else (data.size.y - 1) / 2)
+	var why := why_not(data, origin)
+	if why == "" and _rect_of(data, origin).get_center().distance_to(_player().global_position) > REACH:
+		why = "TOO FAR"
+	return {"id": data.id, "tile": origin, "why": why}
+
+
+func _on_tool_used(item: ItemData, at: Vector2) -> void:
+	if item.tool == &"axe":
+		strike(tile_at(at), [Furnishing.Layer.THING, Furnishing.Layer.HUNG, Furnishing.Layer.WALL])
+	elif item.tool == &"shovel":
+		strike(tile_at(at), [Furnishing.Layer.RUG, Furnishing.Layer.FLOOR])
+
+
+## A stroke at a tile: the first of the layers that has something there. True if it hit.
+func strike(tile: Vector2i, layers: Array) -> bool:
+	for layer: int in layers:
+		if not _at[layer].has(tile):
+			continue
+		var key: Vector3i = _at[layer][tile]
+		var p: Dictionary = pieces[key]
+		p["hits"] = int(p["hits"]) - 1
+		var at := Vector2(tile * TILE) + Vector2(8, 8)
+		var node := p["node"] as Node2D
+		if node:
+			var x: float = node.get_meta(&"x", node.position.x)
+			node.set_meta(&"x", x)
+			var t := node.create_tween()
+			t.tween_property(node, ^"position:x", x + 1.0, 0.04)
+			t.tween_property(node, ^"position:x", x - 1.0, 0.05)
+			t.tween_property(node, ^"position:x", x, 0.05)
+		if int(p["hits"]) > 0:
+			_sound(&"axe_chop", at)
+		elif not take_away(key):
+			p["hits"] = 1
+			_sound(&"tool_clink", at) # it isn't empty
+		return true
+	return false
+
+
+func interact(_at_point: Vector2) -> bool:
+	var player := _player()
+	if player.on_boards:
+		return false
+	if _panel and _panel.visible:
+		_panel.close()
+		return true
+	var key := _store_near(player.global_position)
+	return key != Vector3i.MAX and open_store(key)
+
+
+func handle_item_use(_slot: int, _at_point: Vector2) -> StringName:
+	return &""
+
+
+# ---------------------------------------------------------------- storing things
+
+func _store_near(at: Vector2) -> Vector3i:
+	var best := Vector3i.MAX
+	var near := HANDS
+	for y in range(-3, 3):
+		for x in range(-3, 4):
+			var key: Vector3i = _at[Furnishing.Layer.THING].get(tile_at(at) + Vector2i(x, y), Vector3i.MAX)
+			if key == Vector3i.MAX or pieces[key]["store"] == null:
+				continue
+			var r := _rect_of(pieces[key]["data"], Vector2i(key.x, key.y))
+			var d := at.distance_to(at.clamp(r.position, r.end)) + 0.1 * at.distance_to(r.get_center())
+			if d < near - 10.0:
+				near = d + 10.0
+				best = key
+	return best
+
+
+func _store_under(world: Vector2) -> Vector3i:
+	for y in 5:
+		var key: Vector3i = _at[Furnishing.Layer.THING].get(tile_at(world) + Vector2i(0, y), Vector3i.MAX)
+		if key == Vector3i.MAX or pieces[key]["store"] == null:
+			continue
+		var p: Dictionary = pieces[key]
+		var r := _rect_of(p["data"], Vector2i(key.x, key.y))
+		var pic := pic_rect(p["data"], p["turn"])
+		var drawn := Rect2(r.get_center().x - pic.size.x / 2.0, r.end.y - pic.size.y, pic.size.x, pic.size.y)
+		var at := _player().global_position
+		if drawn.has_point(world) and at.distance_to(at.clamp(r.position, r.end)) < HANDS:
+			return key
+	return Vector3i.MAX
+
+
+func open_store(key: Vector3i) -> bool:
+	var p: Dictionary = pieces.get(key, {})
+	if p.is_empty() or p["store"] == null:
+		return false
+	if bool(p.get("busy", false)): # another player has his hands in it
+		_sound(&"tool_clink", _rect_of(p["data"], Vector2i(key.x, key.y)).get_center())
+		return true
+	_panel.open_store(key, p["node"], p["store"], _name_of(p["id"]))
+	set_open(key, true)
+	Coop.tell(&"home_open", [key, true])
+	return true
+
+
+func set_open(key: Vector3i, on: bool) -> void:
+	if pieces.has(key):
+		pieces[key]["open"] = on
+		(pieces[key]["node"] as Node2D).queue_redraw()
+		_sound(&"trunk_knock", (pieces[key]["node"] as Node2D).position)
+
+
+## StoragePanel: he closed it. What is in it now is everyone's.
+func store_closed(key: Vector3i) -> void:
+	set_open(key, false)
+	Coop.tell(&"home_open", [key, false])
+
+
+func store_changed(key: Vector3i) -> void:
+	if pieces.has(key):
+		Coop.tell(&"home_store", [key, _contents(pieces[key]["store"])])
+
+
+func _contents(store: Inventory) -> Array:
+	return store.save_state()["slots"] if store else []
+
+
+func _fill(store: Inventory, contents: Array) -> void:
+	for i in store.slots.size():
+		if store.slots[i] == null:
+			store.slots[i] = ItemStack.new()
+	if not contents.is_empty():
+		store.load_state({"slots": contents})
+
+
+func _name_of(id: StringName) -> String:
+	return (load(ITEM % id) as ItemData).display_name.to_upper()
+
+
+# ---------------------------------------------------------------- every frame
+
+func _process(delta: float) -> void:
+	_settle()
+	var player := _player()
+	if player == null:
+		return
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	for m in _clips:
+		m.set_shader_parameter(&"view", Vector4(view.position.x, view.position.y, view.size.x, view.size.y))
+	var data := _held()
+	var before := _plan
+	if data == null or Coop.is_paused(get_tree()):
+		_plan = {}
+		_row = false
+	else:
+		if not before.is_empty() and before["id"] != data.id:
+			_turn = 0
+		_plan = _plan_at(data, _entities.get_global_mouse_position())
+		if _row and Input.is_action_pressed(&"attack"):
+			if _plan["why"] == "" and data.layer in [Furnishing.Layer.FLOOR, Furnishing.Layer.WALL]:
+				build(data.id, _plan["tile"], _turn)
+		else:
+			_row = false
+	if before != _plan:
+		_ghost.queue_redraw()
+	var near := Vector3i.MAX if player.on_boards or data or (_panel and _panel.visible) else _store_near(player.global_position)
+	if near != _near_store:
+		_near_store = near
+		_hint.queue_redraw()
+	_open_doors()
+	_cut_walls(player, delta)
+
+
+## Doors stand open while someone is by them.
+func _open_doors() -> void:
+	for t: Vector2i in _at[Furnishing.Layer.WALL]:
+		if wall_at(t) != &"door":
+			continue
+		var p := piece_at(t, Furnishing.Layer.WALL)
+		var middle := Vector2(t * TILE) + Vector2(8, 8)
+		var mate := _door_half(t)
+		if mate != 2:
+			middle.x += 8.0 if mate == 0 else -8.0
+		var open := false
+		for who in Coop.players(get_tree()):
+			open = open or (who.lift <= 0.0 and who.global_position.distance_to(middle) < DOOR)
+		if open != bool(p["open"]):
+			p["open"] = open
+			((p["body"] as Node).get_child(0) as CollisionShape2D).set_deferred(&"disabled", open)
+			(p["node"] as Node2D).queue_redraw()
+			_sound(&"trunk_knock", middle)
+
+
+## Cuts the walls on our side down while he is indoors (or right behind them), and makes others that hide him
+## see-through.
+func _cut_walls(player: Player, delta: float) -> void:
+	var here := tile_at(player.global_position)
+	var inside := not player.on_boards and (_indoor.has(here) or _front.has(here))
+	var cut := move_toward(_cut, 1.0 if inside else 0.0, delta * 6.0)
+	if cut != _cut:
+		_cut = cut
+		for t: Vector2i in _front:
+			var p := piece_at(t, Furnishing.Layer.WALL)
+			if not p.is_empty():
+				(p["node"] as Node2D).queue_redraw()
+			if _at[Furnishing.Layer.HUNG].has(t):
+				(pieces[_at[Furnishing.Layer.HUNG][t]]["node"] as Node2D).modulate.a = 1.0 - _cut
+	var want := {}
+	if not player.on_boards:
+		var at := player.global_position
+		for y in range(0, 4):
+			for x in range(-1, 2):
+				var t := here + Vector2i(x, y)
+				var top := float(t.y * TILE)
+				if at.y > top + 1.0 or at.y < top - 48.0 or _front.has(t):
+					continue
+				if wall_at(t) != &"":
+					want[piece_at(t, Furnishing.Layer.WALL)["node"]] = true
+					if _at[Furnishing.Layer.HUNG].has(t):
+						want[pieces[_at[Furnishing.Layer.HUNG][t]]["node"]] = true
+	for n: Node2D in _faded.keys():
+		if not want.has(n):
+			n.modulate.a = move_toward(n.modulate.a, 1.0, 0.08)
+			if n.modulate.a >= 1.0:
+				_faded.erase(n)
+	for n: Node2D in want:
+		n.modulate.a = move_toward(n.modulate.a, 0.4, 0.08)
+		_faded[n] = true
+
+
+# ---------------------------------------------------------------- drawing
+
+func _pic(ci: CanvasItem, name_: String, at: Vector2, flip: bool = false, tint: Color = Color.WHITE) -> void:
+	var r: Rect2 = _map[name_]
+	ci.draw_texture_rect_region(_art, Rect2(at, Vector2(-r.size.x if flip else r.size.x, r.size.y)), r, tint)
+
+
+## Only the lowest `rows` of a picture.
+func _pic_foot(ci: CanvasItem, name_: String, at: Vector2, rows: float, flip: bool = false) -> void:
+	var r: Rect2 = _map[name_]
+	rows = minf(rows, r.size.y)
+	ci.draw_texture_rect_region(_art, Rect2(at, Vector2(-r.size.x if flip else r.size.x, rows)),
+		Rect2(r.position + Vector2(0, r.size.y - rows), Vector2(r.size.x, rows)))
+
+
+func pic_name(data: Furnishing, turn: int) -> String:
+	return data.pics[posmod(turn, data.pics.size())].get_slice(":", 0)
+
+
+func pic_flipped(data: Furnishing, turn: int) -> bool:
+	return data.pics.size() > 0 and data.pics[posmod(turn, data.pics.size())].ends_with(":flip")
+
+
+func pic_rect(data: Furnishing, turn: int) -> Rect2:
+	return _map[pic_name(data, turn)]
+
+
+static func _variant(t: Vector2i) -> int:
+	return posmod(t.x * 5 + t.y * 3 + (t.x * t.y) % 3, 4)
+
+
+func _redraw_floor(tile: Vector2i) -> void:
+	var block := Vector2i(floori(tile.x / 8.0), floori(tile.y / 8.0))
+	if not _floor_parts.has(block):
+		var n := Node2D.new()
+		n.draw.connect(_draw_floor.bind(n, block))
+		_flat.add_child(n)
+		_flat.move_child(n, 0)
+		_floor_parts[block] = n
+	(_floor_parts[block] as Node2D).queue_redraw()
+
+
+func _draw_floor(ci: Node2D, block: Vector2i) -> void:
+	for y in 8:
+		for x in 8:
+			var t := block * 8 + Vector2i(x, y)
+			var p := piece_at(t, Furnishing.Layer.FLOOR)
+			if not p.is_empty():
+				_pic(ci, "%s_%d" % [(p["data"] as Furnishing).pics[0], _variant(t)], Vector2(t * TILE))
+
+
+func _draw_flat(ci: Node2D, p: Dictionary, room: Vector2) -> void:
+	var r := pic_rect(p["data"], p["turn"])
+	_pic(ci, pic_name(p["data"], p["turn"]), ((room - r.size) / 2.0).round(), pic_flipped(p["data"], p["turn"]))
+
+
+func _draw_thing(ci: Node2D, p: Dictionary, rect: Rect2) -> void:
+	var data: Furnishing = p["data"]
+	var name_ := data.open_pic if bool(p["open"]) and data.open_pic != "" else pic_name(data, p["turn"])
+	var r: Rect2 = _map[name_]
+	var foot := rect.end.y - ci.position.y
+	if data.solid: # a little shade under it
+		var w := minf(r.size.x, rect.size.x) - 2.0
+		ci.draw_rect(Rect2(-w / 2.0, foot - 3.0, w, 4), Color(0.02, 0.015, 0.01, 0.3))
+	_pic(ci, name_, Vector2(roundf(-r.size.x / 2.0), roundf(foot - r.size.y)), pic_flipped(data, p["turn"]))
+
+
+func _draw_hung(ci: Node2D, p: Dictionary) -> void:
+	var r := pic_rect(p["data"], p["turn"])
+	_pic(ci, pic_name(p["data"], p["turn"]), Vector2(-r.size.x / 2.0, -17.0 - r.size.y / 2.0).round(), pic_flipped(p["data"], p["turn"]))
+
+
+## In a row of doors every two make a pair: 0 left half, 1 right half, 2 alone.
+func _door_half(t: Vector2i) -> int:
+	var n := 0
+	while wall_at(t + Vector2i(-n - 1, 0)) == &"door":
+		n += 1
+	if n % 2 == 1:
+		return 1
+	return 0 if wall_at(t + Vector2i.RIGHT) == &"door" else 2
+
+
+## A door in a wall that runs north-south.
+func _sideways(t: Vector2i) -> bool:
+	return wall_at(t + Vector2i.LEFT) == &"" and wall_at(t + Vector2i.RIGHT) == &""
+
+
+func _draw_wall(ci: Node2D, t: Vector2i) -> void:
+	var p := piece_at(t, Furnishing.Layer.WALL)
+	if p.is_empty():
+		return
+	var which := wall_at(t)
+	var foot := 0.5 # the tile's south edge
+	var high := roundf(lerpf(WALL, LOW, _cut)) if _front.has(t) else float(WALL)
+	var v := _variant(t)
+	var south := wall_at(t + Vector2i.DOWN)
+	if which == &"door" and _sideways(t):
+		if not bool(p["open"]): # a thin leaf between the two walls
+			ci.draw_rect(Rect2(5, foot - TILE - high, 6, TILE), Color("452c1b"))
+			ci.draw_rect(Rect2(5, foot - TILE - high, 1, TILE), Color("6b472d"))
+			ci.draw_rect(Rect2(10, foot - TILE - high, 1, TILE), Color("140c08"))
+			if south == &"":
+				ci.draw_rect(Rect2(5, foot - high, 6, high), Color("332014"))
+		return
+	if which == &"door":
+		var half := _door_half(t)
+		var part: String = ["door_left", "door_right", "door_one"][half]
+		var open := bool(p["open"])
+		if high >= WALL - 1:
+			_pic(ci, "wall_top_%d" % v, Vector2(0, foot - TILE - high))
+			_edges(ci, t, foot - TILE - high)
+		var leaf_rows := minf(high, 25.0)
+		if half != 1:
+			_pic_foot(ci, ("leaf_open_l" if open else ("leaf_one" if half == 2 else "leaf_l")), Vector2(2 if half == 2 else 3, foot - leaf_rows), leaf_rows)
+		if half == 1:
+			_pic_foot(ci, "leaf_open_r" if open else "leaf_r", Vector2(9 if open else 0, foot - leaf_rows), leaf_rows)
+		_pic_foot(ci, part, Vector2(0, foot - high), high)
+		return
+	if south == &"" or south == &"door" or (_front.has(t + Vector2i.DOWN) and not _front.has(t)):
+		_pic_foot(ci, "wall_face_%d" % v, Vector2(0, foot - high), high)
+		if which == &"window" and high >= WALL - 1:
+			_pic(ci, "window", Vector2(0, foot - high))
+		if south == &"":
+			ci.draw_rect(Rect2(0, foot, TILE, 2), Color(0.02, 0.015, 0.01, 0.35))
+	_pic(ci, "wall_top_%d" % v, Vector2(0, foot - TILE - high))
+	_edges(ci, t, foot - TILE - high)
+
+
+## The light line along the open sides of a wall's top.
+func _edges(ci: Node2D, t: Vector2i, y: float) -> void:
+	if wall_at(t + Vector2i.UP) == &"":
+		_pic(ci, "wall_edge_h", Vector2(0, y))
+	if wall_at(t + Vector2i.LEFT) == &"":
+		_pic(ci, "wall_edge_v", Vector2(0, y))
+	if wall_at(t + Vector2i.RIGHT) == &"":
+		_pic(ci, "wall_edge_v", Vector2(TILE - 3, y), true)
+
+
+func _draw_ghost() -> void:
+	if _plan.is_empty():
+		return
+	var data := kind(_plan["id"])
+	var tint := GOOD if _plan["why"] == "" else BAD
+	var rect := _rect_of(data, _plan["tile"])
+	rect.position -= _entities.global_position
+	_ghost.draw_rect(rect, Color(tint, 0.2))
+	_ghost.draw_rect(rect.grow(-0.5), Color(tint, 0.8), false, 1.0)
+	match data.layer:
+		Furnishing.Layer.FLOOR:
+			_pic(_ghost, "%s_%d" % [data.pics[0], _variant(_plan["tile"])], rect.position, false, tint)
+		Furnishing.Layer.RUG:
+			var r := pic_rect(data, _turn)
+			_pic(_ghost, pic_name(data, _turn), (rect.get_center() - r.size / 2.0).round(), pic_flipped(data, _turn), tint)
+		Furnishing.Layer.WALL:
+			_pic(_ghost, "wall_top_0", rect.position - Vector2(0, WALL), false, tint)
+			var foot := Vector2(rect.position.x, rect.end.y)
+			if data.wall == &"door":
+				_pic(_ghost, "leaf_one", foot + Vector2(2, -25), false, tint)
+				_pic(_ghost, "door_one", foot - Vector2(0, WALL), false, tint)
+			else:
+				_pic(_ghost, "wall_face_0", foot - Vector2(0, WALL), false, tint)
+				if data.wall == &"window":
+					_pic(_ghost, "window", foot - Vector2(0, WALL), false, tint)
+		Furnishing.Layer.THING:
+			var r := pic_rect(data, _turn)
+			_pic(_ghost, pic_name(data, _turn), Vector2(rect.get_center().x - r.size.x / 2.0, rect.end.y - r.size.y).round(), pic_flipped(data, _turn), tint)
+		_:
+			var r := pic_rect(data, _turn)
+			_pic(_ghost, pic_name(data, _turn), Vector2(rect.get_center().x - r.size.x / 2.0, rect.end.y - 17.0 - r.size.y / 2.0).round(), pic_flipped(data, _turn), tint)
+
+
+func _draw_hint() -> void:
+	if not pieces.has(_near_store):
+		return
+	var p: Dictionary = pieces[_near_store]
+	var r := _rect_of(p["data"], Vector2i(_near_store.x, _near_store.y))
+	WorldHint.draw_key(_hint, Vector2(r.get_center().x, r.end.y - pic_rect(p["data"], p["turn"]).size.y - 2.0) - _entities.global_position)
+
+
+## On the maps: tile -> colour.
+func map_tiles() -> Dictionary:
+	var out := {}
+	for t: Vector2i in _at[Furnishing.Layer.FLOOR]:
+		out[t] = Color("5a3d28")
+	for t: Vector2i in _at[Furnishing.Layer.WALL]:
+		out[t] = Color("c99a5f") if wall_at(t) != &"door" else Color("6d4a2c")
+	return out
+
+
+func _sound(set_name: StringName, at: Vector2) -> void:
+	var path := "res://assets/audio/sfx/%s.tres" % set_name
+	if not ResourceLoader.exists(path):
+		return
+	var s := AudioStreamPlayer2D.new()
+	s.stream = load(path)
+	s.bus = &"SFX"
+	s.position = at
+	s.max_distance = 420.0
+	s.volume_db = -5.0
+	s.finished.connect(s.queue_free)
+	_entities.add_child(s)
+	s.play()
+
+
+func _thump(rect: Rect2) -> void:
+	_sound(&"trunk_knock", rect.get_center())
+	var p := CPUParticles2D.new()
+	p.position = Vector2(rect.get_center().x, rect.end.y + 1)
+	p.texture = preload("res://assets/art/environment/forest/fx_dust.png")
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 8
+	p.lifetime = 0.5
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(rect.size.x / 2.0, 2)
+	p.direction = Vector2.UP
+	p.spread = 80.0
+	p.initial_velocity_min = 6.0
+	p.initial_velocity_max = 16.0
+	p.gravity = Vector2.ZERO
+	p.color = Color(0.62, 0.53, 0.40, 0.5)
+	p.finished.connect(p.queue_free)
+	_entities.add_child(p)
+	p.emitting = true
+
+
+# ---------------------------------------------------------------- co-op and saving
+
+## Coop: what another player did.
+func remote(event: StringName, args: Array) -> void:
+	match event:
+		&"home_put":
+			put(StringName(args[0]), args[1], int(args[2]))
+			if kind(StringName(args[0])):
+				_thump(_rect_of(kind(StringName(args[0])), args[1]))
+		&"home_gone":
+			take_away(args[0], false)
+		&"home_open":
+			if pieces.has(args[0]):
+				pieces[args[0]]["busy"] = args[1]
+				set_open(args[0], args[1])
+		&"home_store":
+			if pieces.has(args[0]) and pieces[args[0]]["store"]:
+				_fill(pieces[args[0]]["store"], args[1])
+
+
+func save_state() -> Dictionary:
+	var list: Array = []
+	for key: Vector3i in pieces:
+		var p: Dictionary = pieces[key]
+		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"])])
+	return {"pieces": list}
+
+
+func load_state(state: Dictionary) -> void:
+	clear()
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	fort.batch(true)
+	for row: Array in state.get("pieces", []):
+		put(StringName(row[0]), row[1], int(row[2]), row[3])
+	fort.batch(false)
+	_settle()

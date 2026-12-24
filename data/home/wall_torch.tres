@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_7ads1"]
+
+[resource]
+script = ExtResource("1_7ads1")
+id = &"wall_torch"
+layer = 4
+pics = PackedStringArray("wall_torch", "wall_torch:flip")
+solid = false
+light = 78.0
+light_at = Vector2(3, -10)
+fire = true

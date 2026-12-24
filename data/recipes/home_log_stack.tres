@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ojtgj"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_oljbt"]
+[ext_resource type="Resource" path="res://data/items/home_log_stack.tres" id="3_2utk1"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_0l1gk"]
+
+[resource]
+script = ExtResource("4_0l1gk")
+id = &"home_log_stack"
+result = ExtResource("3_2utk1")
+ingredients = Array[ExtResource("1_ojtgj")]([ExtResource("2_oljbt")])
+amounts = PackedInt32Array(6)
+category = "Hall and yard"

@@ -166,7 +166,24 @@ func can_plant(cell: Vector2i) -> bool:
 	return plots.has(cell) and plots[cell]["crop"] == null and not plots[cell]["withered"]
 
 
+## Plots that lie under a wall or a house now are gone (a save from before the town was laid out anew).
+func settle_town() -> void:
+	for cell: Vector2i in plots.keys():
+		if _built_on(cell):
+			untill(cell)
+
+
+func _built_on(cell: Vector2i) -> bool:
+	for g: StringName in [&"fort", &"home"]:
+		var builder := get_tree().get_first_node_in_group(g)
+		if builder and bool(builder.call(&"is_taken", cell)):
+			return true
+	return false
+
+
 func _tile_is_free(cell: Vector2i) -> bool:
+	if _built_on(cell):
+		return false
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(T - 4, T - 4)
 	var query := PhysicsShapeQueryParameters2D.new()

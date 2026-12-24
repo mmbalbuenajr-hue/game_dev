@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/chest.tres" id="1_a6xga"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_chest.png" id="2_3c5j6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_s16bg"]
+
+[resource]
+script = ExtResource("3_s16bg")
+id = &"home_chest"
+display_name = "Iron-bound Chest"
+description = "Holds 20 things."
+icon = ExtResource("2_3c5j6")
+max_stack = 999
+furnishing = ExtResource("1_a6xga")

@@ -18,6 +18,8 @@ extends Node
 
 signal changed
 
+const TOWN_PLAN := 2 ## raise it when the camp's own walls move
+
 const CELL := 32
 const TILE := 16
 const HEIGHT := 36.0
@@ -52,6 +54,8 @@ var stairs: Dictionary = {}
 ## The camp's own walls, up from the first day (the tests start without them).
 static var starter: bool = true
 
+var _batching: bool = false
+var _to_clear: Array[Rect2] = []
 var _tiles: Dictionary = {} # tile -> Vector3i: x, y, side (stairs) or -1 (a piece)
 var _map: Dictionary = {}
 var _art: Texture2D
@@ -90,18 +94,19 @@ func _player() -> Player:
 
 # ---------------------------------------------------------------- the camp's walls
 
-const CAMP := Rect2i(71, 46, 13, 13) ## cells: the outer wall runs along the edge of this
-const CAMP_TOWERS: Array[Vector2i] = [Vector2i(71, 46), Vector2i(83, 46), Vector2i(71, 52), Vector2i(83, 52),
-	Vector2i(71, 58), Vector2i(83, 58), Vector2i(74, 58), Vector2i(79, 58)]
-const CAMP_GATES: Array[Vector2i] = [Vector2i(76, 58), Vector2i(77, 58), Vector2i(76, 46), Vector2i(77, 46)]
-const CAMP_STAIRS: Array[Vector3i] = [Vector3i(73, 46, Side.S), Vector3i(81, 46, Side.S), Vector3i(71, 54, Side.E),
-	Vector3i(83, 54, Side.W)]
+const CAMP := Rect2i(68, 43, 18, 18) ## cells: the outer wall runs along the edge of this
+const CAMP_TOWERS: Array[Vector2i] = [Vector2i(68, 43), Vector2i(85, 43), Vector2i(68, 52), Vector2i(85, 51),
+	Vector2i(68, 60), Vector2i(85, 60), Vector2i(75, 60), Vector2i(78, 60)]
+const CAMP_GATES: Array[Vector2i] = [Vector2i(76, 60), Vector2i(77, 60), Vector2i(85, 54)]
+const CAMP_STAIRS: Array[Vector3i] = [Vector3i(70, 43, Side.S), Vector3i(83, 43, Side.S), Vector3i(68, 58, Side.E),
+	Vector3i(85, 48, Side.W)]
 
 
 func _raise_starter() -> void:
 	var ground := Rect2(Vector2(CAMP.position * CELL), Vector2(CAMP.size * CELL))
 	# Trees go from the yard, and from in front of the walls, where their crowns would hide them.
 	_clear_trees(Rect2(ground.position - Vector2(40, 4), ground.size + Vector2(80, 84)))
+	batch(true)
 	for y in range(CAMP.position.y, CAMP.end.y):
 		for x in range(CAMP.position.x, CAMP.end.x):
 			if x == CAMP.position.x or x == CAMP.end.x - 1 or y == CAMP.position.y or y == CAMP.end.y - 1:
@@ -110,6 +115,7 @@ func _raise_starter() -> void:
 	for s in CAMP_STAIRS:
 		clear_ground(stairs_rect(s).grow(18), false) # room to walk up
 		_set_stairs(s)
+	batch(false)
 	# The ways in are kept free.
 	for g in CAMP_GATES:
 		clear_ground(Rect2(Vector2(g * CELL) - Vector2(8, 40), Vector2(CELL + 16, CELL + 80)), false)
@@ -293,6 +299,11 @@ func why_not(kind: StringName, cell: Vector2i, side: int = -1) -> String:
 		var land := Rect2(ground.get_used_rect().grow(-1))
 		if not Rect2(land.position * TILE, land.size * TILE).encloses(rect):
 			return "NO ROOM"
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	if home:
+		for tile in _tiles_of(rect):
+			if home.is_taken(tile):
+				return "TAKEN"
 	var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand
 	if farm:
 		for tile in _tiles_of(rect):
@@ -458,7 +469,7 @@ func _set_piece(cell: Vector2i, kind: StringName, open: bool) -> void:
 	_add_node(p, "front", top_left + Vector2(0, CELL - 0.5), _draw_front.bind(cell))
 	if kind == &"tower":
 		_add_node(p, "roof", top_left + Vector2(0, CELL - 0.4), _draw_roof.bind(cell))
-		var lamp := FortLamp.new()
+		var lamp := Lamp.new()
 		lamp.position = top_left + Vector2(CELL / 2.0, CELL - HEIGHT - 26.0)
 		_entities.add_child(lamp)
 		p["lamp"] = lamp
@@ -589,8 +600,35 @@ func _redraw(cell: Vector2i) -> void:
 		n.queue_redraw()
 
 
+## Many pieces going down at once (the town, a loaded game): their ground is cleared in one go at the end.
+func batch(on: bool) -> void:
+	_batching = on
+	if on or _to_clear.is_empty():
+		return
+	var tiles := {}
+	var box := _to_clear[0]
+	for rect in _to_clear:
+		box = box.merge(rect)
+		for tile in _tiles_of(rect):
+			tiles[tile] = true
+	_to_clear.clear()
+	for h in _things_in(box.grow(4)):
+		if tiles.has(Vector2i((h.global_position / TILE).floor())):
+			_remove_thing(h)
+	for node in get_tree().get_nodes_in_group(&"ground_cover"):
+		if tiles.has(Vector2i(((node as Node2D).global_position / TILE).floor())):
+			node.queue_free()
+	var grass := get_tree().get_first_node_in_group(&"tall_grass")
+	if grass:
+		for tile: Vector2i in tiles:
+			grass.call(&"clear_under", Rect2(Vector2(tile * TILE), Vector2(TILE, TILE)))
+
+
 ## Takes plants, tall grass and small things off the ground under a new piece.
 func clear_ground(rect: Rect2, trees_too: bool = true) -> void:
+	if _batching:
+		_to_clear.append(rect)
+		return
 	for h in _things_in(rect.grow_individual(3, 2, 3, 4)):
 		if trees_too or not h.has_node(^"Canopy"):
 			_remove_thing(h)
@@ -1086,12 +1124,20 @@ func save_state() -> Dictionary:
 	var list: Array = []
 	for cell: Vector2i in pieces:
 		list.append([cell, pieces[cell]["kind"], pieces[cell]["open"]])
-	return {"pieces": list, "stairs": stairs.keys()}
+	return {"town": TOWN_PLAN, "pieces": list, "stairs": stairs.keys()}
 
 
 func load_state(state: Dictionary) -> void:
-	clear()
+	if int(state.get("town", 1)) == TOWN_PLAN:
+		clear()
+	else: # the camp's walls stand elsewhere now: keep the new ones, add what he built himself outside
+		var old := Rect2i(71, 46, 13, 13)
+		var room := CAMP.grow(1)
+		state = {"pieces": (state.get("pieces", []) as Array).filter(func(r: Array) -> bool: return not old.has_point(r[0]) and not room.has_point(r[0])),
+			"stairs": (state.get("stairs", []) as Array).filter(func(k: Vector3i) -> bool: return not room.has_point(Vector2i(k.x, k.y)))}
+	batch(true)
 	for row: Array in state.get("pieces", []):
 		_set_piece(row[0], StringName(row[1]), bool(row[2]))
 	for key: Vector3i in state.get("stairs", []):
 		_set_stairs(key)
+	batch(false)

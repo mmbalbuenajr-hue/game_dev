@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/cauldron.tres" id="1_3wdsd"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_cauldron.png" id="2_71w6j"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_t4l6w"]
+
+[resource]
+script = ExtResource("3_t4l6w")
+id = &"home_cauldron"
+display_name = "Iron Cauldron"
+description = "Black with old soup."
+icon = ExtResource("2_71w6j")
+max_stack = 999
+furnishing = ExtResource("1_3wdsd")

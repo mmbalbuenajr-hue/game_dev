@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_slx7x"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="2_kgalf"]
+[ext_resource type="Resource" path="res://data/items/home_bear_rug.tres" id="3_5fdmx"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_wjajc"]
+
+[resource]
+script = ExtResource("4_wjajc")
+id = &"home_bear_rug"
+result = ExtResource("3_5fdmx")
+ingredients = Array[ExtResource("1_slx7x")]([ExtResource("2_kgalf")])
+amounts = PackedInt32Array(4)
+category = "Furniture"

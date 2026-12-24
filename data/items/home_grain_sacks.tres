@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/grain_sacks.tres" id="1_p55ur"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_grain_sacks.png" id="2_ublhb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_y4aqu"]
+
+[resource]
+script = ExtResource("3_y4aqu")
+id = &"home_grain_sacks"
+display_name = "Grain Sacks"
+description = "Two sacks of barley."
+icon = ExtResource("2_ublhb")
+max_stack = 999
+furnishing = ExtResource("1_p55ur")

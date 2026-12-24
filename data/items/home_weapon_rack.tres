@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/weapon_rack.tres" id="1_pgijg"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_weapon_rack.png" id="2_wxh1f"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_cp7m7"]
+
+[resource]
+script = ExtResource("3_cp7m7")
+id = &"home_weapon_rack"
+display_name = "Weapon Rack"
+description = "Spears, axe and sword."
+icon = ExtResource("2_wxh1f")
+max_stack = 999
+furnishing = ExtResource("1_pgijg")

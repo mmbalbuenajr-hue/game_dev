@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/barrel.tres" id="1_y35as"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_barrel.png" id="2_qup52"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_jjioy"]
+
+[resource]
+script = ExtResource("3_jjioy")
+id = &"home_barrel"
+display_name = "Oak Barrel"
+description = "Holds 5 things."
+icon = ExtResource("2_qup52")
+max_stack = 999
+furnishing = ExtResource("1_y35as")

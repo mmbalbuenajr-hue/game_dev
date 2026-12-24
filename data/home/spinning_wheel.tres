@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_ss5xm"]
+
+[resource]
+script = ExtResource("1_ss5xm")
+id = &"spinning_wheel"
+size = Vector2i(2, 1)
+pics = PackedStringArray("spinning_wheel", "spinning_wheel:flip")

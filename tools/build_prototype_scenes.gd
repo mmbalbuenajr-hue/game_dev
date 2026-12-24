@@ -115,6 +115,22 @@ const CAMP_LAYOUT := {
 	"firewood_pile": Vector2i(154, 100), "stump_axe": Vector2i(155, 102),
 }
 const BONFIRE_CELL := Vector2i(152, 101)
+## The town (a walled yard with the house in it: Fort.CAMP, Home). The forest is scattered round the old
+## camp above, so it never changes; then _lay_out_town moves the camp pieces here, paints the paths and
+## clears the yard. Prop name -> cell.
+const TOWN := Rect2i(136, 86, 36, 36) ## tiles, the walls included
+const TOWN_HOUSE := Rect2i(145, 91, 18, 13) ## tiles, its walls included
+const TOWN_LAYOUT := {
+	"tent_old": Vector2i(143, 113), "bedroll": Vector2i(147, 114), "log_seat": Vector2i(150, 110),
+	"firewood_pile": Vector2i(160, 115), "stump_axe": Vector2i(162, 116),
+}
+const TOWN_FIRE := Vector2i(153, 110)
+const TOWN_SPAWN := Vector2i(154, 113)
+## Beaten earth: [from, to, half width], in tile corners.
+const TOWN_PATHS := [[Vector2(154, 103), Vector2(154, 127), 2.0], [Vector2(154, 109), Vector2(177, 109), 1.2],
+	[Vector2(154, 111), Vector2(143, 112), 1.2], [Vector2(151, 109), Vector2(144, 104), 1.2],
+	[Vector2(154, 110.5), Vector2(154.2, 110.5), 4.6], [Vector2(162, 113), Vector2(164.5, 113), 3.4],
+	[Vector2(155, 110), Vector2(162, 113), 1.2], [Vector2(141, 91.5), Vector2(143, 95), 1.0]]
 const SPAWN_CELL := Vector2i(150, 101)
 ## Bare ground around the camp, in tiles from CAMP_CENTER.
 const CLEARING_RADIUS := 6.5
@@ -150,16 +166,16 @@ const WATER := 2 # terrain id of the water in the pond tileset's terrain set (di
 ## Farm: a field south of the camp (tiles there can be tilled with the hoe) and a well beside it
 ## (two tiles wide: WELL_CELL and the tile to its right). Withered plots: already tilled, with dead
 ## plants to clear (hoe or E) before planting.
-const FARM_FIELD := Rect2i(148, 105, 7, 3)
-const WITHERED_PLOTS := Rect2i(148, 105, 4, 2)
-const WELL_CELL := Vector2i(156, 106)
+const FARM_FIELD := Rect2i(138, 95, 6, 6)
+const WITHERED_PLOTS := Rect2i(138, 95, 4, 2)
+const WELL_CELL := Vector2i(141, 104)
 ## Map icons (minimap): node name -> icon.
 const MAP_ICONS := {"TentOld": "tent", "Bonfire": "fire", "Well": "well", "Workbench": "bench",
 	"CharcoalKiln": "kiln"}
 ## The wooden workbench (crafting), east of the fire.
-const WORKBENCH_CELL := Vector2i(156, 99)
+const WORKBENCH_CELL := Vector2i(161, 112)
 ## The charcoal kiln (logs -> charcoal, the bonfire's fuel), east of the firewood and the axe stump.
-const KILN_CELL := Vector2i(158, 102)
+const KILN_CELL := Vector2i(165, 113)
 const FARM_ART := "res://assets/art/farming/"
 const CAMP_ART := "res://assets/art/environment/camp/"
 ## Items: one ItemData .tres each in data/items/ (made once; the build keeps designer edits).
@@ -1651,6 +1667,9 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 		for x in MAP_W + 1:
 			if _water_value(ponds, Vector2(x, y)) < 1.9:
 				row[x] = 0
+			var town := _town_ground(Vector2(x, y))
+			if town >= 0:
+				row[x] = town
 		shore.append(row)
 	var pond_rng := RandomNumberGenerator.new()
 	pond_rng.seed = POND_SEED
@@ -1688,12 +1707,13 @@ func _build_test_map(ts: TileSet, props: Dictionary) -> Node:
 	_build_puddles(root)
 	_build_footprints(root)
 	_build_tall_grass(root)
+	_lay_out_town(entities)
 	_clear_camp(entities)
 	_chunk_entities(entities, root)
 	_build_boat(entities, root)
 
 	var player := (load("res://game/player/player.tscn") as PackedScene).instantiate() as Node2D
-	player.position = Vector2(spawn * T)
+	player.position = Vector2(TOWN_SPAWN * T)
 	_add(entities, player, root)
 	# Monsters roam the forest away from the camp (spawned at run time into Entities).
 	_add(root, _build_monster_spawner(), root)
@@ -1756,14 +1776,52 @@ func _build_well() -> Node2D:
 
 ## Keeps the camp readable: removes every scattered prop (trees, bushes, rocks, grass) whose picture
 ## overlaps a camp piece, the bonfire, the well or the farm field, and tags the minimap icons.
+## The town's ground at a tile corner: 0 beaten earth, 1 grass, -1 not the town's business.
+func _town_ground(at: Vector2) -> int:
+	var wobble := 0.35 * sin(at.x * 1.7 + at.y * 0.9) + 0.25 * sin(at.y * 2.3 - at.x * 0.7)
+	for path: Array in TOWN_PATHS:
+		var near := Geometry2D.get_closest_point_to_segment(at, path[0], path[1])
+		if at.distance_to(near) <= float(path[2]) + (wobble if float(path[2]) > 3.0 else wobble * 0.3):
+			return 0
+	var field := Rect2(FARM_FIELD)
+	if field.grow(0.1).has_point(at) or Rect2(TOWN_HOUSE).grow(-1.0).has_point(at):
+		return 0
+	return 1 if Rect2(TOWN).grow(1.0).has_point(at) else -1
+
+
+## Moves the camp's pieces to their places in the town and clears its yard: no trees, rocks or bushes
+## inside the walls or right in front of them, nothing at all on the paths, the field and under the house.
+func _lay_out_town(entities: Node2D) -> void:
+	for prop_name: String in TOWN_LAYOUT:
+		(entities.get_node(prop_name.to_pascal_case()) as Node2D).position = _cell_base(TOWN_LAYOUT[prop_name])
+	(entities.get_node("Bonfire") as Node2D).position = _cell_base(TOWN_FIRE)
+	var yard := Rect2(TOWN)
+	var front := Rect2(TOWN).grow_individual(2, 0, 2, 5) # crowns there would hide the walls
+	for child in entities.get_children():
+		var node := child as Node2D
+		if not node.has_node("Sprite") or node.name in MAP_ICONS or TOWN_LAYOUT.has(_snake(node.name)):
+			continue
+		var at := node.position / T
+		var gone := false
+		if yard.has_point(at):
+			gone = node.has_node("Body") or node.has_node("Canopy") or Rect2(TOWN_HOUSE).grow(1.0).has_point(at)
+			for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.ONE]:
+				gone = gone or _town_ground(at.floor() + corner) == 0
+		elif front.has_point(at):
+			gone = node.has_node("Canopy") or absf(at.x - 154.0) < 3.5
+		if gone:
+			entities.remove_child(node)
+			node.free()
+
+
 func _clear_camp(entities: Node2D) -> void:
 	var keep: Array[Rect2] = []
-	for prop_name: String in CAMP_LAYOUT:
+	for prop_name: String in TOWN_LAYOUT:
 		keep.append(_picture_rect(entities.get_node(prop_name.to_pascal_case()) as Node2D))
 	keep.append(_picture_rect(entities.get_node("Well") as Node2D))
 	keep.append(_picture_rect(entities.get_node("Workbench") as Node2D).grow(6.0))
 	keep.append(_picture_rect(entities.get_node("CharcoalKiln") as Node2D).grow(6.0))
-	var fire_base := _cell_base(BONFIRE_CELL)
+	var fire_base := _cell_base(TOWN_FIRE)
 	keep.append(Rect2(fire_base - Vector2(28, 40), Vector2(56, 46)))
 	keep.append(Rect2(Vector2(FARM_FIELD.position * T), Vector2(FARM_FIELD.size * T)))
 	for child in entities.get_children():
@@ -1771,7 +1829,7 @@ func _clear_camp(entities: Node2D) -> void:
 		if node.name in MAP_ICONS:
 			node.add_to_group(&"map_icon", true)
 			node.set_meta(&"map_icon", MAP_ICONS[node.name])
-		if not node.has_node("Sprite") or node.name in MAP_ICONS or CAMP_LAYOUT.has(_snake(node.name)):
+		if not node.has_node("Sprite") or node.name in MAP_ICONS or TOWN_LAYOUT.has(_snake(node.name)):
 			continue
 		var r := _picture_rect(node)
 		for k in keep:

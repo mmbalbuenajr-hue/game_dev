@@ -416,6 +416,9 @@ func _kept_clear(cell: Vector2i) -> bool:
 		_fort = get_tree().get_first_node_in_group(&"fort")
 	if _fort and bool(_fort.call(&"is_taken", cell)):
 		return true
+	var home := get_tree().get_first_node_in_group(&"home")
+	if home and bool(home.call(&"is_taken", cell)):
+		return true
 	for spot: Vector2i in keep_clear:
 		if Vector2(cell).distance_to(Vector2(spot)) < float(keep_clear[spot]):
 			return true

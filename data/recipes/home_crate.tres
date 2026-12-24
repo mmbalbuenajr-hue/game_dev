@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_awpey"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_md18j"]
+[ext_resource type="Resource" path="res://data/items/home_crate.tres" id="3_vj251"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_vegfp"]
+
+[resource]
+script = ExtResource("4_vegfp")
+id = &"home_crate"
+result = ExtResource("3_vj251")
+ingredients = Array[ExtResource("1_awpey")]([ExtResource("2_md18j")])
+amounts = PackedInt32Array(3)
+category = "Storage"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_7epd2"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_a7lfm"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_kcb1s"]
+[ext_resource type="Resource" path="res://data/items/home_keg.tres" id="4_hiide"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_7csx0"]
+
+[resource]
+script = ExtResource("5_7csx0")
+id = &"home_keg"
+result = ExtResource("4_hiide")
+ingredients = Array[ExtResource("1_7epd2")]([ExtResource("2_a7lfm"), ExtResource("3_kcb1s")])
+amounts = PackedInt32Array(3, 1)
+category = "Kitchen"

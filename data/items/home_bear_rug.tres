@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/bear_rug.tres" id="1_h6x7v"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_bear_rug.png" id="2_hrles"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_0dfor"]
+
+[resource]
+script = ExtResource("3_0dfor")
+id = &"home_bear_rug"
+display_name = "Bear Hide"
+description = "It lost."
+icon = ExtResource("2_hrles")
+max_stack = 999
+furnishing = ExtResource("1_h6x7v")

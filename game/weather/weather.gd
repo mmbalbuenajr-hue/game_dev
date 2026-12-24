@@ -63,6 +63,7 @@ var _by_id: Dictionary = {}
 var _clouds_rect: ColorRect
 var _fog_rect: ColorRect
 var _rain_light: CPUParticles2D
+var _muffle: float = 1.0
 var _rain_heavy: CPUParticles2D
 var _splash_light: CPUParticles2D
 var _splash_heavy: CPUParticles2D
@@ -371,6 +372,10 @@ func _update_visuals(delta: float) -> void:
 	_set_particles(_rain_heavy, heavy)
 	_set_particles(_splash_light, light)
 	_set_particles(_splash_heavy, heavy)
+	var inside := _player != null and Home.sheltered(get_tree(), _player.global_position)
+	_muffle = move_toward(_muffle, 0.3 if inside else 1.0, delta * 2.0) # the rain on the roof
+	light *= _muffle
+	heavy *= _muffle
 	_sound_light.volume_db = linear_to_db(maxf(light * (1.0 - heavy * 0.8) * 0.8, 0.0001))
 	_sound_heavy.volume_db = linear_to_db(maxf(heavy * 0.9, 0.0001))
 	for s: AudioStreamPlayer in [_sound_light, _sound_heavy]:
@@ -386,6 +391,14 @@ func _update_visuals(delta: float) -> void:
 	if _flash_t > 0.12:
 		flash += 0.2 * exp(-(_flash_t - 0.12) * 8.0) # the second, longer flicker
 	_flash_rect.color.a = flash if _flash_t < 1.5 else 0.0
+
+
+## Home: where the roofs are (one texel a map tile), so fog and cloud shadows stay out of the rooms.
+func set_roof(roof: Texture2D, map_px: Vector2) -> void:
+	for rect: ColorRect in [_clouds_rect, _fog_rect]:
+		if rect:
+			(rect.material as ShaderMaterial).set_shader_parameter(&"roof", roof)
+			(rect.material as ShaderMaterial).set_shader_parameter(&"map_size", map_px)
 
 
 func _set_overlay(rect: ColorRect, amount: float) -> void:

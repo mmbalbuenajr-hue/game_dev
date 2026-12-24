@@ -78,7 +78,7 @@ func _host() -> void:
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	_check(_coop().host(PORT), "opens his world")
 	# a plot tilled before anyone joins: the guest must get it with the world
-	var early := Vector2i((_at(Vector2(-60, 60)) / 16.0).floor())
+	var early := Vector2i((_at(Vector2(-70, 30)) / 16.0).floor())
 	while not farm.can_till(early):
 		early += Vector2i(1, 0)
 	farm.till(early)
@@ -139,8 +139,11 @@ func _host() -> void:
 	_check(await _until(func() -> bool: return treasure.mark_at(chest) < 0, 20.0), "the chest she dug up is gone here")
 	(get_first_node_in_group(&"gravestones") as Gravestones)._on_knocked_out()
 	var fort := get_first_node_in_group(&"fort") as Fort
-	_check(await _until(func() -> bool: return fort.kind_at(Vector2i(77, 62)) == &"wall", 40.0), "the wall she built stands here")
-	_check(await _until(func() -> bool: return not bool(fort.pieces[Vector2i(77, 46)]["open"]), 5.0), "the gate she shut is shut here")
+	_check(await _until(func() -> bool: return fort.kind_at(Vector2i(77, 64)) == &"wall", 40.0), "the wall she built stands here")
+	_check(await _until(func() -> bool: return not bool(fort.pieces[Vector2i(77, 60)]["open"]), 5.0), "the gate she shut is shut here")
+	var home := get_first_node_in_group(&"home") as Home
+	var crate := Vector3i(156, 126, Furnishing.Layer.THING)
+	_check(await _until(func() -> bool: return home.pieces.has(crate) and (home.pieces[crate]["store"] as Inventory).slots[0].count == 3, 8.0), "her crate stands here with her three stones in it")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
 	# she rows the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
@@ -274,14 +277,26 @@ func _guest() -> void:
 	_check(await _until(func() -> bool: return graves.graves.any(func(g: Dictionary) -> bool: return g["name"] == "BRAM")), "the host's gravestone stands here too")
 	# the fort: she builds outside the walls, opens a gate, climbs
 	var fort := get_first_node_in_group(&"fort") as Fort
-	_check(fort.pieces.size() == 48, "the camp's walls stand in her world too (%d)" % fort.pieces.size())
-	var spot := Vector2i(77, 62)
+	_check(fort.pieces.size() == 68, "the camp's walls stand in her world too (%d)" % fort.pieces.size())
+	var spot := Vector2i(77, 64)
 	fort.clear_ground(Fort.cell_rect(spot))
 	p.global_position = Fort.cell_center(spot) + Vector2(50, 0)
 	await create_timer(0.3).timeout
 	_check(fort.build(&"wall", spot), "she builds a wall (%s)" % fort.why_not(&"wall", spot))
-	_check(fort.toggle_gate(Vector2i(76, 46)), "and shuts the north gate")
-	p.global_position = Vector2(73 * 32 + 16, 46 * 32 + 18)
+	_check(fort.toggle_gate(Vector2i(76, 60)), "and shuts the south gate")
+	var house := get_first_node_in_group(&"home") as Home
+	_check(house.is_indoor(Vector2i(154, 101)), "the house stands in her world too")
+	p.inventory.add(load(Home.ITEM % &"crate") as ItemData, 1)
+	_check(house.build(&"crate", Vector2i(156, 126)), "she sets a crate down (%s)" % house.why_not(house.kind(&"crate"), Vector2i(156, 126)))
+	var crate := Vector3i(156, 126, Furnishing.Layer.THING)
+	house.open_store(crate)
+	p.inventory.add(load("res://data/items/stones.tres") as ItemData, 3)
+	for i in p.inventory.slots.size():
+		if p.inventory.slots[i].item and p.inventory.slots[i].item.id == &"stones":
+			house._panel.move(p.inventory, i, house._panel.store, 3)
+			break
+	house._panel.close()
+	p.global_position = Vector2(73 * 32 + 16, 43 * 32 + 18)
 	p.enter_boards(Fort.HEIGHT)
 	await create_timer(2.0).timeout
 	p.leave_boards()

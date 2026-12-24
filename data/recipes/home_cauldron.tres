@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_t8snq"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_38mnr"]
+[ext_resource type="Resource" path="res://data/items/home_cauldron.tres" id="3_pimyb"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_mlib8"]
+
+[resource]
+script = ExtResource("4_mlib8")
+id = &"home_cauldron"
+result = ExtResource("3_pimyb")
+ingredients = Array[ExtResource("1_t8snq")]([ExtResource("2_38mnr")])
+amounts = PackedInt32Array(6)
+category = "Kitchen"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_i3p2t"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_ecish"]
+[ext_resource type="Resource" path="res://data/items/home_plank_floor.tres" id="3_4bwge"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_nbrbr"]
+
+[resource]
+script = ExtResource("4_nbrbr")
+id = &"home_plank_floor"
+result = ExtResource("3_4bwge")
+result_count = 4
+ingredients = Array[ExtResource("1_i3p2t")]([ExtResource("2_ecish")])
+amounts = PackedInt32Array(1)
+category = "House"

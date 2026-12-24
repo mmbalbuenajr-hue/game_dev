@@ -66,6 +66,8 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 
 ## A piece of a fort (Fort): &"wall", &"gate", &"tower" or &"stairs". Left click puts it down.
 @export var structure: StringName = &""
+## Something of a house (Home): a wall, a floor, furniture. Left click puts it down.
+@export var furnishing: Furnishing
 
 @export_group("Fishing")
 ## A fishing rod (Kind TOOL): its cast, fight and rig (game/fishing/). Left click casts it.

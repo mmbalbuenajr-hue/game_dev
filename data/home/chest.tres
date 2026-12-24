@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_svdsp"]
+
+[resource]
+script = ExtResource("1_svdsp")
+id = &"chest"
+size = Vector2i(2, 1)
+pics = PackedStringArray("chest")
+slots = 20
+open_pic = "chest_open"

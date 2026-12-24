@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_l25bo"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_8sll8"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_7u3nc"]
+[ext_resource type="Resource" path="res://data/items/home_table.tres" id="4_kx12q"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_dl87e"]
+
+[resource]
+script = ExtResource("5_dl87e")
+id = &"home_table"
+result = ExtResource("4_kx12q")
+ingredients = Array[ExtResource("1_l25bo")]([ExtResource("2_8sll8"), ExtResource("3_7u3nc")])
+amounts = PackedInt32Array(5, 2)
+category = "Furniture"

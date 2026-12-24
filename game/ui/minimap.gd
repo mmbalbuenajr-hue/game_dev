@@ -28,7 +28,7 @@ const ARROW_EDGE := Color("1a1206")
 const NAME := Color("e8dcc0")
 const SUBNAME := Color("9a8a68")
 ## Area names: within this many tiles of the bonfire it's the camp.
-const CAMP_RADIUS := 12.0
+const CAMP_RADIUS := 25.0
 
 var _player: Player
 var _ground: TileMapLayer
@@ -350,6 +350,13 @@ func _draw() -> void:
 			var p := to_view(Vector2(cell * TILE)).round()
 			if Rect2(Vector2.ZERO, VIEW).has_point(p) and _explored[cell.y * _map_size.x + cell.x] > 0.5:
 				draw_rect(Rect2(p, Vector2(PX, PX)), PLOT_WET if _farm.is_watered(cell) else PLOT)
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	if home:
+		var rooms := home.map_tiles()
+		for tile: Vector2i in rooms:
+			var p := to_view(Vector2(tile * TILE)).round()
+			if Rect2(Vector2.ZERO, VIEW).has_point(p) and is_explored(tile):
+				draw_rect(Rect2(p, Vector2(PX, PX)), rooms[tile])
 	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 	if fort:
 		for tile: Vector2i in fort.map_tiles():

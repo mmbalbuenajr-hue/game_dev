@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_04dr3"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_tiy7c"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_6djqc"]
+[ext_resource type="Resource" path="res://data/items/home_churn.tres" id="4_ausru"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_ga7id"]
+
+[resource]
+script = ExtResource("5_ga7id")
+id = &"home_churn"
+result = ExtResource("4_ausru")
+ingredients = Array[ExtResource("1_04dr3")]([ExtResource("2_tiy7c"), ExtResource("3_6djqc")])
+amounts = PackedInt32Array(1, 1)
+category = "Kitchen"

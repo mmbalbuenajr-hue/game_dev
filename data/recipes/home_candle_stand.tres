@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_gyve0"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_dqlll"]
+[ext_resource type="Resource" path="res://data/items/home_candle_stand.tres" id="3_hhskc"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_pynqm"]
+
+[resource]
+script = ExtResource("4_pynqm")
+id = &"home_candle_stand"
+result = ExtResource("3_hhskc")
+ingredients = Array[ExtResource("1_gyve0")]([ExtResource("2_dqlll")])
+amounts = PackedInt32Array(3)
+category = "Fire and light"

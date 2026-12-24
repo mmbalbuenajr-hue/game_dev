@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/wall_shelf.tres" id="1_uwyeb"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_wall_shelf.png" id="2_8phk6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_slo7k"]
+
+[resource]
+script = ExtResource("3_slo7k")
+id = &"home_wall_shelf"
+display_name = "Shelf of Jars"
+description = "Salves and spices."
+icon = ExtResource("2_8phk6")
+max_stack = 999
+furnishing = ExtResource("1_uwyeb")

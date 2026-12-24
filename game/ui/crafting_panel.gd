@@ -9,6 +9,9 @@ extends Control
 
 signal crafted(recipe: Recipe)
 
+## Tabs in this order; ones not named here come first.
+const ORDER: Array[String] = ["Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "House", "Furniture", "Kitchen", "Storage",
+	"Fire and light", "On the wall", "Hall and yard"]
 const RECIPES := "res://data/recipes/"
 const PANEL_SIZE := Vector2(440, 262)
 const LIST_W := 150.0
@@ -79,6 +82,7 @@ func categories() -> Array[String]:
 	for r in recipes:
 		if r and r.enabled and r.station == _station and not out.has(r.category):
 			out.append(r.category)
+	out.sort_custom(func(a: String, b: String) -> bool: return ORDER.find(a) < ORDER.find(b))
 	return out
 
 
@@ -171,7 +175,7 @@ func _gui_input(event: InputEvent) -> void:
 			queue_redraw()
 			return
 	for i in _tab_recipes().size():
-		if _row_rect(i).has_point(mb.position):
+		if _is_shown(i) and _row_rect(i).has_point(mb.position):
 			selected = i
 			queue_redraw()
 			return
@@ -195,7 +199,20 @@ func _tab_rect(i: int) -> Rect2:
 
 func _row_rect(i: int) -> Rect2:
 	var top := _tab_rect(categories().size() - 1).end.y + 8.0
-	return Rect2(Vector2(_panel_rect().position.x + 10, top + i * ROW_H), Vector2(LIST_W, ROW_H - 2))
+	return Rect2(Vector2(_panel_rect().position.x + 10, top + (i - _first_row()) * ROW_H), Vector2(LIST_W, ROW_H - 2))
+
+
+## Long lists scroll with the chosen piece: how many rows fit, and the first one shown.
+func _rows_shown() -> int:
+	return maxi(floori((_panel_rect().end.y - 20.0 - _tab_rect(categories().size() - 1).end.y - 8.0) / ROW_H), 1)
+
+
+func _first_row() -> int:
+	return clampi(selected - _rows_shown() / 2, 0, maxi(_tab_recipes().size() - _rows_shown(), 0))
+
+
+func _is_shown(i: int) -> bool:
+	return i >= _first_row() and i < _first_row() + _rows_shown()
 
 
 func _button_rect() -> Rect2:
@@ -226,17 +243,23 @@ func _draw() -> void:
 		UiFrame.text(self, label, r.position + Vector2(6, 10), UiFrame.CREAM_LIT if on else UiFrame.CREAM)
 	var list := _tab_recipes()
 	for i in list.size():
+		if not _is_shown(i):
+			continue
 		var r := _row_rect(i)
 		var recipe := list[i]
 		if i == selected:
 			draw_rect(r, HILITE)
 		if recipe.result.icon:
-			draw_texture(recipe.result.icon, r.position + Vector2(1, 1))
+			draw_texture(recipe.result.icon, (r.position + Vector2(9, 9) - recipe.result.icon.get_size() / 2.0).round())
 		var ok := recipe.can_craft(_player.inventory)
 		UiFrame.text(self, recipe.result.display_name.to_upper(), r.position + Vector2(21, 12),
 			UiFrame.CREAM_LIT if i == selected else (UiFrame.CREAM if ok else UiFrame.DIM))
 		if ok:
 			draw_rect(Rect2(r.end - Vector2(6, 11), Vector2(3, 3)), GOOD)
+	if list.size() > _rows_shown(): # where in the list he is
+		var track := Rect2(_row_rect(_first_row()).position + Vector2(LIST_W + 3, 0), Vector2(2, _rows_shown() * ROW_H - 2))
+		draw_rect(track, Color("1f2832"))
+		draw_rect(Rect2(track.position + Vector2(0, track.size.y * _first_row() / list.size()), Vector2(2, track.size.y * _rows_shown() / list.size())), UiFrame.CREAM)
 	draw_rect(Rect2(Vector2(p.position.x + LIST_W + 18, p.position.y + 18), Vector2(1, p.size.y - 30)), UiFrame.PANEL_LIT)
 	_draw_detail(selected_recipe(), Vector2(p.position.x + LIST_W + 28, p.position.y + 22))
 	UiFrame.text(self, "A/D SET   W/S PIECE   F CRAFT   ESC CLOSE", Vector2(p.position.x + 10, p.end.y - 8), UiFrame.DIM, false)
@@ -250,8 +273,9 @@ func _draw_detail(recipe: Recipe, at: Vector2) -> void:
 		return
 	var item := recipe.result
 	if item.icon:
-		draw_texture_rect(item.icon, Rect2(at, Vector2(32, 32)), false)
-	UiFrame.text(self, item.display_name.to_upper(), at + Vector2(40, 10), UiFrame.CREAM_LIT)
+		var twice := item.icon.get_size() * 2.0
+		draw_texture_rect(item.icon, Rect2((at + Vector2(16, 16) - twice / 2.0).round(), twice), false)
+	UiFrame.text(self, item.display_name.to_upper() + ("  x%d" % recipe.result_count if recipe.result_count > 1 else ""), at + Vector2(40, 10), UiFrame.CREAM_LIT)
 	UiFrame.text(self, String(ItemData.SLOT_NAMES.get(item.slot, "")).to_upper(), at + Vector2(40, 21), UiFrame.DIM)
 	var stats: Array[String] = []
 	for s: StringName in ItemData.STATS:

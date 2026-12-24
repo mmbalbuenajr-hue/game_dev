@@ -53,7 +53,7 @@ Rules for new features:
   event kind: `Coop.tell(kind, args)` where it happens, a case in `_apply_event`.
 - Something random or timed that all must see the same: only when `not Coop.guest()`, then tell the result.
 - Never set `get_tree().paused`: use `Coop.pause(tree, on)`. Never assume one player: `Coop.players(tree)`.
-- Raise `Coop.PROTOCOL` (now 3) when a message changes.
+- Raise `Coop.PROTOCOL` (now 4) when a message changes.
 
 Test: `python3 tests/run_coop_test.py` (two real games over loopback; must print COOP TEST: PASS).
 Windows build: `godot --headless --path . --export-release "Windows" builds/windows/MonsterHuntingRPG.exe`.

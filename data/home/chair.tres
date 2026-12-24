@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_f4e36"]
+
+[resource]
+script = ExtResource("1_f4e36")
+id = &"chair"
+pics = PackedStringArray("chair_front", "chair_side", "chair_back", "chair_side:flip")

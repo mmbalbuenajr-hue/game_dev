@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_xqs0i"]
+
+[resource]
+script = ExtResource("1_xqs0i")
+id = &"sausages"
+layer = 4
+size = Vector2i(2, 1)
+pics = PackedStringArray("sausages")
+solid = false

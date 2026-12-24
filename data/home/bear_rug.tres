@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_xifui"]
+
+[resource]
+script = ExtResource("1_xifui")
+id = &"bear_rug"
+layer = 1
+size = Vector2i(4, 4)
+pics = PackedStringArray("bear_rug")
+solid = false

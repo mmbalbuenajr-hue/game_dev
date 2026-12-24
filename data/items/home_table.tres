@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/table.tres" id="1_2a3iq"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_table.png" id="2_mdhe3"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_po13y"]
+
+[resource]
+script = ExtResource("3_po13y")
+id = &"home_table"
+display_name = "Oak Table"
+description = "Seats six. Right click clears it."
+icon = ExtResource("2_mdhe3")
+max_stack = 999
+furnishing = ExtResource("1_2a3iq")

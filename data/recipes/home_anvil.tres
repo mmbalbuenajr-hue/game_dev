@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_t66yw"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_5332x"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="3_sl3is"]
+[ext_resource type="Resource" path="res://data/items/home_anvil.tres" id="4_g23nm"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_5yero"]
+
+[resource]
+script = ExtResource("5_5yero")
+id = &"home_anvil"
+result = ExtResource("4_g23nm")
+ingredients = Array[ExtResource("1_t66yw")]([ExtResource("2_5332x"), ExtResource("3_sl3is")])
+amounts = PackedInt32Array(10, 1)
+category = "Hall and yard"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/books.tres" id="1_d7bll"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_books.png" id="2_hnvye"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_k6a2r"]
+
+[resource]
+script = ExtResource("3_k6a2r")
+id = &"home_books"
+display_name = "Books and Candle"
+description = "Read by it, not into it."
+icon = ExtResource("2_hnvye")
+max_stack = 999
+furnishing = ExtResource("1_d7bll")

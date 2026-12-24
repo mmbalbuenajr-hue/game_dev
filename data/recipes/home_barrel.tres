@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_aorfr"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_bnew6"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_j3vvf"]
+[ext_resource type="Resource" path="res://data/items/home_barrel.tres" id="4_k7knv"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_gi8br"]
+
+[resource]
+script = ExtResource("5_gi8br")
+id = &"home_barrel"
+result = ExtResource("4_k7knv")
+ingredients = Array[ExtResource("1_aorfr")]([ExtResource("2_bnew6"), ExtResource("3_j3vvf")])
+amounts = PackedInt32Array(2, 1)
+category = "Storage"

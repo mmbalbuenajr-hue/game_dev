@@ -111,6 +111,10 @@ func print_color() -> Color:
 
 ## How much of a print the ground there takes: 0 where none is made (water, a puddle, tall grass).
 func surface_at(at: Vector2) -> float:
+	for g: StringName in [&"home", &"fort"]: # boards and walkways take no prints
+		var builder := get_tree().get_first_node_in_group(g)
+		if builder and bool(builder.call(&"is_taken", Vector2i((at / 16.0).floor()))):
+			return 0.0
 	if _waters and _waters.has_method(&"is_water") and bool(_waters.call(&"is_water", at)):
 		return 0.0
 	if _puddles and _puddles.is_puddle(at):

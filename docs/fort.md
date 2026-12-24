@@ -1,6 +1,6 @@
 # Wooden fort: walls, gates, towers, stairs
 
-Code `game/fort/fort.gd` (`Fort`, group `fort`, made by `main.gd`), `fort_lamp.gd`. Art `assets/art/fort/fort.png` and
+Code `game/fort/fort.gd` (`Fort`, group `fort`, made by `main.gd`). Art `assets/art/fort/fort.png` and
 where each piece lies in it (`data/world/fort_art.json`), plus the bag icons: `tools/make_fort_art.py`.
 Items `wooden_wall` / `wooden_gate` / `wooden_tower` / `wooden_stairs` (`ItemData.structure`), recipes with category
 "Fort" at the workbench, 999 of each in the start kit for testing (`tools/survival_data_builder.gd`, `FORT`).
@@ -25,7 +25,7 @@ Items `wooden_wall` / `wooden_gate` / `wooden_tower` / `wooden_stairs` (`ItemDat
   unless he is up there himself. What hides him turns see-through (`_fade_over`).
 - Physics: pieces are solid on layer world; stairs have rails there and a full block on layer 8 `stairs` for monsters.
 - The camp's own walls: `CAMP`, `CAMP_TOWERS`, `CAMP_GATES`, `CAMP_STAIRS` (cells). They are ordinary pieces. A save
-  keeps every piece; a save from before the fort gets the camp's walls. `Fort.starter = false` in tests: open ground.
+  keeps every piece; a save from before the camp was laid out anew (`TOWN_PLAN`) gets the new walls and keeps his own outside. `Fort.starter = false` in tests: open ground.
 - Co-op events: `fort_piece`, `fort_stairs`, `fort_gone`, `fort_gate`; his height goes with his state.
 
 Not there yet: monsters breaking walls, fighting from the walls (needs a bow or spear).

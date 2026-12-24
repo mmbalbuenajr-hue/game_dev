@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/armour_stand.tres" id="1_xfx0o"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_armour_stand.png" id="2_5obn1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_463w0"]
+
+[resource]
+script = ExtResource("3_463w0")
+id = &"home_armour_stand"
+display_name = "Armour Stand"
+description = "Mail and kettle helm."
+icon = ExtResource("2_5obn1")
+max_stack = 999
+furnishing = ExtResource("1_xfx0o")

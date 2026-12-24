@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/counter.tres" id="1_qfpi2"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_counter.png" id="2_ypp1u"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_qyvi8"]
+
+[resource]
+script = ExtResource("3_qyvi8")
+id = &"home_counter"
+display_name = "Kitchen Counter"
+description = "Bread, pan and flour sacks. Holds 5 things."
+icon = ExtResource("2_ypp1u")
+max_stack = 999
+furnishing = ExtResource("1_qfpi2")
