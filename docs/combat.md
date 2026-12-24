@@ -170,8 +170,9 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - wears the shield, not his stamina: `Player.shield` loses the blow's full damage out of
     `WeaponClass.shield_strength` (40: four rootling blows, six wolf bites). It recovers 10 a second from 2.5 s
     after the last blocked hit (half as fast while held up);
-  - `ShieldBar` over his head shows it (on guard, or until it is whole), and so does the ring round the wheel's
-    Block button;
+  - the **colour of the hit effect** shows what is left after the blow (`ShieldImpact.STAGES`): steel blue over 70%,
+    gold over 45%, orange over 25%, red at 25% or less (a hard blow breaks it). The guard mark at his feet has the
+    same colour while he blocks. A bar over his head (`ShieldBar`) exists but is off (`Player.show_shield_bar`);
   - every blocked hit: `ShieldImpact` (a star, a ward of light on the shield's side, sparks thrown back), the
     shield flashes, the `shield_block` sound, shake, and both he and the attacker freeze for a beat;
   - the attacker takes 6 poise;

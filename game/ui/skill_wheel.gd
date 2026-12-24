@@ -240,9 +240,6 @@ func _draw() -> void:
 				_centred(r.get_center() + Vector2(0, 3), str(ceili(cd.x)), TEXT)
 		if i == DASH and _ready_flash > 0.0:
 			draw_arc(r.get_center(), SMALL_INNER + 0.5, 0.0, TAU, 24, Color(1.0, 0.95, 0.8, _ready_flash / 0.35), 1.0)
-		if i == BLOCK and not _player.is_shield_broken() and _player.shield < _player.shield_max(): # what's left of it
-			draw_arc(r.get_center(), SMALL_INNER + 2.0, -PI / 2.0, -PI / 2.0 + TAU * _player.shield / _player.shield_max(),
-				32, ShieldBar.fill_color(_player.shield / _player.shield_max()), 1.0)
 		if i == BLOCK and _player.is_blocking():
 			draw_arc(r.get_center(), SMALL_INNER + 0.5, 0.0, TAU, 24, Color(0.62, 0.8, 1.0, 0.9), 1.0)
 		if i == HEAVY and current and current.input == &"heavy":

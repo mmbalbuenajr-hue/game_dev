@@ -1859,11 +1859,19 @@ func _combat_checks() -> void:
 	_check(is_equal_approx(player.shield, player.shield_max() - 20.0), "the shield is worn by the blow (%.0f of %.0f)"
 		% [player.shield, player.shield_max()])
 	var impacts := 0
+	var impact_color := Color.BLACK
 	for n in player.get_parent().get_children():
-		impacts += 1 if n is ShieldImpact else 0
+		if n is ShieldImpact:
+			impacts += 1
+			impact_color = (n as ShieldImpact).color
 	_check(impacts == 1, "the blow flares on the shield")
-	var shield_bar := player.get_node("ShieldBar") as ShieldBar
-	_check(shield_bar.wanted() and is_equal_approx(shield_bar.share(), 0.5), "the bar over his head shows half a shield")
+	_check(impact_color == ShieldImpact.STAGES[1][1], "gold: the shield is half worn")
+	_check(not player.has_node("ShieldBar"), "no shield bar over his head")
+	var stages: Array[Color] = []
+	for left: float in [0.75, 0.5, 0.3, 0.25, 0.1]:
+		stages.append(ShieldImpact.color_for(left))
+	_check(stages[0].b > 0.9 and stages[1] != stages[2] and stages[3] == stages[4] and stages[4].r > 0.9 and stages[4].g < 0.3,
+		"blows turn from blue through gold and orange to red as the shield gives out")
 	_check(String(player.sprite.animation).begins_with("block_hit_heavy_"),
 		"a heavy blow on the shield rocks him back (%s)" % player.sprite.animation)
 	await create_timer(0.8).timeout

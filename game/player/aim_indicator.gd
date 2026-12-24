@@ -1,7 +1,7 @@
 extends Node2D
 ## The aiming mark at his feet (both stances): a small chevron on a faint ring segment pointing at the
 ## mouse, drawn flat on the ground (squashed for the low top-down view). Faint when relaxed, gold on
-## guard; while blocking it widens to the shield's cover (the weapon class's block_arc) in steel blue.
+## guard; while blocking it widens to the shield's cover (the weapon class's block_arc) in the colour of what the shield has left (ShieldImpact).
 
 const RADIUS := 11.0
 const SQUASH := 0.5
@@ -29,7 +29,7 @@ func _draw() -> void:
 	var col := Color(1.0, 0.84, 0.45, 0.75) if combat else Color(0.95, 0.92, 0.85, 0.32)
 	var half := deg_to_rad(28.0)
 	if _player.is_blocking():
-		col = Color(0.62, 0.8, 1.0, 0.8)
+		col = Color(ShieldImpact.color_for(_player.shield_share()), 0.8)
 		var wc := _player.weapon_class()
 		half = deg_to_rad(wc.block_arc if wc else 70.0)
 		a = Player.facing_vector(_player.facing).angle()

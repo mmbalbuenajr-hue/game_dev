@@ -4,36 +4,47 @@ extends Node2D
 ## ward of light flaring along the shield's side of him, streaks of sparks thrown back at the attacker
 ## and, for heavy blows (`power` over 1), a second ward and splinters. With `broken` the shield gives
 ## way: a big ring, and boards and iron flying off, bouncing and lying a moment before they fade.
-## ShieldImpact.spawn(player, at, toward, power, broken). Frees itself.
+## Its colour tells how much the shield has left after the blow (STAGES): steel blue sound, gold worn,
+## orange weak, red about to break.
+## ShieldImpact.spawn(player, at, toward, power, share, broken). Frees itself.
 
-const WARD := Color("a9cdf2")
-const WARD_EDGE := Color("eaf6ff")
-const SPARK := Color("ffe9a8")
-const EMBER := Color("ff9a3c")
+## [the shield has more than this share left, colour], strongest first.
+const STAGES: Array[Array] = [[0.7, Color("6fb4ff")], [0.45, Color("ffd34a")], [0.25, Color("ff8a24")], [-1.0, Color("ff2f28")]]
 const PIECES: Array[Color] = [Color("7a5638"), Color("5a3d28"), Color("9a7a52"), Color("8f979e"), Color("5f676e")]
-const WARD_TIME := 0.26
+const WARD_TIME := 0.36
 const SPARK_TIME := 0.3
 
 var toward: Vector2 = Vector2.RIGHT
 var power: float = 1.0
 var broken: bool = false
+var color: Color = Color.WHITE
 var _t: float = 0.0
 var _body: Vector2 # his middle, relative to the point struck
 var _sparks: Array[Dictionary] = []
 var _pieces: Array[Dictionary] = []
 
 
-static func spawn(owner_node: Node2D, at: Vector2, direction: Vector2, strength: float = 1.0, shattered: bool = false) -> ShieldImpact:
+static func spawn(owner_node: Node2D, at: Vector2, direction: Vector2, strength: float = 1.0,
+		share_left: float = 1.0, shattered: bool = false) -> ShieldImpact:
 	var fx := ShieldImpact.new()
 	fx.toward = direction if direction != Vector2.ZERO else Vector2.DOWN
 	fx.power = strength
 	fx.broken = shattered
+	fx.color = color_for(share_left)
 	fx.z_index = 5
 	var struck := (at + fx.toward * 5.0).round()
 	fx._body = owner_node.global_position + Vector2(0, -11) - struck
 	owner_node.get_parent().add_child(fx)
 	fx.global_position = struck
 	return fx
+
+
+## The colour for a shield with `share_left` (0..1) of its strength.
+static func color_for(share_left: float) -> Color:
+	for stage in STAGES:
+		if share_left > float(stage[0]):
+			return stage[1]
+	return STAGES[-1][1]
 
 
 func _ready() -> void:
@@ -68,16 +79,16 @@ func _draw() -> void:
 	_draw_ward()
 	if broken and _t < 0.4:
 		var k := 1.0 - pow(1.0 - _t / 0.4, 2.0)
-		_arc(_body, 10.0 + 24.0 * k, 0.0, PI, Color(WARD_EDGE, 1.0 - k))
-		_arc(_body, 7.0 + 20.0 * k, 0.0, PI, Color(WARD, 0.7 * (1.0 - k)))
+		_arc(_body, 10.0 + 24.0 * k, 0.0, PI, Color(color.lightened(0.4), 1.0 - k))
+		_arc(_body, 7.0 + 20.0 * k, 0.0, PI, Color(color, 0.8 * (1.0 - k)))
 	for s in _sparks:
 		var k: float = _t / s["life"]
 		if k >= 1.0:
 			continue
 		var far: float = s["speed"] * _t * (1.0 - 0.45 * k)
 		var tail := (4.0 + 3.0 * power) * (1.0 - k)
-		var color := EMBER if s["hot"] else SPARK
-		_line(s["dir"] * maxf(far - tail, 0.0), s["dir"] * far, Color(color, 1.0 - k * k))
+		var tint := color if s["hot"] else color.lightened(0.55)
+		_line(s["dir"] * maxf(far - tail, 0.0), s["dir"] * far, Color(tint, 1.0 - k * k))
 	var fade := clampf(((1.3 if broken else 0.7) - _t) / 0.3, 0.0, 1.0)
 	for c in _pieces: # lying on the ground at his feet's height, thrown up by z
 		var ground: Vector2 = c["p"] + Vector2(0, 9)
@@ -88,8 +99,8 @@ func _draw() -> void:
 		draw_rect(Rect2(-r, 0, r * 2.0 + 1.0, 1), Color.WHITE)
 		draw_rect(Rect2(0, -r, 1, r * 2.0 + 1.0), Color.WHITE)
 		var d := roundf(r * 0.5)
-		_line(Vector2(-d, -d), Vector2(d, d), SPARK)
-		_line(Vector2(-d, d), Vector2(d, -d), SPARK)
+		_line(Vector2(-d, -d), Vector2(d, d), color)
+		_line(Vector2(-d, d), Vector2(d, -d), color)
 		draw_rect(Rect2(-2, -2, 5, 5), Color.WHITE)
 
 
@@ -101,11 +112,11 @@ func _draw_ward() -> void:
 	var a := 1.0 - k * k
 	var r := 14.0 + 5.0 * power * (1.0 - pow(1.0 - k, 2.0))
 	var half := deg_to_rad(58.0) * (1.0 - 0.3 * k)
-	_arc(_body, r, toward.angle(), half, Color(WARD_EDGE, a))
-	_arc(_body, r - 1.0, toward.angle(), half * 0.85, Color(WARD, a * 0.85))
-	_arc(_body, r - 2.0, toward.angle(), half * 0.6, Color(WARD, a * 0.45))
+	_arc(_body, r, toward.angle(), half, Color(color.lightened(0.45), a))
+	_arc(_body, r - 1.0, toward.angle(), half * 0.92, Color(color, a))
+	_arc(_body, r - 2.0, toward.angle(), half * 0.75, Color(color, a * 0.7))
 	if power > 1.0:
-		_arc(_body, r + 4.0 + 5.0 * k, toward.angle(), half * 0.7, Color(SPARK, a * 0.6))
+		_arc(_body, r + 4.0 + 5.0 * k, toward.angle(), half * 0.7, Color(color, a * 0.6))
 
 
 func _arc(centre: Vector2, r: float, angle: float, half: float, c: Color) -> void:

@@ -1,6 +1,6 @@
 class_name ShieldBar
 extends CanvasLayer
-## The shield's strength over his head (made by the Player): a small iron-framed bar with a shield at its
+## The shield's strength over his head (switched off: Player.show_shield_bar): a small iron-framed bar with a shield at its
 ## end. Shown on guard, and in normal stance until the shield is whole. A blow leaves a pale chunk that
 ## drains away; low, it pulses amber; broken, the shield is split, the bar red, filling back up over the
 ## seconds until he can use it again. On its own layer (as WorldHint), so night doesn't darken it and his
@@ -45,7 +45,7 @@ func _ready() -> void:
 
 
 func share() -> float:
-	return clampf(_player.shield / maxf(_player.shield_max(), 1.0), 0.0, 1.0)
+	return _player.shield_share()
 
 
 ## Whether it should show: a shield on his arm, and on guard or not whole.

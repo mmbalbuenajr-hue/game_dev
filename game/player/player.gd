@@ -140,6 +140,9 @@ const FACINGS: Array[StringName] = [
 ## A blocked hit at least this strong (before the shield's reduction) rocks him back (block_hit_heavy:
 ## a bigger recoil, sparks and dust, more push and shake); lighter ones only jolt the guard.
 @export var block_heavy_threshold: float = 8.0
+## Shows the shield's strength as a bar over his head. Off: the colour of the blows on it tells
+## (ShieldImpact.STAGES: blue, gold, orange, red).
+@export var show_shield_bar: bool = false
 ## Seconds knocked out before waking at the camp.
 @export var knockout_time: float = 2.5
 @export_group("")
@@ -265,7 +268,8 @@ func _ready() -> void:
 	aim_indicator.set_script(load("res://game/player/aim_indicator.gd"))
 	add_child(aim_indicator)
 	shield = shield_max()
-	add_child(ShieldBar.new())
+	if show_shield_bar:
+		add_child(ShieldBar.new())
 	move_child(aim_indicator, 0) # under the body
 	_refresh_held()
 	reset_idle_timer()
@@ -720,6 +724,11 @@ func shield_max() -> float:
 	return wc.shield_strength if wc else 40.0
 
 
+## How much of the shield is left, 0..1.
+func shield_share() -> float:
+	return clampf(shield / maxf(shield_max(), 1.0), 0.0, 1.0)
+
+
 ## Makes the shield whole at once.
 func restore_shield() -> void:
 	var was_broken := is_shield_broken()
@@ -747,7 +756,7 @@ func _update_shield(delta: float) -> void:
 				if weapon_class() else shield_max()
 	# the shield in his hand: a white flash when struck, dull and dark while broken
 	var look := Color(0.42, 0.38, 0.36) if _shield_broken > 0.0 else Color.WHITE
-	rig.off_hand.self_modulate = look.lerp(Color(2.4, 2.4, 2.6), _shield_flash)
+	rig.off_hand.self_modulate = look.lerp(ShieldImpact.color_for(shield_share()) * 1.4 + Color(0.8, 0.8, 0.8), _shield_flash)
 
 
 ## Raises or lowers the shield (block held in combat stance; needs a weapon class that can block and
@@ -797,9 +806,9 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		attacker.call(&"take_poise", wc.block_poise_damage)
 	if shield <= 0.0:
 		_shield_broken = wc.shield_break_seconds
-		ShieldImpact.spawn(self, at, toward, 2.0, true)
+		ShieldImpact.spawn(self, at, toward, 2.0, 0.0, true)
 		_play_sound(&"shield_break")
-		SpeechBubble.say(self, "SHIELD BROKEN!", 44.0)
+		SpeechBubble.say(self, "SHIELD BROKEN!")
 		_guard_broken = wc.guard_break_time
 		_set_blocking(false)
 		guard_broken.emit()
@@ -829,7 +838,7 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 	var react := StringName(("block_hit_heavy_" if heavy else "block_hit_light_") + facing)
 	if can_play(react):
 		sprite.play(react)
-	ShieldImpact.spawn(self, at, toward, 1.5 if heavy else 0.8)
+	ShieldImpact.spawn(self, at, toward, 1.5 if heavy else 0.8, shield_share())
 	_impact_burst(at, toward, heavy) # sparks fly back toward the attacker
 	if heavy:
 		_kick_dust(10, 0.6)
