@@ -19,8 +19,10 @@ const ART := "res://assets/art/environment/tall_grass/"
 const PICKUP := preload("res://game/items/item_pickup.gd")
 const FIBER_PATH := "res://data/items/plant_fiber.tres"
 const RUSTLE_PATH := "res://assets/audio/sfx/grass_rustle.tres"
-const CLUMPS := 5
-const STUBBLES := 3
+const CLUMPS := 9
+## The first clumps are plain grass; the rest (oat heads, plumes, flowers) are rare (`accent_chance`).
+const PLAIN_CLUMPS := 6
+const STUBBLES := 4
 ## Chunk size in tiles (culling).
 const CHUNK := 16
 const CHUNK_MARGIN := 48.0
@@ -35,6 +37,8 @@ const MAX_DIRT := 1
 @export var patch_threshold: float = 0.2
 ## Movement speed in tall grass (1 = no slowdown).
 @export var slow_factor: float = 0.55
+## Share of clumps with seed heads, plumes or flowers (they stand in loose groups).
+@export var accent_chance: float = 0.07
 ## Days until cut grass grows back.
 @export var regrow_days: int = 3
 ## Chance a cut clump drops Plant Fiber.
@@ -254,7 +258,7 @@ func _on_day_passed(_day_number: int = 0) -> void:
 ## Grows a cut clump back at once (tests and debugging use it too).
 func _regrow(cell: Vector2i) -> void:
 	var s: Sprite2D = _cells[cell]
-	s.texture = _clumps[absi(cell.x * 7 + cell.y * 13) % _clumps.size()]
+	s.texture = _clump_for(cell)
 	_cut.erase(cell)
 
 
@@ -307,15 +311,25 @@ func _build() -> void:
 			chunks[key] = chunk
 			_chunks.append(chunk)
 		var s := Sprite2D.new()
-		s.texture = _clumps[rng.randi() % _clumps.size()]
+		s.texture = _clump_for(cell)
 		s.centered = false
-		s.offset = Vector2(-12, -23) # the clump's base on the node
+		s.offset = Vector2(-19, -31) # the clump's base on the node
 		s.flip_h = rng.randf() < 0.5
 		s.material = _material
 		s.position = base
 		chunk.add_child(s)
 		_cells[cell] = s
 	_last_view = Rect2() # cull on the next frame
+
+
+## This tile's clump (always the same one, so it grows back as it was): plain grass, or here and there
+## a flowering one; which flower goes by area, so they gather.
+func _clump_for(cell: Vector2i) -> Texture2D:
+	var h := absi(hash(cell))
+	if float(h % 1000) / 1000.0 < accent_chance:
+		var area := absi(hash(Vector2i(floori(cell.x / 9.0), floori(cell.y / 9.0))))
+		return _clumps[PLAIN_CLUMPS + area % (CLUMPS - PLAIN_CLUMPS)]
+	return _clumps[(h / 1000) % PLAIN_CLUMPS]
 
 
 func _dirt(cell: Vector2i) -> int:

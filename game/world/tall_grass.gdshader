@@ -45,7 +45,7 @@ void fragment() {
 		c.a = 0.0;
 	}
 	// in front of him (its base below his feet, close) and over his body above the knee
-	float in_front = step(pusher.y, v_base.y) * step(v_base.y - pusher.y, 18.0);
+	float in_front = step(pusher.y, v_base.y) * step(v_base.y - pusher.y, 26.0);
 	float over = step(abs(v_world.x - pusher.x), 7.0) * step(v_world.y, pusher.y - 7.0) * step(pusher.y - 32.0, v_world.y);
 	c.a *= mix(1.0, see_through, in_front * over);
 	COLOR = c * v_modulate;
