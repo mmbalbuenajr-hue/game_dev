@@ -350,6 +350,12 @@ func _draw() -> void:
 			var p := to_view(Vector2(cell * TILE)).round()
 			if Rect2(Vector2.ZERO, VIEW).has_point(p) and _explored[cell.y * _map_size.x + cell.x] > 0.5:
 				draw_rect(Rect2(p, Vector2(PX, PX)), PLOT_WET if _farm.is_watered(cell) else PLOT)
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	if fort:
+		for tile: Vector2i in fort.map_tiles():
+			var p := to_view(Vector2(tile * TILE)).round()
+			if Rect2(Vector2.ZERO, VIEW).has_point(p) and is_explored(tile):
+				draw_rect(Rect2(p, Vector2(PX, PX)), fort.map_color(tile))
 	for node in get_tree().get_nodes_in_group(&"map_icon"):
 		var world := (node as Node2D).global_position
 		var cell := Vector2i((world / TILE).floor())

@@ -35,8 +35,9 @@ const PACK_PUSH := 70.0 ## px/s monsters shove each other apart
 const PACK_DEPTH := 5.0 ## extra depth between two monsters, so one isn't drawn over the other
 const ANGER_TIME := 6.0
 const ATTACK_LIMIT := 3.0 ## s: no attack lasts longer (a safety net)
+const CLIMB := 10.0 ## px up a fort's stairs it can still reach him
 const LAYER_ENEMIES := 4 # physics layer 3
-const MASK := 1 # world (monsters keep off each other in _keep_apart)
+const MASK := 1 | 128 # world, stairs (monsters keep off each other in _keep_apart)
 const CC_RULES_PATH := "res://data/combat/crowd_control.tres"
 
 @export var data: MonsterData
@@ -245,7 +246,7 @@ func _keep_apart(v: Vector2, delta: float) -> Vector2:
 
 
 func _keep_off(who: Player, v: Vector2, step: float) -> Vector2:
-	if who.is_knocked_out() or who.in_boat() or who.is_dashing():
+	if who.is_knocked_out() or who.in_boat() or who.is_dashing() or who.on_boards:
 		return v
 	var space := _player_space(who)
 	var from_him := global_position - who.global_position
@@ -369,7 +370,7 @@ func _think() -> void:
 	if state == State.CHASE:
 		if not alive or (_anger <= 0.0 and (d > data.aggro_radius * 1.8 or from_home > data.leash_radius)):
 			_wander(home + Vector2(randf_range(-20, 20), randf_range(-20, 20)))
-		elif room_to_player() <= _from_edge(data.attack_range) and _attack_cd <= 0.0:
+		elif room_to_player() <= _from_edge(data.attack_range) and _attack_cd <= 0.0 and _player.lift <= CLIMB:
 			_start_attack()
 	elif alive and d <= data.aggro_radius and from_home <= data.leash_radius:
 		state = State.CHASE
@@ -426,6 +427,8 @@ func _strike(delta: float) -> void:
 
 ## Is he within hit_reach and in front of its aim?
 func can_reach_player() -> bool:
+	if _player.lift > CLIMB:
+		return false # up on a wall
 	var to := _player.global_position - global_position
 	var d := to.length()
 	return room_to_player() <= _from_edge(data.hit_reach) and (d <= data.body_radius + 2.0 or rad_to_deg(absf(_aim.angle_to(to))) <= STRIKE_ARC)

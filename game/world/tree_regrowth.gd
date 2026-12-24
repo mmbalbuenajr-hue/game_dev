@@ -82,6 +82,9 @@ func _blocked(at: Vector2, stage: int) -> bool:
 	for m in get_tree().get_nodes_in_group(&"monster"):
 		if (m as Node2D).global_position.distance_to(at) < room:
 			return true
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	if fort and fort.is_taken(Vector2i((at / 16.0).floor())):
+		return true
 	var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand
 	if farm:
 		var cell := farm.cell_at(at)

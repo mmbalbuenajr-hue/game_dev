@@ -247,6 +247,12 @@ var _cam_follow: Vector2 # where the camera's smooth follow has got to (world)
 var _cam_offset: Vector2 = Vector2.ZERO # whole-pixel trail of the camera behind him
 var _trail: WeaponTrail # the weapon's smear while an attack's trail window is open
 var _block_held: bool = false # Shift was down last step (a fresh press cancels an attack)
+## On a fort's walkway or stairs (Fort): how high he stands. His position stays the ground below him; only
+## his picture is raised.
+var lift: float = 0.0
+var on_boards: bool = false
+var _raised: float = 0.0 # px his child nodes are raised by now
+var _ground_mask: int = 0
 var _phys_prev: Vector2 # his position at the start of the current physics step (for _place_camera)
 @onready var inventory: Inventory = $Inventory
 @onready var equipment: Equipment = $Equipment
@@ -255,6 +261,10 @@ var _phys_prev: Vector2 # his position at the start of the current physics step 
 
 func _ready() -> void:
 	add_to_group(&"remote_player" if remote else &"player")
+	_ground_mask = collision_mask
+	child_entered_tree.connect(func(node: Node) -> void:
+		if node is Node2D and _raised != 0.0 and not node is Camera2D:
+			(node as Node2D).position.y -= _raised)
 	if remote:
 		_ready_remote()
 		return
@@ -397,8 +407,8 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 		return false
 	_kneel = 0
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
-	if target.distance_to(global_position) > 1.0:
-		facing = facing_from(target - global_position)
+	if target.distance_to(body_position()) > 1.0:
+		facing = facing_from(target - body_position())
 	var selected := inventory.selected_item()
 	if selected and selected.is_used_on_ground():
 		return _use_on_ground(selected)
@@ -585,7 +595,7 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 		return false
 	spend_stamina(attack.stamina_cost)
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
-	var to := target - (global_position + Vector2(0, -6))
+	var to := target - (body_position() + Vector2(0, -6))
 	_attack_aim = to.normalized() if to.length() > 2.0 else facing_vector(facing)
 	facing = facing_from(_attack_aim)
 	_attack = attack
@@ -634,9 +644,9 @@ func _attack_frame(f: int) -> void:
 			&"dust": # a stamped step: a small dust burst at his feet
 				_kick_dust(9, 0.55)
 			&"impact_burst": # concentrated shards where the shield meets the target
-				_impact_burst(global_position + Vector2(0, -7) + _attack_aim * 15.0, _attack_aim)
+				_impact_burst(body_position() + Vector2(0, -7) + _attack_aim * 15.0, _attack_aim)
 			&"shockwave": # the ground slam's ring, cracks, dust, debris and sparks, out to the hit radius
-				ShockwaveEffect.spawn(get_parent(), global_position + _attack_aim * 6.0, _attack.reach)
+				ShockwaveEffect.spawn(get_parent(), body_position() + _attack_aim * 6.0, _attack.reach)
 			&"shield_glint": # the raised shield catches the light
 				_shield_glint()
 			&"whoosh":
@@ -650,7 +660,7 @@ func _attack_frame(f: int) -> void:
 ## its zone), shows its effect, and gives the hit its weight (hitstop, shake). Returns targets hit.
 func _deliver_attack(first: bool) -> int:
 	var attack := _attack
-	var center := global_position + Vector2(0, -6)
+	var center := body_position() + Vector2(0, -6)
 	if remote: # another player's swing: only its look and sound
 		if first:
 			AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
@@ -669,7 +679,7 @@ func _deliver_attack(first: bool) -> int:
 		AttackData.Delivery.AREA, AttackData.Delivery.ZONE:
 			hits = DamageZone.place(get_parent(), center, attack, _attack_weapon, self, offense).hit_count
 		_:
-			for m in AttackResolver.targets(get_tree(), attack, center, _attack_aim):
+			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center, _attack_aim)):
 				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
 				hits += 1
 				# The hit on the target, as big as the hit: cut sparks for health damage, a shock ring
@@ -1002,7 +1012,7 @@ func bounce_off(item: ItemData, clank: bool = false) -> void:
 		_knock = -facing_vector(facing) * 40.0
 	if clank:
 		_play_sound(&"tool_clink")
-		_impact_burst(global_position + Vector2(0, -8) + facing_vector(facing) * 12.0, -facing_vector(facing))
+		_impact_burst(body_position() + Vector2(0, -8) + facing_vector(facing) * 12.0, -facing_vector(facing))
 
 
 ## Out of stamina, panting.
@@ -1189,6 +1199,7 @@ func _knock_out() -> void:
 func _wake_at_camp() -> void:
 	if boat:
 		boat.cast_adrift() # knocked out aboard: it drifts back to its mooring
+	leave_boards()
 	global_position = respawn_point
 	reset_physics_interpolation() # a jump, not a move: don't slide there
 	health = max_health
@@ -1207,7 +1218,7 @@ func _wake_at_camp() -> void:
 ## monster's multiplier for the item's element, more with Offense, sometimes critical with
 ## Precision). Returns how many were hit.
 func strike(item: ItemData) -> int:
-	if item == null or item.base_damage <= 0.0:
+	if item == null or item.base_damage <= 0.0 or on_boards:
 		return 0
 	var attack := _basic_attack(item)
 	var center := global_position + Vector2(0, -6)
@@ -1249,12 +1260,14 @@ func front_point() -> Vector2:
 
 ## The tile he would act on if he used something now (toward the mouse), without turning him.
 func aim_cell() -> Vector2i:
-	var to_mouse := get_global_mouse_position() - global_position
+	var to_mouse := get_global_mouse_position() - body_position()
 	return current_cell() + facing_step(facing_from(to_mouse) if to_mouse.length() > 1.0 else facing)
 
 
 ## Asks the use handlers (FarmLand) to interact with the tile in front (harvest a grown crop).
 func interact_ahead() -> bool:
+	if on_boards:
+		return false
 	for handler: Node in get_tree().get_nodes_in_group(&"item_use_handler"):
 		if handler.has_method(&"interact") and handler.interact(front_point()):
 			_play_idle()
@@ -1263,6 +1276,8 @@ func interact_ahead() -> bool:
 
 
 func _use_on_ground(item: ItemData) -> bool:
+	if on_boards:
+		return false
 	var result := &""
 	for handler: Node in get_tree().get_nodes_in_group(&"item_use_handler"):
 		if handler.has_method(&"handle_item_use"):
@@ -1511,7 +1526,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed(&"dash") and not fishing_lock and not Coop.busy:
 		dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 	if combat_stance and face_mouse_on_guard and not Coop.busy and not _attack and not is_dashing() and _reacting <= 0.0:
-		var to_mouse := get_global_mouse_position() - global_position
+		var to_mouse := get_global_mouse_position() - body_position()
 		if to_mouse.length() > 4.0:
 			facing = facing_from(to_mouse) # on guard he faces his aim
 
@@ -1549,7 +1564,11 @@ func _physics_process(delta: float) -> void:
 
 	velocity += _knock
 	_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
-	move_and_slide()
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	if fort == null or not fort.carry(self, delta):
+		move_and_slide()
+		if fort:
+			fort.step_on(self)
 	velocity -= _knock # the push isn't kept as his own speed
 	_follow_camera(delta)
 	_update_animation(moving, delta)
@@ -1588,6 +1607,49 @@ func _place_camera() -> void:
 
 ## His drawn position between the last two physics steps (what physics interpolation draws).
 func drawn_position() -> Vector2:
+	return drawn_ground() - Vector2(0, _raised)
+
+
+## Where his body is on screen: over his ground position when he stands on a wall.
+func body_position() -> Vector2:
+	return global_position - Vector2(0, _raised)
+
+
+## Onto a fort's stairs or walkway: from here Fort.carry moves him.
+func enter_boards(height: float) -> void:
+	on_boards = true
+	collision_mask = 0
+	set_lift(height)
+	_tell_fort()
+
+
+## Back on the ground.
+func leave_boards() -> void:
+	on_boards = false
+	collision_mask = _ground_mask
+	set_lift(0.0)
+	_tell_fort()
+
+
+func _tell_fort() -> void:
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	if fort and not remote:
+		fort.climbed()
+
+
+func set_lift(height: float) -> void:
+	lift = height
+	var px := roundf(height)
+	if px == _raised:
+		return
+	for node in get_children():
+		if node is Node2D and not node is Camera2D and not node is CollisionShape2D:
+			(node as Node2D).position.y -= px - _raised
+	_raised = px
+
+
+## His ground position between the last two physics steps.
+func drawn_ground() -> Vector2:
 	if is_physics_interpolated_and_enabled():
 		return _phys_prev.lerp(global_position, Engine.get_physics_interpolation_fraction())
 	return global_position
@@ -1915,7 +1977,8 @@ func _kick_dust(amount: int, lifetime: float) -> void:
 	if parent == null:
 		return
 	var p := CPUParticles2D.new()
-	p.position = position + Vector2(0, -1)
+	p.position = position + Vector2(0, -1 - _raised)
+	p.z_index = 1 if _raised > 0.0 else 0
 	p.texture = DUST_TEXTURE
 	p.one_shot = true
 	p.explosiveness = 0.9
@@ -2020,6 +2083,11 @@ func _on_frame_changed() -> void:
 	var use_anim := anim.trim_suffix("_" + String(facing))
 	if sprite.frame == int(use_impact_frames.get(StringName(use_anim), -1)):
 		last_swing_hits = strike(_using)
+		if on_boards: # nothing down there is in reach, only the boards he stands on
+			var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+			if fort and _using.tool == &"axe":
+				fort.strike(global_position + facing_vector(facing) * Fort.CELL)
+			return
 		tool_used.emit(_using, front_point())
 		swept.emit(_using, global_position + Vector2(0, -4), (front_point() - global_position).normalized(),
 			_using.sweep_reach, _using.sweep_arc, _using.element)
@@ -2027,6 +2095,8 @@ func _on_frame_changed() -> void:
 
 ## How fast the ground here lets him walk: tall grass (group tall_grass) slows him; 1 elsewhere.
 func _ground_speed_scale() -> float:
+	if on_boards:
+		return 1.0
 	if _grass == null or not is_instance_valid(_grass):
 		_grass = get_tree().get_first_node_in_group(&"tall_grass")
 		if _grass == null:
@@ -2052,7 +2122,7 @@ func save_state() -> Dictionary:
 	var charges: Array[int] = []
 	for i in potions.size():
 		charges.append(potion_charges(i))
-	return {"position": global_position, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
+	return {"position": global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
 		"potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
 
 
@@ -2069,7 +2139,13 @@ func load_state(state: Dictionary) -> void:
 	restore_shield()
 	shield = clampf(float(state.get("shield", shield_max())), 1.0, shield_max())
 	facing = state.get("facing", &"south")
+	leave_boards()
 	global_position = state.get("position", global_position)
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	if fort and bool(state.get("on_boards", false)) and fort.height_at(global_position) >= 0.0:
+		enter_boards(maxf(fort.height_at(global_position), 0.5))
+	elif fort and fort.is_taken(current_cell()) and fort.kind_at(Fort.cell_at(global_position)) != &"gate":
+		global_position = respawn_point # a wall stands there now
 	velocity = Vector2.ZERO
 	reset_physics_interpolation()
 	snap_camera()

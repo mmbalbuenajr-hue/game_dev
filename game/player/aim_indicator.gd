@@ -21,7 +21,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if _player == null or _player.is_knocked_out():
 		return
-	var to := _player.get_global_mouse_position() - _player.global_position
+	var to := _player.get_global_mouse_position() - _player.body_position()
 	if to.length() < 2.0:
 		return
 	var a := to.angle()

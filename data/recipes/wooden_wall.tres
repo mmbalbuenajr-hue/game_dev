@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_0de2l"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_i1gwc"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_2qnrl"]
+[ext_resource type="Resource" path="res://data/items/wooden_wall.tres" id="4_kbybg"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_llkf6"]
+
+[resource]
+script = ExtResource("5_llkf6")
+id = &"wooden_wall"
+result = ExtResource("4_kbybg")
+ingredients = Array[ExtResource("1_0de2l")]([ExtResource("2_i1gwc"), ExtResource("3_2qnrl")])
+amounts = PackedInt32Array(4, 1)
+category = "Fort"

@@ -56,6 +56,7 @@ const TRAIL_STEP := 9.0
 var _ground: TileMapLayer
 var _water: TileMapLayer
 var _player: Node2D
+var _fort: Node
 var _material: ShaderMaterial
 var _clumps: Array[Texture2D] = []
 var _stubbles: Array[Texture2D] = []
@@ -399,7 +400,22 @@ func _dirt(cell: Vector2i) -> int:
 	return int(Puddles.DIRT_CORNERS.get(_ground.get_cell_atlas_coords(cell), 4))
 
 
+## Nothing grows under what is built there (Fort).
+func clear_under(rect: Rect2) -> void:
+	for y in range(floori(rect.position.y / 16.0), ceili(rect.end.y / 16.0)):
+		for x in range(floori(rect.position.x / 16.0), ceili(rect.end.x / 16.0)):
+			var cell := Vector2i(x, y)
+			if _cells.has(cell):
+				(_cells[cell] as Sprite2D).queue_free()
+				_cells.erase(cell)
+				_cut.erase(cell)
+
+
 func _kept_clear(cell: Vector2i) -> bool:
+	if _fort == null:
+		_fort = get_tree().get_first_node_in_group(&"fort")
+	if _fort and bool(_fort.call(&"is_taken", cell)):
+		return true
 	for spot: Vector2i in keep_clear:
 		if Vector2(cell).distance_to(Vector2(spot)) < float(keep_clear[spot]):
 			return true

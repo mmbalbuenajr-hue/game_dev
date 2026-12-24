@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wooden_tower.png" id="1_3g6yl"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_qrvmd"]
+
+[resource]
+script = ExtResource("2_qrvmd")
+id = &"wooden_tower"
+display_name = "Log Tower"
+description = "A roofed lookout for corners. Walk in from the wall."
+icon = ExtResource("1_3g6yl")
+max_stack = 999
+structure = &"tower"

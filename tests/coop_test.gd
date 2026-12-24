@@ -138,6 +138,10 @@ func _host() -> void:
 	Coop.tell(&"mark", [chest])
 	_check(await _until(func() -> bool: return treasure.mark_at(chest) < 0, 20.0), "the chest she dug up is gone here")
 	(get_first_node_in_group(&"gravestones") as Gravestones)._on_knocked_out()
+	var fort := get_first_node_in_group(&"fort") as Fort
+	_check(await _until(func() -> bool: return fort.kind_at(Vector2i(77, 62)) == &"wall", 40.0), "the wall she built stands here")
+	_check(await _until(func() -> bool: return not bool(fort.pieces[Vector2i(77, 46)]["open"]), 5.0), "the gate she shut is shut here")
+	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
 	# she rows the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
 	var moored := boat.global_position
@@ -268,6 +272,19 @@ func _guest() -> void:
 	_check(await _until(func() -> bool: return get_nodes_in_group(&"pickup").size() > 2), "she digs it up and it is hers")
 	var graves := get_first_node_in_group(&"gravestones") as Gravestones
 	_check(await _until(func() -> bool: return graves.graves.any(func(g: Dictionary) -> bool: return g["name"] == "BRAM")), "the host's gravestone stands here too")
+	# the fort: she builds outside the walls, opens a gate, climbs
+	var fort := get_first_node_in_group(&"fort") as Fort
+	_check(fort.pieces.size() == 48, "the camp's walls stand in her world too (%d)" % fort.pieces.size())
+	var spot := Vector2i(77, 62)
+	fort.clear_ground(Fort.cell_rect(spot))
+	p.global_position = Fort.cell_center(spot) + Vector2(50, 0)
+	await create_timer(0.3).timeout
+	_check(fort.build(&"wall", spot), "she builds a wall (%s)" % fort.why_not(&"wall", spot))
+	_check(fort.toggle_gate(Vector2i(76, 46)), "and shuts the north gate")
+	p.global_position = Vector2(73 * 32 + 16, 46 * 32 + 18)
+	p.enter_boards(Fort.HEIGHT)
+	await create_timer(2.0).timeout
+	p.leave_boards()
 	# the boat
 	p.set_combat_stance(false, false)
 	var boat := get_first_node_in_group(&"boat") as Boat

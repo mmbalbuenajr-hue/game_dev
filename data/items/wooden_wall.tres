@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wooden_wall.png" id="1_7kqk3"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_b8ksc"]
+
+[resource]
+script = ExtResource("2_b8ksc")
+id = &"wooden_wall"
+display_name = "Log Wall"
+description = "Stakes with a walkway on top. Joins its neighbours by itself."
+icon = ExtResource("1_7kqk3")
+max_stack = 999
+structure = &"wall"

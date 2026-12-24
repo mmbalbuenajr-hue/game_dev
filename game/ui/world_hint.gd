@@ -30,7 +30,7 @@ static func attach(owner_node: Node2D, draw_callback: Callable) -> Node2D:
 
 func _process(_delta: float) -> void:
 	if anchor and is_instance_valid(anchor):
-		pen.position = anchor.global_position.round()
+		pen.position = (anchor.global_position - Vector2(0, (anchor as Player).lift if anchor is Player else 0.0)).round()
 
 
 ## A small "F" key drawn at `at` (its bottom centre): this can be used. No words, no status.

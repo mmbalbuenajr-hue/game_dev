@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wooden_gate.png" id="1_127mp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_phwl6"]
+
+[resource]
+script = ExtResource("2_phwl6")
+id = &"wooden_gate"
+display_name = "Log Gate"
+description = "A way through a wall. F opens and shuts it."
+icon = ExtResource("1_127mp")
+max_stack = 999
+structure = &"gate"

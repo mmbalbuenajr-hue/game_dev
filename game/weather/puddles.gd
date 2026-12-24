@@ -905,8 +905,8 @@ func _mirror(holder: Node2D, source: Node2D, moves: bool) -> void:
 		holder.set_meta(&"moves", true)
 	# where it is drawn (the player is drawn between physics steps), mirrored about its feet line
 	var shift := Vector2.ZERO
-	if source.has_method(&"drawn_position"):
-		shift = (source.call(&"drawn_position") as Vector2) - source.global_position
+	if source.has_method(&"drawn_ground"):
+		shift = (source.call(&"drawn_ground") as Vector2) - source.global_position
 	var mirror := Transform2D(0.0, Vector2(1, -1), 0.0, Vector2(0, 2.0 * (source.global_position.y + shift.y))) \
 		* Transform2D(0.0, shift)
 	var sprites: Array[CanvasItem] = []

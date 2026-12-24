@@ -64,6 +64,9 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## day), logs 240 (half a day).
 @export var burn_seconds: float = 0.0
 
+## A piece of a fort (Fort): &"wall", &"gate", &"tower" or &"stairs". Left click puts it down.
+@export var structure: StringName = &""
+
 @export_group("Fishing")
 ## A fishing rod (Kind TOOL): its cast, fight and rig (game/fishing/). Left click casts it.
 @export var fishing_rod: FishingRodData

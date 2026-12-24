@@ -243,8 +243,8 @@ func _update_movers(view: Rect2) -> void:
 		if m.has_method(&"in_boat") and bool(m.call(&"in_boat")):
 			continue # standing in the boat: its hull reflects instead
 		var shift := Vector2.ZERO
-		if m.has_method(&"drawn_position"):
-			shift = (m.call(&"drawn_position") as Vector2) - m.global_position
+		if m.has_method(&"drawn_ground"):
+			shift = (m.call(&"drawn_ground") as Vector2) - m.global_position
 		var base := m.global_position.y
 		var rect := Rect2(m.global_position.x + shift.x - 24.0, base + shift.y, 48.0, 56.0)
 		var blocks := _blocks_over(rect)

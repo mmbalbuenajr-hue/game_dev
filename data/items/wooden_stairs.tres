@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wooden_stairs.png" id="1_xsi32"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_jsxrs"]
+
+[resource]
+script = ExtResource("2_jsxrs")
+id = &"wooden_stairs"
+display_name = "Log Stairs"
+description = "The way up onto a wall. Leans on any free side."
+icon = ExtResource("1_xsi32")
+max_stack = 999
+structure = &"stairs"

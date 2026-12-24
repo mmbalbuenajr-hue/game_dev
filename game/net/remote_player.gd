@@ -76,11 +76,13 @@ func heard(state: Array) -> void:
 	_pose(state[1], state[2], state[3])
 	if changed:
 		knight._refresh_held()
-	if state.size() >= 12:
+	knight.on_boards = float(state[9]) > 0.0
+	knight.set_lift(float(state[9]))
+	if state.size() >= 13:
 		var boat := get_tree().get_first_node_in_group(&"boat") as Boat
 		if boat:
 			boat.taken = true
-			boat.follow(state[9], state[10], state[11])
+			boat.follow(state[10], state[11], state[12])
 			aboard = true
 	elif aboard:
 		aboard = false

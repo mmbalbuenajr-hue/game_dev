@@ -9,6 +9,7 @@ extends Control
 
 signal crafted(recipe: Recipe)
 
+const RECIPES := "res://data/recipes/"
 const PANEL_SIZE := Vector2(440, 262)
 const LIST_W := 150.0
 const ROW_H := 20.0
@@ -37,6 +38,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visibility_changed.connect(_on_visibility_changed)
+	for file in ResourceLoader.list_directory(RECIPES): # any other workbench recipe in the folder
+		var r := load(RECIPES + file) as Recipe
+		if r and r.station == &"workbench" and not r in recipes:
+			recipes.append(r)
 
 
 ## Opens for a station (the Workbench node, or nothing for the default station).
@@ -255,6 +260,17 @@ func _draw_detail(recipe: Recipe, at: Vector2) -> void:
 			stats.append("%s%d %s" % ["+" if v > 0 else "", v, String(s).to_upper()])
 	UiFrame.text(self, "   ".join(stats), at + Vector2(40, 32), GOOD)
 	var y := at.y + 50
+	if item.slot == ItemData.Slot.NONE: # no slot, no stats: what it is for
+		var line := ""
+		y = at.y + 21
+		for word in item.description.to_upper().split(" "):
+			if line.length() + word.length() > 32:
+				UiFrame.text(self, line, Vector2(at.x + 40, y), UiFrame.DIM)
+				y += 10
+				line = ""
+			line += word + " "
+		UiFrame.text(self, line, Vector2(at.x + 40, y), UiFrame.DIM)
+		y += 14
 	var armor_set := _set_named(recipe.category)
 	if armor_set:
 		var worn := int(_player.equipment.set_counts().get(armor_set.id, 0))

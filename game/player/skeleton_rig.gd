@@ -347,7 +347,7 @@ func _set_behind(sprite: Sprite2D, behind: bool) -> void:
 		copy.centered = sprite.centered
 		copy.flip_h = sprite.flip_h
 		copy.offset = sprite.offset
-		copy.transform = Transform2D(0.0, position + (sprite.get_parent() as Node2D).position) * sprite.transform
+		copy.transform = Transform2D(0.0, position - (copy.get_parent() as Node2D).position + (sprite.get_parent() as Node2D).position) * sprite.transform
 
 
 ## Turns a held item (handle drawn diagonally up-right from the grip, the icons' layout; up-left when

@@ -819,6 +819,7 @@ debug_fishing={
 2d_physics/layer_5="enemy_hitbox"
 2d_physics/layer_6="pickups"
 2d_physics/layer_7="interactables"
+2d_physics/layer_8="stairs"
 
 [physics]
 
