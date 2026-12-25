@@ -200,7 +200,7 @@ static func _has_wild(key: Vector2i) -> bool:
 func _process(delta: float) -> void:
 	if gen == null:
 		return
-	var until := Time.get_ticks_usec() + int(FRAME_MS * 1000.0)
+	var until := Time.get_ticks_usec() + int(FRAME_MS * 1000.0 * clampf(delta * 60.0, 1.0, 4.0) * (1.6 if CameraZoom.aloft else 1.0)) # (more at a time on a slow PC, and in flight)
 	for i in range(_ripe.size() - 1, -1, -1):
 		_ripe[i][0] -= 1
 		if _ripe[i][0] <= 0:

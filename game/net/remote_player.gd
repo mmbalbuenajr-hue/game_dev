@@ -12,7 +12,7 @@ var info: Dictionary = {}
 var health_share: float = 1.0
 var aboard: bool = false
 var flash: float = 0.0
-var horse: Mount
+var beasts: Dictionary = {} ## id -> his mount as seen here
 
 var _goal: Vector2
 var _flags: int = 0
@@ -80,11 +80,11 @@ func heard(state: Array) -> void:
 	knight.on_boards = float(state[9]) > 0.0
 	knight.set_lift(float(state[9]))
 	knight.rest.follow(state[10])
-	if not state[11].is_empty():
-		if horse == null:
-			horse = Mount.make(Stable.HORSE, knight, state[11][0])
-			knight.get_parent().add_child(horse)
-		horse.follow(state[11])
+	for b: Array in state[11]:
+		if not beasts.has(b[0]):
+			beasts[b[0]] = Mount.make(Stable.KINDS[b[0]], knight, b[1][0])
+			knight.get_parent().add_child(beasts[b[0]])
+		(beasts[b[0]] as Mount).follow(b[1])
 	if state.size() >= 15:
 		var boat := get_tree().get_first_node_in_group(&"boat") as Boat
 		if boat:

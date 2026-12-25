@@ -98,7 +98,7 @@ func _by_water(water: TileMapLayer, corner: Vector2i) -> bool:
 
 
 func _in_yard(at: Vector2) -> bool:
-	if Rect2(TownPlan.STABLE).has_point(at):
+	if Rect2(TownPlan.STABLE).has_point(at) or Rect2(TownPlan.NEST).has_point(at):
 		return true
 	for row: Array in TownPlan.YARD:
 		if Rect2(Vector2(row[1] as Vector2i) - Vector2(0.5, 0.5), Vector2(4.5, 2.5)).has_point(at):

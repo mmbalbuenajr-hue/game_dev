@@ -30,7 +30,21 @@ static func attach(owner_node: Node2D, draw_callback: Callable) -> Node2D:
 
 func _process(_delta: float) -> void:
 	if anchor and is_instance_valid(anchor):
+		if not anchor is Player:
+			var him := get_tree().get_first_node_in_group(&"player") as Player
+			visible = him == null or not him.is_flying() # (from up there nothing is in reach)
 		pen.position = (anchor.global_position - Vector2(0, (anchor as Player).lift if anchor is Player else 0.0)).round()
+
+
+## The same for a longer key.
+static func draw_word(ci: CanvasItem, at: Vector2, key: String) -> void:
+	var font := load("res://assets/fonts/silkscreen.woff2") as Font
+	var w := ceilf(font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) + 5.0
+	var r := Rect2((at - Vector2(w / 2.0, 11)).round(), Vector2(w, 11))
+	ci.draw_rect(r, Color("0a0908"))
+	ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(w - 2, 8)), Color("3d3731"))
+	ci.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(w - 2, 1)), Color("776c5c"))
+	ci.draw_string(font, r.position + Vector2(3, 8), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ecd08f"))
 
 
 ## A small "F" key drawn at `at` (its bottom centre): this can be used. No words, no status.

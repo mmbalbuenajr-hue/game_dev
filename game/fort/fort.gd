@@ -902,7 +902,7 @@ func _process(_delta: float) -> void:
 			_row = false
 	if before != _plan:
 		_ghost.queue_redraw()
-	var gate := Vector2i.MAX if player.on_boards or player.in_boat() else _gate_by(player)
+	var gate := Vector2i.MAX if player.on_boards or player.is_flying() or player.in_boat() else _gate_by(player)
 	var lantern := _lantern_by(player) if gate == Vector2i.MAX and not player.on_boards and not player.in_boat() and not player.is_riding() else null
 	if gate != _gate_near or lantern != _lantern_near:
 		_gate_near = gate
@@ -917,7 +917,7 @@ func _fade_over(player: Player) -> void:
 	var at := player.global_position
 	var top := at.y - player.lift
 	var here := cell_at(at)
-	for y in range(0, 5):
+	for y in range(0, 0 if player.is_flying() else 5):
 		for x in range(-1, 2):
 			var c := here + Vector2i(x, y)
 			if not pieces.has(c):

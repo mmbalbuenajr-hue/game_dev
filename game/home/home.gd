@@ -911,7 +911,7 @@ func _process(delta: float) -> void:
 			_row = false
 	if before != _plan:
 		_ghost.queue_redraw()
-	var busy := player.on_boards or data or player.is_resting() or get_tree().get_nodes_in_group(&"station_panel").any(
+	var busy := player.on_boards or player.is_riding() or data or player.is_resting() or get_tree().get_nodes_in_group(&"station_panel").any(
 		func(n: Node) -> bool: return (n as Control).visible)
 	var near := Vector3i.MAX if busy else _use_near(player.global_position)
 	if near != _near_use:
@@ -933,7 +933,7 @@ func _open_doors() -> void:
 			middle.x += 8.0 if mate == 0 else -8.0
 		var open := false
 		for who in Coop.players(get_tree()):
-			open = open or (who.lift <= 0.0 and who.global_position.distance_to(middle) < DOOR)
+			open = open or (who.lift <= 0.0 and not who.is_flying() and who.global_position.distance_to(middle) < DOOR)
 		for who in get_tree().get_nodes_in_group(&"townsfolk"):
 			open = open or (who as Node2D).global_position.distance_to(middle) < DOOR
 		if open != bool(p["open"]):
@@ -947,7 +947,7 @@ func _open_doors() -> void:
 ## see-through.
 func _cut_walls(player: Player, delta: float) -> void:
 	var here := tile_at(player.global_position)
-	var inside := not player.on_boards and (_indoor.has(here) or _front.has(here))
+	var inside := not player.on_boards and not player.is_flying() and (_indoor.has(here) or _front.has(here))
 	var cut := move_toward(_cut, 1.0 if inside else 0.0, delta * 6.0)
 	if cut != _cut:
 		_cut = cut

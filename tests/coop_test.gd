@@ -157,6 +157,7 @@ func _host() -> void:
 	_check(await _until(func() -> bool: return not shop.wares.has(&"great_tome"), 25.0), "the tome she bought is gone from the merchant's stall here (gold %d)" % shop.gold)
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_riding(), 40.0), "she is seen on her horse")
+	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_flying(), 40.0), "and in the air on her griffin")
 	# she rows the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
 	var moored := boat.global_position
@@ -343,7 +344,13 @@ func _guest() -> void:
 	_check(horse.take_up(p), "she mounts")
 	await create_timer(2.0).timeout
 	horse.set_down()
-	_check(get_nodes_in_group(&"mounts").size() == 2, "both horses are in the world")
+	_check(get_nodes_in_group(&"mounts").size() == 4, "both horses and both griffins are in the world")
+	var griffin := get_first_node_in_group(&"mount_griffin") as Mount
+	p.global_position = griffin.global_position
+	_check(griffin.take_up(p) and griffin.leap(), "she flies off on hers")
+	await create_timer(3.0).timeout
+	griffin._ground(p)
+	griffin.set_down()
 	# the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
 	p.global_position = boat.global_position

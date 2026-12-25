@@ -1,5 +1,9 @@
 # Mounts
 
+## griffin
+Drawn by `tools/make_griffin_art.py` (no PixelLab): a small model of balls (`griffin()`: body, neck, wings feather by feather, legs, tail, saddle), turned to five views, shaded in
+flat steps (`RAMPS`) and outlined. Change the model or the poses there and run it again.
+
 ## horse (PixelLab, 2026-12-25; 5 generations)
 - `source/first_picture.png`: `create_image_pixen`, 64x64, seed 11, "full body bay horse ... medieval bridle ... saddle" (image `7006ddc0-5904-4de9-9342-4ef7e2f5c799`). Made 0.69x as large by script to fit the knight.
 - Character `09fe4fdd-3af7-4356-bf66-552f3f75693c` (`create_character_pro_flash`, template horse, that picture as the first frame: only the rotations cost).

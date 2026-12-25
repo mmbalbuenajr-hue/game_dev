@@ -729,6 +729,49 @@ def whistle(seed: int) -> np.ndarray:
     return finish((tone + air) * env, 0.3)
 
 
+def griffin_cry(seed: int) -> np.ndarray:
+    """An eagle's scream from a chest as big as a lion's: a high tearing note falling off, a growl under it."""
+    rng = np.random.default_rng(seed)
+    dur = rng.uniform(0.95, 1.15)
+    t = t_axis(dur)
+    u = t / dur
+    f = np.interp(u, [0, 0.08, 0.35, 1], [1500, 2350, 2150, 1250]) * rng.uniform(0.92, 1.05)
+    f = f * (1 + 0.03 * np.sin(2 * np.pi * 31 * t)) * (1 + lowpass(rng.normal(0, 1, t.size), 60) * 0.12)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    scream = np.sin(phase) + 0.55 * np.sin(phase * 2 + 1) + 0.3 * np.sin(phase * 0.5) + band(rng.normal(0, 1, t.size), 1500, 5200) * 0.7
+    growl = band(np.sign(np.sin(2 * np.pi * np.cumsum(np.interp(u, [0, 1], [96, 70])) / RATE)) + rng.normal(0, 0.6, t.size), 90, 700) * 0.55
+    env = np.interp(u, [0, 0.04, 0.4, 1], [0, 1, 0.75, 0])
+    return finish((scream + growl) * env, 0.34)
+
+
+def wing_beat(seed: int) -> np.ndarray:
+    """One stroke of great wings: a deep push of air with a feathery edge."""
+    rng = np.random.default_rng(seed)
+    dur = 0.42
+    t = t_axis(dur)
+    env = np.interp(t / dur, [0, 0.22, 0.5, 1], [0, 1, 0.4, 0]) ** 1.3
+    n = rng.normal(0, 1, t.size)
+    low = band(n, 60, 260) * 1.6 + band(n, 260, 900) * 0.6
+    edge = band(grains(rng, dur, 26, (0.004, 0.014), lambda r: r.uniform(0.04, 0.3), (0.1, 0.35)), 900, 4200)
+    return finish(low * env + edge * env * 0.35, 0.4)
+
+
+def high_wind(seed: int) -> np.ndarray:
+    """Four seconds of wind high up, that close on themselves."""
+    rng = np.random.default_rng(seed)
+    n = int(RATE * 4.8)
+    x = rng.normal(0, 1, n)
+    t = np.arange(n) / RATE
+    slow = lowpass(rng.normal(0, 1, n), 1.2)
+    slow = slow / (np.abs(slow).max() + 1e-9)
+    y = band(x, 140, 620) * (0.8 + 0.4 * slow) + band(x, 620, 1700) * (0.28 + 0.24 * slow)
+    k = int(RATE * 0.8)
+    fade = np.linspace(0, 1, k)
+    y[:k] = y[:k] * np.sqrt(fade) + y[-k:] * np.sqrt(1 - fade)
+    y = y[:-k]
+    return y / np.abs(y).max() * 0.4
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -776,6 +819,9 @@ SETS = {
     "horse_neigh": (horse_neigh, 2),
     "horse_snort": (horse_snort, 2),
     "whistle": (whistle, 1),
+    "griffin_cry": (griffin_cry, 3),
+    "wing_beat": (wing_beat, 3),
+    "high_wind": (high_wind, 1),
 }
 
 

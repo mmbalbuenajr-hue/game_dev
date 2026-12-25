@@ -83,7 +83,7 @@ func _gather() -> void:
 	var view := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size / CameraZoom.now)
 	for who in Coop.players(get_tree()):
 		if who.visible:
-			_add(to_screen * (who.drawn_position() + Vector2(0, -10)), sight if not who.remote else mate_sight, 1.0, view)
+			_add(to_screen * (who.drawn_position() + Vector2(0, -10 - who.flight_height())), sight / (CameraZoom.now if who.is_flying() else 1.0) if not who.remote else mate_sight, 1.0, view)
 	for node in get_tree().get_nodes_in_group(&"night_light"):
 		var n := node as Node2D
 		if n and n.is_visible_in_tree():

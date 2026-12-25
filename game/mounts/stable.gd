@@ -1,11 +1,13 @@
 class_name Stable
 extends Node2D
 ## The town's stable, south of the square: a thatched lean-to with hay, a trough and straw on the ground (group
-## `stable`). Each player's mount has its place in front of it. Made by Main, which also gives the player his horse.
+## `stable`). Each player's mount has its place in front of it. Made by Main, which also gives the player his horse, and the griffin its nest close by.
 
 const TILE := Vector2i(145, 115) ## the north-west corner of its wall: 6 tiles wide, 1 deep
 const PLACES: Array[Vector2] = [Vector2(30, 34), Vector2(66, 40), Vector2(20, 50), Vector2(84, 54)] ## from that corner
-const HORSE := preload("res://data/mounts/horse.tres")
+const NEST := Vector2(138.5, 113.8) ## tiles: the griffin's, on the green west of the stable
+const NESTS: Array[Vector2] = [Vector2(0, 0), Vector2(-56, 14), Vector2(6, 44), Vector2(-50, -30)] ## from there
+const KINDS := {&"horse": preload("res://data/mounts/horse.tres"), &"griffin": preload("res://data/mounts/griffin.tres")}
 
 
 ## Puts it up in the map and brings the player's horse to it.
@@ -15,11 +17,20 @@ static func found(tree: SceneTree) -> void:
 	stable.name = "Stable"
 	stable.position = Vector2(TILE * 16) + Vector2(48, 16)
 	player.get_parent().add_child(stable)
-	player.get_parent().add_child(Mount.make(HORSE, player, place(0)))
+	for id: StringName in KINDS:
+		player.get_parent().add_child(Mount.make(KINDS[id], player, place(0, id)))
+	var nest := Sprite2D.new()
+	nest.name = "Nest"
+	nest.texture = load("res://assets/art/mounts/griffin/nest.png")
+	nest.position = NEST * 16.0 + Vector2(0, -22) # flat: under whoever stands in it
+	nest.offset = Vector2(0, 20)
+	player.get_parent().add_child(nest)
 
 
-## Where the horse of the nth player stands.
-static func place(n: int) -> Vector2:
+## Where the nth player's horse or griffin stands.
+static func place(n: int, id: StringName = &"horse") -> Vector2:
+	if id == &"griffin":
+		return NEST * 16.0 + NESTS[n % NESTS.size()]
 	return Vector2(TILE * 16) + PLACES[n % PLACES.size()]
 
 

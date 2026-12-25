@@ -1111,7 +1111,7 @@ func _check_steps(delta: float) -> void:
 	if not _ready_world or wetness <= 0.0:
 		_was_inside = false
 		return
-	if player and player is CharacterBody2D:
+	if player is Player and not (player as Player).is_flying():
 		var feet := player.global_position
 		var speed := (player as CharacterBody2D).velocity.length()
 		var dashing := player.has_method(&"is_dashing") and bool(player.call(&"is_dashing"))

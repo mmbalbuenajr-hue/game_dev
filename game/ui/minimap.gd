@@ -45,6 +45,7 @@ var _explored: Dictionary = {}
 ## Their pictures, made when they are first looked at: -> {"base": Image, "shown": Image, "texture": ImageTexture}
 var _pages: Dictionary = {}
 var _warmth: Dictionary = {} # ground tile -> how much it looks like bare dirt (0..1)
+var _far_cell := Vector2i(-9999, -9999)
 var _last_cell := Vector2i(-9999, -9999)
 var _fire_pos := Vector2.INF
 var _name_label: Label
@@ -367,7 +368,12 @@ func _process(_delta: float) -> void:
 	var cell := _player.current_cell()
 	if cell != _last_cell:
 		_last_cell = cell
-		_reveal(Vector2(cell), REVEAL_RADIUS)
+		if _player.is_flying(): # from up there he sees twice as far (looked at every few tiles: he is fast)
+			if _far_cell.distance_squared_to(cell) >= 16:
+				_far_cell = cell
+				_reveal(Vector2(cell), REVEAL_RADIUS * 2.0)
+		else:
+			_reveal(Vector2(cell), REVEAL_RADIUS)
 		_update_name()
 	queue_redraw()
 
@@ -496,6 +502,10 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 			ci.draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 7)), Color(0, 0, 0, 0.75))
 			for r: Rect2 in [Rect2(-2, -1, 1, 4), Rect2(2, -1, 1, 4), Rect2(-1, -2, 3, 1)]:
 				ci.draw_rect(Rect2(at + r.position, r.size), Color("d8c49a"))
+		"griffin": # two wings
+			for side: float in [-1.0, 1.0]:
+				ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, 2), at + Vector2(side * 6, -4), at + Vector2(side * 5, 0), at + Vector2(side * 2, 3)]), Color("e8dcbc"))
+			ci.draw_rect(Rect2(at + Vector2(-1, -2), Vector2(2, 5)), Color("cf9428"))
 		"den": # beasts' den: a skull
 			ci.draw_rect(Rect2(at + Vector2(-4, -4), Vector2(9, 9)), Color(0, 0, 0, 0.8))
 			ci.draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 4)), Color("e0604a"))

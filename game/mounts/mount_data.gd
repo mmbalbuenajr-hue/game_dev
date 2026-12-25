@@ -20,7 +20,15 @@ extends Resource
 @export var reach: float = 28.0 ## px he can mount from
 @export_group("Calling")
 @export var hears: float = 640.0 ## px: from further off it comes in from just out of sight
+@export_group("Flight")
+@export var flies: bool = false
+@export var flight_speed: float = 270.0 ## px/s
+@export var dive_speed: float = 430.0 ## with Shift, on its stamina
+@export var flight_turn: float = 420.0 ## px/s²: how fast it comes about
+@export var rise_time: float = 0.9 ## s from the ground to its height, and down again
+@export var altitude: float = 34.0 ## px on the screen (as on the ground) that it hangs over its shadow
 @export_group("Look")
+@export var hooves: bool = true ## leaves hoof prints
 @export_dir var art: String = "res://assets/art/mounts/horse" ## idle, walk, gallop .png and _front.png
 @export_file("*.json") var sheet: String = "res://data/mounts/horse_sheet.json" ## the saddle in every frame
 @export var hoof_sound: StringName = &"hoof_step"

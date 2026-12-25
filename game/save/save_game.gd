@@ -20,7 +20,7 @@ const VERSION := 2 ## (2: the land is 20 times as wide and the town was built an
 ## Key in the file -> group of the node, in the order they are given their state.
 const PARTS := {"harvesting": &"harvesting", "farm": &"farm_land", "fire": &"campfire", "kiln": &"charcoal_kiln",
 	"weather": &"weather", "puddles": &"puddles", "grass": &"tall_grass", "map": &"minimap", "bestiary": &"bestiary",
-	"treasure": &"treasure", "graves": &"gravestones", "fort": &"fort", "home": &"home", "forage": &"forage", "shrines": &"shrines", "town": &"settlement", "player": &"player", "mount": &"mount", "coop": &"coop"}
+	"treasure": &"treasure", "graves": &"gravestones", "fort": &"fort", "home": &"home", "forage": &"forage", "shrines": &"shrines", "town": &"settlement", "player": &"player", "mount": &"mount_horse", "griffin": &"mount_griffin", "coop": &"coop"}
 const SETTLE_FRAMES := 6 ## physics frames the new world gets to build itself (tall grass, minimap, plots)
 
 ## State waiting for the scene that is starting up.
@@ -83,6 +83,8 @@ func blocked() -> String:
 		return "ONLY THE HOST SAVES THIS WORLD"
 	if player.in_boat():
 		return "GO ASHORE FIRST"
+	if player.mount and player.mount.is_airborne():
+		return "COME DOWN FIRST"
 	return ""
 
 

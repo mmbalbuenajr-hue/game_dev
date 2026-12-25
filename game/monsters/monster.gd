@@ -251,7 +251,7 @@ func _keep_apart(v: Vector2, delta: float) -> Vector2:
 
 
 func _keep_off(who: Player, v: Vector2, step: float) -> Vector2:
-	if who.is_knocked_out() or who.in_boat() or who.is_dashing() or who.on_boards:
+	if who.is_knocked_out() or who.in_boat() or who.is_dashing() or who.is_flying() or who.on_boards:
 		return v
 	var space := _player_space(who)
 	var from_him := global_position - who.global_position
@@ -307,7 +307,7 @@ func _nearest_player() -> Player:
 	var best_d := INF
 	for who in Coop.players(get_tree()):
 		var d := global_position.distance_to(who.global_position)
-		if who.is_knocked_out() or who.health <= 0.0:
+		if who.is_knocked_out() or who.health <= 0.0 or who.is_flying():
 			d += 5000.0
 		elif who == _player and state in [State.CHASE, State.ATTACK]:
 			d -= 30.0

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"griffin"
+display_name = "Griffin"
+trot_speed = 96.0
+gallop_speed = 138.0
+acceleration = 320.0
+in_grass = 0.75
+gallop_cost = 6.0
+recovery = 12.0
+reach = 44.0
+hears = 420.0
+art = "res://assets/art/mounts/griffin"
+sheet = "res://data/mounts/griffin_sheet.json"
+hoof_sound = &"grass_rustle"
+call_sound = &"griffin_cry"
+rest_sound = &"griffin_cry"
+hooves = false
+flies = true

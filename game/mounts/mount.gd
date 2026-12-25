@@ -9,6 +9,11 @@ extends CharacterBody2D
 ##
 ## Drawing: the animal on a holder sorted just behind the rider, its head and neck (`_front`) just before him. He sits
 ## at the saddle's place in each frame (data/mounts/horse_sheet.json) through Player.sit_at.
+## One that flies (MountData.flies; the griffin): Space takes off and lands. `air` 0 on the ground .. 1 up there; `flying` is
+## where it is heading. Up there nothing is in its way and nothing reaches him (Player.is_flying), the view goes far
+## out (CameraZoom.aloft) while he and the beast stay as large on the screen as before, their shadow runs over the land
+## below, and shreds of cloud go by (FlightSky). It comes down on the nearest open ground.
+##
 ## In co-op each player's own PC moves his mount and tells the others (`tell_state`, `follow`).
 
 signal mounted
@@ -19,6 +24,8 @@ enum Mind { STAND, STROLL, COME, SHY }
 const VIEW := {&"south": 0, &"south_east": 1, &"east": 2, &"north_east": 3, &"north": 4, &"north_west": 3, &"west": 2, &"south_west": 1}
 const LEFT: Array[StringName] = [&"north_west", &"west", &"south_west"]
 const CLIPS: Array[StringName] = [&"idle", &"walk", &"gallop"]
+const ALOFT := 60 ## z of whatever flies: over every treetop
+const LAND_REACH := 150.0 ## px round him it looks for open ground
 const SPLAY := {&"south": 3.0, &"north": 3.0}
 ## The frames in which hooves come down.
 const FALLS := {&"walk": [1, 3, 5, 7], &"gallop": [2, 4, 5]}
@@ -35,7 +42,16 @@ var stamina: float = 100.0
 var spent: bool = false
 var mind: Mind = Mind.STAND
 var home := Vector2.INF ## its place at the stable
+var air: float = 0.0
+var flying: bool = false
 
+var _clips: Array[StringName] = [] ## those its sheet has
+var _spot := Vector2.INF ## where it is coming down
+var _coast: float = 0.0
+var _size: float = 1.0 ## how much larger than the land below it is drawn
+var _shadow: Node2D
+var _sky: FlightSky
+var _told_space: float = 0.0
 var _phase: float = 0.0
 var _sheet: Dictionary
 var _art: Dictionary = {}
@@ -43,6 +59,7 @@ var _back: Sprite2D
 var _front: Sprite2D
 var _hint: Node2D
 var _near: bool = false
+var _space: bool = false
 var _mind_left: float = 2.0
 var _to := Vector2.ZERO
 var _stuck: float = 0.0
@@ -61,7 +78,7 @@ static func make(kind: MountData, knight: Player, at: Vector2) -> Mount:
 	m.home = at
 	m.position = at
 	m.stamina = kind.max_stamina
-	m.name = "Mount%d" % knight.remote_peer if knight.remote else "Mount"
+	m.name = String(kind.id).capitalize() + (str(knight.remote_peer) if knight.remote else "")
 	return m
 
 
@@ -69,8 +86,9 @@ func _ready() -> void:
 	add_to_group(&"mounts")
 	if not remote:
 		add_to_group(&"mount")
+		add_to_group(StringName("mount_%s" % data.id))
 		add_to_group(&"map_icon")
-		set_meta(&"map_icon", "horse")
+		set_meta(&"map_icon", String(data.id))
 	collision_layer = 0
 	collision_mask = 1
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -81,8 +99,11 @@ func _ready() -> void:
 	add_child(foot)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if remote else Node.PHYSICS_INTERPOLATION_MODE_ON
 	_sheet = JSON.parse_string(FileAccess.get_file_as_string(data.sheet))
-	for c in CLIPS:
-		_art[c] = [load("%s/%s.png" % [data.art, c]), load("%s/%s_front.png" % [data.art, c])]
+	for c: String in _sheet["clips"]:
+		_clips.append(StringName(c))
+		_art[StringName(c)] = [load("%s/%s.png" % [data.art, c]), load("%s/%s_front.png" % [data.art, c])]
+		if data.flies:
+			_art[StringName(c)].append(load("%s/%s_shadow.png" % [data.art, c]))
 	y_sort_enabled = true
 	_back = _layer("Back", -1.0)
 	_front = _layer("Front", 1.0)
@@ -104,10 +125,14 @@ func _layer(called: String, sort: float) -> Sprite2D:
 		shadow.name = "Shadow"
 		shadow.position.y = -sort
 		shadow.draw.connect(func() -> void:
+			if data.flies:
+				_draw_shadow(shadow)
+				return
 			var wide := 11.0 if facing in [&"south", &"north"] else 18.0
 			shadow.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.36))
 			shadow.draw_circle(Vector2.ZERO, wide, Color(0, 0, 0, 0.28)))
 		holder.add_child(shadow)
+		_shadow = shadow
 	var s := Sprite2D.new()
 	s.centered = false
 	s.region_enabled = true
@@ -134,6 +159,9 @@ func take_up(p: Player) -> bool:
 	p.set_combat_stance(false, false)
 	rider = p
 	p.mount = self
+	flying = false
+	air = 0.0
+	_told_space = 6.0 if data.flies else 0.0
 	mind = Mind.STAND
 	velocity = Vector2.ZERO
 	p.velocity = Vector2.ZERO
@@ -151,7 +179,7 @@ func take_up(p: Player) -> bool:
 
 ## Down on the ground beside it.
 func set_down() -> bool:
-	if rider == null:
+	if rider == null or is_airborne():
 		return false
 	var p := rider
 	_let_go()
@@ -172,6 +200,7 @@ func _let_go() -> void:
 		p.refresh_held()
 		p.reset_idle_timer()
 	velocity = Vector2.ZERO
+	_ground(p)
 	_mind(Mind.STAND, 4.0)
 	_front.visible = false
 	dismounted.emit()
@@ -190,6 +219,7 @@ func throw_off(from: Vector2) -> void:
 func lose_rider() -> void:
 	if rider:
 		_let_go()
+	_ground(null)
 	global_position = home
 	facing = &"east"
 	reset_physics_interpolation()
@@ -216,6 +246,9 @@ func _beside(p: Player) -> Vector2:
 
 ## One physics step with him in the saddle: how fast they go. Player moves himself by it and then calls `keep_up`.
 func ride(input: Vector2, hurry: bool, delta: float) -> Vector2:
+	if is_airborne():
+		return _fly(input, hurry, delta)
+	_told_space -= delta
 	var going := input != Vector2.ZERO
 	if spent and stamina >= data.fresh_again:
 		spent = false
@@ -262,12 +295,13 @@ func keep_up(went: Vector2, delta: float) -> void:
 	velocity = went # (what a wall left of it)
 	global_position = rider.global_position
 	_step_on(delta)
+	_rise(rider)
 	_seat_him()
 
 
 func _seat_him() -> void:
 	rider.facing = facing
-	rider.sit_at(seat() + Vector2(0, HIP), float(SPLAY.get(facing, 0.0)))
+	rider.sit_at(seat() + Vector2(0, HIP - height()), float(SPLAY.get(facing, 0.0)))
 	_front.visible = true
 
 
@@ -275,6 +309,176 @@ func _seat_him() -> void:
 func seat() -> Vector2:
 	var s: Array = _sheet["clips"][String(clip)]["seat"][_sheet["views"][VIEW[facing]]][frame]
 	return Vector2(-float(s[0]) if facing in LEFT else float(s[0]), float(s[1]))
+
+
+# ---------------------------------------------------------------- in the air
+
+func is_airborne() -> bool:
+	return flying or air > 0.0
+
+
+## How far over its shadow it hangs now, in its own px.
+func height() -> float:
+	return roundf(data.altitude * smoothstep(0.0, 1.0, air) + (1.6 * sin(Time.get_ticks_msec() / 420.0) if air >= 1.0 else 0.0)) if data.flies else 0.0
+
+
+## Space: up, or down on the nearest open ground. False when it can't.
+func leap() -> bool:
+	if not data.flies or rider == null:
+		return false
+	if not is_airborne():
+		flying = true
+		_told_space = 0.0
+		rider.play_sound(data.call_sound)
+		return true
+	if not flying:
+		flying = true # up again
+		_spot = Vector2.INF
+		return true
+	var at := landing_near(rider.global_position)
+	if at == Vector2.INF:
+		SpeechBubble.say(rider, "NO PLACE TO LAND", 60.0, 1.4)
+		return false
+	_spot = at
+	flying = false
+	return true
+
+
+## The nearest open ground to a place, INF if there is none within reach: nothing solid, no water, not in a house or on
+## a wall.
+func landing_near(at: Vector2) -> Vector2:
+	if _lands(at):
+		return at
+	var r := 10.0
+	while r <= LAND_REACH:
+		var n := maxi(8, int(r / 6.0))
+		for k in n:
+			var spot := (at + Vector2.RIGHT.rotated(k * TAU / n) * r).round()
+			if _lands(spot):
+				return spot
+		r += 10.0
+	return Vector2.INF
+
+
+func _lands(at: Vector2) -> bool:
+	var wilds := Wilds.of(get_tree())
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	var tile := Home.tile_at(at)
+	if (wilds and not wilds.is_loaded(at)) or not Wilds.land(get_tree()).grow(-3).has_point(tile) or _forbidden(at) or (fort and fort.is_taken(tile)):
+		return false
+	var waters := get_tree().get_first_node_in_group(&"fishing_waters") as FishingWaters
+	if waters and waters.can_float(at):
+		return false
+	var shape := PhysicsShapeQueryParameters2D.new()
+	var round_ := CircleShape2D.new()
+	round_.radius = 7.0
+	shape.shape = round_
+	shape.collision_mask = 1
+	shape.transform = Transform2D(0.0, at)
+	return get_world_2d().direct_space_state.intersect_shape(shape, 1).is_empty()
+
+
+func _fly(input: Vector2, hurry: bool, delta: float) -> Vector2:
+	if spent and stamina >= data.fresh_again:
+		spent = false
+	var fast := hurry and input != Vector2.ZERO and not spent and stamina > 0.0 and flying
+	if fast:
+		stamina = maxf(stamina - data.gallop_cost * delta, 0.0)
+		spent = stamina <= 0.0
+	else:
+		_rest(delta)
+	if flying:
+		air = minf(air + delta / data.rise_time, 1.0)
+		velocity = velocity.move_toward(input.normalized() * (data.dive_speed if fast else data.flight_speed) * air if input != Vector2.ZERO else Vector2.ZERO,
+			data.flight_turn * (1.0 if input != Vector2.ZERO else 0.8) * delta)
+	else:
+		_sink(delta, rider.global_position)
+	if velocity.length() > 14.0:
+		facing = Player.facing_from(velocity)
+	return velocity
+
+
+## Down toward `_spot`, there just as its feet touch the ground.
+func _sink(delta: float, from: Vector2) -> void:
+	var left := maxf(air * data.rise_time, delta)
+	velocity = (_spot - from) / left if _spot != Vector2.INF else Vector2.ZERO
+	air = maxf(air - delta / data.rise_time, 0.0)
+	if air <= 0.0:
+		_spot = Vector2.INF
+		if rider:
+			rider._kick_dust(8, 0.6)
+			rider.play_sound(&"grass_rustle")
+
+
+## How large it and he are drawn, how far out the view is, and over what they are.
+func _rise(who: Player) -> void:
+	if not data.flies:
+		return
+	var up := air > 0.02
+	if who and not who.remote:
+		CameraZoom.aloft = flying
+		_size = lerpf(1.0, maxf(CameraZoom.goal / CameraZoom.now, 1.0), 1.0 if up else 0.0)
+	else: # someone else's (or riderless): as large as this player's own when he is up there too
+		_size = lerpf(1.0, maxf(CameraZoom.goal / CameraZoom.now, 1.0), air)
+	scale = Vector2(_size, _size)
+	z_index = ALOFT if up else 0
+	_shadow.z_as_relative = not up
+	_shadow.z_index = ALOFT - 8 if up else 0
+	if who:
+		who.scale = scale
+		who.z_index = z_index
+		who.collision_layer = 0 if up or who.remote else who._ground_layer
+	if who and not who.remote and up and _sky == null:
+		_sky = FlightSky.new()
+		_sky.mount = self
+		get_parent().add_child(_sky)
+
+
+## Feet on the ground, at once.
+func _ground(who: Player) -> void:
+	air = 0.0
+	flying = false
+	_spot = Vector2.INF
+	_rise(who)
+	if not remote:
+		CameraZoom.aloft = false
+
+
+func _beat(speed: float) -> float:
+	return 5.0 if clip == &"glide" else (13.0 if air < 1.0 and flying else (12.0 if speed > data.flight_speed + 30.0 else 9.0))
+
+
+func _draw_shadow(on: Node2D) -> void:
+	var cell := float(_sheet["cell"])
+	var flip := facing in LEFT
+	var less := 1.0 - 0.35 * air
+	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-less if flip else less, less))
+	on.draw_texture_rect_region(_art[clip][2], Rect2(-float(_sheet["foot"][0]), -float(_sheet["foot"][1]), cell, cell),
+		Rect2(frame * cell, int(VIEW[facing]) * cell, cell, cell), Color(1, 1, 1, 0.28 - 0.06 * air))
+
+
+## Riderless: it comes flying and settles beside him.
+func _fly_alone(delta: float) -> void:
+	var him := owner_knight.global_position
+	if flying:
+		air = minf(air + delta / data.rise_time, 1.0)
+		var away := him - global_position
+		velocity = velocity.move_toward(away.normalized() * data.dive_speed * 0.8 * air, data.flight_turn * 2.0 * delta)
+		if away.length() < 130.0 and air >= 1.0:
+			var side := him + Vector2(-22.0 if away.x > 0.0 else 22.0, 2.0)
+			_spot = landing_near(side)
+			if _spot != Vector2.INF:
+				flying = false
+	else:
+		_sink(delta, global_position)
+		if air <= 0.0:
+			velocity = Vector2.ZERO
+			_mind(Mind.STAND, 14.0)
+	global_position += velocity * delta
+	if velocity.length() > 14.0:
+		facing = Player.facing_from(velocity)
+	_step_on(delta)
+	_rise(null)
 
 
 # ---------------------------------------------------------------- on its own
@@ -292,13 +496,16 @@ func _physics_process(delta: float) -> void:
 	_whistled = maxf(_whistled - delta, 0.0)
 	_mind_left -= delta
 	var want := Vector2.ZERO
+	if data.flies and (mind == Mind.COME or air > 0.0):
+		_fly_alone(delta)
+		return
 	match mind:
 		Mind.STAND:
 			if _mind_left <= 0.0:
 				_mind(Mind.STROLL, randf_range(0.7, 1.6))
 				var spot := home if global_position.distance_to(home) < 90.0 else global_position
 				_to = spot + Vector2(randf_range(-26, 26), randf_range(-4, 12))
-				if randf() < 0.25:
+				if randf() < (0.25 if not data.flies else 0.05):
 					owner_knight.play_sound(data.rest_sound) if is_near(owner_knight) else null
 		Mind.STROLL:
 			want = (_to - global_position).limit_length(1.0) * 34.0
@@ -332,7 +539,7 @@ func _physics_process(delta: float) -> void:
 
 ## He whistles. False when it can't come to him.
 func whistle() -> bool:
-	if rider or _whistled > 0.0 or owner_knight.in_boat() or owner_knight.is_knocked_out():
+	if rider or owner_knight.is_riding() or _whistled > 0.0 or owner_knight.in_boat() or owner_knight.is_knocked_out():
 		return false
 	_whistled = 1.2
 	owner_knight.play_sound(&"whistle")
@@ -342,6 +549,7 @@ func whistle() -> bool:
 	if is_near(owner_knight):
 		return true
 	_mind(Mind.COME, 60.0)
+	flying = data.flies
 	if global_position.distance_to(owner_knight.global_position) > data.hears or not _open(global_position, owner_knight.global_position):
 		_come_in()
 	var neigh := AudioStreamPlayer2D.new()
@@ -365,7 +573,8 @@ func _come_in() -> void:
 		for k in 16:
 			var to := Vector2.RIGHT.rotated(start + k * TAU / 16.0)
 			var at := him + Vector2(to.x, to.y * (0.7 if share == 1.0 else 1.0)) * far * share
-			if _open(at, him) and not _forbidden(at):
+			if data.flies or (_open(at, him) and not _forbidden(at)):
+				air = 1.0 if data.flies else 0.0
 				global_position = at
 				velocity = Vector2.ZERO
 				facing = Player.facing_from(him - at)
@@ -394,12 +603,15 @@ func _open(at: Vector2, him: Vector2) -> bool:
 
 func _step_on(delta: float) -> void:
 	var speed := velocity.length()
-	var now: StringName = &"idle" if speed < 8.0 else (&"gallop" if speed > (data.trot_speed + data.gallop_speed) / 2.0 else &"walk")
+	var now: StringName = &"idle" if speed < 8.0 else (&"gallop" if _clips.has(&"gallop") and speed > (data.trot_speed + data.gallop_speed) / 2.0 else &"walk")
+	if air > 0.02:
+		_coast = fmod(_coast + delta, 4.6) if speed > 150.0 and air >= 1.0 else 0.0 # three beats, then it lets the air carry it
+		now = &"glide" if _coast > 2.0 and speed < data.flight_speed + 30.0 else &"fly"
 	if now != clip:
 		clip = now
 		_phase = 0.0
 	var count := int(_sheet["clips"][String(clip)]["frames"])
-	_phase = fposmod(_phase + delta * (4.5 if clip == &"idle" else (3.0 + speed / 11.0 if clip == &"walk" else speed / 14.5)), count)
+	_phase = fposmod(_phase + delta * (4.5 if clip == &"idle" else (3.0 + speed / 11.0 if clip == &"walk" else speed / 14.5)) if air <= 0.02 else delta * _beat(speed), count)
 	if int(_phase) != frame:
 		frame = int(_phase)
 		_on_frame()
@@ -407,9 +619,11 @@ func _step_on(delta: float) -> void:
 
 
 func _on_frame() -> void:
+	if clip == &"fly" and frame == 2 and (is_near(owner_knight) or rider):
+		owner_knight.play_sound(&"wing_beat")
 	if remote or not frame in FALLS.get(clip, []):
 		return
-	if _prints:
+	if _prints and data.hooves:
 		var side := Vector2(-velocity.y, velocity.x).normalized() * (3.0 if frame % 4 == 1 else -3.0)
 		_prints.stamp(global_position + side, posmod(roundi(velocity.angle() / (PI / 4.0)), 8), 2)
 	var him := rider if rider else owner_knight
@@ -429,7 +643,7 @@ func _show() -> void:
 		s.texture = _art[clip][i]
 		s.region_rect = region
 		s.flip_h = flip
-		s.offset = Vector2(-(cell - 1 - foot.x) if flip else -foot.x, -foot.y)
+		s.offset = Vector2(-(cell - 1 - foot.x + (1.0 if data.flies else 0.0)) if flip else -foot.x, -foot.y - height())
 	(_back.get_parent().get_child(0) as Node2D).queue_redraw()
 
 
@@ -450,32 +664,45 @@ func _process(delta: float) -> void:
 
 func _look() -> void:
 	var near := rider == null and owner_knight.mount == null and is_near(owner_knight) and why_not(owner_knight) == "" and not owner_knight.combat_stance
-	if near != _near:
+	if near != _near or _space_shown() != _space:
 		_near = near
+		_space = _space_shown()
 		_hint.queue_redraw()
+
+
+## In the saddle of something with wings he is told the key, for a moment.
+func _space_shown() -> bool:
+	return rider != null and not remote and data.flies and _told_space > 0.0 and air <= 0.0
 
 
 func _draw_hint() -> void:
 	if _near:
 		WorldHint.draw_key(_hint, Vector2(0, -52))
+	elif rider and _space_shown():
+		WorldHint.draw_word(_hint, Vector2(0, -66), "SPACE")
 
 
 # ---------------------------------------------------------------- co-op and saving
 
 func tell_state() -> Array:
-	return [global_position.round(), facing, CLIPS.find(clip), frame, rider != null]
+	return [global_position.round(), facing, _clips.find(clip), frame, rider != null, air]
 
 
 func follow(state: Array) -> void:
 	facing = state[1]
-	clip = CLIPS[state[2]]
-	frame = state[3]
+	if clip != _clips[state[2]] or frame != int(state[3]):
+		clip = _clips[state[2]]
+		frame = state[3]
+		_on_frame()
+	air = state[5]
+	_rise(rider)
 	if bool(state[4]) != (rider != null):
 		if state[4]:
 			rider = owner_knight
 			rider.mount = self
 		else:
 			rider.mount = null
+			_ground(rider)
 			rider.sit_at(Vector2.INF)
 			rider = null
 			_front.visible = false
@@ -492,6 +719,7 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	if rider:
 		_let_go()
+	_ground(null)
 	global_position = state.get("position", home)
 	stamina = float(state.get("stamina", data.max_stamina))
 	facing = state.get("facing", &"east")

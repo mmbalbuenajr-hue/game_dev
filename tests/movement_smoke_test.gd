@@ -4098,6 +4098,9 @@ func _evening_checks(town: Settlement, clock: Node) -> void:
 	sky.set_weather(was, true, 6)
 	var cook: Settlement.Person = town.folk[&"bart"]
 	hob.evening = [int(clock.day) * 16 + int(clock.call(&"segment")), &"tavern"]
+	for id: StringName in town.folk: # (nobody goes shopping meanwhile)
+		if id != &"hob":
+			(town.folk[id] as Settlement.Person).evening = [int(clock.day) * 16 + int(clock.call(&"segment")), &"home"]
 	hob.fed = 1.0
 	hob.energy = 30.0
 	cook.give(&"barley_bread", 3)
@@ -4367,6 +4370,85 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 
 
 ## The forest beyond the first map (docs/wilds.md): made from its seed as he comes near, gone behind him.
+## Flying (docs/mounts.md).
+func _griffin_checks() -> void:
+	var griffin := get_first_node_in_group(&"mount_griffin") as Mount
+	var home := get_first_node_in_group(&"home") as Home
+	griffin.load_state({})
+	griffin._mind(Mount.Mind.STAND, 90.0)
+	player.global_position = griffin.global_position + Vector2(0, 14)
+	player.snap_camera()
+	await _frames(3)
+	_check(griffin.home.distance_to(Stable.NEST * 16.0) < 1.0 and player.interact_ahead() and griffin.rider == player, "the griffin lets him up at its nest")
+	for f in Player.FACINGS:
+		griffin.facing = f
+		for c in griffin._clips:
+			griffin.clip = c
+			for i in int(griffin._sheet["clips"][String(c)]["frames"]):
+				griffin.frame = i
+				if griffin.seat().y > -14.0 or griffin.seat().y < -36.0 or absf(griffin.seat().x) > 6.0:
+					_check(false, "the saddle is on its back (%s %s %d: %s)" % [c, f, i, griffin.seat()])
+	griffin.clip = &"idle"
+	griffin.frame = 0
+	var zoom := CameraZoom.now
+	_check(not griffin.is_airborne() and griffin.leap(), "Space: it takes off")
+	await create_timer(3.2).timeout
+	_check(player.is_flying() and griffin.air == 1.0 and CameraZoom.now <= 0.51 and CameraZoom.goal == zoom, "up there the view is far out (%.2f)" % CameraZoom.now)
+	_check(absf(griffin.scale.x * CameraZoom.now - zoom) < 0.02 and player.scale == griffin.scale, "but he stays as large on the screen")
+	_check(griffin.z_index == Mount.ALOFT and player.z_index == Mount.ALOFT, "over every treetop")
+	var health := player.health
+	player._invulnerable = 0.0
+	_check(player.take_hit(50.0, player.global_position + Vector2(9, 0)) == 0.0 and player.health == health, "nothing down there reaches him")
+	_check(not player.zoom.step(1) and not player.use_held_item() and not player.click_world(player.global_position), "no tools up there")
+	player.set_combat_stance(true, false)
+	_check(player.is_flying() and not player.combat_stance, "and no jumping off")
+	_check((get_first_node_in_group(&"save_game") as SaveGame).blocked() != "", "and no saving")
+	# straight over his house and its walls
+	player.global_position = Vector2(HomeStarter.HOUSE.get_center().x, HomeStarter.HOUSE.end.y + 6) * 16.0
+	griffin.global_position = player.global_position
+	var from := player.global_position
+	await _hold([&"move_up"], 1.6)
+	_check(from.y - player.global_position.y > 220.0, "it flies over houses (%d px)" % (from.y - player.global_position.y))
+	player.global_position = Vector2(HomeStarter.HOUSE.get_center()) * 16.0
+	await _frames(2)
+	_check(griffin.leap() and griffin._spot != Vector2.INF and not home.is_indoor(Home.tile_at(griffin._spot)), "it doesn't land in the house but beside it")
+	await create_timer(1.4).timeout
+	_check(griffin.air == 0.0 and not player.is_flying() and player.scale == Vector2.ONE and player.z_index == 0 and player.collision_layer == player._ground_layer, "down again, he is as he was")
+	_check(not home.is_indoor(player.current_cell()) and not player._in_something(), "on open ground (%s)" % player.current_cell())
+	await create_timer(1.5).timeout
+	_check(is_equal_approx(CameraZoom.now, zoom), "and the view is back")
+	# over the lake
+	griffin.leap()
+	await create_timer(1.0).timeout
+	var waters := get_first_node_in_group(&"fishing_waters") as FishingWaters
+	var lake := Vector2.INF
+	for y in range(80, 110):
+		for x in range(180, 230):
+			var at := Vector2(x, y) * 16.0
+			if lake == Vector2.INF and waters.can_float(at) and waters.can_float(at + Vector2(170, 0)) and waters.can_float(at + Vector2(0, 170)) and waters.can_float(at - Vector2(0, 170)) and waters.can_float(at - Vector2(170, 0)):
+				lake = at
+	player.global_position = lake if lake != Vector2.INF else Vector2(200, 95) * 16.0
+	var spot := griffin.landing_near(player.global_position)
+	_check(spot == Vector2.INF or not waters.can_float(spot), "it won't land on the water")
+	player.global_position = Vector2(180, 109) * 16.0
+	griffin._ground(player)
+	griffin.set_down()
+	_check(not player.is_riding() and not CameraZoom.aloft and player.scale == Vector2.ONE, "off its back")
+	# it comes when called, from anywhere
+	griffin.load_state({})
+	griffin._whistled = 0.0
+	player.snap_camera()
+	await create_timer(1.5).timeout
+	_check(griffin.whistle() and griffin.air == 1.0, "he calls, it comes flying")
+	var came := false
+	for i in 600:
+		await physics_frame
+		if griffin.is_near(player) and griffin.air == 0.0:
+			came = true
+			break
+	_check(came, "and settles beside him (%d px off)" % griffin.global_position.distance_to(player.global_position))
+
+
 ## Riding (docs/mounts.md).
 func _mount_checks() -> void:
 	var horse := get_first_node_in_group(&"mount") as Mount
@@ -4442,6 +4524,7 @@ func _mount_checks() -> void:
 	horse.global_position = horse.home
 	horse.load_state(kept)
 	_check(horse.global_position.distance_to(player.global_position) < 40.0, "where it was left is saved")
+	await _griffin_checks()
 	horse.take_up(player)
 	player._knock_out()
 	player._wake_at_camp()

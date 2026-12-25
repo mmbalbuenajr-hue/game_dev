@@ -15,8 +15,23 @@ Art `assets/art/mounts/` (SOURCE.md), `tools/make_horse_art.py`.
 - The rider is the Player himself: he moves by `Mount.ride`, his figure is lifted onto the saddle by `Player.sit_at` (his place on the ground,
   camera and hits stay as they are). Ask `Player.is_riding()` where standing on his own feet matters.
 - The horse is drawn just behind him, its head and neck (`*_front.png`) just before him.
-- Co-op: every player has a horse of his own with its own place at the stable (`Stable.PLACES`); his PC moves it, the others see it (`tell_state` /
+- Co-op: every player has a horse and a griffin of his own with its own place at the stable (`Stable.PLACES`); his PC moves it, the others see it (`tell_state` /
   `follow`, part of `Coop._send_state`).
-- Saved: `mount` in `SaveGame.PARTS` (where it stands, its stamina).
+- Saved: `mount` and `griffin` in `SaveGame.PARTS` (where it stands, its stamina).
 - **Another animal**: sheets like the horse's (rows s, se, e, ne, n; 80x80 cells; clips idle, walk, gallop and their `_front`), its json, a
   `MountData`, and `Mount.make(data, player, at)`.
+
+## The griffin (flying)
+`data/mounts/griffin.tres` (`flies`, `flight_speed`, `dive_speed`, `rise_time`, `altitude`), `FlightSky` (`flight_sky.gd`: clouds and wind).
+Its nest lies west of the stable (`Stable.NEST`, `TownPlan.NEST` keeps the ground clear).
+
+- **F** up, **Space** takes off and lands (F lands too), **WASD** flies (270 px/s), **Shift** faster (430) on its stamina, **G** calls it: it comes flying from anywhere.
+  On the ground it walks, slower than the horse.
+- **Above everything**: the view goes out to `CameraZoom.sky()` (half of the usual one or less, whole screen pixels: 0.5 at 720p, 1/3 at 1080p; `CameraZoom.aloft`),
+  while griffin and rider are drawn larger by as much (`Mount._rise`, node scale), so they stay as large on the screen and the land lies far below. Their z is `Mount.ALOFT`
+  (over every treetop), the shadow runs over the land, clouds pass between. The mouse wheel rests meanwhile; his own zoom step is back after landing.
+- `Mount.air` 0..1, `is_airborne()`; ask **`Player.is_flying()`** wherever something down there would notice him: monsters, doors, puddles, grass and hints do. He is on no
+  physics layer up there (tree crowns, plants), moves without collisions and can't be hurt, use tools, draw his sword or save.
+- Landing: `landing_near()`, the nearest open ground within 150 px: nothing solid, no water, no house or wall. None: NO PLACE TO LAND.
+- From up there he explores twice as far on the map.
+- Art: `tools/make_griffin_art.py` (a model of balls turned to five views and drawn in our flat outlined way; its `_shadow` sheets are its true shadow; `nest.png`, `clouds.png`). Not PixelLab.

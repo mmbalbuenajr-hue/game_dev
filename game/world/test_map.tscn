@@ -19743,12 +19743,6 @@ position = Vector2(2114, 1210)
 y_sort_enabled = true
 metadata/chunk_rect = Rect2(1920, 1536, 384, 384)
 
-[node name="BrambleLarge_2077" parent="Entities/Chunk_5_4" unique_id=560571109 instance=ExtResource("58_la8rn")]
-position = Vector2(2170, 1838)
-
-[node name="Mushrooms_3420" parent="Entities/Chunk_5_4" unique_id=1294212249 instance=ExtResource("85_jbm2m")]
-position = Vector2(2198, 1822)
-
 [node name="Sapling_3509" parent="Entities/Chunk_5_4" unique_id=1711065837 instance=ExtResource("71_grobs")]
 position = Vector2(2149, 1676)
 
@@ -19757,9 +19751,6 @@ position = Vector2(2149, 1835)
 
 [node name="Bramble_4771" parent="Entities/Chunk_5_4" unique_id=1423059727 instance=ExtResource("62_r3th0")]
 position = Vector2(2153, 1644)
-
-[node name="Sapling_5196" parent="Entities/Chunk_5_4" unique_id=24656066 instance=ExtResource("71_grobs")]
-position = Vector2(2231, 1819)
 
 [node name="GrassClump1_6698" parent="Entities/Chunk_5_4" unique_id=1659218937 groups=["ground_cover"] instance=ExtResource("77_vab67")]
 position = Vector2(2194, 1677)
@@ -19773,9 +19764,6 @@ position = Vector2(2146, 1676)
 [node name="GrassClump5_8014" parent="Entities/Chunk_5_4" unique_id=1940991074 groups=["ground_cover"] instance=ExtResource("79_g0gfy")]
 position = Vector2(2169, 1878)
 
-[node name="GrassClump3_8245" parent="Entities/Chunk_5_4" unique_id=2036527355 groups=["ground_cover"] instance=ExtResource("78_1oia1")]
-position = Vector2(2198, 1849)
-
 [node name="GrassClump6_8335" parent="Entities/Chunk_5_4" unique_id=1520478236 groups=["ground_cover"] instance=ExtResource("75_148kb")]
 position = Vector2(2214, 1887)
 
@@ -19785,14 +19773,8 @@ position = Vector2(2194, 1693)
 [node name="GrassClump8_8884" parent="Entities/Chunk_5_4" unique_id=1125954636 groups=["ground_cover"] instance=ExtResource("73_l3p6n")]
 position = Vector2(2277, 1867)
 
-[node name="GrassClump8_9660" parent="Entities/Chunk_5_4" unique_id=211769951 groups=["ground_cover"] instance=ExtResource("73_l3p6n")]
-position = Vector2(2215, 1834)
-
 [node name="GrassClump3_10418" parent="Entities/Chunk_5_4" unique_id=1602837061 groups=["ground_cover"] instance=ExtResource("78_1oia1")]
 position = Vector2(2148, 1695)
-
-[node name="GrassClump1_10419" parent="Entities/Chunk_5_4" unique_id=481341341 groups=["ground_cover"] instance=ExtResource("77_vab67")]
-position = Vector2(2199, 1815)
 
 [node name="GrassClump8_10446" parent="Entities/Chunk_5_4" unique_id=1374663478 groups=["ground_cover"] instance=ExtResource("73_l3p6n")]
 position = Vector2(2188, 1677)
@@ -19802,15 +19784,6 @@ position = Vector2(2178, 1704)
 
 [node name="GrassClump2_11274" parent="Entities/Chunk_5_4" unique_id=251597315 groups=["ground_cover"] instance=ExtResource("80_u8e1v")]
 position = Vector2(2150, 1679)
-
-[node name="GrassClump5_11384" parent="Entities/Chunk_5_4" unique_id=1091427025 groups=["ground_cover"] instance=ExtResource("79_g0gfy")]
-position = Vector2(2249, 1833)
-
-[node name="GrassClump5_11759" parent="Entities/Chunk_5_4" unique_id=2014909159 groups=["ground_cover"] instance=ExtResource("79_g0gfy")]
-position = Vector2(2185, 1814)
-
-[node name="GrassClump6_12085" parent="Entities/Chunk_5_4" unique_id=2011525604 groups=["ground_cover"] instance=ExtResource("75_148kb")]
-position = Vector2(2231, 1849)
 
 [node name="GrassClump1_12555" parent="Entities/Chunk_5_4" unique_id=1760464081 groups=["ground_cover"] instance=ExtResource("77_vab67")]
 position = Vector2(2167, 1686)
@@ -19823,9 +19796,6 @@ position = Vector2(2133, 1817)
 
 [node name="GrassClump2_12907" parent="Entities/Chunk_5_4" unique_id=1798500424 groups=["ground_cover"] instance=ExtResource("80_u8e1v")]
 position = Vector2(2116, 1674)
-
-[node name="GrassClump6_14366" parent="Entities/Chunk_5_4" unique_id=676291878 groups=["ground_cover"] instance=ExtResource("75_148kb")]
-position = Vector2(2247, 1786)
 
 [node name="GrassClump8_14620" parent="Entities/Chunk_5_4" unique_id=1488795389 groups=["ground_cover"] instance=ExtResource("73_l3p6n")]
 position = Vector2(2115, 1686)

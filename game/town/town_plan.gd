@@ -15,6 +15,7 @@ const CLEAR := 4
 const ROWS: Array[int] = [65, 82, 103, 128]
 const SQUARE := Vector2(154, 111) ## the middle of the square, by the fire
 const STABLE := Rect2i(143, 111, 8, 9) ## the stable (Stable) and the ground before it: kept clear
+const NEST := Rect2i(135, 111, 7, 6) ## the griffin's nest: kept clear
 const FIELD := Rect2i(138, 95, 6, 6) ## his own field
 ## The farmer's fields.
 const FIELDS: Array[Rect2i] = [Rect2i(104, 112, 22, 6), Rect2i(104, 134, 22, 4)]

@@ -107,7 +107,7 @@ func _physics_process(delta: float) -> void:
 	var player := _player_node()
 	if player == null:
 		return
-	_material.set_shader_parameter(&"pusher", player.global_position)
+	_material.set_shader_parameter(&"pusher", player.global_position if not player.is_flying() else Vector2(-1e6, -1e6))
 	_tread(delta)
 	# a soft rustle now and then while he pushes through
 	var body := player as CharacterBody2D

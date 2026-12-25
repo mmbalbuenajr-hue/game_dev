@@ -265,6 +265,7 @@ var lift: float = 0.0
 var on_boards: bool = false
 var _raised: float = 0.0 # px his child nodes are raised by now
 var _ground_mask: int = 0
+var _ground_layer: int = 0
 const EAT_SECONDS := 3.0
 var _eating: float = 0.0
 var rest: RestPose # sitting and lying down
@@ -278,6 +279,7 @@ var _phys_prev: Vector2 # his position at the start of the current physics step 
 func _ready() -> void:
 	add_to_group(&"remote_player" if remote else &"player")
 	_ground_mask = collision_mask
+	_ground_layer = collision_layer
 	rest = RestPose.new()
 	add_child(rest)
 	child_entered_tree.connect(func(node: Node) -> void:
@@ -412,18 +414,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		if drink_potion(_potion_index_for(event)):
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"whistle"):
-		var horse := get_tree().get_first_node_in_group(&"mount") as Mount
-		if horse:
-			horse.whistle()
+		_whistle_for(&"mount_horse")
+	elif event.is_action_pressed(&"whistle_griffin"):
+		_whistle_for(&"mount_griffin")
 	elif event.is_action_pressed(&"interact"):
 		if not _using and not fishing_lock and interact_ahead():
 			get_viewport().set_input_as_handled()
 
 
+func _whistle_for(who: StringName) -> void:
+	var beast := get_tree().get_first_node_in_group(who) as Mount
+	if beast:
+		beast.whistle()
+
+
 ## A left click on something in the world that answers clicks (group clickable, `click_at(world)`:
 ## the bonfire opens its fuel panel, the kiln does what F does). True when one took the click.
 func click_world(at: Vector2) -> bool:
-	if _knocked_out > 0.0 or fishing_lock or _using or _attack:
+	if _knocked_out > 0.0 or fishing_lock or _using or _attack or is_flying():
 		return false
 	for node: Node in get_tree().get_nodes_in_group(&"clickable"):
 		if node.has_method(&"click_at") and bool(node.call(&"click_at", at)):
@@ -1215,7 +1223,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 		if Coop.active():
 			Coop.me.strike_player(remote_peer, amount, from, attacker as Monster)
 		return 0.0
-	if _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0 or is_dashing():
+	if is_flying() or _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0 or is_dashing():
 		return 0.0 # a dash goes through hits
 	rest.get_up()
 	if _blocks_from(from):
@@ -1296,6 +1304,16 @@ func in_boat() -> bool:
 
 func is_riding() -> bool:
 	return mount != null
+
+
+## High over the land on something with wings: nothing down there touches him.
+func is_flying() -> bool:
+	return mount != null and mount.air > 0.3
+
+
+## How far over his place on the ground he is drawn while he flies, in px of the land.
+func flight_height() -> float:
+	return mount.height() * mount.scale.y if mount else 0.0
 
 
 ## Puts his figure (not his place on the ground, nor the camera) at `at` from his feet, legs astride (Mount).
@@ -1445,6 +1463,8 @@ func aim_cell() -> Vector2i:
 func interact_ahead() -> bool:
 	if on_boards:
 		return false
+	if mount and mount.is_airborne():
+		return mount.leap()
 	if mount: # a gate he rides up to, else down from the saddle
 		var walls := get_tree().get_first_node_in_group(&"fort") as Fort
 		return walls.interact(front_point()) if walls and walls._gate_by(self, front_point()) != Vector2i.MAX else mount.set_down()
@@ -1452,8 +1472,11 @@ func interact_ahead() -> bool:
 		if handler.has_method(&"interact") and handler.interact(front_point()):
 			_play_idle()
 			return true
-	var horse := get_tree().get_first_node_in_group(&"mount") as Mount
-	return horse != null and horse.is_near(self) and horse.take_up(self)
+	var beast: Mount = null
+	for m: Mount in get_tree().get_nodes_in_group(&"mount"):
+		if m.is_near(self) and not m.is_airborne() and (beast == null or m.global_position.distance_to(global_position) < beast.global_position.distance_to(global_position)):
+			beast = m
+	return beast != null and beast.take_up(self)
 
 
 func _use_on_ground(item: ItemData) -> bool:
@@ -1614,6 +1637,8 @@ func set_combat_stance(on: bool, animate: bool = true) -> void:
 		return
 	if on and equipment.get_item(ItemData.Slot.PRIMARY) == null:
 		return # nothing to draw
+	if on and mount and mount.is_airborne():
+		return
 	if on and mount:
 		mount.set_down() # he fights on foot
 	combat_stance = on
@@ -1736,9 +1761,15 @@ func _physics_process(delta: float) -> void:
 		return
 	if mount:
 		_sprinting = false
+		if Input.is_action_just_pressed(&"dash") and not Coop.busy:
+			mount.leap()
 		velocity = mount.ride(input, _held(&"sprint"), delta) + _knock
 		_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
-		move_and_slide()
+		if mount.is_airborne(): # nothing in the way, only the ends of the land
+			var land := Wilds.land(get_tree()).grow(-6)
+			global_position = (global_position + velocity * delta).clamp(Vector2(land.position * 16), Vector2(land.end * 16))
+		else:
+			move_and_slide()
 		mount.keep_up(velocity, delta)
 		reset_idle_timer() # no fidgets
 		_follow_camera(delta)
@@ -2359,6 +2390,7 @@ func save_state() -> Dictionary:
 
 func load_state(state: Dictionary) -> void:
 	if mount:
+		mount._ground(self)
 		mount.set_down()
 	set_combat_stance(false, false)
 	inventory.load_state(state.get("inventory", {}))
