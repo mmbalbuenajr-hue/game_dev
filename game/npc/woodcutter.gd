@@ -66,6 +66,9 @@ func _load_up() -> void:
 
 
 func _work() -> void:
+	if role == &"together": # he lends a hand with the others
+		super()
+		return
 	match _job:
 		Job.CHOP:
 			_chop()

@@ -23,10 +23,22 @@ Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/pr
 | Tam | Lamplighter | shed | every fire in town | torches |
 | Wat | Lumberjack | cabin | wood, kiln | logs, charcoal, sticks |
 
-## The day (GameClock's 16 hours; `Settlement.role`)
-Hour 0 at home (caravan, breakfast) → work → one market hour → two tavern hours → bed at night. Storms and blizzards keep those
-who work outside (`outdoors`) at home. An hour's work is `work(p)`: the next line of `TownsmanData.makes`
-`{item, count, needs, seasons}`, times `productivity()` (mood, tools, `season_yield`).
+## The day and the year (`Routine`, **`data/town/routine.json`**, designer-editable)
+Dawn at home -> work -> noon meal -> work -> a job done together -> market -> evening -> bed. How long each part is depends on the season
+(and on GameClock's day, dusk and night):
+| | Morning | Noon | Together | Evening | Feast |
+|---|---|---|---|---|---|
+| Spring | 1 h at home | at home | sowing | tavern 2 h | May Day (day 7) |
+| Summer | up with the light | on the benches | haymaking | tavern 2 h | Midsummer (day 7) |
+| Autumn | 1 h | at home | the harvest, 2 h | tavern 2 h | Harvest Home (day 12) |
+| Winter | 2 h | at home | firewood | tavern 3 h | Yule (day 7) |
+| Long Dusk | 2 h | at home | watch at the gates, with torches | tavern 3 h | none |
+
+`work` gives a person other jobs in a season ("own" = his usual one): Osric ploughs, waters, reaps, then shovels snow and counts the
+stores; Aldous gathers herbs in spring and summer; Perrin fishes the village pond in winter; Jocelin moves from the stall to his shop;
+Rowan stays inside in the Long Dusk. The cook bakes from dawn. Storms keep those who work outside at home; rain moves a feast to the tavern.
+An hour's work is `Settlement.work(p)` (also counted at noon and for the job together): the next line of `TownsmanData.makes`
+`{item, count, needs, seasons}`, times `productivity()` (mood, tools, `season_yield`). A new spot must be within reach: the smoke test checks.
 
 ## Signs
 `TownSigns` (`town_signs.gd`): a board with the building's name (`TownPlan.BUILDINGS` "name") over every door, posts at the yards (`POSTS`).
@@ -35,12 +47,15 @@ who work outside (`outdoors`) at home. An hour's work is `work(p)`: the next lin
 - `TownTalk` (`game/town/town_talk.gd`, child of Settlement): two who stand or sit near each other (same room) fall to talking,
   turn to each other and speak in turn. They greet in passing, mutter at work, call to the player who comes near, protest when he
   swings at them, snore. **All words are in `data/town/talk.json`**: `chats` (`who`: two ids or "any"; `lines`: [speaker 0/1, words,
-  the other's picture at the end]; optional `season`, `weather` rain / snow / fog / storm, `time` day / dusk / night, `place` a
-  building), `solo` per person, `greet`, `answer`, `player`, `ouch`, `nap` and the weathers. `{0}` / `{1}` are the two names. **Keep them medieval** (feast days, the reeve, pilgrims,
+  the other's picture at the end]; optional `season`, `weather` rain / snow / fog / storm, `time` morning / day / dusk (one or several), `feast`, `place` a
+  building), `solo` per person, `greet_*`, `answer`, `player`, `ouch`, `tavern_self`, `home_self`, `meal_self`, `feast_self`, `together` by season and the weathers. `{0}` / `{1}` are the two names. **Keep them medieval** (feast days, the reeve, pilgrims,
   thee and thou; nothing modern). At most
   62 letters a line (two lines in the bubble). Pictures: `SpeechBubble.EMOTES`. A finished talk cheers both a little.
-- `Townsman._break` / `_pastime`: now and then he leaves his work: a seat (rather beside someone), a nap at home, the bonfire, the
-  pond, a visit, a stretch. In the tavern they get up for the keg or the fire. It costs the town nothing: work is counted by the hour.
+- `Townsman.pastimes()`: what he may **sensibly** do besides working (Manny: their actions must be logical). After 45-95 s of work a
+  short break: business with someone he deals with (`BUSINESS`: the miner brings the smith ore, the hunter the cook meat), a seat out of
+  doors when it is dry and not cold, under a roof in the rain, a drink at the well after work outside, the bonfire only in the cold
+  and when it burns, a stretch after heavy work. In the tavern the keg or the hearth. **Nobody sleeps but at night, in his own bed.**
+  Words fit too: greetings by the hour (`greet_morning` / `_day` / `_dusk`), trade talk only at work, the weather only out of doors.
 - Co-op: only the host decides; `say` tells the others.
 
 ## The plan

@@ -39,7 +39,8 @@ var _held_id: String = ""
 var chatting: bool = false ## in a talk with a neighbour (TownTalk)
 var _to_turn: Townsman ## whom he listens to
 var _linger: float = 0.0 ## s he stays seated or lies there (0: till the hour is over)
-var _worked: float = 25.0 ## s until he may take a break
+var job: Dictionary = {} ## what he works at now (Routine.job)
+var _worked: float = randf_range(30.0, 70.0) ## s until he may take a break
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
 
 
@@ -111,7 +112,7 @@ func _process(delta: float) -> void:
 		town.talk.leave(self)
 		if doing in [Do.SIT, Do.LIE]:
 			_get_up()
-		_wait = randf_range(0.0, 3.0) # not everyone at the stroke of the bell
+		_wait = randf_range(0.0, 2.0) + absi(hash(data.id)) % 14 # not everyone at the stroke of the bell
 		if doing != Do.WALK or _then in [Do.SIT, Do.LIE]: # (he was on his way to a seat he no longer wants)
 			_path = PackedVector2Array()
 			stand()
@@ -148,13 +149,14 @@ func _act(delta: float) -> void:
 			if _linger > 0.0:
 				_linger -= delta
 				if _linger <= 0.0:
-								_get_up()
+					_get_up()
 
 
 ## A new part of the day begins (for those who do something then).
 func _new_role() -> void:
 	if role == &"market":
 		_stops = town.errands(person)
+	job = Routine.job(data, town.season(), role == &"together")
 
 
 func _think() -> void:
@@ -165,6 +167,16 @@ func _think() -> void:
 			if randf() < 0.3 and _pastime():
 				return
 			_to_piece(&"sit", &"tavern", Do.SIT, randf_range(35.0, 80.0))
+		&"meal": # noon: at his own table, or in summer on a bench in the open
+			var out_of_doors: bool = Routine.of(town.season())["meal"] == "outside" and not town.talk.is_wet()
+			var seat := town.seat_near(self, knight.position, 24.0 * 16.0, false) if out_of_doors else []
+			if seat.is_empty() or not _to_seat(seat, Do.SIT, 0.0):
+				_to_piece(&"sit", data.home, Do.SIT)
+		&"feast":
+			_to_feast()
+		&"together":
+			job = Routine.job(data, town.season(), true)
+			_go_to_job()
 		&"home":
 			if randf() < 0.4 and _pastime():
 				return
@@ -182,20 +194,39 @@ func _think() -> void:
 
 
 func _to_work() -> void:
+	job = Routine.job(data, town.season(), false)
+	_go_to_job()
+
+
+## Round the bonfire: on a bench, or on his feet in the ring.
+func _to_feast() -> void:
+	if randf() < 0.35:
+		var seat := town.seat_near(self, TownPlan.SQUARE * 16.0, 8.0 * 16.0, false)
+		if not seat.is_empty() and _to_seat(seat, Do.SIT, randf_range(20.0, 45.0)):
+			return
+	var a := randf() * TAU
+	if _linger_at((TownPlan.SQUARE + Vector2(cos(a) * 4.2, sin(a) * 2.6 - 0.5)) * 16.0):
+		_aim = TownPlan.SQUARE * 16.0
+
+
+func _go_to_job() -> void:
 	var at := work_place()
 	if at == Vector2.INF:
 		_stand_about()
 		return
 	carry(null)
 	_strokes = randi_range(4, 9)
-	go(at, 27.0 if data.spots.is_empty() else 14.0, Do.WORK, data.work_clip == "tool_chop" and not data.works_at.is_empty())
+	go(at, 14.0 if job.has("at") else 27.0, Do.WORK, job["clip"] == "tool_chop" and job.has("pieces"))
 
 
 ## Where he works next: one of his pieces, or one of his spots outside.
 func work_place() -> Vector2:
-	if not data.spots.is_empty():
-		return data.spots[randi() % data.spots.size()] * 16.0 + Vector2(8, 8)
-	var found := town.pieces_in(data.workplace, data.works_at)
+	if job.has("at"):
+		var spot: Array = job["at"][randi() % (job["at"] as Array).size()]
+		return Vector2(spot[0], spot[1]) * 16.0 + Vector2(8, 8)
+	var kinds: Array[StringName] = []
+	kinds.assign(job["pieces"])
+	var found := town.pieces_in(StringName(job["place"]), kinds)
 	if found.is_empty():
 		return Vector2.INF
 	return town.foot_of(found[randi() % found.size()])
@@ -203,21 +234,21 @@ func work_place() -> Vector2:
 
 ## At his work: a few strokes of his tool, or a while bent over it.
 func _work() -> void:
-	hold(data.tool)
-	if data.work_clip == "":
+	hold(job["tool"])
+	if job["clip"] == "":
 		stand()
 		_wait = randf_range(6.0, 14.0)
 		doing = Do.THINK
 		return
 	var s := knight.sprite
-	var clip := StringName("%s_%s" % [data.work_clip, knight.facing])
+	var clip := StringName("%s_%s" % [job["clip"], knight.facing])
 	if s.animation != clip:
 		s.play(clip)
 		_struck = false
-	elif not _struck and s.frame >= int(knight.use_impact_frames.get(StringName(data.work_clip), 3)):
+	elif not _struck and s.frame >= int(knight.use_impact_frames.get(StringName(job["clip"]), 3)):
 		_struck = true
 		if knight.visible:
-			knight.play_sound(&"pick_hit" if data.work_clip == "tool_chop" and data.outdoors and data.spots.is_empty() else (&"shield_block" if data.workplace == &"smithy" else &"grass_rustle"))
+			knight.play_sound(&"pick_hit" if job["clip"] == "tool_chop" and bool(job["outdoors"]) and job.has("pieces") else (&"shield_block" if job.get("place", "") == &"smithy" else &"grass_rustle"))
 	elif not s.is_playing():
 		_strokes -= 1
 		stand()
@@ -235,62 +266,97 @@ func _stand_about() -> void:
 	carry(null)
 	stand()
 	_wait = randf_range(3.0, 7.0)
-	if randf() < 0.35:
+	if town.talk.is_wet():
+		if not town.home.is_indoor(Home.tile_at(knight.position)): # he won't stand in the rain for nothing
+			_to_piece(&"sit", data.home, Do.SIT, randf_range(20.0, 40.0))
+	elif randf() < 0.35:
 		go((TownPlan.SQUARE + Vector2(randf_range(-5, 5), randf_range(-1, 3))) * 16.0, 60.0, Do.REST)
 
 
 # ---------------------------------------------------------------- time off
 
-## Every now and then he leaves his work a while. True when he does.
+## After a good spell of work he takes a short break. True when he does.
 func _break() -> bool:
 	if _worked > 0.0:
 		return false
-	_worked = randf_range(14.0, 40.0)
-	return randf() < 0.75 and _pastime()
+	_worked = randf_range(45.0, 95.0)
+	return _pastime()
 
 
-## Something to pass the time: a seat in the sun, a nap, a warm at the fire, a look at the pond, a neighbour, a stretch.
+## Whom he has business with, and what he brings him.
+const BUSINESS := {
+	&"osric": {&"bart": &"cabbage", &"jocelin": &"carrot"}, &"perrin": {&"bart": &"mud_carp", &"jocelin": &"silver_roach"},
+	&"godric": {&"hob": &"iron_tools", &"osric": &"iron_tools", &"wat": &"iron_tools", &"jocelin": &"iron_tools"},
+	&"hob": {&"godric": &"iron_ore"}, &"rowan": {&"bart": &"boar_meat", &"jocelin": &"leather"},
+	&"aldous": {&"jocelin": &"salve", &"bart": &"marshwort"}, &"bart": {&"osric": &"", &"jocelin": &""},
+	&"tam": {&"godric": &"charcoal", &"wat": &""}, &"wat": {&"tam": &"logs", &"godric": &"charcoal"},
+}
+
+
+## What he may sensibly do just now besides working. Sleep is never among it: that is for the night (`role`).
+func pastimes() -> Array[String]:
+	var out: Array[String] = []
+	match role:
+		&"work":
+			var dry := not town.talk.is_wet()
+			var cold := town.season() in [&"winter", &"long_dusk"]
+			if BUSINESS.has(data.id):
+				out.append_array(["business", "business"])
+			if job.get("clip", "") != "": # it is his back that aches
+				out.append("stretch")
+			if dry and not cold: # a seat out of doors, a drink at the well
+				out.append_array(["sit", "sit"])
+				if job.get("outdoors", false):
+					out.append("drink")
+			elif not dry:
+				out.append("shelter")
+			if dry and cold and _bonfire_burns():
+				out.append_array(["fire", "fire"])
+		&"tavern":
+			out.append_array(["keg", "hearth"])
+		&"home":
+			out.append("stretch")
+	return out
+
+
+func _bonfire_burns() -> bool:
+	var fire := get_tree().get_first_node_in_group(&"campfire") as FuelFire
+	return fire != null and fire.is_lit()
+
+
 func _pastime() -> bool:
-	var wet := town.talk.weather() not in ["", "fog"]
-	var fancies: Array[String] = ["stretch", "visit"]
-	if role == &"work":
-		fancies.append_array(["visit", "visit", "visit", "sit", "sit", "sit", "nap", "fire"] if not wet else ["nap", "sit"])
-		if not wet:
-			fancies.append("pond")
-	elif role == &"tavern":
-		fancies = ["keg", "hearth", "stretch"]
-	else:
-		fancies = ["nap", "stretch"]
-	match fancies[randi() % fancies.size()]:
+	var fancies := pastimes()
+	return not fancies.is_empty() and _do(fancies[randi() % fancies.size()])
+
+
+func _do(what: String) -> bool:
+	match what:
 		"stretch":
 			hold(null)
 			play("fidget_scratch")
 			doing = Do.REST
 			_wait = 1.8
 			return true
-		"sit":
-			var seat := town.seat_near(self, knight.position, 26.0 * 16.0, wet)
-			return not seat.is_empty() and _to_seat(seat, Do.SIT, randf_range(14.0, 34.0))
-		"nap":
-			if knight.position.distance_to(_start_place()) > 45.0 * 16.0:
-				return false
-			var bed := town.seat_for(self, &"sleep", data.home)
-			var lies := not bed.is_empty() and _to_seat(bed, Do.LIE, randf_range(18.0, 34.0))
-			if lies:
-				town.talk.say(self, town.talk.nap_words(), "zzz", 1.8)
-			return lies
+		"sit", "shelter":
+			var seat := town.seat_near(self, knight.position, 18.0 * 16.0, what == "shelter")
+			return not seat.is_empty() and _to_seat(seat, Do.SIT, randf_range(12.0, 24.0))
 		"fire":
 			return _linger_at((TownPlan.SQUARE + Vector2(randf_range(-3, 2), 1.5)) * 16.0)
-		"pond":
-			return _linger_at(TownPlan.POND * 16.0 + Vector2(randf_range(-70, 70), 0))
+		"drink":
+			var well := get_tree().get_first_node_in_group(&"water_source") as Node2D
+			return well != null and well.global_position.distance_to(knight.position) < 40.0 * 16.0 and _linger_at(well.global_position + Vector2(0, 10))
 		"keg", "hearth":
-			var what: Array[StringName] = [&"keg" if randf() < 0.5 else &"kitchen"]
-			var at := town.pieces_in(&"tavern", what)
+			var kinds: Array[StringName] = [&"keg" if what == "keg" else &"kitchen"]
+			var at := town.pieces_in(&"tavern", kinds)
 			return not at.is_empty() and _linger_at(town.foot_of(at[randi() % at.size()]))
-		"visit":
-			var who := town.men()[randi() % town.men().size()]
-			if who != self and who.free_to_talk() and knight.position.distance_to(who.knight.position) < 60.0 * 16.0:
-				return _linger_at(who.knight.position + Vector2(0, 10))
+		"business":
+			var with: Dictionary = BUSINESS[data.id]
+			var id: StringName = with.keys()[randi() % with.size()]
+			var who := town.man(id)
+			if who and who.role == &"work" and who.free_to_talk() and knight.position.distance_to(who.knight.position) < 70.0 * 16.0 and _linger_at(who.knight.position + Vector2(0, 10)):
+				if with[id] != &"":
+					carry(Settlement.item(with[id]))
+				return true
 	return false
 
 
@@ -307,7 +373,7 @@ func is_seated() -> bool:
 # ---------------------------------------------------------------- with a neighbour (TownTalk)
 
 func free_to_talk() -> bool:
-	return not chatting and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern"] and _heard <= 0.0 and not town.is_talking(self)
+	return not chatting and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together"] and _heard <= 0.0 and not town.is_talking(self)
 
 
 func listen_to(who: Townsman) -> void:
@@ -369,6 +435,9 @@ func _sit_down() -> void:
 	if _seat.is_empty() or not town.home.pieces.has(_seat[0]) or town.home.sitter(_seat[0], _seat[1]) != null:
 		doing = Do.THINK
 		_wait = 1.0
+		return
+	if doing == Do.LIE and role != &"sleep": # the night is over
+		doing = Do.THINK
 		return
 	_from = knight.position
 	knight.rest.follow([RestPose.Kind.LIE if doing == Do.LIE else RestPose.Kind.SIT, _seat[0], _seat[1]])
@@ -482,7 +551,7 @@ func play(base: String) -> void:
 func face(at: Vector2) -> void:
 	var to := at - knight.position
 	if to.length() > 1.0:
-		knight.facing = Player.facing_from(Vector2(to.x, 0) if doing == Do.WORK and data.work_clip == "tool_chop" and not data.works_at.is_empty() and absf(to.x) > 6.0 else to)
+		knight.facing = Player.facing_from(Vector2(to.x, 0) if doing == Do.WORK and job.get("clip", "") == "tool_chop" and job.has("pieces") and absf(to.x) > 6.0 else to)
 
 
 func hold(item: ItemData) -> void:

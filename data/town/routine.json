@@ -1,0 +1,753 @@
+{
+ "spring": {
+  "home": 1,
+  "evening": 2,
+  "meal": "home",
+  "feast": {
+   "day": 7,
+   "name": "MAY DAY"
+  },
+  "together": {
+   "name": "SOWING TOGETHER",
+   "hours": 1,
+   "who": [
+    "osric",
+    "hob",
+    "wat",
+    "perrin",
+    "rowan"
+   ],
+   "tool": "hoe",
+   "clip": "tool_chop",
+   "at": [
+    [
+     107,
+     114
+    ],
+    [
+     113,
+     114
+    ],
+    [
+     119,
+     114
+    ],
+    [
+     124,
+     114
+    ],
+    [
+     110,
+     117
+    ],
+    [
+     116,
+     117
+    ],
+    [
+     122,
+     117
+    ],
+    [
+     109,
+     136
+    ],
+    [
+     118,
+     136
+    ]
+   ]
+  },
+  "work": {
+   "osric": [
+    {
+     "label": "PLOUGHING",
+     "tool": "hoe",
+     "clip": "tool_chop",
+     "outdoors": true,
+     "at": [
+      [
+       107,
+       114
+      ],
+      [
+       113,
+       114
+      ],
+      [
+       119,
+       114
+      ],
+      [
+       124,
+       114
+      ],
+      [
+       110,
+       117
+      ],
+      [
+       116,
+       117
+      ],
+      [
+       122,
+       117
+      ],
+      [
+       109,
+       136
+      ],
+      [
+       118,
+       136
+      ]
+     ]
+    }
+   ],
+   "aldous": [
+    "own",
+    {
+     "label": "GATHERING HERBS",
+     "tool": "sickle",
+     "clip": "attack_strike",
+     "outdoors": true,
+     "at": [
+      [
+       148,
+       69
+      ],
+      [
+       133,
+       69
+      ],
+      [
+       127,
+       93
+      ],
+      [
+       103,
+       90
+      ],
+      [
+       136,
+       90
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "summer": {
+  "home": 0,
+  "evening": 2,
+  "meal": "outside",
+  "feast": {
+   "day": 7,
+   "name": "MIDSUMMER"
+  },
+  "together": {
+   "name": "HAYMAKING",
+   "hours": 1,
+   "who": [
+    "osric",
+    "hob",
+    "wat",
+    "godric",
+    "rowan"
+   ],
+   "tool": "sickle",
+   "clip": "attack_strike",
+   "at": [
+    [
+     143,
+     115
+    ],
+    [
+     134,
+     114
+    ],
+    [
+     138,
+     116
+    ],
+    [
+     133,
+     92
+    ],
+    [
+     136,
+     90
+    ],
+    [
+     103,
+     94
+    ],
+    [
+     104,
+     100
+    ],
+    [
+     103,
+     88
+    ]
+   ]
+  },
+  "work": {
+   "osric": [
+    {
+     "label": "WATERING THE FIELDS",
+     "tool": "wooden_bucket",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [
+       107,
+       114
+      ],
+      [
+       113,
+       114
+      ],
+      [
+       119,
+       114
+      ],
+      [
+       124,
+       114
+      ],
+      [
+       110,
+       117
+      ],
+      [
+       116,
+       117
+      ],
+      [
+       122,
+       117
+      ],
+      [
+       109,
+       136
+      ],
+      [
+       118,
+       136
+      ]
+     ]
+    },
+    {
+     "label": "WEEDING",
+     "tool": "hoe",
+     "clip": "tool_chop",
+     "outdoors": true,
+     "at": [
+      [
+       107,
+       114
+      ],
+      [
+       113,
+       114
+      ],
+      [
+       119,
+       114
+      ],
+      [
+       124,
+       114
+      ],
+      [
+       110,
+       117
+      ],
+      [
+       116,
+       117
+      ],
+      [
+       122,
+       117
+      ],
+      [
+       109,
+       136
+      ],
+      [
+       118,
+       136
+      ]
+     ]
+    }
+   ],
+   "aldous": [
+    "own",
+    {
+     "label": "GATHERING HERBS",
+     "tool": "sickle",
+     "clip": "attack_strike",
+     "outdoors": true,
+     "at": [
+      [
+       148,
+       69
+      ],
+      [
+       133,
+       69
+      ],
+      [
+       127,
+       93
+      ],
+      [
+       103,
+       90
+      ],
+      [
+       136,
+       90
+      ]
+     ]
+    },
+    {
+     "label": "GATHERING HERBS",
+     "tool": "sickle",
+     "clip": "attack_strike",
+     "outdoors": true,
+     "at": [
+      [
+       148,
+       69
+      ],
+      [
+       133,
+       69
+      ],
+      [
+       127,
+       93
+      ],
+      [
+       103,
+       90
+      ],
+      [
+       136,
+       90
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "autumn": {
+  "home": 1,
+  "evening": 2,
+  "meal": "home",
+  "feast": {
+   "day": 12,
+   "name": "HARVEST HOME"
+  },
+  "together": {
+   "name": "BRINGING IN THE HARVEST",
+   "hours": 2,
+   "who": [
+    "osric",
+    "hob",
+    "wat",
+    "godric",
+    "rowan",
+    "perrin",
+    "aldous"
+   ],
+   "tool": "sickle",
+   "clip": "attack_strike",
+   "at": [
+    [
+     107,
+     114
+    ],
+    [
+     113,
+     114
+    ],
+    [
+     119,
+     114
+    ],
+    [
+     124,
+     114
+    ],
+    [
+     110,
+     117
+    ],
+    [
+     116,
+     117
+    ],
+    [
+     122,
+     117
+    ],
+    [
+     109,
+     136
+    ],
+    [
+     118,
+     136
+    ]
+   ]
+  },
+  "work": {
+   "osric": [
+    {
+     "label": "REAPING",
+     "tool": "sickle",
+     "clip": "attack_strike",
+     "outdoors": true,
+     "at": [
+      [
+       107,
+       114
+      ],
+      [
+       113,
+       114
+      ],
+      [
+       119,
+       114
+      ],
+      [
+       124,
+       114
+      ],
+      [
+       110,
+       117
+      ],
+      [
+       116,
+       117
+      ],
+      [
+       122,
+       117
+      ],
+      [
+       109,
+       136
+      ],
+      [
+       118,
+       136
+      ]
+     ]
+    },
+    {
+     "label": "COUNTING THE STORES",
+     "tool": "",
+     "clip": "",
+     "outdoors": false,
+     "place": "granary",
+     "pieces": [
+      "grain_bin"
+     ]
+    }
+   ]
+  }
+ },
+ "winter": {
+  "home": 2,
+  "evening": 3,
+  "meal": "home",
+  "feast": {
+   "day": 7,
+   "name": "YULE"
+  },
+  "together": {
+   "name": "SPLITTING FIREWOOD",
+   "hours": 1,
+   "who": [
+    "osric",
+    "hob",
+    "wat",
+    "rowan"
+   ],
+   "tool": "axe",
+   "clip": "tool_chop",
+   "at": [
+    [
+     158,
+     136
+    ],
+    [
+     160,
+     136
+    ],
+    [
+     163,
+     137
+    ],
+    [
+     166,
+     136
+    ]
+   ]
+  },
+  "work": {
+   "osric": [
+    {
+     "label": "SHOVELLING SNOW",
+     "tool": "shovel",
+     "clip": "tool_dig",
+     "outdoors": true,
+     "at": [
+      [
+       130,
+       100
+      ],
+      [
+       129,
+       92
+      ],
+      [
+       149,
+       109
+      ],
+      [
+       139,
+       109
+      ],
+      [
+       119,
+       86
+      ],
+      [
+       144,
+       132
+      ],
+      [
+       154,
+       121
+      ],
+      [
+       116,
+       109
+      ]
+     ]
+    },
+    {
+     "label": "COUNTING THE STORES",
+     "tool": "",
+     "clip": "",
+     "outdoors": false,
+     "place": "granary",
+     "pieces": [
+      "grain_bin"
+     ]
+    }
+   ],
+   "perrin": [
+    {
+     "label": "FISHING THE VILLAGE POND",
+     "tool": "willow_rod",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [
+       136,
+       69
+      ],
+      [
+       141,
+       69
+      ]
+     ]
+    },
+    {
+     "label": "SHOVELLING SNOW",
+     "tool": "shovel",
+     "clip": "tool_dig",
+     "outdoors": true,
+     "at": [
+      [
+       130,
+       100
+      ],
+      [
+       129,
+       92
+      ],
+      [
+       149,
+       109
+      ],
+      [
+       139,
+       109
+      ],
+      [
+       119,
+       86
+      ],
+      [
+       144,
+       132
+      ],
+      [
+       154,
+       121
+      ],
+      [
+       116,
+       109
+      ]
+     ]
+    }
+   ],
+   "jocelin": [
+    {
+     "label": "MINDING THE SHOP",
+     "tool": "",
+     "clip": "",
+     "outdoors": false,
+     "place": "trading",
+     "pieces": [
+      "shop_counter"
+     ]
+    }
+   ],
+   "rowan": [
+    "own",
+    {
+     "label": "CURING HIDES",
+     "tool": "",
+     "clip": "",
+     "outdoors": false,
+     "place": "lodge",
+     "pieces": [
+      "hide_rack"
+     ]
+    }
+   ]
+  }
+ },
+ "long_dusk": {
+  "home": 2,
+  "evening": 3,
+  "meal": "home",
+  "together": {
+   "name": "KEEPING WATCH AT THE GATES",
+   "hours": 1,
+   "who": [
+    "godric",
+    "hob",
+    "wat",
+    "rowan",
+    "osric",
+    "perrin"
+   ],
+   "tool": "torch",
+   "clip": "",
+   "at": [
+    [
+     128,
+     54
+    ],
+    [
+     131,
+     54
+    ],
+    [
+     102,
+     108
+    ],
+    [
+     102,
+     111
+    ],
+    [
+     167,
+     108
+    ],
+    [
+     167,
+     111
+    ],
+    [
+     153,
+     137
+    ],
+    [
+     156,
+     136
+    ]
+   ]
+  },
+  "work": {
+   "osric": [
+    {
+     "label": "COUNTING THE STORES",
+     "tool": "",
+     "clip": "",
+     "outdoors": false,
+     "place": "granary",
+     "pieces": [
+      "grain_bin"
+     ]
+    }
+   ],
+   "perrin": [
+    {
+     "label": "FISHING THE VILLAGE POND",
+     "tool": "willow_rod",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [
+       136,
+       69
+      ],
+      [
+       141,
+       69
+      ]
+     ]
+    }
+   ],
+   "jocelin": [
+    {
+     "label": "MINDING THE SHOP",
+     "tool": "",
+     "clip": "",
+     "outdoors": false,
+     "place": "trading",
+     "pieces": [
+      "shop_counter"
+     ]
+    }
+   ],
+   "rowan": [
+    {
+     "label": "CURING HIDES",
+     "tool": "",
+     "clip": "",
+     "outdoors": false,
+     "place": "lodge",
+     "pieces": [
+      "hide_rack"
+     ]
+    }
+   ]
+  }
+ }
+}

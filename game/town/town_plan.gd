@@ -14,7 +14,6 @@ const TOWN := Rect2i(98, 50, 74, 92) ## the log walls included
 const CLEAR := 4
 const ROWS: Array[int] = [65, 82, 103, 128]
 const SQUARE := Vector2(154, 111) ## the middle of the square, by the fire
-const POND := Vector2(139, 70) ## where one stands to look at the village pond
 const FIELD := Rect2i(138, 95, 6, 6) ## his own field
 ## The farmer's fields.
 const FIELDS: Array[Rect2i] = [Rect2i(104, 112, 22, 6), Rect2i(104, 134, 22, 4)]

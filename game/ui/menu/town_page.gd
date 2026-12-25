@@ -5,7 +5,7 @@ extends MenuPage
 
 const ROW_H := 15.0
 const LIST_W := 268.0
-const ROLES := {&"sleep": "ASLEEP", &"home": "AT HOME", &"work": "AT WORK", &"market": "AT THE MARKET", &"tavern": "AT THE TAVERN"}
+const ROLES := {&"sleep": "ASLEEP", &"home": "AT HOME", &"work": "AT WORK", &"market": "AT THE MARKET", &"tavern": "AT THE TAVERN", &"meal": "AT HIS NOON MEAL", &"feast": "AT THE FEAST"}
 ## The town's year.
 const YEAR := {&"spring": "Spring: seeds go into the ground and the stores fill again.", &"summer": "Summer: the fields and the lake give plenty.",
 	&"autumn": "Autumn: the harvest. Fill the granary before the snow.", &"winter": "Winter: the fields sleep. The town lives on its stores.",
@@ -25,7 +25,14 @@ func icon() -> String:
 
 
 func hint() -> String:
-	return YEAR.get(_town.season(), "") if _town else ""
+	if _town == null:
+		return ""
+	var r := Routine.of(_town.season())
+	var today := int(get_node(^"/root/GameClock").get(&"day_in_season"))
+	if r.has("feast") and int(r["feast"]["day"]) >= today:
+		var left := int(r["feast"]["day"]) - today
+		return "%s  %s %s." % [YEAR.get(_town.season(), ""), (r["feast"]["name"] as String).capitalize(), "is today" if left == 0 else ("is tomorrow" if left == 1 else "in %d days" % left)]
+	return YEAR.get(_town.season(), "")
 
 
 func keys() -> Array:
@@ -84,7 +91,7 @@ func _draw() -> void:
 
 func _draw_one(m: Townsman, at: Vector2) -> void:
 	var p := m.person
-	heading("%s, %s" % [m.data.display_name, ROLES.get(_town.role(p), "")], at, LIST_W)
+	heading("%s, %s" % [m.data.display_name, _doing(m)], at, LIST_W)
 	var trouble := _town.complaint(p)
 	var y := paragraph("\"%s\"" % trouble if trouble != "" else "He makes %s." % ", ".join(_makes(m.data)) if not m.data.makes.is_empty() else "He buys what the others make, and sells it on.", at + Vector2(0, 13), LIST_W, RED if trouble != "" else CREAM)
 	var missing: Array[String] = []
@@ -93,6 +100,14 @@ func _draw_one(m: Townsman, at: Vector2) -> void:
 			missing.append((Settlement.NEED_NAMES[need] as String).to_lower())
 	if not missing.is_empty() and y < size.y - 12:
 		paragraph("He would like " + ", ".join(missing.slice(0, 3)) + ".", Vector2(at.x, y), LIST_W, DIM)
+
+
+## What he is about: his job by its name, else the hour's.
+func _doing(m: Townsman) -> String:
+	var now := _town.role(m.person)
+	if now in [&"work", &"together"]:
+		return Routine.job(m.data, _town.season(), now == &"together")["label"] if m.role != now or m.job.is_empty() else m.job["label"]
+	return ROLES.get(now, "")
 
 
 func _makes(d: TownsmanData) -> PackedStringArray:

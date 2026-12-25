@@ -191,21 +191,15 @@ func _night_from() -> int:
 	return s.x + s.y
 
 
-## What someone does at an hour of the day.
+## What someone does at an hour of the day: by the season's routine (Routine), unless the sky forbids it.
 func role(p: Person, at: int = -1) -> StringName:
 	var hour := int(_clock.call(&"segment")) if at < 0 else at
-	var night := _night_from()
-	if hour >= night:
-		return &"sleep"
-	if hour == 0:
+	var now := Routine.role(p.data.id, hour, _night_from(), season(), int(_clock.get(&"day_in_season")))
+	if _storm() and (now == &"together" or (now == &"work" and Routine.outdoors(p.data, season()))):
 		return &"home"
-	if hour >= night - 2:
-		return &"tavern" if p.data.id != &"bart" else &"work"
-	if hour == night - 3:
-		return &"market" if p.data.id != &"jocelin" else &"work"
-	if p.data.outdoors and _storm():
-		return &"home"
-	return &"work"
+	if now == &"feast" and talk.is_wet():
+		return &"tavern" if p.data.id != Routine.COOK else &"work"
+	return now
 
 
 func _storm() -> bool:
@@ -385,9 +379,9 @@ func pass_hour(hour: int) -> void:
 		_dawn()
 	for id: StringName in folk:
 		var p: Person = folk[id]
-		if role(p, hour) == &"work":
+		if role(p, hour) in [&"work", &"meal", &"together"]: # (a bite at noon and a hand lent cost his trade nothing)
 			work(p)
-	if hour == night - 3:
+	if hour == Routine.market(season(), night):
 		for id: StringName in folk:
 			share_out(folk[id])
 		_market()

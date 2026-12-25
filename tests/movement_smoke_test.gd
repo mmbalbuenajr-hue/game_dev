@@ -4132,7 +4132,54 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	for k in 60:
 		rested = rested or hob._pastime()
 		hob._get_up()
-	_check(rested, "they take time off")
+	_check(rested, "they take a break from work")
+	var sensible := true
+	for m: Townsman in town.men():
+		for part: StringName in [&"work", &"home", &"tavern", &"market", &"meal", &"together", &"feast"]:
+			m.role = part
+			sensible = sensible and not m.pastimes().any(func(w: String) -> bool: return w in ["nap", "sleep"])
+		m.role = &"work"
+	var sky := get_first_node_in_group(&"weather") as Weather
+	var before_sky := sky.current.id
+	sky.set_weather(&"heavy_rain", true, 4)
+	sensible = sensible and town.men().all(func(m: Townsman) -> bool: return not m.pastimes().any(func(w: String) -> bool: return w in ["sit", "drink", "fire"]))
+	sky.set_weather(before_sky, true, 4)
+	_check(sensible, "nobody naps by day or sits out in the rain")
+	hob.role = &"work"
+	hob._seat = town.seat_for(hob, &"sleep", &"hob")
+	hob.doing = Townsman.Do.LIE
+	hob._sit_down()
+	_check(not hob.is_seated(), "nobody lies down before the night")
+	var by_hour := true
+	for h in 16:
+		for id: StringName in town.folk:
+			by_hour = by_hour and (town.role(town.folk[id], h) == &"sleep") == (h >= town._night_from())
+	_check(by_hour, "they sleep at night and only then")
+	# The season makes the day.
+	var days := {}
+	var whole := true
+	for of_year: StringName in [&"spring", &"summer", &"autumn", &"winter", &"long_dusk"]:
+		var split: Vector3i = clock.call(&"segments_for", of_year, 7)
+		var night := split.x + split.y
+		var osrics := []
+		for h in 16:
+			osrics.append(Routine.role(&"osric", h, night, of_year, 1))
+		days[of_year] = str(osrics)
+		for part: StringName in [&"work", &"meal", &"together", &"market", &"tavern", &"sleep"]:
+			whole = whole and part in osrics
+		for m: Townsman in town.men():
+			for again in 6:
+				for shared: bool in [false, true]:
+					m.job = Routine.job(m.data, of_year, shared)
+					whole = whole and m.work_place() != Vector2.INF
+					if m.job.has("at"):
+						for spot: Array in m.job["at"]:
+							if town.grid.way(TownPlan.SQUARE * 16.0, Vector2(spot[0], spot[1]) * 16.0 + Vector2(8, 8), 14.0).is_empty():
+								whole = false
+								print("no way to ", spot, " ", m.job["label"])
+	_check(whole, "in every season each has his work, a meal, the market, an evening and his sleep, all within reach")
+	_check(days.values().all(func(d: String) -> bool: return days.values().count(d) == 1), "and no two seasons have the same day")
+	_check(Routine.role(&"hob", 11, 12, &"spring", 7) == &"feast" and Routine.role(&"hob", 11, 12, &"spring", 8) == &"tavern", "on the feast day they gather round the fire")
 	for id: StringName in town.folk:
 		var p: Settlement.Person = town.folk[id]
 		_check(town.housing(p).is_empty() and town.has_workplace(p) and p.needs[&"safety"] and p.needs[&"warmth"],

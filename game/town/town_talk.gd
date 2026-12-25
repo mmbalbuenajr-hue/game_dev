@@ -17,6 +17,7 @@ var talked: int = 0 ## talks finished so far
 var _words: Dictionary = {}
 var _quiet: Dictionary = {} # townsman's id, or "a b" -> until when
 var _lately: Array[int] = [] # the chats heard last
+var _said: Array[String] = []
 var _look: float = 0.0
 var _t: float = 0.0
 var _later: Array = [] # [when, townsman, words, emote]
@@ -72,15 +73,15 @@ func _look_round() -> void:
 			if d > NEAR or b.doing == Townsman.Do.LIE or not _same_room(a, b):
 				continue
 			var pair := "%s %s" % [a.data.id, b.data.id]
-			if a.free_to_talk() and b.free_to_talk() and chats.size() < MANY and _rested(a.data.id) and _rested(b.data.id) and _rested(pair):
+			if a.free_to_talk() and b.free_to_talk() and not (a.doing == Townsman.Do.WORK and b.doing == Townsman.Do.WORK) and chats.size() < MANY and _rested(a.data.id) and _rested(b.data.id) and _rested(pair):
 				start(a, b)
-			elif d < 34.0 and not a.chatting and not b.chatting and Townsman.Do.WALK in [a.doing, b.doing] and a.knight.visible and _rested("hi " + pair):
+			elif d < 34.0 and not a.chatting and not b.chatting and Townsman.Do.WALK in [a.doing, b.doing] and a.knight.visible and _rested("hi " + pair) and not (a.role == &"tavern" and TownPlan.building_at(Home.tile_at(a.knight.position)) == &"tavern"):
 				_hush("hi " + pair, 70.0)
 				if randf() < 0.6:
 					var swap := randf() < 0.5
 					var first := b if swap else a
 					var other := a if swap else b
-					say(first, _one("greet", first, other), "", 1.3)
+					say(first, _one("greet_" + time_of_day(), first, other), "", 1.3)
 					_later.append([_t + 1.0, other, _one("answer", other, first), ""])
 		if not a.chatting and a.knight.visible:
 			_alone(a)
@@ -93,13 +94,13 @@ func _alone(m: Townsman) -> void:
 			_hush("hunter " + m.data.id, randf_range(80.0, 160.0))
 			_hush("self " + m.data.id, 12.0)
 			m.greet(p.global_position)
-			say(m, _one("player"), "", 1.8)
+			say(m, _one("player_dusk" if time_of_day() in ["dusk", "night"] and randf() < 0.4 else "player"), "", 1.8)
 			return
-	if _rested("self " + m.data.id) and _busy_bubbles(m) == 0:
+	if m.role != &"sleep" and _rested("self " + m.data.id) and _busy_bubbles(m) == 0:
 		var first := not _quiet.has("self " + m.data.id)
 		_hush("self " + m.data.id, randf_range(28.0, 75.0))
 		if not first:
-			say(m, mutter(m), "note" if randf() < 0.15 else "", 2.0)
+			say(m, mutter(m), "note" if randf() < (0.6 if m.role == &"feast" else 0.1) else "", 2.0)
 
 
 func _busy_bubbles(m: Townsman) -> int:
@@ -210,7 +211,7 @@ func _fits(who: Array, a: Townsman, b: Townsman) -> bool:
 func _pick(a: Townsman, b: Townsman) -> int:
 	var now := weather()
 	var place := TownPlan.building_at(Home.tile_at(a.knight.position))
-	var time := String(get_node(^"/root/GameClock").call(&"phase"))
+	var time := time_of_day()
 	var worth := {}
 	var sum := 0.0
 	var all: Array = _words["chats"]
@@ -218,7 +219,9 @@ func _pick(a: Townsman, b: Townsman) -> int:
 		var c: Dictionary = all[i]
 		if not (_fits(c["who"], a, b) or _fits(c["who"], b, a)) or i in _lately:
 			continue
-		if c.get("place", place) != place or c.get("weather", now) != now or c.get("time", time) != time or c.get("season", String(town.season())) != String(town.season()):
+		if c.get("place", place) != place or c.get("weather", now) != now or not time in String(c.get("time", time)) or c.get("season", String(town.season())) != String(town.season()):
+			continue
+		if c.has("feast") and a.role != &"feast":
 			continue
 		var w := 1.0 + (4.0 if (c["who"] as Array).count("any") == 0 else 0.0) + (3.0 if c.size() > 2 else 0.0)
 		worth[i] = w
@@ -241,20 +244,60 @@ func weather() -> String:
 
 func _one(kind: String, me: Townsman = null, you: Townsman = null) -> String:
 	var all: Array = _words[kind]
-	return String(all[randi() % all.size()]).format([me.data.display_name if me else "", you.data.display_name if you else ""])
+	return _fresh(all).format([me.data.display_name if me else "", you.data.display_name if you else ""])
 
 
-## What he says to himself (or to the player who asks): his trade, his own fancies, the sky.
+## "morning" (the first hours after dawn), "day", or "dusk" (the evening).
+func time_of_day() -> String:
+	var clock := get_node(^"/root/GameClock")
+	if int(clock.call(&"segment")) <= 2:
+		return "morning"
+	var hour := int(clock.call(&"segment"))
+	if hour >= town._night_from():
+		return "night"
+	return "day" if hour < Routine.evening(town.season(), town._night_from()) else "dusk"
+
+
+## Rain, snow or worse is falling.
+func is_wet() -> bool:
+	return weather() in ["rain", "snow", "storm"]
+
+
+## One of these, rather not what was said a moment ago.
+func _fresh(all: Array) -> String:
+	var words: String = all[randi() % all.size()]
+	for tries in 6:
+		if not words in _said:
+			break
+		words = all[randi() % all.size()]
+	_said.append(words)
+	if _said.size() > 8:
+		_said.pop_front()
+	return words
+
+
+## What he says to himself (or to the player who asks): of his trade while he is at it, else of the evening or his
+## house; of the sky only when he is under it.
 func mutter(m: Townsman) -> String:
-	var pool: Array = Array(m.data.lines)
-	pool.append_array((_words["solo"] as Dictionary).get(String(m.data.id), []))
-	pool.append_array(_words.get(weather(), []))
-	pool.append_array(_words.get(String(town.season()), []))
-	return pool[randi() % pool.size()]
-
-
-func nap_words() -> String:
-	return _one("nap")
+	var pool: Array = []
+	match m.role:
+		&"tavern":
+			pool.append_array(_words["tavern_self"])
+		&"home":
+			pool.append_array(_words["home_self"])
+		&"meal":
+			pool.append_array(_words["meal_self"])
+		&"feast":
+			return _one("feast_self")
+		&"together":
+			pool.append_array(_words["together"][String(town.season())])
+		_:
+			pool.append_array(Array(m.data.lines))
+			pool.append_array((_words["solo"] as Dictionary).get(String(m.data.id), []) if m.role == &"work" else [])
+	if town.home and not town.home.is_indoor(Home.tile_at(m.knight.position)):
+		pool.append_array(_words.get(weather(), []))
+		pool.append_array(_words.get(String(town.season()), []))
+	return _fresh(pool)
 
 
 # ---------------------------------------------------------------- saying it

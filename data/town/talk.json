@@ -19,7 +19,8 @@
      "WE ATE HIM ON MICHAELMAS.",
      "laugh"
     ]
-   ]
+   ],
+   "time": "morning"
   },
   {
    "who": [
@@ -40,7 +41,8 @@
      "MINE SEND THEIR REGARDS.",
      "laugh"
     ]
-   ]
+   ],
+   "time": "morning"
   },
   {
    "who": [
@@ -203,7 +205,8 @@
      "A POOR LORD, THEN.",
      "laugh"
     ]
-   ]
+   ],
+   "time": "morning"
   },
   {
    "who": [
@@ -412,7 +415,8 @@
      "MORE POTTAGE.",
      "sweat"
     ]
-   ]
+   ],
+   "time": "morning day"
   },
   {
    "who": [
@@ -499,7 +503,8 @@
      "THEN GIVE ME THE WOLVES.",
      "laugh"
     ]
-   ]
+   ],
+   "time": "morning"
   },
   {
    "who": [
@@ -1029,7 +1034,8 @@
      "THEN WE SLEEP SAFE.",
      "laugh"
     ]
-   ]
+   ],
+   "time": "dusk day"
   },
   {
    "who": [
@@ -1546,7 +1552,8 @@
      "sweat"
     ]
    ],
-   "season": "summer"
+   "season": "summer",
+   "time": "day"
   },
   {
    "who": [
@@ -1682,6 +1689,268 @@
      "sweat"
     ]
    ],
+   "season": "long_dusk",
+   "time": "morning day"
+  },
+  {
+   "who": [
+    "hob",
+    "godric"
+   ],
+   "lines": [
+    [
+     0,
+     "THY ORE, MASTER SMITH."
+    ],
+    [
+     1,
+     "LAY IT BY THE FORGE."
+    ],
+    [
+     0,
+     "LIFT IT THYSELF. 'TIS IRON.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "bart",
+    "osric"
+   ],
+   "lines": [
+    [
+     0,
+     "CABBAGES FOR THE POT?"
+    ],
+    [
+     1,
+     "SIX. FRESH FROM THE FURROW."
+    ],
+    [
+     0,
+     "ONE HATH A LODGER.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "perrin",
+    "bart"
+   ],
+   "lines": [
+    [
+     0,
+     "CARP FOR THY KETTLE."
+    ],
+    [
+     1,
+     "IT STILL WINKS AT ME."
+    ],
+    [
+     0,
+     "SO WINK BACK.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "rowan",
+    "bart"
+   ],
+   "lines": [
+    [
+     0,
+     "BOAR. MIND THE ARROW."
+    ],
+    [
+     1,
+     "WHERE IS THE ARROW?"
+    ],
+    [
+     0,
+     "THAT IS WHY THOU MUST MIND IT.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "godric",
+    "osric"
+   ],
+   "lines": [
+    [
+     0,
+     "THY PLOUGHSHARE IS MENDED."
+    ],
+    [
+     1,
+     "BLESS THEE. WHAT DO I OWE?"
+    ],
+    [
+     0,
+     "A FURROW THAT MISSES STONES.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "wat",
+    "tam"
+   ],
+   "lines": [
+    [
+     0,
+     "LOGS FOR THY ROUND."
+    ],
+    [
+     1,
+     "OAK! GOD REWARD THEE."
+    ],
+    [
+     0,
+     "HE MAY. THOU COULDST TOO.",
+     "coin"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "aldous",
+    "jocelin"
+   ],
+   "lines": [
+    [
+     0,
+     "SALVE FOR THY STALL."
+    ],
+    [
+     1,
+     "DOTH IT SMELL?"
+    ],
+    [
+     0,
+     "LIKE HONEST MEDICINE. AYE.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "A GOOD FIRE!"
+    ],
+    [
+     1,
+     "A GOOD YEAR!"
+    ],
+    [
+     0,
+     "A GOOD ALE!",
+     "mug"
+    ]
+   ],
+   "feast": true
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "DANCE WITH US, {1}!"
+    ],
+    [
+     1,
+     "I HAVE TWO LEFT FEET."
+    ],
+    [
+     0,
+     "I HAVE BUT ONE GOOD ONE.",
+     "laugh"
+    ]
+   ],
+   "feast": true
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "WHO BROUGHT THE PIPES?"
+    ],
+    [
+     1,
+     "PERRIN."
+    ],
+    [
+     0,
+     "WHO HID THE PIPES?",
+     "note"
+    ]
+   ],
+   "feast": true
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "NO WORK TODAY!"
+    ],
+    [
+     1,
+     "THE TURNIPS KNOW IT NOT."
+    ],
+    [
+     0,
+     "LET THEM DANCE TOO.",
+     "laugh"
+    ]
+   ],
+   "feast": true
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "SEEN AUGHT AT THE GATE?"
+    ],
+    [
+     1,
+     "TWO EYES."
+    ],
+    [
+     0,
+     "WHOSE?"
+    ],
+    [
+     1,
+     "I ASKED THEM NOT.",
+     "sweat"
+    ]
+   ],
    "season": "long_dusk"
   }
  ],
@@ -1737,13 +2006,6 @@
    "MY SIRE'S AXE. THREE NEW HANDLES."
   ]
  },
- "greet": [
-  "GOOD MORROW, {1}!",
-  "WELL MET, {1}.",
-  "GOD KEEP THEE, {1}.",
-  "STILL LIVING, {1}?",
-  "MIND THE MIRE, {1}"
- ],
  "answer": [
   "AND THEE, {1}!",
   "AYE.",
@@ -1768,10 +2030,6 @@
   "POINT THAT AT A WOLF!",
   "MERCY! I YIELD!"
  ],
- "nap": [
-  "A SHORT REST. TILL VESPERS.",
-  "I DO BUT REST MINE EYES"
- ],
  "rain": [
   "THERE GOES MY DRY TUNIC",
   "RAIN. SPLENDID."
@@ -1789,5 +2047,76 @@
  "long_dusk": [
   "LOOK NOT INTO THE DARK",
   "IS IT DAY? THE COCK KNOWS NOT"
- ]
+ ],
+ "greet_morning": [
+  "GOOD MORROW, {1}!",
+  "GOD GIVE THEE GOOD DAY, {1}",
+  "UP WITH THE COCK, {1}?"
+ ],
+ "greet_day": [
+  "WELL MET, {1}.",
+  "GOD KEEP THEE, {1}.",
+  "STILL LIVING, {1}?",
+  "MIND THE MIRE, {1}"
+ ],
+ "greet_dusk": [
+  "GOOD EVEN, {1}!",
+  "THY DAY'S WORK DONE, {1}?",
+  "COME, {1}, THE ALE WAITS!"
+ ],
+ "player_dusk": [
+  "GOOD EVEN, HUNTER!",
+  "THE GATES CLOSE SOON, HUNTER",
+  "COME, DRINK WITH US!"
+ ],
+ "tavern_self": [
+  "AH. ALE.",
+  "MY FEET THANK THIS STOOL",
+  "WHO SINGS TONIGHT?",
+  "ONE CUP. PERCHANCE TWO."
+ ],
+ "home_self": [
+  "FIRST BREAD, THEN LABOUR",
+  "WHERE LAID I MY SHOES?",
+  "A GOOD FIRE. A GOOD HOUSE."
+ ],
+ "greet_night": [
+  "GOOD NIGHT, {1}.",
+  "TO BED, {1}!",
+  "SAINTS WATCH OVER THEE, {1}"
+ ],
+ "meal_self": [
+  "BREAD AND CHEESE. A FEAST.",
+  "NOON AT LAST",
+  "THE BELLY IS A HARD MASTER"
+ ],
+ "feast_self": [
+  "SING! SING!",
+  "A HEALTH TO ALL!",
+  "MY FEET WOULD DANCE",
+  "WOULD EVERY DAY WERE THIS DAY"
+ ],
+ "together": {
+  "spring": [
+   "A STRAIGHT FURROW, LADS!",
+   "SEED DEEP, REAP HIGH"
+  ],
+  "summer": [
+   "MAKE HAY, THE SUN IS KIND",
+   "MIND THY SICKLE!"
+  ],
+  "autumn": [
+   "BEND THY BACKS!",
+   "THE LAST SHEAF BUYS THE ALE"
+  ],
+  "winter": [
+   "SPLIT IT SMALL FOR THE HEARTHS",
+   "WARMS THEE TWICE, DOTH WOOD"
+  ],
+  "long_dusk": [
+   "WHO GOES THERE?",
+   "ALL'S WELL... I HOPE",
+   "KEEP THE TORCH HIGH"
+  ]
+ }
 }
