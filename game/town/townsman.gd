@@ -530,7 +530,7 @@ func _sit_down() -> void:
 func _get_up() -> void:
 	if knight.rest.kind != RestPose.Kind.NONE:
 		knight.rest.follow([RestPose.Kind.NONE, Vector3i.MAX, 0])
-		knight.sprite.material = knight.get_meta(&"hair", null)
+		knight.sprite.material = knight.get_meta(&"hair") if knight.has_meta(&"hair") else null
 		if _from != Vector2.ZERO:
 			knight.position = _from
 	doing = Do.THINK
@@ -712,7 +712,7 @@ func remote(state: Array) -> void:
 	if knight.rest.state() != state[4]:
 		knight.rest.follow(state[4])
 		if state[4][0] == RestPose.Kind.NONE:
-			knight.sprite.material = knight.get_meta(&"hair", null)
+			knight.sprite.material = knight.get_meta(&"hair") if knight.has_meta(&"hair") else null
 	hold(SaveGame.resource(state[2]) as ItemData if state[2] != "" else null)
 	carry(Settlement.item(state[3]) if state[3] != "" else null)
 	var clip := StringName(state[1])
