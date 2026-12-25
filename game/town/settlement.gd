@@ -3,7 +3,7 @@ extends Node
 ## The town as a living place (docs/town.md; group settlement; made by Main). Ten people (TownsmanData in data/town/)
 ## each with a trade, a purse, goods of his own and needs. By the hour (GameClock's 16 parts of a day):
 ##   dawn: the merchant's caravan, breakfast; work: each makes what his trade makes; market: what he keeps, what goes
-##   to the granary and the stockpile, what he sells; tavern; night: bed.
+##   to the granary and the stockpile, what he sells; the evening, each as he likes (`evening_odds`); night: bed.
 ## The player founds and protects; he runs none of it. He builds, keeps the stores filled if he likes, buys and sells.
 ##
 ## Stores: every Granary Bin and Stockpile (Furnishing.use) is the whole town's. Townsfolk may draw on them only for
@@ -17,7 +17,7 @@ signal changed
 const NEEDS: Array[StringName] = [&"shelter", &"food", &"warmth", &"safety", &"supplies", &"recreation", &"luxury", &"equipment"]
 const NEED_WORTH := {&"shelter": 20.0, &"food": 25.0, &"warmth": 10.0, &"safety": 15.0, &"supplies": 10.0, &"recreation": 10.0, &"luxury": 5.0, &"equipment": 5.0}
 const NEED_NAMES := {&"shelter": "A HOUSE OF HIS OWN", &"food": "ENOUGH TO EAT", &"warmth": "FIRE AND LIGHT", &"safety": "WALLS ROUND THE TOWN",
-	&"supplies": "WHAT HIS WORK NEEDS", &"recreation": "AN EVENING AT THE TAVERN", &"luxury": "A LITTLE LUXURY", &"equipment": "GOOD IRON TOOLS"}
+	&"supplies": "WHAT HIS WORK NEEDS", &"recreation": "A GOOD EVENING IN COMPANY", &"luxury": "A LITTLE LUXURY", &"equipment": "GOOD IRON TOOLS"}
 const FOLK := "res://data/town/"
 const PRICES := "res://data/town/prices.json"
 const ITEM := "res://data/items/%s.tres"
@@ -32,6 +32,15 @@ const SEEDS := {&"spring": [&"cabbage_seeds", &"carrot_seeds", &"turnip_seeds"],
 ## What the caravan brings now and then.
 const FOREIGN: Array[StringName] = [&"clay_jug", &"pewter_cup", &"pewter_plate", &"wooden_bowl", &"book_red", &"book_green", &"book_blue", &"book_brown", &"scrolls", &"torch",
 	&"earthworm", &"wooden_bucket", &"sickle", &"great_tome"]
+
+const DRINK := 2 ## gold for a mug of ale at the tavern
+const SUPPER := 3 ## and for a dish with it
+## How a season bends the odds of an evening (`evening_odds`).
+const EVENINGS := {
+	&"spring": {&"social": 1.7, &"stroll": 1.4}, &"summer": {&"social": 2.0, &"stroll": 1.6, &"home": 0.8},
+	&"autumn": {&"tavern": 1.2, &"social": 2.2}, &"winter": {&"tavern": 1.7, &"social": 0.3, &"stroll": 0.3},
+	&"long_dusk": {&"tavern": 1.3, &"home": 1.6, &"social": 0.0, &"shop": 0.4, &"stroll": 0.0},
+}
 
 static var at_work: bool = true ## tests may give everyone the day off
 static var _prices: Dictionary = {}
@@ -52,6 +61,9 @@ class Person:
 	var part: Dictionary = {} ## item -> a share of the next one
 	var turn: int = 0
 	var made_today: Dictionary = {}
+	var energy: float = 100.0
+	var dull: int = 0 ## days since he had an evening to his liking
+	var evening: Array = [-1, &""] ## [hour of the year, what he chose for it]
 
 	func has(id: StringName) -> int:
 		return int(goods.get(id, 0))
@@ -67,6 +79,7 @@ class Person:
 var folk: Dictionary = {} # id -> Person
 var grid: TownGrid
 var talk: TownTalk
+var rumours: Rumours
 var home: Home
 var fort: Fort
 var _men: Array[Townsman] = []
@@ -94,6 +107,9 @@ func _ready() -> void:
 	talk = TownTalk.new()
 	talk.town = self
 	add_child(talk)
+	rumours = Rumours.new()
+	rumours.town = self
+	add_child(rumours)
 	var all: Array[TownsmanData] = []
 	for file in ResourceLoader.list_directory(FOLK):
 		var d := load(FOLK + file) as TownsmanData if file.ends_with(".tres") else null
@@ -113,6 +129,7 @@ func _ready() -> void:
 		_men.append(man)
 		add_child(man)
 	folk[&"jocelin"].wares = {&"carrot_seeds": 10, &"cabbage_seeds": 8, &"torch": 4, &"barley_bread": 4, &"clay_jug": 1, &"iron_tools": 1, &"salve": 2, &"ale": 4}
+	folk[&"bart"].wares = {&"ale": 6, &"fish_soup": 2, &"boar_pottage": 3, &"roast_boar": 2, &"hearty_stew": 2, &"fish_pie": 2}
 	if home:
 		home.changed.connect(func() -> void: _stores_known = false)
 	_clock.connect(&"segment_passed", _on_segment)
@@ -199,7 +216,59 @@ func role(p: Person, at: int = -1) -> StringName:
 		return &"home"
 	if now == &"feast" and talk.is_wet():
 		return &"tavern" if p.data.id != Routine.COOK else &"work"
-	return now
+	return choice(p, hour) if now == &"evening" else now
+
+
+## Is this the time when they are at leisure and the tavern is full?
+func is_evening(at: int = -1) -> bool:
+	var hour := int(_clock.call(&"segment")) if at < 0 else at
+	return hour >= Routine.evening(season(), _night_from()) and hour < _night_from()
+
+
+## What he does with an hour of his evening: thrown once an hour by his odds. The merchant keeps his stall open for
+## the first.
+func choice(p: Person, hour: int) -> StringName:
+	if p.data.id == &"jocelin" and hour == Routine.evening(season(), _night_from()):
+		return &"work"
+	var now := int(_clock.get(&"day")) * 16 + hour
+	if int(p.evening[0]) != now:
+		var odds := evening_odds(p)
+		var sum := 0.0
+		for what: StringName in odds:
+			sum += float(odds[what])
+		var at := _rng.randf() * sum
+		p.evening = [now, &"home"]
+		for what: StringName in odds:
+			at -= float(odds[what])
+			if at <= 0.0:
+				p.evening[1] = what
+				break
+	return p.evening[1]
+
+
+## How he is likely to spend an evening hour, in parts of about 100: by his nature (TownsmanData.outgoing), his mood
+## and needs, his purse, the season and the sky.
+func evening_odds(p: Person) -> Dictionary:
+	var out := p.data.outgoing
+	var wet := talk.is_wet()
+	var by_season: Dictionary = EVENINGS.get(season(), {})
+	var odds := {
+		&"tavern": 35.0 * (0.25 + 1.5 * out) * (1.4 if p.happy < 55.0 else 1.0) * (1.3 if wet else 1.0),
+		&"home": 30.0 * (1.85 - 1.7 * out) * (1.4 if wet else 1.0) * (1.5 if p.energy < 45.0 else 1.0),
+		&"social": 15.0 * (0.4 + 1.2 * out),
+		&"shop": 10.0 * (1.8 if not p.needs[&"luxury"] or not p.needs[&"equipment"] else 0.8),
+		&"stroll": 10.0,
+	}
+	for what: StringName in odds:
+		odds[what] = float(odds[what]) * float(by_season.get(what, 1.0))
+	if wet: # nobody stands about in it
+		odds[&"social"] = 0.0
+		odds[&"stroll"] = 0.0
+	if p.gold < DRINK or not has_workplace(folk[&"bart"]):
+		odds[&"tavern"] = 0.0
+	if p.gold < 8 or p.data.id == &"jocelin":
+		odds[&"shop"] = 0.0
+	return odds
 
 
 func _storm() -> bool:
@@ -385,8 +454,10 @@ func pass_hour(hour: int) -> void:
 		for id: StringName in folk:
 			share_out(folk[id])
 		_market()
-	elif hour == night - 1:
-		_evening()
+	elif is_evening(hour) and hour < Routine.home_again(night):
+		_leisure(hour)
+	elif hour == Routine.home_again(night):
+		_day_ends()
 	_news = true
 	changed.emit()
 
@@ -398,6 +469,7 @@ func work(p: Person) -> void:
 	if not has_workplace(p):
 		return
 	var how_much := productivity(p)
+	p.energy = maxf(p.energy - 9.0, 0.0)
 	for tries in p.data.makes.size():
 		var line: Dictionary = p.data.makes[p.turn % p.data.makes.size()]
 		p.turn += 1
@@ -460,7 +532,7 @@ func _kinds_of(id: StringName) -> Array:
 ## 0 .. about 2: his mood, his tools and the season.
 func productivity(p: Person) -> float:
 	var by_season := float(p.data.season_yield.get(season(), 1.0))
-	return (0.55 + p.happy / 200.0) * (1.0 + 0.12 * p.tools) * by_season * (1.0 if p.needs[&"shelter"] else 0.6)
+	return (0.55 + p.happy / 200.0) * (1.0 + 0.12 * p.tools) * by_season * (1.0 if p.needs[&"shelter"] else 0.6) * (0.85 + 0.15 * p.energy / 100.0)
 
 
 ## The day's work divided: what he needs to go on, the town's share, and what he sells.
@@ -595,20 +667,69 @@ func _meals(p: Person) -> int:
 	return n
 
 
-## The tavern: a mug and a bowl for two pennies each, if there is a cook.
-func _evening() -> void:
-	var cook: Person = folk.get(&"bart")
-	var open := cook != null and has_workplace(cook)
+## An hour of the evening. In the tavern they pay the cook for a mug and, if hungry, a dish of his: it cheers them and
+## gives them back their strength. The others rest at home, talk by the fire, buy something, or stretch their legs.
+func _leisure(hour: int) -> void:
+	var cook: Person = folk[&"bart"]
+	var shop: Person = folk[&"jocelin"]
 	for id: StringName in folk:
 		var p: Person = folk[id]
-		var there := open and (p == cook or p.gold >= 3 or int(cook.goods.get(&"ale", 0)) > 0)
-		if there and p != cook:
-			var pay := mini(p.gold, 3)
-			p.gold -= pay
-			cook.gold += pay
-			if cook.has(&"ale") > 0:
-				cook.give(&"ale", -1)
-		p.needs[&"recreation"] = there
+		var good := true
+		match role(p, hour):
+			&"tavern":
+				_pay(p, cook, DRINK)
+				cook.give(&"ale", -mini(cook.has(&"ale"), 1))
+				if p.fed < 1.6 and p.gold >= SUPPER and _supper(cook):
+					_pay(p, cook, SUPPER)
+					p.fed = minf(p.fed + 0.75, 2.0)
+				p.happy += 3.0
+				p.energy += 14.0
+			&"social":
+				p.happy += 2.0
+				p.energy += 8.0
+			&"stroll":
+				p.happy += 1.5
+				p.energy += 5.0
+			&"shop":
+				_go_shopping(p, shop)
+				p.happy += 1.0
+			&"home":
+				p.energy += 14.0
+				good = p.data.outgoing < 0.45 # (the quiet ones like it there)
+				p.happy += 2.0 if good else 0.0
+			&"feast":
+				p.happy += 4.0
+			_:
+				good = p == cook or p == shop # his guests are company enough
+		p.happy = minf(p.happy, 100.0)
+		p.energy = minf(p.energy, 100.0)
+		if good:
+			p.dull = -1
+
+
+func _pay(from: Person, to: Person, gold: int) -> void:
+	from.gold -= gold
+	to.gold += gold
+
+
+## A dish of the cook's for a guest: one he has, for sale or not.
+func _supper(cook: Person) -> bool:
+	for id: StringName in [&"barley_bread", &"fish_soup", &"boar_pottage", &"fish_pie"]:
+		if cook.has(id) > 0:
+			cook.give(id, -1)
+			return true
+		if int(cook.wares.get(id, 0)) > 2: # (the last two stay for the hunter)
+			cook.wares[id] = int(cook.wares[id]) - 1
+			return true
+	return false
+
+
+## The last hour: home, and a bite before bed. Three dull evenings on end and he misses company.
+func _day_ends() -> void:
+	for id: StringName in folk:
+		var p: Person = folk[id]
+		p.dull += 1
+		p.needs[&"recreation"] = p.dull < 3
 	_eat_all()
 
 
@@ -621,6 +742,7 @@ func _dawn() -> void:
 	for id: StringName in folk:
 		var p: Person = folk[id]
 		p.happy = lerpf(p.happy, well_being(p), 0.4)
+		p.energy = 100.0
 
 
 func _eat_all() -> void:
@@ -895,7 +1017,7 @@ func _people() -> Dictionary:
 	var out := {}
 	for id: StringName in folk:
 		var p: Person = folk[id]
-		out[id] = {"gold": p.gold, "goods": p.goods, "wares": p.wares, "needs": p.needs, "happy": p.happy, "tools": p.tools, "fed": p.fed, "part": p.part, "turn": p.turn}
+		out[id] = {"gold": p.gold, "goods": p.goods, "wares": p.wares, "needs": p.needs, "happy": p.happy, "tools": p.tools, "fed": p.fed, "energy": p.energy, "dull": p.dull, "evening": p.evening, "part": p.part, "turn": p.turn}
 	return out
 
 
@@ -913,6 +1035,9 @@ func take_people(all: Dictionary) -> void:
 		p.happy = float(s["happy"])
 		p.tools = int(s["tools"])
 		p.fed = float(s["fed"])
+		p.energy = float(s.get("energy", 100.0))
+		p.dull = int(s.get("dull", 0))
+		p.evening = (s.get("evening", [-1, &""]) as Array).duplicate()
 		p.part = (s["part"] as Dictionary).duplicate()
 		p.turn = int(s["turn"])
 	changed.emit()
@@ -922,11 +1047,12 @@ func save_state() -> Dictionary:
 	var where := {}
 	for m in _men:
 		where[m.data.id] = m.save_state()
-	return {"people": _people(), "men": where, "town": TownPlan.VERSION}
+	return {"people": _people(), "men": where, "town": TownPlan.VERSION, "rumours": rumours.save_state()}
 
 
 func load_state(state: Dictionary) -> void:
 	take_people(state.get("people", {}))
+	rumours.load_state(state.get("rumours", {}))
 	var where: Dictionary = state.get("men", {}) if int(state.get("town", 1)) == TownPlan.VERSION else {}
 	for id: StringName in where:
 		var m := man(id)

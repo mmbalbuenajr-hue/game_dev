@@ -5,7 +5,7 @@ extends MenuPage
 
 const ROW_H := 15.0
 const LIST_W := 268.0
-const ROLES := {&"sleep": "ASLEEP", &"home": "AT HOME", &"work": "AT WORK", &"market": "AT THE MARKET", &"tavern": "AT THE TAVERN", &"meal": "AT HIS NOON MEAL", &"feast": "AT THE FEAST"}
+const ROLES := {&"sleep": "ASLEEP", &"home": "AT HOME", &"work": "AT WORK", &"market": "AT THE MARKET", &"tavern": "AT THE TAVERN", &"social": "BY THE FIRE WITH THE OTHERS", &"shop": "AT THE MERCHANT'S", &"stroll": "OUT FOR A WALK", &"meal": "AT HIS NOON MEAL", &"feast": "AT THE FEAST"}
 ## The town's year.
 const YEAR := {&"spring": "Spring: seeds go into the ground and the stores fill again.", &"summer": "Summer: the fields and the lake give plenty.",
 	&"autumn": "Autumn: the harvest. Fill the granary before the snow.", &"winter": "Winter: the fields sleep. The town lives on its stores.",

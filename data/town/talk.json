@@ -1952,6 +1952,150 @@
     ]
    ],
    "season": "long_dusk"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THAT BAY HORSE BIT ME."
+    ],
+    [
+     1,
+     "WHAT DIDST THOU?"
+    ],
+    [
+     0,
+     "I SAID NAY."
+    ],
+    [
+     1,
+     "THAT IS HIS WORD.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THY ROUND, {1}."
+    ],
+    [
+     1,
+     "I PAID AT CANDLEMAS."
+    ],
+    [
+     0,
+     "THAT WAS WATER."
+    ],
+    [
+     1,
+     "IT WAS BART'S ALE.",
+     "laugh"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "A TOAST! TO THE HUNTER!"
+    ],
+    [
+     1,
+     "AND TO HIS HORSE!"
+    ],
+    [
+     0,
+     "THE HORSE FIRST.",
+     "laugh"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "WHAT IS IN THE STEW?"
+    ],
+    [
+     1,
+     "ASK NOT."
+    ],
+    [
+     0,
+     "IS IT GOOD?"
+    ],
+    [
+     1,
+     "ASK NOT.",
+     "sweat"
+    ]
+   ],
+   "place": "tavern"
+  },
+  {
+   "who": [
+    "any",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "COLD ENOUGH TO FREEZE A PRAYER."
+    ],
+    [
+     1,
+     "THEN PRAY NEARER THE HEARTH.",
+     "laugh"
+    ]
+   ],
+   "place": "tavern",
+   "season": "winter"
+  },
+  {
+   "who": [
+    "godric",
+    "perrin"
+   ],
+   "lines": [
+    [
+     0,
+     "PERRIN! IN THE TAVERN!"
+    ],
+    [
+     1,
+     "MY ROOF LEAKS."
+    ],
+    [
+     0,
+     "STAY. DRINK."
+    ],
+    [
+     1,
+     "ONE. THEN HOME.",
+     "dots"
+    ]
+   ],
+   "place": "tavern"
   }
  ],
  "solo": {
@@ -2073,7 +2217,11 @@
   "AH. ALE.",
   "MY FEET THANK THIS STOOL",
   "WHO SINGS TONIGHT?",
-  "ONE CUP. PERCHANCE TWO."
+  "ONE CUP. PERCHANCE TWO.",
+  "BART! ANOTHER, AND A DRY CLOTH",
+  "THE HUNTER BACK YET?",
+  "WARM ALE, WARM HEARTH, COLD FEET",
+  "SET A STOOL FOR THE HUNTER"
  ],
  "home_self": [
   "FIRST BREAD, THEN LABOUR",
@@ -2118,5 +2266,23 @@
    "ALL'S WELL... I HOPE",
    "KEEP THE TORCH HIGH"
   ]
- }
+ },
+ "social_self": [
+  "COME NEARER THE FIRE",
+  "WHO HAS A TALE?",
+  "A FAIR EVEN FOR GOSSIP",
+  "MIND THY CLOAK, 'TWILL SCORCH"
+ ],
+ "shop_self": [
+  "WHAT NEWS FROM THE CARAVAN?",
+  "TOO DEAR BY HALF",
+  "DOTH THIS COME IN BLUE?",
+  "I'LL TAKE IT. NO. AYE."
+ ],
+ "stroll_self": [
+  "THE AIR IS SWEET TONIGHT",
+  "ONCE ROUND THE WALL, THEN BED",
+  "ALL GATES SHUT. GOOD.",
+  "THE HUNTER'S HORSE EATS WELL"
+ ]
 }

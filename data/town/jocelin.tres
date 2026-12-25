@@ -23,6 +23,7 @@ starts_with = {
 &"barley": 4
 }
 gold = 260
+outgoing = 0.65
 clothes = Array[ExtResource("1_os4j8")]([ExtResource("2_1ihhf"), ExtResource("3_2c4bl"), ExtResource("4_3wsqc")])
 chest_tint = Color(0.6039216, 0.26666668, 0.21960784, 1)
 legs_tint = Color(0.36078432, 0.2901961, 0.34509805, 1)

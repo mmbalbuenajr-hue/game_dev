@@ -2,8 +2,9 @@ class_name Routine
 extends RefCounted
 ## How the town's day runs, season by season (data/town/routine.json, designer-editable; docs/town.md):
 ##   home: hours at home after dawn; meal: noon at "home" or "outside"; together: a job the able ones share, `hours`
-##   long, before the market; evening: hours at the tavern; feast: the day of the season spent round the fire;
+##   long, before the market; evening: hours of leisure (Settlement.evening_odds); feast: the day of the season spent round the fire;
 ##   work: what someone does instead of (or besides, "own") his usual work, one job picked each time.
+## The day is an hour at home, work with a noon meal, the market, the evening, the way home, then bed at nightfall.
 ## How long day, dusk and night are comes from GameClock.
 
 const FILE := "res://data/town/routine.json"
@@ -20,7 +21,12 @@ static func of(season: StringName) -> Dictionary:
 
 
 static func evening(season: StringName, night: int) -> int:
-	return maxi(night - int(of(season)["evening"]), 1)
+	return maxi(home_again(night) - int(of(season)["evening"]), 1)
+
+
+## The last hour before night: everyone goes home.
+static func home_again(night: int) -> int:
+	return night - 1
 
 
 static func market(season: StringName, night: int) -> int:
@@ -35,7 +41,7 @@ static func is_feast(season: StringName, day: int) -> bool:
 	return of(season).has("feast") and int(of(season)["feast"]["day"]) == day
 
 
-## What someone does at an hour: sleep, home, work, meal, together, market, tavern or feast.
+## What someone does at an hour: sleep, home, work, meal, together, market, evening or feast.
 static func role(who: StringName, hour: int, night: int, season: StringName, day: int) -> StringName:
 	var r := of(season)
 	if hour >= night:
@@ -43,7 +49,9 @@ static func role(who: StringName, hour: int, night: int, season: StringName, day
 	if hour >= evening(season, night):
 		if is_feast(season, day):
 			return &"feast"
-		return &"tavern" if who != COOK else &"work"
+		if who == COOK:
+			return &"work"
+		return &"home" if hour >= home_again(night) else &"evening"
 	if who == COOK and hour != market(season, night):
 		return &"work"
 	if hour < int(r["home"]):

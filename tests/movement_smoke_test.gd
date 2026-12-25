@@ -4074,6 +4074,39 @@ func _woodcutter_checks() -> void:
 
 
 ## The people of the town (docs/town.md): houses, work, the shares, the stores, the merchant, the evening.
+## Each spends his evening as he is, as the season is and as his purse allows (docs/town.md).
+func _evening_checks(town: Settlement, clock: Node) -> void:
+	var sky := get_first_node_in_group(&"weather") as Weather
+	var was := sky.current.id
+	sky.set_weather(&"clear", true, 6)
+	var share := func(id: StringName, what: StringName) -> float:
+		var odds := town.evening_odds(town.folk[id])
+		var sum := 0.0
+		for k: StringName in odds:
+			sum += float(odds[k])
+		return float(odds[what]) / sum
+	for id: StringName in town.folk:
+		(town.folk[id] as Settlement.Person).gold = 40
+	_check(share.call(&"godric", &"tavern") > 0.45 and share.call(&"perrin", &"home") > 0.4 and share.call(&"perrin", &"tavern") < 0.25,
+		"the smith likes the tavern (%.2f), the fisherman his own hearth (%.2f)" % [share.call(&"godric", &"tavern"), share.call(&"perrin", &"home")])
+	var hob: Settlement.Person = town.folk[&"hob"]
+	hob.gold = 0
+	_check(share.call(&"hob", &"tavern") == 0.0, "no gold, no tavern")
+	hob.gold = 40
+	sky.set_weather(&"heavy_rain", true, 6)
+	_check(share.call(&"hob", &"social") == 0.0 and share.call(&"hob", &"stroll") == 0.0, "nobody walks about in the rain")
+	sky.set_weather(was, true, 6)
+	var cook: Settlement.Person = town.folk[&"bart"]
+	hob.evening = [int(clock.day) * 16 + int(clock.call(&"segment")), &"tavern"]
+	hob.fed = 1.0
+	hob.energy = 30.0
+	cook.give(&"barley_bread", 3)
+	var till := cook.gold
+	town._leisure(int(clock.call(&"segment")))
+	_check(hob.gold == 40 - Settlement.DRINK - Settlement.SUPPER and cook.gold > till and hob.fed > 1.0 and hob.energy > 30.0, "a mug and a dish: the cook is paid, he is fed and rested")
+	_check(cook.data.makes.any(func(l: Dictionary) -> bool: return not Settlement.item(l["item"]).meal.is_empty() and Settlement.item(l["item"]).meal.has(&"offense")), "the cook sells dishes a hunter fights better on")
+
+
 func _town_checks(town: Settlement, clock: Node) -> void:
 	print("== the town")
 	(get_first_node_in_group(&"fort") as Fort)._raise_starter()
@@ -4136,7 +4169,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	_check(rested, "they take a break from work")
 	var sensible := true
 	for m: Townsman in town.men():
-		for part: StringName in [&"work", &"home", &"tavern", &"market", &"meal", &"together", &"feast"]:
+		for part: StringName in [&"work", &"home", &"tavern", &"market", &"meal", &"together", &"feast", &"social", &"shop", &"stroll"]:
 			m.role = part
 			sensible = sensible and not m.pastimes().any(func(w: String) -> bool: return w in ["nap", "sleep"])
 		m.role = &"work"
@@ -4166,7 +4199,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 		for h in 16:
 			osrics.append(Routine.role(&"osric", h, night, of_year, 1))
 		days[of_year] = str(osrics)
-		for part: StringName in [&"work", &"meal", &"together", &"market", &"tavern", &"sleep"]:
+		for part: StringName in [&"home", &"work", &"meal", &"together", &"market", &"evening", &"sleep"]:
 			whole = whole and part in osrics
 		for m: Townsman in town.men():
 			for again in 6:
@@ -4180,22 +4213,55 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 								print("no way to ", spot, " ", m.job["label"])
 	_check(whole, "in every season each has his work, a meal, the market, an evening and his sleep, all within reach")
 	_check(days.values().all(func(d: String) -> bool: return days.values().count(d) == 1), "and no two seasons have the same day")
-	_check(Routine.role(&"hob", 11, 12, &"spring", 7) == &"feast" and Routine.role(&"hob", 11, 12, &"spring", 8) == &"tavern", "on the feast day they gather round the fire")
+	_check(Routine.role(&"hob", 10, 12, &"spring", 7) == &"feast" and Routine.role(&"hob", 10, 12, &"spring", 8) == &"evening", "on the feast day they gather round the fire")
 	for id: StringName in town.folk:
 		var p: Settlement.Person = town.folk[id]
 		_check(town.housing(p).is_empty() and town.has_workplace(p) and p.needs[&"safety"] and p.needs[&"warmth"],
 			"%s has a house, a workplace, walls round him and a fire (%s)" % [id, town.housing(p)])
 	# The hours: everyone on his way to where he should be.
 	clock.call(&"set_phase", &"dusk", 160.0)
+	_evening_checks(town, clock)
+	var all_in := func() -> void: # tonight they all fancy the tavern
+		for id: StringName in town.folk:
+			(town.folk[id] as Settlement.Person).evening = [int(clock.day) * 16 + int(clock.call(&"segment")), &"tavern"]
+	all_in.call()
 	_check(town.role(town.folk[&"osric"]) == &"tavern" and town.role(town.folk[&"bart"]) == &"work", "in the evening they go to the tavern, where the cook works")
 	var t := 0.0
 	var seated := 0
 	while t < 180.0 and seated < 6:
 		clock.call(&"set_phase", &"dusk", 160.0)
+		all_in.call()
 		await create_timer(4.0).timeout
 		t += 4.0
 		seated = town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind == RestPose.Kind.SIT).size()
 	_check(seated >= 6, "%d of them sit there (%.0f s)" % [seated, t])
+	var with_mugs := town.men().filter(func(m: Townsman) -> bool: return m._mug.visible)
+	_check(with_mugs.size() >= 5, "with a mug before them (%d)" % with_mugs.size())
+	# A drink for a rumour.
+	var teller: Townsman = with_mugs[0]
+	var purse := Settlement.item(Settlement.COIN)
+	player.inventory.take(purse, 99999)
+	_check(town.rumours.can_ask(teller) and not town.rumours.ask(teller, player), "no gold, no drink, no rumour")
+	player.inventory.add(purse, 10)
+	_check(town.rumours.ask(teller, player) and player.inventory.count_of(purse) == 10 - Rumours.COST, "for a drink he tells what he has heard")
+	_check(not town.rumours.can_ask(teller), "once an evening")
+	town.rumours.marks.clear()
+	var tale := town.rumours.make("den")
+	_check(town.rumours.marks.size() == 1 and tale.length() <= 62, "a den is on the map (%s)" % tale)
+	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var den: Dictionary = town.rumours.marks[0]
+	den["at"] = Vector2(196, 109) * 16.0 # (brought near, where the ground is loaded)
+	town.rumours._fill(den)
+	_check(den.has("beasts") and (den["beasts"] as Array).all(func(b: Monster) -> bool: return b.data.id == den["id"]) and spawner != null, "and the beasts are there (%d)" % (den.get("beasts", []) as Array).size())
+	for b: Monster in den.get("beasts", []):
+		b.queue_free()
+	await create_timer(1.3).timeout
+	_check(town.rumours.marks.is_empty(), "cleared, it is off the map")
+	var chests := (get_first_node_in_group(&"treasure") as BuriedTreasure).marks.size()
+	_check(town.rumours.make("chest") == "" or (get_first_node_in_group(&"treasure") as BuriedTreasure).marks.size() == chests + 1, "a chest he hears of is really buried")
+	for kind: String in ["fish", "trade"]:
+		var words := town.rumours.make(kind)
+		_check(words != "" and words.length() <= 62, words)
 	t = 0.0
 	var abed := 0
 	while t < 180.0 and abed < 10:

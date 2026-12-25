@@ -45,6 +45,7 @@ starts_with = {
 &"stones": 6
 }
 gold = 15
+outgoing = 0.8
 clothes = Array[ExtResource("1_v74ww")]([ExtResource("2_3rhmw"), ExtResource("3_iou1c"), ExtResource("4_t7l57")])
 chest_tint = Color(0.47843137, 0.4392157, 0.40784314, 1)
 legs_tint = Color(0.36078432, 0.3372549, 0.3137255, 1)

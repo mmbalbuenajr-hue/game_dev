@@ -1,7 +1,7 @@
 class_name Townsman
 extends Node
 ## One of the townsfolk on his feet (docs/town.md): through the day he goes where Settlement says (Settlement.role):
-## up at dawn, to his work, with his goods to the stores and the market, to the tavern, home to bed. What he makes
+## up at dawn, to his work, with his goods to the stores and the market, an evening of his choice, home to bed. What he makes
 ## and owns is Settlement's business; this is only the man. Woodcutter and Lamplighter do more of their work for
 ## real. F: his panel (TownsmanPanel) and a word with him.
 ##
@@ -41,6 +41,8 @@ var _to_turn: Townsman ## whom he listens to
 var _linger: float = 0.0 ## s he stays seated or lies there (0: till the hour is over)
 var job: Dictionary = {} ## what he works at now (Routine.job)
 var _worked: float = randf_range(30.0, 70.0) ## s until he may take a break
+var _mug: Node2D ## before him on the table in the tavern
+var _bought: bool = false
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
 
 
@@ -84,6 +86,11 @@ func _ready() -> void:
 	_load_sprite.position = Vector2(-8, -14)
 	_load_sprite.visible = false
 	knight.add_child(_load_sprite)
+	_mug = Node2D.new()
+	_mug.name = "Mug"
+	_mug.visible = false
+	_mug.draw.connect(_draw_mug)
+	knight.add_child(_mug)
 	_hint = WorldHint.attach(knight, _draw_hint)
 
 
@@ -96,6 +103,7 @@ func _start_place() -> Vector2:
 
 func _process(delta: float) -> void:
 	_talk_hint()
+	_drink()
 	_load_sprite.position.x = {&"west": 8.0, &"north_west": 8.0, &"south_west": 8.0}.get(knight.facing, -8.0)
 	knight.visible = Coop.players(get_tree()).any(func(p: Player) -> bool: return p.global_position.distance_to(knight.position) < FAR * CameraZoom.wide())
 	if Coop.guest():
@@ -154,6 +162,7 @@ func _act(delta: float) -> void:
 
 ## A new part of the day begins (for those who do something then).
 func _new_role() -> void:
+	_bought = false
 	if role == &"market":
 		_stops = town.errands(person)
 	job = Routine.job(data, town.season(), role == &"together")
@@ -174,6 +183,12 @@ func _think() -> void:
 				_to_piece(&"sit", data.home, Do.SIT)
 		&"feast":
 			_to_feast()
+		&"social": # by the fire on the square, or on a bench there
+			_to_feast()
+		&"shop":
+			_to_shop()
+		&"stroll":
+			_stroll()
 		&"together":
 			job = Routine.job(data, town.season(), true)
 			_go_to_job()
@@ -196,6 +211,50 @@ func _think() -> void:
 func _to_work() -> void:
 	job = Routine.job(data, town.season(), false)
 	_go_to_job()
+
+
+## To the merchant: at his stall while he keeps it, else at his counter. He carries home what he got.
+func _to_shop() -> void:
+	if _bought:
+		_to_piece(&"sit", data.home, Do.SIT, randf_range(20.0, 50.0))
+		return
+	_bought = true
+	var stalls := town.pieces_in(&"market", [&"shop_counter" if town.season() in [&"winter", &"long_dusk"] or town.talk.is_wet() else &"market_stall"] as Array[StringName])
+	if stalls.is_empty() or not _linger_at(town.foot_of(stalls[randi() % stalls.size()])):
+		_to_piece(&"sit", data.home, Do.SIT, randf_range(20.0, 50.0))
+	elif not person.goods.is_empty():
+		carry(Settlement.item(person.goods.keys()[-1]))
+
+
+## Along the streets, a halt now and then.
+func _stroll() -> void:
+	var street: Array = TownPlan.STREETS[randi() % 7]
+	var at: Vector2 = (street[0] as Vector2).lerp(street[1], randf_range(0.1, 0.9)) * 16.0
+	carry(null)
+	hold(null)
+	if at.distance_to(knight.position) > 45.0 * 16.0 or not go(at, 30.0, Do.REST):
+		_wait = 1.0
+
+
+## A mug stands before him while he sits in the tavern; now and then he lifts it.
+func _drink() -> void:
+	var there := is_seated() and knight.rest.kind == RestPose.Kind.SIT and data.id != Routine.COOK and TownPlan.building_at(Home.tile_at(knight.position)) == &"tavern"
+	if there != _mug.visible:
+		_mug.visible = there
+	if there:
+		var t := fmod(Time.get_ticks_msec() / 1000.0 + float(absi(hash(data.id)) % 90) / 10.0, 9.0)
+		var up := roundf(5.0 * clampf(sin(t * PI / 1.6), 0.0, 0.8)) if t < 1.6 else 0.0
+		var side: float = {&"east": 7.0, &"west": -7.0}.get(knight.facing, 5.0)
+		_mug.position = Vector2(side, -9.0 - up)
+		_mug.show_behind_parent = knight.facing == &"north"
+
+
+func _draw_mug() -> void:
+	_mug.draw_rect(Rect2(-3, -5, 6, 6), Color("1c110b"))
+	_mug.draw_rect(Rect2(-2, -3, 4, 3), Color("8a5a36"))
+	_mug.draw_rect(Rect2(-2, -4, 4, 1), Color("ece2c4"))
+	_mug.draw_rect(Rect2(-2, -1, 4, 1), Color("8a8478"))
+	_mug.draw_rect(Rect2(3, -3, 1, 3), Color("1c110b"))
 
 
 ## Round the bonfire: on a bench, or on his feet in the ring.
@@ -279,7 +338,7 @@ func _stand_about() -> void:
 func _break() -> bool:
 	if _worked > 0.0:
 		return false
-	_worked = randf_range(45.0, 95.0)
+	_worked = randf_range(45.0, 95.0) if data.id != Routine.COOK or not town.is_evening() else randf_range(8.0, 18.0)
 	return _pastime()
 
 
@@ -297,6 +356,8 @@ const BUSINESS := {
 func pastimes() -> Array[String]:
 	var out: Array[String] = []
 	match role:
+		&"work" when data.id == Routine.COOK and town.is_evening(): # his guests are thirsty
+			out.append_array(["serve", "serve", "serve", "keg"])
 		&"work":
 			var dry := not town.talk.is_wet()
 			var cold := town.season() in [&"winter", &"long_dusk"]
@@ -345,6 +406,15 @@ func _do(what: String) -> bool:
 		"drink":
 			var well := get_tree().get_first_node_in_group(&"water_source") as Node2D
 			return well != null and well.global_position.distance_to(knight.position) < 40.0 * 16.0 and _linger_at(well.global_position + Vector2(0, 10))
+		"serve":
+			var guests := town.men().filter(func(m: Townsman) -> bool: return m.is_seated() and m._mug.visible)
+			if guests.is_empty():
+				return false
+			var guest: Townsman = guests[randi() % guests.size()]
+			if not _linger_at(guest.knight.position):
+				return false
+			carry(Settlement.item([&"ale", &"ale", &"fish_soup", &"boar_pottage"][randi() % 4]))
+			return true
 		"keg", "hearth":
 			var kinds: Array[StringName] = [&"keg" if what == "keg" else &"kitchen"]
 			var at := town.pieces_in(&"tavern", kinds)
@@ -373,7 +443,7 @@ func is_seated() -> bool:
 # ---------------------------------------------------------------- with a neighbour (TownTalk)
 
 func free_to_talk() -> bool:
-	return not chatting and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together"] and _heard <= 0.0 and not town.is_talking(self)
+	return not chatting and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll"] and _heard <= 0.0 and not town.is_talking(self)
 
 
 func listen_to(who: Townsman) -> void:
@@ -574,7 +644,7 @@ func carry(item: ItemData) -> void:
 func _talk_hint() -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	var near := player != null and not player.is_resting() and not player.on_boards \
-		and player.global_position.distance_to(knight.position) < 26.0 and doing != Do.WALK and doing != Do.LIE
+		and player.global_position.distance_to(knight.position) < 26.0 and doing != Do.WALK and doing != Do.LIE and not knight.has_node(^"SpeechBubble")
 	if near != _near:
 		_near = near
 		_hint.queue_redraw()

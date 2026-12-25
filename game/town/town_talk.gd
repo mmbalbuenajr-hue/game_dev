@@ -285,6 +285,8 @@ func mutter(m: Townsman) -> String:
 			pool.append_array(_words["tavern_self"])
 		&"home":
 			pool.append_array(_words["home_self"])
+		&"social", &"shop", &"stroll":
+			pool.append_array(_words["%s_self" % m.role])
 		&"meal":
 			pool.append_array(_words["meal_self"])
 		&"feast":

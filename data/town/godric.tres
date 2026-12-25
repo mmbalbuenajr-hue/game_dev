@@ -54,6 +54,7 @@ starts_with = {
 &"sticks": 4
 }
 gold = 60
+outgoing = 0.95
 clothes = Array[ExtResource("1_61iur")]([ExtResource("2_c3n40"), ExtResource("3_c17ca")])
 chest_tint = Color(0.42745098, 0.3529412, 0.2901961, 1)
 legs_tint = Color(0.3529412, 0.32156864, 0.3137255, 1)

@@ -1,7 +1,8 @@
 class_name TownsmanPanel
 extends StationPanel
 ## F at one of the townsfolk (docs/town.md): how he is, which of his needs are met, and what he sells: a click buys
-## one, a right click five. At the merchant's his own bag lies below: a click sells one, a right click the stack, as
+## one, a right click five. In the tavern of an evening a mug stands below: click it, and for that drink he tells what
+## he has heard (Rumours). At the merchant's his own bag lies below: a click sells one, a right click the stack, as
 ## long as the merchant's gold and room last. Made by Settlement; closes with Esc, F or walking away.
 
 const COLUMNS := 10
@@ -50,7 +51,16 @@ func _wares() -> Array:
 
 func _shape() -> void:
 	var rows := clampi(ceili(_wares().size() / float(COLUMNS)), 1, 3)
-	body = Vector2(COLUMNS * STEP + 18.0, 32.0 + rows * ROW + (4 * STEP + 14.0 if _merchant() else 14.0))
+	body = Vector2(COLUMNS * STEP + 18.0, 32.0 + rows * ROW + (4 * STEP + 14.0 if _merchant() else 14.0) + (ROW - 5.0 if _drinks() else 0.0))
+
+
+## Will he talk for a drink?
+func _drinks() -> bool:
+	return not _merchant() and town.rumours.can_ask(who)
+
+
+func drink_rect() -> Rect2:
+	return Rect2(Vector2(roundf((body.x - SLOT) / 2.0), TAB_H + body.y - SLOT - 8.0), Vector2(SLOT, SLOT))
 
 
 func ware_rect(i: int) -> Rect2:
@@ -74,6 +84,13 @@ func _process(delta: float) -> void:
 
 
 func _clicked(at: Vector2, right: bool) -> void:
+	if _drinks() and drink_rect().has_point(at):
+		if town.rumours.ask(who, _player):
+			_player.play_sound(&"potion_drink")
+			close()
+		else:
+			_short = 0.6
+		return
 	var ids := _wares()
 	for i in ids.size():
 		if ware_rect(i).has_point(at):
@@ -101,6 +118,8 @@ func _draw_body() -> void:
 	draw_texture(_marks["happy" if p.happy >= 65.0 else ("fair" if p.happy >= 40.0 else "sad")], Vector2(10, y))
 	draw_rect(Rect2(24, y + 3, 50, 5), SHADOW)
 	draw_rect(Rect2(25, y + 4, roundf(48.0 * p.happy / 100.0), 3), Color("8fbf6a") if p.happy >= 65.0 else (Color("d6b14a") if p.happy >= 40.0 else Color("d0644a")))
+	draw_rect(Rect2(24, y + 9, 50, 3), SHADOW)
+	draw_rect(Rect2(25, y + 10, roundf(48.0 * p.energy / 100.0), 1), Color("7fb0c8")) # his strength
 	var over := ""
 	var tip := _mouse
 	for i in Settlement.NEEDS.size():
@@ -127,7 +146,18 @@ func _draw_body() -> void:
 		var w := _text_width(t)
 		_text(t, Vector2(r.get_center().x - w / 2.0, r.end.y + 7), COUNT if can else Color("a05a48"))
 		if r.has_point(_mouse):
-			over = "%s   %d GOLD" % [it.display_name.to_upper(), cost]
+			over = "%s   %d GOLD%s" % [it.display_name.to_upper(), cost, "   " + it.meal_text() if not it.meal.is_empty() else ""]
+	if _drinks():
+		var r := drink_rect()
+		draw_slot(r, r.has_point(_mouse))
+		draw_item(r, Settlement.item(&"ale"), 1)
+		draw_rect(Rect2(r.end.x + 6, r.position.y + 4, 15, 11), Color("ece2c4")) # he talks
+		draw_rect(Rect2(r.end.x + 8, r.position.y + 15, 3, 3), Color("ece2c4"))
+		for k in 3:
+			draw_rect(Rect2(r.end.x + 9 + k * 4, r.position.y + 9, 2, 2), SHADOW)
+		_money(Rumours.COST, r.position + Vector2(-5, 16), false)
+		if r.has_point(_mouse):
+			over = "STAND HIM A DRINK, HEAR A RUMOUR"
 	if _merchant():
 		draw_rect(Rect2(10, bag_rect(COLUMNS).position.y - 5, body.x - 20, 1), Color(0, 0, 0, 0.5))
 		for i in _player.inventory.slots.size():

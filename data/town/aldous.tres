@@ -51,6 +51,7 @@ starts_with = {
 &"salve": 2
 }
 gold = 30
+outgoing = 0.2
 clothes = Array[ExtResource("1_chcpg")]([ExtResource("2_dbpli"), ExtResource("3_1xen6"), ExtResource("4_hmjbx")])
 chest_tint = Color(0.41568628, 0.36078432, 0.53333336, 1)
 legs_tint = Color(0.32941177, 0.29803923, 0.3764706, 1)

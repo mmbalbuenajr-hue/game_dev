@@ -37,6 +37,7 @@ starts_with = {
 &"torch": 2
 }
 gold = 16
+outgoing = 0.4
 clothes = Array[ExtResource("1_ldk53")]([ExtResource("2_fvl8v"), ExtResource("3_j5hal"), ExtResource("4_jdp78")])
 chest_tint = Color(0.5411765, 0.41568628, 0.23529412, 1)
 legs_tint = Color(0.3529412, 0.29803923, 0.23529412, 1)

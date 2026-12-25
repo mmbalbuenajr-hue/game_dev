@@ -120,6 +120,7 @@ func _folk(id: String, order: int) -> void:
 	d.order = order
 	d.display_name = row[0]
 	d.trade = row[1]
+	d.outgoing = {"osric": 0.6, "perrin": 0.1, "godric": 0.95, "hob": 0.8, "rowan": 0.3, "aldous": 0.2, "bart": 0.7, "jocelin": 0.65, "tam": 0.4, "wat": 0.55}.get(id, 0.5)
 	d.home = row[2]
 	d.workplace = row[3]
 	d.works_at.assign(row[4])

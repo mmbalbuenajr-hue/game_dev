@@ -1,7 +1,7 @@
 # The town and its people
 
 Code `game/town/`: `settlement.gd` (`Settlement`, group `settlement`, made by `main.gd`: people, stores, trade, needs),
-`townsman.gd` (`Townsman`: one of them on his feet), `town_grid.gd` (where they can walk), `town_plan.gd` (`TownPlan`: every
+`townsman.gd` (`Townsman`: one of them on his feet), `rumours.gd` (`Rumours`: what is told in the tavern), `town_grid.gd` (where they can walk), `town_plan.gd` (`TownPlan`: every
 wall, street, building and yard of the first day), `town_field.gd` (the farmer's beds), `townsman_panel.gd` (F at someone),
 `game/ui/menu/town_page.gd` (THE TOWN in the menu), `game/npc/woodcutter.gd` and `lamplighter.gd` (their work is real).
 Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/prices.json`; made once by
@@ -24,21 +24,39 @@ Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/pr
 | Wat | Lumberjack | cabin | wood, kiln | logs, charcoal, sticks |
 
 ## The day and the year (`Routine`, **`data/town/routine.json`**, designer-editable)
-Dawn at home -> work -> noon meal -> work -> a job done together -> market -> evening -> bed. How long each part is depends on the season
+Wake and eat at home (dawn) -> work -> noon meal -> work -> a job done together -> market (what he made goes to the stores and the stalls) -> the evening as he likes -> home (the last hour before night) -> bed. (Manny's schedule: a spring day's 16 hours are 90 minutes each, from 6 in the morning.) How long each part is depends on the season
 (and on GameClock's day, dusk and night):
 | | Morning | Noon | Together | Evening | Feast |
 |---|---|---|---|---|---|
-| Spring | 1 h at home | at home | sowing | tavern 2 h | May Day (day 7) |
-| Summer | up with the light | on the benches | haymaking | tavern 2 h | Midsummer (day 7) |
-| Autumn | 1 h | at home | the harvest, 2 h | tavern 2 h | Harvest Home (day 12) |
-| Winter | 2 h | at home | firewood | tavern 3 h | Yule (day 7) |
-| Long Dusk | 2 h | at home | watch at the gates, with torches | tavern 3 h | none |
+| Spring | 1 h at home | at home | sowing | 2 h | May Day (day 7) |
+| Summer | up with the light | on the benches | haymaking | 2 h | Midsummer (day 7) |
+| Autumn | 1 h | at home | the harvest, 2 h | 2 h | Harvest Home (day 12) |
+| Winter | 2 h | at home | firewood | 2 h | Yule (day 7) |
+| Long Dusk | 2 h | at home | watch at the gates, with torches | 2 h | none |
 
 `work` gives a person other jobs in a season ("own" = his usual one): Osric ploughs, waters, reaps, then shovels snow and counts the
 stores; Aldous gathers herbs in spring and summer; Perrin fishes the village pond in winter; Jocelin moves from the stall to his shop;
 Rowan stays inside in the Long Dusk. The cook bakes from dawn. Storms keep those who work outside at home; rain moves a feast to the tavern.
 An hour's work is `Settlement.work(p)` (also counted at noon and for the job together): the next line of `TownsmanData.makes`
 `{item, count, needs, seasons}`, times `productivity()` (mood, tools, `season_yield`). A new spot must be within reach: the smoke test checks.
+
+## The evening (`Settlement.evening_odds`, `choice`)
+Each hour of leisure everyone but the cook throws for what he does: tavern 35, home 30, talk by the bonfire (`social`) 15, the merchant (`shop`) 10,
+a walk (`stroll`) 10. Bent by:
+- **his nature** (`TownsmanData.outgoing`, 0..1): Godric .95, Hob .8, Bart .7, Jocelin .65, Osric .6, Wat .55, Tam .4, Rowan .3, Aldous .2, Perrin .1;
+- mood (low: rather the tavern), tiredness (rather home), needs (tools or a luxury missing: the merchant), purse (no gold: no tavern, no shopping);
+- rain or snow (nobody stands or walks about) and the season (`EVENINGS`): spring and summer out of doors, autumn gatherings, winter the tavern, the Long Dusk
+  only lit houses.
+
+`_leisure` is what it does for them: the tavern gives mood and strength for `DRINK` (2) and, if hungry, `SUPPER` (3) gold, paid to the cook, who buys his
+makings from the others and the merchant. `Person.energy` falls with work (and a little of his output with it), and is whole again at dawn. Three evenings on end
+not to his liking and he misses company (the quiet ones like it at home).
+
+## The tavern
+They sit, a mug before them (`Townsman._drink`), and Bart goes round with the ale (`serve`). Bart sells dishes to fight on (`ItemData.meal`: roast boar, stew, pies,
+pottage). **Rumours**: F at someone in the tavern of an evening, click the mug (3 gold): once an evening each he tells something true: a newly buried chest (its X
+appears on the map), a den of one of the season's two rarest beasts (a red skull on the maps; the beasts are really there; gone when cleared or after 3 days), a
+rare fish of Duskmere and its hour, or what the merchant pays well for. There are no quests yet; a den is the nearest thing.
 
 ## Signs
 `TownSigns` (`town_signs.gd`): a board with the building's name (`TownPlan.BUILDINGS` "name") over every door, posts at the yards (`POSTS`).
@@ -48,7 +66,7 @@ An hour's work is `Settlement.work(p)` (also counted at noon and for the job tog
   turn to each other and speak in turn. They greet in passing, mutter at work, call to the player who comes near, protest when he
   swings at them, snore. **All words are in `data/town/talk.json`**: `chats` (`who`: two ids or "any"; `lines`: [speaker 0/1, words,
   the other's picture at the end]; optional `season`, `weather` rain / snow / fog / storm, `time` morning / day / dusk (one or several), `feast`, `place` a
-  building), `solo` per person, `greet_*`, `answer`, `player`, `ouch`, `tavern_self`, `home_self`, `meal_self`, `feast_self`, `together` by season and the weathers. `{0}` / `{1}` are the two names. **Keep them medieval** (feast days, the reeve, pilgrims,
+  building), `solo` per person, `greet_*`, `answer`, `player`, `ouch`, `tavern_self`, `home_self`, `social_self`, `shop_self`, `stroll_self`, `meal_self`, `feast_self`, `together` by season and the weathers. `{0}` / `{1}` are the two names. **Keep them medieval** (feast days, the reeve, pilgrims,
   thee and thou; nothing modern). At most
   62 letters a line (two lines in the bubble). Pictures: `SpeechBubble.EMOTES`. A finished talk cheers both a little.
 - `Townsman.pastimes()`: what he may **sensibly** do besides working (Manny: their actions must be logical). After 45-95 s of work a
@@ -93,5 +111,5 @@ fields give little and the town lives on the granary; Wat stays near.
   when buildings move and `Fort.TOWN_PLAN` when the walls do: older games then get the new town (his house and what he built outside stay, the
   old stores' contents move over, what he built inside the old town goes).
 - **Add someone**: a row in `FOLK` in the data builder (or a new `.tres`), a building with bed, lamp, chest and door.
-- Co-op: the host's town is the real one. Events `folk` (where they are), `town` (what is theirs), `talk`, `say`, `trade`.
+- Co-op: the host's town is the real one. Events `folk` (where they are), `town` (what is theirs), `talk`, `say`, `trade`, `rumour`, `rumours`.
 - Tests: `Settlement.at_work = false` gives everyone the day off; `pass_hour(h)` runs an hour's economy.

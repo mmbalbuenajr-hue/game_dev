@@ -209,6 +209,11 @@ func _draw() -> void:
 	var camp := _minimap.camp_position()
 	if camp != Vector2.INF and _in_frame(to_map(camp)):
 		_text_centered("THE TOWN", to_map(camp) + Vector2(0, -9), CREAM)
+	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
+	if town:
+		for m in town.rumours.marks: # heard of in the tavern
+			if _in_frame(to_map(m["at"])):
+				Minimap.draw_map_icon(self, "den", to_map(m["at"]).round())
 	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
 	if treasure:
 		for m in treasure.marks: # shown on unexplored ground too: that is what a treasure map is for

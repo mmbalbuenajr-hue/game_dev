@@ -449,6 +449,12 @@ func _draw() -> void:
 			var x := to_view(m["at"]).round()
 			if x.distance_to(VIEW / 2.0) < 46.0:
 				draw_treasure_x(self, x)
+	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
+	if town:
+		for m in town.rumours.marks:
+			var den := to_view(m["at"]).round()
+			if den.distance_to(VIEW / 2.0) < 44.0:
+				draw_map_icon(self, "den", den)
 	if Coop.active():
 		for who: Array in Coop.me.others(): # the others: on the map, or an arrow at its edge toward them
 			var knight := (who[3] as RemotePlayer).knight
@@ -490,6 +496,13 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 			ci.draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 7)), Color(0, 0, 0, 0.75))
 			for r: Rect2 in [Rect2(-2, -1, 1, 4), Rect2(2, -1, 1, 4), Rect2(-1, -2, 3, 1)]:
 				ci.draw_rect(Rect2(at + r.position, r.size), Color("d8c49a"))
+		"den": # beasts' den: a skull
+			ci.draw_rect(Rect2(at + Vector2(-4, -4), Vector2(9, 9)), Color(0, 0, 0, 0.8))
+			ci.draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 4)), Color("e0604a"))
+			ci.draw_rect(Rect2(at + Vector2(-2, 1), Vector2(5, 2)), Color("e0604a"))
+			for eye: float in [-2.0, 1.0]:
+				ci.draw_rect(Rect2(at + Vector2(eye, -2), Vector2(2, 2)), Color(0, 0, 0, 0.9))
+			ci.draw_rect(Rect2(at + Vector2(0, 2), Vector2(1, 1)), Color(0, 0, 0, 0.9))
 		"shrine": # an old shrine: a standing stone
 			ci.draw_rect(Rect2(at + Vector2(-2, -5), Vector2(5, 8)), Color(0, 0, 0, 0.8))
 			ci.draw_rect(Rect2(at + Vector2(-1, -4), Vector2(3, 6)), Color("9a7ad8"))

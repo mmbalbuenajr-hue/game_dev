@@ -28,6 +28,7 @@ extends Resource
 @export var likes: Array[StringName] = []
 @export var starts_with: Dictionary = {} ## goods, id -> count
 @export var gold: int = 20
+@export_range(0.0, 1.0) var outgoing: float = 0.5 ## 0: keeps to himself, 1: in the tavern every night
 @export_group("Look")
 @export var clothes: Array[ItemData] = []
 @export var chest_tint: Color = Color.WHITE

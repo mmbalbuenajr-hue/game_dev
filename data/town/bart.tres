@@ -42,6 +42,26 @@ makes = Array[Dictionary]([{
 &"any_veg": 1,
 &"boar_meat": 1
 }
+}, {
+"count": 1.0,
+"item": &"fish_pie",
+"needs": {
+&"any_fish": 1,
+&"barley": 1
+}
+}, {
+"count": 1.0,
+"item": &"roast_boar",
+"needs": {
+&"boar_meat": 1
+}
+}, {
+"count": 1.0,
+"item": &"hearty_stew",
+"needs": {
+&"any_veg": 2,
+&"boar_meat": 1
+}
 }])
 keeps = {
 &"ale": 4,
@@ -57,6 +77,7 @@ starts_with = {
 &"mud_carp": 3
 }
 gold = 35
+outgoing = 0.7
 clothes = Array[ExtResource("1_jbsip")]([ExtResource("2_x7ijy"), ExtResource("3_0nmxp")])
 chest_tint = Color(0.84705883, 0.8039216, 0.72156864, 1)
 legs_tint = Color(0.47843137, 0.3764706, 0.28235295, 1)

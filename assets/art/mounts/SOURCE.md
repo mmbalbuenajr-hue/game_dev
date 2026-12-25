@@ -1,0 +1,10 @@
+# Mounts
+
+## horse (PixelLab, 2026-12-25; 5 generations)
+- `source/first_picture.png`: `create_image_pixen`, 64x64, seed 11, "full body bay horse ... medieval bridle ... saddle" (image `7006ddc0-5904-4de9-9342-4ef7e2f5c799`). Made 0.69x as large by script to fit the knight.
+- Character `09fe4fdd-3af7-4356-bf66-552f3f75693c` (`create_character_pro_flash`, template horse, that picture as the first frame: only the rotations cost).
+  **Its direction names are one step off**: "south" looks south-west, "south-east" looks south, "east" south-east, "north-east" north-east, "north" / "north-west" north, "south-west" west.
+- `source/rotations.png`: the eight views (`pixelart_workbench join ... --as sheet --columns 4`: south, south-east, east, north-east, north, north-west, west, south-west).
+- `source/gallop_*.png`: animation group `5fb8b995-76b2-48f2-8a0f-8764d8080b90` (`animate_character`, pixminimax, 8 frames, 1 generation a direction): south-west (our west), east (our south-east), north-east.
+- `tools/make_horse_art.py` cuts them out and makes the idle, the walk and the gallop toward and away from us from the standing views, the
+  `_front` sheets, `stable.png`, `straw.png`, `trough.png`, the hoof print and `data/mounts/horse_sheet.json`.

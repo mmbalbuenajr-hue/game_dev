@@ -55,6 +55,7 @@ starts_with = {
 &"mud_carp": 4
 }
 gold = 18
+outgoing = 0.1
 clothes = Array[ExtResource("1_mpnpo")]([ExtResource("2_5c21p"), ExtResource("3_msmoh")])
 chest_tint = Color(0.56078434, 0.654902, 0.72156864, 1)
 legs_tint = Color(0.43529412, 0.4862745, 0.53333336, 1)

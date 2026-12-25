@@ -828,6 +828,13 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 			var man := (tree.get_first_node_in_group(&"settlement") as Settlement).man(args[0])
 			if man:
 				man.listen()
+		&"rumour": # guest -> host: [townsman he stood a drink]
+			var man := (tree.get_first_node_in_group(&"settlement") as Settlement).man(args[0])
+			if man and mode == Mode.HOST:
+				man.town.rumours.tell(man)
+		&"rumours": # host -> all: [the dens on the map]
+			if sender == 1:
+				(tree.get_first_node_in_group(&"settlement") as Settlement).rumours.take_marks(args[0])
 		&"trade": # guest -> host: [townsman, item, how many he has more, gold he has more]
 			(tree.get_first_node_in_group(&"settlement") as Settlement).remote_trade(args)
 		&"plot": # [cell, state or {}]

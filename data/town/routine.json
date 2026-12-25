@@ -467,7 +467,7 @@
  },
  "winter": {
   "home": 2,
-  "evening": 3,
+  "evening": 2,
   "meal": "home",
   "feast": {
    "day": 7,
@@ -643,7 +643,7 @@
  },
  "long_dusk": {
   "home": 2,
-  "evening": 3,
+  "evening": 2,
   "meal": "home",
   "together": {
    "name": "KEEPING WATCH AT THE GATES",
