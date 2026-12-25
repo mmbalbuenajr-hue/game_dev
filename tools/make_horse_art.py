@@ -229,6 +229,182 @@ def sway(a: np.ndarray, cols: tuple, o: int, bob: int, phase: float) -> None:
                     a[y, x] = a[y, x1 + off - 1]
 
 
+# Toward us and away from us PixelLab's views stand a little turned, so the rider sat beside the middle. These two are
+# drawn here instead, dead straight: the left half, its last column the middle one, mirrored.
+INK = {"K": (0, 0, 0), "D": (55, 19, 8), "d": (70, 27, 12), "m": (108, 45, 21), "b": (170, 84, 36), "c": (199, 105, 40),
+       "o": (211, 119, 48), "g": (28, 29, 30), "h": (40, 41, 41), "i": (57, 58, 58), "j": (78, 80, 80), "s": (102, 102, 101),
+       "w": (237, 236, 225), "v": (153, 147, 133), "y": (188, 129, 44)}
+FACE = """
+
+...KK.....
+...KcK....
+...KcmK...
+...KbmKKKK
+....KKihii
+....Kbihji
+....Kbbihj
+....Kbcbiw
+...KKKbcow
+...KKKbcow
+....Kbbcow
+....Kmbcow
+....Kmbbcw
+.....Kmbbw
+.....Kyyyy
+.....KKvww
+.....KKgvw
+.....KKvvv
+......KKvv
+.......KKK
+"""
+CHEST = """
+
+.....KKKKK
+...KKmmddd
+..KmbmdDDD
+.KmbbbmDDD
+.KhbbbbmDD
+.KhbcbbmDD
+.KhbccbbDD
+.KibbcbbDD
+.KKmbbbmDD
+..KmDbbbbm
+..KmbDDmbb
+..KmbbbDDy
+...KbbcbmD
+...KbccbmD
+...KKbcbKK
+"""
+RUMP = """
+
+...KK.....
+...KcK....
+...KcmKKKK
+...KbmihhK
+....KKhgih
+.....Kghhj
+.....Kgihj
+.....Kghhi
+....KKgihj
+...KmbghhK
+..KmbbbgKK
+..KmDDDDDD
+.KhmDddddd
+.KhbmmmdDD
+.KjcbbbmmD
+.KhhhbbbbD
+.KmbhhhhhD
+KmbbccccmD
+KmbccooocK
+KbbcoyooKh
+KbbcooocKi
+KbbcoooKhj
+KmbccooKhs
+KmbbcccKhs
+KmbbcccKhj
+KmmbbccKhs
+.KmbbbcKhs
+.KmmbbbKhj
+.KKmmbKKhj
+"""
+LEG = {  # upper leg, shin, hoof: near ones light, those behind them dark
+    "fore": "KbccK KbccK KbcbK KbcbK KbbmK KmbmK KmbmK .KmdK .KdDK .KdDK .KdDK .KdDK .KddK KdddK KjsjK KijiK KKKKK",
+    "back": "KDddK KDddK KDdDK KDdDK .KdDK .KDDK .KDDK KDDDK KghgK KKKKK",
+    "hind": "KmbbcbK KmbbcbK KmmbbmK .KmbbmK .KmbmK. ..KmdK. ..KmdK. ..KdDK. ..KdDK. ..KddK. .KdddK. .KjsjK. .KijiK. .KKKKK.",
+}
+TAIL_ROWS = ".Khjs .Khjs Kihjs Kihij Kghij Kghhi .Kghi .Kgih ..Kgh ...KK".split()
+
+
+def half(text: str) -> np.ndarray:
+    """The whole picture of a left half (its last column stands in the middle)."""
+    rows = text.split()
+    a = np.zeros((len(rows), len(rows[0]) * 2 - 1, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                a[y, x] = a[y, a.shape[1] - 1 - x] = (*INK[c], 255)
+    return a
+
+
+def side(text: str, right: bool) -> np.ndarray:
+    rows = text.split()
+    a = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                a[y, x] = (*INK[c], 255)
+    return a[:, ::-1] if right else a
+
+
+def straight(view: str, clip: str, i: int) -> tuple:
+    """A frame of the front or back view: the cell, what stands before the rider, and the saddle from the hooves' middle."""
+    phase = i / 8.0
+    mid, base = FOOT[0] - 1, FOOT[1] + 3  # the middle column, the row the near hooves stand on
+    out = np.zeros((CELL, CELL, 4), np.uint8)
+    over = out.copy()
+    gallop = clip == "gallop"
+    bob = 0
+    nod = 0
+    if clip == "walk":
+        bob = [0, 1, 1, 0, 0, 1, 1, 0][i]
+        nod = [0, 0, 1, 1, 0, 0, 1, 1][i]
+    elif gallop:
+        bob = [0, -2, -3, -2, 0, 1, 1, 1][i]
+        nod = [0, 0, 1, 2, 2, 1, 0, 0][i]
+    else:
+        nod = 1 if i in (3, 4, 5, 6) else 0
+
+    def leg(kind: str, right: bool, inner: int, top: int, beat: float, most: float, reach: float) -> None:
+        """inner: columns between the middle and the leg. It lifts toward its belly and comes down again."""
+        art = side(LEG[kind], right)
+        p = (phase + beat) % 1.0
+        up, dy = 0.0, 0.0
+        if clip != "idle":
+            stance = 0.45 if gallop else 0.6
+            if p < stance:
+                dy = reach * (1.0 - 2.0 * p / stance) * (1 if view == "s" else -1)
+            else:
+                q = (p - stance) / (1.0 - stance)
+                up = most * math.sin(math.pi * q)
+                dy = -reach * math.cos(math.pi * q) * (1 if view == "s" else -1)
+        bent, pad = bend(art, 0.0, dy - bob, up, 0.0)
+        x = mid + inner if right else mid - inner - art.shape[1] + 1
+        blit(out, bent, x - pad, top + bob)
+
+    if view == "s":
+        top = base - 34  # the ears
+        chest = base - 30
+        for right in (False, True):
+            leg("back", right, 1, base - 13, (0.5 if right else 0.0) if not gallop else (0.55 if right else 0.5), 3.0 if not gallop else 5.0, 1.0)
+        for right in (False, True):
+            leg("fore", right, 3, base - 16, (0.75 if right else 0.25) if not gallop else (0.12 if right else 0.0), 3.4 if not gallop else 8.0, 1.6)
+        body = darker(half(CHEST), 0.74)  # in the shade of its head
+        blit(out, body, mid - 9, chest + bob)
+        face = half(FACE)
+        blit(over, face, mid - 9, top + bob + nod)
+        blit(out, over, 0, 0)
+        seat = (0, chest + bob - FOOT[1])
+    else:
+        top = base - 42
+        for right in (False, True):
+            leg("back", right, 2, base - 14, (0.75 if right else 0.25) if not gallop else (0.12 if right else 0.0), 3.0 if not gallop else 5.0, 1.0)
+        for right in (False, True):
+            leg("hind", right, 2, base - 14, (0.5 if right else 0.0) if not gallop else (0.6 if right else 0.5), 3.2 if not gallop else 7.0, 1.6)
+        body = half(RUMP)
+        blit(out, body[:11], mid - 9, top + bob + nod)
+        blit(out, body[11:], mid - 9, top + 11 + bob)
+        for k, row in enumerate(TAIL_ROWS):  # it hangs over the legs and swings after them
+            t = k / (len(TAIL_ROWS) - 1)
+            swing = {"idle": 1.2, "walk": 1.4, "gallop": 2.2}[clip]
+            off = int(round(swing * t * math.sin(math.tau * (phase - t * 0.25))))
+            y = top + 29 + bob + k - (int(round(2 * t)) if gallop else 0)
+            for x, c in enumerate(row):
+                if c != ".":
+                    out[y, mid - 4 + x + off] = out[y, mid + 4 - x + off] = (*INK[c], 255)
+        seat = (0, top + 13 + bob - FOOT[1])
+    return out, over, seat
+
+
 def idle(view: str, pic: np.ndarray, i: int) -> tuple:
     """Eight frames: it breathes, and its tail swishes."""
     out = np.zeros((80, 80, 4), np.uint8)
@@ -387,6 +563,12 @@ def main() -> None:
             seat = VIEW[v]["seat"]
             ground = VIEW[v]["ground"]
             for i in range(count):
+                if v in ("s", "n"):
+                    cell, over, at = straight(v, clip, i)
+                    seats[v].append(at)
+                    img[r * CELL:(r + 1) * CELL, i * CELL:(i + 1) * CELL] = cell
+                    front[r * CELL:(r + 1) * CELL, i * CELL:(i + 1) * CELL] = over
+                    continue
                 if clip == "gallop" and v in run:
                     # the diagonal away starts from a standstill: leave that frame out
                     frame, m = run[v][[1, 2, 3, 4, 5, 6, 7, 7][i] if v == "ne" else i]

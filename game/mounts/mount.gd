@@ -19,7 +19,7 @@ enum Mind { STAND, STROLL, COME, SHY }
 const VIEW := {&"south": 0, &"south_east": 1, &"east": 2, &"north_east": 3, &"north": 4, &"north_west": 3, &"west": 2, &"south_west": 1}
 const LEFT: Array[StringName] = [&"north_west", &"west", &"south_west"]
 const CLIPS: Array[StringName] = [&"idle", &"walk", &"gallop"]
-const SPLAY := {&"south": 4.0, &"north": 5.0}
+const SPLAY := {&"south": 3.0, &"north": 3.0}
 ## The frames in which hooves come down.
 const FALLS := {&"walk": [1, 3, 5, 7], &"gallop": [2, 4, 5]}
 const HIP := 8.0 ## from his feet up to his seat

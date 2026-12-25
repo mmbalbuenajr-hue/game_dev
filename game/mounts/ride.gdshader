@@ -8,7 +8,7 @@ void fragment() {
 	vec2 px = floor(UV / TEXTURE_PIXEL_SIZE);
 	vec2 cell = floor(px / 48.0) * 48.0;
 	vec2 at = px - cell;
-	float out_by = clamp(at.y - 25.0, 0.0, splay);
+	float out_by = clamp((at.y - 27.0) * 2.0, 0.0, splay);
 	bool gone = false;
 	if (out_by > 0.0) {
 		if (at.x < 23.5) {
