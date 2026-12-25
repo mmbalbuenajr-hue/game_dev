@@ -1339,6 +1339,8 @@ func sit_at(at: Vector2, splay: float = 0.0) -> void:
 ## What Home draws of him in bed: his body with its hair (no helm), and his shirt.
 func asleep_pictures() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
+	if has_meta(&"abed"): # one of the townsfolk, his hat on the peg
+		return [get_meta(&"abed") as Texture2D]
 	var body := _bareheaded if _bareheaded else sprite.sprite_frames
 	if has_meta(&"hair"): # one of the townsfolk: his own hair (hair.gdshader, once, into a picture)
 		if not has_meta(&"asleep"):

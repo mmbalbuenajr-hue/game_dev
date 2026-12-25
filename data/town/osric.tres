@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
+[ext_resource type="SpriteFrames" path="res://data/town/looks/osric.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/osric_abed.png" id="91_abed"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_46i0r"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_5j52v"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_ts4sr"]
@@ -73,6 +75,8 @@ starts_with = {
 &"carrot_seeds": 6
 }
 outgoing = 0.6
+figure = ExtResource("90_figure")
+abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_46i0r")]([ExtResource("2_5j52v"), ExtResource("3_ts4sr"), ExtResource("4_bwdkn")])
 chest_tint = Color(0.72156864, 0.627451, 0.41568628, 1)
 legs_tint = Color(0.5411765, 0.47843137, 0.3529412, 1)

@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
+[ext_resource type="SpriteFrames" path="res://data/town/looks/tam.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/tam_abed.png" id="91_abed"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ldk53"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_fvl8v"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_j5hal"]
@@ -45,6 +47,8 @@ starts_with = {
 }
 gold = 16
 outgoing = 0.4
+figure = ExtResource("90_figure")
+abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_ldk53")]([ExtResource("2_fvl8v"), ExtResource("3_j5hal"), ExtResource("4_jdp78")])
 chest_tint = Color(0.5411765, 0.41568628, 0.23529412, 1)
 legs_tint = Color(0.3529412, 0.29803923, 0.23529412, 1)

@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
+[ext_resource type="SpriteFrames" path="res://data/town/looks/hob.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hob_abed.png" id="91_abed"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_v74ww"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_3rhmw"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_iou1c"]
@@ -46,6 +48,8 @@ starts_with = {
 }
 gold = 15
 outgoing = 0.8
+figure = ExtResource("90_figure")
+abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_v74ww")]([ExtResource("2_3rhmw"), ExtResource("3_iou1c"), ExtResource("4_t7l57")])
 chest_tint = Color(0.47843137, 0.4392157, 0.40784314, 1)
 legs_tint = Color(0.36078432, 0.3372549, 0.3137255, 1)

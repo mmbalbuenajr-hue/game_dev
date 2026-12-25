@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
+[ext_resource type="SpriteFrames" path="res://data/town/looks/godric.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/godric_abed.png" id="91_abed"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_61iur"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_c3n40"]
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_c17ca"]
@@ -55,6 +57,8 @@ starts_with = {
 }
 gold = 60
 outgoing = 0.95
+figure = ExtResource("90_figure")
+abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_61iur")]([ExtResource("2_c3n40"), ExtResource("3_c17ca")])
 chest_tint = Color(0.42745098, 0.3529412, 0.2901961, 1)
 legs_tint = Color(0.3529412, 0.32156864, 0.3137255, 1)

@@ -84,7 +84,7 @@ func _draw() -> void:
 			var need := Settlement.NEEDS[k]
 			draw_texture(_marks[need], r.position + Vector2(140 + k * 13, 1), Color.WHITE if p.needs[need] else Color(0.32, 0.29, 0.27, 0.6))
 		text_right(str(p.gold), r.position + Vector2(LIST_W - 3, 10), GOLD)
-	_draw_one(_town.men()[selected], Vector2(x, 194))
+	_draw_one(_town.men()[selected], Vector2(x, 31 + _town.men().size() * ROW_H + 9))
 	_draw_store(&"granary", "GRANARY", Vector2(x + LIST_W + 14, 20), 4)
 	_draw_store(&"stockpile", "STOCKPILE", Vector2(x + LIST_W + 14, 140), 4)
 
@@ -92,14 +92,20 @@ func _draw() -> void:
 func _draw_one(m: Townsman, at: Vector2) -> void:
 	var p := m.person
 	heading("%s, %s" % [m.data.display_name, _doing(m)], at, LIST_W)
+	var wide := LIST_W
+	if m.data.figure: # the man himself
+		wide -= 48.0
+		var picture := m.data.figure.get_frame_texture(&"idle_south", 0) as AtlasTexture
+		var h := minf(size.y - at.y - 8.0, 68.0)
+		draw_texture_rect_region(picture.atlas, Rect2(at.x + LIST_W - 46.0, at.y + 5.0, 48, h), Rect2(picture.region.position + Vector2(12, 5), Vector2(24, h / 2.0)))
 	var trouble := _town.complaint(p)
-	var y := paragraph("\"%s\"" % trouble if trouble != "" else "He makes %s." % ", ".join(_makes(m.data)) if not m.data.makes.is_empty() else "He buys what the others make, and sells it on.", at + Vector2(0, 13), LIST_W, RED if trouble != "" else CREAM)
+	var y := paragraph("\"%s\"" % trouble if trouble != "" else "He makes %s." % ", ".join(_makes(m.data)) if not m.data.makes.is_empty() else "He buys what the others make, and sells it on.", at + Vector2(0, 13), wide, RED if trouble != "" else CREAM)
 	var missing: Array[String] = []
 	for need in Settlement.NEEDS:
 		if not p.needs[need]:
 			missing.append((Settlement.NEED_NAMES[need] as String).to_lower())
 	if not missing.is_empty() and y < size.y - 12:
-		paragraph("He would like " + ", ".join(missing.slice(0, 3)) + ".", Vector2(at.x, y), LIST_W, DIM)
+		paragraph("He would like " + ", ".join(missing.slice(0, 3)) + ".", Vector2(at.x, y), wide, DIM)
 
 
 ## What he is about: his job by its name, else the hour's.

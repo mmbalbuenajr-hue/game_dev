@@ -30,6 +30,8 @@ extends Resource
 @export var gold: int = 20
 @export_range(0.0, 1.0) var outgoing: float = 0.5 ## 0: keeps to himself, 1: in the tavern every night
 @export_group("Look")
+@export var figure: SpriteFrames ## himself, clothes and all (tools/make_townsfolk_art.py); without it he is made of the clothes and tints below
+@export var abed: Texture2D ## asleep, without his hat
 @export var clothes: Array[ItemData] = []
 @export var chest_tint: Color = Color.WHITE
 @export var legs_tint: Color = Color.WHITE

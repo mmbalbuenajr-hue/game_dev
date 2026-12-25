@@ -24,6 +24,16 @@ Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/pr
 | Wat | Lumberjack | cabin | wood, kiln | logs, charcoal, sticks |
 | Hodge | Herdsman | his house by the pens | the town's animals (docs/animals.md) | hay, eggs, milk, wool, meat, butter, cheese, young animals |
 
+## What they look like (`tools/make_townsfolk_art.py`)
+Each has a figure of his own: `TownsmanData.figure` (`data/town/looks/<id>.tres`, the knight's clips) and `abed` (asleep, bareheaded), pictures in
+`assets/art/characters/townsfolk/`. The body and its movements are the paperdoll's; head, hair, beard and hat are a small solid model seen from eight
+sides, the clothes the tunic and trousers in cloth of their own. To change someone or add one: a line in `PEOPLE` there (skin, hair, beard, hat, clothes,
+`apron` / `robe` / `vest`, `back`, `wide`, `tall`), run it, then `--import`. Run it again when `body_*`, `chest_*` or `feet_*` change. No PixelLab needed.
+Told apart by outline and one strong colour each: Osric straw hat, ochre; Perrin red knit cap, creel; Godric bald, black beard, leather apron, broadest;
+Hob iron hat, grey beard, short; Rowan green hood, quiver; Aldous long white beard, violet robe; Bart stout, white cap and apron, ginger moustache; Jocelin
+wine-red gown and chaperon with gold; Tam a boy, straw mop, saffron hood; Wat great ginger beard, wolfskin; Hodge broad felt hat, long grey hair, fleece.
+`clothes` and the tints are only for someone without a figure. The town page shows the one selected.
+
 ## The day and the year (`Routine`, **`data/town/routine.json`**, designer-editable)
 Wake and eat at home (dawn) -> work -> noon meal -> work -> a job done together -> market (what he made goes to the stores and the stalls) -> the evening as he likes -> home (the last hour before night) -> bed. (Manny's schedule: a spring day's 16 hours are 90 minutes each, from 6 in the morning.) How long each part is depends on the season
 (and on GameClock's day, dusk and night):

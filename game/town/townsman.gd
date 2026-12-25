@@ -69,17 +69,13 @@ func _ready() -> void:
 	player.get_parent().add_child(knight)
 	knight.remove_from_group(&"remote_player") # not one of the hunters: nothing hunts him
 	knight.add_to_group(&"townsfolk")
-	for c in data.clothes:
-		knight.equipment.equip(c)
-	(knight.get_node(^"ChestLayer") as CanvasItem).self_modulate = data.chest_tint
-	(knight.get_node(^"LegsLayer") as CanvasItem).self_modulate = data.legs_tint
-	(knight.get_node(^"HeadLayer") as CanvasItem).self_modulate = data.hood_tint
-	var hair := ShaderMaterial.new()
-	hair.shader = preload("res://game/npc/hair.gdshader")
-	hair.set_shader_parameter(&"dark", Vector3(data.hair_dark.r, data.hair_dark.g, data.hair_dark.b))
-	hair.set_shader_parameter(&"light", Vector3(data.hair_light.r, data.hair_light.g, data.hair_light.b))
-	knight.sprite.material = hair
-	knight.set_meta(&"hair", hair)
+	if data.figure:
+		knight.sprite.sprite_frames = data.figure
+		knight.sprite.play(&"idle_south")
+		if data.abed:
+			knight.set_meta(&"abed", data.abed)
+	else:
+		_dress()
 	hold(null)
 	_load_sprite = Sprite2D.new()
 	_load_sprite.name = "Load"
@@ -92,6 +88,21 @@ func _ready() -> void:
 	_mug.draw.connect(_draw_mug)
 	knight.add_child(_mug)
 	_hint = WorldHint.attach(knight, _draw_hint)
+
+
+## One with no figure of his own: the knight's body in tinted clothes, with other hair.
+func _dress() -> void:
+	for c in data.clothes:
+		knight.equipment.equip(c)
+	(knight.get_node(^"ChestLayer") as CanvasItem).self_modulate = data.chest_tint
+	(knight.get_node(^"LegsLayer") as CanvasItem).self_modulate = data.legs_tint
+	(knight.get_node(^"HeadLayer") as CanvasItem).self_modulate = data.hood_tint
+	var hair := ShaderMaterial.new()
+	hair.shader = preload("res://game/npc/hair.gdshader")
+	hair.set_shader_parameter(&"dark", Vector3(data.hair_dark.r, data.hair_dark.g, data.hair_dark.b))
+	hair.set_shader_parameter(&"light", Vector3(data.hair_light.r, data.hair_light.g, data.hair_light.b))
+	knight.sprite.material = hair
+	knight.set_meta(&"hair", hair)
 
 
 func _start_place() -> Vector2:
@@ -519,7 +530,7 @@ func _sit_down() -> void:
 func _get_up() -> void:
 	if knight.rest.kind != RestPose.Kind.NONE:
 		knight.rest.follow([RestPose.Kind.NONE, Vector3i.MAX, 0])
-		knight.sprite.material = knight.get_meta(&"hair")
+		knight.sprite.material = knight.get_meta(&"hair", null)
 		if _from != Vector2.ZERO:
 			knight.position = _from
 	doing = Do.THINK
@@ -701,7 +712,7 @@ func remote(state: Array) -> void:
 	if knight.rest.state() != state[4]:
 		knight.rest.follow(state[4])
 		if state[4][0] == RestPose.Kind.NONE:
-			knight.sprite.material = knight.get_meta(&"hair")
+			knight.sprite.material = knight.get_meta(&"hair", null)
 	hold(SaveGame.resource(state[2]) as ItemData if state[2] != "" else null)
 	carry(Settlement.item(state[3]) if state[3] != "" else null)
 	var clip := StringName(state[1])

@@ -138,6 +138,8 @@ func _folk(id: String, order: int) -> void:
 		d.clothes.append(load(ITEM % c))
 	if look[0]:
 		d.hood_tint = Color(String(look[1]))
+	d.figure = load("res://data/town/looks/%s.tres" % d.id)
+	d.abed = load("res://assets/art/characters/townsfolk/%s_abed.png" % d.id)
 	d.chest_tint = Color(String(look[2]))
 	d.legs_tint = Color(String(look[3]))
 	d.hair_dark = Color(String(look[4]))
