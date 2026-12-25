@@ -57,6 +57,7 @@ func _run() -> void:
 		await physics_frame
 	root.get_node("GameClock").set("paused", false)
 	_coop().set_player_name("Bram" if role == "host" else "Anna")
+	((get_first_node_in_group(&"settlement") as Settlement).folk[&"jocelin"] as Settlement.Person).wares[&"great_tome"] = 1 # (nobody in town wants it)
 	if role == "host":
 		await _host()
 	else:
@@ -153,7 +154,7 @@ func _host() -> void:
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.rest.kind == RestPose.Kind.SIT, 8.0), "she is seen sitting on a chair")
 	Settlement.at_work = true
 	var shop: Settlement.Person = (get_first_node_in_group(&"settlement") as Settlement).folk[&"jocelin"]
-	_check(await _until(func() -> bool: return not shop.wares.has(&"clay_jug"), 25.0), "the jug she bought is gone from the merchant's stall here (gold %d)" % shop.gold)
+	_check(await _until(func() -> bool: return not shop.wares.has(&"great_tome"), 25.0), "the tome she bought is gone from the merchant's stall here (gold %d)" % shop.gold)
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_riding(), 40.0), "she is seen on her horse")
 	# she rows the boat
@@ -326,9 +327,9 @@ func _guest() -> void:
 	var town := get_first_node_in_group(&"settlement") as Settlement
 	var shop: Settlement.Person = town.folk[&"jocelin"]
 	p.inventory.remove(37, 999)
-	p.inventory.add(Settlement.item(&"coin"), 20)
+	p.inventory.add(Settlement.item(&"coin"), 200)
 	var purse := shop.gold
-	_check(town.men().size() == 10 and town.sell_to(p, shop, &"clay_jug", 1) == 1 and shop.gold == purse + Settlement.price(&"clay_jug"), "she buys a jug from the merchant")
+	_check(town.men().size() == 10 and town.sell_to(p, shop, &"great_tome", 1) == 1 and shop.gold == purse + Settlement.price(&"great_tome"), "she buys a tome from the merchant")
 	p.rest.get_up()
 	p.global_position = Vector2(58 * 32 + 16, 25 * 32 + 18)
 	p.enter_boards(Fort.HEIGHT)

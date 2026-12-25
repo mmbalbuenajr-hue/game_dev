@@ -92,7 +92,7 @@ func _pose(to: Kind, at: Vector3i, spot: int) -> void:
 		_seat.set_shader_parameter(&"side", 1.0 if who.facing == &"east" else -1.0 if who.facing == &"west" else 0.0)
 		_seat.set_shader_parameter(&"up", float((home.pieces[key]["data"] as Furnishing).seat_height) + (0.0 if who.facing in [&"east", &"west"] else 2.0))
 		sat = _seat
-		var hair := who.get_meta(&"hair", null) as ShaderMaterial # (a townsman's own hair)
+		var hair := (who.get_meta(&"hair") if who.has_meta(&"hair") else null) as ShaderMaterial # (a townsman's own hair)
 		_seat.set_shader_parameter(&"dyed", hair != null)
 		if hair:
 			for part: StringName in [&"dark", &"light"]:
