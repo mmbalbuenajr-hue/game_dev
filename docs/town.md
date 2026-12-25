@@ -3,7 +3,7 @@
 Code `game/town/`: `settlement.gd` (`Settlement`, group `settlement`, made by `main.gd`: people, stores, trade, needs),
 `townsman.gd` (`Townsman`: one of them on his feet), `rumours.gd` (`Rumours`: what is told in the tavern), `town_grid.gd` (where they can walk), `town_plan.gd` (`TownPlan`: every
 wall, street, building and yard of the first day), `town_field.gd` (the farmer's beds), `townsman_panel.gd` (F at someone),
-`game/ui/menu/town_page.gd` (THE TOWN in the menu), `game/npc/woodcutter.gd` and `lamplighter.gd` (their work is real).
+`game/ui/menu/town_page.gd` (THE TOWN in the menu), `game/npc/woodcutter.gd`, `lamplighter.gd` and `herdsman.gd` (their work is real).
 Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/prices.json`; made once by
 `tools/town_data_builder.gd`. Art `tools/make_trade_art.py` (run by `make_home_art.py`).
 
@@ -22,6 +22,7 @@ Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/pr
 | Jocelin | Merchant | trading post | market | buys and sells |
 | Tam | Lamplighter | shed | every fire in town | torches |
 | Wat | Lumberjack | cabin | wood, kiln | logs, charcoal, sticks |
+| Hodge | Herdsman | his house by the pens | the town's animals (docs/animals.md) | hay, eggs, milk, wool, meat, butter, cheese, young animals |
 
 ## The day and the year (`Routine`, **`data/town/routine.json`**, designer-editable)
 Wake and eat at home (dawn) -> work -> noon meal -> work -> a job done together -> market (what he made goes to the stores and the stalls) -> the evening as he likes -> home (the last hour before night) -> bed. (Manny's schedule: a spring day's 16 hours are 90 minutes each, from 6 in the morning.) How long each part is depends on the season
@@ -77,10 +78,12 @@ rare fish of Duskmere and its hour, or what the merchant pays well for. There ar
 - Co-op: only the host decides; `say` tells the others.
 
 ## The plan
-Blocks: streets east-west at y 70, 86, 109 (main, west gate to east gate) and 132, the avenue at x 129 (north gate) and his lane at
-x 154 (square to south gate). Every house's front stands on a row of `TownPlan.ROWS`, with a garden and a path to its street, at least
-`CLEAR` (4) tiles from the log walls; the smoke test checks it. Keep seats 4 tiles or more from a house's south wall: the wall hides
-what is nearer. The village pond (one of the forest's) lies inside the walls.
+A tight little town (Manny: realistic spacing): the houses stand in rows a tile apart, each row's front on its own lane, the next row's backs across
+it (a front on y F, the lane at F + 2.6, the next backs at F + 5: their walls hide the tile behind them). High Street runs at y 109 from the west gate to the
+square and the east gate, the avenue at x 129 from the north gate, his lane at x 154 to the south gate. West of the avenue: miner and lamplighter (row 76),
+apothecary and hunter's lodge (89), the tavern on High Street (105), farmstead and granary (122), then the fields. East of it: smithy, fisherman, herdsman
+(86), his own house, the square, trading post and woodcutter (128), the market. The quarry, the pens (`TownPlan.PENS`) and the village pond (one of the
+forest's) lie in the north. Every front is on a row of `TownPlan.ROWS`, at least `CLEAR` (4) tiles from the log walls; the smoke test checks it.
 
 ## Whose is it?
 - **His own** (`Person.goods`, `gold`, `wares`): nobody can take it. The player buys his wares with Gold Coins.

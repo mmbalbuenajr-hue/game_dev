@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/hay_rack.tres" id="1_yjcld"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_hay_rack.png" id="2_vv21v"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_i6owg"]
+
+[resource]
+script = ExtResource("3_i6owg")
+id = &"home_hay_rack"
+display_name = "Hay Rack"
+description = "For a pen: fill it for all that live there."
+icon = ExtResource("2_vv21v")
+max_stack = 999
+furnishing = ExtResource("1_yjcld")

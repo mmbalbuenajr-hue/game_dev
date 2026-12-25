@@ -37,6 +37,9 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## Armor: the set it belongs to (ArmorSet.id), for set bonuses.
 @export var armor_set: StringName = &""
 
+## Worn: the cold of a blow can't slow him.
+@export var warm: bool = false
+
 @export_group("Use")
 ## Tool this item counts as (hand / axe / pickaxe for harvesting, see Harvestable; hoe for tilling,
 ## shovel for digging).

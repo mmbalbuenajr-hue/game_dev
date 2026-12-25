@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/water_trough.tres" id="1_g737y"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_water_trough.png" id="2_sqb8a"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_55ac1"]
+
+[resource]
+script = ExtResource("3_55ac1")
+id = &"home_water_trough"
+display_name = "Water Trough"
+description = "For a pen. Rain fills it, or your bucket."
+icon = ExtResource("2_sqb8a")
+max_stack = 999
+furnishing = ExtResource("1_g737y")

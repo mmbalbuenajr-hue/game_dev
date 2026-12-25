@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_20gd1"]
+[ext_resource type="Resource" path="res://data/items/feathers.tres" id="2_5q0ug"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_dvlev"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="4_q14bx"]
+[ext_resource type="Resource" path="res://data/items/arrows.tres" id="5_7krqy"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_7r3ms"]
+
+[resource]
+script = ExtResource("6_7r3ms")
+id = &"yard_arrows"
+result = ExtResource("5_7krqy")
+result_count = 6
+ingredients = Array[ExtResource("1_20gd1")]([ExtResource("2_5q0ug"), ExtResource("3_dvlev"), ExtResource("4_q14bx")])
+amounts = PackedInt32Array(2, 2, 1)
+category = "Trades"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_cpqse"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_csqf1"]
+[ext_resource type="Resource" path="res://data/items/home_fence.tres" id="3_cxf42"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_npupf"]
+
+[resource]
+script = ExtResource("4_npupf")
+id = &"home_fence"
+result = ExtResource("3_cxf42")
+result_count = 4
+ingredients = Array[ExtResource("1_cpqse")]([ExtResource("2_csqf1")])
+amounts = PackedInt32Array(2)
+category = "Farmyard"

@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_j7do2"]
+[ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_kvilb"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_ndfvl"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_ktdae"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_frner"]
+
+[resource]
+script = ExtResource("5_frner")
+id = &"hodge"
+display_name = "HODGE"
+trade = "Herdsman"
+order = 10
+home = &"hodge"
+workplace = &"pens"
+works_at = Array[StringName]([&"hay_rack", &"water_trough", &"feed_trough"])
+spots = PackedVector2Array()
+outdoors = true
+needs_pieces = Array[StringName]([&"hay_rack"])
+makes = Array[Dictionary]([{
+"count": 5.0,
+"item": &"hay",
+"needs": {},
+"seasons": Array[StringName]([&"spring", &"summer", &"autumn"])
+}, {
+"count": 1.0,
+"item": &"cheese",
+"needs": {
+&"milk": 2
+}
+}, {
+"count": 1.0,
+"item": &"butter",
+"needs": {
+&"milk": 1
+}
+}, {
+"count": 0.0,
+"item": &"egg",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"milk",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"wool",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"feathers",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"beef",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"mutton",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"pork",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"fowl",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"raw_hide",
+"needs": {}
+}, {
+"count": 0.0,
+"item": &"animal_fat",
+"needs": {}
+}])
+keeps = {
+&"hay": 10,
+&"milk": 2
+}
+commons_share = 0.5
+likes = Array[StringName]([&"ale", &"wooden_bowl"])
+starts_with = {
+&"cheese": 2,
+&"egg": 4,
+&"hay": 20,
+&"milk": 2
+}
+gold = 22
+clothes = Array[ExtResource("1_j7do2")]([ExtResource("2_kvilb"), ExtResource("3_ndfvl"), ExtResource("4_ktdae")])
+chest_tint = Color(0.56078434, 0.627451, 0.41568628, 1)
+legs_tint = Color(0.41960785, 0.3372549, 0.26666668, 1)
+hood_tint = Color(0.65882355, 0.45490196, 0.36078432, 1)
+hair_dark = Color(0.41568628, 0.2901961, 0.14117648, 1)
+hair_light = Color(0.65882355, 0.5019608, 0.23529412, 1)
+lines = PackedStringArray("THE RED COW KNOWS HER NAME. NOT MINE.", "SHUT THE GATE, SIR. ALWAYS THE GATE.", "A GOAT IS A SHEEP THAT READ A BOOK", "WARM HAY, WARM BREATH. BEST BED THERE IS.")

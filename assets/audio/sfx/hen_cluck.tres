@@ -1,0 +1,14 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hen_cluck_1.wav" id="1_jrkxs"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hen_cluck_2.wav" id="2_g6rxj"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hen_cluck_3.wav" id="3_nlgqd"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hen_cluck_4.wav" id="4_h2dp7"]
+
+[resource]
+random_pitch = 1.06
+streams_count = 4
+stream_0/stream = ExtResource("1_jrkxs")
+stream_1/stream = ExtResource("2_g6rxj")
+stream_2/stream = ExtResource("3_nlgqd")
+stream_3/stream = ExtResource("4_h2dp7")

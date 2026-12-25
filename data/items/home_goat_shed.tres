@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/goat_shed.tres" id="1_inmxh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_goat_shed.png" id="2_sceaf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_5elqk"]
+
+[resource]
+script = ExtResource("3_5elqk")
+id = &"home_goat_shed"
+display_name = "Goat Shed"
+description = "Room for five goats, if they agree."
+icon = ExtResource("2_sceaf")
+max_stack = 999
+furnishing = ExtResource("1_inmxh")

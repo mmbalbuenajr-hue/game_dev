@@ -1247,7 +1247,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 func _suffer(from: MonsterData) -> void:
 	if _knocked_out > 0.0 or from == null:
 		return
-	if not equipment.meal.has(&"warm"):
+	if not equipment.meal.has(&"warm") and not equipment.is_warm():
 		_chill = maxf(_chill, from.hit_chill)
 	if from.hit_poison > 0.0:
 		_poison = maxf(_poison, from.hit_poison_time)

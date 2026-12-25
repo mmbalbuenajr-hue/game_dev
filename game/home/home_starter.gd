@@ -22,10 +22,11 @@ const INSIDE: Array = [
 	["chest", Vector2i(157, 102), 0], ["chest", Vector2i(157, 100), 0], ["keg", Vector2i(150, 102), 0],
 	["wall_torch", Vector2i(152, 103), 1], ["wall_torch", Vector2i(155, 103), 0], ["banner", Vector2i(150, 103), 0], ["banner", Vector2i(156, 103), 0],
 ]
-const STOCK := 999 ## of every piece, in the three chests (for testing)
+const STOCK := 999 ## of every piece, in the chests (for testing)
 ## In the kitchen's chest: materials, fuel and something to cook with.
 const MATERIALS := {"logs": 99, "sticks": 99, "stones": 99, "plant_fiber": 99, "charcoal": 40, "marshwort": 10, "carrot": 20,
-	"mushrooms": 20, "nuts": 20, "mud_carp": 6, "barley": 20, "boar_meat": 10, "bilberries": 12, "wild_garlic": 8, "cooking_pot": 1}
+	"mushrooms": 20, "nuts": 20, "mud_carp": 6, "barley": 20, "boar_meat": 10, "bilberries": 12, "wild_garlic": 8, "cooking_pot": 1,
+	"hay": 40, "live_hen": 4, "live_calf": 2, "live_lamb": 2, "live_piglet": 2, "live_kid": 2} # (the animals: for testing)
 ## On the shelves, slot by slot.
 const BOOKS: Array = [["book_red", 3], ["book_green", 2], [], ["scrolls", 3], ["great_tome", 1], [], ["book_blue", 3], [], [], ["scrolls", 1],
 	["book_brown", 2], []]
@@ -60,9 +61,21 @@ static func furnish(home: Home) -> void:
 static func raise_town(home: Home) -> void:
 	for id: StringName in TownPlan.BUILDINGS:
 		_raise(home, TownPlan.BUILDINGS[id])
+	for kind: StringName in TownPlan.PENS:
+		raise_pen(home, TownPlan.PENS[kind]["rect"], TownPlan.PENS[kind]["gate"], TownPlan.PENS[kind]["things"])
 	for row: Array in TownPlan.YARD:
 		home.put(StringName(row[0]), row[1], row[2])
 		home.stock_fire(row[1], home.kind(StringName(row[0])))
+
+
+## A fence round `r` with a gate in it, and what stands inside.
+static func raise_pen(home: Home, r: Rect2i, gate: Vector2i, things: Array) -> void:
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if x in [r.position.x, r.end.x - 1] or y in [r.position.y, r.end.y - 1]:
+				home.put(&"pen_gate" if Vector2i(x, y) == gate else &"fence", Vector2i(x, y))
+	for row: Array in things:
+		home.put(StringName(row[0]), row[1], row[2])
 
 
 ## One building of the town: floor, walls, doors, windows, and what is in it.
@@ -93,6 +106,6 @@ static func _stock() -> Array:
 				by_tab[r.category] = []
 			(by_tab[r.category] as Array).append([r.result.resource_path, STOCK, 0, 0.0])
 	var out: Array = []
-	for tab: String in ["House", "Furniture", "Kitchen", "Storage", "Fire and light", "On the wall", "Hall and yard", "Trades"]:
+	for tab: String in ["House", "Furniture", "Kitchen", "Storage", "Fire and light", "On the wall", "Hall and yard", "Farmyard", "Trades"]:
 		out.append_array(by_tab.get(tab, []))
 	return out

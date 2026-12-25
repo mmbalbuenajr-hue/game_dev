@@ -62,6 +62,25 @@ makes = Array[Dictionary]([{
 &"any_veg": 2,
 &"boar_meat": 1
 }
+}, {
+"count": 1.5,
+"item": &"mutton_stew",
+"needs": {
+&"any_veg": 1,
+&"mutton": 1
+}
+}, {
+"count": 1.5,
+"item": &"herb_omelette",
+"needs": {
+&"egg": 2
+}
+}, {
+"count": 1.0,
+"item": &"roast_fowl",
+"needs": {
+&"fowl": 1
+}
 }])
 keeps = {
 &"ale": 4,

@@ -56,6 +56,15 @@ func total_stats() -> Dictionary:
 	return totals
 
 
+## Does something he wears keep the cold out?
+func is_warm() -> bool:
+	for slot: ItemData.Slot in SLOTS:
+		var item := get_item(slot)
+		if item and item.warm:
+			return true
+	return false
+
+
 ## How many pieces of each armor set are worn: {set id: count}.
 func set_counts() -> Dictionary:
 	var counts := {}

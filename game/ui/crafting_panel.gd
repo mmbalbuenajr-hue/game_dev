@@ -11,12 +11,12 @@ signal crafted(recipe: Recipe)
 
 ## Tabs in this order; ones not named here come first.
 const ORDER: Array[String] = ["Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "House", "Furniture", "Kitchen", "Storage",
-	"Fire and light", "On the wall", "Hall and yard", "Trades", "Books and ware"]
+	"Fire and light", "On the wall", "Hall and yard", "Farmyard", "Trades", "Books and ware"]
 const RECIPES := "res://data/recipes/"
-const PANEL_SIZE := Vector2(440, 262)
+const PANEL_SIZE := Vector2(440, 288)
 const LIST_W := 150.0
 const ROW_H := 20.0
-const TAB_H := 14.0
+const TAB_H := 12.0
 const GOOD := Color("8fbf6a")
 const BAD := Color("d0644a")
 const BACKDROP := Color(0.02, 0.03, 0.04, 0.6)
@@ -194,7 +194,7 @@ func _panel_rect() -> Rect2:
 
 func _tab_rect(i: int) -> Rect2:
 	var p := _panel_rect().position + Vector2(10, 20)
-	return Rect2(p + Vector2(0, i * (TAB_H + 2)), Vector2(LIST_W, TAB_H))
+	return Rect2(p + Vector2(0, i * (TAB_H + 1)), Vector2(LIST_W, TAB_H))
 
 
 func _row_rect(i: int) -> Rect2:

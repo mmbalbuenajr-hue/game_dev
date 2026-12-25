@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/live_calf.tres" id="1_fbjnf"]
+[ext_resource type="Script" path="res://game/animals/animal_data.gd" id="2_qg886"]
+
+[resource]
+script = ExtResource("2_qg886")
+id = &"cow"
+display_name = "Cow"
+young_name = "Calf"
+looks = PackedStringArray("red", "pied")
+house = &"cattle_barn"
+room = 4
+live = ExtResource("1_fbjnf")
+eats = {
+&"barley": 1.0,
+&"hay": 1.0
+}
+appetite = 1.5
+gives = Array[Dictionary]([{
+"count": 2,
+"days": 1.0,
+"item": &"milk"
+}])
+butcher = {
+&"animal_fat": 2,
+&"beef": 6,
+&"raw_hide": 3
+}
+breed_days = 14.0
+grow_days = 10.0
+speed = 13.0
+call_sound = &"cow_moo"
+height = 26.0

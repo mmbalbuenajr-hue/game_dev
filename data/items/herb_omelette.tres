@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/herb_omelette.png" id="1_36el8"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ma4ld"]
+
+[resource]
+script = ExtResource("2_ma4ld")
+id = &"herb_omelette"
+display_name = "Herb Omelette"
+description = "Eggs, butter and whatever grew by the door."
+icon = ExtResource("1_36el8")
+kind = 4
+max_stack = 20
+eat_health = 45.0
+eat_stamina = 40.0
+meal = {
+&"max_stamina": 12.0
+}
+meal_seconds = 600.0

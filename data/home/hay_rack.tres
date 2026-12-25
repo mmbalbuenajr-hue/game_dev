@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_j4k1w"]
+
+[resource]
+script = ExtResource("1_j4k1w")
+id = &"hay_rack"
+size = Vector2i(2, 1)
+pics = PackedStringArray("hay_rack")
+open_pic = "hay_rack_full"
+shelf_at = PackedVector2Array()
+use = &"feed"
+places = PackedVector2Array()

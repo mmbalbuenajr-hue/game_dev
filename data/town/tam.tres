@@ -25,6 +25,13 @@ makes = Array[Dictionary]([{
 &"plant_fiber": 1,
 &"sticks": 2
 }
+}, {
+"count": 2.0,
+"item": &"tallow_candle",
+"needs": {
+&"animal_fat": 1,
+&"plant_fiber": 1
+}
 }])
 keeps = {
 &"plant_fiber": 4,

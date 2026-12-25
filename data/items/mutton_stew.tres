@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mutton_stew.png" id="1_042vw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_k85ve"]
+
+[resource]
+script = ExtResource("2_k85ve")
+id = &"mutton_stew"
+display_name = "Mutton Stew"
+description = "It has been on the fire since matins."
+icon = ExtResource("1_042vw")
+kind = 4
+max_stack = 20
+eat_health = 85.0
+eat_stamina = 45.0
+meal = {
+&"max_health": 15.0,
+&"warm": 1
+}
+meal_seconds = 600.0

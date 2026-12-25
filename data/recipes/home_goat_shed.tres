@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_2juuv"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_7d5la"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_8paty"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="4_7yoom"]
+[ext_resource type="Resource" path="res://data/items/home_goat_shed.tres" id="5_b7tis"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_3vwh4"]
+
+[resource]
+script = ExtResource("6_3vwh4")
+id = &"home_goat_shed"
+result = ExtResource("5_b7tis")
+ingredients = Array[ExtResource("1_2juuv")]([ExtResource("2_7d5la"), ExtResource("3_8paty"), ExtResource("4_7yoom")])
+amounts = PackedInt32Array(10, 8, 8)
+category = "Farmyard"

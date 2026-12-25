@@ -14,7 +14,7 @@ display_name = "OSRIC"
 trade = "Farmer"
 home = &"farm"
 workplace = &"fields"
-spots = PackedVector2Array(107, 114, 113, 116, 119, 113, 124, 115, 109, 136, 118, 135)
+spots = PackedVector2Array(107, 130, 113, 132, 119, 129, 124, 131, 109, 137, 118, 136)
 outdoors = true
 makes = Array[Dictionary]([{
 "count": 3.0,

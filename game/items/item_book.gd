@@ -85,6 +85,13 @@ func uses(id: StringName) -> Array:
 	return _uses.get(id, [])
 
 
+static func _named(all: Array[ItemData], id: StringName) -> ItemData:
+	for item in all:
+		if item.id == id:
+			return item
+	return null
+
+
 ## Reads all the data, once, when the book is first opened.
 func prepare() -> void:
 	if not items.is_empty():
@@ -111,6 +118,15 @@ func prepare() -> void:
 		for i in m.drop_items.size():
 			if m.drop_items[i]:
 				_from(m.drop_items[i], "%s  %d%%" % [m.display_name, roundi(m.drop_chances[i] * 100.0)], m.id)
+	for d: AnimalData in _all("res://data/animals/"):
+		_from(d.live, "Hodge the herdsman")
+		for g: Dictionary in d.gives:
+			_from(_named(all, g["item"]), d.display_name)
+		if d.fleece > 0.0:
+			_from(_named(all, &"wool"), d.display_name)
+		for id: StringName in d.butcher:
+			_from(_named(all, id), d.display_name)
+	_from(_named(all, &"hay"), "Tall grass, with a sickle")
 	var by_id := {}
 	for item in all:
 		by_id[item.id] = item

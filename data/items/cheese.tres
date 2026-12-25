@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/cheese.png" id="1_ws6qf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_wcj2b"]
+
+[resource]
+script = ExtResource("2_wcj2b")
+id = &"cheese"
+display_name = "Cheese"
+description = "Milk that learned patience."
+icon = ExtResource("1_ws6qf")
+kind = 4
+max_stack = 20
+eat_health = 22.0
+eat_stamina = 20.0

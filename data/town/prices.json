@@ -8,5 +8,8 @@
 	"frozen_gel": 14, "frost_fang": 18, "amber_bark": 18, "toxic_silk": 18, "mossback_hide": 30, "frostbound_leather": 20, "dusk_shard": 16, "duskwood": 20, "wisp_essence": 26, "dusk_heart": 250, "nightbell": 18, "gloomcap": 14,
 	"torch": 5, "horn_lantern": 45, "earthworm": 1, "axe": 24, "pickaxe": 24, "hoe": 20, "shovel": 20, "sickle": 20, "wooden_bucket": 10, "willow_rod": 18, "ironwood_rod": 60, "wooden_club": 10, "wooden_buckler": 14, "cooking_pot": 16,
 	"knight_sword": 180, "knight_shield": 140, "knight_helm": 150, "knight_breastplate": 220, "knight_greaves": 170, "peasant_hood": 12, "linen_tunic": 18, "patched_trousers": 14,
-	"pewter_cup": 8, "pewter_plate": 10, "clay_jug": 7, "wooden_bowl": 4, "book_red": 30, "book_green": 30, "book_blue": 35, "book_brown": 20, "great_tome": 70, "scrolls": 12, "coin": 1
+	"pewter_cup": 8, "pewter_plate": 10, "clay_jug": 7, "wooden_bowl": 4, "book_red": 30, "book_green": 30, "book_blue": 35, "book_brown": 20, "great_tome": 70, "scrolls": 12, "coin": 1,
+	"hay": 1, "feathers": 1, "wool": 5, "raw_hide": 8, "animal_fat": 4, "egg": 2, "milk": 3, "butter": 5, "cheese": 8, "fowl": 6, "beef": 9, "mutton": 7, "pork": 8,
+	"live_hen": 12, "live_calf": 60, "live_lamb": 30, "live_piglet": 24, "live_kid": 26, "tallow_candle": 4, "arrows": 1, "padded_gambeson": 65,
+	"herb_omelette": 16, "mutton_stew": 24, "cheese_tart": 26, "roast_fowl": 22
 }

@@ -348,6 +348,7 @@ const BUSINESS := {
 	&"godric": {&"hob": &"iron_tools", &"osric": &"iron_tools", &"wat": &"iron_tools", &"jocelin": &"iron_tools"},
 	&"hob": {&"godric": &"iron_ore"}, &"rowan": {&"bart": &"boar_meat", &"jocelin": &"leather"},
 	&"aldous": {&"jocelin": &"salve", &"bart": &"marshwort"}, &"bart": {&"osric": &"", &"jocelin": &""},
+	&"hodge": {&"bart": &"milk", &"osric": &"", &"jocelin": &"wool", &"tam": &"animal_fat"},
 	&"tam": {&"godric": &"charcoal", &"wat": &""}, &"wat": {&"tam": &"logs", &"godric": &"charcoal"},
 }
 

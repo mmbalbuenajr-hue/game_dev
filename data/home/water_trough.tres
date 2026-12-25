@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_qqbll"]
+
+[resource]
+script = ExtResource("1_qqbll")
+id = &"water_trough"
+size = Vector2i(2, 1)
+pics = PackedStringArray("water_trough")
+open_pic = "water_trough_full"
+shelf_at = PackedVector2Array()
+use = &"water"
+places = PackedVector2Array()

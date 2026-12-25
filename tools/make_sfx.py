@@ -772,6 +772,74 @@ def high_wind(seed: int) -> np.ndarray:
     return y / np.abs(y).max() * 0.4
 
 
+def hen_cluck(seed: int) -> np.ndarray:
+    """Buk buk buk... bukAWK, sometimes."""
+    rng = np.random.default_rng(seed)
+    dur = 0.95
+    x = np.zeros_like(t_axis(dur))
+    at = 0.02
+    calls = rng.integers(2, 5)
+    for k in range(calls):
+        last = k == calls - 1 and seed % 2 == 0
+        n = int((0.24 if last else 0.07) * RATE)
+        u = np.linspace(0, 1, n)
+        f = np.interp(u, [0, 0.3, 1], [560, 980, 700] if last else [520, 610, 380]) * rng.uniform(0.95, 1.05)
+        ph = 2 * np.pi * np.cumsum(f) / RATE
+        v = np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.4 * np.sin(3 * ph) + rng.normal(0, 0.15, n)
+        place(x, band(v, 350, 3600) * np.interp(u, [0, 0.1, 0.6, 1], [0, 1, 0.7, 0]), at)
+        at += n / RATE + rng.uniform(0.06, 0.11)
+    return finish(x, 0.3)
+
+
+def _lowing(rng, dur, pitch, shape, shake, rate, low, high):
+    """A long animal call: a buzzing throat through a big mouth."""
+    t = t_axis(dur)
+    u = t / dur
+    f = pitch * np.interp(u, *shape) * (1 + shake * np.sin(2 * np.pi * rate * t))
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    v = sum(np.sin(ph * k + k) / k ** 0.8 for k in range(1, 9)) + rng.normal(0, 0.25, t.size)
+    mouth = np.interp(u, [0, 0.25, 0.7, 1], [0.25, 1, 0.9, 0.3])
+    return (band(v, low, high * 0.45) * (1.2 - 0.5 * mouth) + band(v, high * 0.4, high) * mouth) * np.interp(u, [0, 0.08, 0.7, 1], [0, 1, 0.85, 0])
+
+
+def cow_moo(seed: int) -> np.ndarray:
+    """Mmmmoooo."""
+    rng = np.random.default_rng(seed)
+    return finish(_lowing(rng, rng.uniform(1.2, 1.5), rng.uniform(118, 138), ([0, 0.25, 0.7, 1], [0.85, 1.12, 1.05, 0.8]), 0.012, 5, 90, 1100), 0.36)
+
+
+def sheep_baa(seed: int) -> np.ndarray:
+    """Baa-a-a-a."""
+    rng = np.random.default_rng(seed)
+    dur = rng.uniform(0.65, 0.85)
+    t = t_axis(dur)
+    return finish(_lowing(rng, dur, rng.uniform(290, 340), ([0, 0.2, 1], [0.95, 1.05, 0.88]), 0.05, 13, 260, 2600) * (0.7 + 0.3 * np.sin(2 * np.pi * 13 * t)), 0.3)
+
+
+def goat_bleat(seed: int) -> np.ndarray:
+    """Meh-eh-eh: higher and more cross."""
+    rng = np.random.default_rng(seed)
+    dur = rng.uniform(0.5, 0.7)
+    t = t_axis(dur)
+    return finish(_lowing(rng, dur, rng.uniform(430, 510), ([0, 0.15, 1], [0.9, 1.08, 0.82]), 0.07, 17, 380, 3300) * (0.55 + 0.45 * np.sin(2 * np.pi * 17 * t)), 0.28)
+
+
+def pig_grunt(seed: int) -> np.ndarray:
+    """Two or three snuffling grunts."""
+    rng = np.random.default_rng(seed)
+    dur = 0.8
+    x = np.zeros_like(t_axis(dur))
+    at = 0.02
+    for k in range(rng.integers(2, 4)):
+        n = int(rng.uniform(0.11, 0.18) * RATE)
+        u = np.linspace(0, 1, n)
+        saw = np.mod(np.cumsum(np.interp(u, [0, 0.4, 1], [70, 105, 62]) * rng.uniform(0.95, 1.1)) / RATE, 1) * 2 - 1
+        v = band(saw + rng.normal(0, 0.5, n), 140, 1500)
+        place(x, v * np.interp(u, [0, 0.12, 0.6, 1], [0, 1, 0.6, 0]), at)
+        at += n / RATE + rng.uniform(0.05, 0.12)
+    return finish(x, 0.32)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -822,6 +890,11 @@ SETS = {
     "griffin_cry": (griffin_cry, 3),
     "wing_beat": (wing_beat, 3),
     "high_wind": (high_wind, 1),
+    "hen_cluck": (hen_cluck, 4),
+    "cow_moo": (cow_moo, 3),
+    "sheep_baa": (sheep_baa, 3),
+    "goat_bleat": (goat_bleat, 3),
+    "pig_grunt": (pig_grunt, 3),
 }
 
 

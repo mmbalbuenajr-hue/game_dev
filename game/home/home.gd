@@ -414,10 +414,14 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 				if not beside.is_empty():
 					(beside["node"] as Node2D).queue_redraw()
 		Furnishing.Layer.THING:
-			node.position = Vector2(rect.get_center().x, rect.end.y - 1.5 if data.solid else rect.position.y)
+			node.position = Vector2(rect.get_center().x, rect.end.y - 1.5 if data.solid or data.use == &"pen_gate" else rect.position.y)
 			node.draw.connect(func() -> void: _draw_thing(node, p, rect))
 			_entities.add_child(node)
-			if data.solid:
+			if data.use in FENCES:
+				_redraw_fences(origin)
+			if data.use == &"fence":
+				p["body"] = _make_body(rect.grow_individual(0, -5, 0, 0))
+			elif data.solid:
 				var pic := pic_rect(data, p["turn"])
 				var w := minf(pic.size.x, rect.size.x) - 4.0
 				var d := rect.size.y - 6.0
@@ -578,7 +582,87 @@ func _erase(key: Vector3i) -> void:
 		_redraw_floor(Vector2i(key.x, key.y))
 	elif key.z == Furnishing.Layer.WALL:
 		_dirty = true
+	elif (p["data"] as Furnishing).use in FENCES:
+		_redraw_fences(Vector2i(key.x, key.y))
 	changed.emit()
+
+
+const FENCES: Array[StringName] = [&"fence", &"pen_gate"]
+
+
+func _fence_at(t: Vector2i) -> bool:
+	var p := piece_at(t, Furnishing.Layer.THING)
+	return not p.is_empty() and (p["data"] as Furnishing).use in FENCES
+
+
+func _redraw_fences(at: Vector2i) -> void:
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if _fence_at(at + d):
+			(piece_at(at + d, Furnishing.Layer.THING)["node"] as Node2D).queue_redraw()
+
+
+## A post and the rails to its neighbours; the gate (`open`: swung aside) hangs between the two beside it.
+func _draw_fence(ci: Node2D, p: Dictionary, t: Vector2i) -> void:
+	var foot := 1.0
+	var dark := Color("1a100a")
+	var wood := Color("6b472d")
+	var lit := Color("8a6342")
+	var shade := Color("452c1b")
+	var west := _fence_at(t + Vector2i.LEFT)
+	var east := _fence_at(t + Vector2i.RIGHT)
+	var north := _fence_at(t + Vector2i.UP)
+	var south := _fence_at(t + Vector2i.DOWN)
+	var rail := func(x: float, w: float) -> void:
+		for y: float in [-11.0, -6.0]:
+			ci.draw_rect(Rect2(x, foot + y - 1, w, 4), dark)
+			ci.draw_rect(Rect2(x, foot + y, w, 1), lit)
+			ci.draw_rect(Rect2(x, foot + y + 1, w, 1), shade)
+	var post := func(x: float) -> void:
+		ci.draw_rect(Rect2(x - 2, foot - 14, 5, 15), dark)
+		ci.draw_rect(Rect2(x - 1, foot - 13, 3, 13), wood)
+		ci.draw_rect(Rect2(x - 1, foot - 13, 1, 13), lit)
+		ci.draw_rect(Rect2(x - 1, foot - 13, 3, 1), Color("a87a4c"))
+	ci.draw_rect(Rect2(-8 if west else -3, foot - 1, (8 if west else 3) + (8 if east else 3), 2), Color(0, 0, 0, 0.18))
+	if (p["data"] as Furnishing).use == &"pen_gate":
+		var open := bool(p["open"])
+		if north and south and not (west and east):
+			if open:
+				rail.call(0.0, 13.0)
+			else:
+				_rail_north(ci, foot)
+				ci.draw_rect(Rect2(-1, foot - 22, 3, 1), Color("8a8478"))
+			return
+		if open: # the leaf stands inward, seen from its edge
+			ci.draw_rect(Rect2(-9, foot - 24, 4, 21), dark)
+			ci.draw_rect(Rect2(-8, foot - 23, 2, 19), wood)
+			ci.draw_rect(Rect2(-8, foot - 23, 1, 19), lit)
+		else:
+			rail.call(-8.0, 16.0)
+			for k in 12:
+				ci.draw_rect(Rect2(-6 + k, foot - 5 - k / 2, 1, 2), wood)
+			ci.draw_rect(Rect2(5, foot - 12, 2, 9), wood)
+			ci.draw_rect(Rect2(2, foot - 8, 4, 2), Color("8a8478"))
+		for x: float in [-9.0, 8.0]:
+			ci.draw_rect(Rect2(x - 2, foot - 18, 5, 19), dark)
+			ci.draw_rect(Rect2(x - 1, foot - 17, 3, 17), wood)
+			ci.draw_rect(Rect2(x - 1, foot - 17, 1, 17), lit)
+			ci.draw_rect(Rect2(x - 1, foot - 17, 3, 2), Color("a87a4c"))
+		return
+	if north:
+		_rail_north(ci, foot)
+	if west:
+		rail.call(-8.0, 8.0)
+	if east:
+		rail.call(0.0, 8.0)
+	post.call(0.0)
+
+
+## The rails of a fence that runs away from us: two lines up to the next post.
+static func _rail_north(ci: Node2D, foot: float) -> void:
+	ci.draw_rect(Rect2(-2, foot - 26, 4, 22), Color("1a100a"))
+	ci.draw_rect(Rect2(-1, foot - 26, 2, 21), Color("452c1b"))
+	ci.draw_rect(Rect2(-1, foot - 26, 2, 15), Color("8a6342"))
+	ci.draw_rect(Rect2(1, foot - 26, 1, 15), Color("6b472d"))
 
 
 func clear() -> void:
@@ -721,7 +805,7 @@ func handle_item_use(_slot: int, _at_point: Vector2) -> StringName:
 
 ## Does F do something at that piece?
 static func _is_useful(p: Dictionary) -> bool:
-	return p["store"] != null or (p["data"] as Furnishing).use != &"" or p["lamp"] != null
+	return p["store"] != null or not (p["data"] as Furnishing).use in [&"", &"fence", &"pen_gate"] or p["lamp"] != null
 
 
 func _use_near(at: Vector2) -> Vector3i:
@@ -767,6 +851,8 @@ func use(key: Vector3i) -> bool:
 	match (p["data"] as Furnishing).use:
 		&"sleep", &"sit":
 			return _player().rest.take(key)
+		&"animals", &"feed", &"water": # a house or trough of the farm animals
+			return (get_tree().get_first_node_in_group(&"livestock") as Livestock).use_piece(key)
 		&"prepare":
 			_kitchen.open_kitchen(p["node"], null, true)
 			return true
@@ -1038,6 +1124,9 @@ func _draw_flat(ci: Node2D, p: Dictionary, room: Vector2) -> void:
 
 func _draw_thing(ci: Node2D, p: Dictionary, rect: Rect2) -> void:
 	var data: Furnishing = p["data"]
+	if data.use in FENCES:
+		_draw_fence(ci, p, Vector2i(p["key"].x, p["key"].y))
+		return
 	var name_ := data.open_pic if bool(p["open"]) and data.open_pic != "" else pic_name(data, p["turn"])
 	var r: Rect2 = _map[name_]
 	var foot := rect.end.y - ci.position.y

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/cattle_barn.tres" id="1_m7ucx"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_cattle_barn.png" id="2_dq6s3"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_dpb4m"]
+
+[resource]
+script = ExtResource("3_dpb4m")
+id = &"home_cattle_barn"
+display_name = "Cattle Barn"
+description = "Room for four head of cattle, hay above."
+icon = ExtResource("2_dq6s3")
+max_stack = 999
+furnishing = ExtResource("1_m7ucx")

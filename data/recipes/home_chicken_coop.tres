@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_hpnkb"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_sc36e"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_26m6p"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="4_7ujd1"]
+[ext_resource type="Resource" path="res://data/items/home_chicken_coop.tres" id="5_y6cm2"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_o5aw5"]
+
+[resource]
+script = ExtResource("6_o5aw5")
+id = &"home_chicken_coop"
+result = ExtResource("5_y6cm2")
+ingredients = Array[ExtResource("1_hpnkb")]([ExtResource("2_sc36e"), ExtResource("3_26m6p"), ExtResource("4_7ujd1")])
+amounts = PackedInt32Array(6, 6, 6)
+category = "Farmyard"

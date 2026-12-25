@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 11
+const PROTOCOL := 12
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -807,6 +807,8 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 			(tree.get_first_node_in_group(&"fort") as Fort).remote(kind, args)
 		&"home_put", &"home_gone", &"home_open", &"home_store", &"home_fuel": # Home.remote
 			(tree.get_first_node_in_group(&"home") as Home).remote(kind, args)
+		&"herd": # [its house, how the herd stands now]
+			(tree.get_first_node_in_group(&"livestock") as Livestock).remote(args[0], args[1])
 		&"grave": # [place, name, day]
 			(tree.get_first_node_in_group(&"gravestones") as Gravestones).raise(args[0], clean_name(String(args[1])), int(args[2]))
 		&"slept": # host -> all: everyone is in bed, the night passes

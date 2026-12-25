@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/chicken_coop.tres" id="1_rkctu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_chicken_coop.png" id="2_s6yyb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_sndcf"]
+
+[resource]
+script = ExtResource("3_sndcf")
+id = &"home_chicken_coop"
+display_name = "Chicken Coop"
+description = "Room for ten hens. On legs, for the fox's sake."
+icon = ExtResource("2_s6yyb")
+max_stack = 999
+furnishing = ExtResource("1_rkctu")

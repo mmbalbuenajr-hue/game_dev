@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/pigsty.tres" id="1_cijnv"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_pigsty.png" id="2_rdqq7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_o30u0"]
+
+[resource]
+script = ExtResource("3_o30u0")
+id = &"home_pigsty"
+display_name = "Pigsty"
+description = "Stone, because they lean on things. Room for five."
+icon = ExtResource("2_rdqq7")
+max_stack = 999
+furnishing = ExtResource("1_cijnv")

@@ -1,0 +1,12 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pig_grunt_1.wav" id="1_k78lf"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pig_grunt_2.wav" id="2_4bvti"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pig_grunt_3.wav" id="3_ef3lb"]
+
+[resource]
+random_pitch = 1.06
+streams_count = 3
+stream_0/stream = ExtResource("1_k78lf")
+stream_1/stream = ExtResource("2_4bvti")
+stream_2/stream = ExtResource("3_ef3lb")

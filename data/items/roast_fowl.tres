@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/roast_fowl.png" id="1_ibo6p"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_env5j"]
+
+[resource]
+script = ExtResource("2_env5j")
+id = &"roast_fowl"
+display_name = "Roast Fowl"
+description = "Crisp outside. There is never enough of it."
+icon = ExtResource("1_ibo6p")
+kind = 4
+max_stack = 20
+eat_health = 85.0
+eat_stamina = 45.0
+meal = {
+&"offense": 3
+}
+meal_seconds = 600.0

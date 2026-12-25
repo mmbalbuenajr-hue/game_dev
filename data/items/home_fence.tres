@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/fence.tres" id="1_mwdvg"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_fence.png" id="2_n8x3e"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_qhj5k"]
+
+[resource]
+script = ExtResource("3_qhj5k")
+id = &"home_fence"
+display_name = "Wattle Fence"
+description = "Rails from post to post. Keeps beasts in and joins by itself."
+icon = ExtResource("2_n8x3e")
+max_stack = 999
+furnishing = ExtResource("1_mwdvg")

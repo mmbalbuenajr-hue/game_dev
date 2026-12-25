@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/padded_gambeson.png" id="1_y3xrn"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/gambeson_frames.tres" id="2_cpe4s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_htoki"]
+
+[resource]
+script = ExtResource("3_htoki")
+id = &"padded_gambeson"
+display_name = "Padded Gambeson"
+description = "Wool quilted between linen. Stops a cudgel, and the cold can't slow you."
+icon = ExtResource("1_y3xrn")
+kind = 3
+slot = 2
+defense = 3
+warm = true
+layer_frames = ExtResource("2_cpe4s")

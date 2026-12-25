@@ -147,6 +147,7 @@ func _host() -> void:
 	var home := get_first_node_in_group(&"home") as Home
 	var crate := Vector3i(155, 125, Furnishing.Layer.THING)
 	_check(await _until(func() -> bool: return home.pieces.has(crate) and (home.pieces[crate]["store"] as Inventory).slots[0].count == 3, 8.0), "her chest stands here with her three stones in it")
+	_check(await _until(func() -> bool: return float((get_first_node_in_group(&"livestock") as Livestock).herd_of(&"pig", true).beasts[0]["age"]) >= 777.0, 12.0), "and what she did at the pigsty is so here too")
 	var torch := home.pieces[Vector3i(152, 103, Furnishing.Layer.HUNG)]["lamp"] as Lamp
 	var kitchen := home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp
 	_check(await _until(func() -> bool: return kitchen.cooker.jobs.has(&"pot"), 4.0), "her soup cooks in his kitchen")
@@ -318,6 +319,10 @@ func _guest() -> void:
 			house._panel.move(p.inventory, i, house._panel.store, 3)
 			break
 	house._panel.close()
+	var pigs := (get_first_node_in_group(&"livestock") as Livestock).herd_of(&"pig", true)
+	_check(pigs != null and pigs.beasts.size() >= 3, "the town's pigs are hers to see")
+	pigs.beasts[0]["age"] = 777.0 # (a mark he can know her word by)
+	(get_first_node_in_group(&"livestock") as Livestock).touched(pigs)
 	var torch := house.pieces[Vector3i(152, 103, Furnishing.Layer.HUNG)]["lamp"] as Lamp
 	_check(torch.fuel.size() == 2 and torch.take_fuel(1) != null, "she takes a piece of charcoal out of the wall torch")
 	p.global_position = Vector2(153 * 16 + 8, 96 * 16 + 8)
@@ -330,7 +335,7 @@ func _guest() -> void:
 	p.inventory.remove(37, 999)
 	p.inventory.add(Settlement.item(&"coin"), 200)
 	var purse := shop.gold
-	_check(town.men().size() == 10 and town.sell_to(p, shop, &"great_tome", 1) == 1 and shop.gold == purse + Settlement.price(&"great_tome"), "she buys a tome from the merchant")
+	_check(town.men().size() == 11 and town.sell_to(p, shop, &"great_tome", 1) == 1 and shop.gold == purse + Settlement.price(&"great_tome"), "she buys a tome from the merchant")
 	p.rest.get_up()
 	p.global_position = Vector2(58 * 32 + 16, 25 * 32 + 18)
 	p.enter_boards(Fort.HEIGHT)

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/live_calf.png" id="1_tfl78"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_i8f5k"]
+
+[resource]
+script = ExtResource("2_i8f5k")
+id = &"live_calf"
+display_name = "Live Calf"
+description = "Follows anyone with a bucket. Put it in a cattle barn."
+icon = ExtResource("1_tfl78")
+max_stack = 10

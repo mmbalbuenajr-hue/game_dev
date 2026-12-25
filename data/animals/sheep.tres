@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/live_lamb.tres" id="1_hxuwq"]
+[ext_resource type="Script" path="res://game/animals/animal_data.gd" id="2_8pyja"]
+
+[resource]
+script = ExtResource("2_8pyja")
+id = &"sheep"
+display_name = "Sheep"
+young_name = "Lamb"
+looks = PackedStringArray("woolly")
+house = &"sheep_fold"
+room = 6
+live = ExtResource("1_hxuwq")
+eats = {
+&"hay": 1.0
+}
+appetite = 0.8
+gives = Array[Dictionary]([{
+"count": 1,
+"days": 2.5,
+"item": &"milk",
+"seasons": [&"spring", &"summer"]
+}])
+butcher = {
+&"mutton": 3,
+&"raw_hide": 1,
+&"wool": 2
+}
+fleece = 9.0
+breed_days = 11.0
+grow_days = 7.0
+speed = 13.0
+call_sound = &"sheep_baa"
+height = 18.0

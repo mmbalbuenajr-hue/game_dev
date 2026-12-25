@@ -2096,6 +2096,253 @@
     ]
    ],
    "place": "tavern"
+  },
+  {
+   "who": [
+    "hodge",
+    "bart"
+   ],
+   "lines": [
+    [
+     0,
+     "FIVE EGGS, ONE CRACKED."
+    ],
+    [
+     1,
+     "WHO CRACKED IT?"
+    ],
+    [
+     0,
+     "THE HEN. ON PURPOSE.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "bart",
+    "hodge"
+   ],
+   "lines": [
+    [
+     0,
+     "IS THIS TODAY'S MILK?"
+    ],
+    [
+     1,
+     "IT IS THE COW'S MILK."
+    ],
+    [
+     0,
+     "THAT WAS NOT MY QUESTION.",
+     "dots"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "osric",
+    "hodge"
+   ],
+   "lines": [
+    [
+     0,
+     "THY GOAT IS IN MY LEEKS."
+    ],
+    [
+     1,
+     "SHE SAYS THEY ARE GOOD LEEKS."
+    ],
+    [
+     0,
+     "THEY WERE.",
+     "anger"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hodge",
+    "osric"
+   ],
+   "lines": [
+    [
+     0,
+     "ANY TURNIPS TO SPARE?"
+    ],
+    [
+     1,
+     "FOR THE POT?"
+    ],
+    [
+     0,
+     "FOR THE PIG."
+    ],
+    [
+     1,
+     "THEN HE DINES AS I DO.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hodge",
+    "tam"
+   ],
+   "lines": [
+    [
+     0,
+     "I'VE TALLOW FOR THY CANDLES."
+    ],
+    [
+     1,
+     "IT SMELLS OF PIG."
+    ],
+    [
+     0,
+     "SO DO I. NOBODY SNUFFS ME.",
+     "laugh"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hodge",
+    "rowan"
+   ],
+   "lines": [
+    [
+     0,
+     "A WOLF BY THE FOLD LAST NIGHT."
+    ],
+    [
+     1,
+     "HOW KNOW YOU?"
+    ],
+    [
+     0,
+     "THE SHEEP STOOD VERY CLOSE.",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hodge",
+    "jocelin"
+   ],
+   "lines": [
+    [
+     0,
+     "FINE WOOL, THIS."
+    ],
+    [
+     1,
+     "THERE IS HALF A HEDGE IN IT."
+    ],
+    [
+     0,
+     "I CHARGE NOTHING FOR THE HEDGE.",
+     "coin"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hodge",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "THE CALF CAME AT MATINS."
+    ],
+    [
+     1,
+     "IS IT WELL?"
+    ],
+    [
+     0,
+     "IT STOOD UP BEFORE I DID.",
+     "laugh"
+    ]
+   ],
+   "season": "spring"
+  },
+  {
+   "who": [
+    "any",
+    "hodge"
+   ],
+   "lines": [
+    [
+     0,
+     "SHEARING TODAY, {1}?"
+    ],
+    [
+     1,
+     "TWO DONE. ONE WAS THE DOG."
+    ],
+    [
+     0,
+     "WE'VE NO DOG."
+    ],
+    [
+     1,
+     "THEN I OWE SOMEONE A COAT.",
+     "sweat"
+    ]
+   ],
+   "season": "summer"
+  },
+  {
+   "who": [
+    "hodge",
+    "any"
+   ],
+   "lines": [
+    [
+     0,
+     "MARTINMAS NEARS. THE PIG KNOWS."
+    ],
+    [
+     1,
+     "HOW SO?"
+    ],
+    [
+     0,
+     "HE HAS STOPPED EATING. CLEVER.",
+     "dots"
+    ]
+   ],
+   "season": "autumn"
+  },
+  {
+   "who": [
+    "any",
+    "hodge"
+   ],
+   "lines": [
+    [
+     0,
+     "COLD, {1}?"
+    ],
+    [
+     1,
+     "I SLEPT BETWEEN TWO COWS."
+    ],
+    [
+     0,
+     "AND?"
+    ],
+    [
+     1,
+     "THEY SAY I SNORE.",
+     "laugh"
+    ]
+   ],
+   "season": "winter"
   }
  ],
  "solo": {
@@ -2148,6 +2395,11 @@
    "'WARE BELOW! ...FORGIVE ME. HABIT.",
    "ONE MORE STROKE. THEN ONE MORE.",
    "MY SIRE'S AXE. THREE NEW HANDLES."
+  ],
+  "hodge": [
+   "COOSH, LASS, COOSH",
+   "ONE, TWO... STAND STILL, WILL YE",
+   "WHO ATE MY HOOD? ...GOAT."
   ]
  },
  "answer": [

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/tallow_candle.png" id="1_1c5hg"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ccauh"]
+
+[resource]
+script = ExtResource("2_ccauh")
+id = &"tallow_candle"
+display_name = "Tallow Candle"
+description = "A small light that smells of supper. Burns down in hand."
+icon = ExtResource("1_1c5hg")
+kind = 1
+max_stack = 20
+held_texture = ExtResource("1_1c5hg")
+grip = Vector2(8, 13)
+held_upright = true
+light_radius = 58.0
+light_point = Vector2(8, 2)
+light_seconds = 420.0

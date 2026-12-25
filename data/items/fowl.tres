@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/fowl.png" id="1_ckr43"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_vm055"]
+
+[resource]
+script = ExtResource("2_vm055")
+id = &"fowl"
+display_name = "Fowl"
+description = "Plucked. It wants the spit."
+icon = ExtResource("1_ckr43")
+kind = 4
+max_stack = 20
+food_group = &"meat"

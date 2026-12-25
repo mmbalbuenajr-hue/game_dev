@@ -1,6 +1,6 @@
 extends Node2D
 ## Entry scene: the map, the HUD and the music. Adds the book of monsters, buried treasure,
-## gravestones, the dark of night, the fort, the houses, the stable, the town's people and the save system.
+## gravestones, the dark of night, the fort, the houses, the stable, the farm animals, the town's people and the save system.
 
 
 func _ready() -> void:
@@ -24,6 +24,7 @@ func _ready() -> void:
 	if SeasonButtons.SHOWN:
 		get_node(^"HUD").add_child(SeasonButtons.new())
 	add_child(Home.new())
+	add_child(Livestock.new())
 	get_node(^"HUD").add_child(MealBadge.new())
 	get_node(^"HUD").add_child(BossBar.new())
 	var field := TownField.new()

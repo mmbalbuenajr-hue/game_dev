@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_l2vwr"]
+[ext_resource type="Resource" path="res://data/items/milk.tres" id="2_qhn0c"]
+[ext_resource type="Resource" path="res://data/items/cheese.tres" id="3_p7vkm"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_wu2nm"]
+
+[resource]
+script = ExtResource("4_wu2nm")
+id = &"food_cheese"
+result = ExtResource("3_p7vkm")
+ingredients = Array[ExtResource("1_l2vwr")]([ExtResource("2_qhn0c")])
+amounts = PackedInt32Array(2)
+station = &"kitchen"
+category = "3b"

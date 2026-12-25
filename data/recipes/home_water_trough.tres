@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ytq1g"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_ndmp8"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_iq5xh"]
+[ext_resource type="Resource" path="res://data/items/home_water_trough.tres" id="4_7vw3c"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_d3hio"]
+
+[resource]
+script = ExtResource("5_d3hio")
+id = &"home_water_trough"
+result = ExtResource("4_7vw3c")
+ingredients = Array[ExtResource("1_ytq1g")]([ExtResource("2_ndmp8"), ExtResource("3_iq5xh")])
+amounts = PackedInt32Array(3, 1)
+category = "Farmyard"

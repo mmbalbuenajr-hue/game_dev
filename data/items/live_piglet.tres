@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/live_piglet.png" id="1_uqlrp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_3s8os"]
+
+[resource]
+script = ExtResource("2_3s8os")
+id = &"live_piglet"
+display_name = "Live Piglet"
+description = "It is already looking for a way out. Put it in a pigsty."
+icon = ExtResource("1_uqlrp")
+max_stack = 10

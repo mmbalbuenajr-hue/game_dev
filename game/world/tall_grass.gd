@@ -17,6 +17,7 @@ extends Node2D
 const SHADER := preload("res://game/world/tall_grass.gdshader")
 const ART := "res://assets/art/environment/tall_grass/"
 const PICKUP := preload("res://game/items/item_pickup.gd")
+const HAY_PATH := "res://data/items/hay.tres"
 const FIBER_PATH := "res://data/items/plant_fiber.tres"
 const RUSTLE_PATH := "res://assets/audio/sfx/grass_rustle.tres"
 const CLUMPS := 9
@@ -49,6 +50,7 @@ const TRAIL_STEP := 9.0
 @export var straighten_seconds: float = 2.5
 ## Chance a cut clump drops Plant Fiber.
 @export var fiber_chance: float = 0.2
+@export var hay_chance: float = 0.45 ## the sickle's: a bundle for the beasts
 ## Chance of a seed of the season's crops instead (SeasonData.wild_seeds).
 @export var seed_chance: float = 0.05
 ## No grass within these radii (tiles) of these cells: the camp and the smoke test's open ground.
@@ -302,10 +304,14 @@ func _bind_player() -> void:
 		player.connect(&"swept", _on_swept)
 
 
+var _hay: bool = false ## this swing is the sickle's
+
+
 ## A swing went through here: the sickle and slashing weapon attacks cut grass.
 func _on_swept(item: ItemData, origin: Vector2, aim: Vector2, reach: float, arc_degrees: float, kind: StringName) -> void:
 	if item == null:
 		return
+	_hay = item.tool == &"sickle"
 	if item.tool == &"sickle" or (item.kind == ItemData.Kind.WEAPON and kind == &"slash"):
 		cut_arc(origin, aim, reach, arc_degrees)
 
@@ -319,6 +325,8 @@ func _cut_cell(cell: Vector2i, from: Vector2, loot: bool = true) -> void:
 	var found: ItemData = null
 	if loot and now and not now.wild_seeds.is_empty() and _rng.randf() < seed_chance:
 		found = now.wild_seeds[_rng.randi() % now.wild_seeds.size()]
+	elif loot and _hay and _rng.randf() < hay_chance:
+		found = load(HAY_PATH)
 	elif loot and _rng.randf() < fiber_chance and ResourceLoader.exists(FIBER_PATH):
 		found = load(FIBER_PATH)
 	if found:

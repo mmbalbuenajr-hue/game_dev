@@ -1,0 +1,1 @@
+{"clips":{"stand":[0,2],"walk":[2,6],"eat":[8,4],"lie":[12,2]},"kinds":{"chicken":{"cell":32,"foot":[16,24],"looks":["buff","white","black"]},"cow":{"cell":64,"foot":[32,48],"looks":["red","pied"]},"sheep":{"cell":48,"foot":[24,36],"looks":["woolly","shorn"]},"pig":{"cell":48,"foot":[24,36],"looks":["pink","spotted"]},"goat":{"cell":48,"foot":[24,36],"looks":["brown","dun"]}}}

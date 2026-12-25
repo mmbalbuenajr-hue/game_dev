@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/animal_fat.png" id="1_lkfg3"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_5ec07"]
+
+[resource]
+script = ExtResource("2_5ec07")
+id = &"animal_fat"
+display_name = "Animal Fat"
+description = "For candles, soap and squeaking doors."
+icon = ExtResource("1_lkfg3")
+max_stack = 99

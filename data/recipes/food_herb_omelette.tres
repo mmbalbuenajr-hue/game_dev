@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_rdowf"]
+[ext_resource type="Resource" path="res://data/items/egg.tres" id="2_8amoe"]
+[ext_resource type="Resource" path="res://data/items/butter.tres" id="3_81h1s"]
+[ext_resource type="Resource" path="res://data/items/any_herb.tres" id="4_5d1kq"]
+[ext_resource type="Resource" path="res://data/items/herb_omelette.tres" id="5_tfwc0"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_tgk14"]
+
+[resource]
+script = ExtResource("6_tgk14")
+id = &"food_herb_omelette"
+result = ExtResource("5_tfwc0")
+ingredients = Array[ExtResource("1_rdowf")]([ExtResource("2_8amoe"), ExtResource("3_81h1s"), ExtResource("4_5d1kq")])
+amounts = PackedInt32Array(2, 1, 1)
+cook_seconds = 20.0
+station = &"pot"
+category = "1g"

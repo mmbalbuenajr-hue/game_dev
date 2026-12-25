@@ -1291,7 +1291,7 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
-	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 10 and craft_panel._tab_recipes().size() == 4,
+	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 11 and craft_panel._tab_recipes().size() == 4,
 		"the armour recipes are switched off for now: only the fort and the house (%s)" % str(craft_panel.categories()))
 	for id: String in ["cabbage_seeds", "turnip_seeds", "frostbloom"]: # room in the bag
 		var extra := load("res://data/items/%s.tres" % id) as ItemData
@@ -1357,6 +1357,7 @@ func _run() -> void:
 	await _fort_checks()
 	await _home_checks()
 	await _zoom_checks()
+	await _animal_checks()
 	await _mount_checks()
 	await _wilds_checks()
 	await _house_life_checks()
@@ -1374,6 +1375,118 @@ func _run() -> void:
 
 ## Hit areas that fit the drawn monsters, attacks that can't freeze, room between him and them, bites
 ## that only land in front, and clean deaths.
+## The farm animals: the town's herds in their pens, the herdsman's care, and a coop of the player's own.
+func _animal_checks() -> void:
+	print("== animals")
+	var farm := get_first_node_in_group(&"livestock") as Livestock
+	var town := get_first_node_in_group(&"settlement") as Settlement
+	var home := get_first_node_in_group(&"home") as Home
+	HomeStarter.raise_town(home)
+	farm.sync()
+	_check(farm.kinds.size() == 5 and farm.kinds.values().all(func(d: AnimalData) -> bool: return farm.herd_of(d.id, true) != null and farm.herd_of(d.id, true).fenced and farm.herd_of(d.id, true).ground.size() > 20), "five herds of the town's, each in its fenced pen")
+	var whole := true
+	for d: AnimalData in farm.kinds.values():
+		var ids: Array = d.eats.keys() + d.butcher.keys() + [d.live.id] + d.gives.map(func(g: Dictionary) -> StringName: return g["item"])
+		for id: StringName in ids:
+			whole = whole and Settlement.item(id) != null and Settlement.item(id).icon != null and Settlement._prices.has(String(id))
+		for look in d.looks:
+			whole = whole and ResourceLoader.exists("res://assets/art/animals/%s_%s.png" % [d.id, look])
+	_check(whole, "all they eat and give is there, with a picture and a price")
+	var hodge := town.man(&"hodge") as Herdsman
+	var h := farm.herd_of(&"chicken", true)
+	h.beasts = []
+	for i in 4:
+		h.beasts.append(farm._beast(h.data, 20.0, i))
+	h.feed = h.feed_max()
+	h.water = 3.0
+	h.ready = {}
+	h.part = {}
+	h.breed = 0.0
+	for i in 3:
+		farm.day_of(h)
+	_check(int(h.ready.get(&"egg", 0)) >= 6 and h.feed < h.feed_max() and h.breed > 0.0, "fed hens lay (%s)" % h.ready)
+	farm.day_of(h)
+	farm.day_of(h)
+	_check(h.beasts.size() == 5 and not h.is_grown(h.beasts[4]), "and there is a chick")
+	h.feed = 0.0
+	h.water = 0.0
+	h.ready = {}
+	for i in 8:
+		farm.day_of(h)
+	var eggs := int(h.ready.get(&"egg", 0))
+	farm.day_of(h)
+	_check(h.beasts.size() == 5 and int(h.ready.get(&"egg", 0)) == eggs, "hungry ones give nothing, but none starves")
+	h.ready = {&"egg": 5}
+	var had: int = hodge.person.has(&"egg")
+	town.store(&"barley", 20)
+	farm.tend(h, hodge.person, town)
+	_check(hodge.person.has(&"egg") == had + 5 and h.feed > 1.0 and h.water >= 2.5 and h.ready.is_empty(), "the herdsman feeds them and fetches the eggs")
+	var flock := farm.herd_of(&"sheep", true)
+	flock.beasts = [farm._beast(flock.data, 30.0), farm._beast(flock.data, 30.0)]
+	flock.ready = {}
+	_check(farm.shear(flock) == 6 and not farm.wool_waits(flock) and int(flock.ready.get(&"wool", 0)) == 6, "sheep are shorn once their wool is long")
+	flock.beasts[0]["happy"] = 1.0
+	for i in 12:
+		flock.feed = 20.0
+		flock.water = 3.0
+		farm.day_of(flock)
+	_check(farm.wool_waits(flock), "and it grows again")
+	# his own
+	var at := Vector2i(212, 118)
+	(get_first_node_in_group(&"fort") as Fort).clear_ground(Rect2(at * 16, Vector2(9, 8) * 16.0))
+	for y in 8:
+		for x in 9:
+			if x in [0, 8] or y in [0, 7]:
+				home.put(&"pen_gate" if Vector2i(x, y) == Vector2i(4, 7) else &"fence", at + Vector2i(x, y))
+	home.put(&"chicken_coop", at + Vector2i(1, 1))
+	home.put(&"water_trough", at + Vector2i(5, 4))
+	home.put(&"feed_trough", at + Vector2i(1, 5))
+	await _frames(3)
+	farm.sync()
+	var mine: Livestock.Herd = farm.herds.get(Vector3i(at.x + 1, at.y + 1, Furnishing.Layer.THING))
+	_check(mine != null and not mine.town and mine.fenced and mine.beasts.is_empty() and mine.area.size() == 42, "a coop and a fence make a pen of his own")
+	var live := Settlement.item(&"live_hen")
+	var inv := player.inventory
+	var kept := inv.save_state()
+	inv.add(live, 2)
+	inv.add(Settlement.item(&"barley"), 5)
+	player.global_position = Vector2(at * 16) + Vector2(72, 104)
+	player.reset_physics_interpolation()
+	await _frames(20)
+	_check(home.use(mine.key) and farm._panel.visible, "F at the coop opens it")
+	farm._panel._clicked(farm._panel.beast_rect(0).get_center(), false)
+	farm._panel._clicked(farm._panel.beast_rect(1).get_center(), false)
+	farm._panel._clicked(farm._panel.low_rect(0).get_center(), false)
+	_check(mine.beasts.size() == 2 and inv.count_of(live) == 0 and mine.feed > 0.9, "two hens move in and are fed")
+	await _frames(20)
+	_check(mine.shown.size() == 2 and mine.shown.all(func(a: FarmAnimal) -> bool: return mine.area.has(Home.tile_at(a.position))), "and walk about in the pen")
+	mine.water = 1.0
+	farm.day_of(mine)
+	mine.ready[&"egg"] = 2
+	farm._panel._clicked(farm._panel.low_rect(2 + mine.ready.keys().find(&"egg")).get_center(), false)
+	_check(inv.count_of(Settlement.item(&"egg")) >= 2, "he takes the eggs")
+	farm._panel._clicked(farm._panel.beast_rect(0).get_center(), true)
+	_check(mine.beasts.size() == 1 and inv.count_of(Settlement.item(&"fowl")) == 1, "one goes to the pot")
+	farm._panel._clicked(farm._panel.beast_rect(3).get_center(), true)
+	farm._panel.close()
+	farm.touched(mine)
+	_check(bool(home.pieces[Vector3i(at.x + 1, at.y + 5, Furnishing.Layer.THING)]["open"]) == (mine.feed > 0.05), "the trough shows what is in it")
+	var saved := farm.save_state()
+	mine.beasts.clear()
+	farm.load_state(saved)
+	mine = farm.herds.get(Vector3i(at.x + 1, at.y + 1, Furnishing.Layer.THING))
+	_check(mine != null and mine.beasts.size() == 1 and farm.herds.size() == 6 and farm.herd_of(&"chicken", true).beasts.size() == 5, "the herds are saved")
+	home.take_away(mine.key)
+	farm.sync()
+	_check(farm.herds.size() == 5, "without its house a herd is no more")
+	var coat := Settlement.item(&"padded_gambeson")
+	var was := player.equipment.equip(coat)
+	_check(player.equipment.is_warm(), "a padded gambeson keeps the cold out")
+	player.equipment.equip(was)
+	inv.load_state(kept)
+	home.clear()
+
+
 ## Cooking: the kitchen's pot, oven and spit, good meals, and the pot over the bonfire.
 func _cooking_checks(home: Home, kitchen: KitchenPanel) -> void:
 	var item := func(id: String) -> ItemData: return load("res://data/items/%s.tres" % id) as ItemData
@@ -1383,8 +1496,8 @@ func _cooking_checks(home: Home, kitchen: KitchenPanel) -> void:
 	for need: Array in [["boar_meat", 2], ["wild_garlic", 1], ["barley", 4], ["mushrooms", 3]]:
 		inv.add(item.call(need[0]), need[1])
 	home.use(key)
-	_check(kitchen.cooker.dishes(&"pot").size() == 8 and kitchen.cooker.dishes(&"oven").size() == 4 and kitchen.cooker.dishes(&"spit").size() == 2,
-		"fourteen dishes to cook here")
+	_check(kitchen.cooker.dishes(&"pot").size() == 10 and kitchen.cooker.dishes(&"oven").size() == 5 and kitchen.cooker.dishes(&"spit").size() == 3,
+		"eighteen dishes to cook here")
 	kitchen._clicked(kitchen.tab_rect(3).get_center(), false)
 	_check(kitchen.kind() == &"spit" and kitchen.recipes[kitchen.chosen].id == &"food_roast_boar" and kitchen.prepare()
 		and inv.count_of(item.call("boar_meat")) == 0 and lamp.cooker.jobs.has(&"spit"), "a boar roast goes on the spit")
@@ -1424,8 +1537,8 @@ func _cooking_checks(home: Home, kitchen: KitchenPanel) -> void:
 	fire.open_panel()
 	_check(fuel_panel.visible and not kitchen.visible, "without a pot the bonfire only opens its fuel")
 	fuel_panel._clicked(fuel_panel.pot_rect().get_center(), false)
-	_check(fire.pot and inv.count_of(item.call("cooking_pot")) == 0 and kitchen.visible and kitchen.recipes.size() == 6 and kitchen.tabs == [&"pot"],
-		"the pot hangs over the bonfire: the six basic dishes")
+	_check(fire.pot and inv.count_of(item.call("cooking_pot")) == 0 and kitchen.visible and kitchen.recipes.size() == 7 and kitchen.tabs == [&"pot"],
+		"the pot hangs over the bonfire: the basic dishes")
 	inv.add(item.call("mushrooms"), 3)
 	kitchen.show_tab(0)
 	_check(kitchen.prepare() and not fire.take_pot(inv), "a broth cooks; the pot stays while something is in it")
@@ -4014,7 +4127,7 @@ func _house_life_checks() -> void:
 		inv.add(load("res://data/items/%s.tres" % need[0]) as ItemData, need[1])
 	player.global_position = Vector2(148 * 16, 97 * 16)
 	var kitchen := get_first_node_in_group(&"kitchen_panel") as KitchenPanel
-	_check(home.use(Vector3i(146, 92, thing)) and kitchen.visible and kitchen.recipes.size() == 9 and kitchen.tabs.size() == 4,
+	_check(home.use(Vector3i(146, 92, thing)) and kitchen.visible and kitchen.recipes.size() == 11 and kitchen.tabs.size() == 4,
 		"the kitchen: a table, a pot, an oven and a spit in one")
 	for dish: StringName in [&"food_chopped_carrots", &"food_crushed_nuts", &"food_fish_fillet", &"food_herb_salad"]:
 		for i in kitchen.recipes.size():
@@ -4115,7 +4228,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	(get_first_node_in_group(&"fort") as Fort)._raise_starter()
 	await _frames(4)
 	town.survey()
-	_check(town.folk.size() == 10, "ten people live there")
+	_check(town.folk.size() == 11, "eleven people live there")
 	# The plan: every house on a row, clear of the walls and of each other, nothing standing in anything else.
 	var inner := Rect2i(TownPlan.TOWN.position + Vector2i(2, 2), TownPlan.TOWN.size - Vector2i(4, 4))
 	var rects: Array[Rect2i] = [HomeStarter.HOUSE]
@@ -4267,12 +4380,12 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 		_check(words != "" and words.length() <= 62, words)
 	t = 0.0
 	var abed := 0
-	while t < 180.0 and abed < 10:
+	while t < 180.0 and abed < 11:
 		clock.call(&"set_phase", &"night", 100.0)
 		await create_timer(4.0).timeout
 		t += 4.0
 		abed = town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind == RestPose.Kind.LIE).size()
-	_check(abed == 10, "at night all are in bed (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
+	_check(abed == 11, "at night all are in bed (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
 	# Shares: what he keeps, what the town gets, what he sells.
 	var osric: Settlement.Person = town.folk[&"osric"]
 	var had := town.stored(&"barley")
@@ -4354,7 +4467,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	var ore_before := town.stored(&"iron_ore")
 	home.load_state(older)
 	await _frames(2)
-	_check(home.pieces.has(Vector3i(110, 128, Furnishing.Layer.THING)) or home.wall_at(Vector2i(110, 128)) == &"door", "a game from before the town was laid out anew gets the new one")
+	_check(home.wall_at(Vector2i(136, 86)) == &"door", "a game from before the town was laid out anew gets the new one")
 	_check(town.stored(&"iron_ore") >= mini(ore_before, 1), "with what lay in the old stores (%d)" % town.stored(&"iron_ore"))
 	for key: Vector3i in home.pieces.keys():
 		if home.pieces[key]["id"] == &"single_bed" and TownPlan.rect_of(&"tam").has_point(Vector2i(key.x, key.y)):
@@ -4651,7 +4764,7 @@ func _home_checks() -> void:
 	for key: Vector3i in home.pieces:
 		if home.pieces[key]["id"] == &"wall_torch":
 			burning[Vector2i(key.x, key.y)] = (home.pieces[key]["lamp"] as Lamp).burning()
-	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(115, 103)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
+	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(117, 105)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
 	var torch := load("res://data/items/torch.tres") as ItemData
 	player.inventory.select(9)
 	if not player.inventory.get_stack(9).is_empty():

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_g3f3e"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="2_f0qba"]
+[ext_resource type="Resource" path="res://data/items/cheese.tres" id="3_fjvfy"]
+[ext_resource type="Resource" path="res://data/items/egg.tres" id="4_6llng"]
+[ext_resource type="Resource" path="res://data/items/cheese_tart.tres" id="5_4d2j6"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_sut8m"]
+
+[resource]
+script = ExtResource("6_sut8m")
+id = &"food_cheese_tart"
+result = ExtResource("5_4d2j6")
+ingredients = Array[ExtResource("1_g3f3e")]([ExtResource("2_f0qba"), ExtResource("3_fjvfy"), ExtResource("4_6llng")])
+amounts = PackedInt32Array(2, 1, 1)
+cook_seconds = 40.0
+station = &"oven"
+category = "1e"

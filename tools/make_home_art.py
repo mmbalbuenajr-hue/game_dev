@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 from make_kitchen_art import parts as kitchen_parts, FIRE as KITCHEN_FIRE, SPOTS as KITCHEN_SPOTS
 from make_trade_art import trade_parts, small_pictures
+from make_pasture_art import pasture_parts, pasture_icons
 from make_fort_art import Pic, hx, stake, BARK, MOSS, TIP, WOOD, IRON, CLEAR
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -518,6 +519,8 @@ def main():
     parts["leaf_open_l"], parts["leaf_open_r"] = door_open(False).im, door_open(True).im
     parts["rug_big"], parts["rug_small"] = rug(96, 64, 2, 3).im, rug(48, 32, 2, 3).im
     trades = trade_parts(cut, parts)
+    trades.update(pasture_parts())
+    pasture_icons()
     parts.update(trades)
     fires["forge"], fires["lamp_post"] = [[24, 35]], [[6, 7]]
     small_pictures()
@@ -548,7 +551,7 @@ def main():
         if n not in ("chest_open", "crate_plain", "chair_back", "chair_side", "table"):
             made["home_" + names.get(n, n)] = parts[n]
     made["home_kitchen"] = parts["kitchen_whole"]
-    made.update({"home_" + n: im for n, im in trades.items() if not n.startswith("sign_")})
+    made.update({"home_" + n: im for n, im in trades.items() if not n.startswith("sign_") and not n.endswith("_full")})
     made["home_trade_sign"] = trades["sign_tavern"]
     for n, im in made.items():
         icon(im).save(os.path.join(items, n + ".png"))

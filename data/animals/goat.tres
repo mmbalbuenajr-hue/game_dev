@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/live_kid.tres" id="1_0xdea"]
+[ext_resource type="Script" path="res://game/animals/animal_data.gd" id="2_5snvp"]
+
+[resource]
+script = ExtResource("2_5snvp")
+id = &"goat"
+display_name = "Goat"
+young_name = "Kid"
+looks = PackedStringArray("brown", "dun")
+house = &"goat_shed"
+live = ExtResource("1_0xdea")
+eats = {
+&"hay": 1.0,
+&"plant_fiber": 0.4,
+&"sticks": 0.2
+}
+appetite = 0.6
+gives = Array[Dictionary]([{
+"count": 1,
+"days": 1.0,
+"item": &"milk"
+}])
+butcher = {
+&"mutton": 2,
+&"raw_hide": 1
+}
+breed_days = 9.0
+speed = 16.0
+call_sound = &"goat_bleat"

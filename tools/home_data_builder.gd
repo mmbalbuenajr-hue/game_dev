@@ -78,7 +78,17 @@ const THINGS := {
 	"fuel_bin": ["Charcoal Bin", "Trades", F.THING, Vector2i(2, 1), ["fuel_bin"], {"logs": 3, "stones": 1}, "Full of fire that hasn't happened yet.", {}],
 	"fish_rack": ["Fish Rack", "Trades", F.THING, Vector2i(3, 1), ["fish_rack"], {"logs": 2, "sticks": 4}, "The smell keeps thieves away.", {}],
 	"hide_rack": ["Tanner's Frame", "Trades", F.THING, Vector2i(2, 1), ["hide_rack"], {"logs": 1, "sticks": 4, "wolf_pelt": 1}, "A hide, stretched to dry.", {}],
-	"trade_sign": ["Trade Sign", "Trades", F.HUNG, Vector2i(1, 1), ["sign_tavern", "sign_smith", "sign_trade", "sign_farm", "sign_fish", "sign_wood", "sign_mine", "sign_hunt", "sign_alch", "sign_lamp", "sign_grain", "sign_stock"], {"logs": 1, "sticks": 1}, "Says what goes on inside. Right click for another trade.", {}],
+	"trade_sign": ["Trade Sign", "Trades", F.HUNG, Vector2i(1, 1), ["sign_tavern", "sign_smith", "sign_trade", "sign_farm", "sign_fish", "sign_wood", "sign_mine", "sign_hunt", "sign_alch", "sign_lamp", "sign_grain", "sign_stock", "sign_herd"], {"logs": 1, "sticks": 1}, "Says what goes on inside. Right click for another trade.", {}],
+	"fence": ["Wattle Fence", "Farmyard", F.THING, Vector2i(1, 1), ["fence"], {"sticks": 2}, "Rails from post to post. Keeps beasts in and joins by itself.", {"use": &"fence", "many": 4}],
+	"pen_gate": ["Pen Gate", "Farmyard", F.THING, Vector2i(1, 1), ["pen_gate"], {"logs": 1, "sticks": 1}, "Opens for people. The beasts never learned how.", {"use": &"pen_gate", "solid": false}],
+	"chicken_coop": ["Chicken Coop", "Farmyard", F.THING, Vector2i(3, 2), ["chicken_coop"], {"logs": 6, "sticks": 6, "plant_fiber": 6}, "Room for ten hens. On legs, for the fox's sake.", {"use": &"animals"}],
+	"cattle_barn": ["Cattle Barn", "Farmyard", F.THING, Vector2i(6, 2), ["cattle_barn"], {"logs": 24, "stones": 10, "plant_fiber": 14}, "Room for four head of cattle, hay above.", {"use": &"animals"}],
+	"sheep_fold": ["Sheep Fold", "Farmyard", F.THING, Vector2i(4, 2), ["sheep_fold"], {"logs": 12, "sticks": 10, "plant_fiber": 10}, "Thatch and wattle. Room for six sheep.", {"use": &"animals"}],
+	"pigsty": ["Pigsty", "Farmyard", F.THING, Vector2i(4, 2), ["pigsty"], {"logs": 8, "stones": 16, "plant_fiber": 8}, "Stone, because they lean on things. Room for five.", {"use": &"animals"}],
+	"goat_shed": ["Goat Shed", "Farmyard", F.THING, Vector2i(3, 2), ["goat_shed"], {"logs": 10, "sticks": 8, "plant_fiber": 8}, "Room for five goats, if they agree.", {"use": &"animals"}],
+	"hay_rack": ["Hay Rack", "Farmyard", F.THING, Vector2i(2, 1), ["hay_rack"], {"logs": 2, "sticks": 4}, "For a pen: fill it for all that live there.", {"use": &"feed", "open": "hay_rack_full"}],
+	"feed_trough": ["Feed Trough", "Farmyard", F.THING, Vector2i(2, 1), ["feed_trough"], {"logs": 3}, "For a pen: grain for hens, anything for pigs.", {"use": &"feed", "open": "feed_trough_full"}],
+	"water_trough": ["Water Trough", "Farmyard", F.THING, Vector2i(2, 1), ["water_trough"], {"logs": 3, "stones": 1}, "For a pen. Rain fills it, or your bucket.", {"use": &"water", "open": "water_trough_full"}],
 	"lamp_post": ["Street Cresset", "Fire and light", F.THING, Vector2i(1, 1), ["lamp_post"], {"logs": 2, "stones": 3}, "A basket of fire on a post. Burns charcoal or logs.", {"flame": &"torch", "fuel": 2, "thrift": 4.0, "light": 92.0, "fire": true}],
 }
 

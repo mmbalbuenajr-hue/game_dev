@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/live_lamb.png" id="1_se2rw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_on5lp"]
+
+[resource]
+script = ExtResource("2_on5lp")
+id = &"live_lamb"
+display_name = "Live Lamb"
+description = "All legs. Put it in a sheep fold."
+icon = ExtResource("1_se2rw")
+max_stack = 10

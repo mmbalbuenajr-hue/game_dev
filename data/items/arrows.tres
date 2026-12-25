@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/arrows.png" id="1_djosd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8mj1p"]
+
+[resource]
+script = ExtResource("2_8mj1p")
+id = &"arrows"
+display_name = "Arrows"
+description = "Straight sticks, hen's feathers. The bowyer's stall buys them by the sheaf."
+icon = ExtResource("1_djosd")
+max_stack = 99

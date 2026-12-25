@@ -1,6 +1,6 @@
 class_name Settlement
 extends Node
-## The town as a living place (docs/town.md; group settlement; made by Main). Ten people (TownsmanData in data/town/)
+## The town as a living place (docs/town.md; group settlement; made by Main). Eleven people (TownsmanData in data/town/)
 ## each with a trade, a purse, goods of his own and needs. By the hour (GameClock's 16 parts of a day):
 ##   dawn: the merchant's caravan, breakfast; work: each makes what his trade makes; market: what he keeps, what goes
 ##   to the granary and the stockpile, what he sells; the evening, each as he likes (`evening_odds`); night: bed.
@@ -33,6 +33,7 @@ const SEEDS := {&"spring": [&"cabbage_seeds", &"carrot_seeds", &"turnip_seeds"],
 const FOREIGN: Array[StringName] = [&"clay_jug", &"pewter_cup", &"pewter_plate", &"wooden_bowl", &"book_red", &"book_green", &"book_blue", &"book_brown", &"scrolls", &"torch",
 	&"earthworm", &"wooden_bucket", &"sickle", &"great_tome"]
 
+const HAY_ENOUGH := 180 ## in the stockpile: a winter's worth
 const DRINK := 2 ## gold for a mug of ale at the tavern
 const SUPPER := 3 ## and for a dish with it
 ## How a season bends the odds of an evening (`evening_odds`).
@@ -124,12 +125,13 @@ func _ready() -> void:
 		for need in NEEDS:
 			p.needs[need] = true
 		folk[d.id] = p
-		var man: Townsman = Woodcutter.new() if d.id == &"wat" else (Lamplighter.new() if d.id == &"tam" else Townsman.new())
+		var man: Townsman = Woodcutter.new() if d.id == &"wat" else (Lamplighter.new() if d.id == &"tam" else (Herdsman.new() if d.id == &"hodge" else Townsman.new()))
 		man.setup(self, p)
 		_men.append(man)
 		add_child(man)
 	folk[&"jocelin"].wares = {&"carrot_seeds": 10, &"cabbage_seeds": 8, &"torch": 4, &"barley_bread": 4, &"clay_jug": 1, &"iron_tools": 1, &"salve": 2, &"ale": 4}
 	folk[&"bart"].wares = {&"ale": 6, &"fish_soup": 2, &"boar_pottage": 3, &"roast_boar": 2, &"hearty_stew": 2, &"fish_pie": 2}
+	folk[&"hodge"].wares = {&"live_hen": 2, &"live_calf": 1, &"live_lamb": 1, &"live_piglet": 2, &"live_kid": 1, &"egg": 6, &"milk": 3, &"hay": 12, &"cheese": 2}
 	if home:
 		home.changed.connect(func() -> void: _stores_known = false)
 	_clock.connect(&"segment_passed", _on_segment)
@@ -147,7 +149,7 @@ func _first_stock() -> void:
 	if Coop.guest() or commons_total(&"granary") > 0:
 		return
 	for row: Array in [[&"barley", 30], [&"carrot", 20], [&"cabbage", 12], [&"mud_carp", 8], [&"boar_meat", 6], [&"barley_seeds", 12], [&"carrot_seeds", 12], [&"barley_bread", 8],
-			[&"logs", 30], [&"charcoal", 24], [&"stones", 40], [&"sticks", 30], [&"plant_fiber", 16], [&"iron_ore", 10]]:
+			[&"logs", 30], [&"charcoal", 24], [&"stones", 40], [&"sticks", 30], [&"plant_fiber", 16], [&"iron_ore", 10], [&"hay", 40]]:
 		store(row[0], row[1])
 	survey()
 
@@ -448,6 +450,9 @@ func pass_hour(hour: int) -> void:
 		_dawn()
 	for id: StringName in folk:
 		var p: Person = folk[id]
+		if role(p, hour) == &"together" and season() == &"summer": # the haymaking
+			if stored(&"hay") < HAY_ENOUGH:
+				store(&"hay", 4)
 		if role(p, hour) in [&"work", &"meal", &"together"]: # (a bite at noon and a hand lent cost his trade nothing)
 			work(p)
 	if hour == Routine.market(season(), night):
@@ -464,6 +469,9 @@ func pass_hour(hour: int) -> void:
 
 ## An hour's work.
 func work(p: Person) -> void:
+	var own := man(p.data.id)
+	if own is Herdsman: # (his beasts are real: what they give is his trade)
+		(own as Herdsman).hour()
 	if p.data.makes.is_empty():
 		return
 	if not has_workplace(p):
@@ -473,6 +481,10 @@ func work(p: Person) -> void:
 	for tries in p.data.makes.size():
 		var line: Dictionary = p.data.makes[p.turn % p.data.makes.size()]
 		p.turn += 1
+		if float(line["count"]) <= 0.0:
+			continue # (it comes from elsewhere, and is only his to sell)
+		if line["item"] == &"hay" and stored(&"hay") >= HAY_ENOUGH:
+			continue
 		var when: Array = line.get("seasons", [])
 		if not when.is_empty() and not season() in when:
 			continue
@@ -633,7 +645,7 @@ func _go_shopping(p: Person, shop: Person) -> void:
 	# something to eat
 	while _meals(p) < 3 and p.gold > 6:
 		var got := false
-		for id: StringName in [&"fish_soup", &"barley_bread", &"boar_pottage", &"carrot", &"mud_carp", &"cabbage", &"turnip", &"barley"]:
+		for id: StringName in [&"fish_soup", &"barley_bread", &"boar_pottage", &"mutton_stew", &"cheese", &"egg", &"milk", &"carrot", &"mud_carp", &"cabbage", &"turnip", &"barley"]:
 			if buy(p, id):
 				got = true
 				break
@@ -735,6 +747,7 @@ func _day_ends() -> void:
 
 ## A new day: the caravan, breakfast, and how everyone feels.
 func _dawn() -> void:
+	(man(&"hodge") as Herdsman).dawn()
 	_caravan()
 	_alms()
 	_eat_all()

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_unp6y"]
+
+[resource]
+script = ExtResource("1_unp6y")
+id = &"cattle_barn"
+size = Vector2i(6, 2)
+pics = PackedStringArray("cattle_barn")
+shelf_at = PackedVector2Array()
+use = &"animals"
+places = PackedVector2Array()

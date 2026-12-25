@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_yrygp"]
+[ext_resource type="Resource" path="res://data/items/fowl.tres" id="2_lxb5x"]
+[ext_resource type="Resource" path="res://data/items/butter.tres" id="3_fjiav"]
+[ext_resource type="Resource" path="res://data/items/any_herb.tres" id="4_pcwql"]
+[ext_resource type="Resource" path="res://data/items/roast_fowl.tres" id="5_g6fm3"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_wdgr2"]
+
+[resource]
+script = ExtResource("6_wdgr2")
+id = &"food_roast_fowl"
+result = ExtResource("5_g6fm3")
+ingredients = Array[ExtResource("1_yrygp")]([ExtResource("2_lxb5x"), ExtResource("3_fjiav"), ExtResource("4_pcwql")])
+amounts = PackedInt32Array(1, 1, 1)
+cook_seconds = 45.0
+station = &"spit"
+category = "1c"

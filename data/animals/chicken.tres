@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AnimalData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/live_hen.tres" id="1_pug41"]
+[ext_resource type="Script" path="res://game/animals/animal_data.gd" id="2_x2wux"]
+
+[resource]
+script = ExtResource("2_x2wux")
+id = &"chicken"
+display_name = "Hen"
+young_name = "Chick"
+looks = PackedStringArray("buff", "white", "black")
+house = &"chicken_coop"
+room = 10
+live = ExtResource("1_pug41")
+eats = {
+&"barley": 1.0,
+&"barley_seeds": 0.5,
+&"cabbage_seeds": 0.5,
+&"carrot_seeds": 0.5,
+&"nuts": 0.7
+}
+appetite = 0.2
+grazes = false
+gives = Array[Dictionary]([{
+"count": 1,
+"days": 1.0,
+"item": &"egg"
+}, {
+"count": 1,
+"days": 3.0,
+"item": &"feathers"
+}])
+butcher = {
+&"feathers": 4,
+&"fowl": 1
+}
+breed_days = 5.0
+grow_days = 4.0
+speed = 17.0
+call_sound = &"hen_cluck"
+height = 12.0
