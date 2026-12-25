@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("3_jgu4k")
 id = &"home_wall"
-display_name = "Timber Wall"
+display_name = "Log Wall"
 description = "Close a room in and the rain stays out."
 icon = ExtResource("2_aecff")
 max_stack = 999

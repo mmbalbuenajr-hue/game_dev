@@ -38,6 +38,7 @@ func _build(item: ItemData) -> void:
 	glow.gradient = g
 	_radius = item.light_radius
 	_light = PointLight2D.new()
+	_light.range_item_cull_mask = 1 | Roof.LAYER
 	_light.name = "Light"
 	_light.texture = glow
 	_light.texture_scale = item.light_radius / 64.0

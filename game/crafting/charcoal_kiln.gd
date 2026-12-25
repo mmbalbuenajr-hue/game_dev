@@ -41,6 +41,7 @@ var _charcoal_item: ItemData
 
 
 func _ready() -> void:
+	(get_node(^"Light") as PointLight2D).range_item_cull_mask = 1 | Roof.LAYER
 	add_to_group(&"charcoal_kiln")
 	add_to_group(&"item_use_handler")
 	add_to_group(&"clickable")

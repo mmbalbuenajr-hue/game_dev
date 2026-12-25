@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_taex8"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_gckwf"]
+[ext_resource type="Resource" path="res://data/items/home_stone_wall.tres" id="3_svexv"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_q141m"]
+
+[resource]
+script = ExtResource("4_q141m")
+id = &"home_stone_wall"
+result = ExtResource("3_svexv")
+result_count = 2
+ingredients = Array[ExtResource("1_taex8")]([ExtResource("2_gckwf")])
+amounts = PackedInt32Array(3)
+category = "House"

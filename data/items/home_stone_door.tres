@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/stone_door.tres" id="1_7rxud"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_stone_door.png" id="2_j84q7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_uwcfa"]
+
+[resource]
+script = ExtResource("3_uwcfa")
+id = &"home_stone_door"
+display_name = "Stone Doorway"
+description = "For a stone wall. Two side by side make a wide one."
+icon = ExtResource("2_j84q7")
+max_stack = 999
+furnishing = ExtResource("1_7rxud")

@@ -15,6 +15,8 @@ enum Layer { FLOOR, RUG, WALL, THING, HUNG }
 @export var pics: PackedStringArray = PackedStringArray()
 ## Walls only: &"wall", &"window" or &"door".
 @export var wall: StringName = &""
+## Walls: what they are built of: &"log", &"stone" or &"daub" (plaster between timbers).
+@export var look: StringName = &"log"
 @export var solid: bool = true
 ## Slots it stores things in (0: none), and how it looks open.
 @export var slots: int = 0

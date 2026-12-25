@@ -141,6 +141,7 @@ func _process(delta: float) -> void:
 		_light.enabled = _seen and is_lit() and (_dark > 0.05 or day > 0.0)
 		if _sparks:
 			_sparks.emitting = _seen and is_lit()
+		_light.range_item_cull_mask = 1 if Home.sheltered(get_tree(), stands_at if stands_at != Vector2.INF else global_position) else 1 | Roof.LAYER
 		var weather := get_tree().get_first_node_in_group(&"weather") as Weather
 		var rain := weather.rain if weather and fire else 0.0
 		_burning = 1.0 if rain <= 0.0 or Home.sheltered(get_tree(), stands_at if stands_at != Vector2.INF else global_position) else lerpf(1.0, 0.45, rain)

@@ -12,7 +12,7 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 ## Playing
 - A piece in hand shows a ghost: click puts it down, right click turns it, hold for a row of walls or floors. An axe takes it
   away in two strokes (a shovel lifts floors and rugs), back into the bag. Chests must be empty, walls bare.
-- Space closed in by walls and doors is a room with an unseen roof: no rain, splashes, leaves, fog or puddles, hand torches and
+- Space closed in by walls and doors gets a **roof by itself**, seen from outside, open for whoever is in that house. In it: no rain, splashes, leaves, fog or puddles, hand torches and
   wall torches burn as in the dry, the rain sounds far off.
 - Doors open by themselves for players, not for monsters. The walls on our side are cut down while he is inside.
 - F or a click opens a chest or wardrobe (20): click moves a stack, right click one; the small buttons sort the chest or the bag (type, name, amount). Crates and barrels are decoration.
@@ -48,3 +48,12 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 - To add a piece: a row in `THINGS`, its picture in `make_home_art.py`, run both.
 - Sizes: 15 px to the metre, he is 27 px tall. `SIZE` in `make_home_art.py` says how big each piece is; `squeeze()` takes rows and
   columns out of the PixelLab picture, so it stays crisp. Flames are taken off the pictures (`unlit`) and drawn moving.
+
+## Walls and roofs (Manny's reference: the look and proportions of Stoneshard; all drawn by us)
+- Walls stand `Home.WALL` 44 px (he is 27, a door 35). `Furnishing.look`: `log` (`wall`, `window`, `door`), `stone` (`stone_*`), `daub` (`daub_*`: plaster between timbers). Art: `tools/make_house_art.py`.
+- `Home._raise_roofs()` (from `_settle`) finds every closed house (`houses`: tiles, fronts, roofs, cut), cuts its plan into rectangles and covers each with a `Roof` (`game/home/roof.gd`): a long
+  slope, or a gable with its front to us; `thatch`, `shingle` or `board`. What he builds himself: wide houses get a gabled wing, narrow ones a gable, stone shingles, plaster thatch, logs any. The town's
+  own: `TownPlan` "look" and "roof" ([stuff, "long" / "gable" / "west" / "east", little windows]); his: `HomeStarter.LOOK` / `ROOF`.
+- A chimney stands over every hearth, kitchen and forge and smokes while it burns; little gables over doors; ivy; snow in winter (`_snow` swatches).
+- A roof fades when he walks behind it. Under a closed roof nothing of the inside is drawn (`_show_inside`), nobody's words show (`is_hidden`), and nothing can be used through the wall (`_is_with`).
+- Roofs are on light layer `Roof.LAYER`: lamps indoors don't shine on them; give every new outdoor light `range_item_cull_mask = 1 | Roof.LAYER`.

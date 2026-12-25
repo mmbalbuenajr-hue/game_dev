@@ -27,8 +27,10 @@ func _ready() -> void:
 		return
 	for id: StringName in TownPlan.BUILDINGS:
 		var b: Dictionary = TownPlan.BUILDINGS[id]
-		_board(entities, id, b["name"], b["rect"], (b["rect"] as Rect2i).position + (b["doors"][0] as Vector2i))
-	_board(entities, &"house", "YOUR HOUSE", HomeStarter.HOUSE, HomeStarter.DOORS[0])
+		var doors: Array = (b["doors"] as Array).map(func(d: Vector2i) -> Vector2i: return (b["rect"] as Rect2i).position + d)
+		doors.sort()
+		_board(entities, id, b["name"], b["rect"], doors[0], doors.size())
+	_board(entities, &"house", "YOUR HOUSE", HomeStarter.HOUSE, HomeStarter.DOORS[0], HomeStarter.DOORS.size())
 	for called: String in POSTS:
 		var post := Node2D.new()
 		post.position = Vector2((POSTS[called] as Vector2i) * 16) + Vector2(8, 14)
@@ -42,11 +44,11 @@ func _ready() -> void:
 	_check()
 
 
-func _board(entities: Node2D, id: StringName, called: String, rect: Rect2i, door: Vector2i) -> void:
+func _board(entities: Node2D, id: StringName, called: String, rect: Rect2i, door: Vector2i, wide: int) -> void:
 	var board := Node2D.new()
-	board.position = Vector2(rect.position.x * 16 + rect.size.x * 8, rect.end.y * 16 + 0.6)
+	board.position = Vector2(door.x * 16 + wide * 8,  rect.end.y * 16 + 0.6)
 	board.set_meta(&"door", door)
-	board.draw.connect(func() -> void: _plank(board, called, -Home.WALL - 15.0))
+	board.draw.connect(func() -> void: _plank(board, called, -Home.WALL - 13.0))
 	entities.add_child(board)
 	boards[id] = board
 

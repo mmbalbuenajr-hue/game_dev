@@ -39,6 +39,7 @@ func _ready() -> void:
 	body.add_child(shape)
 	add_child(body)
 	_light = PointLight2D.new()
+	_light.range_item_cull_mask = 1 | Roof.LAYER
 	var glow := GradientTexture2D.new()
 	glow.width = 128
 	glow.height = 128

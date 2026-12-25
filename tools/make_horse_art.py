@@ -488,17 +488,15 @@ def stable() -> None:
         box(x, 22, x + 5, h, RIM)
         box(x + 1, 22, x + 4, h - 1, WOOD)
         box(x + 1, 22, x + 2, h - 1, LIGHT)
-    # the thatch: rows of straw, darker toward the eave, a ragged lower edge
+    # the thatch, as on the houses, with a ragged lower edge
+    from make_house_art import thatch
+    roof = thatch(w, 40, 12).a
     for x in range(w):
         low = 27 + int(rng.integers(0, 3))
         for y in range(2, low):
-            row = (y - 2) % 7
-            v = 2.4 - row * 0.28 - (y / 27.0) * 0.5 + rng.normal(0, 0.45)
-            a[y, x] = (*STRAW[int(np.clip(round(v), 0, 3))], 255)
+            a[y, x] = (*roof[y, x % roof.shape[1], :3], 255)
         a[low, x] = (*RIM, 255)
         a[1, x] = (*RIM, 255)
-        if y > 6:
-            a[2, x] = (*STRAW[3], 255)
     for y in range(1, 28):
         a[y, 0] = a[y, w - 1] = (*RIM, 255)
     box(0, 0, w, 1, RIM)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/stone_window.tres" id="1_hulvy"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_stone_window.png" id="2_x5vrp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_1nunr"]
+
+[resource]
+script = ExtResource("3_1nunr")
+id = &"home_stone_window"
+display_name = "Stone Window"
+description = "For a stone wall."
+icon = ExtResource("2_x5vrp")
+max_stack = 999
+furnishing = ExtResource("1_hulvy")

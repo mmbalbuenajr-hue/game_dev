@@ -4745,13 +4745,42 @@ func _home_checks() -> void:
 		if home.pieces[key]["id"] == &"chest":
 			chests += 1
 	for want: StringName in [&"hearth", &"double_bed", &"table", &"chair", &"bookshelf", &"crate", &"barrel", &"wall_torch", &"rug_big", &"bear_rug", &"window"]:
-		_check(kinds.has(want), "there is a %s" % want)
+		_check(kinds.has(want) or kinds.has(StringName("stone_" + want)), "there is a %s" % want)
+	# Roofs.
+	var mine: Dictionary = home.houses[home._house_of[middle]]
+	_check(home.houses.size() == TownPlan.BUILDINGS.size() + 1 and home.houses.all(func(h: Dictionary) -> bool: return not (h["roofs"] as Array).is_empty() and (h["roofs"] as Array).all(func(r: Roof) -> bool: return r.visible and r.modulate.a == 1.0)),
+		"every closed house has its roof (%d)" % home.houses.size())
+	_check(home.is_hidden(Vector2(middle * 16)) and not (home.pieces[Vector3i(152, 92, Furnishing.Layer.THING)]["node"] as Node2D).visible, "and hides what is inside")
+	var looks := {}
+	var covers := {}
+	for h: Dictionary in home.houses:
+		for r: Roof in h["roofs"]:
+			looks[r.look] = true
+			covers[r.stuff] = true
+	_check(looks.size() == 3 and covers.size() == 3, "walls of logs, stone and plaster, roofs of thatch, shingles and boards")
+	var hut := Vector2i(212, 118)
+	(get_first_node_in_group(&"fort") as Fort).clear_ground(Rect2(hut * 16, Vector2(8, 9) * 16.0))
+	for y in 5:
+		for x in 6:
+			if x in [0, 5] or y in [0, 4]:
+				home.put(&"stone_door" if Vector2i(x, y) == Vector2i(2, 4) else &"stone_wall", hut + Vector2i(x, y))
+	await _frames(3)
+	_check(home.houses.size() == TownPlan.BUILDINGS.size() + 2 and home._house_of.has(hut), "four walls and a door he builds get a roof by themselves")
+	home.take_away(Vector3i(hut.x, hut.y + 2, Furnishing.Layer.WALL), false)
+	await _frames(3)
+	_check(home.houses.size() == TownPlan.BUILDINGS.size() + 1, "a hole in the wall and it is gone")
+	for key: Vector3i in home.pieces.keys():
+		if Rect2i(hut, Vector2i(6, 5)).has_point(Vector2i(key.x, key.y)):
+			home.take_away(key, false)
+	_check(HomeStarter.dressed(&"wall", Vector2i(131, 80)) == &"stone_wall" and HomeStarter.dressed(&"door", Vector2i(300, 80)) == &"door", "an older game's houses get their new walls")
+	mine = home.houses[home._house_of[middle]]
 	# In through the door, by himself.
 	player.global_position = Vector2(154 * 16, 106 * 16 + 8)
 	await _hold([&"move_up"], 1.2)
 	_check(home.is_indoor(player.current_cell()), "the door opens and he walks in (%s)" % str(player.current_cell()))
 	await create_timer(0.4).timeout
 	_check(home._cut == 1.0, "the near walls are cut down while he is inside")
+	_check(home.houses[home._house_of[middle]]["roofs"].all(func(r: Roof) -> bool: return not r.visible) and home.houses.filter(func(h: Dictionary) -> bool: return h["cut"] > 0.0).size() == 1, "and its roof opens, only this one's")
 	player.global_position = Vector2(149 * 16 + 8, 100 * 16)
 	await _hold([&"move_left"], 0.8)
 	_check(player.global_position.x > 146 * 16, "furniture and walls stop him")

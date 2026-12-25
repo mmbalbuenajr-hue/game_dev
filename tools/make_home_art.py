@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 from make_kitchen_art import parts as kitchen_parts, FIRE as KITCHEN_FIRE, SPOTS as KITCHEN_SPOTS
 from make_trade_art import trade_parts, small_pictures
+from make_house_art import house_parts, roofs
 from make_pasture_art import pasture_parts, pasture_icons
 from make_fort_art import Pic, hx, stake, BARK, MOSS, TIP, WOOD, IRON, CLEAR
 
@@ -135,119 +136,6 @@ def floor_stone(v):
             for i in range(w):
                 s = 3 + t + (1 if j == 0 or i == 0 else 0) - (1 if j == h - 1 or i == w - 1 else 0) - (1 if rng.random() < 0.1 else 0)
                 p.put(x + i, y + j, STONE[max(1, min(5, s))])
-    return p
-
-
-def wall_top(v):
-    """The beam on top of a wall, 16 x 16, plain: its edges are drawn over it (wall_edge_*)."""
-    rng = random.Random(80 + v)
-    p = pic(T, T)
-    for j in range(T):
-        for i in range(T):
-            p.put(i, j, BEAM[2 if rng.random() < 0.88 else 1])
-    for _ in range(3):
-        x, y = rng.randrange(10), rng.randrange(2, 14)
-        for i in range(rng.randrange(3, 7)):
-            p.put(x + i, y, BEAM[3])
-    return p
-
-
-def edge(horizontal):
-    if horizontal:
-        p = pic(T, 3)
-        for i in range(T):
-            p.put(i, 0, BEAM[0]); p.put(i, 1, BEAM[5]); p.put(i, 2, BEAM[4])
-    else:
-        p = pic(3, T)
-        for j in range(T):
-            p.put(0, j, BEAM[0]); p.put(1, j, BEAM[5]); p.put(2, j, BEAM[3])
-    return p
-
-
-def wall_face(v):
-    """The side of a wall: upright boards between a head beam and a sill. 16 x H."""
-    rng = random.Random(100 + v)
-    p = pic(T, H)
-    x = 0
-    for w in ([5, 6, 5], [6, 5, 5], [5, 5, 6], [4, 6, 6])[v]:
-        tone = rng.choice([0, 0, -1, 1])
-        for i in range(w):
-            for y in range(H):
-                s = 3 + tone + (1 if i == 0 else 0)
-                if i == w - 1:
-                    s = 0
-                elif rng.random() < 0.09:
-                    s -= 1
-                if y < 8:
-                    s -= 1 if y > 5 else 0
-                p.put(x + i, y, OAK[max(0, min(5, s))])
-        ky = rng.randrange(9, 24)
-        if rng.random() < 0.5:
-            p.put(x + 2, ky, OAK[1]); p.put(x + 2, ky + 1, OAK[2])
-        x += w
-    for i in range(T):
-        for y, s in ((0, 0), (1, 5), (2, 4), (3, 3), (4, 0)):
-            p.put(i, y, BEAM[s])
-        for y, s in ((H - 5, 0), (H - 4, 5), (H - 3, 4), (H - 2, 3), (H - 1, 0)):
-            p.put(i, y, BEAM[s])
-    return p
-
-
-def wall_window():
-    """A small window of horn panes in an iron lattice, its shutters open. Laid over a wall_face."""
-    p = pic(T, H)
-    p.rect(3, 9, 10, 13, BEAM[0])
-    for y in range(10, 21):
-        for x in range(4, 12):
-            lattice = (x + y) % 4 == 0 or (x - y) % 4 == 0
-            t = (y - 10) / 11
-            p.put(x, y, BEAM[1] if lattice else AMBER[3 if t < 0.25 else 2 if t < 0.7 else 1])
-    for y in range(9, 22):
-        for x0 in (0, 13):
-            for i in range(3):
-                p.put(x0 + i, y, OAK[[5, 4, 2][i]] if y not in (9, 21) else BEAM[0])
-        if y in (12, 18):
-            for x0 in (0, 13):
-                p.rect(x0, y, 3, 1, IRON[2])
-    p.rect(2, 21, 12, 1, BEAM[5]); p.rect(2, 22, 12, 1, BEAM[1])
-    return p
-
-
-def door(kind):
-    """The frame round a doorway: one, left, right (a double door). 16 x H, the way through cut out."""
-    p = wall_face(1)
-    l, r = {"one": (2, 14), "left": (3, 16), "right": (0, 13)}[kind]
-    p.rect(l, 6, r - l, H - 6, CLEAR)
-    for x in ([1, 14] if kind == "one" else [2] if kind == "left" else [13]):
-        for y in range(5, H):
-            p.put(x, y, BEAM[5 if x < 8 else 3]); p.put(x - 1 if x < 8 else x + 1, y, BEAM[1])
-    for i in range(T):
-        p.put(i, 5, BEAM[4]); p.put(i, 6, BEAM[1])
-    return p
-
-
-def door_leaf(w, flip):
-    rng = random.Random(7)
-    p = pic(w, H - 7)
-    for i in range(w):
-        for y in range(H - 7):
-            k = i % 4
-            s = [5, 4, 4, 1][k] - (1 if rng.random() < 0.1 else 0) - (1 if y > H - 11 else 0)
-            p.put(i, y, OAK[max(0, s)])
-    for y in (4, 18):
-        for i in range(w):
-            p.put(i, y, IRON[3]); p.put(i, y + 1, IRON[1])
-    rx = w - 3 if not flip else 1
-    p.rect(rx, 11, 2, 3, IRON[3]); p.put(rx, 12, IRON[0])
-    return p
-
-
-def door_open(flip):
-    p = pic(4, H - 7)
-    for y in range(H - 7):
-        for i in range(4):
-            c = OAK[[5, 3, 2, 0][i]] if y not in (4, 5, 18, 19) else IRON[max(0, 3 - i)]
-            p.put(3 - i if flip else i, y, c)
     return p
 
 
@@ -509,14 +397,8 @@ def main():
     for v in range(4):
         parts["floor_plank_%d" % v] = floor_planks(v).im
         parts["floor_stone_%d" % v] = floor_stone(v).im
-        parts["wall_top_%d" % v] = wall_top(v).im
-        parts["wall_face_%d" % v] = wall_face(v).im
-    parts["wall_edge_h"], parts["wall_edge_v"] = edge(True).im, edge(False).im
-    parts["window"] = wall_window().im
-    for k in ("one", "left", "right"):
-        parts["door_" + k] = door(k).im
-    parts["leaf_one"], parts["leaf_l"], parts["leaf_r"] = door_leaf(12, False).im, door_leaf(13, False).im, door_leaf(13, True).im
-    parts["leaf_open_l"], parts["leaf_open_r"] = door_open(False).im, door_open(True).im
+    parts.update(house_parts())
+    roofs()
     parts["rug_big"], parts["rug_small"] = rug(96, 64, 2, 3).im, rug(48, 32, 2, 3).im
     trades = trade_parts(cut, parts)
     trades.update(pasture_parts())
@@ -541,11 +423,16 @@ def main():
     where["cooks"] = {"kitchen": KITCHEN_SPOTS}
     json.dump(where, open(os.path.join(HERE, "data/home/art.json"), "w"), indent=0, sort_keys=True)
     items = os.path.join(HERE, "assets/art/items")
-    face = parts["wall_face_0"].copy()
-    lit = face.copy(); lit.alpha_composite(parts["window"])
-    shut = Image.new("RGBA", (16, 32)); shut.paste(parts["door_one"]); shut.paste(parts["leaf_one"], (2, 7))
-    made = {"home_wall": face, "home_window": lit, "home_door": shut, "home_plank_floor": parts["floor_plank_0"],
-            "home_stone_floor": parts["floor_stone_0"], "home_rug_big": parts["rug_big"], "home_rug_small": parts["rug_small"]}
+    made = {}
+    for look, pre in (("log", ""), ("stone", "stone_"), ("daub", "daub_")):
+        face = Image.new("RGBA", (32, 44))
+        for v in (0, 1):
+            face.paste(parts["face_%s_%d" % (look, v)], (v * 16, 0))
+        lit = parts["face_%s_1" % look].copy(); lit.alpha_composite(parts["window_" + look])
+        shut = Image.new("RGBA", (16, 44)); shut.paste(parts["leaf_one"], (2, 9)); shut.alpha_composite(parts["door_%s_one" % look])
+        made.update({"home_" + pre + "wall": face, "home_" + pre + "window": lit, "home_" + pre + "door": shut})
+    made.update({"home_plank_floor": parts["floor_plank_0"],
+            "home_stone_floor": parts["floor_stone_0"], "home_rug_big": parts["rug_big"], "home_rug_small": parts["rug_small"]})
     names = {"chair_front": "chair", "table_laid": "table"}
     for n in PIECES:
         if n not in ("chest_open", "crate_plain", "chair_back", "chair_side", "table"):

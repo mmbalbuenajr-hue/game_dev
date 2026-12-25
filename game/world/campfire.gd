@@ -51,6 +51,7 @@ var _glow := 1.0 ## square root of strength(), eased, for the light
 
 
 func _ready() -> void:
+	(get_node(^"Light") as PointLight2D).range_item_cull_mask = 1 | Roof.LAYER
 	add_to_group(&"campfire")
 	add_to_group(&"rest_point")
 	add_to_group(&"item_use_handler")

@@ -16,8 +16,9 @@ extends Node
 signal changed
 
 const TILE := 16
-const WALL := 32 ## px a wall stands
+const WALL := 44 ## px a wall stands
 const LOW := 9 ## px left of the walls on our side while he is inside
+const HANG := 24.0 ## px over the wall's foot a hung thing's middle is
 const REACH := 110.0
 const HITS := 2
 const HANDS := 34.0 ## px from him a chest can be opened
@@ -40,7 +41,10 @@ var _indoor: Dictionary = {}
 var _roofed: Dictionary = {}
 var _front: Dictionary = {} # wall tiles between us and a room
 var _dirty: bool = false
-var _cut: float = 0.0 # 0: the near walls stand, 1: cut down
+var _cut: float = 0.0 # of the house he is in: 0 its near walls and roof stand, 1 they are cut down
+var houses: Array[Dictionary] = [] ## every closed house: {tiles, fronts: [wall tiles], roofs: [Roof], cut}
+var _house_of: Dictionary = {} # tile -> its place in `houses`
+var _rained: int = -1 # the house the weather was last kept out of
 var _art: Texture2D
 var _map: Dictionary = {}
 var _fires: Dictionary = {} # picture -> where its flames stand
@@ -135,7 +139,17 @@ func is_indoor(tile: Vector2i) -> bool:
 
 ## How far the front wall at this tile is lowered (0 .. 1: he is inside).
 func front_cut(tile: Vector2i) -> float:
-	return _cut if _front.has(tile) else 0.0
+	return house_cut(tile) if _front.has(tile) else 0.0
+
+
+## How far the house on this tile stands open to our eyes.
+func house_cut(tile: Vector2i) -> float:
+	return float(houses[_house_of[tile]]["cut"]) if _house_of.has(tile) else 0.0
+
+
+## Is that spot under a roof we can't see through?
+func is_hidden(at: Vector2) -> bool:
+	return _indoor.has(tile_at(at)) and house_cut(tile_at(at)) < 0.5
 
 
 ## Indoors, or in one of the walls round it.
@@ -218,6 +232,7 @@ func _settle() -> void:
 			if _indoor.has(above) or (not _indoor.has(t + Vector2i.DOWN) and not walls.has(t + Vector2i.DOWN)
 					and (_indoor.has(above + Vector2i.LEFT) or _indoor.has(above + Vector2i.RIGHT))):
 				_front[t] = true
+	_raise_roofs()
 	_update_roof()
 	_doors.clear()
 	for t: Vector2i in _at[Furnishing.Layer.WALL]:
@@ -226,6 +241,156 @@ func _settle() -> void:
 	for key: Vector3i in pieces:
 		if key.z == Furnishing.Layer.WALL or key.z == Furnishing.Layer.HUNG:
 			(pieces[key]["node"] as Node2D).queue_redraw()
+
+
+# ---------------------------------------------------------------- roofs
+
+## Every closed house gets its roof, whatever its shape: cut into rectangles, each with a slope or a gable of its own.
+func _raise_roofs() -> void:
+	var open := {} # what he was looking into stays open
+	for h in houses:
+		for r: Roof in h["roofs"]:
+			r.queue_free()
+		if float(h["cut"]) > 0.0:
+			open[(h["tiles"] as Dictionary).keys()[0]] = h["cut"]
+	houses.clear()
+	_house_of.clear()
+	for first: Vector2i in _roofed:
+		if _house_of.has(first):
+			continue
+		var mine := {first: true}
+		var queue: Array[Vector2i] = [first]
+		_house_of[first] = houses.size()
+		while not queue.is_empty():
+			var t: Vector2i = queue.pop_back()
+			for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				if _roofed.has(t + d) and not mine.has(t + d):
+					mine[t + d] = true
+					_house_of[t + d] = houses.size()
+					queue.append(t + d)
+		var fronts: Array[Vector2i] = []
+		for t: Vector2i in mine:
+			if _front.has(t):
+				fronts.append(t)
+		var h := {"tiles": mine, "fronts": fronts, "roofs": [], "cut": 0.0}
+		for t: Vector2i in open:
+			if mine.has(t):
+				h["cut"] = open[t]
+		houses.append(h)
+		_cover(h)
+		_show_inside(h)
+
+
+## Under a closed roof nothing of the inside is drawn, only the walls towards us.
+func _show_inside(h: Dictionary) -> void:
+	for t: Vector2i in h["tiles"]:
+		for layer: int in [Furnishing.Layer.WALL, Furnishing.Layer.THING, Furnishing.Layer.HUNG]:
+			if _at[layer].has(t):
+				(pieces[_at[layer][t]]["node"] as Node2D).visible = float(h["cut"]) > 0.0 or (_front.has(t) and layer != Furnishing.Layer.THING)
+
+
+## The largest rectangles that fill a house's plan, the biggest first.
+static func _rects_in(plan: Dictionary) -> Array[Rect2i]:
+	var left := plan.duplicate()
+	var out: Array[Rect2i] = []
+	while not left.is_empty() and out.size() < 8:
+		var best := Rect2i()
+		for t: Vector2i in left:
+			if left.has(t + Vector2i.LEFT) and left.has(t + Vector2i.UP) and left.has(t + Vector2i(-1, -1)):
+				continue # (it would grow further from its neighbour)
+			var most := 999
+			var y := 0
+			while left.has(t + Vector2i(0, y)):
+				var n := 0
+				while n < most and left.has(t + Vector2i(n, y)):
+					n += 1
+				most = mini(most, n)
+				y += 1
+				if most * y > best.get_area():
+					best = Rect2i(t, Vector2i(most, y))
+		if best.get_area() < 4 and not out.is_empty():
+			break
+		out.append(best)
+		for y in range(best.position.y, best.end.y):
+			for x in range(best.position.x, best.end.x):
+				left.erase(Vector2i(x, y))
+	return out
+
+
+func _cover(h: Dictionary) -> void:
+	var rects := _rects_in(h["tiles"])
+	var main := rects[0]
+	var plan: Dictionary = {}
+	for id: StringName in TownPlan.BUILDINGS:
+		if TownPlan.BUILDINGS[id]["rect"] == main:
+			plan = TownPlan.BUILDINGS[id]
+	if main == HomeStarter.HOUSE:
+		plan = {"roof": HomeStarter.ROOF}
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(main.position)
+	var look := _look_of(Vector2i(main.position.x, main.end.y - 1))
+	# [what it is covered with, how it stands: "long", "gable", "west" or "east" (a gabled wing at that end), little windows in it]
+	var style: Array = plan.get("roof", [])
+	if style.is_empty():
+		var stuff := {&"stone": &"shingle", &"daub": &"thatch"}.get(look, [&"thatch", &"shingle", &"board"][dice.randi() % 3]) as StringName
+		style = [stuff, ("west" if dice.randf() < 0.5 else "east") if main.size.x >= 14 else ("gable" if main.size.x <= main.size.y + 1 else "long"), main.size.x >= 12]
+	for i in rects.size():
+		var r := rects[i]
+		if i > 0: # a wing towards us shows its gable, any other lies along the house
+			_roof(h, r, style[0], r.end.y > main.end.y or r.size.x < r.size.y, false, false, false)
+		elif style[1] in ["west", "east"]:
+			var wide := clampi(r.size.x / 2 - 1, 5, 7)
+			var rest := Rect2i(r.position + Vector2i(wide if style[1] == "west" else 0, 0), r.size - Vector2i(wide, 0))
+			_roof(h, rest, style[0], false, style[2], style[1] == "west", style[1] == "east")
+			_roof(h, Rect2i(Vector2i(r.position.x if style[1] == "west" else r.end.x - wide, r.position.y), Vector2i(wide, r.size.y)), style[0], true, false, false, false)
+		else:
+			_roof(h, r, style[0], style[1] == "gable", style[2], false, false)
+
+
+## The look of the wall there (Furnishing.look).
+func _look_of(t: Vector2i) -> StringName:
+	var p := piece_at(t, Furnishing.Layer.WALL)
+	return (p["data"] as Furnishing).look if not p.is_empty() else &"log"
+
+
+func _roof(h: Dictionary, r: Rect2i, stuff: StringName, gable: bool, windows: bool, west: bool, east: bool) -> void:
+	var roof := Roof.new()
+	roof.tiles = r
+	roof.stuff = stuff
+	roof.gable = gable
+	roof.joined_west = west
+	roof.joined_east = east
+	var south := r.end.y - 1
+	roof.look = _look_of(Vector2i(r.position.x, south)) if wall_at(Vector2i(r.position.x, south)) != &"" else &""
+	var doors: Array[float] = []
+	var plain: Array[int] = []
+	for x in range(r.position.x, r.end.x):
+		var t := Vector2i(x, south)
+		if wall_at(t) == &"door" and _door_half(t) != 1:
+			doors.append((x - r.position.x) * 16.0 + (16.0 if _door_half(t) == 0 else 8.0))
+		elif wall_at(t) == &"wall" and not _at[Furnishing.Layer.HUNG].has(t) and wall_at(t + Vector2i.LEFT) != &"door" and wall_at(t + Vector2i.RIGHT) != &"door":
+			plain.append(x - r.position.x)
+	var w := r.size.x * 16.0
+	if not gable and r.size.y >= 6:
+		for x in doors:
+			if x > 34.0 and x < w - 34.0:
+				roof.porches.append(Vector2(x, 30.0))
+		if windows:
+			for x: float in [w * 0.2, w * 0.5, w * 0.8]:
+				if x > 24.0 and x < w - 24.0 and not roof.porches.any(func(p: Vector2) -> bool: return absf(p.x - x) < 46.0):
+					roof.dormers.append(roundf(x))
+	var dice := posmod(hash(r.position), 5)
+	if dice < 3 and not plain.is_empty(): # ivy where the wall is bare
+		roof.ivy = Vector2(maxf(plain[-1 if dice == 1 else 0] * 16.0 - 9.0, 0.0), dice % 2)
+	for key: Vector3i in pieces:
+		if key.z == Furnishing.Layer.THING and pieces[key]["lamp"] and (pieces[key]["data"] as Furnishing).flame == &"hearth" and r.has_point(Vector2i(key.x, key.y)):
+			roof.hearths.append(pieces[key]["lamp"])
+	_entities.add_child(roof)
+	if gable: # a wing before the long roof beside it
+		roof.position.y += 0.1
+	roof.modulate.a = 1.0 - float(h["cut"])
+	roof.visible = roof.modulate.a > 0.0
+	(h["roofs"] as Array).append(roof)
 
 
 # ---------------------------------------------------------------- keeping the weather out
@@ -257,8 +422,12 @@ func _clip_weather() -> void:
 
 func _update_roof() -> void:
 	var img := Image.create(MAP.size.x, MAP.size.y, false, Image.FORMAT_R8)
+	_rained = -1
 	for t: Vector2i in _roofed:
-		for up in 3: # the walls stand two tiles tall on screen
+		if house_cut(t) <= 0.0:
+			continue # (it falls on the roof)
+		_rained = _house_of[t]
+		for up in 4: # the walls stand nearly three tiles tall on screen
 			var p := t - Vector2i(0, up)
 			if MAP.has_point(p):
 				img.set_pixelv(p - MAP.position, Color.WHITE)
@@ -439,6 +608,8 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 			node.draw.connect(func() -> void: _draw_hung(node, p))
 			_entities.add_child(node)
 	_light_up(p, origin, fuel)
+	if layer == Furnishing.Layer.THING and not _dirty and _indoor.has(origin) and house_cut(origin) <= 0.0:
+		node.visible = false
 	changed.emit()
 
 
@@ -508,7 +679,7 @@ func flames_of(data: Furnishing, turn: int) -> PackedVector2Array:
 func _corner(p: Dictionary, rect: Rect2) -> Vector2:
 	var size := pic_rect(p["data"], p["turn"]).size
 	if (p["data"] as Furnishing).layer == Furnishing.Layer.HUNG:
-		return Vector2(-size.x / 2.0, -17.0 - size.y / 2.0).round()
+		return Vector2(-size.x / 2.0, -HANG - size.y / 2.0).round()
 	return Vector2(roundf(-size.x / 2.0), roundf(rect.end.y - (p["node"] as Node2D).position.y - size.y))
 
 
@@ -808,6 +979,12 @@ static func _is_useful(p: Dictionary) -> bool:
 	return p["store"] != null or not (p["data"] as Furnishing).use in [&"", &"fence", &"pen_gate"] or p["lamp"] != null
 
 
+## Not through a wall: what is in a house is for those who are in it.
+func _is_with(at: Vector2, key: Vector3i) -> bool:
+	var t := Vector2i(key.x, key.y)
+	return not _indoor.has(t) or _house_of.get(t) == _house_of.get(tile_at(at))
+
+
 func _use_near(at: Vector2) -> Vector3i:
 	var best := Vector3i.MAX
 	var near := HANDS
@@ -815,7 +992,7 @@ func _use_near(at: Vector2) -> Vector3i:
 		for y in range(-3, 3):
 			for x in range(-3, 4):
 				var key: Vector3i = _at[layer].get(tile_at(at) + Vector2i(x, y), Vector3i.MAX)
-				if key == Vector3i.MAX or not _is_useful(pieces[key]):
+				if key == Vector3i.MAX or not _is_useful(pieces[key]) or not _is_with(at, key):
 					continue
 				var r := _rect_of(pieces[key]["data"], Vector2i(key.x, key.y))
 				var d := at.distance_to(at.clamp(r.position, r.end)) + 0.1 * at.distance_to(r.get_center())
@@ -832,7 +1009,7 @@ func _use_under(world: Vector2) -> Vector3i:
 	for layer: int in [Furnishing.Layer.THING, Furnishing.Layer.HUNG]:
 		for y in 5:
 			var key: Vector3i = _at[layer].get(tile_at(world) + Vector2i(0, y), Vector3i.MAX)
-			if key == Vector3i.MAX or not _is_useful(pieces[key]):
+			if key == Vector3i.MAX or not _is_useful(pieces[key]) or not _is_with(at, key):
 				continue
 			var p: Dictionary = pieces[key]
 			var r := _rect_of(p["data"], Vector2i(key.x, key.y))
@@ -1033,16 +1210,35 @@ func _open_doors() -> void:
 ## see-through.
 func _cut_walls(player: Player, delta: float) -> void:
 	var here := tile_at(player.global_position)
-	var inside := not player.on_boards and not player.is_flying() and (_indoor.has(here) or _front.has(here))
-	var cut := move_toward(_cut, 1.0 if inside else 0.0, delta * 6.0)
-	if cut != _cut:
-		_cut = cut
-		for t: Vector2i in _front:
-			var p := piece_at(t, Furnishing.Layer.WALL)
-			if not p.is_empty():
-				(p["node"] as Node2D).queue_redraw()
-			if _at[Furnishing.Layer.HUNG].has(t):
-				(pieces[_at[Furnishing.Layer.HUNG][t]]["node"] as Node2D).modulate.a = 1.0 - _cut
+	var inside: int = -1
+	if not player.on_boards and not player.is_flying() and (_indoor.has(here) or _front.has(here)):
+		inside = _house_of.get(here, -1)
+	_cut = 0.0
+	for i in houses.size():
+		var h := houses[i]
+		var cut := move_toward(h["cut"], 1.0 if i == inside else 0.0, delta * 6.0)
+		_cut = maxf(_cut, cut)
+		if cut != float(h["cut"]):
+			if (cut > 0.0) != (float(h["cut"]) > 0.0):
+				h["cut"] = cut
+				_show_inside(h)
+			h["cut"] = cut
+			for t: Vector2i in h["fronts"]:
+				var p := piece_at(t, Furnishing.Layer.WALL)
+				if not p.is_empty():
+					(p["node"] as Node2D).queue_redraw()
+				if _at[Furnishing.Layer.HUNG].has(t):
+					(pieces[_at[Furnishing.Layer.HUNG][t]]["node"] as Node2D).modulate.a = 1.0 - cut
+		for r: Roof in h["roofs"]: # it lets him be seen behind it, and opens for him inside
+			var behind := i != inside and not player.is_flying() and player.global_position.y < r.tiles.position.y * 16.0 + 3.0 \
+				and r.covers().grow_individual(-2, -6, -2, 0).has_point(player.global_position - Vector2(0, 8.0 + player.lift))
+			var want_a := 0.0 if i == inside else (0.42 if behind else 1.0)
+			if r.modulate.a != want_a:
+				r.modulate.a = move_toward(r.modulate.a, want_a, delta * 5.0)
+				r.visible = r.modulate.a > 0.0
+	if _rained != inside:
+		_update_roof()
+		_rained = inside
 	var want := {}
 	if not player.on_boards:
 		var at := player.global_position
@@ -1050,7 +1246,7 @@ func _cut_walls(player: Player, delta: float) -> void:
 			for x in range(-1, 2):
 				var t := here + Vector2i(x, y)
 				var top := float(t.y * TILE)
-				if at.y > top + 1.0 or at.y < top - 48.0 or _front.has(t):
+				if at.y > top + 1.0 or at.y < top - WALL - 16.0 or _front.has(t):
 					continue
 				if wall_at(t) != &"":
 					want[piece_at(t, Furnishing.Layer.WALL)["node"]] = true
@@ -1151,7 +1347,7 @@ func _draw_thing(ci: Node2D, p: Dictionary, rect: Rect2) -> void:
 
 func _draw_hung(ci: Node2D, p: Dictionary) -> void:
 	var r := pic_rect(p["data"], p["turn"])
-	_pic(ci, pic_name(p["data"], p["turn"]), Vector2(-r.size.x / 2.0, -17.0 - r.size.y / 2.0).round(), pic_flipped(p["data"], p["turn"]))
+	_pic(ci, pic_name(p["data"], p["turn"]), Vector2(-r.size.x / 2.0, -HANG - r.size.y / 2.0).round(), pic_flipped(p["data"], p["turn"]))
 
 
 ## In a row of doors every two make a pair: 0 left half, 1 right half, 2 alone.
@@ -1175,8 +1371,10 @@ func _draw_wall(ci: Node2D, t: Vector2i) -> void:
 		return
 	var which := wall_at(t)
 	var foot := 0.5 # the tile's south edge
-	var high := roundf(lerpf(WALL, LOW, _cut)) if _front.has(t) else float(WALL)
-	var v := _variant(t)
+	var look := String((p["data"] as Furnishing).look)
+	var cut := house_cut(t)
+	var high := roundf(lerpf(WALL, LOW, cut)) if _front.has(t) else float(WALL)
+	var v := posmod(t.x, 4)
 	var south := wall_at(t + Vector2i.DOWN)
 	if which == &"door" and _sideways(t):
 		if not bool(p["open"]): # a thin leaf between the two walls
@@ -1188,12 +1386,12 @@ func _draw_wall(ci: Node2D, t: Vector2i) -> void:
 		return
 	if which == &"door":
 		var half := _door_half(t)
-		var part: String = ["door_left", "door_right", "door_one"][half]
+		var part: String = "door_%s_%s" % [look, ["left", "right", "one"][half]]
 		var open := bool(p["open"])
 		if high >= WALL - 1:
-			_pic(ci, "wall_top_%d" % v, Vector2(0, foot - TILE - high))
-			_edges(ci, t, foot - TILE - high)
-		var leaf_rows := minf(high, 25.0)
+			_pic(ci, "top_%s_%d" % [look, _variant(t)], Vector2(0, foot - TILE - high))
+			_edges(ci, t, foot - TILE - high, look)
+		var leaf_rows := minf(high, WALL - 9.0)
 		if half != 1:
 			_pic_foot(ci, ("leaf_open_l" if open else ("leaf_one" if half == 2 else "leaf_l")), Vector2(2 if half == 2 else 3, foot - leaf_rows), leaf_rows)
 		if half == 1:
@@ -1201,23 +1399,23 @@ func _draw_wall(ci: Node2D, t: Vector2i) -> void:
 		_pic_foot(ci, part, Vector2(0, foot - high), high)
 		return
 	if south == &"" or south == &"door" or (_front.has(t + Vector2i.DOWN) and not _front.has(t)):
-		_pic_foot(ci, "wall_face_%d" % v, Vector2(0, foot - high), high)
+		_pic_foot(ci, "face_%s_%d" % [look, v], Vector2(0, foot - high), high)
 		if which == &"window" and high >= WALL - 1:
-			_pic(ci, "window", Vector2(0, foot - high))
+			_pic(ci, "window_" + look, Vector2(0, foot - high))
 		if south == &"":
 			ci.draw_rect(Rect2(0, foot, TILE, 2), Color(0.02, 0.015, 0.01, 0.35))
-	_pic(ci, "wall_top_%d" % v, Vector2(0, foot - TILE - high))
-	_edges(ci, t, foot - TILE - high)
+	_pic(ci, "top_%s_%d" % [look, _variant(t)], Vector2(0, foot - TILE - high))
+	_edges(ci, t, foot - TILE - high, look)
 
 
 ## The light line along the open sides of a wall's top.
-func _edges(ci: Node2D, t: Vector2i, y: float) -> void:
+func _edges(ci: Node2D, t: Vector2i, y: float, look: String) -> void:
 	if wall_at(t + Vector2i.UP) == &"":
-		_pic(ci, "wall_edge_h", Vector2(0, y))
+		_pic(ci, "edge_h_" + look, Vector2(0, y))
 	if wall_at(t + Vector2i.LEFT) == &"":
-		_pic(ci, "wall_edge_v", Vector2(0, y))
+		_pic(ci, "edge_v_" + look, Vector2(0, y))
 	if wall_at(t + Vector2i.RIGHT) == &"":
-		_pic(ci, "wall_edge_v", Vector2(TILE - 3, y), true)
+		_pic(ci, "edge_v_" + look, Vector2(TILE - 3, y), true)
 
 
 func _draw_ghost() -> void:
@@ -1236,21 +1434,22 @@ func _draw_ghost() -> void:
 			var r := pic_rect(data, _turn)
 			_pic(_ghost, pic_name(data, _turn), (rect.get_center() - r.size / 2.0).round(), pic_flipped(data, _turn), tint)
 		Furnishing.Layer.WALL:
-			_pic(_ghost, "wall_top_0", rect.position - Vector2(0, WALL), false, tint)
+			var look := String(data.look)
+			_pic(_ghost, "top_%s_0" % look, rect.position - Vector2(0, WALL), false, tint)
 			var foot := Vector2(rect.position.x, rect.end.y)
 			if data.wall == &"door":
-				_pic(_ghost, "leaf_one", foot + Vector2(2, -25), false, tint)
-				_pic(_ghost, "door_one", foot - Vector2(0, WALL), false, tint)
+				_pic(_ghost, "leaf_one", foot + Vector2(2, 9 - WALL), false, tint)
+				_pic(_ghost, "door_%s_one" % look, foot - Vector2(0, WALL), false, tint)
 			else:
-				_pic(_ghost, "wall_face_0", foot - Vector2(0, WALL), false, tint)
+				_pic(_ghost, "face_%s_0" % look, foot - Vector2(0, WALL), false, tint)
 				if data.wall == &"window":
-					_pic(_ghost, "window", foot - Vector2(0, WALL), false, tint)
+					_pic(_ghost, "window_" + look, foot - Vector2(0, WALL), false, tint)
 		Furnishing.Layer.THING:
 			var r := pic_rect(data, _turn)
 			_pic(_ghost, pic_name(data, _turn), Vector2(rect.get_center().x - r.size.x / 2.0, rect.end.y - r.size.y).round(), pic_flipped(data, _turn), tint)
 		_:
 			var r := pic_rect(data, _turn)
-			_pic(_ghost, pic_name(data, _turn), Vector2(rect.get_center().x - r.size.x / 2.0, rect.end.y - 17.0 - r.size.y / 2.0).round(), pic_flipped(data, _turn), tint)
+			_pic(_ghost, pic_name(data, _turn), Vector2(rect.get_center().x - r.size.x / 2.0, rect.end.y - HANG - r.size.y / 2.0).round(), pic_flipped(data, _turn), tint)
 
 
 func _draw_hint() -> void:
@@ -1367,7 +1566,7 @@ func save_state() -> Dictionary:
 		var p: Dictionary = pieces[key]
 		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
 			(p["lamp"] as Lamp).save_state() if p["lamp"] else null])
-	return {"pieces": list, "town": TownPlan.VERSION}
+	return {"pieces": list, "town": TownPlan.VERSION, "looks": true}
 
 
 func load_state(state: Dictionary) -> void:
@@ -1383,6 +1582,8 @@ func load_state(state: Dictionary) -> void:
 			left.append_array((r[3] as Array).filter(func(e: Array) -> bool: return not e.is_empty()))
 			return false)
 		HomeStarter.raise_town(self)
+	if not state.has("looks"): # from before the houses differed
+		rows = rows.map(func(r: Array) -> Array: return [HomeStarter.dressed(StringName(r[0]), r[1])] + r.slice(1))
 	for row: Array in rows:
 		put(StringName(row[0]), row[1], int(row[2]), row[3], row[4] if row.size() > 4 else null)
 		if row.size() <= 4: # a game from before fires needed fuel

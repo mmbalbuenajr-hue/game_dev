@@ -19,9 +19,11 @@ const INSIDE: Array = [
 	["chair", Vector2i(153, 100), 2], ["chair", Vector2i(154, 100), 2], ["chair", Vector2i(151, 99), 1], ["chair", Vector2i(156, 99), 3],
 	["candle_stand", Vector2i(149, 98), 0],
 	["potted_herb", Vector2i(161, 98), 0], ["candle_stand", Vector2i(158, 97), 0], ["chest", Vector2i(160, 99), 0], ["chest", Vector2i(160, 101), 0],
-	["chest", Vector2i(157, 102), 0], ["chest", Vector2i(157, 100), 0], ["keg", Vector2i(150, 102), 0],
+	["chest", Vector2i(149, 100), 0], ["chest", Vector2i(157, 102), 0], ["chest", Vector2i(157, 100), 0], ["keg", Vector2i(150, 102), 0],
 	["wall_torch", Vector2i(152, 103), 1], ["wall_torch", Vector2i(155, 103), 0], ["banner", Vector2i(150, 103), 0], ["banner", Vector2i(156, 103), 0],
 ]
+const LOOK := "stone_" ## what his walls are of ("": logs, "stone_", "daub_")
+const ROOF: Array = [&"shingle", "long", true] ## Home._cover
 const STOCK := 999 ## of every piece, in the chests (for testing)
 ## In the kitchen's chest: materials, fuel and something to cook with.
 const MATERIALS := {"logs": 99, "sticks": 99, "stones": 99, "plant_fiber": 99, "charcoal": 40, "marshwort": 10, "carrot": 20,
@@ -39,12 +41,12 @@ static func furnish(home: Home) -> void:
 			var t := Vector2i(x, y)
 			home.put(&"stone_floor" if KITCHEN.any(func(r: Rect2i) -> bool: return r.has_point(t)) else &"plank_floor", t)
 			if x == HOUSE.position.x or x == HOUSE.end.x - 1 or y == HOUSE.position.y or y == HOUSE.end.y - 1:
-				home.put(&"door" if t in DOORS else &"window" if t in WINDOWS else &"wall", t)
+				home.put(StringName(LOOK + ("door" if t in DOORS else "window" if t in WINDOWS else "wall")), t)
 	raise_town(home)
 	var stock := _stock()
 	for row: Array in INSIDE:
 		var contents: Array = []
-		if row[0] == "chest" and KITCHEN[1].has_point(row[1]):
+		if row[0] == "chest" and row[1] == Vector2i(146, 100):
 			for id: String in MATERIALS:
 				contents.append(["res://data/items/%s.tres" % id, MATERIALS[id], 0, 0.0])
 		elif row[0] == "chest":
@@ -68,6 +70,16 @@ static func raise_town(home: Home) -> void:
 		home.stock_fire(row[1], home.kind(StringName(row[0])))
 
 
+## An older game's plain wall as the house it belongs to has it now.
+static func dressed(id: StringName, at: Vector2i) -> StringName:
+	if not id in [&"wall", &"window", &"door"]:
+		return id
+	if HOUSE.has_point(at):
+		return StringName(LOOK + id)
+	var b := TownPlan.building_at(at)
+	return StringName(String(TownPlan.BUILDINGS[b]["look"]) + id) if b != &"" else id
+
+
 ## A fence round `r` with a gate in it, and what stands inside.
 static func raise_pen(home: Home, r: Rect2i, gate: Vector2i, things: Array) -> void:
 	for y in range(r.position.y, r.end.y):
@@ -81,15 +93,16 @@ static func raise_pen(home: Home, r: Rect2i, gate: Vector2i, things: Array) -> v
 ## One building of the town: floor, walls, doors, windows, and what is in it.
 static func _raise(home: Home, b: Dictionary) -> void:
 	var r: Rect2i = b["rect"]
+	var look: String = b["look"]
 	var parted: int = b.get("inner_x", -1)
 	for y in r.size.y:
 		for x in r.size.x:
 			var at := Vector2i(x, y)
 			home.put(b["floor_right"] if parted >= 0 and x > parted else b["floor"], r.position + at)
 			if x == 0 or y == 0 or x == r.size.x - 1 or y == r.size.y - 1:
-				home.put(&"door" if at in b["doors"] else &"window" if at in b["windows"] else &"wall", r.position + at)
+				home.put(StringName(look + ("door" if at in b["doors"] else "window" if at in b["windows"] else "wall")), r.position + at)
 			elif x == parted:
-				home.put(&"door" if y == int(b["inner_door"]) else &"wall", r.position + at)
+				home.put(StringName(look + ("door" if y == int(b["inner_door"]) else "wall")), r.position + at)
 	for row: Array in b["things"]:
 		var at: Vector2i = r.position + (row[1] as Vector2i)
 		home.put(StringName(row[0]), at, row[2])

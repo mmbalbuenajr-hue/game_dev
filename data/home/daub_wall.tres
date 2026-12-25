@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_nesxh"]
+
+[resource]
+script = ExtResource("1_nesxh")
+id = &"daub_wall"
+layer = 2
+pics = PackedStringArray("wall")
+wall = &"wall"
+look = &"daub"
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

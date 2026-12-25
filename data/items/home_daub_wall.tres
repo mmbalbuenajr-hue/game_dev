@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/daub_wall.tres" id="1_rfxlk"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_daub_wall.png" id="2_a0jyc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_u3tcw"]
+
+[resource]
+script = ExtResource("3_u3tcw")
+id = &"home_daub_wall"
+display_name = "Plastered Wall"
+description = "Lime and clay on wattle, between good oak posts."
+icon = ExtResource("2_a0jyc")
+max_stack = 999
+furnishing = ExtResource("1_rfxlk")

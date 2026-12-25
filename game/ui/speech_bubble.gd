@@ -66,6 +66,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	visible = home == null or not home.is_hidden((get_parent() as Node2D).global_position) # (not through a roof)
 	var pop := 0.14
 	if _t < pop: # pop in with a small overshoot
 		var k := _t / pop

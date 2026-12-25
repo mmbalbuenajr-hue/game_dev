@@ -6,7 +6,7 @@ from PIL import Image
 from make_trade_art import hx, box, outline, plank, drawn, OAK, STONE, IRON, C, OUT
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-THATCH = [hx(c) for c in ("4a3518", "6b4e24", "8f6c34", "b08a48", "cba862", "e2c684")]
+THATCH = [hx(c) for c in ("48311a", "694a26", "866333", "a07a41", "b79255", "cbae72")]
 DARK = [hx(c) for c in ("0f0a08", "1a120d", "261a12")]
 STRAW = [hx(c) for c in ("7a5a28", "a8823e", "cda858", "e6ca80")]
 WATER = [hx(c) for c in ("1c3440", "2a4c58", "3f6a74", "6c98a0")]

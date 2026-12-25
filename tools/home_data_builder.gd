@@ -6,9 +6,15 @@ extends SceneTree
 const F := Furnishing.Layer
 ## id: [name, tab at the workbench, layer, size, pics (each a way to turn it), {materials}, what it is, {the rest}]
 const THINGS := {
-	"wall": ["Timber Wall", "House", F.WALL, Vector2i(1, 1), ["wall_face_0"], {"logs": 2}, "Close a room in and the rain stays out.", {"wall": &"wall", "many": 2}],
+	"wall": ["Log Wall", "House", F.WALL, Vector2i(1, 1), ["wall_face_0"], {"logs": 2}, "Close a room in and the rain stays out.", {"wall": &"wall", "many": 2}],
 	"window": ["Shuttered Window", "House", F.WALL, Vector2i(1, 1), ["wall_face_0"], {"logs": 2, "sticks": 2}, "Horn panes in an iron lattice.", {"wall": &"window"}],
 	"door": ["Plank Door", "House", F.WALL, Vector2i(1, 1), ["wall_face_0"], {"logs": 3, "stones": 1}, "Opens for you. Two side by side make a wide one.", {"wall": &"door"}],
+	"stone_wall": ["Stone Wall", "House", F.WALL, Vector2i(1, 1), ["wall"], {"stones": 3}, "Cold, heavy, and it will outlive you.", {"wall": &"wall", "look": &"stone", "many": 2}],
+	"stone_window": ["Stone Window", "House", F.WALL, Vector2i(1, 1), ["wall"], {"stones": 3, "sticks": 2}, "For a stone wall.", {"wall": &"window", "look": &"stone"}],
+	"stone_door": ["Stone Doorway", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2, "stones": 3}, "For a stone wall. Two side by side make a wide one.", {"wall": &"door", "look": &"stone"}],
+	"daub_wall": ["Plastered Wall", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 1, "plant_fiber": 1, "stones": 1}, "Lime and clay on wattle, between good oak posts.", {"wall": &"wall", "look": &"daub", "many": 2}],
+	"daub_window": ["Plastered Window", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 1, "plant_fiber": 1, "stones": 1, "sticks": 2}, "For a plastered wall.", {"wall": &"window", "look": &"daub"}],
+	"daub_door": ["Plastered Doorway", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2, "stones": 3}, "For a plastered wall. Two side by side make a wide one.", {"wall": &"door", "look": &"daub"}],
 	"plank_floor": ["Plank Floor", "House", F.FLOOR, Vector2i(1, 1), ["floor_plank"], {"logs": 1}, "Good dry boards. A shovel lifts them.", {"many": 4}],
 	"stone_floor": ["Flagstone Floor", "House", F.FLOOR, Vector2i(1, 1), ["floor_stone"], {"stones": 1}, "For kitchens and hearths.", {"many": 2}],
 
@@ -138,6 +144,7 @@ static func build() -> void:
 			f.size = row[3]
 			f.pics = PackedStringArray(row[4])
 			f.wall = rest.get("wall", &"")
+			f.look = rest.get("look", &"log")
 			f.solid = rest.get("solid", row[2] == F.THING or row[2] == F.WALL)
 			f.slots = rest.get("slots", 0)
 			f.open_pic = rest.get("open", "")
