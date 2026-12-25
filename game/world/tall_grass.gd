@@ -66,6 +66,7 @@ var _clumps: Array[Texture2D] = []
 var _stubbles: Array[Texture2D] = []
 var _cells: Dictionary = {} # Vector2i -> Sprite2D
 var _noise := FastNoiseLite.new()
+var _rules: Dictionary = {}
 var _wild: Dictionary = {} # wilds chunk -> its cells with grass on them
 var _cut: Dictionary = {} # Vector2i -> day it was cut
 var _tufts: Dictionary = {} # Vector2i -> the short grass there (Node2D)
@@ -450,6 +451,7 @@ func _build() -> void:
 	var entities := _ground.get_parent().get_node_or_null(^"Entities") as Node2D
 	if entities == null:
 		return
+	_rules = meadow_rules()
 	_noise.seed = rng_seed
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_noise.frequency = noise_frequency
@@ -490,6 +492,43 @@ func _build() -> void:
 			_on_chunk_loaded(key, wilds.chunks()[key])
 
 
+## What decides where a meadow is out in the wilds, for `meadow` (LandWorker has its own).
+func meadow_rules() -> Dictionary:
+	return {"seed": rng_seed, "frequency": noise_frequency, "threshold": patch_threshold, "accents": accent_chance}
+
+
+static func _meadow_noise(rules: Dictionary) -> FastNoiseLite:
+	var noise := FastNoiseLite.new()
+	noise.seed = rules["seed"]
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = rules["frequency"]
+	noise.fractal_octaves = 2
+	return noise
+
+
+## The clumps of a wild chunk: [cell, foot, flipped, which]. `data`: what WildsGen says of it, `wet`: cells with water.
+static func meadow(key: Vector2i, data: Dictionary, rules: Dictionary, wet: Dictionary) -> Array:
+	var out: Array = []
+	if not rules.has("noise"):
+		rules["noise"] = _meadow_noise(rules)
+	var noise: FastNoiseLite = rules["noise"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([rules["seed"], key])
+	var solid: Dictionary = data["solid"]
+	for t: Array in data["tiles"]:
+		var cell: Vector2i = t[0]
+		if noise.get_noise_2d(cell.x, cell.y) < rules["threshold"] or int(Puddles.DIRT_CORNERS.get(t[1], 4)) > MAX_DIRT or solid.has(cell - key * WildsGen.CHUNK):
+			continue
+		var base := (Vector2(cell * 16) + Vector2(8, 8) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-1, 9))).round()
+		var flip := rng.randf() < 0.5
+		var dry := true
+		for i in 25:
+			dry = dry and not wet.has(cell + Vector2i(i % 5 - 2, i / 5 - 2))
+		if dry:
+			out.append([cell, base, flip, clump_index(cell, rules["accents"])])
+	return out
+
+
 ## A piece of the wilds is there: its meadows grow in it (always the same ones), cut where he cut them.
 func _on_chunk_loaded(key: Vector2i, chunk: Node2D) -> void:
 	var mine: Array[Vector2i] = []
@@ -501,23 +540,17 @@ func _on_chunk_loaded(key: Vector2i, chunk: Node2D) -> void:
 			if _mown.has(cell):
 				_show_tuft(n as Node2D, false)
 	var wilds := Wilds.of(get_tree())
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([rng_seed, key])
-	var solid: Dictionary = wilds.data(key)["solid"]
-	for y in WildsGen.CHUNK:
-		for x in WildsGen.CHUNK:
-			var cell := key * WildsGen.CHUNK + Vector2i(x, y)
-			if WildsGen.CORE.has_point(cell) or _noise.get_noise_2d(cell.x, cell.y) < patch_threshold or _dirt(cell) > MAX_DIRT \
-					or solid.has(Vector2i(x, y)) or not WildsGen.RECT.has_point(cell):
-				continue
-			var base := (Vector2(cell * 16) + Vector2(8, 8) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-1, 9))).round()
-			var flip := rng.randf() < 0.5
-			if _kept_clear(cell) or _near_water(cell):
-				continue
-			_plant(chunk, cell, base, flip)
-			mine.append(cell)
-			if _cut.has(cell):
-				_paint(_cells[cell] as Sprite2D, _stubbles[absi(cell.x + cell.y) % _stubbles.size()])
+	var data := wilds.data(key)
+	if not data.has("grass"):
+		data["grass"] = meadow(key, data, _rules, wilds.wet)
+	for g: Array in data["grass"]:
+		var cell: Vector2i = g[0]
+		if _kept_clear(cell):
+			continue
+		_plant(chunk, cell, g[1], g[2])
+		mine.append(cell)
+		if _cut.has(cell):
+			_paint(_cells[cell] as Sprite2D, _stubbles[absi(cell.x + cell.y) % _stubbles.size()])
 	_wild[key] = mine
 
 
@@ -543,11 +576,15 @@ func _plant(chunk: Node2D, cell: Vector2i, base: Vector2, flip: bool) -> void:
 ## This tile's clump (always the same one, so it grows back as it was): plain grass, or here and there
 ## a flowering one; which flower goes by area, so they gather.
 func _clump_for(cell: Vector2i) -> Texture2D:
+	return _clumps[clump_index(cell, accent_chance)]
+
+
+static func clump_index(cell: Vector2i, accents: float) -> int:
 	var h := absi(hash(cell))
-	if float(h % 1000) / 1000.0 < accent_chance:
+	if float(h % 1000) / 1000.0 < accents:
 		var area := absi(hash(Vector2i(floori(cell.x / 9.0), floori(cell.y / 9.0))))
-		return _clumps[PLAIN_CLUMPS + area % (CLUMPS - PLAIN_CLUMPS)]
-	return _clumps[(h / 1000) % PLAIN_CLUMPS]
+		return PLAIN_CLUMPS + area % (CLUMPS - PLAIN_CLUMPS)
+	return (h / 1000) % PLAIN_CLUMPS
 
 
 func _dirt(cell: Vector2i) -> int:

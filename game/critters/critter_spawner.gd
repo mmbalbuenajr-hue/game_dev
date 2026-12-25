@@ -173,6 +173,8 @@ func _crow_visit() -> void:
 
 ## Brings every species back up to its number round the player (if it is out now).
 func top_up() -> void:
+	if _player is Player and (_player as Player).is_flying():
+		return
 	_crow_visit()
 	var counts := {}
 	for node: Node in get_tree().get_nodes_in_group(&"critter"):

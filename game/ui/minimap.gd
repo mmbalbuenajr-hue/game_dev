@@ -229,6 +229,18 @@ func _make_page(page: Vector2i) -> void:
 		_job = {}
 
 
+## Is what grows on a page and round it worked out (Wilds does that beside the game)?
+func _known(page: Vector2i) -> bool:
+	var wilds := Wilds.of(get_tree())
+	var all := true
+	if wilds:
+		for y in range(-1, 2):
+			for x in range(-1, 2):
+				if Wilds._has_wild(page + Vector2i(x, y)) and not wilds.knows(page + Vector2i(x, y)):
+					all = false
+	return all
+
+
 func _new_job(page: Vector2i) -> Dictionary:
 	_stale.erase(page)
 	return {"page": page, "base": Image.create(PAGE * PX, PAGE * PX, false, Image.FORMAT_RGBA8), "row": 0}
@@ -464,7 +476,8 @@ func _process(delta: float) -> void:
 			if _explored.has(page) and (not _pages.has(page) or _stale.has(page)):
 				_job = _new_job(page)
 				break
-	while not _job.is_empty() and Time.get_ticks_usec() < until:
+	var known := _job.is_empty() or _known(_job["page"])
+	while known and not _job.is_empty() and Time.get_ticks_usec() < until:
 		if _work_on(_job):
 			_job = {}
 	# redrawn when the picture would move by a pixel, else a few times a second

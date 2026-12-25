@@ -167,95 +167,126 @@ func atlas(cell: Vector2i) -> Vector2i:
 	return _wang[bits]
 
 
-## A chunk of the land: {"tiles": [[cell, atlas, alternative]], "props": [[name, position, flipped]], "lilies": [...]}.
+## A chunk of the land: {"tiles": [[cell, atlas, alternative]], "props": [[name, position, flipped]], "lilies": [...], "solid": {}}.
 ## Only what lies outside the old map.
 func chunk(key: Vector2i) -> Dictionary:
+	var work := begin(key)
+	while not step(work):
+		pass
+	return work["out"]
+
+
+## The same a piece at a time (LandWorker): begin, then step until it says it is done; it is in "out" then.
+func begin(key: Vector2i) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([SEED, "chunk", key])
-	var from := key * CHUNK
-	var near_road := _road_at(Vector2(from) + Vector2(12, 12)) < 26.0
-	# the corners
 	var side := CHUNK + 1
-	var dirt := PackedByteArray()
-	dirt.resize(side * side)
 	var bank := PackedFloat32Array()
 	bank.resize(side * side)
 	var way := PackedFloat32Array()
 	way.resize(side * side)
-	for y in side:
-		for x in side:
-			var at := Vector2(from + Vector2i(x, y))
-			var i := y * side + x
-			bank[i] = shore(at)
-			way[i] = road(at) if near_road else INF
-			dirt[i] = 1 if bank[i] < 2.2 or way[i] < ROAD_HALF or _dirt.get_noise_2dv(at) > 0.22 else 0
-	var tiles: Array = []
-	var cells: Array[Vector2i] = []
-	for y in CHUNK:
-		for x in CHUNK:
-			var cell := from + Vector2i(x, y)
-			var alt := rng.randi_range(0, 7)
-			if CORE.has_point(cell) or not RECT.has_point(cell):
-				continue
-			var i := y * side + x
-			var bits := (0 if dirt[i] else 1) | (0 if dirt[i + 1] else 2) | (0 if dirt[i + side] else 4) | (0 if dirt[i + side + 1] else 8)
-			tiles.append([cell, _wang[bits], alt if bits == 0 or bits == 15 else 0])
-			cells.append(Vector2i(x, y))
-	# what stands there
-	var props: Array = []
-	var lilies: Array = []
-	var solid := {}
-	var ring := {}
-	var taken := {}
-	_shuffle(cells, rng)
-	for c in cells: # trees, thick here and thin there
-		var at := _base(from + c)
-		var i := c.y * side + c.x
-		var wood := _broad.get_noise_2dv(Vector2(from + c))
-		var chance := clampf(((_thick.get_noise_2dv(at) + 1.0) * 0.5 - 0.55 + wood * 0.13) * 1.25, 0.0, 0.5)
-		if rng.randf() < chance and bank[i] > 3.4 and way[i] > ROAD_HALF + 1.4:
-			_solid(_pick(TREES, rng), c, from, props, solid, ring, taken, rng)
+	return {"key": key, "rng": rng, "stage": 0, "row": 0, "near_road": _road_at(Vector2(key * CHUNK) + Vector2(12, 12)) < 26.0,
+		"bank": bank, "way": way, "dirt": [], "cells": [] as Array[Vector2i], "taken": {}, "ring": {},
+		"out": {"tiles": [], "props": [], "lilies": [], "solid": {}}}
+
+
+func step(work: Dictionary) -> bool:
+	var key: Vector2i = work["key"]
+	var rng: RandomNumberGenerator = work["rng"]
+	var from := key * CHUNK
+	var side := CHUNK + 1
+	if work["stage"] == 0: # the corners, five rows at a time
+		var near_road: bool = work["near_road"]
+		var dirt: Array = work["dirt"]
+		for y in range(work["row"], work["row"] + 5):
+			for x in side:
+				var at := Vector2(from + Vector2i(x, y))
+				var i := y * side + x
+				var b := shore(at)
+				var w := road(at) if near_road else INF
+				work["bank"][i] = b
+				work["way"][i] = w
+				dirt.append(b < 2.2 or w < ROAD_HALF or _dirt.get_noise_2dv(at) > 0.22)
+		work["row"] += 5
+		if work["row"] >= side:
+			work["stage"] = 1
+		return false
+	var bank: PackedFloat32Array = work["bank"]
+	var way: PackedFloat32Array = work["way"]
+	var cells: Array[Vector2i] = work["cells"]
+	var props: Array = work["out"]["props"]
+	var lilies: Array = work["out"]["lilies"]
+	var solid: Dictionary = work["out"]["solid"]
+	var ring: Dictionary = work["ring"]
+	var taken: Dictionary = work["taken"]
 	var here := cells.size() / 2560.0 # the numbers below are for 2560 tiles
-	var rocky := _rock.get_noise_2dv(Vector2(from) + Vector2(12, 12)) > 0.42
-	_shuffle(cells, rng)
-	for n in mini(roundi((45.0 + (60.0 if rocky else 0.0)) * here), cells.size()):
-		var c := cells[n]
-		var i := c.y * side + c.x
-		if bank[i] > 3.0 and way[i] > ROAD_HALF + 1.2:
-			_any(_pick(ROCKY if rocky and rng.randf() < 0.75 else LARGE, rng), c, from, props, solid, ring, taken, rng)
-	_shuffle(cells, rng)
-	var left := roundi(170.0 * here)
-	for c in cells:
-		if left <= 0:
-			break
-		var i := c.y * side + c.x
-		if bank[i] > 2.6 and way[i] > ROAD_HALF + 0.6 and _any(_pick(SMALL, rng), c, from, props, solid, ring, taken, rng):
-			left -= 1
-	for n in roundi(450.0 * here):
-		var c := cells[rng.randi() % cells.size()]
-		var i := c.y * side + c.x
-		if not solid.has(c) and bank[i] > 2.4 and way[i] > ROAD_HALF:
-			props.append(["grass_clump_%d" % rng.randi_range(1, 8), Vector2((from + c) * 16) + Vector2(rng.randi_range(2, 14), rng.randi_range(6, 15)), rng.randf() < 0.5])
-	# the banks: reeds, sedge, marshwort, stones; lilies on the water near them
-	for c in cells:
-		var i := c.y * side + c.x
-		var b := bank[i]
-		if b > 3.0 or b < -3.2 or taken.has(c):
-			continue
-		var wet := (1 if b < 0.0 else 0) + (1 if bank[i + 1] < 0.0 else 0) + (1 if bank[i + side] < 0.0 else 0) + (1 if bank[i + side + 1] < 0.0 else 0)
-		var mid := Vector2((from + c) * 16) + Vector2(8, 8)
-		var roll := rng.randf()
-		if wet == 4:
-			if roll < 0.16 and (c.x + c.y) % 2 == 0:
-				lilies.append(["lily_flower_%d" % rng.randi_range(1, 2) if rng.randf() < 0.22 else "lily_pad_%d" % rng.randi_range(1, 5),
-					mid + Vector2(rng.randi_range(-3, 3), rng.randi_range(3, 6)), rng.randf() < 0.5])
-		elif wet >= 1:
-			if roll < 0.48:
-				props.append([REEDS[rng.randi() % REEDS.size()], mid + Vector2(rng.randi_range(-3, 3), rng.randi_range(2, 6)), rng.randf() < 0.5])
-		elif b < 2.0 and roll < 0.4:
-			props.append([("marshwort_%d" % rng.randi_range(1, 3)) if roll < 0.08 else ("pond_stone_%d" % rng.randi_range(1, 2) if roll < 0.14 else "sedge_%d" % rng.randi_range(1, 2)),
-				mid + Vector2(rng.randi_range(-3, 3), 4), rng.randf() < 0.5])
-	return {"tiles": tiles, "props": props, "lilies": lilies, "solid": solid}
+	match int(work["stage"]):
+		1:
+			var dirt: Array = work["dirt"]
+			var tiles: Array = work["out"]["tiles"]
+			for y in CHUNK:
+				for x in CHUNK:
+					var cell := from + Vector2i(x, y)
+					var alt := rng.randi_range(0, 7)
+					if CORE.has_point(cell) or not RECT.has_point(cell):
+						continue
+					var i := y * side + x
+					var bits := (0 if dirt[i] else 1) | (0 if dirt[i + 1] else 2) | (0 if dirt[i + side] else 4) | (0 if dirt[i + side + 1] else 8)
+					tiles.append([cell, _wang[bits], alt if bits == 0 or bits == 15 else 0])
+					cells.append(Vector2i(x, y))
+		2: # what stands there
+			_shuffle(cells, rng)
+			for c in cells: # trees, thick here and thin there
+				var at := _base(from + c)
+				var i := c.y * side + c.x
+				var wood := _broad.get_noise_2dv(Vector2(from + c))
+				var chance := clampf(((_thick.get_noise_2dv(at) + 1.0) * 0.5 - 0.55 + wood * 0.13) * 1.25, 0.0, 0.5)
+				if rng.randf() < chance and bank[i] > 3.4 and way[i] > ROAD_HALF + 1.4:
+					_solid(_pick(TREES, rng), c, from, props, solid, ring, taken, rng)
+		3:
+			var rocky := _rock.get_noise_2dv(Vector2(from) + Vector2(12, 12)) > 0.42
+			_shuffle(cells, rng)
+			for n in mini(roundi((45.0 + (60.0 if rocky else 0.0)) * here), cells.size()):
+				var c := cells[n]
+				var i := c.y * side + c.x
+				if bank[i] > 3.0 and way[i] > ROAD_HALF + 1.2:
+					_any(_pick(ROCKY if rocky and rng.randf() < 0.75 else LARGE, rng), c, from, props, solid, ring, taken, rng)
+		4:
+			_shuffle(cells, rng)
+			var left := roundi(170.0 * here)
+			for c in cells:
+				if left <= 0:
+					break
+				var i := c.y * side + c.x
+				if bank[i] > 2.6 and way[i] > ROAD_HALF + 0.6 and _any(_pick(SMALL, rng), c, from, props, solid, ring, taken, rng):
+					left -= 1
+			for n in roundi(450.0 * here):
+				var c := cells[rng.randi() % cells.size()]
+				var i := c.y * side + c.x
+				if not solid.has(c) and bank[i] > 2.4 and way[i] > ROAD_HALF:
+					props.append(["grass_clump_%d" % rng.randi_range(1, 8), Vector2((from + c) * 16) + Vector2(rng.randi_range(2, 14), rng.randi_range(6, 15)), rng.randf() < 0.5])
+		_: # the banks: reeds, sedge, marshwort, stones; lilies on the water near them
+			for c in cells:
+				var i := c.y * side + c.x
+				var b := bank[i]
+				if b > 3.0 or b < -3.2 or taken.has(c):
+					continue
+				var wet := (1 if b < 0.0 else 0) + (1 if bank[i + 1] < 0.0 else 0) + (1 if bank[i + side] < 0.0 else 0) + (1 if bank[i + side + 1] < 0.0 else 0)
+				var mid := Vector2((from + c) * 16) + Vector2(8, 8)
+				var roll := rng.randf()
+				if wet == 4:
+					if roll < 0.16 and (c.x + c.y) % 2 == 0:
+						lilies.append(["lily_flower_%d" % rng.randi_range(1, 2) if rng.randf() < 0.22 else "lily_pad_%d" % rng.randi_range(1, 5),
+							mid + Vector2(rng.randi_range(-3, 3), rng.randi_range(3, 6)), rng.randf() < 0.5])
+				elif wet >= 1:
+					if roll < 0.48:
+						props.append([REEDS[rng.randi() % REEDS.size()], mid + Vector2(rng.randi_range(-3, 3), rng.randi_range(2, 6)), rng.randf() < 0.5])
+				elif b < 2.0 and roll < 0.4:
+					props.append([("marshwort_%d" % rng.randi_range(1, 3)) if roll < 0.08 else ("pond_stone_%d" % rng.randi_range(1, 2) if roll < 0.14 else "sedge_%d" % rng.randi_range(1, 2)),
+						mid + Vector2(rng.randi_range(-3, 3), 4), rng.randf() < 0.5])
+			return true
+	work["stage"] += 1
+	return false
 
 
 static func _base(cell: Vector2i) -> Vector2:

@@ -7,6 +7,8 @@ extends Node
 ## A chunk is a y-sorted Node2D in group map_chunk (meta chunk_rect) under Entities, like the old map's, so
 ## whatever looks through those finds what grows here too. What he changes out here is kept by those who keep it
 ## for the old map (Harvesting, TallGrass, Fort, Home...): `chunk_loaded` tells them a chunk is back.
+## While he flies none of that is put up: he sees pictures of it (FarLand), and only where he comes down
+## (ready_for) does the real thing stand. What grows where is worked out beside the game (LandWorker).
 ## Without the wilds (a dungeon) `Wilds.of` is null.
 
 signal chunk_loaded(key: Vector2i, chunk: Node2D)
@@ -18,7 +20,11 @@ const FOR_OTHERS := 700.0 ## px round the other players (the host's monsters wal
 const FRAME_MS := 2.2
 const GROUND_ART := 0 # the ground tileset's source
 
+const LANDING := Vector2(380, 250) ## px round the place he comes down at, at the usual view
+
 var gen: WildsGen
+var far: FarLand
+var wet: Dictionary = {} ## cells with water
 var ground: TileMapLayer
 var entities: Node2D
 var decor: Node2D
@@ -29,6 +35,16 @@ var _job: Dictionary = {}
 var _ripe: Array = [] # [frames left, key, how many listeners know]: standing, but not yet in the physics space
 var _scenes: Dictionary = {}
 var _look: float = 0.0
+var _worker := LandWorker.new()
+var _task: int = -1
+var threads: bool = not OS.has_feature("web") ## (the web build has none)
+var _asked: Dictionary = {} # what the worker is at
+var _asks: Array[Vector2i] = [] # chunks somebody wants to know about
+var _rush: float = 0.0 # s: he wants to land here
+var _dying: Array = [] # [node, chunk, row]: chunks let go, a little each frame
+var _bare: Dictionary = {} # cells out here somebody built or dug on
+var _bare_old: float = 0.0
+var _was_flat := false
 
 
 static func of(tree: SceneTree) -> Wilds:
@@ -54,6 +70,30 @@ func setup(ground_: TileMapLayer, entities_: Node2D, decor_: Node2D, water: Tile
 	decor = decor_
 	gen = WildsGen.new(_wang_of(ground.tile_set.get_source(GROUND_ART) as TileSetAtlasSource))
 	_fill_waters(water, ponds)
+	if water:
+		for cell in water.get_used_cells():
+			wet[cell] = true
+	_worker.gen = WildsGen.new(_wang_of(ground.tile_set.get_source(GROUND_ART) as TileSetAtlasSource))
+	_worker.wet = wet
+	far = FarLand.new()
+	far.setup(ground, gen)
+	var plots := ground.get_parent().get_node_or_null(^"FarmLand")
+	ground.get_parent().add_child(far)
+	if plots:
+		ground.get_parent().move_child(far, plots.get_index())
+	_listen.call_deferred()
+
+
+func _listen() -> void:
+	var harvesting := get_tree().get_first_node_in_group(&"harvesting") as Harvesting
+	if harvesting:
+		harvesting.object_broken.connect(func(at: Vector2, _tree: bool) -> void: far.changed(at))
+
+
+func _exit_tree() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
 
 
 ## Corner letters (G grass, D dirt) -> tile, read off the tileset's terrain.
@@ -142,12 +182,25 @@ func chunks() -> Dictionary:
 ## What WildsGen says of a chunk.
 func data(key: Vector2i) -> Dictionary:
 	if not _data.has(key):
-		if _data.size() > 160:
-			for old: Vector2i in _data.keys().slice(0, 40):
-				if not _chunks.has(old):
-					_data.erase(old)
-		_data[key] = gen.chunk(key)
+		_keep(key, gen.chunk(key))
 	return _data[key]
+
+
+func _keep(key: Vector2i, what: Dictionary) -> void:
+	if _data.size() > 200:
+		for old: Vector2i in _data.keys().slice(0, 50):
+			if not _chunks.has(old):
+				_data.erase(old)
+	_data[key] = what
+
+
+## Is that known already? If not it is worked out beside the game; ask again in a few frames.
+func knows(key: Vector2i) -> bool:
+	if _data.has(key):
+		return true
+	if not key in _asks:
+		_asks.append(key)
+	return false
 
 
 ## The thing that grows at exactly that spot, loaded or not: [name, position, flipped], or [].
@@ -172,8 +225,12 @@ func is_open(world: Vector2) -> bool:
 
 func _views(margin: float) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
-	out.append(view.grow(margin))
+	if is_high():
+		var him := _him()
+		if _rush > 0.0 or not him.mount.flying or him.velocity.length() < 60.0: # hovering: he may want to land
+			out.append(_landing(him.global_position).grow(maxf(margin - AHEAD, 0.0)))
+	else:
+		out.append(_view().grow(margin))
 	if Coop.hosting():
 		for who in Coop.players(get_tree()):
 			out.append(Rect2(who.global_position, Vector2.ZERO).grow(FOR_OTHERS + margin - AHEAD))
@@ -192,6 +249,39 @@ func _wanted(views: Array[Rect2]) -> Array[Vector2i]:
 	return out
 
 
+func _view() -> Rect2:
+	return get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+
+
+func _him() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+## He is up in the air (this player).
+func is_high() -> bool:
+	var him := _him()
+	return him != null and him.mount != null and him.mount.air > 0.0
+
+
+## The great forest is only a picture now?
+static func is_flat(tree: SceneTree) -> bool:
+	var wilds := of(tree)
+	return wilds != null and wilds.far != null and wilds.far.flat
+
+
+static func _landing(at: Vector2) -> Rect2:
+	return Rect2(at - LANDING / CameraZoom.goal, LANDING * 2.0 / CameraZoom.goal)
+
+
+## Does the real land stand where he wants to come down? If not it is put up at once: ask again.
+func ready_for(at: Vector2) -> bool:
+	_rush = 0.6
+	for key in _wanted([_landing(at)]):
+		if not _chunks.has(key) or _ripe.any(func(r: Array) -> bool: return r[1] == key):
+			return false
+	return true
+
+
 static func _has_wild(key: Vector2i) -> bool:
 	var r := Rect2i(key * WildsGen.CHUNK, Vector2i(WildsGen.CHUNK, WildsGen.CHUNK))
 	return WildsGen.RECT.intersects(r) and not WildsGen.CORE.encloses(r)
@@ -200,27 +290,35 @@ static func _has_wild(key: Vector2i) -> bool:
 func _process(delta: float) -> void:
 	if gen == null:
 		return
-	var until := Time.get_ticks_usec() + int(FRAME_MS * 1000.0 * clampf(delta * 60.0, 1.0, 4.0) * (1.6 if CameraZoom.aloft else 1.0)) # (more at a time on a slow PC, and in flight)
+	_rush = maxf(_rush - delta, 0.0)
+	var high := is_high()
+	var him := _him()
+	var winged := him != null and him.mount != null and him.mount.data.flies # (the first pictures are painted before he takes off)
+	_serve(winged)
+	_see(high, winged, delta)
+	_bury()
+	var until := Time.get_ticks_usec() + int((7.0 if _rush > 0.0 else FRAME_MS) * clampf(delta * 60.0, 1.0, 4.0) * 1000.0) # (more at a time on a slow PC, and when he wants to land)
 	for i in range(_ripe.size() - 1, -1, -1):
 		_ripe[i][0] -= 1
-		if _ripe[i][0] <= 0:
-			var key: Vector2i = _ripe[i][1]
-			var told := chunk_loaded.get_connections()
-			var n: int = _ripe[i][2]
-			if n >= told.size() or not _chunks.has(key):
-				_ripe.remove_at(i)
-				continue
-			_ripe[i][2] = n + 1 # one listener a frame
-			(told[n]["callable"] as Callable).call(key, _chunks[key])
+	while not _ripe.is_empty() and _ripe[0][0] <= 0:
+		var key: Vector2i = _ripe[0][1]
+		var told := chunk_loaded.get_connections()
+		var n: int = _ripe[0][2]
+		if n >= told.size() or not _chunks.has(key):
+			_ripe.remove_at(0)
+			continue
+		_ripe[0][2] = n + 1 # one listener a frame
+		(told[n]["callable"] as Callable).call(key, _chunks[key])
+		if _rush <= 0.0 or Time.get_ticks_usec() > until:
 			return
 	if not _job.is_empty():
 		_work(until)
 		return
 	_look -= delta
-	if _look > 0.0:
+	if _look > 0.0 and _rush <= 0.0:
 		return
 	_look = 0.12
-	var middle := _views(0.0)[0].get_center()
+	var middle := _view().get_center()
 	var best := Vector2i.MAX
 	var near := INF
 	for key in _wanted(_views(AHEAD)):
@@ -232,13 +330,167 @@ func _process(delta: float) -> void:
 			best = key
 	if best != Vector2i.MAX:
 		_look = 0.0
-		_begin(best)
+		if knows(best):
+			_begin(best)
 		return
 	var keep := _views(BEHIND)
 	for key: Vector2i in _chunks.keys():
-		if not keep.any(func(v: Rect2) -> bool: return v.intersects(chunk_rect(key))):
+		if _dying.size() < 2 and not keep.any(func(v: Rect2) -> bool: return v.intersects(chunk_rect(key))):
 			_drop(key)
 			return
+
+
+# ---------------------------------------------------------------- beside the game, and from the air
+
+## Hands the worker its next job and takes what it has done.
+func _serve(winged: bool) -> void:
+	if _asked.is_empty():
+		var key := far.next() if winged and not _bare_stale() else Vector2i.MAX
+		if key != Vector2i.MAX:
+			_asked = {"key": key, "picture": true, "gone": _gone(key), "bare": _bare, "cut": _mown(key)}
+		else:
+			while not _asks.is_empty() and _data.has(_asks[0]):
+				_asks.pop_front()
+			if _asks.is_empty():
+				return
+			_asked = {"key": _asks.pop_front(), "picture": false}
+		if _worker.grass.is_empty():
+			var grass := get_tree().get_first_node_in_group(&"tall_grass") as TallGrass
+			_worker.grass = grass.meadow_rules() if grass else {"seed": 0, "frequency": 0.07, "threshold": 2.0, "accents": 0.0}
+		if _asked["picture"] and _worker.pics.is_empty():
+			for prop: String in far.pics:
+				_worker.pics[prop] = {"size": far.pics[prop]["size"], "offset": far.pics[prop]["offset"]}
+		_worker.start(_asked)
+		if threads:
+			_task = WorkerThreadPool.add_task(_worker.run.bind(_asked))
+			return
+	if threads:
+		if not WorkerThreadPool.is_task_completed(_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	else:
+		var until := Time.get_ticks_usec() + 3000
+		var done := false
+		while not done and Time.get_ticks_usec() < until:
+			done = _worker.step(_asked)
+		if not done:
+			return
+	var job := _asked
+	_asked = {}
+	for key: Vector2i in job["data"]:
+		if not _data.has(key):
+			_keep(key, job["data"][key])
+	if job["picture"]:
+		far.take(job)
+
+
+## Pictures instead of the land while he is up there.
+func _see(high: bool, winged: bool, delta: float) -> void:
+	var view := _view()
+	far.watch(winged, view, delta, _scenes)
+	var him := _him()
+	var low := high and not him.mount.flying and him.mount.air < 0.35
+	far.flat = high and not low and (far.flat or (him.mount.flying and far.covers(far.wide())))
+	far.show_where(high, _chunks)
+	if far.flat != _was_flat:
+		_was_flat = far.flat
+		for key: Vector2i in _chunks:
+			_hide(key)
+		for g: StringName in [&"puddles", &"footprints"]:
+			var n := get_tree().get_first_node_in_group(g) as CanvasItem
+			if n:
+				n.visible = not far.flat
+		_hide_creatures()
+	elif far.flat and Engine.get_process_frames() % 10 == 0:
+		_hide_creatures()
+
+
+func _hide(key: Vector2i) -> void:
+	(_chunks[key] as Node2D).visible = not far.flat
+	if _lilies.has(key):
+		(_lilies[key] as Node2D).visible = not far.flat
+
+
+## What runs about between the trees isn't seen from up there (it would stand on the treetops).
+func _hide_creatures() -> void:
+	for g: StringName in [&"critter", &"pickup"]:
+		for n: Node2D in get_tree().get_nodes_in_group(g):
+			if is_wild(n.global_position):
+				n.visible = not far.flat
+
+
+## What stands no more at its place round a chunk, or something else does: place -> prop ("" nothing).
+func _gone(key: Vector2i) -> Dictionary:
+	var out := {}
+	var harvesting := get_tree().get_first_node_in_group(&"harvesting") as Harvesting
+	if harvesting == null:
+		return out
+	var r := chunk_rect(key).grow(140.0)
+	for at in harvesting._broken:
+		if r.has_point(at) and is_wild(at):
+			var place := Vector2i(at.round())
+			var was: Array = [out[place]] if out.has(place) else prop_at(at)
+			out[place] = "" if was.is_empty() or was[0] == "" else far.pics.get(was[0], {}).get("stump", "")
+	for place: Vector2i in harvesting.regrowth.trees:
+		var stage := int(harvesting.regrowth.trees[place]["stage"])
+		if stage != TreeRegrowth.Stage.STUMP and r.has_point(Vector2(place)):
+			out[place] = TreeRegrowth.STAGE_PROP.get(stage, harvesting.regrowth.trees[place]["prop"])
+	return out
+
+
+func _mown(key: Vector2i) -> Dictionary:
+	var out := {}
+	var grass := get_tree().get_first_node_in_group(&"tall_grass") as TallGrass
+	var r := chunk_rect(key).grow(40.0)
+	if grass:
+		for cell: Vector2i in grass._cut:
+			if r.has_point(Vector2(cell * 16)):
+				out[cell] = true
+	return out
+
+
+## What is built or dug out here, looked at when he takes off and now and then.
+func _bare_stale() -> bool:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _bare_old:
+		return false
+	_bare_old = now + 8.0
+	var next := {}
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand
+	for tiles: Dictionary in ([home.map_tiles()] if home else []) + ([fort.map_tiles()] if fort else []) + ([farm.plots] if farm else []):
+		for cell: Vector2i in tiles:
+			if not WildsGen.CORE.has_point(cell):
+				next[cell] = true
+	for cell: Vector2i in next.keys() + _bare.keys():
+		if next.has(cell) != _bare.has(cell):
+			far.changed(Vector2(cell * 16))
+	_bare = next # (a new one: the worker may still read the old)
+	return true
+
+
+## Chunks let go are taken apart a little each frame.
+func _bury() -> void:
+	if _dying.is_empty():
+		return
+	var d: Array = _dying[0]
+	var node := d[0] as Node2D
+	for i in 30:
+		if node.get_child_count() == 0:
+			break
+		node.get_child(node.get_child_count() - 1).free()
+	if d[2] < WildsGen.CHUNK:
+		for y in range(d[2], mini(d[2] + 4, WildsGen.CHUNK)):
+			for x in WildsGen.CHUNK:
+				var cell := (d[1] as Vector2i) * WildsGen.CHUNK + Vector2i(x, y)
+				if not WildsGen.CORE.has_point(cell) and not _chunks.has(d[1]) and _job.get("key") != d[1]:
+					ground.erase_cell(cell)
+		d[2] += 4
+	elif node.get_child_count() == 0:
+		node.queue_free()
+		_dying.pop_front()
 
 
 ## Everything round the camera stands now (after a jump: a loaded game, the tests).
@@ -300,6 +552,7 @@ func _work(until: int) -> void:
 		i += 1
 	_dress(node)
 	_chunks[key] = node
+	_hide(key)
 	_ripe.append([3, key, 0])
 	_job = {}
 
@@ -342,14 +595,12 @@ func _dress(holder: Node2D) -> void:
 
 func _drop(key: Vector2i) -> void:
 	chunk_unloaded.emit(key)
-	(_chunks[key] as Node2D).queue_free()
+	var node := _chunks[key] as Node2D
+	node.visible = false
+	node.process_mode = Node.PROCESS_MODE_DISABLED
+	node.remove_from_group(&"map_chunk")
+	_dying.append([node, key, 0])
 	_chunks.erase(key)
 	if _lilies.has(key):
 		(_lilies[key] as Node).queue_free()
 		_lilies.erase(key)
-	var from := key * WildsGen.CHUNK
-	for y in WildsGen.CHUNK:
-		for x in WildsGen.CHUNK:
-			var cell := from + Vector2i(x, y)
-			if not WildsGen.CORE.has_point(cell):
-				ground.erase_cell(cell)

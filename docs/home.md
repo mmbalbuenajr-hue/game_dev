@@ -39,6 +39,8 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 
 ## How it works
 - Pieces are keyed `Vector3i(x, y, layer)` by their north-west tile; layers FLOOR, RUG, WALL, THING, HUNG hold one piece per tile.
+- A single door in a plain wall is as wide as a pair (`DOORWAY` 24 px clear): it takes half of the wall on either side (`_fit_doorways`, `_wide`); beside a window or a corner it stays narrow.
+  Hang nothing right beside it.
 - `_settle()` floods from outside: what it can't reach is indoors. `is_indoor`, `is_roofed`, `is_taken`, `is_solid`,
   `Home.sheltered(tree, at)` (also a fort's tower). New rain-like effects: use `roof_clip.gdshader` (see `_clip_weather`).
 - Many pieces at once: `Fort.batch(true)` … `batch(false)`, so the ground is cleared in one go.

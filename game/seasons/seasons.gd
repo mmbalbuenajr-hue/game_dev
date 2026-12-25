@@ -249,6 +249,7 @@ func _finish_turn() -> void:
 
 
 func _set_ground() -> void:
+	RenderingServer.set_default_clear_color(Color("8fa0b4") if season == &"winter" else Color("24402f")) # never grey where the land isn't up yet
 	_clock.set(&"dusk_darkness", data.dusk_darkness)
 	if _ground == null:
 		return

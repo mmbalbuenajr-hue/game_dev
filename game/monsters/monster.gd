@@ -157,7 +157,7 @@ func _physics_process(delta: float) -> void:
 	var awake := ACTIVE_RANGE * (1.0 / CameraZoom.FARTHEST if Coop.active() else CameraZoom.wide()) # a mate may have zoomed out
 	var near := _player != null and global_position.distance_to(_player.global_position) < awake
 	var own := get_tree().get_first_node_in_group(&"player") as Player if Coop.active() else _player
-	visible = near and own != null and global_position.distance_to(own.global_position) < awake
+	visible = near and own != null and global_position.distance_to(own.global_position) < awake and not (Wilds.is_flat(get_tree()) and Wilds.is_wild(global_position))
 	if not near:
 		return # asleep while far away
 	if _hitstop > 0.0: # frozen for a moment by a heavy hit (weight)

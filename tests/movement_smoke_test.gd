@@ -4695,6 +4695,33 @@ func _wilds_checks() -> void:
 			if h is Harvestable and (h as Harvestable).falls and (h as Node2D).global_position.distance_to(at) < 2.0 and not h.is_queued_for_deletion():
 				again = true
 		_check(not again, "the tree he felled stays felled")
+	# from the air it is all pictures; where he lands it is real
+	var griffin := get_first_node_in_group(&"mount_griffin") as Mount
+	player.global_position = Vector2(-60, 90) * 16.0
+	player.snap_camera()
+	wilds.settle()
+	await _frames(4)
+	griffin.global_position = player.global_position + Vector2(8, 0)
+	_check(griffin.take_up(player) and griffin.leap(), "he takes off in the wilds")
+	await create_timer(3.0).timeout
+	_check(wilds.far.flat and wilds.far.covers(wilds._view()), "from the air the forest is pictures (%d)" % wilds.far.count())
+	_check(wilds.chunks().values().all(func(c: Node2D) -> bool: return not c.visible), "the real trees are out of the way")
+	var gaps := 0
+	Input.action_press(&"move_left")
+	for n in 240:
+		await process_frame
+		gaps += 0 if wilds.far.covers(wilds._view()) else 1
+	Input.action_release(&"move_left")
+	_check(gaps == 0, "no gap opens under him (%d frames)" % gaps)
+	await create_timer(1.0).timeout
+	griffin.leap()
+	await create_timer(3.5).timeout
+	_check(griffin.air == 0.0 and not wilds.far.flat and wilds.is_loaded(player.global_position), "he comes down where the land is real")
+	if wilds.chunk_at(player.global_position):
+		_check(wilds.chunk_at(player.global_position).visible and wilds.chunk_at(player.global_position).get_child_count() > 50, "among real trees")
+	griffin._ground(player)
+	griffin.set_down()
+	griffin.load_state({})
 	player.global_position = back
 	player.snap_camera()
 	wilds.settle()
@@ -4779,7 +4806,20 @@ func _home_checks() -> void:
 			home.take_away(key, false)
 	_check(HomeStarter.dressed(&"wall", Vector2i(131, 80)) == &"stone_wall" and HomeStarter.dressed(&"door", Vector2i(300, 80)) == &"door", "an older game's houses get their new walls")
 	mine = home.houses[home._house_of[middle]]
-	# In through the door, by himself.
+	# A single door is as wide as a pair, and he gets through well off its middle.
+	var lone: Vector2i = (TownPlan.BUILDINGS[&"apothecary"]["rect"] as Rect2i).position + (TownPlan.BUILDINGS[&"apothecary"]["doors"][0] as Vector2i)
+	_check(home._wide.has(lone) and not home._wide.has(HomeStarter.DOORS[0]), "a single door has the width of a pair")
+	for off: float in [-6.0, 6.0]:
+		player.global_position = Vector2(lone * 16) + Vector2(8 + off, 26)
+		player.reset_physics_interpolation()
+		await _frames(4)
+		await _hold([&"move_up"], 0.6)
+		_check(home.is_indoor(player.current_cell()), "through it %d px off the middle" % int(off))
+	for id: StringName in TownPlan.BUILDINGS:
+		var plan: Dictionary = TownPlan.BUILDINGS[id]
+		var hung: Array = (plan["things"] as Array).filter(func(e: Array) -> bool: return e[0] == "trade_sign").map(func(e: Array) -> Vector2i: return e[1])
+		_check(hung.all(func(at: Vector2i) -> bool: return not at in plan["windows"] and not at in plan["doors"] and (plan["doors"].size() > 1 or absi(at.x - plan["doors"][0].x) > 1)), "the %s's sign hangs clear" % id)
+	# In through his own door, by himself.
 	player.global_position = Vector2(154 * 16, 106 * 16 + 8)
 	await _hold([&"move_up"], 1.2)
 	_check(home.is_indoor(player.current_cell()), "the door opens and he walks in (%s)" % str(player.current_cell()))

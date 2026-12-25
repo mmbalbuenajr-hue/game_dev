@@ -51,6 +51,7 @@ var flying: bool = false
 var _clips: Array[StringName] = [] ## those its sheet has
 var _spot := Vector2.INF ## where it is coming down
 var _coast: float = 0.0
+var _come_down: float = 0.0 ## s: he wants to land, the land isn't up yet
 var _size: float = 1.0 ## how much larger than the land below it is drawn
 var _shadow: Node2D
 var _sky: FlightSky
@@ -338,6 +339,11 @@ func leap() -> bool:
 		flying = true # up again
 		_spot = Vector2.INF
 		return true
+	var wilds := Wilds.of(get_tree())
+	if wilds and not rider.remote and not wilds.ready_for(rider.global_position):
+		_come_down = 3.0 # as soon as the land is there (a moment)
+		return true
+	_come_down = 0.0
 	var at := landing_near(rider.global_position)
 	if at == Vector2.INF:
 		SpeechBubble.say(rider, "NO PLACE TO LAND", 60.0, 1.4)
@@ -390,6 +396,11 @@ func _fly(input: Vector2, hurry: bool, delta: float) -> Vector2:
 		spent = stamina <= 0.0
 	else:
 		_rest(delta)
+	if _come_down > 0.0 and flying:
+		_come_down -= delta
+		input = Vector2.ZERO
+		if Wilds.of(get_tree()).ready_for(rider.global_position):
+			leap()
 	if flying:
 		air = minf(air + delta / data.rise_time, 1.0)
 		velocity = velocity.move_toward(input.normalized() * (data.dive_speed if fast else data.flight_speed) * air if input != Vector2.ZERO else Vector2.ZERO,

@@ -22,6 +22,7 @@ const HANG := 24.0 ## px over the wall's foot a hung thing's middle is
 const REACH := 110.0
 const HITS := 2
 const HANDS := 34.0 ## px from him a chest can be opened
+const DOORWAY := 24.0 ## px clear between a door's posts, single or a pair
 const DOOR := 26.0 ## px from a door it opens at
 const ART_PATH := "res://assets/art/home/home.png"
 const ART_MAP := "res://data/home/art.json"
@@ -64,6 +65,7 @@ var _lost: Array = [] # what a loaded game kept in things that hold nothing now
 var _faded: Dictionary = {}
 var _roof_tex: ImageTexture
 var _doors: Array[Vector2i] = []
+var _wide: Dictionary = {} ## single doors that are two tiles' width across: tile -> true
 var roof_map: Image ## one pixel a map tile, white where no rain falls
 var _clips: Array[ShaderMaterial] = []
 var _kinds: Dictionary = {}
@@ -238,6 +240,7 @@ func _settle() -> void:
 	for t: Vector2i in _at[Furnishing.Layer.WALL]:
 		if wall_at(t) == &"door":
 			_doors.append(t)
+	_fit_doorways()
 	for key: Vector3i in pieces:
 		if key.z == Furnishing.Layer.WALL or key.z == Furnishing.Layer.HUNG:
 			(pieces[key]["node"] as Node2D).queue_redraw()
@@ -1346,8 +1349,10 @@ func _draw_thing(ci: Node2D, p: Dictionary, rect: Rect2) -> void:
 
 
 func _draw_hung(ci: Node2D, p: Dictionary) -> void:
+	var t := Vector2i(p["key"].x, p["key"].y)
+	var aside := 6.0 * (float(_wide.has(t + Vector2i.LEFT)) - float(_wide.has(t + Vector2i.RIGHT))) # clear of a wide door's frame
 	var r := pic_rect(p["data"], p["turn"])
-	_pic(ci, pic_name(p["data"], p["turn"]), Vector2(-r.size.x / 2.0, -HANG - r.size.y / 2.0).round(), pic_flipped(p["data"], p["turn"]))
+	_pic(ci, pic_name(p["data"], p["turn"]), Vector2(-r.size.x / 2.0 + aside, -HANG - r.size.y / 2.0).round(), pic_flipped(p["data"], p["turn"]))
 
 
 ## In a row of doors every two make a pair: 0 left half, 1 right half, 2 alone.
@@ -1358,6 +1363,46 @@ func _door_half(t: Vector2i) -> int:
 	if n % 2 == 1:
 		return 1
 	return 0 if wall_at(t + Vector2i.RIGHT) == &"door" else 2
+
+
+## A single door in a plain wall is as wide as a pair: it takes half of the wall on either side.
+func _has_room(t: Vector2i) -> bool:
+	if wall_at(t) != &"door" or _door_half(t) != 2:
+		return false
+	return [Vector2i.LEFT, Vector2i.RIGHT].all(func(side: Vector2i) -> bool: return wall_at(t + side) == &"wall" and wall_at(t + side + Vector2i.DOWN) == &"")
+
+
+## After the walls changed: which single doors are wide, and how much of the walls beside them is left to run into.
+func _fit_doorways() -> void:
+	var now := {}
+	for t: Vector2i in _doors:
+		if _has_room(t):
+			now[t] = true
+	var touched := {}
+	for t: Vector2i in _wide.keys() + now.keys():
+		for x in [-1, 0, 1]:
+			touched[t + Vector2i(x, 0)] = true
+	_wide = now
+	for t: Vector2i in touched:
+		var p := piece_at(t, Furnishing.Layer.WALL)
+		if p.is_empty():
+			continue
+		var from := t.x * float(TILE)
+		var to := from + TILE
+		if _wide.has(t):
+			from -= DOORWAY / 2.0 - TILE / 2.0
+			to += DOORWAY / 2.0 - TILE / 2.0
+		if _wide.has(t + Vector2i.LEFT):
+			from += DOORWAY / 2.0 - TILE / 2.0
+		if _wide.has(t + Vector2i.RIGHT):
+			to -= DOORWAY / 2.0 - TILE / 2.0
+		var shape := (p["body"] as Node).get_child(0) as CollisionShape2D
+		(shape.shape as RectangleShape2D).size.x = to - from
+		shape.position.x = (from + to) / 2.0
+		(p["node"] as Node2D).queue_redraw()
+		var hung := piece_at(t, Furnishing.Layer.HUNG)
+		if not hung.is_empty():
+			(hung["node"] as Node2D).queue_redraw()
 
 
 ## A door in a wall that runs north-south.
@@ -1385,6 +1430,9 @@ func _draw_wall(ci: Node2D, t: Vector2i) -> void:
 				ci.draw_rect(Rect2(5, foot - high, 6, high), Color("332014"))
 		return
 	if which == &"door":
+		if _wide.has(t):
+			_draw_wide_door(ci, t, look, bool(p["open"]), high, foot)
+			return
 		var half := _door_half(t)
 		var part: String = "door_%s_%s" % [look, ["left", "right", "one"][half]]
 		var open := bool(p["open"])
@@ -1398,14 +1446,39 @@ func _draw_wall(ci: Node2D, t: Vector2i) -> void:
 			_pic_foot(ci, "leaf_open_r" if open else "leaf_r", Vector2(9 if open else 0, foot - leaf_rows), leaf_rows)
 		_pic_foot(ci, part, Vector2(0, foot - high), high)
 		return
+	var from := 8.0 if _wide.has(t + Vector2i.LEFT) else 0.0 # a wide door beside it takes its half
+	var to := 8.0 if _wide.has(t + Vector2i.RIGHT) else float(TILE)
 	if south == &"" or south == &"door" or (_front.has(t + Vector2i.DOWN) and not _front.has(t)):
-		_pic_foot(ci, "face_%s_%d" % [look, v], Vector2(0, foot - high), high)
+		var r: Rect2 = _map["face_%s_%d" % [look, v]]
+		if to > from:
+			ci.draw_texture_rect_region(_art, Rect2(from, foot - high, to - from, high), Rect2(r.position + Vector2(from, r.size.y - high), Vector2(to - from, high)))
 		if which == &"window" and high >= WALL - 1:
 			_pic(ci, "window_" + look, Vector2(0, foot - high))
 		if south == &"":
-			ci.draw_rect(Rect2(0, foot, TILE, 2), Color(0.02, 0.015, 0.01, 0.35))
+			ci.draw_rect(Rect2(from, foot, maxf(to - from, 0.0), 2), Color(0.02, 0.015, 0.01, 0.35))
+	if high < WALL - 1 and to - from < TILE: # cut down, the way through is open to the sky
+		if to > from:
+			var r: Rect2 = _map["top_%s_%d" % [look, _variant(t)]]
+			ci.draw_texture_rect_region(_art, Rect2(from, foot - TILE - high, to - from, r.size.y), Rect2(r.position + Vector2(from, 0), Vector2(to - from, r.size.y)))
+			var post := "edge_v_" + look
+			_pic(ci, post, Vector2(from if from > 0.0 else to - 3.0, foot - TILE - high), from <= 0.0)
+			if wall_at(t + Vector2i.UP) == &"":
+				var e: Rect2 = _map["edge_h_" + look]
+				ci.draw_texture_rect_region(_art, Rect2(from, foot - TILE - high, to - from, e.size.y), Rect2(e.position, Vector2(to - from, e.size.y)))
+		return
 	_pic(ci, "top_%s_%d" % [look, _variant(t)], Vector2(0, foot - TILE - high))
 	_edges(ci, t, foot - TILE - high, look)
+
+
+func _draw_wide_door(ci: Node2D, t: Vector2i, look: String, open: bool, high: float, foot: float) -> void:
+	if high >= WALL - 1:
+		_pic(ci, "top_%s_%d" % [look, _variant(t)], Vector2(0, foot - TILE - high))
+		_edges(ci, t, foot - TILE - high, look)
+	var rows := minf(high, WALL - 9.0)
+	_pic_foot(ci, "leaf_open_l" if open else "leaf_l", Vector2(-5, foot - rows), rows)
+	_pic_foot(ci, "leaf_open_r" if open else "leaf_r", Vector2(17 if open else 8, foot - rows), rows)
+	_pic_foot(ci, "door_%s_left" % look, Vector2(-8, foot - high), high)
+	_pic_foot(ci, "door_%s_right" % look, Vector2(8, foot - high), high)
 
 
 ## The light line along the open sides of a wall's top.
@@ -1437,7 +1510,12 @@ func _draw_ghost() -> void:
 			var look := String(data.look)
 			_pic(_ghost, "top_%s_0" % look, rect.position - Vector2(0, WALL), false, tint)
 			var foot := Vector2(rect.position.x, rect.end.y)
-			if data.wall == &"door":
+			var at: Vector2i = _plan["tile"]
+			if data.wall == &"door" and wall_at(at + Vector2i.LEFT) == &"wall" and wall_at(at + Vector2i.RIGHT) == &"wall":
+				for half: Array in [["leaf_l", "left", -5, -8], ["leaf_r", "right", 8, 8]]:
+					_pic(_ghost, half[0], foot + Vector2(half[2], 9 - WALL), false, tint)
+					_pic(_ghost, "door_%s_%s" % [look, half[1]], foot + Vector2(half[3], -WALL), false, tint)
+			elif data.wall == &"door":
 				_pic(_ghost, "leaf_one", foot + Vector2(2, 9 - WALL), false, tint)
 				_pic(_ghost, "door_%s_one" % look, foot - Vector2(0, WALL), false, tint)
 			else:
@@ -1566,7 +1644,7 @@ func save_state() -> Dictionary:
 		var p: Dictionary = pieces[key]
 		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
 			(p["lamp"] as Lamp).save_state() if p["lamp"] else null])
-	return {"pieces": list, "town": TownPlan.VERSION, "looks": true}
+	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true}
 
 
 func load_state(state: Dictionary) -> void:
@@ -1584,6 +1662,8 @@ func load_state(state: Dictionary) -> void:
 		HomeStarter.raise_town(self)
 	if not state.has("looks"): # from before the houses differed
 		rows = rows.map(func(r: Array) -> Array: return [HomeStarter.dressed(StringName(r[0]), r[1])] + r.slice(1))
+	if not state.has("doorways"): # from before single doors were wide: the signs hung where the frame is now
+		rows = rows.map(func(r: Array) -> Array: return [r[0], TownPlan.sign_place(r[1])] + r.slice(2) if StringName(r[0]) == &"trade_sign" else r)
 	for row: Array in rows:
 		put(StringName(row[0]), row[1], int(row[2]), row[3], row[4] if row.size() > 4 else null)
 		if row.size() <= 4: # a game from before fires needed fuel
