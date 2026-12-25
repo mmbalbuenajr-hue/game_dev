@@ -6,6 +6,8 @@ extends Node2D
 ## How far past the screen edge chunks stay visible (tall trees reach above their chunk).
 const CHUNK_MARGIN := 160.0
 
+const LIT_BLOCK := 8 ## tiles: the ground is drawn in blocks of so many, and a light costs time on every block it touches
+
 @onready var ground: TileMapLayer = $Ground
 @onready var player: Player = $Entities/Player
 
@@ -17,6 +19,8 @@ func _ready() -> void:
 	add_child(Seasons.new()) # the forest has seasons; a dungeon's map makes none
 	ground.add_to_group(&"world_ground") # the minimap reads it
 	var wilds := Wilds.new()
+	ground.rendering_quadrant_size = LIT_BLOCK
+	($Water as TileMapLayer).rendering_quadrant_size = LIT_BLOCK
 	wilds.setup(ground, $Entities as Node2D, $PondDecor as Node2D, $Water as TileMapLayer, $Ponds)
 	add_child(wilds)
 	var land := Rect2(WildsGen.RECT.position * 16, WildsGen.RECT.size * 16)

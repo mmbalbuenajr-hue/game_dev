@@ -57,13 +57,13 @@ class Model:
             self.rod(points[i], points[i + 1], radii[i], radii[i + 1], what, shade)
 
 
-def wing(m: Model, side: int, up: float, bend: float, sweep: float, fold: float, lift: float) -> None:
-    """One wing. `up`: the arm's angle over level (radians), `bend`: the hand's angle on top of it, `sweep`: how far the
-    hand points back, `fold` 0 spread .. 1 folded along the flank."""
-    root = np.array([7.0, side * 5.5, 22.5 + lift])
+def wing(m: Model, side: int, up: float, hand: float, flex: float, sweep: float, fold: float, lift: float) -> None:
+    """One wing. `up`: the arm's angle over level (radians), `hand`: the outer half's on top of it, `flex` 0 stretched .. 1 drawn in
+    at the elbow and wrist (the way up), `sweep`: degrees the hand points back, `fold` 0 spread .. 1 folded along the flank."""
+    root = np.array([7.0, side * 5.0, 22.5 + lift])
     if fold > 0.5:
         # folded: the wrist by the shoulder, long feathers back past the haunch, three rows overlapping
-        wrist = root + np.array([3.0, side * 2.8, 1.6])
+        wrist = root + np.array([3.0, side * 3.3, 1.6])
         m.curve([root, wrist, wrist + np.array([-6, side * 0.8, -0.5])], [3.4, 3.2, 2.6], "wing", 0.5)
         for row, (n, length, r, what) in enumerate([(5, 25, 1.7, "quill"), (5, 18, 1.8, "wing"), (4, 11, 1.9, "mane")]):
             for k in range(n):
@@ -72,40 +72,68 @@ def wing(m: Model, side: int, up: float, bend: float, sweep: float, fold: float,
                 b = a + np.array([-length * (1.0 - 0.18 * t), -side * 2.2, -1.5 - 3.0 * t - (1.5 if row == 0 else 0)])
                 m.rod(a, b, r, r * 0.65, what, 0.55 * (k % 2) + row * 0.25)
         return
-    arm = np.array([0.10, side * math.cos(up), math.sin(up)])
-    elbow = root + arm * 13.0
-    hand_up = up + bend
-    fore = np.array([0.22, side * math.cos(hand_up), math.sin(hand_up)])
-    wrist = elbow + fore * 13.0
-    # flight feathers from the arm, straight back; from the hand, fanned outward
-    out = np.array([0.0, side * math.cos(hand_up), math.sin(hand_up)])
-    under = np.array([0.0, -side * math.sin(hand_up), math.cos(hand_up)])
-    for k in range(11):
-        t = k / 10.0
+
+    def along(angle: float, back: float) -> np.ndarray:  # outward at that height, turned back by so much
+        return np.array([-math.sin(back), side * math.cos(angle) * math.cos(back), math.sin(angle) * math.cos(back)])
+
+    elbow = root + along(up, 0.10 + 0.75 * flex) * 13.0
+    wrist = elbow + along(up + hand * 0.45, -0.20 - 0.95 * flex) * 13.5
+    far = up + hand
+    under = np.array([0.0, -side * math.sin(up), math.cos(up)])
+    # the arm's feathers, straight back, closed like a fan's blades
+    n = 13
+    for k in range(n):
+        t = k / (n - 1)
         base = root + (elbow - root) * (t * 2) if t < 0.5 else elbow + (wrist - elbow) * (t * 2 - 1)
-        length = 15.0 + 3.0 * math.sin(math.pi * t)
-        tip = base + np.array([-length, side * 1.5 * t, -1.2])
-        m.rod(base, tip, 1.75, 1.2, "quill", 0.5 * (k % 2))
-        m.rod(base + (tip - base) * 0.80, tip, 1.6, 1.15, "bar", -0.4 + 0.4 * (k % 2))
-        m.rod(base + under * 0.9, base + under * 0.7 + np.array([-9.0, side * 0.5, -0.6]), 1.8, 1.3, "wing", 0.6 * (k % 2))
-        m.rod(base + under * 1.7, base + under * 1.4 + np.array([-4.8, side * 0.3, -0.3]), 1.7, 1.3, "mane", 0.3 + 0.5 * (k % 2))
-    for k in range(8):
-        t = k / 7.0
-        turn = math.radians(-82 + 100 * t - sweep)
-        d = np.array([math.sin(turn), 0, 0]) + out * math.cos(turn)
-        length = 18.0 + 7.0 * math.sin(math.pi * (0.25 + 0.6 * t))
-        base = wrist + out * (t * 2.0)
-        m.rod(base, base + d * length, 1.6, 0.95, "quill", 0.5 * (k % 2))
-        m.rod(base + d * length * 0.48, base + d * length * 0.62, 1.55, 1.4, "bar", -0.3 + 0.4 * (k % 2))
-        m.rod(base + under * 0.9, base + under * 0.7 + d * 8.0, 1.8, 1.3, "wing", 0.6 * (k % 2))
-    m.curve([root, elbow, wrist, wrist + out * 4 + np.array([1.0, 0, 0])], [3.2, 2.5, 2.3, 1.6], "mane", 0.7)
+        length = (14.5 + 4.0 * math.sin(math.pi * (0.15 + 0.7 * t))) * (1.0 - 0.10 * flex)
+        tip = base + np.array([-length, side * (0.6 + 2.0 * t) * (1 - flex), -1.4 - 1.2 * flex])
+        shade = 0.45 * (k % 2)
+        m.rod(base, tip, 2.0, 1.75, "quill", shade)
+        m.rod(base + (tip - base) * 0.74, base + (tip - base) * 0.88, 2.02, 1.95, "bar", -0.1)
+        m.rod(base + under * 0.9, base + under * 0.7 + np.array([-9.5, side * 0.5, -0.6]), 2.0, 1.7, "wing", 0.15 + 0.4 * (k % 2))
+        m.rod(base + under * 1.7, base + under * 1.4 + np.array([-5.0, side * 0.3, -0.3]), 1.9, 1.6, "mane", 0.35 + 0.35 * (k % 2))
+    # the hand's: from beside the arm's round to the tip, the long ones outermost
+    n = 9
+    for k in range(n):
+        t = k / (n - 1)
+        turn = math.radians(84 - 88 * t + sweep * (0.4 + 0.6 * t) + 46 * flex * (0.35 + 0.65 * t))
+        d = along(far + 0.10 * t, min(turn, math.radians(100)))
+        length = 17.5 + 7.5 * math.sin(math.pi * (0.10 + 0.62 * t))
+        base = wrist + along(far, 0.0) * (t * 3.0)
+        lay = np.array([0, 0, 0.12 * k])  # each over the next
+        m.rod(base + lay, base + d * length + lay, 2.0, 1.15, "quill", 0.45 * (k % 2))
+        m.rod(base + d * length * 0.60 + lay, base + d * length * 0.74 + lay, 1.75, 1.6, "bar", -0.1)
+        m.rod(base + under * 0.9, base + under * 0.7 + d * 10.0, 2.0, 1.5, "wing", 0.15 + 0.4 * (k % 2))
+        m.rod(base + under * 1.5, base + under * 1.2 + d * 5.0, 1.8, 1.4, "mane", 0.35 + 0.35 * (k % 2))
+    m.curve([root, elbow, wrist, wrist + along(far, 0.1 + 0.6 * flex) * 5], [3.4, 2.7, 2.5, 1.5], "mane", 0.6)
+
+
+def stroke(t: float, wide: float, mid: float) -> tuple:
+    """Where a wing is in its beat, 0 on top: (up, hand, flex). Down stretched, the tip bent up by the air; then the wrist leads the
+    way up, the hand hanging, everything drawn in, and it opens again on top."""
+    down = 0.54  # of the beat
+    if t < down:
+        q = t / down
+        level = math.cos(math.pi * q)
+    else:
+        q = (t - down) / (1 - down)
+        level = -math.cos(math.pi * q)
+    late = math.cos(math.tau * (t - 0.10))
+    flex = math.sin(math.pi * q) ** 1.2 * 0.72 if t >= down else 0.10 * (1 - math.sin(math.pi * q))
+    hand = 0.24 * math.sin(math.pi * q) if t < down else -0.62 * math.sin(math.pi * q)
+    return mid + wide * level, hand + 0.18 * (late - level), flex
 
 
 def leg(m: Model, hip, side: int, fore: bool, swing: float, raised: float, tuck: float) -> None:
     """Fore legs are an eagle's, hind legs a lion's. `tuck` 1: drawn up in flight."""
     hx, hz = hip
     y = side * (4.2 if fore else 4.6)
-    if tuck > 0.5:
+    if tuck < 0:  # hanging in the air
+        if fore:
+            knee, foot = (hx + 5.5, y, hz - 4.5), (hx + 3.0 + swing * 0.3, y * 1.05, hz - 10.5)
+        else:
+            knee, foot = (hx + 1.5, y, hz - 7.5), (hx - 3.5 + swing, y * 0.95, hz - 15.5)
+    elif tuck > 0.5:
         if fore:
             knee, foot = (hx + 5, y, hz - 6), (hx - 1.5, y * 1.05, hz - 9.5)
         else:
@@ -130,14 +158,18 @@ def griffin(clip: str, i: int, n: int) -> tuple:
     m = Model()
     t = i / n
     s = math.sin(math.tau * t)
-    air = clip in ("fly", "glide")
+    air = clip in ("fly", "glide", "hover")
+    hover = clip == "hover"
+    lean = math.radians(30 + 3 * math.sin(math.tau * (t - 0.1))) if hover else (math.radians(3 * math.sin(math.tau * (t + 0.05))) if clip == "fly" else 0.0)
     lift = 0.0
     if clip == "idle":
         lift = -0.6 * (0.5 - 0.5 * math.cos(math.tau * t))
     elif clip == "walk":
         lift = 0.6 * math.cos(math.tau * t * 2)
     elif clip == "fly":
-        lift = -2.4 * math.cos(math.tau * (t - 0.08))  # the body rises on the downstroke
+        lift = -1.9 * math.cos(math.tau * (t - 0.12))  # the body rises on the downstroke
+    elif hover:
+        lift = -2.3 * math.cos(math.tau * (t - 0.12))
     z = 18.5 + lift
     # the body: a lion behind, an eagle before
     m.curve([(-13, 0, z + 0.6), (-7, 0, z + 0.4), (0, 0, z), (7, 0, z + 0.8)], [6.4, 6.6, 6.4, 7.2], "lion")
@@ -145,7 +177,8 @@ def griffin(clip: str, i: int, n: int) -> tuple:
     for k in range(9):  # the ruff of feathers on its breast
         a = math.radians(-100 + 25 * k)
         m.ball((9.5 + 2.0 * math.cos(a * 0.6), 5.6 * math.sin(a), z + 1.6 + 5.2 * math.cos(a)), 2.4, "mane", 0.5 * (k % 2) - 0.2)
-    reach = 5.0 if air else 0.0  # the neck stretches out in flight
+    head_from = len(m.balls)
+    reach = 5.0 if air and not hover else 0.0  # the neck stretches out in flight
     nod = 0.8 * math.sin(math.tau * (t * 2 + 0.2)) if clip == "walk" else 0.0
     head = np.array([16.5 + reach + nod, 0, z + 15.0 - reach * 1.35])
     m.curve([(9, 0, z + 4), (13 + reach * 0.4, 0, z + 9.5 - reach * 0.5), tuple(head)], [5.6, 4.1, 4.2], "head", -0.3)
@@ -160,19 +193,22 @@ def griffin(clip: str, i: int, n: int) -> tuple:
         m.ball(head + (3.3, side * 3.8, 1.5), 0.6, "head", 1.0)
         m.rod(head + (1.8, side * 3.4, 2.7), head + (4.0, side * 2.6, 2.2), 0.9, 0.8, "wing", -0.5)  # its stern brow
         m.rod(head + (-1.0, side * 2.8, 3.4), head + (-3.8, side * 4.0, 8.4), 1.7, 0.7, "mane", 0.4)  # ear tufts
+    head_to = len(m.balls)
+    wings = []
+    for side in (-1, 1):
         fold = 0.0 if air else 1.0
-        up, bend, sweep = 0.0, 0.0, 0.0
+        up, hand, flex, sweep = 0.0, 0.0, 0.0, 0.0
         if clip == "fly":
-            beat = math.cos(math.tau * t)
-            late = math.cos(math.tau * (t - 0.14))
-            up = 0.16 + 0.74 * beat
-            bend = -0.10 + 0.52 * (late - beat) - 0.16 * beat
-            sweep = 16 - 14 * math.sin(math.tau * t)
+            up, hand, flex = stroke(t, 0.66, 0.14)
+            sweep = 6.0
+        elif hover:
+            up, hand, flex = stroke(t, 0.80, 0.10)
+            sweep = 2.0
         elif clip == "glide":
-            up = 0.20 + 0.03 * s
-            bend = -0.12 + 0.03 * s
-            sweep = 4.0
-        wing(m, side, up, bend, sweep, fold, lift)
+            up, hand, sweep = 0.17 + 0.025 * s, 0.08 + 0.03 * math.sin(math.tau * (t - 0.2)), 4.0
+        first = len(m.balls)
+        wing(m, side, up, hand, flex, sweep, fold, lift)
+        wings.append((first, len(m.balls), np.array([7.0, side * 5.0, 22.5 + lift])))
         ph = {(-1, True): 0.25, (1, True): 0.75, (-1, False): 0.0, (1, False): 0.5}
         for fore in (True, False):
             swing = raised = 0.0
@@ -184,10 +220,12 @@ def griffin(clip: str, i: int, n: int) -> tuple:
                     q = (p - 0.6) / 0.4
                     swing = -5.0 * math.cos(math.pi * q)
                     raised = 4.0 * math.sin(math.pi * q)
-            leg(m, (8.5 if fore else -12.0, z - 2.5), side, fore, swing, raised, 1.0 if air else 0.0)
+            leg(m, (8.5 if fore else -12.0, z - 2.5), side, fore, swing if not hover else 1.2 * math.sin(math.tau * (t + (0.0 if side < 0 else 0.12))), raised, -1.0 if hover else 1.0 if air else 0.0)
     # the tail and its tuft
     wag = 3.0 * math.sin(math.tau * t)
-    if air:
+    if hover:
+        tail = [(-18, 0, z + 1), (-24, wag * 0.3, z + 1), (-31, wag * 0.8, z - 2 + s), (-37, wag * 1.2, z - 3)]
+    elif air:
         tail = [(-18, 0, z + 1), (-26, wag * 0.4, z + 1), (-34, wag, z - 1 + s), (-40, wag * 1.3, z)]
     else:
         tail = [(-18, 0, z + 1), (-24, wag * 0.3, z - 3), (-28, wag * 0.7, z - 7), (-32, wag, z - 5)]
@@ -200,7 +238,22 @@ def griffin(clip: str, i: int, n: int) -> tuple:
     m.rod((-4.5, 0, z + 6.6), (3.5, 0, z + 6.6), 2.6, 2.4, "leather", 0.4)
     m.rod((-6, -3, z + 7.6), (-6, 3, z + 7.6), 1.9, 1.9, "leather", 0.9)
     m.rod((4.3, -1.6, z + 8.0), (4.3, 1.6, z + 8.0), 1.5, 1.5, "leather", 0.9)
-    return m, np.array([-0.5, 0.0, z + 7.6])
+    seat = np.array([-0.5, 0.0, z + 7.6])
+    if lean != 0.0:  # it rears: everything but the head turns about its middle, the head goes with its neck
+        turn = lambda p: np.array([(p[0] + 2) * math.cos(lean) - (p[2] - 18.5) * math.sin(lean) - 2, p[1], (p[0] + 2) * math.sin(lean) + (p[2] - 18.5) * math.cos(lean) + 18.5])
+        neck = np.array([9.0, 0.0, z + 4.0])
+        carried = turn(neck) - neck
+        for k, ball in enumerate(m.balls):
+            at = np.array(ball[:3], float)
+            blade = next((w for w in wings if w[0] <= k < w[1]), None)
+            if blade is not None:  # they beat nearly level however it stands
+                d, less = at - blade[2], lean * 0.2
+                at = turn(blade[2]) + np.array([d[0] * math.cos(less) - d[2] * math.sin(less), d[1], d[0] * math.sin(less) + d[2] * math.cos(less)])
+            else:
+                at = at + carried if head_from <= k < head_to else turn(at)
+            m.balls[k] = (*at, *ball[3:])
+        seat = turn(seat)
+    return m, seat
 
 
 def spin(p: np.ndarray, deg: float) -> np.ndarray:
@@ -282,7 +335,7 @@ def draw(m: Model, seat: np.ndarray, deg: float) -> tuple:
     return out, front, dark, (float(su), float(sv))
 
 
-CLIPS = {"idle": 8, "walk": 8, "fly": 8, "glide": 4}
+CLIPS = {"idle": 8, "walk": 8, "fly": 16, "glide": 8, "hover": 16}
 
 
 def nest() -> None:

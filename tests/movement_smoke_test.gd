@@ -4507,6 +4507,7 @@ func _griffin_checks() -> void:
 	_check(not griffin.is_airborne() and griffin.leap(), "Space: it takes off")
 	await create_timer(3.2).timeout
 	_check(player.is_flying() and griffin.air == 1.0 and CameraZoom.now <= 0.51 and CameraZoom.goal == zoom, "up there the view is far out (%.2f)" % CameraZoom.now)
+	_check(griffin.clip == &"hover", "standing in the air it hangs there on beating wings (%s)" % griffin.clip)
 	_check(absf(griffin.scale.x * CameraZoom.now - zoom) < 0.02 and player.scale == griffin.scale, "but he stays as large on the screen")
 	_check(griffin.z_index == Mount.ALOFT and player.z_index == Mount.ALOFT, "over every treetop")
 	var health := player.health
@@ -4520,7 +4521,11 @@ func _griffin_checks() -> void:
 	player.global_position = Vector2(HomeStarter.HOUSE.get_center().x, HomeStarter.HOUSE.end.y + 6) * 16.0
 	griffin.global_position = player.global_position
 	var from := player.global_position
-	await _hold([&"move_up"], 1.6)
+	Input.action_press(&"move_up")
+	await create_timer(0.8).timeout
+	_check(griffin.clip in [&"fly", &"glide"], "under way it flies stretched out (%s)" % griffin.clip)
+	Input.action_release(&"move_up")
+	await _hold([&"move_up"], 0.8)
 	_check(from.y - player.global_position.y > 220.0, "it flies over houses (%d px)" % (from.y - player.global_position.y))
 	player.global_position = Vector2(HomeStarter.HOUSE.get_center()) * 16.0
 	await _frames(2)

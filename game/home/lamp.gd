@@ -24,6 +24,7 @@ var tell: Callable ## called with nothing when someone changed its fuel here: th
 var cooker: Cooker ## the kitchen: what cooks over it
 var glow_pic: Rect2 ## the kitchen: the lit fireplace, drawn under the flames while it burns
 var glow_at := Vector2.ZERO
+var _by_day: float = 0.0 ## `day` under a roof; out in the sun its glow is lost
 var _light: PointLight2D
 var _sparks: CPUParticles2D
 var _t: float = randf() * 10.0
@@ -138,7 +139,8 @@ func _process(delta: float) -> void:
 		_look = 0.4
 		var player := get_tree().get_first_node_in_group(&"player") as Node2D
 		_seen = player != null and player.global_position.distance_to(global_position) < NEAR * CameraZoom.wide()
-		_light.enabled = _seen and is_lit() and (_dark > 0.05 or day > 0.0)
+		_by_day = day if Home.sheltered(get_tree(), stands_at if stands_at != Vector2.INF else global_position) else 0.0
+		_light.enabled = _seen and is_lit() and (_dark > 0.02 or _by_day > 0.0) and not (_dark < 0.4 and _shut_away())
 		if _sparks:
 			_sparks.emitting = _seen and is_lit()
 		_light.range_item_cull_mask = 1 if Home.sheltered(get_tree(), stands_at if stands_at != Vector2.INF else global_position) else 1 | Roof.LAYER
@@ -149,11 +151,17 @@ func _process(delta: float) -> void:
 	var flicker := 1.0 + 0.07 * sin(_t * 9.0) + 0.05 * sin(_t * 23.0)
 	if _burning < 0.95:
 		flicker *= 0.85 + 0.15 * signf(sin(_t * 17.0) + sin(_t * 6.1))
-	_light.energy = lerpf(day, 1.0, _dark) * flicker * _burning
+	_light.energy = lerpf(_by_day, 1.0, _dark) * flicker * _burning
 	var f := int(_t * FPS)
 	if flame != &"" and _seen and is_lit() and f != _frame:
 		_frame = f
 		queue_redraw()
+
+
+## In a house nobody looks into: by day its light would only cost time.
+func _shut_away() -> bool:
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	return home != null and home.is_hidden(stands_at if stands_at != Vector2.INF else global_position)
 
 
 func _draw() -> void:

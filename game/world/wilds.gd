@@ -26,7 +26,7 @@ var _chunks: Dictionary = {} # key -> Node2D
 var _data: Dictionary = {} # key -> what WildsGen says of it (the last few, loaded or not)
 var _lilies: Dictionary = {} # key -> Node2D
 var _job: Dictionary = {}
-var _ripe: Array = [] # [frames left, key]: standing, but not yet in the physics space
+var _ripe: Array = [] # [frames left, key, how many listeners know]: standing, but not yet in the physics space
 var _scenes: Dictionary = {}
 var _look: float = 0.0
 
@@ -205,10 +205,14 @@ func _process(delta: float) -> void:
 		_ripe[i][0] -= 1
 		if _ripe[i][0] <= 0:
 			var key: Vector2i = _ripe[i][1]
-			_ripe.remove_at(i)
-			if _chunks.has(key):
-				chunk_loaded.emit(key, _chunks[key])
-				return # that was enough for one frame
+			var told := chunk_loaded.get_connections()
+			var n: int = _ripe[i][2]
+			if n >= told.size() or not _chunks.has(key):
+				_ripe.remove_at(i)
+				continue
+			_ripe[i][2] = n + 1 # one listener a frame
+			(told[n]["callable"] as Callable).call(key, _chunks[key])
+			return
 	if not _job.is_empty():
 		_work(until)
 		return
@@ -264,9 +268,16 @@ func _work(until: int) -> void:
 	var node: Node2D = _job["node"]
 	var what: Dictionary = _job["data"]
 	if not _job["tiles"]:
-		_job["tiles"] = true
-		for t: Array in what["tiles"]:
+		var ground_tiles: Array = what["tiles"]
+		var laid: int = _job.get("laid", 0)
+		var upto := ground_tiles.size() if until < 0 else mini(laid + 150, ground_tiles.size())
+		for n in range(laid, upto):
+			var t: Array = ground_tiles[n]
 			ground.set_cell(t[0], GROUND_ART, t[1], t[2])
+		_job["laid"] = upto
+		if upto < ground_tiles.size():
+			return
+		_job["tiles"] = true
 		if not (what["lilies"] as Array).is_empty():
 			var pads := Node2D.new()
 			for p: Array in what["lilies"]:
@@ -289,7 +300,7 @@ func _work(until: int) -> void:
 		i += 1
 	_dress(node)
 	_chunks[key] = node
-	_ripe.append([3, key])
+	_ripe.append([3, key, 0])
 	_job = {}
 
 

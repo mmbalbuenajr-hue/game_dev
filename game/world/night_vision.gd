@@ -16,6 +16,8 @@ const SHADER := preload("res://game/world/night_vision.gdshader")
 @export var deepest: float = 0.82 ## how dark the far dark gets
 
 var _rect: ColorRect
+var _small := SubViewport.new() ## the dark is worked out here once an art pixel, then shown larger
+var _shown := TextureRect.new()
 var _material := ShaderMaterial.new()
 var _clock: Node
 var _amount: float = 0.0
@@ -31,7 +33,18 @@ func _ready() -> void:
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rect.material = _material
-	add_child(_rect)
+	_small.transparent_bg = true
+	_small.disable_3d = true
+	_small.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_small)
+	_small.add_child(_rect)
+	_shown.texture = _small.get_texture()
+	_shown.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_shown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_shown.stretch_mode = TextureRect.STRETCH_SCALE
+	_shown.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_shown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shown)
 
 
 func _process(_delta: float) -> void:
@@ -40,14 +53,20 @@ func _process(_delta: float) -> void:
 	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
 	if weather:
 		_amount *= 1.0 - weather.flash() * 0.9
-	_rect.visible = _amount > 0.01
-	if not _rect.visible:
+	_shown.visible = _amount > 0.01
+	_small.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _shown.visible else SubViewport.UPDATE_DISABLED
+	if not _shown.visible:
 		return
+	var view := get_viewport().get_visible_rect().size / CameraZoom.now
+	var pixels := Vector2i(view.ceil())
+	if _small.size != pixels:
+		_small.size = pixels
+	_shown.size = Vector2(pixels) * CameraZoom.now
 	_gather()
 	_material.set_shader_parameter(&"lights", _lights)
 	_material.set_shader_parameter(&"light_count", mini(_lights.size(), MAX_LIGHTS))
 	_material.set_shader_parameter(&"amount", _amount)
-	_material.set_shader_parameter(&"view", get_viewport().get_visible_rect().size / CameraZoom.now)
+	_material.set_shader_parameter(&"view", Vector2(pixels))
 
 
 ## Is that spot in the light of a fire, a torch, a lantern or a kindled shrine?

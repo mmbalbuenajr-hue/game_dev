@@ -1,4 +1,5 @@
 shader_type canvas_item;
+render_mode blend_disabled; // drawn into a picture of its own, one pixel an art pixel
 // The dark beyond what he can see at night (NightVision): clear round each light, black-blue further out.
 // lights: x, y (art pixels from the view's corner), radius, strength.
 

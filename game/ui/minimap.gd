@@ -47,6 +47,13 @@ var _pages: Dictionary = {}
 var _warmth: Dictionary = {} # ground tile -> how much it looks like bare dirt (0..1)
 var _far_cell := Vector2i(-9999, -9999)
 var _last_cell := Vector2i(-9999, -9999)
+## Houses and walls, part of the pictures: tile -> colour.
+var _built: Dictionary = {}
+var _built_old: float = 0.0 ## > 0: something was built, looked at again when it runs out
+var _stale: Dictionary = {} # pages to be drawn anew
+var _job: Dictionary = {} # the page being drawn, a little each frame
+var _drawn_at := Vector3i.ZERO
+var _rest: float = 0.0
 var _fire_pos := Vector2.INF
 var _name_label: Label
 var _sub_label: Label
@@ -111,11 +118,9 @@ func known_pages() -> Array:
 ## The picture of a square (PX pixels a tile; unexplored ground is transparent). With `make` false: null if it
 ## hasn't been drawn yet.
 func page_texture(page: Vector2i, make: bool = true) -> Texture2D:
-	if not _pages.has(page):
-		if not make or not _explored.has(page):
-			return null
+	if make and _explored.has(page) and (not _pages.has(page) or _stale.has(page)):
 		_make_page(page)
-	return _pages[page]["texture"]
+	return _pages[page]["texture"] if _pages.has(page) else null
 
 
 func known(cell: Vector2i) -> float:
@@ -169,6 +174,11 @@ func _bind() -> void:
 		if node.get_meta(&"map_icon", "") == "fire":
 			_fire_pos = (node as Node2D).global_position
 	_measure_ground()
+	for g: StringName in [&"home", &"fort"]:
+		var n := get_tree().get_first_node_in_group(g)
+		if n:
+			n.connect(&"changed", func() -> void: _built_old = 0.25 if _built_old <= 0.0 else _built_old)
+	_look_at_built()
 	_reveal(Vector2(_player.current_cell()), START_REVEAL)
 	var harvesting := get_tree().get_first_node_in_group(&"harvesting")
 	if harvesting and harvesting.has_signal(&"object_broken"):
@@ -192,7 +202,8 @@ func set_season(season: StringName) -> void:
 	if season == _season:
 		return
 	_season = season
-	_pages.clear() # drawn anew when they are looked at
+	for page: Vector2i in _pages:
+		_stale[page] = true # drawn anew when they are looked at
 
 
 ## How much each ground tile's picture looks like bare dirt, spread over the darkest to the lightest.
@@ -211,13 +222,36 @@ func _measure_ground() -> void:
 
 ## Draws a square of the land: ground, water, what stands on it, then as much of it as he knows.
 func _make_page(page: Vector2i) -> void:
-	var base := Image.create(PAGE * PX, PAGE * PX, false, Image.FORMAT_RGBA8)
+	var job := _new_job(page)
+	while not _work_on(job):
+		pass
+	if _job.get("page") == page:
+		_job = {}
+
+
+func _new_job(page: Vector2i) -> Dictionary:
+	_stale.erase(page)
+	return {"page": page, "base": Image.create(PAGE * PX, PAGE * PX, false, Image.FORMAT_RGBA8), "row": 0}
+
+
+## One step of it: a neighbour's plan, a row of ground, what stands there, or the last look. True when it is done.
+func _work_on(job: Dictionary) -> bool:
+	var page: Vector2i = job["page"]
+	var base: Image = job["base"]
 	var from := page * PAGE
+	var row: int = job["row"]
+	job["row"] = row + 1
 	var wilds := Wilds.of(get_tree())
-	var water := get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
-	for y in PAGE:
+	if row < 9:
+		var near := page + Vector2i(row % 3 - 1, row / 3 - 1)
+		if wilds and Wilds._has_wild(near) and not WildsGen.CORE.encloses(Rect2i(from, Vector2i(PAGE, PAGE)).grow(3)):
+			wilds.data(near)
+		return false
+	row -= 9
+	if row < PAGE:
+		var water := get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 		for x in PAGE:
-			var cell := from + Vector2i(x, y)
+			var cell := from + Vector2i(x, row)
 			var picture := wilds.atlas(cell) if wilds else _ground.get_cell_atlas_coords(cell)
 			if picture.x < 0:
 				continue
@@ -226,29 +260,72 @@ func _make_page(page: Vector2i) -> void:
 			var share := float(data.get_custom_data("water")) if data else 0.0
 			if share >= 0.5:
 				color = _water_color(cell) if share >= 0.75 else _water_color(cell).lerp(WATER_EDGE, 0.5)
-			base.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), color)
-	# Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
-	for thing: Array in _solids(Rect2i(from, Vector2i(PAGE, PAGE)).grow(3)):
-		var foot := Vector2((thing[0] / TILE).floor()) - Vector2(from)
-		if thing[1]:
-			_disc(base, foot + Vector2(0.5, -1.5), 1.9, _colors()[3])
-		if Rect2(0, 0, PAGE, PAGE).has_point(foot):
-			base.fill_rect(Rect2i(Vector2i(foot) * PX, Vector2i(PX, PX)), _colors()[2])
+			base.fill_rect(Rect2i(Vector2i(x, row) * PX, Vector2i(PX, PX)), color)
+		return false
+	if row == PAGE:
+		job["solids"] = _solids(Rect2i(from, Vector2i(PAGE, PAGE)).grow(3))
+		return false
+	var solids: Array = job["solids"]
+	if not solids.is_empty(): # Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
+		for thing: Array in solids.slice(0, 12):
+			var foot := Vector2((thing[0] / TILE).floor()) - Vector2(from)
+			if thing[1]:
+				_disc(base, foot + Vector2(0.5, -1.5), 1.9, _colors()[3])
+			if Rect2(0, 0, PAGE, PAGE).has_point(foot):
+				base.fill_rect(Rect2i(Vector2i(foot) * PX, Vector2i(PX, PX)), _colors()[2])
+		job["solids"] = solids.slice(12)
+		return false
 	var shown := base.duplicate() as Image
 	var seen: PackedByteArray = _explored[page]
 	for y in PAGE:
 		for x in PAGE:
-			_show_tile(base, shown, x, y, seen[y * PAGE + x])
+			_show_tile(page, base, shown, x, y, seen[y * PAGE + x])
 	_pages[page] = {"base": base, "shown": shown, "texture": ImageTexture.create_from_image(shown)}
+	_rest = 0.0
+	return true
 
 
-static func _show_tile(base: Image, shown: Image, x: int, y: int, seen: int) -> void:
-	var col := base.get_pixel(x * PX, y * PX)
-	if seen == 255:
-		shown.blit_rect(base, Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), Vector2i(x, y) * PX)
-		return
-	col.a = seen / 255.0
-	shown.fill_rect(Rect2i(Vector2i(x, y) * PX, Vector2i(PX, PX)), col)
+func _show_tile(page: Vector2i, base: Image, shown: Image, x: int, y: int, seen: int) -> void:
+	var at := Vector2i(x, y)
+	var built: Variant = _built.get(page * PAGE + at)
+	if built != null and seen >= 128:
+		shown.fill_rect(Rect2i(at * PX, Vector2i(PX, PX)), built)
+	elif seen == 255:
+		shown.blit_rect(base, Rect2i(at * PX, Vector2i(PX, PX)), at * PX)
+	else:
+		var col := base.get_pixel(x * PX, y * PX)
+		col.a = seen / 255.0
+		shown.fill_rect(Rect2i(at * PX, Vector2i(PX, PX)), col)
+
+
+## Houses and log walls as they stand now; what differs from before is painted over.
+func _look_at_built() -> void:
+	var now := {}
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	if home:
+		now = home.map_tiles()
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	if fort:
+		for tile: Vector2i in fort.map_tiles():
+			now[tile] = fort.map_color(tile)
+	var differs: Array = now.keys().filter(func(t: Vector2i) -> bool: return _built.get(t) != now[t])
+	differs.append_array(_built.keys().filter(func(t: Vector2i) -> bool: return not now.has(t)))
+	_built = now
+	var changed := {}
+	for t: Vector2i in differs:
+		var page := _page_of(t)
+		if _pages.has(page):
+			var at := t - page * PAGE
+			_show_tile(page, _pages[page]["base"], _pages[page]["shown"], at.x, at.y, (_explored[page] as PackedByteArray)[at.y * PAGE + at.x])
+			changed[page] = true
+	_upload(changed)
+
+
+func _upload(changed: Dictionary) -> void:
+	for page: Vector2i in changed:
+		(_pages[page]["texture"] as ImageTexture).update(_pages[page]["shown"])
+	if not changed.is_empty():
+		_rest = 0.0
 
 
 ## What stands in an area: [its foot, is it a tree]. In the wilds by what grows there (it may not be up).
@@ -302,7 +379,7 @@ func _solid_objects(area: Rect2i) -> Array[Node2D]:
 func refresh_around(world: Vector2) -> void:
 	var cell := Vector2i((world / TILE).floor())
 	for corner: Vector2i in [Vector2i(-3, -4), Vector2i(3, -4), Vector2i(-3, 2), Vector2i(3, 2)]:
-		_pages.erase(_page_of(cell + corner))
+		_stale[_page_of(cell + corner)] = true
 
 
 ## A filled circle on the base map (radius in tiles, centre in tiles).
@@ -356,13 +433,15 @@ func _reveal(center: Vector2, radius: float) -> void:
 				continue
 			_explored[page][i] = a # (a cast here would write to a copy)
 			if _pages.has(page):
-				_show_tile(_pages[page]["base"], _pages[page]["shown"], at.x, at.y, a)
+				_show_tile(page, _pages[page]["base"], _pages[page]["shown"], at.x, at.y, a)
 				changed[page] = true
-	for page: Vector2i in changed:
-		(_pages[page]["texture"] as ImageTexture).update(_pages[page]["shown"])
+	_upload(changed)
 
 
-func _process(_delta: float) -> void:
+const BUDGET_US := 900 ## of a frame for drawing the land
+
+
+func _process(delta: float) -> void:
 	if _player == null or _ground == null:
 		return
 	var cell := _player.current_cell()
@@ -375,7 +454,37 @@ func _process(_delta: float) -> void:
 		else:
 			_reveal(Vector2(cell), REVEAL_RADIUS)
 		_update_name()
-	queue_redraw()
+	if _built_old > 0.0:
+		_built_old -= delta
+		if _built_old <= 0.0:
+			_look_at_built()
+	var until := Time.get_ticks_usec() + BUDGET_US
+	if _job.is_empty():
+		for page in _in_view():
+			if _explored.has(page) and (not _pages.has(page) or _stale.has(page)):
+				_job = _new_job(page)
+				break
+	while not _job.is_empty() and Time.get_ticks_usec() < until:
+		if _work_on(_job):
+			_job = {}
+	# redrawn when the picture would move by a pixel, else a few times a second
+	_rest -= delta
+	var where := Vector3i(Vector2i((_player.global_position / TILE * PX).round()).x, Vector2i((_player.global_position / TILE * PX).round()).y, hash(_player.facing))
+	if where != _drawn_at or _rest <= 0.0:
+		_drawn_at = where
+		_rest = 0.25
+		queue_redraw()
+
+
+## The pages the window shows.
+func _in_view() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var origin := _player.global_position / TILE * PX - VIEW / 2.0
+	var side := float(PAGE * PX)
+	for y in range(floori(origin.y / side), floori((origin.y + VIEW.y) / side) + 1):
+		for x in range(floori(origin.x / side), floori((origin.x + VIEW.x) / side) + 1):
+			out.append(Vector2i(x, y))
+	return out
 
 
 func _update_name() -> void:
@@ -420,7 +529,7 @@ func _draw() -> void:
 	var side := float(PAGE * PX)
 	for y in range(floori(origin.y / side), floori((origin.y + VIEW.y) / side) + 1):
 		for x in range(floori(origin.x / side), floori((origin.x + VIEW.x) / side) + 1):
-			var picture := page_texture(Vector2i(x, y))
+			var picture := page_texture(Vector2i(x, y), false)
 			if picture:
 				var at := Vector2(x, y) * side - origin
 				var part := Rect2(at, Vector2(side, side)).intersection(Rect2(Vector2.ZERO, VIEW))
@@ -430,19 +539,6 @@ func _draw() -> void:
 			var p := to_view(Vector2(cell * TILE)).round()
 			if Rect2(Vector2.ZERO, VIEW).has_point(p) and is_explored(cell):
 				draw_rect(Rect2(p, Vector2(PX, PX)), PLOT_WET if _farm.is_watered(cell) else PLOT)
-	var home := get_tree().get_first_node_in_group(&"home") as Home
-	if home:
-		var rooms := home.map_tiles()
-		for tile: Vector2i in rooms:
-			var p := to_view(Vector2(tile * TILE)).round()
-			if Rect2(Vector2.ZERO, VIEW).has_point(p) and is_explored(tile):
-				draw_rect(Rect2(p, Vector2(PX, PX)), rooms[tile])
-	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
-	if fort:
-		for tile: Vector2i in fort.map_tiles():
-			var p := to_view(Vector2(tile * TILE)).round()
-			if Rect2(Vector2.ZERO, VIEW).has_point(p) and is_explored(tile):
-				draw_rect(Rect2(p, Vector2(PX, PX)), fort.map_color(tile))
 	for node in get_tree().get_nodes_in_group(&"map_icon"):
 		var world := (node as Node2D).global_position
 		var cell := Vector2i((world / TILE).floor())

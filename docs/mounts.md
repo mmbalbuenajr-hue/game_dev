@@ -34,4 +34,6 @@ Its nest lies west of the stable (`Stable.NEST`, `TownPlan.NEST` keeps the groun
   physics layer up there (tree crowns, plants), moves without collisions and can't be hurt, use tools, draw his sword or save.
 - Landing: `landing_near()`, the nearest open ground within 150 px: nothing solid, no water, no house or wall. None: NO PLACE TO LAND.
 - From up there he explores twice as far on the map.
+- Clips in the air: `fly` and `hover` (16 frames each, the same beat, so they change over in mid beat), `glide` (8). `hover` below `HANGS` px/s and while rising or coming down (reared, legs
+  hanging); after some beats `glide`, entered and left where the wings lie level (`LEVEL`). `stroke()` in the art tool is the beat: down stretched, up with the wrist first and the hand drawn in.
 - Art: `tools/make_griffin_art.py` (a model of balls turned to five views and drawn in our flat outlined way; its `_shadow` sheets are its true shadow; `nest.png`, `clouds.png`). Not PixelLab.

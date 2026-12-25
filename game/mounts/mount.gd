@@ -28,6 +28,9 @@ const ALOFT := 60 ## z of whatever flies: over every treetop
 const LAND_REACH := 150.0 ## px round him it looks for open ground
 const SPLAY := {&"south": 3.0, &"north": 3.0}
 ## The frames in which hooves come down.
+const BEATS: Array[StringName] = [&"fly", &"hover"]
+const LEVEL: Array[int] = [4, 5] ## frames of a beat on which the wings pass the glide's
+const HANGS := 85.0 ## px/s: slower than this it hangs in the air, reared
 const FALLS := {&"walk": [1, 3, 5, 7], &"gallop": [2, 4, 5]}
 const HIP := 8.0 ## from his feet up to his seat
 
@@ -319,7 +322,7 @@ func is_airborne() -> bool:
 
 ## How far over its shadow it hangs now, in its own px.
 func height() -> float:
-	return roundf(data.altitude * smoothstep(0.0, 1.0, air) + (1.6 * sin(Time.get_ticks_msec() / 420.0) if air >= 1.0 else 0.0)) if data.flies else 0.0
+	return roundf(data.altitude * smoothstep(0.0, 1.0, air) + (1.4 * sin(Time.get_ticks_msec() / 900.0) if air >= 1.0 and clip == &"glide" else 0.0)) if data.flies else 0.0
 
 
 ## Space: up, or down on the nearest open ground. False when it can't.
@@ -445,7 +448,9 @@ func _ground(who: Player) -> void:
 
 
 func _beat(speed: float) -> float:
-	return 5.0 if clip == &"glide" else (13.0 if air < 1.0 and flying else (12.0 if speed > data.flight_speed + 30.0 else 9.0))
+	if clip == &"glide":
+		return 5.0
+	return 25.0 if air < 1.0 and flying else (21.0 if clip == &"hover" else (23.0 if speed > data.flight_speed + 30.0 else 17.0))
 
 
 func _draw_shadow(on: Node2D) -> void:
@@ -605,11 +610,24 @@ func _step_on(delta: float) -> void:
 	var speed := velocity.length()
 	var now: StringName = &"idle" if speed < 8.0 else (&"gallop" if _clips.has(&"gallop") and speed > (data.trot_speed + data.gallop_speed) / 2.0 else &"walk")
 	if air > 0.02:
-		_coast = fmod(_coast + delta, 4.6) if speed > 150.0 and air >= 1.0 else 0.0 # three beats, then it lets the air carry it
-		now = &"glide" if _coast > 2.0 and speed < data.flight_speed + 30.0 else &"fly"
+		_coast = _coast + delta if speed > 150.0 and air >= 1.0 and speed < data.flight_speed + 30.0 else 0.0
+		now = &"hover" if speed < (HANGS if clip == &"hover" else HANGS - 30.0) or air < 0.6 else &"fly"
+		if clip == &"glide":
+			if _coast > 0.0 and _coast < 5.4:
+				now = &"glide"
+			else:
+				_coast = 0.0
+		elif now == &"fly" and _coast > 2.8 and frame in LEVEL: # some beats, then it lets the air carry it: from where the wings lie level
+			now = &"glide"
 	if now != clip:
+		var was := clip
 		clip = now
-		_phase = 0.0
+		if now == &"glide":
+			_phase = 0.0
+		elif was == &"glide":
+			_phase = LEVEL[0] # and beats on downward from there
+		elif not (now in BEATS and was in BEATS): # (hovering and flying go over into each other in mid beat)
+			_phase = 0.0
 	var count := int(_sheet["clips"][String(clip)]["frames"])
 	_phase = fposmod(_phase + delta * (4.5 if clip == &"idle" else (3.0 + speed / 11.0 if clip == &"walk" else speed / 14.5)) if air <= 0.02 else delta * _beat(speed), count)
 	if int(_phase) != frame:
@@ -619,7 +637,7 @@ func _step_on(delta: float) -> void:
 
 
 func _on_frame() -> void:
-	if clip == &"fly" and frame == 2 and (is_near(owner_knight) or rider):
+	if clip in BEATS and frame == 3 and (is_near(owner_knight) or rider):
 		owner_knight.play_sound(&"wing_beat")
 	if remote or not frame in FALLS.get(clip, []):
 		return

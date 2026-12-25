@@ -55,5 +55,6 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
   slope, or a gable with its front to us; `thatch`, `shingle` or `board`. What he builds himself: wide houses get a gabled wing, narrow ones a gable, stone shingles, plaster thatch, logs any. The town's
   own: `TownPlan` "look" and "roof" ([stuff, "long" / "gable" / "west" / "east", little windows]); his: `HomeStarter.LOOK` / `ROOF`.
 - A chimney stands over every hearth, kitchen and forge and smokes while it burns; little gables over doors; ivy; snow in winter (`_snow` swatches).
+- A roof is painted once into one picture (`Roof._bake`, shared by like roofs): hundreds of small cuts drawn live cost far too much.
 - A roof fades when he walks behind it. Under a closed roof nothing of the inside is drawn (`_show_inside`), nobody's words show (`is_hidden`), and nothing can be used through the wall (`_is_with`).
 - Roofs are on light layer `Roof.LAYER`: lamps indoors don't shine on them; give every new outdoor light `range_item_cull_mask = 1 | Roof.LAYER`.
