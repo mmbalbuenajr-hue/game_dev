@@ -325,7 +325,7 @@ func _try(who: Player, move: Vector2) -> bool:
 
 ## He walked on the ground this step: has he come onto the first boards of some stairs?
 func step_on(who: Player) -> void:
-	if who.on_boards or who.in_boat():
+	if who.on_boards or who.in_boat() or who.is_riding():
 		return
 	var h := height_at(who.global_position)
 	if h >= 0.0 and h <= STEP_IN and _stairs_at(who.global_position).z >= 0:
@@ -746,7 +746,7 @@ func _things_in(rect: Rect2) -> Array[Harvestable]:
 
 func _structure() -> StringName:
 	var player := _player()
-	if player == null or player.is_knocked_out() or player.in_boat() or player.combat_stance:
+	if player == null or player.is_knocked_out() or player.in_boat() or player.is_riding() or player.combat_stance:
 		return &""
 	var item := player.inventory.selected_item()
 	return item.structure if item else &""
@@ -903,7 +903,7 @@ func _process(_delta: float) -> void:
 	if before != _plan:
 		_ghost.queue_redraw()
 	var gate := Vector2i.MAX if player.on_boards or player.in_boat() else _gate_by(player)
-	var lantern := _lantern_by(player) if gate == Vector2i.MAX and not player.on_boards and not player.in_boat() else null
+	var lantern := _lantern_by(player) if gate == Vector2i.MAX and not player.on_boards and not player.in_boat() and not player.is_riding() else null
 	if gate != _gate_near or lantern != _lantern_near:
 		_gate_near = gate
 		_lantern_near = lantern

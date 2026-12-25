@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 9
+const PROTOCOL := 10
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -451,6 +451,9 @@ func world_ready() -> void:
 	_in_world = true
 	_reset_known()
 	_say("YOU ARE IN")
+	if _horse() and roster.has(multiplayer.get_unique_id()): # his own place at the stable
+		_horse().home = Stable.place(int(roster[multiplayer.get_unique_id()]["color"]))
+		_horse().lose_rider()
 	for e: Array in _waiting_events:
 		_apply_event(e[0], e[1], e[2])
 	_waiting_events.clear()
@@ -560,7 +563,7 @@ func _send_state() -> void:
 	var flags := (1 if p.combat_stance else 0) | (2 if p.is_sprinting() else 0) | (4 if p.is_dashing() else 0) \
 		| (8 if p.is_knocked_out() else 0) | (16 if p.in_boat() else 0) | (32 if p._blocking else 0)
 	var state: Array = [p.global_position, p.sprite.animation, p.sprite.frame, p.sprite.speed_scale, p.facing, flags,
-		p.health / p.max_health, p.shield_share(), p._drawing, p.lift, p.rest.state()]
+		p.health / p.max_health, p.shield_share(), p._drawing, p.lift, p.rest.state(), _horse().tell_state() if _horse() else []]
 	if p.boat:
 		state.append_array([p.boat.global_position, p.boat.heading, p.boat.oar])
 		_was_aboard = true
@@ -569,6 +572,10 @@ func _send_state() -> void:
 		var boat := get_tree().get_first_node_in_group(&"boat") as Boat
 		tell(&"boat_left", [boat.global_position, boat.heading])
 	_state.rpc(state)
+
+
+func _horse() -> Mount:
+	return get_tree().get_first_node_in_group(&"mount") as Mount
 
 
 ## What he wears and holds: sent when it changes.
@@ -617,6 +624,8 @@ func _remove_body(peer: int) -> void:
 	if is_instance_valid(body):
 		if body.aboard:
 			_free_boat()
+		if is_instance_valid(body.horse):
+			body.horse.queue_free()
 		body.knight.queue_free()
 
 

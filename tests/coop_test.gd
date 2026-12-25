@@ -155,6 +155,7 @@ func _host() -> void:
 	var shop: Settlement.Person = (get_first_node_in_group(&"settlement") as Settlement).folk[&"jocelin"]
 	_check(await _until(func() -> bool: return not shop.wares.has(&"clay_jug"), 25.0), "the jug she bought is gone from the merchant's stall here (gold %d)" % shop.gold)
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
+	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_riding(), 40.0), "she is seen on her horse")
 	# she rows the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
 	var moored := boat.global_position
@@ -333,8 +334,16 @@ func _guest() -> void:
 	p.enter_boards(Fort.HEIGHT)
 	await create_timer(2.0).timeout
 	p.leave_boards()
-	# the boat
+	# her horse
 	p.set_combat_stance(false, false)
+	var horse := get_first_node_in_group(&"mount") as Mount
+	_check(horse.home == Stable.place(1), "her horse has a place of its own")
+	p.global_position = horse.global_position
+	_check(horse.take_up(p), "she mounts")
+	await create_timer(2.0).timeout
+	horse.set_down()
+	_check(get_nodes_in_group(&"mounts").size() == 2, "both horses are in the world")
+	# the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
 	p.global_position = boat.global_position
 	_check(boat.board(p), "she boards the boat")

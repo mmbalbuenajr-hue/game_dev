@@ -170,14 +170,14 @@ func _draw() -> void:
 		draw_string(font, r.position + Vector2(4, 11), str((i + 1) % 10), HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
 			COUNT if i == inv.selected else NUMBER)
 	_draw_orb("health", _player.health / maxf(_player.max_health, 1.0))
-	_draw_orb("stamina", _player.stamina / maxf(_player.max_stamina, 1.0))
+	_draw_orb("stamina", _breath().x / maxf(_breath().y, 1.0))
 	# Text line above the bar: the hovered orb's value, else the newly selected item's name.
 	var text := ""
 	var alpha := 1.0
 	var centre := size.x / 2.0
 	if _hover_orb != "":
-		var v := _player.health if _hover_orb == "health" else _player.stamina
-		var m := _player.max_health if _hover_orb == "health" else _player.max_stamina
+		var v := _player.health if _hover_orb == "health" else _breath().x
+		var m := _player.max_health if _hover_orb == "health" else _breath().y
 		text = "%s %d / %d" % [_hover_orb.to_upper(), ceili(v), roundi(m)]
 		centre = orb_rect(_hover_orb).get_center().x
 	elif inv.selected_item() and _name_time > 0.0:
@@ -244,3 +244,10 @@ static func draw_stack(canvas: CanvasItem, r: Rect2, stack: ItemStack, font: Fon
 		var full := float(stack.water) / float(item.water_capacity)
 		if full > 0.0:
 			canvas.draw_rect(Rect2(bar.position, Vector2(maxf(1.0, roundf(bar.size.x * full)), bar.size.y)), WATER)
+
+
+## His stamina and its most: in the saddle, the horse's.
+func _breath() -> Vector2:
+	if _player.mount:
+		return Vector2(_player.mount.stamina, _player.mount.data.max_stamina)
+	return Vector2(_player.stamina, _player.max_stamina)

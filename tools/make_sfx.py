@@ -674,6 +674,61 @@ def pant(seed: int) -> np.ndarray:
     return finish(out + back, 0.4)
 
 
+def hoof_step(seed: int) -> np.ndarray:
+    """A hoof on beaten earth: a dull, round clop with a little grit."""
+    rng = np.random.default_rng(seed)
+    dur = 0.16
+    t = t_axis(dur)
+    f = rng.uniform(150, 190)
+    body = np.sin(2 * np.pi * (f * t - 180 * t * t)) * np.exp(-t / 0.022)
+    knock = band(rng.normal(0, 1, t.size), 500, 1300) * np.exp(-t / 0.01) * 0.5
+    grit = band(grains(rng, dur, 8, (0.002, 0.006), lambda r: r.uniform(0.01, 0.08), (0.05, 0.2)), 900, 4000)
+    return finish(body + knock + grit * 0.35, 0.5)
+
+
+def _voice(rng: np.random.Generator, pitch: np.ndarray, env: np.ndarray, breath: float) -> np.ndarray:
+    """A horse's throat: a buzzy tone through three formants, with breath in it."""
+    phase = 2 * np.pi * np.cumsum(pitch) / RATE
+    buzz = sum(np.sin(phase * k + k) / k ** 0.9 for k in range(1, 12))
+    noise = rng.normal(0, 1, pitch.size)
+    x = band(buzz, 600, 1300) + band(buzz, 1500, 2600) * 0.7 + lowpass(buzz, 600) * 0.35 + band(noise, 900, 3800) * breath
+    return x * env
+
+
+def horse_neigh(seed: int) -> np.ndarray:
+    """A whinny: it leaps up high, then shakes its way down into a nicker."""
+    rng = np.random.default_rng(seed)
+    dur = rng.uniform(1.15, 1.35)
+    t = t_axis(dur)
+    u = t / dur
+    base = np.interp(u, [0, 0.12, 0.3, 0.7, 1], [520, 900, 840, 520, 300]) * rng.uniform(0.94, 1.06)
+    shake = 1 + np.interp(u, [0, 0.2, 0.5, 1], [0.01, 0.05, 0.11, 0.08]) * np.sin(2 * np.pi * np.cumsum(np.interp(u, [0, 1], [13, 9])) / RATE)
+    env = np.interp(u, [0, 0.05, 0.3, 0.75, 1], [0, 1, 0.9, 0.5, 0]) * (0.75 + 0.25 * np.sin(2 * np.pi * 11 * t))
+    return finish(_voice(rng, base * shake, env, 0.5), 0.42)
+
+
+def horse_snort(seed: int) -> np.ndarray:
+    """Air blown through loose lips."""
+    rng = np.random.default_rng(seed)
+    dur = 0.55
+    t = t_axis(dur)
+    env = np.interp(t / dur, [0, 0.08, 0.5, 1], [0, 1, 0.55, 0])
+    flap = 0.45 + 0.55 * np.abs(np.sin(np.pi * np.cumsum(np.interp(t / dur, [0, 1], [26, 15])) / RATE)) ** 1.5
+    return finish(band(rng.normal(0, 1, t.size), 180, 2200) * env * flap, 0.32)
+
+
+def whistle(seed: int) -> np.ndarray:
+    """Two fingers in the mouth: up, and up again."""
+    rng = np.random.default_rng(seed)
+    dur = 0.75
+    t = t_axis(dur)
+    f = np.interp(t, [0, 0.12, 0.24, 0.3, 0.42, 0.6, 0.75], [1500, 2100, 2000, 1500, 2300, 2650, 2500])
+    env = np.interp(t, [0, 0.03, 0.2, 0.25, 0.3, 0.34, 0.6, 0.75], [0, 1, 0.9, 0, 0, 1, 0.8, 0])
+    tone = np.sin(2 * np.pi * np.cumsum(f) / RATE + 0.3 * np.sin(2 * np.pi * 6 * t))
+    air = band(rng.normal(0, 1, t.size), 1600, 3400) * 0.18
+    return finish((tone + air) * env, 0.3)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -717,6 +772,10 @@ SETS = {
     "shield_break": (shield_break, 2),
     "shield_ready": (shield_ready, 1),
     "pant": (pant, 3),
+    "hoof_step": (hoof_step, 5),
+    "horse_neigh": (horse_neigh, 2),
+    "horse_snort": (horse_snort, 2),
+    "whistle": (whistle, 1),
 }
 
 

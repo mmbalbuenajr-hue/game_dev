@@ -50,6 +50,7 @@ func _init() -> void:
 	_action("potion_health", [KEY_Q]) # drink a health potion
 	_action("potion_stamina", [KEY_E]) # drink a stamina potion
 	_action("stance", [KEY_R]) # combat stance (weapons drawn) / normal stance
+	_action("whistle", [KEY_H]) # calls the horse
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])
 	_action("map", [KEY_M]) # full world map

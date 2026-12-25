@@ -173,7 +173,7 @@ func _setup_world() -> void:
 
 ## The fishing rod in his hand (normal stance only), or null.
 func rod_in_hand() -> ItemData:
-	if player == null or player.combat_stance:
+	if player == null or player.combat_stance or player.is_riding():
 		return null
 	var item := player.inventory.selected_item() if player.inventory else null
 	return item if item and item.fishing_rod else null
@@ -237,7 +237,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_click() -> bool:
 	match phase:
 		Phase.IDLE, Phase.AIMING:
-			if rod_in_hand() == null or player.is_resting() or player.is_knocked_out() or player.is_dashing() or player.is_using():
+			if rod_in_hand() == null or player.is_resting() or player.is_riding() or player.is_knocked_out() or player.is_dashing() or player.is_using():
 				return false
 			if player.click_world(player.get_global_mouse_position()):
 				return true # clicked the bonfire / kiln, not the water

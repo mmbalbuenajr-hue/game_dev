@@ -1357,6 +1357,7 @@ func _run() -> void:
 	await _fort_checks()
 	await _home_checks()
 	await _zoom_checks()
+	await _mount_checks()
 	await _wilds_checks()
 	await _house_life_checks()
 	await _save_checks()
@@ -4300,6 +4301,91 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 
 
 ## The forest beyond the first map (docs/wilds.md): made from its seed as he comes near, gone behind him.
+## Riding (docs/mounts.md).
+func _mount_checks() -> void:
+	var horse := get_first_node_in_group(&"mount") as Mount
+	var home := get_first_node_in_group(&"home") as Home
+	var was := player.global_position
+	_check(horse != null and get_first_node_in_group(&"stable") != null, "his horse stands by the stable")
+	var room := Rect2i(TownPlan.STABLE)
+	var clear := true
+	for y in range(room.position.y, room.end.y):
+		for x in range(room.position.x, room.end.x):
+			clear = clear and not home.is_taken(Vector2i(x, y))
+	_check(clear, "nothing is built where the stable stands")
+	player.set_combat_stance(false, false)
+	horse.load_state({})
+	horse._mind(Mount.Mind.STAND, 60.0)
+	player.global_position = horse.global_position + Vector2(0, 14)
+	await _frames(3)
+	_check(player.interact_ahead() and player.is_riding() and horse.rider == player, "F beside it: up into the saddle")
+	_check(not (player.get_node(^"Shadow") as CanvasItem).visible and player.sprite.position.y < -8.0, "he sits on its back")
+	player.global_position = Vector2(150, 109) * 16.0
+	await _hold([&"move_right"], 0.7)
+	_check(horse.clip == &"walk" and player.velocity.x > player.max_speed + 10.0 and horse.global_position == player.global_position, "it trots faster than he walks (%d)" % player.velocity.x)
+	var breath := player.stamina
+	await _hold([&"move_left", &"sprint"], 1.5)
+	_check(horse.clip == &"gallop" and -player.velocity.x > player.max_speed * player.sprint_multiplier + 30.0, "it gallops faster than he runs (%d)" % -player.velocity.x)
+	_check(horse.stamina < 97.0 and player.stamina >= breath, "on its own stamina (%d)" % horse.stamina)
+	horse.stamina = 0.5
+	await _hold([&"move_right", &"sprint"], 0.9)
+	_check(horse.spent and horse.velocity.length() <= horse.data.trot_speed + 2.0, "a spent horse only trots")
+	horse.stamina = 100.0
+	for f in Player.FACINGS:
+		horse.facing = f
+		for c in Mount.CLIPS:
+			horse.clip = c
+			for i in 8:
+				horse.frame = i
+				if horse.seat().y > -16.0 or horse.seat().y < -40.0 or absf(horse.seat().x) > 12.0:
+					_check(false, "the saddle is on its back (%s %s %d: %s)" % [c, f, i, horse.seat()])
+	horse.frame = 0
+	horse.clip = &"idle"
+	player.global_position = Vector2(HomeStarter.DOORS[0]) * 16.0 + Vector2(16, 40)
+	await _hold([&"move_up"], 1.0)
+	_check(not home.is_indoor(player.current_cell()) and player.is_riding(), "it won't go into the house")
+	_check(not player.use_held_item() and not player.dash(Vector2.RIGHT) and not player.on_boards, "no tools and no dodging in the saddle")
+	player.set_combat_stance(true, false)
+	_check(player.combat_stance and not player.is_riding() and player.sprite.position.y > -40.0 and (player.get_node(^"Shadow") as CanvasItem).visible, "drawing his sword he jumps down")
+	player.set_combat_stance(false, false)
+	horse._mind(Mount.Mind.STAND, 60.0)
+	_check(horse.take_up(player), "and up again")
+	player._invulnerable = 0.0
+	player.health = player.max_health
+	player.take_hit(2.0, player.global_position + Vector2(20, 0))
+	_check(player.is_riding(), "a light blow doesn't unseat him")
+	player._invulnerable = 0.0
+	player.take_hit(60.0, player.global_position + Vector2(20, 0))
+	_check(not player.is_riding() and horse.mind == Mount.Mind.SHY, "a hard one throws him and the horse shies")
+	player.health = player.max_health
+	await _frames(40)
+	# out on the road, far from the stable
+	player.global_position = Vector2(180, 109) * 16.0
+	player.snap_camera()
+	horse.load_state({})
+	horse._whistled = 0.0
+	_check(horse.whistle(), "he whistles for it")
+	var came := false
+	for i in 480:
+		await physics_frame
+		if horse.is_near(player):
+			came = true
+			break
+	_check(came, "it comes running (%d px off)" % horse.global_position.distance_to(player.global_position))
+	var kept := horse.save_state()
+	horse.global_position = horse.home
+	horse.load_state(kept)
+	_check(horse.global_position.distance_to(player.global_position) < 40.0, "where it was left is saved")
+	horse.take_up(player)
+	player._knock_out()
+	player._wake_at_camp()
+	player._knocked_out = 0.0
+	_check(not player.is_riding() and horse.global_position == horse.home, "knocked out, it goes home without him")
+	player.global_position = was
+	player.snap_camera()
+	await _frames(3)
+
+
 func _wilds_checks() -> void:
 	print("== the wilds")
 	var wilds := Wilds.of(self)

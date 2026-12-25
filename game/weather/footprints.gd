@@ -26,6 +26,7 @@ extends Node2D
 ## first, clockwise), left / right foot across, 11x11 cells.
 
 const SHEET := preload("res://assets/art/fx/footprints/boot.png")
+const HOOF := preload("res://assets/art/fx/footprints/hoof.png") ## foot 2: a horse's (Mount)
 const CELL := 11
 const DIRT_CORNERS := Puddles.DIRT_CORNERS
 
@@ -204,7 +205,7 @@ func _physics_process(_delta: float) -> void:
 	if _player == null:
 		return
 	var at := _player.global_position
-	var aboard := _player.has_method(&"in_boat") and bool(_player.call(&"in_boat"))
+	var aboard := _player.has_method(&"in_boat") and (bool(_player.call(&"in_boat")) or bool(_player.call(&"is_riding")))
 	var out := _player.has_method(&"is_knocked_out") and bool(_player.call(&"is_knocked_out"))
 	if _last == Vector2.INF or aboard or out or at.distance_to(_last) > 24.0:
 		_last = at # a teleport, the boat, a knock-out: no trail across it
@@ -248,6 +249,6 @@ func _draw() -> void:
 		var a := clampf(float(p[3]), 0.0, 1.0) * float(p[4]) * shown
 		if a < 0.02:
 			continue
-		var region := Rect2(int(p[2]) * CELL, int(p[1]) * CELL, CELL, CELL)
-		draw_texture_rect_region(SHEET, Rect2(at - Vector2(5, 5), Vector2(CELL, CELL)), region,
+		var region := Rect2(int(p[2]) % 2 * CELL, int(p[1]) * CELL, CELL, CELL)
+		draw_texture_rect_region(SHEET if int(p[2]) < 2 else HOOF, Rect2(at - Vector2(5, 5), Vector2(CELL, CELL)), region,
 			Color(colour, a))

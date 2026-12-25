@@ -15,6 +15,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	visible = not (get_parent() is Player and (get_parent() as Player).is_riding())
 	queue_redraw()
 
 

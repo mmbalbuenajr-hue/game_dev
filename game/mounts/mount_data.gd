@@ -1,0 +1,28 @@
+class_name MountData
+extends Resource
+## An animal to ride (data/mounts/, designer-editable; docs/mounts.md). Another kind of mount is another of these
+## with its own sheets (tools/make_horse_art.py shows how they are laid out).
+
+@export var id: StringName = &"horse"
+@export var display_name: String = "Bay Horse"
+@export_group("Riding")
+@export var trot_speed: float = 118.0 ## px/s (he walks 90, sprints 144)
+@export var gallop_speed: float = 214.0
+@export var acceleration: float = 290.0 ## px/s²: how soon it is at speed, and how wide it turns at a gallop
+@export var braking: float = 340.0
+@export var in_grass: float = 0.85 ## of its speed in tall grass (on foot: 0.55)
+@export var max_stamina: float = 100.0
+@export var gallop_cost: float = 8.0 ## stamina a second
+@export var recovery: float = 14.0
+@export var fresh_again: float = 30.0 ## a spent horse gallops again from here
+@export_group("Rider")
+@export var thrown_by: float = 0.14 ## a blow that takes this share of his health throws him off
+@export var reach: float = 28.0 ## px he can mount from
+@export_group("Calling")
+@export var hears: float = 640.0 ## px: from further off it comes in from just out of sight
+@export_group("Look")
+@export_dir var art: String = "res://assets/art/mounts/horse" ## idle, walk, gallop .png and _front.png
+@export_file("*.json") var sheet: String = "res://data/mounts/horse_sheet.json" ## the saddle in every frame
+@export var hoof_sound: StringName = &"hoof_step"
+@export var call_sound: StringName = &"horse_neigh"
+@export var rest_sound: StringName = &"horse_snort"

@@ -297,6 +297,8 @@ func _update_movers(view: Rect2) -> void:
 			continue # fish swim under the surface: no reflection
 		if m.has_method(&"in_boat") and bool(m.call(&"in_boat")):
 			continue # standing in the boat: its hull reflects instead
+		if m.has_method(&"is_riding") and bool(m.call(&"is_riding")):
+			continue
 		var shift := Vector2.ZERO
 		if m.has_method(&"drawn_ground"):
 			shift = (m.call(&"drawn_ground") as Vector2) - m.global_position

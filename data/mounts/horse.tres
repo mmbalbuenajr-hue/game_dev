@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

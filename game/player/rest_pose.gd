@@ -35,7 +35,7 @@ func _home() -> Home:
 ## Sits or lies down on that piece. False when every place on it is taken.
 func take(at: Vector3i) -> bool:
 	var home := _home()
-	if kind != Kind.NONE or not home.pieces.has(at) or who.combat_stance and who.is_using():
+	if kind != Kind.NONE or who.mount or not home.pieces.has(at) or who.combat_stance and who.is_using():
 		return false
 	var data: Furnishing = home.pieces[at]["data"]
 	var free := -1

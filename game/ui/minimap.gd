@@ -486,6 +486,10 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 			ci.draw_rect(Rect2(at + Vector2(-4, -2), Vector2(9, 4)), Color(0, 0, 0, 0.75))
 			ci.draw_rect(Rect2(at + Vector2(-3, -1), Vector2(7, 2)), Color("8a5a36"))
 			ci.draw_rect(Rect2(at + Vector2(4, -1), Vector2(1, 1)), Color("8a5a36"))
+		"horse": # his horse: a horseshoe
+			ci.draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 7)), Color(0, 0, 0, 0.75))
+			for r: Rect2 in [Rect2(-2, -1, 1, 4), Rect2(2, -1, 1, 4), Rect2(-1, -2, 3, 1)]:
+				ci.draw_rect(Rect2(at + r.position, r.size), Color("d8c49a"))
 		"shrine": # an old shrine: a standing stone
 			ci.draw_rect(Rect2(at + Vector2(-2, -5), Vector2(5, 8)), Color(0, 0, 0, 0.8))
 			ci.draw_rect(Rect2(at + Vector2(-1, -4), Vector2(3, 6)), Color("9a7ad8"))

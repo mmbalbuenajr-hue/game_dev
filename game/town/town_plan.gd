@@ -14,6 +14,7 @@ const TOWN := Rect2i(98, 50, 74, 92) ## the log walls included
 const CLEAR := 4
 const ROWS: Array[int] = [65, 82, 103, 128]
 const SQUARE := Vector2(154, 111) ## the middle of the square, by the fire
+const STABLE := Rect2i(143, 111, 8, 9) ## the stable (Stable) and the ground before it: kept clear
 const FIELD := Rect2i(138, 95, 6, 6) ## his own field
 ## The farmer's fields.
 const FIELDS: Array[Rect2i] = [Rect2i(104, 112, 22, 6), Rect2i(104, 134, 22, 4)]
@@ -25,6 +26,7 @@ const STREETS: Array = [
 	[Vector2(154, 111), Vector2(143, 112), 1.2], [Vector2(151, 109), Vector2(144, 104), 1.2], [Vector2(141, 86), Vector2(141, 95), 1.0],
 	[Vector2(105, 59), Vector2(107, 63), 3.8], [Vector2(107, 63), Vector2(108, 70), 1.2], [Vector2(160, 136), Vector2(165, 136), 2.6],
 	[Vector2(137, 136.4), Vector2(148, 136.4), 2.2],
+	[Vector2(146.5, 118), Vector2(154, 118), 1.2],
 ]
 const PLANKS := &"plank_floor"
 const FLAGS := &"stone_floor"

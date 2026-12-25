@@ -616,7 +616,7 @@ func _make_body(rect: Rect2) -> StaticBody2D:
 
 func _held() -> Furnishing:
 	var player := _player()
-	if player == null or player.is_knocked_out() or player.in_boat() or player.combat_stance or player.on_boards:
+	if player == null or player.is_knocked_out() or player.in_boat() or player.is_riding() or player.combat_stance or player.on_boards:
 		return null
 	var item := player.inventory.selected_item()
 	return item.furnishing if item else null

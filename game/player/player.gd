@@ -190,6 +190,9 @@ const LAYER_NODES := {
 var remote: bool = false
 var remote_peer: int = 0
 var remote_boat: bool = false
+var mount: Mount ## the horse under him
+var _saddle := Vector2.ZERO ## how far his figure is moved onto it
+var _astride: ShaderMaterial
 var facing: StringName = &"south"
 var _idle_time: float = 0.0
 var _next_fidget: float = 0.0
@@ -408,6 +411,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _potion_index_for(event) >= 0:
 		if drink_potion(_potion_index_for(event)):
 			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"whistle"):
+		var horse := get_tree().get_first_node_in_group(&"mount") as Mount
+		if horse:
+			horse.whistle()
 	elif event.is_action_pressed(&"interact"):
 		if not _using and not fishing_lock and interact_ahead():
 			get_viewport().set_input_as_handled()
@@ -428,7 +435,7 @@ func click_world(at: Vector2) -> bool:
 ## use animation; seeds / a bucket act on the tile in front; anything else harvests a grown crop
 ## there. False when nothing happened or he is already busy using something.
 func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
-	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or _guard_broken > 0.0 or boat or is_resting():
+	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or _guard_broken > 0.0 or boat or mount or is_resting():
 		return false
 	_kneel = 0
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
@@ -1219,6 +1226,8 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	_knock = (global_position - from).normalized() * hit_knockback
 	hurt.emit(dealt)
 	take_damage(dealt)
+	if mount and _knocked_out <= 0.0 and dealt >= max_health * mount.data.thrown_by:
+		mount.throw_off(from)
 	if attacker is Monster:
 		_suffer((attacker as Monster).data)
 	if _knocked_out <= 0.0 and _guard_broken <= 0.0: # (on his knee he just takes it)
@@ -1285,6 +1294,30 @@ func in_boat() -> bool:
 	return boat != null or remote_boat
 
 
+func is_riding() -> bool:
+	return mount != null
+
+
+## Puts his figure (not his place on the ground, nor the camera) at `at` from his feet, legs astride (Mount).
+## Vector2.INF: back on his feet.
+func sit_at(at: Vector2, splay: float = 0.0) -> void:
+	var up := at != Vector2.INF
+	var to := at.round() if up else Vector2.ZERO
+	if to != _saddle:
+		for node in get_children():
+			if node is Node2D and not node is Camera2D and not node is CollisionShape2D:
+				(node as Node2D).position += to - _saddle
+		_saddle = to
+	(get_node(^"Shadow") as CanvasItem).visible = not up
+	if up:
+		if _astride == null:
+			_astride = ShaderMaterial.new()
+			_astride.shader = preload("res://game/mounts/ride.gdshader")
+		_astride.set_shader_parameter(&"splay", splay)
+	for n: String in ["Sprite", "LegsLayer", "ChestLayer", "HeadLayer"]:
+		(get_node(n) as CanvasItem).material = _astride if up else null
+
+
 ## What Home draws of him in bed: his body with its hair (no helm), and his shirt.
 func asleep_pictures() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
@@ -1341,6 +1374,8 @@ func _knock_out() -> void:
 func _wake_at_camp() -> void:
 	if boat:
 		boat.cast_adrift() # knocked out aboard: it drifts back to its mooring
+	if mount:
+		mount.lose_rider()
 	leave_boards()
 	global_position = respawn_point
 	reset_physics_interpolation() # a jump, not a move: don't slide there
@@ -1410,11 +1445,15 @@ func aim_cell() -> Vector2i:
 func interact_ahead() -> bool:
 	if on_boards:
 		return false
+	if mount: # a gate he rides up to, else down from the saddle
+		var walls := get_tree().get_first_node_in_group(&"fort") as Fort
+		return walls.interact(front_point()) if walls and walls._gate_by(self, front_point()) != Vector2i.MAX else mount.set_down()
 	for handler: Node in get_tree().get_nodes_in_group(&"item_use_handler"):
 		if handler.has_method(&"interact") and handler.interact(front_point()):
 			_play_idle()
 			return true
-	return false
+	var horse := get_tree().get_first_node_in_group(&"mount") as Mount
+	return horse != null and horse.is_near(self) and horse.take_up(self)
 
 
 func _use_on_ground(item: ItemData) -> bool:
@@ -1531,8 +1570,9 @@ func play_sound(set_name: StringName) -> void:
 func _refresh_held() -> void:
 	if rig == null:
 		return
-	if is_resting(): # hands and back free
-		rig.hold(rig.main_hand, null)
+	if is_resting() or mount: # hands and back free; a rider keeps his torch
+		var light := inventory.selected_item() if mount else null
+		rig.hold(rig.main_hand, light if light and light.light_radius > 0.0 else null)
 		rig.hold(rig.off_hand, null)
 		rig.stow(null, null)
 		return
@@ -1574,6 +1614,8 @@ func set_combat_stance(on: bool, animate: bool = true) -> void:
 		return
 	if on and equipment.get_item(ItemData.Slot.PRIMARY) == null:
 		return # nothing to draw
+	if on and mount:
+		mount.set_down() # he fights on foot
 	combat_stance = on
 	_fidgeting = false
 	reset_idle_timer()
@@ -1689,6 +1731,16 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		if input != Vector2.ZERO:
 			facing = facing_from(input)
+		_follow_camera(delta)
+		_update_animation(false, delta)
+		return
+	if mount:
+		_sprinting = false
+		velocity = mount.ride(input, _held(&"sprint"), delta) + _knock
+		_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
+		move_and_slide()
+		mount.keep_up(velocity, delta)
+		reset_idle_timer() # no fidgets
 		_follow_camera(delta)
 		_update_animation(false, delta)
 		return
@@ -1988,7 +2040,7 @@ func _update_sprint_state(moving: bool, delta: float) -> void:
 ## A quick burst toward `direction` (zero: where he faces). Costs stamina; not while swinging, knocked
 ## out or cooling down. True if he dashed.
 func dash(direction: Vector2 = Vector2.ZERO) -> bool:
-	if boat:
+	if boat or mount:
 		return false
 	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or stamina < dash_stamina_cost \
 			or _guard_broken > 0.0:
@@ -2306,6 +2358,8 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
+	if mount:
+		mount.set_down()
 	set_combat_stance(false, false)
 	inventory.load_state(state.get("inventory", {}))
 	equipment.load_state(state.get("equipment", {}))

@@ -942,7 +942,7 @@ func _add_static_reflections(entry: Dictionary, i: int) -> void:
 func _movers(view: Rect2) -> Array[Node2D]:
 	var out: Array[Node2D] = []
 	var player := _player_node()
-	if player:
+	if player and not (player is Player and (player as Player).is_riding()):
 		out.append(player)
 	for m: Node in get_tree().get_nodes_in_group(&"monster"):
 		if m is Node2D and view.has_point((m as Node2D).global_position):
