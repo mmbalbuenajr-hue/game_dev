@@ -48,6 +48,11 @@ The first year has its winter; every later year The Long Dusk stands there inste
 - **Pictures**: `assets/art/seasons/<season>/<same file name>.png`, same size as the usual one, baked by
   `tools/make_season_art.py`. `Seasons.dress(sprite)` puts the season's on; things placed later (stumps, young trees,
   regrown grass) dress themselves. A new prop: add it to that script. No picture = it looks the same all year.
+- **The ground** (`ground.gdshader`, `tools/make_ground_art.py`): the Ground layer's tiles only say where grass and bare earth are, corner by corner.
+  What is seen is worked out pixel by pixel in the world: the line between them wanders and is tufted, the grass has bare patches and the earth green
+  ones, stones lie along the paths, the tone changes slowly over the land; nothing repeats. Pictures: `seasons/<season>/ground.png` (grass | earth) and
+  `tilesets/forest/ground_noise.png`. The tileset's own drawn edges are no longer seen (they still give each season its colours). The town's streets
+  stray and change width in `TownPlan.ground` (then run `tools/town_layout.gd`).
 - **Turning**: props change one by one over `turn_seconds` (90 game s), the ground (`ground.gdshader`) in patches, with
   flowers, fallen leaves or snow drawn on it. A loaded game or a jump shows the season at once (`turned` = 1).
 - **Air**: petals, leaves (`Ambience.set_drift`); snow and blizzards in `Weather` (`snow`, `wind`). Minimap colours:

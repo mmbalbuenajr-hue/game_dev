@@ -1,17 +1,22 @@
 shader_type canvas_item;
-// The forest floor through the year. The Ground layer keeps its tiles; each is drawn from the season's
-// picture of the same tileset. When a season turns, the new ground spreads over the old in ragged patches
-// (`turn` 0..1). On it, pixel by pixel in the world: flowers (spring, a few in summer), fallen leaves
-// (autumn), and glints and soft drifts in the snow (winter).
+// The forest floor through the year (docs/seasons.md "The ground"). The Ground layer's tiles only say where there is grass and where
+// bare earth, corner by corner; what is seen is worked out pixel by pixel in the world, so no edge is ever repeated: the line between
+// the two wanders, tufts stand out over it, the grass has bare patches and the earth has green ones, stones lie along the paths.
+// When a season turns, the new ground spreads over the old in ragged patches (`turn` 0..1). On it: flowers (spring, a few in summer),
+// fallen leaves (autumn), glints and soft drifts in the snow (winter).
 
-uniform sampler2D look_a : filter_nearest, repeat_disable;
+uniform sampler2D look_a : filter_nearest, repeat_disable; // tools/make_ground_art.py: grass | earth, 128 px each
 uniform sampler2D look_b : filter_nearest, repeat_disable;
+uniform sampler2D noise : filter_linear, repeat_enable; // R blobs, G how an edge wanders, B tufts, A tone
 uniform int decor_a = 0; // 0 nothing, 1 spring, 2 summer, 3 autumn, 4 winter, 5 The Long Dusk
 uniform int decor_b = 0;
 uniform float turn = 1.0;
 uniform float stride = 18.0; // px a tile takes up in TEXTURE (16 and its padding)
 
 varying vec2 world;
+
+// The tileset's 4x4 tiles: which corners are grass (1 top left, 2 top right, 4 bottom left, 8 bottom right).
+const int CORNERS[16] = int[16](11, 5, 2, 3, 6, 1, 0, 8, 13, 12, 4, 10, 15, 7, 9, 14);
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
@@ -24,10 +29,16 @@ float hash(vec2 p) {
 }
 
 float blobs(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+	return texture(noise, p / 64.0).r;
+}
+
+// How green it is at a pixel: over 0.5 grass, under it earth. `at`: 0..1 in the tile.
+float green(int bits, vec2 at, vec2 px) {
+	vec4 c = vec4(float(bits & 1), float((bits >> 1) & 1), float((bits >> 2) & 1), float((bits >> 3) & 1));
+	float f = mix(mix(c.x, c.y, at.x), mix(c.z, c.w, at.x), at.y);
+	float wander = texture(noise, (px + 0.5) / 256.0).g - 0.5;
+	float drift = texture(noise, (px.yx + vec2(91.5, 17.5)) / 590.0).g - 0.5;
+	return 0.5 + (f - 0.5) * 0.92 + wander * 0.52 + drift * 0.52;
 }
 
 vec3 decorate(vec3 c, int kind, vec2 px, float grass) {
@@ -97,15 +108,70 @@ vec3 decorate(vec3 c, int kind, vec2 px, float grass) {
 	return c;
 }
 
+// A flat stone sunk in the ground, one at most in each 8 px of a tile: along the edges of paths, in some stretches of them.
+vec4 stone(int bits, vec2 px, vec2 local) {
+	vec2 part = floor(local / 8.0);
+	vec2 cell = floor(px / 8.0);
+	float h = hash(cell + 51.0);
+	if (h > 0.30 || texture(noise, px / 900.0 + 0.37).g < 0.50) {
+		return vec4(0.0);
+	}
+	vec2 mid = part * 8.0 + 3.5 + vec2(hash(cell + 3.0), hash(cell + 8.0));
+	float g = green(bits, (mid + 0.5) / 16.0, cell * 8.0 + mid - part * 8.0);
+	if (g > 0.53 || g < 0.33) {
+		return vec4(0.0);
+	}
+	vec2 size = vec2(1.9 + 1.9 * hash(cell + 14.0), 1.4 + 1.3 * hash(cell + 29.0));
+	vec2 d = (local - mid) / size;
+	d.x += d.y * (hash(cell + 77.0) - 0.5) * 0.7;
+	float r = dot(d, d);
+	if (r > 1.0) {
+		vec2 e = (local - vec2(0.0, 1.0) - mid) / size; // its shadow
+		return dot(e, e) < 1.0 ? vec4(0.0, 0.0, 0.0, 0.45) : vec4(0.0);
+	}
+	float lit = -d.x * 0.35 - d.y * 0.75;
+	float tone = lit > 0.35 ? 1.22 : (lit > -0.3 ? 1.0 : 0.76);
+	return vec4(mix(vec3(0.33, 0.33, 0.32), vec3(0.42, 0.40, 0.36), hash(cell + 40.0)) * tone, 1.0);
+}
+
+vec3 ground(sampler2D look, int kind, vec2 px, float g, vec4 rock) {
+	bool grass = g > 0.5;
+	vec2 at = mod(px, 128.0) + 0.5;
+	vec3 c = texture(look, (at + vec2(grass ? 0.0 : 128.0, 0.0)) / vec2(256.0, 128.0)).rgb;
+	float tone = texture(noise, px / 1100.0).a;
+	tone = floor((tone + (hash(px) - 0.5) * 0.09) * 5.0) / 4.0 - 0.5; // in steps, ragged where they meet
+	if (grass) {
+		c *= 1.0 + tone * (kind == 4 ? vec3(0.10, 0.08, 0.05) : vec3(0.42, 0.24, 0.10)); // lusher here, drier there
+		if (g < 0.545) {
+			c *= 0.80; // the edge of the turf
+		}
+	} else {
+		c *= 1.0 + tone * 0.22;
+		if (g > 0.455) {
+			c *= 0.82; // in its shadow
+		} else if (g < 0.16) {
+			c *= 1.07; // trodden
+		}
+	}
+	c = mix(c, kind == 4 ? rock.rgb * vec3(1.15, 1.30, 1.55) + 0.06 : (kind == 5 ? rock.rgb * vec3(0.72, 0.66, 0.85) : rock.rgb), rock.a);
+	return rock.a > 0.0 ? c : decorate(c, kind, px, grass ? 1.0 : 0.0);
+}
+
 void fragment() {
-	vec4 plain = texture(TEXTURE, UV);
 	vec2 px = floor(world);
 	vec2 local = px - floor(px / 16.0) * 16.0;
-	vec2 cell = floor(UV / TEXTURE_PIXEL_SIZE / stride);
-	vec2 at = (cell * 16.0 + local + 0.5) / vec2(textureSize(look_a, 0));
-	float grass = step(plain.r * 0.76, plain.g);
-	float n = blobs(px / 46.0) * 0.6 + blobs(px / 17.0 + 3.0) * 0.28 + hash(px) * 0.12;
-	bool turned = n * 0.98 + 0.01 < turn;
-	vec3 c = turned ? texture(look_b, at).rgb : texture(look_a, at).rgb;
-	COLOR = vec4(decorate(c, turned ? decor_b : decor_a, px, grass), plain.a);
+	ivec2 cell = ivec2(floor(UV / TEXTURE_PIXEL_SIZE / stride));
+	int bits = CORNERS[clamp(cell.y * 4 + cell.x, 0, 15)];
+	float g = green(bits, (local + 0.5) / 16.0, px);
+	float near = 1.0 - smoothstep(0.12, 0.30, abs(g - 0.5));
+	if (near > 0.0) {
+		g += (texelFetch(noise, ivec2(mod(px, 256.0)), 0).b - 0.40) * 0.34 * near;
+	} // blades standing out over the edge
+	vec4 rock = bits == 0 || bits == 15 ? vec4(0.0) : stone(bits, px, local); // (only where the two meet)
+	bool turned = true;
+	if (turn < 1.0) {
+		float n = blobs(px / 46.0) * 0.6 + blobs(px / 17.0 + 3.0) * 0.28 + hash(px) * 0.12;
+		turned = n * 0.98 + 0.01 < turn;
+	}
+	COLOR = vec4(turned ? ground(look_b, decor_b, px, g, rock) : ground(look_a, decor_a, px, g, rock), 1.0);
 }

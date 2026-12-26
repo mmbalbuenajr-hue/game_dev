@@ -3493,7 +3493,17 @@ func _footprint_checks(weather: Node, puddles: Puddles) -> void:
 	_check(fp != null, "the footprint trail is in the world")
 	if fp == null:
 		return
-	var spot := Vector2(154 * 16, 106 * 16) # the beaten earth before the house
+	var spot := Vector2(154 * 16, 106 * 16) # beaten earth: seven bare tiles in a row with nothing on them
+	var bed := get_first_node_in_group(&"world_ground") as TileMapLayer
+	for i in 1200:
+		var from := Vector2i(130 + i % 30, 95 + i / 30)
+		var bare := true
+		for x in 7:
+			var c := from + Vector2i(x, 0)
+			bare = bare and int(Puddles.DIRT_CORNERS[bed.get_cell_atlas_coords(c)]) == 4 and fp.surface_at(Vector2(c * 16) + Vector2(8, 8)) >= 1.0 and not _solid(Vector2(c * 16) + Vector2(8, 8))
+		if bare:
+			spot = Vector2(from * 16) + Vector2(8, 8)
+			break
 	player.global_position = spot
 	player.reset_physics_interpolation()
 	player.snap_camera()

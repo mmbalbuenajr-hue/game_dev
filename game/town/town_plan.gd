@@ -165,10 +165,12 @@ static func building_at(tile: Vector2i) -> StringName:
 
 ## The town's ground at a tile corner: 0 beaten earth, 1 grass, -1 not the town's business.
 static func ground(at: Vector2) -> int:
+	var strayed := at + Vector2(1.15 * sin(at.y * 0.24 + 0.8) + 0.55 * sin(at.y * 0.57 + at.x * 0.13), 1.15 * sin(at.x * 0.21 + 2.1) + 0.55 * sin(at.x * 0.53 - at.y * 0.11))
+	var worn := 1.0 + 0.30 * sin(at.x * 0.31 + at.y * 0.23) + 0.18 * sin(at.x * 0.71 - at.y * 0.47) # wider here, a track there
 	var wobble := 0.35 * sin(at.x * 1.7 + at.y * 0.9) + 0.25 * sin(at.y * 2.3 - at.x * 0.7)
 	for street: Array in STREETS:
-		var near := Geometry2D.get_closest_point_to_segment(at, street[0], street[1])
-		if at.distance_to(near) <= float(street[2]) + (wobble if float(street[2]) > 3.0 else wobble * 0.3):
+		var near := Geometry2D.get_closest_point_to_segment(strayed, street[0], street[1])
+		if strayed.distance_to(near) <= maxf(float(street[2]) * worn, 0.8) + (wobble * 2.0 if float(street[2]) > 3.0 else wobble * 0.3):
 			return 0
 	for id: StringName in BUILDINGS: # from every door down to its street
 		var r: Rect2i = BUILDINGS[id]["rect"]

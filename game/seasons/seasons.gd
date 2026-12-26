@@ -14,7 +14,8 @@ signal changed(season: StringName)
 
 const FOLDER := "res://data/seasons/%s.tres"
 const ART := "res://assets/art/seasons/%s/%s.png"
-const GROUND_ART := "forest_grass_dirt_16"
+const GROUND_ART := "ground"
+const GROUND_NOISE := preload("res://assets/art/tilesets/forest/ground_noise.png")
 const GROUND_SHADER := preload("res://game/seasons/ground.gdshader")
 const DECOR := {&"spring": 1, &"summer": 2, &"autumn": 3, &"winter": 4, &"long_dusk": 5}
 const PARTS_DIR := "res://assets/art/"
@@ -83,6 +84,7 @@ func _start() -> void:
 		_ground.shader = GROUND_SHADER
 		var source := ground.tile_set.get_source(ground.tile_set.get_source_id(0)) as TileSetAtlasSource
 		_ground.set_shader_parameter(&"stride", 18.0 if source.use_texture_padding else 16.0)
+		_ground.set_shader_parameter(&"noise", GROUND_NOISE)
 		ground.material = _ground
 	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	_waters = get_tree().get_first_node_in_group(&"fishing_waters") as FishingWaters
