@@ -38,8 +38,7 @@ func _watch_swings() -> void:
 				if to.length() < reach + 10.0 and to.normalized().dot(aim.normalized()) > 0.3 and m.doing != Townsman.Do.LIE and _rested("ouch " + m.data.id):
 					_hush("ouch " + m.data.id, 4.0)
 					say(m, _one("ouch"), "", 1.4)
-					if not Coop.guest():
-						town.minds.struck(m.person))
+					town.minds.struck(m.person))
 
 
 func _process(delta: float) -> void:

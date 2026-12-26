@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_aw5jy"]
+
+[resource]
+script = ExtResource("1_aw5jy")
+npc_id = &"perrin"
+pace = 0.8
+traits = Array[StringName]([&"shy", &"patient", &"superstitious"])
+interests = Array[StringName]([&"patient", &"shy", &"gentle"])
+hobby = "carving little boats"
+fear = "whatever pulled his brother under"
+food = &"fish_pie"
+loved = Array[StringName]([&"lantern_koi", &"ghostscale_trout", &"spider_silk"])
+liked = Array[StringName]([&"earthworm", &"pewter_cup", &"ale", &"wool"])
+disliked = Array[StringName]([&"boar_meat", &"torch", &"wooden_club"])
+hated = Array[StringName]([&"old_mossback", &"wolf_pelt"])
+stories = PackedStringArray("I like the water. It asks nothing.", "I can tell thee what weather comes by how the perch sulk.", "My brother Colin fished with me. One morning there was only the boat.", "I go out at dawn because that is when he laughed most. Now thou know\'st. Nobody else does.")
+lines = {
+"close": PackedStringArray("Sit with me by the water some morning. We need not speak.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"spider_silk",
+"n": 3,
+"reward": &"spit_fish",
+"reward_n": 3,
+"thanks": "Feel that. It sings. Thank thee.",
+"words": "My line is more knot than line. Three skeins of spider silk would make one that holds."
+}, {
+"at": 60,
+"item": &"heartwood",
+"n": 2,
+"points": 5,
+"reward": &"lantern_koi",
+"reward_n": 1,
+"thanks": "It floated straight out. As if somebody was rowing.",
+"words": "I want to carve Colin's boat, small, and let it go on the lake. It must be heartwood. Two pieces."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "recipe",
+"recipe": &"friend_ironwood_rod"
+}, {
+"at": 80,
+"item": &"ghostscale_trout",
+"kind": "rare",
+"n": 1
+}])

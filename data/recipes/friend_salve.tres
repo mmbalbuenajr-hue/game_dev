@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_1gbub"]
+[ext_resource type="Resource" path="res://data/items/marshwort.tres" id="2_b22n0"]
+[ext_resource type="Resource" path="res://data/items/animal_fat.tres" id="3_gwelh"]
+[ext_resource type="Resource" path="res://data/items/salve.tres" id="4_rc4a7"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_o4gg5"]
+
+[resource]
+script = ExtResource("5_o4gg5")
+id = &"friend_salve"
+result = ExtResource("4_rc4a7")
+result_count = 2
+ingredients = Array[ExtResource("1_1gbub")]([ExtResource("2_b22n0"), ExtResource("3_gwelh")])
+amounts = PackedInt32Array(3, 1)
+category = "Learnt from friends"
+taught_by = &"aldous"

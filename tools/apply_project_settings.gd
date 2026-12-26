@@ -66,6 +66,7 @@ func _init() -> void:
 	_action("debug_skeleton", [KEY_F3]) # debug: draw the character's skeleton
 	_action("debug_fishing", [KEY_F6]) # debug: the fishing debug panel
 	_action("debug_season", [KEY_F7]) # debug: on to the next season
+	_action("debug_folk", [KEY_F8]) # debug: the relationship panel
 
 	# Retired: the Wide Slash / Piercing Thrust skills (replaced by combat stance combos).
 	for retired in ["skill_1", "skill_2"]:

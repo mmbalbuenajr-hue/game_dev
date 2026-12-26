@@ -629,6 +629,128 @@ Stay a little, sir. The wood will still be there."""),
 Up so late, sir? Only owls and fools... and thee.
 Bar thy door tonight. Something walks by the west road."""),
 }
+# What lies between him and the hunter (Relations; docs/relationships.md)
+S["bond"] = {
+ "hostile": one("""
+Get thee gone.
+I've nothing for thee. Not a word. ...Not another word.
+Thou hast the gall to stand there?"""),
+ "caught": one("""
+Hands off! That is MINE!
+Thief! In mine own house!
+I see thee! Put that back!"""),
+ "refuse_day": one("""
+Nay, thou gav'st me enough today. I'd not know where to look.
+Again? Keep it. My mother warned me of men with two gifts.
+One a day, friend. Else I start to wonder what thou want'st."""),
+ "refuse_week": one("""
+Thou'lt beggar thyself. No more this week.
+My shelf is full of thy kindness. Next week, perhaps."""),
+ "refuse_hostile": one("""
+I want naught of thine.
+Take it away. And thyself with it."""),
+ "loved": one("""
+{Goods}? For me? I... I don't know what to say. I never don't know!
+Oh! {Goods}! How didst thou know?
+I've wanted {goods} since I was so high. Bless thee!"""),
+ "liked": one("""
+Now that is kind. I'll make good use of it.
+{Goods}! Aye, that will do nicely.
+Thou hast an eye. I thank thee."""),
+ "neutral": one("""
+For me? Well. Thank thee.
+Oh. {Goods}. I'll... find a place for it."""),
+ "disliked": one("""
+Ah. {Goods}. Thou shouldst not have. Truly.
+Is this a jest? ...No? Hm."""),
+ "hated": one("""
+{Goods}?! Take it out of my sight!
+Who told thee to bring me that? Was it a wager?"""),
+ "relief": one("""
+Food... God bless thee. I had none.
+I'll not forget this, friend. Not in a hundred winters."""),
+ "taste_loved": one("""
+Dost know what I'd give my left boot for? {Item}.
+Between us... {item}. I dream of {item}."""),
+ "taste_liked": one("""
+I'm partial to {item}, me.
+A man could do worse than {item}."""),
+ "taste_disliked": one("""
+I never cared for {item}.
+{Item}? Nay. Not for me."""),
+ "taste_hated": one("""
+Bring me {item} and we're quarrelled.
+If I never see {item} again, I'll die content."""),
+ "hobby": one("""
+What do I do of an evening? {Dream}, if thou must know.
+Everyone has something. With me it is {dream}. Laugh if thou wilt."""),
+ "food": one("""
+Set {item} before me and I'm thine for the evening.
+My favourite? {Item}. My mother made it. Badly. I love it still."""),
+ "fear": one("""
+I'll tell thee what I'm afraid of. {Dream}. There. It's out.
+Every man fears something. I fear {dream}."""),
+ "promise": one("""
+Thy word on it? Good. I'll count on thee.
+Then I'll wait. I'm not good at it, so be quick."""),
+ "broken": one("""
+Thou gav'st me thy word. I waited.
+A promise is a promise, hunter. Or it was, when I was young."""),
+ "recipe": one("""
+Sit down. I'll show thee how it is done. Tell no one.
+I've never taught this to anybody. Watch my hands."""),
+ "rare": one("""
+I kept this for somebody. I think it was thee. {Goods}.
+Here. {Goods}. Don't thank me, I'll weep."""),
+ "aid": one("""
+They told me thou wast hurt. Take this. And sit!
+Thou look'st dreadful. Here, for the wounds. No, I'll hear no word of coin."""),
+ "level_up": one("""
+Thou'rt no stranger any more, thou know'st.
+I'm glad thou cam'st to this town."""),
+ "trait_gruff": one("""
+I say what I think. It saves time.
+If I growl, it's nothing. If I'm polite, run."""),
+ "trait_cheerful": one("""
+I laughed at a funeral once. He'd have laughed too.
+Why weep? It only salts the ale."""),
+ "trait_proud": one("""
+I'll be told many things, but not how to do my work.
+I ask no favours. I may hint."""),
+ "trait_shy": one("""
+Crowds make my hands grow. I never know where to put them.
+I'm better with one than with ten. Best with none, but thou'rt all right."""),
+ "trait_greedy": one("""
+A penny is a small round friend.
+I'm not mean. I'm careful, loudly."""),
+ "trait_generous": one("""
+What's mine is anybody's. That's why there's so little of it.
+Give it away and it can't be stolen, I say."""),
+ "trait_curious": one("""
+What's behind that hill? And behind the next? It keeps me up.
+I once followed a snail all day. It was going home."""),
+ "trait_superstitious": one("""
+I put salt on the sill. Nothing has come in yet. Thou seest?
+Never whistle after dark. I shan't say why."""),
+ "trait_stubborn": one("""
+They told me it could not be done. They're still telling me.
+I've changed my mind once. I was wrong to."""),
+ "trait_patient": one("""
+It will come. Most things do, if thou sitt'st still.
+I waited three years for a pear tree. Good pears."""),
+ "trait_brave": one("""
+Wolves? I've been to my cousin's wedding. I fear no wolves.
+If something knocks at night, I open. How else would one know?"""),
+ "trait_gentle": one("""
+I carried a beetle out of the house today. It took a while.
+I can't abide a sad dog. Or a sad anything."""),
+ "trait_hardworking": one("""
+Rest is what thou dost while the other hand works.
+Up before the cock. I wake him, most days."""),
+ "trait_gossip": one("""
+I never repeat a thing. So listen well the first time.
+Hast heard? No? Oh, sit down, sit down!"""),
+}
 S["hunter_news"] = {
  "sale_of": one("""
 {S} sold {goods} to {w}. I have it from the wind.

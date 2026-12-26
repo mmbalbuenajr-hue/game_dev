@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_o5vdo"]
+
+[resource]
+script = ExtResource("1_o5vdo")
+npc_id = &"godric"
+pace = 0.9
+traits = Array[StringName]([&"gruff", &"proud", &"hardworking"])
+interests = Array[StringName]([&"hardworking", &"brave", &"gruff"])
+hobby = "wrestling, on feast days"
+fear = "the forge going cold"
+food = &"hearty_stew"
+loved = Array[StringName]([&"iron_ore", &"frost_fang", &"dusk_shard"])
+liked = Array[StringName]([&"iron_ingot", &"charcoal", &"ale", &"boar_tusk", &"book_brown"])
+disliked = Array[StringName]([&"primrose", &"feathers", &"milk"])
+hated = Array[StringName]([&"slime_core", &"slime_gel"])
+stories = PackedStringArray("I had a master who hit me with every hammer in the shop. I remember which.", "I once shod a horse for the old king. He never paid. I\'ve the nails still.", "I made the sword that killed a good man. I did not know it till the widow brought it back.", "That is why I ask what a blade is for. Thine I never had to ask about.")
+lines = {
+"close": PackedStringArray("Thy edge gets the last heat of the day, when the iron is kindest.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"iron_ore",
+"n": 8,
+"reward": &"iron_ingot",
+"reward_n": 3,
+"thanks": "Good weight. Thou'rt no fool with a pick.",
+"words": "Eight lumps of ore. Hob is slow and the forge is hungry."
+}, {
+"at": 60,
+"item": &"frost_fang",
+"n": 2,
+"points": 5,
+"reward": &"iron_tools",
+"reward_n": 1,
+"thanks": "Hear that? It hissed. No steel hisses back like that.",
+"words": "There's a wolf in the snow with teeth like ice. Two of them. I mean to temper a blade with the cold in them."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "discount",
+"share": 0.1
+}, {
+"at": 60,
+"kind": "recipe",
+"recipe": &"friend_iron_tools"
+}, {
+"at": 60,
+"kind": "discount",
+"share": 0.2
+}, {
+"at": 80,
+"item": &"iron_ingot",
+"kind": "rare",
+"n": 10
+}])

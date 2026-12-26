@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_0ofo6"]
+
+[resource]
+script = ExtResource("1_0ofo6")
+npc_id = &"tam"
+pace = 1.1
+traits = Array[StringName]([&"gentle", &"hardworking", &"superstitious"])
+interests = Array[StringName]([&"gentle", &"curious", &"hardworking"])
+hobby = "learning the names of the stars"
+fear = "the dark. He never says so"
+food = &"barley_porridge"
+loved = Array[StringName]([&"horn_lantern", &"wisp_essence", &"book_blue"])
+liked = Array[StringName]([&"tallow_candle", &"torch", &"charcoal", &"animal_fat", &"ale"])
+disliked = Array[StringName]([&"wooden_bucket", &"frozen_gel", &"mud_carp"])
+hated = Array[StringName]([&"dusk_shard", &"nightbell"])
+stories = PackedStringArray("Forty fires. I say good night to each. It is only manners.", "That one there is Orion. He is a hunter too. He never catches anything either.", "When I was small I was locked in a cellar, for a joke. They forgot. It was two days.", "So I light the lamps. If there\'s a child awake somewhere, he can see that somebody is up.")
+lines = {
+"close": PackedStringArray("I leave one burning on thy side of the square. It is on nobody\'s list.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"plant_fiber",
+"n": 8,
+"reward": &"torch",
+"reward_n": 5,
+"thanks": "That's a hundred good nights in one basket.",
+"words": "Wicks! I'm out of wicks. Eight bundles of fibre and nobody trips tonight."
+}, {
+"at": 60,
+"item": &"wisp_essence",
+"n": 1,
+"points": 6,
+"reward": &"horn_lantern",
+"reward_n": 1,
+"thanks": "Look. Look at it. I shan't be needing the ladder for this one.",
+"words": "There's a light in the wood that needs no oil. A wisp. If I had but one breath of it, I could make a lamp that never goes out."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "aid"
+}, {
+"at": 80,
+"item": &"horn_lantern",
+"kind": "rare",
+"n": 1
+}])

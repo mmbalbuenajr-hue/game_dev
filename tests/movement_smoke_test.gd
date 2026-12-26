@@ -1986,7 +1986,7 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "FOLK", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"
@@ -2966,7 +2966,12 @@ func _charcoal_checks() -> void:
 	inv.slot_changed.emit(9)
 	panel.close()
 	# the new kiln and the fire answer clicks; a click elsewhere doesn't
+	if inv.selected_item() and (inv.selected_item().furnishing or inv.selected_item().structure != &""):
+		print("  (he holds %s: a click would build with it)" % inv.selected_item().id)
+	var chosen := inv.selected
+	inv.select(0) # (the axe)
 	_check(not player.click_world(fire.global_position + Vector2(300, 300)), "a click on open ground is not taken")
+	inv.select(chosen)
 	# put things back
 	fire.fuel = was_fuel
 	fire.burn_left = was_left
@@ -3532,7 +3537,7 @@ func _footprint_checks(weather: Node, puddles: Puddles) -> void:
 	for i in fp.print_count():
 		feet[int(fp._prints[i][2])] = true
 	_check(fp.print_count() >= 4 and feet.size() == 2 and int(fp.newest()[1]) == 0,
-		"walking leaves a trail of prints, left and right, heading his way (%d)" % fp.print_count())
+		"walking leaves a trail of prints, left and right, heading his way (%d, heading %d, %d px)" % [fp.print_count(), int(fp.newest()[1]) if fp.print_count() > 0 else -1, player.global_position.x - spot.x])
 	var at := spot + Vector2(30, 0)
 	puddles.set_wetness(0.95) # (not where a puddle has formed: prints don't show in water)
 	for x in 7:
@@ -4323,13 +4328,128 @@ func _mind_checks(town: Settlement) -> void:
 	hob.gold = 30
 	var coins := player.inventory.count_of(Settlement.item(&"coin"))
 	player.inventory.add(Settlement.item(&"mushrooms"), 2)
-	var liked := hob.regard
-	_check(minds.grant(hob, player) and player.inventory.count_of(Settlement.item(&"coin")) == coins + 9 and hob.regard > liked and hob.wish.is_empty(), "the hunter grants a wish: he is paid and liked for it")
+	var liked := town.relations.score(&"hob")
+	_check(minds.grant(hob, player) and player.inventory.count_of(Settlement.item(&"coin")) == coins + 9 and town.relations.score(&"hob") > liked and hob.wish.is_empty(), "the hunter grants a wish: he is paid and liked for it")
 	player.inventory.take(Settlement.item(&"coin"), 9)
-	hob.regard = 90.0
-	_check(town.price_for(hob, &"iron_tools") < Settlement.price(&"iron_tools"), "a friend pays less")
+	town.relations._move(&"godric", 90.0 - town.relations.score(&"godric"), Relations.ME)
+	_check(town.price_for(godric, &"iron_tools") < Settlement.price(&"iron_tools"), "a friend pays less")
 	town.take_people(keep)
 	_check((town.folk[&"hob"] as Settlement.Person).dream == int(keep[&"hob"]["dream"]) and (town.folk[&"hob"] as Settlement.Person).bonds == keep[&"hob"]["bonds"], "minds are saved with the rest")
+
+
+## What lies between the player and the townsfolk (docs/relationships.md).
+func _relation_checks(town: Settlement) -> void:
+	print("== friends and foes")
+	var rel := town.relations
+	var me := Relations.ME
+	var keep := rel.save_state()
+	var folk_keep := town._people().duplicate(true)
+	rel.books.clear()
+	var at := {-100: "hostile", -76: "hostile", -75: "disliked", -26: "disliked", -25: "neutral", 19: "neutral", 20: "acquaintance", 39: "acquaintance", 40: "friendly", 59: "friendly", 60: "trusted", 79: "trusted", 80: "close", 100: "close"}
+	_check(at.keys().all(func(v: int) -> bool: return String(rel.rules.levels[rel.rules.level_of(v)][1]) == at[v]), "every level begins and ends at its number")
+	_check(rel.profiles.size() == 11 and town.folk.keys().all(func(npc: StringName) -> bool: return rel.profiles.has(npc)), "everybody has a nature of his own")
+	var unknown := 0
+	for npc: StringName in rel.profiles:
+		var who := rel.profile(npc)
+		unknown += who.traits.filter(func(t: StringName) -> bool: return not rel.rules.traits.has(t)).size()
+		for list: Array in [who.loved, who.liked, who.disliked, who.hated, [who.food], who.quests.map(func(q: Dictionary) -> StringName: return q["item"]), who.quests.map(func(q: Dictionary) -> StringName: return q["reward"])]:
+			unknown += list.filter(func(id: StringName) -> bool: return Settlement.item(id) == null).size()
+	_check(unknown == 0, "what they like and ask for exists (%d don't)" % unknown)
+	# talking counts once a day, and more for a cheerful man than for a gruff one
+	rel.books.clear()
+	var first := rel.happen(&"hob", &"talk")
+	var again := 0.0
+	for i in 20:
+		again += rel.happen(&"hob", &"talk")
+	_check(first > 0.0 and again == 0.0, "twenty more talks the same day win nothing (%.1f)" % first)
+	_check(rel.worth(&"hob", &"talk") > rel.rules.events[&"talk"]["points"], "a cheerful man warms quicker")
+	# gifts
+	_check(rel.gift(&"hob", &"iron_ore") == "loved" and rel.refuses(&"hob") == "day" and &"iron_ore" in rel.card(&"hob")["tastes"], "ore is what he loves, one gift a day, and the player remembers it")
+	var c := rel.card(&"hob")
+	var today := rel.day()
+	c["gifts"] = [[today - 1, &"ale"], [today - 2, &"ale"], [today - 3, &"ale"]]
+	_check(rel.refuses(&"hob") == "week", "three gifts a week are enough")
+	c["gifts"] = []
+	var liked := rel.score(&"hob")
+	rel.gift(&"hob", &"ale")
+	var once := rel.score(&"hob") - liked
+	liked = rel.score(&"hob")
+	rel.gift(&"hob", &"ale")
+	_check(once > 0.0 and rel.score(&"hob") - liked < once * 0.6, "the same gift again is worth half")
+	liked = rel.score(&"hob")
+	_check(rel.gift(&"hob", &"nightbell") == "hated" and rel.score(&"hob") < liked, "a hated gift costs")
+	rel._move(&"tam", -90.0, me)
+	_check(rel.refuses(&"tam") == "hostile" and rel.price_share(&"tam") > 1.0 and rel.price_share(&"hob") <= 1.0, "an enemy takes no gifts and asks more")
+	# a promise kept and one broken
+	var hob: Settlement.Person = town.folk[&"hob"]
+	hob.wish = {"item": &"mushrooms", "n": 2, "pay": 5, "until": today + 1}
+	hob.gold = 50
+	rel.promise(&"hob")
+	_check(rel.has_promised(&"hob") and int(hob.wish["until"]) >= today + rel.rules.promise_days, "his word given, he waits for it")
+	rel.card(&"hob")["promise"]["until"] = today - 1
+	liked = rel.score(&"hob")
+	var name_was := rel.repute()
+	rel.dawn()
+	_check(not rel.has_promised(&"hob") and rel.score(&"hob") < liked and rel.repute() < name_was, "a broken promise costs him and the good name")
+	# theft: his own things back are none, what is taken unseen is missed at dawn
+	var chest := Vector3i.MAX
+	for piece: Vector3i in town.home.pieces:
+		if (town.home.pieces[piece]["data"] as Furnishing).slots > 0 and rel.owner_of(piece) == &"godric":
+			chest = piece
+	_check(chest != Vector3i.MAX, "the smith has a chest of his own")
+	if chest != Vector3i.MAX:
+		var ore := Settlement.item(&"iron_ore")
+		liked = rel.score(&"godric")
+		rel.moved(chest, ore, 4)
+		rel.moved(chest, ore, -4)
+		_check(rel.score(&"godric") == liked and int(rel.card(&"godric")["missed"]) == 0, "what the player put there himself he may take back")
+		var smith := town.man(&"godric")
+		for m in town.men():
+			m.knight.position = Vector2(153, 97) * 16
+		rel.moved(chest, ore, -3)
+		_check(rel.score(&"godric") == liked and int(rel.card(&"godric")["missed"]) > 0, "unseen, nobody is angry yet")
+		rel.dawn()
+		_check(rel.score(&"godric") < liked, "in the morning he misses it")
+		liked = rel.score(&"godric")
+		smith.knight.position = Vector2(chest.x, chest.y + 1) * 16.0 + Vector2(8, 8)
+		smith.doing = Townsman.Do.THINK
+		rel.moved(chest, ore, -3)
+		_check(rel.score(&"godric") < liked - 5.0, "caught at it, he is angry at once")
+		smith.stand()
+	# a favour, its reward, and what friends teach
+	rel._move(&"hob", 45.0 - rel.score(&"hob"), me)
+	var q := rel.quest(&"hob")
+	_check(not q.is_empty() and not rel.finish_quest(&"hob", player), "a friend asks a favour; not taken on, it can't be done")
+	rel.take_quest(&"hob")
+	player.inventory.add(Settlement.item(q["item"]), int(q["n"]))
+	liked = rel.score(&"hob")
+	var had := player.inventory.count_of(Settlement.item(q["reward"]))
+	_check(rel.finish_quest(&"hob", player) and rel.score(&"hob") > liked and player.inventory.count_of(Settlement.item(q["reward"])) == had + int(q["reward_n"]), "done: thanks and the reward")
+	player.inventory.take(Settlement.item(q["reward"]), int(q["reward_n"]))
+	var recipe := load("res://data/recipes/friend_iron_tools.tres") as Recipe
+	_check(not rel.knows_recipe(recipe), "the smith keeps his craft to himself")
+	rel._move(&"godric", 100.0, me)
+	rel._move(&"godric", 100.0, me)
+	town.minds._of_friendship(town.man(&"godric"))
+	town.minds._of_friendship(town.man(&"godric"))
+	_check(rel.knows_recipe(recipe), "a friend is taught it")
+	# four things kept apart, and one book for each player
+	hob.happy = 10.0
+	hob.morale = 90.0
+	liked = rel.score(&"hob")
+	_check(rel.score(&"hob") == liked and rel.repute() != liked, "an unhappy man can be a good friend with a will to work")
+	rel.happen(&"hob", &"protect", {}, "someone else")
+	_check(rel.score(&"hob") == liked and rel.score(&"hob", "someone else") > 0.0, "each player has his own friends")
+	var saved := rel.save_state()
+	rel.books.clear()
+	rel.load_state(saved)
+	_check(rel.score(&"hob") == liked and rel.score(&"hob", "someone else") > 0.0 and rel.knows_recipe(recipe), "friendships are saved")
+	# what they think of each other
+	var bond := town.minds.bond(hob, &"godric")
+	town.minds._neighbours()
+	_check(absf(town.minds.bond(hob, &"godric") - bond) < 5.0, "and neighbours grow on each other slowly")
+	rel.load_state(keep)
+	town.take_people(folk_keep)
 
 
 func _town_checks(town: Settlement, clock: Node) -> void:
@@ -4350,6 +4470,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	var signs := root.find_child("TownSigns", true, false) as TownSigns
 	_check(signs.boards.size() == TownPlan.BUILDINGS.size() + 1 and signs.boards.values().all(func(b: Node2D) -> bool: return b.visible), "a board with its name hangs over every door")
 	_mind_checks(town)
+	_relation_checks(town)
 	# They talk.
 	var hob := town.man(&"hob")
 	var bart := town.man(&"bart")

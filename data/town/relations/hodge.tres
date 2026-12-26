@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_yoajq"]
+
+[resource]
+script = ExtResource("1_yoajq")
+npc_id = &"hodge"
+traits = Array[StringName]([&"gentle", &"patient", &"gruff"])
+interests = Array[StringName]([&"patient", &"gentle", &"generous"])
+hobby = "playing a pipe to the cows"
+fear = "Martinmas, when the pigs go"
+food = &"mutton_stew"
+loved = Array[StringName]([&"live_calf", &"live_kid", &"live_lamb"])
+liked = Array[StringName]([&"hay", &"wooden_bowl", &"ale", &"wool", &"turnip"])
+disliked = Array[StringName]([&"beef", &"leather", &"boar_tusk"])
+hated = Array[StringName]([&"wolf_pelt", &"wolf_fang"])
+stories = PackedStringArray("Cows know a liar. Stand by the red one and tell me thou\'rt honest.", "I was a soldier. I was put to mind the baggage oxen. Best company in the army.", "At the ford they told me to leave the beasts and run. I could not. Because of that I\'m alive, and they are not.", "I don\'t like to eat meat of a beast I\'ve named. So I named them all. It is a long hungry winter.")
+lines = {
+"close": PackedStringArray("The red cow came to thee before me yesterday. I\'m not jealous. ...I\'m a little jealous.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"hay",
+"n": 20,
+"reward": &"cheese",
+"reward_n": 3,
+"thanks": "Hear them chew. That's thanks, that is.",
+"words": "Twenty armfuls of hay and none of them goes thin before spring."
+}, {
+"at": 60,
+"item": &"wild_garlic",
+"n": 4,
+"points": 4,
+"reward": &"wool",
+"reward_n": 8,
+"thanks": "She's up! She bit me! Oh, bless thee.",
+"words": "The old ewe is poorly. Wild garlic, four bunches, and she'll see the summer."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "discount",
+"share": 0.2
+}, {
+"at": 80,
+"item": &"live_calf",
+"kind": "rare",
+"n": 1
+}])

@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="RelationshipRules" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_rules.gd" id="1_4shkb"]
+
+[resource]
+script = ExtResource("1_4shkb")
+traits = {
+&"brave": {
+"name": "Brave",
+"scale": {
+&"great_hunt": 1.6,
+&"hunt": 2.0,
+&"protect": 0.8
+}
+},
+&"cheerful": {
+"name": "Cheerful",
+"scale": {
+&"company": 1.5,
+&"feast": 1.3,
+&"struck": 0.8,
+&"talk": 1.5
+}
+},
+&"curious": {
+"name": "Curious",
+"scale": {
+&"great_hunt": 1.5,
+&"hunt": 1.5,
+&"talk": 1.25
+}
+},
+&"generous": {
+"name": "Open-handed",
+"scale": {
+&"relief": 1.4,
+&"supply": 1.5,
+&"theft": 0.8
+}
+},
+&"gentle": {
+"name": "Soft-hearted",
+"scale": {
+&"housing": 1.2,
+&"protect": 1.4,
+&"relief": 1.3,
+&"struck": 1.3
+}
+},
+&"gossip": {
+"name": "Loves gossip",
+"scale": {
+&"drink": 1.5,
+&"talk": 1.5
+}
+},
+&"greedy": {
+"name": "Tight with coin",
+"scale": {
+&"request": 0.9,
+&"theft": 1.5,
+&"trade": 3.0
+}
+},
+&"gruff": {
+"name": "Gruff",
+"scale": {
+&"company": 0.7,
+&"protect": 1.3,
+&"request": 1.2,
+&"talk": 0.5
+}
+},
+&"hardworking": {
+"name": "Hard-working",
+"scale": {
+&"request": 1.2,
+&"supply": 1.6,
+&"talk": 0.8
+}
+},
+&"patient": {
+"name": "Patient",
+"scale": {
+&"broken_promise": 0.6,
+&"company": 1.3,
+&"struck": 0.7
+}
+},
+&"proud": {
+"name": "Proud",
+"scale": {
+&"broken_promise": 1.5,
+&"gift_hated": 1.3,
+&"gift_loved": 1.2,
+&"struck": 1.4
+}
+},
+&"shy": {
+"name": "Shy",
+"scale": {
+&"company": 0.5,
+&"feast": 0.5,
+&"gift_loved": 1.2,
+&"talk": 1.25
+}
+},
+&"stubborn": {
+"name": "Stubborn",
+"scale": {
+&"gift_neutral": 0.5,
+&"quest": 1.2,
+&"struck": 1.2
+}
+},
+&"superstitious": {
+"name": "Superstitious",
+"scale": {
+&"broken_promise": 1.3,
+&"gift_hated": 1.4
+}
+}
+}

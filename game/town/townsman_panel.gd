@@ -3,7 +3,8 @@ extends StationPanel
 ## F at one of the townsfolk (docs/town.md): how he is, which of his needs are met, and what he sells: a click buys
 ## one, a right click five. In the tavern of an evening a mug stands below: click it, and for that drink he tells what
 ## he has heard (Rumours). The hearts are what he thinks of the hunter, the bar what he saves for; the mouth: he says
-## something more. What he asks of the hunter (TownMinds, `wish`) lies in a slot at the bottom: a click hands it over.
+## something more. What he asks lies in slots below his wares: his `wish` (TownMinds) and, for a friend, a
+## favour (Relations): a click gives your word, or hands it over when you have it all. A click on the hearts opens the menu's page of the folk.
 ## Anything dragged onto the panel from the hotbar or the bag is a gift. At the merchant's his own bag lies below: a click sells one, a right click the stack, as
 ## long as the merchant's gold and room last. Made by Settlement; closes with Esc, F or walking away.
 
@@ -54,7 +55,7 @@ func _wares() -> Array:
 
 func _shape() -> void:
 	var rows := clampi(ceili(_wares().size() / float(COLUMNS)), 1, 3)
-	body = Vector2(COLUMNS * STEP + 18.0, 80.0 + rows * ROW + (4 * STEP + 14.0 if _merchant() else 14.0) + (ROW - 5.0 if _drinks() or _wishes() else 0.0))
+	body = Vector2(COLUMNS * STEP + 18.0, 80.0 + rows * ROW + _favours().size() * (SLOT + 5.0) + (4 * STEP + 14.0 if _merchant() else 14.0) + (ROW - 5.0 if _drinks() else 0.0))
 
 
 ## Will he talk for a drink?
@@ -62,12 +63,48 @@ func _drinks() -> bool:
 	return not _merchant() and town.rumours.can_ask(who)
 
 
-func _wishes() -> bool:
-	return not who.person.wish.is_empty() and not _merchant()
+## ["wish" or "quest"], those he has.
+func _favours() -> Array[String]:
+	var out: Array[String] = []
+	if not who.person.wish.is_empty():
+		out.append("wish")
+	if not town.relations.quest(who.data.id).is_empty():
+		out.append("quest")
+	return out
 
 
-func wish_rect() -> Rect2:
-	return Rect2(Vector2(12.0, TAB_H + body.y - SLOT - 8.0), Vector2(SLOT, SLOT))
+func favour_rect(i: int) -> Rect2:
+	var rows := clampi(ceili(_wares().size() / float(COLUMNS)), 1, 3)
+	return Rect2(Vector2(12.0, TAB_H + 78.0 + rows * ROW + i * (SLOT + 5.0)), Vector2(SLOT, SLOT))
+
+
+func hearts_rect() -> Rect2:
+	return Rect2(10, TAB_H + 25.0, 52, 12)
+
+
+## A click on what he asks: the hunter gives his word, or brings it.
+func _favour(which: String) -> void:
+	var rel := town.relations
+	var npc := who.data.id
+	if which == "wish":
+		if town.minds.grant(who.person, _player):
+			_player.play_sound(&"pluck")
+		elif not rel.has_promised(npc):
+			rel.promise(npc)
+			town.minds._say_bond(who, "promise", {})
+		else:
+			_short = 0.6
+		return
+	var q := rel.quest(npc)
+	if not rel.card(npc)["on_quest"]:
+		rel.take_quest(npc)
+		town.minds._say_bond(who, "promise", {})
+	elif rel.finish_quest(npc, _player):
+		_player.play_sound(&"pluck")
+		who.said = q["thanks"]
+		town.talk.show_words(who, who.said, "heart", 4.0)
+	else:
+		_short = 0.6
 
 
 func talk_rect() -> Rect2:
@@ -75,7 +112,7 @@ func talk_rect() -> Rect2:
 
 
 func drink_rect() -> Rect2:
-	return Rect2(Vector2(roundf((body.x - SLOT) / 2.0) + (62.0 if _wishes() else 0.0), TAB_H + body.y - SLOT - 8.0), Vector2(SLOT, SLOT))
+	return Rect2(Vector2(roundf((body.x - SLOT) / 2.0), TAB_H + body.y - SLOT - 8.0), Vector2(SLOT, SLOT))
 
 
 func ware_rect(i: int) -> Rect2:
@@ -102,12 +139,18 @@ func _clicked(at: Vector2, right: bool) -> void:
 	if talk_rect().has_point(at):
 		who.answer()
 		return
-	if _wishes() and wish_rect().grow(2).has_point(at):
-		if town.minds.grant(who.person, _player):
-			_player.play_sound(&"pluck")
-		else:
-			_short = 0.6
+	if hearts_rect().has_point(at):
+		var menu := get_parent().find_children("*", "SettingsMenu", false, false)
+		PeoplePage.selected = town.men().find(who)
+		close()
+		if not menu.is_empty():
+			(menu[0] as SettingsMenu).open_at(PeoplePage)
 		return
+	var favours := _favours()
+	for i in favours.size():
+		if favour_rect(i).grow(2).has_point(at):
+			_favour(favours[i])
+			return
 	if _drinks() and drink_rect().has_point(at):
 		if town.rumours.ask(who, _player):
 			_player.play_sound(&"potion_drink")
@@ -157,10 +200,11 @@ func _draw_body() -> void:
 	_money(p.gold, Vector2(body.x - 10, y + 9), false)
 	draw_rect(Rect2(10, y + 15, body.x - 20, 1), Color(0, 0, 0, 0.5))
 	# what he thinks of the hunter, and what he saves for
+	var liking := town.relations.score(who.data.id)
 	for i in 5:
-		_heart(Vector2(11 + i * 10, y + 21), clampf(p.regard / 20.0 - i, 0.0, 1.0))
-	if Rect2(10, y + 18, 52, 12).has_point(_mouse):
-		over = "WHAT HE THINKS OF YOU"
+		_heart(Vector2(11 + i * 10, y + 21), clampf(absf(liking) / 20.0 - i, 0.0, 1.0), liking < 0.0)
+	if hearts_rect().has_point(_mouse):
+		over = town.relations.level_name(who.data.id).to_upper()
 	var want := town.minds.dream(p)
 	var line := "Saving for %s" % want[0] if not want.is_empty() else "He has all he wished for"
 	draw_string(HAND, Vector2(68, y + 26), line, HORIZONTAL_ALIGNMENT_LEFT, body.x - 100, 12, TITLE)
@@ -194,18 +238,28 @@ func _draw_body() -> void:
 		_text(t, Vector2(r.get_center().x - w / 2.0, r.end.y + 7), COUNT if can else Color("a05a48"))
 		if r.has_point(_mouse):
 			over = "%s   %d GOLD%s" % [it.display_name.to_upper(), cost, "   " + it.meal_text() if not it.meal.is_empty() else ""]
-	if _wishes():
-		var r := wish_rect()
-		var it := Settlement.item(p.wish["item"])
+	var favours := _favours()
+	for i in favours.size():
+		var r := favour_rect(i)
+		var quest := favours[i] == "quest"
+		var ask: Dictionary = town.relations.quest(who.data.id) if quest else p.wish
+		var given: bool = town.relations.card(who.data.id)["on_quest"] if quest else town.relations.has_promised(who.data.id)
+		var it := Settlement.item(ask["item"])
 		var have := _player.inventory.count_of(it)
-		var enough := have >= int(p.wish["n"])
+		var enough := have >= int(ask["n"])
 		draw_slot(r, enough)
-		draw_item(r, it, int(p.wish["n"]), not enough)
-		draw_string(HAND, Vector2(r.end.x + 6, r.position.y + 7), "Bring me %s" % town.minds.fill("{goods}", p.wish), HORIZONTAL_ALIGNMENT_LEFT, 150, 12, TITLE)
-		draw_texture(_coin, r.position + Vector2(r.size.x + 4, 8))
-		_text(str(p.wish["pay"]), r.position + Vector2(r.size.x + 20, 18), COUNT)
+		draw_item(r, it, int(ask["n"]), not enough)
+		var says := SpeechBubble.fold(ask["words"] if quest and not given else "Bring me %s" % town.minds.fill("{goods}", ask), body.x - 80.0)
+		for k in mini(says.size(), 2):
+			draw_string(HAND, Vector2(r.end.x + 6, r.position.y + 8 + k * 11), says[k], HORIZONTAL_ALIGNMENT_LEFT, body.x - 60.0, 12, TITLE)
+		if says.size() < 2:
+			var reward := Settlement.item(StringName(String(ask["reward"]))) if quest else Settlement.item(Settlement.COIN)
+			draw_texture_rect(reward.icon, Rect2(r.end.x + 5, r.position.y + 11, 12, 12), false)
+			_text(str(int(ask["reward_n"]) if quest else int(ask["pay"])), Vector2(r.end.x + 20, r.position.y + 20), COUNT)
+		if given:
+			PeoplePage.draw_sign(self, "hand", Vector2(body.x - 22.0, r.position.y + 8))
 		if r.has_point(_mouse):
-			over = "%s   YOU HAVE %d OF %d" % [it.display_name.to_upper(), have, int(p.wish["n"])]
+			over = "HAND IT OVER" if enough and (given or not quest) else ("GIVE YOUR WORD" if not given else "%s   YOU HAVE %d OF %d" % [it.display_name.to_upper(), have, int(ask["n"])])
 	if _drinks():
 		var r := drink_rect()
 		draw_slot(r, r.has_point(_mouse))
@@ -250,13 +304,13 @@ func _drop_data(at: Vector2, data: Variant) -> void:
 		_player.play_sound(&"pluck")
 
 
-func _heart(at: Vector2, full: float) -> void:
+func _heart(at: Vector2, full: float, black: bool = false) -> void:
 	const HEART := [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."]
 	for y in 6:
 		for x in 7:
 			if HEART[y][x] == "#":
 				draw_rect(Rect2(at + Vector2(x, y + 1), Vector2.ONE), SHADOW)
-				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), Color("c8483a") if x < roundi(full * 7.0) else Color("4a3a36"))
+				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), (Color("7d6a8c") if black else Color("c8483a")) if x < roundi(full * 7.0) else Color("4a3a36"))
 
 
 func _mouth(r: Rect2) -> void:

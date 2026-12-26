@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_l2sg3"]
+
+[resource]
+script = ExtResource("1_l2sg3")
+npc_id = &"aldous"
+traits = Array[StringName]([&"curious", &"gentle", &"proud"])
+interests = Array[StringName]([&"curious", &"patient", &"superstitious"])
+hobby = "tasting things to see what they are"
+fear = "a cure that comes a day late"
+food = &"marsh_tea"
+loved = Array[StringName]([&"frostbloom", &"nightbell", &"wisp_essence", &"great_tome"])
+liked = Array[StringName]([&"marshwort", &"slime_core", &"book_green", &"scrolls", &"gloomcap"])
+disliked = Array[StringName]([&"wooden_club", &"boar_meat", &"ale"])
+hated = Array[StringName]([&"coin", &"iron_tools"])
+stories = PackedStringArray("I studied at Montpellier. Briefly. There was a fire. There is always a fire.", "The purple one? I made it for the toothache. The tooth is still in the ceiling.", "In the year of the great sickness I had a cure. It took me nine days to make. My daughter had eight.", "I still make it, every spring. Nobody has needed it since. I pray I waste it every year of my life.")
+lines = {
+"close": PackedStringArray("Should\'st thou ever fall sick, send for me first. First, dost hear?")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"marshwort",
+"n": 6,
+"reward": &"salve",
+"reward_n": 2,
+"thanks": "Splendid! Smell that. ...No? Well, I like it.",
+"words": "Six sprigs of marshwort, with the roots. The roots are the clever part."
+}, {
+"at": 60,
+"item": &"nightbell",
+"n": 2,
+"points": 5,
+"reward": &"salve",
+"reward_n": 5,
+"thanks": "There. Another year's worth. Let it gather dust, please God.",
+"words": "It is time to make her cure again. It wants two nightbells, picked in the dark."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "discount",
+"share": 0.1
+}, {
+"at": 60,
+"kind": "recipe",
+"recipe": &"friend_salve"
+}, {
+"at": 60,
+"kind": "aid"
+}, {
+"at": 80,
+"item": &"wisp_essence",
+"kind": "rare",
+"n": 1
+}])

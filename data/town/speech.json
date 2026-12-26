@@ -1895,6 +1895,165 @@
    "Bar thy door tonight. Something walks by the west road."
   ]
  },
+ "bond": {
+  "hostile": [
+   "Get thee gone.",
+   "I've nothing for thee. Not a word. ...Not another word.",
+   "Thou hast the gall to stand there?"
+  ],
+  "caught": [
+   "Hands off! That is MINE!",
+   "Thief! In mine own house!",
+   "I see thee! Put that back!"
+  ],
+  "refuse_day": [
+   "Nay, thou gav'st me enough today. I'd not know where to look.",
+   "Again? Keep it. My mother warned me of men with two gifts.",
+   "One a day, friend. Else I start to wonder what thou want'st."
+  ],
+  "refuse_week": [
+   "Thou'lt beggar thyself. No more this week.",
+   "My shelf is full of thy kindness. Next week, perhaps."
+  ],
+  "refuse_hostile": [
+   "I want naught of thine.",
+   "Take it away. And thyself with it."
+  ],
+  "loved": [
+   "{Goods}? For me? I... I don't know what to say. I never don't know!",
+   "Oh! {Goods}! How didst thou know?",
+   "I've wanted {goods} since I was so high. Bless thee!"
+  ],
+  "liked": [
+   "Now that is kind. I'll make good use of it.",
+   "{Goods}! Aye, that will do nicely.",
+   "Thou hast an eye. I thank thee."
+  ],
+  "neutral": [
+   "For me? Well. Thank thee.",
+   "Oh. {Goods}. I'll... find a place for it."
+  ],
+  "disliked": [
+   "Ah. {Goods}. Thou shouldst not have. Truly.",
+   "Is this a jest? ...No? Hm."
+  ],
+  "hated": [
+   "{Goods}?! Take it out of my sight!",
+   "Who told thee to bring me that? Was it a wager?"
+  ],
+  "relief": [
+   "Food... God bless thee. I had none.",
+   "I'll not forget this, friend. Not in a hundred winters."
+  ],
+  "taste_loved": [
+   "Dost know what I'd give my left boot for? {Item}.",
+   "Between us... {item}. I dream of {item}."
+  ],
+  "taste_liked": [
+   "I'm partial to {item}, me.",
+   "A man could do worse than {item}."
+  ],
+  "taste_disliked": [
+   "I never cared for {item}.",
+   "{Item}? Nay. Not for me."
+  ],
+  "taste_hated": [
+   "Bring me {item} and we're quarrelled.",
+   "If I never see {item} again, I'll die content."
+  ],
+  "hobby": [
+   "What do I do of an evening? {Dream}, if thou must know.",
+   "Everyone has something. With me it is {dream}. Laugh if thou wilt."
+  ],
+  "food": [
+   "Set {item} before me and I'm thine for the evening.",
+   "My favourite? {Item}. My mother made it. Badly. I love it still."
+  ],
+  "fear": [
+   "I'll tell thee what I'm afraid of. {Dream}. There. It's out.",
+   "Every man fears something. I fear {dream}."
+  ],
+  "promise": [
+   "Thy word on it? Good. I'll count on thee.",
+   "Then I'll wait. I'm not good at it, so be quick."
+  ],
+  "broken": [
+   "Thou gav'st me thy word. I waited.",
+   "A promise is a promise, hunter. Or it was, when I was young."
+  ],
+  "recipe": [
+   "Sit down. I'll show thee how it is done. Tell no one.",
+   "I've never taught this to anybody. Watch my hands."
+  ],
+  "rare": [
+   "I kept this for somebody. I think it was thee. {Goods}.",
+   "Here. {Goods}. Don't thank me, I'll weep."
+  ],
+  "aid": [
+   "They told me thou wast hurt. Take this. And sit!",
+   "Thou look'st dreadful. Here, for the wounds. No, I'll hear no word of coin."
+  ],
+  "level_up": [
+   "Thou'rt no stranger any more, thou know'st.",
+   "I'm glad thou cam'st to this town."
+  ],
+  "trait_gruff": [
+   "I say what I think. It saves time.",
+   "If I growl, it's nothing. If I'm polite, run."
+  ],
+  "trait_cheerful": [
+   "I laughed at a funeral once. He'd have laughed too.",
+   "Why weep? It only salts the ale."
+  ],
+  "trait_proud": [
+   "I'll be told many things, but not how to do my work.",
+   "I ask no favours. I may hint."
+  ],
+  "trait_shy": [
+   "Crowds make my hands grow. I never know where to put them.",
+   "I'm better with one than with ten. Best with none, but thou'rt all right."
+  ],
+  "trait_greedy": [
+   "A penny is a small round friend.",
+   "I'm not mean. I'm careful, loudly."
+  ],
+  "trait_generous": [
+   "What's mine is anybody's. That's why there's so little of it.",
+   "Give it away and it can't be stolen, I say."
+  ],
+  "trait_curious": [
+   "What's behind that hill? And behind the next? It keeps me up.",
+   "I once followed a snail all day. It was going home."
+  ],
+  "trait_superstitious": [
+   "I put salt on the sill. Nothing has come in yet. Thou seest?",
+   "Never whistle after dark. I shan't say why."
+  ],
+  "trait_stubborn": [
+   "They told me it could not be done. They're still telling me.",
+   "I've changed my mind once. I was wrong to."
+  ],
+  "trait_patient": [
+   "It will come. Most things do, if thou sitt'st still.",
+   "I waited three years for a pear tree. Good pears."
+  ],
+  "trait_brave": [
+   "Wolves? I've been to my cousin's wedding. I fear no wolves.",
+   "If something knocks at night, I open. How else would one know?"
+  ],
+  "trait_gentle": [
+   "I carried a beetle out of the house today. It took a while.",
+   "I can't abide a sad dog. Or a sad anything."
+  ],
+  "trait_hardworking": [
+   "Rest is what thou dost while the other hand works.",
+   "Up before the cock. I wake him, most days."
+  ],
+  "trait_gossip": [
+   "I never repeat a thing. So listen well the first time.",
+   "Hast heard? No? Oh, sit down, sit down!"
+  ]
+ },
  "hunter_news": {
   "sale_of": [
    "{S} sold {goods} to {w}. I have it from the wind.",

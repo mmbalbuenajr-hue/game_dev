@@ -76,11 +76,16 @@ func _on_visibility_changed() -> void:
 		Coop.pause(get_tree(), false)
 
 
+func _knows(r: Recipe) -> bool:
+	var relations := Relations.of(get_tree())
+	return relations == null or relations.knows_recipe(r)
+
+
 ## Set names in the order their recipes come.
 func categories() -> Array[String]:
 	var out: Array[String] = []
 	for r in recipes:
-		if r and r.enabled and r.station == _station and not out.has(r.category):
+		if r and r.enabled and _knows(r) and r.station == _station and not out.has(r.category):
 			out.append(r.category)
 	out.sort_custom(func(a: String, b: String) -> bool: return ORDER.find(a) < ORDER.find(b))
 	return out
@@ -92,7 +97,7 @@ func _tab_recipes() -> Array[Recipe]:
 	if cats.is_empty():
 		return out
 	for r in recipes:
-		if r and r.enabled and r.station == _station and r.category == cats[clampi(tab, 0, cats.size() - 1)]:
+		if r and r.enabled and _knows(r) and r.station == _station and r.category == cats[clampi(tab, 0, cats.size() - 1)]:
 			out.append(r)
 	return out
 

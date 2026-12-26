@@ -2,7 +2,7 @@ class_name TownMinds
 extends Node
 ## What goes on in the townsfolk's heads (docs/town.md "Minds"; child of Settlement; only the host's decide). Each has
 ## friends and rivals (`bonds`), a memory of what befell him, a dream he puts coin by for, plans for his evening, a
-## wish for the hunter and an opinion of him (`regard`). When he takes a break from work he does what he needs most:
+## wish for the hunter; what he thinks of each hunter is Relations' business. When he takes a break from work he does what he needs most:
 ## he walks to whoever sells what his trade lacks and buys it, brings his wares to who can use them, eats, feeds a
 ## hungry friend, asks one to the tavern, looks in on one, or seeks out the hunter. What they say of it is in
 ## data/town/speech.json (written by tools/make_town_speech.py), filled in with what really happened: tales pass
@@ -15,6 +15,7 @@ const DAYS := 4 ## and for how long
 const HUNTER_REST := [70.0, 130.0] ## s between two who seek out the hunter
 const MENDING := 4 ## coin the smith takes for an edge or a handle
 const MEND_DAYS := 4 ## how long a tool lasts
+const PRESENT_DAYS := 4 ## between two presents of one friend
 const DISHES: Array[StringName] = [&"barley_bread", &"fish_soup", &"boar_pottage", &"mutton_stew", &"cheese", &"herb_omelette", &"hearty_stew", &"egg", &"milk", &"carrot"]
 
 var town: Settlement
@@ -26,6 +27,8 @@ var _look: float = 3.0
 var _slain: Dictionary = {} # as the Book of Monsters had it last
 var _tried: Dictionary = {} # "who kind whom" -> when
 var _heard: Array[String] = []
+var _hurt: int = -1 # the day the hunter fell and nobody has seen to him yet
+var _aided: int = -1
 
 
 func _ready() -> void:
@@ -43,7 +46,14 @@ func _bind() -> void:
 				p.bonds[StringName(other)] = float(known[other])
 	var player := _hunter()
 	if player:
-		player.knocked_out.connect(func() -> void: _seen({"what": "fell", "who": &"hunter"}))
+		player.knocked_out.connect(func() -> void:
+			_seen({"what": "fell", "who": &"hunter"})
+			_hurt = _day())
+	town.relations.felt.connect(_felt)
+	town.relations.level_changed.connect(func(npc: StringName, was: int, now: int) -> void:
+		var m := town.man(npc)
+		if now > was and now >= 3 and m and m.knight.visible:
+			m.knight.play_sound(&"shield_ready"))
 	_count_slain()
 
 
@@ -59,7 +69,35 @@ func _day() -> int:
 	return int(get_node(^"/root/GameClock").get(&"day"))
 
 
+## A heart over his head, or a broken one, when something moved him.
+func _felt(npc: StringName, points: float) -> void:
+	var m := town.man(npc)
+	if m and m.knight.visible and absf(points) >= 2.5 and m.doing != Townsman.Do.LIE and not m.knight.has_node(^"SpeechBubble"):
+		town.talk.show_words(m, "", "heart" if points > 0.0 else "broken", 1.1)
+
+
+## The hunter was carried home: a friend who can help sees to him, once a day.
+func _aid() -> void:
+	var player := _hunter()
+	if _hurt < 0 or player == null or player.is_knocked_out():
+		return
+	if _aided == _day():
+		_hurt = -1
+		return
+	for m in town.men():
+		if not town.relations.has_benefits(m.data.id, "aid").is_empty() and m.doing != Townsman.Do.LIE and player.inventory.has_room(Settlement.item(&"salve"), 1):
+			_aided = _day()
+			_hurt = -1
+			player.inventory.add(Settlement.item(&"salve"), 1)
+			if m.free_to_talk() and not m.is_seated() and m.go(player.global_position, 30.0, Townsman.Do.REST, true):
+				m.errand = {"kind": "hunter", "why": "aid", "who": player, "tries": 0}
+			return
+	_hurt = -1
+
+
 func _process(delta: float) -> void:
+	if _hurt >= 0 and Settlement.at_work:
+		_aid()
 	if Coop.guest() or not Settlement.at_work:
 		return
 	_t += delta
@@ -144,21 +182,20 @@ func _count_slain() -> void:
 							grew = true
 				if not grew:
 					_seen(known)
-				for p: Settlement.Person in town.folk.values():
-					like(p, 6.0 if kind.is_boss else 0.15 * n)
 	_slain = book._slain.duplicate()
 	if _slain.is_empty():
 		_slain[&"-"] = 0
 
 
-## His opinion of the hunter: 0 .. 100.
-func like(p: Settlement.Person, by: float) -> void:
-	p.regard = clampf(p.regard + by, 0.0, 100.0)
+func struck(p: Settlement.Person, by: String = Relations.ME) -> void:
+	town.relations.happen(p.data.id, &"struck", {}, by)
+	if not Coop.guest():
+		remember(p, {"what": "struck", "who": p.data.id})
 
 
-func struck(p: Settlement.Person) -> void:
-	like(p, -5.0)
-	remember(p, {"what": "struck", "who": p.data.id})
+## He sees a hand in his chest.
+func caught(m: Townsman) -> void:
+	_say_bond(m, "caught", {}, "anger")
 
 
 # ---------------------------------------------------------------- his dream
@@ -192,10 +229,10 @@ func saves(p: Settlement.Person) -> int:
 # ---------------------------------------------------------------- mornings
 
 func dawn() -> void:
+	_neighbours()
 	for id: StringName in town.folk:
 		var p: Settlement.Person = town.folk[id]
 		p.memory = p.memory.filter(func(m: Dictionary) -> bool: return _day() - int(m["day"]) <= DAYS)
-		p.regard = move_toward(p.regard, 50.0, 0.5)
 		if not p.wish.is_empty() and _day() > int(p.wish["until"]):
 			p.wish = {}
 		if p.fed < 0.8:
@@ -208,6 +245,20 @@ func dawn() -> void:
 			break
 		if p.wish.is_empty() and randf() < 0.4 and make_wish(p):
 			with += 1
+
+
+## Overnight: those who suit each other, or live door to door, grow a little closer; those who grate, apart.
+func _neighbours() -> void:
+	var ids := town.folk.keys()
+	for i in ids.size():
+		for k in range(i + 1, ids.size()):
+			var a := town.relations.profile(ids[i])
+			var b := town.relations.profile(ids[k])
+			var suits := a.traits.filter(func(t: StringName) -> bool: return t in b.interests).size() + b.traits.filter(func(t: StringName) -> bool: return t in a.interests).size()
+			var apart := Vector2(TownPlan.rect_of(town.folk[ids[i]].data.home).get_center()).distance_to(Vector2(TownPlan.rect_of(town.folk[ids[k]].data.home).get_center()))
+			var by := 0.25 * (suits - 1) + (0.2 if apart < 18.0 else 0.0)
+			if bond(town.folk[ids[i]], ids[k]) < 80.0 or by < 0.0:
+				grow(town.folk[ids[i]], town.folk[ids[k]], by)
 
 
 ## Something he would pay the hunter well for, as far as his purse goes.
@@ -240,7 +291,7 @@ func grant(p: Settlement.Person, player: Player) -> bool:
 	return true
 
 
-func granted(p: Settlement.Person) -> void:
+func granted(p: Settlement.Person, by: String = Relations.ME) -> void:
 	if p.wish.is_empty():
 		return
 	var w := p.wish
@@ -248,23 +299,27 @@ func granted(p: Settlement.Person) -> void:
 	p.give(w["item"], int(w["n"]))
 	p.happy = minf(p.happy + 8.0, 100.0)
 	p.wish = {}
-	like(p, 9.0)
+	if not Coop.guest():
+		town.relations.wish_granted(p.data.id, w["item"], by)
 	remember(p, {"what": "kind", "who": p.data.id, "item": w["item"], "n": w["n"]})
 	town.told()
 	if not Coop.guest():
 		_say_to_hunter(town.man(p.data.id), "thanks", {"item": w["item"], "n": w["n"], "pay": w["pay"]})
 
 
-## The hunter gives him something out of his bag.
-func given(p: Settlement.Person, id: StringName) -> void:
+## The hunter gives him something out of his bag (he has not refused it). Returns how he takes it.
+func given(p: Settlement.Person, id: StringName, by: String = Relations.ME) -> String:
+	var hungry := p.fed < 1.0 and town._meals(p) == 0
 	p.give(id, 1)
-	var dear := id in p.data.likes or Settlement._is_food(id) and p.fed < 1.2
-	p.happy = minf(p.happy + (7.0 if dear else 3.0), 100.0)
-	like(p, (8.0 if dear else 2.0) + minf(Settlement.price(id) / 12.0, 6.0))
-	remember(p, {"what": "kind", "who": p.data.id, "item": id, "n": 1})
+	if Coop.guest():
+		return town.relations.profile(p.data.id).taste(id)
+	var taste := town.relations.gift(p.data.id, id, by, hungry)
+	p.happy = clampf(p.happy + float({"loved": 10.0, "liked": 6.0, "neutral": 2.0, "disliked": -2.0, "hated": -6.0}[taste]), 0.0, 100.0)
+	if taste != "hated":
+		remember(p, {"what": "kind", "who": p.data.id, "item": id, "n": 1})
 	town.told()
-	if not Coop.guest():
-		_say_to_hunter(town.man(p.data.id), "given", {})
+	_say_bond(town.man(p.data.id), "relief" if hungry and Settlement._is_food(id) else taste, {"item": id, "n": 1}, {"loved": "heart", "hated": "broken"}.get(taste, ""))
+	return taste
 
 
 # ---------------------------------------------------------------- what he does of his own will
@@ -596,11 +651,74 @@ func _talk(from: Array, p: Settlement.Person, q: Settlement.Person, facts: Dicti
 
 # ---------------------------------------------------------------- with the hunter
 
+## A line of what lies between them (speech.json, "bond").
+func bond_line(p: Settlement.Person, kind: String, facts: Dictionary = {}) -> String:
+	var with := facts.duplicate()
+	with["a"] = p.data.id
+	return fill(town.talk._fresh(words["bond"][kind]), with)
+
+
+func _say_bond(m: Townsman, kind: String, facts: Dictionary, emote: String = "") -> void:
+	m.said = bond_line(m.person, kind, facts)
+	if Coop.guest():
+		town.talk.show_words(m, m.said, emote, 2.6)
+	else:
+		town.talk.say(m, m.said, emote, 2.6)
+
+
+## He says something of himself the hunter didn't know (Relations.secret).
+func _reveal(p: Settlement.Person, what: String) -> String:
+	var who := town.relations.profile(p.data.id)
+	town.relations.learn(p.data.id, what)
+	if what.begins_with("trait:"):
+		return bond_line(p, "trait_" + what.get_slice(":", 1))
+	if what.begins_with("taste:"):
+		var id := StringName(what.get_slice(":", 1))
+		return bond_line(p, "taste_" + who.taste(id), {"item": id, "n": 2})
+	return bond_line(p, what, {"item": who.food, "n": 1, "dream": who.hobby if what == "hobby" else who.fear})
+
+
+## What only a friend is told, taught or given: "" when there is nothing just now.
+func _of_friendship(m: Townsman) -> String:
+	var p := m.person
+	var npc := p.data.id
+	var rel := town.relations
+	var player := _hunter()
+	for b in rel.has_benefits(npc, "recipe"):
+		if not rel.had(npc, b["recipe"]):
+			rel.give_once(npc, b["recipe"])
+			return bond_line(p, "recipe")
+	for b in rel.has_benefits(npc, "rare"):
+		var it := Settlement.item(b["item"])
+		if not rel.had(npc, &"rare") and player.inventory.has_room(it, int(b["n"])):
+			rel.give_once(npc, &"rare")
+			player.inventory.add(it, int(b["n"]))
+			return bond_line(p, "rare", b)
+	var tale := rel.story(npc)
+	if tale >= 0 and randf() < 0.6:
+		rel.story_told(npc)
+		return rel.profile(npc).stories[tale]
+	if not Coop.guest() and not rel.has_benefits(npc, "secret").is_empty() and _day() - int(rel.card(npc)["last"].get("secret", -9)) >= 7:
+		rel.card(npc)["last"]["secret"] = _day()
+		return town.rumours.make()
+	var word := rel.secret(npc)
+	return _reveal(p, word) if word != "" and randf() < 0.45 else ""
+
+
 ## What he says when the hunter speaks to him: what is on his mind.
 func to_hunter(m: Townsman) -> String:
 	var p := m.person
+	var rel := town.relations
+	var stand := rel.level_id(p.data.id)
+	if stand == &"hostile":
+		return bond_line(p, "hostile")
+	var close: String = _of_friendship(m)
+	if close != "":
+		return close
+	if stand == &"close" and randf() < 0.12:
+		return town.talk._fresh(Array(rel.profile(p.data.id).lines.get("close", ["Ever thy friend."])))
 	var kinds: Array = [] # [how much, kind, facts]
-	kinds.append([1.6, "loved" if p.regard >= 78.0 else ("liked" if p.regard >= 60.0 else ("disliked" if p.regard < 35.0 else "stranger")), {}])
+	kinds.append([1.6, {&"close": "loved", &"trusted": "loved", &"friendly": "liked", &"acquaintance": "liked", &"disliked": "disliked"}.get(stand, "stranger"), {}])
 	for what: String in ["slew", "boss", "fell"]:
 		var tale := recall(p, what)
 		if not tale.is_empty():
@@ -668,13 +786,15 @@ func _seek_hunter() -> void:
 				continue
 			var p := m.person
 			var reason := ["", 0.0]
-			if not p.wish.is_empty():
+			if town.relations.level(p.data.id, Relations.key_of(who)) < 2:
+				pass # (he keeps away from him)
+			elif not p.wish.is_empty():
 				var has: bool = who == _hunter() and who.inventory.count_of(Settlement.item(p.wish["item"])) >= int(p.wish["n"])
 				reason = ["wish_ready" if has else "wish", 6.0 if has else 3.0]
-			elif p.regard >= 72.0 and who == _hunter() and _present(p) != &"":
+			elif who == _hunter() and not town.relations.has_benefits(p.data.id, "present").is_empty() and _day() - int(town.relations.card(p.data.id)["last"].get("present", -9)) >= PRESENT_DAYS and _present(p) != &"":
 				reason = ["present", 4.0]
-			elif p.regard >= 55.0:
-				reason = ["news", 1.0 + p.regard / 60.0]
+			elif town.relations.level(p.data.id, Relations.key_of(who)) >= 3:
+				reason = ["news", 1.0 + town.relations.score(p.data.id, Relations.key_of(who)) / 40.0]
 			if float(reason[1]) * randf_range(0.6, 1.4) > most:
 				most = float(reason[1])
 				best = m
@@ -709,6 +829,8 @@ func _speak_to_hunter(m: Townsman, e: Dictionary) -> bool:
 			if p.wish.is_empty():
 				return false
 			second = _to_him(p, e["why"], p.wish)
+		"aid":
+			second = bond_line(p, "aid")
 		"present":
 			var id := _present(p)
 			if id == &"" or not who.inventory.has_room(Settlement.item(id), 1):
@@ -717,7 +839,7 @@ func _speak_to_hunter(m: Townsman, e: Dictionary) -> bool:
 			p.wares[id] = int(p.wares[id]) - 1
 			who.inventory.add(Settlement.item(id), 1)
 			who.play_sound(&"pluck")
-			like(p, -12.0) # (not every day)
+			town.relations.card(p.data.id)["last"]["present"] = _day()
 			town.told()
 		_:
 			second = to_hunter(m)

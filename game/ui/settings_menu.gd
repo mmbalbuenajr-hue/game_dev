@@ -2,7 +2,7 @@ class_name SettingsMenu
 extends Control
 ## The menu (Esc), like a hunting game's options screen: category plates down the left, the chosen page in
 ## a gilded frame on the right under a banner, a line of help at the bottom. Pages: MenuPage scripts in
-## game/ui/menu/ (audio, controls, combo skills, book of monsters, book of items, the town, quests, save data), then Resume. The
+## game/ui/menu/ (audio, controls, combo skills, book of monsters, book of items, the town, its folk, quests, save data), then Resume. The
 ## game pauses while it is open. Esc first closes any open panel in group esc_closes (the inventory); with
 ## none open it toggles this menu.
 ## Keys: Q / E turn to the previous / next page, W A S D and F / Enter work the page. Mouse: click a plate,
@@ -13,7 +13,7 @@ const TAB_ON := preload("res://assets/art/ui/settings/tab_on.png")
 const RIBBON := preload("res://assets/art/ui/settings/ribbon_wide.png")
 const BACKDROP := Color(0.02, 0.025, 0.03, 0.42)
 const TAB_AT := Vector2(14, 48)
-const TAB_STEP := 23.0
+const TAB_STEP := 21.0
 const FRAME := Rect2(162, 26, 464, 272)
 const PAGE := Rect2(166, 38, 456, 256) ## where the page draws, inside the frame
 const HINT := Rect2(14, 322, 612, 20)
@@ -29,7 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # works while the game is paused
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	GameSettings.load_and_apply()
-	for page: MenuPage in [AudioPage.new(), DisplayPage.new(), ControlsPage.new(), ComboPage.new(), MonsterPage.new(), ItemPage.new(), TownPage.new(), QuestPage.new(), CoopPage.new(), SavePage.new()]:
+	for page: MenuPage in [AudioPage.new(), DisplayPage.new(), ControlsPage.new(), ComboPage.new(), MonsterPage.new(), ItemPage.new(), TownPage.new(), PeoplePage.new(), QuestPage.new(), CoopPage.new(), SavePage.new()]:
 		page.menu = self
 		page.position = PAGE.position
 		page.size = PAGE.size
@@ -50,6 +50,17 @@ func open() -> void:
 			other.visible = false
 			_hidden.append(other)
 	show_page(tab)
+
+
+## Straight to a page (a panel's shortcut).
+func open_at(page: Script) -> void:
+	for i in pages.size():
+		if pages[i].get_script() == page:
+			tab = i
+	if visible:
+		show_page(tab)
+	else:
+		open()
 
 
 func close() -> void:

@@ -61,6 +61,7 @@ func move(from: Inventory, i: int, to: Inventory, count: int) -> int:
 	if s.is_empty() or (to == store and not fits(s.item)):
 		return 0
 	var moved := 0
+	var what := s.item
 	count = mini(count, s.count)
 	if s.wear <= 0.0:
 		for j in to.slots.size():
@@ -87,6 +88,9 @@ func move(from: Inventory, i: int, to: Inventory, count: int) -> int:
 		from.remove(i, moved)
 		if home:
 			home.store_changed(key)
+			var relations := Relations.of(get_tree())
+			if relations: # is it his own chest, somebody's, or the town's?
+				relations.moved(key, what, moved if to == store else -moved)
 	return moved
 
 

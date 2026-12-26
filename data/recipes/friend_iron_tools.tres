@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_2d8vf"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="2_lkq7g"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_jf5kq"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="4_0oj3b"]
+[ext_resource type="Resource" path="res://data/items/iron_tools.tres" id="5_er4x1"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_4acrf"]
+
+[resource]
+script = ExtResource("6_4acrf")
+id = &"friend_iron_tools"
+result = ExtResource("5_er4x1")
+ingredients = Array[ExtResource("1_2d8vf")]([ExtResource("2_lkq7g"), ExtResource("3_jf5kq"), ExtResource("4_0oj3b")])
+amounts = PackedInt32Array(2, 3, 1)
+category = "Learnt from friends"
+taught_by = &"godric"

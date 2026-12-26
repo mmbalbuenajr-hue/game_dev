@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_pb2ix"]
+
+[resource]
+script = ExtResource("1_pb2ix")
+npc_id = &"wat"
+traits = Array[StringName]([&"patient", &"stubborn", &"cheerful"])
+interests = Array[StringName]([&"cheerful", &"hardworking", &"stubborn"])
+hobby = "whittling spoons nobody asked for"
+fear = "a tree that falls uphill"
+food = &"mushroom_broth"
+loved = Array[StringName]([&"heartwood", &"duskwood", &"axe"])
+liked = Array[StringName]([&"wooden_bowl", &"ale", &"nuts", &"leather", &"living_bark"])
+disliked = Array[StringName]([&"stones", &"iron_ore", &"fish_soup"])
+hated = Array[StringName]([&"torch"])
+stories = PackedStringArray("Oak, ash, beech. Oak\'s a grandfather, ash a cousin. Beech never writes.", "I plant one for every one I fell. In spring, mind. In winter I only promise.", "I burnt down my father\'s wood. Eleven years old, with a torch, showing off. It took three days.", "I\'ve planted four thousand and some since. I reckon I\'ll be even at about seventy.")
+lines = {
+"close": PackedStringArray("There\'s a young oak by the south gate. I\'ve been calling it by thy name.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"nuts",
+"n": 5,
+"reward": &"logs",
+"reward_n": 15,
+"thanks": "There's a grove in this bag. In a hundred years.",
+"words": "Seed! Five handfuls of nuts from the squirrels' own stock. They plant as badly as I do."
+}, {
+"at": 60,
+"item": &"heartwood",
+"n": 2,
+"points": 3,
+"reward": &"heartwood",
+"reward_n": 3,
+"thanks": "Sit. Go on. ...Does it creak? It does not creak!",
+"words": "I want to make one good chair before I die. Two pieces of heartwood."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "discount",
+"share": 0.2
+}, {
+"at": 80,
+"item": &"duskwood",
+"kind": "rare",
+"n": 3
+}])

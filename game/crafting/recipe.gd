@@ -16,6 +16,8 @@ extends Resource
 @export var category: String = ""
 ## Off: kept in data/ but not offered at the station (the armour sets are switched off for now).
 @export var enabled: bool = true
+## Only for who has learnt it from this one of the townsfolk (Relations; empty: everybody knows it).
+@export var taught_by: StringName = &""
 
 
 func amount(i: int) -> int:

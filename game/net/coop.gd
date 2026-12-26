@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 18
+const PROTOCOL := 19
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -787,6 +787,39 @@ func _event(kind: StringName, args: Array) -> void:
 	_apply_event(kind, args, sender)
 
 
+func _book_of(sender: int) -> String:
+	return String(roster[sender]["id"]) if roster.has(sender) and sender != 1 else Relations.ME
+
+
+func _relate(kind: StringName, args: Array, by: String) -> void:
+	var rel := Relations.of(get_tree())
+	if args[0] != &"" and not rel.town.folk.has(args[0]):
+		return
+	match kind:
+		&"relate":
+			if args[0] == &"":
+				rel.happen_to_all(args[1], args[2], by)
+			else:
+				rel.happen(args[0], args[1], args[2], by)
+		&"learnt":
+			var what := String(args[1])
+			if what == "story":
+				rel.story_told(args[0], by)
+			elif what.begins_with("had:"):
+				rel.give_once(args[0], StringName(what.trim_prefix("had:")), by)
+			else:
+				rel.learn(args[0], what, by)
+		&"promise":
+			rel.promise(args[0], by)
+		&"quest":
+			if bool(args[1]):
+				rel.quest_done(args[0], by)
+			else:
+				rel.take_quest(args[0], by)
+		&"stole":
+			rel.card(args[0], by)["missed"] = int(rel.card(args[0], by)["missed"]) + int(args[1])
+
+
 func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 	var tree := get_tree()
 	match kind:
@@ -834,11 +867,17 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"wish": # guest -> host: [townsman whose wish she granted]
 			var man := (tree.get_first_node_in_group(&"settlement") as Settlement).man(args[0])
 			if man and mode == Mode.HOST:
-				man.town.minds.granted(man.person)
+				man.town.minds.granted(man.person, _book_of(sender))
 		&"gift": # guest -> host: [townsman, what she gave him]
 			var man := (tree.get_first_node_in_group(&"settlement") as Settlement).man(args[0])
 			if man and mode == Mode.HOST and Settlement.item(args[1]):
-				man.town.minds.given(man.person, args[1])
+				man.town.minds.given(man.person, args[1], _book_of(sender))
+		&"relate", &"learnt", &"promise", &"quest", &"stole": # guest -> host: what is between her and a townsman (Relations)
+			if mode == Mode.HOST:
+				_relate(kind, args, _book_of(sender))
+		&"relations": # host -> all: everybody's books; each takes his own
+			if sender == 1:
+				Relations.of(tree).take_books(args[0])
 		&"rumour": # guest -> host: [townsman he stood a drink]
 			var man := (tree.get_first_node_in_group(&"settlement") as Settlement).man(args[0])
 			if man and mode == Mode.HOST:

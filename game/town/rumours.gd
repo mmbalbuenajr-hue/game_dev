@@ -39,6 +39,7 @@ func ask(m: Townsman, player: Player) -> bool:
 		return false
 	player.inventory.take(coin, COST)
 	_told[m.data.id] = _day()
+	town.relations.happen(m.data.id, &"drink")
 	if Coop.guest():
 		Coop.ask(&"rumour", [m.data.id])
 	else:
@@ -117,7 +118,7 @@ func _fish() -> String:
 		return ""
 	var fish := all[randi() % all.size()]
 	var when: String = {&"day": "by day", &"dusk": "at dusk", &"night": "by night"}.get(fish.active_phases[0], "at all hours") if not fish.active_phases.is_empty() else "at all hours"
-	return "The %s rises in Duskmere %s. I've seen it." % [fish.display_name.to_lower(), when]
+	return "The %s rises in Duskmere %s." % [fish.display_name.to_lower(), when]
 
 
 func _trade() -> String:

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_hs8jm"]
+
+[resource]
+script = ExtResource("1_hs8jm")
+npc_id = &"bart"
+pace = 1.2
+traits = Array[StringName]([&"cheerful", &"gossip", &"generous"])
+interests = Array[StringName]([&"cheerful", &"gossip", &"hardworking"])
+hobby = "naming his loaves"
+fear = "an empty tavern"
+food = &"roast_fowl"
+loved = Array[StringName]([&"penny_bun", &"wild_garlic", &"ironjaw_sturgeon"])
+liked = Array[StringName]([&"mushrooms", &"bilberries", &"nuts", &"pewter_plate", &"butter"])
+disliked = Array[StringName]([&"stones", &"wolf_fang", &"arrows"])
+hated = Array[StringName]([&"slime_gel", &"toxic_silk"])
+stories = PackedStringArray("I learnt to cook on a ship. We ate the ship, near the end.", "The Tipsy Stag was a barn. The stag was real, and he was not well.", "I had a brother who could not stop drinking. That is why I water it, a little. Tell nobody.", "Every night I set one stool more than we need. Somebody always comes in out of the dark. Once it was thee.")
+lines = {
+"close": PackedStringArray("Thy stool is the one by the hearth. I\'ve chased men off it.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"mushrooms",
+"n": 6,
+"reward": &"mushroom_pie",
+"reward_n": 2,
+"thanks": "Ah, look at those caps! Stay, thou shalt have the first slice.",
+"words": "Six mushrooms and I'll make a pie they'll weep over. In a good way."
+}, {
+"at": 60,
+"item": &"wild_garlic",
+"n": 5,
+"points": 4,
+"reward": &"hearty_stew",
+"reward_n": 3,
+"thanks": "...That's it. That's her kitchen. Excuse me. The onions.",
+"words": "My mother's stew. I've every part of it but the wild garlic. Five bunches, would'st thou?"
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 40,
+"kind": "discount",
+"share": 0.1
+}, {
+"at": 60,
+"kind": "discount",
+"share": 0.2
+}, {
+"at": 80,
+"item": &"cheese_tart",
+"kind": "rare",
+"n": 4
+}])

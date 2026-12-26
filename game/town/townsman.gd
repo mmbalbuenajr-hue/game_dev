@@ -708,7 +708,8 @@ func interact(_at: Vector2) -> bool:
 
 ## He says what is on his mind.
 func answer() -> void:
-	said = words() if randf() < 0.25 else town.minds.to_hunter(self)
+	said = words() if randf() < 0.2 and town.relations.level(data.id) > 0 else town.minds.to_hunter(self)
+	town.relations.happen(data.id, &"talk")
 	SpeechBubble.say(knight, said, 24.0 if is_seated() else 36.0, 2.0 + said.length() * 0.04)
 
 

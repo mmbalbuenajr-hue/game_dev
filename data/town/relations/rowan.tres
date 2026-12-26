@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_308bc"]
+
+[resource]
+script = ExtResource("1_308bc")
+npc_id = &"rowan"
+pace = 0.8
+traits = Array[StringName]([&"brave", &"gruff", &"curious"])
+interests = Array[StringName]([&"brave", &"patient", &"shy"])
+hobby = "following tracks that lead nowhere"
+fear = "a wood with no birds in it"
+food = &"boar_pottage"
+loved = Array[StringName]([&"wolf_fang", &"amber_bark", &"mossback_hide"])
+liked = Array[StringName]([&"leather", &"boar_tusk", &"arrows", &"ale", &"wolf_pelt"])
+disliked = Array[StringName]([&"book_red", &"pewter_plate", &"cheese_tart"])
+hated = Array[StringName]([&"live_lamb", &"live_hen"])
+stories = PackedStringArray("I counted thy steps the day thou cam\'st. Thou favour\'st the left.", "My mother taught me. She could stand so still that a wren nested by her.", "I tracked a beast nine days once. On the tenth I understood that it was tracking me.", "It let me go. I\'ve never told that. They\'d think me mad, or lucky, and I\'m neither.")
+lines = {
+"close": PackedStringArray("Walk ahead of me in the wood. There are not three people I let do that.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"wolf_fang",
+"n": 4,
+"reward": &"leather",
+"reward_n": 4,
+"thanks": "Clean pulled. The road is quieter already.",
+"words": "The pack by the north road grows bold. Bring me four fangs and I'll know thou hast thinned it."
+}, {
+"at": 60,
+"item": &"living_bark",
+"n": 5,
+"points": 4,
+"reward": &"padded_gambeson",
+"reward_n": 1,
+"thanks": "...It is still warm. Something wakes them. Keep thy sword near.",
+"words": "The rootlings walk where they never walked. Five strips of living bark. I want to see what drives them."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "secret"
+}, {
+"at": 60,
+"kind": "present"
+}, {
+"at": 80,
+"kind": "aid"
+}, {
+"at": 80,
+"item": &"heartwood",
+"kind": "rare",
+"n": 4
+}])

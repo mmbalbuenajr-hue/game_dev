@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_ksinw"]
+
+[resource]
+script = ExtResource("1_ksinw")
+npc_id = &"hob"
+pace = 1.2
+traits = Array[StringName]([&"cheerful", &"brave", &"generous"])
+interests = Array[StringName]([&"cheerful", &"gruff", &"gossip"])
+hobby = "singing down the shaft to hear it answer"
+fear = "the day it answers first"
+food = &"roast_boar"
+loved = Array[StringName]([&"iron_ore", &"horn_lantern", &"dusk_shard"])
+liked = Array[StringName]([&"ale", &"wooden_bowl", &"torch", &"tallow_candle", &"pickaxe"])
+disliked = Array[StringName]([&"herb_salad", &"scrolls", &"book_green"])
+hated = Array[StringName]([&"wisp_essence", &"nightbell"])
+stories = PackedStringArray("I was born in a cellar. Mother said I dug my way out.", "I\'ve been buried twice. The second time I took lunch.", "There were six of us at Blackmoor pit when the roof came down. I\'m the one who\'d gone up for a drink.", "So I sing loud enough for six. Somebody has to.")
+lines = {
+"close": PackedStringArray("If ever a roof falls on thee, listen for me. I\'ll be the one digging.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"tallow_candle",
+"n": 4,
+"reward": &"iron_ore",
+"reward_n": 6,
+"thanks": "Let there be light! ...That one's taken, is it?",
+"words": "It is dark as sin down there. Four candles, friend?"
+}, {
+"at": 60,
+"item": &"dusk_shard",
+"n": 2,
+"points": 4,
+"reward": &"iron_ore",
+"reward_n": 15,
+"thanks": "Only stones. ...Warm stones. I'll sleep now.",
+"words": "I dug up a splinter of something that glowed. I threw it back. Now I dream of it. Bring me two, so I know they're only stones."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "aid"
+}, {
+"at": 60,
+"kind": "secret"
+}, {
+"at": 80,
+"item": &"iron_ore",
+"kind": "rare",
+"n": 25
+}])

@@ -23,6 +23,8 @@ const EMOTES := {
 	"sweat": ["...B.....", "...B.....", "..BBB....", ".BBBBB...", ".BWBBB...", ".BBBBB...", "..BBB...."],
 	"note": ["...KKKKK.", "...K...K.", "...K...K.", "...K...K.", ".KKK.KKK.", "KKKKKKKK.", ".KK..KK.."],
 	"mug": ["..WWWWW..", ".WWWWWWW.", ".OYYYYOOO", ".OYOYYO.O", ".OYOYYO.O", ".OYYYYOOO", ".OOOOOO.."],
+	"heart": [".RR...RR.", "RWRR.RRRR", "RRRRRRRRR", "RRRRRRRRR", ".RRRRRRR.", "..RRRRR..", "...RRR...", "....R...."],
+	"broken": [".KK...KK.", "KKKK..KKK", "KKKK.KKKK", "KKKKK.KKK", ".KKK.KKK.", "..KKK.K..", "...K.K...", "....K...."],
 	"coin": ["..OOOOO..", ".OYYYYYO.", "OYYOOYYYO", "OYYOYYYYO", "OYYOOYYYO", ".OYYYYYO.", "..OOOOO.."],
 }
 const COLORS := {"Y": Color("f2c14a"), "K": Color("2a1a12"), "R": Color("c23a28"), "B": Color("4a7fa8"), "W": Color("fffaf0"), "O": Color("a8641e")}

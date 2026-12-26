@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_ch88n"]
+
+[resource]
+script = ExtResource("1_ch88n")
+npc_id = &"osric"
+traits = Array[StringName]([&"hardworking", &"stubborn", &"generous"])
+interests = Array[StringName]([&"hardworking", &"patient", &"cheerful"])
+hobby = "talking to his turnips"
+fear = "a hailstorm in June"
+food = &"mushroom_pie"
+loved = Array[StringName]([&"leek_seeds", &"sunwort", &"live_calf"])
+liked = Array[StringName]([&"turnip_seeds", &"barley_seeds", &"clay_jug", &"ale", &"hoe"])
+disliked = Array[StringName]([&"slime_gel", &"fish_soup", &"mud_carp"])
+hated = Array[StringName]([&"toxic_silk", &"gloomcap"])
+stories = PackedStringArray("My father ploughed this ground with a cow. The cow had opinions.", "We came here eleven winters ago, seven carts of us. Three carts arrived.", "There was a wife, once. Maud. She planted the birch by the wall. I water it still.", "If the field fails, they starve, and they thank me every day as if I were the rain. That is a heavy thing, friend.")
+lines = {
+"close": PackedStringArray("The first cabbage of the year is thine. It always will be.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"earthworm",
+"n": 6,
+"reward": &"carrot_soup",
+"reward_n": 2,
+"thanks": "Look at them go! They like it here.",
+"words": "My soil is tired. Bring me six worms, fat ones, and I'll owe thee a harvest."
+}, {
+"at": 60,
+"item": &"sunwort",
+"n": 3,
+"points": 4,
+"reward": &"mushroom_pie",
+"reward_n": 2,
+"thanks": "...It smells like that summer. I thank thee.",
+"words": "Maud used to hang sunwort over the door. I'd like to do it again. Three sprigs?"
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "discount",
+"share": 0.15
+}, {
+"at": 80,
+"item": &"live_lamb",
+"kind": "rare",
+"n": 1
+}])

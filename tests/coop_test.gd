@@ -155,6 +155,8 @@ func _host() -> void:
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.rest.kind == RestPose.Kind.SIT, 8.0), "she is seen sitting on a chair")
 	Settlement.at_work = true
 	var shop: Settlement.Person = (get_first_node_in_group(&"settlement") as Settlement).folk[&"jocelin"]
+	var rel := Relations.of(self)
+	_check(await _until(func() -> bool: return rel.books.keys().any(func(k: String) -> bool: return k != Relations.ME and rel.score(&"hob", k) > 5.0), 25.0) and rel.score(&"hob") < 5.0, "the host keeps her friendships apart from his (%s)" % str(rel.books.keys().map(func(k: String) -> String: return "%s %.1f" % [k, rel.score(&"hob", k)])))
 	_check(await _until(func() -> bool: return not shop.wares.has(&"great_tome"), 25.0), "the tome she bought is gone from the merchant's stall here (gold %d)" % shop.gold)
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_riding(), 40.0), "she is seen on her horse")
@@ -336,6 +338,10 @@ func _guest() -> void:
 	p.inventory.add(Settlement.item(&"coin"), 200)
 	var purse := shop.gold
 	_check(town.men().size() == 11 and town.sell_to(p, shop, &"great_tome", 1) == 1 and shop.gold == purse + Settlement.price(&"great_tome"), "she buys a tome from the merchant")
+	var rel := town.relations
+	rel.gift(&"hob", &"iron_ore")
+	rel.happen(&"hob", &"protect")
+	_check(await _until(func() -> bool: return rel.score(&"hob") > 5.0, 12.0), "what she did for the miner stands in her own book")
 	p.rest.get_up()
 	p.global_position = Vector2(58 * 32 + 16, 25 * 32 + 18)
 	p.enter_boards(Fort.HEIGHT)
