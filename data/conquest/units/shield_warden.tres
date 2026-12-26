@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/dare.tres" id="1_kfxp1"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_bmgnk"]
+
+[resource]
+script = ExtResource("2_bmgnk")
+id = &"shield_warden"
+display_name = "Shield Warden"
+words = "A wall with legs. He stands in front."
+role = 0
+cost = 3
+damage = 7.5
+damage_kind = &"blunt"
+attack_speed = 0.7
+crit_chance = 0.03
+health = 142.0
+armor = 5.0
+magic_resist = 2.0
+status_resist = 0.2
+move_speed = 1.3
+ability = ExtResource("1_kfxp1")
+energy_start = 45.0
+energy_per_attack = 8.0

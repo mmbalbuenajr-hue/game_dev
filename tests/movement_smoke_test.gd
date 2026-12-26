@@ -1373,6 +1373,7 @@ func _run() -> void:
 	await _river_checks()
 	await _fort_checks()
 	await _home_checks()
+	await _conquest_checks()
 	await _zoom_checks()
 	await _animal_checks()
 	await _mount_checks()
@@ -5431,6 +5432,66 @@ func _wilds_checks() -> void:
 	player.snap_camera()
 	wilds.settle()
 	await _frames(4)
+
+
+## The test board of Crown & Conquest, played with the mouse (the rules themselves: tests/conquest_test.gd).
+func _conquest_checks() -> void:
+	print("crown & conquest")
+	var p := get_first_node_in_group(&"player") as Player
+	var s := ConquestScreen.of(self)
+	var view := s._board
+	var key := InputEventAction.new()
+	key.action = &"debug_conquest"
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _frames(3)
+	_check(s.visible and p.talking and s.step == ConquestScreen.Step.SETUP, "F9 opens the test board")
+	var tile := func(cell: Vector2i) -> Vector2: return s._off() + ConquestScreen.BOARD_AT + view.foot(ConquestDeployment.on_board(cell, s.side, s.game.rules))
+	var in_box := func(id: StringName) -> Vector2: return s._off() + s._shelf(ConquestBook.units().find(ConquestBook.unit(id))).get_center()
+	var right := true
+	for y in 8:
+		for x in 8:
+			right = right and view.square_at(view.foot(Vector2i(x, y))) == Vector2i(x, y)
+	_check(right, "each hexagon is found under the mouse")
+	await _mouse_drag(in_box.call(&"ogre"), tile.call(Vector2i(3, 0)))
+	_check(s.box().army().units.size() == 1 and s.box().army().at(Vector2i(3, 0)) == 0, "a figurine is dragged onto a tile")
+	await _mouse_drag(tile.call(Vector2i(3, 0)), tile.call(Vector2i(5, 1)))
+	_check(s.box().army().units.size() == 1 and s.box().army().at(Vector2i(5, 1)) == 0, "and to another")
+	await _mouse_drag(in_box.call(&"monk"), tile.call(Vector2i(5, 1)))
+	_check(s.box().army().units.size() == 1 or s.box().army().units[0]["cell"] != s.box().army().units[1]["cell"], "never two on one tile")
+	s.press("clear")
+	await _mouse_drag(in_box.call(&"ogre"), tile.call(Vector2i(3, -2)))
+	_check(s.box().army().units.is_empty(), "not outside his rows")
+	s.ready_up()
+	_check(s.step == ConquestScreen.Step.SETUP and s._note != "", "an empty army can't be ready")
+	s.press("against")
+	s.place(&"ogre", Vector2i(3, 0))
+	s.take_off(Vector2i(3, 0))
+	s.place(&"werewolf", Vector2i(3, 0))
+	s.ready_up()
+	_check(s.step == ConquestScreen.Step.SETUP and s.side == 1 and view.actors.is_empty(), "both by hand: now the other side, and the first army is out of sight")
+	s.place(&"bone_soldier", Vector2i(3, 0))
+	s.ready_up()
+	_check(s.step == ConquestScreen.Step.REVEAL and s.side == 0 and view.actors.size() == 2, "both ready: both are seen")
+	s._t = 3.2
+	await _frames(3)
+	_check(s.step == ConquestScreen.Step.FIGHT and view.awake == 1.0, "they wake up and fight")
+	s.skip()
+	_check(s.step == ConquestScreen.Step.DONE and s.game.result.winner == 0 and s.box().spare() == s.box().owned, "a werewolf beats a bone soldier, and all figurines are back in their box")
+	s.again()
+	_check(s.step == ConquestScreen.Step.SETUP and s.game.phase == ConquestMatch.Phase.DEPLOY and not s.box().army().units.is_empty(), "again, with the same army")
+	s.press("against")
+	_check(s.against == ConquestScreen.Against.WATCH, "or only watch")
+	s.ready_up()
+	s._t = 3.2
+	await _frames(3)
+	s.give_up()
+	_check(s.step == ConquestScreen.Step.FIGHT, "giving up asks first")
+	s.give_up()
+	_check(s.step == ConquestScreen.Step.DONE and s.game.result.winner == 1 and s.game.result.gave_up == 0, "who gives up has lost")
+	s.close()
+	await _frames(2)
+	_check(not s.visible and not p.talking and s.step == ConquestScreen.Step.OFF, "and he is back in the world")
 
 
 func _zoom_checks() -> void:

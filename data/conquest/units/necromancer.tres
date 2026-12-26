@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/call_bones.tres" id="1_dt88b"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_xr5ca"]
+
+[resource]
+script = ExtResource("2_xr5ca")
+id = &"necromancer"
+display_name = "Necromancer"
+words = "He is never alone for long."
+role = 9
+faction = &"grave"
+cost = 4
+damage = 10.0
+damage_kind = &"dark"
+attack_speed = 0.7
+attack_range = 3
+health = 90.0
+magic_resist = 3.0
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_dt88b")
+energy_start = 50.0

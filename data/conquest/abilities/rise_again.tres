@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_nj1gm"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_h8jnf"]
+
+[resource]
+script = ExtResource("2_h8jnf")
+id = &"rise_again"
+display_name = "Up Again"
+words = "Falls, and gets up again. Once."
+aim = 10
+power = 0.5

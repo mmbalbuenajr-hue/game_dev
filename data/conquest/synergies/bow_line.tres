@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_isep6"]
+
+[resource]
+script = ExtResource("1_isep6")
+id = &"bow_line"
+display_name = "Bow Line"
+words = "3 or more archers, side by side."
+kind = 2
+key = &"bow_line"
+steps = PackedInt32Array(3, 4)
+bonuses = Array[Dictionary]([{
+"damage": 10
+}, {
+"damage": 16
+}])

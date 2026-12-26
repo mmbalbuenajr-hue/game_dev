@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/sweep.tres" id="1_cu2kp"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_w0crw"]
+
+[resource]
+script = ExtResource("2_w0crw")
+id = &"man_at_arms"
+display_name = "Man-at-Arms"
+words = "A trained soldier with a good sword."
+cost = 2
+damage = 9.5
+crit_chance = 0.08
+health = 90.0
+armor = 2.0
+ability = ExtResource("1_cu2kp")
+energy_max = 50.0
+energy_start = 10.0

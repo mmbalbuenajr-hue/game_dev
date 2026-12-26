@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_cv8k8"]
+
+[resource]
+script = ExtResource("1_cv8k8")
+id = &"archer"
+display_name = "Many Bows"
+words = "More archers, more lucky shots."
+kind = 1
+key = &"archer"
+steps = PackedInt32Array(3, 5)
+bonuses = Array[Dictionary]([{
+"crit": 10
+}, {
+"crit": 20
+}])

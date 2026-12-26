@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_jehtn"]
+
+[resource]
+script = ExtResource("1_jehtn")
+id = &"wedge"
+display_name = "Wedge"
+words = "A rider with a friend behind him on each side."
+kind = 2
+key = &"wedge"
+steps = PackedInt32Array(3)
+bonuses = Array[Dictionary]([{
+"damage": 15,
+"move": 15
+}])

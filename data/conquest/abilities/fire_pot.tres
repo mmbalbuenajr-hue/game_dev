@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_xbr76"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_pq3ju"]
+
+[sub_resource type="Resource" id="Resource_0gclc"]
+script = ExtResource("1_xbr76")
+power = 1.3
+
+[sub_resource type="Resource" id="Resource_rsld3"]
+script = ExtResource("1_xbr76")
+kind = 3
+power = 0.45
+status = &"burn"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_pq3ju")
+id = &"fire_pot"
+display_name = "Fire Pot"
+words = "Breaks on a tile. All enemies there burn."
+aim = 1
+effects = Array[ExtResource("1_xbr76")]([SubResource("Resource_0gclc"), SubResource("Resource_rsld3")])
+reach = 4

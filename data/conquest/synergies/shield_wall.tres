@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_k71gq"]
+
+[resource]
+script = ExtResource("1_k71gq")
+id = &"shield_wall"
+display_name = "Shield Wall"
+words = "3 or more fighters on foot, side by side."
+kind = 2
+key = &"shield_wall"
+steps = PackedInt32Array(3, 5)
+bonuses = Array[Dictionary]([{
+"armor": 1.5
+}, {
+"armor": 2.5
+}])

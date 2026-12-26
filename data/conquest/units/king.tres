@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/royal_order.tres" id="1_sswtf"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_jah3y"]
+
+[resource]
+script = ExtResource("2_jah3y")
+id = &"king"
+display_name = "Old King"
+words = "He leads from behind his men. They fight better when he watches."
+role = 10
+cost = 4
+one_only = true
+damage = 16.0
+attack_speed = 0.8
+crit_chance = 0.1
+health = 175.0
+armor = 4.0
+magic_resist = 3.0
+status_resist = 0.3
+move_speed = 1.3
+ability = ExtResource("1_sswtf")
+energy_start = 40.0
+energy_per_attack = 8.0

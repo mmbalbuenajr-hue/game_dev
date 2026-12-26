@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/rise_again.tres" id="1_avkl0"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_3t0v0"]
+
+[resource]
+script = ExtResource("2_3t0v0")
+id = &"bone_soldier"
+display_name = "Bone Soldier"
+words = "He has died before. He did not like it."
+faction = &"grave"
+damage = 6.5
+attack_speed = 0.85
+health = 38.0
+armor = 1.0
+move_speed = 1.5
+ability = ExtResource("1_avkl0")
+energy_max = 0.0
+energy_per_attack = 0.0

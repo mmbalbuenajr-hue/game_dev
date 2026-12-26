@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/mend.tres" id="1_3ob8g"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_a46i5"]
+
+[resource]
+script = ExtResource("2_a46i5")
+id = &"monk"
+display_name = "Healing Monk"
+words = "Clean cloth, warm hands, a long prayer."
+role = 7
+faction = &"cloister"
+cost = 3
+damage = 5.5
+damage_kind = &"holy"
+attack_speed = 0.7
+attack_range = 3
+crit_chance = 0.03
+health = 62.0
+magic_resist = 3.0
+status_resist = 0.1
+move_speed = 1.5
+ability = ExtResource("1_3ob8g")
+energy_max = 30.0
+energy_start = 15.0

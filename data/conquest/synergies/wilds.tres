@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_ajtnr"]
+
+[resource]
+script = ExtResource("1_ajtnr")
+id = &"wilds"
+display_name = "Wilds"
+words = "Hungry things hit harder and run faster."
+key = &"wilds"
+steps = PackedInt32Array(2, 3)
+bonuses = Array[Dictionary]([{
+"damage": 10,
+"move": 10
+}, {
+"damage": 20,
+"move": 15
+}])

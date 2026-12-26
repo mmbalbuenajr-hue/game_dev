@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_o1abc"]
+
+[resource]
+script = ExtResource("1_o1abc")
+id = &"grave"
+display_name = "Grave"
+words = "The dead heal by themselves and fear nothing."
+key = &"grave"
+steps = PackedInt32Array(2, 3)
+bonuses = Array[Dictionary]([{
+"regen": 1.0,
+"steady": 20
+}, {
+"damage": 10,
+"regen": 2.0,
+"steady": 40
+}])

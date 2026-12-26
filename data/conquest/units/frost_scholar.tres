@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/deep_frost.tres" id="1_e74lo"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_4ukqh"]
+
+[resource]
+script = ExtResource("2_4ukqh")
+id = &"frost_scholar"
+display_name = "Frost Scholar"
+words = "He read one book too many about winter."
+role = 8
+faction = &"cloister"
+cost = 3
+damage = 9.0
+damage_kind = &"frost"
+attack_speed = 0.7
+attack_range = 4
+health = 66.0
+magic_resist = 4.0
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_e74lo")
+energy_max = 55.0
+energy_start = 25.0

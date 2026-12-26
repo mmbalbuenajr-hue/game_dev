@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_cuhnu"]
+
+[resource]
+script = ExtResource("1_cuhnu")
+id = &"tank"
+display_name = "Strong Wall"
+words = "Tanks protect the whole army a little."
+kind = 1
+key = &"tank"
+steps = PackedInt32Array(2)
+bonuses = Array[Dictionary]([{
+"armor": 1.0
+}])
+for_all = true

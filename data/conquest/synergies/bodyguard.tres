@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_qt2tx"]
+
+[resource]
+script = ExtResource("1_qt2tx")
+id = &"bodyguard"
+display_name = "Bodyguard"
+words = "A leader with 3 or more friends around him."
+kind = 2
+key = &"bodyguard"
+steps = PackedInt32Array(4, 6)
+bonuses = Array[Dictionary]([{
+"health": 10
+}, {
+"armor": 1.0,
+"health": 15
+}])

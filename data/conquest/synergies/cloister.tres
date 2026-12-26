@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_5vmgj"]
+
+[resource]
+script = ExtResource("1_5vmgj")
+id = &"cloister"
+display_name = "Cloister"
+words = "A prayer covers them. Their abilities come sooner."
+key = &"cloister"
+steps = PackedInt32Array(2, 4)
+bonuses = Array[Dictionary]([{
+"energy": 10,
+"shield": 12
+}, {
+"energy": 20,
+"magic": 2.0,
+"shield": 22
+}])

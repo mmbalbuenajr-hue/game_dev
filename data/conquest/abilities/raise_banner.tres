@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_wwej3"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ugvlo"]
+
+[sub_resource type="Resource" id="Resource_k6slp"]
+script = ExtResource("1_wwej3")
+kind = 3
+power = 0.28
+status = &"haste"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_5qgkv"]
+script = ExtResource("1_wwej3")
+kind = 2
+power = 0.08
+
+[resource]
+script = ExtResource("2_ugvlo")
+id = &"raise_banner"
+display_name = "Raise the Banner"
+words = "Friends near hit faster and get a small shield."
+aim = 4
+effects = Array[ExtResource("1_wwej3")]([SubResource("Resource_k6slp"), SubResource("Resource_5qgkv")])
+radius = 2

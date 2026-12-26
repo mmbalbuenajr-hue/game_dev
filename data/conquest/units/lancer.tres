@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/lance_charge.tres" id="1_2pu7g"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_eospq"]
+
+[resource]
+script = ExtResource("2_eospq")
+id = &"lancer"
+display_name = "Lancer"
+words = "A knight on a war horse. He likes a long run."
+role = 4
+cost = 4
+damage = 16.5
+damage_kind = &"pierce"
+attack_speed = 0.85
+crit_chance = 0.08
+health = 166.0
+armor = 3.0
+magic_resist = 1.0
+status_resist = 0.1
+move_speed = 2.3
+ability = ExtResource("1_2pu7g")
+energy_start = 60.0
+energy_per_attack = 8.0

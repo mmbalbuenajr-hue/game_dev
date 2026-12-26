@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/grave_arrows.tres" id="1_6a4ck"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_j3w7r"]
+
+[resource]
+script = ExtResource("2_j3w7r")
+id = &"bone_archer"
+display_name = "Bone Archer"
+words = "No eyes, and still he hits."
+role = 2
+faction = &"grave"
+cost = 2
+damage = 7.5
+damage_kind = &"pierce"
+attack_speed = 0.85
+attack_range = 5
+health = 46.0
+magic_resist = 1.0
+move_speed = 1.4
+ability = ExtResource("1_6a4ck")
+energy_max = 0.0
+energy_per_attack = 0.0

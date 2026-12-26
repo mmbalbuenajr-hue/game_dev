@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/fire_pot.tres" id="1_ypbv7"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_xf6wp"]
+
+[resource]
+script = ExtResource("2_xf6wp")
+id = &"fire_brewer"
+display_name = "Fire Brewer"
+words = "Oil, tar and a clay pot. Stand back."
+role = 2
+faction = &"cloister"
+cost = 3
+damage = 9.5
+damage_kind = &"fire"
+attack_speed = 0.7
+attack_range = 4
+health = 56.0
+magic_resist = 2.0
+move_speed = 1.4
+ability = ExtResource("1_ypbv7")
+energy_max = 55.0
+energy_start = 20.0

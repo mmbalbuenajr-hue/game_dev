@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_8fq6h"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_i20ys"]
+
+[sub_resource type="Resource" id="Resource_jyy8l"]
+script = ExtResource("1_8fq6h")
+kind = 3
+power = 0.0
+status = &"taunt"
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_c8ghl"]
+script = ExtResource("1_8fq6h")
+kind = 2
+power = 0.18
+
+[resource]
+script = ExtResource("2_i20ys")
+id = &"dare"
+display_name = "Come On!"
+words = "All enemies near must fight him. A shield covers him."
+aim = 2
+effects = Array[ExtResource("1_8fq6h")]([SubResource("Resource_jyy8l")])
+self_effects = Array[ExtResource("1_8fq6h")]([SubResource("Resource_c8ghl")])
+radius = 2

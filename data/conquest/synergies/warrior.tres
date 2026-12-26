@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_kn3f4"]
+
+[resource]
+script = ExtResource("1_kn3f4")
+id = &"warrior"
+display_name = "Brothers in Arms"
+words = "Many warriors, more health."
+kind = 1
+key = &"warrior"
+steps = PackedInt32Array(3, 5)
+bonuses = Array[Dictionary]([{
+"health": 10
+}, {
+"health": 20
+}])

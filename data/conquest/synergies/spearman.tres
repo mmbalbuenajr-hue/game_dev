@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_n4670"]
+
+[resource]
+script = ExtResource("1_n4670")
+id = &"spearman"
+display_name = "Pike Block"
+words = "Pikes together hit harder."
+kind = 1
+key = &"spearman"
+steps = PackedInt32Array(2, 3)
+bonuses = Array[Dictionary]([{
+"armor": 1.0,
+"damage": 12
+}, {
+"armor": 2.0,
+"damage": 20
+}])

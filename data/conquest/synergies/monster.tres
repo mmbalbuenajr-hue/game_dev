@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_r6l4w"]
+
+[resource]
+script = ExtResource("1_r6l4w")
+id = &"monster"
+display_name = "The Pack"
+words = "Monsters together lose their fear."
+kind = 1
+key = &"monster"
+steps = PackedInt32Array(2, 3)
+bonuses = Array[Dictionary]([{
+"speed": 10
+}, {
+"speed": 20
+}])

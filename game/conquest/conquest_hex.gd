@@ -1,0 +1,45 @@
+class_name ConquestHex
+extends RefCounted
+## The hexagons of the board. A tile is Vector2i(column, row), pointed at the top; odd rows stand half a tile to the right
+## ("odd-r"). Distances are worked out in cube coordinates. No occupancy here: that is ConquestNav's.
+
+## The six ways as (q, r) steps, for the side at the bottom: forward first.
+const WAYS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1)]
+
+
+static func to_axial(c: Vector2i) -> Vector2i:
+	return Vector2i(c.x - (c.y - (c.y & 1)) / 2, c.y)
+
+
+static func to_tile(a: Vector2i) -> Vector2i:
+	return Vector2i(a.x + (a.y - (a.y & 1)) / 2, a.y)
+
+
+## Tiles from one to the other.
+static func gap(a: Vector2i, b: Vector2i) -> int:
+	var d := to_axial(a) - to_axial(b)
+	return (absi(d.x) + absi(d.y) + absi(d.x + d.y)) / 2
+
+
+## How far apart their middles are, squared, in whole numbers (neighbours: 4). Finer than `gap`.
+static func apart(a: Vector2i, b: Vector2i) -> int:
+	var x := (a.x - b.x) * 2 + (a.y & 1) - (b.y & 1)
+	var y := a.y - b.y
+	return x * x + 3 * y * y
+
+
+static func beside(c: Vector2i, way: Vector2i) -> Vector2i:
+	return to_tile(to_axial(c) + way)
+
+
+static func round_(c: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for w in WAYS:
+		out.append(beside(c, w))
+	return out
+
+
+## The same tile as the other side sees it. With an even number of rows the board is turned half round, with an odd number it is
+## mirrored: either way every tile has its twin and neighbours stay neighbours.
+static func opposite(c: Vector2i, board: Vector2i) -> Vector2i:
+	return Vector2i(board.x - 1 - c.x if board.y % 2 == 0 else c.x, board.y - 1 - c.y)

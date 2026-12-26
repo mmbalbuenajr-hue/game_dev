@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/torn_flesh.tres" id="1_t8et4"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_d0y1o"]
+
+[resource]
+script = ExtResource("2_d0y1o")
+id = &"werewolf"
+display_name = "Werewolf"
+words = "By day he is a baker. This is not the day."
+role = 11
+faction = &"wilds"
+cost = 4
+damage = 13.0
+attack_speed = 1.15
+crit_chance = 0.12
+health = 160.0
+armor = 1.0
+magic_resist = 1.0
+status_resist = 0.1
+move_speed = 2.4
+ability = ExtResource("1_t8et4")
+energy_max = 0.0
+energy_per_attack = 0.0

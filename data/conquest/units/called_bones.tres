@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="1_6txf1"]
+
+[resource]
+script = ExtResource("1_6txf1")
+id = &"called_bones"
+display_name = "Woken Bones"
+words = "Somebody called. They came."
+faction = &"grave"
+called_only = true
+damage = 5.0
+attack_speed = 0.85
+crit_chance = 0.03
+health = 28.0
+energy_max = 0.0
+energy_per_attack = 0.0

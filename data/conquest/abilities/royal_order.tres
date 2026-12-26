@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_gomhp"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_h6bh8"]
+
+[sub_resource type="Resource" id="Resource_tfijx"]
+script = ExtResource("1_gomhp")
+kind = 3
+power = 0.25
+status = &"might"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_cyll7"]
+script = ExtResource("1_gomhp")
+kind = 3
+power = 3.0
+status = &"guard"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_h6bh8")
+id = &"royal_order"
+display_name = "Royal Order"
+words = "Friends near hit harder and wear better armor for a while."
+aim = 4
+effects = Array[ExtResource("1_gomhp")]([SubResource("Resource_tfijx"), SubResource("Resource_cyll7")])
+radius = 2

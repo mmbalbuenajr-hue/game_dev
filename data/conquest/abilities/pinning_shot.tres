@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_tdckf"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_66tet"]
+
+[sub_resource type="Resource" id="Resource_ob1bg"]
+script = ExtResource("1_tdckf")
+power = 2.2
+
+[sub_resource type="Resource" id="Resource_ft7h2"]
+script = ExtResource("1_tdckf")
+kind = 3
+power = 0.0
+status = &"root"
+
+[resource]
+script = ExtResource("2_66tet")
+id = &"pinning_shot"
+display_name = "Pinning Shot"
+words = "A strong arrow. The enemy can not walk for a while."
+effects = Array[ExtResource("1_tdckf")]([SubResource("Resource_ob1bg"), SubResource("Resource_ft7h2")])
+reach = 5

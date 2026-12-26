@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_tjulh"]
+
+[resource]
+script = ExtResource("1_tjulh")
+id = &"cavalry"
+display_name = "Thunder"
+words = "Riders together are faster and stronger."
+kind = 1
+key = &"cavalry"
+steps = PackedInt32Array(2, 3)
+bonuses = Array[Dictionary]([{
+"damage": 10,
+"health": 10
+}, {
+"damage": 20,
+"health": 15
+}])

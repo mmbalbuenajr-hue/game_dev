@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_fn136"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_x05ob"]
+
+[sub_resource type="Resource" id="Resource_iy1db"]
+script = ExtResource("1_fn136")
+kind = 3
+power = 0.18
+status = &"poison"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_x05ob")
+id = &"grave_arrows"
+display_name = "Grave Arrows"
+words = "Old, dirty arrows. Every hit is poison."
+aim = 8
+effects = Array[ExtResource("1_fn136")]([SubResource("Resource_iy1db")])

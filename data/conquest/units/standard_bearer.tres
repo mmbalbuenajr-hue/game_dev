@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/raise_banner.tres" id="1_lebxv"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_lf0t6"]
+
+[resource]
+script = ExtResource("2_lf0t6")
+id = &"standard_bearer"
+display_name = "Banner Bearer"
+words = "Where the banner stands, nobody runs away."
+role = 6
+faction = &"cloister"
+cost = 2
+damage = 5.0
+damage_kind = &"blunt"
+attack_speed = 0.8
+attack_range = 2
+health = 66.0
+armor = 1.0
+magic_resist = 2.0
+status_resist = 0.1
+move_speed = 1.5
+ability = ExtResource("1_lebxv")
+energy_max = 50.0
+energy_start = 30.0
+energy_per_attack = 8.0

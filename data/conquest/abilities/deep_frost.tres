@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_p4l7j"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_3t51r"]
+
+[sub_resource type="Resource" id="Resource_5o6c6"]
+script = ExtResource("1_p4l7j")
+power = 1.1
+
+[sub_resource type="Resource" id="Resource_cm7ws"]
+script = ExtResource("1_p4l7j")
+kind = 3
+power = 0.0
+status = &"freeze"
+seconds = 1.4
+
+[resource]
+script = ExtResource("2_3t51r")
+id = &"deep_frost"
+display_name = "Deep Frost"
+words = "Ice holds an enemy and those beside it."
+aim = 1
+effects = Array[ExtResource("1_p4l7j")]([SubResource("Resource_5o6c6"), SubResource("Resource_cm7ws")])
+reach = 4

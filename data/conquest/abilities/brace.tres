@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_2a7m7"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_v5mqo"]
+
+[sub_resource type="Resource" id="Resource_w4wd7"]
+script = ExtResource("1_2a7m7")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 1.8
+
+[resource]
+script = ExtResource("2_v5mqo")
+id = &"brace"
+display_name = "Brace"
+words = "Stops riders who charge at him, and hurts them badly."
+aim = 9
+effects = Array[ExtResource("1_2a7m7")]([SubResource("Resource_w4wd7")])
+power = 0.4

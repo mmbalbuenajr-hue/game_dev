@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_muqjl"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_12st5"]
+
+[sub_resource type="Resource" id="Resource_op1mb"]
+script = ExtResource("1_muqjl")
+power = 1.5
+
+[resource]
+script = ExtResource("2_12st5")
+id = &"sweep"
+display_name = "Wide Sweep"
+words = "Hits all enemies around him."
+aim = 2
+effects = Array[ExtResource("1_muqjl")]([SubResource("Resource_op1mb")])

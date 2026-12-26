@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_a1a5r"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_vu76e"]
+
+[sub_resource type="Resource" id="Resource_5123u"]
+script = ExtResource("1_a1a5r")
+power = 1.2
+
+[sub_resource type="Resource" id="Resource_mjjr7"]
+script = ExtResource("1_a1a5r")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 1.2
+
+[resource]
+script = ExtResource("2_vu76e")
+id = &"ground_slam"
+display_name = "Ground Slam"
+words = "Hits the ground. All enemies around are stunned."
+aim = 2
+effects = Array[ExtResource("1_a1a5r")]([SubResource("Resource_5123u"), SubResource("Resource_mjjr7")])
+cooldown = 5.0
