@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/kingfisher/kingfisher_frames.tres" id="1_ds6pe"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_65a02"]
+
+[resource]
+script = ExtResource("2_65a02")
+id = &"kingfisher"
+display_name = "Kingfisher"
+kind = &"kingfisher"
+frames = ExtResource("1_ds6pe")
+sprite_offset = Vector2(0, -5)
+habitat = &"water"
+chance = 0.04
+max_near = 1
+move_speed = 90.0
+flee_speed = 150.0
+wander_radius = 90.0
+idle_time = Vector2(3, 7)
+flee_radius = 62.0
+idle_sound = &"kingfisher_call"
+flee_sound = &"kingfisher_call"

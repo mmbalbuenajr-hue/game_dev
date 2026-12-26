@@ -34,6 +34,7 @@ var _stroke: float = 0.0
 var _pace: float = 0.0 ## px/s he goes, as seen (other players too)
 var _was := Vector2.INF
 var _foot: float = 1.0
+var _drift := Vector2.ZERO
 
 
 static func make(for_: Player) -> Wading:
@@ -157,6 +158,11 @@ func _process(delta: float) -> void:
 	_draw_water()
 	if state == DRY or player.boat or player.is_knocked_out():
 		return
+	var rivers := Rivers.of(get_tree())
+	if rivers and moved.length() < 24.0 and delta > 0.0: # the water parts round him, and trails behind him when he goes
+		var going := moved / delta
+		_drift = _drift.lerp(going, 1.0 - exp(-9.0 * delta))
+		rivers.things.wake(player.global_position + Vector2(0, -2 if state == WADING else -4), (rivers.flow_at(player.global_position) - _drift) * (0.45 if state == WADING else 0.8), 4.0 if state == WADING else 7.0)
 	var speed := player.velocity.length() if not player.remote else player.sprite.speed_scale * 40.0
 	if state == WADING and _pace > RUN and speed > 12.0:
 		_run(delta)
@@ -219,6 +225,10 @@ func _foam(at: Vector2, hard: float) -> void:
 
 
 func _ring() -> void:
+	var rivers := Rivers.of(get_tree())
+	if rivers:
+		rivers.things.ring(player.global_position + Vector2(0, -1), 24.0 if state == SWIMMING else 17.0, 0.9)
+		return
 	var spawner := get_tree().get_first_node_in_group(&"critter_spawner") as CritterSpawner
 	if spawner:
 		spawner.ripple(player.global_position + Vector2(0, 1))

@@ -26,6 +26,9 @@ monsters = Array[ExtResource("5_glrqq")]([ExtResource("6_kamat"), ExtResource("7
 monster_counts = PackedInt32Array(16, 18, 14, 12, 8, 12, 18)
 monster_packs = PackedInt32Array(2, 3, 1, 1, 1, 3, 2)
 critters = {
+&"duck": 0.0,
+&"heron": 0.0,
+&"kingfisher": 0.0,
 &"butterfly": 0.0,
 &"crow": 1.8,
 &"dragonfly": 0.0,

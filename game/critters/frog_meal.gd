@@ -18,7 +18,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	var k := clampf(_t / _wait, 0.0, 1.0)
 	if _t < _wait: # circling closer
-		_fly = Vector2(side * lerpf(30.0, 15.0, k) + sin(_t * 13.0) * 3.0, lerpf(-20.0, -9.0, k) + cos(_t * 17.0) * 2.5)
+		_fly = Vector2(side * lerpf(28.0, 11.0, k) + sin(_t * 13.0) * 3.0, lerpf(-18.0, -6.0, k) + cos(_t * 17.0) * 2.5)
 	elif not caught and _t > _wait + 0.07:
 		caught = true
 	if _t > _wait + 0.24:
@@ -27,7 +27,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var mouth := Vector2(side * 5.0, -5.0)
+	var mouth := Vector2(side * 3.0, -3.0)
 	var lick := _t - _wait
 	if lick > 0.0: # out in 0.07 s, back in 0.12
 		var reach := clampf(lick / 0.07, 0.0, 1.0) if lick < 0.09 else clampf(1.0 - (lick - 0.09) / 0.12, 0.0, 1.0)

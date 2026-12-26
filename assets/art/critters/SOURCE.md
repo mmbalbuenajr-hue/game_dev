@@ -33,3 +33,5 @@ source sheet and add the row to `CAPTURES`.
 - dragonfly: 13x7 side view, slate-teal body, glassy wings flickering (3 frames)
 - fish: 13x7 seen from above, head east, pale (tinted see-through in the game), tail beating (4 frames)
 - the ripple ring on pond water: `assets/art/fx/pond/ripple.png`, 6 frames of 17x11
+
+The frog in the game is now drawn by `tools/make_river_art.py` (9 px; the PixelLab one was as big as a hen), as are the duck, duckling, heron and kingfisher.

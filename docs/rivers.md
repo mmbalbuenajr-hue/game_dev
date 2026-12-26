@@ -42,6 +42,21 @@ The water's edge is drawn, not made of tiles: `Rivers.bank_at(world)` is the dis
 (128 = the waterline) for rivers, ponds and the lake: a dark lip, wet earth, pebbles, light lapping at the edge. The `RiverShore` layer draws the land side.
 Whatever must agree with what is seen (boats, reflections) asks `bank_at`, not the tile.
 
+## Alive
+- **How quick**: `RiverMap.pace(river, s, half)` 0.45-1.75: narrows race, wide stretches idle. `flow_at` and the shader (third channel of `river_map`) both use it. The
+  shader draws three sets of streaks at fixed speeds (7, 19, 40 px/s) and shows more of one or the other: **never let a pattern's speed vary from pixel to pixel,
+  it shears apart with time**.
+- **Rocks and logs** (`RiverThings`, child of Rivers): some 600 lie in the rivers in groups (a fallen trunk by the bank, stones in a row, rocks in the stream), the
+  same on every PC, one side always left open for boats. Pictures and bodies stand only near the camera. `blocked(at)` (nothing floats there: `can_float` asks it),
+  `perch(at, reach)` (a seat for frogs and birds), `round_them` (drifting leaves and twigs). Art: `assets/art/water/things/`, the forest's own rocks sunk into the
+  water by `tools/make_river_art.py`, a `_snow` picture of each for winter.
+- **Wakes and rings**: `things.wake(at, water going by, r)` every frame for whatever is in the water (swimmers, ducks, boats), `things.ring(at, size)`; `river_wake.gdshader`.
+- **Animals**: fish hold their nose to the current and pull upstream; frogs hop from stone to stone (`Critter.hop_to`); dragonflies rest on reeds; `WaterBird`: ducks
+  in families, a heron and a kingfisher now and then (`CritterData.chance`). They live round each player on his own PC, as all critters.
+- **Sizes** (beside the knight's 27 px): duck 13 long, duckling 6, heron 20 tall, kingfisher and frog 7-9, great rocks about 40 wide, trunks to his hip. Keep new things to that.
+- Banks: moss in the shader, reeds and cattails in whole beds (`Rivers.stand_at`), pebbles and weed on the bed. Sound: the river from its nearest water, and `rapids`
+  from the nearest stones, each from its own side.
+
 ## The current
 `Rivers.flow_at(world)` px/s: strong in the middle, weak by the banks and at fords. It pushes swimmers, a little waders, and boats with somebody in
 them (an empty one is tied up). The shader (`pond_water.gdshader`) gets `river_map`: for each tile corner how far down and across the river it is; from that
@@ -57,4 +72,4 @@ shovel lifts it. A boat goes under; the deck is drawn over it. Docks, watermills
 Saved (`SaveGame.PARTS`) and told (`boat_new`, `boat_gone`, `boat_left`; the state carries the boat's id). Knocked out aboard: it is back where he boarded it.
 
 ## Art and sound
-Our own: `tools/make_water_art.py` (decks, leaves, icons), `tools/make_water_sfx.py` (river loop, swim strokes). Data once: `tools/water_data_builder.gd`, `home_data_builder.gd`.
+Our own: `tools/make_water_art.py` (decks, leaves, icons), `tools/make_water_sfx.py` (river loop, rapids, swim strokes, the birds' voices), `tools/make_river_art.py` (rocks, logs, twigs, birds, the frog), `tools/river_life_builder.gd`. Data once: `tools/water_data_builder.gd`, `home_data_builder.gd`.

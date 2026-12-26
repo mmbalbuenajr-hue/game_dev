@@ -157,6 +157,12 @@ static func at(p: Vector2) -> Dictionary:
 		"t": (p - foot).dot(on.orthogonal()) * -1.0, "half": lerpf(_wide[which], _wide[which + 1], share), "flow": on, "river": _of[which]}
 
 
+## How quick the water is on that stretch (1: as usual): narrow places race, wide ones idle, and it changes along the way.
+static func pace(river: int, s: float, half: float) -> float:
+	var usual := float(RIVERS[river]["half"])
+	return clampf(clampf(pow(usual / maxf(half, 1.0), 1.4), 0.55, 1.6) * (1.0 + 0.55 * _bank.get_noise_2d(s * 0.28, river * 300.0 + 90.0)), 0.45, 1.75)
+
+
 ## Tiles to the waterline, negative in the water, INF far from any river.
 static func bank(p: Vector2) -> float:
 	var near: Variant = _near.get(Vector2i((p / SQUARE).floor()))

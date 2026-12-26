@@ -3289,8 +3289,8 @@ func _critter_checks() -> void:
 	var ids: Array[StringName] = []
 	for d in spawner.species:
 		ids.append(d.id)
-	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly", &"fish", &"pond_firefly"],
-		"squirrels, crows, rabbits, earthworms, butterflies, fireflies, frogs, dragonflies and fish (%s)" % str(ids))
+	_check(ids == [&"squirrel", &"crow", &"rabbit", &"earthworm", &"butterfly", &"firefly", &"frog", &"dragonfly", &"fish", &"pond_firefly", &"duck", &"heron", &"kingfisher"],
+		"squirrels, crows, rabbits, earthworms, butterflies, fireflies, frogs, dragonflies, fish and water birds (%s)" % str(ids))
 	var spot := Vector2(86 * 16, 96 * 16) # the forest west of the town
 	player.global_position = spot
 	player.reset_physics_interpolation()
@@ -3505,6 +3505,7 @@ func _river_checks() -> void:
 	soaking.amount = 0.0
 	for i in 20:
 		await physics_frame
+	await _river_life(rivers, waters)
 	# the town's bridge, and one of his own
 	Bridge.raise_first(home) # (the starter pieces are off up to here)
 	for i in 3:
@@ -4944,6 +4945,118 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	(get_first_node_in_group(&"townsman_panel") as TownsmanPanel).close()
 	await _talk_checks(town)
 	(get_first_node_in_group(&"fort") as Fort).clear()
+
+
+## What lies and lives in the river (docs/rivers.md, "Alive").
+func _river_life(rivers: Rivers, waters: FishingWaters) -> void:
+	var things := rivers.things
+	var logs := things.things.filter(func(t: Dictionary) -> bool: return t["log"])
+	_check(things.things.size() > 250 and logs.size() > 15, "rocks and sunken logs lie in the rivers (%d, %d logs)" % [things.things.size(), logs.size()])
+	var dry := things.things.filter(func(t: Dictionary) -> bool: return rivers.bank_at(RiverThings.foot(t).position) > 0.3)
+	_check(dry.size() < 4, "in the water, not on land (%d)" % dry.size())
+	var again := RiverThings.new()
+	again.rivers = rivers
+	again.lay(null)
+	_check(again.things.size() == things.things.size() and again.things[-1]["at"] == things.things[-1]["at"], "the same ones on every PC")
+	again.free()
+	var quick := INF
+	var slow := 0.0
+	for f: Dictionary in RiverMap.fords:
+		for o: float in [20.0, 35.0]:
+			var p := RiverMap.pace(f["river"], float(f["s"]) + o, 5.0)
+			quick = minf(quick, p)
+			slow = maxf(slow, p)
+	_check(slow > quick * 1.25, "it runs quicker here than there (%.2f .. %.2f)" % [quick, slow])
+	var rock: Dictionary = things.things.filter(func(t: Dictionary) -> bool: return String(t["name"]).begins_with("rock") and rivers.flow_at(RiverThings.foot(t).position).length() > 4.0)[0]
+	var foot := RiverThings.foot(rock)
+	_check(things.blocked(foot.position) and not waters.can_float(foot.position), "no boat goes over a rock")
+	var was := player.global_position
+	player.global_position = foot.position + Vector2(0, 70)
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	Wilds.of(self).settle()
+	await create_timer(0.5).timeout
+	await physics_frame
+	_check(things.shown_count() > 0 and _solid(foot.position), "it stands there, and is solid (%d in sight)" % things.shown_count())
+	var flow := rivers.flow_at(foot.position)
+	var up := foot.position - flow.normalized() * (foot.size.x + 3.0)
+	_check(things.round_them(up, flow).dot(flow.normalized()) < flow.length() * 0.6, "leaves go round it")
+	things.ring(foot.position)
+	_check(things.ring_count() > 0, "rings on the water")
+	# the animals
+	var spawner := get_first_node_in_group(&"critter_spawner") as CritterSpawner
+	var of := func(id: String) -> CritterData: return (load("res://data/critters/%s.tres" % id) as CritterData)
+	var tall := func(id: String) -> int:
+		var d: CritterData = of.call(id)
+		return d.frames.get_frame_texture(&"idle", 0).get_image().get_used_rect().size.y
+	_check(tall.call("heron") <= 20 and tall.call("duck") <= 8 and tall.call("duckling") <= 5 and tall.call("kingfisher") <= 8 and tall.call("frog") <= 7, "none too large beside him (27 px)")
+	spawner.set_process(false)
+	var open := Vector2.INF
+	for t in things.things:
+		var at: Vector2 = t["at"] + flow.normalized() * 70.0
+		if rivers.is_river(at) and rivers.bank_at(at) < -2.5 and not things.blocked(at, 20.0):
+			open = at
+			break
+	player.global_position = open + Vector2(170, 0)
+	player.snap_camera()
+	var drake := spawner.family(of.call("duck"), open)
+	drake._timer = 0.0
+	for i in 40:
+		await create_timer(0.05).timeout
+	_check(is_instance_valid(drake) and drake._in_water(drake.global_position) and drake.global_position.distance_to(open) > 3.0, "ducks swim on the river")
+	drake.startle_away(player.global_position)
+	await create_timer(0.8).timeout
+	_check(is_instance_valid(drake) and drake.doing == WaterBird.Doing.AWAY and drake.height > 4.0, "and fly up when he comes")
+	var shallow := Vector2.INF
+	for i in 400:
+		var at := open + Vector2.RIGHT.rotated(i * 2.4) * (i * 0.5)
+		if WaterBird.stands(rivers, at):
+			shallow = at
+			break
+	_check(shallow != Vector2.INF, "a heron finds shallows to stand in")
+	if shallow != Vector2.INF:
+		var heron := spawner.spawn(of.call("heron"), shallow) as WaterBird
+		heron.data = heron.data.duplicate()
+		heron.data.flee_radius = 1.0
+		heron._strike()
+		await create_timer(2.0).timeout
+		_check(is_instance_valid(heron) and heron.doing == WaterBird.Doing.SIT, "it stabs at a fish and stands again")
+		heron.free()
+	player.global_position = foot.position + Vector2(0, 150)
+	player.snap_camera()
+	for i in 5:
+		await process_frame
+	var rng := RandomNumberGenerator.new()
+	var seat := things.perch(rock["at"], 4.0, rng)
+	_check(not seat.is_empty() and float(seat["high"]) > 4.0, "a rock is a seat above the water")
+	var frog := spawner.spawn(of.call("frog"), foot.position)
+	frog.data = frog.data.duplicate()
+	frog.data.flee_radius = 1.0
+	frog.hop_to(seat["at"], seat["high"])
+	await create_timer(0.8).timeout
+	_check(absf(frog.height - float(seat["high"])) < 0.6, "a frog hops onto it")
+	frog.free()
+	var fisher := spawner.spawn(of.call("kingfisher"), seat["at"]) as WaterBird
+	fisher.data = fisher.data.duplicate()
+	fisher.data.flee_radius = 1.0
+	fisher._sits = seat
+	fisher.home = seat["at"]
+	fisher.doing = WaterBird.Doing.SIT
+	fisher._rng.seed = 3
+	var dived := fisher.dive()
+	_check(dived, "a kingfisher dives from it")
+	if dived:
+		await create_timer(2.6).timeout
+		_check(is_instance_valid(fisher) and fisher.global_position.distance_to(seat["at"]) < 1.0 and fisher.visible, "and comes back to its seat")
+	fisher.free()
+	spawner.set_process(true)
+	player.global_position = was
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	player.stamina = player.max_stamina
+	Wilds.of(self).settle()
+	for i in 10:
+		await physics_frame
 
 
 ## Talking (docs/town.md, Conversation): F opens it, he picks from a list, a farewell ends it.

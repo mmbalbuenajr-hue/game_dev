@@ -8,6 +8,7 @@ extends Node2D
 ## free ground (nothing solid there) and wet soil (watered farm plots, or any ground in the rain).
 
 const CRITTER_SCRIPT := preload("res://game/critters/critter.gd")
+const BIRD_SCRIPT := preload("res://game/critters/water_bird.gd")
 const BUCKET := 128.0 # px: the habitat index's grid
 const RIPPLE := preload("res://assets/art/fx/pond/ripple.png") # 6 frames: a ring spreading on the water
 const VIEW_HALF := Vector2(330, 190) # just past half the 640x360 view
@@ -187,7 +188,10 @@ func top_up() -> void:
 		var now := Seasons.now(get_tree())
 		var most := roundi(data.max_near * (now.critter_share(data.kind) if now else 1.0))
 		var missing := most - int(counts.get(data, 0))
-		if missing <= 0:
+		if missing <= 0 or _rng.randf() > data.chance:
+			continue
+		if data.kind in [&"duck", &"heron", &"kingfisher"]:
+			_bird(data)
 			continue
 		var at := find_home(data)
 		if at != Vector2.INF and data.kind == &"crow" and Home.scared(get_tree(), at):
@@ -197,6 +201,53 @@ func top_up() -> void:
 		for k in mini(data.group_size, missing):
 			var spot := at if k == 0 else at + Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-10, 10))
 			spawn(data, spot)
+
+
+## Ducks with their family, a heron, a kingfisher: from outside the view.
+func _bird(data: CritterData) -> WaterBird:
+	var rivers := Rivers.of(get_tree())
+	var centre := _player.global_position
+	var view := Rect2(_view_centre() - VIEW_HALF * CameraZoom.wide(), VIEW_HALF * 2.0 * CameraZoom.wide())
+	var far := reach * CameraZoom.wide()
+	if data.kind == &"duck":
+		for i in 10:
+			var at := _over_water(centre)
+			var seasons := Seasons.of(get_tree())
+			if at == Vector2.INF or view.has_point(at) or (seasons and seasons.ice > 0.4 and seasons.frozen_at(at)) or (rivers and rivers.things.blocked(at, 12.0)):
+				continue
+			return family(data, at)
+	elif rivers and data.kind == &"heron":
+		for i in 24:
+			var at := centre + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(data.flee_radius + 25.0, far * 0.75)
+			if WaterBird.stands(rivers, at):
+				var bird := spawn(data, at) as WaterBird
+				bird.fly_in(at)
+				return bird
+	elif rivers:
+		for i in 6:
+			var seat := rivers.things.perch(centre, far * 0.7, _rng)
+			if not seat.is_empty() and (seat["at"] as Vector2).distance_to(centre) > data.flee_radius + 20.0:
+				var bird := spawn(data, seat["at"]) as WaterBird
+				bird.sit_on(seat)
+				return bird
+	return null
+
+
+## A drake, his duck, and in spring and summer often a row of ducklings.
+func family(data: CritterData, at: Vector2) -> WaterBird:
+	var first := spawn(data, at) as WaterBird
+	var now := Seasons.now(get_tree())
+	var young := _rng.randi_range(3, 5) if (now == null or now.id in [&"spring", &"summer"]) and _rng.randf() < 0.55 else 0
+	var kinds: Array[String] = ["duck_hen"]
+	for i in young:
+		kinds.append("duckling")
+	if young == 0 and _rng.randf() < 0.4:
+		kinds.append("duck")
+	for i in kinds.size():
+		var next := spawn(load("res://data/critters/%s.tres" % kinds[i]) as CritterData, at + Vector2(-6.0 * (i + 1), 2.0)) as WaterBird
+		next.leader = first
+		next.place = 5 + i * (2 if young > 0 else 4)
+	return first
 
 
 ## Out in this part of the day; worms only while there is wet soil near.
@@ -225,6 +276,11 @@ func find_home(data: CritterData) -> Vector2:
 			&"water":
 				at = _over_water(centre)
 			&"pond":
+				var rivers := Rivers.of(get_tree())
+				if rivers and _rng.randf() < 0.45: # on a stone in the river
+					var seat := rivers.things.perch(centre, reach_now * 0.8, _rng, Vector2.INF, true)
+					if not seat.is_empty() and not view.grow(-60.0).has_point(seat["at"]):
+						return seat["at"]
 				var reed := _random_prop(&"pond", centre, reach_now)
 				if reed:
 					at = reed.global_position + Vector2(_rng.randf_range(-6, 6), _rng.randf_range(2, 6))
@@ -247,7 +303,7 @@ func find_home(data: CritterData) -> Vector2:
 
 func spawn(data: CritterData, at: Vector2) -> Critter:
 	var c := Node2D.new()
-	c.set_script(CRITTER_SCRIPT)
+	c.set_script(BIRD_SCRIPT if data.kind in [&"duck", &"heron", &"kingfisher"] else CRITTER_SCRIPT)
 	c.name = String(data.id).capitalize().replace(" ", "")
 	c.set(&"data", data)
 	c.position = at
@@ -271,6 +327,10 @@ func refuge(habitat: StringName, from_pos: Vector2, radius: float, threat: Vecto
 			var c := (pond as Node2D).global_position
 			if c.distance_to(from_pos) < nearest.distance_to(from_pos):
 				nearest = c
+		var rivers := Rivers.of(get_tree())
+		var by := rivers.nearest(from_pos, minf(radius, 90.0)) if rivers else Vector2.INF
+		if by != Vector2.INF and by.distance_to(from_pos) < nearest.distance_to(from_pos) - 60.0:
+			return by + (by - from_pos).limit_length(8.0)
 		return nearest if nearest.distance_to(from_pos) <= radius + 120.0 else Vector2.INF
 	var best := Vector2.INF
 	var best_score := INF

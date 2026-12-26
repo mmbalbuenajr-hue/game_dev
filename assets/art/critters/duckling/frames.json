@@ -1,0 +1,13 @@
+{
+ "cell": [
+  20,
+  20
+ ],
+ "anims": {
+  "idle": 4,
+  "move": 2,
+  "move_n": 2,
+  "move_s": 2
+ },
+ "base": 15
+}

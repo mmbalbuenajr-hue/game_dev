@@ -28,7 +28,7 @@ CAPTURES = {
     "squirrel_crow_sheet.png": (40, [("squirrel", "move"), ("squirrel", "idle"),
                                      ("crow", "idle"), ("crow", "move"), ("crow", "flee")]),
     "rabbit_sheet.png": (36, [("rabbit", "move"), ("rabbit", "idle")]),
-    "frog_sheet.png": (32, [("frog", "move"), ("frog", "idle")]),
+    # the frog is drawn by make_river_art.py now: this one was as big as a hen
 }
 
 

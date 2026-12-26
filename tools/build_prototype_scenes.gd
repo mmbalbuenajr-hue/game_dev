@@ -1133,7 +1133,8 @@ func _build_critter_spawner() -> Node2D:
 	var species: Array[CritterData] = []
 	for k: Dictionary in CRITTERS:
 		species.append(load(CRITTER_DIR + String(k["id"]) + ".tres"))
-	species.append(load(CRITTER_DIR + "pond_firefly.tres"))
+	for id: String in ["pond_firefly", "duck", "heron", "kingfisher"]: # (made by survival_data_builder.gd, river_life_builder.gd)
+		species.append(load(CRITTER_DIR + id + ".tres"))
 	(spawner.get("species") as Array).assign(species)
 	return spawner
 

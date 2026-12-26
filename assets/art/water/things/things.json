@@ -1,0 +1,110 @@
+{
+ "boulder": {
+  "w": 43,
+  "h": 37,
+  "base": 29,
+  "left": 1,
+  "right": 42,
+  "top": 0,
+  "perch": 1
+ },
+ "boulder_moss": {
+  "w": 43,
+  "h": 37,
+  "base": 27,
+  "left": 1,
+  "right": 40,
+  "top": 0,
+  "perch": 1
+ },
+ "rock": {
+  "w": 29,
+  "h": 23,
+  "base": 18,
+  "left": 1,
+  "right": 27,
+  "top": 0,
+  "perch": 0
+ },
+ "rock_moss": {
+  "w": 29,
+  "h": 23,
+  "base": 17,
+  "left": 1,
+  "right": 27,
+  "top": 0,
+  "perch": 0
+ },
+ "stone_1": {
+  "w": 23,
+  "h": 17,
+  "base": 12,
+  "left": 1,
+  "right": 21,
+  "top": 0,
+  "perch": 0
+ },
+ "stone_2": {
+  "w": 28,
+  "h": 17,
+  "base": 13,
+  "left": 2,
+  "right": 25,
+  "top": 0,
+  "perch": 1
+ },
+ "stone_3": {
+  "w": 26,
+  "h": 15,
+  "base": 11,
+  "left": 1,
+  "right": 24,
+  "top": 0,
+  "perch": 1
+ },
+ "pebbles": {
+  "w": 25,
+  "h": 14,
+  "base": 11,
+  "left": 0,
+  "right": 22,
+  "top": 0,
+  "perch": 3
+ },
+ "log": {
+  "w": 46,
+  "h": 34,
+  "base": 27,
+  "left": 1,
+  "right": 44,
+  "top": 0,
+  "perch": 8
+ },
+ "log_level": {
+  "w": 50,
+  "h": 27,
+  "base": 21,
+  "left": 1,
+  "right": 48,
+  "top": 0,
+  "perch": 6
+ },
+ "log_flat": {
+  "w": 50,
+  "h": 27,
+  "base": 17,
+  "left": 3,
+  "right": 47,
+  "top": 0,
+  "perch": 6
+ },
+ "snag": {
+  "w": 28,
+  "h": 23,
+  "base": 16,
+  "left": 2,
+  "right": 26,
+  "top": 0,
+  "perch": 6
+ }
+}

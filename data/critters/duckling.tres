@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/duckling/duckling_frames.tres" id="1_otjge"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_rnkwv"]
+
+[resource]
+script = ExtResource("2_rnkwv")
+id = &"duckling"
+display_name = "Duckling"
+kind = &"duck"
+frames = ExtResource("1_otjge")
+sprite_offset = Vector2(0, -5)
+habitat = &"water"
+active = Array[StringName]([&"day", &"dusk", &"night"])
+max_near = 0
+move_speed = 14.0
+flee_speed = 60.0
+wander_radius = 90.0
+idle_time = Vector2(3, 8)
+flee_radius = 70.0

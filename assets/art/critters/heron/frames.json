@@ -1,0 +1,14 @@
+{
+ "cell": [
+  30,
+  30
+ ],
+ "anims": {
+  "idle": 8,
+  "move": 4,
+  "strike": 8,
+  "miss": 6,
+  "flee": 4
+ },
+ "base": 25
+}

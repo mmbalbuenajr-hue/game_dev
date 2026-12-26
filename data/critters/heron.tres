@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/heron/heron_frames.tres" id="1_qu8tq"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_ddupn"]
+
+[resource]
+script = ExtResource("2_ddupn")
+id = &"heron"
+display_name = "Grey Heron"
+kind = &"heron"
+frames = ExtResource("1_qu8tq")
+sprite_offset = Vector2(0, -10)
+habitat = &"water"
+chance = 0.03
+max_near = 1
+move_speed = 7.0
+flee_speed = 90.0
+wander_radius = 90.0
+idle_time = Vector2(4, 9)
+flee_radius = 105.0
+flee_sound = &"heron_call"

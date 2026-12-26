@@ -5,7 +5,7 @@ extends Node2D
 ## The CritterSpawner (group critter_spawner) places them near the player and replaces the ones that
 ## left; a critter frees itself once gone, far from the player, or out of its hours.
 
-enum State { IDLE, MOVE, FLEE, LEAVE, ARRIVE }
+enum State { IDLE, MOVE, FLEE, LEAVE, ARRIVE, HOP }
 
 const NUTS := "res://data/items/nuts.tres"
 const PICKUP := preload("res://game/items/item_pickup.gd")
@@ -38,6 +38,8 @@ var _rise: float = 0.0 # fish: seconds until it next rises and rings the surface
 var _meal: float = 0.0 # frogs: seconds until a fly comes by
 var _prey: Critter # crows: the worm it is after
 var _dug: float = 0.0 # crows: seconds it has been pulling at it
+var _seat := Vector2.INF # frogs: the stone it sits on
+var _resting: bool = false # dragonflies: on a reed
 var _jumping := false # fish: out of the water
 var _in_air: Sprite2D # its picture while it is
 var _pulse: float = 1.0 # fireflies: how bright now
@@ -170,6 +172,8 @@ func _process(delta: float) -> void:
 				_idle()
 				if _prey:
 					_timer = 3.0
+				elif _resting:
+					_timer = _rng.randf_range(2.5, 6.0)
 		State.ARRIVE:
 			_land(delta)
 		State.FLEE:
@@ -282,6 +286,7 @@ func _watch_flies(delta: float) -> void:
 func catch_fly() -> FrogMeal:
 	var meal := FrogMeal.new()
 	meal.side = -1.0 if _sprite.flip_h else 1.0
+	meal.position.y = -roundf(height)
 	add_child(meal)
 	_timer = maxf(_timer, 2.4) # sits still for it
 	return meal
@@ -354,8 +359,9 @@ func _flee(delta: float) -> void:
 			# leaps for the pond and plops in
 			var to := _target if _target != Vector2.INF else global_position + _flee_dir * 40.0
 			_move_toward(to, data.flee_speed, delta)
+			height = move_toward(height, 0.0, 34.0 * delta)
 			var in_water := _spawner != null and _spawner.has_method(&"is_water") and bool(_spawner.call(&"is_water", global_position))
-			if in_water or global_position.distance_to(to) < 3.0 or _timer > 1.6:
+			if (in_water and height <= 1.0 and _timer > 0.25) or global_position.distance_to(to) < 3.0 or _timer > 1.6:
 				_splash()
 		&"crow":
 			# takes off: away from the player, climbing, then gone
@@ -419,6 +425,9 @@ func _swim(delta: float, player_distance: float) -> void:
 			_velocity = _velocity.lerp(want, clampf(delta * 1.6, 0.0, 1.0))
 			if global_position.distance_to(_target) < 3.0:
 				_idle()
+	var stream := _stream()
+	if stream != Vector2.ZERO and state == State.IDLE: # it holds its place, now slipping back a little, now pulling up
+		_velocity = _velocity.lerp(stream.normalized() * sin(_time * 0.9 + _phase) * 3.0, clampf(delta, 0.0, 1.0))
 	var ahead := _velocity.normalized() * 5.0
 	var step := _velocity * delta
 	if _velocity.length() > 0.1 and not _in_water(global_position + step + ahead):
@@ -427,15 +436,22 @@ func _swim(delta: float, player_distance: float) -> void:
 		state = State.MOVE
 	else:
 		global_position += step
-	if _velocity.length() > 0.6:
-		_sprite.rotation = lerp_angle(_sprite.rotation, _velocity.angle(), clampf(delta * 6.0, 0.0, 1.0))
-	_sprite.speed_scale = 0.4 + _velocity.length() / 14.0
+	var heading := _velocity - stream # through the water: its nose to the current
+	if heading.length() > 0.6:
+		_sprite.rotation = lerp_angle(_sprite.rotation, heading.angle(), clampf(delta * 6.0, 0.0, 1.0))
+	_sprite.speed_scale = 0.4 + heading.length() / 14.0
 	_rise -= delta
 	if _rise <= 0.0:
 		_rise = _rng.randf_range(7.0, 18.0)
 		if state != State.FLEE and _rng.randf() < 0.3 and leap():
 			return
 		_ripple()
+
+
+## The current where it is.
+func _stream() -> Vector2:
+	var rivers := Rivers.of(get_tree())
+	return rivers.flow_at(global_position) if rivers else Vector2.ZERO
 
 
 ## Jumps clear of the water in an arc and drops back in with a splash. False if there is no room for it.
@@ -484,6 +500,11 @@ func _in_water(at: Vector2) -> bool:
 
 ## A spot in the water near where it lives (or where it is, if none is found).
 func _water_spot() -> Vector2:
+	var stream := _stream()
+	if stream != Vector2.ZERO and _rng.randf() < 0.6: # upstream
+		var up := global_position - stream.normalized().rotated(_rng.randf_range(-0.5, 0.5)) * _rng.randf_range(12.0, 40.0)
+		if up.distance_to(home) < data.wander_radius * 2.5 and _in_water(up) and _in_water(up + Vector2(5, 0)) and _in_water(up - Vector2(5, 0)):
+			return up
 	for i in 10:
 		var at := home + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(4.0, data.wander_radius)
 		if _in_water(at) and _in_water(at + Vector2(5, 0)) and _in_water(at - Vector2(5, 0)):
@@ -547,6 +568,17 @@ func _idle() -> void:
 
 
 func _wander() -> void:
+	if data.kind == &"frog" and _hop_on():
+		return
+	_resting = false
+	if data.kind == &"dragonfly" and _rng.randf() < 0.4: # to the reeds, to sit a while
+		var reed: Vector2 = _spot(&"pond", 110.0, global_position + Vector2(_rng.randf_range(-9, 9), _rng.randf_range(-9, 9)))
+		if reed != Vector2.INF:
+			_target = reed + Vector2(_rng.randf_range(-4, 4), 1)
+			_resting = true
+			state = State.MOVE
+			_play(&"move")
+			return
 	var reach := data.wander_radius
 	_target = home + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(reach * 0.3, reach)
 	if data.kind in [&"crow", &"rabbit", &"frog"]:
@@ -558,6 +590,42 @@ func _wander() -> void:
 			_target = _prey.global_position + Vector2(5.0 if global_position.x > _prey.global_position.x else -5.0, 1.0)
 	state = State.MOVE
 	_play(&"move")
+
+
+## From stone to stone along the river, or off the bank onto one. False if there is none near, or it stays on land.
+func _hop_on() -> bool:
+	var rivers := Rivers.of(get_tree())
+	if rivers == null or _rng.randf() > (0.85 if _seat != Vector2.INF else 0.6):
+		return _seat != Vector2.INF and _stay_put()
+	var next := rivers.things.perch(global_position, 50.0, _rng, _seat, true)
+	if next.is_empty():
+		return _seat != Vector2.INF and _stay_put()
+	hop_to(next["at"], next["high"])
+	_seat = next["of"]
+	return true
+
+
+func _stay_put() -> bool:
+	_idle()
+	return true
+
+
+## One leap to `to`, `high` px above the water there.
+func hop_to(to: Vector2, high: float) -> void:
+	state = State.HOP
+	_face(to.x - global_position.x)
+	_play(&"move", 1.3)
+	var from := global_position
+	var was := height
+	var t := create_tween()
+	t.tween_method(func(k: float) -> void:
+		if state == State.HOP:
+			global_position = from.lerp(to, k)
+			height = lerpf(was, high, k) + (6.0 + from.distance_to(to) * 0.22) * 4.0 * k * (1.0 - k), 0.0, 1.0, 0.32 + from.distance_to(to) / 160.0)
+	t.tween_callback(func() -> void:
+		if state == State.HOP:
+			home = to
+			_idle())
 
 
 func _move_toward(to: Vector2, speed: float, delta: float) -> void:
@@ -579,7 +647,7 @@ func _update_height(_delta: float) -> void:
 	if data.kind == &"butterfly":
 		height = 10.0 + sin(_time * 3.0 + _phase) * 3.0
 	elif data.kind == &"dragonfly":
-		height = 9.0 + sin(_time * 5.0 + _phase) * 1.0 # hovers, then darts (fast moves, short rests)
+		height = lerpf(height, 17.0 if _resting and state == State.IDLE else 9.0 + sin(_time * 5.0 + _phase) * 1.0, 0.12) # hovers, then darts (fast moves, short rests)
 	elif data.kind == &"firefly":
 		height = 12.0 + sin(_time * 0.9 + _phase) * 5.0
 		# blinks: a slow pulse with dark spells

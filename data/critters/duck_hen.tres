@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/duck_hen/duck_hen_frames.tres" id="1_k65d8"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_jjmxj"]
+
+[resource]
+script = ExtResource("2_jjmxj")
+id = &"duck_hen"
+display_name = "Duck"
+kind = &"duck"
+frames = ExtResource("1_k65d8")
+sprite_offset = Vector2(0, -5)
+habitat = &"water"
+active = Array[StringName]([&"day", &"dusk", &"night"])
+max_near = 0
+move_speed = 15.0
+flee_speed = 95.0
+wander_radius = 90.0
+idle_time = Vector2(3, 8)
+flee_radius = 70.0
+idle_sound = &"duck_quack"

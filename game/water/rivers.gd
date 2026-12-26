@@ -7,6 +7,7 @@ extends Node2D
 
 const LEAF := preload("res://assets/art/water/leaves.png") # 5x5 frames
 const LEAVES := 6
+const TWIG := preload("res://assets/art/water/twigs.png") # 11x9 frames: two bits of wood, four ways round each
 const BANK_ZERO := 128.0
 const BANK_STEP := 32.0 ## of the byte for a tile
 const NOISES := "res://assets/audio/water/%s.ogg"
@@ -21,9 +22,12 @@ var _bank_rect := Rect2i() # the corners it holds
 var _shore: TileMapLayer # the wet earth beside the water: the same shader, no water
 var _water: TileMapLayer
 var _mat: ShaderMaterial
+var things: RiverThings ## rocks, logs, wakes and rings
+static var _stands: FastNoiseLite # where the reeds stand thick
 var _leaves: Array = [] # [place, picture, age, sway]
 var _view := Rect2()
 var _sound: AudioStreamPlayer2D
+var _rapids: AudioStreamPlayer2D # where it breaks on stones near him
 var _look: float = 0.0
 var _rain: float = -1.0
 var _rng := RandomNumberGenerator.new()
@@ -40,14 +44,21 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_sound = AudioStreamPlayer2D.new()
-	_sound.stream = load(NOISES % "river")
-	_sound.bus = &"SFX"
-	_sound.max_distance = rules.hear * 1.6
-	_sound.attenuation = 1.4
-	_sound.volume_db = -60.0
-	_sound.finished.connect(_sound.play)
-	add_child(_sound)
+	_sound = _noise("river")
+	_rapids = _noise("rapids")
+
+
+func _noise(what: String) -> AudioStreamPlayer2D:
+	var p := AudioStreamPlayer2D.new()
+	p.stream = load(NOISES % what)
+	p.bus = &"SFX"
+	p.max_distance = rules.hear * 1.6
+	p.attenuation = 1.4
+	p.panning_strength = 1.6 # one hears which side it is on
+	p.volume_db = -60.0
+	p.finished.connect(p.play)
+	add_child(p)
+	return p
 
 
 # ---------------------------------------------------------------- laying them
@@ -90,6 +101,10 @@ func lay(water: TileMapLayer, ground: TileMapLayer, wilds: Wilds, entities: Node
 				_shore.set_cell(by, 0, pictures["GGGG"], 0)
 	_carve(ground, wilds, entities)
 	_find_ponds(wilds, pictures)
+	things = RiverThings.new()
+	things.rivers = self
+	things.lay(entities)
+	add_child(things)
 
 
 ## The corners in and by the ponds and the lake: corner -> tiles to the waterline.
@@ -161,7 +176,7 @@ func _carve(ground: TileMapLayer, wilds: Wilds, entities: Node2D) -> void:
 ## What grows at a river's edge on this tile, [] for nothing. (Also WildsGen's banks.)
 static func dress(cell: Vector2i, rng: RandomNumberGenerator) -> Array:
 	var b := RiverMap.bank(Vector2(cell) + Vector2(0.5, 0.5))
-	if b > 2.2 or b < -0.5:
+	if b > 2.2 or b < -0.95:
 		return []
 	var roll := rng.randf()
 	if RiverMap.BRIDGED.any(func(t: Vector2) -> bool: return absf(cell.y - t.y) < 5.0 and absf(cell.x - t.x) < 14.0):
@@ -171,8 +186,9 @@ static func dress(cell: Vector2i, rng: RandomNumberGenerator) -> Array:
 			roll += 0.12
 			break
 	var at := Vector2(cell * 16) + Vector2(8 + rng.randi_range(-3, 3), 12)
+	var thick := stand_at(Vector2(cell)) # reeds and cattails: whole beds of them here, none there
 	if b < 1.1:
-		return [WildsGen.REEDS[rng.randi() % WildsGen.REEDS.size()], at, rng.randf() < 0.5] if roll < 0.1 else []
+		return [WildsGen.REEDS[rng.randi() % WildsGen.REEDS.size()], at, rng.randf() < 0.5] if roll < (0.62 if thick > 0.22 else (0.22 if thick > 0.05 else 0.03)) else []
 	if roll < 0.05:
 		return ["marshwort_%d" % rng.randi_range(1, 3), at, rng.randf() < 0.5]
 	if roll < 0.13:
@@ -180,18 +196,28 @@ static func dress(cell: Vector2i, rng: RandomNumberGenerator) -> Array:
 	return ["sedge_%d" % rng.randi_range(1, 2), at, rng.randf() < 0.5] if roll < 0.27 else []
 
 
-## Hands the shader the lie of the rivers: a texel a tile corner, (s, t) in px (s 0: no river there).
+static func stand_at(p: Vector2) -> float:
+	if _stands == null:
+		var n := FastNoiseLite.new()
+		n.seed = WildsGen.SEED + 77
+		n.frequency = 0.07
+		_stands = n
+	return _stands.get_noise_2dv(p)
+
+
+## Hands the shader the lie of the rivers: a texel a tile corner, (s, t) in px (s 0: no river there) and its pace.
 func give_map(rect: Rect2i) -> void:
 	var side := Vector2i(rect.size.x + 1, rect.size.y + 1)
 	var raw := PackedFloat32Array()
-	raw.resize(side.x * side.y * 2)
+	raw.resize(side.x * side.y * 3)
 	for c: Vector2i in _corners:
 		var is_: Variant = _corners[c]
 		var p := c - rect.position
 		if is_ != null and p.x >= 0 and p.y >= 0 and p.x < side.x and p.y < side.y:
-			var i := (p.y * side.x + p.x) * 2
+			var i := (p.y * side.x + p.x) * 3
 			raw[i] = float(is_["s"]) * 16.0
 			raw[i + 1] = float(is_["t"]) * 16.0
+			raw[i + 2] = RiverMap.pace(is_["river"], is_["s"], is_["half"])
 	_bank_rect = Rect2i(rect.position, side)
 	_banks.resize(side.x * side.y)
 	_banks.fill(255)
@@ -204,13 +230,14 @@ func give_map(rect: Rect2i) -> void:
 			_banks[i] = mini(_banks[i], clampi(roundi(BANK_ZERO + float(_ponds[c]) * BANK_STEP), 0, 254))
 	_ponds = {}
 	_mat.set_shader_parameter(&"bank_map", ImageTexture.create_from_image(Image.create_from_data(side.x, side.y, false, Image.FORMAT_R8, _banks)))
-	var img := Image.create_from_data(side.x, side.y, false, Image.FORMAT_RGF, raw.to_byte_array())
+	var img := Image.create_from_data(side.x, side.y, false, Image.FORMAT_RGBF, raw.to_byte_array())
 	_mat.set_shader_parameter(&"river_map", ImageTexture.create_from_image(img))
 	_mat.set_shader_parameter(&"river_from", Vector2(rect.position * 16))
 	_mat.set_shader_parameter(&"river_size", Vector2(side))
 	_mat.set_shader_parameter(&"river_on", true)
 	for what: StringName in [&"river_map", &"river_from", &"river_size", &"river_on", &"bank_map"]:
 		(_shore.material as ShaderMaterial).set_shader_parameter(what, _mat.get_shader_parameter(what))
+	things.give_map(_mat)
 	_corners = {}
 
 
@@ -245,14 +272,14 @@ func is_river(world: Vector2) -> bool:
 	return tiles.has(cell_at(world))
 
 
-## The current there, px/s (zero where there is none): strongest in the middle, weak by the banks and at the fords.
+## The current there, px/s (zero where there is none): strongest in the middle and in the narrows, weak by the banks and at the fords.
 func flow_at(world: Vector2) -> Vector2:
 	var is_: Variant = tiles.get(cell_at(world))
 	if is_ == null:
 		return Vector2.ZERO
 	var side := absf(float(is_["t"])) / maxf(float(is_["half"]), 1.0)
 	var c := cap(cell_at(world))
-	return (is_["flow"] as Vector2) * rules.current * clampf(1.1 - side * side, 0.15, 1.0) * (clampf(remap(c, 1.3, 4.0, rules.ford_current, 1.0), rules.ford_current, 1.0))
+	return (is_["flow"] as Vector2) * rules.current * RiverMap.pace(is_["river"], is_["s"], is_["half"]) * clampf(1.1 - side * side, 0.15, 1.0) * (clampf(remap(c, 1.3, 4.0, rules.ford_current, 1.0), rules.ford_current, 1.0))
 
 
 ## Its name, for whoever stands within a few tiles of it ("" none).
@@ -303,7 +330,7 @@ func _process(delta: float) -> void:
 	for i in range(_leaves.size() - 1, -1, -1):
 		var l: Array = _leaves[i]
 		l[2] += delta
-		var flow := flow_at(l[0])
+		var flow := things.round_them(l[0], flow_at(l[0]))
 		var next: Vector2 = l[0] + (flow + flow.orthogonal() * 0.35 * sin(float(l[2]) * 0.9 + float(l[3]))) * delta
 		if tiles.has(cell_at(next)) and float(tiles[cell_at(next)]["bank"]) < -0.4:
 			l[0] = next
@@ -322,7 +349,7 @@ func _fall(view: Rect2) -> void:
 		var at := view.position + Vector2(_rng.randf(), _rng.randf()) * view.size
 		var is_: Variant = tiles.get(cell_at(at))
 		if is_ != null and float(is_["bank"]) < -1.0:
-			_leaves.append([at, _rng.randi() % LEAVES, 0.0, _rng.randf() * TAU])
+			_leaves.append([at, _rng.randi() % LEAVES if _rng.randf() < 0.7 else LEAVES + _rng.randi() % 8, 0.0, _rng.randf() * TAU])
 			return
 
 
@@ -330,6 +357,12 @@ func _draw() -> void:
 	for l: Array in _leaves:
 		var a := clampf(float(l[2]) * 1.5, 0.0, 1.0) * clampf((60.0 - float(l[2])) / 6.0, 0.0, 1.0)
 		var at := ((l[0] as Vector2) - Vector2(2, 2)).round()
+		if int(l[1]) >= LEAVES: # a twig: it turns slowly as it goes
+			var kind := int(l[1]) - LEAVES
+			var frame := kind / 4 * 4 + posmod(kind + int(float(l[2]) * 0.35), 4)
+			draw_texture_rect_region(TWIG, Rect2(at + Vector2(-2, -1), Vector2(11, 9)), Rect2(frame * 11, 0, 11, 9), Color(0, 0, 0, 0.25 * a))
+			draw_texture_rect_region(TWIG, Rect2(at + Vector2(-3, -2), Vector2(11, 9)), Rect2(frame * 11, 0, 11, 9), Color(1, 1, 1, a))
+			continue
 		draw_texture_rect_region(LEAF, Rect2(at + Vector2(1, 1), Vector2(5, 5)), Rect2(int(l[1]) * 5, 0, 5, 5), Color(0, 0, 0, 0.25 * a))
 		draw_texture_rect_region(LEAF, Rect2(at, Vector2(5, 5)), Rect2(int(l[1]) * 5, 0, 5, 5), Color(1, 1, 1, a))
 
@@ -339,6 +372,7 @@ func _listen() -> void:
 	var him := get_tree().get_first_node_in_group(&"player") as Player
 	if him == null:
 		return
+	_hear_rapids(him)
 	var at := nearest(him.global_position, rules.hear) if not him.is_flying() else Vector2.INF
 	if at == Vector2.INF:
 		if _sound.playing:
@@ -349,3 +383,24 @@ func _listen() -> void:
 	_sound.volume_db = lerpf(-9.0 if shallow else -13.0, -34.0, clampf(at.distance_to(him.global_position) / rules.hear, 0.0, 1.0))
 	if not _sound.playing:
 		_sound.play(_rng.randf() * 4.0)
+
+
+## Water breaking on stones, from the nearest that stand in a good current.
+func _hear_rapids(him: Player) -> void:
+	var best := 0.0
+	var at := Vector2.INF
+	if not him.is_flying():
+		for t in things.near(him.global_position, 150.0):
+			var loud := clampf(flow_at(t["at"]).length() / 16.0, 0.15, 1.2) * clampf(float(t["r"]) / 14.0, 0.5, 1.5) * (1.0 - (t["at"] as Vector2).distance_to(him.global_position) / 150.0)
+			if loud > best:
+				best = loud
+				at = t["at"]
+	if at == Vector2.INF:
+		_rapids.volume_db = move_toward(_rapids.volume_db, -60.0, 6.0)
+		if _rapids.playing and _rapids.volume_db <= -50.0:
+			_rapids.stop()
+		return
+	_rapids.global_position = at
+	_rapids.volume_db = move_toward(_rapids.volume_db if _rapids.playing else -40.0, lerpf(-32.0, -10.0, clampf(best, 0.0, 1.0)), 5.0)
+	if not _rapids.playing:
+		_rapids.play(_rng.randf() * 4.0)

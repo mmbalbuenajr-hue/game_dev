@@ -163,6 +163,8 @@ func row(input: Vector2, delta: float) -> Vector2:
 	elif oar != 0:
 		oar = 0
 		_stroke_left = 0.0
+	if rivers:
+		rivers.things.wake(global_position, rivers.flow_at(global_position) - velocity, 11.0)
 	_refresh_frame()
 	return global_position + SEAT
 

@@ -11,6 +11,7 @@ extends Resource
 ##   firefly   - glows and drifts round plants at dusk and night
 ##   frog      - croaks among the reeds by a pond; startled, it leaps into the water with a plop
 ##   dragonfly - hovers and darts over pond water by day
+##   duck, heron, kingfisher - birds of the water (game/critters/water_bird.gd)
 ##   fish      - swims under a pond's surface (glides, rests, rises with a ripple), darts off from him
 
 @export var id: StringName
@@ -25,6 +26,8 @@ extends Resource
 ## &"tree" (round a tree), &"plant" (bushes, ferns, grass), &"open" (free ground), &"wet" (wet soil),
 ## &"pond" (among the reeds on a pond's bank), &"water" (over a pond).
 @export var habitat: StringName = &"open"
+## Chance each top-up (0.8 s) that a missing one comes at all: under 1 for rare guests.
+@export var chance: float = 1.0
 ## Day phases it is out in (&"day", &"dusk", &"night").
 @export var active: Array[StringName] = [&"day", &"dusk"]
 ## How many are around the player at once, and how many spawn together.

@@ -205,7 +205,7 @@ func can_float(at: Vector2) -> bool:
 	if i < 0 or _frac[i] <= 0.0:
 		return false
 	if _rivers: # as the shader draws it
-		return _rivers.bank_at(at) < 0.0
+		return _rivers.bank_at(at) < 0.0 and not _rivers.things.blocked(at)
 	if _frac[i] >= 1.0:
 		return true
 	var query := PhysicsPointQueryParameters2D.new()

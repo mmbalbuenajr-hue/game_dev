@@ -119,6 +119,9 @@
 [ext_resource type="Resource" path="res://data/critters/dragonfly.tres" id="125_o0cce"]
 [ext_resource type="Resource" path="res://data/critters/fish.tres" id="126_50ix7"]
 [ext_resource type="Resource" path="res://data/critters/pond_firefly.tres" id="127_rrqu4"]
+[ext_resource type="Resource" path="res://data/critters/duck.tres" id="901_bird"]
+[ext_resource type="Resource" path="res://data/critters/heron.tres" id="902_bird"]
+[ext_resource type="Resource" path="res://data/critters/kingfisher.tres" id="903_bird"]
 [ext_resource type="Script" path="res://game/world/harvesting.gd" id="128_obiy2"]
 [ext_resource type="Script" path="res://game/world/ambience.gd" id="129_4uj13"]
 [ext_resource type="Script" path="res://game/world/day_night.gd" id="130_w513l"]
@@ -47661,7 +47664,7 @@ rng_seed = 2026
 
 [node name="CritterSpawner" type="Node2D" parent="." unique_id=1945892136]
 script = ExtResource("116_ejgwx")
-species = Array[ExtResource("117_40uff")]([ExtResource("118_c24w6"), ExtResource("119_lbs7r"), ExtResource("120_plmm3"), ExtResource("121_wsra7"), ExtResource("122_w7tnu"), ExtResource("123_joa75"), ExtResource("124_5rr6g"), ExtResource("125_o0cce"), ExtResource("126_50ix7"), ExtResource("127_rrqu4")])
+species = Array[ExtResource("117_40uff")]([ExtResource("118_c24w6"), ExtResource("119_lbs7r"), ExtResource("120_plmm3"), ExtResource("121_wsra7"), ExtResource("122_w7tnu"), ExtResource("123_joa75"), ExtResource("124_5rr6g"), ExtResource("125_o0cce"), ExtResource("126_50ix7"), ExtResource("127_rrqu4"), ExtResource("901_bird"), ExtResource("902_bird"), ExtResource("903_bird")])
 
 [node name="Harvesting" type="Node" parent="." unique_id=503788657]
 script = ExtResource("128_obiy2")
