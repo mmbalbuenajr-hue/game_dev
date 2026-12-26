@@ -1,0 +1,802 @@
+class_name TownMinds
+extends Node
+## What goes on in the townsfolk's heads (docs/town.md "Minds"; child of Settlement; only the host's decide). Each has
+## friends and rivals (`bonds`), a memory of what befell him, a dream he puts coin by for, plans for his evening, a
+## wish for the hunter and an opinion of him (`regard`). When he takes a break from work he does what he needs most:
+## he walks to whoever sells what his trade lacks and buys it, brings his wares to who can use them, eats, feeds a
+## hungry friend, asks one to the tavern, looks in on one, or seeks out the hunter. What they say of it is in
+## data/town/speech.json (written by tools/make_town_speech.py), filled in with what really happened: tales pass
+## from mouth to mouth and reach the hunter too.
+
+const FILE := "res://data/town/speech.json"
+const FAR := 75.0 * 16.0 ## px he walks for a word with somebody
+const KEEP := 10 ## things one remembers
+const DAYS := 4 ## and for how long
+const HUNTER_REST := [70.0, 130.0] ## s between two who seek out the hunter
+const MENDING := 4 ## coin the smith takes for an edge or a handle
+const MEND_DAYS := 4 ## how long a tool lasts
+const DISHES: Array[StringName] = [&"barley_bread", &"fish_soup", &"boar_pottage", &"mutton_stew", &"cheese", &"herb_omelette", &"hearty_stew", &"egg", &"milk", &"carrot"]
+
+var town: Settlement
+var deals: int = 0 ## struck face to face so far
+var words: Dictionary = {}
+var _t: float = 0.0
+var _hunter_at: float = 45.0
+var _look: float = 3.0
+var _slain: Dictionary = {} # as the Book of Monsters had it last
+var _tried: Dictionary = {} # "who kind whom" -> when
+var _heard: Array[String] = []
+
+
+func _ready() -> void:
+	name = "TownMinds"
+	words = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+	_bind.call_deferred()
+
+
+func _bind() -> void:
+	for id: StringName in town.folk:
+		var p: Settlement.Person = town.folk[id]
+		if p.bonds.is_empty():
+			var known: Dictionary = _about(p)["bonds"]
+			for other: String in known:
+				p.bonds[StringName(other)] = float(known[other])
+	var player := _hunter()
+	if player:
+		player.knocked_out.connect(func() -> void: _seen({"what": "fell", "who": &"hunter"}))
+	_count_slain()
+
+
+func _about(p: Settlement.Person) -> Dictionary:
+	return words["folk"][String(p.data.id)]
+
+
+func _hunter() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+func _day() -> int:
+	return int(get_node(^"/root/GameClock").get(&"day"))
+
+
+func _process(delta: float) -> void:
+	if Coop.guest() or not Settlement.at_work:
+		return
+	_t += delta
+	_look -= delta
+	if _look <= 0.0:
+		_look = 2.5
+		_count_slain()
+		_seek_hunter()
+
+
+# ---------------------------------------------------------------- what he thinks of whom, what he remembers
+
+func bond(p: Settlement.Person, other: StringName) -> float:
+	return float(p.bonds.get(other, 50.0))
+
+
+## Two grow closer, or apart.
+func grow(p: Settlement.Person, q: Settlement.Person, by: float) -> void:
+	p.bonds[q.data.id] = clampf(bond(p, q.data.id) + by, 0.0, 100.0)
+	q.bonds[p.data.id] = clampf(bond(q, p.data.id) + by, 0.0, 100.0)
+
+
+## His best friend (or, `worst`, the one he can't abide), "" when nobody is either.
+func dearest(p: Settlement.Person, worst: bool = false) -> StringName:
+	var best: StringName = &""
+	for id: StringName in p.bonds:
+		if (bond(p, id) < 42.0 if worst else bond(p, id) > 62.0) and (best == &"" or (bond(p, id) < bond(p, best)) == worst):
+			best = id
+	return best
+
+
+## {"what", "who", "with", "item", "n", "pay"}; "who" is whom it befell.
+func remember(p: Settlement.Person, what: Dictionary) -> void:
+	var m := what.duplicate()
+	m["day"] = m.get("day", _day())
+	for old: Dictionary in p.memory:
+		if _same(old, m):
+			return
+	p.memory.push_front(m)
+	while p.memory.size() > KEEP:
+		p.memory.pop_back()
+
+
+func _same(a: Dictionary, b: Dictionary) -> bool:
+	return a["what"] == b["what"] and a.get("who") == b.get("who") and a.get("with") == b.get("with") and a.get("item") == b.get("item") and a["day"] == b["day"]
+
+
+## Two of the town saw it; from them it goes round.
+func _seen(what: Dictionary) -> void:
+	if Coop.guest():
+		return
+	var all := town.folk.values()
+	all.shuffle()
+	for p: Settlement.Person in all.slice(0, 2):
+		remember(p, what)
+
+
+## The newest thing of a kind he knows, {} if none.
+func recall(p: Settlement.Person, what: String, who: Variant = null) -> Dictionary:
+	for m: Dictionary in p.memory:
+		if m["what"] == what and (who == null or m.get("who") == who):
+			return m
+	return {}
+
+
+func _count_slain() -> void:
+	var book := get_tree().get_first_node_in_group(&"bestiary") as Bestiary
+	if book == null:
+		return
+	for id: StringName in book._slain:
+		var n := int(book._slain[id]) - int(_slain.get(id, 0))
+		if n > 0 and not _slain.is_empty():
+			var path := "res://data/monsters/%s.tres" % id
+			var kind := load(path) as MonsterData if ResourceLoader.exists(path) else null
+			if kind:
+				var known := {"what": "boss" if kind.is_boss else "slew", "who": &"hunter", "item": id, "n": n, "called": kind.display_name.to_lower()}
+				var grew := false
+				for p: Settlement.Person in town.folk.values():
+					for m: Dictionary in p.memory:
+						if _same(m, known.merged({"day": _day()})):
+							m["n"] = int(m["n"]) + n
+							grew = true
+				if not grew:
+					_seen(known)
+				for p: Settlement.Person in town.folk.values():
+					like(p, 6.0 if kind.is_boss else 0.15 * n)
+	_slain = book._slain.duplicate()
+	if _slain.is_empty():
+		_slain[&"-"] = 0
+
+
+## His opinion of the hunter: 0 .. 100.
+func like(p: Settlement.Person, by: float) -> void:
+	p.regard = clampf(p.regard + by, 0.0, 100.0)
+
+
+func struck(p: Settlement.Person) -> void:
+	like(p, -5.0)
+	remember(p, {"what": "struck", "who": p.data.id})
+
+
+# ---------------------------------------------------------------- his dream
+
+## [words, what it costs], or [] when he has all he wished for.
+func dream(p: Settlement.Person) -> Array:
+	var all: Array = _about(p)["dreams"]
+	return all[p.dream] if p.dream < all.size() else []
+
+
+## At market: has he put enough by? The merchant's carts bring it.
+func market_day(p: Settlement.Person) -> void:
+	if p.data.id != &"godric" and _day() - p.mended > MEND_DAYS and p.gold >= MENDING: # (he sent it round to the smithy)
+		town._pay(p, town.folk[&"godric"], MENDING)
+		p.mended = _day()
+	var want := dream(p)
+	if want.is_empty() or p.gold < int(want[1]) + 10:
+		return
+	p.gold -= int(want[1])
+	p.dream += 1
+	p.happy = 100.0
+	remember(p, {"what": "dream", "who": p.data.id, "dream": want[0]})
+
+
+## What of his purse is his savings, that the town's tithe leaves alone.
+func saves(p: Settlement.Person) -> int:
+	var want := dream(p)
+	return maxi(50, int(want[1]) + 15) if not want.is_empty() else 50
+
+
+# ---------------------------------------------------------------- mornings
+
+func dawn() -> void:
+	for id: StringName in town.folk:
+		var p: Settlement.Person = town.folk[id]
+		p.memory = p.memory.filter(func(m: Dictionary) -> bool: return _day() - int(m["day"]) <= DAYS)
+		p.regard = move_toward(p.regard, 50.0, 0.5)
+		if not p.wish.is_empty() and _day() > int(p.wish["until"]):
+			p.wish = {}
+		if p.fed < 0.8:
+			remember(p, {"what": "hunger", "who": id})
+	var with := town.folk.values().filter(func(p: Settlement.Person) -> bool: return not p.wish.is_empty()).size()
+	var all := town.folk.values()
+	all.shuffle()
+	for p: Settlement.Person in all:
+		if with >= 3:
+			break
+		if p.wish.is_empty() and randf() < 0.4 and make_wish(p):
+			with += 1
+
+
+## Something he would pay the hunter well for, as far as his purse goes.
+func make_wish(p: Settlement.Person) -> bool:
+	var asks: Array = _about(p)["asks"]
+	var id := StringName(asks[randi() % asks.size()])
+	if Settlement.item(id) == null:
+		return false
+	var each := maxi(roundi(Settlement.price(id) * 1.5), 2)
+	var n := mini(randi_range(2, 5), int(p.gold * 0.6) / each)
+	if n < 1:
+		return false
+	p.wish = {"item": id, "n": n, "pay": each * n, "until": _day() + 2}
+	return true
+
+
+## The hunter brings it. True when he had enough of it.
+func grant(p: Settlement.Person, player: Player) -> bool:
+	if p.wish.is_empty():
+		return false
+	var it := Settlement.item(p.wish["item"])
+	var n := int(p.wish["n"])
+	if player.inventory.count_of(it) < n or p.gold < int(p.wish["pay"]):
+		return false
+	player.inventory.take(it, n)
+	player.inventory.add(Settlement.item(Settlement.COIN), int(p.wish["pay"]))
+	if Coop.guest():
+		Coop.ask(&"wish", [p.data.id])
+	granted(p)
+	return true
+
+
+func granted(p: Settlement.Person) -> void:
+	if p.wish.is_empty():
+		return
+	var w := p.wish
+	p.gold = maxi(p.gold - int(w["pay"]), 0)
+	p.give(w["item"], int(w["n"]))
+	p.happy = minf(p.happy + 8.0, 100.0)
+	p.wish = {}
+	like(p, 9.0)
+	remember(p, {"what": "kind", "who": p.data.id, "item": w["item"], "n": w["n"]})
+	town.told()
+	if not Coop.guest():
+		_say_to_hunter(town.man(p.data.id), "thanks", {"item": w["item"], "n": w["n"], "pay": w["pay"]})
+
+
+## The hunter gives him something out of his bag.
+func given(p: Settlement.Person, id: StringName) -> void:
+	p.give(id, 1)
+	var dear := id in p.data.likes or Settlement._is_food(id) and p.fed < 1.2
+	p.happy = minf(p.happy + (7.0 if dear else 3.0), 100.0)
+	like(p, (8.0 if dear else 2.0) + minf(Settlement.price(id) / 12.0, 6.0))
+	remember(p, {"what": "kind", "who": p.data.id, "item": id, "n": 1})
+	town.told()
+	if not Coop.guest():
+		_say_to_hunter(town.man(p.data.id), "given", {})
+
+
+# ---------------------------------------------------------------- what he does of his own will
+
+## Everything he might want of somebody now: [how much, kind, whom, item, how many].
+func wants(m: Townsman) -> Array:
+	var p := m.person
+	var out: Array = []
+	if p.fed < 1.2 and town._meals(p) == 0:
+		for id in DISHES:
+			var s := town.seller_of(id, p)
+			if s and p.gold >= Settlement.price(id):
+				out.append([9.0 if p.fed < 0.8 else 4.0, "food", s.data.id, id, 1])
+				break
+	for line: Dictionary in p.data.makes:
+		for want: StringName in line["needs"]:
+			var kinds := town._kinds_of(want)
+			var there := 0
+			for k: StringName in kinds:
+				there += p.has(k)
+			if there >= int(line["needs"][want]) * 3:
+				continue
+			for k: StringName in kinds:
+				var s := town.seller_of(k, p)
+				var n := mini(mini(4, int(s.wares[k])), p.gold / maxi(Settlement.price(k), 1)) if s else 0
+				if n > 0 and not out.any(func(w: Array) -> bool: return w[1] == "buy" and w[3] == k):
+					out.append([6.0 if there == 0 else 3.0, "buy", s.data.id, k, n])
+					break
+	if p.data.id != &"godric" and p.data.id != &"jocelin" and _day() - p.mended >= MEND_DAYS and p.gold >= MENDING:
+		out.append([4.5, "mend", &"godric", &"", 0])
+	if p.data.id != &"jocelin":
+		for good: StringName in p.wares:
+			var n := int(p.wares[good])
+			if n < 2:
+				continue
+			for other: StringName in town.folk:
+				var q: Settlement.Person = town.folk[other]
+				var use := _can_use(q, good) if q != p and other != &"jocelin" and q.gold >= Settlement.price(good) * 2 + 4 else 0
+				if use > 0:
+					out.append([3.5, "sell", other, good, mini(mini(n, use), q.gold / maxi(Settlement.price(good), 1))])
+			if n >= 5 and town._merchant_takes(town.folk[&"jocelin"], good):
+				out.append([3.0, "sell", &"jocelin", good, mini(n - 3, 6)])
+	for other: StringName in town.folk:
+		var q: Settlement.Person = town.folk[other]
+		if q == p:
+			continue
+		var b := bond(p, other)
+		if q.fed < 1.0 and b > 45.0 and town._meals(q) == 0:
+			for id: StringName in p.goods:
+				if Settlement._is_food(id) and p.has(id) > int(p.data.keeps.get(id, 0)):
+					out.append([5.0 + b / 25.0, "gift", other, id, 1])
+					break
+		if b > 58.0:
+			out.append([b / 45.0 + (1.5 if p.happy < 55.0 or p.dull > 1 else 0.0), "visit", other, &"", 0])
+			if p.gold >= Settlement.DRINK * 2 and int(p.plan[0]) != _day() and int(q.plan[0]) != _day() and not town.is_evening() and not Routine.COOK in [p.data.id, other]:
+				out.append([0.4 + 1.6 * p.data.outgoing, "invite", other, &"", 0])
+		elif b < 32.0 and p.happy > 70.0:
+			out.append([1.0, "peace", other, &"", 0])
+	return out
+
+
+## How many of a thing he has use for: makings for his trade, or one of what he is fond of.
+func _can_use(q: Settlement.Person, id: StringName) -> int:
+	for line: Dictionary in q.data.makes:
+		for want: StringName in line["needs"]:
+			if id in town._kinds_of(want) and q.has(id) < int(line["needs"][want]) * 3:
+				return 4
+	return 1 if id in q.data.likes and q.has(id) == 0 else 0
+
+
+## He makes up his mind and sets off. False when nothing draws him.
+func act(m: Townsman) -> bool:
+	var all := wants(m).filter(func(w: Array) -> bool:
+		var other := town.man(w[2])
+		return other != null and _t >= float(_tried.get("%s %s %s" % [m.data.id, w[1], w[2]], 0.0)) and other.free_to_talk() and other.errand.is_empty() \
+			and other.knight.position.distance_to(m.knight.position) < FAR)
+	if all.is_empty():
+		return false
+	var sum := 0.0
+	for w: Array in all:
+		sum += float(w[0]) * float(w[0]) # (what presses him most comes first, mostly)
+	var at := randf() * sum
+	var pick: Array = all[0]
+	for w: Array in all:
+		at -= float(w[0]) * float(w[0])
+		if at <= 0.0:
+			pick = w
+			break
+	return send(m, pick)
+
+
+func send(m: Townsman, w: Array) -> bool:
+	_tried["%s %s %s" % [m.data.id, w[1], w[2]]] = _t + (60.0 if w[1] in ["buy", "sell", "food"] else 200.0)
+	var other := town.man(w[2])
+	if not m._linger_at(other.knight.position):
+		return false
+	m.errand = {"kind": w[1], "with": w[2], "item": w[3], "n": w[4], "tries": 0}
+	if w[1] in ["sell", "gift"]:
+		m.carry(Settlement.item(w[3]))
+	return true
+
+
+## He has got where he was going: is the one he wants still there? True while he is busy with it.
+func meet(m: Townsman) -> bool:
+	var e := m.errand
+	if e["kind"] == "hunter":
+		m.errand = {}
+		return _speak_to_hunter(m, e)
+	var other := town.man(e["with"])
+	e["tries"] = int(e["tries"]) + 1
+	if other == null or int(e["tries"]) > 5 or other.doing == Townsman.Do.LIE:
+		m.errand = {}
+		m.carry(null)
+		return false
+	if other.knight.position.distance_to(m.knight.position) > 62.0 or not town.talk._same_room(m, other): # he has moved on: after him
+		var held := Settlement.item(e["item"]) if e["kind"] in ["sell", "gift"] else null
+		if not m._linger_at(other.knight.position):
+			m.errand = {}
+			return false
+		m.carry(held)
+		return true
+	if not other.free_to_talk():
+		m.stand()
+		m._wait = 2.0
+		return true
+	m.errand = {}
+	var talk := conversation(m, other, e)
+	if talk.is_empty():
+		m.carry(null)
+		return false
+	return town.talk.hold(m, other, talk["lines"], talk.get("then", Callable()))
+
+
+# ---------------------------------------------------------------- what they say, and what comes of it
+
+func conversation(m: Townsman, other: Townsman, e: Dictionary) -> Dictionary:
+	var p := m.person
+	var q := other.person
+	var id: StringName = e["item"]
+	var n := int(e["n"])
+	match String(e["kind"]):
+		"buy", "food":
+			n = mini(n, int(q.wares.get(id, 0)))
+			var each := friendly_price(q, p, id)
+			n = mini(n, p.gold / each)
+			if n < 1:
+				return {}
+			var which := "buy_food" if e["kind"] == "food" else ("buy_friend" if bond(p, q.data.id) > 68.0 and randf() < 0.6 else ("buy_cold" if bond(p, q.data.id) < 40.0 else "buy"))
+			return _talk(words[which], p, q, {"item": id, "n": n, "pay": each * n}, func() -> void: strike(q, p, id, n, each))
+		"sell":
+			var each := maxi(roundi(Settlement.price(id) * Settlement.BUYS_AT), 1) if q.data.id == &"jocelin" else friendly_price(p, q, id)
+			n = mini(mini(n, int(p.wares.get(id, 0))), q.gold / each)
+			if n < 1:
+				return {}
+			return _talk(words["sell_merchant" if q.data.id == &"jocelin" else "sell"], p, q, {"item": id, "n": n, "pay": each * n}, func() -> void: strike(p, q, id, n, each))
+		"mend":
+			return _talk(words["mend"], p, q, {"pay": MENDING}, func() -> void: _mend(p, q))
+		"gift":
+			if p.has(id) < 1:
+				return {}
+			return _talk(words["gift"], p, q, {"item": id, "n": 1}, func() -> void: _give(p, q, id))
+		"invite":
+			return _invite(p, q)
+		"peace":
+			return _talk(words["peace"], p, q, {}, func() -> void: grow(p, q, 12.0))
+	var t := small_talk(m, other)
+	return t if not t.is_empty() and randf() < 0.6 else _talk(words["visit"], p, q, {})
+
+
+## A little less for a friend, a little more for one he can't abide.
+func friendly_price(seller: Settlement.Person, buyer: Settlement.Person, id: StringName) -> int:
+	var b := bond(seller, buyer.data.id)
+	return maxi(roundi(Settlement.price(id) * (0.9 if b > 68.0 else (1.15 if b < 40.0 else 1.0))), 1)
+
+
+## Hand on it: the goods and the coin change hands.
+func strike(seller: Settlement.Person, buyer: Settlement.Person, id: StringName, n: int, each: int) -> void:
+	var done := 0
+	while done < n and int(seller.wares.get(id, 0)) > 0 and buyer.gold >= each:
+		town._hand_over(seller, buyer, id, each)
+		done += 1
+	if done == 0:
+		return
+	deals += 1
+	grow(seller, buyer, 1.0)
+	if id == &"iron_tools" and buyer.data.id != &"jocelin" and buyer.tools < 3:
+		buyer.give(id, -1)
+		buyer.tools += 1
+	elif Settlement._is_food(id) and buyer.fed < 1.2 and buyer.has(id) > 0:
+		buyer.give(id, -1) # (he eats it there and then)
+		buyer.fed = minf(buyer.fed + 0.75, 2.0)
+	var sale := {"what": "sale", "who": seller.data.id, "with": buyer.data.id, "item": id, "n": done, "pay": done * each}
+	remember(seller, sale)
+	remember(buyer, sale)
+	var a := town.man(seller.data.id)
+	var b := town.man(buyer.data.id)
+	a.carry(null)
+	b.carry(Settlement.item(id)) # till he is back at his work
+	if a.knight.visible:
+		a.knight.play_sound(&"pluck")
+	town.told()
+
+
+func _give(p: Settlement.Person, q: Settlement.Person, id: StringName) -> void:
+	if p.has(id) < 1:
+		return
+	p.give(id, -1)
+	q.fed = minf(q.fed + 0.75, 2.0)
+	q.happy = minf(q.happy + 5.0, 100.0)
+	p.happy = minf(p.happy + 3.0, 100.0)
+	grow(p, q, 9.0)
+	for one: Settlement.Person in [p, q]:
+		remember(one, {"what": "gift", "who": q.data.id, "with": p.data.id, "item": id, "n": 1})
+	town.man(p.data.id).carry(null)
+	town.told()
+
+
+func _mend(p: Settlement.Person, smith: Settlement.Person) -> void:
+	if p.gold < MENDING:
+		return
+	town._pay(p, smith, MENDING)
+	p.mended = _day()
+	deals += 1
+	grow(p, smith, 1.0)
+	var at := town.man(smith.data.id)
+	if at.knight.visible:
+		at.knight.play_sound(&"shield_block")
+	town.told()
+
+
+## "The tavern tonight?" He says yes if he has the coin and the mind for it; then they both go.
+func _invite(p: Settlement.Person, q: Settlement.Person) -> Dictionary:
+	var odds := town.evening_odds(q)
+	var sum := 0.0
+	for what: StringName in odds:
+		sum += float(odds[what])
+	var yes: bool = float(odds[&"tavern"]) > 0.0 and randf() < clampf(float(odds[&"tavern"]) / maxf(sum, 1.0) + bond(q, p.data.id) / 220.0, 0.05, 0.95)
+	return _talk(words["invite_yes" if yes else "invite_no"], p, q, {}, func() -> void:
+		if yes:
+			p.plan = [_day(), &"tavern", q.data.id]
+			q.plan = [_day(), &"tavern", p.data.id])
+
+
+## What two who meet have to say to each other out of their own lives; {} leaves it to TownTalk's chats.
+func small_talk(m: Townsman, other: Townsman) -> Dictionary:
+	var p := m.person
+	var q := other.person
+	var b := bond(p, q.data.id)
+	if b < 38.0 and randf() < 0.35:
+		return _talk(words["tiff"], p, q, {}, func() -> void:
+			grow(p, q, -2.0)
+			for one: Settlement.Person in [p, q]:
+				remember(one, {"what": "tiff", "who": p.data.id, "with": q.data.id}), true)
+	if randf() < 0.55:
+		for tale: Dictionary in p.memory:
+			var t := tell(p, q, tale)
+			if not t.is_empty():
+				return t
+	var how := state(q)
+	if how == "hungry" and b > 45.0:
+		for id: StringName in p.goods:
+			if Settlement._is_food(id) and p.has(id) > int(p.data.keeps.get(id, 0)):
+				return _talk(words["gift"], p, q, {"item": id, "n": 1}, func() -> void: _give(p, q, id))
+	return _talk(words["how"][how], p, q, _dream_facts(q))
+
+
+## A tale he knows and the other doesn't, not told to whom it is about.
+func tell(p: Settlement.Person, q: Settlement.Person, tale: Dictionary) -> Dictionary:
+	if tale.get("who") == q.data.id or tale.get("with") == q.data.id or q.memory.any(func(m: Dictionary) -> bool: return _same(m, tale)):
+		return {}
+	var own: bool = tale.get("who") == p.data.id or (tale["what"] == "gift" and tale.get("with") == p.data.id)
+	if own and tale["what"] == "gift" and tale.get("with") == p.data.id:
+		return {} # (he does not boast of it)
+	if tale["what"] == "hunger" and own:
+		return {}
+	var key := "%s_%s" % [tale["what"], "own" if own else "of"]
+	if tale["what"] == "sale" and tale.get("with") == p.data.id:
+		return {}
+	if not (words["news"] as Dictionary).has(key):
+		return {}
+	return _talk(words["news"][key], p, q, tale, func() -> void: remember(q, tale), true)
+
+
+## How he fares, in a word: what troubles him first.
+func state(p: Settlement.Person) -> String:
+	if p.fed < 0.9:
+		return "hungry"
+	if not p.needs.get(&"supplies", true):
+		return "idle"
+	if p.happy < 45.0:
+		return "low"
+	if p.energy < 35.0:
+		return "tired"
+	if p.gold < 6:
+		return "poor"
+	var want := dream(p)
+	if not want.is_empty() and int(want[1]) > p.gold and randf() < 0.45:
+		return "dream"
+	return "rich" if p.gold > 110 and randf() < 0.5 else "well"
+
+
+func _dream_facts(p: Settlement.Person) -> Dictionary:
+	var want := dream(p)
+	return {"dream": want[0], "left": maxi(int(want[1]) - p.gold, 1)} if not want.is_empty() else {}
+
+
+## One of these talks with the facts put in. `at_end`: what comes of it comes when it is over.
+func _talk(from: Array, p: Settlement.Person, q: Settlement.Person, facts: Dictionary, then: Callable = Callable(), at_end: bool = false) -> Dictionary:
+	var pick: Array = from[randi() % from.size()]
+	for tries in 4:
+		if not String(pick[0][1]) in _heard:
+			break
+		pick = from[randi() % from.size()]
+	_heard.append(String(pick[0][1]))
+	if _heard.size() > 30:
+		_heard.pop_front()
+	var with := facts.duplicate()
+	with["a"] = p.data.id
+	with["b"] = q.data.id
+	var lines: Array = []
+	for l: Array in pick:
+		var row := l.duplicate()
+		row[1] = fill(l[1], with)
+		lines.append(row)
+	if at_end and then.is_valid():
+		lines[-1][1] = "*" + String(lines[-1][1]).trim_prefix("*")
+	return {"lines": lines, "then": then}
+
+
+# ---------------------------------------------------------------- with the hunter
+
+## What he says when the hunter speaks to him: what is on his mind.
+func to_hunter(m: Townsman) -> String:
+	var p := m.person
+	var kinds: Array = [] # [how much, kind, facts]
+	kinds.append([1.6, "loved" if p.regard >= 78.0 else ("liked" if p.regard >= 60.0 else ("disliked" if p.regard < 35.0 else "stranger")), {}])
+	for what: String in ["slew", "boss", "fell"]:
+		var tale := recall(p, what)
+		if not tale.is_empty():
+			kinds.append([5.0 if what == "boss" else 2.0, what, tale])
+	for what: String in ["kind", "struck", "sale", "gift", "tiff"]:
+		var tale := recall(p, what, p.data.id)
+		if not tale.is_empty():
+			kinds.append([1.4, what, tale])
+	var how := state(p)
+	if how in ["hungry", "poor", "tired", "low", "idle"]:
+		kinds.append([3.0, how, {}])
+	kinds.append([1.2, "dream", _dream_facts(p)] if not dream(p).is_empty() else [0.8, "content", {"dream": (_about(p)["dreams"] as Array)[-1][0]}])
+	if int(p.plan[0]) == _day() and p.plan[1] != &"":
+		kinds.append([2.2, "plan", {"with": p.plan[2]}])
+	if not p.wish.is_empty():
+		kinds.append([4.0, "wish", p.wish])
+	if dearest(p) != &"":
+		kinds.append([0.8, "friend", {"with": dearest(p)}])
+	if dearest(p, true) != &"":
+		kinds.append([0.8, "rival", {"with": dearest(p, true)}])
+	if not m.errand.is_empty() and m.errand["kind"] != "hunter":
+		kinds.append([6.0, "errand", {"with": m.errand["with"]}])
+	if town.talk.time_of_day() == "night":
+		kinds.append([3.0, "night", {}])
+	for tale: Dictionary in p.memory:
+		var key := "%s_of" % tale["what"]
+		if tale.get("who") != p.data.id and tale.get("with") != p.data.id and (words["hunter_news"] as Dictionary).has(key):
+			kinds.append([1.2, key, tale])
+	var sum := 0.0
+	for k: Array in kinds:
+		sum += float(k[0])
+	var at := randf() * sum
+	for k: Array in kinds:
+		at -= float(k[0])
+		if at <= 0.0:
+			return _to_him(p, k[1], k[2])
+	return _to_him(p, "stranger", {})
+
+
+func _to_him(p: Settlement.Person, kind: String, facts: Dictionary) -> String:
+	var all: Array = words["hunter"][kind] if (words["hunter"] as Dictionary).has(kind) else words["hunter_news"][kind]
+	var with := facts.duplicate()
+	with["a"] = p.data.id
+	return fill(town.talk._fresh(all), with)
+
+
+func _say_to_hunter(m: Townsman, kind: String, facts: Dictionary) -> void:
+	m.said = _to_him(m.person, kind, facts)
+	town.talk.say(m, m.said, "", 3.0)
+
+
+## Now and then somebody walks up to a hunter who has time: to ask for something, to thank him, to tell him the news.
+func _seek_hunter() -> void:
+	if _t < _hunter_at:
+		return
+	for who in Coop.players(get_tree()):
+		if who.combat_stance or who.is_riding() or who.on_boards or who.is_knocked_out() or not TownPlan.TOWN.has_point(Home.tile_at(who.global_position)) or town.home.is_indoor(Home.tile_at(who.global_position)):
+			continue
+		var best: Townsman = null
+		var why := ""
+		var most := 0.0
+		for m in town.men():
+			var far := m.knight.position.distance_to(who.global_position)
+			if far > 16.0 * 16.0 or far < 40.0 or not m.free_to_talk() or m.is_seated() or not m.errand.is_empty() or town.home.is_indoor(Home.tile_at(m.knight.position)) or m.spoke_to_hunter == _day():
+				continue
+			var p := m.person
+			var reason := ["", 0.0]
+			if not p.wish.is_empty():
+				var has: bool = who == _hunter() and who.inventory.count_of(Settlement.item(p.wish["item"])) >= int(p.wish["n"])
+				reason = ["wish_ready" if has else "wish", 6.0 if has else 3.0]
+			elif p.regard >= 72.0 and who == _hunter() and _present(p) != &"":
+				reason = ["present", 4.0]
+			elif p.regard >= 55.0:
+				reason = ["news", 1.0 + p.regard / 60.0]
+			if float(reason[1]) * randf_range(0.6, 1.4) > most:
+				most = float(reason[1])
+				best = m
+				why = reason[0]
+		if best and best.go(who.global_position, 30.0, Townsman.Do.REST, true):
+			_hunter_at = _t + randf_range(HUNTER_REST[0], HUNTER_REST[1])
+			best.errand = {"kind": "hunter", "why": why, "who": who, "tries": 0}
+			best.spoke_to_hunter = _day()
+			return
+
+
+## A thing of his he could give the hunter for the road.
+func _present(p: Settlement.Person) -> StringName:
+	for id: StringName in p.wares:
+		var it := Settlement.item(id)
+		if int(p.wares[id]) > 1 and it.kind == ItemData.Kind.FOOD and Settlement.price(id) <= 24:
+			return id
+	return &""
+
+
+func _speak_to_hunter(m: Townsman, e: Dictionary) -> bool:
+	var who := e["who"] as Player if is_instance_valid(e["who"]) else null
+	if who == null or who.global_position.distance_to(m.knight.position) > 70.0:
+		return false
+	var p := m.person
+	m.greet(who.global_position)
+	m._wait = 6.5
+	var first := _to_him(p, "approach", {})
+	var second := ""
+	match String(e["why"]):
+		"wish", "wish_ready":
+			if p.wish.is_empty():
+				return false
+			second = _to_him(p, e["why"], p.wish)
+		"present":
+			var id := _present(p)
+			if id == &"" or not who.inventory.has_room(Settlement.item(id), 1):
+				return false
+			second = _to_him(p, "present", {"item": id, "n": 1})
+			p.wares[id] = int(p.wares[id]) - 1
+			who.inventory.add(Settlement.item(id), 1)
+			who.play_sound(&"pluck")
+			like(p, -12.0) # (not every day)
+			town.told()
+		_:
+			second = to_hunter(m)
+	town.talk.say(m, first, "", 2.0)
+	town.talk.later(2.5, m, second)
+	town.talk._hush("hunter " + m.data.id, 90.0)
+	town.talk._hush("self " + m.data.id, 20.0)
+	return true
+
+
+# ---------------------------------------------------------------- to himself
+
+func alone(m: Townsman) -> String:
+	var p := m.person
+	var kinds: Array = []
+	var how := state(p)
+	if how in ["hungry", "poor", "tired"]:
+		kinds.append([how, {}])
+	if not dream(p).is_empty() and p.gold < int(dream(p)[1]) and randf() < 0.4:
+		kinds.append(["dream", _dream_facts(p)])
+	var sale := recall(p, "sale", p.data.id)
+	if not sale.is_empty():
+		kinds.append(["sale", sale])
+	var tiff := recall(p, "tiff")
+	if not tiff.is_empty() and p.data.id in [tiff["who"], tiff["with"]]:
+		kinds.append(["tiff", {"with": tiff["with"] if tiff["who"] == p.data.id else tiff["who"]}])
+	if int(p.plan[0]) == _day() and p.plan[1] != &"" and not town.is_evening():
+		kinds.append(["plan", {"with": p.plan[2]}])
+	if kinds.is_empty():
+		return ""
+	var k: Array = kinds[randi() % kinds.size()]
+	return fill(town.talk._fresh(words["alone"][k[0]]), k[1])
+
+
+# ---------------------------------------------------------------- the words
+
+func fill(line: String, facts: Dictionary) -> String:
+	var n := int(facts.get("n", 1))
+	var with := {"a": called(facts.get("a", &"")), "b": called(facts.get("b", &"")), "w": called(facts.get("with", &"")), "s": called(facts.get("who", &"")),
+		"pay": number(int(facts.get("pay", 0))), "ask": number(int(facts.get("pay", 0)) + maxi(int(facts.get("pay", 0)) / 3, 2)), "left": number(int(facts.get("left", 0))), "dream": String(facts.get("dream", "")), "dreamt": _whose(facts, "thy", "thyself", "thou didst"), "dreamh": _whose(facts, "his", "himself", "he did")}
+	if facts.has("item"):
+		var name_: Array = [facts["called"], "%ss" % facts["called"]] if facts.has("called") else thing(facts["item"])
+		if facts.has("called"):
+			name_ = [("the " if facts["what"] == "boss" else ("an " if String(name_[0])[0] in "aeiou" else "a ")) + String(name_[0]), {"wolf": "wolves"}.get(name_[0], name_[1]), {"wolf": "wolves"}.get(name_[0], name_[1])]
+		with["goods"] = String(name_[0]) if n == 1 else "%s %s" % [number(n), name_[1]]
+		with["item"] = String(name_[2])
+	for key: String in with.keys():
+		with[key.capitalize()] = String(with[key]).left(1).to_upper() + String(with[key]).substr(1)
+	var out := line.format(with)
+	return out
+
+
+## His dream as another says it: "an axe with my name" is "thy name" to him, "his name" of him.
+func _whose(facts: Dictionary, my: String, myself: String, i_did: String) -> String:
+	return String(facts.get("dream", "")).replace("myself", myself).replace(" my ", " %s " % my).replace("I did", i_did)
+
+
+func called(who: Variant) -> String:
+	var p: Settlement.Person = town.folk.get(StringName(String(who)))
+	return p.data.display_name if p else ("the hunter" if String(who) == "hunter" else "")
+
+
+## ["a carrot", "carrots", "carrots"]
+func thing(id: StringName) -> Array:
+	if (words["names"] as Dictionary).has(String(id)):
+		return words["names"][String(id)]
+	var it := Settlement.item(id)
+	var n := it.display_name.to_lower() if it else "thing"
+	var many := n if n.ends_with("s") else n + "s"
+	return [("an " if n.left(1) in "aeiou" else "a ") + n if not n.ends_with("s") else n, many, many]
+
+
+func number(n: int) -> String:
+	var small: Array = words["numbers"]
+	if n >= 0 and n < small.size():
+		return small[n]
+	if n < 0 or n > 999:
+		return str(n)
+	if n >= 100:
+		return "%s hundred%s" % [small[n / 100], " and " + number(n % 100) if n % 100 > 0 else ""]
+	const TENS := ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+	return TENS[n / 10] + ("-" + String(small[n % 10]) if n % 10 > 0 else "")

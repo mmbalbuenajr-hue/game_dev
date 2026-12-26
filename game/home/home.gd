@@ -1652,7 +1652,7 @@ func save_state() -> Dictionary:
 		var p: Dictionary = pieces[key]
 		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
 			(p["lamp"] as Lamp).save_state() if p["lamp"] else null])
-	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true}
+	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true, "no_dead_plot": true}
 
 
 func load_state(state: Dictionary) -> void:
@@ -1668,6 +1668,11 @@ func load_state(state: Dictionary) -> void:
 			left.append_array((r[3] as Array).filter(func(e: Array) -> bool: return not e.is_empty()))
 			return false)
 		HomeStarter.raise_town(self)
+	if not state.has("no_dead_plot"): # from when dead plants and a scarecrow stood by the well
+		rows = rows.filter(func(r: Array) -> bool: return StringName(r[0]) != &"scarecrow" or r[1] != Vector2i(137, 97))
+		var farm := get_tree().get_first_node_in_group(&"farm_land") as FarmLand # (it has its state by now: SaveGame.PARTS)
+		if farm:
+			farm.drop_withered(TownPlan.OLD_FIELD)
 	if not state.has("looks"): # from before the houses differed
 		rows = rows.map(func(r: Array) -> Array: return [HomeStarter.dressed(StringName(r[0]), r[1])] + r.slice(1))
 	if not state.has("doorways"): # from before single doors were wide: the signs hung where the frame is now

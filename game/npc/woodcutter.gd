@@ -101,9 +101,9 @@ func _work() -> void:
 
 ## One stroke of the axe at a time; the blow lands on the clip's impact frame.
 func _chop() -> void:
-	var tree := _tree as Harvestable
+	var tree: Harvestable = _tree as Harvestable if is_instance_valid(_tree) else null # (it may be gone: felled by the hunter, or its land taken down)
 	var s := knight.sprite
-	if not is_instance_valid(_tree) or tree == null or tree.is_breaking() or tree.is_queued_for_deletion():
+	if tree == null or tree.is_breaking() or tree.is_queued_for_deletion():
 		stand()
 		doing = Do.THINK
 		return
@@ -164,7 +164,7 @@ func _replant(at: Vector2) -> void:
 		if regrowth.trees.has(key) and int(regrowth.trees[key]["stage"]) == TreeRegrowth.Stage.STUMP:
 			regrowth.step(key, TreeRegrowth.Stage.SAPLING)
 			Coop.tell(&"grow", [key, TreeRegrowth.Stage.SAPLING])
-			SpeechBubble.say(knight, "ONE DOWN, ONE PLANTED", 36.0, 1.8))
+			SpeechBubble.say(knight, "One down, one planted", 36.0, 1.8))
 
 
 ## Time runs faster than he walks (T held, or the night slept through): his work gets done all the same.
@@ -190,10 +190,10 @@ func night_shift() -> void:
 
 func words() -> String:
 	if doing == Do.WORK and _job == Job.CHOP:
-		return "MIND YOUR HEAD!"
+		return "Mind your head!"
 	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
 	if weather and weather.current and weather.current.id == &"blizzard":
-		return "I'LL NOT STIR OUT IN THAT"
+		return "I'll not stir out in that"
 	var now := Seasons.now(get_tree())
 	if now and not now.wat_lines.is_empty() and randf() < 0.5:
 		return now.wat_lines[randi() % now.wat_lines.size()]

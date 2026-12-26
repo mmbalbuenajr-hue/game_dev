@@ -37,7 +37,9 @@ func _watch_swings() -> void:
 				var to := m.knight.position - from
 				if to.length() < reach + 10.0 and to.normalized().dot(aim.normalized()) > 0.3 and m.doing != Townsman.Do.LIE and _rested("ouch " + m.data.id):
 					_hush("ouch " + m.data.id, 4.0)
-					say(m, _one("ouch"), "", 1.4))
+					say(m, _one("ouch"), "", 1.4)
+					if not Coop.guest():
+						town.minds.struck(m.person))
 
 
 func _process(delta: float) -> void:
@@ -49,7 +51,7 @@ func _process(delta: float) -> void:
 	for l: Array in _later.duplicate():
 		if _t >= float(l[0]):
 			_later.erase(l)
-			say(l[1], l[2], l[3])
+			say(l[1], l[2], l[3], 1.4 + String(l[2]).length() * 0.045)
 	_look -= delta
 	if _look <= 0.0:
 		_look = 0.7
@@ -94,13 +96,14 @@ func _alone(m: Townsman) -> void:
 			_hush("hunter " + m.data.id, randf_range(80.0, 160.0))
 			_hush("self " + m.data.id, 12.0)
 			m.greet(p.global_position)
-			say(m, _one("player_dusk" if time_of_day() in ["dusk", "night"] and randf() < 0.4 else "player"), "", 1.8)
+			say(m, town.minds.to_hunter(m) if randf() < 0.6 else _one("player_dusk" if time_of_day() in ["dusk", "night"] and randf() < 0.4 else "player"), "", 2.6)
 			return
 	if m.role != &"sleep" and _rested("self " + m.data.id) and _busy_bubbles(m) == 0:
 		var first := not _quiet.has("self " + m.data.id)
 		_hush("self " + m.data.id, randf_range(28.0, 75.0))
 		if not first:
-			say(m, mutter(m), "note" if randf() < (0.6 if m.role == &"feast" else 0.1) else "", 2.0)
+			var own := town.minds.alone(m) if randf() < 0.35 else ""
+			say(m, own if own != "" else mutter(m), "note" if randf() < (0.6 if m.role == &"feast" else 0.1) else "", 2.0)
 
 
 func _busy_bubbles(m: Townsman) -> int:
@@ -130,6 +133,10 @@ func _hush(what: String, seconds: float) -> void:
 
 ## The two fall to talking. `a` goes up to `b` when both are on their feet.
 func start(a: Townsman, b: Townsman) -> void:
+	if randf() < 0.6: # of their own lives
+		var own := town.minds.small_talk(a, b)
+		if not own.is_empty() and hold(a, b, own["lines"], own["then"]):
+			return
 	var n := _pick(a, b)
 	if n < 0:
 		return
@@ -138,6 +145,18 @@ func start(a: Townsman, b: Townsman) -> void:
 	if _lately.size() > 24:
 		_lately.pop_front()
 	var men := [a, b] if _fits(chat["who"], a, b) and (not _fits(chat["who"], b, a) or randf() < 0.5) else [b, a]
+	_begin(men, chat["lines"], a, b, Callable())
+
+
+## `a` says these lines with `b`; `then` is done at the line marked *.
+func hold(a: Townsman, b: Townsman, lines: Array, then: Callable) -> bool:
+	if not a.knight or not b.knight or b.chatting or a.chatting:
+		return false
+	_begin([a, b], lines, a, b, then)
+	return true
+
+
+func _begin(men: Array, lines: Array, a: Townsman, b: Townsman, then: Callable) -> void:
 	a.chatting = true
 	b.chatting = true
 	var apart := a.knight.position - b.knight.position
@@ -146,7 +165,7 @@ func start(a: Townsman, b: Townsman) -> void:
 	b.listen_to(a)
 	if not meet:
 		a.listen_to(b)
-	chats.append({"men": men, "lines": chat["lines"], "i": 0, "left": 0.4, "meet": 6.0 if meet else 0.0})
+	chats.append({"men": men, "lines": lines, "then": then, "i": 0, "left": 0.4, "meet": 6.0 if meet else 0.0})
 
 
 func _go_on(c: Dictionary, delta: float) -> void:
@@ -172,13 +191,19 @@ func _go_on(c: Dictionary, delta: float) -> void:
 		talked += 1
 		for m: Townsman in men:
 			m.person.happy = minf(m.person.happy + 0.4, 100.0)
+		town.minds.grow((men[0] as Townsman).person, (men[1] as Townsman).person, 0.5)
 		_end(c)
 		return
 	var line: Array = lines[i]
 	var speaker: Townsman = men[int(line[0])]
 	var other: Townsman = men[1 - int(line[0])]
-	var hold := 1.1 + String(line[1]).length() * 0.045
-	say(speaker, String(line[1]).format([(men[0] as Townsman).data.display_name, (men[1] as Townsman).data.display_name]), "", hold)
+	var spoken := String(line[1])
+	if spoken.begins_with("*"):
+		spoken = spoken.substr(1)
+		if (c["then"] as Callable).is_valid():
+			(c["then"] as Callable).call()
+	var hold := 1.3 + spoken.length() * 0.05
+	say(speaker, spoken.format([(men[0] as Townsman).data.display_name, (men[1] as Townsman).data.display_name]), "", hold)
 	if line.size() > 2:
 		_later.append([_t + hold * 0.75, other, "", String(line[2])])
 	c["i"] = i + 1
@@ -303,6 +328,11 @@ func mutter(m: Townsman) -> String:
 
 
 # ---------------------------------------------------------------- saying it
+
+## In a moment.
+func later(seconds: float, m: Townsman, words: String) -> void:
+	_later.append([_t + seconds, m, words, ""])
+
 
 ## Over his head, here and in every player's world.
 func say(m: Townsman, words: String, emote: String = "", hold: float = 1.2) -> void:

@@ -429,7 +429,7 @@ const ATTACKS := [
 	# on a foe caught winding up or attacking.
 	{"id": "shield_slam", "display_name": "Shield Slam",
 		"description": "Raise the shield high and drive it into the ground. The shockwave hits all around you and stuns.", "input": &"heavy", "source": AttackData.Source.SECONDARY,
-		"animation": &"shield_slam", "speed_scale": 1.5, "finisher_sequence": "HHH", "callout": "SHIELD SLAM!",
+		"animation": &"shield_slam", "speed_scale": 1.5, "finisher_sequence": "HHH", "callout": "Shield Slam!",
 		"damage_scale": 1.2, "damage_split": {&"blunt": 1.0}, "poise_damage": 34.0, "interrupt_poise_bonus": 0.5,
 		"stagger_power": 2.6, "knockback": 130.0, "crowd_control": &"stun", "cc_duration": 1.0,
 		"hit_frames": [5], "shape": AttackData.Shape.CIRCLE, "reach": 40.0, "max_targets": 0,
@@ -1742,7 +1742,7 @@ func _build_farm(root: Node2D, entities: Node2D) -> void:
 	for y in range(WITHERED_PLOTS.position.y, WITHERED_PLOTS.end.y):
 		for x in range(WITHERED_PLOTS.position.x, WITHERED_PLOTS.end.x):
 			withered.append(Vector2i(x, y))
-	farm.set("withered_plots", withered)
+	# (none for now, Manny: farm.set("withered_plots", withered) puts dead plants there again)
 	var dead: Array[Texture2D] = []
 	var i := 0
 	while ResourceLoader.exists(FARM_ART + "withered_%d.png" % i):

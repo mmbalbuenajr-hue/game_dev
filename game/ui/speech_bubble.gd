@@ -1,18 +1,19 @@
 class_name SpeechBubble
 extends Node2D
 ## A pixel-art chat bubble over a character's head (a special skill's name: "SHIELD SLAM!"). Pops in
-## with a little overshoot, holds, then rises and fades. Drawn in world pixels (Silkscreen 8 px), so it
-## stays crisp at the game's scale. SpeechBubble.say(parent, text) makes one; a new one replaces the old.
+## with a little overshoot, holds, then rises and fades. Drawn in world pixels (Grenze Gotisch, a readable
+## medieval hand, in capitals and small letters). SpeechBubble.say(parent, text) makes one; a new one replaces the old.
 
-const FONT := preload("res://assets/fonts/silkscreen.woff2")
-const FONT_SIZE := 8
+const FONT := preload("res://assets/fonts/grenze_gotisch.woff2")
+const FONT_SIZE := 12
+const LEADING := 11
 const PAPER := Color("f4e7c6")
 const PAPER_SHADE := Color("d9c69a")
 const INK := Color("2a1a12")
 const TEXT := Color("8a2a14")
 const GOLD := Color("e8b341")
 
-const LINE := 30 ## letters; longer goes on two lines
+const LINE := 150.0 ## px; longer goes on more lines
 ## Little pictures, a letter a pixel (COLORS).
 const EMOTES := {
 	"laugh": ["..YYYYY..", ".YYYYYYY.", "YYKYYYKYY", "YKYKYKYKY", "YYYYYYYYY", "YKKKKKKKY", "YYKRRRKYY", ".YYKKKYY.", "..YYYYY.."],
@@ -53,13 +54,13 @@ static func say(parent: Node2D, text: String, height: float = 38.0, hold_seconds
 
 
 func _ready() -> void:
-	_lines = _fold(text)
+	_lines = fold(text)
 	var w := 0
 	for l in _lines:
 		w = maxi(w, ceili(_width(l)))
 	if EMOTES.has(emote):
 		w += 9 + (4 if text != "" else 0)
-	_size = Vector2i(w + 10, 13 + 9 * maxi(_lines.size() - 1, 0))
+	_size = Vector2i(w + 10, 15 + LEADING * maxi(_lines.size() - 1, 0))
 	scale = Vector2.ZERO
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
@@ -109,8 +110,7 @@ func _draw() -> void:
 			draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), Color(GOLD, a * 0.5))
 	# The text, with a one-pixel drop shadow.
 	for i in _lines.size():
-		var base := Vector2(x0 + 5, y0 + 9 + 9 * i)
-		draw_string(FONT, base + Vector2(0, 1), _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, PAPER_SHADE)
+		var base := Vector2(x0 + 5, y0 + 11 + LEADING * i)
 		draw_string(FONT, base, _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
 	if EMOTES.has(emote):
 		var picture: Array = EMOTES[emote]
@@ -126,15 +126,23 @@ func _width(line: String) -> float:
 	return FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 
 
-## Two lines of about the same length when it is long.
-static func _fold(words: String) -> PackedStringArray:
-	if words.length() <= LINE:
-		return PackedStringArray([words] if words != "" else [])
-	var best := -1
-	for i in words.length():
-		if words[i] == " " and absi(i * 2 - words.length()) < absi(best * 2 - words.length()):
-			best = i
-	return PackedStringArray([words.left(best), words.substr(best + 1)]) if best > 0 else PackedStringArray([words])
+## As few lines as it takes, of about the same length.
+static func fold(words: String, most: float = LINE) -> PackedStringArray:
+	if words == "":
+		return PackedStringArray()
+	var whole := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var wide := whole / ceilf(whole / most) + 14.0
+	var out := PackedStringArray()
+	var line := ""
+	for word in words.split(" "):
+		var longer := word if line == "" else line + " " + word
+		if line != "" and FONT.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > minf(wide, most + 6.0):
+			out.append(line)
+			line = word
+		else:
+			line = longer
+	out.append(line)
+	return out
 
 
 func _box(r: Rect2i, c: Color) -> void:

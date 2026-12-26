@@ -214,6 +214,13 @@ func till(cell: Vector2i) -> bool:
 	return true
 
 
+## Takes every dead plot off a piece of ground: plain ground again.
+func drop_withered(ground: Rect2i) -> void:
+	for cell: Vector2i in plots.keys():
+		if ground.has_point(cell) and is_withered(cell):
+			untill(cell)
+
+
 ## Pulls the withered plant off a plot (it stays tilled, ready to plant).
 func clear_withered(cell: Vector2i) -> bool:
 	if not is_withered(cell):

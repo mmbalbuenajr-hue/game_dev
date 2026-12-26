@@ -11,7 +11,7 @@
 [resource]
 script = ExtResource("5_gv6u0")
 id = &"aldous"
-display_name = "ALDOUS"
+display_name = "Aldous"
 trade = "Alchemist"
 order = 5
 home = &"apothecary"
@@ -62,4 +62,4 @@ legs_tint = Color(0.32941177, 0.29803923, 0.3764706, 1)
 hood_tint = Color(0.47843137, 0.41568628, 0.59607846, 1)
 hair_dark = Color(0.5411765, 0.5254902, 0.5019608, 1)
 hair_light = Color(0.78431374, 0.76862746, 0.7372549, 1)
-lines = PackedStringArray("TOUCH NOT THE PURPLE ONE", "NIGHTBELLS OPEN ONLY IN THE DARK", "MARSHWORT MENDS MOST ILLS", "SMELL\'ST THOU BURNING?")
+lines = PackedStringArray("Touch not the purple one", "Nightbells open only in the dark", "Marshwort mends most ills", "Smell'st thou burning?")

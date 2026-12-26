@@ -11,7 +11,7 @@
 [resource]
 script = ExtResource("5_frner")
 id = &"hodge"
-display_name = "HODGE"
+display_name = "Hodge"
 trade = "Herdsman"
 order = 10
 home = &"hodge"
@@ -99,4 +99,4 @@ legs_tint = Color(0.41960785, 0.3372549, 0.26666668, 1)
 hood_tint = Color(0.65882355, 0.45490196, 0.36078432, 1)
 hair_dark = Color(0.41568628, 0.2901961, 0.14117648, 1)
 hair_light = Color(0.65882355, 0.5019608, 0.23529412, 1)
-lines = PackedStringArray("THE RED COW KNOWS HER NAME. NOT MINE.", "SHUT THE GATE, SIR. ALWAYS THE GATE.", "A GOAT IS A SHEEP THAT READ A BOOK", "WARM HAY, WARM BREATH. BEST BED THERE IS.")
+lines = PackedStringArray("The red cow knows her name. Not mine.", "Shut the gate, sir. Always the gate.", "A goat is a sheep that read a book", "Warm hay, warm breath. Best bed there is.")

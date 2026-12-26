@@ -11,7 +11,7 @@
 [resource]
 script = ExtResource("4_gkufk")
 id = &"perrin"
-display_name = "PERRIN"
+display_name = "Perrin"
 trade = "Fisherman"
 order = 1
 home = &"perrin"
@@ -66,4 +66,4 @@ legs_tint = Color(0.43529412, 0.4862745, 0.53333336, 1)
 hair_dark = Color(0.16470589, 0.14901961, 0.13333334, 1)
 hair_light = Color(0.2901961, 0.26666668, 0.23529412, 1)
 tool = ExtResource("5_adqfb")
-lines = PackedStringArray("THE GREAT ONES KEEP TO THE DEEP", "SOFTLY! THOU\'LT FRIGHT THEM", "OLD MOSSBACK DWELLS THERE. I SWEAR IT.", "FRIDAY FEEDS ME WELL")
+lines = PackedStringArray("The great ones keep to the deep", "Softly! Thou'lt fright them", "Old Mossback dwells there. I swear it.", "Friday feeds me well")

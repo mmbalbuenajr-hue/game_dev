@@ -1,0 +1,2572 @@
+{
+ "buy": [
+  [
+   [
+    0,
+    "{b}! Hast thou {goods} to spare?"
+   ],
+   [
+    1,
+    "For {pay} coin I have."
+   ],
+   [
+    0,
+    "*Done. And here is my hand on it.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "I need {goods}, {b}, or I sit idle."
+   ],
+   [
+    1,
+    "Then sit not. {Pay} coin."
+   ],
+   [
+    0,
+    "*Counted twice. It is all there.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "What askest thou for {goods}?"
+   ],
+   [
+    1,
+    "{Ask} coin."
+   ],
+   [
+    0,
+    "{Ask}! Did they come from Jerusalem?"
+   ],
+   [
+    1,
+    "*{Pay}, then, and stop shouting.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "{Goods}, if it please thee."
+   ],
+   [
+    1,
+    "It pleases me. Paying pleases me more."
+   ],
+   [
+    0,
+    "*{Pay} coin. Be pleased.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "I've come about {item}."
+   ],
+   [
+    1,
+    "Everyone comes about {item}. Nobody asks how I fare."
+   ],
+   [
+    0,
+    "How farest thou?"
+   ],
+   [
+    1,
+    "*Well. {Pay} coin.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "Is this thy best?"
+   ],
+   [
+    1,
+    "It is my only."
+   ],
+   [
+    0,
+    "*Then it is the best. {Pay} coin, was it?",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "{Goods}, {b}, and quickly. I left the fire lit."
+   ],
+   [
+    1,
+    "Thou always leav'st the fire lit."
+   ],
+   [
+    0,
+    "*Hence the quickly! Here, {pay} coin.",
+    "sweat"
+   ]
+  ],
+  [
+   [
+    0,
+    "Wouldst take a chicken for {goods}?"
+   ],
+   [
+    1,
+    "Thou hast no chicken."
+   ],
+   [
+    0,
+    "*I hoped it would not come up. {Pay} coin.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "My neighbour says thine are the finest {item} in the shire."
+   ],
+   [
+    1,
+    "Which neighbour?"
+   ],
+   [
+    0,
+    "*Thou, last week. {Pay} coin?",
+    "laugh"
+   ]
+  ]
+ ],
+ "buy_friend": [
+  [
+   [
+    0,
+    "{b}, old friend. {Goods}?"
+   ],
+   [
+    1,
+    "For thee, {pay} coin. For others, more."
+   ],
+   [
+    0,
+    "*Say it louder, so the others hear.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "I need {goods}. What do I owe?"
+   ],
+   [
+    1,
+    "{Pay} coin and thy company tonight."
+   ],
+   [
+    0,
+    "*The coin is easier. Here.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "Thy scales are kind today, {b}."
+   ],
+   [
+    1,
+    "*They know thee. {Pay} coin.",
+    "coin"
+   ]
+  ]
+ ],
+ "buy_cold": [
+  [
+   [
+    0,
+    "{Goods}. I'm told thou sell'st them."
+   ],
+   [
+    1,
+    "Thou'rt told right. {Ask} coin."
+   ],
+   [
+    0,
+    "Robbery! In daylight!"
+   ],
+   [
+    1,
+    "*{Pay}. And good day to thee.",
+    "anger"
+   ]
+  ],
+  [
+   [
+    0,
+    "I would not ask, were there any other."
+   ],
+   [
+    1,
+    "I would not sell, were it not {pay} coin."
+   ],
+   [
+    0,
+    "*Then we understand each other.",
+    "coin"
+   ]
+  ]
+ ],
+ "buy_food": [
+  [
+   [
+    0,
+    "{b}, feed me ere I eat my own hood."
+   ],
+   [
+    1,
+    "{Goods}. {Pay} coin."
+   ],
+   [
+    0,
+    "*Take it. Take the hood too.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "My belly has been talking since dawn."
+   ],
+   [
+    1,
+    "What says it?"
+   ],
+   [
+    0,
+    "*{Goods}, it says. Here is {pay} coin.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "What is there to eat?"
+   ],
+   [
+    1,
+    "{Goods}, still warm."
+   ],
+   [
+    0,
+    "*God bless this house. {Pay} coin.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "I smelled {item} from across the street."
+   ],
+   [
+    1,
+    "That was the point of the open window."
+   ],
+   [
+    0,
+    "*A cruel trade. {Pay} coin.",
+    "coin"
+   ]
+  ]
+ ],
+ "sell": [
+  [
+   [
+    0,
+    "{b}! I've {goods} with thy name on them."
+   ],
+   [
+    1,
+    "What does my name cost?"
+   ],
+   [
+    0,
+    "{Pay} coin."
+   ],
+   [
+    1,
+    "*A fair name, then. Set them down.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "Thou'lt be wanting {item}, I think."
+   ],
+   [
+    1,
+    "Now how didst thou know?"
+   ],
+   [
+    0,
+    "Thou stand'st there doing nothing."
+   ],
+   [
+    1,
+    "*Ha! {Pay} coin, and mind thy tongue.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "{Goods}, fresh today."
+   ],
+   [
+    1,
+    "So thou saidst last time."
+   ],
+   [
+    0,
+    "And was I lying?"
+   ],
+   [
+    1,
+    "*Only by a day. {Pay} coin.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "I've more {item} than sense."
+   ],
+   [
+    1,
+    "That is not many, then."
+   ],
+   [
+    0,
+    "*Buy them for {pay} coin and I'll forget that.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "Feel the weight of that!"
+   ],
+   [
+    1,
+    "*I feel it in my purse. {Pay} coin.",
+    "coin"
+   ]
+  ]
+ ],
+ "sell_merchant": [
+  [
+   [
+    0,
+    "{Goods}, Master Jocelin. What wilt thou give?"
+   ],
+   [
+    1,
+    "{Pay} coin."
+   ],
+   [
+    0,
+    "Thou'lt sell them for twice that!"
+   ],
+   [
+    1,
+    "*That is why men call it trade.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "Look at these {item}. Look at them!"
+   ],
+   [
+    1,
+    "I look. I see {pay} coin."
+   ],
+   [
+    0,
+    "Look longer."
+   ],
+   [
+    1,
+    "*Still {pay}. My eyes are honest.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "Where will my {item} go, Jocelin?"
+   ],
+   [
+    1,
+    "Beyond the forest, to a man with a big hat."
+   ],
+   [
+    0,
+    "*Tell him {a} sends them. {Pay} coin it is.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "Is the caravan paying well?"
+   ],
+   [
+    1,
+    "*It pays {pay} coin for {goods}. Today.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    1,
+    "Ah, {a}! What dost thou bring me?"
+   ],
+   [
+    0,
+    "{Goods}, and a sad tale."
+   ],
+   [
+    1,
+    "*{Pay} coin for the goods. Keep the tale.",
+    "laugh"
+   ]
+  ]
+ ],
+ "mend": [
+  [
+   [
+    0,
+    "This edge would not cut butter, {b}."
+   ],
+   [
+    1,
+    "What hast thou done with it?"
+   ],
+   [
+    0,
+    "Butter.",
+    "laugh"
+   ],
+   [
+    1,
+    "*{Pay} coin, and give me a moment.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "Canst thou mend this, {b}?"
+   ],
+   [
+    1,
+    "I can mend anything but its owner."
+   ],
+   [
+    0,
+    "*Only the tool, then. {Pay} coin.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "It makes a noise when I use it."
+   ],
+   [
+    1,
+    "What noise?"
+   ],
+   [
+    0,
+    "Mostly mine.",
+    "laugh"
+   ],
+   [
+    1,
+    "*Give it here. {Pay} coin.",
+    "coin"
+   ]
+  ],
+  [
+   [
+    0,
+    "The handle's loose, {b}."
+   ],
+   [
+    1,
+    "So was the last one. Dost thou shake them?"
+   ],
+   [
+    0,
+    "*I talk with my hands. Here, {pay} coin.",
+    "coin"
+   ]
+  ]
+ ],
+ "gift": [
+  [
+   [
+    0,
+    "Thou look'st thin, {b}. Eat this."
+   ],
+   [
+    1,
+    "I cannot pay thee."
+   ],
+   [
+    0,
+    "*I know. Eat it anyway."
+   ],
+   [
+    1,
+    "...God keep thee, {a}."
+   ]
+  ],
+  [
+   [
+    0,
+    "{Goods}. Take it. I had too much."
+   ],
+   [
+    1,
+    "Thou never hadst too much in thy life."
+   ],
+   [
+    0,
+    "*Hush and chew.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "When didst thou last eat, {b}?"
+   ],
+   [
+    1,
+    "What day is it?"
+   ],
+   [
+    0,
+    "*Here. Sit. Eat."
+   ],
+   [
+    1,
+    "I'll not forget it."
+   ]
+  ],
+  [
+   [
+    0,
+    "*This fell off my table, {b}. Into thy hands.",
+    "laugh"
+   ],
+   [
+    1,
+    "Thou'rt a poor liar and a good friend."
+   ]
+  ]
+ ],
+ "visit": [
+  [
+   [
+    0,
+    "I was passing by, {b}."
+   ],
+   [
+    1,
+    "Thy work lies the other way."
+   ],
+   [
+    0,
+    "Then I was passing by slowly.",
+    "laugh"
+   ],
+   [
+    1,
+    "Stay a while. The work won't run off."
+   ]
+  ],
+  [
+   [
+    0,
+    "I had a mind to see a friendly face."
+   ],
+   [
+    1,
+    "And found mine instead?"
+   ],
+   [
+    0,
+    "It will have to do.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "Nothing is amiss, {b}. I only came to stand here."
+   ],
+   [
+    1,
+    "Then stand on that side. Thou'rt in my light."
+   ],
+   [
+    0,
+    "'Tis good to see thee too."
+   ]
+  ],
+  [
+   [
+    0,
+    "Tell me something, {b}. Anything."
+   ],
+   [
+    1,
+    "A snail is all house and no door."
+   ],
+   [
+    0,
+    "...I'll think on that all day.",
+    "dots"
+   ]
+  ],
+  [
+   [
+    0,
+    "Dost remember the winter of the great snow?"
+   ],
+   [
+    1,
+    "We burnt the bench."
+   ],
+   [
+    0,
+    "And thou wast sitting on it!",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "If thou couldst go anywhere, {b}?"
+   ],
+   [
+    1,
+    "The sea. They say it has no other side."
+   ],
+   [
+    0,
+    "And if I came along?"
+   ],
+   [
+    1,
+    "Then it would need one.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "How many years have we known each other?"
+   ],
+   [
+    1,
+    "All of them, it feels like.",
+    "laugh"
+   ],
+   [
+    0,
+    "That is what I told the priest."
+   ]
+  ]
+ ],
+ "invite_yes": [
+  [
+   [
+    0,
+    "The tavern tonight, {b}?"
+   ],
+   [
+    1,
+    "Is Bart cooking?"
+   ],
+   [
+    0,
+    "Aye."
+   ],
+   [
+    1,
+    "*Then I'll come for the ale.",
+    "mug"
+   ]
+  ],
+  [
+   [
+    0,
+    "I've two coins that want to be ale."
+   ],
+   [
+    1,
+    "*Then we must help them, {a}. Tonight.",
+    "mug"
+   ]
+  ],
+  [
+   [
+    0,
+    "Thou hast worked enough for two, {b}. Tonight we sit."
+   ],
+   [
+    1,
+    "*I'll bring the thirst.",
+    "mug"
+   ]
+  ],
+  [
+   [
+    0,
+    "Save me a stool tonight, {b}?"
+   ],
+   [
+    1,
+    "*The one by the hearth. If thou sing'st not."
+   ],
+   [
+    0,
+    "I promise nothing.",
+    "note"
+   ]
+  ]
+ ],
+ "invite_no": [
+  [
+   [
+    0,
+    "The tavern tonight, {b}?"
+   ],
+   [
+    1,
+    "Nay, my bed has asked for me first."
+   ],
+   [
+    0,
+    "Beds are very jealous.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "Come drink with us tonight, {b}."
+   ],
+   [
+    1,
+    "My purse says no. It says it with an echo."
+   ],
+   [
+    0,
+    "Another night, then.",
+    "dots"
+   ]
+  ],
+  [
+   [
+    0,
+    "Wilt thou come out tonight, {b}?"
+   ],
+   [
+    1,
+    "And see people? On purpose?"
+   ],
+   [
+    0,
+    "Forget I asked.",
+    "laugh"
+   ]
+  ],
+  [
+   [
+    0,
+    "One cup, {b}. One!"
+   ],
+   [
+    1,
+    "Thy ones have a way of having brothers. Not tonight."
+   ],
+   [
+    0,
+    "Alas, he knows me.",
+    "mug"
+   ]
+  ]
+ ],
+ "tiff": [
+  [
+   [
+    0,
+    "Thou walk'st as if the street were thine, {b}."
+   ],
+   [
+    1,
+    "I walk as if thou wert not in it."
+   ],
+   [
+    0,
+    "Hmph!",
+    "anger"
+   ]
+  ],
+  [
+   [
+    0,
+    "Someone has been speaking ill of me."
+   ],
+   [
+    1,
+    "And thou think'st it was I?"
+   ],
+   [
+    0,
+    "Was it?"
+   ],
+   [
+    1,
+    "Not today.",
+    "anger"
+   ]
+  ],
+  [
+   [
+    0,
+    "Where is what I lent thee, {b}?"
+   ],
+   [
+    1,
+    "Which?"
+   ],
+   [
+    0,
+    "There's more than one?!",
+    "anger"
+   ],
+   [
+    1,
+    "Nay. Forget I spoke.",
+    "sweat"
+   ]
+  ],
+  [
+   [
+    0,
+    "That is my place, {b}."
+   ],
+   [
+    1,
+    "Is thy name on it?"
+   ],
+   [
+    0,
+    "Canst thou read?"
+   ],
+   [
+    1,
+    "...Thou knowest I cannot.",
+    "anger"
+   ]
+  ]
+ ],
+ "peace": [
+  [
+   [
+    0,
+    "We had words, {b}. I've had better ones since."
+   ],
+   [
+    1,
+    "Say them, then."
+   ],
+   [
+    0,
+    "I was a fool."
+   ],
+   [
+    1,
+    "*Those are good words. Here is my hand."
+   ]
+  ],
+  [
+   [
+    0,
+    "Art thou still angry with me?"
+   ],
+   [
+    1,
+    "I was. Then I grew hungry and forgot."
+   ],
+   [
+    0,
+    "*Then peace, {b}?",
+    "laugh"
+   ],
+   [
+    1,
+    "Peace. Till next time."
+   ]
+  ]
+ ],
+ "how": {
+  "hungry": [
+   [
+    [
+     0,
+     "How goes it, {b}?"
+    ],
+    [
+     1,
+     "I dreamt of bread. I woke chewing my sleeve."
+    ],
+    [
+     0,
+     "Then go and eat, man!",
+     "sweat"
+    ]
+   ],
+   [
+    [
+     0,
+     "Thou'rt pale, {b}."
+    ],
+    [
+     1,
+     "The granary mouse and I share one crust."
+    ],
+    [
+     0,
+     "And who gets the bigger half?"
+    ],
+    [
+     1,
+     "He is quicker.",
+     "sweat"
+    ]
+   ]
+  ],
+  "poor": [
+   [
+    [
+     0,
+     "How is trade, {b}?"
+    ],
+    [
+     1,
+     "My purse is so light I must hold it down."
+    ],
+    [
+     0,
+     "Tomorrow is another market.",
+     "dots"
+    ]
+   ],
+   [
+    [
+     0,
+     "Lend me a coin, {b}?"
+    ],
+    [
+     1,
+     "I was about to ask thee."
+    ],
+    [
+     0,
+     "Then we are both safe.",
+     "laugh"
+    ]
+   ]
+  ],
+  "rich": [
+   [
+    [
+     0,
+     "Trade goes well, I hear."
+    ],
+    [
+     1,
+     "Who says so?"
+    ],
+    [
+     0,
+     "Thy purse. It walks into the room before thee."
+    ],
+    [
+     1,
+     "Shh! The reeve has ears.",
+     "coin"
+    ]
+   ],
+   [
+    [
+     0,
+     "What wilt thou do with all that coin, {b}?"
+    ],
+    [
+     1,
+     "Count it."
+    ],
+    [
+     0,
+     "And then?"
+    ],
+    [
+     1,
+     "Count it again, slower.",
+     "coin"
+    ]
+   ]
+  ],
+  "tired": [
+   [
+    [
+     0,
+     "Thou look'st weary, {b}."
+    ],
+    [
+     1,
+     "I sat down at noon and my legs thanked me by name."
+    ],
+    [
+     0,
+     "To bed early, then."
+    ]
+   ],
+   [
+    [
+     0,
+     "Didst thou sleep at all?"
+    ],
+    [
+     1,
+     "I lay down. The bed did the rest. Badly.",
+     "zzz"
+    ],
+    [
+     0,
+     "Go home when the bell goes."
+    ]
+   ]
+  ],
+  "low": [
+   [
+    [
+     0,
+     "What ails thee, {b}?"
+    ],
+    [
+     1,
+     "Nothing. Everything. The left boot."
+    ],
+    [
+     0,
+     "Come, walk with me a little."
+    ],
+    [
+     1,
+     "...Aye. That helps."
+    ]
+   ],
+   [
+    [
+     0,
+     "Thou hast not laughed in three days, {b}."
+    ],
+    [
+     1,
+     "Tell me something droll, then."
+    ],
+    [
+     0,
+     "The reeve is wooing a turnip."
+    ],
+    [
+     1,
+     "...Is she kind to him?",
+     "laugh"
+    ]
+   ]
+  ],
+  "idle": [
+   [
+    [
+     0,
+     "Not at work, {b}?"
+    ],
+    [
+     1,
+     "With what? I've naught to work with."
+    ],
+    [
+     0,
+     "Ask Jocelin. He has everything, twice over."
+    ]
+   ],
+   [
+    [
+     0,
+     "Thy tools are quiet today."
+    ],
+    [
+     1,
+     "They wait for goods, as do I.",
+     "dots"
+    ],
+    [
+     0,
+     "I'll keep my ears open for thee."
+    ]
+   ]
+  ],
+  "dream": [
+   [
+    [
+     0,
+     "Still saving for {dreamt}, {b}?"
+    ],
+    [
+     1,
+     "I'm {left} coin short."
+    ],
+    [
+     0,
+     "So near! Drink less."
+    ],
+    [
+     1,
+     "I said near, not desperate.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "What would'st thou buy, had'st thou the coin?"
+    ],
+    [
+     1,
+     "{Dream}. I've thought of little else."
+    ],
+    [
+     0,
+     "Then I shall think of it too. Two is stronger."
+    ]
+   ],
+   [
+    [
+     0,
+     "Whither goes all thy coin, {b}?"
+    ],
+    [
+     1,
+     "Into a jar. It will be {dream} one day."
+    ],
+    [
+     0,
+     "And today?"
+    ],
+    [
+     1,
+     "Today it is a jar.",
+     "coin"
+    ]
+   ]
+  ],
+  "well": [
+   [
+    [
+     0,
+     "How fares it with thee, {b}?"
+    ],
+    [
+     1,
+     "I ate, I slept, nothing bit me."
+    ],
+    [
+     0,
+     "A king could ask no more."
+    ]
+   ],
+   [
+    [
+     0,
+     "Thou'rt cheerful, {b}."
+    ],
+    [
+     1,
+     "The sun rose and nobody asked me for rent.",
+     "laugh"
+    ],
+    [
+     0,
+     "'Tis early yet."
+    ]
+   ],
+   [
+    [
+     0,
+     "Any news with thee, {b}?"
+    ],
+    [
+     1,
+     "I found my other shoe."
+    ],
+    [
+     0,
+     "Where was it?"
+    ],
+    [
+     1,
+     "On the goat.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "What art thou smiling at, {b}?"
+    ],
+    [
+     1,
+     "Nothing. It just came over me."
+    ],
+    [
+     0,
+     "See Aldous about that.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "Good day to be alive, {b}."
+    ],
+    [
+     1,
+     "Compared to which?"
+    ],
+    [
+     0,
+     "To the others.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "Thou hast flour on thy nose, {b}."
+    ],
+    [
+     1,
+     "That is no flour. That is age."
+    ],
+    [
+     0,
+     "It suits thee."
+    ]
+   ],
+   [
+    [
+     0,
+     "What is for supper with thee?"
+    ],
+    [
+     1,
+     "Hope. And an onion.",
+     "laugh"
+    ],
+    [
+     0,
+     "Bring the onion, I've cheese."
+    ]
+   ],
+   [
+    [
+     0,
+     "Thou'rt early today, {b}."
+    ],
+    [
+     1,
+     "I'm late from yesterday.",
+     "laugh"
+    ],
+    [
+     0,
+     "That explains the hair."
+    ]
+   ],
+   [
+    [
+     0,
+     "All well, {b}?"
+    ],
+    [
+     1,
+     "So well that I grow suspicious.",
+     "laugh"
+    ],
+    [
+     0,
+     "I felt that way in spring. Then came the goat."
+    ]
+   ],
+   [
+    [
+     0,
+     "Thou'rt whistling, {b}."
+    ],
+    [
+     1,
+     "Was I? In which key?"
+    ],
+    [
+     0,
+     "Several.",
+     "note"
+    ]
+   ]
+  ]
+ },
+ "news": {
+  "sale_own": [
+   [
+    [
+     0,
+     "I sold {goods} to {w} today."
+    ],
+    [
+     1,
+     "Did he pay?"
+    ],
+    [
+     0,
+     "At once! I nearly fell over.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "{W} bought {goods} of me. For {pay} coin!"
+    ],
+    [
+     1,
+     "Then the next round is thine."
+    ],
+    [
+     0,
+     "...I should have said three.",
+     "sweat"
+    ]
+   ]
+  ],
+  "sale_of": [
+   [
+    [
+     0,
+     "{S} sold {goods} to {w}. {Pay} coin."
+    ],
+    [
+     1,
+     "For those?"
+    ],
+    [
+     0,
+     "I said naught. I only raised a brow."
+    ],
+    [
+     1,
+     "Which one?"
+    ],
+    [
+     0,
+     "Both.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "Hast heard? {W} is buying {item} off {s}."
+    ],
+    [
+     1,
+     "What does he want with them?"
+    ],
+    [
+     0,
+     "He would not say. He said it at length.",
+     "laugh"
+    ]
+   ]
+  ],
+  "gift_own": [
+   [
+    [
+     0,
+     "{W} gave me {goods}, {b}. For naught."
+    ],
+    [
+     1,
+     "{W}? Our {w}?"
+    ],
+    [
+     0,
+     "I looked twice too."
+    ],
+    [
+     1,
+     "There's good in folk yet."
+    ]
+   ]
+  ],
+  "gift_of": [
+   [
+    [
+     0,
+     "{W} fed {s} when he had naught."
+    ],
+    [
+     1,
+     "He never spoke of it."
+    ],
+    [
+     0,
+     "He begged me not to. So keep it close."
+    ],
+    [
+     1,
+     "I'll tell only those who ask.",
+     "laugh"
+    ]
+   ]
+  ],
+  "tiff_own": [
+   [
+    [
+     0,
+     "Speak not to me of {w}."
+    ],
+    [
+     1,
+     "I said nothing."
+    ],
+    [
+     0,
+     "Good. Now ask me what he did."
+    ],
+    [
+     1,
+     "...What did he do?"
+    ],
+    [
+     0,
+     "He knows!",
+     "anger"
+    ]
+   ]
+  ],
+  "tiff_of": [
+   [
+    [
+     0,
+     "{S} and {w} had words by the road."
+    ],
+    [
+     1,
+     "Which words?"
+    ],
+    [
+     0,
+     "Short ones.",
+     "laugh"
+    ]
+   ]
+  ],
+  "dream_own": [
+   [
+    [
+     0,
+     "I've done it, {b}. {Dream}! Mine!"
+    ],
+    [
+     1,
+     "After all this time?"
+    ],
+    [
+     0,
+     "I slept beside it.",
+     "laugh"
+    ],
+    [
+     1,
+     "I would have too."
+    ]
+   ]
+  ],
+  "dream_of": [
+   [
+    [
+     0,
+     "{S} has bought {dreamh} at last."
+    ],
+    [
+     1,
+     "Good for him. He ate cabbage for it."
+    ],
+    [
+     0,
+     "We all ate cabbage. He got something.",
+     "laugh"
+    ]
+   ]
+  ],
+  "hunger_of": [
+   [
+    [
+     0,
+     "{S} went to bed without supper."
+    ],
+    [
+     1,
+     "Has nobody a crust for him?"
+    ],
+    [
+     0,
+     "I was asking thee.",
+     "sweat"
+    ]
+   ]
+  ],
+  "slew_of": [
+   [
+    [
+     0,
+     "Our hunter slew {goods} out yonder."
+    ],
+    [
+     1,
+     "Alone?"
+    ],
+    [
+     0,
+     "He and his sword."
+    ],
+    [
+     1,
+     "Then I'll sleep with but one eye open.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "{Goods}! Dead by the hunter's hand."
+    ],
+    [
+     1,
+     "I heard it was twice as many."
+    ],
+    [
+     0,
+     "It will be, by supper.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "The hunter came home bloody. {Goods}, they say."
+    ],
+    [
+     1,
+     "His blood?"
+    ],
+    [
+     0,
+     "Some of it was very green.",
+     "sweat"
+    ]
+   ]
+  ],
+  "boss_of": [
+   [
+    [
+     0,
+     "He felled it, {b}. {Goods}. The hunter did."
+    ],
+    [
+     1,
+     "Thou'rt drunk."
+    ],
+    [
+     0,
+     "Go and look! It takes up half the glade."
+    ],
+    [
+     1,
+     "...I'll buy that man a barrel.",
+     "mug"
+    ]
+   ]
+  ],
+  "fell_of": [
+   [
+    [
+     0,
+     "They found the hunter on his back in the wood."
+    ],
+    [
+     1,
+     "Dead?!"
+    ],
+    [
+     0,
+     "Snoring. He woke by our fire and asked for his boots."
+    ],
+    [
+     1,
+     "God looks after fools and hunters.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "The hunter took a beating."
+    ],
+    [
+     1,
+     "From what?"
+    ],
+    [
+     0,
+     "He says ten wolves. Rowan says one, twice.",
+     "laugh"
+    ]
+   ]
+  ],
+  "kind_own": [
+   [
+    [
+     0,
+     "The hunter brought me {goods}, as I'd asked."
+    ],
+    [
+     1,
+     "And what did he want for it?"
+    ],
+    [
+     0,
+     "A fair price and a kind word."
+    ],
+    [
+     1,
+     "Strange man. I like him."
+    ]
+   ]
+  ],
+  "kind_of": [
+   [
+    [
+     0,
+     "The hunter fetched {goods} for {s}."
+    ],
+    [
+     1,
+     "Just because he asked?"
+    ],
+    [
+     0,
+     "Aye. I'm thinking of asking for a cow.",
+     "laugh"
+    ]
+   ]
+  ],
+  "struck_own": [
+   [
+    [
+     0,
+     "The hunter swung his sword at me!"
+    ],
+    [
+     1,
+     "What hadst thou done?"
+    ],
+    [
+     0,
+     "Stood there!"
+    ],
+    [
+     1,
+     "I've often wished to do it myself.",
+     "laugh"
+    ]
+   ]
+  ],
+  "struck_of": [
+   [
+    [
+     0,
+     "The hunter near cut {s} in two."
+    ],
+    [
+     1,
+     "Which half was he after?"
+    ],
+    [
+     0,
+     "This is no jest!",
+     "anger"
+    ],
+    [
+     1,
+     "The upper, then. That is the loud one.",
+     "laugh"
+    ]
+   ]
+  ]
+ },
+ "hunter": {
+  "stranger": [
+   "Good day, sir. Mind the cabbages.",
+   "Thou'rt the hunter? I thought thee taller.",
+   "We've not spoken much, sir. I'm {a}.",
+   "Whence comest thou, hunter? ...Nay, keep it for the tavern."
+  ],
+  "liked": [
+   "There he is! Sit, sit. Or stand, as heroes do.",
+   "Hunter! I was telling them of thee. Only the good parts.",
+   "Ever a pleasure. Thou smell'st of wolf, but ever a pleasure.",
+   "Were I thirty years younger I'd come with thee. Halfway.",
+   "If thou need'st aught, my door is open. It sticks, so push."
+  ],
+  "loved": [
+   "My friend! The town sleeps better for thee.",
+   "For thee, a friend's price. Tell not Jocelin.",
+   "I named a hen after thee. She is very brave.",
+   "Thou hast done more for this place than the earl. And he has a horse with a hat."
+  ],
+  "disliked": [
+   "Hmph. Thou again.",
+   "Put that sword away and then we'll talk.",
+   "I've work to do. Thou could'st try it.",
+   "I forget faces. I'm trying hard to forget thine."
+  ],
+  "slew": [
+   "I heard about the {item}. {Goods}! The whole town talks of it.",
+   "{Goods}, was it? I'd have run. I'd be running yet.",
+   "They say thou slew'st {goods}. Was it a very large sword or very small beasts?"
+  ],
+  "boss": [
+   "{Goods}... and there thou stand'st. Let me touch thy sleeve.",
+   "My grandchildren will not believe me. I have none yet, but they won't."
+  ],
+  "fell": [
+   "Thou look'st better than when they carried thee in.",
+   "Next time, duck. That is all I know of fighting.",
+   "How is the head? Thou lay'st two hours calling for thy mother."
+  ],
+  "kind": [
+   "I've not forgotten the {item}. Thou'rt a good man.",
+   "Thanks to thee I had {item} when none was to be had."
+  ],
+  "struck": [
+   "I still have the mark of that sword of thine.",
+   "Stand there, where I can see both thy hands."
+  ],
+  "hungry": [
+   "Forgive me, sir. I've not eaten. The words come slowly.",
+   "Hast thou a crust about thee? No matter. Forget I asked."
+  ],
+  "poor": [
+   "My purse and I are both empty today.",
+   "Buy something, sir? Anything? I have a very fine stone."
+  ],
+  "tired": [
+   "A long day. My feet have started a quarrel.",
+   "If I close my eyes while thou speak'st, 'tis no offence."
+  ],
+  "low": [
+   "Some days the wall feels very high from the inside.",
+   "Ah, never mind me. It will pass. It did last time."
+  ],
+  "idle": [
+   "I'd work, had I aught to work with.",
+   "Idle hands, sir. The priest warned me of them."
+  ],
+  "dream": [
+   "Between us? I'm saving for {dream}. {Left} coin to go.",
+   "Every coin I spare goes into a jar. One day: {dream}!",
+   "Dost thou save for something, sir? I do. {Dream}."
+  ],
+  "content": [
+   "I have all I ever wished for. What does a man do then?",
+   "I got {dream}, sir. Hast seen it? Come and see it. Everyone must."
+  ],
+  "plan": [
+   "Tonight {w} and I drink at the Tipsy Stag. Join us!",
+   "I've promised {w} an evening at the tavern. I even washed."
+  ],
+  "sale": [
+   "I sold {goods} to {w} this day. {Pay} coin! I'm nearly a lord.",
+   "{W} drives a hard bargain. I drove it back."
+  ],
+  "gift": [
+   "{W} gave me {goods} when I had naught. Think on that.",
+   "There are good folk here. {W}, for one."
+  ],
+  "tiff": [
+   "If {w} asks for me, I'm at sea.",
+   "{W} and I are not speaking. Thou may'st tell him so, loudly."
+  ],
+  "friend": [
+   "Hast met {w}? The best man in this town. After me.",
+   "{W} and I go back a long way. To about that tree.",
+   "If I'm ever missing, sir, ask {w}. Then ask the tavern."
+  ],
+  "rival": [
+   "Trust {w} as far as thou canst throw him. I've tried. Not far.",
+   "{W}? Hmph. I've nothing to say of {w}. Hast thou an hour?"
+  ],
+  "errand": [
+   "I'm off to {w}. Walk with me, if thou canst keep pace.",
+   "Can't stay, sir! {W} waits, and he waits badly."
+  ],
+  "wish": [
+   "Should'st thou come by {goods}, hunter, I'd pay {pay} coin.",
+   "I'm looking for {goods}. {Pay} coin to whoever brings it.",
+   "A favour, sir? I need {goods}, and the wood is full of teeth. {Pay} coin."
+  ],
+  "wish_ready": [
+   "Is that {item} I see in thy pack? I'd give {pay} coin for {goods}!",
+   "Hold, hunter! {Goods}, that is all I need. {Pay} coin!"
+  ],
+  "thanks": [
+   "Bless thee! {Pay} coin, and worth each one.",
+   "Thou found'st it! I could kiss thee. I shan't.",
+   "Just what I wanted! Here, {pay} coin, and my thanks for life. Or a year."
+  ],
+  "given": [
+   "For me? Truly? ...What dost thou want?",
+   "I've had naught given me since my christening. God bless thee!",
+   "Thou'rt too good, sir. I'll take it before thou think'st better."
+  ],
+  "present": [
+   "Hunter, wait! {Goods}. For the road. Put thy purse away.",
+   "Take this, {goods}. A man who fights for us shall not go hungry.",
+   "I put {goods} by for thee. Say nothing. Eat."
+  ],
+  "approach": [
+   "Hunter! A word, if thou hast a moment.",
+   "Ho there, hunter! Well met.",
+   "There thou art! I hoped to find thee.",
+   "Stay a little, sir. The wood will still be there."
+  ],
+  "night": [
+   "Up so late, sir? Only owls and fools... and thee.",
+   "Bar thy door tonight. Something walks by the west road."
+  ]
+ },
+ "hunter_news": {
+  "sale_of": [
+   "{S} sold {goods} to {w}. I have it from the wind.",
+   "{W} bought {goods} off {s}. For {pay} coin! Think of it."
+  ],
+  "gift_of": [
+   "{W} fed {s} when he was hungry. Thou didst not hear it from me."
+  ],
+  "tiff_of": [
+   "{S} and {w} are not speaking. The whole street enjoys the quiet.",
+   "Best not sit between {s} and {w} tonight."
+  ],
+  "dream_of": [
+   "{S} bought {dreamh}. He shows it to everyone. Twice."
+  ],
+  "hunger_of": [
+   "{S} has naught in his larder, poor soul. If thou hast a loaf..."
+  ],
+  "kind_of": [
+   "{S} says thou brought'st him {goods}. That was well done."
+  ],
+  "struck_of": [
+   "{S} says thou swung'st at him. I told him thou must have missed."
+  ]
+ },
+ "alone": {
+  "hungry": [
+   "Bread... or cheese... or that candle...",
+   "My belly growls louder than Rowan's wolves."
+  ],
+  "poor": [
+   "One coin, two coins... that is a button."
+  ],
+  "tired": [
+   "Five more, then I sit. Four more, then I sit...",
+   "Who made the days so long?",
+   "Even my shadow has sat down."
+  ],
+  "dream": [
+   "{Left} more coin, and then... {dream}!",
+   "Not a coin on ale tonight. Well. One coin on ale.",
+   "{Dream}. I can see it when I close my eyes.",
+   "If I sold my hat... nay. I need the hat.",
+   "One day I'll have {dream}, and they'll all come to look.",
+   "The jar grows heavier. Or I grow weaker."
+  ],
+  "sale": [
+   "{Pay} coin off {w}. Not a bad day.",
+   "Did I count it right? {Pay}. Aye, {pay}.",
+   "{W} paid without a word. Now I worry."
+  ],
+  "tiff": [
+   "And another thing, {w}! ...That is what I should have said."
+  ],
+  "plan": [
+   "The Stag tonight, with {w}. I'd best find a clean shirt."
+  ]
+ },
+ "arrive": [
+  "God save all here!",
+  "Is there room by the fire?",
+  "What a day. Bart! The large one."
+ ],
+ "numbers": [
+  "none",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty"
+ ],
+ "names": {
+  "iron_ore": [
+   "a lump of ore",
+   "lumps of ore",
+   "ore"
+  ],
+  "charcoal": [
+   "a piece of charcoal",
+   "pieces of charcoal",
+   "charcoal"
+  ],
+  "logs": [
+   "a log",
+   "logs",
+   "logs"
+  ],
+  "sticks": [
+   "a stick",
+   "sticks",
+   "sticks"
+  ],
+  "stones": [
+   "a stone",
+   "stones",
+   "stones"
+  ],
+  "plant_fiber": [
+   "a bundle of fibre",
+   "bundles of fibre",
+   "fibre"
+  ],
+  "iron_ingot": [
+   "a bar of iron",
+   "bars of iron",
+   "iron"
+  ],
+  "iron_tools": [
+   "a set of iron tools",
+   "sets of iron tools",
+   "iron tools"
+  ],
+  "leather": [
+   "a piece of leather",
+   "pieces of leather",
+   "leather"
+  ],
+  "barley": [
+   "a measure of barley",
+   "measures of barley",
+   "barley"
+  ],
+  "cabbage": [
+   "a cabbage",
+   "cabbages",
+   "cabbages"
+  ],
+  "leek": [
+   "a leek",
+   "leeks",
+   "leeks"
+  ],
+  "mud_carp": [
+   "a carp",
+   "carp",
+   "carp"
+  ],
+  "silver_roach": [
+   "a roach",
+   "roach",
+   "roach"
+  ],
+  "reed_perch": [
+   "a perch",
+   "perch",
+   "perch"
+  ],
+  "spotted_tench": [
+   "a tench",
+   "tench",
+   "tench"
+  ],
+  "boar_meat": [
+   "a joint of boar",
+   "joints of boar",
+   "boar"
+  ],
+  "boar_hide": [
+   "a boar hide",
+   "boar hides",
+   "boar hides"
+  ],
+  "mushrooms": [
+   "a mushroom",
+   "mushrooms",
+   "mushrooms"
+  ],
+  "marshwort": [
+   "a sprig of marshwort",
+   "sprigs of marshwort",
+   "marshwort"
+  ],
+  "salve": [
+   "a pot of salve",
+   "pots of salve",
+   "salve"
+  ],
+  "ale": [
+   "a jug of ale",
+   "jugs of ale",
+   "ale"
+  ],
+  "barley_bread": [
+   "a loaf",
+   "loaves",
+   "bread"
+  ],
+  "fish_soup": [
+   "a bowl of fish soup",
+   "bowls of fish soup",
+   "fish soup"
+  ],
+  "boar_pottage": [
+   "a bowl of pottage",
+   "bowls of pottage",
+   "pottage"
+  ],
+  "mutton_stew": [
+   "a bowl of mutton stew",
+   "bowls of mutton stew",
+   "mutton stew"
+  ],
+  "hearty_stew": [
+   "a bowl of stew",
+   "bowls of stew",
+   "stew"
+  ],
+  "roast_boar": [
+   "a cut of roast boar",
+   "cuts of roast boar",
+   "roast boar"
+  ],
+  "fish_pie": [
+   "a fish pie",
+   "fish pies",
+   "fish pie"
+  ],
+  "herb_omelette": [
+   "an omelette",
+   "omelettes",
+   "omelette"
+  ],
+  "roast_fowl": [
+   "a roast fowl",
+   "roast fowls",
+   "roast fowl"
+  ],
+  "cheese_tart": [
+   "a cheese tart",
+   "cheese tarts",
+   "cheese tart"
+  ],
+  "milk": [
+   "a pail of milk",
+   "pails of milk",
+   "milk"
+  ],
+  "egg": [
+   "an egg",
+   "eggs",
+   "eggs"
+  ],
+  "cheese": [
+   "a cheese",
+   "cheeses",
+   "cheese"
+  ],
+  "butter": [
+   "a pat of butter",
+   "pats of butter",
+   "butter"
+  ],
+  "wool": [
+   "a fleece",
+   "fleeces",
+   "wool"
+  ],
+  "hay": [
+   "an armful of hay",
+   "armfuls of hay",
+   "hay"
+  ],
+  "mutton": [
+   "a leg of mutton",
+   "legs of mutton",
+   "mutton"
+  ],
+  "beef": [
+   "a joint of beef",
+   "joints of beef",
+   "beef"
+  ],
+  "pork": [
+   "a side of pork",
+   "sides of pork",
+   "pork"
+  ],
+  "fowl": [
+   "a fowl",
+   "fowls",
+   "fowl"
+  ],
+  "animal_fat": [
+   "a crock of tallow",
+   "crocks of tallow",
+   "tallow"
+  ],
+  "raw_hide": [
+   "a raw hide",
+   "raw hides",
+   "hides"
+  ],
+  "feathers": [
+   "a feather",
+   "feathers",
+   "feathers"
+  ],
+  "torch": [
+   "a torch",
+   "torches",
+   "torches"
+  ],
+  "slime_gel": [
+   "a blob of slime",
+   "blobs of slime",
+   "slime"
+  ],
+  "wolf_pelt": [
+   "a wolf pelt",
+   "wolf pelts",
+   "wolf pelts"
+  ],
+  "wolf_fang": [
+   "a wolf fang",
+   "wolf fangs",
+   "wolf fangs"
+  ],
+  "spider_silk": [
+   "a skein of spider silk",
+   "skeins of spider silk",
+   "spider silk"
+  ],
+  "wild_garlic": [
+   "a bunch of wild garlic",
+   "bunches of wild garlic",
+   "wild garlic"
+  ],
+  "nuts": [
+   "a handful of nuts",
+   "handfuls of nuts",
+   "nuts"
+  ],
+  "bilberries": [
+   "a handful of bilberries",
+   "handfuls of bilberries",
+   "bilberries"
+  ],
+  "barley_seeds": [
+   "a pinch of barley seed",
+   "pinches of barley seed",
+   "barley seed"
+  ],
+  "heartwood": [
+   "a piece of heartwood",
+   "pieces of heartwood",
+   "heartwood"
+  ],
+  "boar_tusk": [
+   "a boar tusk",
+   "boar tusks",
+   "boar tusks"
+  ],
+  "root_fiber": [
+   "a tangle of root",
+   "tangles of root",
+   "root fibre"
+  ],
+  "living_bark": [
+   "a strip of living bark",
+   "strips of living bark",
+   "living bark"
+  ]
+ },
+ "folk": {
+  "osric": {
+   "bonds": {
+    "hodge": 34,
+    "bart": 72,
+    "jocelin": 38,
+    "wat": 60
+   },
+   "dreams": [
+    [
+     "a new plough",
+     135
+    ],
+    [
+     "a second field",
+     240
+    ],
+    [
+     "a feather bed",
+     330
+    ]
+   ],
+   "asks": [
+    "earthworm",
+    "wild_garlic",
+    "nuts"
+   ]
+  },
+  "perrin": {
+   "bonds": {
+    "rowan": 74,
+    "bart": 42,
+    "godric": 58
+   },
+   "dreams": [
+    [
+     "a boat that does not leak",
+     120
+    ],
+    [
+     "a net of Flanders cord",
+     195
+    ],
+    [
+     "a quiet hut by the lake",
+     360
+    ]
+   ],
+   "asks": [
+    "earthworm",
+    "spider_silk",
+    "root_fiber"
+   ]
+  },
+  "godric": {
+   "bonds": {
+    "hob": 82,
+    "tam": 36,
+    "bart": 68,
+    "perrin": 58
+   },
+   "dreams": [
+    [
+     "an anvil from Cologne",
+     225
+    ],
+    [
+     "a sign with a gilded hammer",
+     315
+    ],
+    [
+     "a sword for myself",
+     450
+    ]
+   ],
+   "asks": [
+    "iron_ore",
+    "boar_tusk",
+    "heartwood"
+   ]
+  },
+  "hob": {
+   "bonds": {
+    "godric": 82,
+    "aldous": 40,
+    "wat": 66
+   },
+   "dreams": [
+    [
+     "boots without holes",
+     90
+    ],
+    [
+     "a mule named Gertrude",
+     210
+    ],
+    [
+     "a pit of my own",
+     345
+    ]
+   ],
+   "asks": [
+    "mushrooms",
+    "wild_garlic",
+    "slime_gel"
+   ]
+  },
+  "rowan": {
+   "bonds": {
+    "perrin": 74,
+    "hodge": 62,
+    "wat": 40
+   },
+   "dreams": [
+    [
+     "a yew bow",
+     130
+    ],
+    [
+     "a good hound",
+     210
+    ],
+    [
+     "a cloak lined with marten",
+     330
+    ]
+   ],
+   "asks": [
+    "wolf_fang",
+    "boar_tusk",
+    "spider_silk"
+   ]
+  },
+  "aldous": {
+   "bonds": {
+    "tam": 70,
+    "bart": 38,
+    "hob": 40,
+    "jocelin": 60
+   },
+   "dreams": [
+    [
+     "a glass alembic",
+     150
+    ],
+    [
+     "a book out of Araby",
+     285
+    ],
+    [
+     "the philosopher's stone",
+     600
+    ]
+   ],
+   "asks": [
+    "slime_gel",
+    "marshwort",
+    "spider_silk",
+    "living_bark"
+   ]
+  },
+  "bart": {
+   "bonds": {
+    "osric": 72,
+    "godric": 68,
+    "aldous": 38,
+    "perrin": 42
+   },
+   "dreams": [
+    [
+     "a copper cauldron",
+     165
+    ],
+    [
+     "a pepper mill, with pepper",
+     255
+    ],
+    [
+     "a second chimney",
+     360
+    ]
+   ],
+   "asks": [
+    "mushrooms",
+    "wild_garlic",
+    "bilberries",
+    "nuts"
+   ]
+  },
+  "jocelin": {
+   "bonds": {
+    "osric": 38,
+    "aldous": 60,
+    "hodge": 44
+   },
+   "dreams": [
+    [
+     "a cart with painted wheels",
+     630
+    ],
+    [
+     "a velvet hat",
+     720
+    ],
+    [
+     "a house in the city",
+     1050
+    ]
+   ],
+   "asks": [
+    "wolf_pelt",
+    "boar_hide",
+    "spider_silk"
+   ]
+  },
+  "tam": {
+   "bonds": {
+    "godric": 36,
+    "aldous": 70,
+    "wat": 72
+   },
+   "dreams": [
+    [
+     "a taller ladder",
+     90
+    ],
+    [
+     "a brass lantern",
+     180
+    ],
+    [
+     "one whole night's sleep",
+     270
+    ]
+   ],
+   "asks": [
+    "sticks",
+    "plant_fiber",
+    "slime_gel"
+   ]
+  },
+  "wat": {
+   "bonds": {
+    "tam": 72,
+    "rowan": 40,
+    "hob": 66,
+    "osric": 60
+   },
+   "dreams": [
+    [
+     "an axe with my name on it",
+     120
+    ],
+    [
+     "a cart to haul the logs",
+     225
+    ],
+    [
+     "a chair I did not make",
+     300
+    ]
+   ],
+   "asks": [
+    "mushrooms",
+    "nuts",
+    "leather"
+   ]
+  },
+  "hodge": {
+   "bonds": {
+    "osric": 34,
+    "rowan": 62,
+    "jocelin": 44,
+    "bart": 60
+   },
+   "dreams": [
+    [
+     "a bell for every cow",
+     110
+    ],
+    [
+     "a bull of good family",
+     240
+    ],
+    [
+     "a dog that listens",
+     315
+    ]
+   ],
+   "asks": [
+    "wild_garlic",
+    "plant_fiber",
+    "wolf_pelt"
+   ]
+  }
+ }
+}

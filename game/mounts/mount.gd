@@ -347,7 +347,7 @@ func leap() -> bool:
 	_come_down = 0.0
 	var at := landing_near(rider.global_position)
 	if at == Vector2.INF:
-		SpeechBubble.say(rider, "NO PLACE TO LAND", 60.0, 1.4)
+		SpeechBubble.say(rider, "No place to land.", 60.0, 1.4)
 		return false
 	_spot = at
 	flying = false
@@ -561,7 +561,7 @@ func whistle() -> bool:
 	_whistled = 1.2
 	owner_knight.play_sound(&"whistle")
 	if owner_knight.on_boards or _forbidden(owner_knight.global_position):
-		SpeechBubble.say(owner_knight, "NOT IN HERE", 40.0, 1.4)
+		SpeechBubble.say(owner_knight, "Not in here.", 40.0, 1.4)
 		return false
 	if is_near(owner_knight):
 		return true

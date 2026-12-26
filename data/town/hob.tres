@@ -12,7 +12,7 @@
 [resource]
 script = ExtResource("5_0us2v")
 id = &"hob"
-display_name = "HOB"
+display_name = "Hob"
 trade = "Miner"
 order = 3
 home = &"hob"
@@ -58,4 +58,4 @@ hair_dark = Color(0.3529412, 0.22745098, 0.1254902, 1)
 hair_light = Color(0.5411765, 0.36078432, 0.20392157, 1)
 tool = ExtResource("6_iagrc")
 work_clip = "tool_chop"
-lines = PackedStringArray("THERE\'S IRON IN HER YET", "HARK! GOOD ROCK.", "DUST FOR SUPPER AGAIN", "THE HILLS YONDER ARE RED WITH ORE")
+lines = PackedStringArray("There's iron in her yet", "Hark! Good rock.", "Dust for supper again", "The hills yonder are red with ore")

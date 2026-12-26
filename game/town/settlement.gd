@@ -65,6 +65,14 @@ class Person:
 	var energy: float = 100.0
 	var dull: int = 0 ## days since he had an evening to his liking
 	var evening: Array = [-1, &""] ## [hour of the year, what he chose for it]
+	# his mind (TownMinds)
+	var bonds: Dictionary = {} ## townsman's id -> 0 (can't abide him) .. 50 .. 100 (his best friend)
+	var regard: float = 50.0 ## what he thinks of the hunter
+	var memory: Array = [] ## what befell him or was told him, newest first
+	var mended: int = randi() % 4 - 3 ## the day the smith last saw to his tools
+	var dream: int = 0 ## how many of his dreams have come true
+	var plan: Array = [-1, &"", &""] ## [day, what they agreed on for the evening, with whom]
+	var wish: Dictionary = {} ## {"item", "n", "pay", "until"}: what he asks of the hunter
 
 	func has(id: StringName) -> int:
 		return int(goods.get(id, 0))
@@ -81,6 +89,7 @@ var folk: Dictionary = {} # id -> Person
 var grid: TownGrid
 var talk: TownTalk
 var rumours: Rumours
+var minds: TownMinds
 var home: Home
 var fort: Fort
 var _men: Array[Townsman] = []
@@ -108,6 +117,9 @@ func _ready() -> void:
 	talk = TownTalk.new()
 	talk.town = self
 	add_child(talk)
+	minds = TownMinds.new()
+	minds.town = self
+	add_child(minds)
 	rumours = Rumours.new()
 	rumours.town = self
 	add_child(rumours)
@@ -235,6 +247,9 @@ func choice(p: Person, hour: int) -> StringName:
 	var now := int(_clock.get(&"day")) * 16 + hour
 	if int(p.evening[0]) != now:
 		var odds := evening_odds(p)
+		if int(p.plan[0]) == int(_clock.get(&"day")) and hour <= Routine.evening(season(), _night_from()) + 1 and float(odds.get(p.plan[1], 0.0)) > 0.0:
+			p.evening = [now, p.plan[1]] # he gave his word
+			return p.plan[1]
 		var sum := 0.0
 		for what: StringName in odds:
 			sum += float(odds[what])
@@ -544,7 +559,7 @@ func _kinds_of(id: StringName) -> Array:
 ## 0 .. about 2: his mood, his tools and the season.
 func productivity(p: Person) -> float:
 	var by_season := float(p.data.season_yield.get(season(), 1.0))
-	return (0.55 + p.happy / 200.0) * (1.0 + 0.12 * p.tools) * by_season * (1.0 if p.needs[&"shelter"] else 0.6) * (0.85 + 0.15 * p.energy / 100.0)
+	return (0.55 + p.happy / 200.0) * (1.0 + 0.03 * p.dream) * (1.0 + 0.12 * p.tools) * by_season * (1.0 if p.needs[&"shelter"] else 0.6) * (0.85 + 0.15 * p.energy / 100.0)
 
 
 ## The day's work divided: what he needs to go on, the town's share, and what he sells.
@@ -589,6 +604,7 @@ func _market() -> void:
 				_hand_over(p, shop, good, pay)
 	for id: StringName in order:
 		_go_shopping(folk[id], shop)
+		minds.market_day(folk[id])
 
 
 func _merchant_takes(shop: Person, id: StringName) -> bool:
@@ -636,7 +652,7 @@ func _go_shopping(p: Person, shop: Person) -> void:
 			for k: StringName in kinds:
 				there += p.has(k)
 			var tries := 4
-			while there < int(line["needs"][want]) * 3 and tries > 0:
+			while there < int(line["needs"][want]) * 2 and tries > 0:
 				tries -= 1
 				for k: StringName in kinds:
 					if buy(p, k):
@@ -752,6 +768,7 @@ func _dawn() -> void:
 	_alms()
 	_eat_all()
 	survey()
+	minds.dawn()
 	for id: StringName in folk:
 		var p: Person = folk[id]
 		p.happy = lerpf(p.happy, well_being(p), 0.4)
@@ -804,8 +821,8 @@ func _alms() -> void:
 	var poor: Array[Person] = []
 	for id: StringName in folk:
 		var p: Person = folk[id]
-		if p.data.id != &"jocelin" and p.gold > 50:
-			var gives := ceili((p.gold - 50) * 0.25)
+		if p.data.id != &"jocelin" and p.gold > 30:
+			var gives := ceili((p.gold - 30) * 0.05 + maxi(p.gold - minds.saves(p), 0) * 0.2)
 			p.gold -= gives
 			purse += gives
 		elif p.gold < 25:
@@ -909,18 +926,18 @@ func well_being(p: Person) -> float:
 ## What troubles him most, in his own words ("" if nothing does).
 func complaint(p: Person) -> String:
 	if not p.needs[&"shelter"]:
-		return {&"bed": "I HAVE NO BED TO LIE IN!", &"walls": "THERE'S A BREACH IN MY HOUSE!", &"door": "MY ROOM HAS NO DOOR", &"light": "MY HOUSE IS DARK AS A CRYPT",
-			&"chest": "WHERE DO I PUT MY THINGS?"}.get(housing(p)[0] if not housing(p).is_empty() else &"bed", "MY HOUSE WANTS MENDING")
+		return {&"bed": "I have no bed to lie in!", &"walls": "There's a breach in my house!", &"door": "My room has no door", &"light": "My house is dark as a crypt",
+			&"chest": "WHERE DO I PUT MY THINGS?"}.get(housing(p)[0] if not housing(p).is_empty() else &"bed", "My house wants mending")
 	if not has_workplace(p):
-		return "I CANNOT PLY MY TRADE WITHOUT A " + home.kind(p.data.needs_pieces.filter(func(k: StringName) -> bool: return pieces_in(p.data.workplace, [k] as Array[StringName]).is_empty())[0]).id.capitalize().to_upper()
+		return "I cannot ply my trade without a " + home.kind(p.data.needs_pieces.filter(func(k: StringName) -> bool: return pieces_in(p.data.workplace, [k] as Array[StringName]).is_empty())[0]).id.capitalize().to_lower()
 	if not p.needs[&"food"]:
-		return "THE GRANARY IS EMPTY, AND SO AM I"
+		return "The granary is empty, and so am I"
 	if not p.needs[&"warmth"]:
-		return "THERE'S NO FIRE IN MY HOUSE"
+		return "There's no fire in my house"
 	if not p.needs[&"safety"]:
-		return "THE WALL STANDS OPEN. I DON'T SLEEP."
+		return "The wall stands open. I don't sleep."
 	if not p.needs[&"supplies"]:
-		return "I HAVE NAUGHT TO WORK WITH"
+		return "I have naught to work with"
 	return ""
 
 
@@ -935,16 +952,17 @@ func offer(id: StringName) -> int:
 func sell_to(player: Player, p: Person, id: StringName, n: int) -> int:
 	var coin := item(COIN)
 	var got := 0
-	while got < n and int(p.wares.get(id, 0)) > 0 and player.inventory.count_of(coin) >= price(id) and player.inventory.has_room(item(id), 1):
-		player.inventory.take(coin, price(id))
+	var cost := price_for(p, id)
+	while got < n and int(p.wares.get(id, 0)) > 0 and player.inventory.count_of(coin) >= cost and player.inventory.has_room(item(id), 1):
+		player.inventory.take(coin, cost)
 		player.inventory.add(item(id), 1)
-		p.gold += price(id)
+		p.gold += cost
 		p.wares[id] = int(p.wares[id]) - 1
 		if int(p.wares[id]) <= 0:
 			p.wares.erase(id)
 		got += 1
 	if got > 0:
-		_traded(p, id, -got, price(id) * got)
+		_traded(p, id, -got, cost * got)
 	return got
 
 
@@ -985,6 +1003,30 @@ func remote_trade(args: Array) -> void:
 	p.gold = maxi(p.gold + int(args[3]), 0)
 	_news = true
 	changed.emit()
+
+
+## Something changed hands: the others are told soon.
+func told() -> void:
+	_news = true
+	changed.emit()
+
+
+## What a thing of his costs the hunter: a friend pays a little less.
+func price_for(p: Person, id: StringName) -> int:
+	return maxi(roundi(price(id) * (0.9 if p.regard >= 78.0 else (1.1 if p.regard < 30.0 else 1.0))), 1)
+
+
+## The hunter gives him one of a stack out of his bag.
+func gift_to(player: Player, p: Person, slot: int) -> bool:
+	var s := player.inventory.slots[slot]
+	if s.is_empty() or s.item.id == COIN or s.wear > 0.0:
+		return false
+	var id := s.item.id
+	player.inventory.remove(slot, 1)
+	if Coop.guest():
+		Coop.ask(&"gift", [p.data.id, id])
+	minds.given(p, id)
+	return true
 
 
 func is_talking(who: Townsman) -> bool:
@@ -1030,7 +1072,8 @@ func _people() -> Dictionary:
 	var out := {}
 	for id: StringName in folk:
 		var p: Person = folk[id]
-		out[id] = {"gold": p.gold, "goods": p.goods, "wares": p.wares, "needs": p.needs, "happy": p.happy, "tools": p.tools, "fed": p.fed, "energy": p.energy, "dull": p.dull, "evening": p.evening, "part": p.part, "turn": p.turn}
+		out[id] = {"gold": p.gold, "goods": p.goods, "wares": p.wares, "needs": p.needs, "happy": p.happy, "tools": p.tools, "fed": p.fed, "energy": p.energy, "dull": p.dull, "evening": p.evening, "part": p.part, "turn": p.turn,
+			"bonds": p.bonds, "regard": p.regard, "memory": p.memory, "dream": p.dream, "mended": p.mended, "plan": p.plan, "wish": p.wish}
 	return out
 
 
@@ -1053,6 +1096,14 @@ func take_people(all: Dictionary) -> void:
 		p.evening = (s.get("evening", [-1, &""]) as Array).duplicate()
 		p.part = (s["part"] as Dictionary).duplicate()
 		p.turn = int(s["turn"])
+		if s.has("bonds"):
+			p.bonds = (s["bonds"] as Dictionary).duplicate()
+			p.regard = float(s["regard"])
+			p.memory = (s["memory"] as Array).duplicate(true)
+			p.dream = int(s["dream"])
+			p.mended = int(s.get("mended", 0))
+			p.plan = (s["plan"] as Array).duplicate()
+			p.wish = (s["wish"] as Dictionary).duplicate()
 	changed.emit()
 
 
@@ -1066,6 +1117,8 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	take_people(state.get("people", {}))
 	rumours.load_state(state.get("rumours", {}))
+	minds._slain = {}
+	minds._count_slain()
 	var where: Dictionary = state.get("men", {}) if int(state.get("town", 1)) == TownPlan.VERSION else {}
 	for id: StringName in where:
 		var m := man(id)

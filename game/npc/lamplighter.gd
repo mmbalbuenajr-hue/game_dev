@@ -44,6 +44,9 @@ func hungry() -> Array[FuelFire]:
 
 ## He works through the first of the evening too: that is when lamps go out.
 func _think() -> void:
+	if not errand.is_empty():
+		super()
+		return
 	if role == &"work" and (hungry().is_empty() or hungry()[0].time_left() > 200.0) and _break():
 		return
 	if role == &"work" or (role in [&"tavern", &"home", &"feast"] and not hungry().is_empty() and hungry()[0].time_left() < 120.0):
@@ -150,7 +153,7 @@ func words() -> String:
 	for f in fires():
 		out += 0 if f.is_lit() else 1
 	if out > 0:
-		return "%d FIRES ARE OUT!" % out if out > 1 else "A FIRE IS OUT!"
+		return "%d fires are out!" % out if out > 1 else "A fire is out!"
 	return super()
 
 

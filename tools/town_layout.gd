@@ -121,13 +121,23 @@ func _plant(root: Node, ground: TileMapLayer, water: TileMapLayer, letters: Dict
 		_put(root, chunks, row[0], row[1])
 		n_planted += 1
 	var pens: Array = TownPlan.PENS.values().map(func(p: Dictionary) -> Rect2i: return p["rect"])
-	var bare: Array[Rect2i] = [TownPlan.STABLE, TownPlan.NEST, TownPlan.FIELD.grow(1), TownPlan.FIELD_FENCE.grow(1)]
+	var bare: Array[Rect2i] = [TownPlan.STABLE, TownPlan.NEST, TownPlan.FIELD_FENCE.grow(1)]
 	var houses: Array[Rect2i] = [HomeStarter.HOUSE]
 	var doors: Array[Vector2i] = HomeStarter.DOORS.duplicate()
 	for b: Dictionary in TownPlan.BUILDINGS.values():
 		houses.append(b["rect"])
 		for d: Vector2i in b["doors"]:
 			doors.append((b["rect"] as Rect2i).position + d)
+	var spots: Array[Vector2] = [] # where the townsfolk work and stand (routine.json, TownsmanData.spots): no rock there
+	var found := RegEx.create_from_string("\\[\\s*(\\d+),\\s*(\\d+)\\s*\\]")
+	for m in found.search_all(FileAccess.get_file_as_string("res://data/town/routine.json")):
+		spots.append(Vector2(int(m.get_string(1)) + 0.5, int(m.get_string(2)) + 0.5))
+	for file in DirAccess.get_files_at("res://data/town"):
+		if file.ends_with(".tres"):
+			var man := load("res://data/town/" + file) as TownsmanData
+			if man:
+				for spot in man.spots:
+					spots.append(spot + Vector2(0.5, 0.5))
 	var inner := TownPlan.TOWN.grow(-2)
 	for y in range(inner.position.y + 2, inner.end.y):
 		for x in range(inner.position.x, inner.end.x):
@@ -163,7 +173,7 @@ func _plant(root: Node, ground: TileMapLayer, water: TileMapLayer, letters: Dict
 				roll -= c[1]
 				if roll < 0.0:
 					var prop: String = "grass_clump_%d" % rng.randi_range(1, 8) if c[0] == "clump" else c[0]
-					if close and c[0] != "clump":
+					if c[0] != "clump" and (close or spots.any(func(o: Vector2) -> bool: return o.distance_to(at) < 1.6)):
 						break
 					_put(root, chunks, prop, at)
 					there.append(at)

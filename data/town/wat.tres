@@ -12,7 +12,7 @@
 [resource]
 script = ExtResource("5_orvhw")
 id = &"wat"
-display_name = "WAT"
+display_name = "Wat"
 trade = "Lumberjack"
 order = 9
 home = &"wat"
@@ -48,4 +48,4 @@ hair_dark = Color(0.3019608, 0.16862746, 0.101960786, 1)
 hair_light = Color(0.36078432, 0.21176471, 0.12941177, 1)
 tool = ExtResource("6_pekxv")
 work_clip = "tool_chop"
-lines = PackedStringArray("MIND THY HEAD!", "OAK IS SLOW, PINE IS QUICK", "THE KILN IS NEVER FULL")
+lines = PackedStringArray("Mind thy head!", "Oak is slow, pine is quick", "The kiln is never full")

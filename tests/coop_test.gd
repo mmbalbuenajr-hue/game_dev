@@ -192,7 +192,7 @@ func _guest() -> void:
 	var clock := root.get_node("GameClock")
 	_check(clock.day == 4, "it is the host's day (%d)" % clock.day)
 	var farm := get_first_node_in_group(&"farm_land") as FarmLand
-	_check(farm.plots.size() == 9, "his fields are here (%d plots)" % farm.plots.size())
+	_check(farm.plots.size() == 1, "his fields are here (%d plots)" % farm.plots.size())
 	_check(await _until(func() -> bool: return _coop().others().size() == 1 and (_coop().others()[0][3] as RemotePlayer).knight.visible), "she sees the host")
 	_check(p.equipment.get_item(ItemData.Slot.PRIMARY) != null, "she still has her sword")
 	var own := 0
@@ -200,7 +200,7 @@ func _guest() -> void:
 		own += 0 if (m as Monster).puppet else 1
 	_check(own == 0, "no monsters of her own")
 	_check(await _until(func() -> bool: return clock.phase() == &"dusk"), "the clock follows the host's")
-	_check(await _until(func() -> bool: return farm.plots.size() == 10), "the plot he tills appears")
+	_check(await _until(func() -> bool: return farm.plots.size() == 2), "the plot he tills appears")
 	var fire := get_first_node_in_group(&"campfire") as Campfire
 	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
 	await create_timer(0.5).timeout
@@ -379,7 +379,7 @@ func _guest() -> void:
 	p = _player()
 	_check(p != null and p.equipment.get_item(ItemData.Slot.PRIMARY) != null and get_nodes_in_group(&"monster").size() > 40,
 		"and plays on alone in a copy of the world, with monsters of its own (%d)" % get_nodes_in_group(&"monster").size())
-	_check((get_first_node_in_group(&"farm_land") as FarmLand).plots.size() == 10 and not paused, "with the same fields")
+	_check((get_first_node_in_group(&"farm_land") as FarmLand).plots.size() == 2 and not paused, "with the same fields")
 	# back again, her bag as she left it; then the host closes his world
 	p.inventory.load_state({})
 	_check(_coop().join("127.0.0.1:%d" % PORT), "asks to come back")

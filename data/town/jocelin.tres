@@ -11,7 +11,7 @@
 [resource]
 script = ExtResource("5_jl72s")
 id = &"jocelin"
-display_name = "JOCELIN"
+display_name = "Jocelin"
 trade = "Merchant"
 order = 7
 home = &"trading"
@@ -34,4 +34,4 @@ legs_tint = Color(0.36078432, 0.2901961, 0.34509805, 1)
 hood_tint = Color(0.54901963, 0.22745098, 0.20392157, 1)
 hair_dark = Color(0.17254902, 0.10980392, 0.078431375, 1)
 hair_light = Color(0.29803923, 0.20392157, 0.14117648, 1)
-lines = PackedStringArray("WHAT D\'YE LACK, GOOD SIR?", "ALL HATH A PRICE. MOST HATH TWO.", "THE CARAVAN COMES AT DAWN", "A BARGAIN, UPON MY SOUL")
+lines = PackedStringArray("What d'ye lack, good sir?", "All hath a price. Most hath two.", "The caravan comes at dawn", "A bargain, upon my soul")

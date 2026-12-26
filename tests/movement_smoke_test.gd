@@ -432,9 +432,18 @@ func _run() -> void:
 	player.global_position = Vector2(143 * 16 + 8, 94 * 16 + 10) # just north of the free part of the field
 	await physics_frame
 	var plot := Vector2i(143, 95)
+	_check(farm.plots.is_empty() and farm.withered_textures.size() == 6, "no dead plot in the town, but the farm still knows dead plants")
+	for chunk in get_nodes_in_group(&"map_chunk"): # room for a test field
+		for thing: Node2D in chunk.get_children():
+			if Rect2(136, 92, 10, 9).has_point(thing.position / 16.0):
+				thing.free()
+	await physics_frame
+	for k in 8:
+		farm.withered_plots.append(Vector2i(138 + k % 4, 95 + k / 4))
+	farm._add_withered_plots()
 	_check(not farm.can_till(Vector2i(141, 104)), "the well's tile can't be tilled")
 	_check(farm.is_withered(Vector2i(138, 95)) and farm.is_withered(Vector2i(141, 96)) and not farm.can_plant(Vector2i(138, 95)),
-		"the farm starts with withered plots that can't be planted yet")
+		"withered plots start tilled and can't be planted yet")
 	_check(farm.till(Vector2i(138, 95)) and not farm.is_withered(Vector2i(138, 95)) and farm.can_plant(Vector2i(138, 95)),
 		"the hoe clears a withered plot, ready to plant")
 	_check(farm.interact(farm.cell_center(Vector2i(139, 95))) and farm.can_plant(Vector2i(139, 95)), "E pulls a withered plant")
@@ -448,6 +457,13 @@ func _run() -> void:
 	player.tool_used.emit(shovel, farm.cell_center(Vector2i(141, 96)))
 	_check(not farm.plots.has(Vector2i(141, 96)) and not farm.is_withered(Vector2i(141, 96)),
 		"the shovel digs up a withered plot with its dead plant")
+	var spare := Vector2i(140, 98)
+	farm.till(spare)
+	farm.drop_withered(Rect2i(140, 95, 1, 1))
+	_check(not farm.plots.has(Vector2i(140, 95)) and farm.is_withered(Vector2i(140, 96)) and farm.plots.has(spare), "an old game's dead plot can be taken out, the rest of the farm stays")
+	farm.untill(spare)
+	farm.plots[Vector2i(140, 95)] = farm._new_plot()
+	farm._refresh_soil(Vector2i(140, 95))
 	inv.select(2) # hoe
 	var stamina_before := player.stamina
 	player.use_held_item(player.global_position + Vector2(0, 60))
@@ -3518,6 +3534,11 @@ func _footprint_checks(weather: Node, puddles: Puddles) -> void:
 	_check(fp.print_count() >= 4 and feet.size() == 2 and int(fp.newest()[1]) == 0,
 		"walking leaves a trail of prints, left and right, heading his way (%d)" % fp.print_count())
 	var at := spot + Vector2(30, 0)
+	puddles.set_wetness(0.95) # (not where a puddle has formed: prints don't show in water)
+	for x in 7:
+		if not puddles.is_puddle(at):
+			break
+		at = spot + Vector2(16.0 * x, 0)
 	var stats := {}
 	for row: Array in [["dry", &"clear", 0.0, 0.0], ["light rain", &"light_rain", 0.45, 0.45],
 			["heavy rain", &"heavy_rain", 0.95, 0.95], ["after rain", &"clear", 0.9, 0.95]]:
@@ -3718,7 +3739,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		"shield strikes are quicker than the committed sword strikes (%s)" % str(lengths))
 	var secs := player._frames_seconds(StringName("shield_slam_east"), 0, 11) / slam.speed_scale
 	_check(secs >= 0.55 and secs <= 0.75, "the slam takes %.2f s (0.55-0.75)" % secs)
-	_check(slam.callout == "SHIELD SLAM!" and &"shockwave" in slam.events.get(slam.hit_frames[0], [])
+	_check(slam.callout == "Shield Slam!" and &"shockwave" in slam.events.get(slam.hit_frames[0], [])
 		and &"shield_glint" in slam.events.get(2, []), "it calls out its name, glints on the way up and shockwaves on impact")
 	_check(player.sprite.sprite_frames.has_animation(&"shield_slam_south_west")
 		and player.sprite.sprite_frames.get_frame_count(&"shield_slam_north") == 12, "drawn in all 8 directions, 12 frames")
@@ -3837,7 +3858,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 			await create_timer(0.02).timeout
 			waited += 0.02
 	var bubble := player.get_node_or_null(^"SpeechBubble") as SpeechBubble
-	_check(bubble != null and bubble.text == "SHIELD SLAM!", "a chat bubble says SHIELD SLAM! over his head")
+	_check(bubble != null and bubble.text == "Shield Slam!", "a chat bubble says SHIELD SLAM! over his head")
 	# Mid-slam the aim is locked: the mouse (top-left of the view here) doesn't turn him.
 	while player.is_attacking() and player.current_attack().id == &"shield_slam" and player.sprite.frame < 8:
 		facing_locked = facing_locked and player.facing == &"east"
@@ -4256,6 +4277,61 @@ func _evening_checks(town: Settlement, clock: Node) -> void:
 	_check(cook.data.makes.any(func(l: Dictionary) -> bool: return not Settlement.item(l["item"]).meal.is_empty() and Settlement.item(l["item"]).meal.has(&"offense")), "the cook sells dishes a hunter fights better on")
 
 
+## Minds of their own (docs/town.md "Minds"): real trades, tales, dreams, plans, the hunter's favours, every word filled in.
+func _mind_checks(town: Settlement) -> void:
+	var minds := town.minds
+	var hob: Settlement.Person = town.folk[&"hob"]
+	var godric: Settlement.Person = town.folk[&"godric"]
+	var keep := town._people().duplicate(true)
+	var blank := 0
+	var every: Array = [minds.words["buy"], minds.words["buy_friend"], minds.words["buy_cold"], minds.words["buy_food"], minds.words["sell"], minds.words["sell_merchant"], minds.words["gift"], minds.words["visit"], minds.words["mend"]]
+	every.append_array((minds.words["how"] as Dictionary).values())
+	every.append_array((minds.words["news"] as Dictionary).values())
+	var facts := {"item": &"iron_ore", "n": 3, "pay": 18, "who": &"wat", "with": &"tam", "dream": "an axe with my name on it", "left": 121, "what": "sale"}
+	for list: Array in every:
+		for i in list.size():
+			var t := minds._talk([list[i]], hob, godric, facts)
+			blank += (t["lines"] as Array).filter(func(l: Array) -> bool: return String(l[1]).contains("{") or String(l[1]).contains("  ") or String(l[1]) == "").size()
+			blank += 0 if (t["lines"] as Array).any(func(l: Array) -> bool: return l[0] == 0) and (t["lines"] as Array).any(func(l: Array) -> bool: return l[0] == 1) else 1
+	for kind: String in minds.words["hunter"]:
+		for line: String in minds.words["hunter"][kind]:
+			blank += 1 if minds.fill(line, facts).contains("{") else 0
+	_check(blank == 0, "every talk has two sides and all its facts (%d lacking)" % blank)
+	_check(minds.number(121) == "one hundred and twenty-one" and minds.fill("{Goods}", {"item": &"iron_ore", "n": 3}) == "Three lumps of ore", "they count in words")
+	godric.gold = 100
+	godric.goods.erase(&"iron_ore")
+	hob.wares[&"iron_ore"] = 6
+	var purse := hob.gold
+	_check(minds.wants(town.man(&"godric")).any(func(w: Array) -> bool: return w[1] == "buy" and w[2] == &"hob" and w[3] == &"iron_ore"), "the smith without ore wants to see the miner")
+	var deal := minds.conversation(town.man(&"godric"), town.man(&"hob"), {"kind": "buy", "item": &"iron_ore", "n": 3})
+	(deal["then"] as Callable).call()
+	_check(godric.has(&"iron_ore") == 3 and int(hob.wares[&"iron_ore"]) == 3 and hob.gold > purse and hob.gold - purse == 100 - godric.gold, "hand on it: the ore and the coin really change hands")
+	var tale := minds.recall(hob, "sale", &"hob")
+	var rowan: Settlement.Person = town.folk[&"rowan"]
+	var told := minds.tell(hob, rowan, tale)
+	(told["then"] as Callable).call()
+	_check(not minds.recall(rowan, "sale", &"hob").is_empty() and minds.tell(hob, rowan, tale).is_empty(), "he tells it to one who doesn't know, and only once")
+	hob.dream = 0
+	hob.gold = int(minds.dream(hob)[1]) + 40
+	minds.market_day(hob)
+	_check(hob.dream == 1 and hob.gold < 60, "what he saved for, he buys (%s)" % minds.recall(hob, "dream").get("dream", ""))
+	var tam: Settlement.Person = town.folk[&"tam"]
+	tam.fed = 0.2
+	tam.goods.clear()
+	_check(minds.state(tam) == "hungry", "a hungry man says so")
+	hob.wish = {"item": &"mushrooms", "n": 2, "pay": 9, "until": 999}
+	hob.gold = 30
+	var coins := player.inventory.count_of(Settlement.item(&"coin"))
+	player.inventory.add(Settlement.item(&"mushrooms"), 2)
+	var liked := hob.regard
+	_check(minds.grant(hob, player) and player.inventory.count_of(Settlement.item(&"coin")) == coins + 9 and hob.regard > liked and hob.wish.is_empty(), "the hunter grants a wish: he is paid and liked for it")
+	player.inventory.take(Settlement.item(&"coin"), 9)
+	hob.regard = 90.0
+	_check(town.price_for(hob, &"iron_tools") < Settlement.price(&"iron_tools"), "a friend pays less")
+	town.take_people(keep)
+	_check((town.folk[&"hob"] as Settlement.Person).dream == int(keep[&"hob"]["dream"]) and (town.folk[&"hob"] as Settlement.Person).bonds == keep[&"hob"]["bonds"], "minds are saved with the rest")
+
+
 func _town_checks(town: Settlement, clock: Node) -> void:
 	print("== the town")
 	(get_first_node_in_group(&"fort") as Fort)._raise_starter()
@@ -4273,6 +4349,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	_check(TownPlan.YARD.all(func(row: Array) -> bool: return town.home.pieces.has(Vector3i(row[1].x, row[1].y, town.home.kind(StringName(row[0])).layer))), "and everything of the yards found its place")
 	var signs := root.find_child("TownSigns", true, false) as TownSigns
 	_check(signs.boards.size() == TownPlan.BUILDINGS.size() + 1 and signs.boards.values().all(func(b: Node2D) -> bool: return b.visible), "a board with its name hangs over every door")
+	_mind_checks(town)
 	# They talk.
 	var hob := town.man(&"hob")
 	var bart := town.man(&"bart")
@@ -4304,7 +4381,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	var far := 0
 	for c: Dictionary in town.talk._words["chats"]:
 		for line: Array in c["lines"]:
-			far += 1 if String(line[1]).length() > 62 or (line.size() > 2 and not SpeechBubble.EMOTES.has(line[2])) else 0
+			far += 1 if String(line[1]).length() > 75 or (line.size() > 2 and not SpeechBubble.EMOTES.has(line[2])) else 0
 		for who: String in c["who"]:
 			far += 0 if who == "any" or town.folk.has(StringName(who)) else 1
 	_check(far == 0, "every line fits its bubble, every speaker is known")
@@ -4493,7 +4570,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 			home.take_away(key)
 	await _frames(2)
 	town.survey()
-	_check(not tam.needs[&"shelter"] and town.complaint(tam).contains("BED"), "without a bed he complains (%s)" % town.complaint(tam))
+	_check(not tam.needs[&"shelter"] and town.complaint(tam).contains("bed"), "without a bed he complains (%s)" % town.complaint(tam))
 	var older := home.save_state()
 	(older["pieces"] as Array).append([&"chest", Vector2i(140, 128), 0, [["res://data/items/iron_ore.tres", 7, 0, 0.0]]])
 	older["town"] = 1

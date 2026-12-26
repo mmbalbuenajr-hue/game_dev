@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("4_3vfns")
 id = &"bart"
-display_name = "BART"
+display_name = "Bart"
 trade = "Cook"
 order = 6
 home = &"tavern"
@@ -106,4 +106,4 @@ chest_tint = Color(0.84705883, 0.8039216, 0.72156864, 1)
 legs_tint = Color(0.47843137, 0.3764706, 0.28235295, 1)
 hair_dark = Color(0.47843137, 0.22745098, 0.10980392, 1)
 hair_light = Color(0.72156864, 0.38431373, 0.18039216, 1)
-lines = PackedStringArray("SIT, ERE THOU FALLEST", "POTTAGE. \'TIS EVER POTTAGE.", "THE ALE IS FRESH. NIGH FRESH.", "EAT FIRST, THEN HUNT")
+lines = PackedStringArray("Sit, ere thou fallest", "Pottage. 'Tis ever pottage.", "The ale is fresh. Nigh fresh.", "Eat first, then hunt")

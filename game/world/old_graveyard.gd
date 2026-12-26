@@ -48,14 +48,14 @@ const PATHS: Array = [
 	[Vector2(-42, 94.5), Vector2(-37, 95.2), Vector2(-31, 94.4), Vector2(-28, 96.6)],
 ]
 const EPITAPHS: Array = [
-	["WAT THE MILLER", "HIS THUMB WAS HEAVY"], ["HERE LIETH JOAN", "WHO WARNED YE ALL"], ["RALF, DITCHER", "HE DUG THIS ONE TOO"],
-	["OLD MABEL", "ASLEEP AT LAST"], ["TOM REEVE", "IT WAS THE MUSHROOMS"], ["A KNIGHT", "HIS HORSE WAS FASTER"],
-	["AGNES AND PIERS", "STILL QUARRELLING"], ["BROTHER ANSELM", "HE KNEW THE DATE"], ["HUGH, WOODCUTTER", "IT FELL THE OTHER WAY"],
-	["CECILY", "GOD KEEP THEE, LITTLE ONE"], ["GILES THE BOLD", "ONCE"], ["NO NAME", "HE CAME OUT OF THE FOG"],
-	["WALTER, BREWER", "POUR ONE HERE"], ["MAUD", "SHE HEARD THEM KNOCK"], ["THE SMITH'S SON", "THE BOAR WON"], ["...", "THE RAIN HAS HAD THE REST"],
+	["Wat the miller", "His thumb was heavy"], ["Here lieth Joan", "Who warned ye all"], ["Ralf, ditcher", "He dug this one too"],
+	["Old Mabel", "Asleep at last"], ["Tom Reeve", "It was the mushrooms"], ["A knight", "His horse was faster"],
+	["Agnes and Piers", "Still quarrelling"], ["Brother Anselm", "He knew the date"], ["Hugh, woodcutter", "It fell the other way"],
+	["Cecily", "God keep thee, little one"], ["Giles the Bold", "Once"], ["No name", "He came out of the fog"],
+	["Walter, brewer", "Pour one here"], ["Maud", "She heard them knock"], ["The smith's son", "The boar won"], ["...", "The rain has had the rest"],
 ]
 const NEAR := 24.0
-const FONT := preload("res://assets/fonts/silkscreen.woff2")
+const FONT := preload("res://assets/fonts/grenze_gotisch.woff2")
 
 static var _all: Array = []
 
@@ -187,7 +187,7 @@ func _process(delta: float) -> void:
 func interact(_at: Vector2) -> bool:
 	if _by != -2 or _player == null or _player.is_riding():
 		return false
-	_words = ["CHAINED FAST", "THE CHAIN IS NEW", "COLD AIR COMES UP", "SOMETHING STIRRED"][randi() % 4]
+	_words = ["Chained fast.", "The chain is new.", "Cold air comes up from below.", "Something stirred."][randi() % 4]
 	_words_left = 3.0
 	_pen.queue_redraw()
 	var sound := AudioStreamPlayer2D.new()
@@ -210,14 +210,14 @@ func _draw_words() -> void:
 			WorldHint.draw_key(_pen, Vector2(0, -50))
 		return
 	var e: Array = _stones[_by][1]
-	_line(e[0], -40.0, Color("efdcb6"))
+	_line(e[0], -42.0, Color("efdcb6"))
 	_line(e[1], -31.0, Color("caa982"))
 
 
 func _line(text: String, y: float, color: Color) -> void:
-	var at := Vector2(-FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x / 2.0, y).round()
-	_pen.draw_string_outline(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0, 0, 0, 0.8))
-	_pen.draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
+	var at := Vector2(-FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0, y).round()
+	_pen.draw_string_outline(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.8))
+	_pen.draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
 
 
 # ---------------------------------------------------------------- the night there

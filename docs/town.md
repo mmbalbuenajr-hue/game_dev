@@ -131,3 +131,17 @@ fields give little and the town lives on the granary; Wat stays near.
 - **Add someone**: a row in `FOLK` in the data builder (or a new `.tres`), a building with bed, lamp, chest and door.
 - Co-op: the host's town is the real one. Events `folk` (where they are), `town` (what is theirs), `talk`, `say`, `trade`, `rumour`, `rumours`.
 - Tests: `Settlement.at_work = false` gives everyone the day off; `pass_hour(h)` runs an hour's economy.
+
+## Minds
+`TownMinds` (`game/town/town_minds.gd`, child of Settlement; Manny: "I want them to have their own will and minds"). Each `Person` has `bonds` (0-100 to each
+other), `regard` (for the hunter), `memory` (the last ten things that befell him or were told him), a `dream` he saves for, a `plan` for his evening, a `wish`.
+- **Will**: when a break from work comes (`Townsman._break`), `wants()` weighs what presses him: food, makings he lacks (he walks to whoever sells them), wares
+  someone can use, a tool to mend at the smithy, a hungry friend to feed, a visit, an invitation to the tavern (kept: `Settlement.choice`), peace with a rival.
+  He goes there (`errand`), follows if the other has moved, and they talk. The deal is done (`strike`) at the line marked `*`: goods and coin really change hands.
+- **Talk**: `data/town/speech.json`, written by `tools/make_town_speech.py` (edit there: `a:` / `b:` lines, `{goods}`, `{pay}`, `{w}`...). `small_talk` is of their own
+  lives: how he fares (the truth: `state`), tales from memory that pass from mouth to mouth. The jokes in `talk.json` fill the rest.
+- **Dreams** cost real coin at market and make him work a little better. The smith mends everybody's tools for coin; the tithe helps the poor trades.
+- **The hunter**: F shows what is on his mind on a parchment (the mouth: more), hearts, the dream; `wish` = things he pays well for; dragging anything onto the
+  panel is a gift. Now and then one walks up to him by himself (`_seek_hunter`), to ask, to tell, or with a present. Kills, knock-outs and blows are talked about.
+- **Font**: speech, signs, epitaphs and what is personal in the panel are in Grenze Gotisch (`assets/fonts/grenze_gotisch.woff2`, OFL), in capitals and small letters:
+  never write speech in capitals. Numbers, item names and the rest of the UI stay in Silkscreen.

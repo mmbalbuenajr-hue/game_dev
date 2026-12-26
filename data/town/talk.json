@@ -8,15 +8,15 @@
    "lines": [
     [
      0,
-     "GOOD MORROW, {1}."
+     "Good morrow, {1}."
     ],
     [
      1,
-     "IS IT? THE COCK HASN'T CROWED."
+     "Is it? The cock hasn't crowed."
     ],
     [
      0,
-     "WE ATE HIM ON MICHAELMAS.",
+     "We ate him on Michaelmas.",
      "laugh"
     ]
    ],
@@ -30,15 +30,15 @@
    "lines": [
     [
      0,
-     "SLEPT YOU WELL, {1}?"
+     "Slept you well, {1}?"
     ],
     [
      1,
-     "FIVE FLEAS AND I. THEY SNORE."
+     "Five fleas and I. They snore."
     ],
     [
      0,
-     "MINE SEND THEIR REGARDS.",
+     "Mine send their regards.",
      "laugh"
     ]
    ],
@@ -52,19 +52,19 @@
    "lines": [
     [
      0,
-     "HOW FARES THY BACK?"
+     "How fares thy back?"
     ],
     [
      1,
-     "THE BARBER WOULD LEECH IT."
+     "The barber would leech it."
     ],
     [
      0,
-     "AND DID HE?"
+     "And did he?"
     ],
     [
      1,
-     "THE LEECH FELL ASLEEP.",
+     "The leech fell asleep.",
      "laugh"
     ]
    ]
@@ -77,19 +77,19 @@
    "lines": [
     [
      0,
-     "A FRIAR SOLD ME A SAINT'S TOOTH."
+     "A friar sold me a saint's tooth."
     ],
     [
      1,
-     "WHICH SAINT?"
+     "Which saint?"
     ],
     [
      0,
-     "HE WASN'T SURE."
+     "He wasn't sure."
     ],
     [
      1,
-     "IT'S A GOAT'S, {0}.",
+     "It's a goat's, {0}.",
      "sweat"
     ]
    ]
@@ -102,19 +102,19 @@
    "lines": [
     [
      0,
-     "WHAT NEWS FROM THE ROAD?"
+     "What news from the road?"
     ],
     [
      1,
-     "THE KING NEEDS COIN."
+     "The king needs coin."
     ],
     [
      0,
-     "THAT'S NO NEWS."
+     "That's no news."
     ],
     [
      1,
-     "THE KING NEEDS MORE COIN.",
+     "The king needs more coin.",
      "anger"
     ]
    ]
@@ -127,15 +127,15 @@
    "lines": [
     [
      0,
-     "THE REEVE IS COUNTING SHEEP."
+     "The reeve is counting sheep."
     ],
     [
      1,
-     "TO SLEEP?"
+     "To sleep?"
     ],
     [
      0,
-     "TO TAX.",
+     "To tax.",
      "anger"
     ]
    ]
@@ -148,15 +148,15 @@
    "lines": [
     [
      0,
-     "MY GRANDSIRE FOUGHT A BEAR."
+     "My grandsire fought a bear."
     ],
     [
      1,
-     "WHO WON?"
+     "Who won?"
     ],
     [
      0,
-     "WE HAVE A RUG. JUDGE FOR THYSELF.",
+     "We have a rug. Judge for thyself.",
      "laugh"
     ]
    ]
@@ -169,15 +169,15 @@
    "lines": [
     [
      0,
-     "HAST EVER SEEN A DRAGON?"
+     "Hast ever seen a dragon?"
     ],
     [
      1,
-     "MY WIFE'S MOTHER, ONCE."
+     "My wife's mother, once."
     ],
     [
      0,
-     "HUSH! SHE HAS EARS LIKE ONE.",
+     "Hush! She has ears like one.",
      "sweat"
     ]
    ]
@@ -190,19 +190,19 @@
    "lines": [
     [
      0,
-     "I DREAMT I WAS A LORD."
+     "I dreamt I was a lord."
     ],
     [
      1,
-     "WERE THERE SWANS TO EAT?"
+     "Were there swans to eat?"
     ],
     [
      0,
-     "NAUGHT BUT TURNIPS."
+     "Naught but turnips."
     ],
     [
      1,
-     "A POOR LORD, THEN.",
+     "A poor lord, then.",
      "laugh"
     ]
    ],
@@ -216,15 +216,15 @@
    "lines": [
     [
      0,
-     "OUR HUNTER RODE OUT AGAIN."
+     "Our hunter rode out again."
     ],
     [
      1,
-     "HE HAS NO HORSE."
+     "He has no horse."
     ],
     [
      0,
-     "HE WALKED OUT BOLDLY, THEN.",
+     "He walked out boldly, then.",
      "laugh"
     ]
    ]
@@ -237,15 +237,15 @@
    "lines": [
     [
      0,
-     "THEY SAY THE EARTH IS ROUND."
+     "They say the earth is round."
     ],
     [
      1,
-     "THEN WHY IS MY ALE LEVEL?"
+     "Then why is my ale level?"
     ],
     [
      0,
-     "...THOU SHOULDST BE A BISHOP.",
+     "...Thou shouldst be a bishop.",
      "dots"
     ]
    ]
@@ -258,19 +258,19 @@
    "lines": [
     [
      0,
-     "A MINSTREL IS COMING FOR MAY DAY."
+     "A minstrel is coming for May Day."
     ],
     [
      1,
-     "THE ONE WITH THE LUTE?"
+     "The one with the lute?"
     ],
     [
      0,
-     "AYE."
+     "Aye."
     ],
     [
      1,
-     "BAR THE GATE.",
+     "Bar the gate.",
      "sweat"
     ]
    ]
@@ -283,19 +283,19 @@
    "lines": [
     [
      0,
-     "SAW A KNIGHT AT THE FORD."
+     "Saw a knight at the ford."
     ],
     [
      1,
-     "WAS HE GALLANT?"
+     "Was he gallant?"
     ],
     [
      0,
-     "HE WAS STUCK."
+     "He was stuck."
     ],
     [
      1,
-     "THE ARMOUR, WAS IT?",
+     "The armour, was it?",
      "laugh"
     ]
    ]
@@ -308,19 +308,19 @@
    "lines": [
     [
      0,
-     "THOU OWEST ME A PENNY."
+     "Thou owest me a penny."
     ],
     [
      1,
-     "I'LL PAY AT LAMMAS."
+     "I'll pay at Lammas."
     ],
     [
      0,
-     "WHICH LAMMAS?"
+     "Which Lammas?"
     ],
     [
      1,
-     "AH. THERE'S THE RUB.",
+     "Ah. There's the rub.",
      "anger"
     ]
    ]
@@ -333,15 +333,15 @@
    "lines": [
     [
      0,
-     "I BATHED TODAY."
+     "I bathed today."
     ],
     [
      1,
-     "IS IT EASTER ALREADY?"
+     "Is it Easter already?"
     ],
     [
      0,
-     "I FELL IN THE POND.",
+     "I fell in the pond.",
      "laugh"
     ]
    ]
@@ -354,19 +354,19 @@
    "lines": [
     [
      0,
-     "CANST THOU READ, {1}?"
+     "Canst thou read, {1}?"
     ],
     [
      1,
-     "AYE. MY NAME."
+     "Aye. My name."
     ],
     [
      0,
-     "READ THIS."
+     "Read this."
     ],
     [
      1,
-     "THAT'S NOT MY NAME.",
+     "That's not my name.",
      "dots"
     ]
    ]
@@ -379,15 +379,15 @@
    "lines": [
     [
      0,
-     "A PILGRIM ASKED THE WAY TO ROME."
+     "A pilgrim asked the way to Rome."
     ],
     [
      1,
-     "WHAT SAIDST THOU?"
+     "What saidst thou?"
     ],
     [
      0,
-     "LEFT AT THE TAVERN.",
+     "Left at the tavern.",
      "laugh"
     ]
    ]
@@ -400,19 +400,19 @@
    "lines": [
     [
      0,
-     "THE MOON WAS RED LAST NIGHT."
+     "The moon was red last night."
     ],
     [
      1,
-     "AN OMEN!"
+     "An omen!"
     ],
     [
      0,
-     "OF WHAT?"
+     "Of what?"
     ],
     [
      1,
-     "MORE POTTAGE.",
+     "More pottage.",
      "sweat"
     ]
    ],
@@ -426,11 +426,11 @@
    "lines": [
     [
      0,
-     "NEW BOOTS, {1}?"
+     "New boots, {1}?"
     ],
     [
      1,
-     "OLD BOOTS. NEW MUD."
+     "Old boots. New mud."
     ]
    ]
   },
@@ -442,19 +442,19 @@
    "lines": [
     [
      0,
-     "THERE'S A WITCH IN THE WOOD."
+     "There's a witch in the wood."
     ],
     [
      1,
-     "HOW DOST THOU KNOW?"
+     "How dost thou know?"
     ],
     [
      0,
-     "SHE SOLD ME A CHEESE."
+     "She sold me a cheese."
     ],
     [
      1,
-     "WAS IT GOOD CHEESE?",
+     "Was it good cheese?",
      "laugh"
     ]
    ]
@@ -467,19 +467,19 @@
    "lines": [
     [
      0,
-     "WHO LEFT THE GATE UNBARRED?"
+     "Who left the gate unbarred?"
     ],
     [
      1,
-     "NOT I, UPON MY SOUL."
+     "Not I, upon my soul."
     ],
     [
      0,
-     "THEN WHY DOST WHISPER?"
+     "Then why dost whisper?"
     ],
     [
      1,
-     "I DO NOT!",
+     "I do not!",
      "anger"
     ]
    ]
@@ -492,15 +492,15 @@
    "lines": [
     [
      0,
-     "SOMETHING HOWLED AT MATINS."
+     "Something howled at matins."
     ],
     [
      1,
-     "THAT WAS BART SINGING."
+     "That was Bart singing."
     ],
     [
      0,
-     "THEN GIVE ME THE WOLVES.",
+     "Then give me the wolves.",
      "laugh"
     ]
    ],
@@ -514,19 +514,19 @@
    "lines": [
     [
      0,
-     "I SHALL ENTER THE TOURNEY."
+     "I shall enter the tourney."
     ],
     [
      1,
-     "WITH WHAT LANCE?"
+     "With what lance?"
     ],
     [
      0,
-     "A PITCHFORK."
+     "A pitchfork."
     ],
     [
      1,
-     "GOD SAVE THE OTHER FELLOW.",
+     "God save the other fellow.",
      "laugh"
     ]
    ]
@@ -539,19 +539,19 @@
    "lines": [
     [
      0,
-     "MORE ORE FOR THEE."
+     "More ore for thee."
     ],
     [
      1,
-     "'TIS HALF ROCK."
+     "'Tis half rock."
     ],
     [
      0,
-     "SO ART THOU."
+     "So art thou."
     ],
     [
      1,
-     "GOOD ORE, THEN.",
+     "Good ore, then.",
      "laugh"
     ]
    ]
@@ -564,19 +564,19 @@
    "lines": [
     [
      0,
-     "HOW DEEP IS THE SEAM?"
+     "How deep is the seam?"
     ],
     [
      1,
-     "I NODDED TO THE DEVIL."
+     "I nodded to the devil."
     ],
     [
      0,
-     "DID HE NOD BACK?"
+     "Did he nod back?"
     ],
     [
      1,
-     "HE ASKED THE WAY OUT.",
+     "He asked the way out.",
      "laugh"
     ]
    ]
@@ -589,19 +589,19 @@
    "lines": [
     [
      0,
-     "WHAT?"
+     "What?"
     ],
     [
      1,
-     "I SPOKE NOT."
+     "I spoke not."
     ],
     [
      0,
-     "WHAT?"
+     "What?"
     ],
     [
      1,
-     "'TIS THE HAMMER. WE'RE BOTH DEAF.",
+     "'Tis the hammer. We're both deaf.",
      "laugh"
     ]
    ]
@@ -614,19 +614,19 @@
    "lines": [
     [
      0,
-     "A SPEAR IS NOT FOR DIGGING."
+     "A spear is not for digging."
     ],
     [
      1,
-     "I NEVER DID!"
+     "I never did!"
     ],
     [
      0,
-     "THERE'S A CARROT ON IT."
+     "There's a carrot on it."
     ],
     [
      1,
-     "IT CHARGED ME.",
+     "It charged me.",
      "laugh"
     ]
    ]
@@ -639,19 +639,19 @@
    "lines": [
     [
      0,
-     "THE EARL WANTS A SWORD BY YULE."
+     "The earl wants a sword by Yule."
     ],
     [
      1,
-     "WILL HE PAY?"
+     "Will he pay?"
     ],
     [
      0,
-     "HE'LL PAY IN HONOUR."
+     "He'll pay in honour."
     ],
     [
      1,
-     "THEN MAKE IT OF HONOUR.",
+     "Then make it of honour.",
      "coin"
     ]
    ]
@@ -664,19 +664,19 @@
    "lines": [
     [
      0,
-     "THOU TOOK'ST MY CHARCOAL!"
+     "Thou took'st my charcoal!"
     ],
     [
      1,
-     "THE TOWN'S CHARCOAL."
+     "The town's charcoal."
     ],
     [
      0,
-     "'TWAS IN MY HAND!"
+     "'Twas in my hand!"
     ],
     [
      1,
-     "'TIS IN A CRESSET NOW.",
+     "'Tis in a cresset now.",
      "anger"
     ]
    ]
@@ -689,19 +689,19 @@
    "lines": [
     [
      0,
-     "WHAT HAST THOU CAUGHT?"
+     "What hast thou caught?"
     ],
     [
      1,
-     "AN AGUE."
+     "An ague."
     ],
     [
      0,
-     "I CANNOT COOK THAT."
+     "I cannot cook that."
     ],
     [
      1,
-     "THAT NEVER STOPPED THEE.",
+     "That never stopped thee.",
      "anger"
     ]
    ]
@@ -714,15 +714,15 @@
    "lines": [
     [
      0,
-     "IT WAS AS LONG AS A LANCE!"
+     "It was as long as a lance!"
     ],
     [
      1,
-     "AND WHERE IS IT?"
+     "And where is it?"
     ],
     [
      0,
-     "IT HAD BUSINESS ELSEWHERE.",
+     "It had business elsewhere.",
      "sweat"
     ]
    ]
@@ -735,19 +735,19 @@
    "lines": [
     [
      0,
-     "FRIDAY. NO MEAT."
+     "Friday. No meat."
     ],
     [
      1,
-     "THEN CABBAGE."
+     "Then cabbage."
     ],
     [
      0,
-     "AND SATURDAY?"
+     "And Saturday?"
     ],
     [
      1,
-     "THE REST OF THE CABBAGE.",
+     "The rest of the cabbage.",
      "laugh"
     ]
    ]
@@ -760,19 +760,19 @@
    "lines": [
     [
      0,
-     "WHAT DIDST THOU TO MY TURNIPS?"
+     "What didst thou to my turnips?"
     ],
     [
      1,
-     "BOILED THEM."
+     "Boiled them."
     ],
     [
      0,
-     "FOR HOW LONG?"
+     "For how long?"
     ],
     [
      1,
-     "SINCE LENT.",
+     "Since Lent.",
      "laugh"
     ]
    ]
@@ -785,19 +785,19 @@
    "lines": [
     [
      0,
-     "MY PLOUGH OX IS LAME."
+     "My plough ox is lame."
     ],
     [
      1,
-     "I'LL SELL THEE A MULE."
+     "I'll sell thee a mule."
     ],
     [
      0,
-     "IS IT YOUNG?"
+     "Is it young?"
     ],
     [
      1,
-     "IT WAS, UNDER THE OLD KING.",
+     "It was, under the old king.",
      "coin"
     ]
    ]
@@ -810,19 +810,19 @@
    "lines": [
     [
      0,
-     "THREE PENCE A CABBAGE."
+     "Three pence a cabbage."
     ],
     [
      1,
-     "THOU SOLD'ST IT FOR SIX!"
+     "Thou sold'st it for six!"
     ],
     [
      0,
-     "IT MADE A LONG PILGRIMAGE."
+     "It made a long pilgrimage."
     ],
     [
      1,
-     "ACROSS THE STREET?",
+     "Across the street?",
      "anger"
     ]
    ]
@@ -835,15 +835,15 @@
    "lines": [
     [
      0,
-     "THOU SCARED'ST MY BOAR."
+     "Thou scared'st my boar."
     ],
     [
      1,
-     "THY BOAR SCARED ME."
+     "Thy boar scared me."
     ],
     [
      0,
-     "IT SAID THE SAME.",
+     "It said the same.",
      "laugh"
     ]
    ]
@@ -856,19 +856,19 @@
    "lines": [
     [
      0,
-     "ANY GOOD OAKS OUT THERE?"
+     "Any good oaks out there?"
     ],
     [
      1,
-     "ONE THAT WALKED."
+     "One that walked."
     ],
     [
      0,
-     "WALKED WHERE?"
+     "Walked where?"
     ],
     [
      1,
-     "TOWARD ME.",
+     "Toward me.",
      "sweat"
     ]
    ]
@@ -881,19 +881,19 @@
    "lines": [
     [
      0,
-     "THIS PHYSICK CURES ALL ILLS."
+     "This physick cures all ills."
     ],
     [
      1,
-     "WHICH ILLS?"
+     "Which ills?"
     ],
     [
      0,
-     "WHICH HAST THOU?"
+     "Which hast thou?"
     ],
     [
      1,
-     "AN EMPTY PURSE.",
+     "An empty purse.",
      "dots"
     ]
    ]
@@ -906,19 +906,19 @@
    "lines": [
     [
      0,
-     "THY HUMOURS ARE OUT OF ORDER."
+     "Thy humours are out of order."
     ],
     [
      1,
-     "WHICH ONE?"
+     "Which one?"
     ],
     [
      0,
-     "THE LOUD ONE."
+     "The loud one."
     ],
     [
      1,
-     "THAT'S MY COUGH.",
+     "That's my cough.",
      "laugh"
     ]
    ]
@@ -931,19 +931,19 @@
    "lines": [
     [
      0,
-     "I SHALL TURN LEAD INTO GOLD."
+     "I shall turn lead into gold."
     ],
     [
      1,
-     "AND TODAY?"
+     "And today?"
     ],
     [
      0,
-     "GOLD INTO SMOKE."
+     "Gold into smoke."
     ],
     [
      1,
-     "WHOSE GOLD?",
+     "Whose gold?",
      "sweat"
     ]
    ]
@@ -956,15 +956,15 @@
    "lines": [
     [
      0,
-     "HE WHO DRANK THAT TURNED GREEN."
+     "He who drank that turned green."
     ],
     [
      1,
-     "ONLY HIS EARS."
+     "Only his ears."
     ],
     [
      0,
-     "I'LL TAKE A DOZEN.",
+     "I'll take a dozen.",
      "coin"
     ]
    ]
@@ -977,19 +977,19 @@
    "lines": [
     [
      0,
-     "WHAT BURNS BLUE, MASTER?"
+     "What burns blue, master?"
     ],
     [
      1,
-     "COPPER SALTS. WHY?"
+     "Copper salts. Why?"
     ],
     [
      0,
-     "MY SLEEVE BURNS BLUE."
+     "My sleeve burns blue."
     ],
     [
      1,
-     "STAND STILL. 'TIS WONDROUS.",
+     "Stand still. 'Tis wondrous.",
      "sweat"
     ]
    ]
@@ -1002,15 +1002,15 @@
    "lines": [
     [
      0,
-     "I FELL IT, THOU BURN'ST IT."
+     "I fell it, thou burn'st it."
     ],
     [
      1,
-     "A FINE GUILD WE ARE."
+     "A fine guild we are."
     ],
     [
      0,
-     "HARD ON THE TREE.",
+     "Hard on the tree.",
      "laugh"
     ]
    ]
@@ -1023,15 +1023,15 @@
    "lines": [
     [
      0,
-     "WHO GUARDS THE GATE TONIGHT?"
+     "Who guards the gate tonight?"
     ],
     [
      1,
-     "THE CAT."
+     "The cat."
     ],
     [
      0,
-     "THEN WE SLEEP SAFE.",
+     "Then we sleep safe.",
      "laugh"
     ]
    ],
@@ -1045,15 +1045,15 @@
    "lines": [
     [
      0,
-     "FISH DO NOT BITE BACK."
+     "Fish do not bite back."
     ],
     [
      1,
-     "THEN WHERE'S THE GLORY?"
+     "Then where's the glory?"
     ],
     [
      0,
-     "IN COMING HOME WITH TWO LEGS.",
+     "In coming home with two legs.",
      "laugh"
     ]
    ]
@@ -1066,15 +1066,15 @@
    "lines": [
     [
      0,
-     "OLD MOSSBACK. IS HE REAL?"
+     "Old Mossback. Is he real?"
     ],
     [
      1,
-     "HE TOOK MY HOOD."
+     "He took my hood."
     ],
     [
      0,
-     "HE WEARS IT TO MASS.",
+     "He wears it to Mass.",
      "laugh"
     ]
    ]
@@ -1087,15 +1087,15 @@
    "lines": [
     [
      0,
-     "THOU WOK'ST MY HENS."
+     "Thou wok'st my hens."
     ],
     [
      1,
-     "THOU HAST NO HENS."
+     "Thou hast no hens."
     ],
     [
      0,
-     "NOT SINCE THE FOX CAME.",
+     "Not since the fox came.",
      "dots"
     ]
    ]
@@ -1108,15 +1108,15 @@
    "lines": [
     [
      0,
-     "THAT TREE STOOD IN THY WAY."
+     "That tree stood in thy way."
     ],
     [
      1,
-     "THAT WAS MY SCARECROW!"
+     "That was my scarecrow!"
     ],
     [
      0,
-     "IT FELL NOBLY.",
+     "It fell nobly.",
      "anger"
     ]
    ]
@@ -1129,19 +1129,19 @@
    "lines": [
     [
      0,
-     "WILL THESE KEEP TO MARKET DAY?"
+     "Will these keep to market day?"
     ],
     [
      1,
-     "IN SALT, AYE."
+     "In salt, aye."
     ],
     [
      0,
-     "AND WITHOUT?"
+     "And without?"
     ],
     [
      1,
-     "SELL THEM UPWIND.",
+     "Sell them upwind.",
      "sweat"
     ]
    ]
@@ -1154,19 +1154,19 @@
    "lines": [
     [
      0,
-     "IS THAT NIGHTBELL IN THE POTTAGE?"
+     "Is that nightbell in the pottage?"
     ],
     [
      1,
-     "'TIS PARSLEY."
+     "'Tis parsley."
     ],
     [
      0,
-     "IS IT?"
+     "Is it?"
     ],
     [
      1,
-     "...PUT DOWN THY SPOONS!",
+     "...Put down thy spoons!",
      "sweat"
     ]
    ],
@@ -1180,15 +1180,15 @@
    "lines": [
     [
      0,
-     "TO THE HUNTER!"
+     "To the hunter!"
     ],
     [
      1,
-     "TO COMING HOME!"
+     "To coming home!"
     ],
     [
      0,
-     "TO WHOEVER PAYS!",
+     "To whoever pays!",
      "mug"
     ]
    ],
@@ -1202,15 +1202,15 @@
    "lines": [
     [
      0,
-     "IS THIS MY TANKARD?"
+     "Is this my tankard?"
     ],
     [
      1,
-     "IT WAS FULL WHEN I FOUND IT."
+     "It was full when I found it."
     ],
     [
      0,
-     "AND NOW?",
+     "And now?",
      "mug"
     ]
    ],
@@ -1224,15 +1224,15 @@
    "lines": [
     [
      0,
-     "GIVE US A BALLAD, {1}!"
+     "Give us a ballad, {1}!"
     ],
     [
      1,
-     "THE MILLER'S DAUGHTER?"
+     "The miller's daughter?"
     ],
     [
      0,
-     "ANY BUT THAT ONE!",
+     "Any but that one!",
      "note"
     ]
    ],
@@ -1246,15 +1246,15 @@
    "lines": [
     [
      0,
-     "ONE MORE CUP, THEN TO BED."
+     "One more cup, then to bed."
     ],
     [
      1,
-     "SO THOU SAID'ST AT VESPERS."
+     "So thou said'st at vespers."
     ],
     [
      0,
-     "AND I MEANT IT THEN TOO.",
+     "And I meant it then too.",
      "mug"
     ]
    ],
@@ -1268,15 +1268,15 @@
    "lines": [
     [
      0,
-     "WHAT SWIMS IN THE POTTAGE?"
+     "What swims in the pottage?"
     ],
     [
      1,
-     "LOOK NOT DOWN."
+     "Look not down."
     ],
     [
      0,
-     "IT LOOKED UP.",
+     "It looked up.",
      "sweat"
     ]
    ],
@@ -1290,15 +1290,15 @@
    "lines": [
     [
      0,
-     "DICE, {1}?"
+     "Dice, {1}?"
     ],
     [
      1,
-     "WITH THY DICE? NAY."
+     "With thy dice? Nay."
     ],
     [
      0,
-     "THEY'RE HONEST! MOST DAYS.",
+     "They're honest! Most days.",
      "coin"
     ]
    ],
@@ -1312,19 +1312,19 @@
    "lines": [
     [
      0,
-     "TELL THE ONE OF THE GREEN KNIGHT."
+     "Tell the one of the Green Knight."
     ],
     [
      1,
-     "HE LOST HIS HEAD."
+     "He lost his head."
     ],
     [
      0,
-     "AND THEN?"
+     "And then?"
     ],
     [
      1,
-     "HE PICKED IT UP.",
+     "He picked it up.",
      "mug"
     ]
    ],
@@ -1338,19 +1338,19 @@
    "lines": [
     [
      0,
-     "HOW IS THE STEW, GOOD SIR?"
+     "How is the stew, good sir?"
     ],
     [
      1,
-     "HOT."
+     "Hot."
     ],
     [
      0,
-     "AND THE TASTE?"
+     "And the taste?"
     ],
     [
      1,
-     "VERY HOT.",
+     "Very hot.",
      "anger"
     ]
    ],
@@ -1364,11 +1364,11 @@
    "lines": [
     [
      0,
-     "WHAT IS GOOD TONIGHT, COOK?"
+     "What is good tonight, cook?"
     ],
     [
      1,
-     "FASTING.",
+     "Fasting.",
      "laugh"
     ]
    ],
@@ -1382,15 +1382,15 @@
    "lines": [
     [
      0,
-     "THE CRESSETS ARE LIT."
+     "The cressets are lit."
     ],
     [
      1,
-     "THEN 'TIS LATE."
+     "Then 'tis late."
     ],
     [
      0,
-     "THEN 'TIS TIME FOR ALE.",
+     "Then 'tis time for ale.",
      "mug"
     ]
    ],
@@ -1404,15 +1404,15 @@
    "lines": [
     [
      0,
-     "CURFEW BELL SOON."
+     "Curfew bell soon."
     ],
     [
      1,
-     "WE HAVE NO BELL."
+     "We have no bell."
     ],
     [
      0,
-     "I'LL BANG A POT.",
+     "I'll bang a pot.",
      "laugh"
     ]
    ],
@@ -1426,15 +1426,15 @@
    "lines": [
     [
      0,
-     "SAINT SWITHIN WEEPS AGAIN."
+     "Saint Swithin weeps again."
     ],
     [
      1,
-     "FORTY DAYS OF IT, THEY SAY."
+     "Forty days of it, they say."
     ],
     [
      0,
-     "I'LL BUILD THE ARK.",
+     "I'll build the ark.",
      "sweat"
     ]
    ],
@@ -1448,15 +1448,15 @@
    "lines": [
     [
      0,
-     "FINE WEATHER!"
+     "Fine weather!"
     ],
     [
      1,
-     "IT POURS, MAN!"
+     "It pours, man!"
     ],
     [
      0,
-     "TELL THAT TO A TURNIP.",
+     "Tell that to a turnip.",
      "laugh"
     ]
    ],
@@ -1470,11 +1470,11 @@
    "lines": [
     [
      0,
-     "THE FOG'S SO THICK."
+     "The fog's so thick."
     ],
     [
      1,
-     "WHO SPEAKS?"
+     "Who speaks?"
     ],
     [
      0,
@@ -1482,7 +1482,7 @@
     ],
     [
      1,
-     "PROVE IT.",
+     "Prove it.",
      "laugh"
     ]
    ],
@@ -1496,15 +1496,15 @@
    "lines": [
     [
      0,
-     "SNOW ON THE PALISADE."
+     "Snow on the palisade."
     ],
     [
      1,
-     "I CANNOT FEEL MY NOSE."
+     "I cannot feel my nose."
     ],
     [
      0,
-     "'TIS THERE. 'TIS BLUE.",
+     "'Tis there. 'Tis blue.",
      "laugh"
     ]
    ],
@@ -1518,15 +1518,15 @@
    "lines": [
     [
      0,
-     "MAYPOLE THIS YEAR?"
+     "Maypole this year?"
     ],
     [
      1,
-     "AFTER LAST YEAR?"
+     "After last year?"
     ],
     [
      0,
-     "WE GOT WAT DOWN IN THE END.",
+     "We got Wat down in the end.",
      "laugh"
     ]
    ],
@@ -1540,15 +1540,15 @@
    "lines": [
     [
      0,
-     "TOO HOT FOR WOOL."
+     "Too hot for wool."
     ],
     [
      1,
-     "WE HAVE ONLY WOOL."
+     "We have only wool."
     ],
     [
      0,
-     "THEN SUFFER IN STYLE.",
+     "Then suffer in style.",
      "sweat"
     ]
    ],
@@ -1563,15 +1563,15 @@
    "lines": [
     [
      0,
-     "HARVEST HOME IS NEAR."
+     "Harvest home is near."
     ],
     [
      1,
-     "WHO'LL BE HARVEST LORD?"
+     "Who'll be harvest lord?"
     ],
     [
      0,
-     "HE WHO SITS LEAST.",
+     "He who sits least.",
      "mug"
     ]
    ],
@@ -1585,15 +1585,15 @@
    "lines": [
     [
      0,
-     "THE GRANARY'S NIGH FULL."
+     "The granary's nigh full."
     ],
     [
      1,
-     "THEN REST THEE."
+     "Then rest thee."
     ],
     [
      0,
-     "NIGH, I SAID.",
+     "Nigh, I said.",
      "sweat"
     ]
    ],
@@ -1607,15 +1607,15 @@
    "lines": [
     [
      0,
-     "HOW LONG TO CANDLEMAS?"
+     "How long to Candlemas?"
     ],
     [
      1,
-     "COUNT THE CABBAGES."
+     "Count the cabbages."
     ],
     [
      0,
-     "SO SOON? SO LATE?",
+     "So soon? So late?",
      "dots"
     ]
    ],
@@ -1629,15 +1629,15 @@
    "lines": [
     [
      0,
-     "IS THE YULE LOG IN?"
+     "Is the Yule log in?"
     ],
     [
      1,
-     "TAM BURNT IT."
+     "Tam burnt it."
     ],
     [
      0,
-     "IN NOVEMBER?!",
+     "In November?!",
      "anger"
     ]
    ],
@@ -1651,15 +1651,15 @@
    "lines": [
     [
      0,
-     "KEEP TO THE LIGHT, {1}."
+     "Keep to the light, {1}."
     ],
     [
      1,
-     "I STAND IN THE FIRE."
+     "I stand in the fire."
     ],
     [
      0,
-     "NEAR ENOUGH.",
+     "Near enough.",
      "laugh"
     ]
    ],
@@ -1673,19 +1673,19 @@
    "lines": [
     [
      0,
-     "SOMETHING KNOCKED LAST NIGHT."
+     "Something knocked last night."
     ],
     [
      1,
-     "DIDST THOU OPEN?"
+     "Didst thou open?"
     ],
     [
      0,
-     "NAY!"
+     "Nay!"
     ],
     [
      1,
-     "GOOD. THAT WAS NOT I.",
+     "Good. That was not I.",
      "sweat"
     ]
    ],
@@ -1700,15 +1700,15 @@
    "lines": [
     [
      0,
-     "THY ORE, MASTER SMITH."
+     "Thy ore, master smith."
     ],
     [
      1,
-     "LAY IT BY THE FORGE."
+     "Lay it by the forge."
     ],
     [
      0,
-     "LIFT IT THYSELF. 'TIS IRON.",
+     "Lift it thyself. 'Tis iron.",
      "sweat"
     ]
    ]
@@ -1721,15 +1721,15 @@
    "lines": [
     [
      0,
-     "CABBAGES FOR THE POT?"
+     "Cabbages for the pot?"
     ],
     [
      1,
-     "SIX. FRESH FROM THE FURROW."
+     "Six. Fresh from the furrow."
     ],
     [
      0,
-     "ONE HATH A LODGER.",
+     "One hath a lodger.",
      "laugh"
     ]
    ]
@@ -1742,15 +1742,15 @@
    "lines": [
     [
      0,
-     "CARP FOR THY KETTLE."
+     "Carp for thy kettle."
     ],
     [
      1,
-     "IT STILL WINKS AT ME."
+     "It still winks at me."
     ],
     [
      0,
-     "SO WINK BACK.",
+     "So wink back.",
      "laugh"
     ]
    ]
@@ -1763,15 +1763,15 @@
    "lines": [
     [
      0,
-     "BOAR. MIND THE ARROW."
+     "Boar. Mind the arrow."
     ],
     [
      1,
-     "WHERE IS THE ARROW?"
+     "Where is the arrow?"
     ],
     [
      0,
-     "THAT IS WHY THOU MUST MIND IT.",
+     "That is why thou must mind it.",
      "sweat"
     ]
    ]
@@ -1784,15 +1784,15 @@
    "lines": [
     [
      0,
-     "THY PLOUGHSHARE IS MENDED."
+     "Thy ploughshare is mended."
     ],
     [
      1,
-     "BLESS THEE. WHAT DO I OWE?"
+     "Bless thee. What do I owe?"
     ],
     [
      0,
-     "A FURROW THAT MISSES STONES.",
+     "A furrow that misses stones.",
      "laugh"
     ]
    ]
@@ -1805,15 +1805,15 @@
    "lines": [
     [
      0,
-     "LOGS FOR THY ROUND."
+     "Logs for thy round."
     ],
     [
      1,
-     "OAK! GOD REWARD THEE."
+     "Oak! God reward thee."
     ],
     [
      0,
-     "HE MAY. THOU COULDST TOO.",
+     "He may. Thou couldst too.",
      "coin"
     ]
    ]
@@ -1826,15 +1826,15 @@
    "lines": [
     [
      0,
-     "SALVE FOR THY STALL."
+     "Salve for thy stall."
     ],
     [
      1,
-     "DOTH IT SMELL?"
+     "Doth it smell?"
     ],
     [
      0,
-     "LIKE HONEST MEDICINE. AYE.",
+     "Like honest medicine. Aye.",
      "sweat"
     ]
    ]
@@ -1847,15 +1847,15 @@
    "lines": [
     [
      0,
-     "A GOOD FIRE!"
+     "A good fire!"
     ],
     [
      1,
-     "A GOOD YEAR!"
+     "A good year!"
     ],
     [
      0,
-     "A GOOD ALE!",
+     "A good ale!",
      "mug"
     ]
    ],
@@ -1869,15 +1869,15 @@
    "lines": [
     [
      0,
-     "DANCE WITH US, {1}!"
+     "Dance with us, {1}!"
     ],
     [
      1,
-     "I HAVE TWO LEFT FEET."
+     "I have two left feet."
     ],
     [
      0,
-     "I HAVE BUT ONE GOOD ONE.",
+     "I have but one good one.",
      "laugh"
     ]
    ],
@@ -1891,15 +1891,15 @@
    "lines": [
     [
      0,
-     "WHO BROUGHT THE PIPES?"
+     "Who brought the pipes?"
     ],
     [
      1,
-     "PERRIN."
+     "Perrin."
     ],
     [
      0,
-     "WHO HID THE PIPES?",
+     "Who hid the pipes?",
      "note"
     ]
    ],
@@ -1913,15 +1913,15 @@
    "lines": [
     [
      0,
-     "NO WORK TODAY!"
+     "No work today!"
     ],
     [
      1,
-     "THE TURNIPS KNOW IT NOT."
+     "The turnips know it not."
     ],
     [
      0,
-     "LET THEM DANCE TOO.",
+     "Let them dance too.",
      "laugh"
     ]
    ],
@@ -1935,19 +1935,19 @@
    "lines": [
     [
      0,
-     "SEEN AUGHT AT THE GATE?"
+     "Seen aught at the gate?"
     ],
     [
      1,
-     "TWO EYES."
+     "Two eyes."
     ],
     [
      0,
-     "WHOSE?"
+     "Whose?"
     ],
     [
      1,
-     "I ASKED THEM NOT.",
+     "I asked them not.",
      "sweat"
     ]
    ],
@@ -1961,19 +1961,19 @@
    "lines": [
     [
      0,
-     "THAT BAY HORSE BIT ME."
+     "That bay horse bit me."
     ],
     [
      1,
-     "WHAT DIDST THOU?"
+     "What didst thou?"
     ],
     [
      0,
-     "I SAID NAY."
+     "I said nay."
     ],
     [
      1,
-     "THAT IS HIS WORD.",
+     "That is his word.",
      "laugh"
     ]
    ]
@@ -1986,19 +1986,19 @@
    "lines": [
     [
      0,
-     "THY ROUND, {1}."
+     "Thy round, {1}."
     ],
     [
      1,
-     "I PAID AT CANDLEMAS."
+     "I paid at Candlemas."
     ],
     [
      0,
-     "THAT WAS WATER."
+     "That was water."
     ],
     [
      1,
-     "IT WAS BART'S ALE.",
+     "It was Bart's ale.",
      "laugh"
     ]
    ],
@@ -2012,15 +2012,15 @@
    "lines": [
     [
      0,
-     "A TOAST! TO THE HUNTER!"
+     "A toast! To the hunter!"
     ],
     [
      1,
-     "AND TO HIS HORSE!"
+     "And to his horse!"
     ],
     [
      0,
-     "THE HORSE FIRST.",
+     "The horse first.",
      "laugh"
     ]
    ],
@@ -2034,19 +2034,19 @@
    "lines": [
     [
      0,
-     "WHAT IS IN THE STEW?"
+     "What is in the stew?"
     ],
     [
      1,
-     "ASK NOT."
+     "Ask not."
     ],
     [
      0,
-     "IS IT GOOD?"
+     "Is it good?"
     ],
     [
      1,
-     "ASK NOT.",
+     "Ask not.",
      "sweat"
     ]
    ],
@@ -2060,11 +2060,11 @@
    "lines": [
     [
      0,
-     "COLD ENOUGH TO FREEZE A PRAYER."
+     "Cold enough to freeze a prayer."
     ],
     [
      1,
-     "THEN PRAY NEARER THE HEARTH.",
+     "Then pray nearer the hearth.",
      "laugh"
     ]
    ],
@@ -2079,19 +2079,19 @@
    "lines": [
     [
      0,
-     "PERRIN! IN THE TAVERN!"
+     "Perrin! In the tavern!"
     ],
     [
      1,
-     "MY ROOF LEAKS."
+     "My roof leaks."
     ],
     [
      0,
-     "STAY. DRINK."
+     "Stay. Drink."
     ],
     [
      1,
-     "ONE. THEN HOME.",
+     "One. Then home.",
      "dots"
     ]
    ],
@@ -2105,15 +2105,15 @@
    "lines": [
     [
      0,
-     "FIVE EGGS, ONE CRACKED."
+     "Five eggs, one cracked."
     ],
     [
      1,
-     "WHO CRACKED IT?"
+     "Who cracked it?"
     ],
     [
      0,
-     "THE HEN. ON PURPOSE.",
+     "The hen. On purpose.",
      "laugh"
     ]
    ]
@@ -2126,15 +2126,15 @@
    "lines": [
     [
      0,
-     "IS THIS TODAY'S MILK?"
+     "Is this today's milk?"
     ],
     [
      1,
-     "IT IS THE COW'S MILK."
+     "It is the cow's milk."
     ],
     [
      0,
-     "THAT WAS NOT MY QUESTION.",
+     "That was not my question.",
      "dots"
     ]
    ]
@@ -2147,15 +2147,15 @@
    "lines": [
     [
      0,
-     "THY GOAT IS IN MY LEEKS."
+     "Thy goat is in my leeks."
     ],
     [
      1,
-     "SHE SAYS THEY ARE GOOD LEEKS."
+     "She says they are good leeks."
     ],
     [
      0,
-     "THEY WERE.",
+     "They were.",
      "anger"
     ]
    ]
@@ -2168,19 +2168,19 @@
    "lines": [
     [
      0,
-     "ANY TURNIPS TO SPARE?"
+     "Any turnips to spare?"
     ],
     [
      1,
-     "FOR THE POT?"
+     "For the pot?"
     ],
     [
      0,
-     "FOR THE PIG."
+     "For the pig."
     ],
     [
      1,
-     "THEN HE DINES AS I DO.",
+     "Then he dines as I do.",
      "sweat"
     ]
    ]
@@ -2193,15 +2193,15 @@
    "lines": [
     [
      0,
-     "I'VE TALLOW FOR THY CANDLES."
+     "I've tallow for thy candles."
     ],
     [
      1,
-     "IT SMELLS OF PIG."
+     "It smells of pig."
     ],
     [
      0,
-     "SO DO I. NOBODY SNUFFS ME.",
+     "So do I. Nobody snuffs me.",
      "laugh"
     ]
    ]
@@ -2214,15 +2214,15 @@
    "lines": [
     [
      0,
-     "A WOLF BY THE FOLD LAST NIGHT."
+     "A wolf by the fold last night."
     ],
     [
      1,
-     "HOW KNOW YOU?"
+     "How know you?"
     ],
     [
      0,
-     "THE SHEEP STOOD VERY CLOSE.",
+     "The sheep stood very close.",
      "sweat"
     ]
    ]
@@ -2235,15 +2235,15 @@
    "lines": [
     [
      0,
-     "FINE WOOL, THIS."
+     "Fine wool, this."
     ],
     [
      1,
-     "THERE IS HALF A HEDGE IN IT."
+     "There is half a hedge in it."
     ],
     [
      0,
-     "I CHARGE NOTHING FOR THE HEDGE.",
+     "I charge nothing for the hedge.",
      "coin"
     ]
    ]
@@ -2256,15 +2256,15 @@
    "lines": [
     [
      0,
-     "THE CALF CAME AT MATINS."
+     "The calf came at matins."
     ],
     [
      1,
-     "IS IT WELL?"
+     "Is it well?"
     ],
     [
      0,
-     "IT STOOD UP BEFORE I DID.",
+     "It stood up before I did.",
      "laugh"
     ]
    ],
@@ -2278,19 +2278,19 @@
    "lines": [
     [
      0,
-     "SHEARING TODAY, {1}?"
+     "Shearing today, {1}?"
     ],
     [
      1,
-     "TWO DONE. ONE WAS THE DOG."
+     "Two done. One was the dog."
     ],
     [
      0,
-     "WE'VE NO DOG."
+     "We've no dog."
     ],
     [
      1,
-     "THEN I OWE SOMEONE A COAT.",
+     "Then I owe someone a coat.",
      "sweat"
     ]
    ],
@@ -2304,15 +2304,15 @@
    "lines": [
     [
      0,
-     "MARTINMAS NEARS. THE PIG KNOWS."
+     "Martinmas nears. The pig knows."
     ],
     [
      1,
-     "HOW SO?"
+     "How so?"
     ],
     [
      0,
-     "HE HAS STOPPED EATING. CLEVER.",
+     "He has stopped eating. Clever.",
      "dots"
     ]
    ],
@@ -2326,19 +2326,19 @@
    "lines": [
     [
      0,
-     "COLD, {1}?"
+     "Cold, {1}?"
     ],
     [
      1,
-     "I SLEPT BETWEEN TWO COWS."
+     "I slept between two cows."
     ],
     [
      0,
-     "AND?"
+     "And?"
     ],
     [
      1,
-     "THEY SAY I SNORE.",
+     "They say I snore.",
      "laugh"
     ]
    ],
@@ -2347,196 +2347,196 @@
  ],
  "solo": {
   "osric": [
-   "GROW, YE GREEN SLUGGARDS",
-   "ONE FOR THE ROOK, ONE FOR THE CROW...",
-   "PLOUGH, SOW, PRAY. MOSTLY PLOUGH."
+   "Grow, ye green sluggards",
+   "One for the rook, one for the crow...",
+   "Plough, sow, pray. Mostly plough."
   ],
   "perrin": [
-   "COME, LITTLE FISH, FRIDAY'S NEAR",
-   "ONE DAY, MOSSBACK. ONE DAY.",
-   "SAINT PETER, SEND ME A TENCH"
+   "Come, little fish, Friday's near",
+   "One day, Mossback. One day.",
+   "Saint Peter, send me a tench"
   ],
   "godric": [
-   "CLANG, CLANG, CLANG... SUPPER",
-   "NIGH STRAIGHT. NIGH.",
-   "A FINE BLADE. FIT FOR A BARON."
+   "Clang, clang, clang... Supper",
+   "Nigh straight. Nigh.",
+   "A fine blade. Fit for a baron."
   ],
   "hob": [
-   "ROCK. ROCK. ROCK. ...ROCK.",
-   "GOLD? NAY. ROCK.",
-   "I'VE NAMED THIS ONE GERTRUDE"
+   "Rock. Rock. Rock. ...Rock.",
+   "Gold? Nay. Rock.",
+   "I've named this one Gertrude"
   ],
   "rowan": [
-   "TRACKS! ...NAY, MINE OWN.",
-   "HUSH... 'TIS A BUSH.",
-   "THE WIND HAS TURNED"
+   "Tracks! ...Nay, mine own.",
+   "Hush... 'Tis a bush.",
+   "The wind has turned"
   ],
   "aldous": [
-   "A PINCH OF THIS... ALAS",
-   "IT OUGHT TO SMOKE. METHINKS.",
-   "WHERE WENT MY EYEBROWS?"
+   "A pinch of this... Alas",
+   "It ought to smoke. Methinks.",
+   "Where went my eyebrows?"
   ],
   "bart": [
-   "WHO HATH MY LADLE?",
-   "WANTS SALT. SALT WANTS SILVER.",
-   "'TIS NOT BURNT, 'TIS BROWN"
+   "Who hath my ladle?",
+   "Wants salt. Salt wants silver.",
+   "'Tis not burnt, 'tis brown"
   ],
   "jocelin": [
-   "FINE CABBAGES! SCARCE USED!",
-   "SILKS! SPICES! ...TURNIPS!",
-   "WHAT D'YE LACK? WHAT D'YE LACK?"
+   "Fine cabbages! Scarce used!",
+   "Silks! Spices! ...Turnips!",
+   "What d'ye lack? What d'ye lack?"
   ],
   "tam": [
-   "NINE AND THIRTY, FORTY... FORTY AGAIN?",
-   "ZOUNDS! HOT. EVER HOT.",
-   "WHO SNUFFS THIS ONE EVERY NIGHT?"
+   "Nine and thirty, forty... Forty again?",
+   "Zounds! Hot. Ever hot.",
+   "Who snuffs this one every night?"
   ],
   "wat": [
-   "'WARE BELOW! ...FORGIVE ME. HABIT.",
-   "ONE MORE STROKE. THEN ONE MORE.",
-   "MY SIRE'S AXE. THREE NEW HANDLES."
+   "'Ware below! ...Forgive me. Habit.",
+   "One more stroke. Then one more.",
+   "My sire's axe. Three new handles."
   ],
   "hodge": [
-   "COOSH, LASS, COOSH",
-   "ONE, TWO... STAND STILL, WILL YE",
-   "WHO ATE MY HOOD? ...GOAT."
+   "Coosh, lass, coosh",
+   "One, two... Stand still, will ye",
+   "Who ate my hood? ...Goat."
   ]
  },
  "answer": [
-  "AND THEE, {1}!",
-  "AYE.",
-  "I CANNOT TARRY!",
-  "BY GOD'S GRACE.",
-  "HMPH.",
-  "WELL MET!"
+  "And thee, {1}!",
+  "Aye.",
+  "I cannot tarry!",
+  "By God's grace.",
+  "Hmph.",
+  "Well met!"
  ],
  "player": [
-  "HAIL, HUNTER!",
-  "KEEP THE WOLVES FROM US, EH?",
-  "THOU DRIPP'ST ON THE STREET",
-  "A FINE HELM. HEAVY?",
-  "BRING US VENISON!",
-  "WHOLE STILL? GOD BE PRAISED.",
-  "WHOSE BLOOD IS THAT?",
-  "GOD SPEED THEE, SIR KNIGHT"
+  "Hail, hunter!",
+  "Keep the wolves from us, eh?",
+  "Thou dripp'st on the street",
+  "A fine helm. Heavy?",
+  "Bring us venison!",
+  "Whole still? God be praised.",
+  "Whose blood is that?",
+  "God speed thee, sir knight"
  ],
  "ouch": [
-  "HOLD, KNAVE!",
-  "AM I A SLIME TO THEE?",
-  "POINT THAT AT A WOLF!",
-  "MERCY! I YIELD!"
+  "Hold, knave!",
+  "Am I a slime to thee?",
+  "Point that at a wolf!",
+  "Mercy! I yield!"
  ],
  "rain": [
-  "THERE GOES MY DRY TUNIC",
-  "RAIN. SPLENDID."
+  "There goes my dry tunic",
+  "Rain. Splendid."
  ],
  "snow": [
-  "BRRR",
-  "MY TOES HAVE LEFT THE PARISH"
+  "Brrr",
+  "My toes have left the parish"
  ],
  "fog": [
-  "WHO GOES THERE?"
+  "Who goes there?"
  ],
  "storm": [
-  "THE HEAVENS ARE WROTH"
+  "The heavens are wroth"
  ],
  "long_dusk": [
-  "LOOK NOT INTO THE DARK",
-  "IS IT DAY? THE COCK KNOWS NOT"
+  "Look not into the dark",
+  "Is it day? The cock knows not"
  ],
  "greet_morning": [
-  "GOOD MORROW, {1}!",
-  "GOD GIVE THEE GOOD DAY, {1}",
-  "UP WITH THE COCK, {1}?"
+  "Good morrow, {1}!",
+  "God give thee good day, {1}",
+  "Up with the cock, {1}?"
  ],
  "greet_day": [
-  "WELL MET, {1}.",
-  "GOD KEEP THEE, {1}.",
-  "STILL LIVING, {1}?",
-  "MIND THE MIRE, {1}"
+  "Well met, {1}.",
+  "God keep thee, {1}.",
+  "Still living, {1}?",
+  "Mind the mire, {1}"
  ],
  "greet_dusk": [
-  "GOOD EVEN, {1}!",
-  "THY DAY'S WORK DONE, {1}?",
-  "COME, {1}, THE ALE WAITS!"
+  "Good even, {1}!",
+  "Thy day's work done, {1}?",
+  "Come, {1}, the ale waits!"
  ],
  "player_dusk": [
-  "GOOD EVEN, HUNTER!",
-  "THE GATES CLOSE SOON, HUNTER",
-  "COME, DRINK WITH US!",
-  "SHUN THE GRAVES BY THE WEST ROAD",
-  "LIGHTS IN THE OLD GRAVEYARD AGAIN"
+  "Good even, hunter!",
+  "The gates close soon, hunter",
+  "Come, drink with us!",
+  "Shun the graves by the west road",
+  "Lights in the old graveyard again"
  ],
  "tavern_self": [
-  "AH. ALE.",
-  "MY FEET THANK THIS STOOL",
-  "WHO SINGS TONIGHT?",
-  "ONE CUP. PERCHANCE TWO.",
-  "BART! ANOTHER, AND A DRY CLOTH",
-  "THE HUNTER BACK YET?",
-  "WARM ALE, WARM HEARTH, COLD FEET",
-  "SET A STOOL FOR THE HUNTER"
+  "Ah. Ale.",
+  "My feet thank this stool",
+  "Who sings tonight?",
+  "One cup. Perchance two.",
+  "Bart! Another, and a dry cloth",
+  "The hunter back yet?",
+  "Warm ale, warm hearth, cold feet",
+  "Set a stool for the hunter"
  ],
  "home_self": [
-  "FIRST BREAD, THEN LABOUR",
-  "WHERE LAID I MY SHOES?",
-  "A GOOD FIRE. A GOOD HOUSE."
+  "First bread, then labour",
+  "Where laid I my shoes?",
+  "A good fire. A good house."
  ],
  "greet_night": [
-  "GOOD NIGHT, {1}.",
-  "TO BED, {1}!",
-  "SAINTS WATCH OVER THEE, {1}"
+  "Good night, {1}.",
+  "To bed, {1}!",
+  "Saints watch over thee, {1}"
  ],
  "meal_self": [
-  "BREAD AND CHEESE. A FEAST.",
-  "NOON AT LAST",
-  "THE BELLY IS A HARD MASTER"
+  "Bread and cheese. A feast.",
+  "Noon at last",
+  "The belly is a hard master"
  ],
  "feast_self": [
-  "SING! SING!",
-  "A HEALTH TO ALL!",
-  "MY FEET WOULD DANCE",
-  "WOULD EVERY DAY WERE THIS DAY"
+  "Sing! Sing!",
+  "A health to all!",
+  "My feet would dance",
+  "Would every day were this day"
  ],
  "together": {
   "spring": [
-   "A STRAIGHT FURROW, LADS!",
-   "SEED DEEP, REAP HIGH"
+   "A straight furrow, lads!",
+   "Seed deep, reap high"
   ],
   "summer": [
-   "MAKE HAY, THE SUN IS KIND",
-   "MIND THY SICKLE!"
+   "Make hay, the sun is kind",
+   "Mind thy sickle!"
   ],
   "autumn": [
-   "BEND THY BACKS!",
-   "THE LAST SHEAF BUYS THE ALE"
+   "Bend thy backs!",
+   "The last sheaf buys the ale"
   ],
   "winter": [
-   "SPLIT IT SMALL FOR THE HEARTHS",
-   "WARMS THEE TWICE, DOTH WOOD"
+   "Split it small for the hearths",
+   "Warms thee twice, doth wood"
   ],
   "long_dusk": [
-   "WHO GOES THERE?",
-   "ALL'S WELL... I HOPE",
-   "KEEP THE TORCH HIGH"
+   "Who goes there?",
+   "All's well... I hope",
+   "Keep the torch high"
   ]
  },
  "social_self": [
-  "COME NEARER THE FIRE",
-  "WHO HAS A TALE?",
-  "A FAIR EVEN FOR GOSSIP",
-  "MIND THY CLOAK, 'TWILL SCORCH"
+  "Come nearer the fire",
+  "Who has a tale?",
+  "A fair even for gossip",
+  "Mind thy cloak, 'twill scorch"
  ],
  "shop_self": [
-  "WHAT NEWS FROM THE CARAVAN?",
-  "TOO DEAR BY HALF",
-  "DOTH THIS COME IN BLUE?",
-  "I'LL TAKE IT. NO. AYE."
+  "What news from the caravan?",
+  "Too dear by half",
+  "Doth this come in blue?",
+  "I'll take it. No. Aye."
  ],
  "stroll_self": [
-  "THE AIR IS SWEET TONIGHT",
-  "ONCE ROUND THE WALL, THEN BED",
-  "ALL GATES SHUT. GOOD.",
-  "THE HUNTER'S HORSE EATS WELL"
+  "The air is sweet tonight",
+  "Once round the wall, then bed",
+  "All gates shut. Good.",
+  "The hunter's horse eats well"
  ]
 }

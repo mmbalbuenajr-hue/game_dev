@@ -11,7 +11,7 @@
 [resource]
 script = ExtResource("4_1hega")
 id = &"godric"
-display_name = "GODRIC"
+display_name = "Godric"
 trade = "Blacksmith"
 order = 2
 home = &"smithy"
@@ -66,4 +66,4 @@ hair_dark = Color(0.10980392, 0.101960786, 0.101960786, 1)
 hair_light = Color(0.20392157, 0.1882353, 0.18039216, 1)
 tool = ExtResource("5_ly6s2")
 work_clip = "tool_chop"
-lines = PackedStringArray("BRING ME IRON AND I\'LL MAKE IT SING", "STAND BACK FROM THE SPARKS", "A DULL BLADE MAKES A LONG NIGHT", "THAT SWORD WANTS CARE, SIR")
+lines = PackedStringArray("Bring me iron and I'll make it sing", "Stand back from the sparks", "A dull blade makes a long night", "That sword wants care, sir")

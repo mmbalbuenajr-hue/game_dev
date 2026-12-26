@@ -12,7 +12,7 @@
 [resource]
 script = ExtResource("5_26syi")
 id = &"tam"
-display_name = "TAM"
+display_name = "Tam"
 trade = "Lamplighter"
 order = 8
 home = &"tam"
@@ -56,4 +56,4 @@ hood_tint = Color(0.72156864, 0.5254902, 0.23529412, 1)
 hair_dark = Color(0.23529412, 0.14117648, 0.078431375, 1)
 hair_light = Color(0.41568628, 0.26666668, 0.14901961, 1)
 tool = ExtResource("6_563xy")
-lines = PackedStringArray("NO DARK CORNER ON MY ROUND", "FORTY FIRES AND BUT TWO FEET", "THE NIGHTS GROW LONG", "LEAVE A LIGHT BURNING")
+lines = PackedStringArray("No dark corner on my round", "Forty fires and but two feet", "The nights grow long", "Leave a light burning")

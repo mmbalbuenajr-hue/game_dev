@@ -4,7 +4,7 @@ extends Node
 ## on the front wall's top, over the door, and posts at the yards. Only to look at. A board goes when its door is
 ## taken down, and fades with the front wall when a player steps inside. Made by Main.
 
-const FONT := preload("res://assets/fonts/silkscreen.woff2")
+const FONT := preload("res://assets/fonts/grenze_gotisch.woff2")
 const HEIGHT := 13.0
 const RIM := Color("1c110b")
 const WOOD := Color("4c3120")
@@ -13,7 +13,7 @@ const SHADE := Color("382214")
 const IRON := Color("8a8478")
 const INK := Color("f0d69a")
 ## Posts at the yards: name -> tile.
-const POSTS := {"QUARRY": Vector2i(103, 64), "MARKET": Vector2i(133, 134), "STOCKPILE": Vector2i(157, 133), "FIELDS": Vector2i(116, 126), "PASTURE": Vector2i(147, 64)}
+const POSTS := {"Quarry": Vector2i(103, 64), "Market": Vector2i(133, 134), "Stockpile": Vector2i(157, 133), "Fields": Vector2i(116, 126), "Pasture": Vector2i(147, 64)}
 
 var boards: Dictionary = {} ## building -> its board
 var _home: Home
@@ -30,7 +30,7 @@ func _ready() -> void:
 		var doors: Array = (b["doors"] as Array).map(func(d: Vector2i) -> Vector2i: return (b["rect"] as Rect2i).position + d)
 		doors.sort()
 		_board(entities, id, b["name"], b["rect"], doors[0], doors.size())
-	_board(entities, &"house", "YOUR HOUSE", HomeStarter.HOUSE, HomeStarter.DOORS[0], HomeStarter.DOORS.size())
+	_board(entities, &"house", "Your House", HomeStarter.HOUSE, HomeStarter.DOORS[0], HomeStarter.DOORS.size())
 	for called: String in POSTS:
 		var post := Node2D.new()
 		post.position = Vector2((POSTS[called] as Vector2i) * 16) + Vector2(8, 14)
@@ -66,7 +66,7 @@ func _process(_delta: float) -> void:
 
 ## A plank with a name, its top at `y`.
 func _plank(ci: Node2D, called: String, y: float) -> void:
-	var w := ceilf(FONT.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) + 13.0
+	var w := ceilf(FONT.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x) + 13.0
 	var x := -floorf(w / 2.0)
 	ci.draw_rect(Rect2(x, y, w, HEIGHT), RIM)
 	ci.draw_rect(Rect2(x + 1, y + 1, w - 2, HEIGHT - 2), WOOD)
@@ -74,5 +74,5 @@ func _plank(ci: Node2D, called: String, y: float) -> void:
 	ci.draw_rect(Rect2(x + 1, y + HEIGHT - 3, w - 2, 1), SHADE)
 	for nail: float in [x + 3, x + w - 4]:
 		ci.draw_rect(Rect2(nail, y + 6, 1, 1), IRON)
-	ci.draw_string(FONT, Vector2(x + 7, y + 10), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, RIM)
-	ci.draw_string(FONT, Vector2(x + 7, y + 9), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, INK)
+	ci.draw_string(FONT, Vector2(x + 7, y + 10.5), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, RIM)
+	ci.draw_string(FONT, Vector2(x + 7, y + 9.5), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK)

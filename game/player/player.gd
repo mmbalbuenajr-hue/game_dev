@@ -975,7 +975,7 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		ShieldImpact.spawn(self, at, toward, 2.0, 0.0, true)
 		Coop.tell(&"blocked", [toward, 2.0, 0.0, true])
 		_play_sound(&"shield_break")
-		SpeechBubble.say(self, "SHIELD BROKEN!")
+		SpeechBubble.say(self, "Shield broken!")
 		_guard_broken = wc.guard_break_time
 		_set_blocking(false)
 		guard_broken.emit()

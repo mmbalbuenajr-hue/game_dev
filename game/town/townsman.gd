@@ -43,6 +43,9 @@ var job: Dictionary = {} ## what he works at now (Routine.job)
 var _worked: float = randf_range(30.0, 70.0) ## s until he may take a break
 var _mug: Node2D ## before him on the table in the tavern
 var _bought: bool = false
+var errand: Dictionary = {} ## whom he is on his way to, and why (TownMinds)
+var said: String = "" ## his last answer to the player (the panel shows it)
+var spoke_to_hunter: int = -1 ## the day he last walked up to a hunter
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
 
 
@@ -127,6 +130,7 @@ func _process(delta: float) -> void:
 	if now != role:
 		role = now
 		_stops.clear()
+		errand = {}
 		_linger = 0.0
 		town.talk.leave(self)
 		if doing in [Do.SIT, Do.LIE]:
@@ -180,11 +184,13 @@ func _new_role() -> void:
 
 
 func _think() -> void:
+	if not errand.is_empty() and town.minds.meet(self):
+		return
 	match role:
 		&"sleep":
 			_to_piece(&"sleep", data.home, Do.LIE)
 		&"tavern":
-			if randf() < 0.3 and _pastime():
+			if randf() < 0.3 and ((randf() < 0.4 and town.minds.act(self)) or _pastime()):
 				return
 			_to_piece(&"sit", &"tavern", Do.SIT, randf_range(35.0, 80.0))
 		&"meal": # noon: at his own table, or in summer on a bench in the open
@@ -350,8 +356,8 @@ func _stand_about() -> void:
 func _break() -> bool:
 	if _worked > 0.0:
 		return false
-	_worked = randf_range(45.0, 95.0) if data.id != Routine.COOK or not town.is_evening() else randf_range(8.0, 18.0)
-	return _pastime()
+	_worked = randf_range(28.0, 65.0) if data.id != Routine.COOK or not town.is_evening() else randf_range(8.0, 18.0)
+	return (randf() < 0.75 and town.minds.act(self)) or _pastime()
 
 
 ## Whom he has business with, and what he brings him.
@@ -380,6 +386,7 @@ func pastimes() -> Array[String]:
 				out.append("stretch")
 			if dry and not cold: # a seat out of doors, a drink at the well
 				out.append_array(["sit", "sit"])
+				out.append("look")
 				if job.get("outdoors", false):
 					out.append("drink")
 			elif not dry:
@@ -419,6 +426,16 @@ func _do(what: String) -> bool:
 		"drink":
 			var well := get_tree().get_first_node_in_group(&"water_source") as Node2D
 			return well != null and well.global_position.distance_to(knight.position) < 40.0 * 16.0 and _linger_at(well.global_position + Vector2(0, 10))
+		"look": # at the pond, the beasts in their pens, the hunter's horse and his griffin
+			var sights: Array[Vector2] = [Vector2(137, 59) * 16.0]
+			for pen: Dictionary in TownPlan.PENS.values():
+				sights.append((Vector2(pen["gate"] as Vector2i) + Vector2(1.5, 1.6)) * 16.0)
+			for group: StringName in [&"mount_horse", &"mount_griffin"]:
+				var beast := get_tree().get_first_node_in_group(group) as Node2D
+				if beast:
+					sights.append(beast.global_position + Vector2(0, 20))
+			var at := sights[randi() % sights.size()]
+			return at.distance_to(knight.position) < 34.0 * 16.0 and _linger_at(at)
 		"serve":
 			var guests := town.men().filter(func(m: Townsman) -> bool: return m.is_seated() and m._mug.visible)
 			if guests.is_empty():
@@ -526,6 +543,8 @@ func _sit_down() -> void:
 	knight.rest.follow([RestPose.Kind.LIE if doing == Do.LIE else RestPose.Kind.SIT, _seat[0], _seat[1]])
 	knight.position = town.home.place_at(_seat[0], _seat[1])
 	_wait = 1.0
+	if role == &"tavern" and randf() < 0.35 and not chatting:
+		town.talk.say(self, town.talk._fresh(town.minds.words["arrive"]), "", 1.8)
 
 
 func _get_up() -> void:
@@ -595,6 +614,9 @@ func _walk(delta: float) -> void:
 
 
 func _arrived() -> void:
+	if not errand.is_empty() and not chatting:
+		_wait = 0.3 # (then he looks for his man: _think)
+		return
 	if role == &"market":
 		carry(null)
 		_wait = randf_range(1.5, 3.5)
@@ -678,10 +700,16 @@ func interact(_at: Vector2) -> bool:
 			nearest = false
 	if not nearest:
 		return false
-	SpeechBubble.say(knight, words(), 24.0 if is_seated() else 36.0, 2.8)
+	answer()
 	town.open_panel(self)
 	Coop.ask(&"talk", [data.id])
 	return true
+
+
+## He says what is on his mind.
+func answer() -> void:
+	said = words() if randf() < 0.25 else town.minds.to_hunter(self)
+	SpeechBubble.say(knight, said, 24.0 if is_seated() else 36.0, 2.0 + said.length() * 0.04)
 
 
 func listen() -> void:
@@ -735,6 +763,7 @@ func load_state(state: Dictionary) -> void:
 	if town.talk:
 		town.talk.leave(self)
 	_linger = 0.0
+	errand = {}
 	_get_up()
 	knight.position = state.get("position", knight.position)
 	_path = PackedVector2Array()

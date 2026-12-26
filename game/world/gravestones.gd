@@ -5,7 +5,7 @@ extends Node
 
 const ART := "res://assets/art/environment/graves/grave_%d.png"
 const KINDS := 4
-const FONT := preload("res://assets/fonts/silkscreen.woff2")
+const FONT := preload("res://assets/fonts/grenze_gotisch.woff2")
 
 @export var keep: int = 8
 
@@ -88,11 +88,11 @@ func _draw_epitaph(pen: Node2D, grave: Dictionary) -> void:
 	if not bool(grave.get("near", false)):
 		return
 	var y := -42.0
-	for line: String in [String(grave["name"]), "DAY %d" % int(grave["day"])]:
-		var w := FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	for line: String in [String(grave["name"]), "Day %d" % int(grave["day"])]:
+		var w := FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		var at := Vector2(-w / 2.0, y).round()
-		pen.draw_string_outline(FONT, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0, 0, 0, 0.8))
-		pen.draw_string(FONT, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("caa982") if y > -42.0 else Color("efdcb6"))
+		pen.draw_string_outline(FONT, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.8))
+		pen.draw_string(FONT, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("caa982") if y > -42.0 else Color("efdcb6"))
 		y += 9.0
 
 

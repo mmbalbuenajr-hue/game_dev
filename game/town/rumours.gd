@@ -10,7 +10,7 @@ const DAYS := 3
 const DENS := 2 ## at once
 const NEAR := 44.0 * 16.0 ## px from a hunter at which the den's beasts are really there
 const KINDS: Array[String] = ["chest", "den", "fish", "trade", "chest", "den"]
-const COMPASS: Array[String] = ["EAST", "SOUTHEAST", "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST", "NORTH", "NORTHEAST"]
+const COMPASS: Array[String] = ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"]
 
 var town: Settlement
 var marks: Array[Dictionary] = [] ## {"at", "id", "until"} and, once they are there, "beasts"
@@ -74,7 +74,7 @@ func make(only: String = "") -> String:
 		if words != "":
 			_last = kind
 			return words
-	return "NAUGHT BUT WIND AND WEATHER, FRIEND"
+	return "Naught but wind and weather, friend."
 
 
 static func way_to(at: Vector2) -> String:
@@ -86,7 +86,7 @@ func _chest() -> String:
 	if treasure == null or treasure.marks.size() >= treasure.max_marks + 2:
 		return ""
 	var at := treasure.bury()
-	return "" if at == Vector2.INF else "A CHEST LIES BURIED TO THE %s. HERE, THY MAP." % way_to(at)
+	return "" if at == Vector2.INF else "A chest lies buried to the %s. Here, give me thy map." % way_to(at)
 
 
 func _den() -> String:
@@ -102,7 +102,7 @@ func _den() -> String:
 		if TownPlan.TOWN.grow(24).has_point(Home.tile_at(at)) or not wilds.is_open(at) or Fort.enclosed(get_tree(), at):
 			continue
 		marks.append({"at": at.round(), "id": kind.id, "until": _day() + DAYS})
-		return "A %s DEN TO THE %s. GO ARMED." % [kind.display_name.to_upper(), way_to(at)]
+		return "There's a %s den to the %s. Go armed." % [kind.display_name.to_lower(), way_to(at)]
 	return ""
 
 
@@ -116,8 +116,8 @@ func _fish() -> String:
 	if all.is_empty():
 		return ""
 	var fish := all[randi() % all.size()]
-	var when: String = {&"day": "BY DAY", &"dusk": "AT DUSK", &"night": "BY NIGHT"}.get(fish.active_phases[0], "AT ALL HOURS") if not fish.active_phases.is_empty() else "AT ALL HOURS"
-	return "THE %s RISES IN DUSKMERE %s" % [fish.display_name.to_upper(), when]
+	var when: String = {&"day": "by day", &"dusk": "at dusk", &"night": "by night"}.get(fish.active_phases[0], "at all hours") if not fish.active_phases.is_empty() else "at all hours"
+	return "The %s rises in Duskmere %s. I've seen it." % [fish.display_name.to_lower(), when]
 
 
 func _trade() -> String:
@@ -131,7 +131,7 @@ func _trade() -> String:
 	if best.is_empty():
 		return ""
 	var it: ItemData = best[randi() % best.size()]
-	return "JOCELIN GIVES %d GOLD FOR %s" % [town.offer(it.id), it.display_name.to_upper()]
+	return "Jocelin gives %d coin for %s. Tell him not I said so." % [town.offer(it.id), it.display_name.to_lower()]
 
 
 # ---------------------------------------------------------------- the dens

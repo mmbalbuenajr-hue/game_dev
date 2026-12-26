@@ -2,12 +2,15 @@ class_name TownsmanPanel
 extends StationPanel
 ## F at one of the townsfolk (docs/town.md): how he is, which of his needs are met, and what he sells: a click buys
 ## one, a right click five. In the tavern of an evening a mug stands below: click it, and for that drink he tells what
-## he has heard (Rumours). At the merchant's his own bag lies below: a click sells one, a right click the stack, as
+## he has heard (Rumours). The hearts are what he thinks of the hunter, the bar what he saves for; the mouth: he says
+## something more. What he asks of the hunter (TownMinds, `wish`) lies in a slot at the bottom: a click hands it over.
+## Anything dragged onto the panel from the hotbar or the bag is a gift. At the merchant's his own bag lies below: a click sells one, a right click the stack, as
 ## long as the merchant's gold and room last. Made by Settlement; closes with Esc, F or walking away.
 
 const COLUMNS := 10
 const STEP := SLOT + GAP
 const ROW := 33.0 ## a row of wares with its prices
+const HAND := preload("res://assets/fonts/grenze_gotisch.woff2") ## for what is his own: his dream, his wish
 const UI := "res://assets/art/ui/town/"
 
 var town: Settlement
@@ -35,7 +38,7 @@ func open_for(man: Townsman) -> void:
 	who = man
 	title = "%s THE %s" % [man.data.display_name, man.data.trade.to_upper()]
 	_shape()
-	lift = 56.0
+	lift = 74.0
 	open_at(man.knight)
 
 
@@ -51,7 +54,7 @@ func _wares() -> Array:
 
 func _shape() -> void:
 	var rows := clampi(ceili(_wares().size() / float(COLUMNS)), 1, 3)
-	body = Vector2(COLUMNS * STEP + 18.0, 32.0 + rows * ROW + (4 * STEP + 14.0 if _merchant() else 14.0) + (ROW - 5.0 if _drinks() else 0.0))
+	body = Vector2(COLUMNS * STEP + 18.0, 80.0 + rows * ROW + (4 * STEP + 14.0 if _merchant() else 14.0) + (ROW - 5.0 if _drinks() or _wishes() else 0.0))
 
 
 ## Will he talk for a drink?
@@ -59,12 +62,24 @@ func _drinks() -> bool:
 	return not _merchant() and town.rumours.can_ask(who)
 
 
+func _wishes() -> bool:
+	return not who.person.wish.is_empty() and not _merchant()
+
+
+func wish_rect() -> Rect2:
+	return Rect2(Vector2(12.0, TAB_H + body.y - SLOT - 8.0), Vector2(SLOT, SLOT))
+
+
+func talk_rect() -> Rect2:
+	return Rect2(body.x - 28.0, TAB_H + 24.0, 18, 13)
+
+
 func drink_rect() -> Rect2:
-	return Rect2(Vector2(roundf((body.x - SLOT) / 2.0), TAB_H + body.y - SLOT - 8.0), Vector2(SLOT, SLOT))
+	return Rect2(Vector2(roundf((body.x - SLOT) / 2.0) + (62.0 if _wishes() else 0.0), TAB_H + body.y - SLOT - 8.0), Vector2(SLOT, SLOT))
 
 
 func ware_rect(i: int) -> Rect2:
-	return Rect2(Vector2(10.0 + (i % COLUMNS) * STEP, TAB_H + 28.0 + (i / COLUMNS) * ROW), Vector2(SLOT, SLOT))
+	return Rect2(Vector2(10.0 + (i % COLUMNS) * STEP, TAB_H + 76.0 + (i / COLUMNS) * ROW), Vector2(SLOT, SLOT))
 
 
 ## His own bag, the hotbar's ten at the bottom as on the screen.
@@ -84,6 +99,15 @@ func _process(delta: float) -> void:
 
 
 func _clicked(at: Vector2, right: bool) -> void:
+	if talk_rect().has_point(at):
+		who.answer()
+		return
+	if _wishes() and wish_rect().grow(2).has_point(at):
+		if town.minds.grant(who.person, _player):
+			_player.play_sound(&"pluck")
+		else:
+			_short = 0.6
+		return
 	if _drinks() and drink_rect().has_point(at):
 		if town.rumours.ask(who, _player):
 			_player.play_sound(&"potion_drink")
@@ -132,6 +156,29 @@ func _draw_body() -> void:
 			over = Settlement.NEED_NAMES[need]
 	_money(p.gold, Vector2(body.x - 10, y + 9), false)
 	draw_rect(Rect2(10, y + 15, body.x - 20, 1), Color(0, 0, 0, 0.5))
+	# what he thinks of the hunter, and what he saves for
+	for i in 5:
+		_heart(Vector2(11 + i * 10, y + 21), clampf(p.regard / 20.0 - i, 0.0, 1.0))
+	if Rect2(10, y + 18, 52, 12).has_point(_mouse):
+		over = "WHAT HE THINKS OF YOU"
+	var want := town.minds.dream(p)
+	var line := "Saving for %s" % want[0] if not want.is_empty() else "He has all he wished for"
+	draw_string(HAND, Vector2(68, y + 26), line, HORIZONTAL_ALIGNMENT_LEFT, body.x - 100, 12, TITLE)
+	if not want.is_empty():
+		draw_rect(Rect2(68, y + 29, body.x - 104, 3), SHADOW)
+		draw_rect(Rect2(69, y + 30, roundf((body.x - 106) * clampf(float(p.gold) / float(want[1]), 0.0, 1.0)), 1), Color("e8b341"))
+		if Rect2(68, y + 17, body.x - 104, 16).has_point(_mouse):
+			over = "%d OF %d GOLD" % [mini(p.gold, int(want[1])), int(want[1])]
+	_mouth(talk_rect())
+	if talk_rect().has_point(_mouse):
+		over = "TALK"
+	var paper := Rect2(10, y + 36, body.x - 20, 28) # what he says (the panel hides the bubble over his head)
+	draw_rect(paper, SHADOW)
+	draw_rect(paper.grow(-1), SpeechBubble.PAPER)
+	draw_rect(Rect2(paper.position + Vector2(1, paper.size.y - 2), Vector2(paper.size.x - 2, 1)), SpeechBubble.PAPER_SHADE)
+	var said := SpeechBubble.fold(who.said, paper.size.x - 14.0)
+	for i in mini(said.size(), 2):
+		draw_string(HAND, Vector2(paper.position.x + 7, paper.position.y + (18.0 if said.size() == 1 else 12.0 + 11.0 * i)), said[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, SpeechBubble.TEXT)
 	var ids := _wares()
 	for i in COLUMNS * clampi(ceili(ids.size() / float(COLUMNS)), 1, 3):
 		var r := ware_rect(i)
@@ -139,7 +186,7 @@ func _draw_body() -> void:
 		if i >= ids.size():
 			continue
 		var it := Settlement.item(ids[i])
-		var cost := Settlement.price(ids[i])
+		var cost := town.price_for(p, ids[i])
 		var can := _player.inventory.count_of(Settlement.item(Settlement.COIN)) >= cost
 		draw_item(r, it, int(p.wares[ids[i]]))
 		var t := str(cost)
@@ -147,6 +194,18 @@ func _draw_body() -> void:
 		_text(t, Vector2(r.get_center().x - w / 2.0, r.end.y + 7), COUNT if can else Color("a05a48"))
 		if r.has_point(_mouse):
 			over = "%s   %d GOLD%s" % [it.display_name.to_upper(), cost, "   " + it.meal_text() if not it.meal.is_empty() else ""]
+	if _wishes():
+		var r := wish_rect()
+		var it := Settlement.item(p.wish["item"])
+		var have := _player.inventory.count_of(it)
+		var enough := have >= int(p.wish["n"])
+		draw_slot(r, enough)
+		draw_item(r, it, int(p.wish["n"]), not enough)
+		draw_string(HAND, Vector2(r.end.x + 6, r.position.y + 7), "Bring me %s" % town.minds.fill("{goods}", p.wish), HORIZONTAL_ALIGNMENT_LEFT, 150, 12, TITLE)
+		draw_texture(_coin, r.position + Vector2(r.size.x + 4, 8))
+		_text(str(p.wish["pay"]), r.position + Vector2(r.size.x + 20, 18), COUNT)
+		if r.has_point(_mouse):
+			over = "%s   YOU HAVE %d OF %d" % [it.display_name.to_upper(), have, int(p.wish["n"])]
 	if _drinks():
 		var r := drink_rect()
 		draw_slot(r, r.has_point(_mouse))
@@ -175,6 +234,38 @@ func _draw_body() -> void:
 		var at := Vector2(clampf(tip.x - w / 2.0, 4, size.x - w - 6), maxf(tip.y - 12.0, 12.0)).round()
 		draw_rect(Rect2(at + Vector2(-3, -8), Vector2(w + 6, 11)), SHADOW)
 		_text(over, at, TITLE)
+
+
+func _can_drop_data(at: Vector2, data: Variant) -> bool:
+	_mouse = at
+	var stack := dragged_stack(data)
+	return stack != null and who != null and stack.item.id != Settlement.COIN and stack.wear <= 0.0
+
+
+## A gift.
+func _drop_data(at: Vector2, data: Variant) -> void:
+	if _merchant() and bag_rect(COLUMNS).position.y < at.y: # (over his own bag: he only changed his mind)
+		return
+	if town.gift_to(_player, who.person, int(data["inventory_slot"])):
+		_player.play_sound(&"pluck")
+
+
+func _heart(at: Vector2, full: float) -> void:
+	const HEART := [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."]
+	for y in 6:
+		for x in 7:
+			if HEART[y][x] == "#":
+				draw_rect(Rect2(at + Vector2(x, y + 1), Vector2.ONE), SHADOW)
+				draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), Color("c8483a") if x < roundi(full * 7.0) else Color("4a3a36"))
+
+
+func _mouth(r: Rect2) -> void:
+	var lit := r.has_point(_mouse)
+	draw_rect(r, SHADOW)
+	draw_rect(r.grow(-1), Color("f4e7c6") if lit else Color("cdbd97"))
+	draw_rect(Rect2(r.position + Vector2(4, r.size.y - 1), Vector2(4, 3)), Color("cdbd97"))
+	for k in 3:
+		draw_rect(Rect2(r.position + Vector2(4 + k * 4, 6), Vector2(2, 2)), SHADOW)
 
 
 ## A purse, right-aligned at `at`: his, or (`mine`) the player's own on the panel's corner.
