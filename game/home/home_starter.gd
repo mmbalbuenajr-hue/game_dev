@@ -64,7 +64,7 @@ static func raise_town(home: Home) -> void:
 	for id: StringName in TownPlan.BUILDINGS:
 		_raise(home, TownPlan.BUILDINGS[id])
 	for kind: StringName in TownPlan.PENS:
-		raise_pen(home, TownPlan.PENS[kind]["rect"], TownPlan.PENS[kind]["gate"], TownPlan.PENS[kind]["things"])
+		raise_pen(home, TownPlan.PENS[kind]["rect"], TownPlan.PENS[kind]["gate"], TownPlan.PENS[kind]["things"], TownPlan.PENS[kind]["cut"])
 	fence_fields(home)
 	for row: Array in TownPlan.YARD:
 		home.put(StringName(row[0]), row[1], row[2])
@@ -73,12 +73,9 @@ static func raise_town(home: Home) -> void:
 
 ## The fence and the scarecrows of the fields, wherever nothing else stands.
 static func fence_fields(home: Home) -> void:
-	var r := TownPlan.FIELD_FENCE
-	for y in range(r.position.y, r.end.y):
-		for x in range(r.position.x, r.end.x):
-			var at := Vector2i(x, y)
-			if (x in [r.position.x, r.end.x - 1] or y in [r.position.y, r.end.y - 1]) and not home.is_taken(at):
-				home.put(&"pen_gate" if at in TownPlan.FIELD_GATES else &"fence", at)
+	for at in TownPlan.ring(TownPlan.FIELD_FENCE, TownPlan.FIELD_CUTS):
+		if not home.is_taken(at):
+			home.put(&"pen_gate" if at in TownPlan.FIELD_GATES else &"fence", at)
 	for at in TownPlan.SCARECROWS:
 		if not home.is_taken(at):
 			home.put(&"scarecrow", at)
@@ -95,11 +92,9 @@ static func dressed(id: StringName, at: Vector2i) -> StringName:
 
 
 ## A fence round `r` with a gate in it, and what stands inside.
-static func raise_pen(home: Home, r: Rect2i, gate: Vector2i, things: Array) -> void:
-	for y in range(r.position.y, r.end.y):
-		for x in range(r.position.x, r.end.x):
-			if x in [r.position.x, r.end.x - 1] or y in [r.position.y, r.end.y - 1]:
-				home.put(&"pen_gate" if Vector2i(x, y) == gate else &"fence", Vector2i(x, y))
+static func raise_pen(home: Home, r: Rect2i, gate: Vector2i, things: Array, cuts: Array = []) -> void:
+	for at in TownPlan.ring(r, cuts):
+		home.put(&"pen_gate" if at == gate else &"fence", at)
 	for row: Array in things:
 		home.put(StringName(row[0]), row[1], row[2])
 

@@ -165,14 +165,14 @@ func _run() -> void:
 
 	# Camp, clock, HUD and day/night.
 	var map := main.get_node("TestMap")
-	_check(map.has_node("Entities/Bonfire") and map.has_node("Entities/TentOld"), "camp has a bonfire and a tent")
+	_check(map.has_node("Entities/Bonfire"), "the town has its bonfire")
 	var bonfire := map.get_node("Entities/Bonfire") as Node2D
 	_check(bonfire.global_position.distance_to(Vector2(154, 113) * 16) < 64.0, "bonfire is next to the start")
 	_check(WildsGen.RECT.get_area() >= 20 * WildsGen.CORE.get_area() and bonfire.global_position.distance_to(Vector2(WildsGen.CORE.get_center()) * 16) < 400.0
 		and Vector2(WildsGen.CORE.get_center()).distance_to(Vector2(WildsGen.RECT.get_center())) < 12.0,
 		"the land is 20 times the old map, the town in the middle of it (%s)" % str(WildsGen.RECT.size))
 	var camp_rects: Array[Rect2] = []
-	for camp_name: String in ["TentOld", "Bedroll", "LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench", "CharcoalKiln"]:
+	for camp_name: String in ["LogSeat", "FirewoodPile", "StumpAxe", "Well", "Workbench", "CharcoalKiln"]:
 		var piece := map.get_node("Entities/" + camp_name) as Node2D
 		var spr := piece.get_node("Sprite") as Sprite2D
 		camp_rects.append(Rect2(spr.get_rect().position + piece.global_position + spr.position, spr.get_rect().size))
@@ -4262,13 +4262,13 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	await _frames(4)
 	town.survey()
 	_check(town.folk.size() == 11, "eleven people live there")
-	# The plan: every house on a row, clear of the walls and of each other, nothing standing in anything else.
+	# The plan: every house clear of the walls and of each other, nothing standing in anything else.
 	var inner := Rect2i(TownPlan.TOWN.position + Vector2i(2, 2), TownPlan.TOWN.size - Vector2i(4, 4))
 	var rects: Array[Rect2i] = [HomeStarter.HOUSE]
 	for id: StringName in TownPlan.BUILDINGS:
 		var r: Rect2i = TownPlan.BUILDINGS[id]["rect"]
-		_check(inner.grow(-TownPlan.CLEAR).encloses(r) and r.end.y - 1 in TownPlan.ROWS and rects.all(func(o: Rect2i) -> bool: return not o.grow(1).intersects(r)),
-			"%s stands on its row, clear of the walls and its neighbours" % id)
+		_check(inner.grow(-TownPlan.CLEAR).encloses(r) and rects.all(func(o: Rect2i) -> bool: return not o.grow(1).intersects(r)),
+			"%s stands clear of the walls and its neighbours" % id)
 		rects.append(r)
 	_check(TownPlan.YARD.all(func(row: Array) -> bool: return town.home.pieces.has(Vector3i(row[1].x, row[1].y, town.home.kind(StringName(row[0])).layer))), "and everything of the yards found its place")
 	var signs := root.find_child("TownSigns", true, false) as TownSigns
@@ -4500,7 +4500,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	var ore_before := town.stored(&"iron_ore")
 	home.load_state(older)
 	await _frames(2)
-	_check(home.wall_at(Vector2i(136, 86)) == &"door", "a game from before the town was laid out anew gets the new one")
+	_check(home.wall_at(Vector2i(136, 84)) == &"door", "a game from before the town was laid out anew gets the new one")
 	_check(town.stored(&"iron_ore") >= mini(ore_before, 1), "with what lay in the old stores (%d)" % town.stored(&"iron_ore"))
 	for key: Vector3i in home.pieces.keys():
 		if home.pieces[key]["id"] == &"single_bed" and TownPlan.rect_of(&"tam").has_point(Vector2i(key.x, key.y)):
@@ -4690,6 +4690,14 @@ func _wilds_checks() -> void:
 	print("== the wilds")
 	var wilds := Wilds.of(self)
 	_check(WildsGen.RECT.get_area() >= WildsGen.CORE.get_area() * 20, "the forest is twenty times the size")
+	var yard_props: Array = []
+	for y in range(floori(82 / 24.0), floori(107 / 24.0) + 1):
+		for x in range(floori(-60 / 24.0), floori(-25 / 24.0) + 1):
+			yard_props.append_array(wilds.data(Vector2i(x, y))["props"])
+	_check(OldGraveyard.things().all(func(t: Array) -> bool: return yard_props.any(func(p: Array) -> bool: return p[0] == t[0] and p[1] == t[1])), "the old graveyard stands whole, across its chunks")
+	var planned: Array = OldGraveyard.things().map(func(t: Array) -> Vector2: return t[1])
+	var astray := yard_props.filter(func(p: Array) -> bool: return WildsGen.TREES.has(p[0]) and OldGraveyard.holds(Vector2i((p[1] / 16.0).floor())) and not p[1] in planned)
+	_check(astray.is_empty(), "nothing grew through it by chance")
 	for key: Vector2i in [Vector2i(-6, -4), Vector2i(20, 14)]:
 		var a: Dictionary = wilds.gen.chunk(key)
 		var b: Dictionary = wilds.gen.chunk(key)
@@ -4837,7 +4845,7 @@ func _home_checks() -> void:
 	for key: Vector3i in home.pieces.keys():
 		if Rect2i(hut, Vector2i(6, 5)).has_point(Vector2i(key.x, key.y)):
 			home.take_away(key, false)
-	_check(HomeStarter.dressed(&"wall", Vector2i(131, 80)) == &"stone_wall" and HomeStarter.dressed(&"door", Vector2i(300, 80)) == &"door", "an older game's houses get their new walls")
+	_check(HomeStarter.dressed(&"wall", Vector2i(132, 80)) == &"stone_wall" and HomeStarter.dressed(&"door", Vector2i(300, 80)) == &"door", "an older game's houses get their new walls")
 	mine = home.houses[home._house_of[middle]]
 	# A single door is as wide as a pair, and he gets through well off its middle.
 	var lone: Vector2i = (TownPlan.BUILDINGS[&"apothecary"]["rect"] as Rect2i).position + (TownPlan.BUILDINGS[&"apothecary"]["doors"][0] as Vector2i)
@@ -4848,12 +4856,11 @@ func _home_checks() -> void:
 		await _frames(4)
 		await _hold([&"move_up"], 0.6)
 		_check(home.is_indoor(player.current_cell()), "through it %d px off the middle" % int(off))
-	var ring := TownPlan.FIELD_FENCE
+	var ring := TownPlan.ring(TownPlan.FIELD_FENCE, TownPlan.FIELD_CUTS)
 	var holes := 0
-	for x in range(ring.position.x, ring.end.x):
-		for y in range(ring.position.y, ring.end.y):
-			if (x in [ring.position.x, ring.end.x - 1] or y in [ring.position.y, ring.end.y - 1]) and not home._fence_at(Vector2i(x, y)):
-				holes += 1
+	for at in ring:
+		if not home._fence_at(at):
+			holes += 1
 	_check(holes == 0 and TownPlan.FIELD_GATES.all(func(g: Vector2i) -> bool: return home.piece_at(g, Furnishing.Layer.THING)["id"] == &"pen_gate"), "the fields are fenced all round, with two gates (%d gaps)" % holes)
 	_check(TownPlan.SCARECROWS.all(func(c: Vector2i) -> bool: return Home.scared(self, Vector2(c * 16))) and not Home.scared(self, Vector2(TownPlan.FIELD_FENCE.position * 16) - Vector2(400, 0)), "scarecrows keep the crows off")
 	for id: StringName in TownPlan.BUILDINGS:
@@ -4879,7 +4886,7 @@ func _home_checks() -> void:
 	for key: Vector3i in home.pieces:
 		if home.pieces[key]["id"] == &"wall_torch":
 			burning[Vector2i(key.x, key.y)] = (home.pieces[key]["lamp"] as Lamp).burning()
-	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(117, 105)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
+	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(111, 108)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
 	var torch := load("res://data/items/torch.tres") as ItemData
 	player.inventory.select(9)
 	if not player.inventory.get_stack(9).is_empty():

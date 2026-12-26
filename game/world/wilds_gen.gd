@@ -65,6 +65,10 @@ func _init(tiles: Dictionary) -> void:
 	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/world/forest_props.json")):
 		var foot: Variant = entry["footprint"]
 		_feet[entry["name"]] = Vector2(foot[0], foot[1]) if foot != null else Vector2.ZERO
+	OldGraveyard.things() # (worked out once, before any thread asks)
+	var stones: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/graveyard_props.json"))
+	for prop: String in stones:
+		_feet[prop] = Vector2(float(stones[prop]["half"]) * 2.0, stones[prop]["deep"])
 
 
 static func region_name(tile: Vector2i) -> String:
@@ -155,7 +159,12 @@ func road(at: Vector2) -> float:
 
 ## Bare dirt at a tile corner? (roads: those near, or null to look)
 func is_dirt(corner: Vector2, near_road: bool = true) -> bool:
-	return _dirt.get_noise_2dv(corner) > 0.22 or shore(corner) < 2.2 or (near_road and road(corner) < ROAD_HALF)
+	return (_dirt.get_noise_2dv(corner) > 0.22 and not _kept(corner)) or shore(corner) < 2.2 or (near_road and road(corner) < ROAD_HALF) or OldGraveyard.trodden(corner)
+
+
+## The graveyard's own ground: only its paths are bare.
+func _kept(corner: Vector2) -> bool:
+	return Rect2(OldGraveyard.AT).has_point(corner)
 
 
 ## The ground tile at a cell outside the old map.
@@ -206,7 +215,7 @@ func step(work: Dictionary) -> bool:
 				var w := road(at) if near_road else INF
 				work["bank"][i] = b
 				work["way"][i] = w
-				dirt.append(b < 2.2 or w < ROAD_HALF or _dirt.get_noise_2dv(at) > 0.22)
+				dirt.append(b < 2.2 or w < ROAD_HALF or (_dirt.get_noise_2dv(at) > 0.22 and not _kept(at)) or OldGraveyard.trodden(at))
 		work["row"] += 5
 		if work["row"] >= side:
 			work["stage"] = 1
@@ -233,7 +242,9 @@ func step(work: Dictionary) -> bool:
 					var i := y * side + x
 					var bits := (0 if dirt[i] else 1) | (0 if dirt[i + 1] else 2) | (0 if dirt[i + side] else 4) | (0 if dirt[i + side + 1] else 8)
 					tiles.append([cell, _wang[bits], alt if bits == 0 or bits == 15 else 0])
-					cells.append(Vector2i(x, y))
+					if not OldGraveyard.holds(cell): # (nothing grows there by chance)
+						cells.append(Vector2i(x, y))
+			_graves(from, props, solid, ring, taken, rng)
 		2: # what stands there
 			_shuffle(cells, rng)
 			for c in cells: # trees, thick here and thin there
@@ -287,6 +298,40 @@ func step(work: Dictionary) -> bool:
 			return true
 	work["stage"] += 1
 	return false
+
+
+## What of the old graveyard lies in this chunk, and the grass between the stones.
+func _graves(from: Vector2i, props: Array, solid: Dictionary, ring: Dictionary, taken: Dictionary, rng: RandomNumberGenerator) -> void:
+	if not Rect2i(from, Vector2i(CHUNK, CHUNK)).grow(6).intersects(OldGraveyard.AT):
+		return
+	for t: Array in OldGraveyard.things():
+		var foot: Vector2 = _feet[t[0]]
+		var at: Vector2 = t[1]
+		var under := Rect2i(t[3], Vector2i.ONE)
+		if foot.x > 0.0:
+			var a := Vector2i(((at + Vector2(-foot.x / 2.0 + 2.0, -foot.y + 2.0)) / 16.0).floor())
+			under = Rect2i(a, Vector2i(((at + Vector2(foot.x / 2.0 - 2.0, 0)) / 16.0).floor()) - a + Vector2i.ONE)
+		for y in range(under.position.y, under.end.y):
+			for x in range(under.position.x, under.end.x):
+				var c := Vector2i(x, y) - from
+				if c.x >= 0 and c.y >= 0 and c.x < CHUNK and c.y < CHUNK:
+					taken[c] = true
+					solid[c] = true
+					for k in 9:
+						ring[c + Vector2i(k % 3 - 1, k / 3 - 1)] = true
+		if Rect2i(from, Vector2i(CHUNK, CHUNK)).has_point(t[3]):
+			props.append([t[0], at, t[2]])
+	for y in CHUNK:
+		for x in CHUNK:
+			var cell := from + Vector2i(x, y)
+			if not OldGraveyard.holds(cell) or taken.has(Vector2i(x, y)) or OldGraveyard.trodden(Vector2(cell) + Vector2(0.5, 0.5)):
+				continue
+			var roll := rng.randf()
+			var spot := Vector2(cell * 16) + Vector2(rng.randi_range(3, 13), rng.randi_range(7, 15))
+			if roll < 0.3:
+				props.append(["grass_clump_%d" % rng.randi_range(1, 8), spot, rng.randf() < 0.5])
+			elif roll < 0.4:
+				props.append([["grass_tuft", "fern", "dead_bush", "mushrooms"][rng.randi() % 4], spot, rng.randf() < 0.5])
 
 
 static func _base(cell: Vector2i) -> Vector2:

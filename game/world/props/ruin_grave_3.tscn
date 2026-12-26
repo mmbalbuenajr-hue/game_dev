@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/graveyard/ruin_grave_3.png" id="1_av4n0"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_hetp2"]
+points = PackedVector2Array(-6, 0, 6, 0, 6, -3.3333333, 4.3333335, -5, -4.3333335, -5, -6, -3.3333333)
+
+[node name="RuinGrave3" type="Node2D" unique_id=1338865217]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=365445962]
+texture = ExtResource("1_av4n0")
+centered = false
+offset = Vector2(-11, -24)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1877289691]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1307399928]
+shape = SubResource("ConvexPolygonShape2D_hetp2")

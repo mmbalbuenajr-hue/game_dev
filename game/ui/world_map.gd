@@ -209,6 +209,11 @@ func _draw() -> void:
 	var camp := _minimap.camp_position()
 	if camp != Vector2.INF and _in_frame(to_map(camp)):
 		_text_centered("THE TOWN", to_map(camp) + Vector2(0, -9), CREAM)
+	var yard := OldGraveyard.AT.get_center() # once he has been there
+	if get_tree().get_first_node_in_group(&"old_graveyard") and _minimap.is_explored(yard) and _in_frame(to_map(Vector2(yard * 16))):
+		Minimap.draw_map_icon(self, "graves", to_map(Vector2(yard * 16)).round())
+		if tile_px() >= 0.7:
+			_text_centered(OldGraveyard.NAME, to_map(Vector2(yard * 16)) + Vector2(0, -7), CREAM)
 	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
 	if town:
 		for m in town.rumours.marks: # heard of in the tavern

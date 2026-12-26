@@ -13,6 +13,7 @@ func _ready() -> void:
 	treasure.name = "BuriedTreasure"
 	map.add_child(treasure)
 	map.move_child(treasure, map.get_node(^"Entities").get_index())
+	add_child(OldGraveyard.new())
 	var graves := Gravestones.new()
 	graves.name = "Gravestones"
 	map.add_child(graves)

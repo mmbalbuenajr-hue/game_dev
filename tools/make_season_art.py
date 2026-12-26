@@ -268,6 +268,9 @@ def main():
             solid(path + ".png", os.path.basename(path), False)
         else:
             print("no", path)
+    for f in sorted(os.listdir(os.path.join(ART, "environment/graveyard"))):
+        if f.endswith(".png"):
+            solid("environment/graveyard/" + f, f[:-4], True)
     ground()
     print(fort(), "fort pieces")
 

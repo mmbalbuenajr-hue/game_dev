@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/graveyard/ruin_wall_3.png" id="1_ks8k6"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_fxtb8"]
+points = PackedVector2Array(-16, 0, 16, 0, 16, -7, 14, -9, -14, -9, -16, -7)
+
+[node name="RuinWall3" type="Node2D" unique_id=999074695]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1355429844]
+texture = ExtResource("1_ks8k6")
+centered = false
+offset = Vector2(-17, -18)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=16246697]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=905177315]
+shape = SubResource("ConvexPolygonShape2D_fxtb8")

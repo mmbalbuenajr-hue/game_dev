@@ -240,7 +240,8 @@ func _to_shop() -> void:
 ## Along the streets, a halt now and then.
 func _stroll() -> void:
 	var street: Array = TownPlan.STREETS[randi() % 7]
-	var at: Vector2 = (street[0] as Vector2).lerp(street[1], randf_range(0.1, 0.9)) * 16.0
+	var part := randi_range(1, street.size() - 2)
+	var at: Vector2 = (street[part] as Vector2).lerp(street[part + 1], randf_range(0.1, 0.9)) * 16.0
 	carry(null)
 	hold(null)
 	if at.distance_to(knight.position) > 45.0 * 16.0 or not go(at, 30.0, Do.REST):

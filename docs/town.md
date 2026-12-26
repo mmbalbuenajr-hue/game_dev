@@ -92,12 +92,13 @@ rare fish of Duskmere and its hour, or what the merchant pays well for. There ar
 - Co-op: only the host decides; `say` tells the others.
 
 ## The plan
-A tight little town (Manny: realistic spacing): the houses stand in rows a tile apart, each row's front on its own lane, the next row's backs across
-it (a front on y F, the lane at F + 2.6, the next backs at F + 5: their walls hide the tile behind them). High Street runs at y 109 from the west gate to the
-square and the east gate, the avenue at x 129 from the north gate, his lane at x 154 to the south gate. West of the avenue: miner and lamplighter (row 76),
-apothecary and hunter's lodge (89), the tavern on High Street (105), farmstead and granary (122), then the fields. East of it: smithy, fisherman, herdsman
-(86), his own house, the square, trading post and woodcutter (128), the market. The quarry, the pens (`TownPlan.PENS`) and the village pond (one of the
-forest's) lie in the north. Every front is on a row of `TownPlan.ROWS`, at least `CLEAR` (4) tiles from the log walls; the smoke test checks it.
+A village that grew (Manny: "I want it to feel natural"): no two houses in line, winding lanes (`TownPlan.STREETS`: half width, then points), uneven pens and
+fields (`cut`: corners left out, `TownPlan.ring`), greens with the village's own trees (`TownPlan.TREES`, meta `town`: Fort leaves those standing), small rocks,
+weeds and shrubs by chance (`_plant` in `tools/town_layout.gd`). In `YARD` stands only what somebody uses: don't fill the lanes with barrels again. The spacing: (a front on y F, the lane at F + 2.6, the next backs at F + 5: their walls hide the tile behind them). High Street
+winds from the west gate past the tavern to the square and the east gate, the avenue comes from the north gate, his lane runs to the south gate. West of the
+avenue: miner, lamplighter, apothecary, hunter's lodge, tavern, farmstead, granary, the fields. East of it: smithy, fisherman, herdsman, his own house, the
+green with the old oak, the square, trading post, woodcutter, the market. The quarry, the pens (`TownPlan.PENS`) and the village pond lie in the north. Every house
+is at least `CLEAR` (4) tiles from the log walls; the smoke test checks it.
 
 ## Whose is it?
 - **His own** (`Person.goods`, `gold`, `wares`): nobody can take it. The player buys his wares with Gold Coins.

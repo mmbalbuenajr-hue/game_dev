@@ -1,0 +1,210 @@
+{
+ "ruin_wall_1": {
+  "size": [
+   34,
+   29
+  ],
+  "half": 16,
+  "deep": 9
+ },
+ "ruin_wall_2": {
+  "size": [
+   34,
+   34
+  ],
+  "half": 16,
+  "deep": 9
+ },
+ "ruin_wall_3": {
+  "size": [
+   34,
+   20
+  ],
+  "half": 16,
+  "deep": 9
+ },
+ "ruin_end": {
+  "size": [
+   34,
+   25
+  ],
+  "half": 15,
+  "deep": 9
+ },
+ "ruin_side_1": {
+  "size": [
+   14,
+   30
+  ],
+  "half": 6,
+  "deep": 14
+ },
+ "ruin_side_2": {
+  "size": [
+   14,
+   28
+  ],
+  "half": 6,
+  "deep": 14
+ },
+ "ruin_side_3": {
+  "size": [
+   14,
+   15
+  ],
+  "half": 6,
+  "deep": 14
+ },
+ "ruin_pillar": {
+  "size": [
+   22,
+   51
+  ],
+  "half": 8,
+  "deep": 9
+ },
+ "ruin_pillar_broken": {
+  "size": [
+   22,
+   28
+  ],
+  "half": 8,
+  "deep": 9
+ },
+ "ruin_tomb": {
+  "size": [
+   42,
+   29
+  ],
+  "half": 19,
+  "deep": 13
+ },
+ "ruin_tomb_open": {
+  "size": [
+   42,
+   34
+  ],
+  "half": 19,
+  "deep": 13
+ },
+ "ruin_ledger_1": {
+  "size": [
+   19,
+   30
+  ],
+  "half": 0,
+  "deep": 0
+ },
+ "ruin_ledger_2": {
+  "size": [
+   19,
+   30
+  ],
+  "half": 0,
+  "deep": 0
+ },
+ "ruin_pit": {
+  "size": [
+   39,
+   33
+  ],
+  "half": 0,
+  "deep": 0
+ },
+ "ruin_mourner": {
+  "size": [
+   26,
+   46
+  ],
+  "half": 11,
+  "deep": 9
+ },
+ "ruin_crypt": {
+  "size": [
+   148,
+   107
+  ],
+  "half": 62,
+  "deep": 58
+ },
+ "ruin_grave_1": {
+  "size": [
+   23,
+   24
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_2": {
+  "size": [
+   23,
+   24
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_3": {
+  "size": [
+   22,
+   26
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_4": {
+  "size": [
+   22,
+   26
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_5": {
+  "size": [
+   24,
+   21
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_6": {
+  "size": [
+   24,
+   21
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_7": {
+  "size": [
+   25,
+   30
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_8": {
+  "size": [
+   25,
+   30
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_9": {
+  "size": [
+   25,
+   31
+  ],
+  "half": 6,
+  "deep": 5
+ },
+ "ruin_grave_10": {
+  "size": [
+   23,
+   15
+  ],
+  "half": 6,
+  "deep": 5
+ }
+}

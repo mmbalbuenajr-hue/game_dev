@@ -503,15 +503,18 @@ func _in_view() -> Array[Vector2i]:
 func _update_name() -> void:
 	var at_camp := TownPlan.TOWN.has_point(_player.current_cell())
 	var pond := pond_near(_player.global_position)
+	var in_yard := OldGraveyard.holds(_player.current_cell())
 	var region := WildsGen.region_name(_player.current_cell())
 	if at_camp:
 		var house := TownPlan.building_at(_player.current_cell())
 		_name_label.text = String(TownPlan.BUILDINGS[house]["name"]) if house != &"" else "THE TOWN"
 	elif pond:
 		_name_label.text = String(pond.get_meta(&"pond_name", "POND"))
+	elif in_yard:
+		_name_label.text = OldGraveyard.NAME
 	else:
 		_name_label.text = region
-	_sub_label.text = region if at_camp or pond else "WILDS"
+	_sub_label.text = region if at_camp or pond or in_yard else "WILDS"
 
 
 ## The name of the place he is at.
@@ -595,6 +598,12 @@ static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
 				Color("c2a873"))
 			ci.draw_polyline(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1),
 				at + Vector2(-4, 1)]), Color(0, 0, 0, 0.8), 1.0)
+		"graves": # a headstone
+			ci.draw_rect(Rect2(at + Vector2(-3, -4), Vector2(7, 8)), Color(0, 0, 0, 0.75))
+			ci.draw_rect(Rect2(at + Vector2(-2, -2), Vector2(5, 5)), Color("a5a19a"))
+			ci.draw_rect(Rect2(at + Vector2(-1, -3), Vector2(3, 1)), Color("a5a19a"))
+			ci.draw_rect(Rect2(at + Vector2(0, -2), Vector2(1, 4)), Color("3b3a3e"))
+			ci.draw_rect(Rect2(at + Vector2(-1, -1), Vector2(3, 1)), Color("3b3a3e"))
 		"well":
 			ci.draw_rect(Rect2(at + Vector2(-3, -4), Vector2(6, 5)), Color(0, 0, 0, 0.75))
 			ci.draw_rect(Rect2(at + Vector2(-2, -3), Vector2(4, 3)), Color("6f9cc8"))

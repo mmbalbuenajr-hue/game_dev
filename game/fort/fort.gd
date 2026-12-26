@@ -721,7 +721,7 @@ func clear_ground(rect: Rect2, trees_too: bool = true) -> void:
 
 func _clear_trees(rect: Rect2) -> void:
 	for h in _things_in(rect):
-		if h.has_node(^"Canopy"):
+		if h.has_node(^"Canopy") and not h.has_meta(&"town"): # (the village's own stay: TownPlan.TREES)
 			_remove_thing(h)
 
 

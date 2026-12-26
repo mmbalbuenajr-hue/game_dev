@@ -28,3 +28,11 @@ Rules for new code:
 - Monsters live round the players only (`MonsterSpawner.LIVING`): a dungeon-sized population that moves with them.
 - The maps keep explored ground in pages (`Minimap._pages`); the world map zooms (wheel) and drags.
 - Saves: `SaveGame.VERSION` 2; older games can't be loaded.
+
+## The old graveyard
+North of the west road, about 60 tiles out of the west gate (`OldGraveyard`, `game/world/old_graveyard.gd`): a ruined wall round forgotten graves, tombs, a
+mourner and a crypt chained shut (its inside is not made: dungeons come later). `PLAN` is the place, a sign to a tile; `WildsGen._graves` stamps it into the
+land instead of what would grow there, `PATHS` are its trodden ways. By a stone its words show (`EPITAPHS`), F at the gate rattles the chain, by night there is
+mist and pale lights that show a little ground (`night_light`), only while someone is near. Named on the minimap; on the world map once he has been there.
+Art: `tools/make_graveyard_art.py` (all our own) -> `make_season_art.py` -> `--import` -> `tools/graveyard_builder.gd` (the scenes, `ruin_*.tscn`).
+Another landmark: do it the same way.

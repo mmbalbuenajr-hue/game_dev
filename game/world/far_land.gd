@@ -36,6 +36,7 @@ func setup(ground: TileMapLayer, gen_: WildsGen) -> void:
 			if not prop in _names:
 				_names.append(prop)
 	_names.append_array(WildsGen.REEDS)
+	_names.append_array(OldGraveyard.PROPS)
 	for few: Array in [["grass_clump_%d", 8], ["lily_flower_%d", 2], ["lily_pad_%d", 5], ["marshwort_%d", 3], ["pond_stone_%d", 2], ["sedge_%d", 2]]:
 		for i in few[1]:
 			_names.append(few[0] % (i + 1))

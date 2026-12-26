@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/graveyard/ruin_pit.png" id="1_38mmb"]
+
+[node name="RuinPit" type="Node2D" unique_id=1506570817]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1013174243]
+texture = ExtResource("1_38mmb")
+centered = false
+offset = Vector2(-20, -2)

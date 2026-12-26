@@ -149,7 +149,7 @@ func _folk(id: String, order: int) -> void:
 	d.lines = PackedStringArray(row[17])
 	match id:
 		"osric":
-			d.spots = PackedVector2Array([Vector2(107, 130), Vector2(113, 132), Vector2(119, 129), Vector2(124, 131), Vector2(109, 137), Vector2(118, 136)])
+			d.spots = PackedVector2Array([Vector2(107, 130), Vector2(113, 132), Vector2(119, 129), Vector2(120, 131), Vector2(109, 137), Vector2(118, 136)])
 		"perrin":
 			d.spots = PackedVector2Array([Vector2(178, 104), Vector2(177, 102)])
 		"rowan":
