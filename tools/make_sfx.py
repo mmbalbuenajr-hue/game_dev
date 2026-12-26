@@ -429,6 +429,19 @@ def puddle_step(seed: int) -> np.ndarray:
     return finish(x, 0.45)
 
 
+def ice_skid(seed: int) -> np.ndarray:
+    """Boots sliding over ice: a thin, glassy scrape that dies away, with a few hard ticks in it."""
+    rng = np.random.default_rng(seed)
+    dur = rng.uniform(0.42, 0.55)
+    t = t_axis(dur)
+    env = np.minimum(t / 0.03, 1.0) * np.exp(-t / 0.17)
+    scrape = band(rng.normal(0, 1, t.size), rng.uniform(2300, 2900), rng.uniform(5200, 6400)) * env
+    low = band(rng.normal(0, 1, t.size), 400, 900) * env * 0.5
+    ticks = band(grains(rng, 0.3, 14, (0.0006, 0.002), lambda r: r.uniform(0.2, 0.7), (0.01, 0.25)), 3000, 9000)
+    ticks = np.pad(ticks, (0, max(t.size - ticks.size, 0)))[:t.size]
+    return finish(0.8 * scrape + low + 0.35 * ticks, 0.3)
+
+
 def shield_slam(seed: int) -> np.ndarray:
     """Shield Slam: the shield driven into the ground. A heavy body-weight thud, a dull metal clang off
     the shield boss, a cracking of earth, a long low rumble of the shockwave and pattering debris."""
@@ -895,6 +908,7 @@ SETS = {
     "sheep_baa": (sheep_baa, 3),
     "goat_bleat": (goat_bleat, 3),
     "pig_grunt": (pig_grunt, 3),
+    "ice_skid": (ice_skid, 3),
 }
 
 

@@ -280,6 +280,12 @@ func frozen_at(at: Vector2) -> bool:
 	return ice >= 0.5 and _waters != null and _waters.is_water(at) and not _is_lake(at)
 
 
+## Is it slippery there (a frozen pond, wherever there are seasons)?
+static func slippery(tree: SceneTree, at: Vector2) -> bool:
+	var s := of(tree)
+	return s != null and s.ice >= 0.5 and s.frozen_at(at)
+
+
 func _set_ice() -> void:
 	if _water == null:
 		return

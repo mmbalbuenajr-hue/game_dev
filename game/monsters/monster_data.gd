@@ -100,6 +100,9 @@ extends Resource
 @export var drop_min: PackedInt32Array = PackedInt32Array()
 @export var drop_max: PackedInt32Array = PackedInt32Array()
 
+## At home on the ice: it doesn't slide on a frozen pond as the others do.
+@export var sure_on_ice: bool = false
+
 @export_group("Look")
 ## Animations "<anim>_<facing>" (walk, attack, death; facing south / east / north / west), or for a
 ## one-view monster just "walk", "attack", "death" (it is drawn the same from every side).

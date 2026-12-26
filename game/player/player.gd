@@ -81,6 +81,9 @@ const FACINGS: Array[StringName] = [
 @export var max_speed: float = 90.0
 @export var acceleration: float = 900.0
 @export var friction: float = 1100.0
+## The same on a frozen pond: slow to get going, slow to turn, and he slides on a good way.
+@export var ice_acceleration: float = 150.0
+@export var ice_friction: float = 75.0
 @export_group("Sprint and dash")
 ## Holding sprint (Shift) while moving: speed x this, the sprint_* run cycle, stamina drains.
 @export var sprint_multiplier: float = 1.6
@@ -201,6 +204,9 @@ var _base_speed: float = 0.0
 var _using: ItemData = null
 var _sprinting: bool = false
 ## Speed of the ground underfoot (tall grass slows him; 1 elsewhere), and where it is looked up.
+var _on_ice: bool = false
+var _skidding: bool = false
+var _skid_left: float = 0.0
 var _ground_scale: float = 1.0
 var _grass: Node
 var _winded: bool = false # ran out of stamina sprinting
@@ -1702,6 +1708,7 @@ func _apply_gear_vitals() -> void:
 
 func _physics_process(delta: float) -> void:
 	_phys_prev = global_position
+	_on_ice = not on_boards and mount == null and boat == null and Seasons.slippery(get_tree(), global_position)
 	if _knocked_out > 0.0:
 		_knocked_out -= delta
 		if _knocked_out <= 0.0:
@@ -1797,7 +1804,8 @@ func _physics_process(delta: float) -> void:
 			_end_dash()
 		moving = is_dashing() or moving # the burst counts as moving; once over, only input does (the dodge lands)
 	elif _hitstop_left > 0.0:
-		velocity = Vector2.ZERO # frozen for the hit's weight
+		if not _on_ice:
+			velocity = Vector2.ZERO # frozen for the hit's weight
 	elif _lunge_left > 0.0:
 		_lunge_left -= delta
 		velocity = _attack_aim * _lunge_speed # the attack's step, in time with the clip
@@ -1810,14 +1818,15 @@ func _physics_process(delta: float) -> void:
 		elif moving and combat_stance:
 			speed *= float(_combat_move(input)["speed"])
 		if moving:
-			velocity = velocity.move_toward(input * speed, acceleration * (1.5 if _sprinting else 1.0) * delta)
+			velocity = velocity.move_toward(input * speed, (ice_acceleration if _on_ice else acceleration) * (1.5 if _sprinting else 1.0) * delta)
 			if not combat_stance:
 				facing = facing_from(input)
 		else:
-			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+			velocity = velocity.move_toward(Vector2.ZERO, (ice_friction if _on_ice else friction) * delta)
+	_skid(input, delta)
 
 	velocity += _knock
-	_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
+	_knock = _knock.move_toward(Vector2.ZERO, (260.0 if _on_ice else 900.0) * delta)
 	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 	if fort == null or not fort.carry(self, delta):
 		move_and_slide()
@@ -2113,7 +2122,7 @@ func dash(direction: Vector2 = Vector2.ZERO) -> bool:
 func _end_dash() -> void:
 	_dash_left = 0.0
 	_dash_cooldown_left = dash_cooldown
-	velocity = _dash_dir * max_speed
+	velocity = _dash_dir * max_speed * (1.7 if _on_ice else 1.0) # (on ice it carries him on)
 	if not _dodge_recovering(): # the dodge lands and recovers on its own frames
 		sprite.play(idle_animation())
 	_kick_dust(6, 0.5)
@@ -2226,6 +2235,21 @@ func _impact_burst(at: Vector2, dir: Vector2, big: bool = false) -> void:
 		p.emitting = true
 
 
+## Sliding on the ice against his will, or without one: scraped ice flies, and it can be heard.
+func _skid(input: Vector2, delta: float) -> void:
+	_skid_left -= delta
+	if not _on_ice or is_dashing() or velocity.length() < 45.0 or (input != Vector2.ZERO and velocity.normalized().dot(input) > 0.5):
+		_skidding = false
+		return
+	reset_idle_timer() # no scratching his head on the way
+	if _skid_left <= 0.0:
+		if not _skidding:
+			_play_sound(&"ice_skid")
+		_skidding = true
+		_skid_left = 0.11
+		_kick_dust(3, 0.35)
+
+
 func _kick_dust(amount: int, lifetime: float) -> void:
 	var parent := get_parent()
 	if parent == null:
@@ -2247,7 +2271,7 @@ func _kick_dust(amount: int, lifetime: float) -> void:
 	p.gravity = Vector2(0, -4)
 	p.scale_amount_min = 0.6
 	p.scale_amount_max = 1.0
-	p.color = Color(0.62, 0.53, 0.40, 0.55)
+	p.color = Color(0.86, 0.93, 1.0, 0.8) if _on_ice else Color(0.62, 0.53, 0.40, 0.55)
 	var fade := Gradient.new()
 	fade.set_color(0, Color.WHITE)
 	fade.set_color(1, Color(1, 1, 1, 0))

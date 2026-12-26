@@ -264,11 +264,12 @@ func ride(input: Vector2, hurry: bool, delta: float) -> Vector2:
 			rider.play_sound(data.rest_sound)
 	else:
 		_rest(delta)
+	var grip := 0.3 if Seasons.slippery(get_tree(), rider.global_position) else 1.0 # hooves on ice
 	if going:
 		var top := (data.gallop_speed if gallop else data.trot_speed) * _footing()
-		velocity = velocity.move_toward(input.normalized() * top, (data.acceleration if velocity.length() <= top + 4.0 else data.braking) * delta)
+		velocity = velocity.move_toward(input.normalized() * top, (data.acceleration if velocity.length() <= top + 4.0 else data.braking) * grip * delta)
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, data.braking * delta)
+		velocity = velocity.move_toward(Vector2.ZERO, data.braking * grip * delta)
 	if _forbidden(rider.global_position + Vector2(velocity.x * delta + signf(velocity.x) * 7.0, 0)):
 		velocity.x = 0.0
 	if _forbidden(rider.global_position + Vector2(0, velocity.y * delta + signf(velocity.y) * 6.0)):

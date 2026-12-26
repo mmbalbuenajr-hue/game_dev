@@ -163,7 +163,7 @@ func _crow_visit() -> void:
 		var mud: Vector2 = puddles.call(&"mud_near", _player.global_position + Vector2.RIGHT.rotated(_rng.randf() * TAU) * 130.0, 110.0)
 		if mud != Vector2.INF and mud.distance_to(_player.global_position) > crow.flee_radius + 15.0:
 			spot = mud
-	if spot == Vector2.INF:
+	if spot == Vector2.INF or Home.scared(get_tree(), spot):
 		return
 	for node in get_tree().get_nodes_in_group(&"critter"):
 		if (node as Critter).data == crow and (node as Critter).global_position.distance_to(spot) < 40.0:
@@ -190,6 +190,8 @@ func top_up() -> void:
 		if missing <= 0:
 			continue
 		var at := find_home(data)
+		if at != Vector2.INF and data.kind == &"crow" and Home.scared(get_tree(), at):
+			continue
 		if at == Vector2.INF:
 			continue
 		for k in mini(data.group_size, missing):

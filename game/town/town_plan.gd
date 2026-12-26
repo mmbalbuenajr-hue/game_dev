@@ -100,6 +100,10 @@ const PENS: Dictionary = {
 	&"pig": {"rect": Rect2i(149, 66, 9, 9), "gate": Vector2i(155, 66), "things": [["pigsty", Vector2i(150, 67), 0], ["feed_trough", Vector2i(155, 70), 0], ["water_trough", Vector2i(150, 72), 0]]},
 	&"chicken": {"rect": Rect2i(159, 66, 8, 9), "gate": Vector2i(164, 66), "things": [["chicken_coop", Vector2i(160, 67), 0], ["feed_trough", Vector2i(164, 70), 0], ["water_trough", Vector2i(160, 72), 0]]},
 }
+## The fence round the farmer's fields: its gates (to the farmhouse, to the market road), a scarecrow in each field and one by the hunter's own.
+const FIELD_FENCE := Rect2i(103, 127, 24, 13)
+const FIELD_GATES: Array[Vector2i] = [Vector2i(114, 127), Vector2i(126, 134)]
+const SCARECROWS: Array[Vector2i] = [Vector2i(109, 130), Vector2i(119, 133), Vector2i(137, 97)]
 ## Yards and what stands about in the streets: [what, tile, turn].
 const YARD: Array = [
 	# the quarry

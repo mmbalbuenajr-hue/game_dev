@@ -57,6 +57,7 @@ var _attack_cd: float = 0.0
 var _hit_done: bool = false
 var _wander_to: Vector2
 var _knock: Vector2 = Vector2.ZERO
+var _going: Vector2 = Vector2.ZERO ## its own speed; on ice it trails behind what it wants
 var _bar_left: float = 0.0
 var _flash: float = 0.0
 var _hop: float = 0.0
@@ -197,8 +198,10 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_recover_from_break()
 	want *= _speed_factor()
-	velocity = _keep_apart(want + _knock, delta)
-	_knock = _knock.move_toward(Vector2.ZERO, 700.0 * delta)
+	var ice := not data.sure_on_ice and Seasons.slippery(get_tree(), global_position)
+	_going = _going.move_toward(want, 110.0 * delta) if ice else want # on ice it slides past him
+	velocity = _keep_apart(_going + _knock, delta)
+	_knock = _knock.move_toward(Vector2.ZERO, (260.0 if ice else 700.0) * delta)
 	move_and_slide()
 	if want.length() > 1.0 and state != State.ATTACK:
 		_face(want)

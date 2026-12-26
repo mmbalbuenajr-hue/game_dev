@@ -1741,6 +1741,22 @@ func _season_checks() -> void:
 	_check(not seasons.frozen_at(on_lake) and _solid(on_lake), "the lake is open water still")
 	var was_at := player.global_position
 	player.global_position = on_pond
+	player.velocity = Vector2.ZERO
+	player.reset_physics_interpolation()
+	Input.action_press(&"move_right")
+	for i in 12: await physics_frame
+	_check(player._on_ice and player.velocity.x > 5.0 and player.velocity.x < player.max_speed * 0.6, "on the ice he is slow to get going (%.0f)" % player.velocity.x)
+	for i in 30: await physics_frame
+	Input.action_release(&"move_right")
+	var let_go := player.global_position.x
+	for i in 18: await physics_frame
+	_check(player.velocity.x > 20.0 and player.global_position.x - let_go > 10.0, "and slides on when he lets go (%.0f px)" % (player.global_position.x - let_go))
+	player.velocity = Vector2.ZERO
+	player.global_position = was_at
+	for i in 3: await physics_frame
+	_check(not player._on_ice, "firm ground is firm")
+	player.global_position = on_pond
+	_check((load("res://data/monsters/winterfang.tres") as MonsterData).sure_on_ice and not (load("res://data/monsters/wolf.tres") as MonsterData).sure_on_ice, "the winter kinds keep their feet, the others don't")
 	var fishing := player.get_node(^"Fishing") as FishingController
 	_check(fishing.check_cast(on_pond + Vector2(0, 30)) != "", "no fishing through the ice")
 	_check(weather.types.size() == 9 and weather.current.weight_in(&"winter") > 0.0, "snow and blizzards are among the weather, and rain has given way")
@@ -4822,6 +4838,14 @@ func _home_checks() -> void:
 		await _frames(4)
 		await _hold([&"move_up"], 0.6)
 		_check(home.is_indoor(player.current_cell()), "through it %d px off the middle" % int(off))
+	var ring := TownPlan.FIELD_FENCE
+	var holes := 0
+	for x in range(ring.position.x, ring.end.x):
+		for y in range(ring.position.y, ring.end.y):
+			if (x in [ring.position.x, ring.end.x - 1] or y in [ring.position.y, ring.end.y - 1]) and not home._fence_at(Vector2i(x, y)):
+				holes += 1
+	_check(holes == 0 and TownPlan.FIELD_GATES.all(func(g: Vector2i) -> bool: return home.piece_at(g, Furnishing.Layer.THING)["id"] == &"pen_gate"), "the fields are fenced all round, with two gates (%d gaps)" % holes)
+	_check(TownPlan.SCARECROWS.all(func(c: Vector2i) -> bool: return Home.scared(self, Vector2(c * 16))) and not Home.scared(self, Vector2(TownPlan.FIELD_FENCE.position * 16) - Vector2(400, 0)), "scarecrows keep the crows off")
 	for id: StringName in TownPlan.BUILDINGS:
 		var plan: Dictionary = TownPlan.BUILDINGS[id]
 		var hung: Array = (plan["things"] as Array).filter(func(e: Array) -> bool: return e[0] == "trade_sign").map(func(e: Array) -> Vector2i: return e[1])

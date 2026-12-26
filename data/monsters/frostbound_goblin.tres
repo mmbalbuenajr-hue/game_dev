@@ -55,3 +55,4 @@ body_radius = 6.0
 shadow_width = 18.0
 bar_height = 40.0
 attack_hit_frame = 5
+sure_on_ice = true

@@ -13,7 +13,7 @@ const SHADE := Color("382214")
 const IRON := Color("8a8478")
 const INK := Color("f0d69a")
 ## Posts at the yards: name -> tile.
-const POSTS := {"QUARRY": Vector2i(111, 65), "MARKET": Vector2i(133, 133), "STOCKPILE": Vector2i(157, 133), "FIELDS": Vector2i(103, 127), "PASTURE": Vector2i(147, 63)}
+const POSTS := {"QUARRY": Vector2i(111, 65), "MARKET": Vector2i(133, 133), "STOCKPILE": Vector2i(157, 133), "FIELDS": Vector2i(116, 126), "PASTURE": Vector2i(147, 63)}
 
 var boards: Dictionary = {} ## building -> its board
 var _home: Home

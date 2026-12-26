@@ -181,10 +181,38 @@ def sign_herd():
     return sign("herd")
 
 
+def scarecrow():
+    """A cross of poles in a farmer's cast-off tunic: a stuffed sack for a head, his old straw hat, straw at the cuffs."""
+    import numpy as np
+    import make_townsfolk_art as T
+    s = T.Solid()
+    for z in range(-13, 4):
+        s.ball((0, 0, z), 1.1, "leather", shade=-0.5)
+    for y in range(-9, 10):
+        s.ball((0, y, 1.2 - 0.02 * y * y), (1.5, 1.2, 1.7 if abs(y) < 8 else 1.1), "madder" if abs(y) < 8 else "leather", rough=0.4)
+    for y in (-1, 1):  # straw out of the cuffs
+        s.ball((0.6, 8.3 * y, -0.2), (1.2, 1.3, 1.9), "straw", rough=0.9)
+        s.ball((0.8, 9.1 * y, -2.2), (0.7, 0.7, 1.2), "straw", rough=0.9)
+    s.ball((0, 0, -1.8), (2.6, 4.0, 4.4), "madder", rough=0.35)
+    s.ball((0, 0, -5.4), (2.9, 4.6, 2.6), "madder", lambda x, y, z: z > -6.6 + 0.9 * np.sin(y * 2.1), rough=0.35)
+    s.ball((0, 0, -4.2), (3.1, 4.5, 0.8), "straw", shade=-0.6)
+    s.ball((1.6, 1.8, -1.6), (1.6, 1.4, 1.5), "ochre")  # a patch
+    s.ball((0, 0, 3.2), (2.7, 3.4, 1.4), "straw", rough=0.9)
+    s.ball((0, 0, 7.6), (4.3, 4.4, 4.6), "linen", rough=0.2)
+    s.ball((0, 0, 10.2), (7.6, 7.6, 1.1), "straw", rough=0.5)
+    s.ball((-0.3, 0.6, 12.0), (4.0, 4.0, 3.3), "straw", rough=0.45)
+    s.ball((-0.2, 0.3, 11.0), (4.4, 4.4, 0.8), "umber")
+    a, _ = s.draw(0)
+    for x, y in ((22, 17), (26, 17), (22, 18), (26, 18), (22, 20), (23, 21), (24, 21), (25, 21), (26, 20)):  # stitches
+        a[y, x] = (*T.INK, 255)
+    im = Image.fromarray(T.outline(a))
+    return im.crop(im.getbbox())
+
+
 def pasture_parts():
     return {"cattle_barn": barn(), "sheep_fold": shed(64, 21, 21, 11), "goat_shed": shed(50, 21, 19, 12), "pigsty": shed(64, 17, 19, 13, True), "chicken_coop": coop(),
             "water_trough": trough(None), "water_trough_full": trough("water"), "feed_trough": trough(None), "feed_trough_full": trough("feed"),
-            "hay_rack": hay_rack(False), "hay_rack_full": hay_rack(True), "fence": fence_icon(False), "pen_gate": fence_icon(True), "sign_herd": sign_herd()}
+            "hay_rack": hay_rack(False), "hay_rack_full": hay_rack(True), "scarecrow": scarecrow(), "fence": fence_icon(False), "pen_gate": fence_icon(True), "sign_herd": sign_herd()}
 
 
 # ---------------------------------------------------------------- the bag's icons

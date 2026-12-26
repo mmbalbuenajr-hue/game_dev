@@ -24,6 +24,10 @@ Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/pr
 | Wat | Lumberjack | cabin | wood, kiln | logs, charcoal, sticks |
 | Hodge | Herdsman | his house by the pens | the town's animals (docs/animals.md) | hay, eggs, milk, wool, meat, butter, cheese, young animals |
 
+## The fields
+Fenced like the pens (`TownPlan.FIELD_FENCE`, two `FIELD_GATES`), a scarecrow in each (`SCARECROWS`; the piece `scarecrow`, craftable, Farmyard tab): crows
+come down nowhere within `Home.SCARES` px of one (`Home.scared`). Older games get both on loading (`HomeStarter.fence_fields`), wherever nothing stands.
+
 ## What they look like (`tools/make_townsfolk_art.py`)
 Each has a figure of his own: `TownsmanData.figure` (`data/town/looks/<id>.tres`, the knight's clips) and `abed` (asleep, bareheaded), pictures in
 `assets/art/characters/townsfolk/`. The body and its movements are the paperdoll's; head, hair, beard and hat are a small solid model seen from eight

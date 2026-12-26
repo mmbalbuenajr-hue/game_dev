@@ -55,6 +55,9 @@ The first year has its winter; every later year The Long Dusk stands there inste
 - **Ice**: the seven ponds freeze from the banks (`Seasons.ice`, `frozen_at(at)`, `pond_water.gdshader`) and can be
   walked on; Duskmere Lake never freezes (its banks stay solid through `LakeWall`, group `water_wall`). When the ice goes,
   whoever stands on it is put on the bank. No fishing through it.
+  **It is slippery** (`Seasons.slippery(tree, at)`): he is slow to get going and to turn and slides on (`Player.ice_acceleration`,
+  `ice_friction`; a sprint, a dash or a blow carries him far; ice flies and scrapes, `_skid`), the horse too (`Mount.ride`), and monsters, so
+  a charge on the ice goes past him; `MonsterData.sure_on_ice` (the winter kinds) keep their feet. The townsfolk know how to walk on it.
 - Footprints in snow are deep and blue; falling snow fills them.
 
 ## Monsters

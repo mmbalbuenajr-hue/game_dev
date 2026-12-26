@@ -65,9 +65,23 @@ static func raise_town(home: Home) -> void:
 		_raise(home, TownPlan.BUILDINGS[id])
 	for kind: StringName in TownPlan.PENS:
 		raise_pen(home, TownPlan.PENS[kind]["rect"], TownPlan.PENS[kind]["gate"], TownPlan.PENS[kind]["things"])
+	fence_fields(home)
 	for row: Array in TownPlan.YARD:
 		home.put(StringName(row[0]), row[1], row[2])
 		home.stock_fire(row[1], home.kind(StringName(row[0])))
+
+
+## The fence and the scarecrows of the fields, wherever nothing else stands.
+static func fence_fields(home: Home) -> void:
+	var r := TownPlan.FIELD_FENCE
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var at := Vector2i(x, y)
+			if (x in [r.position.x, r.end.x - 1] or y in [r.position.y, r.end.y - 1]) and not home.is_taken(at):
+				home.put(&"pen_gate" if at in TownPlan.FIELD_GATES else &"fence", at)
+	for at in TownPlan.SCARECROWS:
+		if not home.is_taken(at):
+			home.put(&"scarecrow", at)
 
 
 ## An older game's plain wall as the house it belongs to has it now.

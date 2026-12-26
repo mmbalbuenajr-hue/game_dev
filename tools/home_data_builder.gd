@@ -86,6 +86,7 @@ const THINGS := {
 	"hide_rack": ["Tanner's Frame", "Trades", F.THING, Vector2i(2, 1), ["hide_rack"], {"logs": 1, "sticks": 4, "wolf_pelt": 1}, "A hide, stretched to dry.", {}],
 	"trade_sign": ["Trade Sign", "Trades", F.HUNG, Vector2i(1, 1), ["sign_tavern", "sign_smith", "sign_trade", "sign_farm", "sign_fish", "sign_wood", "sign_mine", "sign_hunt", "sign_alch", "sign_lamp", "sign_grain", "sign_stock", "sign_herd"], {"logs": 1, "sticks": 1}, "Says what goes on inside. Right click for another trade.", {}],
 	"fence": ["Wattle Fence", "Farmyard", F.THING, Vector2i(1, 1), ["fence"], {"sticks": 2}, "Rails from post to post. Keeps beasts in and joins by itself.", {"use": &"fence", "many": 4}],
+	"scarecrow": ["Scarecrow", "Farmyard", F.THING, Vector2i(1, 1), ["scarecrow"], {"sticks": 3, "plant_fiber": 6, "hay": 1}, "Somebody's old tunic. The crows keep well away from it.", {"use": &"scarecrow"}],
 	"pen_gate": ["Pen Gate", "Farmyard", F.THING, Vector2i(1, 1), ["pen_gate"], {"logs": 1, "sticks": 1}, "Opens for people. The beasts never learned how.", {"use": &"pen_gate", "solid": false}],
 	"chicken_coop": ["Chicken Coop", "Farmyard", F.THING, Vector2i(3, 2), ["chicken_coop"], {"logs": 6, "sticks": 6, "plant_fiber": 6}, "Room for ten hens. On legs, for the fox's sake.", {"use": &"animals"}],
 	"cattle_barn": ["Cattle Barn", "Farmyard", F.THING, Vector2i(6, 2), ["cattle_barn"], {"logs": 24, "stones": 10, "plant_fiber": 14}, "Room for four head of cattle, hay above.", {"use": &"animals"}],

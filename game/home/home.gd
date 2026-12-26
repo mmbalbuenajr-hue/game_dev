@@ -761,7 +761,15 @@ func _erase(key: Vector3i) -> void:
 	changed.emit()
 
 
+const SCARES := 130.0 ## px a scarecrow keeps crows away
 const FENCES: Array[StringName] = [&"fence", &"pen_gate"]
+
+
+## Is there a scarecrow near enough to keep the crows off?
+static func scared(tree: SceneTree, at: Vector2) -> bool:
+	var home := tree.get_first_node_in_group(&"home") as Home
+	return home != null and home.pieces.values().any(func(p: Dictionary) -> bool:
+		return p["id"] == &"scarecrow" and Vector2(p["key"].x * 16 + 8, p["key"].y * 16 + 8).distance_to(at) < SCARES)
 
 
 func _fence_at(t: Vector2i) -> bool:
@@ -979,7 +987,7 @@ func handle_item_use(_slot: int, _at_point: Vector2) -> StringName:
 
 ## Does F do something at that piece?
 static func _is_useful(p: Dictionary) -> bool:
-	return p["store"] != null or not (p["data"] as Furnishing).use in [&"", &"fence", &"pen_gate"] or p["lamp"] != null
+	return p["store"] != null or not (p["data"] as Furnishing).use in [&"", &"fence", &"pen_gate", &"scarecrow"] or p["lamp"] != null
 
 
 ## Not through a wall: what is in a house is for those who are in it.
@@ -1644,7 +1652,7 @@ func save_state() -> Dictionary:
 		var p: Dictionary = pieces[key]
 		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
 			(p["lamp"] as Lamp).save_state() if p["lamp"] else null])
-	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true}
+	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true}
 
 
 func load_state(state: Dictionary) -> void:
@@ -1668,6 +1676,8 @@ func load_state(state: Dictionary) -> void:
 		put(StringName(row[0]), row[1], int(row[2]), row[3], row[4] if row.size() > 4 else null)
 		if row.size() <= 4: # a game from before fires needed fuel
 			stock_fire(row[1], kind(StringName(row[0])))
+	if not state.has("fields") and state.has("town"): # from before the fields had a fence
+		HomeStarter.fence_fields(self)
 	_find_places()
 	_move_in(left)
 	fort.batch(false)
