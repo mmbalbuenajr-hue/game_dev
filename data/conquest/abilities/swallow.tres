@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_melj6"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_mykus"]
+
+[sub_resource type="Resource" id="Resource_mav1p"]
+script = ExtResource("1_melj6")
+power = 2.9
+
+[sub_resource type="Resource" id="Resource_8v7fk"]
+script = ExtResource("1_melj6")
+kind = 4
+power = 0.5
+
+[resource]
+script = ExtResource("2_mykus")
+id = &"swallow"
+display_name = "Big Bite"
+words = "One huge bite. It heals from it."
+effects = Array[ExtResource("1_melj6")]([SubResource("Resource_mav1p"), SubResource("Resource_8v7fk")])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_he8ib"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_bna60"]
+
+[sub_resource type="Resource" id="Resource_0m2wf"]
+script = ExtResource("1_he8ib")
+kind = 3
+power = 0.22
+status = &"haste"
+seconds = 3.5
+
+[resource]
+script = ExtResource("2_bna60")
+id = &"all_at_once"
+display_name = "All at Once"
+words = "He and the friends beside him hit faster for a while."
+aim = 4
+effects = Array[ExtResource("1_he8ib")]([SubResource("Resource_0m2wf")])

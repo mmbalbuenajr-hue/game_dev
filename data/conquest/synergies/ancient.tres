@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_n6pxs"]
+
+[resource]
+script = ExtResource("1_n6pxs")
+id = &"ancient"
+display_name = "Ancient"
+words = "Old things. Very few, and very strong."
+key = &"ancient"
+steps = PackedInt32Array(2, 3, 4)
+bonuses = Array[Dictionary]([{
+"health": 6,
+"steady": 25
+}, {
+"energy": 15,
+"health": 10,
+"steady": 40
+}, {
+"energy": 25,
+"health": 14,
+"steady": 50
+}])

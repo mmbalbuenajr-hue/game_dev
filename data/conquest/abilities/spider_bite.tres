@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_dafel"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ug4tt"]
+
+[sub_resource type="Resource" id="Resource_n0r6j"]
+script = ExtResource("1_dafel")
+power = 0.9
+
+[sub_resource type="Resource" id="Resource_0osh8"]
+script = ExtResource("1_dafel")
+kind = 3
+power = 0.45
+status = &"poison"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_ug4tt")
+id = &"spider_bite"
+display_name = "Spider Bite"
+words = "A bite with strong poison."
+effects = Array[ExtResource("1_dafel")]([SubResource("Resource_n0r6j"), SubResource("Resource_0osh8")])

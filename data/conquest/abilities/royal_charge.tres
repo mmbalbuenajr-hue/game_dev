@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_x3nm0"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_pfuoa"]
+
+[sub_resource type="Resource" id="Resource_clu0j"]
+script = ExtResource("1_x3nm0")
+power = 2.6
+
+[sub_resource type="Resource" id="Resource_kue2e"]
+script = ExtResource("1_x3nm0")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 1.3
+
+[resource]
+script = ExtResource("2_pfuoa")
+id = &"royal_charge"
+display_name = "Royal Charge"
+words = "A charge in full armor. Hits very hard and stuns."
+aim = 5
+effects = Array[ExtResource("1_x3nm0")]([SubResource("Resource_clu0j"), SubResource("Resource_kue2e")])
+reach = 9
+cooldown = 5.0

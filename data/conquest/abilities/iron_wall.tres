@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ja1hr"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_1kgmb"]
+
+[sub_resource type="Resource" id="Resource_nejbq"]
+script = ExtResource("1_ja1hr")
+kind = 3
+power = 0.0
+status = &"taunt"
+seconds = 3.5
+
+[sub_resource type="Resource" id="Resource_p6ol3"]
+script = ExtResource("1_ja1hr")
+kind = 2
+power = 0.26
+
+[resource]
+script = ExtResource("2_1kgmb")
+id = &"iron_wall"
+display_name = "Iron Wall"
+words = "All enemies near must fight him. A big shield covers him."
+aim = 2
+effects = Array[ExtResource("1_ja1hr")]([SubResource("Resource_nejbq")])
+self_effects = Array[ExtResource("1_ja1hr")]([SubResource("Resource_p6ol3")])
+radius = 2

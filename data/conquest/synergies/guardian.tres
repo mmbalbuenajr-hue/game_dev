@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_p3qmw"]
+
+[resource]
+script = ExtResource("1_p3qmw")
+id = &"guardian"
+display_name = "Strong Wall"
+words = "Guardians protect the whole army a little."
+kind = 1
+key = &"guardian"
+steps = PackedInt32Array(2, 4)
+bonuses = Array[Dictionary]([{
+"armor": 0.7
+}, {
+"armor": 1.4
+}])
+for_all = true

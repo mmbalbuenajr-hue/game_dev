@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/cheer.tres" id="1_hiuon"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_hlxq2"]
+
+[resource]
+script = ExtResource("2_hlxq2")
+id = &"village_champion"
+display_name = "Village Champion"
+words = "The strongest man of three villages."
+role = 10
+faction = &"wildfolk"
+rarity = 1
+lore = "He won the wrestling at the harvest feast nine years in a row. The tenth year nobody came."
+damage = 10.8
+damage_kind = &"blunt"
+attack_speed = 0.8
+crit_chance = 0.08
+health = 112.0
+armor = 2.8
+magic_resist = 1.4
+move_speed = 1.4
+ability = ExtResource("1_hiuon")
+energy_max = 55.0
+energy_start = 30.0

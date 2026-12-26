@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/lance_charge.tres" id="1_x7pka"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_u2nv7"]
+
+[resource]
+script = ExtResource("2_u2nv7")
+id = &"light_cavalry"
+display_name = "Light Cavalry"
+words = "A quick horse and a loud song."
+role = 4
+faction = &"wildfolk"
+rarity = 1
+lore = "They arrive before the news does, and leave before the bill."
+damage = 13.200000000000001
+attack_speed = 0.85
+crit_chance = 0.07
+strong_against = Array[int]([2])
+health = 123.0
+armor = 2.3
+magic_resist = 0.4
+move_speed = 2.6
+ability = ExtResource("1_x7pka")
+energy_start = 60.0
+energy_per_attack = 8.0

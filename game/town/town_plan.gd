@@ -78,7 +78,7 @@ const BUILDINGS: Dictionary = {
 		["kitchen", Vector2i(1, 1), 0], ["counter", Vector2i(7, 1), 0], ["keg", Vector2i(9, 3), 0], ["table", Vector2i(1, 5), 0], ["table", Vector2i(7, 6), 0],
 		["chair", Vector2i(2, 4), 0], ["chair", Vector2i(3, 4), 0], ["chair", Vector2i(2, 7), 2], ["chair", Vector2i(3, 7), 2], ["chair", Vector2i(8, 5), 0], ["chair", Vector2i(9, 5), 0],
 		["chair", Vector2i(8, 8), 2], ["chair", Vector2i(9, 8), 2], ["stool", Vector2i(5, 6), 0], ["stool", Vector2i(5, 8), 0], ["keg", Vector2i(10, 10), 0], ["barrel", Vector2i(9, 10), 0], ["stool", Vector2i(6, 4), 0],
-		["single_bed", Vector2i(13, 1), 0], ["chest", Vector2i(13, 5), 0], ["candle_stand", Vector2i(15, 1), 0], ["crate", Vector2i(15, 9), 0], ["grain_sacks", Vector2i(13, 10), 0],
+		["single_bed", Vector2i(13, 1), 0], ["chest", Vector2i(13, 5), 0], ["candle_stand", Vector2i(15, 1), 0], ["crate", Vector2i(15, 3), 0], ["grain_sacks", Vector2i(13, 10), 0],
 		["trade_sign", Vector2i(4, 11), 0], ["wall_torch", Vector2i(7, 11), 0]]},
 	&"trading": {"look": "daub_", "roof": [&"shingle", "east", true], "name": "Trading Post", "rect": Rect2i(133, 121, 14, 9), "doors": [Vector2i(4, 8), Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8), Vector2i(11, 8)],
 		"inner_x": 9, "inner_door": 6, "floor": PLANKS, "floor_right": PLANKS, "things": [
@@ -135,6 +135,8 @@ const YARD: Array = [
 	["lamp_post", Vector2i(131, 69), 0], ["lamp_post", Vector2i(116, 80), 0], ["lamp_post", Vector2i(131, 90), 0], ["lamp_post", Vector2i(157, 90), 0], ["lamp_post", Vector2i(127, 98), 0],
 	["lamp_post", Vector2i(132, 111), 0], ["lamp_post", Vector2i(115, 114), 0], ["lamp_post", Vector2i(127, 129), 0], ["lamp_post", Vector2i(150, 130), 0], ["lamp_post", Vector2i(158, 65), 0],
 ]
+## For Crown & Conquest (docs/conquest.md): a table in the tavern, one on the green by the market, and the carver's bed in the tavern's back room.
+const TABLES: Array = [["conquest_table", Vector2i(105, 106), 0], ["conquest_table", Vector2i(131, 133), 0], ["single_bed", Vector2i(118, 104), 0]]
 ## Trees left standing when the village was cleared, and planted since: [prop, foot in tiles, turned round]. (tools/town_layout.gd
 ## puts them in the map, and small rocks, weeds and shrubs by chance on what is free.)
 const TREES: Array = [
@@ -157,7 +159,7 @@ static func rect_of(building: StringName) -> Rect2i:
 
 ## Places of work under the open sky.
 const YARDS: Dictionary = {&"quarry": Rect2i(101, 53, 11, 12), &"fields": Rect2i(103, 127, 24, 13), &"kilnyard": Rect2i(156, 108, 14, 12), &"shore": Rect2i(172, 100, 9, 9),
-	&"stockyard": Rect2i(157, 131, 12, 9), &"market": Rect2i(133, 119, 18, 20), &"pens": Rect2i(112, 53, 56, 23)}
+	&"stockyard": Rect2i(157, 131, 12, 9), &"market": Rect2i(127, 119, 24, 20), &"pens": Rect2i(112, 53, 56, 23)}
 
 
 ## The building a tile is in (&"" outside).

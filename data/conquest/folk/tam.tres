@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_jna8b"]
+
+[resource]
+script = ExtResource("1_jna8b")
+npc_id = &"tam"
+skill = 0
+interest = 0.95
+temper = 3
+taste = {
+"cavalry": 1.6,
+"kingdom": 0.5
+}
+favourites = Array[StringName]([&"recruit_knight", &"light_cavalry"])
+bold = 0.9
+careful = 0.1
+risk = 0.6

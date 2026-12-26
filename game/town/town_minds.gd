@@ -573,6 +573,10 @@ func small_talk(m: Townsman, other: Townsman) -> Dictionary:
 			grow(p, q, -2.0)
 			for one: Settlement.Person in [p, q]:
 				remember(one, {"what": "tiff", "who": p.data.id, "with": q.data.id}), true)
+	if randf() < 0.12:
+		var word := town.club.gossip(p.data.id, q.data.id)
+		if word != "":
+			return _talk([[[0, word], [1, town.talk._fresh(["Really?", "I heard that, too.", "One day I will play against them all.", "It is only a game! ...Is it?"])]]], p, q, {})
 	if randf() < 0.55:
 		for tale: Dictionary in p.memory:
 			var t := tell(p, q, tale)

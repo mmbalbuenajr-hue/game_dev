@@ -2,7 +2,8 @@ class_name FigurineSynergy
 extends Resource
 ## A bonus for figurines that belong together (data/conquest/synergies/, designer-editable; worked out by ConquestSynergies).
 ## Kinds: a faction or a role with enough different figurines in the army, or a formation: how they stand when the fight begins.
-## Bonuses: health, damage, speed, move (percent), armor, magic, crit, steady, energy (points), shield, regen (percent of health; regen a second).
+## Bonuses: health, damage, speed, move (percent), armor, magic, crit, steady, energy (points), shield, regen (percent of health; regen a second),
+## surround, focus, craft, leech, rise (percent: ConquestUnit).
 
 enum Kind { FACTION, ROLE, FORMATION }
 

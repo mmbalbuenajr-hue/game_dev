@@ -6,12 +6,14 @@
 script = ExtResource("1_kn3f4")
 id = &"warrior"
 display_name = "Brothers in Arms"
-words = "Many warriors, more health."
+words = "Different warriors, more health."
 kind = 1
 key = &"warrior"
-steps = PackedInt32Array(3, 5)
+steps = PackedInt32Array(2, 4, 6)
 bonuses = Array[Dictionary]([{
-"health": 10
+"health": 6
 }, {
-"health": 20
+"health": 11
+}, {
+"health": 17
 }])

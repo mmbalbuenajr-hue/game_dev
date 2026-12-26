@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ytooe"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_rjfwl"]
+
+[sub_resource type="Resource" id="Resource_5ed2p"]
+script = ExtResource("1_ytooe")
+power = 0.9
+
+[sub_resource type="Resource" id="Resource_lnsku"]
+script = ExtResource("1_ytooe")
+kind = 3
+power = 0.4
+status = &"slow"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_4vb4x"]
+script = ExtResource("1_ytooe")
+kind = 3
+power = 3.0
+status = &"broken"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_rjfwl")
+id = &"kneel"
+display_name = "Kneel!"
+words = "All enemies near are slow and hit softer steel: their armor breaks."
+aim = 2
+effects = Array[ExtResource("1_ytooe")]([SubResource("Resource_5ed2p"), SubResource("Resource_lnsku"), SubResource("Resource_4vb4x")])
+radius = 2

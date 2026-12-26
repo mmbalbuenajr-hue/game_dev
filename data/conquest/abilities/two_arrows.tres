@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_bfuqp"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_a78gl"]
+
+[sub_resource type="Resource" id="Resource_j2qnp"]
+script = ExtResource("1_bfuqp")
+power = 1.9
+
+[resource]
+script = ExtResource("2_a78gl")
+id = &"two_arrows"
+display_name = "Two Arrows"
+words = "Two arrows at once."
+effects = Array[ExtResource("1_bfuqp")]([SubResource("Resource_j2qnp")])
+reach = 5

@@ -55,6 +55,11 @@ const FOLK := {
 	"jocelin": ["JOCELIN", "Merchant", &"trading", &"market", [&"market_stall"], false, [&"shop_counter", &"market_stall"], [], {}, 0.0, {}, [&"pewter_cup", &"book_red"], {&"barley": 4}, 260,
 		[true, "8c3a34", "9a4438", "5c4a58", "2c1c14", "4c3424"], "", "",
 		["WHAT D'YE LACK, GOOD SIR?", "ALL HATH A PRICE. MOST HATH TWO.", "THE CARAVAN COMES AT DAWN", "A BARGAIN, UPON MY SOUL"]],
+	"ansel": ["Ansel", "Figurine Carver", &"tavern", &"market", [&"conquest_table"], false, [&"conquest_table"], [
+			{"item": &"wooden_bowl", "count": 1.0, "needs": {&"sticks": 2}}],
+		{&"sticks": 6}, 0.2, {}, [&"ale", &"book_red"], {&"sticks": 12, &"barley_bread": 3}, 90,
+		[false, "", "4f6a72", "5a4634", "5a2c16", "8a4a26"], "", "",
+		["Every knight starts as a stick.", "The nose is the hard part.", "Wood does not lie. People do.", "This one looks like my uncle."]],
 	"tam": ["TAM", "Lamplighter", &"tam", &"tam", [&"fuel_bin"], false, [&"fuel_bin"], [
 			{"item": &"torch", "count": 1.0, "needs": {&"sticks": 2, &"plant_fiber": 1}}],
 		{&"sticks": 6, &"plant_fiber": 4}, 0.4, {}, [&"book_blue", &"ale"], {&"sticks": 12, &"plant_fiber": 6, &"torch": 2}, 16,
@@ -120,7 +125,7 @@ func _folk(id: String, order: int) -> void:
 	d.order = order
 	d.display_name = row[0]
 	d.trade = row[1]
-	d.outgoing = {"osric": 0.6, "perrin": 0.1, "godric": 0.95, "hob": 0.8, "rowan": 0.3, "aldous": 0.2, "bart": 0.7, "jocelin": 0.65, "tam": 0.4, "wat": 0.55}.get(id, 0.5)
+	d.outgoing = {"osric": 0.6, "perrin": 0.1, "godric": 0.95, "hob": 0.8, "rowan": 0.3, "aldous": 0.2, "bart": 0.7, "jocelin": 0.65, "tam": 0.4, "wat": 0.55, "ansel": 0.8}.get(id, 0.5)
 	d.home = row[2]
 	d.workplace = row[3]
 	d.works_at.assign(row[4])

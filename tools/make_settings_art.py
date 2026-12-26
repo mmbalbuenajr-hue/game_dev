@@ -217,6 +217,7 @@ ICONS = {
                ".C.....RRC.", ".C.....RRC.", ".CCCCCCCCCC"],
     "save": [".CCCCCCCCC.", "CBBBBBBBBBC", "CBCCCCCCCBC", "CBCDDDDDCBC", "CBCCCCCCCBC", "CBBBBBBBBBC", "CBBBBBBBBBC",
              "CLLLLLLLLLC", "CDDDDDDDDDC", ".CCCCCCCCC."],
+    "conquest": [".....C.....", "....CCC....", ".....C.....", "...CCCCC...", "....CDC....", "....CDC....", "....CDC....", "...CCDCC...", "..CCCDDCC..", ".CCCCCCCCC."],
     "coop": ["...CC......", "..CCCC.....", "..CCCC.DD..", "...CC.DDDD.", ".CCCCCDDDD.", "CCCCCC.DD..", "CCCCCCDDDD.",
              "CCCCCCDDDDD", "CCCCCCDDDDD", "CCCCCCDDDDD"],
     "display": ["CCCCCCCCCCC", "CBBBBBBBBBC", "CBBBBBLBBBC", "CBBLBBBBBBC", "CBBBBDBBBBC", "CBBBDDDBBBC", "CBDBDDDDBBC",

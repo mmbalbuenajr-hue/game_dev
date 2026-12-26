@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/moon_rage.tres" id="1_dd7c0"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_sxd0p"]
+
+[resource]
+script = ExtResource("2_sxd0p")
+id = &"moonfang"
+display_name = "Moonfang"
+words = "By day he is a baker. This is not the day."
+role = 11
+faction = &"wildfolk"
+rarity = 4
+most_in_army = 1
+lore = "His bread is the best in the valley. Once a month the shop stays closed, and everybody knows why, and nobody says it."
+damage = 20.200000000000003
+attack_speed = 1.05
+crit_chance = 0.08
+health = 202.0
+armor = 1.7
+magic_resist = 1.6
+status_resist = 0.2
+move_speed = 2.5
+ability = ExtResource("1_dd7c0")
+energy_max = 55.0
+energy_start = 25.0

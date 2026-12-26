@@ -11,7 +11,7 @@ kind = 2
 key = &"shield_wall"
 steps = PackedInt32Array(3, 5)
 bonuses = Array[Dictionary]([{
-"armor": 1.5
+"armor": 1.0
 }, {
-"armor": 2.5
+"armor": 1.6
 }])

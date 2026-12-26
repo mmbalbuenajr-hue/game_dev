@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/swallow.tres" id="1_g4qve"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_sbmea"]
+
+[resource]
+script = ExtResource("2_sbmea")
+id = &"abyssal_behemoth"
+display_name = "Abyssal Behemoth"
+words = "Something very old was very hungry."
+role = 11
+faction = &"ancient"
+second_faction = &"forsaken"
+rarity = 5
+most_in_army = 1
+lore = "The fishermen lost a net, then a boat, then the island. After that they stopped fishing there."
+damage = 26.0
+damage_kind = &"blunt"
+attack_speed = 0.7
+crit_chance = 0.08
+health = 285.0
+armor = 2.0
+magic_resist = 2.0
+status_resist = 0.3
+move_speed = 1.4
+ability = ExtResource("1_g4qve")
+energy_start = 20.0
+energy_per_attack = 12.0

@@ -75,6 +75,7 @@ func _host() -> void:
 	p.face_mouse_on_guard = false
 	var clock := root.get_node("GameClock")
 	clock.day = 4
+	ConquestClub.of(self).stock.push_front({"id": &"militia", "n": 2})
 	var farm := get_first_node_in_group(&"farm_land") as FarmLand
 	var fire := get_first_node_in_group(&"campfire") as Campfire
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
@@ -171,6 +172,33 @@ func _host() -> void:
 	var landed := boat.global_position
 	await create_timer(1.0).timeout
 	_check(boat.global_position.distance_to(landed) < 2.0 and landed.distance_to(moored) > 20.0, "and it stays where she left it")
+	# Crown & Conquest: she challenges him
+	var duels := ConquestDuels.of(self)
+	var club := ConquestClub.of(self)
+	var board := ConquestScreen.of(self)
+	_check(await _until(func() -> bool: return duels.asked_by != 0, 30.0), "she asks him for a game")
+	duels.reply(true)
+	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 5.0), "the board is there")
+	board.ready_up()
+	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready")
+	board.skip()
+	print("  digest %d" % board.game.result.digest)
+	_check(await _until(func() -> bool: return int(club.records.book("me")["n"]) == 1, 10.0), "the match stands in the book")
+	board.close()
+	var town := club.town
+	var g := ConquestTableGame.new()
+	g.tables = club.tables
+	g.key = club.tables.all_tables()[0]
+	g.who = [&"godric", &"tam"]
+	club.tables.games.append(g)
+	g.think()
+	_check(g.set_up(), "two of the townsfolk play")
+	club.tables.tell(g)
+	print("  table %s" % [g.dice])
+	_check(await _until(func() -> bool: return int(club.records.book("bart")["n"]) == 1, 40.0), "she plays with Bart, and it is written down here")
+	_check(await _until(func() -> bool: return club.stock.any(func(x: Dictionary) -> bool: return int(x["n"]) == 1 and x["id"] == &"militia"), 30.0), "what she bought is gone from the carver's shelf")
+	_check(int(town.folk[&"ansel"].gold) > 0, "and he has her coin")
+	g.leave()
 	_check(await _until(func() -> bool: return _coop().others().is_empty(), 60.0), "she leaves")
 	_check(_coop()._guests.size() == 1, "her knight is kept with his world")
 	var kept: Dictionary = _coop()._guests.values()[0]
@@ -338,7 +366,7 @@ func _guest() -> void:
 	p.inventory.remove(37, 999)
 	p.inventory.add(Settlement.item(&"coin"), 200)
 	var purse := shop.gold
-	_check(town.men().size() == 11 and town.sell_to(p, shop, &"great_tome", 1) == 1 and shop.gold == purse + Settlement.price(&"great_tome"), "she buys a tome from the merchant")
+	_check(town.men().size() == 12 and town.sell_to(p, shop, &"great_tome", 1) == 1 and shop.gold == purse + Settlement.price(&"great_tome"), "she buys a tome from the merchant")
 	var rel := town.relations
 	rel.gift(&"hob", &"iron_ore")
 	rel.happen(&"hob", &"protect")
@@ -384,6 +412,39 @@ func _guest() -> void:
 	p.boat = null
 	p.global_position = p.respawn_point
 	await create_timer(1.5).timeout
+	# Crown & Conquest: with the host, with Bart, and at the carver's
+	var duels := ConquestDuels.of(self)
+	var club := ConquestClub.of(self)
+	var board := ConquestScreen.of(self)
+	duels.challenge(1)
+	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 20.0), "the host says yes")
+	duels._send("ready", [[["hollow_king", 3, 0]], 1])
+	await create_timer(1.0).timeout
+	_check(board.step == ConquestScreen.Step.SETUP and board._note != "", "an army that isn't hers is sent back: %s" % board._note)
+	board.ready_up()
+	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready")
+	board.skip()
+	print("  digest %d" % board.game.result.digest)
+	_check(await _until(func() -> bool: return club.records.of.values().filter(func(b: Dictionary) -> bool: return int(b["n"]) == 1).size() >= 2, 10.0), "her book has the match, too")
+	board.close()
+	_check(await _until(func() -> bool: return not club.tables.games.is_empty(), 20.0) and club.tables.games[0].copy and club.tables.games[0].game != null, "she sees the townsfolk play")
+	print("  table %s" % [club.tables.games[0].dice])
+	var bart := town.man(&"bart")
+	p.global_position = bart.knight.global_position + Vector2(12, 12)
+	await create_timer(0.5).timeout
+	board.play_with(bart)
+	board.ready_up()
+	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "the host has set up Bart's army for her")
+	board.skip()
+	await create_timer(1.0).timeout
+	board.close()
+	p.inventory.take(Settlement.item(&"coin"), 9999)
+	p.inventory.add(Settlement.item(&"coin"), 100)
+	var militia := p.figurines.count(&"militia")
+	club.deal(&"buy", &"ansel", {}, {&"militia": 1}, 0, p)
+	_check(await _until(func() -> bool: return p.figurines.count(&"militia") == militia + 1, 10.0) and p.inventory.count_of(Settlement.item(&"coin")) < 100, "she buys a figurine from the carver")
+	await create_timer(1.5).timeout
+	p.global_position = p.respawn_point
 	p.inventory.add(load("res://data/items/stones.tres") as ItemData, 37)
 	var stones := p.inventory.count_of(load("res://data/items/stones.tres") as ItemData)
 	await _coop().leave()

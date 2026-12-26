@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ebyy2"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_s2pwe"]
+
+[resource]
+script = ExtResource("2_s2pwe")
+id = &"wake_the_dead"
+display_name = "Wake the Dead"
+words = "Three skeletons come to help."
+aim = 9
+cooldown = 7.0
+summons = &"called_bones"
+count = 3

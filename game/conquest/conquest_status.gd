@@ -5,10 +5,11 @@ extends RefCounted
 ## stun, freeze: he can do nothing; afterwards he is `steady` for a while, so nobody is held for ever. root: he can't walk.
 ## taunt: he must fight whoever dared him. slow: walks and strikes slower (strength %). poison, bleed, burn: hurt every second
 ## (strength in hundredths): poison adds up and halves healing, bleeding ignores armor, burning is magic. Fire thaws, frost puts
-## out. haste, might, guard: faster blows (%), harder blows (%), more armor (points x 100).
+## out. broken: armor worth less (points x 100). thirst: his blows heal him (%).
+## haste, might, guard: faster blows (%), harder blows (%), more armor (points x 100).
 
-const BAD: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"slow", &"poison", &"bleed", &"burn"]
-const GOOD: Array[StringName] = [&"haste", &"might", &"guard"]
+const BAD: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"slow", &"poison", &"bleed", &"burn", &"broken"]
+const GOOD: Array[StringName] = [&"haste", &"might", &"guard", &"thirst"]
 const HOLDS: Array[StringName] = [&"stun", &"freeze"]
 const WOUNDS: Array[StringName] = [&"poison", &"bleed", &"burn"]
 const POISON_ADDS := 3 ## doses that add up
@@ -20,6 +21,9 @@ static func give(f: ConquestFight, u: ConquestUnit, state: StringName, seconds: 
 		seconds *= 1.0 - u.status_resist / 1000.0
 		if state in HOLDS and u.has(&"steady"):
 			return false
+		if by: # some know poison, roots and ice better than others
+			seconds *= 1.0 + by.craft / 200.0
+			power *= 1.0 + (by.craft / 100.0 if state in WOUNDS else 0.0)
 	var ticks := f.ticks(seconds)
 	var strength := roundi(power * 100.0)
 	if state in WOUNDS:

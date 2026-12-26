@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="1_lw521"]
+
+[resource]
+script = ExtResource("1_lw521")
+id = &"called_shade"
+display_name = "Shade"
+words = "A piece of the night."
+role = 3
+faction = &"ancient"
+rarity = 1
+called_only = true
+damage = 11.600000000000001
+damage_kind = &"dark"
+attack_speed = 1.15
+crit_chance = 0.2
+strong_against = Array[int]([2])
+health = 79.0
+armor = 0.3
+magic_resist = 0.4
+weak_to = Array[StringName]([&"holy"])
+move_speed = 2.2

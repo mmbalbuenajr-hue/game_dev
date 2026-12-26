@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/two_arrows.tres" id="1_3yfgf"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_j3jh7"]
+
+[resource]
+script = ExtResource("2_j3jh7")
+id = &"foot_archer"
+display_name = "Foot Archer"
+words = "A plain bow and a good eye."
+role = 2
+lore = "He learned to shoot by stealing apples. The farmer still does not know."
+damage = 7.300000000000001
+damage_kind = &"pierce"
+attack_speed = 0.8
+attack_range = 4
+crit_chance = 0.08
+health = 45.0
+move_speed = 1.4
+ability = ExtResource("1_3yfgf")
+energy_max = 55.0
+energy_start = 10.0
+energy_per_attack = 12.0

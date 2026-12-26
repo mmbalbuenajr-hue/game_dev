@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_hf2kf"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_lvpda"]
+
+[sub_resource type="Resource" id="Resource_3eslv"]
+script = ExtResource("1_hf2kf")
+kind = 2
+power = 0.22
+
+[sub_resource type="Resource" id="Resource_5hq2e"]
+script = ExtResource("1_hf2kf")
+kind = 3
+power = 0.2
+status = &"might"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_lvpda")
+id = &"knights_oath"
+display_name = "Young Oath"
+words = "He covers himself with his shield and hits harder."
+aim = 7
+effects = Array[ExtResource("1_hf2kf")]([SubResource("Resource_3eslv"), SubResource("Resource_5hq2e")])

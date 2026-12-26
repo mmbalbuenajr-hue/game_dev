@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_whvmj"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_s7odp"]
+
+[sub_resource type="Resource" id="Resource_i7mni"]
+script = ExtResource("1_whvmj")
+power = 2.0
+
+[sub_resource type="Resource" id="Resource_8k0m0"]
+script = ExtResource("1_whvmj")
+kind = 3
+power = 0.0
+status = &"taunt"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_s7odp")
+id = &"duel"
+display_name = "Duel"
+words = "A fine hit. The enemy must fight him and nobody else."
+effects = Array[ExtResource("1_whvmj")]([SubResource("Resource_i7mni"), SubResource("Resource_8k0m0")])

@@ -11,6 +11,6 @@ kind = 2
 key = &"wedge"
 steps = PackedInt32Array(3)
 bonuses = Array[Dictionary]([{
-"damage": 15,
-"move": 15
+"damage": 12,
+"move": 12
 }])

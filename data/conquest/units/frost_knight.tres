@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/frost_blow.tres" id="1_wi65v"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_gpnpp"]
+
+[resource]
+script = ExtResource("2_gpnpp")
+id = &"frost_knight"
+display_name = "Frost Knight"
+words = "His breath is white, even in summer."
+faction = &"elemental"
+rarity = 3
+lore = "He fell through the ice in full armor. In spring he walked out on the other side."
+damage = 14.9
+damage_kind = &"frost"
+crit_chance = 0.07
+health = 166.0
+armor = 3.4
+magic_resist = 1.2000000000000002
+weak_to = Array[StringName]([&"fire"])
+status_resist = 0.1
+ability = ExtResource("1_wi65v")
+energy_max = 55.0
+energy_start = 25.0
+energy_per_attack = 12.0

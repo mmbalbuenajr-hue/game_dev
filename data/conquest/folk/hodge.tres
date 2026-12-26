@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_o48nq"]
+
+[resource]
+script = ExtResource("1_o48nq")
+npc_id = &"hodge"
+skill = 0
+interest = 0.0

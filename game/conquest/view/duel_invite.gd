@@ -1,0 +1,62 @@
+class_name DuelInvite
+extends Control
+## "Anna wants to play Crown & Conquest": a small plate at the top of the screen, for whoever is asked (Enter or a click: yes) and,
+## while he waits for the answer, for whoever asks (ConquestDuels). In the HUD, made by Main.
+
+const BOX := Vector2(250, 42)
+
+
+func _ready() -> void:
+	name = "DuelInvite"
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	size = BOX
+	z_index = 40
+	visible = false
+
+
+func _process(_delta: float) -> void:
+	var d := ConquestDuels.of(get_tree())
+	visible = d != null and (d.asked_by != 0 or d.asking != 0)
+	if visible:
+		position = Vector2((get_viewport_rect().size.x - BOX.x) / 2.0, 6).floor()
+		queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	var d := ConquestDuels.of(get_tree())
+	if visible and d.asked_by and event.is_action_pressed(&"ui_accept") and get_viewport().gui_get_focus_owner() == null:
+		d.reply(true)
+		get_viewport().set_input_as_handled()
+
+
+func _button(i: int) -> Rect2:
+	return Rect2(27 + i * 100, 23, 96, 13) if ConquestDuels.of(get_tree()).asked_by else Rect2(77, 23, 96, 13)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		var d := ConquestDuels.of(get_tree())
+		if d.asked_by:
+			if _button(0).has_point(mb.position):
+				d.reply(true)
+			elif _button(1).has_point(mb.position):
+				d.reply(false)
+		elif _button(0).has_point(mb.position):
+			d.cancel()
+	accept_event()
+
+
+func _draw() -> void:
+	var d := ConquestDuels.of(get_tree())
+	UiFrame.gilded(self, Rect2(Vector2.ZERO, BOX))
+	draw_rect(Rect2(Vector2.ZERO, BOX).grow(-6), Color("0d0c0e"))
+	var words := "%s wants to play Crown & Conquest!" % d.name_of(d.asked_by) if d.asked_by else "You asked %s for a game..." % d.name_of(d.asking)
+	FigurineArt.write_mid(self, words, Vector2(BOX.x / 2.0, 18), 14, Color("fbeccb"))
+	for i in 2 if d.asked_by else 1:
+		var r := _button(i)
+		var on := r.has_point(get_local_mouse_position())
+		draw_rect(r, Color(0.45, 0.29, 0.14) if i == 0 and d.asked_by else Color("1a1b1f"))
+		draw_rect(r, MenuPage.GOLD if on or i == 0 else MenuPage.LINE, false, 1.0)
+		UiFrame.text_centered(self, (["PLAY (ENTER)", "NOT NOW"] if d.asked_by else ["NEVER MIND"])[i], r.get_center() + Vector2(0, 3), UiFrame.CREAM_LIT)

@@ -195,6 +195,7 @@ var remote_peer: int = 0
 var remote_boat: bool = false
 var talking: bool = false ## with one of the townsfolk (Conversation)
 var view_shift := Vector2.ZERO ## px the camera looks past him (Conversation)
+var figurines := FigurineBox.fresh() ## his figurines and armies for Crown & Conquest, his for good (docs/conquest.md)
 var wading: Wading ## him in the water: how deep, how fast, what is seen of him
 var mount: Mount ## the horse under him
 var _saddle := Vector2.ZERO ## how far his figure is moved onto it
@@ -2462,7 +2463,7 @@ func save_state() -> Dictionary:
 	var charges: Array[int] = []
 	for i in potions.size():
 		charges.append(potion_charges(i))
-	return {"position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
+	return {"figurines": figurines.save_state(), "position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
 		"soaked": [wading.soaking.amount, wading.soaking.line] if wading else [0.0, 0.0], "meal": [meal.resource_path if meal else "", meal_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
 
 
@@ -2471,6 +2472,7 @@ func load_state(state: Dictionary) -> void:
 		mount._ground(self)
 		mount.set_down()
 	set_combat_stance(false, false)
+	figurines.load_state(state.get("figurines", {}))
 	inventory.load_state(state.get("inventory", {}))
 	equipment.load_state(state.get("equipment", {}))
 	var ate: Array = state.get("meal", ["", 0.0])

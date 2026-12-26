@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/kneel.tres" id="1_dggyh"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_awmah"]
+
+[resource]
+script = ExtResource("2_awmah")
+id = &"hollow_king"
+display_name = "Hollow King"
+words = "There is nobody in the armor."
+role = 10
+faction = &"ancient"
+second_faction = &"undead"
+rarity = 5
+most_in_army = 1
+lore = "He wished to rule for ever. He got the ruling. Nobody had told him to wish for the rest."
+damage = 30.400000000000002
+damage_kind = &"dark"
+attack_speed = 0.8
+crit_chance = 0.08
+health = 315.0
+armor = 4.0
+magic_resist = 3.0
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.3
+move_speed = 1.4
+ability = ExtResource("1_dggyh")
+energy_start = 35.0

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/howl.tres" id="1_mpkll"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_sgwoe"]
+
+[resource]
+script = ExtResource("2_sgwoe")
+id = &"dire_wolf"
+display_name = "Dire Wolf"
+words = "When it sings, the others run."
+role = 11
+faction = &"wildfolk"
+rarity = 2
+lore = "Old hunters say the first wolf was this big, and that the others are only its shadows."
+damage = 15.600000000000001
+crit_chance = 0.08
+health = 156.0
+armor = 1.1
+magic_resist = 0.8
+status_resist = 0.05
+move_speed = 2.4
+ability = ExtResource("1_mpkll")
+energy_max = 55.0
+energy_start = 30.0

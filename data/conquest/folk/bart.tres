@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_40lri"]
+
+[resource]
+script = ExtResource("1_40lri")
+npc_id = &"bart"
+interest = 0.6
+taste = {
+"goblinkin": 1.6
+}
+favourites = Array[StringName]([&"goblin_grunt", &"goblin_archer"])
+bold = 0.8
+careful = 0.2
+risk = 0.3

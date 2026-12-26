@@ -1371,6 +1371,69 @@
   ]
  },
  "news": {
+  "match_own": [
+   [
+    [
+     0,
+     "I beat {w} at Crown & Conquest!"
+    ],
+    [
+     1,
+     "Again? Poor {w}."
+    ],
+    [
+     0,
+     "He says the table is crooked.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "Ask me who won. Go on, ask me!"
+    ],
+    [
+     1,
+     "Who won?"
+    ],
+    [
+     0,
+     "I did! Against {w}!",
+     "laugh"
+    ]
+   ]
+  ],
+  "match_of": [
+   [
+    [
+     0,
+     "{S} and {w} played Crown & Conquest. {S} won."
+    ],
+    [
+     1,
+     "Did {w} cry?"
+    ],
+    [
+     0,
+     "No. But he looked at the wall for a long time.",
+     "laugh"
+    ]
+   ],
+   [
+    [
+     0,
+     "Did you see the game? {S} beat {w}."
+    ],
+    [
+     1,
+     "I like the little horses best."
+    ],
+    [
+     0,
+     "Everybody likes the little horses."
+    ]
+   ]
+  ],
   "sale_own": [
    [
     [
@@ -2226,7 +2289,11 @@
   "drink": "Let me buy you a drink.",
   "give": "I have a gift for you.",
   "back": "I changed my mind.",
-  "bye": "Goodbye."
+  "bye": "Goodbye.",
+  "play": "Let's play Crown & Conquest.",
+  "swap": "Let's trade figurines.",
+  "figures": "Show me your figurines.",
+  "sell_figures": "I want to sell some figurines."
  },
  "numbers": [
   "none",
@@ -2811,6 +2878,33 @@
     "leather"
    ]
   },
+  "ansel": {
+   "bonds": {
+    "bart": 70,
+    "aldous": 64,
+    "tam": 66,
+    "jocelin": 42
+   },
+   "dreams": [
+    [
+     "a set of German knives",
+     140
+    ],
+    [
+     "a piece of real ebony",
+     260
+    ],
+    [
+     "a small shop with a big window",
+     480
+    ]
+   ],
+   "asks": [
+    "heartwood",
+    "sticks",
+    "living_bark"
+   ]
+  },
   "hodge": {
    "bonds": {
     "osric": 34,
@@ -2838,5 +2932,252 @@
     "wolf_pelt"
    ]
   }
+ },
+ "conquest": {
+  "yes": [
+   "Yes! I have a new plan.",
+   "Sure. Sit down, sit down!",
+   "Oh, I hoped you would ask!",
+   "Fine. But do not cry when you lose.",
+   "Let me get my box."
+  ],
+  "yes_break": [
+   "For you, my work can wait a little.",
+   "A short break? Yes!"
+  ],
+  "yes_again": [
+   "Again? You never get tired, do you?",
+   "Another game? Good!",
+   "This time I will win."
+  ],
+  "yes_rival": [
+   "You! I waited all day for this.",
+   "Today I will beat you. I feel it."
+  ],
+  "busy": [
+   "Maybe later. I have to work now.",
+   "Not now. The work does not do itself.",
+   "Ask me this evening!"
+  ],
+  "night": [
+   "Now? It is the middle of the night!",
+   "I want to sleep. Ask me tomorrow."
+  ],
+  "at_table": [
+   "I am playing already. Maybe later?",
+   "Wait, wait. I am in the middle of a game!"
+  ],
+  "never": [
+   "Little wooden soldiers? No, thank you.",
+   "I do not play. I have real work.",
+   "That game? I never understood it."
+  ],
+  "cold": [
+   "With you? No.",
+   "I only play with friends."
+  ],
+  "won": [
+   "Ha! I win! Well played.",
+   "That was fun! For me.",
+   "Good game. You will get better."
+  ],
+  "won_close": [
+   "Oh, that was close!",
+   "One more hit and you had me!"
+  ],
+  "lost": [
+   "Well played.",
+   "You win this time.",
+   "I need a better army."
+  ],
+  "lost_close": [
+   "So close! Next time!",
+   "That was closer than I thought."
+  ],
+  "lost_better": [
+   "You have got better!",
+   "You practise at night, right?"
+  ],
+  "lost_proud": [
+   "Hm. The sun was in my eyes.",
+   "You had luck. Only luck.",
+   "I do not want to talk about it."
+  ],
+  "lost_rival": [
+   "Tomorrow. Same time. I will be ready.",
+   "I will find out how you did that!"
+  ],
+  "lost_respect": [
+   "You are good. Very good. I like that.",
+   "Finally somebody who can play!"
+  ],
+  "draw": [
+   "Nobody left? Then nobody wins!",
+   "A draw! That does not happen often."
+  ],
+  "swap": [
+   "Let me see. What do you have?",
+   "Trade? Always!",
+   "Show me your box, and I show you mine."
+  ],
+  "swap_no": [
+   "My figurines stay with me.",
+   "I do not want to trade today."
+  ],
+  "deal": [
+   "Done! A good trade.",
+   "Yes! Take it, before I change my mind."
+  ],
+  "deal_low": [
+   "No, no. Mine is worth more.",
+   "You want to rob me? A little more, please.",
+   "Hm. Not enough."
+  ],
+  "deal_loved": [
+   "That one? Never! It is my best friend.",
+   "No. I love that one."
+  ],
+  "deal_army": [
+   "Then I can not make an army any more!",
+   "I need some for myself, you know."
+  ],
+  "deal_poor": [
+   "I do not have that much gold."
+  ],
+  "deal_empty": [
+   "And what do we trade?"
+  ],
+  "shop": [
+   "Every one cut by hand! Look at the little noses.",
+   "Take your time. They do not run away. I think.",
+   "New ones come every few days."
+  ],
+  "shop_sell": [
+   "Let me look. Oh, this one had a hard life.",
+   "I pay fair. Not much, but fair."
+  ],
+  "new_here": [
+   "Good day! I am Ansel. I cut little soldiers out of wood. I will stay here for a while."
+  ],
+  "t_ask": [
+   "{1}, a game?",
+   "Crown & Conquest, {1}?",
+   "I brought my box. You have time?"
+  ],
+  "t_yes": [
+   "Why not!",
+   "Sit down. I will beat you.",
+   "Yes! But a quick one."
+  ],
+  "t_setup": [
+   "Let me try something new.",
+   "I have waited to use this knight.",
+   "Your archers will not help you today.",
+   "That is a strange army.",
+   "Let us see what you have.",
+   "Wait... no. Here. Yes.",
+   "Do not look yet!"
+  ],
+  "t_setup_rival": [
+   "You will not win this time.",
+   "I have practised!",
+   "You got better since yesterday. Me too."
+  ],
+  "t_start": [
+   "Go, go, go!",
+   "Now it starts!",
+   "Forward!"
+  ],
+  "t_any": [
+   "Hold the line!",
+   "Come on!",
+   "What are you doing? Go left!",
+   "That was a clever plan.",
+   "I can not look.",
+   "Stay together!"
+  ],
+  "t_lost_guardian": [
+   "There goes my guardian.",
+   "My wall is down!"
+  ],
+  "t_lost_archer": [
+   "My archers! No!",
+   "I should watch my archers more."
+  ],
+  "t_lost_king": [
+   "My leader! Oh no."
+  ],
+  "t_lost_any": [
+   "That was a good one.",
+   "Auch!",
+   "He was my favourite!"
+  ],
+  "t_lost_dear": [
+   "Do you know what that one cost?!",
+   "Not that one!"
+  ],
+  "t_assassin": [
+   "Not that knife man again!",
+   "Behind you! Behind you!"
+  ],
+  "t_charge": [
+   "My rider is through!",
+   "Here comes the horse!"
+  ],
+  "t_kill": [
+   "Got one!",
+   "Ha! Did you see that?",
+   "One less!"
+  ],
+  "t_winning": [
+   "This looks good!",
+   "You can give up now, you know."
+  ],
+  "t_losing": [
+   "This does not look good.",
+   "It is not over yet!"
+  ],
+  "t_won": [
+   "I win!",
+   "That is one more for me.",
+   "Well played. Same time tomorrow?",
+   "Victory!"
+  ],
+  "t_lost": [
+   "I need a better plan.",
+   "You win this time.",
+   "I will get you next time.",
+   "Well played."
+  ],
+  "t_lost_proud": [
+   "The table is crooked.",
+   "That does not count."
+  ],
+  "t_draw": [
+   "Both dead? Really?",
+   "Nobody wins. Again?"
+  ],
+  "t_stop": [
+   "I have to go. We finish it another day."
+  ],
+  "gossip_won": [
+   "I beat {1} at Crown & Conquest!",
+   "Ask {1} who won yesterday. Go on, ask!"
+  ],
+  "gossip_lost": [
+   "{1} beat me at Crown & Conquest. I do not want to talk about it.",
+   "{1} is better at that game than I thought."
+  ],
+  "gossip_rival": [
+   "{1} and I play all the time. It is {w} to {l} now."
+  ],
+  "gossip_best": [
+   "Nobody here plays better than {1}.",
+   "Do not play against {1}. You will lose."
+  ],
+  "gossip_box": [
+   "{1} has a {goods}! A real one!",
+   "Did you see the {goods} of {1}? Beautiful."
+  ]
  }
 }

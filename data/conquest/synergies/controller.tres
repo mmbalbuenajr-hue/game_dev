@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_17oqa"]
+
+[resource]
+script = ExtResource("1_17oqa")
+id = &"controller"
+display_name = "Hard to Move"
+words = "What holds the enemy holds it longer."
+kind = 1
+key = &"controller"
+steps = PackedInt32Array(2, 4)
+bonuses = Array[Dictionary]([{
+"craft": 20
+}, {
+"craft": 40,
+"energy": 10
+}])

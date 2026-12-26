@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/sweep.tres" id="1_tykyl"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_4laq0"]
+
+[resource]
+script = ExtResource("2_4laq0")
+id = &"swordsman"
+display_name = "Swordsman"
+words = "A sword, no shield, no fear."
+lore = "He says a shield is only a slow way to lose. His mother says he should buy a shield."
+damage = 11.3
+crit_chance = 0.07
+health = 91.0
+armor = 1.5
+ability = ExtResource("1_tykyl")
+energy_max = 50.0
+energy_start = 10.0
+energy_per_attack = 12.0

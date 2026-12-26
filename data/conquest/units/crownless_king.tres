@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/last_order.tres" id="1_gglkj"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_ongo6"]
+
+[resource]
+script = ExtResource("2_ongo6")
+id = &"crownless_king"
+display_name = "Crownless King"
+words = "He gave away the crown and kept the sword."
+role = 10
+faction = &"forsaken"
+second_faction = &"kingdom"
+rarity = 4
+most_in_army = 1
+lore = "His brother has the throne, the castle and the crown. He has the people who still come when he calls."
+damage = 27.5
+attack_speed = 0.8
+crit_chance = 0.08
+health = 272.0
+armor = 3.7
+magic_resist = 2.6
+status_resist = 0.2
+move_speed = 1.4
+ability = ExtResource("1_gglkj")
+energy_start = 35.0

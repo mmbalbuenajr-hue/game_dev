@@ -3,7 +3,8 @@
 Each is put together from small letter pictures (head, body) and drawn weapons, and moved by a table of poses.
 
 Out, in assets/art/conquest/: <id>.png, 16 frames of 60x40 in a row (idle 2, walk 4, attack 4, work 2, hurt 1, fall 3), looking
-right, feet on row 35; <id>_carved.png, the figurine as it stands in its box: carved wood on a turned foot, light then dark;
+right, feet on row 35; <id>_carved.png, the figurine as it stands in its box, on a turned foot, light then dark: of wood, bone, iron, silver,
+gold or old green glass by its rarity; <id>_mini.png, idle and striking, as it stands on the table in the town;
 tiles.png (hexagons), rim.png, cloth.png, fx.png, states.png. Run: python3 tools/make_conquest_art.py [--sheet /tmp/x.png]"""
 import math
 import sys
@@ -31,6 +32,12 @@ P = {  # letter -> colour; three of a kind: dark, middle, light
     "u": (104, 92, 62), "U": (156, 142, 92), "T": (200, 186, 126),
     "#": INK, "!": (240, 70, 48), "*": (150, 240, 120),
 }
+
+
+def dye(rows, how):
+    """Other cloth for the same picture: "R>B r>b" turns red into blue."""
+    m = {ord(x[0]): x[2] for x in how.split()} if how else {}
+    return [row.translate(m) for row in rows]
 
 
 class Pen:
@@ -115,6 +122,62 @@ def weapon(kind, hx, hy, a, f):
         if kind == "king_sword":
             bar(3, n - 1, "S", -1)
             d.dot(*at(-2.5), "R")
+    elif kind == "longsword":
+        bar(-3, 0, "N")
+        bar(3, 16, "S")
+        bar(3, 14, "s", 1)
+        d.line(*at(1.6, -2.4), *at(1.6, 3.4), "Y")
+    elif kind == "spear":
+        bar(-7, 9, "M")
+        bar(10, 13, "S")
+        d.line(*at(10, -1), *at(10, 1.6), "s")
+    elif kind == "fork":
+        bar(-7, 8, "M")
+        d.line(*at(8.5, -2), *at(8.5, 2.6), "s")
+        for o in (-2, 0.3, 2.6):
+            bar(9, 12, "S", o)
+    elif kind in ("axe", "great_axe", "halberd"):
+        n = {"axe": 8, "great_axe": 11, "halberd": 13}[kind]
+        bar(-3 if kind == "axe" else -7, n + 1, "N")
+        wide = {"axe": 4, "great_axe": 5, "halberd": 4}[kind]
+        for o in range(1, wide + 1):
+            bar(n - 1.5 - o * 0.55, n + o * 0.45, "S" if o >= wide - 1 else "s", o)
+        if kind == "great_axe":
+            for o in range(1, wide):
+                bar(n - 1.5 - o * 0.5, n + o * 0.4, "s", -o)
+        if kind == "halberd":
+            bar(n + 1, n + 5, "S")
+            bar(n - 2, n - 1, "s", -2)
+    elif kind == "sling":
+        k = 7 if f.get("hit") else 5
+        bar(0, k, "M")
+        x, y = at(k + 1.5)
+        d.blob(x, y, 1.9, 1.9, "asS")
+    elif kind == "crossbow":
+        bar(-3, 7, "N")
+        bar(-3, 6, "M", 1)
+        d.line(*at(6, -5), *at(8, 0), "s")
+        d.line(*at(8, 0), *at(6, 5), "s")
+        if not f.get("hit"):
+            d.line(*at(6, -5), *at(2, 0), "V")
+            d.line(*at(2, 0), *at(6, 5), "V")
+            bar(2, 10, "S")
+        else:
+            d.line(*at(6, -5), *at(6, 5), "V")
+    elif kind == "net":
+        x, y = at(6)
+        for i in range(-4, 5):
+            for j in range(-4, 5):
+                if i * i + j * j <= 18 and (i + j) % 2 == 0:
+                    d.dot(x + i, y + j, "W" if i * i + j * j < 10 else "M")
+        bar(0, 3, "M")
+    elif kind == "rock":
+        x, y = at(6)
+        d.blob(x, y, 4.6, 4.2, "asw")
+    elif kind == "bell":
+        bar(-6, 6, "n")
+        x, y = hx + c * 7, hy + s * 7
+        d.grid([".YY.", "YZZY", "YZZY", "YYYY", ".nn."], x - 1, y + 1)
     elif kind == "knife":
         bar(-1, 1, "n")
         bar(1.5, 7, "S")
@@ -195,12 +258,23 @@ def weapon(kind, hx, hy, a, f):
     return d
 
 
-def shield(kind, x, y):
+def shield(kind, x, y, how=""):
     d = Pen()
     if kind == "tower":
         d.grid(["..SSSSS..", ".SBBBBBS.", "SBBBZBBBs", "SBBZZZBBs", "SBBBZBBBs", "SBBBZBBBs", "SBBBZBBBs", "SbBBZBBbs", "SbBBBBBbs", ".sbbbbbs.", "..sssss.."], x - 4, y - 5)
     elif kind == "round":
         d.grid([".NNN.", "NRRRN", "NRSRN", "NRRRn", ".nnn."], x - 2, y - 2)
+    elif kind == "boards":
+        d.grid([".MMMMMM.", "MNMMNMMN", "MNMMNMMN", "ssssssss", "MNMMNMMN", "MNMSSMMN", "MNMSSMMN", "ssssssss", "MNMMNMMN", "nNNNNNNn"], x - 4, y - 4)
+    elif kind == "kite":
+        d.grid(["RRRRRR", "RYRRYR", "RRYYRR", "RRYYRR", "RYRRYR", ".RRRR.", ".rRRr.", "..rr.."], x - 3, y - 3)
+    if how:
+        e = Pen()
+        m = {P[a]: P[b] for a, b in ((q[0], q[2]) for q in how.split())}
+        for j, i in zip(*np.nonzero(d.a[..., 3])):
+            c = tuple(int(v) for v in d.a[j, i, :3])
+            e.dot(int(i), int(j), m.get(c, c))
+        d = e
     return d
 
 
@@ -222,6 +296,30 @@ HEADS = {
     "bone_archer": (["...DDDDDD...", "..DEEEEEED..", ".dDEDDDDDD..", ".dDDVVVVVV..", ".dDV##VV##..", ".dDV#*VV#*..", ".dDwVVV#VV..", "..ddwVVVV...", "..dd#V#V#..."], -6),
     "necromancer": ([".....pOO....", "...pOOooO...", "..pOOoooOO..", ".pOOOOOOOO..", ".pOO######..", ".pO#*##*#...", ".pO######O..", ".ppO##W#OO..", "..ppOOWOO...", "...pppWO...."], -6),
 }
+HEADS.update({
+    "bare": (["...NNNNN....", "..NNNNNNNN..", ".nNNNNNNNN..", ".nNNKLLLLL..", ".nNKLLLLLL..", ".nNKL#LL#L..", "..nKLLLLLL..", "...kKLLLK...", "....kkKk...."], -6),
+    "boy": (["...FF.F.....", "..FFFFFFF...", ".fFFFFFFFF..", ".fFFLLLLLL..", ".fFKLLLLLL..", "..fKL#LL#L..", "...KLLLLLL..", "...kKLkLK...", "....kkKk...."], -6),
+    "straw": (["....TTTT....", "...TTTTTT...", "...RRRRRR...", "uUTTTTTTTTTU", "..nKKKKKKK..", "..nKL#LL#L..", "..nKLLLLLL..", "..MMMkkMM...", "...MMMMM...."], -6),
+    "feather": (["VV..........", ".VV.RRRRR...", "..VRRRRRRR..", ".rRRRRRRRRR.", "rrrrrrrrrrrr", "..nKLLLLLL..", "..nKL#LL#L..", "..nKLLLLLL..", "...MMkkMM...", "....MMMM...."], -6),
+    "mask": (["....DDDD....", "..DDEEEDDD..", ".dDEEDDDDD..", ".dDDDDDDDD..", ".dDkKKKKKK..", ".dDKL#LL#L..", ".ddRRRRRRR..", "..drRRRRR...", "...drRRR...."], -6),
+    "long": (["...NNNNNN...", "..NNMNNNNN..", ".nNNNNNNNN..", ".nNNKLLLLL..", ".nNKLLLLLL..", ".nNKL#LL#L..", ".nNKLLLLLL..", ".nNnKLLLK...", ".nN..kkk....", "..n........."], -6),
+    "fur_hat": (["...NMNMN....", "..NMNMNMNM..", ".nNMNMNMNN..", ".nnnnnnnnnn.", "..nKLLLLLL..", "..nKL#LL#L..", "..nKLLLLLL..", "..MMMkkMM...", "...MMMMM...."], -6),
+    "sallet": (["...SSSSS....", "..SSSSSSSS..", ".sSSSSSSSSs.", ".sSSSSSSSSs.", ".as########.", ".asSSSSSSSs.", ".aassssssss.", "...KLLLLK...", "....kkKk...."], -6),
+    "visor": (["....QQ......", "...RRRR.....", "..RsSSSSs...", "..sSSSSSSs..", ".asSSSSSSSs.", ".as##S##S#s.", ".asSSSSSSSs.", ".aasS#S#Ss..", "..aassss...."], -6),
+    "crowned_helm": (["..Y..Y..Y...", "..YY.YY.YY..", "..YYYYYYYY..", ".asSSSSSSs..", ".as#####Ss..", ".aS#!##!#s..", ".as#####Ss..", ".aasS#S#s...", "...aasss...."], -6),
+    "goblin": (["....GGGG....", "...GHHHHG...", "..GHHHHHHG..", "HGGHHHHHHGGH", "GHGHHHHHHGHG", ".GGH!HH!HG..", "..GHHHHHHH..", "..gGVHHVG...", "...ggGGg...."], -6),
+    "warlord": (["V...VVV...V.", "VV.VrrrV.VV.", ".VVVrrrVVV..", "..aSSSSSSa..", "HGassssssaGH", ".GHHHHHHHG..", ".GGH!HH!HG..", "..GHHHHHHH..", "..gVHVVHV...", "...ggGGg...."], -6),
+    "orc": (["...nnn......", "..nnGGGGG...", "..GGHHHHHG..", ".GGHHHHHHHG.", ".gGnnnHnnnG.", ".gGH!HHH!HG.", ".gGHHHHHHHH.", ".gGVHHHHHV..", "..gVGHHGV...", "...ggGGg...."], -6),
+    "hangman": (["....DDDD....", "...DDEEDDD..", "..DDEEDDDD..", ".dDDEDDDDD..", ".dDDDDDDDD..", ".dD#VD#VD...", ".dDDDDDDDD..", ".ddDDDDDD...", "..dDDDDDD...", "...ddddd...."], -6),
+    "bone_king": (["..Y..Z..Y...", "..YYYZYYY...", "..YrYYYrY...", ".wWVVVVVVV..", ".wWV##VV##..", ".wWV#*VV#*..", "..wWVVV#VV..", "...wWVVVV...", "...w#V#V#..."], -6),
+    "hood_skull": (["....CCCC....", "...BCCCCCB..", "..BBCCBBBB..", ".bBBVVVVVV..", ".bBV##VV##..", ".bBV#IVV#I..", ".bBwVVV#VV..", "..bbwVVVV...", "..bb#V#V#..."], -6),
+    "antlers": ([".M..M...M..M", ".MM.M...M.MM", "..MMM...MMM.", "...NNNNNNN..", "..NNMMMMMN..", ".nNNKKKKKK..", ".nNKL#LL#L..", ".nNKBBLLBB..", "..nkKLLLK...", "...WkkKk...."], -6),
+    "witch": ([".g..........", ".GGG........", "..GGGG......", "...gGGHG....", "..gGGGGGH...", "gGGGGGGGGGGG", ".EEKLLLLLL..", ".EEKL*LL*L..", ".EEKLLLLLL..", ".EDkKLLK....", "..D.kk......"], -6),
+    "horns": (["V.........V.", "VV.......VV.", ".VVdDDDdVV..", "...DDEEDDD..", "..dDEEDDDDD.", "..dD######..", "..dD#!##!#..", "..dD######D.", "...dD####D..", "...ddDDDd..."], -6),
+    "scale_hood": (["...R.R.R....", "..RRQQRRR...", ".rRQQRRRRR..", ".rRRNNNNNN..", ".rRNKLLLLL..", ".rRKL#LL#L..", ".rRKLLLLLL..", "..rrKLLLK...", "...rrkkk...."], -6),
+    "flame_helm": (["...F..F.....", "..FfF.fF....", "..fFFfFf....", ".xaaaaaaa...", ".xaaaaaaaa..", ".xa######a..", ".xa#FF#FF...", ".xaaaaaaaa..", "..xxaxaxa...", "...xxaaa...."], -6),
+    "ice_helm": (["....J..J....", "...JIJJIJ...", "..iIIIIIIi..", ".asSSSSSSs..", ".as######s..", ".as#II#II#..", ".asSSSSSSs..", ".aasSSSSs...", "...aasss...."], -6),
+})
 HEADS["called_bones"] = (HEADS["bone_soldier"][0], -6)
 BODIES = {
     "mail_red": ["..RRRRR..", ".sRRYRRs.", ".sRRYRRs.", ".aNNYNNa.", "..RRRRR..", "..rR.Rr.."],
@@ -238,22 +336,91 @@ BODIES = {
     "bones_dark": ["..DEEED..", ".DDEDDDd.", ".d#V#V#d.", "..dNNNd..", "..dDDDd..", "..w#.#w.."],
     "robe_dark": ["..pOOOp..", ".pOOoOOp.", ".pOOYOOp.", ".pOoYoOp.", "ppOOYOOpp", "ppOOOOOpp"],
 }
-# body, legs' letters, weapon, how he holds it at rest (degrees), shield, more
+BODIES.update({
+    "tunic": ["..MMMMM..", ".MMMMMMM.", ".NMMMMMN.", ".nnnYnnn.", "..MMMMM..", "..MM.MM.."],
+    "dark": ["..DDDDD..", ".DEDDDDD.", ".dDDrDDd.", ".dnnYnnd.", "..DDDDD..", "..dD.Dd.."],
+    "lord": [".aSsSsSa.", "rRSSSSSRr", "rRsSYSsRr", "rRnnYnnRr", "rRaSSSaRr", "rrRaSaRrr"],
+})
+RARE = ["common", "uncommon", "rare", "epic", "legendary", "mythic"]
+
+
+def P_(rare, head, body, legs, kind, rest, guard=None, hc="", bc="", sc="", **more):
+    return dict(rare=rare, head=head, body=body, legs=legs, weapon=kind, rest=rest, shield=guard, hc=hc, bc=bc, sc=sc, more=more)
+
+
+# rarity, head, body, legs' letters, weapon, how he holds it at rest (degrees), shield; hc, bc, sc: other cloth for head, body, shield
 WHO = {
-    "man_at_arms": ("mail_red", "aa", "sword", 35, "round", {}),
-    "pikeman": ("mail_blue", "NN", "pike", 82, None, {"thrust": 1}),
-    "longbowman": ("green", "NN", "bow", 0, None, {"bow": 1}),
-    "shield_warden": ("plate", "aa", "mace", 60, "tower", {}),
-    "king": ("king", "nn", "king_sword", 50, None, {}),
-    "standard_bearer": ("tabard", "NN", "banner", 90, None, {"thrust": 1}),
-    "monk": ("habit", "nn", "crook", 88, None, {"cast": 1}),
-    "frost_scholar": ("robe_blue", "bb", "ice_staff", 88, None, {"cast": 1}),
-    "fire_brewer": ("apron", "nn", "pot", 30, None, {}),
-    "goblin_knife": ("goblin", "GG", "knife", 15, None, {"two": 1}),
-    "bone_soldier": ("bones", "WW", "old_sword", 40, None, {}),
-    "bone_archer": ("bones_dark", "WW", "bone_bow", 0, None, {"bow": 1}),
-    "necromancer": ("robe_dark", "pp", "skull_staff", 86, None, {"cast": 1}),
-    "called_bones": ("bones", "ww", "old_sword", 40, None, {}),
+    "militia": P_(0, "bare", "tunic", "NN", "spear", 82, None, bc="M>U N>u", thrust=1),
+    "foot_soldier": P_(0, "man_at_arms", "mail_red", "aa", "sword", 35, "round"),
+    "spearman": P_(0, "pikeman", "mail_blue", "NN", "spear", 80, "round", sc="R>B", thrust=1),
+    "foot_archer": P_(0, "longbowman", "tunic", "NN", "bow", 0, hc="G>M g>N H>M", bow=1),
+    "recruit_knight": P_(0, "sallet", "plate", "aa", "sword", 35),
+    "shield_bearer": P_(0, "pikeman", "tunic", "NN", "mace", 60, "boards", hc="N>n"),
+    "swordsman": P_(0, "bare", "mail_blue", "aa", "sword", 40, hc="N>F n>f"),
+    "scout": P_(0, "long", "green", "NN", "knife", 15, hc="N>e n>n M>f", two=1),
+    "slinger": P_(0, "boy", "tunic", "KK", "sling", 40),
+    "axeman": P_(0, "fur_hat", "tunic", "NN", "axe", 55, bc="M>R N>r"),
+    "pikeman": P_(0, "pikeman", "mail_red", "NN", "pike", 82, thrust=1),
+    "peasant_levy": P_(0, "straw", "tunic", "NN", "fork", 82, bc="M>T N>u", thrust=1),
+    "trapper": P_(0, "fur_hat", "green", "NN", "net", 40),
+    "crossbow_recruit": P_(0, "man_at_arms", "mail_blue", "NN", "crossbow", 0, cross=1),
+    "goblin_grunt": P_(0, "goblin", "goblin", "GG", "axe", 50, bc="R>N"),
+    "royal_guard": P_(1, "visor", "tabard", "aa", "mace", 60, "tower"),
+    "huntsman": P_(1, "feather", "green", "NN", "bow", 0, hc="R>G r>g", bow=1),
+    "longswordsman": P_(1, "sallet", "mail_red", "aa", "longsword", 50),
+    "battle_cleric": P_(1, "monk", "tabard", "aa", "mace", 60, bc="R>V r>W Z>R", cast=1),
+    "goblin_archer": P_(1, "goblin_knife", "goblin", "GG", "bow", 0, hc="R>N r>n Q>M", bow=1),
+    "goblin_spearman": P_(1, "goblin", "goblin", "GG", "spear", 80, thrust=1),
+    "iron_spearman": P_(1, "shield_warden", "plate", "aa", "spear", 80, "kite", sc="R>a Y>S r>x", thrust=1),
+    "mercenary": P_(1, "feather", "mail_red", "BB", "longsword", 50, hc="R>B r>b", bc="R>Y r>y"),
+    "bandit_rogue": P_(1, "mask", "dark", "dd", "knife", 15, two=1),
+    "halberdier": P_(1, "man_at_arms", "tabard", "aa", "halberd", 82, bc="R>B r>b", thrust=1),
+    "village_champion": P_(1, "bare", "apron", "nn", "club", 55, hc="N>e n>n", bc="f>N F>M e>n"),
+    "longbowman": P_(2, "longbowman", "green", "NN", "bow", 0, bow=1),
+    "goblin_trickster": P_(2, "goblin_knife", "goblin", "GG", "pot", 30, hc="R>O r>p Q>o", bc="R>O"),
+    "orc_warrior": P_(2, "orc", "lord", "gg", "great_axe", 55, bc="R>N r>n Y>V"),
+    "battle_priest": P_(2, "battle", "habit", "nn", "crook", 88, bc="N>Y n>y", cast=1),
+    "grave_knight": P_(2, "visor", "bones_dark", "ww", "old_sword", 40, "kite", hc="Q>E R>D S>w s>a", sc="R>D Y>w r>d"),
+    "shield_captain": P_(2, "visor", "lord", "aa", "sword", 40, "tower", hc="Q>C R>B", bc="R>B r>b"),
+    "duelist": P_(2, "long", "dark", "dd", "sword", 20, "round", hc="N>R n>r M>Q", bc="r>R", sc="R>s"),
+    "herbalist": P_(2, "long", "habit", "nn", "crook", 88, hc="N>G n>g M>H", bc="W>H V>T w>G Y>R", cast=1),
+    "bone_archer": P_(2, "bone_archer", "bones_dark", "WW", "bone_bow", 0, bow=1),
+    "fire_acolyte": P_(2, "fire_brewer", "apron", "nn", "pot", 30),
+    "shadowblade": P_(3, "mask", "robe_dark", "dd", "knife", 15, hc="R>p r>d L>* K>p", bc="p>d O>D o>E Y>*", two=1),
+    "frost_knight": P_(3, "ice_helm", "plate", "aa", "longsword", 50, bc="S>I s>i Y>J", wc="S>J s>I"),
+    "goblin_warlord": P_(3, "warlord", "lord", "GG", "great_axe", 55),
+    "wraith": P_(3, "necromancer", "robe_dark", "", "knife", 20, hc="p>a O>s o>S W>I *>J", bc="p>a O>s o>S Y>J", ghost=1),
+    "blood_reaver": P_(3, "hangman", "dark", "dd", "old_sword", 40, hc="D>R E>Q d>r", bc="D>r E>R d>d", two=1),
+    "thunder_shaman": P_(3, "antlers", "habit", "nn", "ice_staff", 88, bc="W>B V>C w>b Y>Z", wc="i>y I>Y J>V", cast=1),
+    "ancient_huntress": P_(3, "long", "green", "KK", "bow", 0, hc="N>W n>w M>V", bc="G>O g>p H>o N>Y", bow=1),
+    "venom_witch": P_(3, "witch", "robe_dark", "pp", "skull_staff", 86, bc="p>g O>G o>H Y>O", cast=1),
+    "ironclad_guardian": P_(4, "shield_warden", "plate", "aa", "mace", 60, "tower", hc="Y>Z", sc="B>s b>a", big=1),
+    "crownless_king": P_(4, "king", "king", "nn", "king_sword", 50, hc="Z>N Y>M R>N V>N W>n", bc="V>D W>d R>B r>b"),
+    "frost_revenant": P_(4, "hood_skull", "robe_blue", "bb", "ice_staff", 88, cast=1),
+    "ember_knight": P_(4, "flame_helm", "lord", "xx", "longsword", 50, bc="S>x s>a R>e r>n Y>F a>x", wc="S>Z s>f"),
+    "bone_sovereign": P_(4, "bone_king", "king", "ww", "skull_staff", 86, bc="V>V W>w R>O r>p", cast=1),
+    "royal_executioner": P_(4, "hangman", "dark", "dd", "great_axe", 60, bc="E>R", big=1),
+    "hollow_king": P_(5, "crowned_helm", "king", "xx", "king_sword", 50, hc="!>o Y>O", bc="V>D W>d R>p r>d Y>O Z>o", big=1),
+    "dragon_warden": P_(5, "scale_hood", "lord", "aa", "pike", 82, bc="S>Y s>y", dragon=1, thrust=1),
+    "herald_of_the_darkening": P_(5, "horns", "robe_dark", "dd", "bell", 70, bc="p>d O>D o>E Y>!", cast=1, big=1),
+    "called_bones": P_(0, "bone_soldier", "bones", "ww", "old_sword", 40),
+    "called_shade": P_(1, "horns", "robe_dark", "", "knife", 20, hc="V>d W>d", bc="p>d O>d o>D Y>!", ghost=1),
+}
+HEADS["battle"] = (dye(HEADS["monk"][0], "N>Y n>y"), -6)
+RIDERS = {  # rarity, head's cloth, the horse's coat, its blanket, the rider's, weapon
+    "light_cavalry": (1, "bare", "", "n>n N>N", "B>N C>M Y>n b>n Z>M", "B>G Z>H", "spear"),
+    "royal_cavalry": (2, "lancer", "", "", "", "", "lance"),
+    "black_knight": (3, "lancer", "R>D Q>E S>a s>x a>d", "n>d N>D", "B>D C>r Y>r b>d Z>R", "S>a s>x a>d B>D Z>R", "lance"),
+    "dread_knight": (4, "bone_soldier", "", "n>a N>w", "B>p C>* Y>* b>d Z>*", "S>a s>x a>d B>p Z>*", "old_sword"),
+}
+BEASTS = {  # upright: rarity, look, colours of the skin, clothes
+    "moonfang": (4, "wolf", "n>a N>s M>S W>V V>V Z>!", "B>r x>d b>d"), "siege_brute": (3, "ogre", "u>g U>G T>H", ""), "stone_golem": (3, "golem", "u>a U>s T>S", ""),
+    "forest_guardian": (2, "tree", "", ""), "elder_treant": (4, "tree", "G>g H>G", "big"), "ancient_treant": (5, "tree", "n>w N>W M>V G>Y H>Z g>y", "big"), "rootling": (1, "tree", "", "small"),
+    "abyssal_behemoth": (5, "ogre", "u>b U>p T>O V>V n>d N>d !>*", "sea"),
+}
+CRAWLERS = {  # on four legs or eight: rarity, shape, colours
+    "wolf": (1, "wolf", ""), "dire_wolf": (2, "wolf", "a>d s>D S>E"), "war_hound": (1, "hound", ""), "wild_boar": (0, "boar", ""), "plague_rat": (2, "rat", ""),
+    "woodland_spider": (1, "spider", ""), "giant_spider": (3, "spider", "big"), "called_spider": (0, "spider", "small"),
 }
 SKINS = {"G": "GHg", "W": "VWw"}
 
@@ -265,14 +432,26 @@ def arm(x0, y0, x1, y1, c, hand):
     return d
 
 
+def tint(pen, how):
+    out = Pen()
+    m = {P[a]: P[b] for a, b in ((q[0], q[2]) for q in how.split())}
+    for j, i in zip(*np.nonzero(pen.a[..., 3])):
+        c = tuple(int(v) for v in pen.a[j, i, :3])
+        out.a[j, i] = (*m.get(c, c), 255)
+    return out
+
+
 def person(who, f):
-    body, legs, kind, rest, guard, more = WHO[who]
+    w_ = WHO[who]
+    body, legs, kind, rest, guard, more = w_["body"], w_["legs"], w_["weapon"], w_["rest"], w_["shield"], w_["more"]
     lift, lean = f.get("lift", 0), f.get("lean", 0)
     a = f.get("arm", rest)
     hx, hy = f.get("hand", (0, 0))
     if more.get("thrust") and "hand" in f and not f.get("work") and "tip" not in f:
         a = {100: 20, 118: 15, -8: -2, -35: -4}.get(a, rest)
         hx, hy = (-3, -1) if f["lean"] < 0 else (5, -1)
+    if more.get("cross"):
+        a, (hx, hy) = (0, (3 if f.get("lean", 0) > 0 else 1, -1)) if "tip" not in f else (40, (0, 0))
     if more.get("bow"):
         g = dict(f)
         pull = {100: 4, 118: 6}.get(f.get("arm"), 0)
@@ -282,45 +461,60 @@ def person(who, f):
     if more.get("cast") and "hand" in f and not f.get("work") and "tip" not in f:
         a = {100: 95, 118: 100, -8: 50, -35: 60}.get(a, rest)
     shirt = {"mail_red": "s", "mail_blue": "B", "green": "G", "plate": "s", "king": "R", "tabard": "R", "habit": "W", "robe_blue": "B", "apron": "f",
-             "goblin": "G", "bones": "W", "bones_dark": "D", "robe_dark": "O"}[body]
+             "goblin": "G", "bones": "W", "bones_dark": "D", "robe_dark": "O", "tunic": "M", "dark": "D", "lord": "s"}[body]
+    shirt = dye([shirt], w_["bc"])[0]
     hand = {"goblin": "HG", "bones": "VW", "bones_dark": "VW", "robe_dark": "VW", "plate": "Ss", "mail_red": "LK"}.get(body, "LK")
+    if w_["head"] in ("goblin", "goblin_knife", "warlord", "orc"):
+        hand = "HG"
+    elif w_["head"] in ("bone_king", "bone_soldier", "hood_skull"):
+        hand = "VW"
+    elif more.get("ghost"):
+        hand = shirt * 2
+    arms = lambda q: q if not w_.get("wc") else q
     top = FOOT - 8 - lift
     out = Pen()
     x, y = MID + lean // 2, top
     # behind him
-    if who == "longbowman" or who == "bone_archer":
+    if more.get("bow"):
         q = Pen()
-        t = "NMQ" if who == "longbowman" else "xDW"
+        t = "NMQ" if kind == "bow" else "xDW"
         q.line(x - 5, y - 2, x - 4, y + 4, t[0], 2)
         for i in range(3):
             q.dot(x - 6 + i, y - 3 - (i % 2), t[2])
         out.put(q)
-    if who == "king":
+    if body in ("king", "lord"):
         q = Pen()
-        q.grid(["RRRR", "RRRRR", "rRRRR", "rRRRR", "rRRRRR", "rrRRRR", "rrrRRR"], x - 7, y)
+        q.grid(dye(["RRRR", "RRRRR", "rRRRR", "rRRRR", "rRRRRR", "rrRRRR", "rrrRRR"], w_["bc"]), x - 7, y)
         out.put(q)
     if more.get("two"):
         out.put(weapon(kind, x - 4 - hx * 0.4, y + 4, 200 if not f.get("hit") else 20, f))
     far = arm(x - 2, y + 2, x - 4, y + 4, shirt, hand)
     if not guard:
         out.put(far)
-    # legs
-    for k in (0, 1):
+    # legs (a ghost has none: a torn hem)
+    if more.get("ghost"):
+        q = Pen()
+        q.grid(dye(["pOOOOOp", ".pOOOOp", ".p.OO.p", "...p..."], w_["bc"]), x - 3 - (f.get("legs", (0, 0))[0]) // 2, FOOT - 4 - lift)
+        out.put(q)
+    for k in (0, 1) if legs else ():
         q = Pen()
         lx = MID + (-3 if k == 0 else 1) + f.get("legs", (0, 0))[k]
         up = f.get("up", (0, 0))[k]
         c = legs[k]
-        dark = {"a": "a", "N": "n", "n": "n", "b": "b", "G": "g", "W": "w", "w": "w", "p": "p"}[c]
+        dark = {"a": "a", "N": "n", "n": "n", "b": "b", "G": "g", "W": "w", "w": "w", "p": "p", "g": "g", "d": "d", "x": "x", "B": "b", "K": "k"}[c]
         q.grid([c * 2, c * 2, dark * 2 + dark], lx, FOOT - 2 - up)
         out.put(q)
     q = Pen()
-    q.grid(BODIES[body], x - 4, y)
+    q.grid(dye(BODIES[body], w_["bc"]), x - 4, y)
     out.put(q)
     # what he fights with, behind the head when it is raised
     ax, ay = x + 4 + hx, y + 3 + hy
     w = weapon(kind, ax + 1, ay + 0.5, a, f)
     held = arm(x + 2, y + 2, ax, ay, shirt, hand)
-    rows, dx = HEADS[who]
+    if more.get("wc"):
+        w = tint(w, more["wc"])
+    rows, dx = HEADS[w_["head"]]
+    rows = dye(rows, w_["hc"])
     head = Pen()
     head.grid(rows, MID + lean + dx + 1, y - len(rows) + 2 + (1 if f.get("lift", 0) < 0 else 0))
     if 60 <= a <= 170 and not more.get("thrust"):
@@ -338,12 +532,21 @@ def person(who, f):
         out.put(w)
         out.put(held)
     if guard:
-        out.put(shield(guard, x - 3 + (2 if f.get("hit") else 0) + (4 if f.get("work") else 0) + (0 if guard == "tower" else -1), y + (4 if guard == "tower" else 2) - (2 if f.get("work") else 0)))
+        out.put(shield(guard, x - 3 + (2 if f.get("hit") else 0) + (4 if f.get("work") else 0) + (0 if guard in ("tower", "boards") else -1), y + (4 if guard in ("tower", "boards") else 2) - (2 if f.get("work") else 0), w_["sc"]))
+    if more.get("dragon"): # a small one on her shoulder
+        q = Pen()
+        q.grid(["....HG.", "R..HH#H", "RR.GHHh".replace("h", "H"), ".RRGHH.", "..GGH..", ".GG....", "G......"], x - 10, y - 6 - (1 if f.get("lift") else 0))
+        out.put(q)
+        if f.get("work"):
+            q = Pen()
+            q.grid([".F", "FZ", ".F"], x - 2, y - 6)
+            out.put(q)
     return out
 
 
-def rider(f):
-    """The lancer: he and his horse are one figurine."""
+def rider(who, f):
+    """He and his horse are one figurine."""
+    _, head_, hc, coat, cloth_, mail, arms = RIDERS[who]
     lift, lean = f.get("lift", 0), f.get("lean", 0)
     legs, up = f.get("legs", (0, 0)), f.get("up", (0, 0))
     out = Pen()
@@ -353,39 +556,41 @@ def rider(f):
         q = Pen()
         s = legs[k % 2] * (1 if k < 2 else -1)
         h = hop * 2 if k in (1, 3) else 0
-        q.grid([c * 3, c * 3, c * 2, c * 2, "nn"], lx - 1 + s, FOOT - 4 - up[k % 2] - h)
+        q.grid(dye([c * 3, c * 3, c * 2, c * 2, "nn"], coat), lx - 1 + s, FOOT - 4 - up[k % 2] - h)
         out.put(q)
     q = Pen()
-    q.grid(["nn.", "Nnn", ".Nn", ".Nn", "..n"], MID - 14, y + 2)  # tail
+    q.grid(dye(["nn.", "Nnn", ".Nn", ".Nn", "..n"], coat), MID - 14, y + 2)  # tail
     out.put(q)
     q = Pen()
-    q.grid([".BBBBBBBBBBBBBBBBBB.", "BBCBBBBCBBBBCBBBBCBB", "BCZCBBCZCBBCZCBBCZCB", "BBCBBBBCBBBBCBBBBCBB", "bBBBBBBBBBBBBBBBBBBb", "bBBBBBBBBBBBBBBBBBBb", "bYbYbYbYbYbYbYbYbYbY"], MID - 10, y + 1)
+    q.grid(dye([".BBBBBBBBBBBBBBBBBB.", "BBCBBBBCBBBBCBBBBCBB", "BCZCBBCZCBBCZCBBCZCB", "BBCBBBBCBBBBCBBBBCBB", "bBBBBBBBBBBBBBBBBBBb", "bBBBBBBBBBBBBBBBBBBb", "bYbYbYbYbYbYbYbYbYbY"], cloth_), MID - 10, y + 1)
     out.put(q)
     q = Pen()  # neck and head
-    q.grid(["....n.n...", "...nBnB...", "..nBBBBB..", ".nBBZBBBBB", ".nBBB#BBMM", "nBBBBBBMMn", "nBBBB..nn.", "BBBBB.....", "BBBBB....."], MID + 5, y - 6 - hop)
+    q.grid(dye(dye(["....n.n...", "...nBnB...", "..nBBBBB..", ".nBBZBBBBB", ".nBBB#BBMM", "nBBBBBBMMn", "nBBBB..nn.", "BBBBB.....", "BBBBB....."], cloth_), coat), MID + 5, y - 6 - hop)
     out.put(q)
     q = Pen()
     x = MID - 3 + lean // 2
-    q.grid(["..sSSSs..", ".sSSSSSs.", ".sBBZBBs.", ".aBBZBBa.", "..nNNNn.."], x - 4, y - 4)
-    q.grid(["ss", "aa", "aa"], x - 1, y + 1)
+    q.grid(dye(["..sSSSs..", ".sSSSSSs.", ".sBBZBBs.", ".aBBZBBa.", "..nNNNn.."], mail), x - 4, y - 4)
+    q.grid(dye(["ss", "aa", "aa"], mail), x - 1, y + 1)
     out.put(q)
-    rows, dx = HEADS["lancer"]
+    rows, dx = HEADS[head_]
+    rows = dye(rows, hc)
     q = Pen()
-    q.grid(rows, x + lean // 2 + dx + 1, y - 11)
+    q.grid(rows, x + lean // 2 + dx + 1, y - 3 - len(rows))
     a = f.get("arm", 65)
     if "tip" not in f:
         a = {100: 35, 118: 20, -8: -8, -35: -4, 60: 50, 80: 75, 90: 88}.get(a, a)
     hx, hy = f.get("hand", (0, 0))
-    w = weapon("lance", x + 5 + max(hx, 0), y - 1 + max(hy, -2) * 0.5, a, f)
+    w = weapon(arms, x + 5 + max(hx, 0), y - 1 + max(hy, -2) * 0.5, a, f)
     out.put(w if a > 45 else q)
     out.put(q if a > 45 else w)
-    out.put(arm(x + 2, y - 2, x + 4 + max(hx, 0), y - 1, "s", "Ss"))
+    out.put(arm(x + 2, y - 2, x + 4 + max(hx, 0), y - 1, dye(["s"], mail)[0], "Ss" if head_ == "lancer" else ("VW" if head_ == "bone_soldier" else "LK")))
     return out
 
 
 def beast(who, f):
     """Broad ones who walk upright: long arms, small legs."""
-    wolf = who == "werewolf"
+    _, kind, skin, extra = BEASTS[who]
+    wolf = kind == "wolf"
     t = "nNM" if wolf else "uUT"
     lift, lean = f.get("lift", 0), f.get("lean", 0)
     a = f.get("arm", 20 if wolf else 55)
@@ -415,14 +620,18 @@ def beast(who, f):
     else:
         q.grid(["..UTTTTTTU...", ".UTTTTTTTTTu.", "uUTnTTTTTnTTu", "uUTTTTTTTTTTu", "uUTTTTTuTTTTu", "uUUTTTTTTTTUu", ".nNNNNYYNNNn.", ".nMNNNNNMNNn.", "..nNNMNNNNn..", "..uuU..uUu..."], x - 6, top)
     out.put(q)
-    rows, dx = HEADS[who]
+    rows, dx = HEADS["werewolf" if wolf else "ogre"]
+    if kind == "golem":
+        rows = ["....TTTT....", "..uTTTTTTu..", "..UTTTTTTU..", ".uUTTTTTTU..", ".uU*TTT*TU..", ".uUTTTTTTU..", "..uUuuuuU...", "...uuUUu...."]
+    elif extra == "sea":
+        rows = ["U..n.n.n..U.", ".U.nnnnn.U..", "..uTTTTTu...", ".uTTTTTTTT..", ".uTT!T!T!T..", ".uUTTTTTTT..", ".uVnVnVnVnV.", ".uUnnnnnnnU.", ".uVUVUVUVU..", "..uuUUUUu..."]
     head = Pen()
     head.grid(rows, MID + lean + dx + (3 if wolf else 1), top - len(rows) + (4 if wolf else 3))
     ax, ay = x + 7 + hx, top + 6 + hy
     q = Pen()
     q.line(x + 4, top + 2, ax, ay, t[1], 3)
     q.grid([t[2] * 3, t[1] * 3, t[1] * 3], ax - 1, ay)
-    w = weapon("claws" if wolf else "club", ax + 1, ay + 1, a if not wolf else (-60 if a == 20 else a), f)
+    w = weapon("claws" if wolf else ({"golem": "", "ogre": "club"}[kind] if extra != "sea" else "claws") if who != "siege_brute" or f.get("hit") else "rock", ax + 1, ay + 1, a if not wolf else (-60 if a == 20 else a), f)
     if a > 60:
         out.put(w)
         out.put(head)
@@ -430,13 +639,136 @@ def beast(who, f):
         out.put(head)
         out.put(w)
     out.put(q)
-    return out
+    how = " ".join(x for x in (skin, extra if ">" in extra else "") if x)
+    return tint(out, how) if how else out
+
+
+def tree(who, f):
+    """What walks out of the wood: a trunk with a face, a crown of leaves, roots for feet."""
+    _, _, how, size = BEASTS[who]
+    tall = {"": 0, "big": 4, "small": -5}[size]
+    lift, lean = f.get("lift", 0), f.get("lean", 0)
+    x, top = MID + lean // 2, FOOT - 15 - tall - lift
+    out = Pen()
+    up = f.get("arm", 0) > 60
+    hit = f.get("hit", 0)
+    q = Pen()  # the far branch
+    q.line(x - 4, top + 6, x - 9 + hit * 5, top + (1 if up else 10), "n", 2)
+    q.grid(["G.G", ".H."], x - 10 + hit * 5, top - (1 if up else -9))
+    out.put(q)
+    for k in (0, 1):
+        q = Pen()
+        lx = MID + (-6 if k == 0 else 1) + f.get("legs", (0, 0))[k]
+        q.grid(["NNNN.", "nNNN.", "nnNNN" if k else "NnnNN"], lx, FOOT - 2 - f.get("up", (0, 0))[k])
+        out.put(q)
+    q = Pen()
+    rows = [".NNNMMN..", ".NMMMMMN.", "nNMMMMMMN", "nN##MM##N", "nN#F" + "MM#F" + "N", "nNMMMMMMN", "nNM####MN", "nNNM##MNN", "nNMMMMMNN"]
+    rows = rows + ["nNMNMMNNN"] * (4 + tall)
+    q.grid(rows, x - 4, top + 1)
+    q.grid(["GG", "gG"], x - 4, top + 9)
+    out.put(q)
+    wide = {"": 0, "big": 3, "small": -3}[size]
+    q = Pen()  # its crown
+    for (cx, cy, r) in ((-4, -1, 4), (2, -4 - wide // 2, 5), (6, 0, 4)):
+        q.blob(x + cx * (1 + wide * 0.1), top + cy, r + wide * 0.5, r - 0.8 + wide * 0.4, "gGH")
+    for (cx, cy) in ((-3, -2), (4, -5), (7, 0)):
+        q.dot(x + cx, top + cy, "Q" if size != "small" else "F")
+    out.put(q)
+    q = Pen()  # the near branch
+    ax, ay = (x + 10, top + 7) if hit else ((x + 8, top - 1) if up else (x + 7, top + 11))
+    q.line(x + 4, top + 6, ax, ay, "N", 2)
+    q.line(ax, ay, ax + 3, ay - 2, "M", 1)
+    q.line(ax, ay, ax + 3, ay + 2, "M", 1)
+    out.put(q)
+    return tint(out, how) if how else out
+
+
+def crawler(who, f):
+    """What goes on four legs, or eight."""
+    _, kind, how = CRAWLERS[who]
+    lift, lean = f.get("lift", 0), f.get("lean", 0)
+    legs, up = f.get("legs", (0, 0)), f.get("up", (0, 0))
+    out = Pen()
+    if kind == "spider":
+        k = {"": 1.0, "big": 1.45, "small": 0.72}[how]
+        x, y = MID + lean, FOOT - 6 * k - lift
+        for side in (-1, 1):
+            for i in range(4):
+                q = Pen()
+                away = (i - 1.5) * 4.2 * k
+                step = legs[i % 2] * 0.7
+                kx, ky = x + away * 1.2 + side * 2, y - 5 * k + abs(i - 1.5)
+                q.line(x + away * 0.4, y - 1, kx, ky, "d" if side < 0 else "D")
+                q.line(kx, ky, x + away * 1.9 + side * 1.5 + step, FOOT + (0 if side > 0 else -1), "d" if side < 0 else "D")
+                out.put(q)
+        q = Pen()
+        t = {"": "nNM", "big": "dDE", "small": "nNM"}[how]
+        q.blob(x - 5 * k, y - 2.5 * k, 5.2 * k, 4.4 * k, t)
+        q.line(x - 7 * k, y - 4 * k, x - 4 * k, y - 4 * k, "R")
+        q.line(x - 6 * k, y - 2.5 * k, x - 4 * k, y - 2.5 * k, "R")
+        out.put(q)
+        q = Pen()
+        q.blob(x + 2.5 * k, y - 0.5, 3.4 * k, 2.8 * k, t)
+        for (ex, ey) in ((4, -1.5), (2.5, -2)):
+            q.dot(x + ex * k, y + ey * k, "!")
+        q.line(x + 5 * k, y + 1, x + 6 * k, y + 3, "V")
+        out.put(q)
+        return out
+    t = {"wolf": "asS", "hound": "NMT", "boar": "nNM", "rat": "wuU"}[kind]
+    high = {"wolf": 9, "hound": 9, "boar": 8, "rat": 5}[kind]
+    long_ = {"wolf": 13, "hound": 12, "boar": 14, "rat": 11}[kind]
+    y = FOOT - high - lift
+    x = MID - 7 + lean
+    leap = 2 if f.get("hit") else 0
+    for k, (lx, c) in enumerate(((x + 1, t[0]), (x + long_ - 4, t[0]), (x + 3, t[1]), (x + long_ - 2, t[1]))):
+        q = Pen()
+        s_ = legs[k % 2] * (1 if k < 2 else -1)
+        n = max(high - 5, 2)
+        q.grid([c * 2] * n + [c * 3], lx + s_, FOOT - n - up[k % 2] - (leap if k in (1, 3) else 0))
+        out.put(q)
+    q = Pen()  # tail
+    if kind == "rat":
+        q.line(x - 7, y + 4, x, y + 3, "Q")
+    elif kind == "boar":
+        q.line(x - 2, y - 1, x, y + 1, t[0])
+    else:
+        q.grid([t[1] + ".", t[1] * 2, t[0] + t[1], "." + t[0]], x - 3, y - (1 if lift else 0))
+    out.put(q)
+    q = Pen()
+    deep = {"wolf": 6, "hound": 5, "boar": 8, "rat": 5}[kind]
+    for j in range(deep):
+        w0 = 0 if 0 < j < deep - 1 else 1
+        q.line(x + w0, y - (2 if kind == "boar" else 0) + j, x + long_ - w0, y - (2 if kind == "boar" else 0) + j, t[2] if j < 2 else (t[1] if j < deep - 2 else t[0]))
+    if kind == "wolf":
+        for i in range(0, long_, 3):
+            q.dot(x + i, y - 1, t[1])
+    elif kind == "boar":
+        for i in range(2, long_ - 1, 2):
+            q.dot(x + i, y - 3, "d")
+    elif kind == "hound":
+        for i in range(2, long_ - 3):
+            q.dot(x + i, y, "R"), q.dot(x + i, y + 1, "R"), q.dot(x + i, y + 2, "r")
+    elif kind == "rat":
+        for i in (3, 6, 8):
+            q.dot(x + i, y + 1, "G"), q.dot(x + i + 1, y + 2, "H")
+    out.put(q)
+    q = Pen()  # head
+    bite = f.get("hit") or f.get("work")
+    head = {
+        "wolf": ["s..s.....", "sS.sS....", "sSSSSS...", "aSS!SSSS.", "asSSSSSSx", "aasSVnV..", ".aassss.."],
+        "hound": ["NM.......", "NMMMMM...", "NMMTMMMM.", "NNM#TMMMx", "nNMMTTT..", "YYSYYnn..", ".nn......"],
+        "boar": ["n.n......", "NNNN.....", "NMMMNNN..", "NMM!MMMMQ", "nNMMMMMMQ", "nNMMVMVM.", ".nnnV.V.."],
+        "rat": ["Q.Q.....", "UUUU....", "UU!UUU..", "uUUUUUUQ", ".uuVuu.."],
+    }[kind]
+    q.grid(head, x + long_ - 3 + (2 if bite else 0), y - (4 if kind != "rat" else 2) - (2 if f.get("work") else 0) + (1 if f.get("hit") else 0))
+    out.put(q)
+    return tint(out, how) if ">" in how else out
 
 
 def frame(who, i):
     f = dict(FRAMES[i])
     f["wave"] = i * 1.4
-    pen = rider(f) if who == "lancer" else (beast(who, f) if who in ("werewolf", "ogre") else person(who, f))
+    pen = rider(who, f) if who in RIDERS else (crawler(who, f) if who in CRAWLERS else ((tree if BEASTS[who][1] == "tree" else beast)(who, f) if who in BEASTS else person(who, f)))
     if "tip" in f:
         im = Image.fromarray(pen.a, "RGBA").rotate(f["tip"], Image.NEAREST, center=(MID, FOOT - 3), translate=(int(f["tip"] / 90 * 9), int(f["tip"] / 90 * -1)))
         a = np.array(im)
@@ -447,7 +779,41 @@ def frame(who, i):
     return outlined(pen.a)
 
 
-WOODS = [[(48, 28, 18), (104, 66, 38), (152, 104, 60), (198, 148, 92), (232, 190, 132)], [(16, 11, 12), (40, 28, 26), (64, 46, 40), (92, 68, 56), (124, 96, 78)]]
+STUFF = [  # carved wood, polished bone, bronze and iron, silver, gold, green glass of the old ones
+    [(48, 28, 18), (104, 66, 38), (152, 104, 60), (198, 148, 92), (232, 190, 132)], [(66, 50, 42), (142, 118, 96), (190, 166, 134), (224, 206, 174), (248, 238, 214)],
+    [(30, 28, 32), (92, 66, 52), (134, 100, 74), (164, 142, 118), (206, 196, 178)], [(36, 42, 58), (92, 104, 126), (140, 156, 176), (190, 204, 218), (240, 248, 252)],
+    [(64, 34, 12), (146, 92, 24), (202, 146, 44), (242, 198, 84), (255, 240, 170)], [(18, 26, 44), (28, 84, 92), (48, 138, 128), (108, 204, 168), (212, 255, 226)]]
+
+
+def theirs(tones):
+    """The other side's pieces are of the same stuff, stained dark."""
+    return [tuple(int(v * k + a) for v, k, a in zip(t, (0.50, 0.40, 0.42), (6, 2, 6))) for t in tones]
+
+
+def rarity_of(who):
+    for table in (RIDERS, BEASTS, CRAWLERS):
+        if who in table:
+            return table[who][0]
+    return WHO[who]["rare"]
+
+
+def mini(frames):
+    """As it stands on the table: a third as big, strong colours."""
+    out = []
+    for a in (frames[0], frames[8]):
+        h, w = H // 3, W // 3
+        b = np.zeros((h, w, 4), np.uint8)
+        for y in range(h):
+            for x in range(w):
+                cell = a[y * 3 + 1:y * 3 + 4, x * 3:x * 3 + 3].reshape(-1, 4)
+                on = cell[cell[:, 3] > 0]
+                if len(on) >= 4:
+                    c = on[:, :3].astype(float)
+                    col = c[(np.abs(c - np.array(INK)).sum(1) > 20)]
+                    m = col.mean(0) * 1.12 if len(col) >= 2 else np.array(INK) * 1.4
+                    b[y, x] = (*np.clip(m, 0, 255).astype(int), 255)
+        out.append(b)
+    return np.concatenate(out, 1)
 
 
 def carved(a, tones):
@@ -569,6 +935,71 @@ def cloth():
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA").save(OUT / "cloth.png")
 
 
+def book():
+    """The open book of figurines: leather, brass corners, two pages of old parchment; and a page's edge while it turns."""
+    w, h = 616, 326
+    a = np.zeros((h, w, 4))
+    leather = noise(w, h, 5, 40) * 0.5 + noise(w, h, 2, 41) * 0.5
+    a[..., :3] = np.array((92, 44, 30)) * (0.7 + 0.5 * leather)[..., None]
+    a[..., 3] = 255
+    yy, xx = np.mgrid[0:h, 0:w]
+    near = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+    a[near == 0, :3] = (22, 12, 10)
+    a[near == 1, :3] = (142, 78, 50)
+    a[(near == 5), :3] = (176, 132, 62)
+    a[(near == 6), :3] = (74, 34, 24)
+    for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):  # brass corners
+        d = np.abs(xx - cx) + np.abs(yy - cy)
+        k = d < 24
+        a[k, :3] = np.array((184, 138, 62)) * (0.75 + 0.45 * leather[k])[..., None]
+        a[(d >= 24) & (d < 26), :3] = (40, 24, 14)
+        a[(d > 9) & (d < 12), :3] = (240, 206, 122)
+        a[k & (near == 0), :3] = (40, 24, 14)
+    for side in (0, 1):  # the pages, a few sheets thick
+        x0 = 12 if side == 0 else w // 2
+        x1 = w // 2 if side == 0 else w - 12
+        for k in (3, 2, 1, 0):
+            xa, xb = (x0 - k, x1) if side == 0 else (x0, x1 + k)
+            tone = noise(xb - xa, h - 22, 60, 50 + side) * 0.6 + noise(xb - xa, h - 22, 9, 52 + side) * 0.25 + noise(xb - xa, h - 22, 1.5, 54 + side) * 0.15
+            page = np.array((226, 205, 164)) * (0.86 + 0.17 * np.floor(tone * 7) / 7)[..., None]
+            if k:
+                page[:] = (196 - k * 14, 172 - k * 14, 130 - k * 12)
+            yp, xp = np.mgrid[0:h - 22, 0:xb - xa]
+            rim = np.minimum(np.minimum(yp, h - 23 - yp), (xp if side == 0 else xb - xa - 1 - xp))
+            page *= (1.0 - 0.28 * np.exp(-rim / 5.0))[..., None]
+            fold = (xb - xa - 1 - xp) if side == 0 else xp
+            page *= (1.0 - 0.45 * np.exp(-fold / 9.0))[..., None]
+            a[11 + k:11 + k + h - 22 - k, xa:xb, :3] = page[:h - 22 - k]
+    r = np.random.default_rng(9)
+    for _ in range(26):  # stains and worm holes
+        x, y, q = r.integers(20, w - 20), r.integers(20, h - 20), r.uniform(1, 4)
+        k = (xx - x) ** 2 + (yy - y) ** 2 < q * q
+        a[k, :3] *= 0.9
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA").save(OUT / "book.png")
+    # shut, for the menu's page
+    w, h = 150, 196
+    yy, xx = np.mgrid[0:h, 0:w]
+    leather = noise(w, h, 5, 60) * 0.5 + noise(w, h, 2, 61) * 0.5
+    a = np.zeros((h, w, 4)); a[..., 3] = 255
+    a[..., :3] = np.array((104, 46, 32)) * (0.7 + 0.5 * leather)[..., None]
+    near = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+    a[near == 0, :3] = (22, 12, 10); a[near == 1, :3] = (150, 84, 56); a[near == 9, :3] = (190, 144, 70); a[near == 11, :3] = (150, 106, 50)
+    a[:, :8, :3] *= 0.62; a[:, 8, :3] = (30, 16, 12)
+    a[h - 6:h - 1, 9:w - 4, :3] = (206, 184, 142); a[h - 4, 9:w - 4, :3] = (150, 128, 92)
+    for cx, cy in ((w - 1, 0), (w - 1, h - 1), (9, 0), (9, h - 1)):
+        d = np.abs(xx - cx) + np.abs(yy - cy)
+        a[(d < 20) & (xx > 8), :3] = np.array((184, 138, 62)) * 0.95
+        a[(d > 7) & (d < 10) & (xx > 8), :3] = (240, 206, 122); a[(d >= 20) & (d < 22) & (xx > 8), :3] = (40, 24, 14)
+    cx, cy = w // 2 + 4, 66
+    d = np.hypot(xx - cx, yy - cy)
+    a[d < 36, :3] = (62, 26, 20); a[(d < 36) & (d >= 34), :3] = (214, 166, 80); a[(d < 31) & (d >= 30), :3] = (150, 106, 50)
+    for j, row in enumerate(["#...#...#", "##..#..##", "#.#.#.#.#", "#..###..#", "#########", "#########", ".........", "#########"]):
+        for i, c in enumerate(row):
+            if c == "#":
+                a[cy - 20 + j * 5:cy - 15 + j * 5, cx - 22 + i * 5:cx - 17 + i * 5, :3] = (226, 178, 88) if j % 2 else (242, 200, 110)
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA").save(OUT / "book_shut.png")
+
+
 def small(rows, c=12):
     a = np.zeros((c, c, 4), np.uint8)
     oy, ox = (c - len(rows)) // 2, (c - max(len(r) for r in rows)) // 2
@@ -580,16 +1011,19 @@ def small(rows, c=12):
 
 
 def effects():
-    """Things that fly and lie (12x12): arrow, grave arrow, ice, fire pot, dark skull, holy light, cross, ice block's half. And the small signs of the states (9x9)."""
+    """Things that fly and lie (12x12): arrow, grave arrow, ice, fire pot, dark skull, holy light, stone, roots, lightning, stink pot, net, healing cross. And the small signs of the states (9x9)."""
     fly = [["n.........", "RNNNNNNNSS", "n........."], ["d.........", "HnnnnnnnVH", "d........."], ["...J...", "..JIJ..", ".JIiIJ.", "JIiIiIJ", ".JIiIJ.", "..JIJ..", "...J..."],
            ["....Z.", "...F..", "..NNN.", ".efFFf", ".effFf", ".eefff", "..eee."], ["..*..", ".*V*.", "*V#V*", ".VVV.", ".*V*.", "..*.."], ["..Z..", "..V..", "ZVVVZ", "..V..", "..Z.."],
-           ["..HHH..", "..HVH..", "HHHVHHH", "HVVVVVH", "HHHVHHH", "..HVH..", "..HHH.."], ["..g...g..", ".gG.g.Gg.", "gG.gGg.Gg", ".gGg.gGg.", "..g...g.."]]
+           [".asa.", "asSsa", "assaa", ".aaa."],
+           ["..HHH..", "..HVH..", "HHHVHHH", "HVVVVVH", "HHHVHHH", "..HVH..", "..HHH.."], ["..g...g..", ".gG.g.Gg.", "gG.gGg.Gg", ".gGg.gGg.", "..g...g.."],
+           ["...ZZ", "..ZZ.", ".ZZZZ", "..ZZ.", ".ZZ..", ".Z..."], ["..N..", ".gGg.", "gGHGg", "gGGGg", ".ggg."], ["W.W.W", ".W.W.", "W.W.W", ".W.W.", "W.W.W"]]
     sheet = np.concatenate([outlined_small(small(r)) for r in fly], 1)
     Image.fromarray(sheet, "RGBA").save(OUT / "fx.png")
     signs = [  # stun freeze root taunt slow poison bleed burn haste might guard
         ["..Z..", ".ZZZ.", "ZZYZZ", ".ZZZ.", ".Z.Z."], ["J.J.J", ".JIJ.", "JIJIJ", ".JIJ.", "J.J.J"], ["G..G.", ".GG.G", "G.GG.", ".G..G"], ["RR.RR", "RRRRR", "RRRRR", ".RRR.", "..R.."],
         ["CCCCC", "CCCCC", ".CCC.", "..C.."], [".HHH.", "H#H#H", "HHHHH", ".H.H."], ["..R..", ".RRR.", "RQRRR", ".RRR."], ["..F..", ".FF..", "FfFF.", "fFZFf", ".fff."],
-        ["Z.Z..", ".Z.Z.", "..Z.Z", ".Z.Z.", "Z.Z.."], ["....S", "...S.", "N.S..", ".N...", "N.N.."], ["SSSSS", "SBBBS", "SBBBS", ".SBS.", "..S.."]]
+        ["Z.Z..", ".Z.Z.", "..Z.Z", ".Z.Z.", "Z.Z.."], ["....S", "...S.", "N.S..", ".N...", "N.N.."], ["SSSSS", "SBBBS", "SBBBS", ".SBS.", "..S.."],
+        ["SS.SS", "SB.BS", "S.B.S", ".SBS.", "..S.."], ["..R..", "RRRRR", "..R..", "..R..", "V...V"]]
     sheet = np.concatenate([outlined_small(small(r, 9)) for r in signs], 1)
     Image.fromarray(sheet, "RGBA").save(OUT / "states.png")
 
@@ -600,7 +1034,7 @@ def outlined_small(a):
     return out
 
 
-ORDER = ["man_at_arms", "pikeman", "longbowman", "shield_warden", "lancer", "king", "standard_bearer", "monk", "frost_scholar", "fire_brewer", "goblin_knife", "werewolf", "ogre", "bone_soldier", "bone_archer", "necromancer", "called_bones"]
+ORDER = [w for k in range(6) for t in (WHO, RIDERS, BEASTS, CRAWLERS) for w in t if rarity_of(w) == k]
 
 
 def main():
@@ -609,12 +1043,14 @@ def main():
     for who in ORDER:
         frames = [frame(who, i) for i in range(len(FRAMES))]
         Image.fromarray(np.concatenate(frames, 1), "RGBA").save(OUT / f"{who}.png")
-        cut = np.concatenate([carved(frames[0], t) for t in WOODS], 1)
+        cut = np.concatenate([carved(frames[0], t) for t in (STUFF[rarity_of(who)], theirs(STUFF[rarity_of(who)]))], 1)
         Image.fromarray(cut, "RGBA").save(OUT / f"{who}_carved.png")
+        Image.fromarray(mini(frames), "RGBA").save(OUT / f"{who}_mini.png")
         rows.append(np.concatenate(frames + [cut], 1))
     tiles()
     cloth()
     effects()
+    book()
     if "--sheet" in sys.argv:
         a = np.concatenate(rows, 0)
         im = Image.new("RGBA", (a.shape[1], a.shape[0]), (112, 104, 98, 255))

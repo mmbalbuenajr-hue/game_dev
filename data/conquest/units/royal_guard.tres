@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/kings_wall.tres" id="1_3jana"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_0er4w"]
+
+[resource]
+script = ExtResource("2_0er4w")
+id = &"royal_guard"
+display_name = "Royal Guard"
+words = "He guards the king's door, and now yours."
+role = 0
+rarity = 1
+lore = "He stood before the king's bedroom for nine years. He knows that the king talks to his cat."
+damage = 8.200000000000001
+damage_kind = &"blunt"
+attack_speed = 0.7
+crit_chance = 0.03
+health = 146.0
+armor = 4.3
+magic_resist = 1.4
+status_resist = 0.1
+move_speed = 1.3
+ability = ExtResource("1_3jana")
+energy_max = 55.0
+energy_start = 35.0
+energy_per_attack = 8.0

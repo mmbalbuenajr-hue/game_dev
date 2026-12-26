@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/split_armor.tres" id="1_31e06"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_80ibe"]
+
+[resource]
+script = ExtResource("2_80ibe")
+id = &"axeman"
+display_name = "Axeman"
+words = "His axe opens trees and helmets."
+faction = &"wildfolk"
+lore = "He asks every tree for its pardon before he cuts it. Soldiers get no such kindness."
+damage = 11.100000000000001
+crit_chance = 0.07
+strong_against = Array[int]([0])
+health = 102.0
+armor = 1.5
+ability = ExtResource("1_31e06")
+energy_max = 50.0
+energy_start = 10.0

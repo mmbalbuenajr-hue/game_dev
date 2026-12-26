@@ -9,9 +9,11 @@ display_name = "The Pack"
 words = "Monsters together lose their fear."
 kind = 1
 key = &"monster"
-steps = PackedInt32Array(2, 3)
+steps = PackedInt32Array(2, 4)
 bonuses = Array[Dictionary]([{
-"speed": 10
+"health": 6,
+"speed": 9
 }, {
-"speed": 20
+"health": 12,
+"speed": 16
 }])

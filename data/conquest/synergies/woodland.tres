@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_hdi7s"]
+
+[resource]
+script = ExtResource("1_hdi7s")
+id = &"woodland"
+display_name = "Woodland"
+words = "The forest heals its own. Its poison and roots get stronger."
+key = &"woodland"
+steps = PackedInt32Array(2, 4, 6)
+bonuses = Array[Dictionary]([{
+"magic": 1.0,
+"regen": 0.7
+}, {
+"craft": 30,
+"magic": 1.5,
+"regen": 0.9
+}, {
+"craft": 55,
+"magic": 2.0,
+"regen": 1.2
+}])

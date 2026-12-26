@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_fg2y4"]
+
+[resource]
+script = ExtResource("1_fg2y4")
+npc_id = &"godric"
+skill = 3
+interest = 0.8
+temper = 1
+taste = {
+"guardian": 1.6,
+"kingdom": 1.2,
+"warrior": 1.0
+}
+favourites = Array[StringName]([&"iron_spearman", &"royal_guard", &"shield_captain"])
+bold = 0.6
+careful = 0.9
+risk = 0.4

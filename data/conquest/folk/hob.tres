@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_1pv0i"]
+
+[resource]
+script = ExtResource("1_1pv0i")
+npc_id = &"hob"
+skill = 2
+interest = 0.7
+temper = 2
+taste = {
+"elemental": 1.2,
+"guardian": 0.6,
+"warrior": 0.8
+}
+favourites = Array[StringName]([&"stone_golem"])
+bold = 0.7
+careful = 0.4
+risk = 0.6

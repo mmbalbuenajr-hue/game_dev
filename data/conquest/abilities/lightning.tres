@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_tlphj"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_bq7kt"]
+
+[sub_resource type="Resource" id="Resource_64bqq"]
+script = ExtResource("1_tlphj")
+power = 1.5
+
+[sub_resource type="Resource" id="Resource_w5v71"]
+script = ExtResource("1_tlphj")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.4
+
+[resource]
+script = ExtResource("2_bq7kt")
+id = &"lightning"
+display_name = "Lightning"
+words = "Jumps from one enemy to the next, four at most."
+aim = 8
+effects = Array[ExtResource("1_tlphj")]([SubResource("Resource_64bqq"), SubResource("Resource_w5v71")])
+reach = 4
+count = 4

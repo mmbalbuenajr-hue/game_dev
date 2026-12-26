@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_lvnqm"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_sv1bf"]
+
+[sub_resource type="Resource" id="Resource_rm7a0"]
+script = ExtResource("1_lvnqm")
+power = 2.0
+
+[sub_resource type="Resource" id="Resource_vtil4"]
+script = ExtResource("1_lvnqm")
+kind = 6
+power = 1.4
+
+[resource]
+script = ExtResource("2_sv1bf")
+id = &"shadow_step"
+display_name = "Shadow Step"
+words = "Jumps to a weak enemy at the back. Hits much harder if it is almost dead."
+aim = 6
+effects = Array[ExtResource("1_lvnqm")]([SubResource("Resource_rm7a0"), SubResource("Resource_vtil4")])
+reach = 9
+cooldown = 5.0

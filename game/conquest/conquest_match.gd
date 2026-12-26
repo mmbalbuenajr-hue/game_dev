@@ -25,9 +25,9 @@ static func make(first: String, second: String, rules_: ConquestRules = null) ->
 
 
 ## Two armies fight it out at once.
-static func between_two(first: ConquestArmy, second: ConquestArmy, seed_: int, rules_: ConquestRules = null) -> ConquestResult:
+static func between_two(first: ConquestArmy, second: ConquestArmy, seed_: int, rules_: ConquestRules = null, dice: int = 0) -> ConquestResult:
 	var m := ConquestMatch.make("", "", rules_)
-	if not m.ready_up(0, first, seed_).is_empty() or not m.ready_up(1, second, 0).is_empty():
+	if not m.ready_up(0, first, seed_).is_empty() or not m.ready_up(1, second, dice).is_empty():
 		return null
 	m.begin()
 	return m.finish()

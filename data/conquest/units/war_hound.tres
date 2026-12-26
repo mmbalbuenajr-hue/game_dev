@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/hunt.tres" id="1_o502r"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_qmqf0"]
+
+[resource]
+script = ExtResource("2_qmqf0")
+id = &"war_hound"
+display_name = "War Hound"
+words = "Good boy. Very bad day for you."
+role = 3
+rarity = 1
+lore = "He has a collar with spikes and a blanket with flowers. Only one of them goes to war."
+damage = 13.0
+attack_speed = 1.15
+crit_chance = 0.2
+strong_against = Array[int]([2])
+health = 84.0
+armor = 0.3
+magic_resist = 0.4
+move_speed = 2.2
+ability = ExtResource("1_o502r")
+energy_max = 45.0
+energy_start = 40.0
+energy_per_attack = 8.0

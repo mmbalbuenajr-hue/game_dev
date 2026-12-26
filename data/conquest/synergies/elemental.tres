@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_1227l"]
+
+[resource]
+script = ExtResource("1_1227l")
+id = &"elemental"
+display_name = "Elemental"
+words = "Fire, ice and lightning. Their abilities come sooner."
+key = &"elemental"
+steps = PackedInt32Array(2, 4, 6)
+bonuses = Array[Dictionary]([{
+"craft": 12,
+"energy": 12
+}, {
+"craft": 25,
+"energy": 20,
+"magic": 2.0
+}, {
+"craft": 40,
+"energy": 30,
+"magic": 3.0
+}])

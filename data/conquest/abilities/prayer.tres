@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_q8aw0"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_pqs1d"]
+
+[sub_resource type="Resource" id="Resource_l2ebm"]
+script = ExtResource("1_q8aw0")
+kind = 2
+power = 0.1
+
+[sub_resource type="Resource" id="Resource_7g3us"]
+script = ExtResource("1_q8aw0")
+kind = 3
+power = 2.0
+status = &"guard"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_pqs1d")
+id = &"prayer"
+display_name = "Battle Prayer"
+words = "Friends near him get a shield and better armor."
+aim = 4
+effects = Array[ExtResource("1_q8aw0")]([SubResource("Resource_l2ebm"), SubResource("Resource_7g3us")])
+radius = 2

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/shadow_step.tres" id="1_hw6ld"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_4ar6l"]
+
+[resource]
+script = ExtResource("2_4ar6l")
+id = &"shadowblade"
+display_name = "Shadowblade"
+words = "You see her when it is too late."
+role = 3
+faction = &"forsaken"
+rarity = 3
+lore = "She sold her shadow to an old man at a crossing. She misses it only at noon."
+damage = 20.6
+damage_kind = &"dark"
+attack_speed = 1.15
+crit_chance = 0.2
+strong_against = Array[int]([2, 8])
+health = 120.0
+armor = 0.8999999999999999
+magic_resist = 1.2000000000000002
+status_resist = 0.1
+move_speed = 2.2
+ability = ExtResource("1_hw6ld")
+energy_max = 50.0
+energy_start = 50.0
+energy_per_attack = 8.0

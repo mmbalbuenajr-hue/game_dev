@@ -21,6 +21,7 @@ Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/pr
 | Bart | Cook | tavern | tavern kitchen | soup, bread, ale, pottage |
 | Jocelin | Merchant | trading post | market | buys and sells |
 | Tam | Lamplighter | shed | every fire in town | torches |
+| Ansel | Figurine carver | tavern, back room | table by the market | figurines (docs/conquest.md) |
 | Wat | Lumberjack | cabin | wood, kiln | logs, charcoal, sticks |
 | Hodge | Herdsman | his house by the pens | the town's animals (docs/animals.md) | hay, eggs, milk, wool, meat, butter, cheese, young animals |
 

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_pre0b"]
+
+[resource]
+script = ExtResource("1_pre0b")
+id = &"assassin"
+display_name = "Quiet Feet"
+words = "Knives from every side."
+kind = 1
+key = &"assassin"
+steps = PackedInt32Array(2, 4)
+bonuses = Array[Dictionary]([{
+"crit": 8,
+"energy": 5
+}, {
+"crit": 15,
+"damage": 10
+}])

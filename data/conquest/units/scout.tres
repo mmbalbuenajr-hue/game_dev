@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/quick_knife.tres" id="1_a3jg1"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_8mdku"]
+
+[resource]
+script = ExtResource("2_8mdku")
+id = &"scout"
+display_name = "Scout"
+words = "Small, fast and already behind you."
+role = 3
+faction = &"wildfolk"
+lore = "She knows every path in the forest, and three ways out of every fight."
+damage = 13.4
+attack_speed = 1.15
+crit_chance = 0.2
+strong_against = Array[int]([2])
+health = 86.0
+move_speed = 2.2
+ability = ExtResource("1_a3jg1")
+energy_max = 50.0
+energy_start = 40.0
+energy_per_attack = 8.0

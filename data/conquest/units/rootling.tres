@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/grasping_roots.tres" id="1_50wy7"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_rd0gd"]
+
+[resource]
+script = ExtResource("2_rd0gd")
+id = &"rootling"
+display_name = "Rootling"
+words = "A small, angry piece of the forest."
+role = 8
+faction = &"woodland"
+rarity = 1
+lore = "Someone cut down the wrong tree. This is what grew from the stump."
+damage = 10.3
+damage_kind = &"blunt"
+attack_speed = 0.7
+attack_range = 3
+strong_against = Array[int]([4])
+health = 104.0
+armor = 0.3
+magic_resist = 2.4
+weak_to = Array[StringName]([&"fire", &"slash"])
+move_speed = 1.4
+ability = ExtResource("1_50wy7")
+energy_max = 55.0
+energy_start = 25.0
+energy_per_attack = 12.0

@@ -36,6 +36,7 @@ var _bye: float = 0.0
 var _hidden: Array[CanvasItem] = []
 var _told: Dictionary = {} # "npc about" -> day: once a day
 var _again: float = 0.0
+var _after: Callable # what comes when the talk is over
 var _slots: Array[int] = [] # of the bag, what can be given
 
 
@@ -79,6 +80,7 @@ func open(man: Townsman) -> void:
 		_player.hurt.connect(_on_hurt)
 	_in = 0.0
 	_bye = 0.0
+	_after = Callable()
 	step = ""
 	visible = true
 	CameraZoom.close = true
@@ -151,7 +153,7 @@ func choices() -> Array[Dictionary]:
 	var rel := town.relations
 	var minds := town.minds
 	match step:
-		"bye", "shop":
+		"bye", "shop", "table":
 			return out
 		"quest", "wish":
 			out.append(_choice("yes", "", "hand", true))
@@ -195,6 +197,14 @@ func choices() -> Array[Dictionary]:
 			var drink := _choice("drink", "%s  (%d)" % [minds.you("drink"), Rumours.COST], Settlement.item(&"ale"))
 			drink["off"] = _player.inventory.count_of(Settlement.item(Settlement.COIN)) < Rumours.COST
 			out.append(drink)
+		var player := town.club.profile(npc)
+		if player and player.interest > 0.0:
+			out.append(_choice("play", "", "crown"))
+			if npc == ConquestClub.CARVER:
+				out.append(_choice("figures", "", "coin_stack"))
+				out.append(_choice("sell_figures", "", "coin_stack"))
+			if player.trades:
+				out.append(_choice("swap", "", "hand"))
 		out.append(_choice("give", "", "gift"))
 	out.append(_choice("bye", "", "wave"))
 	return out
@@ -264,6 +274,22 @@ func choose(id: String) -> void:
 			step = "shop"
 			_list = []
 			town.open_panel(who)
+		"play": # he says yes or no; then the talk makes way for the board
+			var said := town.club.answer(who)
+			_reply(town.club.line(said[1], npc))
+			if said[0]:
+				_after = func(man: Townsman) -> void: ConquestScreen.of(get_tree()).play_with(man)
+				step = "table"
+				_bye = 1.5
+		"swap":
+			if rel.level(npc) <= 1:
+				_reply(town.club.line("swap_no", npc))
+			else:
+				_open_box(&"swap")
+		"figures":
+			_open_box(&"buy")
+		"sell_figures":
+			_open_box(&"sell")
 		"give":
 			step = "give"
 			_reply(minds.talk_line(who, "gift"))
@@ -276,6 +302,13 @@ func choose(id: String) -> void:
 			_reply(minds.talk_line(who, "bye_cold" if rel.level(npc) < 2 else "bye"))
 	if visible and who and who.said != _line: # (it came another way: a gift, the thanks, the rumour)
 		_hear()
+
+
+## The talk makes way for the figurines.
+func _open_box(how: StringName) -> void:
+	var man := who
+	close()
+	FigurineTradeScreen.of(get_tree()).open_for(man, how)
 
 
 func give(slot: int) -> void:
@@ -317,8 +350,15 @@ func _process(delta: float) -> void:
 	if step == "shop" and not town.is_shopping():
 		step = ""
 		_reply(town.minds.talk_line(who, "else"))
-	if step == "bye" and not is_speaking():
+	if step in ["bye", "table"] and not is_speaking():
 		_bye -= delta
+		if _bye <= 0.0 and _after.is_valid(): # (he has agreed to a game)
+			var then := _after
+			var man := who
+			_after = Callable()
+			close()
+			then.call(man)
+			return
 		if _bye <= 0.0:
 			close()
 			return

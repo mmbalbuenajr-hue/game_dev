@@ -21,7 +21,7 @@ static func unit(id: StringName) -> FigurineData:
 	return _units.get(id)
 
 
-## All that can be owned, by faction and cost.
+## All that can be owned, by rarity and faction.
 static func units() -> Array[FigurineData]:
 	_read()
 	return _order
@@ -42,17 +42,22 @@ static func _read() -> void:
 			_order.append(u)
 	var fs := FigurineData.FACTIONS.keys()
 	_order.sort_custom(func(a: FigurineData, b: FigurineData) -> bool:
-		if a.faction != b.faction:
-			return fs.find(a.faction) < fs.find(b.faction)
-		return a.cost < b.cost if a.cost != b.cost else String(a.id) < String(b.id))
+		if a.rarity != b.rarity:
+			return a.rarity < b.rarity
+		return fs.find(a.faction) < fs.find(b.faction) if a.faction != b.faction else String(a.id) < String(b.id))
 	for file in _files("synergies"):
 		_synergies.append(load(file) as FigurineSynergy)
+
+
+## Files of the first version that may still lie about on a PC where the new one was unpacked over it.
+const GONE: Array[String] = ["bone_soldier", "fire_brewer", "frost_scholar", "goblin_knife", "king", "lancer", "man_at_arms", "monk", "necromancer", "ogre", "shield_warden", "standard_bearer", "werewolf",
+	"cloister", "crown", "grave", "tank", "wilds"]
 
 
 static func _files(folder: String) -> Array[String]:
 	var out: Array[String] = []
 	for f in ResourceLoader.list_directory(ROOT + folder):
-		if f.ends_with(".tres"):
+		if f.ends_with(".tres") and not f.get_basename() in GONE:
 			out.append(ROOT + folder + "/" + f)
 	out.sort()
 	return out

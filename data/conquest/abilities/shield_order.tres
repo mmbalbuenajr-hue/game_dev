@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_so21r"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_rffma"]
+
+[sub_resource type="Resource" id="Resource_jbm2f"]
+script = ExtResource("1_so21r")
+kind = 3
+power = 3.0
+status = &"guard"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_tesmf"]
+script = ExtResource("1_so21r")
+kind = 2
+power = 0.07
+
+[resource]
+script = ExtResource("2_rffma")
+id = &"shield_order"
+display_name = "Shields Up!"
+words = "Friends near him get much better armor and a small shield."
+aim = 4
+effects = Array[ExtResource("1_so21r")]([SubResource("Resource_jbm2f"), SubResource("Resource_tesmf")])
+radius = 2

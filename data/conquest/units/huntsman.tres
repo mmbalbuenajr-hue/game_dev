@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/hunters_arrow.tres" id="1_r2hus"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_jagir"]
+
+[resource]
+script = ExtResource("2_jagir")
+id = &"huntsman"
+display_name = "Huntsman"
+words = "He follows the blood on the leaves."
+role = 2
+faction = &"wildfolk"
+rarity = 1
+lore = "He never shoots twice at the same deer. If he misses, he says, the deer has earned the day."
+damage = 8.5
+damage_kind = &"pierce"
+attack_speed = 0.8
+attack_range = 4
+crit_chance = 0.08
+strong_against = Array[int]([11])
+health = 53.0
+armor = 0.3
+magic_resist = 0.4
+move_speed = 1.4
+ability = ExtResource("1_r2hus")
+energy_max = 55.0
+energy_start = 15.0
+energy_per_attack = 12.0

@@ -3,8 +3,8 @@
 An auto-battler with figurines. Both sides set up an army on their own rows, unseen; then the carved figurines wake up and fight by
 themselves. Nobody commands them. No figurine is ever lost. No king is needed: he is one figurine like the others, with orders to give.
 
-**Phase 1 (done): the match itself.** F9 opens a test board: against the computer, both sides set up by hand, or two computers to
-watch; lent figurines, nothing is saved. **Later phases:** collecting, merchants, townsfolk, the tavern, other hunters.
+Collecting, armies, townsfolk, the carver, trading, matches between hunters, and matches among the townsfolk at tables are all in.
+F9 still opens the test board (lent figurines, nothing saved).
 
 ## A match
 Set up (drag figurines from the box to a tile, drag to move, right click to take off) → READY → both armies are shown → they wake up →
@@ -26,8 +26,12 @@ less than 5% apart is a draw (`time_up` DRAW: always a draw).
 | Abilities, states, bonuses | `ConquestAbilities`, `ConquestStatus`, `ConquestSynergies` |
 | Phases, result | `ConquestMatch`, `ConquestResult` |
 | An army by the computer | `ConquestRecruiter` |
-| His figurines and three armies | `FigurineBox` |
-| Pictures and mouse | `view/ConquestBoardView`, `view/ConquestScreen` |
+| Somebody's figurines and armies | `FigurineBox` (`Player.figurines`, one per townsman) |
+| Won, lost, against whom | `ConquestRecords` |
+| Townsfolk: who plays, prices, stock, deals, talk | `town/ConquestClub`, `town/ConquestProfile` |
+| Matches at the tables | `town/ConquestTables`, `ConquestTableGame`, `ConquestTableView` |
+| Hunter against hunter | `town/ConquestDuels` |
+| Screens | `view/`: `ConquestScreen` (every match), `ConquestBookScreen`, `FigurineTradeScreen`, `FigurineNews`, `DuelInvite`, `ConquestBoardView`; menu page `ConquestPage` |
 
 `ConquestMatch.between_two(a, b, seed)` plays a whole match at once, unseen (about 0.08 s): for NPC against NPC. Two PCs with the same
 armies and seed get the same fight; `ConquestResult.digest` proves it.
@@ -36,11 +40,48 @@ armies and seed get the same fight; `ConquestResult.digest` proves it.
 - **Fair:** each step the order is shuffled by the seeded dice; whoever is at 0 health falls only at the end of the step, so two can
   fall together. Both sides see the board as twins (`ConquestHex.opposite`). Equal armies win equally often (checked).
 - **Energy:** by itself (4 a second), by each attack (`energy_per_attack`) and by being hurt. Full + cooldown over + worth it = the
-  ability is used. Abilities that always work (`ON_HIT`, `BRACE`, `RISE`) need none and show no bar.
-- **Damage:** armor stops slash, pierce and blunt, magic resistance fire, frost, holy and dark: x 100 / (100 + 5 x points).
-- **States:** stun, freeze, root, taunt, slow, poison, bleed, burn; haste, might, guard. Fire thaws ice, frost puts out fire.
+  ability is used. Abilities that always work (`ON_HIT`, `BRACE`, `RISE`, `WHEN_HIT`, `ON_DEATH`) need none and show no bar.
+- **Damage:** armor stops slash, pierce and blunt, magic resistance fire, frost, holy, dark and shock: x 100 / (100 + 5 x points).
+- **States:** stun, freeze, root, taunt, slow, poison, bleed, burn, broken (less armor); haste, might, guard, thirst (blows heal). Fire thaws ice, frost puts out fire.
 - **No endless loops:** cooldown at least 1 s; after a stun or freeze he can't be held for 2 s; poison adds up to 3 doses; shields don't
   pile up; a summoner calls at most 6 in a fight and the called call nobody; healing gets weaker after 40 s and stops.
+
+## The figurines
+72, and three that are only called in a fight. Rarity gives the points: common 1 (wood), uncommon 2 (bone), rare 3 (iron), epic 4 (silver),
+legendary 5 (gold), mythic 7 (relic); legendary and mythic once in an army. Eight peoples (`FigurineData.FACTIONS`; some belong to two), twelve classes.
+Bonuses at 2 / 4 / 6 different ones (`FigurineSynergy`), two of the same count once (`duplicates_count`), and four for how they stand.
+**Balance:** `tools/conquest_balance.gd -- [fights] [tune] [short]` lets thousands of armies fight and prints the share of wins by figurine, rarity,
+kind of army and skill; `tune` writes `tools/conquest_tuning.json`, then run the builder with `-- force`. Bows are still the strongest kind (0.71), monsters the weakest (0.40).
+
+## The hunter's collection
+`Player.figurines`. Everybody begins with the same twelve, once (`give_starter`; a hunter from an older save gets them on loading). They are no
+items: they take no room in the bag. **Every way to get one is `box.add(id, n, how, day)`** (`how`: starter, bought, traded; quest, chest, dungeon, boss,
+gift are ready for use): it writes the story and shows the notice. `take` gives one away for good; a match only lends (`lend`, `give_back`).
+Up to 12 armies with names; `problems(i)` says what is wrong, for example after selling one that stood in it.
+**The book:** menu page CROWN & CONQUEST, or F at a free table. Collection (filters, names, favourites), Armies, Bonuses, Matches, How to play.
+
+## The town
+- **Profiles** `data/conquest/folk/` (`FOLK` in the data builder): skill (beginner to master), interest, temper, taste, favourites, whether he trades.
+- **Boxes** are filled once by skill (`box_size`, `box_odds`) and saved. An army comes only from its owner's box. Skill never changes numbers: it means more
+  armies thought of (`TRIES`), better places (`PLACES`); experts and masters try armies out at dawn on a thread (`practised`; not on the web) and remember what classes a
+  hunter used last time. They never see the army he is setting up.
+- **A match in a talk:** `answer()` (no: at work unless a friend, asleep, at a table, disliked) → `play()` → `settle()` (records, friendship: `match`, `match_won`,
+  `match_first`, `match_first_master` in docs/relationships.md) → `after_words()`. Leaving in the middle is a loss.
+- **Ansel the carver** (`CARVER`) stands at the table by the market and sleeps in the tavern's back room. 8 kinds, 4 of them new every 3 days, saved. Prices 25 / 80 / 240 / 650 / 1800 / 5000;
+  he pays 35%, less than the best discount, so nothing can be earned by buying and selling.
+- **Trading:** `judge()`: his own are worth more to him, his favourites he keeps (close friends may ask), he always keeps enough for an army.
+- **At the tables:** any furniture with the use `&"conquest"` (one in the tavern, one by the market, craftable at the workbench). In free hours two agree, the table is
+  theirs, they sit, set up, play and talk about what really happens. Little figures show the true match; F looks on. Nobody near: the same steps, played in bundles.
+  Night, a table taken away or no way there: it is called off and counts for nothing. A new tavern needs only tables in it.
+- Gossip about matches is in `TownMinds.small_talk`; all words are `S["conquest"]` in `tools/make_town_speech.py`.
+
+## Two hunters (co-op)
+PLAY TOGETHER in the menu: PLAY CROWN & CONQUEST beside a name, WATCH for a match going on. The host keeps both armies to himself until both are ready, checks
+them against his copy of each box, adds his own dice, and works the match out; the PCs play the same one along. 90 s to set up. Leaving loses; a lost line doesn't.
+Guests ask the host for matches with townsfolk and for every deal, too (`Coop.ask(&"club")`).
+
+## Still to come, ready for it
+Figurines from quests, chests, dungeons and bosses (call `add`), tournaments and bets (`ConquestMatch` and `ConquestRecords` serve), a real new tavern.
 
 ## A new figurine
 A line in `UNITS` (and `ABILITIES`) of `tools/conquest_data_builder.gd` and in `WHO` / `HEADS` of `tools/make_conquest_art.py`, run both,

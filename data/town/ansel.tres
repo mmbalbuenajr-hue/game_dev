@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/ansel_abed.png" id="1_awhso"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ofm7v"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_1fs52"]
+[ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_ouvv0"]
+[ext_resource type="SpriteFrames" path="res://data/town/looks/ansel.tres" id="5_knv01"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="6_kqjh2"]
+
+[resource]
+script = ExtResource("6_kqjh2")
+id = &"ansel"
+display_name = "Ansel"
+trade = "Figurine Carver"
+order = 8
+home = &"tavern"
+workplace = &"market"
+works_at = Array[StringName]([&"conquest_table"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"conquest_table"])
+makes = Array[Dictionary]([{
+"count": 1.0,
+"item": &"wooden_bowl",
+"needs": {
+&"sticks": 2
+}
+}])
+keeps = {
+&"sticks": 6
+}
+commons_share = 0.2
+likes = Array[StringName]([&"ale", &"book_red"])
+starts_with = {
+&"barley_bread": 3,
+&"sticks": 12
+}
+gold = 90
+outgoing = 0.8
+figure = ExtResource("5_knv01")
+abed = ExtResource("1_awhso")
+clothes = Array[ExtResource("2_ofm7v")]([ExtResource("3_1fs52"), ExtResource("4_ouvv0")])
+chest_tint = Color(0.30980393, 0.41568628, 0.44705883, 1)
+legs_tint = Color(0.3529412, 0.27450982, 0.20392157, 1)
+hair_dark = Color(0.3529412, 0.17254902, 0.08627451, 1)
+hair_light = Color(0.5411765, 0.2901961, 0.14901961, 1)
+lines = PackedStringArray("Every knight starts as a stick.", "The nose is the hard part.", "Wood does not lie. People do.", "This one looks like my uncle.")

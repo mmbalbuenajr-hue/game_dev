@@ -44,6 +44,7 @@ var _worked: float = randf_range(30.0, 70.0) ## s until he may take a break
 var _mug: Node2D ## before him on the table in the tavern
 var _bought: bool = false
 var errand: Dictionary = {} ## whom he is on his way to, and why (TownMinds)
+var table_game: ConquestTableGame ## he sits (or is on his way) to a match with a neighbour (ConquestTables)
 var said: String = "" ## his last answer to the player (the panel shows it)
 var spoke_to_hunter: int = -1 ## the day he last walked up to a hunter
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
@@ -126,13 +127,15 @@ func _process(delta: float) -> void:
 		return
 	if not Settlement.at_work or not town.grid.ready_once:
 		return
-	var now := town.role(person)
+	var now := town.role(person) if table_game == null or not table_game.holds() else role # (he plays to the end)
 	if now != role:
 		role = now
 		_stops.clear()
 		errand = {}
 		_linger = 0.0
 		town.talk.leave(self)
+		if table_game:
+			table_game.stop()
 		if doing in [Do.SIT, Do.LIE]:
 			_get_up()
 		_wait = randf_range(0.0, 2.0) + absi(hash(data.id)) % 14 # not everyone at the stroke of the bell
@@ -184,6 +187,9 @@ func _new_role() -> void:
 
 
 func _think() -> void:
+	if table_game:
+		table_game.seat(self)
+		return
 	if not errand.is_empty() and town.minds.meet(self):
 		return
 	match role:
@@ -473,7 +479,7 @@ func is_seated() -> bool:
 # ---------------------------------------------------------------- with a neighbour (TownTalk)
 
 func free_to_talk() -> bool:
-	return not chatting and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll"] and _heard <= 0.0 and not town.is_talking(self)
+	return not chatting and table_game == null and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll"] and _heard <= 0.0 and not town.is_talking(self)
 
 
 func listen_to(who: Townsman) -> void:

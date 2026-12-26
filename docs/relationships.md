@@ -1,6 +1,6 @@
 # Friends and foes: the relationship system
 
-How each of the eleven townsfolk feels about each player. Code `game/town/relations/`, data `data/town/relations/`
+How each of the twelve townsfolk feels about each player. Code `game/town/relations/`, data `data/town/relations/`
 (designer-editable; first made by `tools/relationship_builder.gd`, `-- force` overwrites). It sits under the minds (docs/town.md):
 what they say, forgive, give and charge asks `Relations`.
 
@@ -56,3 +56,7 @@ So far: bonds grow by talk, trade, gifts and shared evenings, and drift each nig
 
 ## A new townsman
 Give him a `RelationshipProfile` in `data/town/relations/` (without one he is neutral and plain).
+
+## Crown & Conquest
+Events `match` (a game with him), `match_won` (he was beaten and doesn't mind), `match_first` (first win against somebody experienced), `match_first_master`, `swap` (a trade).
+The second game of a day counts half, then there is a daily limit. Proud ones don't like to lose. See docs/conquest.md.

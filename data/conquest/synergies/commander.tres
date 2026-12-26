@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_4cjrs"]
+
+[resource]
+script = ExtResource("1_4cjrs")
+id = &"commander"
+display_name = "War Council"
+words = "Leaders who talk to each other."
+kind = 1
+key = &"commander"
+steps = PackedInt32Array(2)
+bonuses = Array[Dictionary]([{
+"energy": 12,
+"health": 6
+}])

@@ -11,9 +11,9 @@ kind = 1
 key = &"cavalry"
 steps = PackedInt32Array(2, 3)
 bonuses = Array[Dictionary]([{
-"damage": 10,
-"health": 10
+"damage": 6,
+"health": 8
 }, {
-"damage": 20,
-"health": 15
+"damage": 12,
+"health": 13
 }])

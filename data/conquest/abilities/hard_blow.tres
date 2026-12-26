@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_uvfx6"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_u2c24"]
+
+[sub_resource type="Resource" id="Resource_tl1dt"]
+script = ExtResource("1_uvfx6")
+power = 2.1
+
+[resource]
+script = ExtResource("2_u2c24")
+id = &"hard_blow"
+display_name = "Hard Blow"
+words = "One strong hit."
+effects = Array[ExtResource("1_uvfx6")]([SubResource("Resource_tl1dt")])

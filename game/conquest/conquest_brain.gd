@@ -48,7 +48,7 @@ static func choose(f: ConquestFight, u: ConquestUnit) -> int:
 
 
 static func _score(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, rule: int) -> int:
-	var far := ConquestHex.gap(u.cell, e.cell)
+	var far := f.nav.gap(u.cell, e.cell)
 	var score := far * 100
 	match rule:
 		T.WEAKEST: # of those he can reach already, the one nearest its end
@@ -59,11 +59,11 @@ static func _score(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, rule: int
 		T.STRONGEST:
 			score = far * 30 - e.damage * e.data.attack_speed_points() / 2000 + (400 if e.is_held() or e.has(&"root") else 0)
 		T.BACKLINE:
-			score = far * 12 + e.health / 100 + e.armor / 20 - (170 if e.stands_back() else 0)
+			score = far * 12 + e.health / 100 + e.armor / 20 - (170 if e.behind else 0)
 		T.CROWD: # where they stand thickest, best from afar
 			score = far * 25
 			for o in f.units:
-				if o.alive and o.side == e.side and o.id != e.id and ConquestHex.gap(o.cell, e.cell) <= 1:
+				if o.alive and o.side == e.side and o.id != e.id and f.nav.gap(o.cell, e.cell) <= 1:
 					score -= 45
 			if e.data.role == R.SPEARMAN:
 				score += 120
@@ -74,7 +74,7 @@ static func _score(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, rule: int
 				score -= 250
 			if e.charging:
 				score -= 200
-	if u.data.role == R.TANK and e.target >= 0 and e.target != u.id and f.units[e.target].side == u.side and f.units[e.target].stands_back():
+	if u.data.role == R.GUARDIAN and e.target >= 0 and e.target != u.id and f.units[e.target].side == u.side and f.units[e.target].behind:
 		score -= 130 # after those who go for the weak ones behind him
 	if far <= 1 and e.target == u.id and u.data.role != R.ASSASSIN:
 		score -= 60 # who is at his throat comes first
@@ -85,7 +85,7 @@ static func _score(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, rule: int
 
 ## The square he steps to next (his own: he stays).
 static func next_square(f: ConquestFight, u: ConquestUnit) -> Vector2i:
-	if u.stands_back():
+	if u.behind:
 		var away := _step_back(f, u)
 		if away != u.cell:
 			return away
@@ -102,9 +102,9 @@ static func _step_back(f: ConquestFight, u: ConquestUnit) -> Vector2i:
 		return u.cell
 	var near: Array[ConquestUnit] = []
 	for e in f.units:
-		if e.alive and e.side != u.side and ConquestHex.gap(e.cell, u.cell) <= 2 and not e.stands_back():
+		if e.alive and e.side != u.side and f.nav.gap(e.cell, u.cell) <= 2 and not e.behind:
 			near.append(e)
-	if near.is_empty() or not near.any(func(e: ConquestUnit) -> bool: return ConquestHex.gap(e.cell, u.cell) <= 1):
+	if near.is_empty() or not near.any(func(e: ConquestUnit) -> bool: return f.nav.gap(e.cell, u.cell) <= 1):
 		return u.cell
 	var best := u.cell
 	var most := _danger(u.cell, near)
@@ -132,15 +132,15 @@ static func _with_the_others(f: ConquestFight, u: ConquestUnit) -> Vector2i:
 	var by := -1
 	var least := 1 << 30
 	for a in f.units:
-		if a.alive and a.side == u.side and a.id != u.id and not a.stands_back():
-			var far := ConquestHex.gap(a.cell, u.cell) * 100 + a.id
+		if a.alive and a.side == u.side and a.id != u.id and not a.behind:
+			var far := f.nav.gap(a.cell, u.cell) * 100 + a.id
 			if far < least:
 				least = far
 				by = a.id
 	if by < 0:
 		return u.cell
 	# a leader who strikes helps in the line
-	if u.data.role == R.COMMANDER and u.target >= 0 and ConquestHex.gap(u.cell, f.units[u.target].cell) <= 2:
+	if u.data.role == R.COMMANDER and u.target >= 0 and f.nav.gap(u.cell, f.units[u.target].cell) <= 2:
 		return f.nav.step(u.cell, f.units[u.target].cell, u.data.attack_range, u.side)
 	return f.nav.step(u.cell, f.units[by].cell, 2, u.side)
 

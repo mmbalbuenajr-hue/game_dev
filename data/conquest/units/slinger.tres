@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/head_shot.tres" id="1_mnjfe"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_w0jgr"]
+
+[resource]
+script = ExtResource("2_w0jgr")
+id = &"slinger"
+display_name = "Slinger"
+words = "A boy with a sling and many stones."
+role = 2
+faction = &"wildfolk"
+lore = "There are always more stones. That is the beauty of it."
+damage = 6.800000000000001
+damage_kind = &"blunt"
+attack_speed = 0.8
+attack_range = 4
+crit_chance = 0.08
+health = 45.0
+move_speed = 1.4
+ability = ExtResource("1_mnjfe")
+energy_max = 55.0
+energy_start = 15.0
+energy_per_attack = 12.0

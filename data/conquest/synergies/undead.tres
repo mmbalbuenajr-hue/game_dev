@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_p42n7"]
+
+[resource]
+script = ExtResource("1_p42n7")
+id = &"undead"
+display_name = "Undead"
+words = "Hard to kill. Some of them get up again."
+key = &"undead"
+steps = PackedInt32Array(2, 4, 6)
+bonuses = Array[Dictionary]([{
+"health": 8,
+"steady": 15
+}, {
+"health": 12,
+"rise": 30,
+"steady": 25
+}, {
+"health": 18,
+"regen": 0.8,
+"rise": 40,
+"steady": 35
+}])

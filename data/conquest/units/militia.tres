@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/stand_together.tres" id="1_ctr68"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_lvomy"]
+
+[resource]
+script = ExtResource("2_lvomy")
+id = &"militia"
+display_name = "Militia"
+words = "A man from the village with a spear and two days of training."
+lore = "When the bell rings, he puts down his bread and picks up his spear. He would like his bread back after."
+damage = 10.4
+damage_kind = &"pierce"
+crit_chance = 0.07
+health = 105.0
+armor = 1.5
+ability = ExtResource("1_ctr68")
+energy_max = 50.0
+energy_start = 20.0

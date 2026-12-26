@@ -408,6 +408,24 @@ a: ...Do it again. It was nice. /note
 }
 # Tales they pass on. _own: it happened to the teller; _of: to someone else ({s}).
 S["news"] = {
+ "match_own": talk("""
+a: I beat {w} at Crown & Conquest!
+b: Again? Poor {w}.
+a: He says the table is crooked. /laugh
+
+a: Ask me who won. Go on, ask me!
+b: Who won?
+a: I did! Against {w}! /laugh
+"""),
+ "match_of": talk("""
+a: {S} and {w} played Crown & Conquest. {S} won.
+b: Did {w} cry?
+a: No. But he looked at the wall for a long time. /laugh
+
+a: Did you see the game? {S} beat {w}.
+b: I like the little horses best.
+a: Everybody likes the little horses.
+"""),
  "sale_own": talk("""
 a: I sold {goods} to {w} today!
 b: Did he pay you?
@@ -900,9 +918,58 @@ M = {  # friends (0-100, 50 when not named), what they dream of [words, cost], w
  "jocelin": {"bonds": {"osric": 38, "aldous": 60, "hodge": 44}, "dreams": [["a cart with red wheels", 630], ["a very fine hat", 720], ["a house in the city", 1050]], "asks": ["wolf_pelt", "boar_hide", "spider_silk"]},
  "tam": {"bonds": {"godric": 36, "aldous": 70, "wat": 72}, "dreams": [["a longer ladder", 90], ["a golden lamp", 180], ["one full night of sleep", 270]], "asks": ["sticks", "plant_fiber", "slime_gel"]},
  "wat": {"bonds": {"tam": 72, "rowan": 40, "hob": 66, "osric": 60}, "dreams": [["an axe with my name on it", 120], ["a cart for my wood", 225], ["a chair I did not make", 300]], "asks": ["mushrooms", "nuts", "leather"]},
+ "ansel": {"bonds": {"bart": 70, "aldous": 64, "tam": 66, "jocelin": 42}, "dreams": [["a set of German knives", 140], ["a piece of real ebony", 260], ["a small shop with a big window", 480]], "asks": ["heartwood", "sticks", "living_bark"]},
  "hodge": {"bonds": {"osric": 34, "rowan": 62, "jocelin": 44, "bart": 60}, "dreams": [["a bell for every cow", 110], ["a strong young bull", 240], ["a dog that listens", 315]], "asks": ["wild_garlic", "plant_fiber", "wolf_pelt"]},
 }
 S["folk"] = M
+S["you"].update({"play": "Let's play Crown & Conquest.", "swap": "Let's trade figurines.", "figures": "Show me your figurines.", "sell_figures": "I want to sell some figurines."})
+
+# Crown & Conquest (ConquestClub, ConquestTables). {0} and {1}: names. One line each, short, easy.
+S["conquest"] = {k: one(v) for k, v in {
+ "yes": """Yes! I have a new plan.\nSure. Sit down, sit down!\nOh, I hoped you would ask!\nFine. But do not cry when you lose.\nLet me get my box.""",
+ "yes_break": """For you, my work can wait a little.\nA short break? Yes!""",
+ "yes_again": """Again? You never get tired, do you?\nAnother game? Good!\nThis time I will win.""",
+ "yes_rival": """You! I waited all day for this.\nToday I will beat you. I feel it.""",
+ "busy": """Maybe later. I have to work now.\nNot now. The work does not do itself.\nAsk me this evening!""",
+ "night": """Now? It is the middle of the night!\nI want to sleep. Ask me tomorrow.""",
+ "at_table": """I am playing already. Maybe later?\nWait, wait. I am in the middle of a game!""",
+ "never": """Little wooden soldiers? No, thank you.\nI do not play. I have real work.\nThat game? I never understood it.""",
+ "cold": """With you? No.\nI only play with friends.""",
+ "won": """Ha! I win! Well played.\nThat was fun! For me.\nGood game. You will get better.""",
+ "won_close": """Oh, that was close!\nOne more hit and you had me!""",
+ "lost": """Well played.\nYou win this time.\nI need a better army.""",
+ "lost_close": """So close! Next time!\nThat was closer than I thought.""",
+ "lost_better": """You have got better!\nYou practise at night, right?""",
+ "lost_proud": """Hm. The sun was in my eyes.\nYou had luck. Only luck.\nI do not want to talk about it.""",
+ "lost_rival": """Tomorrow. Same time. I will be ready.\nI will find out how you did that!""",
+ "lost_respect": """You are good. Very good. I like that.\nFinally somebody who can play!""",
+ "draw": """Nobody left? Then nobody wins!\nA draw! That does not happen often.""",
+ "swap": """Let me see. What do you have?\nTrade? Always!\nShow me your box, and I show you mine.""",
+ "swap_no": """My figurines stay with me.\nI do not want to trade today.""",
+ "deal": """Done! A good trade.\nYes! Take it, before I change my mind.""",
+ "deal_low": """No, no. Mine is worth more.\nYou want to rob me? A little more, please.\nHm. Not enough.""",
+ "deal_loved": """That one? Never! It is my best friend.\nNo. I love that one.""",
+ "deal_army": """Then I can not make an army any more!\nI need some for myself, you know.""",
+ "deal_poor": """I do not have that much gold.""",
+ "deal_empty": """And what do we trade?""",
+ "shop": """Every one cut by hand! Look at the little noses.\nTake your time. They do not run away. I think.\nNew ones come every few days.""",
+ "shop_sell": """Let me look. Oh, this one had a hard life.\nI pay fair. Not much, but fair.""",
+ "new_here": """Good day! I am Ansel. I cut little soldiers out of wood. I will stay here for a while.""",
+ "t_ask": """{1}, a game?\nCrown & Conquest, {1}?\nI brought my box. You have time?""",
+ "t_yes": """Why not!\nSit down. I will beat you.\nYes! But a quick one.""",
+ "t_setup": """Let me try something new.\nI have waited to use this knight.\nYour archers will not help you today.\nThat is a strange army.\nLet us see what you have.\nWait... no. Here. Yes.\nDo not look yet!""",
+ "t_setup_rival": """You will not win this time.\nI have practised!\nYou got better since yesterday. Me too.""",
+ "t_start": """Go, go, go!\nNow it starts!\nForward!""",
+ "t_any": """Hold the line!\nCome on!\nWhat are you doing? Go left!\nThat was a clever plan.\nI can not look.\nStay together!""",
+ "t_lost_guardian": """There goes my guardian.\nMy wall is down!""", "t_lost_archer": """My archers! No!\nI should watch my archers more.""", "t_lost_king": """My leader! Oh no.""",
+ "t_lost_any": """That was a good one.\nAuch!\nHe was my favourite!""", "t_lost_dear": """Do you know what that one cost?!\nNot that one!""",
+ "t_assassin": """Not that knife man again!\nBehind you! Behind you!""", "t_charge": """My rider is through!\nHere comes the horse!""", "t_kill": """Got one!\nHa! Did you see that?\nOne less!""",
+ "t_winning": """This looks good!\nYou can give up now, you know.""", "t_losing": """This does not look good.\nIt is not over yet!""",
+ "t_won": """I win!\nThat is one more for me.\nWell played. Same time tomorrow?\nVictory!""", "t_lost": """I need a better plan.\nYou win this time.\nI will get you next time.\nWell played.""",
+ "t_lost_proud": """The table is crooked.\nThat does not count.""", "t_draw": """Both dead? Really?\nNobody wins. Again?""", "t_stop": """I have to go. We finish it another day.""",
+ "gossip_won": """I beat {1} at Crown & Conquest!\nAsk {1} who won yesterday. Go on, ask!""", "gossip_lost": """{1} beat me at Crown & Conquest. I do not want to talk about it.\n{1} is better at that game than I thought.""",
+ "gossip_rival": """{1} and I play all the time. It is {w} to {l} now.""", "gossip_best": """Nobody here plays better than {1}.\nDo not play against {1}. You will lose.""", "gossip_box": """{1} has a {goods}! A real one!\nDid you see the {goods} of {1}? Beautiful.""",
+}.items()}
 
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent.parent / "data/town/speech.json"

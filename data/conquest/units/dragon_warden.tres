@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/dragon_fire.tres" id="1_vjatq"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_srnaw"]
+
+[resource]
+script = ExtResource("2_srnaw")
+id = &"dragon_warden"
+display_name = "Dragon Warden"
+words = "The last one who guards the last egg."
+role = 5
+faction = &"ancient"
+second_faction = &"elemental"
+rarity = 5
+most_in_army = 1
+lore = "All the dragons are dead, says the king. The thing on her shoulder yawns, and burns his curtains."
+damage = 13.700000000000001
+damage_kind = &"fire"
+attack_speed = 0.8
+attack_range = 2
+strong_against = Array[int]([4, 11])
+health = 128.0
+armor = 2.5
+magic_resist = 2.0
+weak_to = Array[StringName]([&"frost"])
+status_resist = 0.3
+move_speed = 1.4
+ability = ExtResource("1_vjatq")
+energy_start = 30.0
+energy_per_attack = 12.0

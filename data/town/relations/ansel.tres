@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_4xely"]
+
+[resource]
+script = ExtResource("1_4xely")
+npc_id = &"ansel"
+pace = 1.1
+traits = Array[StringName]([&"cheerful", &"patient", &"curious"])
+interests = Array[StringName]([&"curious", &"patient", &"cheerful"])
+hobby = "giving every figurine a name"
+fear = "a dull knife"
+food = &"cheese_tart"
+loved = Array[StringName]([&"heartwood", &"living_bark", &"duskwood"])
+liked = Array[StringName]([&"boar_tusk", &"wolf_fang", &"book_red", &"ale", &"wooden_bowl"])
+disliked = Array[StringName]([&"charcoal", &"torch"])
+hated = Array[StringName]([&"slime_gel"])
+stories = PackedStringArray("My first figurine was a duck. It was a king, really. Everybody said: nice duck.", "I walk from town to town. In every town I leave one figurine and take one friend with me. In my head, I mean.", "My father wanted me to make doors. I made one door. It had a small knight on it. He kept that door.", "I once cut a whole army for a lord. He burned it when he was cold. Now I only sell to people who play.")
+lines = {
+"close": PackedStringArray("I made one that looks like you. It never loses. I do not sell it.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"heartwood",
+"n": 2,
+"reward": &"coin",
+"reward_n": 70,
+"thanks": "Feel how smooth it is! There is a hero in there. I only have to let him out.",
+"words": "I want to cut something really fine. For that I need heartwood, two pieces. Can you find some?"
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "discount",
+"share": 0.08
+}, {
+"at": 60,
+"kind": "discount",
+"share": 0.15
+}, {
+"at": 80,
+"kind": "discount",
+"share": 0.22
+}])

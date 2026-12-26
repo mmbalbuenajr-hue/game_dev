@@ -2,12 +2,13 @@ class_name ConquestScreen
 extends MenuPage
 ## Crown & Conquest on the screen (docs/conquest.md), in the menu's style: the box of figurines on the left, the board in the middle,
 ## the army's points and bonuses on the right. Setting up, the reveal, the fight, the result.
-## For now a test board only, opened with F9 (`debug_conquest`): against the computer, both sides set up by hand, or two computers to
-## watch. Who sits there in the end (townsfolk, other hunters) comes with later phases: ConquestMatch doesn't care.
+## Whom he plays (Kind): a townsman (Conversation), another hunter (ConquestDuels), nobody (he looks on at a table in the town or
+## at two hunters), or the test board (F9, `debug_conquest`): against the computer, both sides by hand, or two computers.
 ## Mouse: a figurine in the box, then a tile; or drag it; a figurine on the board: drag to move, right click to take it back.
 ## Keys: 1-3 the army, F ready / go on, 1 2 4 speed in the fight, Esc leaves. Group conquest_screen; made by main.gd.
 
-enum Step { OFF, SETUP, REVEAL, FIGHT, DONE }
+enum Kind { TEST, TOWN, DUEL, WATCH }
+enum Step { OFF, SETUP, WAIT, REVEAL, FIGHT, DONE }
 enum Against { COMPUTER, MYSELF, WATCH }
 
 const FRAME := Rect2(6, 22, 628, 290)
@@ -20,12 +21,16 @@ const GREEN := Color("8fbf6a")
 const WARM := Color(0.45, 0.29, 0.14, 0.9)
 const AGAINST: Array[String] = ["COMPUTER", "BOTH ARE ME", "ONLY WATCH"]
 
+var kind: Kind = Kind.TEST
 var step: Step = Step.OFF
 var against: Against = Against.COMPUTER
 var game: ConquestMatch
 var side: int = 0 ## who looks at the board now; while both sides are set up by hand, first 0, then 1
 var speed: int = 1
-var boxes: Array[FigurineBox] = [FigurineBox.new(), FigurineBox.new()] ## each side's figurines (lent ones for testing)
+var boxes: Array[FigurineBox] = [null, null] ## the test board's figurines (lent)
+var rival: Townsman ## the townsman he plays
+var peer: int = 0 ## or the other hunter
+var table: ConquestTableGame ## or the match he looks on at
 
 var _player: Player
 var _board: ConquestBoardView
@@ -42,6 +47,14 @@ var _ticks: float = 0.0
 var _sure: bool = false # he has pressed "give up" once
 var _bonus: Array[Dictionary] = []
 var _over_bonus: int = -1
+var _match: Dictionary = {} # a townsman's side of it (ConquestClub.play)
+var _settled: bool = true
+var _gave_up: bool = false
+var _liked: float = 0.0 # how much more the townsman likes him for it
+var _row: int = 0 # the box, scrolled down
+var _clock: float = 0.0 # s left to set up
+var _words: String = "" # what the other says at the end
+var _wants_again: bool = false # the other hunter
 
 
 func _ready() -> void:
@@ -69,39 +82,163 @@ static func of(tree: SceneTree) -> ConquestScreen:
 
 
 func box() -> FigurineBox:
-	return boxes[side]
+	if kind == Kind.TEST or _player == null:
+		if boxes[side] == null:
+			boxes[side] = FigurineBox.full()
+		return boxes[side]
+	return _player.figurines
 
 
 # ---------------------------------------------------------------- beginning and leaving
 
 func open_test() -> void:
-	_player = get_tree().get_first_node_in_group(&"player") as Player
-	if step != Step.OFF or _player == null or _player.is_knocked_out() or _player.talking:
+	if _sit_down(Kind.TEST):
+		game = ConquestMatch.make("You", "Rival")
+		_begin_setup()
+
+
+## A game with one of the townsfolk (he has said yes).
+func play_with(who: Townsman) -> void:
+	if _sit_down(Kind.TOWN):
+		rival = who
+		game = ConquestMatch.make("You", who.town.minds.called(who.data.id))
+		var rel := who.town.relations
+		if not rel.felt.is_connected(_on_felt):
+			rel.felt.connect(_on_felt)
+		_begin_setup()
+
+
+## A game with another hunter (ConquestDuels): `which` side is his, `time` s to set up.
+func duel(whom: int, which: int, time: float) -> void:
+	if kind == Kind.DUEL and step != Step.OFF and peer == whom:
+		pass # (once more)
+	elif not _sit_down(Kind.DUEL):
+		ConquestDuels.of(get_tree()).leave()
 		return
+	peer = whom
+	var names := ["You", ConquestDuels.of(get_tree()).name_of(whom)]
+	game = ConquestMatch.make(names[which], names[1 - which])
+	_begin_setup(which)
+	_clock = time
+
+
+## He looks on at a table in the town.
+func watch(g: ConquestTableGame) -> void:
+	if g.game == null or not _sit_down(Kind.WATCH):
+		return
+	table = g
+	game = g.game
+	speed = 1
+	_look_from(0)
+	_board.clear()
+	_board.cover = 0.0
+	g.ticked.connect(_on_ticked)
+	if g.state == ConquestTableGame.State.SETUP:
+		step = Step.WAIT
+		for i in 2:
+			_board.show_army(g.armies[i], i, i * 100)
+	else:
+		_join_in()
+
+
+## Or at two hunters: their match, played along from where it must be by now.
+func watch_duel(d: Dictionary) -> void:
+	if not _sit_down(Kind.WATCH):
+		return
+	table = null
+	game = ConquestMatch.make(d["names"][0], d["names"][1])
+	for i in 2:
+		game.ready_up(i, ConquestArmy.from_data(d["armies"][i]), int(d["dice"][i]))
+	_look_from(0)
+	_board.clear()
+	game.begin()
+	var behind := (Time.get_ticks_msec() - int(d["since"])) / 1000.0 - 3.2
+	for i in int(behind * game.rules.ticks_per_second * game.rules.shown_at):
+		game.step()
+	speed = 1
+	_join_in()
+
+
+func _join_in() -> void:
+	step = Step.FIGHT if game.phase == ConquestMatch.Phase.FIGHT else Step.DONE
+	_t = 1.0
+	_board.take(game.fight)
+	_board.awake = 1.0
+	_board.cover = 0.0
+
+
+func _on_ticked(what: Array[Array]) -> void:
+	if step == Step.WAIT:
+		_join_in()
+	if step == Step.FIGHT:
+		_board.play(game.fight, what, game.rules.shown_at)
+		if game.phase == ConquestMatch.Phase.DONE:
+			_finish()
+
+
+## Makes room on the screen. False if he can't sit down now.
+func _sit_down(what: Kind) -> bool:
+	_player = get_tree().get_first_node_in_group(&"player") as Player
+	if step != Step.OFF or _player == null or _player.is_knocked_out() or _player.in_boat() or _player.is_flying():
+		return false
+	for node in get_tree().get_nodes_in_group(&"esc_closes"): # whatever is open makes way
+		if node != self and node is CanvasItem and (node as CanvasItem).visible:
+			(node as CanvasItem).visible = false
+	for menu in get_parent().get_children():
+		if menu is SettingsMenu and (menu as SettingsMenu).visible:
+			(menu as SettingsMenu).close()
+	kind = what
 	_player.set_combat_stance(false, false)
 	_player.talking = true
 	if not _player.hurt.is_connected(_on_hurt):
 		_player.hurt.connect(_on_hurt)
-	game = ConquestMatch.make("You", "Rival")
-	_begin_setup()
 	_hidden.clear()
 	for other in get_parent().get_children():
 		var item := other as CanvasItem
-		if item and item != self and item.visible:
+		if item and item != self and item.visible and not item is FigurineNews:
 			item.visible = false
 			_hidden.append(item)
 	visible = true
+	return true
 
 
-func _begin_setup() -> void:
+func _on_felt(npc: StringName, points: float) -> void:
+	if rival and npc == rival.data.id:
+		_liked += points
+
+
+func _begin_setup(which: int = 0) -> void:
 	step = Step.SETUP
 	_hand = &""
 	_ticks = 0.0
 	_sure = false
 	_note_left = 0.0
-	_look_from(0)
+	_row = 0
+	_clock = 0.0
+	_match = {}
+	_settled = true
+	_gave_up = false
+	_liked = 0.0
+	_words = ""
+	_wants_again = false
+	_look_from(which)
 	_board.clear()
+	_drop_unowned()
 	_army_changed()
+
+
+## A saved army may name figurines he hasn't got any more: they stay out, and he is told.
+func _drop_unowned() -> void:
+	var kept := ConquestArmy.new()
+	var lost: Array[String] = []
+	for u in box().army().units:
+		if ConquestDeployment.why_not(kept, u["id"], u["cell"], game.rules, box().spare()) == "":
+			kept.units.append(u)
+		else:
+			lost.append(ConquestBook.unit(u["id"]).display_name if ConquestBook.unit(u["id"]) else "?")
+	if not lost.is_empty():
+		box().set_army(kept)
+		_say("Not in your box any more: %s." % ", ".join(lost))
 
 
 func _look_from(which: int) -> void:
@@ -114,17 +251,43 @@ func close() -> void:
 
 
 func _leave() -> void:
+	if kind == Kind.TOWN and step in [Step.REVEAL, Step.FIGHT]: # he gets up from the table: lost
+		_gave_up = true
+	_settle()
+	if kind == Kind.DUEL:
+		ConquestDuels.of(get_tree()).leave()
+	if table and table.ticked.is_connected(_on_ticked):
+		table.ticked.disconnect(_on_ticked)
 	step = Step.OFF
 	for item in _hidden:
 		if is_instance_valid(item):
 			item.visible = true
 	_hidden.clear()
 	for b in boxes:
-		b.give_back()
+		if b:
+			b.give_back()
 	if _player:
+		_player.figurines.give_back()
 		_player.talking = false
+	if rival and _words != "" and is_instance_valid(rival):
+		SpeechBubble.say(rival.knight, _words, 24.0 if rival.is_seated() else 36.0, 2.2)
 	game = null
+	table = null
+	rival = null
+	peer = 0
 	_board.clear()
+
+
+## The match with a townsman is written down and felt, once.
+func _settle() -> void:
+	if _settled or kind != Kind.TOWN:
+		return
+	_settled = true
+	var club := ConquestClub.of(get_tree())
+	if Coop.guest():
+		club.ask_settle(_gave_up)
+	else:
+		club.settle(_match, 1 if _gave_up else -9)
 
 
 func _on_hurt(_amount: float) -> void:
@@ -141,8 +304,9 @@ func _army_changed() -> void:
 
 
 func choose_army(i: int) -> void:
-	if step == Step.SETUP:
-		box().chosen = clampi(i, 0, FigurineBox.ARMIES - 1)
+	if step == Step.SETUP and not box().armies.is_empty():
+		box().chosen = posmod(i, box().armies.size())
+		_drop_unowned()
 		_army_changed()
 
 
@@ -168,36 +332,120 @@ func take_off(cell: Vector2i) -> StringName:
 func ready_up() -> void:
 	if step != Step.SETUP:
 		return
-	if against == Against.WATCH and box().army().units.is_empty():
+	if kind == Kind.TEST and against == Against.WATCH and box().army().units.is_empty():
 		press("auto")
-	var wrong := game.ready_up(side, box().army(), randi() & 0x3fffffff, box().spare())
+	var dice := randi() & 0x3fffffff
+	var wrong := ConquestDeployment.problems(box().army(), game.rules, box().spare())
 	if not wrong.is_empty():
 		_say(wrong[0])
 		return
-	box().lend(box().army())
-	if against == Against.MYSELF and side == 0: # now the other side, unseen by the first
-		_hand = &""
-		_board.clear()
-		_look_from(1)
-		_army_changed()
-		_say("%s is ready. Now set up the army of %s." % [game.names[0], game.names[1]])
+	_hand = &""
+	var army := box().army().copy()
+	match kind:
+		Kind.TEST:
+			game.ready_up(side, army, dice)
+			box().lend(army)
+			if against == Against.MYSELF and side == 0: # now the other side, unseen by the first
+				_board.clear()
+				_look_from(1)
+				_army_changed()
+				_say("%s is ready. Now set up the army of %s." % [game.names[0], game.names[1]])
+				return
+			if against != Against.MYSELF:
+				var seed_ := randi() & 0x3fffffff
+				game.ready_up(1, ConquestRecruiter.army(seed_, game.rules, {}, {}, 3), seed_)
+			_reveal()
+		Kind.TOWN:
+			game.ready_up(0, army, dice)
+			box().lend(army)
+			step = Step.WAIT
+			var club := ConquestClub.of(get_tree())
+			if Coop.guest():
+				club.ask_match(rival.data.id, army, dice, _his_army)
+			else:
+				_match = club.play(rival.data.id, army, dice, box().owned, Relations.ME, "You")
+				_his_army([_match["army"], _match["dice"]] if not _match.is_empty() else [])
+		Kind.DUEL:
+			box().lend(army)
+			step = Step.WAIT
+			ConquestDuels.of(get_tree()).ready_up(army, dice)
+
+
+## The townsman has set up, too.
+func _his_army(his: Array) -> void:
+	if step != Step.WAIT or kind != Kind.TOWN:
 		return
-	if against != Against.MYSELF:
-		var seed_ := randi() & 0x3fffffff
-		game.ready_up(1, ConquestRecruiter.army(seed_, game.rules), seed_)
+	if his.is_empty() or not game.ready_up(1, ConquestArmy.from_data(his[0]), int(his[1])).is_empty():
+		box().give_back()
+		game = game.rematch()
+		_begin_setup()
+		_say("That did not work. Try again.")
+		return
+	_settled = false
+	_reveal()
+
+
+## What comes from the other hunter, by way of the host.
+func hear(what: String, more: Array) -> void:
+	if kind != Kind.DUEL or step == Step.OFF:
+		return
+	match what:
+		"is_ready":
+			_say("%s is ready." % game.names[1 - side])
+		"wrong":
+			_player.figurines.give_back()
+			step = Step.SETUP
+			_say(String(more[0]))
+		"fight": # [both armies, both dice]
+			game = ConquestMatch.make(game.names[0], game.names[1])
+			for i in 2:
+				game.ready_up(i, ConquestArmy.from_data(more[0][i]), int(more[1][i]))
+			_reveal()
+		"again":
+			_wants_again = true
+			_say("%s wants to play again." % game.names[1 - side])
+		"result": # the host saw it end another way: his word counts
+			if game.result:
+				game.result.winner = int(more[0])
+		"gone":
+			_say({"late": "Time is up. The game is off.", "left": "%s has left the table.", "lost": "%s is gone."}[more[0]].replace("%s", game.names[1 - side]))
+			if step == Step.DONE:
+				peer = 0
+			else:
+				Coop.me.notice.emit(_note.to_upper())
+				close()
+
+
+func _reveal() -> void:
 	step = Step.REVEAL
 	_t = 0.0
-	_look_from(0)
+	if kind == Kind.TEST:
+		_look_from(0)
 	_board.clear()
 	for i in 2:
 		_board.show_army(game.army(i), i, i * 100)
+		for u in game.army(i).units: # he has met them now
+			_player.figurines.see(u["id"])
 	_board.fits = []
 	_player.play_sound(&"leaves_rustle")
 
 
 func again() -> void:
-	for b in boxes:
-		b.give_back()
+	if kind == Kind.WATCH:
+		return
+	if kind == Kind.DUEL:
+		if peer:
+			_say("Waiting for %s." % game.names[1 - side])
+			ConquestDuels.of(get_tree()).again()
+		return
+	if kind == Kind.TOWN and rival:
+		var said := ConquestClub.of(get_tree()).answer(rival)
+		if not said[0]:
+			_say(ConquestClub.of(get_tree()).line(said[1], rival.data.id))
+			return
+	for b: FigurineBox in boxes + [_player.figurines]:
+		if b:
+			b.give_back()
 	game = game.rematch()
 	_begin_setup()
 
@@ -210,6 +458,10 @@ func give_up() -> void:
 		_sure = true
 		_say("Do you want to give up? Press it again.")
 		return
+	_gave_up = true
+	if kind == Kind.DUEL:
+		ConquestDuels.of(get_tree()).leave()
+		peer = 0
 	game.give_up(side)
 	_finish()
 
@@ -223,6 +475,22 @@ func _process(delta: float) -> void:
 	if _player == null or _player.is_knocked_out():
 		close()
 		return
+	if rival and (not is_instance_valid(rival) or _player.global_position.distance_to(rival.knight.global_position) > 160.0) and step == Step.SETUP:
+		close()
+		return
+	if rival: # (he waits for him: no walking off to work)
+		rival.listen()
+		if Coop.guest() and fmod(_t, 6.0) < delta:
+			Coop.ask(&"talk", [rival.data.id])
+	if table and table.state == ConquestTableGame.State.GONE and step != Step.DONE:
+		close()
+		return
+	if _clock > 0.0 and step == Step.SETUP:
+		_clock -= delta
+		if _clock <= 0.0: # time is up: as it stands
+			if box().army().units.is_empty():
+				press("auto")
+			ready_up()
 	_t += delta
 	_board.position = _off() + BOARD_AT
 	match step:
@@ -237,7 +505,7 @@ func _process(delta: float) -> void:
 				_board.cover = 0.0
 				step = Step.FIGHT
 				_player.play_sound(&"shield_slam")
-		Step.FIGHT:
+		Step.FIGHT when table == null:
 			_ticks += minf(delta, 0.1) * game.rules.ticks_per_second * speed * game.rules.shown_at
 			while _ticks >= 1.0 and step == Step.FIGHT:
 				_ticks -= 1.0
@@ -261,14 +529,21 @@ func _show_where() -> void:
 func _finish() -> void:
 	step = Step.DONE
 	_t = 0.0
-	for b in boxes: # all go home, the fallen too
-		b.give_back()
+	for b: FigurineBox in boxes + [_player.figurines]: # all go home, the fallen too
+		if b:
+			b.give_back()
+	_settle()
+	if kind == Kind.TOWN:
+		var won := 1 if game.result.winner == 0 else (-1 if game.result.winner == 1 else 0)
+		_words = ConquestClub.of(get_tree()).after_words(rival.data.id, won, absi(game.result.strength[0] - game.result.strength[1]) < 250)
+	elif kind == Kind.DUEL and peer:
+		ConquestDuels.of(get_tree()).done(game.result.digest)
 	_player.play_sound(&"shield_ready" if game.result.winner == side else (&"shield_break" if game.result.winner == 1 - side else &"trunk_knock"))
 
 
 ## Straight to the end.
 func skip() -> void:
-	if step == Step.FIGHT:
+	if step == Step.FIGHT and table == null:
 		while game.phase == ConquestMatch.Phase.FIGHT:
 			_board.play(game.fight, game.step(), 8.0)
 		_board.settle()
@@ -290,8 +565,16 @@ func _buttons() -> Array: # [what, words, rect, lit]
 	var x := SIDE.position.x + 13.0
 	match step:
 		Step.SETUP:
-			return [["against", "AGAINST: " + AGAINST[against], Rect2(x, 231, 130, 16), false], ["auto", "CHOOSE FOR ME", Rect2(x, 249, 130, 16), false], ["clear", "TAKE ALL OFF", Rect2(x, 267, 130, 16), false],
-				["ready", "READY", Rect2(x, 288, 130, 16), true]]
+			var out: Array = [["against", "AGAINST: " + AGAINST[against], Rect2(x, 231, 130, 16), false]] if kind == Kind.TEST else []
+			out.append_array([["auto", "CHOOSE FOR ME", Rect2(x, 249, 130, 16), false], ["clear", "TAKE ALL OFF", Rect2(x, 267, 130, 16), false],
+				["ready", "READY", Rect2(x, 288, 130, 16), true]])
+			return out
+		Step.WAIT when kind == Kind.WATCH:
+			return [["leave", "LEAVE", Rect2(x, 288, 130, 16), false]]
+		Step.FIGHT when kind == Kind.WATCH:
+			return [["leave", "LEAVE", Rect2(x, 288, 130, 16), false]]
+		Step.DONE when kind == Kind.WATCH or (kind == Kind.DUEL and peer == 0):
+			return [["leave", "LEAVE", Rect2(320 - 65, 222, 130, 16), true]]
 		Step.FIGHT:
 			return [["speed", "SPEED  X%d" % speed, Rect2(x, 252, 130, 16), false], ["skip", "SHOW THE END", Rect2(x, 270, 130, 16), false], ["give_up", "GIVE UP?" if _sure else "GIVE UP", Rect2(x, 288, 130, 16), _sure]]
 		Step.DONE:
@@ -305,10 +588,10 @@ func press(what: String) -> void:
 			if side == 0:
 				against = ((against + 1) % 3) as Against
 		"auto":
-			box().armies[box().chosen] = ConquestRecruiter.army(randi() & 0xffffff, game.rules, {}, box().spare())
+			box().set_army(ConquestRecruiter.army(randi() & 0xffffff, game.rules, {}, box().spare(), 3))
 			_army_changed()
 		"clear":
-			box().armies[box().chosen] = ConquestArmy.new()
+			box().set_army(ConquestArmy.new())
 			_army_changed()
 		"ready":
 			ready_up()
@@ -328,12 +611,27 @@ func _shelf(i: int) -> Rect2:
 	return Rect2(BOX.position + Vector2(i % 4, i / 4) * CELL, CELL - Vector2(1, 1))
 
 
-func _slot(i: int) -> Rect2:
-	return Rect2(SIDE.position.x + 50 + i * 34, SIDE.position.y + 38, 30, 14)
+## What he owns, sixteen to a view; the wheel turns on.
+func _in_box() -> Array[FigurineData]:
+	var out: Array[FigurineData] = []
+	for d in ConquestBook.units():
+		if box().count(d.id) > 0:
+			out.append(d)
+	return out
+
+
+func _shown() -> Array[FigurineData]:
+	var all := _in_box()
+	_row = clampi(_row, 0, maxi(ceili(all.size() / 4.0) - 4, 0))
+	return all.slice(_row * 4, _row * 4 + 16)
+
+
+func _slot(i: int) -> Rect2: # < the army >
+	return Rect2(SIDE.position.x + (0.0 if i == 0 else SIDE.size.x - 14.0), SIDE.position.y + 34, 14, 14)
 
 
 func _on_shelf(at: Vector2) -> StringName:
-	var all := ConquestBook.units()
+	var all := _shown()
 	for i in all.size():
 		if _shelf(i).has_point(at):
 			return all[i].id
@@ -363,6 +661,9 @@ func _gui_input(event: InputEvent) -> void:
 		elif _own_cell(_mouse).x >= 0:
 			take_off(_own_cell(_mouse))
 		return
+	if mb.pressed and step == Step.SETUP and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_row += 1 if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+		return
 	if mb.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if mb.pressed:
@@ -380,9 +681,9 @@ func _down() -> void:
 			return
 	if step != Step.SETUP:
 		return
-	for i in FigurineBox.ARMIES:
+	for i in 2:
 		if _slot(i).has_point(_mouse):
-			choose_army(i)
+			choose_army(box().chosen + (1 if i == 1 else -1))
 			return
 	if _hand != &"" and _own_cell(_mouse).x >= 0:
 		_drop()
@@ -449,12 +750,15 @@ func _input(event: InputEvent) -> void:
 			Step.SETUP:
 				ready_up()
 			Step.DONE:
-				again()
+				if kind == Kind.WATCH:
+					close()
+				else:
+					again()
 	for i in 4:
 		if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
 			if step == Step.SETUP:
-				choose_army(mini(i, FigurineBox.ARMIES - 1))
-			elif step == Step.FIGHT and i != 2:
+				choose_army(i)
+			elif step == Step.FIGHT and i != 2 and kind != Kind.WATCH:
 				speed = i + 1
 
 
@@ -471,7 +775,9 @@ func _draw() -> void:
 	UiFrame.text_centered(self, "CROWN & CONQUEST", Vector2(320, ribbon.y + 11), UiFrame.INK, false)
 	_name_plate(game.names[1 - side], Vector2(320, 48), ConquestBoardView.THEIRS, step == Step.SETUP and game.is_ready(1 - side))
 	_name_plate(game.names[side], Vector2(320, 298), ConquestBoardView.MINE, false)
-	if step in [Step.SETUP, Step.REVEAL]:
+	if kind == Kind.WATCH and step == Step.WAIT:
+		_draw_watch_setup()
+	elif step in [Step.SETUP, Step.WAIT, Step.REVEAL]:
 		_draw_shelf()
 		_draw_side()
 	else:
@@ -529,7 +835,7 @@ func _plate_at(r: Rect2, label: String, on: bool, ci: CanvasItem = null) -> void
 
 
 func _draw_shelf() -> void:
-	var all := ConquestBook.units()
+	var all := _shown()
 	var free := box().spare()
 	var army := box().army()
 	for i in all.size():
@@ -556,12 +862,13 @@ func _draw_side() -> void:
 	draw_rect(Rect2(x + 1, y + 13, roundf((w - 2) * minf(float(points) / game.rules.budget, 1.0)), 3), Color("c8963a"))
 	text("FIGURINES", Vector2(x, y + 29), CREAM)
 	text_right("%d / %d" % [army.units.size(), game.rules.max_units], Vector2(x + w, y + 29), LIT)
-	text("ARMY", Vector2(x, y + 48), CREAM)
-	for i in FigurineBox.ARMIES:
+	for i in 2:
 		var r := _slot(i)
-		var on := i == box().chosen
-		plate(r, WARM if on else Color(0.03, 0.035, 0.045, 0.75), GOLD if on or r.has_point(_mouse) else LINE)
-		text_mid(["I", "II", "III"][i], r.get_center() + Vector2(0, 3), LIT if on else CREAM)
+		plate(r, Color(0.03, 0.035, 0.045, 0.75), GOLD if r.has_point(_mouse) and step == Step.SETUP else LINE)
+		text_mid("<" if i == 0 else ">", r.get_center() + Vector2(0, 3), CREAM)
+	FigurineArt.write_mid(self, box().armies[box().chosen]["name"], Vector2(x + w / 2.0, y + 45), 13, LIT)
+	if kind == Kind.DUEL and step == Step.SETUP and _clock > 0.0:
+		text_mid("%d:%02d" % [int(_clock) / 60, int(_clock) % 60], Vector2(BOARD_AT.x + 262, 48), RED if _clock < 15.0 else LIT)
 	heading("BONUSES", Vector2(x, y + 68), w)
 	_over_bonus = -1
 	_board.hint_cells = []
@@ -583,12 +890,33 @@ func _draw_side() -> void:
 		text_right("%d / %d" % [b["n"], next], Vector2(x + w, y + 82 + i * 12), GREEN if on else DIM)
 
 
+## He looks on while they set up: what each has on the board.
+func _draw_watch_setup() -> void:
+	for i in 2:
+		var x := BOX.position.x if i == 0 else SIDE.position.x
+		var army: ConquestArmy = table.armies[i] if table else null
+		text(game.names[i].to_upper(), Vector2(x, BOX.position.y + 8), (ConquestBoardView.MINE if i == 0 else ConquestBoardView.THEIRS).lightened(0.3))
+		for k in mini(army.units.size(), 12) if army else 0:
+			text(ConquestBook.unit(army.units[k]["id"]).display_name.to_upper(), Vector2(x, BOX.position.y + 24 + k * 10), CREAM)
+	_draw_card(CARD)
+
+
+## Which bonuses an army has, in a few words (while it fights).
+func _draw_active(x: float, y: float, of_side: int) -> void:
+	var on: Array[String] = []
+	for b in ConquestSynergies.of(game.army(of_side)):
+		if int(b["step"]) >= 0:
+			on.append((b["synergy"] as FigurineSynergy).display_name)
+	if not on.is_empty():
+		paragraph(", ".join(on), Vector2(x, y), 156.0, GOLD.darkened(0.15))
+
+
 ## A side's figurines in the fight, with what is left of them.
 func _draw_ranks(x: float, of_side: int) -> void:
 	var y := BOX.position.y
 	var w := 156.0
 	var c := ConquestBoardView.MINE if of_side == side else ConquestBoardView.THEIRS
-	text("YOUR ARMY" if of_side == side else "THEIR ARMY", Vector2(x, y + 8), c.lightened(0.3))
+	text(game.names[of_side].to_upper() if kind == Kind.WATCH else ("YOUR ARMY" if of_side == side else "THEIR ARMY"), Vector2(x, y + 8), c.lightened(0.3))
 	text_right("%d%%" % (game.fight.strength(of_side) / 10), Vector2(x + w, y + 8), LIT)
 	var row := 0
 	for u in game.fight.units:
@@ -602,24 +930,20 @@ func _draw_ranks(x: float, of_side: int) -> void:
 		if u.alive:
 			draw_rect(Rect2(at + Vector2(117, 3), Vector2(roundf(38.0 * u.health / u.most), 2)), c)
 		row += 1
-
-
-const BONUS_WORDS := {&"magic": "magic armor", &"speed": "hit speed", &"move": "walking speed", &"crit": "lucky hits", &"steady": "less stun and poison", &"regen": "health a second"}
+	if of_side != side:
+		_draw_active(x, y + 26 + row * 10, of_side)
 
 
 ## The figurine he points at: what it is and does.
 func _draw_card(r: Rect2) -> void:
 	var d: FigurineData = null
-	if _over_bonus >= 0 and step == Step.SETUP:
+	if _over_bonus >= 0 and _over_bonus < _bonus.size() and step == Step.SETUP:
 		var s: FigurineSynergy = _bonus[_over_bonus]["synergy"]
 		plate(r)
 		text(s.display_name.to_upper(), r.position + Vector2(7, 12), GOLD)
 		var y := paragraph(s.words, r.position + Vector2(7, 26), r.size.x - 12, CREAM) + 3
 		for i in s.steps.size():
-			var parts: Array[String] = []
-			for k: Variant in s.bonuses[i]:
-				parts.append("+%s%s %s" % [str(snappedf(float(s.bonuses[i][k]), 0.1)).trim_suffix(".0"), "" if String(k) in ["armor", "magic", "energy"] else "%", BONUS_WORDS.get(StringName(k), String(k))])
-			y = paragraph("%d: %s" % [s.steps[i], ", ".join(parts)], Vector2(r.position.x + 7, y), r.size.x - 12, GREEN if int(_bonus[_over_bonus]["step"]) >= i else DIM)
+			y = paragraph("%d: %s" % [s.steps[i], FigurineArt.bonus_words(s.bonuses[i])], Vector2(r.position.x + 7, y), r.size.x - 12, GREEN if int(_bonus[_over_bonus]["step"]) >= i else DIM)
 		return
 	if step == Step.FIGHT or step == Step.DONE:
 		if _board.pointed >= 0 and _board.pointed < game.fight.units.size():
@@ -633,14 +957,15 @@ func _draw_card(r: Rect2) -> void:
 		d = ConquestBook.unit(id) if id != &"" else null
 	if d == null and not step in [Step.SETUP, Step.FIGHT]:
 		return
-	plate(r)
+	plate(r, Color(0.03, 0.035, 0.045, 0.75), FigurineArt.RARITY[d.rarity].darkened(0.4) if d else LINE)
 	if d == null:
-		paragraph("Click a figurine, then a square in your three rows. Right click takes it off." if step == Step.SETUP else ("The figurines fight alone now. Point at one to see what it can do." if step == Step.FIGHT else ""), r.position + Vector2(7, 14), r.size.x - 14, DIM)
+		paragraph("Click a figurine, then a place in your three rows. Right click takes it off." if step == Step.SETUP else ("The figurines fight alone now. Point at one to see what it can do." if step == Step.FIGHT else ""), r.position + Vector2(7, 14), r.size.x - 14, DIM)
 		return
 	var x := r.position.x + 7
 	text(d.display_name.to_upper(), Vector2(x, r.position.y + 11), LIT)
 	text_right(str(d.cost), Vector2(r.end.x - 7, r.position.y + 11), GOLD)
-	text("%s, %s" % [d.role_name().to_upper(), d.faction_name().to_upper()], Vector2(x, r.position.y + 21), GOLD)
+	FigurineArt.gem(self, Vector2(r.end.x - 22, r.position.y + 8), d.rarity)
+	text("%s, %s" % [d.role_name().to_upper(), " + ".join(d.factions().map(func(f: StringName) -> String: return FigurineData.FACTIONS[f])).to_upper()], Vector2(x, r.position.y + 21), GOLD)
 	var half := r.size.x / 2.0
 	var facts: Array = [["HEALTH", d.health], ["DAMAGE", d.damage], ["ARMOR", d.armor], ["HITS/S", d.attack_speed], ["MAGIC AR.", d.magic_resist], ["LUCK %", d.crit_chance * 100.0], ["WALK", d.move_speed], ["REACH", d.attack_range]]
 	for i in facts.size():
@@ -661,23 +986,27 @@ func _draw_result() -> void:
 	var b := Rect2(176, 104, 288, 144)
 	UiFrame.gilded(_front, b)
 	_front.draw_rect(b.grow(-6), Color("0b0c0f"))
-	var won := r.winner == side
-	_big("Victory!" if won else ("A Draw" if r.winner < 0 else "Defeat"), 142, 1.0)
-	var why := "Both armies fell together." if r.winner < 0 and not r.out_of_time else ("Time is up. " + ("Both armies are equally strong." if r.winner < 0 else "The stronger army wins.") if r.out_of_time else ("Their army is beaten." if won else "Your army is beaten."))
+	var won := r.winner == side or kind == Kind.WATCH and r.winner >= 0
+	_big(game.names[r.winner] + " wins!" if kind == Kind.WATCH and r.winner >= 0 else "Victory!" if won else ("A Draw" if r.winner < 0 else "Defeat"), 142, 1.0)
+	var why := "Both armies fell together." if r.winner < 0 and not r.out_of_time else ("Time is up. " + ("Both armies are equally strong." if r.winner < 0 else "The stronger army wins.") if r.out_of_time else ("%s's army is beaten." % game.names[1 - r.winner] if kind == Kind.WATCH else "Their army is beaten." if won else "Your army is beaten."))
 	if r.gave_up >= 0:
 		why = "You gave up." if r.gave_up == side else "They gave up."
 	UiFrame.text_centered(_front, why.to_upper(), Vector2(320, 158), CREAM)
-	UiFrame.text_centered(_front, "LEFT: YOU %d%%   %s %d%%   AFTER %d SECONDS" % [r.strength[side] / 10, game.names[1 - side].to_upper(), r.strength[1 - side] / 10, roundi(r.seconds)], Vector2(320, 171), DIM)
+	UiFrame.text_centered(_front, "LEFT: %s %d%%   %s %d%%   AFTER %d SECONDS" % [game.names[side].to_upper(), r.strength[side] / 10, game.names[1 - side].to_upper(), r.strength[1 - side] / 10, roundi(r.seconds)], Vector2(320, 171), DIM)
 	var best := r.best_of(side)
 	if not best.is_empty():
 		_front.draw_texture_rect_region(_board.picture(best["id"]), Rect2(180, 177, 60, 40), Rect2(0, 0, 60, 40))
-		UiFrame.text(_front, "YOUR BEST: %s" % ConquestBook.unit(best["id"]).display_name.to_upper(), Vector2(238, 194), LIT)
+		UiFrame.text(_front, ("BEST: %s" if kind == Kind.WATCH else "YOUR BEST: %s") % ConquestBook.unit(best["id"]).display_name.to_upper(), Vector2(238, 194), LIT)
 		var did: Array[String] = ["%d damage" % best["dealt"]]
 		if int(best["healed"]) > 0:
 			did.append("%d healed" % best["healed"])
 		if int(best["kills"]) > 0:
 			did.append("%d beaten" % best["kills"])
 		UiFrame.text(_front, ", ".join(did).to_upper(), Vector2(238, 206), GREEN)
+	if _words != "":
+		FigurineArt.write_mid(_front, "\"%s\"" % _words, Vector2(320, 258), 14, LIT)
+	if absf(_liked) >= 0.5:
+		UiFrame.text(_front, "%s LIKES YOU MORE" % game.names[1].to_upper() if _liked > 0.0 else "%s IS ANGRY" % game.names[1].to_upper(), Vector2(238, 217), Color("e89aa0"))
 	for p: Array in _buttons():
 		_plate_at(p[2], p[1], p[3], _front)
 
@@ -687,10 +1016,10 @@ func _draw_hint() -> void:
 	draw_rect(hint_, Color(0.02, 0.025, 0.03, 0.9))
 	draw_rect(Rect2(hint_.position, Vector2(hint_.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(hint_.position + Vector2(0, hint_.size.y - 1), Vector2(hint_.size.x, 1)), GOLD.darkened(0.55))
-	var words := _note if _note_left > 0.0 else String({Step.SETUP: "Set up your army. It is hidden until both are ready.", Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
+	var words := _note if _note_left > 0.0 else String({Step.SETUP: "Set up your army. It is hidden until both are ready.", Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % game.names[1 - side], Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
 	text(words.to_upper(), hint_.position + Vector2(10, 13), GOLD if _note_left > 0.0 else LIT)
 	var x := hint_.end.x - 10.0
-	for k: Array in [["ESC", "LEAVE"], ["F", {Step.SETUP: "READY", Step.DONE: "AGAIN"}.get(step, "")]]:
+	for k: Array in [["ESC", "LEAVE"], ["F", {Step.SETUP: "READY", Step.DONE: "AGAIN" if kind != Kind.WATCH else "LEAVE"}.get(step, "")]]:
 		if k[1] == "":
 			continue
 		x -= UiFrame.width(k[1])

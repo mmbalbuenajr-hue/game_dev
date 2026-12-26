@@ -81,6 +81,7 @@ const THINGS := {
 	"shop_counter": ["Shop Counter", "Trades", F.THING, Vector2i(4, 1), ["shop_counter", "shop_counter:flip"], {"logs": 5, "plant_fiber": 4}, "Goods to look at, not to touch.", {}],
 	"market_stall": ["Market Stall", "Trades", F.THING, Vector2i(4, 1), ["market_stall"], {"logs": 6, "plant_fiber": 8}, "A striped awning keeps the sun off the cabbages.", {}],
 	"grain_bin": ["Granary Bin", "Trades", F.THING, Vector2i(3, 1), ["grain_bin"], {"logs": 8, "stones": 2}, "The whole town's food and seeds. Holds 40 things.", {"slots": 40, "use": &"granary"}],
+	"conquest_table": ["Crown & Conquest Table", "Furniture", F.THING, Vector2i(4, 2), ["conquest_table"], {"logs": 6, "sticks": 4, "iron_ingot": 1}, "A board of hexagons and two stools. Somebody will sit down.", {"use": &"conquest", "places": [Vector2(-26, 0), Vector2(26, 0)], "seat": 2}],
 	"stock_rack": ["Stockpile", "Trades", F.THING, Vector2i(4, 1), ["stock_rack"], {"logs": 8, "stones": 6}, "The whole town's timber, stone, ore and fuel. Holds 40 things.", {"slots": 40, "use": &"stockpile"}],
 	"fuel_bin": ["Charcoal Bin", "Trades", F.THING, Vector2i(2, 1), ["fuel_bin"], {"logs": 3, "stones": 1}, "Full of fire that hasn't happened yet.", {}],
 	"fish_rack": ["Fish Rack", "Trades", F.THING, Vector2i(3, 1), ["fish_rack"], {"logs": 2, "sticks": 4}, "The smell keeps thieves away.", {}],

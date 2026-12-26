@@ -19,13 +19,15 @@ const SIGNS := {
 	"star": ["...Y...", "...Y...", "YYYYYYY", ".YYYYY.", "..YYY..", ".YY.YY.", ".Y...Y."], "shield": ["BBBBBBB", "BWWBWWB", "BBBBBBB", "BWWBWWB", ".BWBWB.", "..BBB..", "...B..."],
 	"gift": [".R...R.", "..R.R..", "YYYRYYY", "YYYRYYY", "RRRRRRR", "YYYRYYY", "YYYRYYY"], "book": ["BBBBBBB", "BWWBWWB", "BWWBWWB", "BWWBWWB", "BWWBWWB", "BBBBBBB", "...B..."],
 	"wave": [".C.C.C.", ".C.C.C.", ".CCCCC.", "CCCCCC.", "CCCCCC.", ".CCCC..", "..CC..."],
+	"crown": ["Y..Y..Y", "Y..Y..Y", "YY.Y.YY", "YYYYYYY", "YYRYRYY", "YYYYYYY"], "coin_stack": ["..DDD..", ".DOOOD.", "..DOD..", ".DOOOD.", ".DOOOD.", "DDDDDDD"],
 	"note": ["..CCCC.", "..C..C.", "..C..C.", ".CC.CC.", "CCC.CCC", ".C...C."]}
 const TINT := {"C": Color("e4cfa4"), "K": Color("1c1410"), "R": Color("c8483a"), "Y": Color("e8b341"), "O": Color("b5764a"), "S": Color("cfd4d6"), "D": Color("8a6a44"), "B": Color("5a86a8"), "W": Color("e8efef")}
 const EVENTS := {&"talk": ["mouth", "TALKED"], &"trade": ["coin", "TRADED"], &"drink": ["ale", "A DRINK TOGETHER"], &"company": ["note", "KEPT COMPANY"], &"feast": ["star", "FEASTED TOGETHER"],
 	&"gift_loved": ["", "A GIFT, MUCH LOVED"], &"gift_liked": ["", "A GIFT, WELL LIKED"], &"gift_neutral": ["", "A GIFT"], &"gift_disliked": ["", "A GIFT, NOT LIKED"], &"gift_hated": ["", "A GIFT, HATED"],
 	&"relief": ["", "HELP IN NEED"], &"request": ["", "BROUGHT WHAT WAS ASKED"], &"quest": ["", "DID A FAVOUR"], &"housing": ["house", "PUT THE HOUSE RIGHT"], &"protect": ["shield", "KEPT SAFE FROM BEASTS"],
 	&"supply": ["barley", "FILLED THE STORES"], &"hunt": ["sword", "HUNTED THE BEASTS"], &"great_hunt": ["sword", "FELLED A GREAT BEAST"], &"struck": ["cross", "A BLOW"], &"theft": ["cross", "A THEFT"],
-	&"broken_promise": ["hand", "BROKE A PROMISE"], &"neglect": ["cross", "LEFT IN NEED"], &"level": ["star", ""]}
+	&"broken_promise": ["hand", "BROKE A PROMISE"], &"neglect": ["cross", "LEFT IN NEED"], &"level": ["star", ""], &"match": ["crown", "PLAYED CROWN & CONQUEST"], &"match_won": ["crown", "A GOOD MATCH"], &"match_first": ["crown", "THE FIRST VICTORY"], &"match_first_master": ["crown", "BEAT A MASTER"],
+	&"swap": ["coin", "TRADED FIGURINES"]}
 
 static var selected: int = 0
 var _town: Settlement

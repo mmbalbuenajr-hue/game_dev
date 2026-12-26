@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_fnq11"]
+
+[resource]
+script = ExtResource("1_fnq11")
+npc_id = &"rowan"
+skill = 4
+temper = 1
+taste = {
+"archer": 1.0,
+"monster": 1.0,
+"wildfolk": 1.8,
+"woodland": 0.6
+}
+favourites = Array[StringName]([&"huntsman", &"dire_wolf", &"ancient_huntress"])
+bold = 0.7
+careful = 0.3

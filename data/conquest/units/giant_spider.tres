@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/web.tres" id="1_mjipg"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_t2dss"]
+
+[resource]
+script = ExtResource("2_t2dss")
+id = &"giant_spider"
+display_name = "Giant Spider"
+words = "The web is not the bad part."
+role = 8
+faction = &"woodland"
+rarity = 3
+lore = "It ate a horse in the spring and the man who came to look for the horse in the summer."
+damage = 16.400000000000002
+damage_kind = &"pierce"
+attack_speed = 0.7
+attack_range = 2
+health = 154.0
+armor = 0.8999999999999999
+magic_resist = 3.2
+weak_to = Array[StringName]([&"fire"])
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_mjipg")
+energy_max = 55.0
+energy_start = 30.0
+energy_per_attack = 12.0

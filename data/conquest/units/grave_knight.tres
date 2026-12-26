@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/rise_again.tres" id="1_r3l7t"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_xn131"]
+
+[resource]
+script = ExtResource("2_xn131")
+id = &"grave_knight"
+display_name = "Grave Knight"
+words = "He was buried with his armor on."
+role = 0
+faction = &"undead"
+rarity = 2
+lore = "He promised to guard the bridge until the king came back. The king has been dead for two hundred years. So has he."
+damage = 11.8
+attack_speed = 0.7
+crit_chance = 0.03
+health = 189.0
+armor = 4.6
+magic_resist = 1.8
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.15000000000000002
+move_speed = 1.3
+ability = ExtResource("1_r3l7t")

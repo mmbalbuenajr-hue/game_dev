@@ -3,21 +3,30 @@ extends Resource
 ## One kind of figurine (data/conquest/units/, designer-editable): what it costs, how it fights, how it looks. Its role says whom
 ## it goes for and how it moves (ConquestBrain).
 
-enum Role { TANK, WARRIOR, ARCHER, ASSASSIN, CAVALRY, SPEARMAN, SUPPORT, HEALER, CONTROLLER, SUMMONER, COMMANDER, MONSTER }
+enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC }
+enum Role { GUARDIAN, WARRIOR, ARCHER, ASSASSIN, CAVALRY, SPEARMAN, SUPPORT, HEALER, CONTROLLER, SUMMONER, COMMANDER, MONSTER }
 ## Whom it goes for. BY_ROLE: as its role does.
 enum Target { BY_ROLE, NEAREST, WEAKEST, STRONGEST, BACKLINE, CROWD, RIDERS }
 
-const ROLE_NAMES: Array[String] = ["Tank", "Warrior", "Archer", "Assassin", "Cavalry", "Spearman", "Support", "Healer", "Controller", "Summoner", "Commander", "Monster"]
-const FACTIONS := {&"crown": "Crown", &"cloister": "Cloister", &"wilds": "Wilds", &"grave": "Grave"}
-const MAGIC: Array[StringName] = [&"fire", &"frost", &"holy", &"dark"] ## magic resistance stops these, armor the others
+const ROLE_NAMES: Array[String] = ["Guardian", "Warrior", "Archer", "Assassin", "Cavalry", "Spearman", "Support", "Healer", "Controller", "Summoner", "Commander", "Monster"]
+const RARITY_NAMES: Array[String] = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]
+const FACTIONS := {&"kingdom": "Kingdom", &"wildfolk": "Wildfolk", &"goblinkin": "Goblinkin", &"undead": "Undead", &"woodland": "Woodland", &"forsaken": "Forsaken",
+	&"elemental": "Elemental", &"ancient": "Ancient"}
+## What each role is good and bad at, in easy words (the book).
+const ROLE_GOOD := ["Takes many blows and keeps enemies off his friends.", "Good at almost everything, with nothing special needed.", "Hits from far away.", "Jumps on the weak ones at the back.", "Breaks lines and hits crowds hard.", "Stops riders. Hits from the second row.", "Makes all friends near him better.", "Keeps the others alive.", "Holds enemies where they are.", "Brings more fighters while the fight goes on.", "Gives orders. An army with him hits harder.", "Strong and fast, needs no help."]
+const ROLE_BAD := ["Does little damage.", "No big trick up his sleeve.", "Weak when somebody stands next to him.", "Falls quickly if he is caught.", "Runs onto pikes.", "Slow. Bad against archers.", "Weak alone.", "Can not fight well himself.", "Falls quickly when reached.", "Needs time and protection.", "Worth little without an army.", "Pikes and long weapons hurt it."]
+const MAGIC: Array[StringName] = [&"fire", &"frost", &"holy", &"dark", &"shock"] ## magic resistance stops these, armor the others
 
 @export var id: StringName
 @export var display_name: String = ""
 @export_multiline var words: String = ""
 @export var role: Role = Role.WARRIOR
-@export var faction: StringName = &"crown"
-@export var cost: int = 1 ## recruitment points
-@export var one_only: bool = false ## only one in an army (the king)
+@export var faction: StringName = &"kingdom"
+@export var second_faction: StringName ## counts for this one too ("": none)
+@export var rarity: Rarity = Rarity.COMMON
+@export var own_cost: int = 0 ## recruitment points, if not what its rarity costs (ConquestRules.rarity_cost)
+@export var most_in_army: int = 0 ## how many may stand in one army (0: as many as he owns)
+@export_multiline var lore: String = ""
 @export var called_only: bool = false ## nobody owns it: it is called during a fight
 @export_group("Attack")
 @export var damage: float = 8.0
@@ -26,10 +35,12 @@ const MAGIC: Array[StringName] = [&"fire", &"frost", &"holy", &"dark"] ## magic 
 @export var attack_range: int = 1 ## tiles
 @export var crit_chance: float = 0.05
 @export var crit_damage: float = 1.6
+@export var strong_against: Array[Role] = [] ## roles that take ConquestRules.strong_worth more from it
 @export_group("Defence")
 @export var health: float = 60.0
 @export var armor: float = 0.0
 @export var magic_resist: float = 0.0
+@export var weak_to: Array[StringName] = [] ## damage kinds that hurt it more by the same share
 @export var status_resist: float = 0.0 ## share by which bad states are shorter
 @export_group("Moving")
 @export var move_speed: float = 1.6 ## tiles a second
@@ -39,6 +50,36 @@ const MAGIC: Array[StringName] = [&"fire", &"frost", &"holy", &"dark"] ## magic 
 @export var energy_max: float = 60.0 ## the ability needs this much
 @export var energy_start: float = 0.0
 @export var energy_per_attack: float = 10.0
+
+
+var cost: int:
+	get:
+		return own_cost if own_cost > 0 else ConquestBook.rules().rarity_cost[rarity]
+
+
+func factions() -> Array[StringName]:
+	var out: Array[StringName] = [faction]
+	if second_faction != &"":
+		out.append(second_faction)
+	return out
+
+
+func rarity_name() -> String:
+	return RARITY_NAMES[rarity]
+
+
+func strengths() -> String:
+	var out: String = ROLE_GOOD[role]
+	if not strong_against.is_empty():
+		out += " Strong against %s." % " and ".join(strong_against.map(func(r: int) -> String: return ROLE_NAMES[r].to_lower() + ("s" if r != Role.CAVALRY else "")))
+	return out
+
+
+func weaknesses() -> String:
+	var out: String = ROLE_BAD[role]
+	if not weak_to.is_empty():
+		out += " Weak to %s." % " and ".join(weak_to.map(func(k: StringName) -> String: return {&"holy": "holy light", &"dark": "dark magic", &"slash": "blades", &"blunt": "hammers", &"pierce": "spears and arrows", &"shock": "lightning"}.get(k, String(k))))
+	return out
 
 
 func role_name() -> String:

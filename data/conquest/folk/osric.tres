@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_f1tne"]
+
+[resource]
+script = ExtResource("1_f1tne")
+npc_id = &"osric"
+taste = {
+"kingdom": 1.0,
+"spearman": 0.8,
+"support": 1.0
+}
+favourites = Array[StringName]([&"peasant_levy", &"militia"])
+bold = 0.3
+careful = 0.8
+risk = 0.2

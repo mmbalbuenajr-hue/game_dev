@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_jj40y"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_u5nq0"]
+
+[resource]
+script = ExtResource("2_u5nq0")
+id = &"call_spiders"
+display_name = "Come, Little Ones"
+words = "Two small spiders come to help."
+aim = 9
+cooldown = 6.0
+summons = &"called_spider"
+count = 2

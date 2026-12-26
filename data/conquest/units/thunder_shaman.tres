@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/lightning.tres" id="1_bhwl8"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_c6hfv"]
+
+[resource]
+script = ExtResource("2_c6hfv")
+id = &"thunder_shaman"
+display_name = "Thunder Shaman"
+words = "He asks the sky. The sky answers."
+role = 8
+faction = &"elemental"
+second_faction = &"wildfolk"
+rarity = 3
+lore = "Lightning hit him twice. The second time he said thank you."
+damage = 10.9
+damage_kind = &"shock"
+attack_speed = 0.7
+attack_range = 4
+health = 78.0
+armor = 0.8999999999999999
+magic_resist = 3.2
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_bhwl8")
+energy_max = 55.0
+energy_start = 25.0
+energy_per_attack = 12.0

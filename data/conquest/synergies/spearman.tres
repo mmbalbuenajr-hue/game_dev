@@ -6,14 +6,14 @@
 script = ExtResource("1_n4670")
 id = &"spearman"
 display_name = "Pike Block"
-words = "Pikes together hit harder."
+words = "Long weapons together hit harder."
 kind = 1
 key = &"spearman"
-steps = PackedInt32Array(2, 3)
+steps = PackedInt32Array(2, 4)
 bonuses = Array[Dictionary]([{
-"armor": 1.0,
-"damage": 12
+"armor": 0.8,
+"damage": 9
 }, {
-"armor": 2.0,
-"damage": 20
+"armor": 1.6,
+"damage": 16
 }])

@@ -88,7 +88,7 @@ func _pose(to: Kind, at: Vector3i, spot: int) -> void:
 	_asleep = false
 	var sat: ShaderMaterial = null
 	if kind == Kind.SIT and home.pieces.has(key):
-		who.facing = home.seat_facing(key)
+		who.facing = home.seat_facing(key, place)
 		_seat.set_shader_parameter(&"side", 1.0 if who.facing == &"east" else -1.0 if who.facing == &"west" else 0.0)
 		_seat.set_shader_parameter(&"up", float((home.pieces[key]["data"] as Furnishing).seat_height) + (0.0 if who.facing in [&"east", &"west"] else 2.0))
 		sat = _seat

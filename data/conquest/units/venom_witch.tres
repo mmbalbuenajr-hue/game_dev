@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/call_spiders.tres" id="1_6xsyv"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_d5rv2"]
+
+[resource]
+script = ExtResource("2_d5rv2")
+id = &"venom_witch"
+display_name = "Venom Witch"
+words = "Her pets are very friendly. To her."
+role = 9
+faction = &"woodland"
+rarity = 3
+lore = "She gives every spider a name. Do not step on Margaret."
+damage = 8.5
+damage_kind = &"dark"
+attack_speed = 0.7
+attack_range = 3
+strong_against = Array[int]([0])
+health = 76.0
+armor = 0.8999999999999999
+magic_resist = 3.2
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_6xsyv")
+energy_max = 55.0
+energy_start = 40.0
+energy_per_attack = 12.0

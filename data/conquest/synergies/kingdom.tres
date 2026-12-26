@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_awvx3"]
+
+[resource]
+script = ExtResource("1_awvx3")
+id = &"kingdom"
+display_name = "Kingdom"
+words = "Soldiers who trained together stand better together."
+key = &"kingdom"
+steps = PackedInt32Array(2, 4, 6)
+bonuses = Array[Dictionary]([{
+"armor": 1.0
+}, {
+"armor": 1.5,
+"shield": 8
+}, {
+"armor": 2.0,
+"health": 8,
+"shield": 14
+}])

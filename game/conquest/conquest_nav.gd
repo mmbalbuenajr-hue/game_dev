@@ -2,13 +2,54 @@ class_name ConquestNav
 extends RefCounted
 ## Who stands on which tile (never two on one), and the way from one tile to another.
 
+static var _maps: Dictionary = {} # board size -> what never changes on it, worked out once
+static var _lock := Mutex.new()
+
 var size: Vector2i
+var _near: Array # side -> tile index -> the indices of its neighbours, in that side's order
+var _gaps: PackedByteArray # tiles from one index to another
 var _who: PackedInt32Array = PackedInt32Array() # unit id + 1 on each tile
 
 
 func _init(board: Vector2i) -> void:
 	size = board
 	_who.resize(board.x * board.y)
+	_lock.lock()
+	if not _maps.has(board):
+		_maps[board] = _survey(board)
+	_near = _maps[board][0]
+	_gaps = _maps[board][1]
+	_lock.unlock()
+
+
+static func _survey(board: Vector2i) -> Array:
+	var n := board.x * board.y
+	var near: Array = [[], []]
+	var gaps := PackedByteArray()
+	gaps.resize(n * n)
+	for i in n:
+		var c := Vector2i(i % board.x, i / board.x)
+		for side in 2:
+			var order: Array[int] = []
+			for o in ConquestHex.round_(c):
+				if Rect2i(Vector2i.ZERO, board).has_point(o):
+					order.append(o.y * board.x + o.x)
+			if side == 1: # as its twin has them
+				order.sort_custom(func(a: int, b: int) -> bool:
+					var ta := ConquestHex.opposite(Vector2i(a % board.x, a / board.x), board)
+					var tb := ConquestHex.opposite(Vector2i(b % board.x, b / board.x), board)
+					return ta.y * board.x + ta.x < tb.y * board.x + tb.x)
+			else:
+				order.sort()
+			near[side].append(PackedInt32Array(order))
+		for j in n:
+			gaps[i * n + j] = ConquestHex.gap(c, Vector2i(j % board.x, j / board.x))
+	return [near, gaps]
+
+
+## ConquestHex.gap, looked up.
+func gap(a: Vector2i, b: Vector2i) -> int:
+	return _gaps[(a.y * size.x + a.x) * size.x * size.y + b.y * size.x + b.x]
 
 
 func inside(c: Vector2i) -> bool:
@@ -57,47 +98,64 @@ func ways(from: Vector2i, goal: Vector2i, side: int) -> Array[Vector2i]:
 
 ## The next tile on the shortest way to within `reach` of `goal`; `from` itself if it is there or can get no nearer.
 func step(from: Vector2i, goal: Vector2i, reach: int, side: int) -> Vector2i:
-	if ConquestHex.gap(from, goal) <= reach:
+	if gap(from, goal) <= reach:
 		return from
-	var first := {from: from}
-	var line: Array[Vector2i] = [from]
-	var best := from
+	var n := size.x * size.y
+	var to := (goal.y * size.x + goal.x) * n
+	var first := PackedInt32Array()
+	first.resize(n)
+	first.fill(-1)
+	first[from.y * size.x + from.x] = 0
+	var line := PackedInt32Array()
+	var best := -1
 	var least := ConquestHex.apart(from, goal)
+	for c in ways(from, goal, side): # (the first step: whichever leads nearest)
+		if is_free(c):
+			var k := c.y * size.x + c.x
+			first[k] = k
+			if _gaps[to + k] <= reach:
+				return c
+			line.append(k)
+	var near: Array = _near[side]
 	var i := 0
 	while i < line.size():
-		var c := line[i]
+		var k := line[i]
 		i += 1
-		for n in ways(c, goal, side):
-			if first.has(n) or not is_free(n):
+		var far := ConquestHex.apart(Vector2i(k % size.x, k / size.x), goal)
+		if far < least:
+			least = far
+			best = first[k]
+		for o: int in near[k]:
+			if first[o] >= 0 or _who[o] != 0:
 				continue
-			first[n] = n if c == from else first[c]
-			if ConquestHex.gap(n, goal) <= reach:
-				return first[n]
-			var g := ConquestHex.apart(n, goal)
-			if g < least:
-				least = g
-				best = n
-			line.append(n)
-	return first[best]
+			first[o] = first[k]
+			if _gaps[to + o] <= reach:
+				return Vector2i(first[o] % size.x, first[o] / size.x)
+			line.append(o)
+	return from if best < 0 else Vector2i(best % size.x, best / size.x)
 
 
 ## How many steps to within `reach` of it (99: no way there).
 func steps_to(from: Vector2i, goal: Vector2i, reach: int) -> int:
-	if ConquestHex.gap(from, goal) <= reach:
+	if gap(from, goal) <= reach:
 		return 0
-	var far := {from: 0}
-	var line: Array[Vector2i] = [from]
+	var n := size.x * size.y
+	var to := (goal.y * size.x + goal.x) * n
+	var far := PackedInt32Array()
+	far.resize(n)
+	far[from.y * size.x + from.x] = 1
+	var line := PackedInt32Array([from.y * size.x + from.x])
 	var i := 0
 	while i < line.size():
-		var c := line[i]
+		var k := line[i]
 		i += 1
-		for n in ConquestHex.round_(c):
-			if far.has(n) or not is_free(n):
+		for o: int in _near[0][k]:
+			if far[o] > 0 or _who[o] != 0:
 				continue
-			far[n] = int(far[c]) + 1
-			if ConquestHex.gap(n, goal) <= reach:
-				return far[n]
-			line.append(n)
+			far[o] = far[k] + 1
+			if _gaps[to + o] <= reach:
+				return far[o] - 1
+			line.append(o)
 	return 99
 
 

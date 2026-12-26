@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_u4ys7"]
+
+[resource]
+script = ExtResource("1_u4ys7")
+npc_id = &"aldous"
+skill = 5
+interest = 0.6
+temper = 2
+taste = {
+"ancient": 0.6,
+"controller": 1.2,
+"elemental": 1.0,
+"undead": 1.0
+}
+favourites = Array[StringName]([&"frost_revenant", &"thunder_shaman", &"herbalist"])
+bold = 0.4
+risk = 0.8

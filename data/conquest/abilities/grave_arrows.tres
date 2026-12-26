@@ -15,5 +15,5 @@ script = ExtResource("2_x05ob")
 id = &"grave_arrows"
 display_name = "Grave Arrows"
 words = "Old, dirty arrows. Every hit is poison."
-aim = 8
+aim = 10
 effects = Array[ExtResource("1_fn136")]([SubResource("Resource_iy1db")])

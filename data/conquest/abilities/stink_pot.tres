@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_bfc7k"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ac4md"]
+
+[sub_resource type="Resource" id="Resource_gqi3k"]
+script = ExtResource("1_bfc7k")
+power = 0.5
+
+[sub_resource type="Resource" id="Resource_xwthe"]
+script = ExtResource("1_bfc7k")
+kind = 3
+power = 0.22
+status = &"poison"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_t0nbj"]
+script = ExtResource("1_bfc7k")
+kind = 3
+power = 0.25
+status = &"slow"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_ac4md")
+id = &"stink_pot"
+display_name = "Stink Pot"
+words = "A pot of something bad. Poisons and slows all who stand there."
+aim = 1
+effects = Array[ExtResource("1_bfc7k")]([SubResource("Resource_gqi3k"), SubResource("Resource_xwthe"), SubResource("Resource_t0nbj")])
+reach = 4

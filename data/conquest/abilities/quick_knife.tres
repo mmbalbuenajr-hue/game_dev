@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_uedc2"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ucw48"]
+
+[sub_resource type="Resource" id="Resource_s633g"]
+script = ExtResource("1_uedc2")
+power = 1.7
+
+[resource]
+script = ExtResource("2_ucw48")
+id = &"quick_knife"
+display_name = "Quick Knife"
+words = "Jumps to a weak enemy at the back."
+aim = 6
+effects = Array[ExtResource("1_uedc2")]([SubResource("Resource_s633g")])
+reach = 9
+cooldown = 6.0

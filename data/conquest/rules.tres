@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_hx4kf")
+box_odds = Array[PackedFloat32Array]([PackedFloat32Array(85, 15, 0, 0, 0, 0), PackedFloat32Array(65, 30, 5, 0, 0, 0), PackedFloat32Array(40, 35, 20, 5, 0, 0), PackedFloat32Array(25, 30, 30, 12, 3, 0), PackedFloat32Array(15, 25, 30, 20, 9, 1), PackedFloat32Array(10, 15, 30, 25, 15, 5)])

@@ -101,7 +101,16 @@ func _refresh() -> void:
 
 ## Rows: solo: name, host, address, join. Together: the addresses, then leave.
 func _count() -> int:
-	return 4 if Coop.me.mode == Coop.Mode.OFF else _addresses.size() + 1
+	return 4 if Coop.me.mode == Coop.Mode.OFF else _addresses.size() + 1 + _others().size() + ConquestDuels.of(get_tree()).running.size()
+
+
+## The other hunters who are in the world.
+func _others() -> Array[int]:
+	var out: Array[int] = []
+	for peer: int in Coop.me.roster:
+		if peer != multiplayer.get_unique_id() and Coop.me.roster[peer]["here"]:
+			out.append(peer)
+	return out
 
 
 func act(what: StringName) -> bool:
@@ -132,6 +141,14 @@ func _choose() -> void:
 		if selected < _addresses.size():
 			_copied = String(_addresses[selected][0])
 			DisplayServer.clipboard_set(_copied)
+		elif selected > _addresses.size() + _others().size(): # two others play: look on
+			var d: Dictionary = ConquestDuels.of(get_tree()).running[selected - _addresses.size() - _others().size() - 1]
+			menu.close()
+			ConquestScreen.of(get_tree()).watch_duel(d)
+		elif selected > _addresses.size(): # a game of Crown & Conquest
+			var whom := _others()[selected - _addresses.size() - 1]
+			menu.close()
+			ConquestDuels.of(get_tree()).challenge(whom)
 		else:
 			Coop.me.leave()
 		return
@@ -216,6 +233,17 @@ func _draw_together() -> void:
 			paragraph("For friends elsewhere: install Tailscale on both PCs.", Vector2(26, y + 12), size.x - 52, DIM)
 	_button(_addresses.size(), Rect2(size.x / 2.0 - 70, size.y - 30, 140, 18),
 		"CLOSE MY WORLD" if Coop.hosting() else ("CANCEL" if Coop.me.is_joining() else "LEAVE"))
+	var row := _addresses.size() + 1
+	y = 36.0
+	for peer: int in Coop.me.roster:
+		if peer in _others():
+			_button(row, Rect2(size.x - 176, y - 10, 160, 13), "PLAY CROWN & CONQUEST")
+			row += 1
+		y += 14
+	for d in ConquestDuels.of(get_tree()).running:
+		_button(row, Rect2(size.x - 176, y - 10, 160, 13), ("WATCH %s - %s" % [d["names"][0], d["names"][1]]).to_upper().left(26))
+		row += 1
+		y += 14
 
 
 func _button(row: int, r: Rect2, label: String) -> void:

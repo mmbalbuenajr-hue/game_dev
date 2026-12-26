@@ -1,62 +1,163 @@
 class_name ConquestRecruiter
 extends RefCounted
-## Puts an army together by itself: for the townsfolk, and for a hunter who can't be bothered. The same seed, the same army.
+## Puts an army together by itself: for the townsfolk, and for a hunter who can't be bothered. The same seed, the same army. The
+## better the skill, the more armies he thinks of before he takes the best, and the better he places it. Skill never changes what
+## a figurine can do, and he only ever sees his own box.
 
+enum Skill { BEGINNER, CASUAL, INTERMEDIATE, EXPERIENCED, EXPERT, MASTER }
+
+const SKILL_NAMES: Array[String] = ["Beginner", "Casual", "Intermediate", "Experienced", "Expert", "Master"]
 const R := FigurineData.Role
-const MOST := {R.HEALER: 2, R.SUPPORT: 1, R.COMMANDER: 1, R.SUMMONER: 1, R.CONTROLLER: 2, R.TANK: 3, R.ASSASSIN: 2, R.CAVALRY: 2}
+const MOST := {R.HEALER: 2, R.SUPPORT: 2, R.COMMANDER: 2, R.SUMMONER: 2, R.CONTROLLER: 3, R.GUARDIAN: 4, R.ASSASSIN: 3, R.CAVALRY: 3}
+const TRIES: Array[int] = [1, 2, 6, 14, 28, 48] ## armies he thinks of
+const PLACES: Array[int] = [0, 1, 2, 4, 8, 14] ## ways to place it (0: anywhere)
+const SPARRING: Array[Dictionary] = [{}, {"archer": 9.0, "guardian": 4.0}, {"cavalry": 9.0, "assassin": 6.0}, {"spearman": 6.0, "warrior": 6.0}, {"monster": 6.0, "controller": 5.0}]
+const WORTH: Array[float] = [1.0, 1.75, 2.6, 3.5, 4.6, 6.6] ## what a figurine of each rarity is worth in a fight, about
 
 
-## `taste`: faction or role name -> how much more he likes it. `owned`: what he may take ({}: anything).
-static func army(seed_: int, rules: ConquestRules, taste: Dictionary = {}, owned: Dictionary = {}) -> ConquestArmy:
+## `taste`: faction, class or figurine -> how much more he likes it. `owned`: what he may take ({}: anything).
+static func army(seed_: int, rules: ConquestRules, taste: Dictionary = {}, owned: Dictionary = {}, skill: int = Skill.INTERMEDIATE) -> ConquestArmy:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = seed_
+	var best: Array[FigurineData] = []
+	var most := -INF
+	for i in TRIES[skill]:
+		var one := _pick(dice, rules, taste, owned, skill)
+		var n := worth(one, taste)
+		if n > most:
+			most = n
+			best = one
+	if PLACES[skill] == 0:
+		return _anywhere(best, rules, dice)
+	var out: ConquestArmy = null
+	most = -INF
+	for i in PLACES[skill]:
+		var one := place(best, rules, dice, i)
+		var n := 0.0
+		for b in ConquestSynergies.of(one):
+			if (b["synergy"] as FigurineSynergy).kind == FigurineSynergy.Kind.FORMATION and int(b["step"]) >= 0:
+				n += (int(b["step"]) + 1) * (b["who"] as Array).size()
+		if n > most:
+			most = n
+			out = one
+	return out
+
+
+## Who plays really well tries his armies out at home, against others he has made up himself, and keeps the best (from his own box,
+## never knowing whom he will meet). Takes `ideas` x 5 whole fights: for a thread. `go_on` is asked before each: false stops it.
+static func practised(seed_: int, rules: ConquestRules, taste: Dictionary, owned: Dictionary, ideas: int, skill: int = Skill.EXPERT, go_on: Callable = Callable()) -> ConquestArmy:
+	var best: ConquestArmy = null
+	var most := -INF
+	for i in ideas:
+		var one := army(seed_ + i * 101, rules, taste, owned, skill)
+		var points := 0.0
+		for k in SPARRING.size():
+			if go_on.is_valid() and not go_on.call():
+				return best
+			var r := ConquestMatch.between_two(one, army(9000 + k, rules, SPARRING[k], {}, Skill.EXPERIENCED), k, rules, i)
+			if r:
+				points += (1.0 if r.winner == 0 else (0.5 if r.winner < 0 else 0.0)) + 0.0005 * (r.strength[0] - r.strength[1])
+		if points > most:
+			most = points
+			best = one
+	return best
+
+
+static func _pick(dice: RandomNumberGenerator, rules: ConquestRules, taste: Dictionary, owned: Dictionary, skill: int) -> Array[FigurineData]:
 	var out: Array[FigurineData] = []
 	var points := rules.budget
 	while out.size() < rules.max_units:
 		var can: Array[FigurineData] = []
 		var weights := PackedFloat32Array()
-		var front := out.filter(func(d: FigurineData) -> bool: return not _behind(d)).size()
+		var front := out.filter(func(d: FigurineData) -> bool: return not behind(d)).size()
 		for d in ConquestBook.units():
 			var n := out.count(d)
-			if d.cost > points or (d.one_only and n > 0) or (not owned.is_empty() and n >= int(owned.get(d.id, 0))):
+			if d.cost > points or (d.most_in_army > 0 and n >= d.most_in_army) or (not owned.is_empty() and n >= int(owned.get(d.id, 0))):
 				continue
-			if out.filter(func(o: FigurineData) -> bool: return o.role == d.role).size() >= int(MOST.get(d.role, 99)):
-				continue
-			var w := 1.0 + d.cost * 0.35 # (many small ones fill the rows too soon)
-			w *= 0.45 if n > 0 else 1.0
-			w *= 1.0 + float(taste.get(d.faction, 0.0)) + float(taste.get(StringName(d.role_name().to_lower()), 0.0))
-			if out.any(func(o: FigurineData) -> bool: return o.faction == d.faction):
-				w *= 1.5 # they belong together
-			if _behind(d) == (front * 2 < out.size() + 1): # somebody must stand in front
-				w *= 0.25
+			var w := 1.0 + float(taste.get(d.role_name().to_lower(), 0.0)) + float(taste.get(String(d.id), 0.0))
+			for f in d.factions():
+				w += float(taste.get(String(f), 0.0))
+			if skill > 0:
+				if out.filter(func(o: FigurineData) -> bool: return o.role == d.role).size() >= int(MOST.get(d.role, 99)):
+					continue
+				w *= 0.6 + d.cost * 0.4 # (many small ones fill the rows too soon)
+				w *= 0.5 if n > 0 else 1.0
+				if out.any(func(o: FigurineData) -> bool: return o.factions().any(func(f: StringName) -> bool: return f in d.factions())):
+					w *= 1.0 + 0.4 * skill # they belong together
+				if behind(d) == (front * 2 < out.size() + 1): # somebody must stand in front
+					w *= 0.25
 			can.append(d)
-			weights.append(w)
+			weights.append(maxf(w, 0.02))
 		if can.is_empty():
 			break
 		var got := can[dice.rand_weighted(weights)]
 		out.append(got)
 		points -= got.cost
-	return place(out, rules, dice)
+	return out
 
 
-static func _behind(d: FigurineData) -> bool:
+## How good a band looks to somebody who knows the game: strength, bonuses, enough in front, somebody behind.
+static func worth(who: Array[FigurineData], taste: Dictionary = {}) -> float:
+	if who.is_empty():
+		return -99.0
+	var sum := 0.0
+	var front := 0
+	var roles := {}
+	for d in who:
+		sum += WORTH[d.rarity] + float(taste.get(String(d.id), 0.0)) * 0.2
+		front += 0 if behind(d) else 1
+		roles[d.role] = int(roles.get(d.role, 0)) + 1
+	for s in ConquestBook.synergies():
+		if s.kind == FigurineSynergy.Kind.FORMATION:
+			continue
+		var kinds := {}
+		for d in who:
+			if s.key in d.factions() if s.kind == FigurineSynergy.Kind.FACTION else d.role_name().to_lower() == String(s.key):
+				kinds[d.id] = true
+		var step := s.step_for(kinds.size())
+		if step >= 0:
+			sum += (step + 1) * 0.12 * (who.size() if s.for_all else kinds.size())
+	var share := float(front) / who.size()
+	sum -= maxf(0.5 - share, 0.0) * 14.0 + maxf(share - 0.85, 0.0) * 5.0
+	if not roles.has(R.GUARDIAN):
+		sum -= 0.8
+	for r: int in [R.HEALER, R.COMMANDER, R.SUPPORT, R.SUMMONER]:
+		sum += [0.0, 0.5, 0.2, -1.0][mini(int(roles.get(r, 0)), 3)]
+	return sum
+
+
+static func behind(d: FigurineData) -> bool:
 	return d.keeps_back() or d.shoots() or d.role == R.CONTROLLER
 
 
-## Each where it belongs: who takes blows in front, who shoots and helps behind, riders on the wings.
-static func place(who: Array[FigurineData], rules: ConquestRules, dice: RandomNumberGenerator) -> ConquestArmy:
+## Somebody who hardly knows the rules: wherever his hand falls.
+static func _anywhere(who: Array[FigurineData], rules: ConquestRules, dice: RandomNumberGenerator) -> ConquestArmy:
+	var a := ConquestArmy.new()
+	for d in who:
+		for i in 60:
+			var c := Vector2i(dice.randi_range(0, rules.board.x - 1), dice.randi_range(0, rules.deploy_rows - 1))
+			if a.at(c) < 0:
+				a.units.append({"id": d.id, "cell": c})
+				break
+	return a
+
+
+## Each where it belongs: who takes blows in front, who shoots and helps behind, riders on the wings. `way`: 0 plain, others vary.
+static func place(who: Array[FigurineData], rules: ConquestRules, dice: RandomNumberGenerator, way: int = 0) -> ConquestArmy:
 	var a := ConquestArmy.new()
 	var line := who.duplicate()
 	line.sort_custom(func(x: FigurineData, y: FigurineData) -> bool: return _order(x) < _order(y) if _order(x) != _order(y) else String(x.id) < String(y.id))
-	var tilt := dice.randi_range(-1, 1)
+	var tilt := dice.randi_range(-1 - way / 3, 1 + way / 3)
 	for d: FigurineData in line:
 		var row := 0
-		if _behind(d):
+		if behind(d):
 			row = rules.deploy_rows - 1
-		elif d.role in [R.ASSASSIN, R.CAVALRY]:
+		elif d.role in [R.ASSASSIN, R.CAVALRY] or d.attack_range > 1:
 			row = mini(1, rules.deploy_rows - 1)
-		if d.role in [R.COMMANDER, R.CONTROLLER]:
+		if d.role in [R.COMMANDER, R.CONTROLLER, R.SUPPORT]:
 			row = mini(1, rules.deploy_rows - 1)
+		if d.role == R.CAVALRY and way % 2 == 1:
+			row = 0
 		var best := Vector2i(-1, -1)
 		var least := 1 << 30
 		for y in rules.deploy_rows:
@@ -65,7 +166,9 @@ static func place(who: Array[FigurineData], rules: ConquestRules, dice: RandomNu
 				if a.at(c) >= 0:
 					continue
 				var mid := absi(x * 2 - (rules.board.x - 1) - tilt * 2)
-				var score := absi(y - row) * 40 + (rules.board.x * 2 - mid if d.role in [R.CAVALRY, R.ASSASSIN] else mid)
+				var score := absi(y - row) * 40 + (rules.board.x * 2 - mid if d.role in [R.CAVALRY, R.ASSASSIN] and way % 3 != 2 else mid)
+				if way > 0:
+					score += dice.randi_range(0, 3)
 				if score < least:
 					least = score
 					best = c

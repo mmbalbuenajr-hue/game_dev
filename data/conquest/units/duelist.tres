@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/duel.tres" id="1_cw47y"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_cfl24"]
+
+[resource]
+script = ExtResource("2_cfl24")
+id = &"duelist"
+display_name = "Duelist"
+words = "One on one, please."
+faction = &"forsaken"
+rarity = 2
+lore = "She has won forty duels. She lost one friend in the first, and that is why there were thirty-nine more."
+damage = 16.1
+crit_chance = 0.2
+strong_against = Array[int]([10])
+health = 133.0
+armor = 2.1
+magic_resist = 0.8
+status_resist = 0.05
+ability = ExtResource("1_cw47y")
+energy_max = 50.0
+energy_start = 20.0
+energy_per_attack = 12.0

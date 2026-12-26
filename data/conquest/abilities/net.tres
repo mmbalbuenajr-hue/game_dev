@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_n68ly"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_pwnp7"]
+
+[sub_resource type="Resource" id="Resource_0p82t"]
+script = ExtResource("1_n68ly")
+power = 0.6
+
+[sub_resource type="Resource" id="Resource_xqmje"]
+script = ExtResource("1_n68ly")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 2.4
+
+[sub_resource type="Resource" id="Resource_7c34o"]
+script = ExtResource("1_n68ly")
+kind = 3
+power = 0.25
+status = &"slow"
+seconds = 2.4
+
+[resource]
+script = ExtResource("2_pwnp7")
+id = &"net"
+display_name = "Net"
+words = "A net holds one enemy where it stands."
+effects = Array[ExtResource("1_n68ly")]([SubResource("Resource_0p82t"), SubResource("Resource_xqmje"), SubResource("Resource_7c34o")])
+reach = 4

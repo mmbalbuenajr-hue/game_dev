@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/war_cry.tres" id="1_odj8f"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_wglmk"]
+
+[resource]
+script = ExtResource("2_wglmk")
+id = &"goblin_warlord"
+display_name = "Goblin Warlord"
+words = "He has a hat. That makes him the boss."
+role = 10
+faction = &"goblinkin"
+rarity = 3
+lore = "To become warlord you must beat the old warlord. He put a rock in the old one's soup."
+damage = 20.400000000000002
+attack_speed = 0.8
+crit_chance = 0.08
+health = 202.0
+armor = 3.4
+magic_resist = 2.2
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_odj8f")
+energy_max = 55.0
+energy_start = 30.0

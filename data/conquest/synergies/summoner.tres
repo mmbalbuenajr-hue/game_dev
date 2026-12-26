@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_7teds"]
+
+[resource]
+script = ExtResource("1_7teds")
+id = &"summoner"
+display_name = "Open Graves"
+words = "Summoners together call sooner."
+kind = 1
+key = &"summoner"
+steps = PackedInt32Array(2)
+bonuses = Array[Dictionary]([{
+"energy": 15,
+"health": 12
+}])

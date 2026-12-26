@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/burning_blade.tres" id="1_nkieo"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_vddi5"]
+
+[resource]
+script = ExtResource("2_vddi5")
+id = &"ember_knight"
+display_name = "Ember Knight"
+words = "Do not shake his hand."
+faction = &"elemental"
+rarity = 4
+most_in_army = 1
+lore = "He carried his master out of a burning castle. The fire liked him, and came along."
+damage = 19.200000000000003
+damage_kind = &"fire"
+crit_chance = 0.07
+health = 193.0
+armor = 2.7
+magic_resist = 1.6
+weak_to = Array[StringName]([&"frost"])
+status_resist = 0.2
+ability = ExtResource("1_nkieo")
+energy_max = 55.0
+energy_start = 20.0
+energy_per_attack = 12.0

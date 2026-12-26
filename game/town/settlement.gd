@@ -91,6 +91,7 @@ var talk: TownTalk
 var rumours: Rumours
 var minds: TownMinds
 var relations: Relations
+var club: ConquestClub ## who plays Crown & Conquest (docs/conquest.md)
 var home: Home
 var fort: Fort
 var _men: Array[Townsman] = []
@@ -122,6 +123,9 @@ func _ready() -> void:
 	relations = Relations.new()
 	relations.town = self
 	add_child(relations)
+	club = ConquestClub.new()
+	club.town = self
+	add_child(club)
 	minds = TownMinds.new()
 	minds.town = self
 	add_child(minds)
@@ -1077,6 +1081,10 @@ func gift_to(player: Player, p: Person, slot: int) -> bool:
 
 
 func is_talking(who: Townsman) -> bool:
+	var board := ConquestScreen.of(get_tree())
+	var swap := FigurineTradeScreen.of(get_tree())
+	if (board and board.step != ConquestScreen.Step.OFF and board.rival == who) or (swap and swap.is_with(who)):
+		return true
 	return (_panel != null and _panel.visible and _panel.who == who) or (_talks != null and _talks.is_with(who))
 
 
@@ -1175,7 +1183,7 @@ func save_state() -> Dictionary:
 	var where := {}
 	for m in _men:
 		where[m.data.id] = m.save_state()
-	return {"people": _people(), "men": where, "town": TownPlan.VERSION, "rumours": rumours.save_state(), "relations": relations.save_state()}
+	return {"people": _people(), "men": where, "town": TownPlan.VERSION, "rumours": rumours.save_state(), "relations": relations.save_state(), "conquest": club.save_state()}
 
 
 func load_state(state: Dictionary) -> void:
@@ -1183,6 +1191,7 @@ func load_state(state: Dictionary) -> void:
 	if state.has("relations"):
 		relations.load_state(state["relations"])
 	rumours.load_state(state.get("rumours", {}))
+	club.load_state(state.get("conquest", {}))
 	minds._slain = {}
 	minds._count_slain()
 	var where: Dictionary = state.get("men", {}) if int(state.get("town", 1)) == TownPlan.VERSION else {}

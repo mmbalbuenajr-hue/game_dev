@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_slpbf"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_yiofa"]
+
+[sub_resource type="Resource" id="Resource_klx0d"]
+script = ExtResource("1_slpbf")
+power = 0.5
+
+[sub_resource type="Resource" id="Resource_a4ai7"]
+script = ExtResource("1_slpbf")
+kind = 3
+power = 0.0
+status = &"root"
+
+[sub_resource type="Resource" id="Resource_ymbib"]
+script = ExtResource("1_slpbf")
+kind = 3
+power = 0.2
+status = &"poison"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_yiofa")
+id = &"web"
+display_name = "Web"
+words = "A web holds all enemies on a tile and around it. It is poisonous."
+aim = 1
+effects = Array[ExtResource("1_slpbf")]([SubResource("Resource_klx0d"), SubResource("Resource_a4ai7"), SubResource("Resource_ymbib")])
+reach = 4

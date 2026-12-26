@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/wild_swings.tres" id="1_rfj1e"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_sap1e"]
+
+[resource]
+script = ExtResource("2_sap1e")
+id = &"goblin_grunt"
+display_name = "Goblin Grunt"
+words = "Loud, green and not alone."
+faction = &"goblinkin"
+lore = "He does not know what the war is about. He heard there would be soup."
+damage = 11.700000000000001
+damage_kind = &"blunt"
+crit_chance = 0.07
+health = 91.0
+armor = 1.5
+move_speed = 1.8
+ability = ExtResource("1_rfj1e")
+energy_max = 45.0
+energy_start = 10.0

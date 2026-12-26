@@ -1,6 +1,6 @@
 class_name ConquestSynergies
 extends RefCounted
-## Which bonuses an army has: by faction, by role (different figurines count, the same one twice counts once), and by how it stands.
+## Which bonuses an army has: by faction and by class (different figurines count, the same one twice counts once: ConquestRules.duplicates_count), and by how it stands.
 
 const FORMATIONS: Array[StringName] = [&"shield_wall", &"bodyguard", &"bow_line", &"wedge"]
 
@@ -18,10 +18,10 @@ static func of(army: ConquestArmy) -> Array[Dictionary]:
 			var kinds := {}
 			for i in army.units.size():
 				var d := ConquestBook.unit(army.units[i]["id"])
-				if d and (d.faction == s.key if s.kind == FigurineSynergy.Kind.FACTION else d.role_name().to_lower() == String(s.key)):
+				if d and (s.key in d.factions() if s.kind == FigurineSynergy.Kind.FACTION else d.role_name().to_lower() == String(s.key)):
 					who.append(i)
 					kinds[d.id] = true
-			n = kinds.size() if s.kind == FigurineSynergy.Kind.FACTION else who.size()
+			n = who.size() if ConquestBook.rules().duplicates_count else kinds.size()
 		if n > 0:
 			out.append({"synergy": s, "n": n, "step": s.step_for(n), "who": who})
 	return out
@@ -53,7 +53,7 @@ static func _formation(key: StringName, army: ConquestArmy) -> Array[int]:
 	var out: Array[int] = []
 	match key:
 		&"shield_wall": # three or more fighters on foot side by side
-			out = _row(army, [FigurineData.Role.TANK, FigurineData.Role.WARRIOR, FigurineData.Role.SPEARMAN], 3)
+			out = _row(army, [FigurineData.Role.GUARDIAN, FigurineData.Role.WARRIOR, FigurineData.Role.SPEARMAN], 3)
 		&"bow_line": # three or more archers side by side
 			out = _row(army, [FigurineData.Role.ARCHER], 3)
 		&"bodyguard": # a commander with three or more round him

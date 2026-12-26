@@ -11,7 +11,7 @@ kind = 2
 key = &"bow_line"
 steps = PackedInt32Array(3, 4)
 bonuses = Array[Dictionary]([{
-"damage": 10
+"damage": 4
 }, {
-"damage": 16
+"damage": 7
 }])

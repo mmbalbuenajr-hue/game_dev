@@ -15,8 +15,8 @@ static func why_not(army: ConquestArmy, id: StringName, cell: Vector2i, rules: C
 		return "An army has at most %d figurines." % rules.max_units
 	if army.cost() + d.cost > rules.budget:
 		return "You need %d more points for this." % (army.cost() + d.cost - rules.budget)
-	if d.one_only and army.count_of(id) > 0:
-		return "Only one %s in an army." % d.display_name
+	if d.most_in_army > 0 and army.count_of(id) >= d.most_in_army:
+		return "Only %s %s in an army." % [["", "one", "two", "three"][mini(d.most_in_army, 3)], d.display_name]
 	if not owned.is_empty() and army.count_of(id) >= int(owned.get(id, 0)):
 		return "You have no more of these."
 	return ""

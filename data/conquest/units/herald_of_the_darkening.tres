@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/the_darkening.tres" id="1_tw1lm"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_chwfu"]
+
+[resource]
+script = ExtResource("2_chwfu")
+id = &"herald_of_the_darkening"
+display_name = "Herald of the Darkening"
+words = "When he comes, light a fire."
+role = 9
+faction = &"ancient"
+second_faction = &"forsaken"
+rarity = 5
+most_in_army = 1
+lore = "He walks one day ahead of the Long Dusk and rings a small bell. If you hear it, count your candles."
+damage = 15.8
+damage_kind = &"dark"
+attack_speed = 0.7
+attack_range = 3
+health = 148.0
+armor = 1.5
+magic_resist = 4.0
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.3
+move_speed = 1.4
+ability = ExtResource("1_tw1lm")
+energy_start = 55.0
+energy_per_attack = 12.0

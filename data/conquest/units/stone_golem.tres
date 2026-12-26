@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/ground_slam.tres" id="1_xhyno"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_0ahrx"]
+
+[resource]
+script = ExtResource("2_0ahrx")
+id = &"stone_golem"
+display_name = "Stone Golem"
+words = "It was a wall once. It got tired of standing."
+role = 0
+faction = &"elemental"
+second_faction = &"ancient"
+rarity = 3
+lore = "Somebody wrote one word on its forehead. The rain is slowly washing it away."
+damage = 15.3
+damage_kind = &"blunt"
+attack_speed = 0.7
+crit_chance = 0.03
+health = 272.0
+armor = 4.9
+magic_resist = 1.2000000000000002
+weak_to = Array[StringName]([&"blunt"])
+status_resist = 0.2
+move_speed = 1.0
+ability = ExtResource("1_xhyno")
+energy_start = 25.0

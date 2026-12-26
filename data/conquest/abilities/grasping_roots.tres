@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_2cadu"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ffrm0"]
+
+[sub_resource type="Resource" id="Resource_rj1iq"]
+script = ExtResource("1_2cadu")
+power = 0.6
+
+[sub_resource type="Resource" id="Resource_vjirx"]
+script = ExtResource("1_2cadu")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 1.8
+
+[resource]
+script = ExtResource("2_ffrm0")
+id = &"grasping_roots"
+display_name = "Grasping Roots"
+words = "Roots hold an enemy and those beside it."
+aim = 1
+effects = Array[ExtResource("1_2cadu")]([SubResource("Resource_rj1iq"), SubResource("Resource_vjirx")])
+reach = 4

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/great_sweep.tres" id="1_b2bmh"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_ks7kt"]
+
+[resource]
+script = ExtResource("2_ks7kt")
+id = &"longswordsman"
+display_name = "Longswordsman"
+words = "He needs a lot of room."
+rarity = 1
+lore = "The sword is as long as he is. Doors are his only real enemy."
+damage = 11.9
+crit_chance = 0.07
+health = 109.0
+armor = 1.8
+magic_resist = 0.4
+ability = ExtResource("1_b2bmh")
+energy_max = 55.0
+energy_start = 10.0
+energy_per_attack = 12.0

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/shield_order.tres" id="1_fvkgd"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_llllo"]
+
+[resource]
+script = ExtResource("2_llllo")
+id = &"shield_captain"
+display_name = "Shield Captain"
+words = "Nobody breaks his line."
+role = 10
+rarity = 2
+lore = "He has three rules: stand still, stand close, and stand up again."
+damage = 12.4
+damage_kind = &"blunt"
+attack_speed = 0.8
+crit_chance = 0.08
+health = 142.0
+armor = 3.1
+magic_resist = 1.8
+status_resist = 0.05
+move_speed = 1.4
+ability = ExtResource("1_fvkgd")
+energy_max = 55.0
+energy_start = 35.0
+energy_per_attack = 8.0

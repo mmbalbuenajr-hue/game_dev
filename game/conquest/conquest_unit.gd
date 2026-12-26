@@ -11,6 +11,7 @@ var cell: Vector2i
 var called: bool = false ## called during the fight: it doesn't count for the army's strength
 var caller: int = -1
 
+var behind: bool = false ## stands_back(), looked up once
 var health: int
 var most: int
 var shield: int = 0
@@ -22,6 +23,11 @@ var crit: int ## in a thousand
 var speed: int = 100 ## of his blows, percent
 var pace: int = 100 ## of his steps
 var regen: int = 0 ## a second
+var surround: int = 0 ## percent more for each friend beside the enemy he strikes (3 at most)
+var focus: int = 0 ## percent more if a friend goes for the same enemy
+var craft: int = 0 ## percent: his bad states are stronger, and longer by half of it
+var leech: int = 0 ## percent of his damage that heals him
+var rise: int = 0 ## percent of health with which a bonus lets him get up again
 var energy: int = 0
 var energy_max: int = 0 ## 0: his ability needs none
 

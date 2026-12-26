@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/boar_rush.tres" id="1_e7wnv"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_qf7s3"]
+
+[resource]
+script = ExtResource("2_qf7s3")
+id = &"wild_boar"
+display_name = "Wild Boar"
+words = "It was here first."
+role = 11
+faction = &"woodland"
+lore = "Hunters tell stories about the boar. The boar has better ones about hunters."
+damage = 13.600000000000001
+damage_kind = &"pierce"
+crit_chance = 0.08
+health = 143.0
+armor = 0.5
+weak_to = Array[StringName]([&"pierce"])
+move_speed = 2.0
+ability = ExtResource("1_e7wnv")
+energy_max = 55.0
+energy_start = 45.0
+energy_per_attack = 8.0

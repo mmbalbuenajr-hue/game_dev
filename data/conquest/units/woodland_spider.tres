@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/spider_bite.tres" id="1_ugq6n"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_np17c"]
+
+[resource]
+script = ExtResource("2_np17c")
+id = &"woodland_spider"
+display_name = "Woodland Spider"
+words = "Eight legs, one bad bite."
+role = 11
+faction = &"woodland"
+rarity = 1
+lore = "It builds its web between two old oaks and waits. It has never been late for dinner."
+damage = 13.8
+damage_kind = &"pierce"
+crit_chance = 0.08
+health = 131.0
+armor = 0.8
+magic_resist = 0.4
+weak_to = Array[StringName]([&"fire"])
+move_speed = 2.0
+ability = ExtResource("1_ugq6n")
+energy_max = 45.0
+energy_start = 20.0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/green_salve.tres" id="1_usvex"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_vryg1"]
+
+[resource]
+script = ExtResource("2_vryg1")
+id = &"herbalist"
+display_name = "Herbalist"
+words = "It smells bad. That is how you know it works."
+role = 7
+faction = &"woodland"
+rarity = 2
+lore = "She knows a plant for every pain, and two plants for husbands."
+damage = 8.200000000000001
+damage_kind = &"holy"
+attack_speed = 0.7
+attack_range = 3
+crit_chance = 0.03
+health = 88.0
+armor = 0.6
+magic_resist = 2.8
+status_resist = 0.05
+move_speed = 1.5
+ability = ExtResource("1_usvex")
+energy_max = 40.0
+energy_start = 20.0

@@ -12,7 +12,7 @@ script = ExtResource("1_p4l7j")
 kind = 3
 power = 0.0
 status = &"freeze"
-seconds = 1.4
+seconds = 1.5
 
 [resource]
 script = ExtResource("2_3t51r")

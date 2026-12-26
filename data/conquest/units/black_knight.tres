@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/black_charge.tres" id="1_a8qob"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_nnamn"]
+
+[resource]
+script = ExtResource("2_nnamn")
+id = &"black_knight"
+display_name = "Black Knight"
+words = "He took his flag down long ago."
+role = 4
+faction = &"forsaken"
+rarity = 3
+lore = "He painted over his coat of arms the night his lord ran away. Nobody knows what is under the black."
+damage = 22.1
+damage_kind = &"pierce"
+attack_speed = 0.85
+crit_chance = 0.07
+strong_against = Array[int]([7, 6])
+health = 207.0
+armor = 3.9
+magic_resist = 1.2000000000000002
+status_resist = 0.1
+move_speed = 2.3
+ability = ExtResource("1_a8qob")
+energy_start = 60.0
+energy_per_attack = 8.0

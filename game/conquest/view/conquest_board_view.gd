@@ -11,10 +11,12 @@ const RIM := 12.0
 const FRAME := Vector2(60, 40)
 const STAND := Vector2(27, 35) ## a figurine's middle and feet in its picture
 const CLIPS := {&"idle": [0, 2, 2.2], &"walk": [2, 4, 9.0], &"strike": [6, 4, 14.0], &"work": [10, 2, 5.0], &"hurt": [12, 1, 6.0], &"fall": [13, 3, 9.0]} ## first, count, pictures a second
-const SHOTS := {&"longbowman": 0, &"bone_archer": 1, &"frost_scholar": 2, &"fire_brewer": 3, &"necromancer": 4, &"monk": 5} ## pictures in fx.png
-const SIGNS: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"slow", &"poison", &"bleed", &"burn", &"haste", &"might", &"guard"] ## states.png
+const FLIES := {&"frost": 2, &"fire": 3, &"dark": 4, &"holy": 5, &"shock": 9} ## what a blow of a kind looks like in the air (fx.png)
+const SHOTS := {&"bone_archer": 1, &"goblin_archer": 1, &"slinger": 6, &"siege_brute": 6, &"goblin_trickster": 10, &"trapper": 11, &"giant_spider": 11, &"rootling": 8}
+const SIGNS: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"slow", &"poison", &"bleed", &"burn", &"haste", &"might", &"guard", &"broken", &"thirst"] ## states.png
 const MINE := Color("7fb0dc")
 const THEIRS := Color("d4604a")
+const TRAILS: Array[Color] = [Color("f0e0b0"), Color("9fd860"), Color("c8ecf8"), Color("f8a040"), Color("8ce070"), Color("fff0b0"), Color("a8a49c"), Color("9be07a"), Color("8cb060"), Color("fff4a0"), Color("9fd860"), Color("e0d8c0")]
 const FONT := preload("res://assets/fonts/silkscreen.woff2")
 
 var rules: ConquestRules
@@ -70,7 +72,8 @@ class Actor:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	rules = ConquestBook.rules()
+	if rules == null:
+		rules = ConquestBook.rules()
 	_tiles = load(ART + "tiles.png")
 	_signs = load(ART + "states.png")
 	_cloth = load(ART + "cloth.png")
@@ -175,6 +178,14 @@ func take(fight: ConquestFight) -> void:
 		var a := _stand(u.id, u.data, u.side, u.cell)
 		a.shield = float(u.shield) / u.most
 		_feel(a, u)
+		a.share = maxf(float(u.health) / u.most, 0.0)
+		a.shown = a.share
+		if not u.alive: # (somebody comes to look on in the middle of it)
+			a.fallen = 2.0
+			a.clip = &"fall"
+			a.clip_t = 9.0
+		for state: StringName in u.states:
+			a.states[state] = float(u.states[state][0]) / fight.rules.ticks_per_second
 
 
 func _feel(a: Actor, u: ConquestUnit) -> void:
@@ -205,7 +216,7 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 					_sound(&"skill_slash" if a.data.damage_kind == &"slash" else &"dash_whoosh", -22.0)
 			"shot":
 				var to: Vector2 = foot(e[3])
-				_shots.append({"from": a, "to": actors[e[2]] if int(e[2]) >= 0 else null, "at": to, "t": -int(e[4]) * tick, "for": maxf(int(e[5]) * tick, 0.06), "kind": SHOTS.get(a.data.id, 0), "big": e[6], "round": a.data.ability.radius if int(e[2]) < 0 else 0})
+				_shots.append({"from": a, "to": actors[e[2]] if int(e[2]) >= 0 else null, "at": to, "t": -int(e[4]) * tick, "for": maxf(int(e[5]) * tick, 0.06), "kind": SHOTS.get(a.data.id, FLIES.get(a.data.damage_kind, 0)), "big": e[6], "round": a.data.ability.radius if int(e[2]) < 0 else 0})
 				_sound(&"dash_whoosh", -20.0)
 			"hurt":
 				var by: Actor = actors.get(e[4])
@@ -232,6 +243,9 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 				a.states[StringName(e[2])] = int(e[3]) * tick
 				if e[2] == "freeze":
 					_sound(&"tool_clink", -10.0)
+			"spark":
+				var b: Actor = actors[e[2]]
+				_marks.append({"kind": "bolt", "at": a.at + Vector2(0, -10), "to": b.at + Vector2(0, -10), "t": 0.0, "for": 0.3, "size": 0.0, "color": Color("fff4b0")})
 			"free":
 				a.states.erase(StringName(e[2]))
 				if e[2] == "freeze":
@@ -288,6 +302,11 @@ func _use(a: Actor, id: StringName, square: Vector2i, tick: float) -> void:
 				_sound(&"shield_block" if dares else &"skill_slash", -12.0)
 			if not dares:
 				_act(a, &"strike", 0.0)
+		FigurineAbility.Aim.CHAIN:
+			_marks.append({"kind": "bolt", "at": a.at + Vector2(0, -14), "to": foot(square) + Vector2(0, -10), "t": -5.0 * tick, "for": 0.35, "size": 0.0, "color": Color("fff4b0")})
+			_sound(&"rock_break", -12.0)
+		FigurineAbility.Aim.ON_DEATH:
+			_marks.append({"kind": "puff", "at": a.at, "t": 0.0, "for": 0.8, "size": 24.0, "color": Color("7aa040")})
 		FigurineAbility.Aim.FRIENDS:
 			_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.7, "size": wide, "color": gold})
 			_marks.append({"kind": "ring", "at": a.at, "t": -0.15, "for": 0.7, "size": wide, "color": gold})
@@ -525,7 +544,7 @@ func _draw_actor(a: Actor) -> void:
 			var tall_ := 7.0 + (i * 7) % 5
 			draw_colored_polygon(PackedVector2Array([a.at + Vector2(x - 3, 2), a.at + Vector2(x, 2 - tall_), a.at + Vector2(x + 3, 2)]), Color(0.72, 0.93, 1.0, 0.75))
 	if a.states.has(&"root"):
-		_icon(7, a.at + Vector2(0, -2), Color.WHITE)
+		_icon(8, a.at + Vector2(0, -2), Color.WHITE)
 	if a.states.has(&"burn"):
 		for i in 3:
 			var k := fmod(_t * 1.8 + i * 0.37 + a.id * 0.21, 1.0)
@@ -536,8 +555,12 @@ func _draw_actor(a: Actor) -> void:
 			draw_rect(Rect2((a.at + Vector2(cos(w) * 7.0, -_tall(a) + 4.0 + sin(w) * 2.0)).round(), Vector2(2, 2)), Color("ffdf80"))
 
 
+const TALL := {&"elder_treant": 36.0, &"ancient_treant": 36.0, &"forest_guardian": 30.0, &"siege_brute": 29.0, &"stone_golem": 28.0, &"abyssal_behemoth": 30.0, &"wolf": 17.0, &"dire_wolf": 17.0, &"war_hound": 17.0, &"wild_boar": 17.0, &"plague_rat": 13.0,
+	&"woodland_spider": 16.0, &"giant_spider": 21.0, &"called_spider": 13.0, &"rootling": 20.0}
+
+
 func _tall(a: Actor) -> float:
-	return 32.0 if a.data.role == FigurineData.Role.CAVALRY else (29.0 if a.data.id == &"ogre" else 25.0)
+	return TALL.get(a.data.id, 32.0 if a.data.role == FigurineData.Role.CAVALRY else 25.0)
 
 
 ## Health, the shield over it, ability energy below, and small signs for what he is under.
@@ -581,7 +604,7 @@ func _draw_shot(s: Dictionary) -> void:
 		for i in 4:
 			var q := k - 0.05 * (i + 1)
 			if q > 0.0:
-				var c: Color = [Color("f0e0b0"), Color("9fd860"), Color("c8ecf8"), Color("f8a040"), Color("8ce070"), Color("fff0b0")][kind]
+				var c: Color = TRAILS[mini(kind, TRAILS.size() - 1)]
 				draw_rect(Rect2((way.call(q) as Vector2).round(), Vector2(2, 2)), Color(c, 0.7 - i * 0.16))
 	_icon(kind, at, Color.WHITE, ((way.call(k + 0.05) as Vector2) - at).angle() if kind < 2 else 0.0)
 
@@ -604,7 +627,15 @@ func _draw_mark(m: Dictionary) -> void:
 				var d := Vector2.RIGHT.rotated(i * PI / 2.0 + 0.6)
 				draw_line(at + d * (1.0 + k * 3.0), at + d * (2.0 + float(m["size"]) * (0.5 + k)), Color(c, 1.0 - k), 1.0)
 		"cross":
-			_icon(6, at - Vector2(0, k * 8.0), Color(1, 1, 1, 1.0 - k * k))
+			_icon(7, at - Vector2(0, k * 8.0), Color(1, 1, 1, 1.0 - k * k))
+		"bolt":
+			var from: Vector2 = m["at"]
+			var to: Vector2 = m["to"]
+			var p := from
+			for i in range(1, 6):
+				var q := from.lerp(to, i / 5.0) + (Vector2(randf_range(-4, 4), randf_range(-4, 4)) if i < 5 else Vector2.ZERO)
+				draw_line(p.round(), q.round(), Color(c, 1.0 - k), 2.0)
+				p = q
 		"burst":
 			for i in 9:
 				var d := Vector2.RIGHT.rotated(i * TAU / 9.0 + at.x)

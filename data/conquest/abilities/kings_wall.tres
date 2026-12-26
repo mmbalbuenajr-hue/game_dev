@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_0y10f"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_2t5yh"]
+
+[sub_resource type="Resource" id="Resource_g6mw7"]
+script = ExtResource("1_0y10f")
+kind = 2
+power = 0.13
+
+[resource]
+script = ExtResource("2_2t5yh")
+id = &"kings_wall"
+display_name = "King's Wall"
+words = "He and the friends beside him get a shield."
+aim = 4
+effects = Array[ExtResource("1_0y10f")]([SubResource("Resource_g6mw7")])

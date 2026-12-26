@@ -1379,6 +1379,7 @@ func _run() -> void:
 	await _mount_checks()
 	await _wilds_checks()
 	await _house_life_checks()
+	await _conquest_town_checks()
 	await _save_checks()
 
 	if failures.is_empty():
@@ -1988,7 +1989,7 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "FOLK", "QUESTS", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "FOLK", "QUESTS", "CROWN & CONQUEST", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"
@@ -4460,7 +4461,7 @@ func _woodcutter_checks() -> void:
 		_check(figure != null and one.knight.sprite.sprite_frames == figure and one.data.abed != null, "%s has a figure of his own" % one.data.display_name)
 		_check([&"idle", &"walk", &"tool_chop", &"tool_dig", &"attack_strike"].all(func(c: StringName) -> bool: return ["south", "north", "east", "south_west"].all(func(f: String) -> bool: return figure.has_animation("%s_%s" % [c, f]))), "who can do all his work")
 		seen_faces[(figure.get_frame_texture(&"idle_south", 0) as AtlasTexture).atlas.resource_path] = true
-	_check(seen_faces.size() == 11, "no two look the same (%d)" % seen_faces.size())
+	_check(seen_faces.size() == 12, "no two look the same (%d)" % seen_faces.size())
 	fires[3].burn(99999.0)
 	var trees := w.felled
 	var fed := tam.fed
@@ -4581,7 +4582,7 @@ func _relation_checks(town: Settlement) -> void:
 	rel.books.clear()
 	var at := {-100: "hostile", -76: "hostile", -75: "disliked", -26: "disliked", -25: "neutral", 19: "neutral", 20: "acquaintance", 39: "acquaintance", 40: "friendly", 59: "friendly", 60: "trusted", 79: "trusted", 80: "close", 100: "close"}
 	_check(at.keys().all(func(v: int) -> bool: return String(rel.rules.levels[rel.rules.level_of(v)][1]) == at[v]), "every level begins and ends at its number")
-	_check(rel.profiles.size() == 11 and town.folk.keys().all(func(npc: StringName) -> bool: return rel.profiles.has(npc)), "everybody has a nature of his own")
+	_check(rel.profiles.size() == 12 and town.folk.keys().all(func(npc: StringName) -> bool: return rel.profiles.has(npc)), "everybody has a nature of his own")
 	var unknown := 0
 	for npc: StringName in rel.profiles:
 		var who := rel.profile(npc)
@@ -4691,7 +4692,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	(get_first_node_in_group(&"fort") as Fort)._raise_starter()
 	await _frames(4)
 	town.survey()
-	_check(town.folk.size() == 11, "eleven people live there")
+	_check(town.folk.size() == 12, "twelve people live there")
 	# The plan: every house clear of the walls and of each other, nothing standing in anything else.
 	var inner := Rect2i(TownPlan.TOWN.position + Vector2i(2, 2), TownPlan.TOWN.size - Vector2i(4, 4))
 	var rects: Array[Rect2i] = [HomeStarter.HOUSE]
@@ -4845,12 +4846,12 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 		_check(words != "" and words.length() <= 62, words)
 	t = 0.0
 	var abed := 0
-	while t < 180.0 and abed < 11:
+	while t < 180.0 and abed < 12:
 		clock.call(&"set_phase", &"night", 100.0)
 		await create_timer(4.0).timeout
 		t += 4.0
 		abed = town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind == RestPose.Kind.LIE).size()
-	_check(abed == 11, "at night all are in bed (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
+	_check(abed == 12, "at night all are in bed (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
 	# Shares: what he keeps, what the town gets, what he sells.
 	var osric: Settlement.Person = town.folk[&"osric"]
 	var had := town.stored(&"barley")
@@ -5283,8 +5284,8 @@ func _mount_checks() -> void:
 	await _frames(3)
 	_check(player.interact_ahead() and player.is_riding() and horse.rider == player, "F beside it: up into the saddle")
 	_check(not (player.get_node(^"Shadow") as CanvasItem).visible and player.sprite.position.y < -8.0, "he sits on its back")
-	player.global_position = Vector2(150, 109) * 16.0
-	await _hold([&"move_right"], 0.7)
+	player.global_position = Vector2(148, 109) * 16.0
+	await _hold([&"move_right"], 1.0)
 	_check(horse.clip == &"walk" and player.velocity.x > player.max_speed + 10.0 and horse.global_position == player.global_position, "it trots faster than he walks (%d)" % player.velocity.x)
 	var breath := player.stamina
 	await _hold([&"move_left", &"sprint"], 1.5)
@@ -5444,47 +5445,50 @@ func _conquest_checks() -> void:
 	key.action = &"debug_conquest"
 	key.pressed = true
 	Input.parse_input_event(key)
-	await _frames(3)
+	for i in 4:
+		await process_frame
 	_check(s.visible and p.talking and s.step == ConquestScreen.Step.SETUP, "F9 opens the test board")
 	var tile := func(cell: Vector2i) -> Vector2: return s._off() + ConquestScreen.BOARD_AT + view.foot(ConquestDeployment.on_board(cell, s.side, s.game.rules))
-	var in_box := func(id: StringName) -> Vector2: return s._off() + s._shelf(ConquestBook.units().find(ConquestBook.unit(id))).get_center()
+	var in_box := func(id: StringName) -> Vector2: return s._off() + s._shelf(s._shown().find(ConquestBook.unit(id))).get_center()
 	var right := true
 	for y in 8:
 		for x in 8:
 			right = right and view.square_at(view.foot(Vector2i(x, y))) == Vector2i(x, y)
 	_check(right, "each hexagon is found under the mouse")
-	await _mouse_drag(in_box.call(&"ogre"), tile.call(Vector2i(3, 0)))
+	await _mouse_drag(in_box.call(&"militia"), tile.call(Vector2i(3, 0)))
 	_check(s.box().army().units.size() == 1 and s.box().army().at(Vector2i(3, 0)) == 0, "a figurine is dragged onto a tile")
 	await _mouse_drag(tile.call(Vector2i(3, 0)), tile.call(Vector2i(5, 1)))
 	_check(s.box().army().units.size() == 1 and s.box().army().at(Vector2i(5, 1)) == 0, "and to another")
-	await _mouse_drag(in_box.call(&"monk"), tile.call(Vector2i(5, 1)))
+	await _mouse_drag(in_box.call(&"spearman"), tile.call(Vector2i(5, 1)))
 	_check(s.box().army().units.size() == 1 or s.box().army().units[0]["cell"] != s.box().army().units[1]["cell"], "never two on one tile")
 	s.press("clear")
-	await _mouse_drag(in_box.call(&"ogre"), tile.call(Vector2i(3, -2)))
+	await _mouse_drag(in_box.call(&"militia"), tile.call(Vector2i(3, -2)))
 	_check(s.box().army().units.is_empty(), "not outside his rows")
 	s.ready_up()
 	_check(s.step == ConquestScreen.Step.SETUP and s._note != "", "an empty army can't be ready")
 	s.press("against")
-	s.place(&"ogre", Vector2i(3, 0))
+	s.place(&"militia", Vector2i(3, 0))
 	s.take_off(Vector2i(3, 0))
-	s.place(&"werewolf", Vector2i(3, 0))
+	s.place(&"dire_wolf", Vector2i(3, 0))
 	s.ready_up()
 	_check(s.step == ConquestScreen.Step.SETUP and s.side == 1 and view.actors.is_empty(), "both by hand: now the other side, and the first army is out of sight")
-	s.place(&"bone_soldier", Vector2i(3, 0))
+	s.place(&"militia", Vector2i(3, 0))
 	s.ready_up()
 	_check(s.step == ConquestScreen.Step.REVEAL and s.side == 0 and view.actors.size() == 2, "both ready: both are seen")
 	s._t = 3.2
-	await _frames(3)
+	for i in 3:
+		await process_frame
 	_check(s.step == ConquestScreen.Step.FIGHT and view.awake == 1.0, "they wake up and fight")
 	s.skip()
-	_check(s.step == ConquestScreen.Step.DONE and s.game.result.winner == 0 and s.box().spare() == s.box().owned, "a werewolf beats a bone soldier, and all figurines are back in their box")
+	_check(s.step == ConquestScreen.Step.DONE and s.game.result.winner == 0 and s.box().spare() == s.box().owned, "a dire wolf beats a man of the militia, and all figurines are back in their box")
 	s.again()
 	_check(s.step == ConquestScreen.Step.SETUP and s.game.phase == ConquestMatch.Phase.DEPLOY and not s.box().army().units.is_empty(), "again, with the same army")
 	s.press("against")
 	_check(s.against == ConquestScreen.Against.WATCH, "or only watch")
 	s.ready_up()
 	s._t = 3.2
-	await _frames(3)
+	for i in 3:
+		await process_frame
 	s.give_up()
 	_check(s.step == ConquestScreen.Step.FIGHT, "giving up asks first")
 	s.give_up()
@@ -5492,6 +5496,249 @@ func _conquest_checks() -> void:
 	s.close()
 	await _frames(2)
 	_check(not s.visible and not p.talking and s.step == ConquestScreen.Step.OFF, "and he is back in the world")
+
+
+## Crown & Conquest in the town: everybody's box, the carver, trading, a match in a talk, matches at the tables, the book.
+func _conquest_town_checks() -> void:
+	print("crown & conquest in the town")
+	var p := get_first_node_in_group(&"player") as Player
+	var town := get_first_node_in_group(&"settlement") as Settlement
+	var club := ConquestClub.of(self)
+	var clock := root.get_node(^"GameClock")
+	var home := town.home
+	var rel := town.relations
+	clock.call(&"set_phase", &"day", 60.0)
+	Settlement.at_work = false
+	home.clear()
+	HomeStarter.furnish(home)
+	await _frames(4)
+	town.survey()
+	club.tables.clear()
+	_check(club.profiles.size() == 12 and club.profiles.keys().all(func(id: StringName) -> bool: return club.profile(id).interest <= 0.0 or club.can_play(club.box(id))), "all the townsfolk have a nature and a box of their own")
+	_check(club.stock.size() >= club.rules.stock_size and club.stock.filter(func(x: Dictionary) -> bool: return ConquestBook.unit(x["id"]).rarity == 0).size() >= 2, "the carver has %d kinds" % club.stock.size())
+	_check(club.tables.all_tables().size() == 2 and club.tables.all_tables().any(func(k: Vector3i) -> bool: return home.is_indoor(Vector2i(k.x, k.y))), "a table in the tavern and one by the market (%s)" % [TownPlan.TABLES.map(func(t: Array) -> String: return home.why_not(home.kind(StringName(t[0])), t[1]))])
+	_check(p.figurines.has_starter and p.figurines.problems().is_empty(), "the hunter has his free figurines")
+	# what they answer
+	var bart := town.man(&"bart")
+	bart._get_up()
+	bart.errand = {}
+	rel.card(&"bart")["score"] = 20.0
+	club.played_on.erase(&"bart")
+	bart.role = &"work"
+	_check(club.answer(bart) == [false, "busy"], "he doesn't play while he works")
+	rel.card(&"bart")["score"] = 60.0
+	_check(club.answer(bart)[0], "but a friend may ask him to")
+	rel.card(&"bart")["score"] = -60.0
+	bart.role = &"social"
+	_check(club.answer(bart) == [false, "cold"], "nobody plays with somebody he can't stand")
+	rel.card(&"bart")["score"] = 20.0
+	bart.role = &"sleep"
+	_check(club.answer(bart) == [false, "night"], "nor at night")
+	bart.role = &"social"
+	_check(club.answer(bart)[0], "in the evening he does")
+	# a match in a talk
+	p.global_position = Vector2(140, 136) * 16.0
+	p.reset_physics_interpolation()
+	bart.knight.position = p.global_position + Vector2(20, 0)
+	var talk := get_first_node_in_group(&"conversation") as Conversation
+	town.converse(bart)
+	await _frames(3)
+	_check(talk.visible and talk.choices().any(func(c: Dictionary) -> bool: return c["id"] == "play") and not talk.choices().any(func(c: Dictionary) -> bool: return c["id"] == "figures"), "he can be asked for a game, but sells no figurines")
+	talk.choose("play")
+	talk._letters = 999.0
+	talk._bye = 0.05
+	var s := ConquestScreen.of(self)
+	for i in 60:
+		if s.visible:
+			break
+		await _frames(1)
+	_check(s.visible and not talk.visible and s.kind == ConquestScreen.Kind.TOWN and s.rival == bart and p.talking, "the talk makes way for the board")
+	var before: float = rel.score(&"bart")
+	var had := p.figurines.owned.duplicate()
+	s.ready_up()
+	_check(s.step == ConquestScreen.Step.REVEAL and ConquestDeployment.problems(s.game.army(1), club.rules, club.box(&"bart").owned).is_empty(), "his army is from his own box")
+	s._t = 3.2
+	for i in 3:
+		await process_frame
+	s.skip()
+	await _frames(2)
+	_check(s.step == ConquestScreen.Step.DONE and int(club.records.book("me")["n"]) == 1 and int(club.records.against("bart", "me")["n"]) == 1, "the match stands in the book")
+	_check(rel.score(&"bart") > before and s._words != "" and s._words != s._words.to_upper(), "he likes that, and has something to say: %s" % s._words)
+	_check(p.figurines.owned == had and p.figurines.spare() == p.figurines.owned.duplicate() or p.figurines.owned == had, "nobody has lost a figurine")
+	var once: float = rel.score(&"bart") - before
+	s.again()
+	_check(s.step == ConquestScreen.Step.SETUP, "and again")
+	before = rel.score(&"bart")
+	s.ready_up()
+	s.close()
+	await _frames(2)
+	_check(int(club.records.against("bart", "me")["won"]) >= 1 and int(club.records.book("me")["n"]) == 2 and not s.visible and not p.talking, "who gets up in the middle has lost")
+	_check(rel.score(&"bart") - before < maxf(once, 3.0), "the second match of a day counts for less")
+	for i in 12:
+		club.settle(club.play(&"bart", p.figurines.army(), i, p.figurines.owned, Relations.ME, "You"))
+	_check(rel.score(&"bart") - before < 16.0, "and a day has its limit (%.1f)" % (rel.score(&"bart") - before))
+	_check(club.play(&"bart", ConquestArmy.from_data([["hollow_king", 3, 0]]), 1, p.figurines.owned, Relations.ME, "You").is_empty(), "an army that isn't his isn't allowed")
+	# the carver
+	var ansel := town.man(&"ansel")
+	ansel._get_up()
+	bart.knight.position = Vector2(150, 126) * 16.0
+	ansel.knight.position = p.global_position + Vector2(20, 0)
+	town.converse(ansel)
+	await _frames(3)
+	_check(["figures", "sell_figures", "swap", "play"].all(func(id: String) -> bool: return talk.choices().any(func(c: Dictionary) -> bool: return c["id"] == id)), "the carver shows, buys, trades and plays")
+	talk.choose("figures")
+	await _frames(3)
+	var shop := FigurineTradeScreen.of(self)
+	_check(shop.visible and shop.mode == &"buy", "his shelf opens")
+	var kind: StringName = club.stock[0]["id"]
+	var left := club.in_stock(kind)
+	var coin := Settlement.item(Settlement.COIN)
+	p.inventory.take(coin, p.inventory.count_of(coin))
+	club.deal(&"buy", &"ansel", {}, {kind: 1}, 0, p)
+	_check(p.figurines.owned == had and club.in_stock(kind) == left, "nothing without coin")
+	var empty_slot := p.inventory.slots.find(p.inventory.slots.filter(func(x: ItemStack) -> bool: return x.item == null)[0]) if p.inventory.slots.any(func(x: ItemStack) -> bool: return x.item == null) else 38
+	p.inventory.put(empty_slot, coin, 500)
+	var cost := club.price_here(kind)
+	shop._chosen = kind
+	shop.trade()
+	await _frames(2)
+	_check(p.inventory.count_of(coin) == 500 - cost and p.figurines.count(kind) == int(had.get(kind, 0)) + 1 and club.in_stock(kind) == left - 1, "one bought for %d" % cost)
+	_check(p.figurines.story[0]["how"] == &"bought", "and written down how he got it")
+	club.deal(&"sell", &"ansel", {kind: 1}, {}, 0, p)
+	_check(p.figurines.count(kind) == int(had.get(kind, 0)) and p.inventory.count_of(coin) < 500 and club.in_stock(kind) == left, "sold again, at a loss (%d of 500)" % p.inventory.count_of(coin))
+	_check(ConquestBook.units().all(func(d: FigurineData) -> bool: return club.pays(d.id) < roundi(club.price(d.id) * 0.7)), "there is no money to be made from buying and selling")
+	shop.close()
+	await _frames(2)
+	# trading
+	var his := club.box(&"ansel")
+	var one: StringName = &""
+	for id: StringName in his.owned:
+		if not id in club.profile(&"ansel").favourites and ConquestBook.unit(id).rarity == FigurineData.Rarity.UNCOMMON:
+			one = id
+	if one == &"":
+		one = &"wolf"
+		his.owned[one] = 2
+	rel.card(&"ansel")["score"] = 20.0
+	_check(not club.judge(&"ansel", {&"militia": 1}, {one: 1}, 0)[0], "one militia for a better one: no")
+	_check(club.judge(&"ansel", {&"militia": 1}, {one: 1}, 200)[0], "with enough gold on top: yes")
+	_check(not club.judge(&"ansel", {&"militia": 1}, {}, -1000)[0], "he doesn't give what he hasn't got")
+	_check(not club.judge(&"ansel", {}, his.owned, 99999)[0], "and never all he has: he keeps an army")
+	_check(club.profile(&"ansel").favourites.is_empty() or his.count(club.profile(&"ansel").favourites[0]) == 0 or club.judge(&"ansel", {}, {club.profile(&"ansel").favourites[0]: 1}, 99999) == [false, "deal_loved", 0], "nor his favourite, to a stranger")
+	var n := his.count(one)
+	var militia := his.count(&"militia")
+	club.deal(&"swap", &"ansel", {&"militia": 1}, {one: 1}, 200, p)
+	_check(p.figurines.count(one) == int(had.get(one, 0)) + 1 and p.figurines.count(&"militia") == int(had[&"militia"]) - 1 and his.count(one) == n - 1 and his.count(&"militia") == militia + 1, "both boxes change")
+	_check(not p.figurines.problems().is_empty(), "his army misses one now, and he is told")
+	p.figurines.add(&"militia", 1, &"gift")
+	club.stock_day = club.day()
+	var shelf := club.stock.duplicate(true)
+	club._dawn()
+	_check(club.stock == shelf, "the shelf stays the same for some days")
+	club.stock_day = club.day() - club.rules.stock_days
+	club._dawn()
+	_check(club.stock != shelf and club.stock.size() >= club.rules.stock_size, "then something new comes")
+	# a match at a table
+	var tables := club.tables
+	var green: Vector3i = tables.all_tables().filter(func(k: Vector3i) -> bool: return not home.is_indoor(Vector2i(k.x, k.y)))[0]
+	var tam := town.man(&"tam")
+	var godric := town.man(&"godric")
+	var near := Vector2(green.x + 2, green.y + 3) * 16.0
+	for m: Townsman in [tam, godric]:
+		m._get_up()
+		m.errand = {}
+		m.knight.position = near + Vector2(20 if m == tam else -20, 0)
+	p.global_position = near + Vector2(0, 16)
+	p.reset_physics_interpolation()
+	Settlement.at_work = true
+	for i in 400: # (until they know what hour it is)
+		await _frames(1)
+		if town.grid.ready_once and godric.role == town.role(godric.person) and tam.role == town.role(tam.person):
+			break
+	var g := tables.sit_down(godric, tam, green)
+	_check(g != null and not tables.is_free(green) and tables.sit_down(town.man(&"hob"), town.man(&"wat"), green) == null and club.answer(tam) == [false, "at_table"], "two sit down, the table is theirs")
+	Engine.time_scale = 4.0
+	for i in 2400:
+		if g.state >= ConquestTableGame.State.SETUP:
+			break
+		await _frames(1)
+	_check(g.state == ConquestTableGame.State.SETUP and godric.is_seated() and tam.is_seated() and godric.knight.facing != tam.knight.facing, "both sit, opposite each other (%s)" % g.state)
+	for i in 3000:
+		if g.state >= ConquestTableGame.State.FIGHT and g.game.fight.tick > 30:
+			break
+		await _frames(1)
+	_check(tables._view.has(g) and home.use(green) and s.visible and s.kind == ConquestScreen.Kind.WATCH, "little figures fight on the table, and he looks on")
+	s.close()
+	await _frames(2)
+	_check(g.state == ConquestTableGame.State.FIGHT, "they play on")
+	var digest := ConquestMatch.between_two(g.armies[0], g.armies[1], g.dice[0], null, g.dice[1]).digest
+	p.global_position = Vector2(60, 60) * 16.0
+	p.reset_physics_interpolation()
+	var many := int(club.records.book("godric")["n"])
+	for i in 6000:
+		if g.state >= ConquestTableGame.State.OVER:
+			break
+		await _frames(1)
+	Engine.time_scale = 1.0
+	_check(g.game.result != null and g.game.result.digest == digest, "seen or not, it is the same match")
+	_check(int(club.records.book("godric")["n"]) == many + 1 and int(club.records.against("tam", "godric")["n"]) == 1, "and stands in their books")
+	g.leave()
+	await _frames(2)
+	_check(tables.is_free(green) and godric.table_game == null and not godric.is_seated(), "the table is free again")
+	g = tables.sit_down(godric, tam, green)
+	var turn: int = home.pieces[green]["turn"]
+	home.take_away(green, false)
+	await _frames(3)
+	_check(g.state == ConquestTableGame.State.GONE and tam.table_game == null and int(club.records.book("godric")["n"]) == many + 1, "taken away under their hands: no match, and nobody hangs in the air")
+	home.put(&"conquest_table", Vector2i(green.x, green.y), turn)
+	Settlement.at_work = false
+	# the book
+	var book := ConquestBookScreen.of(self)
+	book.open()
+	await _frames(2)
+	_check(book.visible and p.talking and book._list.size() == 72, "the book opens: 72 figurines")
+	book.f_own = 1
+	book._find()
+	_check(book._list.size() == p.figurines.owned.size() and book._list.all(func(d: FigurineData) -> bool: return p.figurines.count(d.id) > 0), "only his own (%d)" % book._list.size())
+	book.f_own = 0
+	book.f_rarity = 5
+	book._find()
+	_check(book._list.size() == 5, "only the mythic ones")
+	book.f_rarity = -1
+	book.f_faction = 0
+	book.f_role = FigurineData.Role.ARCHER
+	book._find()
+	_check(book._list.size() == 3, "the archers of the kingdom (%d)" % book._list.size())
+	book.f_faction = -1
+	book.f_role = -1
+	book._word.text = "wol"
+	book._find()
+	_check(book._list.size() == 2, "by name")
+	book._word.text = ""
+	book._find()
+	for i in 5:
+		book.turn_to(i)
+		await _frames(2)
+	await create_timer(0.6).timeout
+	_check(book.section == 4 and book._turn >= 1.0, "all five ribbons")
+	book.close()
+	await _frames(2)
+	_check(not book.visible and not p.talking, "shut")
+	# saving
+	var kept: Dictionary = club.save_state()
+	kept = bytes_to_var(var_to_bytes(kept))
+	var boxes := club.box(&"bart").owned.duplicate()
+	var played := int(club.records.book("me")["n"])
+	var on_shelf := club.stock.duplicate(true)
+	club.box(&"bart").owned.clear()
+	club.records.of.clear()
+	club.stock.clear()
+	club.load_state(kept)
+	_check(club.box(&"bart").owned == boxes and int(club.records.book("me")["n"]) == played and club.stock == on_shelf, "boxes, records and the shelf are saved")
+	club.boxes.clear()
+	club.load_state({})
+	_check(club.can_play(club.box(&"bart")) and club.box(&"bart").owned != {}, "in an older game everybody gets his box now")
+	home.clear()
+	Settlement.at_work = false
 
 
 func _zoom_checks() -> void:

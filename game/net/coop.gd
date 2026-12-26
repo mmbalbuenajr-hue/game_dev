@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 20
+const PROTOCOL := 21
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -121,6 +121,17 @@ static func tell(kind: StringName, args: Array) -> void:
 static func ask(kind: StringName, args: Array) -> void:
 	if guest() and me._in_world:
 		me._event.rpc_id(1, kind, args)
+
+
+## Tells one of them alone.
+static func tell_to(peer: int, kind: StringName, args: Array) -> void:
+	if active() and me._in_world and me.roster.has(peer):
+		me._event.rpc_id(peer, kind, args)
+
+
+## What the host keeps of a guest's knight ({}: nothing yet).
+func kept_knight(peer: int) -> Dictionary:
+	return (_guests.get(roster[peer]["id"], {}) as Dictionary).get("player", {}) if roster.has(peer) else {}
 
 
 ## Can this build play together? (Browsers can't open the connections.)
@@ -655,6 +666,12 @@ func others() -> Array:
 
 
 ## A guest's own knight, for the host to keep with his world.
+## Before something the host checks against it.
+func send_own_state() -> void:
+	if mode == Mode.GUEST and _in_world:
+		_send_own_state()
+
+
 func _send_own_state() -> void:
 	var p := _own()
 	var book := get_tree().get_first_node_in_group(&"bestiary")
@@ -827,6 +844,12 @@ func _relate(kind: StringName, args: Array, by: String) -> void:
 func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 	var tree := get_tree()
 	match kind:
+		&"club": # [what, more]: figurines and matches in the town (ConquestClub)
+			var club := ConquestClub.of(tree)
+			if club:
+				club.remote(sender, String(args[0]), args[1])
+		&"duel": # [what, more]: a match between two hunters (ConquestDuels)
+			ConquestDuels.of(tree).hear(sender, String(args[0]), args[1])
 		# --- the world
 		&"broke": # [place, tool, from, did it break]
 			(tree.get_first_node_in_group(&"harvesting") as Harvesting).remote_hit(args[0], args[1], args[2], args[3])

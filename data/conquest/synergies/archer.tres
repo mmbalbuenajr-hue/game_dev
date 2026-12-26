@@ -6,12 +6,12 @@
 script = ExtResource("1_cv8k8")
 id = &"archer"
 display_name = "Many Bows"
-words = "More archers, more lucky shots."
+words = "Different archers, more lucky shots."
 kind = 1
 key = &"archer"
-steps = PackedInt32Array(3, 5)
+steps = PackedInt32Array(2, 4)
 bonuses = Array[Dictionary]([{
-"crit": 10
+"crit": 4
 }, {
-"crit": 20
+"crit": 8
 }])

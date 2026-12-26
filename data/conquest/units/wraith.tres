@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/cold_touch.tres" id="1_ha0p3"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_n3g2q"]
+
+[resource]
+script = ExtResource("2_n3g2q")
+id = &"wraith"
+display_name = "Wraith"
+words = "You feel it before you see it."
+role = 3
+faction = &"undead"
+rarity = 3
+lore = "It still looks for its house. The house burned down a hundred years ago, and nobody dares to tell it."
+damage = 17.900000000000002
+damage_kind = &"dark"
+attack_speed = 1.15
+crit_chance = 0.2
+strong_against = Array[int]([2])
+health = 115.0
+armor = 0.8999999999999999
+magic_resist = 3.2
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.1
+move_speed = 2.2
+ability = ExtResource("1_ha0p3")
+energy_max = 50.0
+energy_start = 40.0
+energy_per_attack = 8.0

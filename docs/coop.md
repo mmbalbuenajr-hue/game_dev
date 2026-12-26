@@ -60,3 +60,7 @@ Test: `python3 tests/run_coop_test.py` (two real games over loopback; must print
 Windows build: `godot --headless --path . --export-release "Windows" builds/windows/MonsterHuntingRPG.exe`.
 
 Connections are given `Coop.PATIENCE` (40 s) without a word before they count as lost: a slow PC is silent while it loads the world.
+
+## Crown & Conquest
+`&"club"` carries the townsfolk's boxes, records, stock, tables, and a guest's matches and deals (`ConquestClub.remote`); `&"duel"` hunter against hunter (`ConquestDuels.hear`).
+`Coop.tell_to(peer, kind, args)` tells one hunter only: armies stay secret until both are ready.

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_e23gr"]
+
+[resource]
+script = ExtResource("1_e23gr")
+npc_id = &"wat"
+skill = 0
+interest = 0.4
+taste = {
+"monster": 0.8,
+"woodland": 1.6
+}
+favourites = Array[StringName]([&"axeman", &"wild_boar", &"rootling"])
+bold = 0.7
+careful = 0.4
+risk = 0.4

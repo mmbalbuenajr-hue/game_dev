@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_wokan"]
+
+[resource]
+script = ExtResource("1_wokan")
+id = &"conquest_table"
+size = Vector2i(4, 2)
+pics = PackedStringArray("conquest_table")
+shelf_at = PackedVector2Array()
+use = &"conquest"
+places = PackedVector2Array(-26, 0, 26, 0)

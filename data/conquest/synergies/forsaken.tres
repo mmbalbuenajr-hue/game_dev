@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_wqglb"]
+
+[resource]
+script = ExtResource("1_wqglb")
+id = &"forsaken"
+display_name = "Forsaken"
+words = "They hit very hard, and they do not care what it costs."
+key = &"forsaken"
+steps = PackedInt32Array(2, 4, 6)
+bonuses = Array[Dictionary]([{
+"armor": -0.5,
+"damage": 14
+}, {
+"armor": -0.5,
+"damage": 22,
+"leech": 6
+}, {
+"armor": -1.0,
+"damage": 30,
+"leech": 12
+}])

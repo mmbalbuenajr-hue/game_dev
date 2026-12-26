@@ -9,7 +9,7 @@ const A := FigurineAbility.Aim
 static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 	var a := u.ability
 	var e := f.units[u.target]
-	var far := ConquestHex.gap(u.cell, e.cell)
+	var far := f.nav.gap(u.cell, e.cell)
 	var windup := f.ticks(f.rules.windup)
 	match a.aim:
 		A.TARGET:
@@ -28,17 +28,17 @@ static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 			if best.x < 0:
 				return false
 			_show(f, u, best)
-			f.deliver(u, a.effects, -1, best, a.radius, windup, _fly(f, u, ConquestHex.gap(u.cell, best)))
+			f.deliver(u, a.effects, -1, best, a.radius, windup, _fly(f, u, f.nav.gap(u.cell, best)))
 		A.AROUND:
 			var near := f.foes_near(u.side, u.cell, a.radius)
 			if near.is_empty() or (near.size() < 2 and u.waited < f.ticks(1.5)): # rather for two than for one
-				u.waited += 1
+				u.waited += ConquestFight.LOOK
 				return false
 			_show(f, u, u.cell)
 			f.deliver(u, a.effects, -1, u.cell, a.radius, windup, 0)
 		A.FRIEND:
 			var who := ConquestBrain.most_hurt(f, u)
-			if who < 0 or ConquestHex.gap(u.cell, f.units[who].cell) > a.reach:
+			if who < 0 or f.nav.gap(u.cell, f.units[who].cell) > a.reach:
 				return false
 			_show(f, u, f.units[who].cell)
 			apply(f, u, f.units[who], a.effects)
@@ -54,7 +54,7 @@ static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 			if far < 3 or f.nav.steps_to(u.cell, e.cell, 1) > far + 1: # no room to ride: a hard blow all the same, but no more
 				if far > 1:
 					return false
-				u.waited += 1
+				u.waited += ConquestFight.LOOK
 				if u.waited < f.ticks(2.0):
 					return false
 				_show(f, u, e.cell)
@@ -81,6 +81,29 @@ static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 				_show(f, u, e.cell)
 			f.happened(["strike", u.id, e.id, windup])
 			f.deliver(u, a.effects, e.id, e.cell, 0, windup, 0)
+		A.SELF:
+			if far > maxi(u.data.attack_range, 2): # when the fight reaches him
+				return false
+			_show(f, u, u.cell)
+			apply(f, u, u, a.effects)
+		A.CHAIN:
+			if far > a.reach:
+				return false
+			_show(f, u, e.cell)
+			var hit: Array[int] = [e.id]
+			var last := e
+			while last:
+				f.deliver(u, a.effects, last.id, last.cell, 0, windup + (hit.size() - 1) * 2, 0)
+				if hit.size() > 1:
+					f.happened(["spark", hit[-2], last.id])
+				var next: ConquestUnit = null
+				if hit.size() < a.count:
+					for o in f.foes_near(u.side, last.cell, 2):
+						if not o.id in hit and (next == null or ConquestHex.apart(o.cell, last.cell) < ConquestHex.apart(next.cell, last.cell)):
+							next = o
+				if next:
+					hit.append(next.id)
+				last = next
 		A.CALL:
 			var here := f.units.filter(func(o: ConquestUnit) -> bool: return o.alive and o.caller == u.id).size()
 			var ever := f.units.filter(func(o: ConquestUnit) -> bool: return o.caller == u.id).size()
@@ -114,6 +137,11 @@ static func _do(f: ConquestFight, u: ConquestUnit, o: ConquestUnit, x: FigurineE
 		FigurineEffect.Kind.SHIELD: # (shields don't pile up)
 			o.shield = maxi(o.shield, roundi(o.most * x.power))
 			f.happened(["shield", o.id, o.shield])
+		FigurineEffect.Kind.SACRIFICE:
+			var gives := mini(roundi(o.health * x.power), o.health - 1)
+			if gives > 0:
+				o.health -= gives
+				f.happened(["hurt", o.id, gives, false, o.id, "bleed"])
 		FigurineEffect.Kind.STATUS:
 			ConquestStatus.give(f, o, x.status, x.seconds, x.power, u)
 

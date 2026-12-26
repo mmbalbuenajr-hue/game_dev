@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/foul_end.tres" id="1_rig8h"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_de1j1"]
+
+[resource]
+script = ExtResource("2_de1j1")
+id = &"plague_rat"
+display_name = "Plague Rat"
+words = "Worse dead than alive."
+role = 11
+faction = &"undead"
+rarity = 2
+lore = "It came off a ship with no sailors. The harbour has been very quiet since then."
+damage = 14.8
+attack_speed = 1.2
+crit_chance = 0.08
+health = 125.0
+armor = 1.1
+magic_resist = 0.8
+weak_to = Array[StringName]([&"fire"])
+status_resist = 0.05
+move_speed = 2.4
+ability = ExtResource("1_rig8h")

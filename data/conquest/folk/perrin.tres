@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_kv164"]
+
+[resource]
+script = ExtResource("1_kv164")
+npc_id = &"perrin"
+skill = 0
+interest = 0.2
+taste = {
+"archer": 0.6,
+"wildfolk": 0.8
+}
+favourites = Array[StringName]([&"trapper"])
+bold = 0.3
+risk = 0.3

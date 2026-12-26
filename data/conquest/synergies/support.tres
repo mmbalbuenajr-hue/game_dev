@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_chxot"]
+
+[resource]
+script = ExtResource("1_chxot")
+id = &"support"
+display_name = "Good Friends"
+words = "Supports make each other faster."
+kind = 1
+key = &"support"
+steps = PackedInt32Array(2)
+bonuses = Array[Dictionary]([{
+"energy": 12,
+"health": 10
+}])

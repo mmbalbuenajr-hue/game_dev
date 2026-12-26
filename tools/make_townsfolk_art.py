@@ -535,6 +535,8 @@ PEOPLE = {
     "wat": dict(skin="ruddy", hair="long", hair_color="ginger", beard="full", top="moss", vest="wolf", legs="umber", shirt="moss", wide=1, tall=1),
     # the herdsman: a soft felt hat, grey at the temples, a fleece
     "hodge": dict(skin="tan", hair="long", hair_color="grey", beard="shadow", hat="felt", hat_color="umber", band="moss", top="sea", vest="fleece", legs="ochre", shirt="linen"),
+    # the carver of figurines: thin, chestnut hair, a knit cap in saffron, a leather apron over sea-blue, his tools in a satchel
+    "ansel": dict(skin="fair", hair="long", hair_color="auburn", beard="shadow", hat="knit", hat_color="saffron", band="umber", top="sea", sleeves="linen", apron="leather", legs="umber", shirt="linen", back="satchel"),
 }
 
 

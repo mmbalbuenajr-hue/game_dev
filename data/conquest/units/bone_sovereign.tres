@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/wake_the_dead.tres" id="1_vaf73"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_wb10n"]
+
+[resource]
+script = ExtResource("2_wb10n")
+id = &"bone_sovereign"
+display_name = "Bone Sovereign"
+words = "He is never alone for long."
+role = 9
+faction = &"undead"
+rarity = 4
+most_in_army = 1
+lore = "In life he had a hundred soldiers and paid them badly. In death he has thousands and pays them nothing."
+damage = 12.8
+damage_kind = &"dark"
+attack_speed = 0.7
+attack_range = 3
+health = 120.0
+armor = 1.2
+magic_resist = 3.6
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.2
+move_speed = 1.4
+ability = ExtResource("1_vaf73")
+energy_start = 50.0
+energy_per_attack = 12.0

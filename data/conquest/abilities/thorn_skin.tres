@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_soypv"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_kin47"]
+
+[sub_resource type="Resource" id="Resource_utog5"]
+script = ExtResource("1_soypv")
+power = 0.4
+
+[resource]
+script = ExtResource("2_kin47")
+id = &"thorn_skin"
+display_name = "Thorn Skin"
+words = "Whoever hits him from close gets hurt too."
+aim = 13
+effects = Array[ExtResource("1_soypv")]([SubResource("Resource_utog5")])

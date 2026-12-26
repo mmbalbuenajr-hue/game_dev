@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/final_blow.tres" id="1_seu8v"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_xfc71"]
+
+[resource]
+script = ExtResource("2_xfc71")
+id = &"royal_executioner"
+display_name = "Royal Executioner"
+words = "He is very polite about it."
+second_faction = &"forsaken"
+rarity = 4
+most_in_army = 1
+lore = "He always asks for forgiveness first. Most people say yes. It is a hard time to say no."
+damage = 23.3
+attack_speed = 0.75
+crit_chance = 0.07
+health = 204.0
+armor = 2.7
+magic_resist = 1.6
+status_resist = 0.2
+ability = ExtResource("1_seu8v")
+energy_max = 55.0
+energy_start = 15.0
+energy_per_attack = 12.0

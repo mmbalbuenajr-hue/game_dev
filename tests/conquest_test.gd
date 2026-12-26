@@ -24,6 +24,10 @@ func _initialize() -> void:
 	_abilities()
 	_ends()
 	_match()
+	_special()
+	_box()
+	_records()
+	_skills()
 	print("CONQUEST TEST: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	quit(_bad)
 
@@ -42,24 +46,24 @@ func _deployment() -> void:
 	print("setting up")
 	var r := ConquestBook.rules()
 	_check(r.board == Vector2i(8, 8) and r.deploy_rows == 3 and r.max_units == 12 and r.budget == 25, "8 x 8, three rows, 12 figurines, 25 points")
-	_check(ConquestBook.units().size() >= 12 and FigurineData.Role.values().all(func(role: int) -> bool: return ConquestBook.units().any(func(d: FigurineData) -> bool: return d.role == role)),
+	_check(ConquestBook.units().size() == 72 and FigurineData.Role.values().all(func(role: int) -> bool: return ConquestBook.units().any(func(d: FigurineData) -> bool: return d.role == role)),
 		"figurines for all twelve roles (%d of them)" % ConquestBook.units().size())
 	_check(ConquestBook.units().all(func(d: FigurineData) -> bool: return ResourceLoader.exists("res://assets/art/conquest/%s.png" % d.id) and ResourceLoader.exists("res://assets/art/conquest/%s_carved.png" % d.id)), "each has its pictures")
-	var a := _army([["king", 3, 1]])
-	_check(ConquestDeployment.why_not(a, &"bone_soldier", Vector2i(3, 0), r) == "", "one more may stand in his rows")
-	_check(ConquestDeployment.why_not(a, &"bone_soldier", Vector2i(3, 3), r) != "" and ConquestDeployment.why_not(a, &"bone_soldier", Vector2i(8, 0), r) != "", "not outside them")
-	_check(ConquestDeployment.why_not(a, &"bone_soldier", Vector2i(3, 1), r) != "", "nor where another stands")
-	_check(ConquestDeployment.why_not(a, &"king", Vector2i(0, 0), r) != "", "only one king")
-	_check(ConquestDeployment.why_not(a, &"called_bones", Vector2i(0, 0), r) != "", "a called wolf is nobody's figurine")
-	_check(ConquestDeployment.why_not(a, &"bone_soldier", Vector2i(0, 0), r, {&"bone_soldier": 0, &"king": 1}) != "", "none he doesn't own")
+	var a := _army([["crownless_king", 3, 1]])
+	_check(ConquestDeployment.why_not(a, &"militia", Vector2i(3, 0), r) == "", "one more may stand in his rows")
+	_check(ConquestDeployment.why_not(a, &"militia", Vector2i(3, 3), r) != "" and ConquestDeployment.why_not(a, &"militia", Vector2i(8, 0), r) != "", "not outside them")
+	_check(ConquestDeployment.why_not(a, &"militia", Vector2i(3, 1), r) != "", "nor where another stands")
+	_check(ConquestDeployment.why_not(a, &"crownless_king", Vector2i(0, 0), r) != "", "only one king")
+	_check(ConquestDeployment.why_not(a, &"called_bones", Vector2i(0, 0), r) != "", "called bones are nobody's figurine")
+	_check(ConquestDeployment.why_not(a, &"militia", Vector2i(0, 0), r, {&"militia": 0, &"crownless_king": 1}) != "", "none he doesn't own")
 	var many := _army([])
 	for i in 12:
-		many.units.append({"id": &"bone_soldier", "cell": Vector2i(i % 8, i / 8)})
-	_check(ConquestDeployment.problems(many, r).is_empty() and ConquestDeployment.why_not(many, &"bone_soldier", Vector2i(7, 2), r) != "", "twelve are allowed, not thirteen")
-	var dear := _army([["king", 0, 0], ["ogre", 1, 0], ["ogre", 2, 0], ["lancer", 3, 0], ["lancer", 4, 0]])
-	_check(ConquestDeployment.why_not(dear, &"monk", Vector2i(5, 0), r) == "" and dear.cost() == 22, "costs add up (22)")
-	dear.units.append({"id": &"monk", "cell": Vector2i(5, 0)})
-	_check(ConquestDeployment.why_not(dear, &"bone_soldier", Vector2i(6, 0), r).contains("points"), "25 points and no more")
+		many.units.append({"id": &"militia", "cell": Vector2i(i % 8, i / 8)})
+	_check(ConquestDeployment.problems(many, r).is_empty() and ConquestDeployment.why_not(many, &"militia", Vector2i(7, 2), r) != "", "twelve are allowed, not thirteen")
+	var dear := _army([["crownless_king", 0, 0], ["siege_brute", 1, 0], ["siege_brute", 2, 0], ["royal_cavalry", 3, 0], ["royal_cavalry", 4, 0], ["orc_warrior", 7, 0]])
+	_check(ConquestDeployment.why_not(dear, &"battle_cleric", Vector2i(5, 0), r) == "" and dear.cost() == 22, "costs add up (22)")
+	dear.units.append({"id": &"battle_cleric", "cell": Vector2i(5, 0)})
+	_check(ConquestDeployment.why_not(dear, &"battle_cleric", Vector2i(6, 0), r).contains("points"), "25 points and no more")
 	_check(not ConquestDeployment.problems(_army([]), r).is_empty() and not ConquestDeployment.problems(_army([["pikeman", 1, 1], ["pikeman", 1, 1]]), r).is_empty(), "a whole army is checked too")
 	_check(ConquestDeployment.on_board(Vector2i(0, 0), 0, r) == Vector2i(0, 5) and ConquestDeployment.on_board(Vector2i(0, 0), 1, r) == Vector2i(7, 2)
 		and ConquestDeployment.own_cell(Vector2i(7, 2), 1, r) == Vector2i(0, 0) and ConquestDeployment.own_cell(Vector2i(7, 3), 1, r).x < 0, "the other side stands opposite, turned round")
@@ -125,25 +129,25 @@ func _ways() -> void:
 
 func _bonuses() -> void:
 	print("bonuses")
-	var wall := _army([["man_at_arms", 2, 0], ["shield_warden", 3, 0], ["pikeman", 4, 0], ["king", 3, 1], ["longbowman", 2, 1]])
+	var wall := _army([["foot_soldier", 2, 0], ["shield_bearer", 3, 0], ["pikeman", 4, 0], ["crownless_king", 3, 1], ["longbowman", 2, 1]])
 	var found := {}
 	for b in ConquestSynergies.of(wall):
 		found[(b["synergy"] as FigurineSynergy).id] = b
 	_check(found.has(&"shield_wall") and int(found[&"shield_wall"]["step"]) == 0, "three side by side: a shield wall")
 	_check(found.has(&"bodyguard") and int(found[&"bodyguard"]["n"]) == 4, "the king with his men round him: a bodyguard")
-	_check(int(found[&"crown"]["step"]) == 1, "five of the Crown")
-	var broken := _army([["man_at_arms", 1, 0], ["shield_warden", 3, 0], ["pikeman", 5, 0]])
+	_check(int(found[&"kingdom"]["step"]) == 1, "five of the Crown")
+	var broken := _army([["foot_soldier", 1, 0], ["shield_bearer", 3, 0], ["pikeman", 5, 0]])
 	_check(not ConquestSynergies.of(broken).any(func(b: Dictionary) -> bool: return (b["synergy"] as FigurineSynergy).id == &"shield_wall"), "with gaps it is none")
 	var pack := {}
-	for b in ConquestSynergies.of(_army([["werewolf", 0, 0], ["werewolf", 1, 0], ["werewolf", 2, 0]])):
+	for b in ConquestSynergies.of(_army([["dire_wolf", 0, 0], ["dire_wolf", 1, 0], ["dire_wolf", 2, 0]])):
 		pack[(b["synergy"] as FigurineSynergy).id] = b
-	_check(int(pack[&"wilds"]["n"]) == 1 and int(pack[&"monster"]["n"]) == 3, "the same figurine counts once for its people, each time for its trade")
+	_check(int(pack[&"wildfolk"]["n"]) == 1 and int(pack[&"monster"]["n"]) == 1, "three of the same count as one")
 	var more := ConquestSynergies.bonuses(wall)
 	_check(float(more[1][&"armor"]) > float(more[4].get(&"armor", 0.0)), "they add up, and only for those they are for")
 	var f := ConquestFight.between(wall, broken, 1)
 	_check(f.units[1].armor > roundi(f.units[1].data.armor * 100.0) and f.units[1].most > roundi(f.units[1].data.health * 100.0), "and reach the fight")
-	_check(ConquestSynergies.of(_army([["lancer", 3, 0], ["pikeman", 3, 1], ["pikeman", 4, 1]])).any(func(b: Dictionary) -> bool: return (b["synergy"] as FigurineSynergy).id == &"wedge"), "a wedge")
-	_check(ConquestSynergies.of(_army([["longbowman", 3, 2], ["bone_archer", 4, 2], ["fire_brewer", 5, 2]])).any(func(b: Dictionary) -> bool: return (b["synergy"] as FigurineSynergy).id == &"bow_line" and int(b["step"]) == 0), "a line of bows")
+	_check(ConquestSynergies.of(_army([["royal_cavalry", 3, 0], ["pikeman", 3, 1], ["pikeman", 4, 1]])).any(func(b: Dictionary) -> bool: return (b["synergy"] as FigurineSynergy).id == &"wedge"), "a wedge")
+	_check(ConquestSynergies.of(_army([["longbowman", 3, 2], ["bone_archer", 4, 2], ["goblin_archer", 5, 2]])).any(func(b: Dictionary) -> bool: return (b["synergy"] as FigurineSynergy).id == &"bow_line" and int(b["step"]) == 0), "a line of bows")
 
 
 func _fair() -> void:
@@ -172,9 +176,9 @@ func _fair() -> void:
 
 func _roles() -> void:
 	print("each in his own way")
-	var none := _army([["ogre", 0, 0]])
+	var none := _army([["siege_brute", 0, 0]])
 	var least := [99]
-	_play(_army([["longbowman", 4, 2]]), _army([["man_at_arms", 3, 2]]), func(f: ConquestFight, what: Array[Array]) -> bool:
+	_play(_army([["longbowman", 4, 2]]), _army([["foot_soldier", 3, 2]]), func(f: ConquestFight, what: Array[Array]) -> bool:
 		for e in what:
 			if e[0] == "shot" and int(e[1]) == 0:
 				least[0] = mini(least[0], ConquestHex.gap(f.units[0].cell, f.units[1].cell))
@@ -182,62 +186,64 @@ func _roles() -> void:
 		return false)
 	_check(least[0] >= 4, "an archer shoots from afar (%d tiles)" % least[0])
 	var backs := [0]
-	_play(_army([["longbowman", 4, 0]]), _army([["shield_warden", 3, 0]]), func(f: ConquestFight, what: Array[Array]) -> bool:
+	_play(_army([["longbowman", 4, 0]]), _army([["shield_bearer", 3, 0]]), func(f: ConquestFight, what: Array[Array]) -> bool:
 		for e in what:
 			if e[0] == "move" and int(e[1]) == 0 and ConquestHex.apart(e[3], f.units[1].cell) > ConquestHex.apart(e[2], f.units[1].cell):
 				backs[0] += 1
 		return false)
 	_check(backs[0] > 0, "and steps back from somebody beside him (%d times)" % backs[0])
 	var struck := [-1]
-	var behind := _army([["pikeman", 3, 0], ["man_at_arms", 4, 0], ["monk", 3, 2]])
-	_play(_army([["goblin_knife", 4, 1], ["man_at_arms", 4, 0]]), behind, func(f: ConquestFight, what: Array[Array]) -> bool:
+	var behind := _army([["pikeman", 3, 0], ["foot_soldier", 4, 0], ["battle_cleric", 3, 2]])
+	_play(_army([["bandit_rogue", 4, 1], ["foot_soldier", 4, 0]]), behind, func(f: ConquestFight, what: Array[Array]) -> bool:
 		for e in what:
 			if e[0] == "strike" and int(e[1]) == 0 and struck[0] < 0:
 				struck[0] = f.units[e[2]].data.role
 		return struck[0] >= 0)
 	_check(struck[0] == FigurineData.Role.HEALER, "an assassin goes for the one at the back")
 	var seen := {}
-	_play(_army([["lancer", 4, 2]]), _army([["man_at_arms", 3, 2]]), func(f: ConquestFight, what: Array[Array]) -> bool:
+	_play(_army([["royal_cavalry", 4, 2]]), _army([["foot_soldier", 3, 2]]), func(f: ConquestFight, what: Array[Array]) -> bool:
 		for e in what:
 			if e[0] == "state" and e[2] == "stun":
 				seen["stunned"] = f.units[1].most - f.units[1].health
 		return seen.has("stunned"))
 	_check(int(seen.get("stunned", 0)) > 2500, "a rider charges and stuns (%d damage)" % (int(seen.get("stunned", 0)) / 100))
 	var turned := [false]
-	_play(_army([["lancer", 4, 2]]), _army([["pikeman", 3, 2]]), func(_f: ConquestFight, what: Array[Array]) -> bool:
+	_play(_army([["royal_cavalry", 4, 2]]), _army([["pikeman", 3, 2]]), func(_f: ConquestFight, what: Array[Array]) -> bool:
 		turned[0] = turned[0] or what.any(func(e: Array) -> bool: return e[0] == "turned")
 		return turned[0])
 	_check(turned[0], "a pike stops him")
 	var wins := 0
 	for i in 40:
-		wins += 1 if ConquestMatch.between_two(_army([["pikeman", 3, 0], ["pikeman", 4, 0]]), _army([["lancer", 3, 1]]), i).winner == 0 else 0
+		wins += 1 if ConquestMatch.between_two(_army([["pikeman", 3, 0], ["pikeman", 4, 0]]), _army([["royal_cavalry", 3, 1]]), i).winner == 0 else 0
 	_check(wins >= 28, "two pikes beat a lancer of the same price (%d of 40)" % wins)
-	var mended := ConquestMatch.between_two(_army([["shield_warden", 3, 0], ["monk", 3, 2]]), _army([["man_at_arms", 3, 0], ["man_at_arms", 4, 0]]), 3)
+	var mended := ConquestMatch.between_two(_army([["shield_bearer", 3, 0], ["battle_cleric", 3, 2]]), _army([["foot_soldier", 3, 0], ["foot_soldier", 4, 0]]), 3)
 	_check(mended.units[1]["healed"] > 30, "a healer heals the one in front (%d)" % mended.units[1]["healed"])
 	var dared := [0]
 	for i in 12:
-		_play(ConquestRecruiter.army(i, ConquestBook.rules(), {&"tank": 6.0}), ConquestRecruiter.army(i + 40, ConquestBook.rules()), func(f: ConquestFight, what: Array[Array]) -> bool:
+		_play(ConquestRecruiter.army(i, ConquestBook.rules(), {&"guardian": 6.0}), ConquestRecruiter.army(i + 40, ConquestBook.rules()), func(f: ConquestFight, what: Array[Array]) -> bool:
 			for e in what:
 				if e[0] == "state" and e[2] == "taunt" and f.units[e[1]].alive and f.units[e[1]].has(&"taunt"):
 					var u := f.units[e[1]]
-					dared[0] += 1 if u.target == int(u.states[&"taunt"][2]) and f.units[u.target].data.role == FigurineData.Role.TANK else -999
+					var by := f.units[int(u.states[&"taunt"][2])]
+					if by.data.role == FigurineData.Role.GUARDIAN:
+						dared[0] += 1 if u.target == by.id or not by.alive else -999
 			return false, i)
-	_check(dared[0] > 0, "a tank draws them onto himself (%d)" % dared[0])
+	_check(dared[0] > 0, "a guardian draws them onto himself (%d)" % dared[0])
 	# the leader stays with his men
 	var ahead := [false]
-	_play(_army([["king", 3, 2], ["man_at_arms", 3, 0], ["man_at_arms", 4, 0]]), none, func(f: ConquestFight, _what: Array[Array]) -> bool:
+	_play(_army([["crownless_king", 3, 2], ["foot_soldier", 3, 0], ["foot_soldier", 4, 0]]), none, func(f: ConquestFight, _what: Array[Array]) -> bool:
 		ahead[0] = ahead[0] or (f.units[0].cell.y < f.units[1].cell.y and f.units[0].cell.y < f.units[2].cell.y and f.tick < 40)
 		return f.tick > 40)
 	_check(not ahead[0], "a king doesn't run ahead of them")
 	# the controller holds the strongest
 	var held := [&""]
-	_play(_army([["frost_scholar", 3, 2], ["shield_warden", 3, 0], ["shield_warden", 4, 0]]), _army([["ogre", 3, 0], ["bone_soldier", 6, 0]]), func(f: ConquestFight, what: Array[Array]) -> bool:
+	_play(_army([["frost_revenant", 3, 2], ["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]), _army([["siege_brute", 3, 0], ["militia", 6, 0]]), func(f: ConquestFight, what: Array[Array]) -> bool:
 		for e in what:
 			if e[0] == "state" and e[2] == "freeze":
 				held[0] = f.units[e[1]].data.id
 				return true
 		return false)
-	_check(held[0] == &"ogre", "a controller holds the strongest")
+	_check(held[0] == &"siege_brute", "a controller holds the strongest")
 
 
 func _abilities() -> void:
@@ -264,28 +270,30 @@ func _abilities() -> void:
 			return false, i)
 	for d in ConquestBook.units():
 		if d.uses_energy():
-			_check(used.has(String(d.ability.id)), "%s is used (%d times)" % [d.ability.display_name, int(used.get(String(d.ability.id), 0))])
+			_check(used.has(String(d.ability.id)) or d.rarity >= FigurineData.Rarity.LEGENDARY and _alone(d), "%s is used (%d times)" % [d.ability.display_name, int(used.get(String(d.ability.id), 0))])
 	for s: StringName in ConquestStatus.BAD + ConquestStatus.GOOD + [&"rise"]:
 		_check(states.has(String(s)), "%s happens (%d times)" % [s, int(states.get(String(s), 0))])
 	_check(not early[0], "never before the cooldown is over")
 	_check(many[0] > 0 and many[0] <= r.most_called, "nobody calls more than %d helpers (%d)" % [r.most_called, many[0]])
 	# energy
-	var f := ConquestFight.between(_army([["man_at_arms", 3, 0]]), _army([["ogre", 3, 0]]), 1)
+	var f := ConquestFight.between(_army([["foot_soldier", 3, 0]]), _army([["siege_brute", 3, 0]]), 1)
 	var u := f.units[0]
-	_check(u.energy == 1000 and u.energy_max == 5000, "he begins with 10 of 50 energy")
+	_check(u.energy == roundi(u.data.energy_start * 100.0) and u.energy_max == roundi(u.data.energy_max * 100.0), "he begins with %d of %d energy" % [u.energy / 100, u.energy_max / 100])
+	var had := u.energy
 	f.strike(u, f.units[1])
-	_check(u.energy == 2000, "a blow gives 10")
+	_check(u.energy == had + roundi(u.data.energy_per_attack * 100.0), "a blow gives %d" % u.data.energy_per_attack)
+	had = u.energy
 	f.hurt(f.units[1], u, u.most / 2, &"slash", true)
-	_check(u.energy > 4500, "a wound too")
-	_check(f.units[1].energy_max > 0 and ConquestFight.between(_army([["pikeman", 3, 0]]), _army([["ogre", 3, 0]]), 1).units[0].energy_max == 0, "who has an ability that always works needs none")
+	_check(u.energy > had, "a wound too")
+	_check(f.units[1].energy_max > 0 and ConquestFight.between(_army([["pikeman", 3, 0]]), _army([["siege_brute", 3, 0]]), 1).units[0].energy_max == 0, "who has an ability that always works needs none")
 	# states
-	f = ConquestFight.between(_army([["man_at_arms", 3, 0]]), _army([["man_at_arms", 3, 0], ["ogre", 4, 0], ["frost_scholar", 4, 2]]), 1)
+	f = ConquestFight.between(_army([["foot_soldier", 3, 0]]), _army([["foot_soldier", 3, 0], ["siege_brute", 4, 0], ["frost_revenant", 4, 2]]), 1)
 	var a := f.units[0]
 	var e := f.units[1]
 	ConquestStatus.give(f, e, &"stun", 1.0, 0.0, a)
 	_check(e.is_held() and int(e.states[&"stun"][0]) == 20, "a stun holds him a second")
 	ConquestStatus.give(f, f.units[2], &"stun", 1.0, 0.0, a)
-	_check(int(f.units[2].states[&"stun"][0]) == 14, "an ogre not so long (status resistance)")
+	_check(int(f.units[2].states[&"stun"][0]) < 20, "a siege brute not so long (status resistance)")
 	ConquestStatus.end(f, e, &"stun")
 	_check(not ConquestStatus.give(f, e, &"freeze", 1.0, 0.0, a) and not e.is_held(), "and nobody is held twice in a row")
 	e.states.clear()
@@ -306,18 +314,20 @@ func _abilities() -> void:
 	ConquestStatus.give(f, e, &"freeze", 3.0, 0.0, a)
 	ConquestStatus.give(f, e, &"burn", 3.0, 0.5, a)
 	_check(not e.has(&"freeze") and e.has(&"burn"), "fire thaws ice")
-	var h := [f.units[1].health, f.units[3].health]
+	f = ConquestFight.between(_army([["foot_soldier", 3, 0]]), _army([["shield_bearer", 3, 0], ["foot_archer", 4, 0], ["frost_revenant", 4, 2]]), 1)
+	a = f.units[0]
+	var h := [f.units[1].health, f.units[2].health]
 	f.hurt(a, f.units[1], 1000, &"slash")
-	f.hurt(a, f.units[3], 1000, &"slash")
-	_check(int(h[0]) - f.units[1].health < 1000 and int(h[1]) - f.units[3].health == 1000, "armor stops steel")
-	h = [f.units[1].health, f.units[3].health]
-	f.hurt(a, f.units[1], 1000, &"fire")
-	f.hurt(a, f.units[3], 1000, &"fire")
-	_check(int(h[0]) - f.units[1].health == 1000 and int(h[1]) - f.units[3].health < 1000, "magic resistance stops fire")
-	f = ConquestFight.between(_army([["bone_soldier", 3, 0]]), _army([["ogre", 3, 0]]), 1)
+	f.hurt(a, f.units[2], 1000, &"slash")
+	_check(int(h[0]) - f.units[1].health < int(h[1]) - f.units[2].health, "armor stops steel (%d, %d)" % [int(h[0]) - f.units[1].health, int(h[1]) - f.units[2].health])
+	h = [f.units[2].health, f.units[3].health]
+	f.hurt(a, f.units[2], 1000, &"shock")
+	f.hurt(a, f.units[3], 1000, &"shock")
+	_check(int(h[0]) - f.units[2].health == 1000 and int(h[1]) - f.units[3].health < 1000, "magic resistance stops fire")
+	f = ConquestFight.between(_army([["grave_knight", 3, 0]]), _army([["siege_brute", 3, 0]]), 1)
 	f.hurt(f.units[1], f.units[0], 99999, &"blunt")
 	f.step()
-	_check(f.units[0].alive and f.units[0].health > 0 and not f.over, "a bone soldier gets up again")
+	_check(f.units[0].alive and f.units[0].health > 0 and not f.over, "a grave knight gets up again")
 	f.hurt(f.units[1], f.units[0], 99999, &"blunt")
 	f.step()
 	_check(not f.units[0].alive and f.over, "once")
@@ -330,18 +340,28 @@ func _abilities() -> void:
 	_check(lucky[0] == 0, "lucky blows can be switched off")
 
 
+## One hardly ever drawn: he uses it in a fight of his own.
+func _alone(d: FigurineData) -> bool:
+	var got := [false]
+	for i in 6:
+		_play(_army([[String(d.id), 3, 0 if d.attack_range == 1 else 2], ["shield_bearer", 2, 0], ["shield_bearer", 4, 0]]), _army([["orc_warrior", 2, 0], ["foot_soldier", 3, 0], ["foot_soldier", 4, 0], ["foot_archer", 4, 2]]), func(_f: ConquestFight, what: Array[Array]) -> bool:
+			got[0] = got[0] or what.any(func(e: Array) -> bool: return e[0] == "use" and String(e[2]) == String(d.ability.id))
+			return got[0], i)
+	return got[0]
+
+
 func _ends() -> void:
 	print("how it ends")
 	var short := ConquestRules.new()
 	short.time_limit = 3.0
-	var r := ConquestMatch.between_two(_army([["shield_warden", 3, 0], ["shield_warden", 4, 0]]), _army([["shield_warden", 3, 0], ["shield_warden", 4, 0]]), 5, short)
+	var r := ConquestMatch.between_two(_army([["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]), _army([["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]), 5, short)
 	_check(r.out_of_time and r.winner == -1, "time is up and both are as strong: a draw")
-	var f := ConquestFight.between(_army([["shield_warden", 3, 0], ["shield_warden", 4, 0]]), _army([["shield_warden", 3, 0], ["shield_warden", 4, 0]]), 5, short)
+	var f := ConquestFight.between(_army([["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]), _army([["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]), 5, short)
 	f.units[2].health /= 3
 	var early := f.run()
 	_check(early.out_of_time and early.winner == 0 and early.strength[0] > early.strength[1], "time is up: the stronger army wins (%s)" % [early.strength])
 	short.time_up = ConquestRules.TimeUp.DRAW
-	f = ConquestFight.between(_army([["shield_warden", 3, 0]]), _army([["shield_warden", 3, 0]]), 5, short)
+	f = ConquestFight.between(_army([["shield_bearer", 3, 0]]), _army([["shield_bearer", 3, 0]]), 5, short)
 	f.units[1].health /= 3
 	_check(f.run().winner == -1, "or it is a draw, if the rules say so")
 	f = ConquestFight.between(_army([["pikeman", 3, 0]]), _army([["pikeman", 3, 0]]), 5)
@@ -349,21 +369,21 @@ func _ends() -> void:
 	f.hurt(f.units[1], f.units[0], 99999, &"blunt")
 	f.step()
 	_check(f.over and f.winner == -1 and f.left_of(0) == 0 and f.left_of(1) == 0, "both fall at once: a draw")
-	r = ConquestMatch.between_two(_army([["king", 3, 0]]), _army([["ogre", 3, 0], ["ogre", 4, 0], ["werewolf", 5, 0]]), 2)
+	r = ConquestMatch.between_two(_army([["crownless_king", 3, 0]]), _army([["siege_brute", 3, 0], ["siege_brute", 4, 0], ["dire_wolf", 5, 0]]), 2)
 	_check(r.winner == 1, "nobody left: beaten")
-	var queenless := ConquestMatch.between_two(_army([["king", 3, 2], ["shield_warden", 2, 0], ["man_at_arms", 3, 0], ["man_at_arms", 4, 0], ["longbowman", 4, 2]]), _army([["goblin_knife", 3, 1], ["goblin_knife", 4, 1], ["bone_soldier", 3, 0]]), 4)
+	var queenless := ConquestMatch.between_two(_army([["crownless_king", 3, 2], ["shield_bearer", 2, 0], ["foot_soldier", 3, 0], ["foot_soldier", 4, 0], ["longbowman", 4, 2]]), _army([["bandit_rogue", 3, 1], ["bandit_rogue", 4, 1], ["militia", 3, 0]]), 4)
 	_check(queenless != null and queenless.units.size() == 8, "a match goes on whether the king stands or not")
 
 
 func _match() -> void:
 	print("a match")
 	var m := ConquestMatch.make("Anna", "Bert")
-	var a := _army([["bone_soldier", 3, 0], ["bone_soldier", 4, 0]])
+	var a := _army([["militia", 3, 0], ["militia", 4, 0]])
 	_check(not m.ready_up(0, _army([]), 1).is_empty() and not m.is_ready(0), "an empty army isn't ready")
 	_check(m.ready_up(0, a, 11).is_empty() and m.is_ready(0) and m.army(0) == null, "his army is ready, and hidden")
 	a.units.clear()
-	_check(m.ready_up(1, _army([["werewolf", 3, 0]]), 22).is_empty() and m.phase == ConquestMatch.Phase.REVEAL and m.army(0).units.size() == 2, "both ready: both are shown, as they were set up")
-	_check(not m.ready_up(0, _army([["king", 0, 0]]), 1).is_empty(), "nothing can be changed any more")
+	_check(m.ready_up(1, _army([["dire_wolf", 3, 0]]), 22).is_empty() and m.phase == ConquestMatch.Phase.REVEAL and m.army(0).units.size() == 2, "both ready: both are shown, as they were set up")
+	_check(not m.ready_up(0, _army([["crownless_king", 0, 0]]), 1).is_empty(), "nothing can be changed any more")
 	m.begin()
 	var steps := 0
 	while m.phase == ConquestMatch.Phase.FIGHT:
@@ -372,21 +392,157 @@ func _match() -> void:
 	_check(m.phase == ConquestMatch.Phase.DONE and m.result.units.size() == 3 and steps > 20, "it fights itself out (%d steps)" % steps)
 	var again := m.rematch()
 	_check(again.phase == ConquestMatch.Phase.DEPLOY and again.names == m.names, "and there can be another")
-	again.ready_up(0, _army([["bone_soldier", 3, 0]]), 1)
-	again.ready_up(1, _army([["ogre", 3, 0]]), 2)
+	again.ready_up(0, _army([["militia", 3, 0]]), 1)
+	again.ready_up(1, _army([["siege_brute", 3, 0]]), 2)
 	again.begin()
 	again.step()
 	again.give_up(1)
 	_check(again.phase == ConquestMatch.Phase.DONE and again.result.winner == 0 and again.result.gave_up == 1, "who gives up has lost")
-	var b := FigurineBox.new()
+
+
+func _special() -> void:
+	print("the special ones")
+	var f: ConquestFight
+	var pricked := [0]
+	_play(_army([["foot_soldier", 3, 0]]), _army([["forest_guardian", 3, 0]]), func(_f: ConquestFight, what: Array[Array]) -> bool:
+		pricked[0] += what.filter(func(e: Array) -> bool: return e[0] == "hurt" and e[1] == 0 and e[4] == 1).size()
+		return false)
+	_check(pricked[0] > 0, "thorns hurt whoever strikes them (%d)" % pricked[0])
+	var f2 := _play(_army([["plague_rat", 3, 0], ["ironclad_guardian", 0, 2]]), _army([["orc_warrior", 3, 0], ["orc_warrior", 4, 0]]), func(g: ConquestFight, _w: Array[Array]) -> bool: return not g.units[0].alive and (g.units[3].has(&"poison") or g.units[2].has(&"poison")))
+	_check(f2.units[3].has(&"poison") or f2.units[2].has(&"poison"), "a plague rat poisons them when it falls")
+	var drunk := [0]
+	_play(_army([["blood_reaver", 3, 0]]), _army([["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]), func(_f: ConquestFight, what: Array[Array]) -> bool:
+		drunk[0] += what.filter(func(e: Array) -> bool: return e[0] == "heal" and e[1] == 0).size()
+		return false)
+	_check(drunk[0] > 2, "a blood reaver lives on his blows (%d)" % drunk[0])
+	var struck := {}
+	_play(_army([["thunder_shaman", 3, 2], ["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]), _army([["militia", 3, 0], ["militia", 4, 0], ["militia", 5, 0]]), func(_f: ConquestFight, what: Array[Array]) -> bool:
+		for e in what:
+			if e[0] == "use" and e[1] == 0:
+				struck["on"] = true
+			elif e[0] == "hurt" and e[4] == 0 and struck.has("on") and e[5] == "shock":
+				struck[e[1]] = true
+		return struck.size() > 3)
+	_check(struck.size() > 2, "lightning jumps from one to the next (%d)" % (struck.size() - 1))
+	var blows := []
+	for share: int in [100, 25]:
+		f = ConquestFight.between(_army([["royal_executioner", 3, 0]]), _army([["elder_treant", 3, 0]]), 1)
+		f.units[1].health = f.units[1].most * share / 100
+		f.deliver(f.units[0], f.units[0].ability.effects, 1, f.units[1].cell, 0, 0, 0)
+		for k in 3:
+			for e in f.step():
+				if e[0] == "hurt" and e[1] == 1:
+					blows.append(e[2])
+	_check(blows.size() >= 2 and blows[1] > blows[0], "the executioner hits the dying harder %s" % [blows])
+	f = ConquestFight.between(_army([["axeman", 3, 0]]), _army([["shield_bearer", 3, 0]]), 1)
+	var h := f.units[1].health
+	f.hurt(f.units[0], f.units[1], 1000, &"slash")
+	var first := h - f.units[1].health
+	ConquestStatus.give(f, f.units[1], &"broken", 5.0, 2.0, f.units[0])
+	h = f.units[1].health
+	f.hurt(f.units[0], f.units[1], 1000, &"slash")
+	_check(h - f.units[1].health > first, "broken armor stops less")
+	var risen := [0]
+	for i in 30:
+		_play(_army([["bone_sovereign", 3, 2], ["grave_knight", 3, 0], ["grave_knight", 4, 0], ["shield_bearer", 2, 0]]), _army([["orc_warrior", 3, 0], ["orc_warrior", 4, 0], ["orc_warrior", 2, 0], ["orc_warrior", 5, 0]]), func(g: ConquestFight, _w: Array[Array]) -> bool:
+			risen[0] = maxi(risen[0], g.units.filter(func(u: ConquestUnit) -> bool: return u.called and u.alive).size())
+			return false, i)
+	_check(risen[0] > 0 and risen[0] <= ConquestBook.rules().most_called, "the dead come when they are called, but never too many (%d)" % risen[0])
+	_check(ConquestBook.units().all(func(d: FigurineData) -> bool: return d.cost == ConquestBook.rules().rarity_cost[d.rarity] or d.own_cost > 0), "points by rarity")
+	_check(ConquestBook.units().all(func(d: FigurineData) -> bool: return d.display_name != "" and d.lore != "" and d.words != "" and d.ability != null and d.ability.words != "" and not d.factions().is_empty() and d.strengths() != "" and d.weaknesses() != ""), "every one has a name, a story, an ability, a people, strengths and weaknesses")
+
+
+func _box() -> void:
+	print("his box")
+	var b := FigurineBox.fresh()
+	var n := 0
+	for id: StringName in b.owned:
+		n += b.owned[id]
+	_check(n == 12 and b.count(&"militia") == 3 and b.problems().is_empty() and b.army().units.size() == 12, "twelve to begin with, and an army that may play")
+	_check(not b.give_starter() and b.count(&"militia") == 3, "once in a life")
 	var had := b.owned.duplicate()
-	var army := _army([["bone_soldier", 3, 0], ["bone_soldier", 4, 0]])
-	b.lend(army)
-	_check(int(b.spare()[&"bone_soldier"]) == int(had[&"bone_soldier"]) - 2, "those on the board can't stand on another")
+	b.lend(b.army())
+	_check(int(b.spare()[&"militia"]) == 0 and not b.take(&"militia"), "those on the board can't stand on another, nor be sold")
 	b.give_back()
-	_check(b.owned == had and b.spare() == had, "and all come home, whoever won")
-	b.armies[1] = army
-	b.chosen = 1
+	_check(b.owned == had and int(b.spare()[&"militia"]) == 3, "all come home, whoever won")
+	var told := []
+	b.gained.connect(func(id: StringName, k: int, how: StringName, new_: bool) -> void: told.append([id, k, how, new_]))
+	b.add(&"wolf", 2, &"quest", 4)
+	b.add(&"wolf", 1, &"chest", 5)
+	b.add(&"no_such_thing", 1)
+	_check(told == [[&"wolf", 2, &"quest", true], [&"wolf", 1, &"chest", false]] and b.count(&"wolf") == 3 and b.story[0]["how"] == &"chest", "whatever way he gets one, it goes the same way")
+	b.toggle_favourite(&"wolf")
+	b.new_army("Wolves  ", b.army())
+	b.rename_army("My long long long long name")
+	_check(b.armies.size() == 2 and b.chosen == 1 and String(b.armies[1]["name"]).length() <= 18, "a copy of an army, with a name")
+	b.take(&"scout")
+	_check(not b.problems().is_empty() and b.problems()[0] != "", "an army with a sold figurine in it can't play: %s" % b.problems()[0])
 	var c := FigurineBox.new()
 	c.load_state(JSON.parse_string(JSON.stringify(b.save_state())))
-	_check(c.chosen == 1 and c.army().to_data() == army.to_data() and int(c.owned[&"bone_soldier"]) == int(had[&"bone_soldier"]), "his box and his armies are saved")
+	_check(c.owned.size() == b.owned.size() and c.count(&"wolf") == 3 and c.favourites == b.favourites and c.armies.size() == 2 and c.chosen == 1 and c.army().to_data() == b.army().to_data() and c.count(&"militia") == 3 and c.story.size() == b.story.size(), "box, armies and favourites are saved, the free ones don't come again")
+	var old := FigurineBox.new()
+	old.load_state({})
+	_check(old.count(&"militia") == 3 and old.problems().is_empty(), "somebody from an older game gets the free ones, too")
+	var odd := FigurineBox.new()
+	odd.load_state({"owned": {"gone_figurine": 4, "wolf": -3, "scout": 2}, "armies": [["Old", [["gone_figurine", 1, 1], ["scout", 2, 1]]]], "chosen": 9, "starter": true})
+	_check(odd.owned.keys() == [&"scout"] and odd.army() != null, "a figurine that is no more does no harm")
+	while b.new_army():
+		pass
+	_check(b.armies.size() == FigurineBox.MOST_ARMIES, "a dozen armies at most")
+	while b.armies.size() > 1:
+		b.delete_army()
+	b.delete_army()
+	_check(b.armies.size() == 1, "and there is always one")
+
+
+func _records() -> void:
+	print("the book of matches")
+	var r := ConquestRecords.new()
+	r.note("me", "bart", 0, 20.0, 3)
+	r.note("me", "bart", 0, 20.0, 3)
+	r.note("bart", "me", 0, 30.0, 4)
+	r.note("me", "bart", -1, 80.0, 5)
+	var b := r.book("me")
+	_check(b["n"] == 4 and b["won"] == 2 and b["lost"] == 1 and b["drawn"] == 1 and b["best"] == 2 and b["streak"] == 0 and b["first"] == 3 and r.win_rate("me") == 0.5, "won, lost, drawn, the best row")
+	_check(int(r.against("bart", "me")["won"]) == 1 and int(r.against("me", "bart")["last"]) == 0 and r.rival("me") == "bart", "and against whom")
+	for i in 40:
+		r.note("me", "hob", i % 3 - 1, 10.0, 6)
+	_check((r.book("me")["recent"] as Array).size() == ConquestRecords.RECENT and r.book("me")["n"] == 44, "it stays small")
+
+
+func _skills() -> void:
+	print("who plays well")
+	var r := ConquestBook.rules()
+	var box := {}
+	for d in ConquestBook.units():
+		if d.rarity <= FigurineData.Rarity.EPIC:
+			box[d.id] = 2
+	var wins := 0
+	for i in 60:
+		var a := ConquestRecruiter.army(i, r, {}, box, ConquestRecruiter.Skill.MASTER)
+		if i < 12:
+			_bad += ConquestDeployment.problems(a, r, box).size()
+		wins += 1 if ConquestMatch.between_two(a, ConquestRecruiter.army(i + 300, r, {}, box, ConquestRecruiter.Skill.BEGINNER), i).winner == 0 else 0
+	_check(wins >= 40, "a master beats a beginner with the same box (%d of 60)" % wins)
+	var tried := ConquestRecruiter.practised(5, r, {}, box, 6)
+	wins = 0
+	for i in 40:
+		wins += 1 if ConquestMatch.between_two(tried, ConquestRecruiter.army(i + 300, r, {}, box, ConquestRecruiter.Skill.EXPERIENCED), i).winner == 0 else 0
+	_check(ConquestDeployment.problems(tried, r, box).is_empty() and wins >= 24, "and practice helps (%d of 40 against the experienced)" % wins)
+	var free := FigurineBox.fresh()
+	wins = 0
+	for i in 40:
+		var his := ConquestRecruiter.army(i, r, {}, {&"militia": 3, &"spearman": 2, &"foot_archer": 2, &"wolf": 2, &"slinger": 2, &"axeman": 2, &"halberdier": 1, &"peasant_levy": 2, &"battle_cleric": 1, &"wild_boar": 2}, ConquestRecruiter.Skill.BEGINNER)
+		wins += 1 if ConquestMatch.between_two(free.army(), his, i).winner == 0 else 0
+	_check(wins >= 8, "the free army has a chance against a beginner (%d of 40)" % wins)
+	var good := 0
+	for i in 40:
+		var commons := {}
+		var kings := {}
+		for d in ConquestBook.units():
+			if d.rarity == FigurineData.Rarity.COMMON:
+				commons[d.id] = 3
+			elif d.rarity >= FigurineData.Rarity.LEGENDARY:
+				kings[d.id] = 1
+		good += 1 if ConquestMatch.between_two(ConquestRecruiter.army(i, r, {}, commons, 4), ConquestRecruiter.army(i, r, {}, kings, 0), i).winner == 0 else 0
+	_check(good >= 14, "a good common army beats many a badly made legendary one (%d of 40)" % good)

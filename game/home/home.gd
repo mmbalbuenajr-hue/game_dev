@@ -1064,6 +1064,9 @@ func use(key: Vector3i) -> bool:
 			return _player().rest.take(key)
 		&"animals", &"feed", &"water": # a house or trough of the farm animals
 			return (get_tree().get_first_node_in_group(&"livestock") as Livestock).use_piece(key)
+		&"conquest": # a match to watch, or his own figurines
+			var club := ConquestClub.of(get_tree())
+			return club != null and club.tables.use(key)
 		&"prepare":
 			_kitchen.open_kitchen(p["node"], null, true)
 			return true
@@ -1075,8 +1078,10 @@ func use(key: Vector3i) -> bool:
 
 # ---------------------------------------------------------------- chairs and beds (RestPose)
 
-func seat_facing(key: Vector3i) -> StringName:
+func seat_facing(key: Vector3i, i: int = 0) -> StringName:
 	var p: Dictionary = pieces[key]
+	if (p["data"] as Furnishing).use == &"conquest": # one on each side of the board
+		return &"east" if i == 0 else &"west"
 	var side := pic_flipped(p["data"], p["turn"])
 	match pic_name(p["data"], p["turn"]):
 		"chair_side":
@@ -1094,7 +1099,7 @@ func place_at(key: Vector3i, i: int) -> Vector2:
 	var node := p["node"] as Node2D
 	if data.use == &"sleep":
 		return node.position + Vector2(data.places[i].x - pic_rect(data, p["turn"]).size.x / 2.0, -14.0)
-	return node.position + Vector2(data.places[i].x, -2.0 if seat_facing(key) == &"north" else 1.6)
+	return node.position + Vector2(data.places[i].x, -2.0 if seat_facing(key, i) == &"north" else 1.6)
 
 
 ## Who sits or lies there (or null).
@@ -1704,7 +1709,7 @@ func save_state() -> Dictionary:
 		var p: Dictionary = pieces[key]
 		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
 			(p["lamp"] as Lamp).save_state() if p["lamp"] else null])
-	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true, "no_dead_plot": true, "rivers": true}
+	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true, "no_dead_plot": true, "rivers": true, "conquest": true}
 
 
 func load_state(state: Dictionary) -> void:
@@ -1729,6 +1734,8 @@ func load_state(state: Dictionary) -> void:
 		rows = rows.map(func(r: Array) -> Array: return [HomeStarter.dressed(StringName(r[0]), r[1])] + r.slice(1))
 	if not state.has("doorways"): # from before single doors were wide: the signs hung where the frame is now
 		rows = rows.map(func(r: Array) -> Array: return [r[0], TownPlan.sign_place(r[1])] + r.slice(2) if StringName(r[0]) == &"trade_sign" else r)
+	if not state.has("conquest"): # the carver has moved into the tavern: the crate makes room for his bed
+		rows = rows.map(func(r: Array) -> Array: return [r[0], Vector2i(119, 100)] + r.slice(2) if StringName(r[0]) == &"crate" and r[1] == Vector2i(119, 106) else r)
 	for row: Array in rows:
 		put(StringName(row[0]), row[1], int(row[2]), row[3], row[4] if row.size() > 4 else null)
 		if row.size() <= 4: # a game from before fires needed fuel
@@ -1737,6 +1744,8 @@ func load_state(state: Dictionary) -> void:
 		Bridge.raise_first(self)
 	if not state.has("fields") and state.has("town"): # from before the fields had a fence
 		HomeStarter.fence_fields(self)
+	if not state.has("conquest") and int(state.get("town", 1)) == TownPlan.VERSION: # from before there were tables to play at
+		HomeStarter.set_tables(self)
 	_find_places()
 	_move_in(left)
 	fort.batch(false)

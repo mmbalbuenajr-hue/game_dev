@@ -320,8 +320,34 @@ def small_pictures():
         outline(im).save(os.path.join(ui, n + ".png"))
 
 
+def conquest_table():
+    """The table for Crown & Conquest: an oak top with the board of hexagons let into it, a stool on each side. ConquestTableView
+    puts the little figures on the board: its field is 40 x 20 px from (12, 4) on."""
+    im = Image.new("RGBA", (64, 34)); rng = random.Random(12)
+    for x in (13, 46):  # legs
+        plank(im, x, 27, 5, 6, rng, 2)
+    plank(im, 8, 0, 48, 25, rng, 4)
+    box(im, 8, 25, 48, 3, OAK[2]); box(im, 8, 25, 48, 1, OAK[5]); box(im, 8, 28, 48, 1, OAK[0])
+    box(im, 10, 2, 44, 22, hx("2a1a12"))
+    box(im, 11, 3, 42, 20, hx("d9ae52"))
+    box(im, 12, 4, 40, 18, hx("5c3f29"))
+    for r in range(8):  # rows run from left to right here, as the two sit left and right of it
+        for c in range(8):
+            x, y = 12 + r * 5, 4 + int(round((c + 0.5 * (r % 2)) * 2.15))
+            col = [hx("8a6540"), hx("775336"), hx("654630")][(c - r) % 3]
+            for j in range(2):
+                for i in range(1 if j else 0, 4 if j else 5):
+                    if x + i < 52 and y + j < 22:
+                        im.putpixel((x + i, y + j), col)
+    for x in (0, 53):  # stools
+        box(im, x, 22, 11, 3, OAK[4]); box(im, x, 22, 11, 1, OAK[5]); box(im, x, 25, 11, 1, OAK[1])
+        for lx in (x + 1, x + 8):
+            box(im, lx, 26, 2, 7, OAK[2])
+    return outline(im)
+
+
 def trade_parts(cut, parts):
-    out = {"forge": forge(cut, parts), "ore_seam": ore_seam(), "alchemy_table": alchemy(cut), "shop_counter": counter(cut), "market_stall": stall(cut),
+    out = {"conquest_table": conquest_table(), "forge": forge(cut, parts), "ore_seam": ore_seam(), "alchemy_table": alchemy(cut), "shop_counter": counter(cut), "market_stall": stall(cut),
            "grain_bin": bin_of(46, [hx("f0cf7a"), hx("d9ae52"), hx("b5883a")], 4), "stock_rack": stockpile(cut), "fish_rack": fish_rack(), "hide_rack": hide_rack(),
            "lamp_post": lamp_post(),
            "fuel_bin": bin_of(26, [hx("4a4440"), hx("2a2522"), hx("1c1816")], 6)}

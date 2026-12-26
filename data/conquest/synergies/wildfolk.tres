@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_mhoyo"]
+
+[resource]
+script = ExtResource("1_mhoyo")
+id = &"wildfolk"
+display_name = "Wildfolk"
+words = "They hunt together: more damage to an enemy a friend also fights."
+key = &"wildfolk"
+steps = PackedInt32Array(2, 4, 6)
+bonuses = Array[Dictionary]([{
+"focus": 8,
+"move": 10
+}, {
+"crit": 5,
+"focus": 14,
+"move": 15
+}, {
+"crit": 8,
+"focus": 22,
+"move": 20
+}])

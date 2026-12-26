@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/knights_oath.tres" id="1_uw2mq"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_io8ne"]
+
+[resource]
+script = ExtResource("2_io8ne")
+id = &"recruit_knight"
+display_name = "Recruit Knight"
+words = "The helmet is too big. The heart is not too small."
+lore = "He got his father's armor and his mother's sandwich. He is ready for war."
+damage = 8.5
+crit_chance = 0.07
+health = 110.0
+armor = 2.5
+ability = ExtResource("1_uw2mq")
+energy_max = 55.0
+energy_start = 25.0
