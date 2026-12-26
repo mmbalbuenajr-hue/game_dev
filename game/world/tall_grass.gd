@@ -636,7 +636,7 @@ func _near_water(cell: Vector2i) -> bool:
 func _free(space: PhysicsDirectSpaceState2D, at: Vector2) -> bool:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
-	query.collision_mask = 1 # world
+	query.collision_mask = WaterRules.SOLID
 	return space.intersect_point(query, 1).is_empty()
 
 

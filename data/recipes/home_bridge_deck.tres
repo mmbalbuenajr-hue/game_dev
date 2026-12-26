@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_pqw28"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_4umn2"]
+[ext_resource type="Resource" path="res://data/items/home_bridge_deck.tres" id="3_ic558"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_7dlly"]
+
+[resource]
+script = ExtResource("4_7dlly")
+id = &"home_bridge_deck"
+result = ExtResource("3_ic558")
+result_count = 2
+ingredients = Array[ExtResource("1_pqw28")]([ExtResource("2_4umn2")])
+amounts = PackedInt32Array(2)
+category = "River"

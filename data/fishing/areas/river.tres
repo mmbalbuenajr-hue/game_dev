@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="WaterAreaData" format=3]
+
+[ext_resource type="Script" path="res://game/fishing/fish_data.gd" id="1_12uh3"]
+[ext_resource type="Resource" path="res://data/fishing/fish/ghostscale_trout.tres" id="2_chu0r"]
+[ext_resource type="Resource" path="res://data/fishing/fish/ironjaw_sturgeon.tres" id="3_uqebo"]
+[ext_resource type="Resource" path="res://data/fishing/fish/barbed_catfish.tres" id="4_dic4x"]
+[ext_resource type="Resource" path="res://data/fishing/fish/bog_pike.tres" id="5_rd06r"]
+[ext_resource type="Resource" path="res://data/fishing/fish/gloomfin_eel.tres" id="6_btudx"]
+[ext_resource type="Resource" path="res://data/fishing/fish/old_mossback.tres" id="7_jmt2e"]
+[ext_resource type="Script" path="res://game/fishing/fish_table.gd" id="8_2mcqm"]
+[ext_resource type="Resource" path="res://data/fishing/fish/silver_roach.tres" id="9_mj2jn"]
+[ext_resource type="Resource" path="res://data/fishing/fish/ashen_bream.tres" id="10_l4fep"]
+[ext_resource type="Script" path="res://game/fishing/water_area_data.gd" id="11_j7aic"]
+[ext_resource type="Resource" path="res://data/fishing/fish/reed_perch.tres" id="12_263mf"]
+[ext_resource type="Resource" path="res://data/fishing/fish/mud_carp.tres" id="13_auj2q"]
+
+[sub_resource type="Resource" id="Resource_qp4ic"]
+script = ExtResource("8_2mcqm")
+fish = Array[ExtResource("1_12uh3")]([ExtResource("2_chu0r"), ExtResource("3_uqebo"), ExtResource("4_dic4x"), ExtResource("5_rd06r"), ExtResource("6_btudx"), ExtResource("7_jmt2e")])
+weights = PackedFloat32Array(28, 22, 22, 14, 12, 2)
+population = 30
+regrow_per_day = 12
+
+[sub_resource type="Resource" id="Resource_lxb65"]
+script = ExtResource("8_2mcqm")
+fish = Array[ExtResource("1_12uh3")]([ExtResource("9_mj2jn"), ExtResource("10_l4fep"), ExtResource("5_rd06r"), ExtResource("2_chu0r"), ExtResource("6_btudx"), ExtResource("4_dic4x")])
+weights = PackedFloat32Array(20, 22, 20, 12, 10, 6)
+population = 50
+regrow_per_day = 25
+
+[sub_resource type="Resource" id="Resource_edef8"]
+script = ExtResource("8_2mcqm")
+fish = Array[ExtResource("1_12uh3")]([ExtResource("9_mj2jn"), ExtResource("12_263mf"), ExtResource("13_auj2q"), ExtResource("2_chu0r")])
+weights = PackedFloat32Array(34, 30, 14, 3)
+population = 60
+regrow_per_day = 30
+
+[resource]
+script = ExtResource("11_j7aic")
+id = &"river"
+display_name = "River"
+kind = 2
+shallow_max = 1.4
+medium_max = 3.1
+shallow = SubResource("Resource_edef8")
+medium = SubResource("Resource_lxb65")
+deep = SubResource("Resource_qp4ic")
+rarity_multipliers = PackedFloat32Array(1, 1, 1, 1, 1)

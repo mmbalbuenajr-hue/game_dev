@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_jp1bt"]
+
+[resource]
+script = ExtResource("1_jp1bt")
+id = &"bridge_deck"
+layer = 0
+pics = PackedStringArray()
+solid = false
+shelf_at = PackedVector2Array()
+use = &"bridge"
+places = PackedVector2Array()

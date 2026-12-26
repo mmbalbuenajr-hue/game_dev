@@ -27,6 +27,17 @@ uniform float ice = 0.0;
 uniform float snow = 0.0;
 uniform vec4 lake = vec4(0.0);
 
+// Rivers (Rivers.give_map): a texel a tile corner, how far down the river and how far across it (px). There the water
+// runs: streaks along the flow, its bed seen in the shallows, white water over the fords.
+uniform sampler2D river_map : filter_nearest, repeat_disable;
+uniform vec2 river_from = vec2(0.0);
+uniform vec2 river_size = vec2(1.0);
+uniform bool river_on = false;
+uniform float rain = 0.0; // drops ring every water
+uniform vec4 river_shallow : source_color = vec4(0.300, 0.375, 0.330, 1.0);
+uniform vec4 river_middle : source_color = vec4(0.150, 0.245, 0.250, 1.0);
+uniform vec4 river_deep : source_color = vec4(0.058, 0.108, 0.135, 1.0);
+
 varying vec2 world;
 
 void vertex() {
@@ -42,6 +53,38 @@ float blobs(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+// (down the river, across it) at a world pixel; x 0: no river here.
+vec2 river_at(vec2 p) {
+	vec2 q = (p - river_from) / 16.0;
+	ivec2 c = ivec2(floor(q));
+	vec2 f = fract(q);
+	vec2 sum = vec2(0.0);
+	float all = 0.0;
+	float first = 0.0;
+	float most = -1.0;
+	vec2 v[4];
+	float w[4];
+	for (int i = 0; i < 4; i++) {
+		ivec2 o = ivec2(i & 1, i >> 1);
+		v[i] = texelFetch(river_map, clamp(c + o, ivec2(0), ivec2(river_size) - 1), 0).rg;
+		w[i] = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+		if (v[i].x > 0.0 && w[i] > most) {
+			most = w[i];
+			first = v[i].x;
+		}
+	}
+	if (most < 0.0) {
+		return vec2(0.0);
+	}
+	for (int i = 0; i < 4; i++) {
+		if (v[i].x > 0.0 && abs(v[i].x - first) < 70.0) { // (not the other arm of a bend)
+			sum += v[i] * w[i];
+			all += w[i];
+		}
+	}
+	return all > 0.0 ? sum / all : vec2(0.0);
 }
 
 void fragment() {
@@ -84,8 +127,49 @@ void fragment() {
 	float twinkle = step(0.9985, h) * step(0.9, sin(t * 2.3 + h * 97.0));
 	col = mix(col, glint_color.rgb, twinkle * 0.75);
 
+	vec2 run = river_on ? river_at(p + 0.5) : vec2(0.0);
+	bool runs = run.x > 0.0;
+	if (runs) {
+		run = floor(run);
+		base = level < 0.5 ? mix(river_shallow.rgb, river_middle.rgb, level * 2.0) : mix(river_middle.rgb, river_deep.rgb, (level - 0.5) * 2.0);
+		// the bed: sand and pebbles, clear by the bank and gone where it gets deep
+		float seen = clamp(1.0 - v * 2.3, 0.0, 1.0);
+		vec2 cell = floor(p / vec2(5.0, 4.0));
+		float peb = hash(cell + 3.0);
+		vec2 off = fract(p / vec2(5.0, 4.0)) - vec2(0.3 + 0.4 * hash(cell + 9.0), 0.35 + 0.3 * hash(cell + 17.0));
+		float stone = step(length(off * vec2(1.0, 1.2)), 0.13 + peb * 0.27) * step(0.45, peb);
+		vec3 bed = mix(vec3(0.335, 0.315, 0.245), vec3(0.40, 0.375, 0.29), step(0.5, blobs(p / vec2(13.0, 8.0))));
+		bed = mix(bed, mix(vec3(0.24, 0.25, 0.23), vec3(0.50, 0.49, 0.43), step(0.72, peb)), stone);
+		bed = mix(bed, bed * 1.18, stone * step(off.y, -0.08));
+		base = mix(base, mix(bed, river_shallow.rgb, 0.36), seen * 0.92);
+		base *= 1.0 - clamp((0.165 - lum) * 3.0, 0.0, 0.25);
+		// long streaks go by, faster out in the middle
+		float quick = 15.0 + 12.0 * clamp(v * 1.6, 0.0, 1.0);
+		float a1 = blobs(vec2((run.x - t * quick) / 26.0, run.y / 2.6));
+		float a2 = blobs(vec2((run.x - t * quick * 0.72) / 44.0 + 40.0, run.y / 4.2 + 7.0));
+		float light = step(0.80, a1) * 0.85 + step(0.83, a2) * 0.6;
+		float dark = step(a1, 0.17);
+		col = base * (1.0 - 0.13 * dark);
+		col = mix(col, crest_color.rgb, clamp(light, 0.0, 1.0) * (0.30 - 0.10 * level));
+		// white water: at the bank a thin line, over a ford's shallows broken caps
+		float cap = blobs(vec2((run.x - t * quick * 1.25) / 9.0, run.y / 2.3 + 19.0));
+		float shoal = smoothstep(0.42, 0.10, v) * smoothstep(1.0, 20.0, 62.0 - abs(run.y));
+		col = mix(col, vec3(0.66, 0.73, 0.70), step(0.905 - 0.03 * shoal, cap) * shoal * 0.75);
+	}
+	if (rain > 0.02) { // each drop a ring that spreads and goes
+		vec2 g = floor(p / 13.0);
+		float beat = t * 1.3 + hash(g) * 9.0;
+		float turn = floor(beat);
+		float age = fract(beat);
+		if (hash(g + turn * 1.7) < rain * 0.55) {
+			vec2 at = (g + 0.25 + 0.5 * vec2(hash(g + turn), hash(g + turn + 5.0))) * 13.0;
+			float far = length((p - floor(at)) * vec2(1.0, 1.5));
+			col = mix(col, vec3(0.60, 0.69, 0.70), step(abs(far - age * 5.5), 0.55) * (1.0 - age) * 0.6);
+		}
+	}
+
 	// ice: pale, with white cracks and blown snow by the banks
-	bool open = p.x >= lake.x && p.x < lake.z && p.y >= lake.y && p.y < lake.w;
+	bool open = runs || (p.x >= lake.x && p.x < lake.z && p.y >= lake.y && p.y < lake.w);
 	if (ice > 0.0 && !open && v * 0.9 + blobs(p / 22.0) * 0.35 < ice * 1.45) {
 		vec3 sheet = mix(vec3(0.66, 0.76, 0.84), vec3(0.36, 0.50, 0.62), level * 1.1);
 		float shine = step(0.62, fract((p.x + p.y * 2.0) / 90.0 + blobs(p / 60.0) * 0.6)) * step(fract((p.x + p.y * 2.0) / 90.0), 0.92);

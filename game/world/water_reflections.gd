@@ -346,7 +346,7 @@ func _mirror(holder: Node2D, source: Node2D, base: float, shift: Vector2) -> voi
 
 func _collect(node: Node, out: Array[CanvasItem]) -> void:
 	for c in node.get_children():
-		if not c is CanvasItem or not (c as CanvasItem).visible or c is CPUParticles2D:
+		if not c is CanvasItem or not (c as CanvasItem).visible or c is CPUParticles2D or c.has_meta(&"no_reflection"):
 			continue
 		if c is Sprite2D or c is AnimatedSprite2D:
 			out.append(c)

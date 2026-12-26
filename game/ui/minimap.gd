@@ -503,18 +503,19 @@ func _in_view() -> Array[Vector2i]:
 func _update_name() -> void:
 	var at_camp := TownPlan.TOWN.has_point(_player.current_cell())
 	var pond := pond_near(_player.global_position)
+	var river := Rivers.name_near(_player.global_position) if Rivers.of(get_tree()) else ""
 	var in_yard := OldGraveyard.holds(_player.current_cell())
 	var region := WildsGen.region_name(_player.current_cell())
 	if at_camp:
 		var house := TownPlan.building_at(_player.current_cell())
 		_name_label.text = String(TownPlan.BUILDINGS[house]["name"]) if house != &"" else "THE TOWN"
-	elif pond:
+	elif pond and (river == "" or not Rivers.of(get_tree()).is_river(_player.global_position)):
 		_name_label.text = String(pond.get_meta(&"pond_name", "POND"))
 	elif in_yard:
 		_name_label.text = OldGraveyard.NAME
 	else:
-		_name_label.text = region
-	_sub_label.text = region if at_camp or pond or in_yard else "WILDS"
+		_name_label.text = river if river != "" else region
+	_sub_label.text = region if at_camp or pond or in_yard or river != "" else "WILDS"
 
 
 ## The name of the place he is at.

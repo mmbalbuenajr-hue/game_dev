@@ -403,7 +403,7 @@ texture = ExtResource("4_g3qds")
 3:3/0/custom_data_0 = 0.25
 
 [sub_resource type="TileSet" id="TileSet_fk5op"]
-physics_layer_0/collision_layer = 1
+physics_layer_0/collision_layer = 256
 physics_layer_0/collision_mask = 0
 terrain_set_0/mode = 1
 terrain_set_0/terrain_0/name = "Water"

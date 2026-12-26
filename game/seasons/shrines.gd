@@ -91,7 +91,7 @@ func _room(at: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = Transform2D(0.0, at + Vector2(0, -4))
-	query.collision_mask = 1
+	query.collision_mask = WaterRules.SOLID
 	return get_viewport().get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 

@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 19
+const PROTOCOL := 20
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -61,6 +61,7 @@ var _monster_left: float = 0.0
 var _time_left: float = 0.0
 var _slow_left: float = 0.0
 var _last_look: int = 0
+var _last_boat: int = 0
 var _was_aboard: bool = false
 var _next_monster: int = 1
 var _monsters: Dictionary = {} # net id -> Monster
@@ -566,12 +567,14 @@ func _send_state() -> void:
 	var state: Array = [p.global_position, p.sprite.animation, p.sprite.frame, p.sprite.speed_scale, p.facing, flags,
 		p.health / p.max_health, p.shield_share(), p._drawing, p.lift, p.rest.state(), _beasts().map(func(m: Mount) -> Array: return [m.data.id, m.tell_state()])]
 	if p.boat:
-		state.append_array([p.boat.global_position, p.boat.heading, p.boat.oar])
+		state.append_array([p.boat.global_position, p.boat.heading, p.boat.oar, p.boat.id])
 		_was_aboard = true
+		_last_boat = p.boat.id
 	elif _was_aboard:
 		_was_aboard = false
-		var boat := get_tree().get_first_node_in_group(&"boat") as Boat
-		tell(&"boat_left", [boat.global_position, boat.heading])
+		var boat := Boats.find(get_tree(), _last_boat)
+		if boat:
+			tell(&"boat_left", [boat.global_position, boat.heading, boat.id])
 	_state.rpc(state)
 
 
@@ -624,16 +627,17 @@ func _remove_body(peer: int) -> void:
 	_bodies.erase(peer)
 	if is_instance_valid(body):
 		if body.aboard:
-			_free_boat()
+			_free_boat(body.boat_id)
 		for m: Mount in body.beasts.values():
 			m.queue_free()
 		body.knight.queue_free()
 
 
-func _free_boat() -> void:
-	var boat := get_tree().get_first_node_in_group(&"boat") as Boat
-	if boat:
-		boat.taken = false
+## Boats somebody had: one of them, or all (-1).
+func _free_boat(id: int = -1) -> void:
+	for boat: Boat in get_tree().get_nodes_in_group(&"boat"):
+		if id < 0 or boat.id == id:
+			boat.taken = false
 
 
 func body(peer: int) -> RemotePlayer:
@@ -918,9 +922,12 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 					weather.set_weather(args[0]["current"])
 				weather.foretell(args[0]["upcoming"], args[0]["time_left"])
 		&"boat_left": # [place, heading]
-			var boat := tree.get_first_node_in_group(&"boat") as Boat
-			boat.follow(args[0], args[1], 0)
-			boat.taken = false
+			var boat := Boats.find(tree, args[2])
+			if boat:
+				boat.follow(args[0], args[1], 0)
+				boat.taken = false
+		&"boat_new", &"boat_gone":
+			(tree.get_first_node_in_group(&"boats") as Boats).remote(kind, args)
 		# --- players
 		&"attack":
 			var b := _body_of(sender)

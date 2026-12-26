@@ -982,6 +982,7 @@ debug_folk={
 2d_physics/layer_6="pickups"
 2d_physics/layer_7="interactables"
 2d_physics/layer_8="stairs"
+2d_physics/layer_9="water"
 
 [physics]
 

@@ -272,6 +272,8 @@ func snow() -> float:
 # ---------------------------------------------------------------- ice
 
 func _is_lake(at: Vector2) -> bool:
+	if _waters and _waters.is_river(at): # running water doesn't freeze
+		return true
 	var body := _waters.body_at(at) if _waters else -1
 	var marker := _waters.body_marker(body) if body >= 0 else null
 	return marker != null and marker.name == &"Lake"
@@ -320,6 +322,9 @@ func _set_ice() -> void:
 			if mine:
 				_lake_wall.set_cell(cell, _water.get_cell_source_id(cell), _water.get_cell_atlas_coords(cell), _water.get_cell_alternative_tile(cell))
 				lake = Rect2(at - tile / 2.0, tile) if not lake.has_area() else lake.merge(Rect2(at - tile / 2.0, tile))
+		var rivers := Rivers.of(get_tree())
+		for cell: Vector2i in (rivers.tiles if rivers else {}):
+			_lake_wall.set_cell(cell, _water.get_cell_source_id(cell), _water.get_cell_atlas_coords(cell), _water.get_cell_alternative_tile(cell))
 		get_parent().add_child(_lake_wall)
 		mat.set_shader_parameter(&"lake", Vector4(lake.position.x, lake.position.y, lake.end.x, lake.end.y))
 		_water.collision_enabled = false

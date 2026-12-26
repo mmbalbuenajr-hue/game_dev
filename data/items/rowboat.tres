@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rowboat.png" id="1_dd6dj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_iooj2"]
+
+[resource]
+script = ExtResource("2_iooj2")
+id = &"rowboat"
+display_name = "Rowboat"
+description = "Click on water to launch it, F to board. An axe takes it apart again."
+icon = ExtResource("1_dd6dj")

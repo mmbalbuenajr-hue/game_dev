@@ -24,7 +24,7 @@ const CURSOR_BAD := Color(0.8, 0.35, 0.3, 0.55)
 const SPLASH := Color("7d9bb8")
 
 ## Physics layers that make a tile not empty: world (solids) and interactables (collectables).
-@export_flags_2d_physics var blocking_mask: int = (1 << 0) | (1 << 6)
+@export_flags_2d_physics var blocking_mask: int = (1 << 0) | (1 << 6) | (1 << 8)
 ## Where crop sprites go (y-sorted with the player and props).
 @export var entities_path: NodePath = ^"../Entities"
 ## The ground; tiles outside its used area can't be tilled.

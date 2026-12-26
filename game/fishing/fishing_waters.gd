@@ -24,6 +24,8 @@ var _wet: PackedInt32Array ## the tiles with water in them, row by row
 var _bodies: Array[Dictionary] = [] ## {cells, area, name, marker, tiles, centre}
 var _stock: Dictionary = {} ## Vector2i(body, depth) -> fish left
 var depth_texture: ImageTexture
+var _rivers: Rivers
+var river_area: WaterAreaData = load("res://data/fishing/areas/river.tres")
 
 
 func _ready() -> void:
@@ -65,6 +67,10 @@ func _build() -> void:
 			_wet.append(i)
 	_wet.sort()
 	_measure_depth(w)
+	_rivers = Rivers.of(get_tree())
+	if _rivers: # the fords
+		for i in _wet:
+			_dist[i] = minf(_dist[i], _rivers.cap(Vector2i(i % w, i / w) + _rect.position))
 	_find_bodies(w)
 	_make_depth_map(w, h)
 
@@ -92,6 +98,7 @@ func _find_bodies(w: int) -> void:
 			continue
 		var id := _bodies.size()
 		var cells := PackedInt32Array([start])
+		var flows := _rivers != null and _rivers.tiles.has(Vector2i(start % w, start / w) + _rect.position) # (a pond beside a river stays a pond)
 		_body[start] = id
 		var sum := Vector2.ZERO
 		var next := 0
@@ -100,11 +107,16 @@ func _find_bodies(w: int) -> void:
 			next += 1
 			sum += Vector2(i % w, i / w)
 			for j: int in [i + 1, i - 1, i + w, i - w]:
-				if _frac[j] > 0.0 and _body[j] < 0:
+				if _frac[j] > 0.0 and _body[j] < 0 and (_rivers == null or _rivers.tiles.has(Vector2i(j % w, j / w) + _rect.position) == flows):
 					_body[j] = id
 					cells.append(j)
 		var centre := _tile_world(Vector2i(sum / cells.size()) + _rect.position)
 		_bodies.append({"area": default_area, "name": "", "marker": null, "tiles": cells.size(), "centre": centre, "cells": cells})
+		var here := Vector2i(start % w, start / w) + _rect.position
+		if _rivers and _rivers.tiles.has(here):
+			_bodies[-1]["area"] = river_area
+			_bodies[-1]["river"] = true
+			_bodies[-1]["name"] = RiverMap.river_name(_rivers.tiles[here]["river"])
 	for marker: Node in get_tree().get_nodes_in_group(&"pond"):
 		var m := marker as Node2D
 		var b := _nearest_body(m.global_position)
@@ -145,6 +157,8 @@ func _make_depth_map(w: int, h: int) -> void:
 		if _frac[i] >= 1.0 and area:
 			var v := depth_shade(_dist[i], area)
 			img.set_pixel(i % w, i / w, Color(v, v, v))
+	if _rivers:
+		_rivers.give_map(_rect)
 	depth_texture = ImageTexture.create_from_image(img)
 	var mat := _water.material as ShaderMaterial
 	if mat:
@@ -194,7 +208,7 @@ func can_float(at: Vector2) -> bool:
 		return true
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
-	query.collision_mask = 1
+	query.collision_mask = WaterRules.LAYER
 	for hit: Dictionary in _water.get_world_2d().direct_space_state.intersect_point(query, 8):
 		if hit.get("collider") == _water:
 			return true
@@ -217,6 +231,10 @@ func area_at(at: Vector2) -> WaterAreaData:
 func depth_at(at: Vector2) -> WaterAreaData.Depth:
 	var area := area_at(at)
 	return area.depth_for(depth_tiles(at)) if area else WaterAreaData.Depth.SHALLOW
+
+
+func is_river(at: Vector2) -> bool:
+	return _rivers != null and _rivers.is_river(at)
 
 
 func body_at(at: Vector2) -> int:

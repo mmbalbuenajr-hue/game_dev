@@ -65,6 +65,7 @@ func _init(tiles: Dictionary) -> void:
 	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/world/forest_props.json")):
 		var foot: Variant = entry["footprint"]
 		_feet[entry["name"]] = Vector2(foot[0], foot[1]) if foot != null else Vector2.ZERO
+	RiverMap.prepare()
 	OldGraveyard.things() # (worked out once, before any thread asks)
 	var stones: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/graveyard_props.json"))
 	for prop: String in stones:
@@ -105,7 +106,7 @@ func water_in(square: Vector2i) -> Dictionary:
 		var at := (middle + Vector2(rng.randf_range(-free, free), rng.randf_range(-free, free))).round()
 		var far := reach + 12.0
 		var box := Rect2(at - Vector2(far, far), Vector2(far, far) * 2.0)
-		var dry := Rect2(RECT).encloses(box) and not box.intersects(Rect2(CORE)) and _road_at(at) > reach + 4.0
+		var dry := Rect2(RECT).encloses(box) and not box.intersects(Rect2(CORE)) and _road_at(at) > reach + 4.0 and RiverMap.middle_near(at, reach + 24.0) == Vector2.INF
 		if dry:
 			found = {"at": at, "lobes": lobes, "lake": lake, "reach": reach,
 				"name": "%s %s" % [NAMES_A[rng.randi() % NAMES_A.size()], "LAKE" if lake else NAMES_B[rng.randi() % NAMES_B.size()]]}
@@ -126,6 +127,10 @@ func all_waters() -> Array[Dictionary]:
 
 ## Tiles from the waterline at a tile corner: negative in the water, INF far from any.
 func shore(at: Vector2) -> float:
+	return minf(_pond_shore(at), RiverMap.bank(at))
+
+
+func _pond_shore(at: Vector2) -> float:
 	var w := water_in(Vector2i((at / WATER_CELL).floor()))
 	if w.is_empty():
 		return INF
@@ -284,6 +289,11 @@ func step(work: Dictionary) -> bool:
 					continue
 				var wet := (1 if b < 0.0 else 0) + (1 if bank[i + 1] < 0.0 else 0) + (1 if bank[i + side] < 0.0 else 0) + (1 if bank[i + side + 1] < 0.0 else 0)
 				var mid := Vector2((from + c) * 16) + Vector2(8, 8)
+				if RiverMap.bank(Vector2(from + c)) < 6.0: # running water: no lilies, few reeds
+					var edge := Rivers.dress(from + c, rng)
+					if not edge.is_empty() and way[i] > ROAD_HALF + 2.0:
+						props.append(edge)
+					continue
 				var roll := rng.randf()
 				if wet == 4:
 					if roll < 0.16 and (c.x + c.y) % 2 == 0:

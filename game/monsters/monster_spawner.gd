@@ -212,7 +212,7 @@ func is_free(at: Vector2) -> bool:
 		return wilds.is_open(at)
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
-	query.collision_mask = 1 # world
+	query.collision_mask = WaterRules.SOLID
 	query.collide_with_areas = false
 	return get_world_2d().direct_space_state.intersect_point(query, 1).is_empty()
 

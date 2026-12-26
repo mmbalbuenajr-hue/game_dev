@@ -81,7 +81,7 @@ func _is_free(at: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = circle
 	query.transform = Transform2D(0.0, at)
-	query.collision_mask = 1 | (1 << 6) # world, interactables
+	query.collision_mask = WaterRules.SOLID | (1 << 6) # world, interactables
 	query.collide_with_areas = true
 	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 

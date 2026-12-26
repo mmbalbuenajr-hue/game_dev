@@ -1957,7 +1957,7 @@ func _build_water_layer(ponds: Array[Dictionary], prng: RandomNumberGenerator,
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(T, T)
 	ts.add_physics_layer()
-	ts.set_physics_layer_collision_layer(0, 1) # world: nothing walks into the water
+	ts.set_physics_layer_collision_layer(0, WaterRules.LAYER) # nothing but the player goes into the water
 	ts.set_physics_layer_collision_mask(0, 0)
 	ts.add_custom_data_layer()
 	ts.set_custom_data_layer_name(0, "water")

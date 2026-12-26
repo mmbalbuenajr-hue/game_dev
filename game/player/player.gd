@@ -193,6 +193,7 @@ const LAYER_NODES := {
 var remote: bool = false
 var remote_peer: int = 0
 var remote_boat: bool = false
+var wading: Wading ## him in the water: how deep, how fast, what is seen of him
 var mount: Mount ## the horse under him
 var _saddle := Vector2.ZERO ## how far his figure is moved onto it
 var _astride: ShaderMaterial
@@ -338,6 +339,7 @@ func _ready() -> void:
 	if show_shield_bar:
 		add_child(ShieldBar.new())
 	move_child(aim_indicator, 0) # under the body
+	wading = Wading.make(self)
 	_refresh_held()
 	reset_idle_timer()
 
@@ -449,7 +451,7 @@ func click_world(at: Vector2) -> bool:
 ## use animation; seeds / a bucket act on the tile in front; anything else harvests a grown crop
 ## there. False when nothing happened or he is already busy using something.
 func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
-	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or _guard_broken > 0.0 or boat or mount or is_resting():
+	if _using or _attack or _knocked_out > 0.0 or is_dashing() or _reacting > 0.0 or _guard_broken > 0.0 or boat or mount or is_resting() or is_swimming():
 		return false
 	_kneel = 0
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
@@ -634,7 +636,7 @@ func weapon_class() -> WeaponClass:
 ## stance it draws the weapons first (no draw animation: straight into the swing). Aimed at `toward`
 ## (a world position; default the mouse). True if handled.
 func combat_input(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
-	if _knocked_out > 0.0 or _reacting > 0.0 or _guard_broken > 0.0:
+	if _knocked_out > 0.0 or _reacting > 0.0 or _guard_broken > 0.0 or is_swimming():
 		return false
 	var wc := weapon_class()
 	if wc == null or _using:
@@ -1304,6 +1306,21 @@ func resistance() -> float:
 	return clampf(equipment.total(&"defense") * resist_per_defense, 0.0, max_resist)
 
 
+## Out of his depth: he swims (no fighting, no tools).
+func is_swimming() -> bool:
+	return wading != null and wading.state == Wading.SWIMMING
+
+
+## The water carries him: he lets go of what he was at.
+func stop_for_water() -> void:
+	set_combat_stance(false, false)
+	cancel_attack()
+	_set_blocking(false)
+	_using = null
+	_fidgeting = false
+	_dash_left = 0.0
+
+
 func in_boat() -> bool:
 	return boat != null or remote_boat
 
@@ -1403,6 +1420,9 @@ func _wake_at_camp() -> void:
 	if mount:
 		mount.lose_rider()
 	leave_boards()
+	if wading:
+		wading.state = Wading.DRY
+		refresh_held()
 	global_position = respawn_point
 	reset_physics_interpolation() # a jump, not a move: don't slide there
 	health = max_health
@@ -1470,6 +1490,11 @@ func aim_cell() -> Vector2i:
 ## Asks the use handlers (FarmLand) to interact with the tile in front (harvest a grown crop).
 func interact_ahead() -> bool:
 	if on_boards:
+		return false
+	if is_swimming(): # only a boat to climb into
+		for b: Node in get_tree().get_nodes_in_group(&"boat"):
+			if (b as Boat).interact(front_point()):
+				return true
 		return false
 	if mount and mount.is_airborne():
 		return mount.leap()
@@ -1601,6 +1626,11 @@ func play_sound(set_name: StringName) -> void:
 func _refresh_held() -> void:
 	if rig == null:
 		return
+	if is_swimming():
+		rig.hold(rig.main_hand, null)
+		rig.hold(rig.off_hand, null)
+		rig.stow(null, null)
+		return
 	if is_resting() or mount: # hands and back free; a rider keeps his torch
 		var light := inventory.selected_item() if mount else null
 		rig.hold(rig.main_hand, light if light and light.light_radius > 0.0 else null)
@@ -1639,7 +1669,7 @@ func weapons_drawn() -> bool:
 func set_combat_stance(on: bool, animate: bool = true) -> void:
 	if _guard_broken > 0.0:
 		return # on his knee
-	if on and boat:
+	if on and (boat or is_swimming()):
 		return # no fighting stance in a rowboat
 	if on == combat_stance:
 		return
@@ -1708,6 +1738,7 @@ func _apply_gear_vitals() -> void:
 
 func _physics_process(delta: float) -> void:
 	_phys_prev = global_position
+	var push := wading.update(delta) if wading else Vector2.ZERO
 	_on_ice = not on_boards and mount == null and boat == null and Seasons.slippery(get_tree(), global_position)
 	if _knocked_out > 0.0:
 		_knocked_out -= delta
@@ -1723,7 +1754,7 @@ func _physics_process(delta: float) -> void:
 		modulate = Color(1, 1, 1, 0.55 if int(_invulnerable * 12.0) % 2 == 0 else 1.0) # blink while protected
 	elif modulate != _ail_color():
 		modulate = _ail_color()
-	if not _using and not _attack and not _blocking and not _sprinting and not is_dashing() and stamina < max_stamina:
+	if not _using and not _attack and not _blocking and not _sprinting and not is_dashing() and not is_swimming() and stamina < max_stamina:
 		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus) * (0.5 if _in_dread(delta) else 1.0) * delta, max_stamina)
 		vitals_changed.emit()
 	if _health_regen > 0.0 and health < max_health and health > 0.0:
@@ -1778,6 +1809,8 @@ func _physics_process(delta: float) -> void:
 			var land := Wilds.land(get_tree()).grow(-6)
 			global_position = (global_position + velocity * delta).clamp(Vector2(land.position * 16), Vector2(land.end * 16))
 		else:
+			if wading:
+				velocity = wading.hold_back(velocity, delta)
 			move_and_slide()
 		mount.keep_up(velocity, delta)
 		reset_idle_timer() # no fidgets
@@ -1825,13 +1858,20 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.move_toward(Vector2.ZERO, (ice_friction if _on_ice else friction) * delta)
 	_skid(input, delta)
 
-	velocity += _knock
+	velocity += _knock + push
+	if wading and not on_boards:
+		var held := wading.hold_back(velocity, delta)
+		if held != velocity:
+			_knock = Vector2.ZERO
+			push = Vector2.ZERO
+			velocity = held
 	_knock = _knock.move_toward(Vector2.ZERO, (260.0 if _on_ice else 900.0) * delta)
 	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 	if fort == null or not fort.carry(self, delta):
 		move_and_slide()
 		if fort:
 			fort.step_on(self)
+	velocity -= push
 	velocity -= _knock # the push isn't kept as his own speed
 	_follow_camera(delta)
 	_update_animation(moving, delta)
@@ -2063,7 +2103,7 @@ func _update_sprint_state(moving: bool, delta: float) -> void:
 	if _winded and stamina >= sprint_recover_stamina:
 		_winded = false
 	# No sprinting on guard: in combat stance Shift raises the shield instead.
-	var want := moving and not _using and not _winded and not combat_stance and _held(&"sprint")
+	var want := moving and not _using and not _winded and not combat_stance and _held(&"sprint") and (wading == null or wading.state == Wading.DRY or (Rivers.rules.wade_sprint and not is_swimming()))
 	if want and stamina > 0.0:
 		_sprinting = true
 		stamina = maxf(stamina - sprint_stamina_per_second * delta, 0.0)
@@ -2082,7 +2122,7 @@ func _update_sprint_state(moving: bool, delta: float) -> void:
 ## A quick burst toward `direction` (zero: where he faces). Costs stamina; not while swinging, knocked
 ## out or cooling down. True if he dashed.
 func dash(direction: Vector2 = Vector2.ZERO) -> bool:
-	if boat or mount:
+	if boat or mount or is_swimming():
 		return false
 	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or stamina < dash_stamina_cost \
 			or _guard_broken > 0.0:
@@ -2379,6 +2419,8 @@ func _ground_speed_scale() -> float:
 func _footing() -> float:
 	if on_boards:
 		return 1.0
+	if wading and wading.state != Wading.DRY:
+		return wading.speed_scale()
 	if _grass == null or not is_instance_valid(_grass):
 		_grass = get_tree().get_first_node_in_group(&"tall_grass")
 		if _grass == null:

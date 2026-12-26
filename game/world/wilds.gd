@@ -70,9 +70,6 @@ func setup(ground_: TileMapLayer, entities_: Node2D, decor_: Node2D, water: Tile
 	decor = decor_
 	gen = WildsGen.new(_wang_of(ground.tile_set.get_source(GROUND_ART) as TileSetAtlasSource))
 	_fill_waters(water, ponds)
-	if water:
-		for cell in water.get_used_cells():
-			wet[cell] = true
 	_worker.gen = WildsGen.new(_wang_of(ground.tile_set.get_source(GROUND_ART) as TileSetAtlasSource))
 	_worker.wet = wet
 	far = FarLand.new()
@@ -82,6 +79,12 @@ func setup(ground_: TileMapLayer, entities_: Node2D, decor_: Node2D, water: Tile
 	if plots:
 		ground.get_parent().move_child(far, plots.get_index())
 	_listen.call_deferred()
+
+
+## The water lies: the worker and the grass keep off it.
+func note_water(water: TileMapLayer) -> void:
+	for cell in water.get_used_cells():
+		wet[cell] = true
 
 
 func _listen() -> void:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_kldk2"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_it353"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_ukta4"]
+[ext_resource type="Resource" path="res://data/items/charcoal.tres" id="4_lpeju"]
+[ext_resource type="Resource" path="res://data/items/rowboat.tres" id="5_xsox7"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_ifmu1"]
+
+[resource]
+script = ExtResource("6_ifmu1")
+id = &"rowboat"
+result = ExtResource("5_xsox7")
+ingredients = Array[ExtResource("1_kldk2")]([ExtResource("2_it353"), ExtResource("3_ukta4"), ExtResource("4_lpeju")])
+amounts = PackedInt32Array(12, 10, 2)
+category = "River"

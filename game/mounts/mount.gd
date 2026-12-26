@@ -94,7 +94,7 @@ func _ready() -> void:
 		add_to_group(&"map_icon")
 		set_meta(&"map_icon", String(data.id))
 	collision_layer = 0
-	collision_mask = 1
+	collision_mask = WaterRules.SOLID
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	var foot := CollisionShape2D.new()
 	var round_ := CircleShape2D.new()
@@ -233,7 +233,7 @@ func lose_rider() -> void:
 func _beside(p: Player) -> Vector2:
 	var ahead := Player.facing_vector(facing)
 	var query := PhysicsPointQueryParameters2D.new()
-	query.collision_mask = 1
+	query.collision_mask = WaterRules.SOLID
 	for turn: float in [-90.0, 90.0, -135.0, 135.0, 180.0, 0.0]:
 		var to := ahead.rotated(deg_to_rad(turn))
 		var at := (p.global_position + Vector2(to.x * 17.0, to.y * 11.0)).round()
@@ -383,7 +383,7 @@ func _lands(at: Vector2) -> bool:
 	var round_ := CircleShape2D.new()
 	round_.radius = 7.0
 	shape.shape = round_
-	shape.collision_mask = 1
+	shape.collision_mask = WaterRules.SOLID
 	shape.transform = Transform2D(0.0, at)
 	return get_world_2d().direct_space_state.intersect_shape(shape, 1).is_empty()
 
@@ -608,7 +608,7 @@ func _open(at: Vector2, him: Vector2) -> bool:
 	var round_ := CircleShape2D.new()
 	round_.radius = 6.0
 	shape.shape = round_
-	shape.collision_mask = 1
+	shape.collision_mask = WaterRules.SOLID
 	shape.transform = Transform2D(0.0, at)
 	if not space.intersect_shape(shape, 1).is_empty():
 		return false

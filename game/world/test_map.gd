@@ -23,6 +23,11 @@ func _ready() -> void:
 	($Water as TileMapLayer).rendering_quadrant_size = LIT_BLOCK
 	wilds.setup(ground, $Entities as Node2D, $PondDecor as Node2D, $Water as TileMapLayer, $Ponds)
 	add_child(wilds)
+	var rivers := Rivers.new()
+	rivers.lay($Water as TileMapLayer, ground, wilds, $Entities as Node2D)
+	add_child(rivers)
+	move_child(rivers, $WaterReflections.get_index() + 1)
+	wilds.note_water($Water as TileMapLayer)
 	var land := Rect2(WildsGen.RECT.position * 16, WildsGen.RECT.size * 16)
 	player.set_camera_limits(land)
 	_move_bounds(land)

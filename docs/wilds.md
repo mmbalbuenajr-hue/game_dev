@@ -9,6 +9,7 @@ too, is made from a seed as someone comes near and goes again behind him.
 - `Wilds` (`game/world/wilds.gd`, group `wilds`) puts 24×24-tile chunks up and takes them down, a little each frame
   (`FRAME_MS`). Signals `chunk_loaded(key, chunk)` (a few frames after it stands, one a frame) and `chunk_unloaded(key)`.
   `settle()` after a teleport.
+- Rivers: [rivers.md](rivers.md).
 - **Water is there from the start** for the whole land (one TileMapLayer); ground tiles come with the chunks.
 
 - **From the air** (`FarLand`, `game/world/far_land.gd`, node right under the plots): every chunk is one flat picture, painted once in a

@@ -75,7 +75,7 @@ func _on_tool_used(item: ItemData, at: Vector2) -> void:
 ## A solid thing that isn't a Harvestable (the workbench, the kiln, the well)?
 func _solid_at(at: Vector2) -> bool:
 	var query := PhysicsPointQueryParameters2D.new()
-	query.collision_mask = 1 # world
+	query.collision_mask = WaterRules.SOLID
 	for p: Vector2 in [at, _player.global_position + Player.facing_vector(_player.facing) * probe_ahead]:
 		query.position = p
 		for hit: Dictionary in get_viewport().get_world_2d().direct_space_state.intersect_point(query, 4):

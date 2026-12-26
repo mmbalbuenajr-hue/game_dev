@@ -38,6 +38,8 @@ static var starter: bool = true ## the town's house stands from the first day (t
 var pieces: Dictionary = {}
 
 var _at: Array[Dictionary] = [{}, {}, {}, {}, {}] # per layer: tile -> its piece's key
+var _bridges: Dictionary = {}
+var _over: Node2D # decks drawn again over a boat that goes under them
 var _indoor: Dictionary = {}
 var _roofed: Dictionary = {}
 var _front: Dictionary = {} # wall tiles between us and a room
@@ -105,6 +107,7 @@ func _ready() -> void:
 		var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 		fort.batch(true)
 		HomeStarter.furnish(self)
+		Bridge.raise_first(self)
 		fort.batch(false)
 
 
@@ -166,6 +169,11 @@ func is_taken(tile: Vector2i) -> bool:
 		if _at[layer].has(tile):
 			return true
 	return is_indoor(tile)
+
+
+## A bridge's deck on this tile?
+func is_bridge(tile: Vector2i) -> bool:
+	return _bridges.has(tile)
 
 
 func piece_at(tile: Vector2i, layer: int) -> Dictionary:
@@ -495,6 +503,8 @@ func why_not(data: Furnishing, origin: Vector2i) -> String:
 			return "TAKEN"
 		if farm and farm.plots.has(t):
 			return "A PLOT"
+	if data.use == &"bridge":
+		return Bridge.why_not(self, origin)
 	if _is_blocked(rect):
 		return "BLOCKED"
 	if data.solid and layer in [Furnishing.Layer.WALL, Furnishing.Layer.THING] and data.wall != &"door" and _someone_in(rect):
@@ -508,7 +518,7 @@ func _is_blocked(rect: Rect2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = Transform2D(0.0, rect.get_center())
-	query.collision_mask = 1
+	query.collision_mask = WaterRules.SOLID
 	for hit: Dictionary in _entities.get_world_2d().direct_space_state.intersect_shape(query, 12):
 		if not (hit["collider"] as Node).has_meta(&"home"):
 			return true
@@ -568,6 +578,11 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 	p["node"] = node
 	match layer:
 		Furnishing.Layer.FLOOR:
+			if data.use == &"bridge":
+				_bridges[origin] = true
+				Bridge.open(self, origin, true)
+				for d in Bridge.SIDES:
+					_redraw_floor(origin + d)
 			node.free()
 			p["node"] = null
 			_redraw_floor(origin)
@@ -725,6 +740,8 @@ func take_away(key: Vector3i, give: bool = true) -> bool:
 			return false
 		if p["lamp"] and (p["lamp"] as Lamp).cooker and not (p["lamp"] as Lamp).cooker.is_empty():
 			return false # something is on the fire
+		if (p["data"] as Furnishing).use == &"bridge" and _at[Furnishing.Layer.THING].has(Vector2i(key.x, key.y)):
+			return false # something stands on it
 		if key.z == Furnishing.Layer.WALL and _at[Furnishing.Layer.HUNG].has(Vector2i(key.x, key.y)):
 			return false
 		_give(p["id"], Vector2i(key.x, key.y))
@@ -742,6 +759,11 @@ func _erase(key: Vector3i) -> void:
 	pieces.erase(key)
 	for t in tiles_of(p["data"], Vector2i(key.x, key.y)):
 		_at[key.z].erase(t)
+	if (p["data"] as Furnishing).use == &"bridge":
+		_bridges.erase(Vector2i(key.x, key.y))
+		Bridge.open(self, Vector2i(key.x, key.y), false)
+		for d in Bridge.SIDES:
+			_redraw_floor(Vector2i(key.x, key.y) + d)
 	if _panel and _panel.key == key:
 		_panel.close()
 	if p["node"]:
@@ -936,7 +958,8 @@ func _plan_at(data: Furnishing, world: Vector2) -> Dictionary:
 
 func _on_tool_used(item: ItemData, at: Vector2) -> void:
 	if item.tool == &"axe":
-		strike(tile_at(at), [Furnishing.Layer.THING, Furnishing.Layer.HUNG, Furnishing.Layer.WALL])
+		if not strike(tile_at(at), [Furnishing.Layer.THING, Furnishing.Layer.HUNG, Furnishing.Layer.WALL]) and is_bridge(tile_at(at)):
+			strike(tile_at(at), [Furnishing.Layer.FLOOR])
 	elif item.tool == &"shovel":
 		strike(tile_at(at), [Furnishing.Layer.RUG, Furnishing.Layer.FLOOR])
 
@@ -1162,6 +1185,7 @@ func _name_of(id: StringName) -> String:
 # ---------------------------------------------------------------- every frame
 
 func _process(delta: float) -> void:
+	_cover_boats()
 	_settle()
 	var player := _player()
 	if player == null:
@@ -1320,7 +1344,9 @@ func _draw_floor(ci: Node2D, block: Vector2i) -> void:
 		for x in 8:
 			var t := block * 8 + Vector2i(x, y)
 			var p := piece_at(t, Furnishing.Layer.FLOOR)
-			if not p.is_empty():
+			if is_bridge(t):
+				Bridge.draw(ci, self, t, Vector2(t * TILE))
+			elif not p.is_empty():
 				_pic(ci, "%s_%d" % [(p["data"] as Furnishing).pics[0], _variant(t)], Vector2(t * TILE))
 
 
@@ -1499,6 +1525,30 @@ func _edges(ci: Node2D, t: Vector2i, y: float, look: String) -> void:
 		_pic(ci, "edge_v_" + look, Vector2(TILE - 3, y), true)
 
 
+## A boat with somebody in it goes under a bridge: the deck is drawn once more, over it.
+func _cover_boats() -> void:
+	var under := false
+	if not _bridges.is_empty():
+		for b: Boat in get_tree().get_nodes_in_group(&"boat"):
+			under = under or (b.is_boarded() and range(-2, 3).any(func(i: int) -> bool: return is_bridge(tile_at(b.global_position + Vector2(i * 11, 0))) or is_bridge(tile_at(b.global_position + Vector2(0, i * 11)))))
+	if _over == null and under:
+		_over = Node2D.new()
+		_over.z_index = 1
+		_over.draw.connect(func() -> void:
+			for b: Boat in get_tree().get_nodes_in_group(&"boat"):
+				if b.is_boarded():
+					var c := tile_at(b.global_position)
+					for y in range(-3, 4):
+						for x in range(-3, 4):
+							if is_bridge(c + Vector2i(x, y)):
+								Bridge.draw(_over, self, c + Vector2i(x, y), Vector2((c + Vector2i(x, y)) * TILE), Color(1, 1, 1, 0.8)))
+		_entities.add_child(_over)
+	if _over:
+		_over.visible = under
+		if under:
+			_over.queue_redraw()
+
+
 func _draw_ghost() -> void:
 	if _plan.is_empty():
 		return
@@ -1509,6 +1559,8 @@ func _draw_ghost() -> void:
 	_ghost.draw_rect(rect, Color(tint, 0.2))
 	_ghost.draw_rect(rect.grow(-0.5), Color(tint, 0.8), false, 1.0)
 	match data.layer:
+		Furnishing.Layer.FLOOR when data.use == &"bridge":
+			Bridge.draw(_ghost, self, _plan["tile"], rect.position, tint)
 		Furnishing.Layer.FLOOR:
 			_pic(_ghost, "%s_%d" % [data.pics[0], _variant(_plan["tile"])], rect.position, false, tint)
 		Furnishing.Layer.RUG:
@@ -1652,7 +1704,7 @@ func save_state() -> Dictionary:
 		var p: Dictionary = pieces[key]
 		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
 			(p["lamp"] as Lamp).save_state() if p["lamp"] else null])
-	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true, "no_dead_plot": true}
+	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true, "no_dead_plot": true, "rivers": true}
 
 
 func load_state(state: Dictionary) -> void:
@@ -1681,6 +1733,8 @@ func load_state(state: Dictionary) -> void:
 		put(StringName(row[0]), row[1], int(row[2]), row[3], row[4] if row.size() > 4 else null)
 		if row.size() <= 4: # a game from before fires needed fuel
 			stock_fire(row[1], kind(StringName(row[0])))
+	if not state.has("rivers"): # from before there was a river across the west road
+		Bridge.raise_first(self)
 	if not state.has("fields") and state.has("town"): # from before the fields had a fence
 		HomeStarter.fence_fields(self)
 	_find_places()

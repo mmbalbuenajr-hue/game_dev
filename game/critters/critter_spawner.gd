@@ -312,6 +312,12 @@ func _over_water(centre: Vector2) -> Vector2:
 	for pond: Node in get_tree().get_nodes_in_group(&"pond"):
 		if (pond as Node2D).global_position.distance_to(centre) <= reach * CameraZoom.wide():
 			ponds.append(pond as Node2D)
+	var rivers := Rivers.of(get_tree())
+	if rivers and (ponds.is_empty() or _rng.randf() < 0.5):
+		for n in 12:
+			var at := centre + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(20.0, reach * 0.8)
+			if rivers.is_river(at) and is_water(at):
+				return at
 	if ponds.is_empty():
 		return Vector2.INF
 	var p := ponds[_rng.randi() % ponds.size()]
@@ -326,7 +332,7 @@ func is_free(at: Vector2) -> bool:
 		return false
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
-	query.collision_mask = 1 # world
+	query.collision_mask = WaterRules.SOLID
 	query.collide_with_areas = false
 	return get_world_2d().direct_space_state.intersect_point(query, 1).is_empty()
 

@@ -212,7 +212,7 @@ func _find_pen(h: Herd) -> void:
 ## A tree, a rock or water there?
 func _in_the_way(t: Vector2i) -> bool:
 	var q := PhysicsPointQueryParameters2D.new()
-	q.collision_mask = 1
+	q.collision_mask = WaterRules.SOLID
 	q.position = Vector2(t * 16) + Vector2(8, 10)
 	return not get_viewport().get_world_2d().direct_space_state.intersect_point(q, 1).is_empty()
 

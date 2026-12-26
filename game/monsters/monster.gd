@@ -39,7 +39,7 @@ const ANGER_TIME := 6.0
 const ATTACK_LIMIT := 3.0 ## s: no attack lasts longer (a safety net)
 const CLIMB := 10.0 ## px up a fort's stairs it can still reach him
 const LAYER_ENEMIES := 4 # physics layer 3
-const MASK := 1 | 128 # world, stairs (monsters keep off each other in _keep_apart)
+const MASK := WaterRules.SOLID | 128 # world, stairs (monsters keep off each other in _keep_apart)
 const CC_RULES_PATH := "res://data/combat/crowd_control.tres"
 
 @export var data: MonsterData

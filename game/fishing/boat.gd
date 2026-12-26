@@ -1,6 +1,6 @@
 class_name Boat
 extends Node2D
-## A rowboat moored on Duskmere Lake (placed by the build just off a fishing spot; groups boat,
+## A rowboat (Boats keeps them all). The first is moored on Duskmere Lake (placed by the build just off a fishing spot; groups boat,
 ## item_use_handler, map_icon "boat"). Deep water can only be fished from it (FishingController's
 ## check_cast says "NEED A BOAT" from the bank).
 ##
@@ -35,6 +35,8 @@ const FORESHORTEN := 0.8
 @export var land_reach: float = 40.0 ## px from the hull's middle a landing spot may be
 @export var heading: int = 0 ## 0 east, clockwise in 45° steps
 
+var id: int = 0 ## 0: the lake's own
+var hits: int = 3 ## of an axe till it is taken apart
 var home := Vector2.INF ## its mooring (set on the first frame if not given)
 var home_heading: int = 0
 var velocity := Vector2.ZERO
@@ -117,22 +119,30 @@ func fits(at: Vector2, dir: int = -1) -> bool:
 	if w == null:
 		return false
 	var d := heading if dir < 0 else dir
+	return floats(w, at, d)
+
+
+static func floats(w: FishingWaters, at: Vector2, dir: int) -> bool:
 	for p: Vector2 in HULL:
-		if not w.can_float(at + hull_offset(p, d)):
+		if not w.can_float(at + hull_offset(p, dir)):
 			return false
 	return true
 
 
 ## Rows one physics step (called by the rider's _physics_process): returns where his feet go.
 func row(input: Vector2, delta: float) -> Vector2:
+	var rules := Rivers.rules
+	var rivers := Rivers.of(get_tree())
+	var drift := rivers.flow_at(global_position) * rules.boat_push if rivers else Vector2.ZERO
+	var top := speed * (rules.boat_shallows if waters() and waters().depth_at(global_position) == WaterAreaData.Depth.SHALLOW else 1.0)
 	if input != Vector2.ZERO:
 		var want := heading_for(input)
 		if want != heading and (fits(global_position, want) or not fits(global_position)):
 			heading = want
-		velocity = velocity.move_toward(input.normalized() * speed, acceleration * delta)
+		velocity = velocity.move_toward(input.normalized() * top, acceleration * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, drag * delta)
-	var step := velocity * delta
+	var step := (velocity + drift) * delta
 	var stuck := not fits(global_position) # never trapped: any move is allowed from a bad spot
 	if step != Vector2.ZERO:
 		if stuck or fits(global_position + step):
@@ -192,6 +202,9 @@ func board(p: Player) -> bool:
 	if rider != null or taken or p == null or p.boat != null:
 		return false
 	rider = p
+	if id != 0: # where it lies now it is found again, whatever happens to him
+		home = global_position
+		home_heading = heading
 	p.boat = self
 	p.velocity = Vector2.ZERO
 	p.global_position = global_position + SEAT
@@ -236,7 +249,7 @@ func landing_spot() -> Vector2:
 		return Vector2.INF
 	var space := get_world_2d().direct_space_state
 	var query := PhysicsPointQueryParameters2D.new()
-	query.collision_mask = 1
+	query.collision_mask = WaterRules.SOLID
 	var ahead := Vector2.RIGHT.rotated(heading * PI / 4.0)
 	if rider:
 		ahead = Player.facing_vector(rider.facing)

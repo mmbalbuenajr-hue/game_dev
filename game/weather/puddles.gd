@@ -620,7 +620,7 @@ func _room_for(at: Vector2, size: Vector2i) -> bool:
 				return false
 			var query := PhysicsPointQueryParameters2D.new()
 			query.position = p
-			query.collision_mask = 1 # world
+			query.collision_mask = WaterRules.SOLID
 			if not space.intersect_point(query, 1).is_empty():
 				return false
 	return true

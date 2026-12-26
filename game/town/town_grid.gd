@@ -27,7 +27,7 @@ func _ready() -> void:
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(9, 8)
 	_query.shape = shape
-	_query.collision_mask = 1
+	_query.collision_mask = WaterRules.SOLID
 	_bind.call_deferred()
 
 

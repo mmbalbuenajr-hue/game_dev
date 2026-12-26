@@ -16,6 +16,7 @@ const THINGS := {
 	"daub_window": ["Plastered Window", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 1, "plant_fiber": 1, "stones": 1, "sticks": 2}, "For a plastered wall.", {"wall": &"window", "look": &"daub"}],
 	"daub_door": ["Plastered Doorway", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2, "stones": 3}, "For a plastered wall. Two side by side make a wide one.", {"wall": &"door", "look": &"daub"}],
 	"plank_floor": ["Plank Floor", "House", F.FLOOR, Vector2i(1, 1), ["floor_plank"], {"logs": 1}, "Good dry boards. A shovel lifts them.", {"many": 4}],
+	"bridge_deck": ["Bridge Deck", "River", F.FLOOR, Vector2i(1, 1), [], {"logs": 2}, "Lay it over water from the bank on. Good for a jetty too. An axe or shovel lifts it.", {"use": &"bridge", "many": 2}],
 	"stone_floor": ["Flagstone Floor", "House", F.FLOOR, Vector2i(1, 1), ["floor_stone"], {"stones": 1}, "For kitchens and hearths.", {"many": 2}],
 
 	"double_bed": ["Oak Bed", "Furniture", F.THING, Vector2i(3, 3), ["double_bed"], {"logs": 6, "plant_fiber": 8}, "Sleep here at night and it is morning.", {"use": &"sleep", "places": [Vector2(12, 14), Vector2(29, 14)], "blanket": 21}],

@@ -27,6 +27,7 @@ func _ready() -> void:
 		get_node(^"HUD").add_child(SeasonButtons.new())
 	add_child(Home.new())
 	add_child(Livestock.new())
+	add_child(Boats.new())
 	get_node(^"HUD").add_child(MealBadge.new())
 	get_node(^"HUD").add_child(BossBar.new())
 	var field := TownField.new()

@@ -402,7 +402,7 @@ func _is_blocked(rect: Rect2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
 	query.transform = Transform2D(0.0, rect.get_center())
-	query.collision_mask = LAYER_WORLD
+	query.collision_mask = WaterRules.SOLID
 	for hit: Dictionary in _entities.get_world_2d().direct_space_state.intersect_shape(query, 12):
 		if not (hit["collider"] as Node).has_meta(&"fort"):
 			return true

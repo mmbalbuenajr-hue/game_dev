@@ -765,7 +765,7 @@ func _run() -> void:
 	var pond_open := 0.0
 	var ponds_n := 0
 	for b in waters.body_count():
-		if b != lake:
+		if b != lake and not waters._bodies[b].has("river"):
 			var dc := waters.body_depth_counts(b)
 			pond_open += dc[0] + dc[1] + dc[2]
 			ponds_n += 1
@@ -1307,7 +1307,7 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
-	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 11 and craft_panel._tab_recipes().size() == 4,
+	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 12 and craft_panel._tab_recipes().size() == 4,
 		"the armour recipes are switched off for now: only the fort and the house (%s)" % str(craft_panel.categories()))
 	for id: String in ["cabbage_seeds", "turnip_seeds", "frostbloom"]: # room in the bag
 		var extra := load("res://data/items/%s.tres" % id) as ItemData
@@ -1370,6 +1370,7 @@ func _run() -> void:
 	await _critter_checks()
 	await _survival_checks()
 	await _pond_checks()
+	await _river_checks()
 	await _fort_checks()
 	await _home_checks()
 	await _zoom_checks()
@@ -1715,7 +1716,7 @@ func _known_land(map: Minimap) -> float:
 func _solid(at: Vector2) -> bool:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = at
-	query.collision_mask = 1
+	query.collision_mask = WaterRules.SOLID
 	return not root.world_2d.direct_space_state.intersect_point(query, 1).is_empty()
 
 
@@ -3111,7 +3112,7 @@ func _survival_checks() -> void:
 	# --- a wrong tool bounces off
 	var rock: Harvestable = null
 	for thing in _world_objects(player.get_parent()):
-		if thing is Harvestable and thing.scene_file_path.ends_with("/boulder_large.tscn"):
+		if thing is Harvestable and thing.scene_file_path.ends_with("/boulder_large.tscn") and not Wilds.is_wild(thing.global_position):
 			rock = thing
 	player.global_position = rock.global_position + Vector2(0, 14)
 	player.reset_physics_interpolation()
@@ -3122,7 +3123,7 @@ func _survival_checks() -> void:
 	player.last_swing_hits = 0
 	var hits := rock.hits
 	harvesting._on_tool_used(load("res://data/items/axe.tres"), rock.global_position)
-	_check(rock.hits == hits and player._hitstop_left > 0.0 and player._knock.y > 0.0, "an axe on a boulder jolts him back")
+	_check(rock.hits == hits and player._hitstop_left > 0.0 and player._knock.y > 0.0, "an axe on a boulder jolts him back (at %s)" % (rock.global_position / 16.0))
 	player._hitstop_left = 0.0
 	player.last_swing_hits = 1
 	harvesting._on_tool_used(load("res://data/items/knight_sword.tres"), rock.global_position)
@@ -3376,6 +3377,186 @@ func _critter_checks() -> void:
 	_check(not _critter_counts().has(&"firefly"), "and go again by day")
 
 
+## The rivers (docs/rivers.md): where they run, wading, swimming, the deep, the current, bridges and boats.
+func _river_checks() -> void:
+	print("== the rivers")
+	var player := get_first_node_in_group(&"player") as Player
+	var rivers := Rivers.of(self)
+	var waters := get_first_node_in_group(&"fishing_waters") as FishingWaters
+	var home := get_first_node_in_group(&"home") as Home
+	var inv := player.inventory
+	var was_at := player.global_position
+	var clock := root.get_node("GameClock")
+	clock.set_phase(&"day", 60.0)
+	(get_first_node_in_group(&"weather") as Weather).set_weather(&"clear", true, 9)
+	var in_town := 0
+	var in_pond := 0
+	for c: Vector2i in rivers.tiles:
+		in_town += 1 if TownPlan.TOWN.grow(3).has_point(c) else 0
+		in_pond += 1 if waters.area_at(Vector2(c * 16) + Vector2(8, 8)).kind != WaterAreaData.Kind.RIVER else 0
+	_check(rivers.tiles.size() > 20000 and in_town == 0 and in_pond == 0, "three rivers, none through the town or a pond (%d tiles)" % rivers.tiles.size())
+	var counts := waters.body_depth_counts(waters.body_at(rivers.nearest(Vector2(84, 100) * 16, 200.0)))
+	_check(counts[0] > 1000 and counts[1] > 1000 and counts[2] > 1000, "shallow, medium and deep water (%s)" % counts)
+	var shallow := 0
+	for f in RiverMap.fords:
+		var ok := WildsGen.RECT.grow(-8).has_point(Vector2i(f["at"]))
+		var across: Vector2 = RiverMap.at(f["at"])["flow"]
+		for i in range(-10, 11):
+			var at: Vector2 = ((f["at"] as Vector2) + across.orthogonal() * i) * 16.0
+			ok = ok and (not waters.can_float(at) or waters.depth_at(at) == WaterAreaData.Depth.SHALLOW)
+		shallow += 1 if ok else 0
+	_check(RiverMap.fords.size() >= 12 and shallow >= RiverMap.fords.size() - 4, "fords one can walk through (%d of %d)" % [shallow, RiverMap.fords.size()])
+	# from the west bank into it
+	player.set_combat_stance(false, false)
+	var y := 101.5
+	var x := 84.0
+	while waters.can_float(Vector2(x, y) * 16.0):
+		x -= 0.25
+	player.global_position = Vector2(x - 0.6, y) * 16.0
+	player.reset_physics_interpolation()
+	player.stamina = player.max_stamina
+	Wilds.of(self).settle()
+	for i in 4:
+		await physics_frame
+	var seen := {}
+	Input.action_press(&"move_right")
+	for i in 500:
+		await physics_frame
+		seen[player.wading.state] = true
+		if player.wading.state == Wading.WADING and not seen.has("slow") and player.velocity.length() > 20.0:
+			seen["slow"] = player.velocity.length() < player.max_speed * 0.9
+	Input.action_release(&"move_right")
+	_check(seen.has(Wading.WADING) and seen.get("slow", false), "he wades through the shallows, slower")
+	_check(player.is_swimming() and player.lift < -8.0 and player.rig.held_light() == null, "further out he swims, sunk to the shoulders")
+	_check(player.wading.depth_at(player.global_position + Vector2(6, 0)) == 3 and waters.depth_at(player.global_position) == WaterAreaData.Depth.MEDIUM, "the deep keeps him back")
+	_check(player.stamina < player.max_stamina - 3.0, "swimming costs strength (%.0f)" % player.stamina)
+	player.set_combat_stance(true, false)
+	_check(not player.combat_stance and not player.use_held_item(player.global_position + Vector2(20, 0)) and not player.combat_input(&"light") and not player.dash(Vector2.RIGHT), "no fighting, no tools, no dash while he swims")
+	var before := player.global_position
+	for i in 60:
+		await physics_frame
+	var flow := rivers.flow_at(before)
+	_check(flow.length() > 2.0 and (player.global_position - before).dot(flow) > 0.0 and player.global_position.distance_to(before) > 2.0, "the current carries him down (%s)" % (player.global_position - before))
+	player.stamina = 0.0
+	player.wading.tired = Rivers.rules.drown_after
+	var health := player.health
+	for i in 30:
+		await physics_frame
+	_check(player.health < health, "without strength the water gets the better of him")
+	player.health = player.max_health
+	player.stamina = player.max_stamina
+	Input.action_press(&"move_left")
+	for i in 400:
+		await physics_frame
+		if player.wading.state == Wading.DRY:
+			break
+	Input.action_release(&"move_left")
+	for i in 20:
+		await physics_frame
+		await process_frame
+	_check(player.wading.state == Wading.DRY and is_zero_approx(player.lift), "back on the bank he stands as before")
+	# the town's bridge, and one of his own
+	Bridge.raise_first(home) # (the starter pieces are off up to here)
+	for i in 3:
+		await physics_frame
+	var mid := Vector2i(84, 110)
+	_check(home.is_bridge(mid) and player.wading.depth_at(Vector2(mid * 16) + Vector2(8, 8)) == Wading.DRY and not _solid(Vector2(mid * 16) + Vector2(8, 8)), "a bridge carries the west road over it")
+	var grid := get_first_node_in_group(&"settlement").find_children("*", "TownGrid", true, false)[0] as TownGrid
+	grid._dirty = true
+	for i in 90:
+		await physics_frame
+	var way := grid._grid.get_point_path(Vector2i(96, 110), Vector2i(74, 110))
+	var wet := 0
+	for at in way:
+		wet += 1 if waters.can_float(at) and not home.is_bridge(Home.tile_at(at)) else 0
+	_check(way.size() > 10 and wet == 0, "the townsfolk's way west goes over the bridge, never through water (%d steps)" % way.size())
+	var spot := Vector2i(floori(x) + 1, floori(y))
+	while not waters.can_float(Vector2(spot * 16) + Vector2(8, 8)):
+		spot.x += 1
+	player.global_position = Vector2(spot * 16) + Vector2(-18, 8)
+	inv.add(load("res://data/items/home_bridge_deck.tres"), 8)
+	var deck := home.kind(&"bridge_deck")
+	_check(home.why_not(deck, spot + Vector2i(3, 0)) == "START AT THE BANK" and home.why_not(deck, spot + Vector2i(-6, 0)) == "NEEDS WATER", "a deck starts at a bank")
+	_check(home.build(&"bridge_deck", spot) and home.build(&"bridge_deck", spot + Vector2i(1, 0)) and home.build(&"bridge_deck", spot + Vector2i(2, 0)), "tile by tile it grows over the water")
+	var jetty := Vector2((spot + Vector2i(2, 0)) * 16) + Vector2(8, 8)
+	await physics_frame
+	await physics_frame
+	_check(player.wading.depth_at(jetty) == Wading.DRY and not _solid(jetty), "one can stand on it")
+	home.take_away(Vector3i(spot.x + 2, spot.y, Furnishing.Layer.FLOOR))
+	await physics_frame
+	await physics_frame
+	_check(player.wading.depth_at(jetty) != Wading.DRY and _solid(jetty), "taken away, there is water again")
+	home.take_away(Vector3i(spot.x + 1, spot.y, Furnishing.Layer.FLOOR))
+	home.take_away(Vector3i(spot.x, spot.y, Furnishing.Layer.FLOOR))
+	# a boat of his own
+	var boats := get_first_node_in_group(&"boats") as Boats
+	var slot := inv.selected
+	var kept := inv.slots[0].item
+	var kept_n := inv.slots[0].count
+	inv.slots[0].item = null
+	inv.slots[0].count = 0
+	inv.put(0, load(Boats.ITEM), 1)
+	inv.select(0)
+	var water := Vector2(84.5, 103.0) * 16.0
+	player.global_position = water + Vector2(-50, 0)
+	_check(boats.plan_at(player.global_position + Vector2(-40, 0))["why"] == "NEEDS WATER" and boats.plan_at(water)["why"] == "", "a boat goes on water only")
+	_check(player.click_world(water) and inv.slots[0].is_empty() and get_nodes_in_group(&"boat").size() == 2, "a click launches it")
+	inv.put(0, kept, kept_n)
+	inv.select(slot)
+	var boat: Boat = null
+	for b: Boat in get_nodes_in_group(&"boat"):
+		boat = b if b.id != 0 else boat
+	await physics_frame
+	_check(boat.board(player) and not player.is_swimming(), "he boards it")
+	var from := boat.global_position
+	for i in 60:
+		await physics_frame
+	_check(boat.global_position.distance_to(from) > 3.0 and (boat.global_position - from).dot(rivers.flow_at(from)) > 0.0, "the current takes the boat along (%s)" % (boat.global_position - from))
+	var over_deep := false
+	Input.action_press(&"move_down")
+	for i in 420:
+		await physics_frame
+		over_deep = over_deep or waters.depth_at(boat.global_position) == WaterAreaData.Depth.DEEP
+	Input.action_release(&"move_down")
+	_check(over_deep and boat.global_position.y > 113.0 * 16.0 and boat.fits(boat.global_position), "it rows over the deep and under the bridge, never on land (%s)" % (boat.global_position / 16.0))
+	var landed := boat.go_ashore()
+	for i in 40:
+		if landed:
+			break
+		Input.action_press(&"move_right")
+		for k in 12:
+			await physics_frame
+		Input.action_release(&"move_right")
+		landed = boat.go_ashore()
+	_check(landed and not waters.can_float(player.global_position), "he goes ashore")
+	var lies := boat.global_position
+	var state := boats.save_state()
+	boats.take_out(boat)
+	await process_frame
+	boats.load_state(state)
+	await process_frame
+	boat = Boats.find(self, boat.id if is_instance_valid(boat) else int((state["boats"] as Array).filter(func(r: Array) -> bool: return r[0] != 0)[0][0]))
+	_check(boat != null and boat.global_position.distance_to(lies) < 1.0 and get_nodes_in_group(&"boat").size() == 2, "saved and loaded it lies where he left it")
+	var axe := load("res://data/items/iron_axe.tres") as ItemData if ResourceLoader.exists("res://data/items/iron_axe.tres") else inv.get_stack(0).item
+	for i in 3:
+		boats._on_tool(axe, boat.global_position)
+	_check(inv.count_of(load(Boats.ITEM)) == 1 and get_nodes_in_group(&"boat").size() == 1, "the axe takes it apart into the bag")
+	inv.take(load(Boats.ITEM), 1)
+	# life on it
+	player.global_position = Vector2(84, 111) * 16.0
+	player.snap_camera()
+	for i in 240:
+		await process_frame
+	_check(rivers.leaf_count() > 3, "leaves drift down it (%d)" % rivers.leaf_count())
+	_check((get_first_node_in_group(&"minimap") as Minimap).place_name() == "WITHYWATER", "the map names it")
+	_check(rivers._sound.playing, "and it is heard")
+	player.global_position = was_at
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	Wilds.of(self).settle()
+	await physics_frame
+
+
 ## Ponds: water that blocks the way, a muddy shore with reeds, marshwort to pick, lily pads, frogs that
 ## leap in when startled, dragonflies over the water, and the pond's name on the minimap.
 func _pond_checks() -> void:
@@ -3395,7 +3576,7 @@ func _pond_checks() -> void:
 		far_enough = far_enough and p.global_position.distance_to(camp) > 25.0 * 16.0
 		var q := PhysicsPointQueryParameters2D.new()
 		q.position = p.global_position
-		q.collision_mask = 1
+		q.collision_mask = WaterRules.SOLID
 		dry = dry and not player.get_world_2d().direct_space_state.intersect_point(q, 1).is_empty()
 	_check(far_enough, "ponds lie away from the camp")
 	_check(dry, "the water blocks the way (solid on the world layer)")
@@ -3417,9 +3598,10 @@ func _pond_checks() -> void:
 					herbs.append(node as Harvestable)
 				elif String(node.name).begins_with("Reeds") or String(node.name).begins_with("Cattails"):
 					reeds += 1
-			if spawner.is_water(node.global_position) and not String(node.name).begins_with("Reeds") \
-					and not String(node.name).begins_with("Cattails"):
+			if spawner.is_water(node.global_position) and not node.scene_file_path.contains("/reeds_") \
+					and not node.scene_file_path.contains("/cattails_"):
 				props_in_water += 1
+				print("  in the water: ", node.name, node.global_position / 16.0, " bank ", RiverMap.bank(node.global_position / 16.0))
 	for n in main.find_child("PondDecor", true, false).get_children():
 		if (n as Node2D).global_position.distance_to(pond.global_position) < 160.0:
 			lilies += 1
@@ -3460,7 +3642,7 @@ func _pond_checks() -> void:
 	for n in get_nodes_in_group(&"critter"):
 		var c := n as Critter
 		if c.data.kind == &"dragonfly":
-			over_water = over_water and c.global_position.distance_to(pond.global_position) < float(pond.get_meta(&"rx")) + 8.0
+			over_water = over_water and (c.global_position.distance_to(pond.global_position) < float(pond.get_meta(&"rx")) + 8.0 or Rivers.of(self).nearest(c.global_position, 24.0) != Vector2.INF)
 	_check(over_water, "dragonflies hover over the water")
 	for n in get_nodes_in_group(&"critter"):
 		n.free()
@@ -3937,7 +4119,7 @@ func lake_tiles_or(waters: FishingWaters, body: int) -> int:
 func _pond_tiles(waters: FishingWaters, lake: int) -> int:
 	var n := 0
 	for b in waters.body_count():
-		if b != lake:
+		if b != lake and not waters._bodies[b].has("river"):
 			n += waters.body_tiles(b)
 	return n
 

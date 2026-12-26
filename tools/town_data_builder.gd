@@ -153,5 +153,5 @@ func _folk(id: String, order: int) -> void:
 		"perrin":
 			d.spots = PackedVector2Array([Vector2(178, 104), Vector2(177, 102)])
 		"rowan":
-			d.spots = PackedVector2Array([Vector2(92, 110), Vector2(86, 104), Vector2(90, 118), Vector2(94, 100)])
+			d.spots = PackedVector2Array([Vector2(94, 112), Vector2(93, 121), Vector2(90, 118), Vector2(95, 101)])
 	H._save(d, path)

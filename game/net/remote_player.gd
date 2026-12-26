@@ -20,6 +20,7 @@ var _drawing: int = 0
 var _drawn_frame: int = -1
 var _ghost_left: float = 0.0
 var _started: bool = false
+var boat_id: int = 0
 var _fade: float = 1.0
 var _label: Node2D
 
@@ -41,6 +42,7 @@ static func make(parent: Node, who: Dictionary, peer_id: int) -> RemotePlayer:
 	driver.peer = peer_id
 	driver.info = who
 	knight_node.add_child(driver)
+	knight_node.wading = Wading.make(knight_node)
 	knight_node.visible = false # until he is first heard from
 	parent.add_child(knight_node)
 	driver._label = WorldHint.attach(knight_node, driver._draw_label)
@@ -86,11 +88,12 @@ func heard(state: Array) -> void:
 			knight.get_parent().add_child(beasts[b[0]])
 		(beasts[b[0]] as Mount).follow(b[1])
 	if state.size() >= 15:
-		var boat := get_tree().get_first_node_in_group(&"boat") as Boat
+		var boat := Boats.find(get_tree(), int(state[15]) if state.size() > 15 else 0)
 		if boat:
 			boat.taken = true
 			boat.follow(state[12], state[13], state[14])
 			aboard = true
+			boat_id = boat.id
 	elif aboard:
 		aboard = false
 
