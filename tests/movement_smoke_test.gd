@@ -3441,8 +3441,7 @@ func _river_checks() -> void:
 	_check(player.is_swimming() and player.lift < -8.0 and player.rig.held_light() == null, "further out he swims, sunk to the shoulders")
 	_check(player.wading.deep and float(seen.get("deep_speed", 99.0)) < float(seen.get("swum", 0.0)), "the deep he swims too, slower (%.0f, else %.0f)" % [seen.get("deep_speed", 99.0), seen.get("swum", 0.0)])
 	var soaking := player.wading.soaking
-	var legs: Vector2 = seen.get("legs", Vector2.ZERO)
-	_check(legs.x > 0.0 and legs.x <= 0.5 and legs.y <= Soaking.KNEES, "wading wets his legs (%s)" % legs)
+	_check(seen.get("legs", Vector2.ONE) == Vector2.ZERO, "wading leaves him dry")
 	_check(soaking.amount > 0.9 and soaking.line > 30.0 and player.sprite.material == soaking._mat, "swimming soaks him through (%.2f)" % soaking.amount)
 	_check(player.stamina < player.max_stamina - 3.0, "swimming costs strength (%.0f)" % player.stamina)
 	player.set_combat_stance(true, false)
@@ -3471,11 +3470,41 @@ func _river_checks() -> void:
 		await process_frame
 	_check(player.wading.state == Wading.DRY and is_zero_approx(player.lift), "back on the bank he stands as before")
 	var drenched := soaking.amount
-	soaking._process(10.0)
+	soaking._process(5.0)
 	_check(soaking.amount < drenched and soaking.amount > 0.3, "he dries bit by bit (%.2f, %.2f)" % [drenched, soaking.amount])
 	for i in 30:
 		soaking._process(10.0)
 	_check(soaking.amount == 0.0 and player.sprite.material == null, "until he is dry")
+	var winds: Array[float] = []
+	for speed: float in [player.max_speed, player.max_speed * player.sprint_multiplier, 230.0]: # walking, running, a gallop
+		soaking._was = player.global_position + Vector2(speed * 0.5, 0)
+		soaking._feel(0.5)
+		winds.append(soaking.wind)
+	_check(winds[0] == 1.0 and winds[1] > 2.0 and winds[2] > winds[1], "running dries him faster, a fast mount more still (%s)" % [winds])
+	# running through the shallows (into them and back out)
+	soaking.amount = 0.0
+	var ran := 0.0
+	var foam := 0
+	for go: StringName in [&"move_right", &"move_left"]:
+		Input.action_press(&"sprint")
+		Input.action_press(go)
+		for i in 60:
+			await physics_frame
+			if player.wading.state == Wading.WADING:
+				ran = maxf(ran, player.velocity.length())
+				if player.wading._pace > Wading.RUN:
+					foam += 1
+			elif player.wading.state == Wading.SWIMMING:
+				break
+		Input.action_release(go)
+		Input.action_release(&"sprint")
+	_check(ran > player.max_speed * 1.05 and foam > 0, "he can run through shallow water, and it splashes (%.0f px/s)" % ran)
+	player.global_position = Vector2(x - 1.6, y) * 16.0
+	player.reset_physics_interpolation()
+	player.stamina = player.max_stamina
+	soaking.amount = 0.0
+	for i in 20:
+		await physics_frame
 	# the town's bridge, and one of his own
 	Bridge.raise_first(home) # (the starter pieces are off up to here)
 	for i in 3:

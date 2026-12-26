@@ -14,6 +14,8 @@ enum { DRY, WADING, SWIMMING }
 const SINK_WADE := 4.0
 const SINK_SWIM := 11.0
 const COVER := Vector2i(34, 26)
+const RUN := 84.0 ## px/s: from here on he runs through the water (_run)
+const STRIDE := 21.0 ## px between two steps then
 
 static var _shapes: Array[ImageTexture] = []
 
@@ -29,6 +31,9 @@ var _home: Home
 var _sink: float = 0.0
 var _step: float = 0.0
 var _stroke: float = 0.0
+var _pace: float = 0.0 ## px/s he goes, as seen (other players too)
+var _was := Vector2.INF
+var _foot: float = 1.0
 
 
 static func make(for_: Player) -> Wading:
@@ -145,10 +150,17 @@ func _process(delta: float) -> void:
 		if _sink != want:
 			_sink = move_toward(_sink, want, delta * 60.0)
 			player.set_lift(-_sink)
+	var moved := player.global_position - _was if _was != Vector2.INF else Vector2.ZERO
+	_was = player.global_position
+	if delta > 0.0:
+		_pace = lerpf(_pace, minf(moved.length() / delta, 400.0), 1.0 - exp(-12.0 * delta))
 	_draw_water()
 	if state == DRY or player.boat or player.is_knocked_out():
 		return
 	var speed := player.velocity.length() if not player.remote else player.sprite.speed_scale * 40.0
+	if state == WADING and _pace > RUN and speed > 12.0:
+		_run(delta)
+		return
 	_step -= delta * (1.0 if speed > 12.0 else 0.35)
 	if _step <= 0.0:
 		_step = 0.34 if state == WADING else 0.42
@@ -157,6 +169,53 @@ func _process(delta: float) -> void:
 			splash(0.22 if state == WADING else 0.3)
 			if not player.remote:
 				player.play_sound(&"puddle_step" if state == WADING else &"swim_stroke")
+
+
+## Running, or on a horse: every step throws the water up on both sides and leaves foam behind.
+func _run(delta: float) -> void:
+	_step = minf(_step, STRIDE / _pace) - delta
+	if _step > 0.0:
+		return
+	_step = STRIDE / _pace
+	_foot = -_foot
+	var way := player.velocity.normalized() if player.velocity.length() > 12.0 else Player.facing_vector(player.facing)
+	var hard := clampf(_pace / 150.0, 0.6, 1.5) * (1.3 if player.mount else 1.0)
+	var wide := 7.0 if player.mount else 3.0
+	var side := way.orthogonal()
+	var at := player.position + way * 5.0 + Vector2(0, 1)
+	for s: float in [-1.0, 1.0]: # higher on the side of the foot that lands
+		var much := hard * (1.0 if s == _foot else 0.55)
+		spray(player.get_parent(), at + side * s * wide, much * 1.15, side * s * 0.7 + way * 0.4 + Vector2(0, -1.1), 24.0)
+	_foam(player.position + side * _foot * wide + Vector2(0, 1), hard)
+	_ring()
+	if not player.remote:
+		player.play_sound(&"puddle_step")
+
+
+## White water that stays on the surface for a moment where a foot came down.
+func _foam(at: Vector2, hard: float) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at
+	p.z_index = 0
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.amount = ceili(16 * hard)
+	p.lifetime = 0.7
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(5, 2) * hard
+	p.spread = 180.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 3.0
+	p.initial_velocity_max = 11.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.86, 0.93, 0.92, 0.9))
+	ramp.set_color(1, Color(0.60, 0.72, 0.72, 0.0))
+	p.color_ramp = ramp
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.0
+	p.finished.connect(p.queue_free)
+	player.get_parent().add_child(p)
+	p.emitting = true
 
 
 func _ring() -> void:
@@ -170,7 +229,7 @@ func splash(strength: float) -> void:
 	spray(player.get_parent(), player.position + Vector2(0, 1), strength)
 
 
-static func spray(parent: Node, at: Vector2, strength: float) -> void:
+static func spray(parent: Node, at: Vector2, strength: float, way: Vector2 = Vector2.UP, spread: float = 48.0) -> void:
 	var p := CPUParticles2D.new()
 	p.position = at
 	p.one_shot = true
@@ -179,15 +238,15 @@ static func spray(parent: Node, at: Vector2, strength: float) -> void:
 	p.lifetime = 0.35 + 0.25 * strength
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	p.emission_rect_extents = Vector2(3 + 5 * strength, 1)
-	p.direction = Vector2.UP
-	p.spread = 48.0
+	p.direction = way
+	p.spread = spread
 	p.initial_velocity_min = 14.0 + 20.0 * strength
 	p.initial_velocity_max = 26.0 + 52.0 * strength
 	p.gravity = Vector2(0, 190)
 	p.scale_amount_min = 1.0
 	p.scale_amount_max = 1.0 + strength
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color("b9cfcf"))
+	ramp.set_color(0, Color("d3e4e3") if strength > 0.5 else Color("b9cfcf"))
 	ramp.set_color(1, Color(0.42, 0.56, 0.58, 0.0))
 	p.color_ramp = ramp
 	p.finished.connect(p.queue_free)

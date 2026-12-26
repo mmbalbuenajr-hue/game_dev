@@ -9,7 +9,7 @@ const SOLID := 1 | LAYER
 
 @export_group("Wading")
 @export var wade_speed: float = 0.72 ## x his walk in shallow water
-@export var wade_sprint: bool = false ## may he run in it
+@export var wade_sprint: bool = true ## may he run in it (x wade_speed too)
 @export_group("Swimming")
 @export var swim_speed: float = 0.56 ## x his walk
 @export var swim_stamina: float = 5.0 ## a second, while he swims
@@ -21,7 +21,7 @@ const SOLID := 1 | LAYER
 @export var drown_damage: float = 5.0 ## health a second then
 @export var swim_acceleration: float = 170.0
 @export_group("Getting wet")
-@export var drying: float = 0.011 ## a second, of 1 dripping wet: about a minute and a half; faster by a fire (Soaking)
+@export var drying: float = 0.033 ## a second, of 1 dripping wet: half a minute; faster on the move or by a fire (Soaking)
 @export_group("Current")
 @export var current: float = 15.0 ## px/s in the middle of a river; less toward the banks
 @export var ford_current: float = 0.35 ## x that at a ford

@@ -176,13 +176,17 @@ static func is_bare(p: Vector2, bank_: float) -> bool:
 	return bank_ < 0.9 + clampf(_bank.get_noise_2dv(p * 0.45 + Vector2(900, 0)) * 3.2, -0.9, 1.6)
 
 
-## How deep (in tiles from the bank) it may be there at most: little at a ford, INF elsewhere.
-static func depth_cap(river: int, s: float) -> float:
+## How deep (in tiles from the bank) it may be at `p` at most: little at a ford (a sandbank with a ragged edge), INF elsewhere.
+static func depth_cap(river: int, s: float, p: Vector2) -> float:
 	var off := INF
 	for f in fords:
 		if f["river"] == river:
 			off = minf(off, absf(float(f["s"]) - s))
-	return 1.3 + maxf(off - FORD_HALF, 0.0) * 0.45 if off < 30.0 else INF
+	if off >= 34.0:
+		return INF
+	# ragged, but the very middle can always be crossed
+	off += (_bank.get_noise_2dv(p * 0.9 + Vector2(0, 700)) * 6.0 + _bank.get_noise_2dv(p * 0.35 + Vector2(0, 1500)) * 9.0) * smoothstep(1.0, 9.0, off)
+	return 1.15 + _bank.get_noise_2dv(p * 1.3 + Vector2(400, 0)) * 0.25 + maxf(off - FORD_HALF, 0.0) * 0.28
 
 
 ## Every tile corner in or by the water of all rivers: corner -> what `at` says of it.

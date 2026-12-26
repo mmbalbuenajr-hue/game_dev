@@ -1,11 +1,12 @@
 class_name Soaking
 extends Node
-## How wet somebody is (docs/rivers.md): made with his Wading, for every player on every PC. Wading wets him to the knees and no
-## more than half; swimming soaks him through; rain wets him slowly. It shows: darker clothes up to `line`, drops, and wet
-## footprints. He dries by himself, sooner by a lit fire, in summer and under a roof, not at all in the rain.
+## How wet somebody is (docs/rivers.md): made with his Wading, for every player on every PC. Shallow water leaves
+## him dry, running through it too; swimming soaks him through; rain wets him slowly. It shows: darker clothes up to `line`, drops, and wet
+## footprints. He dries by himself in half a minute, sooner by a lit fire,
+## the faster he goes the sooner (running, galloping, flying: `wind`), in summer and under a roof, not at all in the rain.
 
 const BODY: Array[NodePath] = [^"Sprite", ^"LegsLayer", ^"ChestLayer", ^"HeadLayer"]
-const KNEES := 10.0
+const KNEES := 10.0 ## px: the last of him to dry
 const ALL := 34.0
 
 var player: Player
@@ -15,7 +16,10 @@ var _mat := ShaderMaterial.new()
 var _drip: float = 0.0
 var _look: float = 0.0
 var _dry: float = 1.0
+var _by_fire: bool = false
 var _rained: float = 0.0
+var wind: float = 1.0 ## x drying, from how fast he goes
+var _was := Vector2.INF
 
 
 func _ready() -> void:
@@ -26,8 +30,6 @@ func _ready() -> void:
 ## How wet the water he is in makes him: [most, how high, a second].
 static func from_water(state: int, deep: bool) -> Array:
 	match state:
-		Wading.WADING:
-			return [0.5, KNEES, 0.16]
 		Wading.SWIMMING:
 			return [1.0, ALL, 0.9 if deep else 0.55]
 	return [0.0, 0.0, 0.0]
@@ -36,8 +38,8 @@ static func from_water(state: int, deep: bool) -> Array:
 func _process(delta: float) -> void:
 	_look -= delta
 	if _look <= 0.0:
+		_feel(0.5 - _look)
 		_look = 0.5
-		_feel()
 	var got := from_water(player.wading.state if player.boat == null and not player.remote_boat else Wading.DRY, player.wading.deep)
 	if float(got[2]) > 0.0:
 		var high: float = got[1] if player.mount == null else 0.0
@@ -49,7 +51,7 @@ func _process(delta: float) -> void:
 			amount = minf(amount + delta * _rained / 40.0, _rained * 0.6)
 			line = move_toward(line, ALL, delta * 1.2)
 	elif amount > 0.0:
-		amount = maxf(amount - delta * _dry * Rivers.rules.drying, 0.0)
+		amount = maxf(amount - delta * maxf(_dry * wind, 6.0 if _by_fire else 0.0) * Rivers.rules.drying, 0.0)
 		line = minf(line, ALL * minf(amount * 2.2, 1.0)) if line > KNEES else line # (the head first)
 		if amount <= 0.0:
 			line = 0.0
@@ -62,9 +64,13 @@ func _process(delta: float) -> void:
 
 
 ## The sky, a roof, a fire near him.
-func _feel() -> void:
+func _feel(seconds: float) -> void:
 	var tree := get_tree()
 	var at := player.global_position
+	# running x2.5, a gallop or the griffin up to x5; standing and walking x1 (from where he is: other players only send that)
+	var speed := at.distance_to(_was) / maxf(seconds, 0.05) if _was != Vector2.INF else 0.0
+	_was = at
+	wind = clampf(1.0 + (speed / player.max_speed - 1.1) * 3.0, 1.0, 5.0) if speed < 1000.0 else 1.0
 	var weather := tree.get_first_node_in_group(&"weather") as Weather
 	var roof := Home.sheltered(tree, at)
 	_rained = weather.rain if weather and not roof and not player.is_flying() else 0.0
@@ -72,9 +78,10 @@ func _feel() -> void:
 	var seasons := Seasons.of(tree)
 	if seasons:
 		_dry *= {&"summer": 1.6, &"winter": 0.6, &"long_dusk": 0.7}.get(seasons.season, 1.0)
+	_by_fire = false
 	for fire: Node in tree.get_nodes_in_group(&"rest_point"):
 		if (fire as Node2D).global_position.distance_to(at) < 70.0 and (not fire.has_method(&"is_lit") or bool(fire.call(&"is_lit"))):
-			_dry = maxf(_dry, 6.0)
+			_by_fire = true
 
 
 func _show() -> void:

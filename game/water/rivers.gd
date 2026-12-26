@@ -26,7 +26,6 @@ var _view := Rect2()
 var _sound: AudioStreamPlayer2D
 var _look: float = 0.0
 var _rain: float = -1.0
-var _caps: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -220,10 +219,7 @@ func cap(cell: Vector2i) -> float:
 	var is_: Variant = tiles.get(cell)
 	if is_ == null:
 		return INF
-	var key := Vector2i(is_["river"], roundi(is_["s"]))
-	if not _caps.has(key):
-		_caps[key] = RiverMap.depth_cap(key.x, key.y)
-	return _caps[key]
+	return RiverMap.depth_cap(is_["river"], is_["s"], Vector2(cell))
 
 
 # ---------------------------------------------------------------- asking
