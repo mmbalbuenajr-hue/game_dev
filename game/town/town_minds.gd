@@ -705,18 +705,80 @@ func _of_friendship(m: Townsman) -> String:
 	return _reveal(p, word) if word != "" and randf() < 0.45 else ""
 
 
+func you(what: String) -> String:
+	return words["you"][what]
+
+
+func talk_line(m: Townsman, kind: String, facts: Dictionary = {}) -> String:
+	return fill(town.talk._fresh(words["talk"][kind]), facts)
+
+
+## His first words on the talk screen.
+func greeting(m: Townsman) -> String:
+	var p := m.person
+	var stand := town.relations.level(p.data.id)
+	if stand <= 1:
+		return talk_line(m, "greet_hostile" if stand == 0 else "greet_cold")
+	if not p.wish.is_empty() and _hunter().inventory.count_of(Settlement.item(p.wish["item"])) >= int(p.wish["n"]):
+		return talk_line(m, "greet_ready", p.wish)
+	if town.talk.time_of_day() == "night" and randf() < 0.6:
+		return talk_line(m, "greet_night")
+	if _hunter().wading.soaking.amount > 0.6 and randf() < 0.7:
+		return talk_line(m, "greet_wet")
+	return talk_line(m, "greet_friend" if stand >= 4 else "greet")
+
+
+## Has he something to teach or to hand over, now that they are friends?
+func has_surprise(m: Townsman) -> bool:
+	var npc := m.data.id
+	var rel := town.relations
+	return rel.has_benefits(npc, "recipe").any(func(b: Dictionary) -> bool: return not rel.had(npc, b["recipe"])) \
+		or rel.has_benefits(npc, "rare").any(func(b: Dictionary) -> bool: return not rel.had(npc, &"rare") and _hunter().inventory.has_room(Settlement.item(b["item"]), int(b["n"])))
+
+
+## "Tell me about yourself": what he teaches or gives a friend, the next story of his life, else something he likes or is.
+func about(m: Townsman) -> String:
+	var npc := m.data.id
+	var rel := town.relations
+	if has_surprise(m):
+		return _of_friendship(m)
+	var tale := rel.story(npc)
+	if tale >= 0:
+		rel.story_told(npc)
+		return rel.profile(npc).stories[tale]
+	var word := rel.secret(npc)
+	if word != "":
+		return _reveal(m.person, word)
+	return talk_line(m, "about_done" if rel.level(npc) >= 5 else "about_cold")
+
+
+## "Is there any news?": a place he knows of, for a friend; else what he heard of the others.
+func news(m: Townsman) -> String:
+	var p := m.person
+	var rel := town.relations
+	if not Coop.guest() and not rel.has_benefits(p.data.id, "secret").is_empty() and _day() - int(rel.card(p.data.id)["last"].get("secret", -9)) >= 7:
+		rel.card(p.data.id)["last"]["secret"] = _day()
+		return town.rumours.make()
+	var tales := p.memory.filter(func(t: Dictionary) -> bool:
+		return t.get("who") != p.data.id and t.get("with") != p.data.id and (words["hunter_news"] as Dictionary).has("%s_of" % t["what"]))
+	if tales.is_empty():
+		return talk_line(m, "news_none")
+	var tale: Dictionary = tales[randi() % tales.size()]
+	return _to_him(p, "%s_of" % tale["what"], tale)
+
+
 ## What he says when the hunter speaks to him: what is on his mind.
-func to_hunter(m: Townsman) -> String:
+func to_hunter(m: Townsman, all: bool = true) -> String:
 	var p := m.person
 	var rel := town.relations
 	var stand := rel.level_id(p.data.id)
 	if stand == &"hostile":
 		return bond_line(p, "hostile")
-	var close: String = _of_friendship(m)
+	var close: String = _of_friendship(m) if all else ""
 	if close != "":
 		return close
 	if stand == &"close" and randf() < 0.12:
-		return town.talk._fresh(Array(rel.profile(p.data.id).lines.get("close", ["Ever thy friend."])))
+		return town.talk._fresh(Array(rel.profile(p.data.id).lines.get("close", ["You are my best friend."])))
 	var kinds: Array = [] # [how much, kind, facts]
 	kinds.append([1.6, {&"close": "loved", &"trusted": "loved", &"friendly": "liked", &"acquaintance": "liked", &"disliked": "disliked"}.get(stand, "stranger"), {}])
 	for what: String in ["slew", "boss", "fell"]:
@@ -879,7 +941,7 @@ func alone(m: Townsman) -> String:
 func fill(line: String, facts: Dictionary) -> String:
 	var n := int(facts.get("n", 1))
 	var with := {"a": called(facts.get("a", &"")), "b": called(facts.get("b", &"")), "w": called(facts.get("with", &"")), "s": called(facts.get("who", &"")),
-		"pay": number(int(facts.get("pay", 0))), "ask": number(int(facts.get("pay", 0)) + maxi(int(facts.get("pay", 0)) / 3, 2)), "left": number(int(facts.get("left", 0))), "dream": String(facts.get("dream", "")), "dreamt": _whose(facts, "thy", "thyself", "thou didst"), "dreamh": _whose(facts, "his", "himself", "he did")}
+		"pay": number(int(facts.get("pay", 0))), "ask": number(int(facts.get("pay", 0)) + maxi(int(facts.get("pay", 0)) / 3, 2)), "left": number(int(facts.get("left", 0))), "dream": String(facts.get("dream", "")), "dreamt": _whose(facts, "your", "yourself", "you did"), "dreamh": _whose(facts, "his", "himself", "he did")}
 	if facts.has("item"):
 		var name_: Array = [facts["called"], "%ss" % facts["called"]] if facts.has("called") else thing(facts["item"])
 		if facts.has("called"):
@@ -888,8 +950,7 @@ func fill(line: String, facts: Dictionary) -> String:
 		with["item"] = String(name_[2])
 	for key: String in with.keys():
 		with[key.capitalize()] = String(with[key]).left(1).to_upper() + String(with[key]).substr(1)
-	var out := line.format(with)
-	return out
+	return line.format(with).replace("ne coins", "ne coin")
 
 
 ## His dream as another says it: "an axe with my name" is "thy name" to him, "his name" of him.
@@ -916,9 +977,4 @@ func number(n: int) -> String:
 	var small: Array = words["numbers"]
 	if n >= 0 and n < small.size():
 		return small[n]
-	if n < 0 or n > 999:
-		return str(n)
-	if n >= 100:
-		return "%s hundred%s" % [small[n / 100], " and " + number(n % 100) if n % 100 > 0 else ""]
-	const TENS := ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
-	return TENS[n / 10] + ("-" + String(small[n % 10]) if n % 10 > 0 else "")
+	return str(n) # (longer ones are read faster as figures)

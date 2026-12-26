@@ -7,16 +7,16 @@ script = ExtResource("1_ch88n")
 npc_id = &"osric"
 traits = Array[StringName]([&"hardworking", &"stubborn", &"generous"])
 interests = Array[StringName]([&"hardworking", &"patient", &"cheerful"])
-hobby = "talking to his turnips"
-fear = "a hailstorm in June"
+hobby = "talking to my turnips"
+fear = "a big storm in summer"
 food = &"mushroom_pie"
 loved = Array[StringName]([&"leek_seeds", &"sunwort", &"live_calf"])
 liked = Array[StringName]([&"turnip_seeds", &"barley_seeds", &"clay_jug", &"ale", &"hoe"])
 disliked = Array[StringName]([&"slime_gel", &"fish_soup", &"mud_carp"])
 hated = Array[StringName]([&"toxic_silk", &"gloomcap"])
-stories = PackedStringArray("My father ploughed this ground with a cow. The cow had opinions.", "We came here eleven winters ago, seven carts of us. Three carts arrived.", "There was a wife, once. Maud. She planted the birch by the wall. I water it still.", "If the field fails, they starve, and they thank me every day as if I were the rain. That is a heavy thing, friend.")
+stories = PackedStringArray("My father worked this field with a cow. The cow did not want to.", "We came here eleven years ago. Seven carts left our old home. Three carts arrived.", "I had a wife. Her name was Maud. She planted the tree by the wall. I still give it water.", "If my field dies, the town is hungry. They thank me every day. Sometimes that is heavy, my friend.")
 lines = {
-"close": PackedStringArray("The first cabbage of the year is thine. It always will be.")
+"close": PackedStringArray("The first cabbage of the year is yours. Every year!")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -25,7 +25,7 @@ quests = Array[Dictionary]([{
 "reward": &"carrot_soup",
 "reward_n": 2,
 "thanks": "Look at them go! They like it here.",
-"words": "My soil is tired. Bring me six worms, fat ones, and I'll owe thee a harvest."
+"words": "My soil is tired. Bring me six fat worms, and my field will thank you!"
 }, {
 "at": 60,
 "item": &"sunwort",
@@ -33,8 +33,8 @@ quests = Array[Dictionary]([{
 "points": 4,
 "reward": &"mushroom_pie",
 "reward_n": 2,
-"thanks": "...It smells like that summer. I thank thee.",
-"words": "Maud used to hang sunwort over the door. I'd like to do it again. Three sprigs?"
+"thanks": "...It smells like that summer. Thank you, my friend.",
+"words": "My wife Maud loved sunwort. She put it over our door. I want to do it again. Can you bring me three?"
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

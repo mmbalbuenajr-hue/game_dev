@@ -8,16 +8,16 @@ npc_id = &"bart"
 pace = 1.2
 traits = Array[StringName]([&"cheerful", &"gossip", &"generous"])
 interests = Array[StringName]([&"cheerful", &"gossip", &"hardworking"])
-hobby = "naming his loaves"
+hobby = "giving names to my breads"
 fear = "an empty tavern"
 food = &"roast_fowl"
 loved = Array[StringName]([&"penny_bun", &"wild_garlic", &"ironjaw_sturgeon"])
 liked = Array[StringName]([&"mushrooms", &"bilberries", &"nuts", &"pewter_plate", &"butter"])
 disliked = Array[StringName]([&"stones", &"wolf_fang", &"arrows"])
 hated = Array[StringName]([&"slime_gel", &"toxic_silk"])
-stories = PackedStringArray("I learnt to cook on a ship. We ate the ship, near the end.", "The Tipsy Stag was a barn. The stag was real, and he was not well.", "I had a brother who could not stop drinking. That is why I water it, a little. Tell nobody.", "Every night I set one stool more than we need. Somebody always comes in out of the dark. Once it was thee.")
+stories = PackedStringArray("I learned to cook on a ship. In the end, we ate the ship.", "This tavern was a house for cows. One cow still comes back. She likes the music.", "I had a brother. He could not stop drinking. So I put a little water in the beer. Tell nobody.", "Every night I put out one extra chair. Somebody always comes in from the dark. One night, it was you.")
 lines = {
-"close": PackedStringArray("Thy stool is the one by the hearth. I\'ve chased men off it.")
+"close": PackedStringArray("The chair by the fire is yours. Nobody else may sit there!")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -25,8 +25,8 @@ quests = Array[Dictionary]([{
 "n": 6,
 "reward": &"mushroom_pie",
 "reward_n": 2,
-"thanks": "Ah, look at those caps! Stay, thou shalt have the first slice.",
-"words": "Six mushrooms and I'll make a pie they'll weep over. In a good way."
+"thanks": "Oh, look at them! Stay here! You get the first piece.",
+"words": "Bring me six mushrooms, and I will make a pie. People will cry! Happy crying!"
 }, {
 "at": 60,
 "item": &"wild_garlic",
@@ -34,8 +34,8 @@ quests = Array[Dictionary]([{
 "points": 4,
 "reward": &"hearty_stew",
 "reward_n": 3,
-"thanks": "...That's it. That's her kitchen. Excuse me. The onions.",
-"words": "My mother's stew. I've every part of it but the wild garlic. Five bunches, would'st thou?"
+"thanks": "...That is it. That is my mother's kitchen. I am not crying. It is the onions.",
+"words": "I want to make my mother's stew. I have everything but wild garlic. Can you bring me five?"
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

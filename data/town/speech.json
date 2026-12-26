@@ -3,143 +3,143 @@
   [
    [
     0,
-    "{b}! Hast thou {goods} to spare?"
+    "{b}! Do you have {goods} for me?"
    ],
    [
     1,
-    "For {pay} coin I have."
+    "Yes, for {pay} coins."
    ],
    [
     0,
-    "*Done. And here is my hand on it.",
+    "*Good! Here you are.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "I need {goods}, {b}, or I sit idle."
+    "I need {goods}, {b}. I cannot work without it."
    ],
    [
     1,
-    "Then sit not. {Pay} coin."
+    "Then you are lucky. {Pay} coins."
    ],
    [
     0,
-    "*Counted twice. It is all there.",
+    "*Thank you! You saved my day.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "What askest thou for {goods}?"
+    "How much for {goods}?"
    ],
    [
     1,
-    "{Ask} coin."
+    "{Ask} coins."
    ],
    [
     0,
-    "{Ask}! Did they come from Jerusalem?"
+    "{Ask}! Is it made of gold?"
    ],
    [
     1,
-    "*{Pay}, then, and stop shouting.",
+    "*{Pay}, then. Please stop shouting.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "{Goods}, if it please thee."
+    "{Goods}, please."
    ],
    [
     1,
-    "It pleases me. Paying pleases me more."
+    "You said please! {Pay} coins."
    ],
    [
     0,
-    "*{Pay} coin. Be pleased.",
+    "*I say thank you, too.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "I've come about {item}."
+    "I came for {item}."
    ],
    [
     1,
-    "Everyone comes about {item}. Nobody asks how I fare."
+    "Nobody asks how I am."
    ],
    [
     0,
-    "How farest thou?"
+    "How are you, {b}?"
    ],
    [
     1,
-    "*Well. {Pay} coin.",
+    "*Very well! {Pay} coins.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "Is this thy best?"
+    "Is this the best you have?"
    ],
    [
     1,
-    "It is my only."
+    "It is the only one I have."
    ],
    [
     0,
-    "*Then it is the best. {Pay} coin, was it?",
+    "*Then it is the best! {Pay} coins.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "{Goods}, {b}, and quickly. I left the fire lit."
+    "{Goods}, {b}, and fast! My soup is on the fire!"
    ],
    [
     1,
-    "Thou always leav'st the fire lit."
+    "Again?"
    ],
    [
     0,
-    "*Hence the quickly! Here, {pay} coin.",
+    "*Yes, again! Here, {pay} coins!",
     "sweat"
    ]
   ],
   [
    [
     0,
-    "Wouldst take a chicken for {goods}?"
+    "Can I pay you with a chicken?"
    ],
    [
     1,
-    "Thou hast no chicken."
+    "You have no chicken."
    ],
    [
     0,
-    "*I hoped it would not come up. {Pay} coin.",
+    "*I hoped you did not know. {Pay} coins.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "My neighbour says thine are the finest {item} in the shire."
+    "Everyone says you have the best {item}."
    ],
    [
     1,
-    "Which neighbour?"
+    "Who says that?"
    ],
    [
     0,
-    "*Thou, last week. {Pay} coin?",
+    "*You do. Every day. {Pay} coins?",
     "laugh"
    ]
   ]
@@ -148,41 +148,41 @@
   [
    [
     0,
-    "{b}, old friend. {Goods}?"
+    "{b}, my friend! Do you have {goods}?"
    ],
    [
     1,
-    "For thee, {pay} coin. For others, more."
+    "For you, {pay} coins. For others, more."
    ],
    [
     0,
-    "*Say it louder, so the others hear.",
+    "*I am so happy that I am me.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "I need {goods}. What do I owe?"
+    "I need {goods}. How much?"
    ],
    [
     1,
-    "{Pay} coin and thy company tonight."
+    "{Pay} coins, and you drink with me tonight."
    ],
    [
     0,
-    "*The coin is easier. Here.",
+    "*The coins are the hard part. Here!",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "Thy scales are kind today, {b}."
+    "You make a good price today, {b}."
    ],
    [
     1,
-    "*They know thee. {Pay} coin.",
+    "*Because it is you. {Pay} coins.",
     "coin"
    ]
   ]
@@ -191,34 +191,34 @@
   [
    [
     0,
-    "{Goods}. I'm told thou sell'st them."
+    "{Goods}. You sell it, yes?"
    ],
    [
     1,
-    "Thou'rt told right. {Ask} coin."
+    "Yes. {Ask} coins."
    ],
    [
     0,
-    "Robbery! In daylight!"
+    "That is far too much!"
    ],
    [
     1,
-    "*{Pay}. And good day to thee.",
+    "*{Pay}. And do not come back.",
     "anger"
    ]
   ],
   [
    [
     0,
-    "I would not ask, were there any other."
+    "I do not like to ask you."
    ],
    [
     1,
-    "I would not sell, were it not {pay} coin."
+    "I do not like to sell to you. {Pay} coins."
    ],
    [
     0,
-    "*Then we understand each other.",
+    "*Good. We agree.",
     "coin"
    ]
   ]
@@ -227,60 +227,60 @@
   [
    [
     0,
-    "{b}, feed me ere I eat my own hood."
+    "{b}, I am so hungry that I could eat my hat!"
    ],
    [
     1,
-    "{Goods}. {Pay} coin."
+    "Eat this. {Goods}, {pay} coins."
    ],
    [
     0,
-    "*Take it. Take the hood too.",
+    "*Thank you. My hat thanks you too.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "My belly has been talking since dawn."
+    "My belly is talking to me."
    ],
    [
     1,
-    "What says it?"
+    "What does it say?"
    ],
    [
     0,
-    "*{Goods}, it says. Here is {pay} coin.",
+    "*It says {goods}. Here, {pay} coins.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "What is there to eat?"
+    "What can I eat here?"
    ],
    [
     1,
-    "{Goods}, still warm."
+    "{Goods}. Still warm!"
    ],
    [
     0,
-    "*God bless this house. {Pay} coin.",
+    "*You are a good man. {Pay} coins.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "I smelled {item} from across the street."
+    "I smelled {item} from my house!"
    ],
    [
     1,
-    "That was the point of the open window."
+    "That is why my window is open."
    ],
    [
     0,
-    "*A cruel trade. {Pay} coin.",
+    "*You are very clever. {Pay} coins.",
     "coin"
    ]
   ]
@@ -289,83 +289,83 @@
   [
    [
     0,
-    "{b}! I've {goods} with thy name on them."
+    "{b}! I have {goods} for you."
    ],
    [
     1,
-    "What does my name cost?"
+    "How much?"
    ],
    [
     0,
-    "{Pay} coin."
+    "{Pay} coins."
    ],
    [
     1,
-    "*A fair name, then. Set them down.",
+    "*That is fair. Put it there.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "Thou'lt be wanting {item}, I think."
+    "You need {item}, {b}."
    ],
    [
     1,
-    "Now how didst thou know?"
+    "How do you know?"
    ],
    [
     0,
-    "Thou stand'st there doing nothing."
+    "You are standing there and doing nothing."
    ],
    [
     1,
-    "*Ha! {Pay} coin, and mind thy tongue.",
+    "*Ha! You are right. {Pay} coins.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "{Goods}, fresh today."
+    "{Goods}, fresh today!"
    ],
    [
     1,
-    "So thou saidst last time."
+    "You said that last time."
    ],
    [
     0,
-    "And was I lying?"
+    "And was it fresh?"
    ],
    [
     1,
-    "*Only by a day. {Pay} coin.",
+    "*Almost. {Pay} coins.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "I've more {item} than sense."
+    "I have too much {item}!"
    ],
    [
     1,
-    "That is not many, then."
+    "And I have too little."
    ],
    [
     0,
-    "*Buy them for {pay} coin and I'll forget that.",
+    "*Then we are both lucky! {Pay} coins.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "Feel the weight of that!"
+    "Feel how heavy this is!"
    ],
    [
     1,
-    "*I feel it in my purse. {Pay} coin.",
+    "*My purse feels it too. {Pay} coins.",
     "coin"
    ]
   ]
@@ -374,38 +374,38 @@
   [
    [
     0,
-    "{Goods}, Master Jocelin. What wilt thou give?"
+    "{Goods}, Jocelin. What do you pay?"
    ],
    [
     1,
-    "{Pay} coin."
+    "{Pay} coins."
    ],
    [
     0,
-    "Thou'lt sell them for twice that!"
+    "You will sell it for twice as much!"
    ],
    [
     1,
-    "*That is why men call it trade.",
+    "*Of course. That is my job.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "Look at these {item}. Look at them!"
+    "Look at this {item}! Look how good it is!"
    ],
    [
     1,
-    "I look. I see {pay} coin."
+    "I am looking. I see {pay} coins."
    ],
    [
     0,
-    "Look longer."
+    "Look again!"
    ],
    [
     1,
-    "*Still {pay}. My eyes are honest.",
+    "*Still {pay} coins.",
     "coin"
    ]
   ],
@@ -416,37 +416,37 @@
    ],
    [
     1,
-    "Beyond the forest, to a man with a big hat."
+    "Far away, to a man with a very big hat."
    ],
    [
     0,
-    "*Tell him {a} sends them. {Pay} coin it is.",
+    "*Tell him that {a} says hello!",
     "coin"
    ]
   ],
   [
    [
     0,
-    "Is the caravan paying well?"
+    "Do you pay well today?"
    ],
    [
     1,
-    "*It pays {pay} coin for {goods}. Today.",
+    "*{Pay} coins for {goods}. Today I am nice.",
     "coin"
    ]
   ],
   [
    [
     1,
-    "Ah, {a}! What dost thou bring me?"
+    "Ah, {a}! What do you have for me?"
    ],
    [
     0,
-    "{Goods}, and a sad tale."
+    "{Goods}, and a sad story."
    ],
    [
     1,
-    "*{Pay} coin for the goods. Keep the tale.",
+    "*{Pay} coins. You can keep the story.",
     "laugh"
    ]
   ]
@@ -455,70 +455,70 @@
   [
    [
     0,
-    "This edge would not cut butter, {b}."
+    "This blade does not cut anything, {b}."
    ],
    [
     1,
-    "What hast thou done with it?"
+    "What did you do with it?"
    ],
    [
     0,
-    "Butter.",
-    "laugh"
+    "I hit a stone. Many times.",
+    "sweat"
    ],
    [
     1,
-    "*{Pay} coin, and give me a moment.",
+    "*{Pay} coins, and stop hitting stones.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "Canst thou mend this, {b}?"
+    "Can you fix this, {b}?"
    ],
    [
     1,
-    "I can mend anything but its owner."
+    "I can fix it. I cannot fix you."
    ],
    [
     0,
-    "*Only the tool, then. {Pay} coin.",
+    "*Only the tool, please. {Pay} coins.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "It makes a noise when I use it."
+    "My tool makes a strange sound."
    ],
    [
     1,
-    "What noise?"
+    "What sound?"
    ],
    [
     0,
-    "Mostly mine.",
-    "laugh"
+    "\"Crack.\"",
+    "sweat"
    ],
    [
     1,
-    "*Give it here. {Pay} coin.",
+    "*Give it to me. {Pay} coins.",
     "coin"
    ]
   ],
   [
    [
     0,
-    "The handle's loose, {b}."
+    "The handle fell off, {b}."
    ],
    [
     1,
-    "So was the last one. Dost thou shake them?"
+    "Again? What do you do with them?"
    ],
    [
     0,
-    "*I talk with my hands. Here, {pay} coin.",
+    "*I work! You should try it. Here, {pay} coins.",
     "coin"
    ]
   ]
@@ -527,63 +527,63 @@
   [
    [
     0,
-    "Thou look'st thin, {b}. Eat this."
+    "You look hungry, {b}. Eat this."
    ],
    [
     1,
-    "I cannot pay thee."
+    "I cannot pay you."
    ],
    [
     0,
-    "*I know. Eat it anyway."
+    "*I know. Eat it."
    ],
    [
     1,
-    "...God keep thee, {a}."
+    "...Thank you, {a}. You are a good friend."
    ]
   ],
   [
    [
     0,
-    "{Goods}. Take it. I had too much."
+    "{Goods}, for you. I had too much."
    ],
    [
     1,
-    "Thou never hadst too much in thy life."
+    "You never have too much!"
    ],
    [
     0,
-    "*Hush and chew.",
+    "*Be quiet and eat.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "When didst thou last eat, {b}?"
+    "When did you last eat, {b}?"
    ],
    [
     1,
-    "What day is it?"
+    "What day is it today?"
    ],
    [
     0,
-    "*Here. Sit. Eat."
+    "*Here. Sit down and eat."
    ],
    [
     1,
-    "I'll not forget it."
+    "I will never forget this."
    ]
   ],
   [
    [
     0,
-    "*This fell off my table, {b}. Into thy hands.",
+    "*Oh no, I made too much food. Please help me, {b}.",
     "laugh"
    ],
    [
     1,
-    "Thou'rt a poor liar and a good friend."
+    "You are a bad liar and a good friend."
    ]
   ]
  ],
@@ -591,49 +591,53 @@
   [
    [
     0,
-    "I was passing by, {b}."
+    "I was just walking by, {b}."
    ],
    [
     1,
-    "Thy work lies the other way."
+    "But you work on the other side of town!"
    ],
    [
     0,
-    "Then I was passing by slowly.",
+    "I walk a lot.",
     "laugh"
    ],
    [
     1,
-    "Stay a while. The work won't run off."
+    "Then sit down for a moment."
    ]
   ],
   [
    [
     0,
-    "I had a mind to see a friendly face."
+    "I wanted to see a friendly face."
    ],
    [
     1,
-    "And found mine instead?"
+    "And you came to me?"
    ],
    [
     0,
-    "It will have to do.",
+    "All the others were busy.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "Nothing is amiss, {b}. I only came to stand here."
+    "I need nothing, {b}. I only came to say hello."
    ],
    [
     1,
-    "Then stand on that side. Thou'rt in my light."
+    "Then say it."
    ],
    [
     0,
-    "'Tis good to see thee too."
+    "Hello."
+   ],
+   [
+    1,
+    "Hello, my friend. That was nice."
    ]
   ],
   [
@@ -643,61 +647,61 @@
    ],
    [
     1,
-    "A snail is all house and no door."
+    "A snail is never far from home."
    ],
    [
     0,
-    "...I'll think on that all day.",
+    "...I will think about that all day.",
     "dots"
    ]
   ],
   [
    [
     0,
-    "Dost remember the winter of the great snow?"
+    "Do you remember the winter with all the snow?"
    ],
    [
     1,
-    "We burnt the bench."
+    "We burned a chair to stay warm."
    ],
    [
     0,
-    "And thou wast sitting on it!",
+    "You were still sitting on it!",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "If thou couldst go anywhere, {b}?"
+    "If you could go anywhere, {b}, where would you go?"
    ],
    [
     1,
-    "The sea. They say it has no other side."
+    "To the sea. I have never seen it."
    ],
    [
     0,
-    "And if I came along?"
+    "Can I come too?"
    ],
    [
     1,
-    "Then it would need one.",
+    "Only if you carry the food.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "How many years have we known each other?"
+    "How long have we been friends?"
    ],
    [
     1,
-    "All of them, it feels like.",
-    "laugh"
+    "I do not know. My hair was brown."
    ],
    [
     0,
-    "That is what I told the priest."
+    "You had hair?!",
+    "laugh"
    ]
   ]
  ],
@@ -705,7 +709,7 @@
   [
    [
     0,
-    "The tavern tonight, {b}?"
+    "Are you coming to the tavern tonight, {b}?"
    ],
    [
     1,
@@ -713,48 +717,48 @@
    ],
    [
     0,
-    "Aye."
+    "Yes."
    ],
    [
     1,
-    "*Then I'll come for the ale.",
+    "*Then I will only drink.",
     "mug"
    ]
   ],
   [
    [
     0,
-    "I've two coins that want to be ale."
+    "I have two coins, {b}. They want to be beer."
    ],
    [
     1,
-    "*Then we must help them, {a}. Tonight.",
+    "*Then we must help them! Tonight!",
     "mug"
    ]
   ],
   [
    [
     0,
-    "Thou hast worked enough for two, {b}. Tonight we sit."
+    "You worked so hard today, {b}. Come and drink with me!"
    ],
    [
     1,
-    "*I'll bring the thirst.",
+    "*Yes! My legs say yes too!",
     "mug"
    ]
   ],
   [
    [
     0,
-    "Save me a stool tonight, {b}?"
+    "Keep a chair for me tonight, {b}."
    ],
    [
     1,
-    "*The one by the hearth. If thou sing'st not."
+    "*I will. But please do not sing."
    ],
    [
     0,
-    "I promise nothing.",
+    "I will sing a little.",
     "note"
    ]
   ]
@@ -763,26 +767,30 @@
   [
    [
     0,
-    "The tavern tonight, {b}?"
+    "Are you coming to the tavern tonight, {b}?"
    ],
    [
     1,
-    "Nay, my bed has asked for me first."
+    "No. My bed is waiting for me."
    ],
    [
     0,
-    "Beds are very jealous.",
+    "Your bed can wait!"
+   ],
+   [
+    1,
+    "It gets angry.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "Come drink with us tonight, {b}."
+    "Come and drink with us, {b}!"
    ],
    [
     1,
-    "My purse says no. It says it with an echo."
+    "I cannot. My purse is empty."
    ],
    [
     0,
@@ -793,30 +801,34 @@
   [
    [
     0,
-    "Wilt thou come out tonight, {b}?"
+    "Will you come out tonight, {b}?"
    ],
    [
     1,
-    "And see people? On purpose?"
+    "And see people?"
    ],
    [
     0,
-    "Forget I asked.",
+    "Yes!"
+   ],
+   [
+    1,
+    "No, thank you.",
     "laugh"
    ]
   ],
   [
    [
     0,
-    "One cup, {b}. One!"
+    "One cup, {b}! Only one!"
    ],
    [
     1,
-    "Thy ones have a way of having brothers. Not tonight."
+    "Last time, \"one\" was seven."
    ],
    [
     0,
-    "Alas, he knows me.",
+    "...That is true.",
     "mug"
    ]
   ]
@@ -825,11 +837,11 @@
   [
    [
     0,
-    "Thou walk'st as if the street were thine, {b}."
+    "You walk like this is your street, {b}!"
    ],
    [
     1,
-    "I walk as if thou wert not in it."
+    "And you talk like this is your town!"
    ],
    [
     0,
@@ -840,15 +852,15 @@
   [
    [
     0,
-    "Someone has been speaking ill of me."
+    "Someone said bad things about me."
    ],
    [
     1,
-    "And thou think'st it was I?"
+    "Do you think it was me?"
    ],
    [
     0,
-    "Was it?"
+    "Was it you?"
    ],
    [
     1,
@@ -859,39 +871,39 @@
   [
    [
     0,
-    "Where is what I lent thee, {b}?"
+    "Where is the thing I gave you, {b}?"
    ],
    [
     1,
-    "Which?"
+    "Which one?"
    ],
    [
     0,
-    "There's more than one?!",
+    "There is more than one?!",
     "anger"
    ],
    [
     1,
-    "Nay. Forget I spoke.",
+    "...No. Forget it.",
     "sweat"
    ]
   ],
   [
    [
     0,
-    "That is my place, {b}."
+    "That is my place, {b}!"
    ],
    [
     1,
-    "Is thy name on it?"
+    "I do not see your name on it."
    ],
    [
     0,
-    "Canst thou read?"
+    "You cannot read!"
    ],
    [
     1,
-    "...Thou knowest I cannot.",
+    "...That is not the point!",
     "anger"
    ]
   ]
@@ -900,38 +912,38 @@
   [
    [
     0,
-    "We had words, {b}. I've had better ones since."
+    "I said bad things to you, {b}. I am sorry."
    ],
    [
     1,
-    "Say them, then."
+    "How sorry?"
    ],
    [
     0,
-    "I was a fool."
+    "Very sorry."
    ],
    [
     1,
-    "*Those are good words. Here is my hand."
+    "*Good. Then we are friends again."
    ]
   ],
   [
    [
     0,
-    "Art thou still angry with me?"
+    "Are you still angry with me?"
    ],
    [
     1,
-    "I was. Then I grew hungry and forgot."
+    "I was. Then I got hungry and forgot."
    ],
    [
     0,
-    "*Then peace, {b}?",
+    "*So we are friends, {b}?",
     "laugh"
    ],
    [
     1,
-    "Peace. Till next time."
+    "Friends. Until next time."
    ]
   ]
  ],
@@ -940,34 +952,34 @@
    [
     [
      0,
-     "How goes it, {b}?"
+     "How are you, {b}?"
     ],
     [
      1,
-     "I dreamt of bread. I woke chewing my sleeve."
+     "I dreamed about bread. Then I woke up."
     ],
     [
      0,
-     "Then go and eat, man!",
+     "Go and eat something!",
      "sweat"
     ]
    ],
    [
     [
      0,
-     "Thou'rt pale, {b}."
+     "You look pale, {b}."
     ],
     [
      1,
-     "The granary mouse and I share one crust."
+     "I shared my last bread with a mouse."
     ],
     [
      0,
-     "And who gets the bigger half?"
+     "That was kind of you."
     ],
     [
      1,
-     "He is quicker.",
+     "The mouse did not ask.",
      "sweat"
     ]
    ]
@@ -976,30 +988,30 @@
    [
     [
      0,
-     "How is trade, {b}?"
+     "How is work, {b}?"
     ],
     [
      1,
-     "My purse is so light I must hold it down."
+     "My purse is empty. A spider lives in it now."
     ],
     [
      0,
-     "Tomorrow is another market.",
+     "Tomorrow will be better.",
      "dots"
     ]
    ],
    [
     [
      0,
-     "Lend me a coin, {b}?"
+     "Can you lend me a coin, {b}?"
     ],
     [
      1,
-     "I was about to ask thee."
+     "I wanted to ask you the same thing."
     ],
     [
      0,
-     "Then we are both safe.",
+     "Then we are both poor. Good to know!",
      "laugh"
     ]
    ]
@@ -1008,26 +1020,26 @@
    [
     [
      0,
-     "Trade goes well, I hear."
+     "You have a lot of money now, {b}!"
     ],
     [
      1,
-     "Who says so?"
+     "Who told you?"
     ],
     [
      0,
-     "Thy purse. It walks into the room before thee."
+     "I can hear you walk."
     ],
     [
      1,
-     "Shh! The reeve has ears.",
+     "Shh! Not so loud!",
      "coin"
     ]
    ],
    [
     [
      0,
-     "What wilt thou do with all that coin, {b}?"
+     "What will you do with all your money, {b}?"
     ],
     [
      1,
@@ -1039,7 +1051,7 @@
     ],
     [
      1,
-     "Count it again, slower.",
+     "Count it again. Slowly.",
      "coin"
     ]
    ]
@@ -1048,30 +1060,30 @@
    [
     [
      0,
-     "Thou look'st weary, {b}."
+     "You look tired, {b}."
     ],
     [
      1,
-     "I sat down at noon and my legs thanked me by name."
+     "I sat down, and my legs said thank you."
     ],
     [
      0,
-     "To bed early, then."
+     "Go to bed early tonight."
     ]
    ],
    [
     [
      0,
-     "Didst thou sleep at all?"
+     "Did you sleep last night?"
     ],
     [
      1,
-     "I lay down. The bed did the rest. Badly.",
+     "No. I counted my problems. There are many.",
      "zzz"
     ],
     [
      0,
-     "Go home when the bell goes."
+     "Go home early today."
     ]
    ]
   ],
@@ -1079,37 +1091,37 @@
    [
     [
      0,
-     "What ails thee, {b}?"
+     "What is wrong, {b}?"
     ],
     [
      1,
-     "Nothing. Everything. The left boot."
+     "I do not know. I am just sad today."
     ],
     [
      0,
-     "Come, walk with me a little."
+     "Come. Walk with me a little."
     ],
     [
      1,
-     "...Aye. That helps."
+     "...Yes. That helps. Thank you."
     ]
    ],
    [
     [
      0,
-     "Thou hast not laughed in three days, {b}."
+     "You have not laughed for three days, {b}."
     ],
     [
      1,
-     "Tell me something droll, then."
+     "Then say something funny."
     ],
     [
      0,
-     "The reeve is wooing a turnip."
+     "Bart can cook."
     ],
     [
      1,
-     "...Is she kind to him?",
+     "...Ha! Thank you.",
      "laugh"
     ]
    ]
@@ -1118,30 +1130,30 @@
    [
     [
      0,
-     "Not at work, {b}?"
+     "You are not working, {b}?"
     ],
     [
      1,
-     "With what? I've naught to work with."
+     "I have nothing to work with."
     ],
     [
      0,
-     "Ask Jocelin. He has everything, twice over."
+     "Ask Jocelin. He sells everything."
     ]
    ],
    [
     [
      0,
-     "Thy tools are quiet today."
+     "It is very quiet at your place today."
     ],
     [
      1,
-     "They wait for goods, as do I.",
+     "I am waiting for my goods.",
      "dots"
     ],
     [
      0,
-     "I'll keep my ears open for thee."
+     "I will tell you if I see any."
     ]
    ]
   ],
@@ -1149,44 +1161,44 @@
    [
     [
      0,
-     "Still saving for {dreamt}, {b}?"
+     "Are you still saving for {dreamt}, {b}?"
     ],
     [
      1,
-     "I'm {left} coin short."
+     "Yes. I need {left} more coins."
     ],
     [
      0,
-     "So near! Drink less."
+     "Then drink less beer!"
     ],
     [
      1,
-     "I said near, not desperate.",
+     "Do not say such terrible things.",
      "laugh"
     ]
    ],
    [
     [
      0,
-     "What would'st thou buy, had'st thou the coin?"
+     "What will you buy one day, {b}?"
     ],
     [
      1,
-     "{Dream}. I've thought of little else."
+     "{Dream}. I think about it every night."
     ],
     [
      0,
-     "Then I shall think of it too. Two is stronger."
+     "You will get it. I am sure."
     ]
    ],
    [
     [
      0,
-     "Whither goes all thy coin, {b}?"
+     "Where does all your money go, {b}?"
     ],
     [
      1,
-     "Into a jar. It will be {dream} one day."
+     "Into a pot. One day it will be {dream}."
     ],
     [
      0,
@@ -1194,7 +1206,7 @@
     ],
     [
      1,
-     "Today it is a jar.",
+     "Today it is a pot.",
      "coin"
     ]
    ]
@@ -1203,40 +1215,40 @@
    [
     [
      0,
-     "How fares it with thee, {b}?"
+     "How are you, {b}?"
     ],
     [
      1,
-     "I ate, I slept, nothing bit me."
+     "I ate, I slept, and nothing bit me."
     ],
     [
      0,
-     "A king could ask no more."
+     "That is a very good day!"
     ]
    ],
    [
     [
      0,
-     "Thou'rt cheerful, {b}."
+     "You look happy, {b}."
     ],
     [
      1,
-     "The sun rose and nobody asked me for rent.",
+     "The sun is out, and nobody wants my money.",
      "laugh"
     ],
     [
      0,
-     "'Tis early yet."
+     "The day is still young."
     ]
    ],
    [
     [
      0,
-     "Any news with thee, {b}?"
+     "Any news, {b}?"
     ],
     [
      1,
-     "I found my other shoe."
+     "I found my other shoe!"
     ],
     [
      0,
@@ -1251,104 +1263,108 @@
    [
     [
      0,
-     "What art thou smiling at, {b}?"
+     "Why are you smiling, {b}?"
     ],
     [
      1,
-     "Nothing. It just came over me."
+     "I do not know. It just happened."
     ],
     [
      0,
-     "See Aldous about that.",
+     "Be careful. It can spread.",
      "laugh"
     ]
    ],
    [
     [
      0,
-     "Good day to be alive, {b}."
+     "It is good to be alive, {b}!"
     ],
     [
      1,
-     "Compared to which?"
+     "Yes. The dead do not get any cheese.",
+     "laugh"
     ],
     [
      0,
-     "To the others.",
+     "You are so wise, {b}."
+    ]
+   ],
+   [
+    [
+     0,
+     "You have flour on your nose, {b}."
+    ],
+    [
+     1,
+     "That is not flour. I am just old."
+    ],
+    [
+     0,
+     "It looks good on you."
+    ]
+   ],
+   [
+    [
+     0,
+     "What are you eating tonight?"
+    ],
+    [
+     1,
+     "An onion."
+    ],
+    [
+     0,
+     "And with the onion?"
+    ],
+    [
+     1,
+     "Another onion.",
      "laugh"
     ]
    ],
    [
     [
      0,
-     "Thou hast flour on thy nose, {b}."
+     "You are early today, {b}!"
     ],
     [
      1,
-     "That is no flour. That is age."
-    ],
-    [
-     0,
-     "It suits thee."
-    ]
-   ],
-   [
-    [
-     0,
-     "What is for supper with thee?"
-    ],
-    [
-     1,
-     "Hope. And an onion.",
+     "No. I am late from yesterday.",
      "laugh"
     ],
     [
      0,
-     "Bring the onion, I've cheese."
+     "Now I understand your hair."
     ]
    ],
    [
     [
      0,
-     "Thou'rt early today, {b}."
+     "Is everything good, {b}?"
     ],
     [
      1,
-     "I'm late from yesterday.",
+     "Yes. And that makes me nervous.",
      "laugh"
     ],
     [
      0,
-     "That explains the hair."
+     "Do not worry. It will not last."
     ]
    ],
    [
     [
      0,
-     "All well, {b}?"
+     "What are you singing, {b}?"
     ],
     [
      1,
-     "So well that I grow suspicious.",
-     "laugh"
+     "I was not singing. I was talking."
     ],
     [
      0,
-     "I felt that way in spring. Then came the goat."
-    ]
-   ],
-   [
-    [
-     0,
-     "Thou'rt whistling, {b}."
-    ],
-    [
-     1,
-     "Was I? In which key?"
-    ],
-    [
-     0,
-     "Several.",
+     "...Do it again. It was nice.",
      "note"
     ]
    ]
@@ -1359,30 +1375,30 @@
    [
     [
      0,
-     "I sold {goods} to {w} today."
+     "I sold {goods} to {w} today!"
     ],
     [
      1,
-     "Did he pay?"
+     "Did he pay you?"
     ],
     [
      0,
-     "At once! I nearly fell over.",
+     "Yes! At once! I almost fell over.",
      "laugh"
     ]
    ],
    [
     [
      0,
-     "{W} bought {goods} of me. For {pay} coin!"
+     "{W} bought {goods} from me. {Pay} coins!"
     ],
     [
      1,
-     "Then the next round is thine."
+     "Good! Then you pay for the beer tonight."
     ],
     [
      0,
-     "...I should have said three.",
+     "...I should not talk so much.",
      "sweat"
     ]
    ]
@@ -1391,38 +1407,38 @@
    [
     [
      0,
-     "{S} sold {goods} to {w}. {Pay} coin."
+     "{S} sold {goods} to {w}. {Pay} coins!"
     ],
     [
      1,
-     "For those?"
+     "So much?"
     ],
     [
      0,
-     "I said naught. I only raised a brow."
+     "I said nothing. I only looked at him."
     ],
     [
      1,
-     "Which one?"
+     "For how long?"
     ],
     [
      0,
-     "Both.",
+     "Very long.",
      "laugh"
     ]
    ],
    [
     [
      0,
-     "Hast heard? {W} is buying {item} off {s}."
+     "Did you hear? {W} bought {item} from {s}."
     ],
     [
      1,
-     "What does he want with them?"
+     "Why?"
     ],
     [
      0,
-     "He would not say. He said it at length.",
+     "He told me why. I fell asleep.",
      "laugh"
     ]
    ]
@@ -1431,19 +1447,19 @@
    [
     [
      0,
-     "{W} gave me {goods}, {b}. For naught."
+     "{W} gave me {goods}, {b}. For free!"
     ],
     [
      1,
-     "{W}? Our {w}?"
+     "{W}? Are you sure it was {w}?"
     ],
     [
      0,
-     "I looked twice too."
+     "I looked twice."
     ],
     [
      1,
-     "There's good in folk yet."
+     "Then there are good people here."
     ]
    ]
   ],
@@ -1451,19 +1467,19 @@
    [
     [
      0,
-     "{W} fed {s} when he had naught."
+     "{W} gave food to {s} when he was hungry."
     ],
     [
      1,
-     "He never spoke of it."
+     "He never told me that."
     ],
     [
      0,
-     "He begged me not to. So keep it close."
+     "He asked me to tell nobody. So tell nobody!"
     ],
     [
      1,
-     "I'll tell only those who ask.",
+     "I will only tell my friends.",
      "laugh"
     ]
    ]
@@ -1472,7 +1488,7 @@
    [
     [
      0,
-     "Speak not to me of {w}."
+     "Do not talk to me about {w}!"
     ],
     [
      1,
@@ -1480,7 +1496,7 @@
     ],
     [
      0,
-     "Good. Now ask me what he did."
+     "Good. Now ask me what he did!"
     ],
     [
      1,
@@ -1488,7 +1504,7 @@
     ],
     [
      0,
-     "He knows!",
+     "I do not want to talk about it!",
      "anger"
     ]
    ]
@@ -1497,15 +1513,15 @@
    [
     [
      0,
-     "{S} and {w} had words by the road."
+     "{S} and {w} had a fight today."
     ],
     [
      1,
-     "Which words?"
+     "A big one?"
     ],
     [
      0,
-     "Short ones.",
+     "Very loud. I heard it twice.",
      "laugh"
     ]
    ]
@@ -1514,20 +1530,20 @@
    [
     [
      0,
-     "I've done it, {b}. {Dream}! Mine!"
+     "I did it, {b}! {Dream}! It is mine!"
     ],
     [
      1,
-     "After all this time?"
+     "After all this time! I am so happy for you!"
     ],
     [
      0,
-     "I slept beside it.",
+     "I slept next to it last night.",
      "laugh"
     ],
     [
      1,
-     "I would have too."
+     "I would do the same."
     ]
    ]
   ],
@@ -1535,15 +1551,19 @@
    [
     [
      0,
-     "{S} has bought {dreamh} at last."
+     "{S} bought {dreamh} at last!"
     ],
     [
      1,
-     "Good for him. He ate cabbage for it."
+     "Good for him! He saved for so long."
     ],
     [
      0,
-     "We all ate cabbage. He got something.",
+     "Now he has it, and he has no money."
+    ],
+    [
+     1,
+     "But he is smiling.",
      "laugh"
     ]
    ]
@@ -1552,15 +1572,15 @@
    [
     [
      0,
-     "{S} went to bed without supper."
+     "{S} went to bed hungry last night."
     ],
     [
      1,
-     "Has nobody a crust for him?"
+     "Did nobody give him any bread?"
     ],
     [
      0,
-     "I was asking thee.",
+     "...I hoped that you did.",
      "sweat"
     ]
    ]
@@ -1569,7 +1589,7 @@
    [
     [
      0,
-     "Our hunter slew {goods} out yonder."
+     "Our hunter killed {goods} in the forest!"
     ],
     [
      1,
@@ -1577,18 +1597,18 @@
     ],
     [
      0,
-     "He and his sword."
+     "Only he and his sword."
     ],
     [
      1,
-     "Then I'll sleep with but one eye open.",
+     "Tonight I will sleep well!",
      "laugh"
     ]
    ],
    [
     [
      0,
-     "{Goods}! Dead by the hunter's hand."
+     "The hunter killed {goods}!"
     ],
     [
      1,
@@ -1596,22 +1616,22 @@
     ],
     [
      0,
-     "It will be, by supper.",
+     "By tonight it will be a hundred.",
      "laugh"
     ]
    ],
    [
     [
      0,
-     "The hunter came home bloody. {Goods}, they say."
+     "The hunter came home red all over! He met {goods}!"
     ],
     [
      1,
-     "His blood?"
+     "Was it his blood?"
     ],
     [
      0,
-     "Some of it was very green.",
+     "Some of it was green. So, no.",
      "sweat"
     ]
    ]
@@ -1620,19 +1640,19 @@
    [
     [
      0,
-     "He felled it, {b}. {Goods}. The hunter did."
+     "The hunter did it, {b}! He killed {goods}!"
     ],
     [
      1,
-     "Thou'rt drunk."
+     "You are drunk."
     ],
     [
      0,
-     "Go and look! It takes up half the glade."
+     "Go and look! It is bigger than your house!"
     ],
     [
      1,
-     "...I'll buy that man a barrel.",
+     "...I will buy that man a drink. Ten drinks!",
      "mug"
     ]
    ]
@@ -1641,34 +1661,34 @@
    [
     [
      0,
-     "They found the hunter on his back in the wood."
+     "They found the hunter in the forest. On his back!"
     ],
     [
      1,
-     "Dead?!"
+     "Is he dead?!"
     ],
     [
      0,
-     "Snoring. He woke by our fire and asked for his boots."
+     "No. He was snoring."
     ],
     [
      1,
-     "God looks after fools and hunters.",
+     "That man is very lucky.",
      "laugh"
     ]
    ],
    [
     [
      0,
-     "The hunter took a beating."
+     "The hunter was beaten badly."
     ],
     [
      1,
-     "From what?"
+     "By what?"
     ],
     [
      0,
-     "He says ten wolves. Rowan says one, twice.",
+     "He says ten wolves. Rowan says one.",
      "laugh"
     ]
    ]
@@ -1677,19 +1697,19 @@
    [
     [
      0,
-     "The hunter brought me {goods}, as I'd asked."
+     "The hunter brought me {goods}, as I asked!"
     ],
     [
      1,
-     "And what did he want for it?"
+     "What did he want for it?"
     ],
     [
      0,
-     "A fair price and a kind word."
+     "A fair price and a smile."
     ],
     [
      1,
-     "Strange man. I like him."
+     "He is a strange man. I like him."
     ]
    ]
   ],
@@ -1697,7 +1717,7 @@
    [
     [
      0,
-     "The hunter fetched {goods} for {s}."
+     "The hunter brought {goods} to {s}."
     ],
     [
      1,
@@ -1705,7 +1725,7 @@
     ],
     [
      0,
-     "Aye. I'm thinking of asking for a cow.",
+     "Yes! Now I want to ask for a cow.",
      "laugh"
     ]
    ]
@@ -1714,19 +1734,19 @@
    [
     [
      0,
-     "The hunter swung his sword at me!"
+     "The hunter hit me with his sword!"
     ],
     [
      1,
-     "What hadst thou done?"
+     "What did you do to him?"
     ],
     [
      0,
-     "Stood there!"
+     "Nothing! I was just standing there!"
     ],
     [
      1,
-     "I've often wished to do it myself.",
+     "You do stand there a lot.",
      "laugh"
     ]
    ]
@@ -1735,388 +1755,479 @@
    [
     [
      0,
-     "The hunter near cut {s} in two."
+     "The hunter hit {s} with his sword!"
     ],
     [
      1,
-     "Which half was he after?"
+     "Why?!"
     ],
     [
      0,
-     "This is no jest!",
-     "anger"
+     "Nobody knows!"
     ],
     [
      1,
-     "The upper, then. That is the loud one.",
-     "laugh"
+     "Then I will stand behind you today.",
+     "sweat"
     ]
    ]
   ]
  },
  "hunter": {
   "stranger": [
-   "Good day, sir. Mind the cabbages.",
-   "Thou'rt the hunter? I thought thee taller.",
-   "We've not spoken much, sir. I'm {a}.",
-   "Whence comest thou, hunter? ...Nay, keep it for the tavern."
+   "Hello! Please do not step on the cabbages.",
+   "Are you the hunter? I thought you were taller.",
+   "We do not know each other yet. I am {a}.",
+   "Where do you come from, hunter? Tell me over a beer!"
   ],
   "liked": [
-   "There he is! Sit, sit. Or stand, as heroes do.",
-   "Hunter! I was telling them of thee. Only the good parts.",
-   "Ever a pleasure. Thou smell'st of wolf, but ever a pleasure.",
-   "Were I thirty years younger I'd come with thee. Halfway.",
-   "If thou need'st aught, my door is open. It sticks, so push."
+   "There he is! Sit down! Or stand, like a hero.",
+   "Hunter! I was just talking about you. Only good things!",
+   "It is always nice to see you. You smell like a wolf, but it is nice.",
+   "I would come with you into the forest! But my knee hurts. Both knees.",
+   "Do you need something? My door is open. Push hard, it is an old door."
   ],
   "loved": [
-   "My friend! The town sleeps better for thee.",
-   "For thee, a friend's price. Tell not Jocelin.",
-   "I named a hen after thee. She is very brave.",
-   "Thou hast done more for this place than the earl. And he has a horse with a hat."
+   "My friend! We all sleep better because of you.",
+   "For you, a special price. Do not tell Jocelin!",
+   "I gave a hen your name. She is very brave.",
+   "You do more for us than the king. And the king has a very big hat."
   ],
   "disliked": [
-   "Hmph. Thou again.",
-   "Put that sword away and then we'll talk.",
-   "I've work to do. Thou could'st try it.",
-   "I forget faces. I'm trying hard to forget thine."
+   "Hmph. You again.",
+   "Put your sword away. Then we can talk.",
+   "I must work. You could try that too.",
+   "I forget many faces. I hope I forget yours."
   ],
   "slew": [
-   "I heard about the {item}. {Goods}! The whole town talks of it.",
-   "{Goods}, was it? I'd have run. I'd be running yet.",
-   "They say thou slew'st {goods}. Was it a very large sword or very small beasts?"
+   "I heard about it! You killed {goods}! Everybody is talking about it.",
+   "{Goods}? I would run away. I would still be running now!",
+   "You killed {goods}? Was your sword very big, or were they very small?"
   ],
   "boss": [
-   "{Goods}... and there thou stand'st. Let me touch thy sleeve.",
-   "My grandchildren will not believe me. I have none yet, but they won't."
+   "You killed {goods}, and you are still standing! Can I touch your arm?",
+   "I will tell this to my children! First I need some children."
   ],
   "fell": [
-   "Thou look'st better than when they carried thee in.",
-   "Next time, duck. That is all I know of fighting.",
-   "How is the head? Thou lay'st two hours calling for thy mother."
+   "You look better today. They had to carry you home!",
+   "Next time, run. That is all I know about fighting.",
+   "How is your head? You were calling for your mother."
   ],
   "kind": [
-   "I've not forgotten the {item}. Thou'rt a good man.",
-   "Thanks to thee I had {item} when none was to be had."
+   "You brought me {item}. I did not forget that. You are a good man.",
+   "I needed {item}, and you helped me. Thank you, my friend."
   ],
   "struck": [
-   "I still have the mark of that sword of thine.",
-   "Stand there, where I can see both thy hands."
+   "You hit me with that sword! It still hurts!",
+   "Stand over there, please. I want to see your hands."
   ],
   "hungry": [
-   "Forgive me, sir. I've not eaten. The words come slowly.",
-   "Hast thou a crust about thee? No matter. Forget I asked."
+   "I am sorry. I have not eaten today. It is hard to think.",
+   "Do you have some bread? No? It is all right. I just asked."
   ],
   "poor": [
-   "My purse and I are both empty today.",
-   "Buy something, sir? Anything? I have a very fine stone."
+   "My purse is empty, and so am I.",
+   "Do you want to buy something? Anything? I have a very nice stone."
   ],
   "tired": [
-   "A long day. My feet have started a quarrel.",
-   "If I close my eyes while thou speak'st, 'tis no offence."
+   "It was a long day. My feet do not talk to me any more.",
+   "If I close my eyes, please go on talking. I am listening."
   ],
   "low": [
-   "Some days the wall feels very high from the inside.",
-   "Ah, never mind me. It will pass. It did last time."
+   "Some days are just grey. Even when the sun is out.",
+   "Do not worry about me. Tomorrow will be better."
   ],
   "idle": [
-   "I'd work, had I aught to work with.",
-   "Idle hands, sir. The priest warned me of them."
+   "I want to work, but I have nothing to work with!",
+   "I am only standing here today. I am very good at it."
   ],
   "dream": [
-   "Between us? I'm saving for {dream}. {Left} coin to go.",
-   "Every coin I spare goes into a jar. One day: {dream}!",
-   "Dost thou save for something, sir? I do. {Dream}."
+   "Can I tell you a secret? I am saving for {dream}. I need {left} more coins!",
+   "I put every coin into a pot. One day I will have {dream}!",
+   "Do you dream about something? I do! {Dream}."
   ],
   "content": [
-   "I have all I ever wished for. What does a man do then?",
-   "I got {dream}, sir. Hast seen it? Come and see it. Everyone must."
+   "I have everything I ever wanted. What do I do now?",
+   "I bought {dream}! Did you see it? Come and see it! Everybody must see it!"
   ],
   "plan": [
-   "Tonight {w} and I drink at the Tipsy Stag. Join us!",
-   "I've promised {w} an evening at the tavern. I even washed."
+   "{W} and I are going to the tavern tonight. Come with us!",
+   "I am meeting {w} at the tavern tonight. I even washed!"
   ],
   "sale": [
-   "I sold {goods} to {w} this day. {Pay} coin! I'm nearly a lord.",
-   "{W} drives a hard bargain. I drove it back."
+   "I sold {goods} to {w} today. {Pay} coins! I am almost rich!",
+   "{W} paid me {pay} coins today. He was not happy. I was."
   ],
   "gift": [
-   "{W} gave me {goods} when I had naught. Think on that.",
-   "There are good folk here. {W}, for one."
+   "{W} gave me {goods} when I had nothing. I will never forget it.",
+   "There are good people here. {W} is one of them."
   ],
   "tiff": [
-   "If {w} asks for me, I'm at sea.",
-   "{W} and I are not speaking. Thou may'st tell him so, loudly."
+   "If {w} is looking for me, I am not here.",
+   "{W} and I are not talking. Please tell him that. Loudly."
   ],
   "friend": [
-   "Hast met {w}? The best man in this town. After me.",
-   "{W} and I go back a long way. To about that tree.",
-   "If I'm ever missing, sir, ask {w}. Then ask the tavern."
+   "Do you know {w}? He is the best man in this town. After me.",
+   "{W} is my good friend. We laugh at the same things. Mostly at Bart.",
+   "If you cannot find me, ask {w}. Or look in the tavern."
   ],
   "rival": [
-   "Trust {w} as far as thou canst throw him. I've tried. Not far.",
-   "{W}? Hmph. I've nothing to say of {w}. Hast thou an hour?"
+   "Do not trust {w}. I trusted him once. Only once.",
+   "{W}? I have nothing to say about {w}. Do you have an hour?"
   ],
   "errand": [
-   "I'm off to {w}. Walk with me, if thou canst keep pace.",
-   "Can't stay, sir! {W} waits, and he waits badly."
+   "I am going to see {w}. Walk with me!",
+   "I cannot stop now! {W} is waiting, and he hates waiting."
   ],
   "wish": [
-   "Should'st thou come by {goods}, hunter, I'd pay {pay} coin.",
-   "I'm looking for {goods}. {Pay} coin to whoever brings it.",
-   "A favour, sir? I need {goods}, and the wood is full of teeth. {Pay} coin."
+   "Can you find {goods} for me, hunter? I will pay {pay} coins.",
+   "I am looking for {goods}. I will give {pay} coins for it.",
+   "Can you help me? I need {goods}, but the forest scares me. {Pay} coins!"
   ],
   "wish_ready": [
-   "Is that {item} I see in thy pack? I'd give {pay} coin for {goods}!",
-   "Hold, hunter! {Goods}, that is all I need. {Pay} coin!"
+   "Is that {item} in your bag? I will give you {pay} coins for {goods}!",
+   "Wait, hunter! You have what I need! {Goods}, for {pay} coins!"
   ],
   "thanks": [
-   "Bless thee! {Pay} coin, and worth each one.",
-   "Thou found'st it! I could kiss thee. I shan't.",
-   "Just what I wanted! Here, {pay} coin, and my thanks for life. Or a year."
+   "Thank you! {Pay} coins, and they are all yours!",
+   "You found it! I want to hug you! But you are very dirty.",
+   "That is just what I wanted! Here, {pay} coins. You are the best!"
   ],
   "given": [
-   "For me? Truly? ...What dost thou want?",
-   "I've had naught given me since my christening. God bless thee!",
-   "Thou'rt too good, sir. I'll take it before thou think'st better."
+   "For me? Really? ...What do you want from me?",
+   "Nobody ever gives me anything! Thank you so much!",
+   "You are too kind! I will take it before you change your mind."
   ],
   "present": [
-   "Hunter, wait! {Goods}. For the road. Put thy purse away.",
-   "Take this, {goods}. A man who fights for us shall not go hungry.",
-   "I put {goods} by for thee. Say nothing. Eat."
+   "Hunter, wait! {Goods}, for you. No, no, it is a gift!",
+   "Take this. {Goods}. You fight for us, so you must eat.",
+   "I kept {goods} for you. Do not say anything. Just take it."
   ],
   "approach": [
-   "Hunter! A word, if thou hast a moment.",
-   "Ho there, hunter! Well met.",
-   "There thou art! I hoped to find thee.",
-   "Stay a little, sir. The wood will still be there."
+   "Hunter! Do you have a moment?",
+   "Hello, hunter! It is good to see you.",
+   "There you are! I was looking for you.",
+   "Stay a little! The forest will not run away."
   ],
   "night": [
-   "Up so late, sir? Only owls and fools... and thee.",
-   "Bar thy door tonight. Something walks by the west road."
+   "You are still awake? Only owls are awake now. And you.",
+   "Lock your door tonight. Something is walking outside."
   ]
  },
  "bond": {
   "hostile": [
-   "Get thee gone.",
-   "I've nothing for thee. Not a word. ...Not another word.",
-   "Thou hast the gall to stand there?"
+   "Go away!",
+   "I have nothing to say to you. Nothing! ...Go!",
+   "You are not welcome here."
   ],
   "caught": [
-   "Hands off! That is MINE!",
-   "Thief! In mine own house!",
-   "I see thee! Put that back!"
+   "Stop! That is MINE!",
+   "Thief! In my own house!",
+   "I can see you! Put that back!"
   ],
   "refuse_day": [
-   "Nay, thou gav'st me enough today. I'd not know where to look.",
-   "Again? Keep it. My mother warned me of men with two gifts.",
-   "One a day, friend. Else I start to wonder what thou want'st."
+   "You already gave me something today! You are too kind.",
+   "Another gift? Keep it, my friend. One a day is enough.",
+   "Two gifts in one day? Now I am afraid. What do you want?"
   ],
   "refuse_week": [
-   "Thou'lt beggar thyself. No more this week.",
-   "My shelf is full of thy kindness. Next week, perhaps."
+   "No more gifts this week! You will be poor soon.",
+   "My house is full of your gifts. Maybe next week!"
   ],
   "refuse_hostile": [
-   "I want naught of thine.",
-   "Take it away. And thyself with it."
+   "I do not want anything from you.",
+   "Take it away. And go with it."
   ],
   "loved": [
-   "{Goods}? For me? I... I don't know what to say. I never don't know!",
-   "Oh! {Goods}! How didst thou know?",
-   "I've wanted {goods} since I was so high. Bless thee!"
+   "{Goods}? For me? I... I do not know what to say! And I always talk!",
+   "Oh! {Goods}! How did you know?!",
+   "I have wanted {goods} since I was a child! Thank you!"
   ],
   "liked": [
-   "Now that is kind. I'll make good use of it.",
-   "{Goods}! Aye, that will do nicely.",
-   "Thou hast an eye. I thank thee."
+   "That is very kind! I can use this.",
+   "{Goods}! Yes, I like it very much!",
+   "A good gift! Thank you, my friend."
   ],
   "neutral": [
-   "For me? Well. Thank thee.",
-   "Oh. {Goods}. I'll... find a place for it."
+   "For me? Oh. Thank you.",
+   "Oh. {Goods}. I will... put it somewhere."
   ],
   "disliked": [
-   "Ah. {Goods}. Thou shouldst not have. Truly.",
-   "Is this a jest? ...No? Hm."
+   "Oh. {Goods}. You really did not have to do that. Really.",
+   "Is this a joke? ...No? Hm."
   ],
   "hated": [
-   "{Goods}?! Take it out of my sight!",
-   "Who told thee to bring me that? Was it a wager?"
+   "{Goods}?! Take it away! Please!",
+   "Who told you to give me that? Were you both drunk?"
   ],
   "relief": [
-   "Food... God bless thee. I had none.",
-   "I'll not forget this, friend. Not in a hundred winters."
+   "Food! Thank you! I had nothing to eat.",
+   "I was so hungry. I will never forget this, my friend."
   ],
   "taste_loved": [
-   "Dost know what I'd give my left boot for? {Item}.",
-   "Between us... {item}. I dream of {item}."
+   "Do you know what I love most? {Item}! I would give my left boot for it.",
+   "Can I tell you a secret? {Item}. I even dream about it."
   ],
   "taste_liked": [
-   "I'm partial to {item}, me.",
-   "A man could do worse than {item}."
+   "I like {item}. I like it a lot.",
+   "{Item}? Yes, please! Always."
   ],
   "taste_disliked": [
-   "I never cared for {item}.",
-   "{Item}? Nay. Not for me."
+   "I do not really like {item}.",
+   "{Item}? No, thank you. Not for me."
   ],
   "taste_hated": [
-   "Bring me {item} and we're quarrelled.",
-   "If I never see {item} again, I'll die content."
+   "Never bring me {item}! I mean it!",
+   "I hate {item}. I never want to see it again."
   ],
   "hobby": [
-   "What do I do of an evening? {Dream}, if thou must know.",
-   "Everyone has something. With me it is {dream}. Laugh if thou wilt."
+   "Do you know what I do in the evening? {Dream}!",
+   "Everybody needs some fun. For me, it is {dream}. Do not laugh!"
   ],
   "food": [
-   "Set {item} before me and I'm thine for the evening.",
-   "My favourite? {Item}. My mother made it. Badly. I love it still."
+   "My favourite food? {Item}! For that, I will do anything.",
+   "I love {item}. My mother made it. It was terrible. I still love it."
   ],
   "fear": [
-   "I'll tell thee what I'm afraid of. {Dream}. There. It's out.",
-   "Every man fears something. I fear {dream}."
+   "I will tell you what I am afraid of. It is {dream}. Now you know.",
+   "Everybody is afraid of something. For me, it is {dream}."
   ],
   "promise": [
-   "Thy word on it? Good. I'll count on thee.",
-   "Then I'll wait. I'm not good at it, so be quick."
+   "You promise? Good! I believe you.",
+   "Then I will wait. I am bad at waiting, so please be fast!"
   ],
   "broken": [
-   "Thou gav'st me thy word. I waited.",
-   "A promise is a promise, hunter. Or it was, when I was young."
+   "You promised to help me. I waited and waited.",
+   "You did not keep your promise, hunter. That makes me sad."
   ],
   "recipe": [
-   "Sit down. I'll show thee how it is done. Tell no one.",
-   "I've never taught this to anybody. Watch my hands."
+   "Sit down. I will show you how I make it. Tell nobody!",
+   "I never showed this to anybody. Watch my hands."
   ],
   "rare": [
-   "I kept this for somebody. I think it was thee. {Goods}.",
-   "Here. {Goods}. Don't thank me, I'll weep."
+   "I kept this for somebody special. It is you! {Goods}.",
+   "Here. {Goods}. Do not thank me, or I will cry."
   ],
   "aid": [
-   "They told me thou wast hurt. Take this. And sit!",
-   "Thou look'st dreadful. Here, for the wounds. No, I'll hear no word of coin."
+   "They told me you were hurt! Take this. And sit down!",
+   "You look terrible! Here, this will help. No, I do not want money."
   ],
   "level_up": [
-   "Thou'rt no stranger any more, thou know'st.",
-   "I'm glad thou cam'st to this town."
+   "You are not a stranger any more. You know that, yes?",
+   "I am happy that you came to our town."
   ],
   "trait_gruff": [
-   "I say what I think. It saves time.",
-   "If I growl, it's nothing. If I'm polite, run."
+   "I say what I think. It is faster.",
+   "Do not worry if I am angry. Worry if I am nice!"
   ],
   "trait_cheerful": [
-   "I laughed at a funeral once. He'd have laughed too.",
-   "Why weep? It only salts the ale."
+   "I laugh every day. It is free!",
+   "Why be sad? The beer gets warm while you cry."
   ],
   "trait_proud": [
-   "I'll be told many things, but not how to do my work.",
-   "I ask no favours. I may hint."
+   "I am the best at my work. Nobody needs to tell me. But they can.",
+   "I never ask for help. I just look sad until somebody comes."
   ],
   "trait_shy": [
-   "Crowds make my hands grow. I never know where to put them.",
-   "I'm better with one than with ten. Best with none, but thou'rt all right."
+   "Too many people make me nervous. I never know what to do with my hands.",
+   "I like one friend more than ten. And no friend more than... no, you can stay."
   ],
   "trait_greedy": [
-   "A penny is a small round friend.",
-   "I'm not mean. I'm careful, loudly."
+   "A coin is a small, round friend.",
+   "I love money. And money loves me. We are very happy."
   ],
   "trait_generous": [
-   "What's mine is anybody's. That's why there's so little of it.",
-   "Give it away and it can't be stolen, I say."
+   "What is mine is yours. That is why I have nothing!",
+   "I like to give things away. Then nobody can steal them."
   ],
   "trait_curious": [
-   "What's behind that hill? And behind the next? It keeps me up.",
-   "I once followed a snail all day. It was going home."
+   "What is behind that hill? And behind the next one? I must know!",
+   "I followed a snail all day once. It went home. It was a good day."
   ],
   "trait_superstitious": [
-   "I put salt on the sill. Nothing has come in yet. Thou seest?",
-   "Never whistle after dark. I shan't say why."
+   "I put salt at my door every night. No ghosts yet! You see? It works.",
+   "Never sing in the dark. Something may sing back."
   ],
   "trait_stubborn": [
-   "They told me it could not be done. They're still telling me.",
-   "I've changed my mind once. I was wrong to."
+   "They told me it was not possible. They still tell me. I still do it.",
+   "I changed my mind once. It was a mistake."
   ],
   "trait_patient": [
-   "It will come. Most things do, if thou sitt'st still.",
-   "I waited three years for a pear tree. Good pears."
+   "Good things need time. So I sit and wait.",
+   "I waited three years for my first apple. It was a very good apple."
   ],
   "trait_brave": [
-   "Wolves? I've been to my cousin's wedding. I fear no wolves.",
-   "If something knocks at night, I open. How else would one know?"
+   "Wolves? I am not afraid of wolves! Only of Bart's soup.",
+   "If something knocks at night, I open the door. I want to see it!"
   ],
   "trait_gentle": [
-   "I carried a beetle out of the house today. It took a while.",
-   "I can't abide a sad dog. Or a sad anything."
+   "I carried a beetle out of my house today. It took a long time. He is well.",
+   "I cannot see a sad dog. Then I am sad too. Then we are both sad."
   ],
   "trait_hardworking": [
-   "Rest is what thou dost while the other hand works.",
-   "Up before the cock. I wake him, most days."
+   "I rest one hand while the other hand works.",
+   "I get up before the rooster. I wake him up!"
   ],
   "trait_gossip": [
-   "I never repeat a thing. So listen well the first time.",
-   "Hast heard? No? Oh, sit down, sit down!"
+   "I never say a thing twice. So listen well the first time!",
+   "Did you hear the news? No? Oh, sit down, sit down!"
   ]
  },
  "hunter_news": {
   "sale_of": [
-   "{S} sold {goods} to {w}. I have it from the wind.",
-   "{W} bought {goods} off {s}. For {pay} coin! Think of it."
+   "{S} sold {goods} to {w}. I saw it all!",
+   "{W} bought {goods} from {s}. For {pay} coins! Can you believe it?"
   ],
   "gift_of": [
-   "{W} fed {s} when he was hungry. Thou didst not hear it from me."
+   "{W} gave food to {s} when he was hungry. But I told you nothing!"
   ],
   "tiff_of": [
-   "{S} and {w} are not speaking. The whole street enjoys the quiet.",
-   "Best not sit between {s} and {w} tonight."
+   "{S} and {w} are not talking. It is so quiet now! I like it.",
+   "Do not sit between {s} and {w} tonight."
   ],
   "dream_of": [
-   "{S} bought {dreamh}. He shows it to everyone. Twice."
+   "{S} bought {dreamh}. He shows it to everybody. Two times."
   ],
   "hunger_of": [
-   "{S} has naught in his larder, poor soul. If thou hast a loaf..."
+   "{S} has no food at home. If you have some bread, please help him."
   ],
   "kind_of": [
-   "{S} says thou brought'st him {goods}. That was well done."
+   "{S} told me that you brought him {goods}. That was good of you."
   ],
   "struck_of": [
-   "{S} says thou swung'st at him. I told him thou must have missed."
+   "{S} says you hit him with your sword. Please tell me it was an accident."
   ]
  },
  "alone": {
   "hungry": [
-   "Bread... or cheese... or that candle...",
-   "My belly growls louder than Rowan's wolves."
+   "Bread... cheese... soup...",
+   "My belly is louder than a wolf."
   ],
   "poor": [
-   "One coin, two coins... that is a button."
+   "One coin, two coins... no, that is a button."
   ],
   "tired": [
-   "Five more, then I sit. Four more, then I sit...",
-   "Who made the days so long?",
-   "Even my shadow has sat down."
+   "Five more, then I sit down. Four more...",
+   "Why are the days so long?",
+   "Even my shadow is tired."
   ],
   "dream": [
-   "{Left} more coin, and then... {dream}!",
-   "Not a coin on ale tonight. Well. One coin on ale.",
-   "{Dream}. I can see it when I close my eyes.",
-   "If I sold my hat... nay. I need the hat.",
-   "One day I'll have {dream}, and they'll all come to look.",
-   "The jar grows heavier. Or I grow weaker."
+   "{Left} more coins, and then... {dream}!",
+   "No beer tonight. I must save. ...One beer.",
+   "{Dream}. I see it when I close my eyes.",
+   "I could sell my hat... No. I need my hat.",
+   "One day I will have {dream}!",
+   "My pot of coins is getting heavy!"
   ],
   "sale": [
-   "{Pay} coin off {w}. Not a bad day.",
-   "Did I count it right? {Pay}. Aye, {pay}.",
-   "{W} paid without a word. Now I worry."
+   "{Pay} coins from {w}! A good day.",
+   "Did I count it right? {Pay}. Yes, {pay}.",
+   "{W} paid and said nothing. That is strange."
   ],
   "tiff": [
    "And another thing, {w}! ...That is what I should have said."
   ],
   "plan": [
-   "The Stag tonight, with {w}. I'd best find a clean shirt."
+   "The tavern tonight, with {w}! Where is my clean shirt?"
   ]
  },
  "arrive": [
-  "God save all here!",
-  "Is there room by the fire?",
-  "What a day. Bart! The large one."
+  "Hello, everybody!",
+  "Is there a place by the fire?",
+  "What a day! Bart! A big one, please!"
  ],
+ "talk": {
+  "greet": [
+   "Hello, hunter! What can I do for you?",
+   "Good day! How can I help you?",
+   "Yes? What is it?"
+  ],
+  "greet_friend": [
+   "My friend! It is so good to see you!",
+   "There you are! Come, talk to me!",
+   "Hello, hello! I always have time for you."
+  ],
+  "greet_cold": [
+   "You again. What do you want?",
+   "Be fast. I have work to do."
+  ],
+  "greet_hostile": [
+   "Go away. I do not want to talk to you.",
+   "You? No. Just no."
+  ],
+  "greet_night": [
+   "It is late, hunter. What is wrong?",
+   "You are still awake? So am I. Talk to me."
+  ],
+  "greet_wet": [
+   "You are so wet! Did you fall into the river?",
+   "Look at you! Even the fish are drier.",
+   "Please do not come in. My floor is clean!"
+  ],
+  "greet_ready": [
+   "Hunter! Do I see {item} in your bag?!",
+   "Wait! You have {item}! I can see it!"
+  ],
+  "else": [
+   "Anything else?",
+   "What more can I do for you?",
+   "Yes? Tell me."
+  ],
+  "later": [
+   "That is all right. Maybe later!",
+   "Oh. Well. I will ask again tomorrow."
+  ],
+  "remind": [
+   "I need {goods}. Bring me {left} more, please!",
+   "{Goods}, remember? You still need {left} more."
+  ],
+  "bag_full": [
+   "Your bag is too full! Make some room and come back."
+  ],
+  "gift": [
+   "For me? What is it?",
+   "A gift? Show me! Show me!"
+  ],
+  "about_done": [
+   "Now you know everything about me! Almost.",
+   "That is all for today. My life is not that long!"
+  ],
+  "about_cold": [
+   "I do not know you well. Ask me again when we are friends.",
+   "Why do you want to know? Let us talk more first."
+  ],
+  "news_none": [
+   "No news today. The cow is still a cow.",
+   "Nothing new. A quiet day is a good day!",
+   "I heard nothing. Ask Bart! He hears everything."
+  ],
+  "bye": [
+   "Goodbye, my friend! Be careful out there!",
+   "See you soon! Come back alive!",
+   "Goodbye! Do not feed the wolves!"
+  ],
+  "bye_cold": [
+   "Good. Goodbye.",
+   "Yes, yes. Go."
+  ]
+ },
+ "you": {
+  "ask_quest": "You look worried. Can I help you?",
+  "ask_wish": "Do you need anything?",
+  "bring": "I have {goods} for you.",
+  "again": "What did you need again?",
+  "yes": "Yes, I will help you.",
+  "no": "Not now. Sorry.",
+  "shop": "What do you sell?",
+  "shop_sell": "Let us buy and sell.",
+  "how": "How are you today?",
+  "about": "Tell me about yourself.",
+  "news": "Is there any news?",
+  "drink": "Let me buy you a drink.",
+  "give": "I have a gift for you.",
+  "back": "I changed my mind.",
+  "bye": "Goodbye."
+ },
  "numbers": [
   "none",
   "one",
@@ -2142,9 +2253,9 @@
  ],
  "names": {
   "iron_ore": [
-   "a lump of ore",
-   "lumps of ore",
-   "ore"
+   "a piece of iron ore",
+   "pieces of iron ore",
+   "iron ore"
   ],
   "charcoal": [
    "a piece of charcoal",
@@ -2167,14 +2278,14 @@
    "stones"
   ],
   "plant_fiber": [
-   "a bundle of fibre",
-   "bundles of fibre",
-   "fibre"
+   "a bundle of plant fiber",
+   "bundles of plant fiber",
+   "plant fiber"
   ],
   "iron_ingot": [
-   "a bar of iron",
-   "bars of iron",
-   "iron"
+   "an iron ingot",
+   "iron ingots",
+   "iron ingots"
   ],
   "iron_tools": [
    "a set of iron tools",
@@ -2187,14 +2298,14 @@
    "leather"
   ],
   "barley": [
-   "a measure of barley",
-   "measures of barley",
+   "a bag of barley",
+   "bags of barley",
    "barley"
   ],
   "cabbage": [
    "a cabbage",
    "cabbages",
-   "cabbages"
+   "cabbage"
   ],
   "leek": [
    "a leek",
@@ -2202,29 +2313,29 @@
    "leeks"
   ],
   "mud_carp": [
-   "a carp",
-   "carp",
-   "carp"
+   "a mud carp",
+   "mud carp",
+   "mud carp"
   ],
   "silver_roach": [
-   "a roach",
-   "roach",
-   "roach"
+   "a silver roach",
+   "silver roach",
+   "silver roach"
   ],
   "reed_perch": [
-   "a perch",
-   "perch",
-   "perch"
+   "a reed perch",
+   "reed perch",
+   "reed perch"
   ],
   "spotted_tench": [
-   "a tench",
-   "tench",
-   "tench"
+   "a spotted tench",
+   "spotted tench",
+   "spotted tench"
   ],
   "boar_meat": [
-   "a joint of boar",
-   "joints of boar",
-   "boar"
+   "a piece of boar meat",
+   "pieces of boar meat",
+   "boar meat"
   ],
   "boar_hide": [
    "a boar hide",
@@ -2237,8 +2348,8 @@
    "mushrooms"
   ],
   "marshwort": [
-   "a sprig of marshwort",
-   "sprigs of marshwort",
+   "a marshwort plant",
+   "marshwort plants",
    "marshwort"
   ],
   "salve": [
@@ -2252,8 +2363,8 @@
    "ale"
   ],
   "barley_bread": [
-   "a loaf",
-   "loaves",
+   "a loaf of bread",
+   "loaves of bread",
    "bread"
   ],
   "fish_soup": [
@@ -2262,9 +2373,9 @@
    "fish soup"
   ],
   "boar_pottage": [
-   "a bowl of pottage",
-   "bowls of pottage",
-   "pottage"
+   "a bowl of boar pottage",
+   "bowls of boar pottage",
+   "boar pottage"
   ],
   "mutton_stew": [
    "a bowl of mutton stew",
@@ -2272,13 +2383,13 @@
    "mutton stew"
   ],
   "hearty_stew": [
-   "a bowl of stew",
-   "bowls of stew",
-   "stew"
+   "a bowl of hearty stew",
+   "bowls of hearty stew",
+   "hearty stew"
   ],
   "roast_boar": [
-   "a cut of roast boar",
-   "cuts of roast boar",
+   "a plate of roast boar",
+   "plates of roast boar",
    "roast boar"
   ],
   "fish_pie": [
@@ -2287,9 +2398,9 @@
    "fish pie"
   ],
   "herb_omelette": [
-   "an omelette",
-   "omelettes",
-   "omelette"
+   "a herb omelette",
+   "herb omelettes",
+   "herb omelette"
   ],
   "roast_fowl": [
    "a roast fowl",
@@ -2302,8 +2413,8 @@
    "cheese tart"
   ],
   "milk": [
-   "a pail of milk",
-   "pails of milk",
+   "a bucket of milk",
+   "buckets of milk",
    "milk"
   ],
   "egg": [
@@ -2317,33 +2428,33 @@
    "cheese"
   ],
   "butter": [
-   "a pat of butter",
-   "pats of butter",
+   "a piece of butter",
+   "pieces of butter",
    "butter"
   ],
   "wool": [
-   "a fleece",
-   "fleeces",
+   "a bag of wool",
+   "bags of wool",
    "wool"
   ],
   "hay": [
-   "an armful of hay",
-   "armfuls of hay",
+   "a bundle of hay",
+   "bundles of hay",
    "hay"
   ],
   "mutton": [
-   "a leg of mutton",
-   "legs of mutton",
+   "a piece of mutton",
+   "pieces of mutton",
    "mutton"
   ],
   "beef": [
-   "a joint of beef",
-   "joints of beef",
+   "a piece of beef",
+   "pieces of beef",
    "beef"
   ],
   "pork": [
-   "a side of pork",
-   "sides of pork",
+   "a piece of pork",
+   "pieces of pork",
    "pork"
   ],
   "fowl": [
@@ -2352,14 +2463,14 @@
    "fowl"
   ],
   "animal_fat": [
-   "a crock of tallow",
-   "crocks of tallow",
-   "tallow"
+   "a pot of animal fat",
+   "pots of animal fat",
+   "animal fat"
   ],
   "raw_hide": [
    "a raw hide",
    "raw hides",
-   "hides"
+   "raw hides"
   ],
   "feathers": [
    "a feather",
@@ -2372,9 +2483,9 @@
    "torches"
   ],
   "slime_gel": [
-   "a blob of slime",
-   "blobs of slime",
-   "slime"
+   "a jar of slime gel",
+   "jars of slime gel",
+   "slime gel"
   ],
   "wolf_pelt": [
    "a wolf pelt",
@@ -2387,13 +2498,13 @@
    "wolf fangs"
   ],
   "spider_silk": [
-   "a skein of spider silk",
-   "skeins of spider silk",
+   "a roll of spider silk",
+   "rolls of spider silk",
    "spider silk"
   ],
   "wild_garlic": [
-   "a bunch of wild garlic",
-   "bunches of wild garlic",
+   "a wild garlic",
+   "wild garlic",
    "wild garlic"
   ],
   "nuts": [
@@ -2407,9 +2518,9 @@
    "bilberries"
   ],
   "barley_seeds": [
-   "a pinch of barley seed",
-   "pinches of barley seed",
-   "barley seed"
+   "a bag of barley seeds",
+   "bags of barley seeds",
+   "barley seeds"
   ],
   "heartwood": [
    "a piece of heartwood",
@@ -2422,13 +2533,13 @@
    "boar tusks"
   ],
   "root_fiber": [
-   "a tangle of root",
-   "tangles of root",
-   "root fibre"
+   "a bundle of root fiber",
+   "bundles of root fiber",
+   "root fiber"
   ],
   "living_bark": [
-   "a strip of living bark",
-   "strips of living bark",
+   "a piece of living bark",
+   "pieces of living bark",
    "living bark"
   ]
  },
@@ -2450,7 +2561,7 @@
      240
     ],
     [
-     "a feather bed",
+     "a soft bed",
      330
     ]
    ],
@@ -2468,15 +2579,15 @@
    },
    "dreams": [
     [
-     "a boat that does not leak",
+     "a boat without holes",
      120
     ],
     [
-     "a net of Flanders cord",
+     "a big new net",
      195
     ],
     [
-     "a quiet hut by the lake",
+     "a small house by the lake",
      360
     ]
    ],
@@ -2495,11 +2606,11 @@
    },
    "dreams": [
     [
-     "an anvil from Cologne",
+     "a bigger anvil",
      225
     ],
     [
-     "a sign with a gilded hammer",
+     "a sign with a golden hammer",
      315
     ],
     [
@@ -2525,11 +2636,11 @@
      90
     ],
     [
-     "a mule named Gertrude",
+     "a donkey named Gertrude",
      210
     ],
     [
-     "a pit of my own",
+     "my own mine",
      345
     ]
    ],
@@ -2547,15 +2658,15 @@
    },
    "dreams": [
     [
-     "a yew bow",
+     "a better bow",
      130
     ],
     [
-     "a good hound",
+     "a good dog",
      210
     ],
     [
-     "a cloak lined with marten",
+     "a warm fur coat",
      330
     ]
    ],
@@ -2574,15 +2685,15 @@
    },
    "dreams": [
     [
-     "a glass alembic",
+     "a big glass bottle",
      150
     ],
     [
-     "a book out of Araby",
+     "a book from far away",
      285
     ],
     [
-     "the philosopher's stone",
+     "a stone that makes gold",
      600
     ]
    ],
@@ -2602,15 +2713,15 @@
    },
    "dreams": [
     [
-     "a copper cauldron",
+     "a giant cooking pot",
      165
     ],
     [
-     "a pepper mill, with pepper",
+     "a bag of real pepper",
      255
     ],
     [
-     "a second chimney",
+     "a second kitchen",
      360
     ]
    ],
@@ -2629,11 +2740,11 @@
    },
    "dreams": [
     [
-     "a cart with painted wheels",
+     "a cart with red wheels",
      630
     ],
     [
-     "a velvet hat",
+     "a very fine hat",
      720
     ],
     [
@@ -2655,15 +2766,15 @@
    },
    "dreams": [
     [
-     "a taller ladder",
+     "a longer ladder",
      90
     ],
     [
-     "a brass lantern",
+     "a golden lamp",
      180
     ],
     [
-     "one whole night's sleep",
+     "one full night of sleep",
      270
     ]
    ],
@@ -2686,7 +2797,7 @@
      120
     ],
     [
-     "a cart to haul the logs",
+     "a cart for my wood",
      225
     ],
     [
@@ -2713,7 +2824,7 @@
      110
     ],
     [
-     "a bull of good family",
+     "a strong young bull",
      240
     ],
     [

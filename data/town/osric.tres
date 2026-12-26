@@ -85,4 +85,4 @@ hair_dark = Color(0.2901961, 0.18431373, 0.09411765, 1)
 hair_light = Color(0.47843137, 0.32156864, 0.1882353, 1)
 tool = ExtResource("6_wfsvr")
 work_clip = "tool_chop"
-lines = PackedStringArray("Good rain, foul mud", "The granary fills not itself", "A turnip never complains", "Mind the furrows, sir!")
+lines = PackedStringArray("Good rain. Bad mud.", "The food store does not fill itself", "A turnip never complains", "Please do not walk on my field!")

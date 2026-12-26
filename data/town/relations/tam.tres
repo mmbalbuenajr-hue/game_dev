@@ -9,15 +9,15 @@ pace = 1.1
 traits = Array[StringName]([&"gentle", &"hardworking", &"superstitious"])
 interests = Array[StringName]([&"gentle", &"curious", &"hardworking"])
 hobby = "learning the names of the stars"
-fear = "the dark. He never says so"
+fear = "the dark. Do not tell the others"
 food = &"barley_porridge"
 loved = Array[StringName]([&"horn_lantern", &"wisp_essence", &"book_blue"])
 liked = Array[StringName]([&"tallow_candle", &"torch", &"charcoal", &"animal_fat", &"ale"])
 disliked = Array[StringName]([&"wooden_bucket", &"frozen_gel", &"mud_carp"])
 hated = Array[StringName]([&"dusk_shard", &"nightbell"])
-stories = PackedStringArray("Forty fires. I say good night to each. It is only manners.", "That one there is Orion. He is a hunter too. He never catches anything either.", "When I was small I was locked in a cellar, for a joke. They forgot. It was two days.", "So I light the lamps. If there\'s a child awake somewhere, he can see that somebody is up.")
+stories = PackedStringArray("There are forty fires in this town. I say good night to all of them. They never answer.", "Do you see those stars? They look like a hunter. He never catches anything either.", "When I was small, some boys locked me in a dark room. It was a joke. They forgot me for two days.", "So now I light the lamps. If a child is awake and afraid, he can see that somebody is here.")
 lines = {
-"close": PackedStringArray("I leave one burning on thy side of the square. It is on nobody\'s list.")
+"close": PackedStringArray("I leave one extra light on at night. It is for you, so you find your way home.")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -25,8 +25,8 @@ quests = Array[Dictionary]([{
 "n": 8,
 "reward": &"torch",
 "reward_n": 5,
-"thanks": "That's a hundred good nights in one basket.",
-"words": "Wicks! I'm out of wicks. Eight bundles of fibre and nobody trips tonight."
+"thanks": "That is enough for a hundred good nights!",
+"words": "I need eight bundles of plant fiber for my lamps. Then nobody will fall in the dark tonight!"
 }, {
 "at": 60,
 "item": &"wisp_essence",
@@ -34,8 +34,8 @@ quests = Array[Dictionary]([{
 "points": 6,
 "reward": &"horn_lantern",
 "reward_n": 1,
-"thanks": "Look. Look at it. I shan't be needing the ladder for this one.",
-"words": "There's a light in the wood that needs no oil. A wisp. If I had but one breath of it, I could make a lamp that never goes out."
+"thanks": "Look at it. Just look at it! This one will never go out.",
+"words": "There is a light in the forest that never goes out. A wisp! Bring me its essence, and I can make a lamp like that."
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

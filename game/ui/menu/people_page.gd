@@ -17,6 +17,8 @@ const SIGNS := {
 	"cross": ["R.....R", "RR...RR", ".RRRRR.", "..RRR..", ".RRRRR.", "RR...RR", "R.....R"], "sword": ["......SS", ".....SSS", "....SSS.", "D..SSS..", ".DSSS...", "..DD....", ".B.D....", "B......."],
 	"hand": ["..C.C.C.", "..C.C.C.", "C.CCCCC.", "CCCCCCC.", ".CCCCCC.", "..CCCC..", "..CCCC.."], "house": ["...C...", "..CCC..", ".CCCCC.", "CCCCCCC", ".CDDDC.", ".CDKDC.", ".CDKDC."],
 	"star": ["...Y...", "...Y...", "YYYYYYY", ".YYYYY.", "..YYY..", ".YY.YY.", ".Y...Y."], "shield": ["BBBBBBB", "BWWBWWB", "BBBBBBB", "BWWBWWB", ".BWBWB.", "..BBB..", "...B..."],
+	"gift": [".R...R.", "..R.R..", "YYYRYYY", "YYYRYYY", "RRRRRRR", "YYYRYYY", "YYYRYYY"], "book": ["BBBBBBB", "BWWBWWB", "BWWBWWB", "BWWBWWB", "BWWBWWB", "BBBBBBB", "...B..."],
+	"wave": [".C.C.C.", ".C.C.C.", ".CCCCC.", "CCCCCC.", "CCCCCC.", ".CCCC..", "..CC..."],
 	"note": ["..CCCC.", "..C..C.", "..C..C.", ".CC.CC.", "CCC.CCC", ".C...C."]}
 const TINT := {"C": Color("e4cfa4"), "K": Color("1c1410"), "R": Color("c8483a"), "Y": Color("e8b341"), "O": Color("b5764a"), "S": Color("cfd4d6"), "D": Color("8a6a44"), "B": Color("5a86a8"), "W": Color("e8efef")}
 const EVENTS := {&"talk": ["mouth", "TALKED"], &"trade": ["coin", "TRADED"], &"drink": ["ale", "A DRINK TOGETHER"], &"company": ["note", "KEPT COMPANY"], &"feast": ["star", "FEASTED TOGETHER"],
@@ -221,7 +223,7 @@ static func asked(town: Settlement, rel: Relations, npc: StringName) -> Array[Di
 			"state": "%s%s" % [_count(bag, p.wish), "   %d DAYS LEFT" % maxi(int(word["until"]) - rel.day(), 0) if not word.is_empty() else ""]})
 	var q := rel.quest(npc)
 	if not q.is_empty():
-		out.append({"item": q["item"], "n": q["n"], "short": town.minds.fill("{Goods}", q) if rel.card(npc)["on_quest"] else "A favour, when thou hast time", "given": rel.card(npc)["on_quest"],
+		out.append({"item": q["item"], "n": q["n"], "short": town.minds.fill("{Goods}", q) if rel.card(npc)["on_quest"] else "Talk to him. He needs help.", "given": rel.card(npc)["on_quest"],
 			"state": _count(bag, q) if rel.card(npc)["on_quest"] else "NOT YET ACCEPTED"})
 	return out
 

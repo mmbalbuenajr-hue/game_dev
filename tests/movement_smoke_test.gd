@@ -3419,16 +3419,31 @@ func _river_checks() -> void:
 	for i in 4:
 		await physics_frame
 	var seen := {}
+	player.wading.soaking.amount = 0.0
+	player.wading.soaking.line = 0.0
 	Input.action_press(&"move_right")
-	for i in 500:
+	for i in 900:
 		await physics_frame
 		seen[player.wading.state] = true
+		if player.wading.state == Wading.WADING and not seen.has(Wading.SWIMMING):
+			seen["legs"] = Vector2(player.wading.soaking.amount, player.wading.soaking.line)
+		if player.wading.state == Wading.SWIMMING and not player.wading.deep and player.velocity.length() > 5.0:
+			seen["swum"] = maxf(seen.get("swum", 0.0), player.velocity.length())
+		if player.wading.deep and player.lift < -8.0:
+			seen["deep"] = int(seen.get("deep", 0)) + 1
+			if seen["deep"] > 40:
+				seen["deep_speed"] = player.velocity.length()
+				break
 		if player.wading.state == Wading.WADING and not seen.has("slow") and player.velocity.length() > 20.0:
 			seen["slow"] = player.velocity.length() < player.max_speed * 0.9
 	Input.action_release(&"move_right")
 	_check(seen.has(Wading.WADING) and seen.get("slow", false), "he wades through the shallows, slower")
 	_check(player.is_swimming() and player.lift < -8.0 and player.rig.held_light() == null, "further out he swims, sunk to the shoulders")
-	_check(player.wading.depth_at(player.global_position + Vector2(6, 0)) == 3 and waters.depth_at(player.global_position) == WaterAreaData.Depth.MEDIUM, "the deep keeps him back")
+	_check(player.wading.deep and float(seen.get("deep_speed", 99.0)) < float(seen.get("swum", 0.0)), "the deep he swims too, slower (%.0f, else %.0f)" % [seen.get("deep_speed", 99.0), seen.get("swum", 0.0)])
+	var soaking := player.wading.soaking
+	var legs: Vector2 = seen.get("legs", Vector2.ZERO)
+	_check(legs.x > 0.0 and legs.x <= 0.5 and legs.y <= Soaking.KNEES, "wading wets his legs (%s)" % legs)
+	_check(soaking.amount > 0.9 and soaking.line > 30.0 and player.sprite.material == soaking._mat, "swimming soaks him through (%.2f)" % soaking.amount)
 	_check(player.stamina < player.max_stamina - 3.0, "swimming costs strength (%.0f)" % player.stamina)
 	player.set_combat_stance(true, false)
 	_check(not player.combat_stance and not player.use_held_item(player.global_position + Vector2(20, 0)) and not player.combat_input(&"light") and not player.dash(Vector2.RIGHT), "no fighting, no tools, no dash while he swims")
@@ -3446,7 +3461,7 @@ func _river_checks() -> void:
 	player.health = player.max_health
 	player.stamina = player.max_stamina
 	Input.action_press(&"move_left")
-	for i in 400:
+	for i in 900:
 		await physics_frame
 		if player.wading.state == Wading.DRY:
 			break
@@ -3455,6 +3470,12 @@ func _river_checks() -> void:
 		await physics_frame
 		await process_frame
 	_check(player.wading.state == Wading.DRY and is_zero_approx(player.lift), "back on the bank he stands as before")
+	var drenched := soaking.amount
+	soaking._process(10.0)
+	_check(soaking.amount < drenched and soaking.amount > 0.3, "he dries bit by bit (%.2f, %.2f)" % [drenched, soaking.amount])
+	for i in 30:
+		soaking._process(10.0)
+	_check(soaking.amount == 0.0 and player.sprite.material == null, "until he is dry")
 	# the town's bridge, and one of his own
 	Bridge.raise_first(home) # (the starter pieces are off up to here)
 	for i in 3:
@@ -4484,7 +4505,7 @@ func _mind_checks(town: Settlement) -> void:
 		for line: String in minds.words["hunter"][kind]:
 			blank += 1 if minds.fill(line, facts).contains("{") else 0
 	_check(blank == 0, "every talk has two sides and all its facts (%d lacking)" % blank)
-	_check(minds.number(121) == "one hundred and twenty-one" and minds.fill("{Goods}", {"item": &"iron_ore", "n": 3}) == "Three lumps of ore", "they count in words")
+	_check(minds.number(121) == "121" and minds.number(7) == "seven" and minds.fill("{Goods}", {"item": &"iron_ore", "n": 3}) == "Three pieces of iron ore", "they count in words, big numbers in figures")
 	godric.gold = 100
 	godric.goods.erase(&"iron_ore")
 	hob.wares[&"iron_ore"] = 6
@@ -4892,7 +4913,49 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	town.open_panel(town.man(&"jocelin"))
 	_check((get_first_node_in_group(&"townsman_panel") as TownsmanPanel).visible, "a word with the merchant opens his wares")
 	(get_first_node_in_group(&"townsman_panel") as TownsmanPanel).close()
+	await _talk_checks(town)
 	(get_first_node_in_group(&"fort") as Fort).clear()
+
+
+## Talking (docs/town.md, Conversation): F opens it, he picks from a list, a farewell ends it.
+func _talk_checks(town: Settlement) -> void:
+	var her := town.man(&"jocelin")
+	var talks := get_first_node_in_group(&"conversation") as Conversation
+	her.stand()
+	player.global_position = her.knight.position + Vector2(-18, 0)
+	var zoom := player.zoom.now
+	her.interact(Vector2.ZERO)
+	await _frames(3)
+	_check(talks.visible and player.talking and town.is_talking(her) and her.said != "", "F: they talk (%s)" % her.said)
+	_check(talks.size.x > 300.0, "on the whole screen")
+	var ids: Array = talks.choices().map(func(c: Dictionary) -> String: return c["id"])
+	for id: String in ["shop", "how", "about", "news", "give", "bye"]:
+		_check(ids.has(id), "one can choose %s" % id)
+	for id: String in ["how", "about", "news"]:
+		talks._letters = 999.0
+		talks.choose(id)
+		_check(her.said.length() > 3, "%s: %s" % [id, her.said])
+	talks._letters = 999.0
+	talks.choose("shop")
+	_check(town.is_shopping(), "her wares open")
+	town.close_shop()
+	await _frames(3)
+	talks._letters = 999.0
+	talks.choose("bye")
+	for i in 60:
+		await create_timer(0.1).timeout
+		if not talks.visible:
+			break
+	await create_timer(1.0).timeout
+	_check(not talks.visible and not player.talking, "a farewell ends it")
+	_check(absf(player.zoom.now - zoom) < 0.05 and not CameraZoom.close, "and the view goes back (%.2f, %.2f)" % [player.zoom.now, zoom])
+	# easy words, short lines
+	var hard: Array[String] = []
+	var re := RegEx.create_from_string("(?i)\\b(thou|thee|thy|thine|hath|doth|nay|aye|'tis|ere|shalt)\\b")
+	for path: String in ["res://data/town/talk.json", "res://data/town/speech.json"]:
+		for hit in re.search_all(FileAccess.get_file_as_string(path)):
+			hard.append(hit.get_string())
+	_check(hard.is_empty(), "they speak plainly (%s)" % [hard.slice(0, 5)])
 
 
 ## The forest beyond the first map (docs/wilds.md): made from its seed as he comes near, gone behind him.

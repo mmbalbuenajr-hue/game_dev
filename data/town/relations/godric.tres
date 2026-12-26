@@ -8,16 +8,16 @@ npc_id = &"godric"
 pace = 0.9
 traits = Array[StringName]([&"gruff", &"proud", &"hardworking"])
 interests = Array[StringName]([&"hardworking", &"brave", &"gruff"])
-hobby = "wrestling, on feast days"
-fear = "the forge going cold"
+hobby = "fighting for fun, on feast days"
+fear = "the day my fire goes out"
 food = &"hearty_stew"
 loved = Array[StringName]([&"iron_ore", &"frost_fang", &"dusk_shard"])
 liked = Array[StringName]([&"iron_ingot", &"charcoal", &"ale", &"boar_tusk", &"book_brown"])
 disliked = Array[StringName]([&"primrose", &"feathers", &"milk"])
 hated = Array[StringName]([&"slime_core", &"slime_gel"])
-stories = PackedStringArray("I had a master who hit me with every hammer in the shop. I remember which.", "I once shod a horse for the old king. He never paid. I\'ve the nails still.", "I made the sword that killed a good man. I did not know it till the widow brought it back.", "That is why I ask what a blade is for. Thine I never had to ask about.")
+stories = PackedStringArray("My old master hit me with every hammer he had. I remember all of them.", "I once made shoes for the king\'s horse. He never paid me. The horse said thank you.", "I made a sword. It killed a good man. His wife brought the sword back to me.", "So now I ask people why they want a sword. I never had to ask you.")
 lines = {
-"close": PackedStringArray("Thy edge gets the last heat of the day, when the iron is kindest.")
+"close": PackedStringArray("I make your blades last, at the end of the day. That is when I do my best work.")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -25,8 +25,8 @@ quests = Array[Dictionary]([{
 "n": 8,
 "reward": &"iron_ingot",
 "reward_n": 3,
-"thanks": "Good weight. Thou'rt no fool with a pick.",
-"words": "Eight lumps of ore. Hob is slow and the forge is hungry."
+"thanks": "Good and heavy! You know how to use a pickaxe.",
+"words": "I need eight pieces of iron ore. Hob is slow, and my fire is hungry!"
 }, {
 "at": 60,
 "item": &"frost_fang",
@@ -34,8 +34,8 @@ quests = Array[Dictionary]([{
 "points": 5,
 "reward": &"iron_tools",
 "reward_n": 1,
-"thanks": "Hear that? It hissed. No steel hisses back like that.",
-"words": "There's a wolf in the snow with teeth like ice. Two of them. I mean to temper a blade with the cold in them."
+"thanks": "Did you hear that sound? No other iron sounds like that!",
+"words": "There is a wolf in the snow. Its teeth are like ice. Bring me two. I want to make a cold blade!"
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

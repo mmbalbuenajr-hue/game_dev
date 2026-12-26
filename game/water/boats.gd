@@ -52,7 +52,7 @@ func take_out(b: Boat) -> void:
 
 func _holds() -> bool:
 	var him := _him()
-	if him == null or him.is_knocked_out() or him.in_boat() or him.is_riding() or him.combat_stance or him.on_boards:
+	if him == null or him.talking or him.is_knocked_out() or him.in_boat() or him.is_riding() or him.combat_stance or him.on_boards:
 		return false
 	var item := him.inventory.selected_item()
 	return item != null and item.id == &"rowboat"

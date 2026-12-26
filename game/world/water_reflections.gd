@@ -104,6 +104,7 @@ func _make_block(b: Vector2i) -> void:
 	var by_block := _by_block
 	var img := Image.create(BLOCK, BLOCK, false, Image.FORMAT_LA8)
 	var any := false
+	var rivers := Rivers.of(get_tree())
 	for cell: Vector2i in by_block[b]:
 		var data := _water.get_cell_tile_data(cell)
 		if data == null or float(data.get_custom_data("water")) <= 0.0:
@@ -111,6 +112,13 @@ func _make_block(b: Vector2i) -> void:
 		var origin := Vector2i(cell.x * 16 - b.x * BLOCK, cell.y * 16 - b.y * BLOCK)
 		var full := float(data.get_custom_data("water")) >= 1.0
 		var at := _water.get_cell_atlas_coords(cell) * 16
+		if rivers and not full: # the edge is a curve
+			for y in range(0, 16, 2):
+				for x in range(0, 16, 2):
+					if rivers.bank_at(Vector2(cell * 16) + Vector2(x + 1, y + 1)) < -0.12:
+						img.fill_rect(Rect2i(origin + Vector2i(x, y), Vector2i(2, 2)), Color.WHITE)
+						any = true
+			continue
 		if full:
 			img.fill_rect(Rect2i(origin, Vector2i(16, 16)), Color.WHITE)
 			any = true

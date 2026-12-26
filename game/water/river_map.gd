@@ -153,7 +153,7 @@ static func at(p: Vector2) -> Dictionary:
 		return {}
 	var on := (_at[which + 1] - _at[which]).normalized()
 	var foot := _at[which].lerp(_at[which + 1], share)
-	return {"bank": best + _bank.get_noise_2dv(p) * 1.5 + _bank.get_noise_2dv(p * 3.1) * 0.5, "s": lerpf(_along[which], _along[which + 1], share),
+	return {"bank": best + _bank.get_noise_2dv(p) * 1.7, "s": lerpf(_along[which], _along[which + 1], share),
 		"t": (p - foot).dot(on.orthogonal()) * -1.0, "half": lerpf(_wide[which], _wide[which + 1], share), "flow": on, "river": _of[which]}
 
 
@@ -168,7 +168,12 @@ static func bank(p: Vector2) -> float:
 		var ab := _at[i + 1] - a
 		var k := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 		best = minf(best, p.distance_to(a + ab * k) - lerpf(_wide[i], _wide[i + 1], k))
-	return best + _bank.get_noise_2dv(p) * 1.5 + _bank.get_noise_2dv(p * 3.1) * 0.5
+	return best + _bank.get_noise_2dv(p) * 1.7
+
+
+## Is the bank bare earth at this tile corner? In places the grass comes right down to the water.
+static func is_bare(p: Vector2, bank_: float) -> bool:
+	return bank_ < 0.9 + clampf(_bank.get_noise_2dv(p * 0.45 + Vector2(900, 0)) * 3.2, -0.9, 1.6)
 
 
 ## How deep (in tiles from the bank) it may be there at most: little at a ford, INF elsewhere.

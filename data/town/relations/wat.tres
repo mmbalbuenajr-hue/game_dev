@@ -7,16 +7,16 @@ script = ExtResource("1_pb2ix")
 npc_id = &"wat"
 traits = Array[StringName]([&"patient", &"stubborn", &"cheerful"])
 interests = Array[StringName]([&"cheerful", &"hardworking", &"stubborn"])
-hobby = "whittling spoons nobody asked for"
-fear = "a tree that falls uphill"
+hobby = "making spoons that nobody wants"
+fear = "a tree that falls the wrong way"
 food = &"mushroom_broth"
 loved = Array[StringName]([&"heartwood", &"duskwood", &"axe"])
 liked = Array[StringName]([&"wooden_bowl", &"ale", &"nuts", &"leather", &"living_bark"])
 disliked = Array[StringName]([&"stones", &"iron_ore", &"fish_soup"])
 hated = Array[StringName]([&"torch"])
-stories = PackedStringArray("Oak, ash, beech. Oak\'s a grandfather, ash a cousin. Beech never writes.", "I plant one for every one I fell. In spring, mind. In winter I only promise.", "I burnt down my father\'s wood. Eleven years old, with a torch, showing off. It took three days.", "I\'ve planted four thousand and some since. I reckon I\'ll be even at about seventy.")
+stories = PackedStringArray("I know every tree here. The oak is the grandfather. The birch talks too much.", "When I cut a tree down, I plant a new one. In winter I only promise it.", "When I was eleven, I played with fire. I burned down my father\'s forest. It burned for three days.", "I have planted four thousand trees since then. When I am seventy, I will have paid it all back.")
 lines = {
-"close": PackedStringArray("There\'s a young oak by the south gate. I\'ve been calling it by thy name.")
+"close": PackedStringArray("There is a young tree by the south gate. I gave it your name.")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -24,8 +24,8 @@ quests = Array[Dictionary]([{
 "n": 5,
 "reward": &"logs",
 "reward_n": 15,
-"thanks": "There's a grove in this bag. In a hundred years.",
-"words": "Seed! Five handfuls of nuts from the squirrels' own stock. They plant as badly as I do."
+"thanks": "There is a whole forest in this bag! Come back in a hundred years.",
+"words": "I want to plant new trees. Bring me five handfuls of nuts! Do not tell the squirrels."
 }, {
 "at": 60,
 "item": &"heartwood",
@@ -33,8 +33,8 @@ quests = Array[Dictionary]([{
 "points": 3,
 "reward": &"heartwood",
 "reward_n": 3,
-"thanks": "Sit. Go on. ...Does it creak? It does not creak!",
-"words": "I want to make one good chair before I die. Two pieces of heartwood."
+"thanks": "Sit down! Go on! ...Did it make a sound? No! It is perfect!",
+"words": "I want to make one really good chair in my life. I need two pieces of heartwood."
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

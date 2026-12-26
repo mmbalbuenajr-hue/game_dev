@@ -162,6 +162,11 @@ func stamp(at: Vector2, heading: int, foot: int) -> bool:
 	return true
 
 
+func _wetness_of_him() -> float:
+	var him := get_tree().get_first_node_in_group(&"player") as Player
+	return him.wading.soaking.amount if him and him.wading else 0.0
+
+
 ## Wears every print by `seconds` of game time; worn-out prints go.
 func advance(seconds: float) -> void:
 	if _prints.is_empty():
@@ -217,7 +222,11 @@ func _physics_process(_delta: float) -> void:
 		_walked = fmod(_walked, stride)
 		var dir := step.normalized()
 		var side := dir.orthogonal() * (foot_offset if _foot == 1 else -foot_offset)
-		stamp(at + side, posmod(roundi(dir.angle() / (PI / 4.0)), 8), _foot)
+		if stamp(at + side, posmod(roundi(dir.angle() / (PI / 4.0)), 8), _foot):
+			var soaked := _wetness_of_him()
+			if soaked > 0.15: # wet boots leave dark prints on any ground
+				_prints[-1][3] = maxf(float(_prints[-1][3]), 0.35 + 0.65 * soaked)
+				_prints[-1][4] = maxf(float(_prints[-1][4]), 0.4 + 0.6 * soaked)
 		_foot = 1 - _foot
 	_last = at
 

@@ -193,6 +193,8 @@ const LAYER_NODES := {
 var remote: bool = false
 var remote_peer: int = 0
 var remote_boat: bool = false
+var talking: bool = false ## with one of the townsfolk (Conversation)
+var view_shift := Vector2.ZERO ## px the camera looks past him (Conversation)
 var wading: Wading ## him in the water: how deep, how fast, what is seen of him
 var mount: Mount ## the horse under him
 var _saddle := Vector2.ZERO ## how far his figure is moved onto it
@@ -383,11 +385,11 @@ func remote_frame() -> void:
 
 ## Is a key held for him? (Not while a screen is open over a co-op game.)
 func _held(action: StringName) -> bool:
-	return not Coop.busy and Input.is_action_pressed(action)
+	return not is_deaf() and Input.is_action_pressed(action)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Coop.busy:
+	if is_deaf():
 		return
 	if is_resting():
 		for action: StringName in [&"attack", &"attack_heavy", &"interact", &"stance"]:
@@ -1306,6 +1308,11 @@ func resistance() -> float:
 	return clampf(equipment.total(&"defense") * resist_per_defense, 0.0, max_resist)
 
 
+## He hears no keys: a screen is open over a co-op game, or he is talking to somebody.
+func is_deaf() -> bool:
+	return Coop.busy or talking
+
+
 ## Out of his depth: he swims (no fighting, no tools).
 func is_swimming() -> bool:
 	return wading != null and wading.state == Wading.SWIMMING
@@ -1761,7 +1768,7 @@ func _physics_process(delta: float) -> void:
 		health = minf(health + _health_regen * delta, max_health)
 		vitals_changed.emit()
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	if Coop.busy:
+	if is_deaf():
 		input = Vector2.ZERO
 	_update_combat_timers(delta)
 	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0 or fishing_lock:
@@ -1778,7 +1785,7 @@ func _physics_process(delta: float) -> void:
 	_update_potions(delta)
 	_eating = maxf(_eating - delta, 0.0)
 	if is_resting():
-		if input != Vector2.ZERO or (Input.is_action_just_pressed(&"dash") and not Coop.busy):
+		if input != Vector2.ZERO or (Input.is_action_just_pressed(&"dash") and not is_deaf()):
 			rest.get_up()
 		else:
 			_sprinting = false
@@ -1801,7 +1808,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if mount:
 		_sprinting = false
-		if Input.is_action_just_pressed(&"dash") and not Coop.busy:
+		if Input.is_action_just_pressed(&"dash") and not is_deaf():
 			mount.leap()
 		velocity = mount.ride(input, _held(&"sprint"), delta) + _knock
 		_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
@@ -1817,9 +1824,9 @@ func _physics_process(delta: float) -> void:
 		_follow_camera(delta)
 		_update_animation(false, delta)
 		return
-	if Input.is_action_just_pressed(&"dash") and not fishing_lock and not Coop.busy:
+	if Input.is_action_just_pressed(&"dash") and not fishing_lock and not is_deaf():
 		dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
-	if combat_stance and face_mouse_on_guard and not Coop.busy and not _attack and not is_dashing() and _reacting <= 0.0:
+	if combat_stance and face_mouse_on_guard and not is_deaf() and not _attack and not is_dashing() and _reacting <= 0.0:
 		var to_mouse := get_global_mouse_position() - body_position()
 		if to_mouse.length() > 4.0:
 			facing = facing_from(to_mouse) # on guard he faces his aim
@@ -1905,7 +1912,7 @@ func _follow_camera(delta: float) -> void:
 ## speeds, like walking with the shield up, that read as the whole screen shaking.)
 func _place_camera() -> void:
 	if camera:
-		camera.global_position = drawn_position() + _cam_offset
+		camera.global_position = drawn_position() + _cam_offset + view_shift
 
 
 ## His drawn position between the last two physics steps (what physics interpolation draws).
@@ -2453,7 +2460,7 @@ func save_state() -> Dictionary:
 	for i in potions.size():
 		charges.append(potion_charges(i))
 	return {"position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
-		"meal": [meal.resource_path if meal else "", meal_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
+		"soaked": [wading.soaking.amount, wading.soaking.line] if wading else [0.0, 0.0], "meal": [meal.resource_path if meal else "", meal_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
 
 
 func load_state(state: Dictionary) -> void:
@@ -2482,6 +2489,9 @@ func load_state(state: Dictionary) -> void:
 		global_position = respawn_point
 	elif fort and fort.is_taken(current_cell()) and fort.kind_at(Fort.cell_at(global_position)) != &"gate":
 		global_position = respawn_point # a wall stands there now
+	if wading:
+		wading.soaking.amount = float(state.get("soaked", [0.0, 0.0])[0])
+		wading.soaking.line = float(state.get("soaked", [0.0, 0.0])[1])
 	velocity = Vector2.ZERO
 	reset_physics_interpolation()
 	snap_camera()

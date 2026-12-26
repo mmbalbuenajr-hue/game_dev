@@ -8,16 +8,16 @@ npc_id = &"hob"
 pace = 1.2
 traits = Array[StringName]([&"cheerful", &"brave", &"generous"])
 interests = Array[StringName]([&"cheerful", &"gruff", &"gossip"])
-hobby = "singing down the shaft to hear it answer"
-fear = "the day it answers first"
+hobby = "singing into my mine. It sings back"
+fear = "the day it sings first"
 food = &"roast_boar"
 loved = Array[StringName]([&"iron_ore", &"horn_lantern", &"dusk_shard"])
 liked = Array[StringName]([&"ale", &"wooden_bowl", &"torch", &"tallow_candle", &"pickaxe"])
 disliked = Array[StringName]([&"herb_salad", &"scrolls", &"book_green"])
 hated = Array[StringName]([&"wisp_essence", &"nightbell"])
-stories = PackedStringArray("I was born in a cellar. Mother said I dug my way out.", "I\'ve been buried twice. The second time I took lunch.", "There were six of us at Blackmoor pit when the roof came down. I\'m the one who\'d gone up for a drink.", "So I sing loud enough for six. Somebody has to.")
+stories = PackedStringArray("I was born under a house. My mother says I dug my way out.", "A mine fell on me two times. The second time, I had my lunch with me.", "There were six of us in the old mine when the roof fell. I had gone up to drink. Only I lived.", "So I sing as loud as six men. Somebody has to.")
 lines = {
-"close": PackedStringArray("If ever a roof falls on thee, listen for me. I\'ll be the one digging.")
+"close": PackedStringArray("If a roof ever falls on you, listen for my song. I will dig you out!")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -25,8 +25,8 @@ quests = Array[Dictionary]([{
 "n": 4,
 "reward": &"iron_ore",
 "reward_n": 6,
-"thanks": "Let there be light! ...That one's taken, is it?",
-"words": "It is dark as sin down there. Four candles, friend?"
+"thanks": "Now I can see! ...Oh. It is very dirty down here.",
+"words": "It is so dark in my mine! Can you bring me four candles, my friend?"
 }, {
 "at": 60,
 "item": &"dusk_shard",
@@ -34,8 +34,8 @@ quests = Array[Dictionary]([{
 "points": 4,
 "reward": &"iron_ore",
 "reward_n": 15,
-"thanks": "Only stones. ...Warm stones. I'll sleep now.",
-"words": "I dug up a splinter of something that glowed. I threw it back. Now I dream of it. Bring me two, so I know they're only stones."
+"thanks": "Only stones. ...Warm stones. Good. Now I can sleep.",
+"words": "I found a stone that glowed in the dark. I threw it away. Now I dream about it. Bring me two. I must know that they are only stones!"
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

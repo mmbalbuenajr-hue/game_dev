@@ -7,12 +7,18 @@ extends Node2D
 
 const LEAF := preload("res://assets/art/water/leaves.png") # 5x5 frames
 const LEAVES := 6
+const BANK_ZERO := 128.0
+const BANK_STEP := 32.0 ## of the byte for a tile
 const NOISES := "res://assets/audio/water/%s.ogg"
 
 static var rules: WaterRules = preload("res://data/water/rules.tres")
 
 var tiles: Dictionary = {} ## cell with river water -> {"s", "t", "half", "flow", "river", "bank"}
 var _corners: Dictionary = {}
+var _ponds: Dictionary = {}
+var _banks := PackedByteArray() # a byte a tile corner: tiles to the waterline (BANK_ZERO: on it)
+var _bank_rect := Rect2i() # the corners it holds
+var _shore: TileMapLayer # the wet earth beside the water: the same shader, no water
 var _water: TileMapLayer
 var _mat: ShaderMaterial
 var _leaves: Array = [] # [place, picture, age, sway]
@@ -69,7 +75,53 @@ func lay(water: TileMapLayer, ground: TileMapLayer, wilds: Wilds, entities: Node
 			continue
 		water.set_cell(c, 0, wang[bits], (c.x * 7 + c.y * 13) & 7 if bits == 15 else 0)
 		tiles[c] = is_
+	# the shader draws the waterline as a curve, and wet earth a little beyond it: that may lie on tiles without water
+	_shore = TileMapLayer.new()
+	_shore.name = "RiverShore"
+	_shore.tile_set = water.tile_set
+	_shore.material = water.material.duplicate() # (the same but for this; what the seasons and the rain change is passed on in _process)
+	(_shore.material as ShaderMaterial).set_shader_parameter(&"shore_only", true)
+	_shore.collision_enabled = false
+	_shore.rendering_quadrant_size = water.rendering_quadrant_size
+	water.add_sibling(_shore)
+	for c: Vector2i in water.get_used_cells(): # (ponds and the lake too)
+		for i in 9:
+			var by := c + Vector2i(i % 3 - 1, i / 3 - 1)
+			if water.get_cell_source_id(by) < 0 and _shore.get_cell_source_id(by) < 0:
+				_shore.set_cell(by, 0, pictures["GGGG"], 0)
 	_carve(ground, wilds, entities)
+	_find_ponds(wilds, pictures)
+
+
+## The corners in and by the ponds and the lake: corner -> tiles to the waterline.
+func _find_ponds(wilds: Wilds, pictures: Dictionary) -> void:
+	var keys := {}
+	for key: String in pictures:
+		keys[pictures[key]] = key
+	var wet := {}
+	for c in _water.get_used_cells():
+		if tiles.has(c):
+			continue
+		var key: String = keys.get(_water.get_cell_atlas_coords(c), "DDDD")
+		for i in 4:
+			var corner := c + Vector2i(i & 1, i >> 1)
+			wet[corner] = bool(wet.get(corner, false)) or key[i] == "G"
+	for corner: Vector2i in wet.keys():
+		for y in range(-1, 2):
+			for x in range(-1, 2):
+				var at := corner + Vector2i(x, y)
+				if not wet.has(at):
+					wet[at] = false
+	for corner: Vector2i in wet:
+		var far := INF if WildsGen.CORE.grow(1).has_point(corner) else wilds.gen._pond_shore(Vector2(corner))
+		if far == INF: # the old map's: they are only known by their tiles
+			var same := 0
+			for i in 9:
+				same += 1 if bool(wet.get(corner + Vector2i(i % 3 - 1, i / 3 - 1), false)) == wet[corner] else 0
+			far = (0.5 + (same - 5) * 0.2) * (-1.0 if wet[corner] else 1.0)
+		elif (far < 0.0) != bool(wet[corner]):
+			far = -0.1 if wet[corner] else 0.1
+		_ponds[corner] = far
 
 
 ## The old map was made before there was a river: its banks are bare earth, and nothing grows in the water.
@@ -84,7 +136,7 @@ func _carve(ground: TileMapLayer, wilds: Wilds, entities: Node2D) -> void:
 		var now := was
 		for i in 4:
 			var corner: Variant = _corners.get(c + Vector2i(i & 1, i >> 1))
-			if corner != null and float(corner["bank"]) < 2.0:
+			if corner != null and RiverMap.is_bare(Vector2(c + Vector2i(i & 1, i >> 1)), float(corner["bank"])):
 				now &= ~(1 << i)
 		if now != was:
 			ground.set_cell(c, 0, wilds.gen._wang[now], 0)
@@ -141,11 +193,25 @@ func give_map(rect: Rect2i) -> void:
 			var i := (p.y * side.x + p.x) * 2
 			raw[i] = float(is_["s"]) * 16.0
 			raw[i + 1] = float(is_["t"]) * 16.0
+	_bank_rect = Rect2i(rect.position, side)
+	_banks.resize(side.x * side.y)
+	_banks.fill(255)
+	for c: Vector2i in _corners:
+		if _corners[c] != null and _bank_rect.has_point(c):
+			_banks[(c.y - rect.position.y) * side.x + c.x - rect.position.x] = clampi(roundi(BANK_ZERO + float(_corners[c]["bank"]) * BANK_STEP), 0, 255)
+	for c: Vector2i in _ponds:
+		if _bank_rect.has_point(c):
+			var i := (c.y - rect.position.y) * side.x + c.x - rect.position.x
+			_banks[i] = mini(_banks[i], clampi(roundi(BANK_ZERO + float(_ponds[c]) * BANK_STEP), 0, 254))
+	_ponds = {}
+	_mat.set_shader_parameter(&"bank_map", ImageTexture.create_from_image(Image.create_from_data(side.x, side.y, false, Image.FORMAT_R8, _banks)))
 	var img := Image.create_from_data(side.x, side.y, false, Image.FORMAT_RGF, raw.to_byte_array())
 	_mat.set_shader_parameter(&"river_map", ImageTexture.create_from_image(img))
 	_mat.set_shader_parameter(&"river_from", Vector2(rect.position * 16))
 	_mat.set_shader_parameter(&"river_size", Vector2(side))
 	_mat.set_shader_parameter(&"river_on", true)
+	for what: StringName in [&"river_map", &"river_from", &"river_size", &"river_on", &"bank_map"]:
+		(_shore.material as ShaderMaterial).set_shader_parameter(what, _mat.get_shader_parameter(what))
 	_corners = {}
 
 
@@ -164,6 +230,19 @@ func cap(cell: Vector2i) -> float:
 
 static func cell_at(world: Vector2) -> Vector2i:
 	return Vector2i((world / 16.0).floor())
+
+
+## Tiles to the waterline as it is drawn (but for its fine frays), negative in the water; 4 far from any water.
+func bank_at(world: Vector2) -> float:
+	var q := world / 16.0 - Vector2(_bank_rect.position)
+	var x := floori(q.x)
+	var y := floori(q.y)
+	if x < 0 or y < 0 or x >= _bank_rect.size.x - 1 or y >= _bank_rect.size.y - 1 or _banks.is_empty():
+		return 4.0
+	var i := y * _bank_rect.size.x + x
+	var fx := q.x - x
+	var fy := q.y - y
+	return (lerpf(lerpf(_banks[i], _banks[i + 1], fx), lerpf(_banks[i + _bank_rect.size.x], _banks[i + _bank_rect.size.x + 1], fx), fy) - BANK_ZERO) / BANK_STEP
 
 
 func is_river(world: Vector2) -> bool:
@@ -216,6 +295,7 @@ func _process(delta: float) -> void:
 	if _look <= 0.0:
 		_look = 0.3
 		_listen()
+		(_shore.material as ShaderMaterial).set_shader_parameter(&"snow", _mat.get_shader_parameter(&"snow"))
 		_fall(view.grow(20.0))
 		var weather := get_tree().get_first_node_in_group(&"weather") as Weather
 		if weather and absf(weather.rain - _rain) > 0.02:

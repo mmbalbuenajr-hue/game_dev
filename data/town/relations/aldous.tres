@@ -8,15 +8,15 @@ npc_id = &"aldous"
 traits = Array[StringName]([&"curious", &"gentle", &"proud"])
 interests = Array[StringName]([&"curious", &"patient", &"superstitious"])
 hobby = "tasting things to see what they are"
-fear = "a cure that comes a day late"
+fear = "a medicine that comes too late"
 food = &"marsh_tea"
 loved = Array[StringName]([&"frostbloom", &"nightbell", &"wisp_essence", &"great_tome"])
 liked = Array[StringName]([&"marshwort", &"slime_core", &"book_green", &"scrolls", &"gloomcap"])
 disliked = Array[StringName]([&"wooden_club", &"boar_meat", &"ale"])
 hated = Array[StringName]([&"coin", &"iron_tools"])
-stories = PackedStringArray("I studied at Montpellier. Briefly. There was a fire. There is always a fire.", "The purple one? I made it for the toothache. The tooth is still in the ceiling.", "In the year of the great sickness I had a cure. It took me nine days to make. My daughter had eight.", "I still make it, every spring. Nobody has needed it since. I pray I waste it every year of my life.")
+stories = PackedStringArray("I went to a big school far away. Then there was a fire. There is always a fire.", "The purple drink? I made it for a bad tooth. The tooth is still in the roof.", "Many years ago, a sickness came. I made a medicine. It took nine days. My daughter had only eight.", "I still make it every spring. Nobody has needed it. I hope nobody ever will.")
 lines = {
-"close": PackedStringArray("Should\'st thou ever fall sick, send for me first. First, dost hear?")
+"close": PackedStringArray("If you are ever sick, come to me first. First! Do you hear me?")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -24,8 +24,8 @@ quests = Array[Dictionary]([{
 "n": 6,
 "reward": &"salve",
 "reward_n": 2,
-"thanks": "Splendid! Smell that. ...No? Well, I like it.",
-"words": "Six sprigs of marshwort, with the roots. The roots are the clever part."
+"thanks": "Wonderful! Smell that! ...No? Well, I like it.",
+"words": "I need six marshwort plants, with the roots. The roots are the best part!"
 }, {
 "at": 60,
 "item": &"nightbell",
@@ -33,8 +33,8 @@ quests = Array[Dictionary]([{
 "points": 5,
 "reward": &"salve",
 "reward_n": 5,
-"thanks": "There. Another year's worth. Let it gather dust, please God.",
-"words": "It is time to make her cure again. It wants two nightbells, picked in the dark."
+"thanks": "There. It is ready for another year. I hope we never need it.",
+"words": "It is time to make my daughter's medicine again. I need two nightbells. They only open in the dark."
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

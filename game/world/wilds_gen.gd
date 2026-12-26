@@ -164,7 +164,7 @@ func road(at: Vector2) -> float:
 
 ## Bare dirt at a tile corner? (roads: those near, or null to look)
 func is_dirt(corner: Vector2, near_road: bool = true) -> bool:
-	return (_dirt.get_noise_2dv(corner) > 0.22 and not _kept(corner)) or shore(corner) < 2.2 or (near_road and road(corner) < ROAD_HALF) or OldGraveyard.trodden(corner)
+	return (_dirt.get_noise_2dv(corner) > 0.22 and not _kept(corner)) or _pond_shore(corner) < 2.2 or RiverMap.is_bare(corner, RiverMap.bank(corner)) or (near_road and road(corner) < ROAD_HALF) or OldGraveyard.trodden(corner)
 
 
 ## The graveyard's own ground: only its paths are bare.
@@ -220,7 +220,7 @@ func step(work: Dictionary) -> bool:
 				var w := road(at) if near_road else INF
 				work["bank"][i] = b
 				work["way"][i] = w
-				dirt.append(b < 2.2 or w < ROAD_HALF or (_dirt.get_noise_2dv(at) > 0.22 and not _kept(at)) or OldGraveyard.trodden(at))
+				dirt.append((b < 2.2 and _pond_shore(at) < 2.2) or (b < 3.0 and RiverMap.is_bare(at, RiverMap.bank(at))) or w < ROAD_HALF or (_dirt.get_noise_2dv(at) > 0.22 and not _kept(at)) or OldGraveyard.trodden(at))
 		work["row"] += 5
 		if work["row"] >= side:
 			work["stage"] = 1

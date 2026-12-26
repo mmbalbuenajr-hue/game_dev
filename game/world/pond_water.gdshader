@@ -30,9 +30,11 @@ uniform vec4 lake = vec4(0.0);
 // Rivers (Rivers.give_map): a texel a tile corner, how far down the river and how far across it (px). There the water
 // runs: streaks along the flow, its bed seen in the shallows, white water over the fords.
 uniform sampler2D river_map : filter_nearest, repeat_disable;
+uniform sampler2D bank_map : filter_linear, repeat_disable; // a texel a tile corner: tiles to the waterline (128: on it, 32 a tile)
 uniform vec2 river_from = vec2(0.0);
 uniform vec2 river_size = vec2(1.0);
 uniform bool river_on = false;
+uniform bool shore_only = false; // the layer beside the water
 uniform float rain = 0.0; // drops ring every water
 uniform vec4 river_shallow : source_color = vec4(0.300, 0.375, 0.330, 1.0);
 uniform vec4 river_middle : source_color = vec4(0.150, 0.245, 0.250, 1.0);
@@ -127,8 +129,25 @@ void fragment() {
 	float twinkle = step(0.9985, h) * step(0.9, sin(t * 2.3 + h * 97.0));
 	col = mix(col, glint_color.rgb, twinkle * 0.75);
 
-	vec2 run = river_on ? river_at(p + 0.5) : vec2(0.0);
+	// the river's edge: a smooth line through the tile corners' distances, frayed by small noise
+	float edge = 9.0;
+	if (river_on) {
+		vec2 q = (p + 0.5 - river_from) / 16.0;
+		edge = (texture(bank_map, (q + 0.5) / river_size).r * 255.0 - 128.0) / 32.0;
+		if (edge < 1.6) {
+			edge += (blobs(p / 11.0) - 0.5) * 0.62 + (blobs(p / 4.5 + 40.0) - 0.5) * 0.30;
+		}
+	}
+	bool drawn = edge < 1.2; // near enough to an edge, or in the water, to be drawn by that line
+	vec2 run = drawn ? river_at(p + 0.5) : vec2(0.0);
 	bool runs = run.x > 0.0;
+	if (drawn) {
+		watery = 1.0;
+		if (!runs) { // a pond: its colours without the tile's own square shading
+			col *= 1.0 / max(1.0 - clamp((0.165 - lum) * 3.0, 0.0, 0.25), 0.1);
+		}
+	}
+	float cover = 1.0;
 	if (runs) {
 		run = floor(run);
 		base = level < 0.5 ? mix(river_shallow.rgb, river_middle.rgb, level * 2.0) : mix(river_middle.rgb, river_deep.rgb, (level - 0.5) * 2.0);
@@ -141,8 +160,7 @@ void fragment() {
 		vec3 bed = mix(vec3(0.335, 0.315, 0.245), vec3(0.40, 0.375, 0.29), step(0.5, blobs(p / vec2(13.0, 8.0))));
 		bed = mix(bed, mix(vec3(0.24, 0.25, 0.23), vec3(0.50, 0.49, 0.43), step(0.72, peb)), stone);
 		bed = mix(bed, bed * 1.18, stone * step(off.y, -0.08));
-		base = mix(base, mix(bed, river_shallow.rgb, 0.36), seen * 0.92);
-		base *= 1.0 - clamp((0.165 - lum) * 3.0, 0.0, 0.25);
+		base = mix(base, mix(bed, river_shallow.rgb, 0.36 + 0.3 * smoothstep(-0.2, -1.6, edge)), seen * 0.92);
 		// long streaks go by, faster out in the middle
 		float quick = 15.0 + 12.0 * clamp(v * 1.6, 0.0, 1.0);
 		float a1 = blobs(vec2((run.x - t * quick) / 26.0, run.y / 2.6));
@@ -150,13 +168,32 @@ void fragment() {
 		float light = step(0.80, a1) * 0.85 + step(0.83, a2) * 0.6;
 		float dark = step(a1, 0.17);
 		col = base * (1.0 - 0.13 * dark);
-		col = mix(col, crest_color.rgb, clamp(light, 0.0, 1.0) * (0.30 - 0.10 * level));
+		col = mix(col, crest_color.rgb, clamp(light, 0.0, 1.0) * (0.30 - 0.10 * level) * smoothstep(-0.5, -1.7, edge));
 		// white water: at the bank a thin line, over a ford's shallows broken caps
 		float cap = blobs(vec2((run.x - t * quick * 1.25) / 9.0, run.y / 2.3 + 19.0));
 		float shoal = smoothstep(0.42, 0.10, v) * smoothstep(1.0, 20.0, 62.0 - abs(run.y));
 		col = mix(col, vec3(0.66, 0.73, 0.70), step(0.905 - 0.03 * shoal, cap) * shoal * 0.75);
 	}
-	if (rain > 0.02) { // each drop a ring that spreads and goes
+	if (drawn) {
+		// where it meets the land: the bank's shade on the water, a lapping line of light, then wet earth that dries outward
+		float lap = edge + 0.07 * sin(t * 1.1 + blobs(p / 21.0) * 12.0);
+		col = mix(col, col * 0.72, step(-0.20, lap) * step(lap, -0.06));
+		col = mix(col, vec3(0.62, 0.68, 0.62), step(-0.40, lap) * step(lap, -0.27) * step(0.42, blobs(vec2(p.x + t * 2.0, p.y) / vec2(7.0, 5.0))) * 0.42);
+		if (edge >= 0.0) {
+			float grit = hash(p);
+			vec3 wet = mix(vec3(0.150, 0.112, 0.085), vec3(0.205, 0.150, 0.108), blobs(p / 6.0));
+			col = edge < 0.13 ? vec3(0.092, 0.070, 0.058) : wet * (0.92 + 0.16 * step(0.8, grit));
+			vec2 pc = floor(p / 6.0);
+			vec2 po = fract(p / 6.0) - vec2(0.3 + 0.4 * hash(pc + 2.0), 0.35 + 0.3 * hash(pc + 7.0));
+			float peb2 = step(0.80, hash(pc + 13.0)) * step(length(po * vec2(1.0, 1.25)), 0.12 + 0.16 * hash(pc + 5.0));
+			if (peb2 > 0.5 && edge > 0.13) {
+				col = mix(vec3(0.30, 0.29, 0.27), vec3(0.47, 0.45, 0.40), step(po.y, 0.0));
+			}
+			float dry = smoothstep(0.30, 0.95, edge);
+			cover = peb2 > 0.5 && edge < 0.9 ? 1.0 : step(dry, bayer[bx + by * 4] / 16.0 * 0.98) * (edge < 0.95 ? 1.0 : 0.0);
+		}
+	}
+	if (rain > 0.02 && !(drawn && edge >= 0.0)) { // each drop a ring that spreads and goes
 		vec2 g = floor(p / 13.0);
 		float beat = t * 1.3 + hash(g) * 9.0;
 		float turn = floor(beat);
@@ -170,7 +207,7 @@ void fragment() {
 
 	// ice: pale, with white cracks and blown snow by the banks
 	bool open = runs || (p.x >= lake.x && p.x < lake.z && p.y >= lake.y && p.y < lake.w);
-	if (ice > 0.0 && !open && v * 0.9 + blobs(p / 22.0) * 0.35 < ice * 1.45) {
+	if (ice > 0.0 && !open && !(drawn && edge >= 0.0) && v * 0.9 + blobs(p / 22.0) * 0.35 < ice * 1.45) {
 		vec3 sheet = mix(vec3(0.66, 0.76, 0.84), vec3(0.36, 0.50, 0.62), level * 1.1);
 		float shine = step(0.62, fract((p.x + p.y * 2.0) / 90.0 + blobs(p / 60.0) * 0.6)) * step(fract((p.x + p.y * 2.0) / 90.0), 0.92);
 		sheet += 0.035 * shine;
@@ -184,5 +221,11 @@ void fragment() {
 	}
 	vec3 bank = mix(vec3(0.29, 0.34, 0.42), vec3(0.56, 0.62, 0.71), clamp((lum - 0.08) * 3.6, 0.0, 1.0));
 	vec3 earth = mix(c.rgb, bank, step(blobs(p / 17.0) * 0.98 + 0.01, snow));
-	COLOR = vec4(mix(earth, col, watery), c.a);
+	if (drawn && edge >= 0.0) { // winter lies on the bank too
+		col = mix(col, vec3(0.50, 0.56, 0.65), step(blobs(p / 17.0) * 0.98 + 0.01, snow) * step(0.13, edge));
+	}
+	if (river_on && !drawn && shore_only) {
+		cover = 0.0;
+	}
+	COLOR = vec4(mix(earth, col, watery), c.a * cover);
 }

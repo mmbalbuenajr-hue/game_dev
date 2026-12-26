@@ -14,6 +14,7 @@ const NOTCH := 0.05 ## seconds between two steps (touchpads send a flood of whee
 
 static var now: float = 1.0 ## the zoom drawn at this moment
 static var goal: float = 1.0 ## the step it is heading for
+static var close: bool = false ## he talks to somebody: the view goes in (Conversation)
 static var aloft: bool = false ## he flies: the land lies far below (Mount), whatever step he chose
 
 var camera: Camera2D
@@ -63,6 +64,7 @@ static func fill(p: CPUParticles2D, amount: int, shrink: bool = false) -> void:
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	aloft = false
+	close = false
 	goal = _nearest(GameSettings.zoom())
 	now = goal
 	_apply()
@@ -71,7 +73,7 @@ func _ready() -> void:
 
 ## One step closer (+1) or further away (-1). False at the end of the range.
 func step(by: int) -> bool:
-	if _wait > 0.0 or aloft:
+	if _wait > 0.0 or aloft or close:
 		return false
 	var all := _steps_now()
 	var i := all.find(_nearest(goal)) + by
@@ -96,11 +98,11 @@ func _process(delta: float) -> void:
 		_save_left -= delta
 		if _save_left <= 0.0:
 			GameSettings.set_zoom(goal)
-	var to := minf(goal, sky(get_viewport().get_stretch_transform().get_scale().x)) if aloft else goal
+	var to := minf(goal, sky(get_viewport().get_stretch_transform().get_scale().x)) if aloft else (_nearest(NEAREST) if close else goal)
 	if now == to:
-		_soaring = aloft
+		_soaring = aloft or close
 		return
-	_soaring = _soaring or aloft
+	_soaring = _soaring or aloft or close
 	now = lerpf(now, to, 1.0 - exp(-(SOAR if _soaring else GLIDE) * delta))
 	if absf(now - to) < 0.004:
 		now = to

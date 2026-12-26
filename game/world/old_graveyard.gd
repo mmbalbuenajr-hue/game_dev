@@ -48,11 +48,11 @@ const PATHS: Array = [
 	[Vector2(-42, 94.5), Vector2(-37, 95.2), Vector2(-31, 94.4), Vector2(-28, 96.6)],
 ]
 const EPITAPHS: Array = [
-	["Wat the miller", "His thumb was heavy"], ["Here lieth Joan", "Who warned ye all"], ["Ralf, ditcher", "He dug this one too"],
-	["Old Mabel", "Asleep at last"], ["Tom Reeve", "It was the mushrooms"], ["A knight", "His horse was faster"],
-	["Agnes and Piers", "Still quarrelling"], ["Brother Anselm", "He knew the date"], ["Hugh, woodcutter", "It fell the other way"],
-	["Cecily", "God keep thee, little one"], ["Giles the Bold", "Once"], ["No name", "He came out of the fog"],
-	["Walter, brewer", "Pour one here"], ["Maud", "She heard them knock"], ["The smith's son", "The boar won"], ["...", "The rain has had the rest"],
+	["Peter the baker", "He ate too much"], ["Here lies Joan", "She told you so"], ["Ralf", "He dug this hole too"],
+	["Old Mabel", "Now she can sleep"], ["Tom", "It was the mushrooms"], ["A knight", "His horse was faster"],
+	["Agnes and Piers", "Still fighting"], ["Brother Anselm", "He knew the day"], ["Hugh, woodcutter", "The tree fell the wrong way"],
+	["Cecily", "Sleep well, little one"], ["Giles the Brave", "He was brave once"], ["No name", "He came out of the fog"],
+	["Walter", "Please leave a beer here"], ["Maud", "She heard them knock"], ["The smith's son", "The boar won"], ["...", "The rain took the words"],
 ]
 const NEAR := 24.0
 const FONT := preload("res://assets/fonts/grenze_gotisch.woff2")

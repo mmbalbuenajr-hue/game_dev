@@ -104,6 +104,7 @@ var _news: bool = true
 var _news_left: float = 0.0
 var _segment: int = -1
 var _panel: TownsmanPanel
+var _talks: Conversation
 
 
 func _ready() -> void:
@@ -157,7 +158,10 @@ func _ready() -> void:
 	if hud:
 		_panel = TownsmanPanel.new()
 		_panel.town = self
-		hud.get_parent().add_child.call_deferred(_panel)
+		_talks = Conversation.new()
+		_talks.town = self
+		hud.get_parent().add_child.call_deferred(_talks)
+		hud.get_parent().add_child.call_deferred(_panel) # (over the talk screen)
 
 
 ## What lies in the stores on the first day.
@@ -936,18 +940,18 @@ func well_being(p: Person) -> float:
 ## What troubles him most, in his own words ("" if nothing does).
 func complaint(p: Person) -> String:
 	if not p.needs[&"shelter"]:
-		return {&"bed": "I have no bed to lie in!", &"walls": "There's a breach in my house!", &"door": "My room has no door", &"light": "My house is dark as a crypt",
-			&"chest": "WHERE DO I PUT MY THINGS?"}.get(housing(p)[0] if not housing(p).is_empty() else &"bed", "My house wants mending")
+		return {&"bed": "I have no bed! I sleep on the floor!", &"walls": "There is a hole in my house!", &"door": "My room has no door. Everybody looks in!", &"light": "It is so dark in my house",
+			&"chest": "Where do I put my things?"}.get(housing(p)[0] if not housing(p).is_empty() else &"bed", "My house is broken")
 	if not has_workplace(p):
-		return "I cannot ply my trade without a " + home.kind(p.data.needs_pieces.filter(func(k: StringName) -> bool: return pieces_in(p.data.workplace, [k] as Array[StringName]).is_empty())[0]).id.capitalize().to_lower()
+		return "I cannot work. I need a " + home.kind(p.data.needs_pieces.filter(func(k: StringName) -> bool: return pieces_in(p.data.workplace, [k] as Array[StringName]).is_empty())[0]).id.capitalize().to_lower()
 	if not p.needs[&"food"]:
-		return "The granary is empty, and so am I"
+		return "The food store is empty, and so is my belly"
 	if not p.needs[&"warmth"]:
-		return "There's no fire in my house"
+		return "It is cold in my house. I need a fire!"
 	if not p.needs[&"safety"]:
-		return "The wall stands open. I don't sleep."
+		return "The town wall is open! I cannot sleep!"
 	if not p.needs[&"supplies"]:
-		return "I have naught to work with"
+		return "I have nothing to work with"
 	return ""
 
 
@@ -1073,7 +1077,22 @@ func gift_to(player: Player, p: Person, slot: int) -> bool:
 
 
 func is_talking(who: Townsman) -> bool:
-	return _panel != null and _panel.visible and _panel.who == who
+	return (_panel != null and _panel.visible and _panel.who == who) or (_talks != null and _talks.is_with(who))
+
+
+## The player talks to him (Conversation).
+func converse(who: Townsman) -> void:
+	if _talks:
+		_talks.open(who)
+
+
+func is_shopping() -> bool:
+	return _panel != null and _panel.visible
+
+
+func close_shop() -> void:
+	if _panel and _panel.visible:
+		_panel.close()
 
 
 func open_panel(who: Townsman) -> void:

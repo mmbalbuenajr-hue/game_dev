@@ -342,4 +342,7 @@ func say(m: Townsman, words: String, emote: String = "", hold: float = 1.2) -> v
 
 
 func show_words(m: Townsman, words: String, emote: String, hold: float) -> void:
+	if town.is_talking(m): # the talk screen shows it
+		m.said = words
+		return
 	SpeechBubble.say(m.knight, words, 24.0 if m.is_seated() else 36.0, hold, emote)

@@ -141,8 +141,13 @@ other), `memory` (the last ten things that befell him or were told him), a `drea
 - **Talk**: `data/town/speech.json`, written by `tools/make_town_speech.py` (edit there: `a:` / `b:` lines, `{goods}`, `{pay}`, `{w}`...). `small_talk` is of their own
   lives: how he fares (the truth: `state`), tales from memory that pass from mouth to mouth. The jokes in `talk.json` fill the rest.
 - **Dreams** cost real coin at market and make him work a little better. The smith mends everybody's tools for coin; the tithe helps the poor trades.
-- **The hunter**: F shows what is on his mind on a parchment (the mouth: more), hearts, the dream; `wish` = things he pays well for; dragging anything onto the
-  panel is a gift. Now and then one walks up to him by himself (`_seek_hunter`), to ask, to tell, or with a present. Kills, knock-outs and blows are talked about.
+- **The hunter**: F talks to him (Talking, below); `wish` = things he pays well for. Now and then one walks up to him by himself (`_seek_hunter`), to ask, to tell, or with a present. Kills, knock-outs and blows are talked about.
+- **Talking** (`Conversation`, `game/town/conversation.gd`, group `conversation`): F at a townsman brings the view close; his words stand at the bottom, the
+  player's choices on the right (`choices()`: a favour, what he wishes for, buy and sell, how are you, about yourself, news, a drink, a gift, goodbye; only what
+  fits him now). Mouse, W/S + F, 1-9; Esc leaves. While it is open `Player.talking` keeps the player still. `TownsmanPanel` is only the shop. New things to
+  say to someone: a line in `choices()`, an answer in `choose()`, the words in `make_town_speech.py` (`talk`, `you`).
+- **Easy English** (Manny's rule): not everybody's first language is English. Short sentences, everyday words, "you" and never "thou", one plain joke at a time,
+  no idioms. The jokes in `talk.json` are written by `tools/make_town_talk.py`; edit there.
 - **Font**: speech, signs, epitaphs and what is personal in the panel are in Grenze Gotisch (`assets/fonts/grenze_gotisch.woff2`, OFL), in capitals and small letters:
   never write speech in capitals. Numbers, item names and the rest of the UI stay in Silkscreen.
 

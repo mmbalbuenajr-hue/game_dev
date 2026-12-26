@@ -32,7 +32,7 @@ No farming: talk counts once a day, one gift a day and three a week, the same gi
 the stores only count what is given beyond all that was ever taken out.
 
 **Theft**: taking from a chest in a townsman's house. Seen (anybody awake in the room): at once. Unseen: he misses it at dawn. What the
-player put there himself he may take back. **Promises**: click what he asks for in his panel to give your word; three days, then it is broken.
+player put there himself he may take back. **Promises**: say yes when he asks, while talking, to give your word; three days, then it is broken.
 
 ## What it brings
 Per townsman (`benefits`: `at`, `kind`): `present`, `discount`, `recipe` (`Recipe.taught_by`: hidden at the workbench until taught), `secret`
@@ -42,7 +42,7 @@ Foes charge more (x1.2 / x1.5), a hostile one takes no gifts.
 He lets slip who he is as he warms: traits, tastes, hobby, food, fear (`secret()` / `learn()`); a gift shows its own taste.
 
 ## Screens
-- The townsman's panel (F): hearts (purple when he dislikes you; hover for the level, click for the Folk page), what he asks below his wares.
+- Talking (F, `Conversation`): hearts by his name; favours, wishes and gifts are choices in the list. The shop panel shows hearts too.
 - Menu, **Folk** (`PeoplePage`): the scale, nature, tastes (? until found out), what he asks, what happened lately. **Quests** (`QuestPage`): what was promised.
 - **F8** (`debug_folk`, `RelationDebugPanel`): move a score, jump to a level, set off any event, clear the limits, reveal, make them wish, happiness and morale. Host only.
 

@@ -2,7 +2,8 @@
 """Writes data/town/speech.json: what the townsfolk say about what really happens to them (TownMinds; docs/town.md "Minds").
 {a} speaks first, {b} is the other, {s} whom a tale is about, {w} the other one in it, {goods} "three carrots", {item} "carrots",
 {pay} "six", {ask} what he asked first, {dream}. A line starting with * is the moment the thing is done (coins, goods, a promise).
-Edit here and run it again, or edit the json itself. Medieval, dry, friendly; nothing later than about 1500."""
+Edit here and run it again, or edit the json itself. How they talk: easy English, see make_town_talk.py.
+Nothing later than about 1500."""
 import json
 from pathlib import Path
 
@@ -28,808 +29,878 @@ def one(text):
 
 S = {}
 S["buy"] = talk("""
-a: {b}! Hast thou {goods} to spare?
-b: For {pay} coin I have.
-a: *Done. And here is my hand on it. /coin
+a: {b}! Do you have {goods} for me?
+b: Yes, for {pay} coins.
+a: *Good! Here you are. /coin
 
-a: I need {goods}, {b}, or I sit idle.
-b: Then sit not. {Pay} coin.
-a: *Counted twice. It is all there. /coin
+a: I need {goods}, {b}. I cannot work without it.
+b: Then you are lucky. {Pay} coins.
+a: *Thank you! You saved my day. /coin
 
-a: What askest thou for {goods}?
-b: {Ask} coin.
-a: {Ask}! Did they come from Jerusalem?
-b: *{Pay}, then, and stop shouting. /coin
+a: How much for {goods}?
+b: {Ask} coins.
+a: {Ask}! Is it made of gold?
+b: *{Pay}, then. Please stop shouting. /coin
 
-a: {Goods}, if it please thee.
-b: It pleases me. Paying pleases me more.
-a: *{Pay} coin. Be pleased. /coin
+a: {Goods}, please.
+b: You said please! {Pay} coins.
+a: *I say thank you, too. /coin
 
-a: I've come about {item}.
-b: Everyone comes about {item}. Nobody asks how I fare.
-a: How farest thou?
-b: *Well. {Pay} coin. /laugh
+a: I came for {item}.
+b: Nobody asks how I am.
+a: How are you, {b}?
+b: *Very well! {Pay} coins. /laugh
 
-a: Is this thy best?
-b: It is my only.
-a: *Then it is the best. {Pay} coin, was it? /coin
+a: Is this the best you have?
+b: It is the only one I have.
+a: *Then it is the best! {Pay} coins. /coin
 
-a: {Goods}, {b}, and quickly. I left the fire lit.
-b: Thou always leav'st the fire lit.
-a: *Hence the quickly! Here, {pay} coin. /sweat
+a: {Goods}, {b}, and fast! My soup is on the fire!
+b: Again?
+a: *Yes, again! Here, {pay} coins! /sweat
 
-a: Wouldst take a chicken for {goods}?
-b: Thou hast no chicken.
-a: *I hoped it would not come up. {Pay} coin. /coin
+a: Can I pay you with a chicken?
+b: You have no chicken.
+a: *I hoped you did not know. {Pay} coins. /coin
 
-a: My neighbour says thine are the finest {item} in the shire.
-b: Which neighbour?
-a: *Thou, last week. {Pay} coin? /laugh
+a: Everyone says you have the best {item}.
+b: Who says that?
+a: *You do. Every day. {Pay} coins? /laugh
 """)
 S["buy_friend"] = talk("""
-a: {b}, old friend. {Goods}?
-b: For thee, {pay} coin. For others, more.
-a: *Say it louder, so the others hear. /coin
+a: {b}, my friend! Do you have {goods}?
+b: For you, {pay} coins. For others, more.
+a: *I am so happy that I am me. /coin
 
-a: I need {goods}. What do I owe?
-b: {Pay} coin and thy company tonight.
-a: *The coin is easier. Here. /laugh
+a: I need {goods}. How much?
+b: {Pay} coins, and you drink with me tonight.
+a: *The coins are the hard part. Here! /laugh
 
-a: Thy scales are kind today, {b}.
-b: *They know thee. {Pay} coin. /coin
+a: You make a good price today, {b}.
+b: *Because it is you. {Pay} coins. /coin
 """)
 S["buy_cold"] = talk("""
-a: {Goods}. I'm told thou sell'st them.
-b: Thou'rt told right. {Ask} coin.
-a: Robbery! In daylight!
-b: *{Pay}. And good day to thee. /anger
+a: {Goods}. You sell it, yes?
+b: Yes. {Ask} coins.
+a: That is far too much!
+b: *{Pay}. And do not come back. /anger
 
-a: I would not ask, were there any other.
-b: I would not sell, were it not {pay} coin.
-a: *Then we understand each other. /coin
+a: I do not like to ask you.
+b: I do not like to sell to you. {Pay} coins.
+a: *Good. We agree. /coin
 """)
 S["buy_food"] = talk("""
-a: {b}, feed me ere I eat my own hood.
-b: {Goods}. {Pay} coin.
-a: *Take it. Take the hood too. /laugh
+a: {b}, I am so hungry that I could eat my hat!
+b: Eat this. {Goods}, {pay} coins.
+a: *Thank you. My hat thanks you too. /laugh
 
-a: My belly has been talking since dawn.
-b: What says it?
-a: *{Goods}, it says. Here is {pay} coin. /coin
+a: My belly is talking to me.
+b: What does it say?
+a: *It says {goods}. Here, {pay} coins. /coin
 
-a: What is there to eat?
-b: {Goods}, still warm.
-a: *God bless this house. {Pay} coin. /coin
+a: What can I eat here?
+b: {Goods}. Still warm!
+a: *You are a good man. {Pay} coins. /coin
 
-a: I smelled {item} from across the street.
-b: That was the point of the open window.
-a: *A cruel trade. {Pay} coin. /coin
+a: I smelled {item} from my house!
+b: That is why my window is open.
+a: *You are very clever. {Pay} coins. /coin
 """)
 S["sell"] = talk("""
-a: {b}! I've {goods} with thy name on them.
-b: What does my name cost?
-a: {Pay} coin.
-b: *A fair name, then. Set them down. /coin
+a: {b}! I have {goods} for you.
+b: How much?
+a: {Pay} coins.
+b: *That is fair. Put it there. /coin
 
-a: Thou'lt be wanting {item}, I think.
-b: Now how didst thou know?
-a: Thou stand'st there doing nothing.
-b: *Ha! {Pay} coin, and mind thy tongue. /laugh
+a: You need {item}, {b}.
+b: How do you know?
+a: You are standing there and doing nothing.
+b: *Ha! You are right. {Pay} coins. /laugh
 
-a: {Goods}, fresh today.
-b: So thou saidst last time.
-a: And was I lying?
-b: *Only by a day. {Pay} coin. /coin
+a: {Goods}, fresh today!
+b: You said that last time.
+a: And was it fresh?
+b: *Almost. {Pay} coins. /coin
 
-a: I've more {item} than sense.
-b: That is not many, then.
-a: *Buy them for {pay} coin and I'll forget that. /laugh
+a: I have too much {item}!
+b: And I have too little.
+a: *Then we are both lucky! {Pay} coins. /laugh
 
-a: Feel the weight of that!
-b: *I feel it in my purse. {Pay} coin. /coin
+a: Feel how heavy this is!
+b: *My purse feels it too. {Pay} coins. /coin
 """)
 S["sell_merchant"] = talk("""
-a: {Goods}, Master Jocelin. What wilt thou give?
-b: {Pay} coin.
-a: Thou'lt sell them for twice that!
-b: *That is why men call it trade. /coin
+a: {Goods}, Jocelin. What do you pay?
+b: {Pay} coins.
+a: You will sell it for twice as much!
+b: *Of course. That is my job. /coin
 
-a: Look at these {item}. Look at them!
-b: I look. I see {pay} coin.
-a: Look longer.
-b: *Still {pay}. My eyes are honest. /coin
+a: Look at this {item}! Look how good it is!
+b: I am looking. I see {pay} coins.
+a: Look again!
+b: *Still {pay} coins. /coin
 
 a: Where will my {item} go, Jocelin?
-b: Beyond the forest, to a man with a big hat.
-a: *Tell him {a} sends them. {Pay} coin it is. /coin
+b: Far away, to a man with a very big hat.
+a: *Tell him that {a} says hello! /coin
 
-a: Is the caravan paying well?
-b: *It pays {pay} coin for {goods}. Today. /coin
+a: Do you pay well today?
+b: *{Pay} coins for {goods}. Today I am nice. /coin
 
-b: Ah, {a}! What dost thou bring me?
-a: {Goods}, and a sad tale.
-b: *{Pay} coin for the goods. Keep the tale. /laugh
+b: Ah, {a}! What do you have for me?
+a: {Goods}, and a sad story.
+b: *{Pay} coins. You can keep the story. /laugh
 """)
 S["mend"] = talk("""
-a: This edge would not cut butter, {b}.
-b: What hast thou done with it?
-a: Butter. /laugh
-b: *{Pay} coin, and give me a moment. /coin
+a: This blade does not cut anything, {b}.
+b: What did you do with it?
+a: I hit a stone. Many times. /sweat
+b: *{Pay} coins, and stop hitting stones. /coin
 
-a: Canst thou mend this, {b}?
-b: I can mend anything but its owner.
-a: *Only the tool, then. {Pay} coin. /coin
+a: Can you fix this, {b}?
+b: I can fix it. I cannot fix you.
+a: *Only the tool, please. {Pay} coins. /coin
 
-a: It makes a noise when I use it.
-b: What noise?
-a: Mostly mine. /laugh
-b: *Give it here. {Pay} coin. /coin
+a: My tool makes a strange sound.
+b: What sound?
+a: "Crack." /sweat
+b: *Give it to me. {Pay} coins. /coin
 
-a: The handle's loose, {b}.
-b: So was the last one. Dost thou shake them?
-a: *I talk with my hands. Here, {pay} coin. /coin
+a: The handle fell off, {b}.
+b: Again? What do you do with them?
+a: *I work! You should try it. Here, {pay} coins. /coin
 """)
 S["gift"] = talk("""
-a: Thou look'st thin, {b}. Eat this.
-b: I cannot pay thee.
-a: *I know. Eat it anyway.
-b: ...God keep thee, {a}.
+a: You look hungry, {b}. Eat this.
+b: I cannot pay you.
+a: *I know. Eat it.
+b: ...Thank you, {a}. You are a good friend.
 
-a: {Goods}. Take it. I had too much.
-b: Thou never hadst too much in thy life.
-a: *Hush and chew. /laugh
+a: {Goods}, for you. I had too much.
+b: You never have too much!
+a: *Be quiet and eat. /laugh
 
-a: When didst thou last eat, {b}?
-b: What day is it?
-a: *Here. Sit. Eat.
-b: I'll not forget it.
+a: When did you last eat, {b}?
+b: What day is it today?
+a: *Here. Sit down and eat.
+b: I will never forget this.
 
-a: *This fell off my table, {b}. Into thy hands. /laugh
-b: Thou'rt a poor liar and a good friend.
+a: *Oh no, I made too much food. Please help me, {b}. /laugh
+b: You are a bad liar and a good friend.
 """)
 S["visit"] = talk("""
-a: I was passing by, {b}.
-b: Thy work lies the other way.
-a: Then I was passing by slowly. /laugh
-b: Stay a while. The work won't run off.
+a: I was just walking by, {b}.
+b: But you work on the other side of town!
+a: I walk a lot. /laugh
+b: Then sit down for a moment.
 
-a: I had a mind to see a friendly face.
-b: And found mine instead?
-a: It will have to do. /laugh
+a: I wanted to see a friendly face.
+b: And you came to me?
+a: All the others were busy. /laugh
 
-a: Nothing is amiss, {b}. I only came to stand here.
-b: Then stand on that side. Thou'rt in my light.
-a: 'Tis good to see thee too.
+a: I need nothing, {b}. I only came to say hello.
+b: Then say it.
+a: Hello.
+b: Hello, my friend. That was nice.
 
 a: Tell me something, {b}. Anything.
-b: A snail is all house and no door.
-a: ...I'll think on that all day. /dots
+b: A snail is never far from home.
+a: ...I will think about that all day. /dots
 
-a: Dost remember the winter of the great snow?
-b: We burnt the bench.
-a: And thou wast sitting on it! /laugh
+a: Do you remember the winter with all the snow?
+b: We burned a chair to stay warm.
+a: You were still sitting on it! /laugh
 
-a: If thou couldst go anywhere, {b}?
-b: The sea. They say it has no other side.
-a: And if I came along?
-b: Then it would need one. /laugh
+a: If you could go anywhere, {b}, where would you go?
+b: To the sea. I have never seen it.
+a: Can I come too?
+b: Only if you carry the food. /laugh
 
-a: How many years have we known each other?
-b: All of them, it feels like. /laugh
-a: That is what I told the priest.
+a: How long have we been friends?
+b: I do not know. My hair was brown.
+a: You had hair?! /laugh
 """)
 S["invite_yes"] = talk("""
-a: The tavern tonight, {b}?
+a: Are you coming to the tavern tonight, {b}?
 b: Is Bart cooking?
-a: Aye.
-b: *Then I'll come for the ale. /mug
+a: Yes.
+b: *Then I will only drink. /mug
 
-a: I've two coins that want to be ale.
-b: *Then we must help them, {a}. Tonight. /mug
+a: I have two coins, {b}. They want to be beer.
+b: *Then we must help them! Tonight! /mug
 
-a: Thou hast worked enough for two, {b}. Tonight we sit.
-b: *I'll bring the thirst. /mug
+a: You worked so hard today, {b}. Come and drink with me!
+b: *Yes! My legs say yes too! /mug
 
-a: Save me a stool tonight, {b}?
-b: *The one by the hearth. If thou sing'st not.
-a: I promise nothing. /note
+a: Keep a chair for me tonight, {b}.
+b: *I will. But please do not sing.
+a: I will sing a little. /note
 """)
 S["invite_no"] = talk("""
-a: The tavern tonight, {b}?
-b: Nay, my bed has asked for me first.
-a: Beds are very jealous. /laugh
+a: Are you coming to the tavern tonight, {b}?
+b: No. My bed is waiting for me.
+a: Your bed can wait!
+b: It gets angry. /laugh
 
-a: Come drink with us tonight, {b}.
-b: My purse says no. It says it with an echo.
+a: Come and drink with us, {b}!
+b: I cannot. My purse is empty.
 a: Another night, then. /dots
 
-a: Wilt thou come out tonight, {b}?
-b: And see people? On purpose?
-a: Forget I asked. /laugh
+a: Will you come out tonight, {b}?
+b: And see people?
+a: Yes!
+b: No, thank you. /laugh
 
-a: One cup, {b}. One!
-b: Thy ones have a way of having brothers. Not tonight.
-a: Alas, he knows me. /mug
+a: One cup, {b}! Only one!
+b: Last time, "one" was seven.
+a: ...That is true. /mug
 """)
 S["tiff"] = talk("""
-a: Thou walk'st as if the street were thine, {b}.
-b: I walk as if thou wert not in it.
+a: You walk like this is your street, {b}!
+b: And you talk like this is your town!
 a: Hmph! /anger
 
-a: Someone has been speaking ill of me.
-b: And thou think'st it was I?
-a: Was it?
+a: Someone said bad things about me.
+b: Do you think it was me?
+a: Was it you?
 b: Not today. /anger
 
-a: Where is what I lent thee, {b}?
-b: Which?
-a: There's more than one?! /anger
-b: Nay. Forget I spoke. /sweat
+a: Where is the thing I gave you, {b}?
+b: Which one?
+a: There is more than one?! /anger
+b: ...No. Forget it. /sweat
 
-a: That is my place, {b}.
-b: Is thy name on it?
-a: Canst thou read?
-b: ...Thou knowest I cannot. /anger
+a: That is my place, {b}!
+b: I do not see your name on it.
+a: You cannot read!
+b: ...That is not the point! /anger
 """)
 S["peace"] = talk("""
-a: We had words, {b}. I've had better ones since.
-b: Say them, then.
-a: I was a fool.
-b: *Those are good words. Here is my hand.
+a: I said bad things to you, {b}. I am sorry.
+b: How sorry?
+a: Very sorry.
+b: *Good. Then we are friends again.
 
-a: Art thou still angry with me?
-b: I was. Then I grew hungry and forgot.
-a: *Then peace, {b}? /laugh
-b: Peace. Till next time.
+a: Are you still angry with me?
+b: I was. Then I got hungry and forgot.
+a: *So we are friends, {b}? /laugh
+b: Friends. Until next time.
 """)
 # How goes it? The answer is the truth.
 S["how"] = {
  "hungry": talk("""
-a: How goes it, {b}?
-b: I dreamt of bread. I woke chewing my sleeve.
-a: Then go and eat, man! /sweat
+a: How are you, {b}?
+b: I dreamed about bread. Then I woke up.
+a: Go and eat something! /sweat
 
-a: Thou'rt pale, {b}.
-b: The granary mouse and I share one crust.
-a: And who gets the bigger half?
-b: He is quicker. /sweat
+a: You look pale, {b}.
+b: I shared my last bread with a mouse.
+a: That was kind of you.
+b: The mouse did not ask. /sweat
 """),
  "poor": talk("""
-a: How is trade, {b}?
-b: My purse is so light I must hold it down.
-a: Tomorrow is another market. /dots
+a: How is work, {b}?
+b: My purse is empty. A spider lives in it now.
+a: Tomorrow will be better. /dots
 
-a: Lend me a coin, {b}?
-b: I was about to ask thee.
-a: Then we are both safe. /laugh
+a: Can you lend me a coin, {b}?
+b: I wanted to ask you the same thing.
+a: Then we are both poor. Good to know! /laugh
 """),
  "rich": talk("""
-a: Trade goes well, I hear.
-b: Who says so?
-a: Thy purse. It walks into the room before thee.
-b: Shh! The reeve has ears. /coin
+a: You have a lot of money now, {b}!
+b: Who told you?
+a: I can hear you walk.
+b: Shh! Not so loud! /coin
 
-a: What wilt thou do with all that coin, {b}?
+a: What will you do with all your money, {b}?
 b: Count it.
 a: And then?
-b: Count it again, slower. /coin
+b: Count it again. Slowly. /coin
 """),
  "tired": talk("""
-a: Thou look'st weary, {b}.
-b: I sat down at noon and my legs thanked me by name.
-a: To bed early, then.
+a: You look tired, {b}.
+b: I sat down, and my legs said thank you.
+a: Go to bed early tonight.
 
-a: Didst thou sleep at all?
-b: I lay down. The bed did the rest. Badly. /zzz
-a: Go home when the bell goes.
+a: Did you sleep last night?
+b: No. I counted my problems. There are many. /zzz
+a: Go home early today.
 """),
  "low": talk("""
-a: What ails thee, {b}?
-b: Nothing. Everything. The left boot.
-a: Come, walk with me a little.
-b: ...Aye. That helps.
+a: What is wrong, {b}?
+b: I do not know. I am just sad today.
+a: Come. Walk with me a little.
+b: ...Yes. That helps. Thank you.
 
-a: Thou hast not laughed in three days, {b}.
-b: Tell me something droll, then.
-a: The reeve is wooing a turnip.
-b: ...Is she kind to him? /laugh
+a: You have not laughed for three days, {b}.
+b: Then say something funny.
+a: Bart can cook.
+b: ...Ha! Thank you. /laugh
 """),
  "idle": talk("""
-a: Not at work, {b}?
-b: With what? I've naught to work with.
-a: Ask Jocelin. He has everything, twice over.
+a: You are not working, {b}?
+b: I have nothing to work with.
+a: Ask Jocelin. He sells everything.
 
-a: Thy tools are quiet today.
-b: They wait for goods, as do I. /dots
-a: I'll keep my ears open for thee.
+a: It is very quiet at your place today.
+b: I am waiting for my goods. /dots
+a: I will tell you if I see any.
 """),
  "dream": talk("""
-a: Still saving for {dreamt}, {b}?
-b: I'm {left} coin short.
-a: So near! Drink less.
-b: I said near, not desperate. /laugh
+a: Are you still saving for {dreamt}, {b}?
+b: Yes. I need {left} more coins.
+a: Then drink less beer!
+b: Do not say such terrible things. /laugh
 
-a: What would'st thou buy, had'st thou the coin?
-b: {Dream}. I've thought of little else.
-a: Then I shall think of it too. Two is stronger.
+a: What will you buy one day, {b}?
+b: {Dream}. I think about it every night.
+a: You will get it. I am sure.
 
-a: Whither goes all thy coin, {b}?
-b: Into a jar. It will be {dream} one day.
+a: Where does all your money go, {b}?
+b: Into a pot. One day it will be {dream}.
 a: And today?
-b: Today it is a jar. /coin
+b: Today it is a pot. /coin
 """),
  "well": talk("""
-a: How fares it with thee, {b}?
-b: I ate, I slept, nothing bit me.
-a: A king could ask no more.
+a: How are you, {b}?
+b: I ate, I slept, and nothing bit me.
+a: That is a very good day!
 
-a: Thou'rt cheerful, {b}.
-b: The sun rose and nobody asked me for rent. /laugh
-a: 'Tis early yet.
+a: You look happy, {b}.
+b: The sun is out, and nobody wants my money. /laugh
+a: The day is still young.
 
-a: Any news with thee, {b}?
-b: I found my other shoe.
+a: Any news, {b}?
+b: I found my other shoe!
 a: Where was it?
 b: On the goat. /laugh
 
-a: What art thou smiling at, {b}?
-b: Nothing. It just came over me.
-a: See Aldous about that. /laugh
+a: Why are you smiling, {b}?
+b: I do not know. It just happened.
+a: Be careful. It can spread. /laugh
 
-a: Good day to be alive, {b}.
-b: Compared to which?
-a: To the others. /laugh
+a: It is good to be alive, {b}!
+b: Yes. The dead do not get any cheese. /laugh
+a: You are so wise, {b}.
 
-a: Thou hast flour on thy nose, {b}.
-b: That is no flour. That is age.
-a: It suits thee.
+a: You have flour on your nose, {b}.
+b: That is not flour. I am just old.
+a: It looks good on you.
 
-a: What is for supper with thee?
-b: Hope. And an onion. /laugh
-a: Bring the onion, I've cheese.
+a: What are you eating tonight?
+b: An onion.
+a: And with the onion?
+b: Another onion. /laugh
 
-a: Thou'rt early today, {b}.
-b: I'm late from yesterday. /laugh
-a: That explains the hair.
+a: You are early today, {b}!
+b: No. I am late from yesterday. /laugh
+a: Now I understand your hair.
 
-a: All well, {b}?
-b: So well that I grow suspicious. /laugh
-a: I felt that way in spring. Then came the goat.
+a: Is everything good, {b}?
+b: Yes. And that makes me nervous. /laugh
+a: Do not worry. It will not last.
 
-a: Thou'rt whistling, {b}.
-b: Was I? In which key?
-a: Several. /note
+a: What are you singing, {b}?
+b: I was not singing. I was talking.
+a: ...Do it again. It was nice. /note
 """),
 }
 # Tales they pass on. _own: it happened to the teller; _of: to someone else ({s}).
 S["news"] = {
  "sale_own": talk("""
-a: I sold {goods} to {w} today.
-b: Did he pay?
-a: At once! I nearly fell over. /laugh
+a: I sold {goods} to {w} today!
+b: Did he pay you?
+a: Yes! At once! I almost fell over. /laugh
 
-a: {W} bought {goods} of me. For {pay} coin!
-b: Then the next round is thine.
-a: ...I should have said three. /sweat
+a: {W} bought {goods} from me. {Pay} coins!
+b: Good! Then you pay for the beer tonight.
+a: ...I should not talk so much. /sweat
 """),
  "sale_of": talk("""
-a: {S} sold {goods} to {w}. {Pay} coin.
-b: For those?
-a: I said naught. I only raised a brow.
-b: Which one?
-a: Both. /laugh
+a: {S} sold {goods} to {w}. {Pay} coins!
+b: So much?
+a: I said nothing. I only looked at him.
+b: For how long?
+a: Very long. /laugh
 
-a: Hast heard? {W} is buying {item} off {s}.
-b: What does he want with them?
-a: He would not say. He said it at length. /laugh
+a: Did you hear? {W} bought {item} from {s}.
+b: Why?
+a: He told me why. I fell asleep. /laugh
 """),
  "gift_own": talk("""
-a: {W} gave me {goods}, {b}. For naught.
-b: {W}? Our {w}?
-a: I looked twice too.
-b: There's good in folk yet.
+a: {W} gave me {goods}, {b}. For free!
+b: {W}? Are you sure it was {w}?
+a: I looked twice.
+b: Then there are good people here.
 """),
  "gift_of": talk("""
-a: {W} fed {s} when he had naught.
-b: He never spoke of it.
-a: He begged me not to. So keep it close.
-b: I'll tell only those who ask. /laugh
+a: {W} gave food to {s} when he was hungry.
+b: He never told me that.
+a: He asked me to tell nobody. So tell nobody!
+b: I will only tell my friends. /laugh
 """),
  "tiff_own": talk("""
-a: Speak not to me of {w}.
+a: Do not talk to me about {w}!
 b: I said nothing.
-a: Good. Now ask me what he did.
+a: Good. Now ask me what he did!
 b: ...What did he do?
-a: He knows! /anger
+a: I do not want to talk about it! /anger
 """),
  "tiff_of": talk("""
-a: {S} and {w} had words by the road.
-b: Which words?
-a: Short ones. /laugh
+a: {S} and {w} had a fight today.
+b: A big one?
+a: Very loud. I heard it twice. /laugh
 """),
  "dream_own": talk("""
-a: I've done it, {b}. {Dream}! Mine!
-b: After all this time?
-a: I slept beside it. /laugh
-b: I would have too.
+a: I did it, {b}! {Dream}! It is mine!
+b: After all this time! I am so happy for you!
+a: I slept next to it last night. /laugh
+b: I would do the same.
 """),
  "dream_of": talk("""
-a: {S} has bought {dreamh} at last.
-b: Good for him. He ate cabbage for it.
-a: We all ate cabbage. He got something. /laugh
+a: {S} bought {dreamh} at last!
+b: Good for him! He saved for so long.
+a: Now he has it, and he has no money.
+b: But he is smiling. /laugh
 """),
  "hunger_of": talk("""
-a: {S} went to bed without supper.
-b: Has nobody a crust for him?
-a: I was asking thee. /sweat
+a: {S} went to bed hungry last night.
+b: Did nobody give him any bread?
+a: ...I hoped that you did. /sweat
 """),
  "slew_of": talk("""
-a: Our hunter slew {goods} out yonder.
+a: Our hunter killed {goods} in the forest!
 b: Alone?
-a: He and his sword.
-b: Then I'll sleep with but one eye open. /laugh
+a: Only he and his sword.
+b: Tonight I will sleep well! /laugh
 
-a: {Goods}! Dead by the hunter's hand.
+a: The hunter killed {goods}!
 b: I heard it was twice as many.
-a: It will be, by supper. /laugh
+a: By tonight it will be a hundred. /laugh
 
-a: The hunter came home bloody. {Goods}, they say.
-b: His blood?
-a: Some of it was very green. /sweat
+a: The hunter came home red all over! He met {goods}!
+b: Was it his blood?
+a: Some of it was green. So, no. /sweat
 """),
  "boss_of": talk("""
-a: He felled it, {b}. {Goods}. The hunter did.
-b: Thou'rt drunk.
-a: Go and look! It takes up half the glade.
-b: ...I'll buy that man a barrel. /mug
+a: The hunter did it, {b}! He killed {goods}!
+b: You are drunk.
+a: Go and look! It is bigger than your house!
+b: ...I will buy that man a drink. Ten drinks! /mug
 """),
  "fell_of": talk("""
-a: They found the hunter on his back in the wood.
-b: Dead?!
-a: Snoring. He woke by our fire and asked for his boots.
-b: God looks after fools and hunters. /laugh
+a: They found the hunter in the forest. On his back!
+b: Is he dead?!
+a: No. He was snoring.
+b: That man is very lucky. /laugh
 
-a: The hunter took a beating.
-b: From what?
-a: He says ten wolves. Rowan says one, twice. /laugh
+a: The hunter was beaten badly.
+b: By what?
+a: He says ten wolves. Rowan says one. /laugh
 """),
  "kind_own": talk("""
-a: The hunter brought me {goods}, as I'd asked.
-b: And what did he want for it?
-a: A fair price and a kind word.
-b: Strange man. I like him.
+a: The hunter brought me {goods}, as I asked!
+b: What did he want for it?
+a: A fair price and a smile.
+b: He is a strange man. I like him.
 """),
  "kind_of": talk("""
-a: The hunter fetched {goods} for {s}.
+a: The hunter brought {goods} to {s}.
 b: Just because he asked?
-a: Aye. I'm thinking of asking for a cow. /laugh
+a: Yes! Now I want to ask for a cow. /laugh
 """),
  "struck_own": talk("""
-a: The hunter swung his sword at me!
-b: What hadst thou done?
-a: Stood there!
-b: I've often wished to do it myself. /laugh
+a: The hunter hit me with his sword!
+b: What did you do to him?
+a: Nothing! I was just standing there!
+b: You do stand there a lot. /laugh
 """),
  "struck_of": talk("""
-a: The hunter near cut {s} in two.
-b: Which half was he after?
-a: This is no jest! /anger
-b: The upper, then. That is the loud one. /laugh
+a: The hunter hit {s} with his sword!
+b: Why?!
+a: Nobody knows!
+b: Then I will stand behind you today. /sweat
 """),
 }
 # To the hunter.
 S["hunter"] = {
  "stranger": one("""
-Good day, sir. Mind the cabbages.
-Thou'rt the hunter? I thought thee taller.
-We've not spoken much, sir. I'm {a}.
-Whence comest thou, hunter? ...Nay, keep it for the tavern."""),
+Hello! Please do not step on the cabbages.
+Are you the hunter? I thought you were taller.
+We do not know each other yet. I am {a}.
+Where do you come from, hunter? Tell me over a beer!"""),
  "liked": one("""
-There he is! Sit, sit. Or stand, as heroes do.
-Hunter! I was telling them of thee. Only the good parts.
-Ever a pleasure. Thou smell'st of wolf, but ever a pleasure.
-Were I thirty years younger I'd come with thee. Halfway.
-If thou need'st aught, my door is open. It sticks, so push."""),
+There he is! Sit down! Or stand, like a hero.
+Hunter! I was just talking about you. Only good things!
+It is always nice to see you. You smell like a wolf, but it is nice.
+I would come with you into the forest! But my knee hurts. Both knees.
+Do you need something? My door is open. Push hard, it is an old door."""),
  "loved": one("""
-My friend! The town sleeps better for thee.
-For thee, a friend's price. Tell not Jocelin.
-I named a hen after thee. She is very brave.
-Thou hast done more for this place than the earl. And he has a horse with a hat."""),
+My friend! We all sleep better because of you.
+For you, a special price. Do not tell Jocelin!
+I gave a hen your name. She is very brave.
+You do more for us than the king. And the king has a very big hat."""),
  "disliked": one("""
-Hmph. Thou again.
-Put that sword away and then we'll talk.
-I've work to do. Thou could'st try it.
-I forget faces. I'm trying hard to forget thine."""),
+Hmph. You again.
+Put your sword away. Then we can talk.
+I must work. You could try that too.
+I forget many faces. I hope I forget yours."""),
  "slew": one("""
-I heard about the {item}. {Goods}! The whole town talks of it.
-{Goods}, was it? I'd have run. I'd be running yet.
-They say thou slew'st {goods}. Was it a very large sword or very small beasts?"""),
+I heard about it! You killed {goods}! Everybody is talking about it.
+{Goods}? I would run away. I would still be running now!
+You killed {goods}? Was your sword very big, or were they very small?"""),
  "boss": one("""
-{Goods}... and there thou stand'st. Let me touch thy sleeve.
-My grandchildren will not believe me. I have none yet, but they won't."""),
+You killed {goods}, and you are still standing! Can I touch your arm?
+I will tell this to my children! First I need some children."""),
  "fell": one("""
-Thou look'st better than when they carried thee in.
-Next time, duck. That is all I know of fighting.
-How is the head? Thou lay'st two hours calling for thy mother."""),
+You look better today. They had to carry you home!
+Next time, run. That is all I know about fighting.
+How is your head? You were calling for your mother."""),
  "kind": one("""
-I've not forgotten the {item}. Thou'rt a good man.
-Thanks to thee I had {item} when none was to be had."""),
+You brought me {item}. I did not forget that. You are a good man.
+I needed {item}, and you helped me. Thank you, my friend."""),
  "struck": one("""
-I still have the mark of that sword of thine.
-Stand there, where I can see both thy hands."""),
+You hit me with that sword! It still hurts!
+Stand over there, please. I want to see your hands."""),
  "hungry": one("""
-Forgive me, sir. I've not eaten. The words come slowly.
-Hast thou a crust about thee? No matter. Forget I asked."""),
+I am sorry. I have not eaten today. It is hard to think.
+Do you have some bread? No? It is all right. I just asked."""),
  "poor": one("""
-My purse and I are both empty today.
-Buy something, sir? Anything? I have a very fine stone."""),
+My purse is empty, and so am I.
+Do you want to buy something? Anything? I have a very nice stone."""),
  "tired": one("""
-A long day. My feet have started a quarrel.
-If I close my eyes while thou speak'st, 'tis no offence."""),
+It was a long day. My feet do not talk to me any more.
+If I close my eyes, please go on talking. I am listening."""),
  "low": one("""
-Some days the wall feels very high from the inside.
-Ah, never mind me. It will pass. It did last time."""),
+Some days are just grey. Even when the sun is out.
+Do not worry about me. Tomorrow will be better."""),
  "idle": one("""
-I'd work, had I aught to work with.
-Idle hands, sir. The priest warned me of them."""),
+I want to work, but I have nothing to work with!
+I am only standing here today. I am very good at it."""),
  "dream": one("""
-Between us? I'm saving for {dream}. {Left} coin to go.
-Every coin I spare goes into a jar. One day: {dream}!
-Dost thou save for something, sir? I do. {Dream}."""),
+Can I tell you a secret? I am saving for {dream}. I need {left} more coins!
+I put every coin into a pot. One day I will have {dream}!
+Do you dream about something? I do! {Dream}."""),
  "content": one("""
-I have all I ever wished for. What does a man do then?
-I got {dream}, sir. Hast seen it? Come and see it. Everyone must."""),
+I have everything I ever wanted. What do I do now?
+I bought {dream}! Did you see it? Come and see it! Everybody must see it!"""),
  "plan": one("""
-Tonight {w} and I drink at the Tipsy Stag. Join us!
-I've promised {w} an evening at the tavern. I even washed."""),
+{W} and I are going to the tavern tonight. Come with us!
+I am meeting {w} at the tavern tonight. I even washed!"""),
  "sale": one("""
-I sold {goods} to {w} this day. {Pay} coin! I'm nearly a lord.
-{W} drives a hard bargain. I drove it back."""),
+I sold {goods} to {w} today. {Pay} coins! I am almost rich!
+{W} paid me {pay} coins today. He was not happy. I was."""),
  "gift": one("""
-{W} gave me {goods} when I had naught. Think on that.
-There are good folk here. {W}, for one."""),
+{W} gave me {goods} when I had nothing. I will never forget it.
+There are good people here. {W} is one of them."""),
  "tiff": one("""
-If {w} asks for me, I'm at sea.
-{W} and I are not speaking. Thou may'st tell him so, loudly."""),
+If {w} is looking for me, I am not here.
+{W} and I are not talking. Please tell him that. Loudly."""),
  "friend": one("""
-Hast met {w}? The best man in this town. After me.
-{W} and I go back a long way. To about that tree.
-If I'm ever missing, sir, ask {w}. Then ask the tavern."""),
+Do you know {w}? He is the best man in this town. After me.
+{W} is my good friend. We laugh at the same things. Mostly at Bart.
+If you cannot find me, ask {w}. Or look in the tavern."""),
  "rival": one("""
-Trust {w} as far as thou canst throw him. I've tried. Not far.
-{W}? Hmph. I've nothing to say of {w}. Hast thou an hour?"""),
+Do not trust {w}. I trusted him once. Only once.
+{W}? I have nothing to say about {w}. Do you have an hour?"""),
  "errand": one("""
-I'm off to {w}. Walk with me, if thou canst keep pace.
-Can't stay, sir! {W} waits, and he waits badly."""),
+I am going to see {w}. Walk with me!
+I cannot stop now! {W} is waiting, and he hates waiting."""),
  "wish": one("""
-Should'st thou come by {goods}, hunter, I'd pay {pay} coin.
-I'm looking for {goods}. {Pay} coin to whoever brings it.
-A favour, sir? I need {goods}, and the wood is full of teeth. {Pay} coin."""),
+Can you find {goods} for me, hunter? I will pay {pay} coins.
+I am looking for {goods}. I will give {pay} coins for it.
+Can you help me? I need {goods}, but the forest scares me. {Pay} coins!"""),
  "wish_ready": one("""
-Is that {item} I see in thy pack? I'd give {pay} coin for {goods}!
-Hold, hunter! {Goods}, that is all I need. {Pay} coin!"""),
+Is that {item} in your bag? I will give you {pay} coins for {goods}!
+Wait, hunter! You have what I need! {Goods}, for {pay} coins!"""),
  "thanks": one("""
-Bless thee! {Pay} coin, and worth each one.
-Thou found'st it! I could kiss thee. I shan't.
-Just what I wanted! Here, {pay} coin, and my thanks for life. Or a year."""),
+Thank you! {Pay} coins, and they are all yours!
+You found it! I want to hug you! But you are very dirty.
+That is just what I wanted! Here, {pay} coins. You are the best!"""),
  "given": one("""
-For me? Truly? ...What dost thou want?
-I've had naught given me since my christening. God bless thee!
-Thou'rt too good, sir. I'll take it before thou think'st better."""),
+For me? Really? ...What do you want from me?
+Nobody ever gives me anything! Thank you so much!
+You are too kind! I will take it before you change your mind."""),
  "present": one("""
-Hunter, wait! {Goods}. For the road. Put thy purse away.
-Take this, {goods}. A man who fights for us shall not go hungry.
-I put {goods} by for thee. Say nothing. Eat."""),
+Hunter, wait! {Goods}, for you. No, no, it is a gift!
+Take this. {Goods}. You fight for us, so you must eat.
+I kept {goods} for you. Do not say anything. Just take it."""),
  "approach": one("""
-Hunter! A word, if thou hast a moment.
-Ho there, hunter! Well met.
-There thou art! I hoped to find thee.
-Stay a little, sir. The wood will still be there."""),
+Hunter! Do you have a moment?
+Hello, hunter! It is good to see you.
+There you are! I was looking for you.
+Stay a little! The forest will not run away."""),
  "night": one("""
-Up so late, sir? Only owls and fools... and thee.
-Bar thy door tonight. Something walks by the west road."""),
+You are still awake? Only owls are awake now. And you.
+Lock your door tonight. Something is walking outside."""),
 }
 # What lies between him and the hunter (Relations; docs/relationships.md)
 S["bond"] = {
  "hostile": one("""
-Get thee gone.
-I've nothing for thee. Not a word. ...Not another word.
-Thou hast the gall to stand there?"""),
+Go away!
+I have nothing to say to you. Nothing! ...Go!
+You are not welcome here."""),
  "caught": one("""
-Hands off! That is MINE!
-Thief! In mine own house!
-I see thee! Put that back!"""),
+Stop! That is MINE!
+Thief! In my own house!
+I can see you! Put that back!"""),
  "refuse_day": one("""
-Nay, thou gav'st me enough today. I'd not know where to look.
-Again? Keep it. My mother warned me of men with two gifts.
-One a day, friend. Else I start to wonder what thou want'st."""),
+You already gave me something today! You are too kind.
+Another gift? Keep it, my friend. One a day is enough.
+Two gifts in one day? Now I am afraid. What do you want?"""),
  "refuse_week": one("""
-Thou'lt beggar thyself. No more this week.
-My shelf is full of thy kindness. Next week, perhaps."""),
+No more gifts this week! You will be poor soon.
+My house is full of your gifts. Maybe next week!"""),
  "refuse_hostile": one("""
-I want naught of thine.
-Take it away. And thyself with it."""),
+I do not want anything from you.
+Take it away. And go with it."""),
  "loved": one("""
-{Goods}? For me? I... I don't know what to say. I never don't know!
-Oh! {Goods}! How didst thou know?
-I've wanted {goods} since I was so high. Bless thee!"""),
+{Goods}? For me? I... I do not know what to say! And I always talk!
+Oh! {Goods}! How did you know?!
+I have wanted {goods} since I was a child! Thank you!"""),
  "liked": one("""
-Now that is kind. I'll make good use of it.
-{Goods}! Aye, that will do nicely.
-Thou hast an eye. I thank thee."""),
+That is very kind! I can use this.
+{Goods}! Yes, I like it very much!
+A good gift! Thank you, my friend."""),
  "neutral": one("""
-For me? Well. Thank thee.
-Oh. {Goods}. I'll... find a place for it."""),
+For me? Oh. Thank you.
+Oh. {Goods}. I will... put it somewhere."""),
  "disliked": one("""
-Ah. {Goods}. Thou shouldst not have. Truly.
-Is this a jest? ...No? Hm."""),
+Oh. {Goods}. You really did not have to do that. Really.
+Is this a joke? ...No? Hm."""),
  "hated": one("""
-{Goods}?! Take it out of my sight!
-Who told thee to bring me that? Was it a wager?"""),
+{Goods}?! Take it away! Please!
+Who told you to give me that? Were you both drunk?"""),
  "relief": one("""
-Food... God bless thee. I had none.
-I'll not forget this, friend. Not in a hundred winters."""),
+Food! Thank you! I had nothing to eat.
+I was so hungry. I will never forget this, my friend."""),
  "taste_loved": one("""
-Dost know what I'd give my left boot for? {Item}.
-Between us... {item}. I dream of {item}."""),
+Do you know what I love most? {Item}! I would give my left boot for it.
+Can I tell you a secret? {Item}. I even dream about it."""),
  "taste_liked": one("""
-I'm partial to {item}, me.
-A man could do worse than {item}."""),
+I like {item}. I like it a lot.
+{Item}? Yes, please! Always."""),
  "taste_disliked": one("""
-I never cared for {item}.
-{Item}? Nay. Not for me."""),
+I do not really like {item}.
+{Item}? No, thank you. Not for me."""),
  "taste_hated": one("""
-Bring me {item} and we're quarrelled.
-If I never see {item} again, I'll die content."""),
+Never bring me {item}! I mean it!
+I hate {item}. I never want to see it again."""),
  "hobby": one("""
-What do I do of an evening? {Dream}, if thou must know.
-Everyone has something. With me it is {dream}. Laugh if thou wilt."""),
+Do you know what I do in the evening? {Dream}!
+Everybody needs some fun. For me, it is {dream}. Do not laugh!"""),
  "food": one("""
-Set {item} before me and I'm thine for the evening.
-My favourite? {Item}. My mother made it. Badly. I love it still."""),
+My favourite food? {Item}! For that, I will do anything.
+I love {item}. My mother made it. It was terrible. I still love it."""),
  "fear": one("""
-I'll tell thee what I'm afraid of. {Dream}. There. It's out.
-Every man fears something. I fear {dream}."""),
+I will tell you what I am afraid of. It is {dream}. Now you know.
+Everybody is afraid of something. For me, it is {dream}."""),
  "promise": one("""
-Thy word on it? Good. I'll count on thee.
-Then I'll wait. I'm not good at it, so be quick."""),
+You promise? Good! I believe you.
+Then I will wait. I am bad at waiting, so please be fast!"""),
  "broken": one("""
-Thou gav'st me thy word. I waited.
-A promise is a promise, hunter. Or it was, when I was young."""),
+You promised to help me. I waited and waited.
+You did not keep your promise, hunter. That makes me sad."""),
  "recipe": one("""
-Sit down. I'll show thee how it is done. Tell no one.
-I've never taught this to anybody. Watch my hands."""),
+Sit down. I will show you how I make it. Tell nobody!
+I never showed this to anybody. Watch my hands."""),
  "rare": one("""
-I kept this for somebody. I think it was thee. {Goods}.
-Here. {Goods}. Don't thank me, I'll weep."""),
+I kept this for somebody special. It is you! {Goods}.
+Here. {Goods}. Do not thank me, or I will cry."""),
  "aid": one("""
-They told me thou wast hurt. Take this. And sit!
-Thou look'st dreadful. Here, for the wounds. No, I'll hear no word of coin."""),
+They told me you were hurt! Take this. And sit down!
+You look terrible! Here, this will help. No, I do not want money."""),
  "level_up": one("""
-Thou'rt no stranger any more, thou know'st.
-I'm glad thou cam'st to this town."""),
+You are not a stranger any more. You know that, yes?
+I am happy that you came to our town."""),
  "trait_gruff": one("""
-I say what I think. It saves time.
-If I growl, it's nothing. If I'm polite, run."""),
+I say what I think. It is faster.
+Do not worry if I am angry. Worry if I am nice!"""),
  "trait_cheerful": one("""
-I laughed at a funeral once. He'd have laughed too.
-Why weep? It only salts the ale."""),
+I laugh every day. It is free!
+Why be sad? The beer gets warm while you cry."""),
  "trait_proud": one("""
-I'll be told many things, but not how to do my work.
-I ask no favours. I may hint."""),
+I am the best at my work. Nobody needs to tell me. But they can.
+I never ask for help. I just look sad until somebody comes."""),
  "trait_shy": one("""
-Crowds make my hands grow. I never know where to put them.
-I'm better with one than with ten. Best with none, but thou'rt all right."""),
+Too many people make me nervous. I never know what to do with my hands.
+I like one friend more than ten. And no friend more than... no, you can stay."""),
  "trait_greedy": one("""
-A penny is a small round friend.
-I'm not mean. I'm careful, loudly."""),
+A coin is a small, round friend.
+I love money. And money loves me. We are very happy."""),
  "trait_generous": one("""
-What's mine is anybody's. That's why there's so little of it.
-Give it away and it can't be stolen, I say."""),
+What is mine is yours. That is why I have nothing!
+I like to give things away. Then nobody can steal them."""),
  "trait_curious": one("""
-What's behind that hill? And behind the next? It keeps me up.
-I once followed a snail all day. It was going home."""),
+What is behind that hill? And behind the next one? I must know!
+I followed a snail all day once. It went home. It was a good day."""),
  "trait_superstitious": one("""
-I put salt on the sill. Nothing has come in yet. Thou seest?
-Never whistle after dark. I shan't say why."""),
+I put salt at my door every night. No ghosts yet! You see? It works.
+Never sing in the dark. Something may sing back."""),
  "trait_stubborn": one("""
-They told me it could not be done. They're still telling me.
-I've changed my mind once. I was wrong to."""),
+They told me it was not possible. They still tell me. I still do it.
+I changed my mind once. It was a mistake."""),
  "trait_patient": one("""
-It will come. Most things do, if thou sitt'st still.
-I waited three years for a pear tree. Good pears."""),
+Good things need time. So I sit and wait.
+I waited three years for my first apple. It was a very good apple."""),
  "trait_brave": one("""
-Wolves? I've been to my cousin's wedding. I fear no wolves.
-If something knocks at night, I open. How else would one know?"""),
+Wolves? I am not afraid of wolves! Only of Bart's soup.
+If something knocks at night, I open the door. I want to see it!"""),
  "trait_gentle": one("""
-I carried a beetle out of the house today. It took a while.
-I can't abide a sad dog. Or a sad anything."""),
+I carried a beetle out of my house today. It took a long time. He is well.
+I cannot see a sad dog. Then I am sad too. Then we are both sad."""),
  "trait_hardworking": one("""
-Rest is what thou dost while the other hand works.
-Up before the cock. I wake him, most days."""),
+I rest one hand while the other hand works.
+I get up before the rooster. I wake him up!"""),
  "trait_gossip": one("""
-I never repeat a thing. So listen well the first time.
-Hast heard? No? Oh, sit down, sit down!"""),
+I never say a thing twice. So listen well the first time!
+Did you hear the news? No? Oh, sit down, sit down!"""),
 }
 S["hunter_news"] = {
  "sale_of": one("""
-{S} sold {goods} to {w}. I have it from the wind.
-{W} bought {goods} off {s}. For {pay} coin! Think of it."""),
+{S} sold {goods} to {w}. I saw it all!
+{W} bought {goods} from {s}. For {pay} coins! Can you believe it?"""),
  "gift_of": one("""
-{W} fed {s} when he was hungry. Thou didst not hear it from me."""),
+{W} gave food to {s} when he was hungry. But I told you nothing!"""),
  "tiff_of": one("""
-{S} and {w} are not speaking. The whole street enjoys the quiet.
-Best not sit between {s} and {w} tonight."""),
+{S} and {w} are not talking. It is so quiet now! I like it.
+Do not sit between {s} and {w} tonight."""),
  "dream_of": one("""
-{S} bought {dreamh}. He shows it to everyone. Twice."""),
+{S} bought {dreamh}. He shows it to everybody. Two times."""),
  "hunger_of": one("""
-{S} has naught in his larder, poor soul. If thou hast a loaf..."""),
+{S} has no food at home. If you have some bread, please help him."""),
  "kind_of": one("""
-{S} says thou brought'st him {goods}. That was well done."""),
+{S} told me that you brought him {goods}. That was good of you."""),
  "struck_of": one("""
-{S} says thou swung'st at him. I told him thou must have missed."""),
+{S} says you hit him with your sword. Please tell me it was an accident."""),
 }
 S["alone"] = {
  "hungry": one("""
-Bread... or cheese... or that candle...
-My belly growls louder than Rowan's wolves."""),
+Bread... cheese... soup...
+My belly is louder than a wolf."""),
  "poor": one("""
-One coin, two coins... that is a button."""),
+One coin, two coins... no, that is a button."""),
  "tired": one("""
-Five more, then I sit. Four more, then I sit...
-Who made the days so long?
-Even my shadow has sat down."""),
+Five more, then I sit down. Four more...
+Why are the days so long?
+Even my shadow is tired."""),
  "dream": one("""
-{Left} more coin, and then... {dream}!
-Not a coin on ale tonight. Well. One coin on ale.
-{Dream}. I can see it when I close my eyes.
-If I sold my hat... nay. I need the hat.
-One day I'll have {dream}, and they'll all come to look.
-The jar grows heavier. Or I grow weaker."""),
+{Left} more coins, and then... {dream}!
+No beer tonight. I must save. ...One beer.
+{Dream}. I see it when I close my eyes.
+I could sell my hat... No. I need my hat.
+One day I will have {dream}!
+My pot of coins is getting heavy!"""),
  "sale": one("""
-{Pay} coin off {w}. Not a bad day.
-Did I count it right? {Pay}. Aye, {pay}.
-{W} paid without a word. Now I worry."""),
+{Pay} coins from {w}! A good day.
+Did I count it right? {Pay}. Yes, {pay}.
+{W} paid and said nothing. That is strange."""),
  "tiff": one("""
 And another thing, {w}! ...That is what I should have said."""),
  "plan": one("""
-The Stag tonight, with {w}. I'd best find a clean shirt."""),
+The tavern tonight, with {w}! Where is my clean shirt?"""),
 }
 S["arrive"] = one("""
-God save all here!
-Is there room by the fire?
-What a day. Bart! The large one.""")
+Hello, everybody!
+Is there a place by the fire?
+What a day! Bart! A big one, please!""")
+# The talk screen (Conversation): what he says at each turn. {n} {left} are numbers.
+S["talk"] = {
+ "greet": one("""
+Hello, hunter! What can I do for you?
+Good day! How can I help you?
+Yes? What is it?"""),
+ "greet_friend": one("""
+My friend! It is so good to see you!
+There you are! Come, talk to me!
+Hello, hello! I always have time for you."""),
+ "greet_cold": one("""
+You again. What do you want?
+Be fast. I have work to do."""),
+ "greet_hostile": one("""
+Go away. I do not want to talk to you.
+You? No. Just no."""),
+ "greet_night": one("""
+It is late, hunter. What is wrong?
+You are still awake? So am I. Talk to me."""),
+ "greet_wet": one("""
+You are so wet! Did you fall into the river?
+Look at you! Even the fish are drier.
+Please do not come in. My floor is clean!"""),
+ "greet_ready": one("""
+Hunter! Do I see {item} in your bag?!
+Wait! You have {item}! I can see it!"""),
+ "else": one("""
+Anything else?
+What more can I do for you?
+Yes? Tell me."""),
+ "later": one("""
+That is all right. Maybe later!
+Oh. Well. I will ask again tomorrow."""),
+ "remind": one("""
+I need {goods}. Bring me {left} more, please!
+{Goods}, remember? You still need {left} more."""),
+ "bag_full": one("""
+Your bag is too full! Make some room and come back."""),
+ "gift": one("""
+For me? What is it?
+A gift? Show me! Show me!"""),
+ "about_done": one("""
+Now you know everything about me! Almost.
+That is all for today. My life is not that long!"""),
+ "about_cold": one("""
+I do not know you well. Ask me again when we are friends.
+Why do you want to know? Let us talk more first."""),
+ "news_none": one("""
+No news today. The cow is still a cow.
+Nothing new. A quiet day is a good day!
+I heard nothing. Ask Bart! He hears everything."""),
+ "bye": one("""
+Goodbye, my friend! Be careful out there!
+See you soon! Come back alive!
+Goodbye! Do not feed the wolves!"""),
+ "bye_cold": one("""
+Good. Goodbye.
+Yes, yes. Go."""),
+}
+# What the player may say.
+S["you"] = {
+ "ask_quest": "You look worried. Can I help you?", "ask_wish": "Do you need anything?", "bring": "I have {goods} for you.", "again": "What did you need again?",
+ "yes": "Yes, I will help you.", "no": "Not now. Sorry.", "shop": "What do you sell?", "shop_sell": "Let us buy and sell.", "how": "How are you today?",
+ "about": "Tell me about yourself.", "news": "Is there any news?", "drink": "Let me buy you a drink.", "give": "I have a gift for you.", "back": "I changed my mind.", "bye": "Goodbye.",
+}
 S["numbers"] = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
-# one, many, and the thing itself
+# one, many, and the thing itself: always with the word the item carries in the bag, so that a player finds it
 S["names"] = {k: list(v) for k, v in {
- "iron_ore": ("a lump of ore", "lumps of ore", "ore"), "charcoal": ("a piece of charcoal", "pieces of charcoal", "charcoal"), "logs": ("a log", "logs", "logs"), "sticks": ("a stick", "sticks", "sticks"),
- "stones": ("a stone", "stones", "stones"), "plant_fiber": ("a bundle of fibre", "bundles of fibre", "fibre"), "iron_ingot": ("a bar of iron", "bars of iron", "iron"), "iron_tools": ("a set of iron tools", "sets of iron tools", "iron tools"),
- "leather": ("a piece of leather", "pieces of leather", "leather"), "barley": ("a measure of barley", "measures of barley", "barley"), "cabbage": ("a cabbage", "cabbages", "cabbages"), "leek": ("a leek", "leeks", "leeks"),
- "mud_carp": ("a carp", "carp", "carp"), "silver_roach": ("a roach", "roach", "roach"), "reed_perch": ("a perch", "perch", "perch"), "spotted_tench": ("a tench", "tench", "tench"),
- "boar_meat": ("a joint of boar", "joints of boar", "boar"), "boar_hide": ("a boar hide", "boar hides", "boar hides"), "mushrooms": ("a mushroom", "mushrooms", "mushrooms"), "marshwort": ("a sprig of marshwort", "sprigs of marshwort", "marshwort"),
- "salve": ("a pot of salve", "pots of salve", "salve"), "ale": ("a jug of ale", "jugs of ale", "ale"), "barley_bread": ("a loaf", "loaves", "bread"), "fish_soup": ("a bowl of fish soup", "bowls of fish soup", "fish soup"),
- "boar_pottage": ("a bowl of pottage", "bowls of pottage", "pottage"), "mutton_stew": ("a bowl of mutton stew", "bowls of mutton stew", "mutton stew"), "hearty_stew": ("a bowl of stew", "bowls of stew", "stew"), "roast_boar": ("a cut of roast boar", "cuts of roast boar", "roast boar"),
- "fish_pie": ("a fish pie", "fish pies", "fish pie"), "herb_omelette": ("an omelette", "omelettes", "omelette"), "roast_fowl": ("a roast fowl", "roast fowls", "roast fowl"), "cheese_tart": ("a cheese tart", "cheese tarts", "cheese tart"),
- "milk": ("a pail of milk", "pails of milk", "milk"), "egg": ("an egg", "eggs", "eggs"), "cheese": ("a cheese", "cheeses", "cheese"), "butter": ("a pat of butter", "pats of butter", "butter"), "wool": ("a fleece", "fleeces", "wool"),
- "hay": ("an armful of hay", "armfuls of hay", "hay"), "mutton": ("a leg of mutton", "legs of mutton", "mutton"), "beef": ("a joint of beef", "joints of beef", "beef"), "pork": ("a side of pork", "sides of pork", "pork"), "fowl": ("a fowl", "fowls", "fowl"),
- "animal_fat": ("a crock of tallow", "crocks of tallow", "tallow"), "raw_hide": ("a raw hide", "raw hides", "hides"), "feathers": ("a feather", "feathers", "feathers"), "torch": ("a torch", "torches", "torches"), "slime_gel": ("a blob of slime", "blobs of slime", "slime"),
- "wolf_pelt": ("a wolf pelt", "wolf pelts", "wolf pelts"), "wolf_fang": ("a wolf fang", "wolf fangs", "wolf fangs"), "spider_silk": ("a skein of spider silk", "skeins of spider silk", "spider silk"), "wild_garlic": ("a bunch of wild garlic", "bunches of wild garlic", "wild garlic"),
- "nuts": ("a handful of nuts", "handfuls of nuts", "nuts"), "bilberries": ("a handful of bilberries", "handfuls of bilberries", "bilberries"), "barley_seeds": ("a pinch of barley seed", "pinches of barley seed", "barley seed"),
- "heartwood": ("a piece of heartwood", "pieces of heartwood", "heartwood"), "boar_tusk": ("a boar tusk", "boar tusks", "boar tusks"), "root_fiber": ("a tangle of root", "tangles of root", "root fibre"), "living_bark": ("a strip of living bark", "strips of living bark", "living bark"),
+ "iron_ore": ("a piece of iron ore", "pieces of iron ore", "iron ore"), "charcoal": ("a piece of charcoal", "pieces of charcoal", "charcoal"), "logs": ("a log", "logs", "logs"), "sticks": ("a stick", "sticks", "sticks"),
+ "stones": ("a stone", "stones", "stones"), "plant_fiber": ("a bundle of plant fiber", "bundles of plant fiber", "plant fiber"), "iron_ingot": ("an iron ingot", "iron ingots", "iron ingots"), "iron_tools": ("a set of iron tools", "sets of iron tools", "iron tools"),
+ "leather": ("a piece of leather", "pieces of leather", "leather"), "barley": ("a bag of barley", "bags of barley", "barley"), "cabbage": ("a cabbage", "cabbages", "cabbage"), "leek": ("a leek", "leeks", "leeks"),
+ "mud_carp": ("a mud carp", "mud carp", "mud carp"), "silver_roach": ("a silver roach", "silver roach", "silver roach"), "reed_perch": ("a reed perch", "reed perch", "reed perch"), "spotted_tench": ("a spotted tench", "spotted tench", "spotted tench"),
+ "boar_meat": ("a piece of boar meat", "pieces of boar meat", "boar meat"), "boar_hide": ("a boar hide", "boar hides", "boar hides"), "mushrooms": ("a mushroom", "mushrooms", "mushrooms"), "marshwort": ("a marshwort plant", "marshwort plants", "marshwort"),
+ "salve": ("a pot of salve", "pots of salve", "salve"), "ale": ("a jug of ale", "jugs of ale", "ale"), "barley_bread": ("a loaf of bread", "loaves of bread", "bread"), "fish_soup": ("a bowl of fish soup", "bowls of fish soup", "fish soup"),
+ "boar_pottage": ("a bowl of boar pottage", "bowls of boar pottage", "boar pottage"), "mutton_stew": ("a bowl of mutton stew", "bowls of mutton stew", "mutton stew"), "hearty_stew": ("a bowl of hearty stew", "bowls of hearty stew", "hearty stew"), "roast_boar": ("a plate of roast boar", "plates of roast boar", "roast boar"),
+ "fish_pie": ("a fish pie", "fish pies", "fish pie"), "herb_omelette": ("a herb omelette", "herb omelettes", "herb omelette"), "roast_fowl": ("a roast fowl", "roast fowls", "roast fowl"), "cheese_tart": ("a cheese tart", "cheese tarts", "cheese tart"),
+ "milk": ("a bucket of milk", "buckets of milk", "milk"), "egg": ("an egg", "eggs", "eggs"), "cheese": ("a cheese", "cheeses", "cheese"), "butter": ("a piece of butter", "pieces of butter", "butter"), "wool": ("a bag of wool", "bags of wool", "wool"),
+ "hay": ("a bundle of hay", "bundles of hay", "hay"), "mutton": ("a piece of mutton", "pieces of mutton", "mutton"), "beef": ("a piece of beef", "pieces of beef", "beef"), "pork": ("a piece of pork", "pieces of pork", "pork"), "fowl": ("a fowl", "fowls", "fowl"),
+ "animal_fat": ("a pot of animal fat", "pots of animal fat", "animal fat"), "raw_hide": ("a raw hide", "raw hides", "raw hides"), "feathers": ("a feather", "feathers", "feathers"), "torch": ("a torch", "torches", "torches"), "slime_gel": ("a jar of slime gel", "jars of slime gel", "slime gel"),
+ "wolf_pelt": ("a wolf pelt", "wolf pelts", "wolf pelts"), "wolf_fang": ("a wolf fang", "wolf fangs", "wolf fangs"), "spider_silk": ("a roll of spider silk", "rolls of spider silk", "spider silk"), "wild_garlic": ("a wild garlic", "wild garlic", "wild garlic"),
+ "nuts": ("a handful of nuts", "handfuls of nuts", "nuts"), "bilberries": ("a handful of bilberries", "handfuls of bilberries", "bilberries"), "barley_seeds": ("a bag of barley seeds", "bags of barley seeds", "barley seeds"),
+ "heartwood": ("a piece of heartwood", "pieces of heartwood", "heartwood"), "boar_tusk": ("a boar tusk", "boar tusks", "boar tusks"), "root_fiber": ("a bundle of root fiber", "bundles of root fiber", "root fiber"), "living_bark": ("a piece of living bark", "pieces of living bark", "living bark"),
 }.items()}
 
 M = {  # friends (0-100, 50 when not named), what they dream of [words, cost], what they ask the hunter for
- "osric": {"bonds": {"hodge": 34, "bart": 72, "jocelin": 38, "wat": 60}, "dreams": [["a new plough", 135], ["a second field", 240], ["a feather bed", 330]], "asks": ["earthworm", "wild_garlic", "nuts"]},
- "perrin": {"bonds": {"rowan": 74, "bart": 42, "godric": 58}, "dreams": [["a boat that does not leak", 120], ["a net of Flanders cord", 195], ["a quiet hut by the lake", 360]], "asks": ["earthworm", "spider_silk", "root_fiber"]},
- "godric": {"bonds": {"hob": 82, "tam": 36, "bart": 68, "perrin": 58}, "dreams": [["an anvil from Cologne", 225], ["a sign with a gilded hammer", 315], ["a sword for myself", 450]], "asks": ["iron_ore", "boar_tusk", "heartwood"]},
- "hob": {"bonds": {"godric": 82, "aldous": 40, "wat": 66}, "dreams": [["boots without holes", 90], ["a mule named Gertrude", 210], ["a pit of my own", 345]], "asks": ["mushrooms", "wild_garlic", "slime_gel"]},
- "rowan": {"bonds": {"perrin": 74, "hodge": 62, "wat": 40}, "dreams": [["a yew bow", 130], ["a good hound", 210], ["a cloak lined with marten", 330]], "asks": ["wolf_fang", "boar_tusk", "spider_silk"]},
- "aldous": {"bonds": {"tam": 70, "bart": 38, "hob": 40, "jocelin": 60}, "dreams": [["a glass alembic", 150], ["a book out of Araby", 285], ["the philosopher's stone", 600]], "asks": ["slime_gel", "marshwort", "spider_silk", "living_bark"]},
- "bart": {"bonds": {"osric": 72, "godric": 68, "aldous": 38, "perrin": 42}, "dreams": [["a copper cauldron", 165], ["a pepper mill, with pepper", 255], ["a second chimney", 360]], "asks": ["mushrooms", "wild_garlic", "bilberries", "nuts"]},
- "jocelin": {"bonds": {"osric": 38, "aldous": 60, "hodge": 44}, "dreams": [["a cart with painted wheels", 630], ["a velvet hat", 720], ["a house in the city", 1050]], "asks": ["wolf_pelt", "boar_hide", "spider_silk"]},
- "tam": {"bonds": {"godric": 36, "aldous": 70, "wat": 72}, "dreams": [["a taller ladder", 90], ["a brass lantern", 180], ["one whole night's sleep", 270]], "asks": ["sticks", "plant_fiber", "slime_gel"]},
- "wat": {"bonds": {"tam": 72, "rowan": 40, "hob": 66, "osric": 60}, "dreams": [["an axe with my name on it", 120], ["a cart to haul the logs", 225], ["a chair I did not make", 300]], "asks": ["mushrooms", "nuts", "leather"]},
- "hodge": {"bonds": {"osric": 34, "rowan": 62, "jocelin": 44, "bart": 60}, "dreams": [["a bell for every cow", 110], ["a bull of good family", 240], ["a dog that listens", 315]], "asks": ["wild_garlic", "plant_fiber", "wolf_pelt"]},
+ "osric": {"bonds": {"hodge": 34, "bart": 72, "jocelin": 38, "wat": 60}, "dreams": [["a new plough", 135], ["a second field", 240], ["a soft bed", 330]], "asks": ["earthworm", "wild_garlic", "nuts"]},
+ "perrin": {"bonds": {"rowan": 74, "bart": 42, "godric": 58}, "dreams": [["a boat without holes", 120], ["a big new net", 195], ["a small house by the lake", 360]], "asks": ["earthworm", "spider_silk", "root_fiber"]},
+ "godric": {"bonds": {"hob": 82, "tam": 36, "bart": 68, "perrin": 58}, "dreams": [["a bigger anvil", 225], ["a sign with a golden hammer", 315], ["a sword for myself", 450]], "asks": ["iron_ore", "boar_tusk", "heartwood"]},
+ "hob": {"bonds": {"godric": 82, "aldous": 40, "wat": 66}, "dreams": [["boots without holes", 90], ["a donkey named Gertrude", 210], ["my own mine", 345]], "asks": ["mushrooms", "wild_garlic", "slime_gel"]},
+ "rowan": {"bonds": {"perrin": 74, "hodge": 62, "wat": 40}, "dreams": [["a better bow", 130], ["a good dog", 210], ["a warm fur coat", 330]], "asks": ["wolf_fang", "boar_tusk", "spider_silk"]},
+ "aldous": {"bonds": {"tam": 70, "bart": 38, "hob": 40, "jocelin": 60}, "dreams": [["a big glass bottle", 150], ["a book from far away", 285], ["a stone that makes gold", 600]], "asks": ["slime_gel", "marshwort", "spider_silk", "living_bark"]},
+ "bart": {"bonds": {"osric": 72, "godric": 68, "aldous": 38, "perrin": 42}, "dreams": [["a giant cooking pot", 165], ["a bag of real pepper", 255], ["a second kitchen", 360]], "asks": ["mushrooms", "wild_garlic", "bilberries", "nuts"]},
+ "jocelin": {"bonds": {"osric": 38, "aldous": 60, "hodge": 44}, "dreams": [["a cart with red wheels", 630], ["a very fine hat", 720], ["a house in the city", 1050]], "asks": ["wolf_pelt", "boar_hide", "spider_silk"]},
+ "tam": {"bonds": {"godric": 36, "aldous": 70, "wat": 72}, "dreams": [["a longer ladder", 90], ["a golden lamp", 180], ["one full night of sleep", 270]], "asks": ["sticks", "plant_fiber", "slime_gel"]},
+ "wat": {"bonds": {"tam": 72, "rowan": 40, "hob": 66, "osric": 60}, "dreams": [["an axe with my name on it", 120], ["a cart for my wood", 225], ["a chair I did not make", 300]], "asks": ["mushrooms", "nuts", "leather"]},
+ "hodge": {"bonds": {"osric": 34, "rowan": 62, "jocelin": 44, "bart": 60}, "dreams": [["a bell for every cow", 110], ["a strong young bull", 240], ["a dog that listens", 315]], "asks": ["wild_garlic", "plant_fiber", "wolf_pelt"]},
 }
 S["folk"] = M
 

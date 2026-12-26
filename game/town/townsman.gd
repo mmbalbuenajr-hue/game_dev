@@ -3,7 +3,7 @@ extends Node
 ## One of the townsfolk on his feet (docs/town.md): through the day he goes where Settlement says (Settlement.role):
 ## up at dawn, to his work, with his goods to the stores and the market, an evening of his choice, home to bed. What he makes
 ## and owns is Settlement's business; this is only the man. Woodcutter and Lamplighter do more of their work for
-## real. F: his panel (TownsmanPanel) and a word with him.
+## real. F: a talk with him (Conversation), and from there his wares (TownsmanPanel).
 ##
 ## His figure is a Player scene without input, bag or physics (Player.remote), group townsfolk. In co-op only the
 ## host's walk by themselves; the others are told where they are (Settlement).
@@ -679,7 +679,7 @@ func carry(item: ItemData) -> void:
 func _talk_hint() -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	var near := player != null and not player.is_resting() and not player.on_boards \
-		and player.global_position.distance_to(knight.position) < 26.0 and doing != Do.WALK and doing != Do.LIE and not knight.has_node(^"SpeechBubble")
+		and player.global_position.distance_to(knight.position) < 26.0 and doing != Do.WALK and doing != Do.LIE and not knight.has_node(^"SpeechBubble") and not player.talking
 	if near != _near:
 		_near = near
 		_hint.queue_redraw()
@@ -700,8 +700,7 @@ func interact(_at: Vector2) -> bool:
 			nearest = false
 	if not nearest:
 		return false
-	answer()
-	town.open_panel(self)
+	town.converse(self)
 	Coop.ask(&"talk", [data.id])
 	return true
 

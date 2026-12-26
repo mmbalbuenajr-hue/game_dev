@@ -746,7 +746,7 @@ func _things_in(rect: Rect2) -> Array[Harvestable]:
 
 func _structure() -> StringName:
 	var player := _player()
-	if player == null or player.is_knocked_out() or player.in_boat() or player.is_riding() or player.combat_stance:
+	if player == null or player.talking or player.is_knocked_out() or player.in_boat() or player.is_riding() or player.combat_stance:
 		return &""
 	var item := player.inventory.selected_item()
 	return item.structure if item else &""

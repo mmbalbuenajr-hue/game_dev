@@ -58,4 +58,4 @@ hair_dark = Color(0.3529412, 0.22745098, 0.1254902, 1)
 hair_light = Color(0.5411765, 0.36078432, 0.20392157, 1)
 tool = ExtResource("6_iagrc")
 work_clip = "tool_chop"
-lines = PackedStringArray("There's iron in her yet", "Hark! Good rock.", "Dust for supper again", "The hills yonder are red with ore")
+lines = PackedStringArray("There is still iron in here!", "Listen! That is good stone.", "I had dust for lunch again", "Those hills are full of iron")

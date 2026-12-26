@@ -8,16 +8,16 @@ npc_id = &"perrin"
 pace = 0.8
 traits = Array[StringName]([&"shy", &"patient", &"superstitious"])
 interests = Array[StringName]([&"patient", &"shy", &"gentle"])
-hobby = "carving little boats"
-fear = "whatever pulled his brother under"
+hobby = "making little boats from wood"
+fear = "the thing that took my brother"
 food = &"fish_pie"
 loved = Array[StringName]([&"lantern_koi", &"ghostscale_trout", &"spider_silk"])
 liked = Array[StringName]([&"earthworm", &"pewter_cup", &"ale", &"wool"])
 disliked = Array[StringName]([&"boar_meat", &"torch", &"wooden_club"])
 hated = Array[StringName]([&"old_mossback", &"wolf_pelt"])
-stories = PackedStringArray("I like the water. It asks nothing.", "I can tell thee what weather comes by how the perch sulk.", "My brother Colin fished with me. One morning there was only the boat.", "I go out at dawn because that is when he laughed most. Now thou know\'st. Nobody else does.")
+stories = PackedStringArray("I like the water. It never asks me anything.", "I look at the fish, and I know if it will rain.", "My brother Colin fished with me. One morning, only his boat came back.", "I go out early every morning. That was when he laughed the most. Now you know. Nobody else knows.")
 lines = {
-"close": PackedStringArray("Sit with me by the water some morning. We need not speak.")
+"close": PackedStringArray("Sit with me by the water one morning. We do not need to talk.")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -25,8 +25,8 @@ quests = Array[Dictionary]([{
 "n": 3,
 "reward": &"spit_fish",
 "reward_n": 3,
-"thanks": "Feel that. It sings. Thank thee.",
-"words": "My line is more knot than line. Three skeins of spider silk would make one that holds."
+"thanks": "Feel that! It is so strong! Thank you.",
+"words": "My fishing line is old and full of knots. Three rolls of spider silk would make a new one."
 }, {
 "at": 60,
 "item": &"heartwood",
@@ -34,8 +34,8 @@ quests = Array[Dictionary]([{
 "points": 5,
 "reward": &"lantern_koi",
 "reward_n": 1,
-"thanks": "It floated straight out. As if somebody was rowing.",
-"words": "I want to carve Colin's boat, small, and let it go on the lake. It must be heartwood. Two pieces."
+"thanks": "It went straight out. Like somebody was in it. Thank you.",
+"words": "I want to make a small boat, like my brother's, and let it go on the lake. I need two pieces of heartwood."
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

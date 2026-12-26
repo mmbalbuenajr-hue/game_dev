@@ -66,4 +66,4 @@ hair_dark = Color(0.10980392, 0.101960786, 0.101960786, 1)
 hair_light = Color(0.20392157, 0.1882353, 0.18039216, 1)
 tool = ExtResource("5_ly6s2")
 work_clip = "tool_chop"
-lines = PackedStringArray("Bring me iron and I'll make it sing", "Stand back from the sparks", "A dull blade makes a long night", "That sword wants care, sir")
+lines = PackedStringArray("Bring me iron. I will make it strong.", "Stand back! It is hot!", "A good blade saves your life", "Your sword needs care, my friend")

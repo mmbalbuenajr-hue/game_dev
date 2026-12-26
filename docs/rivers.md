@@ -23,13 +23,24 @@ colours. `river.tres`: shallow to 1.4 tiles, medium to 3.1, then deep; fords are
 |---|---|---|---|
 | Shallow | wades, slower, no running; may fight, fish, use tools | slower | slow (`boat_shallows`) |
 | Medium | swims: strength goes, no fighting, tools, gathering, dash | no | yes |
-| Deep | no | no | yes |
+| Deep | swims, slower and more tiring (`deep_speed`, `deep_stamina`) | no | yes |
 
 `Wading` (child of every Player) does it: `state` DRY / WADING / SWIMMING, `Player.is_swimming()`. Without strength he swims slowly, after `drown_after` s he loses
 health. He sinks by a negative `Player.lift`; a patch of the water's own shader is drawn over what is under it. Other players only get the lift.
 
 Water is on physics layer 9 (`WaterRules.LAYER`). The player's mask leaves it out; **everybody else must have it: use `WaterRules.SOLID` for whatever asked for
 layer 1** (monsters, townsfolk, animals, spawners, plots).
+
+## Getting wet
+`Soaking` (child of every `Wading`, so of every player on every PC): `amount` 0..1 and `line`, how high it reaches. Wading wets the legs, to half at most;
+swimming soaks him through in a second or two; rain wets him slowly unless he is under a roof. It shows in `wet.gdshader` on his body and gear (darker, water
+running down), falling drops and darker footprints, and the townsfolk remark on it (`greet_wet`). He dries in about a minute and a half (`WaterRules.drying`),
+six times as fast by a lit fire, faster in summer. No penalty. Saved with him.
+
+## The banks
+The water's edge is drawn, not made of tiles: `Rivers.bank_at(world)` is the distance to a smooth, uneven shoreline, given to `pond_water.gdshader` as `bank_map`
+(128 = the waterline) for rivers, ponds and the lake: a dark lip, wet earth, pebbles, light lapping at the edge. The `RiverShore` layer draws the land side.
+Whatever must agree with what is seen (boats, reflections) asks `bank_at`, not the tile.
 
 ## The current
 `Rivers.flow_at(world)` px/s: strong in the middle, weak by the banks and at fords. It pushes swimmers, a little waders, and boats with somebody in

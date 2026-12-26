@@ -7,16 +7,16 @@ script = ExtResource("1_yoajq")
 npc_id = &"hodge"
 traits = Array[StringName]([&"gentle", &"patient", &"gruff"])
 interests = Array[StringName]([&"patient", &"gentle", &"generous"])
-hobby = "playing a pipe to the cows"
-fear = "Martinmas, when the pigs go"
+hobby = "playing music for the cows"
+fear = "winter, when the pigs must go"
 food = &"mutton_stew"
 loved = Array[StringName]([&"live_calf", &"live_kid", &"live_lamb"])
 liked = Array[StringName]([&"hay", &"wooden_bowl", &"ale", &"wool", &"turnip"])
 disliked = Array[StringName]([&"beef", &"leather", &"boar_tusk"])
 hated = Array[StringName]([&"wolf_pelt", &"wolf_fang"])
-stories = PackedStringArray("Cows know a liar. Stand by the red one and tell me thou\'rt honest.", "I was a soldier. I was put to mind the baggage oxen. Best company in the army.", "At the ford they told me to leave the beasts and run. I could not. Because of that I\'m alive, and they are not.", "I don\'t like to eat meat of a beast I\'ve named. So I named them all. It is a long hungry winter.")
+stories = PackedStringArray("Cows know when you lie. Stand by the red one and tell me that you are brave.", "I was a soldier once. They gave me the cows to look after. They were my best friends there.", "One day they told me: leave the cows and run! I stayed with the cows. That is why I am alive.", "I cannot eat an animal that has a name. So I gave them all names. Now I am always hungry.")
 lines = {
-"close": PackedStringArray("The red cow came to thee before me yesterday. I\'m not jealous. ...I\'m a little jealous.")
+"close": PackedStringArray("The red cow came to you before she came to me. I am not sad. ...I am a little sad.")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -24,8 +24,8 @@ quests = Array[Dictionary]([{
 "n": 20,
 "reward": &"cheese",
 "reward_n": 3,
-"thanks": "Hear them chew. That's thanks, that is.",
-"words": "Twenty armfuls of hay and none of them goes thin before spring."
+"thanks": "Listen to them eat! That is how a cow says thank you.",
+"words": "I need twenty bundles of hay. Then all my animals can eat until spring!"
 }, {
 "at": 60,
 "item": &"wild_garlic",
@@ -33,8 +33,8 @@ quests = Array[Dictionary]([{
 "points": 4,
 "reward": &"wool",
 "reward_n": 8,
-"thanks": "She's up! She bit me! Oh, bless thee.",
-"words": "The old ewe is poorly. Wild garlic, four bunches, and she'll see the summer."
+"thanks": "She is standing! She bit me! Oh, thank you!",
+"words": "My old sheep is sick. Bring me four wild garlic, and she will be well again."
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

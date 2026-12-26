@@ -8,16 +8,16 @@ npc_id = &"jocelin"
 pace = 0.9
 traits = Array[StringName]([&"greedy", &"gossip", &"curious"])
 interests = Array[StringName]([&"curious", &"proud", &"greedy"])
-hobby = "guessing what a thing cost its owner"
-fear = "a town where nobody needs anything"
+hobby = "counting my coins, twice"
+fear = "a town where nobody buys anything"
 food = &"cheese_tart"
 loved = Array[StringName]([&"lantern_koi", &"dusk_heart", &"book_red", &"wisp_essence"])
 liked = Array[StringName]([&"pewter_cup", &"wolf_pelt", &"spider_silk", &"book_blue", &"scrolls"])
 disliked = Array[StringName]([&"hay", &"turnip", &"earthworm"])
 hated = Array[StringName]([&"mud_carp", &"tattered_leather"])
-stories = PackedStringArray("I sold my first thing at six. It was my sister\'s doll. I bought it back at seven, at a loss.", "Every town has a man who says money is not everything. He always owes me some.", "I was rich in Bruges. Truly! Then I vouched for a friend. I\'ve not seen him since. Or Bruges.", "I give credit here to all of them. Look in the book: none has paid in full. I write it small so it won\'t shame them.")
+stories = PackedStringArray("I sold my first thing when I was six. It was my sister\'s doll. She is still angry.", "Some people say that money is not everything. They always want to borrow some.", "I was rich once! Then I helped a friend with money. I never saw him again. Or my money.", "Everybody here owes me money. I write it in my book, very small. I do not want them to feel bad.")
 lines = {
-"close": PackedStringArray("For thee I open the other book. The one with the real prices.")
+"close": PackedStringArray("For you, I open my other book. The one with the real prices!")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -25,8 +25,8 @@ quests = Array[Dictionary]([{
 "n": 3,
 "reward": &"coin",
 "reward_n": 60,
-"thanks": "Oh, she'll be the envy of her cousins. Here, thy share.",
-"words": "A lady beyond the forest wants a cloak. Three good wolf pelts and we shall both eat well."
+"thanks": "She will love it! Here, this is your part.",
+"words": "A rich lady wants a warm coat. Bring me three wolf pelts, and we will both eat well!"
 }, {
 "at": 60,
 "item": &"spider_silk",
@@ -34,8 +34,8 @@ quests = Array[Dictionary]([{
 "points": 3,
 "reward": &"coin",
 "reward_n": 110,
-"thanks": "They'll think it came from Cathay. Let them.",
-"words": "If I could show them silk, real silk, out of our own wood! Five skeins. No questions about the spiders."
+"thanks": "They will think it comes from the other side of the world! Do not tell them.",
+"words": "I want to sell real silk from our own forest! Bring me five rolls of spider silk. I will not ask about the spiders."
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

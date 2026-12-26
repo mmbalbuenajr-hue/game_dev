@@ -1,8 +1,8 @@
 class_name Wading
 extends Node
 ## Somebody in the water (docs/rivers.md): made by every Player. Looks how deep it is where he stands and wades or swims
-## him: shallow water slows him, from medium depth on he swims (no fighting, no tools, it costs strength), deep water
-## he can't enter without a boat. The rivers' current pushes him along. Numbers: data/water/rules.tres.
+## him: shallow water slows him, from medium depth on he swims (no fighting, no tools, it costs strength), slower still over
+## the deep. A horse goes no further than the shallows. The rivers' current pushes him along. Numbers: data/water/rules.tres.
 ##
 ## He sinks by a negative Player.lift, and a patch of the same water is drawn over what is under it (`_cover`), so it
 ## also shows on another player's screen, who only gets the lift.
@@ -18,7 +18,9 @@ const COVER := Vector2i(34, 26)
 static var _shapes: Array[ImageTexture] = []
 
 var player: Player
+var soaking: Soaking ## how wet he is
 var state: int = DRY
+var deep: bool = false ## he swims over the deep
 var tired: float = 0.0 ## s he has been without strength in the water
 var _cover: Sprite2D
 var _arms: Node2D # the ring of water round him and his arms
@@ -34,6 +36,9 @@ static func make(for_: Player) -> Wading:
 	w.name = "Wading"
 	w.player = for_
 	for_.add_child(w)
+	w.soaking = Soaking.new()
+	w.soaking.player = for_
+	w.add_child(w.soaking)
 	return w
 
 
@@ -43,7 +48,7 @@ func waters() -> FishingWaters:
 	return _waters
 
 
-## How deep it is there for somebody on foot: DRY (land, ice, a bridge), WADING, SWIMMING, or 3: too deep.
+## How deep it is there for somebody on foot: DRY (land, ice, a bridge), WADING, SWIMMING, or 3: the deep.
 func depth_at(at: Vector2) -> int:
 	var w := waters()
 	if w == null or not w.can_float(at):
@@ -62,7 +67,9 @@ func depth_at(at: Vector2) -> int:
 func update(delta: float) -> Vector2:
 	var now := DRY
 	if not player.on_boards and player.boat == null and (player.mount == null or not player.mount.is_airborne()):
-		now = mini(depth_at(player.global_position), SWIMMING)
+		now = depth_at(player.global_position)
+	deep = now > SWIMMING
+	now = mini(now, SWIMMING)
 	if player.mount:
 		now = mini(now, WADING)
 	if now != state:
@@ -82,7 +89,7 @@ func update(delta: float) -> Vector2:
 			player.take_damage(rules.drown_damage * delta)
 	else:
 		tired = maxf(tired - delta, 0.0)
-	player.spend_stamina((rules.swim_stamina if player.velocity.length() > 12.0 else rules.float_stamina) * delta, true)
+	player.spend_stamina((rules.swim_stamina if player.velocity.length() > 12.0 else rules.float_stamina) * (rules.deep_stamina if deep else 1.0) * delta, true)
 	return flow * rules.swim_push
 
 
@@ -92,14 +99,16 @@ func speed_scale() -> float:
 		WADING:
 			return Rivers.rules.wade_speed
 		SWIMMING:
-			return Rivers.rules.swim_speed * (Rivers.rules.tired_speed if player.is_exhausted() else 1.0)
+			return Rivers.rules.swim_speed * (Rivers.rules.tired_speed if player.is_exhausted() else 1.0) * (Rivers.rules.deep_speed if deep else 1.0)
 	return 1.0
 
 
-## The deep turns him back: takes out of `v` what would carry him into it (his boat, wings and fords go round).
+## A horse turns back where it would have to swim: takes out of `v` what would carry it there.
 func hold_back(v: Vector2, delta: float) -> Vector2:
+	if player.mount == null:
+		return v
 	var at := player.global_position
-	var limit := WADING if player.mount else SWIMMING
+	var limit := WADING
 	var here := depth_at(at)
 	if here > limit: # he is in it already (a loaded game, a push): anywhere shallower is fine
 		return v

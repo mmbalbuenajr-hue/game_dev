@@ -75,7 +75,7 @@ func make(only: String = "") -> String:
 		if words != "":
 			_last = kind
 			return words
-	return "Naught but wind and weather, friend."
+	return "No news today, my friend. Only bad weather."
 
 
 static func way_to(at: Vector2) -> String:
@@ -87,7 +87,7 @@ func _chest() -> String:
 	if treasure == null or treasure.marks.size() >= treasure.max_marks + 2:
 		return ""
 	var at := treasure.bury()
-	return "" if at == Vector2.INF else "A chest lies buried to the %s. Here, give me thy map." % way_to(at)
+	return "" if at == Vector2.INF else "There is gold in the ground to the %s. Look at your map!" % way_to(at)
 
 
 func _den() -> String:
@@ -103,7 +103,7 @@ func _den() -> String:
 		if TownPlan.TOWN.grow(24).has_point(Home.tile_at(at)) or not wilds.is_open(at) or Fort.enclosed(get_tree(), at):
 			continue
 		marks.append({"at": at.round(), "id": kind.id, "until": _day() + DAYS})
-		return "There's a %s den to the %s. Go armed." % [kind.display_name.to_lower(), way_to(at)]
+		return "I saw %s tracks to the %s. Be careful!" % [kind.display_name.to_lower(), way_to(at)]
 	return ""
 
 
@@ -117,8 +117,8 @@ func _fish() -> String:
 	if all.is_empty():
 		return ""
 	var fish := all[randi() % all.size()]
-	var when: String = {&"day": "by day", &"dusk": "at dusk", &"night": "by night"}.get(fish.active_phases[0], "at all hours") if not fish.active_phases.is_empty() else "at all hours"
-	return "The %s rises in Duskmere %s." % [fish.display_name.to_lower(), when]
+	var when: String = {&"day": "by day", &"dusk": "at dusk", &"night": "by night"}.get(fish.active_phases[0], "all day") if not fish.active_phases.is_empty() else "all day"
+	return "You can catch a %s in the lake %s." % [fish.display_name.to_lower(), when]
 
 
 func _trade() -> String:
@@ -132,7 +132,7 @@ func _trade() -> String:
 	if best.is_empty():
 		return ""
 	var it: ItemData = best[randi() % best.size()]
-	return "Jocelin gives %d coin for %s. Tell him not I said so." % [town.offer(it.id), it.display_name.to_lower()]
+	return "Jocelin pays %d coins for %s. I told you nothing!" % [town.offer(it.id), it.display_name.to_lower()]
 
 
 # ---------------------------------------------------------------- the dens
