@@ -8,6 +8,7 @@ extends Resource
 @export_group("Riding")
 @export var trot_speed: float = 118.0 ## px/s (he walks 90, sprints 144)
 @export var gallop_speed: float = 214.0
+@export var shoved: float = 0.25 ## share of a blow's push that moves it (1: as a man on foot)
 @export var acceleration: float = 290.0 ## px/s²: how soon it is at speed, and how wide it turns at a gallop
 @export var braking: float = 340.0
 @export var in_grass: float = 0.85 ## of its speed in tall grass (on foot: 0.55)

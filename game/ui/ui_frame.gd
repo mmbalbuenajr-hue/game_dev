@@ -38,6 +38,26 @@ static func banner(ci: CanvasItem, r: Rect2, title: String) -> void:
 	text_centered(ci, title, Vector2(at.x + RIBBON.get_width() / 2.0, at.y + 11), INK, false)
 
 
+## The gilded frame: near-black, a double gold line, a square knot on each corner.
+static func gilded(ci: CanvasItem, r: Rect2) -> void:
+	ci.draw_rect(r, Color(0.035, 0.04, 0.05, 0.95))
+	ci.draw_rect(r, INK, false, 1.0)
+	ci.draw_rect(r.grow(-1), Color("b08d4e"), false, 1.0)
+	ci.draw_rect(r.grow(-2), Color("5c4526"), false, 1.0)
+	ci.draw_rect(r.grow(-5), Color("5c4526"), false, 1.0)
+	for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
+		var c := corner + Vector2(3 if corner.x == r.position.x else -4, 3 if corner.y == r.position.y else -4)
+		ci.draw_rect(Rect2(c - Vector2(5, 5), Vector2(11, 11)), INK)
+		ci.draw_rect(Rect2(c - Vector2(4, 4), Vector2(9, 9)), Color("d9b566"), false, 1.0)
+		ci.draw_rect(Rect2(c - Vector2(2, 2), Vector2(5, 5)), Color("8a6a38"))
+		ci.draw_rect(Rect2(c - Vector2(1, 1), Vector2(3, 3)), Color("f3dfae"))
+	for side: float in [r.position.x + 1.0, r.end.x - 2.0]: # a diamond half way down each side
+		var m := Vector2(side, r.get_center().y).floor()
+		for d in 4:
+			ci.draw_rect(Rect2(m + Vector2(-d, -3 + d), Vector2(2 * d + 1, 1)), Color("d9b566"))
+			ci.draw_rect(Rect2(m + Vector2(-d, 3 - d), Vector2(2 * d + 1, 1)), Color("b08d4e"))
+
+
 static func text(ci: CanvasItem, t: String, at: Vector2, colour: Color, shadow: bool = true) -> void:
 	if shadow:
 		ci.draw_string(FONT, at.floor() + Vector2(1, 1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(0, 0, 0, 0.6))

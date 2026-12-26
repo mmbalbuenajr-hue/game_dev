@@ -1810,7 +1810,9 @@ func _physics_process(delta: float) -> void:
 		_sprinting = false
 		if Input.is_action_just_pressed(&"dash") and not is_deaf():
 			mount.leap()
-		velocity = mount.ride(input, _held(&"sprint"), delta) + _knock
+		var own := mount.ride(input, _held(&"sprint"), delta)
+		var shove := _knock * mount.data.shoved # a blow hardly moves so heavy an animal
+		velocity = own + shove
 		_knock = _knock.move_toward(Vector2.ZERO, 900.0 * delta)
 		if mount.is_airborne(): # nothing in the way, only the ends of the land
 			var land := Wilds.land(get_tree()).grow(-6)
@@ -1819,7 +1821,8 @@ func _physics_process(delta: float) -> void:
 			if wading:
 				velocity = wading.hold_back(velocity, delta)
 			move_and_slide()
-		mount.keep_up(velocity, delta)
+		# the push is never the mount's own speed: kept, it was added again every step and the horse bolted
+		mount.keep_up(velocity if shove == Vector2.ZERO else own.limit_length(velocity.length()), delta)
 		reset_idle_timer() # no fidgets
 		_follow_camera(delta)
 		_update_animation(false, delta)

@@ -170,7 +170,7 @@ func _draw() -> void:
 	x += MenuPage.key_cap(self, _key(&"potion_health"), Vector2(x, top.y - 20)) + 3
 	x += MenuPage.key_cap(self, _key(&"potion_stamina"), Vector2(x, top.y - 20)) + 5
 	UiFrame.text(self, "TURN PAGE", Vector2(x, top.y - 11), MenuPage.DIM)
-	_draw_frame(FRAME)
+	UiFrame.gilded(self, FRAME)
 	var ribbon := Vector2(FRAME.get_center().x - RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
 	draw_texture(RIBBON, ribbon)
 	UiFrame.text_centered(self, current_page().title(), Vector2(FRAME.get_center().x, ribbon.y + 11), UiFrame.INK, false)
@@ -193,26 +193,6 @@ func _draw_tab(i: int) -> void:
 		Color("241509") if on and icon else Color.WHITE)
 	var label := "RESUME" if resume else pages[i].title()
 	UiFrame.text(self, label, r.position + Vector2(28, 11), Color("241509") if on else UiFrame.CREAM, not on)
-
-
-## The gilded frame: near-black, a double gold line, a square knot on each corner.
-func _draw_frame(r: Rect2) -> void:
-	draw_rect(r, Color(0.035, 0.04, 0.05, 0.95))
-	draw_rect(r, UiFrame.INK, false, 1.0)
-	draw_rect(r.grow(-1), Color("b08d4e"), false, 1.0)
-	draw_rect(r.grow(-2), Color("5c4526"), false, 1.0)
-	draw_rect(r.grow(-5), Color("5c4526"), false, 1.0)
-	for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
-		var c := corner + Vector2(3 if corner.x == r.position.x else -4, 3 if corner.y == r.position.y else -4)
-		draw_rect(Rect2(c - Vector2(5, 5), Vector2(11, 11)), UiFrame.INK)
-		draw_rect(Rect2(c - Vector2(4, 4), Vector2(9, 9)), Color("d9b566"), false, 1.0)
-		draw_rect(Rect2(c - Vector2(2, 2), Vector2(5, 5)), Color("8a6a38"))
-		draw_rect(Rect2(c - Vector2(1, 1), Vector2(3, 3)), Color("f3dfae"))
-	for side: float in [r.position.x + 1.0, r.end.x - 2.0]: # a diamond half way down each side
-		var m := Vector2(side, r.get_center().y).floor()
-		for d in 4:
-			draw_rect(Rect2(m + Vector2(-d, -3 + d), Vector2(2 * d + 1, 1)), Color("d9b566"))
-			draw_rect(Rect2(m + Vector2(-d, 3 - d), Vector2(2 * d + 1, 1)), Color("b08d4e"))
 
 
 ## What the keys do on this page, right-aligned under the frame.

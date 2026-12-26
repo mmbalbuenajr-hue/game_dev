@@ -1047,6 +1047,10 @@ func _take_stations(fire_state: Dictionary, kiln_state: Dictionary) -> void:
 	if fire.save_state()["fuel"] != fire_state["fuel"]:
 		fire.load_state(fire_state)
 	fire.burn_left = float(fire_state["burn_left"])
+	if _kiln_known.x >= 0: # what she has just put in or taken out goes to him first: it isn't in his state yet, and would be lost
+		var more := Vector2i(kiln.logs, kiln.charcoal) - _kiln_known
+		if more != Vector2i.ZERO:
+			ask(&"kiln", [more.x, more.y])
 	kiln.load_state(kiln_state)
 	_kiln_known = Vector2i(kiln.logs, kiln.charcoal)
 

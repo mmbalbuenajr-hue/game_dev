@@ -2,7 +2,7 @@
 
 Code `game/town/`: `settlement.gd` (`Settlement`, group `settlement`, made by `main.gd`: people, stores, trade, needs),
 `townsman.gd` (`Townsman`: one of them on his feet), `rumours.gd` (`Rumours`: what is told in the tavern), `town_grid.gd` (where they can walk), `town_plan.gd` (`TownPlan`: every
-wall, street, building and yard of the first day), `town_field.gd` (the farmer's beds), `townsman_panel.gd` (F at someone),
+wall, street, building and yard of the first day), `town_field.gd` (the farmer's beds), `townsman_panel.gd` (the market screen),
 `game/ui/menu/town_page.gd` (THE TOWN in the menu), `game/npc/woodcutter.gd`, `lamplighter.gd` and `herdsman.gd` (their work is real).
 Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/prices.json`; made once by
 `tools/town_data_builder.gd`. Art `tools/make_trade_art.py` (run by `make_home_art.py`).
@@ -144,7 +144,9 @@ other), `memory` (the last ten things that befell him or were told him), a `drea
 - **The hunter**: F talks to him (Talking, below); `wish` = things he pays well for. Now and then one walks up to him by himself (`_seek_hunter`), to ask, to tell, or with a present. Kills, knock-outs and blows are talked about.
 - **Talking** (`Conversation`, `game/town/conversation.gd`, group `conversation`): F at a townsman brings the view close; his words stand at the bottom, the
   player's choices on the right (`choices()`: a favour, what he wishes for, buy and sell, how are you, about yourself, news, a drink, a gift, goodbye; only what
-  fits him now). Mouse, W/S + F, 1-9; Esc leaves. While it is open `Player.talking` keeps the player still. `TownsmanPanel` is only the shop. New things to
+  fits him now). Mouse, W/S + F, 1-9; Esc leaves. While it is open `Player.talking` keeps the player still. `TownsmanPanel` is the **market screen**: the whole screen, a
+  `MenuPage` drawn with the menu's own plates, gilded frame (`UiFrame.gilded`), banner and key caps (**new screens look like this, not like another game**): kinds of things and a word to look for on the left, a card for each thing, Buy / Sell (only the merchant buys) and the order
+  below. A click opens the trade box (how many, the sum, the button), a right click trades one. W A S D, F, Q / E, Esc. New things to
   say to someone: a line in `choices()`, an answer in `choose()`, the words in `make_town_speech.py` (`talk`, `you`).
 - **Easy English** (Manny's rule): not everybody's first language is English. Short sentences, everyday words, "you" and never "thou", one plain joke at a time,
   no idioms. The jokes in `talk.json` are written by `tools/make_town_talk.py`; edit there.

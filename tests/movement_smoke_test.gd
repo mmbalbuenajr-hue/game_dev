@@ -4947,6 +4947,83 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	(get_first_node_in_group(&"fort") as Fort).clear()
 
 
+## The market screen (TownsmanPanel).
+func _market_checks(town: Settlement, her: Townsman) -> void:
+	var m := get_first_node_in_group(&"townsman_panel") as TownsmanPanel
+	var coin := Settlement.item(Settlement.COIN)
+	her.person.gold = 100
+	her.person.wares[&"carrot_seeds"] = 5
+	player.inventory.add(coin, 60)
+	await _frames(20)
+	m._fill()
+	_check(m._goods.size() == her.person.wares.size() and m.size.x >= 640.0, "a card for each thing she sells (%d)" % m._goods.size())
+	m.group = ItemGroups.Group.FOOD
+	m._fill()
+	_check(m._goods.all(func(r: Dictionary) -> bool: return ItemGroups.of(r["item"]) == ItemGroups.Group.FOOD), "by kind")
+	m.group = -1
+	m._search.text = "carrot"
+	m._fill()
+	_check(m._goods.size() >= 1 and m._goods.size() < her.person.wares.size(), "by a word (%d)" % m._goods.size())
+	m._search.text = ""
+	m.order = 1
+	m._fill()
+	var up := true
+	for i in range(1, m._goods.size()):
+		up = up and m._goods[i]["price"] >= m._goods[i - 1]["price"]
+	_check(up, "by price")
+	m.order = 0
+	m._fill()
+	var seeds := Settlement.item(&"carrot_seeds")
+	var had := player.inventory.count_of(seeds)
+	var purse := player.inventory.count_of(coin)
+	m.pick(&"carrot_seeds")
+	m.amount = 3
+	var cost := int(m._row(&"carrot_seeds")["price"])
+	m._confirm()
+	_check(player.inventory.count_of(seeds) == had + 3 and player.inventory.count_of(coin) == purse - 3 * cost and m.chosen == &"", "he buys three seeds")
+	m.turn(true)
+	_check(m.selling and not m._row(&"carrot_seeds").is_empty() and m._row(Settlement.COIN).is_empty(), "the other way round: what he has lies there, but not his coins")
+	purse = player.inventory.count_of(coin)
+	m.pick(&"carrot_seeds")
+	m.amount = 2
+	m._confirm()
+	_check(player.inventory.count_of(seeds) == had + 1 and player.inventory.count_of(coin) > purse, "and he sells two")
+	var key := InputEventAction.new()
+	key.action = &"potion_health"
+	key.pressed = true
+	m._input(key)
+	_check(not m.selling, "Q: buying again")
+	m.close()
+	await _frames(2)
+	m.open_for(town.man(&"bart"))
+	m.turn(true)
+	_check(not m.selling, "nobody but the merchant buys")
+	var card := m.card_rect(0).get_center()
+	m._clicked(card, false)
+	_check(m.chosen == m._goods[0]["id"], "a click on a card opens the trade box")
+	m._clicked(m.FRAME.position + Vector2(20, 20), false)
+	_check(m.chosen == &"" and m.visible, "a click beside it closes the box, not the shop")
+	m._clicked(m.close_rect().get_center(), false)
+	_check(not m.visible, "LEAVE closes the shop")
+	m.close()
+	await _frames(2)
+	m.open_for(her)
+
+
+## A blow on horseback: it doesn't make the horse bolt.
+func _hit_in_the_saddle(horse: Mount) -> void:
+	horse.velocity = Vector2.ZERO
+	player._invulnerable = 0.0
+	var from := player.global_position
+	player.take_hit(2.0, from + Vector2(-20, 0))
+	var top := 0.0
+	for i in 60:
+		await physics_frame
+		top = maxf(top, horse.velocity.length())
+	_check(player.is_riding() and top < 5.0 and player.global_position.distance_to(from) < 8.0, "a blow only nudges the horse (%.0f px, %.0f px/s)" % [player.global_position.distance_to(from), top])
+	player.health = player.max_health
+
+
 ## What lies and lives in the river (docs/rivers.md, "Alive").
 func _river_life(rivers: Rivers, waters: FishingWaters) -> void:
 	var things := rivers.things
@@ -5080,6 +5157,7 @@ func _talk_checks(town: Settlement) -> void:
 	talks._letters = 999.0
 	talks.choose("shop")
 	_check(town.is_shopping(), "her wares open")
+	await _market_checks(town, her)
 	town.close_shop()
 	await _frames(3)
 	talks._letters = 999.0
@@ -5238,6 +5316,7 @@ func _mount_checks() -> void:
 	player.health = player.max_health
 	player.take_hit(2.0, player.global_position + Vector2(20, 0))
 	_check(player.is_riding(), "a light blow doesn't unseat him")
+	await _hit_in_the_saddle(horse)
 	player._invulnerable = 0.0
 	player.take_hit(60.0, player.global_position + Vector2(20, 0))
 	_check(not player.is_riding() and horse.mind == Mount.Mind.SHY, "a hard one throws him and the horse shies")

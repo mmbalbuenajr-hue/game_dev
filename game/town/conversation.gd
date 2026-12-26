@@ -328,13 +328,11 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or not event.is_pressed() or event is InputEventMouse:
 		return
+	if step == "shop" and town.is_shopping(): # the market screen hears them
+		return
 	get_viewport().set_input_as_handled() # nothing behind hears the keys
 	var esc := event.is_action_pressed(&"pause")
 	var say := event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept")
-	if step == "shop":
-		if esc or say:
-			town.close_shop()
-		return
 	if is_speaking() and (say or esc):
 		_letters = _line.length()
 		return

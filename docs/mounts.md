@@ -38,3 +38,6 @@ Its nest lies west of the stable (`Stable.NEST`, `TownPlan.NEST` keeps the groun
 - Clips in the air: `fly` and `hover` (16 frames each, the same beat, so they change over in mid beat), `glide` (8). `hover` below `HANGS` px/s and while rising or coming down (reared, legs
   hanging); after some beats `glide`, entered and left where the wings lie level (`LEVEL`). `stroke()` in the art tool is the beat: down stretched, up with the wrist first and the hand drawn in.
 - Art: `tools/make_griffin_art.py` (a model of balls turned to five views and drawn in our flat outlined way; its `_shadow` sheets are its true shadow; `nest.png`, `clouds.png`). Not PixelLab.
+
+A blow in the saddle pushes the mount by `MountData.shoved` of what a man on foot would feel. The push is added to the step only, never kept as the mount's own
+speed (`Player._physics_process`): kept, it grew every step and the horse bolted.
