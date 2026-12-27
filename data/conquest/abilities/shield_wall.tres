@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ibth3"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_xhlt3"]
+
+[sub_resource type="Resource" id="Resource_sqg66"]
+script = ExtResource("1_ibth3")
+kind = 12
+status = &"wall"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_mrw6u"]
+script = ExtResource("1_ibth3")
+kind = 3
+power = 0.0
+status = &"taunt"
+
+[resource]
+script = ExtResource("2_xhlt3")
+id = &"shield_wall"
+display_name = "Shield Wall"
+words = "Friends beside and behind him are safe from most arrows for a while. Enemies next to him must fight him."
+aim = 19
+effects = Array[ExtResource("1_ibth3")]([SubResource("Resource_sqg66")])
+foe_effects = Array[ExtResource("1_ibth3")]([SubResource("Resource_mrw6u")])
+friend_radius = 1
+reach = 0
+look = &"shield"
+tags = Array[StringName]([&"guard", &"taunt"])

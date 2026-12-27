@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_71hlx"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_de53r"]
+
+[sub_resource type="Resource" id="Resource_qjvcl"]
+script = ExtResource("1_71hlx")
+kind = 3
+power = 0.55
+status = &"cover"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_de53r")
+id = &"wall"
+display_name = "Shield Wall"
+words = "Friends in it are safe from most arrows."
+friends = Array[ExtResource("1_71hlx")]([SubResource("Resource_qjvcl")])

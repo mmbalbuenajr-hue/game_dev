@@ -5,17 +5,19 @@
 [resource]
 script = ExtResource("1_awvx3")
 id = &"kingdom"
-display_name = "Kingdom"
-words = "Soldiers who trained together stand better together."
+display_name = "Oath of the Realm"
+words = "They stand shoulder to shoulder."
 key = &"kingdom"
 steps = PackedInt32Array(2, 4, 6)
-bonuses = Array[Dictionary]([{
-"armor": 1.0
+powers = Array[Dictionary]([{
+"share": 18
 }, {
-"armor": 1.5,
-"shield": 8
+"banner": 8.0,
+"share": 24
 }, {
-"armor": 2.0,
-"health": 8,
-"shield": 14
+"banner": 10.0,
+"rally": 24,
+"share": 30
 }])
+step_words = Array[String](["A hit on one is shared with the Kingdom friends beside him.", "A royal banner goes up in the middle of them. Friends near it hit harder and have better armor.", "When half of the army has fallen, the others close the ranks: a new shield for each."])
+plan = "Put them close together. Whoever hits many at once, or throws them apart, is bad for them."

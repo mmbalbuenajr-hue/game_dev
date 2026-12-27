@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_4te4u"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_x2gla"]
+
+[sub_resource type="Resource" id="Resource_wew4g"]
+script = ExtResource("1_4te4u")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 1.3
+
+[sub_resource type="Resource" id="Resource_kidy2"]
+script = ExtResource("1_4te4u")
+power = 0.35
+
+[resource]
+script = ExtResource("2_x2gla")
+id = &"thorns"
+display_name = "Great Roots"
+words = "They hold an enemy's feet and tear at him."
+foes = Array[ExtResource("1_4te4u")]([SubResource("Resource_wew4g"), SubResource("Resource_kidy2")])
+once = true

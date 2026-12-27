@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_yxdpy"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_8xbnj"]
+
+[sub_resource type="Resource" id="Resource_atvi3"]
+script = ExtResource("1_yxdpy")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 1.0
+
+[resource]
+script = ExtResource("2_8xbnj")
+id = &"web"
+display_name = "Web"
+words = "Enemies stick to it."
+foes = Array[ExtResource("1_yxdpy")]([SubResource("Resource_atvi3")])
+once = true

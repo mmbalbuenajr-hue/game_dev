@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/net.tres" id="1_w5xrv"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/snare.tres" id="1_w5xrv"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_j08c1"]
 
 [resource]
@@ -11,11 +11,11 @@ words = "He has a net for everything."
 role = 8
 faction = &"wildfolk"
 lore = "He once caught a bear, a bishop and a boat with the same net. He let the bear go."
-damage = 9.600000000000001
+damage = 11.100000000000001
 damage_kind = &"pierce"
 attack_speed = 0.7
 attack_range = 3
-health = 76.0
+health = 88.0
 magic_resist = 2.0
 move_speed = 1.4
 ability = ExtResource("1_w5xrv")

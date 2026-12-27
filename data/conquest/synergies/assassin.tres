@@ -5,15 +5,15 @@
 [resource]
 script = ExtResource("1_pre0b")
 id = &"assassin"
-display_name = "Quiet Feet"
-words = "Knives from every side."
+display_name = "Shadow Hunt"
+words = "One is not enough."
 kind = 1
 key = &"assassin"
 steps = PackedInt32Array(2, 4)
-bonuses = Array[Dictionary]([{
-"crit": 8,
-"energy": 5
+powers = Array[Dictionary]([{
+"leaps": 1
 }, {
-"crit": 15,
-"damage": 10
+"leaps": 2
 }])
+step_words = Array[String](["After a kill an assassin is gone, and stands beside the next weak enemy. Once.", "Twice."])
+plan = "A Watchman, an Iron Hound and guardians near your archers stop them."

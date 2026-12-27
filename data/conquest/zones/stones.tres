@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_frqiw"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_1h6cp"]
+
+[sub_resource type="Resource" id="Resource_vnrej"]
+script = ExtResource("1_frqiw")
+kind = 3
+power = 0.0
+status = &"silence"
+seconds = 0.9
+
+[sub_resource type="Resource" id="Resource_u2d0n"]
+script = ExtResource("1_frqiw")
+kind = 3
+power = 0.3
+status = &"slow"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_1h6cp")
+id = &"stones"
+display_name = "Old Stones"
+words = "Old signs light up. Enemies in it are slow and can not use an ability."
+foes = Array[ExtResource("1_frqiw")]([SubResource("Resource_vnrej"), SubResource("Resource_u2d0n")])

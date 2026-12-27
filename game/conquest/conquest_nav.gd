@@ -60,6 +60,15 @@ func who(c: Vector2i) -> int:
 	return _who[c.y * size.x + c.x] - 1 if inside(c) else -1
 
 
+## The units on the tiles round it.
+func beside(c: Vector2i) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for k: int in _near[0][c.y * size.x + c.x]:
+		if _who[k] > 0:
+			out.append(_who[k] - 1)
+	return out
+
+
 func is_free(c: Vector2i) -> bool:
 	return inside(c) and _who[c.y * size.x + c.x] == 0
 

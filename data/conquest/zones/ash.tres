@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_1orky"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_go8pe"]
+
+[sub_resource type="Resource" id="Resource_hql3a"]
+script = ExtResource("1_1orky")
+kind = 3
+power = 0.25
+status = &"weak"
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_ici20"]
+script = ExtResource("1_1orky")
+kind = 3
+power = 0.6
+status = &"sick"
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_2ml3v"]
+script = ExtResource("1_1orky")
+kind = 3
+power = 0.3
+status = &"might"
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_c562h"]
+script = ExtResource("1_1orky")
+kind = 1
+power = 0.3
+
+[resource]
+script = ExtResource("2_go8pe")
+id = &"ash"
+display_name = "Kingdom of Ash"
+words = "Undead friends in it are strong and get health back. Enemies in it are weak and heal badly."
+foes = Array[ExtResource("1_1orky")]([SubResource("Resource_hql3a"), SubResource("Resource_ici20")])
+friends = Array[ExtResource("1_1orky")]([SubResource("Resource_2ml3v"), SubResource("Resource_c562h")])
+friends_are = &"undead"

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/last_rest.tres" id="1_57saf"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_4v2nj"]
+
+[resource]
+script = ExtResource("2_4v2nj")
+id = &"grave_digger"
+display_name = "Grave Digger"
+words = "What he puts down stays down."
+faction = &"undead"
+rarity = 1
+lore = "He works at night, because then they are awake and he can talk to them. Most of them listen to him."
+damage = 11.100000000000001
+damage_kind = &"blunt"
+crit_chance = 0.07
+health = 112.0
+armor = 1.8
+magic_resist = 0.4
+ability = ExtResource("1_57saf")
+energy_max = 50.0
+energy_start = 15.0
+energy_per_attack = 12.0

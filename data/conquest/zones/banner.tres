@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_b6t13"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_x4ule"]
+
+[sub_resource type="Resource" id="Resource_bd7sq"]
+script = ExtResource("1_b6t13")
+kind = 3
+power = 0.18
+status = &"might"
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_3sljl"]
+script = ExtResource("1_b6t13")
+kind = 3
+power = 1.5
+status = &"guard"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_x4ule")
+id = &"banner"
+display_name = "Banner"
+words = "Friends near it hit harder and have better armor."
+friends = Array[ExtResource("1_b6t13")]([SubResource("Resource_bd7sq"), SubResource("Resource_3sljl")])

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_8n2tn"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_wnakm"]
+
+[sub_resource type="Resource" id="Resource_obbc7"]
+script = ExtResource("1_8n2tn")
+power = 1.6
+
+[sub_resource type="Resource" id="Resource_itqsg"]
+script = ExtResource("1_8n2tn")
+power = 1.7
+seconds = 0.0
+only = &"undead"
+
+[sub_resource type="Resource" id="Resource_tjn4e"]
+script = ExtResource("1_8n2tn")
+kind = 3
+power = 0.0
+status = &"laid"
+seconds = 14.0
+
+[resource]
+script = ExtResource("2_wnakm")
+id = &"last_rest"
+display_name = "Last Rest"
+words = "A hard hit. The enemy can not get up again when it falls. Undead take much more."
+effects = Array[ExtResource("1_8n2tn")]([SubResource("Resource_obbc7"), SubResource("Resource_itqsg"), SubResource("Resource_tjn4e")])
+look = &"skull"
+tags = Array[StringName]([&"laid", &"blow"])

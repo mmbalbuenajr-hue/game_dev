@@ -5,19 +5,17 @@
 [resource]
 script = ExtResource("1_1227l")
 id = &"elemental"
-display_name = "Elemental"
-words = "Fire, ice and lightning. Their abilities come sooner."
+display_name = "Primal Forces"
+words = "Fire, ice and lightning, one after the other."
 key = &"elemental"
 steps = PackedInt32Array(2, 4, 6)
-bonuses = Array[Dictionary]([{
-"craft": 12,
-"energy": 12
+powers = Array[Dictionary]([{
+"react": 75
 }, {
-"craft": 25,
-"energy": 20,
-"magic": 2.0
+"react": 110
 }, {
-"craft": 40,
-"energy": 30,
-"magic": 3.0
+"react": 130,
+"surge": 9.0
 }])
+step_words = Array[String](["Their hits burn or chill. Fire on a cold enemy makes hot steam. Lightning on a cold enemy jumps on. Steel on a cold enemy breaks it.", "All of that is much stronger.", "Ice and fire fall by turns where most enemies stand."])
+plan = "Mix fire and ice. Stand far apart against them."

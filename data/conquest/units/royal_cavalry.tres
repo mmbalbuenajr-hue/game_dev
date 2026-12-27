@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/royal_charge.tres" id="1_cxokm"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/kings_charge.tres" id="1_cxokm"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_5ufcp"]
 
 [resource]
@@ -11,12 +11,12 @@ words = "Horse and man, both in armor."
 role = 4
 rarity = 2
 lore = "The horse has a longer name than the rider, and it eats at a better table."
-damage = 15.8
+damage = 20.5
 damage_kind = &"pierce"
 attack_speed = 0.85
 crit_chance = 0.07
 strong_against = Array[int]([2, 1])
-health = 147.0
+health = 191.0
 armor = 3.6
 magic_resist = 0.8
 status_resist = 0.05

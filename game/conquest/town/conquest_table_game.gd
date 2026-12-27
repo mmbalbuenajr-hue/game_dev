@@ -127,20 +127,55 @@ func step() -> void:
 			tables.over(self)
 
 
+const GROUND := {"web": "roots", "roots": "", "thorns": "roots", "trap": "roots", "fire": "fire", "frost": "frost", "winter": "frost"}
+
+
+## What they may talk about: who would say it, about what, and how much it weighs against other news.
+func _news(side: int, kind: String, weight: int) -> void:
+	happened["%s%d" % [kind, side]] = [Time.get_ticks_msec(), kind, weight]
+
+
 func _heed(e: Array) -> void:
-	var now := Time.get_ticks_msec()
+	var f := game.fight
 	match String(e[0]):
 		"fall":
-			var u := game.fight.units[e[1]]
+			var u := f.units[e[1]]
 			if not u.called:
 				var kind := "guardian" if u.data.role == FigurineData.Role.GUARDIAN else ("archer" if u.data.role == FigurineData.Role.ARCHER else ("king" if u.data.role == FigurineData.Role.COMMANDER else "any"))
-				happened["lost%d" % u.side] = [now, "dear" if u.data.rarity >= FigurineData.Rarity.EPIC else kind]
-				happened["kill%d" % (1 - u.side)] = [now, "kill"]
+				_news(u.side, "lost_dear" if u.data.rarity >= FigurineData.Rarity.EPIC else "lost_" + kind, 3 if u.data.rarity >= FigurineData.Rarity.EPIC else 1)
+				_news(1 - u.side, "kill", 1)
 		"leap":
-			happened["assassin%d" % (1 - game.fight.units[e[1]].side)] = [now, "assassin"]
+			if f.units[e[1]].data.role == FigurineData.Role.ASSASSIN:
+				_news(1 - f.units[e[1]].side, "assassin", 2)
 		"use":
-			if game.fight.units[e[1]].ability.aim == FigurineAbility.Aim.CHARGE:
-				happened["charge%d" % game.fight.units[e[1]].side] = [now, "charge"]
+			var u := f.units[e[1]]
+			if u.data.rarity == FigurineData.Rarity.MYTHIC:
+				_news(1 - u.side, "new", 5)
+			elif u.data.rarity >= FigurineData.Rarity.EPIC:
+				_news(u.side if u.id % 2 == 0 else 1 - u.side, "great", 3)
+			if u.ability.aim == FigurineAbility.Aim.CHARGE:
+				_news(u.side, "charge", 2)
+			elif u.ability.look == &"night":
+				_news(1 - u.side, "dark", 6)
+		"zone":
+			var kind: String = GROUND.get(String(e[2]), "")
+			if kind != "":
+				_news(1 - int(e[3]), kind, 3)
+		"rise":
+			_news(1 - f.units[e[1]].side, "raise", 5)
+		"undying":
+			_news(1 - f.units[e[1]].side, "undying", 4)
+		"called":
+			_news(1 - f.units[e[1]].side, "calls", 3)
+		"turned":
+			_news(f.units[e[1]].side, "stopped", 4)
+		"push":
+			_news(f.units[e[1]].side, "thrown", 2)
+		"guarded":
+			_news(f.units[e[1]].side, "guarded", 2)
+		"power":
+			if e[2] == "wildfolk":
+				_news(1 - int(e[1]), "pack", 2)
 
 
 ## Something came between (a table taken away, no way there, the night): the match counts for nothing, the table is free again.

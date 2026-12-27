@@ -252,6 +252,38 @@ def weapon(kind, hx, hy, a, f):
         d.dot(x, y - 3, "N")
         d.dot(x + 1, y - 4, "F")
         d.dot(x + 1, y - 5, "Z")
+    elif kind == "stick":
+        bar(0, 7, "M")
+        d.blob(*at(8), 1.7, 1.7, "wWV")
+    elif kind == "shovel":
+        bar(-8, 8, "M")
+        d.line(*at(-8, -2), *at(-8, 2.4), "N")
+        for o in range(-2, 3):
+            bar(9, 14 - abs(o), "S" if o < 1 else "s", o)
+        d.dot(*at(15), "s")
+    elif kind == "falcon":
+        x, y = at(4)
+        up = f.get("hit") or f.get("work")
+        d.grid((["N....N...", "MN..NM...", ".MMNM.VY.", ".NMMMVV#Y", "..WWVVV..", ".n.WW...."] if up else ["..MMM.", ".NM#MY", ".NVVVY", "NMWVW.", "NMMWV.", "NNMVW.", ".NN.Y.", "nn...."]), x - (4 if up else 2) + (4 if f.get("hit") else 0), y - (5 if up else 8))
+    elif kind in ("lantern", "censer"):
+        bar(0, 5, "n")
+        x, y = at(6)
+        d.line(x, y, x, y + 2, "s")
+        d.grid([".sss.", "sZFZs", "sFVFs", "sZFZs", ".sss."] if kind == "lantern" else ["..Y..", ".YZY.", "YyyyY", ".YYY.", "..y.."], x - 2, y + 2)
+        if kind == "censer":
+            for k in range(5):
+                d.dot(x + math.sin(k * 1.3 + f.get("wave", 0)) * 1.6, y - k * 1.6, "W" if k < 3 else "w")
+    elif kind == "flask":
+        x, y = at(3)
+        d.grid([".N.", ".V.", "VQV", "QRQ", "RRR"], x - 1, y - 3)
+    elif kind == "saw_sword":
+        bar(-2, 0, "N")
+        for k in range(3, 13):
+            for o in range(-1, 2 if k % 3 else 3):
+                d.dot(*at(k, o), "s" if o > 0 else "S")
+        for k, o in ((13, -1), (14, -1), (13, 0)):
+            d.dot(*at(k, o), "a")
+        d.line(*at(1.6, -3), *at(1.6, 4), "y")
     elif kind == "claws":
         for o in (-1.4, 0, 1.4):
             bar(1, 4, "V", o)
@@ -319,6 +351,14 @@ HEADS.update({
     "scale_hood": (["...R.R.R....", "..RRQQRRR...", ".rRQQRRRRR..", ".rRRNNNNNN..", ".rRNKLLLLL..", ".rRKL#LL#L..", ".rRKLLLLLL..", "..rrKLLLK...", "...rrkkk...."], -6),
     "flame_helm": (["...F..F.....", "..FfF.fF....", "..fFFfFf....", ".xaaaaaaa...", ".xaaaaaaaa..", ".xa######a..", ".xa#FF#FF...", ".xaaaaaaaa..", "..xxaxaxa...", "...xxaaa...."], -6),
     "ice_helm": (["....J..J....", "...JIJJIJ...", "..iIIIIIIi..", ".asSSSSSSs..", ".as######s..", ".as#II#II#..", ".asSSSSSSs..", ".aasSSSSs...", "...aasss...."], -6),
+})
+HEADS.update({
+    "coif": (["....VVVV....", "..WVVVVVV...", ".WVVVVVVVV..", ".WVVWWWWWV..", ".WVKLLLLLL..", ".WVKL#LL#L..", ".WVKLLLLLL..", "..WkKLRLK...", "...WVVVV...."], -6),
+    "hunter_hat": (["...DDDDD....", "..DEEDDDD...", "..DDDDDDD...", "..YYYZYYY...", "dDDDDDDDDDDD", ".dddddddddd.", "..nKKKKKK...", "..nKL#LL#...", "..DDDDDDD...", "...dDDDD...."], -6),
+    "keeper": (["....EEEE....", "...EEEEEEE..", "..DEEDDDDD..", ".dDDKLLLLL..", ".dDKLLLLLL..", ".dDKL#LL#L..", ".dDKLLLLLL..", ".dDWWVVVWW..", "..dWVVVVW...", "...WWVVW...."], -6),
+    "cowl": (["....wwww....", "..wwWWWWw...", ".nwWWWWWWw..", ".nwWWnnnnn..", ".nwWnkkkkk..", ".nwWnkKKkKK.", ".nwWnkk##k..", ".nwwnkkkkk..", "..nwwnnn....", "...nnww....."], -6),
+    "broken_crown": (["..Y...Y.....", "..Y...Y..y..", ".YYY.YYY.yY.", ".yYYYYYYYYy.", ".xaaaaaaax..", ".xa#####aa..", ".xa#!##!#a..", ".xa#####aa..", ".xxa#a#aa...", "...xxaaa...."], -6),
+    "sack": (["...U.T......", "...TUTT.....", "..UTTTTTT...", ".uTTTTTTTT..", ".uTT#T#T#T..", ".uTTT#TTT#..", ".uTT#T#T#T..", ".uTTTTTTTT..", "..NNNNNNN...", "...uTUTu...."], -6),
 })
 HEADS["called_bones"] = (HEADS["bone_soldier"][0], -6)
 BODIES = {
@@ -403,6 +443,18 @@ WHO = {
     "hollow_king": P_(5, "crowned_helm", "king", "xx", "king_sword", 50, hc="!>o Y>O", bc="V>D W>d R>p r>d Y>O Z>o", big=1),
     "dragon_warden": P_(5, "scale_hood", "lord", "aa", "pike", 82, bc="S>Y s>y", dragon=1, thrust=1),
     "herald_of_the_darkening": P_(5, "horns", "robe_dark", "dd", "bell", 70, bc="p>d O>D o>E Y>!", cast=1, big=1),
+    "drummer": P_(0, "goblin", "goblin", "GG", "stick", 35, bc="R>B", drum=1),
+    "watchman": P_(0, "pikeman", "tunic", "NN", "halberd", 82, bc="M>B N>b n>n", thrust=1, lamp=1),
+    "field_medic": P_(0, "coif", "habit", "nn", "flask", 25, bc="W>V V>V w>W N>R n>r Y>V", bag=1),
+    "falconer": P_(1, "feather", "green", "NN", "falcon", 20, hc="R>N r>n V>Q", bc="G>M g>N H>T"),
+    "banner_bearer": P_(1, "man_at_arms", "tabard", "aa", "banner", 86, thrust=1),
+    "grave_digger": P_(1, "straw", "dark", "dd", "shovel", 70, hc="T>D U>d u>d R>N M>k"),
+    "frost_hexer": P_(2, "witch", "robe_blue", "bb", "ice_staff", 88, hc="G>B g>b H>C E>J D>I *>B", bc="V>I", cast=1),
+    "witch_hunter": P_(2, "hunter_hat", "dark", "dd", "crossbow", 0, bc="r>Y", cross=1),
+    "crypt_keeper": P_(3, "keeper", "robe_dark", "dd", "lantern", 60, bc="p>d O>D o>E Y>s", cast=1),
+    "ashen_monk": P_(3, "cowl", "habit", "nn", "censer", 60, bc="W>w V>W w>n N>e Y>F", cast=1),
+    "oathbreaker": P_(4, "broken_crown", "king", "xx", "saw_sword", 50, bc="V>a W>x R>r r>d Y>y Z>y", big=1),
+    "called_doll": P_(0, "sack", "tunic", "NN", "stick", -20, bc="M>T N>U Y>N"),
     "called_bones": P_(0, "bone_soldier", "bones", "ww", "old_sword", 40),
     "called_shade": P_(1, "horns", "robe_dark", "", "knife", 20, hc="V>d W>d", bc="p>d O>d o>D Y>!", ghost=1),
 }
@@ -420,7 +472,7 @@ BEASTS = {  # upright: rarity, look, colours of the skin, clothes
 }
 CRAWLERS = {  # on four legs or eight: rarity, shape, colours
     "wolf": (1, "wolf", ""), "dire_wolf": (2, "wolf", "a>d s>D S>E"), "war_hound": (1, "hound", ""), "wild_boar": (0, "boar", ""), "plague_rat": (2, "rat", ""),
-    "woodland_spider": (1, "spider", ""), "giant_spider": (3, "spider", "big"), "called_spider": (0, "spider", "small"),
+    "iron_hound": (2, "hound", "N>x M>a T>s n>x R>e r>n Y>Z #>F S>Z"), "woodland_spider": (1, "spider", ""), "giant_spider": (3, "spider", "big"), "called_spider": (0, "spider", "small"),
 }
 SKINS = {"G": "GHg", "W": "VWw"}
 
@@ -533,6 +585,20 @@ def person(who, f):
         out.put(held)
     if guard:
         out.put(shield(guard, x - 3 + (2 if f.get("hit") else 0) + (4 if f.get("work") else 0) + (0 if guard in ("tower", "boards") else -1), y + (4 if guard in ("tower", "boards") else 2) - (2 if f.get("work") else 0), w_["sc"]))
+    if more.get("drum"): # at his belly
+        q = Pen()
+        q.grid([".VVVV.", "VWVWVV", "RYRYRY", "RRRRRR", "YRYRYR", ".rrrr."], x - 1, y + 1 + (1 if f.get("hit") else 0))
+        out.put(q)
+        out.put(held)
+        out.put(w)
+    if more.get("lamp"):
+        q = Pen()
+        q.grid([".s.", "sZs", "ZVZ", "sZs", ".s."], x - 7, y + 4)
+        out.put(q)
+    if more.get("bag"):
+        q = Pen()
+        q.grid(["..n.", "NMMN", "MRRM", "NMMN"], x - 7, y + 4)
+        out.put(q)
     if more.get("dragon"): # a small one on her shoulder
         q = Pen()
         q.grid(["....HG.", "R..HH#H", "RR.GHHh".replace("h", "H"), ".RRGHH.", "..GGH..", ".GG....", "G......"], x - 10, y - 6 - (1 if f.get("lift") else 0))
@@ -1011,19 +1077,24 @@ def small(rows, c=12):
 
 
 def effects():
-    """Things that fly and lie (12x12): arrow, grave arrow, ice, fire pot, dark skull, holy light, stone, roots, lightning, stink pot, net, healing cross. And the small signs of the states (9x9)."""
+    """Things that fly and lie (12x12; the last: falcon, splinters, bolt, green flask, silver bolt): arrow, grave arrow, ice, fire pot, dark skull, holy light, stone, roots, lightning, stink pot, net, healing cross. And the small signs of the states (9x9)."""
     fly = [["n.........", "RNNNNNNNSS", "n........."], ["d.........", "HnnnnnnnVH", "d........."], ["...J...", "..JIJ..", ".JIiIJ.", "JIiIiIJ", ".JIiIJ.", "..JIJ..", "...J..."],
            ["....Z.", "...F..", "..NNN.", ".efFFf", ".effFf", ".eefff", "..eee."], ["..*..", ".*V*.", "*V#V*", ".VVV.", ".*V*.", "..*.."], ["..Z..", "..V..", "ZVVVZ", "..V..", "..Z.."],
            [".asa.", "asSsa", "assaa", ".aaa."],
            ["..HHH..", "..HVH..", "HHHVHHH", "HVVVVVH", "HHHVHHH", "..HVH..", "..HHH.."], ["..g...g..", ".gG.g.Gg.", "gG.gGg.Gg", ".gGg.gGg.", "..g...g.."],
-           ["...ZZ", "..ZZ.", ".ZZZZ", "..ZZ.", ".ZZ..", ".Z..."], ["..N..", ".gGg.", "gGHGg", "gGGGg", ".ggg."], ["W.W.W", ".W.W.", "W.W.W", ".W.W.", "W.W.W"]]
+           ["...ZZ", "..ZZ.", ".ZZZZ", "..ZZ.", ".ZZ..", ".Z..."], ["..N..", ".gGg.", "gGHGg", "gGGGg", ".ggg."], ["W.W.W", ".W.W.", "W.W.W", ".W.W.", "W.W.W"],
+           ["N.....N", "MN...NM", ".MNMNM.", "..NMV#Y", "...WW..", "...N..."], ["..V..", "VVWVV", ".W.WV", "..V.."], ["n........", "MMMMNSSSS", "n........"], ["..H..", ".HVH.", "HVVVH", ".HVH.", "..H.."], ["n........", "WWWWWVVVZ", "n........"]]
     sheet = np.concatenate([outlined_small(small(r)) for r in fly], 1)
     Image.fromarray(sheet, "RGBA").save(OUT / "fx.png")
     signs = [  # stun freeze root taunt slow poison bleed burn haste might guard
         ["..Z..", ".ZZZ.", "ZZYZZ", ".ZZZ.", ".Z.Z."], ["J.J.J", ".JIJ.", "JIJIJ", ".JIJ.", "J.J.J"], ["G..G.", ".GG.G", "G.GG.", ".G..G"], ["RR.RR", "RRRRR", "RRRRR", ".RRR.", "..R.."],
         ["CCCCC", "CCCCC", ".CCC.", "..C.."], [".HHH.", "H#H#H", "HHHHH", ".H.H."], ["..R..", ".RRR.", "RQRRR", ".RRR."], ["..F..", ".FF..", "FfFF.", "fFZFf", ".fff."],
         ["Z.Z..", ".Z.Z.", "..Z.Z", ".Z.Z.", "Z.Z.."], ["....S", "...S.", "N.S..", ".N...", "N.N.."], ["SSSSS", "SBBBS", "SBBBS", ".SBS.", "..S.."],
-        ["SS.SS", "SB.BS", "S.B.S", ".SBS.", "..S.."], ["..R..", "RRRRR", "..R..", "..R..", "V...V"]]
+        ["SS.SS", "SB.BS", "S.B.S", ".SBS.", "..S.."], ["..R..", "RRRRR", "..R..", "..R..", "V...V"],
+        # silence chill plague brittle mark weak blind swift ward mending fury undying cover laid
+        ["RR.RR", ".RRR.", "..R..", ".RRR.", "RR.RR"], ["..I..", "I.I.I", ".III.", "I.I.I", "..I.."], [".GG..", "GHGG.", "GGHGG", ".GGGH", "..GG."], ["SS.sS", "S.sS.", ".sSSS", "sS.SS", "SS.S."], [".RRR.", "R...R", "R.Z.R", "R...R", ".RRR."],
+        ["N....", ".N..S", "..N..", "..N.S", ".N.S."], [".VVV.", "V#D#V", ".VVV.", "D...D"], ["Y.Y..", ".Y.Y.", "..Y.Y", ".Y.Y.", "Y.Y.."], [".ZZZ.", "ZVVVZ", "ZVVVZ", ".ZVZ.", "..Z.."], ["..H..", ".HVH.", "HVVVH", ".HVH.", "..H.."],
+        ["Q...Q", ".QQQ.", ".Q!Q.", ".QQQ.", "Q...Q"], ["*...*", ".*.*.", "..V..", ".*.*.", "*...*"], ["MMMMM", "NNNNN", "MMMMM", "NNNNN", "..N.."], [".sss.", "sSSSs", "sS#Ss", "sSSSs", "sSSSs"]]
     sheet = np.concatenate([outlined_small(small(r, 9)) for r in signs], 1)
     Image.fromarray(sheet, "RGBA").save(OUT / "states.png")
 

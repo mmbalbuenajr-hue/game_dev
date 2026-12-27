@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/hook.tres" id="1_3ui07"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/hook_and_break.tres" id="1_3ui07"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_7ngcy"]
 
 [resource]
@@ -11,7 +11,7 @@ words = "A spear, an axe and a hook. On one stick."
 role = 5
 rarity = 1
 lore = "He could not choose a weapon, so the smith gave him all of them."
-damage = 10.5
+damage = 10.600000000000001
 attack_speed = 0.8
 attack_range = 2
 strong_against = Array[int]([4, 11])

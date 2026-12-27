@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_tmqbw"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_vpg0r"]
+
+[sub_resource type="Resource" id="Resource_3wlxn"]
+script = ExtResource("1_tmqbw")
+power = 0.7
+
+[sub_resource type="Resource" id="Resource_mn1aq"]
+script = ExtResource("1_tmqbw")
+kind = 12
+status = &"thorns"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_lgrt3"]
+script = ExtResource("1_tmqbw")
+kind = 1
+power = 1.6
+
+[sub_resource type="Resource" id="Resource_jjc2f"]
+script = ExtResource("1_tmqbw")
+kind = 2
+power = 0.05
+
+[resource]
+script = ExtResource("2_vpg0r")
+id = &"wrath_of_the_forest"
+display_name = "Wrath of the Forest"
+words = "Huge roots break out of the ground in three places. They hold enemies, and leaves cover all friends."
+aim = 1
+effects = Array[ExtResource("1_tmqbw")]([SubResource("Resource_3wlxn"), SubResource("Resource_mn1aq")])
+friend_effects = Array[ExtResource("1_tmqbw")]([SubResource("Resource_lgrt3"), SubResource("Resource_jjc2f")])
+friend_radius = 9
+reach = 7
+cooldown = 7.0
+cast = 0.5
+count = 3
+look = &"roots"
+tags = Array[StringName]([&"hold", &"heal", &"ground"])

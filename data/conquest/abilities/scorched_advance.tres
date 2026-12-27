@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_57tav"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_cffl2"]
+
+[sub_resource type="Resource" id="Resource_cijua"]
+script = ExtResource("1_57tav")
+power = 1.6
+
+[sub_resource type="Resource" id="Resource_w6ael"]
+script = ExtResource("1_57tav")
+kind = 3
+power = 0.25
+status = &"burn"
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_xk04p"]
+script = ExtResource("1_57tav")
+kind = 12
+status = &"fire"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_cffl2")
+id = &"scorched_advance"
+display_name = "Scorched Advance"
+words = "He runs through the enemies. Where he was, the ground burns."
+aim = 16
+effects = Array[ExtResource("1_57tav")]([SubResource("Resource_cijua"), SubResource("Resource_w6ael"), SubResource("Resource_xk04p")])
+reach = 3
+count = 4
+look = &"fire"
+tags = Array[StringName]([&"fire", &"crowd", &"ground"])

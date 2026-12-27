@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_7bejw"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_r0tqs"]
+
+[sub_resource type="Resource" id="Resource_7t1w5"]
+script = ExtResource("1_7bejw")
+kind = 12
+status = &"shelter"
+seconds = 4.5
+
+[sub_resource type="Resource" id="Resource_cdgww"]
+script = ExtResource("1_7bejw")
+kind = 3
+power = 0.0
+status = &"taunt"
+
+[resource]
+script = ExtResource("2_r0tqs")
+id = &"natures_shelter"
+display_name = "Nature's Shelter"
+words = "Leaves close around him. Friends beside him take less damage."
+aim = 19
+effects = Array[ExtResource("1_7bejw")]([SubResource("Resource_7t1w5")])
+foe_effects = Array[ExtResource("1_7bejw")]([SubResource("Resource_cdgww")])
+friend_radius = 1
+reach = 0
+look = &"leaves"
+tags = Array[StringName]([&"guard", &"ground"])

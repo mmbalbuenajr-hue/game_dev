@@ -5,8 +5,8 @@ extends Resource
 
 enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC }
 enum Role { GUARDIAN, WARRIOR, ARCHER, ASSASSIN, CAVALRY, SPEARMAN, SUPPORT, HEALER, CONTROLLER, SUMMONER, COMMANDER, MONSTER }
-## Whom it goes for. BY_ROLE: as its role does.
-enum Target { BY_ROLE, NEAREST, WEAKEST, STRONGEST, BACKLINE, CROWD, RIDERS }
+## Whom it goes for. BY_ROLE: as its role does. LEADER: commanders first. THREATS: who is at a weak friend's throat.
+enum Target { BY_ROLE, NEAREST, WEAKEST, STRONGEST, BACKLINE, CROWD, RIDERS, LEADER, THREATS }
 
 const ROLE_NAMES: Array[String] = ["Guardian", "Warrior", "Archer", "Assassin", "Cavalry", "Spearman", "Support", "Healer", "Controller", "Summoner", "Commander", "Monster"]
 const RARITY_NAMES: Array[String] = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]
@@ -90,8 +90,9 @@ func faction_name() -> String:
 	return FACTIONS.get(faction, String(faction).capitalize())
 
 
+## (A long pike is no shot.)
 func shoots() -> bool:
-	return attack_range > 2
+	return attack_range > 2 and role != Role.SPEARMAN
 
 
 func is_magic() -> bool:

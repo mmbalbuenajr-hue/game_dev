@@ -1,26 +1,27 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/stink_pot.tres" id="1_ismjl"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/false_retreat.tres" id="1_ismjl"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_qul5h"]
 
 [resource]
 script = ExtResource("2_qul5h")
 id = &"goblin_trickster"
 display_name = "Goblin Trickster"
-words = "Do not smell it."
+words = "Catch him! No, not that one."
 role = 8
 faction = &"goblinkin"
 rarity = 2
 lore = "He sells the pots as perfume in towns he does not plan to visit again."
+damage = 11.8
 damage_kind = &"blunt"
 attack_speed = 0.7
 attack_range = 4
-health = 57.0
+health = 85.0
 armor = 0.6
 magic_resist = 2.8
 status_resist = 0.05
 move_speed = 1.4
 ability = ExtResource("1_ismjl")
-energy_max = 50.0
-energy_start = 25.0
+energy_max = 45.0
+energy_start = 45.0
 energy_per_attack = 12.0

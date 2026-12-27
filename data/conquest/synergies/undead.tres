@@ -5,20 +5,24 @@
 [resource]
 script = ExtResource("1_p42n7")
 id = &"undead"
-display_name = "Undead"
-words = "Hard to kill. Some of them get up again."
+display_name = "The Restless Dead"
+words = "They do not stay down."
 key = &"undead"
 steps = PackedInt32Array(2, 4, 6)
-bonuses = Array[Dictionary]([{
-"health": 8,
-"steady": 15
+powers = Array[Dictionary]([{
+"every": 3.0,
+"soul": 12
 }, {
-"health": 12,
-"rise": 30,
-"steady": 25
+"back": 2,
+"every": 3.0,
+"health": 27,
+"soul": 14
 }, {
-"health": 18,
-"regen": 0.8,
-"rise": 40,
-"steady": 35
+"back": 2,
+"every": 3.0,
+"health": 34,
+"mass": 3,
+"soul": 16
 }])
+step_words = Array[String](["The soul of one who falls goes into the nearest of the others: health and energy.", "Two of the fallen get up again, weaker.", "Once, when three have fallen, they all get up together."])
+plan = "They win long fights. A Grave Digger or holy light is bad for them."

@@ -10,6 +10,7 @@ const SKILL_NAMES: Array[String] = ["Beginner", "Casual", "Intermediate", "Exper
 const R := FigurineData.Role
 const MOST := {R.HEALER: 2, R.SUPPORT: 2, R.COMMANDER: 2, R.SUMMONER: 2, R.CONTROLLER: 3, R.GUARDIAN: 4, R.ASSASSIN: 3, R.CAVALRY: 3}
 const TRIES: Array[int] = [1, 2, 6, 14, 28, 48] ## armies he thinks of
+const EYE: Array[float] = [0.0, 0.5, 0.8, 1.0, 1.1, 1.2] ## how well he sees what belongs together
 const PLACES: Array[int] = [0, 1, 2, 4, 8, 14] ## ways to place it (0: anywhere)
 const SPARRING: Array[Dictionary] = [{}, {"archer": 9.0, "guardian": 4.0}, {"cavalry": 9.0, "assassin": 6.0}, {"spearman": 6.0, "warrior": 6.0}, {"monster": 6.0, "controller": 5.0}]
 const WORTH: Array[float] = [1.0, 1.75, 2.6, 3.5, 4.6, 6.6] ## what a figurine of each rarity is worth in a fight, about
@@ -23,7 +24,7 @@ static func army(seed_: int, rules: ConquestRules, taste: Dictionary = {}, owned
 	var most := -INF
 	for i in TRIES[skill]:
 		var one := _pick(dice, rules, taste, owned, skill)
-		var n := worth(one, taste)
+		var n := worth(one, taste, skill)
 		if n > most:
 			most = n
 			best = one
@@ -97,7 +98,8 @@ static func _pick(dice: RandomNumberGenerator, rules: ConquestRules, taste: Dict
 
 
 ## How good a band looks to somebody who knows the game: strength, bonuses, enough in front, somebody behind.
-static func worth(who: Array[FigurineData], taste: Dictionary = {}) -> float:
+## Who knows more also sees which abilities belong together (ConquestLore), and that somebody must heal, hold and watch.
+static func worth(who: Array[FigurineData], taste: Dictionary = {}, skill: int = Skill.INTERMEDIATE) -> float:
 	if who.is_empty():
 		return -99.0
 	var sum := 0.0
@@ -116,7 +118,16 @@ static func worth(who: Array[FigurineData], taste: Dictionary = {}) -> float:
 				kinds[d.id] = true
 		var step := s.step_for(kinds.size())
 		if step >= 0:
-			sum += (step + 1) * 0.12 * (who.size() if s.for_all else kinds.size())
+			sum += (step + 1) * 0.14 * kinds.size() * EYE[skill]
+	if skill >= Skill.INTERMEDIATE:
+		var pairs := 0
+		var has := {}
+		for i in who.size():
+			for t in ConquestLore.tags(who[i]):
+				has[t] = int(has.get(t, 0)) + 1
+			for j in range(i + 1, who.size()):
+				pairs += ConquestLore.together(who[i], who[j])
+		sum += EYE[skill] * (6.0 * pairs / (who.size() * who.size()) + (0.5 if has.has(&"hold") else 0.0) + (0.5 if has.has(&"heal") else 0.0) + (0.3 if has.has(&"watch") or has.has(&"stop") or has.has(&"taunt") else 0.0) + (0.4 if has.has(&"crowd") else 0.0))
 	var share := float(front) / who.size()
 	sum -= maxf(0.5 - share, 0.0) * 14.0 + maxf(share - 0.85, 0.0) * 5.0
 	if not roles.has(R.GUARDIAN):

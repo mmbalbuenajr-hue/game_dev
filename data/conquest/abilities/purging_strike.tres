@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_7g80s"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ix4y1"]
+
+[sub_resource type="Resource" id="Resource_j2rpk"]
+script = ExtResource("1_7g80s")
+power = 0.9
+seconds = 0.0
+only = &"guarded"
+
+[sub_resource type="Resource" id="Resource_iafi1"]
+script = ExtResource("1_7g80s")
+kind = 11
+
+[sub_resource type="Resource" id="Resource_blrru"]
+script = ExtResource("1_7g80s")
+power = 1.5
+
+[resource]
+script = ExtResource("2_ix4y1")
+id = &"purging_strike"
+display_name = "Purging Strike"
+words = "A bolt with silver on it. The enemy loses its shield and all good magic."
+effects = Array[ExtResource("1_7g80s")]([SubResource("Resource_j2rpk"), SubResource("Resource_iafi1"), SubResource("Resource_blrru")])
+reach = 5
+look = &"holy"
+tags = Array[StringName]([&"purge", &"shots"])

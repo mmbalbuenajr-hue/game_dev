@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_2tb2j"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_amxmc"]
+
+[sub_resource type="Resource" id="Resource_a506x"]
+script = ExtResource("1_2tb2j")
+kind = 3
+power = 0.0
+status = &"undying"
+seconds = 3.5
+
+[sub_resource type="Resource" id="Resource_hl7m4"]
+script = ExtResource("1_2tb2j")
+kind = 3
+power = 0.5
+status = &"might"
+seconds = 3.5
+
+[resource]
+script = ExtResource("2_amxmc")
+id = &"deathless_oath"
+display_name = "Deathless Oath"
+words = "The hit that should kill him does not. He fights on for some seconds. Then he falls."
+aim = 27
+self_effects = Array[ExtResource("1_2tb2j")]([SubResource("Resource_a506x"), SubResource("Resource_hl7m4")])
+most_uses = 1
+look = &"soul"
+tags = Array[StringName]([&"last"])

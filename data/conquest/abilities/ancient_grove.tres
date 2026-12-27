@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_j1got"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_pjrnc"]
+
+[sub_resource type="Resource" id="Resource_ctven"]
+script = ExtResource("1_j1got")
+kind = 12
+status = &"grove"
+seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_gy434"]
+script = ExtResource("1_j1got")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 1.2
+
+[resource]
+script = ExtResource("2_pjrnc")
+id = &"ancient_grove"
+display_name = "Ancient Grove"
+words = "A small wood grows around him. Friends in it get health back, enemies in it are slow."
+aim = 19
+effects = Array[ExtResource("1_j1got")]([SubResource("Resource_ctven")])
+foe_effects = Array[ExtResource("1_j1got")]([SubResource("Resource_gy434")])
+friend_radius = 1
+radius = 2
+reach = 0
+look = &"leaves"
+tags = Array[StringName]([&"heal", &"ground", &"hold"])

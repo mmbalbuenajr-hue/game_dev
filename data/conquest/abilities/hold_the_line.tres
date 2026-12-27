@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_hogv7"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_5vs7n"]
+
+[sub_resource type="Resource" id="Resource_yuvhc"]
+script = ExtResource("1_hogv7")
+kind = 3
+power = 3.0
+status = &"guard"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_nq1k8"]
+script = ExtResource("1_hogv7")
+kind = 2
+power = 0.1
+
+[resource]
+script = ExtResource("2_5vs7n")
+id = &"hold_the_line"
+display_name = "Hold the Line"
+words = "Fighters near him close their shields. Better armor, and a shield for each."
+aim = 4
+effects = Array[ExtResource("1_hogv7")]([SubResource("Resource_yuvhc"), SubResource("Resource_nq1k8")])
+friends_are = &"front"
+radius = 2
+look = &"shield"
+tags = Array[StringName]([&"guard", &"cheer"])

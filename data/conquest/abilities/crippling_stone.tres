@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_yhisq"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_d527n"]
+
+[sub_resource type="Resource" id="Resource_fm0ru"]
+script = ExtResource("1_yhisq")
+power = 1.4
+
+[sub_resource type="Resource" id="Resource_femj2"]
+script = ExtResource("1_yhisq")
+kind = 3
+power = 0.35
+status = &"slow"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_d527n")
+id = &"crippling_stone"
+display_name = "Crippling Stone"
+words = "A stone on the arm. The enemy hits slower."
+effects = Array[ExtResource("1_yhisq")]([SubResource("Resource_fm0ru"), SubResource("Resource_femj2")])
+reach = 5
+look = &"stone"
+tags = Array[StringName]([&"weaken"])

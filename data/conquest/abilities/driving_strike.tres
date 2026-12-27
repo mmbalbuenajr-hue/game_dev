@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_soren"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_kixam"]
+
+[sub_resource type="Resource" id="Resource_wlier"]
+script = ExtResource("1_soren")
+power = 1.9
+
+[sub_resource type="Resource" id="Resource_45si5"]
+script = ExtResource("1_soren")
+kind = 8
+
+[resource]
+script = ExtResource("2_kixam")
+id = &"driving_strike"
+display_name = "Driving Strike"
+words = "A strong hit that pushes the enemy back."
+effects = Array[ExtResource("1_soren")]([SubResource("Resource_wlier"), SubResource("Resource_45si5")])
+look = &"heavy"
+tags = Array[StringName]([&"blow", &"push"])

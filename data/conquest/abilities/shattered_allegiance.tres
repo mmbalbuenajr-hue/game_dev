@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_adhga"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_yjy2h"]
+
+[sub_resource type="Resource" id="Resource_sdon0"]
+script = ExtResource("1_adhga")
+power = 1.1
+seconds = 0.0
+only = &"guarded"
+
+[sub_resource type="Resource" id="Resource_dew14"]
+script = ExtResource("1_adhga")
+kind = 11
+
+[sub_resource type="Resource" id="Resource_nyw8f"]
+script = ExtResource("1_adhga")
+power = 1.8
+
+[sub_resource type="Resource" id="Resource_dmfdu"]
+script = ExtResource("1_adhga")
+kind = 3
+power = 0.0
+status = &"silence"
+
+[sub_resource type="Resource" id="Resource_wotax"]
+script = ExtResource("1_adhga")
+kind = 3
+power = 0.0
+status = &"dishonor"
+seconds = 6.0
+
+[resource]
+script = ExtResource("2_yjy2h")
+id = &"shattered_allegiance"
+display_name = "Shattered Allegiance"
+words = "He goes for a leader. Nobody listens to a leader who was hit. Shields and good magic break."
+effects = Array[ExtResource("1_adhga")]([SubResource("Resource_sdon0"), SubResource("Resource_dew14"), SubResource("Resource_nyw8f"), SubResource("Resource_dmfdu"), SubResource("Resource_wotax")])
+look = &"blood"
+tags = Array[StringName]([&"purge", &"hush", &"blow"])

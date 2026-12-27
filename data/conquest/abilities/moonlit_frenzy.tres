@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_lvetw"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_2u7tx"]
+
+[sub_resource type="Resource" id="Resource_px1yx"]
+script = ExtResource("1_lvetw")
+kind = 3
+power = 0.6
+status = &"haste"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_17451"]
+script = ExtResource("1_lvetw")
+kind = 3
+power = 0.3
+status = &"thirst"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_54wtn"]
+script = ExtResource("1_lvetw")
+kind = 3
+power = 0.5
+status = &"swift"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_2u7tx")
+id = &"moonlit_frenzy"
+display_name = "Moonlit Frenzy"
+words = "He goes wild and hunts the ones who are hurt. Every hit heals him."
+aim = 7
+effects = Array[ExtResource("1_lvetw")]([SubResource("Resource_px1yx"), SubResource("Resource_17451"), SubResource("Resource_54wtn")])
+look = &"claw"
+tags = Array[StringName]([&"duel", &"execute"])

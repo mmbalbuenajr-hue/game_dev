@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/pinning_shot.tres" id="1_2dpvn"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/falling_rain.tres" id="1_2dpvn"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_xdcij"]
 
 [resource]
@@ -11,12 +11,12 @@ words = "He hits an apple at a hundred steps."
 role = 2
 rarity = 2
 lore = "His bow is taller than his wife. She says it is the only thing he ever oils."
-damage = 9.0
+damage = 9.700000000000001
 damage_kind = &"pierce"
 attack_speed = 0.8
 attack_range = 5
 crit_chance = 0.08
-health = 53.0
+health = 57.0
 armor = 0.6
 magic_resist = 0.8
 status_resist = 0.05

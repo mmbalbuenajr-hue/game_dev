@@ -6,6 +6,7 @@ extends SceneTree
 
 const A := FigurineAbility.Aim
 const R := FigurineData.Role
+const T := FigurineData.Target
 const D := FigurineEffect.Kind.DAMAGE
 const H := FigurineEffect.Kind.HEAL
 const S := FigurineEffect.Kind.SHIELD
@@ -16,196 +17,286 @@ const K := FigurineEffect.Kind.EXECUTE
 const OUT := "res://data/conquest/"
 const TUNING := "res://tools/conquest_tuning.json"
 
-const RARITY := [1.44, 1.44, 1.74, 2.06, 2.4, 2.85] ## health and damage, each
+const RARITY := [1.76, 1.52, 1.73, 2.02, 2.32, 2.75] ## health and damage, each
 # health, damage, attacks/s, range, armor, magic, tiles/s, crit
 const ROLES := {
 	R.GUARDIAN: [112, 6, 0.7, 1, 4, 1, 1.3, 0.03], R.WARRIOR: [72, 7.5, 0.9, 1, 1.5, 0, 1.6, 0.07], R.ARCHER: [35.5, 5.7, 0.8, 4, 0, 0, 1.4, 0.08],
-	R.ASSASSIN: [58, 9.5, 1.15, 1, 0, 0, 2.2, 0.2], R.CAVALRY: [84, 9, 0.85, 1, 2, 0, 2.3, 0.07], R.SPEARMAN: [64, 7.2, 0.8, 2, 1, 0, 1.4, 0.05],
+	R.ASSASSIN: [63, 9.5, 1.15, 1, 0, 0, 2.2, 0.2], R.CAVALRY: [84, 9, 0.85, 1, 2, 0, 2.3, 0.07], R.SPEARMAN: [64, 7.2, 0.8, 2, 1, 0, 1.4, 0.05],
 	R.SUPPORT: [56, 5, 0.8, 2, 1, 1, 1.5, 0.05], R.HEALER: [48, 4.5, 0.7, 3, 0, 2, 1.5, 0.03], R.CONTROLLER: [50, 7, 0.7, 4, 0, 2, 1.4, 0.05],
-	R.SUMMONER: [58, 6.5, 0.7, 3, 0, 2, 1.4, 0.05], R.COMMANDER: [84, 8.5, 0.8, 1, 2.5, 1, 1.4, 0.08], R.MONSTER: [90, 9, 0.9, 1, 0.5, 0, 2.0, 0.08],
+	R.SUMMONER: [58, 6.5, 0.7, 3, 0, 2, 1.4, 0.05], R.COMMANDER: [84, 8.5, 0.8, 1, 2.5, 1, 1.4, 0.08], R.MONSTER: [95, 9, 0.9, 1, 0.5, 0, 2.0, 0.08],
 }
-const ABILITIES := { # name, words, aim, effects [kind, power, status, seconds], {the rest}
-	"stand_together": ["Stand Together", "He and the friends beside him get better armor for a while.", A.FRIENDS, [[ST, 1.5, "guard", 4.0]], {}],
-	"hard_blow": ["Hard Blow", "One strong hit.", A.TARGET, [[D, 2.1]], {}],
-	"spear_wall": ["Spear Wall", "Stops riders who charge at him, and hurts them.", A.BRACE, [[ST, 0.0, "stun", 1.2]], {"power": 0.28}],
-	"two_arrows": ["Two Arrows", "Two arrows at once.", A.TARGET, [[D, 1.9]], {"reach": 5}],
-	"knights_oath": ["Young Oath", "He covers himself with his shield and hits harder.", A.SELF, [[S, 0.22], [ST, 0.2, "might", 4.0]], {}],
-	"come_on": ["Come On!", "Enemies next to him must fight him. A shield covers him.", A.AROUND, [[ST, 0.0, "taunt", 2.5]], {"self": [[S, 0.15]]}],
-	"sweep": ["Wide Sweep", "Hits all enemies around him.", A.AROUND, [[D, 1.4]], {}],
-	"quick_knife": ["Quick Knife", "Jumps to a weak enemy at the back.", A.LEAP, [[D, 1.7]], {"reach": 9, "cooldown": 6.0}],
-	"head_shot": ["Stone to the Head", "A stone that stuns.", A.TARGET, [[D, 1.2], [ST, 0.0, "stun", 0.9]], {"reach": 5}],
-	"split_armor": ["Split Armor", "A heavy axe blow. The enemy's armor is broken for a while.", A.TARGET, [[D, 1.7], [ST, 3.0, "broken", 5.0]], {}],
-	"brace": ["Long Pike", "Stops riders who charge at him, and hurts them badly.", A.BRACE, [[ST, 0.0, "stun", 1.8]], {"power": 0.4}],
-	"all_at_once": ["All at Once", "He and the friends beside him hit faster for a while.", A.FRIENDS, [[ST, 0.22, "haste", 3.5]], {}],
-	"net": ["Net", "A net holds one enemy where it stands.", A.TARGET, [[D, 0.6], [ST, 0.0, "root", 2.4], [ST, 0.25, "slow", 2.4]], {"reach": 4}],
-	"heavy_bolt": ["Heavy Bolt", "Slow to load, but it hits very hard.", A.TARGET, [[D, 2.6]], {"reach": 5}],
-	"wild_swings": ["Wild Swings", "He hits much faster for a while.", A.SELF, [[ST, 0.5, "haste", 3.0]], {}],
-	"boar_rush": ["Boar Rush", "Runs into the enemy and knocks it down.", A.CHARGE, [[D, 1.8], [ST, 0.0, "stun", 0.8]], {"reach": 9, "cooldown": 6.0}],
-	"kings_wall": ["King's Wall", "He and the friends beside him get a shield.", A.FRIENDS, [[S, 0.13]], {}],
-	"hunters_arrow": ["Hunter's Arrow", "An arrow that leaves a bleeding wound.", A.TARGET, [[D, 1.4], [ST, 0.3, "bleed", 4.0]], {"reach": 5}],
-	"great_sweep": ["Long Sweep", "His long sword hits all enemies around him, hard.", A.AROUND, [[D, 1.8]], {}],
-	"mend": ["Healing Hands", "Heals the friend who is hurt the most.", A.FRIEND, [[H, 5.5]], {"reach": 4, "cooldown": 2.0}],
-	"bite": ["Bite", "Every bite bleeds.", A.ON_HIT, [[ST, 0.14, "bleed", 3.0]], {}],
-	"dirty_arrows": ["Dirty Arrows", "Every arrow is a little poisoned.", A.ON_HIT, [[ST, 0.12, "poison", 3.0]], {}],
-	"poke": ["Poke", "Two quick stabs from the second row.", A.TARGET, [[D, 1.8]], {"reach": 2}],
-	"lance_charge": ["Charge", "Rides fast into the enemy. Hits hard and stuns.", A.CHARGE, [[D, 2.2], [ST, 0.0, "stun", 1.0]], {"reach": 9, "cooldown": 5.0}],
-	"dirty_blow": ["Dirty Blow", "A very hard hit. It costs him some health.", A.TARGET, [[D, 2.8]], {"self": [[X, 0.07]]}],
-	"knife_in_the_back": ["Knife in the Back", "Jumps to a weak enemy at the back. The wound bleeds.", A.LEAP, [[D, 1.6], [ST, 0.3, "bleed", 4.0]], {"reach": 9, "cooldown": 6.0}],
-	"spider_bite": ["Spider Bite", "A bite with strong poison.", A.TARGET, [[D, 0.9], [ST, 0.45, "poison", 5.0]], {}],
-	"grasping_roots": ["Grasping Roots", "Roots hold an enemy and those beside it.", A.AREA, [[D, 0.6], [ST, 0.0, "root", 1.8]], {"reach": 4}],
-	"hook": ["Hook", "Pulls at the enemy: a hard hit, and it is slow after.", A.TARGET, [[D, 1.7], [ST, 0.35, "slow", 3.0]], {"reach": 2}],
-	"hunt": ["Hunt", "Jumps at an enemy and hangs on to its leg.", A.LEAP, [[D, 1.4], [ST, 0.4, "slow", 3.0]], {"reach": 5, "cooldown": 5.0}],
-	"cheer": ["For the Village!", "Friends near him hit harder and faster.", A.FRIENDS, [[ST, 0.14, "might", 4.5], [ST, 0.12, "haste", 4.5]], {"radius": 2}],
-	"pinning_shot": ["Pinning Shot", "A strong arrow. The enemy can not walk for a while.", A.TARGET, [[D, 2.0], [ST, 0.0, "root", 2.0]], {"reach": 5}],
-	"stink_pot": ["Stink Pot", "A pot of something bad. Poisons and slows all who stand there.", A.AREA, [[D, 0.5], [ST, 0.22, "poison", 4.0], [ST, 0.25, "slow", 3.0]], {"reach": 4}],
-	"battle_fury": ["Battle Fury", "He gets angry: harder and faster blows.", A.SELF, [[ST, 0.35, "might", 4.0], [ST, 0.25, "haste", 4.0]], {}],
-	"prayer": ["Battle Prayer", "Friends near him get a shield and better armor.", A.FRIENDS, [[S, 0.1], [ST, 2.0, "guard", 4.0]], {"radius": 2}],
-	"royal_charge": ["Royal Charge", "A charge in full armor. Hits very hard and stuns.", A.CHARGE, [[D, 2.6], [ST, 0.0, "stun", 1.3]], {"reach": 9, "cooldown": 5.0}],
-	"rise_again": ["Up Again", "Falls, and gets up again. Once.", A.RISE, [], {"power": 0.45}],
-	"foul_end": ["Foul End", "When it dies, all enemies beside it are poisoned.", A.ON_DEATH, [[D, 1.0], [ST, 0.5, "poison", 5.0]], {}],
-	"howl": ["Howl", "Friends near hit faster.", A.FRIENDS, [[ST, 0.28, "haste", 4.0]], {"radius": 2}],
-	"shield_order": ["Shields Up!", "Friends near him get much better armor and a small shield.", A.FRIENDS, [[ST, 3.0, "guard", 5.0], [S, 0.07]], {"radius": 2}],
-	"thorn_skin": ["Thorn Skin", "Whoever hits him from close gets hurt too.", A.WHEN_HIT, [[D, 0.4]], {}],
-	"duel": ["Duel", "A fine hit. The enemy must fight him and nobody else.", A.TARGET, [[D, 2.0], [ST, 0.0, "taunt", 3.0]], {}],
-	"green_salve": ["Green Salve", "Heals all friends near a little.", A.FRIENDS, [[H, 2.4]], {"radius": 2, "cooldown": 3.0}],
-	"grave_arrows": ["Grave Arrows", "Old, dirty arrows. Every hit is poison.", A.ON_HIT, [[ST, 0.18, "poison", 3.0]], {}],
-	"fire_pot": ["Fire Pot", "Breaks on a tile. All enemies there burn.", A.AREA, [[D, 1.2], [ST, 0.4, "burn", 4.0]], {"reach": 4}],
-	"shadow_step": ["Shadow Step", "Jumps to a weak enemy at the back. Hits much harder if it is almost dead.", A.LEAP, [[D, 2.0], [K, 1.4]], {"reach": 9, "cooldown": 5.0}],
-	"frost_blow": ["Frost Blow", "Cold steel. All enemies around him freeze for a moment.", A.AROUND, [[D, 1.2], [ST, 0.0, "freeze", 1.2]], {"cooldown": 5.0}],
-	"war_cry": ["War Cry", "Friends near him go wild: faster and harder blows.", A.FRIENDS, [[ST, 0.35, "haste", 4.5], [ST, 0.12, "might", 4.5]], {"radius": 2}],
-	"ground_slam": ["Ground Slam", "Hits the ground. All enemies around are stunned.", A.AROUND, [[D, 1.2], [ST, 0.0, "stun", 1.2]], {"cooldown": 5.0}],
-	"cold_touch": ["Cold Touch", "Flies to a weak enemy and drinks its life.", A.LEAP, [[D, 1.9], [L, 0.8]], {"reach": 9, "cooldown": 5.0}],
-	"web": ["Web", "A web holds all enemies on a tile and around it. It is poisonous.", A.AREA, [[D, 0.5], [ST, 0.0, "root", 2.0], [ST, 0.2, "poison", 4.0]], {"reach": 4}],
-	"blood_drinker": ["Blood Drinker", "Every hit heals him.", A.ON_HIT, [[L, 0.35]], {}],
-	"black_charge": ["Black Charge", "The hardest charge there is. It costs him some health.", A.CHARGE, [[D, 3.1], [ST, 0.0, "stun", 1.2]], {"reach": 9, "cooldown": 5.0, "self": [[X, 0.08]]}],
-	"lightning": ["Lightning", "Jumps from one enemy to the next, four at most.", A.CHAIN, [[D, 1.5], [ST, 0.0, "stun", 0.4]], {"reach": 4, "count": 4}],
-	"arrow_storm": ["Arrow Storm", "Arrows fall on a tile and all around it.", A.AREA, [[D, 1.7]], {"reach": 5}],
-	"call_spiders": ["Come, Little Ones", "Two small spiders come to help.", A.CALL, [], {"summons": "called_spider", "count": 2, "cooldown": 6.0}],
-	"big_rock": ["Big Rock", "Throws a rock on a tile. All enemies there are hurt and stunned.", A.AREA, [[D, 1.3], [ST, 0.0, "stun", 0.7]], {"reach": 6}],
-	"iron_wall": ["Iron Wall", "All enemies near must fight him. A big shield covers him.", A.AROUND, [[ST, 0.0, "taunt", 3.5]], {"radius": 2, "self": [[S, 0.26]]}],
-	"last_order": ["Last Order", "Friends near hit much harder. It costs him some health.", A.FRIENDS, [[ST, 0.32, "might", 5.0]], {"radius": 2, "self": [[X, 0.08]]}],
-	"deep_frost": ["Deep Frost", "Ice holds an enemy and those beside it.", A.AREA, [[D, 1.1], [ST, 0.0, "freeze", 1.5]], {"reach": 4}],
-	"burning_blade": ["Burning Blade", "A wide sweep with a sword on fire. All around him burn.", A.AROUND, [[D, 1.4], [ST, 0.45, "burn", 4.0]], {}],
-	"dread_charge": ["Dread Charge", "Rides into the enemy. Hits hard, stuns, and makes it slow with fear.", A.CHARGE, [[D, 2.6], [ST, 0.0, "stun", 1.0], [ST, 0.35, "slow", 4.0]], {"reach": 9, "cooldown": 5.0}],
-	"old_roots": ["Old Roots", "Roots come up around him and hold all enemies near. The earth heals him.", A.AROUND, [[D, 0.6], [ST, 0.0, "root", 2.2]], {"radius": 2, "self": [[H, 4.0]]}],
-	"wake_the_dead": ["Wake the Dead", "Three skeletons come to help.", A.CALL, [], {"summons": "called_bones", "count": 3, "cooldown": 7.0}],
-	"moon_rage": ["Moon Rage", "Much faster blows, and every one heals him.", A.SELF, [[ST, 0.55, "haste", 4.0], [ST, 0.3, "thirst", 4.0]], {}],
-	"final_blow": ["Final Blow", "A terrible hit. Much harder if the enemy is almost dead.", A.TARGET, [[D, 2.4], [K, 2.0]], {}],
-	"spring_rain": ["Spring Rain", "Heals all friends near and gives them a small shield.", A.FRIENDS, [[H, 2.0], [S, 0.06]], {"radius": 3, "cooldown": 4.0}],
-	"kneel": ["Kneel!", "All enemies near are slow and hit softer steel: their armor breaks.", A.AROUND, [[D, 0.9], [ST, 0.4, "slow", 4.0], [ST, 3.0, "broken", 5.0]], {"radius": 2}],
-	"swallow": ["Big Bite", "One huge bite. It heals from it.", A.TARGET, [[D, 2.9], [L, 0.5]], {}],
-	"dragon_fire": ["Dragon Fire", "His small dragon breathes fire on a tile and all around it.", A.AREA, [[D, 1.7], [ST, 0.55, "burn", 4.0]], {"reach": 4}],
-	"the_darkening": ["The Darkening", "Two shadows come out of the dark to help.", A.CALL, [], {"summons": "called_shade", "count": 2, "cooldown": 6.0}],
+const PI := FigurineEffect.Kind.PIERCE
+const PU := FigurineEffect.Kind.PUSH
+const PL := FigurineEffect.Kind.PULL
+const CL := FigurineEffect.Kind.CLEANSE
+const PG := FigurineEffect.Kind.PURGE
+const Z := FigurineEffect.Kind.ZONE
+const DR := FigurineEffect.Kind.DRAIN
+
+# Changed ground: name, words, what enemies get, what friends get, {the rest}
+const ZONES := {
+	"web": ["Web", "Enemies stick to it.", [[ST, 0.0, "root", 1.0]], [], {"once": true}],
+	"roots": ["Roots", "They hold an enemy's feet.", [[ST, 0.0, "root", 1.0], [ST, 0.25, "lame", 1.0]], [], {"once": true}],
+	"thorns": ["Great Roots", "They hold an enemy's feet and tear at him.", [[ST, 0.0, "root", 1.3], [D, 0.35]], [], {"once": true}],
+	"trap": ["Snare", "The first enemy who steps on it is caught.", [[ST, 0.0, "root", 2.2], [D, 1.1]], [], {"ends_when_used": true}],
+	"fire": ["Fire", "Enemies in it burn.", [[D, 0.22], [ST, 0.16, "burn", 1.5]], [], {}],
+	"frost": ["Frost", "Enemies in it get colder and colder.", [[ST, 0.14, "chill", 1.6], [D, 0.1]], [], {}],
+	"winter": ["Winter", "Enemies in it get colder and colder. It grows.", [[ST, 0.14, "chill", 1.8], [D, 0.16]], [], {"grows": true}],
+	"mire": ["Mire", "Enemies sink in and walk slowly.", [[ST, 0.4, "lame", 0.7]], [], {}],
+	"hush": ["Silence", "No enemy in it can use an ability.", [[ST, 0.0, "silence", 0.9]], [], {}],
+	"stones": ["Old Stones", "Old signs light up. Enemies in it are slow and can not use an ability.", [[ST, 0.0, "silence", 0.9], [ST, 0.3, "slow", 0.7]], [], {}],
+	"shelter": ["Shelter", "Friends in it take less damage.", [], [[ST, 0.32, "ward", 0.7]], {}],
+	"wall": ["Shield Wall", "Friends in it are safe from most arrows.", [], [[ST, 0.55, "cover", 0.7]], {}],
+	"fortress": ["Fortress", "Friends in it take only half the damage.", [], [[ST, 0.5, "ward", 0.7]], {}],
+	"grove": ["Grove", "Friends in it get health back. Enemies in it are slow.", [[ST, 0.35, "lame", 0.7]], [[H, 0.4]], {}],
+	"flag": ["Small Flag", "Friends near it hit faster.", [], [[ST, 0.15, "haste", 0.7]], {}],
+	"banner": ["Banner", "Friends near it hit harder and have better armor.", [], [[ST, 0.18, "might", 0.7], [ST, 1.5, "guard", 0.7]], {}],
+	"ash": ["Kingdom of Ash", "Undead friends in it are strong and get health back. Enemies in it are weak and heal badly.", [[ST, 0.25, "weak", 0.7], [ST, 0.6, "sick", 0.7]], [[ST, 0.3, "might", 0.7], [H, 0.3]], {"friends_are": "undead"}],
+}
+const N := ""
+# name, words, aim, effects [kind, power, status or ground, seconds, only then], {the rest}, picture, what it is good for (ConquestLore)
+const ABILITIES := {
+	"stand_together": ["Stand Together", "While a friend on foot stands beside him, he has better armor.", A.BESIDE, [], {"self": [[ST, 3.0, "guard", 1.4]]}, "shield", "guard"],
+	"driving_strike": ["Driving Strike", "A strong hit that pushes the enemy back.", A.TARGET, [[D, 1.9], [PU, 1.0]], {}, "heavy", "blow push"],
+	"brace": ["Brace", "He sets his spear. Whoever rides at him is stopped and badly hurt.", A.BRACE, [[ST, 0.0, "stun", 1.4]], {"power": 0.32}, "thrust", "stop"],
+	"quick_volley": ["Quick Volley", "Three quick arrows, one after the other.", A.TARGET, [[D, 0.75]], {"reach": 5, "count": 3}, "arrow", "shots"],
+	"shield_advance": ["Shield Advance", "He runs at the enemy behind his shield.", A.SELF, [[S, 0.24], [ST, 0.6, "swift", 2.0]], {"needs": "far", "cooldown": 6.0}, "shield", "guard"],
+	"shield_wall": ["Shield Wall", "Friends beside and behind him are safe from most arrows for a while. Enemies next to him must fight him.", A.GROUND, [[Z, 1.0, "wall", 4.0]], {"reach": 0, "foes": [[ST, 0.0, "taunt", 2.0]], "near": 1}, "shield", "guard taunt"],
+	"riposte": ["Riposte", "Every few seconds he turns a hit away and hits back.", A.PARRY, [[D, 1.5]], {"cooldown": 4.0}, "slash", "duel"],
+	"mark_the_weak": ["Mark the Weak", "She marks an enemy. All friends go for it, and it takes more damage.", A.TARGET, [[D, 0.6], [ST, 0.18, "mark", 5.0]], {"reach": 5, "self": [[ST, 0.4, "swift", 3.0]]}, "mark", "mark"],
+	"crippling_stone": ["Crippling Stone", "A stone on the arm. The enemy hits slower.", A.TARGET, [[D, 1.4], [ST, 0.35, "slow", 3.0]], {"reach": 5}, "stone", "weaken"],
+	"cleaving_blow": ["Cleaving Blow", "A big swing. It also hits the enemies beside the first one.", A.TARGET, [[D, 1.7]], {"splash": 0.6}, "heavy", "crowd blow"],
+	"long_reach": ["Long Reach", "He hits from three tiles away. With a friend in front of him he hits harder.", A.ON_HIT, [[D, 0.4, N, 0.0, "covered"]], {}, "thrust", "behind"],
+	"desperate_resolve": ["Desperate Resolve", "When he is almost dead, he fights like a madman for a while.", A.WHEN_LOW, [], {"power": 0.45, "self": [[ST, 0.9, "haste", 5.0], [S, 0.15]]}, "cry", "last"],
+	"snare": ["Snare", "He puts a trap on the ground. The first enemy who steps on it is caught.", A.GROUND, [[Z, 1.0, "trap", 9.0]], {"reach": 4, "radius": 0, "cooldown": 5.0}, "web", "hold ground"],
+	"piercing_bolt": ["Piercing Bolt", "A slow, heavy bolt. Armor does not help much against it.", A.TARGET, [[D, 2.4], [PI, 0.7]], {"reach": 5, "cast": 0.6}, "bolt_shot", "armor shots"],
+	"opportunistic_strike": ["Opportunistic Strike", "He hits harder when a friend already fights the same enemy.", A.ON_HIT, [[D, 0.35, N, 0.0, "shared"]], {}, "slash", "gang"],
+	"headlong_rush": ["Headlong Rush", "Runs into an enemy and throws it aside.", A.CHARGE, [[D, 1.7], [PU, 1.0], [ST, 0.0, "stun", 0.5]], {"reach": 9, "cooldown": 6.0}, "dust", "charge push"],
+	"marching_rhythm": ["Marching Rhythm", "He beats the drum. Friends near walk and hit faster.", A.FRIENDS, [[ST, 0.16, "haste", 4.0], [ST, 0.35, "swift", 4.0]], {"radius": 2}, "drum", "cheer"],
+	"raise_the_alarm": ["Raise the Alarm", "He sees who jumps or rides at his friends. The enemy is stunned for a moment, and friends near lift their shields.", A.WATCH, [[ST, 0.0, "stun", 0.7], [ST, 0.35, "slow", 2.5]], {"radius": 3, "cooldown": 4.0, "friends_get": [[S, 0.12]]}, "drum", "watch stop"],
+	"emergency_treatment": ["Emergency Treatment", "Quick help for a friend who is badly hurt.", A.FRIEND, [[H, 6.0]], {"reach": 4, "friends_are": "wounded", "cooldown": 3.0}, "heal", "heal"],
+
+	"royal_protection": ["Royal Protection", "Every few seconds he takes a hit that was meant for a weak friend near him.", A.INTERCEPT, [], {"radius": 3, "cooldown": 2.5, "self": [[ST, 3.0, "guard", 2.0]]}, "shield", "guard"],
+	"hunters_mark": ["Hunter's Mark", "He marks an enemy and shoots it. It hurts much more if the enemy stands alone.", A.TARGET, [[D, 1.3], [D, 1.2, N, 0.0, "alone"], [ST, 0.1, "mark", 4.0]], {"reach": 5}, "mark", "mark shots"],
+	"sweeping_judgment": ["Sweeping Judgment", "His long sword hits all enemies around him.", A.AROUND, [[D, 1.75]], {}, "sweep", "crowd"],
+	"battle_prayer": ["Battle Prayer", "All friends near him get health back for some seconds.", A.FRIENDS, [[ST, 0.95, "mending", 4.0]], {"radius": 2, "cooldown": 4.0}, "holy", "heal"],
+	"pack_pursuit": ["Pack Pursuit", "He hits harder when another beast hunts the same enemy. His bites bleed.", A.ON_HIT, [[D, 0.3, N, 0.0, "pack"], [ST, 0.1, "bleed", 2.5]], {}, "claw", "gang"],
+	"harassing_arrows": ["Harassing Arrows", "Every arrow makes the enemy walk slower.", A.ON_HIT, [[ST, 0.3, "lame", 1.8], [D, 0.25, N, 0.0, "far"]], {}, "arrow", "weaken shots"],
+	"dirty_counter": ["Dirty Counter", "Whoever walks past him gets a stab in the leg.", A.PASSING, [[D, 1.3], [ST, 0.4, "lame", 2.0]], {"cooldown": 1.5}, "thrust", "stop"],
+	"impaling_thrust": ["Impaling Thrust", "Hits all enemies who stand in one line.", A.LINE, [[D, 1.9]], {"reach": 3}, "thrust", "crowd"],
+	"flanking_charge": ["Flanking Charge", "Rides round the front and hits the weak ones behind it. Harder if they do not look.", A.CHARGE, [[D, 1.8], [D, 0.7, N, 0.0, "behind"]], {"reach": 9, "cooldown": 5.0}, "dust", "charge"],
+	"relentless_contract": ["Relentless Contract", "Each enemy he kills makes him stronger for a while.", A.ON_KILL, [], {"cooldown": 1.0, "self": [[ST, 0.35, "might", 6.0], [ST, 0.25, "haste", 6.0], [H, 2.0]]}, "cry", "duel"],
+	"cheap_shot": ["Cheap Shot", "Jumps to a weak enemy at the back and throws dirt in its eyes. Half of its hits miss.", A.LEAP, [[D, 1.5], [ST, 0.5, "blind", 3.0]], {"reach": 9, "cooldown": 6.0}, "smoke", "leap weaken"],
+	"webbed_ground": ["Webbed Ground", "Webs on the ground. Enemies who step on them stick for a moment.", A.AREA, [[D, 0.5], [Z, 1.0, "web", 5.0]], {"reach": 3}, "web", "hold ground"],
+	"grasping_roots": ["Grasping Roots", "Roots hold the nearest enemy.", A.TARGET, [[D, 0.7], [ST, 0.0, "root", 2.4]], {"reach": 4}, "roots", "hold"],
+	"hook_and_break": ["Hook and Break", "He pulls an enemy out of its line and breaks its armor.", A.TARGET, [[D, 1.4], [PL, 1.0], [ST, 3.5, "broken", 4.0]], {"reach": 3}, "heavy", "armor push"],
+	"pursuit": ["Pursuit", "Jumps at an enemy who is hurt and hangs on to its leg.", A.LEAP, [[D, 1.4], [D, 0.7, N, 0.0, "wounded"], [ST, 0.35, "slow", 2.5]], {"reach": 6, "cooldown": 5.0}, "claw", "leap execute"],
+	"rally_the_brave": ["Rally the Brave", "Common figurines near him hit harder and faster.", A.FRIENDS, [[ST, 0.28, "might", 5.0], [ST, 0.18, "haste", 5.0]], {"radius": 2, "friends_are": "common"}, "cry", "cheer"],
+	"hunting_falcon": ["Hunting Falcon", "His falcon flies over all of them, marks a weak enemy at the back and goes for its eyes.", A.TARGET, [[D, 1.0], [ST, 0.2, "mark", 5.0], [ST, 0.4, "blind", 2.0]], {"reach": 9}, "mark", "mark weaken"],
+	"rallying_banner": ["Rallying Banner", "He puts his banner in the ground. Friends beside it hit harder and have better armor.", A.GROUND, [[Z, 1.0, "banner", 6.0]], {"reach": 0, "cooldown": 6.0}, "banner", "cheer ground"],
+	"last_rest": ["Last Rest", "A hard hit. The enemy can not get up again when it falls. Undead take much more.", A.TARGET, [[D, 1.6], [D, 1.7, N, 0.0, "undead"], [ST, 0.0, "laid", 14.0]], {}, "skull", "laid blow"],
+
+	"falling_rain": ["Falling Rain", "Arrows fall on a tile and all around it.", A.AREA, [[D, 1.5]], {"reach": 6, "cast": 0.4}, "rain", "crowd shots"],
+	"false_retreat": ["False Retreat", "He runs away and leaves a doll of straw. The enemies fight the doll.", A.RETREAT, [[ST, 0.0, "taunt", 2.5]], {"reach": 3, "summons": "called_doll", "cooldown": 6.0}, "smoke", "decoy"],
+	"brutal_momentum": ["Brutal Momentum", "Each hit he gives or takes makes him angrier. He hits harder and harder.", A.MOMENTUM, [], {"self": [[ST, 0.09, "fury", 4.0]]}, "cry", "duel"],
+	"sacred_ward": ["Sacred Ward", "A friend who is badly hurt takes much less damage for a while.", A.FRIEND, [[ST, 0.6, "ward", 3.5], [H, 2.0]], {"reach": 4, "friends_are": "wounded", "cooldown": 4.0}, "holy", "guard heal"],
+	"kings_charge": ["King's Charge", "A charge in full armor. It hits everybody near the end of it and throws them back.", A.CHARGE, [[D, 2.1], [PU, 1.0], [ST, 0.0, "stun", 0.9]], {"reach": 9, "cooldown": 5.0, "splash": 0.5}, "dust", "charge push crowd"],
+	"deathless_oath": ["Deathless Oath", "The hit that should kill him does not. He fights on for some seconds. Then he falls.", A.DEATHLESS, [], {"self": [[ST, 0.0, "undying", 3.5], [ST, 0.5, "might", 3.5]]}, "soul", "last"],
+	"contagion": ["Contagion", "Its bite makes an enemy sick. The sickness goes on to whoever stands beside it.", A.ON_HIT, [[ST, 0.26, "plague", 4.0]], {}, "venom", "venom crowd"],
+	"alpha_hunt": ["Alpha Hunt", "It howls and marks an enemy. All beasts near run at it, faster and wilder.", A.TARGET, [[D, 1.0], [ST, 0.15, "mark", 5.0]], {"reach": 4, "friends_get": [[ST, 0.28, "haste", 4.0], [ST, 0.4, "swift", 4.0]], "friends_are": "beast", "near": 4}, "claw", "mark cheer"],
+	"hold_the_line": ["Hold the Line", "Fighters near him close their shields. Better armor, and a shield for each.", A.FRIENDS, [[ST, 3.0, "guard", 4.0], [S, 0.1]], {"radius": 2, "friends_are": "front"}, "shield", "guard cheer"],
+	"natures_shelter": ["Nature's Shelter", "Leaves close around him. Friends beside him take less damage.", A.GROUND, [[Z, 1.0, "shelter", 4.5]], {"reach": 0, "foes": [[ST, 0.0, "taunt", 2.0]], "near": 1}, "leaves", "guard ground"],
+	"challenge": ["Challenge", "One on one! The enemy must fight her and nobody else. She has better armor meanwhile.", A.TARGET, [[D, 1.8], [ST, 0.0, "taunt", 3.0]], {"self": [[ST, 4.0, "guard", 3.0]]}, "slash", "duel taunt"],
+	"restorative_draught": ["Restorative Draught", "Heals a friend and takes away poison, fire, roots and all that is bad.", A.FRIEND, [[CL, 1.0], [H, 5.0]], {"reach": 4, "cooldown": 2.5}, "heal", "heal clean"],
+	"splintering_arrow": ["Splintering Arrow", "His arrow breaks. The pieces hit the enemies beside the first one.", A.TARGET, [[D, 1.6]], {"reach": 5, "splash": 0.6}, "bone", "crowd shots"],
+	"burning_sigil": ["Burning Sigil", "Draws a sign of fire under a group. The ground burns for some seconds.", A.AREA, [[D, 0.5], [Z, 1.0, "fire", 4.0]], {"reach": 4}, "fire", "crowd fire ground"],
+	"brittle_curse": ["Brittle Curse", "Makes an enemy cold and brittle. Swords and arrows hurt it much more.", A.TARGET, [[D, 0.8], [ST, 0.2, "brittle", 4.5], [ST, 0.2, "brittle", 4.5, "chilled"], [ST, 0.15, "chill", 4.0]], {"reach": 5}, "frost", "ice weaken"],
+	"purging_strike": ["Purging Strike", "A bolt with silver on it. The enemy loses its shield and all good magic.", A.TARGET, [[D, 0.9, N, 0.0, "guarded"], [PG, 1.0], [D, 1.5]], {"reach": 5}, "holy", "purge shots"],
+	"guardian_pursuit": ["Guardian Pursuit", "Jumps at whoever attacks your archers and healers. The enemy must fight it.", A.LEAP, [[D, 1.3], [ST, 0.0, "taunt", 3.0]], {"reach": 7, "cooldown": 5.0}, "claw", "watch taunt guard"],
+
+	"vanishing_strike": ["Vanishing Strike", "She is gone, and then she is behind a weak enemy at the back.", A.LEAP, [[D, 2.3], [D, 0.8, N, 0.0, "alone"]], {"reach": 9, "cooldown": 5.0, "self": [[ST, 0.0, "hidden", 1.0]]}, "shadow", "leap blow"],
+	"frozen_bastion": ["Frozen Bastion", "The ground around him freezes. Enemies there get colder until they can not move.", A.GROUND, [[Z, 1.0, "frost", 5.0]], {"reach": 0, "self": [[ST, 2.0, "guard", 4.0]]}, "frost", "ice ground hold"],
+	"unruly_horde": ["Unruly Horde", "Goblins near him go wild and run at the enemy.", A.FRIENDS, [[ST, 0.45, "haste", 5.0], [ST, 0.4, "swift", 5.0], [ST, 0.18, "might", 5.0]], {"radius": 3, "friends_are": "goblinkin"}, "cry", "cheer"],
+	"earthshatter": ["Earthshatter", "Hits the ground so hard that all enemies around it are thrown back.", A.AROUND, [[D, 1.5], [PU, 1.0], [ST, 0.0, "stun", 0.9]], {"cooldown": 5.0, "cast": 0.5}, "crack", "crowd push hold"],
+	"soul_passage": ["Soul Passage", "Goes right through the enemies. Who was in the way is weak after.", A.PASSAGE, [[D, 1.7], [L, 0.4], [ST, 0.3, "weak", 4.0]], {"reach": 4, "count": 4}, "soul", "leap weaken crowd"],
+	"brood_trap": ["Brood Trap", "A big web, and a small spider that waits in it. Two at most.", A.AREA, [[D, 0.5], [Z, 1.0, "web", 6.0]], {"reach": 3, "summons": "called_spider", "count": 1, "calls": 2, "cooldown": 6.0}, "web", "hold call ground"],
+	"blood_offering": ["Blood Offering", "He cuts himself and hits with all he has. The wound he makes heals him.", A.TARGET, [[D, 3.0], [L, 0.45]], {"self": [[X, 0.1]]}, "blood", "blow"],
+	"dread_challenge": ["Dread Challenge", "Enemies near him are afraid. Their hits are weaker, and they must fight him.", A.AROUND, [[D, 0.9], [ST, 0.35, "weak", 4.5], [ST, 0.0, "taunt", 2.0]], {"radius": 1, "self": [[S, 0.18]]}, "skull", "weaken taunt"],
+	"storm_chain": ["Storm Chain", "Lightning jumps from one enemy to the next, five at most.", A.CHAIN, [[D, 1.4], [ST, 0.0, "stun", 0.35]], {"reach": 4, "count": 5}, "bolt", "crowd"],
+	"relentless_hunt": ["Relentless Hunt", "She takes the strongest enemy and does not let go. Three arrows, one after the other.", A.TARGET, [[D, 0.85], [ST, 0.15, "mark", 4.0]], {"reach": 6, "count": 3}, "mark", "mark shots"],
+	"wasting_curse": ["Wasting Curse", "A curse on an enemy and those beside it. They are weak, and it eats at them.", A.AREA, [[D, 0.5], [ST, 0.25, "weak", 5.0], [ST, 0.24, "poison", 5.0]], {"reach": 4}, "venom", "venom weaken crowd"],
+	"break_the_formation": ["Break the Formation", "One terrible hit on the ground. Whoever stands close together flies apart.", A.AREA, [[D, 1.6], [PU, 2.0], [ST, 0.0, "stun", 0.5]], {"reach": 2, "cast": 0.5, "cooldown": 5.0}, "crack", "push crowd"],
+	"gravebound_sentinels": ["Gravebound Sentinels", "Two dead guards get up beside your archers and healers when they are in danger.", A.CALL, [], {"reach": 9, "summons": "called_bones", "count": 2, "cooldown": 6.0}, "soul", "call guard"],
+	"silent_sanctuary": ["Silent Sanctuary", "Ash falls, and it is quiet. Enemies in it can not use their abilities.", A.AREA, [[D, 0.7], [Z, 1.0, "hush", 3.0]], {"reach": 4}, "ash", "hush ground"],
+
+	"unbreakable_fortress": ["Unbreakable Fortress", "He puts his shield down. Friends beside him take only half the damage. Enemies near must fight him.", A.GROUND, [[Z, 1.0, "fortress", 4.0]], {"reach": 0, "foes": [[ST, 0.0, "taunt", 3.0]], "near": 2, "cooldown": 7.0}, "fortress", "guard taunt ground"],
+	"last_command": ["Last Command", "Once, when half of his army has fallen, he calls the others together. They all fight like heroes.", A.LAST_STAND, [], {"power": 0.62, "self": [[S, 0.25], [ST, 0.35, "might", 7.0]], "friends_get": [[S, 0.2], [ST, 0.35, "might", 7.0], [ST, 0.2, "haste", 7.0]], "near": 9}, "cry", "cheer last"],
+	"winters_grasp": ["Winter's Grasp", "Frost comes out of the ground and spreads. Enemies in it freeze.", A.AREA, [[D, 0.7], [ST, 0.15, "chill", 2.0], [Z, 1.0, "winter", 5.0]], {"reach": 4}, "frost", "ice hold ground"],
+	"scorched_advance": ["Scorched Advance", "He runs through the enemies. Where he was, the ground burns.", A.PASSAGE, [[D, 1.6], [ST, 0.25, "burn", 3.0], [Z, 1.0, "fire", 3.0]], {"reach": 3, "count": 4}, "fire", "fire crowd ground"],
+	"march_of_terror": ["March of Terror", "He rides through them all. They lose heart: weak hits, and less energy.", A.PASSAGE, [[D, 1.7], [ST, 0.25, "weak", 4.0], [DR, 0.5]], {"reach": 5, "count": 5}, "skull", "weaken crowd hush"],
+	"ancient_grove": ["Ancient Grove", "A small wood grows around him. Friends in it get health back, enemies in it are slow.", A.GROUND, [[Z, 1.0, "grove", 6.0]], {"reach": 0, "radius": 2, "foes": [[ST, 0.0, "root", 1.2]], "near": 1}, "leaves", "heal ground hold"],
+	"raise_the_fallen": ["Raise the Fallen", "Two of your fallen get up again. They are weaker than before.", A.RAISE, [], {"power": 0.45, "count": 2, "cooldown": 7.0}, "soul", "raise"],
+	"moonlit_frenzy": ["Moonlit Frenzy", "He goes wild and hunts the ones who are hurt. Every hit heals him.", A.SELF, [[ST, 0.6, "haste", 5.0], [ST, 0.3, "thirst", 5.0], [ST, 0.5, "swift", 5.0]], {}, "claw", "duel execute"],
+	"final_judgment": ["Final Judgment", "He waits until an enemy is weak. Then he hits once.", A.TARGET, [[D, 3.0], [K, 2.5], [PI, 0.5]], {"needs": "wounded", "cast": 0.5}, "heavy", "execute blow"],
+	"shattered_allegiance": ["Shattered Allegiance", "He goes for a leader. Nobody listens to a leader who was hit. Shields and good magic break.", A.TARGET, [[D, 1.1, N, 0.0, "guarded"], [PG, 1.0], [D, 1.8], [ST, 0.0, "silence", 2.0], [ST, 0.0, "dishonor", 6.0]], {}, "blood", "purge hush blow"],
+
+	"wrath_of_the_forest": ["Wrath of the Forest", "Huge roots break out of the ground in three places. They hold enemies, and leaves cover all friends.", A.AREA, [[D, 0.7], [Z, 1.0, "thorns", 4.0]], {"reach": 7, "count": 3, "friends_get": [[H, 1.6], [S, 0.05]], "near": 9, "cooldown": 7.0, "cast": 0.5}, "roots", "hold heal ground"],
+	"kingdom_of_ash": ["Kingdom of Ash", "The light goes out around him. Undead friends are strong there, enemies are weak and heal badly.", A.GROUND, [[Z, 1.0, "ash", 6.0]], {"reach": 0, "radius": 2, "foes": [[D, 0.0], [ST, 0.0, "root", 0.8]], "near": 2, "self": [[ST, 0.3, "might", 5.0]], "cooldown": 7.0, "cast": 0.5}, "ash", "ground cheer weaken"],
+	"devouring_rupture": ["Devouring Rupture", "The ground opens. It pulls all enemies near to the middle and bites.", A.AREA, [[PL, 1.0], [D, 2.0]], {"reach": 3, "radius": 2, "cast": 0.6, "cooldown": 6.0}, "rupture", "crowd push"],
+	"dragonbound_guardian": ["Dragonbound Guardian", "The ghost of a dragon flies over the board and burns a wide line.", A.LINE, [[D, 1.7], [ST, 0.35, "burn", 4.0]], {"reach": 7, "radius": 2, "cast": 0.6, "cooldown": 6.0}, "dragon", "fire crowd"],
+	"the_endless_night": ["The Endless Night", "Night falls on the board. Undead, Forsaken and Ancient friends hit harder. Many hits of the enemies miss. A Shade comes.", A.CALL, [], {"summons": "called_shade", "count": 1, "calls": 3, "friends_get": [[ST, 0.25, "might", 5.0], [ST, 0.15, "thirst", 5.0]], "friends_are": "dark", "near": 9, "foes": [[ST, 0.35, "blind", 3.0]], "cooldown": 8.0, "cast": 0.5}, "night", "cheer weaken call"],
 }
 # name, rarity, class, faction(s), health x, damage x, damage kind, ability, energy [max, start, per attack], {the rest}, words, lore
 const UNITS := {
-	"militia": ["Militia", 0, R.WARRIOR, "kingdom", 1.0, 0.95, "pierce", "stand_together", [50, 20, 10], {}, "A man from the village with a spear and two days of training.", "When the bell rings, he puts down his bread and picks up his spear. He would like his bread back after."],
-	"foot_soldier": ["Foot Soldier", 0, R.WARRIOR, "kingdom", 1.05, 1.0, "slash", "hard_blow", [50, 10, 12], {}, "Paid once a month. Sometimes.", "He has walked across the whole kingdom twice, and he can tell you about every stone in his shoe."],
-	"spearman": ["Spearman", 0, R.SPEARMAN, "kingdom", 1.0, 1.0, "pierce", "spear_wall", [], {"strong": [R.CAVALRY]}, "Keeps horses away.", "A horse is big, he says, but it is not stupid. It knows what a spear is."],
-	"foot_archer": ["Foot Archer", 0, R.ARCHER, "kingdom", 1.0, 1.0, "pierce", "two_arrows", [55, 10, 12], {}, "A plain bow and a good eye.", "He learned to shoot by stealing apples. The farmer still does not know."],
-	"recruit_knight": ["Recruit Knight", 0, R.WARRIOR, "kingdom", 1.15, 0.85, "slash", "knights_oath", [55, 25, 10], {"armor": 1.0}, "The helmet is too big. The heart is not too small.", "He got his father's armor and his mother's sandwich. He is ready for war."],
-	"shield_bearer": ["Shield Bearer", 0, R.GUARDIAN, "kingdom", 1.0, 1.0, "blunt", "come_on", [55, 40, 8], {}, "He stands in front and does not move.", "In winter he uses the shield as a door. In summer he uses the door as a shield."],
-	"swordsman": ["Swordsman", 0, R.WARRIOR, "kingdom", 0.92, 1.1, "slash", "sweep", [50, 10, 12], {}, "A sword, no shield, no fear.", "He says a shield is only a slow way to lose. His mother says he should buy a shield."],
-	"scout": ["Scout", 0, R.ASSASSIN, "wildfolk", 1.0, 0.95, "slash", "quick_knife", [50, 40, 8], {}, "Small, fast and already behind you.", "She knows every path in the forest, and three ways out of every fight."],
-	"slinger": ["Slinger", 0, R.ARCHER, "wildfolk", 0.95, 0.9, "blunt", "head_shot", [55, 15, 12], {"range": 4}, "A boy with a sling and many stones.", "There are always more stones. That is the beauty of it."],
-	"axeman": ["Axeman", 0, R.WARRIOR, "wildfolk", 1.0, 1.05, "slash", "split_armor", [50, 10, 10], {"strong": [R.GUARDIAN]}, "His axe opens trees and helmets.", "He asks every tree for its pardon before he cuts it. Soldiers get no such kindness."],
-	"pikeman": ["Pikeman", 0, R.SPEARMAN, "kingdom", 0.95, 0.95, "pierce", "brace", [], {"strong": [R.CAVALRY, R.MONSTER], "move": 1.2}, "The longest stick wins.", "It takes three men to carry five pikes, and one good pike to stop three riders."],
-	"peasant_levy": ["Peasant Levy", 0, R.SUPPORT, "kingdom", 1.1, 1.05, "pierce", "all_at_once", [45, 25, 10], {"range": 1}, "A farmer with a fork. He brought his friends.", "The lord asked for ten men. Ten men came. Nobody asked them if they could fight."],
-	"trapper": ["Trapper", 0, R.CONTROLLER, "wildfolk", 1.05, 0.95, "pierce", "net", [55, 25, 12], {"range": 3}, "He has a net for everything.", "He once caught a bear, a bishop and a boat with the same net. He let the bear go."],
-	"crossbow_recruit": ["Crossbow Recruit", 0, R.ARCHER, "kingdom", 1.1, 1.35, "pierce", "heavy_bolt", [50, 10, 16], {"speed": 0.55, "strong": [R.GUARDIAN]}, "One bolt at a time. Please wait.", "It takes a year to learn the bow and one morning to learn the crossbow. He has had his morning."],
-	"goblin_grunt": ["Goblin Grunt", 0, R.WARRIOR, "goblinkin", 0.85, 1.05, "blunt", "wild_swings", [45, 10, 10], {"move": 1.8}, "Loud, green and not alone.", "He does not know what the war is about. He heard there would be soup."],
-	"wild_boar": ["Wild Boar", 0, R.MONSTER, "woodland", 1.0, 0.95, "pierce", "boar_rush", [55, 45, 8], {"weak": ["pierce"]}, "It was here first.", "Hunters tell stories about the boar. The boar has better ones about hunters."],
+	"militia": ["Militia", 0, R.WARRIOR, "kingdom", 1.0, 0.95, "pierce", "stand_together", [], {}, "A man from the village with a spear and two days of training.", "When the bell rings, he puts down his bread and picks up his spear. He would like his bread back after."],
+	"foot_soldier": ["Foot Soldier", 0, R.WARRIOR, "kingdom", 1.05, 1.0, "slash", "driving_strike", [50, 10, 12], {}, "Paid once a month. Sometimes.", "He has walked across the whole kingdom twice, and he can tell you about every stone in his shoe."],
+	"spearman": ["Spearman", 0, R.SPEARMAN, "kingdom", 1.0, 1.0, "pierce", "brace", [], {"strong": [R.CAVALRY]}, "Keeps horses away.", "A horse is big, he says, but it is not stupid. It knows what a spear is."],
+	"foot_archer": ["Foot Archer", 0, R.ARCHER, "kingdom", 1.0, 1.0, "pierce", "quick_volley", [55, 10, 12], {}, "A plain bow and a good eye.", "He learned to shoot by stealing apples. The farmer still does not know."],
+	"recruit_knight": ["Recruit Knight", 0, R.WARRIOR, "kingdom", 1.15, 0.85, "slash", "shield_advance", [55, 25, 10], {"armor": 1.0}, "The helmet is too big. The heart is not too small.", "He got his father's armor and his mother's sandwich. He is ready for war."],
+	"shield_bearer": ["Shield Bearer", 0, R.GUARDIAN, "kingdom", 1.0, 1.0, "blunt", "shield_wall", [55, 40, 8], {}, "He stands in front and does not move.", "In winter he uses the shield as a door. In summer he uses the door as a shield."],
+	"swordsman": ["Swordsman", 0, R.WARRIOR, "kingdom", 0.92, 1.1, "slash", "riposte", [], {}, "A sword, no shield, no fear.", "He says a shield is only a slow way to lose. His mother says he should buy a shield."],
+	"scout": ["Scout", 0, R.ASSASSIN, "wildfolk", 1.0, 0.95, "slash", "mark_the_weak", [50, 40, 8], {}, "Small, fast and already behind you.", "She knows every path in the forest, and three ways out of every fight."],
+	"slinger": ["Slinger", 0, R.ARCHER, "wildfolk", 0.95, 0.9, "blunt", "crippling_stone", [55, 15, 12], {"range": 4}, "A boy with a sling and many stones.", "There are always more stones. That is the beauty of it."],
+	"axeman": ["Axeman", 0, R.WARRIOR, "wildfolk", 1.0, 1.05, "slash", "cleaving_blow", [50, 10, 10], {"strong": [R.GUARDIAN]}, "His axe opens trees and helmets.", "He asks every tree for its pardon before he cuts it. Soldiers get no such kindness."],
+	"pikeman": ["Pikeman", 0, R.SPEARMAN, "kingdom", 0.95, 0.95, "pierce", "long_reach", [], {"strong": [R.MONSTER], "move": 1.2, "range": 3}, "The longest stick wins.", "It takes three men to carry five pikes, and one good pike to stop three riders."],
+	"peasant_levy": ["Peasant Levy", 0, R.WARRIOR, "kingdom", 1.1, 1.05, "pierce", "desperate_resolve", [], {}, "A farmer with a fork. He brought his friends.", "The lord asked for ten men. Ten men came. Nobody asked them if they could fight."],
+	"trapper": ["Trapper", 0, R.CONTROLLER, "wildfolk", 1.05, 0.95, "pierce", "snare", [55, 25, 12], {"range": 3}, "He has a net for everything.", "He once caught a bear, a bishop and a boat with the same net. He let the bear go."],
+	"crossbow_recruit": ["Crossbow Recruit", 0, R.ARCHER, "kingdom", 1.1, 1.35, "pierce", "piercing_bolt", [50, 10, 16], {"speed": 0.55, "strong": [R.GUARDIAN]}, "One bolt at a time. Please wait.", "It takes a year to learn the bow and one morning to learn the crossbow. He has had his morning."],
+	"goblin_grunt": ["Goblin Grunt", 0, R.WARRIOR, "goblinkin", 0.85, 1.05, "blunt", "opportunistic_strike", [], {"move": 1.8}, "Loud, green and not alone.", "He does not know what the war is about. He heard there would be soup."],
+	"drummer": ["Drummer", 0, R.SUPPORT, "goblinkin", 1.05, 1.0, "blunt", "marching_rhythm", [50, 35, 10], {"range": 1}, "Boom. Boom. Boom.", "He was the worst fighter of his clan, so they gave him a drum. Now the whole clan walks where he wants."],
+	"watchman": ["Watchman", 0, R.GUARDIAN, "kingdom", 0.95, 1.05, "blunt", "raise_the_alarm", [], {}, "He has a bell, a lamp and very good ears.", "He calls every hour of the night. The town complains about the noise. The thieves complain more."],
+	"field_medic": ["Field Medic", 0, R.HEALER, "forsaken", 1.05, 1.0, "blunt", "emergency_treatment", [40, 25, 10], {}, "This will hurt. The other thing hurts more.", "He learned his work on pigs. He says there is not much difference, only that pigs are braver."],
+	"wild_boar": ["Wild Boar", 0, R.MONSTER, "woodland", 1.0, 0.95, "pierce", "headlong_rush", [55, 45, 8], {"weak": ["pierce"]}, "It was here first.", "Hunters tell stories about the boar. The boar has better ones about hunters."],
 
-	"royal_guard": ["Royal Guard", 1, R.GUARDIAN, "kingdom", 1.0, 1.05, "blunt", "kings_wall", [55, 35, 8], {}, "He guards the king's door, and now yours.", "He stood before the king's bedroom for nine years. He knows that the king talks to his cat."],
-	"huntsman": ["Huntsman", 1, R.ARCHER, "wildfolk", 1.0, 1.0, "pierce", "hunters_arrow", [55, 15, 12], {"strong": [R.MONSTER]}, "He follows the blood on the leaves.", "He never shoots twice at the same deer. If he misses, he says, the deer has earned the day."],
-	"longswordsman": ["Longswordsman", 1, R.WARRIOR, "kingdom", 1.0, 1.05, "slash", "great_sweep", [55, 10, 12], {}, "He needs a lot of room.", "The sword is as long as he is. Doors are his only real enemy."],
-	"battle_cleric": ["Battle Cleric", 1, R.HEALER, "kingdom", 1.15, 1.0, "holy", "mend", [30, 15, 10], {}, "First he heals you. Then he sends you back.", "He has a holy book and a heavy stick, and he has used both to end an argument."],
-	"wolf": ["Wolf", 1, R.MONSTER, "wildfolk", 0.9, 1.0, "slash", "bite", [], {"move": 2.5, "speed": 1.1}, "Fast and always hungry.", "It followed the army for a month. One day somebody gave it a bone, and now it is in the army."],
-	"goblin_archer": ["Goblin Archer", 1, R.ARCHER, "goblinkin", 0.9, 0.95, "pierce", "dirty_arrows", [], {"speed": 0.95}, "Never ask what is on the arrow.", "He keeps his arrows in the stew pot. This explains the arrows. It also explains the stew."],
-	"goblin_spearman": ["Goblin Spearman", 1, R.SPEARMAN, "goblinkin", 0.95, 1.05, "pierce", "poke", [40, 10, 12], {"speed": 0.95, "strong": [R.CAVALRY]}, "He pokes. It is all he does. He does it well.", "His spear was once part of a fence. The farmer is still looking for it."],
-	"iron_spearman": ["Iron Spearman", 1, R.SPEARMAN, "kingdom", 1.15, 0.95, "pierce", "brace", [], {"armor": 1.5, "strong": [R.CAVALRY]}, "Iron on the spear, iron on the man.", "He sleeps in his armor. Taking it off takes an hour, and putting it on takes a brother."],
-	"light_cavalry": ["Light Cavalry", 1, R.CAVALRY, "wildfolk", 0.95, 0.95, "slash", "lance_charge", [60, 60, 8], {"strong": [R.ARCHER], "move": 2.6}, "A quick horse and a loud song.", "They arrive before the news does, and leave before the bill."],
-	"mercenary": ["Mercenary", 1, R.WARRIOR, "forsaken", 1.0, 1.1, "slash", "dirty_blow", [50, 10, 12], {}, "He fights for the side that paid last.", "He has fought in eleven wars and can not remember who won. He remembers who paid."],
-	"bandit_rogue": ["Bandit Rogue", 1, R.ASSASSIN, "forsaken", 1.0, 1.0, "slash", "knife_in_the_back", [50, 45, 8], {"strong": [R.HEALER, R.SUPPORT]}, "Your purse is already gone.", "He says he robs only the rich. Lately he finds that nearly everybody is rich."],
-	"woodland_spider": ["Woodland Spider", 1, R.MONSTER, "woodland", 0.9, 0.95, "pierce", "spider_bite", [45, 20, 10], {"weak": ["fire"]}, "Eight legs, one bad bite.", "It builds its web between two old oaks and waits. It has never been late for dinner."],
-	"rootling": ["Rootling", 1, R.CONTROLLER, "woodland", 1.2, 0.85, "blunt", "grasping_roots", [55, 25, 12], {"range": 3, "weak": ["fire", "slash"], "strong": [R.CAVALRY]}, "A small, angry piece of the forest.", "Someone cut down the wrong tree. This is what grew from the stump."],
-	"halberdier": ["Halberdier", 1, R.SPEARMAN, "kingdom", 1.0, 1.05, "slash", "hook", [50, 15, 12], {"strong": [R.CAVALRY, R.MONSTER]}, "A spear, an axe and a hook. On one stick.", "He could not choose a weapon, so the smith gave him all of them."],
-	"war_hound": ["War Hound", 1, R.ASSASSIN, "kingdom", 0.95, 0.9, "slash", "hunt", [45, 40, 8], {"strong": [R.ARCHER]}, "Good boy. Very bad day for you.", "He has a collar with spikes and a blanket with flowers. Only one of them goes to war."],
-	"village_champion": ["Village Champion", 1, R.COMMANDER, "wildfolk", 1.05, 1.0, "blunt", "cheer", [55, 30, 10], {}, "The strongest man of three villages.", "He won the wrestling at the harvest feast nine years in a row. The tenth year nobody came."],
+	"royal_guard": ["Royal Guard", 1, R.GUARDIAN, "kingdom", 1.0, 1.05, "blunt", "royal_protection", [], {}, "He guards the king's door, and now yours.", "He stood before the king's bedroom for nine years. He knows that the king talks to his cat."],
+	"huntsman": ["Huntsman", 1, R.ARCHER, "wildfolk", 1.0, 1.0, "pierce", "hunters_mark", [55, 15, 12], {"strong": [R.MONSTER]}, "He follows the blood on the leaves.", "He never shoots twice at the same deer. If he misses, he says, the deer has earned the day."],
+	"longswordsman": ["Longswordsman", 1, R.WARRIOR, "kingdom", 1.0, 1.05, "slash", "sweeping_judgment", [55, 10, 12], {}, "He needs a lot of room.", "The sword is as long as he is. Doors are his only real enemy."],
+	"battle_cleric": ["Battle Cleric", 1, R.HEALER, "kingdom", 1.15, 1.0, "holy", "battle_prayer", [45, 25, 10], {}, "First he heals you. Then he sends you back.", "He has a holy book and a heavy stick, and he has used both to end an argument."],
+	"wolf": ["Wolf", 1, R.MONSTER, "wildfolk", 0.9, 1.0, "slash", "pack_pursuit", [], {"move": 2.5, "speed": 1.1}, "Fast and always hungry.", "It followed the army for a month. One day somebody gave it a bone, and now it is in the army."],
+	"goblin_archer": ["Goblin Archer", 1, R.ARCHER, "goblinkin", 0.9, 0.95, "pierce", "harassing_arrows", [], {"speed": 0.95}, "Never ask what is on the arrow.", "He keeps his arrows in the stew pot. This explains the arrows. It also explains the stew."],
+	"goblin_spearman": ["Goblin Spearman", 1, R.SPEARMAN, "goblinkin", 0.95, 1.05, "pierce", "dirty_counter", [], {"speed": 0.95, "strong": [R.CAVALRY]}, "He pokes. It is all he does. He does it well.", "His spear was once part of a fence. The farmer is still looking for it."],
+	"iron_spearman": ["Iron Spearman", 1, R.SPEARMAN, "kingdom", 1.15, 0.95, "pierce", "impaling_thrust", [50, 15, 12], {"armor": 1.5, "strong": [R.CAVALRY]}, "Iron on the spear, iron on the man.", "He sleeps in his armor. Taking it off takes an hour, and putting it on takes a brother."],
+	"light_cavalry": ["Light Cavalry", 1, R.CAVALRY, "wildfolk", 0.95, 0.95, "slash", "flanking_charge", [60, 60, 8], {"strong": [R.ARCHER], "move": 2.6, "goes_for": T.BACKLINE}, "A quick horse and a loud song.", "They arrive before the news does, and leave before the bill."],
+	"mercenary": ["Mercenary", 1, R.WARRIOR, "forsaken", 1.0, 1.1, "slash", "relentless_contract", [], {}, "He fights for the side that paid last.", "He has fought in eleven wars and can not remember who won. He remembers who paid."],
+	"bandit_rogue": ["Bandit Rogue", 1, R.ASSASSIN, "forsaken", 1.0, 1.0, "slash", "cheap_shot", [50, 45, 8], {"strong": [R.HEALER, R.SUPPORT]}, "Your purse is already gone.", "He says he robs only the rich. Lately he finds that nearly everybody is rich."],
+	"woodland_spider": ["Woodland Spider", 1, R.MONSTER, "woodland", 0.9, 0.95, "pierce", "webbed_ground", [45, 20, 10], {"weak": ["fire"]}, "Eight legs, one bad bite.", "It builds its web between two old oaks and waits. It has never been late for dinner."],
+	"rootling": ["Rootling", 1, R.CONTROLLER, "woodland", 1.2, 0.85, "blunt", "grasping_roots", [55, 25, 12], {"range": 3, "goes_for": T.NEAREST, "weak": ["fire", "slash"], "strong": [R.CAVALRY]}, "A small, angry piece of the forest.", "Someone cut down the wrong tree. This is what grew from the stump."],
+	"halberdier": ["Halberdier", 1, R.SPEARMAN, "kingdom", 1.0, 1.05, "slash", "hook_and_break", [50, 15, 12], {"range": 2, "strong": [R.CAVALRY, R.MONSTER]}, "A spear, an axe and a hook. On one stick.", "He could not choose a weapon, so the smith gave him all of them."],
+	"war_hound": ["War Hound", 1, R.ASSASSIN, "kingdom", 0.95, 0.9, "slash", "pursuit", [45, 40, 8], {"goes_for": T.WEAKEST, "strong": [R.ARCHER]}, "Good boy. Very bad day for you.", "He has a collar with spikes and a blanket with flowers. Only one of them goes to war."],
+	"falconer": ["Falconer", 1, R.SUPPORT, "wildfolk", 1.0, 1.0, "pierce", "hunting_falcon", [50, 35, 12], {"range": 4, "goes_for": T.BACKLINE}, "His eyes are in the sky.", "The bird is called Lady Anne. She has her own chair at his table, and she eats first."],
+	"banner_bearer": ["Banner Bearer", 1, R.SUPPORT, "kingdom", 1.2, 1.0, "pierce", "rallying_banner", [50, 30, 10], {"range": 1}, "Where the flag is, there we stand.", "He has never hurt anybody. He has only never let go of the flag, and that has won three battles."],
+	"grave_digger": ["Grave Digger", 1, R.WARRIOR, "undead", 1.05, 1.0, "blunt", "last_rest", [50, 15, 12], {}, "What he puts down stays down.", "He works at night, because then they are awake and he can talk to them. Most of them listen to him."],
+	"village_champion": ["Village Champion", 1, R.COMMANDER, "wildfolk", 1.05, 1.0, "blunt", "rally_the_brave", [55, 30, 10], {}, "The strongest man of three villages.", "He won the wrestling at the harvest feast nine years in a row. The tenth year nobody came."],
 
-	"longbowman": ["Longbowman", 2, R.ARCHER, "kingdom", 0.95, 1.0, "pierce", "pinning_shot", [55, 15, 12], {"range": 5}, "He hits an apple at a hundred steps.", "His bow is taller than his wife. She says it is the only thing he ever oils."],
-	"goblin_trickster": ["Goblin Trickster", 2, R.CONTROLLER, "goblinkin", 0.95, 0.95, "blunt", "stink_pot", [50, 25, 12], {"range": 4}, "Do not smell it.", "He sells the pots as perfume in towns he does not plan to visit again."],
-	"orc_warrior": ["Orc Warrior", 2, R.WARRIOR, "goblinkin", 1.1, 1.05, "slash", "battle_fury", [55, 15, 12], {}, "Big, angry, and not good at waiting.", "He counts his scars before he sleeps. He has never got to the end."],
-	"battle_priest": ["Battle Priest", 2, R.SUPPORT, "kingdom", 1.05, 1.0, "holy", "prayer", [55, 30, 10], {}, "A short prayer, a hard steel.", "His prayers are very short. In battle, he says, God also has little time."],
-	"royal_cavalry": ["Royal Cavalry", 2, R.CAVALRY, "kingdom", 1.0, 1.0, "pierce", "royal_charge", [60, 60, 8], {"armor": 1.0, "strong": [R.ARCHER, R.WARRIOR]}, "Horse and man, both in armor.", "The horse has a longer name than the rider, and it eats at a better table."],
-	"grave_knight": ["Grave Knight", 2, R.GUARDIAN, "undead", 0.9, 1.05, "slash", "rise_again", [], {"weak": ["holy"]}, "He was buried with his armor on.", "He promised to guard the bridge until the king came back. The king has been dead for two hundred years. So has he."],
-	"plague_rat": ["Plague Rat", 2, R.MONSTER, "undead", 0.8, 0.95, "slash", "foul_end", [], {"move": 2.4, "speed": 1.2, "weak": ["fire"]}, "Worse dead than alive.", "It came off a ship with no sailors. The harbour has been very quiet since then."],
-	"dire_wolf": ["Dire Wolf", 2, R.MONSTER, "wildfolk", 1.0, 1.0, "slash", "howl", [55, 30, 10], {"move": 2.4}, "When it sings, the others run.", "Old hunters say the first wolf was this big, and that the others are only its shadows."],
-	"shield_captain": ["Shield Captain", 2, R.COMMANDER, "kingdom", 1.1, 0.95, "blunt", "shield_order", [55, 35, 8], {}, "Nobody breaks his line.", "He has three rules: stand still, stand close, and stand up again."],
-	"forest_guardian": ["Forest Guardian", 2, R.GUARDIAN, "woodland", 1.0, 0.95, "blunt", "thorn_skin", [], {"weak": ["fire"]}, "Bark, moss and thorns.", "Children leave milk for him at the edge of the forest. In the morning the wolves are gone."],
-	"duelist": ["Duelist", 2, R.WARRIOR, "forsaken", 0.95, 1.1, "slash", "duel", [50, 20, 12], {"crit": 0.2, "strong": [R.COMMANDER]}, "One on one, please.", "She has won forty duels. She lost one friend in the first, and that is why there were thirty-nine more."],
-	"herbalist": ["Herbalist", 2, R.HEALER, "woodland", 1.0, 1.0, "holy", "green_salve", [40, 20, 10], {}, "It smells bad. That is how you know it works.", "She knows a plant for every pain, and two plants for husbands."],
-	"bone_archer": ["Bone Archer", 2, R.ARCHER, "undead", 1.0, 0.95, "pierce", "grave_arrows", [], {"weak": ["holy", "blunt"]}, "No eyes, and still he hits.", "He takes his arrows out of his own back. There are always some left."],
-	"fire_acolyte": ["Fire Acolyte", 2, R.CONTROLLER, "elemental", 1.0, 1.0, "fire", "fire_pot", [55, 20, 12], {}, "Oil, tar and a clay pot. Stand back.", "The monks asked him to light the candles. It was the last thing they asked him."],
+	"longbowman": ["Longbowman", 2, R.ARCHER, "kingdom", 0.95, 1.0, "pierce", "falling_rain", [55, 15, 12], {"range": 5}, "He hits an apple at a hundred steps.", "His bow is taller than his wife. She says it is the only thing he ever oils."],
+	"goblin_trickster": ["Goblin Trickster", 2, R.CONTROLLER, "goblinkin", 0.95, 0.95, "blunt", "false_retreat", [45, 45, 12], {"range": 4}, "Catch him! No, not that one.", "He sells the pots as perfume in towns he does not plan to visit again."],
+	"orc_warrior": ["Orc Warrior", 2, R.WARRIOR, "goblinkin", 1.1, 1.05, "slash", "brutal_momentum", [], {}, "Big, angry, and not good at waiting.", "He counts his scars before he sleeps. He has never got to the end."],
+	"battle_priest": ["Battle Priest", 2, R.SUPPORT, "kingdom", 1.05, 1.0, "holy", "sacred_ward", [45, 25, 10], {}, "A short prayer, a hard steel.", "His prayers are very short. In battle, he says, God also has little time."],
+	"royal_cavalry": ["Royal Cavalry", 2, R.CAVALRY, "kingdom", 1.0, 1.0, "pierce", "kings_charge", [60, 60, 8], {"armor": 1.0, "strong": [R.ARCHER, R.WARRIOR]}, "Horse and man, both in armor.", "The horse has a longer name than the rider, and it eats at a better table."],
+	"grave_knight": ["Grave Knight", 2, R.GUARDIAN, "undead", 0.9, 1.05, "slash", "deathless_oath", [], {"weak": ["holy"]}, "He was buried with his armor on.", "He promised to guard the bridge until the king came back. The king has been dead for two hundred years. So has he."],
+	"plague_rat": ["Plague Rat", 2, R.MONSTER, "undead", 0.8, 0.95, "slash", "contagion", [], {"move": 2.4, "speed": 1.2, "weak": ["fire"]}, "Worse dead than alive.", "It came off a ship with no sailors. The harbour has been very quiet since then."],
+	"dire_wolf": ["Dire Wolf", 2, R.MONSTER, "wildfolk", 1.0, 1.0, "slash", "alpha_hunt", [55, 30, 10], {"move": 2.4}, "When it sings, the others run.", "Old hunters say the first wolf was this big, and that the others are only its shadows."],
+	"shield_captain": ["Shield Captain", 2, R.COMMANDER, "kingdom", 1.1, 0.95, "blunt", "hold_the_line", [55, 35, 8], {}, "Nobody breaks his line.", "He has three rules: stand still, stand close, and stand up again."],
+	"forest_guardian": ["Forest Guardian", 2, R.GUARDIAN, "woodland", 1.0, 0.95, "blunt", "natures_shelter", [55, 35, 10], {"weak": ["fire"]}, "Bark, moss and thorns.", "Children leave milk for him at the edge of the forest. In the morning the wolves are gone."],
+	"duelist": ["Duelist", 2, R.WARRIOR, "forsaken", 0.95, 1.1, "slash", "challenge", [50, 20, 12], {"crit": 0.2, "strong": [R.COMMANDER]}, "One on one, please.", "She has won forty duels. She lost one friend in the first, and that is why there were thirty-nine more."],
+	"herbalist": ["Herbalist", 2, R.HEALER, "woodland", 1.0, 1.0, "holy", "restorative_draught", [35, 15, 10], {}, "It smells bad. That is how you know it works.", "She knows a plant for every pain, and two plants for husbands."],
+	"bone_archer": ["Bone Archer", 2, R.ARCHER, "undead", 1.0, 0.95, "pierce", "splintering_arrow", [50, 15, 12], {"weak": ["holy", "blunt"]}, "No eyes, and still he hits.", "He takes his arrows out of his own back. There are always some left."],
+	"frost_hexer": ["Frost Hexer", 2, R.CONTROLLER, "elemental", 1.0, 1.0, "frost", "brittle_curse", [50, 25, 12], {"weak": ["fire"]}, "Cold steel breaks. So do you.", "She can freeze a pond in July. The fish are not her friends."],
+	"witch_hunter": ["Witch Hunter", 2, R.ARCHER, "forsaken", 1.05, 1.1, "holy", "purging_strike", [50, 20, 14], {"speed": 0.65, "strong": [R.CONTROLLER, R.SUMMONER]}, "No spell is safe from him.", "He has a list of witches. His own name is on it, at the end, with a question mark."],
+	"iron_hound": ["Iron Hound", 2, R.GUARDIAN, "elemental", 0.95, 1.15, "blunt", "guardian_pursuit", [50, 40, 8], {"move": 2.0, "goes_for": T.THREATS, "strong": [R.ASSASSIN]}, "It does not eat. It does not sleep. It watches.", "A smith made it for his daughter, because he was often away. She is a grandmother now. It still walks behind her."],
+	"fire_acolyte": ["Fire Acolyte", 2, R.CONTROLLER, "elemental", 1.0, 1.0, "fire", "burning_sigil", [55, 20, 12], {}, "Oil, tar and a clay pot. Stand back.", "The monks asked him to light the candles. It was the last thing they asked him."],
 
-	"shadowblade": ["Shadowblade", 3, R.ASSASSIN, "forsaken", 0.95, 1.0, "dark", "shadow_step", [50, 50, 8], {"strong": [R.ARCHER, R.CONTROLLER]}, "You see her when it is too late.", "She sold her shadow to an old man at a crossing. She misses it only at noon."],
-	"frost_knight": ["Frost Knight", 3, R.WARRIOR, "elemental", 1.1, 0.95, "frost", "frost_blow", [55, 25, 12], {"armor": 1.0, "weak": ["fire"]}, "His breath is white, even in summer.", "He fell through the ice in full armor. In spring he walked out on the other side."],
-	"goblin_warlord": ["Goblin Warlord", 3, R.COMMANDER, "goblinkin", 1.0, 1.0, "slash", "war_cry", [55, 30, 10], {}, "He has a hat. That makes him the boss.", "To become warlord you must beat the old warlord. He put a rock in the old one's soup."],
-	"stone_golem": ["Stone Golem", 3, R.GUARDIAN, "elemental ancient", 1.05, 1.1, "blunt", "ground_slam", [60, 25, 10], {"move": 1.0, "magic": -1.0, "weak": ["blunt"]}, "It was a wall once. It got tired of standing.", "Somebody wrote one word on its forehead. The rain is slowly washing it away."],
-	"wraith": ["Wraith", 3, R.ASSASSIN, "undead", 1.0, 0.95, "dark", "cold_touch", [50, 40, 8], {"weak": ["holy"], "magic": 2.0}, "You feel it before you see it.", "It still looks for its house. The house burned down a hundred years ago, and nobody dares to tell it."],
-	"giant_spider": ["Giant Spider", 3, R.CONTROLLER, "woodland", 1.25, 0.95, "pierce", "web", [55, 30, 12], {"range": 2, "weak": ["fire"]}, "The web is not the bad part.", "It ate a horse in the spring and the man who came to look for the horse in the summer."],
-	"blood_reaver": ["Blood Reaver", 3, R.WARRIOR, "forsaken", 0.95, 1.05, "slash", "blood_drinker", [], {}, "The longer the fight, the better he feels.", "The doctors gave him one week to live. He has been taking other people's weeks since then."],
-	"black_knight": ["Black Knight", 3, R.CAVALRY, "forsaken", 1.05, 1.05, "pierce", "black_charge", [60, 60, 8], {"armor": 1.0, "strong": [R.HEALER, R.SUPPORT]}, "He took his flag down long ago.", "He painted over his coat of arms the night his lord ran away. Nobody knows what is under the black."],
-	"thunder_shaman": ["Thunder Shaman", 3, R.CONTROLLER, "elemental wildfolk", 1.0, 1.0, "shock", "lightning", [55, 25, 12], {}, "He asks the sky. The sky answers.", "Lightning hit him twice. The second time he said thank you."],
-	"ancient_huntress": ["Ancient Huntress", 3, R.ARCHER, "ancient wildfolk", 1.0, 1.0, "pierce", "arrow_storm", [60, 20, 12], {"range": 5, "strong": [R.MONSTER]}, "She hunted here before there were roads.", "She counts the years in deer. She stopped counting when there were more years than deer."],
-	"venom_witch": ["Venom Witch", 3, R.SUMMONER, "woodland", 1.0, 1.0, "dark", "call_spiders", [55, 40, 12], {"strong": [R.GUARDIAN]}, "Her pets are very friendly. To her.", "She gives every spider a name. Do not step on Margaret."],
-	"siege_brute": ["Siege Brute", 3, R.MONSTER, "goblinkin", 1.1, 0.95, "blunt", "big_rock", [60, 30, 10], {"move": 1.3, "speed": 0.7}, "Why build a machine? Feed him.", "They tried to teach him to open gates. In the end it was easier to replace the gates."],
+	"shadowblade": ["Shadowblade", 3, R.ASSASSIN, "forsaken", 0.95, 1.0, "dark", "vanishing_strike", [50, 50, 8], {"strong": [R.ARCHER, R.CONTROLLER]}, "You see her when it is too late.", "She sold her shadow to an old man at a crossing. She misses it only at noon."],
+	"frost_knight": ["Frost Knight", 3, R.WARRIOR, "elemental", 1.1, 0.95, "frost", "frozen_bastion", [55, 25, 12], {"armor": 1.0, "weak": ["fire"]}, "His breath is white, even in summer.", "He fell through the ice in full armor. In spring he walked out on the other side."],
+	"goblin_warlord": ["Goblin Warlord", 3, R.COMMANDER, "goblinkin", 1.0, 1.0, "slash", "unruly_horde", [55, 30, 10], {}, "He has a hat. That makes him the boss.", "To become warlord you must beat the old warlord. He put a rock in the old one's soup."],
+	"stone_golem": ["Stone Golem", 3, R.GUARDIAN, "elemental ancient", 1.05, 1.1, "blunt", "earthshatter", [60, 25, 10], {"move": 1.0, "magic": -1.0, "weak": ["blunt"]}, "It was a wall once. It got tired of standing.", "Somebody wrote one word on its forehead. The rain is slowly washing it away."],
+	"wraith": ["Wraith", 3, R.ASSASSIN, "undead", 1.0, 0.95, "dark", "soul_passage", [50, 40, 8], {"weak": ["holy"], "magic": 2.0}, "You feel it before you see it.", "It still looks for its house. The house burned down a hundred years ago, and nobody dares to tell it."],
+	"giant_spider": ["Giant Spider", 3, R.SUMMONER, "woodland", 1.25, 0.95, "pierce", "brood_trap", [55, 30, 12], {"range": 2, "weak": ["fire"]}, "The web is not the bad part.", "It ate a horse in the spring and the man who came to look for the horse in the summer."],
+	"blood_reaver": ["Blood Reaver", 3, R.WARRIOR, "forsaken", 0.95, 1.05, "slash", "blood_offering", [50, 15, 12], {}, "The longer the fight, the better he feels.", "The doctors gave him one week to live. He has been taking other people's weeks since then."],
+	"black_knight": ["Black Knight", 3, R.CAVALRY, "forsaken", 1.05, 1.05, "pierce", "dread_challenge", [60, 60, 8], {"armor": 1.0, "strong": [R.HEALER, R.SUPPORT]}, "He took his flag down long ago.", "He painted over his coat of arms the night his lord ran away. Nobody knows what is under the black."],
+	"thunder_shaman": ["Thunder Shaman", 3, R.CONTROLLER, "elemental wildfolk", 1.0, 1.0, "shock", "storm_chain", [55, 25, 12], {}, "He asks the sky. The sky answers.", "Lightning hit him twice. The second time he said thank you."],
+	"ancient_huntress": ["Ancient Huntress", 3, R.ARCHER, "ancient wildfolk", 1.0, 1.0, "pierce", "relentless_hunt", [55, 20, 12], {"range": 5, "goes_for": T.STRONGEST, "strong": [R.MONSTER]}, "She hunted here before there were roads.", "She counts the years in deer. She stopped counting when there were more years than deer."],
+	"venom_witch": ["Venom Witch", 3, R.CONTROLLER, "woodland", 1.0, 1.0, "dark", "wasting_curse", [55, 30, 12], {"strong": [R.GUARDIAN]}, "One look from her, and you feel old.", "She was asked to leave four villages. All four have bad harvests now, and nobody knows why. She knows."],
+	"crypt_keeper": ["Crypt Keeper", 3, R.SUMMONER, "undead", 1.05, 1.0, "dark", "gravebound_sentinels", [55, 35, 12], {"weak": ["holy"]}, "He has the keys, and they have the time.", "He sweeps the crypt every morning and says good day to each stone. Every morning they answer."],
+	"ashen_monk": ["Ashen Monk", 3, R.SUPPORT, "ancient elemental", 1.15, 1.0, "fire", "silent_sanctuary", [55, 30, 12], {"range": 4}, "He has not said a word for forty years.", "His cloister burned in one night, with all its songs in it. He keeps the silence they left."],
+	"siege_brute": ["Siege Brute", 3, R.MONSTER, "goblinkin", 1.1, 0.95, "blunt", "break_the_formation", [60, 30, 10], {"move": 1.3, "speed": 0.7}, "Why build a machine? Feed him.", "They tried to teach him to open gates. In the end it was easier to replace the gates."],
 
-	"ironclad_guardian": ["Ironclad Guardian", 4, R.GUARDIAN, "kingdom", 1.05, 1.0, "blunt", "iron_wall", [60, 45, 8], {"armor": 2.0, "most": 1}, "You go around him, or you do not go.", "It took one smith three winters to make the armor. It took three smiths to get him into it."],
-	"crownless_king": ["Crownless King", 4, R.COMMANDER, "forsaken kingdom", 1.05, 1.05, "slash", "last_order", [60, 35, 10], {"most": 1}, "He gave away the crown and kept the sword.", "His brother has the throne, the castle and the crown. He has the people who still come when he calls."],
-	"frost_revenant": ["Frost Revenant", 4, R.CONTROLLER, "undead elemental", 1.05, 1.0, "frost", "deep_frost", [55, 30, 12], {"most": 1, "weak": ["fire"]}, "The winter that killed him never let go.", "He was a guide in the mountains. He still shows people the way. It is always the wrong one."],
-	"ember_knight": ["Ember Knight", 4, R.WARRIOR, "elemental", 1.05, 1.0, "fire", "burning_blade", [55, 20, 12], {"most": 1, "weak": ["frost"]}, "Do not shake his hand.", "He carried his master out of a burning castle. The fire liked him, and came along."],
-	"dread_knight": ["Dread Knight", 4, R.CAVALRY, "undead", 1.05, 1.0, "dark", "dread_charge", [60, 60, 8], {"most": 1, "weak": ["holy"]}, "The horse is dead too. It does not mind.", "Every year, on the same night, he rides the same road. Every year somebody is on it."],
-	"elder_treant": ["Elder Treant", 4, R.GUARDIAN, "woodland", 1.1, 1.0, "blunt", "old_roots", [60, 30, 10], {"move": 1.0, "most": 1, "weak": ["fire", "slash"]}, "He was a small tree when your town was a field.", "He is slow to speak and slow to anger. He has been getting angry for eighty years now."],
-	"bone_sovereign": ["Bone Sovereign", 4, R.SUMMONER, "undead", 1.05, 1.0, "dark", "wake_the_dead", [60, 50, 12], {"most": 1, "weak": ["holy"]}, "He is never alone for long.", "In life he had a hundred soldiers and paid them badly. In death he has thousands and pays them nothing."],
-	"moonfang": ["Moonfang", 4, R.MONSTER, "wildfolk", 1.0, 1.0, "slash", "moon_rage", [55, 25, 10], {"move": 2.5, "speed": 1.05, "most": 1}, "By day he is a baker. This is not the day.", "His bread is the best in the valley. Once a month the shop stays closed, and everybody knows why, and nobody says it."],
-	"royal_executioner": ["Royal Executioner", 4, R.WARRIOR, "kingdom forsaken", 1.05, 1.15, "slash", "final_blow", [55, 15, 12], {"speed": 0.75, "most": 1}, "He is very polite about it.", "He always asks for forgiveness first. Most people say yes. It is a hard time to say no."],
+	"ironclad_guardian": ["Ironclad Guardian", 4, R.GUARDIAN, "kingdom", 1.05, 1.0, "blunt", "unbreakable_fortress", [60, 45, 8], {"armor": 2.0, "most": 1}, "You go around him, or you do not go.", "It took one smith three winters to make the armor. It took three smiths to get him into it."],
+	"crownless_king": ["Crownless King", 4, R.COMMANDER, "forsaken kingdom", 1.05, 1.05, "slash", "last_command", [], {"most": 1}, "He gave away the crown and kept the sword.", "His brother has the throne, the castle and the crown. He has the people who still come when he calls."],
+	"frost_revenant": ["Frost Revenant", 4, R.CONTROLLER, "undead elemental", 1.05, 1.0, "frost", "winters_grasp", [55, 30, 12], {"most": 1, "weak": ["fire"]}, "The winter that killed him never let go.", "He was a guide in the mountains. He still shows people the way. It is always the wrong one."],
+	"ember_knight": ["Ember Knight", 4, R.WARRIOR, "elemental", 1.05, 1.0, "fire", "scorched_advance", [55, 25, 12], {"most": 1, "weak": ["frost"]}, "Do not shake his hand.", "He carried his master out of a burning castle. The fire liked him, and came along."],
+	"dread_knight": ["Dread Knight", 4, R.CAVALRY, "undead", 1.05, 1.0, "dark", "march_of_terror", [60, 60, 8], {"most": 1, "weak": ["holy"]}, "The horse is dead too. It does not mind.", "Every year, on the same night, he rides the same road. Every year somebody is on it."],
+	"elder_treant": ["Elder Treant", 4, R.GUARDIAN, "woodland", 1.1, 1.0, "blunt", "ancient_grove", [60, 30, 10], {"move": 1.0, "most": 1, "weak": ["fire", "slash"]}, "He was a small tree when your town was a field.", "He is slow to speak and slow to anger. He has been getting angry for eighty years now."],
+	"bone_sovereign": ["Bone Sovereign", 4, R.SUMMONER, "undead", 1.05, 1.0, "dark", "raise_the_fallen", [60, 50, 12], {"most": 1, "weak": ["holy"]}, "He is never alone for long.", "In life he had a hundred soldiers and paid them badly. In death he has thousands and pays them nothing."],
+	"moonfang": ["Moonfang", 4, R.MONSTER, "wildfolk", 1.0, 1.0, "slash", "moonlit_frenzy", [55, 25, 10], {"goes_for": T.WEAKEST, "move": 2.5, "speed": 1.05, "most": 1}, "By day he is a baker. This is not the day.", "His bread is the best in the valley. Once a month the shop stays closed, and everybody knows why, and nobody says it."],
+	"oathbreaker": ["Oathbreaker", 4, R.WARRIOR, "forsaken undead", 1.05, 1.1, "slash", "shattered_allegiance", [55, 25, 12], {"goes_for": T.LEADER, "most": 1, "strong": [R.COMMANDER, R.GUARDIAN]}, "He knelt before seven kings. He stood behind them, too.", "Each king gave him a ring. He wears all seven on one hand, and it is a very heavy hand."],
+	"royal_executioner": ["Royal Executioner", 4, R.WARRIOR, "kingdom forsaken", 1.05, 1.15, "slash", "final_judgment", [55, 15, 12], {"speed": 0.75, "most": 1}, "He is very polite about it.", "He always asks for forgiveness first. Most people say yes. It is a hard time to say no."],
 
-	"ancient_treant": ["Ancient Treant", 5, R.HEALER, "ancient woodland", 1.5, 1.0, "holy", "spring_rain", [50, 25, 12], {"range": 2, "move": 1.0, "most": 1, "weak": ["fire"]}, "The first tree. It remembers the last winter of the world.", "Before there was a king there was a forest, and before there was a forest there was this one tree, and it was lonely."],
-	"hollow_king": ["Hollow King", 5, R.COMMANDER, "ancient undead", 1.05, 1.0, "dark", "kneel", [60, 35, 10], {"most": 1, "weak": ["holy"]}, "There is nobody in the armor.", "He wished to rule for ever. He got the ruling. Nobody had told him to wish for the rest."],
-	"abyssal_behemoth": ["Abyssal Behemoth", 5, R.MONSTER, "ancient forsaken", 1.15, 1.05, "blunt", "swallow", [60, 20, 12], {"move": 1.4, "speed": 0.7, "most": 1}, "Something very old was very hungry.", "The fishermen lost a net, then a boat, then the island. After that they stopped fishing there."],
-	"dragon_warden": ["Dragon Warden", 5, R.SPEARMAN, "ancient elemental", 1.05, 1.0, "fire", "dragon_fire", [60, 30, 12], {"most": 1, "strong": [R.CAVALRY, R.MONSTER], "weak": ["frost"]}, "The last one who guards the last egg.", "All the dragons are dead, says the king. The thing on her shoulder yawns, and burns his curtains."],
-	"herald_of_the_darkening": ["Herald of the Darkening", 5, R.SUMMONER, "ancient forsaken", 1.05, 1.0, "dark", "the_darkening", [60, 55, 12], {"most": 1, "weak": ["holy"]}, "When he comes, light a fire.", "He walks one day ahead of the Long Dusk and rings a small bell. If you hear it, count your candles."],
+	"ancient_treant": ["Ancient Treant", 5, R.HEALER, "ancient woodland", 1.5, 1.0, "holy", "wrath_of_the_forest", [60, 25, 12], {"range": 2, "move": 1.0, "most": 1, "weak": ["fire"]}, "The first tree. It remembers the last winter of the world.", "Before there was a king there was a forest, and before there was a forest there was this one tree, and it was lonely."],
+	"hollow_king": ["Hollow King", 5, R.COMMANDER, "ancient undead", 1.05, 1.0, "dark", "kingdom_of_ash", [60, 35, 10], {"most": 1, "weak": ["holy"]}, "There is nobody in the armor.", "He wished to rule for ever. He got the ruling. Nobody had told him to wish for the rest."],
+	"abyssal_behemoth": ["Abyssal Behemoth", 5, R.MONSTER, "ancient forsaken", 1.15, 1.05, "blunt", "devouring_rupture", [60, 25, 12], {"move": 1.4, "speed": 0.7, "most": 1}, "Something very old was very hungry.", "The fishermen lost a net, then a boat, then the island. After that they stopped fishing there."],
+	"dragon_warden": ["Dragon Warden", 5, R.SPEARMAN, "ancient elemental", 1.05, 1.0, "fire", "dragonbound_guardian", [60, 30, 12], {"most": 1, "strong": [R.CAVALRY, R.MONSTER], "weak": ["frost"]}, "The last one who guards the last egg.", "All the dragons are dead, says the king. The thing on her shoulder yawns, and burns his curtains."],
+	"herald_of_the_darkening": ["Herald of the Darkening", 5, R.SUMMONER, "ancient forsaken", 1.05, 1.0, "dark", "the_endless_night", [60, 55, 12], {"most": 1, "weak": ["holy"]}, "When he comes, light a fire.", "He walks one day ahead of the Long Dusk and rings a small bell. If you hear it, count your candles."],
 
 	"called_bones": ["Woken Bones", 0, R.WARRIOR, "undead", 0.62, 0.8, "slash", "", [], {"called": true, "weak": ["holy"]}, "Somebody called. They came.", ""],
-	"called_spider": ["Small Spider", 0, R.MONSTER, "woodland", 0.45, 0.7, "pierce", "dirty_arrows", [], {"called": true, "weak": ["fire"]}, "Its name is Margaret.", ""],
+	"called_spider": ["Small Spider", 0, R.MONSTER, "woodland", 0.45, 0.7, "pierce", "", [], {"called": true, "weak": ["fire"]}, "Its name is Margaret.", ""],
+	"called_doll": ["Straw Doll", 0, R.GUARDIAN, "goblinkin", 0.35, 0.05, "blunt", "", [], {"called": true, "weak": ["fire"], "move": 0.1}, "It looks a bit like him.", ""],
 	"called_shade": ["Shade", 1, R.ASSASSIN, "ancient", 0.95, 0.85, "dark", "", [], {"called": true, "weak": ["holy"]}, "A piece of the night.", ""],
 }
-const SYNERGIES := { # name, words, kind, key, steps, bonuses, for all
-	"kingdom": ["Kingdom", "Soldiers who trained together stand better together.", 0, "kingdom", [2, 4, 6], [{"armor": 1.0}, {"armor": 1.5, "shield": 8}, {"armor": 2.0, "shield": 14, "health": 8}], false],
-	"wildfolk": ["Wildfolk", "They hunt together: more damage to an enemy a friend also fights.", 0, "wildfolk", [2, 4, 6], [{"move": 10, "focus": 8}, {"move": 15, "focus": 14, "crit": 5}, {"move": 20, "focus": 22, "crit": 8}], false],
-	"goblinkin": ["Goblinkin", "Many against one. That is how they like it.", 0, "goblinkin", [2, 4, 6], [{"speed": 10}, {"speed": 16, "move": 15}, {"speed": 20, "move": 15, "surround": 8}], false],
-	"undead": ["Undead", "Hard to kill. Some of them get up again.", 0, "undead", [2, 4, 6], [{"health": 8, "steady": 15}, {"health": 12, "steady": 25, "rise": 30}, {"health": 18, "steady": 35, "rise": 40, "regen": 0.8}], false],
-	"woodland": ["Woodland", "The forest heals its own. Its poison and roots get stronger.", 0, "woodland", [2, 4, 6], [{"regen": 0.7, "magic": 1.0}, {"regen": 0.9, "magic": 1.5, "craft": 30}, {"regen": 1.2, "magic": 2.0, "craft": 55}], false],
-	"forsaken": ["Forsaken", "They hit very hard, and they do not care what it costs.", 0, "forsaken", [2, 4, 6], [{"damage": 14, "armor": -0.5}, {"damage": 22, "armor": -0.5, "leech": 6}, {"damage": 30, "armor": -1.0, "leech": 12}], false],
-	"elemental": ["Elemental", "Fire, ice and lightning. Their abilities come sooner.", 0, "elemental", [2, 4, 6], [{"energy": 12, "craft": 12}, {"energy": 20, "craft": 25, "magic": 2.0}, {"energy": 30, "craft": 40, "magic": 3.0}], false],
-	"ancient": ["Ancient", "Old things. Very few, and very strong.", 0, "ancient", [2, 3, 4], [{"steady": 25, "health": 6}, {"steady": 40, "health": 10, "energy": 15}, {"steady": 50, "health": 14, "energy": 25}], false],
-	"guardian": ["Strong Wall", "Guardians protect the whole army a little.", 1, "guardian", [2, 4], [{"armor": 0.7}, {"armor": 1.4}], true],
-	"warrior": ["Brothers in Arms", "Different warriors, more health.", 1, "warrior", [2, 4, 6], [{"health": 6}, {"health": 11}, {"health": 17}], false],
-	"archer": ["Many Bows", "Different archers, more lucky shots.", 1, "archer", [2, 4], [{"crit": 4}, {"crit": 8}], false],
-	"assassin": ["Quiet Feet", "Knives from every side.", 1, "assassin", [2, 4], [{"crit": 8, "energy": 5}, {"crit": 15, "damage": 10}], false],
-	"cavalry": ["Thunder", "Riders together are faster and stronger.", 1, "cavalry", [2, 3], [{"health": 8, "damage": 6}, {"health": 13, "damage": 12}], false],
-	"spearman": ["Pike Block", "Long weapons together hit harder.", 1, "spearman", [2, 4], [{"damage": 9, "armor": 0.8}, {"damage": 16, "armor": 1.6}], false],
-	"healer": ["Holy Hands", "Healers together start faster.", 1, "healer", [2], [{"energy": 12, "damage": 12}], false],
-	"support": ["Good Friends", "Supports make each other faster.", 1, "support", [2], [{"energy": 12, "health": 10}], false],
-	"controller": ["Hard to Move", "What holds the enemy holds it longer.", 1, "controller", [2, 4], [{"craft": 20}, {"craft": 40, "energy": 10}], false],
-	"summoner": ["Open Graves", "Summoners together call sooner.", 1, "summoner", [2], [{"energy": 15, "health": 12}], false],
-	"commander": ["War Council", "Leaders who talk to each other.", 1, "commander", [2], [{"energy": 12, "health": 6}], false],
-	"monster": ["The Pack", "Monsters together lose their fear.", 1, "monster", [2, 4], [{"speed": 9, "health": 6}, {"speed": 16, "health": 12}], false],
-	"shield_wall": ["Shield Wall", "3 or more fighters on foot, side by side.", 2, "shield_wall", [3, 5], [{"armor": 1.0}, {"armor": 1.6}], false],
-	"bow_line": ["Bow Line", "3 or more archers, side by side.", 2, "bow_line", [3, 4], [{"damage": 4}, {"damage": 7}], false],
-	"bodyguard": ["Bodyguard", "A leader with 3 or more friends around him.", 2, "bodyguard", [4, 6], [{"health": 7}, {"health": 11, "armor": 0.7}], false],
-	"wedge": ["Wedge", "A rider with a friend behind him on each side.", 2, "wedge", [3], [{"damage": 12, "move": 12}], false],
+# name, words, kind, key, steps, powers of each step (ConquestPowers), what each step does, how such an army fights, small bonuses
+const SYNERGIES := {
+	"kingdom": ["Oath of the Realm", "They stand shoulder to shoulder.", 0, "kingdom", [2, 4, 6], [{"share": 18}, {"share": 24, "banner": 8.0}, {"share": 30, "banner": 10.0, "rally": 24}],
+		["A hit on one is shared with the Kingdom friends beside him.", "A royal banner goes up in the middle of them. Friends near it hit harder and have better armor.", "When half of the army has fallen, the others close the ranks: a new shield for each."],
+		"Put them close together. Whoever hits many at once, or throws them apart, is bad for them."],
+	"wildfolk": ["Call of the Pack", "They hunt one enemy, all together.", 0, "wildfolk", [2, 4, 6], [{"every": 6.0, "first": 1.5, "prey": 14}, {"every": 5.0, "first": 1.0, "prey": 18, "blood": 1}, {"every": 4.5, "first": 1.0, "prey": 22, "blood": 1, "rush": 1}],
+		["They choose a prey: hurt, or alone. All of them run at it.", "The prey bleeds.", "When the prey falls, the whole pack jumps at the next one."],
+		"Fast and deadly. Keep your figurines together, and protect the one they choose."],
+	"goblinkin": ["Unruly Horde", "Many against one, and then the next one.", 0, "goblinkin", [2, 4, 6], [{"gang": 13}, {"gang": 17, "frenzy": 4.0}, {"gang": 20, "frenzy": 5.0, "horde": 3}],
+		["They like to hit the same enemy. The more goblins on it, the harder they hit.", "When an enemy falls, they all go wild for a while.", "More goblins come running from behind: one for every second enemy who falls, three at most."],
+		"It gets worse with every one who falls. Stop them early, and hit many at once.", [{}, {"health": 6}, {"health": 10}]],
+	"undead": ["The Restless Dead", "They do not stay down.", 0, "undead", [2, 4, 6], [{"every": 3.0, "soul": 12}, {"every": 3.0, "soul": 14, "back": 2, "health": 27}, {"every": 3.0, "soul": 16, "back": 2, "health": 34, "mass": 3}],
+		["The soul of one who falls goes into the nearest of the others: health and energy.", "Two of the fallen get up again, weaker.", "Once, when three have fallen, they all get up together."],
+		"They win long fights. A Grave Digger or holy light is bad for them."],
+	"woodland": ["The Living Forest", "The ground fights with them.", 0, "woodland", [2, 4, 6], [{"patch": 5}, {"patch": 4, "heal": 1.8}, {"patch": 4, "heal": 2.4, "grove": 11.0}],
+		["Every few hits, roots grow under an enemy's feet and hold it.", "Where something grows, Woodland friends get health back.", "A grove grows in the middle of the enemies."],
+		"Slow, and hard to get away from. Fire is bad for them, and so is whoever shoots from afar."],
+	"forsaken": ["Blood Oath", "The worse it gets, the harder they hit.", 0, "forsaken", [2, 4, 6], [{"oath": 28, "price": 2}, {"oath": 36, "price": 2, "surge": 3.5}, {"oath": 42, "price": 2, "surge": 4.0, "stand": 2}],
+		["When they are hurt, they pay with their blood: every hit is much harder, and costs them a little health.", "When one of them falls, the others run and hit faster.", "The first two who should fall fight on for three seconds, twice as wild."],
+		"Dangerous when they are nearly dead. Finish one before you start with the next."],
+	"elemental": ["Primal Forces", "Fire, ice and lightning, one after the other.", 0, "elemental", [2, 4, 6], [{"react": 75}, {"react": 110}, {"react": 130, "surge": 9.0}],
+		["Their hits burn or chill. Fire on a cold enemy makes hot steam. Lightning on a cold enemy jumps on. Steel on a cold enemy breaks it.", "All of that is much stronger.", "Ice and fire fall by turns where most enemies stand."],
+		"Mix fire and ice. Stand far apart against them."],
+	"ancient": ["Echoes of the Old World", "They fill an old relic with their power.", 0, "ancient", [2, 3, 4], [{"relic": 2, "more": 50}, {"relic": 2, "more": 80}, {"relic": 2, "more": 100, "stones": 8.0}],
+		["The relic fills while they live. When it is full, the next ability of theirs is much stronger and wider.", "It is stronger still.", "Old stones wake under the enemies: slow, and no abilities."],
+		"Few and dear. Be quick, before the relic is full.", [{"health": 6}, {"health": 12}, {"health": 16}]],
+	"warrior": ["Relentless Offense", "Hit after hit, till the great one.", 1, "warrior", [2, 4, 6], [{"blows": 6, "great": 70}, {"blows": 5, "great": 90, "wide": 50}, {"blows": 4, "great": 110, "wide": 70}],
+		["Every sixth hit is a great one: much harder, and it pushes the enemy back.", "Every fifth, and it hits those beside too.", "Every fourth."], "They need time beside an enemy. Hold them, slow them, or stay away."],
+	"guardian": ["Formation of Steel", "Nobody gets past them.", 1, "guardian", [2, 4], [{"every": 9.0, "first": 3.0, "shield": 7, "stands_in": 5.0}, {"every": 7.0, "first": 2.5, "shield": 11, "stands_in": 3.0}],
+		["A guardian takes hits that were meant for weak friends near him. Now and then they lock shields: a small shield for all beside them.", "Much more often."], "Pushing them away or breaking their shields opens the way."],
+	"archer": ["Coordinated Volley", "All bows, one enemy.", 1, "archer", [2, 4], [{"every": 6.5, "first": 3.0, "share": 65}, {"every": 5.0, "first": 2.5, "share": 90}],
+		["Every few seconds all archers shoot together at one enemy: who is marked, held or hurt.", "More often, and harder."], "Get to them. An archer with somebody beside him is lost."],
+	"assassin": ["Shadow Hunt", "One is not enough.", 1, "assassin", [2, 4], [{"leaps": 1}, {"leaps": 2}],
+		["After a kill an assassin is gone, and stands beside the next weak enemy. Once.", "Twice."], "A Watchman, an Iron Hound and guardians near your archers stop them."],
+	"cavalry": ["Breakthrough", "They ride together.", 1, "cavalry", [2, 3], [{"might": 20}, {"might": 30, "trample": 60}],
+		["All riders start at once. Whoever stands beside the hit flies aside.", "And is trampled."], "Spears. Many spears."],
+	"spearman": ["Braced Formation", "This ground is theirs.", 1, "spearman", [2, 4], [{"every": 5.0, "stab": 60}, {"every": 3.0, "stab": 80}],
+		["Whoever comes near a spear is stopped and stabbed, also riders.", "Much more often."], "Archers do not have to come near."],
+	"healer": ["Mercy's Blessing", "Nobody dies today.", 1, "healer", [2, 3], [{"every": 7.0, "first": 2.0, "heal": 20}, {"every": 5.0, "first": 2.0, "heal": 26}],
+		["A friend who is nearly dead is healed at once, and all bad things leave him.", "More often, and more."], "Poison and sickness make healing weak. So does killing with one hit."],
+	"support": ["Battlefield Inspiration", "Small flags, big hearts.", 1, "support", [2, 3], [{"every": 8.0, "first": 3.0, "wide": 1, "lasts": 4.0}, {"every": 6.0, "first": 2.0, "wide": 1, "lasts": 5.0}],
+		["A flag goes up where most friends stand. They hit faster near it.", "Nearly all the time."], "It holds them in one place. Hit that place."],
+	"controller": ["Field Dominance", "Where they look, the ground is bad.", 1, "controller", [2, 4], [{"mire": 2.5, "wide": 0}, {"mire": 3.5, "wide": 1}],
+		["Each ability of theirs leaves mud under the enemy. Whoever is in it walks slowly.", "A lot of mud."], "Riders and jumpers get out of it, and to them."],
+	"summoner": ["Ritual of Calling", "Who is called comes stronger.", 1, "summoner", [2, 3], [{"more": 25, "back": 10}, {"more": 40, "back": 20}],
+		["Those who are called are stronger. When one falls, his summoner gets energy back.", "Much stronger."], "Hit many at once, or go for the summoner."],
+	"commander": ["War Council", "That one! Now!", 1, "commander", [2, 3], [{"every": 6.5, "first": 3.0, "mark": 12, "might": 16}, {"every": 5.0, "first": 2.0, "mark": 16, "might": 22}],
+		["A leader points at an enemy. Friends near him hit harder and all go for it.", "More often."], "Go for the leaders. An Oathbreaker makes nobody listen to them."],
+	"monster": ["Primal Ferocity", "Do not make them angry.", 1, "monster", [2, 4], [{"below": 50, "wild": 40}, {"below": 60, "wild": 55, "eats": 14}],
+		["Once, when a monster is badly hurt, it throws everybody off and goes wild. Each hit heals it then.", "Sooner and wilder, and it eats whom it kills."], "Kill them quickly, or hold them while they are wild."],
+	"shield_wall": ["Shield Wall", "3 or more fighters on foot, side by side.", 2, "shield_wall", [3, 5], [], [], "", [{"armor": 1.0}, {"armor": 1.6}]],
+	"bow_line": ["Bow Line", "3 or more archers, side by side.", 2, "bow_line", [3, 4], [], [], "", [{"damage": 4}, {"damage": 7}]],
+	"bodyguard": ["Bodyguard", "A leader with 3 or more friends around him.", 2, "bodyguard", [4, 6], [], [], "", [{"health": 7}, {"health": 11, "armor": 0.7}]],
+	"wedge": ["Wedge", "A rider with a friend behind him on each side.", 2, "wedge", [3], [], [], "", [{"damage": 12, "move": 12}]],
 }
 
 const P := ConquestProfile.Temper
@@ -230,11 +321,22 @@ var _force := false
 
 func _initialize() -> void:
 	_force = "force" in OS.get_cmdline_user_args()
-	for folder: String in ["abilities", "units", "synergies", "folk"]:
+	for folder: String in ["zones", "abilities", "units", "synergies", "folk"]:
 		DirAccess.make_dir_recursive_absolute(OUT + folder)
 	_save(ConquestRules.new(), "rules")
 	var tuned: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TUNING)) if FileAccess.file_exists(TUNING) else {}
 	var made := {}
+	for id: String in ZONES:
+		var v: Array = ZONES[id]
+		var z := FigurineZone.new()
+		z.id = StringName(id)
+		z.display_name = v[0]
+		z.words = v[1]
+		z.foes = _effects(v[2])
+		z.friends = _effects(v[3])
+		for k: String in v[4]:
+			z.set(k, StringName(v[4][k]) if v[4][k] is String else v[4][k])
+		_save(z, "zones/" + id)
 	for id: String in ABILITIES:
 		var v: Array = ABILITIES[id]
 		var a := FigurineAbility.new()
@@ -245,7 +347,15 @@ func _initialize() -> void:
 		a.aim = v[2]
 		a.effects = _effects(v[3])
 		a.self_effects = _effects(more.get("self", []))
-		for k: String in ["radius", "reach", "power", "cooldown", "count"]:
+		a.friend_effects = _effects(more.get("friends_get", []))
+		a.foe_effects = _effects(more.get("foes", []))
+		a.friend_radius = more.get("near", 2)
+		a.friends_are = StringName(more.get("friends_are", ""))
+		a.needs = StringName(more.get("needs", ""))
+		a.most_uses = 1 if a.aim in FigurineAbility.ONCE else 0
+		a.look = StringName(v[5])
+		a.tags.assign(Array(String(v[6]).split(" ")).map(func(t: String) -> StringName: return StringName(t)))
+		for k: String in ["radius", "reach", "power", "cooldown", "count", "splash", "cast", "calls"]:
 			if more.has(k):
 				a.set(k, more[k])
 		a.summons = StringName(more.get("summons", ""))
@@ -282,6 +392,7 @@ func _initialize() -> void:
 			d.energy_per_attack = v[8][2]
 		d.strong_against.assign(more.get("strong", [R.ARCHER] if d.role in [R.ASSASSIN, R.CAVALRY] else []))
 		d.weak_to.assign((more.get("weak", []) as Array).map(func(k: String) -> StringName: return StringName(k)))
+		d.targeting = more.get("goes_for", T.BY_ROLE)
 		d.most_in_army = more.get("most", 0)
 		d.called_only = more.get("called", false)
 		d.words = v[10]
@@ -309,8 +420,10 @@ func _initialize() -> void:
 		s.kind = v[2]
 		s.key = StringName(v[3])
 		s.steps = PackedInt32Array(v[4])
-		s.bonuses.assign(v[5])
-		s.for_all = v[6]
+		s.powers.assign(v[5])
+		s.step_words.assign(v[6])
+		s.plan = v[7]
+		s.bonuses.assign(v[8] if v.size() > 8 else [])
 		_save(s, "synergies/" + id)
 	quit()
 
@@ -324,6 +437,8 @@ func _effects(list: Array) -> Array[FigurineEffect]:
 		if v.size() > 2:
 			x.status = StringName(v[2])
 			x.seconds = v[3]
+		if v.size() > 4:
+			x.only = StringName(v[4])
 		out.append(x)
 	return out
 

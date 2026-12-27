@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_e46g4"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_emql0"]
+
+[sub_resource type="Resource" id="Resource_ikkch"]
+script = ExtResource("1_e46g4")
+kind = 3
+power = 0.35
+status = &"might"
+seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_qenhl"]
+script = ExtResource("1_e46g4")
+kind = 3
+power = 0.25
+status = &"haste"
+seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_dpl0s"]
+script = ExtResource("1_e46g4")
+kind = 1
+power = 2.0
+
+[resource]
+script = ExtResource("2_emql0")
+id = &"relentless_contract"
+display_name = "Relentless Contract"
+words = "Each enemy he kills makes him stronger for a while."
+aim = 23
+self_effects = Array[ExtResource("1_e46g4")]([SubResource("Resource_ikkch"), SubResource("Resource_qenhl"), SubResource("Resource_dpl0s")])
+cooldown = 1.0
+look = &"cry"
+tags = Array[StringName]([&"duel"])

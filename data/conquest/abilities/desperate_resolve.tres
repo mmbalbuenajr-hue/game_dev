@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_25lla"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_4ejoo"]
+
+[sub_resource type="Resource" id="Resource_b0isa"]
+script = ExtResource("1_25lla")
+kind = 3
+power = 0.9
+status = &"haste"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_ni876"]
+script = ExtResource("1_25lla")
+kind = 2
+power = 0.15
+
+[resource]
+script = ExtResource("2_4ejoo")
+id = &"desperate_resolve"
+display_name = "Desperate Resolve"
+words = "When he is almost dead, he fights like a madman for a while."
+aim = 22
+self_effects = Array[ExtResource("1_25lla")]([SubResource("Resource_b0isa"), SubResource("Resource_ni876")])
+power = 0.45
+most_uses = 1
+look = &"cry"
+tags = Array[StringName]([&"last"])

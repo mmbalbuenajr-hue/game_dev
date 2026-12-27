@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/bite.tres" id="1_u0mo3"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/pack_pursuit.tres" id="1_u0mo3"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_27au4"]
 
 [resource]
@@ -12,10 +12,10 @@ role = 11
 faction = &"wildfolk"
 rarity = 1
 lore = "It followed the army for a month. One day somebody gave it a bone, and now it is in the army."
-damage = 14.3
+damage = 13.700000000000001
 attack_speed = 1.1
 crit_chance = 0.08
-health = 129.0
+health = 130.0
 armor = 0.8
 magic_resist = 0.4
 move_speed = 2.5

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_vocbu"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_x3tgc"]
+
+[sub_resource type="Resource" id="Resource_ngbm4"]
+script = ExtResource("1_vocbu")
+kind = 3
+power = 0.35
+status = &"blind"
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_8icx7"]
+script = ExtResource("1_vocbu")
+kind = 3
+power = 0.25
+status = &"might"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_opkdw"]
+script = ExtResource("1_vocbu")
+kind = 3
+power = 0.15
+status = &"thirst"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_x3tgc")
+id = &"the_endless_night"
+display_name = "The Endless Night"
+words = "Night falls on the board. Undead, Forsaken and Ancient friends hit harder. Many hits of the enemies miss. A Shade comes."
+aim = 9
+friend_effects = Array[ExtResource("1_vocbu")]([SubResource("Resource_8icx7"), SubResource("Resource_opkdw")])
+foe_effects = Array[ExtResource("1_vocbu")]([SubResource("Resource_ngbm4")])
+friend_radius = 9
+friends_are = &"dark"
+cooldown = 8.0
+cast = 0.5
+summons = &"called_shade"
+calls = 3
+look = &"night"
+tags = Array[StringName]([&"cheer", &"weaken", &"call"])

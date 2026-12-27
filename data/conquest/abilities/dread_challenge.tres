@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_7yucj"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_x6wrb"]
+
+[sub_resource type="Resource" id="Resource_nubni"]
+script = ExtResource("1_7yucj")
+power = 0.9
+
+[sub_resource type="Resource" id="Resource_onako"]
+script = ExtResource("1_7yucj")
+kind = 3
+power = 0.35
+status = &"weak"
+seconds = 4.5
+
+[sub_resource type="Resource" id="Resource_f7pwo"]
+script = ExtResource("1_7yucj")
+kind = 3
+power = 0.0
+status = &"taunt"
+
+[sub_resource type="Resource" id="Resource_yvo5j"]
+script = ExtResource("1_7yucj")
+kind = 2
+power = 0.18
+
+[resource]
+script = ExtResource("2_x6wrb")
+id = &"dread_challenge"
+display_name = "Dread Challenge"
+words = "Enemies near him are afraid. Their hits are weaker, and they must fight him."
+aim = 2
+effects = Array[ExtResource("1_7yucj")]([SubResource("Resource_nubni"), SubResource("Resource_onako"), SubResource("Resource_f7pwo")])
+self_effects = Array[ExtResource("1_7yucj")]([SubResource("Resource_yvo5j")])
+look = &"skull"
+tags = Array[StringName]([&"weaken", &"taunt"])

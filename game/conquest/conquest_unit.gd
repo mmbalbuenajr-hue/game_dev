@@ -27,7 +27,6 @@ var surround: int = 0 ## percent more for each friend beside the enemy he strike
 var focus: int = 0 ## percent more if a friend goes for the same enemy
 var craft: int = 0 ## percent: his bad states are stronger, and longer by half of it
 var leech: int = 0 ## percent of his damage that heals him
-var rise: int = 0 ## percent of health with which a bonus lets him get up again
 var energy: int = 0
 var energy_max: int = 0 ## 0: his ability needs none
 
@@ -44,12 +43,21 @@ var charging: bool = false
 var run: int = 0 ## tiles since he began to charge
 var risen: bool = false
 var slain_by: int = -1
+var raised: int = 0 ## fallen friends he has made stand up
+var boost: int = 100 ## percent: how strong his ability is this time (ConquestPowers.used)
+var bonds: Dictionary = {} ## bonus id -> its powers (FigurineSynergy.powers): those he belongs to
+var mind: Dictionary = {} ## what the bonuses remember about him (ConquestPowers)
 var states: Dictionary = {} ## see ConquestStatus
 
 # for the result
 var dealt: int = 0
 var healed: int = 0
 var kills: int = 0
+var uses: int = 0 ## of his ability
+var taken: int = 0
+var saved: int = 0 ## damage he kept off others
+var held: int = 0 ## ticks he could do nothing
+var fell_at: int = -1 ## tick
 
 
 func has(state: StringName) -> bool:
@@ -73,9 +81,14 @@ func stands_back() -> bool:
 
 
 func charge_up(points: int) -> void:
-	if energy_max > 0:
+	if energy_max > 0 and not states.has(&"silence"):
 		energy = mini(energy + points, energy_max)
 
 
 func is_ready() -> bool:
-	return energy_max > 0 and energy >= energy_max and ability_left <= 0
+	return energy_max > 0 and energy >= energy_max and ability_left <= 0 and not states.has(&"silence")
+
+
+## Percent: how much slower everything goes.
+func drag() -> int:
+	return mini(strength_of(&"slow") + strength_of(&"chill"), 70)

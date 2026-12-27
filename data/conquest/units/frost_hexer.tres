@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/brittle_curse.tres" id="1_ekc7l"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_x4ooy"]
+
+[resource]
+script = ExtResource("2_x4ooy")
+id = &"frost_hexer"
+display_name = "Frost Hexer"
+words = "Cold steel breaks. So do you."
+role = 8
+faction = &"elemental"
+rarity = 2
+lore = "She can freeze a pond in July. The fish are not her friends."
+damage = 10.600000000000001
+damage_kind = &"frost"
+attack_speed = 0.7
+attack_range = 4
+health = 76.0
+armor = 0.6
+magic_resist = 2.8
+weak_to = Array[StringName]([&"fire"])
+status_resist = 0.05
+move_speed = 1.4
+ability = ExtResource("1_ekc7l")
+energy_max = 50.0
+energy_start = 25.0
+energy_per_attack = 12.0

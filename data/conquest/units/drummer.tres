@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/marching_rhythm.tres" id="1_r0nc5"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_k6bbd"]
+
+[resource]
+script = ExtResource("2_k6bbd")
+id = &"drummer"
+display_name = "Drummer"
+words = "Boom. Boom. Boom."
+role = 6
+faction = &"goblinkin"
+lore = "He was the worst fighter of his clan, so they gave him a drum. Now the whole clan walks where he wants."
+damage = 10.3
+damage_kind = &"blunt"
+attack_speed = 0.8
+health = 121.0
+armor = 1.0
+magic_resist = 1.0
+move_speed = 1.5
+ability = ExtResource("1_r0nc5")
+energy_max = 50.0
+energy_start = 35.0

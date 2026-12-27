@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_n4hau"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_yb7ci"]
+
+[sub_resource type="Resource" id="Resource_p4u1c"]
+script = ExtResource("1_n4hau")
+kind = 10
+
+[sub_resource type="Resource" id="Resource_6offs"]
+script = ExtResource("1_n4hau")
+kind = 1
+power = 5.0
+
+[resource]
+script = ExtResource("2_yb7ci")
+id = &"restorative_draught"
+display_name = "Restorative Draught"
+words = "Heals a friend and takes away poison, fire, roots and all that is bad."
+aim = 3
+effects = Array[ExtResource("1_n4hau")]([SubResource("Resource_p4u1c"), SubResource("Resource_6offs")])
+reach = 4
+cooldown = 2.5
+look = &"heal"
+tags = Array[StringName]([&"heal", &"clean"])

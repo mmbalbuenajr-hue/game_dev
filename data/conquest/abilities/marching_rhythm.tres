@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_byte3"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_rhe4x"]
+
+[sub_resource type="Resource" id="Resource_6y4w1"]
+script = ExtResource("1_byte3")
+kind = 3
+power = 0.16
+status = &"haste"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_7mk7l"]
+script = ExtResource("1_byte3")
+kind = 3
+power = 0.35
+status = &"swift"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_rhe4x")
+id = &"marching_rhythm"
+display_name = "Marching Rhythm"
+words = "He beats the drum. Friends near walk and hit faster."
+aim = 4
+effects = Array[ExtResource("1_byte3")]([SubResource("Resource_6y4w1"), SubResource("Resource_7mk7l")])
+radius = 2
+look = &"drum"
+tags = Array[StringName]([&"cheer"])

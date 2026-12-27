@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_lbd2d"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_2i2iw"]
+
+[resource]
+script = ExtResource("2_2i2iw")
+id = &"raise_the_fallen"
+display_name = "Raise the Fallen"
+words = "Two of your fallen get up again. They are weaker than before."
+aim = 18
+power = 0.45
+cooldown = 7.0
+count = 2
+look = &"soul"
+tags = Array[StringName]([&"raise"])

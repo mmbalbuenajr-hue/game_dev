@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/battle_fury.tres" id="1_64ma2"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/brutal_momentum.tres" id="1_64ma2"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_6v28j"]
 
 [resource]
@@ -11,13 +11,10 @@ words = "Big, angry, and not good at waiting."
 faction = &"goblinkin"
 rarity = 2
 lore = "He counts his scars before he sleeps. He has never got to the end."
-damage = 15.700000000000001
+damage = 15.9
 crit_chance = 0.07
-health = 158.0
+health = 160.0
 armor = 2.1
 magic_resist = 0.8
 status_resist = 0.05
 ability = ExtResource("1_64ma2")
-energy_max = 55.0
-energy_start = 15.0
-energy_per_attack = 12.0

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/two_arrows.tres" id="1_3yfgf"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/quick_volley.tres" id="1_3yfgf"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_j3jh7"]
 
 [resource]
@@ -10,7 +10,7 @@ display_name = "Foot Archer"
 words = "A plain bow and a good eye."
 role = 2
 lore = "He learned to shoot by stealing apples. The farmer still does not know."
-damage = 7.300000000000001
+damage = 7.2
 damage_kind = &"pierce"
 attack_speed = 0.8
 attack_range = 4

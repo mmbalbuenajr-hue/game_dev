@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_h3lvc"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_fwdct"]
+
+[sub_resource type="Resource" id="Resource_s26c3"]
+script = ExtResource("1_h3lvc")
+power = 1.8
+
+[sub_resource type="Resource" id="Resource_qpgmv"]
+script = ExtResource("1_h3lvc")
+kind = 3
+power = 0.0
+status = &"taunt"
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_kdvdp"]
+script = ExtResource("1_h3lvc")
+kind = 3
+power = 4.0
+status = &"guard"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_fwdct")
+id = &"challenge"
+display_name = "Challenge"
+words = "One on one! The enemy must fight her and nobody else. She has better armor meanwhile."
+effects = Array[ExtResource("1_h3lvc")]([SubResource("Resource_s26c3"), SubResource("Resource_qpgmv")])
+self_effects = Array[ExtResource("1_h3lvc")]([SubResource("Resource_kdvdp")])
+look = &"slash"
+tags = Array[StringName]([&"duel", &"taunt"])

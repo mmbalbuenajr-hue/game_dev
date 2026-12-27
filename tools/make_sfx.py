@@ -7,6 +7,7 @@ Every sound is built from shaped noise, so it is deterministic (fixed seeds) and
   twig_snap_N      brittle crack + small cracks + dry twig crackle (twig shrubs, dead bushes, brambles)
   tree_bump_N      dull trunk thud + leaves shaking overhead (bumping a tree)
   trunk_knock_N    hollow knock of a dead, leafless trunk
+  spell_*_N        Crown & Conquest's abilities: fire, frost, dark, holy, thunder, drum, horn, roots
   shield_slam_N    the Shield Slam: shield into the ground (thud, clang, earth crack, rumble, debris)
 Harvesting (game/world/harvestable.gd):
   axe_chop_N       axe biting into wood: a sharp knock with a woody ring and a splinter crack
@@ -566,6 +567,101 @@ def reel_click(seed: int) -> np.ndarray:
     return finish(x, 0.3)
 
 
+def spell_fire(seed: int) -> np.ndarray:
+    """Crown & Conquest: a patch of ground goes up in flames: a breath of air, then crackle."""
+    rng = np.random.default_rng(seed)
+    dur = 0.9
+    t = t_axis(dur)
+    breath = band(rng.normal(0, 1, t.size), 140, 900) * np.minimum(1.0, t / 0.08) * np.exp(-t / 0.28)
+    low = lowpass(rng.normal(0, 1, t.size), 160) * np.exp(-t / 0.35)
+    crackle = highpass(grains(rng, dur, 40, (0.001, 0.004), lambda r: r.uniform(0.1, 0.7), (0.08, 0.8)), 1500)
+    crackle = np.pad(crackle, (0, max(t.size - crackle.size, 0)))[:t.size]
+    return finish(breath * 0.8 + low * 1.4 + crackle * 0.6, 0.4)
+
+
+def spell_frost(seed: int) -> np.ndarray:
+    """Ice grows over the ground: small glassy cracks that climb."""
+    rng = np.random.default_rng(seed)
+    dur = 0.8
+    t = t_axis(dur)
+    out = np.zeros(t.size)
+    for i in range(9):
+        a = int((0.03 + i * 0.055 + rng.uniform(0, 0.02)) * RATE)
+        f = rng.uniform(1500, 2100) * (1.0 + i * 0.09)
+        n = t.size - a
+        out[a:] += np.sin(2 * np.pi * f * t[:n]) * np.exp(-t[:n] / 0.05) * rng.uniform(0.3, 0.8)
+    crunch = band(rng.normal(0, 1, t.size), 900, 4200) * np.exp(-t / 0.12) * 0.5
+    return finish(out * 0.6 + crunch, 0.34)
+
+
+def spell_dark(seed: int) -> np.ndarray:
+    """A curse, a fear: a low moan that sinks."""
+    rng = np.random.default_rng(seed)
+    dur = 1.1
+    t = t_axis(dur)
+    f = rng.uniform(150, 175) * (1 - 0.35 * t / dur) * (1 + 0.015 * np.sin(2 * np.pi * 5.5 * t))
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    moan = np.sin(ph) + 0.5 * np.sin(ph * 1.5) + 0.3 * np.sin(ph * 2.01)
+    air = band(rng.normal(0, 1, t.size), 250, 1100) * 0.35
+    env = np.minimum(1.0, t / 0.18) * np.minimum(1.0, (dur - t) / 0.45)
+    return finish((moan * 0.5 + air) * env, 0.36)
+
+
+def spell_holy(seed: int) -> np.ndarray:
+    """A small church bell and its glow."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(1.2)
+    f = rng.choice([587.0, 659.0])
+    bell = sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / d) for m, a, d in ((1, 0.7, 0.5), (2.0, 0.4, 0.32), (2.76, 0.3, 0.2), (5.4, 0.12, 0.08), (0.5, 0.35, 0.6)))
+    return finish(bell * np.minimum(1.0, t / 0.004), 0.3)
+
+
+def spell_thunder(seed: int) -> np.ndarray:
+    """Lightning strikes near: a sharp tear and a short roll."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.9)
+    tear = highpass(rng.normal(0, 1, t.size), 1200) * np.exp(-t / 0.05) * (rng.random(t.size) > 0.35)
+    roll = lowpass(rng.normal(0, 1, t.size), 220) * np.exp(-t / 0.3) * (1 - np.exp(-t / 0.02))
+    return finish(tear * 0.8 + roll * 2.4, 0.42)
+
+
+def spell_drum(seed: int) -> np.ndarray:
+    """Two beats on a war drum."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.75)
+    out = np.zeros(t.size)
+    for at, a in ((0.0, 1.0), (0.24, 0.8)):
+        k = int(at * RATE)
+        n = t.size - k
+        f = rng.uniform(82, 92) * (1 + 0.7 * np.exp(-t[:n] / 0.025))
+        out[k:] += a * (np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t[:n] / 0.14) + band(rng.normal(0, 1, n), 200, 1200) * np.exp(-t[:n] / 0.02) * 0.5)
+    return finish(out, 0.42)
+
+
+def spell_horn(seed: int) -> np.ndarray:
+    """A short call on a war horn."""
+    rng = np.random.default_rng(seed)
+    dur = 0.9
+    t = t_axis(dur)
+    f = 233.0 * (1 + 0.5 * (t > 0.22)) * (1 + 0.006 * np.sin(2 * np.pi * 5 * t)) * rng.uniform(0.99, 1.01)
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    tone = sum(np.sin(ph * m) / m ** 1.15 for m in range(1, 8))
+    env = np.minimum(1.0, t / 0.05) * np.minimum(1.0, (dur - t) / 0.3)
+    return finish(lowpass(tone, 1500) * env, 0.3)
+
+
+def spell_roots(seed: int) -> np.ndarray:
+    """Roots break out of the ground: earth tears, wood creaks."""
+    rng = np.random.default_rng(seed)
+    dur = 0.8
+    t = t_axis(dur)
+    earth = band(rng.normal(0, 1, t.size), 90, 600) * np.exp(-((t - 0.12) / 0.14) ** 2)
+    creak = band(rng.normal(0, 1, t.size) * (np.sin(2 * np.pi * (18 + 14 * t) * t) > 0.5), 260, 1300) * np.exp(-((t - 0.32) / 0.2) ** 2)
+    bits = grains(rng, dur, 18, (0.002, 0.007), lambda r: r.uniform(0.1, 0.4), (0.2, 0.7))
+    bits = np.pad(bits, (0, max(t.size - bits.size, 0)))[:t.size]
+    return finish(earth * 1.3 + creak + band(bits, 500, 3000) * 0.7, 0.4)
+
+
 def line_strain(seed: int) -> np.ndarray:
     """The line under load and the rod creaking: a thin, wavering whine with a woody creak."""
     rng = np.random.default_rng(seed)
@@ -909,6 +1005,14 @@ SETS = {
     "goat_bleat": (goat_bleat, 3),
     "pig_grunt": (pig_grunt, 3),
     "ice_skid": (ice_skid, 3),
+    "spell_fire": (spell_fire, 3),
+    "spell_frost": (spell_frost, 3),
+    "spell_dark": (spell_dark, 2),
+    "spell_holy": (spell_holy, 2),
+    "spell_thunder": (spell_thunder, 3),
+    "spell_drum": (spell_drum, 2),
+    "spell_horn": (spell_horn, 2),
+    "spell_roots": (spell_roots, 3),
 }
 
 

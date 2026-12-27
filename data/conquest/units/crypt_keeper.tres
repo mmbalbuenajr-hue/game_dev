@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/gravebound_sentinels.tres" id="1_vm2dt"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_qpa6v"]
+
+[resource]
+script = ExtResource("2_qpa6v")
+id = &"crypt_keeper"
+display_name = "Crypt Keeper"
+words = "He has the keys, and they have the time."
+role = 9
+faction = &"undead"
+rarity = 3
+lore = "He sweeps the crypt every morning and says good day to each stone. Every morning they answer."
+damage = 10.5
+damage_kind = &"dark"
+attack_speed = 0.7
+attack_range = 3
+health = 98.0
+armor = 0.8999999999999999
+magic_resist = 3.2
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_vm2dt")
+energy_max = 55.0
+energy_start = 35.0
+energy_per_attack = 12.0

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/deep_frost.tres" id="1_5bgey"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/winters_grasp.tres" id="1_5bgey"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_mep7r"]
 
 [resource]
@@ -14,11 +14,11 @@ second_faction = &"elemental"
 rarity = 4
 most_in_army = 1
 lore = "He was a guide in the mountains. He still shows people the way. It is always the wrong one."
-damage = 11.600000000000001
+damage = 8.9
 damage_kind = &"frost"
 attack_speed = 0.7
 attack_range = 4
-health = 87.0
+health = 67.0
 armor = 1.2
 magic_resist = 3.6
 weak_to = Array[StringName]([&"fire"])

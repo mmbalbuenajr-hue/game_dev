@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_jqwk8"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_61s48"]
+
+[sub_resource type="Resource" id="Resource_d811q"]
+script = ExtResource("1_jqwk8")
+power = 1.7
+
+[sub_resource type="Resource" id="Resource_k6i1q"]
+script = ExtResource("1_jqwk8")
+kind = 8
+
+[sub_resource type="Resource" id="Resource_64488"]
+script = ExtResource("1_jqwk8")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.5
+
+[resource]
+script = ExtResource("2_61s48")
+id = &"headlong_rush"
+display_name = "Headlong Rush"
+words = "Runs into an enemy and throws it aside."
+aim = 5
+effects = Array[ExtResource("1_jqwk8")]([SubResource("Resource_d811q"), SubResource("Resource_k6i1q"), SubResource("Resource_64488")])
+reach = 9
+cooldown = 6.0
+look = &"dust"
+tags = Array[StringName]([&"charge", &"push"])

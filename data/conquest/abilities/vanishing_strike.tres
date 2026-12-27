@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_je8o1"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_cptrj"]
+
+[sub_resource type="Resource" id="Resource_2g1r2"]
+script = ExtResource("1_je8o1")
+power = 2.3
+
+[sub_resource type="Resource" id="Resource_v3a4r"]
+script = ExtResource("1_je8o1")
+power = 0.8
+seconds = 0.0
+only = &"alone"
+
+[sub_resource type="Resource" id="Resource_0ggn3"]
+script = ExtResource("1_je8o1")
+kind = 3
+power = 0.0
+status = &"hidden"
+seconds = 1.0
+
+[resource]
+script = ExtResource("2_cptrj")
+id = &"vanishing_strike"
+display_name = "Vanishing Strike"
+words = "She is gone, and then she is behind a weak enemy at the back."
+aim = 6
+effects = Array[ExtResource("1_je8o1")]([SubResource("Resource_2g1r2"), SubResource("Resource_v3a4r")])
+self_effects = Array[ExtResource("1_je8o1")]([SubResource("Resource_0ggn3")])
+reach = 9
+cooldown = 5.0
+look = &"shadow"
+tags = Array[StringName]([&"leap", &"blow"])

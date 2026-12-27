@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_54t6k"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_780kr"]
+
+[sub_resource type="Resource" id="Resource_jbv4p"]
+script = ExtResource("1_54t6k")
+power = 2.4
+
+[sub_resource type="Resource" id="Resource_n50i0"]
+script = ExtResource("1_54t6k")
+kind = 7
+power = 0.7
+
+[resource]
+script = ExtResource("2_780kr")
+id = &"piercing_bolt"
+display_name = "Piercing Bolt"
+words = "A slow, heavy bolt. Armor does not help much against it."
+effects = Array[ExtResource("1_54t6k")]([SubResource("Resource_jbv4p"), SubResource("Resource_n50i0")])
+reach = 5
+cast = 0.6
+look = &"bolt_shot"
+tags = Array[StringName]([&"armor", &"shots"])

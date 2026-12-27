@@ -43,3 +43,31 @@ static func round_(c: Vector2i) -> Array[Vector2i]:
 ## mirrored: either way every tile has its twin and neighbours stay neighbours.
 static func opposite(c: Vector2i, board: Vector2i) -> Vector2i:
 	return Vector2i(board.x - 1 - c.x if board.y % 2 == 0 else c.x, board.y - 1 - c.y)
+
+
+## The tiles from `a` toward `b` and on, `long` steps (0: just to `b`); `a` itself is the first of them. On the board or not.
+static func line(a: Vector2i, b: Vector2i, long: int = 0) -> Array[Vector2i]:
+	var n := gap(a, b)
+	if n == 0:
+		return [a]
+	var from := to_axial(a)
+	var by := to_axial(b) - from
+	var out: Array[Vector2i] = [a]
+	for i in range(1, maxi(long, n) + 1 if long == 0 else long + 1):
+		# cube coordinates x 2n, rounded in whole numbers
+		var q := _round(from.x * n + by.x * i, n)
+		var r := _round(from.y * n + by.y * i, n)
+		var s := _round((-from.x - from.y) * n + (-by.x - by.y) * i, n)
+		var dq := absi(q * n - (from.x * n + by.x * i))
+		var dr := absi(r * n - (from.y * n + by.y * i))
+		var ds := absi(s * n - ((-from.x - from.y) * n + (-by.x - by.y) * i))
+		if dq > dr and dq > ds:
+			q = -r - s
+		elif dr > ds:
+			r = -q - s
+		out.append(to_tile(Vector2i(q, r)))
+	return out
+
+
+static func _round(x: int, n: int) -> int:
+	return (2 * x + n) / (2 * n) if 2 * x + n >= 0 else -((-2 * x - n + 2 * n - 1) / (2 * n))

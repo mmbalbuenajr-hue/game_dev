@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_f7quk"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ajf7x"]
+
+[sub_resource type="Resource" id="Resource_cnkmu"]
+script = ExtResource("1_f7quk")
+power = 1.7
+
+[resource]
+script = ExtResource("2_ajf7x")
+id = &"cleaving_blow"
+display_name = "Cleaving Blow"
+words = "A big swing. It also hits the enemies beside the first one."
+effects = Array[ExtResource("1_f7quk")]([SubResource("Resource_cnkmu")])
+splash = 0.6
+look = &"heavy"
+tags = Array[StringName]([&"crowd", &"blow"])

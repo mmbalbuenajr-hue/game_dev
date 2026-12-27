@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/fire_pot.tres" id="1_ixewi"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/burning_sigil.tres" id="1_ixewi"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_jo7nx"]
 
 [resource]
@@ -12,11 +12,11 @@ role = 8
 faction = &"elemental"
 rarity = 2
 lore = "The monks asked him to light the candles. It was the last thing they asked him."
-damage = 8.1
+damage = 10.700000000000001
 damage_kind = &"fire"
 attack_speed = 0.7
 attack_range = 4
-health = 58.0
+health = 77.0
 armor = 0.6
 magic_resist = 2.8
 status_resist = 0.05

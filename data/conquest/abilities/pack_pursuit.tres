@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_4362n"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_agbmj"]
+
+[sub_resource type="Resource" id="Resource_5ci61"]
+script = ExtResource("1_4362n")
+power = 0.3
+seconds = 0.0
+only = &"pack"
+
+[sub_resource type="Resource" id="Resource_dt32d"]
+script = ExtResource("1_4362n")
+kind = 3
+power = 0.1
+status = &"bleed"
+seconds = 2.5
+
+[resource]
+script = ExtResource("2_agbmj")
+id = &"pack_pursuit"
+display_name = "Pack Pursuit"
+words = "He hits harder when another beast hunts the same enemy. His bites bleed."
+aim = 10
+effects = Array[ExtResource("1_4362n")]([SubResource("Resource_5ci61"), SubResource("Resource_dt32d")])
+look = &"claw"
+tags = Array[StringName]([&"gang"])

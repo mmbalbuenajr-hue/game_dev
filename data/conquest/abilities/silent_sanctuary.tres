@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_beyl1"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_klxuu"]
+
+[sub_resource type="Resource" id="Resource_nk85n"]
+script = ExtResource("1_beyl1")
+power = 0.7
+
+[sub_resource type="Resource" id="Resource_6wcih"]
+script = ExtResource("1_beyl1")
+kind = 12
+status = &"hush"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_klxuu")
+id = &"silent_sanctuary"
+display_name = "Silent Sanctuary"
+words = "Ash falls, and it is quiet. Enemies in it can not use their abilities."
+aim = 1
+effects = Array[ExtResource("1_beyl1")]([SubResource("Resource_nk85n"), SubResource("Resource_6wcih")])
+reach = 4
+look = &"ash"
+tags = Array[StringName]([&"hush", &"ground"])

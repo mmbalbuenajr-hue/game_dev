@@ -5,15 +5,18 @@
 [resource]
 script = ExtResource("1_r6l4w")
 id = &"monster"
-display_name = "The Pack"
-words = "Monsters together lose their fear."
+display_name = "Primal Ferocity"
+words = "Do not make them angry."
 kind = 1
 key = &"monster"
 steps = PackedInt32Array(2, 4)
-bonuses = Array[Dictionary]([{
-"health": 6,
-"speed": 9
+powers = Array[Dictionary]([{
+"below": 50,
+"wild": 40
 }, {
-"health": 12,
-"speed": 16
+"below": 60,
+"eats": 14,
+"wild": 55
 }])
+step_words = Array[String](["Once, when a monster is badly hurt, it throws everybody off and goes wild. Each hit heals it then.", "Sooner and wilder, and it eats whom it kills."])
+plan = "Kill them quickly, or hold them while they are wild."

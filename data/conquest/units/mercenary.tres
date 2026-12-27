@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/dirty_blow.tres" id="1_atax3"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/relentless_contract.tres" id="1_atax3"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_ep4k3"]
 
 [resource]
@@ -17,6 +17,3 @@ health = 121.0
 armor = 1.8
 magic_resist = 0.4
 ability = ExtResource("1_atax3")
-energy_max = 50.0
-energy_start = 10.0
-energy_per_attack = 12.0

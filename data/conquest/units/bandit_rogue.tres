@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/knife_in_the_back.tres" id="1_f8it3"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/cheap_shot.tres" id="1_f8it3"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_tu04s"]
 
 [resource]
@@ -12,11 +12,11 @@ role = 3
 faction = &"forsaken"
 rarity = 1
 lore = "He says he robs only the rich. Lately he finds that nearly everybody is rich."
-damage = 13.5
+damage = 13.8
 attack_speed = 1.15
 crit_chance = 0.2
 strong_against = Array[int]([7, 6])
-health = 82.0
+health = 92.0
 armor = 0.3
 magic_resist = 0.4
 move_speed = 2.2

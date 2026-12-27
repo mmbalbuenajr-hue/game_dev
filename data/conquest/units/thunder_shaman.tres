@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/lightning.tres" id="1_bhwl8"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/storm_chain.tres" id="1_bhwl8"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_c6hfv"]
 
 [resource]
@@ -13,7 +13,7 @@ faction = &"elemental"
 second_faction = &"wildfolk"
 rarity = 3
 lore = "Lightning hit him twice. The second time he said thank you."
-damage = 10.9
+damage = 11.0
 damage_kind = &"shock"
 attack_speed = 0.7
 attack_range = 4

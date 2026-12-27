@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_pbmio"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_magy5"]
+
+[sub_resource type="Resource" id="Resource_i4gvy"]
+script = ExtResource("1_pbmio")
+power = 0.22
+
+[sub_resource type="Resource" id="Resource_ee6qu"]
+script = ExtResource("1_pbmio")
+kind = 3
+power = 0.16
+status = &"burn"
+seconds = 1.5
+
+[resource]
+script = ExtResource("2_magy5")
+id = &"fire"
+display_name = "Fire"
+words = "Enemies in it burn."
+foes = Array[ExtResource("1_pbmio")]([SubResource("Resource_i4gvy"), SubResource("Resource_ee6qu")])

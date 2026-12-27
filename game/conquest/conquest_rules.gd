@@ -26,9 +26,9 @@ enum TimeUp { STRENGTH, DRAW }
 @export var energy_a_second: float = 4.0 ## everybody's ability energy grows by itself
 @export var energy_when_hurt: float = 60.0 ## and by this for a whole health bar lost
 @export var steady: float = 2.0 ## s after a stun or freeze in which he can't be held again
+@export var firm: float = 3.0 ## s after a push or pull in which nobody can push him again
 @export var healing_tires: float = 40.0 ## s after which healing gets weaker (5% a second), so that no fight goes on for ever
 @export var strong_worth: float = 0.3 ## more damage against a role he is strong against, or with a kind it is weak to
-@export var most_risen: int = 2 ## how many of one army can get up again through a bonus
 @export var most_called: int = 6 ## helpers one summoner can call in a whole fight
 @export var think_every: float = 0.4 ## s between two looks for a better target
 @export var windup: float = 0.25 ## s from raising the weapon to the hit

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_uvngs"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_qjr2w"]
+
+[sub_resource type="Resource" id="Resource_jluuo"]
+script = ExtResource("1_uvngs")
+kind = 3
+power = 0.4
+status = &"lame"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_qjr2w")
+id = &"mire"
+display_name = "Mire"
+words = "Enemies sink in and walk slowly."
+foes = Array[ExtResource("1_uvngs")]([SubResource("Resource_jluuo")])

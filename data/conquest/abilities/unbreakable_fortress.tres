@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_rxncl"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_1fcgj"]
+
+[sub_resource type="Resource" id="Resource_w2j4h"]
+script = ExtResource("1_rxncl")
+kind = 12
+status = &"fortress"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_2ym8m"]
+script = ExtResource("1_rxncl")
+kind = 3
+power = 0.0
+status = &"taunt"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_1fcgj")
+id = &"unbreakable_fortress"
+display_name = "Unbreakable Fortress"
+words = "He puts his shield down. Friends beside him take only half the damage. Enemies near must fight him."
+aim = 19
+effects = Array[ExtResource("1_rxncl")]([SubResource("Resource_w2j4h")])
+foe_effects = Array[ExtResource("1_rxncl")]([SubResource("Resource_2ym8m")])
+reach = 0
+cooldown = 7.0
+look = &"fortress"
+tags = Array[StringName]([&"guard", &"taunt", &"ground"])

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/shattered_allegiance.tres" id="1_m2ett"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_rrr0c"]
+
+[resource]
+script = ExtResource("2_rrr0c")
+id = &"oathbreaker"
+display_name = "Oathbreaker"
+words = "He knelt before seven kings. He stood behind them, too."
+faction = &"forsaken"
+second_faction = &"undead"
+rarity = 4
+most_in_army = 1
+lore = "Each king gave him a ring. He wears all seven on one hand, and it is a very heavy hand."
+damage = 27.400000000000002
+crit_chance = 0.07
+strong_against = Array[int]([10, 0])
+health = 252.0
+armor = 2.7
+magic_resist = 1.6
+status_resist = 0.2
+targeting = 7
+ability = ExtResource("1_m2ett")
+energy_max = 55.0
+energy_start = 25.0
+energy_per_attack = 12.0

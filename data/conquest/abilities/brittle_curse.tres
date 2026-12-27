@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_nnxfh"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ivv6p"]
+
+[sub_resource type="Resource" id="Resource_go8so"]
+script = ExtResource("1_nnxfh")
+power = 0.8
+
+[sub_resource type="Resource" id="Resource_hklhm"]
+script = ExtResource("1_nnxfh")
+kind = 3
+power = 0.2
+status = &"brittle"
+seconds = 4.5
+
+[sub_resource type="Resource" id="Resource_f70y6"]
+script = ExtResource("1_nnxfh")
+kind = 3
+power = 0.2
+status = &"brittle"
+seconds = 4.5
+only = &"chilled"
+
+[sub_resource type="Resource" id="Resource_b3t3h"]
+script = ExtResource("1_nnxfh")
+kind = 3
+power = 0.15
+status = &"chill"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_ivv6p")
+id = &"brittle_curse"
+display_name = "Brittle Curse"
+words = "Makes an enemy cold and brittle. Swords and arrows hurt it much more."
+effects = Array[ExtResource("1_nnxfh")]([SubResource("Resource_go8so"), SubResource("Resource_hklhm"), SubResource("Resource_f70y6"), SubResource("Resource_b3t3h")])
+reach = 5
+look = &"frost"
+tags = Array[StringName]([&"ice", &"weaken"])

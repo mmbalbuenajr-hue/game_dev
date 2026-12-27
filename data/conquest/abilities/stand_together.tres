@@ -6,14 +6,16 @@
 [sub_resource type="Resource" id="Resource_7boty"]
 script = ExtResource("1_mlja8")
 kind = 3
-power = 1.5
+power = 3.0
 status = &"guard"
-seconds = 4.0
+seconds = 1.4
 
 [resource]
 script = ExtResource("2_hi0jo")
 id = &"stand_together"
 display_name = "Stand Together"
-words = "He and the friends beside him get better armor for a while."
-aim = 4
-effects = Array[ExtResource("1_mlja8")]([SubResource("Resource_7boty")])
+words = "While a friend on foot stands beside him, he has better armor."
+aim = 28
+self_effects = Array[ExtResource("1_mlja8")]([SubResource("Resource_7boty")])
+look = &"shield"
+tags = Array[StringName]([&"guard"])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_tj2c5"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_0fbh0"]
+
+[sub_resource type="Resource" id="Resource_sp5hu"]
+script = ExtResource("1_tj2c5")
+kind = 3
+power = 0.0
+status = &"silence"
+seconds = 0.9
+
+[resource]
+script = ExtResource("2_0fbh0")
+id = &"hush"
+display_name = "Silence"
+words = "No enemy in it can use an ability."
+foes = Array[ExtResource("1_tj2c5")]([SubResource("Resource_sp5hu")])

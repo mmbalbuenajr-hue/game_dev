@@ -1052,7 +1052,7 @@ func _draw_side() -> void:
 		# with what he holds it would be the next metal: the coat of arms beats between the two
 		var rim := FigurineArt.rim_of(s, _then.step_of(s.id) if grows and fmod(_t, 0.8) < 0.5 else at_step)
 		FigurineArt.emblem(self, s, r.position + Vector2(2, 0), rim)
-		text(s.display_name.to_upper(), r.position + Vector2(19, 10), LIT if at_step >= 0 or grows else DIM)
+		text(FigurineArt.kin(s).to_upper(), r.position + Vector2(19, 10), LIT if at_step >= 0 or grows else DIM)
 		FigurineArt.pips(self, s, n, more, r.position + Vector2(r.size.x - 3, 3), FigurineArt.METAL[rim], Color("2e2a26"), 0.35 + 0.65 * pulse)
 	if _lines.size() > room: # there are more: the wheel
 		var tall_ := room * BONUS_H
@@ -1115,7 +1115,10 @@ func _draw_ranks(x: float, of_side: int) -> void:
 			draw_rect(Rect2(at + Vector2(117, 3), Vector2(roundf(38.0 * u.health / u.most), 2)), c)
 		row += 1
 	for b: Array in _badges(of_side):
-		FigurineArt.emblem(self, b[0], (b[2] as Rect2).position, FigurineArt.rim_of(b[0], b[1]))
+		var shine := float(_board.shines.get([of_side, (b[0] as FigurineSynergy).id], 0.0)) # it does something now
+		if shine > 0.0:
+			draw_rect((b[2] as Rect2).grow(2.0), Color(1.0, 0.85, 0.4, minf(shine, 1.0) * 0.75))
+		FigurineArt.emblem(self, b[0], (b[2] as Rect2).position - Vector2(0, roundf(shine * 2.0)), FigurineArt.rim_of(b[0], b[1]))
 
 
 ## The figurine he points at: what it is and does.
@@ -1132,16 +1135,16 @@ func _draw_card(r: Rect2) -> void:
 		plate(r)
 		FigurineArt.emblem(self, s, r.position + Vector2(5, 4), FigurineArt.rim_of(s, reached))
 		text(s.display_name.to_upper(), r.position + Vector2(22, 13), GOLD)
-		var steps: Array[String] = []
-		var lines := _lines_of(s.words, r.size.x - 12)
-		for i in s.steps.size():
-			steps.append("%d: %s" % [s.steps[i], FigurineArt.bonus_words(s.bonuses[i], true)])
-			lines += _lines_of(steps[i], r.size.x - 12)
-		var y := r.position.y + 29
-		if lines <= 7: # (else the numbers matter more)
-			y = paragraph(s.words, r.position + Vector2(7, 27), r.size.x - 12, CREAM) + 3
-		for i in s.steps.size():
-			y = paragraph(steps[i], Vector2(r.position.x + 7, y), r.size.x - 12, GREEN if reached >= i else DIM)
+		var y := r.position.y + 25
+		var show_ := ([reached, reached + 1] if reached < s.steps.size() - 1 else [maxi(reached - 1, 0), reached]) if reached >= 0 else [0, 1]
+		for i: int in show_: # what it does now, and what the next step would add
+			if i >= s.steps.size() or y > r.end.y - 14:
+				break
+			var lines := _lines_of(FigurineArt.step_words(s, i), r.size.x - 24)
+			if y + lines * 9 > r.end.y + 6 and i != show_[0]:
+				break
+			text("%d" % s.steps[i], Vector2(r.position.x + 6, y), GOLD if reached >= i else DIM)
+			y = paragraph(FigurineArt.step_words(s, i), Vector2(r.position.x + 18, y), r.size.x - 24, GREEN if reached >= i else DIM) + 2
 		return
 	if step == Step.FIGHT or step == Step.DONE:
 		if _board.pointed >= 0 and _board.pointed < game.fight.units.size():
@@ -1228,7 +1231,7 @@ func _draw_hint() -> void:
 	draw_rect(hint_, Color(0.02, 0.025, 0.03, 0.9))
 	draw_rect(Rect2(hint_.position, Vector2(hint_.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(hint_.position + Vector2(0, hint_.size.y - 1), Vector2(hint_.size.x, 1)), GOLD.darkened(0.55))
-	var words := _note if _note_left > 0.0 else ("Only %s in the box. Click it again to see all." % _only.display_name if _only and step == Step.SETUP else "") if _note_left > 0.0 or (_only and step == Step.SETUP) else String({Step.SETUP: "Set up your army. It is hidden until both are ready.", Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % game.names[1 - side], Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
+	var words := _note if _note_left > 0.0 else ("Only %s in the box. Click it again to see all." % FigurineArt.kin(_only) if _only and step == Step.SETUP else "") if _note_left > 0.0 or (_only and step == Step.SETUP) else String({Step.SETUP: "Set up your army. It is hidden until both are ready.", Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % game.names[1 - side], Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
 	text(words.to_upper(), hint_.position + Vector2(10, 13), GOLD if _note_left > 0.0 else LIT)
 	var x := hint_.end.x - 10.0
 	for k: Array in [["ESC", "LEAVE"], ["F", {Step.SETUP: "READY", Step.DONE: "AGAIN" if kind != Kind.WATCH else "LEAVE"}.get(step, "")]]:

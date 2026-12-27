@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_y46y2"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_41ier"]
+
+[sub_resource type="Resource" id="Resource_okr5q"]
+script = ExtResource("1_y46y2")
+kind = 3
+power = 0.3
+status = &"lame"
+seconds = 1.8
+
+[sub_resource type="Resource" id="Resource_e5o78"]
+script = ExtResource("1_y46y2")
+power = 0.25
+seconds = 0.0
+only = &"far"
+
+[resource]
+script = ExtResource("2_41ier")
+id = &"harassing_arrows"
+display_name = "Harassing Arrows"
+words = "Every arrow makes the enemy walk slower."
+aim = 10
+effects = Array[ExtResource("1_y46y2")]([SubResource("Resource_okr5q"), SubResource("Resource_e5o78")])
+look = &"arrow"
+tags = Array[StringName]([&"weaken", &"shots"])

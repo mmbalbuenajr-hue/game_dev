@@ -32,11 +32,11 @@ static func choose(f: ConquestFight, u: ConquestUnit) -> int:
 		var by := int(u.states[&"taunt"][2])
 		if by >= 0 and f.units[by].alive:
 			return by
-	var rule := rule_of(u)
+	var rule := rule_of(u) if not u.has(&"blind") else T.NEAREST
 	var best := -1
 	var least := 1 << 40
 	for e in f.units:
-		if not e.alive or e.side == u.side:
+		if not e.alive or e.side == u.side or e.has(&"hidden"):
 			continue
 		var score := _score(f, u, e, rule)
 		if e.id == u.target:
@@ -74,6 +74,13 @@ static func _score(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, rule: int
 				score -= 250
 			if e.charging:
 				score -= 200
+		T.LEADER:
+			score = far * 40 - (260 if e.data.role == R.COMMANDER else 0) - (60 if e.shield > 0 else 0)
+		T.THREATS:
+			score = far * 60 - (320 if e.target >= 0 and f.units[e.target].side == u.side and f.units[e.target].behind and f.nav.gap(e.cell, f.units[e.target].cell) <= 2 else 0)
+	if e.has(&"mark"):
+		score -= 170 # everybody sees the mark
+	score -= f.powers.wish(u, e)
 	if u.data.role == R.GUARDIAN and e.target >= 0 and e.target != u.id and f.units[e.target].side == u.side and f.units[e.target].behind:
 		score -= 130 # after those who go for the weak ones behind him
 	if far <= 1 and e.target == u.id and u.data.role != R.ASSASSIN:
@@ -99,6 +106,15 @@ static func next_square(f: ConquestFight, u: ConquestUnit) -> Vector2i:
 ## Somebody who shoots or helps, with an enemy beside him: a tile further off, if there is one and he may again.
 static func _step_back(f: ConquestFight, u: ConquestUnit) -> Vector2i:
 	if u.back > 0 or u.has(&"taunt"):
+		return u.cell
+	if not f.zones.list.is_empty() and f.zones.harms(f, u.side, u.cell): # off the bad ground
+		for c in f.nav.ways(u.cell, f.units[u.target].cell if u.target >= 0 else u.cell, u.side):
+			if f.nav.is_free(c) and not f.zones.harms(f, u.side, c):
+				return c
+	var close := false
+	for id in f.nav.beside(u.cell):
+		close = close or f.units[id].side != u.side and not f.units[id].behind
+	if not close:
 		return u.cell
 	var near: Array[ConquestUnit] = []
 	for e in f.units:

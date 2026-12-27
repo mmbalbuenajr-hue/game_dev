@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_77wml"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_mhskm"]
+
+[sub_resource type="Resource" id="Resource_n13xc"]
+script = ExtResource("1_77wml")
+power = 1.5
+
+[resource]
+script = ExtResource("2_mhskm")
+id = &"riposte"
+display_name = "Riposte"
+words = "Every few seconds he turns a hit away and hits back."
+aim = 21
+effects = Array[ExtResource("1_77wml")]([SubResource("Resource_n13xc")])
+look = &"slash"
+tags = Array[StringName]([&"duel"])

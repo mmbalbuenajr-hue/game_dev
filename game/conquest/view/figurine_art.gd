@@ -11,7 +11,7 @@ const INK_SOFT := Color("6a4e36")
 const INK_RED := Color("8c2a22")
 const INK_GREEN := Color("41602c")
 const STAT_WORDS := {&"magic": "magic armor", &"speed": "hit speed", &"move": "walking speed", &"crit": "lucky hits", &"steady": "less stun and poison", &"regen": "health a second", &"craft": "stronger poison, roots and ice",
-	&"focus": "damage together with a friend", &"surround": "damage for each friend beside the enemy", &"leech": "of the damage comes back as health", &"rise": "health when two of them get up again", &"energy": "energy at the start"}
+	&"focus": "damage together with a friend", &"surround": "damage for each friend beside the enemy", &"leech": "of the damage comes back as health", &"energy": "energy at the start"}
 
 ## The columns of emblems.png (tools/make_conquest_art.py ARMS).
 const EMBLEMS: Array[StringName] = [&"kingdom", &"wildfolk", &"goblinkin", &"undead", &"woodland", &"forsaken", &"elemental", &"ancient", &"guardian", &"warrior", &"archer", &"assassin", &"cavalry", &"spearman", &"support", &"healer",
@@ -108,7 +108,7 @@ static func gem(ci: CanvasItem, at: Vector2, rarity: int, on: bool = true) -> vo
 
 ## The same in few words, for the small card beside the board.
 const SHORT := {&"damage": "damage", &"health": "health", &"magic": "magic armor", &"speed": "hit speed", &"move": "walk", &"crit": "luck", &"steady": "less stun", &"regen": "health/s", &"craft": "poison, ice", &"focus": "team damage",
-	&"surround": "gang damage", &"leech": "blows heal", &"rise": "get up again", &"energy": "energy"}
+	&"surround": "gang damage", &"leech": "blows heal", &"energy": "energy"}
 
 
 static func bonus_words(b: Dictionary, short: bool = false) -> String:
@@ -119,6 +119,22 @@ static func bonus_words(b: Dictionary, short: bool = false) -> String:
 	return ", ".join(parts)
 
 
+## Whom a bonus is about: Kingdom, Archers. Its own name (FigurineSynergy.display_name) is what they do together.
+static func kin(s: FigurineSynergy) -> String:
+	match s.kind:
+		FigurineSynergy.Kind.FACTION:
+			return FigurineData.FACTIONS.get(s.key, s.display_name)
+		FigurineSynergy.Kind.ROLE:
+			var name_ := String(s.key).capitalize()
+			return name_ if s.key == &"cavalry" else ("Spearmen" if s.key == &"spearman" else name_ + "s")
+	return s.display_name
+
+
+## What a step of a bonus does.
+static func step_words(s: FigurineSynergy, i: int) -> String:
+	return s.step_words[i] if i < s.step_words.size() else bonus_words(s.bonuses[i])
+
+
 ## His numbers, for a card: [[name, value], ...].
 static func facts(d: FigurineData) -> Array:
 	var n := func(x: float) -> String: return str(snappedf(x, 0.1)).trim_suffix(".0")
@@ -126,7 +142,7 @@ static func facts(d: FigurineData) -> Array:
 		["Walks", n.call(d.move_speed)], ["Reach", str(d.attack_range)], ["Energy", str(roundi(d.energy_max)) if d.uses_energy() else "-"]]
 
 
-const GOES_FOR: Array[String] = ["", "whoever is near", "the weak ones he can reach", "the strongest", "the weak ones at the back", "where many stand", "riders and monsters"]
+const GOES_FOR: Array[String] = ["", "whoever is near", "the weak ones he can reach", "the strongest", "the weak ones at the back", "where many stand", "riders and monsters", "leaders", "whoever attacks his weak friends"]
 
 
 static func goes_for(d: FigurineData) -> String:

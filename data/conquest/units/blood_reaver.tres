@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/blood_drinker.tres" id="1_a8irm"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/blood_offering.tres" id="1_a8irm"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_ceqbb"]
 
 [resource]
@@ -11,10 +11,13 @@ words = "The longer the fight, the better he feels."
 faction = &"forsaken"
 rarity = 3
 lore = "The doctors gave him one week to live. He has been taking other people's weeks since then."
-damage = 21.6
+damage = 17.7
 crit_chance = 0.07
-health = 188.0
+health = 154.0
 armor = 2.4
 magic_resist = 1.2000000000000002
 status_resist = 0.1
 ability = ExtResource("1_a8irm")
+energy_max = 50.0
+energy_start = 15.0
+energy_per_attack = 12.0

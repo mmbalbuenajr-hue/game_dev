@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_837u7"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ac6xg"]
+
+[sub_resource type="Resource" id="Resource_2m2ma"]
+script = ExtResource("1_837u7")
+power = 0.5
+
+[sub_resource type="Resource" id="Resource_v37e4"]
+script = ExtResource("1_837u7")
+kind = 3
+power = 0.25
+status = &"weak"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_h3d8j"]
+script = ExtResource("1_837u7")
+kind = 3
+power = 0.24
+status = &"poison"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_ac6xg")
+id = &"wasting_curse"
+display_name = "Wasting Curse"
+words = "A curse on an enemy and those beside it. They are weak, and it eats at them."
+aim = 1
+effects = Array[ExtResource("1_837u7")]([SubResource("Resource_2m2ma"), SubResource("Resource_v37e4"), SubResource("Resource_h3d8j")])
+reach = 4
+look = &"venom"
+tags = Array[StringName]([&"venom", &"weaken", &"crowd"])

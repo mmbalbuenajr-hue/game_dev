@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_f7s2o"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_jje01"]
+
+[sub_resource type="Resource" id="Resource_2bvss"]
+script = ExtResource("1_f7s2o")
+power = 0.75
+
+[resource]
+script = ExtResource("2_jje01")
+id = &"quick_volley"
+display_name = "Quick Volley"
+words = "Three quick arrows, one after the other."
+effects = Array[ExtResource("1_f7s2o")]([SubResource("Resource_2bvss")])
+reach = 5
+count = 3
+look = &"arrow"
+tags = Array[StringName]([&"shots"])

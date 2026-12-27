@@ -5,19 +5,19 @@
 [resource]
 script = ExtResource("1_hdi7s")
 id = &"woodland"
-display_name = "Woodland"
-words = "The forest heals its own. Its poison and roots get stronger."
+display_name = "The Living Forest"
+words = "The ground fights with them."
 key = &"woodland"
 steps = PackedInt32Array(2, 4, 6)
-bonuses = Array[Dictionary]([{
-"magic": 1.0,
-"regen": 0.7
+powers = Array[Dictionary]([{
+"patch": 5
 }, {
-"craft": 30,
-"magic": 1.5,
-"regen": 0.9
+"heal": 1.8,
+"patch": 4
 }, {
-"craft": 55,
-"magic": 2.0,
-"regen": 1.2
+"grove": 11.0,
+"heal": 2.4,
+"patch": 4
 }])
+step_words = Array[String](["Every few hits, roots grow under an enemy's feet and hold it.", "Where something grows, Woodland friends get health back.", "A grove grows in the middle of the enemies."])
+plan = "Slow, and hard to get away from. Fire is bad for them, and so is whoever shoots from afar."

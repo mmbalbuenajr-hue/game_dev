@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_6qxxu"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ohkh2"]
+
+[sub_resource type="Resource" id="Resource_447gs"]
+script = ExtResource("1_6qxxu")
+kind = 3
+power = 0.09
+status = &"fury"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_ohkh2")
+id = &"brutal_momentum"
+display_name = "Brutal Momentum"
+words = "Each hit he gives or takes makes him angrier. He hits harder and harder."
+aim = 29
+self_effects = Array[ExtResource("1_6qxxu")]([SubResource("Resource_447gs")])
+look = &"cry"
+tags = Array[StringName]([&"duel"])

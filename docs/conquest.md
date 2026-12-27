@@ -23,7 +23,10 @@ less than 5% apart is a draw (`time_up` DRAW: always a draw).
 | Figurines, abilities, effects, bonuses | `FigurineData`, `FigurineAbility`, `FigurineEffect`, `FigurineSynergy` (read by `ConquestBook`) |
 | The simulation | `ConquestFight`, `ConquestUnit` |
 | Whom he goes for, where he walks | `ConquestBrain` |
-| Abilities, states, bonuses | `ConquestAbilities`, `ConquestStatus`, `ConquestSynergies` |
+| Abilities, states, who has which bonus | `ConquestAbilities`, `ConquestStatus`, `ConquestSynergies` |
+| What peoples and classes do in the fight | `ConquestPowers` (numbers in `FigurineSynergy.powers`) |
+| Changed ground (webs, fire, groves) | `ConquestZones`, `FigurineZone` (`data/conquest/zones/`) |
+| What an ability is good for, partners, counters | `ConquestLore` (from `FigurineAbility.tags`) |
 | Phases, result | `ConquestMatch`, `ConquestResult` |
 | What goes with what, for the screens | `ConquestPairs` |
 | An army by the computer | `ConquestRecruiter` |
@@ -32,7 +35,7 @@ less than 5% apart is a draw (`time_up` DRAW: always a draw).
 | Townsfolk: who plays, prices, stock, deals, talk | `town/ConquestClub`, `town/ConquestProfile` |
 | Matches at the tables | `town/ConquestTables`, `ConquestTableGame`, `ConquestTableView` |
 | Hunter against hunter | `town/ConquestDuels` |
-| Screens | `view/`: `ConquestScreen` (every match), `ConquestBookScreen`, `FigurineTradeScreen`, `FigurineNews`, `DuelInvite`, `ConquestBoardView`; menu page `ConquestPage` |
+| Screens | `view/`: `ConquestScreen` (every match), `ConquestBookScreen`, `FigurineTradeScreen`, `FigurineNews`, `DuelInvite`, `ConquestBoardView`, `ConquestSpells` (pictures and sounds of abilities), `ConquestDemo` (the book's live shows); menu page `ConquestPage` |
 
 `ConquestMatch.between_two(a, b, seed)` plays a whole match at once, unseen (about 0.08 s): for NPC against NPC. Two PCs with the same
 armies and seed get the same fight; `ConquestResult.digest` proves it.
@@ -41,18 +44,55 @@ armies and seed get the same fight; `ConquestResult.digest` proves it.
 - **Fair:** each step the order is shuffled by the seeded dice; whoever is at 0 health falls only at the end of the step, so two can
   fall together. Both sides see the board as twins (`ConquestHex.opposite`). Equal armies win equally often (checked).
 - **Energy:** by itself (4 a second), by each attack (`energy_per_attack`) and by being hurt. Full + cooldown over + worth it = the
-  ability is used. Abilities that always work (`ON_HIT`, `BRACE`, `RISE`, `WHEN_HIT`, `ON_DEATH`) need none and show no bar.
+  ability is used. Those that wait for their moment (`FigurineAbility.ALWAYS`) need none and show no bar.
 - **Damage:** armor stops slash, pierce and blunt, magic resistance fire, frost, holy, dark and shock: x 100 / (100 + 5 x points).
-- **States:** stun, freeze, root, taunt, slow, poison, bleed, burn, broken (less armor); haste, might, guard, thirst (blows heal). Fire thaws ice, frost puts out fire.
-- **No endless loops:** cooldown at least 1 s; after a stun or freeze he can't be held for 2 s; poison adds up to 3 doses; shields don't
-  pile up; a summoner calls at most 6 in a fight and the called call nobody; healing gets weaker after 40 s and stops.
+- **States:** all in `ConquestStatus`, good and bad. Cold adds up: the third time he freezes. Fire thaws ice.
+- **No endless loops:** cooldown at least 1 s; whoever was stunned, frozen, rooted, silenced or dared is free of it for 2 s (`FREE_AFTER`); whoever was
+  pushed or pulled stands firm for 3 s (`rules.firm`), mythic ones always; poison and cold add up three times, fury five; shields don't pile up; a summoner calls at most 6 in
+  a fight and the called call nobody; whoever got up again can't a second time; 14 pieces of changed ground at most; healing gets weaker after 40 s and stops.
+
+## Abilities
+**Every figurine has one of its own** (84 of them). An ability is an *aim* (whom it reaches, or its moment) and lists of *effects*: for whom it reaches, himself, friends near, enemies near.
+- **With energy:** one enemy (several shots), a place, all round him, a line, a chain, a charge, a jump, right through them, a way out with a doll left behind, a friend, friends, himself, the ground, call, raise.
+- **At their moment:** with every hit, hit by hit (fury), a rider comes (brace), an enemy jumps at a friend (watch), somebody walks past, a hit meant for a weak friend (intercept), a hit turned aside (parry),
+  after a kill, once when badly hurt, once instead of falling, once when the army is nearly gone, beside a friend.
+- **Effects:** damage, armor pierced, heal, shield, state, blood back, own blood, push, pull, cleanse, purge, drain energy, changed ground. `only` makes one count only then: the enemy is hurt, alone, held, cold, guarded, marked by the pack, undead... (`ConquestAbilities.fits`).
+- `cast` is the wind-up: whoever is held meanwhile loses it. `needs` lets him wait for the right enemy. Places are chosen where most stand, held ones count more: webs and arrow rain find each other by themselves.
+
+## What peoples and classes do together
+Not more health, but something new on the board (`ConquestPowers`). Numbers, steps and easy words are in each bonus's file; each has `plan`: how it fights and what helps against it.
+
+| Kingdom | hits are shared with the one beside him; a royal banner; the last ones close the ranks |
+|---|---|
+| **Wildfolk** | choose a prey and hunt it together; it bleeds; when it falls, all jump at the next |
+| **Goblinkin** | harder the more of them are on one; wild when somebody falls; more come running |
+| **Undead** | souls go into the nearest; two get up again; once all together |
+| **Woodland** | roots grow where they hit; growth heals them; a grove comes up |
+| **Forsaken** | pay blood for hard hits when hurt; faster when one of them falls; two fight on when they should fall |
+| **Elemental** | burn and chill; steam, jumping sparks, broken ice when they meet; ice and fire fall by turns |
+| **Ancient** | a relic fills and makes one ability much stronger; old stones wake |
+| Warriors | every few hits a great one |
+| Guardians | take hits for the weak; lock shields |
+| Archers | shoot together at one |
+| Assassins | after a kill on to the next |
+| Cavalry | charge at once; push aside, trample |
+| Spearmen | stop whoever comes near |
+| Healers | save who is nearly dead |
+| Supports | small flags |
+| Controllers | mud under the enemy |
+| Summoners | stronger helpers |
+| Commanders | point at one: all go for it |
+| Monsters | go wild when badly hurt |
+
+The four ways to stand still give small numbers only.
 
 ## The figurines
-72, and three that are only called in a fight. Rarity gives the points: common 1 (wood), uncommon 2 (bone), rare 3 (iron), epic 4 (silver),
+84, and four that are only called in a fight (bones, a spider, a shade, a straw doll). Every screen counts them itself. Rarity gives the points: common 1 (wood), uncommon 2 (bone), rare 3 (iron), epic 4 (silver),
 legendary 5 (gold), mythic 7 (relic); legendary and mythic once in an army. Eight peoples (`FigurineData.FACTIONS`; some belong to two), twelve classes.
 Bonuses at 2 / 4 / 6 different ones (`FigurineSynergy`), two of the same count once (`duplicates_count`), and four for how they stand.
-**Balance:** `tools/conquest_balance.gd -- [fights] [tune] [short]` lets thousands of armies fight and prints the share of wins by figurine, rarity,
-kind of army and skill; `tune` writes `tools/conquest_tuning.json`, then run the builder with `-- force`. Bows are still the strongest kind (0.71), monsters the weakest (0.40).
+**Balance:** `tools/conquest_balance.gd -- [fights] [tune] [short] [numbers]` lets thousands of armies fight and prints the share of wins by figurine, rarity, bonus, people,
+kind of army and skill, and who should beat whom (spears and riders, watchmen and assassins, grave diggers and undead...). `numbers` writes damage, healing, damage kept off others, uses, time held, time
+lived, got up and worth per point of everybody to `docs/conquest_report.md`. `tune` writes `tools/conquest_tuning.json`, then run the builder with `-- force`. But look at the fights, too.
 
 ## Seeing what belongs together
 As in TFT, in our own look: every people, class and way to stand has a coat of arms (`emblems.png`, `ARMS` in the art tool, same order as `FigurineArt.EMBLEMS`; a new bonus needs one).
@@ -61,6 +101,13 @@ As in TFT, in our own look: every people, class and way to stand has a coat of a
 - **Pointing at a figurine** (or holding him) lights up everybody who shares something with him, their coats of arms over their heads, and the marks he would add beat in the list. Holding him, tiles where standing would give a bonus are gold.
 - **Pointing at a bonus** lights up who makes it up; a click shows only those in the box. A bonus that comes together rings and shines (`ConquestBoardView.cheer`).
 - In the fight both armies' bonuses stand in a row as coats of arms. The book and the carver's shop show them too.
+
+## Seeing what happens
+- Each ability has a picture (`FigurineAbility.look`, `ConquestSpells.LOOKS`, `spells.png`) and a sound. Common ones: their name over the head. Epic and up: name and ability across the top of the board. Night and ash darken it.
+- Changed ground lies on the tiles, edged blue or red by whose it is. Signs over the head: four at most, the important ones first.
+- When a people or class does something, its coat of arms jumps up there, shines beside the army's list, and its name comes in at the side (each at most every 6 s).
+- **The book:** WHAT IT CAN DO on a figurine's page: the ability at work on a small board (a real fight, `ConquestDemo`), its numbers, good and bad, who goes well with it, whom to look out for. Bonuses: WATCH IT and WHO BELONGS TO IT.
+- **At the tables** the little figures show it too: ground, bursts, sparks, night. Players talk about what weighs most (`ConquestTableGame._news`: raised dead, roots, a stopped charge, a figurine never seen).
 
 ## The hunter's collection
 `Player.figurines`. Everybody begins with the same twelve, once (`give_starter`; a hunter from an older save gets them on loading). They are no
@@ -72,7 +119,7 @@ Up to 12 armies with names; `problems(i)` says what is wrong, for example after 
 ## The town
 - **Profiles** `data/conquest/folk/` (`FOLK` in the data builder): skill (beginner to master), interest, temper, taste, favourites, whether he trades.
 - **Boxes** are filled once by skill (`box_size`, `box_odds`) and saved. An army comes only from its owner's box. Skill never changes numbers: it means more
-  armies thought of (`TRIES`), better places (`PLACES`); experts and masters try armies out at dawn on a thread (`practised`; not on the web) and remember what classes a
+  armies thought of (`TRIES`), better places (`PLACES`); From intermediate on they see which abilities go together (`ConquestLore`, `EYE`) and that somebody must heal, hold and watch; experts and masters try armies out at dawn on a thread (`practised`; not on the web) and remember what classes a
   hunter used last time. They never see the army he is setting up.
 - **A match in a talk:** anywhere, at any hour, also while he works (Manny): `answer()` (no only if he hates the hunter, lies in bed or sits in a game) → `play()` → `settle()` (records, friendship: `match`, `match_won`,
   `match_first`, `match_first_master` in docs/relationships.md) → `after_words()`. Leaving in the middle is a loss.
@@ -94,8 +141,9 @@ Figurines from quests, chests, dungeons and bosses (call `add`), tournaments and
 
 ## A new figurine
 A line in `UNITS` (and `ABILITIES`) of `tools/conquest_data_builder.gd` and in `WHO` / `HEADS` of `tools/make_conquest_art.py`, run both,
-import. The builder keeps files that are there (designer edits); `-- force` writes all anew. An ability is an *aim* (whom it reaches)
-and a list of *effects* (damage, heal, shield, state): most new ones need no code.
+import. The builder keeps files that are there (designer edits); `-- force` writes all anew. Give its ability
+`tags` (`ConquestLore.TAGS`) and a picture; the book, partners, counters and the townsfolk's armies follow from them. Most new abilities need no code. The art tool draws each figurine; `tools/make_conquest_spells.py` the
+abilities (`LOOKS`) and the ground (`GROUND`).
 
 ## Pictures
 Our own drawing (`tools/make_conquest_art.py`): small, big heads, thick dark outline, big weapons. `<id>.png` 16 frames of 60 x 40, feet on row

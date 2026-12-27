@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_07ovk"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_4tb5f"]
+
+[sub_resource type="Resource" id="Resource_kifi4"]
+script = ExtResource("1_07ovk")
+kind = 2
+power = 0.2
+
+[sub_resource type="Resource" id="Resource_7ae0n"]
+script = ExtResource("1_07ovk")
+kind = 3
+power = 0.35
+status = &"might"
+seconds = 7.0
+
+[sub_resource type="Resource" id="Resource_2kku3"]
+script = ExtResource("1_07ovk")
+kind = 3
+power = 0.2
+status = &"haste"
+seconds = 7.0
+
+[sub_resource type="Resource" id="Resource_vydtj"]
+script = ExtResource("1_07ovk")
+kind = 2
+power = 0.25
+
+[sub_resource type="Resource" id="Resource_xdv4e"]
+script = ExtResource("1_07ovk")
+kind = 3
+power = 0.35
+status = &"might"
+seconds = 7.0
+
+[resource]
+script = ExtResource("2_4tb5f")
+id = &"last_command"
+display_name = "Last Command"
+words = "Once, when half of his army has fallen, he calls the others together. They all fight like heroes."
+aim = 26
+self_effects = Array[ExtResource("1_07ovk")]([SubResource("Resource_vydtj"), SubResource("Resource_xdv4e")])
+friend_effects = Array[ExtResource("1_07ovk")]([SubResource("Resource_kifi4"), SubResource("Resource_7ae0n"), SubResource("Resource_2kku3")])
+friend_radius = 9
+power = 0.62
+most_uses = 1
+look = &"cry"
+tags = Array[StringName]([&"cheer", &"last"])

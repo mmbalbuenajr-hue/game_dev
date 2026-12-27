@@ -8,13 +8,15 @@ script = ExtResource("1_2a7m7")
 kind = 3
 power = 0.0
 status = &"stun"
-seconds = 1.8
+seconds = 1.4
 
 [resource]
 script = ExtResource("2_v5mqo")
 id = &"brace"
-display_name = "Long Pike"
-words = "Stops riders who charge at him, and hurts them badly."
+display_name = "Brace"
+words = "He sets his spear. Whoever rides at him is stopped and badly hurt."
 aim = 11
 effects = Array[ExtResource("1_2a7m7")]([SubResource("Resource_w4wd7")])
-power = 0.4
+power = 0.32
+look = &"thrust"
+tags = Array[StringName]([&"stop"])

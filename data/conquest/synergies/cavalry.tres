@@ -5,15 +5,16 @@
 [resource]
 script = ExtResource("1_tjulh")
 id = &"cavalry"
-display_name = "Thunder"
-words = "Riders together are faster and stronger."
+display_name = "Breakthrough"
+words = "They ride together."
 kind = 1
 key = &"cavalry"
 steps = PackedInt32Array(2, 3)
-bonuses = Array[Dictionary]([{
-"damage": 6,
-"health": 8
+powers = Array[Dictionary]([{
+"might": 20
 }, {
-"damage": 12,
-"health": 13
+"might": 30,
+"trample": 60
 }])
+step_words = Array[String](["All riders start at once. Whoever stands beside the hit flies aside.", "And is trampled."])
+plan = "Spears. Many spears."

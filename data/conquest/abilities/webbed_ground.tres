@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_0rpv6"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_cbdcw"]
+
+[sub_resource type="Resource" id="Resource_rhjsb"]
+script = ExtResource("1_0rpv6")
+power = 0.5
+
+[sub_resource type="Resource" id="Resource_wm4em"]
+script = ExtResource("1_0rpv6")
+kind = 12
+status = &"web"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_cbdcw")
+id = &"webbed_ground"
+display_name = "Webbed Ground"
+words = "Webs on the ground. Enemies who step on them stick for a moment."
+aim = 1
+effects = Array[ExtResource("1_0rpv6")]([SubResource("Resource_rhjsb"), SubResource("Resource_wm4em")])
+reach = 3
+look = &"web"
+tags = Array[StringName]([&"hold", &"ground"])

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_6q7wa"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_247n8"]
+
+[sub_resource type="Resource" id="Resource_r4lfm"]
+script = ExtResource("1_6q7wa")
+kind = 3
+power = 0.35
+status = &"lame"
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_0q6hk"]
+script = ExtResource("1_6q7wa")
+kind = 1
+power = 0.4
+
+[resource]
+script = ExtResource("2_247n8")
+id = &"grove"
+display_name = "Grove"
+words = "Friends in it get health back. Enemies in it are slow."
+foes = Array[ExtResource("1_6q7wa")]([SubResource("Resource_r4lfm")])
+friends = Array[ExtResource("1_6q7wa")]([SubResource("Resource_0q6hk")])

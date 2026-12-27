@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/all_at_once.tres" id="1_nbmcm"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/desperate_resolve.tres" id="1_nbmcm"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_fd6i8"]
 
 [resource]
@@ -8,15 +8,10 @@ script = ExtResource("2_fd6i8")
 id = &"peasant_levy"
 display_name = "Peasant Levy"
 words = "A farmer with a fork. He brought his friends."
-role = 6
 lore = "The lord asked for ten men. Ten men came. Nobody asked them if they could fight."
-damage = 10.0
+damage = 11.600000000000001
 damage_kind = &"pierce"
-attack_speed = 0.8
-health = 118.0
-armor = 1.0
-magic_resist = 1.0
-move_speed = 1.5
+crit_chance = 0.07
+health = 117.0
+armor = 1.5
 ability = ExtResource("1_nbmcm")
-energy_max = 45.0
-energy_start = 25.0

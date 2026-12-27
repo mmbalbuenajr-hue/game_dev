@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/emergency_treatment.tres" id="1_gb8n4"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_sqqw7"]
+
+[resource]
+script = ExtResource("2_sqqw7")
+id = &"field_medic"
+display_name = "Field Medic"
+words = "This will hurt. The other thing hurts more."
+role = 7
+faction = &"forsaken"
+lore = "He learned his work on pigs. He says there is not much difference, only that pigs are braver."
+damage = 4.800000000000001
+damage_kind = &"blunt"
+attack_speed = 0.7
+attack_range = 3
+crit_chance = 0.03
+health = 54.0
+magic_resist = 2.0
+move_speed = 1.5
+ability = ExtResource("1_gb8n4")
+energy_max = 40.0
+energy_start = 25.0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_pkpmf"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_lp2lb"]
+
+[sub_resource type="Resource" id="Resource_41qn4"]
+script = ExtResource("1_pkpmf")
+power = 1.4
+
+[sub_resource type="Resource" id="Resource_a2q7c"]
+script = ExtResource("1_pkpmf")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.35
+
+[resource]
+script = ExtResource("2_lp2lb")
+id = &"storm_chain"
+display_name = "Storm Chain"
+words = "Lightning jumps from one enemy to the next, five at most."
+aim = 8
+effects = Array[ExtResource("1_pkpmf")]([SubResource("Resource_41qn4"), SubResource("Resource_a2q7c")])
+reach = 4
+count = 5
+look = &"bolt"
+tags = Array[StringName]([&"crowd"])

@@ -3130,6 +3130,62 @@
    "Ha! Did you see that?",
    "One less!"
   ],
+  "t_raise": [
+   "He is waking the dead again!",
+   "I beat that one already! Lie down!",
+   "They do not stay dead. Not fair!"
+  ],
+  "t_undying": [
+   "That knight does not want to fall!",
+   "Why does he still stand?!"
+  ],
+  "t_roots": [
+   "Those roots hold all my soldiers.",
+   "Move! Why do you not move?",
+   "My men stick to the floor!"
+  ],
+  "t_fire": [
+   "Everything is on fire!",
+   "Get out of the fire, you fools!"
+  ],
+  "t_frost": [
+   "They are cold as stone.",
+   "Ice! I hate ice."
+  ],
+  "t_stopped": [
+   "My riders had no chance.",
+   "Spears! Of course he has spears."
+  ],
+  "t_thrown": [
+   "He throws my men around like toys!",
+   "My line! Where is my line?"
+  ],
+  "t_great": [
+   "What a hit!",
+   "Oh, that was beautiful.",
+   "Look at that! Look!"
+  ],
+  "t_new": [
+   "I have never seen that figurine before.",
+   "What IS that thing?",
+   "Where did you get that one?"
+  ],
+  "t_guarded": [
+   "My guard took it for him. Good man!",
+   "Not so quick! I have a guard."
+  ],
+  "t_dark": [
+   "Who put out the light?",
+   "I can not see my own men!"
+  ],
+  "t_calls": [
+   "More of them? Where do they come from?",
+   "That is not fair. There were fewer before!"
+  ],
+  "t_pack": [
+   "They all go for the same one!",
+   "Run, little one, run!"
+  ],
   "t_winning": [
    "This looks good!",
    "You can give up now, you know."

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_lag3k"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_57f6i"]
+
+[sub_resource type="Resource" id="Resource_ry1nu"]
+script = ExtResource("1_lag3k")
+power = 1.5
+
+[sub_resource type="Resource" id="Resource_2dlf6"]
+script = ExtResource("1_lag3k")
+kind = 8
+
+[sub_resource type="Resource" id="Resource_c7m2t"]
+script = ExtResource("1_lag3k")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.9
+
+[resource]
+script = ExtResource("2_57f6i")
+id = &"earthshatter"
+display_name = "Earthshatter"
+words = "Hits the ground so hard that all enemies around it are thrown back."
+aim = 2
+effects = Array[ExtResource("1_lag3k")]([SubResource("Resource_ry1nu"), SubResource("Resource_2dlf6"), SubResource("Resource_c7m2t")])
+cooldown = 5.0
+cast = 0.5
+look = &"crack"
+tags = Array[StringName]([&"crowd", &"push", &"hold"])

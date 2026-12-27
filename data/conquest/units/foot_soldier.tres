@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/hard_blow.tres" id="1_fncdr"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/driving_strike.tres" id="1_fncdr"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_34njn"]
 
 [resource]
@@ -9,9 +9,9 @@ id = &"foot_soldier"
 display_name = "Foot Soldier"
 words = "Paid once a month. Sometimes."
 lore = "He has walked across the whole kingdom twice, and he can tell you about every stone in his shoe."
-damage = 10.100000000000001
+damage = 11.200000000000001
 crit_chance = 0.07
-health = 101.0
+health = 113.0
 armor = 1.5
 ability = ExtResource("1_fncdr")
 energy_max = 50.0

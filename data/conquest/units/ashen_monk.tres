@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/silent_sanctuary.tres" id="1_ef4pq"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_bkspf"]
+
+[resource]
+script = ExtResource("2_bkspf")
+id = &"ashen_monk"
+display_name = "Ashen Monk"
+words = "He has not said a word for forty years."
+role = 6
+faction = &"ancient"
+second_faction = &"elemental"
+rarity = 3
+lore = "His cloister burned in one night, with all its songs in it. He keeps the silence they left."
+damage = 9.4
+damage_kind = &"fire"
+attack_speed = 0.8
+attack_range = 4
+health = 121.0
+armor = 1.9
+magic_resist = 2.2
+status_resist = 0.1
+move_speed = 1.5
+ability = ExtResource("1_ef4pq")
+energy_max = 55.0
+energy_start = 30.0
+energy_per_attack = 12.0

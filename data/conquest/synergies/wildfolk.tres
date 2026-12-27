@@ -5,19 +5,25 @@
 [resource]
 script = ExtResource("1_mhoyo")
 id = &"wildfolk"
-display_name = "Wildfolk"
-words = "They hunt together: more damage to an enemy a friend also fights."
+display_name = "Call of the Pack"
+words = "They hunt one enemy, all together."
 key = &"wildfolk"
 steps = PackedInt32Array(2, 4, 6)
-bonuses = Array[Dictionary]([{
-"focus": 8,
-"move": 10
+powers = Array[Dictionary]([{
+"every": 6.0,
+"first": 1.5,
+"prey": 14
 }, {
-"crit": 5,
-"focus": 14,
-"move": 15
+"blood": 1,
+"every": 5.0,
+"first": 1.0,
+"prey": 18
 }, {
-"crit": 8,
-"focus": 22,
-"move": 20
+"blood": 1,
+"every": 4.5,
+"first": 1.0,
+"prey": 22,
+"rush": 1
 }])
+step_words = Array[String](["They choose a prey: hurt, or alone. All of them run at it.", "The prey bleeds.", "When the prey falls, the whole pack jumps at the next one."])
+plan = "Fast and deadly. Keep your figurines together, and protect the one they choose."

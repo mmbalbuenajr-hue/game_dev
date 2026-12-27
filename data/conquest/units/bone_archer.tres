@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/grave_arrows.tres" id="1_6a4ck"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/splintering_arrow.tres" id="1_6a4ck"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_j3w7r"]
 
 [resource]
@@ -12,14 +12,18 @@ role = 2
 faction = &"undead"
 rarity = 2
 lore = "He takes his arrows out of his own back. There are always some left."
-damage = 9.200000000000001
+damage = 11.3
 damage_kind = &"pierce"
 attack_speed = 0.8
 attack_range = 4
 crit_chance = 0.08
+health = 74.0
 armor = 0.6
 magic_resist = 0.8
 weak_to = Array[StringName]([&"holy", &"blunt"])
 status_resist = 0.05
 move_speed = 1.4
 ability = ExtResource("1_6a4ck")
+energy_max = 50.0
+energy_start = 15.0
+energy_per_attack = 12.0

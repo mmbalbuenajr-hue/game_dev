@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_5wfnd"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_d2b05"]
+
+[sub_resource type="Resource" id="Resource_5xp07"]
+script = ExtResource("1_5wfnd")
+power = 0.7
+
+[sub_resource type="Resource" id="Resource_qj4eb"]
+script = ExtResource("1_5wfnd")
+kind = 3
+power = 0.15
+status = &"chill"
+
+[sub_resource type="Resource" id="Resource_kb6pn"]
+script = ExtResource("1_5wfnd")
+kind = 12
+status = &"winter"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_d2b05")
+id = &"winters_grasp"
+display_name = "Winter's Grasp"
+words = "Frost comes out of the ground and spreads. Enemies in it freeze."
+aim = 1
+effects = Array[ExtResource("1_5wfnd")]([SubResource("Resource_5xp07"), SubResource("Resource_qj4eb"), SubResource("Resource_kb6pn")])
+reach = 4
+look = &"frost"
+tags = Array[StringName]([&"ice", &"hold", &"ground"])

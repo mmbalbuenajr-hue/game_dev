@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/ground_slam.tres" id="1_xhyno"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/earthshatter.tres" id="1_xhyno"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_0ahrx"]
 
 [resource]
@@ -13,11 +13,11 @@ faction = &"elemental"
 second_faction = &"ancient"
 rarity = 3
 lore = "Somebody wrote one word on its forehead. The rain is slowly washing it away."
-damage = 15.3
+damage = 16.900000000000002
 damage_kind = &"blunt"
 attack_speed = 0.7
 crit_chance = 0.03
-health = 272.0
+health = 302.0
 armor = 4.9
 magic_resist = 1.2000000000000002
 weak_to = Array[StringName]([&"blunt"])

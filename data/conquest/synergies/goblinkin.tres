@@ -5,17 +5,24 @@
 [resource]
 script = ExtResource("1_v67xc")
 id = &"goblinkin"
-display_name = "Goblinkin"
-words = "Many against one. That is how they like it."
+display_name = "Unruly Horde"
+words = "Many against one, and then the next one."
 key = &"goblinkin"
 steps = PackedInt32Array(2, 4, 6)
-bonuses = Array[Dictionary]([{
-"speed": 10
+bonuses = Array[Dictionary]([{}, {
+"health": 6
 }, {
-"move": 15,
-"speed": 16
-}, {
-"move": 15,
-"speed": 20,
-"surround": 8
+"health": 10
 }])
+powers = Array[Dictionary]([{
+"gang": 13
+}, {
+"frenzy": 4.0,
+"gang": 17
+}, {
+"frenzy": 5.0,
+"gang": 20,
+"horde": 3
+}])
+step_words = Array[String](["They like to hit the same enemy. The more goblins on it, the harder they hit.", "When an enemy falls, they all go wild for a while.", "More goblins come running from behind: one for every second enemy who falls, three at most."])
+plan = "It gets worse with every one who falls. Stop them early, and hit many at once."

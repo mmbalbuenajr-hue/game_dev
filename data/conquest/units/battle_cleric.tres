@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/mend.tres" id="1_h3cnd"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/battle_prayer.tres" id="1_h3cnd"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_vepb0"]
 
 [resource]
@@ -11,15 +11,15 @@ words = "First he heals you. Then he sends you back."
 role = 7
 rarity = 1
 lore = "He has a holy book and a heavy stick, and he has used both to end an argument."
-damage = 4.800000000000001
+damage = 5.0
 damage_kind = &"holy"
 attack_speed = 0.7
 attack_range = 3
 crit_chance = 0.03
-health = 59.0
+health = 62.0
 armor = 0.3
 magic_resist = 2.4
 move_speed = 1.5
 ability = ExtResource("1_h3cnd")
-energy_max = 30.0
-energy_start = 15.0
+energy_max = 45.0
+energy_start = 25.0

@@ -5719,7 +5719,7 @@ func _conquest_town_checks() -> void:
 	var book := ConquestBookScreen.of(self)
 	book.open()
 	await _frames(2)
-	_check(book.visible and p.talking and book._list.size() == 72, "the book opens: 72 figurines")
+	_check(book.visible and p.talking and book._list.size() == ConquestBook.units().size(), "the book opens: %d figurines" % book._list.size())
 	book.f_own = 1
 	book._find()
 	_check(book._list.size() == p.figurines.owned.size() and book._list.all(func(d: FigurineData) -> bool: return p.figurines.count(d.id) > 0), "only his own (%d)" % book._list.size())

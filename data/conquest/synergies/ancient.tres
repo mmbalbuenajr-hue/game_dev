@@ -5,19 +5,27 @@
 [resource]
 script = ExtResource("1_n6pxs")
 id = &"ancient"
-display_name = "Ancient"
-words = "Old things. Very few, and very strong."
+display_name = "Echoes of the Old World"
+words = "They fill an old relic with their power."
 key = &"ancient"
 steps = PackedInt32Array(2, 3, 4)
 bonuses = Array[Dictionary]([{
-"health": 6,
-"steady": 25
+"health": 6
 }, {
-"energy": 15,
-"health": 10,
-"steady": 40
+"health": 12
 }, {
-"energy": 25,
-"health": 14,
-"steady": 50
+"health": 16
 }])
+powers = Array[Dictionary]([{
+"more": 50,
+"relic": 2
+}, {
+"more": 80,
+"relic": 2
+}, {
+"more": 100,
+"relic": 2,
+"stones": 8.0
+}])
+step_words = Array[String](["The relic fills while they live. When it is full, the next ability of theirs is much stronger and wider.", "It is stronger still.", "Old stones wake under the enemies: slow, and no abilities."])
+plan = "Few and dear. Be quick, before the relic is full."

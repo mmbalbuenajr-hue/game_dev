@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_cfynm"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_gixyc"]
+
+[sub_resource type="Resource" id="Resource_onasf"]
+script = ExtResource("1_cfynm")
+power = 1.5
+
+[sub_resource type="Resource" id="Resource_b22om"]
+script = ExtResource("1_cfynm")
+kind = 3
+power = 0.5
+status = &"blind"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_gixyc")
+id = &"cheap_shot"
+display_name = "Cheap Shot"
+words = "Jumps to a weak enemy at the back and throws dirt in its eyes. Half of its hits miss."
+aim = 6
+effects = Array[ExtResource("1_cfynm")]([SubResource("Resource_onasf"), SubResource("Resource_b22om")])
+reach = 9
+cooldown = 6.0
+look = &"smoke"
+tags = Array[StringName]([&"leap", &"weaken"])

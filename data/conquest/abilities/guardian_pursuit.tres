@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_17vmj"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_v0k17"]
+
+[sub_resource type="Resource" id="Resource_q7qyn"]
+script = ExtResource("1_17vmj")
+power = 1.3
+
+[sub_resource type="Resource" id="Resource_6n8di"]
+script = ExtResource("1_17vmj")
+kind = 3
+power = 0.0
+status = &"taunt"
+seconds = 3.0
+
+[resource]
+script = ExtResource("2_v0k17")
+id = &"guardian_pursuit"
+display_name = "Guardian Pursuit"
+words = "Jumps at whoever attacks your archers and healers. The enemy must fight it."
+aim = 6
+effects = Array[ExtResource("1_17vmj")]([SubResource("Resource_q7qyn"), SubResource("Resource_6n8di")])
+reach = 7
+cooldown = 5.0
+look = &"claw"
+tags = Array[StringName]([&"watch", &"taunt", &"guard"])

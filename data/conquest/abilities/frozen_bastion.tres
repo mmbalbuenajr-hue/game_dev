@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_qucqu"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_273kn"]
+
+[sub_resource type="Resource" id="Resource_j5b0a"]
+script = ExtResource("1_qucqu")
+kind = 12
+status = &"frost"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_2e8ro"]
+script = ExtResource("1_qucqu")
+kind = 3
+power = 2.0
+status = &"guard"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_273kn")
+id = &"frozen_bastion"
+display_name = "Frozen Bastion"
+words = "The ground around him freezes. Enemies there get colder until they can not move."
+aim = 19
+effects = Array[ExtResource("1_qucqu")]([SubResource("Resource_j5b0a")])
+self_effects = Array[ExtResource("1_qucqu")]([SubResource("Resource_2e8ro")])
+reach = 0
+look = &"frost"
+tags = Array[StringName]([&"ice", &"ground", &"hold"])

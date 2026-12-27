@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_w3pts"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_x2oxp"]
+
+[sub_resource type="Resource" id="Resource_4jxf4"]
+script = ExtResource("1_w3pts")
+kind = 3
+power = 0.26
+status = &"plague"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_x2oxp")
+id = &"contagion"
+display_name = "Contagion"
+words = "Its bite makes an enemy sick. The sickness goes on to whoever stands beside it."
+aim = 10
+effects = Array[ExtResource("1_w3pts")]([SubResource("Resource_4jxf4")])
+look = &"venom"
+tags = Array[StringName]([&"venom", &"crowd"])

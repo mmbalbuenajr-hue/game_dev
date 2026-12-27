@@ -14,9 +14,17 @@ var g: ConquestTableGame
 var _at: Dictionary = {} # unit id -> where it is drawn
 var _hit: Dictionary = {} # unit id -> s its blow still shows
 var _marks: Array[Dictionary] = [] # {"kind", "at", "to", "t", "for", "color"}
+var _ground: Dictionary = {} # changed ground: its number -> [colour, [spots], s left]
+var _dark: float = 0.0
 var _art: Dictionary = {}
 var _left: float = 0.0
 var _sound_left: float = 0.0
+
+
+const GROUND := {"web": Color("d8d4ca"), "roots": Color("845c3a"), "thorns": Color("845c3a"), "trap": Color("a8b4c0"), "fire": Color("f08838"), "frost": Color("a8dcf0"), "winter": Color("d0f0fc"), "mire": Color("54402e"), "hush": Color("8c8480"), "stones": Color("7ed4b0"), "shelter": Color("80a646"), "wall": Color("b8c8d4"),
+	"fortress": Color("f8ce68"), "grove": Color("5c9040"), "flag": Color("d04438"), "banner": Color("d04438"), "ash": Color("3a3440")}
+const LOOKS := {&"fire": Color("f89834"), &"frost": Color("c8ecf8"), &"bolt": Color("fff4a0"), &"roots": Color("9a6c42"), &"soul": Color("8ce0b8"), &"night": Color("7a4a96"), &"ash": Color("9a948e"), &"venom": Color("96b636"), &"holy": Color("fff0b0"), &"heal": Color("9be07a"), &"blood": Color("d04438"), &"crack": Color("bea078"),
+	&"dragon": Color("8ce0b8"), &"rupture": Color("6a3f82")}
 
 
 func _ready() -> void:
@@ -39,7 +47,37 @@ func _on_ticked(what: Array[Array]) -> void:
 				var from: Vector2 = _at.get(e[1], Vector2.ZERO)
 				_marks.append({"kind": "shot", "at": from, "to": spot(e[3]), "t": 0.0, "for": maxf(int(e[5]) / 15.0, 0.15), "color": Color("f4e6c0") if not e[6] else Color("ffb050")})
 			"use":
-				_marks.append({"kind": "glow", "at": _at.get(e[1], Vector2.ZERO), "to": Vector2.ZERO, "t": 0.0, "for": 0.5, "color": Color("ffe08a")})
+				var u := g.game.fight.units[e[1]]
+				var great := u.data.rarity >= FigurineData.Rarity.EPIC
+				var c: Color = LOOKS.get(u.ability.look, Color("ffe08a"))
+				_marks.append({"kind": "burst" if great else "glow", "at": _at.get(e[1], Vector2.ZERO), "to": Vector2.ZERO, "t": 0.0, "for": 0.9 if great else 0.5, "color": c})
+				if e[3] != Vector2i(-1, -1) and great:
+					_marks.append({"kind": "burst", "at": spot(e[3]), "to": Vector2.ZERO, "t": -0.15, "for": 0.8, "color": c})
+				if u.ability.look == &"night":
+					_dark = 4.0
+				if great:
+					_tap(&"shield_slam", -36.0)
+			"zone":
+				var spots: Array[Vector2] = []
+				for y in g.game.rules.board.y:
+					for x in g.game.rules.board.x:
+						if ConquestHex.gap(Vector2i(x, y), e[4]) <= int(e[5]):
+							spots.append(spot(Vector2i(x, y)))
+				_ground[e[1]] = [GROUND.get(e[2], Color.WHITE), spots, int(e[6]) / 15.0, e[2]]
+			"gone":
+				_ground.erase(e[1])
+			"spark":
+				_marks.append({"kind": "bolt", "at": _at.get(e[1], Vector2.ZERO), "to": _at.get(e[2], Vector2.ZERO), "t": 0.0, "for": 0.25, "color": Color("fff4a0")})
+			"soul":
+				_marks.append({"kind": "shot", "at": _at.get(e[1], Vector2.ZERO), "to": _at.get(e[2], Vector2.ZERO), "t": 0.0, "for": 0.6, "color": Color("8ce0b8")})
+			"line":
+				_marks.append({"kind": "bolt", "at": _at.get(e[1], Vector2.ZERO), "to": spot(e[2]), "t": 0.0, "for": 0.4, "color": LOOKS.get(g.game.fight.units[e[1]].ability.look, Color("f0f0e8"))})
+			"guarded":
+				_marks.append({"kind": "glow", "at": _at.get(e[2], Vector2.ZERO), "to": Vector2.ZERO, "t": 0.0, "for": 0.4, "color": Color("cfe4f4")})
+			"push", "leap":
+				_marks.append({"kind": "glow", "at": _at.get(e[1], Vector2.ZERO), "to": Vector2.ZERO, "t": 0.0, "for": 0.35, "color": Color("bea078")})
+			"rise", "undying":
+				_marks.append({"kind": "burst", "at": _at.get(e[1], Vector2.ZERO), "to": Vector2.ZERO, "t": 0.0, "for": 0.7, "color": Color("8ce0b8")})
 			"heal":
 				_marks.append({"kind": "glow", "at": _at.get(e[1], Vector2.ZERO), "to": Vector2.ZERO, "t": 0.0, "for": 0.4, "color": Color("9be07a")})
 			"fall":
@@ -71,6 +109,11 @@ func _process(delta: float) -> void:
 		_marks[i]["t"] += delta
 		if _marks[i]["t"] >= _marks[i]["for"]:
 			_marks.remove_at(i)
+	_dark = maxf(_dark - delta, 0.0)
+	for id: int in _ground.keys():
+		_ground[id][2] -= delta
+		if float(_ground[id][2]) <= 0.0:
+			_ground.erase(id)
 	if g.game and g.game.fight:
 		for u in g.game.fight.units:
 			var to := spot(u.cell)
@@ -91,6 +134,16 @@ func _draw() -> void:
 			for i in n:
 				_figure(a.units[i]["id"], side, spot(ConquestDeployment.on_board(a.units[i]["cell"], side, g.game.rules)), false, 1.0)
 		return
+	for id: int in _ground: # webs, fires, groves: a few points on each tile
+		var c: Color = _ground[id][0]
+		var spots: Array = _ground[id][1]
+		for i in spots.size():
+			var at: Vector2 = (spots[i] as Vector2).round()
+			var up := (Time.get_ticks_msec() / 160 + i * 3) % 3
+			draw_rect(Rect2(at + Vector2(-2, -1), Vector2(4, 2)), Color(c, 0.55))
+			draw_rect(Rect2(at + Vector2(-1 + up, -1 - (up if _ground[id][3] == "fire" else 0)), Vector2(1, 1)), c.lightened(0.35))
+	if _dark > 0.0:
+		draw_rect(Rect2(FIELD, Vector2(40, 20)), Color(0.05, 0.02, 0.12, minf(_dark, 1.0) * 0.55))
 	var units := g.game.fight.units.duplicate()
 	units.sort_custom(func(a: ConquestUnit, b: ConquestUnit) -> bool: return (_at.get(a.id, Vector2.ZERO) as Vector2).y < (_at.get(b.id, Vector2.ZERO) as Vector2).y)
 	for u: ConquestUnit in units:
@@ -104,6 +157,14 @@ func _draw() -> void:
 		if m["kind"] == "shot":
 			var at: Vector2 = (m["at"] as Vector2).lerp(m["to"], k) - Vector2(0, 4.0 + sin(k * PI) * 3.0)
 			draw_rect(Rect2(at.round(), Vector2(2, 1)), m["color"])
+		elif k < 0.0:
+			continue
+		elif m["kind"] == "bolt":
+			draw_line((m["at"] as Vector2) + Vector2(0, -4), (m["to"] as Vector2) + Vector2(0, -4), Color(m["color"], 1.0 - k), 1.0)
+		elif m["kind"] == "burst": # an ability of one of the great ones
+			for i in 10:
+				var w := i * TAU / 10.0
+				draw_rect(Rect2(((m["at"] as Vector2) + Vector2(cos(w) * 9.0, sin(w) * 5.0) * sqrt(k) + Vector2(0, -3)).round(), Vector2(2, 2) if k < 0.5 else Vector2.ONE), Color(m["color"], 1.0 - k * k))
 		else:
 			for i in 4:
 				var w := i * PI / 2.0 + k * 2.0

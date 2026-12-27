@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/dirty_arrows.tres" id="1_0luq3"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/harassing_arrows.tres" id="1_0luq3"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_f0tv3"]
 
 [resource]
@@ -12,12 +12,12 @@ role = 2
 faction = &"goblinkin"
 rarity = 1
 lore = "He keeps his arrows in the stew pot. This explains the arrows. It also explains the stew."
-damage = 7.9
+damage = 9.200000000000001
 damage_kind = &"pierce"
 attack_speed = 0.95
 attack_range = 4
 crit_chance = 0.08
-health = 47.0
+health = 54.0
 armor = 0.3
 magic_resist = 0.4
 move_speed = 1.4

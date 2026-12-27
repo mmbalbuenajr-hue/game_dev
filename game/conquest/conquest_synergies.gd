@@ -33,7 +33,7 @@ static func bonuses(army: ConquestArmy) -> Array[Dictionary]:
 	for u in army.units:
 		out.append({})
 	for found in of(army):
-		if int(found["step"]) < 0:
+		if int(found["step"]) < 0 or (found["synergy"] as FigurineSynergy).bonuses.size() <= int(found["step"]):
 			continue
 		var s: FigurineSynergy = found["synergy"]
 		var give: Dictionary = s.bonuses[found["step"]]

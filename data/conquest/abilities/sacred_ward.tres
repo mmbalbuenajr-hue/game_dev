@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_uk2kk"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_j3byy"]
+
+[sub_resource type="Resource" id="Resource_hftd2"]
+script = ExtResource("1_uk2kk")
+kind = 3
+power = 0.6
+status = &"ward"
+seconds = 3.5
+
+[sub_resource type="Resource" id="Resource_36lnx"]
+script = ExtResource("1_uk2kk")
+kind = 1
+power = 2.0
+
+[resource]
+script = ExtResource("2_j3byy")
+id = &"sacred_ward"
+display_name = "Sacred Ward"
+words = "A friend who is badly hurt takes much less damage for a while."
+aim = 3
+effects = Array[ExtResource("1_uk2kk")]([SubResource("Resource_hftd2"), SubResource("Resource_36lnx")])
+friends_are = &"wounded"
+reach = 4
+look = &"holy"
+tags = Array[StringName]([&"guard", &"heal"])

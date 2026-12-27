@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/spring_rain.tres" id="1_0pdhc"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/wrath_of_the_forest.tres" id="1_0pdhc"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_2knua"]
 
 [resource]
@@ -14,18 +14,17 @@ second_faction = &"woodland"
 rarity = 5
 most_in_army = 1
 lore = "Before there was a king there was a forest, and before there was a forest there was this one tree, and it was lonely."
-damage = 15.200000000000001
+damage = 20.6
 damage_kind = &"holy"
 attack_speed = 0.7
 attack_range = 2
 crit_chance = 0.03
-health = 243.0
+health = 330.0
 armor = 1.5
 magic_resist = 4.0
 weak_to = Array[StringName]([&"fire"])
 status_resist = 0.3
 move_speed = 1.0
 ability = ExtResource("1_0pdhc")
-energy_max = 50.0
 energy_start = 25.0
 energy_per_attack = 12.0

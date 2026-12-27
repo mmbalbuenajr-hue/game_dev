@@ -6,11 +6,20 @@
 script = ExtResource("1_4cjrs")
 id = &"commander"
 display_name = "War Council"
-words = "Leaders who talk to each other."
+words = "That one! Now!"
 kind = 1
 key = &"commander"
-steps = PackedInt32Array(2)
-bonuses = Array[Dictionary]([{
-"energy": 12,
-"health": 6
+steps = PackedInt32Array(2, 3)
+powers = Array[Dictionary]([{
+"every": 6.5,
+"first": 3.0,
+"mark": 12,
+"might": 16
+}, {
+"every": 5.0,
+"first": 2.0,
+"mark": 16,
+"might": 22
 }])
+step_words = Array[String](["A leader points at an enemy. Friends near him hit harder and all go for it.", "More often."])
+plan = "Go for the leaders. An Oathbreaker makes nobody listen to them."

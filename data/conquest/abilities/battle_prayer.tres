@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_pml6f"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_gukft"]
+
+[sub_resource type="Resource" id="Resource_5e6d0"]
+script = ExtResource("1_pml6f")
+kind = 3
+power = 0.95
+status = &"mending"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_gukft")
+id = &"battle_prayer"
+display_name = "Battle Prayer"
+words = "All friends near him get health back for some seconds."
+aim = 4
+effects = Array[ExtResource("1_pml6f")]([SubResource("Resource_5e6d0")])
+radius = 2
+look = &"holy"
+tags = Array[StringName]([&"heal"])

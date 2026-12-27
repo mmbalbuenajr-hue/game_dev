@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_yfd21"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_4mych"]
+
+[sub_resource type="Resource" id="Resource_flk1v"]
+script = ExtResource("1_yfd21")
+kind = 3
+power = 0.14
+status = &"chill"
+seconds = 1.6
+
+[sub_resource type="Resource" id="Resource_7rdpc"]
+script = ExtResource("1_yfd21")
+power = 0.1
+
+[resource]
+script = ExtResource("2_4mych")
+id = &"frost"
+display_name = "Frost"
+words = "Enemies in it get colder and colder."
+foes = Array[ExtResource("1_yfd21")]([SubResource("Resource_flk1v"), SubResource("Resource_7rdpc")])

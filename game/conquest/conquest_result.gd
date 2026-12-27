@@ -25,7 +25,8 @@ static func of(f: ConquestFight) -> ConquestResult:
 		r.strength[side] = f.strength(side)
 		r.left[side] = f.left_of(side)
 	for u in f.units:
-		r.units.append({"id": u.data.id, "side": u.side, "alive": u.alive, "called": u.called, "dealt": u.dealt / 100, "healed": u.healed / 100, "kills": u.kills})
+		r.units.append({"id": u.data.id, "side": u.side, "alive": u.alive, "called": u.called, "dealt": u.dealt / 100, "healed": u.healed / 100, "kills": u.kills,
+			"taken": u.taken / 100, "saved": u.saved / 100, "uses": u.uses, "held": float(u.held) / f.rules.ticks_per_second, "lived": float(u.fell_at if u.fell_at >= 0 and not u.alive else f.tick) / f.rules.ticks_per_second, "risen": u.risen})
 	return r
 
 

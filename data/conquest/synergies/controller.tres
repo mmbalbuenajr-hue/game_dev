@@ -5,14 +5,17 @@
 [resource]
 script = ExtResource("1_17oqa")
 id = &"controller"
-display_name = "Hard to Move"
-words = "What holds the enemy holds it longer."
+display_name = "Field Dominance"
+words = "Where they look, the ground is bad."
 kind = 1
 key = &"controller"
 steps = PackedInt32Array(2, 4)
-bonuses = Array[Dictionary]([{
-"craft": 20
+powers = Array[Dictionary]([{
+"mire": 2.5,
+"wide": 0
 }, {
-"craft": 40,
-"energy": 10
+"mire": 3.5,
+"wide": 1
 }])
+step_words = Array[String](["Each ability of theirs leaves mud under the enemy. Whoever is in it walks slowly.", "A lot of mud."])
+plan = "Riders and jumpers get out of it, and to them."

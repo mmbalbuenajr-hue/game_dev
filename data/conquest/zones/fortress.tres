@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_4np51"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_v1r3a"]
+
+[sub_resource type="Resource" id="Resource_hb06g"]
+script = ExtResource("1_4np51")
+kind = 3
+power = 0.5
+status = &"ward"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_v1r3a")
+id = &"fortress"
+display_name = "Fortress"
+words = "Friends in it take only half the damage."
+friends = Array[ExtResource("1_4np51")]([SubResource("Resource_hb06g")])

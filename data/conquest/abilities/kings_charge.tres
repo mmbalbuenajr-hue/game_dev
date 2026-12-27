@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_uj6sb"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_5hvq4"]
+
+[sub_resource type="Resource" id="Resource_8cnyn"]
+script = ExtResource("1_uj6sb")
+power = 2.1
+
+[sub_resource type="Resource" id="Resource_f511w"]
+script = ExtResource("1_uj6sb")
+kind = 8
+
+[sub_resource type="Resource" id="Resource_ykbwv"]
+script = ExtResource("1_uj6sb")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.9
+
+[resource]
+script = ExtResource("2_5hvq4")
+id = &"kings_charge"
+display_name = "King's Charge"
+words = "A charge in full armor. It hits everybody near the end of it and throws them back."
+aim = 5
+effects = Array[ExtResource("1_uj6sb")]([SubResource("Resource_8cnyn"), SubResource("Resource_f511w"), SubResource("Resource_ykbwv")])
+reach = 9
+splash = 0.5
+cooldown = 5.0
+look = &"dust"
+tags = Array[StringName]([&"charge", &"push", &"crowd"])

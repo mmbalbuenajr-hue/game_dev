@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/hunting_falcon.tres" id="1_fl1l6"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_eyr6q"]
+
+[resource]
+script = ExtResource("2_eyr6q")
+id = &"falconer"
+display_name = "Falconer"
+words = "His eyes are in the sky."
+role = 6
+faction = &"wildfolk"
+rarity = 1
+lore = "The bird is called Lady Anne. She has her own chair at his table, and she eats first."
+damage = 8.3
+damage_kind = &"pierce"
+attack_speed = 0.8
+attack_range = 4
+health = 93.0
+armor = 1.3
+magic_resist = 1.4
+move_speed = 1.5
+targeting = 4
+ability = ExtResource("1_fl1l6")
+energy_max = 50.0
+energy_start = 35.0
+energy_per_attack = 12.0

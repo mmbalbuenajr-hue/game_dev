@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_vsinq"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_k5q2w"]
+
+[sub_resource type="Resource" id="Resource_xxcky"]
+script = ExtResource("1_vsinq")
+kind = 3
+power = 0.32
+status = &"ward"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_k5q2w")
+id = &"shelter"
+display_name = "Shelter"
+words = "Friends in it take less damage."
+friends = Array[ExtResource("1_vsinq")]([SubResource("Resource_xxcky")])

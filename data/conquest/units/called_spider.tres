@@ -1,21 +1,19 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/dirty_arrows.tres" id="1_u7hcf"]
-[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_ua4ek"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="1_6xuss"]
 
 [resource]
-script = ExtResource("2_ua4ek")
+script = ExtResource("1_6xuss")
 id = &"called_spider"
 display_name = "Small Spider"
 words = "Its name is Margaret."
 role = 11
 faction = &"woodland"
 called_only = true
-damage = 9.1
+damage = 11.100000000000001
 damage_kind = &"pierce"
 crit_chance = 0.08
-health = 58.0
+health = 75.0
 armor = 0.5
 weak_to = Array[StringName]([&"fire"])
 move_speed = 2.0
-ability = ExtResource("1_u7hcf")

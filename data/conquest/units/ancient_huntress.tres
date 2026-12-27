@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/arrow_storm.tres" id="1_jiajf"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/relentless_hunt.tres" id="1_jiajf"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_0smhp"]
 
 [resource]
@@ -13,17 +13,19 @@ faction = &"ancient"
 second_faction = &"wildfolk"
 rarity = 3
 lore = "She counts the years in deer. She stopped counting when there were more years than deer."
-damage = 11.0
+damage = 11.3
 damage_kind = &"pierce"
 attack_speed = 0.8
 attack_range = 5
 crit_chance = 0.08
 strong_against = Array[int]([11])
-health = 68.0
+health = 70.0
 armor = 0.8999999999999999
 magic_resist = 1.2000000000000002
 status_resist = 0.1
 move_speed = 1.4
+targeting = 3
 ability = ExtResource("1_jiajf")
+energy_max = 55.0
 energy_start = 20.0
 energy_per_attack = 12.0

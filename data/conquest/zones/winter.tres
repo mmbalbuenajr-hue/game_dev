@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_j0jwe"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_35g8b"]
+
+[sub_resource type="Resource" id="Resource_1ekhh"]
+script = ExtResource("1_j0jwe")
+kind = 3
+power = 0.14
+status = &"chill"
+seconds = 1.8
+
+[sub_resource type="Resource" id="Resource_v22ki"]
+script = ExtResource("1_j0jwe")
+power = 0.16
+
+[resource]
+script = ExtResource("2_35g8b")
+id = &"winter"
+display_name = "Winter"
+words = "Enemies in it get colder and colder. It grows."
+foes = Array[ExtResource("1_j0jwe")]([SubResource("Resource_1ekhh"), SubResource("Resource_v22ki")])
+grows = true

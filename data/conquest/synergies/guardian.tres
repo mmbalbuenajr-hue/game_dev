@@ -5,14 +5,21 @@
 [resource]
 script = ExtResource("1_p3qmw")
 id = &"guardian"
-display_name = "Strong Wall"
-words = "Guardians protect the whole army a little."
+display_name = "Formation of Steel"
+words = "Nobody gets past them."
 kind = 1
 key = &"guardian"
 steps = PackedInt32Array(2, 4)
-bonuses = Array[Dictionary]([{
-"armor": 0.7
+powers = Array[Dictionary]([{
+"every": 9.0,
+"first": 3.0,
+"shield": 7,
+"stands_in": 5.0
 }, {
-"armor": 1.4
+"every": 7.0,
+"first": 2.5,
+"shield": 11,
+"stands_in": 3.0
 }])
-for_all = true
+step_words = Array[String](["A guardian takes hits that were meant for weak friends near him. Now and then they lock shields: a small shield for all beside them.", "Much more often."])
+plan = "Pushing them away or breaking their shields opens the way."

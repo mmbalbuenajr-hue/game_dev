@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_xs3u0"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_0eck3"]
+
+[sub_resource type="Resource" id="Resource_4l13v"]
+script = ExtResource("1_xs3u0")
+kind = 3
+power = 0.15
+status = &"haste"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_0eck3")
+id = &"flag"
+display_name = "Small Flag"
+words = "Friends near it hit faster."
+friends = Array[ExtResource("1_xs3u0")]([SubResource("Resource_4l13v")])

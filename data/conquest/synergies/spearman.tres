@@ -5,15 +5,17 @@
 [resource]
 script = ExtResource("1_n4670")
 id = &"spearman"
-display_name = "Pike Block"
-words = "Long weapons together hit harder."
+display_name = "Braced Formation"
+words = "This ground is theirs."
 kind = 1
 key = &"spearman"
 steps = PackedInt32Array(2, 4)
-bonuses = Array[Dictionary]([{
-"armor": 0.8,
-"damage": 9
+powers = Array[Dictionary]([{
+"every": 5.0,
+"stab": 60
 }, {
-"armor": 1.6,
-"damage": 16
+"every": 3.0,
+"stab": 80
 }])
+step_words = Array[String](["Whoever comes near a spear is stopped and stabbed, also riders.", "Much more often."])
+plan = "Archers do not have to come near."

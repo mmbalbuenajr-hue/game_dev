@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/guardian_pursuit.tres" id="1_n5d5g"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_yxfpe"]
+
+[resource]
+script = ExtResource("2_yxfpe")
+id = &"iron_hound"
+display_name = "Iron Hound"
+words = "It does not eat. It does not sleep. It watches."
+role = 0
+faction = &"elemental"
+rarity = 2
+lore = "A smith made it for his daughter, because he was often away. She is a grandmother now. It still walks behind her."
+damage = 12.8
+damage_kind = &"blunt"
+attack_speed = 0.7
+crit_chance = 0.03
+strong_against = Array[int]([3])
+health = 198.0
+armor = 4.6
+magic_resist = 1.8
+status_resist = 0.15000000000000002
+move_speed = 2.0
+targeting = 8
+ability = ExtResource("1_n5d5g")
+energy_max = 50.0
+energy_start = 40.0
+energy_per_attack = 8.0

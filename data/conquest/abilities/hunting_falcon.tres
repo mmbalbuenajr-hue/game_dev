@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_4cx1v"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_j4joy"]
+
+[sub_resource type="Resource" id="Resource_qo3qe"]
+script = ExtResource("1_4cx1v")
+
+[sub_resource type="Resource" id="Resource_py2hn"]
+script = ExtResource("1_4cx1v")
+kind = 3
+power = 0.2
+status = &"mark"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_ru2pr"]
+script = ExtResource("1_4cx1v")
+kind = 3
+power = 0.4
+status = &"blind"
+
+[resource]
+script = ExtResource("2_j4joy")
+id = &"hunting_falcon"
+display_name = "Hunting Falcon"
+words = "His falcon flies over all of them, marks a weak enemy at the back and goes for its eyes."
+effects = Array[ExtResource("1_4cx1v")]([SubResource("Resource_qo3qe"), SubResource("Resource_py2hn"), SubResource("Resource_ru2pr")])
+reach = 9
+look = &"mark"
+tags = Array[StringName]([&"mark", &"weaken"])

@@ -5,13 +5,19 @@
 [resource]
 script = ExtResource("1_cv8k8")
 id = &"archer"
-display_name = "Many Bows"
-words = "Different archers, more lucky shots."
+display_name = "Coordinated Volley"
+words = "All bows, one enemy."
 kind = 1
 key = &"archer"
 steps = PackedInt32Array(2, 4)
-bonuses = Array[Dictionary]([{
-"crit": 4
+powers = Array[Dictionary]([{
+"every": 6.5,
+"first": 3.0,
+"share": 65
 }, {
-"crit": 8
+"every": 5.0,
+"first": 2.5,
+"share": 90
 }])
+step_words = Array[String](["Every few seconds all archers shoot together at one enemy: who is marked, held or hurt.", "More often, and harder."])
+plan = "Get to them. An archer with somebody beside him is lost."

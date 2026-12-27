@@ -12,11 +12,12 @@ const FRAME := Vector2(60, 40)
 const STAND := Vector2(27, 35) ## a figurine's middle and feet in its picture
 const CLIPS := {&"idle": [0, 2, 2.2], &"walk": [2, 4, 9.0], &"strike": [6, 4, 14.0], &"work": [10, 2, 5.0], &"hurt": [12, 1, 6.0], &"fall": [13, 3, 9.0]} ## first, count, pictures a second
 const FLIES := {&"frost": 2, &"fire": 3, &"dark": 4, &"holy": 5, &"shock": 9} ## what a blow of a kind looks like in the air (fx.png)
-const SHOTS := {&"bone_archer": 1, &"goblin_archer": 1, &"slinger": 6, &"siege_brute": 6, &"goblin_trickster": 10, &"trapper": 11, &"giant_spider": 11, &"rootling": 8}
-const SIGNS: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"slow", &"poison", &"bleed", &"burn", &"haste", &"might", &"guard", &"broken", &"thirst"] ## states.png
+const SHOTS := {&"falconer": 12, &"crossbow_recruit": 14, &"witch_hunter": 16, &"field_medic": 15, &"peasant_levy": 0, &"bone_archer": 1, &"goblin_archer": 1, &"slinger": 6, &"siege_brute": 6, &"goblin_trickster": 10, &"trapper": 11, &"giant_spider": 11, &"rootling": 8}
+const SIGNS: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"slow", &"poison", &"bleed", &"burn", &"haste", &"might", &"guard", &"broken", &"thirst", &"silence", &"chill", &"plague", &"brittle", &"mark", &"weak", &"blind", &"swift", &"ward", &"mending", &"fury", &"undying", &"cover", &"laid"] ## states.png
+const FIRST: Array[StringName] = [&"mark", &"stun", &"freeze", &"silence", &"undying", &"taunt", &"root", &"weak", &"blind", &"brittle", &"laid", &"ward", &"fury", &"might", &"haste"] ## shown before the others: there is room for four
 const MINE := Color("7fb0dc")
 const THEIRS := Color("d4604a")
-const TRAILS: Array[Color] = [Color("f0e0b0"), Color("9fd860"), Color("c8ecf8"), Color("f8a040"), Color("8ce070"), Color("fff0b0"), Color("a8a49c"), Color("9be07a"), Color("8cb060"), Color("fff4a0"), Color("9fd860"), Color("e0d8c0")]
+const TRAILS: Array[Color] = [Color("f0e0b0"), Color("9fd860"), Color("c8ecf8"), Color("f8a040"), Color("8ce070"), Color("fff0b0"), Color("a8a49c"), Color("9be07a"), Color("8cb060"), Color("fff4a0"), Color("9fd860"), Color("e0d8c0"), Color("e8dcc0"), Color("f4f0e0"), Color("c8a070"), Color("9be07a"), Color("fff6c8")]
 const FONT := preload("res://assets/fonts/silkscreen.woff2")
 
 var rules: ConquestRules
@@ -40,6 +41,15 @@ var _art: Dictionary = {}
 var _shots: Array[Dictionary] = []
 var _marks: Array[Dictionary] = [] # rings, crosses, falling arrows: {"kind", "at", "t", "for", "size", "color"}
 var _words: Array[Dictionary] = [] # numbers and names that rise: {"text", "at", "t", "color", "for"}
+var _ground: Dictionary = {} # changed ground: its number -> {"kind", "side", "tiles", "left", "age"}
+var _spells: Array[Dictionary] = [] # pictures of abilities: {"look", "at", "t", "for", "big", "left"}
+var _rays: Array[Dictionary] = [] # souls, guards who jump in: {"kind", "from", "to", "t", "for"}
+var _title: Dictionary = {} # the great ones have their names called: {"who", "what", "side", "rank", "t"}
+var _news: Array[Dictionary] = [] # bonuses that show: {"synergy", "side", "t"}
+var _last_news: Dictionary = {}
+var _dark: float = 0.0 # the light goes out (s left)
+var shines: Dictionary = {} ## [side, bonus id] -> s its coat of arms still shines
+var names: bool = true ## abilities have their names called
 var _last_sound: Dictionary = {}
 var _shake: float = 0.0
 var _nudge := Vector2.ZERO # the tiles shake, the frame does not
@@ -144,6 +154,12 @@ func clear() -> void:
 	_shots.clear()
 	_marks.clear()
 	_words.clear()
+	_ground.clear()
+	_spells.clear()
+	_rays.clear()
+	_news.clear()
+	_title = {}
+	_dark = 0.0
 	awake = 0.0
 	cover = 1.0
 	hint_cells = []
@@ -190,6 +206,8 @@ func take(fight: ConquestFight) -> void:
 			a.clip_t = 9.0
 		for state: StringName in u.states:
 			a.states[state] = float(u.states[state][0]) / fight.rules.ticks_per_second
+	for z in fight.zones.list:
+		_lay(z.index, z.data.id, z.side, z.tile, z.radius, float(z.left) / fight.rules.ticks_per_second)
 
 
 func _feel(a: Actor, u: ConquestUnit) -> void:
@@ -203,7 +221,10 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 	for id: int in actors:
 		_feel(actors[id], fight.units[id])
 	for e in what:
-		var a: Actor = actors.get(e[1]) if e.size() > 1 and String(e[0]) != "end" else null
+		if String(e[0]) in ["zone", "gone", "power", "react", "end"]:
+			_of_the_board(e, tick)
+			continue
+		var a: Actor = actors.get(e[1]) if e.size() > 1 else null
 		match String(e[0]):
 			"move":
 				a.from = a.at
@@ -220,7 +241,7 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 					_sound(&"skill_slash" if a.data.damage_kind == &"slash" else &"dash_whoosh", -22.0)
 			"shot":
 				var to: Vector2 = foot(e[3])
-				_shots.append({"from": a, "to": actors[e[2]] if int(e[2]) >= 0 else null, "at": to, "t": -int(e[4]) * tick, "for": maxf(int(e[5]) * tick, 0.06), "kind": SHOTS.get(a.data.id, FLIES.get(a.data.damage_kind, 0)), "big": e[6], "round": a.data.ability.radius if int(e[2]) < 0 else 0})
+				_shots.append({"from": a, "to": actors[e[2]] if int(e[2]) >= 0 else null, "at": to, "t": -int(e[4]) * tick, "for": maxf(int(e[5]) * tick, 0.06), "kind": SHOTS.get(a.data.id, FLIES.get(a.data.damage_kind, 0)), "big": e[6], "round": a.data.ability.radius if int(e[2]) < 0 else 0, "look": a.data.ability.look if e[6] and a.data.ability else &""})
 				_sound(&"dash_whoosh", -20.0)
 			"hurt":
 				var by: Actor = actors.get(e[4])
@@ -250,11 +271,51 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 			"spark":
 				var b: Actor = actors[e[2]]
 				_marks.append({"kind": "bolt", "at": a.at + Vector2(0, -10), "to": b.at + Vector2(0, -10), "t": 0.0, "for": 0.3, "size": 0.0, "color": Color("fff4b0")})
+			"push":
+				_marks.append({"kind": "puff", "at": a.at, "t": 0.0, "for": 0.4, "size": 8.0, "color": Color("a88e66")})
+				a.from = a.at
+				a.to = foot(e[3])
+				a.way = 0.0
+				a.takes = 0.2 / pace
+				_act(a, &"hurt", 0.0)
+			"guarded":
+				var weak: Actor = actors[e[2]]
+				_rays.append({"kind": "guard", "from": a.at + Vector2(0, -10), "to": weak.at + Vector2(0, -10), "t": 0.0, "for": 0.45})
+				_spell(&"shield", weak.at, 0.5, 0.7)
+				_word("GUARDED!", weak, Color("cfe4f4"), 0.8)
+				_sound(&"shield_block", -14.0)
+			"parry":
+				_word("TURNED!", a, Color("f4ecd0"), 0.8)
+				_marks.append({"kind": "spark", "at": a.at + Vector2(-5 if a.left else 5, -12), "t": 0.0, "for": 0.25, "size": 7.0, "color": Color("fff0c8")})
+				_sound(&"tool_clink", -10.0)
+			"miss":
+				_word("MISS", actors[e[2]], Color("a8a49c"), 0.6)
+			"line":
+				_line(a, foot(e[2]), int(e[3]))
+			"clean":
+				_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.5, "size": 14.0, "color": Color("d8f0b0")})
+			"purged":
+				_marks.append({"kind": "burst", "at": a.at + Vector2(0, -10), "t": 0.0, "for": 0.5, "size": 15.0, "color": Color("fff0b0")})
+				_word("BROKEN!", a, Color("fff0b0"), 0.8)
+				_sound(&"shield_break", -14.0)
+			"splash":
+				_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.3, "size": 26.0, "color": Color("f0e0b0")})
+			"undying":
+				a.states[&"undying"] = 3.0
+				_word("NOT YET!", a, Color("ff9080"), 1.0)
+				_spell(&"soul", a.at)
+			"soul":
+				_rays.append({"kind": "soul", "from": a.at + Vector2(0, -6), "to": (actors[e[2]] as Actor).at + Vector2(0, -10), "t": 0.0, "for": 0.7})
 			"free":
 				a.states.erase(StringName(e[2]))
 				if e[2] == "freeze":
 					_marks.append({"kind": "burst", "at": a.at + Vector2(0, -8), "t": 0.0, "for": 0.4, "size": 14.0, "color": Color("d8f4fc")})
 			"rise":
+				a.fallen = -1.0
+				a.at = foot(fight.units[a.id].cell)
+				a.to = a.at
+				a.way = 1.0
+				a.shown = 0.0
 				a.share = float(fight.units[a.id].health) / fight.units[a.id].most
 				a.states.clear()
 				a.rising = 1.0
@@ -287,42 +348,220 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 
 
 func _use(a: Actor, id: StringName, square: Vector2i, tick: float) -> void:
-	_word(a.data.ability.display_name.to_upper(), a, MINE.lightened(0.45) if a.side == mine else THEIRS.lightened(0.45), 1.1)
-	if square != Vector2i(-1, -1):
-		_look(a, foot(square))
-	_act(a, &"work", 0.0)
-	var gold := Color("ecd08f")
 	var ability := a.data.ability
+	if names:
+		if a.data.rarity >= FigurineData.Rarity.EPIC and (_title.is_empty() or int(_title["rank"]) <= a.data.rarity or float(_title["t"]) > 0.9):
+			_title = {"who": a.data.display_name, "what": ability.display_name, "side": a.side, "rank": a.data.rarity, "t": 0.0}
+		elif not ability.always_on() or ability.cooldown > 2.0:
+			_word(ability.display_name.to_upper(), a, MINE.lightened(0.45) if a.side == mine else THEIRS.lightened(0.45), 1.0)
+	var on := foot(square) if square != Vector2i(-1, -1) else a.at
+	_look(a, on)
+	if not ability.always_on():
+		_act(a, &"work", 0.0)
+	var look: Array = ConquestSpells.LOOKS.get(ability.look, [])
+	var flies := (a.data.shoots() or ability.reach > 3) and ability.aim in [FigurineAbility.Aim.TARGET, FigurineAbility.Aim.AREA] # (then it is seen when it lands)
+	if not look.is_empty() and not flies:
+		var wait := -(ability.cast if ability.cast > 0.0 else 0.25) * tick * 20.0 if ability.aim in [FigurineAbility.Aim.TARGET, FigurineAbility.Aim.AROUND, FigurineAbility.Aim.AREA] else 0.0
+		var there := a.at if look[0] == &"self" or ability.aim in [FigurineAbility.Aim.AROUND, FigurineAbility.Aim.ON_DEATH] else on
+		_spell(ability.look, there, 1.0, 1.0 if ability.radius < 2 or look[0] != &"place" else 1.6, wait, a.left)
+		if ability.radius >= 1 and look[0] == &"place" and ability.aim in [FigurineAbility.Aim.AREA, FigurineAbility.Aim.GROUND, FigurineAbility.Aim.AROUND]:
+			_all_round(ability.look, there, ability.radius, wait)
+		_sound(look[2], -10.0 if a.data.rarity >= FigurineData.Rarity.EPIC else -15.0)
 	var wide := (ability.radius + 0.5) * HEX.x
 	match ability.aim:
 		FigurineAbility.Aim.AROUND:
-			var dares := ability.effects.any(func(x: FigurineEffect) -> bool: return x.status == &"taunt")
-			_marks.append({"kind": "ring", "at": a.at, "t": -5.0 * tick, "for": 0.45, "size": wide, "color": gold if dares else Color("e8e4d8")})
-			if a.data.role == FigurineData.Role.MONSTER:
-				_marks.append({"kind": "crack", "at": a.at, "t": -5.0 * tick, "for": 0.9, "size": wide, "color": Color("1c1210")})
-				_shake = 0.25
-				_sound(&"shield_slam", -12.0)
-			else:
-				_sound(&"shield_block" if dares else &"skill_slash", -12.0)
-			if not dares:
-				_act(a, &"strike", 0.0)
+			_marks.append({"kind": "ring", "at": a.at, "t": -5.0 * tick, "for": 0.45, "size": wide, "color": Color("e8e4d8")})
+			_act(a, &"strike", 0.0)
 		FigurineAbility.Aim.CHAIN:
 			_marks.append({"kind": "bolt", "at": a.at + Vector2(0, -14), "to": foot(square) + Vector2(0, -10), "t": -5.0 * tick, "for": 0.35, "size": 0.0, "color": Color("fff4b0")})
-			_sound(&"rock_break", -12.0)
-		FigurineAbility.Aim.ON_DEATH:
-			_marks.append({"kind": "puff", "at": a.at, "t": 0.0, "for": 0.8, "size": 24.0, "color": Color("7aa040")})
-		FigurineAbility.Aim.FRIENDS:
-			_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.7, "size": wide, "color": gold})
-			_marks.append({"kind": "ring", "at": a.at, "t": -0.15, "for": 0.7, "size": wide, "color": gold})
-			_sound(&"shield_ready", -14.0)
+		FigurineAbility.Aim.FRIENDS, FigurineAbility.Aim.GROUND:
+			_marks.append({"kind": "ring", "at": on, "t": 0.0, "for": 0.7, "size": wide, "color": Color("ecd08f")})
 		FigurineAbility.Aim.CHARGE:
 			a.charging = true
-			_sound(&"hoof_step", -8.0)
-		FigurineAbility.Aim.CALL:
+		FigurineAbility.Aim.CALL, FigurineAbility.Aim.RAISE:
 			_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.8, "size": wide, "color": Color("9060b0")})
-			_sound(&"wings_flap", -10.0)
-		FigurineAbility.Aim.FRIEND:
-			_sound(&"potion_drink", -16.0)
+	if ability.look in [&"crack", &"rupture"]:
+		_shake = 0.45
+	if ability.look in [&"night", &"ash"] and a.data.rarity >= FigurineData.Rarity.LEGENDARY:
+		_dark = 5.0 if ability.look == &"night" else 3.0
+
+
+## A picture of an ability: `k` of its time, `big` as large, after `wait` (negative s).
+func _spell(look: StringName, at: Vector2, k: float = 1.0, big: float = 1.0, wait: float = 0.0, left: bool = false) -> void:
+	if _spells.size() < 40 and ConquestSpells.has(look):
+		_spells.append({"look": look, "at": at, "t": wait, "for": float(ConquestSpells.LOOKS[look][1]) * k, "big": big, "left": left})
+
+
+## And smaller ones on the tiles round it.
+func _all_round(look: StringName, at: Vector2, radius: int, wait: float) -> void:
+	for i in 6:
+		var w := i * TAU / 6.0 + PI / 6.0
+		_spell(look, at + Vector2(cos(w) * HEX.x, sin(w) * ROW) * (1.0 if radius < 2 else 1.7), 0.8, 0.6, wait - 0.06 - i * 0.03, i % 2 == 0)
+
+
+func _line(a: Actor, to: Vector2, reach: int) -> void:
+	var from := a.at + Vector2(0, -10)
+	var end := from + (to + Vector2(0, -10) - from).normalized() * reach * HEX.x
+	if a.data.ability.look == &"dragon":
+		_rays.append({"kind": "dragon", "from": from - (end - from) * 0.25, "to": end + (end - from) * 0.15, "t": 0.0, "for": 1.3})
+		_shake = 0.2
+		_sound(&"griffin_cry", -10.0)
+		_sound(&"spell_fire", -10.0)
+	else:
+		_rays.append({"kind": "thrust", "from": from, "to": end, "t": -0.15, "for": 0.35})
+		_sound(&"skill_thrust", -14.0)
+
+
+# ---------------------------------------------------------------- the ground, and what the bonuses do
+
+func _of_the_board(e: Array, tick: float) -> void:
+	match String(e[0]):
+		"zone":
+			_lay(e[1], StringName(e[2]), e[3], e[4], e[5], int(e[6]) * tick)
+		"gone":
+			if _ground.has(e[1]):
+				_ground[e[1]]["left"] = minf(float(_ground[e[1]]["left"]), 0.25)
+		"react":
+			var a: Actor = actors[e[2]]
+			match String(e[1]):
+				"steam":
+					_spell(&"smoke", a.at, 1.3, 1.3)
+					_word("STEAM!", a, Color("f0ece0"), 1.0)
+					_sound(&"spell_fire", -12.0)
+				"spark":
+					_spell(&"bolt", a.at)
+					_word("IT JUMPS!", a, Color("fff4b0"), 1.0)
+					_sound(&"spell_thunder", -12.0)
+				"ice":
+					_marks.append({"kind": "burst", "at": a.at + Vector2(0, -8), "t": 0.0, "for": 0.4, "size": 14.0, "color": Color("d8f4fc")})
+		"power":
+			_power(e[1], StringName(e[2]), int(e[3]), e[4])
+
+
+func _power(side: int, id: StringName, who: int, tile: Vector2i) -> void:
+	shines[[side, id]] = 1.4
+	var s := ConquestBook.synergy(id)
+	var how: Array = ConquestSpells.BONDS.get(id, [])
+	if s == null or how.is_empty():
+		return
+	var at := foot(tile)
+	if who >= 0 and actors.has(who):
+		at = (actors[who] as Actor).at
+	_marks.append({"kind": "ring", "at": at, "t": 0.0, "for": 0.5, "size": 18.0, "color": how[1]})
+	_marks.append({"kind": "arms", "at": at + Vector2(0, -34), "t": 0.0, "for": 0.9, "size": 0.0, "color": Color.WHITE, "synergy": s})
+	if id in [&"warrior", &"spearman", &"controller"]: # (often: no more than that)
+		return
+	_spell(how[0], at, 0.9, 0.9)
+	var now := Time.get_ticks_msec()
+	if names and now - int(_last_news.get([side, id], -99999)) > 6000:
+		_last_news[[side, id]] = now
+		_news.append({"synergy": s, "side": side, "t": 0.0})
+		if _news.size() > 3:
+			_news.pop_front()
+	_sound(ConquestSpells.LOOKS[how[0]][2], -16.0)
+
+
+func _lay(index: int, kind: StringName, side: int, tile: Vector2i, radius: int, left: float) -> void:
+	var tiles: Array[Vector2i] = []
+	for y in rules.board.y:
+		for x in rules.board.x:
+			if ConquestHex.gap(Vector2i(x, y), tile) <= radius:
+				tiles.append(Vector2i(x, y))
+	_ground[index] = {"kind": kind, "side": side, "tile": tile, "tiles": tiles, "left": left, "age": float(_ground[index]["age"]) if _ground.has(index) else 0.0}
+
+
+func _draw_ground() -> void:
+	for index: int in _ground:
+		var g: Dictionary = _ground[index]
+		var fade := minf(minf(float(g["age"]) * 4.0, float(g["left"]) * 3.0), 1.0)
+		for i in (g["tiles"] as Array).size():
+			var c: Vector2i = g["tiles"][i]
+			ConquestSpells.ground(self, g["kind"], corner(c) + _nudge, int(_t * 5.0) + i * 3 + index, Color(1, 1, 1, fade * 0.92))
+		if g["kind"] in [&"trap", &"web", &"roots", &"thorns"]:
+			continue
+		var c := MINE if g["side"] == mine else THEIRS # whose it is
+		for t: Vector2i in g["tiles"]:
+			_tint(Rect2(corner(t) + _nudge, HEX), Color(c, 0.35 * fade), 0)
+
+
+func _draw_flags() -> void:
+	for index: int in _ground:
+		var g: Dictionary = _ground[index]
+		if g["kind"] in ConquestSpells.FLAGS:
+			var k := 0.35 + 0.3 * fposmod(_t * 0.8, 1.0)
+			ConquestSpells.draw(self, &"banner", foot(g["tile"]) + Vector2(4, -4), minf(float(g["age"]) * 2.0, k), 1.0 if g["kind"] == &"banner" else 0.7, false, Color(1, 1, 1, minf(float(g["left"]) * 3.0, 1.0)))
+
+
+func _draw_ray(m: Dictionary) -> void:
+	var k := clampf(float(m["t"]) / float(m["for"]), 0.0, 1.0)
+	var from: Vector2 = m["from"]
+	var to: Vector2 = m["to"]
+	match String(m["kind"]):
+		"guard":
+			for i in 7:
+				draw_rect(Rect2(from.lerp(to, i / 6.0).round(), Vector2(3, 3)), Color(0.85, 0.94, 1.0, (1.0 - k) * 0.9))
+		"soul":
+			for i in 7:
+				var q := k * 1.3 - i * 0.05
+				if q > 0.0 and q < 1.0:
+					var at := from.lerp(to, q) + Vector2(sin(q * 9.0) * 4.0, -sin(q * PI) * 22.0)
+					draw_rect(Rect2(at.round(), Vector2.ONE * (4 - i / 2)), Color(Color("d8fff0") if i == 0 else Color("5fc8a4"), 1.0 - i * 0.12))
+		"thrust":
+			var q := minf(k * 2.2, 1.0)
+			var side := (to - from).orthogonal().normalized()
+			for o in [-2, -1, 0, 1, 2]:
+				draw_line((from + side * o).round(), (from.lerp(to, q) + side * o * 0.3).round(), Color(Color("fcfcf4") if o == 0 else Color("a8bcc8"), (1.0 - k) * (1.0 if absi(o) < 2 else 0.5)), 1.0)
+		"dragon":
+			var at := from.lerp(to, k)
+			var n := int(_t * 9.0) & 3
+			for i in 9: # fire falls from it
+				var q := k - i * 0.05
+				if q > 0.0:
+					var p := from.lerp(to, q) + Vector2(sin(i * 5.0) * 12.0, 8.0 + i * 1.5)
+					var big := 5.0 - i * 0.45
+					draw_rect(Rect2(p.round(), Vector2(big, big).round()), Color("fcdc80") if i < 3 else (Color("f08838") if i < 6 else Color("a83020")))
+			draw_set_transform(at.round(), 0.0, Vector2(-1.5 if to.x < from.x else 1.5, 1.5))
+			draw_texture_rect_region(FigurineArt.tex("dragon"), Rect2(-48, -44, 96, 64), Rect2(n * 96, 0, 96, 64), Color(1, 1, 1, minf(sin(k * PI) * 2.0, 0.9)))
+			draw_set_transform(Vector2.ZERO)
+
+
+## The names of the great ones across the top of the board; the bonuses at its sides.
+func _draw_title() -> void:
+	if not _title.is_empty():
+		var t := float(_title["t"])
+		var a := minf(minf(t * 6.0, (1.7 - t) * 3.0), 1.0)
+		var c := MINE if _title["side"] == mine else THEIRS
+		var big := FigurineArt.wide(_title["what"], 20)
+		var who := String(_title["who"]).to_upper()
+		var small := FONT.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		var half := maxf(big, small) / 2.0 + 26.0
+		var mid := size.x / 2.0
+		var y := 1.0
+		for i in 3:
+			var in_ := i * 9.0
+			draw_rect(Rect2(mid - half + in_, y, (half - in_) * 2.0, 33), Color(0.05, 0.03, 0.03, 0.36 * a))
+		for line: float in [y, y + 32.0]:
+			draw_rect(Rect2(mid - half + 8, line, half * 2 - 16, 1), Color(c.lightened(0.2), a))
+		draw_string(FONT, Vector2(roundf(mid - small / 2.0), y + 11), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(c.lightened(0.45), a))
+		for o: Vector2 in [Vector2(1, 1), Vector2(-1, 1)]:
+			FigurineArt.write_mid(self, _title["what"], Vector2(mid, y + 27) + o, 20, Color(0.06, 0.03, 0.02, a))
+		FigurineArt.write_mid(self, _title["what"], Vector2(mid, y + 27), 20, Color(1.0, 0.9, 0.62, a))
+	var down := [0, 0]
+	for n in _news:
+		var t := float(n["t"])
+		var a := minf(minf(t * 5.0, (2.4 - t) * 2.5), 1.0)
+		var s: FigurineSynergy = n["synergy"]
+		var own: bool = n["side"] == mine
+		var words := s.display_name.to_upper()
+		var w := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 22.0
+		var row: int = down[int(own)]
+		down[int(own)] += 1
+		var at := Vector2(14.0 - (1.0 - minf(t * 5.0, 1.0)) * 12.0, size.y - 30.0 - row * 17.0) if own else Vector2(size.x - 14.0 - w + (1.0 - minf(t * 5.0, 1.0)) * 12.0, 54.0 + row * 17.0)
+		at = at.round()
+		draw_rect(Rect2(at, Vector2(w, 15)), Color(0.05, 0.03, 0.03, 0.78 * a))
+		draw_rect(Rect2(at + Vector2(0, 14), Vector2(w, 1)), Color(MINE if own else THEIRS, a))
+		FigurineArt.emblem(self, s, at + Vector2(2, 0), FigurineArt.Rim.GOLD, Color(1, 1, 1, a))
+		draw_string(FONT, at + Vector2(18, 10), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.98, 0.9, 0.7, a))
 
 
 ## Nothing flies or rises any more.
@@ -330,6 +569,11 @@ func settle() -> void:
 	_words.clear()
 	_marks.clear()
 	_shots.clear()
+	_spells.clear()
+	_rays.clear()
+	_ground.clear()
+	_title = {}
+	_dark = 0.0
 	for id: int in actors:
 		var a: Actor = actors[id]
 		a.at = a.to
@@ -352,10 +596,18 @@ func _act(a: Actor, clip: StringName, from: float = -1.0) -> void:
 
 
 func _word(text: String, a: Actor, c: Color, lasts: float) -> void:
+	if text.length() > 4: # not the same word twice at once
+		for w in _words:
+			if w["text"] == text and float(w["t"]) < 0.5 and (w["at"] as Vector2).distance_to(a.at) < 70.0:
+				return
 	if _words.size() > 40:
 		_words.pop_front()
 	var half := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x / 2.0 + 4.0
 	var at := (a.at + Vector2(randf_range(-5, 5), -27)).clamp(Vector2(half, 28), Vector2(size.x - half, size.y))
+	if text.length() > 4: # names don't lie on one another
+		for i in 4:
+			if _words.any(func(w: Dictionary) -> bool: return String(w["text"]).length() > 4 and absf((w["at"] as Vector2).y - at.y) < 9.0 and absf((w["at"] as Vector2).x - at.x) < half + 24.0):
+				at.y = maxf(at.y - 9.0, 20.0)
 	_words.append({"text": text, "at": at, "t": 0.0, "color": c, "for": lasts})
 
 
@@ -380,6 +632,24 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_t += delta
+	_dark = maxf(_dark - delta, 0.0)
+	for index: int in _ground.keys():
+		_ground[index]["age"] += delta
+		_ground[index]["left"] -= delta
+		if float(_ground[index]["left"]) <= 0.0:
+			_ground.erase(index)
+	if not _title.is_empty():
+		_title["t"] += delta
+		if float(_title["t"]) > 1.7:
+			_title = {}
+	for i in range(_news.size() - 1, -1, -1):
+		_news[i]["t"] += delta
+		if float(_news[i]["t"]) > 2.4:
+			_news.remove_at(i)
+	for key: Array in shines.keys():
+		shines[key] = float(shines[key]) - delta
+		if float(shines[key]) <= 0.0:
+			shines.erase(key)
 	_shake = maxf(_shake - delta, 0.0)
 	for id: int in actors:
 		var a: Actor = actors[id]
@@ -409,7 +679,7 @@ func _process(delta: float) -> void:
 			a.clip_t = 0.0
 		elif a.clip == &"walk" and a.way >= 1.0 and a.clip_t > 0.12:
 			a.clip = &"idle"
-	for list: Array[Dictionary] in [_shots, _marks, _words]:
+	for list: Array[Dictionary] in [_shots, _marks, _words, _spells, _rays]:
 		for i in range(list.size() - 1, -1, -1):
 			list[i]["t"] = float(list[i]["t"]) + delta
 			if float(list[i]["t"]) >= float(list[i]["for"]):
@@ -423,6 +693,15 @@ func _process(delta: float) -> void:
 func _burst(s: Dictionary) -> void:
 	var at: Vector2 = s["at"]
 	var wide := (int(s["round"]) + 0.5) * HEX.x
+	var look: StringName = s["look"]
+	if ConquestSpells.has(look):
+		var place: bool = ConquestSpells.LOOKS[look][0] == &"place"
+		_spell(look, (s["to"] as Actor).at if s["to"] else at)
+		if place and int(s["round"]) > 0:
+			_all_round(look, at, s["round"], 0.0)
+			_marks.append({"kind": "ring", "at": at, "t": 0.0, "for": 0.5, "size": wide, "color": Color("e8e4d8")})
+		_sound(ConquestSpells.LOOKS[look][2], -14.0)
+		return
 	match int(s["kind"]):
 		2:
 			_marks.append({"kind": "ring", "at": at, "t": 0.0, "for": 0.5, "size": wide, "color": Color("c8ecf8")})
@@ -446,12 +725,19 @@ func _draw() -> void:
 		if (a.fallen >= 0.0) != (b.fallen >= 0.0):
 			return a.fallen >= 0.0
 		return a.at.y < b.at.y if a.at.y != b.at.y else a.id < b.id)
+	_draw_ground()
 	for m in _marks:
 		if m["kind"] in ["ring", "puff", "crack", "fire"] and float(m["t"]) >= 0.0:
 			_draw_mark(m)
 	for a: Actor in order:
 		if cover < 1.0 or a.side == mine:
 			_draw_actor(a)
+	_draw_flags()
+	for s in _spells:
+		if float(s["t"]) >= 0.0:
+			ConquestSpells.draw(self, s["look"], s["at"], float(s["t"]) / float(s["for"]), s["big"], s["left"])
+	if _dark > 0.0: # night over the board
+		draw_rect(Rect2(Vector2(RIM, RIM), board_size()), Color(0.05, 0.02, 0.12, minf(_dark, 1.0) * 0.5))
 	_draw_cloth()
 	for a: Actor in order:
 		if awake >= 1.0 and a.fallen < 0.0:
@@ -463,6 +749,9 @@ func _draw() -> void:
 	for m in _marks:
 		if not m["kind"] in ["ring", "puff", "crack", "fire"] and float(m["t"]) >= 0.0:
 			_draw_mark(m)
+	for m in _rays:
+		if float(m["t"]) >= 0.0:
+			_draw_ray(m)
 	for w in _words:
 		var k := float(w["t"]) / float(w["for"])
 		var wide := FONT.get_string_size(w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
@@ -472,6 +761,7 @@ func _draw() -> void:
 		for o: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 			draw_string(FONT, at + o, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.05, 0.03, 0.03, c.a * 0.9))
 		draw_string(FONT, at, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, c)
+	_draw_title()
 
 
 func _draw_tags() -> void:
@@ -567,8 +857,16 @@ func _draw_actor(a: Actor) -> void:
 			tint = Color(2.4, 2.0, 1.8, fade)
 		elif held:
 			tint = Color(0.62, 0.95, 1.5, fade)
-		elif a.states.has(&"poison"):
+		elif a.states.has(&"undying"):
+			tint = Color(1.5 + 0.4 * sin(_t * 12.0), 0.6, 0.55, fade)
+		elif a.states.has(&"chill"):
+			tint = Color(0.75, 0.95, 1.25, fade)
+		elif a.states.has(&"poison") or a.states.has(&"plague"):
 			tint = Color(0.85, 1.12, 0.72, fade)
+		if a.states.has(&"hidden"):
+			tint.a *= 0.22
+		if a.states.has(&"fury") or a.states.has(&"haste") and a.states.has(&"might"):
+			tint.r *= 1.25
 		var h := FRAME.y * minf(awake * 1.6, 1.0) # the life rises from the feet
 		draw_texture_rect_region(picture(a.data.id), Rect2(box.position + Vector2(0, FRAME.y - h), Vector2(FRAME.x, h)), Rect2((int(clip[0]) + n) * FRAME.x, FRAME.y - h, FRAME.x, h), tint)
 	draw_set_transform(Vector2.ZERO)
@@ -579,6 +877,10 @@ func _draw_actor(a: Actor) -> void:
 			var x := -10.0 + i * 5.0
 			var tall_ := 7.0 + (i * 7) % 5
 			draw_colored_polygon(PackedVector2Array([a.at + Vector2(x - 3, 2), a.at + Vector2(x, 2 - tall_), a.at + Vector2(x + 3, 2)]), Color(0.72, 0.93, 1.0, 0.75))
+	if a.states.has(&"ward"): # light round him
+		draw_set_transform(a.at.round() + Vector2(0, -10), 0.0, Vector2(0.8, 1.0))
+		draw_arc(Vector2.ZERO, 15.0, 0, TAU, 24, Color(1.0, 0.88, 0.5, 0.55 + 0.2 * sin(_t * 6.0)), 1.5)
+		draw_set_transform(Vector2.ZERO)
 	if a.states.has(&"root"):
 		_icon(8, a.at + Vector2(0, -2), Color.WHITE)
 	if a.states.has(&"burn"):
@@ -592,7 +894,7 @@ func _draw_actor(a: Actor) -> void:
 
 
 const TALL := {&"elder_treant": 36.0, &"ancient_treant": 36.0, &"forest_guardian": 30.0, &"siege_brute": 29.0, &"stone_golem": 28.0, &"abyssal_behemoth": 30.0, &"wolf": 17.0, &"dire_wolf": 17.0, &"war_hound": 17.0, &"wild_boar": 17.0, &"plague_rat": 13.0,
-	&"woodland_spider": 16.0, &"giant_spider": 21.0, &"called_spider": 13.0, &"rootling": 20.0}
+	&"iron_hound": 17.0, &"called_doll": 24.0, &"woodland_spider": 16.0, &"giant_spider": 21.0, &"called_spider": 13.0, &"rootling": 20.0}
 
 
 func _tall(a: Actor) -> float:
@@ -613,9 +915,10 @@ func _draw_bar(a: Actor) -> void:
 		var full := a.energy >= 1.0
 		draw_rect(Rect2(at + Vector2(1, 4), Vector2(floorf(18.0 * a.energy), 1)), Color("fff0b0") if full and fmod(_t, 0.4) < 0.2 else Color("e8b341"))
 	var signs: Array[int] = []
-	for i in SIGNS.size():
-		if a.states.has(SIGNS[i]):
-			signs.append(i)
+	for list: Array[StringName] in [FIRST, SIGNS]:
+		for state in list:
+			if a.states.has(state) and signs.size() < 4 and not SIGNS.find(state) in signs:
+				signs.append(SIGNS.find(state))
 	var x := at.x + 10.0 - signs.size() * 3.5
 	for i in signs:
 		draw_texture_rect_region(_signs, Rect2(x - 1.0, at.y - 8.0, 9, 9), Rect2(i * 9, 0, 9, 9))
@@ -662,6 +965,8 @@ func _draw_mark(m: Dictionary) -> void:
 			for i in 4:
 				var d := Vector2.RIGHT.rotated(i * PI / 2.0 + 0.6)
 				draw_line(at + d * (1.0 + k * 3.0), at + d * (2.0 + float(m["size"]) * (0.5 + k)), Color(c, 1.0 - k), 1.0)
+		"arms":
+			FigurineArt.emblem(self, m["synergy"], (at - Vector2(6, k * 9.0)).round(), FigurineArt.Rim.GOLD, Color(1, 1, 1, minf((1.0 - k) * 2.5, 1.0)))
 		"cross":
 			_icon(7, at - Vector2(0, k * 8.0), Color(1, 1, 1, 1.0 - k * k))
 		"bolt":

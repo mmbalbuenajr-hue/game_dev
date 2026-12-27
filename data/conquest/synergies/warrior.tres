@@ -5,15 +5,22 @@
 [resource]
 script = ExtResource("1_kn3f4")
 id = &"warrior"
-display_name = "Brothers in Arms"
-words = "Different warriors, more health."
+display_name = "Relentless Offense"
+words = "Hit after hit, till the great one."
 kind = 1
 key = &"warrior"
 steps = PackedInt32Array(2, 4, 6)
-bonuses = Array[Dictionary]([{
-"health": 6
+powers = Array[Dictionary]([{
+"blows": 6,
+"great": 70
 }, {
-"health": 11
+"blows": 5,
+"great": 90,
+"wide": 50
 }, {
-"health": 17
+"blows": 4,
+"great": 110,
+"wide": 70
 }])
+step_words = Array[String](["Every sixth hit is a great one: much harder, and it pushes the enemy back.", "Every fifth, and it hits those beside too.", "Every fourth."])
+plan = "They need time beside an enemy. Hold them, slow them, or stay away."

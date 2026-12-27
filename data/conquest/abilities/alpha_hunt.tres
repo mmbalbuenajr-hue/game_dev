@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_a8yfn"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_uff6b"]
+
+[sub_resource type="Resource" id="Resource_htkv1"]
+script = ExtResource("1_a8yfn")
+
+[sub_resource type="Resource" id="Resource_vmv7h"]
+script = ExtResource("1_a8yfn")
+kind = 3
+power = 0.15
+status = &"mark"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_oo0ko"]
+script = ExtResource("1_a8yfn")
+kind = 3
+power = 0.28
+status = &"haste"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_rv7n1"]
+script = ExtResource("1_a8yfn")
+kind = 3
+power = 0.4
+status = &"swift"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_uff6b")
+id = &"alpha_hunt"
+display_name = "Alpha Hunt"
+words = "It howls and marks an enemy. All beasts near run at it, faster and wilder."
+effects = Array[ExtResource("1_a8yfn")]([SubResource("Resource_htkv1"), SubResource("Resource_vmv7h")])
+friend_effects = Array[ExtResource("1_a8yfn")]([SubResource("Resource_oo0ko"), SubResource("Resource_rv7n1")])
+friend_radius = 4
+friends_are = &"beast"
+reach = 4
+look = &"claw"
+tags = Array[StringName]([&"mark", &"cheer"])

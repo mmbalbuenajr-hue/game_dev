@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_x2wcv"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_hdh5t"]
+
+[sub_resource type="Resource" id="Resource_e1lir"]
+script = ExtResource("1_x2wcv")
+power = 0.5
+
+[sub_resource type="Resource" id="Resource_m1hh4"]
+script = ExtResource("1_x2wcv")
+kind = 12
+status = &"fire"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_hdh5t")
+id = &"burning_sigil"
+display_name = "Burning Sigil"
+words = "Draws a sign of fire under a group. The ground burns for some seconds."
+aim = 1
+effects = Array[ExtResource("1_x2wcv")]([SubResource("Resource_e1lir"), SubResource("Resource_m1hh4")])
+reach = 4
+look = &"fire"
+tags = Array[StringName]([&"crowd", &"fire", &"ground"])

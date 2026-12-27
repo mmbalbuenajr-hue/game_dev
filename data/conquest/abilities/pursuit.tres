@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_vxwex"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_gvsc8"]
+
+[sub_resource type="Resource" id="Resource_jn43a"]
+script = ExtResource("1_vxwex")
+power = 1.4
+
+[sub_resource type="Resource" id="Resource_s45vx"]
+script = ExtResource("1_vxwex")
+power = 0.7
+seconds = 0.0
+only = &"wounded"
+
+[sub_resource type="Resource" id="Resource_fvrku"]
+script = ExtResource("1_vxwex")
+kind = 3
+power = 0.35
+status = &"slow"
+seconds = 2.5
+
+[resource]
+script = ExtResource("2_gvsc8")
+id = &"pursuit"
+display_name = "Pursuit"
+words = "Jumps at an enemy who is hurt and hangs on to its leg."
+aim = 6
+effects = Array[ExtResource("1_vxwex")]([SubResource("Resource_jn43a"), SubResource("Resource_s45vx"), SubResource("Resource_fvrku")])
+reach = 6
+cooldown = 5.0
+look = &"claw"
+tags = Array[StringName]([&"leap", &"execute"])

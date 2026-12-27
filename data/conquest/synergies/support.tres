@@ -5,12 +5,21 @@
 [resource]
 script = ExtResource("1_chxot")
 id = &"support"
-display_name = "Good Friends"
-words = "Supports make each other faster."
+display_name = "Battlefield Inspiration"
+words = "Small flags, big hearts."
 kind = 1
 key = &"support"
-steps = PackedInt32Array(2)
-bonuses = Array[Dictionary]([{
-"energy": 12,
-"health": 10
+steps = PackedInt32Array(2, 3)
+powers = Array[Dictionary]([{
+"every": 8.0,
+"first": 3.0,
+"lasts": 4.0,
+"wide": 1
+}, {
+"every": 6.0,
+"first": 2.0,
+"lasts": 5.0,
+"wide": 1
 }])
+step_words = Array[String](["A flag goes up where most friends stand. They hit faster near it.", "Nearly all the time."])
+plan = "It holds them in one place. Hit that place."

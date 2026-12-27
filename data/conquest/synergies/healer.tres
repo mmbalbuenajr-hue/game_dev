@@ -5,12 +5,19 @@
 [resource]
 script = ExtResource("1_kup74")
 id = &"healer"
-display_name = "Holy Hands"
-words = "Healers together start faster."
+display_name = "Mercy's Blessing"
+words = "Nobody dies today."
 kind = 1
 key = &"healer"
-steps = PackedInt32Array(2)
-bonuses = Array[Dictionary]([{
-"damage": 12,
-"energy": 12
+steps = PackedInt32Array(2, 3)
+powers = Array[Dictionary]([{
+"every": 7.0,
+"first": 2.0,
+"heal": 20
+}, {
+"every": 5.0,
+"first": 2.0,
+"heal": 26
 }])
+step_words = Array[String](["A friend who is nearly dead is healed at once, and all bad things leave him.", "More often, and more."])
+plan = "Poison and sickness make healing weak. So does killing with one hit."

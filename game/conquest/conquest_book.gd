@@ -7,6 +7,7 @@ const ROOT := "res://data/conquest/"
 static var _units: Dictionary = {} # id -> FigurineData
 static var _order: Array[FigurineData] = []
 static var _synergies: Array[FigurineSynergy] = []
+static var _zones: Dictionary = {} # id -> FigurineZone
 static var _rules: ConquestRules
 
 
@@ -32,6 +33,19 @@ static func synergies() -> Array[FigurineSynergy]:
 	return _synergies
 
 
+## Changed ground (null: no such thing).
+static func zone(id: StringName) -> FigurineZone:
+	_read()
+	return _zones.get(id)
+
+
+static func synergy(id: StringName) -> FigurineSynergy:
+	for s in synergies():
+		if s.id == id:
+			return s
+	return null
+
+
 static func _read() -> void:
 	if not _units.is_empty():
 		return
@@ -45,6 +59,9 @@ static func _read() -> void:
 		if a.rarity != b.rarity:
 			return a.rarity < b.rarity
 		return fs.find(a.faction) < fs.find(b.faction) if a.faction != b.faction else String(a.id) < String(b.id))
+	for file in _files("zones"):
+		var z := load(file) as FigurineZone
+		_zones[z.id] = z
 	for file in _files("synergies"):
 		_synergies.append(load(file) as FigurineSynergy)
 

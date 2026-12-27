@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FigurineData" format=3]
 
-[ext_resource type="Resource" path="res://data/conquest/abilities/heavy_bolt.tres" id="1_erwo2"]
+[ext_resource type="Resource" path="res://data/conquest/abilities/piercing_bolt.tres" id="1_erwo2"]
 [ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_cotw1"]
 
 [resource]
@@ -10,13 +10,13 @@ display_name = "Crossbow Recruit"
 words = "One bolt at a time. Please wait."
 role = 2
 lore = "It takes a year to learn the bow and one morning to learn the crossbow. He has had his morning."
-damage = 8.9
+damage = 8.5
 damage_kind = &"pierce"
 attack_speed = 0.55
 attack_range = 4
 crit_chance = 0.08
 strong_against = Array[int]([0])
-health = 45.0
+health = 43.0
 move_speed = 1.4
 ability = ExtResource("1_erwo2")
 energy_max = 50.0

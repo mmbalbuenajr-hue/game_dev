@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_5vskb"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_iia25"]
+
+[sub_resource type="Resource" id="Resource_76idq"]
+script = ExtResource("1_5vskb")
+power = 1.3
+
+[sub_resource type="Resource" id="Resource_8ncxl"]
+script = ExtResource("1_5vskb")
+power = 1.2
+seconds = 0.0
+only = &"alone"
+
+[sub_resource type="Resource" id="Resource_64f77"]
+script = ExtResource("1_5vskb")
+kind = 3
+power = 0.1
+status = &"mark"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_iia25")
+id = &"hunters_mark"
+display_name = "Hunter's Mark"
+words = "He marks an enemy and shoots it. It hurts much more if the enemy stands alone."
+effects = Array[ExtResource("1_5vskb")]([SubResource("Resource_76idq"), SubResource("Resource_8ncxl"), SubResource("Resource_64f77")])
+reach = 5
+look = &"mark"
+tags = Array[StringName]([&"mark", &"shots"])

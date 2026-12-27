@@ -250,15 +250,15 @@ func _chat(g: ConquestTableGame, delta: float) -> void:
 		var newest := 0
 		for k: String in g.happened:
 			var e: Array = g.happened[k]
-			if Time.get_ticks_msec() - int(e[0]) < 3500 and int(e[0]) > newest:
-				newest = e[0]
+			if Time.get_ticks_msec() - int(e[0]) < 3500 and int(e[2]) > newest:
+				newest = e[2]
 				i = int(k.right(1))
-				kind = {"kill": "t_kill", "assassin": "t_assassin", "charge": "t_charge"}.get(e[1], "t_lost_" + String(e[1]))
+				kind = "t_" + String(e[1])
 		if newest == 0 and randf() < 0.6:
 			var lead := g.game.fight.strength(i) - g.game.fight.strength(1 - i)
 			if absi(lead) > 180:
 				kind = "t_winning" if lead > 0 else "t_losing"
-	var emote := {"t_kill": "laugh", "t_winning": "laugh", "t_losing": "sweat", "t_lost_dear": "sweat"}.get(kind, "") as String
+	var emote := {"t_kill": "laugh", "t_winning": "laugh", "t_losing": "sweat", "t_lost_dear": "sweat", "t_raise": "sweat", "t_dark": "sweat", "t_great": "laugh"}.get(kind, "") as String
 	club.town.talk.say(men[i], club.line(kind, men[i].data.id, men[1 - i].data.id), emote, 1.8)
 
 

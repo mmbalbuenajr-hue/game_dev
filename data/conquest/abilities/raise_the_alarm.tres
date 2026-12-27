@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_m7ru2"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_hskga"]
+
+[sub_resource type="Resource" id="Resource_0lce5"]
+script = ExtResource("1_m7ru2")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_8a85k"]
+script = ExtResource("1_m7ru2")
+kind = 3
+power = 0.35
+status = &"slow"
+seconds = 2.5
+
+[sub_resource type="Resource" id="Resource_pcobn"]
+script = ExtResource("1_m7ru2")
+kind = 2
+power = 0.12
+
+[resource]
+script = ExtResource("2_hskga")
+id = &"raise_the_alarm"
+display_name = "Raise the Alarm"
+words = "He sees who jumps or rides at his friends. The enemy is stunned for a moment, and friends near lift their shields."
+aim = 24
+effects = Array[ExtResource("1_m7ru2")]([SubResource("Resource_0lce5"), SubResource("Resource_8a85k")])
+friend_effects = Array[ExtResource("1_m7ru2")]([SubResource("Resource_pcobn")])
+radius = 3
+look = &"drum"
+tags = Array[StringName]([&"watch", &"stop"])
