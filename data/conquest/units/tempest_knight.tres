@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/stormbound_charge.tres" id="1_bom3o"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_ka3xy"]
+
+[resource]
+script = ExtResource("2_ka3xy")
+id = &"tempest_knight"
+display_name = "Tempest Knight"
+words = "The sky rides with him."
+role = 4
+faction = &"elemental"
+rarity = 3
+lore = "His horse is afraid of nothing but thunder. So it runs from it, very fast, straight at the enemy."
+damage = 25.700000000000003
+damage_kind = &"shock"
+attack_speed = 0.85
+crit_chance = 0.07
+strong_against = Array[int]([2, 8])
+health = 240.0
+armor = 2.9
+magic_resist = 1.2000000000000002
+status_resist = 0.1
+move_speed = 2.3
+ability = ExtResource("1_bom3o")
+energy_start = 60.0
+energy_per_attack = 8.0

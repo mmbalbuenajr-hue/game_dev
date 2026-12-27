@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_fe0k6"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_cui41"]
+
+[sub_resource type="Resource" id="Resource_vm6yo"]
+script = ExtResource("1_fe0k6")
+kind = 3
+power = 0.4
+status = &"might"
+seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_h8tbh"]
+script = ExtResource("1_fe0k6")
+kind = 3
+power = 0.3
+status = &"haste"
+seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_4718x"]
+script = ExtResource("1_fe0k6")
+kind = 2
+power = 0.18
+
+[resource]
+script = ExtResource("2_cui41")
+id = &"bitter_resolve"
+display_name = "Bitter Resolve"
+words = "When a friend near him falls, he fights like two men for a while."
+aim = 32
+self_effects = Array[ExtResource("1_fe0k6")]([SubResource("Resource_vm6yo"), SubResource("Resource_h8tbh"), SubResource("Resource_4718x")])
+radius = 2
+cooldown = 1.0
+look = &"cry"
+tags = Array[StringName]([&"last", &"duel"])

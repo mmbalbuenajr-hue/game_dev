@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/buried_charge.tres" id="1_jrvhg"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_jekfq"]
+
+[resource]
+script = ExtResource("2_jekfq")
+id = &"goblin_sapper"
+display_name = "Goblin Sapper"
+words = "Do not step there. Or there."
+role = 8
+faction = &"goblinkin"
+rarity = 2
+lore = "He knows where he buried all of them. He is nearly sure. He walks very carefully at home."
+damage = 14.8
+damage_kind = &"fire"
+attack_speed = 0.7
+attack_range = 3
+strong_against = Array[int]([0])
+health = 106.0
+armor = 0.6
+magic_resist = 2.8
+status_resist = 0.05
+move_speed = 1.4
+ability = ExtResource("1_jrvhg")
+energy_max = 50.0
+energy_start = 45.0
+energy_per_attack = 12.0

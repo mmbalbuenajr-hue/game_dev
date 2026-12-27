@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/makeshift_ballista.tres" id="1_2vk2q"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_m4xrg"]
+
+[resource]
+script = ExtResource("2_m4xrg")
+id = &"goblin_war_engineer"
+display_name = "Goblin War Engineer"
+words = "It works! Everybody down!"
+role = 9
+faction = &"goblinkin"
+rarity = 3
+lore = "He builds it from fences, beds and other people's carts. When the war is over, he says, he will give it all back."
+damage = 15.3
+damage_kind = &"blunt"
+attack_speed = 0.7
+attack_range = 3
+health = 150.0
+armor = 0.8999999999999999
+magic_resist = 3.2
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_2vk2q")
+energy_max = 55.0
+energy_start = 45.0
+energy_per_attack = 12.0

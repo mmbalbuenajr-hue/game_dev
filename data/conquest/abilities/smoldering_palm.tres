@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_s2k4y"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_qt0ld"]
+
+[sub_resource type="Resource" id="Resource_6v82p"]
+script = ExtResource("1_s2k4y")
+power = 1.3
+
+[sub_resource type="Resource" id="Resource_sr0h0"]
+script = ExtResource("1_s2k4y")
+kind = 3
+power = 1.5
+status = &"ember"
+seconds = 6.0
+
+[resource]
+script = ExtResource("2_qt0ld")
+id = &"smoldering_palm"
+display_name = "Smoldering Palm"
+words = "His hand leaves a burning mark. More fire makes it burst."
+effects = Array[ExtResource("1_s2k4y")]([SubResource("Resource_6v82p"), SubResource("Resource_sr0h0")])
+look = &"palm"
+tags = Array[StringName]([&"fire", &"blow"])

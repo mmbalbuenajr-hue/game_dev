@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_5wnxs"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_88pj3"]
+
+[sub_resource type="Resource" id="Resource_yj5km"]
+script = ExtResource("1_5wnxs")
+kind = 15
+power = 0.3
+
+[sub_resource type="Resource" id="Resource_h6m1b"]
+script = ExtResource("1_5wnxs")
+kind = 2
+power = 0.05
+
+[sub_resource type="Resource" id="Resource_5cmkv"]
+script = ExtResource("1_5wnxs")
+kind = 3
+power = 0.0
+status = &"taunt"
+seconds = 1.5
+
+[resource]
+script = ExtResource("2_88pj3")
+id = &"awakened_relic"
+display_name = "Awakened Relic"
+words = "An old stone wakes up. It catches magic that was meant for friends near him."
+aim = 4
+effects = Array[ExtResource("1_5wnxs")]([SubResource("Resource_yj5km"), SubResource("Resource_h6m1b")])
+foe_effects = Array[ExtResource("1_5wnxs")]([SubResource("Resource_5cmkv")])
+friend_radius = 1
+radius = 2
+look = &"relic"
+tags = Array[StringName]([&"antimagic", &"guard", &"taunt"])

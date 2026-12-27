@@ -12,9 +12,9 @@ steps = PackedInt32Array(2, 3, 4)
 bonuses = Array[Dictionary]([{
 "health": 6
 }, {
-"health": 12
+"health": 10
 }, {
-"health": 16
+"health": 12
 }])
 powers = Array[Dictionary]([{
 "more": 50,
@@ -23,9 +23,9 @@ powers = Array[Dictionary]([{
 "more": 80,
 "relic": 2
 }, {
-"more": 100,
+"more": 75,
 "relic": 2,
-"stones": 8.0
+"stones": 10.0
 }])
 step_words = Array[String](["The relic fills while they live. When it is full, the next ability of theirs is much stronger and wider.", "It is stronger still.", "Old stones wake under the enemies: slow, and no abilities."])
 plan = "Few and dear. Be quick, before the relic is full."

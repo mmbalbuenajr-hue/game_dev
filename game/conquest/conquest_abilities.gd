@@ -16,6 +16,8 @@ static func fits(f: ConquestFight, u: ConquestUnit, o: ConquestUnit, only: Strin
 			return true
 		&"hurt":
 			return o.hurt_share() > 667
+		&"hurt_a_bit":
+			return o.hurt_share() > 250
 		&"wounded":
 			return o.hurt_share() > 400
 		&"held":
@@ -34,6 +36,12 @@ static func fits(f: ConquestFight, u: ConquestUnit, o: ConquestUnit, only: Strin
 			return o.shield > 0 or o.has(&"ward") or o.has(&"guard") or o.has(&"cover")
 		&"covered": # a friend stands between them, beside him
 			return f.units.any(func(a: ConquestUnit) -> bool: return a.alive and a.side == u.side and a.id != u.id and not a.behind and f.nav.gap(a.cell, u.cell) <= 1)
+		&"called":
+			return o.called
+		&"mobile":
+			return o.data.role in [R.CAVALRY, R.ASSASSIN, R.MONSTER]
+		&"magic":
+			return o.data.is_magic()
 		&"far":
 			return f.nav.gap(u.cell, o.cell) > 1
 		&"front":
@@ -143,7 +151,9 @@ static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 		A.CHARGE:
 			if u.has(&"root") or u.has(&"slow") or u.has(&"chill"):
 				return false
-			if far < 3 or f.nav.steps_to(u.cell, e.cell, 1) > far + 2: # no room to ride: a hard blow all the same, but no more
+			if far > a.reach + 2:
+				return false
+			if far < (2 if a.reach < 6 else 3) or f.nav.steps_to(u.cell, e.cell, 1, u.side) > far + 2: # no room to ride: a hard blow all the same, but no more
 				if far > 1:
 					return false
 				u.waited += ConquestFight.LOOK
@@ -179,7 +189,13 @@ static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 			if f.foes_near(u.side, u.cell, maxi(a.reach, a.radius) + 1).is_empty():
 				return false
 			var tile := u.cell
-			if a.reach > 0:
+			if a.where != &"":
+				var who := _friend(f, u, a)
+				if who == null:
+					u.waited += ConquestFight.LOOK
+					return false
+				tile = who.cell
+			elif a.reach > 0:
 				tile = _before(f, u, e)
 			_show(f, u, tile)
 			for x in a.effects:
@@ -228,9 +244,35 @@ static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 			for i in mini(a.count, dead.size()):
 				if f.raise(dead[i], roundi(a.power * 100.0) * u.boost / 100):
 					u.raised += 1
+		A.HERD:
+			if not _herd(f, u, e, a):
+				u.waited += ConquestFight.LOOK
+				return false
+		A.BONES:
+			if not _use_bones(f, u, e, a):
+				u.waited += ConquestFight.LOOK
+				return false
+		A.WALLS:
+			if f.foes_near(u.side, u.cell, a.reach).is_empty() or not _build(f, u, a):
+				u.waited += ConquestFight.LOOK
+				return false
+		A.MIRROR:
+			if not _may_call(f, u) or not _mirror(f, u, a):
+				u.waited += ConquestFight.LOOK
+				return false
+		A.BURROW:
+			if u.has(&"root") or _thickest(f, u, a, []).x < 0:
+				return false
+			_show(f, u, u.cell)
+			var down := FigurineEffect.new()
+			down.kind = K.STATUS
+			down.status = &"under"
+			down.seconds = a.power
+			var only: Array[FigurineEffect] = [down]
+			f.deliver(u, only, u.id, u.cell, 0, windup, 0)
 		_:
 			return false
-	if a.summons != &"" and a.aim != A.RETREAT and _may_call(f, u):
+	if a.summons != &"" and not a.aim in [A.RETREAT, A.BONES] and _may_call(f, u):
 		_call(f, u, e)
 	_the_rest(f, u, a)
 	u.waited = 0
@@ -240,7 +282,7 @@ static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 
 ## One that waits for its moment: is it ready now?
 static func waits(u: ConquestUnit, aim: FigurineAbility.Aim) -> bool:
-	return u.ability != null and u.ability.aim == aim and u.ability_left <= 0 and u.alive and not u.is_held() and not u.has(&"silence") and not (aim in FigurineAbility.ONCE and u.uses > 0)
+	return u.ability != null and u.ability.aim == aim and u.ability_left <= 0 and u.alive and not u.is_held() and not u.has(&"silence") and not u.has(&"under") and not (u.ability.most_uses > 0 and u.uses >= u.ability.most_uses)
 
 
 ## Its moment has come: it is shown, and he and his friends get what is theirs. `at`: where.
@@ -253,7 +295,7 @@ static func moment(f: ConquestFight, u: ConquestUnit, at: Vector2i) -> void:
 
 static func _the_rest(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> void:
 	for x in a.self_effects:
-		_do(f, u, u, x, u.cell)
+		_do(f, u, u, x, u.cell, a.radius)
 	if not a.friend_effects.is_empty():
 		for o in f.friends_near(u, a.friend_radius):
 			if fits(f, u, o, a.friends_are):
@@ -296,6 +338,11 @@ static func _do(f: ConquestFight, u: ConquestUnit, o: ConquestUnit, x: FigurineE
 				f.happened(["purged", o.id])
 		K.DRAIN:
 			o.energy = roundi(o.energy * (1.0 - x.power))
+		K.BREAK:
+			f.zones.cut_down(f, u.side, o.cell, 1)
+		K.RUNE:
+			o.rune = maxi(o.rune, roundi(o.most * x.power) * u.boost / 100)
+			f.happened(["rune", o.id, o.rune])
 		K.ZONE:
 			f.zones.lay(f, x.status, u, tile, radius + (1 if u.boost > 100 and radius > 0 else 0), f.ticks(x.seconds) * u.boost / 100, u.boost)
 
@@ -331,7 +378,7 @@ static func _on_the_line(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, a: 
 static func _beyond(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, reach: int) -> Vector2i:
 	var way := ConquestHex.line(u.cell, e.cell, reach)
 	for i in range(way.size() - 1, 0, -1):
-		if f.nav.inside(way[i]) and f.nav.gap(u.cell, way[i]) > f.nav.gap(u.cell, e.cell) and f.nav.is_free(way[i]):
+		if f.nav.inside(way[i]) and f.nav.gap(u.cell, way[i]) > f.nav.gap(u.cell, e.cell) and f.nav.is_free(way[i], u.side):
 			return way[i]
 	return Vector2i(-1, -1)
 
@@ -350,7 +397,7 @@ static func _away(f: ConquestFight, u: ConquestUnit, reach: int) -> Vector2i:
 	for y in f.rules.board.y:
 		for x in f.rules.board.x:
 			var c := Vector2i(x, y)
-			if f.nav.gap(c, u.cell) <= reach and f.nav.is_free(c):
+			if f.nav.gap(c, u.cell) <= reach and f.nav.is_free(c, u.side):
 				var n := ConquestBrain._danger(c, near) * 1024 - f.nav.rank(c, u.side)
 				if n > most:
 					most = n
@@ -378,7 +425,220 @@ static func _call(f: ConquestFight, u: ConquestUnit, e: ConquestUnit) -> void:
 	for i in u.ability.count:
 		var to := f.nav.free_by(by.cell, e.cell, u.side, 2)
 		if to.x >= 0:
-			f.call_in(ConquestBook.unit(u.ability.summons), u.side, to, u.id)
+			f.call_in(ConquestBook.unit(u.ability.summons), u.side, to, u.id, u.ability.lasts)
+
+
+## The friend a piece of ground is for: who is hurt the most, or who matters most (dear, still well, and in the fight).
+static func _friend(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> ConquestUnit:
+	var best: ConquestUnit = null
+	var most := 0
+	for o in f.friends_near(u, a.reach):
+		if o.called or o.data.move_speed <= 0.0:
+			continue
+		var n := 0
+		if a.where == &"hurt":
+			n = o.hurt_share() - 120
+		else:
+			n = o.data.cost * 100 + (150 if not f.foes_near(o.side, o.cell, 2).is_empty() else 0) + o.hurt_share() / 5 - (400 if o.has(&"runed") or o.id == u.id else 0)
+		if n > most:
+			most = n
+			best = o
+	return best
+
+
+## "Go and help her!" Beasts hear him best; the nearest fighters come too.
+static func _herd(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, a: FigurineAbility) -> bool:
+	var weak: ConquestUnit = null
+	var foe: ConquestUnit = null
+	for o in f.units:
+		if not o.alive or o.side != u.side or o.called or not (o.behind or o.hurt_share() > 400) or weak != null and o.hurt_share() <= weak.hurt_share():
+			continue
+		for x in f.foes_near(u.side, o.cell, 1):
+			if x.target == o.id or foe == null:
+				weak = o
+				foe = x
+	if foe == null:
+		if u.waited < f.ticks(2.5):
+			return false
+		foe = e
+	var who: Array = []
+	for o in f.friends_near(u, a.reach):
+		if o.id != u.id and not o.behind and not o.is_held() and o != weak and o.data.move_speed > 0.0:
+			who.append([0 if _is_beast(o) else 1, f.nav.gap(o.cell, foe.cell), o.id])
+	if who.is_empty():
+		return false
+	who.sort()
+	_show(f, u, foe.cell)
+	for k: Array in who.slice(0, a.count):
+		var o := f.units[k[2]]
+		o.target = foe.id
+		o.think = f.ticks(3.0)
+		apply(f, u, o, a.effects)
+	return true
+
+
+## The fallen near him that nobody has used yet: those who lie nearest first. Whom a grave digger has laid to rest is left in peace.
+static func bones_near(f: ConquestFight, u: ConquestUnit, reach: int) -> Array[ConquestUnit]:
+	var out: Array[ConquestUnit] = []
+	for o in f.units:
+		if not o.alive and not o.called and not o.eaten and not o.mind.has(&"laid") and f.nav.gap(o.cell, u.cell) <= reach:
+			out.append(o)
+	out.sort_custom(func(x: ConquestUnit, y: ConquestUnit) -> bool:
+		var gx := f.nav.gap(x.cell, u.cell) * 1000 + x.id
+		var gy := f.nav.gap(y.cell, u.cell) * 1000 + y.id
+		return gx < gy)
+	return out
+
+
+static func _use_bones(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, a: FigurineAbility) -> bool:
+	var dead := bones_near(f, u, a.reach)
+	if dead.is_empty() or a.summons != &"" and not _may_call(f, u) or dead.size() < a.count and u.waited < f.ticks(1.5):
+		return false
+	_show(f, u, dead[0].cell)
+	for o: ConquestUnit in dead.slice(0, a.count):
+		o.eaten = true
+		f.happened(["bones", o.id, u.id])
+		if a.summons == &"":
+			apply(f, u, u, a.effects)
+			continue
+		var to := o.cell if f.nav.is_free(o.cell, u.side) else f.nav.free_by(o.cell, e.cell, u.side, 2)
+		if to.x >= 0:
+			f.call_in(ConquestBook.unit(a.summons), u.side, to, u.id, a.lasts)
+	return true
+
+
+## Walls that keep the enemy off some tiles. Never so that somebody has no way left: a tile that would shut one in stays open.
+static func _build(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> bool:
+	var tiles := _plan(f, u, a)
+	if tiles.size() < mini(a.count, 2):
+		return false
+	var walkers: Array[ConquestUnit] = []
+	for e in f.units:
+		if e.alive and e.side != u.side and e.data.move_speed > 0.0 and _has_way(f, e):
+			walkers.append(e)
+	var good: Array[Vector2i] = []
+	for c in tiles:
+		if good.size() >= a.count + (1 if u.boost > 100 else 0):
+			break
+		f.nav.shut(c, 1 - u.side, 1)
+		if walkers.all(func(e: ConquestUnit) -> bool: return _has_way(f, e)):
+			good.append(c)
+		else:
+			f.nav.shut(c, 1 - u.side, -1)
+	for c in good:
+		f.nav.shut(c, 1 - u.side, -1)
+	if good.is_empty():
+		return false
+	_show(f, u, good[0])
+	for x in a.effects:
+		if x.kind == K.ZONE:
+			for c in good:
+				f.zones.lay(f, x.status, u, c, 0, f.ticks(x.seconds) * u.boost / 100, u.boost)
+	return true
+
+
+## May `side` be kept off that tile, so that nobody of it who has a way now has none then?
+static func may_shut(f: ConquestFight, side: int, tile: Vector2i) -> bool:
+	var walkers := f.units.filter(func(e: ConquestUnit) -> bool: return e.alive and e.side == side and e.data.move_speed > 0.0 and _has_way(f, e))
+	f.nav.shut(tile, side, 1)
+	var well := walkers.all(func(e: ConquestUnit) -> bool: return _has_way(f, e))
+	f.nav.shut(tile, side, -1)
+	return well
+
+
+## Can he get to any enemy of his?
+static func _has_way(f: ConquestFight, e: ConquestUnit) -> bool:
+	for o in f.units:
+		if o.alive and o.side != e.side and f.nav.steps_to(e.cell, o.cell, e.data.attack_range, e.side) < 99:
+			return true
+	return false
+
+
+static func _plan(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> Array[Vector2i]:
+	var foe := _middle_of(f, 1 - u.side, u.cell)
+	var own := u.cell
+	var keyed: Array = []
+	match a.pattern:
+		&"pikes": # right before him
+			for c in f.nav.ways(u.cell, foe, u.side).slice(0, 4):
+				if f.nav.is_free(c):
+					keyed.append([0, keyed.size(), c])
+		&"pillars": # here and there, each beside a friend or an enemy, none beside another
+			for y in f.rules.board.y:
+				for x in f.rules.board.x:
+					var c := Vector2i(x, y)
+					if f.nav.is_free(c) and f.nav.gap(c, own) <= a.reach:
+						var pals := 0
+						for o in f.units:
+							if o.alive and f.nav.gap(o.cell, c) <= 1:
+								pals += 3 if o.side == u.side else 2
+						keyed.append([-pals, ConquestHex.apart(c, foe) * 1024 + f.nav.rank(c, u.side), c])
+		_: # a hedge between them, with branches toward the enemy
+			var mid := own
+			var step := ConquestHex.line(own, foe)
+			mid = step[clampi(step.size() / 2, 0, step.size() - 1)] if not step.is_empty() else foe
+			var far := ConquestHex.apart(mid, own)
+			for y in f.rules.board.y:
+				for x in f.rules.board.x:
+					var c := Vector2i(x, y)
+					var off := ConquestHex.apart(c, mid)
+					if f.nav.is_free(c) and f.nav.gap(c, mid) <= 3:
+						keyed.append([absi(ConquestHex.apart(c, own) - far) * 3 + off, f.nav.rank(c, u.side), c])
+	keyed.sort()
+	var out: Array[Vector2i] = []
+	for k: Array in keyed:
+		if a.pattern == &"pillars" and out.any(func(c: Vector2i) -> bool: return f.nav.gap(c, k[2]) < 2):
+			continue
+		out.append(k[2])
+		if out.size() >= a.count + 3:
+			break
+	return out
+
+
+## Where most of a side stand that are not far from `near`.
+static func _middle_of(f: ConquestFight, side: int, near: Vector2i) -> Vector2i:
+	var best := near
+	var most := -999999
+	for o in f.units:
+		if o.alive and o.side == side and not o.has(&"hidden"):
+			var n := f.friends_near(o, 1).size() * 60 - f.nav.gap(o.cell, near) * 50
+			if n > most:
+				most = n
+				best = o.cell
+	return best
+
+
+## A false copy of whoever is in danger: those who were at him turn on it.
+static func _mirror(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> bool:
+	var weak: ConquestUnit = null
+	var worst := 0
+	for o in f.friends_near(u, a.reach):
+		var n := 0
+		for x in f.foes_near(u.side, o.cell, 9):
+			n += 1 if x.target == o.id else 0
+		if n > 0 and not o.called and o.hurt_share() / 4 + n * 60 + (90 if o.behind else 0) > worst:
+			worst = o.hurt_share() / 4 + n * 60 + (90 if o.behind else 0)
+			weak = o
+	if weak == null or worst < 150 and u.waited < f.ticks(2.0):
+		return false
+	var foe := weak.cell
+	for x in f.foes_near(u.side, weak.cell, 9):
+		if x.target == weak.id:
+			foe = x.cell
+			break
+	var to := f.nav.free_by(weak.cell, foe, u.side, 2)
+	if to.x < 0:
+		return false
+	_show(f, u, weak.cell)
+	var n := f.copy_of(weak, to, u.id, a.lasts, roundi(a.power * 100.0) * u.boost / 100)
+	var turned := 0
+	for x in f.foes_near(u.side, weak.cell, 9):
+		if x.target == weak.id and turned < 3:
+			turned += 1
+			x.target = n.id
+			x.think = f.ticks(1.0)
+			ConquestStatus.give(f, x, &"taunt", a.lasts * 0.7, 0.0, n)
+	return true
 
 
 static func _fly(f: ConquestFight, u: ConquestUnit, far: int, a: FigurineAbility = null) -> int:

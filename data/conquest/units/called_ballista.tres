@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="1_x4gc8"]
+
+[resource]
+script = ExtResource("1_x4gc8")
+id = &"called_ballista"
+display_name = "Old Ballista"
+words = "Two beds and half a cart."
+role = 2
+faction = &"goblinkin"
+rarity = 1
+called_only = true
+damage = 13.4
+damage_kind = &"pierce"
+attack_speed = 0.55
+attack_range = 6
+crit_chance = 0.08
+health = 70.0
+armor = 2.3
+magic_resist = 0.4
+weak_to = Array[StringName]([&"fire", &"slash"])
+move_speed = 0.0

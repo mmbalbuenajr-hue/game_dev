@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_hpnd3"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_wn2i0"]
+
+[sub_resource type="Resource" id="Resource_gnlsa"]
+script = ExtResource("1_hpnd3")
+power = 2.8
+
+[sub_resource type="Resource" id="Resource_gu06q"]
+script = ExtResource("1_hpnd3")
+kind = 8
+
+[sub_resource type="Resource" id="Resource_1khjc"]
+script = ExtResource("1_hpnd3")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.6
+
+[sub_resource type="Resource" id="Resource_dmi4o"]
+script = ExtResource("1_hpnd3")
+kind = 12
+status = &"wyrmroots"
+seconds = 3.5
+
+[resource]
+script = ExtResource("2_wn2i0")
+id = &"wrath_beneath_the_earth"
+display_name = "Wrath Beneath the Earth"
+words = "It goes under the ground. The ground shakes where it will come up. Then it breaks out and throws everybody apart."
+aim = 38
+effects = Array[ExtResource("1_hpnd3")]([SubResource("Resource_gnlsa"), SubResource("Resource_gu06q"), SubResource("Resource_1khjc"), SubResource("Resource_dmi4o")])
+reach = 6
+power = 1.5
+cooldown = 7.0
+cast = 0.4
+look = &"wyrm"
+tags = Array[StringName]([&"crowd", &"push", &"hold"])

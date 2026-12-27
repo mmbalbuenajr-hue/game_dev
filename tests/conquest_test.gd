@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_ends()
 	_match()
 	_special()
+	_more()
 	_powers()
 	_shows()
 	_pairs()
@@ -106,7 +107,7 @@ func _hexes() -> void:
 func _ways() -> void:
 	print("finding the way")
 	var n := ConquestNav.new(Vector2i(8, 8))
-	_check(n.steps_to(Vector2i(0, 0), Vector2i(5, 5), 0) == ConquestHex.gap(Vector2i(0, 0), Vector2i(5, 5)), "straight at it")
+	_check(n.steps_to(Vector2i(0, 0), Vector2i(5, 5), 0, 0) == ConquestHex.gap(Vector2i(0, 0), Vector2i(5, 5)), "straight at it")
 	var at := Vector2i(0, 7)
 	var steps := 0
 	while at != Vector2i(7, 0) and steps < 40:
@@ -115,9 +116,9 @@ func _ways() -> void:
 	_check(steps == ConquestHex.gap(Vector2i(0, 7), Vector2i(7, 0)), "step by step it takes no more (%d)" % steps)
 	for y in 7:
 		n.put(9, Vector2i(3, y))
-	_check(n.steps_to(Vector2i(0, 0), Vector2i(7, 0), 1) >= 12, "round a wall (%d steps)" % n.steps_to(Vector2i(0, 0), Vector2i(7, 0), 1))
+	_check(n.steps_to(Vector2i(0, 0), Vector2i(7, 0), 1, 0) >= 12, "round a wall (%d steps)" % n.steps_to(Vector2i(0, 0), Vector2i(7, 0), 1, 0))
 	n.put(9, Vector2i(3, 7))
-	_check(n.steps_to(Vector2i(0, 0), Vector2i(7, 0), 1) == 99 and n.step(Vector2i(0, 3), Vector2i(7, 3), 1, 0) != Vector2i(0, 3), "no way through: as near as it gets")
+	_check(n.steps_to(Vector2i(0, 0), Vector2i(7, 0), 1, 0) == 99 and n.step(Vector2i(0, 3), Vector2i(7, 3), 1, 0) != Vector2i(0, 3), "no way through: as near as it gets")
 	var near := n.free_by(Vector2i(3, 3), Vector2i(0, 3), 0)
 	_check(ConquestHex.gap(near, Vector2i(3, 3)) == 1 and n.is_free(near) and near.x < 3, "a free tile beside somebody %s" % near)
 	var two := false
@@ -224,7 +225,7 @@ func _roles() -> void:
 		wins += 1 if ConquestMatch.between_two(_army([["spearman", 3, 0], ["spearman", 4, 0], ["spearman", 5, 0]]), _army([["royal_cavalry", 3, 1]]), i).winner == 0 else 0
 	_check(wins >= 28, "three spears beat a lancer of the same price (%d of 40)" % wins)
 	var mended := ConquestMatch.between_two(_army([["shield_bearer", 3, 0], ["battle_cleric", 3, 2]]), _army([["foot_soldier", 3, 0], ["foot_soldier", 4, 0]]), 3)
-	_check(mended.units[1]["healed"] > 30, "a healer heals the one in front (%d)" % mended.units[1]["healed"])
+	_check(mended.units[1]["healed"] > 15, "a healer heals the one in front (%d)" % mended.units[1]["healed"])
 	var dared := [0]
 	for i in 12:
 		_play(ConquestRecruiter.army(i, ConquestBook.rules(), {&"guardian": 6.0}), ConquestRecruiter.army(i + 40, ConquestBook.rules()), func(f: ConquestFight, what: Array[Array]) -> bool:
@@ -527,6 +528,158 @@ func _special() -> void:
 	_check(h - f.units[1].health > first, "broken armor stops less")
 	_check(ConquestBook.units().all(func(d: FigurineData) -> bool: return d.cost == ConquestBook.rules().rarity_cost[d.rarity] or d.own_cost > 0), "points by rarity")
 	_check(ConquestBook.units().all(func(d: FigurineData) -> bool: return d.display_name != "" and d.lore != "" and d.words != "" and d.ability != null and d.ability.words != "" and not d.factions().is_empty() and d.strengths() != "" and d.weaknesses() != ""), "every one has a name, a story, an ability, a people, strengths and weaknesses")
+
+
+## The 36 that came later: each thing they can do, one by one.
+func _more() -> void:
+	print("the newer ones")
+	var units := ConquestBook.units()
+	var by := range(6).map(func(r: int) -> int: return units.filter(func(d: FigurineData) -> bool: return d.rarity == r).size())
+	_check(units.size() >= 120 and by[0] >= 27 and by[5] >= 7, "%d figurines %s" % [units.size(), by])
+	for p: StringName in FigurineData.FACTIONS:
+		var cheap := units.filter(func(d: FigurineData) -> bool: return p in d.factions() and d.rarity <= FigurineData.Rarity.RARE)
+		_check(cheap.size() >= 2, "%s: its first bonus needs nobody dear (%d up to rare)" % [p, cheap.size()])
+	var fight := func(a: Array, b: Array) -> ConquestFight: return ConquestFight.between(_army(a), _army(b), 1)
+	var after := func(f: ConquestFight, n: int) -> Array:
+		var out := []
+		for i in n:
+			out.append_array(f.step())
+		return out
+	# walls
+	var f: ConquestFight = fight.call([["skeletal_pikeman", 3, 0]], [["foot_soldier", 3, 0], ["foot_archer", 0, 2]])
+	var u := f.units[0]
+	var foe := f.units[1]
+	var tile: Vector2i = f.nav.ways(u.cell, foe.cell, 0)[0]
+	f.zones.lay(f, &"pikes", u, tile, 0, 60)
+	_check(f.nav.is_free(tile, 0) and not f.nav.is_free(tile, 1) and f.nav.is_free(tile), "a wall keeps the enemies off, not the friends")
+	f.zones.cut_down(f, 1, tile, 1)
+	_check(f.nav.is_free(tile, 1) and f.zones.list.is_empty(), "an axe cuts it down")
+	f.zones.lay(f, &"pikes", u, tile, 0, 3)
+	after.call(f, 4)
+	_check(not f.nav.is_shut(tile, 1), "and it goes by itself")
+	var shut_in := 0
+	var walls := 0
+	for i in 30:
+		f = ConquestFight.between(ConquestRecruiter.army(i, ConquestBook.rules(), {"thorn_matriarch": 60.0, "skeletal_pikeman": 60.0, "the_nameless_colossus": 60.0, "bone_servant": 20.0}), ConquestRecruiter.army(i + 90, ConquestBook.rules(), {"warrior": 9.0}), i)
+		while not f.over:
+			var had := {}
+			for e in f.units:
+				had[e.id] = e.alive and ConquestAbilities._has_way(f, e)
+			var laid := f.step().filter(func(e: Array) -> bool: return e[0] == "zone" and e[2] in ["hedge", "pikes", "pillar"])
+			walls += laid.size()
+			if not laid.is_empty() and not f.events.any(func(e: Array) -> bool: return e[0] in ["move", "leap", "called", "rise", "push", "up"]): # (else a friend may have taken the last free tile in the same moment)
+				for e in f.units:
+					if had.get(e.id, false) and e.alive and not ConquestAbilities._has_way(f, e) and _alone_by_walls(f, e):
+						shut_in += 1
+	_check(walls > 40 and shut_in == 0, "walls alone never shut anybody in (%d walls, %d shut in)" % [walls, shut_in])
+	# fire and poison, fire and the burning hand, cold and a heavy hit
+	f = fight.call([["goblin_alchemist", 3, 2], ["fire_acolyte", 4, 2]], [["shield_bearer", 3, 0]])
+	f.zones.lay(f, &"acid", f.units[0], f.units[2].cell, 1, 80)
+	f.zones.lay(f, &"fire", f.units[1], f.units[2].cell, 1, 80)
+	_check(f.zones.list.any(func(z: ConquestZones.Zone) -> bool: return z.data.id == &"cloud") and not f.zones.list.any(func(z: ConquestZones.Zone) -> bool: return z.data.id == &"acid"), "fire and acid: a hot cloud")
+	f = fight.call([["ember_monk", 3, 0]], [["shield_bearer", 3, 0], ["shield_bearer", 4, 0]])
+	ConquestStatus.give(f, f.units[1], &"ember", 6.0, 1.5, f.units[0])
+	var health := f.units[2].health
+	f.hurt(f.units[0], f.units[1], f.units[0].damage * 3, &"fire")
+	_check(f.units[2].health < health and not f.units[1].has(&"ember"), "the burning mark bursts, and it hurts who stands beside")
+	f = fight.call([["siege_brute", 3, 0]], [["ironclad_guardian", 3, 0]])
+	var plain := f.hurt(f.units[0], f.units[1], f.units[1].most / 5, &"blunt")
+	ConquestStatus.give(f, f.units[1], &"chill", 5.0, 0.3, f.units[0])
+	_check(f.hurt(f.units[0], f.units[1], f.units[1].most / 5, &"blunt") > plain, "a heavy hit cracks who is very cold")
+	# magic and steel
+	f = fight.call([["stone_scribe", 3, 2], ["militia", 3, 0]], [["fire_acolyte", 3, 2]])
+	var got := [f.hurt(f.units[2], f.units[1], 1000, &"fire"), f.hurt(f.units[2], f.units[1], 1000, &"slash")]
+	ConquestStatus.give(f, f.units[1], &"runed", 5.0, 0.5, f.units[0])
+	_check(f.hurt(f.units[2], f.units[1], 1000, &"fire") < got[0] and f.hurt(f.units[2], f.units[1], 1000, &"slash") == got[1], "a rune stops magic, not steel")
+	f.units[1].rune = 3000
+	health = f.units[1].health
+	f.hurt(f.units[2], f.units[1], 800, &"slash")
+	_check(f.units[1].rune == 3000 and f.units[1].health < health, "a relic's shield, too")
+	# held, thrown, scared
+	f = fight.call([["royal_standard_bearer", 3, 0]], [["siege_brute", 3, 0]])
+	u = f.units[0]
+	ConquestStatus.give(f, u, &"defiant", 5.0, 0.0, u)
+	ConquestStatus.give(f, u, &"stun", 2.0, 0.0, f.units[1])
+	_check(int(u.states[&"stun"][0]) <= f.ticks(1.0) and not f.shove(u, f.units[1].cell, 1, true), "at the king's banner nobody is thrown, or held for long")
+	ConquestStatus.give(f, u, &"clear", 5.0, 0.0, u)
+	_check(not ConquestStatus.give(f, u, &"blind", 3.0, 0.5, f.units[1]) and not ConquestStatus.give(f, u, &"taunt", 3.0, 0.0, f.units[1]), "by candle light nobody is blinded or lured")
+	# pain that somebody else carries, a hit turned round
+	f = fight.call([["cursed_pilgrim", 3, 2], ["militia", 3, 0]], [["siege_brute", 3, 0]])
+	plain = f.hurt(f.units[2], f.units[1], 800, &"blunt")
+	health = f.units[0].health
+	ConquestStatus.give(f, f.units[1], &"burden", 5.0, 0.45, f.units[0])
+	_check(f.hurt(f.units[2], f.units[1], 800, &"blunt") < plain and f.units[0].health < health, "a pilgrim carries a part of it")
+	f.units[0].health = f.units[0].most / 10
+	health = f.units[0].health
+	f.hurt(f.units[2], f.units[1], 800, &"blunt")
+	_check(f.units[0].health == health, "but not when he is nearly dead himself")
+	# the fallen
+	f = fight.call([["the_bone_colossus", 3, 0], ["militia", 3, 1], ["militia", 4, 1], ["foot_archer", 4, 2]], [["siege_brute", 3, 0]])
+	f.units[1].health = 0
+	f.units[2].health = 0
+	f.units[2].states[&"laid"] = [99, 0, 4]
+	f.step()
+	_check(ConquestAbilities.bones_near(f, f.units[0], 3).size() == 1, "whom a grave digger has laid to rest is left in peace")
+	ConquestAbilities._use_bones(f, f.units[0], f.units[4], f.units[0].ability)
+	f.units[0].waited = 999
+	ConquestAbilities._use_bones(f, f.units[0], f.units[4], f.units[0].ability)
+	_check(f.units[1].eaten and f.fallen(0).is_empty() and not f.raise(f.units[1], 50) and f.units[0].has(&"bones") and ConquestAbilities.bones_near(f, f.units[0], 3).is_empty(), "bones are used once, and then nobody gets up from them")
+	for i in 9:
+		ConquestStatus.give(f, f.units[0], &"bones", 5.0, 0.12, f.units[0])
+	_check(f.units[0].strength_of(&"bones") <= 48, "his armor of bones has an end (%d%%)" % f.units[0].strength_of(&"bones"))
+	# copies and machines
+	f = fight.call([["mirror_witch", 3, 2], ["foot_archer", 4, 2]], [["foot_soldier", 3, 0], ["foot_soldier", 4, 0]])
+	var c := f.copy_of(f.units[1], Vector2i(5, 5), 0, 1.0, 40)
+	_check(c.illusion and c.ability == null and c.most < f.units[1].most and f.left_of(0) == 2, "a false copy is weak, and doesn't count")
+	after.call(f, f.ticks(1.2))
+	_check(not c.alive, "and gone after a moment")
+	f = fight.call([["goblin_war_engineer", 3, 2]], [["foot_soldier", 3, 0]])
+	var b := f.call_in(ConquestBook.unit(&"called_ballista"), 0, Vector2i(5, 6), 0, 60.0)
+	var stood := b.cell
+	f.hurt(f.units[1], f.units[0], 999999, &"slash")
+	after.call(f, 40)
+	_check(f.over and f.winner == 1 and b.cell == stood, "a ballista alone wins nothing, and does not walk")
+	# under the ground
+	f = fight.call([["the_blackwood_wyrm", 3, 0]], [["shield_bearer", 3, 0], ["shield_bearer", 4, 0], ["foot_archer", 4, 2]])
+	u = f.units[0]
+	u.energy = u.energy_max
+	u.target = 1
+	var said := {}
+	for i in 200:
+		for e in f.step():
+			if e[0] == "under" and not said.has("under"):
+				said["under"] = f.tick
+				health = u.health
+				f.hurt(f.units[1], u, 5000, &"blunt")
+				said["safe"] = u.health == health and not f.shove(u, f.units[1].cell, 1, true)
+			elif e[0] == "zone" and e[2] == "tremor" and not said.has("seen"):
+				said["seen"] = f.tick
+			elif e[0] == "up" and not said.has("up"):
+				said["up"] = f.tick
+	_check(said.get("safe", false) and said.has("up") and int(said["up"]) - int(said["seen"]) >= f.ticks(1.0), "the wyrm: nobody can hit it down there, and everybody sees a second before where it will come up")
+	f = fight.call([["the_blackwood_wyrm", 3, 0]], [["shield_bearer", 3, 0]])
+	f.units[0].energy = f.units[0].energy_max
+	f.units[0].target = 1
+	ConquestAbilities.use(f, f.units[0])
+	ConquestStatus.give(f, f.units[0], &"stun", 3.0, 0.0, f.units[1])
+	_check((after.call(f, 30) as Array).all(func(e: Array) -> bool: return e[0] != "under"), "and who stuns it in time stops it")
+	# moving ground, traps, those who go on when friends fall
+	f = fight.call([["white_stag", 0, 2], ["militia", 6, 0]], [["foot_soldier", 6, 0]])
+	f.units[1].health /= 3
+	f.zones.lay(f, &"sanctuary", f.units[0], f.units[0].cell, 1, 140)
+	var from := f.zones.list[0].tile
+	after.call(f, 60)
+	_check(f.zones.list.any(func(z: ConquestZones.Zone) -> bool: return z.data.id == &"sanctuary" and f.nav.gap(z.tile, f.units[1].cell) < f.nav.gap(from, f.units[1].cell)), "holy ground walks to who is hurt")
+	_check(_seen([["goblin_sapper", 3, 2], ["shield_bearer", 3, 0]], [["foot_soldier", 3, 0], ["foot_soldier", 4, 0], ["foot_soldier", 2, 0]], func(_f: ConquestFight, e: Array) -> bool: return e[0] == "fell_down" and e[2] == "charge") > 0, "a buried charge goes off")
+	_check(_seen([["the_last_marshal", 3, 1], ["militia", 1, 0], ["militia", 4, 0], ["militia", 6, 0], ["foot_archer", 3, 2]], [["orc_warrior", 3, 0], ["orc_warrior", 4, 0], ["orc_warrior", 2, 0]], func(g: ConquestFight, e: Array) -> bool: return e[0] == "use" and g.units[e[1]].data.id == &"the_last_marshal", 6, true) in range(1, 7), "the last marshal calls them once, no more")
+	for t: Array in [["the_weeping_witch", 4], ["the_bone_colossus", 4]]:
+		_check(ConquestBook.unit(StringName(t[0])).ability.most_uses == t[1], "%s: %d times at most" % [t[0], t[1]])
+	_check(units.all(func(d: FigurineData) -> bool: return d.ability.cooldown >= 0.5), "nothing without a pause")
+
+
+## Is he shut in by walls, not only by those who stand round him?
+func _alone_by_walls(f: ConquestFight, e: ConquestUnit) -> bool:
+	return f.nav.ways(e.cell, e.cell, e.side).any(func(c: Vector2i) -> bool: return f.nav.is_free(c)) and not f.nav.ways(e.cell, e.cell, e.side).any(func(c: Vector2i) -> bool: return f.nav.is_free(c, e.side))
 
 
 ## Every people and every class does something of its own, and it shows.

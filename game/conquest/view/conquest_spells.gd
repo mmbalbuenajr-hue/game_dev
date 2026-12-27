@@ -14,11 +14,18 @@ const LOOKS := {
 	&"crack": [&"place", 0.8, &"shield_slam"], &"smoke": [&"self", 0.6, &"dash_whoosh"], &"mark": [&"target", 0.9, &"skill_thrust"], &"banner": [&"self", 0.9, &"spell_horn"], &"venom": [&"place", 0.9, &"water_plop"], &"leaves": [&"self", 1.0, &"spell_roots"],
 	&"blood": [&"target", 0.5, &"axe_chop"], &"shadow": [&"target", 0.5, &"dash_whoosh"], &"rupture": [&"place", 1.0, &"tree_crash"], &"ash": [&"place", 1.1, &"spell_dark"], &"night": [&"self", 1.3, &"spell_dark"], &"fortress": [&"self", 1.0, &"shield_slam"],
 	&"dust": [&"self", 0.5, &"hoof_step"], &"bone": [&"target", 0.4, &"pick_hit"], &"stone": [&"target", 0.4, &"pick_hit"], &"rain": [&"place", 0.7, &"dash_whoosh"],
+	&"chips": [&"target", 0.55, &"axe_chop"], &"whistle": [&"self", 0.9, &"whistle"], &"mud": [&"place", 0.4, &"puddle_step"], &"net": [&"target", 0.9, &"dash_whoosh"], &"candle": [&"self", 1.0, &"spell_holy"], &"tracks": [&"target", 0.9, &"skill_thrust"],
+	&"spores": [&"place", 1.1, &"spell_roots"], &"acid": [&"place", 0.9, &"water_plop"], &"pikes": [&"place", 0.9, &"rock_break"], &"palm": [&"target", 0.6, &"spell_fire"], &"burden": [&"target", 1.0, &"spell_dark"], &"rune": [&"place", 1.1, &"spell_stone"],
+	&"dig": [&"place", 0.7, &"rock_break"], &"relic": [&"self", 1.0, &"spell_stone"], &"hedge": [&"place", 1.0, &"spell_roots"], &"mirror": [&"target", 0.9, &"spell_frost"], &"build": [&"self", 1.1, &"wood_break"], &"seal": [&"self", 1.3, &"spell_stone"],
+	&"horn": [&"self", 1.1, &"spell_horn"], &"gather": [&"self", 1.0, &"pick_hit"], &"wail": [&"self", 1.3, &"spell_wail"], &"briar": [&"place", 0.9, &"spell_roots"], &"stones": [&"place", 1.1, &"spell_rumble"], &"wyrm": [&"place", 1.2, &"spell_rumble"],
+	&"standard": [&"self", 0.9, &"spell_horn"],
 }
-const ON_ARRIVAL: Array[StringName] = [&"fire", &"venom", &"ash", &"web", &"rain", &"frost", &"bone", &"stone", &"mark", &"holy"] ## seen when the shot is there
+const ON_ARRIVAL: Array[StringName] = [&"fire", &"venom", &"ash", &"web", &"rain", &"frost", &"bone", &"stone", &"mark", &"holy", &"net", &"acid", &"briar", &"tracks"] ## seen when the shot is there
 ## The rows of ground.png.
-const GROUND: Array[StringName] = [&"web", &"roots", &"thorns", &"trap", &"fire", &"frost", &"winter", &"mire", &"hush", &"stones", &"shelter", &"wall", &"fortress", &"grove", &"flag", &"banner", &"ash"]
-const FLAGS: Array[StringName] = [&"flag", &"banner"] ## these stand there with a cloth
+const GROUND: Array[StringName] = [&"web", &"roots", &"thorns", &"trap", &"fire", &"frost", &"winter", &"mire", &"hush", &"stones", &"shelter", &"wall", &"fortress", &"grove", &"flag", &"banner", &"ash",
+	&"mud", &"bones", &"pikes", &"hedge", &"pillar", &"acid", &"cloud", &"spores", &"rune", &"seal", &"sanctuary", &"defiance", &"charge", &"briar", &"formation", &"tremor", &"wyrmroots"]
+const RISES := {&"bones": &"bone", &"pikes": &"pikes", &"hedge": &"hedge", &"pillar": &"stones", &"wyrmroots": &"hedge"} ## what is seen when such ground comes up
+const FLAGS: Array[StringName] = [&"flag", &"banner", &"defiance"] ## these stand there with a cloth
 ## What a bonus looks like when it shows: picture, colour of its ring.
 const BONDS := {
 	&"kingdom": [&"banner", Color("f4cc68")], &"wildfolk": [&"claw", Color("e08850")], &"goblinkin": [&"cry", Color("9cc050")], &"undead": [&"soul", Color("8cdcb8")], &"woodland": [&"roots", Color("88b050")], &"forsaken": [&"blood", Color("d04438")],

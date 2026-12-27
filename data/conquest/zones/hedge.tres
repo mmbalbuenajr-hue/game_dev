@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_g687r"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_wg4nd"]
+
+[sub_resource type="Resource" id="Resource_mybqb"]
+script = ExtResource("1_g687r")
+power = 0.18
+
+[sub_resource type="Resource" id="Resource_mwbsw"]
+script = ExtResource("1_g687r")
+kind = 3
+power = 0.35
+status = &"lame"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_wg4nd")
+id = &"hedge"
+display_name = "Thorn Hedge"
+words = "No enemy can walk through it. The thorns tear at who stands beside it."
+foes = Array[ExtResource("1_g687r")]([SubResource("Resource_mybqb"), SubResource("Resource_mwbsw")])
+blocks = true
+wide = 1

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_dmprg"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_olsmx"]
+
+[sub_resource type="Resource" id="Resource_t7q8s"]
+script = ExtResource("1_dmprg")
+kind = 12
+status = &"rune"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_olsmx")
+id = &"lesser_rune"
+display_name = "Lesser Rune"
+words = "A sign on the ground under your most important friend. Magic does half there."
+aim = 19
+effects = Array[ExtResource("1_dmprg")]([SubResource("Resource_t7q8s")])
+reach = 4
+where = &"best"
+look = &"rune"
+tags = Array[StringName]([&"antimagic", &"guard"])

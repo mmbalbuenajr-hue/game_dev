@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_b4skr"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_0u8h1"]
+
+[sub_resource type="Resource" id="Resource_icca8"]
+script = ExtResource("1_b4skr")
+kind = 3
+power = 0.0
+status = &"clear"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_ia434"]
+script = ExtResource("1_b4skr")
+kind = 3
+power = 0.14
+status = &"might"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_rl5yj"]
+script = ExtResource("1_b4skr")
+kind = 3
+power = 0.35
+status = &"weak"
+seconds = 4.0
+only = &"called"
+
+[resource]
+script = ExtResource("2_0u8h1")
+id = &"guiding_flame"
+display_name = "Guiding Flame"
+words = "His light helps friends near him. Nobody can blind, scare or lure them. Called enemies near it are weak."
+aim = 4
+effects = Array[ExtResource("1_b4skr")]([SubResource("Resource_icca8"), SubResource("Resource_ia434")])
+foe_effects = Array[ExtResource("1_b4skr")]([SubResource("Resource_rl5yj")])
+friend_radius = 3
+radius = 2
+look = &"candle"
+tags = Array[StringName]([&"steady", &"cheer", &"unsummon"])

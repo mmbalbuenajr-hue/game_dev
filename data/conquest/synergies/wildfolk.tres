@@ -15,14 +15,14 @@ powers = Array[Dictionary]([{
 "prey": 14
 }, {
 "blood": 1,
-"every": 5.0,
-"first": 1.0,
-"prey": 18
+"every": 5.5,
+"first": 1.5,
+"prey": 15
 }, {
 "blood": 1,
-"every": 4.5,
-"first": 1.0,
-"prey": 22,
+"every": 6.0,
+"first": 1.5,
+"prey": 14,
 "rush": 1
 }])
 step_words = Array[String](["They choose a prey: hurt, or alone. All of them run at it.", "The prey bleeds.", "When the prey falls, the whole pack jumps at the next one."])

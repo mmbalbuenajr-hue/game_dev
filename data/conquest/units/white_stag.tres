@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/sacred_sanctuary.tres" id="1_5pmkj"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_rdqr8"]
+
+[resource]
+script = ExtResource("2_rdqr8")
+id = &"white_stag"
+display_name = "White Stag"
+words = "Where it walks, flowers grow."
+role = 7
+faction = &"woodland"
+rarity = 2
+lore = "Every king wanted to hunt it. One king saw it, and went home, and never hunted again. He would not say why."
+damage = 8.6
+damage_kind = &"holy"
+attack_speed = 0.7
+attack_range = 2
+crit_chance = 0.03
+health = 105.0
+armor = 0.6
+magic_resist = 2.8
+weak_to = Array[StringName]([&"fire"])
+status_resist = 0.05
+move_speed = 2.0
+ability = ExtResource("1_5pmkj")
+energy_max = 50.0
+energy_start = 25.0

@@ -15,14 +15,14 @@ powers = Array[Dictionary]([{
 }, {
 "back": 2,
 "every": 3.0,
-"health": 27,
-"soul": 14
+"health": 24,
+"soul": 12
 }, {
 "back": 2,
 "every": 3.0,
-"health": 34,
+"health": 24,
 "mass": 3,
-"soul": 16
+"soul": 12
 }])
 step_words = Array[String](["The soul of one who falls goes into the nearest of the others: health and energy.", "Two of the fallen get up again, weaker.", "Once, when three have fallen, they all get up together."])
 plan = "They win long fights. A Grave Digger or holy light is bad for them."

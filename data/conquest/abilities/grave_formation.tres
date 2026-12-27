@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_irw4v"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_i2j7b"]
+
+[sub_resource type="Resource" id="Resource_qu6fw"]
+script = ExtResource("1_irw4v")
+kind = 12
+status = &"pikes"
+seconds = 4.5
+
+[resource]
+script = ExtResource("2_i2j7b")
+id = &"grave_formation"
+display_name = "Grave Formation"
+words = "Old pikes come out of the ground before him. No enemy can walk through them."
+aim = 36
+effects = Array[ExtResource("1_irw4v")]([SubResource("Resource_qu6fw")])
+reach = 3
+cooldown = 6.0
+count = 3
+pattern = &"pikes"
+look = &"pikes"
+tags = Array[StringName]([&"barrier", &"stop"])

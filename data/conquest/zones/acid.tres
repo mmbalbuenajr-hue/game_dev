@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_kbkca"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_mcf1y"]
+
+[sub_resource type="Resource" id="Resource_g4lo4"]
+script = ExtResource("1_kbkca")
+kind = 3
+power = 3.5
+status = &"broken"
+seconds = 0.9
+
+[sub_resource type="Resource" id="Resource_mx3mi"]
+script = ExtResource("1_kbkca")
+power = 0.14
+
+[resource]
+script = ExtResource("2_mcf1y")
+id = &"acid"
+display_name = "Acid"
+words = "It eats the armor of enemies. Fire makes a hot cloud of it."
+foes = Array[ExtResource("1_kbkca")]([SubResource("Resource_g4lo4"), SubResource("Resource_mx3mi")])
+burns = true

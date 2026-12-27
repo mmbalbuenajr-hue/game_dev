@@ -52,12 +52,23 @@ armies and seed get the same fight; `ConquestResult.digest` proves it.
   a fight and the called call nobody; whoever got up again can't a second time; 14 pieces of changed ground at most; healing gets weaker after 40 s and stops.
 
 ## Abilities
-**Every figurine has one of its own** (84 of them). An ability is an *aim* (whom it reaches, or its moment) and lists of *effects*: for whom it reaches, himself, friends near, enemies near.
+**Every figurine has one of its own** (120 of them). An ability is an *aim* (whom it reaches, or its moment) and lists of *effects*: for whom it reaches, himself, friends near, enemies near.
 - **With energy:** one enemy (several shots), a place, all round him, a line, a chain, a charge, a jump, right through them, a way out with a doll left behind, a friend, friends, himself, the ground, call, raise.
 - **At their moment:** with every hit, hit by hit (fury), a rider comes (brace), an enemy jumps at a friend (watch), somebody walks past, a hit meant for a weak friend (intercept), a hit turned aside (parry),
   after a kill, once when badly hurt, once instead of falling, once when the army is nearly gone, beside a friend.
 - **Effects:** damage, armor pierced, heal, shield, state, blood back, own blood, push, pull, cleanse, purge, drain energy, changed ground. `only` makes one count only then: the enemy is hurt, alone, held, cold, guarded, marked by the pack, undead... (`ConquestAbilities.fits`).
+- **Also at their moment:** an enemy comes near (`ENTER`), a very hard hit (`ABSORB`), friends fall (`FRIEND_FALLS`), as it walks (`TRAIL`).
+- **Also with energy:** send friends to help (`HERD`), use the fallen (`BONES`), walls (`WALLS`), a false copy (`MIRROR`), under the ground (`BURROW`).
 - `cast` is the wind-up: whoever is held meanwhile loses it. `needs` lets him wait for the right enemy. Places are chosen where most stand, held ones count more: webs and arrow rain find each other by themselves.
+
+## Ground, walls, the fallen
+- **Walls** (`FigurineZone.blocks`: pikes, thorn hedge, old pillars, bone heap) keep only the other side off a tile (`ConquestNav.shut`); arrows fly over. `ConquestAbilities._build` lays none that would
+  leave somebody without a way (checked in the test), they go by themselves, and a Woodcutter cuts them down (`BREAK`). New code that moves somebody asks `nav.is_free(tile, side)`.
+- **Other ground:** `follows` walks to who is hurt, `bursts` is a trap for all near, `at_end` when it falls down, `wide` reaches further than it lies.
+- **The fallen** lie where they fell. A Crypt Sorcerer or the Bone Colossus uses them once (`eaten`): then nobody can raise them. Whom a Grave Digger or Grave Hound has hit is `laid`: neither works.
+- **What meets what:** fire (`lights`, or a fire ability) on acid or mushrooms (`burns`) → a hot cloud for whoever brought the fire; the Ember Monk's mark bursts after enough fire; who is very cold cracks under
+  a heavy hit; mud makes roots last a quarter longer; runes stop magic, not steel; a candle or the great seal makes called helpers weak. The book tells it (How to play).
+- **Limits:** machines (`move_speed` 0) and false copies win nothing alone and go after `lasts` s; bone armor four layers, colossus and witch four times; the wyrm's place shakes 1.5 s before, and a stun in its wind-up stops it.
 
 ## What peoples and classes do together
 Not more health, but something new on the board (`ConquestPowers`). Numbers, steps and easy words are in each bonus's file; each has `plan`: how it fights and what helps against it.
@@ -87,7 +98,7 @@ Not more health, but something new on the board (`ConquestPowers`). Numbers, ste
 The four ways to stand still give small numbers only.
 
 ## The figurines
-84, and four that are only called in a fight (bones, a spider, a shade, a straw doll). Every screen counts them itself. Rarity gives the points: common 1 (wood), uncommon 2 (bone), rare 3 (iron), epic 4 (silver),
+120 (27 common, 27 uncommon, 25 rare, 20 epic, 14 legendary, 7 mythic), and six that are only called in a fight (bones, a grave guard, a spider, a shade, a straw doll, a ballista). Every screen counts them itself. Rarity gives the points: common 1 (wood), uncommon 2 (bone), rare 3 (iron), epic 4 (silver),
 legendary 5 (gold), mythic 7 (relic); legendary and mythic once in an army. Eight peoples (`FigurineData.FACTIONS`; some belong to two), twelve classes.
 Bonuses at 2 / 4 / 6 different ones (`FigurineSynergy`), two of the same count once (`duplicates_count`), and four for how they stand.
 **Balance:** `tools/conquest_balance.gd -- [fights] [tune] [short] [numbers]` lets thousands of armies fight and prints the share of wins by figurine, rarity, bonus, people,
@@ -121,12 +132,14 @@ Up to 12 armies with names; `problems(i)` says what is wrong, for example after 
 ## The town
 - **Profiles** `data/conquest/folk/` (`FOLK` in the data builder): skill (beginner to master), interest, temper, taste, favourites, whether he trades.
 - **Boxes** are filled once by skill (`box_size`, `box_odds`) and saved. An army comes only from its owner's box. Skill never changes numbers: it means more
-  armies thought of (`TRIES`), better places (`PLACES`); From intermediate on they see which abilities go together (`ConquestLore`, `EYE`) and that somebody must heal, hold and watch; experts and masters try armies out at dawn on a thread (`practised`; not on the web) and remember what classes a
-  hunter used last time. They never see the army he is setting up.
+  armies thought of (`TRIES`), better places (`PLACES`); From intermediate on they see which abilities go together (`ConquestLore`, `EYE`) and that somebody must heal, hold and watch; experts and masters try armies out at dawn on a thread (`practised`; not on the web) and remember what classes and peoples a
+  hunter used last time (`COUNTERS`: classes and single figurines). They never see the army he is setting up.
 - **A match in a talk:** anywhere, at any hour, also while he works (Manny): `answer()` (no only if he hates the hunter, lies in bed or sits in a game) → `play()` → `settle()` (records, friendship: `match`, `match_won`,
   `match_first`, `match_first_master` in docs/relationships.md) → `after_words()`. Leaving in the middle is a loss.
 - **Ansel the carver** (`CARVER`) sells from his counter in the tavern and sleeps in its back room. 8 kinds, 4 of them new every 3 days, saved. Prices 25 / 80 / 240 / 650 / 1800 / 5000;
   he pays 35%, less than the best discount, so nothing can be earned by buying and selling.
+- **New figurines reach the town by trade only:** boxes are never filled again. The carver's stock changes; at dawn up to two townsfolk buy from it with their own gold (`_they_buy`: new to them, and good with what they
+  have), and now and then two of them swap spare ones (`_they_swap`).
 - **Trading:** `judge()`: his own are worth more to him, his favourites he keeps (close friends may ask), he always keeps enough for an army.
 - **At the tables:** any furniture with the use `&"conquest"` (three in the tavern, craftable at the workbench). **Among themselves they play in the tavern only** (`place_for`). In free hours two agree, the table is
   theirs, they sit, set up, play and talk about what really happens. Little figures show the true match; F looks on. Nobody near: the same steps, played in bundles.

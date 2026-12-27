@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_2ku5t"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_f5jtw"]
+
+[sub_resource type="Resource" id="Resource_r4cjh"]
+script = ExtResource("1_2ku5t")
+kind = 12
+status = &"spores"
+seconds = 6.0
+
+[resource]
+script = ExtResource("2_f5jtw")
+id = &"spore_garden"
+display_name = "Spore Garden"
+words = "She plants mushrooms beside a friend who is hurt. They heal all friends near them."
+aim = 19
+effects = Array[ExtResource("1_2ku5t")]([SubResource("Resource_r4cjh")])
+reach = 4
+where = &"hurt"
+look = &"spores"
+tags = Array[StringName]([&"heal", &"ground"])

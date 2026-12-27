@@ -11,8 +11,9 @@ signal dealt(ok: bool, words: String)
 
 const FOLK := "res://data/conquest/folk/"
 const CARVER := &"ansel"
-const COUNTERS := {"archer": ["assassin", "cavalry"], "cavalry": ["spearman"], "guardian": ["controller", "archer"], "monster": ["spearman"], "assassin": ["guardian", "warrior"], "warrior": ["guardian", "controller"],
-	"spearman": ["archer"], "summoner": ["assassin"], "healer": ["assassin"], "controller": ["assassin", "archer"], "commander": ["assassin"], "support": ["assassin"]}
+const COUNTERS := {"archer": ["assassin", "cavalry"], "cavalry": ["spearman", "goblin_netter"], "guardian": ["controller", "archer", "woodcutter", "goblin_alchemist"], "monster": ["spearman", "goblin_netter"], "assassin": ["guardian", "warrior", "watchman", "town_sentry"], "warrior": ["guardian", "controller"],
+	"spearman": ["archer"], "summoner": ["assassin", "candle_keeper", "ancient_sentinel"], "healer": ["assassin", "goblin_archer", "plague_rat"], "controller": ["assassin", "archer", "royal_standard_bearer", "relic_guardian"], "commander": ["assassin"], "support": ["assassin"],
+	"undead": ["grave_digger", "grave_hound", "battle_cleric"], "woodland": ["fire_acolyte", "ember_monk", "woodcutter"], "elemental": ["relic_guardian", "stone_scribe"]} ## what helps against a class or a people: classes and single figurines
 
 var town: Settlement
 var rules: ConquestRules
@@ -46,7 +47,7 @@ func _ready() -> void:
 	tables = ConquestTables.new()
 	tables.club = self
 	add_child(tables)
-	(get_node(^"/root/GameClock") as Node).connect(&"day_passed", func(_d: Variant = null) -> void: _dawn())
+	(get_node(^"/root/GameClock") as Node).connect(&"day_passed", func(_d: Variant = null) -> void: _dawn(true))
 	_begin.call_deferred()
 
 
@@ -305,6 +306,8 @@ func settle(m: Dictionary, winner: int = -9) -> void:
 	for u: Array in m["mine"]:
 		var role := ConquestBook.unit(StringName(u[0])).role_name().to_lower()
 		roles[role] = int(roles.get(role, 0)) + 1
+		var people := String(ConquestBook.unit(StringName(u[0])).faction)
+		roles[people] = int(roles.get(people, 0)) + 1
 	habits[player] = roles
 	var often := int((rel.card(npc, player)["used"] as Dictionary).get(&"match", 0)) if int(rel.card(npc, player)["day"]) == day() else 0
 	var times := (1.0 if often == 0 else 0.5) * (1.3 if p.temper == ConquestProfile.Temper.FRIENDLY else 1.0)
@@ -337,7 +340,8 @@ func pays(id: StringName) -> int:
 	return maxi(int(price(id) * rules.sells_back), 1)
 
 
-func _dawn() -> void:
+## `new_day`: not when a game is loaded.
+func _dawn(new_day: bool = false) -> void:
 	if Coop.guest() or not town.folk.has(CARVER):
 		return
 	get_tree().create_timer(30.0).timeout.connect(_practise)
@@ -351,6 +355,65 @@ func _dawn() -> void:
 			_carve()
 		stock.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return ConquestBook.units().find(ConquestBook.unit(a["id"])) < ConquestBook.units().find(ConquestBook.unit(b["id"])))
 		_touch()
+	if new_day:
+		_they_buy()
+		_they_swap()
+
+
+## Those of the town who play look at the carver's shelf, too. They pay with their own gold, and what they buy is gone from it.
+func _they_buy() -> void:
+	var who: Array = profiles.keys().filter(func(id: StringName) -> bool: return id != CARVER and town.folk.has(id) and profile(id).interest > 0.0)
+	who.shuffle()
+	var sold := 0
+	for id: StringName in who:
+		if sold >= 2 or randf() > 0.12 + 0.3 * profile(id).interest:
+			continue
+		var purse: int = town.folk[id].gold
+		var best: Dictionary = {}
+		var most := 0.0
+		for s in stock:
+			var d := ConquestBook.unit(s["id"])
+			if price(d.id) + 40 > purse or box(id).count(d.id) > 0 and (d.most_in_army == 1 or box(id).count(d.id) >= 2): # (he keeps something for his bread)
+				continue
+			var n := randf() + (1.0 if box(id).count(d.id) == 0 else 0.0) + would_like(id, d.id) / maxf(price(d.id), 1.0)
+			for o: StringName in box(id).owned: # what goes well with his own
+				n += 0.08 * ConquestLore.together(d, ConquestBook.unit(o))
+			if n > most:
+				most = n
+				best = s
+		if best.is_empty():
+			continue
+		town.folk[id].gold -= price(best["id"])
+		town.folk[CARVER].gold += price(best["id"])
+		box(id).owned[best["id"]] = box(id).count(best["id"]) + 1
+		best["n"] = int(best["n"]) - 1
+		if int(best["n"]) <= 0:
+			stock.erase(best)
+		sold += 1
+	if sold > 0:
+		_touch()
+
+
+## Now and then two of them swap: each has a spare one that the other would like, both of the same rarity.
+func _they_swap() -> void:
+	var who: Array = profiles.keys().filter(func(id: StringName) -> bool: return id != CARVER and town.folk.has(id) and profile(id).trades and not box(id).owned.is_empty())
+	if who.size() < 2 or randf() > 0.35:
+		return
+	who.shuffle()
+	var a: StringName = who[0]
+	var b: StringName = who[1]
+	for x: StringName in box(a).owned.keys():
+		if box(a).count(x) < 2 or x in profile(a).favourites or box(b).count(x) > 0:
+			continue
+		for y: StringName in box(b).owned.keys():
+			if box(b).count(y) < 2 or y in profile(b).favourites or box(a).count(y) > 0 or ConquestBook.unit(x).rarity != ConquestBook.unit(y).rarity:
+				continue
+			box(a).take(x)
+			box(b).take(y)
+			box(a).owned[y] = 1
+			box(b).owned[x] = 1
+			_touch()
+			return
 
 
 func _carve() -> void:

@@ -9,20 +9,16 @@ display_name = "Unruly Horde"
 words = "Many against one, and then the next one."
 key = &"goblinkin"
 steps = PackedInt32Array(2, 4, 6)
-bonuses = Array[Dictionary]([{}, {
-"health": 6
-}, {
-"health": 10
-}])
+bonuses = Array[Dictionary]([{}, {}, {}])
 powers = Array[Dictionary]([{
-"gang": 13
+"gang": 12
 }, {
-"frenzy": 4.0,
-"gang": 17
+"frenzy": 3.0,
+"gang": 12
 }, {
-"frenzy": 5.0,
-"gang": 20,
-"horde": 3
+"frenzy": 3.0,
+"gang": 12,
+"horde": 2
 }])
-step_words = Array[String](["They like to hit the same enemy. The more goblins on it, the harder they hit.", "When an enemy falls, they all go wild for a while.", "More goblins come running from behind: one for every second enemy who falls, three at most."])
+step_words = Array[String](["They like to hit the same enemy. The more goblins on it, the harder they hit.", "When an enemy falls, they all go wild for a while.", "More goblins come running from behind: one for every second enemy who falls, two at most."])
 plan = "It gets worse with every one who falls. Stop them early, and hit many at once."

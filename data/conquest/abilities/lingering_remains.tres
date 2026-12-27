@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_p1jwy"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_iieyc"]
+
+[sub_resource type="Resource" id="Resource_s1ecw"]
+script = ExtResource("1_p1jwy")
+power = 0.9
+
+[sub_resource type="Resource" id="Resource_mxful"]
+script = ExtResource("1_p1jwy")
+kind = 12
+status = &"bones"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_iieyc")
+id = &"lingering_remains"
+display_name = "Lingering Remains"
+words = "When he falls, his bones stay in the way. No enemy can walk there."
+aim = 14
+effects = Array[ExtResource("1_p1jwy")]([SubResource("Resource_s1ecw"), SubResource("Resource_mxful")])
+look = &"bone"
+tags = Array[StringName]([&"barrier", &"last"])

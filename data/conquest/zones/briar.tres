@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_q5rla"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_ss8cj"]
+
+[sub_resource type="Resource" id="Resource_qb8sy"]
+script = ExtResource("1_q5rla")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 0.9
+
+[sub_resource type="Resource" id="Resource_lkjol"]
+script = ExtResource("1_q5rla")
+kind = 3
+power = 0.35
+status = &"lame"
+seconds = 1.5
+
+[sub_resource type="Resource" id="Resource_45pag"]
+script = ExtResource("1_q5rla")
+power = 0.35
+
+[resource]
+script = ExtResource("2_ss8cj")
+id = &"briar"
+display_name = "Briars"
+words = "They hold an enemy for a moment. Then he walks slowly."
+foes = Array[ExtResource("1_q5rla")]([SubResource("Resource_qb8sy"), SubResource("Resource_lkjol"), SubResource("Resource_45pag")])
+once = true

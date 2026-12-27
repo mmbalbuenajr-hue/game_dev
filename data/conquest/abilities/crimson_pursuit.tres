@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_lfo3x"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_7q0kw"]
+
+[sub_resource type="Resource" id="Resource_f6j11"]
+script = ExtResource("1_lfo3x")
+power = 1.9
+
+[sub_resource type="Resource" id="Resource_e4hn1"]
+script = ExtResource("1_lfo3x")
+kind = 3
+power = 0.16
+status = &"bleed"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_24f5l"]
+script = ExtResource("1_lfo3x")
+kind = 3
+power = 0.0
+status = &"prey"
+seconds = 7.0
+
+[sub_resource type="Resource" id="Resource_3lccp"]
+script = ExtResource("1_lfo3x")
+kind = 3
+power = 0.5
+status = &"swift"
+
+[sub_resource type="Resource" id="Resource_vytlt"]
+script = ExtResource("1_lfo3x")
+kind = 3
+power = 0.2
+status = &"thirst"
+seconds = 5.0
+
+[resource]
+script = ExtResource("2_7q0kw")
+id = &"crimson_pursuit"
+display_name = "Crimson Pursuit"
+words = "He smells blood. Whenever that enemy walks away, he gets faster."
+effects = Array[ExtResource("1_lfo3x")]([SubResource("Resource_f6j11"), SubResource("Resource_e4hn1"), SubResource("Resource_24f5l")])
+self_effects = Array[ExtResource("1_lfo3x")]([SubResource("Resource_3lccp"), SubResource("Resource_vytlt")])
+reach = 2
+look = &"blood"
+tags = Array[StringName]([&"execute", &"duel"])

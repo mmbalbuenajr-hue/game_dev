@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="1_dy34h"]
+
+[resource]
+script = ExtResource("1_dy34h")
+id = &"called_guard"
+display_name = "Grave Guard"
+words = "Dug up a moment ago."
+role = 0
+faction = &"undead"
+called_only = true
+damage = 8.4
+attack_speed = 0.7
+crit_chance = 0.03
+health = 118.0
+armor = 4.0
+magic_resist = 1.0
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.1
+move_speed = 1.3

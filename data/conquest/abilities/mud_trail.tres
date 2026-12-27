@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_8c6gn"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_n0qog"]
+
+[sub_resource type="Resource" id="Resource_8ix5b"]
+script = ExtResource("1_8c6gn")
+kind = 12
+status = &"mud"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_n0qog")
+id = &"mud_trail"
+display_name = "Mud Trail"
+words = "It leaves mud behind it. Enemies get stuck in it."
+aim = 33
+effects = Array[ExtResource("1_8c6gn")]([SubResource("Resource_8ix5b")])
+radius = 0
+cooldown = 0.6
+look = &"mud"
+tags = Array[StringName]([&"hold", &"ground"])

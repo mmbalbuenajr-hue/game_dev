@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_m3tbu"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_hjge6"]
+
+[sub_resource type="Resource" id="Resource_wote8"]
+script = ExtResource("1_m3tbu")
+kind = 12
+status = &"pillar"
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_i163s"]
+script = ExtResource("1_m3tbu")
+kind = 3
+power = 0.0
+status = &"taunt"
+
+[resource]
+script = ExtResource("2_hjge6")
+id = &"awakening_of_stone"
+display_name = "Awakening of Stone"
+words = "Old pillars come out of the ground. They protect friends and stop enemies. Then they fall on them."
+aim = 36
+effects = Array[ExtResource("1_m3tbu")]([SubResource("Resource_wote8")])
+foe_effects = Array[ExtResource("1_m3tbu")]([SubResource("Resource_i163s")])
+friend_radius = 1
+reach = 5
+cooldown = 8.0
+cast = 0.5
+count = 4
+pattern = &"pillars"
+look = &"stones"
+tags = Array[StringName]([&"barrier", &"guard", &"crowd"])

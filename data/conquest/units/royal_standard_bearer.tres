@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/banner_of_defiance.tres" id="1_eoclv"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_l6jvn"]
+
+[resource]
+script = ExtResource("2_l6jvn")
+id = &"royal_standard_bearer"
+display_name = "Royal Standard Bearer"
+words = "This flag does not go down."
+role = 10
+rarity = 2
+lore = "The flag has eleven holes. He can tell you where each of them comes from, and he will."
+damage = 15.3
+damage_kind = &"pierce"
+attack_speed = 0.8
+crit_chance = 0.08
+health = 159.0
+armor = 3.1
+magic_resist = 1.8
+status_resist = 0.05
+move_speed = 1.4
+ability = ExtResource("1_eoclv")
+energy_max = 55.0
+energy_start = 35.0

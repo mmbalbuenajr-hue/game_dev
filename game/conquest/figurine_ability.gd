@@ -35,9 +35,18 @@ enum Aim {
 	DEATHLESS, ## once: the deadly blow does not fell him yet
 	BESIDE, ## while a friend who fights in front stands beside him
 	MOMENTUM, ## with each blow he gives or takes
+	ENTER, ## when an enemy walks to within `radius` of him: his friends near get theirs
+	ABSORB, ## a heavy hit does only half its harm, and he hits back
+	FRIEND_FALLS, ## when `count` friends within `radius` have fallen: enemies within `friend_radius` get the effects
+	TRAIL, ## he leaves ground behind him as he walks
+	HERD, ## up to `count` friends (beasts first) run to help a friend in danger; they get the effects
+	BONES, ## he uses up to `count` of the fallen within `reach`: `summons` get up there, or he gets `self_effects` for each
+	WALLS, ## up to `count` tiles that no enemy can walk on (`pattern`); there is always a way round
+	MIRROR, ## a false copy of a friend in danger: his enemies go for the copy
+	BURROW, ## he goes under the ground and comes up in the middle of the enemies
 }
 
-const ALWAYS: Array[Aim] = [Aim.ON_HIT, Aim.BRACE, Aim.RISE, Aim.WHEN_HIT, Aim.ON_DEATH, Aim.INTERCEPT, Aim.PARRY, Aim.WHEN_LOW, Aim.ON_KILL, Aim.WATCH, Aim.PASSING, Aim.LAST_STAND, Aim.DEATHLESS, Aim.BESIDE, Aim.MOMENTUM]
+const ALWAYS: Array[Aim] = [Aim.ON_HIT, Aim.BRACE, Aim.RISE, Aim.WHEN_HIT, Aim.ON_DEATH, Aim.INTERCEPT, Aim.PARRY, Aim.WHEN_LOW, Aim.ON_KILL, Aim.WATCH, Aim.PASSING, Aim.LAST_STAND, Aim.DEATHLESS, Aim.BESIDE, Aim.MOMENTUM, Aim.ENTER, Aim.ABSORB, Aim.FRIEND_FALLS, Aim.TRAIL]
 const ONCE: Array[Aim] = [Aim.RISE, Aim.WHEN_LOW, Aim.LAST_STAND, Aim.DEATHLESS]
 
 @export var id: StringName
@@ -61,6 +70,10 @@ const ONCE: Array[Aim] = [Aim.RISE, Aim.WHEN_LOW, Aim.LAST_STAND, Aim.DEATHLESS]
 @export var summons: StringName
 @export var calls: int = 0 ## how many may be there at once (0: `count`)
 @export var count: int = 1
+@export var lasts: float = 0.0 ## s, then whoever was called is gone again (0: he stays)
+@export var where: StringName ## GROUND: not his own tile but a friend's: "hurt" (who needs it most) or "best" (who matters most)
+@export var pattern: StringName ## WALLS: "pikes" before him, "thorns" in branches, "pillars" here and there
+@export var on_the_way: Array[FigurineEffect] = [] ## CHARGE: enemies beside his way get this, each once
 @export var look: StringName ## which picture it makes (ConquestSpells)
 @export var tags: Array[StringName] = [] ## what it is good for (ConquestLore: who goes well with it, what helps against it)
 

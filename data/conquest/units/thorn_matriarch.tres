@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/living_labyrinth.tres" id="1_6dpin"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_2n4g8"]
+
+[resource]
+script = ExtResource("2_2n4g8")
+id = &"thorn_matriarch"
+display_name = "Thorn Matriarch"
+words = "The way was here a moment ago."
+role = 8
+faction = &"woodland"
+rarity = 3
+lore = "Her garden has one gate and no way out. The gardeners like it there. They have to."
+damage = 17.1
+damage_kind = &"pierce"
+attack_speed = 0.7
+attack_range = 4
+health = 128.0
+armor = 0.8999999999999999
+magic_resist = 3.2
+weak_to = Array[StringName]([&"fire"])
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_6dpin")
+energy_max = 55.0
+energy_start = 40.0
+energy_per_attack = 12.0

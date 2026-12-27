@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ihebd"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_2l3jr"]
+
+[sub_resource type="Resource" id="Resource_xqmhd"]
+script = ExtResource("1_ihebd")
+kind = 12
+status = &"charge"
+seconds = 10.0
+
+[resource]
+script = ExtResource("2_2l3jr")
+id = &"buried_charge"
+display_name = "Buried Charge"
+words = "He hides a pot of fire in the ground. It throws everybody near it apart."
+aim = 19
+effects = Array[ExtResource("1_ihebd")]([SubResource("Resource_xqmhd")])
+radius = 0
+reach = 4
+look = &"dig"
+tags = Array[StringName]([&"push", &"crowd"])

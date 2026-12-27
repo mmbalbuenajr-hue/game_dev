@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_3i1ip"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_ei8lv"]
+
+[sub_resource type="Resource" id="Resource_uooqi"]
+script = ExtResource("1_3i1ip")
+power = 1.5
+
+[sub_resource type="Resource" id="Resource_1nbwq"]
+script = ExtResource("1_3i1ip")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.6
+
+[resource]
+script = ExtResource("2_ei8lv")
+id = &"shield_reversal"
+display_name = "Shield Reversal"
+words = "A very hard hit does only half to her. Then she hits back with the shield."
+aim = 31
+effects = Array[ExtResource("1_3i1ip")]([SubResource("Resource_uooqi"), SubResource("Resource_1nbwq")])
+look = &"shield"
+tags = Array[StringName]([&"guard", &"stop"])

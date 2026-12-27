@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/distorted_reflection.tres" id="1_f2s3r"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_7mvrd"]
+
+[resource]
+script = ExtResource("2_7mvrd")
+id = &"mirror_witch"
+display_name = "Mirror Witch"
+words = "Which one did you hit?"
+role = 6
+faction = &"forsaken"
+rarity = 3
+lore = "She broke a mirror when she was a child, and somebody stepped out of it. They take turns now."
+damage = 10.100000000000001
+damage_kind = &"dark"
+attack_speed = 0.8
+attack_range = 4
+health = 124.0
+armor = 1.9
+magic_resist = 2.2
+status_resist = 0.1
+move_speed = 1.5
+ability = ExtResource("1_f2s3r")
+energy_max = 50.0
+energy_start = 35.0
+energy_per_attack = 12.0

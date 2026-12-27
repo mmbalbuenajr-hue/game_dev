@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_f0ok5"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_wv17j"]
+
+[sub_resource type="Resource" id="Resource_25ctj"]
+script = ExtResource("1_f0ok5")
+
+[sub_resource type="Resource" id="Resource_0nrtn"]
+script = ExtResource("1_f0ok5")
+kind = 3
+power = 0.42
+status = &"trail"
+seconds = 7.0
+
+[resource]
+script = ExtResource("2_wv17j")
+id = &"trail_of_blood"
+display_name = "Trail of Blood"
+words = "He finds an enemy who is hurt and shoots at it again and again, till it falls or gets away."
+effects = Array[ExtResource("1_f0ok5")]([SubResource("Resource_25ctj"), SubResource("Resource_0nrtn")])
+reach = 5
+needs = &"hurt_a_bit"
+cooldown = 6.0
+look = &"tracks"
+tags = Array[StringName]([&"shots", &"execute"])

@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ce7u1"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_0ag00"]
+
+[sub_resource type="Resource" id="Resource_w8o6f"]
+script = ExtResource("1_ce7u1")
+kind = 3
+power = 0.25
+status = &"mark"
+seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_k18ep"]
+script = ExtResource("1_ce7u1")
+kind = 3
+power = 0.0
+status = &"rally"
+seconds = 1.6
+
+[sub_resource type="Resource" id="Resource_k8gag"]
+script = ExtResource("1_ce7u1")
+kind = 3
+power = 0.6
+status = &"swift"
+seconds = 1.6
+
+[sub_resource type="Resource" id="Resource_cmhd0"]
+script = ExtResource("1_ce7u1")
+kind = 2
+power = 0.22
+
+[sub_resource type="Resource" id="Resource_0kugl"]
+script = ExtResource("1_ce7u1")
+kind = 10
+
+[sub_resource type="Resource" id="Resource_e1o1h"]
+script = ExtResource("1_ce7u1")
+kind = 2
+power = 0.3
+
+[sub_resource type="Resource" id="Resource_1re4j"]
+script = ExtResource("1_ce7u1")
+kind = 12
+status = &"formation"
+seconds = 7.0
+
+[resource]
+script = ExtResource("2_0ag00")
+id = &"final_formation"
+display_name = "Final Formation"
+words = "Once, when half of his army has fallen: all come to him and stand together. They all go for one enemy."
+aim = 26
+effects = Array[ExtResource("1_ce7u1")]([SubResource("Resource_w8o6f")])
+self_effects = Array[ExtResource("1_ce7u1")]([SubResource("Resource_e1o1h"), SubResource("Resource_1re4j")])
+friend_effects = Array[ExtResource("1_ce7u1")]([SubResource("Resource_k18ep"), SubResource("Resource_k8gag"), SubResource("Resource_cmhd0"), SubResource("Resource_0kugl")])
+friend_radius = 9
+radius = 2
+power = 0.55
+most_uses = 1
+look = &"horn"
+tags = Array[StringName]([&"last", &"guard", &"cheer"])

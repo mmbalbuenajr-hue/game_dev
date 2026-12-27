@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_nkmcw"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_klvmp"]
+
+[sub_resource type="Resource" id="Resource_4pvsa"]
+script = ExtResource("1_nkmcw")
+power = 1.75
+
+[sub_resource type="Resource" id="Resource_gfufk"]
+script = ExtResource("1_nkmcw")
+kind = 3
+power = 2.5
+status = &"broken"
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_np1sh"]
+script = ExtResource("1_nkmcw")
+kind = 14
+
+[resource]
+script = ExtResource("2_klvmp")
+id = &"splintering_axe"
+display_name = "Splintering Axe"
+words = "A heavy hit that splits armor. It also cuts down walls and traps beside the enemy."
+effects = Array[ExtResource("1_nkmcw")]([SubResource("Resource_4pvsa"), SubResource("Resource_gfufk"), SubResource("Resource_np1sh")])
+look = &"chips"
+tags = Array[StringName]([&"armor", &"blow"])

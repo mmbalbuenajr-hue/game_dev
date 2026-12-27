@@ -508,9 +508,334 @@ def rain(p, k):
                 p.dot(x - 3, y, EARTH[3]), p.dot(x + 3, y - 1, EARTH[3])
 
 
+def chips(p, k):
+    heavy(p, k)
+    if k > 0.25:
+        bits(p, (k - 0.25) / 0.75, 32, 28, 14, 19, WOOD, 301, 9, 3)
+
+
+def whistle(p, k):
+    for i in range(3):
+        q = k * 1.5 - i * 0.22
+        if 0 < q < 1:
+            p.ring(24, 14, 4 + q * 17, GOLD[3 - int(q * 2.9)], 0.8, 0.55, lambda a: math.sin(a) < 0.35)
+    for i in range(6):  # the paws that come running
+        q = k * 1.6 - i * 0.13
+        if 0 < q < 1:
+            x, y = 5 + i * 7, 38 - (i % 2) * 4
+            p.dot(x, y, WOOD[3], 2), p.dot(x - 1, y - 2, WOOD[2]), p.dot(x + 1, y - 3, WOOD[2]), p.dot(x + 3, y - 2, WOOD[2])
+
+
+def mud(p, k):
+    bits(p, k, 24, 35, 10, 12, EARTH, 303, 7, 2, 0.4)
+
+
+def net(p, k):
+    q = min(k * 2.6, 1.0)
+    cy, w = 4 + 22 * q, 6 + 12 * q
+    fade = 1 if k < 0.75 else (2 if k < 0.9 else 3)
+    for i in range(-6, 7):
+        for t in np.linspace(-1, 1, 30):
+            for s in (-1, 1):
+                x = i * w / 5 + s * t * w * 0.5
+                y = t * w * 0.62
+                if (x / w) ** 2 + (y / (w * 0.7)) ** 2 < 1 and (int(x + y * 2) % fade == 0):
+                    p.dot(24 + x, cy + y + (x / w) ** 2 * 5 * q, WEB[2] if s > 0 else WOOD[3])
+    if q >= 1 and k < 0.8:
+        for i in range(7):
+            a = math.pi * i / 6
+            p.dot(24 - math.cos(a) * w, cy + 5 + math.sin(a) * w * 0.35, STEEL[2], 2)
+
+
+def candle(p, k):
+    r = 6 + 16 * min(k * 2, 1)
+    for i in range(22):
+        a = i * math.tau / 22 + k
+        if (i + int(k * 8)) % 3:
+            p.line(24 + math.cos(a) * (r - 3), 24 + math.sin(a) * (r - 3) * 0.8, 24 + math.cos(a) * r, 24 + math.sin(a) * r * 0.8, GOLD[3 if k < 0.5 else 2])
+    t = 9 * math.sin(min(k * 1.3, 1) * math.pi) + 2
+    for j in range(int(t)):
+        u = j / t
+        p.dot(23 + math.sin(j + k * 20) * 0.8, 24 - j, FIRE[3 if u < 0.4 else 2], 3 if u < 0.4 else 2)
+
+
+def tracks(p, k):
+    for i in range(6):
+        q = k * 1.7 - i * 0.14
+        if 0 < q < 1.1:
+            x, y = 4 + i * 6.5, 37 - i * 2.2 + (i % 2) * 3
+            p.disc(x, y, 2.2, [BLOOD[0], BLOOD[1], BLOOD[2], BLOOD[2]], 0.6)
+            p.dot(x + 3, y - 1, BLOOD[1])
+    if k > 0.45:
+        q = (k - 0.45) / 0.55
+        for a in range(4):
+            w = a * math.pi / 2 + math.pi / 4
+            p.line(36 + math.cos(w) * (13 - 6 * q), 20 + math.sin(w) * (13 - 6 * q), 36 + math.cos(w) * (8 - 4 * q), 20 + math.sin(w) * (8 - 4 * q), BLOOD[3], 2)
+
+
+CAP = [(96, 28, 30), (172, 48, 42), (222, 96, 70), (250, 240, 220)]
+
+
+def shroom(p, x, y, t):
+    """A mushroom, t of its height."""
+    h = int(7 * t)
+    if h < 1:
+        return
+    p.line(x, y, x, y - h, WEB[2], 2)
+    if t > 0.4:
+        p.grid([".1221.", "123221", "011110"], x - 2, y - h - 2, CAP)
+
+
+def spores(p, k):
+    for i, (x, y) in enumerate(((13, 38), (24, 41), (34, 37), (20, 33))):
+        shroom(p, x, y, min(max(k * 2.4 - i * 0.2, 0), 1) * (1 if k < 0.9 else 0.6))
+    r = rnd(307)
+    for i in range(16):
+        q = (k * 1.4 - r.uniform(0, 0.5))
+        x = r.uniform(8, 40)
+        if 0 < q < 0.9:
+            p.dot(x + math.sin(q * 7 + i) * 2, 34 - q * 26, LEAF[3 if i % 3 else 2], 2 if i % 4 == 0 else 1)
+
+
+def acid(p, k):
+    if k < 0.25:
+        for i in range(8):
+            a = i * math.tau / 8
+            p.line(24, 30, 24 + math.cos(a) * 40 * k, 30 + math.sin(a) * 24 * k, VENOM[3])
+    r = rnd(309)
+    for i in range(11):
+        x, y = 24 + r.uniform(-17, 17), 35 + r.uniform(-7, 6)
+        q = (k * 1.5 + r.random()) % 1
+        if k < 0.92:
+            p.ring(x, y - q * 9, 1 + q * 3.2, VENOM[3 if q < 0.6 else 2], 0.6, 0.9)
+    bits(p, k, 24, 30, 10, 18, VENOM, 310, 8, 2)
+
+
+def pikes(p, k):
+    up = min(k * 4, 1.0) if k < 0.8 else max((1 - k) * 5, 0)
+    for i in range(7):
+        x = 6 + i * 6
+        t = (15 + (i * 5) % 6) * up
+        for j in range(int(t)):
+            p.dot(x + j * 0.25, 39 - j, WOOD[2 if j % 4 else 1], 2)
+        if t > 4:
+            p.grid([".3.", "232", "121"], x + t * 0.25 - 0.5, 39 - t - 2, STEEL)
+    if k < 0.4:
+        bits(p, k * 2, 24, 39, 10, 16, EARTH, 311, 6, 2, 0.4)
+
+
+def palm(p, k):
+    if k < 0.75:
+        s = 1 if k > 0.12 else 0.6
+        c = FIRE if k < 0.5 else [FIRE[0], FIRE[0], FIRE[1], FIRE[2]]
+        p.grid(["..2.2.2..", "..3.3.3..", "2.3.3.3..", "3.33333.2", "333333333", ".33333332", ".3333333.", "..33333..", "..23332.."], 20, 15, c)
+    if k > 0.2:
+        q = (k - 0.2) / 0.8
+        p.ring(24, 20, 7 + 14 * q, FIRE[3 - int(q * 3.2)], 1.0, 0.85, lambda a: math.sin(a * 6 + 1) > -0.3)
+        bits(p, q, 24, 20, 12, 20, FIRE, 313, 8, 2)
+
+
+def burden(p, k):
+    for i in range(3):
+        q = k * 1.4 - i * 0.15
+        if 0 < q < 1:
+            y = 32 - q * 20
+            p.grid([".22.22.", "2332332", "1333332", ".12332.", "..121..", "...1..."], 8 + i * 11, y + (i % 2) * 5, [BLOOD[0], BLOOD[1], BLOOD[2], BLOOD[3]])
+    if k > 0.35:
+        for i in range(10):
+            a = i * math.tau / 10
+            p.dot(24 + math.cos(a) * 18 * (1.2 - k), 26 + math.sin(a) * 11 * (1.2 - k), DARK[3], 2)
+
+
+def rune_sign(p, cx, cy, big, t, k):
+    """An old sign: a ring, and lines in it that light up one by one."""
+    p.ring(cx, cy, 9 * big, t[2], 0.8, 0.6, lambda a: (a + math.pi) / math.tau < k * 2.5)
+    p.ring(cx, cy, 6 * big, t[1], 0.6, 0.6, lambda a: (a + math.pi) / math.tau < k * 2.5 - 0.3)
+    n = int(k * 14)
+    marks = [((0, -5), (0, 5)), ((-5, 0), (5, 0)), ((-3, -3), (3, 3)), ((3, -3), (-3, 3)), ((0, -5), (-4, -2)), ((0, -5), (4, -2))]
+    for i, ((x0, y0), (x1, y1)) in enumerate(marks[:n]):
+        p.line(cx + x0 * big, cy + y0 * big * 0.6, cx + x1 * big, cy + y1 * big * 0.6, t[3 if i % 2 == 0 else 2])
+
+
+def rune(p, k):
+    rune_sign(p, 24, 34, 1.3, SOUL, k if k < 0.8 else 0.8)
+    if k > 0.4:
+        for i in range(9):
+            x = 10 + i * 3.5
+            p.line(x, 34, x, 34 - 16 * math.sin((k - 0.4) / 0.6 * math.pi) * (0.5 + (i * 7 % 5) / 8), SOUL[2 if i % 2 else 3])
+
+
+def dig(p, k):
+    bits(p, k, 24, 37, 18, 17, EARTH, 317, 14, 3, 0.4)
+    if 0.2 < k < 0.8:
+        for j in range(12):
+            p.dot(28 + j * 0.6, 34 - j, WOOD[3], 2)
+        p.grid(["222", "232", ".2."], 27, 34, STEEL)
+
+
+def relic(p, k):
+    y = 26 - 14 * min(k * 2, 1)
+    if k < 0.92:
+        p.grid([".01110.", "0123210", "1232321", "1322231", "1232321", "0123210", ".01110."], 21, y, [EARTH[1], EARTH[3], SOUL[2], SOUL[3]])
+    for i in range(12):
+        a = i * math.tau / 12 + k * 2
+        q = max(k * 1.4 - 0.3, 0)
+        if 0 < q < 1:
+            p.line(24 + math.cos(a) * (5 + q * 14), y + 3 + math.sin(a) * (4 + q * 11), 24 + math.cos(a) * (8 + q * 16), y + 3 + math.sin(a) * (6 + q * 13), SOUL[3 - int(q * 2.9)])
+
+
+def thorn_stem(p, x, y, t, lean, seed):
+    r = rnd(seed)
+    a = -math.pi / 2 + lean
+    for j in range(int(t)):
+        a += math.sin(j * 0.45 + seed) * 0.16
+        x, y = x + math.cos(a), y + math.sin(a)
+        p.dot(x, y, WOOD[2 if j % 3 else 3], 3 if j < t * 0.45 else 2)
+        if j % 4 == 2:
+            s = 1 if (j // 4) % 2 else -1
+            p.line(x, y, x + s * 4, y - 3, WOOD[3]), p.dot(x + s * 4, y - 3, WEB[3])
+        if j % 6 == 4:
+            p.dot(x - 2, y, LEAF[2], 2)
+    if t > 9:
+        p.dot(x, y, BLOOD[2], 2)
+
+
+def hedge(p, k):
+    up = min(k * 2.6, 1.0) if k < 0.85 else max((1 - k) * 6, 0)
+    for i in range(7):
+        thorn_stem(p, 5 + i * 6, 42, (15 + (i * 7) % 9) * up, (-0.5, 0.35, -0.2, 0.5, -0.35, 0.2, 0.6)[i], 320 + i)
+    if k < 0.4:
+        bits(p, k * 2, 24, 41, 10, 18, EARTH, 321, 6, 2, 0.4)
+
+
+def mirror(p, k):
+    if k < 0.8:
+        w = 9 * min(k * 5, 1)
+        p.ring(24, 21, 13, GOLD[2], 1.2, 1.25) if w > 8 else None
+        for y in range(9, 34):
+            for x in range(int(24 - w), int(24 + w) + 1):
+                if ((x - 24) / 10) ** 2 + ((y - 21) / 14) ** 2 < 1:
+                    p.dot(x, y, ICE[3 if (x + y + int(k * 40)) % 13 < 3 else (2 if x + y < 46 else 1)])
+    if k > 0.45:  # it breaks
+        q = (k - 0.45) / 0.55
+        r = rnd(325)
+        for i in range(12):
+            a, v = r.uniform(0, math.tau), r.uniform(8, 22)
+            x, y = 24 + math.cos(a) * v * q, 21 + math.sin(a) * v * q + q * q * 9
+            p.grid([["3.", "32"], ["23", ".2"], ["33", "1."]][i % 3], x, y, ICE)
+
+
+def build(p, k):
+    if k < 0.9:
+        for i in range(4):
+            q = min(max(k * 3 - i * 0.4, 0), 1)
+            if q:
+                y = 40 - i * 4 - (1 - q) * 18
+                p.line(10 + i * 3, y, 38 - i * 3, y + (1 - q) * 8, WOOD[2 + i % 2], 3)
+    bits(p, k, 24, 38, 14, 19, WOOD, 327, 11, 2)
+    for i in range(3):  # hammer blows
+        if abs(k - 0.25 - i * 0.22) < 0.07:
+            for a in range(8):
+                w = a * math.tau / 8
+                p.line(17 + i * 7 + math.cos(w) * 2, 28 + math.sin(w) * 2, 17 + i * 7 + math.cos(w) * 7, 28 + math.sin(w) * 7, GOLD[3])
+
+
+def seal(p, k):
+    p.ring(24, 30, 21 * min(k * 2, 1), SOUL[2], 1.0, 0.6)
+    rune_sign(p, 24, 30, 1.8, SOUL, k)
+    for i in range(6):
+        a = i * math.tau / 6 + 0.3
+        t = 13 * math.sin(min(max(k * 1.5 - 0.2, 0), 1) * math.pi)
+        for j in range(int(t)):
+            p.dot(24 + math.cos(a) * 18, 30 + math.sin(a) * 11 - j, SOUL[3 if j > t - 3 else 2], 2)
+
+
+def horn(p, k):
+    cry(p, k)
+    for i in range(8):  # they all come to him
+        a = i * math.tau / 8 + 0.2
+        r = 24 - 17 * min(k * 1.4, 1)
+        if k < 0.85:
+            x, y = 24 + math.cos(a) * r, 30 + math.sin(a) * r * 0.55
+            p.line(x, y, x + math.cos(a) * 5, y + math.sin(a) * 3, GOLD[3], 2)
+
+
+def gather(p, k):
+    r = rnd(331)
+    for i in range(14):
+        a, v, d = r.uniform(0, math.tau), r.uniform(15, 23), r.uniform(0, 0.4)
+        q = min(max((k - d) * 2.2, 0), 1)
+        if 0 < q < 1:
+            x, y = 24 + math.cos(a) * v * (1 - q), 26 + math.sin(a) * v * (1 - q) * 0.8 - math.sin(q * math.pi) * 7
+            p.grid([["33...", ".222.", "...33"], ["..33", ".22.", "33.."], [".33.", "3223", ".22."]][i % 3], x - 2, y - 1, WEB)
+    if k > 0.6:
+        p.ring(24, 24, 6 + 26 * (k - 0.6), WEB[3], 1.0, 1.0, lambda a: math.sin(a * 5) > -0.4)
+
+
+def wail(p, k):
+    for i in range(4):
+        q = k * 1.6 - i * 0.2
+        if 0 < q < 1:
+            r = 4 + q * 20
+            for a in np.linspace(0, math.tau, 110):
+                rr = r + math.sin(a * 7 + k * 14 + i) * 1.8
+                p.dot(24 + math.cos(a) * rr, 24 + math.sin(a) * rr * 0.72, [ICE[3], ICE[2], DARK[3], DARK[2]][int(q * 3.9)])
+    if k < 0.7:  # a face that cries
+        p.grid([".33333.", "3333333", "3#333#3", "3#333#3", "3233323", "32#1#23", ".3###3.", "..333.."], 21, 9 - k * 6, [DARK[1], ICE[1], ICE[2], ICE[3]])
+
+
+def briar(p, k):
+    up = min(k * 3, 1.0) if k < 0.85 else max((1 - k) * 6, 0)
+    for i in range(4):
+        thorn_stem(p, 13 + i * 7, 39 + (i % 2) * 2, (9 + (i * 5) % 5) * up, (-0.7, -0.2, 0.3, 0.8)[i], 340 + i)
+    if k < 0.3:
+        p.ring(24, 38, 4 + k * 50, LEAF[3], 0.9, 0.5)
+
+
+def stones(p, k):
+    up = min(k * 2.2, 1.0)
+    t = int(27 * up)
+    if k < 0.93:
+        for j in range(t):
+            for x in range(-5, 6):
+                c = 3 if x < -3 else (2 if x < 1 else (1 if x < 4 else 0))
+                if j > t - 4 and abs(x) > 3 + (t - j) % 2:
+                    continue
+                p.dot(24 + x, 40 - j, ASH[c if (j + (x > 0) * 4) % 9 else 0])
+        if t > 16:
+            p.grid(["33333", "3...3", "3.3.3", "3...3", "33333"], 21, 40 - t + 7, SOUL)
+        for o in (-6, 6):
+            p.line(24 + o, 40, 24 + o, 37, ASH[1], 1)
+    bits(p, k, 24, 40, 16, 21, ASH, 345, 9, 3, 0.4)
+
+
+def wyrm(p, k):
+    if k < 0.5:  # the earth opens
+        for i in range(8):
+            a = i * math.tau / 8 + 0.2
+            p.line(24, 34, 24 + math.cos(a) * 44 * k, 34 + math.sin(a) * 24 * k, EARTH[0], 2)
+            p.line(24, 33, 24 + math.cos(a) * 40 * k, 33 + math.sin(a) * 22 * k, LEAF[2])
+    bits(p, k, 24, 33, 26, 24, EARTH, 351, 20, 3, 0.55)
+    bits(p, min(k * 1.2, 1), 24, 33, 12, 22, LEAF, 352, 16, 2, 0.5)
+    if k > 0.15:
+        for i in range(6):
+            q = min((k - 0.15) * 2.4, 1) if k < 0.85 else (1 - k) * 6
+            thorn_stem(p, 24 + (i - 2.5) * 5, 38, (13 + i * 4 % 7) * q, (i - 2.5) * 0.35, 355 + i)
+
+
+def standard(p, k):
+    """The king's own colours: blue."""
+    banner(p, k)
+    for old, new in zip(BLOOD, [(24, 36, 84), (44, 74, 146), (86, 128, 196), (178, 208, 240)]):
+        on = (p.a[..., :3] == np.array(old, np.uint8)).all(-1) & (p.a[..., 3] > 0)
+        p.a[on, :3] = new
+
+
 LOOKS = [("heavy", heavy), ("slash", slash), ("sweep", sweep), ("thrust", thrust), ("shield", shield), ("drum", drum), ("cry", cry), ("heal", heal), ("holy", holy), ("roots", roots), ("web", web),
          ("fire", fire), ("frost", frost), ("bolt", bolt), ("skull", skull), ("soul", soul), ("claw", claw), ("crack", crack), ("smoke", smoke), ("mark", mark), ("banner", banner), ("venom", venom), ("leaves", leaves),
-         ("blood", blood), ("shadow", shadow), ("rupture", rupture), ("ash", ash), ("night", night), ("fortress", fortress), ("dust", dust), ("bone", bone), ("stone", stone), ("rain", rain)]
+         ("blood", blood), ("shadow", shadow), ("rupture", rupture), ("ash", ash), ("night", night), ("fortress", fortress), ("dust", dust), ("bone", bone), ("stone", stone), ("rain", rain),
+         ("chips", chips), ("whistle", whistle), ("mud", mud), ("net", net), ("candle", candle), ("tracks", tracks), ("spores", spores), ("acid", acid), ("pikes", pikes), ("palm", palm), ("burden", burden), ("rune", rune),
+         ("dig", dig), ("relic", relic), ("hedge", hedge), ("mirror", mirror), ("build", build), ("seal", seal), ("horn", horn), ("gather", gather), ("wail", wail), ("briar", briar), ("stones", stones), ("wyrm", wyrm), ("standard", standard)]
 
 
 # ---------------------------------------------------------------- the ground
@@ -705,8 +1030,146 @@ def g_ash(p, i):
         p.dot(x, y, ASH[2])
 
 
+def g_mud(p, i):
+    patch(p, [(58, 42, 28), (78, 58, 38), (100, 76, 50)], 290, 0.56)
+    r = rnd(291)
+    for k in range(6):
+        x, y = r.integers(5, 25), r.integers(7, 26)
+        p.dot(x, y, (140, 112, 78) if (k + i) % 4 else (180, 150, 110), 2)
+
+
+def g_bones(p, i):
+    r = rnd(292)
+    for k in range(15):
+        x, y = 15 + r.normal(0, 5.5), 21 + r.normal(0, 3.5)
+        p.grid([["33...", ".222.", "...33"], ["...33", ".222.", "33..."], ["3223"], [".3.", ".2.", ".2.", "3.3"]][k % 4], x - 2, y - 1, WEB)
+    p.grid([".3333.", "333333", "3##3##", "3##3##", ".33#3.", ".3#3#."], 8, 8, WEB)
+    p.grid([".3333.", "333333", "##3##3", "##3##3", ".3#33.", ".#3#3."], 16, 11, WEB)
+    p.edged()
+
+
+def g_pikes(p, i):
+    patch(p, [EARTH[0], EARTH[0], EARTH[1]], 293, 0.42)
+    for k, (x, y) in enumerate(((5, 24), (11, 28), (16, 23), (21, 28), (25, 23))):
+        t = 16 + k * 3 % 5
+        for j in range(t):
+            p.dot(x + j * (0.18 if k % 2 else -0.12), y - j, WOOD[2 if j % 5 else 1], 2)
+        tx = x + t * (0.18 if k % 2 else -0.12)
+        p.grid([".3.", "232", ".1."], tx - 0.5, y - t - 2, STEEL)
+    p.edged()
+
+
+def g_hedge(p, i):
+    patch(p, [LEAF[0], LEAF[0], EARTH[0]], 294, 0.6)
+    for k in range(6):
+        thorn_stem(p, 4 + k * 4.4, 28 - (k % 2) * 4, 13 + (k * 5) % 7, math.sin(i * math.pi / 2 + k) * 0.06 + (-0.5, 0.5, -0.3, 0.4, -0.6, 0.2)[k], 400 + k)
+    p.edged()
+
+
+def g_pillar(p, i):
+    for j in range(23):
+        for x in range(-6, 7):
+            c = 3 if x < -4 else (2 if x < 1 else (1 if x < 4 else 0))
+            if j < 3 or j > 19:
+                q = x
+            elif abs(x) > 5:
+                continue
+            p.dot(15 + x, 28 - j, ASH[c if (x + 6) % 4 or j < 3 or j > 19 else max(c - 1, 0)])
+    p.grid(["333", "3.3", "333", ".3.", "333"], 13, 13, [SOUL[2 if i % 2 else 3]] * 4)
+    p.dot(10, 6, LEAF[2], 3), p.dot(18, 26, LEAF[2], 2), p.dot(9, 25, LEAF[1], 2)
+    p.edged()
+
+
+def g_acid(p, i):
+    patch(p, [VENOM[1], VENOM[1], VENOM[0]], 296, 0.6)
+    r = rnd(297)
+    for k in range(7):
+        x, y = r.integers(5, 25), r.integers(7, 27)
+        q = (i + k) % 4
+        if q < 3:
+            p.ring(x, y - q, 1 + q * 0.8, VENOM[3 if q < 2 else 2], 0.5, 0.9)
+        p.dot(r.integers(4, 26), r.integers(6, 28), VENOM[2])
+
+
+def g_cloud(p, i):
+    r = rnd(298)
+    for k in range(9):
+        a = k * 0.7 + i * 0.25
+        x, y = 15 + math.cos(a) * r.uniform(2, 10), 16 + math.sin(a) * r.uniform(2, 10) - i % 2
+        p.disc(x, y, r.uniform(3, 5.5), [VENOM[1], (170, 130, 50), FIRE[2], FIRE[3]], 0.85)
+
+
+def g_spores(p, i):
+    patch(p, [LEAF[0], LEAF[1], EARTH[1]], 299, 0.46)
+    for x, y, t in ((8, 24, 1.0), (15, 28, 0.75), (21, 23, 1.0), (14, 18, 0.7)):
+        shroom(p, x, y, t)
+    r = rnd(300)
+    for k in range(7):
+        x, y = r.uniform(4, 26), 26 - (r.uniform(0, 22) + i * 5.5) % 22
+        p.dot(x, y, LEAF[3])
+
+
+def g_rune(p, i):
+    rune_sign(p, 15, 16, 1.25, SOUL if i % 2 else [SOUL[1], SOUL[2], SOUL[3], SOUL[3]], 1)
+
+
+def g_seal(p, i):
+    edge_line(p, SOUL, i, 4)
+    p.ring(15, 16, 9, SOUL[1], 0.6, 0.95)
+    for k in range(6):
+        a = k * math.tau / 6 + 0.26
+        if (k + i) % 3:
+            p.line(15 + math.cos(a) * 3, 16 + math.sin(a) * 3, 15 + math.cos(a) * 8, 16 + math.sin(a) * 7.6, SOUL[2])
+    p.grid(RUNES[i], 14, 14, [SOUL[3]] * 4)
+
+
+def g_sanctuary(p, i):
+    patch(p, [LEAF[2], LEAF[1], LEAF[1]], 302, 0.5)
+    edge_line(p, GOLD, i, 3)
+    r = rnd(303)
+    for k in range(9):
+        x, y = r.integers(5, 25), r.integers(7, 26)
+        p.grid([".3.", "323", ".3."], x, y - ((k + i) % 4 == 0), [LEAF[2], LEAF[2], GOLD[2], (250, 246, 236)])
+
+
+def g_defiance(p, i):
+    edge_line(p, [ICE[0], (52, 84, 142), (112, 160, 212), ICE[3]], i, 4)
+
+
+def g_charge(p, i):
+    p.disc(15, 19, 6.5, [EARTH[0], EARTH[1], EARTH[1], EARTH[2]], 0.6)
+    p.grid(["..3", ".2.", ".2."], 16, 12, [WEB[1], WEB[1], WEB[2], FIRE[3 if i % 2 else 2]])
+    for x, y in ((9, 17), (20, 21), (12, 22)):
+        p.dot(x, y, EARTH[3])
+
+
+def g_briar(p, i):
+    for k in range(4):
+        thorn_stem(p, 7 + k * 5, 27 - (k % 2) * 6, 9 + (k * 3) % 4, (-0.8, 0.5, -0.4, 0.8)[k] + math.sin(i * math.pi / 2 + k) * 0.08, 410 + k)
+
+
+def g_formation(p, i):
+    edge_line(p, GOLD, i, 5)
+    p.grid([".2...2.", ".22.22.", "..222..", "..232..", ".22.22.", ".2...2."], 12, 13, GOLD)
+
+
+def g_tremor(p, i):
+    r = rnd(306 + i)
+    for k in range(6):
+        a = k * math.tau / 6 + 0.4
+        x, y = 15, 16
+        for j in range(11):
+            p.dot(x, y, EARTH[0], 2)
+            x, y = x + math.cos(a) * 1.2 + r.uniform(-0.8, 0.8), y + math.sin(a) * 1.1 + r.uniform(-0.7, 0.7)
+    edge_line(p, BLOOD, i * 2, 6)
+    for k in range(8):
+        p.dot(r.integers(4, 26), r.integers(5, 27), EARTH[3], 2)
+
+
 GROUND = [("web", g_web), ("roots", g_roots), ("thorns", lambda p, i: g_roots(p, i, 7, 212, WOOD, True)), ("trap", g_trap), ("fire", g_fire), ("frost", g_frost), ("winter", lambda p, i: g_frost(p, i, 235, True)), ("mire", g_mire),
-          ("hush", g_hush), ("stones", g_stones), ("shelter", g_shelter), ("wall", g_wall), ("fortress", g_fortress), ("grove", g_grove), ("flag", g_flag), ("banner", g_flag), ("ash", g_ash)]
+          ("hush", g_hush), ("stones", g_stones), ("shelter", g_shelter), ("wall", g_wall), ("fortress", g_fortress), ("grove", g_grove), ("flag", g_flag), ("banner", g_flag), ("ash", g_ash),
+          ("mud", g_mud), ("bones", g_bones), ("pikes", g_pikes), ("hedge", g_hedge), ("pillar", g_pillar), ("acid", g_acid), ("cloud", g_cloud), ("spores", g_spores), ("rune", g_rune), ("seal", g_seal), ("sanctuary", g_sanctuary),
+          ("defiance", g_defiance), ("charge", g_charge), ("briar", g_briar), ("formation", g_formation), ("tremor", g_tremor), ("wyrmroots", lambda p, i: g_roots(p, i, 6, 214, WOOD, True))]
 
 def dragon():
     """The ghost of a dragon in flight, 4 beats of its wings."""

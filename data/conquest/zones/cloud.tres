@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_e2mr6"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_i1f45"]
+
+[sub_resource type="Resource" id="Resource_a1h7i"]
+script = ExtResource("1_e2mr6")
+power = 0.4
+
+[sub_resource type="Resource" id="Resource_8x02x"]
+script = ExtResource("1_e2mr6")
+kind = 3
+power = 0.3
+status = &"blind"
+seconds = 1.0
+
+[resource]
+script = ExtResource("2_i1f45")
+id = &"cloud"
+display_name = "Hot Cloud"
+words = "Fire and poison have met. It burns the eyes."
+foes = Array[ExtResource("1_e2mr6")]([SubResource("Resource_a1h7i"), SubResource("Resource_8x02x")])

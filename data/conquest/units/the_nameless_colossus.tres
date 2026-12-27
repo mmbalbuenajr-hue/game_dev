@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/awakening_of_stone.tres" id="1_xixdp"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_yr6om"]
+
+[resource]
+script = ExtResource("2_yr6om")
+id = &"the_nameless_colossus"
+display_name = "The Nameless Colossus"
+words = "It got up. The hill is gone now."
+role = 11
+faction = &"ancient"
+rarity = 5
+most_in_army = 1
+lore = "People lived on its back for a thousand years and called it a hill. It waited until the last of them had moved away."
+damage = 23.700000000000003
+damage_kind = &"blunt"
+attack_speed = 0.7
+crit_chance = 0.08
+health = 315.0
+armor = 2.0
+magic_resist = 2.0
+status_resist = 0.3
+move_speed = 1.2
+ability = ExtResource("1_xixdp")
+energy_max = 55.0
+energy_start = 35.0
+energy_per_attack = 12.0

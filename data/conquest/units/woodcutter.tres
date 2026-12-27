@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/splintering_axe.tres" id="1_guy1s"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_n8tmu"]
+
+[resource]
+script = ExtResource("2_n8tmu")
+id = &"woodcutter"
+display_name = "Woodcutter"
+words = "Trees, doors, shields. It is all wood to him."
+faction = &"wildfolk"
+lore = "He says a shield is only a tree that has gone to war. He knows how to talk to trees."
+damage = 11.200000000000001
+attack_speed = 0.8
+crit_chance = 0.07
+health = 113.0
+armor = 1.5
+ability = ExtResource("1_guy1s")
+energy_max = 50.0
+energy_start = 15.0
+energy_per_attack = 12.0

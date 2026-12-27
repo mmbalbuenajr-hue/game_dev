@@ -9,17 +9,24 @@ extends RefCounted
 ## Fire thaws, frost puts out. broken: armor worth less (points x 100). brittle: steel hurts him more (%). mark: everybody
 ## goes for him, and he takes more (%). weak: his blows are weaker (%). blind: so many of his blows miss (%). sick: healing is
 ## worth less (%). laid: he can't get up again. dishonor: nobody listens to his orders (ConquestPowers).
-## Good. haste, might, guard: faster blows (%), harder blows (%), more armor (points x 100). swift: walks faster (%). thirst: his
+## trail: a tracker shoots at him again and again till he is out of reach. prey: whoever hunts him is quicker whenever he walks away.
+## ember: enough fire, and it bursts. dull: his magic is weaker (%).
+## Good. defiant: he is held only half as long, and nobody pushes him. clear: he can't be blinded, scared or dared. runed: less from
+## magic (%). burden: a pilgrim takes a share of his wounds (%). bones: armor of bones, adds up four times (%). rally: he walks to whoever
+## called him. under: he is under the ground: nobody can reach him, and he does nothing.
+## haste, might, guard: faster blows (%), harder blows (%), more armor (points x 100). swift: walks faster (%). thirst: his
 ## blows heal him (%). fury: harder blows, adds up. ward: he takes less (%). cover: less from shots (%). mending: health every second.
 ## hidden: nobody can go for him. undying: he can't fall till it ends; then he does.
 
-const BAD: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"silence", &"slow", &"lame", &"chill", &"poison", &"bleed", &"burn", &"plague", &"broken", &"brittle", &"mark", &"weak", &"blind", &"sick", &"laid", &"dishonor"]
-const GOOD: Array[StringName] = [&"haste", &"might", &"guard", &"swift", &"thirst", &"fury", &"ward", &"cover", &"mending", &"hidden", &"undying"]
+const BAD: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"silence", &"slow", &"lame", &"chill", &"poison", &"bleed", &"burn", &"plague", &"broken", &"brittle", &"mark", &"weak", &"blind", &"sick", &"laid", &"dishonor", &"trail", &"prey", &"ember", &"dull"]
+const GOOD: Array[StringName] = [&"haste", &"might", &"guard", &"swift", &"thirst", &"fury", &"ward", &"cover", &"mending", &"hidden", &"undying", &"defiant", &"clear", &"runed", &"burden", &"bones", &"rally", &"under"]
 const HOLDS: Array[StringName] = [&"stun", &"freeze"]
 const WOUNDS: Array[StringName] = [&"poison", &"bleed", &"burn", &"plague"]
 const FREE_AFTER := {&"stun": &"steady", &"freeze": &"steady", &"root": &"loose", &"silence": &"loud", &"taunt": &"own_mind"}
-const ADDS := {&"poison": 3, &"chill": 3, &"fury": 5} ## these add up, so many times
-const NO_PURGE: Array[StringName] = [&"undying", &"hidden", &"fury"]
+const ADDS := {&"poison": 3, &"chill": 3, &"fury": 5, &"bones": 4} ## these add up, so many times
+const NO_PURGE: Array[StringName] = [&"undying", &"hidden", &"fury", &"under", &"rally"]
+const CLEARS: Array[StringName] = [&"blind", &"taunt", &"weak", &"dishonor"] ## a light keeps these away ("clear")
+const CONTROLS: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"silence"] ## the brave shake these off sooner ("defiant")
 
 
 ## Puts `u` in a state. `power`: wounds: x the giver's attack damage a second; else as said above (shares and points).
@@ -27,6 +34,12 @@ static func give(f: ConquestFight, u: ConquestUnit, state: StringName, seconds: 
 	if not u.alive:
 		return false
 	if state in BAD:
+		if u.has(&"under") or u.has(&"clear") and state in CLEARS:
+			return false
+		if u.has(&"defiant") and state in CONTROLS:
+			seconds *= 0.5
+		if state == &"root" and u.has(&"lame"): # stuck in the mud
+			seconds *= 1.25
 		seconds *= 1.0 - u.status_resist / 1000.0
 		if FREE_AFTER.has(state) and u.has(FREE_AFTER[state]):
 			return false
@@ -60,6 +73,12 @@ static func give(f: ConquestFight, u: ConquestUnit, state: StringName, seconds: 
 		u.charging = false
 	if state == &"taunt" and by:
 		u.target = by.id
+	if state == &"clear":
+		for bad in CLEARS:
+			if u.has(bad):
+				end(f, u, bad)
+	if state == &"under":
+		f.went_under(u, ticks)
 	if state == &"hidden":
 		for e in f.units:
 			if e.target == u.id:
@@ -78,6 +97,8 @@ static func end(f: ConquestFight, u: ConquestUnit, state: StringName) -> void:
 			give(f, u, &"slow", 1.5, 0.3)
 	elif state == &"undying":
 		u.health = 0
+	elif state == &"under":
+		f.come_up(u)
 
 
 ## One tick nearer to the end of each.
@@ -104,6 +125,12 @@ static func hurt_wounded(f: ConquestFight, u: ConquestUnit) -> void:
 					o.states[&"plague"] = [f.ticks(3.0), strength, by.id]
 					f.happened(["state", o.id, "plague", f.ticks(3.0)])
 					break
+	if u.has(&"trail"): # the tracker goes on
+		var by := f.units[u.states[&"trail"][2]]
+		if not by.alive or f.nav.gap(by.cell, u.cell) > by.data.attack_range + 1:
+			end(f, u, &"trail")
+		elif not by.is_held() and not u.has(&"hidden"):
+			f.extra(by, u, u.strength_of(&"trail"), 4)
 	if u.has(&"mending"):
 		f.heal(f.units[u.states[&"mending"][2]], u, u.strength_of(&"mending"))
 

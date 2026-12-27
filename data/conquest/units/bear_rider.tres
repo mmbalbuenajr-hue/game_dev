@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/crushing_charge.tres" id="1_3a22y"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_nb8kr"]
+
+[resource]
+script = ExtResource("2_nb8kr")
+id = &"bear_rider"
+display_name = "Bear Rider"
+words = "Nobody told her that you ride horses."
+role = 4
+faction = &"wildfolk"
+rarity = 2
+lore = "She found him as a cub and gave him her bed. He still thinks it is his bed, and now it really is."
+damage = 19.5
+attack_speed = 0.85
+crit_chance = 0.07
+strong_against = Array[int]([0, 1])
+health = 211.0
+armor = 2.6
+magic_resist = 0.8
+status_resist = 0.05
+move_speed = 1.9
+ability = ExtResource("1_3a22y")
+energy_max = 55.0
+energy_start = 45.0

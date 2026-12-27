@@ -15,6 +15,10 @@ var behind: bool = false ## stands_back(), looked up once
 var health: int
 var most: int
 var shield: int = 0
+var rune: int = 0 ## a shield that only stops magic
+var lasts: int = 0 ## ticks till he is gone again (0: he stays)
+var illusion: bool = false ## a false copy of somebody
+var eaten: bool = false ## his bones have been used: he can not get up again
 var damage: int
 var armor: int ## hundredths of a point
 var magic_resist: int

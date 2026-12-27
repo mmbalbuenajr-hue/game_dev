@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_jxr0i"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_sy1c5"]
+
+[resource]
+script = ExtResource("2_sy1c5")
+id = &"makeshift_ballista"
+display_name = "Makeshift Ballista"
+words = "He builds a big crossbow out of old wood. It shoots till it falls apart."
+aim = 9
+cooldown = 8.0
+cast = 0.6
+summons = &"called_ballista"
+calls = 1
+lasts = 11.0
+look = &"build"
+tags = Array[StringName]([&"call", &"shots"])

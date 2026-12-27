@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_hp663"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_dnkoy"]
+
+[sub_resource type="Resource" id="Resource_6j63h"]
+script = ExtResource("1_hp663")
+power = 1.9
+
+[sub_resource type="Resource" id="Resource_5dl6r"]
+script = ExtResource("1_hp663")
+kind = 8
+
+[sub_resource type="Resource" id="Resource_83coq"]
+script = ExtResource("1_hp663")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.5
+
+[resource]
+script = ExtResource("2_dnkoy")
+id = &"charge"
+display_name = "Buried Charge"
+words = "The first enemy who steps on it sets it off."
+foes = Array[ExtResource("1_hp663")]([SubResource("Resource_6j63h"), SubResource("Resource_5dl6r"), SubResource("Resource_83coq")])
+ends_when_used = true
+bursts = 1

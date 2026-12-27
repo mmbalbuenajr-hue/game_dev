@@ -625,6 +625,39 @@ def spell_thunder(seed: int) -> np.ndarray:
     return finish(tear * 0.8 + roll * 2.4, 0.42)
 
 
+def spell_wail(seed: int) -> np.ndarray:
+    """Somebody cries for the dead: a high voice that climbs, breaks and sinks."""
+    rng = np.random.default_rng(seed)
+    dur = 1.3
+    t = t_axis(dur)
+    f = rng.uniform(430, 480) * (1 + 0.32 * np.sin(np.pi * t / dur) - 0.25 * (t / dur) ** 2) * (1 + 0.02 * np.sin(2 * np.pi * 6.2 * t))
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    voice = np.sin(ph) + 0.45 * np.sin(ph * 2) + 0.2 * np.sin(ph * 3.01) + 0.35 * np.sin(ph * 1.19)
+    air = band(rng.normal(0, 1, t.size), 700, 2600) * 0.3
+    return finish((voice * 0.4 + air) * np.minimum(1.0, t / 0.2) * np.minimum(1.0, (dur - t) / 0.5), 0.3)
+
+
+def spell_rumble(seed: int) -> np.ndarray:
+    """The ground shakes and stones roll."""
+    rng = np.random.default_rng(seed)
+    dur = 1.1
+    t = t_axis(dur)
+    low = lowpass(rng.normal(0, 1, t.size), 110) * (1 + 0.6 * np.sin(2 * np.pi * 11 * t)) * np.minimum(1.0, t / 0.1) * np.minimum(1.0, (dur - t) / 0.4)
+    rocks = band(grains(rng, dur, 22, (0.004, 0.014), lambda r: r.uniform(0.2, 0.8), (0.05, 0.9)), 250, 1600)
+    rocks = np.pad(rocks, (0, max(t.size - rocks.size, 0)))[:t.size]
+    return finish(low * 3.0 + rocks * 0.7, 0.42)
+
+
+def spell_stone(seed: int) -> np.ndarray:
+    """An old sign lights up: a stone moves, then a deep hum."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(1.1)
+    grind = band(rng.normal(0, 1, t.size), 200, 900) * np.exp(-t / 0.12) * 0.8
+    f = rng.choice([110.0, 123.5])
+    hum = sum(a * np.sin(2 * np.pi * f * m * t) for m, a in ((1, 0.6), (1.5, 0.4), (2.0, 0.3), (3.0, 0.15))) * np.minimum(1.0, t / 0.15) * np.exp(-t / 0.45)
+    return finish(grind + hum, 0.34)
+
+
 def spell_drum(seed: int) -> np.ndarray:
     """Two beats on a war drum."""
     rng = np.random.default_rng(seed)
@@ -1013,6 +1046,9 @@ SETS = {
     "spell_drum": (spell_drum, 2),
     "spell_horn": (spell_horn, 2),
     "spell_roots": (spell_roots, 3),
+    "spell_wail": (spell_wail, 2),
+    "spell_rumble": (spell_rumble, 2),
+    "spell_stone": (spell_stone, 2),
 }
 
 

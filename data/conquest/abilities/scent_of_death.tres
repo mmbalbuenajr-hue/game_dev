@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_m5mg3"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_7nlor"]
+
+[sub_resource type="Resource" id="Resource_1bhfx"]
+script = ExtResource("1_m5mg3")
+power = 0.55
+seconds = 0.0
+only = &"wounded"
+
+[sub_resource type="Resource" id="Resource_aa0b5"]
+script = ExtResource("1_m5mg3")
+kind = 3
+power = 0.0
+status = &"laid"
+seconds = 8.0
+
+[sub_resource type="Resource" id="Resource_nbhsg"]
+script = ExtResource("1_m5mg3")
+kind = 3
+power = 0.3
+status = &"sick"
+seconds = 2.5
+
+[resource]
+script = ExtResource("2_7nlor")
+id = &"scent_of_death"
+display_name = "Scent of Death"
+words = "It hunts who is hurt. Whom it has bitten can not get up again."
+aim = 10
+effects = Array[ExtResource("1_m5mg3")]([SubResource("Resource_1bhfx"), SubResource("Resource_aa0b5"), SubResource("Resource_nbhsg")])
+look = &"claw"
+tags = Array[StringName]([&"laid", &"execute"])

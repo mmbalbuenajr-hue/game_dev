@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_xw28s"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_h0c12"]
+
+[sub_resource type="Resource" id="Resource_4tseg"]
+script = ExtResource("1_xw28s")
+power = 1.25
+
+[sub_resource type="Resource" id="Resource_1npxb"]
+script = ExtResource("1_xw28s")
+kind = 13
+power = 0.45
+
+[sub_resource type="Resource" id="Resource_l0koa"]
+script = ExtResource("1_xw28s")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.3
+
+[resource]
+script = ExtResource("2_h0c12")
+id = &"thunderbolt_arrow"
+display_name = "Thunderbolt Arrow"
+words = "Lightning in an arrow. Everybody near the place loses energy."
+aim = 1
+effects = Array[ExtResource("1_xw28s")]([SubResource("Resource_4tseg"), SubResource("Resource_1npxb"), SubResource("Resource_l0koa")])
+reach = 6
+look = &"bolt"
+tags = Array[StringName]([&"hush", &"shots", &"crowd"])

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_6orip"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_6wjq0"]
+
+[sub_resource type="Resource" id="Resource_7p8je"]
+script = ExtResource("1_6orip")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 1.0
+
+[sub_resource type="Resource" id="Resource_a3hkf"]
+script = ExtResource("1_6orip")
+kind = 3
+power = 0.25
+status = &"lame"
+seconds = 1.5
+
+[resource]
+script = ExtResource("2_6wjq0")
+id = &"wyrmroots"
+display_name = "Torn Roots"
+words = "They hold an enemy's feet."
+foes = Array[ExtResource("1_6orip")]([SubResource("Resource_7p8je"), SubResource("Resource_a3hkf")])
+once = true

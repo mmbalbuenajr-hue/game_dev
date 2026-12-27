@@ -9,11 +9,14 @@ var size: Vector2i
 var _near: Array # side -> tile index -> the indices of its neighbours, in that side's order
 var _gaps: PackedByteArray # tiles from one index to another
 var _who: PackedInt32Array = PackedInt32Array() # unit id + 1 on each tile
+var _shut: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()] # each side: how many walls keep it off a tile
 
 
 func _init(board: Vector2i) -> void:
 	size = board
 	_who.resize(board.x * board.y)
+	for side in 2:
+		_shut[side].resize(board.x * board.y)
 	_lock.lock()
 	if not _maps.has(board):
 		_maps[board] = _survey(board)
@@ -69,8 +72,18 @@ func beside(c: Vector2i) -> PackedInt32Array:
 	return out
 
 
-func is_free(c: Vector2i) -> bool:
-	return inside(c) and _who[c.y * size.x + c.x] == 0
+## `side`: may that side walk there? (-1: only whether somebody stands there)
+func is_free(c: Vector2i, side: int = -1) -> bool:
+	return inside(c) and _who[c.y * size.x + c.x] == 0 and (side < 0 or _shut[side][c.y * size.x + c.x] == 0)
+
+
+## A wall that keeps `side` off that tile comes (1) or goes (-1).
+func shut(c: Vector2i, side: int, by: int) -> void:
+	_shut[side][c.y * size.x + c.x] += by
+
+
+func is_shut(c: Vector2i, side: int) -> bool:
+	return inside(c) and _shut[side][c.y * size.x + c.x] > 0
 
 
 func put(id: int, c: Vector2i) -> void:
@@ -119,13 +132,14 @@ func step(from: Vector2i, goal: Vector2i, reach: int, side: int) -> Vector2i:
 	var best := -1
 	var least := ConquestHex.apart(from, goal)
 	for c in ways(from, goal, side): # (the first step: whichever leads nearest)
-		if is_free(c):
+		if is_free(c, side):
 			var k := c.y * size.x + c.x
 			first[k] = k
 			if _gaps[to + k] <= reach:
 				return c
 			line.append(k)
 	var near: Array = _near[side]
+	var walls := _shut[side]
 	var i := 0
 	while i < line.size():
 		var k := line[i]
@@ -135,7 +149,7 @@ func step(from: Vector2i, goal: Vector2i, reach: int, side: int) -> Vector2i:
 			least = far
 			best = first[k]
 		for o: int in near[k]:
-			if first[o] >= 0 or _who[o] != 0:
+			if first[o] >= 0 or _who[o] != 0 or walls[o] > 0:
 				continue
 			first[o] = first[k]
 			if _gaps[to + o] <= reach:
@@ -145,7 +159,7 @@ func step(from: Vector2i, goal: Vector2i, reach: int, side: int) -> Vector2i:
 
 
 ## How many steps to within `reach` of it (99: no way there).
-func steps_to(from: Vector2i, goal: Vector2i, reach: int) -> int:
+func steps_to(from: Vector2i, goal: Vector2i, reach: int, side: int) -> int:
 	if gap(from, goal) <= reach:
 		return 0
 	var n := size.x * size.y
@@ -159,7 +173,7 @@ func steps_to(from: Vector2i, goal: Vector2i, reach: int) -> int:
 		var k := line[i]
 		i += 1
 		for o: int in _near[0][k]:
-			if far[o] > 0 or _who[o] != 0:
+			if far[o] > 0 or _who[o] != 0 or _shut[side][o] > 0:
 				continue
 			far[o] = far[k] + 1
 			if _gaps[to + o] <= reach:
@@ -176,7 +190,7 @@ func free_by(goal: Vector2i, from: Vector2i, side: int, reach: int = 1) -> Vecto
 		for x in size.x:
 			var c := Vector2i(x, y)
 			var g := ConquestHex.gap(c, goal)
-			if g < 1 or g > reach or not is_free(c):
+			if g < 1 or g > reach or not is_free(c, side):
 				continue
 			var score := g * 1000000 + ConquestHex.apart(c, from) * 1024 + rank(c, side)
 			if score < least:

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ilcx8"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_eoq3p"]
+
+[sub_resource type="Resource" id="Resource_co45a"]
+script = ExtResource("1_ilcx8")
+power = 0.6
+
+[sub_resource type="Resource" id="Resource_syuft"]
+script = ExtResource("1_ilcx8")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 2.6
+only = &"mobile"
+
+[sub_resource type="Resource" id="Resource_kux6x"]
+script = ExtResource("1_ilcx8")
+kind = 3
+power = 0.35
+status = &"slow"
+seconds = 2.6
+only = &"mobile"
+
+[sub_resource type="Resource" id="Resource_t21mm"]
+script = ExtResource("1_ilcx8")
+kind = 3
+power = 0.0
+status = &"root"
+seconds = 1.1
+
+[resource]
+script = ExtResource("2_eoq3p")
+id = &"tangled_net"
+display_name = "Tangled Net"
+words = "A net over the enemy. Riders, beasts and assassins are caught much longer."
+effects = Array[ExtResource("1_ilcx8")]([SubResource("Resource_co45a"), SubResource("Resource_syuft"), SubResource("Resource_kux6x"), SubResource("Resource_t21mm")])
+reach = 4
+look = &"net"
+tags = Array[StringName]([&"hold", &"stop"])

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_1x2y7"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_i81ox"]
+
+[sub_resource type="Resource" id="Resource_c8m2h"]
+script = ExtResource("1_1x2y7")
+power = 2.2
+
+[sub_resource type="Resource" id="Resource_kltyk"]
+script = ExtResource("1_1x2y7")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.6
+
+[sub_resource type="Resource" id="Resource_kvxop"]
+script = ExtResource("1_1x2y7")
+power = 0.9
+
+[sub_resource type="Resource" id="Resource_khvru"]
+script = ExtResource("1_1x2y7")
+kind = 3
+power = 0.3
+status = &"slow"
+seconds = 1.5
+
+[resource]
+script = ExtResource("2_i81ox")
+id = &"stormbound_charge"
+display_name = "Stormbound Charge"
+words = "He rides at an enemy, and lightning jumps at everybody beside his way."
+aim = 5
+effects = Array[ExtResource("1_1x2y7")]([SubResource("Resource_c8m2h"), SubResource("Resource_kltyk")])
+reach = 9
+cooldown = 5.0
+on_the_way = Array[ExtResource("1_1x2y7")]([SubResource("Resource_kvxop"), SubResource("Resource_khvru")])
+look = &"bolt"
+tags = Array[StringName]([&"charge", &"crowd"])

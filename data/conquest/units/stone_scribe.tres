@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/lesser_rune.tres" id="1_17fs8"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_24dv5"]
+
+[resource]
+script = ExtResource("2_24dv5")
+id = &"stone_scribe"
+display_name = "Stone Scribe"
+words = "She writes slowly. It lasts."
+role = 6
+faction = &"ancient"
+rarity = 1
+lore = "It takes her a year to write one page. So far she has finished the shopping list of a dead king."
+damage = 6.4
+damage_kind = &"blunt"
+attack_speed = 0.8
+attack_range = 3
+health = 75.0
+armor = 1.3
+magic_resist = 2.4
+move_speed = 1.5
+ability = ExtResource("1_17fs8")
+energy_max = 45.0
+energy_start = 30.0

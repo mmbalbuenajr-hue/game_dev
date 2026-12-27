@@ -9,7 +9,8 @@ extends RefCounted
 ## ["state", id, name, ticks]  ["free", id, name]  ["called", id]  ["rise", id]  ["fall", id, by]  ["turned", id, by] (a charge met by a pike)  ["end", winner]
 ## ["push", id, from, to]  ["guarded", who took it, whom he saved]  ["parry", id, by]  ["miss", id, target]  ["line", id, tile, reach]  ["clean", id]
 ## ["purged", id]  ["undying", id]  ["power", side, bonus id, unit or -1, tile] (ConquestPowers)  ["soul", from id, to id]
-## ["react", what, id, radius] (elements)  ["zone", ...], ["gone", ...] (ConquestZones)
+## ["react", what, id, radius] (elements)  ["zone", ...], ["gone", ...], ["fell_down", index, kind, side, tile] (ConquestZones)
+## ["bones", id of the fallen, id of who uses him]  ["under", id, tile where he will come up]  ["up", id, tile]  ["rune", id, amount]
 
 const A := FigurineAbility.Aim
 const LOOK := 4 ## ticks between two tries at what can't be done now
@@ -31,6 +32,8 @@ var events: Array[Array] = []
 var _dice := RandomNumberGenerator.new()
 var _coming: Array[Dictionary] = [] # blows and shots on their way (`deliver`)
 var _at_the_way: Array[ConquestUnit] = [] # those who strike at who walks past
+var _posts: Array[ConquestUnit] = [] # those who keep watch for who comes near
+var _guests: Array[ConquestUnit] = [] # called ones who go again
 var _started: PackedInt32Array = PackedInt32Array([0, 0]) # each side's points at the start
 
 
@@ -98,13 +101,18 @@ func _add(d: FigurineData, side: int, cell: Vector2i, more: Dictionary = {}) -> 
 	units.append(u)
 	if u.ability and u.ability.aim == A.PASSING:
 		_at_the_way.append(u)
+	if u.ability and u.ability.aim == A.ENTER:
+		_posts.append(u)
 	nav.put(u.id, cell)
 	return u
 
 
 ## Somebody called into the fight.
-func call_in(d: FigurineData, side: int, cell: Vector2i, by: int) -> ConquestUnit:
+func call_in(d: FigurineData, side: int, cell: Vector2i, by: int, lasts: float = 0.0) -> ConquestUnit:
 	var u := _add(d, side, cell)
+	if lasts > 0.0:
+		u.lasts = ticks(lasts)
+		_guests.append(u)
 	u.called = true
 	u.caller = by
 	u.busy = ticks(0.5)
@@ -113,11 +121,25 @@ func call_in(d: FigurineData, side: int, cell: Vector2i, by: int) -> ConquestUni
 	return u
 
 
+## A false copy of somebody: it looks like him and takes hits, no more.
+func copy_of(u: ConquestUnit, cell: Vector2i, by: int, lasts: float, health: int) -> ConquestUnit:
+	var n := call_in(u.data, u.side, cell, by, lasts)
+	n.illusion = true
+	n.ability = null
+	n.energy_max = 0
+	n.most = maxi(u.most * health / 100, 1)
+	n.health = n.most
+	n.damage = u.damage / 20
+	_at_the_way.erase(n)
+	_posts.erase(n)
+	return n
+
+
 ## His fallen of one side who could stand up again, those who fell first at the front.
 func fallen(side: int) -> Array[ConquestUnit]:
 	var out: Array[ConquestUnit] = []
 	for u in units:
-		if not u.alive and u.side == side and not u.called and not u.risen and not u.mind.has(&"laid"):
+		if not u.alive and u.side == side and not u.called and not u.risen and not u.eaten and not u.mind.has(&"laid"):
 			out.append(u)
 	out.sort_custom(func(a: ConquestUnit, b: ConquestUnit) -> bool: return a.fell_at < b.fell_at if a.fell_at != b.fell_at else a.id < b.id)
 	return out
@@ -125,8 +147,8 @@ func fallen(side: int) -> Array[ConquestUnit]:
 
 ## A fallen one stands up again as a weak copy of himself: once, and nobody can raise him a second time.
 func raise(u: ConquestUnit, health: int) -> bool:
-	var to := u.cell if nav.is_free(u.cell) else nav.free_by(u.cell, u.cell, u.side, 2)
-	if u.alive or u.risen or to.x < 0:
+	var to := u.cell if nav.is_free(u.cell, u.side) else nav.free_by(u.cell, u.cell, u.side, 2)
+	if u.alive or u.risen or u.eaten or to.x < 0:
 		return false
 	u.alive = true
 	u.risen = true
@@ -170,6 +192,10 @@ func step() -> Array[Array]:
 	for id in order:
 		_live(units[id])
 	_land()
+	for u in _guests:
+		u.lasts -= 1
+		if u.lasts <= 0 and u.alive and u.lasts > -3:
+			u.health = 0
 	zones.pass_tick(self)
 	powers.pass_tick()
 	if tick % rules.ticks_per_second == 0:
@@ -195,6 +221,8 @@ func _live(u: ConquestUnit) -> void:
 		if u.is_held():
 			u.held += 1
 			return
+		if u.has(&"under"):
+			return
 	u.attack_left = maxi(u.attack_left - (u.speed + u.strength_of(&"haste")) * (100 - u.drag()) / 100, 0)
 	if u.moving > 0:
 		u.moving -= (u.pace + u.strength_of(&"swift")) * (100 - mini(u.drag() + u.strength_of(&"lame"), 80)) / 100 * (roundi(rules.charge_speed * 100.0) if u.charging else 100) / 100
@@ -215,9 +243,18 @@ func _live(u: ConquestUnit) -> void:
 		u.ability_left = LOOK # (not now: he looks again in a moment)
 	if u.energy_max == 0 and u.ability_left <= 0 and u.ability and u.ability.aim == A.LAST_STAND and u.uses == 0 and strength(u.side) < roundi(u.ability.power * 1000.0):
 		ConquestAbilities.moment(self, u, u.cell)
+		if not u.ability.effects.is_empty(): # "That one!"
+			ConquestAbilities.apply(self, u, units[u.target], u.ability.effects)
 		return
 	var e := units[u.target]
-	var rooted := u.has(&"root")
+	var rooted := u.has(&"root") or u.data.move_speed <= 0.0
+	if u.has(&"rally") and not rooted and not u.has(&"taunt"): # to whoever called him
+		var by := units[u.states[&"rally"][2]]
+		if by.alive and nav.gap(u.cell, by.cell) > 1:
+			var to := nav.step(u.cell, by.cell, 1, u.side)
+			if to != u.cell:
+				go(u, to)
+				return
 	if u.behind and u.back <= 0 and not rooted:
 		var away := ConquestBrain._step_back(self, u)
 		if away != u.cell:
@@ -229,6 +266,8 @@ func _live(u: ConquestUnit) -> void:
 			strike(u, e)
 		return
 	if rooted:
+		if u.data.move_speed <= 0.0:
+			_take_any(u)
 		return
 	var to := ConquestBrain.next_square(self, u)
 	if to != u.cell:
@@ -257,6 +296,21 @@ func go(u: ConquestUnit, to: Vector2i) -> void:
 		u.run += 1
 	happened(["move", u.id, from, to, u.moving / maxi(u.pace * (roundi(rules.charge_speed * 100.0) if u.charging else 100) / 100, 1)])
 	_passed(u, from, to)
+	if u.has(&"prey") and u.moving > 0: # he runs, and that makes his hunter quicker
+		var by := units[u.states[&"prey"][2]]
+		if by.alive and nav.gap(by.cell, to) > nav.gap(by.cell, from):
+			ConquestStatus.give(self, by, &"swift", 1.5, 0.8, by)
+			ConquestStatus.give(self, by, &"haste", 1.5, 0.3, by)
+	if u.ability and u.ability.aim == A.TRAIL and ConquestAbilities.waits(u, A.TRAIL) and not foes_near(u.side, from, 4).is_empty():
+		ConquestAbilities.moment(self, u, from)
+		for x in u.ability.effects:
+			zones.lay(self, x.status, u, from, 0, ticks(x.seconds))
+	if u.charging and not u.ability.on_the_way.is_empty():
+		for o in foes_near(u.side, to, 1):
+			if o.id != u.target and not (u.mind[&"way"] as Array).has(o.id):
+				(u.mind[&"way"] as Array).append(o.id)
+				happened(["spark", u.id, o.id])
+				deliver(u, u.ability.on_the_way, o.id, o.cell, 0, 1, 0)
 
 
 ## Whoever keeps watch over the tiles beside him strikes at who walks there.
@@ -267,6 +321,10 @@ func _passed(u: ConquestUnit, from: Vector2i, to: Vector2i) -> void:
 		if nav.gap(e.cell, from) <= e.data.attack_range and not (nav.gap(e.cell, to) < nav.gap(e.cell, from)) or nav.gap(e.cell, to) <= 1 and e.target != u.id:
 			ConquestAbilities.moment(self, e, to)
 			deliver(e, e.ability.effects, u.id, to, 0, 2, 0)
+	for e in _posts:
+		if e.side != u.side and ConquestAbilities.waits(e, A.ENTER) and nav.gap(e.cell, to) <= e.ability.radius and nav.gap(e.cell, from) > e.ability.radius:
+			ConquestAbilities.moment(self, e, to)
+			ConquestAbilities.apply(self, e, u, e.ability.effects)
 	powers.entered(u, to)
 
 
@@ -283,6 +341,7 @@ func jump(u: ConquestUnit, to: Vector2i) -> void:
 func set_off(u: ConquestUnit, e: ConquestUnit) -> void:
 	u.charging = true
 	u.run = 0
+	u.mind[&"way"] = []
 	u.target = e.id
 	u.think = ticks(2.0)
 	watched(u, e)
@@ -301,7 +360,7 @@ func watched(u: ConquestUnit, e: ConquestUnit) -> void:
 
 ## Pushed or pulled, a tile at a time, as far as there is room. Then he stands firm for a while: nobody is thrown about for ever.
 func shove(u: ConquestUnit, by: Vector2i, tiles: int, away: bool) -> bool:
-	if not u.alive or u.has(&"firm") or u.has(&"undying") or u.data.rarity == FigurineData.Rarity.MYTHIC:
+	if not u.alive or u.has(&"firm") or u.has(&"undying") or u.has(&"defiant") or u.has(&"under") or u.data.move_speed <= 0.0 or u.data.rarity == FigurineData.Rarity.MYTHIC:
 		return false
 	var from := u.cell
 	for i in tiles:
@@ -309,7 +368,7 @@ func shove(u: ConquestUnit, by: Vector2i, tiles: int, away: bool) -> bool:
 		var most := ConquestHex.apart(u.cell, by)
 		for c in nav.ways(u.cell, by, u.side):
 			var far := ConquestHex.apart(c, by)
-			if nav.is_free(c) and (far > most if away else far < most):
+			if nav.is_free(c, u.side) and (far > most if away else far < most):
 				most = far
 				best = c
 		if best == u.cell:
@@ -337,7 +396,7 @@ func strike(u: ConquestUnit, e: ConquestUnit, times: int = 100) -> void:
 		part = u.ability.splash
 	if u.charging:
 		u.charging = false
-		if u.run >= 2:
+		if u.run >= (1 if u.ability and u.ability.reach < 6 else 2):
 			if e.ability and e.ability.aim == A.BRACE and not e.is_held() and not e.has(&"silence"): # onto the pike
 				e.uses += 1
 				hurt(e, u, u.most * roundi(e.ability.power * 100.0) / 100 + e.damage, &"bleed", true)
@@ -396,7 +455,7 @@ func _damage_of(u: ConquestUnit, effects: Array[FigurineEffect]) -> int:
 func deliver(u: ConquestUnit, effects: Array[FigurineEffect], to: int, tile: Vector2i, round_: int, wait: int, fly: int) -> void:
 	if fly > 0:
 		happened(["shot", u.id, to, tile, wait, fly, true])
-	_coming.append({"at": tick + wait + fly, "loose": tick + wait, "from": u.id, "to": to, "tile": tile, "round": round_, "raw": _damage_of(u, effects) * u.boost / 100, "crit": false, "effects": effects,
+	_coming.append({"at": tick + wait + fly, "loose": tick + wait, "from": u.id, "to": to, "tile": tile, "round": round_, "raw": _damage_of(u, effects) * u.boost / 100 * (100 - u.strength_of(&"dull")) / 100, "crit": false, "effects": effects,
 		"blow": false, "splash": u.ability.splash if u.ability else 0.0, "ability": true})
 
 
@@ -425,8 +484,10 @@ func _land() -> void:
 		else:
 			whom = foes_near(from.side, b["tile"], b["round"])
 			for x: FigurineEffect in b["effects"]:
-				if x.kind == FigurineEffect.Kind.ZONE and b["ability"] and from.ability.aim == A.AREA:
+				if x.kind == FigurineEffect.Kind.ZONE and b["ability"] and from.ability.aim in [A.AREA, A.BURROW]:
 					zones.lay(self, x.status, from, b["tile"], int(b["round"]) + (1 if from.boost > 100 else 0), ticks(x.seconds) * from.boost / 100, from.boost)
+		if b["ability"] and from.data.damage_kind == &"fire" and int(b["raw"]) > 0:
+			zones.lit(self, from, b["tile"], b["round"])
 		for e in whom:
 			_reach(from, e, b)
 	_coming = still
@@ -434,7 +495,7 @@ func _land() -> void:
 
 ## A blow, a shot or an ability is there.
 func _reach(from: ConquestUnit, e: ConquestUnit, b: Dictionary) -> void:
-	if not e.alive or e.has(&"hidden") and not b["ability"]:
+	if not e.alive or e.has(&"under") or e.has(&"hidden") and not b["ability"]:
 		return
 	var blow: bool = b["blow"]
 	if blow and from.has(&"blind") and _dice.randi_range(0, 99) < from.strength_of(&"blind"):
@@ -465,6 +526,12 @@ func _reach(from: ConquestUnit, e: ConquestUnit, b: Dictionary) -> void:
 				back += roundi(x.power * 100.0)
 			FigurineEffect.Kind.PIERCE:
 				pierce = roundi(x.power * 100.0)
+	if raw * 100 >= e.most * 9 and ConquestAbilities.waits(e, A.ABSORB): # she takes the worst of it on her shield, and hits back
+		e.saved += raw * 45 / 100
+		raw = raw * 55 / 100
+		ConquestAbilities.moment(self, e, from.cell)
+		if beside and from.alive:
+			deliver(e, e.ability.effects, from.id, from.cell, 0, 4, 0)
 	if from.data.shoots() and e.has(&"cover"):
 		raw = raw * (100 - e.strength_of(&"cover")) / 100
 	var got := hurt(from, e, raw, from.data.damage_kind, false, b["crit"], pierce) if raw > 0 else 0
@@ -506,7 +573,7 @@ func _stood_in(from: ConquestUnit, e: ConquestUnit, raw: int) -> ConquestUnit:
 
 ## What gets through his armor or his magic resistance (`bare`: neither helps). He falls at the end of the tick.
 func hurt(from: ConquestUnit, e: ConquestUnit, raw: int, kind: StringName, bare: bool = false, hard: bool = false, pierce: int = 0) -> int:
-	if not e.alive:
+	if not e.alive or e.has(&"under"):
 		return 0
 	var worth := roundi(rules.armor_worth * 100.0)
 	var plate := e.magic_resist if kind in FigurineData.MAGIC else maxi(e.armor + e.strength_of(&"guard") - e.strength_of(&"broken"), 0)
@@ -515,6 +582,11 @@ func hurt(from: ConquestUnit, e: ConquestUnit, raw: int, kind: StringName, bare:
 		raw += raw * roundi(rules.strong_worth * 100.0) / 100
 	if kind in e.data.weak_to:
 		raw += raw * roundi(rules.strong_worth * 100.0) / 100
+	if not kind in FigurineData.MAGIC and not kind in ConquestStatus.WOUNDS and raw * 100 >= e.most * 14 and (e.has(&"freeze") or e.strength_of(&"chill") >= 30): # so cold that a heavy hit cracks him
+		raw += raw / 5
+		if tick >= int(e.mind.get(&"cracked", 0)):
+			e.mind[&"cracked"] = tick + ticks(3.0)
+			happened(["react", "crack", e.id, 0])
 	var got := maxi(raw if bare else raw * 10000 / (10000 + worth * plate / 100), 1)
 	if not e.states.is_empty():
 		got = got * (100 + e.strength_of(&"mark") + (e.strength_of(&"brittle") if not kind in FigurineData.MAGIC and not kind in ConquestStatus.WOUNDS else 0)) / 100
@@ -522,6 +594,19 @@ func hurt(from: ConquestUnit, e: ConquestUnit, raw: int, kind: StringName, bare:
 			var less := got * mini(e.strength_of(&"ward"), 75) / 100
 			units[e.states[&"ward"][2]].saved += less
 			got = maxi(got - less, 1)
+		if e.has(&"runed") and kind in FigurineData.MAGIC:
+			var less := got * mini(e.strength_of(&"runed"), 70) / 100
+			units[e.states[&"runed"][2]].saved += less
+			got = maxi(got - less, 1)
+		if e.has(&"bones") and not kind in ConquestStatus.WOUNDS:
+			got = maxi(got * (100 - mini(e.strength_of(&"bones"), 48)) / 100, 1)
+		if e.has(&"burden") and not kind in ConquestStatus.WOUNDS:
+			got = _carried(from, e, got)
+	if e.rune > 0 and kind in FigurineData.MAGIC:
+		var on_rune := mini(e.rune, got)
+		e.rune -= on_rune
+		got = maxi(got - on_rune, 1)
+		happened(["rune", e.id, e.rune])
 	if not kind in ConquestStatus.WOUNDS:
 		got = powers.shared(e, got)
 	var on_shield := mini(e.shield, got)
@@ -537,7 +622,61 @@ func hurt(from: ConquestUnit, e: ConquestUnit, raw: int, kind: StringName, bare:
 		ConquestAbilities.moment(self, e, e.cell)
 	if e.health > 0:
 		powers.wounded(e)
+		if kind == &"fire" and e.has(&"ember"):
+			_heat(e, got)
 	return got
+
+
+## A pilgrim takes his share of it, as long as he can bear it. It hurts him less than it would have hurt the other.
+func _carried(from: ConquestUnit, e: ConquestUnit, got: int) -> int:
+	var by := units[e.states[&"burden"][2]]
+	if not by.alive or by.id == e.id or by.hurt_share() > 850:
+		return got
+	var part := got * mini(e.strength_of(&"burden"), 60) / 100
+	var his := part * 6 / 10
+	by.health = maxi(by.health - his, 1)
+	by.taken += his
+	by.saved += part
+	if part >= 100:
+		happened(["hurt", by.id, his, false, from.id, "bleed"])
+	return maxi(got - part, 1)
+
+
+## The mark of the burning palm: enough fire, and it bursts.
+func _heat(e: ConquestUnit, got: int) -> void:
+	var by := units[e.states[&"ember"][2]]
+	e.mind[&"heat"] = int(e.mind.get(&"heat", 0)) + got
+	if int(e.mind[&"heat"]) < by.damage * 13 / 10:
+		return
+	var strength_ := e.strength_of(&"ember")
+	e.mind[&"heat"] = 0
+	ConquestStatus.end(self, e, &"ember")
+	happened(["react", "ember", e.id, 1])
+	for o in foes_near(by.side, e.cell, 1):
+		hurt(by, o, by.damage * strength_ / 100, &"fire")
+
+
+## Under the ground: where he will come up is chosen now, and everybody can see it.
+func went_under(u: ConquestUnit, for_: int) -> void:
+	var at := ConquestAbilities._thickest(self, u, u.ability, []) if u.ability else Vector2i(-1, -1)
+	u.mind[&"up_at"] = at if at.x >= 0 else u.cell
+	u.moving = 0
+	u.charging = false
+	ConquestStatus.give(self, u, &"hidden", float(for_) / rules.ticks_per_second, 0.0, u)
+	happened(["under", u.id, u.mind[&"up_at"]])
+	zones.lay(self, &"tremor", u, u.mind[&"up_at"], u.ability.radius if u.ability else 1, for_)
+
+
+func come_up(u: ConquestUnit) -> void:
+	var at: Vector2i = u.mind.get(&"up_at", u.cell)
+	var to := at if nav.is_free(at, u.side) else nav.free_by(at, u.cell, u.side, 2)
+	if to.x >= 0:
+		nav.move(u.id, u.cell, to)
+		u.cell = to
+	u.busy = ticks(0.6)
+	happened(["up", u.id, u.cell])
+	if u.ability:
+		deliver(u, u.ability.effects, -1, at, u.ability.radius, 1, 0)
 
 
 ## Healing: half as much for the poisoned, and less and less when a fight drags on (rules.healing_tires).
@@ -610,7 +749,24 @@ func _bury() -> void:
 			u.uses += 1
 			happened(["use", u.id, String(u.ability.id), u.cell])
 			_coming.append({"at": tick + 1, "loose": tick - 1, "from": u.id, "to": -1, "tile": u.cell, "round": u.ability.radius, "raw": _damage_of(u, u.ability.effects), "crit": false, "effects": u.ability.effects, "blow": false, "splash": 0.0, "ability": true})
+			for x in u.ability.effects:
+				if x.kind == FigurineEffect.Kind.ZONE and ConquestAbilities.may_shut(self, 1 - u.side, u.cell):
+					zones.lay(self, x.status, u, u.cell, 0, ticks(x.seconds))
 		powers.fell(u)
+		if not u.called:
+			_mourn(u)
+
+
+## Some grow strong, or terrible, when their friends fall.
+func _mourn(u: ConquestUnit) -> void:
+	for w in units:
+		if w.alive and w.side == u.side and w.ability and w.ability.aim == A.FRIEND_FALLS and nav.gap(w.cell, u.cell) <= w.ability.radius:
+			w.mind[&"mourns"] = int(w.mind.get(&"mourns", 0)) + 1
+			if int(w.mind[&"mourns"]) >= w.ability.count and ConquestAbilities.waits(w, A.FRIEND_FALLS):
+				w.mind[&"mourns"] = 0
+				ConquestAbilities.moment(self, w, w.cell)
+				if not w.ability.effects.is_empty():
+					deliver(w, w.ability.effects, -1, w.cell, w.ability.friend_radius, 5, 0)
 
 
 ## A side has had enough: the other wins.
@@ -646,7 +802,7 @@ func _look_for_the_end() -> void:
 func left_of(side: int) -> int:
 	var n := 0
 	for u in units:
-		n += 1 if u.alive and u.side == side else 0
+		n += 1 if u.alive and u.side == side and u.data.move_speed > 0.0 and not u.illusion else 0 # (a machine or a false copy alone wins nothing)
 	return n
 
 

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/thornbound_barrage.tres" id="1_7r43t"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_aw4uy"]
+
+[resource]
+script = ExtResource("2_aw4uy")
+id = &"the_verdant_hunter"
+display_name = "The Verdant Hunter"
+words = "The forest has sent somebody."
+role = 2
+faction = &"woodland"
+rarity = 4
+most_in_army = 1
+lore = "Where his arrows fall, trees grow. There is a small wood outside every town that tried to catch him."
+damage = 15.8
+damage_kind = &"pierce"
+attack_speed = 0.8
+attack_range = 5
+crit_chance = 0.08
+health = 103.0
+armor = 1.2
+magic_resist = 1.6
+weak_to = Array[StringName]([&"fire"])
+status_resist = 0.2
+move_speed = 1.4
+ability = ExtResource("1_7r43t")
+energy_max = 55.0
+energy_start = 20.0
+energy_per_attack = 12.0

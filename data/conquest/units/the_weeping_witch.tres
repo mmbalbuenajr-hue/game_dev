@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/lament_of_the_fallen.tres" id="1_sq1ih"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_gkjvg"]
+
+[resource]
+script = ExtResource("2_gkjvg")
+id = &"the_weeping_witch"
+display_name = "The Weeping Witch"
+words = "Put your hands over your ears."
+role = 8
+faction = &"forsaken"
+rarity = 4
+most_in_army = 1
+lore = "She cries for everybody who falls, on both sides. It is very kind of her, and nobody can bear it."
+damage = 21.0
+damage_kind = &"dark"
+attack_speed = 0.7
+attack_range = 4
+health = 150.0
+armor = 1.2
+magic_resist = 3.6
+status_resist = 0.2
+move_speed = 1.4
+ability = ExtResource("1_sq1ih")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/lingering_remains.tres" id="1_v6ioi"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_jlbbq"]
+
+[resource]
+script = ExtResource("2_jlbbq")
+id = &"bone_servant"
+display_name = "Bone Servant"
+words = "He serves you now. He does not remember whom he served before."
+faction = &"undead"
+lore = "He still sweeps the floor of a house that is not there. He is very careful with the corners."
+damage = 14.600000000000001
+crit_chance = 0.07
+health = 140.0
+armor = 1.5
+weak_to = Array[StringName]([&"holy"])
+ability = ExtResource("1_v6ioi")

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_bqf68"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_i80rf"]
+
+[sub_resource type="Resource" id="Resource_nbf86"]
+script = ExtResource("1_bqf68")
+kind = 12
+status = &"hedge"
+seconds = 4.5
+
+[resource]
+script = ExtResource("2_i80rf")
+id = &"living_labyrinth"
+display_name = "Living Labyrinth"
+words = "Hedges of thorns grow between the armies. The enemies must walk around them."
+aim = 36
+effects = Array[ExtResource("1_bqf68")]([SubResource("Resource_nbf86")])
+reach = 7
+cooldown = 7.0
+count = 5
+pattern = &"thorns"
+look = &"hedge"
+tags = Array[StringName]([&"barrier", &"ground", &"hold"])

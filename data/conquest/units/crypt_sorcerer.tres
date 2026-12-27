@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/funeral_rite.tres" id="1_bmau0"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_53qnr"]
+
+[resource]
+script = ExtResource("2_53qnr")
+id = &"crypt_sorcerer"
+display_name = "Crypt Sorcerer"
+words = "Nothing is wasted."
+role = 9
+faction = &"undead"
+rarity = 3
+lore = "He writes down the name of everybody he wakes up. He says it is polite, and he may need them again."
+damage = 12.200000000000001
+damage_kind = &"dark"
+attack_speed = 0.7
+attack_range = 3
+health = 120.0
+armor = 0.8999999999999999
+magic_resist = 3.2
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.1
+move_speed = 1.4
+ability = ExtResource("1_bmau0")
+energy_max = 50.0
+energy_start = 40.0
+energy_per_attack = 12.0

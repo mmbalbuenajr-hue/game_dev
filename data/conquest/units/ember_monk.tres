@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/smoldering_palm.tres" id="1_ddbc2"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_lrw65"]
+
+[resource]
+script = ExtResource("2_lrw65")
+id = &"ember_monk"
+display_name = "Ember Monk"
+words = "He does not need a sword. He is warm enough."
+faction = &"elemental"
+rarity = 1
+lore = "He put his hand in the fire to show that he was not afraid. The fire was so surprised that it stayed."
+damage = 10.8
+damage_kind = &"fire"
+attack_speed = 1.0
+crit_chance = 0.07
+health = 104.0
+armor = 1.8
+magic_resist = 0.4
+weak_to = Array[StringName]([&"frost"])
+ability = ExtResource("1_ddbc2")
+energy_max = 45.0
+energy_start = 15.0
+energy_per_attack = 12.0

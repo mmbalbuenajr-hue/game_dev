@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_bcing"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_5ru3g"]
+
+[sub_resource type="Resource" id="Resource_24wup"]
+script = ExtResource("1_bcing")
+kind = 12
+status = &"defiance"
+seconds = 6.0
+
+[sub_resource type="Resource" id="Resource_bfbeb"]
+script = ExtResource("1_bcing")
+kind = 10
+
+[resource]
+script = ExtResource("2_5ru3g")
+id = &"banner_of_defiance"
+display_name = "Banner of Defiance"
+words = "Friends near his banner can hardly be held, and nobody throws them back."
+aim = 19
+effects = Array[ExtResource("1_bcing")]([SubResource("Resource_24wup")])
+friend_effects = Array[ExtResource("1_bcing")]([SubResource("Resource_bfbeb")])
+radius = 2
+reach = 0
+cooldown = 6.0
+look = &"standard"
+tags = Array[StringName]([&"steady", &"cheer"])

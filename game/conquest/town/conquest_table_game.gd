@@ -127,7 +127,7 @@ func step() -> void:
 			tables.over(self)
 
 
-const GROUND := {"web": "roots", "roots": "", "thorns": "roots", "trap": "roots", "fire": "fire", "frost": "frost", "winter": "frost"}
+const GROUND := {"web": "roots", "roots": "", "thorns": "roots", "trap": "roots", "fire": "fire", "frost": "frost", "winter": "frost", "hedge": "roots", "briar": "roots", "wyrmroots": "roots", "cloud": "fire"}
 
 
 ## What they may talk about: who would say it, about what, and how much it weighs against other news.

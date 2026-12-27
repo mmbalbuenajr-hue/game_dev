@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/tangled_net.tres" id="1_so0ka"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_drthx"]
+
+[resource]
+script = ExtResource("2_drthx")
+id = &"goblin_netter"
+display_name = "Goblin Netter"
+words = "He used to catch fish. Now he catches horses."
+role = 8
+faction = &"goblinkin"
+lore = "The net still smells of fish. Cats follow him everywhere, even into battle."
+damage = 11.200000000000001
+damage_kind = &"blunt"
+attack_speed = 0.7
+attack_range = 3
+strong_against = Array[int]([4])
+health = 85.0
+magic_resist = 2.0
+move_speed = 1.4
+targeting = 6
+ability = ExtResource("1_so0ka")
+energy_max = 50.0
+energy_start = 25.0
+energy_per_attack = 12.0

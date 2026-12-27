@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/thunderbolt_arrow.tres" id="1_6rf8e"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_5qh06"]
+
+[resource]
+script = ExtResource("2_5qh06")
+id = &"storm_archer"
+display_name = "Storm Archer"
+words = "First the light, then the noise, then nothing."
+role = 2
+faction = &"elemental"
+rarity = 2
+lore = "She climbs the church tower in every storm and holds up her bow. The priest has stopped asking."
+damage = 9.700000000000001
+damage_kind = &"shock"
+attack_speed = 0.8
+attack_range = 4
+crit_chance = 0.08
+strong_against = Array[int]([8])
+armor = 0.6
+magic_resist = 0.8
+status_resist = 0.05
+move_speed = 1.4
+ability = ExtResource("1_6rf8e")
+energy_max = 55.0
+energy_start = 15.0
+energy_per_attack = 12.0

@@ -85,16 +85,20 @@ func _ability(d: FigurineData) -> void:
 			home = Vector2i(0, 3)
 		A.LEAP, A.PASSAGE:
 			home = Vector2i(2, 3) if a.aim == A.PASSAGE else Vector2i(0, 3)
-		A.SELF:
+		A.SELF, A.TRAIL:
 			home = Vector2i(0, 3)
+		A.ENTER, A.BURROW:
+			home = Vector2i(2, 3)
 	if &"execute" in tags or a.aim == A.ON_KILL:
 		foes = 12 if a.aim == A.ON_KILL else 30
+	elif a.needs == &"hurt_a_bit":
+		foes = 60
 	var he := _put(d.id, 0, home.x, home.y)
 	he.most *= 2
 	he.health = he.most
 	he.energy = he.energy_max * (10 if a.needs == &"far" else 8) / 10
-	if a.aim in [A.WHEN_LOW, A.DEATHLESS, A.RISE]:
-		he.health = he.most / (3 if a.aim == A.WHEN_LOW else 25)
+	if a.aim in [A.WHEN_LOW, A.DEATHLESS, A.RISE, A.ON_DEATH]:
+		he.health = he.most / (3 if a.aim == A.WHEN_LOW else (12 if a.aim == A.ON_DEATH else 25))
 	var pals: Array = FRIENDS.get(a.friends_are, [&"foot_soldier", &"foot_archer"])
 	match a.aim:
 		A.CHARGE:
@@ -130,6 +134,37 @@ func _ability(d: FigurineData) -> void:
 			if a.aim == A.RETREAT:
 				_foe(foe[1], home.x, home.y - 1)
 			return
+		A.ABSORB:
+			var r := _foe(&"royal_executioner", 2, 1)
+			r.damage *= 4
+			_foe(foe[0], 3, 1)
+			_put(&"foot_archer", 0, 3, 3)
+			return
+		A.ENTER:
+			_put(&"foot_archer", 0, 1, 3)
+			_put(&"battle_cleric", 0, 3, 3)
+			for i in 3:
+				_foe(foe[i], 1 + i, 0)
+			return
+		A.HERD:
+			_put(&"foot_archer", 0, 4, 3, 50)
+			_put(&"wolf", 0, 0, 2)
+			_put(&"wild_boar", 0, 1, 2)
+			_foe(foe[0], 4, 2)
+			_foe(foe[1], 0, 0)
+			_foe(foe[2], 1, 0)
+			return
+		A.MIRROR:
+			_put(&"foot_archer", 0, 1, 2, 45)
+			for i in 3:
+				_foe(foe[i], i, 1)
+			return
+		A.FRIEND_FALLS:
+			for i in 3:
+				_put(pals[0], 0, 1 + i, 2, 6)
+		A.BONES:
+			for i in 3:
+				_put(&"militia", 0, i + 1, 2).health = 0
 		A.LAST_STAND, A.RAISE:
 			for i in 4:
 				_put(&"foot_soldier" if i % 2 == 0 else &"militia", 0, i, 2, 100 if i > 1 else 1).damage /= 2

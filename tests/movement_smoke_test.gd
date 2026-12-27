@@ -5657,6 +5657,26 @@ func _conquest_town_checks() -> void:
 	var shelf := club.stock.duplicate(true)
 	club._dawn()
 	_check(club.stock == shelf, "the shelf stays the same for some days")
+	var folk_had := {}
+	var purses := 0
+	for id: StringName in club.profiles:
+		folk_had[id] = club.box(id).owned.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+		town.folk[id].gold += 100 if id != ConquestClub.CARVER else 0
+		purses += town.folk[id].gold
+	for i in 30:
+		club._they_buy()
+	var bought := 0
+	var paid := 0
+	for id: StringName in club.profiles:
+		bought += club.box(id).owned.values().reduce(func(a: int, b: int) -> int: return a + b, 0) - int(folk_had[id])
+		paid += town.folk[id].gold
+	var gone := 0
+	for x: Dictionary in shelf:
+		gone += int(x["n"]) - club.in_stock(x["id"])
+	_check(bought > 0 and bought == gone and paid == purses, "the townsfolk buy from the carver, too, with their own gold (%d)" % bought)
+	for i in 40:
+		club._they_swap()
+	_check(club.profiles.keys().all(func(id: StringName) -> bool: return club.profile(id).interest <= 0.0 or club.can_play(club.box(id))), "and swap, and still everybody has an army")
 	club.stock_day = club.day() - club.rules.stock_days
 	club._dawn()
 	_check(club.stock != shelf and club.stock.size() >= club.rules.stock_size, "then something new comes")
@@ -5727,7 +5747,7 @@ func _conquest_town_checks() -> void:
 	book.f_own = 0
 	book.f_rarity = 5
 	book._find()
-	_check(book._list.size() == 5, "only the mythic ones")
+	_check(book._list.size() == ConquestBook.units().filter(func(d: FigurineData) -> bool: return d.rarity == 5).size(), "only the mythic ones")
 	book.f_rarity = -1
 	book.f_faction = 0
 	book.f_role = FigurineData.Role.ARCHER

@@ -13,14 +13,14 @@ powers = Array[Dictionary]([{
 "oath": 28,
 "price": 2
 }, {
-"oath": 36,
+"oath": 30,
 "price": 2,
-"surge": 3.5
+"surge": 2.5
 }, {
-"oath": 42,
-"price": 2,
+"oath": 27,
+"price": 3,
 "stand": 2,
-"surge": 4.0
+"surge": 2.5
 }])
 step_words = Array[String](["When they are hurt, they pay with their blood: every hit is much harder, and costs them a little health.", "When one of them falls, the others run and hit faster.", "The first two who should fall fight on for three seconds, twice as wild."])
 plan = "Dangerous when they are nearly dead. Finish one before you start with the next."

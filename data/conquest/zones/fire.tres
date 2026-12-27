@@ -20,3 +20,4 @@ id = &"fire"
 display_name = "Fire"
 words = "Enemies in it burn."
 foes = Array[ExtResource("1_pbmio")]([SubResource("Resource_i4gvy"), SubResource("Resource_ee6qu")])
+lights = true

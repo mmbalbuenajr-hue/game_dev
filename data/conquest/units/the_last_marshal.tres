@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/final_formation.tres" id="1_piw8b"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_377sq"]
+
+[resource]
+script = ExtResource("2_377sq")
+id = &"the_last_marshal"
+display_name = "The Last Marshal"
+words = "To me! All of you, to me!"
+role = 10
+rarity = 4
+most_in_army = 1
+lore = "He has lost every battle but the last one, and he has fought four of those. His men would follow him anywhere."
+damage = 22.6
+attack_speed = 0.8
+crit_chance = 0.08
+health = 244.0
+armor = 3.7
+magic_resist = 2.6
+status_resist = 0.2
+move_speed = 1.4
+ability = ExtResource("1_piw8b")

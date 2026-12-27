@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ud5ea"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_32teg"]
+
+[sub_resource type="Resource" id="Resource_r6qr1"]
+script = ExtResource("1_ud5ea")
+power = 0.9
+
+[sub_resource type="Resource" id="Resource_ghtpi"]
+script = ExtResource("1_ud5ea")
+kind = 3
+power = 0.0
+status = &"stun"
+seconds = 0.6
+
+[sub_resource type="Resource" id="Resource_nx84j"]
+script = ExtResource("1_ud5ea")
+kind = 3
+power = 0.25
+status = &"ward"
+seconds = 0.7
+
+[sub_resource type="Resource" id="Resource_xnf21"]
+script = ExtResource("1_ud5ea")
+kind = 3
+power = 0.45
+status = &"cover"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_32teg")
+id = &"pillar"
+display_name = "Old Pillar"
+words = "No enemy can walk there. Friends beside it take less damage. Then it falls on the enemies beside it."
+friends = Array[ExtResource("1_ud5ea")]([SubResource("Resource_nx84j"), SubResource("Resource_xnf21")])
+blocks = true
+wide = 1
+at_end = Array[ExtResource("1_ud5ea")]([SubResource("Resource_r6qr1"), SubResource("Resource_ghtpi")])

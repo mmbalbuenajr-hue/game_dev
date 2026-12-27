@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/wrath_beneath_the_earth.tres" id="1_l1jih"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_w8g0a"]
+
+[resource]
+script = ExtResource("2_w8g0a")
+id = &"the_blackwood_wyrm"
+display_name = "The Blackwood Wyrm"
+words = "The trees are shaking. There is no wind."
+role = 11
+faction = &"woodland"
+rarity = 5
+most_in_army = 1
+lore = "The old maps show a wood that is never in the same place. The people who drew them were not bad at drawing."
+damage = 30.3
+damage_kind = &"pierce"
+attack_speed = 0.8
+crit_chance = 0.08
+health = 335.0
+armor = 2.0
+magic_resist = 2.0
+weak_to = Array[StringName]([&"fire"])
+status_resist = 0.3
+move_speed = 1.7
+ability = ExtResource("1_l1jih")
+energy_start = 35.0
+energy_per_attack = 12.0

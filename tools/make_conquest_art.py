@@ -284,6 +284,48 @@ def weapon(kind, hx, hy, a, f):
         for k, o in ((13, -1), (14, -1), (13, 0)):
             d.dot(*at(k, o), "a")
         d.line(*at(1.6, -3), *at(1.6, 4), "y")
+    elif kind == "candle":
+        bar(-8, 6, "N")
+        d.line(*at(6, -2), *at(6, 3), "y")
+        x, y = at(8)
+        d.grid([".Z.", "ZFZ", ".F.", "WVW", "WVW", "WVV"], x - 1, y - 5)
+    elif kind == "chisel":
+        x, y = at(3)
+        d.grid(["uUUUUUu", "UTT*TTU", "UT*T*TU", "UTT*TTU", "UT***TU", "UTTTTTU", "uuuuuuu"], x - 2, y - 4)
+        bar(-2, 2, "s")
+    elif kind == "handmirror":
+        bar(-2, 3, "y")
+        x, y = at(7)
+        d.blob(x, y, 4.4, 4.4, "yYZ")
+        d.blob(x, y, 3, 3, "iIJ")
+        d.dot(x - 1, y - 1, "V")
+    elif kind == "hammer":
+        bar(-4, 7, "M")
+        for o in range(-3, 4):
+            bar(7, 10, "s" if o > 0 else "S", o)
+    elif kind == "powder":
+        x, y = at(4)
+        d.blob(x, y, 3.4, 3.2, "nNM")
+        d.line(x - 3, y, x + 3, y, "s")
+        d.line(x, y - 4, x + 1, y - 6, "W")
+        d.dot(x + 1, y - 7, "Z")
+        d.dot(x + 2, y - 7, "F")
+    elif kind == "vine_bow":
+        for k in range(-9, 10):
+            bend = 5 - (k * k) / 15.0
+            d.dot(*at(bend, k), "N")
+            d.dot(*at(bend - 1, k), "G" if k % 4 else "H")
+            if k % 5 == 0:
+                d.dot(*at(bend + 1, k), "H")
+        pull = f.get("pull", 0)
+        d.line(*at(0, -8), *at(-pull, 0), "*")
+        d.line(*at(-pull, 0), *at(0, 8), "*")
+        if pull:
+            bar(-pull, 9, "G")
+            d.dot(*at(9.5), "Q")
+    elif kind == "palm":
+        x, y = at(2)
+        d.grid(["..Z.", ".ZF.", "ZFFf", ".Ff."] if not f.get("hit") else [".Z.Z.", "ZFFZ.", "FFVFZ", "ZFFZ.", ".Z.Z."], x - 1, y - 2)
     elif kind == "claws":
         for o in (-1.4, 0, 1.4):
             bar(1, 4, "V", o)
@@ -359,6 +401,32 @@ HEADS.update({
     "cowl": (["....wwww....", "..wwWWWWw...", ".nwWWWWWWw..", ".nwWWnnnnn..", ".nwWnkkkkk..", ".nwWnkKKkKK.", ".nwWnkk##k..", ".nwwnkkkkk..", "..nwwnnn....", "...nnww....."], -6),
     "broken_crown": (["..Y...Y.....", "..Y...Y..y..", ".YYY.YYY.yY.", ".yYYYYYYYYy.", ".xaaaaaaax..", ".xa#####aa..", ".xa#!##!#a..", ".xa#####aa..", ".xxa#a#aa...", "...xxaaa...."], -6),
     "sack": (["...U.T......", "...TUTT.....", "..UTTTTTT...", ".uTTTTTTTT..", ".uTT#T#T#T..", ".uTTT#TTT#..", ".uTT#T#T#T..", ".uTTTTTTTT..", "..NNNNNNN...", "...uTUTu...."], -6),
+})
+HEADS.update({
+    "sentry": (["....sSSs....", "...sSSSSs...", "..aSSSSSSs..", "aassssssssss", ".rRnnnnnnR..", ".rRKL#LL#L..", ".rRKLLLLLL..", ".rRRkLLKRR..", "..rRRRRRR...", "...rrRRr...."], -6),
+    "felt_hat": (["....MMM.....", "...MMMMM....", "..NMMMMMN...", "NNNNNNNNNNNN", "..wKKKKKK...", ".WwKL#LL#L..", ".WWKLLLLLL..", ".WVVVVVVV...", "..WVVVVVV...", "...WVVVV...."], -6),
+    "candle_hood": ([".....Z......", ".....FV.....", "....WVW.....", "...eWVWe....", "..eefffffe..", ".eefKKKKKK..", ".eefKL#LL#..", ".eefLLLLLL..", "..eefkLLf...", "...eeeff...."], -6),
+    "exile": (["...nn.nn....", "..nNNNNNn...", ".nNNNNNNNn..", ".nNaaaaaaa..", ".nNKLLLLLL..", ".nNKL#LL#L..", ".nnKLLLLQL..", "..nnnnnnnn..", "...nNNNNn...", "....nnn....."], -6),
+    "maiden": (["..V.....V...", ".VSSSSSSSV..", "..SSSSSSSS..", ".ZYSSYSSSS..", ".ZYKLLLLLL..", ".ZYKL#LL#L..", ".ZYKLLLLLL..", ".YZkKLRLK...", ".ZY..kkk....", ".YZ.........", "..Y........."], -6),
+    "wolf_hood": ([".n..n.......", ".Nn.Nn......", ".NMMNMM.....", "nNMMMMMMN...", "nNM#MMM#MN..", "nNNKKKKKKK..", "nNNKL#LL#L..", ".nNKLLLLLL..", "..nNkMMkN...", "...nMMMM...."], -6),
+    "mushroom": (["....QRQQ....", "..QQRRVVRQ..", ".RVVRRVVRRR.", "RRVVRRRRRVRR", "rrrrrrrrrrrr", "..WKLLLLLL..", "..WKL#LL#L..", "..WKLLLLLL..", "..WWkLRLW...", "...Wkkk....."], -6),
+    "goblin_cloth": (["....TTTT....", "...TUTTTT...", "..TTTTTTTT..", "HGGHHHHHHGGH", "GHGHHHHHHGHG", ".GGH!HH!HG..", "..GVVVVVVV..", "..gWVVVVW...", "...ggGGg...."], -6),
+    "goblin_cap": (["....nNNn....", "...nNMMNN...", "..nNNNNNNn..", "HGnyyyyyynGH", "GHGHHHHHHGHG", ".GGH!HH!HG..", "..GHHHHHHH..", "..gGHVVHG...", "...ggGGg...."], -6),
+    "pilgrim": (["...NNNNN....", "..NNNNNNN...", "..NNVWNNN...", "nNNNNNNNNNNN", "..nnnnnnnn..", "..DkKKKKK...", "..DkK#KK#...", "..DDwwwwww..", "..dDWwwwW...", "...dwWww...."], -6),
+    "stone_hood": (["....aaaa....", "..aasssss...", ".aassSSSss..", ".assSSSSSs..", ".asaKKKKKa..", ".asKL*LL*L..", ".asKLLLLLL..", ".aaskLLLs...", "..aassssa...", "...aaaa....."], -6),
+    "storm_hood": (["...BBBB.....", "..BBCCBBB...", ".bBCCBBBBB..", ".bBBVVVVV...", ".bBVKLLLLL..", ".bBVL#LL#L..", ".bBVLLLLLL..", "..bVkLLLV...", "...b.kk.V..."], -6),
+    "red_mask": ([".d........d.", ".dDdDDDDdDd.", "..dDDEEDDD..", "..dDEDDDDDd.", "..dDDDDDDD..", "..dD!##!#D..", "..dRRRRRRR..", "..drRQRRQ...", "...drRRRR...", "....dddd...."], -6),
+    "relic_helm": (["....HHH.....", "...HVVVH....", "..aSHHHSs...", ".aSSSSSSSs..", ".aS######s..", ".aS#*##*#s..", ".aSSSSSSSs..", ".aasS#S#s...", "..aasssa...."], -6),
+    "fur_girl": (["..NMNMNMN...", ".NMNMNMNMN..", ".nNMNMNMNn..", ".eeKLLLLLL..", ".eeKL#LL#L..", ".eeKQLLLQL..", ".eekKLLLK...", ".eMMMkkMM...", "..MNMMMNM..."], -6),
+    "tall_hat": ([".....p......", "....pOp.....", "...pOYOp....", "..pOYYYOp...", "..pOOYOOOp..", "..YYYYYYYY..", "..WVVVVVV...", "..WV##V##...", "..WV#*V#*...", "...WVVV#....", "...W#V#V...."], -6),
+    "thorn_crown": (["n..N..n..N..", ".n.N.nN.N...", "..nNnNNnN...", ".NnNQNNQNn..", ".gGHHHHHH...", ".gGH*HH*HH..", ".gGHHHHHH...", ".gGgHRRH....", ".GG.ggg.....", ".G.........."], -6),
+    "two_faced": (["....DDDD....", "..VVVDDDD...", ".VVVVVDDDD..", ".VVVVVDDDD..", ".VVLLLDKKK..", ".VVL#LD#KK..", ".VVLLLDKKK..", ".VWLLRDrK...", ".VW..Ld.D...", ".V......D..."], -6),
+    "storm_helm": (["Z..........Z", ".ZZ.sSSs.ZZ.", "..ZsSSSSsZ..", "...sSSSSSs..", "...assssSSs.", "...a#Z##Z#..", "...asSSSSs..", "....assSs..."], -6),
+    "stone_face": (["..uUUUUUUu..", ".uUTTTTTTUu.", ".uTTTTTTTTu.", ".uUuuuuuuUu.", ".uT*#TT*#Tu.", ".uTTTuTTTTu.", ".uUTTTTTTUu.", ".uUuTuTuTUu.", "..uuuuuuuu.."], -6),
+    "marshal": (["..QQQ.......", ".QRRRSSS....", ".QRSSSSSSS..", ".RaSSYYSSSs.", ".RaSSSSSSSs.", "..aKLLLLLL..", "..aKL#LL#L..", "..aWLLLLL...", "..aWVVVVVV..", "...WWVVVV..."], -6),
+    "weeper": (["....VVVV....", "..VVVVVVV...", ".WVVVVVVVV..", ".WVVWVVWVV..", ".WVLLLVLLL..", ".WVL#LL#LL..", ".WVLdLLdLL..", ".WVLdKKdL...", ".WV.KKKK.V..", ".WV......V..", "..W........."], -6),
+    "leaf_hood": ([".H..H.......", "..HGH.H.....", ".GGHHHGG....", "gGHHGGGGG...", "gGGGGGGGGH..", "gGG######...", "gGG#*##*#...", "gGG######...", ".gGGG##G....", "..ggGGG....."], -6),
+    "guard_skull": (["...ssss.....", "..sSSSSss...", ".aSSSSSSs...", "aassssssssss", ".wV##VV##V..", ".wV#*VV#*V..", "..WVVV#VV...", "...WV#V#V..."], -6),
 })
 HEADS["called_bones"] = (HEADS["bone_soldier"][0], -6)
 BODIES = {
@@ -454,6 +522,35 @@ WHO = {
     "crypt_keeper": P_(3, "keeper", "robe_dark", "dd", "lantern", 60, bc="p>d O>D o>E Y>s", cast=1),
     "ashen_monk": P_(3, "cowl", "habit", "nn", "censer", 60, bc="W>w V>W w>n N>e Y>F", cast=1),
     "oathbreaker": P_(4, "broken_crown", "king", "xx", "saw_sword", 50, bc="V>a W>x R>r r>d Y>y Z>y", big=1),
+    "town_sentry": P_(0, "sentry", "mail_blue", "NN", "spear", 80, "tower", sc="B>R b>r Z>V", thrust=1),
+    "woodcutter": P_(0, "bare", "tunic", "NN", "great_axe", 55, hc="N>f n>e M>F K>f k>e", bc="M>G N>g"),
+    "herdsman": P_(0, "felt_hat", "tunic", "NN", "crook", 86, bc="M>U N>u", cast=1),
+    "bone_servant": P_(0, "bone_soldier", "tunic", "ww", "old_sword", 40, bc="M>D N>d"),
+    "goblin_netter": P_(0, "goblin", "goblin", "GG", "net", 40, bc="R>B"),
+    "candle_keeper": P_(0, "candle_hood", "habit", "nn", "candle", 86, bc="W>f V>f w>e N>n Y>Z", cast=1),
+    "exiled_soldier": P_(0, "exile", "mail_red", "nn", "sword", 35, bc="R>n Y>w r>n", sc="R>n"),
+    "shieldmaiden": P_(1, "maiden", "plate", "aa", "mace", 55, "round", bc="N>R n>r", sc="N>Y R>B n>y S>V r>b"),
+    "wilderness_tracker": P_(1, "wolf_hood", "tunic", "NN", "bow", 0, bow=1),
+    "mushroom_keeper": P_(1, "mushroom", "habit", "nn", "crook", 88, bc="W>M V>M w>N N>G Y>Q", cast=1, bag=1),
+    "goblin_alchemist": P_(1, "goblin_cloth", "goblin", "GG", "flask", 25, bc="R>T", wc="Q>H R>G V>V"),
+    "skeletal_pikeman": P_(1, "guard_skull", "bones", "ww", "pike", 82, thrust=1),
+    "ember_monk": P_(1, "monk", "habit", "nn", "palm", 0, hc="N>n n>n", bc="W>R V>R w>r N>y Y>Z", two=1),
+    "cursed_pilgrim": P_(1, "pilgrim", "robe_dark", "nn", "crook", 88, bc="p>n O>N o>M Y>V", cast=1, bag=1),
+    "stone_scribe": P_(1, "stone_hood", "habit", "nn", "chisel", 20, bc="W>s V>s w>a N>x Y>*"),
+    "royal_standard_bearer": P_(2, "visor", "lord", "aa", "banner", 86, hc="Q>Z R>Y", bc="R>B r>b", wc="R>B Y>V Z>Z", thrust=1),
+    "goblin_sapper": P_(2, "goblin_cap", "goblin", "GG", "powder", 25, bc="R>x"),
+    "storm_archer": P_(2, "storm_hood", "mail_blue", "aa", "bow", 0, bow=1),
+    "blood_hunter": P_(2, "red_mask", "dark", "dd", "knife", 15, bc="D>d E>r r>R", two=1),
+    "relic_guardian": P_(2, "relic_helm", "plate", "aa", "mace", 60, "tower", sc="B>G Z>* b>g", relic=1),
+    "crypt_sorcerer": P_(3, "tall_hat", "robe_dark", "pp", "skull_staff", 86, bc="Y>Z", cast=1),
+    "thorn_matriarch": P_(3, "thorn_crown", "robe_dark", "pp", "crook", 88, bc="p>g O>G o>H Y>Q", wc="Y>Q M>N N>n", cast=1),
+    "mirror_witch": P_(3, "two_faced", "robe_dark", "pp", "handmirror", 60, bc="p>d O>D o>V Y>I", cast=1),
+    "goblin_war_engineer": P_(3, "goblin_cap", "apron", "GG", "hammer", 50, hc="y>Y", bc="f>H F>H e>G", bag=1),
+    "ancient_sentinel": P_(3, "stone_face", "plate", "ww", "great_axe", 60, bc="S>U s>u a>u N>g n>g Y>*", wc="S>T s>U N>u", big=1),
+    "the_last_marshal": P_(4, "marshal", "king", "aa", "king_sword", 60, bc="V>S W>s", big=1),
+    "the_weeping_witch": P_(4, "weeper", "robe_dark", "", "skull_staff", 86, bc="p>a O>s o>V Y>d", wc="*>I V>V", ghost=1, cast=1),
+    "the_verdant_hunter": P_(4, "leaf_hood", "green", "NN", "vine_bow", 0, bow=1),
+    "called_guard": P_(0, "guard_skull", "bones_dark", "ww", "old_sword", 40, "kite", sc="R>D Y>w r>d"),
     "called_doll": P_(0, "sack", "tunic", "NN", "stick", -20, bc="M>T N>U Y>N"),
     "called_bones": P_(0, "bone_soldier", "bones", "ww", "old_sword", 40),
     "called_shade": P_(1, "horns", "robe_dark", "", "knife", 20, hc="V>d W>d", bc="p>d O>d o>D Y>!", ghost=1),
@@ -463,16 +560,20 @@ RIDERS = {  # rarity, head's cloth, the horse's coat, its blanket, the rider's, 
     "light_cavalry": (1, "bare", "", "n>n N>N", "B>N C>M Y>n b>n Z>M", "B>G Z>H", "spear"),
     "royal_cavalry": (2, "lancer", "", "", "", "", "lance"),
     "black_knight": (3, "lancer", "R>D Q>E S>a s>x a>d", "n>d N>D", "B>D C>r Y>r b>d Z>R", "S>a s>x a>d B>D Z>R", "lance"),
+    "bear_rider": (2, "fur_girl", "", "N>N", "B>N C>M Z>M Y>M b>n M>T", "S>M s>N a>n B>R Z>V N>n", "axe"),
+    "tempest_knight": (3, "storm_helm", "", "n>b N>a", "B>s C>S Y>Z b>a Z>Z M>S", "B>b Z>Z", "lance"),
     "dread_knight": (4, "bone_soldier", "", "n>a N>w", "B>p C>* Y>* b>d Z>*", "S>a s>x a>d B>p Z>*", "old_sword"),
 }
 BEASTS = {  # upright: rarity, look, colours of the skin, clothes
     "moonfang": (4, "wolf", "n>a N>s M>S W>V V>V Z>!", "B>r x>d b>d"), "siege_brute": (3, "ogre", "u>g U>G T>H", ""), "stone_golem": (3, "golem", "u>a U>s T>S", ""),
     "forest_guardian": (2, "tree", "", ""), "elder_treant": (4, "tree", "G>g H>G", "big"), "ancient_treant": (5, "tree", "n>w N>W M>V G>Y H>Z g>y", "big"), "rootling": (1, "tree", "", "small"),
+    "the_bone_colossus": (4, "ogre", "u>w U>W T>V n>w N>W Y>W M>V", "skull"), "the_nameless_colossus": (5, "golem", "n>g N>G M>H Y>*", "old"),
     "abyssal_behemoth": (5, "ogre", "u>b U>p T>O V>V n>d N>d !>*", "sea"),
 }
 CRAWLERS = {  # on four legs or eight: rarity, shape, colours
     "wolf": (1, "wolf", ""), "dire_wolf": (2, "wolf", "a>d s>D S>E"), "war_hound": (1, "hound", ""), "wild_boar": (0, "boar", ""), "plague_rat": (2, "rat", ""),
     "iron_hound": (2, "hound", "N>x M>a T>s n>x R>e r>n Y>Z #>F S>Z"), "woodland_spider": (1, "spider", ""), "giant_spider": (3, "spider", "big"), "called_spider": (0, "spider", "small"),
+    "bog_crawler": (0, "bog", ""), "grave_hound": (2, "hound", "N>w M>W T>V R>D r>d Y>s S>S n>d"), "white_stag": (2, "stag", ""), "the_blackwood_wyrm": (5, "wyrm", ""), "called_ballista": (1, "ballista", ""),
 }
 SKINS = {"G": "GHg", "W": "VWw"}
 
@@ -599,6 +700,11 @@ def person(who, f):
         q = Pen()
         q.grid(["..n.", "NMMN", "MRRM", "NMMN"], x - 7, y + 4)
         out.put(q)
+    if more.get("relic"): # the old stone on his back
+        q = Pen()
+        q.grid(["..uUUu.", ".uUT*TU", ".uT*T*U", ".UTT*TU", ".uT*TTU", ".uUUUUu"], x - 12, y - 4)
+        q.put(out)
+        out = q
     if more.get("dragon"): # a small one on her shoulder
         q = Pen()
         q.grid(["....HG.", "R..HH#H", "RR.GHHh".replace("h", "H"), ".RRGHH.", "..GGH..", ".GG....", "G......"], x - 10, y - 6 - (1 if f.get("lift") else 0))
@@ -617,6 +723,8 @@ def rider(who, f):
     legs, up = f.get("legs", (0, 0)), f.get("up", (0, 0))
     out = Pen()
     y = FOOT - 12 - lift
+    if who == "bear_rider":
+        coat = "n>n N>N"
     hop = 2 if f.get("work") else 0
     for k, (lx, c) in enumerate(((MID - 9, "n"), (MID + 6, "n"), (MID - 6, "N"), (MID + 9, "N"))):
         q = Pen()
@@ -631,7 +739,9 @@ def rider(who, f):
     q.grid(dye([".BBBBBBBBBBBBBBBBBB.", "BBCBBBBCBBBBCBBBBCBB", "BCZCBBCZCBBCZCBBCZCB", "BBCBBBBCBBBBCBBBBCBB", "bBBBBBBBBBBBBBBBBBBb", "bBBBBBBBBBBBBBBBBBBb", "bYbYbYbYbYbYbYbYbYbY"], cloth_), MID - 10, y + 1)
     out.put(q)
     q = Pen()  # neck and head
-    q.grid(dye(dye(["....n.n...", "...nBnB...", "..nBBBBB..", ".nBBZBBBBB", ".nBBB#BBMM", "nBBBBBBMMn", "nBBBB..nn.", "BBBBB.....", "BBBBB....."], cloth_), coat), MID + 5, y - 6 - hop)
+    q.grid(["..NN..NN.....", ".NMMNNMMN....", ".NMMMMMMN....", "nNMMMMMMMN...", "nNMM#MMM#MM..", "nNMMMMMTTT##.", "nNMMMMTTTTTT.", ".nNMMMMrrrr..", ".nNNNNNV.V..."] if who == "bear_rider" else [], MID + 6, y - 5 - hop)
+    if who != "bear_rider":
+        q.grid(dye(dye(["....n.n...", "...nBnB...", "..nBBBBB..", ".nBBZBBBBB", ".nBBB#BBMM", "nBBBBBBMMn", "nBBBB..nn.", "BBBBB.....", "BBBBB....."], cloth_), coat), MID + 5, y - 6 - hop)
     out.put(q)
     q = Pen()
     x = MID - 3 + lean // 2
@@ -647,6 +757,8 @@ def rider(who, f):
         a = {100: 35, 118: 20, -8: -8, -35: -4, 60: 50, 80: 75, 90: 88}.get(a, a)
     hx, hy = f.get("hand", (0, 0))
     w = weapon(arms, x + 5 + max(hx, 0), y - 1 + max(hy, -2) * 0.5, a, f)
+    if who == "tempest_knight":
+        w = tint(w, "R>B V>Z")
     out.put(w if a > 45 else q)
     out.put(q if a > 45 else w)
     out.put(arm(x + 2, y - 2, x + 4 + max(hx, 0), y - 1, dye(["s"], mail)[0], "Ss" if head_ == "lancer" else ("VW" if head_ == "bone_soldier" else "LK")))
@@ -687,17 +799,34 @@ def beast(who, f):
         q.grid(["..UTTTTTTU...", ".UTTTTTTTTTu.", "uUTnTTTTTnTTu", "uUTTTTTTTTTTu", "uUTTTTTuTTTTu", "uUUTTTTTTTTUu", ".nNNNNYYNNNn.", ".nMNNNNNMNNn.", "..nNNMNNNNn..", "..uuU..uUu..."], x - 6, top)
     out.put(q)
     rows, dx = HEADS["werewolf" if wolf else "ogre"]
-    if kind == "golem":
+    if kind == "golem" and extra != "old":
         rows = ["....TTTT....", "..uTTTTTTu..", "..UTTTTTTU..", ".uUTTTTTTU..", ".uU*TTT*TU..", ".uUTTTTTTU..", "..uUuuuuU...", "...uuUUu...."]
     elif extra == "sea":
         rows = ["U..n.n.n..U.", ".U.nnnnn.U..", "..uTTTTTu...", ".uTTTTTTTT..", ".uTT!T!T!T..", ".uUTTTTTTT..", ".uVnVnVnVnV.", ".uUnnnnnnnU.", ".uVUVUVUVU..", "..uuUUUUu..."]
+    elif extra == "skull":
+        rows = ["n.UTTTTU.n..", "nnTTTTTTTnn.", ".uTTTTTTTU..", ".uT###T###..", ".uT#!#T#!#..", ".uTT#TTT#T..", "..uTTT#TTT..", "..uU#T#T#T..", "...uTUTUT..."]
+    elif extra == "old":
+        rows = ["..G.GG.H....", ".GHGGHGGG...", ".uTTTTTTTU..", ".uTTTTTTTTu.", ".uuuuuuuuuu.", ".uT**TT**TU.", ".uTTTTTTTTU.", ".uTTuuuuTTU.", "..uTTTTTTU..", "...uuuuuu..."]
+    if extra == "skull":  # bones and old swords stand out of its shoulders
+        q = Pen()
+        for bx, by, ex, ey, c in ((-6, 1, -11, -7, "s"), (-4, 0, -6, -9, "T"), (5, 0, 9, -8, "s"), (7, 2, 12, -4, "T")):
+            q.line(x + bx, top + by, x + ex, top + ey, c, 1)
+        q.put(out)
+        out = q
+    elif extra == "old":  # a broken pillar on each shoulder, and a small tree
+        q = Pen()
+        q.grid(["TUTU", "uTUu", ".TU.", ".TU.", ".TU.", "uTUu"], x - 11, top - 4)
+        q.grid([".TT.", "TUTU", "uTUu", ".TU.", ".TU."], x + 7, top - 3)
+        q.grid([".H..", "HGH.", ".GGH", "..N."], x - 10, top - 8)
+        q.put(out)
+        out = q
     head = Pen()
     head.grid(rows, MID + lean + dx + (3 if wolf else 1), top - len(rows) + (4 if wolf else 3))
     ax, ay = x + 7 + hx, top + 6 + hy
     q = Pen()
     q.line(x + 4, top + 2, ax, ay, t[1], 3)
     q.grid([t[2] * 3, t[1] * 3, t[1] * 3], ax - 1, ay)
-    w = weapon("claws" if wolf else ({"golem": "", "ogre": "club"}[kind] if extra != "sea" else "claws") if who != "siege_brute" or f.get("hit") else "rock", ax + 1, ay + 1, a if not wolf else (-60 if a == 20 else a), f)
+    w = weapon("claws" if wolf else ({"golem": "", "ogre": "club"}[kind] if extra not in ("sea", "skull") else ("claws" if extra == "sea" else "club")) if who != "siege_brute" or f.get("hit") else "rock", ax + 1, ay + 1, a if not wolf else (-60 if a == 20 else a), f)
     if a > 60:
         out.put(w)
         out.put(head)
@@ -780,6 +909,109 @@ def crawler(who, f):
         q.line(x + 5 * k, y + 1, x + 6 * k, y + 3, "V")
         out.put(q)
         return out
+    if kind == "bog":  # a wide wet thing, half toad, half lizard
+        x, y = MID + lean, FOOT - 6 - lift
+        bite = f.get("hit") or f.get("work")
+        for k, lx in enumerate((x - 9, x + 3, x - 5, x + 7)):
+            q = Pen()
+            s_ = legs[k % 2] * (1 if k < 2 else -1)
+            q.grid(["uGG", "gG.", "ggGG"] if k >= 2 else ["ggg", "gg.", "ggg"], lx + s_, FOOT - 2 - up[k % 2])
+            out.put(q)
+        q = Pen()
+        q.line(x - 9, y + 2, x - 15, y + 4 - (1 if lift else 0), "g", 2)
+        q.blob(x - 2, y, 9.5, 5, "gGH")
+        for (dx_, dy_, c) in ((-7, -4, "u"), (-4, -5, "U"), (-1, -5, "u"), (2, -4, "U"), (-5, -1, "u"), (0, 1, "g"), (-8, 1, "u")):
+            q.dot(x + dx_, y + dy_, c), q.dot(x + dx_ + 1, y + dy_, c)
+        out.put(q)
+        q = Pen()
+        q.grid(["..HH.HH.....", ".GHZ#HZ#G...", ".GHHHHHHHG..", "gGHHHHHHHHG.", "g##########g", "gRQQV.VQQRg.", ".gTTTTTTTT..", "..gggggg...."] if bite else ["..HH.HH.....", ".GHZ#HZ#G...", ".GHHHHHHHG..", "gGHHHHHHHHG.", "g##########.", "gTTTTTTTTTg.", ".gTTTTTTTg..", "..gggggg...."], x + 1 + (2 if bite else 0), y - 5 - (1 if f.get("work") else 0))
+        out.put(q)
+        return out
+    if kind == "stag":
+        x, y = MID - 8 + lean, FOOT - 12 - lift
+        bow_ = f.get("hit", 0)
+        for k, lx in enumerate((x + 1, x + 10, x + 3, x + 12)):
+            q = Pen()
+            s_ = legs[k % 2] * (1 if k < 2 else -1)
+            c = "wW" if k >= 2 else "ww"
+            q.grid([c, c, ".w", ".w", ".w", "nn"], lx + s_, FOOT - 5 - up[k % 2])
+            out.put(q)
+        q = Pen()
+        q.grid([".VVVVVVVVVVVV.", "VVVVVVVVVVVVVV", "VVWVVVVVVVVVVV", "WVVVVWVVVVVVVW", "WWVVVVVVVVVVWW", ".wWWWWVVVVWWw."], x, y + 1)
+        q.grid(["VV", "WV"], x - 1, y)
+        q.dot(x + 5, y + 2, "Z"), q.dot(x + 9, y + 4, "Z"), q.dot(x + 7, y + 3, "H")
+        out.put(q)
+        q = Pen()
+        hx, hy = x + 11 + bow_ * 3, y - 6 + bow_ * 5 - (2 if f.get("work") else 0)
+        q.line(x + 12, y + 3, hx + 2, hy + 5, "V", 4)
+        q.grid(["YY....", "VVVV..", "VV#VVV", "WVVVVn", ".WWW.."], hx, hy)
+        out.put(q)
+        q = Pen()
+        g = "Z" if f.get("work") else "Y"
+        for (x0, y0, x1, y1) in ((1, 0, -3, -4), (-3, -4, -3, -9), (-3, -6, -6, -8), (-1, -2, 1, -6), (3, 0, 6, -3), (6, -3, 8, -8), (7, -5, 10, -6), (5, -2, 5, -7)):
+            q.line(hx + x0, hy + y0, hx + x1, hy + y1, g)
+        q.dot(hx - 3, hy - 7, "H"), q.dot(hx + 8, hy - 5, "H")
+        out.put(q)
+        return out
+    if kind == "wyrm":  # bark and thorns, half of it still in the ground
+        x = MID + lean
+        rear = 4 if f.get("arm", 0) > 60 else 0
+        bite = f.get("hit") or f.get("work")
+        q = Pen()  # a loop behind
+        for k in range(15):
+            a = math.pi * k / 14
+            q.blob(x - 13 - math.cos(a) * 6, FOOT - 1 - math.sin(a) * (10 + lift), 3.0, 3.0, "nNM")
+        for k in (3, 6, 9, 12):
+            a = math.pi * k / 14
+            px, py = x - 13 - math.cos(a) * 6, FOOT - 1 - math.sin(a) * (10 + lift)
+            q.line(px, py - 2, px - math.cos(a) * 2, py - 6, "V")
+        out.put(q)
+        q = Pen()  # the neck
+        hx, hy = x + 6 + (5 if bite else 0) - rear, FOOT - 23 - lift - rear * 0.5 + (7 if f.get("hit") else 0)
+        for k in range(22):
+            u = k / 21
+            px = (1 - u) ** 2 * (x + 1) + 2 * u * (1 - u) * (x - 9 - rear) + u * u * (hx - 1)
+            py = (1 - u) ** 2 * (FOOT - 1) + 2 * u * (1 - u) * (FOOT - 14) + u * u * (hy + 4)
+            q.blob(px, py, 4.6 - u * 1.2, 4.6 - u * 1.2, "nNM")
+            if k % 4 == 1:
+                q.line(px - 3, py - 1, px - 7, py - 3, "V")
+            if k % 5 == 3:
+                q.dot(px + 1, py, "H"), q.dot(px + 2, py - 1, "G")
+        out.put(q)
+        q = Pen()
+        q.grid(["V..V........", "NV.NV.......", ".NMNMNN.....", "nNMMMMMNN...", "nNM!ZMMMMMN.", "nNMMMMMMMMMN", ".nNVnVnVnVn.", "..r.........", ".nQRRR......", ".nNMVNVNV...", "..nNNNNN...."] if bite else ["V..V........", "NV.NV.......", ".NMNMNN.....", "nNMMMMMNN...", "nNM!ZMMMMMN.", "nNMMMMMMMMMN", ".nNVnVnVnVn.", ".nNMMMMMMN..", "..nNNNNNn..."], hx - 3, hy - 3)
+        q.dot(hx - 2, hy + 1, "H"), q.dot(hx, hy, "G"), q.dot(hx - 1, hy, "G")
+        out.put(q)
+        q = Pen()  # broken ground at its feet
+        for i in range(13):
+            q.grid([["uU.", "nuU"], [".U.", "nuu"]][i % 2], x - 21 + i * 2.2, FOOT - (i % 3 == 0))
+        out.put(q)
+        return out
+    if kind == "ballista":
+        x, y = MID + (-1 if f.get("hit") else 0), FOOT - 9
+        for (x0, x1) in ((-8, -4), (6, 2)):
+            q = Pen()
+            q.line(x + x0, FOOT + 1, x + x1, y + 1, "N", 2)
+            out.put(q)
+        q = Pen()
+        q.line(x - 9, FOOT - 1, x + 8, FOOT - 1, "n", 2)
+        out.put(q)
+        q = Pen()
+        q.grid(["MMMMMMMMMMMMMMMMMMMM", "NNNNNNNNNNNNNNNNNNNN", "nnnnnnnnnnnnnnnnnnnn"], x - 10, y - 1)
+        q.blob(x - 8, y + 1, 2.4, 2.4, "asS")
+        out.put(q)
+        q = Pen()
+        drawn = not f.get("hit")
+        q.line(x + 7, y - 9, x + 9, y - 1, "M", 2), q.line(x + 9, y, x + 7, y + 8, "N", 2)
+        q.line(x + 7, y - 9, x + (-3 if drawn else 7), y - 1, "V"), q.line(x + (-3 if drawn else 7), y - 1, x + 7, y + 8, "V")
+        out.put(q)
+        if drawn:
+            q = Pen()
+            q.line(x - 4, y - 2, x + 13, y - 2, "W")
+            q.grid(["S.", "SS", "S."], x + 14, y - 3)
+            q.dot(x - 5, y - 3, "R"), q.dot(x - 5, y - 1, "R")
+            out.put(q)
+        return out
     t = {"wolf": "asS", "hound": "NMT", "boar": "nNM", "rat": "wuU"}[kind]
     high = {"wolf": 9, "hound": 9, "boar": 8, "rat": 5}[kind]
     long_ = {"wolf": 13, "hound": 12, "boar": 14, "rat": 11}[kind]
@@ -826,6 +1058,8 @@ def crawler(who, f):
         "boar": ["n.n......", "NNNN.....", "NMMMNNN..", "NMM!MMMMQ", "nNMMMMMMQ", "nNMMVMVM.", ".nnnV.V.."],
         "rat": ["Q.Q.....", "UUUU....", "UU!UUU..", "uUUUUUUQ", ".uuVuu.."],
     }[kind]
+    if who == "grave_hound":
+        head[2] = "NNM*TMMMx"
     q.grid(head, x + long_ - 3 + (2 if bite else 0), y - (4 if kind != "rat" else 2) - (2 if f.get("work") else 0) + (1 if f.get("hit") else 0))
     out.put(q)
     return tint(out, how) if ">" in how else out
@@ -1094,7 +1328,10 @@ def effects():
         # silence chill plague brittle mark weak blind swift ward mending fury undying cover laid
         ["RR.RR", ".RRR.", "..R..", ".RRR.", "RR.RR"], ["..I..", "I.I.I", ".III.", "I.I.I", "..I.."], [".GG..", "GHGG.", "GGHGG", ".GGGH", "..GG."], ["SS.sS", "S.sS.", ".sSSS", "sS.SS", "SS.S."], [".RRR.", "R...R", "R.Z.R", "R...R", ".RRR."],
         ["N....", ".N..S", "..N..", "..N.S", ".N.S."], [".VVV.", "V#D#V", ".VVV.", "D...D"], ["Y.Y..", ".Y.Y.", "..Y.Y", ".Y.Y.", "Y.Y.."], [".ZZZ.", "ZVVVZ", "ZVVVZ", ".ZVZ.", "..Z.."], ["..H..", ".HVH.", "HVVVH", ".HVH.", "..H.."],
-        ["Q...Q", ".QQQ.", ".Q!Q.", ".QQQ.", "Q...Q"], ["*...*", ".*.*.", "..V..", ".*.*.", "*...*"], ["MMMMM", "NNNNN", "MMMMM", "NNNNN", "..N.."], [".sss.", "sSSSs", "sS#Ss", "sSSSs", "sSSSs"]]
+        ["Q...Q", ".QQQ.", ".Q!Q.", ".QQQ.", "Q...Q"], ["*...*", ".*.*.", "..V..", ".*.*.", "*...*"], ["MMMMM", "NNNNN", "MMMMM", "NNNNN", "..N.."], [".sss.", "sSSSs", "sS#Ss", "sSSSs", "sSSSs"],
+        # trail prey ember dull defiant clear runed burden bones rally
+        ["RR...", "RR.R.", "...RR", ".R.RR", "RR..."], ["R...R", "RR.RR", ".RVR.", "RR.RR", "R...R"], ["..Z..", ".ZFZ.", "ZF!FZ", ".ZFZ.", "..Z.."], ["o...o", ".o.o.", "..E..", ".o.o.", "o...o"], ["NBBB.", "NBZBB", "NBBB.", "N....", "N...."],
+        ["..Z..", "..F..", ".WVW.", ".WVW.", ".WVW."], ["*.*.*", ".***.", "**V**", ".***.", "*.*.*"], [".RR.R", "RRRR.", "RRR.V", ".R.VV", "....V"], ["VV.VV", ".VVV.", "..V..", ".VVV.", "VV.VV"], ["Z....", "ZZZ..", "ZYYZZ", "ZZZ..", "Z...."]]
     sheet = np.concatenate([outlined_small(small(r, 9)) for r in signs], 1)
     Image.fromarray(sheet, "RGBA").save(OUT / "states.png")
 

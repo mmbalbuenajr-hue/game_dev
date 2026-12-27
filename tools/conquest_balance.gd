@@ -1,7 +1,7 @@
 extends SceneTree
 ## Weighs Crown & Conquest (docs/conquest.md). Thousands of fights between armies put together by chance:
 ##   godot --headless --path . --script res://tools/conquest_balance.gd -- [fights] [tune] [short] [numbers]
-## `tune` moves each figurine toward the middle of its rarity (tools/conquest_tuning.json; then run the data builder with `-- force`).
+## `tune` moves each figurine toward the middle of its rarity (never a whole rarity: look at `_rarities` for that) (tools/conquest_tuning.json; then run the data builder with `-- force`).
 ## `numbers` writes everything about every figurine, people and class to tools/conquest_report.md. Without either: the kinds of army against
 ## each other, one rarity against another, skill against skill, and the questions of who should beat whom (`_questions`).
 
@@ -25,6 +25,10 @@ func _initialize() -> void:
 	for a in ConquestBook.units():
 		for b in ConquestBook.units():
 			ConquestLore.together(a, b) # (looked up from many threads later)
+	if "rarities" in args:
+		_rarities()
+		quit()
+		return
 	_singles(fights, "tune" in args, "numbers" in args)
 	if not "tune" in args and not "numbers" in args:
 		if not "short" in args:
@@ -102,7 +106,7 @@ func _singles(n: int, tune: bool, report: bool) -> void:
 		if tune:
 			for x: Array in row:
 				var trust := clampf(x[2] / 250.0, 0.15, 1.0)
-				tuned[String(x[1])] = snappedf(clampf(float(tuned.get(String(x[1]), 1.0)) * (1.0 + (mean * 0.5 + 0.25 - float(x[0])) * 0.9 * trust), 0.55, 1.8), 0.001)
+				tuned[String(x[1])] = snappedf(clampf(float(tuned.get(String(x[1]), 1.0)) * (1.0 + (mean - float(x[0])) * 0.9 * trust), 0.55, 1.8), 0.001)
 	print("bonuses: ", ", ".join(ConquestBook.synergies().map(func(s: FigurineSynergy) -> String:
 		var parts := []
 		for k in s.steps:
@@ -207,6 +211,13 @@ func _questions() -> void:
 	_helps("those who hit many against summoners", [&"axeman", &"longswordsman", &"longbowman", &"thunder_shaman"], KINDS["summoners"])
 	_helps("poison and sickness against healers", [&"goblin_archer", &"plague_rat", &"venom_witch"], KINDS["healing"])
 	_helps("grave diggers and holy light against the undead", [&"grave_digger", &"witch_hunter", &"battle_cleric"], {"undead": 30.0})
+	_helps("grave hounds and grave diggers against the undead", [&"grave_digger", &"grave_hound"], {"undead": 30.0})
+	_helps("nets and pikes against riders and beasts", [&"goblin_netter", &"skeletal_pikeman"], {"cavalry": 10.0, "monster": 8.0})
+	_helps("those who break summons against summoners", [&"candle_keeper", &"ancient_sentinel"], KINDS["summoners"])
+	_helps("old stones against magic", [&"stone_scribe", &"relic_guardian", &"ancient_sentinel"], {"controller": 10.0, "elemental": 12.0})
+	_helps("town sentry and shieldmaiden against assassins", [&"town_sentry", &"shieldmaiden"], KINDS["assassins"])
+	_helps("axes, acid and traps against a wall of shields", [&"woodcutter", &"goblin_alchemist", &"goblin_sapper"], {"guardian": 14.0, "spearman": 6.0})
+	_helps("the king's banner against controllers", [&"royal_standard_bearer", &"candle_keeper"], KINDS["control"])
 	_helps("witch hunters against guardians and banners", [&"witch_hunter", &"oathbreaker"], {"guardian": 12.0, "support": 10.0, "commander": 6.0})
 
 

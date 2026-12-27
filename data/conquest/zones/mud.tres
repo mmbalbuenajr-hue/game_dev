@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_f2yp0"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_2qdiw"]
+
+[sub_resource type="Resource" id="Resource_jhpgh"]
+script = ExtResource("1_f2yp0")
+kind = 3
+power = 0.4
+status = &"lame"
+seconds = 0.8
+
+[resource]
+script = ExtResource("2_2qdiw")
+id = &"mud"
+display_name = "Mud"
+words = "Enemies who follow it get stuck."
+foes = Array[ExtResource("1_f2yp0")]([SubResource("Resource_jhpgh")])

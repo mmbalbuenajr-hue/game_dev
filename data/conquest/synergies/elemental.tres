@@ -14,8 +14,8 @@ powers = Array[Dictionary]([{
 }, {
 "react": 110
 }, {
-"react": 130,
-"surge": 9.0
+"react": 115,
+"surge": 11.0
 }])
 step_words = Array[String](["Their hits burn or chill. Fire on a cold enemy makes hot steam. Lightning on a cold enemy jumps on. Steel on a cold enemy breaks it.", "All of that is much stronger.", "Ice and fire fall by turns where most enemies stand."])
 plan = "Mix fire and ice. Stand far apart against them."

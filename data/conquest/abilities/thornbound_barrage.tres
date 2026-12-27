@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ongqm"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_yrbik"]
+
+[sub_resource type="Resource" id="Resource_qy5qa"]
+script = ExtResource("1_ongqm")
+power = 1.5
+
+[sub_resource type="Resource" id="Resource_fd7wi"]
+script = ExtResource("1_ongqm")
+kind = 12
+status = &"briar"
+seconds = 4.0
+
+[resource]
+script = ExtResource("2_yrbik")
+id = &"thornbound_barrage"
+display_name = "Thornbound Barrage"
+words = "Three arrows on three places. Thorns grow where they land."
+aim = 1
+effects = Array[ExtResource("1_ongqm")]([SubResource("Resource_qy5qa"), SubResource("Resource_fd7wi")])
+radius = 0
+reach = 6
+count = 3
+look = &"briar"
+tags = Array[StringName]([&"shots", &"hold", &"ground"])

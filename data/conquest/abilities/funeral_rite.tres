@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_xq7pe"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_7b65l"]
+
+[resource]
+script = ExtResource("2_7b65l")
+id = &"funeral_rite"
+display_name = "Funeral Rite"
+words = "He makes guards out of the fallen near him, his own and theirs. They stay for a while."
+aim = 35
+reach = 4
+cooldown = 6.0
+summons = &"called_guard"
+calls = 3
+count = 2
+lasts = 12.0
+look = &"soul"
+tags = Array[StringName]([&"call", &"bones"])

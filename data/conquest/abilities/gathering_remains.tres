@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_drupj"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_t0au0"]
+
+[sub_resource type="Resource" id="Resource_jm8rx"]
+script = ExtResource("1_drupj")
+kind = 3
+power = 0.12
+status = &"bones"
+seconds = 10.0
+
+[sub_resource type="Resource" id="Resource_r2la0"]
+script = ExtResource("1_drupj")
+kind = 1
+power = 3.0
+
+[sub_resource type="Resource" id="Resource_ndq8c"]
+script = ExtResource("1_drupj")
+kind = 2
+power = 0.14
+
+[resource]
+script = ExtResource("2_t0au0")
+id = &"gathering_remains"
+display_name = "Gathering Remains"
+words = "He puts the bones of the fallen on himself. Each time his armor gets thicker, four times at most."
+aim = 35
+effects = Array[ExtResource("1_drupj")]([SubResource("Resource_jm8rx"), SubResource("Resource_r2la0"), SubResource("Resource_ndq8c")])
+reach = 3
+most_uses = 4
+count = 2
+look = &"gather"
+tags = Array[StringName]([&"bones", &"guard", &"duel"])

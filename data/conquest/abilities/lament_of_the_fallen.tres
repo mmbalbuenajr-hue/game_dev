@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_rok74"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_s08ei"]
+
+[sub_resource type="Resource" id="Resource_8mxwt"]
+script = ExtResource("1_rok74")
+power = 1.6
+
+[sub_resource type="Resource" id="Resource_jtnos"]
+script = ExtResource("1_rok74")
+kind = 3
+power = 0.35
+status = &"weak"
+seconds = 4.5
+
+[sub_resource type="Resource" id="Resource_yxn0d"]
+script = ExtResource("1_rok74")
+kind = 3
+power = 0.3
+status = &"slow"
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_xbynk"]
+script = ExtResource("1_rok74")
+kind = 1
+power = 1.2
+
+[resource]
+script = ExtResource("2_s08ei")
+id = &"lament_of_the_fallen"
+display_name = "Lament of the Fallen"
+words = "After every second friend who falls, she cries for them. Enemies near lose their strength."
+aim = 32
+effects = Array[ExtResource("1_rok74")]([SubResource("Resource_8mxwt"), SubResource("Resource_jtnos"), SubResource("Resource_yxn0d")])
+friend_effects = Array[ExtResource("1_rok74")]([SubResource("Resource_xbynk")])
+friend_radius = 3
+radius = 9
+cooldown = 2.0
+most_uses = 4
+count = 2
+look = &"wail"
+tags = Array[StringName]([&"weaken", &"crowd", &"last"])

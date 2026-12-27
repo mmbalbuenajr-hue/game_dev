@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/guiding_flame.tres" id="1_oujqv"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_ahxgu"]
+
+[resource]
+script = ExtResource("2_ahxgu")
+id = &"candle_keeper"
+display_name = "Candle Keeper"
+words = "As long as it burns, nobody is lost."
+role = 6
+faction = &"elemental"
+lore = "The candle was lit by his grandfather. It has never gone out, not even in the bath."
+damage = 7.0
+damage_kind = &"fire"
+attack_speed = 0.8
+attack_range = 3
+health = 82.0
+armor = 1.0
+magic_resist = 1.0
+weak_to = Array[StringName]([&"frost"])
+move_speed = 1.5
+ability = ExtResource("1_oujqv")
+energy_max = 45.0
+energy_start = 30.0

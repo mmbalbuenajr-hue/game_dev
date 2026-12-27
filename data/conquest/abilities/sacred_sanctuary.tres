@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_e1th1"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_w3ujo"]
+
+[sub_resource type="Resource" id="Resource_pe45k"]
+script = ExtResource("1_e1th1")
+kind = 12
+status = &"sanctuary"
+seconds = 7.0
+
+[resource]
+script = ExtResource("2_w3ujo")
+id = &"sacred_sanctuary"
+display_name = "Sacred Sanctuary"
+words = "A piece of holy ground. It walks slowly to friends who are hurt, and heals them."
+aim = 19
+effects = Array[ExtResource("1_e1th1")]([SubResource("Resource_pe45k")])
+reach = 5
+cooldown = 5.0
+where = &"hurt"
+look = &"holy"
+tags = Array[StringName]([&"heal", &"ground"])

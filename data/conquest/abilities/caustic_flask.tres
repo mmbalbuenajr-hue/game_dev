@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_sey61"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_rfso5"]
+
+[sub_resource type="Resource" id="Resource_hbxsw"]
+script = ExtResource("1_sey61")
+power = 0.6
+
+[sub_resource type="Resource" id="Resource_b3a5r"]
+script = ExtResource("1_sey61")
+kind = 12
+status = &"acid"
+seconds = 4.5
+
+[resource]
+script = ExtResource("2_rfso5")
+id = &"caustic_flask"
+display_name = "Caustic Flask"
+words = "Acid on the ground. It eats armor. Careful with fire!"
+aim = 1
+effects = Array[ExtResource("1_sey61")]([SubResource("Resource_hbxsw"), SubResource("Resource_b3a5r")])
+reach = 4
+look = &"acid"
+tags = Array[StringName]([&"armor", &"ground", &"venom"])

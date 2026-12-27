@@ -12,3 +12,10 @@ extends Resource
 @export var once: bool = false ## each enemy gets it only once
 @export var ends_when_used: bool = false ## a trap: gone when somebody has stepped into it
 @export var grows: bool = false ## one tile wider after half its time
+@export var blocks: bool = false ## no enemy can walk there (one tile only; ConquestNav)
+@export var wide: int = 0 ## its effects reach so many tiles further than it lies
+@export var at_end: Array[FigurineEffect] = [] ## what enemies beside it get when it falls down
+@export var bursts: int = 0 ## a trap: everybody so near gets it, not only who stepped on it
+@export var follows: bool = false ## it moves slowly toward the friend who needs it most
+@export var burns: bool = false ## poison in the air: fire makes a hot cloud of it
+@export var lights: bool = false ## it sets fire to what burns

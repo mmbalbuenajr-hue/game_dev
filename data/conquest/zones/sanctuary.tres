@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_hamhf"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_oqxnj"]
+
+[sub_resource type="Resource" id="Resource_8k6xh"]
+script = ExtResource("1_hamhf")
+kind = 1
+power = 0.5
+
+[resource]
+script = ExtResource("2_oqxnj")
+id = &"sanctuary"
+display_name = "Sanctuary"
+words = "It follows friends who are hurt, and heals them."
+friends = Array[ExtResource("1_hamhf")]([SubResource("Resource_8k6xh")])
+follows = true

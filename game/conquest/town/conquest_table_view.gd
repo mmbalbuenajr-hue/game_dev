@@ -22,9 +22,12 @@ var _sound_left: float = 0.0
 
 
 const GROUND := {"web": Color("d8d4ca"), "roots": Color("845c3a"), "thorns": Color("845c3a"), "trap": Color("a8b4c0"), "fire": Color("f08838"), "frost": Color("a8dcf0"), "winter": Color("d0f0fc"), "mire": Color("54402e"), "hush": Color("8c8480"), "stones": Color("7ed4b0"), "shelter": Color("80a646"), "wall": Color("b8c8d4"),
-	"fortress": Color("f8ce68"), "grove": Color("5c9040"), "flag": Color("d04438"), "banner": Color("d04438"), "ash": Color("3a3440")}
+	"fortress": Color("f8ce68"), "grove": Color("5c9040"), "flag": Color("d04438"), "banner": Color("d04438"), "ash": Color("3a3440"),
+	"mud": Color("644a30"), "bones": Color("e8e2d2"), "pikes": Color("b8c8d4"), "hedge": Color("3c6a34"), "pillar": Color("a09a90"), "acid": Color("86a030"), "cloud": Color("e0a840"), "spores": Color("c04838"), "rune": Color("7ed4b0"), "seal": Color("7ed4b0"),
+	"sanctuary": Color("f0e0a0"), "defiance": Color("5080c0"), "charge": Color("54402e"), "briar": Color("5c7a34"), "formation": Color("f8ce68"), "tremor": Color("4a3020"), "wyrmroots": Color("845c3a")}
 const LOOKS := {&"fire": Color("f89834"), &"frost": Color("c8ecf8"), &"bolt": Color("fff4a0"), &"roots": Color("9a6c42"), &"soul": Color("8ce0b8"), &"night": Color("7a4a96"), &"ash": Color("9a948e"), &"venom": Color("96b636"), &"holy": Color("fff0b0"), &"heal": Color("9be07a"), &"blood": Color("d04438"), &"crack": Color("bea078"),
-	&"dragon": Color("8ce0b8"), &"rupture": Color("6a3f82")}
+	&"dragon": Color("8ce0b8"), &"rupture": Color("6a3f82"), &"spores": Color("c0dc70"), &"acid": Color("96b636"), &"palm": Color("f89834"), &"rune": Color("7ed4b0"), &"relic": Color("7ed4b0"), &"seal": Color("7ed4b0"), &"hedge": Color("5c9040"), &"mirror": Color("b0e0f4"),
+	&"wail": Color("b0a0d8"), &"briar": Color("80a646"), &"stones": Color("a8a298"), &"wyrm": Color("8a5a36"), &"gather": Color("f0ead8"), &"burden": Color("d04438"), &"standard": Color("5080c0")}
 
 
 func _ready() -> void:

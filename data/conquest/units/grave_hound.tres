@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/scent_of_death.tres" id="1_ttvsx"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_bgmn6"]
+
+[resource]
+script = ExtResource("2_bgmn6")
+id = &"grave_hound"
+display_name = "Grave Hound"
+words = "He was a good dog. He still is, in a way."
+role = 11
+faction = &"undead"
+rarity = 2
+lore = "He waited on his master's grave until he died of it. Then he went on waiting. Now he brings him things."
+damage = 16.400000000000002
+attack_speed = 1.0
+crit_chance = 0.08
+health = 165.0
+armor = 1.1
+magic_resist = 0.8
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.05
+move_speed = 2.4
+targeting = 2
+ability = ExtResource("1_ttvsx")

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/gathering_remains.tres" id="1_rdqw4"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_uyx1g"]
+
+[resource]
+script = ExtResource("2_uyx1g")
+id = &"the_bone_colossus"
+display_name = "The Bone Colossus"
+words = "It was an army. Now it is one."
+role = 11
+faction = &"undead"
+rarity = 4
+most_in_army = 1
+lore = "A whole army fell on that hill, friend and enemy. In the morning they stood up together, as one."
+damage = 23.6
+damage_kind = &"blunt"
+attack_speed = 0.75
+crit_chance = 0.08
+health = 276.0
+armor = 1.7
+magic_resist = 1.6
+weak_to = Array[StringName]([&"holy"])
+status_resist = 0.2
+move_speed = 1.5
+ability = ExtResource("1_rdqw4")
+energy_max = 50.0
+energy_start = 25.0

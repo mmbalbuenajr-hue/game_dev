@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/trail_of_blood.tres" id="1_dt6nh"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_7lsj1"]
+
+[resource]
+script = ExtResource("2_7lsj1")
+id = &"wilderness_tracker"
+display_name = "Wilderness Tracker"
+words = "You can run. He likes to walk."
+role = 2
+faction = &"wildfolk"
+rarity = 1
+lore = "He once followed a deer for nine days. When he found it, they were both too tired, so they just sat there."
+damage = 8.5
+damage_kind = &"pierce"
+attack_speed = 0.8
+attack_range = 4
+crit_chance = 0.08
+health = 53.0
+armor = 0.3
+magic_resist = 0.4
+move_speed = 1.4
+ability = ExtResource("1_dt6nh")
+energy_max = 45.0
+energy_start = 20.0
+energy_per_attack = 12.0

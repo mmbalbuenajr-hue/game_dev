@@ -81,6 +81,11 @@ static func _score(f: ConquestFight, u: ConquestUnit, e: ConquestUnit, rule: int
 	if e.has(&"mark"):
 		score -= 170 # everybody sees the mark
 	score -= f.powers.wish(u, e)
+	if e.data.move_speed <= 0.0:
+		score += 90 # (a machine runs away from nobody)
+	for hunt: StringName in [&"trail", &"prey"]: # he does not let go of it
+		if e.has(hunt) and int(e.states[hunt][2]) == u.id:
+			score -= 260
 	if u.data.role == R.GUARDIAN and e.target >= 0 and e.target != u.id and f.units[e.target].side == u.side and f.units[e.target].behind:
 		score -= 130 # after those who go for the weak ones behind him
 	if far <= 1 and e.target == u.id and u.data.role != R.ASSASSIN:
@@ -109,7 +114,7 @@ static func _step_back(f: ConquestFight, u: ConquestUnit) -> Vector2i:
 		return u.cell
 	if not f.zones.list.is_empty() and f.zones.harms(f, u.side, u.cell): # off the bad ground
 		for c in f.nav.ways(u.cell, f.units[u.target].cell if u.target >= 0 else u.cell, u.side):
-			if f.nav.is_free(c) and not f.zones.harms(f, u.side, c):
+			if f.nav.is_free(c, u.side) and not f.zones.harms(f, u.side, c):
 				return c
 	var close := false
 	for id in f.nav.beside(u.cell):
@@ -125,7 +130,7 @@ static func _step_back(f: ConquestFight, u: ConquestUnit) -> Vector2i:
 	var best := u.cell
 	var most := _danger(u.cell, near)
 	for c in f.nav.ways(u.cell, near[0].cell, u.side):
-		if f.nav.is_free(c) and _danger(c, near) > most:
+		if f.nav.is_free(c, u.side) and _danger(c, near) > most:
 			most = _danger(c, near)
 			best = c
 	return best

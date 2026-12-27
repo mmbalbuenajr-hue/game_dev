@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/seal_of_the_forgotten.tres" id="1_byrmx"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_xiwaq"]
+
+[resource]
+script = ExtResource("2_xiwaq")
+id = &"ancient_sentinel"
+display_name = "Ancient Sentinel"
+words = "It guards something. It has forgotten what."
+role = 0
+faction = &"ancient"
+rarity = 3
+lore = "There was a door behind it once, and a house behind the door. It still will not let anybody in."
+damage = 11.700000000000001
+damage_kind = &"blunt"
+attack_speed = 0.7
+crit_chance = 0.03
+strong_against = Array[int]([9])
+health = 230.0
+armor = 4.9
+magic_resist = 5.2
+status_resist = 0.2
+move_speed = 1.1
+ability = ExtResource("1_byrmx")
+energy_max = 55.0
+energy_start = 35.0

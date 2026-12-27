@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FigurineAbility" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_b30ty"]
+[ext_resource type="Script" path="res://game/conquest/figurine_ability.gd" id="2_q5gre"]
+
+[resource]
+script = ExtResource("2_q5gre")
+id = &"distorted_reflection"
+display_name = "Distorted Reflection"
+words = "A friend is in danger. Suddenly there are two of him, and the enemies hit the wrong one."
+aim = 37
+reach = 5
+power = 0.4
+cooldown = 5.0
+calls = 2
+lasts = 4.0
+look = &"mirror"
+tags = Array[StringName]([&"decoy", &"guard"])

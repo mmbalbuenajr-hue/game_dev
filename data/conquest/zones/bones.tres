@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_ibq2t"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_qoplm"]
+
+[resource]
+script = ExtResource("2_qoplm")
+id = &"bones"
+display_name = "Bone Heap"
+words = "No enemy can walk over it."
+blocks = true

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FigurineData" format=3]
+
+[ext_resource type="Resource" path="res://data/conquest/abilities/burden_of_pain.tres" id="1_dqy2u"]
+[ext_resource type="Script" path="res://game/conquest/figurine_data.gd" id="2_2up2d"]
+
+[resource]
+script = ExtResource("2_2up2d")
+id = &"cursed_pilgrim"
+display_name = "Cursed Pilgrim"
+words = "Give it to me. I am used to it."
+role = 7
+faction = &"forsaken"
+rarity = 1
+lore = "He walks from church to church and carries what other people can not carry. His bag gets no lighter."
+damage = 5.2
+damage_kind = &"dark"
+attack_speed = 0.7
+attack_range = 2
+crit_chance = 0.03
+health = 75.0
+armor = 0.3
+magic_resist = 2.4
+move_speed = 1.5
+ability = ExtResource("1_dqy2u")
+energy_max = 40.0
+energy_start = 25.0

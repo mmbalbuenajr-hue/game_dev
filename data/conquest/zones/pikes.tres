@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FigurineZone" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_effect.gd" id="1_2o7an"]
+[ext_resource type="Script" path="res://game/conquest/figurine_zone.gd" id="2_sp11n"]
+
+[sub_resource type="Resource" id="Resource_87svj"]
+script = ExtResource("1_2o7an")
+power = 0.16
+
+[sub_resource type="Resource" id="Resource_p7nsk"]
+script = ExtResource("1_2o7an")
+kind = 3
+power = 0.25
+status = &"lame"
+seconds = 0.7
+
+[resource]
+script = ExtResource("2_sp11n")
+id = &"pikes"
+display_name = "Grave Pikes"
+words = "No enemy can walk through them. Who stands beside them gets hurt."
+foes = Array[ExtResource("1_2o7an")]([SubResource("Resource_87svj"), SubResource("Resource_p7nsk")])
+blocks = true
+wide = 1
