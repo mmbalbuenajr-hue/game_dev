@@ -26,6 +26,8 @@ var awake: float = 0.0 ## 0 carved wood .. 1 alive
 var over: Vector2i = Vector2i(-1, -1) ## the tile under the mouse
 var pointed: int = -1 ## the figurine there in the fight
 var hint_cells: Array[Vector2i] = [] ## tiles to light up (a formation, a ring of reach)
+var tags: Array = [] ## coats of arms over figurines that belong with the one he looks at: [tile, [FigurineSynergy, ...]]
+var gold: Array[Vector2i] = [] ## of `fits`: where standing there gives a bonus
 var actors: Dictionary = {} # id -> Actor
 
 var fits: Array[Vector2i] = [] ## tiles where what he has in his hand may stand
@@ -145,6 +147,8 @@ func clear() -> void:
 	awake = 0.0
 	cover = 1.0
 	hint_cells = []
+	tags = []
+	gold = []
 
 
 ## An army as it is set up; ids count from `first`.
@@ -452,6 +456,7 @@ func _draw() -> void:
 	for a: Actor in order:
 		if awake >= 1.0 and a.fallen < 0.0:
 			_draw_bar(a)
+	_draw_tags()
 	for s in _shots:
 		if float(s["t"]) >= 0.0:
 			_draw_shot(s)
@@ -467,6 +472,34 @@ func _draw() -> void:
 		for o: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 			draw_string(FONT, at + o, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.05, 0.03, 0.03, c.a * 0.9))
 		draw_string(FONT, at, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, c)
+
+
+func _draw_tags() -> void:
+	for t: Array in tags:
+		var at := foot(t[0])
+		for a: Actor in actors.values():
+			if a.side == mine and a.at.distance_to(at) < 2.0:
+				var n := (t[1] as Array).size()
+				var y := maxf(at.y - _tall(a) - 14.0, 1.0) + roundf(sin(_t * 4.0) * 1.0)
+				for i in n:
+					FigurineArt.emblem(self, t[1][i], Vector2(roundf(at.x - n * 6.5 + i * 13.0), y))
+
+
+## A bonus has come together: rings under those who make it up, and its name.
+func cheer(cells: Array[Vector2i], words: String, c: Color) -> void:
+	for cell in cells:
+		_marks.append({"kind": "ring", "at": foot(cell), "t": 0.0, "for": 0.7, "size": 20.0, "color": c})
+		_marks.append({"kind": "burst", "at": foot(cell) + Vector2(0, -8), "t": 0.0, "for": 0.6, "size": 13.0, "color": c.lightened(0.3)})
+	var half := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x / 2.0 + 14.0
+	var mid := Vector2.ZERO
+	for cell in cells:
+		mid += foot(cell) / cells.size()
+	var at := (mid + Vector2(0, -34)).clamp(Vector2(half, 28), Vector2(size.x - half, size.y))
+	for i in 6: # (several at once: one over the other)
+		if _words.any(func(w: Dictionary) -> bool: return absf((w["at"] as Vector2).y - at.y) < 10.0):
+			at.y -= 11.0
+	_words.append({"text": words, "at": at, "t": 0.0, "color": c.lightened(0.2), "for": 1.6})
+	_sound(&"shield_ready", -10.0)
 
 
 func _draw_board() -> void:
@@ -485,6 +518,9 @@ func _draw_board() -> void:
 					_tint(at, Color(0, 0, 0, 0.25), 1)
 			if c in fits:
 				_tint(at, Color(0.75, 0.9, 0.55, 0.45), 0)
+			if c in gold:
+				_tint(at, Color(1.0, 0.82, 0.3, 0.34 + 0.12 * sin(_t * 5.0)), 1)
+				_tint(at, Color(1.0, 0.86, 0.4, 0.9), 0)
 			if c in hint_cells:
 				_tint(at, Color(0.95, 0.8, 0.4, 0.30 + 0.08 * sin(_t * 4.0)), 1)
 			if c == over:

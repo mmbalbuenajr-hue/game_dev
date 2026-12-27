@@ -25,6 +25,7 @@ func _initialize() -> void:
 	_ends()
 	_match()
 	_special()
+	_pairs()
 	_box()
 	_records()
 	_skills()
@@ -546,3 +547,23 @@ func _skills() -> void:
 				kings[d.id] = 1
 		good += 1 if ConquestMatch.between_two(ConquestRecruiter.army(i, r, {}, commons, 4), ConquestRecruiter.army(i, r, {}, kings, 0), i).winner == 0 else 0
 	_check(good >= 14, "a good common army beats many a badly made legendary one (%d of 40)" % good)
+
+
+func _pairs() -> void:
+	print("who goes with whom")
+	var p := ConquestPairs.new(_army([["militia", 2, 0], ["shield_bearer", 3, 0], ["goblin_grunt", 5, 0], ["dire_wolf", 6, 1]]))
+	var by := {}
+	for s in ConquestBook.synergies():
+		by[s.id] = s
+	var axeman := ConquestBook.unit(&"axeman")
+	_check(ConquestPairs.of_unit(axeman).map(func(s: FigurineSynergy) -> StringName: return s.id) == [&"wildfolk", &"warrior"], "his people, then his class")
+	_check(p.gain(axeman, by[&"wildfolk"]) == ConquestPairs.Gain.COMPLETES and p.gain(axeman, by[&"warrior"]) == ConquestPairs.Gain.ADDS, "one fills a step, the other counts on")
+	_check(p.gain(ConquestBook.unit(&"militia"), by[&"kingdom"]) == ConquestPairs.Gain.NONE, "a second of the same brings nothing")
+	_check(p.gain(ConquestBook.unit(&"bone_archer"), by[&"undead"]) == ConquestPairs.Gain.STARTS, "the first of a people")
+	_check(p.good_spots(&"axeman", [Vector2i(4, 0), Vector2i(1, 0), Vector2i(0, 2)] as Array[Vector2i]) == [Vector2i(4, 0), Vector2i(1, 0)], "beside the others he makes a shield wall")
+	var then := p.with(&"axeman", Vector2i(4, 0))
+	_check(then.step_of(&"wildfolk") == 0 and then.step_of(&"shield_wall") == 0 and p.step_of(&"shield_wall") == -1 and p.army.units.size() == 4, "looking ahead changes nothing")
+	_check(p.found.all(func(f: Dictionary) -> bool: return p.found.find(f) == 0 or int(p.found[p.found.find(f) - 1]["step"]) >= int(f["step"])), "those he has stand first")
+	var units := ConquestBook.units()
+	_check(units.all(func(d: FigurineData) -> bool: return ConquestPairs.of_unit(d).size() == d.factions().size() + 1) and ConquestBook.synergies().all(func(s: FigurineSynergy) -> bool: return s.id in FigurineArt.EMBLEMS), "every figurine and every bonus has its coats of arms")
+	_check(units.all(func(d: FigurineData) -> bool: return ConquestSynergies.of(p.with(d.id).army).all(func(f: Dictionary) -> bool: return p.with(d.id).n_of((f["synergy"] as FigurineSynergy).id) == int(f["n"]))), "and it counts as the fight does")

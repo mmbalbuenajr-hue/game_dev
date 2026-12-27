@@ -5496,6 +5496,32 @@ func _conquest_checks() -> void:
 	s.close()
 	await _frames(2)
 	_check(not s.visible and not p.talking and s.step == ConquestScreen.Step.OFF, "and he is back in the world")
+	# the coats of arms: who belongs together
+	s.open_test()
+	s.press("clear")
+	for row: Array in [["militia", 2], ["shield_bearer", 3], ["dire_wolf", 6]]:
+		s.place(StringName(row[0]), Vector2i(row[1], 0))
+	var look := func(at: Vector2) -> void:
+		var m := InputEventMouseMotion.new()
+		m.position = at
+		s._gui_input(m)
+		s._process(0.016)
+	look.call(in_box.call(&"axeman"))
+	_check(s._then != null and s._then.step_of(&"wildfolk") == 0 and s._board.tags.size() == 2, "pointing at one shows with whom he would make a bonus (%d)" % s._board.tags.size())
+	s._hand = &"axeman"
+	s._process(0.016)
+	_check(s._board.gold.size() == 2, "and where standing would bring one (%d)" % s._board.gold.size())
+	s._hand = &""
+	s.place(&"axeman", Vector2i(4, 0))
+	_check(s._lit.has(&"wildfolk") and s._lit.has(&"shield_wall"), "a bonus that comes together shines")
+	look.call(s._off() + s._bonus_rect(0).get_center())
+	_check(s._over_bonus != null and s._board.tags.size() >= 2, "pointing at a bonus shows who makes it up")
+	s._down()
+	_check(s._only == s._over_bonus and s._in_box().size() > 0 and s._in_box().all(func(d: FigurineData) -> bool: return s._belongs(d, s._only)), "a click: only those in the box (%d)" % s._in_box().size())
+	s._down()
+	_check(s._only == null, "once more: all")
+	s.close()
+	await _frames(2)
 
 
 ## Crown & Conquest in the town: everybody's box, the carver, trading, a match in a talk, matches at the tables, the book.

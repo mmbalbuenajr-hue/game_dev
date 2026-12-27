@@ -356,6 +356,9 @@ func _draw_card(r: Rect2, d: FigurineData) -> void:
 	text("%s, %s" % [FigurineData.RARITY_NAMES[d.rarity].to_upper(), d.role_name().to_upper()], Vector2(x + 12, y + 27), CREAM)
 	text(" + ".join(d.factions().map(func(f: StringName) -> String: return FigurineData.FACTIONS[f])).to_upper(), Vector2(x, y + 38), DIM)
 	text_right("%d POINT%s" % [d.cost, "S" if d.cost != 1 else ""], Vector2(r.end.x - 7, y + 38), GOLD)
+	var arms := ConquestPairs.of_unit(d)
+	for i in arms.size():
+		FigurineArt.emblem(self, arms[i], Vector2(r.end.x - 7 - (arms.size() - i) * 15, y + 15))
 	var facts := FigurineArt.facts(d)
 	for i in facts.size():
 		var at := Vector2(x + (i % 2) * 98, y + 51 + (i / 2) * 10)

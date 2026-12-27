@@ -25,6 +25,7 @@ less than 5% apart is a draw (`time_up` DRAW: always a draw).
 | Whom he goes for, where he walks | `ConquestBrain` |
 | Abilities, states, bonuses | `ConquestAbilities`, `ConquestStatus`, `ConquestSynergies` |
 | Phases, result | `ConquestMatch`, `ConquestResult` |
+| What goes with what, for the screens | `ConquestPairs` |
 | An army by the computer | `ConquestRecruiter` |
 | Somebody's figurines and armies | `FigurineBox` (`Player.figurines`, one per townsman) |
 | Won, lost, against whom | `ConquestRecords` |
@@ -52,6 +53,14 @@ legendary 5 (gold), mythic 7 (relic); legendary and mythic once in an army. Eigh
 Bonuses at 2 / 4 / 6 different ones (`FigurineSynergy`), two of the same count once (`duplicates_count`), and four for how they stand.
 **Balance:** `tools/conquest_balance.gd -- [fights] [tune] [short]` lets thousands of armies fight and prints the share of wins by figurine, rarity,
 kind of army and skill; `tune` writes `tools/conquest_tuning.json`, then run the builder with `-- force`. Bows are still the strongest kind (0.71), monsters the weakest (0.40).
+
+## Seeing what belongs together
+As in TFT, in our own look: every people, class and way to stand has a coat of arms (`emblems.png`, `ARMS` in the art tool, same order as `FigurineArt.EMBLEMS`; a new bonus needs one).
+- **In the box** each figurine shows his: beating gold = with him a step is full now, bright = he adds to one begun, dark = nothing yet, or his like stands there already (`ConquestPairs.gain`).
+- **The list on the right:** rim of iron, bronze, silver, gold by step, and a mark for each figurine it takes, with gaps at the steps. Those reached first, then the nearly full.
+- **Pointing at a figurine** (or holding him) lights up everybody who shares something with him, their coats of arms over their heads, and the marks he would add beat in the list. Holding him, tiles where standing would give a bonus are gold.
+- **Pointing at a bonus** lights up who makes it up; a click shows only those in the box. A bonus that comes together rings and shines (`ConquestBoardView.cheer`).
+- In the fight both armies' bonuses stand in a row as coats of arms. The book and the carver's shop show them too.
 
 ## The hunter's collection
 `Player.figurines`. Everybody begins with the same twelve, once (`give_starter`; a hunter from an older save gets them on loading). They are no

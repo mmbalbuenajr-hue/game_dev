@@ -13,6 +13,13 @@ const INK_GREEN := Color("41602c")
 const STAT_WORDS := {&"magic": "magic armor", &"speed": "hit speed", &"move": "walking speed", &"crit": "lucky hits", &"steady": "less stun and poison", &"regen": "health a second", &"craft": "stronger poison, roots and ice",
 	&"focus": "damage together with a friend", &"surround": "damage for each friend beside the enemy", &"leech": "of the damage comes back as health", &"rise": "health when two of them get up again", &"energy": "energy at the start"}
 
+## The columns of emblems.png (tools/make_conquest_art.py ARMS).
+const EMBLEMS: Array[StringName] = [&"kingdom", &"wildfolk", &"goblinkin", &"undead", &"woodland", &"forsaken", &"elemental", &"ancient", &"guardian", &"warrior", &"archer", &"assassin", &"cavalry", &"spearman", &"support", &"healer",
+	&"controller", &"summoner", &"commander", &"monster", &"shield_wall", &"bow_line", &"bodyguard", &"wedge"]
+const EMBLEM := Vector2(13, 14)
+const METAL: Array[Color] = [Color("8d8478"), Color("8d8478"), Color("d08a50"), Color("d4e0ee"), Color("fbd060")] ## the rims' colours
+enum Rim { NONE, IRON, BRONZE, SILVER, GOLD }
+
 static var _art: Dictionary = {}
 
 
@@ -25,6 +32,32 @@ static func tex(file: String) -> Texture2D:
 ## The figurine as it stands in the box, in a frame of 60 x 40 (times `big`) at `at`. `dark`: not owned.
 static func carved(ci: CanvasItem, id: StringName, at: Vector2, big: float = 1.0, c: Color = Color.WHITE) -> void:
 	ci.draw_texture_rect_region(tex(String(id) + "_carved"), Rect2(at, FRAME * big), Rect2(Vector2.ZERO, FRAME), c)
+
+
+## A bonus's coat of arms.
+static func emblem(ci: CanvasItem, s: FigurineSynergy, at: Vector2, rim: Rim = Rim.NONE, c: Color = Color.WHITE) -> void:
+	ci.draw_texture_rect_region(tex("emblems"), Rect2(at, EMBLEM), Rect2(Vector2(EMBLEMS.find(s.id) * EMBLEM.x, rim * EMBLEM.y), EMBLEM), c)
+
+
+## Its rim for the step reached: iron none, then bronze, silver, gold; the last step is always gold.
+static func rim_of(s: FigurineSynergy, step: int) -> Rim:
+	if step < 0:
+		return Rim.IRON
+	return Rim.GOLD if step >= s.steps.size() - 1 else (Rim.BRONZE + step) as Rim
+
+
+## One mark for each figurine it takes, a gap where a step is full: how far it is, without reading. Ends at `right`. `more`: marks that
+## what he holds would add.
+static func pips(ci: CanvasItem, s: FigurineSynergy, n: int, more: int, right: Vector2, on: Color, off: Color, blink: float = 1.0) -> void:
+	var most := s.steps[-1]
+	var x := right.x - most * 6.0 - (s.steps.size() - 1) * 3.0 + 1.0
+	for i in most:
+		var r := Rect2(x, right.y, 5, 8)
+		ci.draw_rect(r, Color(0, 0, 0, 0.6))
+		ci.draw_rect(r.grow(-1), on if i < n else (Color(on.lightened(0.4), blink) if i < n + more else off))
+		x += 6.0
+		if i + 1 in s.steps:
+			x += 3.0
 
 
 ## Alive: `clip` &"idle", &"walk", &"strike", &"work"; `t` s.
@@ -73,11 +106,16 @@ static func gem(ci: CanvasItem, at: Vector2, rarity: int, on: bool = true) -> vo
 	ci.draw_rect(Rect2(at + Vector2(-1, -2), Vector2(1, 1)), c.lightened(0.5))
 
 
-static func bonus_words(b: Dictionary) -> String:
+## The same in few words, for the small card beside the board.
+const SHORT := {&"damage": "damage", &"health": "health", &"magic": "magic armor", &"speed": "hit speed", &"move": "walk", &"crit": "luck", &"steady": "less stun", &"regen": "health/s", &"craft": "poison, ice", &"focus": "team damage",
+	&"surround": "gang damage", &"leech": "blows heal", &"rise": "get up again", &"energy": "energy"}
+
+
+static func bonus_words(b: Dictionary, short: bool = false) -> String:
 	var parts: Array[String] = []
 	for k: Variant in b:
 		var v := float(b[k])
-		parts.append("%s%s%s %s" % ["+" if v > 0 else "", str(snappedf(v, 0.1)).trim_suffix(".0"), "" if String(k) in ["armor", "magic", "energy"] else "%", STAT_WORDS.get(StringName(k), String(k))])
+		parts.append("%s%s%s %s" % ["+" if v > 0 else "", str(snappedf(v, 0.1)).trim_suffix(".0"), "" if String(k) in ["armor", "magic", "energy"] else "%", (SHORT if short else STAT_WORDS).get(StringName(k), String(k))])
 	return ", ".join(parts)
 
 

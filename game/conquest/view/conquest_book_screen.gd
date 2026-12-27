@@ -27,7 +27,7 @@ const PAGES: Array = [ # how to play: [title, words, figurines shown]
 	["Where to stand", "You have three rows. Guardians go in front: they take the blows. Archers and healers go behind them. Do not put all in one place: a fire pot burns everybody who stands close together.", [&"shield_bearer", &"halberdier", &"foot_archer", &"battle_cleric"]],
 	["Who beats whom", "Spears stop riders and monsters. Riders catch archers. Assassins jump to the weak ones at the back. Archers are good against slow spears. Look at the strengths and weaknesses in this book.", [&"pikeman", &"royal_cavalry", &"foot_archer", &"scout"]],
 	["Abilities", "The yellow bar is energy. It grows with time, with every hit, and when a figurine is hurt. When it is full, the figurine uses its ability. Some abilities work all the time and need no energy.", [&"fire_acolyte", &"battle_priest", &"thunder_shaman"]],
-	["Bonuses", "Every figurine has a people and a class. Two, four or six different ones of the same kind make each other stronger. Two of the same figurine count only once. The way they stand can give a bonus, too.", [&"goblin_grunt", &"goblin_archer", &"goblin_spearman", &"orc_warrior"]],
+	["Bonuses", "Every figurine has a people and a class, each with a coat of arms. Same coat of arms: they belong together. When it shines gold in your box, that figurine brings a bonus now. Two, four or six different ones of the same kind make each other stronger. Two of the same figurine count only once. The way they stand can give a bonus, too.", [&"goblin_grunt", &"goblin_archer", &"goblin_spearman", &"orc_warrior"]],
 	["How to win", "The last army that stands wins. If both fall together, it is a draw. When the time is over, the army with more strength left wins. You need no king. But a good leader helps!", [&"village_champion", &"shield_captain", &"crownless_king"]],
 	["Play!", "Talk to the people in the town and ask them. They have more time in the evening. They also play against each other: go to their table and watch. Other hunters in your world? Ask them on the menu page PLAY TOGETHER.", [&"peasant_levy", &"trapper", &"war_hound"]],
 ]
@@ -651,6 +651,14 @@ func _draw_figurine(d: FigurineData) -> void:
 	FigurineArt.gem(self, o + Vector2(5, 32), d.rarity)
 	write("%s %s" % [FigurineData.RARITY_NAMES[d.rarity], d.role_name()], o + Vector2(14, 37), 13)
 	write(", ".join(d.factions().map(func(f: StringName) -> String: return FigurineData.FACTIONS[f])), o + Vector2(14, 49), 13, SOFT)
+	var arms := ConquestPairs.of_unit(d)
+	for i in arms.size(): # a click: the bonus's own page
+		var at := o + Vector2(126 + i * 17, 33)
+		FigurineArt.emblem(self, arms[i], at)
+		if _spot(Rect2(at, FigurineArt.EMBLEM), func() -> void:
+			_bonus = ConquestBook.synergies().find(arms[i])
+			turn_to(2)):
+			_say(arms[i].display_name)
 	write_right("%d point%s" % [d.cost, "s" if d.cost != 1 else ""], o + Vector2(RIGHT.size.x, 37), 13)
 	write_right("I have %d" % n if n > 0 else "not mine yet", o + Vector2(RIGHT.size.x, 49), 13, GREEN if n > 0 else SOFT)
 	# the figurine, and how it fights
@@ -719,6 +727,7 @@ func _draw_armies() -> void:
 		_sure = not _sure, _sure)
 	rule_(Vector2(o.x, y + 7), LEFT.size.x)
 	var mine := _owned()
+	var pairs := _pairs_of(b.army())
 	_row = clampi(_row, 0, maxi(ceili(mine.size() / 6.0) - 4, 0))
 	for i in 24:
 		var n := _row * 6 + i
@@ -736,11 +745,31 @@ func _draw_armies() -> void:
 		draw_rect(r, Color(RED, 0.2) if _hand == d.id and _from.x < 0 else Color(0.36, 0.22, 0.12, 0.2 if over else 0.12))
 		draw_texture_rect_region(FigurineArt.tex(String(d.id) + "_carved"), Rect2(r.position + Vector2(1, 0), Vector2(42, 37)), Rect2(6, 2, 42, 37), Color.WHITE if left > 0 else Color(0.4, 0.32, 0.26, 0.5))
 		UiFrame.text(self, str(d.cost), r.position + Vector2(2, 8), Color("fff2d0"))
+		var arms := ConquestPairs.of_unit(d) # gold: with him a bonus comes together
+		for k in arms.size():
+			var gain := pairs.gain(d, arms[k]) if left > 0 and b.army().units.size() < ConquestBook.rules().max_units else ConquestPairs.Gain.NONE
+			var bright := 1.0 if gain == ConquestPairs.Gain.ADDS else 0.62
+			FigurineArt.emblem(self, arms[k], r.position + (Vector2(30, 1 + (k - arms.size() + 2) * 13) if k >= arms.size() - 2 else Vector2(1, 22)), FigurineArt.Rim.GOLD if gain == ConquestPairs.Gain.COMPLETES else FigurineArt.Rim.NONE,
+				Color.WHITE if gain == ConquestPairs.Gain.COMPLETES else Color(bright, bright, bright))
 		if left > 1:
 			UiFrame.text(self, "x%d" % left, r.position + Vector2(41 - UiFrame.width("x%d" % left), 35), Color("fff2d0"))
 	if mine.size() > 24:
 		FigurineArt.write_mid(self, "turn the wheel for more", Vector2(LEFT.get_center().x, LEFT.end.y + 1), 11, SOFT)
 	_draw_army_page()
+
+
+var _known: ConquestPairs
+
+
+## Worked out once for each army as it stands.
+func _pairs_of(army: ConquestArmy) -> ConquestPairs:
+	if _known == null or _known.army != army or _known_as != str(army.to_data()):
+		_known = ConquestPairs.new(army)
+		_known_as = str(army.to_data())
+	return _known
+
+
+var _known_as: String = ""
 
 
 func _draw_army_page() -> void:
@@ -775,20 +804,20 @@ func _draw_army_page() -> void:
 			write(d.ability.display_name, Vector2(o.x, y + 54), 13, GREEN)
 			FigurineArt.passage(self, d.ability.words, Vector2(o.x, y + 66), RIGHT.size.x, 12, INK)
 		return
-	var found := ConquestSynergies.of(army)
-	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["step"]) > int(b["step"]) if a["step"] != b["step"] else int(a["n"]) > int(b["n"]))
-	for i in mini(found.size(), 16):
+	var found := _pairs_of(army).found
+	for i in mini(found.size(), 14):
 		var s: FigurineSynergy = found[i]["synergy"]
-		var p := Vector2(o.x + (i % 2) * 142, y + 5 + (i / 2) * 12)
+		var p := Vector2(o.x + 15 + (i % 2) * 142, y + 8 + (i / 2) * 15)
 		var on := int(found[i]["step"]) >= 0
 		var next := s.steps[mini(int(found[i]["step"]) + 1, s.steps.size() - 1)]
-		if Rect2(p + Vector2(-2, -10), Vector2(136, 12)).has_point(_mouse):
+		if Rect2(p + Vector2(-16, -11), Vector2(136, 15)).has_point(_mouse):
 			for j: int in found[i]["who"]:
 				_view.hint_cells.append(ConquestDeployment.on_board(army.units[j]["cell"], 0, _view.rules))
-			draw_rect(Rect2(p + Vector2(-2, -10), Vector2(136, 12)), Color(RED, 0.12))
+			draw_rect(Rect2(p + Vector2(-16, -11), Vector2(136, 15)), Color(RED, 0.12))
 			_say(("%s: %s" % [s.display_name, FigurineArt.bonus_words(s.bonuses[maxi(int(found[i]["step"]), 0)])]).left(110))
-		write(s.display_name, p, 13, GREEN if on else SOFT)
-		write_right("%d/%d" % [found[i]["n"], next], p + Vector2(132, 0), 12, GREEN if on else SOFT)
+		FigurineArt.emblem(self, s, p + Vector2(-15, -10), FigurineArt.rim_of(s, found[i]["step"]))
+		write(s.display_name, p + Vector2(1, 0), 13, GREEN if on else SOFT)
+		write_right("%d/%d" % [found[i]["n"], next], p + Vector2(117, 0), 12, GREEN if on else SOFT)
 
 
 func _draw_bonuses() -> void:
@@ -803,7 +832,8 @@ func _draw_bonuses() -> void:
 		for s in all:
 			if int(s.kind) != k:
 				continue
-			var at := o + Vector2(6 + (i % 2) * 140, y + (i / 2) * 14)
+			var at := o + Vector2(20 + (i % 2) * 140, y + (i / 2) * 14)
+			FigurineArt.emblem(self, s, at + Vector2(-16, -11))
 			var n := all.find(s)
 			press(s.display_name, at, func() -> void: _bonus = n, _bonus == n, 14)
 			i += 1
@@ -811,7 +841,8 @@ func _draw_bonuses() -> void:
 	FigurineArt.passage(self, "Only different figurines count. Two of the same count as one.", o + Vector2(0, y + 6), LEFT.size.x, 13, SOFT)
 	var s := all[clampi(_bonus, 0, all.size() - 1)]
 	o = RIGHT.position
-	head(s.display_name, o + Vector2(0, 16), RIGHT.size.x, 22)
+	head("     " + s.display_name, o + Vector2(0, 16), RIGHT.size.x, 22)
+	FigurineArt.emblem(self, s, o + Vector2(1, 3), FigurineArt.Rim.GOLD)
 	y = FigurineArt.passage(self, s.words, o + Vector2(0, 38), RIGHT.size.x, 15, INK) - o.y + 6
 	for i in s.steps.size():
 		write("%d" % s.steps[i], o + Vector2(2, y), 20, RED)

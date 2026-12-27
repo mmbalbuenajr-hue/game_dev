@@ -45,8 +45,14 @@ var _note_left: float = 0.0
 var _t: float = 0.0
 var _ticks: float = 0.0
 var _sure: bool = false # he has pressed "give up" once
-var _bonus: Array[Dictionary] = []
-var _over_bonus: int = -1
+var _pairs: ConquestPairs ## what the army has of each bonus
+var _then: ConquestPairs ## and what it would have with what he points at or holds
+var _then_key: Array = []
+var _lines: Array[Dictionary] = [] # the list of bonuses as it is shown
+var _over_bonus: FigurineSynergy = null
+var _only: FigurineSynergy = null # the box shows only those of this bonus
+var _first: int = 0 # the list of bonuses, scrolled down
+var _lit: Dictionary = {} # bonus id -> s it still shines (just reached)
 var _match: Dictionary = {} # a townsman's side of it (ConquestClub.play)
 var _settled: bool = true
 var _gave_up: bool = false
@@ -214,6 +220,9 @@ func _begin_setup(which: int = 0) -> void:
 	_sure = false
 	_note_left = 0.0
 	_row = 0
+	_only = null
+	_first = 0
+	_lit = {}
 	_clock = 0.0
 	_match = {}
 	_settled = true
@@ -299,8 +308,69 @@ func _on_hurt(_amount: float) -> void:
 
 func _army_changed() -> void:
 	_board.show_army(box().army(), side)
-	_bonus = ConquestSynergies.of(box().army())
-	_bonus.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["step"]) > int(b["step"]) if a["step"] != b["step"] else int(a["n"]) > int(b["n"]))
+	_pairs = ConquestPairs.new(box().army())
+	_then_key = []
+	_look_ahead()
+
+
+## A step more than `before`: it is shown.
+func _cheer(before: ConquestPairs) -> void:
+	for f in _pairs.found:
+		var s: FigurineSynergy = f["synergy"]
+		if int(f["step"]) > before.step_of(s.id):
+			_lit[s.id] = 1.6
+			var cells: Array[Vector2i] = []
+			for i: int in f["who"]:
+				cells.append(ConquestDeployment.on_board(box().army().units[i]["cell"], side, game.rules))
+			_board.cheer(cells, s.display_name.to_upper() + "!", FigurineArt.RARITY[4] if FigurineArt.rim_of(s, f["step"]) == FigurineArt.Rim.GOLD else (FigurineArt.RARITY[3] if int(f["step"]) == 1 else FigurineArt.RARITY[2]))
+
+
+## Which figurine he is thinking of: the one in his hand, or under the mouse in the box or on the board.
+func _thought() -> StringName:
+	if step != Step.SETUP:
+		return &""
+	if _hand != &"":
+		return _hand
+	var id := _on_shelf(_mouse)
+	if id == &"" and _own_cell(_mouse).x >= 0 and box().army().at(_own_cell(_mouse)) >= 0:
+		id = box().army().units[box().army().at(_own_cell(_mouse))]["id"]
+	return id
+
+
+## May one more of him join (there is one left, and points and room for him)?
+func _can_join(d: FigurineData) -> bool:
+	var army := box().army()
+	return int(box().spare().get(d.id, 0)) > army.count_of(d.id) and army.units.size() < game.rules.max_units and army.cost() + d.cost <= game.rules.budget \
+			and (d.most_in_army <= 0 or army.count_of(d.id) < d.most_in_army)
+
+
+## Works out what the figurine he thinks of would bring, once for each figurine and tile; and the list of bonuses.
+func _look_ahead() -> void:
+	var id := _thought()
+	var on_board := _hand == &"" and _on_shelf(_mouse) == &""
+	var cell := Vector2i(-99, -99)
+	if _hand != &"" and _own_cell(_mouse).x >= 0 and box().army().at(_own_cell(_mouse)) < 0:
+		cell = _own_cell(_mouse)
+	var key := [id, cell, on_board, _hand]
+	if key == _then_key:
+		return
+	_then_key = key
+	_then = _pairs.with(id, cell) if id != &"" and not on_board and _can_join(ConquestBook.unit(id)) else null
+	_lines = _pairs.found.duplicate()
+	if _then: # what he would begin
+		for f in _then.found:
+			var s: FigurineSynergy = f["synergy"]
+			if _pairs.n_of(s.id) == 0:
+				_lines.append({"synergy": s, "n": 0, "step": -1, "who": [] as Array[int]})
+	_board.gold = []
+	if _hand != &"":
+		var free: Array[Vector2i] = []
+		for y in game.rules.deploy_rows:
+			for x in game.rules.board.x:
+				if ConquestDeployment.why_not(box().army(), _hand, Vector2i(x, y), game.rules, box().spare()) == "":
+					free.append(Vector2i(x, y))
+		for c in _pairs.good_spots(_hand, free):
+			_board.gold.append(ConquestDeployment.on_board(c, side, game.rules))
 
 
 func choose_army(i: int) -> void:
@@ -314,8 +384,10 @@ func choose_army(i: int) -> void:
 func place(id: StringName, cell: Vector2i) -> String:
 	var why := ConquestDeployment.why_not(box().army(), id, cell, game.rules, box().spare())
 	if why == "":
+		var before := _pairs
 		box().army().units.append({"id": id, "cell": cell})
 		_army_changed()
+		_cheer(before)
 	return why
 
 
@@ -513,12 +585,44 @@ func _process(delta: float) -> void:
 				if game.phase == ConquestMatch.Phase.DONE:
 					_finish()
 	_show_where()
+	for id: StringName in _lit.keys():
+		_lit[id] -= delta
+		if _lit[id] <= 0.0:
+			_lit.erase(id)
 	queue_redraw()
 
 
 ## The tiles where what he has in his hand may stand.
 func _show_where() -> void:
 	_board.fits = []
+	_board.hint_cells = []
+	_board.tags = []
+	if step != Step.SETUP:
+		_board.gold = []
+		_over_bonus = _bonus_under(_mouse) if step in [Step.FIGHT, Step.DONE] else null
+		return
+	_look_ahead()
+	_over_bonus = null
+	for i in _rows_shown():
+		if _bonus_rect(i).has_point(_mouse) and _first + i < _lines.size():
+			_over_bonus = _lines[_first + i]["synergy"]
+	var army := box().army()
+	var id := _thought()
+	for u in army.units: # who belongs with the bonus or the figurine he looks at
+		var d := ConquestBook.unit(u["id"])
+		var with: Array[FigurineSynergy] = []
+		if _over_bonus and _over_bonus.kind == FigurineSynergy.Kind.FORMATION:
+			for f in _pairs.found:
+				if f["synergy"] == _over_bonus and army.units.find(u) in f["who"]:
+					with.append(_over_bonus)
+		elif _over_bonus:
+			with.assign(ConquestPairs.of_unit(d).filter(func(s: FigurineSynergy) -> bool: return s == _over_bonus))
+		elif id != &"" and d.id != id:
+			with = ConquestPairs.shared(ConquestBook.unit(id), d)
+		if not with.is_empty():
+			var tile := ConquestDeployment.on_board(u["cell"], side, game.rules)
+			_board.hint_cells.append(tile)
+			_board.tags.append([tile, with])
 	if step == Step.SETUP and _hand != &"":
 		for y in game.rules.deploy_rows:
 			for x in game.rules.board.x:
@@ -615,9 +719,17 @@ func _shelf(i: int) -> Rect2:
 func _in_box() -> Array[FigurineData]:
 	var out: Array[FigurineData] = []
 	for d in ConquestBook.units():
-		if box().count(d.id) > 0:
+		if box().count(d.id) > 0 and (_only == null or _belongs(d, _only)):
 			out.append(d)
 	return out
+
+
+## Can he count for that bonus? (Those who stand well together: whoever may stand there.)
+func _belongs(d: FigurineData, s: FigurineSynergy) -> bool:
+	if s.kind != FigurineSynergy.Kind.FORMATION:
+		return s in ConquestPairs.of_unit(d)
+	return d.role in {&"shield_wall": [FigurineData.Role.GUARDIAN, FigurineData.Role.WARRIOR, FigurineData.Role.SPEARMAN], &"bow_line": [FigurineData.Role.ARCHER],
+		&"bodyguard": [FigurineData.Role.COMMANDER], &"wedge": [FigurineData.Role.CAVALRY]}.get(s.key, [])
 
 
 func _shown() -> Array[FigurineData]:
@@ -662,6 +774,9 @@ func _gui_input(event: InputEvent) -> void:
 			take_off(_own_cell(_mouse))
 		return
 	if mb.pressed and step == Step.SETUP and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if _mouse.x > SIDE.position.x - 4.0:
+			_first = clampi(_first + (1 if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1), 0, maxi(_lines.size() - _rows_shown(), 0))
+			return
 		_row += 1 if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
 		return
 	if mb.button_index != MOUSE_BUTTON_LEFT:
@@ -684,6 +799,12 @@ func _down() -> void:
 	for i in 2:
 		if _slot(i).has_point(_mouse):
 			choose_army(box().chosen + (1 if i == 1 else -1))
+			return
+	for i in _rows_shown(): # a bonus: the box shows only those who belong to it; once more: all
+		if _bonus_rect(i).has_point(_mouse) and _first + i < _lines.size():
+			var s: FigurineSynergy = _lines[_first + i]["synergy"]
+			_only = null if _only == s else s
+			_row = 0
 			return
 	if _hand != &"" and _own_cell(_mouse).x >= 0:
 		_drop()
@@ -838,16 +959,56 @@ func _draw_shelf() -> void:
 	var all := _shown()
 	var free := box().spare()
 	var army := box().army()
+	var thought := ConquestBook.unit(_thought()) if _thought() != &"" else null
+	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
 	for i in all.size():
 		var r := _shelf(i)
 		var d := all[i]
 		var left := int(free.get(d.id, 0)) - (army.count_of(d.id) if step == Step.SETUP else 0)
 		var on := d.id == _hand and _from.x < 0
-		plate(r, WARM if on else (Color(0.2, 0.17, 0.13, 0.9) if r.has_point(_mouse) and step == Step.SETUP else Color(0.03, 0.035, 0.045, 0.75)), GOLD if on else LINE)
-		draw_texture_rect_region(_board.picture(d.id, true), Rect2(r.position + Vector2(1, 1), Vector2(36, 34)), Rect2(11, 5, 36, 34), Color.WHITE if left > 0 else Color(0.35, 0.33, 0.32, 0.8))
+		var may := step == Step.SETUP and _can_join(d)
+		var out_ := _over_bonus != null and not _belongs(d, _over_bonus) # (he looks at a bonus this one has no part in)
+		var edge := GOLD if on else LINE
+		var his := ConquestPairs.of_unit(d)
+		var pair: Array[FigurineSynergy] = []
+		if thought and thought != d:
+			pair = ConquestPairs.shared(thought, d)
+		if not on and (not pair.is_empty() or (_over_bonus and not out_)):
+			edge = Color("c79a4e")
+		plate(r, WARM if on else (Color(0.2, 0.17, 0.13, 0.9) if r.has_point(_mouse) and step == Step.SETUP else Color(0.03, 0.035, 0.045, 0.75)), edge)
+		var dim := 0.35 if out_ else 1.0
+		draw_texture_rect_region(_board.picture(d.id, true), Rect2(r.position + Vector2(1, 1), Vector2(30, 34)), Rect2(14, 5, 30, 34), Color(dim, dim, dim) if left > 0 else Color(0.35, 0.33, 0.32, 0.8))
 		text(str(d.cost), r.position + Vector2(2, 8), GOLD if left > 0 else FAINT)
 		if left > 1:
 			text_right("x%d" % left, r.position + Vector2(37, 34), CREAM)
+		# his coats of arms: gold and beating, if he would fill a step now; bright, if he adds to one begun; else dark
+		for k in his.size():
+			var at := r.position + (Vector2(24, 1 + (k - his.size() + 2) * 13) if k >= his.size() - 2 else Vector2(1, 20))
+			var gain := _pairs.gain(d, his[k]) if may else ConquestPairs.Gain.NONE
+			if gain == ConquestPairs.Gain.COMPLETES and not out_:
+				draw_rect(Rect2(at - Vector2(1, 1), FigurineArt.EMBLEM + Vector2(2, 2)), Color(1.0, 0.8, 0.3, 0.25 + 0.5 * pulse))
+				FigurineArt.emblem(self, his[k], at, FigurineArt.Rim.GOLD)
+			else:
+				var bright := 1.0 if gain == ConquestPairs.Gain.ADDS or his[k] in pair or his[k] == _over_bonus else 0.45
+				FigurineArt.emblem(self, his[k], at, FigurineArt.Rim.NONE, Color(bright * dim, bright * dim, bright * dim))
+	if all.is_empty() and _only:
+		paragraph("You have none of these.", BOX.position + Vector2(8, 14), BOX.size.x - 12, DIM)
+
+
+const BONUS_H := 15.0
+
+
+func _bonus_top() -> float:
+	return SIDE.position.y + 54.0
+
+
+## How many bonuses there is room for over the buttons.
+func _rows_shown() -> int:
+	return int(((_buttons()[0][2] as Rect2).position.y - 3.0 - _bonus_top()) / BONUS_H) if step == Step.SETUP else 8
+
+
+func _bonus_rect(i: int) -> Rect2:
+	return Rect2(SIDE.position.x - 3, _bonus_top() + i * BONUS_H, SIDE.size.x + 6, BONUS_H)
 
 
 func _draw_side() -> void:
@@ -869,25 +1030,33 @@ func _draw_side() -> void:
 	FigurineArt.write_mid(self, box().armies[box().chosen]["name"], Vector2(x + w / 2.0, y + 45), 13, LIT)
 	if kind == Kind.DUEL and step == Step.SETUP and _clock > 0.0:
 		text_mid("%d:%02d" % [int(_clock) / 60, int(_clock) % 60], Vector2(BOARD_AT.x + 262, 48), RED if _clock < 15.0 else LIT)
-	heading("BONUSES", Vector2(x, y + 68), w)
-	_over_bonus = -1
-	_board.hint_cells = []
-	if _bonus.is_empty():
-		paragraph("Put figurines together that belong together.", Vector2(x, y + 82), w, DIM)
-	for i in mini(_bonus.size(), 9):
-		var b := _bonus[i]
-		var s: FigurineSynergy = b["synergy"]
-		var r := Rect2(x - 2, y + 73 + i * 12, w + 4, 12)
-		var on := int(b["step"]) >= 0
-		if r.has_point(_mouse) and step == Step.SETUP:
-			_over_bonus = i
+	if _lines.is_empty():
+		heading("BONUSES", Vector2(x, y + 68), w)
+		paragraph("Figurines with the same coat of arms make each other stronger.", Vector2(x, y + 82), w, DIM)
+	var pulse := 0.5 + 0.5 * sin(_t * 5.0)
+	var room := _rows_shown()
+	_first = clampi(_first, 0, maxi(_lines.size() - room, 0))
+	for i in mini(_lines.size() - _first, room):
+		var s: FigurineSynergy = _lines[_first + i]["synergy"]
+		var n := int(_lines[_first + i]["n"])
+		var at_step := int(_lines[_first + i]["step"])
+		var more := maxi(_then.n_of(s.id) - n, 0) if _then else 0
+		var grows := _then != null and _then.step_of(s.id) > at_step
+		var r := _bonus_rect(i)
+		if _over_bonus == s or _only == s:
 			lit_bar(r, 0.6)
-			for j: int in b["who"]:
-				_board.hint_cells.append(ConquestDeployment.on_board(army.units[j]["cell"], side, game.rules))
-		draw_rect(Rect2(x, y + 76 + i * 12, 6, 6), GOLD if on else Color("3a342c"))
-		text(s.display_name.to_upper(), Vector2(x + 10, y + 82 + i * 12), LIT if on else DIM)
-		var next := s.steps[mini(int(b["step"]) + 1, s.steps.size() - 1)]
-		text_right("%d / %d" % [b["n"], next], Vector2(x + w, y + 82 + i * 12), GREEN if on else DIM)
+		elif _lit.has(s.id):
+			lit_bar(r, 1.4 * float(_lit[s.id]) / 1.6)
+		elif more > 0:
+			lit_bar(r, 0.35 + (0.35 * pulse if grows else 0.0))
+		# with what he holds it would be the next metal: the coat of arms beats between the two
+		var rim := FigurineArt.rim_of(s, _then.step_of(s.id) if grows and fmod(_t, 0.8) < 0.5 else at_step)
+		FigurineArt.emblem(self, s, r.position + Vector2(2, 0), rim)
+		text(s.display_name.to_upper(), r.position + Vector2(19, 10), LIT if at_step >= 0 or grows else DIM)
+		FigurineArt.pips(self, s, n, more, r.position + Vector2(r.size.x - 3, 3), FigurineArt.METAL[rim], Color("2e2a26"), 0.35 + 0.65 * pulse)
+	if _lines.size() > room: # there are more: the wheel
+		var tall_ := room * BONUS_H
+		draw_rect(Rect2(x + w + 5, _bonus_top() + tall_ * _first / _lines.size(), 1, tall_ * room / _lines.size()), GOLD)
 
 
 ## He looks on while they set up: what each has on the board.
@@ -901,14 +1070,29 @@ func _draw_watch_setup() -> void:
 	_draw_card(CARD)
 
 
-## Which bonuses an army has, in a few words (while it fights).
-func _draw_active(x: float, y: float, of_side: int) -> void:
-	var on: Array[String] = []
-	for b in ConquestSynergies.of(game.army(of_side)):
-		if int(b["step"]) >= 0:
-			on.append((b["synergy"] as FigurineSynergy).display_name)
-	if not on.is_empty():
-		paragraph(", ".join(on), Vector2(x, y), 156.0, GOLD.darkened(0.15))
+## The coats of arms of the bonuses an army has reached, in a row (while it fights): [FigurineSynergy, step, rect].
+func _badges(of_side: int) -> Array:
+	var out: Array = []
+	if game == null or game.army(of_side) == null:
+		return out
+	if not _reached.has(game.army(of_side)):
+		if _reached.size() > 3:
+			_reached.clear()
+		_reached[game.army(of_side)] = ConquestPairs.new(game.army(of_side)).found.filter(func(f: Dictionary) -> bool: return int(f["step"]) >= 0)
+	for f: Dictionary in _reached[game.army(of_side)]:
+		out.append([f["synergy"], f["step"], Rect2(Vector2(BOX.position.x if of_side == side else SIDE.position.x, 0) + Vector2(out.size() * 15.0, 180.0), FigurineArt.EMBLEM)])
+	return out.slice(0, 10)
+
+
+var _reached: Dictionary = {} # army -> its bonuses
+
+
+func _bonus_under(at: Vector2) -> FigurineSynergy:
+	for of_side in 2:
+		for b: Array in _badges(of_side):
+			if (b[2] as Rect2).grow(1.0).has_point(at):
+				return b[0]
+	return null
 
 
 ## A side's figurines in the fight, with what is left of them.
@@ -920,7 +1104,7 @@ func _draw_ranks(x: float, of_side: int) -> void:
 	text_right("%d%%" % (game.fight.strength(of_side) / 10), Vector2(x + w, y + 8), LIT)
 	var row := 0
 	for u in game.fight.units:
-		if u.side != of_side or (u.called and not u.alive) or row >= 13:
+		if u.side != of_side or (u.called and not u.alive) or row >= 11:
 			continue
 		var at := Vector2(x, y + 15 + row * 10)
 		if u.id == _board.pointed:
@@ -930,20 +1114,34 @@ func _draw_ranks(x: float, of_side: int) -> void:
 		if u.alive:
 			draw_rect(Rect2(at + Vector2(117, 3), Vector2(roundf(38.0 * u.health / u.most), 2)), c)
 		row += 1
-	if of_side != side:
-		_draw_active(x, y + 26 + row * 10, of_side)
+	for b: Array in _badges(of_side):
+		FigurineArt.emblem(self, b[0], (b[2] as Rect2).position, FigurineArt.rim_of(b[0], b[1]))
 
 
 ## The figurine he points at: what it is and does.
 func _draw_card(r: Rect2) -> void:
 	var d: FigurineData = null
-	if _over_bonus >= 0 and _over_bonus < _bonus.size() and step == Step.SETUP:
-		var s: FigurineSynergy = _bonus[_over_bonus]["synergy"]
+	if _over_bonus:
+		var s := _over_bonus
+		var reached := _pairs.step_of(s.id) if step == Step.SETUP else -1
+		if step != Step.SETUP:
+			for of_side in 2:
+				for b: Array in _badges(of_side):
+					if b[0] == s and (b[2] as Rect2).grow(1.0).has_point(_mouse):
+						reached = b[1]
 		plate(r)
-		text(s.display_name.to_upper(), r.position + Vector2(7, 12), GOLD)
-		var y := paragraph(s.words, r.position + Vector2(7, 26), r.size.x - 12, CREAM) + 3
+		FigurineArt.emblem(self, s, r.position + Vector2(5, 4), FigurineArt.rim_of(s, reached))
+		text(s.display_name.to_upper(), r.position + Vector2(22, 13), GOLD)
+		var steps: Array[String] = []
+		var lines := _lines_of(s.words, r.size.x - 12)
 		for i in s.steps.size():
-			y = paragraph("%d: %s" % [s.steps[i], FigurineArt.bonus_words(s.bonuses[i])], Vector2(r.position.x + 7, y), r.size.x - 12, GREEN if int(_bonus[_over_bonus]["step"]) >= i else DIM)
+			steps.append("%d: %s" % [s.steps[i], FigurineArt.bonus_words(s.bonuses[i], true)])
+			lines += _lines_of(steps[i], r.size.x - 12)
+		var y := r.position.y + 29
+		if lines <= 7: # (else the numbers matter more)
+			y = paragraph(s.words, r.position + Vector2(7, 27), r.size.x - 12, CREAM) + 3
+		for i in s.steps.size():
+			y = paragraph(steps[i], Vector2(r.position.x + 7, y), r.size.x - 12, GREEN if reached >= i else DIM)
 		return
 	if step == Step.FIGHT or step == Step.DONE:
 		if _board.pointed >= 0 and _board.pointed < game.fight.units.size():
@@ -959,13 +1157,13 @@ func _draw_card(r: Rect2) -> void:
 		return
 	plate(r, Color(0.03, 0.035, 0.045, 0.75), FigurineArt.RARITY[d.rarity].darkened(0.4) if d else LINE)
 	if d == null:
-		paragraph("Click a figurine, then a place in your three rows. Right click takes it off." if step == Step.SETUP else ("The figurines fight alone now. Point at one to see what it can do." if step == Step.FIGHT else ""), r.position + Vector2(7, 14), r.size.x - 14, DIM)
+		paragraph("Click a figurine, then a place in your three rows. Right click takes it off. Same coat of arms: they belong together. If it shines gold, this one brings a bonus now." if step == Step.SETUP else ("The figurines fight alone now. Point at one to see what it can do." if step == Step.FIGHT else ""), r.position + Vector2(7, 14), r.size.x - 14, DIM)
 		return
 	var x := r.position.x + 7
 	text(d.display_name.to_upper(), Vector2(x, r.position.y + 11), LIT)
 	text_right(str(d.cost), Vector2(r.end.x - 7, r.position.y + 11), GOLD)
 	FigurineArt.gem(self, Vector2(r.end.x - 22, r.position.y + 8), d.rarity)
-	text("%s, %s" % [d.role_name().to_upper(), " + ".join(d.factions().map(func(f: StringName) -> String: return FigurineData.FACTIONS[f])).to_upper()], Vector2(x, r.position.y + 21), GOLD)
+	text(" + ".join(d.factions().map(func(f: StringName) -> String: return FigurineData.FACTIONS[f]) + [d.role_name()]).to_upper(), Vector2(x, r.position.y + 21), GOLD)
 	var half := r.size.x / 2.0
 	var facts: Array = [["HEALTH", d.health], ["DAMAGE", d.damage], ["ARMOR", d.armor], ["HITS/S", d.attack_speed], ["MAGIC AR.", d.magic_resist], ["LUCK %", d.crit_chance * 100.0], ["WALK", d.move_speed], ["REACH", d.attack_range]]
 	for i in facts.size():
@@ -979,6 +1177,20 @@ func _draw_card(r: Rect2) -> void:
 		paragraph(d.ability.words, Vector2(x, r.position.y + 82), r.size.x - 12, CREAM)
 	else:
 		paragraph(d.words, Vector2(x, r.position.y + 74), r.size.x - 12, CREAM)
+
+
+## How many lines `paragraph` makes of it.
+func _lines_of(t: String, width: float) -> int:
+	var n := 1
+	var line := ""
+	for word in t.to_upper().split(" "):
+		var longer := word if line == "" else line + " " + word
+		if line != "" and UiFrame.width(longer) > width:
+			n += 1
+			line = word
+		else:
+			line = longer
+	return n
 
 
 func _draw_result() -> void:
@@ -1016,7 +1228,7 @@ func _draw_hint() -> void:
 	draw_rect(hint_, Color(0.02, 0.025, 0.03, 0.9))
 	draw_rect(Rect2(hint_.position, Vector2(hint_.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(hint_.position + Vector2(0, hint_.size.y - 1), Vector2(hint_.size.x, 1)), GOLD.darkened(0.55))
-	var words := _note if _note_left > 0.0 else String({Step.SETUP: "Set up your army. It is hidden until both are ready.", Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % game.names[1 - side], Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
+	var words := _note if _note_left > 0.0 else ("Only %s in the box. Click it again to see all." % _only.display_name if _only and step == Step.SETUP else "") if _note_left > 0.0 or (_only and step == Step.SETUP) else String({Step.SETUP: "Set up your army. It is hidden until both are ready.", Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % game.names[1 - side], Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
 	text(words.to_upper(), hint_.position + Vector2(10, 13), GOLD if _note_left > 0.0 else LIT)
 	var x := hint_.end.x - 10.0
 	for k: Array in [["ESC", "LEAVE"], ["F", {Step.SETUP: "READY", Step.DONE: "AGAIN" if kind != Kind.WATCH else "LEAVE"}.get(step, "")]]:
