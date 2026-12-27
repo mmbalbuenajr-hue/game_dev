@@ -188,7 +188,7 @@ func _host() -> void:
 	if ConquestBook.rules().all_figurines: # one that is only lent to her for testing: the host lets it play
 		p.figurines.set_army(ConquestArmy.from_data([["hollow_king", 3, 1], ["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]))
 	board.ready_up()
-	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready")
+	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready (step %d, %s)" % [board.step, board._note])
 	board.skip()
 	print("  digest %d" % board.game.result.digest)
 	_check(await _until(func() -> bool: return int(club.records.book("me")["n"]) == 1, 10.0), "the match stands in the book")
@@ -445,7 +445,9 @@ func _guest() -> void:
 	if ConquestBook.rules().all_figurines: # one that is only lent to her for testing: the host lets it play
 		p.figurines.set_army(ConquestArmy.from_data([["hollow_king", 3, 1], ["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]))
 	board.ready_up()
-	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready")
+	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready (step %d, %s)" % [board.step, board._note])
+	await create_timer(2.5).timeout # (he skips to the end and leaves; she looks on)
+	_check(board.visible and board.step in [ConquestScreen.Step.FIGHT, ConquestScreen.Step.DONE], "he has gone, and she still sees the fight to its end")
 	board.skip()
 	print("  digest %d" % board.game.result.digest)
 	_check(await _until(func() -> bool: return club.records.of.values().filter(func(b: Dictionary) -> bool: return int(b["n"]) == 1).size() >= 2, 10.0), "her book has the match, too")

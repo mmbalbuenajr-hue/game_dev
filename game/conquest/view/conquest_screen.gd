@@ -480,6 +480,10 @@ func hear(what: String, more: Array) -> void:
 			if game.result:
 				game.result.winner = int(more[0])
 		"gone":
+			if more[0] == "went":
+				peer = 0
+				_say("%s has left the table." % game.names[1 - side])
+				return
 			_say({"late": "Time is up. The game is off.", "left": "%s has left the table.", "lost": "%s is gone."}[more[0]].replace("%s", game.names[1 - side]))
 			if step == Step.DONE:
 				peer = 0

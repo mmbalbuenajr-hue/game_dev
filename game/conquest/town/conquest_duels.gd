@@ -165,9 +165,10 @@ func _at_host(from: int, what: String, more: Array) -> void:
 				_tell(other, "not_ready", [])
 		"leave":
 			if not d.is_empty():
+				var seen_it: bool = d["noted"] # he has seen the end: the other may go on watching
 				if d["running"] and not d["noted"]: # he gives up
 					_note(d, 1 - (d["peers"] as Array).find(from))
-				_tell(other, "gone", ["left"])
+				_tell(other, "gone", ["went" if seen_it else "left"])
 				_drop(d)
 		"done": # [digest]
 			if not d.is_empty() and d["running"]:
