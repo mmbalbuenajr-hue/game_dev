@@ -5507,8 +5507,10 @@ func _conquest_checks() -> void:
 		m.position = at
 		s._gui_input(m)
 		s._process(0.016)
+	s._only = ConquestBook.synergy(&"wildfolk") # (so that he is in view)
 	look.call(in_box.call(&"axeman"))
 	_check(s._then != null and s._then.step_of(&"wildfolk") == 0 and s._board.tags.size() == 2, "pointing at one shows with whom he would make a bonus (%d)" % s._board.tags.size())
+	s._only = null
 	s._hand = &"axeman"
 	s._process(0.016)
 	_check(s._board.gold.size() == 2, "and where standing would bring one (%d)" % s._board.gold.size())
@@ -5521,6 +5523,25 @@ func _conquest_checks() -> void:
 	_check(s._only == s._over_bonus and s._in_box().size() > 0 and s._in_box().all(func(d: FigurineData) -> bool: return s._belongs(d, s._only)), "a click: only those in the box (%d)" % s._in_box().size())
 	s._down()
 	_check(s._only == null, "once more: all")
+	look.call(s._off() + s._people_rect(3).get_center())
+	s._down()
+	_check(s._only != null and s._only.id == &"wildfolk" and s._shown().all(func(d: FigurineData) -> bool: return &"wildfolk" in d.factions()), "a people's coat of arms over the box: only that people")
+	s._down()
+	FigurineSort.choose(FigurineSort.By.NAME)
+	var names := s._men().map(func(m: Array) -> String: return (m[0] as FigurineData).display_name)
+	_check(names.size() == 4 and range(1, 4).all(func(i: int) -> bool: return names[i - 1] < names[i]), "his army stands in a list, sorted like the box %s" % [names])
+	look.call(s._off() + s._man_rect(0).get_center())
+	_check(s._thought() == (s._men()[0][0] as FigurineData).id, "pointing at one in the list shows him")
+	var rmb := InputEventMouseButton.new()
+	rmb.button_index = MOUSE_BUTTON_RIGHT
+	rmb.pressed = true
+	rmb.position = s._off() + s._man_rect(0).get_center()
+	s._gui_input(rmb)
+	_check(s._men().size() == 3, "a right click there takes him off")
+	FigurineSort.choose(FigurineSort.By.POINTS)
+	s._row = 999
+	_check(not s._shown().is_empty() and s._shown()[-1] == s._in_box()[-1], "scrolled to its end the box shows the last ones")
+	s._row = 0
 	s.close()
 	await _frames(2)
 

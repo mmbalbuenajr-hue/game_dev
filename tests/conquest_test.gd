@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_trial()
 	_records()
 	_skills()
+	await _card_words()
 	print("CONQUEST TEST: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	quit(_bad)
 
@@ -809,6 +810,29 @@ func _shows() -> void:
 		if seen < 2:
 			dull.append("%s %d" % [s.id, seen])
 	_check(dull.is_empty(), "and every bonus %s" % [dull])
+
+
+## The card beside the board: whatever it says, its words stay on the parchment.
+func _card_words() -> void:
+	var page := Control.new()
+	root.add_child(page)
+	var over: Array = []
+	page.draw.connect(func() -> void:
+		var r := ConquestScreen.CARD
+		for d in ConquestBook.units():
+			if ConquestScreen.write_figurine(page, r, d) > r.end.y - 4.0:
+				over.append(d.id)
+		for s in ConquestBook.synergies():
+			for at in range(-1, s.steps.size()):
+				if ConquestScreen.write_bonus(page, r, s, at) > r.end.y - 4.0:
+					over.append("%s %d" % [s.id, at])
+		page.set_meta(&"drawn", true))
+	for i in 10:
+		await process_frame
+		if page.has_meta(&"drawn"):
+			break
+	_check(page.has_meta(&"drawn") and over.is_empty(), "no words over the edge of the card %s" % [over])
+	page.queue_free()
 
 
 func _sorting() -> void:

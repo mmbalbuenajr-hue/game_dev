@@ -18,7 +18,8 @@ const FIRST: Array[StringName] = [&"mark", &"stun", &"freeze", &"silence", &"und
 const MINE := Color("7fb0dc")
 const THEIRS := Color("d4604a")
 const TRAILS: Array[Color] = [Color("f0e0b0"), Color("9fd860"), Color("c8ecf8"), Color("f8a040"), Color("8ce070"), Color("fff0b0"), Color("a8a49c"), Color("9be07a"), Color("8cb060"), Color("fff4a0"), Color("9fd860"), Color("e0d8c0"), Color("e8dcc0"), Color("f4f0e0"), Color("c8a070"), Color("9be07a"), Color("fff6c8")]
-const FONT := preload("res://assets/fonts/silkscreen.woff2")
+const FONT := preload("res://assets/fonts/grenze_gotisch.woff2") ## all words on the board, never in capitals
+const TALL_WORD := 12
 
 var rules: ConquestRules
 var mine: int = 0 ## which side sits at the bottom
@@ -286,27 +287,27 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 				var weak: Actor = actors[e[2]]
 				_rays.append({"kind": "guard", "from": a.at + Vector2(0, -10), "to": weak.at + Vector2(0, -10), "t": 0.0, "for": 0.45})
 				_spell(&"shield", weak.at, 0.5, 0.7)
-				_word("GUARDED!", weak, Color("cfe4f4"), 0.8)
+				_word("Guarded!", weak, Color("cfe4f4"), 0.8)
 				_sound(&"shield_block", -14.0)
 			"parry":
-				_word("TURNED!", a, Color("f4ecd0"), 0.8)
+				_word("Turned!", a, Color("f4ecd0"), 0.8)
 				_marks.append({"kind": "spark", "at": a.at + Vector2(-5 if a.left else 5, -12), "t": 0.0, "for": 0.25, "size": 7.0, "color": Color("fff0c8")})
 				_sound(&"tool_clink", -10.0)
 			"miss":
-				_word("MISS", actors[e[2]], Color("a8a49c"), 0.6)
+				_word("Miss", actors[e[2]], Color("a8a49c"), 0.6)
 			"line":
 				_line(a, foot(e[2]), int(e[3]))
 			"clean":
 				_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.5, "size": 14.0, "color": Color("d8f0b0")})
 			"purged":
 				_marks.append({"kind": "burst", "at": a.at + Vector2(0, -10), "t": 0.0, "for": 0.5, "size": 15.0, "color": Color("fff0b0")})
-				_word("BROKEN!", a, Color("fff0b0"), 0.8)
+				_word("Broken!", a, Color("fff0b0"), 0.8)
 				_sound(&"shield_break", -14.0)
 			"splash":
 				_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.3, "size": 26.0, "color": Color("f0e0b0")})
 			"undying":
 				a.states[&"undying"] = 3.0
-				_word("NOT YET!", a, Color("ff9080"), 1.0)
+				_word("Not yet!", a, Color("ff9080"), 1.0)
 				_spell(&"soul", a.at)
 			"soul":
 				_rays.append({"kind": "soul", "from": a.at + Vector2(0, -6), "to": (actors[e[2]] as Actor).at + Vector2(0, -10), "t": 0.0, "for": 0.7})
@@ -323,7 +324,7 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 				a.share = float(fight.units[a.id].health) / fight.units[a.id].most
 				a.states.clear()
 				a.rising = 1.0
-				_word("UP AGAIN!", a, Color("d8f0b0"), 1.0)
+				_word("Up again!", a, Color("d8f0b0"), 1.0)
 				_marks.append({"kind": "puff", "at": a.at, "t": 0.0, "for": 0.6, "size": 9.0, "color": Color("7a8a58")})
 				_sound(&"wood_break", -16.0)
 			"use":
@@ -337,7 +338,7 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 				a.leap = 1.0
 				_look(a, a.to)
 			"turned":
-				_word("STOPPED!", a, Color("ffd873"), 1.0)
+				_word("Stopped!", a, Color("ffd873"), 1.0)
 				a.charging = false
 			"called":
 				var u := fight.units[e[1]]
@@ -369,7 +370,7 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 				_shake = 0.6
 				_sound(&"tree_crash", -6.0)
 			"counter":
-				_word("STRONG AGAINST IT!", a, Color("f4cc68"), 1.1)
+				_word("Strong against it!", a, Color("f4cc68"), 1.1)
 			"rune":
 				_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.4, "size": 15.0, "color": Color("7ed4b0")})
 			"fall":
@@ -387,7 +388,7 @@ func _use(a: Actor, id: StringName, square: Vector2i, tick: float) -> void:
 		if a.data.rarity >= FigurineData.Rarity.EPIC and (_title.is_empty() or int(_title["rank"]) <= a.data.rarity or float(_title["t"]) > 0.9):
 			_title = {"who": a.data.display_name, "what": ability.display_name, "side": a.side, "rank": a.data.rarity, "t": 0.0}
 		elif not ability.always_on() or ability.cooldown > 2.0:
-			_word(ability.display_name.to_upper(), a, MINE.lightened(0.45) if a.side == mine else THEIRS.lightened(0.45), 1.0)
+			_word(ability.display_name, a, MINE.lightened(0.45) if a.side == mine else THEIRS.lightened(0.45), 1.0)
 	var on := foot(square) if square != Vector2i(-1, -1) else a.at
 	_look(a, on)
 	if not ability.always_on():
@@ -464,7 +465,7 @@ func _of_the_board(e: Array, tick: float) -> void:
 			if e[2] == "charge":
 				_marks.append({"kind": "fire", "at": at, "t": 0.0, "for": 0.9, "size": HEX.x * 1.4, "color": Color("f8a040")})
 				_spell(&"dig", at, 1.0, 1.7)
-				_word_at("BANG!", at + Vector2(0, -26), Color("ffd070"), 0.9)
+				_word_at("Bang!", at + Vector2(0, -26), Color("ffd070"), 0.9)
 				_sound(&"shield_slam", -8.0)
 			else:
 				_marks.append({"kind": "crack", "at": at, "t": 0.0, "for": 0.7, "size": 34.0, "color": Color("3a342e")})
@@ -480,24 +481,24 @@ func _of_the_board(e: Array, tick: float) -> void:
 				"cloud":
 					_spell(&"smoke", foot(e[4]), 1.3, 1.6)
 					_marks.append({"kind": "fire", "at": foot(e[4]), "t": 0.0, "for": 0.9, "size": HEX.x * 1.3, "color": Color("d8c040")})
-					_word_at("HOT CLOUD!", foot(e[4]) + Vector2(0, -24), Color("f0e070"), 1.0)
+					_word_at("Hot cloud!", foot(e[4]) + Vector2(0, -24), Color("f0e070"), 1.0)
 					_sound(&"spell_fire", -10.0)
 				"ember":
 					_spell(&"fire", a.at, 1.0, 1.3)
 					_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.45, "size": HEX.x * 1.4, "color": Color("fcb050")})
-					_word("IT BURSTS!", a, Color("ffc060"), 0.9)
+					_word("It bursts!", a, Color("ffc060"), 0.9)
 					_sound(&"spell_fire", -10.0)
 				"crack":
 					_marks.append({"kind": "burst", "at": a.at + Vector2(0, -8), "t": 0.0, "for": 0.45, "size": 18.0, "color": Color("d8f4fc")})
-					_word("IT CRACKS!", a, Color("d8f4fc"), 0.9)
+					_word("It cracks!", a, Color("d8f4fc"), 0.9)
 					_sound(&"spell_frost", -12.0)
 				"steam":
 					_spell(&"smoke", a.at, 1.3, 1.3)
-					_word("STEAM!", a, Color("f0ece0"), 1.0)
+					_word("Steam!", a, Color("f0ece0"), 1.0)
 					_sound(&"spell_fire", -12.0)
 				"spark":
 					_spell(&"bolt", a.at)
-					_word("IT JUMPS!", a, Color("fff4b0"), 1.0)
+					_word("It jumps!", a, Color("fff4b0"), 1.0)
 					_sound(&"spell_thunder", -12.0)
 				"ice":
 					_marks.append({"kind": "burst", "at": a.at + Vector2(0, -8), "t": 0.0, "for": 0.4, "size": 14.0, "color": Color("d8f4fc")})
@@ -599,8 +600,8 @@ func _draw_title() -> void:
 		var a := minf(minf(t * 6.0, (1.7 - t) * 3.0), 1.0)
 		var c := MINE if _title["side"] == mine else THEIRS
 		var big := FigurineArt.wide(_title["what"], 20)
-		var who := String(_title["who"]).to_upper()
-		var small := FONT.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		var who := String(_title["who"])
+		var small := FONT.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD).x
 		var half := maxf(big, small) / 2.0 + 26.0
 		var mid := size.x / 2.0
 		var y := 1.0
@@ -609,7 +610,7 @@ func _draw_title() -> void:
 			draw_rect(Rect2(mid - half + in_, y, (half - in_) * 2.0, 33), Color(0.05, 0.03, 0.03, 0.36 * a))
 		for line: float in [y, y + 32.0]:
 			draw_rect(Rect2(mid - half + 8, line, half * 2 - 16, 1), Color(c.lightened(0.2), a))
-		draw_string(FONT, Vector2(roundf(mid - small / 2.0), y + 11), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(c.lightened(0.45), a))
+		draw_string(FONT, Vector2(roundf(mid - small / 2.0), y + 11), who, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD, Color(c.lightened(0.45), a))
 		for o: Vector2 in [Vector2(1, 1), Vector2(-1, 1)]:
 			FigurineArt.write_mid(self, _title["what"], Vector2(mid, y + 27) + o, 20, Color(0.06, 0.03, 0.02, a))
 		FigurineArt.write_mid(self, _title["what"], Vector2(mid, y + 27), 20, Color(1.0, 0.9, 0.62, a))
@@ -619,8 +620,8 @@ func _draw_title() -> void:
 		var a := minf(minf(t * 5.0, (2.4 - t) * 2.5), 1.0)
 		var s: FigurineSynergy = n["synergy"]
 		var own: bool = n["side"] == mine
-		var words := s.display_name.to_upper()
-		var w := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 22.0
+		var words := s.display_name
+		var w := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD).x + 22.0
 		var row: int = down[int(own)]
 		down[int(own)] += 1
 		var at := Vector2(14.0 - (1.0 - minf(t * 5.0, 1.0)) * 12.0, size.y - 30.0 - row * 17.0) if own else Vector2(size.x - 14.0 - w + (1.0 - minf(t * 5.0, 1.0)) * 12.0, 54.0 + row * 17.0)
@@ -628,7 +629,7 @@ func _draw_title() -> void:
 		draw_rect(Rect2(at, Vector2(w, 15)), Color(0.05, 0.03, 0.03, 0.78 * a))
 		draw_rect(Rect2(at + Vector2(0, 14), Vector2(w, 1)), Color(MINE if own else THEIRS, a))
 		FigurineArt.emblem(self, s, at + Vector2(2, 0), FigurineArt.Rim.GOLD, Color(1, 1, 1, a))
-		draw_string(FONT, at + Vector2(18, 10), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.98, 0.9, 0.7, a))
+		draw_string(FONT, at + Vector2(18, 10), words, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD, Color(0.98, 0.9, 0.7, a))
 
 
 ## Nothing flies or rises any more.
@@ -663,7 +664,7 @@ func _act(a: Actor, clip: StringName, from: float = -1.0) -> void:
 
 
 func _word_at(text: String, at: Vector2, c: Color, lasts: float) -> void:
-	var half := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x / 2.0 + 4.0
+	var half := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD).x / 2.0 + 4.0
 	_words.append({"text": text, "at": at.clamp(Vector2(half, 28), Vector2(size.x - half, size.y)), "t": 0.0, "color": c, "for": lasts})
 
 
@@ -674,7 +675,7 @@ func _word(text: String, a: Actor, c: Color, lasts: float) -> void:
 				return
 	if _words.size() > 40:
 		_words.pop_front()
-	var half := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x / 2.0 + 4.0
+	var half := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD).x / 2.0 + 4.0
 	var at := (a.at + Vector2(randf_range(-5, 5), -27)).clamp(Vector2(half, 28), Vector2(size.x - half, size.y))
 	if text.length() > 4: # names don't lie on one another
 		for i in 4:
@@ -826,13 +827,13 @@ func _draw() -> void:
 			_draw_ray(m)
 	for w in _words:
 		var k := float(w["t"]) / float(w["for"])
-		var wide := FONT.get_string_size(w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		var wide := FONT.get_string_size(w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD).x
 		var at := ((w["at"] as Vector2) + Vector2(-wide / 2.0, -9.0 * (1.0 - pow(1.0 - k, 2.0)))).round()
 		var c: Color = w["color"]
 		c.a = clampf((1.0 - k) * 2.5, 0.0, 1.0)
 		for o: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-			draw_string(FONT, at + o, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.05, 0.03, 0.03, c.a * 0.9))
-		draw_string(FONT, at, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, c)
+			draw_string(FONT, at + o, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD, Color(0.05, 0.03, 0.03, c.a * 0.9))
+		draw_string(FONT, at, w["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD, c)
 	_draw_title()
 
 
@@ -852,7 +853,7 @@ func cheer(cells: Array[Vector2i], words: String, c: Color) -> void:
 	for cell in cells:
 		_marks.append({"kind": "ring", "at": foot(cell), "t": 0.0, "for": 0.7, "size": 20.0, "color": c})
 		_marks.append({"kind": "burst", "at": foot(cell) + Vector2(0, -8), "t": 0.0, "for": 0.6, "size": 13.0, "color": c.lightened(0.3)})
-	var half := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x / 2.0 + 14.0
+	var half := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD).x / 2.0 + 14.0
 	var mid := Vector2.ZERO
 	for cell in cells:
 		mid += foot(cell) / cells.size()

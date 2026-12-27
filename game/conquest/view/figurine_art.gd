@@ -71,6 +71,13 @@ static func write(ci: CanvasItem, t: String, at: Vector2, tall: int, c: Color) -
 	ci.draw_string(HAND, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, c)
 
 
+## The same with a dark line round it, for small numbers over a picture.
+static func lined(ci: CanvasItem, t: String, at: Vector2, tall: int, c: Color) -> void:
+	for o: Vector2 in [Vector2(0.8, 0), Vector2(-0.8, 0), Vector2(0, 0.8), Vector2(0, -0.8)]:
+		write(ci, t, at + o, tall, Color(0.08, 0.05, 0.03, 0.85))
+	write(ci, t, at, tall, c)
+
+
 static func wide(t: String, tall: int) -> float:
 	return HAND.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x
 

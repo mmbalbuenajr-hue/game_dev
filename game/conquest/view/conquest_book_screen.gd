@@ -520,11 +520,13 @@ func _draw() -> void:
 			press("on >", Vector2(LEFT.end.x - w - 4, LEFT.end.y - 2), leaf.bind(1))
 		FigurineArt.write_mid(self, "%d / %d" % [page + 1, _last_page() + 1], Vector2(LEFT.get_center().x, LEFT.end.y - 2), 12, SOFT)
 	var x := 606.0
-	for k: Array in [["ESC", "close"], ["Q E", "ribbons"]]:
-		x -= UiFrame.width(k[1].to_upper())
-		UiFrame.text(self, String(k[1]).to_upper(), Vector2(x, 356), MenuPage.DIM)
-		x -= UiFrame.width(k[0]) + 11.0
-		MenuPage.key_cap(self, k[0], Vector2(x, 347))
+	for k: Array in [["Esc", "Close"], ["Q E", "Ribbons"]]:
+		x -= FigurineArt.wide(k[1], 12)
+		FigurineArt.lined(self, k[1], Vector2(x, 356), 12, MenuPage.CREAM)
+		var cap := FigurineArt.wide(k[0], 11) + 9.0
+		x = floorf(x - cap - 4.0)
+		ConquestScreen.brass(self, Rect2(x, 346, cap, 13))
+		FigurineArt.write_mid(self, k[0], Vector2(x + cap / 2.0, 356), 11, MenuPage.LIT)
 		x -= 10.0
 
 
@@ -603,7 +605,7 @@ func _draw_cell(d: FigurineData, r: Rect2) -> void:
 	var pic := Rect2(r.position + Vector2(1, 1), Vector2(42, 37))
 	draw_texture_rect_region(FigurineArt.tex(String(d.id) + "_carved"), pic, Rect2(6, 2, 42, 37), Color.WHITE if n > 0 else Color(0.13, 0.08, 0.05, 0.62 if box().seen.has(d.id) else 0.38))
 	if n > 1:
-		UiFrame.text(self, "x%d" % n, r.position + Vector2(r.size.x - 3 - UiFrame.width("x%d" % n), r.size.y - 3), Color("fff2d0"))
+		FigurineArt.lined(self, "x%d" % n, r.position + Vector2(r.size.x - 3 - FigurineArt.wide("x%d" % n, 11), r.size.y - 3), 11, Color("fff2d0"))
 	if n > 0 and d.id in box().favourites:
 		_heart(r.position + Vector2(r.size.x - 9, 3))
 	elif n == 0 and not _is_known(d):
@@ -806,7 +808,7 @@ func _draw_armies() -> void:
 			_hand = &"" if _hand == d.id else d.id])
 		draw_rect(r, Color(RED, 0.2) if _hand == d.id and _from.x < 0 else Color(0.36, 0.22, 0.12, 0.2 if over else 0.12))
 		draw_texture_rect_region(FigurineArt.tex(String(d.id) + "_carved"), Rect2(r.position + Vector2(1, 0), Vector2(42, 37)), Rect2(6, 2, 42, 37), Color.WHITE if left > 0 else Color(0.4, 0.32, 0.26, 0.5))
-		UiFrame.text(self, str(d.cost), r.position + Vector2(2, 8), Color("fff2d0"))
+		FigurineArt.lined(self, str(d.cost), r.position + Vector2(3, 10), 11, Color("fff2d0"))
 		var arms := ConquestPairs.of_unit(d) # gold: with him a bonus comes together
 		for k in arms.size():
 			var gain := pairs.gain(d, arms[k]) if left > 0 and b.army().units.size() < ConquestBook.rules().max_units else ConquestPairs.Gain.NONE
@@ -814,7 +816,7 @@ func _draw_armies() -> void:
 			FigurineArt.emblem(self, arms[k], r.position + (Vector2(30, 1 + (k - arms.size() + 2) * 13) if k >= arms.size() - 2 else Vector2(1, 22)), FigurineArt.Rim.GOLD if gain == ConquestPairs.Gain.COMPLETES else FigurineArt.Rim.NONE,
 				Color.WHITE if gain == ConquestPairs.Gain.COMPLETES else Color(bright, bright, bright))
 		if left > 1:
-			UiFrame.text(self, "x%d" % left, r.position + Vector2(41 - UiFrame.width("x%d" % left), 35), Color("fff2d0"))
+			FigurineArt.lined(self, "x%d" % left, r.position + Vector2(41 - FigurineArt.wide("x%d" % left, 11), 35), 11, Color("fff2d0"))
 	x = GRID_AT.x + 2
 	for i in FigurineSort.NAMES.size():
 		x += press(FigurineSort.NAMES[i], Vector2(x, LEFT.end.y + 5), func() -> void:
