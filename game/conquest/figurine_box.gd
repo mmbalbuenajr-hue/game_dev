@@ -23,13 +23,31 @@ var armies: Array[Dictionary] = [] ## {"name": String, "army": ConquestArmy}
 var chosen: int = 0
 var has_starter: bool = false
 var _lent: Dictionary = {}
+var _trial: Dictionary = {} # id -> how many of `owned` are only there for testing (ConquestRules.all_figurines)
+var _trial_seen: Dictionary = {} # those he knows only because of that
 
 
 ## A player's box: with the free figurines everybody begins with.
 static func fresh() -> FigurineBox:
 	var b := FigurineBox.new()
 	b.give_starter()
+	b.lend_all()
 	return b
+
+
+## For testing: he can play with every figurine there is, three of each (one, if only one may stand in an army).
+func lend_all() -> void:
+	if not ConquestBook.rules().all_figurines:
+		return
+	for d in ConquestBook.units():
+		var more := (1 if d.most_in_army == 1 else 3) - count(d.id)
+		if more > 0:
+			_trial[d.id] = int(_trial.get(d.id, 0)) + more
+			owned[d.id] = count(d.id) + more
+		if not seen.has(d.id):
+			seen[d.id] = true
+			_trial_seen[d.id] = true
+	changed.emit()
 
 
 ## Some of everything (the test board).
@@ -65,9 +83,9 @@ func count(id: StringName) -> int:
 func add(id: StringName, n: int = 1, how: StringName = &"bought", day: int = 0) -> void:
 	if n <= 0 or ConquestBook.unit(id) == null:
 		return
-	var is_new := count(id) == 0 and not story.any(func(s: Dictionary) -> bool: return s["id"] == id)
+	var is_new := count(id) == int(_trial.get(id, 0)) and not story.any(func(s: Dictionary) -> bool: return s["id"] == id)
 	owned[id] = count(id) + n
-	seen[id] = true
+	see(id)
 	story.push_front({"id": id, "n": n, "how": how, "day": day})
 	if story.size() > REMEMBERS:
 		story.pop_back()
@@ -77,7 +95,7 @@ func add(id: StringName, n: int = 1, how: StringName = &"bought", day: int = 0) 
 
 ## Gives some away for good. False (and nothing happens) if he hasn't that many to spare.
 func take(id: StringName, n: int = 1) -> bool:
-	if n <= 0 or int(spare().get(id, 0)) < n:
+	if n <= 0 or int(mine().get(id, 0)) < n:
 		return false
 	owned[id] = count(id) - n
 	if owned[id] == 0:
@@ -89,6 +107,7 @@ func take(id: StringName, n: int = 1) -> bool:
 func see(id: StringName) -> void:
 	if ConquestBook.unit(id):
 		seen[id] = true
+		_trial_seen.erase(id)
 
 
 func toggle_favourite(id: StringName) -> void:
@@ -159,7 +178,15 @@ func problems(i: int = -1) -> Array[String]:
 	return ConquestDeployment.problems(armies[chosen if i < 0 else i]["army"], ConquestBook.rules(), spare())
 
 
-## How many of each he can put on a board, sell or trade now.
+## How many of each he can sell or swap now: not those on a board, nor those that are only there for testing.
+func mine() -> Dictionary:
+	var out := spare()
+	for id: StringName in _trial:
+		out[id] = mini(int(out[id]), count(id) - int(_trial[id]))
+	return out
+
+
+## How many of each he can put on a board now.
 func spare() -> Dictionary:
 	var out := {}
 	for d in ConquestBook.units():
@@ -181,8 +208,9 @@ func give_back() -> void:
 func save_state() -> Dictionary:
 	var had := {}
 	for id: StringName in owned:
-		had[String(id)] = owned[id]
-	return {"owned": had, "seen": seen.keys().map(func(k: StringName) -> String: return String(k)), "favourites": favourites.map(func(k: StringName) -> String: return String(k)),
+		if count(id) > int(_trial.get(id, 0)):
+			had[String(id)] = count(id) - int(_trial.get(id, 0))
+	return {"owned": had, "seen": seen.keys().filter(func(k: StringName) -> bool: return not _trial_seen.has(k)).map(func(k: StringName) -> String: return String(k)), "favourites": favourites.map(func(k: StringName) -> String: return String(k)),
 		"story": story.map(func(s: Dictionary) -> Array: return [String(s["id"]), s["n"], String(s["how"]), s["day"]]), "chosen": chosen, "starter": has_starter,
 		"armies": armies.map(func(a: Dictionary) -> Array: return [a["name"], (a["army"] as ConquestArmy).to_data()])}
 
@@ -190,6 +218,8 @@ func save_state() -> Dictionary:
 ## A player's from a save. One from before there were figurines gets the free ones now.
 func load_state(state: Dictionary, a_players: bool = true) -> void:
 	_lent.clear()
+	_trial.clear()
+	_trial_seen.clear()
 	owned.clear()
 	seen.clear()
 	favourites.clear()
@@ -215,4 +245,5 @@ func load_state(state: Dictionary, a_players: bool = true) -> void:
 	has_starter = bool(state.get("starter", false))
 	if a_players:
 		give_starter()
+		lend_all()
 	changed.emit()

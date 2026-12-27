@@ -11,6 +11,7 @@ var main: Node
 
 
 func _initialize() -> void:
+	ConquestBook.rules().all_figurines = false # (the real game: everybody has only his own)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			shots_dir = arg.trim_prefix("--shots=")

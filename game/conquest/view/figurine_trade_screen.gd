@@ -132,7 +132,7 @@ func _things(side: int) -> Array:
 			out.append([ConquestBook.unit(s["id"]), int(s["n"])])
 		return out
 	var box: FigurineBox = _player.figurines if side == 0 else _club.box(who.data.id)
-	var spare := box.spare()
+	var spare := box.mine() if side == 0 else box.spare()
 	for d in ConquestBook.units():
 		if int(spare[d.id]) > 0:
 			out.append([d, int(spare[d.id]) - int((_give if side == 0 else _get).get(d.id, 0))])

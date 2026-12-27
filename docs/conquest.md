@@ -114,6 +114,7 @@ As in TFT, in our own look: every people, class and way to stand has a coat of a
 items: they take no room in the bag. **Every way to get one is `box.add(id, n, how, day)`** (`how`: starter, bought, traded; quest, chest, dungeon, boss,
 gift are ready for use): it writes the story and shows the notice. `take` gives one away for good; a match only lends (`lend`, `give_back`).
 Up to 12 armies with names; `problems(i)` says what is wrong, for example after selling one that stood in it.
+**For testing** (`all_figurines` in `data/conquest/rules.tres`, on now) every hunter has all figurines, 3 of each, the once-only ones 1 (`lend_all`): to play with, not to sell or swap (`mine()`), and not saved. Switch it off for the real game.
 **The book:** menu page CROWN & CONQUEST, or F at a free table. Collection (filters, names, favourites), Armies, Bonuses, Matches, How to play.
 
 ## The town

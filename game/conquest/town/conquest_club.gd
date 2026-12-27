@@ -434,7 +434,7 @@ func deal(kind: StringName, npc: StringName, give: Dictionary, get_: Dictionary,
 		dealt.emit(false, "")
 		return
 	for id: StringName in give:
-		if int(who.figurines.spare().get(id, 0)) < int(give[id]) or int(give[id]) <= 0:
+		if int(who.figurines.mine().get(id, 0)) < int(give[id]) or int(give[id]) <= 0:
 			dealt.emit(false, "")
 			return
 	if Coop.guest():
@@ -579,7 +579,7 @@ func remote(sender: int, what: String, more: Variant) -> void:
 			_done[sender] = int(more[0])
 			var no := ""
 			for id: StringName in more[3]:
-				if kept.count(id) < int(more[3][id]):
+				if int(kept.mine().get(id, 0)) < int(more[3][id]):
 					no = "swap_no"
 			if no == "":
 				no = _do(more[1], more[2], more[3], more[4], int(more[5]), key)

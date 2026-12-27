@@ -15,6 +15,7 @@ func _army(list: Array) -> ConquestArmy:
 
 
 func _initialize() -> void:
+	ConquestBook.rules().all_figurines = false # (the real game; `_trial` looks at the other)
 	_deployment()
 	_hexes()
 	_ways()
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	_shows()
 	_pairs()
 	_box()
+	_trial()
 	_records()
 	_skills()
 	print("CONQUEST TEST: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
@@ -663,6 +665,30 @@ func _box() -> void:
 		b.delete_army()
 	b.delete_army()
 	_check(b.armies.size() == 1, "and there is always one")
+
+
+## For testing every hunter has them all, but they are not his.
+func _trial() -> void:
+	print("all of them, for testing")
+	ConquestBook.rules().all_figurines = true
+	var b := FigurineBox.fresh()
+	_check(ConquestBook.units().all(func(d: FigurineData) -> bool: return b.count(d.id) >= (1 if d.most_in_army == 1 else 3)), "a hunter has every figurine there is")
+	b.set_army(_army([["hollow_king", 3, 1], ["dragon_warden", 3, 0], ["stone_golem", 4, 0]]))
+	_check(b.problems().is_empty(), "and may play with them")
+	_check(not b.take(&"hollow_king") and b.take(&"militia"), "but sell only his own")
+	b.add(&"hollow_king", 1)
+	_check(int(b.mine()[&"hollow_king"]) == 1 and b.count(&"hollow_king") == 2, "one he buys is his")
+	var state: Dictionary = JSON.parse_string(JSON.stringify(b.save_state()))
+	_check(int(state["owned"]["hollow_king"]) == 1 and int(state["owned"]["militia"]) == 2 and not state["owned"].has("dragon_warden") and not "dragon_warden" in state["seen"], "only his own are saved")
+	var c := FigurineBox.new()
+	c.load_state(state)
+	_check(c.count(&"dragon_warden") == 1 and c.count(&"militia") == 3 and int(c.mine()[&"militia"]) == 2 and c.problems().is_empty(), "an older game gets them all, too")
+	var his := FigurineBox.new()
+	his.load_state(state, false)
+	_check(his.count(&"dragon_warden") == 0, "the townsfolk have only theirs")
+	ConquestBook.rules().all_figurines = false
+	c.load_state(state)
+	_check(c.count(&"dragon_warden") == 0 and c.count(&"hollow_king") == 1 and not c.problems().is_empty(), "switched off, everybody has what is his")
 
 
 func _records() -> void:

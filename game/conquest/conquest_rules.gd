@@ -35,6 +35,10 @@ enum TimeUp { STRENGTH, DRAW }
 @export var shot_speed: float = 14.0 ## tiles a second
 @export var step_back_every: float = 2.2 ## s between two steps back of somebody who shoots
 @export var charge_speed: float = 2.5 ## x his own, while a rider charges
+@export_group("Testing")
+## Every hunter has all figurines to play with (FigurineBox.lend_all). They are only lent: not saved, not sold, not swapped. Switch it off
+## for the real game: everybody then has just what is his.
+@export var all_figurines: bool = true
 @export_group("Town")
 ## How a townsman's box is filled, by skill (ConquestRecruiter.Skill): how many figurines, and the odds of each rarity.
 @export var box_size: Array[int] = [14, 18, 24, 30, 36, 44]
