@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FigurineSynergy" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/figurine_synergy.gd" id="1_6rdu7"]
+
+[resource]
+script = ExtResource("1_6rdu7")
+id = &"free_company"
+display_name = "Free Company"
+words = "Five or more peoples, and no more than three of each."
+kind = 2
+key = &"free_company"
+steps = PackedInt32Array(5, 7)
+powers = Array[Dictionary]([{
+"energy": 12,
+"less": 9,
+"might": 12
+}, {
+"energy": 16,
+"less": 12,
+"might": 14
+}])
+step_words = Array[String](["Nobody can prepare for them: no people is good against them, and they take a little less damage.", "When one uses an ability, the next one gets more energy and hits harder."])

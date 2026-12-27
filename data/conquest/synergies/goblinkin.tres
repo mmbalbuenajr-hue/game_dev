@@ -22,3 +22,14 @@ powers = Array[Dictionary]([{
 }])
 step_words = Array[String](["They like to hit the same enemy. The more goblins on it, the harder they hit.", "When an enemy falls, they all go wild for a while.", "More goblins come running from behind: one for every second enemy who falls, two at most."])
 plan = "It gets worse with every one who falls. Stop them early, and hit many at once."
+beats = Array[StringName]([&"wildfolk", &"ancient"])
+beats_why = Array[String](["The pack hunts one. Ten goblins hang on to each wolf.", "Few and slow against many. And goblins steal from the relic."])
+versus = {
+&"ancient": -7,
+&"elemental": 3,
+&"forsaken": 8,
+&"kingdom": 2,
+&"undead": -5,
+&"wildfolk": -4,
+&"woodland": -5
+}

@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_special()
 	_more()
 	_powers()
+	_wheel()
 	_shows()
 	_pairs()
 	_sorting()
@@ -314,14 +315,14 @@ func _abilities() -> void:
 	_check(e.strength_of(&"poison") == roundi(a.damage * 0.2) * 3, "poison adds up, three doses at most")
 	e.health = e.most / 2
 	f.heal(a, e, 1000)
-	_check(e.health == e.most / 2 + 500, "the poisoned heal half as much")
+	_check(e.health == e.most / 2 + 350, "the poisoned heal only a third")
 	f.tick = f.ticks(f.rules.healing_tires + 10.0)
 	e.states.clear()
 	f.heal(a, e, 1000)
-	_check(e.health == e.most / 2 + 1000, "and late in a fight healing gets weak")
+	_check(e.health == e.most / 2 + 850, "and late in a fight healing gets weak")
 	f.tick = f.ticks(100.0)
 	f.heal(a, e, 1000)
-	_check(e.health == e.most / 2 + 1000, "until there is none: no fight for ever")
+	_check(e.health == e.most / 2 + 850, "until there is none: no fight for ever")
 	f.tick = 0
 	ConquestStatus.give(f, e, &"freeze", 3.0, 0.0, a)
 	ConquestStatus.give(f, e, &"burn", 3.0, 0.5, a)
@@ -586,6 +587,11 @@ func _more() -> void:
 	var plain := f.hurt(f.units[0], f.units[1], f.units[1].most / 5, &"blunt")
 	ConquestStatus.give(f, f.units[1], &"chill", 5.0, 0.3, f.units[0])
 	_check(f.hurt(f.units[0], f.units[1], f.units[1].most / 5, &"blunt") > plain, "a heavy hit cracks who is very cold")
+	f = fight.call([["trapper", 3, 2]], [["light_cavalry", 3, 0], ["foot_soldier", 5, 0]])
+	for k in [1, 2]:
+		f.zones.lay(f, &"roots", f.units[0], f.units[k].cell, 0, 40)
+		f.zones._work(f, f.zones.list[-1])
+	_check(f.units[1].states.get(&"root", [0])[0] < f.units[2].states.get(&"root", [0])[0], "quick feet get out of bad ground sooner")
 	# magic and steel
 	f = fight.call([["stone_scribe", 3, 2], ["militia", 3, 0]], [["fire_acolyte", 3, 2]])
 	var got := [f.hurt(f.units[2], f.units[1], 1000, &"fire"), f.hurt(f.units[2], f.units[1], 1000, &"slash")]
@@ -739,6 +745,33 @@ func _powers() -> void:
 		g.run()
 		came = maxi(came, g.units.filter(func(u: ConquestUnit) -> bool: return u.called and u.data.id == &"goblin_grunt").size())
 	_check(came > 0 and came <= 3, "Goblins: more come running, three at most (%d)" % came)
+
+
+## Each people is good against two others, and two are good against it; a mixed army has no weak side.
+func _wheel() -> void:
+	print("the wheel")
+	var peoples := ConquestBook.synergies().filter(func(s: FigurineSynergy) -> bool: return s.kind == FigurineSynergy.Kind.FACTION)
+	_check(peoples.all(func(s: FigurineSynergy) -> bool: return s.beats.size() == 2 and s.beats_why.size() == 2 and ConquestBook.hunters(s.key).size() == 2 and not s.beats.any(func(p: StringName) -> bool: return s.key in ConquestBook.synergy(p).beats)), "every people beats two and fears two others")
+	var f := ConquestFight.between(_army([["town_sentry", 3, 0], ["militia", 4, 0]]), _army([["goblin_grunt", 3, 0], ["orc_warrior", 4, 0]]), 1)
+	f.powers.struck(f.units[0], f.units[2], 100, true)
+	_check(f.events.any(func(e: Array) -> bool: return e[0] == "counter") and f.units[0].shield > 0, "Kingdom against goblins: they close their shields")
+	var free := [["goblin_grunt", 2, 0], ["orc_warrior", 3, 0], ["militia", 4, 0], ["wolf", 5, 0], ["bone_servant", 6, 0], ["ember_monk", 1, 0]]
+	var has := func(a: Array) -> int:
+		for b in ConquestSynergies.of(_army(a)):
+			if b["synergy"].id == &"free_company":
+				return b["step"]
+		return -1
+	_check(has.call(free) == 0 and has.call(free + [["drummer", 3, 1], ["goblin_netter", 4, 1]]) == -1 and has.call(free.slice(0, 4)) == -1, "a free company: five peoples, and no more than three of one")
+	f = ConquestFight.between(_army([["town_sentry", 3, 0], ["militia", 4, 0]]), _army(free), 1)
+	_check(range(2, f.units.size()).all(func(i: int) -> bool: return f.powers.edge(f.units[0], f.units[i]) == 0), "nobody is prepared for it")
+	var won := {}
+	for pair: Array in [["kingdom", "goblinkin"], ["elemental", "woodland"], ["wildfolk", "ancient"], ["forsaken", "wildfolk"]]:
+		won[pair[0]] = 0
+		for i in 30:
+			var a := ConquestRecruiter.army(i * 13 + 5, ConquestBook.rules(), {pair[0]: 60.0}, {}, 3)
+			var b := ConquestRecruiter.army(i * 17 + 9, ConquestBook.rules(), {pair[1]: 60.0}, {}, 3)
+			won[pair[0]] += 1 if ConquestMatch.between_two(a, b, i).winner == 0 else 0
+	_check(won.values().all(func(n: int) -> bool: return n >= 14 and n <= 28), "and it shows, but nothing is sure (of 30: %s)" % won)
 
 
 ## The book's little shows: what they are about must happen before they begin again.

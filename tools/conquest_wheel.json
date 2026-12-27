@@ -1,0 +1,74 @@
+{
+	"ancient": {
+		"elemental": -5.9,
+		"forsaken": 7.7,
+		"goblinkin": 7.3,
+		"kingdom": 2.2,
+		"undead": -7.8,
+		"wildfolk": 14.1,
+		"woodland": 9.2
+	},
+	"elemental": {
+		"ancient": 5.9,
+		"forsaken": 13.1,
+		"goblinkin": -3.0,
+		"kingdom": 5.5,
+		"undead": -0.2,
+		"wildfolk": 3.5,
+		"woodland": -2.1
+	},
+	"forsaken": {
+		"ancient": -7.7,
+		"elemental": -13.1,
+		"goblinkin": -8.4,
+		"kingdom": 0.9,
+		"undead": -16.9,
+		"wildfolk": -20.0,
+		"woodland": -16.2
+	},
+	"goblinkin": {
+		"ancient": -7.3,
+		"elemental": 3.0,
+		"forsaken": 8.4,
+		"kingdom": 2.3,
+		"undead": -5.3,
+		"wildfolk": -4.1,
+		"woodland": -5.9
+	},
+	"kingdom": {
+		"ancient": -2.2,
+		"elemental": -5.5,
+		"forsaken": -0.9,
+		"goblinkin": -2.3,
+		"undead": -15.5,
+		"wildfolk": -8.6,
+		"woodland": -6.8
+	},
+	"undead": {
+		"ancient": 7.8,
+		"elemental": 0.2,
+		"forsaken": 17.0,
+		"goblinkin": 5.4,
+		"kingdom": 15.6,
+		"wildfolk": 17.8,
+		"woodland": 0.2
+	},
+	"wildfolk": {
+		"ancient": -14.1,
+		"elemental": -3.5,
+		"forsaken": 20.0,
+		"goblinkin": 4.1,
+		"kingdom": 8.6,
+		"undead": -17.8,
+		"woodland": -20.0
+	},
+	"woodland": {
+		"ancient": -9.2,
+		"elemental": 2.1,
+		"forsaken": 16.2,
+		"goblinkin": 5.9,
+		"kingdom": 6.8,
+		"undead": -0.2,
+		"wildfolk": 20.0
+	}
+}

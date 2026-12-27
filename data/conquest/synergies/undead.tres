@@ -26,3 +26,14 @@ powers = Array[Dictionary]([{
 }])
 step_words = Array[String](["The soul of one who falls goes into the nearest of the others: health and energy.", "Two of the fallen get up again, weaker.", "Once, when three have fallen, they all get up together."])
 plan = "They win long fights. A Grave Digger or holy light is bad for them."
+beats = Array[StringName]([&"woodland", &"kingdom"])
+beats_why = Array[String](["Nothing grows where the dead walk.", "Soldiers get tired and afraid. The dead do not."])
+versus = {
+&"ancient": 7,
+&"elemental": 0,
+&"forsaken": 17,
+&"goblinkin": 5,
+&"kingdom": 15,
+&"wildfolk": 17,
+&"woodland": 0
+}

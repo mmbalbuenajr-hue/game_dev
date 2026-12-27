@@ -15,7 +15,7 @@ const STAT_WORDS := {&"magic": "magic armor", &"speed": "hit speed", &"move": "w
 
 ## The columns of emblems.png (tools/make_conquest_art.py ARMS).
 const EMBLEMS: Array[StringName] = [&"kingdom", &"wildfolk", &"goblinkin", &"undead", &"woodland", &"forsaken", &"elemental", &"ancient", &"guardian", &"warrior", &"archer", &"assassin", &"cavalry", &"spearman", &"support", &"healer",
-	&"controller", &"summoner", &"commander", &"monster", &"shield_wall", &"bow_line", &"bodyguard", &"wedge"]
+	&"controller", &"summoner", &"commander", &"monster", &"shield_wall", &"bow_line", &"bodyguard", &"wedge", &"free_company", &"alliance"]
 const EMBLEM := Vector2(13, 14)
 const METAL: Array[Color] = [Color("8d8478"), Color("8d8478"), Color("d08a50"), Color("d4e0ee"), Color("fbd060")] ## the rims' colours
 enum Rim { NONE, IRON, BRONZE, SILVER, GOLD }

@@ -21,3 +21,14 @@ powers = Array[Dictionary]([{
 }])
 step_words = Array[String](["Every few hits, roots grow under an enemy's feet and hold it.", "Where something grows, Woodland friends get health back.", "A grove grows in the middle of the enemies."])
 plan = "Slow, and hard to get away from. Fire is bad for them, and so is whoever shoots from afar."
+beats = Array[StringName]([&"kingdom", &"forsaken"])
+beats_why = Array[String](["Roots break their ranks.", "Roots hold the wild ones till their rage is over."])
+versus = {
+&"ancient": -9,
+&"elemental": 2,
+&"forsaken": 16,
+&"goblinkin": 5,
+&"kingdom": 6,
+&"undead": 0,
+&"wildfolk": 20
+}

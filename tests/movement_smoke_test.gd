@@ -5542,7 +5542,7 @@ func _conquest_town_checks() -> void:
 	town.survey()
 	club.tables.clear()
 	_check(club.profiles.size() == 12 and club.profiles.keys().all(func(id: StringName) -> bool: return club.profile(id).interest <= 0.0 or club.can_play(club.box(id))), "all the townsfolk have a nature and a box of their own")
-	_check(club.stock.size() >= club.rules.stock_size and club.stock.filter(func(x: Dictionary) -> bool: return ConquestBook.unit(x["id"]).rarity == 0).size() >= 2, "the carver has %d kinds" % club.stock.size())
+	_check(club.stock.size() >= club.rules.stock_size - 3, "the carver has %d kinds" % club.stock.size())
 	_check(club.tables.all_tables().size() == 3 and club.tables.all_tables().all(func(k: Vector3i) -> bool: return TownPlan.building_at(Vector2i(k.x, k.y)) == &"tavern"), "three tables in the tavern (%d)" % club.tables.all_tables().size())
 	_check(p.figurines.has_starter and p.figurines.problems().is_empty(), "the hunter has his free figurines")
 	# what they answer

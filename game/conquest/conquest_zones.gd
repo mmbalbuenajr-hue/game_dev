@@ -159,11 +159,20 @@ func _work(f: ConquestFight, z: Zone) -> void:
 
 
 func _give(f: ConquestFight, z: Zone, by: ConquestUnit, u: ConquestUnit, effects: Array[FigurineEffect]) -> void:
+	var quick := u.side != z.side and u.data.is_quick() # (they are through before it closes)
+	if quick:
+		if u.charging: # at full gallop
+			return
+		ConquestStatus.give(f, u, &"swift", 1.5, 0.4, u) # out of here, and at whoever did this!
+		ConquestStatus.give(f, u, &"haste", 2.0, 0.35, u)
+		ConquestStatus.give(f, u, &"might", 2.0, 0.25, u)
 	for x in effects:
 		if x.only != &"" and not ConquestAbilities.fits(f, by, u, x.only):
 			continue
 		if x.kind == FigurineEffect.Kind.DAMAGE:
-			f.hurt(by, u, by.damage * roundi(x.power * z.power) / 100, by.data.damage_kind)
+			f.hurt(by, u, by.damage * roundi(x.power * z.power * (0.5 if quick else 1.0)) / 100, by.data.damage_kind)
+		elif quick and x.kind == FigurineEffect.Kind.STATUS:
+			ConquestStatus.give(f, u, x.status, x.seconds * 0.4, x.power, by)
 		elif x.kind == FigurineEffect.Kind.HEAL:
 			f.heal(by, u, by.damage * roundi(x.power * z.power) / 100)
 		else:

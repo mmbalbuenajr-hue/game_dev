@@ -31,7 +31,7 @@ const BONDS := {
 	&"kingdom": [&"banner", Color("f4cc68")], &"wildfolk": [&"claw", Color("e08850")], &"goblinkin": [&"cry", Color("9cc050")], &"undead": [&"soul", Color("8cdcb8")], &"woodland": [&"roots", Color("88b050")], &"forsaken": [&"blood", Color("d04438")],
 	&"elemental": [&"fire", Color("a8e0f0")], &"ancient": [&"soul", Color("8cdcb8")], &"guardian": [&"shield", Color("c8d8e4")], &"warrior": [&"heavy", Color("f0dca0")], &"archer": [&"mark", Color("f0dca0")], &"assassin": [&"shadow", Color("b088c8")],
 	&"cavalry": [&"dust", Color("d8b078")], &"spearman": [&"thrust", Color("e0e8ec")], &"healer": [&"holy", Color("f8e4a0")], &"support": [&"banner", Color("f4cc68")], &"controller": [&"smoke", Color("a89484")], &"summoner": [&"night", Color("b088c8")],
-	&"commander": [&"cry", Color("f4cc68")], &"monster": [&"claw", Color("e05c40")],
+	&"alliance": [&"horn", Color("f0d088")], &"free_company": [&"banner", Color("e8dcc0")], &"commander": [&"cry", Color("f4cc68")], &"monster": [&"claw", Color("e05c40")],
 }
 
 

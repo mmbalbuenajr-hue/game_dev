@@ -12,8 +12,7 @@ signal dealt(ok: bool, words: String)
 const FOLK := "res://data/conquest/folk/"
 const CARVER := &"ansel"
 const COUNTERS := {"archer": ["assassin", "cavalry"], "cavalry": ["spearman", "goblin_netter"], "guardian": ["controller", "archer", "woodcutter", "goblin_alchemist"], "monster": ["spearman", "goblin_netter"], "assassin": ["guardian", "warrior", "watchman", "town_sentry"], "warrior": ["guardian", "controller"],
-	"spearman": ["archer"], "summoner": ["assassin", "candle_keeper", "ancient_sentinel"], "healer": ["assassin", "goblin_archer", "plague_rat"], "controller": ["assassin", "archer", "royal_standard_bearer", "relic_guardian"], "commander": ["assassin"], "support": ["assassin"],
-	"undead": ["grave_digger", "grave_hound", "battle_cleric"], "woodland": ["fire_acolyte", "ember_monk", "woodcutter"], "elemental": ["relic_guardian", "stone_scribe"]} ## what helps against a class or a people: classes and single figurines
+	"spearman": ["archer"], "summoner": ["assassin", "candle_keeper", "ancient_sentinel"], "healer": ["assassin", "goblin_archer", "plague_rat"], "controller": ["assassin", "archer", "royal_standard_bearer", "relic_guardian"], "commander": ["assassin"], "support": ["assassin"]} ## what helps against a class: classes and single figurines (against a people: ConquestBook.hunters)
 
 var town: Settlement
 var rules: ConquestRules
@@ -133,10 +132,11 @@ func can_play(b: FigurineBox, less: Dictionary = {}) -> bool:
 func army_for(npc: StringName, against: String, seed_: int) -> ConquestArmy:
 	var p := profile(npc)
 	var likes := p.likes()
-	if p.skill >= ConquestRecruiter.Skill.EXPERT:
-		for role: String in habits.get(against, {}):
-			for good: String in COUNTERS.get(role, []):
-				likes[good] = float(likes.get(good, 0.0)) + 0.35 * int(habits[against][role])
+	if p.skill >= ConquestRecruiter.Skill.EXPERIENCED: # what will he bring this time? The same as last time, or not?
+		if seed_ % 3 != 0:
+			_guess(likes, habits.get(against, {}), 0.35)
+		elif seed_ % 2 == 0: # he is not sure: something that is good against all
+			likes["mix"] = 1.0
 	var tried: Array = _best.get(npc, [])
 	if not tried.is_empty() and seed_ % 5 != 0: # (now and then something new)
 		var known: ConquestArmy = tried[seed_ / 5 % tried.size()]
@@ -147,6 +147,15 @@ func army_for(npc: StringName, against: String, seed_: int) -> ConquestArmy:
 
 
 ## At dawn those who are good at it think out a few armies, with what is in their boxes now and what the hunters like to play.
+func _guess(likes: Dictionary, last: Dictionary, much: float) -> void:
+	for what: String in last:
+		for good: String in COUNTERS.get(what, []):
+			likes[good] = float(likes.get(good, 0.0)) + much * int(last[what])
+		if int(last[what]) >= 4: # a people: the two that are good against it
+			for s in ConquestBook.hunters(StringName(what)):
+				likes[String(s.id)] = float(likes.get(String(s.id), 0.0)) + much * int(last[what])
+
+
 func _practise() -> void:
 	if not OS.has_feature("threads") and OS.has_feature("web") or _practice != null:
 		return
@@ -156,9 +165,7 @@ func _practise() -> void:
 		if p.skill >= ConquestRecruiter.Skill.EXPERT and p.interest > 0.0:
 			var likes := p.likes()
 			for player: String in habits:
-				for role: String in habits[player]:
-					for good: String in COUNTERS.get(role, []):
-						likes[good] = float(likes.get(good, 0.0)) + 0.2 * int(habits[player][role])
+				_guess(likes, habits[player], 0.2)
 			who.append([id, likes, box(id).owned.duplicate(), 3 if p.skill == ConquestRecruiter.Skill.EXPERT else 6, randi() & 0xfffffff])
 	var by := rules
 	_enough = false

@@ -29,3 +29,14 @@ powers = Array[Dictionary]([{
 }])
 step_words = Array[String](["The relic fills while they live. When it is full, the next ability of theirs is much stronger and wider.", "It is stronger still.", "Old stones wake under the enemies: slow, and no abilities."])
 plan = "Few and dear. Be quick, before the relic is full."
+beats = Array[StringName]([&"elemental", &"undead"])
+beats_why = Array[String](["Old stones swallow fire and ice.", "Old signs keep the graves shut."])
+versus = {
+&"elemental": -5,
+&"forsaken": 7,
+&"goblinkin": 7,
+&"kingdom": 2,
+&"undead": -7,
+&"wildfolk": 14,
+&"woodland": 9
+}

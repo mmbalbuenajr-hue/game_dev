@@ -83,7 +83,14 @@ static func _pick(dice: RandomNumberGenerator, rules: ConquestRules, taste: Dict
 					continue
 				w *= 0.6 + d.cost * 0.4 # (many small ones fill the rows too soon)
 				w *= 0.5 if n > 0 else 1.0
-				if out.any(func(o: FigurineData) -> bool: return o.factions().any(func(f: StringName) -> bool: return f in d.factions())):
+				if taste.has("mix"): # a free company: somebody new, and no more than three of a people
+					var most := 0
+					for f in d.factions():
+						most = maxi(most, out.filter(func(o: FigurineData) -> bool: return f in o.factions()).size())
+					if most >= ConquestSynergies.MOST_OF_ONE:
+						continue
+					w *= 3.0 if most == 0 else 1.0
+				elif out.any(func(o: FigurineData) -> bool: return o.factions().any(func(f: StringName) -> bool: return f in d.factions())):
 					w *= 1.0 + 0.4 * skill # they belong together
 				if behind(d) == (front * 2 < out.size() + 1): # somebody must stand in front
 					w *= 0.25
@@ -128,6 +135,15 @@ static func worth(who: Array[FigurineData], taste: Dictionary = {}, skill: int =
 			for j in range(i + 1, who.size()):
 				pairs += ConquestLore.together(who[i], who[j])
 		sum += EYE[skill] * (6.0 * pairs / (who.size() * who.size()) + (0.5 if has.has(&"hold") else 0.0) + (0.5 if has.has(&"heal") else 0.0) + (0.3 if has.has(&"watch") or has.has(&"stop") or has.has(&"taunt") else 0.0) + (0.4 if has.has(&"crowd") else 0.0))
+	if skill >= Skill.INTERMEDIATE: # one people, two, or a bit of everything: each is a way
+		var peoples := {}
+		for d in who:
+			for p in d.factions():
+				peoples[p] = int(peoples.get(p, 0)) + 1
+		if peoples.size() >= 5 and peoples.values().max() <= ConquestSynergies.MOST_OF_ONE:
+			sum += 1.6 * EYE[skill]
+		elif peoples.values().max() <= ConquestSynergies.ALLIES.y and peoples.values().filter(func(n: int) -> bool: return n >= ConquestSynergies.ALLIES.x).size() >= 2:
+			sum += 1.6 * EYE[skill]
 	var share := float(front) / who.size()
 	sum -= maxf(0.5 - share, 0.0) * 14.0 + maxf(share - 0.85, 0.0) * 5.0
 	if not roles.has(R.GUARDIAN):

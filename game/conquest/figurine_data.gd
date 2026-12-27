@@ -95,6 +95,11 @@ func shoots() -> bool:
 	return attack_range > 2 and role != Role.SPEARMAN
 
 
+## Riders, assassins, wolves: bad ground hardly holds them.
+func is_quick() -> bool:
+	return move_speed >= 1.9
+
+
 func is_magic() -> bool:
 	return damage_kind in MAGIC
 

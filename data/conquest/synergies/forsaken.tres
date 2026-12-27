@@ -24,3 +24,14 @@ powers = Array[Dictionary]([{
 }])
 step_words = Array[String](["When they are hurt, they pay with their blood: every hit is much harder, and costs them a little health.", "When one of them falls, the others run and hit faster.", "The first two who should fall fight on for three seconds, twice as wild."])
 plan = "Dangerous when they are nearly dead. Finish one before you start with the next."
+beats = Array[StringName]([&"goblinkin", &"wildfolk"])
+beats_why = Array[String](["The more goblins stand round them, the wilder they fight.", "The pack goes for who is hurt. Hurt Forsaken are the most dangerous."])
+versus = {
+&"ancient": -7,
+&"elemental": -13,
+&"goblinkin": -8,
+&"kingdom": 0,
+&"undead": -16,
+&"wildfolk": -20,
+&"woodland": -16
+}

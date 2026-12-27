@@ -9,6 +9,7 @@ const ON_FOOT: Array[int] = [R.GUARDIAN, R.WARRIOR, R.SPEARMAN]
 
 var f: ConquestFight
 var has: Array[Dictionary] = [{}, {}] ## each side: bonus id -> its powers
+var steps: Array[Dictionary] = [{}, {}] ## each side: bonus id -> the step reached
 var _mem: Array[Dictionary] = [{}, {}] # each side: name -> tick or number
 var _empty: bool = true
 
@@ -24,6 +25,7 @@ func join(side: int, army: ConquestArmy, first: int) -> void:
 		if int(found["step"]) < 0 or s.powers.size() <= int(found["step"]):
 			continue
 		has[side][s.id] = s.powers[found["step"]]
+		steps[side][s.id] = int(found["step"])
 		_empty = false
 		for i: int in found["who"]:
 			f.units[first + i].bonds[s.id] = has[side][s.id]
@@ -330,6 +332,28 @@ func _relic(side: int) -> void:
 
 ## An ability is used: how strong it is, in percent.
 func used(u: ConquestUnit) -> int:
+	if u.bonds.has(&"alliance"): # an ally comes to help
+		var to: ConquestUnit = null
+		for a in f.units:
+			if a.alive and a.side == u.side and a.id != u.id and a.bonds.has(&"alliance") and a.data.faction != u.data.faction and (to == null or f.nav.gap(a.cell, u.cell) < f.nav.gap(to.cell, u.cell)):
+				to = a
+		if to:
+			_give(to, &"might", 4.0, float(u.bonds[&"alliance"]["might"]), u)
+			_give(to, &"swift", 4.0, 30.0, u)
+			if f.tick >= int(_mem[u.side].get(&"allies", 0)):
+				_mem[u.side][&"allies"] = f.tick + f.ticks(4.0)
+				_show(u.side, &"alliance", to)
+	if u.bonds.has(&"free_company"): # one shows it to the next, who is of another people
+		var to: ConquestUnit = null
+		for a in f.units:
+			if a.alive and a.side == u.side and a.id != u.id and not a.called and a.data.faction != u.data.faction and (to == null or f.nav.gap(a.cell, u.cell) < f.nav.gap(to.cell, u.cell)):
+				to = a
+		if to:
+			to.charge_up(int(u.bonds[&"free_company"]["energy"]) * 100)
+			_give(to, &"might", 3.0, float(u.bonds[&"free_company"]["might"]), u)
+			if f.tick >= int(_mem[u.side].get(&"company", 0)):
+				_mem[u.side][&"company"] = f.tick + f.ticks(4.0)
+				_show(u.side, &"free_company", to)
 	if u.bonds.has(&"controller") and u.target >= 0:
 		var p: Dictionary = u.bonds[&"controller"]
 		var e := f.units[u.target]
@@ -341,6 +365,77 @@ func used(u: ConquestUnit) -> int:
 		_show(u.side, &"ancient", u)
 		return 100 + int(u.bonds[&"ancient"]["more"])
 	return 100
+
+
+## Percent more harm `u` does to `e` because his people knows how to fight that one (the wheel). Only when both stand together as a
+## people; nobody can prepare for a free company.
+func edge(u: ConquestUnit, e: ConquestUnit) -> int:
+	if u.bonds.is_empty() or e.bonds.is_empty() or e.bonds.has(&"free_company") or u.bonds.has(&"free_company"):
+		return 0
+	var sum := 0
+	for p in u.data.factions():
+		if not u.bonds.has(p):
+			continue
+		var s := ConquestBook.synergy(p)
+		for o in e.data.factions():
+			if e.bonds.has(o) and s.versus.has(o):
+				sum += int(s.versus[o]) * mini(steps[u.side].get(p, 0) + 1, 3) / 3
+	if e.bonds.has(&"alliance") and sum > 0: # his ally covers him
+		sum = sum * (100 - int(e.bonds[&"alliance"]["cover"])) / 100
+	return clampi(sum, -45, 60)
+
+
+## And what he does besides, to the two peoples his own is good against (each figurine feels it once in a while).
+func _counter(u: ConquestUnit, e: ConquestUnit) -> void:
+	if e.bonds.is_empty() or e.bonds.has(&"free_company") or u.bonds.has(&"free_company"):
+		return
+	for p in u.data.factions():
+		if not u.bonds.has(p):
+			continue
+		for o in ConquestBook.synergy(p).beats:
+			if not o in e.data.factions() or not e.bonds.has(o) or f.tick < int(e.mind.get(&"counter", 0)):
+				continue
+			e.mind[&"counter"] = f.tick + f.ticks(4.0 if not e.bonds.has(&"alliance") else 8.0)
+			if f.tick >= int(_mem[u.side].get(&"counter", 0)):
+				_mem[u.side][&"counter"] = f.tick + f.ticks(3.0)
+				_show(u.side, p, u)
+				f.happened(["counter", u.id, e.id])
+			match p:
+				&"forsaken": # the more there are of them, the wilder he gets
+					_give(u, &"thirst", 3.0, 25.0)
+					_give(u, &"haste", 3.0, 15.0)
+				&"goblinkin": # they hang on to him, and steal what the relic has
+					_give(e, &"slow", 2.0, 25.0, u)
+					if o == &"ancient":
+						_mem[e.side][&"relic"] = maxi(int(_mem[e.side].get(&"relic", 0)) - 50, 0)
+				&"wildfolk": # on him before he is ready
+					e.energy = e.energy * 7 / 10
+					_give(e, &"bleed", 3.0, 12.0, u)
+				&"ancient":
+					if o == &"undead": # the old signs keep the graves shut
+						_give(e, &"laid", 5.0, 0.0, u)
+					else: # and swallow fire and ice
+						_give(e, &"dull", 3.0, 35.0, u)
+						_give(u, &"runed", 3.0, 35.0)
+				&"elemental":
+					_give(e, &"sick", 4.0, 60.0, u)
+					if o == &"undead": # burnt bones don't get up
+						_give(e, &"laid", 5.0, 0.0, u)
+					else: # and the wood burns down
+						f.zones.cut_down(f, u.side, e.cell, 1)
+						f.zones.lit(f, u, e.cell, 1)
+				&"undead":
+					if o == &"woodland": # nothing grows where they walk
+						_give(e, &"sick", 4.0, 70.0, u)
+					else: # and the living are afraid
+						_give(e, &"weak", 3.0, 20.0, u)
+				&"woodland": # held fast
+					_give(e, &"root", 0.9, 0.0, u)
+					_give(e, &"lame", 3.0, 30.0, u)
+				&"kingdom": # behind closed shields
+					_give(u, &"guard", 3.0, 200.0)
+					u.shield = maxi(u.shield, u.most * 7 / 100)
+					f.happened(["shield", u.id, u.shield])
 
 
 ## How much more `u` wants to fight `e` (taken from ConquestBrain's score).
@@ -394,6 +489,7 @@ func weigh(u: ConquestUnit, e: ConquestUnit, raw: int) -> int:
 func struck(u: ConquestUnit, e: ConquestUnit, got: int, blow: bool) -> void:
 	if u.bonds.is_empty() or not u.alive:
 		return
+	_counter(u, e)
 	if u.mind.has(&"great") and blow:
 		u.mind.erase(&"great")
 		f.shove(e, u.cell, 1, true)

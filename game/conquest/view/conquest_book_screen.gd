@@ -29,7 +29,8 @@ const PAGES: Array = [ # how to play: [title, words, figurines shown]
 	["Abilities", "The yellow bar is energy. It grows with time, with every hit, and when a figurine is hurt. When it is full, the figurine uses its ability. Some abilities wait for their moment and need no energy. Look at the page of a figurine and click on What it can do: you see it at work.", [&"fire_acolyte", &"battle_priest", &"thunder_shaman"]],
 	["Bonuses", "Every figurine has a people and a class, each with a coat of arms. Same coat of arms: they belong together. When it shines gold in your box, that figurine brings a bonus now. With two, four or six different ones the army does something new: the pack chooses its prey, the dead get up, roots grow. Two of the same figurine count only once. See it on the page Bonuses.", [&"goblin_grunt", &"goblin_archer", &"goblin_spearman", &"orc_warrior"]],
 	["The ground", "Many figurines change the ground. Mud, webs and roots hold feet. Mushrooms and holy ground heal. Thorns, pikes and pillars are walls: enemies must walk around them, but arrows fly over. An axe cuts walls down. Red ground that shakes? Something comes up there. Get away!", [&"thorn_matriarch", &"mushroom_keeper", &"skeletal_pikeman", &"woodcutter"]],
-	["What meets what", "Fire on acid or mushrooms makes a hot cloud. Fire on ice makes steam. A very cold enemy cracks under a heavy hit. Mud makes roots hold longer. Old stones stop magic, but not steel. A Grave Digger or a Grave Hound keeps the dead down. A candle makes called helpers weak.", [&"goblin_alchemist", &"ember_monk", &"grave_hound", &"candle_keeper"]],
+	["What meets what", "Fire on acid or mushrooms makes a hot cloud. Fire on ice makes steam. A very cold enemy cracks under a heavy hit. Mud makes roots hold longer, but quick feet run through it. Old stones stop magic, not steel. Poison stops healing. A fire pot is worst for those who stand close together. Guardians catch who jumps past them.", [&"goblin_alchemist", &"ember_monk", &"grave_hound", &"candle_keeper"]],
+	["Think ahead", "You never see the other army before the fight. So guess! Each people beats the next two on the wheel and fears the two before it. Or play it safe: a Free Company has no weak side.", []],
 	["How to win", "The last army that stands wins. If both fall together, it is a draw. When the time is over, the army with more strength left wins. You need no king. But a good leader helps!", [&"village_champion", &"shield_captain", &"crownless_king"]],
 	["Play!", "Talk to the people in the town and ask them. They have more time in the evening. They also play against each other: go to their table and watch. Other hunters in your world? Ask them on the menu page PLAY TOGETHER.", [&"peasant_levy", &"trapper", &"war_hound"]],
 ]
@@ -916,6 +917,21 @@ func _draw_bonuses() -> void:
 		y = FigurineArt.passage(self, FigurineArt.step_words(s, i), o + Vector2(18, y - 1), RIGHT.size.x - 18, 13, INK) - o.y + 4
 	if s.kind == FigurineSynergy.Kind.FORMATION:
 		return
+	if not s.beats.is_empty(): # the wheel
+		for k in 2:
+			var them: Array = s.beats.map(func(p: StringName) -> FigurineSynergy: return ConquestBook.synergy(p)) if k == 0 else ConquestBook.hunters(s.key)
+			var x := 2.0
+			write(["Good against", "Look out for"][k], o + Vector2(x, y + 4 + k * 15), 13, [GREEN, RED][k])
+			x = 72.0
+			for i in them.size():
+				var at := o + Vector2(x, y + 4 + k * 15)
+				FigurineArt.emblem(self, them[i], at + Vector2(0, -11))
+				var why: String = s.beats_why[i] if k == 0 else (them[i] as FigurineSynergy).beats_why[(them[i] as FigurineSynergy).beats.find(s.key)]
+				if _spot(Rect2(at + Vector2(-2, -12), Vector2(90, 15)), func() -> void: _bonus = all.find(them[i])):
+					_say(why)
+				write(FigurineArt.kin(them[i]), at + Vector2(17, 0), 13)
+				x += 94.0
+		y += 32.0
 	rule_(o + Vector2(0, y - 7), RIGHT.size.x)
 	press("Watch it", o + Vector2(4, y + 5), func() -> void: _watch = true, _watch, 13)
 	press("Who belongs to it", o + Vector2(64, y + 5), func() -> void: _watch = false, not _watch, 13)
@@ -940,6 +956,47 @@ func _draw_bonuses() -> void:
 			_say(d.display_name)
 		draw_texture_rect_region(FigurineArt.tex(String(d.id) + "_carved"), Rect2(r.position + Vector2(1, 1), Vector2(42, 37)), Rect2(6, 2, 42, 37), Color.WHITE if box().count(d.id) > 0 else Color(0.13, 0.08, 0.05, 0.4))
 		i += 1
+
+
+## The peoples in a ring; from the one he points at, red arrows go to the two it beats.
+func _draw_wheel(mid: Vector2, wide: float) -> void:
+	var ring: Array[FigurineSynergy] = [ConquestBook.synergy(&"kingdom")]
+	while ring.size() < 8: # (each beats the next one first)
+		ring.append(ConquestBook.synergy(_next_on_wheel(ring[-1])))
+	var spots: Array[Vector2] = []
+	var over := int(_t / 2.0) % 8
+	for i in 8:
+		spots.append(mid + Vector2(sin(i * TAU / 8.0) * wide * 1.9, -cos(i * TAU / 8.0) * wide))
+		if _spot(Rect2(spots[i] - Vector2(30, 14), Vector2(60, 28)), func() -> void:
+			_bonus = ConquestBook.synergies().find(ring[i])
+			turn_to(2)):
+			over = i
+	for i in 8:
+		draw_line(spots[i].lerp(spots[(i + 1) % 8], 0.2).round(), spots[i].lerp(spots[(i + 1) % 8], 0.8).round(), Color(SOFT, 0.25), 1.0)
+	for k: int in [1, 2]:
+		_arrow(spots[over], spots[(over + k) % 8], GREEN)
+		_arrow(spots[(over + 8 - k) % 8], spots[over], Color(RED, 0.55))
+	for i in 8:
+		var beaten := posmod(i - over, 8) in [1, 2]
+		var beats_him := posmod(i - over, 8) in [6, 7]
+		FigurineArt.emblem(self, ring[i], spots[i] - Vector2(6, 12), FigurineArt.Rim.GOLD if i == over else FigurineArt.Rim.NONE)
+		FigurineArt.write_mid(self, FigurineArt.kin(ring[i]), spots[i] + Vector2(0, 13), 13, INK if i == over else (GREEN if beaten else (RED if beats_him else SOFT)))
+	var s := ring[over]
+	FigurineArt.passage(self, "%s: %s" % [FigurineArt.kin(ConquestBook.synergy(s.beats[0])), s.beats_why[0]], Vector2(mid.x - 128, mid.y + wide + 32), 258, 13, GREEN)
+	FigurineArt.passage(self, "%s: %s" % [FigurineArt.kin(ConquestBook.synergy(s.beats[1])), s.beats_why[1]], Vector2(mid.x - 128, mid.y + wide + 58), 258, 13, GREEN)
+
+
+static func _next_on_wheel(s: FigurineSynergy) -> StringName: # of the two it beats, the one that beats the other
+	return s.beats[0] if s.beats[1] in ConquestBook.synergy(s.beats[0]).beats else s.beats[1]
+
+
+func _arrow(from: Vector2, to: Vector2, c: Color) -> void:
+	var d := (to - from).normalized()
+	var a := from + d * 24.0
+	var b := to - d * 22.0
+	draw_line(a.round(), b.round(), c, 2.0)
+	for s in [-1, 1]:
+		draw_line(b.round(), (b - d * 6.0 + d.orthogonal() * 4.0 * s).round(), c, 2.0)
 
 
 func _draw_matches() -> void:
@@ -994,6 +1051,9 @@ func _draw_lessons() -> void:
 		head(PAGES[n][0], r.position + Vector2(0, 18), r.size.x, 22)
 		var y := FigurineArt.passage(self, PAGES[n][1], r.position + Vector2(0, 42), r.size.x, 16, INK, 17.0)
 		var who: Array = PAGES[n][2]
+		if who.is_empty():
+			_draw_wheel(Vector2(r.get_center().x, y + 62), 50.0)
+			continue
 		var wide := minf(r.size.x / who.size(), 62.0)
 		var x := r.get_center().x - wide * who.size() / 2.0
 		draw_rect(Rect2(r.position.x, y + 16, r.size.x, 60), Color(0.36, 0.22, 0.12, 0.12))

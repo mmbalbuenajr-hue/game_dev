@@ -10,7 +10,7 @@ extends RefCounted
 ## ["push", id, from, to]  ["guarded", who took it, whom he saved]  ["parry", id, by]  ["miss", id, target]  ["line", id, tile, reach]  ["clean", id]
 ## ["purged", id]  ["undying", id]  ["power", side, bonus id, unit or -1, tile] (ConquestPowers)  ["soul", from id, to id]
 ## ["react", what, id, radius] (elements)  ["zone", ...], ["gone", ...], ["fell_down", index, kind, side, tile] (ConquestZones)
-## ["bones", id of the fallen, id of who uses him]  ["under", id, tile where he will come up]  ["up", id, tile]  ["rune", id, amount]
+## ["bones", id of the fallen, id of who uses him]  ["under", id, tile where he will come up]  ["up", id, tile]  ["rune", id, amount]  ["counter", id, id of whom his people is good against]
 
 const A := FigurineAbility.Aim
 const LOOK := 4 ## ticks between two tries at what can't be done now
@@ -349,6 +349,11 @@ func set_off(u: ConquestUnit, e: ConquestUnit) -> void:
 
 ## Somebody jumps or rides at `e`: who keeps watch there is ready for him.
 func watched(u: ConquestUnit, e: ConquestUnit) -> void:
+	for g in units: # guardians near turn round and hold him by the coat
+		if g.alive and g.side == e.side and g.data.role == FigurineData.Role.GUARDIAN and g.id != e.id and not g.is_held() and nav.gap(g.cell, e.cell) <= 2:
+			g.target = u.id
+			g.think = ticks(2.5)
+			ConquestStatus.give(self, u, &"slow", 1.5, 0.3, g)
 	for w in units:
 		if w.side == e.side and ConquestAbilities.waits(w, A.WATCH) and nav.gap(w.cell, e.cell) <= w.ability.radius:
 			ConquestAbilities.moment(self, w, u.cell)
@@ -486,6 +491,8 @@ func _land() -> void:
 			for x: FigurineEffect in b["effects"]:
 				if x.kind == FigurineEffect.Kind.ZONE and b["ability"] and from.ability.aim in [A.AREA, A.BURROW]:
 					zones.lay(self, x.status, from, b["tile"], int(b["round"]) + (1 if from.boost > 100 else 0), ticks(x.seconds) * from.boost / 100, from.boost)
+		if int(b["to"]) < 0 and whom.size() > 2: # the closer they stand together, the worse it is
+			b["raw"] = int(b["raw"]) * (100 + mini(whom.size() - 2, 4) * 9) / 100
 		if b["ability"] and from.data.damage_kind == &"fire" and int(b["raw"]) > 0:
 			zones.lit(self, from, b["tile"], b["round"])
 		for e in whom:
@@ -578,6 +585,8 @@ func hurt(from: ConquestUnit, e: ConquestUnit, raw: int, kind: StringName, bare:
 	var worth := roundi(rules.armor_worth * 100.0)
 	var plate := e.magic_resist if kind in FigurineData.MAGIC else maxi(e.armor + e.strength_of(&"guard") - e.strength_of(&"broken"), 0)
 	plate = plate * (100 - pierce) / 100
+	if not kind in ConquestStatus.WOUNDS:
+		raw = raw * (100 + powers.edge(from, e)) / 100
 	if e.data.role in from.data.strong_against and not kind in ConquestStatus.WOUNDS:
 		raw += raw * roundi(rules.strong_worth * 100.0) / 100
 	if kind in e.data.weak_to:
@@ -607,6 +616,10 @@ func hurt(from: ConquestUnit, e: ConquestUnit, raw: int, kind: StringName, bare:
 		e.rune -= on_rune
 		got = maxi(got - on_rune, 1)
 		happened(["rune", e.id, e.rune])
+	if e.bonds.has(&"free_company"):
+		got = maxi(got * (100 - int(e.bonds[&"free_company"]["less"])) / 100, 1)
+	elif e.bonds.has(&"alliance"):
+		got = maxi(got * (100 - int(e.bonds[&"alliance"]["less"])) / 100, 1)
 	if not kind in ConquestStatus.WOUNDS:
 		got = powers.shared(e, got)
 	var on_shield := mini(e.shield, got)
@@ -679,7 +692,7 @@ func come_up(u: ConquestUnit) -> void:
 		deliver(u, u.ability.effects, -1, at, u.ability.radius, 1, 0)
 
 
-## Healing: half as much for the poisoned, and less and less when a fight drags on (rules.healing_tires).
+## Healing: a third as much for the poisoned, and less and less when a fight drags on (rules.healing_tires).
 func heal(from: ConquestUnit, a: ConquestUnit, amount: int) -> void:
 	var late := tick / rules.ticks_per_second - roundi(rules.healing_tires)
 	if late > 0:
@@ -687,7 +700,7 @@ func heal(from: ConquestUnit, a: ConquestUnit, amount: int) -> void:
 	if a.has(&"sick"):
 		amount = amount * (100 - mini(a.strength_of(&"sick"), 80)) / 100
 	elif a.has(&"poison") or a.has(&"plague"):
-		amount /= 2
+		amount = amount * 35 / 100
 	var got := mini(amount, a.most - a.health)
 	if got <= 0 or a.health <= 0:
 		return

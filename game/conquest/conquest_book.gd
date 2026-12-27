@@ -28,6 +28,11 @@ static func units() -> Array[FigurineData]:
 	return _order
 
 
+## The two peoples that are good against `people`.
+static func hunters(people: StringName) -> Array[FigurineSynergy]:
+	return synergies().filter(func(s: FigurineSynergy) -> bool: return people in s.beats)
+
+
 static func synergies() -> Array[FigurineSynergy]:
 	_read()
 	return _synergies

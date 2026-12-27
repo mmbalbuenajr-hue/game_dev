@@ -17,7 +17,7 @@ const K := FigurineEffect.Kind.EXECUTE
 const OUT := "res://data/conquest/"
 const TUNING := "res://tools/conquest_tuning.json"
 
-const RARITY := [1.76, 1.52, 1.73, 2.02, 2.32, 2.75] ## health and damage, each
+const RARITY := [1.91, 1.86, 1.77, 2.09, 2.38, 2.82] ## health and damage, each
 # health, damage, attacks/s, range, armor, magic, tiles/s, crit
 const ROLES := {
 	R.GUARDIAN: [112, 6, 0.7, 1, 4, 1, 1.3, 0.03], R.WARRIOR: [72, 7.5, 0.9, 1, 1.5, 0, 1.6, 0.07], R.ARCHER: [35.5, 5.7, 0.8, 4, 0, 0, 1.4, 0.08],
@@ -403,8 +403,24 @@ const SYNERGIES := {
 	"bow_line": ["Bow Line", "3 or more archers, side by side.", 2, "bow_line", [3, 4], [], [], "", [{"damage": 4}, {"damage": 7}]],
 	"bodyguard": ["Bodyguard", "A leader with 3 or more friends around him.", 2, "bodyguard", [4, 6], [], [], "", [{"health": 7}, {"health": 11, "armor": 0.7}]],
 	"wedge": ["Wedge", "A rider with a friend behind him on each side.", 2, "wedge", [3], [], [], "", [{"damage": 12, "move": 12}]],
+	"alliance": ["Sworn Allies", "Two peoples, three to five of each.", 2, "alliance", [6, 8], [{"might": 9, "cover": 50, "less": 3}, {"might": 13, "cover": 60, "less": 6}],
+		["They cover each other: whoever is good against one of them has only half of it. When one uses an ability, the next ally hits harder and runs faster.", "Much more of it."], ""],
+	"free_company": ["Free Company", "Five or more peoples, and no more than three of each.", 2, "free_company", [5, 7], [{"energy": 12, "might": 12, "less": 9}, {"energy": 16, "might": 14, "less": 12}],
+		["Nobody can prepare for them: no people is good against them, and they take a little less damage.", "When one uses an ability, the next one gets more energy and hits harder."], ""],
 }
 
+## The wheel (docs/conquest.md): each people is good against the next two, and why.
+const WHEEL := {
+	"forsaken": ["goblinkin", "The more goblins stand round them, the wilder they fight.", "wildfolk", "The pack goes for who is hurt. Hurt Forsaken are the most dangerous."],
+	"goblinkin": ["wildfolk", "The pack hunts one. Ten goblins hang on to each wolf.", "ancient", "Few and slow against many. And goblins steal from the relic."],
+	"wildfolk": ["ancient", "The pack is there before the relic is full.", "elemental", "Mages need time. The pack gives them none."],
+	"ancient": ["elemental", "Old stones swallow fire and ice.", "undead", "Old signs keep the graves shut."],
+	"elemental": ["undead", "Burnt bones do not get up again.", "woodland", "Wood burns."],
+	"undead": ["woodland", "Nothing grows where the dead walk.", "kingdom", "Soldiers get tired and afraid. The dead do not."],
+	"woodland": ["kingdom", "Roots break their ranks.", "forsaken", "Roots hold the wild ones till their rage is over."],
+	"kingdom": ["forsaken", "Closed shields wait till the rage is over.", "goblinkin", "A wall of shields stops the horde."],
+}
+const VERSUS := "res://tools/conquest_wheel.json"
 const P := ConquestProfile.Temper
 const SK := ConquestRecruiter.Skill
 const FOLK := { # skill, interest, temper, taste, favourites, bold, careful, risk
@@ -431,6 +447,7 @@ func _initialize() -> void:
 		DirAccess.make_dir_recursive_absolute(OUT + folder)
 	_save(ConquestRules.new(), "rules")
 	var tuned: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TUNING)) if FileAccess.file_exists(TUNING) else {}
+	var versus: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(VERSUS)) if FileAccess.file_exists(VERSUS) else {}
 	var made := {}
 	for id: String in ZONES:
 		var v: Array = ZONES[id]
@@ -536,6 +553,11 @@ func _initialize() -> void:
 		s.step_words.assign(v[6])
 		s.plan = v[7]
 		s.bonuses.assign(v[8] if v.size() > 8 else [])
+		if WHEEL.has(id):
+			s.beats.assign([StringName(WHEEL[id][0]), StringName(WHEEL[id][2])])
+			s.beats_why.assign([WHEEL[id][1], WHEEL[id][3]])
+			for k: String in (versus.get(id, {}) as Dictionary):
+				s.versus[StringName(k)] = int(versus[id][k])
 		_save(s, "synergies/" + id)
 	quit()
 

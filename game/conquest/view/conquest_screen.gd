@@ -738,6 +738,8 @@ func _sort_rect(i: int) -> Rect2:
 
 ## Can he count for that bonus? (Those who stand well together: whoever may stand there.)
 func _belongs(d: FigurineData, s: FigurineSynergy) -> bool:
+	if s.key in [&"free_company", &"alliance"]:
+		return true
 	if s.kind != FigurineSynergy.Kind.FORMATION:
 		return s in ConquestPairs.of_unit(d)
 	return d.role in {&"shield_wall": [FigurineData.Role.GUARDIAN, FigurineData.Role.WARRIOR, FigurineData.Role.SPEARMAN], &"bow_line": [FigurineData.Role.ARCHER],
@@ -1169,6 +1171,13 @@ func _draw_card(r: Rect2) -> void:
 		FigurineArt.emblem(self, s, r.position + Vector2(5, 4), FigurineArt.rim_of(s, reached))
 		text(s.display_name.to_upper(), r.position + Vector2(22, 13), GOLD)
 		var y := r.position.y + 25
+		if not s.beats.is_empty(): # whom it is good against, and who is good against it
+			for k in 2:
+				var them: Array = s.beats.map(func(p: StringName) -> FigurineSynergy: return ConquestBook.synergy(p)) if k == 0 else ConquestBook.hunters(s.key)
+				text(["BEATS", "FEARS"][k], Vector2(r.position.x + 6 + k * 76, y + 5), GREEN if k == 0 else RED)
+				for i in them.size():
+					FigurineArt.emblem(self, them[i], Vector2(r.position.x + 41 + k * 76 + i * 15, y - 5))
+			y += 17
 		var show_ := ([reached, reached + 1] if reached < s.steps.size() - 1 else [maxi(reached - 1, 0), reached]) if reached >= 0 else [0, 1]
 		for i: int in show_: # what it does now, and what the next step would add
 			if i >= s.steps.size() or y > r.end.y - 14:

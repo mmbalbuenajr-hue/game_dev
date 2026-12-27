@@ -368,6 +368,8 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 				_marks.append({"kind": "crack", "at": a.at, "t": 0.0, "for": 1.1, "size": 54.0, "color": Color("2a1c14")})
 				_shake = 0.6
 				_sound(&"tree_crash", -6.0)
+			"counter":
+				_word("STRONG AGAINST IT!", a, Color("f4cc68"), 1.1)
 			"rune":
 				_marks.append({"kind": "ring", "at": a.at, "t": 0.0, "for": 0.4, "size": 15.0, "color": Color("7ed4b0")})
 			"fall":

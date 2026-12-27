@@ -215,5 +215,7 @@ func _bonus(s: FigurineSynergy) -> void:
 			break
 		var u := _put(id, 1, n % 3 + 1, 0 if n > 2 or s.id == &"cavalry" else 1, (20 if s.id in [&"goblinkin", &"wildfolk", &"assassin", &"monster"] else 60) if n % 2 else 100, 90)
 		u.energy_max = 0
+		if s.id == &"undead": # (somebody has to fall before anybody can get up again)
+			ConquestStatus.give(fight, u, &"might", 30.0, 0.8, u)
 		u.busy = 50 if s.id == &"cavalry" else 0 # (they wait for the riders)
 		n += 1

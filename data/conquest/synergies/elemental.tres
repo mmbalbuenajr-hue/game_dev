@@ -19,3 +19,14 @@ powers = Array[Dictionary]([{
 }])
 step_words = Array[String](["Their hits burn or chill. Fire on a cold enemy makes hot steam. Lightning on a cold enemy jumps on. Steel on a cold enemy breaks it.", "All of that is much stronger.", "Ice and fire fall by turns where most enemies stand."])
 plan = "Mix fire and ice. Stand far apart against them."
+beats = Array[StringName]([&"undead", &"woodland"])
+beats_why = Array[String](["Burnt bones do not get up again.", "Wood burns."])
+versus = {
+&"ancient": 5,
+&"forsaken": 13,
+&"goblinkin": -3,
+&"kingdom": 5,
+&"undead": 0,
+&"wildfolk": 3,
+&"woodland": -2
+}

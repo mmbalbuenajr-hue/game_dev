@@ -27,3 +27,14 @@ powers = Array[Dictionary]([{
 }])
 step_words = Array[String](["They choose a prey: hurt, or alone. All of them run at it.", "The prey bleeds.", "When the prey falls, the whole pack jumps at the next one."])
 plan = "Fast and deadly. Keep your figurines together, and protect the one they choose."
+beats = Array[StringName]([&"ancient", &"elemental"])
+beats_why = Array[String](["The pack is there before the relic is full.", "Mages need time. The pack gives them none."])
+versus = {
+&"ancient": -14,
+&"elemental": -3,
+&"forsaken": 20,
+&"goblinkin": 4,
+&"kingdom": 8,
+&"undead": -17,
+&"woodland": -20
+}

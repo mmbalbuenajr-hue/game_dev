@@ -18,6 +18,9 @@ enum Kind { FACTION, ROLE, FORMATION }
 @export var powers: Array[Dictionary] = [] ## a step's powers: name -> number
 @export var step_words: Array[String] = [] ## in easy words, what each step does
 @export var plan: String = "" ## one line: how such an army fights, and what helps against it
+@export var beats: Array[StringName] = [] ## peoples: the two it is good against (docs/conquest.md "The wheel")
+@export var beats_why: Array[String] = [] ## in easy words, why, for each of `beats`
+@export var versus: Dictionary = {} ## people -> percent more (or less) harm this one does to it when both stand together as a people (tools/conquest_wheel.json)
 @export var for_all: bool = false ## the whole army gets it, not only those who make it up
 
 

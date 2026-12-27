@@ -5,7 +5,7 @@ extends RefCounted
 ## Bad. stun, freeze: he can do nothing. root: he can't walk. taunt: he must fight whoever dared him. silence: no ability, no energy.
 ## (After each of these he is free of it for a while, FREE_AFTER: nobody is held for ever.) slow: walks and strikes slower (%).
 ## lame: only walks slower. chill: slower too, adds up three times, then he freezes. poison, bleed, burn, plague: hurt every second (strength in
-## hundredths): poison adds up and halves healing, bleeding ignores armor, burning is magic, the plague goes on to who stands beside him.
+## hundredths): poison adds up and stops two thirds of healing, bleeding ignores armor, burning is magic, the plague goes on to who stands beside him.
 ## Fire thaws, frost puts out. broken: armor worth less (points x 100). brittle: steel hurts him more (%). mark: everybody
 ## goes for him, and he takes more (%). weak: his blows are weaker (%). blind: so many of his blows miss (%). sick: healing is
 ## worth less (%). laid: he can't get up again. dishonor: nobody listens to his orders (ConquestPowers).
@@ -38,6 +38,8 @@ static func give(f: ConquestFight, u: ConquestUnit, state: StringName, seconds: 
 			return false
 		if u.has(&"defiant") and state in CONTROLS:
 			seconds *= 0.5
+		if state == &"lame" and u.data.is_quick(): # quick feet
+			power *= 0.5
 		if state == &"root" and u.has(&"lame"): # stuck in the mud
 			seconds *= 1.25
 		seconds *= 1.0 - u.status_resist / 1000.0

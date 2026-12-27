@@ -61,6 +61,19 @@ armies and seed get the same fight; `ConquestResult.digest` proves it.
 - **Also with energy:** send friends to help (`HERD`), use the fallen (`BONES`), walls (`WALLS`), a false copy (`MIRROR`), under the ground (`BURROW`).
 - `cast` is the wind-up: whoever is held meanwhile loses it. `needs` lets him wait for the right enemy. Places are chosen where most stand, held ones count more: webs and arrow rain find each other by themselves.
 
+## The wheel: think ahead
+Nobody sees the other army before the fight, so one has to guess (`FigurineSynergy.beats`, `WHEEL` in the data builder). Each people beats the next two and fears the two before it:
+**Forsaken → Goblinkin → Wildfolk → Ancient → Elemental → Undead → Woodland → Kingdom → Forsaken**, each for a reason one can guess (`beats_why`: wood burns, burnt bones don't get up, a wall of shields stops the horde...).
+- It only counts when both stand together as a people (a bonus reached): `ConquestPowers._counter` does something of its own for each people (held by roots, energy bitten away, graves kept shut), and `versus` (percent, by
+  `tools/conquest_wheel.json`) makes it come out even: about 2 of 3 won against prey, 1 of 3 against hunters, half against the rest. Full at the last step.
+- **Free Company** (a way to stand, no place needed): five or more peoples, no more than three of each. No people has an edge on it: the standard army, about even with all.
+- **Sworn Allies** (a way to stand, no place needed): two peoples, three to five of each. They cover each other: an edge on one of them counts half.
+- **Three ways to build an army** come out even: one people, two sworn ones, a free company (`-- 240 archetypes`; also where they stand and small boxes against big ones). What should help against what: `-- 160 counters`.
+- **Rules that make it so:** a blow on a place hits harder the more stand there; poison stops two thirds of healing; quick ones (`FigurineData.is_quick`: riders, assassins, wolves) mind bad ground less than half as much, and not at all while they charge (`ConquestZones._give`); guardians near turn on whoever jumps or rides past.
+- **Rarity:** numbers grow slowly (`RARITY`), so that commons and uncommons are worth their points: only from those one still wins some 4 of 10 against a full box.
+- After changing peoples or figurines: `tools/conquest_balance.gd -- 130 wheel tune`, then the builder with `-- force`, a few times. `-- 130 wheel` only prints the table.
+- Townsfolk (from Experienced on) remember your last army: mostly they bring what beats it, now and then a free company (`ConquestClub._guess`). So bring something else.
+
 ## Ground, walls, the fallen
 - **Walls** (`FigurineZone.blocks`: pikes, thorn hedge, old pillars, bone heap) keep only the other side off a tile (`ConquestNav.shut`); arrows fly over. `ConquestAbilities._build` lays none that would
   leave somebody without a way (checked in the test), they go by themselves, and a Woodcutter cuts them down (`BREAK`). New code that moves somebody asks `nav.is_free(tile, side)`.
@@ -95,7 +108,7 @@ Not more health, but something new on the board (`ConquestPowers`). Numbers, ste
 | Commanders | point at one: all go for it |
 | Monsters | go wild when badly hurt |
 
-The four ways to stand still give small numbers only.
+The first four ways to stand still give small numbers only; for the Free Company and the Sworn Allies see above.
 
 ## The figurines
 120 (27 common, 27 uncommon, 25 rare, 20 epic, 14 legendary, 7 mythic), and six that are only called in a fight (bones, a grave guard, a spider, a shade, a straw doll, a ballista). Every screen counts them itself. Rarity gives the points: common 1 (wood), uncommon 2 (bone), rare 3 (iron), epic 4 (silver),
