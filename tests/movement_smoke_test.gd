@@ -3772,7 +3772,7 @@ func _footprint_checks(weather: Node, puddles: Puddles) -> void:
 	var feet := {}
 	for i in fp.print_count():
 		feet[int(fp._prints[i][2])] = true
-	_check(fp.print_count() >= 4 and feet.size() == 2 and int(fp.newest()[1]) == 0,
+	_check(fp.print_count() >= 4 and feet.has(0) and feet.has(1) and int(fp.newest()[1]) == 0,
 		"walking leaves a trail of prints, left and right, heading his way (%d, heading %d, %d px)" % [fp.print_count(), int(fp.newest()[1]) if fp.print_count() > 0 else -1, player.global_position.x - spot.x])
 	var at := spot + Vector2(30, 0)
 	puddles.set_wetness(0.95) # (not where a puddle has formed: prints don't show in water)

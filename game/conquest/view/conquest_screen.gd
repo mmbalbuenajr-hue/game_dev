@@ -725,7 +725,15 @@ func _in_box() -> Array[FigurineData]:
 	for d in ConquestBook.units():
 		if box().count(d.id) > 0 and (_only == null or _belongs(d, _only)):
 			out.append(d)
-	return out
+	return FigurineSort.sorted(out, _pairs)
+
+
+## The words over the box that sort it.
+func _sort_rect(i: int) -> Rect2:
+	var x := BOX.position.x
+	for k in i:
+		x += UiFrame.width(FigurineSort.NAMES[k].to_upper()) + 12.0
+	return Rect2(x, BOX.position.y - 14.0, UiFrame.width(FigurineSort.NAMES[i].to_upper()) + 9.0, 12)
 
 
 ## Can he count for that bonus? (Those who stand well together: whoever may stand there.)
@@ -803,6 +811,12 @@ func _down() -> void:
 	for i in 2:
 		if _slot(i).has_point(_mouse):
 			choose_army(box().chosen + (1 if i == 1 else -1))
+			return
+	for i in FigurineSort.NAMES.size():
+		if _sort_rect(i).has_point(_mouse):
+			FigurineSort.choose(i as FigurineSort.By)
+			_row = 0
+			_player.play_sound(&"pluck")
 			return
 	for i in _rows_shown(): # a bonus: the box shows only those who belong to it; once more: all
 		if _bonus_rect(i).has_point(_mouse) and _first + i < _lines.size():
@@ -961,6 +975,21 @@ func _plate_at(r: Rect2, label: String, on: bool, ci: CanvasItem = null) -> void
 
 func _draw_shelf() -> void:
 	var all := _shown()
+	if step == Step.SETUP:
+		for i in FigurineSort.NAMES.size():
+			var r := _sort_rect(i)
+			var on := int(FigurineSort.by) == i
+			text(FigurineSort.NAMES[i].to_upper(), r.position + Vector2(1, 9), GOLD if on else (LIT if r.has_point(_mouse) else DIM))
+			if on: # a line under it, and which way round
+				draw_rect(Rect2(r.position + Vector2(1, 11), Vector2(r.size.x - 9, 1)), GOLD)
+				var tip := Vector2(r.end.x - 4, r.position.y + (3 if FigurineSort.turned else 8))
+				for k in 3:
+					draw_rect(Rect2(tip + Vector2(-k, k if FigurineSort.turned else -k), Vector2(k * 2 + 1, 1)), GOLD)
+		var many := ceili(_in_box().size() / 4.0)
+		if many > 4: # how far down he is
+			var tall := BOX.size.y - 1.0
+			draw_rect(Rect2(BOX.end.x + 1, BOX.position.y, 2, tall), Color(LINE, 0.6))
+			draw_rect(Rect2(BOX.end.x + 1, BOX.position.y + roundf(tall * _row / many), 2, roundf(tall * 4.0 / many)), GOLD)
 	var free := box().spare()
 	var army := box().army()
 	var thought := ConquestBook.unit(_thought()) if _thought() != &"" else null

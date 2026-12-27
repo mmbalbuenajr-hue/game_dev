@@ -300,7 +300,7 @@ func _owned() -> Array[FigurineData]:
 	for d in ConquestBook.units():
 		if box().count(d.id) > 0:
 			out.append(d)
-	return out
+	return FigurineSort.sorted(out, _pairs_of(box().army()))
 
 
 func _say(what: String) -> void:
@@ -812,8 +812,13 @@ func _draw_armies() -> void:
 				Color.WHITE if gain == ConquestPairs.Gain.COMPLETES else Color(bright, bright, bright))
 		if left > 1:
 			UiFrame.text(self, "x%d" % left, r.position + Vector2(41 - UiFrame.width("x%d" % left), 35), Color("fff2d0"))
+	x = GRID_AT.x + 2
+	for i in FigurineSort.NAMES.size():
+		x += press(FigurineSort.NAMES[i], Vector2(x, LEFT.end.y + 5), func() -> void:
+			FigurineSort.choose(i as FigurineSort.By)
+			_row = 0, int(FigurineSort.by) == i, 12)
 	if mine.size() > 24:
-		FigurineArt.write_mid(self, "turn the wheel for more", Vector2(LEFT.get_center().x, LEFT.end.y + 1), 11, SOFT)
+		write_right("wheel: more", Vector2(LEFT.end.x - 6, LEFT.end.y + 5), 11, SOFT)
 	_draw_army_page()
 
 

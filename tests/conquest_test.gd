@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_powers()
 	_shows()
 	_pairs()
+	_sorting()
 	_box()
 	_trial()
 	_records()
@@ -622,6 +623,28 @@ func _shows() -> void:
 		if seen < 2:
 			dull.append("%s %d" % [s.id, seen])
 	_check(dull.is_empty(), "and every bonus %s" % [dull])
+
+
+func _sorting() -> void:
+	print("the box in order")
+	var all := ConquestBook.units()
+	var pairs := ConquestPairs.new(_army([["militia", 2, 0], ["goblin_grunt", 5, 0]]))
+	var good := func(key: Callable) -> bool:
+		var l := FigurineSort.sorted(all, pairs)
+		return l.size() == all.size() and range(1, l.size()).all(func(i: int) -> bool: return key.call(l[i - 1]) <= key.call(l[i]))
+	FigurineSort.by = FigurineSort.By.PEOPLE
+	FigurineSort.choose(FigurineSort.By.POINTS)
+	_check(good.call(func(d: FigurineData) -> int: return d.cost), "by points")
+	FigurineSort.choose(FigurineSort.By.POINTS)
+	_check(good.call(func(d: FigurineData) -> int: return -d.cost), "the same again: the dear ones first")
+	FigurineSort.choose(FigurineSort.By.PEOPLE)
+	_check(good.call(func(d: FigurineData) -> int: return FigurineData.FACTIONS.keys().find(d.faction)), "by people")
+	FigurineSort.choose(FigurineSort.By.CLASS)
+	_check(good.call(func(d: FigurineData) -> int: return d.role), "by class")
+	FigurineSort.choose(FigurineSort.By.FITS)
+	var first := FigurineSort.sorted(all, pairs)[0]
+	_check(ConquestPairs.of_unit(first).any(func(s: FigurineSynergy) -> bool: return pairs.gain(first, s) == ConquestPairs.Gain.COMPLETES), "who brings a bonus now stands first (%s)" % first.display_name)
+	FigurineSort.choose(FigurineSort.By.POINTS)
 
 
 func _box() -> void:

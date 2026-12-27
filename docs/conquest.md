@@ -97,6 +97,7 @@ lived, got up and worth per point of everybody to `docs/conquest_report.md`. `tu
 ## Seeing what belongs together
 As in TFT, in our own look: every people, class and way to stand has a coat of arms (`emblems.png`, `ARMS` in the art tool, same order as `FigurineArt.EMBLEMS`; a new bonus needs one).
 - **In the box** each figurine shows his: beating gold = with him a step is full now, bright = he adds to one begun, dark = nothing yet, or his like stands there already (`ConquestPairs.gain`).
+- **Sorting** the box: points, people, class, fits (who brings a bonus now first); the same again turns it round (`FigurineSort`, also on the book's army page).
 - **The list on the right:** rim of iron, bronze, silver, gold by step, and a mark for each figurine it takes, with gaps at the steps. Those reached first, then the nearly full.
 - **Pointing at a figurine** (or holding him) lights up everybody who shares something with him, their coats of arms over their heads, and the marks he would add beat in the list. Holding him, tiles where standing would give a bonus are gold.
 - **Pointing at a bonus** lights up who makes it up; a click shows only those in the box. A bonus that comes together rings and shines (`ConquestBoardView.cheer`).
