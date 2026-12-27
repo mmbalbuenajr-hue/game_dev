@@ -275,6 +275,8 @@ func _at_hunter(what: String, more: Array) -> void:
 		"begin": # [with whom, his side, s to set up]
 			asking = 0
 			asked_by = 0
+			get_tree().call_group(&"hunter_talk", &"close")
+			get_tree().call_group(&"conversation", &"close")
 			screen.duel(int(more[0]), int(more[1]), float(more[2]))
 		"news":
 			running.append({"peers": more[0], "names": more[1], "armies": more[2], "dice": more[3], "since": Time.get_ticks_msec()})

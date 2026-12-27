@@ -222,7 +222,7 @@ const FOLK := { # skill, interest, temper, taste, favourites, bold, careful, ris
 	"ansel": [SK.EXPERT, 0.8, P.FRIENDLY, {"ancient": 0.8, "undead": 0.5, "woodland": 0.5}, [&"forest_guardian", &"grave_knight", &"wraith"], 0.5, 0.5, 0.7],
 	"tam": [SK.BEGINNER, 0.95, P.RIVAL, {"cavalry": 1.6, "kingdom": 0.5}, [&"recruit_knight", &"light_cavalry"], 0.9, 0.1, 0.6],
 	"wat": [SK.BEGINNER, 0.4, P.FRIENDLY, {"woodland": 1.6, "monster": 0.8}, [&"axeman", &"wild_boar", &"rootling"], 0.7, 0.4, 0.4],
-	"hodge": [SK.BEGINNER, 0.0, P.FRIENDLY, {}, [], 0.5, 0.5, 0.5],
+	"hodge": [SK.BEGINNER, 0.15, P.FRIENDLY, {"wildfolk": 1.0, "monster": 0.8}, [&"wild_boar"], 0.5, 0.5, 0.5],
 }
 
 var _force := false

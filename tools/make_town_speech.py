@@ -926,8 +926,8 @@ S["you"].update({"play": "Let's play Crown & Conquest.", "swap": "Let's trade fi
 
 # Crown & Conquest (ConquestClub, ConquestTables). {0} and {1}: names. One line each, short, easy.
 S["conquest"] = {k: one(v) for k, v in {
- "yes": """Yes! I have a new plan.\nSure. Sit down, sit down!\nOh, I hoped you would ask!\nFine. But do not cry when you lose.\nLet me get my box.""",
- "yes_break": """For you, my work can wait a little.\nA short break? Yes!""",
+ "yes": """Yes! I have a new plan.\nSure. Show me your army!\nOh, I hoped you would ask!\nFine. But do not cry when you lose.\nLet me get my box.""",
+ "yes_break": """My work can wait a little.\nA short break? Yes!\nGood! I am tired of working.""",
  "yes_again": """Again? You never get tired, do you?\nAnother game? Good!\nThis time I will win.""",
  "yes_rival": """You! I waited all day for this.\nToday I will beat you. I feel it.""",
  "busy": """Maybe later. I have to work now.\nNot now. The work does not do itself.\nAsk me this evening!""",

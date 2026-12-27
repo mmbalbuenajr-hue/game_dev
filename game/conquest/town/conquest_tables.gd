@@ -1,8 +1,8 @@
 class_name ConquestTables
 extends Node
 ## The tables for Crown & Conquest (furniture with the use &"conquest"; child of ConquestClub): who sits at which, and the matches
-## the townsfolk play in their free time. Any number of tables, one match at each, and nobody at two. A tavern to come needs only
-## tables in it: `place_for` prefers tables under a roof in rain, cold and the Long Dusk, and in the building he spends his evening in.
+## the townsfolk play in their free time. Any number of tables, one match at each, and nobody at two. Among themselves they play in the
+## tavern only (`place_for`); a hunter can play with anybody, wherever they meet (ConquestClub.answer).
 
 const NEAR := 420.0 ## px: nearer than that to a player the figures are drawn and every step is played one by one
 const FAR_STEP := 1.0 ## s between two bundles of steps where nobody sees them
@@ -46,24 +46,17 @@ func is_free(key: Vector3i) -> bool:
 	return game_at(key) == null and club.town.home.sitter(key, 0) == null and club.town.home.sitter(key, 1) == null
 
 
-## The best free table for two, &"" indoors: where the evening is spent. MAX: none.
+## The nearest free table of the tavern. MAX: none.
 func place_for(a: Townsman, b: Townsman) -> Vector3i:
-	var town := club.town
-	var rough := town.talk.is_wet() or town.season() in [&"winter", &"long_dusk"]
 	var best := Vector3i.MAX
 	var least := INF
 	for key in all_tables():
 		var tile := Vector2i(key.x, key.y)
-		if not is_free(key) or not TownPlan.TOWN.has_point(tile):
-			continue
-		var house := TownPlan.building_at(tile)
-		var inside := town.home.is_indoor(tile)
-		if (rough and not inside) or (house != &"" and house != &"tavern" and not house in [a.data.home, b.data.home]) or (house == &"" and inside):
+		if TownPlan.building_at(tile) != &"tavern" or not is_free(key):
 			continue
 		var at := Vector2(tile) * 16.0
 		var far := a.knight.position.distance_to(at) + b.knight.position.distance_to(at)
-		far -= 700.0 if inside and (a.role == &"tavern" or b.role == &"tavern") else 0.0
-		if far < least and far < 2600.0:
+		if far < least:
 			least = far
 			best = key
 	return best

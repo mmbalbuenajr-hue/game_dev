@@ -32,6 +32,7 @@ func _ready() -> void:
 	get_node(^"HUD").add_child(ConquestBookScreen.new())
 	get_node(^"HUD").add_child(FigurineTradeScreen.new())
 	get_node(^"HUD").add_child(FigurineNews.new())
+	get_node(^"HUD").add_child(HunterTalk.new())
 	get_node(^"HUD").add_child(DuelInvite.new())
 	add_child(ConquestDuels.new())
 	get_node(^"HUD").add_child(MealBadge.new())

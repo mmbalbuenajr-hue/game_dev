@@ -2936,14 +2936,15 @@
  "conquest": {
   "yes": [
    "Yes! I have a new plan.",
-   "Sure. Sit down, sit down!",
+   "Sure. Show me your army!",
    "Oh, I hoped you would ask!",
    "Fine. But do not cry when you lose.",
    "Let me get my box."
   ],
   "yes_break": [
-   "For you, my work can wait a little.",
-   "A short break? Yes!"
+   "My work can wait a little.",
+   "A short break? Yes!",
+   "Good! I am tired of working."
   ],
   "yes_again": [
    "Again? You never get tired, do you?",

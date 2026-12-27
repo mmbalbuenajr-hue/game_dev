@@ -1509,10 +1509,17 @@ func interact_ahead() -> bool:
 	if mount: # a gate he rides up to, else down from the saddle
 		var walls := get_tree().get_first_node_in_group(&"fort") as Fort
 		return walls.interact(front_point()) if walls and walls._gate_by(self, front_point()) != Vector2i.MAX else mount.set_down()
+	var hunters := HunterTalk.of(get_tree())
+	if hunters and HunterTalk.is_faced(self) and hunters.interact(self): # (he walked up to him: rather him than the bench behind)
+		_play_idle()
+		return true
 	for handler: Node in get_tree().get_nodes_in_group(&"item_use_handler"):
 		if handler.has_method(&"interact") and handler.interact(front_point()):
 			_play_idle()
 			return true
+	if hunters and hunters.interact(self):
+		_play_idle()
+		return true
 	var beast: Mount = null
 	for m: Mount in get_tree().get_nodes_in_group(&"mount"):
 		if m.is_near(self) and not m.is_airborne() and (beast == null or m.global_position.distance_to(global_position) < beast.global_position.distance_to(global_position)):

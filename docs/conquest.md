@@ -65,23 +65,23 @@ Up to 12 armies with names; `problems(i)` says what is wrong, for example after 
 - **Boxes** are filled once by skill (`box_size`, `box_odds`) and saved. An army comes only from its owner's box. Skill never changes numbers: it means more
   armies thought of (`TRIES`), better places (`PLACES`); experts and masters try armies out at dawn on a thread (`practised`; not on the web) and remember what classes a
   hunter used last time. They never see the army he is setting up.
-- **A match in a talk:** `answer()` (no: at work unless a friend, asleep, at a table, disliked) → `play()` → `settle()` (records, friendship: `match`, `match_won`,
+- **A match in a talk:** anywhere, at any hour, also while he works (Manny): `answer()` (no only if he hates the hunter, lies in bed or sits in a game) → `play()` → `settle()` (records, friendship: `match`, `match_won`,
   `match_first`, `match_first_master` in docs/relationships.md) → `after_words()`. Leaving in the middle is a loss.
-- **Ansel the carver** (`CARVER`) stands at the table by the market and sleeps in the tavern's back room. 8 kinds, 4 of them new every 3 days, saved. Prices 25 / 80 / 240 / 650 / 1800 / 5000;
+- **Ansel the carver** (`CARVER`) sells from his counter in the tavern and sleeps in its back room. 8 kinds, 4 of them new every 3 days, saved. Prices 25 / 80 / 240 / 650 / 1800 / 5000;
   he pays 35%, less than the best discount, so nothing can be earned by buying and selling.
 - **Trading:** `judge()`: his own are worth more to him, his favourites he keeps (close friends may ask), he always keeps enough for an army.
-- **At the tables:** any furniture with the use `&"conquest"` (one in the tavern, one by the market, craftable at the workbench). In free hours two agree, the table is
+- **At the tables:** any furniture with the use `&"conquest"` (three in the tavern, craftable at the workbench). **Among themselves they play in the tavern only** (`place_for`). In free hours two agree, the table is
   theirs, they sit, set up, play and talk about what really happens. Little figures show the true match; F looks on. Nobody near: the same steps, played in bundles.
-  Night, a table taken away or no way there: it is called off and counts for nothing. A new tavern needs only tables in it.
+  Night, a table taken away or no way there: it is called off and counts for nothing.
 - Gossip about matches is in `TownMinds.small_talk`; all words are `S["conquest"]` in `tools/make_town_speech.py`.
 
 ## Two hunters (co-op)
-PLAY TOGETHER in the menu: PLAY CROWN & CONQUEST beside a name, WATCH for a match going on. The host keeps both armies to himself until both are ready, checks
+F beside another hunter, wherever they stand (`HunterTalk`, the talk screen of the townsfolk): LET'S PLAY; he answers there or on the plate at the top. Also PLAY TOGETHER in the menu: PLAY CROWN & CONQUEST beside a name, WATCH for a match going on. The host keeps both armies to himself until both are ready, checks
 them against his copy of each box, adds his own dice, and works the match out; the PCs play the same one along. 90 s to set up. Leaving loses; a lost line doesn't.
 Guests ask the host for matches with townsfolk and for every deal, too (`Coop.ask(&"club")`).
 
 ## Still to come, ready for it
-Figurines from quests, chests, dungeons and bosses (call `add`), tournaments and bets (`ConquestMatch` and `ConquestRecords` serve), a real new tavern.
+Figurines from quests, chests, dungeons and bosses (call `add`), tournaments and bets (`ConquestMatch` and `ConquestRecords` serve).
 
 ## A new figurine
 A line in `UNITS` (and `ABILITIES`) of `tools/conquest_data_builder.gd` and in `WHO` / `HEADS` of `tools/make_conquest_art.py`, run both,

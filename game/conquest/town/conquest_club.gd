@@ -205,23 +205,20 @@ func answer(who: Townsman) -> Array:
 	var rel := town.relations
 	if p == null or p.interest <= 0.0 or box(id).owned.is_empty():
 		return [false, "never"]
-	if rel.level(id) <= 1:
+	if rel.level_id(id) == &"hostile":
 		return [false, "cold"]
 	if tables.game_of(who) != null:
 		return [false, "at_table"]
-	var role := who.role
-	if role == &"sleep" or who.doing == Townsman.Do.LIE:
+	if who.doing == Townsman.Do.LIE:
 		return [false, "night"]
 	var again := int(played_on.get(id, -9)) == day()
-	if role in [&"work", &"together", &"market"] and id != CARVER:
-		if rel.level(id) >= 4 and not again: # a friend may keep him from his work once a day
-			return [true, "yes_break"]
-		return [false, "busy"]
 	if again:
 		return [true, "yes_again"]
 	var past := records.against(String(id), Relations.ME)
 	if p.temper == ConquestProfile.Temper.RIVAL or int(past["n"]) >= 6 or (p.temper == ConquestProfile.Temper.COMPETITIVE and int(past["last"]) < 0 and int(past["n"]) > 0):
 		return [true, "yes_rival"]
+	if who.role in [&"work", &"together", &"market", &"sleep"] and id != CARVER: # wherever he is, whatever he does: a game is always welcome
+		return [true, "yes_break"]
 	return [true, "yes"]
 
 

@@ -9,7 +9,7 @@ extends RefCounted
 ## greens between, uneven pens. North: the quarry, the pens and the pond; south-west the fields, south the market. A house's
 ## front needs 5 tiles to the back of the next (7 before a gable that faces it), and CLEAR tiles to the log walls.
 
-const VERSION := 4 ## raise it when buildings move: older games then get the new town (Home.load_state)
+const VERSION := 5 ## raise it when buildings move: older games then get the new town (Home.load_state)
 const TOWN := Rect2i(98, 50, 74, 92) ## the log walls included
 const CLEAR := 4
 const SQUARE := Vector2(154, 111) ## the middle of the square, by the fire
@@ -23,7 +23,7 @@ const STREETS: Array = [
 	[1.7, Vector2(97, 109), Vector2(103, 110.4), Vector2(112, 112), Vector2(121, 111.6), Vector2(129, 109.6), Vector2(137, 108), Vector2(146, 109.4), Vector2(154, 110.5), Vector2(162, 109.5), Vector2(173, 109)], # High Street
 	[1.5, Vector2(129, 49), Vector2(129.3, 56), Vector2(128.6, 64), Vector2(127.8, 72), Vector2(129.2, 80), Vector2(128.6, 88), Vector2(130, 96), Vector2(129.2, 104), Vector2(129.4, 112), Vector2(130.6, 120), Vector2(129, 127), Vector2(130, 133)], # the avenue
 	[1.9, Vector2(154, 103), Vector2(154.5, 112), Vector2(153, 120), Vector2(154.6, 130), Vector2(154, 142)], # south gate
-	[1.1, Vector2(102, 91.8), Vector2(109, 91.6), Vector2(115, 94.4), Vector2(122, 95), Vector2(129.5, 94)],
+	[1.1, Vector2(102, 91.8), Vector2(109, 91.6), Vector2(115, 92.4), Vector2(122, 92.8), Vector2(129.5, 92.4)],
 	[1.1, Vector2(107.5, 77.6), Vector2(114, 79.2), Vector2(121, 80), Vector2(128.8, 79)],
 	[1.1, Vector2(129, 88), Vector2(136, 87.2), Vector2(146, 88.6), Vector2(153, 88.9), Vector2(163, 87.8), Vector2(167.6, 90), Vector2(168, 98), Vector2(167, 108.5)],
 	[1.3, Vector2(130, 132), Vector2(138, 132.2), Vector2(147, 131.8), Vector2(154.5, 132.6), Vector2(163, 131.4)],
@@ -32,7 +32,7 @@ const STREETS: Array = [
 	[3.6, Vector2(105, 59), Vector2(107, 62.4)], [0.9, Vector2(107, 63), Vector2(110, 66.4), Vector2(119, 67), Vector2(128.3, 66.2)],
 	[0.9, Vector2(128.2, 71.2), Vector2(138, 71.6), Vector2(145.5, 70.2), Vector2(147.4, 67.4), Vector2(149, 64.6), Vector2(157, 64.9), Vector2(166, 64.8)],
 	[0.6, Vector2(159.2, 65), Vector2(159.4, 71), Vector2(156.6, 75), Vector2(156.4, 88)],
-	[1.0, Vector2(151, 109), Vector2(145.6, 105.4), Vector2(141.6, 101.6), Vector2(137, 98), Vector2(137.4, 92), Vector2(140, 88)],
+	[1.0, Vector2(151, 109), Vector2(146.4, 105.8), Vector2(142.4, 102.4), Vector2(137.4, 102.6), Vector2(129.6, 101.4)], [3.0, Vector2(110.5, 111), Vector2(115, 111)],
 	[4.4, Vector2(154, 110.5), Vector2(154.2, 110.5)], [3.2, Vector2(162, 113.4), Vector2(164.5, 113)], [1.2, Vector2(155, 110), Vector2(162, 113)],
 	[1.2, Vector2(154, 111), Vector2(147, 113), Vector2(143, 112)], [1.1, Vector2(146.5, 117.6), Vector2(153.4, 118.6)],
 	[2.0, Vector2(136, 137), Vector2(144, 136.2)], [2.3, Vector2(160, 136.4), Vector2(164.4, 136)],
@@ -64,7 +64,7 @@ const BUILDINGS: Dictionary = {
 	&"granary": {"look": "", "roof": [&"board", "long", false], "name": "Granary", "rect": Rect2i(117, 114, 10, 8), "doors": [Vector2i(5, 7), Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(7, 7)], "floor": PLANKS, "things": [
 		["grain_bin", Vector2i(1, 1), 0], ["grain_bin", Vector2i(5, 1), 0], ["grain_sacks", Vector2i(1, 4), 0], ["veg_crate", Vector2i(1, 6), 0], ["barrel", Vector2i(8, 4), 0],
 		["basket", Vector2i(7, 6), 0], ["candle_stand", Vector2i(4, 1), 0], ["trade_sign", Vector2i(3, 7), 10]]},
-	&"lodge": {"look": "", "roof": [&"thatch", "long", true], "name": "Hunter's Lodge", "rect": Rect2i(118, 84, 10, 9), "doors": [Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8)], "floor": PLANKS, "things": [
+	&"lodge": {"look": "", "roof": [&"thatch", "long", true], "name": "Hunter's Lodge", "rect": Rect2i(132, 91, 10, 9), "doors": [Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(7, 1), 0], ["chest", Vector2i(1, 1), 0], ["hide_rack", Vector2i(3, 1), 0], ["candle_stand", Vector2i(6, 1), 0], ["bear_rug", Vector2i(2, 3), 0],
 		["round_table", Vector2i(1, 5), 0], ["stool", Vector2i(3, 5), 0], ["sword_barrel", Vector2i(8, 7), 0], ["trade_sign", Vector2i(8, 8), 7]]},
 	&"apothecary": {"look": "stone_", "roof": [&"shingle", "gable", false], "name": "Apothecary", "rect": Rect2i(104, 81, 12, 9), "doors": [Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(8, 8)], "floor": PLANKS, "things": [
@@ -73,13 +73,20 @@ const BUILDINGS: Dictionary = {
 	&"tam": {"look": "daub_", "roof": [&"shingle", "long", false], "name": "Lamplighter", "rect": Rect2i(117, 70, 9, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(6, 1), 0], ["fuel_bin", Vector2i(1, 1), 0], ["chest", Vector2i(3, 1), 0], ["candle_stand", Vector2i(5, 1), 0], ["round_table", Vector2i(1, 4), 0],
 		["stool", Vector2i(3, 4), 0], ["crate", Vector2i(1, 6), 0], ["trade_sign", Vector2i(7, 7), 9]]},
-	&"tavern": {"look": "", "roof": [&"thatch", "east", true], "name": "Tipsy Stag Tavern", "rect": Rect2i(104, 97, 17, 12), "doors": [Vector2i(5, 11), Vector2i(6, 11)], "windows": [Vector2i(2, 11), Vector2i(8, 11), Vector2i(13, 11)],
-		"inner_x": 12, "inner_door": 8, "floor": PLANKS, "floor_right": PLANKS, "things": [
-		["kitchen", Vector2i(1, 1), 0], ["counter", Vector2i(7, 1), 0], ["keg", Vector2i(9, 3), 0], ["table", Vector2i(1, 5), 0], ["table", Vector2i(7, 6), 0],
-		["chair", Vector2i(2, 4), 0], ["chair", Vector2i(3, 4), 0], ["chair", Vector2i(2, 7), 2], ["chair", Vector2i(3, 7), 2], ["chair", Vector2i(8, 5), 0], ["chair", Vector2i(9, 5), 0],
-		["chair", Vector2i(8, 8), 2], ["chair", Vector2i(9, 8), 2], ["stool", Vector2i(5, 6), 0], ["stool", Vector2i(5, 8), 0], ["keg", Vector2i(10, 10), 0], ["barrel", Vector2i(9, 10), 0], ["stool", Vector2i(6, 4), 0],
-		["single_bed", Vector2i(13, 1), 0], ["chest", Vector2i(13, 5), 0], ["candle_stand", Vector2i(15, 1), 0], ["crate", Vector2i(15, 3), 0], ["grain_sacks", Vector2i(13, 10), 0],
-		["trade_sign", Vector2i(4, 11), 0], ["wall_torch", Vector2i(7, 11), 0]]},
+	# the heart of the evenings: hearth and long tables on the left, three tables for Crown & Conquest on the right with the carver's counter over
+	# them, and behind the wall the cook's bed and the carver's
+	&"tavern": {"look": "", "roof": [&"thatch", "east", true], "name": "Tipsy Stag Tavern", "rect": Rect2i(104, 95, 23, 14), "doors": [Vector2i(8, 13), Vector2i(9, 13)],
+		"windows": [Vector2i(3, 13), Vector2i(5, 13), Vector2i(12, 13), Vector2i(15, 13), Vector2i(20, 13)],
+		"inner_x": 17, "inner_door": 6, "floor": PLANKS, "floor_right": PLANKS, "things": [
+		["kitchen", Vector2i(1, 1), 0], ["counter", Vector2i(7, 1), 0], ["keg", Vector2i(1, 3), 0], ["barrel", Vector2i(3, 3), 0], ["stool", Vector2i(8, 3), 0], ["stool", Vector2i(10, 3), 0],
+		["table", Vector2i(1, 6), 0], ["table", Vector2i(6, 6), 0],
+		["chair", Vector2i(2, 5), 0], ["chair", Vector2i(3, 5), 0], ["chair", Vector2i(2, 8), 2], ["chair", Vector2i(3, 8), 2], ["chair", Vector2i(7, 5), 0], ["chair", Vector2i(8, 5), 0],
+		["chair", Vector2i(7, 8), 2], ["chair", Vector2i(8, 8), 2], ["round_table", Vector2i(2, 11), 0], ["stool", Vector2i(1, 11), 0], ["stool", Vector2i(4, 11), 0],
+		["shop_counter", Vector2i(12, 1), 0], ["conquest_table", Vector2i(12, 4), 0], ["conquest_table", Vector2i(12, 7), 0], ["conquest_table", Vector2i(12, 10), 0], ["candle_stand", Vector2i(16, 1), 0], ["candle_stand", Vector2i(11, 12), 0],
+		["antlers", Vector2i(8, 0), 0], ["shield_plaque", Vector2i(15, 0), 0], ["rug_small", Vector2i(7, 10), 0],
+		["single_bed", Vector2i(20, 1), 0], ["candle_stand", Vector2i(19, 1), 0], ["chest", Vector2i(20, 5), 0],
+		["single_bed", Vector2i(20, 7), 0], ["candle_stand", Vector2i(19, 7), 0], ["chest", Vector2i(20, 11), 0], ["crate", Vector2i(18, 12), 0], ["grain_sacks", Vector2i(19, 12), 0],
+		["trade_sign", Vector2i(7, 13), 0], ["wall_torch", Vector2i(10, 13), 0]]},
 	&"trading": {"look": "daub_", "roof": [&"shingle", "east", true], "name": "Trading Post", "rect": Rect2i(133, 121, 14, 9), "doors": [Vector2i(4, 8), Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8), Vector2i(11, 8)],
 		"inner_x": 9, "inner_door": 6, "floor": PLANKS, "floor_right": PLANKS, "things": [
 		["dresser", Vector2i(1, 1), 0], ["wardrobe", Vector2i(4, 1), 0], ["shop_counter", Vector2i(2, 4), 0], ["crate", Vector2i(8, 1), 0], ["crate", Vector2i(8, 2), 1], ["barrel", Vector2i(7, 1), 0],
@@ -125,22 +132,20 @@ const YARD: Array = [
 	# the fisher's frame on the shore
 	["fish_rack", Vector2i(174, 104), 0], ["barrel", Vector2i(173, 105), 0],
 	# what each trade works with before its door
-	["weapon_rack", Vector2i(132, 85), 0], ["fish_rack", Vector2i(147, 87), 0], ["hide_rack", Vector2i(126, 93), 0], ["potted_herb", Vector2i(105, 90), 0], ["potted_herb", Vector2i(106, 90), 0],
-	["grain_sacks", Vector2i(118, 122), 0], ["wash_tub", Vector2i(144, 106), 0], ["barrel", Vector2i(121, 106), 0], ["keg", Vector2i(121, 104), 0],
+	["weapon_rack", Vector2i(132, 85), 0], ["fish_rack", Vector2i(147, 87), 0], ["hide_rack", Vector2i(133, 100), 0], ["potted_herb", Vector2i(105, 90), 0], ["potted_herb", Vector2i(106, 90), 0],
+	["grain_sacks", Vector2i(118, 122), 0], ["wash_tub", Vector2i(144, 106), 0], ["barrel", Vector2i(125, 109), 0],
 	# somewhere to sit: the square, the tavern, the pond, the oak on the green
-	["bench", Vector2i(151, 113), 0], ["bench", Vector2i(147, 107), 0], ["bench", Vector2i(158, 107), 0], ["bench", Vector2i(105, 109), 0], ["bench", Vector2i(114, 109), 0],
-	["bench", Vector2i(137, 57), 0], ["bench", Vector2i(134, 106), 0], ["bench", Vector2i(117, 93), 0], ["bench", Vector2i(141, 130), 0], ["stool", Vector2i(105, 125), 0],
+	["bench", Vector2i(151, 113), 0], ["bench", Vector2i(147, 107), 0], ["bench", Vector2i(158, 107), 0], ["bench", Vector2i(106, 109), 0], ["bench", Vector2i(118, 109), 0],
+	["bench", Vector2i(137, 57), 0], ["bench", Vector2i(134, 106), 0], ["bench", Vector2i(120, 88), 0], ["bench", Vector2i(141, 130), 0], ["stool", Vector2i(105, 125), 0],
 	# light: at the gates and where lanes meet
 	["lamp_post", Vector2i(126, 53), 0], ["lamp_post", Vector2i(101, 106), 0], ["lamp_post", Vector2i(169, 106), 0], ["lamp_post", Vector2i(151, 138), 0],
-	["lamp_post", Vector2i(131, 69), 0], ["lamp_post", Vector2i(116, 80), 0], ["lamp_post", Vector2i(131, 90), 0], ["lamp_post", Vector2i(157, 90), 0], ["lamp_post", Vector2i(127, 98), 0],
+	["lamp_post", Vector2i(131, 69), 0], ["lamp_post", Vector2i(116, 80), 0], ["lamp_post", Vector2i(131, 86), 0], ["lamp_post", Vector2i(157, 90), 0], ["lamp_post", Vector2i(127, 98), 0],
 	["lamp_post", Vector2i(132, 111), 0], ["lamp_post", Vector2i(115, 114), 0], ["lamp_post", Vector2i(127, 129), 0], ["lamp_post", Vector2i(150, 130), 0], ["lamp_post", Vector2i(158, 65), 0],
 ]
-## For Crown & Conquest (docs/conquest.md): a table in the tavern, one on the green by the market, and the carver's bed in the tavern's back room.
-const TABLES: Array = [["conquest_table", Vector2i(105, 106), 0], ["conquest_table", Vector2i(131, 133), 0], ["single_bed", Vector2i(118, 104), 0]]
 ## Trees left standing when the village was cleared, and planted since: [prop, foot in tiles, turned round]. (tools/town_layout.gd
 ## puts them in the map, and small rocks, weeds and shrubs by chance on what is free.)
 const TREES: Array = [
-	["oak_large", Vector2(133.6, 105.2), false], ["tree_round", Vector2(125.0, 104.0), false], ["birch", Vector2(115.0, 76.6), false], ["tree_young", Vector2(134.0, 94.4), true],
+	["oak_large", Vector2(121.6, 87.2), false], ["tree_round", Vector2(125.6, 84.0), false], ["birch", Vector2(115.0, 76.6), false], ["tree_young", Vector2(132.6, 106.4), true],
 	["tree_round", Vector2(142.6, 57.4), true], ["birch_pair", Vector2(133.4, 58.4), false], ["tree_young", Vector2(131.8, 72.6), false], ["tree_tall", Vector2(165.0, 102.4), false],
 	["tree_young", Vector2(115.4, 123.6), false], ["birch", Vector2(149.4, 126.8), true], ["tree_young", Vector2(124.4, 138.6), true], ["tree_young", Vector2(148.6, 138.8), false],
 	["birch", Vector2(169.0, 61.0), false], ["birch_pair", Vector2(168.8, 122.6), true], ["tree_young", Vector2(112.6, 67.6), true], ["birch", Vector2(169.4, 91.0), false],

@@ -62,15 +62,23 @@ func open(man: Townsman) -> void:
 		return
 	_player = get_tree().get_first_node_in_group(&"player") as Player
 	who = man
-	_player.set_combat_stance(false, false)
-	_player.talking = true
-	_player.facing = Player.facing_from(man.knight.position - _player.global_position)
+	_step_in(man.knight)
 	if not man.is_seated():
 		man.knight.facing = Player.facing_from(_player.global_position - man.knight.position)
 		man.stand()
 	for c in man.knight.get_children():
 		if c is SpeechBubble:
 			c.queue_free()
+	visible = true
+	town.relations.happen(man.data.id, &"talk")
+	_reply(town.minds.greeting(man))
+
+
+## The view goes close to the two, and the rest of the screen steps aside.
+func _step_in(partner: Player) -> void:
+	_player.set_combat_stance(false, false)
+	_player.talking = true
+	_player.facing = Player.facing_from(partner.global_position - _player.global_position)
 	for other in get_parent().get_children():
 		var item := other as CanvasItem
 		if item and item != self and item.visible:
@@ -82,10 +90,7 @@ func open(man: Townsman) -> void:
 	_bye = 0.0
 	_after = Callable()
 	step = ""
-	visible = true
 	CameraZoom.close = true
-	town.relations.happen(man.data.id, &"talk")
-	_reply(town.minds.greeting(man))
 
 
 func close() -> void:
@@ -95,7 +100,8 @@ func close() -> void:
 func _leave() -> void:
 	if _player == null:
 		return
-	town.close_shop()
+	if town:
+		town.close_shop()
 	for item in _hidden:
 		if is_instance_valid(item):
 			item.visible = true
@@ -327,19 +333,30 @@ func give(slot: int) -> void:
 func _process(delta: float) -> void:
 	if _player:
 		var shift := Vector2.ZERO
-		if visible and who:
-			var pair := (_player.body_position() + who.knight.position) / 2.0 - Vector2(0, 12)
+		var partner := _partner() if visible else null
+		if partner:
+			var pair := (_player.body_position() + partner.global_position) / 2.0 - Vector2(0, 12)
 			shift = pair - _player.drawn_position() + (size / 2.0 - PAIR_AT) / CameraZoom.now
 		_player.view_shift = _player.view_shift.lerp(shift, 1.0 - exp(-5.0 * delta))
 		if not visible and _player.view_shift.length() < 0.6:
 			_player.view_shift = Vector2.ZERO
 	if not visible:
 		return
-	if who == null or not is_instance_valid(who) or _player.is_knocked_out() or _player.global_position.distance_to(who.knight.position) > 80.0:
+	if _partner() == null or _player.is_knocked_out() or _player.global_position.distance_to(_partner().global_position) > 80.0:
 		close()
 		return
 	_in = minf(_in + delta * 3.5, 1.0)
 	_letters += delta * SPEED
+	_go_on(delta)
+	queue_redraw()
+
+
+## Whom he talks with, null when he is gone.
+func _partner() -> Player:
+	return who.knight if who and is_instance_valid(who) else null
+
+
+func _go_on(delta: float) -> void:
 	if who.said != _line:
 		_hear()
 	if Coop.guest(): # the host keeps him from walking off
@@ -361,8 +378,6 @@ func _process(delta: float) -> void:
 			return
 		if _bye <= 0.0:
 			close()
-			return
-	queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
@@ -448,7 +463,7 @@ func rect_of(i: int) -> Rect2:
 # ---------------------------------------------------------------- drawing
 
 func _draw() -> void:
-	if who == null:
+	if _partner() == null:
 		return
 	var a := smoothstep(0.0, 1.0, _in)
 	# dark above, below and behind the choices, clear where the two stand
@@ -470,15 +485,14 @@ func _draw() -> void:
 
 
 func _draw_words(a: float) -> void:
-	var rel := town.relations
-	var name_ := who.data.display_name
+	var name_ := _name_of()
 	var w := FONT.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	var y := size.y - 78.0
 	var mid := size.x / 2.0
-	_write(name_, Vector2(mid - w / 2.0, y), 14, Color(GOLD, a))
+	_write(name_, Vector2(mid - w / 2.0, y), 14, Color(_ink(), a))
 	# hearts by his name: what he thinks of the player
-	var liking := rel.score(who.data.id)
-	for i in 5:
+	var liking := town.relations.score(who.data.id) if who else 0.0
+	for i in 5 if who else 0:
 		var full := absf(liking) / 20.0 - i > 0.45
 		PeoplePage.draw_sign(self, "heart", Vector2(mid + w / 2.0 + 8 + i * 9, y - 8), a if full and liking > 0.0 else 0.16 * a)
 	var left := int(_letters)
@@ -487,6 +501,14 @@ func _draw_words(a: float) -> void:
 		var x := mid - FONT.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, WORDS).x / 2.0
 		_write(part.left(maxi(left, 0)), Vector2(x, y + 20.0 + i * 18.0), WORDS, Color(1.0, 0.97, 0.9, a))
 		left -= part.length() + 1
+
+
+func _name_of() -> String:
+	return who.data.display_name
+
+
+func _ink() -> Color:
+	return GOLD
 
 
 func _draw_choice(c: Dictionary, r: Rect2, on: bool) -> void:

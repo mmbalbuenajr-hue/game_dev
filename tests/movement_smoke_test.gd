@@ -5516,26 +5516,22 @@ func _conquest_town_checks() -> void:
 	club.tables.clear()
 	_check(club.profiles.size() == 12 and club.profiles.keys().all(func(id: StringName) -> bool: return club.profile(id).interest <= 0.0 or club.can_play(club.box(id))), "all the townsfolk have a nature and a box of their own")
 	_check(club.stock.size() >= club.rules.stock_size and club.stock.filter(func(x: Dictionary) -> bool: return ConquestBook.unit(x["id"]).rarity == 0).size() >= 2, "the carver has %d kinds" % club.stock.size())
-	_check(club.tables.all_tables().size() == 2 and club.tables.all_tables().any(func(k: Vector3i) -> bool: return home.is_indoor(Vector2i(k.x, k.y))), "a table in the tavern and one by the market (%s)" % [TownPlan.TABLES.map(func(t: Array) -> String: return home.why_not(home.kind(StringName(t[0])), t[1]))])
+	_check(club.tables.all_tables().size() == 3 and club.tables.all_tables().all(func(k: Vector3i) -> bool: return TownPlan.building_at(Vector2i(k.x, k.y)) == &"tavern"), "three tables in the tavern (%d)" % club.tables.all_tables().size())
 	_check(p.figurines.has_starter and p.figurines.problems().is_empty(), "the hunter has his free figurines")
 	# what they answer
 	var bart := town.man(&"bart")
 	bart._get_up()
 	bart.errand = {}
-	rel.card(&"bart")["score"] = 20.0
+	rel.card(&"bart")["score"] = 0.0
 	club.played_on.erase(&"bart")
-	bart.role = &"work"
-	_check(club.answer(bart) == [false, "busy"], "he doesn't play while he works")
-	rel.card(&"bart")["score"] = 60.0
-	_check(club.answer(bart)[0], "but a friend may ask him to")
-	rel.card(&"bart")["score"] = -60.0
-	bart.role = &"social"
-	_check(club.answer(bart) == [false, "cold"], "nobody plays with somebody he can't stand")
+	for part: StringName in [&"work", &"together", &"market", &"meal", &"social", &"tavern", &"stroll", &"home", &"sleep"]:
+		bart.role = part
+		_check(club.answer(bart)[0], "he plays wherever he is asked (%s)" % part)
+	_check(town.men().all(func(m: Townsman) -> bool: return m == bart or m.table_game != null or m.doing == Townsman.Do.LIE or rel.level_id(m.data.id) == &"hostile" or club.answer(m)[0]), "and so does everybody else in the town")
+	rel.card(&"bart")["score"] = -90.0
+	_check(club.answer(bart) == [false, "cold"], "but nobody plays with somebody he can't stand")
 	rel.card(&"bart")["score"] = 20.0
-	bart.role = &"sleep"
-	_check(club.answer(bart) == [false, "night"], "nor at night")
-	bart.role = &"social"
-	_check(club.answer(bart)[0], "in the evening he does")
+	bart.role = &"work"
 	# a match in a talk
 	p.global_position = Vector2(140, 136) * 16.0
 	p.reset_physics_interpolation()
@@ -5639,7 +5635,9 @@ func _conquest_town_checks() -> void:
 	_check(club.stock != shelf and club.stock.size() >= club.rules.stock_size, "then something new comes")
 	# a match at a table
 	var tables := club.tables
-	var green: Vector3i = tables.all_tables().filter(func(k: Vector3i) -> bool: return not home.is_indoor(Vector2i(k.x, k.y)))[0]
+	var green: Vector3i = tables.all_tables()[0]
+	var asked := tables.place_for(town.man(&"tam"), town.man(&"godric"))
+	_check(asked in tables.all_tables(), "among themselves they play in the tavern")
 	var tam := town.man(&"tam")
 	var godric := town.man(&"godric")
 	var near := Vector2(green.x + 2, green.y + 3) * 16.0
@@ -5858,7 +5856,7 @@ func _home_checks() -> void:
 	for key: Vector3i in home.pieces:
 		if home.pieces[key]["id"] == &"wall_torch":
 			burning[Vector2i(key.x, key.y)] = (home.pieces[key]["lamp"] as Lamp).burning()
-	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(111, 108)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
+	_check((home.pieces[Vector3i(146, 92, Furnishing.Layer.THING)]["lamp"] as Lamp).burning() == 1.0 and float(burning[Vector2i(114, 108)]) < 0.8, "the kitchen fire burns full indoors, a wall torch low in the rain outside")
 	var torch := load("res://data/items/torch.tres") as ItemData
 	player.inventory.select(9)
 	if not player.inventory.get_stack(9).is_empty():

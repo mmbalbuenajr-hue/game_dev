@@ -169,6 +169,9 @@ func _draw_label() -> void:
 	var at := Vector2(-w / 2.0, -37).round()
 	_label.draw_string_outline(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0, 0, 0, 0.8))
 	_label.draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color())
+	var me := get_tree().get_first_node_in_group(&"player") as Player
+	if me and not me.talking and HunterTalk.beside(me) == self:
+		WorldHint.draw_key(_label, Vector2(0, -46))
 	if health_share < 0.995:
 		_label.draw_rect(Rect2(-11, -35, 22, 4), Color(0.05, 0.04, 0.03, 0.9))
 		_label.draw_rect(Rect2(-10, -34, roundf(20.0 * health_share), 2), Color(0.78, 0.2, 0.16))

@@ -21,7 +21,7 @@ Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/pr
 | Bart | Cook | tavern | tavern kitchen | soup, bread, ale, pottage |
 | Jocelin | Merchant | trading post | market | buys and sells |
 | Tam | Lamplighter | shed | every fire in town | torches |
-| Ansel | Figurine carver | tavern, back room | table by the market | figurines (docs/conquest.md) |
+| Ansel | Figurine carver | tavern, back room | his counter in the tavern | figurines (docs/conquest.md) |
 | Wat | Lumberjack | cabin | wood, kiln | logs, charcoal, sticks |
 | Hodge | Herdsman | his house by the pens | the town's animals (docs/animals.md) | hay, eggs, milk, wool, meat, butter, cheese, young animals |
 
@@ -156,3 +156,8 @@ other), `memory` (the last ten things that befell him or were told him), a `drea
 
 ## What they think of the player
 See [relationships.md](relationships.md).
+
+## The Tipsy Stag (TownPlan.VERSION 5)
+23 x 14 tiles on High Street, the heart of the evenings: hearth and long tables left, three tables for Crown & Conquest right with Ansel's counter over them, two back rooms' worth of beds behind the wall.
+The hunter's lodge made room for it and stands now between the smithy and the hunter's house; where it was is a green with the old oak and a bench. An older save gets the new town on
+loading: what lay in the town's chests goes into the new ones, what he had built in the town himself comes back as pieces in his chests (`Home.load_state`).

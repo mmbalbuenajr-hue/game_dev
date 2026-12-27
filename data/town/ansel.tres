@@ -14,10 +14,10 @@ display_name = "Ansel"
 trade = "Figurine Carver"
 order = 8
 home = &"tavern"
-workplace = &"market"
-works_at = Array[StringName]([&"conquest_table"])
+workplace = &"tavern"
+works_at = Array[StringName]([&"shop_counter"])
 spots = PackedVector2Array()
-needs_pieces = Array[StringName]([&"conquest_table"])
+needs_pieces = Array[StringName]([&"shop_counter"])
 makes = Array[Dictionary]([{
 "count": 1.0,
 "item": &"wooden_bowl",

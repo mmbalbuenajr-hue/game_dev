@@ -66,7 +66,6 @@ static func raise_town(home: Home) -> void:
 	for kind: StringName in TownPlan.PENS:
 		raise_pen(home, TownPlan.PENS[kind]["rect"], TownPlan.PENS[kind]["gate"], TownPlan.PENS[kind]["things"], TownPlan.PENS[kind]["cut"])
 	fence_fields(home)
-	set_tables(home)
 	for row: Array in TownPlan.YARD:
 		home.put(StringName(row[0]), row[1], row[2])
 		home.stock_fire(row[1], home.kind(StringName(row[0])))
@@ -80,13 +79,6 @@ static func fence_fields(home: Home) -> void:
 	for at in TownPlan.SCARECROWS:
 		if not home.is_taken(at):
 			home.put(&"scarecrow", at)
-
-
-## The tables for Crown & Conquest and the carver's bed, in a town from before them: wherever nothing else stands.
-static func set_tables(home: Home) -> void:
-	for row: Array in TownPlan.TABLES:
-		if home.why_not(home.kind(StringName(row[0])), row[1]) in ["", "IN THE WAY", "BLOCKED"]: # (somebody who stands there now steps aside; the places are chosen free of trees and rocks)
-			home.put(StringName(row[0]), row[1], row[2])
 
 
 ## An older game's plain wall as the house it belongs to has it now.

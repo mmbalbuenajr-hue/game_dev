@@ -55,7 +55,7 @@ const FOLK := {
 	"jocelin": ["JOCELIN", "Merchant", &"trading", &"market", [&"market_stall"], false, [&"shop_counter", &"market_stall"], [], {}, 0.0, {}, [&"pewter_cup", &"book_red"], {&"barley": 4}, 260,
 		[true, "8c3a34", "9a4438", "5c4a58", "2c1c14", "4c3424"], "", "",
 		["WHAT D'YE LACK, GOOD SIR?", "ALL HATH A PRICE. MOST HATH TWO.", "THE CARAVAN COMES AT DAWN", "A BARGAIN, UPON MY SOUL"]],
-	"ansel": ["Ansel", "Figurine Carver", &"tavern", &"market", [&"conquest_table"], false, [&"conquest_table"], [
+	"ansel": ["Ansel", "Figurine Carver", &"tavern", &"tavern", [&"shop_counter"], false, [&"shop_counter"], [
 			{"item": &"wooden_bowl", "count": 1.0, "needs": {&"sticks": 2}}],
 		{&"sticks": 6}, 0.2, {}, [&"ale", &"book_red"], {&"sticks": 12, &"barley_bread": 3}, 90,
 		[false, "", "4f6a72", "5a4634", "5a2c16", "8a4a26"], "", "",

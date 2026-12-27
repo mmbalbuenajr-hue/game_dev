@@ -17,7 +17,8 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var d := ConquestDuels.of(get_tree())
-	visible = d != null and (d.asked_by != 0 or d.asking != 0)
+	var talk := HunterTalk.of(get_tree()) # (face to face it is said there)
+	visible = d != null and (d.asked_by != 0 or d.asking != 0) and not (talk and talk.visible and talk.peer in [d.asked_by, d.asking])
 	if visible:
 		position = Vector2((get_viewport_rect().size.x - BOX.x) / 2.0, 6).floor()
 		queue_redraw()

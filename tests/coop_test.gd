@@ -177,7 +177,13 @@ func _host() -> void:
 	var club := ConquestClub.of(self)
 	var board := ConquestScreen.of(self)
 	_check(await _until(func() -> bool: return duels.asked_by != 0, 30.0), "she asks him for a game")
-	duels.reply(true)
+	_check(HunterTalk.beside(p) != null and HunterTalk.beside(p).peer == duels.asked_by, "she stands beside him")
+	var talk := HunterTalk.of(self)
+	_check(talk.interact(p) and talk.choices()[0]["id"] == "accept", "he turns to her: yes or no")
+	talk._letters = 999.0
+	await create_timer(0.6).timeout
+	await _shot("answer")
+	talk.choose("accept")
 	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 5.0), "the board is there")
 	board.ready_up()
 	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready")
@@ -416,8 +422,21 @@ func _guest() -> void:
 	var duels := ConquestDuels.of(self)
 	var club := ConquestClub.of(self)
 	var board := ConquestScreen.of(self)
-	duels.challenge(1)
-	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 20.0), "the host says yes")
+	var his := _coop().body(1)
+	p.global_position = his.knight.global_position + Vector2(16, 6)
+	await create_timer(0.8).timeout
+	_check(HunterTalk.beside(p) == his, "she stands beside the host")
+	await _shot("key")
+	p.facing = Player.facing_from(his.knight.global_position - p.global_position)
+	_check(p.interact_ahead(), "F: a word with him")
+	var talk := HunterTalk.of(self)
+	talk._letters = 999.0
+	_check(talk.visible and p.talking and talk.choices().any(func(c: Dictionary) -> bool: return c["id"] == "play"), "she may ask him for a game, right there")
+	await create_timer(0.6).timeout
+	await _shot("talk")
+	talk.choose("play")
+	_check(duels.asking == 1, "she asks")
+	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 20.0) and not talk.visible, "the host says yes")
 	duels._send("ready", [[["hollow_king", 3, 0]], 1])
 	await create_timer(1.0).timeout
 	_check(board.step == ConquestScreen.Step.SETUP and board._note != "", "an army that isn't hers is sent back: %s" % board._note)

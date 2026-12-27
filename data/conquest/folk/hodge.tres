@@ -6,4 +6,9 @@
 script = ExtResource("1_o48nq")
 npc_id = &"hodge"
 skill = 0
-interest = 0.0
+interest = 0.15
+taste = {
+"monster": 0.8,
+"wildfolk": 1.0
+}
+favourites = Array[StringName]([&"wild_boar"])
