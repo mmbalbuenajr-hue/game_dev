@@ -212,6 +212,8 @@ func _draw_together() -> void:
 		draw_rect(Rect2(24, y - 7, 3, 9), Coop.COLORS[int(who["color"]) % Coop.COLORS.size()])
 		text(who["name"], Vector2(33, y), LIT)
 		text("HOST" if peer == 1 else ("" if who["here"] else "ENTERING..."), Vector2(130, y), DIM)
+		var version := String(who.get("version", "?")) # red: another build than this one
+		text(version, Vector2(192, y), GOLD if version == GameVersion.NUMBER else RED)
 		y += 14
 	if Coop.me.is_joining():
 		text(Coop.me.status, Vector2(24, y), CREAM)

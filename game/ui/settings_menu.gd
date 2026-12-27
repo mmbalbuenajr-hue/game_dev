@@ -179,6 +179,9 @@ func _draw() -> void:
 	draw_rect(Rect2(HINT.position, Vector2(HINT.size.x, 1)), MenuPage.GOLD.darkened(0.35))
 	draw_rect(Rect2(HINT.position + Vector2(0, HINT.size.y - 1), Vector2(HINT.size.x, 1)), MenuPage.GOLD.darkened(0.55))
 	UiFrame.text(self, current_page().hint().to_upper(), HINT.position + Vector2(10, 13), UiFrame.CREAM_LIT)
+	# which build this is, on every page: two testers compare it
+	UiFrame.text(self, "VERSION " + GameVersion.NUMBER, Vector2(HINT.position.x + 2, FRAME.end.y + 14), MenuPage.GOLD)
+	UiFrame.text(self, GameVersion.MADE, Vector2(HINT.position.x + 10 + UiFrame.width("VERSION " + GameVersion.NUMBER), FRAME.end.y + 14), MenuPage.DIM)
 
 
 func _draw_tab(i: int) -> void:

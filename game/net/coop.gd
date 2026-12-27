@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 24
+const PROTOCOL := 25
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -202,7 +202,7 @@ func host(port: int = PORT) -> bool:
 		return false
 	multiplayer.multiplayer_peer = peer
 	mode = Mode.HOST
-	roster = {1: {"name": my_name, "color": 0, "id": my_id, "here": true}}
+	roster = {1: {"name": my_name, "color": 0, "id": my_id, "here": true, "version": GameVersion.NUMBER}}
 	_in_world = true
 	_reset_known()
 	_say("YOUR WORLD IS OPEN")
@@ -379,7 +379,7 @@ func _router_answered(address: String) -> void:
 
 func _on_connected() -> void:
 	_say("ASKING TO JOIN...")
-	_hello.rpc_id(1, PROTOCOL, my_name, my_id)
+	_hello.rpc_id(1, PROTOCOL, my_name + "\n" + GameVersion.NUMBER, my_id) # (his version rides on his name, so that older games can still be told no)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -388,7 +388,7 @@ func _hello(protocol: int, their_name: String, their_id: String) -> void:
 		return
 	var peer := multiplayer.get_remote_sender_id()
 	if protocol != PROTOCOL:
-		_refuse(peer, "THE GAME VERSIONS DIFFER")
+		_refuse(peer, "THE GAME VERSIONS DIFFER: THE HOST HAS %s" % GameVersion.NUMBER)
 		return
 	if roster.size() >= MAX_PLAYERS:
 		_refuse(peer, "THE CAMP IS FULL")
@@ -397,7 +397,8 @@ func _hello(protocol: int, their_name: String, their_id: String) -> void:
 	var color := 1
 	while color in taken:
 		color += 1
-	roster[peer] = {"name": clean_name(their_name), "color": color, "id": their_id.left(32), "here": false}
+	var version := their_name.get_slice("\n", 1).left(16) if their_name.contains("\n") else "?"
+	roster[peer] = {"name": clean_name(their_name.get_slice("\n", 0)), "color": color, "id": their_id.left(32), "here": false, "version": version}
 	var world := _saves().capture()
 	for own: String in ["player", "bestiary", "coop"]:
 		world.erase(own)

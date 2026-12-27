@@ -22,7 +22,7 @@ the Machines page of the admin console, picks his PC, **Share**, and sends the l
 Then host, and give them the 100... address.
 
 "NO ANSWER FROM THAT ADDRESS": is the host's world open, did the firewall ask, is the address right, is Tailscale on
-on both PCs? "THE GAME VERSIONS DIFFER": give everyone the same .exe.
+on both PCs? "THE GAME VERSIONS DIFFER": give everyone the same .exe. The version stands under every page of the menu, and beside each name on PLAY TOGETHER (red: another build).
 
 ## What is shared
 

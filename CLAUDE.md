@@ -21,6 +21,7 @@ Current goal: **first playable hunt** — find and house the blacksmith, prepare
   - Crown & Conquest's rules: `godot --headless --path . --script res://tests/conquest_test.gd` (must print CONQUEST TEST: PASS)
   - Co-op: `python3 tests/run_coop_test.py` (two games, host and guest; must print COOP TEST: PASS)
   - Fishing balance: `godot --headless --path . --script res://tests/fishing_balance.gd` (must print PASS: every species played by the auto angler; successful reels per catch and win rates per rarity in range)
+- Version: `GameVersion` (`game/main/game_version.gd`), shown under every menu page and beside each name in co-op. Run `python3 tools/set_version.py` before the commit of every build that goes out.
 - Before an export after changing a Resource script's `@export`s, delete `.godot/exported` (it keeps old converted resources). Declare packed arrays as `= PackedFloat32Array()`, not `= []`: `[]` loses the data in exports.
 - SceneTree scripts (tools/tests) compile before autoloads exist: do scene work in `_initialize()`, and in tests reach autoloads with `root.get_node("GameClock")`, not the global name.
 

@@ -173,6 +173,7 @@ func _host() -> void:
 	await create_timer(1.0).timeout
 	_check(boat.global_position.distance_to(landed) < 2.0 and landed.distance_to(moored) > 20.0, "and it stays where she left it")
 	# Crown & Conquest: she challenges him
+	_check(Coop.me.roster.values().all(func(r: Dictionary) -> bool: return r["version"] == GameVersion.NUMBER) and Coop.me.roster.size() == 2, "both see that they have the same version (%s)" % GameVersion.NUMBER)
 	var duels := ConquestDuels.of(self)
 	var club := ConquestClub.of(self)
 	var board := ConquestScreen.of(self)
