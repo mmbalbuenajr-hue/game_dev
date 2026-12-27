@@ -394,8 +394,11 @@ def dress(fig, legs, top, m: dict, row: int, j) -> None:
         side = "r" if np.linalg.norm(PIX[y, x] - J("foot_r")) < np.linalg.norm(PIX[y, x] - J("foot_l")) else "l"
         t, _ = along(PIX[y, x], J("hip_" + side), J("foot_" + side))
         k = 1 + int(np.clip((was[y, x] - 45) / 30, 0, 2))
-        fig[y, x, :3] = trousers[k] if t < 0.62 else boots[min(k + (1 if t < 0.8 else 0), 3)]
-    if view in ("south", "south_east", "south_west"):  # the patch on his right knee
+        if "wrap" in c and 0.4 < t < 0.84: # cloth wound round his shins
+            fig[y, x, :3] = rgb(c["wrap"][1 if (y * 2 + x) % 3 else 0]) if k > 0 else trousers[0]
+        else:
+            fig[y, x, :3] = trousers[k] if t < 0.62 else boots[k]
+    if "wrap" not in c and view in ("south", "south_east", "south_west"):  # the patch on his right knee
         at = J("hip_r") * 0.55 + J("foot_r") * 0.45
         x, y = int(at[0]), int(at[1])
         if lon[y, x]:
@@ -608,7 +611,9 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
 
 # ---------------------------------------------------------------- faces for the talk screen
 
-PORTRAITS = {"osric": (206, 38, 8.3)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
+TOUCHED = {"osric": [(15, 19, "d8ccb0"), (28, 19, "d8ccb0"), (15, 20, "b77b57"), (28, 20, "b77b57"), (29, 20, "9f6a46"), (17, 18, "efe6d0"), (26, 18, "efe6d0"), (16, 20, "4a2e1c"), (17, 20, "4a2e1c"), (26, 20, "4a2e1c"), (27, 20, "4a2e1c"),
+    (18, 20, "905a3c"), (25, 20, "905a3c"), (18, 18, "2c1c14"), (25, 18, "2c1c14"), (21, 22, "d29b76")]}  # by hand: the light in his eyes
+PORTRAITS = {"osric": (191, 37, 8.84)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
 
 
 def portrait(who: str) -> None:
@@ -620,7 +625,7 @@ def portrait(who: str) -> None:
     for y in range(44):
         for x in range(44):
             a, b = int(y0 + y * step), int(x0 + x * step)
-            c = im[a + 2:a + int(step) - 1, b + 2:b + int(step) - 1].reshape(-1, 3)
+            c = im[a + 3:a + 6, b + 3:b + 6].reshape(-1, 3)  # (its middle: an edge taken along would blur him)
             back = (np.abs(c - ground).max(-1) < 16) & (np.ptp(c, axis=-1) < 9)
             if back.mean() < 0.5:
                 out[y, x] = (*np.median(c[~back], 0), 255)
@@ -628,13 +633,15 @@ def portrait(who: str) -> None:
     few = np.array(few).astype(float)
     grey = (few @ np.array([0.3, 0.59, 0.11]))[..., None]
     out[..., :3] = np.round(np.clip(grey + (few - grey) * 0.74, 0, 255))  # as quiet as the figures
+    for x, y, c in TOUCHED.get(who, []):
+        out[y, x, :3] = rgb(c)
     Image.fromarray(out).save(OUT / f"{who}_portrait.png")
 
 
 # ---------------------------------------------------------------- who they are
 
 PEOPLE = {
-    # the farmer: a broad straw hat, a brown beard, sleeves of linen under an ochre tunic
+    # the farmer: a plaited straw hat over a linen coif, a brown beard, an olive tunic (drawn by hand: townsfolk_heads.py)
     "osric": dict(drawn="osric", skin="tan", hair="crop", hair_color="brown", beard="short", hat="straw", hat_color="straw", band="moss", top="moss", sleeves="moss", legs="umber", shirt="linen", wide=1),
     # the fisherman: young and lean, a red knitted cap, a creel on his back
     "perrin": dict(skin="fair", hair="crop", hair_color="black", beard="shadow", hat="knit", hat_color="madder", band="linen", top="sea", legs="slate", shirt="linen", back="creel", tall=1),

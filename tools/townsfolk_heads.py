@@ -15,154 +15,153 @@ height. It is laid on his trunk and goes with it in every clip; his arms and leg
 SKIN = {"s": "6a4234", "t": "94664e", "u": "bd8f70", "v": "d2a888", "V": "dcb798", "r": "c48c72", "R": "bd7a64", "K": "220e0d", "E": "583f37"}
 
 HEADS = {
-    # Osric: a faded straw hat pushed back from his face, frayed, an ear of wheat in its green band; bushy brows, tired kind eyes,
-    # a red nose, a brown beard gone grey at the chin
+    # Osric, about the year 1300: a rough straw hat of plaited braids, frayed, a cord of straw and an ear of wheat, pushed back from his
+    # face; under it a linen coif tied below the chin, his hair out at the nape; tired kind eyes, a brown beard gone grey at the chin
     "osric": {
         "ink": SKIN | {"a": "3a281e", "b": "4c382a", "c": "624c3a", "g": "7c7064", "G": "968a7a",
-                       "h": "644a22", "i": "86682f", "j": "a88848", "l": "c4a664", "m": "d8c088", "o": "3c4229", "p": "4e5636",
-                       "n": "b88939", "N": "dcb453"},
+                       "h": "5c431f", "i": "7c602c", "j": "a08044", "l": "bc9e60", "m": "d0b67e", "n": "b88939", "N": "dcb453",
+                       "x": "9a8e76", "y": "bdb196", "w": "d4c9b0"},
         "views": {
             "south": (16, 16, """
 .....jlmllj.....
 ....jlmlljji.N..
-....oppppooonnN.
-..ijlllljjjjini.
-.ijlhhbbbbhhjji.
-ilhbauvVVvuabhij
-jhabuvVVVVvubahj
-.iabtuvVVvutbaij
-.iatKKvvvvKKtai.
-..uvuEvuuvEuvu..
-...abrvrrvrba...
-...abbcccbbba...
-...acbbuubbca...
+....jjlljjjinnN.
+...hiijjjiihini.
+.ijlllljjjjljji.
+ijhywwwwwwwwyhij
+jhxyyuvVVvuyyxhj
+.ixytuvVVvutyxij
+.ixyKKvvvvKKyxi.
+..xyuEvuuvEuyx..
+..xybrvrrvrbyx..
+...ybbcccbbby...
+...ycbbuubbcy...
 ....bbcggcbb....
 .....bcgGcb.....
 """),
             "south_east": (16, 16, """
 .....jlmlj.......
-....jlmlljjnN....
-...jllljjopnn.ji.
-...jljjoppolllmji
-...ioppoljmlhhbhi
-..jopoljlhhbauvb.
-.iljjljhbauvVVvb.
-jljlihaabuvVVVvb.
-ljihaabtuvvvutb..
-.hiabuvKKvvKKv...
-..aabuvvEvvEuv...
-..aaabuvvvvurv...
-...aabbvrbcccb...
-....aabbccbuub...
-......abbcggcb...
+....jlmlljj.N....
+...jlllljjjinn.j.
+...jlljjjiihjllmj
+...ijjiihjllmlhbi
+..jiihjllmlhywwyb
+.ijjllljhywwwwwyb
+jllljhxwyyuvVVvub
+ljihxwytuvvutb...
+.h.xwwyKKvvKKv...
+..bxwwyvEvvEuv...
+..baxwyuvvvvurv..
+...baxybvrbcccb..
+....aaybbccbuub..
+......ybbcggcb...
 .........bcgG....
 """),
             "east": (15, 16, """
 ....jlmllj.......
-...jlmlljjj...ji.
-..jlllljjioi.jmli
-..jlljjjioppjmlh.
-..jjjjioppojllji.
-..iijopppolljhb..
-hi.opppojlljhab..
-ijiooplljhhabvv..
-iljlljlhaabtuvv..
-.hiljhaabuvvKKv..
-..haaabuvuvvEvv..
-..aaaabuubvvvvru.
-...aaaabubbvruv..
-...aaaaab.bcccb..
-....a.a..abbcub..
+...jlmllljj..N...
+..jlllljjjj.nn.j.
+..jlljjjjjjiijlmi
+..jjjjjjiihjllmj.
+..ijjiihhjllmlhb.
+hi.hhhjjllmljhyy.
+ijjjjllllljhwwwy.
+iljlllljhxwytuvv.
+.hiljjhxwwyKKv...
+..hhbxwwwyvvEvv..
+...babxwwyvvvvru.
+...aaabxwybvruv..
+....aaabxybbcccb.
+....a.a..ybbcub..
 .........abbcgc..
 ..........bcgG...
 """),
             "north_east": (15, 16, """
-....jlmljj.......
-...jlmmljjj.iN...
-..jlllljjjo.jmn..
-..jlljjjjopjmli..
-..jljjjjopplmla..
-..ijjjiopplljb...
-.hioipppollhab...
-hijoppplljhaat...
-jljlljlljaaabu...
-.ijljjihaaauvu...
-..hhhaaabaauvr...
-...aabaabaabuc...
-...aababaaaabb...
-....abaabaa.bb...
-.....a.aba.......
+....jlmljj......
+...jlmmljjj.N...
+..jlllljjjj.nn.j
+..jlljjjjjjiilmi
+..jljjjjjiijlmi.
+..ijjjiiihjlljb.
+.hiiihhjjllljab.
+hijjjjllllljhav.
+jljlljllljhwyvu.
+.ijljjihhxwwyvu.
+..hhxywwwwwwyvr.
+...xyywwwwwyybb.
+...abbxyyyyxabc.
+....abaabbaa.bb.
+.....a.aba......
 """),
             "north": (16, 16, """
 .....jlmllj.....
 ..N.jlmmlljj....
-.nNnjlljjljji...
-..nijljjjjjiij..
-.ijojllllljjopi.
-ijloojjjjjioolji
-jljpoojjjjoopjlj
-jljjpppooopppjlj
-.ljlljpppppjll..
-.hijlljljlljji..
-..h.ihjjihji.h..
-...abaabaabaa...
-...aabaabaaba...
-....aababaab....
+.nNnjllllljjj...
+..n.jlljljjjj...
+.ijjjjljjjjjjji.
+ijljiijjjjiijlji
+jllljiiiiiijlllj
+jlljlljjjjlljllj
+.ljlljllljlljll.
+.hijlljljlljjih.
+..hxihjjihjixh..
+...xwwwwwwwwx...
+...xyywwwwyyx...
+....aabaabaa....
 .....a.ab.a.....
 """),
         },
         "west": {
-            "south_west": [(11, 1, "N"), (11, 2, "nN"), (12, 3, "nN"), (4, 1, "."), (5, 2, "o"), (4, 2, "p"), (3, 1, "."), (3, 2, ".")],
-            "west": [(9, 0, "."), (11, 3, "nN"), (12, 2, "nN"), (13, 1, "N")],
-            "north_west": [(3, 1, "N"), (2, 2, "nN")],
+            "south_west": [(4, 1, "."), (3, 2, ".."), (14, 0, "N"), (13, 1, "nN"), (13, 2, "n")],
         },
     },
 }
 
 CLOTHES = {
-    # an olive tunic open at the neck over a linen shirt, laced; a broad belt with a brass buckle, a pouch of seeds at his left hip,
-    # the sickle in the belt behind him, a patch on the shoulder. Sleeves rolled up, a patched knee, muddy boots
+    # a coarse olive tunic with a round neck and a slit, no collar; the strings of his coif; a strap of a belt with an iron ring and its
+    # loose end hanging down, a pouch of seeds at his left hip, the sickle in the belt behind him, a patch on the shoulder. Sleeves
+    # pushed up, linen wound round his shins, soft flat shoes
     "osric": {
         "ink": SKIN | {"D": "2e2e1e", "O": "44452c", "P": "575939", "Q": "6a6b48", "X": "a89878", "Y": "cfc0a0", "e": "3a2416", "f": "5e4028",
-                       "z": "987a44", "Z": "c4a664", "n": "b88939", "M": "7a828a", "N": "a8b0b6", "C": "87794f", "k": "22160f"},
+                       "z": "987a44", "Z": "c4a664", "n": "b88939", "M": "7a828a", "N": "a8b0b6", "C": "80694f", "k": "22160f"},
         "sleeve": "DOPQ", "cuff": "XY", "arm": "tuuv", "legs": ["2a1c16", "42302a", "544036", "685244"], "patch": "87744f",
-        "boots": ["22150d", "4e3a2a", "685038", "7c6448"],
+        "wrap": ["75694f", "a69a7e"], "boots": ["22150d", "4e3a2a", "685038", "7c6448"],
         "views": {
             "south": """
-...YvvvY...
-.QPXYvYXPO.
-.QPPYkYPPO.
-.PPPXYXPPO.
-.PPPPkPPOO.
-.PPPPOPPOD.
+...XYYYX...
+.CCPYkYPPO.
+.CCPPkPPPO.
+.QPPPkPPPO.
+.PPPPPPPOO.
+.PPPPPPPOD.
 .OPPPPPPOD.
-.effzZzfee.
-.OPPPOPXnX.
-.DOPPOOYYX.
+.efffMfffe.
+.OPPfPPXnX.
+.DOPfPOYYX.
 """,
             "south_east": """
-....XvvvY..
-.CCPPXvvYO.
+....XYYYX..
 .CCPPPYkYO.
-.QPPPPXYPO.
+.CCPPPPkPO.
 .QPPPPPkPO.
-.PPPPPPOPO.
-.OPPPPPOPD.
-.efffffzZe.
-.OPPPPPOnX.
-.DOOPPPOYX.
+.QPPPPPPPO.
+.PPPPPPPPO.
+.OPPPPPPPD.
+.effffffMe.
+.OPPPPfPnX.
+.DOOPPfOYX.
 """,
             "east": """
-....PXvv...
-...QPPXY...
-...QPPPX...
+....PXYv...
+...QPPYk...
+...QPPPk...
 ...QPPPO...
 ...PPPPO...
 ...PPPPO...
 ...OPPPO...
-...effzZ...
-...OPPPO...
-...DOOOD...
+...efffM...
+...OPPfO...
+...DOOfD...
 """,
             "north_east": """
 ...OPPPPQ..
@@ -201,28 +200,28 @@ CLOTHES = {
 .DOOOfOOOD.
 """,
             "west": """
-...vvXP....
-...YXPPQ...
-...XPPPQ...
+...vYXP....
+...kYPPQ...
+...kPPPQ...
 ...OPPPQ...
 ...OPPPP...
 ...OPPPP...
 ...OPPPO...
-...Zzffe...
+...Mfffe...
 ...XnXPO...
-...YYXPO...
+...YYXOD...
 """,
             "south_west": """
-..YvvvX....
-.OYvvXPPQQ.
+..XYYYX....
 .OYkYPPPPQ.
-.OPYXPPPPQ.
 .OPkPPPPPQ.
-.OPOPPPPPP.
-.DPOPPPPPO.
-.eZzfffffe.
-.OPOPXnXPO.
-.OPOPYYXPO.
+.OPkPPPPPQ.
+.OPPPPPPPQ.
+.OPPPPPPPP.
+.DPPPPPPPO.
+.eMffffffe.
+.OPfPXnXPO.
+.DOfOYYXOD.
 """,
         },
     },
