@@ -185,6 +185,8 @@ func _host() -> void:
 	await _shot("answer")
 	talk.choose("accept")
 	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 5.0), "the board is there")
+	if ConquestBook.rules().all_figurines: # one that is only lent to her for testing: the host lets it play
+		p.figurines.set_army(ConquestArmy.from_data([["hollow_king", 3, 1], ["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]))
 	board.ready_up()
 	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready")
 	board.skip()
@@ -437,9 +439,11 @@ func _guest() -> void:
 	talk.choose("play")
 	_check(duels.asking == 1, "she asks")
 	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 20.0) and not talk.visible, "the host says yes")
-	duels._send("ready", [[["hollow_king", 3, 0]], 1])
+	duels._send("ready", [[["goblin_grunt", 3, 0], ["goblin_grunt", 4, 0], ["goblin_grunt", 5, 0], ["goblin_grunt", 2, 0]], 1]) # (three she may have for testing, not four)
 	await create_timer(1.0).timeout
 	_check(board.step == ConquestScreen.Step.SETUP and board._note != "", "an army that isn't hers is sent back: %s" % board._note)
+	if ConquestBook.rules().all_figurines: # one that is only lent to her for testing: the host lets it play
+		p.figurines.set_army(ConquestArmy.from_data([["hollow_king", 3, 1], ["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]))
 	board.ready_up()
 	_check(await _until(func() -> bool: return board.step == ConquestScreen.Step.FIGHT, 20.0), "both are ready")
 	board.skip()
