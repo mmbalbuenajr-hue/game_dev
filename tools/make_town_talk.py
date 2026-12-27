@@ -583,7 +583,7 @@ b: Yes. But they say I snore. /laugh
 
 D = {
  "solo": {
-  "osric": ["Grow, little cabbages, grow!", "Hello, turnip. You look good.", "Dig, plant, wait. Mostly wait."],
+  "osric": ["Grow, little cabbages. Slowly, slowly.", "Hello, turnip. You look good today.", "Dig, plant, wait. Mostly wait."],
   "perrin": ["Come here, little fish...", "One day, Mossback. One day.", "Shh. The fish can hear me."],
   "godric": ["Bang, bang, bang... Lunch!", "Almost straight. Almost.", "A good sword. I made that!"],
   "hob": ["Stone. Stone. Stone. ...Stone.", "Gold! ...No. Stone.", "This stone is my friend now"],

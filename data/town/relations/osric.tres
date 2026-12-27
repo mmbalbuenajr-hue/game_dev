@@ -5,18 +5,18 @@
 [resource]
 script = ExtResource("1_ch88n")
 npc_id = &"osric"
-traits = Array[StringName]([&"hardworking", &"stubborn", &"generous"])
+traits = Array[StringName]([&"hardworking", &"patient", &"generous"])
 interests = Array[StringName]([&"hardworking", &"patient", &"cheerful"])
 hobby = "talking to my turnips"
-fear = "a big storm in summer"
+fear = "a long winter and an empty store"
 food = &"mushroom_pie"
 loved = Array[StringName]([&"leek_seeds", &"sunwort", &"live_calf"])
 liked = Array[StringName]([&"turnip_seeds", &"barley_seeds", &"clay_jug", &"ale", &"hoe"])
 disliked = Array[StringName]([&"slime_gel", &"fish_soup", &"mud_carp"])
 hated = Array[StringName]([&"toxic_silk", &"gloomcap"])
-stories = PackedStringArray("My father worked this field with a cow. The cow did not want to.", "We came here eleven years ago. Seven carts left our old home. Three carts arrived.", "I had a wife. Her name was Maud. She planted the tree by the wall. I still give it water.", "If my field dies, the town is hungry. They thank me every day. Sometimes that is heavy, my friend.")
+stories = PackedStringArray("My father had this work before me, and his father before him. They all had bad backs. I have a very good hoe.", "We came here eleven years ago. Seven carts left our old home. Three arrived. I promised myself: nobody here goes hungry again.", "I had a wife. Her name was Maud. She planted the tree by the wall. I give it water every evening. I tell it about my day.", "The first winter here, we ate the last bread in February. I was the farmer. They all looked at me, and nobody was angry. That was the worst part. So now I count the sacks.")
 lines = {
-"close": PackedStringArray("The first cabbage of the year is yours. Every year!")
+"close": PackedStringArray("The first cabbage of the year is yours. Every year!", "A good harvest is worth more than a chest full of silver. You are a good harvest, my friend.", "If I am late one morning, give the tree some water. The one by the wall.")
 }
 quests = Array[Dictionary]([{
 "at": 40,
@@ -24,8 +24,8 @@ quests = Array[Dictionary]([{
 "n": 6,
 "reward": &"carrot_soup",
 "reward_n": 2,
-"thanks": "Look at them go! They like it here.",
-"words": "My soil is tired. Bring me six fat worms, and my field will thank you!"
+"thanks": "Look at them go! Good. They have more work than I do.",
+"words": "The soil is tired. I know how it feels. Six fat worms would help it. Can you find me some?"
 }, {
 "at": 60,
 "item": &"sunwort",
@@ -33,8 +33,8 @@ quests = Array[Dictionary]([{
 "points": 4,
 "reward": &"mushroom_pie",
 "reward_n": 2,
-"thanks": "...It smells like that summer. Thank you, my friend.",
-"words": "My wife Maud loved sunwort. She put it over our door. I want to do it again. Can you bring me three?"
+"thanks": "...It smells like that summer. Give me a moment, please. Thank you.",
+"words": "Maud put sunwort over our door every year. I stopped when she died. I think it is time again. Can you bring me three?"
 }])
 benefits = Array[Dictionary]([{
 "at": 40,

@@ -18,6 +18,7 @@ import numpy as np
 from PIL import Image
 
 from make_knight_helm import FRAME, HEAD, find_head
+from townsfolk_heads import CLOTHES, HEADS as DRAWN, pixels, rgb
 
 ROOT = Path(__file__).resolve().parent.parent
 DOLL = ROOT / "assets/art/characters/peasant/paperdoll"
@@ -156,6 +157,18 @@ def outline(a: np.ndarray, ink=INK) -> np.ndarray:
     return a
 
 
+def soft_outline(a: np.ndarray) -> np.ndarray:
+    """The outline as the knight has it: a dark shade of what it goes round; round his face and hair the dark brown of the body's."""
+    b = outline(a)
+    on = a[..., 3] > 0
+    for y, x in zip(*np.nonzero((b[..., 3] > 0) & ~on)):
+        near = [a[v, u, :3].astype(float) for v, u in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)) if 0 <= v < a.shape[0] and 0 <= u < a.shape[1] and on[v, u]]
+        c = np.mean(near, 0)
+        straw = c[0] - c[2] > 48 and c[1] - c[2] > 26  # (a hat, golden hair)
+        b[y, x, :3] = np.array([64, 41, 14]) if straw else np.array([34, 16, 14])
+    return b
+
+
 # ---------------------------------------------------------------- heads
 
 def head(m: dict, row: int, hat=True, asleep=False) -> np.ndarray:
@@ -275,6 +288,24 @@ def head(m: dict, row: int, hat=True, asleep=False) -> np.ndarray:
     return a
 
 
+def drawn(who: str, row: int) -> np.ndarray:
+    """A head drawn by hand (townsfolk_heads.py), 48x48, the middle of the skull at (24, 24)."""
+    h, name = DRAWN[who], ROWS[row]
+    x0, y0, rows = h["views"][name.replace("west", "east")]
+    grid = [list(l) for l in rows.strip("\n").split("\n")]
+    wide = max(map(len, grid))
+    grid = [l + ["."] * (wide - len(l)) for l in grid]
+    if "west" in name:
+        grid = [l[::-1] for l in grid]
+        x0 = 48 - x0 - wide
+        for x, y, letters in h.get("west", {}).get(name, []):
+            grid[y][x:x + len(letters)] = letters
+    a = np.zeros((48, 48, 4), np.uint8)
+    for x, y, c in pixels("\n".join("".join(l) for l in grid), h["ink"]):
+        a[y0 + y, x0 + x] = (*c, 255)
+    return a
+
+
 # ---------------------------------------------------------------- the rest of him
 
 JOINTS = json.loads((ROOT / "data/player/peasant_skeleton.json").read_text())
@@ -336,6 +367,67 @@ def paint(a, on, what, lo, hi, shade=0.0, tex=None):
 
 YY, XX = np.mgrid[0:FRAME, 0:FRAME]
 PIX = np.stack([XX + 0.5, YY + 0.5], -1)
+
+
+def along(p, a, b):
+    """How far along a bone every pixel is, 0..1, and how far from it."""
+    ab = b - a
+    t = ((p - a) @ ab) / max(ab @ ab, 1e-6)
+    return t, np.linalg.norm(p - (a + np.clip(t, 0, 1)[..., None] * ab), axis=-1)
+
+
+def dress(fig, legs, top, m: dict, row: int, j) -> None:
+    """The clothes drawn by hand, on his trunk; sleeves, forearms, trousers and boots along his bones."""
+    c = CLOTHES[m["drawn"]]
+    was = luma(fig)
+    on = fig[..., 3] > 0
+    inside = on.copy()
+    inside[1:-1, 1:-1] &= on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:]
+    soft = on & (was > 24)
+    J = lambda n: j(n) + np.array([0, -3.0])  # (the joints lie a little lower than the picture)
+    neck, view = J("neck"), ROWS[row]
+    # --- legs
+    lon = (legs[..., 3] > 0) & (luma(legs) > 24)
+    trousers, boots = [rgb(x) for x in c["legs"]], [rgb(x) for x in c["boots"]]
+    ground = max(J("foot_r")[1], J("foot_l")[1])
+    for y, x in zip(*np.nonzero(lon)):
+        side = "r" if np.linalg.norm(PIX[y, x] - J("foot_r")) < np.linalg.norm(PIX[y, x] - J("foot_l")) else "l"
+        t, _ = along(PIX[y, x], J("hip_" + side), J("foot_" + side))
+        k = 1 + int(np.clip((was[y, x] - 45) / 30, 0, 2))
+        fig[y, x, :3] = trousers[k] if t < 0.62 else boots[min(k + (1 if t < 0.8 else 0), 3)]
+    if view in ("south", "south_east", "south_west"):  # the patch on his right knee
+        at = J("hip_r") * 0.55 + J("foot_r") * 0.45
+        x, y = int(at[0]), int(at[1])
+        if lon[y, x]:
+            fig[y, x, :3] = rgb(c["patch"])
+    # --- trunk
+    x0, y0 = int(np.floor(neck[0])) - 5, int(np.floor(neck[1])) - 2
+    cover = (top[..., 3] > 0) | (legs[..., 3] > 0) | soft
+    done = np.zeros((FRAME, FRAME), bool)
+    for x, y, col in pixels(c["views"][view], c["ink"]):
+        x, y = x0 + x, y0 + y
+        if 0 <= x < FRAME and 0 <= y < FRAME and cover[y, x] and (soft[y, x] or inside[y, x]):
+            fig[y, x, :3] = col
+            done[y, x] = True
+    # --- arms: those beside him, or the one on our side
+    near = {"south_east": "r", "east": "r", "north_east": "r", "north_west": "l", "west": "l", "south_west": "l"}.get(view)
+    sleeve, cuff, skin = ([rgb(c["ink"][k]) for k in c[n]] for n in ("sleeve", "cuff", "arm"))
+    for side in "rl":
+        a, b, h = J("shoulder_" + side), J("elbow_" + side), J("hand_" + side)
+        t1, d1 = along(PIX, a, b)
+        t2, d2 = along(PIX, b, h)
+        reach = np.minimum(d1, d2)
+        mine = soft & (reach < 1.75) & (t2 < 1.6)
+        if side != near:
+            mine &= np.abs(PIX[..., 0] - neck[0]) > 4.0 if near is None else ~done
+        for y, x in zip(*np.nonzero(mine)):
+            k = int(np.clip((was[y, x] - 38) / 14, 0, 2)) if was[y, x] < 90 else 2
+            if d1[y, x] <= d2[y, x] and t1[y, x] < 0.55:
+                fig[y, x, :3] = sleeve[k + 1 if side == near or view == "south" else k]
+            elif d1[y, x] <= d2[y, x] and t1[y, x] < 1.0:
+                fig[y, x, :3] = cuff[min(k, 1)]
+            else:
+                fig[y, x, :3] = skin[min(k + 1, 3)]
 
 
 def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.ndarray:
@@ -407,6 +499,8 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
     for lay in (legs, top):
         q = lay[..., 3] > 0
         fig[q] = lay[q]
+    if "drawn" in m and not asleep:
+        dress(fig, legs, top, m, row, j)
     turn = row * np.pi / 4
     front = C(turn)  # 1: facing us, -1: his back
     side = S(turn)
@@ -447,7 +541,9 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
     grown = m.get("wide", 0)
     x0 = int(round(j("neck")[0]))
     if grown:
-        rows_ = YY[:, 0] >= int(j("neck")[1]) - 1
+        rows_ = YY[:, 0] >= int(j("neck")[1]) - (4 if "drawn" in m else 1)
+        if "drawn" in m and row not in (0, 4):  # (a belly, not one broad boot)
+            rows_ &= YY[:, 0] < int(j("neck")[1]) - 5 + 10
         new = fig.copy()
         new[rows_] = 0
         new[rows_, :x0 - grown] = fig[rows_, grown:x0]
@@ -481,7 +577,7 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
         back = (outline(back[0]), back[1])
     # --- put together; a head on it
     hx, hy = 23.0 + dx + (0.5 if 3 <= row <= 7 else 0), 16.2 + dy
-    face = outline(head(m, row, hat, asleep))
+    face = soft_outline(drawn(m["drawn"], row)) if "drawn" in m and hat else outline(head(m, row, hat, asleep))
     out = np.zeros_like(fig)
 
     def lay(a, ox=0, oy=0):
@@ -510,11 +606,36 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
     return out
 
 
+# ---------------------------------------------------------------- faces for the talk screen
+
+PORTRAITS = {"osric": (206, 38, 8.3)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
+
+
+def portrait(who: str) -> None:
+    """Head and shoulders out of his turnaround sheet, 44 x 44, in few colours."""
+    x0, y0, step = PORTRAITS[who]
+    im = np.array(Image.open(OUT / f"source/{who}_turnaround.png").convert("RGB")).astype(float)
+    ground = im[8, 8]
+    out = np.zeros((44, 44, 4), np.uint8)
+    for y in range(44):
+        for x in range(44):
+            a, b = int(y0 + y * step), int(x0 + x * step)
+            c = im[a + 2:a + int(step) - 1, b + 2:b + int(step) - 1].reshape(-1, 3)
+            back = (np.abs(c - ground).max(-1) < 16) & (np.ptp(c, axis=-1) < 9)
+            if back.mean() < 0.5:
+                out[y, x] = (*np.median(c[~back], 0), 255)
+    few = Image.fromarray(out[..., :3]).quantize(40, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    few = np.array(few).astype(float)
+    grey = (few @ np.array([0.3, 0.59, 0.11]))[..., None]
+    out[..., :3] = np.round(np.clip(grey + (few - grey) * 0.74, 0, 255))  # as quiet as the figures
+    Image.fromarray(out).save(OUT / f"{who}_portrait.png")
+
+
 # ---------------------------------------------------------------- who they are
 
 PEOPLE = {
     # the farmer: a broad straw hat, a brown beard, sleeves of linen under an ochre tunic
-    "osric": dict(skin="tan", hair="crop", hair_color="brown", beard="short", hat="straw", hat_color="straw", band="madder", top="ochre", sleeves="linen", legs="umber", shirt="linen"),
+    "osric": dict(drawn="osric", skin="tan", hair="crop", hair_color="brown", beard="short", hat="straw", hat_color="straw", band="moss", top="moss", sleeves="moss", legs="umber", shirt="linen", wide=1),
     # the fisherman: young and lean, a red knitted cap, a creel on his back
     "perrin": dict(skin="fair", hair="crop", hair_color="black", beard="shadow", hat="knit", hat_color="madder", band="linen", top="sea", legs="slate", shirt="linen", back="creel", tall=1),
     # the smith: bald, black-bearded, bare arms, a leather apron; nobody is broader
@@ -554,6 +675,8 @@ def main() -> None:
                 for col in range(s.shape[1] // FRAME):
                     out[row * FRAME:(row + 1) * FRAME, col * FRAME:(col + 1) * FRAME] = man(m, clip, row, col)
             Image.fromarray(out).save(OUT / f"{who}_{clip}.png")
+        if who in PORTRAITS:
+            portrait(who)
         plain = {k: v for k, v in m.items() if k not in ("back", "apron", "robe", "vest", "trim")} | {"top": "linen", "sleeves": "linen", "belt": "linen"}
         Image.fromarray(man(plain, "idle", 0, 0, hat=False, asleep=True)).save(OUT / f"{who}_abed.png")
         LOOKS.joinpath(f"{who}.tres").write_text(frames.replace("peasant/paperdoll/chest_", f"townsfolk/{who}_"))

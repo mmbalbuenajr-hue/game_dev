@@ -495,6 +495,13 @@ func _draw_words(a: float) -> void:
 	for i in 5 if who else 0:
 		var full := absf(liking) / 20.0 - i > 0.45
 		PeoplePage.draw_sign(self, "heart", Vector2(mid + w / 2.0 + 8 + i * 9, y - 8), a if full and liking > 0.0 else 0.16 * a)
+	if who and who.data.portrait: # his face, on a little picture; it moves while he talks
+		var r := Rect2(26, size.y - 88.0 + (1.0 - a) * 20.0, 50, 50)
+		ConquestScreen.brass(self, r)
+		draw_rect(r.grow(-3), Color("4a4a38"))
+		draw_rect(Rect2(r.position + Vector2(3, 3), Vector2(44, 18)), Color("5c5c44"))
+		var up := 1.0 if is_speaking() and fmod(_letters, 9.0) < 4.0 else 0.0
+		draw_texture_rect_region(who.data.portrait, Rect2(r.position + Vector2(3, 3 + up), Vector2(44, 44 - up)), Rect2(0, 0, 44, 44 - up), Color(1, 1, 1, a))
 	var left := int(_letters)
 	for i in mini(_folded.size(), 3):
 		var part := _folded[i]

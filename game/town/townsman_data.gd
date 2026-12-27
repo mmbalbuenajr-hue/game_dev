@@ -6,6 +6,8 @@ extends Resource
 @export var id: StringName
 @export var display_name: String = ""
 @export var trade: String = "" ## "Farmer"
+@export var epithet: String = "" ## "The gentle provider"
+@export var age: int = 0 ## 0: nobody knows
 @export var order: int = 0
 @export_group("Place")
 @export var home: StringName ## his building in TownPlan (his bed is in it)
@@ -29,7 +31,9 @@ extends Resource
 @export var starts_with: Dictionary = {} ## goods, id -> count
 @export var gold: int = 20
 @export_range(0.0, 1.0) var outgoing: float = 0.5 ## 0: keeps to himself, 1: in the tavern every night
+@export var evenings: Dictionary = {} ## season -> {where: how much more often he goes there of an evening} (Settlement.evening_odds)
 @export_group("Look")
+@export var portrait: Texture2D ## his face, 44 x 44, for the talk screen and the menu (tools/make_townsfolk_art.py)
 @export var figure: SpriteFrames ## himself, clothes and all (tools/make_townsfolk_art.py); without it he is made of the clothes and tints below
 @export var abed: Texture2D ## asleep, without his hat
 @export var clothes: Array[ItemData] = []

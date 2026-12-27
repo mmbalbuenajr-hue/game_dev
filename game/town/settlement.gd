@@ -291,7 +291,7 @@ func evening_odds(p: Person) -> Dictionary:
 		&"stroll": 10.0,
 	}
 	for what: StringName in odds:
-		odds[what] = float(odds[what]) * float(by_season.get(what, 1.0))
+		odds[what] = float(odds[what]) * float(by_season.get(what, 1.0)) * float((p.data.evenings.get(season(), {}) as Dictionary).get(what, 1.0))
 	if wet: # nobody stands about in it
 		odds[&"social"] = 0.0
 		odds[&"stroll"] = 0.0

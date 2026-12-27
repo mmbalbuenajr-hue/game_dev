@@ -107,7 +107,10 @@ func _draw_row(m: Townsman, i: int, r: Rect2) -> void:
 ## His head and shoulders out of his figure.
 func _face(m: Townsman, r: Rect2) -> void:
 	draw_rect(r, Color("0e0c0b"))
-	if m.data.figure:
+	if m.data.portrait and r.size.x > 40.0:
+		draw_rect(r.grow(-1), Color("4a4a38"))
+		draw_texture_rect(m.data.portrait, r.grow(-1), false)
+	elif m.data.figure:
 		var picture := m.data.figure.get_frame_texture(&"idle_south", 0) as AtlasTexture
 		var side := 18.0
 		draw_texture_rect_region(picture.atlas, r.grow(-1), Rect2(picture.region.position + Vector2(15, 8), Vector2(side, side)))
@@ -137,7 +140,7 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 	var y := page.position.y + 8
 	_face(m, Rect2(x, y, 46, 46))
 	draw_string(HAND, Vector2(x + 54, y + 13), m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, LIT)
-	text(m.data.trade.to_upper(), Vector2(x + 54 + HAND.get_string_size(m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8, y + 12), DIM)
+	text(m.data.trade.to_upper() + (", %d" % m.data.age if m.data.age > 0 else "") + (" - %s" % m.data.epithet.to_upper() if m.data.epithet != "" else ""), Vector2(x + 54 + HAND.get_string_size(m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8, y + 12), DIM)
 	draw_string(HAND, Vector2(x + 54, y + 28), _rel.level_name(npc), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SCALE[_rel.level_id(npc)])
 	var bar := Rect2(x + 54, y + 34, w - 56, 6)
 	_bar(bar, npc)

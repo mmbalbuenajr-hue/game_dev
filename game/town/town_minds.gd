@@ -587,7 +587,7 @@ func small_talk(m: Townsman, other: Townsman) -> Dictionary:
 		for id: StringName in p.goods:
 			if Settlement._is_food(id) and p.has(id) > int(p.data.keeps.get(id, 0)):
 				return _talk(words["gift"], p, q, {"item": id, "n": 1}, func() -> void: _give(p, q, id))
-	return _talk(words["how"][how], p, q, _dream_facts(q))
+	return _talk(said_by(q.data.id, "how", how), p, q, _dream_facts(q))
 
 
 ## A tale he knows and the other doesn't, not told to whom it is about.
@@ -659,7 +659,7 @@ func _talk(from: Array, p: Settlement.Person, q: Settlement.Person, facts: Dicti
 func bond_line(p: Settlement.Person, kind: String, facts: Dictionary = {}) -> String:
 	var with := facts.duplicate()
 	with["a"] = p.data.id
-	return fill(town.talk._fresh(words["bond"][kind]), with)
+	return fill(town.talk._fresh(said_by(p.data.id, "bond", kind)), with)
 
 
 func _say_bond(m: Townsman, kind: String, facts: Dictionary, emote: String = "") -> void:
@@ -713,8 +713,15 @@ func you(what: String) -> String:
 	return words["you"][what]
 
 
+## What he says of such a thing: in his own words, if he has a voice of his own (speech.json, "voices"), else in everybody's.
+func said_by(npc: StringName, group: String, kind: String) -> Array:
+	var own: Dictionary = (words["voices"] as Dictionary).get(String(npc), {})
+	var his: Array = (own.get(group, {}) as Dictionary).get(kind, [])
+	return his if not his.is_empty() else (words.get(group, {}) as Dictionary).get(kind, [])
+
+
 func talk_line(m: Townsman, kind: String, facts: Dictionary = {}) -> String:
-	return fill(town.talk._fresh(words["talk"][kind]), facts)
+	return fill(town.talk._fresh(said_by(m.data.id, "talk", kind)), facts)
 
 
 ## His first words on the talk screen.
@@ -785,6 +792,8 @@ func to_hunter(m: Townsman, all: bool = true) -> String:
 		return town.talk._fresh(Array(rel.profile(p.data.id).lines.get("close", ["You are my best friend."])))
 	var kinds: Array = [] # [how much, kind, facts]
 	kinds.append([1.6, {&"close": "loved", &"trusted": "loved", &"friendly": "liked", &"acquaintance": "liked", &"disliked": "disliked"}.get(stand, "stranger"), {}])
+	if not said_by(p.data.id, "season", String(town.season())).is_empty():
+		kinds.append([2.2, "season", {}])
 	for what: String in ["slew", "boss", "fell"]:
 		var tale := recall(p, what)
 		if not tale.is_empty():
@@ -825,7 +834,11 @@ func to_hunter(m: Townsman, all: bool = true) -> String:
 
 
 func _to_him(p: Settlement.Person, kind: String, facts: Dictionary) -> String:
-	var all: Array = words["hunter"][kind] if (words["hunter"] as Dictionary).has(kind) else words["hunter_news"][kind]
+	if kind == "season":
+		return town.talk._fresh(said_by(p.data.id, "season", String(town.season())))
+	var all := said_by(p.data.id, "hunter", kind)
+	if all.is_empty():
+		all = words["hunter_news"][kind]
 	var with := facts.duplicate()
 	with["a"] = p.data.id
 	return fill(town.talk._fresh(all), with)
@@ -937,7 +950,7 @@ func alone(m: Townsman) -> String:
 	if kinds.is_empty():
 		return ""
 	var k: Array = kinds[randi() % kinds.size()]
-	return fill(town.talk._fresh(words["alone"][k[0]]), k[1])
+	return fill(town.talk._fresh(said_by(p.data.id, "alone", k[0])), k[1])
 
 
 # ---------------------------------------------------------------- the words

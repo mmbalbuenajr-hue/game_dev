@@ -5175,6 +5175,10 @@ func _talk_checks(town: Settlement) -> void:
 	# easy words, short lines
 	var hard: Array[String] = []
 	var re := RegEx.create_from_string("(?i)\\b(thou|thee|thy|thine|hath|doth|nay|aye|'tis|ere|shalt)\\b")
+	var own := town.minds.said_by(&"osric", "talk", "greet")
+	_check(own.size() > 1 and own != town.minds.said_by(&"perrin", "talk", "greet") and town.minds.said_by(&"perrin", "talk", "greet") == town.minds.words["talk"]["greet"], "Osric speaks with a voice of his own, who has none yet with everybody's")
+	_check(town.minds.words["voices"].values().all(func(v: Dictionary) -> bool: return v.keys().all(func(g: String) -> bool: return g in ["season", "self"] or (v[g] as Dictionary).keys().all(func(k: String) -> bool: return (town.minds.words[g] as Dictionary).has(k) or (town.minds.words["hunter_news"] as Dictionary).has(k)))), "every voice answers to things that are really asked")
+	_check(town.folk[&"osric"].data.portrait != null and town.folk[&"osric"].data.age == 48, "he has a face of his own on the talk screen")
 	for path: String in ["res://data/town/talk.json", "res://data/town/speech.json"]:
 		for hit in re.search_all(FileAccess.get_file_as_string(path)):
 			hard.append(hit.get_string())

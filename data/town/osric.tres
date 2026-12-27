@@ -2,6 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://data/town/looks/osric.tres" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/osric_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/osric_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_46i0r"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_5j52v"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_ts4sr"]
@@ -14,6 +15,8 @@ script = ExtResource("5_uel7a")
 id = &"osric"
 display_name = "Osric"
 trade = "Farmer"
+epithet = "The gentle provider"
+age = 48
 home = &"farm"
 workplace = &"fields"
 spots = PackedVector2Array(107, 130, 113, 132, 119, 129, 120, 131, 109, 137, 118, 136)
@@ -75,6 +78,19 @@ starts_with = {
 &"carrot_seeds": 6
 }
 outgoing = 0.6
+evenings = {
+&"autumn": {
+&"tavern": 1.7
+},
+&"summer": {
+&"tavern": 1.3
+},
+&"winter": {
+&"home": 1.3,
+&"tavern": 0.7
+}
+}
+portrait = ExtResource("92_portrait")
 figure = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_46i0r")]([ExtResource("2_5j52v"), ExtResource("3_ts4sr"), ExtResource("4_bwdkn")])
@@ -85,4 +101,4 @@ hair_dark = Color(0.2901961, 0.18431373, 0.09411765, 1)
 hair_light = Color(0.47843137, 0.32156864, 0.1882353, 1)
 tool = ExtResource("6_wfsvr")
 work_clip = "tool_chop"
-lines = PackedStringArray("Good rain. Bad mud.", "The food store does not fill itself", "A turnip never complains", "Please do not walk on my field!")
+lines = PackedStringArray("The food store does not fill itself", "Somebody threw away half a turnip. Half!", "Please walk around the field, not over it")

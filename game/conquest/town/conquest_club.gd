@@ -202,7 +202,7 @@ func _exit_tree() -> void:
 # ---------------------------------------------------------------- "Do you want to play?"
 
 func line(kind: String, who: StringName = &"", other: Variant = "", facts: Dictionary = {}) -> String:
-	var words: String = town.talk._fresh(town.minds.words["conquest"][kind])
+	var words: String = town.talk._fresh(town.minds.said_by(who, "conquest", kind))
 	return town.minds.fill(words.replace("{0}", town.minds.called(who)).replace("{1}", town.minds.called(other) if String(other) != "" else ""), facts)
 
 

@@ -95,7 +95,7 @@ func _alone(m: Townsman) -> void:
 			_hush("hunter " + m.data.id, randf_range(80.0, 160.0))
 			_hush("self " + m.data.id, 12.0)
 			m.greet(p.global_position)
-			say(m, town.minds.to_hunter(m) if randf() < 0.6 else _one("player_dusk" if time_of_day() in ["dusk", "night"] and randf() < 0.4 else "player"), "", 2.6)
+			say(m, town.minds.to_hunter(m) if randf() < 0.6 else _one("player_dusk" if time_of_day() in ["dusk", "night"] and randf() < 0.4 else "player", m), "", 2.6)
 			return
 	if m.role != &"sleep" and _rested("self " + m.data.id) and _busy_bubbles(m) == 0:
 		var first := not _quiet.has("self " + m.data.id)
@@ -266,8 +266,14 @@ func weather() -> String:
 	return {&"light_rain": "rain", &"heavy_rain": "rain", &"thunderstorm": "storm", &"blizzard": "storm", &"snow": "snow", &"fog": "fog"}.get(w.current.id, "")
 
 
+## Lines of a kind, in his own words if he has a voice of his own.
+func _of(m: Townsman, kind: String) -> Array:
+	var his: Array = town.minds.said_by(m.data.id, "self", kind) if m else []
+	return his if not his.is_empty() else _words[kind]
+
+
 func _one(kind: String, me: Townsman = null, you: Townsman = null) -> String:
-	var all: Array = _words[kind]
+	var all := _of(me, kind)
 	return _fresh(all).format([me.data.display_name if me else "", you.data.display_name if you else ""])
 
 
@@ -306,23 +312,25 @@ func mutter(m: Townsman) -> String:
 	var pool: Array = []
 	match m.role:
 		&"tavern":
-			pool.append_array(_words["tavern_self"])
+			pool.append_array(_of(m, "tavern_self"))
 		&"home":
-			pool.append_array(_words["home_self"])
+			pool.append_array(_of(m, "home_self"))
 		&"social", &"shop", &"stroll":
-			pool.append_array(_words["%s_self" % m.role])
+			pool.append_array(_of(m, "%s_self" % m.role))
 		&"meal":
-			pool.append_array(_words["meal_self"])
+			pool.append_array(_of(m, "meal_self"))
 		&"feast":
-			return _one("feast_self")
+			return _one("feast_self", m)
 		&"together":
 			pool.append_array(_words["together"][String(town.season())])
 		_:
 			pool.append_array(Array(m.data.lines))
+			pool.append_array(town.minds.said_by(m.data.id, "self", "work") if m.role == &"work" else [])
 			pool.append_array((_words["solo"] as Dictionary).get(String(m.data.id), []) if m.role == &"work" else [])
 	if town.home and not town.home.is_indoor(Home.tile_at(m.knight.position)):
 		pool.append_array(_words.get(weather(), []))
 		pool.append_array(_words.get(String(town.season()), []))
+		pool.append_array(town.minds.said_by(m.data.id, "season", String(town.season())))
 	return _fresh(pool)
 
 
