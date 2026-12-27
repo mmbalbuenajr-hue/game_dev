@@ -8,6 +8,7 @@ extends Resource
 @export var trade: String = "" ## "Farmer"
 @export var epithet: String = "" ## "The gentle provider"
 @export var age: int = 0 ## 0: nobody knows
+@export var woman: bool = false
 @export var order: int = 0
 @export_group("Place")
 @export var home: StringName ## his building in TownPlan (his bed is in it)
@@ -46,3 +47,14 @@ extends Resource
 @export var work_clip: String = "" ## &"tool_chop", &"tool_dig" or &"attack_strike"; empty: he stands at it
 @export_group("Talk")
 @export var lines: PackedStringArray = PackedStringArray()
+
+
+## "he" or "she", as the words want it: say("He makes") -> "She makes". Every He, he, him, his, HIS, HIM and himself of a line.
+func say(line: String) -> String:
+	if not woman:
+		return line
+	var out := PackedStringArray()
+	for word in line.split(" "):
+		var bare := word.rstrip(".,!?:;")
+		out.append({"he": "she", "He": "She", "him": "her", "his": "her", "His": "Her", "HIS": "HER", "HIM": "HER", "himself": "herself"}.get(bare, bare) + word.substr(bare.length()))
+	return " ".join(out)

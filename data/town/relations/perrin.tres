@@ -15,7 +15,7 @@ loved = Array[StringName]([&"lantern_koi", &"ghostscale_trout", &"spider_silk"])
 liked = Array[StringName]([&"earthworm", &"pewter_cup", &"ale", &"wool"])
 disliked = Array[StringName]([&"boar_meat", &"torch", &"wooden_club"])
 hated = Array[StringName]([&"old_mossback", &"wolf_pelt"])
-stories = PackedStringArray("I like the water. It never asks me anything.", "I look at the fish, and I know if it will rain.", "My brother Colin fished with me. One morning, only his boat came back.", "I go out early every morning. That was when he laughed the most. Now you know. Nobody else knows.")
+stories = PackedStringArray("I like the water. It never asks me anything. ...You may ask. A little.", "My grandmother told me about the lady under the lake. She combs her hair when somebody will drown. I have never seen her. I have heard the comb.", "My brother Colin fished with me. One morning, only his boat came back.", "I go out early every morning. That was when he laughed the most. Now you know. Nobody else knows.")
 lines = {
 "close": PackedStringArray("Sit with me by the water one morning. We do not need to talk.")
 }

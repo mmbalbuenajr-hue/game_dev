@@ -2,6 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://data/town/looks/hodge.tres" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hodge_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hodge_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_j7do2"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_kvilb"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_ndfvl"]
@@ -13,6 +14,8 @@ script = ExtResource("5_frner")
 id = &"hodge"
 display_name = "Hodge"
 trade = "Herdsman"
+epithet = "The gentle herdsman"
+age = 31
 order = 10
 home = &"hodge"
 workplace = &"pens"
@@ -91,6 +94,23 @@ starts_with = {
 &"milk": 2
 }
 gold = 22
+outgoing = 0.4
+evenings = {
+&"spring": {
+&"stroll": 1.6
+},
+&"summer": {
+&"stroll": 1.9
+},
+&"autumn": {
+&"stroll": 1.4
+},
+&"winter": {
+&"home": 1.4,
+&"tavern": 0.8
+}
+}
+portrait = ExtResource("92_portrait")
 figure = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_j7do2")]([ExtResource("2_kvilb"), ExtResource("3_ndfvl"), ExtResource("4_ktdae")])
@@ -99,4 +119,4 @@ legs_tint = Color(0.41960785, 0.3372549, 0.26666668, 1)
 hood_tint = Color(0.65882355, 0.45490196, 0.36078432, 1)
 hair_dark = Color(0.41568628, 0.2901961, 0.14117648, 1)
 hair_light = Color(0.65882355, 0.5019608, 0.23529412, 1)
-lines = PackedStringArray("The red cow knows her name. Not mine.", "Please close the gate. Always!", "A goat is a sheep with bad ideas", "Hay is the best bed there is")
+lines = PackedStringArray("Look after the animals, and they will look after us", "Softly, please. Bess is asleep.", "Agnes! Give back the hat!", "Who left the gate open? ...Duke.")

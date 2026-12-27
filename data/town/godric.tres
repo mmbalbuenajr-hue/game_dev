@@ -2,6 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://data/town/looks/godric.tres" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/godric_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/godric_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_61iur"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_c3n40"]
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_c17ca"]
@@ -13,6 +14,8 @@ script = ExtResource("4_1hega")
 id = &"godric"
 display_name = "Godric"
 trade = "Blacksmith"
+epithet = "The stubborn craftsman"
+age = 43
 order = 2
 home = &"smithy"
 workplace = &"smithy"
@@ -56,7 +59,19 @@ starts_with = {
 &"sticks": 4
 }
 gold = 60
-outgoing = 0.95
+outgoing = 0.7
+evenings = {
+&"spring": {
+&"tavern": 0.9
+},
+&"autumn": {
+&"tavern": 1.4
+},
+&"winter": {
+&"tavern": 1.3
+}
+}
+portrait = ExtResource("92_portrait")
 figure = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_61iur")]([ExtResource("2_c3n40"), ExtResource("3_c17ca")])
@@ -66,4 +81,4 @@ hair_dark = Color(0.10980392, 0.101960786, 0.101960786, 1)
 hair_light = Color(0.20392157, 0.1882353, 0.18039216, 1)
 tool = ExtResource("5_ly6s2")
 work_clip = "tool_chop"
-lines = PackedStringArray("Bring me iron. I will make it strong.", "Stand back! It is hot!", "A good blade saves your life", "Your sword needs care, my friend")
+lines = PackedStringArray("A fine blade will not save a fool. But it may give him one more chance.", "Rust? On MY sword?", "Iron first. Talk later.", "Who touched my hammer?")

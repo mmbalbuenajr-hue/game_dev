@@ -15,7 +15,7 @@ loved = Array[StringName]([&"penny_bun", &"wild_garlic", &"ironjaw_sturgeon"])
 liked = Array[StringName]([&"mushrooms", &"bilberries", &"nuts", &"pewter_plate", &"butter"])
 disliked = Array[StringName]([&"stones", &"wolf_fang", &"arrows"])
 hated = Array[StringName]([&"slime_gel", &"toxic_silk"])
-stories = PackedStringArray("I learned to cook on a ship. In the end, we ate the ship.", "This tavern was a house for cows. One cow still comes back. She likes the music.", "I had a brother. He could not stop drinking. So I put a little water in the beer. Tell nobody.", "Every night I put out one extra chair. Somebody always comes in from the dark. One night, it was you.")
+stories = PackedStringArray("I learned to cook on a ship! Twenty men, one onion! In the end we ate the ship. A small part. The soft part.", "This tavern was a house for cows. One cow still comes back. She likes the music.", "I had a brother. He could not stop drinking. So I put a little water in the beer. Tell nobody.", "Every night I put out one extra chair. Somebody always comes in from the dark. One night, it was you.")
 lines = {
 "close": PackedStringArray("The chair by the fire is yours. Nobody else may sit there!")
 }

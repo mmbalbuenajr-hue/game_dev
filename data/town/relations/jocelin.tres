@@ -15,7 +15,7 @@ loved = Array[StringName]([&"lantern_koi", &"dusk_heart", &"book_red", &"wisp_es
 liked = Array[StringName]([&"pewter_cup", &"wolf_pelt", &"spider_silk", &"book_blue", &"scrolls"])
 disliked = Array[StringName]([&"hay", &"turnip", &"earthworm"])
 hated = Array[StringName]([&"mud_carp", &"tattered_leather"])
-stories = PackedStringArray("I sold my first thing when I was six. It was my sister\'s doll. She is still angry.", "Some people say that money is not everything. They always want to borrow some.", "I was rich once! Then I helped a friend with money. I never saw him again. Or my money.", "Everybody here owes me money. I write it in my book, very small. I do not want them to feel bad.")
+stories = PackedStringArray("I sold my first thing when I was six. It was my sister's doll. I sold it to my sister. She is still angry.", "Some people say that money is not everything. They always want to borrow some.", "I was rich once! Then I helped a friend with money. I never saw him again. Or my money.", "Everybody here owes me money. I write it in my book, very small. I do not want them to feel bad.")
 lines = {
 "close": PackedStringArray("For you, I open my other book. The one with the real prices!")
 }

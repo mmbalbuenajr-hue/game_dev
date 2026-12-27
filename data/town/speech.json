@@ -1138,7 +1138,7 @@
     ],
     [
      0,
-     "Ask Jocelin. He sells everything."
+     "Ask Jocelin. She sells everything."
     ]
    ],
    [
@@ -1530,7 +1530,7 @@
    [
     [
      0,
-     "{W} gave food to {s} when he was hungry."
+     "{W} gave food to {s} when {she} was hungry."
     ],
     [
      1,
@@ -1618,7 +1618,7 @@
     ],
     [
      1,
-     "Good for him! He saved for so long."
+     "Good for him! It took so many coins."
     ],
     [
      0,
@@ -1639,7 +1639,7 @@
     ],
     [
      1,
-     "Did nobody give him any bread?"
+     "Did nobody give {shim} any bread?"
     ],
     [
      0,
@@ -1801,7 +1801,7 @@
     ],
     [
      1,
-     "What did you do to him?"
+     "What did you do?"
     ],
     [
      0,
@@ -1818,7 +1818,7 @@
    [
     [
      0,
-     "The hunter hit {s} with his sword!"
+     "The hunter hit {s} with a sword!"
     ],
     [
      1,
@@ -1919,7 +1919,7 @@
   ],
   "sale": [
    "I sold {goods} to {w} today. {Pay} coins! I am almost rich!",
-   "{W} paid me {pay} coins today. He was not happy. I was."
+   "{W} paid me {pay} coins today. {Whe} was not happy. I was."
   ],
   "gift": [
    "{W} gave me {goods} when I had nothing. I will never forget it.",
@@ -1927,20 +1927,20 @@
   ],
   "tiff": [
    "If {w} is looking for me, I am not here.",
-   "{W} and I are not talking. Please tell him that. Loudly."
+   "{W} and I are not talking. Please tell {whim} that. Loudly."
   ],
   "friend": [
-   "Do you know {w}? He is the best man in this town. After me.",
+   "Do you know {w}? Nobody in this town is better. After me.",
    "{W} is my good friend. We laugh at the same things. Mostly at Bart.",
    "If you cannot find me, ask {w}. Or look in the tavern."
   ],
   "rival": [
-   "Do not trust {w}. I trusted him once. Only once.",
+   "Do not trust {w}. I trusted {whim} once. Only once.",
    "{W}? I have nothing to say about {w}. Do you have an hour?"
   ],
   "errand": [
    "I am going to see {w}. Walk with me!",
-   "I cannot stop now! {W} is waiting, and he hates waiting."
+   "I cannot stop now! {W} is waiting, and {whe} hates waiting."
   ],
   "wish": [
    "Can you find {goods} for me, hunter? I will pay {pay} coins.",
@@ -2142,23 +2142,23 @@
    "{W} bought {goods} from {s}. For {pay} coins! Can you believe it?"
   ],
   "gift_of": [
-   "{W} gave food to {s} when he was hungry. But I told you nothing!"
+   "{W} gave food to {s} when {she} was hungry. But I told you nothing!"
   ],
   "tiff_of": [
    "{S} and {w} are not talking. It is so quiet now! I like it.",
    "Do not sit between {s} and {w} tonight."
   ],
   "dream_of": [
-   "{S} bought {dreamh}. He shows it to everybody. Two times."
+   "{S} bought {dreamh}. Everybody has seen it. Two times."
   ],
   "hunger_of": [
-   "{S} has no food at home. If you have some bread, please help him."
+   "{S} has no food at home. If you have some bread, please help {shim}."
   ],
   "kind_of": [
-   "{S} told me that you brought him {goods}. That was good of you."
+   "{S} told me that you brought {shim} {goods}. That was good of you."
   ],
   "struck_of": [
-   "{S} says you hit him with your sword. Please tell me it was an accident."
+   "{S} says you hit {shim} with your sword. Please tell me it was an accident."
   ]
  },
  "alone": {
@@ -2613,7 +2613,7 @@
  "folk": {
   "osric": {
    "bonds": {
-    "hodge": 34,
+    "hodge": 90,
     "bart": 72,
     "jocelin": 38,
     "wat": 60
@@ -2640,8 +2640,8 @@
   },
   "perrin": {
    "bonds": {
-    "rowan": 74,
-    "bart": 42,
+    "rowan": 86,
+    "bart": 46,
     "godric": 58
    },
    "dreams": [
@@ -2666,7 +2666,8 @@
   },
   "godric": {
    "bonds": {
-    "hob": 82,
+    "hob": 78,
+    "ansel": 74,
     "tam": 36,
     "bart": 68,
     "perrin": 58
@@ -2693,9 +2694,9 @@
   },
   "hob": {
    "bonds": {
-    "godric": 82,
-    "aldous": 40,
-    "wat": 66
+    "godric": 78,
+    "aldous": 44,
+    "wat": 90
    },
    "dreams": [
     [
@@ -2719,7 +2720,9 @@
   },
   "rowan": {
    "bonds": {
-    "perrin": 74,
+    "perrin": 86,
+    "aldous": 76,
+    "ansel": 72,
     "hodge": 62,
     "wat": 40
    },
@@ -2745,9 +2748,10 @@
   },
   "aldous": {
    "bonds": {
-    "tam": 70,
-    "bart": 38,
-    "hob": 40,
+    "rowan": 76,
+    "tam": 46,
+    "bart": 44,
+    "hob": 44,
     "jocelin": 60
    },
    "dreams": [
@@ -2774,9 +2778,10 @@
   "bart": {
    "bonds": {
     "osric": 72,
-    "godric": 68,
-    "aldous": 38,
-    "perrin": 42
+    "jocelin": 76,
+    "godric": 66,
+    "aldous": 44,
+    "perrin": 46
    },
    "dreams": [
     [
@@ -2801,6 +2806,7 @@
   },
   "jocelin": {
    "bonds": {
+    "bart": 76,
     "osric": 38,
     "aldous": 60,
     "hodge": 44
@@ -2828,8 +2834,9 @@
   "tam": {
    "bonds": {
     "godric": 36,
-    "aldous": 70,
-    "wat": 72
+    "aldous": 46,
+    "wat": 70,
+    "hodge": 66
    },
    "dreams": [
     [
@@ -2853,9 +2860,9 @@
   },
   "wat": {
    "bonds": {
-    "tam": 72,
-    "rowan": 40,
-    "hob": 66,
+    "hob": 90,
+    "tam": 70,
+    "rowan": 44,
     "osric": 60
    },
    "dreams": [
@@ -2880,7 +2887,9 @@
   },
   "ansel": {
    "bonds": {
-    "bart": 70,
+    "rowan": 82,
+    "godric": 74,
+    "bart": 64,
     "aldous": 64,
     "tam": 66,
     "jocelin": 42
@@ -2907,8 +2916,9 @@
   },
   "hodge": {
    "bonds": {
-    "osric": 34,
-    "rowan": 62,
+    "osric": 90,
+    "tam": 66,
+    "rowan": 58,
     "jocelin": 44,
     "bart": 60
    },
@@ -3388,10 +3398,10 @@
      "{W} gave me {goods}. People are good, if you give them time."
     ],
     "tiff": [
-     "I was too loud with {w}. I will bring him a cabbage tomorrow. That is how I say sorry."
+     "I was too loud with {w}. I will bring {whim} a cabbage tomorrow. That is how I say sorry."
     ],
     "friend": [
-     "{W} is a good man. If he does not eat, tell me.",
+     "{W} has a good heart. If {whe} does not eat, tell me.",
      "I can sit with {w} for an hour, and we say nothing. That is a good hour."
     ],
     "rival": [
@@ -3432,7 +3442,7 @@
      "I heard {s} sold {goods} to {w}. Good. Coins must move, like water."
     ],
     "hunger_of": [
-     "{S} has not eaten well. Did you know? I will bring him something tonight."
+     "{S} has not eaten well. Did you know? I will bring {shim} something tonight."
     ]
    },
    "season": {
@@ -3480,7 +3490,7 @@
      "{Pay} coins. That is seed for the spring."
     ],
     "tiff": [
-     "I was too loud with {w}. I will bring him a cabbage."
+     "I was too loud with {w}. I will bring {whim} a cabbage."
     ],
     "plan": [
      "Beer with {w} tonight. Where is my other shirt?"
@@ -3811,6 +3821,5160 @@
      "You are a crooked one. Never mind."
     ]
    }
+  },
+  "perrin": {
+   "talk": {
+    "greet": [
+     "...Oh. Hello.",
+     "You walk loudly. The fish know you are here.",
+     "Good day. The water is calm today."
+    ],
+    "greet_friend": [
+     "It is you. Good. Sit.",
+     "I knew it was you. You step on the same board every time.",
+     "Ah. I kept a dry place for you."
+    ],
+    "greet_cold": [
+     "...Yes?",
+     "I am working. It does not look like it, but I am."
+    ],
+    "greet_hostile": [
+     "No.",
+     "Please leave me and my river alone."
+    ],
+    "greet_night": [
+     "You are awake too. The big ones come up at night.",
+     "Shh. Listen. ...Did you hear that? No? Good."
+    ],
+    "greet_wet": [
+     "You are wet. So am I. I have been wet for forty years.",
+     "You fell in. Everybody falls in once."
+    ],
+    "greet_ready": [
+     "Wait. {Item}. You have it.",
+     "Is that {item}? ...You remembered."
+    ],
+    "else": [
+     "...And?",
+     "I am still here.",
+     "Ask. I may answer."
+    ],
+    "later": [
+     "No hurry. The river does not hurry.",
+     "Yes. Later. That is a good word."
+    ],
+    "remind": [
+     "{Goods}. That was it. {Left} more.",
+     "Still {left}. Take your time."
+    ],
+    "gift": [
+     "For me? ...Nobody gives me things.",
+     "Oh. You did not have to."
+    ],
+    "about_done": [
+     "That was all of me. It is not much.",
+     "You know more than the fish do now."
+    ],
+    "about_cold": [
+     "I fish. That is all.",
+     "Ask the river. It knows me better."
+    ],
+    "news_none": [
+     "The water is a little lower. That is my news.",
+     "I do not hear much. I like that."
+    ],
+    "bye": [
+     "Walk softly.",
+     "Goodbye. ...Come again, if you like.",
+     "Keep away from the deep water at night."
+    ],
+    "bye_cold": [
+     "...Goodbye."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "I am Perrin. I fish. Now you know everything.",
+     "You look at the water the right way. Most people only look at the fish."
+    ],
+    "liked": [
+     "I saw something in the lake last night. It was longer than my boat. It was not a fish.",
+     "My grandmother said the lake has no floor in the middle. I tried with a long rope. She was right.",
+     "You are quiet today. I like that."
+    ],
+    "loved": [
+     "I do not talk to many people. You make two.",
+     "The river remembers things that people have forgotten. Now it will remember you too.",
+     "If I ever do not come back, take my boat. Not the lake. Only the boat."
+    ],
+    "disliked": [
+     "You throw stones in my water. I saw it.",
+     "The fish go away when you come. I would like to go with them."
+    ],
+    "slew": [
+     "{Goods}. Yes. The birds told me this morning. They sang again."
+    ],
+    "boss": [
+     "You killed {goods}. There is an old story about that one. Now the story has an end."
+    ],
+    "fell": [
+     "They carried you home. I saw the lights from my boat. I rowed back faster than I ever did."
+    ],
+    "kind": [
+     "{Item}. I still have it. I look at it sometimes."
+    ],
+    "struck": [
+     "You hit me. ...I will be on the other side of the river."
+    ],
+    "hungry": [
+     "I gave my fish away. Now I have no fish. That was not clever."
+    ],
+    "poor": [
+     "No coins. But the river is free."
+    ],
+    "tired": [
+     "I was out all night. Something was pulling at my line, and it did not want to stop."
+    ],
+    "low": [
+     "It is a grey day. Colin liked grey days. He said the fish cannot see us coming."
+    ],
+    "dream": [
+     "I am saving for {dream}. {Left} coins. I do not need it. I only think about it every night."
+    ],
+    "friend": [
+     "{W} never asks me why I am quiet. So I like to talk to {whim}."
+    ],
+    "plan": [
+     "I go to the tavern tonight. With {w}. One drink. In the corner."
+    ],
+    "wish": [
+     "I need {goods}. I would pay {pay} coins. ...If you see it. Only if."
+    ],
+    "thanks": [
+     "{Pay} coins. And thank you. I say that seldom, so it is worth more."
+    ],
+    "given": [
+     "You keep giving. I will put it in the boat, by the little window."
+    ],
+    "present": [
+     "Here. {Goods}. It jumped into the boat. I think it was for you."
+    ],
+    "approach": [
+     "...Hunter. A word.",
+     "I waited until you were alone."
+    ],
+    "night": [
+     "Go home. The lake has eyes at night. I am only half joking."
+    ]
+   },
+   "season": {
+    "spring": [
+     "The river is high and brown. It is telling everybody about the snow.",
+     "The frogs are back. They never say where they were."
+    ],
+    "summer": [
+     "It is too bright. The fish sleep under the bank. So do I.",
+     "Come at sunrise. The lake smokes then. It is the best hour of the year."
+    ],
+    "autumn": [
+     "The leaves float by like small boats. I count them. I am at four hundred.",
+     "Mist on the water. My grandmother stayed at home on such days."
+    ],
+    "winter": [
+     "There is ice at the edge. Listen: it sings. Do not walk on it when it stops.",
+     "I cut a hole and wait. Winter fish are slow. We understand each other."
+    ],
+    "long_dusk": [
+     "The fish swim up and look at where the sun was. All of them. At the same time.",
+     "Something is awake under the lake. I row close to the shore now."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Fish or nothing. ...Nothing, then."
+    ],
+    "tired": [
+     "One more throw. Then home.",
+     "My hands are older than the river."
+    ],
+    "dream": [
+     "{Left} more coins. The river takes its time. So do I."
+    ],
+    "sale": [
+     "{Pay} coins. For {goods}. It was a beautiful one, too."
+    ],
+    "tiff": [
+     "I should have said something to {w}. I always think of it in the boat."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "...{Goods}. I... Thank you. I have only seen this one time before.",
+     "Colin would... Thank you."
+    ],
+    "liked": [
+     "That is good. That is really good.",
+     "{Goods}. Yes. I can use that."
+    ],
+    "neutral": [
+     "Hm. Thank you."
+    ],
+    "disliked": [
+     "{Item}. ...I will find a place for it. Far from me."
+    ],
+    "hated": [
+     "No. Take it away from the water. Please."
+    ],
+    "food": [
+     "{Item}. Hot. With nobody talking. That is a feast."
+    ],
+    "hobby": [
+     "I make small boats at night. I let them go on the lake. I do not know where they go."
+    ],
+    "promise": [
+     "You said it. The river heard it too."
+    ],
+    "level_up": [
+     "There are two seats in my boat. The second one was empty for a long time."
+    ],
+    "rare": [
+     "I never sell this one. {Goods}. Take it before I think about it."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "How is the water, Perrin?"
+      ],
+      [
+       1,
+       "Wet."
+      ],
+      [
+       0,
+       "And the fish?"
+      ],
+      [
+       1,
+       "Also wet.",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Did you see something on the lake again?"
+      ],
+      [
+       1,
+       "No."
+      ],
+      [
+       0,
+       "That is good!"
+      ],
+      [
+       1,
+       "It saw me.",
+       "dots"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "You were out all night!"
+      ],
+      [
+       1,
+       "The river was talking."
+      ],
+      [
+       0,
+       "What did it say?"
+      ],
+      [
+       1,
+       "Go to bed.",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "You are even quieter today, Perrin."
+      ],
+      [
+       1,
+       "It is Colin's day."
+      ],
+      [
+       0,
+       "...I will sit with you a little."
+      ],
+      [
+       1,
+       "Yes.",
+       "heart"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "Yes. But no talking.",
+     "A quiet game. Good."
+    ],
+    "won": [
+     "...I won. Do not tell everybody."
+    ],
+    "lost": [
+     "The current was with you."
+    ],
+    "t_setup": [
+     "Behind the reeds. Wait there.",
+     "You are small. Good. Nobody sees the small ones."
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "One drink. In the corner.",
+     "They are loud. It is a warm loud."
+    ],
+    "home_self": [
+     "Fire, soup, no voices. Good.",
+     "This little boat needs a mast."
+    ],
+    "meal_self": [
+     "Fish. I know you."
+    ],
+    "social_self": [
+     "I can stand here. Nobody has to know I like it."
+    ],
+    "stroll_self": [
+     "It will rain tomorrow.",
+     "Good night, river."
+    ],
+    "greet_morning": [
+     "...Morning, {1}.",
+     "{1}. Mist today."
+    ],
+    "greet_day": [
+     "{1}.",
+     "Good day, {1}."
+    ],
+    "greet_dusk": [
+     "Evening, {1}. The swallows fly low."
+    ],
+    "greet_night": [
+     "Stay away from the water, {1}."
+    ],
+    "player": [
+     "Shh.",
+     "The big one is awake today.",
+     "You walk softer now. Good."
+    ],
+    "answer": [
+     "Hm. {1}.",
+     "Yes, {1}. A calm day."
+    ],
+    "work": [
+     "Come on. Bite. ...Or do not.",
+     "That was not a fish.",
+     "Colin, look at this one.",
+     "He is there. I can feel him.",
+     "The river is in a good mood."
+    ]
+   }
+  },
+  "godric": {
+   "talk": {
+    "greet": [
+     "Hm. You. Show me your blade.",
+     "Speak up. The iron is getting cold.",
+     "Good day. Do not touch that. It is hot."
+    ],
+    "greet_friend": [
+     "Ah! Good. Somebody who cleans his sword.",
+     "There you are. Hold this. ...Good. Now we can talk.",
+     "You are late. I had something to show you."
+    ],
+    "greet_cold": [
+     "What is it? I have work.",
+     "If it is broken, you broke it."
+    ],
+    "greet_hostile": [
+     "Out of my smithy.",
+     "I make nothing for you. Go."
+    ],
+    "greet_night": [
+     "The fire still burns. So I still work.",
+     "You cannot sleep? Then you can pull the bellows."
+    ],
+    "greet_wet": [
+     "You bring water into my smithy? Do you know what water does to iron?"
+    ],
+    "greet_ready": [
+     "Is that {item}? Put it here. Slowly.",
+     "{Item}. So you do listen."
+    ],
+    "else": [
+     "More? Quick, then.",
+     "Hm. Go on."
+    ],
+    "later": [
+     "Later, then. Iron waits. I do not.",
+     "As you like."
+    ],
+    "remind": [
+     "{Goods}. I said it once. {Left} more.",
+     "{Left} are missing. I can count."
+    ],
+    "gift": [
+     "What is this? I do not take presents. ...Show me."
+    ],
+    "about_done": [
+     "You know enough. The rest is iron.",
+     "I talked more with you than with my own mother."
+    ],
+    "about_cold": [
+     "I make iron do what I want. That is all about me.",
+     "Come back when your sword is clean."
+    ],
+    "news_none": [
+     "News? I hear only my hammer.",
+     "Ask Bart. He talks. I work."
+    ],
+    "bye": [
+     "Bring that blade back in one piece.",
+     "Go. And dry your sword when it rains!",
+     "Good hunt. Hit once, and hit well."
+    ],
+    "bye_cold": [
+     "The door is there."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "I am Godric. I make things that kill, and things that dig. The second ones are better for the world.",
+     "Why do you want a blade? No, do not answer fast. Think."
+    ],
+    "liked": [
+     "Your edge is good. You care for it. I saw that before I saw your face.",
+     "A fine blade will not save a fool. But it may give him one more chance.",
+     "I heard you hit hard. Hard is easy. Hit well."
+    ],
+    "loved": [
+     "I made something today. I thought of your arm when I made it. Do not smile.",
+     "There are three people I would make a sword for. One of them is dead. You are the third.",
+     "I sleep well when you carry my iron."
+    ],
+    "disliked": [
+     "There is rust on your sword. RUST. I cannot look at you."
+    ],
+    "slew": [
+     "{Goods}? Good. Did the edge hold? That is what I want to know."
+    ],
+    "boss": [
+     "You killed {goods}. With my kind of iron. ...Sit down. Tell me slowly. Everything."
+    ],
+    "fell": [
+     "You fell. Was it the blade? Tell me it was not the blade."
+    ],
+    "kind": [
+     "That was good, with {item}. I do not say that often."
+    ],
+    "struck": [
+     "You hit me. I have been hit by better people, with bigger hammers. Do not do it again."
+    ],
+    "hungry": [
+     "I forgot to eat. The iron was ready. Iron does not wait for soup."
+    ],
+    "poor": [
+     "No coins. But I have never made a bad nail to earn one."
+    ],
+    "tired": [
+     "My arm is heavy. Good. Then the day was good."
+    ],
+    "low": [
+     "I broke a blade today. My own. It looked perfect. That is the worst kind."
+    ],
+    "idle": [
+     "No ore, no work. I have cleaned my hammers two times. The hammers do not need it."
+    ],
+    "dream": [
+     "{Dream}. {Left} more coins. I will not borrow. I never borrow."
+    ],
+    "friend": [
+     "{W}? Hm. {Whe} is all right. Do not tell {whim} I said so."
+    ],
+    "rival": [
+     "{W} left a good knife in the rain. In the RAIN."
+    ],
+    "plan": [
+     "I go to the tavern tonight with {w}. To talk about iron. ...And maybe one small game."
+    ],
+    "wish": [
+     "Bring me {goods}. {Pay} coins. Good ones, not dirty ones."
+    ],
+    "thanks": [
+     "Hm! {Pay} coins. You did good work. There, I said it."
+    ],
+    "present": [
+     "Take {goods}. You need your strength. It is not a gift. It is good sense."
+    ],
+    "approach": [
+     "You. Stop.",
+     "Hunter. Give me one minute and your sword."
+    ],
+    "night": [
+     "Go to bed. A tired arm cuts badly."
+    ]
+   },
+   "season": {
+    "spring": [
+     "Everybody needs a hoe in spring. Forty hoes! Not one of them is beautiful.",
+     "Osric brought me his plough again. That plough is older than me."
+    ],
+    "summer": [
+     "It is hot outside. In here it is hotter. I do not mind.",
+     "Somebody has to tell the sun that I already have a fire."
+    ],
+    "autumn": [
+     "Knives, axes, arrow heads. In autumn everybody remembers me.",
+     "They play a game in the tavern now. For children. ...I won four times."
+    ],
+    "winter": [
+     "The warmest place in town is my smithy. So everybody visits. They say it is for the talk.",
+     "Cold iron breaks. Warm your blade under your arm before you go out."
+    ],
+    "long_dusk": [
+     "I keep the fire big. If the sun does not work, I will.",
+     "My fire has not gone out in nineteen years. It will not go out now."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Bread. Where is... that is coal."
+    ],
+    "poor": [
+     "Good work, no coins. Same as my father."
+    ],
+    "tired": [
+     "One more heat. Then stop. ...One more."
+    ],
+    "dream": [
+     "{Left} coins. That is a lot of nails."
+    ],
+    "tiff": [
+     "{W} was wrong. ...I was also wrong. A little."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "{Goods}! Where... Do you know what I can make from this? Do you KNOW?",
+     "Hm. ...Hm! I have to turn around for a moment. There is smoke in my eyes."
+    ],
+    "liked": [
+     "Good. That is useful.",
+     "{Goods}. Heavy. Honest. I like it."
+    ],
+    "neutral": [
+     "Hm. All right. Put it there."
+    ],
+    "disliked": [
+     "{Item}. What should I do with it? Hit it?"
+    ],
+    "hated": [
+     "Get {item} out of my smithy! It sticks to everything!"
+    ],
+    "food": [
+     "{Item}. A big bowl. And nobody talks until it is empty."
+    ],
+    "hobby": [
+     "I like {dream}. I am good at it. Ask Wat. He was on the ground first."
+    ],
+    "promise": [
+     "Good. I will hold you to it like iron."
+    ],
+    "broken": [
+     "You gave me your word, and it broke. I know bad iron when I see it."
+    ],
+    "level_up": [
+     "That hook on the wall is for your sword now. Nobody else has a hook here."
+    ],
+    "rare": [
+     "I kept {goods} for something important. You are it."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "How is work, Godric?"
+      ],
+      [
+       1,
+       "Hot. Loud. Good."
+      ],
+      [
+       0,
+       "And you?"
+      ],
+      [
+       1,
+       "The same.",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Is it true? You played that game all evening?"
+      ],
+      [
+       1,
+       "No."
+      ],
+      [
+       0,
+       "I heard you shout \"Knights, forward!\""
+      ],
+      [
+       1,
+       "...That was somebody else.",
+       "laugh"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "You should rest your arm, Godric."
+      ],
+      [
+       1,
+       "I have two.",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "Why so angry today?"
+      ],
+      [
+       1,
+       "This nail is crooked."
+      ],
+      [
+       0,
+       "It is one nail!"
+      ],
+      [
+       1,
+       "It has my name on it.",
+       "anger"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "A game? For children. ...Sit down. Quickly.",
+     "Hm. Only one. I play red."
+    ],
+    "yes_break": [
+     "The iron is in the fire. We have a few minutes. Quick!"
+    ],
+    "won": [
+     "HA! ...I mean. Good game.",
+     "That is how you break a wall. Again?"
+    ],
+    "lost": [
+     "The board is not flat. Somebody should look at it.",
+     "Again. Now."
+    ],
+    "t_setup": [
+     "You are the wall. Walls do not move.",
+     "Good iron in front. Always."
+    ],
+    "t_won": [
+     "Ha! Did you see that? Did everybody see that?"
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "One beer. For the dust.",
+     "That table is not straight.",
+     "Is somebody playing? I only ask."
+    ],
+    "home_self": [
+     "Boots here. Hammer here. Everything in its place.",
+     "That fire is badly built."
+    ],
+    "meal_self": [
+     "Good. Hot. More."
+    ],
+    "social_self": [
+     "Hm. They laugh a lot today.",
+     "Who made that hinge? ...I did. It is good."
+    ],
+    "stroll_self": [
+     "That gate needs a new nail.",
+     "Nineteen years. The fire still burns."
+    ],
+    "greet_morning": [
+     "{1}. You are late.",
+     "Morning, {1}. Your axe is ready."
+    ],
+    "greet_day": [
+     "{1}. Hm.",
+     "Clean that knife, {1}."
+    ],
+    "greet_dusk": [
+     "Go home, {1}. Enough."
+    ],
+    "greet_night": [
+     "{1}. Lock your door."
+    ],
+    "player": [
+     "Show me that edge.",
+     "Is that rust?",
+     "Hold it higher. Better.",
+     "You there! Dry that sword!"
+    ],
+    "answer": [
+     "Hm, {1}.",
+     "Yes, {1}. I heard you."
+    ],
+    "work": [
+     "Harder. Again.",
+     "Bend, you stubborn thing!",
+     "Red... orange... now!",
+     "No. Not good enough. Again.",
+     "Listen to that. Clean as a bell.",
+     "Who sent me this ore? Hob!"
+    ]
+   }
+  },
+  "hob": {
+   "talk": {
+    "greet": [
+     "Hello, hello! Mind your head. Oh, there is no roof here. Good!",
+     "My friend! Guess what I found. No, bigger!",
+     "Look at this stone! Is it not beautiful? ...It is a turnip? Oh."
+    ],
+    "greet_friend": [
+     "THERE you are! I found a stone as big as a cow! A small cow. A cat, really.",
+     "Come here! Smell this rock!",
+     "You! Me! Beer! Later! Good to see you!"
+    ],
+    "greet_cold": [
+     "Oh. Hello. I was just laughing at something else."
+    ],
+    "greet_hostile": [
+     "No jokes for you. That is how angry I am."
+    ],
+    "greet_night": [
+     "Aah! ...Oh, it is only you. I was not afraid. I was singing. Loudly.",
+     "Did you hear something behind me? No? Look again, please."
+    ],
+    "greet_wet": [
+     "You are wet! Did you fall into a beer? Lucky man!"
+    ],
+    "greet_ready": [
+     "Is that... It IS! {Item}!",
+     "Do my eyes lie? {Item}, in your bag!"
+    ],
+    "else": [
+     "What else? I have all day. I do not, but I say it.",
+     "Go on, go on!"
+    ],
+    "later": [
+     "Later! Good! I will tell you about the cow stone then.",
+     "No problem! The mountain is not going away. I checked."
+    ],
+    "remind": [
+     "{Goods}! {Left} more. It feels like a hundred, I know!",
+     "{Left} to go! You are nearly there!"
+    ],
+    "gift": [
+     "For ME? Is it shiny? Tell me it is shiny!"
+    ],
+    "about_done": [
+     "You know everything now! Well, everything true. That was the short part.",
+     "Shall I tell it again? With seven men and a dragon?"
+    ],
+    "about_cold": [
+     "Me? I dig. Down, mostly.",
+     "Bring me a beer one day, and I will not stop talking!"
+    ],
+    "news_none": [
+     "Nothing new! But I can make something up. Give me a moment.",
+     "Quiet under the ground, quiet on top of it."
+    ],
+    "bye": [
+     "Bring me something shiny!",
+     "Do not fall into any holes! They are all mine!",
+     "Go well! Sing loud if you get lost!"
+    ],
+    "bye_cold": [
+     "Bye, then."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "I am Hob! I dig holes. Big ones! I am very small so that they look bigger.",
+     "You are the hunter! I once killed a wolf with a spoon. It was a small wolf. It may have been a dog. It ran away."
+    ],
+    "liked": [
+     "There is always something shiny under the dirt! That is also true of people. Not of Godric.",
+     "Yesterday I found gold! It was mud. But in the RIGHT light...",
+     "You fight big monsters, right? Good. Good. ...No ghosts out there? I only ask."
+    ],
+    "loved": [
+     "If we are both rich one day, we will have two chairs made of gold. They will be so cold!",
+     "You know what I like about you? You laugh before the end of the story.",
+     "I sing six songs every morning. One for each. You are the only one who knows why."
+    ],
+    "disliked": [
+     "I can laugh with everybody. With you I have to work at it."
+    ],
+    "slew": [
+     "{Goods}?! I will tell everybody it was twice as many!"
+    ],
+    "boss": [
+     "You killed {goods}? By yourself? Can I say that I was there? Behind a tree?"
+    ],
+    "fell": [
+     "They carried you home on a door! I helped. I held your left boot. How do you feel?"
+    ],
+    "kind": [
+     "I showed {item} to everybody! I told them you took it from a giant."
+    ],
+    "struck": [
+     "Ow! What did I do? Was it the song?"
+    ],
+    "hungry": [
+     "My belly is a mine, and there is nothing in it. Hello? Hello! ...You hear that?"
+    ],
+    "poor": [
+     "I dig up iron all day, and I have no coins! The world is a joke. A good one."
+    ],
+    "tired": [
+     "I dug from here to here. ...It is a lot when it is stone!"
+    ],
+    "low": [
+     "The old mine made a sound today. It was only water. It was only water, right?"
+    ],
+    "idle": [
+     "No digging today! I tried to dig in the garden. Osric was very angry."
+    ],
+    "dream": [
+     "When I have {left} more coins, I buy {dream}! Then you will all see something!"
+    ],
+    "friend": [
+     "{W} and I had a bet. Who can drink standing on one leg? We both fell into Bart's soup."
+    ],
+    "rival": [
+     "{W} did not laugh at the joke about the pig. It is my best joke!"
+    ],
+    "plan": [
+     "Tonight! Tavern! {W} and me! I am going to win this time. I do not know what yet."
+    ],
+    "wish": [
+     "Listen! I need {goods}. I pay {pay} coins! That is almost all my coins!"
+    ],
+    "thanks": [
+     "YES! {Pay} coins for you! Can I hug you? I am a bit dusty."
+    ],
+    "present": [
+     "Here, {goods}! I was going to eat it. But then I saw your face."
+    ],
+    "approach": [
+     "Psst! Hunter! Look what I have!",
+     "Wait, wait, wait! I have a story!"
+    ],
+    "night": [
+     "Walk with me to the next lamp? Not because I am afraid. YOU look afraid."
+    ]
+   },
+   "season": {
+    "spring": [
+     "The mine is full of water. So now I am a miner AND a fish.",
+     "Everything grows! Even my hair! Look at this!"
+    ],
+    "summer": [
+     "It is nice and cool under the ground. You should all live there!",
+     "So hot up here, and I sit in a cool, wet hole. Who is laughing now? Me!"
+    ],
+    "autumn": [
+     "Wat and I will see who can carry more this week. I have a plan. The plan is: his bag is full of stones.",
+     "Dark evenings, warm tavern. The best time for my stories!"
+    ],
+    "winter": [
+     "The snow comes into the mine to get warm.",
+     "I found a blue stone in the ice! It was ice. Then it was water. Then it was gone. Sad story."
+    ],
+    "long_dusk": [
+     "I do not mind the dark. I work in the dark! ...That dark was MY dark. This one is somebody else's.",
+     "I take two lamps down now. And I sing all the time. My neck hurts."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Pie. Pie. Pie. ...No pie."
+    ],
+    "poor": [
+     "One coin. Hello, little one. Are you lonely?"
+    ],
+    "tired": [
+     "Come on, Hob. Six men are watching."
+    ],
+    "dream": [
+     "{Left} more coins! Or one very big diamond."
+    ],
+    "tiff": [
+     "I will tell {w} the pig joke. That always works. It never works."
+    ],
+    "plan": [
+     "Tavern with {w} tonight! What do I bet this time?"
+    ]
+   },
+   "bond": {
+    "loved": [
+     "Oh! Oh oh oh! {Goods}! Look how it shines! I will sleep next to it!",
+     "For me?! I will tell people I found it in a dragon!"
+    ],
+    "liked": [
+     "Ha! {Goods}! You know me too well!",
+     "Good, good, good! That goes in my hat!"
+    ],
+    "neutral": [
+     "Oh, nice! What is it? ...Nice!"
+    ],
+    "disliked": [
+     "{Item}! Hm! It is... very... flat."
+    ],
+    "hated": [
+     "Aah! Take it away! It is looking at me! {Item} is LOOKING at me!"
+    ],
+    "food": [
+     "{Item}! I once ate eleven! ...Four. And I was sick."
+    ],
+    "promise": [
+     "You promise? Then I will tell everybody that you did it already!"
+    ],
+    "level_up": [
+     "My friends get their name on a wall in the mine. Yours is next to the door. So you can always get out."
+    ],
+    "rare": [
+     "I never show this to anybody. Close your eyes. Open them! {Goods}!"
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "How deep is your mine now, Hob?"
+      ],
+      [
+       1,
+       "So deep that I can hear people on the other side!"
+      ],
+      [
+       0,
+       "What do they say?"
+      ],
+      [
+       1,
+       "\"Stop digging!\"",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "What did you find today?"
+      ],
+      [
+       1,
+       "A stone that looks like a king."
+      ],
+      [
+       0,
+       "Why like a king?"
+      ],
+      [
+       1,
+       "It is very heavy, and it does nothing.",
+       "laugh"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "You look dirty, Hob."
+      ],
+      [
+       1,
+       "I AM dirty! I look tired!",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "You are not singing today."
+      ],
+      [
+       1,
+       "I forgot the words."
+      ],
+      [
+       0,
+       "Then sing \"la la la\"."
+      ],
+      [
+       1,
+       "...La.",
+       "dots"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "Yes! And I tell you now, I have never lost! ...Today.",
+     "Sit, sit, sit! I have a secret army!"
+    ],
+    "won": [
+     "WON! Tell your children about it!",
+     "I did that with my eyes closed! One eye!"
+    ],
+    "lost": [
+     "I let you win! ...I did not. How did you do that?",
+     "They were tired. They dug all night."
+    ],
+    "t_setup": [
+     "You, big one! Go there and look scary!",
+     "All of you, run at the same time! That is the plan!"
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "And THEN the wall fell!",
+     "One more! It is dusty down there!",
+     "Who wants to hear about the wolf and the spoon?"
+    ],
+    "home_self": [
+     "Good night, blue stone. Good night, green stone.",
+     "Was that the door? It was the door. Was it?"
+    ],
+    "meal_self": [
+     "Mmm! This is so good, I will dig a hole for a second one!"
+    ],
+    "social_self": [
+     "So the pig says... no, wait.",
+     "Everybody is here! I love it!"
+    ],
+    "stroll_self": [
+     "La la laaa!",
+     "That stone! ...No. That one! ...No."
+    ],
+    "greet_morning": [
+     "Morning, {1}! I had a dream about cheese!",
+     "{1}! You are up! The sun too!"
+    ],
+    "greet_day": [
+     "Hey, {1}! Want to see a rock?",
+     "{1}! My favourite {1}!"
+    ],
+    "greet_dusk": [
+     "Tavern, {1}? No? Yes? Tavern!"
+    ],
+    "greet_night": [
+     "{1}! Walk with me! I mean, I walk with YOU!"
+    ],
+    "player": [
+     "Hunter! Any shiny ones today?",
+     "My hero! Look, I am waving!",
+     "You killed how many? I will say ten more!"
+    ],
+    "answer": [
+     "{1}! Ha! Good to see you!",
+     "Yes, yes, {1}! Wait, I have a joke!"
+    ],
+    "work": [
+     "La la la! One for Will, one for Ned...",
+     "Come out, you shiny thing!",
+     "Hello down there! ...Good. No answer.",
+     "Clink clink clink! That is iron!",
+     "This one is for Godric. He will say it is bad.",
+     "I am NOT afraid of that hole."
+    ]
+   }
+  },
+  "rowan": {
+   "talk": {
+    "greet": [
+     "You came from the west gate. You stopped at the well. Good day.",
+     "Hunter. Your left boot is loose.",
+     "Quiet. ...All right. It was only a deer. What do you need?"
+    ],
+    "greet_friend": [
+     "I heard you two streets away. You are getting better.",
+     "You. Good. I found tracks you should see.",
+     "Sit down. There is meat on the fire."
+    ],
+    "greet_cold": [
+     "Say it short.",
+     "You smell of smoke. Every animal knows you are coming."
+    ],
+    "greet_hostile": [
+     "Go away. I will not say it two times.",
+     "I know how you walk. I will know if you come back."
+    ],
+    "greet_night": [
+     "You should be asleep. Or hunting. Not in between.",
+     "The night is good. Fewer people."
+    ],
+    "greet_wet": [
+     "Rain washes the tracks away. It also washes you. Good."
+    ],
+    "greet_ready": [
+     "That is {item}. I saw it from over there.",
+     "You have {item}. I did not think you would find it."
+    ],
+    "else": [
+     "What more?",
+     "I am listening. I am always listening."
+    ],
+    "later": [
+     "Fine. I will be where the wind comes from.",
+     "Later, then."
+    ],
+    "remind": [
+     "{Goods}. You have {left} left to find.",
+     "{Left} more. Look near water."
+    ],
+    "gift": [
+     "Why? ...All right. Show me."
+    ],
+    "about_done": [
+     "You know my tracks now. All of them.",
+     "There is no more. Go and make your own stories."
+    ],
+    "about_cold": [
+     "I hunt. I come back. That is the story.",
+     "You ask much and look little."
+    ],
+    "news_none": [
+     "Nothing moved last night. That is strange.",
+     "No news. The birds are calm."
+    ],
+    "bye": [
+     "Keep the wind in your face.",
+     "Look down before you look forward.",
+     "Come back. I do not want to track YOU."
+    ],
+    "bye_cold": [
+     "Close the door softly."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "I am Rowan. You will not see me often. I will see you.",
+     "Every creature leaves a trail. You just need to know where to look.",
+     "You hunt monsters. How do you get ready? ...You do not? Hm."
+    ],
+    "liked": [
+     "Wolves are three. If you see two, the third is behind you.",
+     "You packed a torch and water. Good. People who get ready come home.",
+     "A rootling never looks up. Climb on something, and think."
+    ],
+    "loved": [
+     "I would take you with me for nine days. I never said that to anybody.",
+     "You walk like me now. I do not know if I should be sorry.",
+     "Do you want to know where I sleep in summer? The big oak in the west. Now you know. Tell nobody."
+    ],
+    "disliked": [
+     "You left a dead wolf and took only the tail. That is not hunting.",
+     "You shout too much."
+    ],
+    "slew": [
+     "{Goods}. I saw the place. You fought on the wrong side of the wind, and you still won. Hm."
+    ],
+    "boss": [
+     "{Goods} is dead. I followed that one for a year. ...Good work. I mean it."
+    ],
+    "fell": [
+     "I read the ground where you fell. You turned your back too early. Do not do it again. I do not want to read that again."
+    ],
+    "kind": [
+     "{Item}. I use it every day. I thought you should know."
+    ],
+    "struck": [
+     "You hit me. I could have moved. I wanted to see if you would do it."
+    ],
+    "hungry": [
+     "I came home with nothing. It happens. The forest does not owe me anything."
+    ],
+    "poor": [
+     "Coins make noise when you walk. I do not miss them."
+    ],
+    "tired": [
+     "Two nights without sleep. Something walks round the town. It is patient."
+    ],
+    "low": [
+     "There were no birds in the north today. Not one."
+    ],
+    "idle": [
+     "I need to go out. Walls make me stupid."
+    ],
+    "dream": [
+     "{Dream}. {Left} more coins. I do not want many things."
+    ],
+    "friend": [
+     "{W} knows when to be quiet. That is rare."
+    ],
+    "rival": [
+     "{W} came with me once. {Whe} sang. We saw nothing for two days."
+    ],
+    "plan": [
+     "Bart has a table in the corner. I will be there with {w}. My back to the wall."
+    ],
+    "wish": [
+     "I need {goods}. {Pay} coins. I would go myself, but I am following something bigger."
+    ],
+    "thanks": [
+     "{Pay} coins. You were fast. And I did not hear you come back."
+    ],
+    "present": [
+     "{Goods}. Eat before you go out. Hungry hunters see things that are not there."
+    ],
+    "approach": [
+     "Hunter. Do not turn around. ...Good. You heard me.",
+     "I have something for you. Listen."
+    ],
+    "night": [
+     "Put your hand over the torch, and wait. In a minute you will see more than before."
+    ]
+   },
+   "season": {
+    "spring": [
+     "Mothers with their young. Do not go near them. Not one step.",
+     "The mud is soft. Today the ground tells everything."
+    ],
+    "summer": [
+     "The boars lie in the wet places at noon. Leave them.",
+     "I sleep outside until the first frost. Do not send people to look for me again."
+    ],
+    "autumn": [
+     "The boars eat all day. They are fat, and they are angry.",
+     "Leaves are loud. Walk on the roots."
+    ],
+    "winter": [
+     "Snow is a book. Even you can read it.",
+     "Winter animals are thin. Take only what you need."
+    ],
+    "long_dusk": [
+     "The animals leave together. Wolves next to deer. They do not look at each other.",
+     "It is not the dark that I mind. It is that something else likes it."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Nothing in the bag. Tomorrow, then."
+    ],
+    "tired": [
+     "Sit down for a moment. Only one."
+    ],
+    "dream": [
+     "{Left}. Two good wolf skins. Maybe three."
+    ],
+    "tiff": [
+     "{W} talks before {whe} looks."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "...{Goods}. This is not easy to find. You looked for it. For me.",
+     "Hm. My mother had one like this."
+    ],
+    "liked": [
+     "Good. I can use this tomorrow.",
+     "{Goods}. That was well chosen."
+    ],
+    "neutral": [
+     "All right. Thank you."
+    ],
+    "disliked": [
+     "{Item}. It makes noise. Or it is pretty. Both are bad in a forest."
+    ],
+    "hated": [
+     "That animal belongs with its mother. Take it back."
+    ],
+    "food": [
+     "{Item}. Cooked over wood, not over coal. There is a difference."
+    ],
+    "hobby": [
+     "On free days I am {dream}. Yes. The same as on work days."
+    ],
+    "promise": [
+     "I will see it in your tracks if you go."
+    ],
+    "level_up": [
+     "Two people may walk behind me. You are one of them now."
+    ],
+    "rare": [
+     "{Goods}. I hid it in a tree for three winters. Take it."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "How was the forest, Rowan?"
+      ],
+      [
+       1,
+       "You ate onions this morning."
+      ],
+      [
+       0,
+       "...How do you know?"
+      ],
+      [
+       1,
+       "So did the wolves.",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "I went for a walk! Did you see me?"
+      ],
+      [
+       1,
+       "You walked in a circle. Three times."
+      ],
+      [
+       0,
+       "I was... looking at the trees."
+      ],
+      [
+       1,
+       "The same three.",
+       "laugh"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "When did you sleep, Rowan?"
+      ],
+      [
+       1,
+       "On Tuesday.",
+       "dots"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "Is something wrong out there?"
+      ],
+      [
+       1,
+       "It is too quiet."
+      ],
+      [
+       0,
+       "I like quiet."
+      ],
+      [
+       1,
+       "Not this one.",
+       "dots"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "Yes. I have been watching how you play.",
+     "Sit. Do not talk while you think. I can hear it."
+    ],
+    "won": [
+     "You looked at your right hand before every move.",
+     "I saw it coming. You did not."
+    ],
+    "lost": [
+     "Good trap. Show me again."
+    ],
+    "t_setup": [
+     "You hide here. You run there. They follow. Always.",
+     "Never put everybody where they can see them."
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "Four doors. No, three. One is a window.",
+     "Too warm. Too loud. ...The meat is good."
+    ],
+    "home_self": [
+     "Sharpen. Oil. Sleep.",
+     "The wind has turned."
+    ],
+    "meal_self": [
+     "I know which hill this one came from."
+    ],
+    "social_self": [
+     "He stands like a goose.",
+     "They forget I am here. Good."
+    ],
+    "stroll_self": [
+     "A fox. An hour ago. Small.",
+     "Somebody walked here with a stick. Aldous."
+    ],
+    "greet_morning": [
+     "{1}. You slept badly.",
+     "Morning, {1}. Rain by noon."
+    ],
+    "greet_day": [
+     "{1}.",
+     "You dropped something, {1}. Back there."
+    ],
+    "greet_dusk": [
+     "Go inside, {1}. Now is their hour."
+    ],
+    "greet_night": [
+     "{1}. Walk in the middle of the road."
+    ],
+    "player": [
+     "New tracks in the north. Big ones.",
+     "You are breathing too loud.",
+     "Better. I almost did not hear you."
+    ],
+    "answer": [
+     "{1}. I saw you before.",
+     "Hm. Good day, {1}."
+    ],
+    "work": [
+     "Clean cut. Good.",
+     "You ran well. Thank you.",
+     "Arrow number nineteen. Still straight.",
+     "Fat for the lamp, hide for the winter.",
+     "The tracks stop here. Why?"
+    ]
+   }
+  },
+  "aldous": {
+   "talk": {
+    "greet": [
+     "Ah! Do not step on... never mind. It was only acid. Good day!",
+     "Oh, a visitor! Tell me, is my face green? No? Then it did not work.",
+     "Welcome, welcome! Do you have a tongue? I mean: would you taste something?"
+    ],
+    "greet_friend": [
+     "My dear friend! Come and look, it is boiling the wrong way round!",
+     "You are alive! I do not say it because I doubted it. I like to write it down.",
+     "Good, good, you are here! Hold this. Do not drop it. Do not smell it."
+    ],
+    "greet_cold": [
+     "Yes, yes? I am counting drops. Seventy-one... Now I have to start again.",
+     "If it is a cough, wait three days. If it is a bite, do not."
+    ],
+    "greet_hostile": [
+     "I have a bottle here that makes people very sleepy. Please go home."
+    ],
+    "greet_night": [
+     "Is it night already? It was Monday a moment ago!",
+     "I cannot sleep. The mushrooms glow at this hour. Would you?"
+    ],
+    "greet_wet": [
+     "You are dripping! Wonderful! Stand over this bowl, please."
+    ],
+    "greet_ready": [
+     "Is that... {item}? Do not move! Do not breathe on it!",
+     "{Item}! Oh, you wonderful person!"
+    ],
+    "else": [
+     "And then? And then?",
+     "Ask! Questions are the only thing that is free here."
+    ],
+    "later": [
+     "Of course, of course. I will forget it, so please tell me again.",
+     "Later! I write it on my hand. ...There is a lot on my hand."
+    ],
+    "remind": [
+     "What was it... {goods}! Yes! {Left} more, I believe.",
+     "It is on my hand: {goods}. {Left} still to come."
+    ],
+    "gift": [
+     "For my work? No? For ME? How interesting."
+    ],
+    "about_done": [
+     "You have read the whole book, my friend. Even the sad page.",
+     "Is there more? Let me think... I like pears."
+    ],
+    "about_cold": [
+     "I mix things. Sometimes they stay in the bottle.",
+     "I am more interested in you! Do you sleep on the left side?"
+    ],
+    "news_none": [
+     "Nothing exploded. It was a slow week.",
+     "I am always the last to hear. I have cotton in my ears because of the bangs."
+    ],
+    "bye": [
+     "Go well! If your hands turn blue, come back!",
+     "Goodbye! Wait. Was I going, or were you?",
+     "Bring me something strange!"
+    ],
+    "bye_cold": [
+     "Yes, goodbye. Seventy-two..."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "I am Aldous. I make medicine. And smoke, mostly smoke.",
+     "Poison and medicine are separated only by knowledge. And by a good label. I must buy labels."
+    ],
+    "liked": [
+     "Do you know that slime does not die in salt? It gets angry! I was so happy.",
+     "Is it true that a rootling bleeds green? Does it smell? What of?",
+     "I found an old book. Half of it was eaten by mice. Now I must ask the mice."
+    ],
+    "loved": [
+     "You bring me strange things, and you never laugh. Do you know how rare that is?",
+     "You are the best thing that ever walked into my shop. And once a bear did!",
+     "If you are ever sick, come to me first. Not in the morning. Not after soup. FIRST."
+    ],
+    "disliked": [
+     "You broke a bottle last time. I am not angry. The bottle was angry. Look at the floor."
+    ],
+    "slew": [
+     "{Goods}! Did you look inside? Nobody ever looks inside!"
+    ],
+    "boss": [
+     "You met {goods}! Tell me everything! How many teeth? Did it have warm ears?"
+    ],
+    "fell": [
+     "You did not wake up for an hour! I looked into your eyes with a candle. Very healthy eyes. Do not do it again."
+    ],
+    "kind": [
+     "{Item} is in my best jar. I talk to it."
+    ],
+    "struck": [
+     "You hit an old man. I will have a blue spot. ...Interesting. I must draw it."
+    ],
+    "hungry": [
+     "When did I eat? What day is it? Then it was yesterday. Or I ate the candle."
+    ],
+    "poor": [
+     "I spent it on glass. Then I dropped the glass."
+    ],
+    "tired": [
+     "I have been awake two nights. The colours are getting louder."
+    ],
+    "low": [
+     "It is her birthday today. She would be thirty. She liked frogs."
+    ],
+    "idle": [
+     "No herbs, no work! I started to mix salt with sugar. Do not tell Bart."
+    ],
+    "dream": [
+     "{Dream}! Only {left} coins more! Think of what I could find out!"
+    ],
+    "friend": [
+     "{W} listens to me to the end. Nobody listens to me to the end!"
+    ],
+    "rival": [
+     "{W} called my work \"soup\". SOUP!"
+    ],
+    "plan": [
+     "I am going out tonight! To the tavern, with {w}! What does one say in a tavern?"
+    ],
+    "wish": [
+     "I need {goods}, for something very important. I have forgotten what. {Pay} coins!"
+    ],
+    "thanks": [
+     "Wonderful! {Pay} coins! And do not touch your face before you wash your hands."
+    ],
+    "present": [
+     "Take {goods}. It is quite safe. I ate one, and look at me!"
+    ],
+    "approach": [
+     "Hunter! Quick question! Open your mouth!",
+     "One moment! Stand still. ...No, it was only a fly."
+    ],
+    "night": [
+     "The best hour! The dark is not the end of the light. It is the other half of the page."
+    ]
+   },
+   "season": {
+    "spring": [
+     "Everything is growing! Half of it is poison! What a beautiful time!",
+     "I make it again this week. The spring medicine. ...Just to be sure."
+    ],
+    "summer": [
+     "In the heat everything boils by itself. I save so much wood!",
+     "I dried my herbs in the sun. I also dried my hat."
+    ],
+    "autumn": [
+     "Mushrooms! Mushrooms everywhere! Do NOT ask Bart which ones. Ask me.",
+     "The leaves turn red because they are tired. Or shy. I am working on it."
+    ],
+    "winter": [
+     "Three people with a cough, and Hob with a \"broken nose\". It was an icicle.",
+     "My ink is frozen. I write with beetroot. It looks like murder."
+    ],
+    "long_dusk": [
+     "They are all afraid. I understand that. But look at it! A night that thinks!",
+     "The purple mist climbs UP the glass. Up! I must know why.",
+     "I am not brave. I am curious. From the outside it looks the same."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Is this bread or a sponge? ...Bread. I think."
+    ],
+    "poor": [
+     "Coins, coins... I have eleven buttons."
+    ],
+    "tired": [
+     "One more test. My eyes can sleep, I will look with the other one."
+    ],
+    "dream": [
+     "{Left} coins! Hm. Can one make coins? Many have tried. It smells bad."
+    ],
+    "tiff": [
+     "I was quite right about {w}. ...Was it about {w}?"
+    ]
+   },
+   "bond": {
+    "loved": [
+     "{Goods}! Oh! Oh, I have only read about it! Sit down! No, not there, that one bites!",
+     "For me? {Goods}? I think I am going to cry. How interesting. Where is a small bottle?"
+    ],
+    "liked": [
+     "Ah, very good! That goes into the green pot!",
+     "{Goods}! Fresh, too! Thank you, thank you!"
+    ],
+    "neutral": [
+     "Hm! What does it do? Nothing? Then I will find out what it does not do."
+    ],
+    "disliked": [
+     "{Item}. Yes. Well. It is certainly {item}."
+    ],
+    "hated": [
+     "No, no! {Item} is the most boring thing in the world!"
+    ],
+    "food": [
+     "{Item}. From the marsh. Very bitter. Very good. Do you want some? Nobody ever wants some."
+    ],
+    "fear": [
+     "Do you want to know what I fear? It is {dream}. Nine days. She had eight."
+    ],
+    "hobby": [
+     "I like {dream}. My tongue has been blue, black and once, a little, on fire."
+    ],
+    "promise": [
+     "I will write it down! \"The hunter promised.\" With the date! What is the date?"
+    ],
+    "level_up": [
+     "Here is a spoon. All my friends have a spoon here. You are the first."
+    ],
+    "rare": [
+     "{Goods}. I have only this one. Knowledge is to be shared. Also, it hums at night."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "What is in that bottle, Aldous?"
+      ],
+      [
+       1,
+       "Either a cure for fever, or soup."
+      ],
+      [
+       0,
+       "How will you know?"
+      ],
+      [
+       1,
+       "You will tell me!",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Your sleeve is on fire!"
+      ],
+      [
+       1,
+       "Which colour?"
+      ],
+      [
+       0,
+       "Green!"
+      ],
+      [
+       1,
+       "GREEN! Wonderful!",
+       "heart"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "Sleep, Aldous! You are putting soup in your ink."
+      ],
+      [
+       1,
+       "That explains the taste.",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "You are quiet today, Aldous."
+      ],
+      [
+       1,
+       "I found one of her drawings. In the back of a book."
+      ],
+      [
+       0,
+       "...What was it?"
+      ],
+      [
+       1,
+       "A frog. A very good frog.",
+       "heart"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "Oh yes! May I try something that nobody has tried?",
+     "A game! I will write everything down!"
+    ],
+    "won": [
+     "It worked! Quick, what did I do?",
+     "So THAT is what the green one does!"
+    ],
+    "lost": [
+     "I lost! Good! Now I know one more thing that does not work."
+    ],
+    "t_setup": [
+     "You beside you... what happens? Let us see!",
+     "This is not wise. That is why I do it."
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "So many people! Such interesting coughs!",
+     "This beer is alive. Good for it."
+    ],
+    "home_self": [
+     "Where did I put the other shoe? In the pot. Why?",
+     "Good night, jar. Good night, other jar."
+    ],
+    "meal_self": [
+     "Salt... onion... Is this a leaf or my note?"
+    ],
+    "social_self": [
+     "What was I going to say?",
+     "He has a new wart. Lovely."
+    ],
+    "stroll_self": [
+     "Moss on the west side! No, the east. No...",
+     "Was I going out or home?"
+    ],
+    "greet_morning": [
+     "Good evening, {1}! ...Morning? Morning!",
+     "{1}! Show me your tongue!"
+    ],
+    "greet_day": [
+     "Ah, {1}! Or is it... yes, {1}!",
+     "{1}, does your ear still ring?"
+    ],
+    "greet_dusk": [
+     "{1}! The light is so purple today!"
+    ],
+    "greet_night": [
+     "{1}! Look at the moss! It glows!"
+    ],
+    "player": [
+     "Did it have scales? Bring me one!",
+     "Do not wash that! What is it?",
+     "Hunter! Is the mist sweet or sour?"
+    ],
+    "answer": [
+     "{1}! Yes! What?",
+     "Ah, {1}, I just had a thought. It is gone."
+    ],
+    "work": [
+     "Three drops. Four. Was that five?",
+     "Do not boil. Do not boil. DO NOT... it boiled.",
+     "Hm! That is a new smell.",
+     "If I am right, this turns blue. ...Red. Also good.",
+     "Page ninety. Eaten by mice. Of course."
+    ]
+   }
+  },
+  "bart": {
+   "talk": {
+    "greet": [
+     "Come in, come in! You look like somebody without soup!",
+     "Good day, good day! Sit! Eat! Then tell me everything!",
+     "Ah! Smell that? That is Gerald. He is a rye bread."
+    ],
+    "greet_friend": [
+     "THERE is my favourite face! And it is too thin! Sit!",
+     "My friend! I made something new. It is brown. You will love it!",
+     "You! I told everybody you would come today. Now they owe me a coin!"
+    ],
+    "greet_cold": [
+     "Hm. You can have soup. But I will not smile when I bring it."
+    ],
+    "greet_hostile": [
+     "Nobody goes hungry in my house. But you eat outside."
+    ],
+    "greet_night": [
+     "The door is open. It is always open. What happened?",
+     "You cannot sleep? Warm milk. Sit. Do not argue."
+    ],
+    "greet_wet": [
+     "Look at you! You make a lake on my floor! Go to the fire, go, go!"
+    ],
+    "greet_ready": [
+     "My nose never lies! You have {item}!",
+     "Wait! Do I smell {item}?"
+    ],
+    "else": [
+     "What else, what else? I have time. The stew needs an hour.",
+     "More! I love it when people talk!"
+    ],
+    "later": [
+     "Of course! But not on an empty stomach!",
+     "Later is good! After the pie is better!"
+    ],
+    "remind": [
+     "{Goods}, my friend! {Left} more, and the pot is happy!",
+     "Only {left} more! I have the pan ready!"
+    ],
+    "gift": [
+     "For me? Oh! Wait, I must dry my hands. And my eyes."
+    ],
+    "about_done": [
+     "You know everything! Even about the water in the beer!",
+     "Now it is your turn. Tell ME a story. Sit."
+    ],
+    "about_cold": [
+     "I cook. You eat. We can start there.",
+     "Finish a plate in my house, and then we talk."
+    ],
+    "news_none": [
+     "No news! None! It is terrible! I may have to start some.",
+     "So quiet! Even Jocelin had nothing to tell me!"
+    ],
+    "bye": [
+     "You cannot slay a beast on an empty stomach! Take some bread!",
+     "Come back hungry!",
+     "Go well, go well! Your chair waits for you!"
+    ],
+    "bye_cold": [
+     "Mind the step."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "I am Bart! This is my tavern. If you are sad, hungry, cold or happy: come in. Those are all the doors.",
+     "New face! What do you like? No, do not tell me. ...Mushrooms. I am never wrong."
+    ],
+    "liked": [
+     "You know what I heard? No? Good, sit down, it is long.",
+     "They sing about you in here. The song is bad. I love it.",
+     "A good meal solves most problems. For the others there is a second meal."
+    ],
+    "loved": [
+     "When you come through that door, I put more meat in the pot. Everybody is glad you are my friend!",
+     "You are the best thing that ever came out of the dark.",
+     "I named a bread after you. It is hard outside, and soft in the middle."
+    ],
+    "disliked": [
+     "You left half your plate. HALF. I showed it to people."
+    ],
+    "slew": [
+     "{Goods}! Tonight everybody drinks to you! One drink! ...Two!"
+    ],
+    "boss": [
+     "YOU KILLED {goods}! I dropped a pot when I heard! A full one! It was worth it!"
+    ],
+    "fell": [
+     "They told me you fell. I made soup. I did not know what else to do, so I made more soup. There is a LOT of soup."
+    ],
+    "kind": [
+     "Remember {item}? I cooked it with butter. I closed the door, and I ate it alone. Forgive me."
+    ],
+    "struck": [
+     "You hit ME? I gave you bread! Gerald was in that bread!"
+    ],
+    "hungry": [
+     "The cook has not eaten! I gave it all away again. I always do that."
+    ],
+    "poor": [
+     "Everybody pays \"tomorrow\". What a rich man I will be tomorrow!"
+    ],
+    "tired": [
+     "I have been on my feet since the first egg."
+    ],
+    "low": [
+     "The chair by the door was empty last night. It was my brother's day. ...Eat something, please."
+    ],
+    "idle": [
+     "No flour! I look at the oven, the oven looks at me."
+    ],
+    "dream": [
+     "{Dream}! {Left} more coins! Can you see it? I can see it! I can SMELL it!"
+    ],
+    "friend": [
+     "{W}? A heart like butter! {Whe} takes two bowls and says it is one."
+    ],
+    "rival": [
+     "{W} said my stew needed SALT. Salt! In front of people!"
+    ],
+    "plan": [
+     "Big night tonight! {W} is coming! I put out the good cups!"
+    ],
+    "sale": [
+     "I sold {goods} to {w}. {Pay} coins. {Whe} asked for less. I gave more bread. That is how I bargain."
+    ],
+    "wish": [
+     "I need {goods}! {Pay} coins, and you may lick the spoon!"
+    ],
+    "thanks": [
+     "OH! Look at them! {Pay} coins! Come here! No, the apron is clean, nearly!"
+    ],
+    "given": [
+     "You bring food to the cook? You are the funniest hunter in the world. I love it."
+    ],
+    "present": [
+     "You are not going out there without {goods}! I will stand in this door, and I am wide!"
+    ],
+    "approach": [
+     "Hunter! Hunter! Wait! You will never believe this!",
+     "Stop! When did you last eat? Do not lie to me!"
+    ],
+    "night": [
+     "Come in. There is always one light and one chair."
+    ]
+   },
+   "season": {
+    "spring": [
+     "Wild garlic! Everything tastes of wild garlic! So do I!",
+     "Fresh eggs, young leeks! After winter it is like a feast!"
+    ],
+    "summer": [
+     "Too hot to cook! I cook anyway! I am a hot man!",
+     "Cold soup! I tried it! Three people cried. It was not a good cry."
+    ],
+    "autumn": [
+     "Pies! Pies until the snow! This is what I was born for!",
+     "The harvest is in, and everybody is thirsty. My best weeks!"
+    ],
+    "winter": [
+     "Thin soup is still soup, if you laugh over it.",
+     "I count the barrels. Then I put a little more water in. Shh."
+    ],
+    "long_dusk": [
+     "People come in and do not take off their coats. So I sing louder.",
+     "As long as there is soup, it is not the end of the world."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Taste it. Just a little. ...Where did it go?"
+    ],
+    "poor": [
+     "Four coins. And they ate for forty. Ha!"
+    ],
+    "tired": [
+     "Feet, you are good feet. Two more hours."
+    ],
+    "dream": [
+     "{Left} coins! Eat more, people! Eat more!"
+    ],
+    "tiff": [
+     "I will send {w} a pie. Nobody can be angry with a pie."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "{Goods}! OH! Do you know what this makes? Do you know? Sit! Nobody leaves!",
+     "My friend... {goods}. That is my mother's kitchen, right there. Excuse me. Onions."
+    ],
+    "liked": [
+     "{Goods}! In the pot with it!",
+     "Yes! YES! Tonight this is somebody's best dinner!"
+    ],
+    "neutral": [
+     "Thank you! I can put... hm. I can put flowers in it!"
+    ],
+    "disliked": [
+     "{Item}. Well. I cooked a boot once. We will see."
+    ],
+    "hated": [
+     "Not in my kitchen! Out! {Item} touches NOTHING in here!"
+    ],
+    "food": [
+     "{Item}! With crackling skin! Listen to it! Crack! Oh, I have to sit down."
+    ],
+    "hobby": [
+     "I like {dream}. This one is Margaret. She did not rise. We do not talk about it."
+    ],
+    "promise": [
+     "Good! I put the pan on the fire now! No hurry! But it is hot!"
+    ],
+    "level_up": [
+     "From today you do not knock. You hear me? Family does not knock."
+    ],
+    "rare": [
+     "The best I have! {Goods}! I hid it from Hob for a week!"
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "What is new, Bart?"
+      ],
+      [
+       1,
+       "Everything! Sit! First: the goat..."
+      ],
+      [
+       0,
+       "I have only a minute!"
+      ],
+      [
+       1,
+       "Then I will talk fast!",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Something smells wonderful!"
+      ],
+      [
+       1,
+       "That is Harold."
+      ],
+      [
+       0,
+       "Who is Harold?"
+      ],
+      [
+       1,
+       "Lunch.",
+       "laugh"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "You were up late again, Bart."
+      ],
+      [
+       1,
+       "They sang until midnight."
+      ],
+      [
+       0,
+       "Who did?"
+      ],
+      [
+       1,
+       "Me.",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "You are not talking, Bart. Are you sick?"
+      ],
+      [
+       1,
+       "I put out the chair last night. Nobody came."
+      ],
+      [
+       0,
+       "I will come tonight."
+      ],
+      [
+       1,
+       "...Two bowls or three?",
+       "heart"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "Yes! But I have flour on my hands! So will your soldiers!",
+     "Sit! I bring something to eat. You cannot fight a war hungry!"
+    ],
+    "won": [
+     "I won! Free soup for everybody! ...No. Yes! Yes, all right!"
+    ],
+    "lost": [
+     "You beat me! Beautiful! Have some pie!"
+    ],
+    "t_setup": [
+     "You are the cheese, and you are the bread. Stay together!",
+     "Everybody has eaten? Good. Now fight."
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "Who has an empty cup? Nobody! Not in here!",
+     "More bread, table two!",
+     "And do you know what SHE said?"
+    ],
+    "home_self": [
+     "Good night, oven. You were wonderful today.",
+     "Tomorrow: pie. Or soup. Pie soup?"
+    ],
+    "meal_self": [
+     "Mmm. More pepper. No. Perfect."
+    ],
+    "social_self": [
+     "Is everybody warm? Good!",
+     "Look at them laugh. That is my wages."
+    ],
+    "stroll_self": [
+     "Is that mint? By the wall? Hello, mint!"
+    ],
+    "greet_morning": [
+     "Good MORNING, {1}! Bread is ready!",
+     "{1}! You left without breakfast!"
+    ],
+    "greet_day": [
+     "{1}! I heard about the thing!",
+     "{1}! Tell me, tell me!"
+    ],
+    "greet_dusk": [
+     "{1}! Hungry? Of course you are!"
+    ],
+    "greet_night": [
+     "Go home, {1}! Take this. For the road."
+    ],
+    "player": [
+     "There! Our hunter! Clap, everybody!",
+     "Did you eat? Do not lie!",
+     "I have a new pie! You must try it!"
+    ],
+    "answer": [
+     "{1}! My dear {1}!",
+     "Yes, {1}, yes! Come tonight!"
+    ],
+    "work": [
+     "Rise, Edmund, rise! Good boy!",
+     "A little salt... a little more... oh dear.",
+     "Everybody will want two of these.",
+     "Stir, stir, stir, and never stop.",
+     "This onion is winning."
+    ]
+   }
+  },
+  "jocelin": {
+   "talk": {
+    "greet": [
+     "Ah, my best customer! I say that to everybody. With you I mean it.",
+     "Good day, dear. That cloak is worth nine coins. I would pay six.",
+     "Look, but do not touch. Unless you buy. Then touch all you like."
+    ],
+    "greet_friend": [
+     "You! Come behind the table. The good things are never in front.",
+     "My dear hunter! What did you bring me? Do not say \"nothing\". It hurts.",
+     "For you, the smile is free today."
+    ],
+    "greet_cold": [
+     "Buying? Selling? Standing? The last one is free, but not for long."
+    ],
+    "greet_hostile": [
+     "I have a price for everything. For you it is double.",
+     "Not even your coins, dear. Not today."
+    ],
+    "greet_night": [
+     "We are closed. ...How much money do you have? Then we are open.",
+     "At this hour people sell the most interesting things."
+    ],
+    "greet_wet": [
+     "Wet customers pay the same as dry ones. Not on the silk, please!"
+    ],
+    "greet_ready": [
+     "Is that {item}? Do not look at it like that, the price goes up!",
+     "{Item}. You found it. I could kiss you. I would charge for it."
+    ],
+    "else": [
+     "And what else? There is always something else.",
+     "Go on. My time is worth two coins an hour. This one is a gift."
+    ],
+    "later": [
+     "Think about it. The price thinks too.",
+     "Later, then. I may have sold it by then. I may not. That is the fun."
+    ],
+    "remind": [
+     "{Goods}. {Left} are still missing. I wrote it down, dear. I write everything down.",
+     "{Left} more, and we have a deal."
+    ],
+    "gift": [
+     "A gift? For me? What do you want? ...Nothing? How strange. How lovely."
+    ],
+    "about_done": [
+     "You know all my secrets. If you sell one, I want half.",
+     "There is nothing more. Not for free."
+    ],
+    "about_cold": [
+     "My story costs a cup of wine and a little trust. You have brought neither.",
+     "I buy, I sell. In between I smile."
+    ],
+    "news_none": [
+     "Nothing. And I would sell it to you if there was.",
+     "A slow day. Even the rumours are cheap."
+    ],
+    "bye": [
+     "Everything has a price. Finding it is the interesting part.",
+     "Come back soon! Bring your purse!",
+     "Take care, dear. I hate to lose a good customer."
+    ],
+    "bye_cold": [
+     "Goodbye. The door is free of charge."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "Jocelin. I sell what you need, and I buy what you do not. It is a beautiful life.",
+     "Let me look at you. Good boots, empty purse, honest face. We will change the purse."
+    ],
+    "liked": [
+     "A wolf skin is worth six coins here and thirty in the city. The road between them is my job.",
+     "Do you know what sells best? Things with a story. So tell me how you killed it. Slowly.",
+     "You did not ask for a lower price. Never do that! Ask! It is good for you!"
+    ],
+    "loved": [
+     "I let you see the real price. Three people in the world have seen it.",
+     "I had a friend once who took all my gold. You bring me mushrooms and ask for nothing. I do not understand you at all. I like it.",
+     "If I ever leave, I will ask you to come. I would even pay for your horse."
+    ],
+    "disliked": [
+     "You tried to sell me a wet hat as \"sea silk\". I still laugh. But not with you."
+    ],
+    "slew": [
+     "{Goods}? And you left the teeth there? Dear! The TEETH!"
+    ],
+    "boss": [
+     "You killed {goods}! Every shop on the road will want a piece. I want the first one."
+    ],
+    "fell": [
+     "I heard you fell. I was worried. ...Do not look at me like that. You owe me nothing. That is why I noticed."
+    ],
+    "kind": [
+     "I had {item} in my hand to sell it. Then I put it back on my own shelf. What have you done to me?"
+    ],
+    "struck": [
+     "You hit me! I have put it in the book. With a number. It is a big number."
+    ],
+    "hungry": [
+     "I sold my own lunch. It was a very good price."
+    ],
+    "poor": [
+     "My purse is empty. Please do not say it loudly. It is bad for the shop."
+    ],
+    "tired": [
+     "I smiled at forty people today. My face hurts."
+    ],
+    "low": [
+     "A letter came. From nobody I wanted. ...Would you like to buy a letter?"
+    ],
+    "idle": [
+     "No cart, no goods, no fun. I sold Hob his own hat this morning, just to feel better."
+    ],
+    "dream": [
+     "{Dream}. {Left} more coins. I had it once. This time nobody else gets a key."
+    ],
+    "friend": [
+     "{W} cannot lie. It is terrible for business. I like {whim} very much."
+    ],
+    "rival": [
+     "{W} thinks I am greedy. I am! But that was not the question!"
+    ],
+    "plan": [
+     "Tonight I take {w} to the tavern. {Whe} pays. {Whe} does not know it yet."
+    ],
+    "sale": [
+     "I bought {goods} from {w} for {pay} coins. Tomorrow it is worth double. I love tomorrow."
+    ],
+    "wish": [
+     "A small deal? {Goods}, for {pay} coins. That is a good price. I should know, it hurts."
+    ],
+    "thanks": [
+     "{Pay} coins, as we said. I never cheat on a promise. Only on cheese."
+    ],
+    "given": [
+     "You keep giving me things for nothing. One day I will find out how you earn money with that."
+    ],
+    "present": [
+     "Here, {goods}. No, it is free. Do not tell anybody! They will ALL want it!"
+    ],
+    "approach": [
+     "A word, dear. It may be worth money.",
+     "Hunter! Do not walk past a good deal!"
+    ],
+    "night": [
+     "The night market is my favourite. No market, only us two. What do you have?"
+    ]
+   },
+   "season": {
+    "spring": [
+     "The roads are open! New carts, new cloth, new people who do not know me yet!",
+     "Seeds sell like bread in spring. In summer nobody wants them. So buy in summer, dear."
+    ],
+    "summer": [
+     "Long days, long roads, fat purses. I could dance.",
+     "A man came today with a \"dragon egg\". It was a melon. I bought it. I like melons."
+    ],
+    "autumn": [
+     "Buy your cloak now. In winter it costs double. I am telling you because I like you.",
+     "Everybody sells in autumn. I buy. That is the whole secret."
+    ],
+    "winter": [
+     "No carts for weeks. So I look at what people really need. It is not silk.",
+     "In a hard winter I let some lines in my book fade. The ink is very bad. That is all."
+    ],
+    "long_dusk": [
+     "Nobody buys pretty things in the dark. They buy candles. I bought all the candles in summer. ...I sell them at the old price. Do not tell anybody.",
+     "Fear is a bad customer. It never says thank you."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "One pie: four coins. My hunger: five. It is a good deal."
+    ],
+    "poor": [
+     "Smile. Nobody buys from a sad face."
+    ],
+    "tired": [
+     "One more customer. Then I take off these shoes."
+    ],
+    "dream": [
+     "{Left} more coins. I can wait. I have waited before."
+    ],
+    "sale": [
+     "{Pay} coins! And {whe} thinks {whe} won. Beautiful."
+    ],
+    "tiff": [
+     "I will send {w} a small present. From somebody else."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "Oh. {Goods}. Do you know what this is worth? ...I am not going to sell it. Look what you made me say.",
+     "{Goods}! There are four in the world! Three, now that I stop counting this one!"
+    ],
+    "liked": [
+     "Very nice! You have a good eye. I should pay you less.",
+     "{Goods}! That will look wonderful in my window!"
+    ],
+    "neutral": [
+     "How kind! I will find somebody who needs it. Everybody needs something."
+    ],
+    "disliked": [
+     "{Item}. Dear. I am a merchant. I can sell anything. ...Not this."
+    ],
+    "hated": [
+     "Take that smell away from my silk! Now, please!"
+    ],
+    "food": [
+     "{Item}. A small one, on a good plate. I had them every day once."
+    ],
+    "hobby": [
+     "I like {dream}. The second time is for fun."
+    ],
+    "promise": [
+     "A promise! I put it in the book, dear. Under \"good\"."
+    ],
+    "broken": [
+     "You promised. I put it in the book. In the other part of the book."
+    ],
+    "level_up": [
+     "I crossed something out today. It was your name, on the page where people owe me."
+    ],
+    "rare": [
+     "I never sell this. I only show it. ...{Goods}. It is yours. Go, before I count."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "How is business, Jocelin?"
+      ],
+      [
+       1,
+       "Wonderful. You just walked in."
+      ],
+      [
+       0,
+       "I only came to say hello!"
+      ],
+      [
+       1,
+       "Hello costs nothing. That hat, however...",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Did you really sell Hob a stone?"
+      ],
+      [
+       1,
+       "A RARE stone."
+      ],
+      [
+       0,
+       "He digs up stones all day!"
+      ],
+      [
+       1,
+       "Yes. So he knows a good one.",
+       "laugh"
+      ]
+     ]
+    ],
+    "rich": [
+     [
+      [
+       0,
+       "That is a heavy purse!"
+      ],
+      [
+       1,
+       "Shh. It is all buttons."
+      ],
+      [
+       0,
+       "Is it?"
+      ],
+      [
+       1,
+       "No.",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "You did not ask for more money today. Are you sick?"
+      ],
+      [
+       1,
+       "I thought of somebody."
+      ],
+      [
+       0,
+       "Who?"
+      ],
+      [
+       1,
+       "Somebody expensive.",
+       "dots"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "Shall we make it interesting? No? A pity. Sit.",
+     "With pleasure. I love to watch people think."
+    ],
+    "won": [
+     "I would sell you that move, dear.",
+     "You had the better army. I had the better evening."
+    ],
+    "lost": [
+     "Well played. What do you want for that figurine?",
+     "Hm! You hid that well. I like you more now."
+    ],
+    "t_setup": [
+     "Let them think this side is weak.",
+     "You are expensive, dear. Stay in the back."
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "Whoever talks loudest pays the most.",
+     "This wine cost him two coins. He asks five. Good man."
+    ],
+    "home_self": [
+     "Forty-one, forty-two... and again.",
+     "Quiet. Too quiet. I should buy a cat."
+    ],
+    "meal_self": [
+     "Not bad. I would pay three coins. I will say two."
+    ],
+    "social_self": [
+     "She likes that ribbon. She does not know it yet.",
+     "Everybody here owes me something. I hope they never pay it all."
+    ],
+    "stroll_self": [
+     "That house needs a carpet.",
+     "Somebody dropped a coin! ...A button."
+    ],
+    "greet_morning": [
+     "Good morning, {1}! New ribbons today!",
+     "{1}, you look rich today!"
+    ],
+    "greet_day": [
+     "{1}, dear! I have just the thing for you!",
+     "{1}! Sell me that basket!"
+    ],
+    "greet_dusk": [
+     "Closing time, {1}! Last chance!"
+    ],
+    "greet_night": [
+     "Good night, {1}. Hide your purse better."
+    ],
+    "player": [
+     "Dear hunter! Fresh skins?",
+     "For you: a special price. It is higher. It is special.",
+     "What is in the bag? Show me!"
+    ],
+    "answer": [
+     "{1}! How is the family purse?",
+     "Lovely to see you, {1}. Truly."
+    ],
+    "work": [
+     "Silk, silk, wool that thinks it is silk...",
+     "Nine coins. No: \"only nine coins\".",
+     "Turn it to the light. There. Now it is worth more.",
+     "Who bought six bells? And why?",
+     "Smile. Here they come."
+    ]
+   }
+  },
+  "ansel": {
+   "talk": {
+    "greet": [
+     "Oh! H-hello. I did not hear you. I was in a castle. In my head, I mean.",
+     "Good day. Careful, there are... knights on the floor.",
+     "Um. Hello! Do you want to see something small?"
+    ],
+    "greet_friend": [
+     "You are back! Did you see a new one? How many legs?",
+     "Oh good, it is you. I have been talking to a goblin all morning. A wooden one.",
+     "Look! I gave the wolf ears today! He can hear us now!"
+    ],
+    "greet_cold": [
+     "Oh. Um. Yes?",
+     "Sorry, I... I am in the middle of a nose."
+    ],
+    "greet_hostile": [
+     "Please do not... please just go. You frighten the small ones."
+    ],
+    "greet_night": [
+     "Is it dark? When did that happen? It was morning when I started the dragon!",
+     "I cannot stop now. He has only one wing."
+    ],
+    "greet_wet": [
+     "You are so wet! Um, not near the lime wood, please. It grows."
+    ],
+    "greet_ready": [
+     "Is that... {item}? Really? For... oh!",
+     "You found {item}! Your hands! Are your hands all right?"
+    ],
+    "else": [
+     "Um. And? I like it when you talk.",
+     "Yes? I can listen and cut. I cut my finger only sometimes."
+    ],
+    "later": [
+     "That is all right! I am always here. I forget to go away.",
+     "Yes, later. I will be... here, I think."
+    ],
+    "remind": [
+     "It was {goods}. Only {left} more. If that is not too much?",
+     "{Left} still. But please do not hurry. Hurry makes splinters."
+    ],
+    "gift": [
+     "For me? Are you sure? You did not mix me up with somebody?"
+    ],
+    "about_done": [
+     "I think you know all of me now. It went faster than I thought.",
+     "There is one more story. But it is about a wooden duck."
+    ],
+    "about_cold": [
+     "Oh, I am not very interesting. But HE is. Look, he has a little sword!",
+     "I... make small people. The big ones are difficult."
+    ],
+    "news_none": [
+     "Um. The king lost his crown. The wooden king! Sorry. No real news.",
+     "I have not been outside since... what day is it?"
+    ],
+    "bye": [
+     "Even monsters deserve to be remembered. So, please, look at them well for me!",
+     "Goodbye! Count its teeth, if you can!",
+     "Be careful. I cannot carve you a new arm. Well. I can. But it would be wood."
+    ],
+    "bye_cold": [
+     "Um. Goodbye."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "I am Ansel. I carve... these. That one is a rootling. I never saw a real one. Are the feet right?",
+     "You see REAL monsters? With your own eyes? Oh. Oh, I have so many questions."
+    ],
+    "liked": [
+     "Does a slime have a front? I have thought about it for a week.",
+     "When I carve a knight, I ask him who he misses. Then the face comes by itself.",
+     "I made a very small Bart. He is round. He looks happy. I put a very small pie next to him."
+    ],
+    "loved": [
+     "I made you first in oak. But oak is too serious. Now you are pear wood. It is warmer.",
+     "I do not have to look for words with you. They just come. That never happens.",
+     "When I am old, people will ask who the hunter was. I will take you out of my pocket and show them."
+    ],
+    "disliked": [
+     "You put a mug on the archer. She... she has a mark now."
+    ],
+    "slew": [
+     "{Goods}! How did they move? Like this? Or more like THIS?"
+    ],
+    "boss": [
+     "You saw {goods}! You stood in FRONT of it! Sit, please, sit, I need my knife. Start with the head!"
+    ],
+    "fell": [
+     "You were hurt. I could not work. I made a small bed. I do not know why. It is a very good bed."
+    ],
+    "kind": [
+     "{Item} is on the shelf over my bed. I say good morning to it."
+    ],
+    "struck": [
+     "You... why? I did not... I will just go home."
+    ],
+    "hungry": [
+     "Did I eat? There is bread here. It is from... it is also a stone now."
+    ],
+    "poor": [
+     "I sold nothing this week. But I finished the whole left army!"
+    ],
+    "tired": [
+     "My eyes see double. It is nice. I have two dragons."
+    ],
+    "low": [
+     "I cut too deep today. He was nearly done. He was smiling. I buried him by the tree."
+    ],
+    "idle": [
+     "There is no wood left. I carved a carrot. It was a good knight. Then somebody ate him."
+    ],
+    "dream": [
+     "I am saving for {dream}. {Left} more. I drew it already. Eleven times."
+    ],
+    "friend": [
+     "{W} is so kind to me. I never know what to do with my hands then."
+    ],
+    "rival": [
+     "{W} laughed at my duck. It was a KING."
+    ],
+    "plan": [
+     "{W} asked me to the tavern tonight. Me! I said yes. Now I am afraid. It is a good afraid."
+    ],
+    "wish": [
+     "Could you... if you see {goods}... I can pay {pay} coins. Is that right? Is that too little?"
+    ],
+    "thanks": [
+     "Oh thank you, thank you! {Pay} coins! I will name one after you! May I?"
+    ],
+    "present": [
+     "I... have {goods}. You take it. I forget to eat it anyway."
+    ],
+    "approach": [
+     "Um! Hunter! Sorry! Do you have a moment?",
+     "Excuse me... it is not important... well, it is, to me."
+    ],
+    "night": [
+     "I like it when it is quiet. You can almost hear them talk. The small ones."
+    ]
+   },
+   "season": {
+    "spring": [
+     "The wood is wet and soft. It wants to become something.",
+     "I heard a cuckoo. I carved a cuckoo. Now there are two."
+    ],
+    "summer": [
+     "I worked outside today! A bee sat on my dragon. It was a great battle.",
+     "Lime trees in flower! It smells like... like a story before it starts."
+    ],
+    "autumn": [
+     "Everybody wants to play now. They know the names of my figurines! They call them by NAME!",
+     "I collect acorns. They are helmets. Look. Very good helmets."
+    ],
+    "winter": [
+     "It is the best time. Snow outside, a candle, one small horse.",
+     "My fingers are cold. The knights look cold too. I made them scarves. It is a bit silly."
+    ],
+    "long_dusk": [
+     "I carve the dark things too. When they are small, on my table, they are not so bad.",
+     "If we forget them, they win. If we make them of wood, they are ours."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Food. Yes. After this ear."
+    ],
+    "poor": [
+     "Two coins. That is... one small horse."
+    ],
+    "tired": [
+     "Only the eyes. Then bed. Only the eyes."
+    ],
+    "dream": [
+     "{Left} more coins. Do not count, Ansel. Carve."
+    ],
+    "tiff": [
+     "I should have said... And then {whe} would have said... Oh, it is no use."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "{Goods}... Oh. There is somebody in there. Can you see him? I can see him!",
+     "This is... I do not have words. I will make you something. That is how I talk."
+    ],
+    "liked": [
+     "Oh, that is lovely! Thank you!",
+     "{Goods}! That could be a shield! Or a boat! Or a very flat dragon!"
+    ],
+    "neutral": [
+     "Oh! Thank you. That is... that is kind of you."
+    ],
+    "disliked": [
+     "{Item}... um. It makes everything black. But thank you."
+    ],
+    "hated": [
+     "Oh no. It got on the queen. Please, please take it away."
+    ],
+    "food": [
+     "{Item}. I eat it from the outside in. Do you do that? No? Um."
+    ],
+    "hobby": [
+     "I am always {dream}. That one is Sir Peter. He is afraid of birds."
+    ],
+    "promise": [
+     "Really? I will make a little flag for it! So I remember!"
+    ],
+    "level_up": [
+     "I put a second stool in my workshop. It is... I mean, if you want to. It is your stool."
+    ],
+    "rare": [
+     "This took me a year. {Goods}. Please. I made it to give away. I only did not know to whom."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "What are you making, Ansel?"
+      ],
+      [
+       1,
+       "A troll. He is sad."
+      ],
+      [
+       0,
+       "Why is he sad?"
+      ],
+      [
+       1,
+       "Nobody asked him until now.",
+       "heart"
+      ]
+     ],
+     [
+      [
+       0,
+       "There is wood in your hair!"
+      ],
+      [
+       1,
+       "Oh! ...That is the horse's leg! I looked for it all day!",
+       "laugh"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "Did you sleep at all, Ansel?"
+      ],
+      [
+       1,
+       "I closed one eye."
+      ],
+      [
+       0,
+       "And the other?"
+      ],
+      [
+       1,
+       "It was carving.",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "What is the matter?"
+      ],
+      [
+       1,
+       "I cut off his hand."
+      ],
+      [
+       0,
+       "WHOSE hand?"
+      ],
+      [
+       1,
+       "The little bishop's."
+      ],
+      [
+       0,
+       "...Oh. Oh, good.",
+       "laugh"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "With me? Yes! Oh, wait, he goes first, he gets nervous.",
+     "Yes, please. I know all of them. That does not help, you will see."
+    ],
+    "won": [
+     "Oh! I won? Are you angry? Please do not be angry.",
+     "They did so well! Did you see the small one?"
+    ],
+    "lost": [
+     "You used them so nicely! I never saw it from that side!",
+     "It is all right. I put them to bed now."
+    ],
+    "t_setup": [
+     "You two are brothers. You stand together.",
+     "He is afraid of horses. He goes to the left."
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "It is loud. I will look at the table. It is a nice table.",
+     "He has a good nose. I will remember that nose."
+    ],
+    "home_self": [
+     "Good night, everybody. Good night, dragon. No fire tonight.",
+     "Just one more ear..."
+    ],
+    "meal_self": [
+     "Is this the bread or the... it is the bread."
+    ],
+    "social_self": [
+     "I could say something now. ...Now. ...Now it is too late.",
+     "They are all so big."
+    ],
+    "stroll_self": [
+     "That branch is a deer. Look. It has always been a deer.",
+     "What a good stick!"
+    ],
+    "greet_morning": [
+     "Oh! Good m-morning, {1}!",
+     "{1}! Is it morning?"
+    ],
+    "greet_day": [
+     "H-hello, {1}!",
+     "{1}, hold still! ...Thank you. That was your chin."
+    ],
+    "greet_dusk": [
+     "Good evening, {1}. Um. Yes."
+    ],
+    "greet_night": [
+     "Good night, {1}. Mind the... never mind."
+    ],
+    "player": [
+     "Did it have horns? Please say horns!",
+     "You are back! Whole!",
+     "I put your face on a knight. I hope that is all right."
+    ],
+    "answer": [
+     "Oh! Yes! Hello, {1}!",
+     "You too, {1}! I mean, good day!"
+    ],
+    "work": [
+     "Easy... easy... there is your nose.",
+     "Who are you? Tell me. I have time.",
+     "Ow! It is all right. It is only the thumb.",
+     "Not a king. You are a baker. I am sorry I did not see it.",
+     "Smile. A little less. There."
+    ]
+   }
+  },
+  "tam": {
+   "talk": {
+    "greet": [
+     "Good day. The sun goes down in a few hours. I only mention it.",
+     "Stand in the light, please. Good. Now I can see it is you.",
+     "Hello. Do you carry a torch? A second one?"
+    ],
+    "greet_friend": [
+     "You are back before dark. Thank you. You do not know what that means to me.",
+     "My friend. I left the lamp by the gate on for you.",
+     "Good, good. Both arms, both legs. I always count."
+    ],
+    "greet_cold": [
+     "Yes. Quickly, please. The lamps do not light themselves.",
+     "Hm. Did you close the gate behind you?"
+    ],
+    "greet_hostile": [
+     "I light the lamps for everybody. Even for you. But I do not have to like it."
+    ],
+    "greet_night": [
+     "What are you doing out here? Come to the lamp. Now.",
+     "Shh. Stay in the circle of light. It is quiet tonight. Too quiet."
+    ],
+    "greet_wet": [
+     "Is your torch wet as well? Take a dry one. Take two."
+    ],
+    "greet_ready": [
+     "You have {item}! It shines right through the bag!",
+     "{Item}. You went out into the dark for that. For my lamps."
+    ],
+    "else": [
+     "Go on. We still have light.",
+     "Anything else? Before the evening?"
+    ],
+    "later": [
+     "Yes. But before sunset, all right?",
+     "Later is fine. Late is not."
+    ],
+    "remind": [
+     "{Goods}, for the lamps. {Left} more.",
+     "{Left} still. Every one of them is a light that does not go out."
+    ],
+    "gift": [
+     "For me? Is it... it is nothing from out there, is it? From the dark?"
+    ],
+    "about_done": [
+     "Now you know why I count the lamps. Please do not laugh about it. You never did.",
+     "That was all. I light them, and I hope."
+    ],
+    "about_cold": [
+     "I keep the lights on. Ask me something when it is brighter.",
+     "You sleep well at night? Then I do my work well. That is all."
+    ],
+    "news_none": [
+     "Nothing happened last night. That is the best news there is.",
+     "All forty lamps burned until morning. I am happy."
+    ],
+    "bye": [
+     "As long as one flame burns, the dark has not won. Take a torch.",
+     "Be home before dark. Please.",
+     "Go with light, my friend."
+    ],
+    "bye_cold": [
+     "Mind the shadows."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "Tam. I light the lamps. If one goes out, do not go near it. Come and get me.",
+     "You go out there at night? On purpose?"
+    ],
+    "liked": [
+     "Do you see that lamp? It burned out three times this week. Always the same one. I put salt under it.",
+     "Never count the stars in an even number. My mother told me. I do not know why. I do not do it.",
+     "I check every lamp two times. The second time is for people I like."
+    ],
+    "loved": [
+     "When you are out at night, I sit up. I do not tell people that.",
+     "Two days in the dark, and I was five years old. Then somebody opened the door with a candle. I want to be that candle.",
+     "You are the only one who goes in there and comes back out. Maybe you are a kind of lamp too."
+    ],
+    "disliked": [
+     "You put out a candle with your fingers and laughed. I did not sleep that night."
+    ],
+    "slew": [
+     "{Goods}. So something is afraid of US for once. Good."
+    ],
+    "boss": [
+     "{Goods} is dead? You are sure? You looked? Did you look again?"
+    ],
+    "fell": [
+     "I stood at the gate with a lantern until they carried you in. I would stand there again. But please do not make me."
+    ],
+    "kind": [
+     "I still have {item}. It is by the window. Things from a friend keep the dark away."
+    ],
+    "struck": [
+     "You hit me and I dropped my lantern. The LANTERN. You must never do that."
+    ],
+    "hungry": [
+     "I gave my animal fat to the lamps. I could have eaten it. The lamps were hungry too."
+    ],
+    "poor": [
+     "Oil costs more than bread. I know which one I buy."
+    ],
+    "tired": [
+     "I walk to every lamp. Then I walk to every lamp again. My feet know the way alone."
+    ],
+    "low": [
+     "The lamp by the graveyard went out last night. There was no wind."
+    ],
+    "idle": [
+     "There is nothing left to burn. Do you understand? Tonight there will be dark places."
+    ],
+    "dream": [
+     "{Dream}. {Left} coins more. I would sleep better then."
+    ],
+    "friend": [
+     "{W} walks home on the bright side of the street. Because I asked. That is a friend."
+    ],
+    "rival": [
+     "{W} says there is nothing in the dark. {Whe} says it with the light on."
+    ],
+    "plan": [
+     "I go to the tavern with {w} tonight. After the lamps. Not before."
+    ],
+    "wish": [
+     "I need {goods} for the lights. {Pay} coins. Before dark would be best."
+    ],
+    "thanks": [
+     "Thank you. {Pay} coins. Tonight a dark corner will be bright, and that was you."
+    ],
+    "present": [
+     "Here. {Goods}. And eat it in the light."
+    ],
+    "approach": [
+     "Hunter. A moment. Here, under the lamp.",
+     "Do you have enough light with you? Let me look."
+    ],
+    "night": [
+     "Stay close to the lamps. If you hear your name out there, and it is not one of us: do not answer."
+    ]
+   },
+   "season": {
+    "spring": [
+     "The days grow longer. Every day a little more. I write it down.",
+     "I can put out the lamps earlier now. I do not do it. But I could."
+    ],
+    "summer": [
+     "So much light! I almost do not know what to do with myself.",
+     "A short night. Only a few hours to be afraid. I mean, to be careful."
+    ],
+    "autumn": [
+     "The dark comes earlier every day. Has nobody else seen it?",
+     "I make candles now. Three hundred. Then I will make more."
+    ],
+    "winter": [
+     "Long nights. I made a small lamp for every door.",
+     "Snow is good. It keeps a little light for the night."
+    ],
+    "long_dusk": [
+     "It is here. I told them. I did not want to be right.",
+     "I go round three times now. If one lamp goes out, ring the bell. Do not look into it. Ring the bell.",
+     "One flame is enough to start again. Remember that. One."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "First the lamps. Then the soup."
+    ],
+    "poor": [
+     "Oil or bread. ...Oil."
+    ],
+    "tired": [
+     "Thirty-eight, thirty-nine... one more. There is always one more."
+    ],
+    "dream": [
+     "{Left} more coins. Then even the north corner will be bright."
+    ],
+    "tiff": [
+     "I shouted at {w}. I was not angry. I was afraid. It sounds the same."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "{Goods}... Oh, look how it shines. Look at it! This one will never go out.",
+     "For me? I will put it at the darkest corner we have. And I will say it is from you."
+    ],
+    "liked": [
+     "That burns well! Thank you!",
+     "{Goods}. That is one more bright night. Thank you."
+    ],
+    "neutral": [
+     "Thank you. Does it burn? No? It is still kind."
+    ],
+    "disliked": [
+     "{Item}. It is so cold. Things that are cold like that... Well. Thank you."
+    ],
+    "hated": [
+     "Take that away! Do you not hear it? It HUMS!"
+    ],
+    "food": [
+     "{Item}. Warm and simple. I had it every morning after they found me."
+    ],
+    "fear": [
+     "You really want to know? {Dream}. I know. I am the lamplighter. That is why."
+    ],
+    "hobby": [
+     "I like {dream}. They are lamps too. Only somebody else lights them."
+    ],
+    "promise": [
+     "Good. I will light a candle for it."
+    ],
+    "broken": [
+     "You said you would come. I left the lamp on all night."
+    ],
+    "level_up": [
+     "I gave the lamp at your door the best oil. I will never let that one go out."
+    ],
+    "rare": [
+     "{Goods}. I kept it for a very dark day. But you go out there every day."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "All quiet last night, Tam?"
+      ],
+      [
+       1,
+       "Yes. Forty lamps, forty flames."
+      ],
+      [
+       0,
+       "You counted them?"
+      ],
+      [
+       1,
+       "Two times."
+      ],
+      [
+       0,
+       "And?"
+      ],
+      [
+       1,
+       "...I will count again.",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Why is there salt at my door?"
+      ],
+      [
+       1,
+       "You are welcome.",
+       "laugh"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "Your eyes are red, Tam."
+      ],
+      [
+       1,
+       "Somebody has to be awake."
+      ],
+      [
+       0,
+       "Not every night!"
+      ],
+      [
+       1,
+       "It comes every night.",
+       "dots"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "You are shaking, Tam."
+      ],
+      [
+       1,
+       "It is only cold."
+      ],
+      [
+       0,
+       "It is summer!"
+      ],
+      [
+       1,
+       "...Walk with me to the next lamp?"
+      ],
+      [
+       0,
+       "Of course.",
+       "heart"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "Yes. By the window, please. I want to see the street.",
+     "A game would be good. It is still light."
+    ],
+    "won": [
+     "The light ones won. That is a good sign.",
+     "I won? Then tonight will be a quiet night."
+    ],
+    "lost": [
+     "It is only a game. ...Can we put the skeletons away first?"
+    ],
+    "t_setup": [
+     "Nobody stands alone. That is how it gets you.",
+     "Stay together. Stay in the light."
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "That candle is too low. I will change it.",
+     "I sit by the door. In case."
+    ],
+    "home_self": [
+     "Door closed. Window closed. Candle on. Look under the bed.",
+     "Forty. All forty. Good."
+    ],
+    "meal_self": [
+     "Warm. Good. Is it dark out yet?"
+    ],
+    "social_self": [
+     "Everybody is here. Nobody is out there. Good.",
+     "It gets dark in one hour. One hour and a bit."
+    ],
+    "stroll_self": [
+     "That one flickers. Hm.",
+     "Good night, number twelve. Burn well."
+    ],
+    "greet_morning": [
+     "{1}! We made it through the night!",
+     "Good morning, {1}. The sun came back."
+    ],
+    "greet_day": [
+     "{1}. Is your lamp full?",
+     "Good day, {1}. A nice, bright day."
+    ],
+    "greet_dusk": [
+     "Go inside soon, {1}.",
+     "{1}, take this candle. Please."
+    ],
+    "greet_night": [
+     "{1}! Not that way! It is dark there!"
+    ],
+    "player": [
+     "Back before dark! Good!",
+     "Take a torch! Take MY torch!",
+     "Did it follow you? Did you look?"
+    ],
+    "player_dusk": [
+     "Come in, come in! It is nearly dark!"
+    ],
+    "answer": [
+     "And a bright day to you, {1}.",
+     "{1}. Good. That is one more at home."
+    ],
+    "work": [
+     "Burn, little one. All night, please.",
+     "Thirty-one. Clean. Thirty-two.",
+     "Not tonight. You hear me, out there? Not tonight.",
+     "A bit more oil for this corner.",
+     "Who blew this one out? ...Who?"
+    ]
+   }
+  },
+  "wat": {
+   "talk": {
+    "greet": [
+     "Ha! The hunter! Come, feel this arm! Oak!",
+     "Good day! You see that tree? Neither do I! I cut it down!",
+     "Hello, little one! Everybody is little. Do not be sad!"
+    ],
+    "greet_friend": [
+     "HA! There you are! Shake my hand! ...Did that hurt? Sorry!",
+     "My friend! I beat Hob again! He says he beat me! We are both happy!",
+     "Come here! I found a tree as wide as a house! Well, as wide as Bart!"
+    ],
+    "greet_cold": [
+     "Hm. What do you want? I am talking to this tree."
+    ],
+    "greet_hostile": [
+     "The trees and I agree: you should go."
+    ],
+    "greet_night": [
+     "Ha! Still awake? Me too! I hear better stories at night!",
+     "The forest is singing. Listen. That deep one is the oak."
+    ],
+    "greet_wet": [
+     "Good rain! The young trees are drinking! You too, I see!"
+    ],
+    "greet_ready": [
+     "Ha! You have {item}! I knew it! I told the oak!",
+     "Is that {item}? You are as good as a woodpecker!"
+    ],
+    "else": [
+     "What else? Speak up!",
+     "Go on, go on! I like a long talk and a short tree!"
+    ],
+    "later": [
+     "Good! Work first!",
+     "No matter! A tree takes a hundred years! We have time!"
+    ],
+    "remind": [
+     "{Goods}! {Left} more! You can do it! I could do it with one hand!",
+     "Ha! {Left} still! Come on, big strong hunter!"
+    ],
+    "gift": [
+     "For me? Ha! Is it heavy? I like heavy!"
+    ],
+    "about_done": [
+     "You know all my rings now. Like a tree!",
+     "Ha! That is all of me! And there is a LOT of me!"
+    ],
+    "about_cold": [
+     "I cut trees. I plant trees. In between I drink.",
+     "Lift that log. ...No? Then we talk another day."
+    ],
+    "news_none": [
+     "Nothing new! The trees do not talk about people! They have manners!",
+     "All quiet! Too quiet! Shall I throw something?"
+    ],
+    "bye": [
+     "A tree never complains about an honest day's work! Go!",
+     "Hit hard! Laugh loud!",
+     "Ha! Go and make some noise out there!"
+    ],
+    "bye_cold": [
+     "Yes. Go. Not over the small trees!"
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "Wat! Woodcutter! I once carried a whole oak home. In the rain. Uphill. Both ways!",
+     "You are the hunter! How big was your biggest one? Mine was bigger! It was a tree, but still!"
+    ],
+    "liked": [
+     "A boar ran at me once. I ran at it. The boar changed its mind!",
+     "Say thank you before you cut a tree. Quietly. People laugh. The tree does not.",
+     "I bet I can cut faster than you can run! No? Yes? HA!"
+    ],
+    "loved": [
+     "I planted one for you. It is this high. In fifty years, children will fall out of it!",
+     "You are not afraid, and you are not cruel. A forest likes that. So do I.",
+     "When I am seventy I will show you my forest. All of it. Come with a good pair of shoes."
+    ],
+    "disliked": [
+     "You cut a young tree and left it there. A CHILD! I found it."
+    ],
+    "slew": [
+     "{Goods}! HA! How? With an axe? It is always better with an axe!"
+    ],
+    "boss": [
+     "You brought down {goods}! That is the biggest tree of them all! Timber!"
+    ],
+    "fell": [
+     "You fell down! Ha! ...No. Not \"ha\". I was worried. Even big trees fall. The good ones stand up again. Trees do not. You do."
+    ],
+    "kind": [
+     "{Item}! I show it to everybody! They are tired of it!"
+    ],
+    "struck": [
+     "Ha! You hit me! Do it again, and I will fall over! ...I will not. But do not do it."
+    ],
+    "hungry": [
+     "I could eat a tree! With leaves!"
+    ],
+    "poor": [
+     "No coins! But look at that log! Look at it! Who needs coins?"
+    ],
+    "tired": [
+     "I sat down on a log. Then the log and I both slept."
+    ],
+    "low": [
+     "I smelled smoke today. It was only the kiln. ...I sat down for a bit. It is all right now."
+    ],
+    "idle": [
+     "No work! I am moving stones from here to there. Tomorrow I will move them back."
+    ],
+    "dream": [
+     "{Dream}! {Left} more coins! I dream about it every night! It has a good smell!"
+    ],
+    "friend": [
+     "{W}? HA! The best! We try to push each other into the river every spring!"
+    ],
+    "rival": [
+     "{W} said trees are \"only wood\". Only wood!"
+    ],
+    "plan": [
+     "Tonight we drink! {W} and I! I bet {whe} falls asleep first!"
+    ],
+    "wish": [
+     "I need {goods}! {Pay} coins! And I will say thank you so loudly that they hear it in the next town!"
+    ],
+    "thanks": [
+     "HA! {Pay} coins! Come here! ...Did I break something? No? Good!"
+    ],
+    "present": [
+     "Eat this! {Goods}! You are as thin as a birch!"
+    ],
+    "approach": [
+     "HUNTER! Over here!",
+     "Ha! Stop! I bet you cannot guess what I saw!"
+    ],
+    "night": [
+     "The forest is old at night. In the day it is only big. Take your hat off when you go in."
+    ]
+   },
+   "season": {
+    "spring": [
+     "Planting time! Two hundred little ones! On my knees all day! Do not tell Godric, he thinks I sleep!",
+     "Do you smell the sap? The trees are waking up! Good morning, oak!"
+    ],
+    "summer": [
+     "Hot! Good! I lost a contest with Hob. He says he won. It was about sitting in the river.",
+     "No fire in the forest in summer. None. Not one spark. I am not joking now."
+    ],
+    "autumn": [
+     "Now we cut! For the winter! Everybody! Bring your arms!",
+     "Red, gold, brown! Did you ever see a king with a better coat?"
+    ],
+    "winter": [
+     "The trees sleep. Cut softly. Only the dead ones.",
+     "I carried wood to every house in town today. Uphill! In snow! Ha!"
+    ],
+    "long_dusk": [
+     "The trees do not make a sound now. They hold their breath. I hold mine with them.",
+     "Fearless? Ha! Yes! ...I go into the forest with my hat in my hand these days."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Quiet, belly! You sound like a boar!"
+    ],
+    "poor": [
+     "Ha! Empty! As light as a leaf!"
+    ],
+    "tired": [
+     "Up, Wat! A tree stands all day!"
+    ],
+    "dream": [
+     "{Left} more coins! That is... many logs!"
+    ],
+    "tiff": [
+     "{W} is stubborn as a stump. Ha. So am I."
+    ],
+    "plan": [
+     "Beer with {w}! Swing faster!"
+    ]
+   },
+   "bond": {
+    "loved": [
+     "HA! {Goods}! Look at that grain! Look at it! Oh, somebody hold me!",
+     "This... ha. This is the good stuff. I have dust in my eyes. Big dust."
+    ],
+    "liked": [
+     "Ha! Good! Good and strong!",
+     "{Goods}! I will carry it home on one finger!"
+    ],
+    "neutral": [
+     "Thank you! What is it? No matter! Thank you!"
+    ],
+    "disliked": [
+     "{Item}! It breaks axes! But you are a good one!"
+    ],
+    "hated": [
+     "No fire near me. Put {item} away. Please. Put it away."
+    ],
+    "food": [
+     "{Item}! It tastes like the forest floor! In a good way!"
+    ],
+    "hobby": [
+     "Look! I like {dream}. This one has a hole. It is a very light spoon!"
+    ],
+    "fear": [
+     "Ha! Nothing! ...One thing. {Dream}. Do not tell Hob."
+    ],
+    "promise": [
+     "Shake on it! HA! There! Now it is real!"
+    ],
+    "level_up": [
+     "Come with me to the old part of the forest one day. I take nobody there. I will take you."
+    ],
+    "rare": [
+     "The best piece I ever cut! {Goods}! It waited for you, I think!"
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "Is it true you wrestled a bear, Wat?"
+      ],
+      [
+       1,
+       "Yes!"
+      ],
+      [
+       0,
+       "And who won?"
+      ],
+      [
+       1,
+       "We are friends now!",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Is that a tree on your shoulder?"
+      ],
+      [
+       1,
+       "Is it? HA! I forgot it!",
+       "laugh"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "You look tired, Wat."
+      ],
+      [
+       1,
+       "I am resting my eyes!"
+      ],
+      [
+       0,
+       "You are standing up."
+      ],
+      [
+       1,
+       "Like a tree!",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "You are so quiet, Wat. Is something burning?"
+      ],
+      [
+       1,
+       "Do not say that."
+      ],
+      [
+       0,
+       "...Sorry."
+      ],
+      [
+       1,
+       "It is all right. Come, help me plant one.",
+       "heart"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "HA! Yes! I bet I win in five minutes!",
+     "A fight at a table! I love it! Careful, I broke the last table!"
+    ],
+    "won": [
+     "TIMBER! Ha ha!",
+     "Down they go! Like birches in the wind!"
+    ],
+    "lost": [
+     "Ha! Beaten! By that little one? He is this big!",
+     "Good! Good! Again! I will win the next ten!"
+    ],
+    "t_setup": [
+     "Big ones in front! And big ones in the back!",
+     "Forward! All of you! Forward!"
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "And the tree fell THAT way!",
+     "HOB! One more! I am winning!",
+     "Who wants to arm wrestle? Anybody? Two of you?"
+    ],
+    "home_self": [
+     "Ooh. My back. Nobody heard that.",
+     "One more spoon. This one will be a real spoon."
+    ],
+    "meal_self": [
+     "Is there more? There is always more!"
+    ],
+    "social_self": [
+     "HA!",
+     "Tell it again! The part with the goat!"
+    ],
+    "stroll_self": [
+     "You are growing well, little one.",
+     "Good evening, grandfather oak."
+    ],
+    "greet_morning": [
+     "MORNING, {1}! What a day!",
+     "Up, {1}, up! The axe is up already!"
+    ],
+    "greet_day": [
+     "HA! {1}!",
+     "{1}! Want to lift something?"
+    ],
+    "greet_dusk": [
+     "{1}! Beer? Beer!"
+    ],
+    "greet_night": [
+     "Sleep like a log, {1}! Ha!"
+    ],
+    "player": [
+     "HA! There is the hunter!",
+     "Show me that arm! Good! Birch! Soon oak!",
+     "Race you to the gate!"
+    ],
+    "answer": [
+     "{1}! Ha! Yes!",
+     "Good to see you, {1}! Stand up straight!"
+    ],
+    "work": [
+     "Thank you, old one. Here we go.",
+     "Ha! And... ha! And... HA!",
+     "Stand back! Stand BACK!",
+     "Eighty rings. You saw more winters than all of us.",
+     "One down, one to plant."
+    ]
+   }
+  },
+  "hodge": {
+   "talk": {
+    "greet": [
+     "Oh, hello. Come slowly, please. Bess does not like boots.",
+     "Good day. Shh, the lambs just fell asleep.",
+     "Hello there. Hold out your hand. Flat. See? She likes you."
+    ],
+    "greet_friend": [
+     "Hello, my friend. Bess heard you first. She moved her ears.",
+     "There you are. We were just talking about you, the sheep and I.",
+     "Sit on the fence with me. It is the best place in the world."
+    ],
+    "greet_cold": [
+     "Yes? Softly, please.",
+     "They get nervous when you come. So do I."
+    ],
+    "greet_hostile": [
+     "Please go. You frighten them.",
+     "I have never shouted at anybody. Do not make me start."
+    ],
+    "greet_night": [
+     "Shh. They sleep. I like to hear them breathe.",
+     "Is it a wolf? No? Oh. Good. Then sit down."
+    ],
+    "greet_wet": [
+     "You are wet as a duck. Come and stand between the cows. It is warm there."
+    ],
+    "greet_ready": [
+     "Is that {item}? Look, Bess, look what they brought us!",
+     "Oh, {item}. She will be so happy."
+    ],
+    "else": [
+     "What else is it? Take your time.",
+     "I am listening. So is the goat. Do not tell the goat secrets."
+    ],
+    "later": [
+     "That is all right. We are here every day.",
+     "Of course. Animals taught me to wait."
+    ],
+    "remind": [
+     "It was {goods}. {Left} more, if you can.",
+     "{Left} still. But do not go out in bad weather for it."
+    ],
+    "gift": [
+     "For me? Or for them? ...I would share it with them anyway."
+    ],
+    "about_done": [
+     "That is my whole life. It is mostly cows.",
+     "You know me as well as Bess does now."
+    ],
+    "about_cold": [
+     "I look after the animals. They look after me. That is all.",
+     "Help me carry the water one day. Then we can talk."
+    ],
+    "news_none": [
+     "The brown hen laid two eggs. That is big news here.",
+     "All is quiet. I like it so."
+    ],
+    "bye": [
+     "Look after the animals, and they will look after us. Go well.",
+     "Goodbye. Walk round the lambs, please.",
+     "Come back safe. Bess worries."
+    ],
+    "bye_cold": [
+     "Close the gate, please. Softly."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "I am Hodge. This is Bess, that is Duke, and the one eating your sleeve is Agnes. I am sorry.",
+     "You are the hunter. You must be very brave. Do you also have a soft hand? Show me."
+    ],
+    "liked": [
+     "Duke the pig opened the gate again. He is cleverer than Hob. Do not tell Hob.",
+     "A cow has one best friend in the herd. When you take the friend away, she cries. People do not know that.",
+     "You brush your horse. I saw it. That tells me who you are."
+    ],
+    "loved": [
+     "The new lamb has a white nose. I gave her your name. I hope that is all right.",
+     "I was a soldier once. I was a very bad one. You are a good one, because you do not like it.",
+     "When I sit with you, it is like sitting with them. That is the nicest thing I know how to say."
+    ],
+    "disliked": [
+     "You ran after the hens. They did not lay an egg for two days.",
+     "You were rough with your horse. I heard it from the horse."
+    ],
+    "slew": [
+     "{Goods}. I know you had to. Was it quick? Please say it was quick."
+    ],
+    "boss": [
+     "{Goods} is gone? The sheep lay down in the open last night. They have not done that for a year. They knew."
+    ],
+    "fell": [
+     "When they carried you by, Bess walked with you along the whole fence. She never does that."
+    ],
+    "kind": [
+     "We still have {item}. Agnes ate a corner of it. She says thank you."
+    ],
+    "struck": [
+     "You hit me. ...If you are angry, come and hold a lamb for a while. It goes away. It really does."
+    ],
+    "hungry": [
+     "There was one bowl left, and the dog looked at me. You know how they look."
+    ],
+    "poor": [
+     "I bought medicine for the old sheep. So now I have no coins, and she has a wet nose. It is a good trade."
+    ],
+    "tired": [
+     "A calf came last night. At three. I held her until she could stand."
+    ],
+    "low": [
+     "Somebody will buy the little pig tomorrow. I know. I know. That is how it is."
+    ],
+    "idle": [
+     "The hay is gone. They look at me. All of them. All day."
+    ],
+    "dream": [
+     "{Dream}. {Left} more coins. Can you hear it already? I can."
+    ],
+    "friend": [
+     "{W} is good to animals. You can always see it in the hands."
+    ],
+    "rival": [
+     "{W} kicked a bucket and frightened the hens. I had to go for a walk."
+    ],
+    "plan": [
+     "I am going to the tavern with {w}. Only for a little. I told Bess when I will be back."
+    ],
+    "wish": [
+     "Could you find {goods} for us? I can pay {pay} coins. It is for a sick one."
+    ],
+    "thanks": [
+     "Oh, thank you. {Pay} coins. And look, she is wagging her tail. That is for you."
+    ],
+    "present": [
+     "Take {goods}. It is from Bess. Well, from me and Bess."
+    ],
+    "approach": [
+     "Hello? Sorry. I do not want to disturb you.",
+     "My friend, walk a little with me? I am taking them to the grass."
+    ],
+    "night": [
+     "The dog looks at the trees. He does not bark. He only looks. Please stay inside."
+    ]
+   },
+   "season": {
+    "spring": [
+     "Lambs! Nine of them! One has a black ear and thinks he is a bull!",
+     "Listen. They are eating the first real grass. It sounds like rain."
+    ],
+    "summer": [
+     "I sleep out on the grass with them now. The stars, and forty warm backs.",
+     "Too hot for the pigs. I made them a pool of mud. Duke is king of it."
+    ],
+    "autumn": [
+     "I carry hay all day. Osric gave me the best straw he had. He always does.",
+     "They grow their thick coats now. It will be a hard winter. They know before we do."
+    ],
+    "winter": [
+     "I counted them three times tonight. Everybody is inside. Even the cat.",
+     "Come into the barn when you are cold. Nobody there asks questions."
+    ],
+    "long_dusk": [
+     "They stand close together, the small ones in the middle. Nobody told them to.",
+     "I sing to them now. All night, if I must. They do not mind that I only know one song."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "First you, then me. Eat, eat."
+    ],
+    "poor": [
+     "No coins. But eleven chickens. I am a rich man, really."
+    ],
+    "tired": [
+     "Move over a little, Bess. Only for a moment."
+    ],
+    "dream": [
+     "{Left} coins. Slowly, slowly, like a cow up a hill."
+    ],
+    "tiff": [
+     "I was not kind to {w}. I will bring {whim} some milk."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "Oh. Oh, look at you, little one. {Goods}. I will never let anything happen to her.",
+     "You... you brought {goods}? For us? I need to sit down in the straw."
+    ],
+    "liked": [
+     "Thank you. That will make somebody very happy. Somebody with four legs.",
+     "{Goods}! Look, Bess!"
+    ],
+    "neutral": [
+     "That is kind of you. Thank you."
+    ],
+    "disliked": [
+     "{Item}. I... knew somebody who had one of those. On him. Never mind."
+    ],
+    "hated": [
+     "Please take it away. They can smell it. They are all shaking."
+    ],
+    "food": [
+     "{Item}. I know. I know what is in it. Nobody I knew, they said."
+    ],
+    "hobby": [
+     "In the evening I like {dream}. The red one likes the slow songs."
+    ],
+    "fear": [
+     "What I fear most is {dream}. I walk with them to the gate. Nobody should go alone."
+    ],
+    "promise": [
+     "Thank you. I will tell them. They remember promises."
+    ],
+    "broken": [
+     "I told them you would come. They waited at the fence."
+    ],
+    "level_up": [
+     "Bess lay down when you came in today. A cow only lies down when she feels safe. I feel the same."
+    ],
+    "rare": [
+     "You will be good to {goods}. I know it. That is why it is you."
+    ],
+    "trait_generous": [
+     "Milk is there to be given away. The cow does it too."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "How are the animals, Hodge?"
+      ],
+      [
+       1,
+       "Good. Agnes ate my hat."
+      ],
+      [
+       0,
+       "And you?"
+      ],
+      [
+       1,
+       "I have a new hat. She is looking at it.",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Who are you talking to?"
+      ],
+      [
+       1,
+       "Duke."
+      ],
+      [
+       0,
+       "Does he answer?"
+      ],
+      [
+       1,
+       "Not with his mouth full. He has manners.",
+       "laugh"
+      ]
+     ]
+    ],
+    "tired": [
+     [
+      [
+       0,
+       "There is straw in your hair, Hodge."
+      ],
+      [
+       1,
+       "I slept with the calf."
+      ],
+      [
+       0,
+       "Why?"
+      ],
+      [
+       1,
+       "She asked me to.",
+       "heart"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "Hodge? Were you crying?"
+      ],
+      [
+       1,
+       "They took the old ox today."
+      ],
+      [
+       0,
+       "Oh, Hodge."
+      ],
+      [
+       1,
+       "He walked so slowly. I walked slowly too.",
+       "broken"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "Yes, let us sit. Can the horses go in front? They like to run.",
+     "All right. But nobody gets hurt, yes? They only lie down."
+    ],
+    "won": [
+     "Oh, I won? It was the dogs. Good dogs.",
+     "We won. Well done, all of you. Good boys."
+    ],
+    "lost": [
+     "That is all right. Come here, little ones, back into the straw."
+    ],
+    "t_setup": [
+     "You stay with your friend.",
+     "Horses first. Slowly. Let them look around."
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "Only one. They wait for me.",
+     "Is this... beef? I will have the cabbage."
+    ],
+    "home_self": [
+     "I can still hear them from here. Good.",
+     "Who let the cat in? ...I did."
+    ],
+    "meal_self": [
+     "Osric grew this. You can taste that he is kind."
+    ],
+    "social_self": [
+     "They are like sheep. In a good way.",
+     "It is nice when everybody stands close together."
+    ],
+    "stroll_self": [
+     "Hello, sparrow. Hello, other sparrow.",
+     "It will be cold tonight. The dog lies in a circle."
+    ],
+    "greet_morning": [
+     "Good morning, {1}. They slept well.",
+     "{1}. There is fresh milk."
+    ],
+    "greet_day": [
+     "Hello, {1}. Careful, the goat is out.",
+     "Good day, {1}. Have you seen a brown hen?"
+    ],
+    "greet_dusk": [
+     "Good evening, {1}. I am bringing them in."
+    ],
+    "greet_night": [
+     "Shh, {1}. They sleep."
+    ],
+    "player": [
+     "Hello, friend! Walk, please, do not run!",
+     "Bess says hello.",
+     "Is your horse well? Give him an apple from me."
+    ],
+    "answer": [
+     "Oh, hello, {1}.",
+     "And a good day to you, {1}. Softly."
+    ],
+    "work": [
+     "There you are, my beauty. Eat.",
+     "Agnes. No. Agnes! ...All right, keep it.",
+     "Everybody here? One is missing. ...Duke!",
+     "Good girl. Good, good girl.",
+     "It is only the wind. I am here."
+    ]
+   }
   }
- }
+ },
+ "pairs": [
+  {
+   "who": [
+    "osric",
+    "hodge"
+   ],
+   "is": [
+    "Best friend",
+    "Best friend"
+   ],
+   "keep": [
+    80,
+    100
+   ],
+   "does": "swap",
+   "gives": [
+    [
+     "barley",
+     "turnip",
+     "carrot",
+     "cabbage",
+     "leek"
+    ],
+    [
+     "milk",
+     "cheese",
+     "egg",
+     "butter",
+     "wool"
+    ]
+   ],
+   "talks": [
+    [
+     [
+      0,
+      "Here, {goods}. For the cows."
+     ],
+     [
+      1,
+      "And {back} for you. From Bess."
+     ],
+     [
+      0,
+      "Tell her thank you."
+     ],
+     [
+      1,
+      "She knows.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      1,
+      "Your straw is good. They sleep like kings."
+     ],
+     [
+      0,
+      "Then take {goods} as well."
+     ],
+     [
+      1,
+      "Only if you take {back}!"
+     ],
+     [
+      0,
+      "We say this every day, Hodge.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "How is the little calf?"
+     ],
+     [
+      1,
+      "She stands! She walked behind me to the well."
+     ],
+     [
+      0,
+      "Here, {goods}. For her."
+     ],
+     [
+      1,
+      "And {back}. Do not argue, Osric.",
+      "heart"
+     ]
+    ]
+   ],
+   "idle": [
+    [
+     [
+      0,
+      "Do the pigs need anything?"
+     ],
+     [
+      1,
+      "Only you. They like you."
+     ],
+     [
+      0,
+      "They like my turnips."
+     ],
+     [
+      1,
+      "That too.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "Will it be a hard winter?"
+     ],
+     [
+      1,
+      "Their coats are thick already."
+     ],
+     [
+      0,
+      "Then I plant more leeks."
+     ],
+     [
+      1,
+      "And I keep more hay for you.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      1,
+      "Did you talk to Maud's tree today?"
+     ],
+     [
+      0,
+      "Yes. It has three new leaves."
+     ],
+     [
+      1,
+      "Bess ate one. I am so sorry."
+     ],
+     [
+      0,
+      "...Maud liked cows.",
+      "heart"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Hodge brings me milk, and I give him barley. No coins. We stopped counting years ago.",
+     "Will it snow? Ask Hodge. He asks the cows. They are never wrong."
+    ],
+    [
+     "Osric leaves a bag of turnips at my gate every week. He says it fell off his cart.",
+     "Osric talks to his plants, and I talk to my cows. We understand each other very well."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hob",
+    "wat"
+   ],
+   "is": [
+    "Drinking friend and rival",
+    "Drinking friend and rival"
+   ],
+   "keep": [
+    78,
+    100
+   ],
+   "does": "tavern",
+   "talks": [
+    [
+     [
+      0,
+      "I carried ten bags today!"
+     ],
+     [
+      1,
+      "Eleven logs!"
+     ],
+     [
+      0,
+      "I forgot two bags. Twelve!"
+     ],
+     [
+      1,
+      "HA! The loser pays the beer!",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "Race you to the well!"
+     ],
+     [
+      1,
+      "You started already!"
+     ],
+     [
+      0,
+      "My legs are shorter! That is fair!"
+     ],
+     [
+      1,
+      "HA! Come back here!",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "I can hold my breath longer than you!"
+     ],
+     [
+      0,
+      "Mmmmf."
+     ],
+     [
+      1,
+      "...HA! You laughed!"
+     ],
+     [
+      0,
+      "So did you!",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "Tavern tonight?"
+     ],
+     [
+      1,
+      "Do trees have leaves?"
+     ],
+     [
+      0,
+      "Not in winter."
+     ],
+     [
+      1,
+      "Tavern tonight, Hob!",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "Who told Bart that I snore?"
+     ],
+     [
+      0,
+      "Everybody hears it, Wat."
+     ],
+     [
+      1,
+      "From where?"
+     ],
+     [
+      0,
+      "From the mine!",
+      "laugh"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Wat says he won. He did not win. We both fell down. He only fell down LATER.",
+     "Nobody can lift more than Wat. Do NOT tell him I said that."
+    ],
+    [
+     "Hob is this small, and he carries stones all day! The strongest small man in the world! Do not tell him!",
+     "It is two hundred and six wins to two hundred and five. He says for him. HA!"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "godric",
+    "hob"
+   ],
+   "is": [
+    "Sells him his ore",
+    "Buys his ore, and shouts"
+   ],
+   "keep": [
+    62,
+    96
+   ],
+   "does": "quarrel",
+   "deals": [
+    [
+     [
+      1,
+      "{Goods}, fresh from the hole!"
+     ],
+     [
+      0,
+      "Half of it is mud."
+     ],
+     [
+      1,
+      "That is free mud!"
+     ],
+     [
+      0,
+      "{Pay} coins. Wash it next time!",
+      "anger"
+     ]
+    ],
+    [
+     [
+      1,
+      "Look how it shines, Godric!"
+     ],
+     [
+      0,
+      "That is water."
+     ],
+     [
+      1,
+      "SHINY water!"
+     ],
+     [
+      0,
+      "{Pay} coins. Put it there.",
+      "dots"
+     ]
+    ],
+    [
+     [
+      0,
+      "This is bad, Hob."
+     ],
+     [
+      1,
+      "You said that last week, too."
+     ],
+     [
+      0,
+      "Last week it was also bad."
+     ],
+     [
+      1,
+      "And you made forty knives of it!",
+      "laugh"
+     ]
+    ]
+   ],
+   "talks": [
+    [
+     [
+      0,
+      "Your stone broke my hammer."
+     ],
+     [
+      1,
+      "Good stone!"
+     ],
+     [
+      0,
+      "It was a good HAMMER, Hob.",
+      "anger"
+     ]
+    ],
+    [
+     [
+      0,
+      "Come here. Eat something."
+     ],
+     [
+      1,
+      "Are you being nice to me?"
+     ],
+     [
+      0,
+      "No. You dig badly when you are hungry.",
+      "dots"
+     ]
+    ],
+    [
+     [
+      1,
+      "This ore is the best in the kingdom!"
+     ],
+     [
+      0,
+      "You found it behind the pigs."
+     ],
+     [
+      1,
+      "The best pigs in the kingdom!",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "You go down there alone again?"
+     ],
+     [
+      1,
+      "I sing!"
+     ],
+     [
+      0,
+      "Then sing louder. I want to hear it up here.",
+      "heart"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Hob brings me mud and calls it iron. ...I would not buy from anybody else.",
+     "I shout at Hob because he goes down there alone. Somebody has to shout."
+    ],
+    [
+     "Godric says my ore is bad. Every week! And every week he buys all of it!",
+     "When the old mine fell, Godric dug for two days with his hands. He never talks about it. So I do."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "perrin",
+    "rowan"
+   ],
+   "is": [
+    "Quiet friend",
+    "Quiet friend"
+   ],
+   "keep": [
+    76,
+    100
+   ],
+   "does": "tales",
+   "talks": [
+    [
+     [
+      0,
+      "...Rowan."
+     ],
+     [
+      1,
+      "Perrin."
+     ],
+     [
+      0,
+      "..."
+     ],
+     [
+      1,
+      "...That was nice.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      0,
+      "There are deer by the north water."
+     ],
+     [
+      1,
+      "I know. A mother and two young ones."
+     ],
+     [
+      0,
+      "I row quietly there now."
+     ],
+     [
+      1,
+      "I know that too.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      1,
+      "The wind will turn tonight."
+     ],
+     [
+      0,
+      "The fish said so."
+     ],
+     [
+      1,
+      "The crows said so."
+     ],
+     [
+      0,
+      "Then it is true.",
+      "dots"
+     ]
+    ],
+    [
+     [
+      0,
+      "Something big drank from the lake."
+     ],
+     [
+      1,
+      "Four toes or five?"
+     ],
+     [
+      0,
+      "I stayed in the boat."
+     ],
+     [
+      1,
+      "Good. That was clever.",
+      "dots"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Rowan tells me about the forest. I tell her about the water. Five words each. It is enough for a week.",
+     "She sat with me for a whole day once. At the end she said: good fish. It was a good day."
+    ],
+    [
+     "Perrin sees what the water does. I see what the ground does. Together we miss very little.",
+     "Perrin says there is something in the lake. I believe him. He never says more than he saw."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "rowan",
+    "aldous"
+   ],
+   "is": [
+    "Writes down what she sees",
+    "Tells him about the monsters"
+   ],
+   "keep": [
+    64,
+    94
+   ],
+   "does": "tales",
+   "talks": [
+    [
+     [
+      0,
+      "I brought you a claw."
+     ],
+     [
+      1,
+      "From the left foot? The LEFT?"
+     ],
+     [
+      0,
+      "...Yes."
+     ],
+     [
+      1,
+      "You wonderful, frightening woman!",
+      "heart"
+     ]
+    ],
+    [
+     [
+      1,
+      "Does a wolf sleep on its left side?"
+     ],
+     [
+      0,
+      "On its belly."
+     ],
+     [
+      1,
+      "Every wolf?"
+     ],
+     [
+      0,
+      "I did not wake them to ask.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "I need slime while it is warm!"
+     ],
+     [
+      0,
+      "Then come with me and ask for it."
+     ],
+     [
+      1,
+      "...Cold slime is also interesting.",
+      "sweat"
+     ]
+    ],
+    [
+     [
+      0,
+      "The rootlings walk at new moon."
+     ],
+     [
+      1,
+      "Always?"
+     ],
+     [
+      0,
+      "Nine moons. I counted."
+     ],
+     [
+      1,
+      "Write it down! No, I write it down!",
+      "heart"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Aldous wants a hair from every monster. I bring them. He cries a little every time.",
+     "His book about monsters is good. I tell him what they do. He tells me why."
+    ],
+    [
+     "Rowan brought me a whole wolf's jaw, wrapped in a leaf, like a cake! What a wonderful young woman!",
+     "Rowan looks, and I write. With her eyes and my ink we will know everything! In two hundred years or so!"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "bart",
+    "jocelin"
+   ],
+   "is": [
+    "Sells her food, fights for every coin",
+    "Trades with him, fights for every coin"
+   ],
+   "keep": [
+    64,
+    92
+   ],
+   "does": "quarrel",
+   "deals": [
+    [
+     [
+      0,
+      "{Pay} coins for {goods}? You rob me!"
+     ],
+     [
+      1,
+      "Me? I am your friend. Robbers cost more."
+     ],
+     [
+      0,
+      "With a bowl of soup?"
+     ],
+     [
+      1,
+      "With bread? Then yes.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "{Goods}, {pay} coins. Because it is you."
+     ],
+     [
+      0,
+      "You say that to everybody!"
+     ],
+     [
+      1,
+      "Yes. But I look at you when I say it.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "One coin less!"
+     ],
+     [
+      1,
+      "One coin more!"
+     ],
+     [
+      0,
+      "...{Pay}, as always?"
+     ],
+     [
+      1,
+      "{Pay}, as always, dear.",
+      "coin"
+     ]
+    ]
+   ],
+   "talks": [
+    [
+     [
+      1,
+      "What did you hear in the tavern?"
+     ],
+     [
+      0,
+      "That costs you one onion."
+     ],
+     [
+      1,
+      "Half an onion."
+     ],
+     [
+      0,
+      "Deal! So, the goat...",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "There was too little pepper in the bag!"
+     ],
+     [
+      1,
+      "There is too much water in your beer."
+     ],
+     [
+      0,
+      "...The pepper was fine."
+     ],
+     [
+      1,
+      "So was the beer, dear.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "Butter is up two coins."
+     ],
+     [
+      0,
+      "Butter is up NOTHING!"
+     ],
+     [
+      1,
+      "One coin."
+     ],
+     [
+      0,
+      "Sit down, eat, and say it again slowly.",
+      "laugh"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "I fight with Jocelin about the price of onions every week. If she said yes at once, I would send for Aldous!",
+     "She says she only comes for business. She ate three bowls. That is not business!"
+    ],
+    [
+     "Bart bargains with soup. It is very unfair. It is very good soup.",
+     "I could get more for my pepper in the city. But nobody in the city keeps a seat for me."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "ansel",
+    "rowan"
+   ],
+   "is": [
+    "The bravest person he knows",
+    "Likes his questions"
+   ],
+   "keep": [
+    66,
+    96
+   ],
+   "does": "tales",
+   "talks": [
+    [
+     [
+      0,
+      "Um. Rowan? The big one. Did it have eyelashes?"
+     ],
+     [
+      1,
+      "No."
+     ],
+     [
+      0,
+      "Oh."
+     ],
+     [
+      1,
+      "But it blinked.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      0,
+      "Tell me again how it looked at you!"
+     ],
+     [
+      1,
+      "The way you look at wood."
+     ],
+     [
+      0,
+      "Oh. OH. That is so good.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      0,
+      "I made this wolf. Is the back right?"
+     ],
+     [
+      1,
+      "The left leg is shorter. He was hurt once."
+     ],
+     [
+      0,
+      "You looked at his LEG?"
+     ],
+     [
+      1,
+      "I look at everything.",
+      "dots"
+     ]
+    ],
+    [
+     [
+      1,
+      "You walked behind me today."
+     ],
+     [
+      0,
+      "Only to the gate!"
+     ],
+     [
+      1,
+      "You stepped on every stick."
+     ],
+     [
+      0,
+      "...Every one?",
+      "sweat"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Rowan told me about the big one. She used eleven words. I did not sleep all night.",
+     "I want to be brave like Rowan. I practise. Yesterday I said hello to a goose."
+    ],
+    [
+     "Ansel asks good questions. Nobody else asks me what their eyes were like.",
+     "He made me a wolf. I know that wolf. I never told him about that one."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "tam",
+    "aldous"
+   ],
+   "is": [
+    "Will not believe him about the dark",
+    "Is afraid of what he wants to know"
+   ],
+   "keep": [
+    38,
+    60
+   ],
+   "does": "quarrel",
+   "talks": [
+    [
+     [
+      0,
+      "It is old, Aldous, and it is hungry."
+     ],
+     [
+      1,
+      "It is fog, Tam! Purple fog!"
+     ],
+     [
+      0,
+      "Then why will the dog not go near it?"
+     ],
+     [
+      1,
+      "...I must ask the dog.",
+      "dots"
+     ]
+    ],
+    [
+     [
+      1,
+      "I will put some of the dark into a bottle!"
+     ],
+     [
+      0,
+      "You will NOT open it in this town."
+     ],
+     [
+      1,
+      "Only a little!"
+     ],
+     [
+      0,
+      "ALDOUS!",
+      "anger"
+     ]
+    ],
+    [
+     [
+      1,
+      "Did you put salt at my door?"
+     ],
+     [
+      0,
+      "Yes."
+     ],
+     [
+      1,
+      "It ate my experiment!"
+     ],
+     [
+      0,
+      "Good. Then it works.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "I hope it never comes back."
+     ],
+     [
+      1,
+      "I hope I am awake when it does!"
+     ],
+     [
+      0,
+      "You frighten me more than the dark.",
+      "sweat"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Aldous says the dark is only weather. He says it in a room with nine candles.",
+     "I shout at Aldous because I like him. He would walk into the dark with a spoon and a smile."
+    ],
+    [
+     "Tam thinks that the dark has teeth. I asked him: how many? He did not laugh.",
+     "Do you know what is terrible? Some nights Tam's salt works. I cannot say why. I hate that. I LOVE that!"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "godric",
+    "ansel"
+   ],
+   "is": [
+    "Learns from him",
+    "Teaches him"
+   ],
+   "keep": [
+    66,
+    98
+   ],
+   "does": "lesson",
+   "talks": [
+    [
+     [
+      1,
+      "Um. Is this edge good, sir?"
+     ],
+     [
+      0,
+      "No."
+     ],
+     [
+      1,
+      "Oh."
+     ],
+     [
+      0,
+      "Better than last week. Give me your knife.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      0,
+      "Do not push the blade. Let it fall."
+     ],
+     [
+      1,
+      "Like this?"
+     ],
+     [
+      0,
+      "...Hm. Who showed you that?"
+     ],
+     [
+      1,
+      "You did. Yesterday.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      1,
+      "I made you. Very small. With a hammer."
+     ],
+     [
+      0,
+      "My arms are not so thick."
+     ],
+     [
+      1,
+      "They are, sir."
+     ],
+     [
+      0,
+      "...I will keep it. So nobody sees it.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      0,
+      "How long did you work on that ear?"
+     ],
+     [
+      1,
+      "Two days."
+     ],
+     [
+      0,
+      "Good. That is how long an ear takes.",
+      "dots"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "The boy with the wood has good hands. Do not tell him yet. He would drop something.",
+     "I gave Ansel my first knife. It was in the way. That is the only reason."
+    ],
+    [
+     "Godric looked at my dragon for a long time. Then he said: hm. A GOOD hm!",
+     "He is not angry. That is only his face. When he is really angry, he is very quiet."
+    ]
+   ]
+  }
+ ]
 }

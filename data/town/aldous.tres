@@ -2,6 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://data/town/looks/aldous.tres" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/aldous_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/aldous_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_chcpg"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_dbpli"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_1xen6"]
@@ -13,6 +14,8 @@ script = ExtResource("5_gv6u0")
 id = &"aldous"
 display_name = "Aldous"
 trade = "Alchemist"
+epithet = "The strange scholar"
+age = 64
 order = 5
 home = &"apothecary"
 workplace = &"apothecary"
@@ -54,6 +57,24 @@ starts_with = {
 }
 gold = 30
 outgoing = 0.2
+evenings = {
+&"spring": {
+&"home": 1.5
+},
+&"summer": {
+&"home": 1.4
+},
+&"autumn": {
+&"home": 1.5
+},
+&"winter": {
+&"home": 1.6
+},
+&"long_dusk": {
+&"home": 1.2
+}
+}
+portrait = ExtResource("92_portrait")
 figure = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_chcpg")]([ExtResource("2_dbpli"), ExtResource("3_1xen6"), ExtResource("4_hmjbx")])
@@ -62,4 +83,4 @@ legs_tint = Color(0.32941177, 0.29803923, 0.3764706, 1)
 hood_tint = Color(0.47843137, 0.41568628, 0.59607846, 1)
 hair_dark = Color(0.5411765, 0.5254902, 0.5019608, 1)
 hair_light = Color(0.78431374, 0.76862746, 0.7372549, 1)
-lines = PackedStringArray("Do not touch the purple one!", "Nightbells only open in the dark", "Marshwort helps with almost everything", "Do you smell smoke?")
+lines = PackedStringArray("Poison and medicine are separated only by knowledge", "Do not breathe in. ...Now you can.", "It was blue a moment ago!", "Where did I put my left shoe?")

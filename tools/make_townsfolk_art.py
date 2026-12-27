@@ -68,6 +68,15 @@ R = {
     "straw": ramp("40280e", "7a5420", "b08436", "d8b054", "f0d684"),
     "iron": ramp("181a22", "343a46", "5a6472", "8a96a2", "c4ced2"),
     "gold": ramp("3a200a", "744612", "b0781e", "deac38", "f8dc78"),
+    # single things of one man
+    "scorched": np.array([[24, 16, 14], [46, 32, 26], [60, 42, 33], [74, 52, 40], [92, 64, 47]], float),
+    "barts": np.array([[96, 82, 64], [150, 134, 108], [186, 170, 142], [207, 192, 163], [220, 206, 180]], float),
+    "ansels": np.array([[60, 42, 26], [98, 72, 46], [128, 98, 64], [148, 116, 78], [164, 132, 92]], float),
+    "aldous": np.array([[30, 24, 32], [50, 41, 50], [66, 54, 66], [80, 66, 78], [94, 80, 92]], float),
+    "jocelins": np.array([[38, 14, 18], [70, 28, 32], [92, 40, 42], [108, 50, 50], [122, 62, 58]], float),
+    "wicker": np.array([[50, 36, 26], [84, 62, 44], [114, 88, 62], [138, 110, 80], [156, 128, 96]], float),
+    "quiver": np.array([[36, 22, 16], [64, 42, 30], [92, 62, 44], [112, 78, 56], [130, 94, 70]], float),
+    "rowans": np.array([[22, 28, 22], [38, 46, 36], [50, 60, 46], [62, 72, 56], [74, 84, 66]], float),
     "saffron": ramp("381606", "6e300c", "a85414", "d68024", "f0ae48"),
 }
 
@@ -288,9 +297,25 @@ def head(m: dict, row: int, hat=True, asleep=False) -> np.ndarray:
     return a
 
 
+CUT: dict = {}
+
+
+def cut(who: str) -> np.ndarray:
+    """His own drawing (source/<who>_drawn.png, tools/cut_townsfolk.py): eight heads, eight fronts of his clothes."""
+    if who not in CUT:
+        CUT[who] = np.array(Image.open(OUT / f"source/{who}_drawn.png").convert("RGBA"))
+    return CUT[who]
+
+
 def drawn(who: str, row: int) -> np.ndarray:
     """A head drawn by hand (townsfolk_heads.py), 48x48, the middle of the skull at (24, 24)."""
-    h, name = DRAWN[who], ROWS[row]
+    name = ROWS[row]
+    if who not in DRAWN:
+        a = np.zeros((48, 48, 4), np.uint8)
+        low = {"hob": 2, "ansel": 2, "jocelin": 1, "rowan": 1, "bart": 1, "hodge": 1, "aldous": 1}.get(who, 0)  # (their chins are higher)
+        a[10 + low:34 + low, 10:38] = cut(who)[:24, row * 28:row * 28 + 28]
+        return a
+    h = DRAWN[who]
     x0, y0, rows = h["views"][name.replace("west", "east")]
     grid = [list(l) for l in rows.strip("\n").split("\n")]
     wide = max(map(len, grid))
@@ -404,17 +429,26 @@ def dress(fig, legs, top, m: dict, row: int, j) -> None:
         if lon[y, x]:
             fig[y, x, :3] = rgb(c["patch"])
     # --- trunk
-    x0, y0 = int(np.floor(neck[0])) - 5, int(np.floor(neck[1])) - 2
+    y0 = int(np.floor(neck[1])) - 2
     cover = (top[..., 3] > 0) | (legs[..., 3] > 0) | soft
     done = np.zeros((FRAME, FRAME), bool)
-    for x, y, col in pixels(c["views"][view], c["ink"]):
-        x, y = x0 + x, y0 + y
-        if 0 <= x < FRAME and 0 <= y < FRAME and cover[y, x] and (soft[y, x] or inside[y, x]):
-            fig[y, x, :3] = col
-            done[y, x] = True
+    mantle = []  # what lies on his shoulders goes over the arms, and wider than they are
+    turned = view not in c["views"]
+    front = [((5 - x if turned else x - 5), y, col) for x, y, col in pixels(c["views"][view.replace("west", "east")] if turned else c["views"][view], c["ink"])]
+    for u, y, col in front:
+        x, y = int(np.floor(neck[0])) + u, y0 + y
+        if 0 <= x < FRAME and 0 <= y < FRAME:
+            if y - y0 < c.get("mantle", 0):
+                mantle.append((x, y, col))
+            if cover[y, x] and (soft[y, x] or inside[y, x]):
+                fig[y, x, :3] = col
+                done[y, x] = True
     # --- arms: those beside him, or the one on our side
     near = {"south_east": "r", "east": "r", "north_east": "r", "north_west": "l", "west": "l", "south_west": "l"}.get(view)
-    sleeve, cuff, skin = ([rgb(c["ink"][k]) for k in c[n]] for n in ("sleeve", "cuff", "arm"))
+    if "arms" in c:  # [(how far down his arm: 1 the elbow, 2 the wrist), its colours, dark to light]
+        parts = [(end, [rgb(x) for x in cols]) for end, cols in c["arms"]]
+    else:
+        parts = [(end, [rgb(c["ink"][k]) for k in c[n]]) for end, n in ((0.55, "sleeve"), (1.0, "cuff"), (9.0, "arm"))]
     for side in "rl":
         a, b, h = J("shoulder_" + side), J("elbow_" + side), J("hand_" + side)
         t1, d1 = along(PIX, a, b)
@@ -425,12 +459,12 @@ def dress(fig, legs, top, m: dict, row: int, j) -> None:
             mine &= np.abs(PIX[..., 0] - neck[0]) > 4.0 if near is None else ~done
         for y, x in zip(*np.nonzero(mine)):
             k = int(np.clip((was[y, x] - 38) / 14, 0, 2)) if was[y, x] < 90 else 2
-            if d1[y, x] <= d2[y, x] and t1[y, x] < 0.55:
-                fig[y, x, :3] = sleeve[k + 1 if side == near or view == "south" else k]
-            elif d1[y, x] <= d2[y, x] and t1[y, x] < 1.0:
-                fig[y, x, :3] = cuff[min(k, 1)]
-            else:
-                fig[y, x, :3] = skin[min(k + 1, 3)]
+            far = t1[y, x] if d1[y, x] <= d2[y, x] and t1[y, x] < 1.0 else 1.0 + max(t2[y, x], 0.0)
+            cols = next(q for end, q in parts if far < end)
+            lit = 1 if side == near or view == "south" else 0
+            fig[y, x, :3] = cols[min(k + (lit if cols is parts[0][1] else 1 if len(cols) == 4 else 0), len(cols) - 1)]
+    for x, y, col in mantle:
+        fig[y, x] = (*col, 255)
 
 
 def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.ndarray:
@@ -508,8 +542,8 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
     front = C(turn)  # 1: facing us, -1: his back
     side = S(turn)
     # --- a robe, or an apron: cloth over the legs
-    if "robe" in m or "apron" in m:
-        what = m.get("robe", m.get("apron"))
+    if "robe" in m or "apron" in m or "cloak" in m and front < 0.9:
+        what = m.get("robe", m.get("apron", m.get("cloak")))
         end = foot - (1.4 if "robe" in m else 3.4)
         for y in range(int(hip), int(np.ceil(end)) + 1):
             line = np.nonzero(fig[y, :, 3] > 0)[0]
@@ -517,7 +551,10 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
             if len(line) < 2:
                 continue
             a0, a1 = line.min(), line.max()
-            if "robe" not in m:
+            if "cloak" in m:  # all his back; from the side the half behind him
+                if front > -0.1:
+                    a0, a1 = (a0, int(a0 + (a1 - a0) * (0.45 if front < 0.1 else 0.3))) if side > 0 else (int(a1 - (a1 - a0) * (0.45 if front < 0.1 else 0.3)), a1)
+            elif "robe" not in m:
                 if front < -0.1:
                     continue
                 if side > 0.5:
@@ -532,8 +569,13 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
                     continue
                 edge = x in (a0, a1) or y == int(np.ceil(end))
                 fold = 2.4 - 1.5 * abs((x + 0.5 - (a0 + a1 + 1) / 2 + 1.2) / max((a1 - a0) / 2, 1)) + (0.6 if (x - a0) % 3 == 1 else 0)
+                if "hem" in m and y == int(np.ceil(end)) and not x in (a0, a1):
+                    fig[y, x] = (*R[m["hem"]][2 + (x % 2)].astype(int), 255)
+                    continue
                 fig[y, x] = (*(INK if edge and "robe" in m else R[what][int(np.clip(round(fold - (1 if edge else 0)), 0, 4))].astype(int)), 255)
-        if "apron" in m and front > -0.1:  # its bib
+        if "drawn" in m:
+            pass  # (the rest of it is in the drawing)
+        elif "apron" in m and front > -0.1:  # its bib
             u = (PIX[..., 0] - (j("neck")[0] + mid[0]) / 2) / wide
             bib = (top[..., 3] > 0) & (luma(top) > 16) & ~sleeve & (np.abs(u - 0.55 * side) < (0.62 if abs(side) < 0.5 else 0.75)) & (YY > j("neck")[1] + 1.5)
             paint(fig, bib, m["apron"], 30, 180, 0.6)
@@ -554,18 +596,26 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
         for k in range(-grown, grown):
             new[rows_, x0 + k] = fig[rows_, x0 - (1 if k < 0 else 0)]
         fig = new
+        if "drawn" in m and row not in (0, 4):  # a dark line grown broad with him is one line again
+            dark = (luma(fig) < 32) & (fig[..., 3] > 0)
+            for y in np.nonzero(rows_)[0]:
+                for x in range(1, FRAME - 1):
+                    if dark[y, x] and dark[y, x - 1] and fig[y, x + 1, 3] and fig[y, max(x - 6, 0):x - 1, 3].any():
+                        beside = [u for u in range(x + 1, min(x + 6, FRAME)) if fig[y, u, 3] and not dark[y, u]]
+                        if beside:
+                            fig[y, x] = fig[y, beside[0]]
     # --- what is on his back
     back = None
     if "back" in m:
         s = Solid()
         if m["back"] == "quiver":
             for i in range(6):
-                s.ball((-4.6, 1.8 - i * 0.7, -3.4 + i * 1.5), (1.7, 1.7, 1.7), "leather", shade=0.4 if i % 3 == 0 else 0)
+                s.ball((-4.6, 1.8 - i * 0.7, -3.4 + i * 1.5), (1.7, 1.7, 1.7), "quiver", shade=0.4 if i % 3 == 0 else 0)
             for k, y in enumerate((-2.6, -1.4, -3.4)):
                 s.ball((-4.8 - 0.5 * k, y, 7.0 + 0.6 * k), (0.8, 0.8, 1.7), "linen", shade=1.0 - k * 0.8)
         elif m["back"] == "creel":
-            s.ball((-5.0, 0, -1.6), (2.8, 3.6, 3.3), "straw", rough=0.8)
-            s.ball((-5.0, 0, 1.3), (2.9, 3.7, 0.9), "leather")
+            s.ball((-4.6, 0, -0.2), (2.6, 3.4, 3.2), "wicker", rough=0.8)
+            s.ball((-4.6, 0, 2.7), (2.7, 3.5, 0.9), "wicker", shade=0.8)
         elif m["back"] == "satchel":
             s.ball((-1.0, 5.6, -5.0), (2.6, 1.6, 2.5), "leather", shade=0.4)
             s.ball((-1.0, 6.4, -4.4), (0.8, 1.0, 0.8), "gold")
@@ -613,7 +663,21 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
 
 TOUCHED = {"osric": [(15, 19, "d8ccb0"), (28, 19, "d8ccb0"), (15, 20, "b77b57"), (28, 20, "b77b57"), (29, 20, "9f6a46"), (17, 18, "efe6d0"), (26, 18, "efe6d0"), (16, 20, "4a2e1c"), (17, 20, "4a2e1c"), (26, 20, "4a2e1c"), (27, 20, "4a2e1c"),
     (18, 20, "905a3c"), (25, 20, "905a3c"), (18, 18, "2c1c14"), (25, 18, "2c1c14"), (21, 22, "d29b76")]}  # by hand: the light in his eyes
-PORTRAITS = {"osric": (191, 37, 8.84)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
+# the others: iris, skin and its shade; then rows of letters (K lid, W white, P pupil, I iris, L the light in it)
+EYES = {
+    "perrin": ("6c8296", "c49c86", "9c725e", [(16, 16, "KKKK"), (17, 16, "WIPW"), (18, 16, "tuut"), (16, 26, "KKKK"), (17, 26, "WIPW"), (18, 26, "tuut")]),
+    "godric": ("5c3a26", "b9835f", "8a5c42", [(15, 15, "KKKKu"), (16, 15, "uWIPu"), (17, 15, "utttu"), (15, 25, "KKKKu"), (16, 25, "PIWuu"), (17, 25, "tttuu")]),
+    "hob": ("7c5030", "cc9474", "9c6448", [(18, 14, "tKKKKt"), (19, 14, "KWPLWt"), (20, 14, "KWIPWt"), (21, 14, "tuIIut"), (18, 24, "tKKKKt"), (19, 24, "tWPLWK"), (20, 24, "tWIPWK"), (21, 24, "tuIIut")]),
+    "rowan": ("5c7a50", "b07a56", "8a5a3e", [(18, 14, "KKKKKK"), (19, 14, "uWIPLW"), (20, 14, "utWIIt"), (18, 25, "KKKKKK"), (19, 25, "WPLIWu"), (20, 25, "tIIWtu")]),
+    "aldous": ("7a5636", "d0a080", "9c7056", [(18, 15, "utttuu"), (19, 15, "tKKKKt"), (20, 15, "WWPLWt"), (21, 15, "WWIPWt"), (22, 15, "tttttu"), (18, 24, "uutttu"), (19, 24, "tKKKKt"), (20, 24, "tWPLWW"), (21, 24, "tWIPWW"), (22, 24, "uttttt")]),
+    "jocelin": ("7a4a2a", "dcab88", "a87456", [(17, 14, "KKKKKu"), (18, 14, "KWPLPW"), (19, 14, "uWIPIW"), (20, 14, "utIIIt"), (17, 25, "uKKKKK"), (18, 25, "WPLPWK"), (19, 25, "WIPIWu"), (20, 25, "tIIItu")]),
+    "ansel": ("6c82a0", "e4b098", "b07e66", [(19, 14, "tKKKKt"), (20, 14, "KWPLPW"), (21, 14, "uWIPIW"), (22, 14, "utIIIt"), (19, 25, "tKKKKt"), (20, 25, "WPLPWK"), (21, 25, "WIPIWu"), (22, 25, "tIIItu")]),
+    "tam": ("a07c3c", "c0906a", "80583e", [(17, 16, "KKKK"), (18, 16, "WIPW"), (19, 16, "tIIt"), (20, 16, "tttt"), (17, 25, "KKKKu"), (18, 25, "WIPWu"), (19, 25, "tIItu"), (20, 25, "ttttu")]),
+    "wat": ("6e93a6", "cf8f70", "a0603f", [(14, 15, "KKKK"), (15, 15, "WIPW"), (16, 15, "tIIt"), (17, 15, "uuuu"), (14, 25, "KKKK"), (15, 25, "WIPW"), (16, 25, "tIIt"), (17, 25, "uuuu")]),
+    "hodge": ("80602e", "d09a78", "9c6a4c", [(20, 14, "KKKKK"), (21, 14, "WPLPW"), (22, 14, "WIPIW"), (23, 14, "tIIIt"), (24, 14, "uuuuu"), (20, 25, "KKKKK"), (21, 25, "WPLPW"), (22, 25, "WIPIW"), (23, 25, "tIIIt"), (24, 25, "uuuuu")]),
+}
+PORTRAITS = {"osric": (191, 37, 8.84), "perrin": (200, 22, 8.3), "godric": (184, 28, 8.3), "hob": (178, 16, 8.5), "rowan": (180, 24, 8.3), "aldous": (172, 14, 8.6),
+    "bart": (190, 40, 8.5), "jocelin": (176, 24, 8.3), "ansel": (186, 24, 8.3), "tam": (188, 16, 8.4), "wat": (194, 28, 8.4), "hodge": (178, 8, 8.5)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
 
 
 def portrait(who: str) -> None:
@@ -629,12 +693,24 @@ def portrait(who: str) -> None:
             back = (np.abs(c - ground).max(-1) < 16) & (np.ptp(c, axis=-1) < 9)
             if back.mean() < 0.5:
                 out[y, x] = (*np.median(c[~back], 0), 255)
+    if who in EYES:  # bits of the ground between his hairs
+        for _ in range(2):
+            on = np.pad(out[..., 3] > 0, 1)
+            open_ = ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])
+            c = out[..., :3].astype(float)
+            out[open_ & (np.abs(c - ground).max(-1) < 46) & (np.ptp(c, axis=-1) < 30)] = 0
     few = Image.fromarray(out[..., :3]).quantize(40, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
     few = np.array(few).astype(float)
     grey = (few @ np.array([0.3, 0.59, 0.11]))[..., None]
     out[..., :3] = np.round(np.clip(grey + (few - grey) * 0.74, 0, 255))  # as quiet as the figures
     for x, y, c in TOUCHED.get(who, []):
         out[y, x, :3] = rgb(c)
+    if who in EYES:
+        iris, skin, shade, rows = EYES[who]
+        ink = {"K": "24150f", "W": "d6c8b4", "P": "1c1110", "I": iris, "L": "f2e9d8", "u": skin, "t": shade}
+        for y, x, letters in rows:
+            for n, l in enumerate(letters):
+                out[y, x + n] = (*rgb(ink[l]), 255)
     Image.fromarray(out).save(OUT / f"{who}_portrait.png")
 
 
@@ -643,28 +719,28 @@ def portrait(who: str) -> None:
 PEOPLE = {
     # the farmer: a plaited straw hat over a linen coif, a brown beard, an olive tunic (drawn by hand: townsfolk_heads.py)
     "osric": dict(drawn="osric", skin="tan", hair="crop", hair_color="brown", beard="short", hat="straw", hat_color="straw", band="moss", top="moss", sleeves="moss", legs="umber", shirt="linen", wide=1),
-    # the fisherman: young and lean, a red knitted cap, a creel on his back
-    "perrin": dict(skin="fair", hair="crop", hair_color="black", beard="shadow", hat="knit", hat_color="madder", band="linen", top="sea", legs="slate", shirt="linen", back="creel", tall=1),
-    # the smith: bald, black-bearded, bare arms, a leather apron; nobody is broader
-    "godric": dict(skin="sooty", hair_color="black", beard="full", top="slate", sleeves="sooty", apron="leather", legs="umber", shirt="slate", wide=1, tall=1),
-    # the miner: short, grey-bearded, an iron hat
-    "hob": dict(skin="tan", hair="crop", hair_color="grey", beard="full", beard_color="grey", hat="kettle", hat_color="iron", top="umber", vest="hide", sleeves="slate", legs="slate", shirt="slate", tall=-1, wide=1),
-    # the hunter: a green hood, a quiver
-    "rowan": dict(skin="tan", under="long", hair_color="auburn", beard="short", hat="hood", hat_color="forest", top="moss", vest="hide", legs="hide", shirt="linen", back="quiver", tall=1),
-    # the alchemist: old, a long white beard, a violet robe
-    "aldous": dict(skin="pale", hair="fringe", hair_color="white", beard="long", top="violet", robe="violet", trim="gold", belt="gold", legs="violet", shirt="violet", back="satchel"),
-    # the cook: stout, red-cheeked, ginger moustache, linen cap and apron
-    "bart": dict(skin="ruddy", hair="crop", hair_color="ginger", beard="moustache", hat="toque", hat_color="linen", top="madder", sleeves="linen", apron="linen", legs="umber", shirt="linen", wide=2, tall=-1),
-    # the merchant: a wine-red gown with gold, a chaperon, a pointed beard, a full purse
-    "jocelin": dict(skin="fair", under="crop", hair_color="black", beard="point", hat="chaperon", hat_color="wine", band="wine", top="wine", robe="wine", trim="gold", belt="gold", legs="wine", shirt="linen", back="purse"),
-    # the lamplighter: a boy, straw-haired, his hood thrown back
-    "tam": dict(skin="fair", hair="mop", hair_color="straw_hair", hat="hoodie_down", hat_color="saffron", top="umber", sleeves="linen", legs="slate", shirt="linen", tall=-2, smooth=True),
-    # the lumberjack: a great ginger beard, a wolfskin over a green shirt
-    "wat": dict(skin="ruddy", hair="long", hair_color="ginger", beard="full", top="moss", vest="wolf", legs="umber", shirt="moss", wide=1, tall=1),
-    # the herdsman: a soft felt hat, grey at the temples, a fleece
-    "hodge": dict(skin="tan", hair="long", hair_color="grey", beard="shadow", hat="felt", hat_color="umber", band="moss", top="sea", vest="fleece", legs="ochre", shirt="linen"),
-    # the carver of figurines: thin, chestnut hair, a knit cap in saffron, a leather apron over sea-blue, his tools in a satchel
-    "ansel": dict(skin="fair", hair="long", hair_color="auburn", beard="shadow", hat="knit", hat_color="saffron", band="umber", top="sea", sleeves="linen", apron="leather", legs="umber", shirt="linen", back="satchel"),
+    # the fisherman: old and lean, stubbled, a slate-blue hood with a ragged cape, a rope for a belt, a creel on his back
+    "perrin": dict(drawn="perrin", skin="tan", hair="crop", hair_color="grey", beard="shadow", top="slate", legs="umber", shirt="linen", back="creel", tall=1),
+    # the smith: black hair tied behind, a plaited beard, bare arms, a scorched leather apron; nobody is broader
+    "godric": dict(drawn="godric", skin="sooty", hair="crop", hair_color="black", beard="full", top="hide", legs="umber", shirt="slate", apron="scorched", wide=1, tall=1),
+    # the miner: short and sturdy, a red mop under a leather cap with a candle on it, a gap in his grin
+    "hob": dict(drawn="hob", skin="tan", hair="mop", hair_color="auburn", beard="moustache", top="umber", legs="slate", shirt="linen", tall=-1, wide=1),
+    # the hunter: a woman, brown, her red-brown curls tied behind with a crow's feather, fur on her shoulders, a green cloak, a quiver
+    "rowan": dict(drawn="rowan", skin="sooty", hair="long", hair_color="auburn", top="forest", legs="hide", shirt="linen", cloak="rowans", back="quiver"),
+    # the alchemist: long grey hair, a pointed beard, a scholar's cap awry, a singed violet robe, bottles at his belt
+    "aldous": dict(drawn="aldous", skin="pale", hair="long", hair_color="grey", beard="long", top="violet", robe="aldous", legs="violet", shirt="violet"),
+    # the cook: round, bald on top, a great moustache, a stained apron over madder
+    "bart": dict(drawn="bart", skin="ruddy", hair="fringe", hair_color="brown", beard="moustache", top="madder", apron="barts", legs="umber", shirt="linen", wide=2, tall=-1),
+    # the merchant: a woman, dark plaits coiled over her ears, a gold fillet and a veil, a wine-red gown with gold
+    "jocelin": dict(drawn="jocelin", skin="fair", hair="long", hair_color="brown", top="wine", robe="jocelins", hem="gold", legs="wine", shirt="linen"),
+    # the lamplighter: tall, lean, going grey, a charcoal coat with a yellow lining, candles and a lantern at his belt
+    "tam": dict(drawn="tam", skin="tan", hair="crop", hair_color="grey", beard="short", top="slate", legs="umber", shirt="linen", tall=2),
+    # the lumberjack: a great ginger beard, bear's fur over a russet tunic
+    "wat": dict(drawn="wat", skin="ruddy", hair="long", hair_color="ginger", beard="full", top="madder", legs="umber", shirt="linen", wide=2, tall=1),
+    # the herdsman: brown curls, a green cap with a goose's feather, a fleece over a green tunic
+    "hodge": dict(drawn="hodge", skin="tan", hair="mop", hair_color="brown", beard="shadow", top="moss", legs="ochre", shirt="linen"),
+    # the carver of figurines: young and slender, a mop of straw-fair hair, a leather apron with his knives in it
+    "ansel": dict(drawn="ansel", skin="fair", hair="mop", hair_color="straw_hair", top="linen", apron="ansels", legs="moss", shirt="linen"),
 }
 
 
@@ -684,7 +760,7 @@ def main() -> None:
             Image.fromarray(out).save(OUT / f"{who}_{clip}.png")
         if who in PORTRAITS:
             portrait(who)
-        plain = {k: v for k, v in m.items() if k not in ("back", "apron", "robe", "vest", "trim")} | {"top": "linen", "sleeves": "linen", "belt": "linen"}
+        plain = {k: v for k, v in m.items() if k not in ("back", "apron", "robe", "vest", "trim", "cloak", "hem")} | {"top": "linen", "sleeves": "linen", "belt": "linen"}
         Image.fromarray(man(plain, "idle", 0, 0, hat=False, asleep=True)).save(OUT / f"{who}_abed.png")
         LOOKS.joinpath(f"{who}.tres").write_text(frames.replace("peasant/paperdoll/chest_", f"townsfolk/{who}_"))
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://data/town/looks/perrin.tres" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/perrin_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/perrin_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_mpnpo"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_5c21p"]
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_msmoh"]
@@ -13,6 +14,8 @@ script = ExtResource("4_gkufk")
 id = &"perrin"
 display_name = "Perrin"
 trade = "Fisherman"
+epithet = "The quiet wanderer"
+age = 57
 order = 1
 home = &"perrin"
 workplace = &"shore"
@@ -58,6 +61,22 @@ starts_with = {
 }
 gold = 18
 outgoing = 0.1
+evenings = {
+&"spring": {
+&"stroll": 1.8
+},
+&"summer": {
+&"stroll": 2.4,
+&"tavern": 0.6
+},
+&"autumn": {
+&"stroll": 1.8
+},
+&"winter": {
+&"home": 1.4
+}
+}
+portrait = ExtResource("92_portrait")
 figure = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_mpnpo")]([ExtResource("2_5c21p"), ExtResource("3_msmoh")])
@@ -66,4 +85,4 @@ legs_tint = Color(0.43529412, 0.4862745, 0.53333336, 1)
 hair_dark = Color(0.16470589, 0.14901961, 0.13333334, 1)
 hair_light = Color(0.2901961, 0.26666668, 0.23529412, 1)
 tool = ExtResource("5_adqfb")
-lines = PackedStringArray("The big fish are in the deep water", "Shh! You will scare the fish", "Old Mossback lives there. I saw him!", "Fish again today. I like fish.")
+lines = PackedStringArray("The river remembers things that people have forgotten", "Shh. You will scare the fish.", "Old Mossback lives there. I saw him.", "Fish again today. I like fish.")

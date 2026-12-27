@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_yoajq")
 npc_id = &"hodge"
-traits = Array[StringName]([&"gentle", &"patient", &"gruff"])
+traits = Array[StringName]([&"gentle", &"patient", &"generous"])
 interests = Array[StringName]([&"patient", &"gentle", &"generous"])
 hobby = "playing music for the cows"
 fear = "winter, when the pigs must go"
@@ -14,9 +14,9 @@ loved = Array[StringName]([&"live_calf", &"live_kid", &"live_lamb"])
 liked = Array[StringName]([&"hay", &"wooden_bowl", &"ale", &"wool", &"turnip"])
 disliked = Array[StringName]([&"beef", &"leather", &"boar_tusk"])
 hated = Array[StringName]([&"wolf_pelt", &"wolf_fang"])
-stories = PackedStringArray("Cows know when you lie. Stand by the red one and tell me that you are brave.", "I was a soldier once. They gave me the cows to look after. They were my best friends there.", "One day they told me: leave the cows and run! I stayed with the cows. That is why I am alive.", "I cannot eat an animal that has a name. So I gave them all names. Now I am always hungry.")
+stories = PackedStringArray("Cows know when you lie. Stand by Bess, the red one, and tell her that you are brave. She will look at you. That is all she does.", "I was a soldier once. They gave me the cows to look after. They were my best friends there.", "One day they told me: leave the cows and run! I stayed with the cows. That is why I am alive.", "I cannot eat an animal that has a name. So I gave them all names. Now I am always hungry.")
 lines = {
-"close": PackedStringArray("The red cow came to you before she came to me. I am not sad. ...I am a little sad.")
+"close": PackedStringArray("Bess came to you before she came to me. I am not sad. ...I am a little sad.")
 }
 quests = Array[Dictionary]([{
 "at": 40,

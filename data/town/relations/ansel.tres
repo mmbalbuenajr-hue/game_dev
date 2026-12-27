@@ -6,7 +6,7 @@
 script = ExtResource("1_4xely")
 npc_id = &"ansel"
 pace = 1.1
-traits = Array[StringName]([&"cheerful", &"patient", &"curious"])
+traits = Array[StringName]([&"shy", &"patient", &"curious"])
 interests = Array[StringName]([&"curious", &"patient", &"cheerful"])
 hobby = "giving every figurine a name"
 fear = "a dull knife"
@@ -15,7 +15,7 @@ loved = Array[StringName]([&"heartwood", &"living_bark", &"duskwood"])
 liked = Array[StringName]([&"boar_tusk", &"wolf_fang", &"book_red", &"ale", &"wooden_bowl"])
 disliked = Array[StringName]([&"charcoal", &"torch"])
 hated = Array[StringName]([&"slime_gel"])
-stories = PackedStringArray("My first figurine was a duck. It was a king, really. Everybody said: nice duck.", "I walk from town to town. In every town I leave one figurine and take one friend with me. In my head, I mean.", "My father wanted me to make doors. I made one door. It had a small knight on it. He kept that door.", "I once cut a whole army for a lord. He burned it when he was cold. Now I only sell to people who play.")
+stories = PackedStringArray("My first figurine was a duck. It was a king, really. Everybody said: nice duck.", "I came here with one bag. There were nine figurines in it, and no bread. Bart gave me soup. He gave the figurines soup, too.", "My father wanted me to make doors. I made one door. It had a small knight on it. He kept that door.", "I once cut a whole army for a lord. It took two winters. He burned it when he was cold. Now I only sell to people who play.")
 lines = {
 "close": PackedStringArray("I made one that looks like you. It never loses. I do not sell it.")
 }

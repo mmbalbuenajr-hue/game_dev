@@ -2,6 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://data/town/looks/bart.tres" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_jbsip"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_x7ijy"]
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_0nmxp"]
@@ -12,6 +13,8 @@ script = ExtResource("4_3vfns")
 id = &"bart"
 display_name = "Bart"
 trade = "Cook"
+epithet = "The heart of the tavern"
+age = 41
 order = 6
 home = &"tavern"
 workplace = &"tavern"
@@ -98,7 +101,8 @@ starts_with = {
 &"mud_carp": 3
 }
 gold = 35
-outgoing = 0.7
+outgoing = 0.9
+portrait = ExtResource("92_portrait")
 figure = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_jbsip")]([ExtResource("2_x7ijy"), ExtResource("3_0nmxp")])
@@ -106,4 +110,4 @@ chest_tint = Color(0.84705883, 0.8039216, 0.72156864, 1)
 legs_tint = Color(0.47843137, 0.3764706, 0.28235295, 1)
 hair_dark = Color(0.47843137, 0.22745098, 0.10980392, 1)
 hair_light = Color(0.72156864, 0.38431373, 0.18039216, 1)
-lines = PackedStringArray("Sit down before you fall down!", "Today we have soup. Again.", "The beer is fresh. Almost.", "First eat, then hunt!")
+lines = PackedStringArray("You cannot slay a beast on an empty stomach!", "Soup! Hot soup! Loud soup!", "I heard something! Sit down, I will tell you!", "This bread is called Harold")

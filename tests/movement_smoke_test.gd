@@ -5176,9 +5176,37 @@ func _talk_checks(town: Settlement) -> void:
 	var hard: Array[String] = []
 	var re := RegEx.create_from_string("(?i)\\b(thou|thee|thy|thine|hath|doth|nay|aye|'tis|ere|shalt)\\b")
 	var own := town.minds.said_by(&"osric", "talk", "greet")
-	_check(own.size() > 1 and own != town.minds.said_by(&"perrin", "talk", "greet") and town.minds.said_by(&"perrin", "talk", "greet") == town.minds.words["talk"]["greet"], "Osric speaks with a voice of his own, who has none yet with everybody's")
+	_check(own.size() > 1 and town.folk.keys().all(func(id: StringName) -> bool: return id == &"osric" or not (town.minds.said_by(id, "talk", "greet") as Array).any(func(l: String) -> bool: return l in own or l in town.minds.words["talk"]["greet"])), "everybody speaks with a voice of his own")
 	_check(town.minds.words["voices"].values().all(func(v: Dictionary) -> bool: return v.keys().all(func(g: String) -> bool: return g in ["season", "self"] or (v[g] as Dictionary).keys().all(func(k: String) -> bool: return (town.minds.words[g] as Dictionary).has(k) or (town.minds.words["hunter_news"] as Dictionary).has(k)))), "every voice answers to things that are really asked")
-	_check(town.folk[&"osric"].data.portrait != null and town.folk[&"osric"].data.age == 48, "he has a face of his own on the talk screen")
+	_check(town.folk.values().all(func(p: Settlement.Person) -> bool: return p.data.portrait != null and p.data.age > 0 and p.data.epithet != "" and p.data.figure != null), "each has a face, an age and a figure of his own")
+	_check(town.folk[&"rowan"].data.woman and town.folk[&"rowan"].data.say("He has his bow.") == "She has her bow." and town.minds.fill("{W} is here. Ask {whim}.", {"with": &"rowan"}) == "Rowan is here. Ask her."
+		and town.minds.fill("{S} lost {shis} hat.", {"who": &"hob"}) == "Hob lost his hat.", "he and she are told apart")
+	# old ties
+	var osric: Settlement.Person = town.folk[&"osric"]
+	var hodge: Settlement.Person = town.folk[&"hodge"]
+	_check((town.minds.words["pairs"] as Array).all(func(two: Dictionary) -> bool: return (two["who"] as Array).all(func(id: String) -> bool: return town.folk.has(StringName(id)))) and town.minds.ties(&"rowan").size() == 3, "old ties are between people of the town")
+	town.minds.grow(osric, hodge, -100.0)
+	_check(town.minds.bond(osric, &"hodge") >= 80.0, "nothing parts the farmer and the herdsman")
+	var tam: Settlement.Person = town.folk[&"tam"]
+	town.minds.grow(tam, town.folk[&"aldous"], 100.0)
+	_check(town.minds.bond(tam, &"aldous") <= 60.0, "the lamplighter and the alchemist never quite agree")
+	for p: Settlement.Person in [osric, hodge]:
+		p.goods.clear()
+	osric.give(&"turnip", 5)
+	hodge.give(&"milk", 9)
+	var purse := osric.gold + hodge.gold
+	var deal := town.minds.conversation(town.man(&"hodge"), town.man(&"osric"), {"kind": "pair", "with": &"osric", "item": &"", "n": 0})
+	_check(not deal.is_empty() and not ", ".join((deal["lines"] as Array).map(func(l: Array) -> String: return l[1])).contains("{"), "the two talk when they meet")
+	(deal["then"] as Callable).call()
+	_check(osric.has(&"milk") == 1 and hodge.has(&"turnip") == 2 and osric.gold + hodge.gold == purse, "turnips for milk, and no coin")
+	var said := town.minds.conversation(town.man(&"hob"), town.man(&"wat"), {"kind": "pair", "with": &"wat", "item": &"", "n": 0})
+	for p: Settlement.Person in [town.folk[&"hob"], town.folk[&"wat"]]:
+		p.plan = [-1, &"", &""]
+		p.gold = maxi(p.gold, 20)
+	Settlement.at_work = true
+	(said["then"] as Callable).call()
+	Settlement.at_work = false
+	_check(town.folk[&"hob"].plan[1] == &"tavern" and town.folk[&"wat"].plan[2] == &"hob", "the miner and the woodcutter go drinking together")
 	for path: String in ["res://data/town/talk.json", "res://data/town/speech.json"]:
 		for hit in re.search_all(FileAccess.get_file_as_string(path)):
 			hard.append(hit.get_string())

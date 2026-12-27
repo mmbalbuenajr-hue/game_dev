@@ -514,7 +514,7 @@ b: Do not ask. /sweat
 any any | place=tavern season=winter
 a: It is so cold outside!
 b: Sit by the fire, then.
-a: Rowan is sitting there. And he bites. /laugh
+a: Godric is sitting there. And he bites. /laugh
 
 godric perrin | place=tavern
 a: Perrin! You are here! With people!
@@ -534,8 +534,8 @@ a: That was not my question. /dots
 
 osric hodge
 a: Your goat is eating my leeks!
-b: She says they are very good.
-a: They were MY leeks! /anger
+b: She says they are the best in the land.
+a: ...Well. She may have one more. /laugh
 
 hodge osric
 a: Do you have old turnips?

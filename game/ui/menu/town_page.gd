@@ -99,13 +99,13 @@ func _draw_one(m: Townsman, at: Vector2) -> void:
 		var h := minf(size.y - at.y - 8.0, 68.0)
 		draw_texture_rect_region(picture.atlas, Rect2(at.x + LIST_W - 46.0, at.y + 5.0, 48, h), Rect2(picture.region.position + Vector2(12, 5), Vector2(24, h / 2.0)))
 	var trouble := _town.complaint(p)
-	var y := paragraph("\"%s\"" % trouble if trouble != "" else "He makes %s." % ", ".join(_makes(m.data)) if not m.data.makes.is_empty() else "He buys what the others make, and sells it on.", at + Vector2(0, 13), wide, RED if trouble != "" else CREAM)
+	var y := paragraph("\"%s\"" % trouble if trouble != "" else m.data.say("He makes") + " %s." % ", ".join(_makes(m.data)) if not m.data.makes.is_empty() else m.data.say("He buys what the others make, and sells it on."), at + Vector2(0, 13), wide, RED if trouble != "" else CREAM)
 	var missing: Array[String] = []
 	for need in Settlement.NEEDS:
 		if not p.needs[need]:
-			missing.append((Settlement.NEED_NAMES[need] as String).to_lower())
+			missing.append(m.data.say(Settlement.NEED_NAMES[need]).to_lower())
 	if not missing.is_empty() and y < size.y - 12:
-		paragraph("He would like " + ", ".join(missing.slice(0, 3)) + ".", Vector2(at.x, y), wide, DIM)
+		paragraph(m.data.say("He would like ") + ", ".join(missing.slice(0, 3)) + ".", Vector2(at.x, y), wide, DIM)
 
 
 ## What he is about: his job by its name, else the hour's.

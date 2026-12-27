@@ -6,7 +6,7 @@
 script = ExtResource("1_ksinw")
 npc_id = &"hob"
 pace = 1.2
-traits = Array[StringName]([&"cheerful", &"brave", &"generous"])
+traits = Array[StringName]([&"cheerful", &"curious", &"superstitious"])
 interests = Array[StringName]([&"cheerful", &"gruff", &"gossip"])
 hobby = "singing into my mine. It sings back"
 fear = "the day it sings first"

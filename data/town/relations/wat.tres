@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_pb2ix")
 npc_id = &"wat"
-traits = Array[StringName]([&"patient", &"stubborn", &"cheerful"])
+traits = Array[StringName]([&"cheerful", &"brave", &"stubborn"])
 interests = Array[StringName]([&"cheerful", &"hardworking", &"stubborn"])
 hobby = "making spoons that nobody wants"
 fear = "a tree that falls the wrong way"
@@ -14,7 +14,7 @@ loved = Array[StringName]([&"heartwood", &"duskwood", &"axe"])
 liked = Array[StringName]([&"wooden_bowl", &"ale", &"nuts", &"leather", &"living_bark"])
 disliked = Array[StringName]([&"stones", &"iron_ore", &"fish_soup"])
 hated = Array[StringName]([&"torch"])
-stories = PackedStringArray("I know every tree here. The oak is the grandfather. The birch talks too much.", "When I cut a tree down, I plant a new one. In winter I only promise it.", "When I was eleven, I played with fire. I burned down my father\'s forest. It burned for three days.", "I have planted four thousand trees since then. When I am seventy, I will have paid it all back.")
+stories = PackedStringArray("I know every tree here! The oak is the grandfather. The birch talks too much. The willow cries at everything. HA!", "When I cut a tree down, I plant a new one. In winter I only promise it.", "When I was eleven, I played with fire. I burned down my father\'s forest. It burned for three days.", "I have planted four thousand trees since then. When I am seventy, I will have paid it all back.")
 lines = {
 "close": PackedStringArray("There is a young tree by the south gate. I gave it your name.")
 }

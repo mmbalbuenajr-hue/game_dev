@@ -14,7 +14,7 @@ loved = Array[StringName]([&"frostbloom", &"nightbell", &"wisp_essence", &"great
 liked = Array[StringName]([&"marshwort", &"slime_core", &"book_green", &"scrolls", &"gloomcap"])
 disliked = Array[StringName]([&"wooden_club", &"boar_meat", &"ale"])
 hated = Array[StringName]([&"coin", &"iron_tools"])
-stories = PackedStringArray("I went to a big school far away. Then there was a fire. There is always a fire.", "The purple drink? I made it for a bad tooth. The tooth is still in the roof.", "Many years ago, a sickness came. I made a medicine. It took nine days. My daughter had only eight.", "I still make it every spring. Nobody has needed it. I hope nobody ever will.")
+stories = PackedStringArray("I was at a big school far away, for eleven years. Then there was a fire. There is always a fire. They asked me, very politely, to be clever somewhere else.", "The purple drink? I made it for a bad tooth. The tooth is still in the roof.", "Many years ago, a sickness came. I made a medicine. It took nine days. My daughter had only eight.", "I still make it every spring. Nobody has needed it. I hope nobody ever will.")
 lines = {
 "close": PackedStringArray("If you are ever sick, come to me first. First! Do you hear me?")
 }

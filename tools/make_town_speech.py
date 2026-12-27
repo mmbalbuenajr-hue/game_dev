@@ -6,6 +6,7 @@ Edit here and run it again, or edit the json itself. How they talk: easy English
 Nothing later than about 1500."""
 import json
 from pathlib import Path
+from town_voices import pairs, voices
 
 def talk(text):
     """a: words /emote   -> [[0, words, emote], ...]"""
@@ -341,7 +342,7 @@ b: ...Ha! Thank you. /laugh
  "idle": talk("""
 a: You are not working, {b}?
 b: I have nothing to work with.
-a: Ask Jocelin. He sells everything.
+a: Ask Jocelin. She sells everything.
 
 a: It is very quiet at your place today.
 b: I am waiting for my goods. /dots
@@ -453,7 +454,7 @@ a: I looked twice.
 b: Then there are good people here.
 """),
  "gift_of": talk("""
-a: {W} gave food to {s} when he was hungry.
+a: {W} gave food to {s} when {she} was hungry.
 b: He never told me that.
 a: He asked me to tell nobody. So tell nobody!
 b: I will only tell my friends. /laugh
@@ -478,13 +479,13 @@ b: I would do the same.
 """),
  "dream_of": talk("""
 a: {S} bought {dreamh} at last!
-b: Good for him! He saved for so long.
+b: Good for him! It took so many coins.
 a: Now he has it, and he has no money.
 b: But he is smiling. /laugh
 """),
  "hunger_of": talk("""
 a: {S} went to bed hungry last night.
-b: Did nobody give him any bread?
+b: Did nobody give {shim} any bread?
 a: ...I hoped that you did. /sweat
 """),
  "slew_of": talk("""
@@ -530,12 +531,12 @@ a: Yes! Now I want to ask for a cow. /laugh
 """),
  "struck_own": talk("""
 a: The hunter hit me with his sword!
-b: What did you do to him?
+b: What did you do?
 a: Nothing! I was just standing there!
 b: You do stand there a lot. /laugh
 """),
  "struck_of": talk("""
-a: The hunter hit {s} with his sword!
+a: The hunter hit {s} with a sword!
 b: Why?!
 a: Nobody knows!
 b: Then I will stand behind you today. /sweat
@@ -608,23 +609,23 @@ I bought {dream}! Did you see it? Come and see it! Everybody must see it!"""),
 I am meeting {w} at the tavern tonight. I even washed!"""),
  "sale": one("""
 I sold {goods} to {w} today. {Pay} coins! I am almost rich!
-{W} paid me {pay} coins today. He was not happy. I was."""),
+{W} paid me {pay} coins today. {Whe} was not happy. I was."""),
  "gift": one("""
 {W} gave me {goods} when I had nothing. I will never forget it.
 There are good people here. {W} is one of them."""),
  "tiff": one("""
 If {w} is looking for me, I am not here.
-{W} and I are not talking. Please tell him that. Loudly."""),
+{W} and I are not talking. Please tell {whim} that. Loudly."""),
  "friend": one("""
-Do you know {w}? He is the best man in this town. After me.
+Do you know {w}? Nobody in this town is better. After me.
 {W} is my good friend. We laugh at the same things. Mostly at Bart.
 If you cannot find me, ask {w}. Or look in the tavern."""),
  "rival": one("""
-Do not trust {w}. I trusted him once. Only once.
+Do not trust {w}. I trusted {whim} once. Only once.
 {W}? I have nothing to say about {w}. Do you have an hour?"""),
  "errand": one("""
 I am going to see {w}. Walk with me!
-I cannot stop now! {W} is waiting, and he hates waiting."""),
+I cannot stop now! {W} is waiting, and {whe} hates waiting."""),
  "wish": one("""
 Can you find {goods} for me, hunter? I will pay {pay} coins.
 I am looking for {goods}. I will give {pay} coins for it.
@@ -780,18 +781,18 @@ S["hunter_news"] = {
 {S} sold {goods} to {w}. I saw it all!
 {W} bought {goods} from {s}. For {pay} coins! Can you believe it?"""),
  "gift_of": one("""
-{W} gave food to {s} when he was hungry. But I told you nothing!"""),
+{W} gave food to {s} when {she} was hungry. But I told you nothing!"""),
  "tiff_of": one("""
 {S} and {w} are not talking. It is so quiet now! I like it.
 Do not sit between {s} and {w} tonight."""),
  "dream_of": one("""
-{S} bought {dreamh}. He shows it to everybody. Two times."""),
+{S} bought {dreamh}. Everybody has seen it. Two times."""),
  "hunger_of": one("""
-{S} has no food at home. If you have some bread, please help him."""),
+{S} has no food at home. If you have some bread, please help {shim}."""),
  "kind_of": one("""
-{S} told me that you brought him {goods}. That was good of you."""),
+{S} told me that you brought {shim} {goods}. That was good of you."""),
  "struck_of": one("""
-{S} says you hit him with your sword. Please tell me it was an accident."""),
+{S} says you hit {shim} with your sword. Please tell me it was an accident."""),
 }
 S["alone"] = {
  "hungry": one("""
@@ -908,18 +909,18 @@ S["names"] = {k: list(v) for k, v in {
 }.items()}
 
 M = {  # friends (0-100, 50 when not named), what they dream of [words, cost], what they ask the hunter for
- "osric": {"bonds": {"hodge": 34, "bart": 72, "jocelin": 38, "wat": 60}, "dreams": [["a new plough", 135], ["a second field", 240], ["a soft bed", 330]], "asks": ["earthworm", "wild_garlic", "nuts"]},
- "perrin": {"bonds": {"rowan": 74, "bart": 42, "godric": 58}, "dreams": [["a boat without holes", 120], ["a big new net", 195], ["a small house by the lake", 360]], "asks": ["earthworm", "spider_silk", "root_fiber"]},
- "godric": {"bonds": {"hob": 82, "tam": 36, "bart": 68, "perrin": 58}, "dreams": [["a bigger anvil", 225], ["a sign with a golden hammer", 315], ["a sword for myself", 450]], "asks": ["iron_ore", "boar_tusk", "heartwood"]},
- "hob": {"bonds": {"godric": 82, "aldous": 40, "wat": 66}, "dreams": [["boots without holes", 90], ["a donkey named Gertrude", 210], ["my own mine", 345]], "asks": ["mushrooms", "wild_garlic", "slime_gel"]},
- "rowan": {"bonds": {"perrin": 74, "hodge": 62, "wat": 40}, "dreams": [["a better bow", 130], ["a good dog", 210], ["a warm fur coat", 330]], "asks": ["wolf_fang", "boar_tusk", "spider_silk"]},
- "aldous": {"bonds": {"tam": 70, "bart": 38, "hob": 40, "jocelin": 60}, "dreams": [["a big glass bottle", 150], ["a book from far away", 285], ["a stone that makes gold", 600]], "asks": ["slime_gel", "marshwort", "spider_silk", "living_bark"]},
- "bart": {"bonds": {"osric": 72, "godric": 68, "aldous": 38, "perrin": 42}, "dreams": [["a giant cooking pot", 165], ["a bag of real pepper", 255], ["a second kitchen", 360]], "asks": ["mushrooms", "wild_garlic", "bilberries", "nuts"]},
- "jocelin": {"bonds": {"osric": 38, "aldous": 60, "hodge": 44}, "dreams": [["a cart with red wheels", 630], ["a very fine hat", 720], ["a house in the city", 1050]], "asks": ["wolf_pelt", "boar_hide", "spider_silk"]},
- "tam": {"bonds": {"godric": 36, "aldous": 70, "wat": 72}, "dreams": [["a longer ladder", 90], ["a golden lamp", 180], ["one full night of sleep", 270]], "asks": ["sticks", "plant_fiber", "slime_gel"]},
- "wat": {"bonds": {"tam": 72, "rowan": 40, "hob": 66, "osric": 60}, "dreams": [["an axe with my name on it", 120], ["a cart for my wood", 225], ["a chair I did not make", 300]], "asks": ["mushrooms", "nuts", "leather"]},
- "ansel": {"bonds": {"bart": 70, "aldous": 64, "tam": 66, "jocelin": 42}, "dreams": [["a set of German knives", 140], ["a piece of real ebony", 260], ["a small shop with a big window", 480]], "asks": ["heartwood", "sticks", "living_bark"]},
- "hodge": {"bonds": {"osric": 34, "rowan": 62, "jocelin": 44, "bart": 60}, "dreams": [["a bell for every cow", 110], ["a strong young bull", 240], ["a dog that listens", 315]], "asks": ["wild_garlic", "plant_fiber", "wolf_pelt"]},
+ "osric": {"bonds": {"hodge": 90, "bart": 72, "jocelin": 38, "wat": 60}, "dreams": [["a new plough", 135], ["a second field", 240], ["a soft bed", 330]], "asks": ["earthworm", "wild_garlic", "nuts"]},
+ "perrin": {"bonds": {"rowan": 86, "bart": 46, "godric": 58}, "dreams": [["a boat without holes", 120], ["a big new net", 195], ["a small house by the lake", 360]], "asks": ["earthworm", "spider_silk", "root_fiber"]},
+ "godric": {"bonds": {"hob": 78, "ansel": 74, "tam": 36, "bart": 68, "perrin": 58}, "dreams": [["a bigger anvil", 225], ["a sign with a golden hammer", 315], ["a sword for myself", 450]], "asks": ["iron_ore", "boar_tusk", "heartwood"]},
+ "hob": {"bonds": {"godric": 78, "aldous": 44, "wat": 90}, "dreams": [["boots without holes", 90], ["a donkey named Gertrude", 210], ["my own mine", 345]], "asks": ["mushrooms", "wild_garlic", "slime_gel"]},
+ "rowan": {"bonds": {"perrin": 86, "aldous": 76, "ansel": 72, "hodge": 62, "wat": 40}, "dreams": [["a better bow", 130], ["a good dog", 210], ["a warm fur coat", 330]], "asks": ["wolf_fang", "boar_tusk", "spider_silk"]},
+ "aldous": {"bonds": {"rowan": 76, "tam": 46, "bart": 44, "hob": 44, "jocelin": 60}, "dreams": [["a big glass bottle", 150], ["a book from far away", 285], ["a stone that makes gold", 600]], "asks": ["slime_gel", "marshwort", "spider_silk", "living_bark"]},
+ "bart": {"bonds": {"osric": 72, "jocelin": 76, "godric": 66, "aldous": 44, "perrin": 46}, "dreams": [["a giant cooking pot", 165], ["a bag of real pepper", 255], ["a second kitchen", 360]], "asks": ["mushrooms", "wild_garlic", "bilberries", "nuts"]},
+ "jocelin": {"bonds": {"bart": 76, "osric": 38, "aldous": 60, "hodge": 44}, "dreams": [["a cart with red wheels", 630], ["a very fine hat", 720], ["a house in the city", 1050]], "asks": ["wolf_pelt", "boar_hide", "spider_silk"]},
+ "tam": {"bonds": {"godric": 36, "aldous": 46, "wat": 70, "hodge": 66}, "dreams": [["a longer ladder", 90], ["a golden lamp", 180], ["one full night of sleep", 270]], "asks": ["sticks", "plant_fiber", "slime_gel"]},
+ "wat": {"bonds": {"hob": 90, "tam": 70, "rowan": 44, "osric": 60}, "dreams": [["an axe with my name on it", 120], ["a cart for my wood", 225], ["a chair I did not make", 300]], "asks": ["mushrooms", "nuts", "leather"]},
+ "ansel": {"bonds": {"rowan": 82, "godric": 74, "bart": 64, "aldous": 64, "tam": 66, "jocelin": 42}, "dreams": [["a set of German knives", 140], ["a piece of real ebony", 260], ["a small shop with a big window", 480]], "asks": ["heartwood", "sticks", "living_bark"]},
+ "hodge": {"bonds": {"osric": 90, "tam": 66, "rowan": 58, "jocelin": 44, "bart": 60}, "dreams": [["a bell for every cow", 110], ["a strong young bull", 240], ["a dog that listens", 315]], "asks": ["wild_garlic", "plant_fiber", "wolf_pelt"]},
 }
 S["folk"] = M
 S["you"].update({"play": "Let's play Crown & Conquest.", "swap": "Let's trade figurines.", "figures": "Show me your figurines.", "sell_figures": "I want to sell some figurines."})
@@ -1023,8 +1024,8 @@ S["voices"] = {
    "plan": ["{W} and I will have a beer tonight. I washed my hands two times.", "Tonight I sit in the tavern with {w}. Come, if you want. I will keep a chair."],
    "sale": ["I sold {goods} to {w}. {Pay} coins. It will be on somebody's table tonight. I like that."],
    "gift": ["{W} gave me {goods}. People are good, if you give them time."],
-   "tiff": ["I was too loud with {w}. I will bring him a cabbage tomorrow. That is how I say sorry."],
-   "friend": ["{W} is a good man. If he does not eat, tell me.", "I can sit with {w} for an hour, and we say nothing. That is a good hour."],
+   "tiff": ["I was too loud with {w}. I will bring {whim} a cabbage tomorrow. That is how I say sorry."],
+   "friend": ["{W} has a good heart. If {whe} does not eat, tell me.", "I can sit with {w} for an hour, and we say nothing. That is a good hour."],
    "rival": ["{W} threw away half a loaf. Half a loaf! I will not forget that soon."],
    "errand": ["Walk with me. {W} is waiting, and I am slow."],
    "wish": ["I need {goods}, and I cannot leave the field. Can you help me? I pay {pay} coins.", "If you see {item} out there, think of me. {Pay} coins for {goods}."],
@@ -1035,7 +1036,7 @@ S["voices"] = {
    "approach": ["Hunter, do you have a moment for me?", "Good that I see you. Wait, my knees are slow.", "There you are. I thought about you this morning."],
    "night": ["Go home, my friend. The night is not for people.", "I check the store door again. It is closed. I know. I check it again."],
    "sale_of": ["I heard {s} sold {goods} to {w}. Good. Coins must move, like water."],
-   "hunger_of": ["{S} has not eaten well. Did you know? I will bring him something tonight."],
+   "hunger_of": ["{S} has not eaten well. Did you know? I will bring {shim} something tonight."],
   },
   "season": {
    "spring": ["Smell that? That is wet soil. There is no better smell.", "Every seed is a small promise. I made four hundred of them today.", "The first green is up! Look! No, there. You are standing on it."],
@@ -1050,7 +1051,7 @@ S["voices"] = {
    "tired": ["One more row. For Maud. ...One more row.", "My back! Yes, yes, I hear you."],
    "dream": ["{Left} more coins. The barley will pay for it. Maybe.", "{Dream}. What would Maud say? 'Buy it, you old donkey.'"],
    "sale": ["{Pay} coins. That is seed for the spring."],
-   "tiff": ["I was too loud with {w}. I will bring him a cabbage."],
+   "tiff": ["I was too loud with {w}. I will bring {whim} a cabbage."],
    "plan": ["Beer with {w} tonight. Where is my other shirt?"],
   },
   "bond": {
@@ -1113,6 +1114,9 @@ S["voices"] = {
   },
  },
 }
+
+S["voices"].update(voices())
+S["pairs"] = pairs()
 
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent.parent / "data/town/speech.json"

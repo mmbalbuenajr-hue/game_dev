@@ -15,7 +15,7 @@ loved = Array[StringName]([&"iron_ore", &"frost_fang", &"dusk_shard"])
 liked = Array[StringName]([&"iron_ingot", &"charcoal", &"ale", &"boar_tusk", &"book_brown"])
 disliked = Array[StringName]([&"primrose", &"feathers", &"milk"])
 hated = Array[StringName]([&"slime_core", &"slime_gel"])
-stories = PackedStringArray("My old master hit me with every hammer he had. I remember all of them.", "I once made shoes for the king\'s horse. He never paid me. The horse said thank you.", "I made a sword. It killed a good man. His wife brought the sword back to me.", "So now I ask people why they want a sword. I never had to ask you.")
+stories = PackedStringArray("My old master hit me with every hammer he had. I remember all of them.", "I once made shoes for the king's horse. The king never paid. The horse was polite about it.", "I made a sword. It killed a good man. His wife brought the sword back to me.", "So now I ask people why they want a sword. I never had to ask you.")
 lines = {
 "close": PackedStringArray("I make your blades last, at the end of the day. That is when I do my best work.")
 }

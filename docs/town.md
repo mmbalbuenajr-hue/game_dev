@@ -34,13 +34,25 @@ Each has a figure of his own: `TownsmanData.figure` (`data/town/looks/<id>.tres`
 `assets/art/characters/townsfolk/`. The body and its movements are the paperdoll's; head, hair, beard and hat are a small solid model seen from eight
 sides, the clothes the tunic and trousers in cloth of their own. To change someone or add one: a line in `PEOPLE` there (skin, hair, beard, hat, clothes,
 `apron` / `robe` / `vest`, `back`, `wide`, `tall`), run it, then `--import`. Run it again when `body_*`, `chest_*` or `feet_*` change. No PixelLab needed.
-**Drawn by hand** (the way all of them are to be, one by one as Manny approves them; so far Osric): a turnaround sheet from OpenArt (`assets/art/characters/townsfolk/source/<id>_turnaround.png`, one image, 10 credits; prompt in SOURCE.md there) is the model; his head from five sides and his clothes from eight are drawn pixel by pixel in `tools/townsfolk_heads.py` (`HEADS`, `CLOTHES`), `make_townsfolk_art.py` (`drawn=`, `dress()`) puts them on the knight's own animations, and `PORTRAITS` cuts his 44 x 44 face for the talk screen and the Folk page (`TownsmanData.portrait`, `epithet`, `age`, `evenings`). **The same art style as the knight, always**: eyes a dark dash with the iris under it (no whites), pale quiet colours, few shades, a tinted dark outline; put the new one beside him and compare before showing it. **Clothes of about 1300**: coif, hood, tunic with a round neck, hose, leg wraps, turned shoes; no collars, lapels, buttons in rows, hat bands, trousers with turn-ups or soled boots.
-**A voice of his own**: `voices` in speech.json (`S["voices"]` in `tools/make_town_speech.py`): greetings, answers, thanks, thoughts by season, lines to himself; what is missing falls back to everybody's words (`TownMinds.said_by`). Write a person, not jokes: what he cares for, what he fears, what he comes back to.
+**Drawn by hand** (all twelve): a turnaround sheet from OpenArt (`assets/art/characters/townsfolk/source/<id>_turnaround.png`, one image, 10-12 credits; prompts in SOURCE.md there) is the model. The head from eight sides: Osric's in letters (`HEADS` in `tools/townsfolk_heads.py`), the others' cut out of the sheet by `tools/cut_townsfolk.py` and worked over there (`source/<id>_drawn.png`). The clothes are drawn in letters for all (`CLOTHES`: `views`, `ink`; `arms`, `mantle`, `legs`, `wrap`, `boots`), and `make_townsfolk_art.py` (`drawn=`, `dress()`; `robe`, `apron`, `cloak`, `hem`, `back`, `wide`, `tall`) puts them on the knight's own animations. `PORTRAITS` cuts the 44 x 44 face for the talk screen and the Folk page, `EYES` sets the eyes in it (`TownsmanData.portrait`, `epithet`, `age`, `evenings`). **The same art style as the knight, always**: eyes a dark dash with the iris under it (no whites), pale quiet colours, few shades, a tinted dark outline; put the new one beside him and compare before showing it. **Clothes of about 1300**: coif, hood, tunic with a round neck, hose, leg wraps, turned shoes; no collars, lapels, buttons in rows, hat bands, trousers with turn-ups or soled boots, no chef's or wizard's hats.
+**A voice of his own**: `voices` in speech.json: greetings, answers, thanks, thoughts by season, lines to himself; what is missing falls back to everybody's words (`TownMinds.said_by`). Osric's is in `tools/make_town_speech.py`, the others' in `tools/town_voices.py` (one line a kind). Write a person, not jokes: what he cares for, what he fears, what he comes back to.
+**He and she**: `TownsmanData.woman` (Rowan, Jocelin). In speech.json `{whe}`, `{whim}`, `{whis}` are for {w} and `{she}`, `{shim}`, `{shis}` for {s}; in the menus `data.say("He makes")`. Never write "he" of somebody who is filled in.
 
-Told apart by outline and one strong colour each: Osric plaited straw hat over a linen coif, olive; Perrin red knit cap, creel; Godric bald, black beard, leather apron, broadest;
-Hob iron hat, grey beard, short; Rowan green hood, quiver; Aldous long white beard, violet robe; Bart stout, white cap and apron, ginger moustache; Jocelin
-wine-red gown and chaperon with gold; Tam a boy, straw mop, saffron hood; Wat great ginger beard, wolfskin; Hodge broad felt hat, long grey hair, fleece.
+Who they are (Manny's sheets): Osric 48, farmer, straw hat over a coif, olive; Perrin 57, quiet fisherman, slate-blue hood, rope belt, creel; Godric 43, stern smith, tied black hair, plaited beard, bare arms, leather apron; Hob 35,
+cheerful miner, red mop, leather cap with a candle, gap in his teeth, short; Rowan 29, the tracker, a woman, auburn curls, fur collar, green cloak, quiver; Aldous 64, strange scholar, long grey hair, violet robe and crooked cap, bottles; Bart 41, round
+cook, bald on top, great moustache, stained apron; Jocelin 36, merchant, a woman, coiled plaits, gold fillet, veil, burgundy gown; Ansel 24, shy carver, blond mop, leather apron with knives; Tam 52, lamplighter, tall, greying, charcoal coat with a
+yellow lining, lantern; Wat 39, jolly woodcutter, ginger beard, bear's fur; Hodge 31, gentle herdsman, brown curls, green cap with a feather, fleece.
 `clothes` and the tints are only for someone without a figure. The town page shows the one selected.
+
+## Old ties ("pairs" in speech.json, `PAIRS` in `tools/town_voices.py`)
+What has always been between two of them, on top of the `bonds` that grow and fade: `keep` is how high or low their bond can ever go, `is` what the one is to the other (the Folk page shows their faces once the player is their friend; point at one to read it), `talks` / `idle` / `deals` what they say to each other,
+`says` what each tells the hunter of the other, and `does` what comes of it when they meet (`TownMinds._of_old`; the errand "pair", at most every seven minutes a pair):
+- `swap` Osric and Hodge: best friends, crops and feed for milk, eggs, wool; no coin;
+- `tavern` Hob and Wat: drinking friends and rivals; most mornings they settle to go together;
+- `quarrel` Godric and Hob (ore, and how much mud is in it), Bart and Jocelin (haggling over every coin; `deals` replaces the common words of a sale half the time), Tam and Aldous (is the Long Dusk alive, or is it fog? never above 60);
+- `tales` Rowan and Perrin (few words), Rowan and Aldous (his book of monsters), Ansel and Rowan (he admires her): both are the happier, and each knows what the other has seen;
+- `lesson` Godric and Ansel: master and pupil; the pupil is the happier for it.
+Give a new townsman one or two.
 
 ## The day and the year (`Routine`, **`data/town/routine.json`**, designer-editable)
 Wake and eat at home (dawn) -> work -> noon meal -> work -> a job done together -> market (what he made goes to the stores and the stalls) -> the evening as he likes -> home (the last hour before night) -> bed. (Manny's schedule: a spring day's 16 hours are 90 minutes each, from 6 in the morning.) How long each part is depends on the season
@@ -54,7 +66,7 @@ Wake and eat at home (dawn) -> work -> noon meal -> work -> a job done together 
 | Long Dusk | 2 h | at home | watch at the gates, with torches | 2 h | none |
 
 `work` gives a person other jobs in a season ("own" = his usual one): Osric ploughs, waters, reaps, then shovels snow and counts the
-stores; Aldous gathers herbs in spring and summer; Perrin fishes the village pond in winter; Jocelin moves from the stall to his shop;
+stores; Aldous gathers herbs in spring and summer; Perrin fishes the village pond in winter; Jocelin moves from the stall to her shop;
 Rowan stays inside in the Long Dusk. The cook bakes from dawn. Storms keep those who work outside at home; rain moves a feast to the tavern.
 An hour's work is `Settlement.work(p)` (also counted at noon and for the job together): the next line of `TownsmanData.makes`
 `{item, count, needs, seasons}`, times `productivity()` (mood, tools, `season_yield`). A new spot must be within reach: the smoke test checks.
@@ -62,7 +74,7 @@ An hour's work is `Settlement.work(p)` (also counted at noon and for the job tog
 ## The evening (`Settlement.evening_odds`, `choice`)
 Each hour of leisure everyone but the cook throws for what he does: tavern 35, home 30, talk by the bonfire (`social`) 15, the merchant (`shop`) 10,
 a walk (`stroll`) 10. Bent by:
-- **his nature** (`TownsmanData.outgoing`, 0..1): Godric .95, Hob .8, Bart .7, Jocelin .65, Osric .6, Wat .55, Tam .4, Rowan .3, Aldous .2, Perrin .1;
+- **his nature** (`TownsmanData.outgoing`, 0..1): Bart .9, Hob .85, Wat .8, Godric .7, Jocelin .7, Osric .6, Ansel .45, Tam .4, Hodge .4, Rowan .25, Aldous .2, Perrin .1;
 - mood (low: rather the tavern), tiredness (rather home), needs (tools or a luxury missing: the merchant), purse (no gold: no tavern, no shopping);
 - rain or snow (nobody stands or walks about) and the season (`EVENINGS`): spring and summer out of doors, autumn gatherings, winter the tavern, the Long Dusk
   only lit houses.

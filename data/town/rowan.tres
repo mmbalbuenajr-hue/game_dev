@@ -2,6 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://data/town/looks/rowan.tres" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/rowan_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/rowan_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_4ut7a"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_ifc0d"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_boy1p"]
@@ -14,6 +15,9 @@ script = ExtResource("5_bxrjo")
 id = &"rowan"
 display_name = "Rowan"
 trade = "Hunter"
+epithet = "The silent tracker"
+age = 29
+woman = true
 order = 4
 home = &"lodge"
 workplace = &"lodge"
@@ -59,7 +63,23 @@ starts_with = {
 &"boar_meat": 4,
 &"wolf_pelt": 1
 }
-outgoing = 0.3
+outgoing = 0.25
+evenings = {
+&"spring": {
+&"stroll": 2.0
+},
+&"summer": {
+&"stroll": 2.4,
+&"tavern": 0.6
+},
+&"autumn": {
+&"stroll": 1.8
+},
+&"winter": {
+&"tavern": 1.2
+}
+}
+portrait = ExtResource("92_portrait")
 figure = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_4ut7a")]([ExtResource("2_ifc0d"), ExtResource("3_boy1p"), ExtResource("4_rrn3s")])
@@ -69,4 +89,4 @@ hood_tint = Color(0.43529412, 0.49803922, 0.34509805, 1)
 hair_dark = Color(0.41568628, 0.20392157, 0.09411765, 1)
 hair_light = Color(0.627451, 0.3529412, 0.17254902, 1)
 tool = ExtResource("6_j0x8g")
-lines = PackedStringArray("Wolves hunt in threes. So count them.", "Walk softly. They can hear you.", "The boars are fat this year", "Something big walked here last night")
+lines = PackedStringArray("Every creature leaves a trail", "Wolves hunt in threes. So count them.", "Walk softly. They can hear you.", "Something big walked here last night")

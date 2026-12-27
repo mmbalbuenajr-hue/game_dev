@@ -6,7 +6,7 @@
 script = ExtResource("1_308bc")
 npc_id = &"rowan"
 pace = 0.8
-traits = Array[StringName]([&"brave", &"gruff", &"curious"])
+traits = Array[StringName]([&"brave", &"patient", &"curious"])
 interests = Array[StringName]([&"brave", &"patient", &"shy"])
 hobby = "following animal tracks"
 fear = "a forest with no birds"
@@ -15,7 +15,7 @@ loved = Array[StringName]([&"wolf_fang", &"amber_bark", &"mossback_hide"])
 liked = Array[StringName]([&"leather", &"boar_tusk", &"arrows", &"ale", &"wolf_pelt"])
 disliked = Array[StringName]([&"book_red", &"pewter_plate", &"cheese_tart"])
 hated = Array[StringName]([&"live_lamb", &"live_hen"])
-stories = PackedStringArray("I listened to your steps on your first day here. You walk like a hunter.", "My mother taught me to hunt. She stood so still that a bird sat on her head.", "I followed a big animal for nine days. On day ten I understood: it was following me.", "It looked at me, and it let me go. I never told anybody. They would think I am mad.")
+stories = PackedStringArray("I listened to your steps on your first day here. You walk like a hunter. You were the only one that week.", "My mother taught me to hunt. She stood so still that a bird sat on her head.", "I followed a big animal for nine days. I did not sleep much. On day ten I understood: it was following me.", "It looked at me, and it let me go. I never told anybody. They would think I am mad.")
 lines = {
 "close": PackedStringArray("In the forest, you may walk in front of me. I trust only two people like that.")
 }

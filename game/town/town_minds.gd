@@ -27,6 +27,7 @@ var _look: float = 3.0
 var _slain: Dictionary = {} # as the Book of Monsters had it last
 var _tried: Dictionary = {} # "who kind whom" -> when
 var _heard: Array[String] = []
+var _pairs: Dictionary = {} # "who whom" -> what lies between them
 var _hurt: int = -1 # the day the hunter fell and nobody has seen to him yet
 var _aided: int = -1
 
@@ -111,7 +112,28 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- what he thinks of whom, what he remembers
 
 func bond(p: Settlement.Person, other: StringName) -> float:
-	return float(p.bonds.get(other, 50.0))
+	var at := float(p.bonds.get(other, 50.0))
+	var two := pair_of(p.data.id, other)
+	return at if two.is_empty() else clampf(at, float(two["keep"][0]), float(two["keep"][1]))
+
+
+## What lies between two of them of old (speech.json, "pairs"): friends, partners, master and pupil; {} for the others.
+func pair_of(a: StringName, b: StringName) -> Dictionary:
+	if _pairs.is_empty():
+		for two: Dictionary in words["pairs"]:
+			_pairs["%s %s" % two["who"]] = two
+			_pairs["%s %s" % [two["who"][1], two["who"][0]]] = two
+	return _pairs.get("%s %s" % [a, b], {})
+
+
+## All he has such a tie with: [whom, what that one is to him].
+func ties(id: StringName) -> Array:
+	var out: Array = []
+	for two: Dictionary in words["pairs"]:
+		var at := (two["who"] as Array).find(String(id))
+		if at >= 0:
+			out.append([StringName(two["who"][1 - at]), two["is"][at]])
+	return out
 
 
 ## Two grow closer, or apart.
@@ -237,6 +259,9 @@ func dawn() -> void:
 			p.wish = {}
 		if p.fed < 0.8:
 			remember(p, {"what": "hunger", "who": id})
+	for two: Dictionary in words["pairs"]: # those who drink together have mostly settled it by breakfast
+		if two["does"] == "tavern" and randf() < 0.55:
+			_both_to_tavern(town.folk[StringName(two["who"][0])], town.folk[StringName(two["who"][1])])
 	var with := town.folk.values().filter(func(p: Settlement.Person) -> bool: return not p.wish.is_empty()).size()
 	var all := town.folk.values()
 	all.shuffle()
@@ -367,6 +392,8 @@ func wants(m: Townsman) -> Array:
 		if q == p:
 			continue
 		var b := bond(p, other)
+		if not pair_of(p.data.id, other).is_empty():
+			out.append([4.5, "pair", other, &"", 0])
 		if q.fed < 1.0 and b > 45.0 and town._meals(q) == 0:
 			for id: StringName in p.goods:
 				if Settlement._is_food(id) and p.has(id) > int(p.data.keeps.get(id, 0)):
@@ -413,6 +440,9 @@ func act(m: Townsman) -> bool:
 
 func send(m: Townsman, w: Array) -> bool:
 	_tried["%s %s %s" % [m.data.id, w[1], w[2]]] = _t + (60.0 if w[1] in ["buy", "sell", "food"] else 200.0)
+	if w[1] == "pair": # (nor need the other come to him then)
+		_tried["%s pair %s" % [m.data.id, w[2]]] = _t + 420.0
+		_tried["%s pair %s" % [w[2], m.data.id]] = _t + 420.0
 	var other := town.man(w[2])
 	if not m._linger_at(other.knight.position):
 		return false
@@ -460,13 +490,19 @@ func conversation(m: Townsman, other: Townsman, e: Dictionary) -> Dictionary:
 	var q := other.person
 	var id: StringName = e["item"]
 	var n := int(e["n"])
+	var two := pair_of(p.data.id, q.data.id)
+	var haggle: Array = two.get("deals", []) if randf() < 0.65 else []
 	match String(e["kind"]):
+		"pair":
+			return _of_old(p, q, two)
 		"buy", "food":
 			n = mini(n, int(q.wares.get(id, 0)))
 			var each := friendly_price(q, p, id)
 			n = mini(n, p.gold / each)
 			if n < 1:
 				return {}
+			if not haggle.is_empty():
+				return _pair_talk(haggle, p, q, two, {"item": id, "n": n, "pay": each * n}, func() -> void: strike(q, p, id, n, each))
 			var which := "buy_food" if e["kind"] == "food" else ("buy_friend" if bond(p, q.data.id) > 68.0 and randf() < 0.6 else ("buy_cold" if bond(p, q.data.id) < 40.0 else "buy"))
 			return _talk(words[which], p, q, {"item": id, "n": n, "pay": each * n}, func() -> void: strike(q, p, id, n, each))
 		"sell":
@@ -474,6 +510,8 @@ func conversation(m: Townsman, other: Townsman, e: Dictionary) -> Dictionary:
 			n = mini(mini(n, int(p.wares.get(id, 0))), q.gold / each)
 			if n < 1:
 				return {}
+			if not haggle.is_empty():
+				return _pair_talk(haggle, p, q, two, {"item": id, "n": n, "pay": each * n}, func() -> void: strike(p, q, id, n, each))
 			return _talk(words["sell_merchant" if q.data.id == &"jocelin" else "sell"], p, q, {"item": id, "n": n, "pay": each * n}, func() -> void: strike(p, q, id, n, each))
 		"mend":
 			return _talk(words["mend"], p, q, {"pay": MENDING}, func() -> void: _mend(p, q))
@@ -487,6 +525,81 @@ func conversation(m: Townsman, other: Townsman, e: Dictionary) -> Dictionary:
 			return _talk(words["peace"], p, q, {}, func() -> void: grow(p, q, 12.0))
 	var t := small_talk(m, other)
 	return t if not t.is_empty() and randf() < 0.6 else _talk(words["visit"], p, q, {})
+
+
+## Two with a tie of old meet, and do what they always do.
+func _of_old(p: Settlement.Person, q: Settlement.Person, two: Dictionary) -> Dictionary:
+	if two.is_empty():
+		return {}
+	var a: Settlement.Person = town.folk[StringName(two["who"][0])]
+	var b: Settlement.Person = town.folk[StringName(two["who"][1])]
+	match String(two["does"]):
+		"swap":
+			var mine := _spare(a, two["gives"][0])
+			var back := _spare(b, two["gives"][1])
+			if mine == &"" or back == &"":
+				return _pair_talk(two["idle"], p, q, two, {}, func() -> void: grow(p, q, 1.0))
+			var n := mini(a.has(mine) - int(a.data.keeps.get(mine, 0)), 2)
+			return _pair_talk(two["talks"], p, q, two, {"item": mine, "n": n, "back": back}, func() -> void: swap(a, b, mine, n, back))
+		"tavern":
+			return _pair_talk(two["talks"], p, q, two, {}, func() -> void: _both_to_tavern(a, b))
+		"lesson":
+			return _pair_talk(two["talks"], p, q, two, {}, func() -> void:
+				b.happy = minf(b.happy + 4.0, 100.0)
+				a.happy = minf(a.happy + 1.5, 100.0)
+				grow(a, b, 1.0))
+		"tales":
+			return _pair_talk(two["talks"], p, q, two, {}, func() -> void:
+				for one: Settlement.Person in [a, b]:
+					one.happy = minf(one.happy + 2.5, 100.0)
+				for tale: Dictionary in a.memory.slice(0, 2): # what the one has seen, the other knows now
+					remember(b, tale)
+				for tale: Dictionary in b.memory.slice(0, 2):
+					remember(a, tale)
+				grow(a, b, 1.0))
+	return _pair_talk(two["talks"], p, q, two, {}, func() -> void: grow(a, b, randf_range(-1.5, 1.5)))
+
+
+## One of these talks between the two; in the words the pair's first is 0, whoever of them has come.
+func _pair_talk(from: Array, p: Settlement.Person, q: Settlement.Person, two: Dictionary, facts: Dictionary, then: Callable) -> Dictionary:
+	var talk := _talk(from, p, q, facts, then, true)
+	if String(p.data.id) != two["who"][0]:
+		for line: Array in talk["lines"]:
+			line[0] = 1 - int(line[0])
+	return talk
+
+
+## The first of these he has more of than he needs.
+func _spare(p: Settlement.Person, ids: Array) -> StringName:
+	var have := ids.filter(func(id: String) -> bool: return p.has(StringName(id)) > int(p.data.keeps.get(StringName(id), 0)))
+	return StringName(have[randi() % have.size()]) if not have.is_empty() else &""
+
+
+## Goods for goods, and nobody counts.
+func swap(a: Settlement.Person, b: Settlement.Person, mine: StringName, n: int, back: StringName) -> void:
+	if a.has(mine) < n or b.has(back) < 1:
+		return
+	a.give(mine, -n)
+	b.give(mine, n)
+	b.give(back, -1)
+	a.give(back, 1)
+	deals += 1
+	for one: Settlement.Person in [a, b]:
+		one.happy = minf(one.happy + 3.0, 100.0)
+	grow(a, b, 2.0)
+	var m := town.man(a.data.id)
+	m.carry(Settlement.item(back))
+	town.man(b.data.id).carry(Settlement.item(mine))
+	if m.knight.visible:
+		m.knight.play_sound(&"pluck")
+	town.told()
+
+
+func _both_to_tavern(a: Settlement.Person, b: Settlement.Person) -> void:
+	if a.gold < Settlement.DRINK or b.gold < Settlement.DRINK or int(a.plan[0]) == _day() or int(b.plan[0]) == _day() or not Settlement.at_work:
+		return
+	a.plan = [_day(), &"tavern", b.data.id]
+	b.plan = [_day(), &"tavern", a.data.id]
 
 
 ## A little less for a friend, a little more for one he can't abide.
@@ -568,6 +681,9 @@ func small_talk(m: Townsman, other: Townsman) -> Dictionary:
 	var p := m.person
 	var q := other.person
 	var b := bond(p, q.data.id)
+	var two := pair_of(p.data.id, q.data.id)
+	if not two.is_empty() and randf() < 0.4:
+		return _pair_talk(two.get("idle", two["talks"]) if two["does"] == "swap" else two["talks"], p, q, two, {}, Callable())
 	if b < 38.0 and randf() < 0.35:
 		return _talk(words["tiff"], p, q, {}, func() -> void:
 			grow(p, q, -2.0)
@@ -810,6 +926,9 @@ func to_hunter(m: Townsman, all: bool = true) -> String:
 		kinds.append([2.2, "plan", {"with": p.plan[2]}])
 	if not p.wish.is_empty():
 		kinds.append([4.0, "wish", p.wish])
+	for two: Dictionary in words["pairs"]: # and of those he has always had to do with
+		if String(p.data.id) in two["who"]:
+			kinds.append([1.1, "tie", two])
 	if dearest(p) != &"":
 		kinds.append([0.8, "friend", {"with": dearest(p)}])
 	if dearest(p, true) != &"":
@@ -836,6 +955,8 @@ func to_hunter(m: Townsman, all: bool = true) -> String:
 func _to_him(p: Settlement.Person, kind: String, facts: Dictionary) -> String:
 	if kind == "season":
 		return town.talk._fresh(said_by(p.data.id, "season", String(town.season())))
+	if kind == "tie":
+		return town.talk._fresh(facts["says"][(facts["who"] as Array).find(String(p.data.id))])
 	var all := said_by(p.data.id, "hunter", kind)
 	if all.is_empty():
 		all = words["hunter_news"][kind]
@@ -958,7 +1079,14 @@ func alone(m: Townsman) -> String:
 func fill(line: String, facts: Dictionary) -> String:
 	var n := int(facts.get("n", 1))
 	var with := {"a": called(facts.get("a", &"")), "b": called(facts.get("b", &"")), "w": called(facts.get("with", &"")), "s": called(facts.get("who", &"")),
-		"pay": number(int(facts.get("pay", 0))), "ask": number(int(facts.get("pay", 0)) + maxi(int(facts.get("pay", 0)) / 3, 2)), "left": number(int(facts.get("left", 0))), "dream": String(facts.get("dream", "")), "dreamt": _whose(facts, "your", "yourself", "you did"), "dreamh": _whose(facts, "his", "himself", "he did")}
+		"pay": number(int(facts.get("pay", 0))), "ask": number(int(facts.get("pay", 0)) + maxi(int(facts.get("pay", 0)) / 3, 2)), "left": number(int(facts.get("left", 0))), "dream": String(facts.get("dream", "")), "dreamt": _whose(facts, "your", "yourself", "you did"), "dreamh": _whose(facts, "his", "himself", "he did") if not _is_woman(facts.get("who", &"")) else _whose(facts, "her", "herself", "she did")}
+	for k: Array in [["w", facts.get("with", &"")], ["s", facts.get("who", &"")]]: # {whe}, {whim}, {whis}: him who is {w}; {she}, {shim}, {shis}: him who is {s}
+		var she := _is_woman(k[1])
+		with[k[0] + "he"] = "she" if she else "he"
+		with[k[0] + "him"] = "her" if she else "him"
+		with[k[0] + "his"] = "her" if she else "his"
+	if facts.has("back"):
+		with["back"] = String(thing(facts["back"])[0])
 	if facts.has("item"):
 		var name_: Array = [facts["called"], "%ss" % facts["called"]] if facts.has("called") else thing(facts["item"])
 		if facts.has("called"):
@@ -967,12 +1095,17 @@ func fill(line: String, facts: Dictionary) -> String:
 		with["item"] = String(name_[2])
 	for key: String in with.keys():
 		with[key.capitalize()] = String(with[key]).left(1).to_upper() + String(with[key]).substr(1)
-	return line.format(with).replace("ne coins", "ne coin")
+	return line.format(with).replace(" one coins", " one coin").replace("One coins", "One coin")
 
 
 ## His dream as another says it: "an axe with my name" is "thy name" to him, "his name" of him.
 func _whose(facts: Dictionary, my: String, myself: String, i_did: String) -> String:
 	return String(facts.get("dream", "")).replace("myself", myself).replace(" my ", " %s " % my).replace("I did", i_did)
+
+
+func _is_woman(who: Variant) -> bool:
+	var p: Settlement.Person = town.folk.get(StringName(String(who)))
+	return p != null and p.data.woman
 
 
 func called(who: Variant) -> String:

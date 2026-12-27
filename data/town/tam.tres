@@ -2,6 +2,7 @@
 
 [ext_resource type="SpriteFrames" path="res://data/town/looks/tam.tres" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/tam_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/tam_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ldk53"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_fvl8v"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_j5hal"]
@@ -14,6 +15,8 @@ script = ExtResource("5_26syi")
 id = &"tam"
 display_name = "Tam"
 trade = "Lamplighter"
+epithet = "The guardian of light"
+age = 52
 order = 8
 home = &"tam"
 workplace = &"tam"
@@ -47,6 +50,21 @@ starts_with = {
 }
 gold = 16
 outgoing = 0.4
+evenings = {
+&"autumn": {
+&"stroll": 1.7
+},
+&"winter": {
+&"home": 1.2
+},
+&"spring": {
+&"stroll": 1.5
+},
+&"summer": {
+&"stroll": 1.4
+}
+}
+portrait = ExtResource("92_portrait")
 figure = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_ldk53")]([ExtResource("2_fvl8v"), ExtResource("3_j5hal"), ExtResource("4_jdp78")])
@@ -56,4 +74,4 @@ hood_tint = Color(0.72156864, 0.5254902, 0.23529412, 1)
 hair_dark = Color(0.23529412, 0.14117648, 0.078431375, 1)
 hair_light = Color(0.41568628, 0.26666668, 0.14901961, 1)
 tool = ExtResource("6_563xy")
-lines = PackedStringArray("No dark corners in my town!", "Forty fires, and only two feet", "The nights are getting long", "Always leave one light on")
+lines = PackedStringArray("As long as one flame burns, the dark has not won", "Thirty-nine... forty. Good.", "Do you carry a torch? Do you carry two?", "Who blew out this lamp?")

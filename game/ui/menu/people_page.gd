@@ -5,7 +5,7 @@ extends MenuPage
 ## happened lately and what he asks. What the player hasn't found out yet shows as a "?".
 
 const HAND := preload("res://assets/fonts/grenze_gotisch.woff2")
-const ROW_H := 20.0
+const ROW_H := 19.0
 const LIST_W := 138.0
 const SCALE := {&"hostile": Color("9c2f2a"), &"disliked": Color("c0643f"), &"neutral": Color("9a917f"), &"acquaintance": Color("b7a765"),
 	&"friendly": Color("8fae5c"), &"trusted": Color("5f9f86"), &"close": Color("d9b566")}
@@ -97,7 +97,7 @@ func _draw_row(m: Townsman, i: int, r: Rect2) -> void:
 		lit_bar(r)
 	else:
 		dashes(Vector2(r.position.x, r.end.y), r.size.x)
-	_face(m, Rect2(r.position + Vector2(2, 1), Vector2(18, 18)))
+	_face(m, Rect2(r.position + Vector2(2, 0.5), Vector2(18, 18)))
 	draw_string(HAND, r.position + Vector2(25, 11), m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, LIT if i == selected else CREAM)
 	_bar(Rect2(r.position + Vector2(25, 14), Vector2(LIST_W - 36, 3)), m.data.id)
 	if not _rel.quest(m.data.id).is_empty() or not m.person.wish.is_empty():
@@ -155,7 +155,7 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 		draw_rect(Rect2(r.position + Vector2(10, 4), Vector2(roundf(24 * share), 3)), [Color("8fbf6a"), Color("d6b14a"), Color("7fb0c8")][k])
 		if r.grow(2).has_point(_mouse):
 			_over = ["HAPPINESS", "MORALE", "YOUR NAME IN THE TOWN"][k]
-	y += 56
+	y += 53
 	# his nature
 	var cx := x
 	for t in who.traits:
@@ -166,7 +166,34 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 		draw_rect(Rect2(cx, y, wide, 14), LINE, false, 1.0)
 		draw_string(HAND, Vector2(cx + 6, y + 10), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, CREAM if known else FAINT)
 		cx += wide + 4
-	y += 20
+	y += 19
+	# whom he has most to do with (known once they are no strangers): their faces, and what they are to him
+	cx = x
+	for tie: Array in _town.minds.ties(npc):
+		var other := _town.man(tie[0])
+		if other == null:
+			continue
+		var r := Rect2(cx, y - 2, 20, 20)
+		var known := _rel.level(npc) >= 3
+		if known:
+			_face(other, r)
+		else:
+			draw_rect(r, Color("171412"))
+			draw_rect(r, LINE, false, 1.0)
+			text_mid("?", r.get_center() + Vector2(0, 3), FAINT)
+		if known:
+			var called := other.data.display_name
+			draw_string(HAND, Vector2(cx + 24, y + 11), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, CREAM)
+			var wide := 30.0 + HAND.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			if Rect2(cx, y - 2, wide, 20).has_point(_mouse):
+				_over = "%s: %s" % [called.to_upper(), String(tie[1]).to_upper()]
+			cx += wide + 4
+		else:
+			if r.has_point(_mouse):
+				_over = "A FRIEND WOULD TELL YOU"
+			cx += 26
+	if cx > x:
+		y += 21
 	for row: Array in [["hobby", "note", who.hobby], ["fear", "frown", who.fear]]:
 		sign_at(row[1], Vector2(x, y))
 		var known: bool = StringName(row[0]) in card["knows"]
@@ -174,7 +201,7 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 		if Rect2(x, y, w, 10).has_point(_mouse):
 			_over = String(row[0]).to_upper()
 		y += 12
-	y += 3
+	y += 1
 	# what he likes, and what he doesn't
 	for i in TASTES.size():
 		var at := Vector2(x + (i % 2) * (w / 2.0), y + (i / 2) * 21)
@@ -196,6 +223,8 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 			text_right(ask["state"], Vector2(x + w, y + 11), GOLD if ask["given"] else DIM)
 			y += 21
 	# what happened lately
+	if y + 30.0 > page.end.y:
+		return
 	heading("LATELY", Vector2(x, y + 6), w)
 	y += 11
 	cx = x
@@ -228,7 +257,7 @@ static func asked(town: Settlement, rel: Relations, npc: StringName) -> Array[Di
 			"state": "%s%s" % [_count(bag, p.wish), "   %d DAYS LEFT" % maxi(int(word["until"]) - rel.day(), 0) if not word.is_empty() else ""]})
 	var q := rel.quest(npc)
 	if not q.is_empty():
-		out.append({"item": q["item"], "n": q["n"], "short": town.minds.fill("{Goods}", q) if rel.card(npc)["on_quest"] else "Talk to him. He needs help.", "given": rel.card(npc)["on_quest"],
+		out.append({"item": q["item"], "n": q["n"], "short": town.minds.fill("{Goods}", q) if rel.card(npc)["on_quest"] else town.folk[npc].data.say("Talk to him. He needs help."), "given": rel.card(npc)["on_quest"],
 			"state": _count(bag, q) if rel.card(npc)["on_quest"] else "NOT YET ACCEPTED"})
 	return out
 
