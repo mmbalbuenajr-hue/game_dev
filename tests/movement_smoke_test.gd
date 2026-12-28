@@ -3509,6 +3509,7 @@ func _river_checks() -> void:
 	player.global_position = back
 	player.reset_physics_interpolation()
 	await _test_chat(player)
+	await _test_leaving(player)
 	# running through the shallows (into them and back out)
 	soaking.amount = 0.0
 	var ran := 0.0
@@ -6192,3 +6193,40 @@ func _test_chat(player: Player) -> void:
 	for e: Array in ChatBox.EMOTES:
 		fine = fine and SpeechBubble.EMOTES.has(e[0]) and (SpeechBubble.EMOTES[e[0]] as Array).all(func(row: String) -> bool: return row.length() == 9)
 	_check(fine, "every emote has its picture")
+
+
+## Crown & Conquest: Esc asks before it leaves.
+func _test_leaving(player: Player) -> void:
+	var board := ConquestScreen.of(self)
+	board.open_test()
+	board.press("auto")
+	await _tap(KEY_ESCAPE)
+	_check(board.visible and board.asking, "Esc asks first")
+	await _tap(KEY_ESCAPE)
+	_check(board.visible and not board.asking and board.step == ConquestScreen.Step.SETUP and not board.box().army().units.is_empty(), "Esc again: he stays, his army too")
+	board.ready_up()
+	for i in 1200:
+		await process_frame
+		if board.step == ConquestScreen.Step.FIGHT and board.game.fight.tick > 5:
+			break
+	await _tap(KEY_ESCAPE)
+	var tick := board.game.fight.tick
+	for i in 40:
+		await process_frame
+	_check(board.asking and board.step == ConquestScreen.Step.FIGHT and board.game.fight.tick == tick, "the fight waits for his answer (%d)" % tick)
+	await _tap(KEY_F)
+	_check(not board.visible and not board.asking and not player.talking, "F: he leaves")
+	board.open_test()
+	board.press("auto")
+	board.ready_up()
+	for i in 1200:
+		await process_frame
+		if board.step == ConquestScreen.Step.FIGHT:
+			break
+	board.skip()
+	await process_frame
+	await _tap(KEY_ESCAPE)
+	_check(not board.visible, "once it is over he isn't asked")
+	for b in board.boxes: # as it was
+		if b:
+			b.set_army(ConquestArmy.new())

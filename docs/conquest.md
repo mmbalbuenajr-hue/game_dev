@@ -177,3 +177,8 @@ abilities (`LOOKS`) and the ground (`GROUND`).
 ## Pictures
 Our own drawing (`tools/make_conquest_art.py`): small, big heads, thick dark outline, big weapons. `<id>.png` 16 frames of 60 x 40, feet on row
 35, looking right; `<id>_carved.png` light and dark wood; `tiles.png`, `rim.png`, `cloth.png`, `fx.png`, `states.png`.
+
+## Leaving, and what is on the board
+Esc (and F9) asks "Leave the game?" (`ConquestScreen.ask_to_leave`): Esc again or the gold button stays, F or "Leave" leaves. Against a
+townsman or the computer the fight waits meanwhile; against another hunter it goes on. Once the match is over Esc leaves at once.
+In the box a figurine that stands on the board has a green edge, green ground and a tag with how many of it stand there.

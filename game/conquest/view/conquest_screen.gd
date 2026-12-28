@@ -5,7 +5,7 @@ extends MenuPage
 ## Whom he plays (Kind): a townsman (Conversation), another hunter (ConquestDuels), nobody (he looks on at a table in the town or
 ## at two hunters), or the test board (F9, `debug_conquest`): against the computer, both sides by hand, or two computers.
 ## Mouse: a figurine in the box, then a tile; or drag it; a figurine on the board: drag to move, right click to take it back.
-## Keys: 1-3 the army, F ready / go on, 1 2 4 speed in the fight, Esc leaves. Group conquest_screen; made by main.gd.
+## Keys: 1-3 the army, F ready / go on, 1 2 4 speed in the fight, Esc asks whether he wants to leave (`ask_to_leave`). Group conquest_screen; made by main.gd.
 
 enum Kind { TEST, TOWN, DUEL, WATCH }
 enum Step { OFF, SETUP, WAIT, REVEAL, FIGHT, DONE }
@@ -26,6 +26,7 @@ const MAN_H := 11.0 ## a row of it
 const TALL := 10 ## the size of the writing
 const GREEN := Color("8fbf6a")
 const WARM := Color(0.45, 0.29, 0.14, 0.9)
+const ASK := Rect2(210, 122, 220, 92) ## "Leave the game?"
 const AGAINST: Array[String] = ["the computer", "both are me", "only watch"]
 
 var kind: Kind = Kind.TEST
@@ -70,6 +71,9 @@ var _pulls: bool = false # he drags the box's bar
 var _clock: float = 0.0 # s left to set up
 var _words: String = "" # what the other says at the end
 var _wants_again: bool = false # the other hunter
+var _heard: float = 0.0 # s since the host was told that the townsman is busy with him
+var asking: bool = false ## "Leave the game?" is on the screen
+var _ask_mouse := Vector2(-100, -100)
 
 
 func _ready() -> void:
@@ -268,6 +272,39 @@ func close() -> void:
 	visible = false
 
 
+## Esc: nothing is lost once the match is over; before that he is asked first. (F9 closes the board this way, too.)
+func ask_to_leave() -> void:
+	if step == Step.DONE:
+		close()
+		return
+	asking = true
+	_ask_mouse = _mouse
+	_mouse = Vector2(-100, -100) # (nothing behind it is pointed at)
+	_held = false
+	_pulls = false
+	_board.over = Vector2i(-1, -1)
+	_board.pointed = -1
+
+
+func stay() -> void:
+	asking = false
+	_mouse = _ask_mouse
+
+
+func _ask_buttons() -> Array: # [words, rect, stay]
+	return [["Keep playing" if kind != Kind.WATCH else "Keep watching", Rect2(ASK.position.x + 12, ASK.end.y - 28, 96, 17), true], ["Leave", Rect2(ASK.end.x - 108, ASK.end.y - 28, 96, 17), false]]
+
+
+func _what_is_lost() -> String:
+	if kind == Kind.WATCH:
+		return "The game goes on without you."
+	if kind == Kind.DUEL:
+		return "Your game with %s ends." % game.names[1 - side]
+	if step == Step.SETUP:
+		return "Your army stays as it is."
+	return "If you leave now, you lose this game." if kind == Kind.TOWN else "This fight ends."
+
+
 func _leave() -> void:
 	if kind == Kind.TOWN and step in [Step.REVEAL, Step.FIGHT]: # he gets up from the table: lost
 		_gave_up = true
@@ -277,6 +314,7 @@ func _leave() -> void:
 	if table and table.ticked.is_connected(_on_ticked):
 		table.ticked.disconnect(_on_ticked)
 	step = Step.OFF
+	asking = false
 	for item in _hidden:
 		if is_instance_valid(item):
 			item.visible = true
@@ -565,7 +603,9 @@ func _process(delta: float) -> void:
 		return
 	if rival: # (he waits for him: no walking off to work)
 		rival.listen()
-		if Coop.guest() and fmod(_t, 6.0) < delta:
+		_heard += delta
+		if Coop.guest() and _heard > 6.0:
+			_heard = 0.0
 			Coop.ask(&"talk", [rival.data.id])
 	if table and table.state == ConquestTableGame.State.GONE and step != Step.DONE:
 		close()
@@ -576,6 +616,10 @@ func _process(delta: float) -> void:
 			if box().army().units.is_empty():
 				press("auto")
 			ready_up()
+	if asking and step == Step.DONE: # it ended meanwhile: he sees how
+		stay()
+	if asking and kind in [Kind.TEST, Kind.TOWN] and step != Step.SETUP:
+		delta = 0.0 # the fight waits for his answer (another hunter doesn't)
 	_t += delta
 	_board.position = _off() + BOARD_AT
 	match step:
@@ -863,6 +907,19 @@ func _own_cell(at: Vector2) -> Vector2i:
 
 func _gui_input(event: InputEvent) -> void:
 	accept_event()
+	if asking:
+		if event is InputEventMouse:
+			_ask_mouse = (event as InputEventMouse).position - _off()
+		var click := event as InputEventMouseButton
+		if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			for b: Array in _ask_buttons():
+				if (b[1] as Rect2).has_point(_ask_mouse):
+					if b[2]:
+						stay()
+					else:
+						close()
+					return
+		return
 	if event is InputEventMouse:
 		_mouse = (event as InputEventMouse).position - _off()
 	if step == Step.OFF or game == null:
@@ -992,20 +1049,26 @@ func _drop(dragged: bool = false) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_conquest"):
-		if visible:
-			close()
-		else:
+		if visible and not asking:
+			ask_to_leave()
+		elif not visible:
 			open_test()
 		get_viewport().set_input_as_handled()
 		return
 	if not visible or not event.is_pressed() or event is InputEventMouse:
 		return
 	get_viewport().set_input_as_handled()
+	if asking: # Esc once more: he stays
+		if event.is_action_pressed(&"pause"):
+			stay()
+		elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
+			close()
+		return
 	if event.is_action_pressed(&"pause"):
 		if _hand != &"":
 			_hand = &""
 		else:
-			close()
+			ask_to_leave()
 	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
 		match step:
 			Step.SETUP:
@@ -1073,6 +1136,16 @@ func _draw_front() -> void:
 	if _hand != &"":
 		var tex := _board.picture(_hand, true)
 		_front.draw_texture_rect_region(tex, Rect2((_mouse - ConquestBoardView.STAND + Vector2(0, 6)).round(), ConquestBoardView.FRAME), Rect2(Vector2.ZERO, ConquestBoardView.FRAME), Color(1, 1, 1, 0.92))
+	if asking:
+		_front.draw_rect(FRAME.grow(-3), Color(0.01, 0.01, 0.015, 0.6))
+		UiFrame.gilded(_front, ASK)
+		FigurineArt.write_mid(_front, "Leave the game?" if kind != Kind.WATCH else "Stop watching?", Vector2(320, ASK.position.y + 27), 18, LIT)
+		FigurineArt.write_mid(_front, _what_is_lost(), Vector2(320, ASK.position.y + 45), 12, CREAM)
+		for b: Array in _ask_buttons():
+			var on: bool = b[2]
+			var at: Rect2 = b[1]
+			brass(_front, at, on, at.has_point(_ask_mouse))
+			FigurineArt.write_mid(_front, b[0], at.get_center() + Vector2(0, 4), 12, Color("241509") if on else LIT)
 
 
 func _big(words: String, y: float, a: float) -> void:
@@ -1199,6 +1272,7 @@ func _draw_shelf() -> void:
 		var d := all[i]
 		var left := int(free.get(d.id, 0)) - (army.count_of(d.id) if step == Step.SETUP else 0)
 		var on := d.id == _hand and _from.x < 0
+		var stands := army.count_of(d.id) # so many of him are on the board now
 		var may := step == Step.SETUP and _can_join(d)
 		var out_ := _over_bonus != null and not _belongs(d, _over_bonus) # (he looks at a bonus this one has no part in)
 		var edge := GOLD if on else LINE
@@ -1208,9 +1282,11 @@ func _draw_shelf() -> void:
 			pair = ConquestPairs.shared(thought, d)
 		if not on and (not pair.is_empty() or (_over_bonus and not out_)):
 			edge = Color("c79a4e")
-		plate(r, WARM if on else (Color(0.2, 0.17, 0.13, 0.9) if r.has_point(_mouse) and step == Step.SETUP else Color(0.03, 0.035, 0.045, 0.75)), edge)
+		if stands > 0 and not on:
+			edge = GREEN
+		plate(r, WARM if on else Color(0.17, 0.27, 0.13, 0.95) if stands > 0 else (Color(0.2, 0.17, 0.13, 0.9) if r.has_point(_mouse) and step == Step.SETUP else Color(0.03, 0.035, 0.045, 0.75)), edge)
 		var dim := 0.35 if out_ else 1.0
-		draw_texture_rect_region(_board.picture(d.id, true), Rect2(r.position + Vector2(1, 1), Vector2(30, 34)), Rect2(14, 5, 30, 34), Color(dim, dim, dim) if left > 0 else Color(0.35, 0.33, 0.32, 0.8))
+		draw_texture_rect_region(_board.picture(d.id, true), Rect2(r.position + Vector2(1, 1), Vector2(30, 34)), Rect2(14, 5, 30, 34), Color(dim, dim, dim) if left > 0 else Color(0.62 * dim, 0.60 * dim, 0.58 * dim) if stands > 0 else Color(0.35, 0.33, 0.32, 0.8))
 		pen(str(d.cost), r.position + Vector2(3, 10), 11, GOLD if left > 0 else FAINT)
 		if left > 1:
 			FigurineArt.lined(self, "x%d" % left, r.position + Vector2(36 - FigurineArt.wide("x%d" % left, TALL), 33), TALL, LIT)
@@ -1224,6 +1300,12 @@ func _draw_shelf() -> void:
 			else:
 				var bright := 1.0 if gain == ConquestPairs.Gain.ADDS or his[k] in pair or his[k] == _over_bonus else 0.45
 				FigurineArt.emblem(self, his[k], at, FigurineArt.Rim.NONE, Color(bright * dim, bright * dim, bright * dim))
+		if stands > 0: # a green edge, and a green tag with how many
+			draw_rect(r.grow(-1), Color(GREEN, 0.55), false, 1.0)
+			var tag := Rect2(r.position + Vector2(2 if his.size() < 3 else 14, r.size.y - 12), Vector2(10, 10))
+			draw_rect(tag, Color("1d2b14"))
+			draw_rect(tag.grow(-1), GREEN)
+			FigurineArt.write_mid(self, str(stands), tag.get_center() + Vector2(0, 3), TALL, Color("16210f"))
 	if all.is_empty() and _only:
 		paragraph("You have none of these.", BOX.position + Vector2(8, 14), BOX.size.x - 12, DIM)
 
@@ -1447,7 +1529,7 @@ func _draw_card(r: Rect2) -> void:
 		draw_texture_rect_region(_board.picture(d.id, true), Rect2(r.position + Vector2(8, 7), Vector2(30, 34)), Rect2(14, 5, 30, 34))
 		write_figurine(self, r, d)
 	else:
-		FigurineArt.passage(self, "Click a figurine, then a place in your three rows. Right click takes it off. The same coat of arms: they belong together. If it shines gold, this one brings a bonus now." if step == Step.SETUP \
+		FigurineArt.passage(self, "Click a figurine, then a place in your three rows. Right click takes it off. Green: it is on the board. The same coat of arms: they belong together. If it shines gold, this one brings a bonus now." if step == Step.SETUP \
 			else "The figurines fight alone now. Point at one to see what it can do.", r.position + Vector2(9, 18), r.size.x - 18, 12, FigurineArt.INK, 12.5)
 
 
