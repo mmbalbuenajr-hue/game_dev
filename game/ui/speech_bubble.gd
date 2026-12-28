@@ -3,6 +3,8 @@ extends Node2D
 ## A pixel-art chat bubble over a character's head (a special skill's name: "SHIELD SLAM!"). Pops in
 ## with a little overshoot, holds, then rises and fades. Drawn in world pixels (Grenze Gotisch, a readable
 ## medieval hand, in capitals and small letters). SpeechBubble.say(parent, text) makes one; a new one replaces the old.
+## Nobody disappears behind one: while a hunter stands behind it, it slides to the side he isn't on (`_slip`), and as long as it still
+## covers him the paper is clear and the writing light (`see_through`).
 
 const FONT := preload("res://assets/fonts/grenze_gotisch.woff2")
 const FONT_SIZE := 12
@@ -47,6 +49,8 @@ var emote: String = ""
 var _lines: PackedStringArray = PackedStringArray()
 var hold: float = 1.1
 var lean: float = 0.0 ## -1: it hangs over to the left of its tail, 1: to the right (two who talk face to face)
+var see_through: float = 0.0 ## 0 paper .. 1 clear
+var _slip: float = 0.0 # as `lean`, to let somebody behind it be seen
 var _t: float = 0.0
 var _size: Vector2i
 
@@ -99,24 +103,46 @@ func _process(delta: float) -> void:
 		position.y -= delta * 14.0
 		if k >= 1.0:
 			queue_free()
+	var behind := _behind(0.0) if lean == 0.0 else null
+	var aside := 0.0
+	if behind:
+		aside = signf(_slip) if _slip != 0.0 else (-1.0 if behind.body_position().x > global_position.x else 1.0)
+	_slip = move_toward(_slip, aside, delta * 7.0)
+	see_through = move_toward(see_through, 1.0 if _behind(_slip) else 0.0, delta * 6.0)
 	queue_redraw()
+
+
+## The hunter it would cover if it hung so far over, null: nobody.
+func _behind(slip: float) -> Player:
+	var r := Rect2(global_position + Vector2(_left(slip), -_size.y), _size)
+	for p: Player in Coop.players(get_tree()):
+		if p != get_parent() and p.is_visible_in_tree() and r.intersects(Rect2(p.body_position() + Vector2(-8, -28), Vector2(16, 30))):
+			return p
+	return null
+
+
+func _left(slip: float) -> int:
+	return -_size.x / 2 + roundi((lean + slip) * (_size.x / 2 - 7))
 
 
 func _draw() -> void:
 	var w := _size.x
 	var h := _size.y
-	var x0 := -w / 2 + roundi(lean * (w / 2 - 9))
+	var x0 := _left(_slip)
 	var y0 := -h
+	var ink := Color(INK, 1.0 - see_through * 0.6)
+	var paper := Color(PAPER.lerp(INK, see_through), 1.0 - see_through * 0.8)
 	# Body: a rounded box (1 px corners cut), dark ink outline, paper fill with a shaded bottom row.
 	var r := Rect2i(x0, y0, w, h)
-	_box(r, INK)
-	_box(r.grow(-1), PAPER)
-	draw_rect(Rect2(x0 + 1, y0 + h - 2, w - 2, 1), PAPER_SHADE)
+	_frame(r, ink)
+	_box(r.grow(-1), paper)
+	if see_through < 0.5:
+		draw_rect(Rect2(x0 + 1, y0 + h - 2, w - 2, 1), PAPER_SHADE)
 	# Tail, pointing down to the speaker.
 	for i in 3:
-		draw_rect(Rect2(-2 + i, y0 + h - 1 + i, 4 - 2 * i, 1), PAPER if i < 2 else INK)
-		draw_rect(Rect2(-3 + i, y0 + h - 1 + i, 1, 1), INK)
-		draw_rect(Rect2(2 - i, y0 + h - 1 + i, 1, 1), INK)
+		draw_rect(Rect2(-2 + i, y0 + h - 1 + i, 4 - 2 * i, 1), paper if i < 2 else ink)
+		draw_rect(Rect2(-3 + i, y0 + h - 1 + i, 1, 1), ink)
+		draw_rect(Rect2(2 - i, y0 + h - 1 + i, 1, 1), ink)
 	# Gold sparks at the corners on the pop.
 	if _t < 0.45:
 		var a := 1.0 - _t / 0.45
@@ -127,7 +153,10 @@ func _draw() -> void:
 	# The text, with a one-pixel drop shadow.
 	for i in _lines.size():
 		var base := Vector2(x0 + 5, y0 + 11 + LEADING * i)
-		draw_string(FONT, base, _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
+		if see_through > 0.0: # (light, with a dark edge, so that it can be read on whatever is behind)
+			for o: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				draw_string(FONT, base + o * 0.7, _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(INK, see_through * 0.75))
+		draw_string(FONT, base, _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT.lerp(Color("fff0cc"), see_through))
 	if EMOTES.has(emote):
 		var bob := roundf(sin(_t * 9.0)) if text == "" and _t < 1.6 else 0.0 # alone it hops a little
 		picture(self, emote, Vector2(x0 + w - 14, y0 + (h - (EMOTES[emote] as Array).size()) / 2 + bob))
@@ -164,6 +193,17 @@ static func fold(words: String, most: float = LINE) -> PackedStringArray:
 			line = longer
 	out.append(line)
 	return out
+
+
+## Only the outline, so that the paper inside can be clear.
+func _frame(r: Rect2i, c: Color) -> void:
+	draw_rect(Rect2(r.position.x + 1, r.position.y, r.size.x - 2, 1), c)
+	draw_rect(Rect2(r.position.x + 1, r.end.y - 1, r.size.x - 2, 1), c)
+	draw_rect(Rect2(r.position.x, r.position.y + 1, 1, r.size.y - 2), c)
+	draw_rect(Rect2(r.end.x - 1, r.position.y + 1, 1, r.size.y - 2), c)
+	for x: int in [r.position.x + 1, r.end.x - 2]: # the cut corners
+		for y: int in [r.position.y + 1, r.end.y - 2]:
+			draw_rect(Rect2(x, y, 1, 1), c)
 
 
 func _box(r: Rect2i, c: Color) -> void:

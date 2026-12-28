@@ -1216,6 +1216,8 @@ func _process(delta: float) -> void:
 		_ghost.queue_redraw()
 	var busy := player.on_boards or player.is_riding() or data or player.is_resting() or get_tree().get_nodes_in_group(&"station_panel").any(
 		func(n: Node) -> bool: return (n as Control).visible)
+	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
+	busy = busy or town != null and town.faced(player) != null # (F is a word with the one before him)
 	var near := Vector3i.MAX if busy else _use_near(player.global_position)
 	if near != _near_use:
 		_near_use = near

@@ -197,3 +197,12 @@ See [relationships.md](relationships.md).
 23 x 14 tiles on High Street, the heart of the evenings: hearth and long tables left, three tables for Crown & Conquest right with Ansel's counter over them, two back rooms' worth of beds behind the wall.
 The hunter's lodge made room for it and stands now between the smithy and the hunter's house; where it was is the bard's cottage now. An older save gets the new town on
 loading: what lay in the town's chests goes into the new ones, what he had built in the town himself comes back as pieces in his chests (`Home.load_state`).
+
+## Room for each other, and a word with them
+- Nobody stands in anybody: `Townsman.BODY` is the ground between two (14 px beside, 9 px before each other). Whoever goes somewhere ends beside those who
+  stand or are going there (`TownGrid.way`, `taken`), goes round whoever is in his way (`_step_round`), and steps aside when he stands in somebody
+  (`_make_room`; at his work he stays). In a narrow door, after 2.5 s, two squeeze past each other. Only where a hunter can see it; hunters count, too.
+- F talks to the one the hunter faces (`Settlement.faced`), on his feet or in his seat, before it does anything with the bench or whatever else is near.
+- A `SpeechBubble` that would cover a hunter slides to the side and turns clear.
+- Heads: `seat` in `tools/make_townsfolk_art.py` puts every head drawn by hand where the knight's is and brings the chin down to the collar; `throat` fills
+  in the neck; `NUDGE` for those a feather or a tail of hair leads astray.

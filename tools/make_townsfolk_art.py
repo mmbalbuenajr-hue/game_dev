@@ -318,6 +318,10 @@ def drawn(who: str, row: int) -> np.ndarray:
         a = np.zeros((48, 48, 4), np.uint8)
         low = {"hob": 2, "ansel": 2, "jocelin": 1, "rowan": 1, "bart": 1, "hodge": 1, "aldous": 1, "garrick": 1, "edith": 1, "oswin": 1}.get(who, 0)  # (their chins are higher)
         a[10 + low:34 + low, 10:38] = cut(who)[:24, row * 28:row * 28 + 28]
+        if who == "hodge" and name == "west":  # (a loose bit before his chin)
+            on = a[..., 3] > 0
+            first = np.nonzero(on[:22 + low].any(0))[0][0]
+            a[22 + low:, :first + 1] = 0
         return a
     h = DRAWN[who]
     x0, y0, rows = h["views"][name.replace("west", "east")]
@@ -403,6 +407,49 @@ def along(p, a, b):
     ab = b - a
     t = ((p - a) @ ab) / max(ab @ ab, 1e-6)
     return t, np.linalg.norm(p - (a + np.clip(t, 0, 1)[..., None] * ab), axis=-1)
+
+
+SEAT: dict = {}
+NUDGE: dict = {("lucan", 0): -1, ("lucan", 1): -1, ("rowan", 3): 1}  # (who, row) -> px to the right, where a feather or a tail of hair leads `seat` astray
+
+
+def seat(who: str, row: int, face: np.ndarray, fig: np.ndarray, at: tuple, dx: int, neck: float) -> tuple:
+    """How far a head drawn by hand is moved so that the skull is where the knight's is, over the neck, and the chin comes down to
+    the collar. Worked out once, from the first picture standing still; the same for all others."""
+    if (who, row) not in SEAT:
+        on = face[..., 3] > 0
+        top = np.nonzero(on.any(1))[0][0]
+        his = HEADS[row][HEAD][..., 3] > 0
+        ktop = np.nonzero(his.any(1))[0][0]
+        middle = lambda q: np.median(np.nonzero(q)[1])
+        ox = int(round(middle(his[ktop + 2:ktop + 11]) + dx - (middle(on[top + 2:top + 11]) + at[0]))) + NUDGE.get((who, row), 0)
+        x = int(round(neck))
+        gaps = []
+        for c in range(x - 2, x + 2):
+            h = np.nonzero(on[:, np.clip(c - at[0] - ox, 0, 47)])[0]
+            b = np.nonzero(fig[at[1] + 24:, c, 3])[0]
+            if len(h) and len(b):
+                gaps.append(at[1] + 24 + b[0] - (h[-1] + at[1]))
+        oy = int(np.clip(min(gaps), 0, 2)) if gaps else 0
+        SEAT[who, row] = (ox, oy)
+    return SEAT[who, row]
+
+
+def throat(out: np.ndarray, face: np.ndarray, at: tuple, neck: float, skin: str) -> None:
+    """His neck, wherever there would be nothing between the head and the shoulders."""
+    x = int(round(neck))
+    for c in range(x - 3, x + 3):
+        if not 0 <= c < FRAME or not 0 <= c - at[0] < 48:
+            continue
+        h = np.nonzero(face[:, c - at[0], 3])[0]
+        if not len(h):
+            continue
+        b = np.nonzero(out[max(at[1] + 24, 0):, c, 3])[0]
+        if not len(b):
+            continue
+        for y in range(h[-1] + at[1], at[1] + 24 + b[0]):
+            if 0 <= y < FRAME and out[y, c, 3] == 0:
+                out[y, c] = (*(INK if c in (x - 3, x + 2) else R[skin][1].astype(int)), 255)
 
 
 def dress(fig, legs, top, m: dict, row: int, j) -> None:
@@ -659,7 +706,14 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
     lay(fig)
     if back is not None and not behind:
         lay(back[0])
-    lay(face, int(np.floor(hx)) - 24, int(round(hy)) - 24)
+    at = (int(np.floor(hx)) - 24, int(round(hy)) - 24)
+    if "drawn" in m and hat:
+        if (m["drawn"], row) not in SEAT and (clip, col) != ("idle", 0):
+            man(m, "idle", row, 0)
+        ox, oy = seat(m["drawn"], row, face, fig, at, dx, j("neck")[0])
+        at = (at[0] + ox, at[1] + oy)
+        throat(out, face, at, j("neck")[0], m["skin"])
+    lay(face, *at)
     lay(arm)
     # --- tall, short: a row more or less at the thighs (and in his middle)
     for _ in range(max(m.get("tall", 0), 0)):

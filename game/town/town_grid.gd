@@ -78,8 +78,9 @@ func is_free(t: Vector2i) -> bool:
 
 
 ## The way from `from` to a free tile near `at` (within `reach` px of it), or empty. `sides`: only east or west of
-## it. `same_room`: not through the wall behind a piece.
-func way(from: Vector2, at: Vector2, reach: float, sides: bool = false) -> PackedVector2Array:
+## it. `same_room`: not through the wall behind a piece. `taken`: where others stand or go to; he ends beside them, and rather
+## goes round those who stand (`round_`).
+func way(from: Vector2, at: Vector2, reach: float, sides: bool = false, taken: Array[Vector2] = [], round_: Array[Vector2] = []) -> PackedVector2Array:
 	var here := Vector2i((from / 16.0).floor())
 	if not is_free(here):
 		here = nearest_free(here)
@@ -91,14 +92,25 @@ func way(from: Vector2, at: Vector2, reach: float, sides: bool = false) -> Packe
 			var t := middle + Vector2i(x, y)
 			var c := Vector2(t * 16) + Vector2(8, 8)
 			var d := c.distance_to(at)
-			if d <= reach and is_free(t) and (not indoors or _home.is_indoor(t)) and (not sides or (absf(c.y - at.y) < 12.0 and absf(c.x - at.x) > 9.0)):
+			if d <= reach and is_free(t) and (not indoors or _home.is_indoor(t)) and (not sides or (absf(c.y - at.y) < 12.0 and absf(c.x - at.x) > 9.0)) and not taken.any(func(o: Vector2) -> bool: return Townsman.nearness(c, o) < 1.0):
 				spots.append([d + 0.05 * c.distance_to(from), t])
 	spots.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var tiles: Array = round_.map(func(o: Vector2) -> Vector2i: return Vector2i((o / 16.0).floor())).filter(func(t: Vector2i) -> bool: return region.has_point(t))
+	for t: Vector2i in tiles:
+		_grid.set_point_weight_scale(t, 5.0)
+	var path := PackedVector2Array()
 	for i in mini(spots.size(), 5):
-		var path := _grid.get_point_path(here, spots[i][1])
+		path = _grid.get_point_path(here, spots[i][1])
 		if not path.is_empty():
-			return path
-	return PackedVector2Array()
+			break
+	for t: Vector2i in tiles:
+		_grid.set_point_weight_scale(t, 1.0)
+	return path
+
+
+## May somebody's feet be there?
+func has_ground(at: Vector2) -> bool:
+	return [Vector2(-4, -3), Vector2(4, -3), Vector2(-4, 3), Vector2(4, 3)].all(func(o: Vector2) -> bool: return is_free(Vector2i(((at + o) / 16.0).floor())))
 
 
 func nearest_free(t: Vector2i) -> Vector2i:

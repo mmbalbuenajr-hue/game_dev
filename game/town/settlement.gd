@@ -1120,6 +1120,28 @@ func is_talking(who: Townsman) -> bool:
 
 
 ## The player talks to him (Conversation).
+## The one the hunter turns to: he stands right before him, on his feet or in his seat. F talks to him then, before it does anything
+## with the bench he sits on or whatever else is near. null: nobody.
+func faced(player: Player) -> Townsman:
+	if player.on_boards or player.is_resting() or player.is_riding() or player.in_boat() or player.is_flying():
+		return null
+	var look := Vector2.from_angle(PI / 4.0 * [&"east", &"south_east", &"south", &"south_west", &"west", &"north_west", &"north", &"north_east"].find(player.facing))
+	var best: Townsman = null
+	var least := INF
+	for m in _men:
+		if m.knight == null or m.knight.rest.kind == RestPose.Kind.LIE or not m.knight.visible:
+			continue
+		var way := m.knight.position - player.global_position
+		var far := way.length()
+		if far > (34.0 if m.is_seated() else 28.0) or far > 13.0 and absf(look.angle_to(way)) > deg_to_rad(48.0):
+			continue
+		far += absf(look.angle_to(way)) * 6.0
+		if far < least:
+			least = far
+			best = m
+	return best
+
+
 func converse(who: Townsman) -> void:
 	if _talks:
 		_talks.open(who)

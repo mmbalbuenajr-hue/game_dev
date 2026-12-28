@@ -5718,6 +5718,55 @@ func _conquest_town_checks() -> void:
 	_check(club.answer(bart) == [false, "cold"], "but nobody plays with somebody he can't stand")
 	rel.card(&"bart")["score"] = 20.0
 	bart.role = &"work"
+	# F: rather the one before him than the bench he sits on
+	var words_ := get_first_node_in_group(&"conversation") as Conversation
+	var seat := town.seat_near(bart, TownPlan.SQUARE * 16.0, 12.0 * 16.0, false)
+	bart._seat = seat
+	bart.doing = Townsman.Do.SIT
+	bart._sit_down()
+	_check(bart.is_seated(), "Bart sits on a bench")
+	for off: Vector2 in [Vector2(0, 14), Vector2(0, 22), Vector2(14, 10)]:
+		p.global_position = bart.knight.position + off
+		p.facing = Player.facing_from(-off)
+		_check(p.interact_ahead() and words_.visible and not p.is_resting(), "F before him (%s): a talk, not a seat" % off)
+		words_.close()
+		await _frames(2)
+	p.facing = &"south"
+	p.global_position = bart.knight.position + Vector2(0, 22)
+	_check(town.faced(p) == null, "with his back to him it is nobody he talks to")
+	bart._get_up()
+	# nobody stands in anybody: he steps aside, and goes round
+	var open := TownPlan.SQUARE * 16.0 + Vector2(-56, 40)
+	p.global_position = open + Vector2(200, 0)
+	var hob := town.man(&"hob")
+	hob._get_up()
+	hob.doing = Townsman.Do.REST
+	bart.doing = Townsman.Do.REST
+	bart.knight.position = open
+	hob.knight.position = open + Vector2(3, 1)
+	for i in 60:
+		bart._make_room(1.0 / 60.0)
+		hob._make_room(1.0 / 60.0)
+	_check(Townsman.nearness(bart.knight.position, hob.knight.position) > 0.9, "two who stood in each other step apart (%s)" % (bart.knight.position - hob.knight.position))
+	bart.knight.position = open
+	hob.knight.position = open + Vector2(32, 0)
+	var closest := 9.0
+	if bart.go(open + Vector2(72, 0), 10.0, Townsman.Do.REST):
+		for i in 240:
+			if bart.doing != Townsman.Do.WALK:
+				break
+			bart._walk(1.0 / 60.0)
+			closest = minf(closest, Townsman.nearness(bart.knight.position, hob.knight.position))
+	_check(closest > 0.85 and closest < 9.0 and bart.knight.position.x > open.x + 50.0, "he goes round whoever is in his way (%.2f, %d px on)" % [closest, bart.knight.position.x - open.x])
+	# a bubble hides no hunter
+	p.global_position = bart.knight.position + Vector2(0, -24)
+	var bubble := SpeechBubble.say(bart.knight, "The soup is hot, my friend. Sit down and eat with us.", 36.0, 30.0)
+	await create_timer(0.8).timeout
+	_check(bubble.see_through > 0.9 and absf(bubble._slip) > 0.9, "a bubble before the hunter slides aside and turns clear")
+	p.global_position = bart.knight.position + Vector2(0, 40)
+	await create_timer(0.8).timeout
+	_check(bubble.see_through < 0.1, "and is paper again when he is out from behind it")
+	bubble.free()
 	# a match in a talk
 	p.global_position = Vector2(140, 136) * 16.0
 	p.reset_physics_interpolation()

@@ -11,6 +11,7 @@ extends Node
 enum Do { THINK, WALK, WORK, REST, SIT, LIE }
 
 const SPEED := 58.0
+const BODY := Vector2(14, 9) ## px of ground between two people: beside each other, and before each other (nobody stands in anybody)
 const FAR := 760.0 ## px from every player: he isn't drawn
 
 var data: TownsmanData
@@ -47,6 +48,10 @@ var errand: Dictionary = {} ## whom he is on his way to, and why (TownMinds)
 var table_game: ConquestTableGame ## he sits (or is on his way) to a match with a neighbour (ConquestTables)
 var said: String = "" ## his last answer to the player (the panel shows it)
 var spoke_to_hunter: int = -1 ## the day he last walked up to a hunter
+var _blocked: float = 0.0 # s somebody has been in his way
+var _ghost: float = 0.0 # s he may squeeze past, when there is no other way
+var _bend: float = 1.0 # on which side he goes round: 1 his right
+var _bent: bool = false # he has left his path to get round somebody
 var at_board: DuelStage ## he plays Crown & Conquest with hunters, standing at their table (DuelStage; host only)
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
 
@@ -166,7 +171,71 @@ func _process(delta: float) -> void:
 	else:
 		_worked -= delta
 		_act(delta)
+	_make_room(delta)
 	_shut_gate()
+
+
+# ---------------------------------------------------------------- the others
+
+## How near two are: under 1 they would stand in each other.
+static func nearness(a: Vector2, b: Vector2) -> float:
+	return ((a - b) / BODY).length()
+
+
+## The feet of everybody else who is about: the townsfolk who don't sit or lie, and the hunters.
+func _others() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for m in town.men():
+		if m != self and m.knight.rest.kind == RestPose.Kind.NONE:
+			out.append(m.knight.position)
+	for p: Player in Coop.players(get_tree()):
+		if p.rest.kind == RestPose.Kind.NONE and not p.on_boards and not p.is_flying() and not p.is_knocked_out():
+			out.append(p.global_position)
+	return out
+
+
+## Where the other townsfolk stand, and where those who walk will stand.
+func _taken() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for m in town.men():
+		if m != self and m.knight.rest.kind == RestPose.Kind.NONE:
+			out.append(m._path[-1] if m.doing == Do.WALK and not m._path.is_empty() else m.knight.position)
+	return out
+
+
+## Would he step into anybody there? (Whoever is in somebody already may always step out.)
+func _is_shut(to: Vector2, others: Array[Vector2]) -> bool:
+	return others.any(func(o: Vector2) -> bool: return nearness(to, o) < 1.0 and nearness(to, o) < nearness(knight.position, o))
+
+
+## A step round whoever is in the way: to his right, else to his left. The place he is at: there is none.
+func _step_round(way: Vector2, others: Array[Vector2]) -> Vector2:
+	for side: float in [_bend, -_bend]:
+		for turn: float in [0.5, 0.9, 1.35, 1.8]:
+			var to := knight.position + way.rotated(turn * side)
+			if not _is_shut(to, others) and town.grid.has_ground(to):
+				_bend = side
+				return to
+	return knight.position
+
+
+## He stands in somebody (one got up, a hunter walked into him): he steps aside. At his work he stays; the other goes.
+func _make_room(delta: float) -> void:
+	if not knight.visible or knight.rest.kind != RestPose.Kind.NONE or doing in [Do.WALK, Do.WORK] or not _path.is_empty():
+		return
+	var out := Vector2.ZERO
+	for o in _others():
+		var near := nearness(knight.position, o)
+		if near < 0.98:
+			var off := (knight.position - o) / BODY
+			out += (off.normalized() if off.length() > 0.05 else Vector2.from_angle(float(absi(hash(data.id)) % 628) / 100.0)) * (1.0 - near + 0.2)
+	if out == Vector2.ZERO:
+		return
+	for turn: float in [0.0, 0.8, -0.8, 1.5, -1.5]:
+		var to := knight.position + out.normalized().rotated(turn) * 34.0 * delta
+		if town.grid.has_ground(to):
+			knight.position = to
+			return
 
 
 func _act(delta: float) -> void:
@@ -575,9 +644,13 @@ func _get_up() -> void:
 
 ## Sets off for `to`; when there he does `then`. False when there is no way.
 func go(to: Vector2, reach: float, then: int, sides: bool = false) -> bool:
-	_path = town.grid.way(knight.position, to, reach, sides)
-	if _path.is_empty() and sides:
-		_path = town.grid.way(knight.position, to, reach + 8.0)
+	var taken := _taken()
+	var round_ := _others()
+	_path = town.grid.way(knight.position, to, reach, sides, taken, round_)
+	if _path.is_empty():
+		_path = town.grid.way(knight.position, to, reach + (8.0 if sides else 14.0), false, taken, round_)
+	if _path.is_empty(): # (all of it taken: near them, and he makes room when he is there)
+		_path = town.grid.way(knight.position, to, reach + (8.0 if sides else 0.0))
 	if _path.is_empty():
 		_lost += 1
 		_wait = 1.5
@@ -588,6 +661,8 @@ func go(to: Vector2, reach: float, then: int, sides: bool = false) -> bool:
 			knight.position = _start_place()
 		return false
 	_lost = 0
+	_blocked = 0.0
+	_bent = false
 	_aim = to
 	_then = then
 	doing = Do.WALK
@@ -616,8 +691,32 @@ func _walk(delta: float) -> void:
 		_wait = 0.35
 		stand()
 		return
+	if _bent and _path.size() > 1 and (_path[1] - next).dot(knight.position - next) > 0.0: # (he is past it already)
+		_path.remove_at(0)
+		next = _path[0]
 	var step := next - knight.position
 	var far := SPEED * delta
+	_ghost = maxf(_ghost - delta, 0.0)
+	if knight.visible and _ghost <= 0.0 and step.length() > 0.01:
+		var others := _others()
+		if _is_shut(knight.position + step.limit_length(maxf(far, 2.0)), others):
+			if _path.size() == 1 and step.length() < 22.0: # somebody stands where he wanted to: here is as good
+				_path.clear()
+				return
+			_blocked += delta
+			_bent = true
+			if _blocked > 2.5: # a narrow door, and neither can go round
+				_ghost = 0.9
+				_blocked = 0.0
+			var to := _step_round(step.normalized() * far, others)
+			if to == knight.position:
+				stand()
+				return
+			knight.facing = Player.facing_from(to - knight.position)
+			knight.position = to
+			play("walk")
+			return
+		_blocked = maxf(_blocked - delta * 0.5, 0.0)
 	if step.length() <= far:
 		knight.position = next
 		_path.remove_at(0)
@@ -693,7 +792,8 @@ func carry(item: ItemData) -> void:
 
 func _talk_hint() -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
-	var near := player != null and not player.is_resting() and not player.on_boards \
+	var turned := town.faced(player) if player != null and player.global_position.distance_to(knight.position) < 36.0 else null
+	var near := turned == self and doing != Do.WALK and not knight.has_node(^"SpeechBubble") and not player.talking or turned == null and player != null and not player.is_resting() and not player.on_boards \
 		and player.global_position.distance_to(knight.position) < 26.0 and doing != Do.WALK and doing != Do.LIE and not knight.has_node(^"SpeechBubble") and not player.talking
 	if near != _near:
 		_near = near
@@ -703,6 +803,11 @@ func _talk_hint() -> void:
 func _draw_hint() -> void:
 	if _near:
 		WorldHint.draw_key(_hint, Vector2(0, -33))
+
+
+func talk_with() -> void:
+	town.converse(self)
+	Coop.ask(&"talk", [data.id])
 
 
 func interact(_at: Vector2) -> bool:
@@ -715,8 +820,7 @@ func interact(_at: Vector2) -> bool:
 			nearest = false
 	if not nearest:
 		return false
-	town.converse(self)
-	Coop.ask(&"talk", [data.id])
+	talk_with()
 	return true
 
 

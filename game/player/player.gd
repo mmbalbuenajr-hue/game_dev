@@ -1532,6 +1532,12 @@ func interact_ahead() -> bool:
 	if hunters and HunterTalk.is_faced(self) and hunters.interact(self): # (he walked up to him: rather him than the bench behind)
 		_play_idle()
 		return true
+	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
+	var man := town.faced(self) if town and not talking else null
+	if man: # (the one before him, rather than the bench he sits on)
+		man.talk_with()
+		_play_idle()
+		return true
 	for handler: Node in get_tree().get_nodes_in_group(&"item_use_handler"):
 		if handler.has_method(&"interact") and handler.interact(front_point()):
 			_play_idle()
