@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_1s3jc"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_m5qfo"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_vse47"]
+[ext_resource type="Resource" path="res://data/items/home_cart_wheel.tres" id="4_3jlor"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_24nwx"]
+
+[resource]
+script = ExtResource("5_24nwx")
+id = &"home_cart_wheel"
+result = ExtResource("4_3jlor")
+ingredients = Array[ExtResource("1_1s3jc")]([ExtResource("2_m5qfo"), ExtResource("3_vse47")])
+amounts = PackedInt32Array(1, 1)
+category = "Hall and yard"

@@ -21,3 +21,15 @@ Kitchen: PixelLab create_image_pixen `7ce63f54-2cfd-48cb-a8dd-a12877c74d5f` (sou
 Forge, ore seam, alchemy table, shop counter, market stall, grain bin, stock rack, drying racks, fuel bin, chopping block, lamp post, trade signs, coin / iron / leather / salve / ale icons and the need icons are drawn by script: `tools/make_trade_art.py`.
 
 Loom, cutting table, jeweler's and carpenter's bench, training dummy, six more trade signs, and the icons of gems, rings, amulets and the lute: `tools/make_quarter_art.py`.
+
+## OpenArt sheets (28 Dec 2026)
+Model `gpt-image-2-5-sunburst`. Walls, roofs, floors, doors, windows and nearly all furniture are cut from these by `tools/make_house_sheets.py`; the older sheets above stay for the few pieces not redrawn.
+
+| Sheet | What | History id |
+|---|---|---|
+| oa_roofs.png | thatch, shingles, plank roof, gable boards | H5DYwX69fceWWwWnLr6q |
+| oa_walls.png | logs, field stone, plaster, oak floor, flagstones, rubble | PezzKWm01YYUH78ut5G3 |
+| oa_furniture.png | 5 x 6 furniture | uk5yx51As3XnMobvQXZd |
+| oa_objects.png | 5 x 6 household and yard things | wbWsylA0nywdiEQCOwy4 |
+| oa_works.png | workshops, kitchen, animal houses, well | ywJcW3vaqBvZKYVpSRVC |
+| oa_parts.png | doors, windows, chimneys, dormers, ivy, lean-tos, laundry, tools | 0lMACtvq1HpMT2ID3pPX |

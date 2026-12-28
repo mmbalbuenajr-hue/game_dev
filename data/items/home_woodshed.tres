@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/woodshed.tres" id="1_up7ph"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_woodshed.png" id="2_ybb66"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_v53er"]
+
+[resource]
+script = ExtResource("3_v53er")
+id = &"home_woodshed"
+display_name = "Wood Shed"
+description = "A roof of old planks, and a winter's firewood under it."
+icon = ExtResource("2_ybb66")
+max_stack = 999
+furnishing = ExtResource("1_up7ph")

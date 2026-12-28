@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_bwu8i"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_lqt4r"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_mp5tt"]
+[ext_resource type="Resource" path="res://data/items/home_clothes_line.tres" id="4_roi07"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_jaiyn"]
+
+[resource]
+script = ExtResource("5_jaiyn")
+id = &"home_clothes_line"
+result = ExtResource("4_roi07")
+ingredients = Array[ExtResource("1_bwu8i")]([ExtResource("2_lqt4r"), ExtResource("3_mp5tt")])
+amounts = PackedInt32Array(2, 4)
+category = "Hall and yard"

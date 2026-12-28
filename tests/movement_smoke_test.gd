@@ -4823,6 +4823,23 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 			"%s stands clear of the walls and its neighbours" % id)
 		rects.append(r)
 	_check(TownPlan.YARD.all(func(row: Array) -> bool: return town.home.pieces.has(Vector3i(row[1].x, row[1].y, town.home.kind(StringName(row[0])).layer))), "and everything of the yards found its place")
+	var hour: float = root.get_node("GameClock").get(&"elapsed")
+	root.get_node("GameClock").call(&"set_phase", &"night", 10.0)
+	town.home._light_windows()
+	_check(town.home.window_light > 0.9 and not town.home.lit_windows.is_empty(), "there is light behind the windows when it gets dark")
+	root.get_node("GameClock").call(&"set_phase", &"night", 0.7 * 75.0 * (root.get_node("GameClock").get(&"segments") as Vector3i).z)
+	town.home._light_windows()
+	_check(town.home.window_light == 0.0, "and none when all are in bed")
+	root.get_node("GameClock").set(&"elapsed", hour)
+	town.home._light_windows()
+	var lost := PackedStringArray() # and everything of the houses, on its floor, in a corner or on a wall
+	for id: StringName in TownPlan.BUILDINGS:
+		for row: Array in TownPlan.BUILDINGS[id]["things"]:
+			var on: Vector2i = (TownPlan.BUILDINGS[id]["rect"] as Rect2i).position + (row[1] as Vector2i)
+			var there: Dictionary = town.home.pieces.get(Vector3i(on.x, on.y, town.home.kind(StringName(row[0])).layer), {})
+			if there.is_empty() or there["id"] != StringName(row[0]):
+				lost.append("%s %s %s" % [id, row[0], row[1]])
+	_check(lost.is_empty(), "every piece of the houses stands where the plan has it (%s)" % ", ".join(lost))
 	var signs := root.find_child("TownSigns", true, false) as TownSigns
 	_check(signs.boards.size() == TownPlan.BUILDINGS.size() + 1 and signs.boards.values().all(func(b: Node2D) -> bool: return b.visible), "a board with its name hangs over every door")
 	_mind_checks(town)

@@ -53,6 +53,12 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 
 ## Walls and roofs (Manny's reference: the look and proportions of Stoneshard; all drawn by us)
 - Walls stand `Home.WALL` 44 px (he is 27, a door 35). `Furnishing.look`: `log` (`wall`, `window`, `door`), `stone` (`stone_*`), `daub` (`daub_*`: plaster between timbers). Art: `tools/make_house_art.py`.
+- The stuffs (thatch, shingles, boards, logs, field stone, plaster, planks, flagstones), the doors, windows, chimneys, dormers and ivy, and nearly all furniture come from OpenArt sheets
+  (`assets/art/home/source/oa_*.png`, ids in SOURCE.md), cut and shrunk to our pixels by `tools/make_house_sheets.py` (`PIECES`: where each lies and how big it is here; `sewn()` makes a stuff
+  that goes on without a seam). `make_house_art.py` builds walls and roofs of them, `make_home_art.py` everything else. Floors are pictures of 8x8 tiles, walls of 8 tiles, so nothing repeats at once.
+  Wood that stands on wood gets a dark edge (`OAK`): give new oak pieces one.
+- Windows are lit from dusk till the townsfolk are in bed (`Home._light_windows`, `window_light`, `lit_windows` for NightVision).
+- Yard pieces to put against a house: wood shed, lean-to, goods under canvas, rain barrel, clothes line, cart wheel, tools, ladder; on a wall: painted shield, rope and horseshoes.
 - `Home._raise_roofs()` (from `_settle`) finds every closed house (`houses`: tiles, fronts, roofs, cut), cuts its plan into rectangles and covers each with a `Roof` (`game/home/roof.gd`): a long
   slope, or a gable with its front to us; `thatch`, `shingle` or `board`. What he builds himself: wide houses get a gabled wing, narrow ones a gable, stone shingles, plaster thatch, logs any. The town's
   own: `TownPlan` "look" and "roof" ([stuff, "long" / "gable" / "west" / "east", little windows]); his: `HomeStarter.LOOK` / `ROOF`.

@@ -9,5 +9,5 @@ size = Vector2i(3, 3)
 pics = PackedStringArray("double_bed")
 shelf_at = PackedVector2Array()
 use = &"sleep"
-places = PackedVector2Array(12, 14, 29, 14)
-blanket = 21
+places = PackedVector2Array(15, 9, 31, 9)
+blanket = 14

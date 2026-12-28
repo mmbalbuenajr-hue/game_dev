@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/lean_to.tres" id="1_2iqb0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_lean_to.png" id="2_43ulo"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_r113y"]
+
+[resource]
+script = ExtResource("3_r113y")
+id = &"home_lean_to"
+display_name = "Lean-to"
+description = "Barrels, sacks and a rope. Everything that has no other place."
+icon = ExtResource("2_43ulo")
+max_stack = 999
+furnishing = ExtResource("1_2iqb0")

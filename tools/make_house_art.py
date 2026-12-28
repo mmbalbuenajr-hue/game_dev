@@ -1,9 +1,12 @@
 """The outside of the houses: walls of logs, stone and plaster (house_parts: into the house's sheet, make_home_art.py), and the roofs'
 sheet (assets/art/home/roofs.png, data/home/roofs.json): thatch, shingles and boards as big swatches Roof (game/home/roof.gd) cuts its
-slopes from, each also under snow, with ridges, eaves, chimney, dormer windows and ivy. All drawn here."""
-import json, os, random
+slopes from, each also under snow, with ridges, eaves, chimneys, dormer windows and ivy. The stuffs and the doors, windows and dormers come from
+the sheets of make_house_sheets.py; ridges, posts and eaves are drawn here in their colours."""
+import json, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
+import make_house_sheets as S
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 H = 44           # px a wall stands (Home.WALL)
@@ -15,10 +18,22 @@ def ramp(*cs):
     return np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in cs], np.uint8)
 
 
-THATCH = ramp("291a0e", "48311a", "694a26", "866333", "a07a41", "b79255", "cbae72")
-WOOD = ramp("140c09", "241712", "38251b", "4c3326", "5f4131", "73513d", "88644c")
-GREY = ramp("151817", "242a27", "363d38", "4a524b", "5f675e", "757c71", "8c9286")
-LOG = ramp("150d08", "2a1b11", "40291a", "583924", "6d4a30", "81593b", "9a6f4b")
+STUFF = S.stuff()
+
+
+def tones(name, dark=0.45, lift=1.0, n=7):
+    """Seven tones, dark to light, of a stuff: what is drawn beside it is of the same wood, straw or stone."""
+    p = STUFF[name].reshape(-1, 3).astype(float)
+    p = p[np.argsort(p @ [0.3, 0.59, 0.11])]
+    r = np.array([p[int(q * (len(p) - 40)):int(q * (len(p) - 40)) + 40].mean(0) for q in np.linspace(0.01, 0.985, n)]) * lift
+    r[0] *= dark
+    return np.clip(r, 0, 255).astype(np.uint8)
+
+
+THATCH = tones("thatch")
+WOOD = tones("shingle", 0.6, 1.05)
+GREY = tones("wall_stone", 0.6, 0.95)
+LOG = tones("wall_log", 0.5, 1.0)
 DAUB = ramp("4d463a", "72685a", "8d826f", "a49984", "b7ac95", "c7bda6")
 IVY = ramp("1a2413", "2a3a1c", "3d5427", "557034", "718c46")
 SNOW = ramp("7f8fa6", "a5b2c4", "c6d0dc", "dfe6ec", "f3f6f8")
@@ -52,128 +67,44 @@ def pick(r, s):
     return r[max(0, min(len(r) - 1, int(s)))]
 
 
+def of(name):
+    p = Img(1, 1)
+    c = STUFF[name]
+    p.a = np.concatenate([c, np.full((*c.shape[:2], 1), 255, np.uint8)], -1)
+    return p
+
+
+def cell(where, w, h, crop=None, leaves=False, whole=True):
+    """A part of a house off the sheet, made w x h. `crop`: only that much of it (the sheet's pixels)."""
+    b, a = S.boxes("parts")[where]
+    a = a.copy()
+    if whole:
+        a[..., 3] = S.nd.binary_fill_holes(a[..., 3] > 0)
+    if leaves:
+        a[..., 3] *= S.nd.binary_dilation(S.F.leafy(a), iterations=3)
+    if crop:
+        x0, y0, x1, y1 = crop
+        a = a[y0 - b[0]:y1 - b[0], x0 - b[1]:x1 - b[1]]
+    p = Img(1, 1)
+    p.a = np.asarray(S.picture(*S.fit(a, w, h, 0.4), 40)).copy()
+    return p
+
+
 # ---------------------------------------------------------------- roofs
 
-def thatch(w, h, seed):
-    """Tufts laid from the eaves up, each over the one below, in broad courses that sag a little."""
-    rng = random.Random(seed)
-    p = Img(w, h)
-    p.a[..., :3] = THATCH[2]; p.a[..., 3] = 255
-    course = 34
-    wave = [rng.uniform(0, 6.28) for _ in range(3)]
-    sag = lambda x: 3.0 * np.sin(x / 23 + wave[0]) + 2.0 * np.sin(x / 9.0 + wave[1])
-    for y in range(h + 8, -14, -4):
-        x = -rng.randrange(5)
-        while x < w:
-            tw, n = rng.choice((3, 3, 4, 5)), rng.randrange(9, 15)
-            yy = y + rng.randrange(-2, 3)
-            at = ((yy + n + sag(x)) % course) / course   # 0 just under a course's lip, 1 on its edge
-            tone = 4.2 if at > 0.3 else 2.2 + at * 6
-            if at > 0.93:
-                tone -= 1.2
-            tone += rng.choice((-1, -0.6, 0, 0, 0.4, 0.9))
-            lean = rng.choice((-1, 0, 0, 0, 1))
-            for j in range(n):
-                k = j / n
-                half = tw if k < 0.65 else max(1, tw - int((k - 0.65) / 0.35 * tw))
-                for i in range(half):
-                    s = tone + (0.7 if i == 0 else 0) - (1.3 if i == half - 1 and tw > 2 else 0) - (1.8 if j == n - 1 else 0) - (0.5 if k > 0.7 else 0)
-                    c = pick(THATCH, round(s))
-                    xx, yyy = x + i + (lean if k > 0.5 else 0), yy + j
-                    if 0 <= xx < w and 0 <= yyy < h:
-                        p.a[yyy, xx, :3] = c
-            x += tw - rng.choice((0, 0, 1))
-    return p
-
-
-def shingles(w, h, seed):
-    """Split shingles in courses, uneven, a few slipped or paler."""
-    rng = random.Random(seed)
-    p = Img(w, h)
-    p.a[..., :3] = WOOD[1]; p.a[..., 3] = 255
-    step = 13
-    for row in range(h // step + 1, -2, -1):
-        x = -rng.randrange(9)
-        while x < w:
-            sw = rng.randrange(7, 14)
-            drop = rng.choice((0, 0, 0, 1, 1, 2, -1)) + (3 if rng.random() < 0.03 else 0)
-            y0, y1 = row * step - 3, (row + 1) * step + drop
-            tone = 3.4 + rng.choice((-0.9, -0.4, 0, 0, 0.4, 0.8))
-            grain = [rng.choice((0, 0, 0, -1, 0.7)) for _ in range(sw)]
-            for j in range(y0, y1):
-                for i in range(sw - 1):
-                    k = j - y0
-                    s = tone + grain[i] + (0.9 if i == 0 else 0) - (2.2 if k < 5 else 0) + (0.8 if j == y1 - 3 else 0)
-                    if j >= y1 - 1:
-                        s = 0
-                    elif rng.random() < 0.05:
-                        s -= 1
-                    if 0 <= x + i < w and 0 <= j < h:
-                        p.a[j, x + i, :3] = pick(WOOD, round(s))
-                if 0 <= x + sw - 1 < w and 0 <= j < h:
-                    p.a[j, x + sw - 1, :3] = WOOD[0 if j > y0 + 3 else 1]
-            x += sw
-    moss(p, rng, w * h // 5200)
-    return p
-
-
-def boards(w, h, seed):
-    """Long boards from ridge to eaves, nailed in rows, here and there a joint or a patch."""
-    rng = random.Random(seed)
-    p = Img(w, h)
-    x = 0
-    while x < w:
-        bw = rng.randrange(7, 12)
-        tone = 3.3 + rng.choice((-0.8, -0.4, 0, 0.3, 0.8))
-        grain = [rng.choice((0, 0, -0.8, 0.5)) for _ in range(bw)]
-        joint = rng.randrange(30, h) if rng.random() < 0.6 else -9
-        for j in range(h):
-            t = tone + (0.8 if j > joint > 0 else 0)
-            if rng.random() < 0.03:
-                k = rng.randrange(bw)
-                grain[k] = rng.choice((0, 0, -0.9, 0.6))
-            for i in range(bw):
-                s = t + grain[i] + (1.0 if i == 0 else 0) - (1 if i == bw - 2 else 0)
-                if i == bw - 1 or j == joint:
-                    s = 0
-                elif j == joint + 1:
-                    s += 1
-                if x + i < w:
-                    p.a[j, x + i, :3] = pick(WOOD, round(s)); p.a[j, x + i, 3] = 255
-            if j % 46 == 22 and x + bw // 2 < w:
-                p.a[j, x + bw // 2, :3] = WOOD[0]
-        x += bw
-    for y in range(40, h, 46):  # battens
-        for i in range(w):
-            for j, s in ((0, 4.6), (1, 3.6), (2, 3), (3, 0)):
-                if y + j < h and (i // 90 + y) % 5:
-                    p.a[y + j, i, :3] = pick(WOOD, round(s - (1 if rng.random() < 0.15 else 0)))
-    moss(p, rng, w * h // 9000)
-    return p
-
-
-def moss(p, rng, n):
-    h, w = p.a.shape[:2]
-    for _ in range(n):
-        cx, cy, r = rng.randrange(w), rng.randrange(h), rng.randrange(3, 8)
-        for _ in range(r * r):
-            x, y = int(rng.gauss(cx, r * 0.7)), int(rng.gauss(cy, r * 0.45))
-            if 0 <= x < w and 0 <= y < h:
-                p.a[y, x, :3] = IVY[rng.choice((1, 1, 2, 2, 3))]
-
-
 def snowed(p, seed, sides):
-    """The same under snow: thick near the ridge, the rows still showing through."""
+    """The same under snow: a blanket over the courses, thin at their lips, thinner toward the eaves."""
     a = p.a.copy()
     rng = np.random.default_rng(seed)
     h, w = a.shape[:2]
     luma = a[..., :3].astype(float).mean(axis=2)
-    lo, hi = np.percentile(luma, (5, 95))
-    k = np.clip((luma - lo) / (hi - lo), 0, 1)
+    soft = S.nd.gaussian_filter(luma, 1.2, mode="wrap")
+    k = np.clip((soft - np.percentile(soft, 4)) / (np.percentile(soft, 90) - np.percentile(soft, 4)), 0, 1)
     down = np.linspace(0, 1, w)[None, :] if sides else np.linspace(0, 1, h)[:, None]
-    bare = (k < 0.16) | (rng.random((h, w)) < 0.02 + 0.10 * down)
-    s = np.clip(np.round(1.4 + k * 2.6 - 0.8 * down), 0, 4).astype(int)
-    a[..., :3] = np.where(bare[..., None], a[..., :3], SNOW[s])
+    drift = S.F.noise((h, w), 26, rng) * 0.7 + S.F.noise((h, w), 7, rng) * 0.3
+    bare = k < 0.10 + 0.16 * down + (drift < 0.30) * 0.35
+    s = np.clip(np.round(2.0 + k * 1.5 + (drift - 0.5) * 1.6 - 0.5 * down), 1, 4).astype(int)
+    a[..., :3] = np.where(bare[..., None], (a[..., :3] * 0.8 + SNOW[0] * 0.2).astype(np.uint8), SNOW[s])
     q = Img(1, 1); q.a = a
     return q
 
@@ -184,12 +115,14 @@ def eave(kind, seed):
     """The lower edge of a slope, 128 wide: what hangs over the wall. Drawn over the slope's last rows."""
     rng = random.Random(seed)
     p = Img(128, 10)
-    if kind == "thatch":
-        for x in range(0, 128):
-            n = 5 + (x // 3 * 7 % 4) + rng.choice((0, 0, 1))
-            for j in range(n):
-                p.put(x, j, pick(THATCH, (4 if (x // 2) % 3 else 5) - (2 if j > n - 3 else 0) - (1 if x % 3 == 2 else 0)))
-            p.put(x, n, THATCH[0])
+    if kind == "thatch":  # the last course's tips
+        t = STUFF["thatch"].astype(float)
+        row = int(np.argmax([t[y:y + 8].mean() for y in range(100)]))
+        for x in range(128):
+            n = 6 + (x // 3 * 7 % 4) + rng.choice((0, 0, 1)) - (x % 5 == 0)
+            for j in range(min(n, 9)):
+                p.put(x, j, np.clip(t[row + j, x] * (1.0 if j < n - 3 else 0.72), 0, 255))
+            p.put(x, min(n, 9), THATCH[0])
     else:
         for x in range(128):
             for j, s in ((0, 0), (1, 5), (2, 4), (3, 3), (4, 0)):
@@ -240,81 +173,42 @@ def crossed():
     return p
 
 
-def chimney():
-    rng = random.Random(5)
-    p = Img(20, 34)
-    y = 5
-    while y < 34:
-        x = 2 - rng.randrange(4)
-        n = rng.choice((5, 6, 6))
-        while x < 18:
-            w = rng.randrange(5, 9)
-            t = rng.choice((3, 3, 4, 2))
-            for j in range(n):
-                for i in range(w):
-                    if 2 <= x + i < 18 and y + j < 34:
-                        s = t + (1 if j == 0 or i == 0 else 0) - (1 if x + i > 13 else 0)
-                        p.put(x + i, y + j, GREY[0] if j == n - 1 or i == w - 1 else pick(GREY, s))
-            x += w
-        y += n
-    p.rect(0, 1, 20, 5, GREY[0]); p.rect(1, 1, 18, 1, GREY[6]); p.rect(1, 2, 18, 3, GREY[4]); p.rect(5, 2, 10, 2, GREY[0])
-    for y in range(5, 34):
-        p.put(1, y, GREY[0]); p.put(18, y, GREY[0])
-    for x in range(2, 18):  # where it meets the roof
-        p.put(x, 33 - (x * 5 % 3 == 0), GREY[0])
-    return p
+def timber(n, wide=5, seed=0):
+    """A squared beam, `wide` across and n long, standing."""
+    t = S.swatch("roofs", 1, 1, 680)
+    x = (84, 168, 292, 364, 524)[seed % 5]
+    b = S.shrunk(np.concatenate([t[:, x:x + 62]] * 2)[(seed * 97) % 300:][:max(n * 9, 60)], wide, n, 0.8) * 1.22 + 6
+    b[:, 0], b[:, -1] = b[:, 0] * 0.4, b[:, -1] * 0.3
+    return np.clip(b, 0, 255).astype(np.uint8)
 
 
-def dormer_front():
-    """The little window in a dormer, 18 x 14."""
-    p = Img(18, 14)
-    p.rect(0, 0, 18, 14, LOG[0]); p.rect(1, 1, 16, 13, LOG[3])
-    for y in range(1, 13):
-        p.rect(1, y, 16, 1, LOG[4 if y % 4 else 1])
-    p.rect(4, 3, 10, 9, LOG[0]); p.rect(5, 4, 8, 7, AMBER[0])
-    for i in range(8):
-        for j in range(7):
-            if (i % 4 != 0) and (j % 3 != 2):
-                p.put(5 + i, 4 + j, AMBER[2 if j < 3 else 1])
-    p.rect(3, 12, 12, 1, LOG[6])
-    return p
+def braced(p, x, y, dx, dy, seed):
+    """A slanting timber from (x, y), four across."""
+    t = timber(max(abs(dx), abs(dy)) + 1, 5, seed)
+    n = len(t)
+    for k in range(n):
+        for i in range(5):
+            p.put(int(round(x + dx * k / (n - 1))) + i - 2, int(round(y + dy * k / (n - 1))), t[k, i])
 
 
-def ivy(w, h, seed, top):
-    """Leaves climbing from below (or hanging from the top)."""
-    rng = random.Random(seed)
-    p = Img(w, h)
-    stems = [(rng.uniform(w * 0.25, w * 0.75), rng.uniform(-0.35, 0.35)) for _ in range(4)]
-    pts = []
-    for x, lean in stems:
-        n = int(h * rng.uniform(0.6, 1.0))
-        for k in range(n):
-            x += lean + rng.uniform(-0.6, 0.6)
-            pts.append((x, k if top else h - 1 - k, 1 - k / h))
-    rng.shuffle(pts)
-    for x, y, k in pts:
-        for _ in range(3):
-            cx, cy = int(x + rng.gauss(0, 1.5 + 5 * k)), int(y + rng.gauss(0, 2))
-            s = rng.choice((1, 2, 2, 3))
-            for dx, dy, t in ((0, 1, -1), (1, 1, -1), (0, 0, 0), (1, 0, 0), (0, -1, 1)):
-                p.put(cx + dx, cy + dy, pick(IVY, s + t))
-    return p
-
-
-def gable_boards(seed):
-    """The boarding of a gable, 224 x 96."""
-    rng = random.Random(seed)
-    p = Img(224, 96)
-    x = 0
-    while x < 224:
-        w = rng.choice((5, 6, 6, 7))
-        t = rng.choice((2.6, 3, 3, 3.5))
-        for i in range(w):
-            for y in range(96):
-                s = 0 if i == w - 1 else t + (1 if i == 0 else 0) - (1 if rng.random() < 0.08 else 0)
-                if x + i < 224:
-                    p.put(x + i, y, pick(WOOD, round(s)))
-        x += w
+def gable_daub():
+    """A gable's front of timber and plaster, 224 x 96, the same to both sides of its middle post (x 0)."""
+    p = Img(1, 1)
+    p.a = of("plaster").a.copy()
+    p.a[..., :3] = (p.a[..., :3] * 0.93).astype(np.uint8)
+    for k, y in enumerate((30, 62)):
+        t = timber(224, 5, k + 3)
+        for x in range(224):
+            for i in range(5):
+                p.put(x, y + i, t[x, i])
+    for k, x in enumerate((0, 28, 56, 84, 112, 140, 168, 196)):
+        t = timber(96, 5, k)
+        for y in range(96):
+            for i in range(5):
+                p.put((x - 2 + i) % 224, y, t[y, i])
+    for m in (28, -28):
+        braced(p, 112 + m + (3 if m > 0 else -3), 61, 22 if m > 0 else -22, -26, 2)
+        braced(p, (m + (3 if m > 0 else -3)) % 224, 61, 22 if m > 0 else -22, -26, 4)
     return p
 
 
@@ -330,96 +224,49 @@ def vent():
 
 # ---------------------------------------------------------------- walls (64 px that go on without a seam)
 
+LONG = 128  # px before a wall repeats itself (8 tiles)
+
+
 def wall_log():
-    rng = random.Random(21)
-    p = Img(64, H)
-    y = 4
-    n = 0
-    while y < H:
-        h = 8
-        t = rng.choice((3.0, 3.4, 3.8))
-        for x in range(64):
-            for j in range(h):
-                s = t + (1.6, 1.0, 0.4, 0, -0.3, -0.8, -1.6, -9)[j]
-                if rng.random() < 0.06:
-                    s -= 1
-                p.put(x, y + j, pick(LOG, round(s)))
-        for _ in range(3):  # cracks and knots
-            cx, cj = rng.randrange(64), rng.randrange(2, 6)
-            for i in range(rng.randrange(4, 12)):
-                p.put((cx + i) % 64, y + cj, LOG[1])
-        kx = rng.randrange(60)
-        p.rect(kx, y + 3, 2, 2, LOG[1]); p.put(kx, y + 2, LOG[5])
-        y += h
-        n += 1
+    p = of("wall_log")
     beam(p, LOG)
     return p
 
 
 def beam(p, r):
+    t = timber(p.a.shape[1], 5, 1)
     for x in range(p.a.shape[1]):
-        for j, s in enumerate((0, 5, 4, 2, 0)):
-            p.put(x, j, r[s])
+        for j in range(5):
+            p.put(x, j, t[x, j])
 
 
 def wall_stone():
-    rng = random.Random(33)
-    p = Img(64, H)
-    p.rect(0, 0, 64, H, GREY[0])
-    y = 0
-    while y < H:
-        n = min(rng.choice((6, 7, 8)), H - y)
-        off, x, widths = rng.randrange(12), 0, []
-        while sum(widths) < 64:
-            widths.append(rng.randrange(8, 15))
-        widths[-1] -= sum(widths) - 64
-        if widths[-1] < 5:
-            widths[-2] += widths.pop()
-        for w in widths:
-            t = rng.choice((2.4, 3, 3, 3.5, 4))
-            for j in range(n - 1):
-                for i in range(w - 1):
-                    if (i, j) in ((0, 0), (w - 2, 0), (0, n - 2), (w - 2, n - 2)) and rng.random() < 0.7:
-                        continue
-                    s = t + (1 if j == 0 else 0) + (0.6 if i == 0 else 0) - (1 if j == n - 2 or i == w - 2 else 0) - (1 if rng.random() < 0.08 else 0)
-                    p.put((x + i + off) % 64, y + j, pick(GREY, round(s)))
-            x += w
-        y += n
-    for x in range(64):  # moss at the foot, and in the joints
-        for j in range(rng.choice((0, 1, 1, 2, 3))):
-            p.put(x, H - 1 - j, IVY[rng.choice((1, 2, 2))])
-    for _ in range(26):
-        x, y = rng.randrange(64), rng.randrange(H)
-        p.put(x, y, IVY[rng.choice((1, 2))])
+    p = of("wall_stone")
+    for x in range(p.a.shape[1]):
+        p.put(x, 0, GREY[0]); p.put(x, 1, GREY[6]); p.put(x, 2, GREY[4])
     return p
 
 
 def wall_daub():
-    rng = random.Random(44)
-    p = Img(64, H)
-    for x in range(64):
-        for y in range(H):
-            s = 3.4 + 0.7 * np.sin(x * 2 * np.pi / 64 * 3 + y * 0.2) * np.sin(y * 0.33) - (1.2 if y < 9 else 0)
-            p.put(x, y, pick(DAUB, round(s - (1 if rng.random() < 0.07 else 0))))
-    for _ in range(4):  # cracks; the wattle shows
-        x, y = rng.randrange(6, 56), rng.randrange(10, 26)
-        for k in range(rng.randrange(4, 9)):
-            p.put(x, y, DAUB[1]); x += rng.choice((-1, 0, 1)); y += 1
-    for i in range(24):  # braces
-        for w in range(4):
-            c = LOG[(0, 4, 3, 0)[w]]
-            p.put(4 + i + w, 29 - i, c)
-            p.put(60 - i - w, 29 - i, c)
-    for x0 in (0, 32):  # posts
-        for y in range(H):
-            for i, s in enumerate((0, 5, 4, 3, 0)):
-                p.put((x0 - 2 + i) % 64, y, pick(LOG, s - (1 if 0 < i < 4 and rng.random() < 0.1 else 0)))
-    for x in range(64):
-        for j, s in enumerate((0, 5, 4, 0)):
-            p.put(x, 31 + j, LOG[s])
-    st = wall_stone()
-    p.a[35:] = st.a[H - 9:]
-    p.a[35, :, :3] = GREY[5]
+    p = Img(LONG, H)
+    p.a[..., :3], p.a[..., 3] = STUFF["plaster"][20:20 + H, 10:10 + LONG], 255
+    for x in range(LONG):  # damp under the eaves
+        for y in range(5, 10):
+            p.a[y, x, :3] = (p.a[y, x, :3] * (0.62 + 0.07 * (y - 5))).astype(np.uint8)
+    foot = of("wall_stone").a
+    p.a[34:] = foot[H - 10:, :]
+    for x0, way in ((32, 1), (64, -1), (96, 1), (128, -1)):
+        if x0 in (32, 128):
+            braced(p, x0 - 3 if way > 0 else x0 - 29, 29 if way > 0 else 8, -24 if way > 0 else 24, -21 if way > 0 else 21, x0 // 32)
+    for k, x0 in enumerate((0, 32, 64, 96)):  # posts
+        t = timber(H, 5, k)
+        for y in range(34):
+            for i in range(5):
+                p.put((x0 - 2 + i) % LONG, y, t[y, i])
+    t = timber(LONG, 5, 4)
+    for x in range(LONG):
+        for j in range(5):
+            p.put(x, 30 + j, t[x, j])
     beam(p, LOG)
     return p
 
@@ -429,91 +276,71 @@ FACES = {"log": wall_log, "stone": wall_stone, "daub": wall_daub}
 
 def top(look, v):
     """What one sees of a wall from above, inside: 16 x 16."""
-    rng = random.Random(80 + v)
     p = Img(16, 16)
-    r = GREY if look == "stone" else LOG
-    for y in range(16):
-        for x in range(16):
-            p.put(x, y, r[2 if rng.random() < 0.85 else 1])
-    if look == "stone":
-        for _ in range(3):
-            x, y, w = rng.randrange(1, 9), rng.randrange(2, 12), rng.randrange(4, 7)
-            p.rect(x, y, w, 3, r[3]); p.rect(x, y + 3, w, 1, r[0])
-    else:
-        for _ in range(3):
-            x, y = rng.randrange(9), rng.randrange(2, 14)
-            p.rect(x, y, rng.randrange(3, 7), 1, r[3])
+    p.a[..., :3], p.a[..., 3] = STUFF["top_stone" if look == "stone" else "top_wood"][:, v * 16:v * 16 + 16], 255
     return p
 
 
-def window(look):
-    p = Img(16, H)
-    if look == "stone":  # a narrow arch in dressed stone
-        p.rect(3, 14, 10, 15, GREY[5]); p.rect(4, 12, 8, 2, GREY[5]); p.rect(5, 11, 6, 1, GREY[6])
-        p.rect(5, 15, 6, 13, GREY[0]); p.rect(6, 13, 4, 2, GREY[0])
-        x0, y0, w, h = 6, 15, 4, 12
-        p.rect(3, 29, 10, 2, GREY[6]); p.rect(3, 31, 10, 1, GREY[0])
-    else:
-        p.rect(2, 11, 12, 16, LOG[0]); p.rect(3, 12, 10, 14, LOG[5]); p.rect(4, 13, 8, 12, LOG[0])
-        x0, y0, w, h = 4, 13, 8, 12
-        p.rect(1, 27, 14, 2, LOG[6]); p.rect(1, 29, 14, 1, LOG[0])
-        for y in range(11, 27):  # shutters, folded back
-            p.put(0, y, LOG[4]); p.put(1, y, LOG[2]); p.put(14, y, LOG[4]); p.put(15, y, LOG[2])
-    for y in range(h):
-        for x in range(w):
-            if (x + y) % 4 and (x - y) % 4:
-                p.put(x0 + x, y0 + y, AMBER[2 if y < h * 0.35 else 1])
-            else:
-                p.put(x0 + x, y0 + y, AMBER[0])
-    return p
+# window: its cell, size, px of the wall over it, and where its panes are (the sheet's pixels)
+WINDOWS = {"log": ((0, 4), 24, 18, 12, (1362, 112, 1461, 226)), "stone": ((0, 5), 13, 23, 10, (1642, 84, 1696, 242)), "daub": ((1, 0), 19, 23, 9, (92, 440, 197, 548))}
+
+
+def window(look, how=""):
+    """how: "" by day, "lit" only its panes with a light behind them, "winter" snow where its flowers were."""
+    where, w, h, up, pane = WINDOWS[look]
+    b = S.boxes("parts")[where][0]
+    p, q = cell(where, w, h), Img(w, H)
+    kx, ky = w / (b[3] - b[1]), h / (b[2] - b[0])
+    if how == "lit":
+        x0, y0, x1, y1 = round((pane[0] - b[1]) * kx), round((pane[1] - b[0]) * ky), round((pane[2] - b[1]) * kx), round((pane[3] - b[0]) * ky)
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if look == "stone" and y - y0 < 2 and abs(x + 0.5 - (x0 + x1) / 2) > 1 + (y - y0) * 0.8:
+                    continue
+                line = (x + y) % 4 == 0 or (x - y) % 4 == 0
+                q.put(x, y + up, AMBER[0 if line else 3 if y - y0 < (y1 - y0) * 0.3 else 2])
+        return q
+    if how == "winter" and look == "daub":
+        for y in range(h):
+            for x in range(w):
+                sy = b[0] + y / ky
+                r, g, bl, al = (int(v) for v in p.a[y, x])
+                if 536 < sy < 596 and al and (g > r * 0.98 or max(r, g, bl) > 120):
+                    p.a[y, x, :3] = SNOW[2 + (x * 7 + y) % 3]
+    q.a[up:up + h] = p.a
+    return q
+
+
+# doorway: its cell, size, and its opening on the sheet: (middle, half its width, its top, where its arch begins or 0)
+DOORWAYS = {("wood", "one"): ((0, 0), 16, 39, (144, 59, 70, 0)), ("wood", "two"): ((0, 1), 32, 39, (445, 111, 70, 0)),
+            ("stone", "one"): ((0, 2), 16, 42, (750, 57, 78, 138)), ("stone", "two"): ((0, 3), 32, 42, (1073, 114, 80, 178))}
 
 
 def door(look, kind, face):
     """The frame round a doorway, 16 x H: one, or left and right of a wide one. The way through is cut out."""
-    p = Img(16, H)
-    p.a[:] = face.a[:, 16:32] if look != "daub" else face.a[:, 8:24]
-    if look == "daub":
-        p.a[4:, :, :3] = DAUB[3]
-    wide = 32 if kind != "one" else 16
-    shift = 16 if kind == "right" else 0
-    c, r = wide / 2, wide / 2 - (4 if kind != "one" else 2)
-    rise = 8 if kind != "one" else 5
-    for y in range(4, H):
-        for x in range(16):
-            xx = x + shift + 0.5 - c
-            if look == "stone":
-                t = 9 + rise * (1 - max(0.0, 1 - (xx / r) ** 2) ** 0.5) if abs(xx) < r else 99
-                outer = 5 + (rise + 1) * (1 - max(0.0, 1 - (xx / (r + 4)) ** 2) ** 0.5) if abs(xx) < r + 4 else 99
-                if y >= t:
-                    p.clear(x, y)
-                elif y >= outer:
-                    k = int(np.arctan2(H * 0.55 - y, xx) * 5) if y < 18 else y // 6
-                    p.put(x, y, GREY[(5, 4)[k % 2]] if (y % 6 or y < 18) else GREY[1])
-                    if y >= t - 1 or abs(abs(xx) - r) < 1:
-                        p.put(x, y, GREY[1])
-            elif abs(xx) < r and y >= 9:
-                p.clear(x, y)
-            elif abs(xx) < r + 3 and y >= 5:
-                edge = abs(xx) >= r + 2 or y == 5
-                p.put(x, y, LOG[0] if edge or y == 8 and abs(xx) < r else LOG[5 if xx < 0 or y < 9 else 3])
+    where, w, h, (mid, half, top_, arch) = DOORWAYS["stone" if look == "stone" else "wood", "one" if kind == "one" else "two"]
+    b = S.boxes("parts")[where][0]
+    p = Img(w, H)
+    p.a[:] = face.a[:, 16:16 + w] if look != "daub" else face.a[:, 6:6 + w] if w == 16 else np.concatenate([face.a[:, 36:52], face.a[:, 36:52]], 1)
+    f = cell(where, w, h).a
+    on = f[..., 3] > 0
+    p.a[H - h:][on] = f[on]
+    kx, ky = (b[3] - b[1]) / w, (b[2] - b[0]) / h
+    for y in range(h):
+        for x in range(w):
+            sx, sy = b[1] + (x + 0.5) * kx - mid, b[0] + (y + 0.5) * ky
+            if abs(sx) < half and sy > top_ and (not arch or sy > arch or (sx / half) ** 2 + ((sy - arch) / (arch - top_)) ** 2 < 1):
+                p.clear(x, y + H - h)
+    if kind != "one":
+        p.a = p.a[:, 16:] if kind == "right" else p.a[:, :16]
     return p
 
 
 def leaf(w, flip):
-    """A door's leaf, H - 9 tall: planks with iron straps."""
-    rng = random.Random(7)
-    n = H - 9
-    p = Img(w, n)
-    for x in range(w):
-        for y in range(n):
-            s = (5, 4, 4, 0)[x % 4] - (1 if rng.random() < 0.12 else 0) - (1 if y > n - 5 else 0)
-            p.put(x, y, pick(LOG, s - 0.4))
-    for y in (6, 26):
-        for x in range(w):
-            p.put(x, y, GREY[4]); p.put(x, y + 1, GREY[1])
-    rx = 1 if flip else w - 4
-    p.rect(rx, 16, 2, 4, GREY[5]); p.put(rx, 18, GREY[0])
-    return p
+    """A door's leaf, H - 9 tall."""
+    if w == 12:
+        return cell((0, 0), 12, H - 9, (87, 72, 203, 305))
+    return cell((0, 1), 13, H - 9, (445, 72, 555, 305) if flip else (335, 72, 445, 305))
 
 
 def leaf_open(flip):
@@ -537,11 +364,19 @@ def post(look):
                     if e.a[j, i, 3]:
                         p.put(1 + i, y + j, e.a[j, i, :3])
     elif look == "stone":
+        t = STUFF["wall_stone"].astype(float)
         for k, y in enumerate(range(0, H, 9)):
             w = 11 if k % 2 == 0 else 8
-            p.rect(0, y, w, 9, GREY[0]); p.rect(1, y, w - 2, 8, GREY[4]); p.rect(1, y, w - 2, 1, GREY[6]); p.rect(1, y + 7, w - 2, 1, GREY[3])
+            for j in range(min(9, H - y)):
+                for i in range(w):
+                    c = t[(y + j) % 30 + 8, 20 + k * 13 + i] * 0.35 + GREY[4].astype(float) * 0.65
+                    c = c * (0.35 if i in (0, w - 1) or j == 8 else 1.22 if j == 0 or i == 1 else 0.84 if j == 7 or i == w - 2 else 1.0)
+                    p.put(i, y + j, np.clip(c, 0, 255))
     else:
-        p.rect(1, 0, 7, H, LOG[0]); p.rect(2, 0, 2, H, LOG[5]); p.rect(4, 0, 2, H, LOG[4]); p.rect(6, 0, 1, H, LOG[2])
+        t = timber(H, 7, 2)
+        for y in range(H):
+            for i in range(7):
+                p.put(1 + i, y, t[y, i])
     return p
 
 
@@ -549,14 +384,16 @@ def house_parts():
     out = {}
     for look, make in FACES.items():
         f = make()
-        for v in range(4):
+        for v in range(LONG // 16):
             out["face_%s_%d" % (look, v)] = f.im.crop((v * 16, 0, v * 16 + 16, H))
+        for v in range(4):
             out["top_%s_%d" % (look, v)] = top(look, v).im
-        out["window_" + look] = window(look).im
+        out["window_" + look], out["window_%s_lit" % look] = window(look).im, window(look, "lit").im
         for k in ("one", "left", "right"):
             out["door_%s_%s" % (look, k)] = door(look, k, f).im
         out["post_" + look] = post(look).im
         out["edge_h_" + look], out["edge_v_" + look] = edges(GREY if look == "stone" else LOG)
+    out["window_daub_winter"] = window("daub", "winter").im
     out["leaf_one"], out["leaf_l"], out["leaf_r"] = leaf(12, False).im, leaf(13, False).im, leaf(13, True).im
     out["leaf_open_l"], out["leaf_open_r"] = leaf_open(False).im, leaf_open(True).im
     return out
@@ -572,10 +409,9 @@ def edges(r):
 
 def roofs():
     parts = {}
-    for n, make in (("thatch", thatch), ("shingle", shingles), ("board", boards)):
-        slope = make(SW, SH, 3)
-        side = make(DH, DW, 9)
-        q = Img(1, 1); q.a = side.a.transpose(1, 0, 2).copy()
+    for n in ("thatch", "shingle", "board"):
+        slope = of(n)
+        q = Img(1, 1); q.a = np.concatenate([slope.a, slope.a], 0).transpose(1, 0, 2)[40:40 + DH, 6:6 + DW].copy()
         parts[n], parts[n + "_side"] = slope.im, q.im
         parts[n + "_snow"], parts[n + "_side_snow"] = snowed(slope, 4, False).im, snowed(q, 5, True).im
         parts[n + "_eave"] = eave(n, 6).im
@@ -585,8 +421,19 @@ def roofs():
     for n in ("shingle", "board"):
         e = np.array(parts[n + "_eave"]); e[0:3, :, :3] = SNOW[3]; e[3, :, :3] = SNOW[0]
         parts[n + "_eave_snow"] = Image.fromarray(e)
-    parts.update({"ridge": ridge(2).im, "ridge_up": ridge_up(2).im, "log_end": log_end().im, "crossed": crossed().im, "chimney": chimney().im, "dormer": dormer_front().im,
-                  "gable": gable_boards(4).im, "vent": vent().im, "ivy_0": ivy(34, 58, 1, False).im, "ivy_1": ivy(26, 40, 2, False).im, "ivy_2": ivy(40, 30, 5, True).im})
+    parts.update({"ridge": ridge(2).im, "ridge_up": ridge_up(2).im, "log_end": log_end().im, "crossed": crossed().im, "vent": vent().im, "gable": of("gable").im, "gable_daub": gable_daub().im,
+                  "chimney": cell((1, 1), 20, 34, (351, 380, 526, 665)).im, "chimney_daub": cell((1, 2), 20, 36).im, "dormer": cell((1, 4), 17, 18, (1344, 506, 1457, 630)).im,
+                  "dormer_thatch": cell((1, 3), 38, 29).im, "dormer_shingle": cell((1, 4), 34, 30).im, "dormer_board": cell((1, 4), 34, 30).im,
+                  "ivy_0": cell((2, 0), 38, 42, None, True).im, "ivy_1": cell((2, 1), 26, 42).im, "ladder": cell((1, 5), 10, 44, whole=False).im})
+    for n in ("thatch", "shingle", "board"): # snow lies on a dormer's two slopes: on what is near its upper edge
+        d = parts["dormer_" + n].copy()
+        q = d.load()
+        for x in range(d.width):
+            top = next((y for y in range(d.height) if q[x, y][3]), None)
+            for y in range(top or 0, min((top if top is not None else d.height) + (6 if n == "thatch" else 5), d.height)):
+                if q[x, y][3] and top < d.height - 5:
+                    q[x, y] = tuple(int(c) for c in SNOW[3 if y - top < 3 else 1 if y - top < 5 else 0]) + (255,)
+        parts["dormer_%s_snow" % n] = d
     parts.update({"post_" + look: post(look).im for look in FACES})
     W, x, y, row, where = 1024, 0, 0, 0, {}
     for n in sorted(parts, key=lambda n: (-parts[n].height, n)):
@@ -619,12 +466,12 @@ if __name__ == "__main__":
             if part == "post": continue
             v = int(part[1]) if part[0] == "f" else k % 4
             W.alpha_composite(p["face_%s_%d" % (look, v)] if part not in ("left", "right", "one") else Image.new("RGBA", (16, H)), (xx, 200))
-            if part == "window": W.alpha_composite(p["window_" + look], (xx, 200))
+            if part == "window": W.alpha_composite(p["window_" + look], (xx + 8 - p["window_" + look].width // 2, 200))
             if part in ("left", "right", "one"):
                 W.alpha_composite(p["leaf_" + {"left": "l", "right": "r", "one": "one"}[part]], (xx + {"left": 3, "right": 0, "one": 2}[part], 209))
                 W.alpha_composite(p["door_%s_%s" % (look, part)], (xx, 200))
         W.alpha_composite(p["post_" + look], (x - 3, 200)); W.alpha_composite(p["post_" + look].transpose(0), (x + 160 - 8, 200))
     x = 4
-    for n in ("ridge", "ridge_up", "log_end", "crossed", "chimney", "dormer", "vent", "ivy_0", "ivy_1", "ivy_2", "thatch_eave", "shingle_eave"):
+    for n in ("ridge", "log_end", "crossed", "chimney", "chimney_daub", "dormer", "dormer_thatch", "dormer_shingle", "vent", "ivy_0", "ivy_1", "ladder", "thatch_eave", "shingle_eave"):
         a, b, w, h = r[n]; W.alpha_composite(s.crop((a, b, a + w, b + h)), (x, 256)); x += w + 6
     W.crop((0, 0, 640, 325)).resize((1920, 975), 0).save("/tmp/h.png")

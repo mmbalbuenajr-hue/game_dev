@@ -16,6 +16,7 @@ extends Node
 signal changed
 
 const TILE := 16
+const CLOCK := preload("res://game/autoload/game_clock.gd")
 const WALL := 44 ## px a wall stands
 const LOW := 9 ## px left of the walls on our side while he is inside
 const HANG := 24.0 ## px over the wall's foot a hung thing's middle is
@@ -67,6 +68,8 @@ var _lost: Array = [] # what a loaded game kept in things that hold nothing now
 var _faded: Dictionary = {}
 var _roof_tex: ImageTexture
 var _doors: Array[Vector2i] = []
+var window_light: float = 0.0 ## behind every window, 0..1
+var lit_windows: PackedVector2Array = [] ## where NightVision lets them glow
 var _wide: Dictionary = {} ## single doors that are two tiles' width across: tile -> true
 var roof_map: Image ## one pixel a map tile, white where no rain falls
 var _clips: Array[ShaderMaterial] = []
@@ -391,6 +394,11 @@ func _roof(h: Dictionary, r: Rect2i, stuff: StringName, gable: bool, windows: bo
 				if x > 24.0 and x < w - 24.0 and not roof.porches.any(func(p: Vector2) -> bool: return absf(p.x - x) < 46.0):
 					roof.dormers.append(roundf(x))
 	var dice := posmod(hash(r.position), 5)
+	if not gable and r.size.y >= 7 and dice % 2 == 0:
+		for x: float in [w * 0.34, w * 0.66, w * 0.12]:
+			if not roof.porches.any(func(p: Vector2) -> bool: return absf(p.x - x) < 38.0) and not Array(roof.dormers).any(func(d: float) -> bool: return absf(d - x) < 26.0):
+				roof.ladder = roundf(x)
+				break
 	if dice < 3 and not plain.is_empty(): # ivy where the wall is bare
 		roof.ivy = Vector2(maxf(plain[-1 if dice == 1 else 0] * 16.0 - 9.0, 0.0), dice % 2)
 	for key: Vector3i in pieces:
@@ -593,7 +601,7 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 			node.draw.connect(func() -> void: _draw_flat(node, p, rect.size))
 			_flat.add_child(node)
 		Furnishing.Layer.WALL:
-			node.position = rect.position + Vector2(0, TILE - 0.5)
+			node.position = rect.position + Vector2(0, TILE - (0.46 if data.wall == &"window" else 0.5)) # (a window's shutters lie over the wall beside it)
 			node.draw.connect(func() -> void: _draw_wall(node, origin))
 			_entities.add_child(node)
 			p["body"] = _make_body(rect)
@@ -848,6 +856,27 @@ func _turn_seasons() -> void:
 	for p: Dictionary in pieces.values():
 		var data: Furnishing = p["data"]
 		if data.layer == Furnishing.Layer.THING and is_instance_valid(p["node"]) and (data.use in FENCES or not data.pics.is_empty() and _map.has(pic_name(data, p["turn"]) + "_winter")):
+			(p["node"] as Node2D).queue_redraw()
+		elif data.wall == &"window":
+			(p["node"] as Node2D).queue_redraw()
+
+
+## Light behind the windows from dusk till people are in bed.
+func _light_windows() -> void:
+	var clock := get_node(^"/root/GameClock")
+	var want := clampf(float(clock.call(&"darkness")) * 2.0 - 0.3, 0.0, 1.0)
+	var split: Vector3i = clock.get(&"segments")
+	var into := (float(clock.get(&"elapsed")) / CLOCK.SEGMENT_SECONDS - split.x - split.y) / maxf(float(split.z), 1.0) # how much of the night is gone
+	if into > 0.35:
+		want *= clampf((0.5 - into) / 0.15, 0.0, 1.0)
+	want = roundf(want * 10.0) / 10.0
+	if want == window_light:
+		return
+	window_light = want
+	lit_windows.clear()
+	for p: Dictionary in pieces.values():
+		if (p["data"] as Furnishing).wall == &"window":
+			lit_windows.append((p["node"] as Node2D).global_position + Vector2(8, -20))
 			(p["node"] as Node2D).queue_redraw()
 
 
@@ -1233,6 +1262,7 @@ func _process(delta: float) -> void:
 	_cut_walls(player, delta)
 	_fade_tall(player, delta)
 	_turn_seasons()
+	_light_windows()
 	_fences.update(player, delta)
 
 
@@ -1384,7 +1414,8 @@ func _draw_floor(ci: Node2D, block: Vector2i) -> void:
 			if is_bridge(t):
 				Bridge.draw(ci, self, t, Vector2(t * TILE))
 			elif not p.is_empty():
-				_pic(ci, "%s_%d" % [(p["data"] as Furnishing).pics[0], _variant(t)], Vector2(t * TILE))
+				var whole: Rect2 = _map[(p["data"] as Furnishing).pics[0]]
+				ci.draw_texture_rect_region(_art, Rect2(t * TILE, Vector2(TILE, TILE)), Rect2(whole.position + Vector2(posmod(t.x, 8), posmod(t.y, 8)) * TILE, Vector2(TILE, TILE)))
 
 
 func _draw_flat(ci: Node2D, p: Dictionary, room: Vector2) -> void:
@@ -1494,7 +1525,7 @@ func _draw_wall(ci: Node2D, t: Vector2i) -> void:
 	var look := String((p["data"] as Furnishing).look)
 	var cut := house_cut(t)
 	var high := roundf(lerpf(WALL, LOW, cut)) if _front.has(t) else float(WALL)
-	var v := posmod(t.x, 4)
+	var v := posmod(t.x, 8)
 	var south := wall_at(t + Vector2i.DOWN)
 	if which == &"door" and _sideways(t):
 		if not bool(p["open"]): # a thin leaf between the two walls
@@ -1528,7 +1559,7 @@ func _draw_wall(ci: Node2D, t: Vector2i) -> void:
 		if to > from:
 			ci.draw_texture_rect_region(_art, Rect2(from, foot - high, to - from, high), Rect2(r.position + Vector2(from, r.size.y - high), Vector2(to - from, high)))
 		if which == &"window" and high >= WALL - 1:
-			_pic(ci, "window_" + look, Vector2(0, foot - high))
+			_draw_window(ci, look, foot - high)
 		if south == &"":
 			ci.draw_rect(Rect2(from, foot, maxf(to - from, 0.0), 2), Color(0.02, 0.015, 0.01, 0.35))
 	if high < WALL - 1 and to - from < TILE: # cut down, the way through is open to the sky
@@ -1543,6 +1574,16 @@ func _draw_wall(ci: Node2D, t: Vector2i) -> void:
 		return
 	_pic(ci, "top_%s_%d" % [look, _variant(t)], Vector2(0, foot - TILE - high))
 	_edges(ci, t, foot - TILE - high, look)
+
+
+## Its flower box is under snow in winter; at dusk there is light behind it, till they go to bed (`window_light`).
+func _draw_window(ci: Node2D, look: String, y: float) -> void:
+	var name_ := _in_season("window_" + look)
+	var r: Rect2 = _map[name_]
+	var at := Vector2(8.0 - floorf(r.size.x / 2.0), y)
+	_pic(ci, name_, at)
+	if window_light > 0.0:
+		_pic(ci, "window_%s_lit" % look, at, false, Color(1.0 + window_light * 1.5, 1.0 + window_light * 1.3, 1.0 + window_light, window_light))
 
 
 func _draw_wide_door(ci: Node2D, t: Vector2i, look: String, open: bool, high: float, foot: float) -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/yard_tools.tres" id="1_3ik43"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_yard_tools.png" id="2_2uv8s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ox2kg"]
+
+[resource]
+script = ExtResource("3_ox2kg")
+id = &"home_yard_tools"
+display_name = "Rake, Fork and Scythe"
+description = "Leaning where somebody left them."
+icon = ExtResource("2_2uv8s")
+max_stack = 999
+furnishing = ExtResource("1_3ik43")

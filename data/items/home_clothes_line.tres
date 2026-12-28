@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/clothes_line.tres" id="1_db80r"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_clothes_line.png" id="2_3ppcr"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_v0oxn"]
+
+[resource]
+script = ExtResource("3_v0oxn")
+id = &"home_clothes_line"
+display_name = "Clothes Line"
+description = "Two posts, a cord and the week's washing."
+icon = ExtResource("2_3ppcr")
+max_stack = 999
+furnishing = ExtResource("1_db80r")

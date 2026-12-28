@@ -112,6 +112,10 @@ func _gather() -> void:
 		var c := node as Critter
 		if c and c.data.glow and _lights.size() < MAX_LIGHTS:
 			_add(to_screen * (c.global_position - Vector2(0, c.height)), firefly_glow, 0.55 * c.glow_now(), view)
+	var home := get_tree().get_first_node_in_group(&"home") as Home # (last: a lit window is worth less than a lantern)
+	if home and home.window_light > 0.0:
+		for at in home.lit_windows:
+			_add(to_screen * at, 30.0, 0.8 * home.window_light, view)
 
 
 func _add(at: Vector2, radius: float, strength: float, view: Rect2) -> void:

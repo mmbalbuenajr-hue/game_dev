@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_wu7aa"]
+
+[resource]
+script = ExtResource("1_wu7aa")
+id = &"lean_to"
+size = Vector2i(3, 1)
+pics = PackedStringArray("lean_to", "lean_to:flip")
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

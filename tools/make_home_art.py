@@ -5,11 +5,13 @@ data/home/art.json (name -> [x, y, w, h]) and the bag's icons (assets/art/items/
 import json, os, random
 import numpy as np
 from PIL import Image
-from make_kitchen_art import parts as kitchen_parts, FIRE as KITCHEN_FIRE, SPOTS as KITCHEN_SPOTS
+from make_kitchen_art import parts as kitchen_parts, FIRE as KITCHEN_FIRE
+import make_house_sheets as sheets
+from make_house_art import STUFF
 from make_trade_art import trade_parts, small_pictures
 from make_house_art import house_parts, roofs
 from make_pasture_art import pasture_parts, pasture_icons
-from make_farm_art import farm_parts
+from make_farm_art import snowed, farm_parts
 from make_fence_art import fence_parts
 from make_quarter_art import quarter_parts, jewel_icons
 from make_fort_art import Pic, hx, stake, BARK, MOSS, TIP, WOOD, IRON, CLEAR
@@ -397,12 +399,11 @@ def main():
     for n, frames in burning.items():
         for i, im in enumerate(frames):
             parts["flame_%s_%d" % (n, i)] = im
-    for v in range(4):
-        parts["floor_plank_%d" % v] = floor_planks(v).im
-        parts["floor_stone_%d" % v] = floor_stone(v).im
+    for n in ("plank", "stone"):  # eight tiles by eight that go on without a seam (Home._draw_floor)
+        parts["floor_" + n] = Image.fromarray(STUFF["floor_" + n]).convert("RGBA")
+        parts["floor_%s_0" % n] = parts["floor_" + n].crop((32, 32, 48, 48))
     parts.update(house_parts())
     roofs()
-    parts["rug_big"], parts["rug_small"] = rug(96, 64, 2, 3).im, rug(48, 32, 2, 3).im
     trades = trade_parts(cut, parts)
     trades.update(pasture_parts())
     pasture_icons()
@@ -413,6 +414,14 @@ def main():
     parts.update(trades)
     fires["forge"], fires["lamp_post"] = [[24, 35]], [[6, 7]]
     small_pictures()
+    new, burns, cooks = sheets.pieces()  # everything the OpenArt sheets have
+    parts.update(new); trades.update({n: im for n, im in new.items() if n in trades or sheets.PIECES.get(n, ("",))[0] == "parts"}); fires.update(burns)
+    parts["bookshelf_full"], parts["dresser_full"] = parts["bookshelf"], parts["dresser"]
+    for n, (cap, roof) in {"cattle_barn": (2, 22), "goat_shed": (2, 17), "sheep_fold": (2, 17), "pigsty": (2, 17), "chicken_coop": (2, 16), "woodshed": (1, 12), "lean_to": (1, 12),
+                           "canvas_pile": (2, 9), "rain_barrel": (1, 3), "market_stall": (2, 14), "ore_seam": (3, 0), "training_dummy": (1, 0), "hide_rack": (1, 0), "fish_rack": (1, 0),
+                           "log_stack": (2, 0), "chopping_block": (1, 0)}.items():
+        parts[n + "_winter"] = snowed(parts[n], cap, roof)
+    sheets.write_data()
     W, x, y, row, where = 512, 0, 0, 0, {}
     for n in sorted(parts, key=lambda n: (-parts[n].height, n)):
         im = parts[n]
@@ -427,7 +436,7 @@ def main():
     sheet.save(os.path.join(HERE, "assets/art/home/home.png"))
     os.makedirs(os.path.join(HERE, "data/home"), exist_ok=True)
     where["fires"] = fires
-    where["cooks"] = {"kitchen": KITCHEN_SPOTS}
+    where["cooks"] = {"kitchen": cooks}
     json.dump(where, open(os.path.join(HERE, "data/home/art.json"), "w"), indent=0, sort_keys=True)
     items = os.path.join(HERE, "assets/art/items")
     made = {}
@@ -448,6 +457,7 @@ def main():
     PARTS_ONLY = ("_up", "_0", "_1", "_2", "_3", "_spring", "_autumn", "_winter", "_long_dusk")
     LOOSE = ("rail_post_", "gate_post")
     made.update({"home_" + n: im for n, im in trades.items() if not n.startswith("sign_") and (n == "farm_cart_full" or not n.endswith("_full")) and not n.endswith(PARTS_ONLY) and not n.startswith(LOOSE)})
+    made["home_cattle_barn"] = parts["cattle_barn"]
     made["home_trade_sign"] = trades["sign_tavern"]
     for n, im in made.items():
         icon(im).save(os.path.join(items, n + ".png"))

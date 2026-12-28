@@ -10,7 +10,7 @@ extends RefCounted
 ## the new quarter round the second pond (carpenter, guard, tailor, jeweller, stablemaster). A house's
 ## front needs 5 tiles to the back of the next (7 before a gable that faces it), and CLEAR tiles to the log walls.
 
-const VERSION := 7 ## raise it when buildings move: older games then get the new town (Home.load_state)
+const VERSION := 8 ## raise it when buildings move: older games then get the new town (Home.load_state)
 const TOWN := Rect2i(98, 50, 74, 116) ## the log walls included
 const CLEAR := 4
 const SQUARE := Vector2(154, 111) ## the middle of the square, by the fire
@@ -63,31 +63,31 @@ const BUILDINGS: Dictionary = {
 		["forge", Vector2i(2, 1), 0], ["fuel_bin", Vector2i(7, 1), 0], ["anvil", Vector2i(3, 4), 0], ["bucket", Vector2i(6, 4), 0], ["barrel", Vector2i(1, 1), 0],
 		["weapon_rack", Vector2i(1, 7), 0], ["armour_stand", Vector2i(8, 4), 0], ["sword_barrel", Vector2i(1, 5), 0], ["crate", Vector2i(1, 9), 0], ["grain_sacks", Vector2i(8, 9), 0],
 		["single_bed", Vector2i(12, 1), 0], ["chest", Vector2i(12, 5), 0], ["candle_stand", Vector2i(11, 1), 0], ["round_table", Vector2i(12, 7), 0], ["stool", Vector2i(12, 6), 0],
-		["trade_sign", Vector2i(4, 10), 1], ["wall_torch", Vector2i(7, 10), 0]]},
+		["trade_sign", Vector2i(4, 10), 1], ["wall_torch", Vector2i(7, 10), 0], ["tool_board", Vector2i(6, 0), 0], ["shield_plaque", Vector2i(12, 0), 0], ["yard_tools", Vector2i(9, 6), 0], ["rug_small", Vector2i(11, 8), 0]]},
 	&"wat": {"look": "", "roof": [&"board", "gable", false], "name": "Woodcutter", "rect": Rect2i(157, 121, 9, 9), "doors": [Vector2i(4, 8)], "windows": [Vector2i(2, 8), Vector2i(6, 8)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(1, 1), 0], ["wardrobe", Vector2i(4, 1), 0], ["candle_stand", Vector2i(3, 1), 0], ["round_table", Vector2i(6, 4), 0], ["stool", Vector2i(5, 4), 0],
-		["log_stack", Vector2i(1, 7), 0], ["rug_small", Vector2i(3, 5), 0], ["trade_sign", Vector2i(7, 8), 5]]},
+		["log_stack", Vector2i(1, 7), 0], ["rug_small", Vector2i(3, 5), 0], ["trade_sign", Vector2i(7, 8), 5], ["antlers", Vector2i(1, 0), 0], ["tool_board", Vector2i(7, 0), 0], ["crate", Vector2i(7, 1), 0], ["basket", Vector2i(7, 6), 0], ["barrel", Vector2i(7, 7), 0]]},
 	&"perrin": {"look": "daub_", "roof": [&"thatch", "long", false], "name": "Fisherman", "rect": Rect2i(147, 78, 9, 9), "doors": [Vector2i(4, 8)], "windows": [Vector2i(2, 8), Vector2i(6, 8)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(6, 1), 0], ["chest", Vector2i(2, 1), 0], ["candle_stand", Vector2i(5, 1), 0], ["barrel", Vector2i(1, 1), 0], ["round_table", Vector2i(1, 5), 0],
-		["stool", Vector2i(3, 5), 0], ["keg", Vector2i(6, 7), 0], ["trade_sign", Vector2i(7, 8), 4]]},
+		["stool", Vector2i(3, 5), 0], ["keg", Vector2i(6, 7), 0], ["trade_sign", Vector2i(7, 8), 4], ["wall_shelf", Vector2i(2, 0), 0], ["cloth_shelf", Vector2i(6, 0), 0], ["rug_small", Vector2i(3, 3), 0], ["basket", Vector2i(1, 7), 0], ["yard_tools", Vector2i(7, 4), 0]]},
 	&"hob": {"look": "stone_", "roof": [&"board", "gable", false], "name": "Miner", "rect": Rect2i(104, 68, 9, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(1, 1), 0], ["chest", Vector2i(4, 1), 0], ["candle_stand", Vector2i(3, 1), 0], ["round_table", Vector2i(6, 3), 0], ["stool", Vector2i(5, 3), 0],
-		["crate", Vector2i(7, 6), 0], ["barrel", Vector2i(1, 6), 0], ["trade_sign", Vector2i(7, 7), 6]]},
+		["crate", Vector2i(7, 6), 0], ["barrel", Vector2i(1, 6), 0], ["trade_sign", Vector2i(7, 7), 6], ["wall_shelf", Vector2i(4, 0), 0], ["tool_board", Vector2i(7, 0), 0], ["grain_sacks", Vector2i(6, 1), 0], ["yard_tools", Vector2i(1, 5), 0], ["rug_small", Vector2i(3, 4), 0], ["bucket", Vector2i(7, 5), 0]]},
 	&"farm": {"look": "daub_", "roof": [&"thatch", "gable", false], "name": "Farmstead", "rect": Rect2i(104, 116, 10, 9), "doors": [Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(1, 1), 0], ["wardrobe", Vector2i(4, 1), 0], ["candle_stand", Vector2i(3, 1), 0], ["churn", Vector2i(8, 1), 0], ["round_table", Vector2i(6, 4), 0],
-		["stool", Vector2i(5, 4), 0], ["basket", Vector2i(1, 7), 0], ["grain_sacks", Vector2i(7, 7), 0], ["trade_sign", Vector2i(8, 8), 3]]},
+		["stool", Vector2i(5, 4), 0], ["basket", Vector2i(1, 7), 0], ["grain_sacks", Vector2i(7, 7), 0], ["trade_sign", Vector2i(8, 8), 3], ["herbs", Vector2i(1, 0), 0], ["sausages", Vector2i(7, 0), 0], ["broom", Vector2i(8, 3), 0], ["barrel", Vector2i(7, 1), 0], ["rug_small", Vector2i(4, 5), 0], ["veg_crate", Vector2i(1, 6), 0], ["bucket", Vector2i(8, 6), 0]]},
 	&"granary": {"look": "", "roof": [&"board", "long", false], "name": "Granary", "rect": Rect2i(117, 114, 10, 8), "doors": [Vector2i(5, 7), Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(7, 7)], "floor": PLANKS, "things": [
 		["grain_bin", Vector2i(1, 1), 0], ["grain_bin", Vector2i(5, 1), 0], ["grain_sacks", Vector2i(1, 4), 0], ["veg_crate", Vector2i(1, 6), 0], ["barrel", Vector2i(8, 4), 0],
-		["basket", Vector2i(7, 6), 0], ["candle_stand", Vector2i(4, 1), 0], ["trade_sign", Vector2i(3, 7), 10]]},
+		["basket", Vector2i(7, 6), 0], ["candle_stand", Vector2i(4, 1), 0], ["trade_sign", Vector2i(3, 7), 10], ["tool_board", Vector2i(8, 0), 0], ["crate", Vector2i(8, 1), 0], ["broom", Vector2i(8, 2), 0], ["barrel", Vector2i(8, 3), 0], ["crate", Vector2i(8, 5), 0]]},
 	&"lodge": {"look": "", "roof": [&"thatch", "long", true], "name": "Hunter's Lodge", "rect": Rect2i(132, 91, 10, 9), "doors": [Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(7, 1), 0], ["chest", Vector2i(1, 1), 0], ["hide_rack", Vector2i(3, 1), 0], ["candle_stand", Vector2i(6, 1), 0], ["bear_rug", Vector2i(2, 3), 0],
-		["round_table", Vector2i(1, 5), 0], ["stool", Vector2i(3, 5), 0], ["sword_barrel", Vector2i(8, 7), 0], ["trade_sign", Vector2i(8, 8), 7]]},
+		["round_table", Vector2i(1, 5), 0], ["stool", Vector2i(3, 5), 0], ["sword_barrel", Vector2i(8, 7), 0], ["trade_sign", Vector2i(8, 8), 7], ["antlers", Vector2i(7, 0), 0], ["sausages", Vector2i(1, 0), 0], ["crate", Vector2i(5, 1), 0], ["log_stack", Vector2i(1, 7), 0], ["basket", Vector2i(8, 6), 0]]},
 	&"apothecary": {"look": "stone_", "roof": [&"shingle", "gable", false], "name": "Apothecary", "rect": Rect2i(104, 81, 12, 9), "doors": [Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(8, 8)], "floor": PLANKS, "things": [
-		["alchemy_table", Vector2i(1, 1), 0], ["bookshelf", Vector2i(5, 1), 0], ["single_bed", Vector2i(9, 1), 0], ["chest", Vector2i(9, 5), 0], ["candle_stand", Vector2i(8, 1), 0],
-		["potted_herb", Vector2i(1, 7), 0], ["potted_herb", Vector2i(2, 7), 0], ["cauldron", Vector2i(1, 4), 0], ["desk", Vector2i(7, 7), 0], ["books", Vector2i(4, 4), 0], ["trade_sign", Vector2i(7, 8), 8]]},
+		["alchemy_table", Vector2i(1, 1), 0], ["bookshelf", Vector2i(5, 1), 0, [["book_green", 3], ["scrolls", 2], [], ["great_tome", 1], ["book_brown", 2], ["scrolls", 1], [], ["book_green", 1]]], ["single_bed", Vector2i(9, 1), 0], ["chest", Vector2i(9, 5), 0], ["candle_stand", Vector2i(8, 1), 0],
+		["potted_herb", Vector2i(1, 7), 0], ["potted_herb", Vector2i(2, 7), 0], ["cauldron", Vector2i(1, 4), 0], ["desk", Vector2i(7, 7), 0], ["books", Vector2i(4, 4), 0], ["trade_sign", Vector2i(7, 8), 8], ["herbs", Vector2i(9, 0), 0], ["rug_small", Vector2i(5, 5), 0], ["basket", Vector2i(1, 5), 0], ["crate", Vector2i(1, 6), 0], ["potted_herb", Vector2i(10, 7), 0]]},
 	&"tam": {"look": "daub_", "roof": [&"shingle", "long", false], "name": "Lamplighter", "rect": Rect2i(117, 70, 9, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(6, 1), 0], ["fuel_bin", Vector2i(1, 1), 0], ["chest", Vector2i(3, 1), 0], ["candle_stand", Vector2i(5, 1), 0], ["round_table", Vector2i(1, 4), 0],
-		["stool", Vector2i(3, 4), 0], ["crate", Vector2i(1, 6), 0], ["trade_sign", Vector2i(7, 7), 9]]},
+		["stool", Vector2i(3, 4), 0], ["crate", Vector2i(1, 6), 0], ["trade_sign", Vector2i(7, 7), 9], ["wall_shelf", Vector2i(3, 0), 0], ["cloth_shelf", Vector2i(6, 0), 0], ["rug_small", Vector2i(4, 3), 0], ["barrel", Vector2i(7, 6), 0], ["bucket", Vector2i(7, 5), 0]]},
 	# the heart of the evenings: hearth and long tables on the left, three tables for Crown & Conquest on the right with the carver's counter over
 	# them, and behind the wall the cook's bed and the carver's
 	&"tavern": {"look": "", "roof": [&"thatch", "east", true], "name": "Tipsy Stag Tavern", "rect": Rect2i(104, 95, 23, 14), "doors": [Vector2i(8, 13), Vector2i(9, 13)],
@@ -101,34 +101,34 @@ const BUILDINGS: Dictionary = {
 		["antlers", Vector2i(8, 0), 0], ["shield_plaque", Vector2i(15, 0), 0], ["rug_small", Vector2i(7, 10), 0],
 		["single_bed", Vector2i(20, 1), 0], ["candle_stand", Vector2i(19, 1), 0], ["chest", Vector2i(20, 5), 0],
 		["single_bed", Vector2i(20, 7), 0], ["candle_stand", Vector2i(19, 7), 0], ["chest", Vector2i(20, 11), 0], ["crate", Vector2i(18, 12), 0], ["grain_sacks", Vector2i(19, 12), 0],
-		["trade_sign", Vector2i(7, 13), 0], ["wall_torch", Vector2i(10, 13), 0]]},
+		["trade_sign", Vector2i(7, 13), 0], ["wall_torch", Vector2i(10, 13), 0], ["sausages", Vector2i(10, 0), 0], ["cloth_shelf", Vector2i(20, 0), 0], ["broom", Vector2i(16, 12), 0], ["keg", Vector2i(4, 3), 0], ["potted_herb", Vector2i(11, 1), 0], ["rug_small", Vector2i(18, 4), 0]]},
 	&"trading": {"look": "daub_", "roof": [&"shingle", "east", true], "name": "Trading Post", "rect": Rect2i(133, 121, 14, 9), "doors": [Vector2i(4, 8), Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8), Vector2i(11, 8)],
 		"inner_x": 9, "inner_door": 6, "floor": PLANKS, "floor_right": PLANKS, "things": [
-		["dresser", Vector2i(1, 1), 0], ["wardrobe", Vector2i(4, 1), 0], ["shop_counter", Vector2i(2, 4), 0], ["crate", Vector2i(8, 1), 0], ["crate", Vector2i(8, 2), 1], ["barrel", Vector2i(7, 1), 0],
+		["dresser", Vector2i(1, 1), 0, [["clay_jug", 2], ["pewter_plate", 1], [], ["pewter_cup", 2], ["wooden_bowl", 2]]], ["wardrobe", Vector2i(4, 1), 0], ["shop_counter", Vector2i(2, 4), 0], ["crate", Vector2i(8, 1), 0], ["crate", Vector2i(8, 2), 1], ["barrel", Vector2i(7, 1), 0],
 		["basket", Vector2i(1, 7), 0], ["candle_stand", Vector2i(7, 4), 0], ["single_bed", Vector2i(11, 1), 0], ["chest", Vector2i(11, 5), 0], ["candle_stand", Vector2i(10, 1), 0],
-		["trade_sign", Vector2i(3, 8), 2], ["wall_torch", Vector2i(6, 8), 0]]},
+		["trade_sign", Vector2i(3, 8), 2], ["wall_torch", Vector2i(6, 8), 0], ["wall_shelf", Vector2i(7, 0), 0], ["cloth_shelf", Vector2i(11, 0), 0], ["grain_sacks", Vector2i(1, 6), 0], ["crate", Vector2i(8, 3), 0], ["rug_small", Vector2i(10, 6), 0]]},
 	# the new quarter
 	&"lucan": {"look": "daub_", "roof": [&"thatch", "gable", true], "name": "Bard", "rect": Rect2i(118, 82, 8, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(1, 1), 0], ["bookshelf", Vector2i(4, 1), 0, [["scrolls", 3], ["book_red", 1], [], ["scrolls", 2], ["book_brown", 1]]], ["candle_stand", Vector2i(3, 1), 0], ["desk", Vector2i(3, 4), 0], ["stool", Vector2i(4, 5), 0],
-		["keg", Vector2i(1, 6), 0], ["trade_sign", Vector2i(1, 7), 18]]},
+		["keg", Vector2i(1, 6), 0], ["trade_sign", Vector2i(1, 7), 18], ["banner", Vector2i(1, 0), 0], ["rug_small", Vector2i(3, 2), 0], ["crate", Vector2i(1, 5), 0], ["potted_herb", Vector2i(6, 6), 0]]},
 	&"edmund": {"look": "", "roof": [&"shingle", "gable", false], "name": "Carpenter", "rect": Rect2i(157, 141, 9, 9), "doors": [Vector2i(3, 8), Vector2i(4, 8)], "windows": [Vector2i(1, 8), Vector2i(6, 8)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(6, 1), 0], ["chest", Vector2i(3, 1), 0], ["candle_stand", Vector2i(5, 1), 0], ["carpenters_bench", Vector2i(1, 4), 0], ["log_stack", Vector2i(1, 1), 0],
-		["round_table", Vector2i(1, 7), 0], ["stool", Vector2i(1, 6), 0], ["chair", Vector2i(7, 6), 3], ["trade_sign", Vector2i(7, 8), 13]]},
+		["round_table", Vector2i(1, 7), 0], ["stool", Vector2i(1, 6), 0], ["chair", Vector2i(7, 6), 3], ["trade_sign", Vector2i(7, 8), 13], ["tool_board", Vector2i(1, 0), 0], ["wall_shelf", Vector2i(3, 0), 0], ["broom", Vector2i(7, 4), 0], ["rug_small", Vector2i(3, 2), 0], ["barrel", Vector2i(6, 7), 0]]},
 	&"garrick": {"look": "stone_", "roof": [&"board", "gable", false], "name": "Guardhouse", "rect": Rect2i(142, 152, 9, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": FLAGS, "things": [
 		["single_bed", Vector2i(1, 1), 0], ["chest", Vector2i(4, 1), 0], ["candle_stand", Vector2i(3, 1), 0], ["armour_stand", Vector2i(6, 1), 0], ["weapon_rack", Vector2i(6, 4), 0],
-		["round_table", Vector2i(3, 4), 0], ["stool", Vector2i(2, 4), 0], ["sword_barrel", Vector2i(1, 6), 0], ["trade_sign", Vector2i(7, 7), 14], ["shield_plaque", Vector2i(6, 0), 0]]},
+		["round_table", Vector2i(3, 4), 0], ["stool", Vector2i(2, 4), 0], ["sword_barrel", Vector2i(1, 6), 0], ["trade_sign", Vector2i(7, 7), 14], ["shield_plaque", Vector2i(6, 0), 0], ["crest", Vector2i(4, 0), 0], ["banner", Vector2i(1, 0), 0], ["rug_small", Vector2i(3, 5), 0], ["crate", Vector2i(7, 6), 0], ["barrel", Vector2i(7, 5), 0]]},
 	&"edith": {"look": "daub_", "roof": [&"thatch", "long", true], "name": "Tailor", "rect": Rect2i(131, 137, 10, 9), "doors": [Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8)], "floor": PLANKS, "things": [
 		["loom", Vector2i(1, 1), 0], ["single_bed", Vector2i(7, 1), 0], ["wardrobe", Vector2i(4, 1), 0], ["cutting_table", Vector2i(1, 5), 0], ["spinning_wheel", Vector2i(7, 5), 0],
-		["candle_stand", Vector2i(8, 7), 0], ["rug_small", Vector2i(4, 3), 0], ["cloth_shelf", Vector2i(4, 0), 0], ["stool", Vector2i(6, 5), 0], ["trade_sign", Vector2i(3, 8), 15]]},
+		["candle_stand", Vector2i(8, 7), 0], ["rug_small", Vector2i(4, 3), 0], ["cloth_shelf", Vector2i(4, 0), 0], ["stool", Vector2i(6, 5), 0], ["trade_sign", Vector2i(3, 8), 15], ["herbs", Vector2i(7, 0), 0], ["basket", Vector2i(1, 7), 0], ["crate", Vector2i(8, 4), 0]]},
 	&"oswin": {"look": "", "roof": [&"thatch", "long", false], "name": "Stablemaster", "rect": Rect2i(131, 151, 9, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(6, 1), 0], ["chest", Vector2i(3, 1), 0], ["candle_stand", Vector2i(5, 1), 0], ["grain_sacks", Vector2i(1, 1), 0], ["round_table", Vector2i(1, 4), 0],
-		["stool", Vector2i(3, 4), 0], ["bucket", Vector2i(1, 6), 0], ["barrel", Vector2i(7, 6), 0], ["trade_sign", Vector2i(7, 7), 16]]},
+		["stool", Vector2i(3, 4), 0], ["bucket", Vector2i(1, 6), 0], ["barrel", Vector2i(7, 6), 0], ["trade_sign", Vector2i(7, 7), 16], ["tool_board", Vector2i(1, 0), 0], ["wall_shelf", Vector2i(3, 0), 0], ["rug_small", Vector2i(3, 2), 0], ["yard_tools", Vector2i(7, 4), 0], ["basket", Vector2i(1, 3), 0]]},
 	&"isolde": {"look": "stone_", "roof": [&"shingle", "long", true], "name": "Jeweler", "rect": Rect2i(142, 139, 9, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": PLANKS, "things": [
 		["jewellers_bench", Vector2i(1, 1), 0], ["bookshelf", Vector2i(5, 1), 0, [["great_tome", 1], ["book_blue", 1], ["book_green", 1], [], ["scrolls", 1], ["great_tome", 1], ["book_brown", 1]]], ["single_bed", Vector2i(1, 4), 0], ["chest", Vector2i(6, 4), 0], ["candle_stand", Vector2i(4, 1), 0],
-		["rug_small", Vector2i(3, 4), 0], ["round_table", Vector2i(6, 6), 0], ["trade_sign", Vector2i(7, 7), 17]]},
+		["rug_small", Vector2i(3, 4), 0], ["round_table", Vector2i(6, 6), 0], ["trade_sign", Vector2i(7, 7), 17], ["potted_herb", Vector2i(7, 3), 0], ["crate", Vector2i(7, 2), 0]]},
 	&"hodge": {"look": "", "roof": [&"thatch", "gable", false], "name": "Herdsman", "rect": Rect2i(157, 77, 9, 9), "doors": [Vector2i(4, 8)], "windows": [Vector2i(2, 8), Vector2i(6, 8)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(1, 1), 0], ["chest", Vector2i(4, 1), 0], ["candle_stand", Vector2i(3, 1), 0], ["churn", Vector2i(7, 1), 0], ["round_table", Vector2i(6, 4), 0],
-		["stool", Vector2i(5, 4), 0], ["bucket", Vector2i(1, 7), 0], ["wash_tub", Vector2i(6, 7), 0], ["trade_sign", Vector2i(7, 8), 12]]},
+		["stool", Vector2i(5, 4), 0], ["bucket", Vector2i(1, 7), 0], ["wash_tub", Vector2i(6, 7), 0], ["trade_sign", Vector2i(7, 8), 12], ["herbs", Vector2i(1, 0), 0], ["sausages", Vector2i(4, 0), 0], ["basket", Vector2i(1, 6), 0], ["rug_small", Vector2i(3, 5), 0], ["crate", Vector2i(6, 1), 0], ["barrel", Vector2i(7, 6), 0]]},
 }
 ## Where a trade's sign hangs now that hung right beside a single door before those were wide (older games).
 static func sign_place(at: Vector2i) -> Vector2i:
@@ -171,6 +171,12 @@ const YARD: Array = [
 	# what each trade works with before its door
 	["weapon_rack", Vector2i(132, 85), 0], ["fish_rack", Vector2i(147, 87), 0], ["hide_rack", Vector2i(133, 100), 0], ["potted_herb", Vector2i(105, 90), 0], ["potted_herb", Vector2i(106, 90), 0],
 	["grain_sacks", Vector2i(118, 122), 0], ["wash_tub", Vector2i(144, 106), 0], ["barrel", Vector2i(125, 109), 0],
+	# against the houses: firewood, lean-tos, rain water, the washing
+	["woodshed", Vector2i(166, 128), 0], ["rain_barrel", Vector2i(146, 84), 0], ["lean_to", Vector2i(101, 74), 0], ["cart_wheel", Vector2i(113, 75), 0],
+	["rain_barrel", Vector2i(114, 122), 0], ["canvas_pile", Vector2i(127, 120), 0], ["log_stack", Vector2i(142, 99), 0], ["rain_barrel", Vector2i(103, 89), 0], ["potted_herb", Vector2i(114, 90), 0],
+	["ladder", Vector2i(118, 78), 0], ["cart_wheel", Vector2i(122, 109), 0], ["canvas_pile", Vector2i(147, 128), 1], ["cart_wheel", Vector2i(134, 130), 0], ["potted_herb", Vector2i(119, 90), 0],
+	["woodshed", Vector2i(166, 148), 1], ["ladder", Vector2i(158, 150), 0], ["rain_barrel", Vector2i(141, 159), 0], ["clothes_line", Vector2i(128, 144), 0], ["lean_to", Vector2i(128, 157), 1],
+	["cart_wheel", Vector2i(138, 159), 0], ["woodshed", Vector2i(166, 84), 0], ["yard_tools", Vector2i(158, 86), 1], ["rain_barrel", Vector2i(145, 104), 0],
 	# somewhere to sit: the square, the tavern, the pond, the oak on the green
 	["bench", Vector2i(151, 113), 0], ["bench", Vector2i(147, 107), 0], ["bench", Vector2i(158, 107), 0], ["bench", Vector2i(106, 109), 0], ["bench", Vector2i(118, 109), 0],
 	["bench", Vector2i(137, 57), 0], ["bench", Vector2i(134, 106), 0], ["bench", Vector2i(119, 160), 0], ["bench", Vector2i(133, 162), 0], ["bench", Vector2i(141, 130), 0], ["stool", Vector2i(105, 125), 0],

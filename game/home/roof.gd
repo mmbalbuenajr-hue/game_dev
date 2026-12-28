@@ -24,6 +24,7 @@ var porches: Array[Vector2] = [] ## [middle x, half width] of the little gables 
 var dormers: PackedFloat32Array = PackedFloat32Array() ## their middles
 var hearths: Array[Lamp] = [] ## a chimney over each, smoking while it burns
 var ivy: Vector2 = Vector2(-1, 0) ## [x, which] where some climbs the wall (x < 0: none)
+var ladder: float = -1.0 ## where one lies on the slope (x; < 0: none)
 var joined_west: bool = false ## another roof goes on there
 var joined_east: bool = false
 var snowy: bool = false
@@ -123,7 +124,7 @@ func _draw() -> void:
 	var at: Array = []
 	for i in hearths.size():
 		at.append(_chimney_at(i))
-	var key := str([tiles.size, stuff, look, gable, porches, dormers, at, ivy, joined_west, joined_east, snowy])
+	var key := str([tiles.size, stuff, look, gable, porches, dormers, at, ivy, ladder, joined_west, joined_east, snowy])
 	if not _baked.has(key):
 		if _baked.size() > 60:
 			_baked.clear()
@@ -202,7 +203,7 @@ func _paint() -> void:
 	else:
 		_draw_long(-0.0 if joined_west else -SIDE, w if joined_east else w + SIDE)
 	for i in hearths.size():
-		_put("chimney", _chimney_at(i))
+		_put("chimney_daub" if look == &"daub" else "chimney", _chimney_at(i))
 
 
 func _draw_long(x0: float, x1: float) -> void:
@@ -229,16 +230,22 @@ func _draw_long(x0: float, x1: float) -> void:
 		x += n
 	for side: float in ([x0] if not joined_west else []) + ([x1 - 4.0] if not joined_east else []): # the boards along its ends
 		_fill(Rect2(side - 1, up - 1, 6, eave - up + 5), DARK)
-		_fill(Rect2(side, up, 4, eave - up + 3), Color("5f4131"))
-		_fill(Rect2(side, up, 1, eave - up + 3), Color("88644c"))
-		_fill(Rect2(side + 3, up, 1, eave - up + 3), Color("38251b"))
+		_fill(Rect2(side, up, 4, eave - up + 3), Color("5c4a3c"))
+		_fill(Rect2(side, up, 1, eave - up + 3), Color("86705c"))
+		_fill(Rect2(side + 3, up, 1, eave - up + 3), Color("332820"))
 		if snowy:
 			_fill(Rect2(side, up, 2, eave - up), Color("dfe6ec"))
 	_ridge_pole(x0 - (0.0 if joined_west else 3.0), x1 + (0.0 if joined_east else 3.0), up - 3.0)
+	if ladder >= 0.0: # left there since somebody mended it
+		_put("ladder", Vector2(ladder, eave - 47.0))
 	for d in dormers:
 		var foot := roundf(lerpf(up, eave, 0.62))
-		_draw_gable(d, 16.0, foot - 11.0, 11.0, 9.0, true)
-		_put("dormer", Vector2(d - 9.0, foot - 14.0))
+		var named := "dormer_%s%s" % [stuff, "_snow" if snowy else ""]
+		var r := pic(named)
+		for i in 9: # its shade on the slope, and where it meets it
+			_fill(Rect2(d + r.size.x / 2.0 - 3.0, foot - 3.0 - i, 9.0 - i, 1), Color(0.02, 0.01, 0.02, 0.35))
+		_fill(Rect2(d - r.size.x / 2.0 + 2.0, foot - 1.0, r.size.x - 4.0, 3), Color(0.02, 0.01, 0.02, 0.45))
+		_put(named, Vector2(d - r.size.x / 2.0, foot - r.size.y))
 	for p in porches:
 		_draw_gable(p.x, p.y, eave + 1.0, roundf(p.y * STEEP), minf(p.y * 0.9, eave - up - p.y * STEEP - 4.0), true)
 
@@ -258,7 +265,7 @@ func _ridge_pole(x0: float, x1: float, y: float) -> void:
 func _draw_gable(middle: float, half: float, eave: float, high: float, depth: float, dies: bool) -> void:
 	middle = roundf(middle)
 	half = roundf(half)
-	var boards := pic("gable")
+	var boards := pic("gable_daub" if look == &"daub" and not dies else "gable")
 	var src := _tex(String(stuff) + "_side")
 	var wall_foot := eave + (7.0 if not dies or half > 18.0 else 3.0)
 	for i in range(int(-half) + 4, int(half) - 4): # the boarded front
@@ -269,10 +276,10 @@ func _draw_gable(middle: float, half: float, eave: float, high: float, depth: fl
 			_fill(Rect2(middle + i, y + 4, 1, minf(5, n)), Color(0.02, 0.01, 0.01, 0.45))
 	if not dies or half > 18.0: # the beam it stands on
 		_fill(Rect2(middle - half + 5, wall_foot - 1, half * 2 - 10, 5), DARK)
-		_fill(Rect2(middle - half + 5, wall_foot, half * 2 - 10, 3), Color("73513d"))
-		_fill(Rect2(middle - half + 5, wall_foot, half * 2 - 10, 1), Color("9a6f4b"))
+		_fill(Rect2(middle - half + 5, wall_foot, half * 2 - 10, 3), Color("6b5544"))
+		_fill(Rect2(middle - half + 5, wall_foot, half * 2 - 10, 1), Color("927a62"))
 	if high > 44.0:
-		_put("dormer", Vector2(middle - 9, eave - roundf(high * 0.5) - 8))
+		_put("dormer", Vector2(middle - 8, eave - roundf(high * 0.5) - 8))
 	elif high > 20.0:
 		_put("vent", Vector2(middle - 5, eave - high * 0.42 - 3))
 	var warm := stuff == &"thatch"
@@ -292,13 +299,13 @@ func _draw_gable(middle: float, half: float, eave: float, high: float, depth: fl
 			else:
 				_fill(Rect2(middle + i, y - n - 1, 1, 1), DARK)
 		if warm: # the thatch's cut edge
-			_fill(Rect2(middle + i, y, 1, 5 - (i % 3 & 1)), Color("916a30") * tint)
-			_fill(Rect2(middle + i, y, 1, 1), (Color("f3f6f8") if snowy else Color("dcbd78")) * tint)
+			_fill(Rect2(middle + i, y, 1, 5 - (i % 3 & 1)), Color("8a6231") * tint)
+			_fill(Rect2(middle + i, y, 1, 1), (Color("f3f6f8") if snowy else Color("cfa25c")) * tint)
 			_fill(Rect2(middle + i, y + 4 - (i % 3 & 1), 1, 2), Color("2a1a0c"))
 		else:
 			_fill(Rect2(middle + i, y - 1, 1, 6), DARK)
-			_fill(Rect2(middle + i, y, 1, 4), Color("5f4131") * tint)
-			_fill(Rect2(middle + i, y, 1, 1), (Color("f3f6f8") if snowy else Color("9a6f4b")) * tint)
+			_fill(Rect2(middle + i, y, 1, 4), Color("5c4a3c") * tint)
+			_fill(Rect2(middle + i, y, 1, 1), (Color("f3f6f8") if snowy else Color("927a62")) * tint)
 	if not dies:
 		for side: float in [-half - 1.0, half]:
 			_fill(Rect2(middle + side, eave - depth, 1, depth + 4), DARK)
