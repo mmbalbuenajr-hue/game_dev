@@ -10,7 +10,7 @@ extends Control
 signal crafted(recipe: Recipe)
 
 ## Tabs in this order; ones not named here come first.
-const ORDER: Array[String] = ["Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "River", "House", "Furniture", "Kitchen", "Storage",
+const ORDER: Array[String] = ["Rings", "Amulets", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "River", "House", "Furniture", "Kitchen", "Storage",
 	"Fire and light", "On the wall", "Hall and yard", "Farmyard", "Trades", "Books and ware"]
 const RECIPES := "res://data/recipes/"
 const PANEL_SIZE := Vector2(440, 288)
@@ -43,7 +43,7 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	for file in ResourceLoader.list_directory(RECIPES): # any other workbench recipe in the folder
 		var r := load(RECIPES + file) as Recipe
-		if r and r.station == &"workbench" and not r in recipes:
+		if r and r.station in [&"workbench", &"jeweller"] and not r in recipes:
 			recipes.append(r)
 
 
@@ -54,12 +54,24 @@ func open(at: Node = null) -> void:
 	_player = get_tree().get_first_node_in_group(&"player") as Player
 	if _player == null:
 		return
-	if at and &"station" in at:
-		_station = at.get(&"station")
+	var was := _station
+	_station = at.get(&"station") if at and &"station" in at else &"workbench"
+	if was != _station:
+		tab = 0
+		selected = 0
 	tab = clampi(tab, 0, maxi(categories().size() - 1, 0))
 	selected = clampi(selected, 0, maxi(_tab_recipes().size() - 1, 0))
 	_message_left = 0.0
 	visible = true
+
+
+## A craftsman's own bench, opened by talking to him (&"jeweller": Isolde).
+func open_station(station: StringName) -> void:
+	var at := Node.new()
+	at.set_script(preload("res://game/crafting/station_at.gd"))
+	at.set(&"station", station)
+	open(at)
+	at.free()
 
 
 func close() -> void:
@@ -119,6 +131,11 @@ func craft_selected() -> bool:
 		_say("NO ROOM IN THE BAG", false)
 		return false
 	_say("MADE: " + r.result.display_name.to_upper(), true)
+	if _station == &"jeweller": # her pay goes to her
+		var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
+		for i in r.ingredients.size():
+			if town and r.ingredients[i].id == Settlement.COIN:
+				town.paid(&"isolde", r.amount(i))
 	crafted.emit(r)
 	return true
 
@@ -233,7 +250,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
 	var p := _panel_rect()
 	UiFrame.panel(self, p)
-	UiFrame.banner(self, p, "WORKBENCH")
+	UiFrame.banner(self, p, "WORKBENCH" if _station == &"workbench" else "JEWELS")
 	var cats := categories()
 	var worn := _player.equipment.set_counts()
 	for i in cats.size():
@@ -300,6 +317,9 @@ func _draw_detail(recipe: Recipe, at: Vector2) -> void:
 			line += word + " "
 		UiFrame.text(self, line, Vector2(at.x + 40, y), UiFrame.DIM)
 		y += 14
+	for power in item.charm_lines():
+		UiFrame.text(self, power.to_upper(), Vector2(at.x + 40, y - 6), Color("e6c878"))
+		y += 11
 	var armor_set := _set_named(recipe.category)
 	if armor_set:
 		var worn := int(_player.equipment.set_counts().get(armor_set.id, 0))

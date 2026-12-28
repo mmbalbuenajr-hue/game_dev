@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_bv4us"]
+
+[resource]
+script = ExtResource("1_bv4us")
+npc_id = &"isolde"
+skill = 5
+interest = 0.35
+temper = 2
+taste = {
+"ancient": 1.2,
+"controller": 0.8,
+"elemental": 1.0
+}
+favourites = Array[StringName]([&"stone_golem", &"frost_revenant"])
+bold = 0.3
+careful = 0.8
+risk = 0.6

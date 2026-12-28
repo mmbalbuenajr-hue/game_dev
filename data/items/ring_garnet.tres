@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_garnet.png" id="1_gq66p"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ohuoj"]
+
+[resource]
+script = ExtResource("2_ohuoj")
+id = &"ring_garnet"
+display_name = "Garnet Ring"
+description = "Every blow leaves a spark."
+icon = ExtResource("1_gq66p")
+kind = 3
+slot = 8
+endurance = -1
+charm = {
+&"strike_fire": 2.0
+}

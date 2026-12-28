@@ -18,7 +18,7 @@ extends Node
 
 signal changed
 
-const TOWN_PLAN := 4 ## raise it when the camp's own walls move
+const TOWN_PLAN := 5 ## raise it when the camp's own walls move
 
 const CELL := 32
 const TILE := 16

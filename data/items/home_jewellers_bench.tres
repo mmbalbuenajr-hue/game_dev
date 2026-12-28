@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/jewellers_bench.tres" id="1_s03v3"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_jewellers_bench.png" id="2_so355"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_43thv"]
+
+[resource]
+script = ExtResource("3_43thv")
+id = &"home_jewellers_bench"
+display_name = "Jeweler's Bench"
+description = "Small tools, small stones, and a very good candle."
+icon = ExtResource("2_so355")
+max_stack = 999
+furnishing = ExtResource("1_s03v3")

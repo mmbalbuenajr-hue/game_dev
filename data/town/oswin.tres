@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/oswin_abed.png" id="1_omcbw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_fm4fq"]
+[ext_resource type="SpriteFrames" path="res://data/town/looks/oswin.tres" id="3_hvtgw"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/oswin_portrait.png" id="4_8to1f"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_ljyte"]
+
+[resource]
+script = ExtResource("5_ljyte")
+id = &"oswin"
+display_name = "Oswin"
+trade = "Stablemaster"
+epithet = "The free spirit"
+age = 28
+order = 15
+home = &"oswin"
+workplace = &"stable"
+spots = PackedVector2Array(144, 118, 147, 119, 148, 119, 145, 119)
+outdoors = true
+makes = Array[Dictionary]([{
+"count": 2.0,
+"item": &"hay",
+"needs": {},
+"seasons": [&"spring", &"summer", &"autumn"]
+}, {
+"count": 0.5,
+"item": &"leather",
+"needs": {
+&"raw_hide": 1
+}
+}])
+keeps = {
+&"barley": 4,
+&"carrot": 4,
+&"hay": 4
+}
+commons_share = 0.5
+likes = Array[StringName]([&"ale", &"scrolls"])
+starts_with = {
+&"barley": 4,
+&"carrot": 6,
+&"hay": 6
+}
+gold = 26
+outgoing = 0.8
+evenings = {
+&"spring": {
+&"stroll": 1.8
+},
+&"summer": {
+&"social": 1.4,
+&"stroll": 1.8
+}
+}
+portrait = ExtResource("4_8to1f")
+figure = ExtResource("3_hvtgw")
+abed = ExtResource("1_omcbw")
+lines = PackedStringArray("The world is much bigger when you have a good horse under you.", "Stop eating my hat!", "What is behind that hill? Has nobody ever looked?", "Horses never lie. They only bite.")

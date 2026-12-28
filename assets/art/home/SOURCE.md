@@ -19,3 +19,5 @@ Kitchen: PixelLab create_image_pixen `7ce63f54-2cfd-48cb-a8dd-a12877c74d5f` (sou
 
 ## Trades pieces
 Forge, ore seam, alchemy table, shop counter, market stall, grain bin, stock rack, drying racks, fuel bin, chopping block, lamp post, trade signs, coin / iron / leather / salve / ale icons and the need icons are drawn by script: `tools/make_trade_art.py`.
+
+Loom, cutting table, jeweler's and carpenter's bench, training dummy, six more trade signs, and the icons of gems, rings, amulets and the lute: `tools/make_quarter_art.py`.

@@ -174,6 +174,8 @@ func _facts(item: ItemData) -> Array:
 			stats.append("%+d %s" % [item.stat(s), String(s)])
 	if not stats.is_empty():
 		out.append([", ".join(stats), good])
+	for power in item.charm_lines():
+		out.append([power, Color("e6c878")])
 	if item.eat_health > 0.0 or item.eat_stamina > 0.0:
 		var eaten: Array[String] = []
 		if item.eat_health > 0.0:

@@ -35,3 +35,6 @@ European medieval clothes of about the year 1300 ... CHARACTER: ..." and the per
 
 `<who>_drawn.png`: eight heads (28 x 24 each) cut out of the sheet by `tools/cut_townsfolk.py` and worked over by hand (its KEEP, FACE and TOUCH tables:
 what is head and what is shoulder, the eyes, brows, beards, gold, the feather). `make_townsfolk_art.py` reads this picture, so it may also be painted on directly.
+
+The six of the new quarter (28 Dec 2026, `gpt-image-2-5-sunburst` image2image, 16:9, 2k, medium, 12 credits each, from Manny's design sheets 13-18; saved with 256 colours):
+edmund 2LnFbJeoHncMqnK8Qoi8, garrick cJVmVD3cny2S1o20EjYW, edith szBiwmTRJnK1BnEBpYcf, oswin uuX74rPKPYcdh4keuw6S, isolde w8UVhtxBqbYL07gUdjkq, lucan wA1ghiFxdwBjkdlgxcZA.

@@ -1,0 +1,16 @@
+{
+	"road_home": {"name": "The Long Road Home", "of": "", "n": 0, "gives": {"stamina_regen": 1.0}, "says": "stamina comes back",
+		"words": ["My boots are full of river, my bread is full of rain,", "but there is a light in the window, and I am home again!"]},
+	"grey_brothers": {"name": "Three Grey Brothers", "of": "wolf", "n": 12, "gives": {"mobility": 1}, "says": "+1 mobility",
+		"words": ["Three brothers in the snow, and each had teeth to spare.", "One hunter came in slowly. Three rugs lie by his chair!"]},
+	"boar_dance": {"name": "The Fat Boar's Dance", "of": "boar", "n": 8, "gives": {"max_health": 10.0}, "says": "+10 health",
+		"words": ["He danced across the barley, he danced around the pond,", "he danced up to our kitchen door. He did not dance beyond!"]},
+	"walking_tree": {"name": "The Tree That Walked", "of": "rootling", "n": 12, "gives": {"defense": 2}, "says": "+2 defense",
+		"words": ["Old Wat said: trees do not have feet! And that was very true,", "until a tree walked up to Wat and asked him: how are YOU?"]},
+	"spider_lace": {"name": "The Spider's Fine Lace", "of": "spider", "n": 10, "gives": {"precision": 2}, "says": "+2 precision",
+		"words": ["She made a dress of silver thread for everyone she met.", "They wore it very quietly. I think they wear it yet."]},
+	"goblin_king": {"name": "King of the Goblins", "of": "goblin", "n": 12, "gives": {"offense": 1}, "says": "+1 offense",
+		"words": ["He wore a pot upon his head, he sat upon a pail.", "The hunter took his kingdom, and he only took one nail!"]},
+	"last_light": {"name": "The Last Light", "of": "duskwarden", "n": 1, "boss": true, "gives": {"health_regen": 0.6, "dark": 0.2}, "says": "you heal slowly",
+		"words": ["The sun went out. The bells went still. The Warden closed the door.", "One hunter lit one little flame, and there was night no more."]}
+}

@@ -25,25 +25,25 @@ spots = PackedVector2Array(94, 112, 93, 121, 90, 118, 95, 101)
 outdoors = true
 needs_pieces = Array[StringName]([&"hide_rack"])
 makes = Array[Dictionary]([{
-"count": 1.6,
+"count": 2.08,
 "item": &"boar_meat",
 "needs": {}
 }, {
-"count": 0.5,
+"count": 0.65,
 "item": &"boar_hide",
 "needs": {}
 }, {
-"count": 0.5,
+"count": 0.65,
 "item": &"wolf_pelt",
 "needs": {}
 }, {
-"count": 1.0,
+"count": 1.3,
 "item": &"leather",
 "needs": {
 &"boar_hide": 1
 }
 }, {
-"count": 1.0,
+"count": 1.3,
 "item": &"mushrooms",
 "needs": {},
 "seasons": [&"autumn", &"summer"]

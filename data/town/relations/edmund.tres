@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_bgsu0"]
+
+[resource]
+script = ExtResource("1_bgsu0")
+npc_id = &"edmund"
+pace = 0.9
+traits = Array[StringName]([&"patient", &"hardworking", &"generous"])
+interests = Array[StringName]([&"patient", &"hardworking", &"curious"])
+hobby = "drawing bridges"
+fear = "a roof that falls on somebody"
+food = &"boar_pottage"
+loved = Array[StringName]([&"heartwood", &"living_bark", &"amber_bark"])
+liked = Array[StringName]([&"logs", &"iron_tools", &"ale", &"leather", &"wooden_bowl"])
+disliked = Array[StringName]([&"slime_gel", &"gloomcap"])
+hated = Array[StringName]([&"torch", &"toxic_silk"])
+stories = PackedStringArray("My father built boats. I like houses better. A house stays where you put it.", "Wat brings the wood, I ask the wood what it wants to be. Most of it wants to be a table.", "When I was young I built a roof in one week. Everybody said: how fast! In the winter it came down. Nobody was hurt. I was lucky, and I have never been fast again.", "When I came here there were six tents and a fire. I drew a town on a board. With a hall, and a bridge, and a tower with a bell. I still have the board. We have done a third of it.")
+lines = {
+"close": PackedStringArray("If you ever want a house of your own, I will build it with you. I hold, you hammer.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"living_bark",
+"n": 3,
+"reward": &"home_chest",
+"reward_n": 1,
+"thanks": "It moves! Look, it moves! Slowly. I like that.",
+"words": "I want to try something. Bark that still grows, on a door. It would close itself! Can you bring me three pieces?"
+}, {
+"at": 60,
+"item": &"heartwood",
+"n": 3,
+"points": 5,
+"reward": &"home_double_bed",
+"reward_n": 1,
+"thanks": "Two hundred years. We will not be here. The bell will. Thank you.",
+"words": "One day the town will have a bell. It needs a frame that lasts two hundred years. Three pieces of heartwood would do it."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "discount",
+"share": 0.15
+}, {
+"at": 40,
+"kind": "present"
+}, {
+"at": 80,
+"item": &"home_kitchen",
+"kind": "rare",
+"n": 1
+}])

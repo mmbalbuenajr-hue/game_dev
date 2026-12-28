@@ -11,7 +11,7 @@ extends RefCounted
 ## the old map and the lake.
 const RIVERS: Array[Dictionary] = [
 	{"name": "WITHYWATER", "half": 5.3, "points": [Vector2(20, -362), Vector2(-20, -290), Vector2(30, -210), Vector2(-10, -130), Vector2(48, -60), Vector2(64, -18), Vector2(74, 14), Vector2(70, 42),
-		Vector2(85, 70), Vector2(88.6, 93), Vector2(84, 110), Vector2(72, 124), Vector2(71, 140), Vector2(86, 156), Vector2(112, 169), Vector2(142, 184), Vector2(176, 188), Vector2(214, 178), Vector2(252, 184),
+		Vector2(85, 70), Vector2(88.6, 93), Vector2(84, 110), Vector2(72, 124), Vector2(68, 142), Vector2(75, 163), Vector2(102, 182), Vector2(142, 192), Vector2(176, 191), Vector2(214, 178), Vector2(252, 184),
 		Vector2(300, 206), Vector2(360, 250), Vector2(450, 262), Vector2(520, 330), Vector2(610, 360), Vector2(660, 450), Vector2(640, 556)]},
 	{"name": "BLACKRUN", "half": 4.4, "points": [Vector2(560, -362), Vector2(520, -280), Vector2(580, -190), Vector2(500, -100), Vector2(530, -10), Vector2(470, 80), Vector2(520, 170), Vector2(480, 240), Vector2(486, 288)]},
 	{"name": "HAGSWATER", "half": 4.8, "points": [Vector2(-250, -362), Vector2(-300, -270), Vector2(-210, -180), Vector2(-290, -80), Vector2(-230, 20), Vector2(-300, 110), Vector2(-220, 200), Vector2(-290, 300), Vector2(-200, 390), Vector2(-250, 556)]},

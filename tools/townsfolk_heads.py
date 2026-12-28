@@ -893,6 +893,370 @@ fFGFFGFFGFf
 """}},
 }
 
+CLOTHES |= {
+    "edmund": {
+        "arms": [(0.7, ["7e705a", "a8987c", "beae90", "cfc0a4"]), (1.0, ["988a70", "bcac8e"]), (9, ["865a40", "b48466", "c79a79", "d3a98a"])],
+        "legs": ["1e2218", "3c4430", "4c553c", "5e684a"], "patch": "5e684a", "boots": ["20140e", "4a3428", "604838", "765a46"],
+        "ink": {"o": "a8987c", "p": "beae90", "q": "cfc0a4", "l": "2e2018", "L": "46332a", "M": "58443a", "s": "6a4a30", "k": "1c120c", "m": "b08a54", "i": "9ca2a8", "w": "d8c8a0", "v": "c79a79"},
+        "views": {"south": """
+...qvvvq...
+.qppLLLppq.
+.qpLLMLLpo.
+.pLLMMLLLo.
+.pLLMLLLLo.
+.lLLLLLLll.
+.lLLLLLLll.
+.mmsskssws.
+.lmLLLMLwl.
+.liLMLLLwl.
+""", "south_east": """
+....qvvvq..
+.qqppLLLpo.
+.qqpLLMLLo.
+.qpLLMMLLl.
+.qpLLMLLLl.
+.ppLLLLLLl.
+.opLLLLLLl.
+.ssmmsksws.
+.oplmLLLwl.
+.opliLMLwl.
+""", "east": """
+....qvv....
+...qqpL....
+...qppLL...
+...qpLML...
+...qpLML...
+...ppLLL...
+...opLLl...
+...ssmmk...
+...oplmL...
+...opliL...
+""", "north_east": """
+...lppll...
+.oqqqqqqqp.
+.oqqppqqqq.
+.opqqqqqqp.
+.opqqqqqpp.
+.opppqqppp.
+.oppppppppo
+.ssssmmsss.
+.oppwpmLLl.
+.oopwpmLLl.
+""", "north": """
+...lllll...
+.qqqqqqqpo.
+.qqqppqqqo.
+.pqqqqqqpo.
+.pqqqqqqpo.
+.ppqqqqppo.
+.oppppppoo.
+.ssssssmss.
+.lwpppppml.
+.lwppoppml.
+"""}},
+    "garrick": {
+        "arms": [(0.95, ["2e3236", "50565a", "6c7276", "8e9498"]), (9, ["22160f", "3e2a1e", "523a2a", "644a38"])],
+        "legs": ["1a1a1e", "303034", "3e3e42", "4e4e52"], "patch": "6c7276", "wrap": ["50565a", "868c90"], "boots": ["1c120c", "3e2c22", "523c2e", "644c3c"],
+        "ink": {"b": "2c3a50", "B": "3c4c66", "C": "4c5e7a", "i": "44484c", "I": "6c7276", "S": "949a9e", "s": "6a4a30", "k": "1c120c", "y": "b09050", "n": "8a5a38", "w": "5e4430", "v": "c99d82"},
+        "views": {"south": """
+..iIIIIIi..
+.IiBCCBiSS.
+.iIBCBBiSI.
+.IBBCCBBIi.
+.IBBCBBBbi.
+.BBBCBBBb..
+.bBBBBBBb..
+.sssykssSs.
+.bBBCBBnSb.
+.bBCBBBbnb.
+""", "south_east": """
+...iIIIIi..
+.IIiBCCBSS.
+.iIiBCBBSI.
+.IiBBCCBIi.
+.iIBBCBBbi.
+.iBBBCBBb..
+.bBBBBBBb..
+.ssssyksSs.
+.bBBBCBnSb.
+.bBBCBBbnb.
+""", "east": """
+...iIIi....
+...IiBC....
+...iIBCB...
+...IiBCB...
+...iIBBB...
+...iBBBb...
+...bBBBb...
+...sssyk...
+...bBBBb...
+...bBCBb...
+""", "north_east": """
+...iIIIi...
+.SSBCCBBiI.
+.ISBCBBBIi.
+.iIBBCBBiI.
+.bBBBCBBIi.
+.bBBBCBBBi.
+.bBBBBBBBb.
+.ssssssssss
+.bBBCBBBBb.
+.bBBCBBBbb.
+""", "north": """
+...iIIIi...
+.SSBCCBBiI.
+.ISBCBBBIi.
+.iBBBCBBBi.
+.bBBBCBBBb.
+.bBBBCBBBb.
+.bBBBBBBBb.
+.sssssssss.
+.bnBCBBBBb.
+.bnBCBBBbb.
+"""}},
+    "edith": {
+        "arms": [(0.6, ["343c2e", "4c5742", "626e54", "768264"]), (1.8, ["8e8268", "baae92", "d0c4a8", "e0d4ba"]), (9, ["94684e", "cc9c7c", "deb192", "e8bfa2"])],
+        "legs": ["2c3326", "46503c", "58634c", "6a765c"], "patch": "58634c", "boots": ["20140e", "4a3428", "604838", "765a46"],
+        "ink": {"g": "4c5742", "G": "626e54", "H": "768264", "r": "7c4644", "R": "985c58", "T": "b07468", "w": "dccfb4", "x": "4a3626", "s": "5c4228", "k": "1c120c", "y": "c8a860", "h": "5c3a24", "i": "8e949a", "p": "c8b48e", "v": "deb192"},
+        "views": {"south": """
+...wvvvw...
+.GHRwwwRhG.
+.GHRTwTRhG.
+..RyTkTyhh.
+..RTTkTTxh.
+..rRTkTRhx.
+..rRRRRRRr.
+..sssksssp.
+.gGiGGGGpp.
+.gGiGHGGgg.
+""", "south_east": """
+....wvvvw..
+.GGHRwwwRh.
+.GHHRTwTRh.
+..RRyTkTyh.
+..RRTTkTxh.
+..rRRTkThx.
+..rRRRRRRR.
+..ssssksss.
+.gGGiGGGpp.
+.gGGiGHGpg.
+""", "east": """
+....wvv....
+...HGRw....
+...HGRTw...
+...GGRTk...
+...gRRTh...
+...rRRxh...
+...rRRRx...
+...ssssk...
+...gGiGp...
+...gGiGg...
+""", "north_east": """
+...GRRRR...
+.GRRRRRRGH.
+.GRTyRRRGH.
+..RRRTyRR..
+..RRTRRRR..
+..rRRRRRR..
+..rrRRRRR..
+..ssssssss.
+.gGGHGGHGG.
+.gGGHGGGGg.
+""", "north": """
+...RRRRR...
+.GRRRRRRRG.
+.GRTyRyTRG.
+.hRRRRRRR..
+.xRRTyTRR..
+.hRRRRRRr..
+.xrRRRRrr..
+..ssssssss.
+.gGGHGHGGg.
+.gGHGGGHGg.
+"""}},
+    "oswin": {
+        "arms": [(0.95, ["5a4418", "8a6a24", "a8842e", "be9a40"]), (1.25, ["7a5a40", "a0744f", "b88a62", "c89c74"]), (9, ["2a1a12", "4a3224", "5e4232", "705040"])],
+        "legs": ["1a1410", "2e2620", "3c322a", "4a3e34"], "patch": "3c322a", "boots": ["20140e", "4c3626", "644a36", "7a5c44"],
+        "ink": {"o": "3a281c", "p": "4c3626", "q": "5e4634", "m": "8a6a24", "M": "a8842e", "N": "be9a40", "r": "6a2a24", "R": "8a3a30", "T": "a04c3e", "s": "6a4a30", "k": "1c120c", "w": "c8b080", "y": "9a7a48", "v": "b88a62"},
+        "views": {"south": """
+..rRRTRRr..
+.MqRTTTRqM.
+.MqpRTRpqM.
+.mppkRkppo.
+.qqppRpppo.
+.pqppkpppo.
+.oppppppoo.
+.ssssykssy.
+.wwMMNMMyM.
+.wkwMMMMmm.
+""", "south_east": """
+...rRRTRRr.
+.NMqRTTTRq.
+.NMqpRTRpq.
+.MmppkRkpp.
+.qqqppRppo.
+.pqqppkppo.
+.oppppppoo.
+.sssssykss.
+.mwwMMNMyM.
+.mwkwMMMmm.
+""", "east": """
+...rRRr....
+...NMRTR...
+...MqpTR...
+...MqpkR...
+...qqppp...
+...pqppk...
+...opppo...
+...ssssy...
+...wwMNM...
+...wkwMm...
+""", "north_east": """
+..rRRRRRr..
+.oqRRRRqMN.
+.oqqqqqqMN.
+.opqqqqqmM.
+.oppqqqppq.
+.opppqpppp.
+.ooppppppo.
+.ssssssssss
+.mMMMMMwwM.
+.mmMMMwkwm.
+""", "north": """
+..rRRRRRr..
+.MqRRRRRqM.
+.MqqRRRqqM.
+.mqqqqqqqm.
+.pqqqqqqpo.
+.ppqqqqppo.
+.oppppppoo.
+.sssssssss.
+.mMMMMMwwm.
+.mMMMMwkwm.
+"""}},
+    "isolde": {
+        "arms": [(1.8, ["122c34", "1e4450", "2c5a68", "3e707c"]), (9, ["9c7868", "d4b098", "e6c8b0", "f0d6c2"])],
+        "legs": ["0e1418", "18222a", "222e36", "2c3a44"], "patch": "222e36", "boots": ["100c0c", "241c1c", "342a28", "443834"],
+        "ink": {"d": "161e24", "D": "222e36", "E": "30404a", "t": "1e4450", "T": "2c5a68", "U": "3e707c", "y": "b09050", "Y": "d0b070", "g": "3aa8a8", "G": "80d8d0", "s": "6a5230", "k": "1c120c", "i": "9aa2a8", "w": "8a6a44", "v": "e6c8b0"},
+        "views": {"south": """
+...tTvTt...
+.TyEyTyEyT.
+.TyDyTyDyT.
+.TDyEyDyDt.
+.TDDygyDDt.
+.tDDyGyDDt.
+.tdDDyDDdt.
+.yssYkssYy.
+.dwDDtDiDi.
+.dwyDtDiyi.
+""", "south_east": """
+....tTvTt..
+.TUyEyTyEy.
+.TUyDyTyDy.
+.TTDyEyDyD.
+.tTDDygyDd.
+.tTDDyGyDd.
+.tdDDDyDDd.
+.yssssYkss.
+.ddwDDtDid.
+.ddwyDtDid.
+""", "east": """
+....tTv....
+...TyEyT...
+...TyDyT...
+...TDDyD...
+...TDDDg...
+...tDDDG...
+...dDDDd...
+...ysssY...
+...dDiDt...
+...dyiDt...
+""", "north_east": """
+...tTTTt...
+.dyEEEEyTU.
+.dyDEEDyTU.
+.dDDEEDDyT.
+.dDDDEDDyT.
+.dDDDEDDDt.
+.ddDDDDDDd.
+.yssssssss.
+.dDiDyDDDd.
+.dyiDyDDyd.
+""", "north": """
+...tTTTt...
+.TyEEEEEyT.
+.TyDEEEDyT.
+.TDDEEEDDT.
+.tDDEEEDDt.
+.tDDDEDDDt.
+.ddDDDDDdd.
+.yssssssss.
+.dDDDyDDid.
+.dyDDyDyid.
+"""}},
+    "lucan": {
+        "arms": [(1.75, ["341417", "4e2024", "6a2e32", "803e40"]), (9, ["90604a", "c8987c", "dab094", "e4bea4"])],
+        "legs": ["4e3c26", "80684a", "9c825e", "b09670"], "patch": "9c825e", "boots": ["20140e", "4a3428", "604838", "765a46"],
+        "ink": {"r": "4e2024", "R": "6a2e32", "T": "803e40", "g": "2a3c26", "G": "3c5234", "H": "4e6644", "y": "b89650", "Y": "d8b868", "s": "6a4a30", "k": "1c120c", "w": "d8ccb0", "x": "a89878", "n": "9a6a40", "v": "dab094"},
+        "views": {"south": """
+...RvvvgG..
+.TRRyvyGHGg
+.TRRRyGYGGg
+.TRRTsRgGGg
+.RRsRRRRgGg
+.RsTRTRRRgg
+.sRRRRRRRgg
+.ssssyksss.
+.nRRTRwxRr.
+.rRTRRwxrr.
+""", "south_east": """
+....RvvvgG.
+.TTRRyvyGHg
+.TTRRRyGYGg
+.TRRTRsRgGg
+.RRRRsRRRGg
+.RRsRTRRRgg
+.RsRRRRRRrg
+.sssssyksss
+.nnRRTRwxr.
+.rRRTRRwxr.
+""", "east": """
+....RvvG...
+...TRRyvG..
+...TRRRyG..
+...TRTsR...
+...RRsRR...
+...RsRTR...
+...sRRRr...
+...ssssk...
+...nRTwx...
+...rRRwx...
+""", "north_east": """
+..gGGGRR...
+gGHHGGRRRT.
+gGHGGGsRRT.
+gGHGGgRsRT.
+gGGGGgRRsR.
+ggGHGgRRRs.
+gGGHGgRRRR.
+gGGGGgssss.
+ggGGgRTRRr.
+.gGggRTRrr.
+""", "north": """
+...GGGRR...
+gGHHGGRRRT.
+gGHGGGRRRT.
+gGHGGGsRRR.
+gGGHGgRsRR.
+ggGHGgRRsR.
+gGGHGgRRRs.
+gGGGGgssss.
+ggGGgRRTRr.
+.gGggRRTrr.
+"""}},
+}
+CLOTHES["garrick"]["mantle"] = CLOTHES["lucan"]["mantle"] = 3
+
 
 def rgb(c: str) -> tuple:
     return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))

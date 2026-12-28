@@ -681,6 +681,7 @@ func _good(it: ItemData) -> String:
 	for s: StringName in ItemData.STATS:
 		if it.stat(s) != 0:
 			out.append("%+d %s" % [it.stat(s), String(s)])
+	out.append_array(Array(it.charm_lines()))
 	if not it.meal.is_empty():
 		out.append(it.meal_text())
 	elif it.eat_health > 0.0:

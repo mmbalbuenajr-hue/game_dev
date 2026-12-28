@@ -174,6 +174,8 @@ var _stamina_regen_bonus: float = 0.0
 var _invulnerable: float = 0.0
 var meal: ItemData # the good meal in him, and how long it lasts yet
 var meal_left: float = 0.0
+var song: StringName = &"" ## the bard's song still in his ears (Songs), and for how long
+var song_left: float = 0.0
 var _chill: float = 0.0 # s of cold left in his limbs
 var _poison: float = 0.0 # s of venom left
 var _poison_rate: float = 0.0
@@ -532,6 +534,14 @@ func eat(item: ItemData) -> bool:
 	_sparkle(Color("d8b36a"))
 	_play_sound(&"pluck")
 	return true
+
+
+## A song of Lucan's goes with him for a while (Songs); &"": none.
+func hear_song(id: StringName, seconds: float) -> void:
+	song = id if seconds > 0.0 else &""
+	song_left = maxf(seconds, 0.0)
+	equipment.song = Songs.gives(song)
+	_on_equipment_changed(ItemData.Slot.NONE, null)
 
 
 ## A good meal in him (ItemData.meal) for `seconds`; the last one eaten counts. Null: none.
@@ -1239,6 +1249,8 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	rest.get_up()
 	if _blocks_from(from):
 		return _take_blocked(amount, from, attacker)
+	if attacker is Monster and (attacker as Monster).data.corrupted:
+		amount *= 1.0 - clampf(equipment.charm(&"dark"), 0.0, 0.6)
 	var dealt := amount * (1.0 - resistance()) * (kneeling_damage if _guard_broken > 0.0 else 1.0)
 	_invulnerable = invulnerable_time
 	_flash = 1.0
@@ -1261,7 +1273,7 @@ func _suffer(from: MonsterData) -> void:
 	if not equipment.meal.has(&"warm") and not equipment.is_warm():
 		_chill = maxf(_chill, from.hit_chill)
 	if from.hit_poison > 0.0:
-		_poison = maxf(_poison, from.hit_poison_time)
+		_poison = maxf(_poison, from.hit_poison_time * (1.0 - clampf(equipment.charm(&"venom"), 0.0, 0.9)))
 		_poison_rate = from.hit_poison
 
 
@@ -1289,6 +1301,10 @@ func _wear_off(delta: float) -> void:
 		meal_left -= delta
 		if meal_left <= 0.0:
 			set_meal(null, 0.0)
+	if song_left > 0.0:
+		song_left -= delta
+		if song_left <= 0.0:
+			hear_song(&"", 0.0)
 	if _poison > 0.0:
 		var before := ceili(_poison)
 		_poison = maxf(_poison - delta, 0.0)
@@ -2471,7 +2487,7 @@ func save_state() -> Dictionary:
 	for i in potions.size():
 		charges.append(potion_charges(i))
 	return {"figurines": figurines.save_state(), "position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
-		"soaked": [wading.soaking.amount, wading.soaking.line] if wading else [0.0, 0.0], "meal": [meal.resource_path if meal else "", meal_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
+		"soaked": [wading.soaking.amount, wading.soaking.line] if wading else [0.0, 0.0], "meal": [meal.resource_path if meal else "", meal_left], "song": [song, song_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
 
 
 func load_state(state: Dictionary) -> void:
@@ -2482,6 +2498,8 @@ func load_state(state: Dictionary) -> void:
 	figurines.load_state(state.get("figurines", {}))
 	inventory.load_state(state.get("inventory", {}))
 	equipment.load_state(state.get("equipment", {}))
+	var heard: Array = state.get("song", [&"", 0.0])
+	hear_song(heard[0], float(heard[1]))
 	var ate: Array = state.get("meal", ["", 0.0])
 	set_meal(SaveGame.resource(String(ate[0])) as ItemData if ate[0] != "" else null, float(ate[1]) if ate[0] != "" else 0.0)
 	var charges: Array = state.get("potions", [])

@@ -4,7 +4,7 @@ extends RefCounted
 ## persistent zones and damage-over-time ticks (docs/combat.md has the same steps with examples).
 ##
 ## Order, per damage type in the hit:
-##   1. Base       weapon base_damage x attack damage_scale x that type's share, + flat extra_damage.
+##   1. Base       weapon base_damage x attack damage_scale x that type's share, + flat extra_damage (weapon, attack, jewels).
 ##   2. Attacker   x (1 + 5% per Offense); a critical hit (2% per Precision) x1.5. (Not for DOT ticks.)
 ##   3. Type       x the target's multiplier for the type (resistance < 1 < vulnerability).
 ##   4. Armor      physical types only: effective armor = max(armor - armor reduction, 0)
@@ -94,12 +94,14 @@ static func mitigate(by_type: Dictionary, defense: Defense, armor_penetration: f
 
 ## A full hit of `attack` with `weapon` on a target with `defense`.
 static func resolve(attack: AttackData, weapon: ItemData, defense: Defense, offense: int = 0,
-		precision: int = 0, rng: RandomNumberGenerator = null) -> Hit:
+		precision: int = 0, rng: RandomNumberGenerator = null, strikes: Dictionary = {}, poise_more: float = 0.0) -> Hit:
 	var hit := Hit.new()
 	hit.attack = attack
 	var roll := rng.randf() if rng else randf()
 	hit.crit = roll < CRIT_PER_PRECISION * precision
 	var before := raw(attack, weapon, offense, hit.crit)
+	for t: StringName in strikes: # (what the attacker's jewels add)
+		before[t] = float(before.get(t, 0.0)) + float(strikes[t]) * (1.0 + OFFENSE_BONUS * offense)
 	hit.by_type = mitigate(before, defense, attack.armor_penetration)
 	var any := false
 	for t: StringName in before:
@@ -108,7 +110,7 @@ static func resolve(attack: AttackData, weapon: ItemData, defense: Defense, offe
 		hit.health_damage += float(hit.by_type[t])
 	if any:
 		hit.health_damage = maxf(hit.health_damage, MIN_DAMAGE)
-	hit.poise_damage = poise(attack.poise_damage, defense, offense)
+	hit.poise_damage = poise(attack.poise_damage * (1.0 + poise_more), defense, offense)
 	return hit
 
 

@@ -27,17 +27,25 @@ func _day() -> int:
 	return int(get_node(^"/root/GameClock").get(&"day"))
 
 
+## The bard tells his for nothing, once a day, wherever he is.
+static func is_free(m: Townsman) -> bool:
+	return m.data.id == &"lucan"
+
+
 ## Would he tell something now, for a drink?
 func can_ask(m: Townsman) -> bool:
+	if is_free(m):
+		return int(_told.get(m.data.id, -1)) != _day()
 	return town.is_evening() and int(_told.get(m.data.id, -1)) != _day() and TownPlan.building_at(Home.tile_at(m.knight.position)) == &"tavern"
 
 
 ## The player pays for the drink; the man (on the host's PC) tells. False when he can't pay or has nothing to tell.
 func ask(m: Townsman, player: Player) -> bool:
 	var coin := Settlement.item(Settlement.COIN)
-	if not can_ask(m) or player.inventory.count_of(coin) < COST:
+	var cost := 0 if is_free(m) else COST
+	if not can_ask(m) or player.inventory.count_of(coin) < cost:
 		return false
-	player.inventory.take(coin, COST)
+	player.inventory.take(coin, cost)
 	_told[m.data.id] = _day()
 	town.relations.happen(m.data.id, &"drink")
 	if Coop.guest():
@@ -49,7 +57,8 @@ func ask(m: Townsman, player: Player) -> bool:
 
 func tell(m: Townsman) -> void:
 	_told[m.data.id] = _day()
-	(town.folk[&"bart"] as Settlement.Person).gold += COST
+	if not is_free(m):
+		(town.folk[&"bart"] as Settlement.Person).gold += COST
 	m.person.happy = minf(m.person.happy + 3.0, 100.0)
 	var words := make()
 	town.talk.say(m, words, "", 5.0)

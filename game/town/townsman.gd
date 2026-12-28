@@ -331,7 +331,7 @@ func _work() -> void:
 	elif not _struck and s.frame >= int(knight.use_impact_frames.get(StringName(job["clip"]), 3)):
 		_struck = true
 		if knight.visible:
-			knight.play_sound(&"pick_hit" if job["clip"] == "tool_chop" and bool(job["outdoors"]) and job.has("pieces") else (&"shield_block" if job.get("place", "") == &"smithy" else &"grass_rustle"))
+			knight.play_sound(&"pick_hit" if job["clip"] == "tool_chop" and bool(job["outdoors"]) and job.has("pieces") else ({&"smithy": &"shield_block", &"edmund": &"trunk_knock"}.get(job.get("place", &""), &"grass_rustle")))
 	elif not s.is_playing():
 		_strokes -= 1
 		stand()
@@ -370,10 +370,13 @@ func _break() -> bool:
 const BUSINESS := {
 	&"osric": {&"bart": &"cabbage", &"jocelin": &"carrot"}, &"perrin": {&"bart": &"mud_carp", &"jocelin": &"silver_roach"},
 	&"godric": {&"hob": &"iron_tools", &"osric": &"iron_tools", &"wat": &"iron_tools", &"jocelin": &"iron_tools"},
-	&"hob": {&"godric": &"iron_ore"}, &"rowan": {&"bart": &"boar_meat", &"jocelin": &"leather"},
+	&"hob": {&"godric": &"iron_ore", &"isolde": &"garnet"}, &"rowan": {&"bart": &"boar_meat", &"jocelin": &"leather"},
 	&"aldous": {&"jocelin": &"salve", &"bart": &"marshwort"}, &"bart": {&"osric": &"", &"jocelin": &""},
-	&"hodge": {&"bart": &"milk", &"osric": &"", &"jocelin": &"wool", &"tam": &"animal_fat"},
-	&"tam": {&"godric": &"charcoal", &"wat": &""}, &"wat": {&"tam": &"logs", &"godric": &"charcoal"},
+	&"hodge": {&"bart": &"milk", &"osric": &"", &"jocelin": &"wool", &"tam": &"animal_fat", &"edith": &"wool"},
+	&"tam": {&"godric": &"charcoal", &"wat": &""}, &"wat": {&"tam": &"logs", &"godric": &"charcoal", &"edmund": &"logs"},
+	&"edmund": {&"wat": &"", &"ansel": &"sticks", &"jocelin": &"home_stool"}, &"garrick": {&"tam": &"", &"godric": &"knight_shield", &"rowan": &""},
+	&"edith": {&"jocelin": &"linen_tunic", &"hodge": &"", &"isolde": &"spider_silk"}, &"oswin": {&"osric": &"", &"hodge": &"hay", &"rowan": &""},
+	&"isolde": {&"hob": &"", &"godric": &"iron_ingot", &"aldous": &"toadstone"}, &"lucan": {&"bart": &"", &"rowan": &"scrolls", &"wat": &""},
 }
 
 

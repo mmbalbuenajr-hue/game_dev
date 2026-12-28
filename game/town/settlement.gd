@@ -1,6 +1,6 @@
 class_name Settlement
 extends Node
-## The town as a living place (docs/town.md; group settlement; made by Main). Eleven people (TownsmanData in data/town/)
+## The town as a living place (docs/town.md; group settlement; made by Main). Eighteen people (TownsmanData in data/town/)
 ## each with a trade, a purse, goods of his own and needs. By the hour (GameClock's 16 parts of a day):
 ##   dawn: the merchant's caravan, breakfast; work: each makes what his trade makes; market: what he keeps, what goes
 ##   to the granary and the stockpile, what he sells; the evening, each as he likes (`evening_odds`); night: bed.
@@ -146,13 +146,30 @@ func _ready() -> void:
 		for need in NEEDS:
 			p.needs[need] = true
 		folk[d.id] = p
-		var man: Townsman = Woodcutter.new() if d.id == &"wat" else (Lamplighter.new() if d.id == &"tam" else (Herdsman.new() if d.id == &"hodge" else Townsman.new()))
+		var man: Townsman
+		match d.id:
+			&"wat":
+				man = Woodcutter.new()
+			&"tam":
+				man = Lamplighter.new()
+			&"hodge":
+				man = Herdsman.new()
+			&"garrick":
+				man = Guard.new()
+			&"oswin":
+				man = Stablemaster.new()
+			&"lucan":
+				man = Bard.new()
+			_:
+				man = Townsman.new()
 		man.setup(self, p)
 		_men.append(man)
 		add_child(man)
 	folk[&"jocelin"].wares = {&"carrot_seeds": 10, &"cabbage_seeds": 8, &"torch": 4, &"barley_bread": 4, &"clay_jug": 1, &"iron_tools": 1, &"salve": 2, &"ale": 4}
 	folk[&"bart"].wares = {&"ale": 6, &"fish_soup": 2, &"boar_pottage": 3, &"roast_boar": 2, &"hearty_stew": 2, &"fish_pie": 2}
 	folk[&"hodge"].wares = {&"live_hen": 2, &"live_calf": 1, &"live_lamb": 1, &"live_piglet": 2, &"live_kid": 1, &"egg": 6, &"milk": 3, &"hay": 12, &"cheese": 2}
+	for row: Array in [[&"edmund", {&"home_stool": 2, &"home_chair": 1, &"wooden_bowl": 2}], [&"edith", {&"peasant_hood": 1, &"linen_tunic": 1, &"home_rug_small": 1}], [&"isolde", {&"garnet": 1}], [&"hob", {&"toadstone": 1}]]:
+		(folk[row[0]] as Person).wares = row[1]
 	if home:
 		home.changed.connect(func() -> void: _stores_known = false)
 	_clock.connect(&"segment_passed", _on_segment)
@@ -238,6 +255,8 @@ func _night_from() -> int:
 func role(p: Person, at: int = -1) -> StringName:
 	var hour := int(_clock.call(&"segment")) if at < 0 else at
 	var now := Routine.role(p.data.id, hour, _night_from(), season(), int(_clock.get(&"day_in_season")))
+	if now == &"sleep" and p.data.id == &"garrick" and hour < _night_from() + Guard.hours(season()) and not _storm(): # the last round
+		return &"watch"
 	if _storm() and (now == &"together" or (now == &"work" and Routine.outdoors(p.data, season()))):
 		return &"home"
 	if now == &"together" and p.morale < 25.0: # he has no heart for more than his own work
@@ -256,6 +275,8 @@ func is_evening(at: int = -1) -> bool:
 ## What he does with an hour of his evening: thrown once an hour by his odds. The merchant keeps his stall open for
 ## the first.
 func choice(p: Person, hour: int) -> StringName:
+	if p.data.id == &"lucan" and has_workplace(folk[&"bart"]): # he sings there every evening
+		return &"tavern"
 	if p.data.id == &"jocelin" and hour == Routine.evening(season(), _night_from()):
 		return &"work"
 	var now := int(_clock.get(&"day")) * 16 + hour
@@ -714,6 +735,7 @@ func _meals(p: Person) -> int:
 func _leisure(hour: int) -> void:
 	var cook: Person = folk[&"bart"]
 	var shop: Person = folk[&"jocelin"]
+	var songs := folk.has(&"lucan") and role(folk[&"lucan"], hour) == &"tavern"
 	for id: StringName in folk:
 		var p: Person = folk[id]
 		var good := true
@@ -724,7 +746,7 @@ func _leisure(hour: int) -> void:
 				if p.fed < 1.6 and p.gold >= SUPPER and _supper(cook):
 					_pay(p, cook, SUPPER)
 					p.fed = minf(p.fed + 0.75, 2.0)
-				p.happy += 3.0
+				p.happy += 5.0 if songs else 3.0 # (Lucan plays)
 				p.energy += 14.0
 			&"social":
 				p.happy += 2.0
@@ -1010,6 +1032,15 @@ func _traded(p: Person, id: StringName, n: int, gold: int) -> void:
 	changed.emit()
 	if Coop.guest():
 		Coop.ask(&"trade", [p.data.id, id, n, gold])
+
+
+## The hunter paid one of them for his work (a jewel made).
+func paid(npc: StringName, gold: int) -> void:
+	var p: Person = folk.get(npc)
+	if p:
+		p.gold += gold
+		relations.happen(npc, &"trade")
+		_traded(p, COIN, 0, gold)
 
 
 ## A guest traded: the host's books follow.

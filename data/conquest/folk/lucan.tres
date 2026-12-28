@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_23tts"]
+
+[resource]
+script = ExtResource("1_23tts")
+npc_id = &"lucan"
+interest = 0.8
+temper = 3
+taste = {
+"assassin": 0.8,
+"forsaken": 1.0,
+"undead": 0.8
+}
+favourites = Array[StringName]([&"black_knight", &"wraith", &"duelist"])
+bold = 0.9
+careful = 0.2
+risk = 0.9

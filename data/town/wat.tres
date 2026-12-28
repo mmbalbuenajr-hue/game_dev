@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
-[ext_resource type="SpriteFrames" path="res://data/town/looks/wat.tres" id="90_figure"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/wat_abed.png" id="91_abed"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/wat_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_no4om"]
 [ext_resource type="Resource" path="res://data/items/peasant_hood.tres" id="2_2seo2"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_l5k1i"]
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_pxjtg"]
 [ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_orvhw"]
 [ext_resource type="Resource" path="res://data/items/axe.tres" id="6_pekxv"]
+[ext_resource type="SpriteFrames" path="res://data/town/looks/wat.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/wat_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/wat_portrait.png" id="92_portrait"]
 
 [resource]
 script = ExtResource("5_orvhw")
@@ -32,6 +32,10 @@ makes = Array[Dictionary]([{
 "count": 1.5,
 "item": &"plant_fiber",
 "needs": {}
+}, {
+"count": 2.0,
+"item": &"logs",
+"needs": {}
 }])
 keeps = {
 &"sticks": 2
@@ -43,11 +47,11 @@ starts_with = {
 }
 outgoing = 0.8
 evenings = {
-&"spring": {
-&"tavern": 1.2
-},
 &"autumn": {
 &"tavern": 1.3
+},
+&"spring": {
+&"tavern": 1.2
 },
 &"winter": {
 &"tavern": 1.3
@@ -63,4 +67,4 @@ hair_dark = Color(0.3019608, 0.16862746, 0.101960786, 1)
 hair_light = Color(0.36078432, 0.21176471, 0.12941177, 1)
 tool = ExtResource("6_pekxv")
 work_clip = "tool_chop"
-lines = PackedStringArray("A tree never complains about an honest day's work!", "TIMBER! ...Sorry. Did you just wake up?", "I could lift that with one hand!", "Thank you, old tree")
+lines = PackedStringArray("A tree never complains about an honest day\'s work!", "TIMBER! ...Sorry. Did you just wake up?", "I could lift that with one hand!", "Thank you, old tree")

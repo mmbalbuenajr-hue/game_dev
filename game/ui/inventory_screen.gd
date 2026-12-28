@@ -36,8 +36,9 @@ const STAT_COLORS := {&"precision": Color("a7c4d6"), &"defense": Color("b0abb3")
 ## Gear slots inside the gear plate, and the faint picture of what goes there.
 const GEAR_SLOTS := {
 	ItemData.Slot.HEAD: [Vector2(16, 10), "knight_helm"], ItemData.Slot.CHEST: [Vector2(16, 38), "knight_breastplate"],
-	ItemData.Slot.LEGS: [Vector2(16, 66), "knight_greaves"], ItemData.Slot.PRIMARY: [Vector2(140, 24), "knight_sword"],
-	ItemData.Slot.SECONDARY: [Vector2(140, 52), "knight_shield"],
+	ItemData.Slot.LEGS: [Vector2(16, 66), "knight_greaves"], ItemData.Slot.PRIMARY: [Vector2(140, 2), "knight_sword"],
+	ItemData.Slot.SECONDARY: [Vector2(140, 26), "knight_shield"], ItemData.Slot.AMULET: [Vector2(140, 50), "amulet_amber"],
+	ItemData.Slot.RING: [Vector2(140, 74), "ring_garnet"],
 }
 
 var recipes: Array[Recipe] = []
@@ -376,6 +377,8 @@ func _draw_tooltip() -> void:
 			stats.append("%+d %s" % [item.stat(s), String(s).left(3).to_upper()])
 	if not stats.is_empty():
 		lines.append(["   ".join(stats), GOOD])
+	for power in item.charm_lines():
+		lines.append([power.to_upper(), TITLE])
 	if item.eat_health > 0.0 or item.eat_stamina > 0.0:
 		lines.append(["+%d HEALTH   +%d STAMINA" % [int(item.eat_health), int(item.eat_stamina)], GOOD])
 	if not item.meal.is_empty():

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_cvd40"]
+
+[resource]
+script = ExtResource("1_cvd40")
+npc_id = &"edith"
+taste = {
+"support": 1.0,
+"woodland": 1.2
+}
+favourites = Array[StringName]([&"herbalist", &"forest_guardian"])
+bold = 0.4
+careful = 0.6

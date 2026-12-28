@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/edmund_abed.png" id="1_3auc5"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_euqtv"]
+[ext_resource type="SpriteFrames" path="res://data/town/looks/edmund.tres" id="3_r82ly"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/edmund_portrait.png" id="4_cx8rl"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_d437w"]
+[ext_resource type="Resource" path="res://data/items/wooden_club.tres" id="6_ss81p"]
+
+[resource]
+script = ExtResource("5_d437w")
+id = &"edmund"
+display_name = "Edmund"
+trade = "Carpenter"
+epithet = "The patient builder"
+age = 46
+order = 12
+home = &"edmund"
+workplace = &"edmund"
+works_at = Array[StringName]([&"carpenters_bench"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"carpenters_bench"])
+makes = Array[Dictionary]([{
+"count": 1.0,
+"item": &"home_stool",
+"needs": {
+&"logs": 1,
+&"sticks": 1
+}
+}, {
+"count": 1.0,
+"item": &"home_chair",
+"needs": {
+&"logs": 1,
+&"sticks": 2
+}
+}, {
+"count": 0.5,
+"item": &"home_round_table",
+"needs": {
+&"logs": 2
+}
+}, {
+"count": 0.5,
+"item": &"home_chest",
+"needs": {
+&"logs": 2,
+&"stones": 1
+}
+}, {
+"count": 1.0,
+"item": &"wooden_bowl",
+"needs": {
+&"sticks": 2
+}
+}])
+keeps = {
+&"logs": 6,
+&"sticks": 4
+}
+commons_share = 0.0
+likes = Array[StringName]([&"ale", &"iron_tools"])
+starts_with = {
+&"home_stool": 1,
+&"logs": 8,
+&"sticks": 8,
+&"stones": 2
+}
+gold = 55
+outgoing = 0.45
+evenings = {
+&"autumn": {
+&"tavern": 1.4
+},
+&"winter": {
+&"tavern": 1.3
+}
+}
+portrait = ExtResource("4_cx8rl")
+figure = ExtResource("3_r82ly")
+abed = ExtResource("1_3auc5")
+tool = ExtResource("6_ss81p")
+work_clip = "tool_chop"
+lines = PackedStringArray("Build it well, and it will outlive us both.", "Fast work falls down.", "Knock on it. Good wood answers.", "That door is not straight.")

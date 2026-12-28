@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/edith_abed.png" id="1_v8nve"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_dnrnf"]
+[ext_resource type="SpriteFrames" path="res://data/town/looks/edith.tres" id="3_sn6v5"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/edith_portrait.png" id="4_cwo22"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_v2a4d"]
+
+[resource]
+script = ExtResource("5_v2a4d")
+id = &"edith"
+display_name = "Edith"
+trade = "Tailor"
+epithet = "The thoughtful weaver"
+age = 34
+woman = true
+order = 14
+home = &"edith"
+workplace = &"edith"
+works_at = Array[StringName]([&"loom", &"spinning_wheel", &"loom", &"cutting_table"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"loom"])
+makes = Array[Dictionary]([{
+"count": 0.5,
+"item": &"linen_tunic",
+"needs": {
+&"plant_fiber": 2
+},
+"seasons": [&"spring", &"summer"]
+}, {
+"count": 0.5,
+"item": &"padded_gambeson",
+"needs": {
+&"wool": 3
+},
+"seasons": [&"autumn", &"winter", &"long_dusk"]
+}, {
+"count": 0.5,
+"item": &"peasant_hood",
+"needs": {
+&"wool": 1
+}
+}, {
+"count": 0.5,
+"item": &"patched_trousers",
+"needs": {
+&"plant_fiber": 2
+}
+}, {
+"count": 0.5,
+"item": &"home_rug_small",
+"needs": {
+&"wool": 2
+}
+}, {
+"count": 0.34,
+"item": &"home_banner",
+"needs": {
+&"sticks": 1,
+&"wool": 1
+}
+}])
+keeps = {
+&"plant_fiber": 6,
+&"wool": 6
+}
+commons_share = 0.0
+likes = Array[StringName]([&"ale", &"book_red", &"spider_silk"])
+starts_with = {
+&"plant_fiber": 8,
+&"sticks": 2,
+&"wool": 8
+}
+gold = 60
+outgoing = 0.75
+evenings = {
+&"summer": {
+&"social": 1.4
+},
+&"winter": {
+&"tavern": 1.3
+}
+}
+portrait = ExtResource("4_cwo22")
+figure = ExtResource("3_sn6v5")
+abed = ExtResource("1_v8nve")
+lines = PackedStringArray("Even a warrior deserves something comfortable to wear.", "Stand still. You have a thread, just there.", "Winter comes. Who still needs a coat?", "Blue. You need something blue.")

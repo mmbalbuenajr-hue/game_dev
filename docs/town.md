@@ -24,6 +24,21 @@ Data `data/town/<id>.tres` (`TownsmanData`, designer-editable) and `data/town/pr
 | Ansel | Figurine carver | tavern, back room | his counter in the tavern | figurines (docs/conquest.md) |
 | Wat | Lumberjack | cabin | wood, kiln | logs, charcoal, sticks |
 | Hodge | Herdsman | his house by the pens | the town's animals (docs/animals.md) | hay, eggs, milk, wool, meat, butter, cheese, young animals |
+| Edmund | Carpenter | his workshop, new quarter | carpenter's bench | stools, chairs, tables, chests, bowls (Wat's timber) |
+| Garrick | Guard | guardhouse by the south gate | practice ground, the four gates | the town's sleep |
+| Edith | Tailor | her house, new quarter | loom, cutting table, spinning wheel | tunics, hoods, rugs; gambesons from autumn on (Hodge's wool) |
+| Oswin | Stablemaster | his house, new quarter | the stable (`Stable`) | hay, leather; exercises his mare |
+| Isolde | Jeweler | her house by the south pond | jeweler's bench | rings and amulets ([jewellery.md](jewellery.md)) |
+| Lucan | Bard | cottage by the tavern | his desk; the tavern's rug | songs, scrolls, rumours |
+
+**More than their trade** (`game/npc/`): `Guard` walks from gate to gate by day and makes a last round with a torch when the others go to bed (role `&"watch"`: the first hour of the night, three in the Long Dusk; `Guard.POSTS`).
+`Stablemaster` now and then leads his grey mare Juniper (`TownMare`) out of a gate and back (`OUTINGS`; dry weather, never in the Long Dusk). `Bard` stands on the tavern's rug every evening (at a feast by the fire) and plays:
+whoever is there has a better evening for it (happiness +5 instead of +3). `Woodcutter`, `Lamplighter` and `Herdsman` are the older ones.
+
+## Songs (`Songs`, `data/town/songs.json`, designer-editable)
+"Play me a song" in the talk with Lucan, one a day: it goes with the hunter for 15 minutes (`Player.song`, `Equipment.song`; the note over the meal's badge) and gives a little. He knows one from the start and makes the
+others when the hunter has killed enough of a kind (`of`, `n`; its cousins of other seasons count), and one for each boss: **write one for every new boss**. Words are our own, two lines each. He also tells one rumour a
+day for nothing, wherever he is (`Rumours.is_free`). The lute (`assets/audio/music/lute_*.ogg`) is worked out by `tools/make_lute.py`.
 
 ## The fields
 Fenced like the pens (`TownPlan.FIELD_FENCE`, two `FIELD_GATES`), a scarecrow in each (`SCARECROWS`; the piece `scarecrow`, craftable, Farmyard tab): crows
@@ -34,14 +49,17 @@ Each has a figure of his own: `TownsmanData.figure` (`data/town/looks/<id>.tres`
 `assets/art/characters/townsfolk/`. The body and its movements are the paperdoll's; head, hair, beard and hat are a small solid model seen from eight
 sides, the clothes the tunic and trousers in cloth of their own. To change someone or add one: a line in `PEOPLE` there (skin, hair, beard, hat, clothes,
 `apron` / `robe` / `vest`, `back`, `wide`, `tall`), run it, then `--import`. Run it again when `body_*`, `chest_*` or `feet_*` change. No PixelLab needed.
-**Drawn by hand** (all twelve): a turnaround sheet from OpenArt (`assets/art/characters/townsfolk/source/<id>_turnaround.png`, one image, 10-12 credits; prompts in SOURCE.md there) is the model. The head from eight sides: Osric's in letters (`HEADS` in `tools/townsfolk_heads.py`), the others' cut out of the sheet by `tools/cut_townsfolk.py` and worked over there (`source/<id>_drawn.png`). The clothes are drawn in letters for all (`CLOTHES`: `views`, `ink`; `arms`, `mantle`, `legs`, `wrap`, `boots`), and `make_townsfolk_art.py` (`drawn=`, `dress()`; `robe`, `apron`, `cloak`, `hem`, `back`, `wide`, `tall`) puts them on the knight's own animations. `PORTRAITS` cuts the 44 x 44 face for the talk screen and the Folk page, `EYES` sets the eyes in it (`TownsmanData.portrait`, `epithet`, `age`, `evenings`). **The same art style as the knight, always**: eyes a dark dash with the iris under it (no whites), pale quiet colours, few shades, a tinted dark outline; put the new one beside him and compare before showing it. **Clothes of about 1300**: coif, hood, tunic with a round neck, hose, leg wraps, turned shoes; no collars, lapels, buttons in rows, hat bands, trousers with turn-ups or soled boots, no chef's or wizard's hats.
-**A voice of his own**: `voices` in speech.json: greetings, answers, thanks, thoughts by season, lines to himself; what is missing falls back to everybody's words (`TownMinds.said_by`). Osric's is in `tools/make_town_speech.py`, the others' in `tools/town_voices.py` (one line a kind). Write a person, not jokes: what he cares for, what he fears, what he comes back to.
-**He and she**: `TownsmanData.woman` (Rowan, Jocelin). In speech.json `{whe}`, `{whim}`, `{whis}` are for {w} and `{she}`, `{shim}`, `{shis}` for {s}; in the menus `data.say("He makes")`. Never write "he" of somebody who is filled in.
+**Drawn by hand** (all eighteen): a turnaround sheet from OpenArt (`assets/art/characters/townsfolk/source/<id>_turnaround.png`, one image, 10-12 credits; prompts in SOURCE.md there) is the model. The head from eight sides: Osric's in letters (`HEADS` in `tools/townsfolk_heads.py`), the others' cut out of the sheet by `tools/cut_townsfolk.py` and worked over there (`source/<id>_drawn.png`). The clothes are drawn in letters for all (`CLOTHES`: `views`, `ink`; `arms`, `mantle`, `legs`, `wrap`, `boots`), and `make_townsfolk_art.py` (`drawn=`, `dress()`; `robe`, `apron`, `cloak`, `hem`, `back`, `wide`, `tall`) puts them on the knight's own animations. `PORTRAITS` cuts the 44 x 44 face for the talk screen and the Folk page, `EYES` sets the eyes in it (`TownsmanData.portrait`, `epithet`, `age`, `evenings`). **The same art style as the knight, always**: eyes a dark dash with the iris under it (no whites), pale quiet colours, few shades, a tinted dark outline; put the new one beside him and compare before showing it. **Clothes of about 1300**: coif, hood, tunic with a round neck, hose, leg wraps, turned shoes; no collars, lapels, buttons in rows, hat bands, trousers with turn-ups or soled boots, no chef's or wizard's hats.
+**A voice of his own**: `voices` in speech.json: greetings, answers, thanks, thoughts by season, lines to himself; what is missing falls back to everybody's words (`TownMinds.said_by`). Osric's is in `tools/make_town_speech.py`, the others' in `tools/town_voices.py` and (the six of the new quarter) `tools/town_voices_2.py` (one line a kind). Write a person, not jokes: what he cares for, what he fears, what he comes back to.
+**He and she**: `TownsmanData.woman` (Rowan, Jocelin, Edith, Isolde). In speech.json `{whe}`, `{whim}`, `{whis}` are for {w} and `{she}`, `{shim}`, `{shis}` for {s}; in the menus `data.say("He makes")`. Never write "he" of somebody who is filled in.
 
 Who they are (Manny's sheets): Osric 48, farmer, straw hat over a coif, olive; Perrin 57, quiet fisherman, slate-blue hood, rope belt, creel; Godric 43, stern smith, tied black hair, plaited beard, bare arms, leather apron; Hob 35,
 cheerful miner, red mop, leather cap with a candle, gap in his teeth, short; Rowan 29, the tracker, a woman, auburn curls, fur collar, green cloak, quiver; Aldous 64, strange scholar, long grey hair, violet robe and crooked cap, bottles; Bart 41, round
 cook, bald on top, great moustache, stained apron; Jocelin 36, merchant, a woman, coiled plaits, gold fillet, veil, burgundy gown; Ansel 24, shy carver, blond mop, leather apron with knives; Tam 52, lamplighter, tall, greying, charcoal coat with a
-yellow lining, lantern; Wat 39, jolly woodcutter, ginger beard, bear's fur; Hodge 31, gentle herdsman, brown curls, green cap with a feather, fleece.
+yellow lining, lantern; Wat 39, jolly woodcutter, ginger beard, bear's fur; Hodge 31, gentle herdsman, brown curls, green cap with a feather, fleece;
+Edmund 46, patient carpenter, salt-and-pepper hair, trimmed beard, dark apron, mallet; Garrick 44, retired soldier, scar, grey temples, mail and a muted blue tabard, round shield on his back; Edith 34, tailor, a woman, chestnut plait under a kerchief,
+sage gown, embroidered bodice, shears; Oswin 28, stablemaster, wavy brown mop, red neckerchief, mustard tunic, leather jerkin; Isolde 38, jeweler, a woman, black hair with a silver streak, teal gown, gold; Lucan 26, bard, auburn locks, feathered cap,
+burgundy tunic, green cloak over one shoulder, lute on his back.
 `clothes` and the tints are only for someone without a figure. The town page shows the one selected.
 
 ## Old ties ("pairs" in speech.json, `PAIRS` in `tools/town_voices.py`)
@@ -52,6 +70,8 @@ What has always been between two of them, on top of the `bonds` that grow and fa
 - `quarrel` Godric and Hob (ore, and how much mud is in it), Bart and Jocelin (haggling over every coin; `deals` replaces the common words of a sale half the time), Tam and Aldous (is the Long Dusk alive, or is it fog? never above 60);
 - `tales` Rowan and Perrin (few words), Rowan and Aldous (his book of monsters), Ansel and Rowan (he admires her): both are the happier, and each knows what the other has seen;
 - `lesson` Godric and Ansel: master and pupil; the pupil is the happier for it.
+- of the six who came later (`tools/town_voices_2.py`): Edmund and Wat (timber, tavern), Edmund and Ansel (lesson), Garrick with Godric and Tam (old friends), Garrick and Rowan (what is out there), Edith with Hodge (wool) and Jocelin (cloth), Oswin with Hodge and
+  Rowan (friends) and Osric (feed), Isolde with Hob (gems), Godric (gold wire), Aldous (what stones can do) and Jocelin (a fight over every coin), Lucan with Bart, Hob and Wat (tavern) and Rowan (nine words, forty verses).
 Give a new townsman one or two.
 
 ## The day and the year (`Routine`, **`data/town/routine.json`**, designer-editable)
@@ -113,7 +133,8 @@ fields (`cut`: corners left out, `TownPlan.ring`), greens with the village's own
 weeds and shrubs by chance (`_plant` in `tools/town_layout.gd`). In `YARD` stands only what somebody uses: don't fill the lanes with barrels again. The spacing: (a front on y F, the lane at F + 2.6, the next backs at F + 5: their walls hide the tile behind them). High Street
 winds from the west gate past the tavern to the square and the east gate, the avenue comes from the north gate, his lane runs to the south gate. West of the
 avenue: miner, lamplighter, apothecary, hunter's lodge, tavern, farmstead, granary, the fields. East of it: smithy, fisherman, herdsman, his own house, the
-green with the old oak, the square, trading post, woodcutter, the market. The quarry, the pens (`TownPlan.PENS`) and the village pond lie in the north. Every house
+square, trading post, woodcutter, the market. **The new quarter** lies south of it all, round the south pond (the wall stood at y 142 before; it is at 166 now, and the Withywater
+was moved a little south for it): tailor, stablemaster, guardhouse, carpenter, the practice ground by the south gate, and the jeweler beyond the pond by the old oak. The bard's cottage stands behind the tavern. The quarry, the pens (`TownPlan.PENS`) and the village pond lie in the north. Every house
 is at least `CLEAR` (4) tiles from the log walls; the smoke test checks it.
 
 ## Whose is it?
@@ -144,7 +165,7 @@ fields give little and the town lives on the granary; Wat stays near.
   lays the streets in `test_map.tscn`). Raise `TownPlan.VERSION`
   when buildings move and `Fort.TOWN_PLAN` when the walls do: older games then get the new town (his house and what he built outside stay, the
   old stores' contents move over, what he built inside the old town goes).
-- **Add someone**: a row in `FOLK` in the data builder (or a new `.tres`), a building with bed, lamp, chest and door.
+- **Add someone**: a `.tres` in `data/town/` (`FOLK` in `tools/quarter_data_builder.gd` shows all fields), a building with bed, lamp, chest and door, a figure and portrait, a relationship profile, a Conquest profile, a voice, friends and dreams (`M` in `make_town_speech.py`), an old tie or two, solo lines, `Townsman.BUSINESS`; jobs in `routine.json` if the year changes his work.
 - Co-op: the host's town is the real one. Events `folk` (where they are), `town` (what is theirs), `talk`, `say`, `trade`, `rumour`, `rumours`.
 - Tests: `Settlement.at_work = false` gives everyone the day off; `pass_hour(h)` runs an hour's economy.
 
@@ -174,5 +195,5 @@ See [relationships.md](relationships.md).
 
 ## The Tipsy Stag (TownPlan.VERSION 5)
 23 x 14 tiles on High Street, the heart of the evenings: hearth and long tables left, three tables for Crown & Conquest right with Ansel's counter over them, two back rooms' worth of beds behind the wall.
-The hunter's lodge made room for it and stands now between the smithy and the hunter's house; where it was is a green with the old oak and a bench. An older save gets the new town on
+The hunter's lodge made room for it and stands now between the smithy and the hunter's house; where it was is the bard's cottage now. An older save gets the new town on
 loading: what lay in the town's chests goes into the new ones, what he had built in the town himself comes back as pieces in his chests (`Home.load_state`).

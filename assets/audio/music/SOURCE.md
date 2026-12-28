@@ -19,3 +19,5 @@ Prompts (soundtrack part):
   key with long gaps, faint distant choir-like pad, quiet and uneasy, ~60 BPM, steady volume.
 
 Regenerate a loop: `python3 tools/make_music_loop.py <video.mp4> assets/audio/music/<name>.ogg --start 2.0`
+
+`lute_merry.ogg`, `lute_slow.ogg`: the bard's lute, two tunes of our own worked out as plucked strings by `tools/make_lute.py`.

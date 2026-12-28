@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_oj6ov"]
+
+[resource]
+script = ExtResource("1_oj6ov")
+npc_id = &"oswin"
+skill = 0
+interest = 0.55
+taste = {
+"cavalry": 1.8,
+"wildfolk": 0.8
+}
+favourites = Array[StringName]([&"light_cavalry", &"recruit_knight"])
+bold = 1.0
+careful = 0.0
+risk = 0.9

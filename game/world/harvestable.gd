@@ -140,6 +140,10 @@ func _glance_off(used_tool: StringName, away: float) -> void:
 
 
 ## Rolls the drops: item id -> count (zero counts left out).
+const GEM_CHANCE := 0.05
+const GEMS: Array[StringName] = [&"garnet", &"garnet", &"moonstone", &"toadstone"]
+
+
 func roll_drops() -> Dictionary:
 	var out := {}
 	for i in drop_items.size():
@@ -158,6 +162,8 @@ func _break(away: float) -> void:
 		if child:
 			child.queue_free()
 	var drops := roll_drops() if loot else {}
+	if loot and tool == &"pickaxe" and randf() < GEM_CHANCE: # a stone for the jeweler
+		drops[GEMS[randi() % GEMS.size()]] = 1
 	harvested.emit(drops)
 	if leaves != &"":
 		_leave_stump()

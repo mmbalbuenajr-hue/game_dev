@@ -6,11 +6,12 @@ extends RefCounted
 ## again after moving things. (Raise Fort.TOWN_PLAN when the walls move.)
 
 ## A village that grew (Manny: it must feel natural): no two houses in line, winding lanes trodden from door to door, trees and
-## greens between, uneven pens. North: the quarry, the pens and the pond; south-west the fields, south the market. A house's
+## greens between, uneven pens. North: the quarry, the pens and the pond; south-west the fields, south the market, and beyond it
+## the new quarter round the second pond (carpenter, guard, tailor, jeweller, stablemaster). A house's
 ## front needs 5 tiles to the back of the next (7 before a gable that faces it), and CLEAR tiles to the log walls.
 
-const VERSION := 5 ## raise it when buildings move: older games then get the new town (Home.load_state)
-const TOWN := Rect2i(98, 50, 74, 92) ## the log walls included
+const VERSION := 6 ## raise it when buildings move: older games then get the new town (Home.load_state)
+const TOWN := Rect2i(98, 50, 74, 116) ## the log walls included
 const CLEAR := 4
 const SQUARE := Vector2(154, 111) ## the middle of the square, by the fire
 const STABLE := Rect2i(143, 111, 8, 9) ## the stable (Stable) and the ground before it: kept clear
@@ -21,8 +22,8 @@ const FIELDS: Array[Rect2i] = [Rect2i(104, 128, 18, 6), Rect2i(104, 135, 16, 4)]
 ## Beaten earth: [half width, then where it winds along], in tile corners. (The paths to the doors come by themselves.)
 const STREETS: Array = [
 	[1.7, Vector2(97, 109), Vector2(103, 110.4), Vector2(112, 112), Vector2(121, 111.6), Vector2(129, 109.6), Vector2(137, 108), Vector2(146, 109.4), Vector2(154, 110.5), Vector2(162, 109.5), Vector2(173, 109)], # High Street
-	[1.5, Vector2(129, 49), Vector2(129.3, 56), Vector2(128.6, 64), Vector2(127.8, 72), Vector2(129.2, 80), Vector2(128.6, 88), Vector2(130, 96), Vector2(129.2, 104), Vector2(129.4, 112), Vector2(130.6, 120), Vector2(129, 127), Vector2(130, 133)], # the avenue
-	[1.9, Vector2(154, 103), Vector2(154.5, 112), Vector2(153, 120), Vector2(154.6, 130), Vector2(154, 142)], # south gate
+	[1.5, Vector2(129, 49), Vector2(129.3, 56), Vector2(128.6, 64), Vector2(127.8, 72), Vector2(129.2, 80), Vector2(128.6, 88), Vector2(130, 96), Vector2(129.2, 104), Vector2(129.4, 112), Vector2(130.6, 120), Vector2(129, 127), Vector2(129.4, 133), Vector2(128, 140), Vector2(128.8, 148)], # the avenue
+	[1.9, Vector2(154, 103), Vector2(154.5, 112), Vector2(153, 120), Vector2(154.6, 130), Vector2(153.4, 142), Vector2(154.8, 153), Vector2(154, 166)], # south gate
 	[1.1, Vector2(102, 91.8), Vector2(109, 91.6), Vector2(115, 92.4), Vector2(122, 92.8), Vector2(129.5, 92.4)],
 	[1.1, Vector2(107.5, 77.6), Vector2(114, 79.2), Vector2(121, 80), Vector2(128.8, 79)],
 	[1.1, Vector2(129, 88), Vector2(136, 87.2), Vector2(146, 88.6), Vector2(153, 88.9), Vector2(163, 87.8), Vector2(167.6, 90), Vector2(168, 98), Vector2(167, 108.5)],
@@ -35,12 +36,15 @@ const STREETS: Array = [
 	[1.0, Vector2(151, 109), Vector2(146.4, 105.8), Vector2(142.4, 102.4), Vector2(137.4, 102.6), Vector2(129.6, 101.4)], [3.0, Vector2(110.5, 111), Vector2(115, 111)],
 	[4.4, Vector2(154, 110.5), Vector2(154.2, 110.5)], [3.2, Vector2(162, 113.4), Vector2(164.5, 113)], [1.2, Vector2(155, 110), Vector2(162, 113)],
 	[1.2, Vector2(154, 111), Vector2(147, 113), Vector2(143, 112)], [1.1, Vector2(146.5, 117.6), Vector2(153.4, 118.6)],
-	[2.0, Vector2(136, 137), Vector2(144, 136.2)], [2.3, Vector2(160, 136.4), Vector2(164.4, 136)],
+	[2.0, Vector2(144, 137), Vector2(149, 137.6)], [2.3, Vector2(160, 136.4), Vector2(164.4, 136)],
+	[1.1, Vector2(128.8, 147.6), Vector2(136, 148.6), Vector2(144, 148), Vector2(154, 150.4), Vector2(162, 152.4), Vector2(164.6, 154)], # the new quarter
+	[1.1, Vector2(154, 161), Vector2(146, 162), Vector2(136, 161.6), Vector2(127, 161.4), Vector2(119, 160.8), Vector2(112, 158), Vector2(108, 154.4)],
+	[0.8, Vector2(128.4, 143), Vector2(122, 144.6), Vector2(116, 143.6)], [2.6, Vector2(160, 156), Vector2(163.4, 156.4)],
 ]
 const PLANKS := &"plank_floor"
 const FLAGS := &"stone_floor"
 ## Each: rect (walls included), doors and windows in its walls, inner walls ("inner": [tiles], "inner_doors"),
-## floor, and its things: [what, tile, turn]. "name" shows on the map. "look": its walls ("" logs, "stone_", "daub_"),
+## floor, and its things: [what, tile, turn, what is in it]. "name" shows on the map. "look": its walls ("" logs, "stone_", "daub_"),
 ## "roof": see Home._cover.
 const BUILDINGS: Dictionary = {
 	&"smithy": {"look": "stone_", "roof": [&"shingle", "east", false], "name": "Smithy", "rect": Rect2i(131, 74, 15, 11), "doors": [Vector2i(5, 10), Vector2i(6, 10)], "windows": [Vector2i(2, 10), Vector2i(8, 10), Vector2i(12, 10)],
@@ -92,6 +96,25 @@ const BUILDINGS: Dictionary = {
 		["dresser", Vector2i(1, 1), 0], ["wardrobe", Vector2i(4, 1), 0], ["shop_counter", Vector2i(2, 4), 0], ["crate", Vector2i(8, 1), 0], ["crate", Vector2i(8, 2), 1], ["barrel", Vector2i(7, 1), 0],
 		["basket", Vector2i(1, 7), 0], ["candle_stand", Vector2i(7, 4), 0], ["single_bed", Vector2i(11, 1), 0], ["chest", Vector2i(11, 5), 0], ["candle_stand", Vector2i(10, 1), 0],
 		["trade_sign", Vector2i(3, 8), 2], ["wall_torch", Vector2i(6, 8), 0]]},
+	# the new quarter
+	&"lucan": {"look": "daub_", "roof": [&"thatch", "gable", true], "name": "Bard", "rect": Rect2i(118, 82, 8, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": PLANKS, "things": [
+		["single_bed", Vector2i(1, 1), 0], ["bookshelf", Vector2i(4, 1), 0, [["scrolls", 3], ["book_red", 1], [], ["scrolls", 2], ["book_brown", 1]]], ["candle_stand", Vector2i(3, 1), 0], ["desk", Vector2i(3, 4), 0], ["stool", Vector2i(4, 5), 0],
+		["keg", Vector2i(1, 6), 0], ["trade_sign", Vector2i(1, 7), 18]]},
+	&"edmund": {"look": "", "roof": [&"shingle", "gable", false], "name": "Carpenter", "rect": Rect2i(157, 141, 9, 9), "doors": [Vector2i(3, 8), Vector2i(4, 8)], "windows": [Vector2i(1, 8), Vector2i(6, 8)], "floor": PLANKS, "things": [
+		["single_bed", Vector2i(6, 1), 0], ["chest", Vector2i(3, 1), 0], ["candle_stand", Vector2i(5, 1), 0], ["carpenters_bench", Vector2i(1, 4), 0], ["log_stack", Vector2i(1, 1), 0],
+		["round_table", Vector2i(1, 7), 0], ["stool", Vector2i(1, 6), 0], ["chair", Vector2i(7, 6), 3], ["trade_sign", Vector2i(7, 8), 13]]},
+	&"garrick": {"look": "stone_", "roof": [&"board", "gable", false], "name": "Guardhouse", "rect": Rect2i(142, 152, 9, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": FLAGS, "things": [
+		["single_bed", Vector2i(1, 1), 0], ["chest", Vector2i(4, 1), 0], ["candle_stand", Vector2i(3, 1), 0], ["armour_stand", Vector2i(6, 1), 0], ["weapon_rack", Vector2i(6, 4), 0],
+		["round_table", Vector2i(3, 4), 0], ["stool", Vector2i(2, 4), 0], ["sword_barrel", Vector2i(1, 6), 0], ["trade_sign", Vector2i(7, 7), 14], ["shield_plaque", Vector2i(6, 0), 0]]},
+	&"edith": {"look": "daub_", "roof": [&"thatch", "long", true], "name": "Tailor", "rect": Rect2i(131, 137, 10, 9), "doors": [Vector2i(5, 8)], "windows": [Vector2i(2, 8), Vector2i(7, 8)], "floor": PLANKS, "things": [
+		["loom", Vector2i(1, 1), 0], ["single_bed", Vector2i(7, 1), 0], ["wardrobe", Vector2i(4, 1), 0], ["cutting_table", Vector2i(1, 5), 0], ["spinning_wheel", Vector2i(7, 5), 0],
+		["candle_stand", Vector2i(8, 7), 0], ["rug_small", Vector2i(4, 3), 0], ["cloth_shelf", Vector2i(4, 0), 0], ["stool", Vector2i(6, 5), 0], ["trade_sign", Vector2i(3, 8), 15]]},
+	&"oswin": {"look": "", "roof": [&"thatch", "long", false], "name": "Stablemaster", "rect": Rect2i(131, 151, 9, 8), "doors": [Vector2i(4, 7)], "windows": [Vector2i(2, 7), Vector2i(6, 7)], "floor": PLANKS, "things": [
+		["single_bed", Vector2i(6, 1), 0], ["chest", Vector2i(3, 1), 0], ["candle_stand", Vector2i(5, 1), 0], ["grain_sacks", Vector2i(1, 1), 0], ["round_table", Vector2i(1, 4), 0],
+		["stool", Vector2i(3, 4), 0], ["bucket", Vector2i(1, 6), 0], ["barrel", Vector2i(7, 6), 0], ["trade_sign", Vector2i(7, 7), 16]]},
+	&"isolde": {"look": "stone_", "roof": [&"shingle", "long", true], "name": "Jeweler", "rect": Rect2i(104, 143, 9, 9), "doors": [Vector2i(4, 8)], "windows": [Vector2i(2, 8), Vector2i(6, 8)], "floor": PLANKS, "things": [
+		["jewellers_bench", Vector2i(1, 1), 0], ["bookshelf", Vector2i(5, 1), 0, [["great_tome", 1], ["book_blue", 1], ["book_green", 1], [], ["scrolls", 1], ["great_tome", 1], ["book_brown", 1]]], ["single_bed", Vector2i(1, 4), 0], ["chest", Vector2i(6, 5), 0], ["candle_stand", Vector2i(4, 1), 0],
+		["rug_small", Vector2i(3, 5), 0], ["round_table", Vector2i(6, 7), 0], ["trade_sign", Vector2i(7, 8), 17]]},
 	&"hodge": {"look": "", "roof": [&"thatch", "gable", false], "name": "Herdsman", "rect": Rect2i(157, 77, 9, 9), "doors": [Vector2i(4, 8)], "windows": [Vector2i(2, 8), Vector2i(6, 8)], "floor": PLANKS, "things": [
 		["single_bed", Vector2i(1, 1), 0], ["chest", Vector2i(4, 1), 0], ["candle_stand", Vector2i(3, 1), 0], ["churn", Vector2i(7, 1), 0], ["round_table", Vector2i(6, 4), 0],
 		["stool", Vector2i(5, 4), 0], ["bucket", Vector2i(1, 7), 0], ["wash_tub", Vector2i(6, 7), 0], ["trade_sign", Vector2i(7, 8), 12]]},
@@ -125,10 +148,12 @@ const YARD: Array = [
 	["ore_seam", Vector2i(101, 54), 0], ["ore_seam", Vector2i(109, 55), 0], ["ore_seam", Vector2i(102, 60), 0], ["crate", Vector2i(110, 62), 0],
 	# the stockyard
 	["stock_rack", Vector2i(158, 134), 0], ["stock_rack", Vector2i(163, 133), 0], ["log_stack", Vector2i(159, 138), 0], ["crate", Vector2i(167, 138), 0],
+	# the guard's practice ground by the south gate
+	["training_dummy", Vector2i(160, 155), 0], ["training_dummy", Vector2i(165, 156), 0], ["weapon_rack", Vector2i(162, 153), 0], ["bench", Vector2i(161, 160), 0],
 	# Wat's yard by the kiln
 	["chopping_block", Vector2i(166, 117), 0], ["log_stack", Vector2i(163, 130), 0],
 	# the market place
-	["market_stall", Vector2i(135, 135), 0], ["market_stall", Vector2i(142, 134), 0], ["basket", Vector2i(139, 136), 0], ["barrel", Vector2i(147, 135), 0],
+	["market_stall", Vector2i(142, 135), 0], ["market_stall", Vector2i(147, 135), 0], ["basket", Vector2i(143, 138), 0], ["barrel", Vector2i(150, 140), 0],
 	# the fisher's frame on the shore
 	["fish_rack", Vector2i(174, 104), 0], ["barrel", Vector2i(173, 105), 0],
 	# what each trade works with before its door
@@ -136,25 +161,27 @@ const YARD: Array = [
 	["grain_sacks", Vector2i(118, 122), 0], ["wash_tub", Vector2i(144, 106), 0], ["barrel", Vector2i(125, 109), 0],
 	# somewhere to sit: the square, the tavern, the pond, the oak on the green
 	["bench", Vector2i(151, 113), 0], ["bench", Vector2i(147, 107), 0], ["bench", Vector2i(158, 107), 0], ["bench", Vector2i(106, 109), 0], ["bench", Vector2i(118, 109), 0],
-	["bench", Vector2i(137, 57), 0], ["bench", Vector2i(134, 106), 0], ["bench", Vector2i(120, 88), 0], ["bench", Vector2i(141, 130), 0], ["stool", Vector2i(105, 125), 0],
+	["bench", Vector2i(137, 57), 0], ["bench", Vector2i(134, 106), 0], ["bench", Vector2i(118, 145), 0], ["bench", Vector2i(133, 162), 0], ["bench", Vector2i(141, 130), 0], ["stool", Vector2i(105, 125), 0],
 	# light: at the gates and where lanes meet
-	["lamp_post", Vector2i(126, 53), 0], ["lamp_post", Vector2i(101, 106), 0], ["lamp_post", Vector2i(169, 106), 0], ["lamp_post", Vector2i(151, 138), 0],
+	["lamp_post", Vector2i(126, 53), 0], ["lamp_post", Vector2i(101, 106), 0], ["lamp_post", Vector2i(169, 106), 0], ["lamp_post", Vector2i(151, 162), 0],
 	["lamp_post", Vector2i(131, 69), 0], ["lamp_post", Vector2i(116, 80), 0], ["lamp_post", Vector2i(131, 86), 0], ["lamp_post", Vector2i(157, 90), 0], ["lamp_post", Vector2i(127, 98), 0],
 	["lamp_post", Vector2i(132, 111), 0], ["lamp_post", Vector2i(115, 114), 0], ["lamp_post", Vector2i(127, 129), 0], ["lamp_post", Vector2i(150, 130), 0], ["lamp_post", Vector2i(158, 65), 0],
+	["lamp_post", Vector2i(151, 146), 0], ["lamp_post", Vector2i(130, 149), 0], ["lamp_post", Vector2i(113, 155), 0], ["lamp_post", Vector2i(129, 163), 0], ["lamp_post", Vector2i(157, 158), 0],
 ]
 ## Trees left standing when the village was cleared, and planted since: [prop, foot in tiles, turned round]. (tools/town_layout.gd
 ## puts them in the map, and small rocks, weeds and shrubs by chance on what is free.)
 const TREES: Array = [
-	["oak_large", Vector2(121.6, 87.2), false], ["tree_round", Vector2(125.6, 84.0), false], ["birch", Vector2(115.0, 76.6), false], ["tree_young", Vector2(132.6, 106.4), true],
+	["oak_large", Vector2(115.4, 146.0), false], ["tree_round", Vector2(167.6, 140.6), false], ["birch", Vector2(115.0, 76.6), false], ["tree_young", Vector2(132.6, 106.4), true],
 	["tree_round", Vector2(142.6, 57.4), true], ["birch_pair", Vector2(133.4, 58.4), false], ["tree_young", Vector2(131.8, 72.6), false], ["tree_tall", Vector2(165.0, 102.4), false],
-	["tree_young", Vector2(115.4, 123.6), false], ["birch", Vector2(149.4, 126.8), true], ["tree_young", Vector2(124.4, 138.6), true], ["tree_young", Vector2(148.6, 138.8), false],
+	["tree_young", Vector2(115.4, 123.6), false], ["birch", Vector2(149.4, 126.8), true], ["tree_young", Vector2(124.4, 138.6), true], ["tree_young", Vector2(142.6, 144.2), false], ["birch_pair", Vector2(103.2, 157.2), false], ["tree_round", Vector2(122.8, 163.0), true], ["birch", Vector2(150.4, 143.8), false],
+	["tree_young", Vector2(167.4, 161.4), true], ["tree_tall", Vector2(103.0, 162.6), false], ["tree_young", Vector2(141.0, 163.2), false],
 	["birch", Vector2(169.0, 61.0), false], ["birch_pair", Vector2(168.8, 122.6), true], ["tree_young", Vector2(112.6, 67.6), true], ["birch", Vector2(169.4, 91.0), false],
 ]
 ## The town's gates (cells of the fort) and what else its walls have.
-const WALLS := Rect2i(49, 25, 37, 46) ## cells
-const TOWERS: Array[Vector2i] = [Vector2i(49, 25), Vector2i(85, 25), Vector2i(49, 70), Vector2i(85, 70), Vector2i(75, 70), Vector2i(78, 70), Vector2i(49, 52), Vector2i(49, 56),
+const WALLS := Rect2i(49, 25, 37, 58) ## cells
+const TOWERS: Array[Vector2i] = [Vector2i(49, 25), Vector2i(85, 25), Vector2i(49, 82), Vector2i(85, 82), Vector2i(75, 82), Vector2i(78, 82), Vector2i(49, 52), Vector2i(49, 56),
 	Vector2i(85, 52), Vector2i(85, 56), Vector2i(62, 25), Vector2i(66, 25)]
-const GATES: Array[Vector2i] = [Vector2i(76, 70), Vector2i(77, 70), Vector2i(49, 54), Vector2i(85, 54), Vector2i(64, 25)]
+const GATES: Array[Vector2i] = [Vector2i(76, 82), Vector2i(77, 82), Vector2i(49, 54), Vector2i(85, 54), Vector2i(64, 25)]
 const STAIRS: Array[Vector3i] = [Vector3i(53, 25, Fort.Side.S), Vector3i(83, 25, Fort.Side.S), Vector3i(49, 45, Fort.Side.E), Vector3i(85, 38, Fort.Side.W)]
 
 
@@ -164,7 +191,7 @@ static func rect_of(building: StringName) -> Rect2i:
 
 ## Places of work under the open sky.
 const YARDS: Dictionary = {&"quarry": Rect2i(101, 53, 11, 12), &"fields": Rect2i(103, 127, 24, 13), &"kilnyard": Rect2i(156, 108, 14, 12), &"shore": Rect2i(172, 100, 9, 9),
-	&"stockyard": Rect2i(157, 131, 12, 9), &"market": Rect2i(127, 119, 24, 20), &"pens": Rect2i(112, 53, 56, 23)}
+	&"stockyard": Rect2i(157, 131, 12, 9), &"market": Rect2i(127, 119, 24, 22), &"yard": Rect2i(158, 152, 9, 8), &"stable": Rect2i(142, 110, 11, 10), &"pens": Rect2i(112, 53, 56, 23)}
 
 
 ## The building a tile is in (&"" outside).

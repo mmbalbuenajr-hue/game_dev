@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_amber.png" id="1_gm1ys"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_c4qh7"]
+
+[resource]
+script = ExtResource("2_c4qh7")
+id = &"amulet_amber"
+display_name = "Amber Amulet"
+description = "It holds the warmth of an old summer."
+icon = ExtResource("1_gm1ys")
+kind = 3
+slot = 9
+warm = true
+charm = {
+&"max_stamina": 10.0
+}

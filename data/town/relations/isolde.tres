@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_l7mgx"]
+
+[resource]
+script = ExtResource("1_l7mgx")
+npc_id = &"isolde"
+pace = 0.6
+traits = Array[StringName]([&"proud", &"curious", &"shy"])
+interests = Array[StringName]([&"curious", &"patient", &"shy"])
+hobby = "looking at one stone for a whole hour"
+fear = "the day my hands begin to shake"
+food = &"fish_platter"
+loved = Array[StringName]([&"dusk_heart", &"wisp_essence", &"dusk_shard"])
+liked = Array[StringName]([&"garnet", &"moonstone", &"toadstone", &"frost_fang", &"slime_core", &"book_blue"])
+disliked = Array[StringName]([&"stones", &"sticks", &"mud_carp"])
+hated = Array[StringName]([&"slime_gel", &"earthworm"])
+stories = PackedStringArray("I learned my trade in a city with nine hundred jewelers. I left when I was better than eight hundred and ninety-nine of them.", "Do you know why gold is yellow? No? Nobody knows. I find that very exciting.", "My teacher was the last of the nine hundred. His hands began to shake when he was forty. He went on working. I finished everything for him, at night, and he never knew. I think he knew.", "I am thirty-eight. I look at my hands every morning before I look at anything else. Today they are quiet. You may hold one, if you like. Briefly.")
+lines = {
+"close": PackedStringArray("There is a ring in the third drawer. I have been working on it since the day we met. It is not good enough yet.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"slime_core",
+"n": 3,
+"reward": &"moonstone",
+"reward_n": 2,
+"thanks": "Look through it. No, properly. ...You see it too. I knew you would.",
+"words": "Everybody throws away the core of a slime. Idiots. Hold one against the light. Bring me three, and I will show you."
+}, {
+"at": 60,
+"item": &"wisp_essence",
+"n": 1,
+"points": 6,
+"reward": &"garnet",
+"reward_n": 4,
+"thanks": "It cannot be done, and there it is. Do not tell Aldous yet. Let me have one evening alone with it.",
+"words": "I want to put a light inside a stone. It cannot be done. For that I need the essence of a wisp."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "discount",
+"share": 0.1
+}, {
+"at": 60,
+"kind": "discount",
+"share": 0.2
+}, {
+"at": 80,
+"item": &"amulet_heartwood",
+"kind": "rare",
+"n": 1
+}])

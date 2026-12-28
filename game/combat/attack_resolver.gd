@@ -56,7 +56,8 @@ static func _covers(attack: AttackData, to: Vector2, aim: Vector2, reach: float)
 ## Deals one hit of `attack` (with `weapon`, by `source`) to `target`. Stats: [offense, precision].
 static func hit(target: Monster, attack: AttackData, weapon: ItemData, source: Node, from: Vector2,
 		offense: int = 0, precision: int = 0, rng: RandomNumberGenerator = null) -> DamageCalc.Hit:
-	var h := DamageCalc.resolve(attack, weapon, target.defense(), offense, precision, rng)
+	var gear: Equipment = (source as Player).equipment if source is Player else null
+	var h := DamageCalc.resolve(attack, weapon, target.defense(), offense, precision, rng, gear.strikes() if gear else {}, gear.charm(&"poise") if gear else 0.0)
 	h.source = source
 	h.from = from
 	target.receive_hit(h, from)

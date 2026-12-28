@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_moonstone.png" id="1_kcjtb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_snfbq"]
+
+[resource]
+script = ExtResource("2_snfbq")
+id = &"ring_moonstone"
+display_name = "Moonstone Ring"
+description = "Every blow leaves a little frost."
+icon = ExtResource("1_kcjtb")
+kind = 3
+slot = 8
+endurance = -1
+charm = {
+&"strike_frost": 2.0
+}

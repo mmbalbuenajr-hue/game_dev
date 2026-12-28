@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/garrick_abed.png" id="1_q735l"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8nrrp"]
+[ext_resource type="SpriteFrames" path="res://data/town/looks/garrick.tres" id="3_etyb2"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/garrick_portrait.png" id="4_sij6v"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_mra6j"]
+[ext_resource type="Resource" path="res://data/items/knight_sword.tres" id="6_6nddg"]
+
+[resource]
+script = ExtResource("5_mra6j")
+id = &"garrick"
+display_name = "Garrick"
+trade = "Guard"
+epithet = "The retired soldier"
+age = 44
+order = 13
+home = &"garrick"
+workplace = &"yard"
+works_at = Array[StringName]([&"training_dummy"])
+spots = PackedVector2Array()
+outdoors = true
+needs_pieces = Array[StringName]([&"training_dummy"])
+commons_share = 0.0
+likes = Array[StringName]([&"ale", &"leather"])
+starts_with = {
+&"barley_bread": 3
+}
+gold = 40
+outgoing = 0.35
+evenings = {
+&"autumn": {
+&"stroll": 2.5
+},
+&"spring": {
+&"stroll": 2.5
+},
+&"summer": {
+&"stroll": 2.5
+},
+&"winter": {
+&"stroll": 2.0
+}
+}
+portrait = ExtResource("4_sij6v")
+figure = ExtResource("3_etyb2")
+abed = ExtResource("1_q735l")
+tool = ExtResource("6_6nddg")
+work_clip = "attack_strike"
+lines = PackedStringArray("Sleep peacefully. I will keep watch.", "Four gates. Four times a day.", "Shield up. Always.", "Quiet is good.")

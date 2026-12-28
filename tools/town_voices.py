@@ -1023,6 +1023,10 @@ a: How long did you work on that ear? / b: Two days. / a: Good. That is how long
            "Godric looked at my dragon for a long time. Then he said: hm. A GOOD hm! | He is not angry. That is only his face. When he is really angry, he is very quiet."]},
 ]
 
+import town_voices_2
+TEXT.update(town_voices_2.TEXT)
+PAIRS += town_voices_2.PAIRS
+
 
 def pairs() -> list:
     out = []

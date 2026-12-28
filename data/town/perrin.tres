@@ -23,23 +23,23 @@ spots = PackedVector2Array(178, 104, 177, 102)
 outdoors = true
 needs_pieces = Array[StringName]([&"fish_rack"])
 makes = Array[Dictionary]([{
-"count": 1.6,
+"count": 2.24,
 "item": &"mud_carp",
 "needs": {}
 }, {
-"count": 1.4,
+"count": 1.96,
 "item": &"silver_roach",
 "needs": {}
 }, {
-"count": 1.0,
+"count": 1.4,
 "item": &"reed_perch",
 "needs": {}
 }, {
-"count": 0.6,
+"count": 0.84,
 "item": &"spotted_tench",
 "needs": {}
 }, {
-"count": 2.0,
+"count": 2.8,
 "item": &"earthworm",
 "needs": {}
 }])

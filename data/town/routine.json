@@ -61,11 +61,28 @@
      "at": [
       [147, 73],
       [133, 69],
-      [124, 87],
+      [121, 146],
       [103, 91],
       [135, 103]
      ]
     }
+   ],
+   "garrick": [
+    {
+     "label": "WALKING THE GATES",
+     "tool": "",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [129, 55],
+      [102, 110],
+      [167, 110],
+      [154, 161],
+      [130, 92],
+      [140, 71]
+     ]
+    },
+    "own"
    ]
   }
  },
@@ -86,7 +103,9 @@
     "wat",
     "godric",
     "rowan",
-    "hodge"
+    "hodge",
+    "edmund",
+    "oswin"
    ],
    "tool": "sickle",
    "clip": "attack_strike",
@@ -96,8 +115,8 @@
     [138, 116],
     [131, 103],
     [135, 103],
-    [123, 90],
-    [119, 87],
+    [125, 145],
+    [122, 146],
     [125, 113]
    ]
   },
@@ -148,7 +167,7 @@
      "at": [
       [147, 73],
       [133, 69],
-      [124, 87],
+      [121, 146],
       [103, 91],
       [135, 103]
      ]
@@ -161,11 +180,28 @@
      "at": [
       [147, 73],
       [133, 69],
-      [124, 87],
+      [121, 146],
       [103, 91],
       [135, 103]
      ]
     }
+   ],
+   "garrick": [
+    {
+     "label": "WALKING THE GATES",
+     "tool": "",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [129, 55],
+      [102, 110],
+      [167, 110],
+      [154, 161],
+      [130, 92],
+      [140, 71]
+     ]
+    },
+    "own"
    ]
   }
  },
@@ -187,7 +223,9 @@
     "godric",
     "rowan",
     "perrin",
-    "aldous"
+    "aldous",
+    "edmund",
+    "oswin"
    ],
    "tool": "sickle",
    "clip": "attack_strike",
@@ -232,6 +270,37 @@
       "grain_bin"
      ]
     }
+   ],
+   "garrick": [
+    {
+     "label": "WALKING THE GATES",
+     "tool": "",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [129, 55],
+      [102, 110],
+      [167, 110],
+      [154, 161],
+      [130, 92],
+      [140, 71]
+     ]
+    },
+    "own"
+   ],
+   "edith": [
+    "own",
+    {
+     "label": "SEWING WINTER COATS",
+     "tool": "",
+     "clip": "",
+     "outdoors": false,
+     "place": "edith",
+     "pieces": [
+      "cutting_table",
+      "spinning_wheel"
+     ]
+    }
    ]
   }
  },
@@ -250,7 +319,8 @@
     "osric",
     "hob",
     "wat",
-    "rowan"
+    "rowan",
+    "edmund"
    ],
    "tool": "axe",
    "clip": "tool_chop",
@@ -342,6 +412,23 @@
       "hide_rack"
      ]
     }
+   ],
+   "garrick": [
+    {
+     "label": "WALKING THE GATES",
+     "tool": "",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [129, 55],
+      [102, 110],
+      [167, 110],
+      [154, 161],
+      [130, 92],
+      [140, 71]
+     ]
+    },
+    "own"
    ]
   }
  },
@@ -358,7 +445,9 @@
     "wat",
     "rowan",
     "osric",
-    "perrin"
+    "perrin",
+    "garrick",
+    "edmund"
    ],
    "tool": "torch",
    "clip": "",
@@ -369,8 +458,8 @@
     [102, 111],
     [167, 108],
     [167, 111],
-    [153, 137],
-    [156, 136]
+    [153, 161],
+    [156, 161]
    ]
   },
   "work": {
@@ -419,6 +508,50 @@
      "place": "lodge",
      "pieces": [
       "hide_rack"
+     ]
+    }
+   ],
+   "garrick": [
+    {
+     "label": "WALKING THE GATES",
+     "tool": "torch",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [129, 55],
+      [102, 110],
+      [167, 110],
+      [154, 161],
+      [130, 92],
+      [140, 71]
+     ]
+    },
+    {
+     "label": "WALKING THE GATES",
+     "tool": "torch",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [129, 55],
+      [102, 110],
+      [167, 110],
+      [154, 161],
+      [130, 92],
+      [140, 71]
+     ]
+    },
+    "own"
+   ],
+   "oswin": [
+    {
+     "label": "CALMING THE HORSES",
+     "tool": "",
+     "clip": "",
+     "outdoors": true,
+     "at": [
+      [144, 118],
+      [145, 119],
+      [147, 119]
      ]
     }
    ]

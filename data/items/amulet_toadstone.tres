@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_toadstone.png" id="1_w0rhs"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_u8bin"]
+
+[resource]
+script = ExtResource("2_u8bin")
+id = &"amulet_toadstone"
+display_name = "Toadstone Amulet"
+description = "Isolde and Aldous put it in poison. The poison lost."
+icon = ExtResource("1_w0rhs")
+kind = 3
+slot = 9
+charm = {
+&"max_health": 5.0,
+&"venom": 0.75
+}

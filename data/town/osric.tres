@@ -22,27 +22,27 @@ workplace = &"fields"
 spots = PackedVector2Array(107, 130, 113, 132, 119, 129, 120, 131, 109, 137, 118, 136)
 outdoors = true
 makes = Array[Dictionary]([{
-"count": 3.0,
+"count": 4.5,
 "item": &"barley",
 "needs": {},
 "seasons": [&"summer", &"autumn"]
 }, {
-"count": 2.5,
+"count": 3.75,
 "item": &"cabbage",
 "needs": {},
 "seasons": [&"spring", &"autumn"]
 }, {
-"count": 3.0,
+"count": 4.5,
 "item": &"carrot",
 "needs": {},
 "seasons": [&"spring", &"summer", &"autumn"]
 }, {
-"count": 2.5,
+"count": 3.75,
 "item": &"turnip",
 "needs": {},
 "seasons": [&"spring", &"autumn"]
 }, {
-"count": 3.0,
+"count": 4.5,
 "item": &"leek",
 "needs": {},
 "seasons": [&"autumn", &"winter", &"long_dusk"]

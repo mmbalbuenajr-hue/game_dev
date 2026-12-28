@@ -7,7 +7,7 @@ enum Kind { MATERIAL, TOOL, WEAPON, ARMOR, FOOD, SEED }
 ## Where it is worn or held. NONE: cannot be equipped. Three armour slots: HEAD (headgear), CHEST
 ## (armor: vest and gauntlets in one piece) and LEGS (leggings and boots in one piece). HANDS and FEET
 ## are retired (kept only so the numbers saved in .tres files stay the same); nothing uses them.
-enum Slot { NONE, HEAD, CHEST, HANDS, LEGS, FEET, PRIMARY, SECONDARY }
+enum Slot { NONE, HEAD, CHEST, HANDS, LEGS, FEET, PRIMARY, SECONDARY, RING, AMULET }
 
 ## Each armour slot's main stats (the design: what that piece of gear is for).
 const SLOT_STATS := {
@@ -16,6 +16,7 @@ const SLOT_STATS := {
 const SLOT_NAMES := {
 	Slot.HEAD: "Headgear", Slot.CHEST: "Armor", Slot.LEGS: "Leggings",
 	Slot.PRIMARY: "Primary Weapon", Slot.SECONDARY: "Secondary Weapon",
+	Slot.RING: "Ring", Slot.AMULET: "Amulet",
 }
 const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endurance", &"mobility"]
 
@@ -39,6 +40,11 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 
 ## Worn: the cold of a blow can't slow him.
 @export var warm: bool = false
+
+## Jewellery: what it does while worn besides its stats (Equipment.charm): max_health, max_stamina, health_regen,
+## stamina_regen; strike_<damage type>: extra damage on every hit; poise: more poise damage (0.2 = a fifth); venom,
+## dark: this much less poison, less harm from corrupted monsters (docs/jewellery.md).
+@export var charm: Dictionary = {}
 
 @export_group("Use")
 ## Tool this item counts as (hand / axe / pickaxe for harvesting, see Harvestable; hoe for tilling,
@@ -169,6 +175,30 @@ func is_fishing_rod() -> bool:
 ## Used with left click on the tile in front (seeds, the bucket) rather than with a body animation.
 func is_used_on_ground() -> bool:
 	return crop != &"" or water_capacity > 0
+
+
+func is_jewel() -> bool:
+	return slot == Slot.RING or slot == Slot.AMULET
+
+
+## What a jewel does, in a few words each ("+2 fire damage").
+func charm_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if is_jewel() and warm:
+		out.append("The cold cannot slow you")
+	for k: String in charm:
+		var n := float(charm[k])
+		if k.begins_with("strike_"):
+			out.append("+%d %s damage on every hit" % [int(n), k.trim_prefix("strike_")])
+		elif k == "poise":
+			out.append("+%d%% poise damage" % roundi(n * 100.0))
+		elif k == "venom":
+			out.append("%d%% less poison" % roundi(n * 100.0))
+		elif k == "dark":
+			out.append("%d%% less harm from corrupted monsters" % roundi(n * 100.0))
+		else:
+			out.append("%+d %s" % [int(n), k.replace("_", " ")] if is_equal_approx(n, roundf(n)) else "%+.1f %s" % [n, k.replace("_", " ")])
+	return out
 
 
 ## What the meal gives, in a few words ("+4 OFFENSE").

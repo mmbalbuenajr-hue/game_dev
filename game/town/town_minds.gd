@@ -538,7 +538,7 @@ func _of_old(p: Settlement.Person, q: Settlement.Person, two: Dictionary) -> Dic
 			var mine := _spare(a, two["gives"][0])
 			var back := _spare(b, two["gives"][1])
 			if mine == &"" or back == &"":
-				return _pair_talk(two["idle"], p, q, two, {}, func() -> void: grow(p, q, 1.0))
+				return _pair_talk(two.get("idle", two["talks"]), p, q, two, {}, func() -> void: grow(p, q, 1.0))
 			var n := mini(a.has(mine) - int(a.data.keeps.get(mine, 0)), 2)
 			return _pair_talk(two["talks"], p, q, two, {"item": mine, "n": n, "back": back}, func() -> void: swap(a, b, mine, n, back))
 		"tavern":

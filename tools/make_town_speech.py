@@ -921,8 +921,26 @@ M = {  # friends (0-100, 50 when not named), what they dream of [words, cost], w
  "wat": {"bonds": {"hob": 90, "tam": 70, "rowan": 44, "osric": 60}, "dreams": [["an axe with my name on it", 120], ["a cart for my wood", 225], ["a chair I did not make", 300]], "asks": ["mushrooms", "nuts", "leather"]},
  "ansel": {"bonds": {"rowan": 82, "godric": 74, "bart": 64, "aldous": 64, "tam": 66, "jocelin": 42}, "dreams": [["a set of German knives", 140], ["a piece of real ebony", 260], ["a small shop with a big window", 480]], "asks": ["heartwood", "sticks", "living_bark"]},
  "hodge": {"bonds": {"osric": 90, "tam": 66, "rowan": 58, "jocelin": 44, "bart": 60}, "dreams": [["a bell for every cow", 110], ["a strong young bull", 240], ["a dog that listens", 315]], "asks": ["wild_garlic", "plant_fiber", "wolf_pelt"]},
+ "edmund": {"bonds": {"wat": 86, "ansel": 72, "osric": 62, "godric": 60}, "dreams": [["a saw from the city", 130], ["a stone bridge for the town", 260], ["a big market hall", 520]], "asks": ["heartwood", "living_bark", "logs"]},
+ "garrick": {"bonds": {"godric": 90, "tam": 84, "rowan": 76, "oswin": 40}, "dreams": [["a warm coat for the wall", 100], ["a dog for the night", 210], ["a small garden with roses", 330]], "asks": ["leather", "iron_ingot", "wolf_fang"]},
+ "edith": {"bonds": {"jocelin": 84, "hodge": 76, "bart": 64, "isolde": 58}, "dreams": [["a roll of real silk", 150], ["a big mirror", 270], ["a dress for a queen", 480]], "asks": ["spider_silk", "wool", "feathers"]},
+ "oswin": {"bonds": {"hodge": 90, "rowan": 76, "osric": 68, "garrick": 42}, "dreams": [["a new saddle", 110], ["a map of the whole world", 240], ["a ship with room for horses", 540]], "asks": ["carrot", "leather", "hay"]},
+ "isolde": {"bonds": {"aldous": 84, "godric": 68, "hob": 56, "jocelin": 54, "edith": 58}, "dreams": [["a better glass for my eye", 160], ["a pearl from the south", 320], ["a crown to work on", 620]], "asks": ["slime_core", "spider_silk", "wolf_fang", "boar_tusk"]},
+ "lucan": {"bonds": {"bart": 86, "hob": 82, "wat": 80, "rowan": 62, "edith": 62}, "dreams": [["new strings for my lute", 90], ["a hat with two feathers", 170], ["a song that the king knows", 400]], "asks": ["feathers", "scrolls", "nuts"]},
 }
 S["folk"] = M
+for _id, _one, _many, _all in (("garnet", "a garnet", "garnets", "garnets"), ("moonstone", "a moonstone", "moonstones", "moonstones"), ("toadstone", "a toadstone", "toadstones", "toadstones"),
+        ("linen_tunic", "a linen tunic", "linen tunics", "linen tunics"), ("padded_gambeson", "a padded gambeson", "padded gambesons", "padded gambesons"), ("peasant_hood", "a hood", "hoods", "hoods"),
+        ("patched_trousers", "a pair of trousers", "pairs of trousers", "trousers"), ("scrolls", "a bundle of scrolls", "bundles of scrolls", "scrolls"), ("ring_garnet", "a garnet ring", "garnet rings", "garnet rings"),
+        ("ring_moonstone", "a moonstone ring", "moonstone rings", "moonstone rings"), ("amulet_toadstone", "a toadstone amulet", "toadstone amulets", "toadstone amulets"), ("home_chair", "a chair", "chairs", "chairs"),
+        ("home_stool", "a stool", "stools", "stools"), ("home_round_table", "a small table", "small tables", "small tables"), ("home_chest", "a chest", "chests", "chests"), ("home_bench", "a bench", "benches", "benches"),
+        ("home_rug_small", "a small rug", "small rugs", "small rugs"), ("home_banner", "a banner", "banners", "banners"), ("slime_core", "a slime core", "slime cores", "slime cores"),
+        ("carrot", "a carrot", "carrots", "carrots")):
+    S["names"].setdefault(_id, [_one, _many, _all])
+S["you"].update({"jewels": "Can you make me a ring or an amulet?", "song": "Play me a song.", "tale": "Have you heard any good stories?", "enough": "Maybe later."})
+S["talk"]["song"] = ["Which one? I know them all! I wrote them all!", "A song! For you, always! Which one?"]
+S["talk"]["song_done"] = ["And that was that! No clapping? You are too moved. I understand.", "Take it with you out there. A song weighs nothing!"]
+S["talk"]["song_again"] = ["Again? One song a day! My poor fingers! Ask me tomorrow!"]
 S["you"].update({"play": "Let's play Crown & Conquest.", "swap": "Let's trade figurines.", "figures": "Show me your figurines.", "sell_figures": "I want to sell some figurines."})
 
 # Crown & Conquest (ConquestClub, ConquestTables). {0} and {1}: names. One line each, short, easy.

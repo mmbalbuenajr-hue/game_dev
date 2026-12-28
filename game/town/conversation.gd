@@ -165,6 +165,11 @@ func choices() -> Array[Dictionary]:
 			out.append(_choice("yes", "", "hand", true))
 			out.append(_choice("no", "", "cross"))
 			return out
+		"song":
+			for id in Songs.known(get_tree()):
+				out.append(_choice("song:" + String(id), "%s  (%s)" % [Songs.title(id), String(Songs.all()[String(id)]["says"]).to_lower()], "note"))
+			out.append(_choice("back", town.minds.you("enough"), "cross"))
+			return out
 		"give":
 			_slots.clear()
 			for i in _player.inventory.slots.size():
@@ -193,6 +198,10 @@ func choices() -> Array[Dictionary]:
 				out.append(_choice("ask_wish", "", "star", true))
 	if not p.wares.is_empty() or npc == &"jocelin":
 		out.append(_choice("shop", minds.you("shop_sell" if npc == &"jocelin" else "shop"), Settlement.item(Settlement.COIN)))
+	if npc == &"isolde" and rel.level_id(npc) != &"hostile":
+		out.append(_choice("jewels", "", Settlement.item(&"ring_garnet"), true))
+	if npc == &"lucan" and rel.level_id(npc) != &"hostile":
+		out.append(_choice("song", "", "note", true))
 	out.append(_choice("how", "", "smile"))
 	if rel.level_id(npc) != &"hostile":
 		if not _done("about") or minds.has_surprise(who):
@@ -200,8 +209,8 @@ func choices() -> Array[Dictionary]:
 		if not _done("news"):
 			out.append(_choice("news", "", "mouth"))
 		if town.rumours.can_ask(who):
-			var drink := _choice("drink", "%s  (%d)" % [minds.you("drink"), Rumours.COST], Settlement.item(&"ale"))
-			drink["off"] = _player.inventory.count_of(Settlement.item(Settlement.COIN)) < Rumours.COST
+			var drink := _choice("drink", "%s  (%d)" % [minds.you("drink"), Rumours.COST], Settlement.item(&"ale")) if not Rumours.is_free(who) else _choice("drink", minds.you("tale"), "mouth")
+			drink["off"] = not Rumours.is_free(who) and _player.inventory.count_of(Settlement.item(Settlement.COIN)) < Rumours.COST
 			out.append(drink)
 		var player := town.club.profile(npc)
 		if player and player.interest > 0.0:
@@ -225,6 +234,9 @@ func _done(what: String) -> bool:
 
 
 func choose(id: String) -> void:
+	if id.begins_with("song:"):
+		_hear_song(StringName(id.trim_prefix("song:")))
+		return
 	var npc := who.data.id
 	var rel := town.relations
 	var minds := town.minds
@@ -280,6 +292,18 @@ func choose(id: String) -> void:
 			step = "shop"
 			_list = []
 			town.open_panel(who)
+		"jewels":
+			close()
+			var bench := get_tree().get_first_node_in_group(&"crafting_panel") as CraftingPanel
+			if bench:
+				bench.open_station(&"jeweller")
+			return
+		"song":
+			if _done("song"):
+				_reply(minds.talk_line(who, "song_again"))
+			else:
+				step = "song"
+				_reply(minds.talk_line(who, "song"))
 		"play": # he says yes or no; then the talk makes way for the board
 			var said := town.club.answer(who)
 			_reply(town.club.line(said[1], npc))
@@ -308,6 +332,17 @@ func choose(id: String) -> void:
 			_reply(minds.talk_line(who, "bye_cold" if rel.level(npc) < 2 else "bye"))
 	if visible and who and who.said != _line: # (it came another way: a gift, the thanks, the rumour)
 		_hear()
+
+
+## Lucan plays one of his songs: its two lines, and what it leaves in the hunter's ears.
+func _hear_song(id: StringName) -> void:
+	_told["%s song" % who.data.id] = town.relations.day()
+	step = ""
+	if who is Bard:
+		(who as Bard).perform(id)
+	_player.hear_song(id, Songs.SECONDS)
+	town.relations.happen(who.data.id, &"company")
+	_reply(" ".join(Songs.all()[String(id)]["words"]))
 
 
 ## The talk makes way for the figurines.
@@ -396,7 +431,7 @@ func _input(event: InputEvent) -> void:
 			close()
 		return
 	if esc:
-		choose("back" if step == "give" else ("no" if step != "" else "bye"))
+		choose("back" if step in ["give", "song"] else ("no" if step != "" else "bye"))
 	elif say:
 		_take(_at)
 	elif event.is_action_pressed(&"move_down", true) or event.is_action_pressed(&"ui_down", true):

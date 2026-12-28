@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_4aad7"]
+
+[resource]
+script = ExtResource("1_4aad7")
+npc_id = &"lucan"
+pace = 1.4
+traits = Array[StringName]([&"cheerful", &"gossip", &"proud"])
+interests = Array[StringName]([&"cheerful", &"brave", &"curious"])
+hobby = "talking to people I do not know"
+fear = "a room where nobody listens"
+food = &"roast_fowl"
+loved = Array[StringName]([&"dusk_shard", &"scrolls", &"great_tome"])
+liked = Array[StringName]([&"ale", &"feathers", &"pewter_cup", &"book_red", &"nuts"])
+disliked = Array[StringName]([&"stones", &"turnip"])
+hated = Array[StringName]([&"gloomcap", &"wild_garlic"])
+stories = PackedStringArray("I was born in a palace! ...Near a palace. ...One could see it, on clear days, from the roof.", "I once sang for a duke. He slept. I sang on for three hours, because nobody told me to stop. He said it was the best sleep of his life.", "I have a brother. He is a clerk. He writes numbers. He sends me a letter every winter, and every winter I write back that I am famous.", "One evening I will play, and nobody will come. I think about that on every road. Then I came here, and Bart said: you are late, sit down, your soup is getting cold. As if I had always lived here.")
+lines = {
+"close": PackedStringArray("I wrote to my brother this winter. I did not say that I am famous. I said that I have friends. He wrote back at once.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"feathers",
+"n": 6,
+"reward": &"scrolls",
+"reward_n": 2,
+"thanks": "Saved! He is saved! In verse fifty-two! Because of you!",
+"words": "My quill is dead! It died in the middle of a verse! Six feathers, I beg you, the hero was hanging from a cliff!"
+}, {
+"at": 60,
+"item": &"dusk_shard",
+"n": 3,
+"points": 6,
+"reward": &"ale",
+"reward_n": 6,
+"thanks": "Shh. Listen. ...Low, low, high, low. Oh. Oh, I know this one. My mother sang it.",
+"words": "The oldest song says that the shards of the dark hum at night, and that the hum is a tune. Three of them, and I will know if it is true!"
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "secret"
+}, {
+"at": 60,
+"kind": "present"
+}, {
+"at": 80,
+"item": &"lute",
+"kind": "rare",
+"n": 1
+}])

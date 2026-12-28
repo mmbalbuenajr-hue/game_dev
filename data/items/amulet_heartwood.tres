@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_heartwood.png" id="1_xvvai"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ate2d"]
+
+[resource]
+script = ExtResource("2_ate2d")
+id = &"amulet_heartwood"
+display_name = "Heartwood Amulet"
+description = "Cut from a tree that would not die."
+icon = ExtResource("1_xvvai")
+kind = 3
+slot = 9
+mobility = -1
+charm = {
+&"health_regen": 0.3,
+&"max_health": 20.0
+}

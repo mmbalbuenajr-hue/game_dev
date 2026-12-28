@@ -9,6 +9,7 @@ from make_kitchen_art import parts as kitchen_parts, FIRE as KITCHEN_FIRE, SPOTS
 from make_trade_art import trade_parts, small_pictures
 from make_house_art import house_parts, roofs
 from make_pasture_art import pasture_parts, pasture_icons
+from make_quarter_art import quarter_parts, jewel_icons
 from make_fort_art import Pic, hx, stake, BARK, MOSS, TIP, WOOD, IRON, CLEAR
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -403,6 +404,8 @@ def main():
     trades = trade_parts(cut, parts)
     trades.update(pasture_parts())
     pasture_icons()
+    trades.update(quarter_parts())
+    jewel_icons()
     parts.update(trades)
     fires["forge"], fires["lamp_post"] = [[24, 35]], [[6, 7]]
     small_pictures()

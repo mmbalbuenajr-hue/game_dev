@@ -7,7 +7,7 @@ enum Group { TOOLS, ARMOR, FOOD, FISH, MATERIALS, HOUSE }
 enum By { TYPE, NAME, AMOUNT }
 
 const NAMES := {
-	Group.TOOLS: "Weapons and tools", Group.ARMOR: "Armor", Group.FOOD: "Food", Group.FISH: "Fish",
+	Group.TOOLS: "Weapons and tools", Group.ARMOR: "Armor and jewelry", Group.FOOD: "Food", Group.FISH: "Fish",
 	Group.MATERIALS: "Materials", Group.HOUSE: "House and fort",
 }
 
@@ -15,7 +15,7 @@ const NAMES := {
 static func of(item: ItemData) -> Group:
 	if item.furnishing or item.structure != &"" or item.shelf != &"":
 		return Group.HOUSE
-	if item.slot in [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS]:
+	if item.slot in [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.RING, ItemData.Slot.AMULET]:
 		return Group.ARMOR
 	if item.kind == ItemData.Kind.TOOL or item.kind == ItemData.Kind.WEAPON:
 		return Group.TOOLS

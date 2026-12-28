@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_8lgir"]
+
+[resource]
+script = ExtResource("1_8lgir")
+npc_id = &"garrick"
+pace = 0.7
+traits = Array[StringName]([&"brave", &"patient", &"gruff"])
+interests = Array[StringName]([&"brave", &"gruff", &"patient"])
+hobby = "growing roses"
+fear = "a bridge with nobody left on it"
+food = &"hearty_stew"
+loved = Array[StringName]([&"padded_gambeson", &"iron_ingot", &"horn_lantern"])
+liked = Array[StringName]([&"leather", &"ale", &"salve", &"torch", &"barley_bread"])
+disliked = Array[StringName]([&"slime_gel", &"feathers"])
+hated = Array[StringName]([&"dusk_shard", &"gloomcap"])
+stories = PackedStringArray("I was a soldier for nine years. I learned to walk, to wait, and to sleep while I stand. The rest is not for the table.", "This scar? A door. ...It was not a door.", "There was a bridge. I had eleven men. The order was: hold it until morning. I went to get help. That is all I will say today.", "I came back in the morning, with help. The bridge was still there. Nobody was on it. So now I do not go away. I stay on the wall. Now you know why I count.")
+lines = {
+"close": PackedStringArray("You asked, and you did not laugh, and you did not say that it was not my fault. Thank you for that.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"leather",
+"n": 4,
+"reward": &"iron_ingot",
+"reward_n": 4,
+"thanks": "Good leather. These will hold.",
+"words": "The straps on the shields are old. If a strap breaks, a man dies. I need four pieces of leather."
+}, {
+"at": 60,
+"item": &"wolf_fang",
+"n": 11,
+"points": 6,
+"reward": &"ring_wolf_eye",
+"reward_n": 1,
+"thanks": "...Eleven. Yes. I remember every name. Thank you, hunter.",
+"words": "This is strange to ask. Bring me eleven wolf fangs. One for each of them. I want to put them somewhere. With names."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "aid"
+}, {
+"at": 60,
+"kind": "present"
+}, {
+"at": 80,
+"item": &"ring_boar_tusk",
+"kind": "rare",
+"n": 1
+}])

@@ -29,7 +29,10 @@ const EVENTS := {&"talk": ["mouth", "TALKED"], &"trade": ["coin", "TRADED"], &"d
 	&"broken_promise": ["hand", "BROKE A PROMISE"], &"neglect": ["cross", "LEFT IN NEED"], &"level": ["star", ""], &"match": ["crown", "PLAYED CROWN & CONQUEST"], &"match_won": ["crown", "A GOOD MATCH"], &"match_first": ["crown", "THE FIRST VICTORY"], &"match_first_master": ["crown", "BEAT A MASTER"],
 	&"swap": ["coin", "TRADED FIGURINES"]}
 
+const SHOWN := 12 ## how many of them fit; the list moves with the one chosen
+
 static var selected: int = 0
+var _top: int = 0
 var _town: Settlement
 var _rel: Relations
 var _mouse := Vector2(-1, -1)
@@ -65,7 +68,7 @@ func act(what: StringName) -> bool:
 
 
 func click_row(row: int, _at: Vector2) -> void:
-	selected = row
+	selected = row + _top
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -81,8 +84,11 @@ func _draw() -> void:
 	if _town == null or _rel == null:
 		text_mid("NO TOWN HERE", size / 2.0, DIM)
 		return
-	for i in _town.men().size():
-		_draw_row(_town.men()[i], i, Rect2(10, 10 + i * (ROW_H + 1), LIST_W, ROW_H))
+	_top = clampi(_top, selected - SHOWN + 1, selected)
+	var last := mini(_top + SHOWN, _town.men().size())
+	for i in range(_top, last):
+		_draw_row(_town.men()[i], i, Rect2(10, 10 + (i - _top) * (ROW_H + 1), LIST_W, ROW_H))
+	more_marks(Vector2(10 + LIST_W / 2.0, 6), _top > 0, last < _town.men().size(), 10 + SHOWN * (ROW_H + 1) + 3)
 	_draw_one(_town.men()[selected], Rect2(LIST_W + 20, 10, size.x - LIST_W - 32, size.y - 18))
 	if _over != "":
 		var w := UiFrame.width(_over)
@@ -140,7 +146,9 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 	var y := page.position.y + 8
 	_face(m, Rect2(x, y, 46, 46))
 	draw_string(HAND, Vector2(x + 54, y + 13), m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, LIT)
-	text(m.data.trade.to_upper() + (", %d" % m.data.age if m.data.age > 0 else "") + (" - %s" % m.data.epithet.to_upper() if m.data.epithet != "" else ""), Vector2(x + 54 + HAND.get_string_size(m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8, y + 12), DIM)
+	var after := x + 54 + HAND.get_string_size(m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8
+	var line := m.data.trade.to_upper() + (", %d" % m.data.age if m.data.age > 0 else "") + (" - %s" % m.data.epithet.to_upper() if m.data.epithet != "" else "")
+	text(line if after + UiFrame.width(line) < page.end.x - 4 else line.replace("- THE ", "- "), Vector2(after, y + 12), DIM)
 	draw_string(HAND, Vector2(x + 54, y + 28), _rel.level_name(npc), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SCALE[_rel.level_id(npc)])
 	var bar := Rect2(x + 54, y + 34, w - 56, 6)
 	_bar(bar, npc)
@@ -169,7 +177,8 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 	y += 19
 	# whom he has most to do with (known once they are no strangers): their faces, and what they are to him
 	cx = x
-	for tie: Array in _town.minds.ties(npc):
+	var ties := _town.minds.ties(npc)
+	for tie: Array in ties:
 		var other := _town.man(tie[0])
 		if other == null:
 			continue
@@ -183,8 +192,10 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 			text_mid("?", r.get_center() + Vector2(0, 3), FAINT)
 		if known:
 			var called := other.data.display_name
-			draw_string(HAND, Vector2(cx + 24, y + 11), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, CREAM)
-			var wide := 30.0 + HAND.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var wide := 20.0
+			if ties.size() <= 3: # (more, and their faces must do: point at one)
+				draw_string(HAND, Vector2(cx + 24, y + 11), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, CREAM)
+				wide = 30.0 + HAND.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 			if Rect2(cx, y - 2, wide, 20).has_point(_mouse):
 				_over = "%s: %s" % [called.to_upper(), String(tie[1]).to_upper()]
 			cx += wide + 4

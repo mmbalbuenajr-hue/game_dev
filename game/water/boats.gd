@@ -144,8 +144,11 @@ func load_state(state: Dictionary) -> void:
 	for b: Boat in get_tree().get_nodes_in_group(&"boat"):
 		if b.id != 0:
 			take_out(b)
+	var waters := get_tree().get_first_node_in_group(&"fishing_waters") as FishingWaters
 	for row: Array in state.get("boats", []):
-		if int(row[0]) != 0:
+		if int(row[0]) != 0 and waters and WildsGen.CORE.has_point(Vector2i(((row[1] as Vector2) / 16.0).floor())) and not waters.can_float(row[1]):
+			_him().inventory.add(load(ITEM) as ItemData, 1) # (the river ran here in an older game: back into his bag)
+		elif int(row[0]) != 0:
 			launch(row[1], row[2], row[0])
 		elif find(get_tree(), 0):
 			find(get_tree(), 0).follow(row[1], row[2], 0)

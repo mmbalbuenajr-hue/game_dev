@@ -76,6 +76,10 @@ R = {
     "jocelins": np.array([[38, 14, 18], [70, 28, 32], [92, 40, 42], [108, 50, 50], [122, 62, 58]], float),
     "wicker": np.array([[50, 36, 26], [84, 62, 44], [114, 88, 62], [138, 110, 80], [156, 128, 96]], float),
     "quiver": np.array([[36, 22, 16], [64, 42, 30], [92, 62, 44], [112, 78, 56], [130, 94, 70]], float),
+    "lutewood": np.array([[70, 42, 24], [112, 72, 42], [146, 98, 58], [170, 120, 74], [188, 140, 92]], float),
+    "ediths": np.array([[36, 42, 32], [66, 76, 58], [88, 99, 76], [104, 116, 90], [120, 132, 104]], float),
+    "isoldes": np.array([[14, 20, 26], [24, 34, 42], [34, 46, 56], [44, 60, 72], [58, 76, 88]], float),
+    "edmunds": np.array([[34, 24, 18], [54, 40, 32], [70, 52, 43], [84, 64, 53], [98, 76, 62]], float),
     "rowans": np.array([[22, 28, 22], [38, 46, 36], [50, 60, 46], [62, 72, 56], [74, 84, 66]], float),
     "saffron": ramp("381606", "6e300c", "a85414", "d68024", "f0ae48"),
 }
@@ -312,7 +316,7 @@ def drawn(who: str, row: int) -> np.ndarray:
     name = ROWS[row]
     if who not in DRAWN:
         a = np.zeros((48, 48, 4), np.uint8)
-        low = {"hob": 2, "ansel": 2, "jocelin": 1, "rowan": 1, "bart": 1, "hodge": 1, "aldous": 1}.get(who, 0)  # (their chins are higher)
+        low = {"hob": 2, "ansel": 2, "jocelin": 1, "rowan": 1, "bart": 1, "hodge": 1, "aldous": 1, "garrick": 1, "edith": 1, "oswin": 1}.get(who, 0)  # (their chins are higher)
         a[10 + low:34 + low, 10:38] = cut(who)[:24, row * 28:row * 28 + 28]
         return a
     h = DRAWN[who]
@@ -616,6 +620,15 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
         elif m["back"] == "creel":
             s.ball((-4.6, 0, -0.2), (2.6, 3.4, 3.2), "wicker", rough=0.8)
             s.ball((-4.6, 0, 2.7), (2.7, 3.5, 0.9), "wicker", shade=0.8)
+        elif m["back"] == "shield":
+            s.ball((-4.4, 0, 0.6), (0.9, 4.4, 4.4), "iron", shade=-0.8)
+            s.ball((-4.9, 0, 0.6), (0.9, 3.7, 3.7), "quiver")
+            s.ball((-5.9, 0, 0.6), (0.8, 1.2, 1.2), "iron")
+        elif m["back"] == "lute":
+            s.ball((-4.6, 0.8, -1.4), (1.7, 2.7, 3.0), "lutewood", shade=0.5)
+            s.ball((-5.9, 0.6, -1.0), (0.6, 0.9, 0.9), "hide", shade=-1.0)
+            for i in range(6):
+                s.ball((-4.6, 0.2 - i * 0.6, 1.6 + i * 1.0), (0.9, 0.8, 0.9), "hide", shade=0.6)
         elif m["back"] == "satchel":
             s.ball((-1.0, 5.6, -5.0), (2.6, 1.6, 2.5), "leather", shade=0.4)
             s.ball((-1.0, 6.4, -4.4), (0.8, 1.0, 0.8), "gold")
@@ -640,7 +653,7 @@ def man(m: dict, clip: str, row: int, col: int, hat=True, asleep=False) -> np.nd
         k = (yy >= 0) & (yy < FRAME) & (xx >= 0) & (xx < FRAME)
         out[yy[k], xx[k]] = a[y_[k], x_[k]]
 
-    behind = back is not None and {"quiver": front > 0.1, "creel": front > 0.1, "bundle": front > 0.1, "satchel": side < -0.5, "purse": front < -0.1 or side < -0.5}[m["back"]]
+    behind = back is not None and {"shield": front > 0.1, "lute": front > 0.1, "quiver": front > 0.1, "creel": front > 0.1, "bundle": front > 0.1, "satchel": side < -0.5, "purse": front < -0.1 or side < -0.5}[m["back"]]
     if back is not None and behind:
         lay(back[0])
     lay(fig)
@@ -676,8 +689,17 @@ EYES = {
     "wat": ("6e93a6", "cf8f70", "a0603f", [(14, 15, "KKKK"), (15, 15, "WIPW"), (16, 15, "tIIt"), (17, 15, "uuuu"), (14, 25, "KKKK"), (15, 25, "WIPW"), (16, 25, "tIIt"), (17, 25, "uuuu")]),
     "hodge": ("80602e", "d09a78", "9c6a4c", [(20, 14, "KKKKK"), (21, 14, "WPLPW"), (22, 14, "WIPIW"), (23, 14, "tIIIt"), (24, 14, "uuuuu"), (20, 25, "KKKKK"), (21, 25, "WPLPW"), (22, 25, "WIPIW"), (23, 25, "tIIIt"), (24, 25, "uuuuu")]),
 }
+EYES |= {
+    "edmund": ("6a4628", "c49272", "94664a", [(16, 15, "KKKK"), (17, 15, "WPLW"), (18, 15, "tIIt"), (16, 25, "KKKK"), (17, 25, "WPLW"), (18, 25, "tIIt")]),
+    "garrick": ("6a86a6", "b9876b", "8a6048", [(16, 13, "KKKK"), (17, 13, "WIPW"), (18, 13, "tIIt"), (16, 23, "KKKK"), (17, 23, "WIPW"), (18, 23, "tIIt")]),
+    "edith": ("7c7a3c", "dcab88", "a87456", [(18, 15, "KKKKK"), (19, 15, "WPLPW"), (20, 15, "WIPIW"), (21, 15, "tIIIt"), (18, 26, "KKKKK"), (19, 26, "WPLPW"), (20, 26, "WIPIW"), (21, 26, "tIIIt")]),
+    "oswin": ("a86c2c", "b27c56", "7e5238", [(17, 15, "KKKKK"), (18, 15, "WPLPW"), (19, 15, "tIIIt"), (17, 25, "KKKKK"), (18, 25, "WPLPW"), (19, 25, "tIIIt")]),
+    "isolde": ("7a98ae", "e2bda4", "b08a78", [(18, 13, "KKKKK"), (19, 13, "WPLPW"), (20, 13, "WIPIW"), (21, 13, "tIIIt"), (18, 25, "KKKKK"), (19, 25, "WPLPW"), (20, 25, "WIPIW"), (21, 25, "tIIIt")]),
+    "lucan": ("6c9450", "d0a084", "9c6c52", [(18, 16, "KKKK"), (19, 16, "WPLW"), (20, 16, "WIIW"), (21, 16, "tttt"), (18, 26, "KKKK"), (19, 26, "WPLW"), (20, 26, "WIIW"), (21, 26, "tttt")]),
+}
 PORTRAITS = {"osric": (191, 37, 8.84), "perrin": (200, 22, 8.3), "godric": (184, 28, 8.3), "hob": (178, 16, 8.5), "rowan": (180, 24, 8.3), "aldous": (172, 14, 8.6),
-    "bart": (190, 40, 8.5), "jocelin": (176, 24, 8.3), "ansel": (186, 24, 8.3), "tam": (188, 16, 8.4), "wat": (194, 28, 8.4), "hodge": (178, 8, 8.5)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
+    "bart": (190, 40, 8.5), "jocelin": (176, 24, 8.3), "ansel": (186, 24, 8.3), "tam": (188, 16, 8.4), "wat": (194, 28, 8.4), "hodge": (178, 8, 8.5),
+    "edmund": (190, 30, 8.4), "garrick": (196, 22, 8.4), "edith": (184, 24, 8.3), "oswin": (186, 28, 8.3), "isolde": (188, 14, 8.3), "lucan": (176, 14, 8.7)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
 
 
 def portrait(who: str) -> None:
@@ -699,7 +721,7 @@ def portrait(who: str) -> None:
             open_ = ~(on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:])
             c = out[..., :3].astype(float)
             out[open_ & (np.abs(c - ground).max(-1) < 46) & (np.ptp(c, axis=-1) < 30)] = 0
-    few = Image.fromarray(out[..., :3]).quantize(40, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    few = Image.fromarray(out[..., :3]).quantize(40 if who == "osric" else 72, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
     few = np.array(few).astype(float)
     grey = (few @ np.array([0.3, 0.59, 0.11]))[..., None]
     out[..., :3] = np.round(np.clip(grey + (few - grey) * 0.74, 0, 255))  # as quiet as the figures
@@ -741,6 +763,18 @@ PEOPLE = {
     "hodge": dict(drawn="hodge", skin="tan", hair="mop", hair_color="brown", beard="shadow", top="moss", legs="ochre", shirt="linen"),
     # the carver of figurines: young and slender, a mop of straw-fair hair, a leather apron with his knives in it
     "ansel": dict(drawn="ansel", skin="fair", hair="mop", hair_color="straw_hair", top="linen", apron="ansels", legs="moss", shirt="linen"),
+    # the carpenter: grey at the temples, a red chalk behind his ear, sleeves rolled up, a long leather apron, a mallet at his belt
+    "edmund": dict(drawn="edmund", skin="tan", hair="crop", hair_color="brown", beard="short", top="linen", apron="edmunds", legs="moss", shirt="linen", wide=1),
+    # the guard: cropped hair, a scar, mail under a faded blue tabard, an iron plate on one shoulder, a round shield on his back
+    "garrick": dict(drawn="garrick", skin="tan", hair="stubble", hair_color="black", beard="shadow", top="slate", legs="slate", shirt="slate", back="shield", wide=1, tall=1),
+    # the weaver: a woman, a chestnut braid over her shoulder, a linen kerchief, a rose waistcoat over a sage-green gown
+    "edith": dict(drawn="edith", skin="fair", hair="long", hair_color="auburn", top="moss", robe="ediths", legs="moss", shirt="linen"),
+    # the stablemaster: windblown brown hair, a red neckcloth, mustard sleeves, a riding jerkin, tall boots, a rope at his belt
+    "oswin": dict(drawn="oswin", skin="tan", hair="mop", hair_color="brown", top="hide", legs="umber", shirt="ochre", tall=1),
+    # the jeweller: a woman, black hair with a white streak in a golden net, teal under a dark gown stitched with gold
+    "isolde": dict(drawn="isolde", skin="pale", hair="long", hair_color="black", top="slate", robe="isoldes", hem="gold", legs="slate", shirt="slate", tall=1),
+    # the bard: auburn hair to the shoulders, a red cap with a pheasant's feather, a green cloak on one shoulder, a lute
+    "lucan": dict(drawn="lucan", skin="fair", hair="long", hair_color="auburn", beard="point", top="madder", legs="ochre", shirt="madder", back="lute"),
 }
 
 

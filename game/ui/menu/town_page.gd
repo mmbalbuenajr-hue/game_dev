@@ -5,13 +5,15 @@ extends MenuPage
 
 const ROW_H := 15.0
 const LIST_W := 268.0
-const ROLES := {&"sleep": "ASLEEP", &"home": "AT HOME", &"work": "AT WORK", &"market": "AT THE MARKET", &"tavern": "AT THE TAVERN", &"social": "BY THE FIRE WITH THE OTHERS", &"shop": "AT THE MERCHANT'S", &"stroll": "OUT FOR A WALK", &"meal": "AT HIS NOON MEAL", &"feast": "AT THE FEAST"}
+const ROLES := {&"sleep": "ASLEEP", &"home": "AT HOME", &"work": "AT WORK", &"market": "AT THE MARKET", &"tavern": "AT THE TAVERN", &"social": "BY THE FIRE WITH THE OTHERS", &"shop": "AT THE MERCHANT'S", &"stroll": "OUT FOR A WALK", &"meal": "AT HIS NOON MEAL", &"feast": "AT THE FEAST", &"watch": "ON THE LAST ROUND"}
+const SHOWN := 10 ## how many of them fit; the list moves with the one chosen
 ## The town's year.
 const YEAR := {&"spring": "Spring: seeds go into the ground and the stores fill again.", &"summer": "Summer: the fields and the lake give plenty.",
 	&"autumn": "Autumn: the harvest. Fill the granary before the snow.", &"winter": "Winter: the fields sleep. The town lives on its stores.",
 	&"long_dusk": "The Long Dusk: little grows and the wood is dangerous. Keep the fires fed."}
 
 var selected: int = 0
+var _top: int = 0
 var _town: Settlement
 var _marks: Dictionary = {}
 
@@ -58,7 +60,7 @@ func act(what: StringName) -> bool:
 
 
 func hover_row(row: int) -> void:
-	selected = row
+	selected = row + _top
 
 
 func _draw() -> void:
@@ -68,10 +70,13 @@ func _draw() -> void:
 		return
 	var x := 14.0
 	heading("TOWNSFOLK", Vector2(x, 20), LIST_W)
-	for i in _town.men().size():
+	_top = clampi(_top, selected - SHOWN + 1, selected)
+	var last := mini(_top + SHOWN, _town.men().size())
+	more_marks(Vector2(x + LIST_W - 5, 20), _top > 0, last < _town.men().size())
+	for i in range(_top, last):
 		var m := _town.men()[i]
 		var p := m.person
-		var r := Rect2(x, 27 + i * ROW_H, LIST_W, ROW_H - 1)
+		var r := Rect2(x, 27 + (i - _top) * ROW_H, LIST_W, ROW_H - 1)
 		add_row(r)
 		if i == selected:
 			lit_bar(r)
@@ -84,7 +89,7 @@ func _draw() -> void:
 			var need := Settlement.NEEDS[k]
 			draw_texture(_marks[need], r.position + Vector2(140 + k * 13, 1), Color.WHITE if p.needs[need] else Color(0.32, 0.29, 0.27, 0.6))
 		text_right(str(p.gold), r.position + Vector2(LIST_W - 3, 10), GOLD)
-	_draw_one(_town.men()[selected], Vector2(x, 31 + _town.men().size() * ROW_H + 9))
+	_draw_one(_town.men()[selected], Vector2(x, 31 + SHOWN * ROW_H + 9))
 	_draw_store(&"granary", "GRANARY", Vector2(x + LIST_W + 14, 20), 4)
 	_draw_store(&"stockpile", "STOCKPILE", Vector2(x + LIST_W + 14, 140), 4)
 
@@ -99,7 +104,7 @@ func _draw_one(m: Townsman, at: Vector2) -> void:
 		var h := minf(size.y - at.y - 8.0, 68.0)
 		draw_texture_rect_region(picture.atlas, Rect2(at.x + LIST_W - 46.0, at.y + 5.0, 48, h), Rect2(picture.region.position + Vector2(12, 5), Vector2(24, h / 2.0)))
 	var trouble := _town.complaint(p)
-	var y := paragraph("\"%s\"" % trouble if trouble != "" else m.data.say("He makes") + " %s." % ", ".join(_makes(m.data)) if not m.data.makes.is_empty() else m.data.say("He buys what the others make, and sells it on."), at + Vector2(0, 13), wide, RED if trouble != "" else CREAM)
+	var y := paragraph("\"%s\"" % trouble if trouble != "" else m.data.say("He makes") + " %s." % ", ".join(_makes(m.data).slice(0, 6)) if not m.data.makes.is_empty() else ("He watches over the town, day and night." if m.data.id == &"garrick" else m.data.say("He buys what the others make, and sells it on.")), at + Vector2(0, 13), wide, RED if trouble != "" else CREAM)
 	var missing: Array[String] = []
 	for need in Settlement.NEEDS:
 		if not p.needs[need]:

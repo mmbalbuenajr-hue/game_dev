@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_1nfie"]
+[ext_resource type="Resource" path="res://data/items/heartwood.tres" id="2_6486r"]
+[ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="3_g6hhr"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_06vat"]
+[ext_resource type="Resource" path="res://data/items/amulet_heartwood.tres" id="5_7606w"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_3q27q"]
+
+[resource]
+script = ExtResource("6_3q27q")
+id = &"jewel_amulet_heartwood"
+result = ExtResource("5_7606w")
+ingredients = Array[ExtResource("1_1nfie")]([ExtResource("2_6486r"), ExtResource("3_g6hhr"), ExtResource("4_06vat")])
+amounts = PackedInt32Array(3, 4, 30)
+station = &"jeweller"
+category = "Amulets"

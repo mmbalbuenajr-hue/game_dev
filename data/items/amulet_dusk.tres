@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_dusk.png" id="1_cmnlo"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_dujfi"]
+
+[resource]
+script = ExtResource("2_dujfi")
+id = &"amulet_dusk"
+display_name = "Dusk Amulet"
+description = "The Warden's heart, set in silver. It is still warm."
+icon = ExtResource("1_cmnlo")
+kind = 3
+slot = 9
+offense = 2
+charm = {
+&"dark": 0.35,
+&"max_health": -10.0
+}

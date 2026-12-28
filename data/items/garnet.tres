@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/garnet.png" id="1_2b0pj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_83yn4"]
+
+[resource]
+script = ExtResource("2_83yn4")
+id = &"garnet"
+display_name = "Garnet"
+description = "Red like a small fire. Hob finds them in the quarry; now and then a rock has one."
+icon = ExtResource("1_2b0pj")
+max_stack = 99

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_kj6ew"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_ey0sb"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_fgb1x"]
+[ext_resource type="Resource" path="res://data/items/hay.tres" id="4_5x0mq"]
+[ext_resource type="Resource" path="res://data/items/home_training_dummy.tres" id="5_jnlfv"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_0hy2a"]
+
+[resource]
+script = ExtResource("6_0hy2a")
+id = &"home_training_dummy"
+result = ExtResource("5_jnlfv")
+ingredients = Array[ExtResource("1_kj6ew")]([ExtResource("2_ey0sb"), ExtResource("3_fgb1x"), ExtResource("4_5x0mq")])
+amounts = PackedInt32Array(1, 2, 3)
+category = "Hall and yard"

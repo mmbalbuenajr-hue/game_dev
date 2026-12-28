@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/training_dummy.tres" id="1_c5k63"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_training_dummy.png" id="2_5ine2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_6aywb"]
+
+[resource]
+script = ExtResource("3_6aywb")
+id = &"home_training_dummy"
+display_name = "Training Dummy"
+description = "It never hits back. It never gives up either."
+icon = ExtResource("2_5ine2")
+max_stack = 999
+furnishing = ExtResource("1_c5k63")

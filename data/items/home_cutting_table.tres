@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/cutting_table.tres" id="1_4gt1u"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_cutting_table.png" id="2_aa72e"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_y14bq"]
+
+[resource]
+script = ExtResource("3_y14bq")
+id = &"home_cutting_table"
+display_name = "Cutting Table"
+description = "Bolts of cloth and a very sharp pair of shears."
+icon = ExtResource("2_aa72e")
+max_stack = 999
+furnishing = ExtResource("1_4gt1u")

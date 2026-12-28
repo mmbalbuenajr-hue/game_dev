@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_wolf_eye.png" id="1_ipiv2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_i6rr2"]
+
+[resource]
+script = ExtResource("2_i6rr2")
+id = &"ring_wolf_eye"
+display_name = "Wolf-Eye Ring"
+description = "It looks where you look, a little sooner."
+icon = ExtResource("1_ipiv2")
+kind = 3
+slot = 8
+precision = 3
+defense = -1

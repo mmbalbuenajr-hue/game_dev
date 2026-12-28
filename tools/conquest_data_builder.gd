@@ -436,6 +436,12 @@ const FOLK := { # skill, interest, temper, taste, favourites, bold, careful, ris
 	"tam": [SK.BEGINNER, 0.95, P.RIVAL, {"cavalry": 1.6, "kingdom": 0.5}, [&"recruit_knight", &"light_cavalry"], 0.9, 0.1, 0.6],
 	"wat": [SK.BEGINNER, 0.4, P.FRIENDLY, {"woodland": 1.6, "monster": 0.8}, [&"axeman", &"wild_boar", &"rootling"], 0.7, 0.4, 0.4],
 	"hodge": [SK.BEGINNER, 0.15, P.FRIENDLY, {"wildfolk": 1.0, "monster": 0.8}, [&"wild_boar"], 0.5, 0.5, 0.5],
+	"edmund": [SK.INTERMEDIATE, 0.45, P.FRIENDLY, {"guardian": 1.4, "ancient": 1.0, "kingdom": 0.5}, [&"stone_golem", &"forest_guardian"], 0.2, 0.9, 0.2],
+	"garrick": [SK.EXPERT, 0.6, P.COMPETITIVE, {"kingdom": 1.6, "spearman": 1.0, "guardian": 1.0}, [&"shield_captain", &"iron_spearman"], 0.4, 0.9, 0.3],
+	"edith": [SK.CASUAL, 0.5, P.FRIENDLY, {"woodland": 1.2, "support": 1.0}, [&"herbalist", &"forest_guardian"], 0.4, 0.6, 0.5],
+	"oswin": [SK.BEGINNER, 0.55, P.FRIENDLY, {"cavalry": 1.8, "wildfolk": 0.8}, [&"light_cavalry", &"recruit_knight"], 1.0, 0.0, 0.9],
+	"isolde": [SK.MASTER, 0.35, P.PROUD, {"ancient": 1.2, "elemental": 1.0, "controller": 0.8}, [&"stone_golem", &"frost_revenant"], 0.3, 0.8, 0.6],
+	"lucan": [SK.CASUAL, 0.8, P.RIVAL, {"forsaken": 1.0, "undead": 0.8, "assassin": 0.8}, [&"black_knight", &"wraith", &"duelist"], 0.9, 0.2, 0.9],
 }
 
 var _force := false

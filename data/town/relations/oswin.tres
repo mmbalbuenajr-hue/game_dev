@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_y1odf"]
+
+[resource]
+script = ExtResource("1_y1odf")
+npc_id = &"oswin"
+pace = 1.4
+traits = Array[StringName]([&"cheerful", &"curious", &"brave"])
+interests = Array[StringName]([&"brave", &"cheerful", &"gentle"])
+hobby = "riding before the sun is up"
+fear = "that somebody asks me to stay, and I want to"
+food = &"spit_fish"
+loved = Array[StringName]([&"scrolls", &"live_kid", &"rosehips"])
+liked = Array[StringName]([&"carrot", &"hay", &"leather", &"ale", &"nuts"])
+disliked = Array[StringName]([&"book_brown", &"stones"])
+hated = Array[StringName]([&"wolf_pelt", &"wolf_fang"])
+stories = PackedStringArray("I was born in a stable! Truly! My mother says the horse was very calm about it. My father was not.", "I have seen four countries, two kings and one very big fish! I want to see the rest!", "I ran away when I was fifteen. I wanted to see the sea. I walked for a month, and when I heard it, I turned round. I do not know why. I have never told anybody that I did not look.", "Juniper, my grey one? She was thrown out because she was slow. She is not slow. She was waiting for somebody who is nice. I know how that is.")
+lines = {
+"close": PackedStringArray("I have thought about it. When I go and look at the sea, I will come back here afterwards. I never planned to come back anywhere before.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"carrot",
+"n": 10,
+"reward": &"leather",
+"reward_n": 3,
+"thanks": "She ate them all! And my glove! Best birthday ever!",
+"words": "Juniper is having her birthday! I think! I need ten carrots! It must be ten, she counts!"
+}, {
+"at": 60,
+"item": &"scrolls",
+"n": 3,
+"points": 5,
+"reward": &"amulet_amber",
+"reward_n": 1,
+"thanks": "Look! That is us! That tiny dot! And all THAT is still empty! Is it not wonderful?",
+"words": "I want to draw a map! Of everything! You tell me what is out there, and I draw it! I only need three bundles of scrolls!"
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "aid"
+}, {
+"at": 80,
+"item": &"ring_moonstone",
+"kind": "rare",
+"n": 1
+}])

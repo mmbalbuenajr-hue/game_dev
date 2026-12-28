@@ -114,7 +114,7 @@ static func _raise(home: Home, b: Dictionary) -> void:
 				home.put(StringName(look + ("door" if y == int(b["inner_door"]) else "wall")), r.position + at)
 	for row: Array in b["things"]:
 		var at: Vector2i = r.position + (row[1] as Vector2i)
-		home.put(StringName(row[0]), at, row[2])
+		home.put(StringName(row[0]), at, row[2], (row[3] as Array).map(func(e: Array) -> Array: return ["res://data/items/%s.tres" % e[0], e[1], 0, 0.0] if not e.is_empty() else []) if row.size() > 3 else [])
 		home.stock_fire(at, home.kind(StringName(row[0])))
 
 

@@ -2,12 +2,14 @@ class_name Equipment
 extends Node
 ## What the player wears and holds: three armour slots (each with its main stats) and two weapons.
 ##   Headgear - Precision, Armor (vest + gauntlets) - Defense and Offense,
-##   Leggings (leggings + boots) - Endurance and Mobility, plus Primary and Secondary weapon.
+##   Leggings (leggings + boots) - Endurance and Mobility, plus Primary and Secondary weapon, and a ring and an amulet
+##   from the jeweler (ItemData.charm).
 
 signal changed(slot: ItemData.Slot, item: ItemData)
 
 const SLOTS: Array[ItemData.Slot] = [
 	ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY, ItemData.Slot.SECONDARY,
+	ItemData.Slot.RING, ItemData.Slot.AMULET,
 ]
 
 ## Sets whose bonuses count (data/sets/), given by the build.
@@ -15,6 +17,9 @@ const SLOTS: Array[ItemData.Slot] = [
 
 ## What a good meal adds while it lasts (Player.meal): counted like a set bonus.
 var meal: Dictionary = {}
+
+## What the bard's last song adds while it is in his ears (Player.song).
+var song: Dictionary = {}
 
 var _items: Dictionary = {} # ItemData.Slot -> ItemData
 
@@ -85,9 +90,33 @@ func set_bonus_stats() -> Dictionary:
 		var b := armor_set.bonus_for(int(counts[armor_set.id]))
 		for k: StringName in b:
 			total[k] = float(total.get(k, 0.0)) + float(b[k])
-	for k: StringName in meal:
-		total[k] = float(total.get(k, 0.0)) + float(meal[k])
+	for gift: Dictionary in [meal, song] + _charms():
+		for k: Variant in gift:
+			total[StringName(k)] = float(total.get(StringName(k), 0.0)) + float(gift[k])
 	return total
+
+
+func _charms() -> Array:
+	return _items.values().filter(func(i: ItemData) -> bool: return not i.charm.is_empty()).map(func(i: ItemData) -> Dictionary: return i.charm)
+
+
+## How much of one of the jewels' powers he wears (ItemData.charm), the bard's song counted in.
+func charm(power: StringName) -> float:
+	var sum := float(song.get(power, 0.0))
+	for c: Dictionary in _charms():
+		sum += float(c.get(power, c.get(String(power), 0.0)))
+	return sum
+
+
+## Extra damage by type on every hit (strike_fire ...).
+func strikes() -> Dictionary:
+	var out := {}
+	for c: Dictionary in _charms():
+		for k: Variant in c:
+			if String(k).begins_with("strike_"):
+				var type := StringName(String(k).trim_prefix("strike_"))
+				out[type] = float(out.get(type, 0.0)) + float(c[k])
+	return out
 
 
 func get_set(set_id: StringName) -> ArmorSet:

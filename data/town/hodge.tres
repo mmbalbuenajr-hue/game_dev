@@ -24,7 +24,7 @@ spots = PackedVector2Array()
 outdoors = true
 needs_pieces = Array[StringName]([&"hay_rack"])
 makes = Array[Dictionary]([{
-"count": 5.0,
+"count": 6.25,
 "item": &"hay",
 "needs": {},
 "seasons": Array[StringName]([&"spring", &"summer", &"autumn"])

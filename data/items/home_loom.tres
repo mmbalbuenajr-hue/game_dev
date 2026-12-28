@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/loom.tres" id="1_xgusc"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_loom.png" id="2_ua5m0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_l7jih"]
+
+[resource]
+script = ExtResource("3_l7jih")
+id = &"home_loom"
+display_name = "Weaver's Loom"
+description = "Over, under, over, under, and by evening it is cloth."
+icon = ExtResource("2_ua5m0")
+max_stack = 999
+furnishing = ExtResource("1_xgusc")

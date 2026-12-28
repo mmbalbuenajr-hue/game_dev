@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ovufv"]
+[ext_resource type="Resource" path="res://data/items/boar_tusk.tres" id="2_xbqu6"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="3_pdnuu"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_14l8f"]
+[ext_resource type="Resource" path="res://data/items/ring_boar_tusk.tres" id="5_etx65"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_psg0m"]
+
+[resource]
+script = ExtResource("6_psg0m")
+id = &"jewel_ring_boar_tusk"
+result = ExtResource("5_etx65")
+ingredients = Array[ExtResource("1_ovufv")]([ExtResource("2_xbqu6"), ExtResource("3_pdnuu"), ExtResource("4_14l8f")])
+amounts = PackedInt32Array(4, 1, 15)
+station = &"jeweller"
+category = "Rings"

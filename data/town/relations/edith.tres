@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_sec1r"]
+
+[resource]
+script = ExtResource("1_sec1r")
+npc_id = &"edith"
+pace = 1.2
+traits = Array[StringName]([&"gentle", &"curious", &"gossip"])
+interests = Array[StringName]([&"gentle", &"gossip", &"generous"])
+hobby = "watching the faces in the tavern"
+fear = "somebody who is cold, and I do not see it"
+food = &"berry_tart"
+loved = Array[StringName]([&"spider_silk", &"primrose", &"frostbloom"])
+liked = Array[StringName]([&"wool", &"feathers", &"plant_fiber", &"book_red", &"ale"])
+disliked = Array[StringName]([&"mud_carp", &"charcoal"])
+hated = Array[StringName]([&"slime_gel", &"slime_core"])
+stories = PackedStringArray("My mother was a weaver, and her mother too. I could knot before I could walk. I fell over a lot, but always over very good cloth.", "I once made a dress for a lady. She cried when she saw it. She said: now I must be as good as this dress. I think of that often.", "I had a little sister. One winter we had one blanket. She said she was not cold. I believed her.", "So I look at people now. I look very carefully. When somebody says they are not cold, I bring a blanket anyway.")
+lines = {
+"close": PackedStringArray("I looked at you when you came in the first time. I thought: that one says he is not cold. So I made you a cloak that same night.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"wool",
+"n": 6,
+"reward": &"padded_gambeson",
+"reward_n": 1,
+"thanks": "Oh, how soft! You have just made six people warm. Do you feel it?",
+"words": "Winter does not wait, dear! Six bags of wool, and nobody in this town will be cold!"
+}, {
+"at": 60,
+"item": &"spider_silk",
+"n": 6,
+"points": 5,
+"reward": &"home_rug_big",
+"reward_n": 1,
+"thanks": "It is like holding a morning! Thank you, dear. Thank you.",
+"words": "Rowan showed me a web in the morning, with water on it. I must make that! Six rolls of spider silk, please, and no spider!"
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "discount",
+"share": 0.2
+}, {
+"at": 80,
+"item": &"home_banner",
+"kind": "rare",
+"n": 2
+}])

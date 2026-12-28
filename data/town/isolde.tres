@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/isolde_abed.png" id="1_85sft"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_d0m2h"]
+[ext_resource type="SpriteFrames" path="res://data/town/looks/isolde.tres" id="3_3o6d0"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/isolde_portrait.png" id="4_so08x"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_fdijo"]
+
+[resource]
+script = ExtResource("5_fdijo")
+id = &"isolde"
+display_name = "Isolde"
+trade = "Jeweler"
+epithet = "The gem perfectionist"
+age = 38
+woman = true
+order = 16
+home = &"isolde"
+workplace = &"isolde"
+works_at = Array[StringName]([&"jewellers_bench", &"jewellers_bench", &"bookshelf"])
+spots = PackedVector2Array()
+needs_pieces = Array[StringName]([&"jewellers_bench"])
+makes = Array[Dictionary]([{
+"count": 0.34,
+"item": &"ring_garnet",
+"needs": {
+&"garnet": 1
+}
+}, {
+"count": 0.34,
+"item": &"ring_moonstone",
+"needs": {
+&"moonstone": 1
+}
+}, {
+"count": 0.34,
+"item": &"amulet_toadstone",
+"needs": {
+&"toadstone": 1
+}
+}, {
+"count": 0.5,
+"item": &"pewter_cup",
+"needs": {
+&"iron_ore": 1
+}
+}])
+keeps = {
+&"garnet": 2,
+&"iron_ore": 2,
+&"moonstone": 2,
+&"toadstone": 2
+}
+commons_share = 0.0
+likes = Array[StringName]([&"book_blue", &"great_tome", &"spider_silk"])
+starts_with = {
+&"garnet": 2,
+&"iron_ore": 2,
+&"moonstone": 1,
+&"toadstone": 1
+}
+gold = 140
+outgoing = 0.15
+portrait = ExtResource("4_so08x")
+figure = ExtResource("3_3o6d0")
+abed = ExtResource("1_85sft")
+lines = PackedStringArray("Beauty is common. True rarity is something else entirely.", "Please do not breathe on that one.", "Quartz. Quartz. Quartz. ...Oh!", "There is a line in it. Everything has a line in it.")

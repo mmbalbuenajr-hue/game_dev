@@ -64,6 +64,15 @@ func add_row(r: Rect2) -> int:
 	return _rows.size() - 1
 
 
+## Small arrows: the list goes on above, below. `low`: how far down the lower one stands (0: beside the other).
+func more_marks(at: Vector2, up: bool, down: bool, low: float = 0.0) -> void:
+	if up:
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-4, 2), at + Vector2(4, 2), at + Vector2(0, -2)]), GOLD)
+	if down:
+		var to := Vector2(at.x, low) if low > 0.0 else at + Vector2(-12, 0)
+		draw_colored_polygon(PackedVector2Array([to + Vector2(-4, -2), to + Vector2(4, -2), to + Vector2(0, 2)]), GOLD)
+
+
 func row_at(at: Vector2) -> int:
 	for i in _rows.size():
 		if _rows[i].has_point(at):

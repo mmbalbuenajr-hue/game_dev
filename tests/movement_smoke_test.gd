@@ -326,7 +326,7 @@ func _run() -> void:
 	Input.parse_input_event(stance_up)
 	var base_speed: float = player.max_speed / 1.03
 	_check(Equipment.SLOTS == [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY,
-		ItemData.Slot.SECONDARY], "three armour slots: headgear, armor (vest + gauntlets), leggings (+ boots)")
+		ItemData.Slot.SECONDARY, ItemData.Slot.RING, ItemData.Slot.AMULET], "three armour slots: headgear, armor (vest + gauntlets), leggings (+ boots), two weapons, a ring and an amulet")
 	var helm_layer := player.get_node("HeadLayer") as AnimatedSprite2D
 	var clips := player.sprite.sprite_frames.get_animation_names()
 	var all_drawn := true
@@ -4204,7 +4204,7 @@ func _fort_checks() -> void:
 	for c: Vector2i in fort.pieces:
 		gates += 1 if fort.kind_at(c) == &"gate" else 0
 		towers += 1 if fort.kind_at(c) == &"tower" else 0
-	_check(fort.pieces.size() == 162 and gates == 5 and towers == 12 and fort.stairs.size() == 4,
+	_check(fort.pieces.size() == 186 and gates == 5 and towers == 12 and fort.stairs.size() == 4,
 		"walls all round the camp: %d pieces, %d gates, %d towers, %d stairs" % [fort.pieces.size(), gates, towers, fort.stairs.size()])
 	var corner := Vector2i(49, 25)
 	_check(fort.is_joined(corner, Fort.Side.E) and fort.is_joined(corner, Fort.Side.S)
@@ -4237,23 +4237,23 @@ func _fort_checks() -> void:
 	var me := player.save_state()
 	fort.load_state(kept)
 	player.load_state(me)
-	_check(fort.pieces.size() == 162 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
+	_check(fort.pieces.size() == 186 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
 	# Down again by the west stairs.
 	player.global_position = Vector2(49 * 32 + 16, 45 * 32 + 18)
 	await _hold([&"move_right"], 1.6)
 	_check(not player.on_boards and player.lift == 0.0 and player.sprite.position.y == 0.0 and player.collision_mask != 0,
 		"down the side stairs onto the ground")
 	# The gate.
-	player.global_position = Vector2(77 * 32, 70 * 32 - 14)
+	player.global_position = Vector2(77 * 32, 82 * 32 - 14)
 	await _hold([&"move_down"], 1.0)
-	_check(player.global_position.y > 71 * 32, "out through the open gate")
-	player.global_position = Vector2(77 * 32, 71 * 32 + 14)
+	_check(player.global_position.y > 83 * 32, "out through the open gate")
+	player.global_position = Vector2(77 * 32, 83 * 32 + 14)
 	await _frames(2)
 	_check(fort.interact(player.front_point()), "F shuts it")
-	_check(not bool(fort.pieces[Vector2i(76, 70)]["open"]) and not bool(fort.pieces[Vector2i(77, 70)]["open"]), "both halves")
+	_check(not bool(fort.pieces[Vector2i(76, 82)]["open"]) and not bool(fort.pieces[Vector2i(77, 82)]["open"]), "both halves")
 	await _frames(3)
 	await _hold([&"move_up"], 0.8)
-	_check(player.global_position.y > 71 * 32, "and it keeps him out")
+	_check(player.global_position.y > 83 * 32, "and it keeps him out")
 	# Building: a wall, one beside it, a tower in place of the corner, a gate, stairs; an axe takes it down.
 	var wall := load(Fort.ITEMS[&"wall"]) as ItemData
 	for kind: StringName in Fort.ITEMS:
@@ -4462,7 +4462,7 @@ func _woodcutter_checks() -> void:
 		_check(figure != null and one.knight.sprite.sprite_frames == figure and one.data.abed != null, "%s has a figure of his own" % one.data.display_name)
 		_check([&"idle", &"walk", &"tool_chop", &"tool_dig", &"attack_strike"].all(func(c: StringName) -> bool: return ["south", "north", "east", "south_west"].all(func(f: String) -> bool: return figure.has_animation("%s_%s" % [c, f]))), "who can do all his work")
 		seen_faces[(figure.get_frame_texture(&"idle_south", 0) as AtlasTexture).atlas.resource_path] = true
-	_check(seen_faces.size() == 12, "no two look the same (%d)" % seen_faces.size())
+	_check(seen_faces.size() == 18, "no two look the same (%d)" % seen_faces.size())
 	fires[3].burn(99999.0)
 	var trees := w.felled
 	var fed := tam.fed
@@ -4573,6 +4573,79 @@ func _mind_checks(town: Settlement) -> void:
 	_check((town.folk[&"hob"] as Settlement.Person).dream == int(keep[&"hob"]["dream"]) and (town.folk[&"hob"] as Settlement.Person).bonds == keep[&"hob"]["bonds"], "minds are saved with the rest")
 
 
+## The six who came later: the jeweler's rings, the bard's songs, the guard's round, the mare (docs/town.md, docs/jewellery.md).
+func _quarter_checks(town: Settlement, clock: Node) -> void:
+	print("== the new quarter")
+	var p := get_first_node_in_group(&"player") as Player
+	var gear := p.equipment
+	for id: StringName in [&"ring_garnet", &"ring_moonstone", &"ring_boar_tusk", &"ring_wolf_eye", &"amulet_amber", &"amulet_toadstone", &"amulet_heartwood", &"amulet_dusk"]:
+		var jewel := Settlement.item(id)
+		_check(jewel != null and jewel.is_jewel() and jewel.icon != null and Settlement.price(id) > 0 and (not jewel.charm_lines().is_empty() or id == &"ring_wolf_eye") and ResourceLoader.exists("res://data/recipes/jewel_%s.tres" % id), "%s can be made and does something" % id)
+	var foe := DamageCalc.Defense.new()
+	var attack := load("res://data/attacks/sword_heavy_1.tres") as AttackData
+	var sword := gear.get_item(ItemData.Slot.PRIMARY)
+	var plain := DamageCalc.resolve(attack, sword, foe, 0, 0)
+	gear.equip(Settlement.item(&"ring_garnet"))
+	var hot := DamageCalc.resolve(attack, sword, foe, 0, 0, null, gear.strikes(), gear.charm(&"poise"))
+	_check(is_equal_approx(hot.health_damage, plain.health_damage + 2.0) and hot.by_type.has(&"fire"), "a garnet adds two fire damage to a blow (%.1f, %.1f)" % [plain.health_damage, hot.health_damage])
+	gear.equip(Settlement.item(&"ring_boar_tusk"))
+	_check(is_equal_approx(DamageCalc.resolve(attack, sword, foe, 0, 0, null, gear.strikes(), gear.charm(&"poise")).poise_damage, plain.poise_damage * 1.2), "the boar's tusk a fifth to its weight")
+	gear.unequip(ItemData.Slot.RING)
+	var most := p.max_health
+	gear.equip(Settlement.item(&"amulet_heartwood"))
+	_check(is_equal_approx(p.max_health, most + 20.0), "heartwood gives health")
+	gear.equip(Settlement.item(&"amulet_amber"))
+	_check(gear.is_warm() and is_equal_approx(p.max_health, most), "amber keeps him warm, and the health goes with the heartwood")
+	var state := gear.save_state()
+	gear.unequip(ItemData.Slot.AMULET)
+	gear.load_state(state)
+	_check(gear.get_item(ItemData.Slot.AMULET) == Settlement.item(&"amulet_amber"), "jewels are saved with him")
+	gear.unequip(ItemData.Slot.AMULET)
+	# Songs.
+	var book := get_first_node_in_group(&"bestiary") as Bestiary
+	var kills := book._slain.duplicate()
+	book._slain = {}
+	_check(Songs.known(self) == ([&"road_home"] as Array[StringName]), "the bard knows one song about a hunter who has done nothing yet")
+	book._slain = {&"wolf": 7, &"dusk_wolf": 5, &"duskwarden": 1}
+	_check(Songs.known(self).has(&"grey_brothers") and Songs.known(self).has(&"last_light") and Songs.known(self).size() == 3, "wolves of any season make a song, and so does the Warden")
+	book._slain = kills
+	var guard_ := gear.total(&"defense")
+	p.hear_song(&"walking_tree", 60.0)
+	_check(gear.total(&"defense") == guard_ + 2, "a song goes with him")
+	p._wear_off(61.0)
+	_check(p.song == &"" and gear.total(&"defense") == guard_, "till it is out of his ears")
+	var lucan := town.man(&"lucan") as Bard
+	lucan.perform(&"last_light")
+	_check(lucan.is_playing(), "Lucan takes up his lute")
+	lucan.hold(null)
+	lucan._for_hunter = 0.0
+	var night: int = town._night_from()
+	_check(town.role(town.folk[&"lucan"], night - 2) in [&"tavern", &"feast"], "of an evening he plays in the tavern")
+	_check(town.role(town.folk[&"garrick"], night) == &"watch" and town.role(town.folk[&"garrick"], night + 2) == &"sleep" and town.role(town.folk[&"edith"], night) == &"sleep", "Garrick makes his round when the others go to bed")
+	for post in Guard.POSTS:
+		_check(not town.grid.way(TownPlan.SQUARE * 16.0, post * 16.0, 24.0).is_empty(), "he can walk to %s" % post)
+	for out in Stablemaster.OUTINGS:
+		_check(not town.grid.way(TownPlan.SQUARE * 16.0, out * 16.0, 26.0).is_empty(), "Oswin can lead his mare to %s" % out)
+	var oswin := town.man(&"oswin") as Stablemaster
+	_check(oswin.mare != null and oswin.mare.position.distance_to(TownMare.HOME * 16.0) < 200.0, "Juniper stands by the stable")
+	# Isolde's bench.
+	var panel := get_first_node_in_group(&"crafting_panel") as CraftingPanel
+	panel.open_station(&"jeweller")
+	_check(panel.visible and panel.categories() == (["Rings", "Amulets"] as Array[String]) and panel._tab_recipes().size() == 4, "Isolde makes rings and amulets")
+	var gold: int = town.folk[&"isolde"].gold
+	p.inventory.add(Settlement.item(&"garnet"), 1)
+	p.inventory.add(Settlement.item(&"iron_ingot"), 1)
+	p.inventory.add(Settlement.item(&"coin"), 40)
+	panel.selected = panel._tab_recipes().map(func(r: Recipe) -> StringName: return r.result.id).find(&"ring_garnet")
+	_check(panel.craft_selected() and p.inventory.count_of(Settlement.item(&"ring_garnet")) == 1 and town.folk[&"isolde"].gold == gold + 40, "she makes one, and the gold is hers")
+	p.inventory.take(Settlement.item(&"ring_garnet"), 1)
+	panel.close()
+	panel.open()
+	_check(panel.categories()[0] == "Fort", "the workbench is the workbench")
+	panel.close()
+	await _frames(2)
+
+
 ## What lies between the player and the townsfolk (docs/relationships.md).
 func _relation_checks(town: Settlement) -> void:
 	print("== friends and foes")
@@ -4583,7 +4656,7 @@ func _relation_checks(town: Settlement) -> void:
 	rel.books.clear()
 	var at := {-100: "hostile", -76: "hostile", -75: "disliked", -26: "disliked", -25: "neutral", 19: "neutral", 20: "acquaintance", 39: "acquaintance", 40: "friendly", 59: "friendly", 60: "trusted", 79: "trusted", 80: "close", 100: "close"}
 	_check(at.keys().all(func(v: int) -> bool: return String(rel.rules.levels[rel.rules.level_of(v)][1]) == at[v]), "every level begins and ends at its number")
-	_check(rel.profiles.size() == 12 and town.folk.keys().all(func(npc: StringName) -> bool: return rel.profiles.has(npc)), "everybody has a nature of his own")
+	_check(rel.profiles.size() == 18 and town.folk.keys().all(func(npc: StringName) -> bool: return rel.profiles.has(npc)), "everybody has a nature of his own")
 	var unknown := 0
 	for npc: StringName in rel.profiles:
 		var who := rel.profile(npc)
@@ -4693,7 +4766,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	(get_first_node_in_group(&"fort") as Fort)._raise_starter()
 	await _frames(4)
 	town.survey()
-	_check(town.folk.size() == 12, "twelve people live there")
+	_check(town.folk.size() == 18, "eighteen people live there")
 	# The plan: every house clear of the walls and of each other, nothing standing in anything else.
 	var inner := Rect2i(TownPlan.TOWN.position + Vector2i(2, 2), TownPlan.TOWN.size - Vector2i(4, 4))
 	var rects: Array[Rect2i] = [HomeStarter.HOUSE]
@@ -4707,6 +4780,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	_check(signs.boards.size() == TownPlan.BUILDINGS.size() + 1 and signs.boards.values().all(func(b: Node2D) -> bool: return b.visible), "a board with its name hangs over every door")
 	_mind_checks(town)
 	_relation_checks(town)
+	await _quarter_checks(town, clock)
 	# They talk.
 	var hob := town.man(&"hob")
 	var bart := town.man(&"bart")
@@ -4770,7 +4844,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	var by_hour := true
 	for h in 16:
 		for id: StringName in town.folk:
-			by_hour = by_hour and (town.role(town.folk[id], h) == &"sleep") == (h >= town._night_from())
+			by_hour = by_hour and (town.role(town.folk[id], h) in [&"sleep", &"watch"]) == (h >= town._night_from())
 	_check(by_hour, "they sleep at night and only then")
 	# The season makes the day.
 	var days := {}
@@ -4847,12 +4921,12 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 		_check(words != "" and words.length() <= 62, words)
 	t = 0.0
 	var abed := 0
-	while t < 180.0 and abed < 12:
+	while t < 180.0 and abed < 18:
 		clock.call(&"set_phase", &"night", 100.0)
 		await create_timer(4.0).timeout
 		t += 4.0
 		abed = town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind == RestPose.Kind.LIE).size()
-	_check(abed == 12, "at night all are in bed (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
+	_check(abed == 18, "at night all are in bed (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
 	# Shares: what he keeps, what the town gets, what he sells.
 	var osric: Settlement.Person = town.folk[&"osric"]
 	var had := town.stored(&"barley")
@@ -5184,7 +5258,7 @@ func _talk_checks(town: Settlement) -> void:
 	# old ties
 	var osric: Settlement.Person = town.folk[&"osric"]
 	var hodge: Settlement.Person = town.folk[&"hodge"]
-	_check((town.minds.words["pairs"] as Array).all(func(two: Dictionary) -> bool: return (two["who"] as Array).all(func(id: String) -> bool: return town.folk.has(StringName(id)))) and town.minds.ties(&"rowan").size() == 3, "old ties are between people of the town")
+	_check((town.minds.words["pairs"] as Array).all(func(two: Dictionary) -> bool: return (two["who"] as Array).all(func(id: String) -> bool: return town.folk.has(StringName(id)))) and town.minds.ties(&"rowan").size() == 6, "old ties are between people of the town")
 	town.minds.grow(osric, hodge, -100.0)
 	_check(town.minds.bond(osric, &"hodge") >= 80.0, "nothing parts the farmer and the herdsman")
 	var tam: Settlement.Person = town.folk[&"tam"]
@@ -5594,7 +5668,7 @@ func _conquest_town_checks() -> void:
 	await _frames(4)
 	town.survey()
 	club.tables.clear()
-	_check(club.profiles.size() == 12 and club.profiles.keys().all(func(id: StringName) -> bool: return club.profile(id).interest <= 0.0 or club.can_play(club.box(id))), "all the townsfolk have a nature and a box of their own")
+	_check(club.profiles.size() == 18 and club.profiles.keys().all(func(id: StringName) -> bool: return club.profile(id).interest <= 0.0 or club.can_play(club.box(id))), "all the townsfolk have a nature and a box of their own")
 	_check(club.stock.size() >= club.rules.stock_size - 3, "the carver has %d kinds" % club.stock.size())
 	_check(club.tables.all_tables().size() == 3 and club.tables.all_tables().all(func(k: Vector3i) -> bool: return TownPlan.building_at(Vector2i(k.x, k.y)) == &"tavern"), "three tables in the tavern (%d)" % club.tables.all_tables().size())
 	_check(p.figurines.has_starter and p.figurines.problems().is_empty(), "the hunter has his free figurines")

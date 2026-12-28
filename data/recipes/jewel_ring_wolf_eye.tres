@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_gaqvg"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="2_doc1s"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="3_lqhwp"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_j8413"]
+[ext_resource type="Resource" path="res://data/items/ring_wolf_eye.tres" id="5_qty11"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_kyldp"]
+
+[resource]
+script = ExtResource("6_kyldp")
+id = &"jewel_ring_wolf_eye"
+result = ExtResource("5_qty11")
+ingredients = Array[ExtResource("1_gaqvg")]([ExtResource("2_doc1s"), ExtResource("3_lqhwp"), ExtResource("4_j8413")])
+amounts = PackedInt32Array(5, 1, 25)
+station = &"jeweller"
+category = "Rings"

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_b5qvg"]
+
+[resource]
+script = ExtResource("1_b5qvg")
+id = &"carpenters_bench"
+size = Vector2i(4, 1)
+pics = PackedStringArray("carpenters_bench", "carpenters_bench:flip")
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

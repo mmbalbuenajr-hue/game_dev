@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_h05hq"]
+[ext_resource type="Resource" path="res://data/items/moonstone.tres" id="2_pfhwc"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="3_0fmkx"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_61jdm"]
+[ext_resource type="Resource" path="res://data/items/ring_moonstone.tres" id="5_ay52v"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_r5a3p"]
+
+[resource]
+script = ExtResource("6_r5a3p")
+id = &"jewel_ring_moonstone"
+result = ExtResource("5_ay52v")
+ingredients = Array[ExtResource("1_h05hq")]([ExtResource("2_pfhwc"), ExtResource("3_0fmkx"), ExtResource("4_61jdm")])
+amounts = PackedInt32Array(1, 1, 40)
+station = &"jeweller"
+category = "Rings"
