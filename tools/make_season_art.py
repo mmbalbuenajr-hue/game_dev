@@ -207,6 +207,9 @@ def fort():
                 thin = on & ~snow
                 part[thin, :3] = part[thin, :3] * 0.42 + np.array([176, 190, 210]) * 0.58
                 edge &= False
+            else:
+                thin = on & ~snow & (lum > 60)
+                part[thin, :3] = part[thin, :3] * 0.66 + np.array([176, 190, 210]) * 0.34
             part[snow, :3] = np.clip(200 + (lum[snow, None] - 70) * 0.22, 184, 222) + np.array([0, 9, 20])
             part[edge, :3] = (150, 168, 192)
         elif "roof" in name:

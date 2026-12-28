@@ -396,39 +396,85 @@ def door_out(flip):
     return src
 
 
-def tread(pic, x, y, w, h, tone=0):
-    for j in range(h):
+def shade(col, k=1.0):
+    return tuple(int(max(0, min(255, v * k))) for v in col[:3]) + (255,)
+
+
+def halved(rng, n, w, which=None):
+    """A split log to step on, n px long and w across (n x w colours): its flat side up, trodden pale in the middle."""
+    np = timber_sheet()["S"].np
+    c = trunk(rng, 8, n, which)[:, 1:7] * 0.55 + np.array([124.0, 98.0, 66.0]) * rng.uniform(0.38, 0.5)
+    c = c[:, [min(5, int(k * 6 / w)) for k in range(w)]]
+    worn = 0.86 + 0.32 * np.clip(1.25 - np.abs(np.arange(n) - n / 2 + rng.uniform(-2, 2)) / (n / 2) * 1.5, 0, 1)
+    return np.clip(c * worn[:, None, None], 0, 255)
+
+
+def pole(pic, rng, x0, y0, x1, y1, thick, sag=0.0):
+    """A pole from one point to another, lit from above, hanging a little."""
+    long = max(abs(x1 - x0), abs(y1 - y0), 1)
+    c = trunk(rng, max(4, thick), long + 1, 3)
+    flat = abs(x1 - x0) >= abs(y1 - y0)
+    for k in range(long + 1):
+        t = k / long
+        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)
+        for q in range(thick):
+            col = shade(c[k, 1 + q % 3], (1.45, 1.1, 0.75, 0.5, 0.35)[q if thick > 2 else q * 2])
+            pic.put(round(x) + (0 if flat else q), round(y) + (q if flat else 0), col)
+
+
+def lashing(pic, x, y, w):
+    for j in range(3):
         for i in range(w):
-            pic.put(x + i, y + j, WOOD[max(0, min(5, 4 + tone - (1 if j else 0)))])
+            pic.put(x + i, y + j, TIP[3 if (i + j) % 3 else 1])
 
 
 def stairs_s():
-    """Climbs north to a wall. Ground 32 x RUN south of the wall; the picture starts H + P above the wall's edge."""
-    rng = random.Random(500)
-    pic = Pic(C, RUN + H + P)
-    o = H + P                                  # row of the wall's edge on the ground
-    n = 12
-    for k in range(n):                         # k = 0 at the top
-        g0, g1 = k * RUN / n, (k + 1) * RUN / n
-        h = H * (1 - (k + 0.5) / n)
-        y0, y1 = round(o + g0 - H * (1 - k / n)), round(o + g1 - H * (1 - (k + 1) / n))
-        tone = rng.choice([0, 0, -1, 1])
-        for y in range(y0, y1):
-            j = y - y0
-            for i in range(C):
-                s = 5 if j == 0 else 4 if j < 3 else 3 if j == 3 else 1 if j < y1 - y0 - 1 else 0
-                s += tone if j < 4 else 0
-                if j < 4 and rng.random() < 0.09:
-                    s -= 1
-                pic.put(i, y, WOOD[max(0, min(5, s))])
-    for side in (0, 1):                        # stakes down both sides
-        for k in range(10):
-            g = 3 + k * (RUN - 3) / 9.0
-            h = H * (1 - g / RUN)
-            foot = round(o + g)
-            top = round(o + g - h - P + 1)
-            x = rng.choice([0, 0, 1]) if side == 0 else C - 5 - rng.choice([0, 0, 1])
-            stake(pic, rng, x, top, min(foot, top + 17) if k < 9 else foot, 5, moss=4 if k > 6 else 0)
+    """Climbs north to a wall: split logs let into two leaning trunks, a pole to hold on either side. Ground 32 x RUN
+    south of the wall; the picture starts H + P above the wall's edge and ends DOWN below the last step."""
+    rng = random.Random(503)
+    pic = Pic(C, RUN + H + P + DOWN)
+    foot = H + P + RUN
+    top = P
+    for x in (2, C - 7):                       # the trunks that carry it
+        c = trunk(rng, 5, foot - top)
+        for y in range(top, foot):
+            for i in range(5):
+                pic.put(x + i, y, shade(c[y - top, i], 0.8))
+    for y in range(top, foot):                 # it is dark between the steps
+        for i in range(7, C - 7):
+            pic.put(i, y, shade((40, 30, 22), 0.8 + 0.25 * ((i * 7 + y * 3) % 5 == 0)))
+    y = top
+    while y < foot - 3:
+        d = min(rng.choice((5, 6, 6, 7)), foot - y)
+        a, b = rng.choice((0, 1, 1, 2, 3)), C - rng.choice((0, 1, 1, 2, 3))
+        c = halved(rng, C, d)
+        tilt = rng.choice((0, 0, 0, 1, -1))
+        for i in range(a, b):
+            yy = y + (tilt if i > C * rng.uniform(0.45, 0.55) else 0)
+            for q in range(d):
+                k = 1.22 if q == 0 else 1.0 if q < d - 2 else 0.68 if q == d - 2 else 0.42
+                k *= 0.7 if i in (a, b - 1) else 1.0
+                pic.put(i, yy + q, shade(c[i, q], k))
+        if y > foot - 26:                      # moss where few feet go
+            for _ in range(5):
+                i = rng.choice((rng.randrange(3, 10), rng.randrange(C - 10, C - 3)))
+                pic.put(i, y + rng.randrange(0, 3), MOSS[rng.randrange(3, 6)])
+        y += d + rng.choice((1, 2, 2))
+    footing(pic, rng, 3, C - 3, y - 3, foot - y + 5, 1) # a doorstep of flat stones
+    for side in (0, 1):                        # posts, no two alike, and the pole along them
+        x = 0 if side == 0 else C - 5
+        ys = [top + 7, top + 33 + rng.randrange(-3, 4), top + 58 + rng.randrange(-3, 4), foot - 1]
+        tops = []
+        for n, at in enumerate(ys):
+            t = at - 14 - rng.randrange(0, 4)
+            post(pic, rng, x + (rng.choice((0, 1)) if side == 0 else -rng.choice((0, 1))), max(0, t), at + 1, 5, moss=6 if n > 1 else 0)
+            tops.append(max(0, t) + 7)
+        for a, b in zip(tops, tops[1:]):
+            pole(pic, rng, x + 1, a, x + 1 + rng.choice((0, 1)), b, 3)
+        for t in tops:
+            lashing(pic, x, t - 1, 5)
+    footing(pic, rng, 0, 7, foot - 3, 3 + DOWN)
+    footing(pic, rng, C - 7, C, foot - 3, 3 + DOWN)
     return pic
 
 
@@ -437,63 +483,104 @@ def stairs_n():
     rng = random.Random(510)
     pic = Pic(C, RUN + P + 4)
     o = P + 4                                  # row of the low end on the ground
-    n = 6
-    for k in range(n):
-        y0, y1 = round(o + k * (RUN - H) / n), round(o + (k + 1) * (RUN - H) / n)
-        for y in range(y0, max(y1, y0 + 1)):
-            for i in range(C):
-                pic.put(i, y, WOOD[(5 if y == y0 else 1) - (1 if rng.random() < 0.1 and y == y0 else 0)])
-    pic.rect(0, o + RUN - H, C, H, WOOD[0])
-    for side in (0, 1):
-        for k in range(5):
-            g = 3 + k * (RUN - 5) / 4.0
+    pic.rect(1, o, C - 2, RUN, WOOD[0])
+    y = o
+    while y < o + RUN - H:
+        a, b = rng.choice((0, 1, 2)), C - rng.choice((0, 1, 2))
+        c = halved(rng, C, 4)
+        for i in range(a, b):
+            for q in range(3):
+                pic.put(i, y + q, shade(c[i, q], (1.2, 0.95, 0.45)[q]))
+        y += 3
+    for x in (0, C - 5):
+        tops = []
+        for g in (2, RUN - 6):
             y = round(o + g - H * g / RUN)
-            x = 0 if side == 0 else C - 5
-            stake(pic, rng, x, y - P, y + 3, 5)
+            t = max(0, y - P - rng.randrange(0, 4))
+            post(pic, rng, x, t, y + 4, 5)
+            tops.append(t + 6)
+        pole(pic, rng, x + 1, tops[0], x + 1, tops[1], 3)
     return pic
 
 
 def stairs_e():
     """Climbs west to a wall. Ground RUN x 32 east of the wall. Two pictures: steps and far rail, near side."""
-    rng = random.Random(520)
-    back, near = Pic(RUN, C + H + P), Pic(RUN, H + P + 1)
+    rng = random.Random(524)
+    back, near = Pic(RUN, C + H + P), Pic(RUN, H + P + 1 + DOWN)
     o = H + P                                  # row of the ground's north edge (back); near ends at its south edge
-    n = 8
-    w = RUN // n
-    for k in range(9):                         # far stakes first
-        x = round(k * (RUN - 5) / 8.0)
-        y = round(o - H * (1 - (x + 2.5) / RUN))
-        stake(back, rng, x, y - P + rng.choice([0, 1]), y + 6, 5)
-    for k in range(n):                         # each step: a pale board across, its high side in shadow
-        y = round(o - H * (1 - (k + 0.5) / n)) + 2
-        for j in range(C):
+    line = lambda x: H * (1 - x / RUN)         # how high the steps lie at x
+    tops = []
+    for x in (1, 22, RUN - 6):                 # the far posts and their pole
+        y = round(o - line(x + 2.5))
+        t = max(0, y - P - 2 - rng.randrange(0, 3))
+        post(back, rng, x, t, y + 8, 5)
+        tops.append((x + 2, t + 6))
+    for a, b in zip(tops, tops[1:]):
+        pole(back, rng, a[0], a[1], b[0], b[1], 3, 1.0)
+    for x, t in tops:
+        lashing(back, x - 2, t, 5)
+    ends = []
+    x = 0
+    while x < RUN:                             # split logs lying across
+        w = min(rng.choice((5, 6, 6, 7)), RUN - x)
+        w = w if RUN - x - w >= 4 else RUN - x
+        y = round(o - line(x + w / 2)) + 2
+        a, b = rng.choice((0, 0, 1, 2)), C + rng.choice((0, 1, 1, 2))
+        c = halved(rng, C + 3, w)
+        for j in range(-2, C + 2):             # the drop from the step above, in the shade
+            back.put(x, y + j, shade((34, 25, 18)))
+            back.put(x + w - 1, y + j, shade((58, 43, 30)))
+        for j in range(a, b):
             for i in range(w):
-                s = [0, 2, 4, 5, 5, 4][i]
-                if i > 1 and (rng.random() < 0.07 or j < 2):
-                    s -= 1
-                if 1 < i and j in (4, C - 5):
-                    s = 2                      # pegs
-                back.put(k * w + i, y + j, WOOD[s])
-    base = H + P
-    for k in range(n):                         # near side: the steps' ends in profile over upright boards
-        y = round(base - H * (1 - (k + 0.5) / n)) + 1
-        for i in range(w):
-            x = k * w + i
-            near.put(x, y, WOOD[5])
-            near.put(x, y + 1, WOOD[4 if i else 2])
-            near.put(x, y + 2, WOOD[0])
-            for yy in range(y + 3, base + 1):
-                up = base - yy
-                s = [3, 4, 3, 2, 1, 0][i] - (1 if yy < y + 5 else 0) - (1 if rng.random() < 0.12 else 0)
-                near.put(x, yy, (MOSS if up < 6 + rng.randrange(3) else BARK)[max(0, s)])
-    for x, k in ((0, 0), (RUN - 5, n - 1)):    # a post at each end
-        y = round(base - H * (1 - (k + 0.5) / n)) + 1
-        stake(near, rng, x, y - 7, base + 1, 5, moss=6)
-    for x in range(5, RUN - 5):                # the beam that carries the steps
-        y = round(base - H * (1 - x / RUN)) + 8
-        for q, c in enumerate((BARK[4], BARK[3], BARK[0])):
-            if y + q < base:
-                near.put(x, y + q, c)
+                k = 0.26 if i == 0 else 0.55 if i == 1 else 1.3 if i == w - 1 else 1.05
+                back.put(x + i, y + j, shade(c[j, i], k * (0.72 if j in (a, b - 1) else 1.0)))
+        if x > 24:
+            for _ in range(3):
+                back.put(x + rng.randrange(1, w), y + rng.choice((1, 2, 3, C - 4, C - 3, C - 2)), MOSS[rng.randrange(3, 6)])
+        ends.append((x, w, b - C))
+        x += w
+    foot = H + P
+    for x in range(RUN):                       # under it: dark, with wood stacked in the dry
+        for y in range(round(foot - line(x)) + 5, foot):
+            near.put(x, y, (24, 18, 13, 215))
+    y = foot - 5
+    row = 0
+    while y > foot - 24:
+        x = 7 + row * 2 + rng.randrange(2)
+        while y - 3 > foot - line(x + 6) + 7:
+            end(near, x, y + rng.choice((0, 0, 1)), rng.choice((5, 5, 4)), rng.choice((0, 1, 1)))
+            x += 5
+        y -= 4
+        row += 1
+    for x, w in ((0, 6), (24, 5), (RUN - 6, 5)):   # the posts it stands on
+        post(near, rng, x, min(round(foot - line(x + w / 2)) + 4, foot - 3), foot + 1, w, tip=False, moss=8)
+    c = trunk(rng, 7, RUN + 4, 3)
+    for x in range(RUN):                       # the leaning trunk the steps are let into
+        y = round(foot - line(x + 0.5) + 0.7 * ((x / RUN * 2 - 1) ** 2)) + 3
+        for q in range(6):
+            if y + q <= foot:
+                near.put(x, y + q, shade(c[x, q], (1.35, 1.2, 1.05, 0.85, 0.6, 0.35)[q]))
+    for x, w, out in ends:                     # the steps' sawn ends on it
+        y = round(foot - line(x + w / 2)) + 1
+        for q in range(4):
+            for i in range(w):
+                if (q in (0, 3) and i in (0, w - 1)):
+                    continue
+                col = TIP[2] if 0 < q < 3 and 0 < i < w - 1 else TIP[3] if q == 0 else BARK[1]
+                near.put(x + i, y + q + (out > 1), shade(col, rng.uniform(0.86, 1.04)))
+    tops = []
+    for x in (0, 23, RUN - 6):                 # the near posts and pole, up to the hip
+        y = round(foot - line(x + 2.5)) + 3
+        t = max(0, y - P - 2 - rng.randrange(0, 3))
+        post(near, rng, x, t, min(y + 6, foot + 1), 5)
+        tops.append((x + 2, t + 6))
+    for a, b in zip(tops, tops[1:]):
+        pole(near, rng, a[0], a[1], b[0], b[1], 3, 1.0)
+    for x, t in tops:
+        lashing(near, x - 2, t, 5)
+    footing(near, rng, 0, 9, foot - 4, 4 + DOWN)
+    footing(near, rng, 22, 31, foot - 3, 3 + DOWN)
+    footing(near, rng, RUN - 9, RUN, foot - 3, 3 + DOWN)
     return back, near
 
 

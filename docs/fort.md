@@ -27,7 +27,7 @@ Items `wooden_wall` / `wooden_gate` / `wooden_tower` / `wooden_stairs` (`ItemDat
   edge (log face, near stakes); towers a `roof` too. Gates draw their walkway in front, over whoever passes under,
   unless he is up there himself. What hides him turns see-through (`_fade_over`).
 - The palisade (0.1.152): eight kinds of every wall piece (`_variant`), trunks of uneven thickness, height and lean cut from the OpenArt sheets by `make_house_sheets.py`, weathered,
-  mossy at the foot, on field stones (`FOOT` px before the wall's line), withies round the rail; roofs on towers and gates. In winter snow lies on them (`fort()` in
+  mossy at the foot, on field stones (`FOOT` px before the wall's line), withies round the rail; roofs on towers and gates. Stairs: split logs of uneven width let into two leaning trunks, a pole lashed to a few posts to hold on to, firewood stacked dry underneath (side stairs). In winter snow lies on them (`fort()` in
   `make_season_art.py`: run it after `make_fort_art.py`).
 - Physics: pieces are solid on layer world; stairs have rails there and a full block on layer 8 `stairs` for monsters.
 - The camp's own walls: `TownPlan.wall_cells()`, `TOWERS`, `GATES`, `STAIRS` (cells). They are ordinary pieces. A save
