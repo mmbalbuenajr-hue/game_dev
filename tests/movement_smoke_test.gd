@@ -2029,8 +2029,8 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	menu.show_page(3)
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
-	_check(moves.size() == 12 and skills.size() == 8 and skills[0][0] == "HHH" and (skills[0][1] as AttackData).id == &"shield_slam"
-		and skills[1][1] == null, "combo skills: four attacks, Shield Slam, seven locked")
+	_check(moves.size() == 12 and skills.size() == 8 and skills[0][0] == "HHL" and (skills[0][1] as AttackData).id == &"crushing_slash"
+		and skills[1][0] == "HHH" and (skills[1][1] as AttackData).id == &"shield_slam" and skills[2][1] == null, "combo skills: four attacks, Crushing Slash, Shield Slam, six locked")
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
 	menu.show_page(4)
@@ -2567,6 +2567,7 @@ func _combat_checks() -> void:
 	Input.action_release(&"block")
 	await create_timer(0.3).timeout
 	await _shield_slam_checks(start, spawner, root_data, shield, sword, ahead)
+	await _crushing_slash_checks(start, spawner, root_data, shield, sword, ahead)
 
 	# --- block
 	player.stamina = player.max_stamina
@@ -3992,6 +3993,168 @@ func _hold(actions: Array[StringName], seconds: float) -> void:
 		Input.action_release(a)
 
 
+## Crushing Slash, the finisher of shield, shield, sword (HHL), against a Standard (no armor) and an Armored dummy:
+## its place in the combos, damage and poise by the shared formula, the armor it takes (after its own hit, 5 s,
+## refreshed, never stacked, given back), the focused arc, timing and the way back to guard.
+func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: MonsterData, shield: ItemData,
+		sword: ItemData, ahead: Vector2) -> void:
+	var crush := load("res://data/attacks/crushing_slash.tres") as AttackData
+	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
+	var slam := load("res://data/attacks/shield_slam.tres") as AttackData
+	var bash := load("res://data/attacks/shield_bash.tres") as AttackData
+	var status := load("res://data/status/sundered_armor.tres") as StatusEffectData
+	var wc := player.weapon_class()
+	# 1, 2: the combos.
+	var third := {}
+	for seq: String in wc.reserved_sequences:
+		var tracker := ComboTracker.new(wc)
+		var last: AttackData
+		for l in seq:
+			last = tracker.advance(&"light" if l == "L" else &"heavy")["attack"]
+			tracker.attack_finished()
+		third[seq] = last.id
+	_check(third["HHL"] == &"crushing_slash" and third["HHH"] == &"shield_slam", "shield, shield, sword ends in the Crushing Slash; three shield blows in the Shield Slam")
+	_check(["LLL", "LHL", "HLL"].all(func(q: String) -> bool: return third[q] == &"sword_heavy_1")
+		and ["LLH", "LHH", "HLH"].all(func(q: String) -> bool: return third[q] == &"shield_bash"), "the other six combos are as they were (%s)" % str(third))
+	# 12: the clip.
+	var frames := player.sprite.sprite_frames
+	var whole := true
+	for f: String in ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"]:
+		var anim := StringName("crushing_slash_" + f)
+		whole = whole and frames.has_animation(anim) and frames.get_frame_count(anim) == 15 and player.can_play(anim) \
+			and player.rig.data.has_held_pose(anim) and player.rig.data.frames[String(anim)].size() == 15 \
+			and player.rig.data.joints(anim, 14)[4].distance_to(player.rig.data.joints(StringName("sword_heavy_1_" + f), 13)[4]) < 3.0
+	_check(whole, "drawn in all 8 directions, 15 frames, sword and shield in hand, ending on the guard")
+	var secs := player._frames_seconds(&"crushing_slash_east", 0, 14) / crush.speed_scale
+	var up := player._frames_seconds(&"crushing_slash_east", 0, 6) / crush.speed_scale
+	_check(secs >= 0.75 and secs <= 0.95 and up > 0.3, "it takes %.2f s (0.75-0.95), %.2f s of it winding up" % [secs, up])
+	_check(crush.hit_frames.size() == 1 and &"impact" in crush.events.get(crush.hit_frames[0], []) and crush.sound == &"crushing_slash"
+		and crush.trail_frames.x < crush.hit_frames[0] and crush.trail_frames.y >= crush.hit_frames[0]
+		and ResourceLoader.exists("res://assets/audio/sfx/crushing_slash.tres"), "one hit; sound, trail and sparks on its frame")
+
+	var standard := root_data.duplicate() as MonsterData
+	standard.max_health = 9999.0
+	standard.max_poise = 500.0
+	standard.multipliers = {}
+	standard.armor = 0.0
+	var armored := standard.duplicate() as MonsterData
+	armored.armor = 20.0
+	var from := Vector2(-10, 0)
+	var make := func(d: MonsterData, at: Vector2) -> Monster:
+		var m := spawner.spawn(d, at)
+		m.set_physics_process(false)
+		return m
+	var std: Monster = make.call(standard, start + Vector2(220, 0))
+	var arm: Monster = make.call(armored, start + Vector2(220, 40))
+	await process_frame
+	# 3, 4: damage and poise.
+	var plain := DamageCalc.resolve(crush, sword, std.defense())
+	_check(is_equal_approx(plain.health_damage, sword.base_damage * 1.6) and plain.by_type.keys() == [&"slash"], "Standard dummy: 1.6x the sword, slashing (%.1f)" % plain.health_damage)
+	var hit := DamageCalc.resolve(crush, sword, arm.defense())
+	_check(is_equal_approx(hit.health_damage, sword.base_damage * 1.6 * 20.0 / 40.0), "Armored dummy (armor 20): half of it (%.1f)" % hit.health_damage)
+	_check(is_equal_approx(hit.poise_damage, crush.poise_damage * (1.0 - armored.poise_resistance)) and crush.poise_damage > cut.poise_damage * 1.5
+		and crush.poise_damage < slam.poise_damage, "high poise damage (%.0f: heavy cut %.0f, Shield Slam %.0f)" % [crush.poise_damage, cut.poise_damage, slam.poise_damage])
+	# 6: its own hit gains nothing.
+	var before := DamageCalc.resolve(cut, sword, arm.defense()).health_damage
+	var before_blunt := DamageCalc.resolve(bash, shield, arm.defense()).health_damage
+	var hp := arm.health
+	AttackResolver.hit(arm, crush, sword, null, arm.global_position + from)
+	_check(is_equal_approx(hp - arm.health, hit.health_damage), "the slash itself still meets the whole armor (%.1f)" % (hp - arm.health))
+	_check(arm.statuses.has(&"sundered_armor") and is_equal_approx(arm.defense().effective_armor(), 16.0) and arm.is_weakened(), "then 20%% of the armor is gone, and shown (20 -> %.0f)" % arm.defense().effective_armor())
+	# 7, 8: whatever follows does.
+	var after := DamageCalc.resolve(cut, sword, arm.defense()).health_damage
+	var ratio := (20.0 / (20.0 + 16.0 * (1.0 - cut.armor_penetration))) / (20.0 / (20.0 + 20.0 * (1.0 - cut.armor_penetration)))
+	_check(is_equal_approx(after / before, ratio) and DamageCalc.resolve(bash, shield, arm.defense()).health_damage > before_blunt, "every later physical blow bites deeper, as the formula says (%.2f -> %.2f)" % [before, after])
+	var fire := DamageCalc.mitigate({&"fire": 10.0}, arm.defense())
+	_check(is_equal_approx(fire[&"fire"], 10.0), "fire never minded armor")
+	# 10: again: refreshed, not stacked.
+	arm.statuses.tick(3.0)
+	AttackResolver.hit(arm, crush, sword, null, arm.global_position + from)
+	_check(arm.statuses.stacks(&"sundered_armor") == 1 and is_equal_approx(arm.defense().armor_weakened, 0.2)
+		and is_equal_approx(arm.statuses.time_left(&"sundered_armor"), status.duration) and is_equal_approx(status.duration, 5.0), "a second one starts the 5 s anew and doesn't stack")
+	# 9, 11: over after 5 s.
+	arm.statuses.tick(4.9)
+	var still := arm.statuses.has(&"sundered_armor")
+	arm.statuses.tick(0.15)
+	_check(still and not arm.statuses.has(&"sundered_armor") and is_equal_approx(arm.defense().effective_armor(), 20.0)
+		and is_equal_approx(DamageCalc.resolve(cut, sword, arm.defense()).health_damage, before), "after 5 s its armor is whole again")
+	arm.statuses.resistances = {&"sundered_armor": 1.0}
+	AttackResolver.hit(arm, crush, sword, null, arm.global_position + from)
+	_check(not arm.statuses.has(&"sundered_armor"), "an immune foe keeps its armor")
+	std.take_hit(99999.0, player.global_position)
+	arm.take_hit(99999.0, player.global_position)
+
+	# 5: a focused arc in front.
+	var center := start + Vector2(0, -6)
+	var got := {}
+	var probes := {"front": Vector2(24, 4), "diagonal": Vector2(16, 16), "beside": Vector2(0, 34), "behind": Vector2(-26, 0), "far": Vector2(60, 0)}
+	for key: String in probes:
+		var m: Monster = make.call(standard, center + probes[key])
+		await physics_frame
+		got[key] = m in AttackResolver.targets(get_root().get_tree(), crush, center, Vector2.RIGHT)
+		m.take_hit(99999.0, player.global_position)
+		await process_frame
+	_check(got["front"] and got["diagonal"] and not got["beside"] and not got["behind"] and not got["far"] and crush.arc_degrees < cut.arc_degrees,
+		"only what stands before him is hit (%s)" % str(got))
+
+	# 13-15: the live combo.
+	player.global_position = start
+	player.reset_physics_interpolation()
+	player.stamina = player.max_stamina
+	player.combo.reset()
+	await create_timer(0.3).timeout
+	var target: Monster = make.call(armored, start + Vector2(20, -2))
+	await physics_frame
+	var started: Array = []
+	var seen: Array = []
+	var struck_at := [-1]
+	var on_start := func(a: AttackData, _s: String) -> void: started.append(a.id)
+	var on_struck := func(k: int) -> void:
+		if player.current_attack() == crush:
+			seen.append(k)
+			struck_at[0] = player.sprite.frame
+			struck_at.append(player.sprite.speed_scale)
+	player.attack_started.connect(on_start)
+	player.struck.connect(on_struck)
+	for i in 3:
+		var waited := 0.0
+		while player.is_attacking() and player.sprite.frame < player.current_attack().buffer_from_frame and waited < 2.0:
+			await create_timer(0.02).timeout
+			waited += 0.02
+		player.combat_input(&"heavy" if i < 2 else &"light", ahead)
+		waited = 0.0
+		while started.size() < i + 1 and waited < 2.0:
+			await create_timer(0.02).timeout
+			waited += 0.02
+	_check(started == [&"shield_bash", &"shield_swipe", &"crushing_slash"], "right, right, left: bash, swipe, Crushing Slash (%s)" % str(started))
+	player.combat_input(&"light", ahead) # too early: not remembered
+	var left := 3.0
+	while player.is_attacking() and left > 0.0:
+		await create_timer(0.02).timeout
+		left -= 0.02
+	await create_timer(0.1).timeout
+	player.attack_started.disconnect(on_start)
+	player.struck.disconnect(on_struck)
+	_check(seen == [1] and struck_at[0] == crush.hit_frames[0] and struck_at[1] == 0.0, "it strikes once, on its impact frame, and the blow holds for a moment")
+	_check(target.statuses.has(&"sundered_armor"), "the foe's armor is split")
+	_check(started.size() == 3 and not player.is_attacking() and player.combo_sequence() == "" and player.combat_stance
+		and String(player.sprite.animation).begins_with("combat_idle"), "clicks in the wind-up are ignored; then he is back on guard, the combo over")
+	target.take_hit(99999.0, player.global_position)
+	# 14: Shift and Space cut it short, as any attack.
+	player.stamina = player.max_stamina
+	player._dash_cooldown_left = 0.0
+	player.combo.reset()
+	for i in 2:
+		player.combo.advance(&"heavy")
+		player.combo.attack_finished()
+	player.combat_input(&"light", ahead)
+	await create_timer(0.05).timeout
+	var on := player.current_attack() == crush
+	_check(on and player.dash(Vector2.DOWN) and not player.is_attacking(), "a dash cancels it")
+	await create_timer(0.6).timeout
+	player._dash_cooldown_left = 0.0
+
+
 ## Shield Slam, the shield chain's finisher (HHH), against training dummies made from the rootling:
 ## Standard (no resistances), Heavy (half stun resistance, tough poise), Reactive (caught winding up)
 ## and a Boss (never stunned). Stun, diminishing returns, poise, boss resistance, combo damage,
@@ -4004,7 +4167,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
 	var wc := player.weapon_class()
 	_check(slam != null and wc.finisher_for("HHH") == slam and slam.finisher_sequence == "HHH"
-		and wc.finisher_for("LLL") == null, "Shield Slam is the HHH finisher (the only finisher made)")
+		and wc.finisher_for("LLL") == null, "Shield Slam is the HHH finisher")
 	_check(slam.source == AttackData.Source.SECONDARY and is_equal_approx(slam.damage_scale, 1.2)
 		and slam.split_for(shield).keys() == [&"blunt"], "1.2x the shield's power, blunt")
 	# Attack weight (the overhaul kept each attack's length within a few hundredths of a second): shield
@@ -5966,7 +6129,7 @@ func _conquest_town_checks() -> void:
 	await _frames(2)
 	_check(g.state == ConquestTableGame.State.FIGHT, "they play on")
 	var digest := ConquestMatch.between_two(g.armies[0], g.armies[1], g.dice[0], null, g.dice[1]).digest
-	p.global_position = Vector2(60, 60) * 16.0
+	p.global_position = Vector2(163, 148) * 16.0 # far off, but inside the walls: in the forest wolves got him now and then
 	p.reset_physics_interpolation()
 	var many := int(club.records.book("godric")["n"])
 	for i in 6000:

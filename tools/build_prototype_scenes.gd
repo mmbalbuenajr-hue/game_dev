@@ -36,6 +36,7 @@ const ANIMS := [
 	["shield_slam", 14.0, false], # the shield chain's finisher (HHH): shield raised overhead, slammed into the ground
 	["sword_heavy_1", 14.0, false], # heavy attack 1 (right click): diagonal cut
 	["sword_heavy_2", 14.0, false], # heavy attack 2: horizontal sweep
+	["crushing_slash", 14.0, false], # finisher HHL (tools/crushing_slash_builder.gd puts it in without this script)
 	["block_raise", 18.0, false], # Shift in combat stance: shield up...
 	["block_hold", 5.0, true], # ...and held
 	["block_walk", 8.0, true], # ...or held up while shuffling along (30% speed)
@@ -56,6 +57,7 @@ const FRAME_TIMING := {
 	# guard, wind-up x3, held at the top, accelerate, IMPACT, follow-through x2, recover x4, guard (14)
 	"sword_heavy_1": [1.0, 1.0, 1.1, 1.2, 1.5, 0.5, 1.3, 1.0, 1.0, 0.9, 0.9, 0.8, 0.8, 0.8],
 	"sword_heavy_2": [1.0, 1.0, 1.1, 1.2, 1.4, 0.5, 1.0, 1.1, 1.1, 1.0, 0.9, 0.8, 0.8, 0.8],
+	"crushing_slash": [0.7, 0.9, 0.9, 1.0, 1.1, 1.9, 0.5, 1.7, 1.1, 1.4, 0.9, 0.9, 0.8, 0.8, 0.8],
 	"block_raise": [0.8, 0.7, 0.9, 1.2, 1.3, 1.0],
 	"block_hit_light": [0.6, 1.4, 1.0, 1.0, 1.0],
 	"block_hit_heavy": [0.6, 1.2, 1.6, 1.2, 1.0, 1.0, 1.0, 1.0],
@@ -444,7 +446,7 @@ const WEAPON_CLASSES := [
 	{"id": "sword_shield", "display_name": "Sword & Shield",
 		"chains": {&"light": ["sword_heavy_1", "sword_heavy_2", "sword_heavy_1"], &"heavy": ["shield_bash", "shield_swipe", "shield_bash"]},
 		"reserved": ["LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH"], "items": ["knight_sword"],
-		"finishers": {"HHH": "shield_slam"}},
+		"finishers": {"HHH": "shield_slam", "HHL": "crushing_slash"}},
 ]
 ## Potions beside the orbs (data/potions/<id>.tres, made once; designer edits kept): restore `amount`
 ## over `seconds`, `max_charges` drinks, refilled by resting at the bonfire. Flask art:
@@ -545,7 +547,7 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
 	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
-	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "shield_block": 3, "shield_break": 2, "shield_ready": 1, "puddle_step": 4,
+	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "crushing_slash": 3, "shield_block": 3, "shield_break": 2, "shield_ready": 1, "puddle_step": 4,
 	"fishing_cast": 2, "bobber_plop": 3, "fish_nibble": 3, "fish_bite": 2, "reel_click": 3, "line_strain": 2,
 	"line_warning": 2, "fish_splash": 3, "line_snap": 2, "fish_catch": 2, "fish_approach": 2,
 	"reel_good": 3, "reel_perfect": 2, "reel_miss": 3, "pant": 3}

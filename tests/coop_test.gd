@@ -123,6 +123,10 @@ func _host() -> void:
 	var root_m := spawner.spawn(load("res://data/monsters/rootling.tres") as MonsterData, body.knight.global_position + Vector2(24, 0))
 	_check(await _until(func() -> bool: return body.health_share < 0.99, 20.0), "a rootling goes for her and hurts her (%.2f)" % body.health_share)
 	_check(root_m._player == body.knight, "it minds the nearest hunter")
+	var crush := load("res://data/attacks/crushing_slash.tres") as AttackData
+	AttackResolver.hit(root_m, crush, load("res://data/items/knight_sword.tres") as ItemData, p, p.global_position)
+	_check(root_m.is_weakened(), "the host's Crushing Slash splits its armor, for her blows too")
+	await create_timer(1.5).timeout
 	root_m.take_hit(9999.0, p.global_position)
 	# she blocks a blow
 	_check(await _until(func() -> bool: return body.knight._blocking, 20.0), "she raises her shield")
@@ -366,6 +370,7 @@ func _guest() -> void:
 	p.set_combat_stance(false, false)
 	var before := p.health
 	_check(await _until(func() -> bool: return p.health < before, 25.0), "a rootling hurts her (%.0f)" % p.health)
+	_check(await _until(func() -> bool: return get_nodes_in_group(&"monster").any(func(m: Monster) -> bool: return m.puppet and m.is_weakened()), 6.0), "she sees that its armor is split")
 	await create_timer(1.2).timeout
 	p.set_combat_stance(true, false)
 	Input.action_press(&"block")

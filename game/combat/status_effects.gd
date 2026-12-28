@@ -10,6 +10,8 @@ extends Node
 
 signal effect_added(effect: StatusEffectData)
 signal effect_removed(effect: StatusEffectData)
+## An effect that was already there was applied again (its time, stacks or length changed).
+signal effect_refreshed(effect: StatusEffectData)
 
 ## The combatant these effects belong to.
 var owner_target: Node
@@ -67,6 +69,7 @@ func apply(effect: StatusEffectData, amount: float = 1.0, source: Node = null, d
 			StatusEffectData.Refresh.EXTEND:
 				e["left"] = minf(float(e["left"]) + effect.duration, effect.max_duration)
 		e["source"] = source
+		effect_refreshed.emit(effect)
 		return true
 	_add(effect, mini(stacks, effect.max_stacks), effect.duration, source)
 	return true

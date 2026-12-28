@@ -535,6 +535,25 @@ def shield_slam(seed: int) -> np.ndarray:
     return finish(1.3 * thud + 0.8 * punch + 0.3 * clang + 0.5 * crack + 1.1 * rumble + 0.5 * patter, 0.9)
 
 
+def crushing_slash(seed: int) -> np.ndarray:
+    """Crushing Slash: a big blade's low rush of air, then steel biting deep: a hard crack, a heavy body under it
+    and the blade ringing dully on."""
+    rng = np.random.default_rng(seed)
+    dur = 0.85
+    t = t_axis(dur)
+    hit = 0.035
+    rush = band(rng.normal(0, 1, t.size), 260, 1900) * np.clip(t / hit, 0, 1) ** 2 * np.exp(-np.clip(t - hit, 0, None) / 0.07)
+    s = np.clip(t - hit, 0, None)
+    on = t >= hit
+    f0 = rng.uniform(78, 92)
+    body = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 1.3 * np.exp(-s / 0.016))) / RATE) * np.exp(-s / 0.09) * on
+    crack = band(rng.normal(0, 1, t.size), 900, 6500) * np.exp(-s / 0.013) * on
+    steel = ring(rng, s, (rng.uniform(410, 470), rng.uniform(960, 1060), rng.uniform(1720, 1900), rng.uniform(2850, 3150), rng.uniform(4300, 4700)),
+                 (0.06, 0.24)) * on
+    scrape = band(rng.normal(0, 1, t.size), 2200, 5200) * np.exp(-s / 0.08) * on
+    return finish(0.8 * rush + 1.25 * body + 0.9 * crack + 0.42 * steel + 0.28 * scrape, 0.85)
+
+
 def shield_block(seed: int) -> np.ndarray:
     """A blow on the raised shield: a hard knock on the boards and a short dull ring off the iron boss."""
     rng = np.random.default_rng(seed)
@@ -1151,6 +1170,7 @@ SETS = {
     "owl_screech": (owl_screech, 2),
     "town_bell": (town_bell, 1),
     "lute_string": (lute_string, 2),
+    "crushing_slash": (crushing_slash, 3),
 }
 
 

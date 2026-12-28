@@ -50,7 +50,7 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
 - **StatusEffectData** / **StatusEffects** handle id, duration, strength, stack limit, refresh rule
   (refresh / add stack / extend / ignore), tick interval, resistances (per monster), source, expiry
   (remove all / one stack), buildup, conditions (damage type, minimum damage) and reapply cooldown.
-  - Kinds: `MODIFIER` (armor, armor_reduction, damage_taken, poise_taken, speed), `DOT`, and `CROWD`.
+  - Kinds: `MODIFIER` (armor, armor_reduction, armor_weakened, damage_taken, poise_taken, speed), `DOT`, and `CROWD`.
   - Sword & Shield uses `armor_break` (shield swipe) and `bleeding` (sword buildup).
   - `vulnerable`, `guarded`, `slowed` and `stun` are ready for later attacks.
 - **CrowdControlRules** (`data/combat/crowd_control.tres`) sets diminishing returns per category.
@@ -82,10 +82,12 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
 3. **Type.** `× target multiplier[type]`: below 1 is resistance, above 1 is vulnerability, and a
    missing type counts as 1.
 4. **Armor** (physical types only).
-   - Effective armor = `max(armor − armor_reduction, 0) × (1 − armor_penetration)`.
+   - Effective armor = `max(armor × (1 − armor_weakened) − armor_reduction, 0) × (1 − armor_penetration)`.
    - Damage `× 20 / (20 + effective armor)`.
    - **Armor reduction** is a status on the target. It lasts and helps every later hit, from any
      attacker.
+   - **Armor weakened** is a status too, a share of the armor (0.2 = 20%; Sundered Armor, the Crushing Slash), so it
+     is worth more the more armor there is. `Defense.effective_armor()`.
    - **Armor penetration** belongs to one attack and helps only that hit.
    - Percentages, not flat subtraction, so fast multi-hit weapons and slow heavy ones lose the same
      share to armor.
@@ -168,6 +170,21 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - hit area: a circle of 40 px round him (CIRCLE shape), hitting each foe once on frame 6; knockback
     130 outward; a small 5 px step in.
   - The aim is locked while it plays; Shift or Space cancel it; after it the combo starts over.
+- **Crushing Slash** (finisher HHL: right, right, left click; `data/attacks/crushing_slash.tres`, clip `crushing_slash`,
+  15 frames, 0.88 s at speed 1.25): the shield comes in to the chest, the sword goes up over the far shoulder (held),
+  then hips, step and weight bring it down across in a deep lunge; it carries on past his hip and he gathers himself.
+  Built to open armor for what follows, not for damage of its own:
+  - × 1.6 of the sword's power, slash, no penetration; poise 26 (heavy cut 16, Shield Slam 34); stagger 2.2; knockback 115;
+  - a narrow arc (45° each side, 31 px), one hit on frame 7; 9 px step; 0.40 s of wind-up and a long recovery (the next
+    input is taken from frame 9, cancels from 12), so a poorly timed one is punished; Shift and Space cut it short as always;
+  - **Sundered Armor** (`data/status/sundered_armor.tres`): 20% of the foe's armor gone for 5 s, after the slash's own
+    damage; a second one starts the 5 s anew and never stacks; it adds to Armor Break; every later physical hit gains, the
+    other hunters' too (co-op: the host keeps it, `mweak` shows it to the guests);
+  - looks: a thick rounded trail (`trail_inner`, `trail_seconds`, `trail_arc` in AttackData), metal sparks off a foe with
+    armor (`armor_sparks`), a plate that splits and flying chips when the armor gives, then a small cracked shield beside its
+    health bar while it lasts (blinks in the last second; not on foes without armor), the `crushing_slash` sound,
+    hitstop 0.11 s, camera shake 2.5.
+  - All its numbers are in the two .tres files. Clip: `tools/make_crushing_slash.py`, then `tools/crushing_slash_builder.gd`.
 - **Block**:
   - stops 80% of a hit inside 70° of his facing;
   - wears the shield, not his stamina: `Player.shield` loses the blow's full damage out of
@@ -184,7 +201,7 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
   (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`
   under its sequence, the chain's standard third attack plays and `Player.finisher_started(sequence,
-  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Shield Slam.
+  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Shield Slam; HHL, Crushing Slash.
 - **Cancels**: Space (dash) and a fresh Shift press (block) cut any attack short, wind-up included.
 - **Input buffer**: from an attack's `buffer_from_frame` the next input is remembered (earlier presses are ignored, so mashing does nothing). From
   `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on

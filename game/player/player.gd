@@ -790,6 +790,8 @@ func _deliver_attack(first: bool) -> int:
 				var kind: StringName = split.keys()[0] if not split.is_empty() else &"blunt"
 				ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, kind,
 					h.health_damage / 6.0 + h.poise_damage / 20.0)
+				if attack.armor_sparks and m.data.armor > 0.0:
+					ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, &"metal", h.poise_damage / 20.0)
 	last_swing_hits = hits
 	if first:
 		AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
@@ -2054,9 +2056,10 @@ func _feed_trail() -> void:
 		# The grip is the sprite's origin (its offset is set from the grip); the blade's tip is the
 		# texture's top far corner (icons are drawn handle bottom-left, blade up-right; mirrored when flipped).
 		var tip_local := held.offset + (Vector2(1, 1) if held.flip_h else Vector2(size.x - 1, 1))
-		inner = held.global_transform * (tip_local * 0.35)
+		inner = held.global_transform * (tip_local * _attack.trail_inner)
 		outer = held.global_transform * tip_local
-	_trail.feed(inner, outer, _attack.trail_color)
+	_trail.feed(inner, outer, _attack.trail_color, _attack.trail_seconds,
+		held.global_transform.origin if _attack.trail_arc else Vector2.INF)
 
 
 ## Puts the camera straight on him (after a jump such as waking at camp), with no catching up.

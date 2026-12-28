@@ -353,5 +353,27 @@
       {"pelvis": [0, 0.005, -0.048], "hips": -15, "chest": -10, "lean": [7, 0], "head": [-8, 0], "right_foot": [0.07, -0.065, 0], "left_foot": [-0.06, 0.11, 0], "right_hand": [0.187, 0.07, 0.108], "left_hand": [-0.108, 0.162, 0.17], "left_elbow": [-0.3, 0, -1]},
       {"pelvis": [0, 0, -0.04], "hips": -15, "chest": -10, "lean": [6, 0], "head": [-8, 0], "right_foot": [0.07, -0.07, 0], "left_foot": [-0.06, 0.09, 0], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "left_elbow": [-0.3, 0, -1]}
     ]
+  },
+  "crushing_slash": {
+    "group": "none: put together by tools/make_crushing_slash.py",
+    "action_description": "backhand crushing cut: from over the left shoulder down across to the right hip",
+    "note": "Crushing Slash (HHL). Hit index 7.",
+    "frames": [
+      {"pelvis": [0, 0, -0.04], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "tool": [0.35, 0.3, 0.9]},
+      {"pelvis": [0, -0.015, -0.045], "right_hand": [0.17, 0.07, 0.13], "left_hand": [-0.06, 0.1, 0.17], "tool": [0.3, 0.1, 0.95]},
+      {"pelvis": [0, -0.02, -0.045], "right_hand": [0.05, 0.14, 0.2], "left_hand": [-0.09, 0.1, 0.17], "tool": [0.3, 0.1, 0.95]},
+      {"pelvis": [0, -0.026, -0.04], "right_hand": [-0.07, 0.13, 0.27], "left_hand": [-0.12, 0.12, 0.16], "tool": [-0.5, -0.2, 0.85]},
+      {"pelvis": [0, -0.03, -0.035], "right_hand": [-0.13, 0.08, 0.32], "left_hand": [-0.13, 0.12, 0.15], "tool": [-0.55, -0.6, 0.55]},
+      {"pelvis": [0, -0.036, -0.045], "right_hand": [-0.14, 0.06, 0.33], "left_hand": [-0.13, 0.12, 0.15], "tool": [-0.5, -0.72, 0.45]},
+      {"pelvis": [0, 0.02, -0.05], "right_hand": [-0.02, 0.21, 0.3], "left_hand": [-0.15, 0.08, 0.15], "tool": [-0.72, 0.35, 0.6]},
+      {"pelvis": [0, 0.05, -0.078], "right_hand": [0.2, 0.24, 0.1], "left_hand": [-0.2, 0.02, 0.09], "tool": [0.6, 0.68, -0.34]},
+      {"pelvis": [0, 0.054, -0.082], "right_hand": [0.29, 0.09, 0.03], "left_hand": [-0.22, -0.01, 0.08], "tool": [0.74, 0.5, -0.44]},
+      {"pelvis": [0, 0.054, -0.086], "right_hand": [0.3, 0.05, 0.02], "left_hand": [-0.22, -0.02, 0.08], "tool": [0.78, 0.4, -0.46]},
+      {"pelvis": [0, 0.04, -0.07], "right_hand": [0.28, 0.06, 0.06], "left_hand": [-0.19, 0.03, 0.11], "tool": [0.78, 0.3, -0.15]},
+      {"pelvis": [0, 0.028, -0.058], "right_hand": [0.24, 0.07, 0.09], "left_hand": [-0.15, 0.1, 0.155], "tool": [0.62, 0.4, 0.45]},
+      {"pelvis": [0, 0.015, -0.05], "right_hand": [0.2, 0.1, 0.1], "left_hand": [-0.13, 0.135, 0.155], "tool": [0.4, 0.4, 0.8]},
+      {"pelvis": [0, 0.005, -0.043], "right_hand": [0.18, 0.098, 0.102], "left_hand": [-0.115, 0.155, 0.163], "tool": [0.36, 0.32, 0.88]},
+      {"pelvis": [0, 0, -0.04], "right_hand": [0.185, 0.09, 0.105], "left_hand": [-0.11, 0.16, 0.165], "tool": [0.35, 0.3, 0.9]}
+    ]
   }
 }

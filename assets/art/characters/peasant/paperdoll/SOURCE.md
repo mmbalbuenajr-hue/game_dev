@@ -152,6 +152,12 @@ clip (3 per direction), 42-63 to dress with the three knight items.
 | combat_walk_back | 8 | d2c9989d-e5c2-4436-bfca-b7f58322da97 | walkback2 |
 | combat_dodge | 10 | 4635c4d2-7184-4e49-9ec3-13e842e37545 | dodge |
 
+**crushing_slash** (15 frames, the HHL finisher): not PixelLab. Put together by `tools/make_crushing_slash.py` from legs,
+torso and head of the heavy cut, heavy sweep and shield bash, lined up by their 3D poses, with the sword arm painted
+where none of them holds it; all layers (body, helmless, chest, legs, helm) alike. Its poses follow one OpenArt sheet
+(`source/knight/oa_crushing_slash.png`, GPT Image 2.5 Sunburst, history 44Pn8GhriTjb6ooZDaiW, 10 credits), which is only a
+guide: drawn far finer than he is, so nothing of it is in the game. New clips can be made this way without credits.
+
 Strafes: a first try with both feet spreading at once (188467e2-…, 92c0a84b-…, unused) had PixelLab
 drop him into the splits on the wide frames: keep the feet within ~0.22 box units and move one foot at a
 time. New clips are cheapest to try in two directions (south, east) first, then add the other six to the

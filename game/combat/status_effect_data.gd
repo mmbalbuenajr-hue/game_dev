@@ -5,8 +5,8 @@ extends Resource
 ## component (monsters have one; any node can). See docs/combat.md.
 ##
 ## Kinds:
-##   MODIFIER  changes a stat while active: `stat` += strength per stack (armor, damage_taken,
-##             poise_taken, speed; damage_taken / poise_taken / speed are fractions, +0.25 = 25% more).
+##   MODIFIER  changes a stat while active: `stat` += strength per stack (armor, armor_reduction,
+##             armor_weakened (a share of its armor), damage_taken, poise_taken, speed; damage_taken / poise_taken / speed are fractions, +0.25 = 25% more).
 ##   DOT       deals `strength` damage of `damage_type` every `tick_interval` per stack (through
 ##             DamageCalc, as a DOT delivery: no crit, no poise, armor applies only if `dot_uses_armor`).
 ##   CROWD     a crowd-control effect (stun, root, freeze...): asks the target's crowd-control rules
@@ -36,7 +36,7 @@ enum Expire { REMOVE_ALL, REMOVE_STACK }
 @export var expire: Expire = Expire.REMOVE_ALL
 
 @export_group("Modifier")
-## armor / damage_taken / poise_taken / speed (see the kinds above).
+## armor / armor_reduction / armor_weakened / damage_taken / poise_taken / speed (see the kinds above).
 @export var stat: StringName = &""
 
 @export_group("Damage over time")

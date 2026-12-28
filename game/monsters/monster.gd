@@ -14,6 +14,8 @@ extends CharacterBody2D
 signal died(monster: Monster)
 ## Its poise ran out (it is interrupted and vulnerable for data.vulnerable_time).
 signal poise_broken(monster: Monster)
+## Its armor was weakened (or weakened anew) for `seconds`.
+signal armor_weakened(monster: Monster, seconds: float)
 ## Any damage taken (after mitigation).
 signal damaged(monster: Monster, amount: float)
 
@@ -81,6 +83,7 @@ var _poise_wait: float = 0.0 # seconds before poise regenerates
 var _hitstop: float = 0.0
 var _fx: Node2D # dizzy stars over its head while broken / stunned
 var _fx_time: float = 0.0
+var _weak_left: float = 0.0 # seconds its cracked-armor mark still shows
 
 
 func _ready() -> void:
@@ -100,6 +103,8 @@ func _ready() -> void:
 	statuses.owner_target = self
 	statuses.resistances = data.status_resistances
 	add_child(statuses)
+	statuses.effect_added.connect(_on_status)
+	statuses.effect_refreshed.connect(_on_status)
 	collision_layer = LAYER_ENEMIES
 	collision_mask = MASK
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -218,6 +223,10 @@ func _fade_marks(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
 		_sprite.modulate = Color(1, 1, 1).lerp(Color(2.2, 0.9, 0.9), _flash)
+	if _weak_left > 0.0:
+		_weak_left -= delta
+		if _weak_left < 1.1:
+			_fx.queue_redraw()
 
 
 ## Monsters stand neither inside him nor inside each other: movement into that space slides along its
@@ -506,6 +515,7 @@ func defense() -> DamageCalc.Defense:
 	d.multipliers = data.multipliers
 	d.armor = data.armor + statuses.modifier(&"armor")
 	d.armor_reduction = statuses.modifier(&"armor_reduction")
+	d.armor_weakened = statuses.modifier(&"armor_weakened")
 	d.damage_taken = statuses.modifier(&"damage_taken") + (data.vulnerable_damage_bonus if state == State.BROKEN else 0.0) \
 		+ (LIGHT_WOUND if data.corrupted and NightVision.lit(get_tree(), global_position) else 0.0)
 	d.poise_resistance = data.poise_resistance
@@ -529,6 +539,26 @@ func apply_crowd_control(category: StringName, duration: float, _source: Node = 
 		state = State.STUNNED
 		_timer = got
 	return got
+
+
+func _on_status(effect: StatusEffectData) -> void:
+	if effect.stat == &"armor_weakened" and state != State.DEAD:
+		show_weakened(effect.duration)
+		armor_weakened.emit(self, effect.duration)
+
+
+## Shows that its armor is weakened: chips fly, and a cracked shield stands by its health bar for `seconds`. (A
+## creature without armor has none to lose.) In co-op a guest's copy is told by the host.
+func show_weakened(seconds: float) -> void:
+	if data.armor <= 0.0:
+		return
+	_weak_left = seconds
+	ImpactFx.spawn(get_parent(), hurt_box().get_center(), Vector2.UP, &"sunder", 1.0)
+	_fx.queue_redraw()
+
+
+func is_weakened() -> bool:
+	return _weak_left > 0.0
 
 
 ## A damage-over-time tick from one of its status effects.
@@ -686,6 +716,7 @@ func _die() -> void:
 	_sprite.scale = Vector2.ONE
 	_sprite.speed_scale = 1.0 # a hitstop or a daze may have left it slow or frozen
 	statuses.clear()
+	_weak_left = 0.0
 	_fx.queue_redraw()
 	_play(&"death", true)
 	for drop: Array in data.roll_drops(_rng):
@@ -820,6 +851,8 @@ func _draw_fx() -> void:
 			var live := Color(1.0, 0.25, 0.2, 0.9) if _strike_left > 0.0 else Color(1.0, 0.7, 0.2, 0.6)
 			var half := deg_to_rad(STRIKE_ARC)
 			_fx.draw_arc(Vector2.ZERO, _edge(ground + PLAYER_GROUND, _aim) + _from_edge(data.hit_reach), _aim.angle() - half, _aim.angle() + half, 16, live, 1.0)
+	if _weak_left > 0.0 and state != State.DEAD and (_weak_left > 1.0 or fmod(_weak_left, 0.25) > 0.1): # blinks before it ends
+		_draw_cracked_shield(Vector2(roundf(12.0), roundf(-data.bar_height - 3.0)))
 	if state != State.BROKEN and state != State.STUNNED:
 		return
 	var c := Vector2(0, -data.bar_height - 8.0)
@@ -835,6 +868,17 @@ func _draw_fx() -> void:
 	if state == State.BROKEN: # how long it stays open, as a little bar
 		var w := 14.0 * clampf(_timer / maxf(data.vulnerable_time, 0.01), 0.0, 1.0)
 		_fx.draw_rect(Rect2(c + Vector2(-7, 4), Vector2(w, 1)), Color(1.0, 0.85, 0.3, 0.9))
+
+
+const CRACKED := ["ooooooo", "osslxdo", "oslxddo", "oslsxdo", "osxldo.", ".osxo..", "..oo..."]
+const CRACKED_INK := {"o": Color("1b1f27"), "s": Color("9fb0c2"), "l": Color("d5dfe8"), "d": Color("5f6e80"), "x": Color("e2703a")}
+
+
+func _draw_cracked_shield(at: Vector2) -> void:
+	for y in CRACKED.size():
+		for x in CRACKED[y].length():
+			if CRACKED_INK.has(CRACKED[y][x]):
+				_fx.draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), CRACKED_INK[CRACKED[y][x]])
 
 
 func _spawn_number(amount: float, crit: bool = false) -> void:

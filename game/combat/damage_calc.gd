@@ -7,9 +7,10 @@ extends RefCounted
 ##   1. Base       weapon base_damage x attack damage_scale x that type's share, + flat extra_damage (weapon, attack, jewels).
 ##   2. Attacker   x (1 + 5% per Offense); a critical hit (2% per Precision) x1.5. (Not for DOT ticks.)
 ##   3. Type       x the target's multiplier for the type (resistance < 1 < vulnerability).
-##   4. Armor      physical types only: effective armor = max(armor - armor reduction, 0)
+##   4. Armor      physical types only: effective armor = max(armor x (1 - armor weakened) - armor reduction, 0)
 ##                 x (1 - armor penetration); damage x ARMOR_SCALE / (ARMOR_SCALE + effective armor).
-##                 Armor reduction is a status on the target (lasts, helps every later hit); armor
+##                 Armor weakened (a share, Crushing Slash) and armor reduction (points, Armor Break) are
+##                 statuses on the target (they last and help every later hit, whoever strikes); armor
 ##                 penetration belongs to this attack only. Percentage mitigation, so fast multi-hit
 ##                 weapons lose the same share per hit as slow heavy ones.
 ##   5. Target     x (1 + damage_taken modifiers): vulnerability (poise break) adds, damage
@@ -48,10 +49,14 @@ class Defense:
 	var multipliers: Dictionary = {}
 	var armor: float = 0.0
 	var armor_reduction: float = 0.0
+	var armor_weakened: float = 0.0 ## share of its armor that is gone (0.2 = 20%)
 	var damage_taken: float = 0.0
 	var poise_resistance: float = 0.0
 	var poise_taken: float = 0.0
 	var poise_broken: bool = false
+
+	func effective_armor() -> float:
+		return maxf(armor * (1.0 - clampf(armor_weakened, 0.0, 1.0)) - armor_reduction, 0.0)
 
 	func multiplier(type: StringName) -> float:
 		return float(multipliers.get(type, 1.0))
@@ -82,7 +87,7 @@ static func raw(attack: AttackData, weapon: ItemData, offense: int = 0, crit: bo
 static func mitigate(by_type: Dictionary, defense: Defense, armor_penetration: float = 0.0,
 		use_armor: bool = true) -> Dictionary:
 	var out := {}
-	var eff_armor := maxf(defense.armor - defense.armor_reduction, 0.0) * (1.0 - clampf(armor_penetration, 0.0, 1.0))
+	var eff_armor := defense.effective_armor() * (1.0 - clampf(armor_penetration, 0.0, 1.0))
 	var armor_mult := ARMOR_SCALE / (ARMOR_SCALE + eff_armor)
 	var taken := maxf(1.0 + defense.damage_taken, 0.0)
 	for t: StringName in by_type:

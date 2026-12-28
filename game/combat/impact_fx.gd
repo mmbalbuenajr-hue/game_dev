@@ -5,7 +5,9 @@ extends Node2D
 ##   slash / pierce — a bright one-frame cut line across the target, white-gold sparks thrown along the
 ##                    swing, a short red-orange glint (health damage);
 ##   blunt          — a pale shock ring popping outward round the target and dust (stagger / poise);
-##   fire           — embers.
+##   fire           — embers;
+##   metal          — white-hot sparks bouncing off armor (AttackData.armor_sparks), beside the hit's own;
+##   sunder         — its armor gives: steel chips flung out and falling, a cracked plate for a beat.
 ## Pixel-drawn, frees itself. ImpactFx.spawn(parent, at, dir, kind, strength).
 
 const LIFE := 0.35
@@ -17,6 +19,7 @@ var kind: StringName = &"slash"
 var strength: float = 1.0
 var dir: Vector2 = Vector2.RIGHT
 var _t: float = 0.0
+var _bits: Array = [] # metal, sunder: [from, speed, seconds]
 
 
 static func spawn(parent: Node, at: Vector2, direction: Vector2, damage_kind: StringName, power: float) -> ImpactFx:
@@ -32,6 +35,9 @@ static func spawn(parent: Node, at: Vector2, direction: Vector2, damage_kind: St
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if kind in [&"metal", &"sunder"]: # drawn here, on whole pixels
+		_throw()
+		return
 	var p := CPUParticles2D.new()
 	p.one_shot = true
 	p.explosiveness = 1.0
@@ -72,6 +78,14 @@ func _ready() -> void:
 	p.emitting = true
 
 
+func _throw() -> void:
+	var metal := kind == &"metal"
+	for i in (int(9 + 5 * strength) if metal else 9):
+		var way := (-dir * 0.8 + Vector2(0, -0.9)).normalized() if metal else Vector2.UP
+		way = way.rotated(randf_range(-0.95, 0.95) if metal else randf_range(-1.4, 1.4))
+		_bits.append([way * randf_range(1.0, 4.0), way * (randf_range(60.0, 150.0) if metal else randf_range(30.0, 75.0)), randf_range(0.16, LIFE)])
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if _t >= LIFE:
@@ -90,6 +104,26 @@ func _draw() -> void:
 				_ring(r - 1.0, Color(Color.WHITE, a * 0.5))
 			if _t < 0.06:
 				draw_rect(Rect2(-1, -1, 3, 3), Color.WHITE)
+		&"metal": # white-hot streaks that cool as they fall
+			for b: Array in _bits:
+				var k := _t / float(b[2])
+				if k < 1.0:
+					var v := (b[1] as Vector2) + Vector2(0, 330.0 * _t)
+					var at := (b[0] as Vector2) + (b[1] as Vector2) * _t + Vector2(0, 165.0 * _t * _t)
+					_line(at - v * 0.022, at, Color(HOT.lerp(Color("c2441c"), k), 1.0 - k * 0.6))
+					draw_rect(Rect2(at.round(), Vector2.ONE), Color.WHITE.lerp(HOT, k))
+		&"sunder": # a small plate that splits, its chips flung out and falling
+			if _t < 0.18:
+				var gap := int(_t / 0.045)
+				for i in 6:
+					var h: int = [2, 3, 3, 3, 2, 1][i]
+					draw_rect(Rect2(-1 - gap - h, i - 4, h, 1), Color("dbe4ec") if i < 2 else Color("a9b7c4"))
+					draw_rect(Rect2(1 + gap + i % 2, i - 4 + gap / 2, h, 1), Color("8696a6") if i < 4 else Color("5f6e80"))
+			for b: Array in _bits:
+				var k := _t / float(b[2])
+				if k < 1.0:
+					var at := (b[0] as Vector2) + (b[1] as Vector2) * _t + Vector2(0, 130.0 * _t * _t)
+					draw_rect(Rect2(at.round(), Vector2(2, 1) if int(_t * 30.0) % 2 == 0 else Vector2(1, 2)), Color(Color("c3ccd6").lerp(Color("5d6874"), k), 1.0 - k * k))
 		_: # a bright cut across the target, perpendicular-ish to the swing, gone in a few frames
 			if _t < 0.1:
 				var a := 1.0 - _t / 0.1
