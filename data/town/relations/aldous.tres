@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_l2sg3")
 npc_id = &"aldous"
+about = "The alchemist. A clever old man who writes everything down and burns his eyebrows now and then."
+wants = "Rare plants of the cold and the night, a light that floats in the dark, and very thick books."
+avoids = "Gold bores him. No tools, no weapons."
 traits = Array[StringName]([&"curious", &"gentle", &"proud"])
 interests = Array[StringName]([&"curious", &"patient", &"superstitious"])
 hobby = "tasting things to see what they are"

@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_ch88n")
 npc_id = &"osric"
+about = "He grows the food for the whole town. A calm man who counts every sack, because he remembers a hungry winter."
+wants = "Seeds make him happy, most of all for leeks. So does a warm summer herb, or a young animal for the farm."
+avoids = "Nothing sticky, and no fish."
 traits = Array[StringName]([&"hardworking", &"patient", &"generous"])
 interests = Array[StringName]([&"hardworking", &"patient", &"cheerful"])
 hobby = "talking to my turnips"

@@ -565,7 +565,17 @@ func _draw_choice(c: Dictionary, r: Rect2, on: bool) -> void:
 	_write(c["text"], r.position + Vector2(20, 15), SAY, ink)
 
 
+## A word about what he likes, over the bag.
+func _draw_hint() -> void:
+	var rows := PeoplePage.fold(town.relations.profile(who.data.id).wants, size.x - LIST_AT.x - 42.0)
+	draw_rect(Rect2(LIST_AT.x - 6, 25, size.x - LIST_AT.x, rows.size() * 13 + 8), Color(0.05, 0.04, 0.03, 0.78))
+	PeoplePage.draw_sign(self, "gift", Vector2(LIST_AT.x, 31))
+	for i in rows.size():
+		draw_string(FONT, Vector2(LIST_AT.x + 12, 38 + i * 13), rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, PALE)
+
+
 func _draw_bag() -> void:
+	_draw_hint()
 	for i in _slots.size():
 		var r := rect_of(i)
 		var s := _player.inventory.slots[_slots[i]]

@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_hs8jm")
 npc_id = &"bart"
+about = "The cook and the heart of the tavern. He feeds everybody and hears everything."
+wants = "He loves what the forest hides: fine mushrooms, strong wild leaves. And once in his life, a truly great fish!"
+avoids = "Nothing sticky or poisonous near his pots."
 pace = 1.2
 traits = Array[StringName]([&"cheerful", &"gossip", &"generous"])
 interests = Array[StringName]([&"cheerful", &"gossip", &"hardworking"])

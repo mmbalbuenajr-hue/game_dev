@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_4aad7")
 npc_id = &"lucan"
+about = "The bard. He makes a legend out of everything, and he fears an empty room."
+wants = "Paper to write on, a thick old book, or something dark with a good story behind it."
+avoids = "No garlic before he sings! No stones, no turnips."
 pace = 1.4
 traits = Array[StringName]([&"cheerful", &"gossip", &"proud"])
 interests = Array[StringName]([&"cheerful", &"brave", &"curious"])

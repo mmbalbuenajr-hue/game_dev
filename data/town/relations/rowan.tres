@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_308bc")
 npc_id = &"rowan"
+about = "The hunter. She sees every track and says very little. She likes people who can be quiet."
+wants = "Things from a good hunt please her: teeth, thick hides, and the golden bark of autumn monsters."
+avoids = "She will not take young farm animals. No fine plates."
 pace = 0.8
 traits = Array[StringName]([&"brave", &"patient", &"curious"])
 interests = Array[StringName]([&"brave", &"patient", &"shy"])

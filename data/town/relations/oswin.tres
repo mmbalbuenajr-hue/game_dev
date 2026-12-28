@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_y1odf")
 npc_id = &"oswin"
+about = "The stablemaster. Always happy, never still. He wants to see what is behind the last hill."
+wants = "Paper for his maps! Young goats, and red berries that grow after summer. Food for horses is fine, too."
+avoids = "Nothing that smells of wolf."
 pace = 1.4
 traits = Array[StringName]([&"cheerful", &"curious", &"brave"])
 interests = Array[StringName]([&"brave", &"cheerful", &"gentle"])

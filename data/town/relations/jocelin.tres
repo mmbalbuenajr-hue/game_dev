@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_3i4ki")
 npc_id = &"jocelin"
+about = "The merchant. She knows the price of everything and has a softer heart than she shows."
+wants = "She likes what nobody else has: a shining fish, a light in a bottle, the heart of a great monster. A red book, too."
+avoids = "Nothing cheap. No worms, no mud, no torn leather."
 pace = 0.9
 traits = Array[StringName]([&"greedy", &"gossip", &"curious"])
 interests = Array[StringName]([&"curious", &"proud", &"greedy"])

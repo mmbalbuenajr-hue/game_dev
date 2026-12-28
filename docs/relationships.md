@@ -42,6 +42,7 @@ Foes charge more (x1.2 / x1.5), a hostile one takes no gifts.
 He lets slip who he is as he warms: traits, tastes, hobby, food, fear (`secret()` / `learn()`); a gift shows its own taste.
 
 ## Screens
+- **Hints at gifts**: `RelationshipProfile.about` (who he is), `wants` and `avoids` in easy words, never the item's name. On the Folk page from the first day (each goes once all its loved / hated gifts are found out), `wants` also over the bag while giving. Write all three for every new townsman (two lines, two lines, one line).
 - Talking (F, `Conversation`): hearts by his name; favours, wishes and gifts are choices in the list. The shop panel shows hearts too.
 - Menu, **Folk** (`PeoplePage`): the scale, nature, tastes (? until found out), what he asks, what happened lately. **Quests** (`QuestPage`): what was promised.
 - **F8** (`debug_folk`, `RelationDebugPanel`): move a score, jump to a level, set off any event, clear the limits, reveal, make them wish, happiness and morale. Host only.

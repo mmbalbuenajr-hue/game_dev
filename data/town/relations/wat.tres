@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_pb2ix")
 npc_id = &"wat"
+about = "The woodcutter. Strong, cheerful, and a little slow with jokes. He thanks every tree."
+wants = "Special wood from special trees, or something new and sharp. A simple bowl or a mug of beer is fine, too."
+avoids = "No fire! And stones only make a blade dull."
 traits = Array[StringName]([&"cheerful", &"brave", &"stubborn"])
 interests = Array[StringName]([&"cheerful", &"hardworking", &"stubborn"])
 hobby = "making spoons that nobody wants"

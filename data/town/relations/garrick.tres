@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_8lgir")
 npc_id = &"garrick"
+about = "The guard. An old soldier who sleeps badly and watches well. He is kinder than he looks."
+wants = "Useful things for a cold night on the wall: a thick coat, a good lamp, iron."
+avoids = "Nothing from the dark season. No feathers."
 pace = 0.7
 traits = Array[StringName]([&"brave", &"patient", &"gruff"])
 interests = Array[StringName]([&"brave", &"gruff", &"patient"])

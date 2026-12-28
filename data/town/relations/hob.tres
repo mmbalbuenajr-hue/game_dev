@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_ksinw")
 npc_id = &"hob"
+about = "The miner. Small, loud and always singing. He knows every stone by name."
+wants = "He loves ore, and good light for his dark mine. A dark stone that glows would let him sleep at last."
+avoids = "No books, no salad. Ghost lights scare him."
 pace = 1.2
 traits = Array[StringName]([&"cheerful", &"curious", &"superstitious"])
 interests = Array[StringName]([&"cheerful", &"gruff", &"gossip"])

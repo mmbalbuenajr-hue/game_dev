@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_sec1r")
 npc_id = &"edith"
+about = "The tailor. She sees every loose thread and every sad face, and she helps with both."
+wants = "The finest thread comes from the smallest weavers. She also loves flowers, of spring and of snow."
+avoids = "Nothing sticky, nothing dirty. Think of the cloth!"
 pace = 1.2
 traits = Array[StringName]([&"gentle", &"curious", &"gossip"])
 interests = Array[StringName]([&"gentle", &"gossip", &"generous"])

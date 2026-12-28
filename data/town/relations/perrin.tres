@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_aw5jy")
 npc_id = &"perrin"
+about = "He fishes alone and speaks little. The lake took his brother, and he still goes out every morning."
+wants = "He dreams of the rare fish of the deep water. Strong thread for his fishing line is welcome, too."
+avoids = "No fire, no clubs, nothing from a wolf."
 pace = 0.8
 traits = Array[StringName]([&"shy", &"patient", &"superstitious"])
 interests = Array[StringName]([&"patient", &"shy", &"gentle"])

@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_4xely")
 npc_id = &"ansel"
+about = "The young carver. Shy, kind, and never without a knife and a piece of wood."
+wants = "Wood, of course! The rarer the better: from walking trees, or from the dark season."
+avoids = "No fire near his wood. No slime."
 pace = 1.1
 traits = Array[StringName]([&"shy", &"patient", &"curious"])
 interests = Array[StringName]([&"curious", &"patient", &"cheerful"])

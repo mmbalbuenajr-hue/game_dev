@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_o5vdo")
 npc_id = &"godric"
+about = "The blacksmith. He shouts a lot and means it kindly. His fire never goes out."
+wants = "Bring him what goes into a fire or onto an anvil. Strange, cold teeth and dark shards interest him most."
+avoids = "No flowers, no feathers, no slime!"
 pace = 0.9
 traits = Array[StringName]([&"gruff", &"proud", &"hardworking"])
 interests = Array[StringName]([&"hardworking", &"brave", &"gruff"])

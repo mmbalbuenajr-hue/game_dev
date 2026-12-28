@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_yoajq")
 npc_id = &"hodge"
+about = "The herdsman. The kindest man in town. All his animals have names."
+wants = "He loves young animals, any kind. Hay and wool are always welcome."
+avoids = "Nothing from a wolf, and no beef. He knew that cow."
 traits = Array[StringName]([&"gentle", &"patient", &"generous"])
 interests = Array[StringName]([&"patient", &"gentle", &"generous"])
 hobby = "playing music for the cows"

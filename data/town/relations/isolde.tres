@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_l7mgx")
 npc_id = &"isolde"
+about = "The jeweler. Exact, proud and a little cold, until she sees something rare."
+wants = "The heart or the shard of a dark monster, or a light she can look at all night. Any gem is welcome."
+avoids = "Common things bore her. No worms, no slime."
 pace = 0.6
 traits = Array[StringName]([&"proud", &"curious", &"shy"])
 interests = Array[StringName]([&"curious", &"patient", &"shy"])

@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_0ofo6")
 npc_id = &"tam"
+about = "The lamplighter. He is afraid of the dark, so he makes sure that nobody else has to be."
+wants = "Anything that gives light. The best is a lamp that never goes out, or the light of a wisp."
+avoids = "Nothing from the dark, nothing cold."
 pace = 1.1
 traits = Array[StringName]([&"gentle", &"hardworking", &"superstitious"])
 interests = Array[StringName]([&"gentle", &"curious", &"hardworking"])

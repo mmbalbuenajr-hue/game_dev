@@ -6,6 +6,10 @@ extends Resource
 @export var npc_id: StringName ## never change it: saves know him by it
 @export_range(-100, 100) var starts_at: int = 0
 @export_range(0.25, 3.0) var pace: float = 1.0 ## how fast he warms to anyone (gains only)
+## On the Folk page and by the bag when the player gives: who he is, and hints (never the item's name) at gifts.
+@export_multiline var about: String = ""
+@export_multiline var wants: String = ""
+@export var avoids: String = ""
 @export_group("Personality")
 @export var traits: Array[StringName] = [] ## RelationshipRules.traits
 @export var interests: Array[StringName] = [] ## trait ids he gets on with in a neighbour

@@ -4664,6 +4664,11 @@ func _relation_checks(town: Settlement) -> void:
 		for list: Array in [who.loved, who.liked, who.disliked, who.hated, [who.food], who.quests.map(func(q: Dictionary) -> StringName: return q["item"]), who.quests.map(func(q: Dictionary) -> StringName: return q["reward"])]:
 			unknown += list.filter(func(id: StringName) -> bool: return Settlement.item(id) == null).size()
 	_check(unknown == 0, "what they like and ask for exists (%d don't)" % unknown)
+	for npc: StringName in rel.profiles:
+		var hints := rel.profile(npc)
+		var told := (hints.wants + " " + hints.avoids).to_lower()
+		_check(hints.about != "" and hints.wants != "" and hints.avoids != "" and (hints.loved + hints.hated).all(func(id: StringName) -> bool: return not told.contains(Settlement.item(id).display_name.to_lower()))
+			and PeoplePage.fold(hints.about, 266.0).size() <= 2 and PeoplePage.fold(hints.wants, 253.0).size() <= 2 and PeoplePage.fold(hints.avoids, 253.0).size() == 1, "%s: who he is and a hint at gifts, no names" % npc)
 	# talking counts once a day, and more for a cheerful man than for a gruff one
 	rel.books.clear()
 	var first := rel.happen(&"hob", &"talk")

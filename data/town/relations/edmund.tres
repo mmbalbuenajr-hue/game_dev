@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_bgsu0")
 npc_id = &"edmund"
+about = "The carpenter. Patient and careful. What he builds will still stand in a hundred years."
+wants = "He loves strong, rare wood and bark that is still alive. The golden bark of autumn would make him smile."
+avoids = "Keep torches and poison away from his wood."
 pace = 0.9
 traits = Array[StringName]([&"patient", &"hardworking", &"generous"])
 interests = Array[StringName]([&"patient", &"hardworking", &"curious"])
