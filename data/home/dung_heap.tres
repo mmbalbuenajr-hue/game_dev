@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_00sgc"]
+
+[resource]
+script = ExtResource("1_00sgc")
+id = &"dung_heap"
+size = Vector2i(2, 1)
+pics = PackedStringArray("dung_heap", "dung_heap:flip")
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

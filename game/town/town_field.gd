@@ -1,58 +1,599 @@
 class_name TownField
 extends Node2D
-## The farmer's fields (TownPlan.FIELDS): furrows, and on them what grows this season, taller by the day, cut at the
-## harvest. Only to look at: what he brings in is Settlement's business. Flat on the ground, made by Main.
+## The farmer's fields (docs/farm.md): earth, crops, stooks, the flowers along the walls, and what lives there. What grows when is
+## data/town/fields.json, where it grows TownPlan.PLOTS. It all follows from the calendar alone, hour by hour (he reaps strip by strip), so
+## nothing of it is saved or sent. Only to look at and to walk through: what the farmer brings in is Settlement's business.
+##
+## A row of plants is one picture, baked from assets/art/farming/plants.png and standing among `Entities`, so whoever walks between the
+## rows is hidden to the knees; crops.gdshader lets the wind go over them. Made by Main; itself flat on the ground (soil.gdshader).
 
-const GROWS := {&"spring": ["cabbage", "carrot"], &"summer": ["barley", "carrot"], &"autumn": ["turnip", "barley"], &"winter": ["", "leek"], &"long_dusk": ["", ""]}
-const SOIL := [Color("3a2216"), Color("2f1b12"), Color("4a2d1d")]
+const DATA := "res://data/town/fields.json"
+const PLANTS := preload("res://assets/art/farming/plants.png")
+const MAP := "res://data/town/farm_plants.json"
+const CROPS := preload("res://game/town/crops.gdshader")
+const SOIL := preload("res://game/town/soil.gdshader")
+const HIGH := 40 ## px of a row's picture, its foot 2 px over the lower edge
+const GRAIN: Array[String] = ["wheat", "barley"]
+const FLOWERS: Array[String] = ["poppy", "cornflower", "daisy", "meadow"]
+const HOURS := Vector2(0.06, 0.58) ## the part of a day in which he reaps
+const WADE := 0.72 ## how fast one gets through standing grain
+const NEAR := 420.0
 
+static var now: TownField ## the one of this world (Routine asks it for work)
+
+var beds: Array[Dictionary] = [] ## {plot, rows: Rect in px, tiles, data, crop, stage, cut, strips: [{node, still, key, y}]}
 var _clock: Node
-var _pictures: Array[Texture2D] = [] ## kept: a texture let go after drawing shows white
+var _home: Home
+var _entities: Node2D
+var _data: Dictionary
+var _where: Dictionary
+var _sheet: Image
+var _pictures: Dictionary = {} ## flower -> texture
+var _stook: Image
+var _grain := ShaderMaterial.new()
+var _leaves := ShaderMaterial.new()
+var _soils: Dictionary = {} ## plot -> {material, tiles, masks}
+var _flowers: Array[Sprite2D] = []
+var _season: StringName = &""
+var _look: float = 0.0
+var _life: float = 6.0
+var _rustle: AudioStreamPlayer2D
+var _rustle_left: float = 0.0
+var _chaff: CPUParticles2D
+var _weather: Weather
+var _puddles: Node
 
 
 func _ready() -> void:
 	name = "TownField"
+	now = self
 	_clock = get_node(^"/root/GameClock")
-	_clock.connect(&"day_passed", func(_d: int) -> void: queue_redraw())
-	_clock.connect(&"season_changed", func(_s: StringName) -> void: queue_redraw())
-	var home := get_tree().get_first_node_in_group(&"home")
-	if home:
-		home.connect(&"changed", queue_redraw)
+	_home = get_tree().get_first_node_in_group(&"home") as Home
+	_entities = get_tree().get_first_node_in_group(&"player").get_parent() as Node2D
+	_weather = get_tree().get_first_node_in_group(&"weather") as Weather
+	_puddles = get_tree().get_first_node_in_group(&"puddles")
+	_data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	_where = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	_sheet = PLANTS.get_image()
+	if _sheet.is_compressed():
+		_sheet.decompress()
+	_sheet.convert(Image.FORMAT_RGBA8)
+	for m: ShaderMaterial in [_grain, _leaves]:
+		m.shader = CROPS
+	_grain.set_shader_parameter(&"shine", 1.0)
+	for id: StringName in TownPlan.PLOTS:
+		_lay_soil(id)
+	for row: Dictionary in _data["beds"]:
+		_make_bed(row)
+	_sow_flowers()
+	_rustle = AudioStreamPlayer2D.new()
+	_rustle.stream = load("res://assets/audio/sfx/grass_rustle.tres")
+	_rustle.bus = &"SFX"
+	_rustle.max_distance = 260.0
+	add_child(_rustle)
+	_chaff = CPUParticles2D.new()
+	_chaff.amount = 16
+	_chaff.lifetime = 5.0
+	_chaff.preprocess = 4.0
+	_chaff.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_chaff.direction = Vector2(1, -0.12)
+	_chaff.spread = 14.0
+	_chaff.gravity = Vector2(0, 1.5)
+	_chaff.color = Color(0.93, 0.80, 0.48, 0.75)
+	_chaff.z_index = 3
+	_chaff.emitting = false
+	_chaff.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_entities.get_parent().add_child.call_deferred(_chaff)
+	if _home:
+		_home.connect(&"changed", func() -> void: _look = minf(_look, 0.3); _mark())
+	_mark()
+	refresh(true)
 
 
-## How tall it stands: sown in spring, ripening through summer, ripe in autumn till the harvest is home, then stubble.
-static func _stage(season: StringName, day: int, uneven: int) -> int:
-	match season:
-		&"spring":
-			return clampi((day + uneven) / 4, 0, 3)
-		&"summer":
-			return clampi(2 + (day + uneven) / 6, 2, 4)
-		&"autumn":
-			return 4 if day <= int(Routine.of(season)["feast"]["day"]) else uneven
-	return clampi(day / 5 + uneven, 0, 3)
+func _exit_tree() -> void:
+	if now == self:
+		now = null
 
 
-func _draw() -> void:
-	_pictures.clear()
+# ---------------------------------------------------------------- where
+
+## The tiles of a plot inside its walls.
+static func ground_of(plot: StringName) -> Dictionary:
+	var edge := TownPlan.border(plot)
+	var r: Rect2i = TownPlan.PLOTS[plot]["rect"]
+	var out := {}
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var t := Vector2i(x, y)
+			if TownPlan.in_plot(plot, t) and not edge.has(t):
+				out[t] = true
+	return out
+
+
+## Is the tile the farmer's own ground?
+static func covers(tile: Vector2i) -> bool:
+	return TownPlan.PLOTS.keys().any(func(id: StringName) -> bool: return TownPlan.in_plot(id, tile))
+
+
+func _lay_soil(id: StringName) -> void:
+	var r := (TownPlan.PLOTS[id]["rect"] as Rect2i).grow(1) # (room for its edge to fray)
+	var tiles := ground_of(id)
+	var mask := Image.create(r.size.x, r.size.y, false, Image.FORMAT_L8)
+	for t: Vector2i in tiles:
+		mask.set_pixelv(t - r.position, Color.WHITE)
+	# (the walls stand on it, and openings are trodden)
+	var edge := TownPlan.border(id)
+	for t: Vector2i in edge:
+		mask.set_pixelv(t - r.position, Color(0.72, 0.72, 0.72) if edge[t] == "" else Color(0.40, 0.40, 0.40))
+	var m := ShaderMaterial.new()
+	m.shader = SOIL
+	m.set_shader_parameter(&"inside", ImageTexture.create_from_image(mask))
+	var patch := ColorRect.new()
+	patch.position = Vector2(r.position * 16)
+	patch.size = Vector2(r.size * 16)
+	patch.material = m
+	patch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(patch)
+	_soils[id] = {"material": m, "tiles": tiles, "beds": Image.create(r.size.x, r.size.y, false, Image.FORMAT_RGB8)}
+
+
+func _make_bed(row: Dictionary) -> void:
+	var id := StringName(row["plot"])
+	var tiles: Dictionary = _soils[id]["tiles"]
+	var top := 9999
+	for t: Vector2i in tiles:
+		top = mini(top, t.y)
+	var from := top + int(row["rows"][0])
+	var to := top + int(row["rows"][1])
+	var mine := {}
+	var left := 9999
+	var right := -9999
+	for t: Vector2i in tiles:
+		if t.y >= from and t.y <= to:
+			mine[t] = true
+			left = mini(left, t.x)
+			right = maxi(right, t.x)
+	beds.append({"plot": id, "tiles": mine, "ground": Rect2(left * 16 - 3, from * 16, (right - left + 1) * 16 + 6, (to - from + 1) * 16), "data": row["seasons"],
+		"crop": "-", "stage": 0.0, "cut": 0.0, "strips": [], "taken": 0})
+
+
+# ---------------------------------------------------------------- when
+
+## The day of the season with its hours: 3.5 is noon of the third day.
+func date() -> float:
+	return float(_clock.get(&"day_in_season")) + clampf(float(_clock.get(&"elapsed")) / float(_clock.get(&"DAY_SECONDS")), 0.0, 0.999)
+
+
+## What a bed holds at a date: [crop, stage, part harvested].
+static func state_of(keys: Array, day: float) -> Array:
+	var at: Array = keys[0]
+	for i in keys.size():
+		if float(keys[i][0]) <= day:
+			at = keys[i]
+			if i + 1 < keys.size() and keys[i + 1][1] == at[1] and float(keys[i + 1][0]) > day:
+				var next: Array = keys[i + 1]
+				var k := (day - float(at[0])) / (float(next[0]) - float(at[0]))
+				var cut := lerpf(float(at[3]), float(next[3]), k)
+				if float(at[3]) != float(next[3]): # by his working hours, not at night
+					var whole := floorf(day)
+					var worked := whole + clampf((day - whole - HOURS.x) / (HOURS.y - HOURS.x), 0.0, 1.0)
+					cut = clampf(lerpf(float(at[3]), float(next[3]), (worked - float(at[0])) / (float(next[0]) - float(at[0]))), 0.0, 1.0)
+				return [at[1], lerpf(float(at[2]), float(next[2]), k), cut]
+	return [at[1], float(at[2]), float(at[3])]
+
+
+func _mark() -> void:
+	for bed in beds:
+		var n := 0
+		for t: Vector2i in bed["tiles"]:
+			if _home and not _home.piece_at(t, Furnishing.Layer.THING).is_empty() or _home and not _home.piece_at(t, Furnishing.Layer.FLOOR).is_empty() or _home and _home.wall_at(t) != &"":
+				n = hash([n, t])
+		bed["taken"] = n
+
+
+## Brings every row up to date. `all`: at once; else a few a frame.
+func refresh(all: bool = false) -> void:
 	var season: StringName = _clock.get(&"season")
-	var day := int(_clock.get(&"day_in_season"))
-	var home := get_tree().get_first_node_in_group(&"home") as Home
-	for f in TownPlan.FIELDS.size():
-		var field := TownPlan.FIELDS[f]
-		for y in range(field.position.y, field.end.y):
-			if (y - field.position.y) % 3 == 2:
-				continue # a path between the beds
-			for x in range(field.position.x, field.end.x):
-				if home and home.is_taken(Vector2i(x, y)):
+	var day := date()
+	if season != _season:
+		_season = season
+		_dress_flowers()
+	var left := 100000 if all else 3
+	for bed in beds:
+		var keys: Array = (bed["data"] as Dictionary).get(String(season), [[1, "", 0, 0]])
+		var s := state_of(keys, day)
+		if s[0] != bed["crop"]:
+			_new_rows(bed, s[0])
+		bed["stage"] = s[1]
+		bed["cut"] = s[2]
+		var rows: Array = bed["strips"]
+		for i in rows.size():
+			var done := clampf(float(s[2]) * rows.size() - i, 0.0, 1.0)
+			var key := "%s %.1f %d %d" % [s[0], s[1], int(done * 24.0), bed["taken"]]
+			if rows[i]["key"] != key:
+				if left <= 0:
+					_look = 0.0
+					break
+				left -= 1
+				_bake(bed, i, done)
+				rows[i]["key"] = key
+		_plough(bed)
+
+
+func _new_rows(bed: Dictionary, crop: String) -> void:
+	bed["crop"] = crop
+	for row: Dictionary in bed["strips"]:
+		(row["node"] as Node).queue_free()
+		if row["still"]:
+			(row["still"] as Node).queue_free()
+	bed["strips"] = []
+	if crop == "":
+		return
+	var ground: Rect2 = bed["ground"]
+	var gap := float(_data["spacing"][crop][1])
+	var many := maxi(int(round(ground.size.y / gap)), 1)
+	for i in many:
+		var y := ground.position.y + (i + 0.72) * ground.size.y / many + (7.0 if crop in _data["tall"] else 2.0) # (clear of the wall north of it)
+		var node := Sprite2D.new()
+		node.centered = false
+		node.offset = Vector2(0, 2 - HIGH)
+		node.position = Vector2(ground.position.x, roundf(y) + 0.25)
+		node.material = _grain if crop in GRAIN else _leaves
+		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		_entities.add_child(node)
+		(bed["strips"] as Array).append({"node": node, "still": null, "key": "", "y": roundf(y)})
+
+
+static func _bend(x: float) -> float:
+	return 2.5 * sin(x * 0.021 + 0.7)
+
+
+## Paints a row: each plant a little earlier or later than its neighbour, wildflowers among the grain, stubble and stooks where he has been.
+func _bake(bed: Dictionary, row: int, done: float) -> void:
+	var strip: Dictionary = bed["strips"][row]
+	var ground: Rect2 = bed["ground"]
+	var crop: String = bed["crop"]
+	var gap := float(_data["spacing"][crop][0])
+	var im := Image.create(int(ground.size.x), HIGH, false, Image.FORMAT_RGBA8)
+	var sheaves: Image = null
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([bed["plot"], crop, row])
+	var x := ground.position.x + gap * (0.5 if row % 2 == 0 else 0.95)
+	while x < ground.end.x - gap * 0.35:
+		var at := Vector2(x + rng.randf_range(-0.2, 0.2) * gap, float(strip["y"]) + _bend(x) + rng.randf_range(-1.2, 1.2))
+		var roll := rng.randf()
+		var other := rng.randf()
+		var turned := rng.randf() < 0.5
+		var kind := rng.randi_range(0, 2)
+		x += gap
+		var t := Vector2i((at / 16.0).floor())
+		if not _open_at(bed, at):
+			continue
+		var stage := clampi(floori(float(bed["stage"]) + 0.5 + (roll - 0.5) * 0.9), 0, 5)
+		var cut := (at.x - ground.position.x) / ground.size.x < done
+		if cut:
+			stage = 5
+		var pic := "%s_%d" % [crop, stage]
+		if crop in GRAIN and stage in [3, 4] and other < 0.045:
+			pic = "%s_%d" % [FLOWERS[kind], 1 + (t.x + t.y) % 2]
+		_stamp(im, pic, Vector2(at.x - ground.position.x, HIGH - 2 + at.y - float(strip["y"])), turned)
+	if done > 0.0 and crop in GRAIN and row % 5 == 2:
+		var sx := ground.position.x + 18.0 + (row * 37) % 30
+		while sx < ground.end.x - 12.0:
+			var at := Vector2(sx, float(strip["y"]) + 1.0)
+			if (sx - ground.position.x + 14.0) / ground.size.x < done and _open_at(bed, at):
+				if sheaves == null:
+					sheaves = Image.create(int(ground.size.x), HIGH, false, Image.FORMAT_RGBA8)
+				if _stook == null:
+					var all := Lamp.ART.get_image()
+					all.convert(Image.FORMAT_RGBA8)
+					_stook = all.get_region(Rect2i(_home.pic_rect(_home.kind(&"stook"), 0)))
+				sheaves.blend_rect(_stook, Rect2i(Vector2i.ZERO, _stook.get_size()), Vector2i(int(sx - ground.position.x) - _stook.get_width() / 2, HIGH - 1 - _stook.get_height()))
+			sx += 46.0 + (int(sx) * 13) % 22
+	var node: Sprite2D = strip["node"]
+	node.texture = ImageTexture.create_from_image(im)
+	if sheaves and strip["still"] == null: # (they don't sway)
+		var still := Sprite2D.new()
+		still.centered = false
+		still.offset = node.offset
+		still.position = node.position + Vector2(0, 0.1)
+		still.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		_entities.add_child(still)
+		strip["still"] = still
+	if strip["still"]:
+		(strip["still"] as Sprite2D).texture = ImageTexture.create_from_image(sheaves) if sheaves else null
+
+
+
+func _open_at(bed: Dictionary, at: Vector2) -> bool:
+	var t := Vector2i(((at - Vector2(0, 8)) / 16.0).floor())
+	var inside: Dictionary = bed["tiles"]
+	if not inside.has(t): # a leaf's breadth into the wall's own tile
+		var towards := Vector2i(((at - Vector2(0, 8) + Vector2(5 if inside.has(t + Vector2i.RIGHT) else -5, 0)) / 16.0).floor())
+		if not inside.has(towards):
+			return false
+		t = towards
+	return _home == null or (_home.piece_at(t, Furnishing.Layer.THING).is_empty() and _home.piece_at(t, Furnishing.Layer.FLOOR).is_empty() and _home.wall_at(t) == &"")
+
+
+func _stamp(im: Image, pic: String, foot: Vector2, turned: bool) -> void:
+	var r: Array = _where[pic]
+	var part := Rect2i(r[0], r[1], r[2], r[3])
+	var from := _sheet
+	if turned:
+		from = _sheet.get_region(part)
+		from.flip_x()
+		part.position = Vector2i.ZERO
+	im.blend_rect(from, part, Vector2i(roundi(foot.x - part.size.x / 2.0), roundi(foot.y) - part.size.y))
+
+
+## Tells the soil how the rows lie and where straw is left.
+func _plough(bed: Dictionary) -> void:
+	var soil: Dictionary = _soils[bed["plot"]]
+	var straw := 0.0
+	var crop: String = bed["crop"]
+	var key := hash([crop, roundi(float(bed["cut"]) * 40.0), roundi(float(bed["stage"]) * 2.0)])
+	if bed.get("soil", 0) == key:
+		return
+	bed["soil"] = key
+	var ground: Rect2 = bed["ground"]
+	var many := maxi((bed["strips"] as Array).size(), 1)
+	var gap := ground.size.y / many if crop != "" else 8.0
+	var first := fposmod(ground.position.y + (0.72 if crop != "" else 0.5) * gap + (7.0 if crop in _data["tall"] else 2.0), gap)
+	var im: Image = soil["beds"]
+	var r := (TownPlan.PLOTS[bed["plot"]]["rect"] as Rect2i).grow(1)
+	for t: Vector2i in bed["tiles"]:
+		straw = 0.0
+		if crop in GRAIN:
+			var done := clampf(float(bed["cut"]) * ground.size.y / 16.0 - (t.y - ground.position.y / 16.0), 0.0, 1.0)
+			straw = 0.8 if done > 0.6 or float(bed["stage"]) >= 4.6 else 0.12
+		for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT * 2, Vector2i.RIGHT * 2]:
+			var q := t + d
+			if r.has_point(q) and (d == Vector2i.ZERO or not (soil["tiles"] as Dictionary).has(q)):
+				im.set_pixelv(q - r.position, Color(gap / 32.0, first / 32.0, straw))
+	(soil["material"] as ShaderMaterial).set_shader_parameter(&"beds", ImageTexture.create_from_image(im))
+
+
+# ---------------------------------------------------------------- the flowers by the walls
+
+func _sow_flowers() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1309
+	for id: StringName in TownPlan.PLOTS:
+		var r := (TownPlan.PLOTS[id]["rect"] as Rect2i).grow(2)
+		var edge := TownPlan.border(id)
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				var t := Vector2i(x, y)
+				var at := Vector2(t * 16) + Vector2(rng.randf_range(2, 14), rng.randf_range(4, 15))
+				var kind := FLOWERS[rng.randi_range(0, 3)] if rng.randf() < 0.7 else "meadow"
+				var which := rng.randi_range(0, 5)
+				var roll := rng.randf()
+				if covers(t):
 					continue
-				var at := Vector2(x, y) * 16.0
-				draw_rect(Rect2(at + Vector2(0, 2), Vector2(16, 13)), SOIL[0])
-				for row in 3:
-					draw_rect(Rect2(at + Vector2(0, 3 + row * 4), Vector2(16, 1)), SOIL[2])
-					draw_rect(Rect2(at + Vector2(0, 5 + row * 4), Vector2(16, 1)), SOIL[1])
-				var crop: String = (GROWS.get(season, ["", ""]) as Array)[(f + (y - field.position.y) / 3) % 2]
-				var stage := _stage(season, day, (x + y * 3) % 2)
-				if crop != "" and stage > 0:
-					var picture := load("res://assets/art/farming/%s_%d.png" % [crop, stage]) as Texture2D
-					_pictures.append(picture)
-					draw_texture(picture, at + Vector2((16 - picture.get_width()) / 2.0, 14 - picture.get_height()).round())
+				var by_wall := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(d: Vector2i) -> bool: return edge.get(t + d, "") != "")
+				if roll > (0.62 if by_wall else 0.26) or not [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)].all(func(c: Vector2) -> bool: return TownPlan.ground(Vector2(t) + c) == 1):
+					continue
+				if TownPlan.building_at(t) != &"" or _home and _home.is_taken(t):
+					continue
+				var s := Sprite2D.new()
+				s.centered = false
+				s.position = at.round()
+				s.material = _leaves
+				s.set_meta(&"kind", kind)
+				s.set_meta(&"which", which)
+				s.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+				_entities.add_child(s)
+				_flowers.append(s)
+
+
+## Daisies first, poppies and cornflowers in summer, seed heads in autumn, and nearly nothing under the snow.
+func _dress_flowers() -> void:
+	for s in _flowers:
+		var kind := String(s.get_meta(&"kind"))
+		var which := int(s.get_meta(&"which"))
+		var pic := which
+		s.visible = true
+		s.modulate = Color.WHITE
+		match _season:
+			&"spring":
+				pic = which % 5 if kind == "daisy" else which % 3 if kind == "meadow" else which % 2
+			&"summer":
+				pic = which % 5
+			&"autumn":
+				pic = 5 if which < 4 else which % 2
+			_:
+				s.visible = which < 2
+				pic = 5
+				s.modulate = Color(0.86, 0.80, 0.72)
+		s.texture = _picture("%s_%d" % [kind, pic])
+		s.offset = Vector2(-s.texture.get_width() / 2, 2 - s.texture.get_height())
+
+
+## One plant on its own, with room at the sides to sway in.
+func _picture(pic: String) -> Texture2D:
+	if not _pictures.has(pic):
+		var r: Array = _where[pic]
+		var im := Image.create(int(r[2]) + 12, int(r[3]) + 2, false, Image.FORMAT_RGBA8)
+		im.blit_rect(_sheet, Rect2i(r[0], r[1], r[2], r[3]), Vector2i(6, 0))
+		_pictures[pic] = ImageTexture.create_from_image(im)
+	return _pictures[pic]
+
+
+# ---------------------------------------------------------------- what goes on there
+
+func _process(delta: float) -> void:
+	_look -= delta
+	if _look <= 0.0:
+		_look = 1.0
+		refresh()
+		var seasons := Seasons.of(get_tree())
+		for id: StringName in _soils:
+			var m: ShaderMaterial = _soils[id]["material"]
+			m.set_shader_parameter(&"wet", maxf(float(_puddles.get(&"dampness")), float(_puddles.get(&"wetness"))) if _puddles else 0.0)
+			m.set_shader_parameter(&"snow", seasons.snow() if seasons else 0.0)
+		for m: ShaderMaterial in [_grain, _leaves]:
+			m.set_shader_parameter(&"snow", seasons.snow() if seasons else 0.0)
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if player == null:
+		return
+	var near := _distance(player.global_position)
+	if near > NEAR * CameraZoom.wide():
+		_chaff.emitting = false
+		return
+	var blows := 0.12 + (maxf(_weather.wind, _weather.rain * 0.5) * 0.88 if _weather else 0.0)
+	var who := PackedVector4Array()
+	for n: Node in [player] + get_tree().get_nodes_in_group(&"player") + get_tree().get_nodes_in_group(&"townsfolk"):
+		var body := n as CharacterBody2D
+		if body and who.size() < 8 and covers(Vector2i((body.global_position / 16.0).floor())) and not (n is Player and (n as Player).is_flying()):
+			who.append(Vector4(body.global_position.x, body.global_position.y, clampf(body.velocity.length() / 80.0, 0.0, 1.0), 0.0))
+	var many := who.size()
+	who.resize(8)
+	for m: ShaderMaterial in [_grain, _leaves]:
+		m.set_shader_parameter(&"wind", blows)
+		m.set_shader_parameter(&"walkers", who)
+		m.set_shader_parameter(&"walker_count", many)
+		m.set_shader_parameter(&"player", player.global_position if not player.is_flying() else Vector2(-1e5, 0))
+	_whisper(player, delta)
+	_drift(blows)
+	_life -= delta
+	if _life <= 0.0:
+		_life = randf_range(5.0, 11.0)
+		_bring_life(player)
+
+
+func _distance(at: Vector2) -> float:
+	var r := Rect2(TownPlan.YARDS[&"fields"] as Rect2i)
+	return at.distance_to(at.clamp(r.position * 16.0, r.end * 16.0))
+
+
+## What stands at a place: "" bare earth or stubble or no field at all.
+func crop_at(at: Vector2) -> String:
+	for bed in beds:
+		var ground: Rect2 = bed["ground"]
+		if ground.has_point(at) and (bed["tiles"] as Dictionary).has(Vector2i((at / 16.0).floor())) and float(bed["stage"]) < 4.6:
+			var rows := (bed["strips"] as Array).size()
+			var row := floorf((at.y - ground.position.y) / ground.size.y * rows)
+			if (at.x - ground.position.x) / ground.size.x < clampf(float(bed["cut"]) * rows - row, 0.0, 1.0):
+				return ""
+			return bed["crop"] if float(bed["stage"]) >= 1.5 else ""
+	return ""
+
+
+## How fast one walks there (Player._footing).
+func speed_scale_at(at: Vector2) -> float:
+	return WADE if crop_at(at) in _data["tall"] else 1.0
+
+
+func _whisper(player: Player, delta: float) -> void:
+	_rustle_left -= delta
+	if _rustle_left > 0.0 or player.velocity.length() < 10.0 or player.is_flying() or crop_at(player.global_position) == "":
+		return
+	_rustle_left = randf_range(0.32, 0.5)
+	_rustle.global_position = player.global_position
+	_rustle.volume_db = -12.0
+	_rustle.pitch_scale = randf_range(1.05, 1.3)
+	_rustle.play()
+
+
+## Bits of straw in the wind while grain is ripe or being cut.
+func _drift(blows: float) -> void:
+	var from: Dictionary = {}
+	for bed in beds:
+		if bed["crop"] in GRAIN and float(bed["stage"]) >= 3.6 and float(bed["stage"]) < 4.6 and (from.is_empty() or float(bed["cut"]) > 0.0):
+			from = bed
+	_chaff.emitting = not from.is_empty() and (_weather == null or _weather.rain < 0.1) and float(_clock.call(&"darkness")) < 0.7
+	if from.is_empty():
+		return
+	var g: Rect2 = from["ground"]
+	_chaff.position = g.get_center() - Vector2(20, 14)
+	_chaff.emission_rect_extents = g.size / 2.0
+	_chaff.initial_velocity_min = 6.0 + blows * 26.0
+	_chaff.initial_velocity_max = 14.0 + blows * 52.0
+
+
+## Crows on open ground out of a scarecrow's sight, butterflies over the flowers.
+func _bring_life(player: Player) -> void:
+	var spawner := get_tree().get_first_node_in_group(&"critter_spawner") as CritterSpawner
+	if spawner == null or float(_clock.call(&"darkness")) > 0.4 or (_weather and _weather.rain > 0.2):
+		return
+	var about := {}
+	for c in get_tree().get_nodes_in_group(&"critter"):
+		var kind: StringName = (c as Critter).data.kind
+		about[kind] = int(about.get(kind, 0)) + (1 if _distance((c as Critter).global_position) < 40.0 else 0)
+	if int(about.get(&"crow", 0)) < 2:
+		var spot := feeding_ground(player.global_position)
+		if spot != Vector2.INF:
+			var crow := load("res://data/critters/crow.tres") as CritterData
+			if spawner.is_out(crow):
+				for i in randi_range(1, 3):
+					var at := spot + Vector2(randf_range(-22, 22), randf_range(-14, 14))
+					if at.distance_to(player.global_position) > crow.flee_radius + 20.0:
+						spawner.spawn(crow, at).fly_in(at)
+	if _season in [&"spring", &"summer"] and int(about.get(&"butterfly", 0)) < 4 and not _flowers.is_empty():
+		var flower := _flowers[randi() % _flowers.size()]
+		var fly := load("res://data/critters/butterfly.tres") as CritterData
+		if flower.position.distance_to(player.global_position) < NEAR and spawner.is_out(fly):
+			spawner.spawn(fly, flower.position)
+
+
+## A bare or freshly sown spot, or stubble, where crows find something and no scarecrow stands near (INF: none).
+func feeding_ground(from: Vector2) -> Vector2:
+	for i in 24:
+		var bed := beds[randi() % beds.size()]
+		var ground: Rect2 = bed["ground"]
+		var at := ground.position + Vector2(randf(), randf()) * ground.size
+		var far := at.distance_to(from)
+		if (bed["tiles"] as Dictionary).has(Vector2i((at / 16.0).floor())) and crop_at(at) == "" and far > 90.0 and far < NEAR and not Home.scared(get_tree(), at):
+			return at
+	return Vector2.INF
+
+
+# ---------------------------------------------------------------- the farmer's work
+
+## What there is to do today, for him and for whoever helps: {label, tool, clip, outdoors, at: [tiles]} as in Routine.job.
+func work() -> Dictionary:
+	var bare: Array = []
+	var green: Array = []
+	for bed in beds:
+		var tiles: Array = (bed["tiles"] as Dictionary).keys()
+		if float(bed["cut"]) > 0.0 and float(bed["cut"]) < 1.0 and bed["crop"] in GRAIN + ["flax"]:
+			return {"label": "REAPING", "tool": &"sickle", "clip": "attack_strike", "at": _reaping_line(bed)}
+		if float(bed["cut"]) > 0.0 and float(bed["cut"]) < 1.0:
+			return {"label": "HARVESTING", "tool": &"", "clip": "tool_dig", "at": _reaping_line(bed)}
+		if bed["crop"] == "" or float(bed["stage"]) < 0.6:
+			bare.append_array(tiles)
+		elif not bed["crop"] in _data["tall"]:
+			green.append_array(tiles)
+	bare = bare.filter(_can_stand)
+	green = green.filter(_can_stand)
+	if not bare.is_empty() and randf() < 0.55 and _season != &"winter":
+		return {"label": "PLOUGHING", "tool": &"hoe", "clip": "tool_chop", "at": _pairs(bare)}
+	if green.is_empty():
+		return {}
+	if _season == &"summer" and randf() < 0.5:
+		return {"label": "WATERING THE FIELDS", "tool": &"wooden_bucket", "clip": "", "at": _pairs(green)}
+	return {"label": "WEEDING", "tool": &"hoe", "clip": "tool_chop", "at": _pairs(green)}
+
+
+func _can_stand(t: Vector2i) -> bool:
+	return _home == null or not _home.is_taken(t)
+
+
+static func _pairs(tiles: Array) -> Array:
+	return tiles.map(func(t: Vector2i) -> Array: return [t.x, t.y])
+
+
+## The tiles where cut and uncut meet: he stands on the stubble, a helper a few steps off.
+func _reaping_line(bed: Dictionary) -> Array:
+	var rows := (bed["strips"] as Array).size()
+	var ground: Rect2 = bed["ground"]
+	var k := float(bed["cut"]) * rows
+	var x := ground.position.x + fposmod(k, 1.0) * ground.size.x
+	var y := ground.position.y + (floorf(k) + 0.5) / rows * ground.size.y
+	var out: Array = []
+	for d: Vector2 in [Vector2(-8, 0), Vector2(-26, -8), Vector2(24, -14), Vector2(60, -16), Vector2(-60, -12), Vector2(100, -15), Vector2(-100, -14)]:
+		var t := Vector2i(((Vector2(x, y) + d) / 16.0).floor())
+		if (bed["tiles"] as Dictionary).has(t) and _can_stand(t):
+			out.append(t)
+	return _pairs(out if not out.is_empty() else (bed["tiles"] as Dictionary).keys().filter(_can_stand))

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_h7og3"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="2_kd060"]
+[ext_resource type="Resource" path="res://data/items/home_pumpkin_pile.tres" id="3_4pp0k"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_yk2og"]
+
+[resource]
+script = ExtResource("4_yk2og")
+id = &"home_pumpkin_pile"
+result = ExtResource("3_4pp0k")
+ingredients = Array[ExtResource("1_h7og3")]([ExtResource("2_kd060")])
+amounts = PackedInt32Array(6)
+category = "Farmyard"

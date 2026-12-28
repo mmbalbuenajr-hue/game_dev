@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/apple_tree.tres" id="1_xaui3"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_apple_tree.png" id="2_uy2o4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_2ladi"]
+
+[resource]
+script = ExtResource("3_2ladi")
+id = &"home_apple_tree"
+display_name = "Apple Tree"
+description = "In flower in spring, red with apples in autumn, bare in winter."
+icon = ExtResource("2_uy2o4")
+max_stack = 999
+furnishing = ExtResource("1_xaui3")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_omjlv"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_44mpl"]
+[ext_resource type="Resource" path="res://data/items/home_broken_wall.tres" id="3_2djx4"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_gngcg"]
+
+[resource]
+script = ExtResource("4_gngcg")
+id = &"home_broken_wall"
+result = ExtResource("3_2djx4")
+ingredients = Array[ExtResource("1_omjlv")]([ExtResource("2_44mpl")])
+amounts = PackedInt32Array(3)
+category = "Farmyard"

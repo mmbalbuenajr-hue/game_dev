@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ir535"]
+[ext_resource type="Resource" path="res://data/items/hay.tres" id="2_mqfy4"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_ps0j6"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="4_xauro"]
+[ext_resource type="Resource" path="res://data/items/home_hayrick.tres" id="5_vv0cm"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_55bvv"]
+
+[resource]
+script = ExtResource("6_55bvv")
+id = &"home_hayrick"
+result = ExtResource("5_vv0cm")
+ingredients = Array[ExtResource("1_ir535")]([ExtResource("2_mqfy4"), ExtResource("3_ps0j6"), ExtResource("4_xauro")])
+amounts = PackedInt32Array(12, 6, 1)
+category = "Farmyard"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/field_barn.tres" id="1_j6i7v"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_field_barn.png" id="2_oo4e7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ppamh"]
+
+[resource]
+script = ExtResource("3_ppamh")
+id = &"home_field_barn"
+display_name = "Field Barn"
+description = "Open at the front, dry inside, and it smells of summer."
+icon = ExtResource("2_oo4e7")
+max_stack = 999
+furnishing = ExtResource("1_j6i7v")

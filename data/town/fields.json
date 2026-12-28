@@ -1,0 +1,45 @@
+{
+"about": "What grows on the farmer's plots (TownPlan.PLOTS), bed by bed: 'rows' are tiles counted from the plot's first row inside its walls. For each season a list of [day of the season, crop, stage, part already harvested]. Stage 0 sprouts, 1 young, 2 half grown, 3 nearly ripe, 4 ripe, 5 what is left over; between two days of the same crop it grows on evenly. An empty crop is ploughed earth. 'spacing' is [px from plant to plant, px from row to row], 'tall' slows down whoever wades through it.",
+"spacing": {"wheat": [7, 8], "barley": [8, 8], "flax": [7, 8], "cabbage": [16, 13], "pumpkin": [27, 16], "carrot": [12, 11], "leek": [9, 11], "pea": [21, 18], "turnip": [15, 11], "onion": [10, 10], "bean": [17, 12], "kale": [17, 12]},
+"tall": ["wheat", "barley", "flax"],
+"beds": [
+{"plot": "great_field", "rows": [0, 8], "seasons": {
+	"spring": [[1, "wheat", 3.4, 0], [4, "wheat", 4, 0], [8, "wheat", 4, 0], [12.6, "wheat", 4, 1], [14, "", 0, 0]],
+	"summer": [[1, "", 0, 0], [2, "barley", 0, 0], [6, "barley", 1.6, 0], [15, "barley", 3.4, 0]],
+	"autumn": [[1, "barley", 3.5, 0], [4, "barley", 4, 0], [6, "barley", 4, 0], [11.6, "barley", 4, 1], [13, "", 0, 0]],
+	"winter": [[1, "wheat", 0, 0], [15, "wheat", 0.7, 0]],
+	"long_dusk": [[1, "wheat", 5, 0]]}},
+{"plot": "strips", "rows": [0, 3], "seasons": {
+	"spring": [[1, "flax", 2.6, 0], [3, "flax", 3, 0], [8, "flax", 3.2, 0], [10, "flax", 4, 0], [13.6, "flax", 4, 1]],
+	"summer": [[1, "bean", 1.2, 0], [6, "bean", 3, 0], [10, "bean", 4, 0], [11, "bean", 4, 0], [14.6, "bean", 4, 1]],
+	"autumn": [[1, "kale", 2.4, 0], [8, "kale", 4, 0]],
+	"winter": [[1, "kale", 4, 0], [8, "kale", 4, 0], [13, "kale", 4, 1]],
+	"long_dusk": [[1, "", 0, 0]]}},
+{"plot": "strips", "rows": [4, 7], "seasons": {
+	"spring": [[1, "pumpkin", 4, 0], [9, "pumpkin", 4, 0], [12.5, "pumpkin", 4, 1]],
+	"summer": [[1, "pumpkin", 0.6, 0], [8, "pumpkin", 2.4, 0], [15, "pumpkin", 3.4, 0]],
+	"autumn": [[1, "pumpkin", 3.6, 0], [3, "pumpkin", 4, 0], [8, "pumpkin", 4, 0], [12, "pumpkin", 4, 1]],
+	"winter": [[1, "", 0, 0]],
+	"long_dusk": [[1, "pumpkin", 5, 0]]}},
+{"plot": "low_field", "rows": [0, 6], "seasons": {
+	"spring": [[1, "wheat", 1.4, 0], [15, "wheat", 2.6, 0]],
+	"summer": [[1, "wheat", 2.8, 0], [5, "wheat", 3.6, 0], [8, "wheat", 4, 0], [9.5, "wheat", 4, 0], [13.6, "wheat", 4, 1]],
+	"autumn": [[1, "turnip", 3, 0], [6, "turnip", 4, 0], [10, "turnip", 4, 0], [14, "turnip", 4, 1]],
+	"winter": [[1, "", 0, 0]],
+	"long_dusk": [[1, "", 0, 0]]}},
+{"plot": "garden", "rows": [0, 0], "seasons": {
+	"spring": [[1, "pea", 2.6, 0], [8, "pea", 4, 0]], "summer": [[1, "pea", 4, 0], [10, "pea", 4, 0], [13, "pea", 4, 1]],
+	"autumn": [[1, "pea", 5, 0]], "winter": [[1, "", 0, 0]], "long_dusk": [[1, "pea", 5, 0]]}},
+{"plot": "garden", "rows": [1, 1], "seasons": {
+	"spring": [[1, "cabbage", 3.5, 0], [5, "cabbage", 4, 0], [11, "cabbage", 4, 0], [13, "cabbage", 4, 1]], "summer": [[1, "cabbage", 0.5, 0], [14, "cabbage", 4, 0]],
+	"autumn": [[1, "cabbage", 4, 0], [11, "cabbage", 4, 0], [13, "cabbage", 4, 1]], "winter": [[1, "kale", 3.6, 0]], "long_dusk": [[1, "cabbage", 5, 0]]}},
+{"plot": "garden", "rows": [2, 2], "seasons": {
+	"spring": [[1, "carrot", 2.4, 0], [9, "carrot", 4, 0]], "summer": [[1, "carrot", 4, 0], [5, "carrot", 4, 0], [7, "carrot", 4, 1]],
+	"autumn": [[1, "carrot", 1.4, 0], [9, "carrot", 4, 0], [12, "carrot", 4, 0], [14, "carrot", 4, 1]], "winter": [[1, "", 0, 0]], "long_dusk": [[1, "", 0, 0]]}},
+{"plot": "garden", "rows": [3, 3], "seasons": {
+	"spring": [[1, "leek", 1.4, 0], [14, "leek", 3, 0]], "summer": [[1, "leek", 3, 0], [8, "leek", 4, 0]],
+	"autumn": [[1, "leek", 4, 0]], "winter": [[1, "leek", 4, 0], [9, "leek", 4, 0], [13, "leek", 4, 1]], "long_dusk": [[1, "leek", 4, 0]]}},
+{"plot": "garden", "rows": [4, 4], "seasons": {
+	"spring": [[1, "onion", 2.2, 0], [12, "onion", 4, 0]], "summer": [[1, "onion", 4, 0], [7, "onion", 4, 0], [9, "onion", 4, 1]],
+	"autumn": [[1, "turnip", 1.8, 0], [10, "turnip", 4, 0]], "winter": [[1, "", 0, 0]], "long_dusk": [[1, "", 0, 0]]}}
+]}

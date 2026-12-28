@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_hempe"]
+
+[resource]
+script = ExtResource("1_hempe")
+id = &"farm_cart_full"
+size = Vector2i(3, 1)
+pics = PackedStringArray("farm_cart_full", "farm_cart_full:flip")
+shelf_at = PackedVector2Array()
+places = PackedVector2Array()

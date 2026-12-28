@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/broken_wall.tres" id="1_85wq5"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_broken_wall.png" id="2_mf0eg"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_2w3va"]
+
+[resource]
+script = ExtResource("3_2w3va")
+id = &"home_broken_wall"
+display_name = "Fallen Wall"
+description = "It came down in the frost. Somebody will see to it."
+icon = ExtResource("2_mf0eg")
+max_stack = 999
+furnishing = ExtResource("1_85wq5")

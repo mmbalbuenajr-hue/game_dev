@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_luwoc"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_dq78a"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_yovs5"]
+[ext_resource type="Resource" path="res://data/items/home_apple_tree.tres" id="4_gl7px"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_41333"]
+
+[resource]
+script = ExtResource("5_41333")
+id = &"home_apple_tree"
+result = ExtResource("4_gl7px")
+ingredients = Array[ExtResource("1_luwoc")]([ExtResource("2_dq78a"), ExtResource("3_yovs5")])
+amounts = PackedInt32Array(4, 8)
+category = "Farmyard"

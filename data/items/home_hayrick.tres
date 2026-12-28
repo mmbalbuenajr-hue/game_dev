@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/hayrick.tres" id="1_2qdt6"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_hayrick.png" id="2_dkvep"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_d8xaa"]
+
+[resource]
+script = ExtResource("3_d8xaa")
+id = &"home_hayrick"
+display_name = "Hayrick"
+description = "Hay for the whole winter, under a thatch of its own."
+icon = ExtResource("2_dkvep")
+max_stack = 999
+furnishing = ExtResource("1_2qdt6")

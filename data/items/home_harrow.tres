@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/harrow.tres" id="1_m7g80"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_harrow.png" id="2_l72dj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_j06ym"]
+
+[resource]
+script = ExtResource("3_j06ym")
+id = &"home_harrow"
+display_name = "Harrow"
+description = "Teeth of iron, to break the clods over the seed."
+icon = ExtResource("2_l72dj")
+max_stack = 999
+furnishing = ExtResource("1_m7g80")

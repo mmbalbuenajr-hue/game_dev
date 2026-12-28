@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/plough.tres" id="1_2hg7q"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_plough.png" id="2_e10ri"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_g4a4f"]
+
+[resource]
+script = ExtResource("3_g4a4f")
+id = &"home_plough"
+display_name = "Plough"
+description = "One man to push, one ox to pull, and both complain."
+icon = ExtResource("2_e10ri")
+max_stack = 999
+furnishing = ExtResource("1_2hg7q")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_7pq4y"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_qp5pr"]
+[ext_resource type="Resource" path="res://data/items/home_wattle.tres" id="3_kml1r"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_474cj"]
+
+[resource]
+script = ExtResource("4_474cj")
+id = &"home_wattle"
+result = ExtResource("3_kml1r")
+result_count = 2
+ingredients = Array[ExtResource("1_7pq4y")]([ExtResource("2_qp5pr")])
+amounts = PackedInt32Array(2)
+category = "Farmyard"

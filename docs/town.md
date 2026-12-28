@@ -41,8 +41,7 @@ others when the hunter has killed enough of a kind (`of`, `n`; its cousins of ot
 day for nothing, wherever he is (`Rumours.is_free`). The lute (`assets/audio/music/lute_*.ogg`) is worked out by `tools/make_lute.py`.
 
 ## The fields
-Fenced like the pens (`TownPlan.FIELD_FENCE`, two `FIELD_GATES`), a scarecrow in each (`SCARECROWS`; the piece `scarecrow`, craftable, Farmyard tab): crows
-come down nowhere within `Home.SCARES` px of one (`Home.scared`). Older games get both on loading (`HomeStarter.fence_fields`), wherever nothing stands.
+Four plots within walls and fences, the barn and its yard: **docs/farm.md**. Scarecrows (`SCARECROWS`; the piece `scarecrow`): crows come down nowhere within `Home.SCARES` px of one (`Home.scared`).
 
 ## What they look like (`tools/make_townsfolk_art.py`)
 Each has a figure of his own: `TownsmanData.figure` (`data/town/looks/<id>.tres`, the knight's clips) and `abed` (asleep, bareheaded), pictures in

@@ -9,6 +9,7 @@ from make_kitchen_art import parts as kitchen_parts, FIRE as KITCHEN_FIRE, SPOTS
 from make_trade_art import trade_parts, small_pictures
 from make_house_art import house_parts, roofs
 from make_pasture_art import pasture_parts, pasture_icons
+from make_farm_art import farm_parts
 from make_quarter_art import quarter_parts, jewel_icons
 from make_fort_art import Pic, hx, stake, BARK, MOSS, TIP, WOOD, IRON, CLEAR
 
@@ -405,6 +406,7 @@ def main():
     trades.update(pasture_parts())
     pasture_icons()
     trades.update(quarter_parts())
+    trades.update(farm_parts())
     jewel_icons()
     parts.update(trades)
     fires["forge"], fires["lamp_post"] = [[24, 35]], [[6, 7]]
@@ -441,7 +443,8 @@ def main():
         if n not in ("chest_open", "crate_plain", "chair_back", "chair_side", "table"):
             made["home_" + names.get(n, n)] = parts[n]
     made["home_kitchen"] = parts["kitchen_whole"]
-    made.update({"home_" + n: im for n, im in trades.items() if not n.startswith("sign_") and not n.endswith("_full")})
+    PARTS_ONLY = ("_up", "_0", "_1", "_2", "_3", "_spring", "_autumn", "_winter")
+    made.update({"home_" + n: im for n, im in trades.items() if not n.startswith("sign_") and (n == "farm_cart_full" or not n.endswith("_full")) and not n.endswith(PARTS_ONLY)})
     made["home_trade_sign"] = trades["sign_tavern"]
     for n, im in made.items():
         icon(im).save(os.path.join(items, n + ".png"))

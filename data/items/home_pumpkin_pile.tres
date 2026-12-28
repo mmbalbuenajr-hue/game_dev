@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/pumpkin_pile.tres" id="1_c8cef"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_pumpkin_pile.png" id="2_i6xgu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_j4tub"]
+
+[resource]
+script = ExtResource("3_j4tub")
+id = &"home_pumpkin_pile"
+display_name = "Heap of Pumpkins"
+description = "Fat, orange and very proud of it."
+icon = ExtResource("2_i6xgu")
+max_stack = 999
+furnishing = ExtResource("1_c8cef")

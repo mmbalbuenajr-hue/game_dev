@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("3_qhj5k")
 id = &"home_fence"
-display_name = "Wattle Fence"
+display_name = "Rail Fence"
 description = "Rails from post to post. Keeps beasts in and joins by itself."
 icon = ExtResource("2_n8x3e")
 max_stack = 999

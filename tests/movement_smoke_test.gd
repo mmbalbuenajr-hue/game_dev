@@ -6081,13 +6081,7 @@ func _home_checks() -> void:
 		await _frames(4)
 		await _hold([&"move_up"], 0.6)
 		_check(home.is_indoor(player.current_cell()), "through it %d px off the middle" % int(off))
-	var ring := TownPlan.ring(TownPlan.FIELD_FENCE, TownPlan.FIELD_CUTS)
-	var holes := 0
-	for at in ring:
-		if not home._fence_at(at):
-			holes += 1
-	_check(holes == 0 and TownPlan.FIELD_GATES.all(func(g: Vector2i) -> bool: return home.piece_at(g, Furnishing.Layer.THING)["id"] == &"pen_gate"), "the fields are fenced all round, with two gates (%d gaps)" % holes)
-	_check(TownPlan.SCARECROWS.all(func(c: Vector2i) -> bool: return Home.scared(self, Vector2(c * 16))) and not Home.scared(self, Vector2(TownPlan.FIELD_FENCE.position * 16) - Vector2(400, 0)), "scarecrows keep the crows off")
+	_check_fields(home)
 	for id: StringName in TownPlan.BUILDINGS:
 		var plan: Dictionary = TownPlan.BUILDINGS[id]
 		var hung: Array = (plan["things"] as Array).filter(func(e: Array) -> bool: return e[0] == "trade_sign").map(func(e: Array) -> Vector2i: return e[1])
@@ -6158,7 +6152,7 @@ func _home_checks() -> void:
 	for id: StringName in [&"wall", &"door", &"plank_floor", &"chair", &"wall_torch", &"crate"]:
 		player.inventory.add(load(Home.ITEM % id) as ItemData, 20)
 	var fort := get_first_node_in_group(&"fort") as Fort
-	var a := Vector2i(110, 134)
+	var a := Vector2i(108, 130)
 	fort.clear_ground(Rect2(Vector2(a * 16) - Vector2(16, 16), Vector2(160, 160)))
 	player.global_position = Vector2(a * 16) + Vector2(120, 40)
 	await _frames(3)
@@ -6193,6 +6187,70 @@ func _home_checks() -> void:
 	player.global_position = player.respawn_point
 	await _frames(3)
 	_check(home.map_tiles().is_empty() and not home.is_indoor(middle), "and all of it can go")
+
+
+## The farmer's fields: walls, what grows, the harvest hour by hour, what he works at, the lantern on its chain.
+func _check_fields(home: Home) -> void:
+	var gaps := 0
+	var gates := 0
+	for id: StringName in TownPlan.PLOTS:
+		var edge := TownPlan.border(id)
+		for at: Vector2i in edge:
+			gaps += int(edge[at] != "" and home.piece_at(at, Furnishing.Layer.THING).get("id", &"") != StringName(edge[at]))
+			gates += int(edge[at] == "pen_gate")
+	_check(gaps == 0 and gates == 4, "walls, rails and wattle stand round the four plots, a gate in each (%d wrong)" % gaps)
+	_check(TownPlan.SCARECROWS.all(func(c: Vector2i) -> bool: return Home.scared(self, Vector2(c * 16))) and not Home.scared(self, Vector2(300, 300) * 16.0), "scarecrows keep the crows off")
+	for row: Array in TownPlan.YARD:
+		if home.piece_at(row[1], Furnishing.Layer.THING).get("id", &"") != StringName(row[0]) and home.piece_at(row[1], Furnishing.Layer.HUNG).is_empty():
+			_check(false, "%s stands at %s" % [row[0], row[1]])
+	var field := TownField.now
+	var keys: Array = field.beds[0]["data"]["spring"]
+	var first := TownField.state_of(keys, 1.0)
+	_check(first[0] == "wheat" and float(first[1]) > 3.0 and field.beds.any(func(b: Dictionary) -> bool: return b["data"]["spring"][0][1] == "pumpkin"), "wheat and pumpkins stand grown on the first day")
+	_check(float(TownField.state_of(keys, 8.7)[2]) == float(TownField.state_of(keys, 8.95)[2]) and float(TownField.state_of(keys, 9.4)[2]) > float(TownField.state_of(keys, 9.1)[2])
+		and float(TownField.state_of(keys, 12.7)[2]) == 1.0, "he reaps by day, and in five days it is done")
+	var clock := root.get_node("GameClock")
+	var kept: Dictionary = clock.save_state()
+	clock.set("season", &"spring")
+	clock.set("day_in_season", 1)
+	clock.set("elapsed", 300.0)
+	field.refresh(true)
+	var in_wheat := Vector2(110, 134) * 16.0
+	_check(field.crop_at(in_wheat) == "wheat" and field.speed_scale_at(in_wheat) < 1.0 and field.crop_at(Vector2(117, 134) * 16.0) == "", "standing wheat slows one down, the lane doesn't")
+	clock.set("day_in_season", 10)
+	field.refresh(true)
+	_check(field.crop_at(Vector2(108, 129.5) * 16.0) == "" and field.crop_at(Vector2(108, 137.6) * 16.0) == "wheat", "half reaped: stubble in the north, wheat in the south")
+	var task := field.work()
+	var ground := TownField.ground_of(&"great_field")
+	_check(task["label"] == "REAPING" and (task["at"] as Array).all(func(t: Array) -> bool: return ground.has(Vector2i(t[0], t[1]))), "the farmer reaps where cut and uncut meet (%s)" % str(task["at"]))
+	for season: StringName in [&"summer", &"autumn", &"winter", &"long_dusk", &"spring"]:
+		clock.set("season", season)
+		for day: int in [1, 7, 14]:
+			clock.set("day_in_season", day)
+			field.refresh(true)
+			task = field.work()
+			if not task.is_empty() and (task["at"] as Array).is_empty():
+				_check(false, "work in the fields in %s, day %d" % [season, day])
+	clock.load_state(kept)
+	field.refresh(true)
+	var farm := get_first_node_in_group(&"farm_land") as FarmLand
+	_check(not farm.can_till(Vector2i(108, 133)), "the farmer's ground is his")
+	var lantern: HangingLantern = null
+	for at: Vector2i in home.pieces.keys().map(func(k: Vector3i) -> Vector2i: return Vector2i(k.x, k.y)):
+		var piece := home.piece_at(at, Furnishing.Layer.THING)
+		if piece.get("id", &"") == &"lantern_post":
+			lantern = piece["lamp"]
+			break
+	lantern._seen = true
+	lantern._look = 5.0
+	lantern.angle = 0.0
+	lantern.knock(80.0)
+	var widest := 0.0
+	for i in 60:
+		lantern._look = 5.0
+		lantern._process(0.03)
+		widest = maxf(widest, absf(lantern.angle))
+	_check(widest > 6.0 and widest <= 24.0 and lantern.is_lit(), "a lantern swings on its chain (%.0f degrees)" % widest)
 
 
 func _tap(code: Key, letter: String = "") -> void:

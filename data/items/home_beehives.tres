@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/beehives.tres" id="1_dpyf2"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_beehives.png" id="2_pfref"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_7h6do"]
+
+[resource]
+script = ExtResource("3_7h6do")
+id = &"home_beehives"
+display_name = "Straw Beehives"
+description = "Three skeps on a plank. They hum when it is warm."
+icon = ExtResource("2_pfref")
+max_stack = 999
+furnishing = ExtResource("1_dpyf2")

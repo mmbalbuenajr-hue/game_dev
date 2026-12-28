@@ -71,11 +71,13 @@ static func raise_town(home: Home) -> void:
 		home.stock_fire(row[1], home.kind(StringName(row[0])))
 
 
-## The fence and the scarecrows of the fields, wherever nothing else stands.
+## The walls, fences and scarecrows of the fields, wherever nothing else stands.
 static func fence_fields(home: Home) -> void:
-	for at in TownPlan.ring(TownPlan.FIELD_FENCE, TownPlan.FIELD_CUTS):
-		if not home.is_taken(at):
-			home.put(&"pen_gate" if at in TownPlan.FIELD_GATES else &"fence", at)
+	for id: StringName in TownPlan.PLOTS:
+		var edge := TownPlan.border(id)
+		for at: Vector2i in edge:
+			if edge[at] != "" and not home.is_taken(at):
+				home.put(StringName(edge[at]), at)
 	for at in TownPlan.SCARECROWS:
 		if not home.is_taken(at):
 			home.put(&"scarecrow", at)

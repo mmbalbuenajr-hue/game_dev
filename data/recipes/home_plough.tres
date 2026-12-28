@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_vnin0"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_b6cr5"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="3_y6itm"]
+[ext_resource type="Resource" path="res://data/items/home_plough.tres" id="4_igwqg"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_pb0mn"]
+
+[resource]
+script = ExtResource("5_pb0mn")
+id = &"home_plough"
+result = ExtResource("4_igwqg")
+ingredients = Array[ExtResource("1_vnin0")]([ExtResource("2_b6cr5"), ExtResource("3_y6itm")])
+amounts = PackedInt32Array(3, 1)
+category = "Farmyard"

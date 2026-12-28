@@ -121,7 +121,9 @@ func _plant(root: Node, ground: TileMapLayer, water: TileMapLayer, letters: Dict
 		_put(root, chunks, row[0], row[1])
 		n_planted += 1
 	var pens: Array = TownPlan.PENS.values().map(func(p: Dictionary) -> Rect2i: return p["rect"])
-	var bare: Array[Rect2i] = [TownPlan.STABLE, TownPlan.NEST, TownPlan.FIELD_FENCE.grow(1)]
+	var bare: Array[Rect2i] = [TownPlan.STABLE, TownPlan.NEST]
+	for plot: Dictionary in TownPlan.PLOTS.values(): # (TownField sows its own weeds and flowers there)
+		bare.append((plot["rect"] as Rect2i).grow(1))
 	var houses: Array[Rect2i] = [HomeStarter.HOUSE]
 	var doors: Array[Vector2i] = HomeStarter.DOORS.duplicate()
 	for b: Dictionary in TownPlan.BUILDINGS.values():

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/farm_cart_full.tres" id="1_qqclw"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_farm_cart_full.png" id="2_tmbqj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_wke6d"]
+
+[resource]
+script = ExtResource("3_wke6d")
+id = &"home_farm_cart_full"
+display_name = "Harvest Cart"
+description = "The last load of the day."
+icon = ExtResource("2_tmbqj")
+max_stack = 999
+furnishing = ExtResource("1_qqclw")

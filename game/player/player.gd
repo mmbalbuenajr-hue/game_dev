@@ -2478,6 +2478,8 @@ func _footing() -> float:
 		return 1.0
 	if wading and wading.state != Wading.DRY:
 		return wading.speed_scale()
+	if TownField.now and TownField.now.speed_scale_at(global_position) < 1.0:
+		return TownField.WADE
 	if _grass == null or not is_instance_valid(_grass):
 		_grass = get_tree().get_first_node_in_group(&"tall_grass")
 		if _grass == null:

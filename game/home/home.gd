@@ -626,6 +626,9 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 			node.draw.connect(func() -> void: _draw_hung(node, p))
 			_entities.add_child(node)
 	_light_up(p, origin, fuel)
+	if layer == Furnishing.Layer.THING and not data.pics.is_empty() and pic_rect(data, p["turn"]).size.y >= TALL and data.use != &"lantern" and data.flame == &"":
+		_tall.append(node)
+		node.set_meta(&"wide", pic_rect(data, p["turn"]).size)
 	if layer == Furnishing.Layer.THING and not _dirty and _indoor.has(origin) and house_cut(origin) <= 0.0:
 		node.visible = false
 	changed.emit()
@@ -639,7 +642,7 @@ func _light_up(p: Dictionary, origin: Vector2i, fuel: Variant) -> void:
 		return
 	var key := Vector3i(origin.x, origin.y, data.layer)
 	var rect := _rect_of(data, origin)
-	var lamp := Lamp.new()
+	var lamp: Lamp = HangingLantern.new() if data.use == &"lantern" else Lamp.new()
 	lamp.radius = data.light
 	lamp.fire = data.fire
 	lamp.stands_at = rect.get_center() + (Vector2(0, 16) if data.layer == Furnishing.Layer.HUNG else Vector2.ZERO) # (on a wall: the ground in front of it)
@@ -653,6 +656,9 @@ func _light_up(p: Dictionary, origin: Vector2i, fuel: Variant) -> void:
 	var middle := Vector2.ZERO
 	for at in spots:
 		middle += corner + at
+	if data.use == &"lantern":
+		(lamp as HangingLantern).hook = corner + HangingLantern.hook_of(pic_rect(data, p["turn"]).size.x, pic_flipped(data, p["turn"]))
+		lamp.stands_at = rect.get_center()
 	lamp.position = (middle / spots.size() if not spots.is_empty() else data.light_at) - Vector2(0, 3)
 	for at in spots:
 		lamp.flames.append(corner + at - lamp.position)
@@ -821,6 +827,9 @@ func _draw_fence(ci: Node2D, p: Dictionary, t: Vector2i) -> void:
 			ci.draw_rect(Rect2(x, foot + y - 1, w, 4), dark)
 			ci.draw_rect(Rect2(x, foot + y, w, 1), lit)
 			ci.draw_rect(Rect2(x, foot + y + 1, w, 1), shade)
+	if p["id"] in WOVEN:
+		_draw_field_wall(ci, p["id"], t, foot, [west, east, north, south])
+		return
 	var post := func(x: float) -> void:
 		ci.draw_rect(Rect2(x - 2, foot - 14, 5, 15), dark)
 		ci.draw_rect(Rect2(x - 1, foot - 13, 3, 13), wood)
@@ -859,6 +868,55 @@ func _draw_fence(ci: Node2D, p: Dictionary, t: Vector2i) -> void:
 	if east:
 		rail.call(0.0, 8.0)
 	post.call(0.0)
+
+
+## The picture a piece has at this time of the year, if it has one of its own (an apple tree, snow on a barn).
+func _in_season(pic: String) -> String:
+	var now := Seasons.now(get_tree())
+	if now == null:
+		return pic
+	var id := "winter" if now.id == &"long_dusk" and pic == "apple_tree" else String(now.id)
+	return "%s_%s" % [pic, id] if _map.has("%s_%s" % [pic, id]) else pic
+
+
+var _drawn_in: SeasonData
+
+
+## The season's pictures, when the season has turned.
+func _turn_seasons() -> void:
+	var now := Seasons.now(get_tree())
+	if now == _drawn_in:
+		return
+	_drawn_in = now
+	for p: Dictionary in pieces.values():
+		var data: Furnishing = p["data"]
+		if data.layer == Furnishing.Layer.THING and is_instance_valid(p["node"]) and (data.use in FENCES or not data.pics.is_empty() and (_map.has(pic_name(data, p["turn"]) + "_winter"))):
+			(p["node"] as Node2D).queue_redraw()
+
+
+const WOVEN: Array[StringName] = [&"field_wall", &"wattle"] ## fences drawn from pictures: "_0".. for a stretch across, "_up" for one that runs away from us
+
+
+## A dry-stone wall or a wattle fence: what runs north first, then its face, whose pictures go on from tile to tile.
+func _draw_field_wall(ci: Node2D, id: StringName, t: Vector2i, foot: float, sides: Array) -> void:
+	var stone := id == &"field_wall"
+	var high := (_map["%s_0" % id] as Rect2).size.y
+	var up := "field_wall_up_%d" % posmod(t.y, 2) if stone else "wattle_up"
+	var half := 5.0 if stone else 2.0
+	if sides[2]:
+		ci.draw_rect(Rect2(-half - 1, foot - 15, half * 2 + 3, 15), Color(0, 0, 0, 0.16))
+		_pic(ci, _in_season(up), Vector2(-half, foot - high - 15 + (0.0 if stone else 1.0)))
+	var from := -8.0 if sides[0] else -half - 1.0
+	var to := 8.0 if sides[1] else half + 1.0
+	if not (sides[0] or sides[1]) and sides[2] and sides[3]:
+		return # (only its top shows: the next piece south stands before its face)
+	ci.draw_rect(Rect2(from, foot - 1, to - from, 2), Color(0, 0, 0, 0.2))
+	var n := posmod(t.x, 2) + (posmod(floori(t.x / 2.0) * 7 + t.y * 3, 2) * 2 if stone else 0)
+	var r: Rect2 = _map[_in_season("%s_%d" % [id, n])]
+	ci.draw_texture_rect_region(_art, Rect2(from, foot - high, to - from, high), Rect2(r.position + Vector2(from + 8.0, 0), Vector2(to - from, high)))
+	for free: Array in [[sides[0], from], [sides[1], to - 1.0]]: # an end is an end, not a cut
+		if not free[0]:
+			ci.draw_rect(Rect2(free[1], foot - high + 1, 1, high - 1), Color("1a100a"))
 
 
 ## The rails of a fence that runs away from us: two lines up to the next post.
@@ -1224,6 +1282,27 @@ func _process(delta: float) -> void:
 		_hint.queue_redraw()
 	_open_doors()
 	_cut_walls(player, delta)
+	_fade_tall(player, delta)
+	_turn_seasons()
+
+
+const TALL := 42.0 ## px: pieces of the yard as high as this turn see-through over whoever stands behind them
+var _tall: Array[Node2D] = []
+
+
+func _fade_tall(player: Player, delta: float) -> void:
+	var at := player.global_position
+	for i in range(_tall.size() - 1, -1, -1):
+		var n := _tall[i]
+		if not is_instance_valid(n):
+			_tall.remove_at(i)
+			continue
+		var away := at - n.position
+		var size: Vector2 = n.get_meta(&"wide")
+		var hides := absf(away.x) < size.x / 2.0 - 2.0 and away.y < -2.0 and away.y > -size.y + 6.0
+		var want := 0.45 if hides and not player.is_flying() else 1.0
+		if n.modulate.a != want:
+			n.modulate.a = move_toward(n.modulate.a, want, delta * 3.0)
 
 
 ## Doors stand open while someone is by them.
@@ -1368,6 +1447,7 @@ func _draw_thing(ci: Node2D, p: Dictionary, rect: Rect2) -> void:
 		_draw_fence(ci, p, Vector2i(p["key"].x, p["key"].y))
 		return
 	var name_ := data.open_pic if bool(p["open"]) and data.open_pic != "" else pic_name(data, p["turn"])
+	name_ = _in_season(name_)
 	var r: Rect2 = _map[name_]
 	var foot := rect.end.y - ci.position.y
 	if data.solid: # a little shade under it

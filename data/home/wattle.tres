@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_s7kjh"]
+
+[resource]
+script = ExtResource("1_s7kjh")
+id = &"wattle"
+pics = PackedStringArray("wattle")
+shelf_at = PackedVector2Array()
+use = &"fence"
+places = PackedVector2Array()

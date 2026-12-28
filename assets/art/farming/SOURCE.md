@@ -23,3 +23,17 @@ sheet; the withered plants from another 64-candidate 16px sheet ("withered dead 
 - `soil.png`: tilled soil, `tools/make_farm_tiles.py` (4x8 atlas: neighbour-mask autotiles, rows 0-3 dry,
   4-7 watered).
 - Item icons (bucket full/empty/in hand, carrot seeds, carrot): `tools/make_item_icons.py`.
+
+## The town's farm (28 December 2026)
+
+`plants.png` (12 crops x 6 stages, 4 wildflowers x 6; places in `data/town/farm_plants.json`), `lantern.png` (13 angles, out / lit) and the farm's pieces in `assets/art/home/home.png` are cut, made small and
+brought to the game's colours by `tools/make_farm_art.py` from sheets made with OpenArt (`gpt-image-2-5-sunburst`, 2k, medium), kept in `source/`:
+
+| Sheet | OpenArt history id |
+|---|---|
+| crops_1.png | eHFQOnXRyt3ogpdfVf8w |
+| crops_2_and_flowers.png | srhFoFXqLUNSKkVoFDf0 |
+| lantern_walls_fences.png | foHfd54puVGvG9eszWz0 |
+| barn_apple_cart.png | TDpkvTzdI5cPz1H6Vioa |
+| things.png | lDAleAfCkmK5ehUHR68R |
+| (look of the whole, not in the repo) | tVuLV9Iz5AdfuYauUBpb, Dm7hRTiGsAHsGgV6m9M9 |

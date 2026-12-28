@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_a7vvb"]
+
+[resource]
+script = ExtResource("1_a7vvb")
+id = &"lantern_post"
+pics = PackedStringArray("lantern_post", "lantern_post:flip")
+shelf_at = PackedVector2Array()
+use = &"lantern"
+places = PackedVector2Array()
+light = 88.0
+fuel_slots = 2
+thrift = 4.0

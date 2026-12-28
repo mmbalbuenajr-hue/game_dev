@@ -174,6 +174,8 @@ func settle_town() -> void:
 
 
 func _built_on(cell: Vector2i) -> bool:
+	if TownField.now and TownField.covers(cell):
+		return true # the farmer's own
 	for g: StringName in [&"fort", &"home"]:
 		var builder := get_tree().get_first_node_in_group(g)
 		if builder and bool(builder.call(&"is_taken", cell)):

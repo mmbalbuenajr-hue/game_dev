@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/dung_heap.tres" id="1_be6rh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_dung_heap.png" id="2_oruw2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_chyfi"]
+
+[resource]
+script = ExtResource("3_chyfi")
+id = &"home_dung_heap"
+display_name = "Dung Heap"
+description = "The farmer calls it gold. Nobody else does."
+icon = ExtResource("2_oruw2")
+max_stack = 999
+furnishing = ExtResource("1_be6rh")

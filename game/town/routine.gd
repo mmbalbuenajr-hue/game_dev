@@ -69,11 +69,21 @@ static func role(who: StringName, hour: int, night: int, season: StringName, day
 static func job(d: TownsmanData, season: StringName, shared: bool) -> Dictionary:
 	if shared:
 		var t: Dictionary = of(season)["together"]
+		if t["at"] is String:
+			var task := _in_the_fields()
+			if not task.is_empty():
+				return task
+			t = of(&"winter")["together"]
 		return {"label": t["name"], "tool": Settlement.item(StringName(t["tool"])), "clip": t["clip"], "outdoors": true, "at": t["at"]}
 	var jobs: Array = of(season)["work"].get(String(d.id), ["own"])
 	var pick: Variant = jobs[randi() % jobs.size()]
 	if pick is Dictionary:
 		var out: Dictionary = (pick as Dictionary).duplicate()
+		if out.get("at") is String: # "fields": whatever there is to do today
+			out = _in_the_fields()
+			if out.is_empty():
+				return job(d, season, false) if jobs.size() > 1 else {"label": "COUNTING THE STORES", "tool": null, "clip": "", "outdoors": false, "place": "granary", "pieces": ["grain_bin"]}
+			return out
 		out["tool"] = Settlement.item(StringName(out["tool"])) if out["tool"] != "" else null
 		return out
 	var at: Array = []
@@ -85,6 +95,14 @@ static func job(d: TownsmanData, season: StringName, shared: bool) -> Dictionary
 		own["place"] = d.workplace
 		own["pieces"] = d.works_at
 	return own
+
+
+static func _in_the_fields() -> Dictionary:
+	var task := TownField.now.work() if TownField.now else {}
+	if not task.is_empty():
+		task["outdoors"] = true
+		task["tool"] = Settlement.item(task["tool"]) if task["tool"] != &"" else null
+	return task
 
 
 ## Would a storm keep him in? (When all he could do is out of doors.)
