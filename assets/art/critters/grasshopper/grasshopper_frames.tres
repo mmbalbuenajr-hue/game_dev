@@ -1,0 +1,52 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/critters/grasshopper/idle.png" id="1_pfh2x"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/grasshopper/move.png" id="2_d0ix7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_44qpn"]
+atlas = ExtResource("1_pfh2x")
+region = Rect2(0, 0, 16, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1kxn2"]
+atlas = ExtResource("2_d0ix7")
+region = Rect2(0, 0, 16, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xxkmq"]
+atlas = ExtResource("2_d0ix7")
+region = Rect2(16, 0, 16, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_niedp"]
+atlas = ExtResource("2_d0ix7")
+region = Rect2(32, 0, 16, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5fpcw"]
+atlas = ExtResource("2_d0ix7")
+region = Rect2(48, 0, 16, 11)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_44qpn")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1kxn2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xxkmq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_niedp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5fpcw")
+}],
+"loop": 1,
+"name": &"move",
+"speed": 12.0
+}]

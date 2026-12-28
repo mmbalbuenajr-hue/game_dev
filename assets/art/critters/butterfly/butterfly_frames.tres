@@ -5,35 +5,35 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yu0x3"]
 atlas = ExtResource("1_4wdaw")
-region = Rect2(0, 0, 9, 7)
+region = Rect2(0, 0, 12, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ew2h1"]
 atlas = ExtResource("1_4wdaw")
-region = Rect2(9, 0, 9, 7)
+region = Rect2(12, 0, 12, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0cgsd"]
 atlas = ExtResource("1_4wdaw")
-region = Rect2(18, 0, 9, 7)
+region = Rect2(24, 0, 12, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5aush"]
 atlas = ExtResource("1_4wdaw")
-region = Rect2(27, 0, 9, 7)
+region = Rect2(36, 0, 12, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_s2o25"]
 atlas = ExtResource("2_26lwe")
-region = Rect2(0, 0, 9, 7)
+region = Rect2(0, 0, 12, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nixj8"]
 atlas = ExtResource("2_26lwe")
-region = Rect2(9, 0, 9, 7)
+region = Rect2(12, 0, 12, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_83wfl"]
 atlas = ExtResource("2_26lwe")
-region = Rect2(18, 0, 9, 7)
+region = Rect2(24, 0, 12, 8)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1nuxn"]
 atlas = ExtResource("2_26lwe")
-region = Rect2(27, 0, 9, 7)
+region = Rect2(36, 0, 12, 8)
 
 [resource]
 animations = [{
@@ -52,7 +52,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"idle",
-"speed": 12.0
+"speed": 9.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -69,5 +69,5 @@ animations = [{
 }],
 "loop": 1,
 "name": &"move",
-"speed": 14.0
+"speed": 11.0
 }]

@@ -219,7 +219,9 @@ def farm_parts():
     p["basket_cabbage"] = cut(t, (56, 712, 306, 920), 0.062)
     p["basket_roots"] = cut(t, (412, 688, 656, 922), 0.062)
     p["pumpkin_pile"] = cut(t, (722, 726, 1030, 920), 0.076)
-    p["scarecrow"] = cut(t, (404, 356, 666, 632), 0.128)
+    man = sheet(t)[356:632, 404:666].copy()
+    man[:74, 172:, 3] = 0  # (the crow on its arm: crows keep away from it)
+    p["scarecrow"] = small(man, 0.128)
     post = sheet(e)[112:434, 426:634].copy()
     post[52:, 150:, 3] = 0  # without its lantern and chain
     arm = small(post, LAMP)
@@ -236,6 +238,38 @@ def farm_parts():
 
 LAMP = 0.150
 SWINGS = 13  # pictures, from -24 to 24 degrees
+
+
+def scarecrow_sway(im):
+    """The scarecrow's tunic and hat brim in the wind: 12 pictures of one long flap (columns), each 6 px wider than the thing itself."""
+    n = 12
+    out = Image.new("RGBA", ((im.width + 6) * n, im.height))
+    px = im.load()
+    red = lambda c: c[3] > 0 and c[0] > c[1] * 1.55 and c[0] > 60
+    rows = [y for y in range(im.height) if sum(red(px[x, y]) for x in range(im.width)) > 3]
+    top, hem = min(rows), max(rows)
+    for i in range(n):
+        f = Image.new("RGBA", (im.width + 6, im.height))
+        for y in range(im.height):
+            for x in range(im.width):
+                c = px[x, y]
+                if not c[3]:
+                    continue
+                d = 0.0
+                if red(c) or (top + 3 <= y <= hem + 1 and c[0] < 60):  # the cloth and its dark edge: more toward the hem, and the sleeves' ends
+                    hang = max((y - top - 2) / max(hem - top - 2, 1), 0)
+                    out_ = abs(x - im.width / 2) / (im.width / 2)
+                    d = (hang * 2.6 + (0.9 if out_ > 0.45 else 0) * out_) * (0.45 + 0.55 * np.sin(2 * np.pi * i / n - y * 0.42))
+                X = x + 3 + int(round(d))
+                f.putpixel((min(max(X, 0), f.width - 1), y), c)
+        # close the seams a shifted row leaves
+        q = f.load()
+        for y in range(top, hem + 1):
+            for x in range(1, f.width - 1):
+                if not q[x, y][3] and q[x - 1, y][3] and q[x + 1, y][3]:
+                    f.putpixel((x, y), q[x - 1, y])
+        out.paste(f, (i * (im.width + 6), 0))
+    return out
 
 
 def lantern():
@@ -272,6 +306,11 @@ def main():
     sheet_.save(os.path.join(OUT, "plants.png"))
     json.dump(where, open(os.path.join(HERE, "data/town/farm_plants.json"), "w"), indent=0, sort_keys=True)
     lantern().save(os.path.join(OUT, "lantern.png"))
+    man = farm_parts()["scarecrow"]
+    both = [scarecrow_sway(man), scarecrow_sway(snowed(man, 2))]
+    flap = Image.new("RGBA", (both[0].width, man.height * 2))
+    flap.paste(both[0], (0, 0)); flap.paste(both[1], (0, man.height))
+    flap.save(os.path.join(OUT, "scarecrow_wind.png"))
     print("plants.png", sheet_.size, len(where))
 
 

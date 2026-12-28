@@ -1,0 +1,45 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/critters/white_butterfly/idle.png" id="1_cmiac"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/white_butterfly/move.png" id="2_ie3jn"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fel27"]
+atlas = ExtResource("1_cmiac")
+region = Rect2(0, 0, 12, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rnr3y"]
+atlas = ExtResource("1_cmiac")
+region = Rect2(12, 0, 12, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_66170"]
+atlas = ExtResource("2_ie3jn")
+region = Rect2(0, 0, 12, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uuwbr"]
+atlas = ExtResource("2_ie3jn")
+region = Rect2(12, 0, 12, 8)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fel27")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rnr3y")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_66170")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uuwbr")
+}],
+"loop": 1,
+"name": &"move",
+"speed": 9.0
+}]

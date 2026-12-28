@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://y64vqqj46cjw"
-path="res://.godot/imported/rabbit_sheet.png-2cede3946d75fe77911c17c4e0dbd91b.ctex"
+uid="uid://catcnbs8uopd7"
+path="res://.godot/imported/idle.png-a0f7e24c3e116c4ff92f7e728dde48e5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/critters/source/rabbit_sheet.png"
-dest_files=["res://.godot/imported/rabbit_sheet.png-2cede3946d75fe77911c17c4e0dbd91b.ctex"]
+source_file="res://assets/art/critters/bee/idle.png"
+dest_files=["res://.godot/imported/idle.png-a0f7e24c3e116c4ff92f7e728dde48e5.ctex"]
 
 [params]
 

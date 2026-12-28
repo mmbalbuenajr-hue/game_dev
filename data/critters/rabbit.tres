@@ -6,10 +6,10 @@
 [resource]
 script = ExtResource("2_8ed6l")
 id = &"rabbit"
-display_name = "Rabbit"
+display_name = "Brown Hare"
 kind = &"rabbit"
 frames = ExtResource("1_0c2o4")
-sprite_offset = Vector2(0, -12)
+sprite_offset = Vector2(0, -8.5)
 habitat = &"plant"
 move_speed = 28.0
 flee_speed = 120.0

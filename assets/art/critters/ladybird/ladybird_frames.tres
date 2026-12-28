@@ -1,0 +1,51 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/critters/ladybird/flee.png" id="1_pvbl3"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/ladybird/idle.png" id="2_mtuvv"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/ladybird/move.png" id="3_ax8g2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vlvrx"]
+atlas = ExtResource("1_pvbl3")
+region = Rect2(0, 0, 12, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yka0c"]
+atlas = ExtResource("2_mtuvv")
+region = Rect2(0, 0, 12, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bqv66"]
+atlas = ExtResource("3_ax8g2")
+region = Rect2(0, 0, 12, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c5jcq"]
+atlas = ExtResource("3_ax8g2")
+region = Rect2(12, 0, 12, 8)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vlvrx")
+}],
+"loop": 1,
+"name": &"flee",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yka0c")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bqv66")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c5jcq")
+}],
+"loop": 1,
+"name": &"move",
+"speed": 5.0
+}]

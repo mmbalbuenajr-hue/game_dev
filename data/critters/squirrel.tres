@@ -6,10 +6,10 @@
 [resource]
 script = ExtResource("2_2f3ok")
 id = &"squirrel"
-display_name = "Squirrel"
+display_name = "Red Squirrel"
 kind = &"squirrel"
 frames = ExtResource("1_qki5n")
-sprite_offset = Vector2(0, -14)
+sprite_offset = Vector2(0, -6)
 habitat = &"tree"
 move_speed = 45.0
 flee_speed = 115.0

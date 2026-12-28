@@ -1,0 +1,72 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/critters/snail/hide.png" id="1_wricf"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/snail/idle.png" id="2_ix5ge"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/snail/move.png" id="3_vii3b"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yy0fn"]
+atlas = ExtResource("1_wricf")
+region = Rect2(0, 0, 12, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t54fc"]
+atlas = ExtResource("2_ix5ge")
+region = Rect2(0, 0, 12, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s0a38"]
+atlas = ExtResource("3_vii3b")
+region = Rect2(0, 0, 12, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1n68f"]
+atlas = ExtResource("3_vii3b")
+region = Rect2(12, 0, 12, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ngqjq"]
+atlas = ExtResource("3_vii3b")
+region = Rect2(24, 0, 12, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ebop2"]
+atlas = ExtResource("3_vii3b")
+region = Rect2(36, 0, 12, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7dduh"]
+atlas = ExtResource("3_vii3b")
+region = Rect2(48, 0, 12, 7)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yy0fn")
+}],
+"loop": 1,
+"name": &"hide",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t54fc")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s0a38")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1n68f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ngqjq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ebop2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7dduh")
+}],
+"loop": 1,
+"name": &"move",
+"speed": 1.6
+}]

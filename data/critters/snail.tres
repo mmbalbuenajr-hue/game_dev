@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/snail/snail_frames.tres" id="1_ir7bv"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_dtv37"]
+
+[resource]
+script = ExtResource("2_dtv37")
+id = &"snail"
+display_name = "Garden Snail"
+kind = &"snail"
+frames = ExtResource("1_ir7bv")
+sprite_offset = Vector2(0, -2.5)
+active = Array[StringName]([&"day", &"dusk", &"night"])
+move_speed = 0.9
+flee_speed = 0.9
+flee_radius = 20.0

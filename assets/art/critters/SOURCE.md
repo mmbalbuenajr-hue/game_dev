@@ -1,5 +1,9 @@
 # Ambient critters
 
+**Since 28 December 2026** the squirrel, crow, rabbit (a hare), butterflies, earthworm and all animals of the farm are cut from two OpenArt sheets (`gpt-image-2-5-sunburst`, 2k, medium) by
+`tools/make_critter_art.py`: `source/wild_animals.png` (history id 8FLplRTlafgQoXcJZEdj) and `source/small_animals.png` (XtHKT6bx0mIHgWtKJYsh). What is said below of PixelLab's squirrel, crow and
+rabbit and of the drawn butterfly and earthworm is history: don't run `tools/import_critters.py` for them again.
+
 Cut into `<id>/<anim>.png` strips + `frames.json` by `tools/import_critters.py`; the build turns them
 into `<id>/<id>_frames.tres` and `data/critters/<id>.tres`. Every critter is drawn facing **east** and
 flipped in the game for west. Animations: `idle`, `move`, and `flee` (the crow's flight).

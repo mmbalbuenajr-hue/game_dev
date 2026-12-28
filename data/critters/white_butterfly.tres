@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/white_butterfly/white_butterfly_frames.tres" id="1_rqc4n"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_0f667"]
+
+[resource]
+script = ExtResource("2_0f667")
+id = &"white_butterfly"
+display_name = "Cabbage White"
+kind = &"butterfly"
+frames = ExtResource("1_rqc4n")
+habitat = &"plant"
+active = Array[StringName]([&"day"])
+max_near = 2
+move_speed = 15.0
+flee_speed = 45.0
+idle_time = Vector2(1, 2.5)
+flee_radius = 24.0

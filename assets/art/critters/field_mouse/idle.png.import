@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bthlkb5d113py"
-path="res://.godot/imported/squirrel_crow_sheet.png-eb27d482cd80139761a18e7242e335bf.ctex"
+uid="uid://dqjtwymvluy3o"
+path="res://.godot/imported/idle.png-5ef0a65233399496884e64de3ded9737.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/critters/source/squirrel_crow_sheet.png"
-dest_files=["res://.godot/imported/squirrel_crow_sheet.png-eb27d482cd80139761a18e7242e335bf.ctex"]
+source_file="res://assets/art/critters/field_mouse/idle.png"
+dest_files=["res://.godot/imported/idle.png-5ef0a65233399496884e64de3ded9737.ctex"]
 
 [params]
 

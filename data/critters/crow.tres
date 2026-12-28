@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("2_5xh6b")
 id = &"crow"
-display_name = "Crow"
+display_name = "Carrion Crow"
 frames = ExtResource("1_0yg51")
-sprite_offset = Vector2(0, -14)
+sprite_offset = Vector2(0, -3)
 max_near = 5
 group_size = 3
 move_speed = 18.0

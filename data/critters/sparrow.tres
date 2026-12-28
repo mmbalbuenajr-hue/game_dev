@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/sparrow/sparrow_frames.tres" id="1_berag"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_fyon8"]
+
+[resource]
+script = ExtResource("2_fyon8")
+id = &"sparrow"
+display_name = "House Sparrow"
+kind = &"sparrow"
+frames = ExtResource("1_berag")
+sprite_offset = Vector2(0, -2)
+active = Array[StringName]([&"day"])
+move_speed = 16.0
+flee_speed = 105.0
+flee_radius = 40.0
+idle_sound = &"sparrow_chirp"
+flee_sound = &"sparrow_chirp"

@@ -1,11 +1,11 @@
 {
  "cell": [
-  12,
-  6
+  14,
+  5
  ],
  "anims": {
-  "idle": 6,
-  "move": 6
+  "idle": 4,
+  "move": 4
  },
- "base": 6
+ "base": 4
 }

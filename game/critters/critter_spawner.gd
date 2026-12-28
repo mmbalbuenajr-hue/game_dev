@@ -112,10 +112,24 @@ func _wade() -> void:
 			_grass = get_tree().get_first_node_in_group(&"tall_grass") as TallGrass
 		if _grass and _grass.is_grass(at):
 			_flush_left -= _last_at.distance_to(at)
+			_grasshopper(at, _last_at.distance_to(at))
 			if _flush_left <= 0.0:
 				_flush_left = _rng.randf_range(flush_every.x, flush_every.y)
 				flush(at, (at - _last_at).normalized())
 	_last_at = at
+
+
+## Now and then one springs up before his feet.
+func _grasshopper(at: Vector2, stepped: float) -> void:
+	var now := Seasons.now(get_tree())
+	if stepped < 0.2 or _rng.randf() > stepped * 0.007 or Critter.phase_now(self) == &"night" or (now and now.id in [&"winter", &"long_dusk"]):
+		return
+	var g := FarmCritter.new()
+	g.data = load("res://data/critters/grasshopper.tres") as CritterData
+	g.position = at + (at - _last_at).normalized() * 11.0 + Vector2(_rng.randf_range(-8, 8), 0)
+	g.height = 3.0
+	_entities.add_child(g, true)
+	g.spring(at)
 
 
 ## Small animals burst out of the grass just ahead of him and scatter: rabbits, a crow, a squirrel, a frog
@@ -252,6 +266,10 @@ func family(data: CritterData, at: Vector2) -> WaterBird:
 
 ## Out in this part of the day; worms only while there is wet soil near.
 func is_out(data: CritterData) -> bool:
+	if data.kind == &"butterfly":
+		var weather := get_tree().get_first_node_in_group(&"weather")
+		if weather and float(weather.get(&"rain")) > 0.3:
+			return false
 	return Critter.phase_now(self) in data.active
 
 
@@ -309,7 +327,7 @@ func spawn(data: CritterData, at: Vector2) -> Critter:
 	c.position = at
 	var seasons := Seasons.of(get_tree())
 	if seasons and data.kind == &"rabbit" and seasons.season == &"winter":
-		c.set(&"coat", Color(2.0, 2.1, 2.3)) # its white winter coat
+		c.set(&"coat", Color(1.75, 1.85, 2.05)) # its white winter coat
 	# fireflies glow on the unshaded night layer so the night tint doesn't dim them
 	var parent: Node = _night_layer if data.glow and _night_layer else _entities
 	if data.kind == &"fish" and _pond_life:

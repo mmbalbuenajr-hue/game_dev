@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/field_mouse/field_mouse_frames.tres" id="1_57ftu"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_n1c4r"]
+
+[resource]
+script = ExtResource("2_n1c4r")
+id = &"field_mouse"
+display_name = "Field Mouse"
+kind = &"field_mouse"
+frames = ExtResource("1_57ftu")
+sprite_offset = Vector2(0, -3)
+active = Array[StringName]([&"day", &"dusk", &"night"])
+move_speed = 46.0
+flee_speed = 85.0
+flee_radius = 44.0
+flee_sound = &"mouse_squeak"

@@ -445,6 +445,65 @@ def gate_creak(seed: int) -> np.ndarray:
     return finish((body + 0.05 * band(rng.normal(0, 1, t.size), 300, 1500)) * env, 0.26)
 
 
+def cricket(seed: int) -> np.ndarray:
+    """A field cricket: three or four trills, each a handful of quick pulses, high and thin."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(1.1)
+    f = rng.uniform(4100, 4700)
+    x = np.zeros(t.size)
+    at = 0.03
+    for _ in range(rng.integers(3, 5)):
+        for k in range(rng.integers(3, 5)):
+            u = t - at - k * 0.021
+            x += np.where((u > 0) & (u < 0.017), np.sin(np.pi * np.clip(u / 0.017, 0, 1)) ** 2, 0.0)
+        at += rng.uniform(0.22, 0.27)
+    return finish(x * (np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * f * 2.01 * t)), 0.10)
+
+
+def bee_buzz(seed: int) -> np.ndarray:
+    """A bee on its way past: a low nasal hum that wavers."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(1.5)
+    f = 205 + 14 * np.sin(2 * np.pi * 1.7 * t + seed) + 6 * np.sin(2 * np.pi * 5.3 * t)
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    x = np.sin(ph) + 0.7 * np.sin(2 * ph) + 0.45 * np.sin(3 * ph) + 0.25 * np.sin(5 * ph)
+    return finish((x + 0.15 * band(rng.normal(0, 1, t.size), 400, 2500)) * np.sin(np.pi * t / t[-1]) ** 1.3, 0.13)
+
+
+def sparrow_chirp(seed: int) -> np.ndarray:
+    """House sparrows: two to four short, rough chirps."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.75)
+    x = np.zeros(t.size)
+    at = 0.02
+    for _ in range(rng.integers(2, 5)):
+        u = np.clip((t - at) / 0.075, 0, 1)
+        f = rng.uniform(3000, 3500) + 1300 * np.sin(np.pi * u) - 700 * u
+        ph = 2 * np.pi * np.cumsum(f) / RATE
+        x += (np.sin(ph) + 0.4 * np.sin(2 * ph)) * np.sin(np.pi * u) ** 0.8 * (0.75 + 0.25 * np.sin(2 * np.pi * 95 * t)) * (u < 1)
+        at += rng.uniform(0.13, 0.2)
+    return finish(x, 0.17)
+
+
+def mouse_squeak(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.2)
+    u = t / t[-1]
+    ph = 2 * np.pi * np.cumsum(rng.uniform(5200, 5900) + 900 * np.sin(np.pi * u)) / RATE
+    return finish(np.sin(ph) * np.sin(np.pi * u) ** 2, 0.08)
+
+
+def owl_screech(seed: int) -> np.ndarray:
+    """A barn owl does not hoot: a long hoarse hiss, rising a little."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(1.25)
+    u = t / t[-1]
+    air = band(rng.normal(0, 1, t.size), 1700, 5200)
+    ph = 2 * np.pi * np.cumsum(1900 + 500 * u + 90 * rng.normal(0, 1, t.size)) / RATE
+    env = np.minimum(u / 0.25, 1.0) * np.clip((1 - u) / 0.2, 0, 1) * (0.8 + 0.2 * np.sin(2 * np.pi * 37 * t))
+    return finish((air + 0.35 * np.sin(ph)) * env, 0.16)
+
+
 def ice_skid(seed: int) -> np.ndarray:
     """Boots sliding over ice: a thin, glassy scrape that dies away, with a few hard ticks in it."""
     rng = np.random.default_rng(seed)
@@ -1065,6 +1124,11 @@ SETS = {
     "spell_rumble": (spell_rumble, 2),
     "spell_stone": (spell_stone, 2),
     "gate_creak": (gate_creak, 3),
+    "cricket": (cricket, 4),
+    "bee_buzz": (bee_buzz, 3),
+    "sparrow_chirp": (sparrow_chirp, 4),
+    "mouse_squeak": (mouse_squeak, 2),
+    "owl_screech": (owl_screech, 2),
 }
 
 

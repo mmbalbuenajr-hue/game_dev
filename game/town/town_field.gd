@@ -21,6 +21,7 @@ const NEAR := 420.0
 
 static var now: TownField ## the one of this world (Routine asks it for work)
 
+var life: FarmLife
 var beds: Array[Dictionary] = [] ## {plot, rows: Rect in px, tiles, data, crop, stage, cut, strips: [{node, still, key, y}]}
 var _clock: Node
 var _home: Home
@@ -28,6 +29,7 @@ var _entities: Node2D
 var _data: Dictionary
 var _where: Dictionary
 var _sheet: Image
+var _spilled: Node2D ## grain lying about
 var _pictures: Dictionary = {} ## flower -> texture
 var _stook: Image
 var _grain := ShaderMaterial.new()
@@ -88,6 +90,9 @@ func _ready() -> void:
 		_home.connect(&"changed", func() -> void: _look = minf(_look, 0.3); _mark())
 	_mark()
 	refresh(true)
+	life = FarmLife.new()
+	life.name = "FarmLife"
+	add_child(life)
 
 
 func _exit_tree() -> void:
@@ -447,6 +452,12 @@ func _process(delta: float) -> void:
 		var body := n as CharacterBody2D
 		if body and who.size() < 8 and covers(Vector2i((body.global_position / 16.0).floor())) and not (n is Player and (n as Player).is_flying()):
 			who.append(Vector4(body.global_position.x, body.global_position.y, clampf(body.velocity.length() / 80.0, 0.0, 1.0), 0.0))
+	for n: Node in get_tree().get_nodes_in_group(&"farm_critter"): # the stalks stir where a mouse runs
+		var small := n as FarmCritter
+		if small.data.kind == &"field_mouse" and who.size() < 8 and small.state in [Critter.State.MOVE, Critter.State.FLEE] and crop_at(small.global_position) != "":
+			who.append(Vector4(small.global_position.x, small.global_position.y, 0.5, 0.55))
+			if randf() < delta * 1.6 and near < 200.0:
+				_whisper_at(small.global_position, -17.0)
 	var many := who.size()
 	who.resize(8)
 	for m: ShaderMaterial in [_grain, _leaves]:
@@ -490,8 +501,12 @@ func _whisper(player: Player, delta: float) -> void:
 	if _rustle_left > 0.0 or player.velocity.length() < 10.0 or player.is_flying() or crop_at(player.global_position) == "":
 		return
 	_rustle_left = randf_range(0.32, 0.5)
-	_rustle.global_position = player.global_position
-	_rustle.volume_db = -12.0
+	_whisper_at(player.global_position, -12.0)
+
+
+func _whisper_at(at: Vector2, loud: float) -> void:
+	_rustle.global_position = at
+	_rustle.volume_db = loud
 	_rustle.pitch_scale = randf_range(1.05, 1.3)
 	_rustle.play()
 
@@ -512,7 +527,7 @@ func _drift(blows: float) -> void:
 	_chaff.initial_velocity_max = 14.0 + blows * 52.0
 
 
-## Crows on open ground out of a scarecrow's sight, butterflies over the flowers.
+## Crows on open ground and ripe grain out of a scarecrow's sight, or on a wall; butterflies over the flowers.
 func _bring_life(player: Player) -> void:
 	var spawner := get_tree().get_first_node_in_group(&"critter_spawner") as CritterSpawner
 	if spawner == null or float(_clock.call(&"darkness")) > 0.4 or (_weather and _weather.rain > 0.2):
@@ -521,32 +536,117 @@ func _bring_life(player: Player) -> void:
 	for c in get_tree().get_nodes_in_group(&"critter"):
 		var kind: StringName = (c as Critter).data.kind
 		about[kind] = int(about.get(kind, 0)) + (1 if _distance((c as Critter).global_position) < 40.0 else 0)
-	if int(about.get(&"crow", 0)) < 2:
-		var spot := feeding_ground(player.global_position)
-		if spot != Vector2.INF:
-			var crow := load("res://data/critters/crow.tres") as CritterData
-			if spawner.is_out(crow):
-				for i in randi_range(1, 3):
-					var at := spot + Vector2(randf_range(-22, 22), randf_range(-14, 14))
-					if at.distance_to(player.global_position) > crow.flee_radius + 20.0:
-						spawner.spawn(crow, at).fly_in(at)
-	if _season in [&"spring", &"summer"] and int(about.get(&"butterfly", 0)) < 4 and not _flowers.is_empty():
+	var crow := load("res://data/critters/crow.tres") as CritterData
+	if int(about.get(&"crow", 0)) < 2 and spawner.is_out(crow):
+		var wall := life.wall_for_crow(player.global_position) if randf() < 0.45 else {}
+		if not wall.is_empty():
+			spawner.spawn(crow, wall["at"]).fly_in((wall["at"] as Vector2) + Vector2(0, 0.6), wall["high"])
+		else:
+			var spot := feeding_ground(player.global_position)
+			for i in randi_range(1, 3) if spot != Vector2.INF else 0:
+				var at := spot + Vector2(randf_range(-22, 22), randf_range(-14, 14))
+				if at.distance_to(player.global_position) > crow.flee_radius + 20.0:
+					spawner.spawn(crow, at).fly_in(at)
+	if _season in [&"spring", &"summer"] and int(about.get(&"butterfly", 0)) < 5 and not _flowers.is_empty():
 		var flower := _flowers[randi() % _flowers.size()]
-		var fly := load("res://data/critters/butterfly.tres") as CritterData
+		var fly := load("res://data/critters/%s.tres" % ("butterfly" if randf() < 0.6 else "white_butterfly")) as CritterData
 		if flower.position.distance_to(player.global_position) < NEAR and spawner.is_out(fly):
 			spawner.spawn(fly, flower.position)
 
 
-## A bare or freshly sown spot, or stubble, where crows find something and no scarecrow stands near (INF: none).
+## Bare or freshly sown earth, stubble or ripe grain, where crows find something and no scarecrow stands near (INF: none).
 func feeding_ground(from: Vector2) -> Vector2:
 	for i in 24:
 		var bed := beds[randi() % beds.size()]
 		var ground: Rect2 = bed["ground"]
 		var at := ground.position + Vector2(randf(), randf()) * ground.size
 		var far := at.distance_to(from)
-		if (bed["tiles"] as Dictionary).has(Vector2i((at / 16.0).floor())) and crop_at(at) == "" and far > 90.0 and far < NEAR and not Home.scared(get_tree(), at):
+		var grows := crop_at(at)
+		if (bed["tiles"] as Dictionary).has(Vector2i((at / 16.0).floor())) and (grows == "" or grows in GRAIN and float(bed["stage"]) > 2.9) and far > 90.0 and far < NEAR and not Home.scared(get_tree(), at):
 			return at
 	return Vector2.INF
+
+
+# ---------------------------------------------------------------- places the small ones ask for (FarmLife)
+
+## Beds within `reach` whose crop is one of `crops` and that still stand (or, for "", lie bare).
+func _beds_with(at: Vector2, reach: float, crops: Array) -> Array[Dictionary]:
+	return beds.filter(func(b: Dictionary) -> bool: return b["crop"] in crops and (b["ground"] as Rect2).grow(reach).has_point(at))
+
+
+## A plant of one of these crops (its foot), INF if none.
+func plant_near(at: Vector2, reach: float, crops: Array, rng: RandomNumberGenerator) -> Vector2:
+	var open := _beds_with(at, reach, crops)
+	for i in 12 if not open.is_empty() else 0:
+		var bed := open[rng.randi() % open.size()]
+		var rows: Array = bed["strips"]
+		var ground: Rect2 = bed["ground"]
+		var spot := Vector2(rng.randf_range(ground.position.x + 6, ground.end.x - 6), float(rows[rng.randi() % rows.size()]["y"]))
+		if spot.distance_to(at) < reach and _open_at(bed, spot) and crop_at(spot - Vector2(0, 2)) != "":
+			return spot
+	return Vector2.INF
+
+
+## Something in flower: along the walls, flax, beans, peas and pumpkins in their time, the apple trees in spring. {at, high}.
+func blossom_near(at: Vector2, reach: float, rng: RandomNumberGenerator) -> Dictionary:
+	var out: Array[Dictionary] = []
+	for i in 10:
+		var bed := beds[rng.randi() % beds.size()]
+		var stage := float(bed["stage"])
+		if bed["crop"] in ["flax", "bean", "pea"] and stage > 2.3 and stage < 3.7 or bed["crop"] == "pumpkin" and stage > 1.6 and stage < 4.5:
+			var spot := plant_near(at, reach, [bed["crop"]], rng)
+			if spot != Vector2.INF:
+				out.append({"at": spot + Vector2(0, 0.6), "high": 9.0 if bed["crop"] != "pumpkin" else 7.0})
+				break
+	if _season in [&"spring", &"summer"]:
+		for i in 14:
+			var f := _flowers[rng.randi() % _flowers.size()]
+			if f.visible and f.get_meta(&"kind") != &"meadow" and f.position.distance_to(at) < reach and f.position.distance_to(at) > 8.0:
+				out.append({"at": f.position + Vector2(0, 0.6), "high": 7.0})
+				break
+	if _season == &"spring" and _home and rng.randf() < 0.35:
+		var trees := TownPlan.YARD.filter(func(r: Array) -> bool: return r[0] == "apple_tree" and Vector2((r[1] as Vector2i) * 16).distance_to(at) < reach)
+		if not trees.is_empty():
+			out.append({"at": Vector2((trees[rng.randi() % trees.size()][1] as Vector2i) * 16) + Vector2(8 + rng.randf_range(-20, 20), 16.0), "high": rng.randf_range(26, 44)})
+	return out[rng.randi() % out.size()] if not out.is_empty() else {}
+
+
+## A bit of stubble, where grain fell.
+func stubble_near(at: Vector2, reach: float) -> Vector2:
+	for bed in _beds_with(at, reach, GRAIN):
+		for i in 6:
+			var ground: Rect2 = bed["ground"]
+			var spot := ground.position + Vector2(randf(), randf()) * ground.size
+			if spot.distance_to(at) < reach and (bed["tiles"] as Dictionary).has(Vector2i((spot / 16.0).floor())) and crop_at(spot) == "" and float(bed["cut"]) + float(bed["stage"]) > 4.0:
+				return spot
+	return Vector2.INF
+
+
+## Dug earth between the plants.
+func soil_near(at: Vector2, reach: float, rng: RandomNumberGenerator) -> Vector2:
+	for i in 14:
+		var bed := beds[rng.randi() % beds.size()]
+		var ground: Rect2 = bed["ground"]
+		var spot := ground.position + Vector2(rng.randf(), rng.randf()) * ground.size
+		if spot.distance_to(at) < reach and not crop_at(spot) in _data["tall"] and (bed["tiles"] as Dictionary).has(Vector2i((spot / 16.0).floor())):
+			return spot
+	return Vector2.INF
+
+
+## Grain that fell off the cart and before the barn: a few specks on the ground.
+func spill(places: Array[Vector2]) -> void:
+	if _spilled:
+		_spilled.queue_free()
+	_spilled = Node2D.new()
+	add_child(_spilled)
+	var spots := places.duplicate()
+	_spilled.draw.connect(func() -> void:
+		var rng := RandomNumberGenerator.new()
+		for p: Vector2 in spots:
+			rng.seed = hash(p)
+			for i in 26:
+				var at := (p + Vector2(rng.randfn(0.0, 7.0), rng.randfn(0.0, 3.4))).round()
+				_spilled.draw_rect(Rect2(at, Vector2(2 if rng.randf() < 0.3 else 1, 1)), Color("c9a14e") if rng.randf() < 0.6 else Color("8f6c34")))
 
 
 # ---------------------------------------------------------------- the farmer's work

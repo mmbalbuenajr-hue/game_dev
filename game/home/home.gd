@@ -606,6 +606,10 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 			node.position = Vector2(rect.get_center().x, rect.end.y - 1.5 if data.solid or data.use == &"pen_gate" else rect.position.y)
 			node.draw.connect(func() -> void: _draw_thing(node, p, rect))
 			_entities.add_child(node)
+			if data.use == &"scarecrow":
+				var cloth := ScarecrowCloth.new()
+				cloth.position = Vector2(-18, rect.end.y - node.position.y - 34.0)
+				node.add_child(cloth)
 			if data.use in FENCES:
 				node.self_modulate = _fences.tint_now()
 				_redraw_fences(origin)
@@ -1393,6 +1397,9 @@ func _draw_thing(ci: Node2D, p: Dictionary, rect: Rect2) -> void:
 	if data.use in FENCES:
 		_draw_fence(ci, p, Vector2i(p["key"].x, p["key"].y))
 		return
+	if data.use == &"scarecrow":
+		ci.draw_rect(Rect2(-5, rect.end.y - ci.position.y - 3.0, 10, 3), Color(0.02, 0.015, 0.01, 0.3))
+		return # (ScarecrowCloth)
 	var name_ := data.open_pic if bool(p["open"]) and data.open_pic != "" else pic_name(data, p["turn"])
 	name_ = _in_season(name_)
 	var r: Rect2 = _map[name_]

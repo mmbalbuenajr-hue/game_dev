@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/ladybird/ladybird_frames.tres" id="1_5nd2q"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_wuo7x"]
+
+[resource]
+script = ExtResource("2_wuo7x")
+id = &"ladybird"
+display_name = "Ladybird"
+kind = &"ladybird"
+frames = ExtResource("1_5nd2q")
+active = Array[StringName]([&"day"])
+move_speed = 2.6
+flee_speed = 34.0
+flee_radius = 12.0

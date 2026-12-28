@@ -37,6 +37,7 @@ var _velocity: Vector2 = Vector2.ZERO # fish: they glide and turn rather than st
 var _rise: float = 0.0 # fish: seconds until it next rises and rings the surface
 var _meal: float = 0.0 # frogs: seconds until a fly comes by
 var _prey: Critter # crows: the worm it is after
+var seat_high: float = 0.0 ## crows: how high the wall is they sit on
 var _dug: float = 0.0 # crows: seconds it has been pulling at it
 var _seat := Vector2.INF # frogs: the stone it sits on
 var _resting: bool = false # dragonflies: on a reed
@@ -68,6 +69,16 @@ func _ready() -> void:
 			_shadow.scale = Vector2(3, 1)
 			_shadow.modulate = Color(0, 0, 0, 0.25)
 			add_child(_shadow)
+	elif not data.kind in [&"fish", &"worm", &"duck", &"heron", &"kingfisher", &"frog"]: # a little shade under it
+		_shadow = Sprite2D.new()
+		_shadow.texture = _dot
+		var clip := data.frames.get_animation_names()[0]
+		_shadow.scale = Vector2(maxf(roundf(data.frames.get_frame_texture(clip, 0).get_width() * 0.42), 2.0), 2.0 if data.kind in [&"rabbit", &"squirrel", &"crow", &"barn_owl"] else 1.0)
+		_shadow.modulate = Color(0.02, 0.015, 0.01, 0.30)
+		add_child(_shadow)
+	if _shadow: # (a dot of one pixel has no middle to centre it by)
+		_shadow.centered = false
+		_shadow.position = Vector2(-floorf(_shadow.scale.x / 2.0), -1.0)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = data.frames
 	_sprite.centered = true
@@ -183,6 +194,10 @@ func _process(delta: float) -> void:
 
 ## Out in this part of the day.
 func _is_out() -> bool:
+	if data.kind == &"butterfly": # not one in a storm
+		var weather := get_tree().get_first_node_in_group(&"weather")
+		if weather and float(weather.get(&"rain")) > 0.55:
+			return false
 	return Critter.phase_now(self) in data.active
 
 
@@ -216,9 +231,10 @@ func burst_out(from: Vector2) -> void:
 # ---------------------------------------------------------------- crows and worms, frogs and flies
 
 ## A crow comes down out of the sky to `spot`.
-func fly_in(spot: Vector2) -> void:
+func fly_in(spot: Vector2, high: float = 0.0) -> void:
 	state = State.ARRIVE
-	_target = spot + Vector2(6.0 if _rng.randf() < 0.5 else -6.0, 2.0)
+	seat_high = high
+	_target = spot + (Vector2(6.0 if _rng.randf() < 0.5 else -6.0, 2.0) if high <= 0.0 else Vector2.ZERO)
 	home = _target
 	var side := -1.0 if _rng.randf() < 0.5 else 1.0
 	global_position = _target + Vector2(side * 150.0, -20.0)
@@ -230,9 +246,9 @@ func _land(delta: float) -> void:
 	var left := global_position.distance_to(_target)
 	_face(_target.x - global_position.x)
 	global_position = global_position.move_toward(_target, 105.0 * delta)
-	height = 90.0 * clampf(left / 150.0, 0.0, 1.0)
+	height = lerpf(seat_high, 90.0, clampf(left / 150.0, 0.0, 1.0))
 	if left < 1.5:
-		height = 0.0
+		height = seat_high
 		_play_sound(&"wings_flap")
 		_idle()
 		_timer = 0.8
@@ -570,7 +586,23 @@ func _idle() -> void:
 func _wander() -> void:
 	if data.kind == &"frog" and _hop_on():
 		return
+	if seat_high > 0.0: # on a wall: it stays a while, then drops down to the field
+		if _rng.randf() < 0.7:
+			_sprite.flip_h = not _sprite.flip_h
+			_idle()
+			return
+		seat_high = 0.0
+		hop_to(global_position + Vector2(_rng.randf_range(-16, 16), 14.0), 0.0)
+		return
 	_resting = false
+	if data.kind == &"butterfly" and TownField.now: # from flower to flower
+		var flower := TownField.now.blossom_near(global_position, 70.0, _rng)
+		if not flower.is_empty() and _rng.randf() < 0.8:
+			home = flower["at"]
+			_target = home
+			state = State.MOVE
+			_play(&"move")
+			return
 	if data.kind == &"dragonfly" and _rng.randf() < 0.4: # to the reeds, to sit a while
 		var reed: Vector2 = _spot(&"pond", 110.0, global_position + Vector2(_rng.randf_range(-9, 9), _rng.randf_range(-9, 9)))
 		if reed != Vector2.INF:
@@ -657,8 +689,13 @@ func _update_height(_delta: float) -> void:
 		_sprite.modulate.a = glow
 		_pulse = glow
 	_sprite.position.y = -roundf(height)
+	_shade()
+
+
+## Its shade lies on the ground under it; none while it sits up on something.
+func _shade() -> void:
 	if _shadow:
-		_shadow.visible = height > 1.0
+		_shadow.visible = seat_high <= 0.0 and height < 60.0 and (data.kind != &"butterfly" or height > 1.0)
 
 
 func _idle_sounds(delta: float, player_distance: float) -> void:

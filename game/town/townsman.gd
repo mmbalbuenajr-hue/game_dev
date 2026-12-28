@@ -405,6 +405,8 @@ func _work() -> void:
 		_struck = false
 	elif not _struck and s.frame >= int(knight.use_impact_frames.get(StringName(job["clip"]), 3)):
 		_struck = true
+		if knight.visible and TownField.now and job.get("label", "") in ["REAPING", "HARVESTING"]:
+			TownField.now.life.reaped(knight.global_position)
 		if knight.visible:
 			knight.play_sound(&"pick_hit" if job["clip"] == "tool_chop" and bool(job["outdoors"]) and job.has("pieces") else ({&"smithy": &"shield_block", &"edmund": &"trunk_knock"}.get(job.get("place", &""), &"grass_rustle")))
 	elif not s.is_playing():

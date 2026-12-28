@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/bee/bee_frames.tres" id="1_p12w3"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_2gxsh"]
+
+[resource]
+script = ExtResource("2_2gxsh")
+id = &"bee"
+display_name = "Honey Bee"
+kind = &"bee"
+frames = ExtResource("1_p12w3")
+active = Array[StringName]([&"day"])
+move_speed = 34.0
+flee_speed = 60.0
+flee_radius = 0.0
+idle_sound = &"bee_buzz"

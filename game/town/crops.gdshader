@@ -8,7 +8,7 @@ shader_type canvas_item;
 uniform float wind = 0.2; // 0.12 a still day .. 1 a storm
 uniform float shine = 0.0;
 uniform float snow = 0.0;
-uniform vec4 walkers[8]; // x, y, how fast (0..1)
+uniform vec4 walkers[8]; // x, y, how fast (0..1), how wide (0: a man)
 uniform int walker_count = 0;
 uniform vec2 player = vec2(-100000.0);
 uniform float see_through = 0.4;
@@ -37,7 +37,7 @@ void fragment() {
 	float flat_by = 0.0;
 	for (int i = 0; i < walker_count; i++) {
 		vec2 away = vec2(x - shift, y) - walkers[i].xy;
-		float near = clamp(1.0 - length(away * vec2(1.0, 1.7)) / 15.0, 0.0, 1.0);
+		float near = clamp(1.0 - length(away * vec2(1.0, 1.7)) / (walkers[i].w > 0.0 ? 15.0 * walkers[i].w : 15.0), 0.0, 1.0); // (w: something small)
 		shift += (away.x >= 0.0 ? 1.0 : -1.0) * near * (3.0 + 3.0 * walkers[i].z) * w;
 		flat_by = max(flat_by, near * 0.22);
 	}

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CritterData" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/critters/barn_owl/barn_owl_frames.tres" id="1_dor1h"]
+[ext_resource type="Script" path="res://game/critters/critter_data.gd" id="2_83m5t"]
+
+[resource]
+script = ExtResource("2_83m5t")
+id = &"barn_owl"
+display_name = "Barn Owl"
+kind = &"barn_owl"
+frames = ExtResource("1_dor1h")
+sprite_offset = Vector2(0, -3.5)
+active = Array[StringName]([&"day", &"dusk", &"night"])
+move_speed = 52.0
+flee_speed = 80.0
+flee_radius = 34.0
+idle_sound = &"owl_screech"

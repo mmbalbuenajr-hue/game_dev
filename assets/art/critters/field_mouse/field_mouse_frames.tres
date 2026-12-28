@@ -1,0 +1,80 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/critters/field_mouse/idle.png" id="1_1reot"]
+[ext_resource type="Texture2D" path="res://assets/art/critters/field_mouse/move.png" id="2_3de21"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ybfwo"]
+atlas = ExtResource("1_1reot")
+region = Rect2(0, 0, 20, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5vgbu"]
+atlas = ExtResource("1_1reot")
+region = Rect2(20, 0, 20, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smt5k"]
+atlas = ExtResource("1_1reot")
+region = Rect2(40, 0, 20, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xsdnf"]
+atlas = ExtResource("1_1reot")
+region = Rect2(60, 0, 20, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6o5ec"]
+atlas = ExtResource("1_1reot")
+region = Rect2(80, 0, 20, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0uggu"]
+atlas = ExtResource("2_3de21")
+region = Rect2(0, 0, 20, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pccbv"]
+atlas = ExtResource("2_3de21")
+region = Rect2(20, 0, 20, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kcn41"]
+atlas = ExtResource("2_3de21")
+region = Rect2(40, 0, 20, 10)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ve221"]
+atlas = ExtResource("2_3de21")
+region = Rect2(60, 0, 20, 10)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ybfwo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5vgbu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_smt5k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xsdnf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6o5ec")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0uggu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pccbv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kcn41")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ve221")
+}],
+"loop": 1,
+"name": &"move",
+"speed": 14.0
+}]

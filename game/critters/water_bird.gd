@@ -98,7 +98,7 @@ func _fly_off(delta: float) -> void:
 
 
 ## In from the side to `spot`, `high` px up.
-func fly_in(spot: Vector2) -> void:
+func fly_in(spot: Vector2, _high: float = 0.0) -> void:
 	doing = Doing.COME
 	_target = spot
 	home = spot

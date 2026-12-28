@@ -6081,7 +6081,7 @@ func _home_checks() -> void:
 		await _frames(4)
 		await _hold([&"move_up"], 0.6)
 		_check(home.is_indoor(player.current_cell()), "through it %d px off the middle" % int(off))
-	_check_fields(home)
+	await _check_fields(home)
 	for id: StringName in TownPlan.BUILDINGS:
 		var plan: Dictionary = TownPlan.BUILDINGS[id]
 		var hung: Array = (plan["things"] as Array).filter(func(e: Array) -> bool: return e[0] == "trade_sign").map(func(e: Array) -> Vector2i: return e[1])
@@ -6189,6 +6189,82 @@ func _home_checks() -> void:
 	_check(home.map_tiles().is_empty() and not home.is_indoor(middle), "and all of it can go")
 
 
+## The farm's small life: who is out when, sparrows, bees, the mouse and the owl, snails, grasshoppers, crickets, the scarecrow's coat.
+func _farm_life(field: TownField) -> void:
+	var life := field.life
+	var clock := root.get_node("GameClock")
+	var kept: Dictionary = clock.save_state()
+	var was := player.global_position
+	var weather := get_first_node_in_group(&"weather") as Weather
+	var sky := weather.current.id
+	weather.set_weather(&"clear", true, 20)
+	clock.set("season", &"spring")
+	clock.set("day_in_season", 1)
+	clock.set("elapsed", 200.0)
+	field.refresh(true)
+	player.global_position = Vector2(114, 151) * 16.0
+	player.reset_physics_interpolation()
+	var count := func(kind: StringName) -> int: return get_nodes_in_group(&"farm_critter").filter(func(n: Node) -> bool: return (n as Critter).data.kind == kind).size()
+	life._look_round()
+	for i in 60:
+		life.top_up(player)
+	await _frames(4)
+	_check(count.call(&"sparrow") >= 3 and count.call(&"bee") >= 3 and count.call(&"ladybird") >= 1 and count.call(&"barn_owl") == 1, "by day: sparrows, bees, ladybirds, the owl on the barn (%d %d %d)" % [count.call(&"sparrow"), count.call(&"bee"), count.call(&"ladybird")])
+	_check(count.call(&"snail") == 0, "no snails on dry ground")
+	var birds: Array = get_nodes_in_group(&"farm_critter").filter(func(n: Node) -> bool: return (n as Critter).data.kind == &"sparrow")
+	(birds[0] as FarmCritter)._burst((birds[0] as Node2D).global_position + Vector2(10, 0))
+	_check((birds[0] as FarmCritter).state in [Critter.State.HOP, Critter.State.FLEE], "a sparrow flies up when somebody comes")
+	var flower := life.blossom(Vector2(105, 156) * 16.0, 200.0)
+	_check(not flower.is_empty() and not life.hive().is_empty(), "bees find flowers, and their hive")
+	_check(life.grain_near(Vector2(122, 144) * 16.0, 200.0) != Vector2.INF, "grain lies about by the barn")
+	_check(not life.wall_for_crow(player.global_position).is_empty() and not Home.scared(self, life.wall_for_crow(player.global_position)["at"]), "a stone wall for a crow, out of the scarecrows' sight")
+	# the mouse and the owl
+	clock.call("set_phase", &"night", 60.0)
+	for n in get_nodes_in_group(&"farm_critter"):
+		if (n as Critter).data.kind == &"field_mouse":
+			n.free()
+	var mouse := life.bring("field_mouse", Vector2(118, 145) * 16.0)
+	mouse.state = Critter.State.IDLE
+	mouse._next = 60.0
+	player.global_position = Vector2(114, 158) * 16.0
+	var owl := get_nodes_in_group(&"farm_critter").filter(func(n: Node) -> bool: return (n as Critter).data.kind == &"barn_owl")[0] as FarmCritter
+	var roof := owl.height
+	owl.state = Critter.State.IDLE
+	owl._strike(mouse)
+	await create_timer(3.0).timeout
+	_check(not is_instance_valid(mouse), "the owl takes the mouse")
+	await create_timer(3.0).timeout
+	_check(is_instance_valid(owl) and absf(owl.height - roof) < 1.0 and owl.state == Critter.State.IDLE, "and is back on its roof")
+	# rain
+	clock.set("elapsed", 200.0)
+	var puddles := get_first_node_in_group(&"puddles") as Puddles
+	puddles.set_wetness(1.0)
+	puddles.dampness = 1.0
+	for i in 40:
+		life.top_up(player)
+	_check(count.call(&"snail") > 0, "snails after rain")
+	weather.set_weather(&"thunderstorm", true, 20)
+	var spawner := get_first_node_in_group(&"critter_spawner") as CritterSpawner
+	_check(not spawner.is_out(load("res://data/critters/butterfly.tres") as CritterData) and life.stormy(), "no butterflies in a storm")
+	weather.set_weather(&"clear", true, 20)
+	# before his feet
+	var before: int = count.call(&"grasshopper")
+	for i in 12:
+		life._scare_up(Vector2(109, 135) * 16.0, Vector2(109, 134) * 16.0, 1.0)
+	_check(count.call(&"grasshopper") > before, "grasshoppers spring out of the crop")
+	_check(get_nodes_in_group(&"home")[0].pieces.values().filter(func(e: Dictionary) -> bool: return e["id"] == &"scarecrow").all(func(e: Dictionary) -> bool: return (e["node"] as Node).get_child(0) is ScarecrowCloth), "the scarecrows' coats flap")
+	for n in get_nodes_in_group(&"farm_critter"):
+		n.queue_free()
+	puddles.set_wetness(0.0)
+	puddles.dampness = 0.0
+	weather.set_weather(sky, true, 4)
+	clock.load_state(kept)
+	field.refresh(true)
+	player.global_position = was
+	player.reset_physics_interpolation()
+	await _frames(3)
+
+
 ## The farmer's fields: walls, what grows, the harvest hour by hour, what he works at, the lantern on its chain.
 func _check_fields(home: Home) -> void:
 	var gaps := 0
@@ -6235,6 +6311,7 @@ func _check_fields(home: Home) -> void:
 	field.refresh(true)
 	var farm := get_first_node_in_group(&"farm_land") as FarmLand
 	_check(not farm.can_till(Vector2i(108, 133)), "the farmer's ground is his")
+	await _farm_life(field)
 	# The gates: pushed open away from whoever comes, shut behind him.
 	var way := Vector2i(106, 142)
 	var here := Vector2(way * 16) + Vector2(8, 11)
