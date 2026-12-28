@@ -108,7 +108,6 @@ func _process(delta: float) -> void:
 	_look -= delta
 	if _look <= 0.0:
 		_look = 0.12
-		_gates()
 		_show_near()
 
 
@@ -255,23 +254,6 @@ func _show_troughs(h: Herd) -> void:
 		if bool(p["open"]) != full:
 			p["open"] = full
 			(p["node"] as Node2D).queue_redraw()
-
-
-## Gates swing open for whoever comes, and shut behind him.
-func _gates() -> void:
-	var folk: Array[Vector2] = []
-	for p in Coop.players(get_tree()):
-		folk.append(p.global_position)
-	for m in get_tree().get_nodes_in_group(&"townsfolk"):
-		folk.append((m as Node2D).global_position)
-	for h: Herd in herds.values():
-		for t: Vector2i in _gates_of(h):
-			var p := home.piece_at(t, Furnishing.Layer.THING)
-			var at := Vector2(t * 16) + Vector2(8, 10)
-			var open := folk.any(func(f: Vector2) -> bool: return f.distance_to(at) < 24.0)
-			if bool(p["open"]) != open:
-				p["open"] = open
-				(p["node"] as Node2D).queue_redraw()
 
 
 func _gates_of(h: Herd) -> Array[Vector2i]:

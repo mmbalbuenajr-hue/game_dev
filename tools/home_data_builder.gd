@@ -122,7 +122,6 @@ const THINGS := {
 	"hay_rack": ["Hay Rack", "Farmyard", F.THING, Vector2i(2, 1), ["hay_rack"], {"logs": 2, "sticks": 4}, "For a pen: fill it for all that live there.", {"use": &"feed", "open": "hay_rack_full"}],
 	"feed_trough": ["Feed Trough", "Farmyard", F.THING, Vector2i(2, 1), ["feed_trough"], {"logs": 3}, "For a pen: grain for hens, anything for pigs.", {"use": &"feed", "open": "feed_trough_full"}],
 	"water_trough": ["Water Trough", "Farmyard", F.THING, Vector2i(2, 1), ["water_trough"], {"logs": 3, "stones": 1}, "For a pen. Rain fills it, or your bucket.", {"use": &"water", "open": "water_trough_full"}],
-	"lamp_post": ["Street Cresset", "Fire and light", F.THING, Vector2i(1, 1), ["lamp_post"], {"logs": 2, "stones": 3}, "A basket of fire on a post. Burns charcoal or logs.", {"flame": &"torch", "fuel": 2, "thrift": 4.0, "light": 92.0, "fire": true}],
 }
 
 

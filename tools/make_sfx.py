@@ -430,6 +430,21 @@ def puddle_step(seed: int) -> np.ndarray:
     return finish(x, 0.45)
 
 
+def gate_creak(seed: int) -> np.ndarray:
+    """A wooden gate on its pin: the wood sticks and slips, slower and lower as it comes to rest."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.62 + 0.12 * (seed % 3))
+    rate = 34.0 + 46.0 * np.exp(-t / 0.22) + 6.0 * np.sin(t * 21.0)
+    slips = (np.diff(np.floor(np.cumsum(rate) / RATE), prepend=0.0) > 0).astype(float) * rng.uniform(0.5, 1.0, t.size)
+    body = np.zeros(t.size)
+    for f, k in ((410, 1.0), (690, 0.7), (1130, 0.45), (1820, 0.2)):
+        f = f * rng.uniform(0.92, 1.1)
+        n = np.arange(int(RATE * 0.03)) / RATE
+        body += k * np.convolve(slips, np.sin(2 * np.pi * f * n) * np.exp(-n / 0.007), mode="full")[: t.size]
+    env = np.minimum(t / 0.04, 1.0) * np.clip(1.0 - t / t[-1], 0, 1) ** 0.8
+    return finish((body + 0.05 * band(rng.normal(0, 1, t.size), 300, 1500)) * env, 0.26)
+
+
 def ice_skid(seed: int) -> np.ndarray:
     """Boots sliding over ice: a thin, glassy scrape that dies away, with a few hard ticks in it."""
     rng = np.random.default_rng(seed)
@@ -1049,6 +1064,7 @@ SETS = {
     "spell_wail": (spell_wail, 2),
     "spell_rumble": (spell_rumble, 2),
     "spell_stone": (spell_stone, 2),
+    "gate_creak": (gate_creak, 3),
 }
 
 

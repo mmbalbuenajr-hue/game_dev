@@ -126,6 +126,8 @@ static func _stock() -> Array:
 	for file in ResourceLoader.list_directory("res://data/recipes/"):
 		if file.begins_with("home_"):
 			var r := load("res://data/recipes/" + file) as Recipe
+			if not r.enabled:
+				continue
 			if not by_tab.has(r.category):
 				by_tab[r.category] = []
 			(by_tab[r.category] as Array).append([r.result.resource_path, STOCK, 0, 0.0])

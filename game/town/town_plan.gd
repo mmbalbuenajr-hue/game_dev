@@ -175,11 +175,11 @@ const YARD: Array = [
 	["bench", Vector2i(151, 113), 0], ["bench", Vector2i(147, 107), 0], ["bench", Vector2i(158, 107), 0], ["bench", Vector2i(106, 109), 0], ["bench", Vector2i(118, 109), 0],
 	["bench", Vector2i(137, 57), 0], ["bench", Vector2i(134, 106), 0], ["bench", Vector2i(119, 160), 0], ["bench", Vector2i(133, 162), 0], ["bench", Vector2i(141, 130), 0], ["stool", Vector2i(105, 125), 0],
 	# light: at the gates and where lanes meet
-	["lamp_post", Vector2i(126, 53), 0], ["lamp_post", Vector2i(101, 106), 0], ["lamp_post", Vector2i(169, 106), 0], ["lamp_post", Vector2i(151, 162), 0],
-	["lamp_post", Vector2i(131, 69), 0], ["lamp_post", Vector2i(116, 80), 0], ["lamp_post", Vector2i(131, 86), 0], ["lamp_post", Vector2i(157, 90), 0], ["lamp_post", Vector2i(127, 98), 0],
-	["lamp_post", Vector2i(132, 111), 0], ["lamp_post", Vector2i(115, 114), 0], ["lamp_post", Vector2i(150, 130), 0], ["lamp_post", Vector2i(158, 65), 0],
-	["lamp_post", Vector2i(151, 146), 0], ["lamp_post", Vector2i(129, 163), 0], ["lamp_post", Vector2i(157, 158), 0],
-	["lantern_post", Vector2i(117, 127), 0], ["lantern_post", Vector2i(127, 131), 0], ["lantern_post", Vector2i(116, 138), 1], ["lantern_post", Vector2i(105, 141), 0], ["lantern_post", Vector2i(127, 140), 0], ["lantern_post", Vector2i(113, 148), 0],
+	["lantern_post", Vector2i(126, 53), 0], ["lantern_post", Vector2i(101, 106), 0], ["lantern_post", Vector2i(169, 106), 1], ["lantern_post", Vector2i(151, 162), 0],
+	["lantern_post", Vector2i(131, 69), 1], ["lantern_post", Vector2i(116, 80), 0], ["lantern_post", Vector2i(131, 86), 1], ["lantern_post", Vector2i(157, 90), 0], ["lantern_post", Vector2i(127, 98), 0],
+	["lantern_post", Vector2i(132, 111), 1], ["lantern_post", Vector2i(115, 114), 0], ["lantern_post", Vector2i(150, 130), 0], ["lantern_post", Vector2i(158, 65), 0],
+	["lantern_post", Vector2i(151, 146), 0], ["lantern_post", Vector2i(129, 163), 0], ["lantern_post", Vector2i(157, 158), 1],
+	["lantern_post", Vector2i(117, 127), 0], ["lantern_post", Vector2i(127, 131), 0], ["lantern_post", Vector2i(116, 138), 1], ["lantern_post", Vector2i(104, 141), 0], ["lantern_post", Vector2i(127, 140), 0], ["lantern_post", Vector2i(113, 148), 0],
 	["lantern_post", Vector2i(110, 154), 0], ["lantern_post", Vector2i(107, 127), 1], ["lantern_post", Vector2i(130, 149), 0], ["lantern_post", Vector2i(116, 161), 1], ["lantern_post", Vector2i(141, 147), 0],
 ]
 ## Trees left standing when the village was cleared, and planted since: [prop, foot in tiles, turned round]. (tools/town_layout.gd

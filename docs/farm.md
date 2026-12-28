@@ -35,3 +35,13 @@ is used in that season (`Home._in_season`): the apple tree has four, the rest we
 
 **Hanging Lantern** (`lantern_post`, `HangingLantern`): a `Lamp` whose lantern swings on its chain with the wind (`wind_at`: gusts travel from west to east), its light with it; 13 baked angles, so
 the pixels stay straight. Lit from dusk on, burns charcoal or logs like every fire. `knock(way)` sets it going.
+
+## Fences and gates (`FenceArt`, `game/home/fence_art.gd`; pictures `tools/make_fence_art.py`)
+
+Rail Fence: a lashed post on every second tile and wherever a fence ends, turns or meets a wall; the logs between lie over two tiles, four kinds, one in nine broken. Everything exists in five looks
+(`_spring` moss and shoots, summer bleached with bindweed, `_autumn` wet brown with fallen leaves, `_winter` snow and icicles, `_long_dusk` dead), and `_soak()` darkens the wood while the ground is wet.
+
+Gates (`pen_gate`) turn on their pin: `gate.png` holds the leaf at 36 angles x 5 seasons. `_swing` pushes it open away from whoever comes within `NEAR` (hunters and townsfolk), holds it while he is there, lets it fall shut and knock
+against its post; `gate_creak` / `trunk_knock` sound, snow or leaves drop off it. The east one of two side by side hangs on the east. Worked out on every PC by itself, nothing is sent.
+
+The old Street Cresset (`lamp_post`) is gone: `Home.put` makes a hanging lantern of it (older saves), its recipe is off.

@@ -556,6 +556,8 @@ func build(id: StringName, origin: Vector2i, turn: int = 0) -> bool:
 ## Sets a piece without asking (the town's house, loading, co-op).
 ## `fuel`: a Lamp's save_state, or null for a fire nobody has fed yet.
 func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], fuel: Variant = null) -> void:
+	if id == &"lamp_post": # (the fire baskets of older games are hanging lanterns now)
+		id = &"lantern_post"
 	var data := kind(id)
 	if data == null:
 		return
@@ -605,6 +607,7 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 			node.draw.connect(func() -> void: _draw_thing(node, p, rect))
 			_entities.add_child(node)
 			if data.use in FENCES:
+				node.self_modulate = _fences.tint_now()
 				_redraw_fences(origin)
 			if data.use == &"fence":
 				p["body"] = _make_body(rect.grow_individual(0, -5, 0, 0))
@@ -807,67 +810,17 @@ func _fence_at(t: Vector2i) -> bool:
 
 func _redraw_fences(at: Vector2i) -> void:
 	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-		if _fence_at(at + d):
-			(piece_at(at + d, Furnishing.Layer.THING)["node"] as Node2D).queue_redraw()
+		for far: int in [1, 2]: # (logs reach over two tiles)
+			if _fence_at(at + d * far):
+				(piece_at(at + d * far, Furnishing.Layer.THING)["node"] as Node2D).queue_redraw()
 
 
-## A post and the rails to its neighbours; the gate (`open`: swung aside) hangs between the two beside it.
+## Fences and gates: FenceArt; walls of stone and wattle here.
 func _draw_fence(ci: Node2D, p: Dictionary, t: Vector2i) -> void:
-	var foot := 1.0
-	var dark := Color("1a100a")
-	var wood := Color("6b472d")
-	var lit := Color("8a6342")
-	var shade := Color("452c1b")
-	var west := _fence_at(t + Vector2i.LEFT)
-	var east := _fence_at(t + Vector2i.RIGHT)
-	var north := _fence_at(t + Vector2i.UP)
-	var south := _fence_at(t + Vector2i.DOWN)
-	var rail := func(x: float, w: float) -> void:
-		for y: float in [-11.0, -6.0]:
-			ci.draw_rect(Rect2(x, foot + y - 1, w, 4), dark)
-			ci.draw_rect(Rect2(x, foot + y, w, 1), lit)
-			ci.draw_rect(Rect2(x, foot + y + 1, w, 1), shade)
 	if p["id"] in WOVEN:
-		_draw_field_wall(ci, p["id"], t, foot, [west, east, north, south])
-		return
-	var post := func(x: float) -> void:
-		ci.draw_rect(Rect2(x - 2, foot - 14, 5, 15), dark)
-		ci.draw_rect(Rect2(x - 1, foot - 13, 3, 13), wood)
-		ci.draw_rect(Rect2(x - 1, foot - 13, 1, 13), lit)
-		ci.draw_rect(Rect2(x - 1, foot - 13, 3, 1), Color("a87a4c"))
-	ci.draw_rect(Rect2(-8 if west else -3, foot - 1, (8 if west else 3) + (8 if east else 3), 2), Color(0, 0, 0, 0.18))
-	if (p["data"] as Furnishing).use == &"pen_gate":
-		var open := bool(p["open"])
-		if north and south and not (west and east):
-			if open:
-				rail.call(0.0, 13.0)
-			else:
-				_rail_north(ci, foot)
-				ci.draw_rect(Rect2(-1, foot - 22, 3, 1), Color("8a8478"))
-			return
-		if open: # the leaf stands inward, seen from its edge
-			ci.draw_rect(Rect2(-9, foot - 24, 4, 21), dark)
-			ci.draw_rect(Rect2(-8, foot - 23, 2, 19), wood)
-			ci.draw_rect(Rect2(-8, foot - 23, 1, 19), lit)
-		else:
-			rail.call(-8.0, 16.0)
-			for k in 12:
-				ci.draw_rect(Rect2(-6 + k, foot - 5 - k / 2, 1, 2), wood)
-			ci.draw_rect(Rect2(5, foot - 12, 2, 9), wood)
-			ci.draw_rect(Rect2(2, foot - 8, 4, 2), Color("8a8478"))
-		for x: float in [-9.0, 8.0]:
-			ci.draw_rect(Rect2(x - 2, foot - 18, 5, 19), dark)
-			ci.draw_rect(Rect2(x - 1, foot - 17, 3, 17), wood)
-			ci.draw_rect(Rect2(x - 1, foot - 17, 1, 17), lit)
-			ci.draw_rect(Rect2(x - 1, foot - 17, 3, 2), Color("a87a4c"))
-		return
-	if north:
-		_rail_north(ci, foot)
-	if west:
-		rail.call(-8.0, 8.0)
-	if east:
-		rail.call(0.0, 8.0)
-	post.call(0.0)
+		_draw_field_wall(ci, p["id"], t, 1.0, [_fence_at(t + Vector2i.LEFT), _fence_at(t + Vector2i.RIGHT), _fence_at(t + Vector2i.UP), _fence_at(t + Vector2i.DOWN)])
+	else:
+		_fences.draw(ci, p, t)
 
 
 ## The picture a piece has at this time of the year, if it has one of its own (an apple tree, snow on a barn).
@@ -890,7 +843,7 @@ func _turn_seasons() -> void:
 	_drawn_in = now
 	for p: Dictionary in pieces.values():
 		var data: Furnishing = p["data"]
-		if data.layer == Furnishing.Layer.THING and is_instance_valid(p["node"]) and (data.use in FENCES or not data.pics.is_empty() and (_map.has(pic_name(data, p["turn"]) + "_winter"))):
+		if data.layer == Furnishing.Layer.THING and is_instance_valid(p["node"]) and (data.use in FENCES or not data.pics.is_empty() and _map.has(pic_name(data, p["turn"]) + "_winter")):
 			(p["node"] as Node2D).queue_redraw()
 
 
@@ -917,14 +870,6 @@ func _draw_field_wall(ci: Node2D, id: StringName, t: Vector2i, foot: float, side
 	for free: Array in [[sides[0], from], [sides[1], to - 1.0]]: # an end is an end, not a cut
 		if not free[0]:
 			ci.draw_rect(Rect2(free[1], foot - high + 1, 1, high - 1), Color("1a100a"))
-
-
-## The rails of a fence that runs away from us: two lines up to the next post.
-static func _rail_north(ci: Node2D, foot: float) -> void:
-	ci.draw_rect(Rect2(-2, foot - 26, 4, 22), Color("1a100a"))
-	ci.draw_rect(Rect2(-1, foot - 26, 2, 21), Color("452c1b"))
-	ci.draw_rect(Rect2(-1, foot - 26, 2, 15), Color("8a6342"))
-	ci.draw_rect(Rect2(1, foot - 26, 1, 15), Color("6b472d"))
 
 
 func clear() -> void:
@@ -1284,10 +1229,12 @@ func _process(delta: float) -> void:
 	_cut_walls(player, delta)
 	_fade_tall(player, delta)
 	_turn_seasons()
+	_fences.update(player, delta)
 
 
 const TALL := 42.0 ## px: pieces of the yard as high as this turn see-through over whoever stands behind them
 var _tall: Array[Node2D] = []
+var _fences := FenceArt.new(self)
 
 
 func _fade_tall(player: Player, delta: float) -> void:

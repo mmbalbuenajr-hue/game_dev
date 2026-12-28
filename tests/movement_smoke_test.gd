@@ -6235,6 +6235,30 @@ func _check_fields(home: Home) -> void:
 	field.refresh(true)
 	var farm := get_first_node_in_group(&"farm_land") as FarmLand
 	_check(not farm.can_till(Vector2i(108, 133)), "the farmer's ground is his")
+	# The gates: pushed open away from whoever comes, shut behind him.
+	var way := Vector2i(106, 142)
+	var here := Vector2(way * 16) + Vector2(8, 11)
+	var hinge := home._fences.gate(way)
+	hinge["s"] = 0.0
+	hinge["want"] = 0.0
+	var visitor := Node2D.new()
+	root.add_child(visitor)
+	var leaf: Array = []
+	for from: float in [14.0, -14.0]:
+		visitor.global_position = here + Vector2(0, from)
+		for i in 60:
+			home._fences._swing(way, hinge, here, [visitor] as Array[Node2D], 0.03)
+		leaf.append(float(hinge["s"]))
+		visitor.global_position = here + Vector2(0, 200)
+		for i in 200:
+			home._fences._swing(way, hinge, here, [visitor] as Array[Node2D], 0.03)
+		leaf.append(float(hinge["s"]))
+	visitor.free()
+	_check(leaf[0] < -80.0 and leaf[2] > 80.0 and leaf[1] == 0.0 and leaf[3] == 0.0, "a gate swings away from him, whichever side he comes from, and falls shut (%s)" % str(leaf))
+	_check(home.pieces.values().all(func(e: Dictionary) -> bool: return e["id"] != &"lamp_post"), "no fire baskets on posts in town any more")
+	home.put(&"lamp_post", Vector2i(96, 100))
+	_check(home.piece_at(Vector2i(96, 100), Furnishing.Layer.THING)["id"] == &"lantern_post", "an older game's become lanterns")
+	home.take_away(Vector3i(96, 100, Furnishing.Layer.THING), false)
 	var lantern: HangingLantern = null
 	for at: Vector2i in home.pieces.keys().map(func(k: Vector3i) -> Vector2i: return Vector2i(k.x, k.y)):
 		var piece := home.piece_at(at, Furnishing.Layer.THING)

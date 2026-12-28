@@ -13,3 +13,4 @@ result = ExtResource("4_g74n3")
 ingredients = Array[ExtResource("1_iqp22")]([ExtResource("2_w6wbj"), ExtResource("3_tvif8")])
 amounts = PackedInt32Array(2, 3)
 category = "Fire and light"
+enabled = false
