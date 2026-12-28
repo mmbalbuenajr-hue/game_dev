@@ -5,6 +5,7 @@ extends RefCounted
 
 var id: int
 var side: int
+var seat: int ## whose army he came with (in a battle of two against two, two of them are on one side)
 var data: FigurineData
 var ability: FigurineAbility
 var cell: Vector2i

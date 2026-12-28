@@ -9,6 +9,7 @@ const MINI := Vector2(20, 13)
 const ART := "res://assets/art/conquest/%s_mini.png"
 const MINE := Color("6fa8d8")
 const THEIRS := Color("d4604a")
+const INKS: Array[Color] = [MINE, THEIRS, Color("6fb35c"), Color("d9b04a")] ## by seat, when more than two play
 
 var g: ConquestTableGame
 var _at: Dictionary = {} # unit id -> where it is drawn
@@ -36,7 +37,13 @@ func _ready() -> void:
 	g.ticked.connect(_on_ticked)
 
 
-static func spot(c: Vector2i) -> Vector2:
+func spot(c: Vector2i) -> Vector2:
+	var by := g.game.rules
+	if by.is_big():
+		var far := FIELD + Vector2(2, 2)
+		if by.sides() == 2: # they sit left and right
+			return far + Vector2((by.board.y - 1 - c.y) * 3.2, (c.x + 0.5 * (c.y & 1)) * 1.33)
+		return far + Vector2((c.x + 0.5 * (c.y & 1)) * 2.9, c.y * 1.55)
 	return FIELD + Vector2((7 - c.y) * STEP.x + 2.5, (c.x + 0.5 * (c.y & 1)) * STEP.y + 2.0)
 
 
@@ -131,7 +138,7 @@ func _draw() -> void:
 	if g.game == null:
 		return
 	if g.game.fight == null: # they set up: one after the other
-		for side in 2:
+		for side in g.game.names.size():
 			var a: ConquestArmy = g.armies[side]
 			var n := ceili(a.units.size() * clampf(g.t / (ConquestTableGame.SETUP - 2.0), 0.0, 1.0))
 			for i in n:
@@ -152,9 +159,9 @@ func _draw() -> void:
 	for u: ConquestUnit in units:
 		var at: Vector2 = _at.get(u.id, spot(u.cell))
 		if u.alive:
-			_figure(u.data.id, u.side, at, _hit.has(u.id), 1.0)
+			_figure(u.data.id, u.seat, at, _hit.has(u.id), 1.0)
 		else: # it lies where it fell
-			draw_rect(Rect2(at.round() + Vector2(-2, -1), Vector2(5, 2)), Color(MINE if u.side == 0 else THEIRS, 0.35).darkened(0.35))
+			draw_rect(Rect2(at.round() + Vector2(-2, -1), Vector2(5, 2)), Color(_ink(u.seat), 0.35).darkened(0.35))
 	for m in _marks:
 		var k: float = m["t"] / m["for"]
 		if m["kind"] == "shot":
@@ -178,7 +185,11 @@ func _figure(id: StringName, side: int, at: Vector2, striking: bool, a: float) -
 	if not _art.has(id):
 		_art[id] = load(ART % id)
 	at = at.round()
-	draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 1)), MINE if side == 0 else THEIRS)
-	draw_set_transform(at, 0.0, Vector2(1.0 if side == 0 else -1.0, 1.0))
+	draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 1)), _ink(side))
+	draw_set_transform(at, 0.0, Vector2(1.0 if (side == 0 if not g.game.rules.is_big() else at.x < 0.0) else -1.0, 1.0))
 	draw_texture_rect_region(_art[id], Rect2(Vector2(-9, -11), MINI), Rect2(Vector2(MINI.x if striking else 0.0, 0), MINI), Color(1, 1, 1, a))
 	draw_set_transform(Vector2.ZERO)
+
+
+func _ink(seat: int) -> Color:
+	return MINE if seat == 0 else THEIRS if not g.game.rules.is_big() else INKS[seat] if g.game.rules.sides() > 2 else [MINE, Color("62c4b4"), THEIRS, Color("d9b04a")][seat]

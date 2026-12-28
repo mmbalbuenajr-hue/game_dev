@@ -7,22 +7,51 @@ static var _lock := Mutex.new()
 
 var size: Vector2i
 var _near: Array # side -> tile index -> the indices of its neighbours, in that side's order
+var _ranks: Array[PackedInt32Array] = [] # each side: every tile's place in its order (more than two players)
 var _gaps: PackedByteArray # tiles from one index to another
 var _who: PackedInt32Array = PackedInt32Array() # unit id + 1 on each tile
-var _shut: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()] # each side: how many walls keep it off a tile
+var _shut: Array[PackedInt32Array] = [] # each side: how many walls keep it off a tile
 
 
-func _init(board: Vector2i) -> void:
+## `turns`: in a battle of more than two, for each side how many sixths it is turned (ConquestRules.spots): each looks at the tiles
+## in its own order, forward first, as those at the bottom do. That decides between ways that are equally good.
+func _init(board: Vector2i, sides: int = 2, turns: Array[int] = []) -> void:
 	size = board
 	_who.resize(board.x * board.y)
-	for side in 2:
+	for side in sides:
+		_shut.append(PackedInt32Array())
 		_shut[side].resize(board.x * board.y)
 	_lock.lock()
 	if not _maps.has(board):
 		_maps[board] = _survey(board)
 	_near = _maps[board][0]
 	_gaps = _maps[board][1]
+	if not turns.is_empty():
+		_near = []
+		for t in turns:
+			if not _maps.has([board, t]):
+				_maps[[board, t]] = _as_seen(board, t, _maps[board][0][0])
+			_near.append(_maps[[board, t]][0])
+			_ranks.append(_maps[[board, t]][1])
 	_lock.unlock()
+
+
+## [neighbours, ranks] for a side that is turned so far.
+static func _as_seen(board: Vector2i, sixths: int, near: Array) -> Array:
+	var keyed: Array[Vector3i] = []
+	for y in board.y:
+		for x in board.x:
+			var own := ConquestHex.turned(ConquestHex.to_axial(Vector2i(x, y)), (6 - sixths) % 6)
+			keyed.append(Vector3i(own.y, own.x, y * board.x + x))
+	keyed.sort()
+	var ranks := PackedInt32Array()
+	ranks.resize(keyed.size())
+	for i in keyed.size():
+		ranks[keyed[i].z] = i
+	return [near.map(func(all: PackedInt32Array) -> PackedInt32Array:
+		var order := Array(all)
+		order.sort_custom(func(a: int, b: int) -> bool: return ranks[a] < ranks[b])
+		return PackedInt32Array(order)), ranks]
 
 
 static func _survey(board: Vector2i) -> Array:
@@ -101,6 +130,8 @@ func move(id: int, from: Vector2i, to: Vector2i) -> void:
 
 ## A tile's place in the order in which `side` looks at them: twins have the same, so that both sides are treated alike.
 func rank(c: Vector2i, side: int) -> int:
+	if not _ranks.is_empty():
+		return _ranks[side][c.y * size.x + c.x]
 	var own := c if side == 0 else ConquestHex.opposite(c, size)
 	return own.y * size.x + own.x
 

@@ -63,9 +63,15 @@ func interact(player: Player) -> bool:
 func _open_words() -> void:
 	var stage := _duels().stage_of(peer)
 	if stage and _duels().asked_by != peer:
-		_say(("%s is in the middle of a fight with %s!" if stage.is_fighting() else "%s and %s stand at the board.") % [_name_of(), stage.names[1 - stage.peers.find(peer)]])
+		_say(("%s is in the middle of a fight with %s!" if stage.is_fighting() else "%s and %s stand at the board.") % [_name_of(), _others_there(stage)])
 		return
-	_say("%s wants to play Crown & Conquest with you." % _name_of() if _duels().asked_by == peer else "What do you want to say to %s?" % _name_of())
+	_say(("%s wants to play Crown & Conquest with you." % _name_of() + ("" if int(_duels().plan["mode"]) == ConquestBook.Mode.DUEL else " It is a game of %s." % DuelLobby.in_words(_duels(), _duels().plan))) if _duels().asked_by == peer else "What do you want to say to %s?" % _name_of())
+
+
+## Who stands at that table with him.
+func _others_there(stage: DuelStage) -> String:
+	var them := range(stage.names.size()).filter(func(i: int) -> bool: return i != stage.peers.find(peer)).map(func(i: int) -> String: return stage.names[i])
+	return " and ".join(them) if them.size() < 3 else "%s and %s" % [", ".join(them.slice(0, -1)), them[-1]]
 
 
 func _leave() -> void:
@@ -112,6 +118,7 @@ func choices() -> Array[Dictionary]:
 			out.append(_say_this("score", "Who is winning?", "book"))
 		elif d.asking == 0 and d.asked_by == 0:
 			out.append(_say_this("play", "Let's play Crown & Conquest.", "crown"))
+			out.append(_say_this("more", "Let's play it with more people.", "crown"))
 		if stage == null and not _his_match().is_empty():
 			out.append(_say_this("watch", "Can I watch your game?", "book"))
 	out.append(_say_this("bye", "Goodbye.", "wave"))
@@ -133,6 +140,10 @@ func choose(id: String) -> void:
 			d.challenge(peer)
 			_waiting = d.asking == peer
 			_say("You ask %s for a game. Wait for the answer." % _name_of())
+		"more":
+			var with := peer
+			close()
+			DuelLobby.of(get_tree()).open_with(with)
 		"accept":
 			d.reply(true)
 			close()

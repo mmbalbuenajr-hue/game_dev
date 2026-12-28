@@ -85,7 +85,7 @@ static func use(f: ConquestFight, u: ConquestUnit) -> bool:
 				taken.append(best)
 			if taken.is_empty():
 				return false
-			if a.radius > 0 and f.foes_near(u.side, taken[0], a.radius).size() < 2 and u.waited < f.ticks(2.0) and f.left_of(1 - u.side) > 2:
+			if a.radius > 0 and f.foes_near(u.side, taken[0], a.radius).size() < 2 and u.waited < f.ticks(2.0) and f.foes_left(u.side) > 2:
 				u.waited += ConquestFight.LOOK # rather for two than for one
 				return false
 			_show(f, u, taken[0])
@@ -520,13 +520,13 @@ static func _build(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> boo
 	for c in tiles:
 		if good.size() >= a.count + (1 if u.boost > 100 else 0):
 			break
-		f.nav.shut(c, 1 - u.side, 1)
+		f.shut_out(c, u.side, 1)
 		if walkers.all(func(e: ConquestUnit) -> bool: return _has_way(f, e)):
 			good.append(c)
 		else:
-			f.nav.shut(c, 1 - u.side, -1)
+			f.shut_out(c, u.side, -1)
 	for c in good:
-		f.nav.shut(c, 1 - u.side, -1)
+		f.shut_out(c, u.side, -1)
 	if good.is_empty():
 		return false
 	_show(f, u, good[0])
@@ -537,7 +537,11 @@ static func _build(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> boo
 	return true
 
 
-## May `side` be kept off that tile, so that nobody of it who has a way now has none then?
+## May the enemies of `by` be kept off that tile, so that none of them who has a way now has none then?
+static func may_shut_for(f: ConquestFight, by: int, tile: Vector2i) -> bool:
+	return f.others(by).all(func(side: int) -> bool: return may_shut(f, side, tile))
+
+
 static func may_shut(f: ConquestFight, side: int, tile: Vector2i) -> bool:
 	var walkers := f.units.filter(func(e: ConquestUnit) -> bool: return e.alive and e.side == side and e.data.move_speed > 0.0 and _has_way(f, e))
 	f.nav.shut(tile, side, 1)
@@ -555,7 +559,7 @@ static func _has_way(f: ConquestFight, e: ConquestUnit) -> bool:
 
 
 static func _plan(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> Array[Vector2i]:
-	var foe := _middle_of(f, 1 - u.side, u.cell)
+	var foe := _middle_of_foes(f, u.side, u.cell)
 	var own := u.cell
 	var keyed: Array = []
 	match a.pattern:
@@ -595,12 +599,12 @@ static func _plan(f: ConquestFight, u: ConquestUnit, a: FigurineAbility) -> Arra
 	return out
 
 
-## Where most of a side stand that are not far from `near`.
-static func _middle_of(f: ConquestFight, side: int, near: Vector2i) -> Vector2i:
+## Where most of the enemies of `side` stand that are not far from `near`.
+static func _middle_of_foes(f: ConquestFight, side: int, near: Vector2i) -> Vector2i:
 	var best := near
 	var most := -999999
 	for o in f.units:
-		if o.alive and o.side == side and not o.has(&"hidden"):
+		if o.alive and o.side != side and not o.has(&"hidden"):
 			var n := f.friends_near(o, 1).size() * 60 - f.nav.gap(o.cell, near) * 50
 			if n > most:
 				most = n

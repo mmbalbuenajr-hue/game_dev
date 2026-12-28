@@ -20,6 +20,7 @@ func _process(_delta: float) -> void:
 	var talk := HunterTalk.of(get_tree()) # (face to face it is said there)
 	visible = d != null and (d.asked_by != 0 or d.asking != 0) and not (talk and talk.visible and talk.peer in [d.asked_by, d.asking])
 	if visible:
+		size = BOX + Vector2(0, 14 if _is_big() else 0)
 		position = Vector2((get_viewport_rect().size.x - BOX.x) / 2.0, 6).floor()
 		queue_redraw()
 
@@ -31,8 +32,13 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _is_big() -> bool:
+	return int(ConquestDuels.of(get_tree()).plan.get("mode", 0)) != ConquestBook.Mode.DUEL
+
+
 func _button(i: int) -> Rect2:
-	return Rect2(27 + i * 100, 23, 96, 13) if ConquestDuels.of(get_tree()).asked_by else Rect2(77, 23, 96, 13)
+	var y := 37 if _is_big() else 23
+	return Rect2(27 + i * 100, y, 96, 13) if ConquestDuels.of(get_tree()).asked_by else Rect2(77, y, 96, 13)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -51,10 +57,14 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var d := ConquestDuels.of(get_tree())
-	UiFrame.gilded(self, Rect2(Vector2.ZERO, BOX))
-	draw_rect(Rect2(Vector2.ZERO, BOX).grow(-6), Color("0d0c0e"))
-	var words := "%s wants to play Crown & Conquest!" % d.name_of(d.asked_by) if d.asked_by else "You asked %s for a game..." % d.name_of(d.asking)
+	UiFrame.gilded(self, Rect2(Vector2.ZERO, size))
+	draw_rect(Rect2(Vector2.ZERO, size).grow(-6), Color("0d0c0e"))
+	var words := "%s wants to play Crown & Conquest!" % d.name_of(d.asked_by) if d.asked_by else ("You asked %s for a game..." % d.name_of(d.asking) if ConquestDuels.hunters_in(d.plan["peers"]).size() == 2 else "You asked the others for a game...")
 	FigurineArt.write_mid(self, words, Vector2(BOX.x / 2.0, 18), 14, Color("fbeccb"))
+	if _is_big():
+		var who := DuelLobby.in_words(d, d.plan)
+		who = who.left(1).to_upper() + who.substr(1)
+		FigurineArt.write_mid(self, who, Vector2(BOX.x / 2.0, 31), ConquestScreen.fit(who, 12, BOX.x - 20.0), Color("e0c48a"))
 	for i in 2 if d.asked_by else 1:
 		var r := _button(i)
 		var on := r.has_point(get_local_mouse_position())

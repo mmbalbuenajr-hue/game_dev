@@ -34,6 +34,7 @@ func _ready() -> void:
 	get_node(^"HUD").add_child(FigurineNews.new())
 	get_node(^"HUD").add_child(HunterTalk.new())
 	get_node(^"HUD").add_child(DuelInvite.new())
+	get_node(^"HUD").add_child(DuelLobby.new())
 	add_child(ConquestDuels.new())
 	get_node(^"HUD").add_child(MealBadge.new())
 	get_node(^"HUD").add_child(ChatBox.new())

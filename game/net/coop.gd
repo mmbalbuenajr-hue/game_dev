@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 32
+const PROTOCOL := 33
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -410,6 +410,8 @@ func _hello(protocol: int, their_name: String, their_id: String) -> void:
 
 ## Gives the other side time (ENet alone gives up after about 5 s).
 func _be_patient(peer: int) -> void:
+	if mode != Mode.HOST and peer != 1: # (the other guests are only known by way of the host)
+		return
 	var link := multiplayer.multiplayer_peer
 	if link and link.has_method(&"get_peer"):
 		var packets: Object = link.call(&"get_peer", peer)
@@ -589,7 +591,7 @@ func _free_him(delta: float) -> void:
 	for screen in hud.get_children() if hud else []:
 		if screen is CanvasItem and (screen as CanvasItem).visible:
 			held = held or screen is SettingsMenu or screen is WorldMap or screen is CraftingPanel
-			spoken = spoken or screen is Conversation or screen is ConquestScreen or screen is ConquestBookScreen or screen is FigurineTradeScreen
+			spoken = spoken or screen is Conversation or screen is ConquestScreen or screen is ConquestBookScreen or screen is FigurineTradeScreen or screen is DuelLobby
 	_deaf = _deaf + delta if (busy and not held) or (p.talking and not spoken) else 0.0
 	if _deaf > 0.5:
 		_deaf = 0.0

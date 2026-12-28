@@ -32,6 +32,13 @@ static func beside(c: Vector2i, way: Vector2i) -> Vector2i:
 	return to_tile(to_axial(c) + way)
 
 
+## A step (q, r) turned by so many sixths to the right.
+static func turned(by: Vector2i, sixths: int) -> Vector2i:
+	for i in sixths:
+		by = Vector2i(-by.y, by.x + by.y)
+	return by
+
+
 static func round_(c: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for w in WAYS:

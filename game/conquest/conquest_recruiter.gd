@@ -162,7 +162,7 @@ static func _anywhere(who: Array[FigurineData], rules: ConquestRules, dice: Rand
 	var a := ConquestArmy.new()
 	for d in who:
 		for i in 60:
-			var c := Vector2i(dice.randi_range(0, rules.board.x - 1), dice.randi_range(0, rules.deploy_rows - 1))
+			var c := Vector2i(dice.randi_range(0, rules.width() - 1), dice.randi_range(0, rules.deploy_rows - 1))
 			if a.at(c) < 0:
 				a.units.append({"id": d.id, "cell": c})
 				break
@@ -188,12 +188,12 @@ static func place(who: Array[FigurineData], rules: ConquestRules, dice: RandomNu
 		var best := Vector2i(-1, -1)
 		var least := 1 << 30
 		for y in rules.deploy_rows:
-			for x in rules.board.x:
+			for x in rules.width():
 				var c := Vector2i(x, y)
 				if a.at(c) >= 0:
 					continue
-				var mid := absi(x * 2 - (rules.board.x - 1) - tilt * 2)
-				var score := absi(y - row) * 40 + (rules.board.x * 2 - mid if d.role in [R.CAVALRY, R.ASSASSIN] and way % 3 != 2 else mid)
+				var mid := absi(x * 2 - (rules.width() - 1) - tilt * 2)
+				var score := absi(y - row) * 40 + (rules.width() * 2 - mid if d.role in [R.CAVALRY, R.ASSASSIN] and way % 3 != 2 else mid)
 				if way > 0:
 					score += dice.randi_range(0, 3)
 				if score < least:

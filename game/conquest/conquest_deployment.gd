@@ -2,6 +2,9 @@ class_name ConquestDeployment
 extends RefCounted
 ## What an army may be and where it may stand.
 
+const HOME := 5 ## the row his front stands on when only two play: a battle of more keeps its place among odd and even rows
+
+
 ## "" if one more `id` can stand on `cell`, else why not. `owned`: id -> how many he has ({}: as many as he likes).
 static func why_not(army: ConquestArmy, id: StringName, cell: Vector2i, rules: ConquestRules, owned: Dictionary = {}) -> String:
 	var d := ConquestBook.unit(id)
@@ -23,7 +26,7 @@ static func why_not(army: ConquestArmy, id: StringName, cell: Vector2i, rules: C
 
 
 static func in_zone(cell: Vector2i, rules: ConquestRules) -> bool:
-	return Rect2i(0, 0, rules.board.x, rules.deploy_rows).has_point(cell)
+	return Rect2i(0, 0, rules.width(), rules.deploy_rows).has_point(cell)
 
 
 ## All that is wrong with a whole army; empty: it may fight.
@@ -40,14 +43,25 @@ static func problems(army: ConquestArmy, rules: ConquestRules, owned: Dictionary
 	return out
 
 
-## Where a cell of `side`'s own lies on the board: side 0 at the bottom, side 1 opposite.
+## Where a cell of `side`'s own lies on the board: side 0 at the bottom, side 1 opposite. In a battle of more than two `side` is the
+## seat, and his rows are the same, only turned (ConquestRules.spots): whoever stand beside each other do so for every seat.
 static func on_board(cell: Vector2i, side: int, rules: ConquestRules) -> Vector2i:
+	if rules.is_big():
+		var spot := rules.spots[side]
+		var by := ConquestHex.to_axial(Vector2i(cell.x, HOME + cell.y)) - ConquestHex.to_axial(Vector2i(rules.width() / 2, HOME))
+		return ConquestHex.to_tile(ConquestHex.to_axial(Vector2i(spot.y, spot.z)) + ConquestHex.turned(by, spot.x))
 	var c := Vector2i(cell.x, rules.board.y - rules.deploy_rows + cell.y)
 	return c if side == 0 else ConquestHex.opposite(c, rules.board)
 
 
 ## The other way round: whose own cell a tile of the board is ((-1, -1): not his).
 static func own_cell(tile: Vector2i, side: int, rules: ConquestRules) -> Vector2i:
+	if rules.is_big():
+		for y in rules.deploy_rows:
+			for x in rules.width():
+				if on_board(Vector2i(x, y), side, rules) == tile:
+					return Vector2i(x, y)
+		return Vector2i(-1, -1)
 	var c := tile if side == 0 else ConquestHex.opposite(tile, rules.board)
 	c.y -= rules.board.y - rules.deploy_rows
 	return c if in_zone(c, rules) else Vector2i(-1, -1)

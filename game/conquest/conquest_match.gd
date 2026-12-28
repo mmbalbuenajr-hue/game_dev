@@ -13,7 +13,7 @@ var names: Array[String] = ["", ""]
 var phase: Phase = Phase.DEPLOY
 var fight: ConquestFight
 var result: ConquestResult
-var _armies: Array = [null, null]
+var _armies: Array = [null, null] # by seat
 var _seeds: Array[int] = [0, 0]
 
 
@@ -22,6 +22,26 @@ static func make(first: String, second: String, rules_: ConquestRules = null) ->
 	m.rules = rules_ if rules_ else ConquestBook.rules()
 	m.names = [first, second]
 	return m
+
+
+## More than two at one board (`ConquestBook.rules_for`), by seat.
+static func of_many(names_: Array, rules_: ConquestRules) -> ConquestMatch:
+	var m := ConquestMatch.new()
+	m.rules = rules_
+	m.names.assign(names_)
+	m._armies.resize(names_.size())
+	m._seeds.resize(names_.size())
+	return m
+
+
+## All of them fight it out at once.
+static func between_all(armies: Array, dice: Array, rules_: ConquestRules) -> ConquestResult:
+	var m := ConquestMatch.of_many(armies.map(func(_a: Variant) -> String: return ""), rules_)
+	for i in armies.size():
+		if not m.ready_up(i, armies[i], dice[i]).is_empty():
+			return null
+	m.begin()
+	return m.finish()
 
 
 ## Two armies fight it out at once.
@@ -42,7 +62,7 @@ func ready_up(side: int, army: ConquestArmy, dice: int, owned: Dictionary = {}) 
 	if wrong.is_empty():
 		_armies[side] = army.copy()
 		_seeds[side] = dice
-		if is_ready(0) and is_ready(1):
+		if range(_armies.size()).all(is_ready):
 			phase = Phase.REVEAL
 		changed.emit()
 	return wrong
@@ -67,7 +87,7 @@ func army(side: int) -> ConquestArmy:
 func begin() -> void:
 	if phase != Phase.REVEAL:
 		return
-	fight = ConquestFight.between(_armies[0], _armies[1], hash([_seeds[0], _seeds[1]]), rules)
+	fight = ConquestFight.among(_armies, hash(Array(_seeds)), rules)
 	phase = Phase.FIGHT
 	changed.emit()
 
@@ -106,7 +126,7 @@ func give_up(side: int) -> void:
 
 ## The same two at a new game.
 func rematch() -> ConquestMatch:
-	return ConquestMatch.make(names[0], names[1], rules)
+	return ConquestMatch.of_many(names, rules)
 
 
 func _end() -> void:

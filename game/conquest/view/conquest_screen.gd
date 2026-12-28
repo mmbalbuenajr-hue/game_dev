@@ -33,11 +33,12 @@ var kind: Kind = Kind.TEST
 var step: Step = Step.OFF
 var against: Against = Against.COMPUTER
 var game: ConquestMatch
-var side: int = 0 ## who looks at the board now; while both sides are set up by hand, first 0, then 1
+var side: int = 0 ## who looks at the board now (his seat: in a battle of two against two, two seats are on one side: `team`); while both sides are set up by hand, first 0, then 1
 var speed: int = 1
 var boxes: Array[FigurineBox] = [null, null] ## the test board's figurines (lent)
 var rival: Townsman ## the townsman he plays
-var peer: int = 0 ## or the other hunter
+var peer: int = 0 ## or the other hunter (one of them)
+var seats: Array = [] ## everybody at the board with him: hunters (their peer) and townsfolk (ConquestDuels)
 var watched: Dictionary = {} ## or the two hunters (ConquestDuels.running)
 var table: ConquestTableGame ## or the match he looks on at
 
@@ -128,18 +129,37 @@ func play_with(who: Townsman) -> void:
 		_begin_setup()
 
 
-## A game with another hunter (ConquestDuels): `which` side is his, `time` s to set up.
-func duel(whom: int, which: int, time: float) -> void:
-	if kind == Kind.DUEL and step != Step.OFF and peer == whom:
+## A game with other hunters (ConquestDuels): `who` sit there by seat, `which` is his own, `time` s to set up.
+func duel(mode: int, who: Array, called: Array, which: int, time: float) -> void:
+	if kind == Kind.DUEL and step != Step.OFF and seats == who:
 		pass # (once more)
 	elif not _sit_down(Kind.DUEL):
 		ConquestDuels.of(get_tree()).leave()
 		return
-	peer = whom
-	var names := ["You", ConquestDuels.of(get_tree()).name_of(whom)]
-	game = ConquestMatch.make(names[which], names[1 - which])
+	seats = who
+	for other: Variant in who:
+		if other is int and other != who[which]:
+			peer = other
+	var names := called.duplicate()
+	names[which] = "You"
+	game = ConquestMatch.of_many(names, ConquestBook.rules_for(mode))
+	_player.figurines.with_band = game.rules.is_big()
 	_begin_setup(which)
 	_clock = time
+
+
+## Which side a seat fights on.
+func team(seat: int) -> int:
+	return game.rules.teams[seat]
+
+
+## Those against him, by seat.
+func _foes() -> Array:
+	return range(game.names.size()).filter(func(i: int) -> bool: return team(i) != team(side))
+
+
+func _is_big() -> bool:
+	return game != null and game.rules.is_big()
 
 
 ## He looks on at a table in the town.
@@ -179,8 +199,8 @@ func _show_duel(d: Dictionary) -> void:
 	_ticks = 0.0
 	_note_left = 0.0
 	table = null
-	game = ConquestMatch.make(d["names"][0], d["names"][1])
-	for i in 2:
+	game = ConquestMatch.of_many(d["names"], ConquestBook.rules_for(int(d["mode"])))
+	for i in game.names.size():
 		game.ready_up(i, ConquestArmy.from_data(d["armies"][i]), int(d["dice"][i]))
 	_look_from(0)
 	_board.clear()
@@ -279,6 +299,7 @@ func _drop_unowned() -> void:
 
 func _look_from(which: int) -> void:
 	side = which
+	_board.use(game.rules)
 	_board.mine = which
 
 
@@ -312,6 +333,8 @@ func _ask_buttons() -> Array: # [words, rect, stay]
 func _what_is_lost() -> String:
 	if kind == Kind.WATCH:
 		return "The game goes on without you."
+	if _is_big():
+		return "The game ends for all of you." if step in [Step.SETUP, Step.WAIT] else "Your army fights on without you."
 	if kind == Kind.DUEL:
 		return "Your game with %s ends." % game.names[1 - side]
 	if step == Step.SETUP:
@@ -338,6 +361,7 @@ func _leave() -> void:
 			b.give_back()
 	if _player:
 		_player.figurines.give_back()
+		_player.figurines.with_band = false
 		_player.talking = false
 	if rival and _words != "" and is_instance_valid(rival):
 		SpeechBubble.say(rival.knight, _words, 24.0 if rival.is_seated() else 36.0, 2.2)
@@ -346,6 +370,7 @@ func _leave() -> void:
 	watched = {}
 	rival = null
 	peer = 0
+	seats = []
 	_board.clear()
 
 
@@ -428,7 +453,7 @@ func _look_ahead() -> void:
 	if _hand != &"":
 		var free: Array[Vector2i] = []
 		for y in game.rules.deploy_rows:
-			for x in game.rules.board.x:
+			for x in game.rules.width():
 				if ConquestDeployment.why_not(box().army(), _hand, Vector2i(x, y), game.rules, box().spare()) == "":
 					free.append(Vector2i(x, y))
 		for c in _pairs.good_spots(_hand, free):
@@ -436,7 +461,7 @@ func _look_ahead() -> void:
 
 
 func choose_army(i: int) -> void:
-	if step == Step.SETUP and not box().armies.is_empty():
+	if step == Step.SETUP and not box().armies.is_empty() and not _is_big():
 		box().chosen = posmod(i, box().armies.size())
 		_drop_unowned()
 		_army_changed()
@@ -524,29 +549,30 @@ func hear(what: String, more: Array) -> void:
 	if kind != Kind.DUEL or step == Step.OFF:
 		return
 	match what:
-		"is_ready":
-			_say("%s is ready." % game.names[1 - side])
+		"is_ready": # [seat]
+			_say("%s is ready." % game.names[int(more[0])])
 		"wrong":
 			_player.figurines.give_back()
 			step = Step.SETUP
 			_say(String(more[0]))
 		"fight": # [both armies, both dice]
-			game = ConquestMatch.make(game.names[0], game.names[1])
-			for i in 2:
+			game = game.rematch()
+			for i in game.names.size():
 				game.ready_up(i, ConquestArmy.from_data(more[0][i]), int(more[1][i]))
 			_reveal()
 		"again":
 			_wants_again = true
-			_say("%s wants to play again." % game.names[1 - side])
+			_say("%s wants to play again." % game.names[int(more[0])])
 		"result": # the host saw it end another way: his word counts
 			if game.result:
 				game.result.winner = int(more[0])
-		"gone":
+		"gone": # [why, seat]
+			var who: String = game.names[int(more[1])]
 			if more[0] == "went":
 				peer = 0
-				_say("%s has left the table." % game.names[1 - side])
+				_say("%s has left the table." % who)
 				return
-			_say({"late": "Time is up. The game is off.", "left": "%s has left the table.", "lost": "%s is gone."}[more[0]].replace("%s", game.names[1 - side]))
+			_say({"late": "Time is up. The game is off.", "left": "%s has left the table.", "lost": "%s is gone."}[more[0]].replace("%s", who))
 			if step == Step.DONE:
 				peer = 0
 			else:
@@ -560,7 +586,7 @@ func _reveal() -> void:
 	if kind == Kind.TEST:
 		_look_from(0)
 	_board.clear()
-	for i in 2:
+	for i in game.names.size():
 		_board.show_army(game.army(i), i, i * 100)
 		for u in game.army(i).units: # he has met them now
 			_player.figurines.see(u["id"])
@@ -573,7 +599,7 @@ func again() -> void:
 		return
 	if kind == Kind.DUEL:
 		if peer:
-			_say("Waiting for %s." % game.names[1 - side])
+			_say("Waiting for %s." % (game.names[1 - side] if not _is_big() else "the others"))
 			ConquestDuels.of(get_tree()).again()
 		return
 	if kind == Kind.TOWN and rival:
@@ -590,7 +616,7 @@ func again() -> void:
 
 ## He has had enough (asked twice).
 func give_up() -> void:
-	if step != Step.FIGHT:
+	if step != Step.FIGHT or _is_big():
 		return
 	if not _sure:
 		_sure = true
@@ -636,7 +662,7 @@ func _process(delta: float) -> void:
 	if asking and kind in [Kind.TEST, Kind.TOWN] and step != Step.SETUP:
 		delta = 0.0 # the fight waits for his answer (another hunter doesn't)
 	_t += delta
-	_board.position = _off() + BOARD_AT
+	_board.position = _off() + _board_at()
 	match step:
 		Step.REVEAL:
 			_board.cover = clampf(1.0 - (_t - 0.3) / 0.8, 0.0, 1.0)
@@ -697,7 +723,7 @@ func _show_where() -> void:
 			_board.tags.append([tile, with])
 	if step == Step.SETUP and _hand != &"":
 		for y in game.rules.deploy_rows:
-			for x in game.rules.board.x:
+			for x in game.rules.width():
 				if ConquestDeployment.why_not(box().army(), _hand, Vector2i(x, y), game.rules, box().spare()) == "":
 					_board.fits.append(ConquestDeployment.on_board(Vector2i(x, y), side, game.rules))
 
@@ -712,9 +738,9 @@ func _finish() -> void:
 	if kind == Kind.TOWN:
 		var won := 1 if game.result.winner == 0 else (-1 if game.result.winner == 1 else 0)
 		_words = ConquestClub.of(get_tree()).after_words(rival.data.id, won, absi(game.result.strength[0] - game.result.strength[1]) < 250)
-	elif kind == Kind.DUEL and peer:
+	elif kind == Kind.DUEL and (peer or _is_big()): # (if one of several has left, his army has fought on)
 		ConquestDuels.of(get_tree()).done(game.result.digest)
-	_player.play_sound(&"shield_ready" if game.result.winner == side else (&"shield_break" if game.result.winner == 1 - side else &"trunk_knock"))
+	_player.play_sound(&"shield_ready" if game.result.winner == team(side) else (&"shield_break" if game.result.winner >= 0 else &"trunk_knock"))
 
 
 ## Straight to the end.
@@ -732,6 +758,23 @@ func _say(what: String) -> void:
 
 
 # ---------------------------------------------------------------- mouse and keys
+
+## Where the time stands over the board: at the right, or in the middle between two names.
+func _clock_x() -> float:
+	if not _is_big() or game.rules.sides() == 3 and not _board.is_turned():
+		return 430.0
+	return 310.0
+
+
+## Where the board lies: in the middle between the two columns.
+func _board_at() -> Vector2:
+	return BOARD_AT if not _is_big() else Vector2(roundf(320.0 - _board.size.x * _board.scale.x / 2.0), 59)
+
+
+## The mouse, as the board counts.
+func _on_board() -> Vector2:
+	return (_mouse - _board_at()) / _board.scale
+
 
 func _off() -> Vector2:
 	return ((size - Vector2(640, 360)) / 2.0).floor()
@@ -753,7 +796,7 @@ func _buttons() -> Array: # [what, words, rect, lit]
 		Step.DONE when kind == Kind.WATCH or (kind == Kind.DUEL and peer == 0):
 			return [["leave", "Leave", Rect2(320 - 65, 222, 130, 17), true]]
 		Step.FIGHT:
-			return [["speed", "Speed x%d" % speed, Rect2(x, 271, w / 2.0 - 2, 17), false], ["skip", "Show the end", Rect2(x + w / 2.0 + 2, 271, w / 2.0 - 2, 17), false], ["give_up", "Really give up?" if _sure else "Give up", Rect2(x, 292, w, 18), _sure]]
+			return [["speed", "Speed x%d" % speed, Rect2(x, 271, w / 2.0 - 2, 17), false], ["skip", "Show the end", Rect2(x + w / 2.0 + 2, 271, w / 2.0 - 2, 17), false], ["away", "Leave", Rect2(x, 292, w, 18), false] if _is_big() else ["give_up", "Really give up?" if _sure else "Give up", Rect2(x, 292, w, 18), _sure]]
 		Step.DONE:
 			return [["again", "Play again", Rect2(320 - 134, 222, 130, 17), true], ["leave", "Leave", Rect2(320 + 4, 222, 130, 17), false]]
 	return []
@@ -780,6 +823,8 @@ func press(what: String) -> void:
 			give_up()
 		"again":
 			again()
+		"away":
+			ask_to_leave()
 		"leave":
 			close()
 
@@ -916,7 +961,7 @@ func _on_shelf(at: Vector2) -> StringName:
 
 ## His own cell under the mouse.
 func _own_cell(at: Vector2) -> Vector2i:
-	var c := _board.square_at(at - BOARD_AT)
+	var c := _board.square_at((at - _board_at()) / _board.scale)
 	return ConquestDeployment.own_cell(c, side, game.rules) if c.x >= 0 else c
 
 
@@ -939,8 +984,8 @@ func _gui_input(event: InputEvent) -> void:
 		_mouse = (event as InputEventMouse).position - _off()
 	if step == Step.OFF or game == null:
 		return
-	_board.over = _board.square_at(_mouse - BOARD_AT) if step == Step.SETUP else Vector2i(-1, -1)
-	_board.pointed = _board.who_at(_mouse - BOARD_AT) if step == Step.FIGHT else -1
+	_board.over = _board.square_at(_on_board()) if step == Step.SETUP else Vector2i(-1, -1)
+	_board.pointed = _board.who_at(_on_board()) if step == Step.FIGHT else -1
 	if _pulls:
 		_pull()
 	var mb := event as InputEventMouseButton
@@ -1117,13 +1162,19 @@ func _draw() -> void:
 		draw_rect(Rect2(x + 1, FRAME.position.y + 6, 1, FRAME.size.y - 12), Color("b08d4e"))
 		for y: float in [FRAME.position.y + 5, FRAME.end.y - 8]:
 			draw_rect(Rect2(x - 1, y, 4, 3), Color("d9b566"))
-	_name_plate(game.names[1 - side], Vector2(320, 47), ConquestBoardView.THEIRS, step == Step.SETUP and game.is_ready(1 - side))
-	_name_plate(game.names[side], Vector2(320, 295), ConquestBoardView.MINE, false)
+	if _is_big():
+		_draw_names()
+	else:
+		_name_plate(game.names[1 - side], Vector2(320, 47), ConquestBoardView.THEIRS, step == Step.SETUP and game.is_ready(1 - side))
+		_name_plate(game.names[side], Vector2(320, 295), ConquestBoardView.MINE, false)
 	if kind == Kind.WATCH and step == Step.WAIT:
 		_draw_watch_setup()
 	elif step in [Step.SETUP, Step.WAIT, Step.REVEAL]:
 		_draw_shelf()
 		_draw_side()
+	elif _is_big():
+		for i in game.names.size():
+			_draw_band(i)
 	else:
 		_draw_ranks(BOX.position.x, side)
 		_draw_ranks(SIDE.position.x, 1 - side)
@@ -1143,7 +1194,7 @@ func _draw_front() -> void:
 	if step == Step.FIGHT:
 		var left := maxi(ceili(game.rules.time_limit - float(game.fight.tick) / game.rules.ticks_per_second), 0)
 		var c := RED if left <= 10 else LIT
-		FigurineArt.write_mid(_front, "%d:%02d" % [left / 60, left % 60], Vector2(440, 47), 14, c)
+		FigurineArt.write_mid(_front, "%d:%02d" % [left / 60, left % 60], Vector2(_clock_x() + 10, 47), 14, c)
 	elif step == Step.REVEAL and _t > 1.2:
 		_big("They wake up..." if _t < 2.6 else "Fight!", 150.0, clampf((_t - 1.2) * 4.0, 0.0, 1.0))
 	elif step == Step.DONE and _t > 0.8:
@@ -1181,6 +1232,50 @@ func _name_plate(who: String, at: Vector2, c: Color, ready_: bool) -> void:
 	pen(who, Vector2(at.x - FigurineArt.wide(who, 14) / 2.0, at.y), 14, c.lightened(0.25))
 	if ready_:
 		pen("Ready", Vector2(at.x + w / 2.0 + 6, at.y - 1), 12, GREEN)
+
+
+## More than two: everybody's name stands over or under his place.
+func _draw_names() -> void:
+	var inks := ConquestBoardView.palette(game.rules, side)
+	for i in game.names.size():
+		var mid := Vector2.ZERO
+		for x in game.rules.width():
+			mid += _board.foot(ConquestDeployment.on_board(Vector2i(x, 1), i, game.rules)) / game.rules.width()
+		var tall := fit(game.names[i], 13, 78.0)
+		var at := Vector2(roundf(_board_at().x + mid.x * _board.scale.x), 47 if mid.y < _board.size.y / 2.0 else 295)
+		var w := maxf(FigurineArt.wide(game.names[i], tall) + 18.0, 60.0)
+		brass(self, Rect2(at.x - w / 2.0, at.y - 12, w, 17))
+		pen(game.names[i], Vector2(at.x - FigurineArt.wide(game.names[i], tall) / 2.0, at.y), tall, inks[i].lightened(0.25))
+
+
+## Where a player's army stands in the columns during a fight of more than two: he and his friend on the left, else he alone.
+func _band_at(seat: int) -> Vector2:
+	var left: Array = range(game.names.size()).filter(func(i: int) -> bool: return i == side or (game.rules.sides() == 2 and team(i) == team(side)))
+	left.sort_custom(func(a: int, _b: int) -> bool: return a == side)
+	var right: Array = range(game.names.size()).filter(func(i: int) -> bool: return not i in left)
+	return Vector2(BOX.position.x, 32 + left.find(seat) * 62) if seat in left else Vector2(SIDE.position.x, 32 + right.find(seat) * 62)
+
+
+## One of three or four armies in the fight: its name, what is left of it, its figurines and its bonuses.
+func _draw_band(seat: int) -> void:
+	var at := _band_at(seat)
+	var c := ConquestBoardView.palette(game.rules, side)[seat]
+	var w := 156.0
+	var left := "%d%%" % (game.fight.strength_of_seat(seat) / 10)
+	pen(game.names[seat], at + Vector2(0, 11), 13, c.lightened(0.3))
+	pen(left, at + Vector2(w - FigurineArt.wide(left, 13), 11), 13, LIT)
+	var n := 0
+	for u in game.fight.units:
+		if u.seat != seat or u.called or n >= 8:
+			continue
+		var r := Rect2(at + Vector2(n * 19.5, 15), Vector2(18, 24))
+		plate(r, Color(0.2, 0.17, 0.13, 0.9) if u.id == _board.pointed or r.has_point(_mouse) else Color(0.03, 0.035, 0.045, 0.75), LINE if u.alive else Color(LINE, 0.4))
+		draw_texture_rect_region(_board.picture(u.data.id, true), Rect2(r.position + Vector2(1.5, 1), Vector2(15, 17)), Rect2(14, 5, 30, 34), Color.WHITE if u.alive else Color(0.3, 0.27, 0.26, 0.75))
+		draw_rect(Rect2(r.position + Vector2(2, 19), Vector2(14, 3)), Color("0a0908"))
+		if u.alive:
+			draw_rect(Rect2(r.position + Vector2(2, 19), Vector2(ceilf(14.0 * u.health / u.most), 3)), c)
+		n += 1
+	_draw_badges(seat)
 
 
 ## A dark plate with a brass edge and a stud on each corner; `on`: all of gold.
@@ -1380,13 +1475,13 @@ func _draw_side() -> void:
 	var w := SIDE.size.x
 	var army := box().army()
 	var points := army.cost()
-	for i in 2:
+	for i in 2 if not _is_big() else 0:
 		var r := _slot(i)
 		brass(self, r, false, r.has_point(_mouse) and step == Step.SETUP)
 		var tip := (r.get_center() + Vector2(-3 if i == 0 else 2, -0.5)).floor()
 		for k in 5:
 			draw_rect(Rect2(tip + Vector2(k if i == 0 else -k, -k), Vector2(1, k * 2 + 1)), GOLD)
-	var called: String = box().armies[box().chosen]["name"]
+	var called: String = box().armies[box().chosen]["name"] if not _is_big() else "Small army"
 	FigurineArt.write_mid(self, called, Vector2(x + w / 2.0, y + 13), fit(called, 15, w - 36.0), LIT)
 	for i in 2: # points and figurines, each with a bar that fills
 		var r := Rect2(x + i * (w / 2.0 + 2), y + 20, w / 2.0 - 2, 23)
@@ -1398,7 +1493,7 @@ func _draw_side() -> void:
 		draw_rect(Rect2(r.position + Vector2(5, 16), Vector2(r.size.x - 10, 3)), Color("0a0908"))
 		draw_rect(Rect2(r.position + Vector2(5, 16), Vector2(roundf((r.size.x - 10) * minf(float(n) / most, 1.0)), 3)), Color("c8963a"))
 	if kind == Kind.DUEL and step == Step.SETUP and _clock > 0.0:
-		pen("%d:%02d" % [int(_clock) / 60, int(_clock) % 60], Vector2(BOARD_AT.x + 250, 47), 14, RED if _clock < 15.0 else LIT)
+		pen("%d:%02d" % [int(_clock) / 60, int(_clock) % 60], Vector2(_clock_x(), 47), 14, RED if _clock < 15.0 else LIT)
 	heading("Your army", Vector2(x, LIST_Y - 5), w)
 	var men := _men()
 	var fits := _men_shown()
@@ -1466,11 +1561,11 @@ func _badges(of_side: int) -> Array:
 	if game == null or game.army(of_side) == null:
 		return out
 	if not _reached.has(game.army(of_side)):
-		if _reached.size() > 3:
+		if _reached.size() > 4:
 			_reached.clear()
 		_reached[game.army(of_side)] = ConquestPairs.new(game.army(of_side)).found.filter(func(f: Dictionary) -> bool: return int(f["step"]) >= 0)
 	for f: Dictionary in _reached[game.army(of_side)]:
-		out.append([f["synergy"], f["step"], Rect2(Vector2(BOX.position.x if of_side == side else SIDE.position.x, 0) + Vector2(out.size() * 15.0, 172.0), FigurineArt.EMBLEM)])
+		out.append([f["synergy"], f["step"], Rect2(Vector2(BOX.position.x if of_side == side else SIDE.position.x, 0) + Vector2(out.size() * 15.0, 172.0), FigurineArt.EMBLEM) if not _is_big() else Rect2(_band_at(of_side) + Vector2(out.size() * 15.0, 42), FigurineArt.EMBLEM)])
 	return out.slice(0, 10)
 
 
@@ -1478,7 +1573,7 @@ var _reached: Dictionary = {} # army -> its bonuses
 
 
 func _bonus_under(at: Vector2) -> FigurineSynergy:
-	for of_side in 2:
+	for of_side in game.names.size() if game else 0:
 		for b: Array in _badges(of_side):
 			if (b[2] as Rect2).grow(1.0).has_point(at):
 				return b[0]
@@ -1504,8 +1599,12 @@ func _draw_ranks(x: float, of_side: int) -> void:
 		if u.alive:
 			draw_rect(Rect2(at + Vector2(117, 3), Vector2(roundf(38.0 * u.health / u.most), 3)), c)
 		row += 1
-	for b: Array in _badges(of_side):
-		var shine := float(_board.shines.get([of_side, (b[0] as FigurineSynergy).id], 0.0)) # it does something now
+	_draw_badges(of_side)
+
+
+func _draw_badges(seat: int) -> void:
+	for b: Array in _badges(seat):
+		var shine := float(_board.shines.get([team(seat), (b[0] as FigurineSynergy).id], 0.0)) # it does something now
 		if shine > 0.0:
 			draw_rect((b[2] as Rect2).grow(2.0), Color(1.0, 0.85, 0.4, minf(shine, 1.0) * 0.75))
 		FigurineArt.emblem(self, b[0], (b[2] as Rect2).position - Vector2(0, roundf(shine * 2.0)), FigurineArt.rim_of(b[0], b[1]))
@@ -1534,7 +1633,7 @@ func _draw_card(r: Rect2) -> void:
 	if _over_bonus:
 		var reached := _pairs.step_of(_over_bonus.id) if step == Step.SETUP else -1
 		if step != Step.SETUP:
-			for of_side in 2:
+			for of_side in game.names.size():
 				for b: Array in _badges(of_side):
 					if b[0] == _over_bonus and (b[2] as Rect2).grow(1.0).has_point(_mouse):
 						reached = b[1]
@@ -1547,7 +1646,7 @@ func _draw_card(r: Rect2) -> void:
 	elif not words.is_empty():
 		_draw_words(r, words)
 	else:
-		FigurineArt.passage(self, "Click a figurine, then a place in your three rows. Right click takes it off. Green: it is on the board. The same coat of arms: they belong together. If it shines gold, this one brings a bonus now." if step == Step.SETUP \
+		FigurineArt.passage(self, "Click a figurine, then a place in your own rows. Right click takes it off. Green: it is on the board. The same coat of arms: they belong together. If it shines gold, this one brings a bonus now." if step == Step.SETUP \
 			else "The figurines fight alone now. Point at one to see what it can do.", r.position + Vector2(9, 18), r.size.x - 18, 12, FigurineArt.INK, 12.5)
 
 
@@ -1566,7 +1665,7 @@ func _draw_words(r: Rect2, words: Array[Dictionary]) -> void:
 	for i in range(words.size() - 1, -1, -1):
 		var l := words[i]
 		var own: bool = int(l["side"]) == side
-		var c := Color("2c5478") if own else Color("8a2f20")
+		var c := Color("2c5478") if own else (Color("8a2f20") if not _is_big() else ConquestBoardView.palette(game.rules, side)[l["side"]].darkened(0.42))
 		var name_ := String("You" if kind == Kind.DUEL and own else stage.names[l["side"]]) + ": "
 		var block: Array = []
 		var row := ""
@@ -1696,13 +1795,16 @@ func _draw_result() -> void:
 	var b := Rect2(176, 104, 288, 144)
 	UiFrame.gilded(_front, b)
 	_front.draw_rect(b.grow(-6), Color("0b0c0f"))
-	var won := r.winner == side or kind == Kind.WATCH and r.winner >= 0
-	_big(game.names[r.winner] + " wins!" if kind == Kind.WATCH and r.winner >= 0 else "Victory!" if won else ("A Draw" if r.winner < 0 else "Defeat"), 142, 1.0)
-	var why := "Both armies fell together." if r.winner < 0 and not r.out_of_time else ("Time is up. " + ("Both armies are equally strong." if r.winner < 0 else "The stronger army wins.") if r.out_of_time else ("%s's army is beaten." % game.names[1 - r.winner] if kind == Kind.WATCH else "Their army is beaten." if won else "Your army is beaten."))
-	if r.gave_up >= 0:
-		why = "You gave up." if r.gave_up == side else "They gave up."
-	FigurineArt.write_mid(_front, why, Vector2(320, 158), 12, CREAM)
-	FigurineArt.write_mid(_front, "Left: %s %d%%, %s %d%%, after %d seconds" % [game.names[side], r.strength[side] / 10, game.names[1 - side], r.strength[1 - side] / 10, roundi(r.seconds)], Vector2(320, 171), 11, DIM)
+	var won := r.winner == team(side) or kind == Kind.WATCH and r.winner >= 0
+	if _is_big():
+		_write_places(r)
+	else:
+		_big(game.names[r.winner] + " wins!" if kind == Kind.WATCH and r.winner >= 0 else "Victory!" if won else ("A Draw" if r.winner < 0 else "Defeat"), 142, 1.0)
+		var why := "Both armies fell together." if r.winner < 0 and not r.out_of_time else ("Time is up. " + ("Both armies are equally strong." if r.winner < 0 else "The stronger army wins.") if r.out_of_time else ("%s's army is beaten." % game.names[1 - r.winner] if kind == Kind.WATCH else "Their army is beaten." if won else "Your army is beaten."))
+		if r.gave_up >= 0:
+			why = "You gave up." if r.gave_up == side else "They gave up."
+		FigurineArt.write_mid(_front, why, Vector2(320, 158), 12, CREAM)
+		FigurineArt.write_mid(_front, "Left: %s %d%%, %s %d%%, after %d seconds" % [game.names[side], r.strength[side] / 10, game.names[1 - side], r.strength[1 - side] / 10, roundi(r.seconds)], Vector2(320, 171), 11, DIM)
 	var best := r.best_of(side)
 	if not best.is_empty():
 		_front.draw_texture_rect_region(_board.picture(best["id"]), Rect2(180, 177, 60, 40), Rect2(0, 0, 60, 40))
@@ -1721,18 +1823,40 @@ func _draw_result() -> void:
 		_plate_at(p[2], p[1], p[3], _front)
 
 
+## The names of a side: "Anna and Bram".
+func _side_names(which: int) -> String:
+	var who: Array = range(game.names.size()).filter(func(i: int) -> bool: return team(i) == which).map(func(i: int) -> String: return game.names[i])
+	return " and ".join(who)
+
+
+## More than two: who came first, second, ...
+func _write_places(r: ConquestResult) -> void:
+	var title := "A Draw"
+	if r.winner >= 0:
+		title = "Victory!" if r.winner == team(side) and kind != Kind.WATCH else _side_names(r.winner) + (" win!" if game.rules.sides() == 2 else " wins!")
+	_big(title, 138, 1.0)
+	var inks := ConquestBoardView.palette(game.rules, side)
+	for i in r.places.size():
+		var s := r.places[i]
+		var y := 151 + i * 9 + (4 if r.places.size() == 2 else 0)
+		pen(["1st", "2nd", "3rd", "4th"][i], Vector2(222, y), 11, LIT if i == 0 else DIM, _front)
+		pen(_side_names(s), Vector2(248, y), 11, inks[game.rules.teams.find(s)].lightened(0.3), _front)
+		var left := "%d%% left" % (r.strength[s] / 10) if r.left[s] > 0 else "beaten"
+		pen(left, Vector2(418 - FigurineArt.wide(left, 11), y), 11, CREAM if i == 0 else DIM, _front)
+
+
 func _draw_hint() -> void:
 	var hint_ := SettingsMenu.HINT
 	draw_rect(hint_, Color(0.02, 0.025, 0.03, 0.9))
 	draw_rect(Rect2(hint_.position, Vector2(hint_.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(hint_.position + Vector2(0, hint_.size.y - 1), Vector2(hint_.size.x, 1)), GOLD.darkened(0.55))
-	var words := _note if _note_left > 0.0 else ("Only %s in the box. Click it again to see all." % FigurineArt.kin(_only) if _only and step == Step.SETUP else "") if _note_left > 0.0 or (_only and step == Step.SETUP) else String({Step.SETUP: "Set up your army. It is hidden until both are ready.", Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % game.names[1 - side], Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
+	var words := _note if _note_left > 0.0 else ("Only %s in the box. Click it again to see all." % FigurineArt.kin(_only) if _only and step == Step.SETUP else "") if _note_left > 0.0 or (_only and step == Step.SETUP) else String({Step.SETUP: "Set up your army. It is hidden until %s are ready." % ("all" if _is_big() else "both"), Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % (game.names[1 - side] if not _is_big() else "the others"), Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
 	var stage := _stage() if step == Step.SETUP and _note_left <= 0.0 and kind == Kind.DUEL else null
 	if stage and not stage.log.is_empty() and Time.get_ticks_msec() - int(stage.log[-1]["t"]) < 4500: # they warm up
 		words = "%s: %s" % ["You" if int(stage.log[-1]["side"]) == side else stage.names[stage.log[-1]["side"]], stage.log[-1]["text"]]
 	pen(words, hint_.position + Vector2(10, 14), 13, GOLD if _note_left > 0.0 else LIT)
 	var x := hint_.end.x - 10.0
-	for k: Array in [["Esc", "Leave"], ["F", {Step.SETUP: "Ready", Step.DONE: "Again" if kind != Kind.WATCH else "Leave"}.get(step, "")]]:
+	for k: Array in [["Esc", "Leave"], ["F", {Step.SETUP: "Ready", Step.DONE: "Leave" if kind == Kind.WATCH else "" if kind == Kind.DUEL and peer == 0 else "Again"}.get(step, "")]]:
 		if k[1] == "":
 			continue
 		x -= FigurineArt.wide(k[1], 13)

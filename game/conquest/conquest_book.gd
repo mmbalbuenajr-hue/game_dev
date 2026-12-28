@@ -9,12 +9,40 @@ static var _order: Array[FigurineData] = []
 static var _synergies: Array[FigurineSynergy] = []
 static var _zones: Dictionary = {} # id -> FigurineZone
 static var _rules: ConquestRules
+static var _big: Dictionary = {} # Mode -> ConquestRules
+
+## The ways hunters can play against each other.
+enum Mode { DUEL, TEAMS, THREE, FOUR }
 
 
 static func rules() -> ConquestRules:
 	if _rules == null:
 		_rules = load(ROOT + "rules.tres")
 	return _rules
+
+
+## The rules of a battle of more than two: a larger board, smaller armies, everybody in a place of his own.
+static func rules_for(mode: int) -> ConquestRules:
+	if mode == Mode.DUEL:
+		return rules()
+	if not _big.has(mode):
+		var r := rules().duplicate() as ConquestRules
+		r.board = r.big_board
+		r.deploy_columns = r.big_columns
+		r.max_units = r.big_units
+		r.budget = r.big_budget
+		match mode:
+			Mode.TEAMS:
+				r.teams = [0, 0, 1, 1]
+				r.spots = [Vector3i(0, 3, 9), Vector3i(0, 9, 9), Vector3i(3, 3, 2), Vector3i(3, 9, 2)]
+			Mode.THREE: # a third of a turn from one to the next: nobody has a better place
+				r.teams = [0, 1, 2]
+				r.spots = [Vector3i(1, 3, 8), Vector3i(3, 6, 2), Vector3i(5, 9, 8)]
+			Mode.FOUR: # in the corners: with a cross those left and right won far more often (tools/conquest_many.gd)
+				r.teams = [0, 1, 2, 3]
+				r.spots = [Vector3i(1, 3, 8), Vector3i(4, 9, 3), Vector3i(5, 9, 8), Vector3i(2, 3, 3)]
+		_big[mode] = r
+	return _big[mode]
 
 
 static func unit(id: StringName) -> FigurineData:

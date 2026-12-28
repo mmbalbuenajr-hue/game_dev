@@ -23,7 +23,9 @@ var powers: ConquestPowers
 var tick: int = 0
 var seed_used: int = 0
 var over: bool = false
-var winner: int = -1 ## 0 or 1; -1 a draw
+var winner: int = -1 ## the side; -1 a draw
+var sides: int = 2
+var beaten_at: Array[int] = [] ## each side: the tick at which nobody of it was left (-1: it still stands)
 var out_of_time: bool = false
 var gave_up: int = -1 ## the side that did
 var digest: int = 0 ## of all that has happened: two PCs with the same fight have the same
@@ -34,25 +36,45 @@ var _coming: Array[Dictionary] = [] # blows and shots on their way (`deliver`)
 var _at_the_way: Array[ConquestUnit] = [] # those who strike at who walks past
 var _posts: Array[ConquestUnit] = [] # those who keep watch for who comes near
 var _guests: Array[ConquestUnit] = [] # called ones who go again
-var _started: PackedInt32Array = PackedInt32Array([0, 0]) # each side's points at the start
+var _started := PackedInt32Array() # each side's points at the start
+var _brought := PackedInt32Array() # each seat's
 
 
 static func between(first: ConquestArmy, second: ConquestArmy, seed_: int, rules_: ConquestRules = null) -> ConquestFight:
+	return among([first, second], seed_, rules_ if rules_ else ConquestBook.rules())
+
+
+## Everybody's army, by seat; `rules_.teams` says who fights on whose side.
+static func among(armies: Array, seed_: int, rules_: ConquestRules) -> ConquestFight:
 	var f := ConquestFight.new()
-	f.rules = rules_ if rules_ else ConquestBook.rules()
-	f.nav = ConquestNav.new(f.rules.board)
+	f.rules = rules_
+	f._make_sides(rules_.sides(), armies.size())
+	var turns: Array[int] = []
+	if rules_.is_big():
+		for side in f.sides:
+			turns.append(rules_.spots[rules_.teams.find(side)].x)
+	f.nav = ConquestNav.new(f.rules.board, f.sides, turns)
 	f.seed_used = seed_
 	f._dice.seed = seed_
-	for side in 2:
-		var army: ConquestArmy = [first, second][side]
+	var order: Array = range(armies.size())
+	if rules_.is_big(): # where two are equal the first is taken: the dice say who that is, so that no seat is better
+		for i in range(order.size() - 1, 0, -1):
+			var j := f._dice.randi_range(0, i)
+			var other: int = order[i]
+			order[i] = order[j]
+			order[j] = other
+	for seat: int in order:
+		var army: ConquestArmy = armies[seat]
+		var side := rules_.teams[seat]
 		var more := ConquestSynergies.bonuses(army)
 		if f.powers == null:
 			f.powers = ConquestPowers.new(f)
 		var first_id := f.units.size()
 		for i in army.units.size():
 			var d := ConquestBook.unit(army.units[i]["id"])
-			f._add(d, side, ConquestDeployment.on_board(army.units[i]["cell"], side, f.rules), more[i])
+			f._add(d, side, ConquestDeployment.on_board(army.units[i]["cell"], seat, f.rules), more[i]).seat = seat
 			f._started[side] += d.cost
+			f._brought[seat] += d.cost
 		f.powers.join(side, army, first_id)
 	f.powers.begin()
 	return f
@@ -62,11 +84,44 @@ static func between(first: ConquestArmy, second: ConquestArmy, seed_: int, rules
 static func empty(seed_: int, rules_: ConquestRules) -> ConquestFight:
 	var f := ConquestFight.new()
 	f.rules = rules_
+	f._make_sides(2, 2)
 	f.nav = ConquestNav.new(rules_.board)
 	f.seed_used = seed_
 	f._dice.seed = seed_
 	f.powers = ConquestPowers.new(f)
 	return f
+
+
+func _make_sides(n: int, seats: int) -> void:
+	sides = n
+	_started.resize(n)
+	_brought.resize(seats)
+	beaten_at.resize(n)
+	beaten_at.fill(-1)
+
+
+## All sides but this one.
+func others(side: int) -> Array[int]:
+	var out: Array[int] = []
+	for i in sides:
+		if i != side:
+			out.append(i)
+	return out
+
+
+## A wall of `side` that keeps all the others off a tile comes (1) or goes (-1).
+func shut_out(c: Vector2i, side: int, by: int) -> void:
+	for o in sides:
+		if o != side:
+			nav.shut(c, o, by)
+
+
+## Where somebody of that side comes in from outside, over the edge behind them.
+func way_in(side: int, near: Vector2i) -> Vector2i:
+	if not rules.is_big():
+		return Vector2i(near.x, rules.board.y - 1 if side == 0 else 0)
+	var spot := rules.spots[rules.teams.find(side)]
+	return [Vector2i(near.x, rules.board.y - 1), Vector2i(0, near.y), Vector2i(0, near.y), Vector2i(near.x, 0), Vector2i(rules.board.x - 1, near.y), Vector2i(rules.board.x - 1, near.y)][spot.x]
 
 
 func ticks(seconds: float) -> int:
@@ -115,6 +170,7 @@ func call_in(d: FigurineData, side: int, cell: Vector2i, by: int, lasts: float =
 		_guests.append(u)
 	u.called = true
 	u.caller = by
+	u.seat = units[by].seat if by >= 0 else rules.teams.find(side)
 	u.busy = ticks(0.5)
 	powers.called(u)
 	happened(["called", u.id])
@@ -763,7 +819,7 @@ func _bury() -> void:
 			happened(["use", u.id, String(u.ability.id), u.cell])
 			_coming.append({"at": tick + 1, "loose": tick - 1, "from": u.id, "to": -1, "tile": u.cell, "round": u.ability.radius, "raw": _damage_of(u, u.ability.effects), "crit": false, "effects": u.ability.effects, "blow": false, "splash": 0.0, "ability": true})
 			for x in u.ability.effects:
-				if x.kind == FigurineEffect.Kind.ZONE and ConquestAbilities.may_shut(self, 1 - u.side, u.cell):
+				if x.kind == FigurineEffect.Kind.ZONE and ConquestAbilities.may_shut_for(self, u.side, u.cell):
 					zones.lay(self, x.status, u, u.cell, 0, ticks(x.seconds))
 		powers.fell(u)
 		if not u.called:
@@ -782,7 +838,7 @@ func _mourn(u: ConquestUnit) -> void:
 					deliver(w, w.ability.effects, -1, w.cell, w.ability.friend_radius, 5, 0)
 
 
-## A side has had enough: the other wins.
+## A side has had enough: the other wins (only where two fight; in a larger battle an army fights on without its owner).
 func give_up(side: int) -> void:
 	if not over:
 		gave_up = side
@@ -792,6 +848,9 @@ func give_up(side: int) -> void:
 
 
 func _look_for_the_end() -> void:
+	if sides > 2:
+		_look_for_the_last()
+		return
 	var left := [left_of(0), left_of(1)]
 	if left[0] > 0 and left[1] > 0:
 		if tick < ticks(rules.time_limit):
@@ -810,6 +869,26 @@ func _look_for_the_end() -> void:
 	happened(["end", winner])
 
 
+## Three or four sides: whoever is left alone has won; when time is up the strongest.
+func _look_for_the_last() -> void:
+	var up: Array[int] = []
+	for side in sides:
+		if left_of(side) > 0:
+			up.append(side)
+		elif beaten_at[side] < 0:
+			beaten_at[side] = tick
+	if up.size() > 1:
+		if tick < ticks(rules.time_limit):
+			return
+		out_of_time = true
+		up.sort_custom(func(a: int, b: int) -> bool: return strength(a) > strength(b) if strength(a) != strength(b) else a < b)
+		winner = up[0] if rules.time_up == ConquestRules.TimeUp.STRENGTH and strength(up[0]) - strength(up[1]) >= roundi(rules.draw_margin * 1000.0) else -1
+	else:
+		winner = up[0] if up.size() == 1 else -1
+	over = true
+	happened(["end", winner])
+
+
 # ---------------------------------------------------------------- asking
 
 func left_of(side: int) -> int:
@@ -817,6 +896,22 @@ func left_of(side: int) -> int:
 	for u in units:
 		n += 1 if u.alive and u.side == side and u.data.move_speed > 0.0 and not u.illusion else 0 # (a machine or a false copy alone wins nothing)
 	return n
+
+
+func foes_left(side: int) -> int:
+	var n := 0
+	for o in sides:
+		n += left_of(o) if o != side else 0
+	return n
+
+
+## The same as `strength` for one player's own army.
+func strength_of_seat(seat: int) -> int:
+	var sum := 0
+	for u in units:
+		if u.seat == seat and u.alive and not u.called:
+			sum += u.data.cost * (u.health * 1000 / u.most)
+	return sum / maxi(_brought[seat], 1)
 
 
 ## Those of a side still up who fight in front.

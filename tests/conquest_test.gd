@@ -17,6 +17,7 @@ func _army(list: Array) -> ConquestArmy:
 func _initialize() -> void:
 	ConquestBook.rules().all_figurines = false # (the real game; `_trial` looks at the other)
 	_deployment()
+	_more_than_two()
 	_hexes()
 	_ways()
 	_bonuses()
@@ -49,6 +50,39 @@ func _play(a: ConquestArmy, b: ConquestArmy, each: Callable, seed_: int = 1, rul
 		if each.is_valid() and bool(each.call(f, what)):
 			break
 	return f
+
+
+## Two against two, three and four each alone.
+func _more_than_two() -> void:
+	for mode: int in [ConquestBook.Mode.TEAMS, ConquestBook.Mode.THREE, ConquestBook.Mode.FOUR]:
+		var r := ConquestBook.rules_for(mode)
+		var used := {}
+		var same := true
+		for seat in r.teams.size():
+			for y in r.deploy_rows:
+				for x in r.width():
+					var c := Vector2i(x, y)
+					var t := ConquestDeployment.on_board(c, seat, r)
+					same = same and Rect2i(Vector2i.ZERO, r.board).has_point(t) and not used.has(t) and ConquestDeployment.own_cell(t, seat, r) == c
+					used[t] = true
+					for o in [Vector2i(x + 1, y), Vector2i(x, y + 1), Vector2i(x + 1, y + 1)]: # beside each other for one: for all
+						if ConquestDeployment.in_zone(o, r):
+							same = same and ConquestHex.gap(t, ConquestDeployment.on_board(o, seat, r)) == ConquestHex.gap(ConquestDeployment.on_board(c, 0, r), ConquestDeployment.on_board(o, 0, r))
+		_check(same and used.size() == r.teams.size() * 15, "%d players: everybody has the same place, only turned" % r.teams.size())
+		var armies: Array = []
+		for seat in r.teams.size():
+			armies.append(ConquestRecruiter.army(seat * 31 + mode, r, {}, {}, 3))
+		var a := ConquestMatch.between_all(armies, [1, 2, 3, 4].slice(0, armies.size()), r)
+		var b := ConquestMatch.between_all(armies, [1, 2, 3, 4].slice(0, armies.size()), r)
+		_check(a and a.digest == b.digest and a.places.size() == r.sides() and (a.winner < 0 or a.places[0] == a.winner), "the same fight twice, places %s" % [a.places])
+	var box := FigurineBox.fresh()
+	var large := box.army().units.size()
+	box.with_band = true
+	box.set_army(ConquestArmy.from_data([["militia", 1, 0], ["foot_archer", 1, 2]]))
+	box.with_band = false
+	var again := FigurineBox.new()
+	again.load_state(box.save_state())
+	_check(again.band.units.size() == 2 and again.army().units.size() == large, "the small army is kept beside the large ones")
 
 
 func _deployment() -> void:

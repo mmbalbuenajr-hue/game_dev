@@ -17,12 +17,16 @@ const SIGNS: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"slow"
 const FIRST: Array[StringName] = [&"mark", &"stun", &"freeze", &"silence", &"undying", &"taunt", &"root", &"weak", &"blind", &"brittle", &"laid", &"ward", &"fury", &"ember", &"trail", &"prey", &"burden", &"bones", &"defiant", &"might", &"haste"] ## shown before the others: there is room for four
 const MINE := Color("7fb0dc")
 const THEIRS := Color("d4604a")
+const THIRD := Color("6fb35c") ## in a battle of more than two (`palette`)
+const FOURTH := Color("d9b04a")
+const FRIEND := Color("62c4b4")
+const BIG := 2.0 / 3.0 ## how large the board of a battle of more than two is drawn
 const TRAILS: Array[Color] = [Color("f0e0b0"), Color("9fd860"), Color("c8ecf8"), Color("f8a040"), Color("8ce070"), Color("fff0b0"), Color("a8a49c"), Color("9be07a"), Color("8cb060"), Color("fff4a0"), Color("9fd860"), Color("e0d8c0"), Color("e8dcc0"), Color("f4f0e0"), Color("c8a070"), Color("9be07a"), Color("fff6c8")]
 const FONT := preload("res://assets/fonts/grenze_gotisch.woff2") ## all words on the board, never in capitals
 const TALL_WORD := 12
 
 var rules: ConquestRules
-var mine: int = 0 ## which side sits at the bottom
+var mine: int = 0 ## which side (more than two: which seat) looks; he sits at the bottom
 var cover: float = 1.0 ## the cloth over the other side: 1 lies there, 0 is gone
 var awake: float = 0.0 ## 0 carved wood .. 1 alive
 var over: Vector2i = Vector2i(-1, -1) ## the tile under the mouse
@@ -61,6 +65,7 @@ class Actor:
 	var id: int
 	var data: FigurineData
 	var side: int
+	var seat: int ## whose army he came with
 	var at := Vector2.ZERO ## his feet, px on the board
 	var from := Vector2.ZERO
 	var to := Vector2.ZERO
@@ -110,9 +115,54 @@ func picture(id: StringName, carved: bool = false) -> Texture2D:
 	return _art[file]
 
 
+## The board of these rules, as large as it is drawn.
+func use(by: ConquestRules) -> void:
+	if rules == by:
+		return
+	rules = by
+	size = board_size() + Vector2(RIM, RIM) * 2.0
+	scale = Vector2.ONE * (BIG if by.is_big() else 1.0)
+
+
+## Each player's colour: whoever looks is blue himself.
+static func palette(by: ConquestRules, seat: int) -> Array[Color]:
+	var rest: Array[Color] = [THEIRS, THIRD, FOURTH]
+	if by.is_big() and by.sides() == 2:
+		rest = [THEIRS, FOURTH]
+	var out: Array[Color] = []
+	for i in by.teams.size():
+		out.append(MINE if i == seat else FRIEND if by.teams[i] == by.teams[seat] else rest.pop_front())
+	return out
+
+
+func _own(side: int) -> bool:
+	return rules.teams[mine] == side
+
+
+## A side's colour, and that of one figurine.
+func ink(side: int) -> Color:
+	return MINE if _own(side) else palette(rules, mine)[rules.teams.find(side)]
+
+
+func _ink_of(a: Actor) -> Color:
+	if _inks_for != [rules, mine]:
+		_inks_for = [rules, mine]
+		_inks = palette(rules, mine)
+	return _inks[a.seat]
+
+
+var _inks: Array[Color] = []
+var _inks_for: Array = []
+
+
+## Is the board turned half round for him, so that he sits at the bottom?
+func is_turned() -> bool:
+	return rules.spots[mine].x in [2, 3, 4] if rules.is_big() else mine != 0
+
+
 ## The tile of the board that is seen at that place, and the other way round.
 func turn(c: Vector2i) -> Vector2i:
-	return c if mine == 0 else ConquestHex.opposite(c, rules.board)
+	return c if not is_turned() else ConquestHex.opposite(c, rules.board)
 
 
 ## Where a tile's box begins, px in this control.
@@ -171,24 +221,25 @@ func clear() -> void:
 
 
 ## An army as it is set up; ids count from `first`.
-func show_army(army: ConquestArmy, side: int, first: int = 0) -> void:
+func show_army(army: ConquestArmy, seat: int, first: int = 0) -> void:
 	for id: int in actors.keys():
-		if (actors[id] as Actor).side == side:
+		if (actors[id] as Actor).seat == seat:
 			actors.erase(id)
 	for i in army.units.size():
-		var a := _stand(first + i, ConquestBook.unit(army.units[i]["id"]), side, ConquestDeployment.on_board(army.units[i]["cell"], side, rules))
+		var a := _stand(first + i, ConquestBook.unit(army.units[i]["id"]), rules.teams[seat], ConquestDeployment.on_board(army.units[i]["cell"], seat, rules), seat)
 		a.born = 1.0
 
 
-func _stand(id: int, d: FigurineData, side: int, cell: Vector2i) -> Actor:
+func _stand(id: int, d: FigurineData, side: int, cell: Vector2i, seat: int) -> Actor:
 	var a := Actor.new()
 	a.id = id
 	a.data = d
 	a.side = side
+	a.seat = seat
 	a.at = foot(cell)
 	a.from = a.at
 	a.to = a.at
-	a.left = side != mine
+	a.left = not _own(side) if not rules.is_big() else a.at.x > size.x / 2.0
 	a.clip_t = randf()
 	actors[id] = a
 	return a
@@ -198,7 +249,7 @@ func _stand(id: int, d: FigurineData, side: int, cell: Vector2i) -> Actor:
 func take(fight: ConquestFight) -> void:
 	actors.clear()
 	for u in fight.units:
-		var a := _stand(u.id, u.data, u.side, u.cell)
+		var a := _stand(u.id, u.data, u.side, u.cell, u.seat)
 		a.shield = float(u.shield) / u.most
 		_feel(a, u)
 		a.share = maxf(float(u.health) / u.most, 0.0)
@@ -257,7 +308,7 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 				if wound:
 					_word(str(maxi(int(e[2]) / 100, 1)), a, Color("9fd860") if e[5] == "poison" else Color("e0503c"), 0.5)
 					continue
-				_word(str(maxi(int(e[2]) / 100, 1)) + ("!" if e[3] else ""), a, Color("ffd873") if e[3] else (Color("f3dfc0") if a.side != mine else Color("f0a090")), 0.75 if e[3] else 0.55)
+				_word(str(maxi(int(e[2]) / 100, 1)) + ("!" if e[3] else ""), a, Color("ffd873") if e[3] else (Color("f3dfc0") if not _own(a.side) else Color("f0a090")), 0.75 if e[3] else 0.55)
 				_marks.append({"kind": "spark", "at": a.at + Vector2(randf_range(-3, 3), -10), "t": 0.0, "for": 0.2, "size": 5.0 if e[3] else 3.0, "color": Color("fff0c8")})
 				if by and a.clip != &"strike" and a.way >= 1.0:
 					_act(a, &"hurt")
@@ -342,7 +393,7 @@ func play(fight: ConquestFight, what: Array[Array], pace: float) -> void:
 				a.charging = false
 			"called":
 				var u := fight.units[e[1]]
-				var n := _stand(u.id, u.data, u.side, u.cell)
+				var n := _stand(u.id, u.data, u.side, u.cell, u.seat)
 				n.born = 0.0
 				n.copy = u.illusion
 				_marks.append({"kind": "puff", "at": n.at, "t": 0.0, "for": 0.5, "size": 8.0, "color": Color("6e7a4a")})
@@ -388,7 +439,7 @@ func _use(a: Actor, id: StringName, square: Vector2i, tick: float) -> void:
 		if a.data.rarity >= FigurineData.Rarity.EPIC and (_title.is_empty() or int(_title["rank"]) <= a.data.rarity or float(_title["t"]) > 0.9):
 			_title = {"who": a.data.display_name, "what": ability.display_name, "side": a.side, "rank": a.data.rarity, "t": 0.0}
 		elif not ability.always_on() or ability.cooldown > 2.0:
-			_word(ability.display_name, a, MINE.lightened(0.45) if a.side == mine else THEIRS.lightened(0.45), 1.0)
+			_word(ability.display_name, a, _ink_of(a).lightened(0.45), 1.0)
 	var on := foot(square) if square != Vector2i(-1, -1) else a.at
 	_look(a, on)
 	if not ability.always_on():
@@ -544,10 +595,10 @@ func _draw_ground() -> void:
 		var fade := minf(minf(float(g["age"]) * 4.0, float(g["left"]) * 3.0), 1.0)
 		for i in (g["tiles"] as Array).size():
 			var c: Vector2i = g["tiles"][i]
-			ConquestSpells.ground(self, g["kind"], corner(c) + _nudge, int(_t * 5.0) + i * 3 + index, Color(1, 1, 1, fade * (0.92 if g["kind"] != &"charge" or g["side"] == mine else 0.3))) # (what is buried is hard to see)
+			ConquestSpells.ground(self, g["kind"], corner(c) + _nudge, int(_t * 5.0) + i * 3 + index, Color(1, 1, 1, fade * (0.92 if g["kind"] != &"charge" or _own(g["side"]) else 0.3))) # (what is buried is hard to see)
 		if g["kind"] in [&"trap", &"web", &"roots", &"thorns", &"charge", &"mud", &"briar", &"wyrmroots", &"tremor"]:
 			continue
-		var c := MINE if g["side"] == mine else THEIRS # whose it is
+		var c := ink(g["side"]) # whose it is
 		for t: Vector2i in g["tiles"]:
 			_tint(Rect2(corner(t) + _nudge, HEX), Color(c, 0.35 * fade), 0)
 
@@ -598,7 +649,7 @@ func _draw_title() -> void:
 	if not _title.is_empty():
 		var t := float(_title["t"])
 		var a := minf(minf(t * 6.0, (1.7 - t) * 3.0), 1.0)
-		var c := MINE if _title["side"] == mine else THEIRS
+		var c := ink(_title["side"])
 		var big := FigurineArt.wide(_title["what"], 20)
 		var who := String(_title["who"])
 		var small := FONT.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD).x
@@ -619,7 +670,7 @@ func _draw_title() -> void:
 		var t := float(n["t"])
 		var a := minf(minf(t * 5.0, (2.4 - t) * 2.5), 1.0)
 		var s: FigurineSynergy = n["synergy"]
-		var own: bool = n["side"] == mine
+		var own := _own(n["side"])
 		var words := s.display_name
 		var w := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD).x + 22.0
 		var row: int = down[int(own)]
@@ -627,7 +678,7 @@ func _draw_title() -> void:
 		var at := Vector2(14.0 - (1.0 - minf(t * 5.0, 1.0)) * 12.0, size.y - 30.0 - row * 17.0) if own else Vector2(size.x - 14.0 - w + (1.0 - minf(t * 5.0, 1.0)) * 12.0, 54.0 + row * 17.0)
 		at = at.round()
 		draw_rect(Rect2(at, Vector2(w, 15)), Color(0.05, 0.03, 0.03, 0.78 * a))
-		draw_rect(Rect2(at + Vector2(0, 14), Vector2(w, 1)), Color(MINE if own else THEIRS, a))
+		draw_rect(Rect2(at + Vector2(0, 14), Vector2(w, 1)), Color(ink(n["side"]), a))
 		FigurineArt.emblem(self, s, at + Vector2(2, 0), FigurineArt.Rim.GOLD, Color(1, 1, 1, a))
 		draw_string(FONT, at + Vector2(18, 10), words, HORIZONTAL_ALIGNMENT_LEFT, -1, TALL_WORD, Color(0.98, 0.9, 0.7, a))
 
@@ -803,7 +854,7 @@ func _draw() -> void:
 		if m["kind"] in ["ring", "puff", "crack", "fire"] and float(m["t"]) >= 0.0:
 			_draw_mark(m)
 	for a: Actor in order:
-		if cover < 1.0 or a.side == mine:
+		if cover < 1.0 or a.seat == mine:
 			_draw_actor(a)
 	_draw_flags()
 	for s in _spells:
@@ -841,7 +892,7 @@ func _draw_tags() -> void:
 	for t: Array in tags:
 		var at := foot(t[0])
 		for a: Actor in actors.values():
-			if a.side == mine and a.at.distance_to(at) < 2.0:
+			if a.seat == mine and a.at.distance_to(at) < 2.0:
 				var n := (t[1] as Array).size()
 				var y := maxf(at.y - _tall(a) - 14.0, 1.0) + roundf(sin(_t * 4.0) * 1.0)
 				for i in n:
@@ -866,6 +917,13 @@ func cheer(cells: Array[Vector2i], words: String, c: Color) -> void:
 
 
 func _draw_board() -> void:
+	var seats := {} # tile -> whose place it is
+	if rules.is_big() and awake <= 0.0:
+		for i in rules.teams.size():
+			for y in rules.deploy_rows:
+				for x in rules.width():
+					seats[ConquestDeployment.on_board(Vector2i(x, y), i, rules)] = i
+	var inks := palette(rules, mine)
 	draw_style_box(_rim, Rect2(Vector2.ZERO, size))
 	for y in rules.board.y:
 		for x in rules.board.x:
@@ -874,7 +932,13 @@ func _draw_board() -> void:
 			var at := Rect2(corner(c) + _nudge, HEX)
 			var tone := posmod(x - (y - (y & 1)) / 2 - y, 3) # no two alike side by side
 			draw_texture_rect_region(_tiles, at, Rect2(Vector2((x * 3 + y * 5) & 3, tone) * HEX, HEX))
-			if awake <= 0.0:
+			if rules.is_big():
+				if awake <= 0.0:
+					_tint(at, Color(inks[seats[c]], 0.2) if seats.has(c) else Color(0, 0, 0, 0.3), 1)
+					if seats.get(c, -1) == mine: # (his own: with a bright edge)
+						_tint(at, Color(0.35, 0.65, 1.0, 0.18), 1)
+						_tint(at, Color(MINE, 0.75), 0)
+			elif awake <= 0.0:
 				if y >= rules.board.y - rules.deploy_rows:
 					_tint(at, Color(MINE, 0.16), 1)
 				elif y >= rules.deploy_rows:
@@ -896,7 +960,7 @@ func _tint(at: Rect2, c: Color, which: int) -> void:
 
 
 func _draw_cloth() -> void:
-	if cover <= 0.0:
+	if cover <= 0.0 or rules.is_big(): # (more than two: their places lie dark till all are ready)
 		return
 	var up := _cloth.get_size().y * (1.0 - cover) # it is drawn away over the top edge
 	var h := _cloth.get_size().y - up
@@ -911,14 +975,14 @@ func _draw_actor(a: Actor) -> void:
 		at.y -= roundf(sin(a.way * PI) * 14.0)
 	var fade := 1.0 if a.fallen < 1.2 else clampf(1.8 - a.fallen, 0.0 if a.used or a.copy else 0.35, 1.0)
 	if awake > 0.0 and a.fallen < 0.0: # whose he is: a ring at his feet
-		var c := MINE if a.side == mine else THEIRS
+		var c := _ink_of(a)
 		draw_set_transform(a.at.round() + Vector2(0, -1), 0.0, Vector2(1.0, 0.5))
 		draw_circle(Vector2.ZERO, 11.0, Color(0, 0, 0, 0.35))
 		draw_arc(Vector2.ZERO, 11.0, 0, TAU, 20, Color(c, 0.9 * awake), 1.5 if a.id != pointed else 3.0)
 	draw_set_transform(at, 0.0, Vector2(-1.0 if a.left else 1.0, 1.0))
 	var box := Rect2(-STAND, FRAME)
 	if awake < 1.0:
-		draw_texture_rect_region(picture(a.data.id, true), box, Rect2(Vector2(0.0 if a.side == mine else FRAME.x, 0), FRAME), Color(1, 1, 1, 1.0 - maxf(awake * 2.0 - 1.0, 0.0)))
+		draw_texture_rect_region(picture(a.data.id, true), box, Rect2(Vector2(0.0 if _own(a.side) else FRAME.x, 0), FRAME), Color(1, 1, 1, 1.0 - maxf(awake * 2.0 - 1.0, 0.0)))
 	if awake > 0.0:
 		var clip: Array = CLIPS[a.clip]
 		var held := a.states.has(&"freeze")
@@ -994,7 +1058,7 @@ func _draw_bar(a: Actor) -> void:
 	var energy := a.energy >= 0.0
 	draw_rect(Rect2(at, Vector2(20, 6 if energy else 4)), Color("0c0908"))
 	draw_rect(Rect2(at + Vector2(1, 1), Vector2(ceilf(18.0 * a.shown), 2)), Color("f3dfc0"))
-	draw_rect(Rect2(at + Vector2(1, 1), Vector2(ceilf(18.0 * a.share), 2)), Color("6fb4e0") if a.side == mine else Color("d8523c"))
+	draw_rect(Rect2(at + Vector2(1, 1), Vector2(ceilf(18.0 * a.share), 2)), (Color("6fb4e0") if _own(a.side) else Color("d8523c")) if not rules.is_big() else _ink_of(a).lightened(0.08))
 	if a.shield > 0.0:
 		draw_rect(Rect2(at + Vector2(1, 1), Vector2(ceilf(18.0 * minf(a.shield * 2.0, 1.0)), 1)), Color("f4f0dc"))
 	if energy:

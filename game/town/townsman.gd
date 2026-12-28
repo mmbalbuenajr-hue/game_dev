@@ -47,6 +47,7 @@ var errand: Dictionary = {} ## whom he is on his way to, and why (TownMinds)
 var table_game: ConquestTableGame ## he sits (or is on his way) to a match with a neighbour (ConquestTables)
 var said: String = "" ## his last answer to the player (the panel shows it)
 var spoke_to_hunter: int = -1 ## the day he last walked up to a hunter
+var at_board: DuelStage ## he plays Crown & Conquest with hunters, standing at their table (DuelStage; host only)
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
 
 
@@ -127,6 +128,11 @@ func _process(delta: float) -> void:
 		return
 	if not Settlement.at_work or not town.grid.ready_once:
 		return
+	if at_board != null:
+		if is_instance_valid(at_board):
+			stand()
+			return
+		at_board = null
 	var now := town.role(person) if table_game == null or not table_game.holds() else role # (he plays to the end)
 	if now != role:
 		role = now
@@ -482,7 +488,7 @@ func is_seated() -> bool:
 # ---------------------------------------------------------------- with a neighbour (TownTalk)
 
 func free_to_talk() -> bool:
-	return not chatting and table_game == null and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll"] and _heard <= 0.0 and not town.is_talking(self)
+	return not chatting and table_game == null and at_board == null and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll"] and _heard <= 0.0 and not town.is_talking(self)
 
 
 func listen_to(who: Townsman) -> void:
@@ -719,6 +725,30 @@ func answer() -> void:
 	said = words() if randf() < 0.2 and town.relations.level(data.id) > 0 else town.minds.to_hunter(self)
 	town.relations.happen(data.id, &"talk")
 	SpeechBubble.say(knight, said, 24.0 if is_seated() else 36.0, 2.0 + said.length() * 0.04)
+
+
+## To a table of hunters, wherever it stands: he is there at once. Returns where he was.
+func stand_at(stage: DuelStage, at: Vector2, facing: StringName) -> Vector2:
+	town.talk.leave(self)
+	hold(null)
+	if doing in [Do.SIT, Do.LIE] or is_seated():
+		_get_up()
+	var from := knight.position
+	_path = PackedVector2Array()
+	doing = Do.THINK
+	at_board = stage
+	knight.position = at
+	knight.facing = facing
+	stand()
+	return from
+
+
+func leave_board(to: Vector2) -> void:
+	at_board = null
+	knight.position = to
+	_path = PackedVector2Array()
+	doing = Do.THINK
+	_wait = 1.0
 
 
 func listen() -> void:

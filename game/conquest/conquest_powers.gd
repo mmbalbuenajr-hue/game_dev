@@ -8,14 +8,18 @@ const R := FigurineData.Role
 const ON_FOOT: Array[int] = [R.GUARDIAN, R.WARRIOR, R.SPEARMAN]
 
 var f: ConquestFight
-var has: Array[Dictionary] = [{}, {}] ## each side: bonus id -> its powers
-var steps: Array[Dictionary] = [{}, {}] ## each side: bonus id -> the step reached
-var _mem: Array[Dictionary] = [{}, {}] # each side: name -> tick or number
+var has: Array[Dictionary] = [] ## each side: bonus id -> its powers
+var steps: Array[Dictionary] = [] ## each side: bonus id -> the step reached
+var _mem: Array[Dictionary] = [] # each side: name -> tick or number
 var _empty: bool = true
 
 
 func _init(fight: ConquestFight) -> void:
 	f = fight
+	for side in f.sides:
+		has.append({})
+		steps.append({})
+		_mem.append({})
 
 
 ## Takes over what an army has; its first figurine is `first` in the fight.
@@ -24,11 +28,13 @@ func join(side: int, army: ConquestArmy, first: int) -> void:
 		var s: FigurineSynergy = found["synergy"]
 		if int(found["step"]) < 0 or s.powers.size() <= int(found["step"]):
 			continue
-		has[side][s.id] = s.powers[found["step"]]
-		steps[side][s.id] = int(found["step"])
+		var own: Dictionary = s.powers[found["step"]]
+		if int(steps[side].get(s.id, -1)) < int(found["step"]): # (two armies on one side: the better of the two counts for both)
+			has[side][s.id] = own
+			steps[side][s.id] = int(found["step"])
 		_empty = false
 		for i: int in found["who"]:
-			f.units[first + i].bonds[s.id] = has[side][s.id]
+			f.units[first + i].bonds[s.id] = own
 
 
 ## When everybody stands.
@@ -36,7 +42,7 @@ func begin() -> void:
 	for u in f.units:
 		if u.bonds.has(&"cavalry"):
 			u.energy = u.energy_max # they ride together
-	for side in 2:
+	for side in f.sides:
 		for id: StringName in has[side]:
 			_mem[side][id] = f.ticks(float(has[side][id].get("first", has[side][id].get("every", 4.0))))
 
@@ -74,7 +80,7 @@ func pass_tick() -> void:
 		for u in f.units:
 			if u.bonds.has(&"cavalry") and u.alive and u.target >= 0 and u.ability.aim != FigurineAbility.Aim.CHARGE and u.moving <= 0 and not u.is_held() and f.nav.gap(u.cell, f.units[u.target].cell) >= 3:
 				f.set_off(u, f.units[u.target])
-	for side in 2:
+	for side in f.sides:
 		if has[side].is_empty():
 			continue
 		if _due(side, &"archer"):
@@ -606,14 +612,13 @@ func broke_in(u: ConquestUnit, e: ConquestUnit) -> void:
 
 ## Somebody has come to a tile: spears stop him there.
 func entered(u: ConquestUnit, to: Vector2i) -> void:
-	var side := 1 - u.side
-	if not has[side].has(&"spearman") or u.busy > 0:
+	if u.busy > 0 or not f.others(u.side).any(func(o: int) -> bool: return has[o].has(&"spearman")):
 		return
 	for s in f.units:
-		if s.alive and s.side == side and s.bonds.has(&"spearman") and not s.is_held() and f.tick >= int(s.mind.get(&"stop", 0)) and f.nav.gap(s.cell, to) <= mini(s.data.attack_range, 2):
+		if s.alive and s.side != u.side and s.bonds.has(&"spearman") and not s.is_held() and f.tick >= int(s.mind.get(&"stop", 0)) and f.nav.gap(s.cell, to) <= mini(s.data.attack_range, 2):
 			var p: Dictionary = s.bonds[&"spearman"]
 			s.mind[&"stop"] = f.tick + f.ticks(float(p["every"]))
-			_show(side, &"spearman", s)
+			_show(s.side, &"spearman", s)
 			u.charging = false
 			u.busy = f.ticks(0.5)
 			_give(u, &"lame", 1.5, 35.0, s)
@@ -655,7 +660,6 @@ func fell(u: ConquestUnit) -> void:
 	if _empty:
 		return
 	var own := has[u.side]
-	var other := 1 - u.side
 	if own.has(&"undead") and u.bonds.has(&"undead") and not u.risen and not u.mind.has(&"laid"): # his soul goes to the nearest of them
 		var best: ConquestUnit = null
 		for a in _of(u.side, &"undead"):
@@ -675,21 +679,23 @@ func fell(u: ConquestUnit) -> void:
 			_give(a, &"swift", float(own[&"forsaken"]["surge"]), 30.0)
 	if u.called and u.caller >= 0 and own.has(&"summoner") and own[&"summoner"].has("back"):
 		f.units[u.caller].charge_up(int(own[&"summoner"]["back"]) * 100)
-	if has[other].has(&"goblinkin"):
-		_horde(other, u)
+	for other in f.others(u.side):
+		if has[other].has(&"goblinkin"):
+			_horde(other, u)
 	var by := f.units[u.slain_by] if u.slain_by >= 0 else null
-	if has[other].has(&"assassin"): # whoever hunted him goes on to the next
-		for a in _of(other, &"assassin"):
+	for other in f.others(u.side): # whoever hunted him goes on to the next
+		for a in _of(other, &"assassin") if has[other].has(&"assassin") else ([] as Array[ConquestUnit]):
 			if (a == by or a.target == u.id and f.nav.gap(a.cell, u.cell) <= 2) and not a.is_held() and int(a.mind.get(&"leaps", 0)) < int(a.bonds[&"assassin"]["leaps"]):
 				_on_to_the_next(a)
 				break
-	if by and by.alive and by.side == other:
+	if by and by.alive and by.side != u.side:
 		if by.bonds.has(&"monster") and by.bonds[&"monster"].has("eats"):
 			f.heal(by, by, by.most * int(by.bonds[&"monster"]["eats"]) / 100)
-	if has[other].has(&"wildfolk") and int(_mem[other].get(&"prey", -1)) == u.id:
-		_mem[other].erase(&"prey")
-		if has[other][&"wildfolk"].has("rush") and f.left_of(u.side) > 0:
-			_rush(other)
+	for other in f.others(u.side):
+		if has[other].has(&"wildfolk") and int(_mem[other].get(&"prey", -1)) == u.id:
+			_mem[other].erase(&"prey")
+			if has[other][&"wildfolk"].has("rush") and f.foes_left(other) > 0:
+				_rush(other)
 
 
 ## Goblins: blood makes them wild; and there are always more of them.
@@ -708,7 +714,7 @@ func _horde(side: int, _gone: ConquestUnit) -> void:
 		_mem[side][&"kills"] = n
 		if n % 2 == 0:
 			_mem[side][&"came"] = int(_mem[side].get(&"came", 0)) + 1
-			var edge := Vector2i(who[0].cell.x, f.rules.board.y - 1 if side == 0 else 0)
+			var edge := f.way_in(side, who[0].cell)
 			var to := edge if f.nav.is_free(edge) else f.nav.free_by(edge, who[0].cell, side, 3)
 			if to.x >= 0:
 				var g := f.call_in(ConquestBook.unit(&"goblin_grunt"), side, to, -1)

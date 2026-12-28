@@ -129,7 +129,7 @@ func can_play(b: FigurineBox, less: Dictionary = {}) -> bool:
 
 
 ## The army he takes. `against`: a hunter's key or a townsman's id; those who play well remember what he liked to play.
-func army_for(npc: StringName, against: String, seed_: int) -> ConquestArmy:
+func army_for(npc: StringName, against: String, seed_: int, by: ConquestRules = rules) -> ConquestArmy:
 	var p := profile(npc)
 	var likes := p.likes()
 	if p.skill >= ConquestRecruiter.Skill.EXPERIENCED: # what will he bring this time? The same as last time, or not?
@@ -140,10 +140,10 @@ func army_for(npc: StringName, against: String, seed_: int) -> ConquestArmy:
 	var tried: Array = _best.get(npc, [])
 	if not tried.is_empty() and seed_ % 5 != 0: # (now and then something new)
 		var known: ConquestArmy = tried[seed_ / 5 % tried.size()]
-		if ConquestDeployment.problems(known, rules, box(npc).owned).is_empty():
+		if ConquestDeployment.problems(known, by, box(npc).owned).is_empty():
 			return known.copy()
-	var out := ConquestRecruiter.army(seed_, rules, likes, box(npc).owned, p.skill)
-	return out if ConquestDeployment.problems(out, rules, box(npc).owned).is_empty() else ConquestRecruiter.army(seed_, rules, {}, box(npc).owned, 1)
+	var out := ConquestRecruiter.army(seed_, by, likes, box(npc).owned, p.skill)
+	return out if ConquestDeployment.problems(out, by, box(npc).owned).is_empty() else ConquestRecruiter.army(seed_, by, {}, box(npc).owned, 1)
 
 
 ## At dawn those who are good at it think out a few armies, with what is in their boxes now and what the hunters like to play.
@@ -215,7 +215,7 @@ func answer(who: Townsman) -> Array:
 		return [false, "never"]
 	if rel.level_id(id) == &"hostile":
 		return [false, "cold"]
-	if tables.game_of(who) != null:
+	if tables.game_of(who) != null or ConquestDuels.of(get_tree()) and ConquestDuels.of(get_tree()).seats_him(id):
 		return [false, "at_table"]
 	if who.doing == Townsman.Do.LIE:
 		return [false, "night"]
@@ -328,6 +328,13 @@ func settle(m: Dictionary, winner: int = -9) -> void:
 			rel.give_once(npc, &"conquest_won", player)
 			rel.happen(npc, &"match_first_master" if p.skill == ConquestRecruiter.Skill.MASTER else &"match_first", {}, player)
 	_touch()
+
+
+## A game of more than two with hunters (ConquestDuels): he had a good time with each of them, whoever won.
+func sat_with(npc: StringName, players: Array) -> void:
+	played_on[npc] = day()
+	for player: String in players:
+		town.relations.happen(npc, &"match", {"times": 0.5}, player)
 
 
 # ---------------------------------------------------------------- prices and deals

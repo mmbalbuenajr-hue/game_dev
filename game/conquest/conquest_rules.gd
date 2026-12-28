@@ -7,6 +7,14 @@ enum TimeUp { STRENGTH, DRAW }
 @export_group("Board")
 @export var board: Vector2i = Vector2i(8, 8)
 @export var deploy_rows: int = 3 ## each side's own rows
+@export var deploy_columns: int = 0 ## and columns (0: the whole width)
+@export var teams: Array[int] = [0, 1] ## for each player (seat) the side he fights on
+@export var spots: Array[Vector3i] = [] ## for each seat where his tiles lie: (how many sixths they are turned to the right, column and row of the middle of his front); empty: two sides, bottom and top
+@export_group("Big battles") # more than two players: ConquestBook.rules_for
+@export var big_board: Vector2i = Vector2i(13, 12)
+@export var big_columns: int = 5
+@export var big_units: int = 8
+@export var big_budget: int = 18
 @export_group("Army")
 @export var max_units: int = 12
 @export var budget: int = 25 ## recruitment points
@@ -54,3 +62,17 @@ enum TimeUp { STRENGTH, DRAW }
 @export var table_chat: Vector2 = Vector2(7.0, 15.0) ## s between two words at the table
 @export var ready_time: float = 90.0 ## s to set up against another hunter (0: as long as they like)
 @export var show_unknown: bool = true ## the book names figurines he has never seen (false: only a dark shape)
+
+
+## How many tiles wide his own rows are.
+func width() -> int:
+	return deploy_columns if deploy_columns > 0 else board.x
+
+
+## More than two players on one board?
+func is_big() -> bool:
+	return not spots.is_empty()
+
+
+func sides() -> int:
+	return teams.max() + 1

@@ -21,6 +21,8 @@ var favourites: Array[StringName] = []
 var story: Array[Dictionary] = [] ## how he got them, newest first: {"id", "n", "how", "day"}
 var armies: Array[Dictionary] = [] ## {"name": String, "army": ConquestArmy}
 var chosen: int = 0
+var band := ConquestArmy.new() ## his small army for battles of more than two (ConquestRules.is_big): other rows, fewer points
+var with_band: bool = false ## that is the one he sets up now: `army` means it
 var has_starter: bool = false
 var _lent: Dictionary = {}
 var _trial: Dictionary = {} # id -> how many of `owned` are only there for testing (ConquestRules.all_figurines)
@@ -130,6 +132,8 @@ func progress(which: Callable = Callable()) -> Vector2i:
 # ---------------------------------------------------------------- armies
 
 func army() -> ConquestArmy:
+	if with_band:
+		return band
 	if armies.is_empty():
 		armies.append({"name": "Army 1", "army": ConquestArmy.new()})
 	chosen = clampi(chosen, 0, armies.size() - 1)
@@ -137,6 +141,10 @@ func army() -> ConquestArmy:
 
 
 func set_army(a: ConquestArmy) -> void:
+	if with_band:
+		band = a
+		changed.emit()
+		return
 	army()
 	armies[chosen]["army"] = a
 	changed.emit()
@@ -211,7 +219,7 @@ func save_state() -> Dictionary:
 		if count(id) > int(_trial.get(id, 0)):
 			had[String(id)] = count(id) - int(_trial.get(id, 0))
 	return {"owned": had, "seen": seen.keys().filter(func(k: StringName) -> bool: return not _trial_seen.has(k)).map(func(k: StringName) -> String: return String(k)), "favourites": favourites.map(func(k: StringName) -> String: return String(k)),
-		"story": story.map(func(s: Dictionary) -> Array: return [String(s["id"]), s["n"], String(s["how"]), s["day"]]), "chosen": chosen, "starter": has_starter,
+		"story": story.map(func(s: Dictionary) -> Array: return [String(s["id"]), s["n"], String(s["how"]), s["day"]]), "chosen": chosen, "band": band.to_data(), "starter": has_starter,
 		"armies": armies.map(func(a: Dictionary) -> Array: return [a["name"], (a["army"] as ConquestArmy).to_data()])}
 
 
@@ -242,6 +250,8 @@ func load_state(state: Dictionary, a_players: bool = true) -> void:
 		if a is Array and (a as Array).size() == 2 and a[1] is Array and armies.size() < MOST_ARMIES:
 			armies.append({"name": clean(str(a[0])), "army": ConquestArmy.from_data(a[1])})
 	chosen = int(state.get("chosen", 0))
+	band = ConquestArmy.from_data(state["band"]) if state.get("band") is Array else ConquestArmy.new()
+	with_band = false
 	has_starter = bool(state.get("starter", false))
 	if a_players:
 		give_starter()

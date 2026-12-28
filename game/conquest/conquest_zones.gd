@@ -52,7 +52,7 @@ func lay(f: ConquestFight, kind: StringName, by: ConquestUnit, tile: Vector2i, r
 		z.grow_at = ticks / 2
 	list.append(z)
 	if d.blocks:
-		f.nav.shut(tile, 1 - by.side, 1)
+		f.shut_out(tile, by.side, 1)
 	f.happened(["zone", z.index, String(kind), z.side, tile, radius, ticks])
 
 
@@ -77,7 +77,7 @@ func _remove(f: ConquestFight, i: int) -> void:
 	f.happened(["gone", z.index])
 	list.remove_at(i)
 	if z.data.blocks:
-		f.nav.shut(z.tile, 1 - z.side, -1)
+		f.shut_out(z.tile, z.side, -1)
 
 
 ## A pillar falls on whoever stands beside it.

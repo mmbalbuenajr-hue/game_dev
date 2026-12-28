@@ -171,6 +171,24 @@ The words follow the match's own clock and dice, so every PC shows the same ones
 F beside one of the two: "Let me watch!" (live, and the next match, too) and "Who is winning?". Who joins later is told by `ConquestDuels.welcome`.
 Guests ask the host for matches with townsfolk and for every deal, too (`Coop.ask(&"club")`).
 
+## More than two (co-op)
+`ConquestBook.Mode`: one against one, two against two, three or four each alone. "Let's play it with more people" in the talk with a hunter, or
+PLAY CROWN & CONQUEST in the menu, opens the lobby (`DuelLobby`): the kind of game, then who sits where: other hunters, or a townsman he chooses
+(awake, not at a table, not hostile, and he plays the game at all). **At least two hunters play; alone with the townsfolk it is one against one, by
+talking.** Every hunter must say yes; the host checks it all again (`ConquestDuels._may`).
+- **Seats and sides**: a seat is a player (peer, or a townsman's id as String), a side is whoever fights together (`ConquestRules.teams`). In the fight
+  `u.side` is friend or foe, `u.seat` whose army. On the screen `side` is his seat, `team(seat)` the side. Two armies on one side: each has its own
+  bonuses, and what a side has as a whole (night, prey) is the better step of the two.
+- **Rules**: `ConquestBook.rules_for(mode)`, from the group "Big battles" in `rules.tres`: board 13 x 12, small armies (18 points, 8 figurines, 3 rows of 5). Each
+  hunter has one small army beside his others (`FigurineBox.band`). `spots`: where each seat stands, turned by sixths of a circle, so whoever stand
+  beside each other do so for every seat. One against one is unchanged, blow for blow.
+- **Fair seats**: the dice choose who comes first where two are equal, and each side looks at the tiles in its own order (`ConquestNav`). Four sit in the
+  corners: in a cross, left and right won far more often. After changes run `tools/conquest_many.gd -- 400`.
+- The last side standing wins; when time is up the strongest. Places by who stood longest. Whoever leaves in the middle: his army fights on.
+- He is always blue and sits at the bottom; the others red, green, yellow, his friend teal (`ConquestBoardView.palette`).
+- In the world all of them stand round the table (`DuelStage.PLACES`); the host brings the townsfolk (`Townsman.stand_at`) and they go back afterwards.
+- In the records each hunter against each of the others who wasn't on his side. Test: `python3 tests/run_duel_many_test.py` (three games).
+
 ## Still to come, ready for it
 Figurines from quests, chests, dungeons and bosses (call `add`), tournaments and bets (`ConquestMatch` and `ConquestRecords` serve).
 

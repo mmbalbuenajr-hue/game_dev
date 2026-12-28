@@ -148,7 +148,7 @@ func _choose() -> void:
 		elif selected > _addresses.size(): # a game of Crown & Conquest
 			var whom := _others()[selected - _addresses.size() - 1]
 			menu.close()
-			ConquestDuels.of(get_tree()).challenge(whom)
+			DuelLobby.of(get_tree()).open_with(whom, ConquestBook.Mode.DUEL)
 		else:
 			Coop.me.leave()
 		return
@@ -245,7 +245,7 @@ func _draw_together() -> void:
 			row += 1
 		y += 14
 	for d in ConquestDuels.of(get_tree()).running:
-		_button(row, Rect2(size.x - 176, y - 10, 160, 13), ("WATCH %s - %s" % [d["names"][0], d["names"][1]]).to_upper().left(26))
+		_button(row, Rect2(size.x - 176, y - 10, 160, 13), ("WATCH " + " - ".join(d["names"])).to_upper().left(26))
 		row += 1
 		y += 14
 
