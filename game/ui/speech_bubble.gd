@@ -46,6 +46,7 @@ var text: String = ""
 var emote: String = ""
 var _lines: PackedStringArray = PackedStringArray()
 var hold: float = 1.1
+var lean: float = 0.0 ## -1: it hangs over to the left of its tail, 1: to the right (two who talk face to face)
 var _t: float = 0.0
 var _size: Vector2i
 
@@ -104,7 +105,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var w := _size.x
 	var h := _size.y
-	var x0 := -w / 2
+	var x0 := -w / 2 + roundi(lean * (w / 2 - 9))
 	var y0 := -h
 	# Body: a rounded box (1 px corners cut), dark ink outline, paper fill with a shaded bottom row.
 	var r := Rect2i(x0, y0, w, h)

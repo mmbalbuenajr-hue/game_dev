@@ -13,7 +13,10 @@ const LAG := 6.0 ## s more than the time to set up before the host calls it off
 var asked_by: int = 0 ## somebody wants to play with this PC's hunter
 var asking: int = 0 ## and he with somebody
 var running: Array[Dictionary] = [] ## matches going on, for those who want to look on: {"a", "b" (peers), "names", "armies", "dice", "since" (ms)}
+var stages: Array[DuelStage] = [] ## what is seen of them in the world
 var _left: float = 0.0
+var _shown: Array[Dictionary] = [] # the host's: {"id", "peers", "at", "left": [false, false]}
+var _last_id: int = 0
 var _host: Array[Dictionary] = [] # the host's: {"peers": [a, b], "armies": [null, null], "dice", "left", "ready", "again": [false, false]}
 
 
@@ -108,6 +111,73 @@ func hear(sender: int, what: String, more: Array) -> void:
 
 # ---------------------------------------------------------------- the host
 
+## To everybody in the world.
+func _tell_all(what: String, more: Array) -> void:
+	_at_hunter(what, more)
+	Coop.tell(&"duel", [what, more])
+
+
+## A table for the two: between them, or by the one who asked if they are far from each other.
+func _show(peers: Array) -> void:
+	for s: Dictionary in _shown.duplicate():
+		if s["peers"] == peers and not s["left"][0] and not s["left"][1]: # once more
+			_tell_all("stage", [s["id"], peers, [name_of(peers[0]), name_of(peers[1])], s["at"]])
+			return
+		if peers.any(func(p: int) -> bool: return p in s["peers"]):
+			_clear(s)
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	var spots: Array[Vector2] = []
+	for peer: int in peers:
+		var body := Coop.me.body(peer) if peer != _me() else null
+		if peer != _me() and not is_instance_valid(body):
+			return
+		spots.append(p.global_position if peer == _me() else body.knight.global_position)
+	var at := DuelStage.find_room(p, (spots[0] + spots[1]) / 2.0 if spots[0].distance_to(spots[1]) < DuelStage.NEAR else spots[0])
+	if at == Vector2.INF:
+		return
+	_last_id = randi() & 0xffffff # (their first words follow from it)
+	_shown.append({"id": _last_id, "peers": peers, "at": at, "left": [false, false]})
+	_tell_all("stage", [_last_id, peers, [name_of(peers[0]), name_of(peers[1])], at])
+
+
+func _clear(s: Dictionary) -> void:
+	_shown.erase(s)
+	_tell_all("unstage", [s["id"]])
+
+
+func _went(peer: int) -> void:
+	for s: Dictionary in _shown.duplicate():
+		var i: int = (s["peers"] as Array).find(peer)
+		if i >= 0:
+			s["left"][i] = true
+			if s["left"][0] and s["left"][1]:
+				_clear(s)
+
+
+## Somebody has just come into the world: what is going on.
+func welcome(peer: int) -> void:
+	for s in _shown:
+		_tell(peer, "stage", [s["id"], s["peers"], [name_of(s["peers"][0]), name_of(s["peers"][1])], s["at"]])
+	for d in running:
+		_tell(peer, "news", [d["peers"], d["names"], d["armies"], d["dice"], Time.get_ticks_msec() - int(d["since"])])
+
+
+## The table at which that hunter stands now, null: none.
+func stage_of(peer: int) -> DuelStage:
+	for s in stages:
+		if is_instance_valid(s) and peer in s.peers and s.here[s.peers.find(peer)]:
+			return s
+	return null
+
+
+## The last match of that hunter which can still be looked at.
+func match_of(peer: int) -> Dictionary:
+	for i in range(running.size() - 1, -1, -1):
+		if peer in running[i]["peers"]:
+			return running[i]
+	return {}
+
+
 func _of(peer: int) -> Dictionary:
 	for d in _host:
 		if peer in d["peers"]:
@@ -164,10 +234,12 @@ func _at_host(from: int, what: String, more: Array) -> void:
 				d["armies"][(d["peers"] as Array).find(from)] = null
 				_tell(other, "not_ready", [])
 		"leave":
+			_went(from)
 			if not d.is_empty():
 				var seen_it: bool = d["noted"] # he has seen the end: the other may go on watching
 				if d["running"] and not d["noted"]: # he gives up
 					_note(d, 1 - (d["peers"] as Array).find(from))
+					_tell_all("forfeit", [d["peers"], 1 - (d["peers"] as Array).find(from)])
 				_tell(other, "gone", ["went" if seen_it else "left"])
 				_drop(d)
 		"done": # [digest]
@@ -186,6 +258,7 @@ func _at_host(from: int, what: String, more: Array) -> void:
 
 func _fresh(d: Dictionary) -> void:
 	d.merge({"armies": [null, null], "dice": [0, 0], "again": [false, false], "running": false, "noted": false, "left": ConquestBook.rules().ready_time + LAG}, true)
+	_show(d["peers"])
 	for i in 2:
 		_tell(d["peers"][i], "begin", [d["peers"][1 - i], i, ConquestBook.rules().ready_time])
 
@@ -222,6 +295,11 @@ func _process(delta: float) -> void:
 			asked_by = 0
 			_host.clear()
 			running.clear()
+			_shown.clear()
+			for s in stages:
+				if is_instance_valid(s):
+					s.vanish()
+			stages.clear()
 			changed.emit()
 		return
 	if asking or asked_by:
@@ -237,6 +315,10 @@ func _process(delta: float) -> void:
 			changed.emit()
 	if not Coop.hosting():
 		return
+	for s: Dictionary in _shown.duplicate():
+		for peer: int in s["peers"]:
+			if not Coop.me.roster.has(peer):
+				_went(peer)
 	for d: Dictionary in _host.duplicate():
 		var gone := -1
 		for i in 2:
@@ -280,7 +362,32 @@ func _at_hunter(what: String, more: Array) -> void:
 			get_tree().call_group(&"conversation", &"close")
 			screen.duel(int(more[0]), int(more[1]), float(more[2]))
 		"news":
-			running.append({"peers": more[0], "names": more[1], "armies": more[2], "dice": more[3], "since": Time.get_ticks_msec()})
+			running.append({"peers": more[0], "names": more[1], "armies": more[2], "dice": more[3], "since": Time.get_ticks_msec() - (int(more[4]) if more.size() > 4 else 0)})
+			for s in stages:
+				if is_instance_valid(s) and s.peers == more[0]:
+					s.fight(more[2], more[3], (Time.get_ticks_msec() - int(running[-1]["since"])) / 1000.0)
+			screen.next_match(running[-1])
+		"stage": # [its number, who, their names, where]
+			for s in stages:
+				if is_instance_valid(s) and s.id == int(more[0]):
+					s.set_up()
+					changed.emit()
+					return
+			var stage := DuelStage.make(int(more[0]), more[1], more[2], more[3])
+			stages.append(stage)
+			(get_tree().get_first_node_in_group(&"player") as Player).get_parent().add_child(stage)
+			if stage.mine() < 0:
+				Coop.me.notice.emit(("%s AND %s FIGHT AT THE BOARD" % more[2]).to_upper())
+		"unstage":
+			for s: DuelStage in stages.duplicate():
+				if not is_instance_valid(s) or s.id == int(more[0]):
+					stages.erase(s)
+					if is_instance_valid(s):
+						s.vanish()
+		"forfeit": # [who, who has won]
+			for s in stages:
+				if is_instance_valid(s) and s.peers == more[0]:
+					s.forfeit(int(more[1]))
 		_:
 			screen.hear(what, more)
 	changed.emit()

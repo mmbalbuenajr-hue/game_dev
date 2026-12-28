@@ -167,6 +167,8 @@ var health: float = 100.0
 var stamina: float = 100.0
 ## Where he wakes after being knocked out (his start position: the camp).
 var respawn_point: Vector2
+var led := Vector2.INF ## he walks there by himself (lead_to)
+var _led_left: float = 0.0
 var _stuck: float = 0.0 # s he has pushed against walls on every side
 var _base_max_health: float = 100.0
 var _base_max_stamina: float = 100.0
@@ -1795,6 +1797,8 @@ func _physics_process(delta: float) -> void:
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if is_deaf():
 		input = Vector2.ZERO
+	if led != Vector2.INF:
+		input = _go_where_led(delta)
 	_update_combat_timers(delta)
 	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0 or fishing_lock:
 		input = Vector2.ZERO # planted while swinging, staggered or fishing
@@ -2490,6 +2494,27 @@ static func facing_vector(f: StringName) -> Vector2:
 func _in_something() -> bool:
 	var home := get_tree().get_first_node_in_group(&"home") as Home
 	return home != null and home.is_solid(current_cell())
+
+
+## He walks to a place near by himself, whatever the keys say; if something is in his way he stands there after a moment.
+func lead_to(at: Vector2) -> void:
+	led = at
+	_led_left = 1.6
+
+
+func _go_where_led(delta: float) -> Vector2:
+	_led_left -= delta
+	var to := led - global_position
+	if to.length() < 1.5 or _led_left <= 0.0 or _knocked_out > 0.0:
+		if _knocked_out <= 0.0:
+			global_position = led
+			velocity = Vector2.ZERO
+			if to.length() >= 6.0:
+				reset_physics_interpolation()
+				snap_camera()
+		led = Vector2.INF
+		return Vector2.ZERO
+	return to.normalized() * clampf(to.length() / 14.0, 0.3, 1.0)
 
 
 ## Shut in on every side by something solid (a loaded place where a house, a tree or a bench stands by now)?

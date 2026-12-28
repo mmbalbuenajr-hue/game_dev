@@ -163,6 +163,12 @@ Up to 12 armies with names; `problems(i)` says what is wrong, for example after 
 ## Two hunters (co-op)
 F beside another hunter, wherever they stand (`HunterTalk`, the talk screen of the townsfolk): LET'S PLAY; he answers there or on the plate at the top. Also PLAY TOGETHER in the menu: PLAY CROWN & CONQUEST beside a name, WATCH for a match going on. The host keeps both armies to himself until both are ready, checks
 them against his copy of each box, adds his own dice, and works the match out; the PCs play the same one along. 90 s to set up. Leaving loses; a lost line doesn't.
+**In the world** (`DuelStage`, one on every PC, `game/conquest/town/duel_stage.gd`): a table with the board appears between the two (the host looks for
+free ground, `find_room`; "stage" / "unstage"). They walk to its ends (`Player.lead_to`), or appear there if they were far away and go back
+afterwards, and face each other in combat stance. The little figures fight on the table and the two throw words at each other
+(`data/conquest/duel_banter.json`: by what happens in the fight; the first line is the speaker's, the second the other's answer; `{foe}`, `{unit}`).
+The words follow the match's own clock and dice, so every PC shows the same ones. On the board's screen they stand on the parchment at the lower left.
+F beside one of the two: "Let me watch!" (live, and the next match, too) and "Who is winning?". Who joins later is told by `ConquestDuels.welcome`.
 Guests ask the host for matches with townsfolk and for every deal, too (`Coop.ask(&"club")`).
 
 ## Still to come, ready for it

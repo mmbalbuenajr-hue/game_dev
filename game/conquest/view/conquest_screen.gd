@@ -38,6 +38,7 @@ var speed: int = 1
 var boxes: Array[FigurineBox] = [null, null] ## the test board's figurines (lent)
 var rival: Townsman ## the townsman he plays
 var peer: int = 0 ## or the other hunter
+var watched: Dictionary = {} ## or the two hunters (ConquestDuels.running)
 var table: ConquestTableGame ## or the match he looks on at
 
 var _player: Player
@@ -162,8 +163,21 @@ func watch(g: ConquestTableGame) -> void:
 
 ## Or at two hunters: their match, played along from where it must be by now.
 func watch_duel(d: Dictionary) -> void:
-	if not _sit_down(Kind.WATCH):
-		return
+	if _sit_down(Kind.WATCH):
+		_show_duel(d)
+
+
+## The two he looks on at begin another match: he stays and sees that one, too.
+func next_match(d: Dictionary) -> void:
+	if step == Step.DONE and kind == Kind.WATCH and not watched.is_empty() and watched["peers"] == d["peers"]:
+		_show_duel(d)
+
+
+func _show_duel(d: Dictionary) -> void:
+	watched = d
+	_t = 0.0
+	_ticks = 0.0
+	_note_left = 0.0
 	table = null
 	game = ConquestMatch.make(d["names"][0], d["names"][1])
 	for i in 2:
@@ -329,6 +343,7 @@ func _leave() -> void:
 		SpeechBubble.say(rival.knight, _words, 24.0 if rival.is_seated() else 36.0, 2.2)
 	game = null
 	table = null
+	watched = {}
 	rival = null
 	peer = 0
 	_board.clear()
@@ -1506,7 +1521,8 @@ func _draw_card(r: Rect2) -> void:
 				d = game.fight.units[_board.pointed].data
 		else:
 			d = ConquestBook.unit(_thought()) if _thought() != &"" else null
-	if d == null and _over_bonus == null and not step in [Step.SETUP, Step.FIGHT]:
+	var words := _stage().last_words(step == Step.DONE) if _stage() and step != Step.SETUP else ([] as Array[Dictionary])
+	if d == null and _over_bonus == null and words.is_empty() and not step in [Step.SETUP, Step.FIGHT]:
 		return
 	draw_rect(r.grow(1), Color("14100c"))
 	draw_texture_rect_region(FigurineArt.tex("book"), r, Rect2(PAPER, r.size))
@@ -1528,9 +1544,49 @@ func _draw_card(r: Rect2) -> void:
 		draw_rect(Rect2(r.position + Vector2(6, 6), Vector2(34, 36)), Color(FigurineArt.RARITY[d.rarity].darkened(0.35)), false, 1.0)
 		draw_texture_rect_region(_board.picture(d.id, true), Rect2(r.position + Vector2(8, 7), Vector2(30, 34)), Rect2(14, 5, 30, 34))
 		write_figurine(self, r, d)
+	elif not words.is_empty():
+		_draw_words(r, words)
 	else:
 		FigurineArt.passage(self, "Click a figurine, then a place in your three rows. Right click takes it off. Green: it is on the board. The same coat of arms: they belong together. If it shines gold, this one brings a bonus now." if step == Step.SETUP \
 			else "The figurines fight alone now. Point at one to see what it can do.", r.position + Vector2(9, 18), r.size.x - 18, 12, FigurineArt.INK, 12.5)
+
+
+## The table in the world at which this match stands (two hunters), null: another kind of match.
+func _stage() -> DuelStage:
+	if kind == Kind.DUEL:
+		return ConquestDuels.of(get_tree()).stage_of(multiplayer.get_unique_id())
+	return ConquestDuels.of(get_tree()).stage_of(watched["peers"][0]) if not watched.is_empty() else null
+
+
+## What the two have said, the newest at the foot.
+func _draw_words(r: Rect2, words: Array[Dictionary]) -> void:
+	var stage := _stage()
+	var wide := r.size.x - 18.0
+	var rows: Array = [] # [words, colour, does a new one begin]
+	for i in range(words.size() - 1, -1, -1):
+		var l := words[i]
+		var own: bool = int(l["side"]) == side
+		var c := Color("2c5478") if own else Color("8a2f20")
+		var name_ := String("You" if kind == Kind.DUEL and own else stage.names[l["side"]]) + ": "
+		var block: Array = []
+		var row := ""
+		for word: String in (name_ + String(l["text"])).split(" ", false):
+			var longer := word if row == "" else row + " " + word
+			if FigurineArt.wide(longer, 11) > wide and row != "":
+				block.append([row, c, block.is_empty()])
+				row = word
+			else:
+				row = longer
+		block.append([row, c, block.is_empty()])
+		if rows.size() + block.size() > 9:
+			break
+		rows = block + rows
+	var y := r.position.y + 16.0
+	for row: Array in rows:
+		if row[2] and y > r.position.y + 17.0:
+			y += 2.0
+		FigurineArt.write(self, row[0], Vector2(r.position.x + 9, y), 11, row[1])
+		y += 11.0
 
 
 const PAPER := Vector2(20, 30) ## a clean piece of the book's page
@@ -1671,6 +1727,9 @@ func _draw_hint() -> void:
 	draw_rect(Rect2(hint_.position, Vector2(hint_.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(hint_.position + Vector2(0, hint_.size.y - 1), Vector2(hint_.size.x, 1)), GOLD.darkened(0.55))
 	var words := _note if _note_left > 0.0 else ("Only %s in the box. Click it again to see all." % FigurineArt.kin(_only) if _only and step == Step.SETUP else "") if _note_left > 0.0 or (_only and step == Step.SETUP) else String({Step.SETUP: "Set up your army. It is hidden until both are ready.", Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % game.names[1 - side], Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
+	var stage := _stage() if step == Step.SETUP and _note_left <= 0.0 and kind == Kind.DUEL else null
+	if stage and not stage.log.is_empty() and Time.get_ticks_msec() - int(stage.log[-1]["t"]) < 4500: # they warm up
+		words = "%s: %s" % ["You" if int(stage.log[-1]["side"]) == side else stage.names[stage.log[-1]["side"]], stage.log[-1]["text"]]
 	pen(words, hint_.position + Vector2(10, 14), 13, GOLD if _note_left > 0.0 else LIT)
 	var x := hint_.end.x - 10.0
 	for k: Array in [["Esc", "Leave"], ["F", {Step.SETUP: "Ready", Step.DONE: "Again" if kind != Kind.WATCH else "Leave"}.get(step, "")]]:

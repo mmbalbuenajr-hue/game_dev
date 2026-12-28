@@ -1,0 +1,126 @@
+{
+"setup": [
+["I polished my figurines all night. Can you see them shine?", "I can. They will look so nice when they lie down."],
+["Are your hands shaking, {foe}?", "Yes. From laughing."],
+["My granny taught me this game.", "Good. Call her. You will need help."],
+["Take your time. Losing should not be done in a hurry.", "Then you go first. You know more about it."],
+["I have a plan.", "I have a plan, too. My plan is to break your plan."],
+["Do not look at my side of the board!", "I did not look. I smelled your fear."],
+["Shall we play for a pie?", "Yes. I like to eat after I win."],
+["I once beat a bear at this game.", "Did the bear know the rules?"],
+["Put your best one in front. I want to break it first.", "They are all my best ones. That is your problem."],
+["You look tired, {foe}. Go to bed.", "I will sleep very well. After I win."]
+],
+"start": [
+["Wake up, my brave ones!", "Yours need waking? Mine never sleep!"],
+["Now it begins!", "Now it ends, you mean!"],
+["Go, go, go! Bite their knees!", "My army wears boots, {foe}."],
+["For glory!", "For pie!"],
+["Hold on to your hat, {foe}!", "Hold on to your army!"]
+],
+"taunt": [
+["Is that all you have?", "No. But it is all you need."],
+["My horse plays better than you!", "Then why did you not send the horse?"],
+["You call that an army?", "I call it the last thing you see today."],
+["I am not even trying yet!", "We can all see that."],
+["Your archers could not hit a barn!", "Good that you are bigger than a barn."],
+["Run home, {foe}!", "I will. With your crown on my head."],
+["Hear that? That is the sound of winning.", "That is your belly."],
+["Even my smallest man is brave!", "He must be. He plays for you."],
+["Stop looking at me like that!", "I am looking at your army. What is left of it."],
+["I hope you brought a broom.", "Why? To sweep you off the board?"],
+["You fight like a wet chicken!", "And you count like one."],
+["Give up now, and I will be kind.", "Give up now, and I will tell nobody."]
+],
+"kill": [
+["Goodbye, {unit}!"],
+["Down goes the {unit}!", "He is only resting!"],
+["Did somebody drop a {unit}?"],
+["One less for you to carry home!", "You are too kind."],
+["Ha! Right on the nose!"],
+["The {unit} needs a new head.", "I have spare heads. Do you?"],
+["Timber!"],
+["Sweep that one up, {foe}."]
+],
+"lost": [
+["Hey! I just painted that one!", "It looks better lying down."],
+["Get up, {unit}! Get up!"],
+["That one never listened to me."],
+["Ow. I felt that myself."],
+["It is fine. All is fine. This is my plan.", "What a plan!"],
+["My poor {unit}!", "Do you need a cloth for your eyes?"],
+["You will pay for that!"]
+],
+"lost_dear": [
+["NO! Not the {unit}!", "Oh yes. The {unit}."],
+["The {unit}! My best one! My sweet one!", "Shall we sing for it?"],
+["I need to sit down.", "You need to give up."],
+["You monster, {foe}! That was my favourite!", "It was mine, too. To hit."]
+],
+"great": [
+["Now, {unit}! Show them!"],
+["Watch this, {foe}! {unit}!", "I am watching. I am yawning."],
+["Here comes the {unit}! Hide!"],
+["This is why I love the {unit}!"],
+["Cover your eyes, children!"]
+],
+"mythic": [
+["Bow down! The {unit} is here!", "What in all the woods is THAT?"],
+["I was waiting for this. {unit}, NOW!", "Oh. Oh no."],
+["Say hello to the {unit}!", "Can I say goodbye?"]
+],
+"undying": [
+["Not today! It stands again!", "I hit it! I hit it twice! That is not fair!"],
+["You must hit harder than that!", "Stay DOWN!"]
+],
+"raise": [
+["Up you get! No time to be dead!", "You can not do that! Can you do that?"],
+["Good morning, my dead friends!", "This game gives me bad dreams."]
+],
+"assassin": [
+["Look behind you, {foe}.", "Why? What is behind me? OH!"],
+["Knock, knock."],
+["Shh. My {unit} is at work."]
+],
+"push": [
+["Out of my way!"],
+["Fly, little one, fly!"],
+["Mind the edge!"]
+],
+"guarded": [
+["Not my friend! Hit me!", "Gladly!"],
+["That is what a shield is for!"]
+],
+"ahead": [
+["I can smell the pie already!", "It is burning. Like your luck will."],
+["You may give me your crown now.", "Come and take it!"],
+["Shall I play with one hand?", "Play with your mouth shut."],
+["Count your men, {foe}. It will not take long.", "I only need one good one!"]
+],
+"turned": [
+["Ha! Look who is winning NOW!", "The sun was in my eyes!"],
+["You laughed too soon, {foe}!", "I am still laughing. Only less."],
+["What did you say about my army?", "I said it was lovely."]
+],
+"close": [
+["I can not look!", "Look! LOOK!"],
+["My heart! It is so close!", "Mine jumps like a frog!"],
+["Come on, come on, come ON!", "Hold! Just hold!"]
+],
+"win": [
+["Victory! I will name a goat after you, {foe}.", "Make it a big goat."],
+["And THAT is how it is done!", "Again! Right now! Again!"],
+["Good game, {foe}. You made me sweat.", "Good game. Next time I make you cry."],
+["I won! Somebody write a song!", "I hope the song is short."],
+["You fought well. For a turnip.", "This turnip wants to play again."]
+],
+"draw": [
+["Nobody won?", "Then nobody has to pay for the pie."],
+["Both down. Well, well.", "I fell more slowly. I win."]
+],
+"forfeit": [
+["Ha! Look at {foe} run!"],
+["Come back, {foe}! I was being so nice!"],
+["{foe} heard my name and ran."]
+]
+}

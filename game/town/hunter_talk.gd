@@ -61,6 +61,10 @@ func interact(player: Player) -> bool:
 
 
 func _open_words() -> void:
+	var stage := _duels().stage_of(peer)
+	if stage and _duels().asked_by != peer:
+		_say(("%s is in the middle of a fight with %s!" if stage.is_fighting() else "%s and %s stand at the board.") % [_name_of(), stage.names[1 - stage.peers.find(peer)]])
+		return
 	_say("%s wants to play Crown & Conquest with you." % _name_of() if _duels().asked_by == peer else "What do you want to say to %s?" % _name_of())
 
 
@@ -101,9 +105,14 @@ func choices() -> Array[Dictionary]:
 	elif d.asking == peer:
 		out.append(_say_this("cancel", "Never mind.", "cross"))
 	else:
-		if d.asking == 0 and d.asked_by == 0:
+		var stage := d.stage_of(peer)
+		if stage and not _his_match().is_empty() and stage.run.game:
+			out.append(_say_this("watch", "Let me watch!", "crown", true))
+		if stage:
+			out.append(_say_this("score", "Who is winning?", "book"))
+		elif d.asking == 0 and d.asked_by == 0:
 			out.append(_say_this("play", "Let's play Crown & Conquest.", "crown"))
-		if not _his_match().is_empty():
+		if stage == null and not _his_match().is_empty():
 			out.append(_say_this("watch", "Can I watch your game?", "book"))
 	out.append(_say_this("bye", "Goodbye.", "wave"))
 	return out
@@ -114,10 +123,7 @@ func _say_this(id: String, text: String, picture: String, main: bool = false) ->
 
 
 func _his_match() -> Dictionary:
-	for d in _duels().running:
-		if peer in d["peers"]:
-			return d
-	return {}
+	return _duels().match_of(peer)
 
 
 func choose(id: String) -> void:
@@ -137,6 +143,9 @@ func choose(id: String) -> void:
 			_waiting = false
 			d.cancel()
 			_say("Maybe later, then.")
+		"score":
+			var stage := d.stage_of(peer)
+			_say(stage.how_it_stands(peer) if stage else "We are done.")
 		"watch":
 			var game := _his_match()
 			close()

@@ -187,6 +187,7 @@ func _host() -> void:
 	await _shot("answer")
 	talk.choose("accept")
 	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 5.0), "the board is there")
+	await _at_the_table(1)
 	if ConquestBook.rules().all_figurines: # one that is only lent to her for testing: the host lets it play
 		p.figurines.set_army(ConquestArmy.from_data([["hollow_king", 3, 1], ["shield_bearer", 3, 0], ["shield_bearer", 4, 0]]))
 	board.ready_up()
@@ -195,6 +196,7 @@ func _host() -> void:
 	print("  digest %d" % board.game.result.digest)
 	_check(await _until(func() -> bool: return int(club.records.book("me")["n"]) == 1, 10.0), "the match stands in the book")
 	board.close()
+	_check(await _until(func() -> bool: return get_nodes_in_group(&"duel_stage").is_empty(), 20.0) and not p.combat_stance, "the table is gone when both have left")
 	var town := club.town
 	var g := ConquestTableGame.new()
 	g.tables = club.tables
@@ -249,6 +251,19 @@ func _answers() -> void:
 	var pings := Pings.of(self)
 	_check(await _until(func() -> bool: return pings.marks.any(func(m: Dictionary) -> bool: return m["name"] == "Anna" and m["node"] == _player()), 20.0), "she marks him")
 	_check(ChatBox._log.any(func(l: Dictionary) -> bool: return l["text"] == "I am coming to you." and l["emote"] == "p_onway"), "she is coming to him")
+
+
+## The table stands in the world, the two face each other over it, ready to fight (`side`: this PC's).
+func _at_the_table(side: int) -> void:
+	var stage := ConquestDuels.of(self).stage_of(root.multiplayer.get_unique_id())
+	_check(stage != null and stage.mine() == side, "a table appears between them")
+	await create_timer(2.2).timeout
+	var both := range(2).all(func(i: int) -> bool:
+		var k := stage.knight_of(i)
+		return k.global_position.distance_to(stage.place_of(i)) < 4.0 and k.facing == [&"east", &"west"][i] and k.combat_stance)
+	_check(both, "they face each other on guard")
+	_check(await _until(func() -> bool: return stage.log.size() >= 2 and stage.log[0]["side"] != stage.log[1]["side"], 8.0), "and throw words at each other (%s)" % (stage.log[0]["text"] if stage.log else ""))
+	print("  words %s" % (stage.log[0]["text"] if stage.log else ""))
 
 
 func _guest() -> void:
@@ -480,6 +495,7 @@ func _guest() -> void:
 	talk.choose("play")
 	_check(duels.asking == 1, "she asks")
 	_check(await _until(func() -> bool: return board.visible and board.kind == ConquestScreen.Kind.DUEL, 20.0) and not talk.visible, "the host says yes")
+	await _at_the_table(0)
 	duels._send("ready", [[["goblin_grunt", 3, 0], ["goblin_grunt", 4, 0], ["goblin_grunt", 5, 0], ["goblin_grunt", 2, 0]], 1]) # (three she may have for testing, not four)
 	await create_timer(1.0).timeout
 	_check(board.step == ConquestScreen.Step.SETUP and board._note != "", "an army that isn't hers is sent back: %s" % board._note)
