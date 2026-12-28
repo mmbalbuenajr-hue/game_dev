@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_sbjqw"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_dyclp"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="3_ub1rs"]
+[ext_resource type="Resource" path="res://data/items/flail.tres" id="4_j6ain"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_keaph"]
+
+[resource]
+script = ExtResource("5_keaph")
+id = &"yard_flail"
+result = ExtResource("4_j6ain")
+ingredients = Array[ExtResource("1_sbjqw")]([ExtResource("2_dyclp"), ExtResource("3_ub1rs")])
+amounts = PackedInt32Array(3, 1)
+category = "Farmyard"

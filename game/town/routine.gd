@@ -98,11 +98,9 @@ static func job(d: TownsmanData, season: StringName, shared: bool) -> Dictionary
 
 
 static func _in_the_fields() -> Dictionary:
-	var task := TownField.now.work() if TownField.now else {}
-	if not task.is_empty():
-		task["outdoors"] = true
-		task["tool"] = Settlement.item(task["tool"]) if task["tool"] != &"" else null
-	return task
+	if TownField.now == null or not TownField.now.work.has_work():
+		return {}
+	return {"label": "IN THE FIELDS", "tool": null, "clip": "", "outdoors": true, "field": true} # (step by step: FieldWork.plan)
 
 
 ## Would a storm keep him in? (When all he could do is out of doors.)

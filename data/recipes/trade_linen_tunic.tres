@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ldosn"]
+[ext_resource type="Resource" path="res://data/items/linen_cloth.tres" id="2_4p3xr"]
+[ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_wtlc1"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_qxgwl"]
+
+[resource]
+script = ExtResource("4_qxgwl")
+id = &"trade_linen_tunic"
+result = ExtResource("3_wtlc1")
+ingredients = Array[ExtResource("1_ldosn")]([ExtResource("2_4p3xr")])
+amounts = PackedInt32Array(2)
+category = "Trades"

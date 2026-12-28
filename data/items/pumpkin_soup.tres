@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pumpkin_soup.png" id="1_ccap0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_heb5b"]
+
+[resource]
+script = ExtResource("2_heb5b")
+id = &"pumpkin_soup"
+display_name = "Pumpkin Soup"
+description = "Thick, sweet and orange as a fire."
+icon = ExtResource("1_ccap0")
+kind = 4
+max_stack = 20
+eat_health = 55.0
+eat_stamina = 25.0
+meal = {
+&"warm": 1
+}
+meal_seconds = 600.0

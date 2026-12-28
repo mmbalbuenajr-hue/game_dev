@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/kale.png" id="1_6vhuj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_kexsx"]
+
+[resource]
+script = ExtResource("2_kexsx")
+id = &"kale"
+display_name = "Kale"
+description = "Dark leaves that like the frost."
+icon = ExtResource("1_6vhuj")
+kind = 4
+max_stack = 99
+eat_health = 7.0
+eat_stamina = 5.0
+food_group = &"veg"

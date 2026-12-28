@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/flail_held.png" id="1_x8ovl"]
+[ext_resource type="Texture2D" path="res://assets/art/items/flail.png" id="2_xeyxd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_xu04f"]
+
+[resource]
+script = ExtResource("3_xu04f")
+id = &"flail"
+display_name = "Threshing Flail"
+description = "Two sticks and a strap. It beats the grain out of the ears."
+icon = ExtResource("2_xeyxd")
+kind = 1
+tool = &"flail"
+use_animation = &"tool_chop"
+base_damage = 4.0
+held_texture = ExtResource("1_x8ovl")
+grip = Vector2(4, 12)

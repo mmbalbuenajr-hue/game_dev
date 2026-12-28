@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_eubii"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="2_7hh3k"]
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="3_6luuj"]
+[ext_resource type="Resource" path="res://data/items/wheat_bread.tres" id="4_4ikuy"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_j2r4w"]
+
+[resource]
+script = ExtResource("5_j2r4w")
+id = &"food_wheat_bread"
+result = ExtResource("4_4ikuy")
+result_count = 2
+ingredients = Array[ExtResource("1_eubii")]([ExtResource("2_7hh3k"), ExtResource("3_6luuj")])
+amounts = PackedInt32Array(3, 1)
+cook_seconds = 35.0
+station = &"oven"
+category = "1f"

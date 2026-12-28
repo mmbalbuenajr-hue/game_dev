@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_yd0yp"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_ecgkv"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="3_ntdas"]
+[ext_resource type="Resource" path="res://data/items/hay_fork.tres" id="4_1yoj1"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_peg20"]
+
+[resource]
+script = ExtResource("5_peg20")
+id = &"yard_hay_fork"
+result = ExtResource("4_1yoj1")
+ingredients = Array[ExtResource("1_yd0yp")]([ExtResource("2_ecgkv"), ExtResource("3_ntdas")])
+amounts = PackedInt32Array(3, 1)
+category = "Farmyard"

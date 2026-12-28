@@ -52,6 +52,8 @@ var _blocked: float = 0.0 # s somebody has been in his way
 var _ghost: float = 0.0 # s he may squeeze past, when there is no other way
 var _bend: float = 1.0 # on which side he goes round: 1 his right
 var _bent: bool = false # he has left his path to get round somebody
+var hand: FieldHand ## his work in the fields, step by step (FieldWork)
+var _load_back: Sprite2D ## what he carries, seen from the far side
 var at_board: DuelStage ## he plays Crown & Conquest with hunters, standing at their table (DuelStage; host only)
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
 
@@ -92,6 +94,10 @@ func _ready() -> void:
 	_load_sprite.position = Vector2(-8, -14)
 	_load_sprite.visible = false
 	knight.add_child(_load_sprite)
+	_load_back = Sprite2D.new()
+	_load_back.name = "LoadBehind"
+	_load_back.visible = false
+	knight.get_node(^"BehindBody").add_child(_load_back)
 	_mug = Node2D.new()
 	_mug.name = "Mug"
 	_mug.visible = false
@@ -125,11 +131,12 @@ func _start_place() -> Vector2:
 func _process(delta: float) -> void:
 	_talk_hint()
 	_drink()
-	_load_sprite.position.x = {&"west": 8.0, &"north_west": 8.0, &"south_west": 8.0}.get(knight.facing, -8.0)
+	_place_load()
 	knight.visible = Coop.players(get_tree()).any(func(p: Player) -> bool: return p.global_position.distance_to(knight.position) < FAR * CameraZoom.wide())
 	if Coop.guest():
 		if _goal != Vector2.INF:
 			knight.position = knight.position.lerp(_goal, 1.0 - exp(-12.0 * delta))
+		_strokes_seen(delta)
 		return
 	if not Settlement.at_work or not town.grid.ready_once:
 		return
@@ -142,6 +149,7 @@ func _process(delta: float) -> void:
 	if now != role:
 		role = now
 		_stops.clear()
+		leave_field()
 		errand = {}
 		_linger = 0.0
 		town.talk.leave(self)
@@ -245,7 +253,10 @@ func _act(delta: float) -> void:
 		Do.WALK:
 			_walk(delta)
 		Do.WORK:
-			_work()
+			if hand:
+				_field(delta)
+			else:
+				_work()
 		Do.SIT, Do.LIE:
 			if _linger > 0.0:
 				_linger -= delta
@@ -263,7 +274,11 @@ func _new_role() -> void:
 
 func _think() -> void:
 	if table_game:
+		leave_field()
 		table_game.seat(self)
+		return
+	if hand: # (he goes on where he was)
+		doing = Do.WORK
 		return
 	if not errand.is_empty() and town.minds.meet(self):
 		return
@@ -287,6 +302,12 @@ func _think() -> void:
 			_to_shop()
 		&"stroll":
 			_stroll()
+		&"lend_hand":
+			job = Routine._in_the_fields()
+			if job.is_empty():
+				_stroll()
+			else:
+				_go_to_job()
 		&"together":
 			job = Routine.job(data, town.season(), true)
 			_go_to_job()
@@ -368,6 +389,14 @@ func _to_feast() -> void:
 
 
 func _go_to_job() -> void:
+	if job.has("field"):
+		carry(null)
+		hold(null)
+		hand = FieldHand.new(self, TownField.now.work)
+		doing = Do.WORK
+		if role != &"work":
+			TownField.now.work.joins(self)
+		return
 	var at := work_place()
 	if at == Vector2.INF:
 		_stand_about()
@@ -379,6 +408,8 @@ func _go_to_job() -> void:
 
 ## Where he works next: one of his pieces, or one of his spots outside.
 func work_place() -> Vector2:
+	if job.has("field"): # (step by step: FieldHand)
+		return FieldWork.BARN
 	if job.has("at"):
 		var spot: Array = job["at"][randi() % (job["at"] as Array).size()]
 		return Vector2(spot[0], spot[1]) * 16.0 + Vector2(8, 8)
@@ -388,6 +419,42 @@ func work_place() -> Vector2:
 	if found.is_empty():
 		return Vector2.INF
 	return town.foot_of(found[randi() % found.size()])
+
+
+## In the fields. When there is nothing for him there: what else he has to do, or a rest.
+func _field(delta: float) -> void:
+	if hand.act.is_empty() and hand.acts.is_empty() and _worked <= 0.0 and role == &"work" and not hand.work.is_harvest():
+		leave_field()
+		if _break():
+			return
+		_to_work()
+		return
+	if hand.tick(delta):
+		return
+	leave_field()
+	if role == &"work" and data.id == &"osric":
+		for i in 6:
+			job = Routine.job(data, town.season(), false)
+			if not job.has("field"):
+				break
+		if not job.has("field"):
+			_go_to_job()
+			return
+	_stand_about()
+
+
+func leave_field() -> void:
+	if hand:
+		var h := hand
+		hand = null
+		h.work.leave(h)
+		if doing == Do.WORK:
+			doing = Do.THINK
+
+
+func rest_a_while(seconds: float) -> void:
+	_wait = seconds
+	stand()
 
 
 ## At his work: a few strokes of his tool, or a while bent over it.
@@ -405,8 +472,6 @@ func _work() -> void:
 		_struck = false
 	elif not _struck and s.frame >= int(knight.use_impact_frames.get(StringName(job["clip"]), 3)):
 		_struck = true
-		if knight.visible and TownField.now and job.get("label", "") in ["REAPING", "HARVESTING"]:
-			TownField.now.life.reaped(knight.global_position)
 		if knight.visible:
 			knight.play_sound(&"pick_hit" if job["clip"] == "tool_chop" and bool(job["outdoors"]) and job.has("pieces") else ({&"smithy": &"shield_block", &"edmund": &"trunk_knock"}.get(job.get("place", &""), &"grass_rustle")))
 	elif not s.is_playing():
@@ -422,6 +487,7 @@ func _work() -> void:
 ## Nothing to do: near the fire on the square, or where he is.
 func _stand_about() -> void:
 	doing = Do.REST
+	leave_field()
 	hold(null)
 	carry(null)
 	stand()
@@ -437,7 +503,7 @@ func _stand_about() -> void:
 
 ## After a good spell of work he takes a short break. True when he does.
 func _break() -> bool:
-	if _worked > 0.0:
+	if _worked > 0.0 or data.id == &"osric" and TownField.now and TownField.now.work.is_harvest(): # (ripe grain waits for nobody)
 		return false
 	_worked = randf_range(28.0, 65.0) if data.id != Routine.COOK or not town.is_evening() else randf_range(8.0, 18.0)
 	return (randf() < 0.75 and town.minds.act(self)) or _pastime()
@@ -559,12 +625,20 @@ func is_seated() -> bool:
 # ---------------------------------------------------------------- with a neighbour (TownTalk)
 
 func free_to_talk() -> bool:
-	return not chatting and table_game == null and at_board == null and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll"] and _heard <= 0.0 and not town.is_talking(self)
+	return not chatting and table_game == null and at_board == null and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll", &"lend_hand"] and (hand == null or hand.style != &"" and claims_nothing_heavy()) and _heard <= 0.0 and not town.is_talking(self)
+
+
+## (He won't let go of the plough or the cart for a chat.)
+func claims_nothing_heavy() -> bool:
+	return not hand.trip and TownField.now.work.claims.get("ox", &"") != data.id
 
 
 func listen_to(who: Townsman) -> void:
 	_to_turn = who
 	if doing == Do.WORK:
+		if hand:
+			hand.style = &""
+			FieldHand.rest(knight)
 		hold(null)
 		_struck = false
 
@@ -612,6 +686,7 @@ func _to_piece(use: StringName, building: StringName, then: int, stay: float = 0
 func _to_seat(seat: Array, then: int, stay: float) -> bool:
 	carry(null)
 	hold(null)
+	leave_field()
 	_seat = seat
 	_linger = stay
 	return go(town.home.place_at(seat[0], seat[1]) + Vector2(0, 6), 40.0, then)
@@ -783,8 +858,72 @@ func hold(item: ItemData) -> void:
 		knight.refresh_held()
 
 
+## A load from the fields: "sheaf", "basket_roots", "sack" ... or "cart:sheaves", the handcart he pushes. "" nothing.
+func carry_load(what: String) -> void:
+	carry(null)
+	if what == "" or TownField.now == null:
+		return
+	_held_id = "load:" + what
+	_place_load()
+
+
+const IN_ARMS := {&"south": Vector2(0, -5), &"south_east": Vector2(5, -5), &"east": Vector2(8, -5), &"north_east": Vector2(5, -7), &"north": Vector2(0, -7), &"north_west": Vector2(-5, -7), &"west": Vector2(-8, -5), &"south_west": Vector2(-5, -5)}
+const ON_SHOULDER := {&"south": Vector2(-6, -17), &"south_east": Vector2(-5, -17), &"east": Vector2(-3, -18), &"north_east": Vector2(3, -18), &"north": Vector2(6, -17), &"north_west": Vector2(5, -17), &"west": Vector2(3, -18), &"south_west": Vector2(-3, -17)}
+
+
+## Baskets and pumpkins before his belly, sheaves and sacks on his shoulder, the cart in front of him; behind him what is on the far side.
+func _place_load() -> void:
+	if not _held_id.begins_with("load:"):
+		_load_back.visible = false
+		_load_sprite.centered = true
+		_load_sprite.offset = Vector2.ZERO
+		_load_sprite.position = Vector2({&"west": 8.0, &"north_west": 8.0, &"south_west": 8.0}.get(knight.facing, -8.0), -14)
+		return
+	var what := _held_id.trim_prefix("load:")
+	var away := String(knight.facing).begins_with("north")
+	var at: Vector2
+	var tex: Texture2D
+	if what.begins_with("cart:"):
+		var turn := FieldWork.TURNS.find(knight.facing)
+		tex = FieldWork.cart_picture(what.trim_prefix("cart:"), turn)
+		at = FieldWork._ahead(knight.facing) * 18.0 + Vector2(-24, -31)
+	else:
+		tex = TownField.now.work.load_picture(what)
+		var size := tex.get_size()
+		var bob := -1.0 if String(knight.sprite.animation).begins_with("walk") and knight.sprite.frame % 4 in [1, 2] else 0.0
+		if what in ["sheaf", "sack"]:
+			at = (ON_SHOULDER[knight.facing] as Vector2) - Vector2(size.x / 2.0, size.y - 2.0)
+			away = not away and what == "sack"
+		else:
+			at = (IN_ARMS[knight.facing] as Vector2) - Vector2(size.x / 2.0, size.y - 1.0)
+		at.y += bob
+	var sprite := _load_back if away else _load_sprite
+	_load_back.visible = away
+	_load_sprite.visible = not away
+	sprite.texture = tex
+	sprite.centered = false
+	sprite.offset = Vector2.ZERO
+	sprite.position = at.round()
+
+
+## A guest sees the same strokes as the host (`tell_state` names the style).
+var _seen_style: StringName = &""
+var _seen_t: float = 0.0
+
+
+func _strokes_seen(delta: float) -> void:
+	if _seen_style == &"":
+		return
+	_seen_t += delta
+	var s: Dictionary = FieldHand.STYLES[_seen_style]
+	var i := int(_seen_t / float(s["beat"])) % (s["frames"] as Array).size()
+	FieldHand.show(knight, _seen_style, i)
+
+
 ## What he carries on his shoulder.
 func carry(item: ItemData) -> void:
+	if _load_back:
+		_load_back.visible = false
 	_load_sprite.visible = item != null
 	_load_sprite.texture = item.icon if item else null
 	_held_id = String(item.id) if item else ""
@@ -876,7 +1015,7 @@ func handle_item_use(_slot: int, _at: Vector2) -> StringName:
 
 func tell_state() -> Array:
 	var held := knight.inventory.slots[0].item
-	return [knight.position.round(), knight.sprite.animation, held.resource_path if held else "", _held_id, knight.rest.state()]
+	return [knight.position.round(), knight.sprite.animation if hand == null or hand.style == &"" else StringName("idle_%s" % knight.facing), held.resource_path if held else "", _held_id, knight.rest.state(), hand.style if hand else &""]
 
 
 func remote(state: Array) -> void:
@@ -888,7 +1027,16 @@ func remote(state: Array) -> void:
 		if state[4][0] == RestPose.Kind.NONE:
 			knight.sprite.material = knight.get_meta(&"hair") if knight.has_meta(&"hair") else null
 	hold(SaveGame.resource(state[2]) as ItemData if state[2] != "" else null)
-	carry(Settlement.item(state[3]) if state[3] != "" else null)
+	if String(state[3]).begins_with("load:"):
+		if state[3] != _held_id:
+			carry_load(String(state[3]).trim_prefix("load:"))
+	else:
+		carry(Settlement.item(state[3]) if state[3] != "" else null)
+	if state[5] != _seen_style:
+		_seen_style = state[5]
+		_seen_t = 0.0
+		if _seen_style == &"":
+			FieldHand.rest(knight)
 	var clip := StringName(state[1])
 	var facing := &""
 	for f in Player.FACINGS:
@@ -896,7 +1044,7 @@ func remote(state: Array) -> void:
 			facing = f
 	if facing != &"":
 		knight.facing = facing
-	if knight.rest.kind == RestPose.Kind.NONE and knight.sprite.sprite_frames.has_animation(clip) and (knight.sprite.animation != clip or not knight.sprite.is_playing()):
+	if _seen_style == &"" and knight.rest.kind == RestPose.Kind.NONE and knight.sprite.sprite_frames.has_animation(clip) and (knight.sprite.animation != clip or not knight.sprite.is_playing()):
 		knight.sprite.play(clip)
 
 
@@ -905,6 +1053,7 @@ func save_state() -> Dictionary:
 
 
 func load_state(state: Dictionary) -> void:
+	leave_field()
 	if town.talk:
 		town.talk.leave(self)
 	_linger = 0.0

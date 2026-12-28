@@ -73,6 +73,10 @@ var pour: float = 0.0:
 			_place_held(main_hand, &"hand_r")
 			_place_light()
 
+## Somebody else says where the main-hand tool points (FieldHand): Vector3(angle on the screen, 1 behind him, length).
+var posed: bool = false
+var pose: Vector3 = Vector3.ZERO
+
 @export var data: SkeletonFrames
 @export var body_path: NodePath = ^"../Sprite"
 ## Drawn before the body: held items on the far side go here.
@@ -301,10 +305,14 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		sprite.offset = (-size / 2.0).round()
 	else:
 		sprite.offset = Vector2(-(size.x - grip.x) if flip else -grip.x, -grip.y)
-	if sprite == main_hand and data and data.has_held_pose(_body.animation):
-		var pose := data.held_pose(_body.animation, _body.frame)
+	if sprite == main_hand and posed:
 		sprite.transform = swing_transform(pose.x, pose.z, flip, sprite.get_meta(&"upright", false))
 		_set_behind(sprite, pose.y > 0.5)
+		return
+	if sprite == main_hand and data and data.has_held_pose(_body.animation):
+		var held := data.held_pose(_body.animation, _body.frame)
+		sprite.transform = swing_transform(held.x, held.z, flip, sprite.get_meta(&"upright", false))
+		_set_behind(sprite, held.y > 0.5)
 		return
 	if sprite.get_meta(&"carry_down", false):
 		sprite.transform = swing_transform(CARRY_ANGLES.get(facing, 90.0), CARRY_LENGTH, flip)

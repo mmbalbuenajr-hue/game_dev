@@ -935,7 +935,10 @@ for _id, _one, _many, _all in (("garnet", "a garnet", "garnets", "garnets"), ("m
         ("ring_moonstone", "a moonstone ring", "moonstone rings", "moonstone rings"), ("amulet_toadstone", "a toadstone amulet", "toadstone amulets", "toadstone amulets"), ("home_chair", "a chair", "chairs", "chairs"),
         ("home_stool", "a stool", "stools", "stools"), ("home_round_table", "a small table", "small tables", "small tables"), ("home_chest", "a chest", "chests", "chests"), ("home_bench", "a bench", "benches", "benches"),
         ("home_rug_small", "a small rug", "small rugs", "small rugs"), ("home_banner", "a banner", "banners", "banners"), ("slime_core", "a slime core", "slime cores", "slime cores"),
-        ("carrot", "a carrot", "carrots", "carrots")):
+        ("carrot", "a carrot", "carrots", "carrots"), ("wheat", "a bag of wheat", "bags of wheat", "wheat"), ("pumpkin", "a pumpkin", "pumpkins", "pumpkins"), ("pea", "a bowl of peas", "bowls of peas", "peas"),
+        ("bean", "a bowl of beans", "bowls of beans", "beans"), ("onion", "an onion", "onions", "onions"), ("kale", "a bunch of kale", "bunches of kale", "kale"), ("apple", "an apple", "apples", "apples"),
+        ("flax", "a bundle of flax", "bundles of flax", "flax"), ("linen_cloth", "a piece of linen cloth", "pieces of linen cloth", "linen cloth"), ("wheat_bread", "a loaf of wheat bread", "loaves of wheat bread", "wheat bread"),
+        ("turnip", "a turnip", "turnips", "turnips"), ("any_grain", "a bag of grain", "bags of grain", "grain")):
     S["names"].setdefault(_id, [_one, _many, _all])
 S["you"].update({"jewels": "Can you make me a ring or an amulet?", "song": "Play me a song.", "tale": "Have you heard any good stories?", "enough": "Maybe later."})
 S["talk"]["song"] = ["Which one? I know them all! I wrote them all!", "A song! For you, always! Which one?"]

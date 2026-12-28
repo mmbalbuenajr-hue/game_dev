@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/flax.tres" id="1_cnjyy"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_0sqsl"]
+[ext_resource type="Resource" path="res://data/items/flax_seeds.tres" id="3_lh4t4"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/flax_0.png" id="4_1kgqc"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/flax_1.png" id="5_qghqg"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/flax_2.png" id="6_hjs2g"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/flax_3.png" id="7_xrmwu"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/flax_4.png" id="8_w0wvn"]
+
+[resource]
+script = ExtResource("2_0sqsl")
+id = &"flax"
+display_name = "Flax"
+stages = Array[Texture2D]([ExtResource("4_1kgqc"), ExtResource("5_qghqg"), ExtResource("6_hjs2g"), ExtResource("7_xrmwu"), ExtResource("8_w0wvn")])
+stage_days = Array[int]([0, 1, 2, 3, 5])
+seasons = Array[StringName]([&"spring", &"summer"])
+seed_item = ExtResource("3_lh4t4")
+harvest_item = ExtResource("1_cnjyy")
+harvest_count = 2

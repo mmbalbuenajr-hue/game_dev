@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/kale_seeds.png" id="1_st7xh"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_x64mj"]
+
+[resource]
+script = ExtResource("2_x64mj")
+id = &"kale_seeds"
+display_name = "Kale Seeds"
+description = "Grows in autumn and winter. Water daily."
+icon = ExtResource("1_st7xh")
+kind = 5
+max_stack = 99
+crop = &"kale"

@@ -15,4 +15,4 @@ tool = &"shovel"
 use_animation = &"tool_dig"
 base_damage = 2.0
 held_texture = ExtResource("3_held")
-grip = Vector2(3, 11)
+grip = Vector2(6, 12)

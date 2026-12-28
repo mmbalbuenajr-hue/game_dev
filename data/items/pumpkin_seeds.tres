@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pumpkin_seeds.png" id="1_fr3fu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_iudjj"]
+
+[resource]
+script = ExtResource("2_iudjj")
+id = &"pumpkin_seeds"
+display_name = "Pumpkin Seeds"
+description = "Grows in summer and autumn. Water daily."
+icon = ExtResource("1_fr3fu")
+kind = 5
+max_stack = 99
+crop = &"pumpkin"

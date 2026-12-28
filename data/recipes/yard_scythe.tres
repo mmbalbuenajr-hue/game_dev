@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_k31bp"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_gta5p"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="3_1irya"]
+[ext_resource type="Resource" path="res://data/items/scythe.tres" id="4_fvjxb"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_tm43e"]
+
+[resource]
+script = ExtResource("5_tm43e")
+id = &"yard_scythe"
+result = ExtResource("4_fvjxb")
+ingredients = Array[ExtResource("1_k31bp")]([ExtResource("2_gta5p"), ExtResource("3_1irya")])
+amounts = PackedInt32Array(4, 1)
+category = "Farmyard"

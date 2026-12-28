@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/onion.tres" id="1_nrhdj"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_l4tlr"]
+[ext_resource type="Resource" path="res://data/items/onion_seeds.tres" id="3_twf6i"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/onion_0.png" id="4_rnlox"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/onion_1.png" id="5_eo4dw"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/onion_2.png" id="6_n5uvm"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/onion_3.png" id="7_5whli"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/onion_4.png" id="8_dl7oh"]
+
+[resource]
+script = ExtResource("2_l4tlr")
+id = &"onion"
+display_name = "Onion"
+stages = Array[Texture2D]([ExtResource("4_rnlox"), ExtResource("5_eo4dw"), ExtResource("6_n5uvm"), ExtResource("7_5whli"), ExtResource("8_dl7oh")])
+stage_days = Array[int]([0, 1, 2, 3, 5])
+seasons = Array[StringName]([&"spring", &"summer", &"autumn"])
+seed_item = ExtResource("3_twf6i")
+harvest_item = ExtResource("1_nrhdj")

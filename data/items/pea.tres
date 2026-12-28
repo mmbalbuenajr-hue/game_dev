@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pea.png" id="1_2eh6x"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_jvw4p"]
+
+[resource]
+script = ExtResource("2_jvw4p")
+id = &"pea"
+display_name = "Peas"
+description = "Sweet when fresh. Dried, they last all winter."
+icon = ExtResource("1_2eh6x")
+kind = 4
+max_stack = 99
+eat_health = 5.0
+eat_stamina = 7.0
+food_group = &"veg"

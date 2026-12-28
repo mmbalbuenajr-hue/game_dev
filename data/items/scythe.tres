@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/scythe_held.png" id="1_7w1bg"]
+[ext_resource type="Texture2D" path="res://assets/art/items/scythe.png" id="2_llfgw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_e7ftg"]
+
+[resource]
+script = ExtResource("3_e7ftg")
+id = &"scythe"
+display_name = "Scythe"
+description = "Mows a wide strip of tall grass with every sweep."
+icon = ExtResource("2_llfgw")
+kind = 1
+tool = &"sickle"
+sweep_reach = 42.0
+sweep_arc = 170.0
+use_animation = &"attack_strike"
+base_damage = 4.0
+element = &"slash"
+held_texture = ExtResource("1_7w1bg")
+grip = Vector2(5, 13)

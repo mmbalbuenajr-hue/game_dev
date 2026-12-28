@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_rs82g"]
+[ext_resource type="Resource" path="res://data/items/flax.tres" id="2_2rq8d"]
+[ext_resource type="Resource" path="res://data/items/linen_cloth.tres" id="3_ioyad"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_w764d"]
+
+[resource]
+script = ExtResource("4_w764d")
+id = &"trade_linen_cloth"
+result = ExtResource("3_ioyad")
+ingredients = Array[ExtResource("1_rs82g")]([ExtResource("2_2rq8d")])
+amounts = PackedInt32Array(3)
+category = "Trades"

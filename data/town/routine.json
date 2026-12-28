@@ -8,7 +8,7 @@
    "name": "MAY DAY"
   },
   "together": {
-   "name": "SOWING TOGETHER",
+   "name": "HELPING IN THE FIELDS",
    "hours": 1,
    "who": [
     "osric",
@@ -24,7 +24,7 @@
   "work": {
    "osric": [
     {
-     "label": "PLOUGHING",
+     "label": "IN THE FIELDS",
      "tool": "hoe",
      "clip": "tool_chop",
      "outdoors": true,
@@ -103,14 +103,7 @@
   "work": {
    "osric": [
     {
-     "label": "WATERING THE FIELDS",
-     "tool": "wooden_bucket",
-     "clip": "",
-     "outdoors": true,
-     "at": "fields"
-    },
-    {
-     "label": "WEEDING",
+     "label": "IN THE FIELDS",
      "tool": "hoe",
      "clip": "tool_chop",
      "outdoors": true,
@@ -194,9 +187,23 @@
   "work": {
    "osric": [
     {
-     "label": "REAPING",
-     "tool": "sickle",
-     "clip": "attack_strike",
+     "label": "IN THE FIELDS",
+     "tool": "hoe",
+     "clip": "tool_chop",
+     "outdoors": true,
+     "at": "fields"
+    },
+    {
+     "label": "IN THE FIELDS",
+     "tool": "hoe",
+     "clip": "tool_chop",
+     "outdoors": true,
+     "at": "fields"
+    },
+    {
+     "label": "IN THE FIELDS",
+     "tool": "hoe",
+     "clip": "tool_chop",
      "outdoors": true,
      "at": "fields"
     },
@@ -273,6 +280,20 @@
   },
   "work": {
    "osric": [
+    {
+     "label": "THRESHING",
+     "tool": "hoe",
+     "clip": "tool_chop",
+     "outdoors": true,
+     "at": "fields"
+    },
+    {
+     "label": "THRESHING",
+     "tool": "hoe",
+     "clip": "tool_chop",
+     "outdoors": true,
+     "at": "fields"
+    },
     {
      "label": "SHOVELLING SNOW",
      "tool": "shovel",
@@ -404,6 +425,20 @@
   },
   "work": {
    "osric": [
+    {
+     "label": "THRESHING",
+     "tool": "hoe",
+     "clip": "tool_chop",
+     "outdoors": true,
+     "at": "fields"
+    },
+    {
+     "label": "THRESHING",
+     "tool": "hoe",
+     "clip": "tool_chop",
+     "outdoors": true,
+     "at": "fields"
+    },
     {
      "label": "COUNTING THE STORES",
      "tool": "",

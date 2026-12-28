@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/hay_fork_held.png" id="1_mrrix"]
+[ext_resource type="Texture2D" path="res://assets/art/items/hay_fork.png" id="2_wlcjq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_5m47f"]
+
+[resource]
+script = ExtResource("3_5m47f")
+id = &"hay_fork"
+display_name = "Hay Fork"
+description = "For hay and sheaves. Keep the points away from your feet."
+icon = ExtResource("2_wlcjq")
+kind = 1
+tool = &"fork"
+use_animation = &"attack_strike"
+base_damage = 4.0
+element = &"pierce"
+held_texture = ExtResource("1_mrrix")
+grip = Vector2(6, 14)

@@ -18,4 +18,4 @@ use_animation = &"attack_strike"
 base_damage = 3.0
 element = &"slash"
 held_texture = ExtResource("1_gc273")
-grip = Vector2(4, 12)
+grip = Vector2(2, 9)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/apple.png" id="1_j163c"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_hwi2a"]
+
+[resource]
+script = ExtResource("2_hwi2a")
+id = &"apple"
+display_name = "Apple"
+description = "Crisp and sweet, from the farm's old trees."
+icon = ExtResource("1_j163c")
+kind = 4
+max_stack = 99
+eat_health = 7.0
+eat_stamina = 10.0

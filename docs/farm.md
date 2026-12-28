@@ -8,24 +8,49 @@ walks through it and can't dig there (`FarmLand` asks `TownField.covers`).
 | Plots, their uneven outline, what closes them in, openings and gates | `TownPlan.PLOTS` (`border(id)`, `in_plot`), put up by `HomeStarter.fence_fields` |
 | Yard: barn, ricks, carts, plough, apple trees, lantern posts | `TownPlan.YARD` |
 | What grows when, plant spacing | `data/town/fields.json` (designer-editable) |
-| Earth, rows of plants, flowers by the walls, crows, straw in the wind, the farmer's tasks | `TownField` (`game/town/town_field.gd`) |
+| Earth, rows of plants, flowers by the walls, crows, straw in the wind | `TownField` (`game/town/town_field.gd`) |
+| Who does what, what lies about, the ox, the cart, the barn | `FieldWork`, `FieldHand` |
 | Wind, waves of light through ripe grain, parting, see-through, snow on plants | `game/town/crops.gdshader` |
 | Ridges and furrows, clods, straw, wet, snow | `game/town/soil.gdshader` |
 | Pictures | `tools/make_farm_art.py` from the sheets in `assets/art/farming/source/` |
 
 ## Growing
 
-`fields.json` gives each bed, per season, a list of `[day, crop, stage, part harvested]`. Between two days of the same crop everything runs on evenly; the harvest only
-in his working hours (`TownField.HOURS`), strip by strip from the north, leaving stubble and stooks. A new game starts with ripening wheat, flax and fat pumpkins.
-**Everything follows from the calendar**, so it isn't saved and co-op sends nothing. A row of plants is one baked picture among `Entities` (y-sorted); only rows that
-changed are baked again, three a look. Pumpkins came from the New World, after 1500: Manny wants them, so they stay (the one exception).
+`fields.json` gives each bed, per season, a list of `[day, crop, stage, part harvested]`. The crop and its stage follow from the calendar alone. The **part harvested is only the latest**: whoever works
+there is ahead of it (see "The work"); it counts when nobody is near, when time runs fast (T) or when days are skipped. `yield` is what one tile gives. A new game starts with ripening wheat, flax and fat pumpkins.
+A row of plants is one baked picture among `Entities` (y-sorted); only rows that changed are baked again, three a look. Pumpkins came from the New World, after 1500: Manny wants them, so they stay (the one exception).
 
 New crop: a row of six pictures (sprouts, young, half, nearly, ripe, remains) in the art tool, its `spacing`, and beds that use it. `tall` crops slow a walker (`WADE`).
 
-## The farmer
+## The work (`FieldWork`, `FieldHand`, `game/town/`)
 
-Osric's work in the fields is `"at": "fields"` in `routine.json`: `TownField.work()` says what there is to do today (REAPING where cut and uncut meet, HARVESTING, PLOUGHING on bare
-earth, WEEDING, WATERING). Whoever helps him ("together") does the same.
+What the farmer does is real: **grain falls only where somebody cuts it, and nothing gets into the stores before somebody has carried it there.** `bed["done"]` says how far each row is: 0-1 harvested, -2 ploughed,
+-3 sown, -4 harrowed.
+
+- `FieldWork.plan(hand)` gives a townsman his next piece of work as a list of small acts (`["go", at]`, `["do", style, times, tool, on_hit]`, `["load", what]`, `["run", callable]` ...); `FieldHand.tick` does them one by one.
+  `Townsman.hand` is set while he works in the fields. What is taken in hand is in `claims` (a row, a pile, the cart, the ox, the barn): one man to each.
+- **Reaping**: from the south northward, so one sees them before the standing corn; several reapers go one behind the other like steps. Swaths are tied (`swath` -> sheaf on the shoulder -> `stook`), stooks are forked onto the
+  **handcart** (there is one, eight sides, `handcart.png`) and brought to the field barn. Flax is pulled, not cut.
+- **Vegetables** are pulled on his knees into a basket, **pumpkins** cut one by one into the cart; every other load goes to Jocelin's stall, the rest to the granary. Three baskets a day are picked for the pot from what stands ripe.
+- **Threshing**: sheaves wait in the `barn`; two at a time under the flail, before the barn or, in the rain, in the granary; the sack is carried to the granary. A dozen sheaves are kept for wet days and winter.
+- **Ploughing**: the ox (`ox.png`, home by the barn) draws the plough, two rows a pass, up and down; a helper sows from a basket at his hip behind it; then the harrow. The small beds are dug with the spade.
+- Weeding (hoe), watering (bucket) when nothing presses; apples in autumn.
+- **Helpers**: at the common hour ("together" in `routine.json`), and in the evening when the harvest is on (`lend_hand`, `Settlement.evening_odds`, `FieldWork.ABLE`). Osric likes them for it.
+- **How a stroke looks**: `FieldHand.STYLES`: clip, frames, the tool's angle in each frame (seen from any side by `tool_pose`), which frame strikes, the sound. A new kind of work needs a line there.
+- **Unwatched** (nobody within `NEAR` x 1.15): `keep_up` and `hour` reckon the same work quietly, so the town never goes hungry.
+- Merchant: `fill_stall` gives her a few of whatever the granary has more than ten of; `plenty` makes it cheap when there is much and dear when there is little.
+- Co-op: the host works; guests get `&"field"` (rows, piles, barn) and `&"ox"`, and the name of the style with each townsman's state. Saved with the settlement (`fields`).
+
+## The goods
+
+Every plant on the farm is an item with seeds: wheat, barley, cabbage, pumpkin, carrot, leek, pea, flax, turnip, onion, bean, kale; and apples. Made by `tools/farm_goods_builder.gd`; prices in `data/town/prices.json`. Wheat and barley are
+both "any grain", nearly all the others "any vegetable". Flax becomes linen cloth (workbench, or Edith) and that a linen tunic. The hunter's own crops use the farm's pictures (`make_fieldwork_art.py`).
+Not made yet, but wanted by Manny: the same plants growing wild where they make sense, and the hunter helping with the harvest for a share.
+
+## Tools
+
+`tools/make_fieldwork_art.py` makes every tool from one sheet: a 20 x 20 icon and a picture in the hand as long as the thing is beside a man of 27 px (15 px to the metre; axe 0.9 m, hoe 1.6 m). `tools/clean_tool_clips.py` took the ghost of a
+second, blurry tool out of the digging clip. Scythe (wide strip of tall grass), threshing flail and hay fork can be made at the workbench.
 
 ## Pieces (all craftable, Farmyard tab)
 

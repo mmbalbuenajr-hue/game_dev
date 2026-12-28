@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wheat.png" id="1_5hqkh"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_503lh"]
+
+[resource]
+script = ExtResource("2_503lh")
+id = &"wheat"
+display_name = "Wheat"
+description = "Threshed and clean. It makes the best bread."
+icon = ExtResource("1_5hqkh")
+kind = 4
+max_stack = 99
+eat_health = 4.0
+eat_stamina = 8.0
+food_group = &"grain"

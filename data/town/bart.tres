@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
-[ext_resource type="SpriteFrames" path="res://data/town/looks/bart.tres" id="90_figure"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_abed.png" id="91_abed"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_jbsip"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_x7ijy"]
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_0nmxp"]
 [ext_resource type="Script" path="res://game/town/townsman_data.gd" id="4_3vfns"]
+[ext_resource type="SpriteFrames" path="res://data/town/looks/bart.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_abed.png" id="91_abed"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_portrait.png" id="92_portrait"]
 
 [resource]
 script = ExtResource("4_3vfns")
@@ -32,13 +32,13 @@ makes = Array[Dictionary]([{
 "count": 3.0,
 "item": &"ale",
 "needs": {
-&"barley": 2
+&"any_grain": 2
 }
 }, {
 "count": 2.0,
 "item": &"barley_bread",
 "needs": {
-&"barley": 2
+&"any_grain": 2
 }
 }, {
 "count": 2.0,
@@ -52,7 +52,7 @@ makes = Array[Dictionary]([{
 "item": &"fish_pie",
 "needs": {
 &"any_fish": 1,
-&"barley": 1
+&"any_grain": 1
 }
 }, {
 "count": 1.0,
@@ -90,7 +90,8 @@ makes = Array[Dictionary]([{
 keeps = {
 &"ale": 4,
 &"barley": 6,
-&"carrot": 3
+&"carrot": 3,
+&"wheat": 6
 }
 likes = Array[StringName]([&"pewter_plate", &"clay_jug"])
 starts_with = {

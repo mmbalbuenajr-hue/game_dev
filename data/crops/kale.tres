@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/kale.tres" id="1_nmlyr"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_afvms"]
+[ext_resource type="Resource" path="res://data/items/kale_seeds.tres" id="3_xq0pj"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/kale_0.png" id="4_oqjxj"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/kale_1.png" id="5_dmktf"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/kale_2.png" id="6_skofo"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/kale_3.png" id="7_47moc"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/kale_4.png" id="8_jf8ia"]
+
+[resource]
+script = ExtResource("2_afvms")
+id = &"kale"
+display_name = "Kale"
+stages = Array[Texture2D]([ExtResource("4_oqjxj"), ExtResource("5_dmktf"), ExtResource("6_skofo"), ExtResource("7_47moc"), ExtResource("8_jf8ia")])
+stage_days = Array[int]([0, 1, 3, 4, 5])
+seasons = Array[StringName]([&"autumn", &"winter"])
+hardy = true
+seed_item = ExtResource("3_xq0pj")
+harvest_item = ExtResource("1_nmlyr")

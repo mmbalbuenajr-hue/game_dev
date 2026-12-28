@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pumpkin.png" id="1_3wn73"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_j7t5u"]
+
+[resource]
+script = ExtResource("2_j7t5u")
+id = &"pumpkin"
+display_name = "Pumpkin"
+description = "Heavy and sweet. One feeds a whole table."
+icon = ExtResource("1_3wn73")
+kind = 4
+max_stack = 99
+eat_health = 12.0
+eat_stamina = 8.0
+food_group = &"veg"

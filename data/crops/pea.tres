@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/pea.tres" id="1_k61cl"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_7rvxs"]
+[ext_resource type="Resource" path="res://data/items/pea_seeds.tres" id="3_xlh0v"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pea_0.png" id="4_tk1j5"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pea_1.png" id="5_4734b"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pea_2.png" id="6_w2xcj"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pea_3.png" id="7_hkghm"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pea_4.png" id="8_qtlev"]
+
+[resource]
+script = ExtResource("2_7rvxs")
+id = &"pea"
+display_name = "Peas"
+stages = Array[Texture2D]([ExtResource("4_tk1j5"), ExtResource("5_4734b"), ExtResource("6_w2xcj"), ExtResource("7_hkghm"), ExtResource("8_qtlev")])
+seasons = Array[StringName]([&"spring", &"summer"])
+seed_item = ExtResource("3_xlh0v")
+harvest_item = ExtResource("1_k61cl")
+harvest_count = 2

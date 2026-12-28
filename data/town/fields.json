@@ -2,29 +2,39 @@
 "about": "What grows on the farmer's plots (TownPlan.PLOTS), bed by bed: 'rows' are tiles counted from the plot's first row inside its walls. For each season a list of [day of the season, crop, stage, part already harvested]. Stage 0 sprouts, 1 young, 2 half grown, 3 nearly ripe, 4 ripe, 5 what is left over; between two days of the same crop it grows on evenly. An empty crop is ploughed earth. 'spacing' is [px from plant to plant, px from row to row], 'tall' slows down whoever wades through it.",
 "spacing": {"wheat": [7, 8], "barley": [8, 8], "flax": [7, 8], "cabbage": [16, 13], "pumpkin": [27, 16], "carrot": [12, 11], "leek": [9, 11], "pea": [21, 18], "turnip": [15, 11], "onion": [10, 10], "bean": [17, 12], "kale": [17, 12]},
 "tall": ["wheat", "barley", "flax"],
+"yield_about": "How many of it one tile gives. The part harvested in 'seasons' is only the latest: whoever works there is ahead of it (FieldWork).",
+"yield": {"wheat": 2.0, "barley": 2.0, "flax": 1.5, "cabbage": 2, "pumpkin": 0.9, "carrot": 3, "leek": 3, "pea": 3, "turnip": 2, "onion": 3, "bean": 2.5, "kale": 2},
+"words": {
+	"help": ["Osric! I have some time. What can I do?", "Many hands, light work. Move over!", "My own work is done. Let me help you.", "I will help until it gets dark."],
+	"thanks": ["You came! Take a sickle.", "Good to see you. Start at that end.", "Thank you, friend. I will not forget this."],
+	"reap": ["Good wheat this year. Feel how heavy it is!", "Cut low. The straw is worth something too.", "Mind the birds. They nest in here."],
+	"load": ["That is a full cart!", "Slowly! Do not lose any on the way.", "The barn is getting full. I like that."],
+	"plough": ["Come on, old friend. One more line.", "Straight... straight... good ox!", "This soil is good. Smell it!"],
+	"done": ["That was the last of it! Bread for the winter!", "All in! Tonight I sleep like a stone."]
+},
 "beds": [
 {"plot": "great_field", "rows": [0, 8], "seasons": {
-	"spring": [[1, "wheat", 3.4, 0], [4, "wheat", 4, 0], [8, "wheat", 4, 0], [12.6, "wheat", 4, 1], [14, "", 0, 0]],
-	"summer": [[1, "", 0, 0], [2, "barley", 0, 0], [6, "barley", 1.6, 0], [15, "barley", 3.4, 0]],
-	"autumn": [[1, "barley", 3.5, 0], [4, "barley", 4, 0], [6, "barley", 4, 0], [11.6, "barley", 4, 1], [13, "", 0, 0]],
+	"spring": [[1, "wheat", 3.4, 0], [3, "wheat", 4, 0], [4, "wheat", 4, 0], [9, "wheat", 4, 1]],
+	"summer": [[1, "barley", 0, 0], [6, "barley", 1.6, 0], [15, "barley", 3.4, 0]],
+	"autumn": [[1, "barley", 3.5, 0], [2, "barley", 4, 0], [3, "barley", 4, 0], [8, "barley", 4, 1]],
 	"winter": [[1, "wheat", 0, 0], [15, "wheat", 0.7, 0]],
 	"long_dusk": [[1, "wheat", 5, 0]]}},
 {"plot": "strips", "rows": [0, 3], "seasons": {
-	"spring": [[1, "flax", 2.6, 0], [3, "flax", 3, 0], [8, "flax", 3.2, 0], [10, "flax", 4, 0], [13.6, "flax", 4, 1]],
-	"summer": [[1, "bean", 1.2, 0], [6, "bean", 3, 0], [10, "bean", 4, 0], [11, "bean", 4, 0], [14.6, "bean", 4, 1]],
+	"spring": [[1, "flax", 2.6, 0], [3, "flax", 3, 0], [6, "flax", 3.4, 0], [8, "flax", 4, 0], [11, "flax", 4, 1]],
+	"summer": [[1, "bean", 1.2, 0], [6, "bean", 3, 0], [9, "bean", 4, 0], [10, "bean", 4, 0], [13, "bean", 4, 1]],
 	"autumn": [[1, "kale", 2.4, 0], [8, "kale", 4, 0]],
 	"winter": [[1, "kale", 4, 0], [8, "kale", 4, 0], [13, "kale", 4, 1]],
 	"long_dusk": [[1, "", 0, 0]]}},
 {"plot": "strips", "rows": [4, 7], "seasons": {
-	"spring": [[1, "pumpkin", 4, 0], [9, "pumpkin", 4, 0], [12.5, "pumpkin", 4, 1]],
+	"spring": [[1, "pumpkin", 4, 0], [6, "pumpkin", 4, 1]],
 	"summer": [[1, "pumpkin", 0.6, 0], [8, "pumpkin", 2.4, 0], [15, "pumpkin", 3.4, 0]],
 	"autumn": [[1, "pumpkin", 3.6, 0], [3, "pumpkin", 4, 0], [8, "pumpkin", 4, 0], [12, "pumpkin", 4, 1]],
 	"winter": [[1, "", 0, 0]],
 	"long_dusk": [[1, "pumpkin", 5, 0]]}},
 {"plot": "low_field", "rows": [0, 6], "seasons": {
 	"spring": [[1, "wheat", 1.4, 0], [15, "wheat", 2.6, 0]],
-	"summer": [[1, "wheat", 2.8, 0], [5, "wheat", 3.6, 0], [8, "wheat", 4, 0], [9.5, "wheat", 4, 0], [13.6, "wheat", 4, 1]],
-	"autumn": [[1, "turnip", 3, 0], [6, "turnip", 4, 0], [10, "turnip", 4, 0], [14, "turnip", 4, 1]],
+	"summer": [[1, "wheat", 2.8, 0], [5, "wheat", 3.6, 0], [7, "wheat", 4, 0], [8, "wheat", 4, 0], [12, "wheat", 4, 1]],
+	"autumn": [[1, "turnip", 3, 0], [6, "turnip", 4, 0], [8, "turnip", 4, 0], [13, "turnip", 4, 1]],
 	"winter": [[1, "", 0, 0]],
 	"long_dusk": [[1, "", 0, 0]]}},
 {"plot": "garden", "rows": [0, 0], "seasons": {

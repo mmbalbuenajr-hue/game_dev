@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pea_seeds.png" id="1_vo1ti"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_qdo23"]
+
+[resource]
+script = ExtResource("2_qdo23")
+id = &"pea_seeds"
+display_name = "Pea Seeds"
+description = "Grows in spring and summer. Water daily."
+icon = ExtResource("1_vo1ti")
+kind = 5
+max_stack = 99
+crop = &"pea"

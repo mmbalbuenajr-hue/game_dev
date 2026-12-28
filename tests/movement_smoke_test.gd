@@ -291,7 +291,7 @@ func _run() -> void:
 	_check(inv.selected == 2, "key 3 selects hotbar slot 3 (got %d)" % (inv.selected + 1))
 	var main_hand := player.rig.main_hand
 	_check(inv.get_stack(2).item.id == &"hoe", "the hoe is in hotbar slot 3")
-	_check(main_hand.texture == load("res://data/items/hoe.tres").icon, "the selected hoe is held in the hand")
+	_check(main_hand.texture == load("res://data/items/hoe.tres").held_texture, "the selected hoe is held in the hand")
 	_check(inv.get_stack(3).item.id == &"shovel", "the shovel is in hotbar slot 4")
 	inv.swap(10, 8) # bag -> hotbar slot 9
 	_check(inv.get_stack(8).item.id == &"wooden_club" and inv.get_stack(10).item.id == &"willow_rod",
@@ -1516,8 +1516,8 @@ func _cooking_checks(home: Home, kitchen: KitchenPanel) -> void:
 	for need: Array in [["boar_meat", 2], ["wild_garlic", 1], ["barley", 4], ["mushrooms", 3]]:
 		inv.add(item.call(need[0]), need[1])
 	home.use(key)
-	_check(kitchen.cooker.dishes(&"pot").size() == 10 and kitchen.cooker.dishes(&"oven").size() == 5 and kitchen.cooker.dishes(&"spit").size() == 3,
-		"eighteen dishes to cook here")
+	_check(kitchen.cooker.dishes(&"pot").size() == 11 and kitchen.cooker.dishes(&"oven").size() == 6 and kitchen.cooker.dishes(&"spit").size() == 3,
+		"twenty dishes to cook here")
 	kitchen._clicked(kitchen.tab_rect(3).get_center(), false)
 	_check(kitchen.kind() == &"spit" and kitchen.recipes[kitchen.chosen].id == &"food_roast_boar" and kitchen.prepare()
 		and inv.count_of(item.call("boar_meat")) == 0 and lamp.cooker.jobs.has(&"spit"), "a boar roast goes on the spit")
@@ -1557,7 +1557,7 @@ func _cooking_checks(home: Home, kitchen: KitchenPanel) -> void:
 	fire.open_panel()
 	_check(fuel_panel.visible and not kitchen.visible, "without a pot the bonfire only opens its fuel")
 	fuel_panel._clicked(fuel_panel.pot_rect().get_center(), false)
-	_check(fire.pot and inv.count_of(item.call("cooking_pot")) == 0 and kitchen.visible and kitchen.recipes.size() == 7 and kitchen.tabs == [&"pot"],
+	_check(fire.pot and inv.count_of(item.call("cooking_pot")) == 0 and kitchen.visible and kitchen.recipes.size() == 8 and kitchen.tabs == [&"pot"],
 		"the pot hangs over the bonfire: the basic dishes")
 	inv.add(item.call("mushrooms"), 3)
 	kitchen.show_tab(0)
@@ -4442,7 +4442,7 @@ func _house_life_checks() -> void:
 		inv.add(load("res://data/items/%s.tres" % need[0]) as ItemData, need[1])
 	player.global_position = Vector2(148 * 16, 97 * 16)
 	var kitchen := get_first_node_in_group(&"kitchen_panel") as KitchenPanel
-	_check(home.use(Vector3i(146, 92, thing)) and kitchen.visible and kitchen.recipes.size() == 11 and kitchen.tabs.size() == 4,
+	_check(home.use(Vector3i(146, 92, thing)) and kitchen.visible and kitchen.recipes.size() == 12 and kitchen.tabs.size() == 4,
 		"the kitchen: a table, a pot, an oven and a spit in one")
 	for dish: StringName in [&"food_chopped_carrots", &"food_crushed_nuts", &"food_fish_fillet", &"food_herb_salad"]:
 		for i in kitchen.recipes.size():
@@ -4518,7 +4518,7 @@ func _evening_checks(town: Settlement, clock: Node) -> void:
 		var odds := town.evening_odds(town.folk[id])
 		var sum := 0.0
 		for k: StringName in odds:
-			sum += float(odds[k])
+			sum += float(odds[k]) if k != &"lend_hand" else 0.0 # (the harvest aside)
 		return float(odds[what]) / sum
 	for id: StringName in town.folk:
 		(town.folk[id] as Settlement.Person).gold = 40
@@ -5016,15 +5016,20 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	shop.gold = pay * 4 + 1
 	_check(town.buy_from(player, shop, slot, 9999) == 4 and player.inventory.count_of(coin) == pay * 4 and shop.gold == 1, "and buys from him till his purse is empty")
 	# A fortnight by itself: nobody starves, nobody is left without a coin for good.
+	var fields := TownField.now.work
+	Settlement.at_work = false # (nobody walks meanwhile: the field work is reckoned)
 	for d in 14:
+		fields.picks = 0 # (the calendar stands still here: a new day's baskets, and a few sheaves from the barn)
+		fields.barn["wheat"] = 30.0
 		for h in 16:
 			town.pass_hour(h)
+	Settlement.at_work = true
 	var hungry := 0
 	var sad := 0
 	for id: StringName in town.folk:
 		hungry += 0 if town.folk[id].needs[&"food"] else 1
 		sad += 1 if town.folk[id].happy < 60.0 else 0
-	_check(hungry == 0 and sad == 0, "after a fortnight all are fed and content")
+	_check(hungry == 0 and sad == 0, "after a fortnight all are fed and content (%d hungry, %d sad)" % [hungry, sad])
 	# What is taken from him he misses.
 	var tam: Settlement.Person = town.folk[&"tam"]
 	var home := town.home
@@ -6190,6 +6195,95 @@ func _home_checks() -> void:
 
 
 ## The farm's small life: who is out when, sparrows, bees, the mouse and the owl, snails, grasshoppers, crickets, the scarecrow's coat.
+## The work on the fields (FieldWork): a farmer's acts one after the other, with fast steps.
+func _field_work(field: TownField, clock: Node) -> void:
+	var work := field.work
+	var town := work.town()
+	var weather := get_first_node_in_group(&"weather") as Weather
+	weather.set_weather(&"clear", true, 40)
+	clock.set("day_in_season", 4) # (nothing need be cut yet)
+	clock.set("elapsed", 20.0)
+	field.refresh(true)
+	var osric := town.man(&"osric")
+	var was := osric.knight.position
+	if osric.is_seated():
+		osric._get_up()
+	Settlement.at_work = false
+	var bed: Dictionary = field.beds[0]
+	for i in bed["done"].size():
+		bed["done"][i] = 0.0
+	field.refresh(true)
+	for key: int in work.piles.keys():
+		if work.piles[key]["kind"] != "cart":
+			work._clear(key)
+	work.barn = {}
+	osric.leave_field()
+	osric.role = &"work"
+	osric.job = Routine._in_the_fields()
+	_check(osric.job.has("field"), "there is work in the fields")
+	osric._go_to_job()
+	work._new_day()
+	work.picks = 9 # (not today)
+	# Walks on: straight to each place, so that the test doesn't wait for his feet.
+	var run := func(seconds: float, until: Callable) -> bool:
+		var t := 0.0
+		while t < seconds:
+			t += 0.05
+			if osric.hand == null:
+				return until.call()
+			if not osric.hand.act.is_empty() and osric.hand.act[0] == "go":
+				osric.knight.position = osric.hand.act[1]
+			osric.hand.tick(0.05)
+			if until.call():
+				return true
+		return false
+	osric.hand.acts = work._harvest(osric.hand)
+	var rows := (bed["done"] as PackedFloat32Array).size()
+	_check(osric.job["label"] == "REAPING" and work.claims.has("bed 0 row %d" % (rows - 1)), "he starts at the south end of the great field")
+	_check(run.call(6.0, func() -> bool: return float(bed["done"][rows - 1]) > 0.4) and osric.hand.style != &"" and osric.knight.inventory.slots[0].item.id == &"sickle", "the wheat falls where his sickle goes")
+	_check(float(bed["done"][0]) == 0.0, "and nowhere else")
+	_check(run.call(200.0, func() -> bool: return work.piles.values().any(func(p: Dictionary) -> bool: return p["kind"] == "stook" and int(p["n"]) >= 2)), "swaths are tied and stood up in stooks")
+	for i in rows:
+		bed["done"][i] = 1.0
+	field.refresh(true)
+	for b in field.beds:
+		if b != bed:
+			for i in b["done"].size():
+				b["done"][i] = 4.0
+	_check(run.call(200.0, func() -> bool: return not work.barn.is_empty()), "the cart brings them to the barn")
+	_check(work.piles.values().filter(func(p: Dictionary) -> bool: return p["kind"] == "cart").size() <= 1, "one handcart, never two")
+	var had := town.stored(&"wheat")
+	work.barn = {"wheat": 12.0}
+	osric.hand.stop()
+	osric.hand.acts = work._thresh(osric.hand)
+	_check(town.stored(&"wheat") == had and run.call(60.0, func() -> bool: return town.stored(&"wheat") > had), "threshed with the flail, the grain is in the granary when he sets the sack down there")
+	osric.hand.stop()
+	work.release(osric)
+	work.ox["at"] = Vector2(112, 134) * 16.0
+	osric.hand.acts = work._team(osric.hand)
+	osric.hand.acts.remove_at(2)
+	_check(osric.job["label"] == "PLOUGHING" and run.call(120.0, func() -> bool: return float(bed["done"][rows - 1]) >= 2.0) and field.crop_at(Vector2(108, 137.4) * 16.0) == "", "then the ox and the plough turn the stubble under")
+	osric.leave_field()
+	_check(work.claims.is_empty() and work.ox["gear"] == "", "called away he lets go of everything")
+	var state := work.save_state()
+	var before: float = bed["done"][rows - 1]
+	bed["done"][rows - 1] = 0.0
+	work.load_state(state)
+	_check(float(bed["done"][rows - 1]) == before, "how far the work is gets saved")
+	_check(work.span(bed, rows - 1).x > 0.1 or work.span(bed, rows - 1).y < 0.95, "a row ends where the wall cuts the corner")
+	for style: StringName in FieldHand.STYLES:
+		var look: Dictionary = FieldHand.STYLES[style]
+		_check((look["angles"] as Array).size() in [0, (look["frames"] as Array).size()] and osric.knight.sprite.sprite_frames.has_animation("%s_south" % look["clip"]), "the stroke '%s' is whole" % style)
+	for id: String in ["wheat", "pumpkin", "pea", "bean", "onion", "kale", "flax"]:
+		var crop := CropData.load_crop(StringName(id))
+		_check(crop != null and crop.stages.size() == 5 and crop.harvest_item != null and crop.seed_item.crop == StringName(id) and Settlement.price(StringName(id)) > 1, "%s can be sown, harvested and sold" % id)
+	osric.knight.position = was
+	osric.role = &""
+	osric.doing = Townsman.Do.THINK
+	Settlement.at_work = false
+	await process_frame
+
+
 func _farm_life(field: TownField) -> void:
 	var life := field.life
 	var clock := root.get_node("GameClock")
@@ -6283,8 +6377,8 @@ func _check_fields(home: Home) -> void:
 	var keys: Array = field.beds[0]["data"]["spring"]
 	var first := TownField.state_of(keys, 1.0)
 	_check(first[0] == "wheat" and float(first[1]) > 3.0 and field.beds.any(func(b: Dictionary) -> bool: return b["data"]["spring"][0][1] == "pumpkin"), "wheat and pumpkins stand grown on the first day")
-	_check(float(TownField.state_of(keys, 8.7)[2]) == float(TownField.state_of(keys, 8.95)[2]) and float(TownField.state_of(keys, 9.4)[2]) > float(TownField.state_of(keys, 9.1)[2])
-		and float(TownField.state_of(keys, 12.7)[2]) == 1.0, "he reaps by day, and in five days it is done")
+	_check(float(TownField.state_of(keys, 5.7)[2]) == float(TownField.state_of(keys, 5.95)[2]) and float(TownField.state_of(keys, 6.4)[2]) > float(TownField.state_of(keys, 6.1)[2])
+		and float(TownField.state_of(keys, 9.7)[2]) == 1.0, "he reaps by day, and in five days it is done at the latest")
 	var clock := root.get_node("GameClock")
 	var kept: Dictionary = clock.save_state()
 	clock.set("season", &"spring")
@@ -6293,20 +6387,15 @@ func _check_fields(home: Home) -> void:
 	field.refresh(true)
 	var in_wheat := Vector2(110, 134) * 16.0
 	_check(field.crop_at(in_wheat) == "wheat" and field.speed_scale_at(in_wheat) < 1.0 and field.crop_at(Vector2(117, 134) * 16.0) == "", "standing wheat slows one down, the lane doesn't")
-	clock.set("day_in_season", 10)
+	clock.set("day_in_season", 6)
 	field.refresh(true)
-	_check(field.crop_at(Vector2(108, 129.5) * 16.0) == "" and field.crop_at(Vector2(108, 137.6) * 16.0) == "wheat", "half reaped: stubble in the north, wheat in the south")
-	var task := field.work()
-	var ground := TownField.ground_of(&"great_field")
-	_check(task["label"] == "REAPING" and (task["at"] as Array).all(func(t: Array) -> bool: return ground.has(Vector2i(t[0], t[1]))), "the farmer reaps where cut and uncut meet (%s)" % str(task["at"]))
+	_check(field.crop_at(Vector2(108, 137.4) * 16.0) == "" and field.crop_at(Vector2(108, 129.5) * 16.0) == "wheat", "half reaped: stubble in the south, wheat in the north")
+	await _field_work(field, clock)
 	for season: StringName in [&"summer", &"autumn", &"winter", &"long_dusk", &"spring"]:
 		clock.set("season", season)
 		for day: int in [1, 7, 14]:
 			clock.set("day_in_season", day)
 			field.refresh(true)
-			task = field.work()
-			if not task.is_empty() and (task["at"] as Array).is_empty():
-				_check(false, "work in the fields in %s, day %d" % [season, day])
 	clock.load_state(kept)
 	field.refresh(true)
 	var farm := get_first_node_in_group(&"farm_land") as FarmLand

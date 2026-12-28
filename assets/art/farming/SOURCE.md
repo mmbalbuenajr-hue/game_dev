@@ -37,3 +37,9 @@ brought to the game's colours by `tools/make_farm_art.py` from sheets made with 
 | barn_apple_cart.png | TDpkvTzdI5cPz1H6Vioa |
 | things.png | lDAleAfCkmK5ehUHR68R |
 | (look of the whole, not in the repo) | tVuLV9Iz5AdfuYauUBpb, Dm7hRTiGsAHsGgV6m9M9 |
+
+## Tools, ox and goods (28 December 2026)
+
+OpenArt, model `gpt-image-2-5-sunburst`, text to image, 2k, medium: `source/tools_sheet.png` (history `1jrlcRSxjsp4ptRHVHV5`, 1:1) and `source/ox_goods_sheet.png` (`6mcVY0Lkk5bpD9qBvK93`, 4:3).
+Cut, made small and outlined by `tools/make_fieldwork_art.py`: tool icons and `*_held.png`, crops, seeds, dishes, `loads.png` (+ `data/town/field_loads.json`), `ox.png` (6 walk, stand, low, graze, chew, tail, lie; 48 x 32),
+`<crop>_0..4.png` (from `plants.png`). `handcart.png` (8 sides x empty, sheaves, sacks, pumpkins, roots; 48 px) is a small solid model drawn by the same tool.

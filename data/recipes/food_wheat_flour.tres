@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_wie3e"]
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="2_vqelf"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="3_wmsq8"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_7nrm0"]
+
+[resource]
+script = ExtResource("4_7nrm0")
+id = &"food_wheat_flour"
+result = ExtResource("3_wmsq8")
+result_count = 3
+ingredients = Array[ExtResource("1_wie3e")]([ExtResource("2_vqelf")])
+amounts = PackedInt32Array(2)
+station = &"kitchen"
+category = "1f"

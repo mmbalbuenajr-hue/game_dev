@@ -22,13 +22,14 @@ const FOLK := "res://data/town/"
 const PRICES := "res://data/town/prices.json"
 const ITEM := "res://data/items/%s.tres"
 const COIN := &"coin"
-const STALL_ROOM := 24 ## kinds of goods the merchant has room for
+const STALL_ROOM := 40 ## kinds of goods the merchant has room for
 const STALL_STACK := 40
 const WARES := 12 ## of one kind a townsman keeps to sell
 const BUYS_AT := 0.6 ## of the price, what the merchant pays
 const TELL := 0.12
-const SEEDS := {&"spring": [&"cabbage_seeds", &"carrot_seeds", &"turnip_seeds"], &"summer": [&"carrot_seeds", &"barley_seeds"],
-	&"autumn": [&"turnip_seeds", &"leek_seeds", &"cabbage_seeds"], &"winter": [&"leek_seeds"], &"long_dusk": [&"leek_seeds"]}
+const SEEDS := {&"spring": [&"cabbage_seeds", &"carrot_seeds", &"turnip_seeds", &"wheat_seeds", &"pea_seeds", &"bean_seeds", &"flax_seeds", &"onion_seeds"],
+	&"summer": [&"carrot_seeds", &"barley_seeds", &"wheat_seeds", &"pumpkin_seeds", &"bean_seeds", &"onion_seeds"],
+	&"autumn": [&"turnip_seeds", &"leek_seeds", &"cabbage_seeds", &"kale_seeds", &"pumpkin_seeds", &"onion_seeds"], &"winter": [&"leek_seeds", &"kale_seeds"], &"long_dusk": [&"leek_seeds", &"kale_seeds"]}
 ## What the caravan brings now and then.
 const FOREIGN: Array[StringName] = [&"clay_jug", &"pewter_cup", &"pewter_plate", &"wooden_bowl", &"book_red", &"book_green", &"book_blue", &"book_brown", &"scrolls", &"torch",
 	&"earthworm", &"wooden_bucket", &"sickle", &"great_tome"]
@@ -311,6 +312,8 @@ func evening_odds(p: Person) -> Dictionary:
 		&"shop": 10.0 * (1.8 if not p.needs[&"luxury"] or not p.needs[&"equipment"] else 0.8),
 		&"stroll": 10.0,
 	}
+	if TownField.now and p.data.id in FieldWork.ABLE and p.energy > 30.0 and TownField.now.work.wants_help(): # the harvest won't wait
+		odds[&"lend_hand"] = 45.0 * (0.6 + p.morale / 160.0)
 	for what: StringName in odds:
 		odds[what] = float(odds[what]) * float(by_season.get(what, 1.0)) * float((p.data.evenings.get(season(), {}) as Dictionary).get(what, 1.0))
 	if wet: # nobody stands about in it
@@ -505,10 +508,14 @@ func pass_hour(hour: int) -> void:
 				store(&"hay", 4)
 		if role(p, hour) in [&"work", &"meal", &"together"]: # (a bite at noon and a hand lent cost his trade nothing)
 			work(p)
+	if hour > 0 and hour < Routine.market(season(), night) and TownField.now:
+		TownField.now.work.hour()
 	if hour == Routine.market(season(), night):
 		for id: StringName in folk:
 			share_out(folk[id])
 		_market()
+		if TownField.now:
+			TownField.now.work.fill_stall()
 	elif is_evening(hour) and hour < Routine.home_again(night):
 		_leisure(hour)
 	elif hour == Routine.home_again(night):
@@ -588,7 +595,7 @@ func _kinds_of(id: StringName) -> Array:
 	var it := item(id)
 	if it == null or it.any_of == &"":
 		return [id]
-	return {&"fish": [&"mud_carp", &"silver_roach", &"reed_perch", &"spotted_tench"], &"veg": [&"carrot", &"cabbage", &"turnip", &"leek"]}.get(it.any_of, [])
+	return {&"fish": [&"mud_carp", &"silver_roach", &"reed_perch", &"spotted_tench"], &"veg": [&"carrot", &"cabbage", &"turnip", &"leek", &"pea", &"bean", &"onion", &"kale", &"pumpkin"], &"grain": [&"barley", &"wheat"]}.get(it.any_of, [])
 
 
 ## 0 .. about 2: his mood, his tools and the season.
@@ -763,6 +770,11 @@ func _leisure(hour: int) -> void:
 				p.happy += 2.0 if good else 0.0
 			&"feast":
 				p.happy += 4.0
+			&"lend_hand": # tired, and glad of it: bread and ale at the field's edge
+				p.happy += 2.5
+				p.energy = maxf(p.energy - 4.0, 0.0)
+				p.fed = minf(p.fed + 0.3, 2.0)
+				minds.grow(folk[&"osric"], p, 1.0)
 			_:
 				good = p == cook or p == shop # his guests are company enough
 		p.happy = minf(p.happy, 100.0)
@@ -851,6 +863,8 @@ func _caravan() -> void:
 		_restock(shop, id, 12)
 	for i in 3:
 		_restock(shop, FOREIGN[_rng.randi() % FOREIGN.size()], 2)
+	if TownField.now:
+		TownField.now.work.fill_stall()
 
 
 ## The town's purse: whoever has plenty gives a tenth of it, and those who work for everyone and earn little (the
@@ -1091,7 +1105,7 @@ func _put_by() -> void:
 
 ## What a thing of his costs the hunter: a friend pays a little less.
 func price_for(p: Person, id: StringName) -> int:
-	return maxi(roundi(price(id) * relations.price_share(p.data.id)), 1)
+	return maxi(roundi(price(id) * relations.price_share(p.data.id) * (TownField.now.work.plenty(id) if TownField.now else 1.0)), 1)
 
 
 ## The hunter gives him one of a stack out of his bag.
@@ -1236,13 +1250,15 @@ func save_state() -> Dictionary:
 	var where := {}
 	for m in _men:
 		where[m.data.id] = m.save_state()
-	return {"people": _people(), "men": where, "town": TownPlan.VERSION, "rumours": rumours.save_state(), "relations": relations.save_state(), "conquest": club.save_state()}
+	return {"people": _people(), "men": where, "town": TownPlan.VERSION, "rumours": rumours.save_state(), "relations": relations.save_state(), "fields": TownField.now.work.save_state() if TownField.now else {}, "conquest": club.save_state()}
 
 
 func load_state(state: Dictionary) -> void:
 	take_people(state.get("people", {}))
 	if state.has("relations"):
 		relations.load_state(state["relations"])
+	if TownField.now:
+		TownField.now.work.load_state(state.get("fields", {}))
 	rumours.load_state(state.get("rumours", {}))
 	club.load_state(state.get("conquest", {}))
 	minds._slain = {}

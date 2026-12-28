@@ -2723,6 +2723,66 @@
    "a carrot",
    "carrots",
    "carrots"
+  ],
+  "wheat": [
+   "a bag of wheat",
+   "bags of wheat",
+   "wheat"
+  ],
+  "pumpkin": [
+   "a pumpkin",
+   "pumpkins",
+   "pumpkins"
+  ],
+  "pea": [
+   "a bowl of peas",
+   "bowls of peas",
+   "peas"
+  ],
+  "bean": [
+   "a bowl of beans",
+   "bowls of beans",
+   "beans"
+  ],
+  "onion": [
+   "an onion",
+   "onions",
+   "onions"
+  ],
+  "kale": [
+   "a bunch of kale",
+   "bunches of kale",
+   "kale"
+  ],
+  "apple": [
+   "an apple",
+   "apples",
+   "apples"
+  ],
+  "flax": [
+   "a bundle of flax",
+   "bundles of flax",
+   "flax"
+  ],
+  "linen_cloth": [
+   "a piece of linen cloth",
+   "pieces of linen cloth",
+   "linen cloth"
+  ],
+  "wheat_bread": [
+   "a loaf of wheat bread",
+   "loaves of wheat bread",
+   "wheat bread"
+  ],
+  "turnip": [
+   "a turnip",
+   "turnips",
+   "turnips"
+  ],
+  "any_grain": [
+   "a bag of grain",
+   "bags of grain",
+   "grain"
   ]
  },
  "folk": {

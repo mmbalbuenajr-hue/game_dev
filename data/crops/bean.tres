@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/bean.tres" id="1_p5jum"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_3lj7s"]
+[ext_resource type="Resource" path="res://data/items/bean_seeds.tres" id="3_20140"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/bean_0.png" id="4_l7ymx"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/bean_1.png" id="5_hwg07"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/bean_2.png" id="6_cpe15"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/bean_3.png" id="7_1x3ja"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/bean_4.png" id="8_n5g70"]
+
+[resource]
+script = ExtResource("2_3lj7s")
+id = &"bean"
+display_name = "Broad Beans"
+stages = Array[Texture2D]([ExtResource("4_l7ymx"), ExtResource("5_hwg07"), ExtResource("6_cpe15"), ExtResource("7_1x3ja"), ExtResource("8_n5g70")])
+stage_days = Array[int]([0, 1, 2, 4, 5])
+seasons = Array[StringName]([&"spring", &"summer"])
+seed_item = ExtResource("3_20140")
+harvest_item = ExtResource("1_p5jum")
+harvest_count = 2

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wheat_bread.png" id="1_dbx6h"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_1kuf4"]
+
+[resource]
+script = ExtResource("2_1kuf4")
+id = &"wheat_bread"
+display_name = "Wheat Bread"
+description = "White inside, with a golden crust."
+icon = ExtResource("1_dbx6h")
+kind = 4
+max_stack = 20
+eat_health = 55.0
+eat_stamina = 50.0
+meal = {
+&"max_stamina": 30.0
+}
+meal_seconds = 600.0

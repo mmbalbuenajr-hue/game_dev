@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wheat_seeds.png" id="1_7o0h3"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_yv343"]
+
+[resource]
+script = ExtResource("2_yv343")
+id = &"wheat_seeds"
+display_name = "Wheat Seeds"
+description = "Grows in spring and summer. Water daily."
+icon = ExtResource("1_7o0h3")
+kind = 5
+max_stack = 99
+crop = &"wheat"

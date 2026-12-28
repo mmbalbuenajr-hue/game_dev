@@ -1,8 +1,8 @@
 class_name TownField
 extends Node2D
 ## The farmer's fields (docs/farm.md): earth, crops, stooks, the flowers along the walls, and what lives there. What grows when is
-## data/town/fields.json, where it grows TownPlan.PLOTS. It all follows from the calendar alone, hour by hour (he reaps strip by strip), so
-## nothing of it is saved or sent. Only to look at and to walk through: what the farmer brings in is Settlement's business.
+## data/town/fields.json, where it grows TownPlan.PLOTS. It grows by the calendar alone; how far a row is reaped, ploughed and sown is what
+## the farmer and his helpers have really done (`done`, FieldWork), or, when nobody looks, what they would have by now (`_due`).
 ##
 ## A row of plants is one picture, baked from assets/art/farming/plants.png and standing among `Entities`, so whoever walks between the
 ## rows is hidden to the knees; crops.gdshader lets the wind go over them. Made by Main; itself flat on the ground (soil.gdshader).
@@ -22,7 +22,8 @@ const NEAR := 420.0
 static var now: TownField ## the one of this world (Routine asks it for work)
 
 var life: FarmLife
-var beds: Array[Dictionary] = [] ## {plot, rows: Rect in px, tiles, data, crop, stage, cut, strips: [{node, still, key, y}]}
+var work: FieldWork ## who does what there, what lies about, the ox and the cart
+var beds: Array[Dictionary] = [] ## {plot, rows: Rect in px, tiles, data, crop, stage, cut, strips: [{node, key, y}], done: how far each row is (0-1 reaped, -2 ploughed, -3 sown, -4 harrowed)}
 var _clock: Node
 var _home: Home
 var _entities: Node2D
@@ -31,7 +32,6 @@ var _where: Dictionary
 var _sheet: Image
 var _spilled: Node2D ## grain lying about
 var _pictures: Dictionary = {} ## flower -> texture
-var _stook: Image
 var _grain := ShaderMaterial.new()
 var _leaves := ShaderMaterial.new()
 var _soils: Dictionary = {} ## plot -> {material, tiles, masks}
@@ -89,6 +89,9 @@ func _ready() -> void:
 	if _home:
 		_home.connect(&"changed", func() -> void: _look = minf(_look, 0.3); _mark())
 	_mark()
+	work = FieldWork.new()
+	work.name = "FieldWork"
+	add_child(work)
 	refresh(true)
 	life = FarmLife.new()
 	life.name = "FarmLife"
@@ -159,7 +162,7 @@ func _make_bed(row: Dictionary) -> void:
 			left = mini(left, t.x)
 			right = maxi(right, t.x)
 	beds.append({"plot": id, "tiles": mine, "ground": Rect2(left * 16 - 3, from * 16, (right - left + 1) * 16 + 6, (to - from + 1) * 16), "data": row["seasons"],
-		"crop": "-", "stage": 0.0, "cut": 0.0, "strips": [], "taken": 0})
+		"crop": "-", "stage": 0.0, "cut": 0.0, "strips": [], "taken": 0, "done": PackedFloat32Array(), "at": -1.0, "nr": beds.size()})
 
 
 # ---------------------------------------------------------------- when
@@ -207,14 +210,26 @@ func refresh(all: bool = false) -> void:
 	for bed in beds:
 		var keys: Array = (bed["data"] as Dictionary).get(String(season), [[1, "", 0, 0]])
 		var s := state_of(keys, day)
+		var stamp := "%s %s" % [season, s[0]]
+		var fresh: bool = stamp != bed.get("stamp", "") or day < float(bed["at"]) - 0.01
+		var skipped := not fresh and day - float(bed["at"]) > 0.9 # (slept through, or a test turned the calendar)
+		if fresh:
+			work.leaves(bed, day)
 		if s[0] != bed["crop"]:
 			_new_rows(bed, s[0])
+		bed["stamp"] = stamp
+		bed["at"] = day
 		bed["stage"] = s[1]
-		bed["cut"] = s[2]
 		var rows: Array = bed["strips"]
+		if fresh:
+			bed["done"] = PackedFloat32Array()
+			bed["done"].resize(rows.size())
+		work.keep_up(bed, _due(bed, keys, day, float(s[2])), fresh, skipped)
+		bed["cut"] = 0.0
 		for i in rows.size():
-			var done := clampf(float(s[2]) * rows.size() - i, 0.0, 1.0)
-			var key := "%s %.1f %d %d" % [s[0], s[1], int(done * 24.0), bed["taken"]]
+			var done := float(bed["done"][i])
+			bed["cut"] += clampf(done, 0.0, 1.0) / rows.size()
+			var key := "%s %.1f %d %d" % [s[0], s[1], int(done * 32.0), bed["taken"]]
 			if rows[i]["key"] != key:
 				if left <= 0:
 					_look = 0.0
@@ -225,12 +240,42 @@ func refresh(all: bool = false) -> void:
 		_plough(bed)
 
 
+## How far the whole bed must be by now if nobody was seen at it: reaped (0-1), then ploughed, sown and harrowed (-4) before the next crop.
+func _due(_bed: Dictionary, keys: Array, day: float, cut: float) -> float:
+	if cut < 1.0:
+		return cut
+	for i in keys.size():
+		if float(keys[i][3]) >= 1.0 and float(keys[i][0]) <= day:
+			var end := float(keys[i + 1][0]) if i + 1 < keys.size() else 15.0
+			return 1.0 + 3.0 * clampf((day - float(keys[i][0])) / maxf(end - 0.6 - float(keys[i][0]), 0.1), 0.0, 1.0)
+	return cut
+
+
+## May it be harvested today? (Ripe, and its first day has come.)
+func is_open(bed: Dictionary) -> bool:
+	var keys: Array = (bed["data"] as Dictionary).get(String(_season), [])
+	for i in keys.size() - 1:
+		if float(keys[i + 1][3]) >= 1.0 and keys[i][1] == bed["crop"] and date() >= float(keys[i][0]):
+			return true
+	return false
+
+
+## The width of a bed in px, and where a row lies.
+func row_at(bed: Dictionary, row: int) -> float:
+	return float(bed["strips"][row]["y"])
+
+
+func set_done(bed: Dictionary, row: int, value: float) -> void:
+	if value <= float(bed["done"][row]):
+		return
+	bed["done"][row] = value
+	_look = minf(_look, 0.08)
+
+
 func _new_rows(bed: Dictionary, crop: String) -> void:
 	bed["crop"] = crop
 	for row: Dictionary in bed["strips"]:
 		(row["node"] as Node).queue_free()
-		if row["still"]:
-			(row["still"] as Node).queue_free()
 	bed["strips"] = []
 	if crop == "":
 		return
@@ -246,7 +291,7 @@ func _new_rows(bed: Dictionary, crop: String) -> void:
 		node.material = _grain if crop in GRAIN else _leaves
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		_entities.add_child(node)
-		(bed["strips"] as Array).append({"node": node, "still": null, "key": "", "y": roundf(y)})
+		(bed["strips"] as Array).append({"node": node, "key": "", "y": roundf(y)})
 
 
 static func _bend(x: float) -> float:
@@ -260,7 +305,6 @@ func _bake(bed: Dictionary, row: int, done: float) -> void:
 	var crop: String = bed["crop"]
 	var gap := float(_data["spacing"][crop][0])
 	var im := Image.create(int(ground.size.x), HIGH, false, Image.FORMAT_RGBA8)
-	var sheaves: Image = null
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([bed["plot"], crop, row])
 	var x := ground.position.x + gap * (0.5 if row % 2 == 0 else 0.95)
@@ -275,39 +319,24 @@ func _bake(bed: Dictionary, row: int, done: float) -> void:
 		if not _open_at(bed, at):
 			continue
 		var stage := clampi(floori(float(bed["stage"]) + 0.5 + (roll - 0.5) * 0.9), 0, 5)
-		var cut := (at.x - ground.position.x) / ground.size.x < done
-		if cut:
+		var along := (at.x - ground.position.x) / ground.size.x
+		if along < done:
 			stage = 5
+		if done > 1.0 and (along if FieldWork.runs_east(bed, row) else 1.0 - along) < done - 1.0:
+			continue
 		var pic := "%s_%d" % [crop, stage]
 		if crop in GRAIN and stage in [3, 4] and other < 0.045:
 			pic = "%s_%d" % [FLOWERS[kind], 1 + (t.x + t.y) % 2]
 		_stamp(im, pic, Vector2(at.x - ground.position.x, HIGH - 2 + at.y - float(strip["y"])), turned)
-	if done > 0.0 and crop in GRAIN and row % 5 == 2:
-		var sx := ground.position.x + 18.0 + (row * 37) % 30
-		while sx < ground.end.x - 12.0:
-			var at := Vector2(sx, float(strip["y"]) + 1.0)
-			if (sx - ground.position.x + 14.0) / ground.size.x < done and _open_at(bed, at):
-				if sheaves == null:
-					sheaves = Image.create(int(ground.size.x), HIGH, false, Image.FORMAT_RGBA8)
-				if _stook == null:
-					var all := Lamp.ART.get_image()
-					all.convert(Image.FORMAT_RGBA8)
-					_stook = all.get_region(Rect2i(_home.pic_rect(_home.kind(&"stook"), 0)))
-				sheaves.blend_rect(_stook, Rect2i(Vector2i.ZERO, _stook.get_size()), Vector2i(int(sx - ground.position.x) - _stook.get_width() / 2, HIGH - 1 - _stook.get_height()))
-			sx += 46.0 + (int(sx) * 13) % 22
+	if done > 2.0: # seed on the open earth, till the harrow has covered it
+		for i in int(ground.size.x / 3.0):
+			var along := rng.randf()
+			var way := along if FieldWork.runs_east(bed, row) else 1.0 - along
+			var spot := Vector2i(int(along * (ground.size.x - 2.0)), HIGH - 5 + rng.randi_range(-4, 3))
+			if way < done - 2.0 and way > done - 3.0 and _open_at(bed, Vector2(ground.position.x + spot.x, float(strip["y"]))):
+				im.set_pixelv(spot, Color("d8bd84") if rng.randf() < 0.6 else Color("a98850"))
 	var node: Sprite2D = strip["node"]
 	node.texture = ImageTexture.create_from_image(im)
-	if sheaves and strip["still"] == null: # (they don't sway)
-		var still := Sprite2D.new()
-		still.centered = false
-		still.offset = node.offset
-		still.position = node.position + Vector2(0, 0.1)
-		still.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-		_entities.add_child(still)
-		strip["still"] = still
-	if strip["still"]:
-		(strip["still"] as Sprite2D).texture = ImageTexture.create_from_image(sheaves) if sheaves else null
-
 
 
 func _open_at(bed: Dictionary, at: Vector2) -> bool:
@@ -337,7 +366,8 @@ func _plough(bed: Dictionary) -> void:
 	var soil: Dictionary = _soils[bed["plot"]]
 	var straw := 0.0
 	var crop: String = bed["crop"]
-	var key := hash([crop, roundi(float(bed["cut"]) * 40.0), roundi(float(bed["stage"]) * 2.0)])
+	var done: PackedFloat32Array = bed["done"]
+	var key := hash([crop, Array(done).map(func(d: float) -> int: return roundi(d * 8.0)), roundi(float(bed["stage"]) * 2.0)])
 	if bed.get("soil", 0) == key:
 		return
 	bed["soil"] = key
@@ -350,8 +380,12 @@ func _plough(bed: Dictionary) -> void:
 	for t: Vector2i in bed["tiles"]:
 		straw = 0.0
 		if crop in GRAIN:
-			var done := clampf(float(bed["cut"]) * ground.size.y / 16.0 - (t.y - ground.position.y / 16.0), 0.0, 1.0)
-			straw = 0.8 if done > 0.6 or float(bed["stage"]) >= 4.6 else 0.12
+			var here := row_of(bed, t.y * 16.0 + 8.0)
+			var far := done[here]
+			var along := (t.x * 16.0 + 8.0 - ground.position.x) / ground.size.x
+			straw = 0.8 if along < far or float(bed["stage"]) >= 4.6 else 0.12
+			if far > 1.0 and (along if FieldWork.runs_east(bed, here) else 1.0 - along) < far - 1.0:
+				straw = 0.0
 		for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT * 2, Vector2i.RIGHT * 2]:
 			var q := t + d
 			if r.has_point(q) and (d == Vector2i.ZERO or not (soil["tiles"] as Dictionary).has(q)):
@@ -478,14 +512,18 @@ func _distance(at: Vector2) -> float:
 	return at.distance_to(at.clamp(r.position * 16.0, r.end * 16.0))
 
 
+func row_of(bed: Dictionary, y: float) -> int:
+	var ground: Rect2 = bed["ground"]
+	var rows := (bed["strips"] as Array).size()
+	return clampi(int((y - ground.position.y) / ground.size.y * rows), 0, rows - 1)
+
+
 ## What stands at a place: "" bare earth or stubble or no field at all.
 func crop_at(at: Vector2) -> String:
 	for bed in beds:
 		var ground: Rect2 = bed["ground"]
 		if ground.has_point(at) and (bed["tiles"] as Dictionary).has(Vector2i((at / 16.0).floor())) and float(bed["stage"]) < 4.6:
-			var rows := (bed["strips"] as Array).size()
-			var row := floorf((at.y - ground.position.y) / ground.size.y * rows)
-			if (at.x - ground.position.x) / ground.size.x < clampf(float(bed["cut"]) * rows - row, 0.0, 1.0):
+			if (bed["done"] as PackedFloat32Array).is_empty() or (at.x - ground.position.x) / ground.size.x < float(bed["done"][row_of(bed, at.y)]):
 				return ""
 			return bed["crop"] if float(bed["stage"]) >= 1.5 else ""
 	return ""
@@ -649,51 +687,5 @@ func spill(places: Array[Vector2]) -> void:
 				_spilled.draw_rect(Rect2(at, Vector2(2 if rng.randf() < 0.3 else 1, 1)), Color("c9a14e") if rng.randf() < 0.6 else Color("8f6c34")))
 
 
-# ---------------------------------------------------------------- the farmer's work
-
-## What there is to do today, for him and for whoever helps: {label, tool, clip, outdoors, at: [tiles]} as in Routine.job.
-func work() -> Dictionary:
-	var bare: Array = []
-	var green: Array = []
-	for bed in beds:
-		var tiles: Array = (bed["tiles"] as Dictionary).keys()
-		if float(bed["cut"]) > 0.0 and float(bed["cut"]) < 1.0 and bed["crop"] in GRAIN + ["flax"]:
-			return {"label": "REAPING", "tool": &"sickle", "clip": "attack_strike", "at": _reaping_line(bed)}
-		if float(bed["cut"]) > 0.0 and float(bed["cut"]) < 1.0:
-			return {"label": "HARVESTING", "tool": &"", "clip": "tool_dig", "at": _reaping_line(bed)}
-		if bed["crop"] == "" or float(bed["stage"]) < 0.6:
-			bare.append_array(tiles)
-		elif not bed["crop"] in _data["tall"]:
-			green.append_array(tiles)
-	bare = bare.filter(_can_stand)
-	green = green.filter(_can_stand)
-	if not bare.is_empty() and randf() < 0.55 and _season != &"winter":
-		return {"label": "PLOUGHING", "tool": &"hoe", "clip": "tool_chop", "at": _pairs(bare)}
-	if green.is_empty():
-		return {}
-	if _season == &"summer" and randf() < 0.5:
-		return {"label": "WATERING THE FIELDS", "tool": &"wooden_bucket", "clip": "", "at": _pairs(green)}
-	return {"label": "WEEDING", "tool": &"hoe", "clip": "tool_chop", "at": _pairs(green)}
-
-
 func _can_stand(t: Vector2i) -> bool:
 	return _home == null or not _home.is_taken(t)
-
-
-static func _pairs(tiles: Array) -> Array:
-	return tiles.map(func(t: Vector2i) -> Array: return [t.x, t.y])
-
-
-## The tiles where cut and uncut meet: he stands on the stubble, a helper a few steps off.
-func _reaping_line(bed: Dictionary) -> Array:
-	var rows := (bed["strips"] as Array).size()
-	var ground: Rect2 = bed["ground"]
-	var k := float(bed["cut"]) * rows
-	var x := ground.position.x + fposmod(k, 1.0) * ground.size.x
-	var y := ground.position.y + (floorf(k) + 0.5) / rows * ground.size.y
-	var out: Array = []
-	for d: Vector2 in [Vector2(-8, 0), Vector2(-26, -8), Vector2(24, -14), Vector2(60, -16), Vector2(-60, -12), Vector2(100, -15), Vector2(-100, -14)]:
-		var t := Vector2i(((Vector2(x, y) + d) / 16.0).floor())
-		if (bed["tiles"] as Dictionary).has(t) and _can_stand(t):
-			out.append(t)
-	return _pairs(out if not out.is_empty() else (bed["tiles"] as Dictionary).keys().filter(_can_stand))

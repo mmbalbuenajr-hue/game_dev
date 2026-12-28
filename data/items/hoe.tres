@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/art/items/hoe_held.png" id="1_fqxjh"]
 [ext_resource type="Texture2D" path="res://assets/art/items/hoe.png" id="1_tfyuf"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_fqxjh"]
 
@@ -7,10 +8,12 @@
 script = ExtResource("2_fqxjh")
 id = &"hoe"
 display_name = "Hoe"
-description = "Tills soil for planting."
+description = "Breaks the soil for planting, and pulls up weeds."
 icon = ExtResource("1_tfyuf")
 kind = 1
 tool = &"hoe"
 use_animation = &"tool_chop"
 base_damage = 2.0
 element = &"slash"
+held_texture = ExtResource("1_fqxjh")
+grip = Vector2(6, 9)

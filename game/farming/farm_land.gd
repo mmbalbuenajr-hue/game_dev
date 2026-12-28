@@ -444,6 +444,7 @@ func _refresh_crop(cell: Vector2i) -> void:
 		(_entities if _entities else self).add_child(sprite)
 		plot["sprite"] = sprite
 	sprite.texture = texture
+	sprite.offset = Vector2(-texture.get_width() / 2.0, -(texture.get_height() - 2)) # (tall crops reach over the tile behind)
 
 
 func _splash(cell: Vector2i) -> void:

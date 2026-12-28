@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CropData" format=3]
+
+[ext_resource type="Resource" path="res://data/items/pumpkin.tres" id="1_8n6lm"]
+[ext_resource type="Script" path="res://game/farming/crop_data.gd" id="2_vndrx"]
+[ext_resource type="Resource" path="res://data/items/pumpkin_seeds.tres" id="3_etb6v"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pumpkin_0.png" id="4_8whr2"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pumpkin_1.png" id="5_ifkpd"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pumpkin_2.png" id="6_lpf6d"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pumpkin_3.png" id="7_ett8v"]
+[ext_resource type="Texture2D" path="res://assets/art/farming/pumpkin_4.png" id="8_lamth"]
+
+[resource]
+script = ExtResource("2_vndrx")
+id = &"pumpkin"
+display_name = "Pumpkin"
+stages = Array[Texture2D]([ExtResource("4_8whr2"), ExtResource("5_ifkpd"), ExtResource("6_lpf6d"), ExtResource("7_ett8v"), ExtResource("8_lamth")])
+stage_days = Array[int]([0, 2, 3, 5, 7])
+seasons = Array[StringName]([&"summer", &"autumn"])
+seed_item = ExtResource("3_etb6v")
+harvest_item = ExtResource("1_8n6lm")

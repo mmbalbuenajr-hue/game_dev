@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 34
+const PROTOCOL := 35
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -922,6 +922,12 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 			var town := tree.get_first_node_in_group(&"settlement") as Settlement
 			if town and sender == 1:
 				town.remote_folk(args[0])
+		&"field": # host -> all: [how far the rows are, what lies about]
+			if sender == 1 and TownField.now:
+				TownField.now.work.load_state(args[0])
+		&"ox": # host -> all: [the plough ox]
+			if sender == 1 and TownField.now:
+				TownField.now.work.take_ox(args[0])
 		&"town": # host -> all: [townsman -> what is his]
 			var town := tree.get_first_node_in_group(&"settlement") as Settlement
 			if town and sender == 1:
