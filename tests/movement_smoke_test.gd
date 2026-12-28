@@ -3445,6 +3445,7 @@ func _river_checks() -> void:
 	_check(player.wading.deep and float(seen.get("deep_speed", 99.0)) < float(seen.get("swum", 0.0)), "the deep he swims too, slower (%.0f, else %.0f)" % [seen.get("deep_speed", 99.0), seen.get("swum", 0.0)])
 	var soaking := player.wading.soaking
 	_check(seen.get("legs", Vector2.ONE) == Vector2.ZERO, "wading leaves him dry")
+	_check(player.get_node_or_null(^"WaterCover") == null and player.wading.waterline() > 10.0, "what is under water isn't drawn, and nothing is painted over it (%d px)" % player.wading.waterline())
 	_check(soaking.amount > 0.9 and soaking.line > 30.0 and player.sprite.material == soaking._mat, "swimming soaks him through (%.2f)" % soaking.amount)
 	_check(player.stamina < player.max_stamina - 3.0, "swimming costs strength (%.0f)" % player.stamina)
 	player.set_combat_stance(true, false)
@@ -3484,6 +3485,29 @@ func _river_checks() -> void:
 		soaking._feel(0.5)
 		winds.append(soaking.wind)
 	_check(winds[0] == 1.0 and winds[1] > 2.0 and winds[2] > winds[1], "running dries him faster, a fast mount more still (%s)" % [winds])
+	# shut in by walls that weren't there before: he gets out of them
+	var back := player.global_position
+	var walls := StaticBody2D.new()
+	for side: Vector2 in [Vector2(-12, 0), Vector2(12, 0), Vector2(0, -10), Vector2(0, 8)]:
+		var box := CollisionShape2D.new()
+		var form := RectangleShape2D.new()
+		form.size = Vector2(12, 32) if side.x != 0.0 else Vector2(32, 12)
+		box.shape = form
+		box.position = side + Vector2(0, -1)
+		walls.add_child(box)
+	walls.position = back
+	player.get_parent().add_child(walls)
+	for i in 3:
+		await physics_frame
+	_check(player.is_stuck(), "walls on every side")
+	Input.action_press(&"move_left")
+	for i in 80:
+		await physics_frame
+	Input.action_release(&"move_left")
+	_check(not player.is_stuck() and player.global_position.distance_to(back) > 12.0, "he pushes, and gets out (%s)" % (player.global_position - back))
+	walls.queue_free()
+	player.global_position = back
+	player.reset_physics_interpolation()
 	# running through the shallows (into them and back out)
 	soaking.amount = 0.0
 	var ran := 0.0

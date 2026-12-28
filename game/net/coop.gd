@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 28
+const PROTOCOL := 29
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -60,6 +60,7 @@ var _state_left: float = 0.0
 var _monster_left: float = 0.0
 var _time_left: float = 0.0
 var _slow_left: float = 0.0
+var _deaf: float = 0.0 # s he has heard no keys without a screen being open
 var _last_look: int = 0
 var _last_boat: int = 0
 var _was_aboard: bool = false
@@ -402,7 +403,7 @@ func _hello(protocol: int, their_name: String, their_id: String) -> void:
 	var world := _saves().capture()
 	for own: String in ["player", "bestiary", "coop"]:
 		world.erase(own)
-	var camp := _own().respawn_point + Vector2(12.0 * color, 14.0)
+	var camp := _own().respawn_point + Vector2(18.0 * color, 26.0)
 	_welcome.rpc_id(peer, world, _guests.get(their_id.left(32), {}), camp)
 	_send_roster()
 
@@ -438,7 +439,9 @@ func _welcome(world: Dictionary, kept: Dictionary, camp: Vector2) -> void:
 	var knight: Dictionary = kept.get("player", {})
 	if knight.is_empty() and _own():
 		knight = _own().save_state()
-		knight["position"] = camp
+	# everybody comes in by the host's bonfire: where he once left a house, a wall or a tree may stand by now
+	knight["position"] = camp
+	knight["on_boards"] = false
 	var book: Dictionary = kept.get("bestiary", {})
 	if book.is_empty():
 		var bestiary := get_tree().get_first_node_in_group(&"bestiary")
@@ -464,6 +467,9 @@ func world_ready() -> void:
 	_in_world = true
 	_reset_known()
 	_say("YOU ARE IN")
+	_own().step_free(_own().global_position)
+	get_tree().paused = false
+	_repause() # he opened the menu while the world was loading
 	if roster.has(multiplayer.get_unique_id()): # places of their own at the stable
 		for m: Mount in _beasts():
 			m.home = Stable.place(int(roster[multiplayer.get_unique_id()]["color"]), m.data.id)
@@ -533,6 +539,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not _in_world:
 		return
+	_free_him(delta)
 	_state_left -= delta
 	if _state_left <= 0.0:
 		_state_left = STATE_RATE
@@ -562,6 +569,31 @@ func _physics_process(delta: float) -> void:
 		if mode == Mode.GUEST:
 			_send_own_state()
 	_check_stations()
+
+
+## Nothing may hold a knight once the screen that held him is gone: together the game never stands still, and he hears
+## his keys again half a second after the last such screen closed, however it went away.
+func _free_him(delta: float) -> void:
+	var p := _own()
+	if p == null:
+		return
+	var tree := get_tree()
+	if tree.paused:
+		tree.paused = false
+		busy = true
+	var map := tree.get_first_node_in_group(&"world_map")
+	var hud := map.get_parent() if map else null
+	var held := false
+	var spoken := false
+	for screen in hud.get_children() if hud else []:
+		if screen is CanvasItem and (screen as CanvasItem).visible:
+			held = held or screen is SettingsMenu or screen is WorldMap or screen is CraftingPanel
+			spoken = spoken or screen is Conversation or screen is ConquestScreen or screen is ConquestBookScreen or screen is FigurineTradeScreen
+	_deaf = _deaf + delta if (busy and not held) or (p.talking and not spoken) else 0.0
+	if _deaf > 0.5:
+		_deaf = 0.0
+		busy = busy and held
+		p.talking = p.talking and spoken
 
 
 # ---------------------------------------------------------------- players

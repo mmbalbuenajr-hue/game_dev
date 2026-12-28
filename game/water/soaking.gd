@@ -85,8 +85,12 @@ func _feel(seconds: float) -> void:
 
 
 func _show() -> void:
-	var on := amount > 0.03
+	var under := player.wading.waterline()
+	var on := amount > 0.03 or under > 0.0
 	if on:
+		_mat.set_shader_parameter(&"water", under)
+		_mat.set_shader_parameter(&"through", 0.0 if player.wading.is_low() else 0.38)
+		_mat.set_shader_parameter(&"half_wide", 11.0 if player.wading.is_low() else 9.0)
 		_mat.set_shader_parameter(&"wet", minf(amount * 1.15, 1.0))
 		_mat.set_shader_parameter(&"line", line)
 	for path in BODY: # (sitting and riding have a shader of their own: that goes first)

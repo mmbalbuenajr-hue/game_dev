@@ -211,6 +211,8 @@ func _host() -> void:
 	_check(await _until(func() -> bool: return _coop().others().is_empty(), 60.0), "she leaves")
 	_check(_coop()._guests.size() == 1, "her knight is kept with his world")
 	var kept: Dictionary = _coop()._guests.values()[0]
+	kept["player"]["position"] = Vector2(150 * 16 + 8, 100 * 16) # (a wall has been built where she stood)
+	kept["player"]["on_boards"] = true
 	_check(kept["name"] == "ANNA" and not (kept["player"] as Dictionary).is_empty(), "under her name")
 	_check(not paused, "and his game goes on")
 	# she comes back
@@ -221,6 +223,21 @@ func _host() -> void:
 	_coop().leave()
 	await create_timer(0.3).timeout
 	_check(not Coop.active() and p.is_inside_tree(), "he closes his world")
+
+
+## Her own keys move her on her PC, on free ground, near the fire.
+func _walks(when: String) -> void:
+	var p := _player()
+	await create_timer(0.3).timeout
+	var from := p.global_position
+	var far := 0.0
+	for way: StringName in [&"move_right", &"move_down", &"move_left", &"move_up"]:
+		var start := p.global_position
+		Input.action_press(way)
+		await create_timer(0.35).timeout
+		Input.action_release(way)
+		far += p.global_position.distance_to(start)
+	_check(far > 60.0 and not p.on_boards and from.distance_to(p.respawn_point) < 160.0, "%s and can walk (%d px, from %s)" % [when, far, from])
 
 
 func _guest() -> void:
@@ -241,6 +258,13 @@ func _guest() -> void:
 	_check(own == 0, "no monsters of her own")
 	_check(await _until(func() -> bool: return clock.phase() == &"dusk"), "the clock follows the host's")
 	_check(await _until(func() -> bool: return farm.plots.size() == 2), "the plot he tills appears")
+	await _walks("she comes in")
+	(current_scene.get_node("HUD/SettingsMenu") as SettingsMenu).open_at(CoopPage)
+	_check(p.is_deaf() and not paused, "with the menu open she stands still, the world doesn't")
+	current_scene.get_node("HUD/SettingsMenu").visible = false # (gone without a word)
+	p.talking = true
+	await create_timer(0.8).timeout
+	_check(not p.is_deaf(), "once it is gone she hears her keys again")
 	var fire := get_first_node_in_group(&"campfire") as Campfire
 	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
 	await create_timer(0.5).timeout
@@ -484,6 +508,7 @@ func _guest() -> void:
 	p.inventory.load_state({})
 	_check(_coop().join("127.0.0.1:%d" % PORT), "asks to come back")
 	_check(await _until(func() -> bool: return _coop().mode == Coop.Mode.GUEST, 40.0), "is let in again")
+	await _walks("she is back")
 	_check(_player().inventory.count_of(load("res://data/items/stones.tres") as ItemData) == stones and stones >= 37, "with the bag she left with, not the emptied one (%d stones)" % stones)
 	_check(await _until(func() -> bool: return _coop().mode == Coop.Mode.OFF, 20.0), "the host closes his world")
 	await create_timer(3.0).timeout

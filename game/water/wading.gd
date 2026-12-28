@@ -4,8 +4,8 @@ extends Node
 ## him: shallow water slows him, from medium depth on he swims (no fighting, no tools, it costs strength), slower still over
 ## the deep. A horse goes no further than the shallows. The rivers' current pushes him along. Numbers: data/water/rules.tres.
 ##
-## He sinks by a negative Player.lift, and a patch of the same water is drawn over what is under it (`_cover`), so it
-## also shows on another player's screen, who only gets the lift.
+## He sinks by a negative Player.lift, and what of him is under the water is left out (wet.gdshader, `waterline`), so it
+## also shows on another player's screen, who only gets the lift. Never paint water over him: it wiped out lily pads.
 
 signal changed(state: int)
 
@@ -13,18 +13,14 @@ enum { DRY, WADING, SWIMMING }
 
 const SINK_WADE := 4.0
 const SINK_SWIM := 11.0
-const COVER := Vector2i(34, 26)
 const RUN := 84.0 ## px/s: from here on he runs through the water (_run)
 const STRIDE := 21.0 ## px between two steps then
-
-static var _shapes: Array[ImageTexture] = []
 
 var player: Player
 var soaking: Soaking ## how wet he is
 var state: int = DRY
 var deep: bool = false ## he swims over the deep
 var tired: float = 0.0 ## s he has been without strength in the water
-var _cover: Sprite2D
 var _arms: Node2D # the ring of water round him and his arms
 var _waters: FishingWaters
 var _home: Home
@@ -266,39 +262,33 @@ static func spray(parent: Node, at: Vector2, strength: float, way: Vector2 = Vec
 
 # ---------------------------------------------------------------- the water over him
 
+## px over his feet (his picture's) the water stands; 0: he is dry.
+func waterline() -> float:
+	return roundf(_sink) + (3.0 if is_low() else 2.0) if _sink > 0.5 and not player.is_knocked_out() else 0.0
+
+
+## In it to the chest: he swims.
+func is_low() -> bool:
+	return _sink > SINK_WADE + 1.0
+
+
 func _draw_water() -> void:
-	var on := _sink > 0.5 and not player.is_knocked_out()
+	var on := waterline() > 0.0
+	if on or _arms: # his shadow goes under with him
+		(player.get_node(^"Shadow") as CanvasItem).self_modulate.a = 1.0 if not on else (0.0 if is_low() else 0.38)
 	if not on:
-		if _cover:
-			_cover.visible = false
+		if _arms:
 			_arms.visible = false
 		return
-	if _cover == null:
-		var water := get_tree().get_first_node_in_group(&"world_water") as CanvasItem
-		if water == null:
-			return
-		if _shapes.is_empty():
-			_shapes = [_shape(false), _shape(true)]
-		_cover = Sprite2D.new()
-		_cover.name = "WaterCover"
-		_cover.centered = false
-		_cover.material = water.material
-		_cover.set_meta(&"no_reflection", true)
-		player.add_child(_cover)
+	if _arms == null:
 		_arms = Node2D.new()
 		_arms.set_meta(&"no_reflection", true)
 		_arms.draw.connect(_draw_arms)
 		player.add_child(_arms)
-	var deep := _sink > SINK_WADE + 1.0
-	_cover.visible = true
-	_cover.texture = _shapes[1 if deep else 0]
-	# what is under the waterline (his place on the ground): set_lift moves it with him, so it is put back every frame
-	_cover.position = Vector2(-COVER.x / 2.0, -3.0 if deep else -2.0)
 	_arms.visible = true
-	_arms.position = Vector2.ZERO
+	_arms.position = Vector2.ZERO # set_lift moves it with him, so it is put back every frame
 	_arms.queue_redraw()
-	if _arms.get_index() != player.get_child_count() - 1 or _cover.get_index() != player.get_child_count() - 2:
-		player.move_child(_cover, -1)
+	if _arms.get_index() != player.get_child_count() - 1:
 		player.move_child(_arms, -1)
 
 
@@ -307,13 +297,13 @@ const SLEEVE := Color("66718f")
 const HAND := Color("e3c39e")
 
 func _draw_arms() -> void:
-	var deep := _sink > SINK_WADE + 1.0
-	var wide := 7 if deep else 5
+	var low := is_low()
+	var wide := 7 if low else 5
 	for x in range(-wide, wide + 1): # the water parts round him
-		var y := roundf(sqrt(maxf(1.0 - pow(float(x) / (wide + 0.6), 2.0), 0.0)) * (3.0 if deep else 2.0)) - (1.0 if deep else 0.0)
+		var y := roundf(sqrt(maxf(1.0 - pow(float(x) / (wide + 0.6), 2.0), 0.0)) * (3.0 if low else 2.0)) - (1.0 if low else 0.0)
 		if posmod(x + int(_stroke * 3.0), 5) != 0:
 			_arms.draw_rect(Rect2(x, y, 1, 1), FOAM)
-	if not deep:
+	if not low:
 		return
 	var way := Player.facing_vector(player.facing)
 	var side := way.orthogonal()
@@ -329,21 +319,3 @@ func _draw_arms() -> void:
 		for i in 7:
 			var at := shoulder.lerp(Vector2(hand.x, hand.y * 0.75), i / 6.0).round()
 			_arms.draw_rect(Rect2(at, Vector2(2, 2) if i < 5 else Vector2(2, 1)), SLEEVE if i < 5 else HAND)
-
-
-## A patch of water, round above (the ring he makes in it) and fading out below. The water's own shader colours it.
-static func _shape(deep: bool) -> ImageTexture:
-	var img := Image.create(COVER.x, COVER.y, false, Image.FORMAT_RGBA8)
-	var half := 11.0 if deep else 9.0
-	var tall := 22.0 if deep else 9.0
-	for y in COVER.y:
-		for x in COVER.x:
-			var dx := (x + 0.5 - COVER.x / 2.0) / half
-			if absf(dx) >= 1.0 or y >= tall:
-				continue
-			var top := (1.0 - sqrt(1.0 - dx * dx)) * -2.6 + 2.6 # lower in the middle: it runs round his front
-			if y < top:
-				continue
-			var a := 1.0 if deep else 0.62
-			img.set_pixel(x, y, Color(0.12, 0.21, 0.22, a))
-	return ImageTexture.create_from_image(img)

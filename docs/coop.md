@@ -53,6 +53,8 @@ Rules for new features:
 - New lasting world state: `save_state()` / `load_state()` (joining uses the saved game) and, if it changes in play, an
   event kind: `Coop.tell(kind, args)` where it happens, a case in `_apply_event`.
 - Something random or timed that all must see the same: only when `not Coop.guest()`, then tell the result.
+- Whoever joins comes in on free ground by the host's bonfire (`Player.step_free`), never where he once left: a house or a wall may stand there by now. Shut in on every side (`is_stuck`), a knight who pushes for 0.6 s gets out.
+- `Coop._free_him` gives a knight his keys back if a screen that held them (`busy`, `Player.talking`) is gone, and never lets the game stand still while playing together. A new screen that holds him must be added to its lists.
 - Never set `get_tree().paused`: use `Coop.pause(tree, on)`. Never assume one player: `Coop.players(tree)`.
 - Raise `Coop.PROTOCOL` (now 27) when a message changes.
 

@@ -176,6 +176,9 @@ func _start_loaded() -> void:
 	if Wilds.of(get_tree()):
 		Wilds.of(get_tree()).settle()
 	await get_tree().physics_frame
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if player and player.is_stuck():
+		player.step_free(player.global_position)
 	loaded.emit()
 	if Coop.me:
 		Coop.me.world_ready()

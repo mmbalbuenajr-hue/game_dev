@@ -165,6 +165,8 @@ func _choose() -> void:
 
 
 func _join() -> void:
+	_name.release_focus() # (a field that still has the keys would keep them)
+	_address.release_focus()
 	Coop.me.join(_address.text)
 
 

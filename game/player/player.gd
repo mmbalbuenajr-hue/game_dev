@@ -167,6 +167,7 @@ var health: float = 100.0
 var stamina: float = 100.0
 ## Where he wakes after being knocked out (his start position: the camp).
 var respawn_point: Vector2
+var _stuck: float = 0.0 # s he has pushed against walls on every side
 var _base_max_health: float = 100.0
 var _base_max_stamina: float = 100.0
 var _health_regen: float = 0.0
@@ -1905,6 +1906,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if fort:
 			fort.step_on(self)
+	_get_unstuck(moving, delta)
 	velocity -= push
 	velocity -= _knock # the push isn't kept as his own speed
 	_follow_camera(delta)
@@ -2477,6 +2479,52 @@ static func facing_vector(f: StringName) -> Vector2:
 func _in_something() -> bool:
 	var home := get_tree().get_first_node_in_group(&"home") as Home
 	return home != null and home.is_solid(current_cell())
+
+
+## Shut in on every side by something solid (a loaded place where a house, a tree or a bench stands by now)?
+func is_stuck() -> bool:
+	if on_boards or boat or mount or is_resting() or is_knocked_out():
+		return false
+	for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+		if not test_move(global_transform, way * 4.0):
+			return false
+	return true
+
+
+## Room for his feet at `at`: nothing solid there, on dry land, and he could walk off to at least two sides.
+func has_room(at: Vector2) -> bool:
+	var tile := Home.tile_at(at)
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	if (home and home.is_solid(tile)) or (fort and fort.is_taken(Fort.cell_at(at))) or (wading and wading.depth_at(at) != Wading.DRY):
+		return false
+	var there := Transform2D(0.0, at)
+	var ways := 0
+	for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+		ways += 0 if test_move(there, way * 12.0) else 1
+	return ways >= 2
+
+
+## Puts him on the free ground nearest to `near` (`near` itself, if there is room).
+func step_free(near: Vector2) -> void:
+	for ring in 24:
+		var n := maxi(ring * 6, 1)
+		for i in n:
+			var at := (near + Vector2.DOWN.rotated(TAU * i / n) * ring * 8.0).round()
+			if has_room(at):
+				global_position = at
+				velocity = Vector2.ZERO
+				reset_physics_interpolation()
+				snap_camera()
+				return
+
+
+## He pushes against what he is shut in by: after a moment he gets out.
+func _get_unstuck(pushing: bool, delta: float) -> void:
+	_stuck = _stuck + delta if pushing and get_slide_collision_count() > 0 and get_position_delta().length() < 0.3 and is_stuck() else 0.0
+	if _stuck > 0.6:
+		_stuck = 0.0
+		step_free(global_position)
 
 
 # ---------------------------------------------------------------- saving (SaveGame)
