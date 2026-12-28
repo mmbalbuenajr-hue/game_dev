@@ -57,7 +57,7 @@ func _run() -> void:
 		await physics_frame
 	root.get_node("GameClock").set("paused", false)
 	_coop().set_player_name("Bram" if role == "host" else "Anna")
-	((get_first_node_in_group(&"settlement") as Settlement).folk[&"jocelin"] as Settlement.Person).wares[&"great_tome"] = 1 # (nobody in town wants it)
+	((get_first_node_in_group(&"settlement") as Settlement).folk[&"jocelin"] as Settlement.Person).wares[&"sickle"] = 1 # (nobody in town wants it)
 	if role == "host":
 		await _host()
 	else:
@@ -144,7 +144,7 @@ func _host() -> void:
 	(get_first_node_in_group(&"gravestones") as Gravestones)._on_knocked_out()
 	var fort := get_first_node_in_group(&"fort") as Fort
 	_check(await _until(func() -> bool: return fort.kind_at(Vector2i(77, 64)) == &"wall", 40.0), "the wall she built stands here")
-	_check(await _until(func() -> bool: return not bool(fort.pieces[Vector2i(77, 70)]["open"]), 5.0), "the gate she shut is shut here")
+	_check(await _until(func() -> bool: return not bool(fort.pieces[Vector2i(77, 82)]["open"]), 5.0), "the gate she shut is shut here")
 	var home := get_first_node_in_group(&"home") as Home
 	var crate := Vector3i(155, 125, Furnishing.Layer.THING)
 	_check(await _until(func() -> bool: return home.pieces.has(crate) and (home.pieces[crate]["store"] as Inventory).slots[0].count == 3, 8.0), "her chest stands here with her three stones in it")
@@ -158,7 +158,7 @@ func _host() -> void:
 	var shop: Settlement.Person = (get_first_node_in_group(&"settlement") as Settlement).folk[&"jocelin"]
 	var rel := Relations.of(self)
 	_check(await _until(func() -> bool: return rel.books.keys().any(func(k: String) -> bool: return k != Relations.ME and rel.score(&"hob", k) > 5.0), 25.0) and rel.score(&"hob") < 5.0, "the host keeps her friendships apart from his (%s)" % str(rel.books.keys().map(func(k: String) -> String: return "%s %.1f" % [k, rel.score(&"hob", k)])))
-	_check(await _until(func() -> bool: return not shop.wares.has(&"great_tome"), 25.0), "the tome she bought is gone from the merchant's stall here (gold %d)" % shop.gold)
+	_check(await _until(func() -> bool: return not shop.wares.has(&"sickle"), 25.0), "the sickle she bought is gone from the merchant's stall here (gold %d)" % shop.gold)
 	_check(await _until(func() -> bool: return get_nodes_in_group(&"boat").size() == 2, 12.0), "her new boat lies on the river here too")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_riding(), 40.0), "she is seen on her horse")
@@ -333,13 +333,13 @@ func _guest() -> void:
 	_check(await _until(func() -> bool: return graves.graves.any(func(g: Dictionary) -> bool: return g["name"] == "BRAM")), "the host's gravestone stands here too")
 	# the fort: she builds outside the walls, opens a gate, climbs
 	var fort := get_first_node_in_group(&"fort") as Fort
-	_check(fort.pieces.size() == 162, "the camp's walls stand in her world too (%d)" % fort.pieces.size())
+	_check(fort.pieces.size() == 186, "the camp's walls stand in her world too (%d)" % fort.pieces.size())
 	var spot := Vector2i(77, 64)
 	fort.clear_ground(Fort.cell_rect(spot))
 	p.global_position = Fort.cell_center(spot) + Vector2(50, 0)
 	await create_timer(0.3).timeout
 	_check(fort.build(&"wall", spot), "she builds a wall (%s)" % fort.why_not(&"wall", spot))
-	_check(fort.toggle_gate(Vector2i(76, 70)), "and shuts the south gate")
+	_check(fort.toggle_gate(Vector2i(76, 82)), "and shuts the south gate")
 	var house := get_first_node_in_group(&"home") as Home
 	_check(house.is_indoor(Vector2i(154, 101)), "the house stands in her world too")
 	_check((get_first_node_in_group(&"campfire") as Campfire).pot, "and the pot hangs over his bonfire")
@@ -375,7 +375,7 @@ func _guest() -> void:
 	p.inventory.remove(37, 999)
 	p.inventory.add(Settlement.item(&"coin"), 200)
 	var purse := shop.gold
-	_check(town.men().size() == 18 and town.sell_to(p, shop, &"great_tome", 1) == 1 and shop.gold == purse + Settlement.price(&"great_tome"), "she buys a tome from the merchant")
+	_check(town.men().size() == 18 and town.sell_to(p, shop, &"sickle", 1) == 1 and shop.gold == purse + Settlement.price(&"sickle"), "she buys a sickle from the merchant")
 	var rel := town.relations
 	rel.gift(&"hob", &"iron_ore")
 	rel.happen(&"hob", &"protect")
