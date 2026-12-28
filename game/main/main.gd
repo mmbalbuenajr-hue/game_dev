@@ -37,6 +37,7 @@ func _ready() -> void:
 	add_child(ConquestDuels.new())
 	get_node(^"HUD").add_child(MealBadge.new())
 	get_node(^"HUD").add_child(ChatBox.new())
+	get_node(^"HUD").add_child(Pings.new())
 	get_node(^"HUD").add_child(BossBar.new())
 	var field := TownField.new()
 	map.add_child(field)

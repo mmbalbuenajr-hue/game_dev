@@ -3509,6 +3509,7 @@ func _river_checks() -> void:
 	player.global_position = back
 	player.reset_physics_interpolation()
 	await _test_chat(player)
+	await _test_pings(player)
 	await _test_leaving(player)
 	# running through the shallows (into them and back out)
 	soaking.amount = 0.0
@@ -6230,3 +6231,70 @@ func _test_leaving(player: Player) -> void:
 	for b in board.boxes: # as it was
 		if b:
 			b.set_army(ConquestArmy.new())
+
+
+func _alt_click(at: Vector2, down: bool, pull: Vector2 = Vector2.ZERO) -> void:
+	if pull != Vector2.ZERO:
+		var motion := InputEventMouseMotion.new()
+		motion.position = root.get_final_transform() * (at + pull)
+		motion.global_position = motion.position
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(motion)
+		await process_frame
+		await process_frame
+	var mb := InputEventMouseButton.new()
+	mb.button_index = MOUSE_BUTTON_LEFT
+	mb.pressed = down
+	mb.alt_pressed = true
+	mb.position = root.get_final_transform() * (at + pull)
+	mb.global_position = mb.position
+	Input.parse_input_event(mb)
+	await process_frame
+	await process_frame
+
+
+## Alt + left click: a mark for the others, or the wheel.
+func _test_pings(player: Player) -> void:
+	var pings := Pings.of(self)
+	pings.marks.clear()
+	var middle := root.get_visible_rect().size / 2.0 + Vector2(70, -40)
+	var stance := player.combat_stance
+	await _alt_click(middle, true)
+	_check(pings.picking and not Input.is_action_pressed(&"attack") and not player.is_using(), "Alt + click: he doesn't swing")
+	await _alt_click(middle, false)
+	_check(pings.marks.size() == 1 and Pings.KINDS[pings.marks[0]["kind"]][0] == &"look" and (pings.marks[0]["at"] as Vector2).distance_to(pings._to_world(middle)) < 40.0, "a click marks the spot")
+	_check(ChatBox._log[-1]["emote"] == "p_look", "and the chat says so (%s)" % ChatBox._log[-1]["text"])
+	await _alt_click(middle, true)
+	await create_timer(0.3).timeout
+	_check(pings._wheel.visible, "held, the wheel opens")
+	await _alt_click(middle, false, Vector2(45, 0))
+	_check(not pings._wheel.visible and pings.marks.size() == 2 and Pings.KINDS[pings.marks[1]["kind"]][0] == &"onway" and ChatBox._log[-1]["text"].begins_with("I am on my way"), "pulled to the right: on my way")
+	await _alt_click(middle, true)
+	await _tap(KEY_ESCAPE)
+	await _alt_click(middle, false)
+	_check(pings.marks.size() == 2 and not paused and not pings.picking, "Esc takes it back")
+	_check(player.combat_stance == stance, "his sword stays where it is")
+	var wolf := (get_first_node_in_group(&"monster_spawner") as MonsterSpawner).spawn(load("res://data/monsters/wolf.tres") as MonsterData, player.global_position + Vector2(-60, 0))
+	if wolf:
+		wolf.set_physics_process(false)
+		await process_frame
+		var it := pings.what_is_at(wolf.hurt_box().get_center())
+		_check(it["what"] == &"monster" and it["name"] == "the Forest Wolf", "what stands there is known (%s)" % it["name"])
+		pings._left = 3.0
+		pings.send(&"attack", it["at"], it)
+		_check(ChatBox._log[-1]["text"] == "Attack the Forest Wolf!", "Attack the Forest Wolf!")
+		wolf.position += Vector2(30, 0)
+		await process_frame
+		await process_frame
+		_check((pings.marks[-1]["at"] as Vector2).distance_to(wolf.global_position) < 6.0, "the mark goes with it")
+		wolf.queue_free()
+	pings._left = 1.0
+	_check(pings.send(&"help", player.global_position) and not pings.send(&"help", player.global_position), "not without end")
+	_check(pings.marks.size() <= Pings.MOST, "three marks at most")
+	var good := true
+	for k: Array in Pings.KINDS:
+		var rows: Array = SpeechBubble.EMOTES["p_" + String(k[0])]
+		good = good and rows.size() == 11 and rows.all(func(r: String) -> bool: return r.length() == 11)
+	_check(good, "every ping has its picture")
+	_check(Pings.words(Pings.index_of(&"help"), &"hunter", "you") == "You need help!" and Pings.words(Pings.index_of(&"onway"), &"hunter", "Anna") == "I am coming to Anna.", "the words fit")
+	pings.marks.clear()

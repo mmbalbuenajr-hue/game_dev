@@ -31,6 +31,7 @@ const LIST: Array = [
 	"TALKING TO OTHER HUNTERS",
 	[[&"chat"], "Chat", "Write, then Enter again to say it."],
 	[[&"emotes"], "Emotes", "Show a feeling: press its number or click it."],
+	[[&"ping"], "Ping", "Click: look here. Hold and pull: choose from the wheel."],
 	"SCREENS",
 	[[&"zoom_in"], "Zoom", "Scroll up to look closer, down to see more."],
 	[[&"inventory"], "Inventory", "Gear, bag and things made by hand. Drag to move."],

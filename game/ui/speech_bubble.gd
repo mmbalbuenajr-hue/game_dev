@@ -16,6 +16,14 @@ const GOLD := Color("e8b341")
 const LINE := 150.0 ## px; longer goes on more lines
 ## Little pictures, a letter a pixel (COLORS).
 const EMOTES := {
+	"p_danger": ["...RRRRR...", "..RRRRRRR..", ".RRRRRRRRR.", ".RKKRRRKKR.", ".RKKRRRKKR.", ".RRRRKRRRR.", "..RRRRRRR..", "...RRRRR...", "...R.R.R...", "...R.R.R...", "..........."],
+	"p_attack": ["C.........C", "CC.......CC", ".CC.....CC.", "..CC...CC..", "...CC.CC...", "....CCC....", "...CC.CC...", "FFCC...CCFF", ".FF.....FF.", "FFFF...FFFF", "F..F...F..F"],
+	"p_onway": ["..UUUU.....", "..UUUU.....", "..UUUU.....", "..UUUU.....", "..UUUUU....", "..UUUUUUU..", "..UUUUUUUUU", "..UUUUUUUUU", "...........", "..UU.UUUUUU", "..........."],
+	"p_gather": ["CC.........", "CCGGGGGGGG.", "CCGGGGGGG..", "CCGGGGGG...", "CCGGGGGGG..", "CCGGGGGGGG.", "CC.........", "CC.........", "CC.........", "CC.........", "CC........."],
+	"p_help": ["....FFF....", "...FFFFF...", "..FFFFFFF..", "..FFFFFFF..", "..FFFFFFF..", "..FFFFFFF..", ".FFFFFFFFF.", "FFFFFFFFFFF", "...........", "....FFF....", ".....F....."],
+	"p_retreat": ["...........", "...V.......", "..VV.......", ".VVVVVVVV..", "VVVVVVVVVV.", ".VVVVVVVVVV", "..VV.....VV", "...V.....VV", ".........VV", "....VVVVVV.", "....VVVVV.."],
+	"p_question": ["...YYYYY...", "..YYYYYYY..", "..YY...YY..", ".......YY..", "......YYY..", ".....YYY...", "....YYY....", "....YY.....", "...........", "....YY.....", "....YY....."],
+	"p_look": ["...........", "...CCCCC...", ".CCC...CCC.", "CC..CCC..CC", "C..CCKCC..C", "CC..CCC..CC", ".CCC...CCC.", "...CCCCC...", "...........", "...........", "..........."],
 	"laugh": ["..YYYYY..", ".YYYYYYY.", "YYKYYYKYY", "YKYKYKYKY", "YYYYYYYYY", "YKKKKKKKY", "YYKRRRKYY", ".YYKKKYY.", "..YYYYY.."],
 	"anger": ["..R...R..", "..R...R..", "RRR...RRR", ".........", ".........", "RRR...RRR", "..R...R..", "..R...R.."],
 	"dots": [".........", ".........", ".........", "KK.KK.KK.", "KK.KK.KK.", "........."],
@@ -31,7 +39,8 @@ const EMOTES := {
 	"help": ["...RRR...", "...RRR...", "...RRR...", "...RRR...", "....R....", ".........", "...RRR...", "...RRR..."],
 	"coin": ["..OOOOO..", ".OYYYYYO.", "OYYOOYYYO", "OYYOYYYYO", "OYYOOYYYO", ".OYYYYYO.", "..OOOOO.."],
 }
-const COLORS := {"Y": Color("f2c14a"), "K": Color("2a1a12"), "R": Color("c23a28"), "B": Color("4a7fa8"), "W": Color("fffaf0"), "O": Color("a8641e"), "S": Color("c98a55")}
+const COLORS := {"Y": Color("f2c14a"), "K": Color("2a1a12"), "R": Color("c23a28"), "B": Color("4a7fa8"), "W": Color("fffaf0"), "O": Color("a8641e"), "S": Color("c98a55"),
+	"C": Color("e8d8b0"), "F": Color("f0913c"), "G": Color("6fbf5a"), "U": Color("5fb4e8"), "V": Color("b79ae0")}
 
 var text: String = ""
 var emote: String = ""
@@ -127,7 +136,7 @@ func _draw() -> void:
 static func picture(ci: CanvasItem, which: String, at: Vector2, faint: float = 1.0) -> void:
 	var rows: Array = EMOTES[which]
 	for y in rows.size():
-		for x in 9:
+		for x in String(rows[y]).length():
 			var c: String = rows[y][x]
 			if COLORS.has(c):
 				ci.draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), Color(COLORS[c], faint))

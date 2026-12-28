@@ -585,6 +585,10 @@ func _draw() -> void:
 			else:
 				draw_player_arrow(self, at.round(), Player.facing_vector(knight.facing), who[1])
 	draw_player_arrow(self, VIEW / 2.0, Player.facing_vector(_player.facing))
+	var pings := Pings.of(get_tree())
+	for m: Dictionary in pings.marks if pings else []: # out of the window: at its edge
+		var off := to_view(m["at"]) - VIEW / 2.0
+		Pings.draw_dot(self, (VIEW / 2.0 + off.limit_length(44.0)).round(), m)
 
 
 ## A camp icon (fire / tent / well) centred on `at`, drawn on any canvas item (minimap, world map).

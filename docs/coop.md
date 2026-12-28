@@ -50,6 +50,17 @@ on; he stands still while writing. Works alone, too: then nobody hears it. Every
 cleaned again (`clean`: 100 letters, no line breaks). `ChatBox.typing` makes the Player deaf and lets go of every key
 other code polls (T would speed time up). New emote: its picture in `SpeechBubble.EMOTES`, a line in `ChatBox.EMOTES`.
 
+## Pings
+
+**Alt + left click** marks the spot ("Look here"; on a monster "Attack the wolf!"). Held, or pulled away, it opens a wheel of eight:
+danger, attack, on my way, meet here, help, go back, what is this, look here. Letting go in the middle says "look here"; right click or
+Esc takes it back. Alt + click on the open world map marks a spot there. A mark lies on the ground for 7 s, follows a monster, a hunter or
+one of the townsfolk, shows at the edge of the screen when it is out of view, on the minimap and the world map, and as a line in the chat.
+Three quickly, then one every 1.5 s; each hunter has at most three marks.
+
+`Pings` (`game/ui/pings.gd`, HUD, group `pings`), event `&"ping"` [kind, place, what, key, name]: `what` is `&"monster"` (key: `net_id`),
+`&"hunter"` (peer), `&"folk"` (townsman id), `&"thing"` or `&""`. Kinds and words in `Pings.KINDS`, pictures `p_<kind>` in `SpeechBubble.EMOTES`.
+
 ## Code
 
 - `game/net/coop.gd` (autoload `CoopSession`, class `Coop`): session, roster, all messages. ENet is only reached through
@@ -67,7 +78,7 @@ Rules for new features:
 - Whoever joins comes in on free ground by the host's bonfire (`Player.step_free`), never where he once left: a house or a wall may stand there by now. Shut in on every side (`is_stuck`), a knight who pushes for 0.6 s gets out.
 - `Coop._free_him` gives a knight his keys back if a screen that held them (`busy`, `Player.talking`) is gone, and never lets the game stand still while playing together. A new screen that holds him must be added to its lists.
 - Never set `get_tree().paused`: use `Coop.pause(tree, on)`. Never assume one player: `Coop.players(tree)`.
-- Raise `Coop.PROTOCOL` (now 30) when a message changes.
+- Raise `Coop.PROTOCOL` (now 31) when a message changes.
 
 Test: `python3 tests/run_coop_test.py` (two real games over loopback; must print COOP TEST: PASS).
 Windows build: `godot --headless --path . --export-release "Windows" builds/windows/MonsterHuntingRPG.exe`.

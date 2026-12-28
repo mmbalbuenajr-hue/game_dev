@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 30
+const PROTOCOL := 31
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -881,6 +881,10 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 			var chat := ChatBox.of(tree)
 			if chat and args.size() == 2 and args[0] is String and args[1] is String:
 				chat.hear(sender, args[0], args[1])
+		&"ping": # [kind, place, what stands there, its key, its name] (Pings)
+			var pings := Pings.of(tree)
+			if pings:
+				pings.hear(sender, args)
 		&"club": # [what, more]: figurines and matches in the town (ConquestClub)
 			var club := ConquestClub.of(tree)
 			if club:

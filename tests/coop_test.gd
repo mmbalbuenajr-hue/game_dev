@@ -246,6 +246,9 @@ func _answers() -> void:
 	_check(await _until(func() -> bool: return ChatBox._log.any(func(l: Dictionary) -> bool: return l["text"] == "Hello there" and l["emote"] == "hello" and l["name"] == "Anna"), 40.0), "he reads what she says")
 	_check((_coop().others()[0][3] as RemotePlayer).knight.get_node_or_null(^"SpeechBubble") != null, "over her head")
 	_check(ChatBox.of(self).say("Welcome", "mug"), "and answers")
+	var pings := Pings.of(self)
+	_check(await _until(func() -> bool: return pings.marks.any(func(m: Dictionary) -> bool: return m["name"] == "Anna" and m["node"] == _player()), 20.0), "she marks him")
+	_check(ChatBox._log.any(func(l: Dictionary) -> bool: return l["text"] == "I am coming to you." and l["emote"] == "p_onway"), "she is coming to him")
 
 
 func _guest() -> void:
@@ -275,6 +278,8 @@ func _guest() -> void:
 	ChatBox.of(self).say("Hello there", "hello")
 	_check(await _until(func() -> bool: return ChatBox._log[-1]["text"] == "Welcome", 20.0), "the host answers in the chat")
 	_check(_coop().body(1).knight.get_node_or_null(^"SpeechBubble") != null and ChatBox._log[-1]["emote"] == "mug", "over his head, with a mug")
+	var his_body := _coop().body(1)
+	_check(Pings.of(self).send(&"onway", his_body.knight.global_position, {"what": &"hunter", "key": 1, "name": "Bram", "node": his_body.knight}), "she pings the host")
 	_check(not p.is_deaf(), "once it is gone she hears her keys again")
 	var fire := get_first_node_in_group(&"campfire") as Campfire
 	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln

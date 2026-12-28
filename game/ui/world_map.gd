@@ -87,6 +87,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	accept_event() # clicks on the map don't reach the game
 	var mb := event as InputEventMouseButton
+	if mb and mb.pressed and mb.is_action(&"ping", true) and map_rect().has_point(mb.position): # Alt + click on the map
+		Pings.of(get_tree()).send(&"look", to_tile(mb.position) * Minimap.TILE)
+		queue_redraw()
+		return
 	if mb and mb.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = mb.pressed
 	elif mb and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -125,6 +129,9 @@ func _process(delta: float) -> void:
 	for step: Array in [[&"zoom_in", 1], [&"zoom_out", -1]]:
 		if InputMap.has_action(step[0]) and Input.is_action_just_pressed(step[0]):
 			zoom(step[1])
+	var pings := Pings.of(get_tree())
+	if pings and not pings.marks.is_empty():
+		queue_redraw()
 	# squares he knows that have no picture yet get one, a few a frame
 	var until := Time.get_ticks_usec() + int(DRAW_MS * 1000.0)
 	var seen := map_rect()
@@ -234,6 +241,10 @@ func _draw() -> void:
 				continue
 			Minimap.draw_player_arrow(self, to_map(knight.global_position).round(), Player.facing_vector(knight.facing), who[1])
 			_text_centered(who[0], to_map(knight.global_position) + Vector2(0, -7), who[1])
+	var pings := Pings.of(get_tree())
+	for m: Dictionary in pings.marks if pings else []:
+		if _in_frame(to_map(m["at"])):
+			Pings.draw_dot(self, to_map(m["at"]).round(), m)
 	# Banner and footer.
 	var ribbon_pos := Vector2(panel.position.x + (panel.size.x - RIBBON.get_width()) / 2.0, panel.position.y - 7).floor()
 	draw_texture(RIBBON, ribbon_pos)
