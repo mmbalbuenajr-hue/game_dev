@@ -193,7 +193,9 @@ func art_named(file: String, usual: Texture2D) -> Texture2D:
 	var key := "%s/%s" % [season, file]
 	if not _art.has(key):
 		var path := ART % [season, file]
-		_art[key] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		var now_ := load(path) as Texture2D if ResourceLoader.exists(path) else null
+		# (one of another size is left over from an older version of the art)
+		_art[key] = now_ if now_ and (usual == null or now_.get_size() == usual.get_size()) else null
 	return _art[key] if _art[key] else usual
 
 
