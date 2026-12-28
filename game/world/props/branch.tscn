@@ -6,34 +6,34 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/twig_snap.tres" id="4_mj6mu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kovax"]
-size = Vector2(20, 15)
+size = Vector2(21, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6ua1j"]
-size = Vector2(18, 8)
+size = Vector2(22, 8)
 
-[node name="Branch" type="Node2D" unique_id=667180898]
+[node name="Branch" type="Node2D" unique_id=298028653]
 script = ExtResource("1_oayc6")
 drop_items = Array[StringName]([&"sticks"])
 drop_min = PackedInt32Array(2)
 drop_max = PackedInt32Array(2)
 fx = &"twig"
-height = 19.0
+height = 17.0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1288340656]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=282447579]
 texture = ExtResource("2_b4g1v")
 centered = false
-offset = Vector2(-3, -19)
+offset = Vector2(-14, -17)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=2092998628]
+[node name="HitArea" type="Area2D" parent="." unique_id=1518630512]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1163818658]
-position = Vector2(0, -7.5)
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=563814333]
+position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_kovax")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=396367227]
+[node name="Reactor" type="Area2D" parent="." unique_id=670393685]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -43,6 +43,6 @@ kick = 0.0
 sound = ExtResource("4_mj6mu")
 sound_db = -1.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1603982475]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1158119430]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_6ua1j")

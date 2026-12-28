@@ -42,4 +42,4 @@ brought to the game's colours by `tools/make_farm_art.py` from sheets made with 
 
 OpenArt, model `gpt-image-2-5-sunburst`, text to image, 2k, medium: `source/tools_sheet.png` (history `1jrlcRSxjsp4ptRHVHV5`, 1:1) and `source/ox_goods_sheet.png` (`6mcVY0Lkk5bpD9qBvK93`, 4:3).
 Cut, made small and outlined by `tools/make_fieldwork_art.py`: tool icons and `*_held.png`, crops, seeds, dishes, `loads.png` (+ `data/town/field_loads.json`), `ox.png` (6 walk, stand, low, graze, chew, tail, lie; 48 x 32),
-`<crop>_0..4.png` (from `plants.png`). `handcart.png` (8 sides x empty, sheaves, sacks, pumpkins, roots; 48 px) is a small solid model drawn by the same tool.
+`<crop>_0..4.png` (from `plants.png`). `handcart.png` (8 sides; empty, sheaves, sacks, pumpkins, roots, each with four turns of the wheels and then standing tipped on its shafts; 48 px) is a small solid model drawn by the same tool.

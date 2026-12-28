@@ -1,0 +1,324 @@
+{
+ "oak_large": {
+  "base": [
+   76,
+   147
+  ],
+  "oval": [
+   30,
+   10
+  ],
+  "cut": 10,
+  "wide": 18
+ },
+ "stump_oak": {
+  "base": [
+   17,
+   15
+  ],
+  "hull": 8
+ },
+ "tree_round": {
+  "base": [
+   48,
+   140
+  ],
+  "oval": [
+   16,
+   6
+  ],
+  "cut": 9,
+  "wide": 9
+ },
+ "stump_cut": {
+  "base": [
+   11,
+   12
+  ],
+  "hull": 8
+ },
+ "birch": {
+  "base": [
+   45,
+   133
+  ],
+  "oval": [
+   12,
+   5
+  ],
+  "cut": 9,
+  "wide": 7
+ },
+ "stump_birch": {
+  "base": [
+   10,
+   12
+  ],
+  "hull": 8
+ },
+ "birch_pair": {
+  "base": [
+   49,
+   122
+  ],
+  "oval": [
+   18,
+   6
+  ],
+  "cut": 8,
+  "wide": 14
+ },
+ "stump_birches": {
+  "base": [
+   12,
+   12
+  ],
+  "hull": 8
+ },
+ "tree_tall": {
+  "base": [
+   55,
+   151
+  ],
+  "oval": [
+   18,
+   6
+  ],
+  "cut": 9,
+  "wide": 9
+ },
+ "stump_elm": {
+  "base": [
+   12,
+   12
+  ],
+  "hull": 8
+ },
+ "tree_young": {
+  "base": [
+   32,
+   93
+  ],
+  "oval": [
+   10,
+   4
+  ],
+  "cut": 4
+ },
+ "dead_tree": {
+  "base": [
+   50,
+   134
+  ],
+  "oval": [
+   20,
+   8
+  ],
+  "cut": 9,
+  "wide": 17
+ },
+ "stump_dead": {
+  "base": [
+   16,
+   13
+  ],
+  "hull": 8
+ },
+ "dead_trunk_broken": {
+  "base": [
+   15,
+   92
+  ],
+  "oval": [
+   24,
+   9
+  ],
+  "cut": 0
+ },
+ "stump_mossy": {
+  "base": [
+   11,
+   22
+  ],
+  "hull": 9
+ },
+ "stump_large": {
+  "base": [
+   17,
+   28
+  ],
+  "hull": 12
+ },
+ "log_large": {
+  "base": [
+   23,
+   35
+  ],
+  "hull": 16
+ },
+ "boulder_large": {
+  "base": [
+   17,
+   26
+  ],
+  "hull": 18
+ },
+ "rock_small": {
+  "base": [
+   11,
+   17
+  ],
+  "hull": 8
+ },
+ "iron_rock": {
+  "base": [
+   11,
+   17
+  ],
+  "hull": 8
+ },
+ "stones": {
+  "base": [
+   8,
+   11
+  ]
+ },
+ "sticks": {
+  "base": [
+   10,
+   11
+  ]
+ },
+ "branch": {
+  "base": [
+   14,
+   17
+  ]
+ },
+ "mushrooms": {
+  "base": [
+   6,
+   10
+  ]
+ },
+ "dead_bush": {
+  "base": [
+   13,
+   20
+  ]
+ },
+ "dead_sapling": {
+  "base": [
+   7,
+   24
+  ]
+ },
+ "twig_shrub": {
+  "base": [
+   11,
+   22
+  ]
+ },
+ "twig_shrub_large": {
+  "base": [
+   19,
+   28
+  ]
+ },
+ "bramble": {
+  "base": [
+   15,
+   22
+  ]
+ },
+ "bramble_large": {
+  "base": [
+   21,
+   30
+  ]
+ },
+ "fern": {
+  "base": [
+   14,
+   23
+  ]
+ },
+ "fern_large": {
+  "base": [
+   16,
+   32
+  ]
+ },
+ "shrub_leafy": {
+  "base": [
+   14,
+   23
+  ]
+ },
+ "bush_round": {
+  "base": [
+   19,
+   31
+  ]
+ },
+ "grass_clump_1": {
+  "base": [
+   8,
+   12
+  ]
+ },
+ "grass_clump_2": {
+  "base": [
+   10,
+   11
+  ]
+ },
+ "grass_clump_3": {
+  "base": [
+   9,
+   11
+  ]
+ },
+ "grass_clump_4": {
+  "base": [
+   9,
+   12
+  ]
+ },
+ "grass_clump_5": {
+  "base": [
+   11,
+   11
+  ]
+ },
+ "grass_clump_6": {
+  "base": [
+   9,
+   11
+  ]
+ },
+ "grass_clump_7": {
+  "base": [
+   9,
+   13
+  ]
+ },
+ "grass_clump_8": {
+  "base": [
+   10,
+   12
+  ]
+ },
+ "grass_tuft": {
+  "base": [
+   14,
+   18
+  ]
+ },
+ "sapling": {
+  "base": [
+   13,
+   24
+  ]
+ }
+}

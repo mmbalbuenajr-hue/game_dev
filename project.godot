@@ -1090,6 +1090,45 @@ ping={
 
 common/physics_interpolation=true
 
+[shader_globals]
+
+wind_blow={
+"type": "float",
+"value": 0.12
+}
+stir_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stir_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stir_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stir_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stir_4={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stir_5={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stir_6={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+stir_7={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

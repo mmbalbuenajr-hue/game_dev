@@ -1451,6 +1451,7 @@ func _build_prop_scenes() -> Dictionary:
 			root.set("falls", bool(entry.get("falls", false)))
 			root.set("height", float(entry["base"][1]))
 			root.set("cut_height", float(entry.get("cut", 0)))
+			root.set("cut_width", float(entry.get("wide", 0)))
 
 		var sprite := Sprite2D.new()
 		sprite.name = "Sprite"
@@ -1464,6 +1465,9 @@ func _build_prop_scenes() -> Dictionary:
 			mat.set_shader_parameter("strength", float(entry["sway"]) * boost)
 			mat.set_shader_parameter("rigid", SWAY_RIGID[kind])
 			mat.set_shader_parameter("speed", 0.8 if kind == "tree" else 1.3)
+			var leafy: bool = not prop_name.begins_with("dead") and not prop_name.begins_with("twig")
+			mat.set_shader_parameter("rustle", (0.9 if kind == "tree" else 0.6) if leafy else 0.15)
+			mat.set_shader_parameter("give", 0.0 if kind == "tree" else 1.0)
 			sprite.material = mat
 		_add(root, sprite, root)
 

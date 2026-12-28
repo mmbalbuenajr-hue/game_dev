@@ -461,7 +461,7 @@ func _build() -> void:
 	var space := get_world_2d().direct_space_state
 	var chunks: Dictionary = {}
 	for cell: Vector2i in _ground.get_used_cells():
-		if not WildsGen.CORE.has_point(cell) or _noise.get_noise_2d(cell.x, cell.y) < patch_threshold or _dirt(cell) > MAX_DIRT:
+		if not WildsGen.CORE.has_point(cell) or _noise.get_noise_2d(cell.x, cell.y) < patch_threshold - 0.13 or _dirt(cell) > MAX_DIRT or _ragged(cell, _noise.get_noise_2d(cell.x, cell.y) - patch_threshold, _dirt(cell)):
 			continue
 		if _kept_clear(cell) or _near_water(cell):
 			continue
@@ -497,6 +497,16 @@ func meadow_rules() -> Dictionary:
 	return {"seed": rng_seed, "frequency": noise_frequency, "threshold": patch_threshold, "accents": accent_chance}
 
 
+## A meadow frays at its edges and thins where the ground is bare, so it never ends in a straight line. True: no grass on this tile.
+static func _ragged(cell: Vector2i, inside: float, dirt: int) -> bool:
+	return _luck(cell, 0.0) < 0.5 - inside * 4.0 or dirt > 0 and _luck(cell, 9.7) < 0.4
+
+
+static func _luck(cell: Vector2i, other: float) -> float:
+	var x := sin(cell.x * 12.9898 + cell.y * 78.233 + other) * 43758.5453
+	return x - floorf(x)
+
+
 static func _meadow_noise(rules: Dictionary) -> FastNoiseLite:
 	var noise := FastNoiseLite.new()
 	noise.seed = rules["seed"]
@@ -517,7 +527,9 @@ static func meadow(key: Vector2i, data: Dictionary, rules: Dictionary, wet: Dict
 	var solid: Dictionary = data["solid"]
 	for t: Array in data["tiles"]:
 		var cell: Vector2i = t[0]
-		if noise.get_noise_2d(cell.x, cell.y) < rules["threshold"] or int(Puddles.DIRT_CORNERS.get(t[1], 4)) > MAX_DIRT or solid.has(cell - key * WildsGen.CHUNK):
+		if noise.get_noise_2d(cell.x, cell.y) < float(rules["threshold"]) - 0.13 or int(Puddles.DIRT_CORNERS.get(t[1], 4)) > MAX_DIRT or solid.has(cell - key * WildsGen.CHUNK):
+			continue
+		if _ragged(cell, noise.get_noise_2d(cell.x, cell.y) - float(rules["threshold"]), int(Puddles.DIRT_CORNERS.get(t[1], 4))):
 			continue
 		var base := (Vector2(cell * 16) + Vector2(8, 8) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-1, 9))).round()
 		var flip := rng.randf() < 0.5

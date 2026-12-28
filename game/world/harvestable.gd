@@ -62,6 +62,8 @@ const BREAK_SOUND := {&"wood": &"wood_break", &"stone": &"rock_break", &"twig": 
 ## Trees: where the axe cuts, in pixels above the base. Only the part above falls; below it the
 ## stump stays (the stump prop, or the tree's own stub when it leaves none).
 @export var cut_height: float = 0.0
+## How wide the trunk is there: the pale cut end of the falling tree.
+@export var cut_width: float = 0.0
 
 ## A falling tree hurts by its height (an oak about 25), within this many px of the trunk's line.
 const CRUSH_PER_PX := 0.24
@@ -227,6 +229,15 @@ func _fall(away: float, drops: Dictionary) -> void:
 		trunk.region_rect = Rect2(0, 0, size.x, base.y - cut)
 		trunk.offset = Vector2(-base.x, -(base.y - cut))
 		trunk.position = Vector2(0, -cut)
+		if cut_width > 0.0: # freshly cut wood at its end
+			for ring: Array in [[1.0, "5a3f28"], [0.8, "c9a16c"], [0.4, "a67c4a"], [0.22, "c9a16c"]]:
+				var end := Polygon2D.new()
+				var round_ := PackedVector2Array()
+				for i in 12:
+					round_.append(Vector2(cos(TAU * i / 12.0) * cut_width * 0.5, sin(TAU * i / 12.0) * cut_width * 0.17) * float(ring[0]) - Vector2(0, 1))
+				end.polygon = round_
+				end.color = Color(String(ring[1]))
+				trunk.add_child(end)
 		if stub:
 			var fade := create_tween()
 			fade.tween_interval(1.9)

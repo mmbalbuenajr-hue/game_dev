@@ -10,20 +10,22 @@ shader = ExtResource("1_gpdkg")
 shader_parameter/strength = 1.5
 shader_parameter/speed = 1.3
 shader_parameter/rigid = 0.05
+shader_parameter/rustle = 0.6
+shader_parameter/give = 1.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8ga2x"]
-size = Vector2(10, 8)
+size = Vector2(14, 8)
 
-[node name="GrassClump4" type="Node2D" unique_id=1648648535]
+[node name="GrassClump4" type="Node2D" unique_id=1076019849]
 metadata/habitat = "plant"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=736590804]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1356533477]
 material = SubResource("ShaderMaterial_14idc")
 texture = ExtResource("2_frhwr")
 centered = false
-offset = Vector2(-8, -10)
+offset = Vector2(-9, -12)
 
-[node name="Reactor" type="Area2D" parent="." unique_id=677053742]
+[node name="Reactor" type="Area2D" parent="." unique_id=386156623]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -33,6 +35,6 @@ kick = 2.8
 sound = ExtResource("4_4dyjo")
 sound_db = -5.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1445181079]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1766046018]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_8ga2x")

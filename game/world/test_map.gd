@@ -18,6 +18,7 @@ var _last_view := Rect2()
 func _ready() -> void:
 	add_child(Seasons.new()) # the forest has seasons; a dungeon's map makes none
 	ground.add_to_group(&"world_ground") # the minimap reads it
+	add_child(Breeze.new())
 	var wilds := Wilds.new()
 	ground.rendering_quadrant_size = LIT_BLOCK
 	($Water as TileMapLayer).rendering_quadrant_size = LIT_BLOCK

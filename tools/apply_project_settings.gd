@@ -81,6 +81,11 @@ func _init() -> void:
 		if ProjectSettings.has_setting("input/" + retired):
 			ProjectSettings.set_setting("input/" + retired, null)
 
+	# --- What every plant's shader knows (Breeze) ---
+	_put("shader_globals/wind_blow", {"type": "float", "value": 0.12})
+	for i in 8:
+		_put("shader_globals/stir_%d" % i, {"type": "vec4", "value": Vector4.ZERO})
+
 	# --- Autoloads ---
 	_put("autoload/GameClock", "*res://game/autoload/game_clock.gd")
 	_put("autoload/CoopSession", "*res://game/net/coop.gd")

@@ -11,6 +11,8 @@ const CARTS := preload("res://assets/art/farming/handcart.png")
 const OX := preload("res://assets/art/farming/ox.png")
 const LOAD_MAP := "res://data/town/field_loads.json"
 const CART := 48 ## px of one picture of the cart
+const WHEEL_STEP := 1.7 ## px the cart goes between two pictures of its wheels (6.4 px high at the axle, a sixth of a turn in four)
+static var _carts: Dictionary = {}
 const CART_LOADS := {"": 0, "sheaves": 1, "sacks": 2, "pumpkins": 3, "roots": 4}
 const TURNS: Array[StringName] = [&"south", &"south_east", &"east", &"north_east", &"north", &"north_west", &"west", &"south_west"]
 const BUNDLE := 52.0 ## px along three rows of grain that make a sheaf
@@ -1147,11 +1149,16 @@ func load_picture(what: String) -> Texture2D:
 	return _pictures[what]
 
 
-static func cart_picture(load_: String, turn: int) -> Texture2D:
-	var t := AtlasTexture.new()
-	t.atlas = CARTS
-	t.region = Rect2(posmod(turn, 8) * CART, int(CART_LOADS.get(load_, 0)) * CART, CART, CART)
-	return t
+## `rolled`: how far it has gone in px (its wheels turn with it); under 0: nobody holds it, it stands with its shafts on the ground.
+static func cart_picture(load_: String, turn: int, rolled: float = -1.0) -> Texture2D:
+	var frame := posmod(floori(rolled / WHEEL_STEP), 4) if rolled >= 0.0 else 4
+	var region := Rect2(posmod(turn, 8) * CART, (int(CART_LOADS.get(load_, 0)) * 5 + frame) * CART, CART, CART)
+	if not _carts.has(region):
+		var t := AtlasTexture.new()
+		t.atlas = CARTS
+		t.region = region
+		_carts[region] = t
+	return _carts[region]
 
 
 func _picture(p: Dictionary) -> Texture2D:

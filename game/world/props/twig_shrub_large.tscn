@@ -11,39 +11,41 @@ shader = ExtResource("2_nnc4n")
 shader_parameter/strength = 1.5
 shader_parameter/speed = 1.3
 shader_parameter/rigid = 0.2
+shader_parameter/rustle = 0.15
+shader_parameter/give = 1.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wskv6"]
-size = Vector2(46, 40)
+size = Vector2(22, 19)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o0ufa"]
 size = Vector2(22, 8)
 
-[node name="TwigShrubLarge" type="Node2D" unique_id=587598315]
+[node name="TwigShrubLarge" type="Node2D" unique_id=520840259]
 script = ExtResource("1_5rip7")
 tool = &"any"
 drop_items = Array[StringName]([&"sticks"])
 drop_min = PackedInt32Array(2)
 drop_max = PackedInt32Array(3)
 fx = &"twig"
-height = 51.0
+height = 28.0
 metadata/habitat = "plant"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=862527486]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=137784281]
 material = SubResource("ShaderMaterial_nhobb")
 texture = ExtResource("3_dmacy")
 centered = false
-offset = Vector2(-30, -51)
+offset = Vector2(-19, -28)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=853476912]
+[node name="HitArea" type="Area2D" parent="." unique_id=1137079646]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1504069782]
-position = Vector2(0, -20)
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1737271316]
+position = Vector2(0, -9.5)
 shape = SubResource("RectangleShape2D_wskv6")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=152611647]
+[node name="Reactor" type="Area2D" parent="." unique_id=1305023246]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -53,6 +55,6 @@ kick = 2.2
 sound = ExtResource("5_uake8")
 sound_db = -1.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1459835018]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1296029569]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_o0ufa")

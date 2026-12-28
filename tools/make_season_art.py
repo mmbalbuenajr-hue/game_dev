@@ -4,7 +4,7 @@ same size as the original, so the game only swaps the texture (Seasons, game/sea
 
 Leaves, grass and moss are the olive pixels (green nearly as strong as red); they are repainted along a season's
 colours by how light they are. Bark, dirt, stone and birch trunks stay. In winter snow lies on whatever faces up.
-Run it again after changing a forest, pond, camp or fort picture.
+Run it again after changing a pond, camp or fort picture. Trees, rocks, bushes and grass: tools/make_forest_art.py.
 """
 import json, os, random, sys
 import numpy as np
@@ -35,17 +35,6 @@ CRIMSON = ramp("240f1a 431928 682434 8d333c b04f46 cd7a5a")
 YELLOW = ramp("2f210d 5a4218 876923 b29232 d2b54c e8d379")
 STRAW = ramp("221a0e 3d2f17 5e4a22 806a31 a18a47 bda968")
 
-# tree -> [last row of the crown (0..1 of the height), half width of its trunk (0..1 of the width), autumn colours]
-TREES = {
-    "oak_large": (0.70, 0.13, RUSSET), "tree_round": (0.80, 0.13, GOLD), "birch": (0.62, 0.0, YELLOW), "birch_pair": (0.74, 0.0, YELLOW),
-    "tree_tall": (0.70, 0.09, CRIMSON), "tree_young": (0.62, 0.05, RUSSET),
-}
-PLANTS = {"bush_round": GOLD, "shrub_leafy": RUSSET, "fern": STRAW, "fern_large": STRAW, "sapling": GOLD, "grass_tuft": STRAW,
-          "twig_shrub": STRAW, "twig_shrub_large": STRAW, "bramble": CRIMSON, "bramble_large": CRIMSON}
-PLANTS.update({"grass_clump_%d" % i: STRAW for i in range(1, 9)})
-SOLID = ["stump_mossy", "stump_large", "stump_cut", "log_large", "boulder_large", "rock_small", "stones", "dead_tree", "dead_trunk_broken",
-         "dead_sapling", "dead_bush", "branch", "sticks", "mushrooms"]
-MOSSY = {"stump_mossy", "log_large", "boulder_large", "stump_large"}
 POND = {"reeds": STRAW, "cattails": STRAW, "sedge": STRAW, "marshwort": STRAW, "pond_stone": None, "lily_pad": GOLD, "lily_flower": GOLD}
 
 
@@ -116,16 +105,6 @@ def save(a, season, name):
     Image.fromarray(np.clip(a, 0, 255).astype("uint8"), "RGBA").save(os.path.join(folder, name + ".png"))
 
 
-def leaves_of(a, crown, trunk):
-    h, w = a.shape[:2]
-    ys, xs = np.mgrid[0:h, 0:w]
-    m = olive(a)
-    m &= (ys < h * crown) | (ys > h * 0.9) & (light(a) > 45) & False
-    if trunk > 0:
-        m &= ~((ys > h * (crown - 0.16)) & (np.abs(xs - w / 2) < w * trunk))
-    return m
-
-
 def dusk(a, m, colours, lo, hi, name, glow=0.0):
     """The Long Dusk's look: greyed violet all over, the leaves in `colours`, and a few that glow."""
     out = a.copy()
@@ -138,23 +117,6 @@ def dusk(a, m, colours, lo, hi, name, glow=0.0):
         if glow:
             out = specks(out, m, GLOWS, glow, 11)
     save(out, "long_dusk", name)
-
-
-def tree(name, crown, trunk, fall):
-    a = load("environment/forest/%s.png" % name)
-    m = leaves_of(a, crown, trunk)
-    lo, hi = np.percentile(light(a)[m], [4, 97])
-    if name == "tree_young":
-        m |= (a[..., 3] > 0) & (np.mgrid[0:a.shape[0], 0:a.shape[1]][0] < a.shape[0] * crown) & (a[..., 0] > 90) & (a[..., 1] < a[..., 0] * 0.74)
-        save(paint(a, m, BLOSSOM, lo, hi), "spring", name)
-    else:
-        s = paint(a, m, SPRING, lo, hi)
-        save(specks(s, m, [(236, 226, 214), (226, 178, 190)], 0.025 if name != "oak_large" else 0.0, 3), "spring", name)
-    save(paint(a, m, SUMMER, lo, hi), "summer", name)
-    save(paint(a, m, fall, lo, hi), "autumn", name)
-    w = paint(cool(a, a[..., 3] > 0, 0.3), m, WINTER, lo, hi)
-    save(caps(w, 2, 5), "winter", name)
-    dusk(a, m, {"oak_large": UMBRA, "tree_tall": UMBRA, "tree_round": MURK, "tree_young": WITHER}.get(name, WITHER), lo, hi, name, 0.006)
 
 
 def plant(path, name, fall, blossom=0.0):
@@ -244,12 +206,6 @@ def fort():
 
 
 def main():
-    for n, (crown, trunk, fall) in TREES.items():
-        tree(n, crown, trunk, fall)
-    for n, fall in PLANTS.items():
-        plant("environment/forest/%s.png" % n, n, fall, 0.05 if n in ("bush_round", "shrub_leafy") else 0.0)
-    for n in SOLID:
-        solid("environment/forest/%s.png" % n, n, n in MOSSY)
     for f in sorted(os.listdir(os.path.join(ART, "environment/pond"))):
         if f.endswith(".png"):
             n = f[:-4]
@@ -258,10 +214,6 @@ def main():
                 solid("environment/pond/" + f, n, False)
             else:
                 plant("environment/pond/" + f, n, fall)
-    for i in range(1, 10):
-        plant("environment/tall_grass/tall_grass_%d.png" % i, "tall_grass_%d" % i, STRAW, 0.03 if i > 6 else 0.0)
-    for i in range(1, 5):
-        plant("environment/tall_grass/stubble_%d.png" % i, "stubble_%d" % i, STRAW)
     for path in ("environment/camp/tent_old", "environment/camp/stump_axe", "environment/camp/log_seat", "environment/camp/firewood_pile",
                  "farming/well", "crafting/workbench"):
         if os.path.exists(os.path.join(ART, path + ".png")):

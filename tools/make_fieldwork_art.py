@@ -139,7 +139,17 @@ class Model:
         self.add(np.array(at) + d * np.array(r), [0, 0, 1], ramp, sh)
         self.n[-1] = d
 
-    def wheel(self, y, r):
+    def tip(self, angle, z):
+        """Everything so far leaned about the axle: over 0 the shafts go up."""
+        a = np.radians(angle)
+        for i, p in enumerate(self.p):
+            q, n = p.copy(), self.n[i].copy()
+            x, h = p[:, 0], p[:, 2] - z
+            q[:, 0], q[:, 2] = x * np.cos(a) + h * np.sin(a), z + h * np.cos(a) - x * np.sin(a)
+            n[:, 0], n[:, 2] = self.n[i][:, 0] * np.cos(a) + self.n[i][:, 2] * np.sin(a), self.n[i][:, 2] * np.cos(a) - self.n[i][:, 0] * np.sin(a)
+            self.p[i], self.n[i] = q, n
+
+    def wheel(self, y, r, turned=0.0):
         out = np.sign(y)
         q, th = np.meshgrid(np.arange(0, r - 0.6, 0.25), np.linspace(0, 2 * np.pi, 220, endpoint=False))
         self.add(np.stack([(np.cos(th) * q).ravel(), np.full(q.size, y - out * 0.5), (r + np.sin(th) * q).ravel()], -1), [0, out, 0.3], DARK)
@@ -149,8 +159,9 @@ class Model:
                 self.add(np.stack([np.cos(th) * k, np.full(320, y + w), r + np.sin(th) * k], -1), [0, out, 0.5], WOOD, sh)
         for s in range(3):
             k = np.linspace(-r + 0.5, r - 0.5, 90)
+            a = s * np.pi / 3 + turned
             for d in (-0.3, 0.3):
-                self.add(np.stack([np.cos(s * np.pi / 3) * k - np.sin(s * np.pi / 3) * d, np.full(90, y + out * 0.1), r + np.sin(s * np.pi / 3) * k + np.cos(s * np.pi / 3) * d], -1), [0, out, 0.5], WOOD, 0.6)
+                self.add(np.stack([np.cos(a) * k - np.sin(a) * d, np.full(90, y + out * 0.1), r + np.sin(a) * k + np.cos(a) * d], -1), [0, out, 0.5], WOOD, 0.6)
 
     def draw(self, row, size=CART, foot=30):
         turn = row * np.pi / 4  # south first, then towards the east
@@ -183,10 +194,16 @@ class Model:
         o[..., :3] = np.clip(np.round(c * 20) / 20, 0, 1) * 255
         o[..., 3] = (al > 0.4) * 255
         o[o[..., 3] == 0] = 0
-        return rim(o)
+        o = np.asarray(rim(o)).copy()
+        ys, xs = np.mgrid[0:size, 0:size] + 0.5  # it stands on the ground: a soft shadow under it
+        dx, dy = xs - size / 2, (ys - foot - 0.5) / 0.62
+        ahead, across = dx * fx[0] + dy * fx[1], dx * side[0] + dy * side[1]
+        under = (np.abs(ahead / 10.5) ** 3 + np.abs(across / 8.5) ** 3 < 1) & (o[..., 3] == 0)
+        o[under] = (8, 6, 10, 84)
+        return Image.fromarray(o)
 
 
-def cart(load):
+def cart(load, held=True, turned=0.0):
     m = Model()
     m.box((-8, -4.4, 5.6), (8, 4.4, 6.6), WOOD, 1)
     for y in (-4.6, 4.6):
@@ -194,11 +211,9 @@ def cart(load):
         m.box((-17, y - 0.45, 6.2), (-7, y + 0.45, 7.2), WOOD)
     m.box((7.6, -4.4, 6.4), (8.3, 4.4, 10.0), WOOD, 1)
     m.box((-8.3, -4.4, 6.4), (-7.6, 4.4, 9.0), WOOD, 1)
-    m.box((-7.6, -3.8, 0.5), (-6.9, -3.1, 6), WOOD); m.box((-7.6, 3.1, 0.5), (-6.9, 3.8, 6), WOOD)
     for x in (-7.6, -0.2, 7.0):
         for y in (-5.1, 5.1):
             m.box((x, y - 0.3, 5.4), (x + 0.8, y + 0.3, 11.4), WOOD)
-    m.wheel(-6.2, 6.4); m.wheel(6.2, 6.4)
     if load == "sheaves":
         for i, (y, z) in enumerate(((-3, 10), (0, 10.6), (3, 10), (-1.6, 13), (1.8, 13.2))):
             m.ball((0, y, z), (8.6, 2.2, 2.0), STRAW, i, 0.75)
@@ -215,6 +230,8 @@ def cart(load):
     elif load == "roots":
         for i in range(16):
             m.ball((-6 + (i % 5) * 3.0, -2.6 + (i * 7 % 6), 9.2 + (i % 3) * 0.9), (1.9, 1.7, 1.6), GREEN if i % 3 else ORANGE if i % 2 else LINEN, i, 0.4)
+    m.tip(13 if held else -20, 6.4)  # in his hands the shafts are up at his hips; let go, their ends lie on the ground
+    m.wheel(-6.2, 6.4, turned); m.wheel(6.2, 6.4, turned)
     return m
 
 
@@ -302,11 +319,13 @@ def main():
         p = fine(g[name], max(g[name].shape[:2]) * k, lift=0.95, iron=1.0, dull=0.62, thr=0.42)
         ox.paste(p, (i * W + (W - p.width) // 2, H - p.height))
     ox.save(os.path.join(OUT, "ox.png"))
-    carts = Image.new("RGBA", (CART * 8, CART * 5))
+    carts = Image.new("RGBA", (CART * 8, CART * 25))  # five loads, each: four turns of the wheel, then standing by itself
     for j, load in enumerate(("", "sheaves", "sacks", "pumpkins", "roots")):
-        m = cart(load)
-        for row in range(8):
-            carts.paste(m.draw(row), (row * CART, j * CART))
+        for f in range(5):
+            m = cart(load, f < 4, -f * np.pi / 12 if f < 4 else 0.2)
+            for row in range(8):
+                carts.paste(m.draw(row), (row * CART, (j * 5 + f) * CART))
+    carts = carts.quantize(96, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     carts.save(os.path.join(OUT, "handcart.png"))
     json.dump({"loads": where}, open(os.path.join(F.HERE, "data/town/field_loads.json"), "w"))
     crops_for_the_hunter()

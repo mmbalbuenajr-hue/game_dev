@@ -45,6 +45,7 @@ SPEC = {
     'shrub_leafy':       ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
     'sapling':           ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
     'rock_small':        ('prop', (11, 14), (18, 7), (20, 14), 'pickaxe', 'stones', 2, 0),
+    'iron_rock':         ('prop', None, (18, 7), (20, 14), 'pickaxe', 'iron_ore', 4, 0),
     'stones':            ('prop', None, None, None, 'hand', 'stones', 1, 0),
     'fern':              ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
     'grass_tuft':        ('prop', None, None, None, 'any', 'plant_fiber', 1, 1),
@@ -85,6 +86,12 @@ for i in range(1, 6):
 SPEC.update(POND)
 
 
+# Where the pictures of tools/make_forest_art.py stand, and how solid they are.
+MADE = json.loads((ART_ROOT / 'forest/source/bases.json').read_text())
+for _n in ('stump_oak', 'stump_birch', 'stump_birches', 'stump_elm', 'stump_dead'):
+    SPEC[_n] = ('prop', None, (8, 5), (12, 12), 'axe', 'logs', 2, 0)
+
+
 def measured_base(a):
     h = a.shape[0]
     band = max(3, int(h * 0.12))
@@ -118,20 +125,26 @@ def _h(drops, fx, leaves='', falls=False, cut=0):
 
 
 HARVEST = {
-    'oak_large':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_cut', True, 13),
-    'tree_round':        _h([['logs', 4, 5], ['sticks', 0, 2]], 'wood', 'stump_cut', True, 13),
-    'birch':             _h([['logs', 3, 4], ['sticks', 1, 1]], 'wood', 'stump_cut', True, 13),
-    'dead_tree':         _h([['logs', 2, 3], ['sticks', 2, 3]], 'wood', 'stump_mossy', True, 14),
-    'tree_tall':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_cut', True, 13),
-    'birch_pair':        _h([['logs', 4, 6], ['sticks', 1, 1]], 'wood', 'stump_cut', True, 13),
+    'oak_large':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_oak', True, 10),
+    'tree_round':        _h([['logs', 4, 5], ['sticks', 0, 2]], 'wood', 'stump_cut', True, 9),
+    'birch':             _h([['logs', 3, 4], ['sticks', 1, 1]], 'wood', 'stump_birch', True, 9),
+    'dead_tree':         _h([['logs', 2, 3], ['sticks', 2, 3]], 'wood', 'stump_dead', True, 9),
+    'tree_tall':         _h([['logs', 5, 7], ['sticks', 1, 2]], 'wood', 'stump_elm', True, 9),
+    'birch_pair':        _h([['logs', 4, 6], ['sticks', 1, 1]], 'wood', 'stump_birches', True, 8),
     'tree_young':        _h([['logs', 1, 2], ['sticks', 1, 1]], 'wood', '', True, 4),
     'dead_trunk_broken': _h([['logs', 3, 4]], 'wood'),
     'stump_large':       _h([['logs', 2, 3]], 'wood'),
     'stump_cut':         _h([['logs', 1, 2]], 'wood'),
+    'stump_oak':         _h([['logs', 2, 2]], 'wood'),
+    'stump_birch':       _h([['logs', 1, 1]], 'wood'),
+    'stump_birches':     _h([['logs', 1, 2]], 'wood'),
+    'stump_elm':         _h([['logs', 1, 2]], 'wood'),
+    'stump_dead':        _h([['logs', 1, 2]], 'wood'),
     'stump_mossy':       _h([['logs', 1, 2], ['mushrooms', 0, 1]], 'wood'),
     'log_large':         _h([['logs', 4, 5]], 'wood'),
     'boulder_large':     _h([['stones', 6, 9]], 'stone'),
     'rock_small':        _h([['stones', 2, 3]], 'stone'),
+    'iron_rock':         _h([['iron_ore', 2, 3], ['stones', 1, 2]], 'stone'),
     'stones':            _h([['stones', 1, 2]], 'stone'),
     'twig_shrub_large':  _h([['sticks', 2, 3]], 'twig'),
     'twig_shrub':        _h([['sticks', 1, 2]], 'twig'),
@@ -240,7 +253,12 @@ for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
     path = ART_ROOT / folder / f'{name}.png'
     img = np.array(Image.open(path).convert('RGBA'))
     padded = img[:, :PAD, 3].max() == 0 and img[:, -PAD:, 3].max() == 0 and img.shape[1] > 2 * PAD + 2
-    if sway and not padded:
+    made = MADE.get(name)
+    if made:
+        base, padded = made['base'], False
+        img = img.copy()
+        img[img[..., 3] < 200] = 0  # its shadow is no part of it
+    elif sway and not padded:
         img = np.pad(img, ((0, 0), (PAD, PAD), (0, 0)))
         Image.fromarray(img).save(path)
         padded = True
@@ -252,10 +270,15 @@ for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
         bx, by = base[0] + shift, base[1]
     if hit is None:
         ys = np.nonzero(img[..., 3] > 0)[0]
-        hit = (max(8, w - 2 * shift - 4), max(6, int((by - ys.min()) * 0.8)))
+        hit = (max(8, (int(np.ptp(np.nonzero(img[..., 3])[1])) + 2 if made else w - 2 * shift) - 4), max(6, int((by - ys.min()) * 0.8)))
+    if made and foot and kind != 'tree':
+        hit = (8, 6)
     poly = None
     if foot:
-        poly = footprint_poly(img, bx, by, FOOT_SHAPE[name])
+        shape = FOOT_SHAPE.get(name)
+        if made:
+            shape = ('oval', *made['oval']) if 'oval' in made else ('hull', made['hull'])
+        poly = footprint_poly(img, bx, by, shape)
         xs_, ys_ = [p[0] for p in poly], [p[1] for p in poly]
         foot = (int(round(2 * max(-min(xs_), max(xs_)))), int(round(-min(ys_))))
         # tools must still find it from anywhere round the (now bigger) footprint
@@ -264,7 +287,7 @@ for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
         'name': name, 'kind': kind, 'art': f'res://assets/art/environment/{folder}/{name}.png', 'size': [w, h], 'base': [bx, by],
         'footprint': list(foot) if foot else None, 'footprint_poly': poly, 'hit': list(hit),
         'tool': tool, 'drop': drop, 'hits': hits, 'sway': sway, 'sound': SOUND.get(name, ''),
-        **HARVEST.get(name, {}),
+        **HARVEST.get(name, {}), **({'wide': int(made['wide'])} if made and 'wide' in made else {}),
     })
 
 OUT.write_text(json.dumps(entries, indent=1))

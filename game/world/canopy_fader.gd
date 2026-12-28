@@ -2,7 +2,7 @@ extends Area2D
 ## Fades a tall object (tree canopy, tent) see-through while the player is behind it,
 ## so the player is never lost under the foliage.
 
-@export var faded_alpha: float = 0.4
+@export var faded_alpha: float = 0.26
 @export var fade_time: float = 0.2
 
 var _bodies: Array[Node2D] = []

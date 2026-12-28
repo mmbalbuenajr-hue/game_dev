@@ -1,40 +1,40 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_qm0pe"]
-[ext_resource type="Texture2D" path="res://assets/art/environment/forest/iron_rock.png" id="2_h0t7k"]
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_4mcjp"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/forest/iron_rock.png" id="2_0g002"]
 
-[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_d3gee"]
-points = PackedVector2Array(-11, -5, -7, -10, 9, -10, 12, -5, 11, 0, -10, 0)
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_77dlr"]
+points = PackedVector2Array(-8, -8, 9, -8, 9, -5, 6, -1, 1, 0, -6, -1, -9, -4)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lqfkv"]
-size = Vector2(28, 16)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vxjea"]
+size = Vector2(22, 14)
 
-[node name="IronRock" type="Node2D"]
-script = ExtResource("1_qm0pe")
+[node name="IronRock" type="Node2D" unique_id=472176396]
+script = ExtResource("1_4mcjp")
 tool = &"pickaxe"
 hits = 4
 drop_items = Array[StringName]([&"iron_ore", &"stones"])
 drop_min = PackedInt32Array(2, 1)
 drop_max = PackedInt32Array(3, 2)
 fx = &"stone"
-height = 14.0
+height = 17.0
 
-[node name="Sprite" type="Sprite2D" parent="."]
-texture = ExtResource("2_h0t7k")
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1171381413]
+texture = ExtResource("2_0g002")
 centered = false
-offset = Vector2(-11, -14)
+offset = Vector2(-11, -17)
 
-[node name="Body" type="StaticBody2D" parent="."]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1113840208]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body"]
-shape = SubResource("ConvexPolygonShape2D_d3gee")
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1643469824]
+shape = SubResource("ConvexPolygonShape2D_77dlr")
 
-[node name="HitArea" type="Area2D" parent="."]
+[node name="HitArea" type="Area2D" parent="." unique_id=286969405]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea"]
-position = Vector2(0, -8)
-shape = SubResource("RectangleShape2D_lqfkv")
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1237887657]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_vxjea")

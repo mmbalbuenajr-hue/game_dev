@@ -47,10 +47,21 @@ The first year has its winter; every later year The Long Dusk stands there inste
 
 - **Pictures**: `assets/art/seasons/<season>/<same file name>.png`, same size as the usual one, baked by
   `tools/make_season_art.py`. `Seasons.dress(sprite)` puts the season's on; things placed later (stumps, young trees,
-  regrown grass) dress themselves. A new prop: add it to that script. No picture = it looks the same all year.
+  regrown grass) dress themselves. A new prop: add it to that script (wild things: `tools/make_forest_art.py`). No picture = it looks the same all year.
+- **Wild things** (trees, stumps, rocks, wood, bushes, ferns, grass): `tools/make_forest_art.py` cuts them from the sheets in
+  `environment/forest/source/`, 15 px to the metre, with their shadow. Summer is the usual picture; spring: young leaves, the cherry in blossom; autumn:
+  turned, and here and there already bare; winter: the same tree's bare boughs with snow, ferns beaten down; The Long Dusk: nearly bare.
+  Several of a kind (`_b`, `_c`, `Seasons.kinds_of` / `which(at, count)`): which one stands at a spot is always the same, from the air too.
+  **A tree's stump is the foot of that very tree** with its rings on top (`stump_oak`, `stump_cut` (lime), `stump_birch`, `stump_birches`, `stump_elm`,
+  `stump_dead`; `Harvestable.cut_width`). After a change: make_forest_art, make_forest_catalog, `--import`, `tools/forest_props_builder.gd` (then
+  put back the camp's and ponds' scenes with git, only their ids change).
+- **They live** (`Breeze`, `sway.gdshader`, `tall_grass.gdshader`; shader globals `wind_blow`, `stir_0..7`): gusts run over the land from west to east, as
+  strong as `Weather.wind`; leaves flutter; low plants part for townsfolk, beasts, monsters and other hunters near the view (the player's own
+  body bends them through `PlantReactor`); falling leaves drift with the wind (`Ambience`). New walkers: add their group to `Breeze.WHO`.
 - **The ground** (`ground.gdshader`, `tools/make_ground_art.py`): the Ground layer's tiles only say where grass and bare earth are, corner by corner.
   What is seen is worked out pixel by pixel in the world: the line between them wanders and is tufted, the grass has bare patches and the earth green
-  ones, stones lie along the paths, the tone changes slowly over the land; nothing repeats. Pictures: `seasons/<season>/ground.png` (grass | earth) and
+  ones, stones lie along the paths, the tone changes slowly over the land; nothing repeats. Moss lies in the damp hollows and old leaves where
+  the wind left them (most in autumn). Pictures: `seasons/<season>/ground.png` (turf | earth | moss | old leaves) and
   `tilesets/forest/ground_noise.png`. The tileset's own drawn edges are no longer seen (they still give each season its colours). The town's streets
   stray and change width in `TownPlan.ground` (then run `tools/town_layout.gd`).
 - **Turning**: props change one by one over `turn_seconds` (90 game s), the ground (`ground.gdshader`) in patches, with

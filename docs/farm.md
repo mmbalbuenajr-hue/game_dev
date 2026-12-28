@@ -30,7 +30,7 @@ What the farmer does is real: **grain falls only where somebody cuts it, and not
 - `FieldWork.plan(hand)` gives a townsman his next piece of work as a list of small acts (`["go", at]`, `["do", style, times, tool, on_hit]`, `["load", what]`, `["run", callable]` ...); `FieldHand.tick` does them one by one.
   `Townsman.hand` is set while he works in the fields. What is taken in hand is in `claims` (a row, a pile, the cart, the ox, the barn): one man to each.
 - **Reaping**: from the south northward, so one sees them before the standing corn; several reapers go one behind the other like steps. Swaths are tied (`swath` -> sheaf on the shoulder -> `stook`), stooks are forked onto the
-  **handcart** (there is one, eight sides, `handcart.png`) and brought to the field barn. Flax is pulled, not cut.
+  **handcart** (there is one, eight sides, `handcart.png`; its wheels turn as far as it rolls, and let go it stands with its shafts on the ground: `FieldWork.cart_picture`) and brought to the field barn. Flax is pulled, not cut.
 - **Vegetables** are pulled on his knees into a basket, **pumpkins** cut one by one into the cart; every other load goes to Jocelin's stall, the rest to the granary. Three baskets a day are picked for the pot from what stands ripe.
 - **Threshing**: sheaves wait in the `barn`; two at a time under the flail, before the barn or, in the rain, in the granary; the sack is carried to the granary. A dozen sheaves are kept for wet days and winter.
 - **Ploughing**: the ox (`ox.png`, home by the barn) draws the plough, two rows a pass, up and down; a helper sows from a basket at his hip behind it; then the harrow. The small beds are dug with the spade.

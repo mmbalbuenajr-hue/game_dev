@@ -4,12 +4,12 @@
 [ext_resource type="Texture2D" path="res://assets/art/environment/forest/boulder_large.png" id="2_kfg5i"]
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_dsawh"]
-points = PackedVector2Array(-28, -17, -23, -26, 25, -26, 28, -19, 29, -14, 29, -1, 28, 0, -18, 0, -23, -2, -26, -5, -28, -10)
+points = PackedVector2Array(-13, -12, -10, -18, 13, -18, 15, -14, 15, -6, 12, -2, 6, 0, 1, 0, -7, -2, -12, -4, -13, -6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tab4x"]
-size = Vector2(62, 34)
+size = Vector2(34, 24)
 
-[node name="BoulderLarge" type="Node2D" unique_id=2086157500]
+[node name="BoulderLarge" type="Node2D" unique_id=1769826588]
 script = ExtResource("1_r031d")
 tool = &"pickaxe"
 hits = 6
@@ -17,24 +17,24 @@ drop_items = Array[StringName]([&"stones"])
 drop_min = PackedInt32Array(6)
 drop_max = PackedInt32Array(9)
 fx = &"stone"
-height = 45.0
+height = 26.0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=893325541]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1126331170]
 texture = ExtResource("2_kfg5i")
 centered = false
-offset = Vector2(-28, -45)
+offset = Vector2(-17, -26)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1415358800]
+[node name="Body" type="StaticBody2D" parent="." unique_id=164904026]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=2040872903]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1068718753]
 shape = SubResource("ConvexPolygonShape2D_dsawh")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=956466319]
+[node name="HitArea" type="Area2D" parent="." unique_id=1676325669]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1076409795]
-position = Vector2(0, -17)
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=144630146]
+position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_tab4x")

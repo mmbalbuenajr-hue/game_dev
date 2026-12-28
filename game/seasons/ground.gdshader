@@ -5,7 +5,7 @@ shader_type canvas_item;
 // When a season turns, the new ground spreads over the old in ragged patches (`turn` 0..1). On it: flowers (spring, a few in summer),
 // fallen leaves (autumn), glints and soft drifts in the snow (winter).
 
-uniform sampler2D look_a : filter_nearest, repeat_disable; // tools/make_ground_art.py: grass | earth, 128 px each
+uniform sampler2D look_a : filter_nearest, repeat_disable; // tools/make_ground_art.py: turf | bare earth | moss | old leaves, 128 px each
 uniform sampler2D look_b : filter_nearest, repeat_disable;
 uniform sampler2D noise : filter_linear, repeat_enable; // R blobs, G how an edge wanders, B tufts, A tone
 uniform int decor_a = 0; // 0 nothing, 1 spring, 2 summer, 3 autumn, 4 winter, 5 The Long Dusk
@@ -46,7 +46,7 @@ vec3 decorate(vec3 c, int kind, vec2 px, float grass) {
 		vec2 cell = floor(px / 6.0);
 		float h = hash(cell + 7.0);
 		float gather = blobs(px / 70.0 + 11.0);
-		float share = (kind == 1 ? 0.34 : 0.10) * smoothstep(0.42, 0.75, gather);
+		float share = (kind == 1 ? 0.24 : 0.08) * smoothstep(0.42, 0.75, gather);
 		if (grass > 0.5 && h < share) {
 			vec2 at = floor(vec2(hash(cell + 3.0), hash(cell + 5.0)) * 3.0) + 1.0;
 			vec2 d = abs(px - cell * 6.0 - at);
@@ -56,10 +56,10 @@ vec3 decorate(vec3 c, int kind, vec2 px, float grass) {
 				petal = k < 0.5 ? vec3(0.90, 0.78, 0.36) : vec3(0.88, 0.86, 0.80);
 			}
 			if (d.x + d.y < 0.5) {
-				return vec3(0.80, 0.62, 0.26);
-			}
-			if (d.x + d.y < 1.5) {
 				return petal;
+			}
+			if (d.y == 0.0 && d.x == 1.0 && h < share * 0.4) { // (some have two)
+				return petal * 0.82;
 			}
 		}
 	} else if (kind == 3) { // leaves lying about, thick under the trees
@@ -137,11 +137,24 @@ vec4 stone(int bits, vec2 px, vec2 local) {
 vec3 ground(sampler2D look, int kind, vec2 px, float g, vec4 rock) {
 	bool grass = g > 0.5;
 	vec2 at = mod(px, 128.0) + 0.5;
-	vec3 c = texture(look, (at + vec2(grass ? 0.0 : 128.0, 0.0)) / vec2(256.0, 128.0)).rgb;
+	// moss in the damp hollows of the grass, old leaves lying where the wind left them
+	float fray = (blobs(px / 9.0 + 2.0) - 0.5) * 0.10 + (hash(px + 3.0) - 0.5) * 0.05;
+	float damp = texture(noise, px / 700.0 + 0.61).g + fray;
+	float swept = texture(noise, (px.yx + 40.0) / 620.0 + 0.23).g + fray;
+	float layer = grass ? 0.0 : 128.0;
+	bool cushion = grass && g > 0.60 && kind != 4 && damp > 0.80;
+	bool leaves = swept > (kind == 3 ? 0.58 : (kind == 5 ? 0.72 : 0.82)) && (grass || g > 0.22);
+	if (cushion) {
+		layer = 256.0;
+	}
+	if (leaves) {
+		layer = 384.0;
+	}
+	vec3 c = texture(look, (at + vec2(layer, 0.0)) / vec2(512.0, 128.0)).rgb;
 	float tone = texture(noise, px / 1100.0).a;
 	tone = floor((tone + (hash(px) - 0.5) * 0.09) * 5.0) / 4.0 - 0.5; // in steps, ragged where they meet
 	if (grass) {
-		c *= 1.0 + tone * (kind == 4 ? vec3(0.10, 0.08, 0.05) : vec3(0.42, 0.24, 0.10)); // lusher here, drier there
+		c *= 1.0 + tone * (leaves ? vec3(0.16) : kind == 4 ? vec3(0.10, 0.08, 0.05) : vec3(0.42, 0.24, 0.10)); // lusher here, drier there
 		if (g < 0.545) {
 			c *= 0.80; // the edge of the turf
 		}

@@ -12,54 +12,57 @@ shader = ExtResource("2_l55q1")
 shader_parameter/strength = 1.0
 shader_parameter/speed = 0.8
 shader_parameter/rigid = 0.35
+shader_parameter/rustle = 0.15
+shader_parameter/give = 0.0
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_qyasi"]
-points = PackedVector2Array(-7, -11, 7, -11, 13, -7, 13, -4, 7, 0, -7, 0, -13, -4, -13, -7)
+points = PackedVector2Array(-6, -8, 6, -8, 10, -5, 10, -3, 6, 0, -6, 0, -10, -3, -10, -5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pqtsr"]
-size = Vector2(30, 36)
+size = Vector2(24, 36)
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_e0xd1"]
-points = PackedVector2Array(16, -8.60555, 16, -2.39445, 7.90833, 3, -7.90833, 3, -16, -2.39445, -16, -8.60555, -7.90833, -14, 7.90833, -14)
+points = PackedVector2Array(13, -6.5, 13, -1.5, 7, 3, -7, 3, -13, -1.5, -13, -6.5, -7, -11, 7, -11)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_eorbr"]
-size = Vector2(93, 99)
+size = Vector2(103, 130)
 
-[node name="DeadTree" type="Node2D" unique_id=507697767]
+[node name="DeadTree" type="Node2D" unique_id=1633614508]
 script = ExtResource("1_7o7o0")
 tool = &"axe"
 hits = 4
 drop_items = Array[StringName]([&"logs", &"sticks"])
 drop_min = PackedInt32Array(2, 2)
 drop_max = PackedInt32Array(3, 3)
-leaves = &"stump_mossy"
+leaves = &"stump_dead"
 falls = true
-height = 103.0
-cut_height = 14.0
+height = 134.0
+cut_height = 9.0
+cut_width = 17.0
 metadata/habitat = "tree"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1466435186]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=646766789]
 material = SubResource("ShaderMaterial_6gduq")
 texture = ExtResource("3_sreoq")
 centered = false
-offset = Vector2(-51, -103)
+offset = Vector2(-50, -134)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=646306920]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1891536143]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=581822993]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1731219374]
 shape = SubResource("ConvexPolygonShape2D_qyasi")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1511457296]
+[node name="HitArea" type="Area2D" parent="." unique_id=284981707]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=324875666]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=509796624]
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_pqtsr")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=913739373]
+[node name="Reactor" type="Area2D" parent="." unique_id=904836870]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -71,15 +74,15 @@ damping = 5.0
 sound = ExtResource("5_cf1rp")
 sound_db = -1.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=312992469]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1721000360]
 shape = SubResource("ConvexPolygonShape2D_e0xd1")
 
-[node name="Canopy" type="Area2D" parent="." unique_id=1015703166]
+[node name="Canopy" type="Area2D" parent="." unique_id=706607550]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("6_cpwny")
 
-[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=763278239]
-position = Vector2(0, -51.5)
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=80068521]
+position = Vector2(0, -67)
 shape = SubResource("RectangleShape2D_eorbr")

@@ -4,26 +4,26 @@
 [ext_resource type="Texture2D" path="res://assets/art/environment/forest/stones.png" id="2_lpsse"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5t3qb"]
-size = Vector2(21, 10)
+size = Vector2(9, 8)
 
-[node name="Stones" type="Node2D" unique_id=2103274388]
+[node name="Stones" type="Node2D" unique_id=5827338]
 script = ExtResource("1_uuq77")
 drop_items = Array[StringName]([&"stones"])
 drop_min = PackedInt32Array(1)
 drop_max = PackedInt32Array(2)
 fx = &"stone"
-height = 13.0
+height = 11.0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=509180672]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1347405552]
 texture = ExtResource("2_lpsse")
 centered = false
-offset = Vector2(-7, -13)
+offset = Vector2(-8, -11)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=2040732405]
+[node name="HitArea" type="Area2D" parent="." unique_id=1359507420]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=43875318]
-position = Vector2(0, -5)
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=586455412]
+position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_5t3qb")

@@ -1120,6 +1120,21 @@ func _run() -> void:
 	# Tall grass: meadows that slow him down; the sickle and the sword cut it, the shield doesn't;
 	# cut grass grows back.
 	var grass := main.get_node("TestMap/TallGrass") as TallGrass
+	# the wild things (docs/seasons.md): each tree's own slim stump, several of a kind, the wind, who walks through plants
+	for pair: Array in [["oak_large", "stump_oak"], ["birch", "stump_birch"], ["birch_pair", "stump_birches"], ["tree_tall", "stump_elm"], ["dead_tree", "stump_dead"]]:
+		var wood := (load("res://game/world/props/%s.tscn" % pair[0]) as PackedScene).instantiate() as Harvestable
+		_check(wood.leaves == StringName(pair[1]) and wood.cut_width > 4.0 and wood.cut_width < 20.0 and ResourceLoader.exists("res://game/world/props/%s.tscn" % pair[1]),
+			"%s leaves a stump of its own, %d px across" % [pair[0], int(wood.cut_width)])
+		wood.free()
+	var oak_art := load("res://assets/art/environment/forest/oak_large.png") as Texture2D
+	_check(Seasons.kinds_of(oak_art).size() == 2 and Seasons.kinds_of(oak_art)[1].get_size() == oak_art.get_size(), "two kinds of oak on the same canvas")
+	_check(Seasons.kind_at(oak_art, Vector2(200, 80)) == Seasons.kind_at(oak_art, Vector2(200, 80)), "the same one always stands at a spot")
+	var breeze := main.find_child("Breeze", true, false) as Breeze
+	_check(breeze != null and breeze.blow >= 0.1, "the wind goes over the land")
+	breeze.look()
+	_check(breeze.near.all(func(one: Dictionary) -> bool: return one["node"] != player), "he bends plants himself, the breeze tells of the others (%d)" % breeze.near.size())
+	_check(FieldWork.cart_picture("", 2, 0.0) != FieldWork.cart_picture("", 2, FieldWork.WHEEL_STEP * 1.5) and FieldWork.cart_picture("", 2) != FieldWork.cart_picture("", 2, 0.0),
+		"the handcart's wheels turn, and it stands tipped when nobody holds it")
 	_check(grass.clump_count() > 1000, "tall grass meadows across the forest (%d clumps)" % grass.clump_count())
 	var meadow := grass.meadow_spot(3, player.global_position)
 	_check(meadow != Vector2.INF, "a meadow big enough to walk in")
@@ -2164,7 +2179,7 @@ func _harvesting_checks() -> void:
 	for n in entities.get_children():
 		if n is Harvestable and (n as Node2D).position.distance_to(base) < 1.0:
 			stump = n
-	_check(stump != null and stump.scene_file_path.ends_with("stump_cut.tscn"), "it leaves a stump")
+	_check(stump != null and stump.scene_file_path.ends_with("stump_oak.tscn"), "it leaves a stump")
 	var drops := get_nodes_in_group(&"pickup")
 	# one may already have floated to him (the first lies near the stump, inside the pickup magnet)
 	var sticks := load("res://data/items/sticks.tres") as ItemData
@@ -2229,7 +2244,7 @@ func _harvesting_checks() -> void:
 		await create_timer(0.9).timeout
 		Input.action_release(&"move_right")
 		await physics_frame
-		_check(player.global_position.x < base.x - 22.0,
+		_check(player.global_position.x < base.x - 16.0,
 			"he can't walk into the %s from the side (stops %.0f px from its middle)" % [solid_name, base.x - player.global_position.x])
 		solid.free()
 		player.global_position = start

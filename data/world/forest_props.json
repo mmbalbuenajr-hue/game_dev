@@ -4,53 +4,53 @@
   "kind": "tree",
   "art": "res://assets/art/environment/forest/oak_large.png",
   "size": [
-   127,
-   117
+   153,
+   159
   ],
   "base": [
-   63,
-   108
+   76,
+   147
   ],
   "footprint": [
-   50,
-   16
+   30,
+   10
   ],
   "footprint_poly": [
    [
-    -14.0,
-    -16
-   ],
-   [
-    14.0,
-    -16
-   ],
-   [
-    25.0,
+    -8.0,
     -10
    ],
    [
-    25.0,
-    -6
-   ],
-   [
-    14.0,
-    0
-   ],
-   [
-    -14.0,
-    0
-   ],
-   [
-    -25.0,
-    -6
-   ],
-   [
-    -25.0,
+    8.0,
     -10
+   ],
+   [
+    15.0,
+    -6
+   ],
+   [
+    15.0,
+    -4
+   ],
+   [
+    8.0,
+    0
+   ],
+   [
+    -8.0,
+    0
+   ],
+   [
+    -15.0,
+    -4
+   ],
+   [
+    -15.0,
+    -6
    ]
   ],
   "hit": [
-   54,
+   34,
    40
   ],
   "tool": "axe",
@@ -71,9 +71,10 @@
    ]
   ],
   "fx": "wood",
-  "leaves": "stump_cut",
+  "leaves": "stump_oak",
   "falls": true,
-  "cut": 13
+  "cut": 10,
+  "wide": 18
  },
  {
   "name": "tree_round",
@@ -81,52 +82,52 @@
   "art": "res://assets/art/environment/forest/tree_round.png",
   "size": [
    94,
-   100
+   152
   ],
   "base": [
-   47,
-   94
+   48,
+   140
   ],
   "footprint": [
-   22,
-   8
+   16,
+   6
   ],
   "footprint_poly": [
    [
-    -6.0,
-    -8
+    -4.0,
+    -6
    ],
    [
-    6.0,
-    -8
+    4.0,
+    -6
    ],
    [
-    11.0,
-    -5
+    8.0,
+    -4
    ],
    [
-    11.0,
-    -3
+    8.0,
+    -2
    ],
    [
-    6.0,
+    4.0,
     0
    ],
    [
-    -6.0,
+    -4.0,
     0
    ],
    [
-    -11.0,
-    -3
+    -8.0,
+    -2
    ],
    [
-    -11.0,
-    -5
+    -8.0,
+    -4
    ]
   ],
   "hit": [
-   26,
+   20,
    34
   ],
   "tool": "axe",
@@ -149,36 +150,37 @@
   "fx": "wood",
   "leaves": "stump_cut",
   "falls": true,
-  "cut": 13
+  "cut": 9,
+  "wide": 9
  },
  {
   "name": "birch",
   "kind": "tree",
   "art": "res://assets/art/environment/forest/birch.png",
   "size": [
-   62,
-   113
+   90,
+   145
   ],
   "base": [
-   31,
-   108
+   45,
+   133
   ],
   "footprint": [
    12,
-   6
+   5
   ],
   "footprint_poly": [
    [
     -3.0,
-    -6
+    -5
    ],
    [
     3.0,
-    -6
+    -5
    ],
    [
     6.0,
-    -4
+    -3
    ],
    [
     6.0,
@@ -198,7 +200,7 @@
    ],
    [
     -6.0,
-    -4
+    -3
    ]
   ],
   "hit": [
@@ -223,62 +225,63 @@
    ]
   ],
   "fx": "wood",
-  "leaves": "stump_cut",
+  "leaves": "stump_birch",
   "falls": true,
-  "cut": 13
+  "cut": 9,
+  "wide": 7
  },
  {
   "name": "dead_tree",
   "kind": "tree",
   "art": "res://assets/art/environment/forest/dead_tree.png",
   "size": [
-   101,
-   109
+   111,
+   141
   ],
   "base": [
-   51,
-   103
+   50,
+   134
   ],
   "footprint": [
-   26,
-   11
+   20,
+   8
   ],
   "footprint_poly": [
    [
-    -7.0,
-    -11
+    -6.0,
+    -8
    ],
    [
-    7.0,
-    -11
+    6.0,
+    -8
    ],
    [
-    13.0,
-    -7
+    10.0,
+    -5
    ],
    [
-    13.0,
-    -4
+    10.0,
+    -3
    ],
    [
-    7.0,
+    6.0,
     0
    ],
    [
-    -7.0,
+    -6.0,
     0
    ],
    [
-    -13.0,
-    -4
+    -10.0,
+    -3
    ],
    [
-    -13.0,
-    -7
+    -10.0,
+    -5
    ]
   ],
   "hit": [
-   30,
+   24,
    36
   ],
   "tool": "axe",
@@ -299,62 +302,63 @@
    ]
   ],
   "fx": "wood",
-  "leaves": "stump_mossy",
+  "leaves": "stump_dead",
   "falls": true,
-  "cut": 14
+  "cut": 9,
+  "wide": 17
  },
  {
   "name": "tree_tall",
   "kind": "tree",
   "art": "res://assets/art/environment/forest/tree_tall.png",
   "size": [
-   108,
-   120
+   117,
+   163
   ],
   "base": [
-   54,
-   113
+   55,
+   151
   ],
   "footprint": [
-   26,
-   10
+   18,
+   6
   ],
   "footprint_poly": [
    [
-    -7.0,
-    -10
-   ],
-   [
-    7.0,
-    -10
-   ],
-   [
-    13.0,
+    -5.0,
     -6
    ],
    [
-    13.0,
-    -4
-   ],
-   [
-    7.0,
-    0
-   ],
-   [
-    -7.0,
-    0
-   ],
-   [
-    -13.0,
-    -4
-   ],
-   [
-    -13.0,
+    5.0,
     -6
+   ],
+   [
+    9.0,
+    -4
+   ],
+   [
+    9.0,
+    -2
+   ],
+   [
+    5.0,
+    0
+   ],
+   [
+    -5.0,
+    0
+   ],
+   [
+    -9.0,
+    -2
+   ],
+   [
+    -9.0,
+    -4
    ]
   ],
   "hit": [
-   30,
+   22,
    40
   ],
   "tool": "axe",
@@ -375,62 +379,63 @@
    ]
   ],
   "fx": "wood",
-  "leaves": "stump_cut",
+  "leaves": "stump_elm",
   "falls": true,
-  "cut": 13
+  "cut": 9,
+  "wide": 9
  },
  {
   "name": "birch_pair",
   "kind": "tree",
   "art": "res://assets/art/environment/forest/birch_pair.png",
   "size": [
-   75,
-   115
+   102,
+   134
   ],
   "base": [
-   39,
-   109
+   49,
+   122
   ],
   "footprint": [
-   26,
-   9
+   18,
+   6
   ],
   "footprint_poly": [
    [
-    -7.0,
-    -9
-   ],
-   [
-    7.0,
-    -9
-   ],
-   [
-    13.0,
+    -5.0,
     -6
    ],
    [
-    13.0,
-    -3
-   ],
-   [
-    7.0,
-    0
-   ],
-   [
-    -7.0,
-    0
-   ],
-   [
-    -13.0,
-    -3
-   ],
-   [
-    -13.0,
+    5.0,
     -6
+   ],
+   [
+    9.0,
+    -4
+   ],
+   [
+    9.0,
+    -2
+   ],
+   [
+    5.0,
+    0
+   ],
+   [
+    -5.0,
+    0
+   ],
+   [
+    -9.0,
+    -2
+   ],
+   [
+    -9.0,
+    -4
    ]
   ],
   "hit": [
-   30,
+   22,
    40
   ],
   "tool": "axe",
@@ -451,62 +456,63 @@
    ]
   ],
   "fx": "wood",
-  "leaves": "stump_cut",
+  "leaves": "stump_birches",
   "falls": true,
-  "cut": 13
+  "cut": 8,
+  "wide": 14
  },
  {
   "name": "tree_young",
   "kind": "tree",
   "art": "res://assets/art/environment/forest/tree_young.png",
   "size": [
-   64,
-   104
+   69,
+   105
   ],
   "base": [
-   31,
-   99
+   32,
+   93
   ],
   "footprint": [
-   9,
-   5
+   10,
+   4
   ],
   "footprint_poly": [
    [
-    -2.5,
-    -5
+    -3.0,
+    -4
    ],
    [
-    2.5,
-    -5
+    3.0,
+    -4
    ],
    [
-    4.5,
+    5.0,
     -3
    ],
    [
-    4.5,
-    -2
+    5.0,
+    -1
    ],
    [
-    2.5,
+    3.0,
     0
    ],
    [
-    -2.5,
+    -3.0,
     0
    ],
    [
-    -4.5,
-    -2
+    -5.0,
+    -1
    ],
    [
-    -4.5,
+    -5.0,
     -3
    ]
   ],
   "hit": [
-   13,
+   14,
    30
   ],
   "tool": "axe",
@@ -536,53 +542,53 @@
   "kind": "tree",
   "art": "res://assets/art/environment/forest/dead_trunk_broken.png",
   "size": [
-   100,
-   105
+   53,
+   99
   ],
   "base": [
-   48,
-   98
+   15,
+   92
   ],
   "footprint": [
-   46,
-   14
+   24,
+   9
   ],
   "footprint_poly": [
    [
-    -13.0,
-    -14
-   ],
-   [
-    13.0,
-    -14
-   ],
-   [
-    23.0,
+    -7.0,
     -9
    ],
    [
-    23.0,
-    -5
-   ],
-   [
-    13.0,
-    0
-   ],
-   [
-    -13.0,
-    0
-   ],
-   [
-    -23.0,
-    -5
-   ],
-   [
-    -23.0,
+    7.0,
     -9
+   ],
+   [
+    12.0,
+    -6
+   ],
+   [
+    12.0,
+    -3
+   ],
+   [
+    7.0,
+    0
+   ],
+   [
+    -7.0,
+    0
+   ],
+   [
+    -12.0,
+    -3
+   ],
+   [
+    -12.0,
+    -6
    ]
   ],
   "hit": [
-   50,
+   28,
    40
   ],
   "tool": "axe",
@@ -607,18 +613,18 @@
   "kind": "prop_large",
   "art": "res://assets/art/environment/forest/twig_shrub_large.png",
   "size": [
-   56,
-   53
+   33,
+   32
   ],
   "base": [
-   30,
-   51
+   19,
+   28
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   46,
-   40
+   22,
+   19
   ],
   "tool": "any",
   "drop": "sticks",
@@ -642,62 +648,50 @@
   "kind": "prop_large",
   "art": "res://assets/art/environment/forest/stump_large.png",
   "size": [
-   60,
-   52
+   35,
+   32
   ],
   "base": [
-   31,
-   47
+   17,
+   28
   ],
   "footprint": [
-   62,
-   24
+   32,
+   12
   ],
   "footprint_poly": [
    [
-    -26,
-    -21
-   ],
-   [
-    -23,
-    -24
-   ],
-   [
-    19,
-    -24
-   ],
-   [
-    26,
-    -18
-   ],
-   [
-    29,
-    -13
-   ],
-   [
-    29,
-    -11
-   ],
-   [
-    19,
-    -5
-   ],
-   [
-    -6,
-    0
-   ],
-   [
     -15,
+    -8
+   ],
+   [
+    -11,
+    -12
+   ],
+   [
+    12,
+    -12
+   ],
+   [
+    16,
+    -8
+   ],
+   [
+    16,
     0
    ],
    [
-    -31,
-    -10
+    5,
+    0
+   ],
+   [
+    -14,
+    -1
    ]
   ],
   "hit": [
-   66,
-   30
+   36,
+   18
   ],
   "tool": "axe",
   "drop": "logs",
@@ -721,62 +715,54 @@
   "kind": "prop_large",
   "art": "res://assets/art/environment/forest/log_large.png",
   "size": [
-   62,
-   46
+   46,
+   39
   ],
   "base": [
-   31,
-   41
+   23,
+   35
   ],
   "footprint": [
-   62,
-   22
+   42,
+   16
   ],
   "footprint_poly": [
    [
-    -31,
-    -22
+    -21,
+    -13
    ],
    [
-    22,
-    -22
-   ],
-   [
-    27,
-    -20
-   ],
-   [
-    30,
+    -19,
     -16
    ],
    [
-    31,
-    -5
+    17,
+    -16
    ],
    [
-    28,
-    0
+    18,
+    -13
    ],
    [
-    3,
-    0
-   ],
-   [
-    0,
+    -7,
     -1
    ],
    [
-    -21,
-    -10
+    -10,
+    0
    ],
    [
-    -29,
-    -14
+    -17,
+    0
+   ],
+   [
+    -21,
+    -3
    ]
   ],
   "hit": [
-   66,
-   28
+   46,
+   22
   ],
   "tool": "axe",
   "drop": "logs",
@@ -800,66 +786,66 @@
   "kind": "prop_large",
   "art": "res://assets/art/environment/forest/boulder_large.png",
   "size": [
-   57,
-   49
+   35,
+   30
   ],
   "base": [
-   28,
-   45
+   17,
+   26
   ],
   "footprint": [
-   58,
-   26
+   30,
+   18
   ],
   "footprint_poly": [
    [
-    -28,
-    -17
+    -13,
+    -12
    ],
    [
-    -23,
-    -26
+    -10,
+    -18
    ],
    [
-    25,
-    -26
+    13,
+    -18
    ],
    [
-    28,
-    -19
-   ],
-   [
-    29,
+    15,
     -14
    ],
    [
-    29,
-    -1
+    15,
+    -6
    ],
    [
-    28,
-    0
-   ],
-   [
-    -18,
-    0
-   ],
-   [
-    -23,
+    12,
     -2
    ],
    [
-    -26,
-    -5
+    6,
+    0
    ],
    [
-    -28,
-    -10
+    1,
+    0
+   ],
+   [
+    -7,
+    -2
+   ],
+   [
+    -12,
+    -4
+   ],
+   [
+    -13,
+    -6
    ]
   ],
   "hit": [
-   62,
-   34
+   34,
+   24
   ],
   "tool": "pickaxe",
   "drop": "stones",
@@ -883,18 +869,18 @@
   "kind": "prop_large",
   "art": "res://assets/art/environment/forest/fern_large.png",
   "size": [
-   68,
-   51
+   40,
+   36
   ],
   "base": [
-   35,
-   49
+   16,
+   32
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   58,
-   39
+   29,
+   24
   ],
   "tool": "any",
   "drop": "plant_fiber",
@@ -918,18 +904,18 @@
   "kind": "prop_large",
   "art": "res://assets/art/environment/forest/bramble_large.png",
   "size": [
-   61,
-   49
+   47,
+   34
   ],
   "base": [
-   32,
-   48
+   21,
+   30
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   51,
-   38
+   36,
+   22
   ],
   "tool": "any",
   "drop": "plant_fiber",
@@ -958,18 +944,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/twig_shrub.png",
   "size": [
-   33,
-   27
+   25,
+   26
   ],
   "base": [
-   16,
-   26
+   11,
+   22
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   23,
-   20
+   14,
+   14
   ],
   "tool": "any",
   "drop": "sticks",
@@ -993,18 +979,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/dead_bush.png",
   "size": [
-   33,
-   25
+   28,
+   24
   ],
   "base": [
-   16,
-   24
+   13,
+   20
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   23,
-   19
+   17,
+   13
   ],
   "tool": "any",
   "drop": "sticks",
@@ -1028,54 +1014,46 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/stump_cut.png",
   "size": [
-   28,
-   24
+   23,
+   17
   ],
   "base": [
-   14,
-   21
+   11,
+   12
   ],
   "footprint": [
-   28,
-   12
+   18,
+   8
   ],
   "footprint_poly": [
    [
-    -14,
-    -5
+    -8,
+    -3
    ],
    [
-    -10,
-    -12
+    -4,
+    -8
    ],
    [
-    10,
-    -12
+    5,
+    -8
    ],
    [
-    14,
-    -5
+    9,
+    -1
    ],
    [
-    14,
-    -2
-   ],
-   [
-    12,
+    2,
     0
    ],
    [
-    -9,
-    0
-   ],
-   [
-    -14,
-    -2
+    -8,
+    -1
    ]
   ],
   "hit": [
-   32,
-   18
+   22,
+   14
   ],
   "tool": "axe",
   "drop": "logs",
@@ -1099,54 +1077,50 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/stump_mossy.png",
   "size": [
-   30,
-   27
+   24,
+   26
   ],
   "base": [
-   15,
-   24
+   11,
+   22
   ],
   "footprint": [
-   30,
-   13
+   22,
+   9
   ],
   "footprint_poly": [
    [
-    -14,
+    -9,
+    -4
+   ],
+   [
+    -5,
     -9
    ],
    [
-    -10,
-    -13
-   ],
-   [
-    10,
-    -13
-   ],
-   [
-    15,
-    -5
-   ],
-   [
-    15,
-    -3
+    8,
+    -9
    ],
    [
     11,
-    0
+    -5
    ],
    [
-    -7,
-    0
-   ],
-   [
-    -15,
+    9,
     -1
+   ],
+   [
+    -1,
+    0
+   ],
+   [
+    -9,
+    -2
    ]
   ],
   "hit": [
-   34,
-   20
+   26,
+   15
   ],
   "tool": "axe",
   "drop": "logs",
@@ -1175,18 +1149,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/bush_round.png",
   "size": [
-   30,
-   22
+   38,
+   35
   ],
   "base": [
-   14,
-   21
+   19,
+   31
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   20,
-   16
+   25,
+   21
   ],
   "tool": "any",
   "drop": "plant_fiber",
@@ -1215,17 +1189,17 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/shrub_leafy.png",
   "size": [
-   34,
-   21
+   30,
+   27
   ],
   "base": [
-   17,
-   20
+   14,
+   23
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   24,
+   19,
    16
   ],
   "tool": "any",
@@ -1250,18 +1224,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/sapling.png",
   "size": [
-   25,
-   26
+   26,
+   27
   ],
   "base": [
-   12,
-   25
+   13,
+   24
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   15,
-   20
+   11,
+   14
   ],
   "tool": "any",
   "drop": "plant_fiber",
@@ -1291,45 +1265,49 @@
   "art": "res://assets/art/environment/forest/rock_small.png",
   "size": [
    23,
-   17
+   21
   ],
   "base": [
    11,
-   14
+   17
   ],
   "footprint": [
-   24,
-   10
+   18,
+   8
   ],
   "footprint_poly": [
    [
-    -11,
-    -5
+    -7,
+    -8
    ],
    [
-    -7,
-    -10
+    7,
+    -8
    ],
    [
     9,
-    -10
-   ],
-   [
-    12,
     -5
    ],
    [
-    11,
+    8,
+    -2
+   ],
+   [
+    1,
     0
    ],
    [
-    -10,
-    0
+    -5,
+    -2
+   ],
+   [
+    -8,
+    -4
    ]
   ],
   "hit": [
-   28,
-   16
+   22,
+   14
   ],
   "tool": "pickaxe",
   "drop": "stones",
@@ -1354,45 +1332,49 @@
   "art": "res://assets/art/environment/forest/iron_rock.png",
   "size": [
    23,
-   17
+   21
   ],
   "base": [
    11,
-   14
+   17
   ],
   "footprint": [
-   24,
-   10
+   18,
+   8
   ],
   "footprint_poly": [
    [
-    -11,
-    -5
-   ],
-   [
-    -7,
-    -10
+    -8,
+    -8
    ],
    [
     9,
-    -10
+    -8
    ],
    [
-    12,
+    9,
     -5
    ],
    [
-    11,
+    6,
+    -1
+   ],
+   [
+    1,
     0
    ],
    [
-    -10,
-    0
+    -6,
+    -1
+   ],
+   [
+    -9,
+    -4
    ]
   ],
   "hit": [
-   28,
-   16
+   22,
+   14
   ],
   "tool": "pickaxe",
   "drop": "iron_ore",
@@ -1421,18 +1403,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/stones.png",
   "size": [
-   25,
-   14
+   16,
+   15
   ],
   "base": [
-   7,
-   13
+   8,
+   11
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   21,
-   10
+   9,
+   8
   ],
   "tool": "hand",
   "drop": "stones",
@@ -1456,17 +1438,17 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/fern.png",
   "size": [
-   34,
-   21
+   30,
+   27
   ],
   "base": [
-   15,
-   20
+   14,
+   23
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   24,
+   19,
    16
   ],
   "tool": "any",
@@ -1491,18 +1473,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/grass_tuft.png",
   "size": [
-   26,
-   22
+   29,
+   21
   ],
   "base": [
-   12,
-   21
+   14,
+   18
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   16,
-   16
+   18,
+   12
   ],
   "tool": "any",
   "drop": "plant_fiber",
@@ -1526,18 +1508,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/mushrooms.png",
   "size": [
-   22,
-   19
+   13,
+   14
   ],
   "base": [
-   12,
-   18
+   6,
+   10
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   18,
-   14
+   8,
+   7
   ],
   "tool": "hand",
   "drop": "mushrooms",
@@ -1561,18 +1543,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/sticks.png",
   "size": [
-   29,
-   20
+   20,
+   15
   ],
   "base": [
    10,
-   19
+   11
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   25,
-   15
+   13,
+   8
   ],
   "tool": "hand",
   "drop": "sticks",
@@ -1596,17 +1578,17 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/bramble.png",
   "size": [
-   33,
-   22
+   31,
+   26
   ],
   "base": [
    15,
-   21
+   22
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   23,
+   20,
    16
   ],
   "tool": "any",
@@ -1636,18 +1618,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/dead_sapling.png",
   "size": [
-   25,
+   17,
    28
   ],
   "base": [
-   12,
-   27
+   7,
+   24
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   15,
-   21
+   8,
+   17
   ],
   "tool": "any",
   "drop": "sticks",
@@ -1671,18 +1653,18 @@
   "kind": "prop",
   "art": "res://assets/art/environment/forest/branch.png",
   "size": [
-   24,
-   20
+   28,
+   21
   ],
   "base": [
-   3,
-   19
+   14,
+   17
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   20,
-   15
+   21,
+   12
   ],
   "tool": "hand",
   "drop": "sticks",
@@ -1706,18 +1688,18 @@
   "kind": "ground_cover",
   "art": "res://assets/art/environment/forest/grass_clump_1.png",
   "size": [
-   20,
-   12
+   17,
+   15
   ],
   "base": [
-   10,
-   11
+   8,
+   12
   ],
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   10,
-   8
+   8,
+   6
   ],
   "tool": "",
   "drop": "",
@@ -1730,132 +1712,12 @@
   "kind": "ground_cover",
   "art": "res://assets/art/environment/forest/grass_clump_2.png",
   "size": [
-   16,
-   14
-  ],
-  "base": [
-   7,
-   13
-  ],
-  "footprint": null,
-  "footprint_poly": null,
-  "hit": [
-   8,
-   10
-  ],
-  "tool": "",
-  "drop": "",
-  "hits": 0,
-  "sway": 1,
-  "sound": "grass_rustle"
- },
- {
-  "name": "grass_clump_3",
-  "kind": "ground_cover",
-  "art": "res://assets/art/environment/forest/grass_clump_3.png",
-  "size": [
-   20,
-   10
-  ],
-  "base": [
-   10,
-   9
-  ],
-  "footprint": null,
-  "footprint_poly": null,
-  "hit": [
-   10,
-   7
-  ],
-  "tool": "",
-  "drop": "",
-  "hits": 0,
-  "sway": 1,
-  "sound": "grass_rustle"
- },
- {
-  "name": "grass_clump_4",
-  "kind": "ground_cover",
-  "art": "res://assets/art/environment/forest/grass_clump_4.png",
-  "size": [
-   16,
-   11
-  ],
-  "base": [
-   8,
-   10
-  ],
-  "footprint": null,
-  "footprint_poly": null,
-  "hit": [
-   8,
-   8
-  ],
-  "tool": "",
-  "drop": "",
-  "hits": 0,
-  "sway": 1,
-  "sound": "grass_rustle"
- },
- {
-  "name": "grass_clump_5",
-  "kind": "ground_cover",
-  "art": "res://assets/art/environment/forest/grass_clump_5.png",
-  "size": [
-   19,
-   11
-  ],
-  "base": [
-   8,
-   10
-  ],
-  "footprint": null,
-  "footprint_poly": null,
-  "hit": [
-   9,
-   8
-  ],
-  "tool": "",
-  "drop": "",
-  "hits": 0,
-  "sway": 1,
-  "sound": "grass_rustle"
- },
- {
-  "name": "grass_clump_6",
-  "kind": "ground_cover",
-  "art": "res://assets/art/environment/forest/grass_clump_6.png",
-  "size": [
-   20,
+   21,
    14
   ],
   "base": [
    10,
-   13
-  ],
-  "footprint": null,
-  "footprint_poly": null,
-  "hit": [
-   10,
-   10
-  ],
-  "tool": "",
-  "drop": "",
-  "hits": 0,
-  "sway": 1,
-  "sound": "grass_rustle"
- },
- {
-  "name": "grass_clump_7",
-  "kind": "ground_cover",
-  "art": "res://assets/art/environment/forest/grass_clump_7.png",
-  "size": [
-   20,
-   9
-  ],
-  "base": [
-   10,
-   8
+   11
   ],
   "footprint": null,
   "footprint_poly": null,
@@ -1870,12 +1732,132 @@
   "sound": "grass_rustle"
  },
  {
+  "name": "grass_clump_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_3.png",
+  "size": [
+   18,
+   14
+  ],
+  "base": [
+   9,
+   11
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   8,
+   7
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle"
+ },
+ {
+  "name": "grass_clump_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_4.png",
+  "size": [
+   20,
+   15
+  ],
+  "base": [
+   9,
+   12
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   9,
+   7
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle"
+ },
+ {
+  "name": "grass_clump_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_5.png",
+  "size": [
+   23,
+   14
+  ],
+  "base": [
+   11,
+   11
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   8,
+   6
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle"
+ },
+ {
+  "name": "grass_clump_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_6.png",
+  "size": [
+   19,
+   14
+  ],
+  "base": [
+   9,
+   11
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   8,
+   6
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle"
+ },
+ {
+  "name": "grass_clump_7",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/forest/grass_clump_7.png",
+  "size": [
+   18,
+   16
+  ],
+  "base": [
+   9,
+   13
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   8,
+   8
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle"
+ },
+ {
   "name": "grass_clump_8",
   "kind": "ground_cover",
   "art": "res://assets/art/environment/forest/grass_clump_8.png",
   "size": [
-   20,
-   13
+   21,
+   15
   ],
   "base": [
    10,
@@ -1884,8 +1866,8 @@
   "footprint": null,
   "footprint_poly": null,
   "hit": [
-   10,
-   9
+   8,
+   7
   ],
   "tool": "",
   "drop": "",
@@ -2905,5 +2887,304 @@
   "hits": 0,
   "sway": 0,
   "sound": ""
+ },
+ {
+  "name": "stump_oak",
+  "kind": "prop",
+  "art": "res://assets/art/environment/forest/stump_oak.png",
+  "size": [
+   34,
+   20
+  ],
+  "base": [
+   17,
+   15
+  ],
+  "footprint": [
+   28,
+   8
+  ],
+  "footprint_poly": [
+   [
+    -12,
+    -8
+   ],
+   [
+    11,
+    -8
+   ],
+   [
+    14,
+    -4
+   ],
+   [
+    13,
+    -2
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    -14,
+    -3
+   ]
+  ],
+  "hit": [
+   32,
+   14
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 2,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    2,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "stump_birch",
+  "kind": "prop",
+  "art": "res://assets/art/environment/forest/stump_birch.png",
+  "size": [
+   20,
+   17
+  ],
+  "base": [
+   10,
+   12
+  ],
+  "footprint": [
+   14,
+   8
+  ],
+  "footprint_poly": [
+   [
+    -3,
+    -8
+   ],
+   [
+    4,
+    -8
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    -7,
+    0
+   ]
+  ],
+  "hit": [
+   18,
+   14
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 2,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    1,
+    1
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "stump_birches",
+  "kind": "prop",
+  "art": "res://assets/art/environment/forest/stump_birches.png",
+  "size": [
+   24,
+   17
+  ],
+  "base": [
+   12,
+   12
+  ],
+  "footprint": [
+   18,
+   8
+  ],
+  "footprint_poly": [
+   [
+    -7,
+    -8
+   ],
+   [
+    7,
+    -8
+   ],
+   [
+    9,
+    0
+   ],
+   [
+    -9,
+    0
+   ]
+  ],
+  "hit": [
+   22,
+   14
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 2,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "stump_elm",
+  "kind": "prop",
+  "art": "res://assets/art/environment/forest/stump_elm.png",
+  "size": [
+   24,
+   17
+  ],
+  "base": [
+   12,
+   12
+  ],
+  "footprint": [
+   18,
+   8
+  ],
+  "footprint_poly": [
+   [
+    -5,
+    -8
+   ],
+   [
+    5,
+    -8
+   ],
+   [
+    9,
+    -1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    -9,
+    -1
+   ]
+  ],
+  "hit": [
+   22,
+   14
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 2,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "stump_dead",
+  "kind": "prop",
+  "art": "res://assets/art/environment/forest/stump_dead.png",
+  "size": [
+   31,
+   18
+  ],
+  "base": [
+   16,
+   13
+  ],
+  "footprint": [
+   26,
+   8
+  ],
+  "footprint_poly": [
+   [
+    -10,
+    -8
+   ],
+   [
+    8,
+    -8
+   ],
+   [
+    12,
+    -4
+   ],
+   [
+    11,
+    -2
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    -13,
+    -3
+   ]
+  ],
+  "hit": [
+   30,
+   14
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 2,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
  }
 ]

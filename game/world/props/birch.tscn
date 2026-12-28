@@ -13,9 +13,11 @@ shader = ExtResource("2_d4g8t")
 shader_parameter/strength = 2.0
 shader_parameter/speed = 0.8
 shader_parameter/rigid = 0.35
+shader_parameter/rustle = 0.9
+shader_parameter/give = 0.0
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_kaufv"]
-points = PackedVector2Array(-3, -6, 3, -6, 6, -4, 6, -2, 3, 0, -3, 0, -6, -2, -6, -4)
+points = PackedVector2Array(-3, -5, 3, -5, 6, -3, 6, -2, 3, 0, -3, 0, -6, -2, -6, -3)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_b3da7"]
 size = Vector2(16, 40)
@@ -28,47 +30,48 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1)
 colors = PackedColorArray(0.57254905, 0.47058824, 0.29411766, 1, 0.45882353, 0.38039216, 0.21960784, 1)
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_l63ml"]
-points = PackedVector2Array(9, -5.60555, 9, -0.39445, 3.90833, 3, -3.90833, 3, -9, -0.39445, -9, -5.60555, -3.90833, -9, 3.90833, -9)
+points = PackedVector2Array(9, -4.60555, 9, -0.39445, 3.90833, 3, -3.90833, 3, -9, -0.39445, -9, -4.60555, -3.90833, -8, 3.90833, -8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ld2xy"]
-size = Vector2(54, 104)
+size = Vector2(82, 129)
 
-[node name="Birch" type="Node2D" unique_id=1920527421]
+[node name="Birch" type="Node2D" unique_id=1652478266]
 script = ExtResource("1_mtt42")
 tool = &"axe"
 hits = 4
 drop_items = Array[StringName]([&"logs", &"sticks"])
 drop_min = PackedInt32Array(3, 1)
 drop_max = PackedInt32Array(4, 1)
-leaves = &"stump_cut"
+leaves = &"stump_birch"
 falls = true
-height = 108.0
-cut_height = 13.0
+height = 133.0
+cut_height = 9.0
+cut_width = 7.0
 metadata/habitat = "tree"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=652111312]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=224981333]
 material = SubResource("ShaderMaterial_56k8t")
 texture = ExtResource("3_06ijo")
 centered = false
-offset = Vector2(-31, -108)
+offset = Vector2(-45, -133)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1406091814]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1214159509]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1688366366]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=501349414]
 shape = SubResource("ConvexPolygonShape2D_kaufv")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1021321232]
+[node name="HitArea" type="Area2D" parent="." unique_id=843130811]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=255993102]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=550485076]
 position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_b3da7")
 
-[node name="LeafBurst" type="CPUParticles2D" parent="." unique_id=1674534714]
-position = Vector2(0, -73.45)
+[node name="LeafBurst" type="CPUParticles2D" parent="." unique_id=44947432]
+position = Vector2(0, -94.25)
 emitting = false
 amount = 6
 texture = ExtResource("4_f88jk")
@@ -76,7 +79,7 @@ lifetime = 2.5
 one_shot = true
 explosiveness = 0.8
 emission_shape = 3
-emission_rect_extents = Vector2(16.8, 16.95)
+emission_rect_extents = Vector2(25.2, 21.75)
 direction = Vector2(0, 1)
 spread = 40.0
 gravity = Vector2(3, 18)
@@ -87,7 +90,7 @@ angular_velocity_max = 150.0
 color_ramp = SubResource("Gradient_2qnc2")
 color_initial_ramp = SubResource("Gradient_qhg2u")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=1109219013]
+[node name="Reactor" type="Area2D" parent="." unique_id=1674914787]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -99,15 +102,15 @@ damping = 5.0
 burst_path = NodePath("../LeafBurst")
 sound = ExtResource("6_t04kn")
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=657449313]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=607920368]
 shape = SubResource("ConvexPolygonShape2D_l63ml")
 
-[node name="Canopy" type="Area2D" parent="." unique_id=1382100334]
+[node name="Canopy" type="Area2D" parent="." unique_id=691746998]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("7_e7jvf")
 
-[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=862798304]
-position = Vector2(0, -54)
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=252245872]
+position = Vector2(0, -66.5)
 shape = SubResource("RectangleShape2D_ld2xy")

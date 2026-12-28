@@ -40,6 +40,7 @@ var _water: TileMapLayer
 var _lake_wall: TileMapLayer
 var _waters: FishingWaters
 var _age: float = 0.0
+static var _kinds: Dictionary = {} # a picture's path -> all of its kind
 var _art: Dictionary = {} # "season/name" -> Texture2D or null
 
 
@@ -201,6 +202,33 @@ func in_dread(at: Vector2) -> bool:
 	return data != null and data.dread and not NightVision.lit(get_tree(), at)
 
 
+## Things of one kind aren't all alike: <name>_b.png, _c.png beside a picture are others of it, on the same canvas.
+## Which one stands at a spot is always the same (on every PC, and from the air).
+static func kinds_of(usual: Texture2D) -> Array[Texture2D]:
+	var path := usual.resource_path
+	if not _kinds.has(path):
+		var out: Array[Texture2D] = [usual]
+		if path.contains("/environment/forest/"):
+			for tail: String in ["_b", "_c"]:
+				var more := path.get_basename() + tail + ".png"
+				if not ResourceLoader.exists(more):
+					break
+				out.append(load(more) as Texture2D)
+		_kinds[path] = out
+	return _kinds[path]
+
+
+static func kind_at(usual: Texture2D, at: Vector2) -> Texture2D:
+	var all := kinds_of(usual)
+	return all[which(at, all.size())]
+
+
+static func which(at: Vector2, count: int) -> int:
+	var x := roundi(at.x)
+	var y := roundi(at.y)
+	return posmod((x * 73 + y * 151) ^ (x * 7 + y * 3 >> 3), count) if count > 1 else 0
+
+
 ## Gives a world object's sprite its picture for this season.
 func dress(s: Sprite2D) -> void:
 	if s == null or s.texture == null:
@@ -208,7 +236,7 @@ func dress(s: Sprite2D) -> void:
 	if not s.has_meta(&"usual_art"):
 		if not s.texture.resource_path.begins_with(PARTS_DIR):
 			return
-		s.set_meta(&"usual_art", s.texture)
+		s.set_meta(&"usual_art", kind_at(s.texture, (s.get_parent() as Node2D).global_position if s.get_parent() is Node2D else s.global_position))
 	s.texture = art(s.get_meta(&"usual_art") as Texture2D)
 
 

@@ -61,6 +61,8 @@ var _thief: Player ## whom he is after
 var _after: float = 0.0
 var _shouted: bool = false
 var hand: FieldHand ## his work in the fields, step by step (FieldWork)
+var _rolled: float = 0.0 ## how far his cart has gone: its wheels turn
+var _rolled_at := Vector2.ZERO
 var _load_back: Sprite2D ## what he carries, seen from the far side
 var at_board: DuelStage ## he plays Crown & Conquest with hunters, standing at their table (DuelStage; host only)
 var _heard: float = 0.0 ## a guest is talking to him: he waits (co-op)
@@ -906,7 +908,10 @@ func _place_load() -> void:
 	var tex: Texture2D
 	if what.begins_with("cart:"):
 		var turn := FieldWork.TURNS.find(knight.facing)
-		tex = FieldWork.cart_picture(what.trim_prefix("cart:"), turn)
+		var gone := knight.global_position.distance_to(_rolled_at)
+		_rolled = fposmod(_rolled + (gone if gone < 20.0 else 0.0), 1000.0 * FieldWork.WHEEL_STEP * 4.0)
+		_rolled_at = knight.global_position
+		tex = FieldWork.cart_picture(what.trim_prefix("cart:"), turn, _rolled)
 		at = FieldWork._ahead(knight.facing) * 18.0 + Vector2(-24, -31)
 	else:
 		tex = TownField.now.work.load_picture(what)

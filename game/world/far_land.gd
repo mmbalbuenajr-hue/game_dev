@@ -43,6 +43,7 @@ func setup(ground: TileMapLayer, gen_: WildsGen) -> void:
 	for i in TallGrass.CLUMPS:
 		_names.append("tall_grass_%d" % (i + 1))
 	_names.append("stubble_1")
+	_names.append_array(["stump_oak", "stump_birch", "stump_birches", "stump_elm", "stump_dead"])
 
 
 ## Looks at one more kind of thing (once each, from the start of the game on). True when it knows them all.
@@ -54,14 +55,14 @@ func _learn(scenes: Dictionary) -> void:
 	var prop: String = _names.pop_back()
 	if prop.begins_with("tall_grass") or prop.begins_with("stubble"):
 		var t := load(TallGrass.ART + prop + ".png") as Texture2D
-		pics[prop] = {"size": t.get_size(), "offset": Vector2(-19, -31), "usual": t, "now": t, "stump": ""}
+		pics[prop] = {"size": t.get_size(), "offset": Vector2(-19, -31), "usual": [t], "now": [t], "stump": ""}
 	else:
 		if not scenes.has(prop):
 			scenes[prop] = load("res://game/world/props/%s.tscn" % prop)
 		var node := (scenes[prop] as PackedScene).instantiate()
 		var s := node.get_node(^"Sprite") as Sprite2D
 		var stump := String(node.get(&"leaves")) if node is Harvestable else ""
-		pics[prop] = {"size": s.texture.get_size(), "offset": s.offset, "usual": s.texture, "now": s.texture, "stump": stump}
+		pics[prop] = {"size": s.texture.get_size(), "offset": s.offset, "usual": Seasons.kinds_of(s.texture), "now": Seasons.kinds_of(s.texture), "stump": stump}
 		node.free()
 	_season = &"" # look at the season's pictures again
 
@@ -87,7 +88,7 @@ func _dress() -> void:
 		return
 	_season = now
 	for prop: String in pics:
-		pics[prop]["now"] = seasons.art(pics[prop]["usual"]) if seasons else pics[prop]["usual"]
+		pics[prop]["now"] = (pics[prop]["usual"] as Array).map(func(t: Texture2D) -> Texture2D: return seasons.art(t) if seasons else t)
 	for key: Vector2i in _shown:
 		_old[key] = true
 
@@ -205,7 +206,7 @@ func _paint() -> void:
 			if p[2]:
 				offset.x = -(size.x + offset.x)
 			RenderingServer.canvas_item_add_texture_rect_region(items[1], Rect2((p[1] as Vector2) + offset, Vector2(-size.x if p[2] else size.x, size.y)),
-				(pic["now"] as Texture2D).get_rid(), Rect2(Vector2.ZERO, size))
+				((pic["now"] as Array)[Seasons.which(p[1], (pic["now"] as Array).size())] as Texture2D).get_rid(), Rect2(Vector2.ZERO, size))
 	job["at"] = upto
 	if upto < ground.size() + things.size():
 		return
