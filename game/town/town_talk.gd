@@ -90,6 +90,8 @@ func _look_round() -> void:
 
 ## To the player who comes by, or to himself.
 func _alone(m: Townsman) -> void:
+	if m.sour > 0.0: # (he has just caught a thief: no friendly words)
+		return
 	for p in Coop.players(get_tree()):
 		if p.global_position.distance_to(m.knight.position) < 36.0 and _rested("hunter " + m.data.id) and not town.is_talking(m):
 			_hush("hunter " + m.data.id, randf_range(80.0, 160.0))

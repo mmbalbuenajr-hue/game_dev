@@ -139,7 +139,7 @@ func worth(npc: StringName, event: StringName, facts: Dictionary = {}, player: S
 	var p := profile(npc)
 	var points := float(rule["points"]) * float(facts.get("times", 1.0)) + float(facts.get("extra", 0.0))
 	for t in p.traits:
-		points *= float((rules.traits.get(t, {}) as Dictionary).get("scale", {}).get(event, 1.0))
+		points *= float((rules.traits.get(t, {}) as Dictionary).get("scale", {}).get(rule.get("like", event), 1.0))
 	if points > 0.0:
 		points *= p.pace
 		if rule.get("help", false) and town.season() in [&"winter", &"long_dusk"]:

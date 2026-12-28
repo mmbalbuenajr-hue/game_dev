@@ -32,7 +32,7 @@ No farming: talk counts once a day, one gift a day and three a week, the same gi
 the stores only count what is given beyond all that was ever taken out.
 
 **Theft**: taking from a chest in a townsman's house. Seen (anybody awake in the room): at once. Unseen: he misses it at dawn. What the
-player put there himself he may take back. **Promises**: say yes when he asks, while talking, to give your word; three days, then it is broken.
+player put there himself he may take back. From the farmer's fields: `crop_theft` / `saw_theft`, docs/farm.md "Stealing". **Promises**: say yes when he asks, while talking, to give your word; three days, then it is broken.
 
 ## What it brings
 Per townsman (`benefits`: `at`, `kind`): `present`, `discount`, `recipe` (`Recipe.taught_by`: hidden at the workbench until taught), `secret`

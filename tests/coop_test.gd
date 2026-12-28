@@ -296,6 +296,16 @@ func _guest() -> void:
 	var his_body := _coop().body(1)
 	_check(Pings.of(self).send(&"onway", his_body.knight.global_position, {"what": &"hunter", "key": 1, "name": "Bram", "node": his_body.knight}), "she pings the host")
 	_check(not p.is_deaf(), "once it is gone she hears her keys again")
+	var was_at := p.global_position
+	p.global_position = Vector2(108, 131.2) * 16.0
+	await create_timer(1.5).timeout
+	var ear := TownField.now.theft.ripe_at(p.global_position + Vector2(0, -2))
+	_check(not ear.is_empty(), "ripe wheat before her")
+	if not ear.is_empty():
+		var had_wheat := p.inventory.count_of(Settlement.item(&"wheat"))
+		Coop.ask(&"steal", [ear["bed"]["nr"], ear["row"], ear["k"]])
+		_check(await _until(func() -> bool: return p.inventory.count_of(Settlement.item(&"wheat")) == had_wheat + 1 and (ear["bed"]["holes"] as Dictionary).size() > 0), "she takes a handful of the farmer's wheat, and the gap is there for both")
+	p.global_position = was_at
 	var fire := get_first_node_in_group(&"campfire") as Campfire
 	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln
 	await create_timer(0.5).timeout

@@ -6284,6 +6284,118 @@ func _field_work(field: TownField, clock: Node) -> void:
 	await process_frame
 
 
+## Helping himself to the farmer's crops (CropTheft): free when nobody looks, dear when somebody does.
+func _stealing(field: TownField, clock: Node) -> void:
+	var theft := field.theft
+	var town := field.work.town()
+	var rel := town.relations
+	var player := get_first_node_in_group(&"player") as Player
+	var stood := player.global_position
+	clock.set("season", &"spring")
+	clock.set("day_in_season", 11)
+	clock.set("elapsed", 310.0)
+	clock.call("advance", 1.0) # (the hour strikes now, not in the middle of it)
+	field.refresh(true)
+	var bed: Dictionary = field.beds.filter(func(b: Dictionary) -> bool: return b["crop"] == "carrot")[0] # (ripe, and not yet to be cut)
+	var where: Rect2 = bed["ground"]
+	var at := Vector2(where.position.x + 70.0, field.row_at(bed, 0) + 6.0)
+	player.global_position = at
+	for m in town.men():
+		m.knight.position = Vector2(153, 97) * 16.0
+	var osric := town.man(&"osric")
+	var wat := town.man(&"wat")
+	for m: Townsman in [osric, wat]:
+		if m.is_seated():
+			m._get_up()
+	var plant := theft.ripe_at(at + Vector2(6, -2))
+	_check(not plant.is_empty() and plant["bed"] == bed, "a ripe carrot is within his reach")
+	if plant.is_empty():
+		player.global_position = stood
+		return
+	var liked := rel.score(&"osric")
+	_check(theft.witnesses(player).is_empty() and theft.take(player, bed["nr"], plant["row"], plant["k"]) == [&"carrot", 1], "nobody about: he pulls it out")
+	_check(rel.score(&"osric") == liked and osric.cross == 0.0, "and nobody is angry")
+	_check((bed["holes"] as Dictionary).size() == 1 and theft.take(player, bed["nr"], plant["row"], plant["k"]).is_empty(), "there is a gap, and nothing more in it")
+	_check(theft.ripe_at(at + Vector2(6, -2)).get("k", -1) != plant["k"], "the next one is another plant")
+	osric.knight.position = at + Vector2(70, 0)
+	osric.knight.facing = &"east"
+	_check(theft.witnesses(player).is_empty(), "who looks the other way sees nothing")
+	osric.knight.facing = &"west"
+	wat.knight.position = at + Vector2(-80, 0)
+	wat.knight.facing = &"east"
+	_check(theft.witnesses(player).size() == 2, "the farmer and the lumberjack look his way")
+	var wood := rel.score(&"wat")
+	clock.call("advance", 5.0)
+	plant = theft.ripe_at(at + Vector2(6, -2))
+	theft.take(player, bed["nr"], plant["row"], plant["k"])
+	_check(rel.score(&"osric") < liked - 3.0 and rel.score(&"wat") < wood and rel.score(&"osric") - liked < rel.score(&"wat") - wood, "caught: both think less of him, the farmer most (%.1f, %.1f)" % [rel.score(&"osric") - liked, rel.score(&"wat") - wood])
+	_check(osric.cross > 100.0 and wat.cross > 100.0 and osric._after > 0.0 and wat._after == 0.0, "they won't talk to him, and the farmer comes after him")
+	osric._after = 0.0
+	osric.knight.position = Vector2(153, 97) * 16.0
+	liked = rel.score(&"osric")
+	clock.call("advance", 5.0)
+	wat.knight.position += Vector2(24, 0)
+	at.x += 24.0
+	player.global_position = at
+	plant = theft.ripe_at(at + Vector2(6, -2))
+	theft.take(player, bed["nr"], plant["row"], plant["k"])
+	_check(rel.score(&"osric") == liked, "the farmer didn't see that one")
+	theft._morning()
+	_check(rel.score(&"osric") < liked, "but by the morning he has been told")
+	var state := field.work.save_state()
+	bed["holes"] = {}
+	field.work.load_state(state)
+	_check((bed["holes"] as Dictionary).size() == 3 and field.work.gaps().size() == 3, "the gaps are saved (%s, %d open; %s)" % [bed["holes"], field.work.gaps().size(), field.work.gaps().map(func(g: Array) -> String: return "%s %s" % [g[0]["crop"], g[1]])])
+	osric.role = &"work"
+	osric.job = Routine._in_the_fields()
+	osric._go_to_job()
+	_check(theft.unseen == 2 and theft.alarm > int(clock.get("day")), "two of them he knows nothing of yet; he will sleep badly")
+	osric.hand.acts = field.work._mend(osric.hand)
+	_check(osric.hand.acts.any(func(a: Array) -> bool: return a[0] == "do" and a[1] == &"shock") and osric.hand.acts.any(func(a: Array) -> bool: return a[0] == "do" and a[1] == &"rage") and theft.unseen == 0, "shock, then anger, then on with it")
+	_check(osric.job["label"] == "PLANTING ANEW", "the farmer finds them")
+	var t := 0.0
+	while t < 120.0 and not field.work.gaps().is_empty() and osric.hand:
+		t += 0.05
+		if not osric.hand.act.is_empty() and osric.hand.act[0] == "go":
+			osric.knight.position = osric.hand.act[1]
+		osric.hand.tick(0.05)
+	_check(field.work.gaps().is_empty() and (bed["holes"] as Dictionary).size() == 3, "and sets new plants in them")
+	wat.startled(at, theft.words("found_other"))
+	wat._startle(0.5)
+	_check(wat.mood == &"shock" and wat.tell_state()[5] == &"shock", "a neighbour starts, hands to his head")
+	wat._startle(1.2)
+	_check(wat.mood == &"rage", "and shakes his fist")
+	wat._startle(5.0)
+	_check(wat.mood == &"" and wat.start_left == 0.0 and wat.knight.sprite.position.y == 0.0, "then he moves on")
+	theft._night = {"day": int(clock.get("day")), "who": &"osric", "hour": 14}
+	_check(theft.keeps_watch(&"osric", 14) and not theft.keeps_watch(&"osric", 13) and not theft.keeps_watch(&"wat", 14), "one night hour he gets up")
+	osric.leave_field()
+	osric.role = &"crops"
+	osric.hand = FieldHand.new(osric, field.work)
+	osric.hand.acts = theft.round_of(osric.hand)
+	t = 0.0
+	var torch := false
+	while t < 200.0 and osric.hand and not osric.hand.acts.is_empty():
+		t += 0.05
+		if not osric.hand.act.is_empty() and osric.hand.act[0] == "go":
+			osric.knight.position = osric.hand.act[1]
+			torch = torch or osric.knight.inventory.slots[0].item != null and osric.knight.inventory.slots[0].item.id == &"torch"
+		osric.hand.tick(0.05)
+	osric.hand.tick(0.05)
+	_check(torch and theft._night["who"] == &"", "round the fields with a torch, and back to bed")
+	clock.set("day", int(clock.get("day")) + 3)
+	field.refresh(true)
+	_check((bed["holes"] as Dictionary).is_empty(), "which have grown in three days")
+	clock.set("day", int(clock.get("day")) - 3)
+	osric.leave_field()
+	for m: Townsman in [osric, wat]:
+		m.cross = 0.0
+		m.role = &""
+		m.doing = Townsman.Do.THINK
+	player.global_position = stood
+	await process_frame
+
+
 func _farm_life(field: TownField) -> void:
 	var life := field.life
 	var clock := root.get_node("GameClock")
@@ -6309,6 +6421,9 @@ func _farm_life(field: TownField) -> void:
 	(birds[0] as FarmCritter)._burst((birds[0] as Node2D).global_position + Vector2(10, 0))
 	_check((birds[0] as FarmCritter).state in [Critter.State.HOP, Critter.State.FLEE], "a sparrow flies up when somebody comes")
 	var flower := life.blossom(Vector2(105, 156) * 16.0, 200.0)
+	for again in 20: # (it looks at a few at random)
+		if flower.is_empty():
+			flower = life.blossom(Vector2(105, 156) * 16.0, 200.0)
 	_check(not flower.is_empty() and not life.hive().is_empty(), "bees find flowers, and their hive")
 	_check(life.grain_near(Vector2(122, 144) * 16.0, 200.0) != Vector2.INF, "grain lies about by the barn")
 	_check(not life.wall_for_crow(player.global_position).is_empty() and not Home.scared(self, life.wall_for_crow(player.global_position)["at"]), "a stone wall for a crow, out of the scarecrows' sight")
@@ -6400,6 +6515,9 @@ func _check_fields(home: Home) -> void:
 	field.refresh(true)
 	var farm := get_first_node_in_group(&"farm_land") as FarmLand
 	_check(not farm.can_till(Vector2i(108, 133)), "the farmer's ground is his")
+	await _stealing(field, clock)
+	clock.load_state(kept)
+	field.refresh(true)
 	await _farm_life(field)
 	# The gates: pushed open away from whoever comes, shut behind him.
 	var way := Vector2i(106, 142)

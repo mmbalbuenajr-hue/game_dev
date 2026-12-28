@@ -15,6 +15,8 @@ const STYLES := {
 	&"thresh": {"clip": "tool_chop", "frames": [0, 1, 2, 3, 4, 5], "beat": 0.13, "angles": [-40, -95, -110, -35, 22, 26], "hit": 4, "sound": &"trunk_knock"},
 	&"cast": {"clip": "attack_strike", "frames": [0, 1, 3, 4, 6, 7], "beat": 0.085, "angles": [], "hit": 3, "sound": &"grass_rustle"},
 	&"reach": {"clip": "tool_chop", "frames": [0, 1, 2, 1, 7], "beat": 0.2, "angles": [], "hit": 2, "sound": &"pluck"},
+	&"shock": {"clip": "tool_chop", "frames": [0, 1, 1, 2, 1, 2, 1, 2], "beat": 0.15, "angles": [], "hit": 1, "sound": &"grass_rustle", "hop": [0, -4, -6, -3, 0, 0, 0, 0]}, # both hands to his head, and a jump
+	&"rage": {"clip": "attack_strike", "frames": [1, 2, 1, 2, 4, 5], "beat": 0.11, "angles": [], "hit": 4, "sound": &"grass_rustle", "hop": [-1, -3, -1, 0, 0, 0]}, # he shakes his fist and stamps
 	&"set": {"clip": "tool_dig", "frames": [4, 1, 3, 1, 4], "beat": 0.15, "angles": [], "hit": 2, "sound": &"grass_rustle"},
 	&"pour": {"clip": "idle", "frames": [0, 1, 2, 3, 4, 5], "beat": 0.16, "angles": [], "hit": 2, "sound": &"water_plop"},
 }
@@ -171,11 +173,13 @@ static func show(knight: Player, what: StringName, i: int) -> void:
 	var frame := int((s["frames"] as Array)[i])
 	if sprite.frame != frame:
 		sprite.frame = frame
+	sprite.position.y = float((s["hop"] as Array)[i]) if s.has("hop") else 0.0
 	if knight.rig:
 		knight.rig.refresh()
 
 
 static func rest(knight: Player) -> void:
+	knight.sprite.position.y = 0.0
 	if knight.rig:
 		knight.rig.posed = false
 	knight.sprite.play(StringName("idle_%s" % knight.facing))

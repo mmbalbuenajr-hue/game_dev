@@ -14,7 +14,7 @@ extends Resource
 	&"housing": {"points": 8.0, "per_day": 1, "help": true, "repute": 0.2}, &"protect": {"points": 6.0, "per_day": 2, "help": true, "repute": 0.2},
 	&"supply": {"points": 1.0, "per_day": 3, "help": true, "repute": 0.12}, &"trade": {"points": 1.0, "per_day": 1}, &"drink": {"points": 3.0, "per_day": 1},
 	&"company": {"points": 2.0, "per_day": 1}, &"feast": {"points": 4.0, "per_day": 1, "repute": 0.1}, &"hunt": {"points": 0.5, "per_day": 2, "repute": 0.1}, &"great_hunt": {"points": 5.0, "repute": 0.2},
-	&"struck": {"points": -8.0, "cooldown": 3.0, "repute": 0.3}, &"theft": {"points": -12.0, "repute": 0.5}, &"broken_promise": {"points": -10.0, "repute": 0.2},
+	&"struck": {"points": -8.0, "cooldown": 3.0, "repute": 0.3}, &"theft": {"points": -12.0, "repute": 0.5}, &"crop_theft": {"points": -5.0, "cooldown": 2.0, "repute": 0.2, "like": &"theft"}, &"saw_theft": {"points": -3.0, "cooldown": 2.0, "repute": 0.1, "like": &"theft"}, &"broken_promise": {"points": -10.0, "repute": 0.2},
 	&"neglect": {"points": -3.0, "per_day": 1},
 	&"match": {"points": 3.0, "per_day": 2}, &"match_won": {"points": 2.0, "per_day": 2}, &"match_first": {"points": 5.0}, &"match_first_master": {"points": 8.0}, &"swap": {"points": 1.0, "per_day": 1},
 }

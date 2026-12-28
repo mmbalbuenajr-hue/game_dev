@@ -25,7 +25,7 @@ const TINT := {"C": Color("e4cfa4"), "K": Color("1c1410"), "R": Color("c8483a"),
 const EVENTS := {&"talk": ["mouth", "TALKED"], &"trade": ["coin", "TRADED"], &"drink": ["ale", "A DRINK TOGETHER"], &"company": ["note", "KEPT COMPANY"], &"feast": ["star", "FEASTED TOGETHER"],
 	&"gift_loved": ["", "A GIFT, MUCH LOVED"], &"gift_liked": ["", "A GIFT, WELL LIKED"], &"gift_neutral": ["", "A GIFT"], &"gift_disliked": ["", "A GIFT, NOT LIKED"], &"gift_hated": ["", "A GIFT, HATED"],
 	&"relief": ["", "HELP IN NEED"], &"request": ["", "BROUGHT WHAT WAS ASKED"], &"quest": ["", "DID A FAVOUR"], &"housing": ["house", "PUT THE HOUSE RIGHT"], &"protect": ["shield", "KEPT SAFE FROM BEASTS"],
-	&"supply": ["barley", "FILLED THE STORES"], &"hunt": ["sword", "HUNTED THE BEASTS"], &"great_hunt": ["sword", "FELLED A GREAT BEAST"], &"struck": ["cross", "A BLOW"], &"theft": ["cross", "A THEFT"],
+	&"supply": ["barley", "FILLED THE STORES"], &"hunt": ["sword", "HUNTED THE BEASTS"], &"great_hunt": ["sword", "FELLED A GREAT BEAST"], &"struck": ["cross", "A BLOW"], &"theft": ["cross", "A THEFT"], &"crop_theft": ["cross", "STOLE FROM THE FIELD"], &"saw_theft": ["cross", "SEEN STEALING"],
 	&"broken_promise": ["hand", "BROKE A PROMISE"], &"neglect": ["cross", "LEFT IN NEED"], &"level": ["star", ""], &"match": ["crown", "PLAYED CROWN & CONQUEST"], &"match_won": ["crown", "A GOOD MATCH"], &"match_first": ["crown", "THE FIRST VICTORY"], &"match_first_master": ["crown", "BEAT A MASTER"],
 	&"swap": ["coin", "TRADED FIGURINES"]}
 

@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 35
+const PROTOCOL := 36
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -925,6 +925,20 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"field": # host -> all: [how far the rows are, what lies about]
 			if sender == 1 and TownField.now:
 				TownField.now.work.load_state(args[0])
+		&"steal": # guest -> host: [bed, row, which plant] (CropTheft)
+			var thief: Player = null
+			for one in players(tree):
+				if one.remote_peer == sender:
+					thief = one
+			if mode == Mode.HOST and TownField.now and thief and args.size() == 3:
+				tell_to(sender, &"stolen", [TownField.now.theft.take(thief, int(args[0]), int(args[1]), int(args[2]))])
+		&"stolen": # host -> that guest: [[item, how many]]
+			if sender == 1 and TownField.now:
+				TownField.now.theft.stolen(args[0])
+		&"cross": # host -> that guest: [who saw her steal, how long he won't talk]
+			var man := (tree.get_first_node_in_group(&"settlement") as Settlement).man(args[0])
+			if sender == 1 and man:
+				man.cross = float(args[1])
 		&"ox": # host -> all: [the plough ox]
 			if sender == 1 and TownField.now:
 				TownField.now.work.take_ox(args[0])

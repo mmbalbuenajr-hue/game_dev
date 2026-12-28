@@ -41,6 +41,20 @@ What the farmer does is real: **grain falls only where somebody cuts it, and not
 - Merchant: `fill_stall` gives her a few of whatever the granary has more than ten of; `plenty` makes it cheap when there is much and dear when there is little.
 - Co-op: the host works; guests get `&"field"` (rows, piles, barn) and `&"ox"`, and the name of the style with each townsman's state. Saved with the settlement (`fields`).
 
+## Stealing (`CropTheft`, `game/town/crop_theft.gd`)
+
+F beside a ripe plant pulls it out: it is his, and it is theft. An eye by the F is red and open while a townsman sees him, shut when nobody does. `witnesses`: awake, out of doors, within `SIGHT` (less in the dark, in rain and fog, and
+when he hides in tall corn), looking that way (or within `EARSHOT`), no house between.
+- **Nobody saw it**: no harm done to any friendship.
+- **Seen**: the farmer (`crop_theft`) loses most, every other witness (`saw_theft`) some, a good friend of his more. The nearest shouts; Osric drops his work, comes after the thief and tells him off. For `COOL_OFF` they won't talk or trade with him.
+  When only others saw it, Osric has heard of it by the next morning.
+- **The gap** (`bed["holes"]`, saved, sent) stays until Osric finds it (`FieldWork._mend`, "PLANTING ANEW") and sets a new plant, which grows back in about two and a half days. The harvest is smaller by what was stolen.
+- **They find out**: a gap nobody saw being made gives Osric a shock when he comes to it: hands to his head, then the fist (`FieldHand.STYLES` `shock` / `rage`, `CropTheft.outburst`), a few words, and on with his work. A neighbour who
+  passes within 62 px starts too (`Townsman.startled`), once for all the gaps there are.
+- **By night** one of them gets up now and then (`keeps_watch`, role `crops`: one night in four, four in five for three days after a theft; mostly Osric, sometimes Hodge), walks round the fields with a torch, looks about, finds the gaps or a hunter who has no
+  business there (only words), and goes back to bed. Not in winter, the Long Dusk or a storm.
+- Words: `data/town/fields.json`, `words`. Co-op: a guest asks (`steal`), the host judges (`stolen`, `cross`).
+
 ## The goods
 
 Every plant on the farm is an item with seeds: wheat, barley, cabbage, pumpkin, carrot, leek, pea, flax, turnip, onion, bean, kale; and apples. Made by `tools/farm_goods_builder.gd`; prices in `data/town/prices.json`. Wheat and barley are

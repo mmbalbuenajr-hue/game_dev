@@ -52,6 +52,14 @@ var _blocked: float = 0.0 # s somebody has been in his way
 var _ghost: float = 0.0 # s he may squeeze past, when there is no other way
 var _bend: float = 1.0 # on which side he goes round: 1 his right
 var _bent: bool = false # he has left his path to get round somebody
+var cross: float = 0.0 ## s he won't talk to the hunter at this PC (CropTheft)
+var start_left: float = 0.0 ## s he stands there shocked (CropTheft)
+var mood: StringName = &"" ## the stroke his feelings make him do (FieldHand.STYLES), without work in hand
+var _mood_t: float = 0.0
+var sour: float = 0.0 ## s he is too angry for small talk (host)
+var _thief: Player ## whom he is after
+var _after: float = 0.0
+var _shouted: bool = false
 var hand: FieldHand ## his work in the fields, step by step (FieldWork)
 var _load_back: Sprite2D ## what he carries, seen from the far side
 var at_board: DuelStage ## he plays Crown & Conquest with hunters, standing at their table (DuelStage; host only)
@@ -129,6 +137,8 @@ func _start_place() -> Vector2:
 # ---------------------------------------------------------------- his day
 
 func _process(delta: float) -> void:
+	cross = maxf(cross - delta, 0.0)
+	sour = maxf(sour - delta, 0.0)
 	_talk_hint()
 	_drink()
 	_place_load()
@@ -146,6 +156,12 @@ func _process(delta: float) -> void:
 			return
 		at_board = null
 	var now := town.role(person) if table_game == null or not table_game.holds() else role # (he plays to the end)
+	if _after > 0.0:
+		_go_after(delta)
+		return
+	if start_left > 0.0:
+		_startle(delta)
+		return
 	if now != role:
 		role = now
 		_stops.clear()
@@ -302,6 +318,11 @@ func _think() -> void:
 			_to_shop()
 		&"stroll":
 			_stroll()
+		&"crops": # by night, with a torch
+			job = {"label": "CHECKING THE CROPS", "tool": null, "clip": "", "outdoors": true, "field": true}
+			hand = FieldHand.new(self, TownField.now.work)
+			hand.acts = TownField.now.theft.round_of(hand)
+			doing = Do.WORK
 		&"lend_hand":
 			job = Routine._in_the_fields()
 			if job.is_empty():
@@ -625,7 +646,7 @@ func is_seated() -> bool:
 # ---------------------------------------------------------------- with a neighbour (TownTalk)
 
 func free_to_talk() -> bool:
-	return not chatting and table_game == null and at_board == null and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll", &"lend_hand"] and (hand == null or hand.style != &"" and claims_nothing_heavy()) and _heard <= 0.0 and not town.is_talking(self)
+	return _after <= 0.0 and not chatting and table_game == null and at_board == null and doing in [Do.THINK, Do.WORK, Do.REST, Do.SIT] and role in [&"work", &"home", &"tavern", &"meal", &"feast", &"together", &"social", &"shop", &"stroll", &"lend_hand"] and (hand == null or hand.style != &"" and claims_nothing_heavy()) and _heard <= 0.0 and not town.is_talking(self)
 
 
 ## (He won't let go of the plough or the cart for a chat.)
@@ -946,7 +967,117 @@ func _draw_hint() -> void:
 		WorldHint.draw_key(_hint, Vector2(0, -33))
 
 
+## Caught in the act: he shouts, and if he has his hands free he comes after the thief and tells him what he thinks of him (CropTheft).
+func scold(thief: Player, words_: String) -> void:
+	var theft := TownField.now.theft
+	town.talk.leave(self)
+	look_at_thief(thief)
+	town.talk.say(self, theft.words(words_), "anger", 2.2)
+	var bound := is_seated() or table_game != null or at_board != null or hand != null and not claims_nothing_heavy()
+	if _after > 0.0 or bound or data.id != &"osric":
+		return
+	leave_field()
+	if role == &"crops": # (his round is over)
+		theft._night["who"] = &""
+	_thief = thief
+	_after = 9.0
+	_shouted = false
+	_wait = 0.7
+
+
+func look_at_thief(thief: Player) -> void:
+	if is_seated() or doing == Do.WALK or hand != null and hand.style == &"" and not claims_nothing_heavy():
+		return
+	_wait = maxf(_wait, 2.4)
+	var to := thief.global_position - knight.position
+	if to.length() > 1.0:
+		knight.facing = Player.facing_from(to)
+	stand()
+
+
+## A stroke of his mood, over and over.
+func _feel(what: StringName, delta: float) -> void:
+	if mood != what:
+		mood = what
+		_mood_t = 0.0
+	if what == &"":
+		return
+	_mood_t += delta
+	var s: Dictionary = FieldHand.STYLES[what]
+	FieldHand.show(knight, what, int(_mood_t / float(s["beat"])) % (s["frames"] as Array).size())
+
+
+func _calm() -> void:
+	if mood != &"":
+		mood = &""
+		FieldHand.rest(knight)
+
+
+## He sees that something is gone: a start, a word, a shake of the fist; then he goes on as before.
+func startled(at: Vector2, words_: String) -> void:
+	start_left = 3.4
+	sour = maxf(sour, 5.0)
+	knight.facing = Player.facing_from(at - knight.position)
+	hold(null)
+	town.talk.say(self, words_, "help", 2.4)
+
+
+func _startle(delta: float) -> void:
+	start_left -= delta
+	if start_left <= 0.0:
+		start_left = 0.0
+		_calm()
+		stand()
+	else:
+		_feel(&"shock" if start_left > 2.2 else &"rage" if start_left > 1.1 else &"", delta)
+		if start_left <= 1.1:
+			_calm()
+			stand()
+
+
+func _go_after(delta: float) -> void:
+	_after -= delta
+	if not is_instance_valid(_thief) or _after <= 0.0:
+		_calm()
+		_after = 0.0
+		_thief = null
+		_path = PackedVector2Array()
+		doing = Do.THINK
+		return
+	if _wait > 0.0:
+		_wait -= delta
+		return
+	var to := _thief.global_position - knight.position
+	if to.length() > 26.0 and to.length() < 260.0 and not _shouted:
+		if _path.is_empty() or _path[-1].distance_to(_thief.global_position) > 40.0:
+			_path = town.grid.way(knight.position, _thief.global_position, 30.0)
+			if _path.is_empty():
+				_after = 0.0
+				doing = Do.THINK
+				return
+		var step := _path[0] - knight.position
+		knight.position += step.limit_length(SPEED * 1.45 * delta)
+		if step.length() <= SPEED * 1.45 * delta:
+			_path.remove_at(0)
+		knight.facing = Player.facing_from(step) if step.length() > 0.5 else knight.facing
+		play("walk")
+		return
+	if not _shouted:
+		_shouted = true
+		_after = 3.6
+		_path = PackedVector2Array()
+		town.talk.say(self, TownField.now.theft.words("caught_chase"), "anger", 2.4)
+	if _after > 1.2:
+		_feel(&"rage", delta) # (his fist in the air)
+		return
+	_calm()
+	stand()
+
+
 func talk_with() -> void:
+	if cross > 0.0 and TownField.now: # he saw what the hunter did
+		town.talk.show_words(self, TownField.now.theft.words("cross"), "anger", 1.8)
+		return
 	town.converse(self)
 	Coop.ask(&"talk", [data.id])
 
@@ -1015,7 +1146,7 @@ func handle_item_use(_slot: int, _at: Vector2) -> StringName:
 
 func tell_state() -> Array:
 	var held := knight.inventory.slots[0].item
-	return [knight.position.round(), knight.sprite.animation if hand == null or hand.style == &"" else StringName("idle_%s" % knight.facing), held.resource_path if held else "", _held_id, knight.rest.state(), hand.style if hand else &""]
+	return [knight.position.round(), knight.sprite.animation if (hand == null or hand.style == &"") and mood == &"" else StringName("idle_%s" % knight.facing), held.resource_path if held else "", _held_id, knight.rest.state(), hand.style if hand else mood]
 
 
 func remote(state: Array) -> void:

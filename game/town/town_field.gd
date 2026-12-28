@@ -22,6 +22,7 @@ const NEAR := 420.0
 static var now: TownField ## the one of this world (Routine asks it for work)
 
 var life: FarmLife
+var theft: CropTheft ## a hunter helps himself
 var work: FieldWork ## who does what there, what lies about, the ox and the cart
 var beds: Array[Dictionary] = [] ## {plot, rows: Rect in px, tiles, data, crop, stage, cut, strips: [{node, key, y}], done: how far each row is (0-1 reaped, -2 ploughed, -3 sown, -4 harrowed)}
 var _clock: Node
@@ -93,6 +94,8 @@ func _ready() -> void:
 	work.name = "FieldWork"
 	add_child(work)
 	refresh(true)
+	theft = CropTheft.new()
+	add_child(theft)
 	life = FarmLife.new()
 	life.name = "FarmLife"
 	add_child(life)
@@ -162,7 +165,7 @@ func _make_bed(row: Dictionary) -> void:
 			left = mini(left, t.x)
 			right = maxi(right, t.x)
 	beds.append({"plot": id, "tiles": mine, "ground": Rect2(left * 16 - 3, from * 16, (right - left + 1) * 16 + 6, (to - from + 1) * 16), "data": row["seasons"],
-		"crop": "-", "stage": 0.0, "cut": 0.0, "strips": [], "taken": 0, "done": PackedFloat32Array(), "at": -1.0, "nr": beds.size()})
+		"crop": "-", "stage": 0.0, "cut": 0.0, "strips": [], "taken": 0, "done": PackedFloat32Array(), "holes": {}, "at": -1.0, "nr": beds.size()})
 
 
 # ---------------------------------------------------------------- when
@@ -224,12 +227,14 @@ func refresh(all: bool = false) -> void:
 		if fresh:
 			bed["done"] = PackedFloat32Array()
 			bed["done"].resize(rows.size())
+			bed["holes"] = {}
 		work.keep_up(bed, _due(bed, keys, day, float(s[2])), fresh, skipped)
+		_heal(bed)
 		bed["cut"] = 0.0
 		for i in rows.size():
 			var done := float(bed["done"][i])
 			bed["cut"] += clampf(done, 0.0, 1.0) / rows.size()
-			var key := "%s %.1f %d %d" % [s[0], s[1], int(done * 32.0), bed["taken"]]
+			var key := "%s %.1f %d %d %d" % [s[0], s[1], int(done * 32.0), bed["taken"], _gaps_in(bed, i)]
 			if rows[i]["key"] != key:
 				if left <= 0:
 					_look = 0.0
@@ -263,6 +268,47 @@ func is_open(bed: Dictionary) -> bool:
 ## The width of a bed in px, and where a row lies.
 func row_at(bed: Dictionary, row: int) -> float:
 	return float(bed["strips"][row]["y"])
+
+
+## From plant to plant, and where a row's first one stands (px from the bed's west end).
+func gap_of(bed: Dictionary) -> float:
+	return float(_data["spacing"][bed["crop"]][0])
+
+
+func first_of(bed: Dictionary, row: int) -> float:
+	return gap_of(bed) * (0.5 if row % 2 == 0 else 0.95)
+
+
+## A plant somebody pulled out: `value` -1 the bare gap, else the day a new one was set in it (`today`). Key: Vector2i(row, which in the row).
+func set_hole(bed: Dictionary, key: Vector2i, value: float) -> void:
+	bed["holes"][key] = value
+	_look = 0.0
+
+
+## The day since the game began, with its hours.
+func today() -> float:
+	return float(_clock.get(&"day")) + clampf(float(_clock.get(&"elapsed")) / float(_clock.get(&"DAY_SECONDS")), 0.0, 0.999)
+
+
+## How far a new plant has come.
+func _regrown(value: float) -> float:
+	return (today() - value) * 1.6
+
+
+func _heal(bed: Dictionary) -> void:
+	for key: Vector2i in (bed["holes"] as Dictionary).keys():
+		var since := float(bed["holes"][key])
+		if since >= 0.0 and _regrown(since) >= float(bed["stage"]):
+			(bed["holes"] as Dictionary).erase(key)
+
+
+func _gaps_in(bed: Dictionary, row: int) -> int:
+	var out := 0
+	for key: Vector2i in bed["holes"]:
+		if key.x == row:
+			var since := float(bed["holes"][key])
+			out = hash([out, key.y, -1 if since < 0.0 else int(_regrown(since) * 2.0)])
+	return out
 
 
 func set_done(bed: Dictionary, row: int, value: float) -> void:
@@ -308,6 +354,7 @@ func _bake(bed: Dictionary, row: int, done: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([bed["plot"], crop, row])
 	var x := ground.position.x + gap * (0.5 if row % 2 == 0 else 0.95)
+	var nth := -1
 	while x < ground.end.x - gap * 0.35:
 		var at := Vector2(x + rng.randf_range(-0.2, 0.2) * gap, float(strip["y"]) + _bend(x) + rng.randf_range(-1.2, 1.2))
 		var roll := rng.randf()
@@ -315,11 +362,17 @@ func _bake(bed: Dictionary, row: int, done: float) -> void:
 		var turned := rng.randf() < 0.5
 		var kind := rng.randi_range(0, 2)
 		x += gap
+		nth += 1
+		var gone: float = (bed["holes"] as Dictionary).get(Vector2i(row, nth), INF)
 		var t := Vector2i((at / 16.0).floor())
 		if not _open_at(bed, at):
 			continue
 		var stage := clampi(floori(float(bed["stage"]) + 0.5 + (roll - 0.5) * 0.9), 0, 5)
 		var along := (at.x - ground.position.x) / ground.size.x
+		if gone < 0.0:
+			continue
+		if gone != INF:
+			stage = mini(stage, floori(_regrown(gone) + 0.5))
 		if along < done:
 			stage = 5
 		if done > 1.0 and (along if FieldWork.runs_east(bed, row) else 1.0 - along) < done - 1.0:

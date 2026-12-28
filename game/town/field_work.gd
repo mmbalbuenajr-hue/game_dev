@@ -112,6 +112,7 @@ func keep_up(bed: Dictionary, due: float, fresh: bool, skipped: bool = false) ->
 		_loaded.erase(bed["nr"])
 		if kept["stamp"] == bed["stamp"] and (kept["done"] as PackedFloat32Array).size() == rows:
 			bed["done"] = (kept["done"] as PackedFloat32Array).duplicate()
+			bed["holes"] = (kept.get("holes", {}) as Dictionary).duplicate()
 			return
 	if not fresh and (Coop.guest() or watched() and not skipped):
 		return
@@ -146,7 +147,7 @@ func leaves(bed: Dictionary, day: float) -> void:
 
 ## Everything a whole bed gives.
 func harvest_of(bed: Dictionary) -> float:
-	return float(field._data["yield"].get(bed["crop"], 2.0)) * (bed["tiles"] as Dictionary).size()
+	return maxf(float(field._data["yield"].get(bed["crop"], 2.0)) * (bed["tiles"] as Dictionary).size() - (bed["holes"] as Dictionary).size(), 0.0) # (less what was stolen)
 
 
 ## Goods that nobody was seen to carry.
@@ -194,6 +195,8 @@ func hour() -> void:
 		_threshed = false
 		return
 	var season := field._season
+	for gap: Array in gaps().slice(0, 4):
+		field.set_hole(gap[0], gap[1], field.today())
 	if picks < PICKS:
 		var ripe := _ripe_beds()
 		if not ripe.is_empty():
@@ -329,12 +332,18 @@ func leave(h: FieldHand) -> void:
 
 ## What he does next, as acts for his FieldHand. Empty: nothing.
 func plan(h: FieldHand) -> Array:
+	if h.m.role == &"crops":
+		return []
 	_new_day()
 	if float(field._clock.call(&"darkness")) > 0.75 or field._season == &"long_dusk" and randf() < 0.3:
 		return []
 	h.trip = false
 	var his: bool = h.m.data.id == &"osric"
 	if not raining():
+		if his:
+			var mending := _mend(h)
+			if not mending.is_empty():
+				return mending
 		if his and picks == 0:
 			var early := _pick(h)
 			if not early.is_empty():
@@ -350,6 +359,46 @@ func plan(h: FieldHand) -> Array:
 	if raining() or not his and is_harvest():
 		return []
 	return _tend(h)
+
+
+# ---------------------------------------------------------------- what was stolen (CropTheft)
+
+## Gaps in standing crops: [bed, Vector2i(row, which)].
+func gaps() -> Array:
+	var out: Array = []
+	if field._season in [&"winter", &"long_dusk"]:
+		return out
+	for bed in field.beds:
+		if bed["crop"] in ["", "-"] or (bed["done"] as PackedFloat32Array).is_empty() or field.is_open(bed): # (what is being cut anyway needs no new plants)
+			continue
+		for key: Vector2i in bed["holes"]:
+			if float(bed["holes"][key]) < 0.0 and key.x < (bed["done"] as PackedFloat32Array).size():
+				out.append([bed, key])
+	return out
+
+
+## He has found gaps in his rows: a word about it, then new plants from his basket, a few at a time.
+func _mend(h: FieldHand) -> Array:
+	var open := gaps()
+	if open.is_empty():
+		return []
+	h.m.job["label"] = "PLANTING ANEW"
+	var place := field.theft.place_of
+	var from: Vector2 = h.m.knight.position
+	open.sort_custom(func(a: Array, b: Array) -> bool: return from.distance_squared_to(place.call(a)) < from.distance_squared_to(place.call(b)))
+	var acts: Array = [["go", (place.call(open[0]) as Vector2) + Vector2(-9, 2), 3.0], ["face", &"east"]]
+	if field.theft.unseen > 0: # he didn't know
+		field.theft.unseen = 0
+		h.m.person.happy = maxf(h.m.person.happy - 3.0, 0.0)
+		acts.append_array(field.theft.outburst(h, "found_shock", "found_angry", "found_on"))
+	elif randf() < 0.4:
+		acts.append_array([["call", func() -> void: town().talk.say(h.m, field.theft.words("found_known"), "anger")], ["wait", 1.6]])
+	for gap: Array in open.slice(0, 5):
+		acts.append_array([["load", "seed_basket"], ["go", (place.call(gap) as Vector2) + Vector2(-9, 2), 3.0], ["load", ""], ["face", &"east"], ["do", &"spade", 2, &"shovel"], ["do", &"set", 1, &"", func() -> void:
+			if (gap[0]["holes"] as Dictionary).has(gap[1]):
+				field.set_hole(gap[0], gap[1], field.today())
+				_dirty = true], ["hold", &""]])
+	return acts
 
 
 # ---------------------------------------------------------------- harvest
@@ -1265,8 +1314,8 @@ func take_ox(state: Dictionary) -> void:
 func save_state() -> Dictionary:
 	var rows := {}
 	for bed in field.beds:
-		rows[bed["nr"]] = {"stamp": bed.get("stamp", ""), "done": (bed["done"] as PackedFloat32Array).duplicate()}
-	return {"rows": rows, "piles": piles.duplicate(true), "barn": barn.duplicate(), "day": [day_of, picks, apples, weeded], "next": _next}
+		rows[bed["nr"]] = {"stamp": bed.get("stamp", ""), "done": (bed["done"] as PackedFloat32Array).duplicate(), "holes": (bed["holes"] as Dictionary).duplicate()}
+	return {"rows": rows, "piles": piles.duplicate(true), "barn": barn.duplicate(), "day": [day_of, picks, apples, weeded], "next": _next, "alarm": [field.theft.alarm, field.theft.unseen]}
 
 
 ## From a save or from the host.
@@ -1279,6 +1328,8 @@ func load_state(state: Dictionary) -> void:
 	piles = (state["piles"] as Dictionary).duplicate(true)
 	_next = int(state["next"])
 	barn = (state["barn"] as Dictionary).duplicate()
+	field.theft.alarm = int((state.get("alarm", [-1, 0]) as Array)[0])
+	field.theft.unseen = int((state.get("alarm", [-1, 0]) as Array)[1])
 	day_of = int(state["day"][0])
 	picks = int(state["day"][1])
 	apples = int(state["day"][2])
@@ -1289,6 +1340,7 @@ func load_state(state: Dictionary) -> void:
 			continue
 		if kept["stamp"] == bed.get("stamp", "") and (kept["done"] as PackedFloat32Array).size() == (bed["done"] as PackedFloat32Array).size():
 			bed["done"] = (kept["done"] as PackedFloat32Array).duplicate()
+			bed["holes"] = (kept.get("holes", {}) as Dictionary).duplicate()
 		else:
 			_loaded[bed["nr"]] = kept
 	field._look = 0.0

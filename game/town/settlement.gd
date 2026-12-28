@@ -258,6 +258,8 @@ func role(p: Person, at: int = -1) -> StringName:
 	var now := Routine.role(p.data.id, hour, _night_from(), season(), int(_clock.get(&"day_in_season")))
 	if now == &"sleep" and p.data.id == &"garrick" and hour < _night_from() + Guard.hours(season()) and not _storm(): # the last round
 		return &"watch"
+	if now == &"sleep" and TownField.now and hour == int(_clock.call(&"segment")) and not _storm() and TownField.now.theft.keeps_watch(p.data.id, hour): # up again, to look after the crops
+		return &"crops"
 	if _storm() and (now == &"together" or (now == &"work" and Routine.outdoors(p.data, season()))):
 		return &"home"
 	if now == &"together" and p.morale < 25.0: # he has no heart for more than his own work
