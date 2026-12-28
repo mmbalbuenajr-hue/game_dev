@@ -1,6 +1,6 @@
 class_name SpeechBubble
 extends Node2D
-## A pixel-art chat bubble over a character's head (a special skill's name: "SHIELD SLAM!"). Pops in
+## A pixel-art chat bubble over a character's head (a special skill's name: "Rising Rampart!"). Pops in
 ## with a little overshoot, holds, then rises and fades. Drawn in world pixels (Grenze Gotisch, a readable
 ## medieval hand, in capitals and small letters). SpeechBubble.say(parent, text) makes one; a new one replaces the old.
 ## Nobody disappears behind one: while a hunter stands behind it, it slides to the side he isn't on (`_slip`), and as long as it still

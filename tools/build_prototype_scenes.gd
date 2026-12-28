@@ -33,9 +33,10 @@ const ANIMS := [
 	["combat_strafe_right", 16.0, true],
 	["shield_bash", 14.0, false], # light attack 1 (left click): shield punched forward
 	["shield_swipe", 14.0, false], # light attack 2: shield swept across
-	["shield_slam", 14.0, false], # the shield chain's finisher (HHH): shield raised overhead, slammed into the ground
+	["shield_slam", 14.0, false], # an older finisher; its low frames are the kneeling of a broken guard
 	["sword_heavy_1", 14.0, false], # heavy attack 1 (right click): diagonal cut
 	["sword_heavy_2", 14.0, false], # heavy attack 2: horizontal sweep
+	["shield_rampart", 60.0, false], # finisher HHH (tools/rising_rampart_builder.gd)
 	["crushing_slash", 14.0, false], # finisher HHL (tools/crushing_slash_builder.gd puts it in without this script)
 	["block_raise", 18.0, false], # Shift in combat stance: shield up...
 	["block_hold", 5.0, true], # ...and held
@@ -423,22 +424,7 @@ const ATTACKS := [
 		"buffer_from_frame": 4, "cancel_from_frame": 10, "hitstop": 0.06, "camera_shake": 1.5, "effect": &"sword_sweep",
 		"sound": &"skill_slash", "status": [["bleeding", 25.0]], "events": {6: [&"impact"], 7: [&"impact"]},
 		"trail_frames": Vector2i(5, 9), "trail_color": SWORD_TRAIL},
-	# Finisher of the shield chain (right click x3, "HHH"), a special: he calls "SHIELD SLAM!", raises the
-	# shield overhead and slams it into the ground; a circular shockwave staggers everything around him.
-	# Built for interrupting and breaking poise, not for damage (1.2x the shield's power, below the
-	# sword's hits). A 1 s stun, cut by the crowd-control diminishing returns (stun 100 / 60 / 30% then
-	# immune) and by stun resistance; bosses only take the poise damage. Half again as much poise damage
-	# on a foe caught winding up or attacking.
-	{"id": "shield_slam", "display_name": "Shield Slam",
-		"description": "Raise the shield high and drive it into the ground. The shockwave hits all around you and stuns.", "input": &"heavy", "source": AttackData.Source.SECONDARY,
-		"animation": &"shield_slam", "speed_scale": 1.5, "finisher_sequence": "HHH", "callout": "Shield Slam!",
-		"damage_scale": 1.2, "damage_split": {&"blunt": 1.0}, "poise_damage": 34.0, "interrupt_poise_bonus": 0.5,
-		"stagger_power": 2.6, "knockback": 130.0, "crowd_control": &"stun", "cc_duration": 1.0,
-		"hit_frames": [5], "shape": AttackData.Shape.CIRCLE, "reach": 40.0, "max_targets": 0,
-		"move_distance": 5.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0, "buffer_from_frame": 8,
-		"cancel_from_frame": 10, "hitstop": 0.13, "camera_shake": 3.0, "effect": &"",
-		"sound": &"shield_slam", "events": {2: [&"shield_glint"], 3: [&"windup_peak"], 4: [&"whoosh"],
-			5: [&"impact", &"shockwave", &"dust"]}, "trail_frames": Vector2i(4, 5), "trail_color": SHIELD_TRAIL},
+	# (The finishers, crushing_slash and rising_rampart, are made by their own builders in tools/.)
 ]
 ## Weapon classes: chains per input by combo position (the last position is the finisher slot),
 ## the finisher sequences reserved for later, and the block. Bow and Dagger: later.
@@ -446,7 +432,7 @@ const WEAPON_CLASSES := [
 	{"id": "sword_shield", "display_name": "Sword & Shield",
 		"chains": {&"light": ["sword_heavy_1", "sword_heavy_2", "sword_heavy_1"], &"heavy": ["shield_bash", "shield_swipe", "shield_bash"]},
 		"reserved": ["LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH"], "items": ["knight_sword"],
-		"finishers": {"HHH": "shield_slam", "HHL": "crushing_slash"}},
+		"finishers": {"HHH": "rising_rampart", "HHL": "crushing_slash"}},
 ]
 ## Potions beside the orbs (data/potions/<id>.tres, made once; designer edits kept): restore `amount`
 ## over `seconds`, `max_charges` drinks, refilled by resting at the bonfire. Flask art:
@@ -547,7 +533,7 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const SFX_SETS := {"grass_rustle": 5, "leaves_rustle": 4, "twig_snap": 4, "tree_bump": 3, "trunk_knock": 3,
 	"axe_chop": 4, "tree_fall": 2, "tree_crash": 2, "wood_break": 3, "pick_hit": 4, "rock_break": 3, "tool_clink": 3,
 	"pluck": 3, "dash_whoosh": 3, "skill_slash": 3, "skill_thrust": 3, "potion_drink": 3,
-	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "crushing_slash": 3, "shield_block": 3, "shield_break": 2, "shield_ready": 1, "puddle_step": 4,
+	"crow_caw": 3, "squirrel_chitter": 2, "wings_flap": 2, "frog_croak": 3, "water_plop": 2, "shield_slam": 3, "crushing_slash": 3, "rising_rampart": 3, "rampart_step": 3, "shield_block": 3, "shield_break": 2, "shield_ready": 1, "puddle_step": 4,
 	"fishing_cast": 2, "bobber_plop": 3, "fish_nibble": 3, "fish_bite": 2, "reel_click": 3, "line_strain": 2,
 	"line_warning": 2, "fish_splash": 3, "line_snap": 2, "fish_catch": 2, "fish_approach": 2,
 	"reel_good": 3, "reel_perfect": 2, "reel_miss": 3, "pant": 3}

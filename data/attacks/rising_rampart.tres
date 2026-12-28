@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_1i305"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_clkd7"]
+
+[resource]
+script = ExtResource("1_1i305")
+id = &"rising_rampart"
+display_name = "Rising Rampart"
+description = "Sink low, then drive the shield up with your whole body. It breaks a foe's footing, stuns it and throws small ones into the air."
+input = &"heavy"
+source = 1
+animation = &"shield_rampart"
+events = {
+4: [&"rampart"],
+17: [&"windup_peak"],
+20: [&"stomp"],
+22: [&"whoosh"],
+27: [&"impact"],
+36: [&"dust"]
+}
+hit_sound = &"rising_rampart"
+callout = "Rising Rampart!"
+impact_kind = &"rampart"
+damage_scale = 1.2
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 36.0
+stagger_power = 2.6
+knockback = 130.0
+launch = 11.0
+crowd_control = &"stun"
+cc_duration = 1.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(27, 28, 29)
+hit_once = true
+reach_steps = PackedFloat32Array(21, 25, 25)
+reach = 25.0
+arc_degrees = 32.0
+move_distance = 8.0
+move_frames = Vector2i(20, 27)
+stamina_cost = 14.0
+buffer_from_frame = 34
+cancel_from_frame = 44
+hitstop = 0.12
+camera_shake = 3.5
+finisher_sequence = "HHH"

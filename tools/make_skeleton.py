@@ -166,7 +166,7 @@ def main() -> None:
 
 # ---------------------------------------------------------------- tool-use clips (projected poses)
 
-TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "crushing_slash", "weapon_draw"]
+TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "crushing_slash", "shield_rampart", "weapon_draw"]
 ## Combat clips where the shield moves (per-frame hands) but the sword only rests raised (no "held").
 PLAIN_ANIMS = ["shield_bash", "shield_swipe", "shield_slam", "block_raise", "hit_react", "block_hit_light",
                "block_hit_heavy", "combat_dodge"]
@@ -176,6 +176,9 @@ PLAIN_ANIMS = ["shield_bash", "shield_swipe", "shield_slam", "block_raise", "hit
 ## Clips that start and end on block_hold's pose: their hands are block_hold's grip moved by the pose's
 ## offset from it (no snapping to the drawn skin), so the shield doesn't jump when a blocked hit lands.
 RECOIL_ANIMS = ["block_hit_light", "block_hit_heavy"]
+## Clips worked out frame by frame (60 a second): the hands go where the pose says (no snapping to the drawn skin, that
+## would make them twitch), eased off and onto the guard's grip over the first and last frames.
+SMOOTH_ANIMS = {"shield_rampart": 9}
 GUARD_ANIMS = ["combat_idle", "combat_walk", "block_hold", "combat_walk_back", "combat_strafe_left",
                "combat_strafe_right", "block_walk"]
 FACING_VEC = {"south": (0, 1), "south_east": (1, 1), "east": (1, 0), "north_east": (1, -1), "north": (0, -1),
@@ -260,7 +263,14 @@ def add_tool_anims(data: dict, which: list) -> list:
                     hand = proj(pel + np.array(fr[word + "_hand"]), d)
                     lift = float(fr.get(word + "_lift", 0.0))  # px the held item is raised past the hand
                     hold = data["anims"].get("block_hold", {}).get(d)
-                    if anim in RECOIL_ANIMS and hold:
+                    guard = data["anims"].get("combat_idle", {}).get(d)
+                    if anim in SMOOTH_ANIMS and guard:
+                        n = len(poses[anim]["frames"])
+                        start = poses[anim]["frames"][0]
+                        off = np.array(guard[0][NAMES.index(f"hand_{side}")], float) - proj(np.array(start["pelvis"], float) + np.array(start[word + "_hand"]), d)
+                        near = max(0.0, 1 - min(k, n - 1 - k) / SMOOTH_ANIMS[anim])
+                        hand = hand + off * near * near * (3 - 2 * near) + np.array([0.0, -lift])
+                    elif anim in RECOIL_ANIMS and hold:
                         base = poses["block_hold"]["frames"][0]
                         moved = hand - proj(np.array(base["pelvis"], float) + np.array(base[word + "_hand"]), d)
                         hand = np.array(hold[0][NAMES.index(f"hand_{side}")], float) + moved

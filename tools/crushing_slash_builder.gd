@@ -9,66 +9,24 @@ const CLIP := "crushing_slash"
 const FPS := 14.0
 ## guard, shield in, coil x2, over the shoulder, held, blade falls, IMPACT, carried through, held, gathers himself x5
 const TIMING: Array[float] = [0.7, 0.9, 0.9, 1.0, 1.1, 1.9, 0.5, 1.7, 1.1, 1.4, 0.9, 0.9, 0.8, 0.8, 0.8]
-const ROWS := ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"]
-const ART := "res://assets/art/characters/peasant/paperdoll/%s_" + CLIP + ".png"
-const LAYERS := {"body": "res://game/player/peasant_frames.tres", "helmless": "res://data/player/paperdoll/helmless_frames.tres",
-	"knight_chest": "res://data/player/paperdoll/knight_chest_frames.tres", "knight_legs": "res://data/player/paperdoll/knight_legs_frames.tres",
-	"knight_helm": "res://data/player/paperdoll/knight_helm_frames.tres"}
-const SKELETON := "res://data/player/peasant_skeleton"
+const Clips := preload("res://tools/clip_builder.gd")
 const STATUS := "res://data/status/sundered_armor.tres"
 const ATTACK := "res://data/attacks/crushing_slash.tres"
 const CLASS := "res://data/weapon_classes/sword_shield.tres"
 
 
 func _initialize() -> void:
-	for part: String in LAYERS:
-		_clip(LAYERS[part], load(ART % part) as Texture2D)
-	_skeleton()
+	Clips.put(CLIP, FPS, TIMING)
 	if not ResourceLoader.exists(STATUS):
-		_save(_status(), STATUS)
+		Clips.save(_status(), STATUS)
 	if not ResourceLoader.exists(ATTACK):
-		_save(_attack(), ATTACK)
+		Clips.save(_attack(), ATTACK)
 	var wc := load(CLASS) as WeaponClass
 	if wc.finisher_for("HHL") == null:
 		wc.finishers["HHL"] = load(ATTACK)
-		_save(wc, CLASS)
+		Clips.save(wc, CLASS)
 	print("crushing slash built")
 	quit()
-
-
-func _clip(path: String, sheet: Texture2D) -> void:
-	var frames := load(path) as SpriteFrames
-	for row in ROWS.size():
-		var anim := StringName("%s_%s" % [CLIP, ROWS[row]])
-		if frames.has_animation(anim):
-			frames.remove_animation(anim)
-		frames.add_animation(anim)
-		frames.set_animation_speed(anim, FPS)
-		frames.set_animation_loop(anim, false)
-		for col in TIMING.size():
-			var at := AtlasTexture.new()
-			at.atlas = sheet
-			at.region = Rect2(col * 48, row * 48, 48, 48)
-			frames.add_frame(anim, at, TIMING[col])
-	_save(frames, path)
-
-
-func _skeleton() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SKELETON + ".json"))
-	var skel := load(SKELETON + ".tres") as SkeletonFrames
-	for facing: String in ROWS:
-		var seq: Array[PackedVector2Array] = []
-		for f: Array in data["anims"][CLIP][facing]:
-			var pts := PackedVector2Array()
-			for p: Array in f:
-				pts.append(Vector2(p[0], p[1]))
-			seq.append(pts)
-		skel.frames["%s_%s" % [CLIP, facing]] = seq
-		var poses := PackedVector3Array()
-		for h: Array in data["held"][CLIP][facing]:
-			poses.append(Vector3(h[0], h[1], h[2]))
-		skel.held["%s_%s" % [CLIP, facing]] = poses
-	_save(skel, SKELETON + ".tres")
 
 
 func _status() -> StatusEffectData:
@@ -123,9 +81,3 @@ func _attack() -> AttackData:
 	a.hitstop = 0.11
 	a.camera_shake = 2.5
 	return a
-
-
-func _save(r: Resource, path: String) -> void:
-	var err := ResourceSaver.save(r, path)
-	if err != OK:
-		push_error("%s: %s" % [path, error_string(err)])

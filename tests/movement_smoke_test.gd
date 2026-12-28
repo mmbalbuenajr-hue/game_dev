@@ -2030,7 +2030,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
 	_check(moves.size() == 12 and skills.size() == 8 and skills[0][0] == "HHL" and (skills[0][1] as AttackData).id == &"crushing_slash"
-		and skills[1][0] == "HHH" and (skills[1][1] as AttackData).id == &"shield_slam" and skills[2][1] == null, "combo skills: four attacks, Crushing Slash, Shield Slam, six locked")
+		and skills[1][0] == "HHH" and (skills[1][1] as AttackData).id == &"rising_rampart" and skills[2][1] == null, "combo skills: four attacks, Crushing Slash, Rising Rampart, six locked")
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
 	menu.show_page(4)
@@ -2566,7 +2566,7 @@ func _combat_checks() -> void:
 	_check(was and not player.is_attacking() and player.is_blocking(), "pressing Shift cancels an attack into the block")
 	Input.action_release(&"block")
 	await create_timer(0.3).timeout
-	await _shield_slam_checks(start, spawner, root_data, shield, sword, ahead)
+	await _rising_rampart_checks(start, spawner, root_data, shield, sword, ahead)
 	await _crushing_slash_checks(start, spawner, root_data, shield, sword, ahead)
 
 	# --- block
@@ -4000,7 +4000,7 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 		sword: ItemData, ahead: Vector2) -> void:
 	var crush := load("res://data/attacks/crushing_slash.tres") as AttackData
 	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
-	var slam := load("res://data/attacks/shield_slam.tres") as AttackData
+	var slam := load("res://data/attacks/rising_rampart.tres") as AttackData
 	var bash := load("res://data/attacks/shield_bash.tres") as AttackData
 	var status := load("res://data/status/sundered_armor.tres") as StatusEffectData
 	var wc := player.weapon_class()
@@ -4013,7 +4013,7 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 			last = tracker.advance(&"light" if l == "L" else &"heavy")["attack"]
 			tracker.attack_finished()
 		third[seq] = last.id
-	_check(third["HHL"] == &"crushing_slash" and third["HHH"] == &"shield_slam", "shield, shield, sword ends in the Crushing Slash; three shield blows in the Shield Slam")
+	_check(third["HHL"] == &"crushing_slash" and third["HHH"] == &"rising_rampart", "shield, shield, sword ends in the Crushing Slash; three shield blows in the Rising Rampart")
 	_check(["LLL", "LHL", "HLL"].all(func(q: String) -> bool: return third[q] == &"sword_heavy_1")
 		and ["LLH", "LHH", "HLH"].all(func(q: String) -> bool: return third[q] == &"shield_bash"), "the other six combos are as they were (%s)" % str(third))
 	# 12: the clip.
@@ -4053,7 +4053,7 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 	var hit := DamageCalc.resolve(crush, sword, arm.defense())
 	_check(is_equal_approx(hit.health_damage, sword.base_damage * 1.6 * 20.0 / 40.0), "Armored dummy (armor 20): half of it (%.1f)" % hit.health_damage)
 	_check(is_equal_approx(hit.poise_damage, crush.poise_damage * (1.0 - armored.poise_resistance)) and crush.poise_damage > cut.poise_damage * 1.5
-		and crush.poise_damage < slam.poise_damage, "high poise damage (%.0f: heavy cut %.0f, Shield Slam %.0f)" % [crush.poise_damage, cut.poise_damage, slam.poise_damage])
+		and crush.poise_damage < slam.poise_damage, "high poise damage (%.0f: heavy cut %.0f, Rising Rampart %.0f)" % [crush.poise_damage, cut.poise_damage, slam.poise_damage])
 	# 6: its own hit gains nothing.
 	var before := DamageCalc.resolve(cut, sword, arm.defense()).health_damage
 	var before_blunt := DamageCalc.resolve(bash, shield, arm.defense()).health_damage
@@ -4155,19 +4155,19 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 	player._dash_cooldown_left = 0.0
 
 
-## Shield Slam, the shield chain's finisher (HHH), against training dummies made from the rootling:
+## Rising Rampart, the shield chain's finisher (HHH), against training dummies made from the rootling:
 ## Standard (no resistances), Heavy (half stun resistance, tough poise), Reactive (caught winding up)
 ## and a Boss (never stunned). Stun, diminishing returns, poise, boss resistance, combo damage,
 ## timing, transitions and the hit area's direction.
-func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: MonsterData, shield: ItemData,
+func _rising_rampart_checks(start: Vector2, spawner: MonsterSpawner, root_data: MonsterData, shield: ItemData,
 		sword: ItemData, ahead: Vector2) -> void:
-	var slam := load("res://data/attacks/shield_slam.tres") as AttackData
+	var slam := load("res://data/attacks/rising_rampart.tres") as AttackData
 	var bash := load("res://data/attacks/shield_bash.tres") as AttackData
 	var swipe := load("res://data/attacks/shield_swipe.tres") as AttackData
 	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
 	var wc := player.weapon_class()
 	_check(slam != null and wc.finisher_for("HHH") == slam and slam.finisher_sequence == "HHH"
-		and wc.finisher_for("LLL") == null, "Shield Slam is the HHH finisher")
+		and wc.finisher_for("LLL") == null, "Rising Rampart is the HHH finisher, in the Shield Slam's place")
 	_check(slam.source == AttackData.Source.SECONDARY and is_equal_approx(slam.damage_scale, 1.2)
 		and slam.split_for(shield).keys() == [&"blunt"], "1.2x the shield's power, blunt")
 	# Attack weight (the overhaul kept each attack's length within a few hundredths of a second): shield
@@ -4183,12 +4183,21 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	_check(lengths["shield_bash"] < lengths["sword_heavy_1"] and lengths["shield_bash"] <= 0.5
 		and lengths["sword_heavy_1"] >= 0.5 and lengths["sword_heavy_1"] <= 0.6,
 		"shield strikes are quicker than the committed sword strikes (%s)" % str(lengths))
-	var secs := player._frames_seconds(StringName("shield_slam_east"), 0, 11) / slam.speed_scale
-	_check(secs >= 0.55 and secs <= 0.75, "the slam takes %.2f s (0.55-0.75)" % secs)
-	_check(slam.callout == "Shield Slam!" and &"shockwave" in slam.events.get(slam.hit_frames[0], [])
-		and &"shield_glint" in slam.events.get(2, []), "it calls out its name, glints on the way up and shockwaves on impact")
-	_check(player.sprite.sprite_frames.has_animation(&"shield_slam_south_west")
-		and player.sprite.sprite_frames.get_frame_count(&"shield_slam_north") == 12, "drawn in all 8 directions, 12 frames")
+	var frames := player.sprite.sprite_frames
+	var secs := player._frames_seconds(&"shield_rampart_east", 0, 53) / slam.speed_scale
+	_check(secs >= 0.75 and secs <= 0.95, "the Rising Rampart takes %.2f s (0.75-0.95)" % secs)
+	var drawn := true
+	for d: String in ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"]:
+		var clip := StringName("shield_rampart_" + d)
+		drawn = drawn and frames.get_frame_count(clip) == 54 and is_equal_approx(frames.get_animation_speed(clip), 60.0) \
+			and player.rig.data.frames[clip].size() == 54
+	_check(drawn, "54 frames at 60 a second, in all 8 directions, with hands for each")
+	_check(slam.callout == "Rising Rampart!" and slam.hit_once and slam.reach_steps.size() == slam.hit_frames.size()
+		and slam.move_frames.y <= slam.hit_frames[0], "it calls out its name; the step comes before the blow, which reaches further as the shield rises")
+	var low := player.rig.data.frames[&"shield_rampart_east"] as Array
+	var hand := player.rig.data.joint_index(&"hand_l")
+	_check((low[17] as PackedVector2Array)[hand].y - (low[slam.hit_frames[1]] as PackedVector2Array)[hand].y > 18.0,
+		"the shield goes from beside his knee to above his helm")
 
 	# Training dummies: no element weaknesses or resistances (every type x1), lots of health.
 	var standard := root_data.duplicate() as MonsterData
@@ -4252,19 +4261,30 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		"Boss: never stunned, takes the poise damage (%.0f -> %.0f)" % [poise0, bs.poise])
 	bs.take_hit(99999.0, player.global_position)
 
-	# Reactive: caught winding up its attack, it is interrupted and loses half again as much poise.
+	# Caught winding up its attack, it is interrupted.
 	var rx: Monster = make.call(standard, start + Vector2(220, 90))
 	await process_frame
 	rx.state = Monster.State.ATTACK
-	poise0 = rx.poise
-	var calm_loss := DamageCalc.resolve(slam, shield, rx.defense()).poise_damage
 	rx.receive_hit(DamageCalc.resolve(slam, shield, rx.defense()), rx.global_position + from)
-	var lost := poise0 - rx.poise if not rx.is_broken() else poise0
-	_check(rx.state in [Monster.State.STUNNED, Monster.State.BROKEN] and (rx.is_broken() or lost > calm_loss * 1.4),
-		"Reactive dummy: its wind-up is interrupted, +50%% poise damage (%.0f vs %.0f)" % [lost, calm_loss])
+	_check(rx.state in [Monster.State.STUNNED, Monster.State.BROKEN], "a foe winding up is interrupted")
 	rx.take_hit(99999.0, player.global_position)
 
-	# The hit area: a circular shockwave all round him (in front, beside, behind), not further.
+	# Thrown up by its weight: a slime flies, a rootling is barely lifted, a boss not at all.
+	var hops := {}
+	var slime := (load("res://data/monsters/slime.tres") as MonsterData).duplicate() as MonsterData
+	slime.max_health = 999.0
+	for key: String in ["slime", "heavy", "boss"]:
+		var m: Monster = make.call({"slime": slime, "heavy": standard, "boss": boss}[key], start + Vector2(220, 120))
+		await process_frame
+		hops[key] = 0.0
+		m.launched.connect(func(_m: Monster, h: float) -> void: hops[key] = h)
+		m.receive_hit(DamageCalc.resolve(slam, shield, m.defense()), m.global_position + from)
+		m.take_hit(99999.0, player.global_position)
+		await process_frame
+	_check(hops["slime"] > 8.0 and hops["heavy"] < 4.0 and hops["boss"] == 0.0,
+		"a small foe is thrown up, a heavy one barely, a boss not at all (%s)" % str(hops))
+
+	# The hit area: a short piece of ground in front of him, nothing beside, behind or further.
 	var center := start + Vector2(0, -6)
 	var probes := {"front": Vector2(18, 0), "side": Vector2(0, 30), "behind": Vector2(-34, 0),
 		"too_far": Vector2(60, 0)}
@@ -4275,8 +4295,8 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		got[key] = m in AttackResolver.targets(get_root().get_tree(), slam, center, Vector2.RIGHT)
 		m.take_hit(99999.0, player.global_position)
 		await process_frame
-	_check(slam.shape == AttackData.Shape.CIRCLE and got["front"] and got["side"] and got["behind"]
-		and not got["too_far"], "a circular shockwave round him, radius %.0f (%s)" % [slam.reach, str(got)])
+	_check(slam.shape == AttackData.Shape.ARC and got["front"] and not got["side"] and not got["behind"]
+		and not got["too_far"], "it strikes a short area in front of him, reach %.0f (%s)" % [slam.reach, str(got)])
 
 	# The live combo: right click x3 plays bash, swipe, then the slam; one hit; combo over after it.
 	player.global_position = start
@@ -4304,9 +4324,11 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 			await create_timer(0.02).timeout
 			waited += 0.02
 	var bubble := player.get_node_or_null(^"SpeechBubble") as SpeechBubble
-	_check(bubble != null and bubble.text == "Shield Slam!", "a chat bubble says SHIELD SLAM! over his head")
-	# Mid-slam the aim is locked: the mouse (top-left of the view here) doesn't turn him.
-	while player.is_attacking() and player.current_attack().id == &"shield_slam" and player.sprite.frame < 8:
+	_check(bubble != null and bubble.text == "Rising Rampart!", "a chat bubble says Rising Rampart! over his head")
+	var looks := 0
+	# Mid-blow the aim is locked: the mouse (top-left of the view here) doesn't turn him.
+	while player.is_attacking() and player.current_attack().id == &"rising_rampart" and player.sprite.frame < 40:
+		looks = maxi(looks, get_nodes_in_group(&"rampart_fx").size())
 		facing_locked = facing_locked and player.facing == &"east"
 		await create_timer(0.02).timeout
 	var waited2 := 0.0
@@ -4316,19 +4338,18 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	await create_timer(0.1).timeout
 	player.attack_started.disconnect(on_start)
 	player.struck.disconnect(on_struck)
-	var slam_hits := hits_seen.filter(func(h: Array) -> bool: return h[0] == &"shield_slam")
-	var waves := get_nodes_in_group(&"shockwave")
-	_check(waves.size() >= 1, "the impact spawns the shockwave effect (ring, cracks, dust, debris, sparks)")
-	_check(started == [&"shield_bash", &"shield_swipe", &"shield_slam"], "right click x3: bash, swipe, Shield Slam (%s)" % str(started))
-	_check(slam_hits.size() == 1, "the slam hits once (no duplicate hits: %s)" % str(slam_hits))
-	_check(facing_locked, "his direction is locked while the slam commits")
+	var slam_hits := hits_seen.filter(func(h: Array) -> bool: return h[0] == &"rising_rampart")
+	_check(looks == 1, "one set of effects goes with him (trail, shield copies, air, dust: %d)" % looks)
+	_check(started == [&"shield_bash", &"shield_swipe", &"rising_rampart"], "right click x3: bash, swipe, Rising Rampart (%s)" % str(started))
+	_check(slam_hits.size() == 1, "it hits a foe once, though the blow lasts three frames (no duplicate hits: %s)" % str(slam_hits))
+	_check(facing_locked, "his direction is locked while the blow commits")
 	_check(not player.is_attacking() and player.combo_sequence() == "" and player.combat_stance
 		and String(player.sprite.animation).begins_with("combat_idle"),
 		"then the combo resets and he is back on guard (%s)" % player.sprite.animation)
 	_check(target.health < hp0, "the whole HHH combo dealt %.1f damage" % (hp0 - target.health))
 	target.take_hit(99999.0, player.global_position)
 
-	# A dash or Shift still cuts the slam short.
+	# A dash still cuts it short.
 	player.stamina = player.max_stamina
 	player._dash_cooldown_left = 0.0
 	player.combo.reset()
@@ -4337,8 +4358,8 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		player.combo.attack_finished()
 	player.combat_input(&"heavy", ahead)
 	await create_timer(0.03).timeout
-	var slamming := player.is_attacking() and player.current_attack().id == &"shield_slam"
-	_check(slamming and player.dash(Vector2.DOWN) and not player.is_attacking(), "a dash cancels the slam")
+	var slamming := player.is_attacking() and player.current_attack().id == &"rising_rampart"
+	_check(slamming and player.dash(Vector2.DOWN) and not player.is_attacking(), "a dash cancels the Rising Rampart")
 	_check(String(player.sprite.animation).begins_with("combat_dodge_"),
 		"on guard Space is the knight's dodge, weapons kept ready (%s)" % player.sprite.animation)
 	await create_timer(0.24).timeout
