@@ -88,6 +88,7 @@ func _host() -> void:
 	root.set_meta(&"early", early)
 	fire.show_pot(true)
 	_check(await _until(func() -> bool: return _coop().others().size() == 1, 40.0), "a guest joins")
+	_answers()
 	var body := _coop().others()[0][3] as RemotePlayer
 	_check(_coop().others()[0][0] == "ANNA", "with her name")
 	_check(await _until(func() -> bool: return body.knight.visible and body.knight.global_position.distance_to(p.respawn_point) < 80.0),
@@ -240,6 +241,13 @@ func _walks(when: String) -> void:
 	_check(far > 60.0 and not p.on_boards and from.distance_to(p.respawn_point) < 160.0, "%s and can walk (%d px, from %s)" % [when, far, from])
 
 
+## The host hears her in the chat, and says something back.
+func _answers() -> void:
+	_check(await _until(func() -> bool: return ChatBox._log.any(func(l: Dictionary) -> bool: return l["text"] == "Hello there" and l["emote"] == "hello" and l["name"] == "Anna"), 40.0), "he reads what she says")
+	_check((_coop().others()[0][3] as RemotePlayer).knight.get_node_or_null(^"SpeechBubble") != null, "over her head")
+	_check(ChatBox.of(self).say("Welcome", "mug"), "and answers")
+
+
 func _guest() -> void:
 	await create_timer(1.0).timeout
 	_check(_coop().join("127.0.0.1:%d" % PORT), "asks to join")
@@ -264,6 +272,9 @@ func _guest() -> void:
 	current_scene.get_node("HUD/SettingsMenu").visible = false # (gone without a word)
 	p.talking = true
 	await create_timer(0.8).timeout
+	ChatBox.of(self).say("Hello there", "hello")
+	_check(await _until(func() -> bool: return ChatBox._log[-1]["text"] == "Welcome", 20.0), "the host answers in the chat")
+	_check(_coop().body(1).knight.get_node_or_null(^"SpeechBubble") != null and ChatBox._log[-1]["emote"] == "mug", "over his head, with a mug")
 	_check(not p.is_deaf(), "once it is gone she hears her keys again")
 	var fire := get_first_node_in_group(&"campfire") as Campfire
 	var kiln := get_first_node_in_group(&"charcoal_kiln") as CharcoalKiln

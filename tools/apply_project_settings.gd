@@ -52,6 +52,8 @@ func _init() -> void:
 	_action("stance", [KEY_R]) # combat stance (weapons drawn) / normal stance
 	_action("whistle", [KEY_H]) # calls the horse
 	_action("whistle_griffin", [KEY_G]) # calls the griffin
+	_action("chat", [KEY_ENTER, KEY_KP_ENTER]) # say something to the others
+	_action("emotes", [KEY_B]) # the row of emotes
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])
 	_action("map", [KEY_M]) # full world map

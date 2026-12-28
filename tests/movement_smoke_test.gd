@@ -3508,6 +3508,7 @@ func _river_checks() -> void:
 	walls.queue_free()
 	player.global_position = back
 	player.reset_physics_interpolation()
+	await _test_chat(player)
 	# running through the shallows (into them and back out)
 	soaking.amount = 0.0
 	var ran := 0.0
@@ -6141,3 +6142,53 @@ func _home_checks() -> void:
 	player.global_position = player.respawn_point
 	await _frames(3)
 	_check(home.map_tiles().is_empty() and not home.is_indoor(middle), "and all of it can go")
+
+
+func _tap(code: Key, letter: String = "") -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.physical_keycode = code
+		key.unicode = letter.unicode_at(0) if letter != "" and down else 0
+		key.pressed = down
+		Input.parse_input_event(key)
+		await process_frame
+		await process_frame
+
+
+## Enter, words, Enter: said over his head and in the chat; his keys are letters meanwhile; the emotes.
+func _test_chat(player: Player) -> void:
+	var chat := ChatBox.of(self)
+	for i in 40: # (he comes to a stop)
+		await physics_frame
+	var stance := player.combat_stance
+	var from := player.global_position
+	await _tap(KEY_ENTER)
+	_check(ChatBox.typing and player.is_deaf() and not paused, "Enter opens the chat, the world goes on")
+	for c in "wart":
+		await _tap(OS.find_keycode_from_string(c.to_upper()), c)
+	_check(chat._line.text == "wart" and player.combat_stance == stance and player.global_position.distance_to(from) < 1.0 and not Input.is_action_pressed(&"time_fast"), "the keys are letters now (%s)" % chat._line.text)
+	await _tap(KEY_ENTER)
+	var said := player.get_node_or_null(^"SpeechBubble") as SpeechBubble
+	_check(not ChatBox.typing and not player.is_deaf() and said != null and said.text == "wart" and ChatBox._log[-1]["text"] == "wart", "Enter again says it, over his head and in the chat")
+	await create_timer(0.5).timeout
+	await _tap(KEY_B)
+	_check(chat.picking and not player.is_deaf(), "B opens the emotes")
+	var slot := player.inventory.selected
+	await _tap(KEY_2)
+	said = player.get_node_or_null(^"SpeechBubble") as SpeechBubble
+	_check(not chat.picking and said != null and said.emote == "laugh" and said.text == "" and player.inventory.selected == slot, "2: he laughs, and holds what he held")
+	_check(not chat.say("again"), "not two things in one breath")
+	await create_timer(0.5).timeout
+	await _tap(KEY_ENTER)
+	chat._line.text = "/heart for you"
+	chat._submit(chat._line.text)
+	_check(ChatBox._log[-1]["text"] == "for you" and ChatBox._log[-1]["emote"] == "heart", "/heart for you")
+	await _tap(KEY_ENTER)
+	await _tap(KEY_ESCAPE)
+	_check(not ChatBox.typing and not paused, "Esc closes the chat, not more")
+	_check(ChatBox.clean("a\nb") == "a b" and ChatBox.clean("x".repeat(300)).length() <= ChatBox.LONGEST and SpeechBubble.fold(ChatBox.clean("W".repeat(300))).size() > 2, "what others send is cut to size")
+	var fine := true
+	for e: Array in ChatBox.EMOTES:
+		fine = fine and SpeechBubble.EMOTES.has(e[0]) and (SpeechBubble.EMOTES[e[0]] as Array).all(func(row: String) -> bool: return row.length() == 9)
+	_check(fine, "every emote has its picture")

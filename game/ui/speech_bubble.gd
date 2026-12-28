@@ -25,9 +25,13 @@ const EMOTES := {
 	"mug": ["..WWWWW..", ".WWWWWWW.", ".OYYYYOOO", ".OYOYYO.O", ".OYOYYO.O", ".OYYYYOOO", ".OOOOOO.."],
 	"heart": [".RR...RR.", "RWRR.RRRR", "RRRRRRRRR", "RRRRRRRRR", ".RRRRRRR.", "..RRRRR..", "...RRR...", "....R...."],
 	"broken": [".KK...KK.", "KKKK..KKK", "KKKK.KKKK", "KKKKK.KKK", ".KKK.KKK.", "..KKK.K..", "...K.K...", "....K...."],
+	"hello": [".S.S.S...", ".S.S.S.S.", ".S.S.S.S.", ".SSSSSSS.", "SSSSSSSS.", "SSSSSSSS.", ".SSSSSS..", "..RRRR...", "..RRRR..."],
+	"sad": ["..YYYYY..", ".YYYYYYY.", "YYKYYYKYY", "YYKYYYKYY", "YYBYYYYYY", "YYBKKKYYY", "YYKYYYKYY", ".YYYYYYY.", "..YYYYY.."],
+	"question": ["..BBBBB..", ".BB...BB.", "......BB.", "....BBB..", "....BB...", ".........", "....BB...", "....BB..."],
+	"help": ["...RRR...", "...RRR...", "...RRR...", "...RRR...", "....R....", ".........", "...RRR...", "...RRR..."],
 	"coin": ["..OOOOO..", ".OYYYYYO.", "OYYOOYYYO", "OYYOYYYYO", "OYYOOYYYO", ".OYYYYYO.", "..OOOOO.."],
 }
-const COLORS := {"Y": Color("f2c14a"), "K": Color("2a1a12"), "R": Color("c23a28"), "B": Color("4a7fa8"), "W": Color("fffaf0"), "O": Color("a8641e")}
+const COLORS := {"Y": Color("f2c14a"), "K": Color("2a1a12"), "R": Color("c23a28"), "B": Color("4a7fa8"), "W": Color("fffaf0"), "O": Color("a8641e"), "S": Color("c98a55")}
 
 var text: String = ""
 var emote: String = ""
@@ -115,13 +119,18 @@ func _draw() -> void:
 		var base := Vector2(x0 + 5, y0 + 11 + LEADING * i)
 		draw_string(FONT, base, _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
 	if EMOTES.has(emote):
-		var picture: Array = EMOTES[emote]
-		var at := Vector2(x0 + w - 14, y0 + (h - picture.size()) / 2)
-		for y in picture.size():
-			for x in 9:
-				var c: String = picture[y][x]
-				if COLORS.has(c):
-					draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), COLORS[c])
+		var bob := roundf(sin(_t * 9.0)) if text == "" and _t < 1.6 else 0.0 # alone it hops a little
+		picture(self, emote, Vector2(x0 + w - 14, y0 + (h - (EMOTES[emote] as Array).size()) / 2 + bob))
+
+
+## Draws one of the little pictures on `ci`, its corner at `at`.
+static func picture(ci: CanvasItem, which: String, at: Vector2, faint: float = 1.0) -> void:
+	var rows: Array = EMOTES[which]
+	for y in rows.size():
+		for x in 9:
+			var c: String = rows[y][x]
+			if COLORS.has(c):
+				ci.draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), Color(COLORS[c], faint))
 
 
 func _width(line: String) -> float:

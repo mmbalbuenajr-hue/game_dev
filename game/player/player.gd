@@ -1326,9 +1326,9 @@ func resistance() -> float:
 	return clampf(equipment.total(&"defense") * resist_per_defense, 0.0, max_resist)
 
 
-## He hears no keys: a screen is open over a co-op game, or he is talking to somebody.
+## He hears no keys: a screen is open over a co-op game, he is talking to somebody, or writing in the chat.
 func is_deaf() -> bool:
-	return Coop.busy or talking
+	return Coop.busy or talking or ChatBox.typing
 
 
 ## Out of his depth: he swims (no fighting, no tools).
@@ -1987,6 +1987,11 @@ func set_lift(height: float) -> void:
 	_raised = px
 
 
+## How much higher than usual his head is over his place on the ground: on a wall, in the saddle, less in the water.
+func head_over() -> float:
+	return _raised - _saddle.y
+
+
 ## His ground position between the last two physics steps.
 func drawn_ground() -> Vector2:
 	if is_physics_interpolated_and_enabled():
@@ -2367,6 +2372,12 @@ func _play_sound(set_name: StringName) -> void:
 	player.finished.connect(player.queue_free)
 	add_child(player)
 	player.play()
+
+
+## He scratches his head, if he stands about with nothing in his way.
+func wonder() -> void:
+	_idle_time = maxf(_idle_time, 0.5)
+	_next_fidget = 0.0
 
 
 func _start_fidget() -> bool:
