@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/handcart.tres" id="1_ojdyh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_handcart.png" id="2_2yjpc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_g42js"]
+
+[resource]
+script = ExtResource("3_g42js")
+id = &"home_handcart"
+display_name = "Trader's Handcart"
+description = "It has been to the coast and back."
+icon = ExtResource("2_2yjpc")
+max_stack = 999
+furnishing = ExtResource("1_ojdyh")

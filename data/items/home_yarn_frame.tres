@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/yarn_frame.tres" id="1_g7sd8"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_yarn_frame.png" id="2_1jlf4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_uhffk"]
+
+[resource]
+script = ExtResource("3_uhffk")
+id = &"home_yarn_frame"
+display_name = "Dyed Yarn"
+description = "Red, blue, yellow, green, drip, drip, drip."
+icon = ExtResource("2_1jlf4")
+max_stack = 999
+furnishing = ExtResource("1_g7sd8")

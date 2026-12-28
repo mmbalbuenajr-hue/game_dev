@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/grindstone.tres" id="1_t02yg"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_grindstone.png" id="2_7pchh"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_4tltb"]
+
+[resource]
+script = ExtResource("3_4tltb")
+id = &"home_grindstone"
+display_name = "Grindstone"
+description = "Hold a blade to it and it bites harder for a while."
+icon = ExtResource("2_7pchh")
+max_stack = 999
+furnishing = ExtResource("1_t02yg")

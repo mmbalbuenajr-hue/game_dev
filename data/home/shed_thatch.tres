@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_q4dia"]
+
+[resource]
+script = ExtResource("1_q4dia")
+id = &"shed_thatch"
+layer = 5
+size = Vector2i(6, 3)
+pics = PackedStringArray("shed_thatch", "shed_thatch:flip")
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_42hja"]
+
+[resource]
+script = ExtResource("1_42hja")
+id = &"small_hearth"
+size = Vector2i(3, 1)
+pics = PackedStringArray("small_hearth")
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()
+light = 100.0
+flame = &"hearth"
+fuel_slots = 4
+fire = true
+rest = true

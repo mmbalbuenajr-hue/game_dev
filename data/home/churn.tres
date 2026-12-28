@@ -6,3 +6,10 @@
 script = ExtResource("1_gfgxt")
 id = &"churn"
 pics = PackedStringArray("churn")
+shelf_at = PackedVector2Array()
+use = &"pick"
+gives = {
+"butter": 1
+}
+words = PackedStringArray()
+places = PackedVector2Array()

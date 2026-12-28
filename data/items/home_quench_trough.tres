@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/quench_trough.tres" id="1_n4p2a"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_quench_trough.png" id="2_bufif"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_1t3v1"]
+
+[resource]
+script = ExtResource("3_1t3v1")
+id = &"home_quench_trough"
+display_name = "Quenching Trough"
+description = "Black water. Hot iron screams in it."
+icon = ExtResource("2_bufif")
+max_stack = 999
+furnishing = ExtResource("1_n4p2a")

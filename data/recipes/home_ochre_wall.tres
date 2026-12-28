@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_h1avi"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_8hj7g"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_smqh8"]
+[ext_resource type="Resource" path="res://data/items/home_ochre_wall.tres" id="4_j4xb3"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_i0rk6"]
+
+[resource]
+script = ExtResource("5_i0rk6")
+id = &"home_ochre_wall"
+result = ExtResource("4_j4xb3")
+result_count = 2
+ingredients = Array[ExtResource("1_h1avi")]([ExtResource("2_8hj7g"), ExtResource("3_smqh8")])
+amounts = PackedInt32Array(1, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "House"
+enabled = true
+taught_by = &""

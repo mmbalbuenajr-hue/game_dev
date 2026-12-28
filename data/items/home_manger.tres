@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/manger.tres" id="1_qdxk5"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_manger.png" id="2_x6jqj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_d4rvu"]
+
+[resource]
+script = ExtResource("3_d4rvu")
+id = &"home_manger"
+display_name = "Manger"
+description = "Full, for once."
+icon = ExtResource("2_x6jqj")
+max_stack = 999
+furnishing = ExtResource("1_qdxk5")

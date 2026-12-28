@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_tcivh"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_cu42g"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_xl332"]
+[ext_resource type="Resource" path="res://data/items/home_notice_board.tres" id="4_x5s7o"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_p66hv"]
+
+[resource]
+script = ExtResource("5_p66hv")
+id = &"home_notice_board"
+result = ExtResource("4_x5s7o")
+result_count = 1
+ingredients = Array[ExtResource("1_tcivh")]([ExtResource("2_cu42g"), ExtResource("3_xl332")])
+amounts = PackedInt32Array(3, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Hall and yard"
+enabled = true
+taught_by = &""

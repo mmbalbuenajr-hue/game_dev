@@ -7,5 +7,7 @@ script = ExtResource("1_316s2")
 id = &"wheelbarrow"
 size = Vector2i(2, 1)
 pics = PackedStringArray("wheelbarrow", "wheelbarrow:flip")
+slots = 4
 shelf_at = PackedVector2Array()
+words = PackedStringArray()
 places = PackedVector2Array()

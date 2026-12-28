@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_gynmn"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_r260g"]
+[ext_resource type="Resource" path="res://data/items/primrose.tres" id="3_hr7hj"]
+[ext_resource type="Resource" path="res://data/items/bilberries.tres" id="4_otofr"]
+[ext_resource type="Resource" path="res://data/items/home_dye_tubs.tres" id="5_ehq6b"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_7f6re"]
+
+[resource]
+script = ExtResource("6_7f6re")
+id = &"home_dye_tubs"
+result = ExtResource("5_ehq6b")
+result_count = 1
+ingredients = Array[ExtResource("1_gynmn")]([ExtResource("2_r260g"), ExtResource("3_hr7hj"), ExtResource("4_otofr")])
+amounts = PackedInt32Array(6, 2, 4)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

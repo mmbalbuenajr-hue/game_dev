@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_cw27k"]
+
+[resource]
+script = ExtResource("1_cw27k")
+id = &"rose_trellis"
+size = Vector2i(2, 1)
+pics = PackedStringArray("rose_trellis", "rose_trellis:flip")
+solid = false
+shelf_at = PackedVector2Array()
+use = &"pick"
+gives = {
+"rosehips": 1
+}
+words = PackedStringArray()
+places = PackedVector2Array()

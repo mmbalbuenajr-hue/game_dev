@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_0tr7n"]
+
+[resource]
+script = ExtResource("1_0tr7n")
+id = &"ale_stand"
+size = Vector2i(3, 1)
+pics = PackedStringArray("ale_stand", "ale_stand:flip")
+shelf_at = PackedVector2Array()
+use = &"pick"
+gives = {
+"ale": 1
+}
+words = PackedStringArray()
+places = PackedVector2Array()

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/herb_beds.tres" id="1_01w3v"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_herb_beds.png" id="2_24bgw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_d8kgl"]
+
+[resource]
+script = ExtResource("3_d8kgl")
+id = &"home_herb_beds"
+display_name = "Raised Herb Beds"
+description = "Lavender and marshwort. Pick a little every day."
+icon = ExtResource("2_24bgw")
+max_stack = 999
+furnishing = ExtResource("1_01w3v")

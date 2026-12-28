@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/box_bed.tres" id="1_mbuhr"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_box_bed.png" id="2_ewh44"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_8tnsq"]
+
+[resource]
+script = ExtResource("3_8tnsq")
+id = &"home_box_bed"
+display_name = "Curtained Bed"
+description = "Pull the curtains and there is no draught, and no world."
+icon = ExtResource("2_ewh44")
+max_stack = 999
+furnishing = ExtResource("1_mbuhr")

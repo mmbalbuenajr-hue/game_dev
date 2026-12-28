@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/candle_rack.tres" id="1_i37vu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_candle_rack.png" id="2_3xfh6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ph1tp"]
+
+[resource]
+script = ExtResource("3_ph1tp")
+id = &"home_candle_rack"
+display_name = "Candle Rack"
+description = "Dip, wait, dip again. Two dozen by evening."
+icon = ExtResource("2_3xfh6")
+max_stack = 999
+furnishing = ExtResource("1_i37vu")

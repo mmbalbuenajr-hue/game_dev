@@ -120,6 +120,87 @@ const THINGS := {
 	"pigsty": ["Pigsty", "Farmyard", F.THING, Vector2i(4, 2), ["pigsty"], {"logs": 8, "stones": 16, "plant_fiber": 8}, "Stone, because they lean on things. Room for five.", {"use": &"animals"}],
 	"goat_shed": ["Goat Shed", "Farmyard", F.THING, Vector2i(3, 2), ["goat_shed"], {"logs": 10, "sticks": 8, "plant_fiber": 8}, "Room for five goats, if they agree.", {"use": &"animals"}],
 	"hay_rack": ["Hay Rack", "Farmyard", F.THING, Vector2i(2, 1), ["hay_rack"], {"logs": 2, "sticks": 4}, "For a pen: fill it for all that live there.", {"use": &"feed", "open": "hay_rack_full"}],
+	"ochre_wall": ["Ochre Wall", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 1, "plant_fiber": 2}, "Clay and straw, with yellow earth stirred into the lime.", {"wall": &"wall", "look": &"ochre", "many": 2}],
+	"ochre_window": ["Ochre Window", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 1, "plant_fiber": 2, "sticks": 2}, "For an ochre wall.", {"wall": &"window", "look": &"ochre"}],
+	"ochre_door": ["Ochre Doorway", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 3, "stones": 1}, "For an ochre wall. Two side by side make a wide one.", {"wall": &"door", "look": &"ochre"}],
+	"white_wall": ["Limewashed Wall", "House", F.WALL, Vector2i(1, 1), ["wall"], {"stones": 3, "plant_fiber": 1}, "Field stone under white lime. It keeps the damp out, mostly.", {"wall": &"wall", "look": &"white", "many": 2}],
+	"white_window": ["Limewashed Window", "House", F.WALL, Vector2i(1, 1), ["wall"], {"stones": 3, "sticks": 2}, "For a limewashed wall.", {"wall": &"window", "look": &"white"}],
+	"white_door": ["Limewashed Doorway", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2, "stones": 3}, "For a limewashed wall. Two side by side make a wide one.", {"wall": &"door", "look": &"white"}],
+	"board_wall": ["Boarded Wall", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2}, "Split boards, silver from the weather.", {"wall": &"wall", "look": &"board", "many": 2}],
+	"board_window": ["Boarded Window", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2, "sticks": 1}, "For a boarded wall.", {"wall": &"window", "look": &"board"}],
+	"board_door": ["Boarded Doorway", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 3}, "For a boarded wall. Two side by side make a wide one.", {"wall": &"door", "look": &"board"}],
+	"raised_wall": ["Raised Wall", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2, "stones": 2}, "Boards on stone mushrooms. No mouse has ever climbed one.", {"wall": &"wall", "look": &"raised", "many": 2}],
+	"raised_window": ["Raised Window", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2, "stones": 2, "sticks": 1}, "For a store on stones.", {"wall": &"window", "look": &"raised"}],
+	"raised_door": ["Raised Doorway", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 3, "stones": 2}, "For a store on stones. Two side by side make a wide one.", {"wall": &"door", "look": &"raised"}],
+	"ashlar_wall": ["Ashlar Wall", "House", F.WALL, Vector2i(1, 1), ["wall"], {"stones": 5}, "Squared blocks. A tower's wall, or a rich man's.", {"wall": &"wall", "look": &"ashlar", "many": 2}],
+	"ashlar_window": ["Ashlar Window", "House", F.WALL, Vector2i(1, 1), ["wall"], {"stones": 5, "iron_ingot": 1}, "For an ashlar wall.", {"wall": &"window", "look": &"ashlar"}],
+	"ashlar_door": ["Ashlar Doorway", "House", F.WALL, Vector2i(1, 1), ["wall"], {"logs": 2, "stones": 5, "iron_ingot": 1}, "For an ashlar wall. Two side by side make a wide one.", {"wall": &"door", "look": &"ashlar"}],
+	"grindstone": ["Grindstone", "Trades", F.THING, Vector2i(2, 1), ["grindstone", "grindstone:flip"], {"stones": 8, "logs": 3, "iron_ingot": 1}, "Hold a blade to it and it bites harder for a while.", {"use": &"whet"}],
+	"quench_trough": ["Quenching Trough", "Trades", F.THING, Vector2i(2, 1), ["quench_trough", "quench_trough:flip"], {"logs": 5}, "Black water. Hot iron screams in it.", {"use": &"drink"}],
+	"iron_rack": ["Smith's Rack", "Trades", F.THING, Vector2i(2, 1), ["iron_rack", "iron_rack:flip"], {"logs": 2, "iron_ingot": 2}, "Bars, horseshoes and two good blades.", {"slots": 6}],
+	"smith_stump": ["Tool Stump", "Trades", F.THING, Vector2i(2, 1), ["smith_stump", "smith_stump:flip"], {"logs": 2, "iron_ingot": 1}, "Hammers and tongs, each in its place.", {"slots": 4}],
+	"ore_barrow": ["Ore Barrow", "Trades", F.THING, Vector2i(2, 1), ["ore_barrow", "ore_barrow:flip"], {"logs": 3, "sticks": 2, "iron_ore": 4}, "Heavier than it looks, and it looks heavy.", {"slots": 6}],
+	"pick_rack": ["Miner's Rack", "Trades", F.THING, Vector2i(2, 1), ["pick_rack", "pick_rack:flip"], {"logs": 2, "iron_ingot": 1}, "Picks, shovels and a coil of rope.", {"slots": 4}],
+	"pit_props": ["Pit Props", "Trades", F.THING, Vector2i(2, 1), ["pit_props", "pit_props:flip"], {"logs": 8}, "Squared oak. It holds a hill up.", {"slots": 6}],
+	"sawhorse": ["Sawhorse", "Trades", F.THING, Vector2i(2, 1), ["sawhorse", "sawhorse:flip"], {"logs": 3, "iron_ingot": 1}, "Half a log, and the other half to go.", {"slots": 2}],
+	"shaving_horse": ["Shaving Horse", "Trades", F.THING, Vector2i(2, 1), ["shaving_horse", "shaving_horse:flip"], {"logs": 3, "sticks": 1}, "Sit, pull, and the shavings fly.", {"use": &"sit", "places": [Vector2(0, 0)], "seat": 3}],
+	"plank_stack": ["Stacked Planks", "Trades", F.THING, Vector2i(2, 1), ["plank_stack", "plank_stack:flip"], {"logs": 8}, "With sticks between, so they dry straight.", {"slots": 6}],
+	"wheelwright": ["Unfinished Work", "Trades", F.THING, Vector2i(2, 1), ["wheelwright", "wheelwright:flip"], {"logs": 5, "sticks": 4}, "A chair, a wheel, and somebody waiting for both.", {"slots": 2}],
+	"saw_log": ["Great Log and Saw", "Trades", F.THING, Vector2i(2, 1), ["saw_log", "saw_log:flip"], {"logs": 6, "iron_ingot": 1}, "It takes two, and they must like each other.", {"slots": 4}],
+	"net_poles": ["Drying Net", "Trades", F.THING, Vector2i(2, 1), ["net_poles", "net_poles:flip"], {"sticks": 4, "plant_fiber": 8}, "Mended more often than it is wet.", {"solid": false}],
+	"upturned_boat": ["Upturned Boat", "Trades", F.THING, Vector2i(3, 1), ["upturned_boat", "upturned_boat:flip"], {"logs": 8, "sticks": 2}, "Tarred in spring, floated in summer.", {"slots": 6}],
+	"eel_baskets": ["Eel Baskets", "Trades", F.THING, Vector2i(2, 1), ["eel_baskets", "eel_baskets:flip"], {"sticks": 8}, "Easy to get in. That is the whole trick.", {"slots": 6}],
+	"oar_barrel": ["Oars and Rods", "Trades", F.THING, Vector2i(1, 1), ["oar_barrel", "oar_barrel:flip"], {"logs": 3, "sticks": 4}, "Everything a fisherman leans on.", {"slots": 3}],
+	"candle_rack": ["Candle Rack", "Trades", F.THING, Vector2i(2, 1), ["candle_rack", "candle_rack:flip"], {"sticks": 5, "animal_fat": 4}, "Dip, wait, dip again. Two dozen by evening.", {"slots": 6}],
+	"tallow_kettle": ["Tallow Kettle", "Trades", F.THING, Vector2i(1, 1), ["tallow_kettle"], {"stones": 8, "iron_ingot": 1}, "Best kept downwind.", {"slots": 2}],
+	"dye_tubs": ["Dye Tubs", "Trades", F.THING, Vector2i(3, 1), ["dye_tubs", "dye_tubs:flip"], {"logs": 6, "primrose": 2, "bilberries": 4}, "Woad, madder and weld. Her hands are never clean.", {"use": &"wash"}],
+	"yarn_frame": ["Dyed Yarn", "Trades", F.THING, Vector2i(2, 1), ["yarn_frame", "yarn_frame:flip"], {"sticks": 3, "wool": 4}, "Red, blue, yellow, green, drip, drip, drip.", {"solid": false, "slots": 4}],
+	"saddle_rail": ["Saddle Rail", "Trades", F.THING, Vector2i(2, 1), ["saddle_rail", "saddle_rail:flip"], {"logs": 2, "leather": 3}, "A saddle that has seen some roads.", {"slots": 4}],
+	"manger": ["Manger", "Trades", F.THING, Vector2i(2, 1), ["manger", "manger:flip"], {"logs": 4, "hay": 4}, "Full, for once.", {"use": &"pick", "gives": {"hay": 2}}],
+	"cheese_press": ["Cheese Press", "Trades", F.THING, Vector2i(2, 1), ["cheese_press"], {"logs": 4, "stones": 6}, "One stone, one wheel of cheese, much patience.", {"use": &"pick", "gives": {"cheese": 1}}],
+	"milk_yoke": ["Yoke and Pails", "Trades", F.THING, Vector2i(2, 1), ["milk_yoke", "milk_yoke:flip"], {"logs": 2, "sticks": 2}, "Two full pails, and not a drop on the path.", {"use": &"pick", "gives": {"milk": 1}}],
+	"wool_sacks": ["Wool Sacks", "Trades", F.THING, Vector2i(2, 1), ["wool_sacks", "wool_sacks:flip"], {"wool": 6, "plant_fiber": 4}, "A whole flock, less the sheep.", {"slots": 6}],
+	"notice_board": ["Notice Board", "Hall and yard", F.THING, Vector2i(2, 1), ["notice_board"], {"logs": 3, "sticks": 2}, "What the town knows, and what it wants to know.", {"use": &"news"}],
+	"town_bell": ["Watch Bell", "Hall and yard", F.THING, Vector2i(2, 1), ["town_bell"], {"logs": 4, "iron_ingot": 4}, "One stroke for trouble. Two for a lot of it.", {"use": &"ring"}],
+	"archery_butt": ["Archery Butt", "Hall and yard", F.THING, Vector2i(2, 1), ["archery_butt", "archery_butt:flip"], {"hay": 8, "sticks": 4}, "Somebody can shoot. Somebody nearly can.", {"use": &"hit"}],
+	"herb_beds": ["Raised Herb Beds", "Farmyard", F.THING, Vector2i(3, 1), ["herb_beds", "herb_beds:flip"], {"sticks": 10, "marshwort": 2}, "Lavender and marshwort. Pick a little every day.", {"use": &"pick", "gives": {"marshwort": 1}}],
+	"rose_trellis": ["Rose Trellis", "Farmyard", F.THING, Vector2i(2, 1), ["rose_trellis", "rose_trellis:flip"], {"sticks": 6, "rosehips": 3}, "It smells of June, and it scratches.", {"use": &"pick", "gives": {"rosehips": 1}, "solid": false}],
+	"small_hearth": ["Cottage Hearth", "Fire and light", F.THING, Vector2i(3, 1), ["small_hearth"], {"stones": 12, "logs": 2}, "Small, smoky, and the best place in the house.", {"flame": &"hearth", "fuel": 4, "light": 100.0, "fire": true, "rest": true}],
+	"box_bed": ["Curtained Bed", "Furniture", F.THING, Vector2i(3, 2), ["box_bed"], {"logs": 10, "wool": 8}, "Pull the curtains and there is no draught, and no world.", {"use": &"sleep", "places": [Vector2(16, 26), Vector2(30, 26)], "blanket": 32}],
+	"bunk_bed": ["Watchman's Bunk", "Furniture", F.THING, Vector2i(3, 1), ["bunk_bed"], {"logs": 6, "hay": 4}, "The upper one is warmer. The lower one is safer.", {"use": &"sleep", "places": [Vector2(10, 30)], "blanket": 34}],
+	"high_chair": ["Carved Chair", "Furniture", F.THING, Vector2i(1, 1), ["high_chair"], {"logs": 4}, "For whoever has the last word.", {"use": &"sit", "places": [Vector2(0, 0)], "seat": 5}],
+	"lectern": ["Lectern", "Furniture", F.THING, Vector2i(1, 1), ["lectern", "lectern:flip"], {"logs": 2, "sticks": 1, "plant_fiber": 1}, "An open book. It would be rude not to look.", {"use": &"read", "words": ["Boil marshwort till it sinks. Then wait.", "Never pick a mushroom that is prettier than you.", "The Duskwarden walks when the days are gone.", "Iron for wolves. Fire for roots. Running for the rest.", "He who writes with a candle at his sleeve writes once."]}],
+	"strongbox": ["Strongbox", "Storage", F.THING, Vector2i(2, 1), ["strongbox"], {"logs": 3, "iron_ingot": 3}, "Holds 20 things. The lock is mostly for show.", {"slots": 20}],
+	"ale_stand": ["Barrels on a Stand", "Kitchen", F.THING, Vector2i(3, 1), ["ale_stand", "ale_stand:flip"], {"logs": 9, "sticks": 2}, "Three kinds of ale, or one kind three times.", {"use": &"pick", "gives": {"ale": 1}}],
+	"tavern_table": ["Tavern Table", "Hall and yard", F.THING, Vector2i(3, 1), ["tavern_table"], {"logs": 5, "sticks": 2}, "Out in the sun, with a bench before it.", {"use": &"sit", "places": [Vector2(-12, 3), Vector2(12, 3)], "seat": 5}],
+	"handcart": ["Trader's Handcart", "Hall and yard", F.THING, Vector2i(3, 1), ["handcart", "handcart:flip"], {"logs": 5, "sticks": 4, "plant_fiber": 4}, "It has been to the coast and back.", {"slots": 8}],
+	"cloth_bales": ["Bales of Cloth", "Trades", F.THING, Vector2i(2, 1), ["cloth_bales", "cloth_bales:flip"], {"wool": 4, "plant_fiber": 8}, "Roped for the road. One carpet, too.", {"slots": 6}],
+	"great_scales": ["Great Scales", "Trades", F.THING, Vector2i(2, 1), ["great_scales"], {"logs": 2, "iron_ingot": 2}, "They don't lie. The weights might.", {}],
+	"gem_cabinet": ["Cabinet of Stones", "Trades", F.THING, Vector2i(2, 1), ["gem_cabinet"], {"logs": 6, "garnet": 1}, "Forty small drawers, and every one of them rattles.", {"slots": 12}],
+	"smoke_rack": ["Smoking Rack", "Trades", F.THING, Vector2i(2, 1), ["smoke_rack", "smoke_rack:flip"], {"sticks": 5, "logs": 1}, "Fish, ham, and patience.", {"slots": 6}],
+	"skull_poles": ["Skull on Poles", "Hall and yard", F.THING, Vector2i(2, 1), ["skull_poles"], {"sticks": 2, "wolf_fang": 2}, "It says: a hunter lives here.", {"solid": false}],
+	"bow_stand": ["Bow and Snares", "Hall and yard", F.THING, Vector2i(2, 1), ["bow_stand", "bow_stand:flip"], {"sticks": 6, "plant_fiber": 4}, "Quiet tools for a quiet trade.", {"slots": 4}],
+	"dovecote": ["Dovecote", "Hall and yard", F.THING, Vector2i(1, 1), ["dovecote"], {"logs": 5, "sticks": 3}, "Eight doors, and every one is taken.", {}],
+	"loft_stair": ["Loft Stairs", "House", F.THING, Vector2i(2, 1), ["loft_stair", "loft_stair:flip"], {"logs": 6, "sticks": 4}, "Put them in a house and it gets an upper floor. Room for 20 things up there.", {"use": &"loft", "slots": 20}],
+	"hen_basket": ["Nesting Basket", "Farmyard", F.THING, Vector2i(1, 1), ["hen_basket"], {"plant_fiber": 4, "hay": 1}, "Look under the straw in the morning.", {"use": &"pick", "gives": {"egg": 1}}],
+	"sword_shield": ["Crossed Swords", "On the wall", F.HUNG, Vector2i(2, 1), ["sword_shield"], {"logs": 1, "iron_ingot": 2}, "They were used once. Once was enough.", {}],
+	"boar_head": ["Boar's Head", "On the wall", F.HUNG, Vector2i(1, 1), ["boar_head"], {"logs": 1, "boar_tusk": 2}, "He looks as surprised as he was.", {}],
+	"bottle_shelf": ["Shelf of Bottles", "On the wall", F.HUNG, Vector2i(2, 1), ["bottle_shelf"], {"logs": 1, "marshwort": 1, "stones": 2}, "Do not taste them to find out.", {}],
+	"wall_lute": ["Lute on a Peg", "On the wall", F.HUNG, Vector2i(2, 1), ["wall_lute"], {"logs": 2, "plant_fiber": 2}, "Touch a string. Everyone does.", {"use": &"strum"}],
+	"tapestry": ["Stag Tapestry", "On the wall", F.HUNG, Vector2i(2, 1), ["tapestry"], {"wool": 6, "sticks": 1}, "A white hart on green. A winter's work.", {}],
+	"harness": ["Harness on Pegs", "On the wall", F.HUNG, Vector2i(2, 1), ["harness"], {"leather": 2, "sticks": 1}, "Collar, bridle, and a smell of horse.", {}],
+	"ore_shelf": ["Shelf of Ores", "On the wall", F.HUNG, Vector2i(2, 1), ["ore_shelf"], {"logs": 1, "iron_ore": 2, "stones": 1}, "Every one has a story. He will tell you.", {}],
+	"smith_board": ["Board of Tools", "On the wall", F.HUNG, Vector2i(2, 1), ["smith_board"], {"logs": 1, "iron_ingot": 1}, "Hammers, tongs and files.", {}],
+	"wall_net": ["Net and Dried Pike", "On the wall", F.HUNG, Vector2i(2, 1), ["wall_net"], {"plant_fiber": 5, "sticks": 1}, "The one that did not get away.", {}],
+	"cheese_shelf": ["Cheese Shelf", "On the wall", F.HUNG, Vector2i(2, 1), ["cheese_shelf"], {"logs": 1, "cheese": 1}, "High up, because of the mice.", {}],
+	"onions": ["Onions and a Pan", "On the wall", F.HUNG, Vector2i(2, 1), ["onions"], {"onion": 2, "iron_ingot": 1}, "Half of every good supper.", {}],
+	"candle_shelf": ["Shelf of Candles", "On the wall", F.HUNG, Vector2i(2, 1), ["candle_shelf"], {"logs": 1, "animal_fat": 2}, "Long ones, short ones, and two horn lanterns.", {}],
+	"shed_shingle": ["Shingled Shed Roof", "House", F.COVER, Vector2i(6, 3), ["shed_shingle", "shed_shingle:flip"], {"logs": 16, "sticks": 6}, "Four posts and a roof. Work under it in any weather.", {"solid": true}],
+	"shed_thatch": ["Thatched Shed Roof", "House", F.COVER, Vector2i(6, 3), ["shed_thatch", "shed_thatch:flip"], {"logs": 10, "plant_fiber": 14}, "Straw on four posts. A fire under it stays dry.", {"solid": true}],
+	"shed_stone": ["Stone Shed Roof", "House", F.COVER, Vector2i(6, 3), ["shed_stone", "shed_stone:flip"], {"logs": 12, "stones": 16}, "Split slabs on thick posts. Stand under the middle.", {"solid": true}],
+	"awning_canvas": ["Patched Awning", "House", F.COVER, Vector2i(5, 2), ["awning_canvas", "awning_canvas:flip"], {"logs": 3, "plant_fiber": 8}, "Half an old sail, and what was left of a shirt.", {"solid": true}],
+	"awning_red": ["Red Awning", "House", F.COVER, Vector2i(5, 2), ["awning_red"], {"logs": 3, "plant_fiber": 6, "wool": 2}, "Madder and cream. You can see it from the gate.", {"solid": true}],
+	"awning_blue": ["Blue Awning", "House", F.COVER, Vector2i(5, 2), ["awning_blue"], {"logs": 3, "plant_fiber": 6, "wool": 2}, "Woad and cream, a little faded.", {"solid": true}],
 	"woodshed": ["Wood Shed", "Hall and yard", F.THING, Vector2i(3, 1), ["woodshed", "woodshed:flip"], {"logs": 12, "stones": 2}, "A roof of old planks, and a winter's firewood under it.", {}],
 	"lean_to": ["Lean-to", "Hall and yard", F.THING, Vector2i(3, 1), ["lean_to", "lean_to:flip"], {"logs": 10, "stones": 1}, "Barrels, sacks and a rope. Everything that has no other place.", {}],
 	"canvas_pile": ["Goods under Canvas", "Hall and yard", F.THING, Vector2i(3, 1), ["canvas_pile", "canvas_pile:flip"], {"logs": 6, "plant_fiber": 4}, "Crates and sacks with an old sail over them.", {}],
@@ -161,8 +242,32 @@ const FOOD := {
 }
 
 
+## What older pieces learned to do since: id -> {property: value}. (Written into their files once more; everything else in them is kept.)
+const LEARNED := {
+	"crate": {"slots": 8}, "barrel": {"slots": 6}, "log_stack": {"slots": 4}, "grain_sacks": {"slots": 4}, "basket": {"slots": 4}, "veg_crate": {"slots": 4}, "weapon_rack": {"slots": 6},
+	"armour_stand": {"slots": 3}, "sword_barrel": {"slots": 4}, "fish_rack": {"slots": 6}, "canvas_pile": {"slots": 8}, "lean_to": {"slots": 8}, "woodshed": {"slots": 8}, "farm_cart": {"slots": 6},
+	"wheelbarrow": {"slots": 4}, "fuel_bin": {"slots": 4}, "wash_tub": {"use": &"wash"}, "wash_stand": {"use": &"wash"}, "rain_barrel": {"use": &"drink"}, "keg": {"use": &"drink"}, "bucket": {"use": &"drink"},
+	"training_dummy": {"use": &"hit"}, "churn": {"use": &"pick", "gives": {"butter": 1}}, "potted_herb": {"use": &"pick", "gives": {"wild_garlic": 1}}, "hayrick": {"use": &"pick", "gives": {"hay": 3}},
+	"desk": {}, "stook": {"use": &"pick", "gives": {"barley": 1}},
+}
+
+
+static func teach() -> void:
+	for id: String in LEARNED:
+		var path := "res://data/home/%s.tres" % id
+		var f := load(path) as Furnishing
+		var new := false
+		for k: String in LEARNED[id]:
+			if f.get(k) != LEARNED[id][k]:
+				f.set(k, LEARNED[id][k])
+				new = true
+		if new:
+			_save(f, path)
+
+
 func _initialize() -> void:
 	build()
+	teach()
 	build_shelved()
 	quit()
 
@@ -187,6 +292,8 @@ static func build() -> void:
 			f.shelf = rest.get("shelf", &"")
 			f.shelf_at = _shelf_places(rest.get("shelf_at", []))
 			f.use = rest.get("use", &"")
+			f.gives = rest.get("gives", {})
+			f.words = PackedStringArray(rest.get("words", []))
 			f.places = PackedVector2Array(rest.get("places", []))
 			f.seat_height = rest.get("seat", 2)
 			f.blanket = rest.get("blanket", 0)

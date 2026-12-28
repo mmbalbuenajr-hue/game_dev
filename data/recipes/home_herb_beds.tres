@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_mepbd"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_dpku3"]
+[ext_resource type="Resource" path="res://data/items/marshwort.tres" id="3_gfnia"]
+[ext_resource type="Resource" path="res://data/items/home_herb_beds.tres" id="4_y6mir"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_drhnw"]
+
+[resource]
+script = ExtResource("5_drhnw")
+id = &"home_herb_beds"
+result = ExtResource("4_y6mir")
+result_count = 1
+ingredients = Array[ExtResource("1_mepbd")]([ExtResource("2_dpku3"), ExtResource("3_gfnia")])
+amounts = PackedInt32Array(10, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Farmyard"
+enabled = true
+taught_by = &""

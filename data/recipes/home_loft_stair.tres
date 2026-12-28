@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_x5n16"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_meeom"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_ysx4n"]
+[ext_resource type="Resource" path="res://data/items/home_loft_stair.tres" id="4_jfhn8"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_nyme1"]
+
+[resource]
+script = ExtResource("5_nyme1")
+id = &"home_loft_stair"
+result = ExtResource("4_jfhn8")
+result_count = 1
+ingredients = Array[ExtResource("1_x5n16")]([ExtResource("2_meeom"), ExtResource("3_ysx4n")])
+amounts = PackedInt32Array(6, 4)
+cook_seconds = 0.0
+station = &"workbench"
+category = "House"
+enabled = true
+taught_by = &""

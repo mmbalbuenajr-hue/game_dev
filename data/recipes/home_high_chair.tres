@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_7aqu3"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_lg3o0"]
+[ext_resource type="Resource" path="res://data/items/home_high_chair.tres" id="3_i7d5m"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_6f6jr"]
+
+[resource]
+script = ExtResource("4_6f6jr")
+id = &"home_high_chair"
+result = ExtResource("3_i7d5m")
+result_count = 1
+ingredients = Array[ExtResource("1_7aqu3")]([ExtResource("2_lg3o0")])
+amounts = PackedInt32Array(4)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Furniture"
+enabled = true
+taught_by = &""

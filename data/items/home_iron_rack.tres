@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/iron_rack.tres" id="1_cpff4"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_iron_rack.png" id="2_c377x"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_27ehd"]
+
+[resource]
+script = ExtResource("3_27ehd")
+id = &"home_iron_rack"
+display_name = "Smith's Rack"
+description = "Bars, horseshoes and two good blades."
+icon = ExtResource("2_c377x")
+max_stack = 999
+furnishing = ExtResource("1_cpff4")

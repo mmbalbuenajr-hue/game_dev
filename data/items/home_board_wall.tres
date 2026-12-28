@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/board_wall.tres" id="1_me4o7"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_board_wall.png" id="2_1wya4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_3fv1v"]
+
+[resource]
+script = ExtResource("3_3fv1v")
+id = &"home_board_wall"
+display_name = "Boarded Wall"
+description = "Split boards, silver from the weather."
+icon = ExtResource("2_1wya4")
+max_stack = 999
+furnishing = ExtResource("1_me4o7")

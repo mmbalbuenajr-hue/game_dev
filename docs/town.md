@@ -136,6 +136,14 @@ square, trading post, woodcutter, the market. **The new quarter** lies south of 
 was moved a little south for it): tailor, stablemaster, guardhouse, carpenter, the practice ground by the south gate, and the jeweler beyond the pond by the old oak. The bard's cottage stands behind the tavern. The quarry, the pens (`TownPlan.PENS`) and the village pond lie in the north. Every house
 is at least `CLEAR` (4) tiles from the log walls; the smoke test checks it.
 
+**Every house is its owner's** (VERSION 9; Manny: "every house unique"): `TownPlan.BUILDINGS` gives each its own walls ("look"), "roof", plan ("wing" for an L), "things" inside and
+pieces "out" in its "yard": the smith's forge stands under a stone roof beside his house, with anvil, trough, grindstone and coal; Wat has his saw and wood; Perrin nets, traps and
+drying fish; Hob a turf roof and his ore; Osric the long thatched farmstead; the granary stands on stone feet; Rowan hides and antlers; the apothecary's house is an L with herb
+beds and roses; Tam pours candles; the tavern has an upper floor of logs, benches and ale outside; Jocelin an awning over his goods; Edmund works under canvas; Garrick's guardhouse has
+the town bell; Edith dyes cloth; Isolde lives over her shop in cut stone. No two may be alike: the smoke test checks it. `grounds_of(id)` = house and yard, `owner_at(tile)` = whose
+that is, `rect_of` with the wing. What stands in a doorway or shuts off a bed keeps somebody out at night: leave a way through.
+**The wall follows the ground** (`OUTLINE`, corner after corner; `wall_cells()`, sixteen towers): no long straight sides.
+
 ## Whose is it?
 - **His own** (`Person.goods`, `gold`, `wares`): nobody can take it. The player buys his wares with Gold Coins.
 - **The town's**: every Granary Bin (food, seeds) and Stockpile (the rest), pieces of the "Trades" tab; more can be built. The

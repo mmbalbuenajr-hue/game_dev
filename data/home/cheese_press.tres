@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_qnn18"]
+
+[resource]
+script = ExtResource("1_qnn18")
+id = &"cheese_press"
+size = Vector2i(2, 1)
+pics = PackedStringArray("cheese_press")
+shelf_at = PackedVector2Array()
+use = &"pick"
+gives = {
+"cheese": 1
+}
+words = PackedStringArray()
+places = PackedVector2Array()

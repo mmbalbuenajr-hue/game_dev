@@ -111,6 +111,29 @@ def snowed(p, seed, sides):
 
 # ---------------------------------------------------------------- the roof's other parts
 
+def ragged(name, seed):
+    """The lower edge of a slope of shingles, boards, slabs or turf, 128 wide: each hangs down as far as it likes, none like the next."""
+    r = random.Random(seed)
+    t = STUFF[name].astype(float)
+    p = Img(128, 12)
+    x = 0
+    row = {"slab": 60, "turf": 40}.get(name, 90)
+    while x < 128:
+        n = min({"slab": r.randrange(7, 15), "board": r.randrange(5, 8), "turf": r.randrange(2, 4)}.get(name, r.randrange(3, 7)), 128 - x)
+        if 128 - x - n < 3:
+            n = 128 - x
+        d = r.choice((4, 5, 5, 6, 6, 7, 8) if name != "slab" else (6, 6, 7, 7, 8))
+        k = r.uniform(0.86, 1.18)
+        for i in range(n):
+            deep = d - (r.random() < 0.2) - (1 if name == "slab" and i in (0, n - 1) else 0)
+            for j in range(deep):
+                c = t[(row + j) % 200, (x * 3 + i) % 320] * k * (1.12 if j == deep - 2 else 0.62 if j == deep - 1 else 1.0) * (0.72 if i == n - 1 and name != "turf" else 1)
+                p.put(x + i, j, np.clip(c, 0, 255))
+            p.put(x + i, deep, (22, 15, 11))
+        x += n
+    return p
+
+
 def eave(kind, seed):
     """The lower edge of a slope, 128 wide: what hangs over the wall. Drawn over the slope's last rows."""
     rng = random.Random(seed)
@@ -191,10 +214,10 @@ def braced(p, x, y, dx, dy, seed):
             p.put(int(round(x + dx * k / (n - 1))) + i - 2, int(round(y + dy * k / (n - 1))), t[k, i])
 
 
-def gable_daub():
+def gable_daub(stuff_="plaster"):
     """A gable's front of timber and plaster, 224 x 96, the same to both sides of its middle post (x 0)."""
     p = Img(1, 1)
-    p.a = of("plaster").a.copy()
+    p.a = of(stuff_).a.copy()
     p.a[..., :3] = (p.a[..., :3] * 0.93).astype(np.uint8)
     for k, y in enumerate((30, 62)):
         t = timber(224, 5, k + 3)
@@ -271,18 +294,86 @@ def wall_daub():
     return p
 
 
-FACES = {"log": wall_log, "stone": wall_stone, "daub": wall_daub}
+def wall_ochre():
+    """Yellow limewash between dark timbers, a sill of field stone."""
+    p = Img(LONG, H)
+    p.a[..., :3], p.a[..., 3] = STUFF["wall_ochre"][30:30 + H, 20:20 + LONG], 255
+    for y in range(5, 10):
+        p.a[y, :, :3] = (p.a[y, :, :3] * (0.62 + 0.07 * (y - 5))).astype(np.uint8)
+    p.a[36:, :, :3] = STUFF["footing"][8:16, :]
+    for k, (x, y, dx, dy) in enumerate(((3, 32, 12, -26), (45, 32, -12, -26), (67, 32, 26, -25), (125, 32, -12, -26))):
+        braced(p, x, y, dx, dy, k)
+    for k, x0 in enumerate((0, 24, 48, 64, 96, 112)):
+        t = timber(H, 5, k + 1)
+        for y in range(36):
+            for i in range(5):
+                p.put((x0 - 2 + i) % LONG, y, t[y, i])
+    t = timber(LONG, 5, 3)
+    for x in range(LONG):
+        for j in range(4):
+            p.put(x, 33 + j, t[x, j])
+    beam(p, LOG)
+    return p
+
+
+def wall_white():
+    p = of("wall_white")
+    p.a[35:, :, :3] = STUFF["footing"][6:15, :]
+    p.a[35, :, :3] = (p.a[35, :, :3] * 0.6).astype(np.uint8)
+    beam(p, LOG)
+    return p
+
+
+def wall_board():
+    p = of("wall_board")
+    p.a[37:, :, :3] = STUFF["footing"][10:17, :]
+    p.a[37, :, :3] = (p.a[37, :, :3] * 0.5).astype(np.uint8)
+    beam(p, LOG)
+    return p
+
+
+def wall_raised():
+    """A store on staddle stones: boards, a sill, and under it the dark where no mouse gets up."""
+    p = of("wall_board")
+    for y in range(32, H):
+        for x in range(LONG):
+            p.put(x, y, (24, 18, 13) if y < 40 else (38, 30, 21))
+    for x0 in (5, 37, 69, 101):
+        for y in range(33, H):
+            half = 7 if y < 36 else 3 if y < 39 else 4
+            for i in range(-half, half + 1):
+                c = GREY[5 if y in (33, 36) else 4 if i < 0 else 3] if abs(i) < half else GREY[1]
+                p.put(x0 + i, y, c)
+    t = timber(LONG, 5, 4)
+    for x in range(LONG):
+        for j in range(4):
+            p.put(x, 29 + j, t[x, j])
+    beam(p, LOG)
+    return p
+
+
+def wall_ashlar():
+    p = of("wall_ashlar")
+    for x in range(LONG):
+        p.put(x, 0, GREY[0]); p.put(x, 1, GREY[6]); p.put(x, 2, GREY[5]); p.put(x, 3, GREY[1])
+    p.a[37:, :, :3] = STUFF["footing"][10:17, :]
+    return p
+
+
+FACES = {"log": wall_log, "stone": wall_stone, "daub": wall_daub, "ochre": wall_ochre, "white": wall_white, "board": wall_board, "raised": wall_raised, "ashlar": wall_ashlar}
+STONES = ("stone", "white", "ashlar")  # their doorways are arches of stone
 
 
 def top(look, v):
     """What one sees of a wall from above, inside: 16 x 16."""
     p = Img(16, 16)
-    p.a[..., :3], p.a[..., 3] = STUFF["top_stone" if look == "stone" else "top_wood"][:, v * 16:v * 16 + 16], 255
+    p.a[..., :3], p.a[..., 3] = STUFF["top_stone" if look in STONES else "top_wood"][:, v * 16:v * 16 + 16], 255
     return p
 
 
 # window: its cell, size, px of the wall over it, and where its panes are (the sheet's pixels)
-WINDOWS = {"log": ((0, 4), 24, 18, 12, (1362, 112, 1461, 226)), "stone": ((0, 5), 13, 23, 10, (1642, 84, 1696, 242)), "daub": ((1, 0), 19, 23, 9, (92, 440, 197, 548))}
+WINDOWS = {"log": ((0, 4), 24, 18, 12, (1362, 112, 1461, 226)), "stone": ((0, 5), 13, 23, 10, (1642, 84, 1696, 242)), "white": ((0, 5), 13, 23, 10, (1642, 84, 1696, 242)), "ashlar": ((0, 5), 13, 23, 10, (1642, 84, 1696, 242)),
+           "board": ((0, 4), 24, 18, 12, (1362, 112, 1461, 226)), "raised": ((0, 4), 20, 15, 10, (1362, 112, 1461, 226)), "ochre": ((1, 0), 19, 23, 9, (92, 440, 197, 548)), "daub": ((1, 0), 19, 23, 9, (92, 440, 197, 548))}
 
 
 def window(look, how=""):
@@ -295,12 +386,12 @@ def window(look, how=""):
         x0, y0, x1, y1 = round((pane[0] - b[1]) * kx), round((pane[1] - b[0]) * ky), round((pane[2] - b[1]) * kx), round((pane[3] - b[0]) * ky)
         for y in range(y0, y1):
             for x in range(x0, x1):
-                if look == "stone" and y - y0 < 2 and abs(x + 0.5 - (x0 + x1) / 2) > 1 + (y - y0) * 0.8:
+                if look in STONES and y - y0 < 2 and abs(x + 0.5 - (x0 + x1) / 2) > 1 + (y - y0) * 0.8:
                     continue
                 line = (x + y) % 4 == 0 or (x - y) % 4 == 0
                 q.put(x, y + up, AMBER[0 if line else 3 if y - y0 < (y1 - y0) * 0.3 else 2])
         return q
-    if how == "winter" and look == "daub":
+    if how == "winter" and look in ("daub", "ochre"):
         for y in range(h):
             for x in range(w):
                 sy = b[0] + y / ky
@@ -318,10 +409,10 @@ DOORWAYS = {("wood", "one"): ((0, 0), 16, 39, (144, 59, 70, 0)), ("wood", "two")
 
 def door(look, kind, face):
     """The frame round a doorway, 16 x H: one, or left and right of a wide one. The way through is cut out."""
-    where, w, h, (mid, half, top_, arch) = DOORWAYS["stone" if look == "stone" else "wood", "one" if kind == "one" else "two"]
+    where, w, h, (mid, half, top_, arch) = DOORWAYS["stone" if look in STONES else "wood", "one" if kind == "one" else "two"]
     b = S.boxes("parts")[where][0]
     p = Img(w, H)
-    p.a[:] = face.a[:, 16:16 + w] if look != "daub" else face.a[:, 6:6 + w] if w == 16 else np.concatenate([face.a[:, 36:52], face.a[:, 36:52]], 1)
+    p.a[:] = face.a[:, 16:16 + w] if look not in ("daub", "ochre") else face.a[:, 6:6 + w] if w == 16 else np.concatenate([face.a[:, 36:52], face.a[:, 36:52]], 1)
     f = cell(where, w, h).a
     on = f[..., 3] > 0
     p.a[H - h:][on] = f[on]
@@ -356,14 +447,14 @@ def leaf_open(flip):
 def post(look):
     """What stands at a house's front corners: crossed log ends, big quoins, or a beam."""
     p = Img(11, H)
-    if look == "log":
+    if look in ("log",):
         e = log_end(4)
         for k, y in enumerate(range(3, H - 6, 8)):
             for j in range(9):
                 for i in range(9):
                     if e.a[j, i, 3]:
                         p.put(1 + i, y + j, e.a[j, i, :3])
-    elif look == "stone":
+    elif look in STONES:
         t = STUFF["wall_stone"].astype(float)
         for k, y in enumerate(range(0, H, 9)):
             w = 11 if k % 2 == 0 else 8
@@ -392,11 +483,46 @@ def house_parts():
         for k in ("one", "left", "right"):
             out["door_%s_%s" % (look, k)] = door(look, k, f).im
         out["post_" + look] = post(look).im
-        out["edge_h_" + look], out["edge_v_" + look] = edges(GREY if look == "stone" else LOG)
-    out["window_daub_winter"] = window("daub", "winter").im
+        out["edge_h_" + look], out["edge_v_" + look] = edges(GREY if look in STONES else LOG)
+    for look in ("daub", "ochre"):
+        out["window_%s_winter" % look] = window(look, "winter").im
+    for look, tint in PAINT.items():  # doors somebody has painted
+        for n, im in (("one", leaf(12, False)), ("l", leaf(13, False)), ("r", leaf(13, True))):
+            a = im.a.astype(float)
+            g = (a[..., :3] @ [0.3, 0.59, 0.11])[..., None]
+            wood = np.ptp(a[..., :3], axis=-1) > 9
+            a[..., :3] = np.where(wood[..., None], np.clip(g * np.array(tint) * 1.25, 0, 255), a[..., :3])
+            im.a = a.astype(np.uint8)
+            out["leaf_%s_%s" % (n, look)] = im.im
     out["leaf_one"], out["leaf_l"], out["leaf_r"] = leaf(12, False).im, leaf(13, False).im, leaf(13, True).im
     out["leaf_open_l"], out["leaf_open_r"] = leaf_open(False).im, leaf_open(True).im
     return out
+
+
+PAINT = {"ochre": (0.86, 1.02, 0.72), "white": (0.78, 0.94, 1.04), "ashlar": (1.0, 0.86, 0.72), "board": (1.18, 1.08, 0.92), "raised": (1.15, 1.06, 0.92), "daub": (1.24, 0.88, 0.70)}
+UP = 30          # px an upper floor stands (Roof.STOREY)
+
+
+def upper(look):
+    """The face of an upper floor, 128 x UP, and its window (dark, lit)."""
+    p = Img(1, 1)
+    p.a = FACES[look]().a[3:3 + UP].copy()
+    p.a[:3, :, :3] = (p.a[:3, :, :3] * 0.55).astype(np.uint8)
+    return p
+
+
+def upper_window(lit):
+    p = cell((1, 4), 15, 16, (1344, 506, 1457, 630))
+    if lit:
+        a = p.a
+        dark = (a[..., :3].max(-1) < 74) & (a[..., 3] > 0)
+        q = Img(15, 16)
+        for y in range(3, 13):
+            for x in range(3, 12):
+                if dark[y, x]:
+                    q.put(x, y, AMBER[3 if y < 6 else 2])
+        return q
+    return p
 
 
 def edges(r):
@@ -407,25 +533,31 @@ def edges(r):
     return a.im, b.im
 
 
+ROOFS = ("thatch", "shingle", "board", "grey", "red", "slab", "turf")
+
+
 def roofs():
     parts = {}
-    for n in ("thatch", "shingle", "board"):
+    for n in ROOFS:
         slope = of(n)
         q = Img(1, 1); q.a = np.concatenate([slope.a, slope.a], 0).transpose(1, 0, 2)[40:40 + DH, 6:6 + DW].copy()
         parts[n], parts[n + "_side"] = slope.im, q.im
         parts[n + "_snow"], parts[n + "_side_snow"] = snowed(slope, 4, False).im, snowed(q, 5, True).im
-        parts[n + "_eave"] = eave(n, 6).im
+        parts[n + "_eave"] = eave(n, 6).im if n == "thatch" else ragged(n, 6).im
     e = np.array(parts["thatch_eave"])
     e[:3][e[:3, :, 3] > 0] = list(SNOW[3]) + [255]
     parts["thatch_eave_snow"] = Image.fromarray(e)
-    for n in ("shingle", "board"):
+    for n in ROOFS[1:]:
         e = np.array(parts[n + "_eave"]); e[0:3, :, :3] = SNOW[3]; e[3, :, :3] = SNOW[0]
         parts[n + "_eave_snow"] = Image.fromarray(e)
-    parts.update({"ridge": ridge(2).im, "ridge_up": ridge_up(2).im, "log_end": log_end().im, "crossed": crossed().im, "vent": vent().im, "gable": of("gable").im, "gable_daub": gable_daub().im,
+    parts.update({"ridge": ridge(2).im, "ridge_up": ridge_up(2).im, "log_end": log_end().im, "crossed": crossed().im, "vent": vent().im, "gable": of("gable").im, "gable_daub": gable_daub().im, "gable_ochre": gable_daub("wall_ochre").im, "upwin": upper_window(False).im, "upwin_lit": upper_window(True).im,
                   "chimney": cell((1, 1), 20, 34, (351, 380, 526, 665)).im, "chimney_daub": cell((1, 2), 20, 36).im, "dormer": cell((1, 4), 17, 18, (1344, 506, 1457, 630)).im,
                   "dormer_thatch": cell((1, 3), 38, 29).im, "dormer_shingle": cell((1, 4), 34, 30).im, "dormer_board": cell((1, 4), 34, 30).im,
                   "ivy_0": cell((2, 0), 38, 42, None, True).im, "ivy_1": cell((2, 1), 26, 42).im, "ladder": cell((1, 5), 10, 44, whole=False).im})
-    for n in ("thatch", "shingle", "board"): # snow lies on a dormer's two slopes: on what is near its upper edge
+    parts.update({"upper_" + look: upper(look).im for look in FACES if look != "raised"})
+    for n, of_ in (("grey", "shingle"), ("red", "shingle"), ("slab", "shingle"), ("turf", "thatch")):
+        parts["dormer_" + n] = parts["dormer_" + of_]
+    for n in ROOFS: # snow lies on a dormer's two slopes: on what is near its upper edge
         d = parts["dormer_" + n].copy()
         q = d.load()
         for x in range(d.width):

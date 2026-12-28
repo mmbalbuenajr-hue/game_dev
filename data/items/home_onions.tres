@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/onions.tres" id="1_ene52"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_onions.png" id="2_mnjqo"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ewm2k"]
+
+[resource]
+script = ExtResource("3_ewm2k")
+id = &"home_onions"
+display_name = "Onions and a Pan"
+description = "Half of every good supper."
+icon = ExtResource("2_mnjqo")
+max_stack = 999
+furnishing = ExtResource("1_ene52")

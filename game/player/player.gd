@@ -179,6 +179,7 @@ var meal: ItemData # the good meal in him, and how long it lasts yet
 var meal_left: float = 0.0
 var song: StringName = &"" ## the bard's song still in his ears (Songs), and for how long
 var song_left: float = 0.0
+var whet_left: float = 0.0 ## s his blades stay sharp from a grindstone
 var _chill: float = 0.0 # s of cold left in his limbs
 var _poison: float = 0.0 # s of venom left
 var _poison_rate: float = 0.0
@@ -544,6 +545,13 @@ func hear_song(id: StringName, seconds: float) -> void:
 	song = id if seconds > 0.0 else &""
 	song_left = maxf(seconds, 0.0)
 	equipment.song = Songs.gives(song)
+	_on_equipment_changed(ItemData.Slot.NONE, null)
+
+
+## A grindstone puts an edge on his blades: more Offense for `seconds`.
+func whet(seconds: float) -> void:
+	whet_left = maxf(seconds, 0.0)
+	equipment.whet = {&"offense": 2} if whet_left > 0.0 else {}
 	_on_equipment_changed(ItemData.Slot.NONE, null)
 
 
@@ -1304,6 +1312,10 @@ func _wear_off(delta: float) -> void:
 		meal_left -= delta
 		if meal_left <= 0.0:
 			set_meal(null, 0.0)
+	if whet_left > 0.0:
+		whet_left -= delta
+		if whet_left <= 0.0:
+			whet(0.0)
 	if song_left > 0.0:
 		song_left -= delta
 		if song_left <= 0.0:

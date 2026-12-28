@@ -175,34 +175,54 @@ def ground():
         save(paint(out, ~grass, ramp(ds), lo, hi), season, "forest_grass_dirt_16")
 
 
+def blobs(w, h, seed, size=5.0):
+    """Soft noise 0..1 that wraps from side to side, so drifts run on from piece to piece."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros((h, w))
+    ys, xs = np.mgrid[0:h, 0:w]
+    for k in range(5):
+        fx, fy = rng.integers(1, 4) * 2 * np.pi / w, rng.uniform(0.6, 1.4) * 2 * np.pi / (size * 2)
+        out += np.sin(xs * fx + ys * fy * rng.choice((-1, 1)) + rng.uniform(0, 6.3))
+    return (out - out.min()) / (np.ptp(out) + 1e-6)
+
+
 def fort():
     a = load("fort/fort.png")
     out = cool(a, a[..., 3] > 0, 0.2)
     regions = json.load(open(os.path.join(ROOT, "data/world/fort_art.json")))
-    boxes = []
-
-    def walk(v):
-        if isinstance(v, dict):
-            for x in v.values():
-                walk(x)
-        elif isinstance(v, list):
-            if len(v) >= 4 and all(isinstance(q, (int, float)) for q in v[:4]):
-                boxes.append([int(q) for q in v[:4]])
-            else:
-                for x in v:
-                    walk(x)
-    walk(regions)
-    rng = random.Random(9)
-    for x, y, w, h in boxes:
-        out[y:y + h, x:x + w] = caps(out[y:y + h, x:x + w], 2, x + y, 0.9)
-    # a thin drift on the lit boards
-    lum = light(a)
-    ys, xs = np.where((a[..., 3] > 0) & (lum > np.percentile(lum[a[..., 3] > 0], 72)))
-    for y, x in zip(ys, xs):
-        if rng.random() < 0.4:
-            out[y, x, :3] = (190, 206, 222)
+    count = 0
+    for name, box in regions.items():
+        if not (isinstance(box, list) and len(box) == 4):
+            continue
+        x, y, w, h = [int(q) for q in box]
+        part = out[y:y + h, x:x + w]
+        on, lum = part[..., 3] > 0, light(part)
+        seed = x + y * 7
+        if name.startswith("top_") or name.startswith("stairs") and "near" not in name:
+            # Trodden snow: it lies in drifts, the boards show where they walk.
+            step = name.startswith("stairs")
+            snow = on & (blobs(w, h, 5, 9.0) + 0.06 * np.random.default_rng(seed).random((h, w)) > (0.52 if step else 0.4)) & ((lum > 34) | (not step))
+            edge = snow & ~np.roll(snow, -1, 0)
+            if not step: # trodden thin, not bare
+                thin = on & ~snow
+                part[thin, :3] = part[thin, :3] * 0.42 + np.array([176, 190, 210]) * 0.58
+                edge &= False
+            part[snow, :3] = np.clip(200 + (lum[snow, None] - 70) * 0.22, 184, 222) + np.array([0, 9, 20])
+            part[edge, :3] = (150, 168, 192)
+        elif "roof" in name:
+            top = np.argmax(on, 0)
+            wave = blobs(w, h, 11, 4.0)
+            snow = on & (np.mgrid[0:h, 0:w][0] < np.maximum(top + 5, h * 0.62) + wave * 5) & ((lum > 40) | (wave > 0.55))
+            if name.startswith("gate"): # the beams of its gable stay bare
+                r, g, b = (part[..., k].astype(int) for k in range(3))
+                snow &= (r - b > 34) | (np.mgrid[0:h, 0:w][0] < top + 3)
+            part[snow, :3] = np.clip(206 + (lum[snow, None] - 80) * 0.4, 170, 238) + np.array([0, 7, 15])
+        else:
+            part[:] = caps(part, 3 if name.startswith(("front", "rail")) else 2, seed, 0.95)
+        out[y:y + h, x:x + w] = np.clip(part, 0, 255)
+        count += 1
     save(out, "winter", "fort")
-    return len(boxes)
+    return count
 
 
 def main():

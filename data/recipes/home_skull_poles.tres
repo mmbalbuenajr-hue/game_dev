@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_toeth"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_os0yb"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="3_samwg"]
+[ext_resource type="Resource" path="res://data/items/home_skull_poles.tres" id="4_4algh"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_kvr27"]
+
+[resource]
+script = ExtResource("5_kvr27")
+id = &"home_skull_poles"
+result = ExtResource("4_4algh")
+result_count = 1
+ingredients = Array[ExtResource("1_toeth")]([ExtResource("2_os0yb"), ExtResource("3_samwg")])
+amounts = PackedInt32Array(2, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Hall and yard"
+enabled = true
+taught_by = &""

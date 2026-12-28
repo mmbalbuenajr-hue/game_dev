@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_mwkrl"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_wguj2"]
+[ext_resource type="Resource" path="res://data/items/home_plank_stack.tres" id="3_fb6jt"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_sq8wk"]
+
+[resource]
+script = ExtResource("4_sq8wk")
+id = &"home_plank_stack"
+result = ExtResource("3_fb6jt")
+result_count = 1
+ingredients = Array[ExtResource("1_mwkrl")]([ExtResource("2_wguj2")])
+amounts = PackedInt32Array(8)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

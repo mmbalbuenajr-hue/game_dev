@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_unfd6"]
+
+[resource]
+script = ExtResource("1_unfd6")
+id = &"boar_head"
+layer = 4
+pics = PackedStringArray("boar_head")
+solid = false
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()

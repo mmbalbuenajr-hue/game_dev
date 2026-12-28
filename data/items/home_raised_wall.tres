@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/raised_wall.tres" id="1_qt8ox"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_raised_wall.png" id="2_eps8i"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_4b8xa"]
+
+[resource]
+script = ExtResource("3_4b8xa")
+id = &"home_raised_wall"
+display_name = "Raised Wall"
+description = "Boards on stone mushrooms. No mouse has ever climbed one."
+icon = ExtResource("2_eps8i")
+max_stack = 999
+furnishing = ExtResource("1_qt8ox")

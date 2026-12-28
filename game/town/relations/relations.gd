@@ -480,7 +480,7 @@ func owner_of(piece: Vector3i) -> StringName:
 	var use: StringName = (town.home.pieces[piece]["data"] as Furnishing).use
 	if use in [&"granary", &"stockpile"]:
 		return &"town"
-	var house := TownPlan.building_at(Vector2i(piece.x, piece.y))
+	var house := TownPlan.owner_at(Vector2i(piece.x, piece.y))
 	for npc: StringName in town.folk:
 		if house != &"" and (town.folk[npc] as Settlement.Person).data.home == house:
 			return npc

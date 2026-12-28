@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/smoke_rack.tres" id="1_piqel"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_smoke_rack.png" id="2_t8prj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_3skd5"]
+
+[resource]
+script = ExtResource("3_3skd5")
+id = &"home_smoke_rack"
+display_name = "Smoking Rack"
+description = "Fish, ham, and patience."
+icon = ExtResource("2_t8prj")
+max_stack = 999
+furnishing = ExtResource("1_piqel")

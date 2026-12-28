@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/ashlar_door.tres" id="1_6ss88"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_ashlar_door.png" id="2_p4rx0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_lt54n"]
+
+[resource]
+script = ExtResource("3_lt54n")
+id = &"home_ashlar_door"
+display_name = "Ashlar Doorway"
+description = "For an ashlar wall. Two side by side make a wide one."
+icon = ExtResource("2_p4rx0")
+max_stack = 999
+furnishing = ExtResource("1_6ss88")

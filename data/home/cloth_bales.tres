@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_bovlt"]
+
+[resource]
+script = ExtResource("1_bovlt")
+id = &"cloth_bales"
+size = Vector2i(2, 1)
+pics = PackedStringArray("cloth_bales", "cloth_bales:flip")
+slots = 6
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()

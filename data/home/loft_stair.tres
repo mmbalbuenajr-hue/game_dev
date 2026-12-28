@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_4mww8"]
+
+[resource]
+script = ExtResource("1_4mww8")
+id = &"loft_stair"
+size = Vector2i(2, 1)
+pics = PackedStringArray("loft_stair", "loft_stair:flip")
+slots = 20
+shelf_at = PackedVector2Array()
+use = &"loft"
+words = PackedStringArray()
+places = PackedVector2Array()

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_quuri"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_355ak"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_g7rkg"]
+[ext_resource type="Resource" path="res://data/items/home_raised_door.tres" id="4_wa8e3"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_codh7"]
+
+[resource]
+script = ExtResource("5_codh7")
+id = &"home_raised_door"
+result = ExtResource("4_wa8e3")
+result_count = 1
+ingredients = Array[ExtResource("1_quuri")]([ExtResource("2_355ak"), ExtResource("3_g7rkg")])
+amounts = PackedInt32Array(3, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "House"
+enabled = true
+taught_by = &""

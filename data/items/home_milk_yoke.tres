@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/milk_yoke.tres" id="1_54oob"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_milk_yoke.png" id="2_wwri4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_tcpyd"]
+
+[resource]
+script = ExtResource("3_tcpyd")
+id = &"home_milk_yoke"
+display_name = "Yoke and Pails"
+description = "Two full pails, and not a drop on the path."
+icon = ExtResource("2_wwri4")
+max_stack = 999
+furnishing = ExtResource("1_54oob")

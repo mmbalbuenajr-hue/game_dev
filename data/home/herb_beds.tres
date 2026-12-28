@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_86d18"]
+
+[resource]
+script = ExtResource("1_86d18")
+id = &"herb_beds"
+size = Vector2i(3, 1)
+pics = PackedStringArray("herb_beds", "herb_beds:flip")
+shelf_at = PackedVector2Array()
+use = &"pick"
+gives = {
+"marshwort": 1
+}
+words = PackedStringArray()
+places = PackedVector2Array()

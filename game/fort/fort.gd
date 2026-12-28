@@ -18,11 +18,12 @@ extends Node
 
 signal changed
 
-const TOWN_PLAN := 5 ## raise it when the camp's own walls move
+const TOWN_PLAN := 6 ## raise it when the camp's own walls move
 
 const CELL := 32
 const TILE := 16
 const HEIGHT := 36.0
+const FOOT := 4.0 ## px the stones at a wall's foot lie before it
 const POINTS := 9 ## px the stakes stand over the walkway
 const RUN := 48.0 ## ground length of the stairs
 const REACH := 120.0 ## px from him a piece can be put down
@@ -110,12 +111,9 @@ func _raise_starter() -> void:
 	# Trees go from the yard, and from in front of the walls, where their crowns would hide them.
 	_clear_trees(Rect2(ground.position - Vector2(40, 4), ground.size + Vector2(80, 84)))
 	batch(true)
-	for y in range(CAMP.position.y, CAMP.end.y):
-		for x in range(CAMP.position.x, CAMP.end.x):
-			if x == CAMP.position.x or x == CAMP.end.x - 1 or y == CAMP.position.y or y == CAMP.end.y - 1:
-				var cell := Vector2i(x, y)
-				_set_piece(cell, &"tower" if cell in CAMP_TOWERS else &"gate" if cell in CAMP_GATES else &"wall", true)
-				_stock(cell)
+	for cell in TownPlan.wall_cells():
+		_set_piece(cell, &"tower" if cell in CAMP_TOWERS else &"gate" if cell in CAMP_GATES else &"wall", true)
+		_stock(cell)
 	for s in CAMP_STAIRS:
 		clear_ground(stairs_rect(s).grow(18), false) # room to walk up
 		_set_stairs(s)
@@ -525,6 +523,8 @@ func _set_piece(cell: Vector2i, kind: StringName, open: bool) -> void:
 	var top_left := Vector2(cell * CELL)
 	_add_node(p, "back", top_left, _draw_back.bind(cell))
 	_add_node(p, "front", top_left + Vector2(0, CELL - 0.5), _draw_front.bind(cell))
+	if kind == &"gate":
+		_add_node(p, "roof", top_left + Vector2(0, CELL - 0.4), _draw_roof.bind(cell))
 	if kind == &"tower":
 		_add_node(p, "roof", top_left + Vector2(0, CELL - 0.4), _draw_roof.bind(cell))
 		var lamp := Lamp.new()
@@ -949,7 +949,7 @@ func _pic(ci: CanvasItem, piece: String, at: Vector2, flip: bool = false, tint: 
 
 
 static func _variant(cell: Vector2i) -> int:
-	return posmod(cell.x * 7 + cell.y * 3, 4)
+	return posmod(cell.x * 7 + cell.y * 3 + (cell.x * cell.y) % 5, 8)
 
 
 ## The walkway and the stakes round it, from the cell's north-west corner. Under an open sky gates draw it in
@@ -959,11 +959,11 @@ func _deck(ci: CanvasItem, cell: Vector2i, o: Vector2) -> void:
 	var up := o - Vector2(0, HEIGHT)
 	_pic(ci, "top_%d" % v, up)
 	if not is_joined(cell, Side.N):
-		_pic(ci, "rail_n_%d" % v, up - Vector2(0, POINTS))
+		_pic(ci, "rail_n_%d" % v, up + Vector2(0, 5.0 - _map["rail_n_%d" % v].size.y))
 	if not is_joined(cell, Side.W):
-		_pic(ci, "rail_w_%d" % v, up - Vector2(0, POINTS))
+		_pic(ci, "rail_w_%d" % v, up + Vector2(-3, CELL - _map["rail_w_%d" % v].size.y))
 	if not is_joined(cell, Side.E):
-		_pic(ci, "rail_w_%d" % v, up + Vector2(CELL - 6, -POINTS), true)
+		_pic(ci, "rail_w_%d" % v, up + Vector2(CELL - 6, CELL - _map["rail_w_%d" % v].size.y), true)
 
 
 func _deck_in_front(cell: Vector2i) -> bool:
@@ -973,8 +973,11 @@ func _deck_in_front(cell: Vector2i) -> bool:
 func _draw_back(ci: Node2D, cell: Vector2i) -> void:
 	var kind := kind_at(cell)
 	if not pieces.has(cell + STEP[Side.S]): # its shade on the ground
-		ci.draw_rect(Rect2(0, CELL, CELL, 4), Color(0.03, 0.03, 0.02, 0.35))
-		ci.draw_rect(Rect2(0, CELL + 4, CELL, 3), Color(0.03, 0.03, 0.02, 0.17))
+		for x in range(0, CELL, 4): # (its edge wanders like the stakes that throw it)
+			ci.draw_rect(Rect2(x, CELL, 4, 6 + posmod(hash(cell * 7 + Vector2i(x, 0)), 5)), Color(0.03, 0.03, 0.02, 0.26))
+	if not pieces.has(cell + STEP[Side.E]):
+		for y in range(0, CELL, 4):
+			ci.draw_rect(Rect2(CELL, y, 9 + posmod(hash(cell * 5 + Vector2i(0, y)), 6), 4), Color(0.03, 0.03, 0.02, 0.24))
 	if kind == &"tower":
 		var up := Vector2(0, -HEIGHT)
 		_pic(ci, "tower_floor", up)
@@ -1000,7 +1003,7 @@ func _draw_front(ci: Node2D, cell: Vector2i) -> void:
 		_deck(ci, cell, foot - Vector2(0, CELL))
 	if kind == &"tower":
 		if not south:
-			_pic(ci, "tower_front", foot + Vector2(-2, -HEIGHT))
+			_pic(ci, "tower_front", foot + Vector2(-3, -HEIGHT))
 		if not is_joined(cell, Side.S):
 			_pic(ci, "railing", foot + Vector2(0, -HEIGHT - 11))
 		return
@@ -1010,13 +1013,13 @@ func _draw_front(ci: Node2D, cell: Vector2i) -> void:
 		return
 	var v := _variant(cell)
 	if kind == &"gate" and not gate_sideways(cell):
-		_pic(ci, _gate_part(cell), foot - Vector2(0, HEIGHT + POINTS))
+		_pic(ci, _gate_part(cell), foot + Vector2(0, FOOT - _map[_gate_part(cell)].size.y))
 	elif stairs.has(Vector3i(cell.x, cell.y, Side.S)):
 		var r: Rect2 = _map["front_%d" % v] # no points where the stairs come up
-		ci.draw_texture_rect_region(_art, Rect2(foot - Vector2(0, HEIGHT), Vector2(CELL, HEIGHT)),
-			Rect2(r.position + Vector2(0, POINTS), Vector2(CELL, HEIGHT)))
+		ci.draw_texture_rect_region(_art, Rect2(foot - Vector2(0, HEIGHT), Vector2(CELL, HEIGHT + FOOT)),
+			Rect2(r.position + Vector2(0, r.size.y - HEIGHT - FOOT), Vector2(CELL, HEIGHT + FOOT)))
 	else:
-		_pic(ci, "front_%d" % v, foot - Vector2(0, HEIGHT + POINTS))
+		_pic(ci, "front_%d" % v, foot + Vector2(0, FOOT - _map["front_%d" % v].size.y))
 
 
 ## A single gate, or the half of a double one.
@@ -1060,12 +1063,20 @@ func _draw_doors(ci: CanvasItem, cell: Vector2i, foot: Vector2) -> void:
 
 
 func _draw_roof(ci: Node2D, cell: Vector2i) -> void:
+	if kind_at(cell) == &"gate": # a little roof over a gate that faces us
+		var part := _gate_part(cell)
+		if not gate_sideways(cell) and part != "gate_right" and not pieces.has(cell + STEP[Side.S]):
+			var name_ := "gate_roof" if part == "gate_left" else "gate_roof_one"
+			var r: Rect2 = _map[name_]
+			_pic(ci, name_, Vector2((float(CELL) if part == "gate_left" else CELL / 2.0) - r.size.x / 2.0, 8.0 - HEIGHT - POINTS - r.size.y))
+		return
 	var up := Vector2(0, 0.4 - HEIGHT)
 	_pic(ci, "cab_post", up + Vector2(-1, 1 - CABIN))
 	_pic(ci, "cab_post", up + Vector2(CELL - 4, 1 - CABIN))
 	_pic(ci, "lantern", up + Vector2(CELL / 2.0 - 3, 3 - CABIN))
 	_pic(ci, "beam", up + Vector2(-2, -1 - CABIN))
-	_pic(ci, "roof", up + Vector2(-5, -CABIN - 44))
+	var hat: Rect2 = _map["roof"]
+	_pic(ci, "roof", up + Vector2((CELL - hat.size.x) / 2.0, 5.0 - CABIN - hat.size.y))
 
 
 func _draw_stairs(ci: Node2D, key: Vector3i) -> void:
@@ -1109,19 +1120,19 @@ func _draw_ghost() -> void:
 				_pic(_ghost, "stairs_e_near", rect.position + Vector2(0, CELL - HEIGHT - POINTS), _plan["side"] == Side.W, tint)
 		&"tower":
 			_pic(_ghost, "tower_floor", at - Vector2(0, HEIGHT), false, tint)
-			_pic(_ghost, "tower_front", foot + Vector2(-2, -HEIGHT), false, tint)
+			_pic(_ghost, "tower_front", foot + Vector2(-3, -HEIGHT), false, tint)
 			_pic(_ghost, "railing", foot + Vector2(0, -HEIGHT - 11), false, tint)
 			_pic(_ghost, "cab_post", foot + Vector2(-1, 1 - HEIGHT - CABIN), false, tint)
 			_pic(_ghost, "cab_post", foot + Vector2(CELL - 4, 1 - HEIGHT - CABIN), false, tint)
-			_pic(_ghost, "roof", foot + Vector2(-5, -HEIGHT - CABIN - 44), false, tint)
+			_pic(_ghost, "roof", foot + Vector2(-10, -HEIGHT - CABIN - 31), false, tint)
 		&"gate":
 			_pic(_ghost, "top_%d" % v, at - Vector2(0, HEIGHT), false, tint)
 			_pic(_ghost, "leaf_l", foot + Vector2(5, -29), false, tint)
 			_pic(_ghost, "leaf_r", foot + Vector2(16, -29), false, tint)
-			_pic(_ghost, "gate_one", foot - Vector2(0, HEIGHT + POINTS), false, tint)
+			_pic(_ghost, "gate_one", foot + Vector2(0, FOOT - _map["gate_one"].size.y), false, tint)
 		_:
 			_pic(_ghost, "top_%d" % v, at - Vector2(0, HEIGHT), false, tint)
-			_pic(_ghost, "front_%d" % v, foot - Vector2(0, HEIGHT + POINTS), false, tint)
+			_pic(_ghost, "front_%d" % v, foot + Vector2(0, FOOT - _map["front_%d" % v].size.y), false, tint)
 
 
 func _draw_hint() -> void:

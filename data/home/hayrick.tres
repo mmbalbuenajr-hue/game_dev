@@ -8,4 +8,9 @@ id = &"hayrick"
 size = Vector2i(3, 2)
 pics = PackedStringArray("hayrick", "hayrick:flip")
 shelf_at = PackedVector2Array()
+use = &"pick"
+gives = {
+"hay": 3
+}
+words = PackedStringArray()
 places = PackedVector2Array()

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/awning_canvas.tres" id="1_1iw83"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_awning_canvas.png" id="2_psx83"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_j7a3b"]
+
+[resource]
+script = ExtResource("3_j7a3b")
+id = &"home_awning_canvas"
+display_name = "Patched Awning"
+description = "Half an old sail, and what was left of a shirt."
+icon = ExtResource("2_psx83")
+max_stack = 999
+furnishing = ExtResource("1_1iw83")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/archery_butt.tres" id="1_i1u85"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_archery_butt.png" id="2_h7cdc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_we4c5"]
+
+[resource]
+script = ExtResource("3_we4c5")
+id = &"home_archery_butt"
+display_name = "Archery Butt"
+description = "Somebody can shoot. Somebody nearly can."
+icon = ExtResource("2_h7cdc")
+max_stack = 999
+furnishing = ExtResource("1_i1u85")

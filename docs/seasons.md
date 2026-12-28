@@ -64,6 +64,7 @@ The first year has its winter; every later year The Long Dusk stands there inste
   the wind left them (most in autumn). Pictures: `seasons/<season>/ground.png` (turf | earth | moss | old leaves) and
   `tilesets/forest/ground_noise.png`. The tileset's own drawn edges are no longer seen (they still give each season its colours). The town's streets
   stray and change width in `TownPlan.ground` (then run `tools/town_layout.gd`).
+- The daylight colours (`DAYLIGHT` in `make_ground_art.py`): olive-tan earth and yellowish grass, about half again as light as before 0.1.152 (Manny: "not too gloomy"; measured against Stoneshard).
 - **Turning**: props change one by one over `turn_seconds` (90 game s), the ground (`ground.gdshader`) in patches, with
   flowers, fallen leaves or snow drawn on it. A loaded game or a jump shows the season at once (`turned` = 1).
 - **Air**: petals, leaves (`Ambience.set_drift`); snow and blizzards in `Weather` (`snow`, `wind`). Minimap colours:

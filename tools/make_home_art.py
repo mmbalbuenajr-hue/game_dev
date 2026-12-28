@@ -415,12 +415,16 @@ def main():
     fires["forge"], fires["lamp_post"] = [[24, 35]], [[6, 7]]
     small_pictures()
     new, burns, cooks = sheets.pieces()  # everything the OpenArt sheets have
-    parts.update(new); trades.update({n: im for n, im in new.items() if n in trades or sheets.PIECES.get(n, ("",))[0] == "parts"}); fires.update(burns)
+    parts.update(new); trades.update({n: im for n, im in new.items() if n in trades or sheets.PIECES.get(n, ("",))[0] in ("parts",) + sheets.NEW}); fires.update(burns)
     parts["bookshelf_full"], parts["dresser_full"] = parts["bookshelf"], parts["dresser"]
     for n, (cap, roof) in {"cattle_barn": (2, 22), "goat_shed": (2, 17), "sheep_fold": (2, 17), "pigsty": (2, 17), "chicken_coop": (2, 16), "woodshed": (1, 12), "lean_to": (1, 12),
                            "canvas_pile": (2, 9), "rain_barrel": (1, 3), "market_stall": (2, 14), "ore_seam": (3, 0), "training_dummy": (1, 0), "hide_rack": (1, 0), "fish_rack": (1, 0),
                            "log_stack": (2, 0), "chopping_block": (1, 0)}.items():
         parts[n + "_winter"] = snowed(parts[n], cap, roof)
+    for n in ("shed_shingle", "shed_thatch", "shed_stone", "awning_canvas", "awning_red", "awning_blue"):  # snow on every roof one stands under
+        parts[n + "_winter"] = snowed(parts[n], 2, 34 if n.startswith("shed") else 26)
+    for n in ("dovecote", "notice_board", "upturned_boat", "plank_stack", "pit_props", "saw_log", "tavern_table", "handcart", "cloth_bales", "rose_trellis", "herb_beds"):
+        parts[n + "_winter"] = snowed(parts[n], 2, 13 if n in ("dovecote", "notice_board", "herb_beds") else 0)
     sheets.write_data()
     W, x, y, row, where = 512, 0, 0, 0, {}
     for n in sorted(parts, key=lambda n: (-parts[n].height, n)):
@@ -440,12 +444,12 @@ def main():
     json.dump(where, open(os.path.join(HERE, "data/home/art.json"), "w"), indent=0, sort_keys=True)
     items = os.path.join(HERE, "assets/art/items")
     made = {}
-    for look, pre in (("log", ""), ("stone", "stone_"), ("daub", "daub_")):
+    for look, pre in [("log", "")] + [(k, k + "_") for k in ("stone", "daub", "ochre", "white", "board", "raised", "ashlar")]:
         face = Image.new("RGBA", (32, 44))
         for v in (0, 1):
             face.paste(parts["face_%s_%d" % (look, v)], (v * 16, 0))
         lit = parts["face_%s_1" % look].copy(); lit.alpha_composite(parts["window_" + look])
-        shut = Image.new("RGBA", (16, 44)); shut.paste(parts["leaf_one"], (2, 9)); shut.alpha_composite(parts["door_%s_one" % look])
+        shut = Image.new("RGBA", (16, 44)); shut.paste(parts.get("leaf_one_" + look, parts["leaf_one"]), (2, 9)); shut.alpha_composite(parts["door_%s_one" % look])
         made.update({"home_" + pre + "wall": face, "home_" + pre + "window": lit, "home_" + pre + "door": shut})
     made.update({"home_plank_floor": parts["floor_plank_0"],
             "home_stone_floor": parts["floor_stone_0"], "home_rug_big": parts["rug_big"], "home_rug_small": parts["rug_small"]})

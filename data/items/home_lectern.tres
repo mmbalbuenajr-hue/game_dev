@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/lectern.tres" id="1_sr0tq"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_lectern.png" id="2_a0dbh"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_uqh6g"]
+
+[resource]
+script = ExtResource("3_uqh6g")
+id = &"home_lectern"
+display_name = "Lectern"
+description = "An open book. It would be rude not to look."
+icon = ExtResource("2_a0dbh")
+max_stack = 999
+furnishing = ExtResource("1_sr0tq")

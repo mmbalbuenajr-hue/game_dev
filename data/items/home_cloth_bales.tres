@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/cloth_bales.tres" id="1_cymsu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_cloth_bales.png" id="2_1deaw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_kbij4"]
+
+[resource]
+script = ExtResource("3_kbij4")
+id = &"home_cloth_bales"
+display_name = "Bales of Cloth"
+description = "Roped for the road. One carpet, too."
+icon = ExtResource("2_1deaw")
+max_stack = 999
+furnishing = ExtResource("1_cymsu")

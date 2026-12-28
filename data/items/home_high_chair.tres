@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/high_chair.tres" id="1_fbqho"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_high_chair.png" id="2_lpqaf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_34e0v"]
+
+[resource]
+script = ExtResource("3_34e0v")
+id = &"home_high_chair"
+display_name = "Carved Chair"
+description = "For whoever has the last word."
+icon = ExtResource("2_lpqaf")
+max_stack = 999
+furnishing = ExtResource("1_fbqho")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/white_wall.tres" id="1_vp2nr"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_white_wall.png" id="2_ahn5t"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_l75ie"]
+
+[resource]
+script = ExtResource("3_l75ie")
+id = &"home_white_wall"
+display_name = "Limewashed Wall"
+description = "Field stone under white lime. It keeps the damp out, mostly."
+icon = ExtResource("2_ahn5t")
+max_stack = 999
+furnishing = ExtResource("1_vp2nr")

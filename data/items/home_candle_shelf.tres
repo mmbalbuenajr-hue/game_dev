@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/candle_shelf.tres" id="1_ok0i7"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_candle_shelf.png" id="2_r53hd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_triwu"]
+
+[resource]
+script = ExtResource("3_triwu")
+id = &"home_candle_shelf"
+display_name = "Shelf of Candles"
+description = "Long ones, short ones, and two horn lanterns."
+icon = ExtResource("2_r53hd")
+max_stack = 999
+furnishing = ExtResource("1_ok0i7")

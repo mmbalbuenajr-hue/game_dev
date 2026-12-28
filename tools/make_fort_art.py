@@ -16,10 +16,10 @@ def hx(s):
     return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
-BARK = [hx(c) for c in ("17130f", "2a2118", "3d3022", "513f2c", "675038", "7f6546")]
-MOSS = [hx(c) for c in ("14130d", "242316", "35331f", "45432a", "555234", "656042")]
-TIP = [hx(c) for c in ("4d3a22", "7a5d35", "a07c49", "c19c62", "dcbd84")]
-WOOD = [hx(c) for c in ("1c130d", "2f2015", "44301f", "573e28", "6a4d32", "80603f")]
+BARK = [hx(c) for c in ("1a130e", "33261b", "4d3a29", "664d37", "806347", "9a7b5a")]
+MOSS = [hx(c) for c in ("16160d", "2a2c17", "414322", "575a2e", "6d703a", "858748")]
+TIP = [hx(c) for c in ("4d3a26", "775b3b", "9c7b52", "b99a6c", "d2b688")]
+WOOD = [hx(c) for c in ("20160f", "382819", "543c26", "6c4f33", "7c5c3b", "93714a")]
 ROOF = [hx(c) for c in ("14161a", "24282b", "363c3c", "4a514e", "606860", "7b8374")]
 IRON = [hx(c) for c in ("14161a", "2c3036", "474d55", "6b727a")]
 CLEAR = (0, 0, 0, 0)
@@ -124,56 +124,164 @@ def end(pic, x, y, d=5, dim=0):
 
 
 WIDTHS = [5, 6, 5, 5, 6, 5]
+KINDS = 8          # different stretches of wall (Fort._variant)
+UP, DOWN = 7, 4    # px a front's tallest trunk stands over the usual points, and its stones lie below the wall's foot
+_wood = {}
+
+
+def timber_sheet():
+    """The palisade, the gate and the cabin off the OpenArt sheets (assets/art/home/source/oa_stuffs.png, oa_sheds.png)."""
+    if not _wood:
+        import make_house_sheets as S
+        _wood["S"] = S
+        _wood["logs"] = S._toned(S.swatch("stuffs", 0, 2, 453, 3), S.np.array([1.02, 0.96, 0.90]), 0.34)
+        _wood["stones"] = S.stuff()["footing"].astype(float)
+        _wood["planks"] = S.stuff()["floor_plank"].astype(float)
+        _wood["sheds"] = S.boxes("sheds")
+    return _wood
+
+
+TRUNKS = [(3, 64), (74, 149), (157, 207), (217, 302), (311, 369), (378, 446)]  # where each lies in the picture
+
+
+def trunk(rng, w, n, which=None):
+    """n rows of a real log w px wide: colours, its edges dark."""
+    t = timber_sheet()
+    S, np = t["S"], t["S"].np
+    x0, x1 = TRUNKS[rng.randrange(6) if which is None else which]
+    tall = min(int(n * (x1 - x0) / w * 0.8), 380)
+    y0 = 62 + rng.randrange(max(1, 384 - tall))
+    c = S.shrunk(t["logs"][y0:y0 + tall, x0:x1], w, n, 0.8) * rng.uniform(0.86, 1.12)
+    c[:, 0] *= 0.55
+    c[:, -1] *= 0.36
+    if w > 4:
+        c[:, -2] *= 0.72
+        c[:, 1] *= 1.12
+    return np.clip(c, 0, 255)
+
+
+def post(pic, rng, x, top, bottom, w, tip=True, moss=0, which=None):
+    """An upright trunk off the sheet, axed to a point, from row `top` to `bottom`. No two alike."""
+    c = trunk(rng, w, bottom - top, which)
+    n = {4: 4, 5: 5, 6: 6, 7: 7, 8: 8}[w]
+    lean = rng.choice((0, 0, 1, -1)) * 0.5
+    for y in range(bottom - top):
+        for i in range(w):
+            col = c[y, i]
+            if tip and y < n:
+                half = (y + 1) / n * w / 2 + 0.2
+                if abs(i + 0.5 - w / 2 - lean * (1 - y / n)) > half:
+                    continue
+                k = 3 if i < w * 0.4 else 2 if i < w * 0.7 else 1
+                col = TIP[max(0, min(4, k + (y < 2) - (rng.random() < 0.2)))]
+                pic.put(x + i, top + y, tuple(col[:3]) + (255,))
+                continue
+            if tip and y == n:
+                col = col * 0.6
+            up = bottom - top - 1 - y
+            if moss and up < moss and rng.random() < 1.15 - up / moss:
+                g = float(sum(col)) / 3
+                col = (g * 0.86 + 8, g * 0.94 + 12, g * 0.52)
+            pic.put(x + i, top + y, tuple(int(max(0, min(255, v))) for v in col) + (255,))
+
+
+def widths(rng, total):
+    out = []
+    while total > 0:
+        w = rng.choice((5, 5, 6, 6, 7, 8, 4))
+        if total - w < 4:
+            w = total if total <= 8 else total - 4 if total - 4 <= 8 else w
+        out.append(w)
+        total -= w
+    return out
+
+
+def footing(pic, rng, x0, x1, y, deep, lump=2):
+    """Field stones packed against the foot, and grass that nobody cuts there."""
+    st = timber_sheet()["stones"]
+    ox, h = rng.randrange(90), 0
+    for x in range(x0, x1):
+        if (x - x0) % 5 == 0:
+            h = rng.randrange(lump + 1)
+        low = rng.randrange(2)
+        for j in range(y + lump - h, y + deep - low):
+            c = st[(j * 1) % 32, (x + ox) % 128] * (0.62 if j == y + deep - low - 1 else 1.12 if j == y + lump - h else 0.95)
+            pic.put(x, j, tuple(int(max(0, min(255, v))) for v in c) + (255,))
+    for _ in range((x1 - x0) // 6):
+        x, n = rng.randrange(x0, x1), rng.randrange(3, 7)
+        for k in range(n):
+            pic.put(x + (k > n // 2) * rng.choice((-1, 0, 1)), y + deep - 1 - k, hx(rng.choice(("4e5c30", "65733c", "7f8a48"))))
 
 
 def front(v):
-    """South side of a wall: the log face and, over the walkway, the stakes' points. 32 x (H + P)."""
+    """South side of a wall: trunks of every width, each as tall as it grew, a beam, ropes, stones at the foot. 32 x (UP + P + H + DOWN)."""
     rng = random.Random(100 + v)
-    pic = Pic(C, H + P)
+    pic = Pic(C, UP + P + H + DOWN)
+    foot = UP + P + H
     x = 0
-    ws = WIDTHS[v % 3:] + WIDTHS[:v % 3]
-    for i, w in enumerate(ws):
-        stake(pic, rng, x, rng.choice([0, 0, 1, 2]), H + P, w, moss=9 + rng.randrange(6))
+    for w in widths(rng, C):
+        post(pic, rng, x, UP + rng.choice((-6, -4, -3, -2, -1, 0, 0, 1, 2)), foot, w, moss=8 + rng.randrange(9))
         x += w
-    lying(pic, rng, 0, P + 6, C, 4)          # the beam the walkway rests on
-    for bx in (3, 14, 25):                   # rope lashings
-        for j in range(4):
-            pic.put(bx + (j % 2), P + 6 + j, TIP[2 - j // 2])
-            pic.put(bx + 2 - (j % 2), P + 6 + j, TIP[1])
+    at = UP + P + 7                         # the beam the walkway rests on, never quite level
+    b = trunk(rng, 5, C, 3 if v % 2 else 1)
     for i in range(C):
-        for j, k in ((P + 10, 2),):
-            r = pic.p[i, j]
-            pic.put(i, j, tuple(int(c * 0.6) for c in r[:3]) + (255,))
-    if v == 2:                               # crossed log ends now and then
-        for k in range(5):
-            end(pic, 13, P + 11 + k * 5, 5, dim=0 if k < 3 else 1)
+        y = at + round(0.9 * ((i / C * 2 - 1) ** 2) * (1 if v % 3 else -1))
+        for j in range(5):
+            pic.put(i, y + j, tuple(int(max(0, min(255, q))) for q in b[i, j] * (1.18 if j == 1 else 1.0)) + (255,))
+        r = pic.p[i, y + 5]
+        pic.put(i, y + 5, tuple(int(c * 0.5) for c in r[:3]) + (255,))
+    for bx in (rng.randrange(2, 7), rng.randrange(16, 26)):   # rope lashings
+        for j in range(-1, 6):
+            pic.put(bx + (j % 2), at + j, TIP[3 if j < 3 else 2])
+            pic.put(bx + 2 - (j % 2), at + j, TIP[1])
+    footing(pic, rng, 0, C, foot - 5, 5 + DOWN)
     return pic
 
 
 def rail_n(v):
-    """The stakes along the north edge, from inside. 32 x (P + 5); its last row lies 5 px south of the edge."""
+    """The points along the north edge, from inside. 32 x (UP + P + 5); its last row lies 5 px south of the edge."""
     rng = random.Random(200 + v)
-    pic = Pic(C, P + 5)
+    pic = Pic(C, UP + P + 5)
     x = 0
-    ws = WIDTHS[v % 3:] + WIDTHS[:v % 3]
-    for w in ws:
-        stake(pic, rng, x, rng.choice([0, 0, 1, 2]), P + 4, w)
+    for w in widths(rng, C):
+        post(pic, rng, x, UP + rng.choice((-6, -4, -2, -1, 0, 0, 1, 2)), UP + P + 4, w)
         x += w
     for i in range(C):
-        pic.put(i, P + 4, WOOD[0])
+        pic.put(i, UP + P + 4, WOOD[0])
     return pic
 
 
 def rail_side(v):
-    """The stakes along the west edge, one behind the other. 6 x (C + P); mirrored for the east."""
+    """The points along the west edge, one behind the other. 9 x (UP + C + P); mirrored for the east."""
     rng = random.Random(300 + v)
-    pic = Pic(6, C + P)
-    for k in range(7):
-        y = 1 + round(k * (C - 2) / 6.4)
-        stake(pic, rng, rng.choice([0, 0, 1]), y, min(y + P + 6, C + P), 5)
-    for y in range(P + 4, C + P):
-        if pic.p[5, y][3] == 0:
-            pic.put(5, y, WOOD[0])
+    pic = Pic(9, UP + C + P)
+    y = 0
+    while y < C - 2:
+        w = rng.choice((5, 6, 6, 7))
+        t = UP + y + rng.choice((-5, -3, -1, 0, 0, 2))
+        post(pic, rng, rng.choice((0, 1, 1, 2, 2)), t, min(UP + y + P + 7, UP + C + P), w)
+        y += rng.choice((4, 5, 5, 6))
+    return pic
+
+
+def deck(v):
+    """The walkway: split planks, worn pale in the middle, their ends where they happened to break off."""
+    rng = random.Random(700 + v)
+    t = timber_sheet()["planks"]
+    pic = Pic(C, C)
+    y = 0
+    while y < C:
+        h = min(rng.choice((4, 5, 5, 6)), C - y)
+        row, off, k = rng.randrange(16) * 8, rng.randrange(128), rng.uniform(1.0, 1.42)
+        a, b = rng.choice((0, 0, 0, 1)), C - rng.choice((0, 0, 0, 1))
+        for i in range(C):
+            worn = 1.0 + 0.16 * (1 - abs(i - C / 2) / (C / 2))
+            for j in range(h):
+                c = t[(row + min(j, 6)) % 128, (off + i) % 128] * k * worn * (0.42 if j == h - 1 else 1.14 if j == 0 else 1.0)
+                if not a <= i < b:
+                    c = c * 0.62
+                pic.put(i, y + j, tuple(int(max(0, min(255, q))) for q in c) + (255,))
+        y += h
     return pic
 
 
@@ -213,78 +321,58 @@ OPEN_W, OPEN_H = 22, 29
 def gate(kind):
     """South side of a gate, with the way through cut out. kind: one, left, right (halves of a double gate)."""
     rng = random.Random({"one": 1, "left": 2, "right": 3}[kind] + 400)
-    pic = Pic(C, H + P)
+    pic = Pic(C, UP + P + H + DOWN)
+    foot = UP + P + H
     x = 0
-    for w in WIDTHS:
-        stake(pic, rng, x, rng.choice([0, 1]) + (0 if kind == "one" else 0), P + 8, w)
+    for w in widths(rng, C):
+        post(pic, rng, x, UP + rng.choice((-3, -1, 0, 1)), UP + P + 9, w)
         x += w
     l, r = {"one": (5, 27), "left": (6, 32), "right": (0, 26)}[kind]
-    for jx in ([0, 27] if kind == "one" else [0] if kind == "left" else [27]):
-        w = 5
-        stake(pic, rng, jx, P + 4, H + P, w, tip=False, moss=7)
-    if kind == "left":
-        stake(pic, rng, 5, P + 6, H + P, 4, tip=False, moss=6, dim=1)
-        l = 8
-    if kind == "right":
-        stake(pic, rng, 23, P + 6, H + P, 4, tip=False, moss=6, dim=1)
-        r = 24
-    top = P + H - OPEN_H
+    top = foot - OPEN_H
     pic.rect(l, top, r - l, OPEN_H, CLEAR)
-    lying(pic, rng, 0, top - 5, C, 6)         # lintel
-    # braces
-    reach = 7 if kind == "one" else 11
+    pic.rect(0, top, C, OPEN_H + DOWN, CLEAR)
+    for px, w in ([(0, 6), (26, 6)] if kind == "one" else [(0, 7)] if kind == "left" else [(25, 7)]):
+        post(pic, rng, px, UP + P - 4, foot + 2, w, tip=False, moss=9)
+        footing(pic, rng, px, px + w, foot - 4, 4 + DOWN)
+    b = trunk(rng, 7, C, 3)                    # lintel
+    for i in range(C):
+        for j in range(7):
+            pic.put(i, top - 7 + j, tuple(int(max(0, min(255, q))) for q in b[i, j] * 1.1) + (255,))
+    reach = 7 if kind == "one" else 11         # braces
     for k in range(reach):
-        for t in range(3):
+        for t in range(4):
+            c = [BARK[1], BARK[5], BARK[4], BARK[0]][t]
             if kind in ("one", "left"):
-                pic.put(l + k, top + reach - k - 1 - 0 + t - 2, [BARK[4], BARK[3], BARK[0]][t])
+                pic.put(l + k, top + reach - k - 3 + t, c)
             if kind in ("one", "right"):
-                pic.put(r - 1 - k, top + reach - k - 1 + t - 2, [BARK[4], BARK[3], BARK[0]][t])
-    for y in range(top, top + reach):
-        for x in range(l, r):
-            pass
-    for ex in ([1, 26] if kind == "one" else [2] if kind == "left" else [25]):
-        end(pic, ex, top - 5, 5)
+                pic.put(r - 1 - k, top + reach - k - 3 + t, c)
+    for ex in ([1, 25] if kind == "one" else [1] if kind == "left" else [26]):
+        end(pic, ex, top - 6, 5)
         for j in range(3):
-            pic.put(ex + 1 + j, top + 1, IRON[2])
-            pic.put(ex + 1 + j, top + 14, IRON[2])
+            pic.put(ex + 1 + j, top + 3, IRON[3])
+            pic.put(ex + 1 + j, top + 16, IRON[3])
+    return pic
+
+
+def off_sheet(cell_, crop, w, h, sharp=0.7):
+    """A part of oa_sheds.png (crop: the sheet's own pixels), made w x h."""
+    t = timber_sheet()
+    S = t["S"]
+    b, a = t["sheds"][cell_]
+    x0, y0, x1, y1 = crop
+    im = S.picture(*S.fit(a[y0 - b[0]:y1 - b[0], x0 - b[1]:x1 - b[1]].copy(), w, h, 0.42, sharp))
+    pic = Pic(w, h)
+    pic.im = im.convert("RGBA")
+    pic.p = pic.im.load()
     return pic
 
 
 def leaf(w, flip, seed):
-    """One door leaf, shut: upright boards, iron bands and studs."""
-    rng = random.Random(seed)
-    pic = Pic(w, OPEN_H)
-    x = 0
-    while x < w:
-        b = min(5, w - x)
-        if w - x - b < 3:
-            b = w - x
-        tone = rng.choice([0, 0, 1])
-        for i in range(b):
-            for y in range(OPEN_H):
-                s = 3 + tone + (1 if i == 0 else 0)
-                if i == b - 1:
-                    s = 0
-                elif rng.random() < 0.12:
-                    s -= 1
-                if y > OPEN_H - 4:
-                    s -= 1
-                pic.put(x + i, y, WOOD[max(0, min(5, s))])
-        x += b
-    for y in (6, 20):
-        for i in range(w):
-            pic.put(i, y, IRON[3 if i % 4 else 2])
-            pic.put(i, y + 1, IRON[2])
-            pic.put(i, y + 2, IRON[0])
-        for i in range(2, w, 5):
-            pic.put(i, y, hx("a5abb0"))
-    rx = w - 4 if not flip else 2             # ring by the meeting edge
-    for (i, j) in ((0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)):
-        if j != 1:
-            pic.put(rx + i, 12 + j, IRON[3])
-    pic.put(rx - 1, 13, IRON[2])
-    pic.put(rx + 2, 13, IRON[1])
-    return pic
+    """One leaf of a gate, shut."""
+    left = (708, 890) if w > 12 else (760, 890)
+    right = (902, 1070) if w > 12 else (902, 1020)
+    x0, x1 = right if flip else left
+    return off_sheet((2, 1), (x0, 866, x1, 1262), w, OPEN_H)
 
 
 def leaf_open(flip):
@@ -414,20 +502,30 @@ RW, RH = 42, 46 # roof picture
 
 
 def tower_front():
-    """South side of a tower's foot: lying logs, their crossed ends up both edges. 36 x (H + 2)."""
+    """A tower's foot: the thickest trunks, braced, on a bed of stones. 38 x (H + 2 + DOWN)."""
     rng = random.Random(600)
-    pic = Pic(36, H + 2)
-    y = 0
-    while y < H + 2:
-        lying(pic, rng, 0, y, 36, 5, ramp=MOSS if y > H - 12 and rng.random() < 0.8 else BARK)
-        y += 5
-    for k in range(8):
-        end(pic, 0 if k % 2 == 0 else 1, k * 5, 5, dim=1 if k > 5 else 0)
-        end(pic, 31 if k % 2 == 0 else 30, k * 5, 5, dim=1 if k > 5 else 0)
+    pic = Pic(38, H + 2 + DOWN)
+    x = 0
+    for w in (7, 6, 6, 6, 6, 7):
+        post(pic, rng, x, 0, H + 2, w, tip=False, moss=12)
+        x += w
+    for n, (y, which) in enumerate(((3, 3), (20, 1))):
+        b = trunk(rng, 6, 38, which)
+        for i in range(38):
+            for j in range(6):
+                pic.put(i, y + j, tuple(int(max(0, min(255, q))) for q in b[i, j] * 1.08) + (255,))
+            pic.put(i, y + 6, BARK[0])
+        end(pic, 0, y, 6)
+        end(pic, 32, y, 6)
+    footing(pic, rng, 0, 38, H - 5, 7 + DOWN, 3)
     return pic
 
 
 def railing(w):
+    return off_sheet((2, 0), (142, 1108, 460, 1212), w, 13)
+
+
+def railing_old(w):
     """Upright boards with a hand rail. w x 13."""
     rng = random.Random(610 + w)
     pic = Pic(w, 13)
@@ -463,37 +561,12 @@ def cab_post():
 
 
 def roof():
-    """Logs laid from back to front, a little uneven, sawn ends to us."""
-    rng = random.Random(630)
-    pic = Pic(RW, RH)
-    x = 0
-    for w in (6, 7, 6, 5, 6, 7, 5):
-        top, bot = rng.choice([0, 1, 2]), RH - 6 - rng.choice([0, 1, 2, 3])
-        prof = ROUND[w]
-        rows = bark(rng, w, bot - top)
-        for k, row in enumerate(rows):
-            for i, s in enumerate(row):
-                ramp = ROOF
-                shade = 0 if k > 5 else -1
-                c = ramp[max(0, min(5, s + shade))]
-                if rng.random() < 0.05 and s > 1:
-                    c = MOSS[min(5, s)]
-                pic.put(x + i, top + k, c)
-        for j in range(5):
-            for i in range(w):
-                edge = (j in (0, 4) and i in (0, w - 1))
-                if edge:
-                    continue
-                ring = min(i, w - 1 - i, j, 4 - j)
-                pic.put(x + i, bot + j, BARK[1] if ring == 0 else TIP[3 if (i + j) % 3 else 2] if ring == 1 else TIP[1])
-        x += w
-    for i in range(RW):                        # a cross log holding them down
-        for j, s in enumerate((4, 3, 1)):
-            if pic.p[i, 12 + j][3]:
-                pic.put(i, 12 + j, ROOF[s])
-            if pic.p[i, 30 + j][3]:
-                pic.put(i, 30 + j, ROOF[s])
-    return pic
+    """The cabin's shingled hat."""
+    return off_sheet((2, 0), (44, 766, 552, 1000), 52, 36)
+
+
+def gate_roof(w, h):
+    return off_sheet((2, 2), (1168, 922, 1778, 1216), w, h)
 
 
 def beam():
@@ -524,11 +597,11 @@ def lantern():
 def pieces():
     e_back, e_near = stairs_e()
     out = {}
-    for v in range(4):
+    for v in range(KINDS):
         out["front_%d" % v] = front(v)
         out["rail_n_%d" % v] = rail_n(v)
         out["rail_w_%d" % v] = rail_side(v)
-        out["top_%d" % v] = planks(C, C, 700 + v)
+        out["top_%d" % v] = deck(v)
     for k in ("one", "left", "right"):
         out["gate_" + k] = gate(k)
     out.update({"leaf_l": leaf(11, False, 71), "leaf_r": leaf(11, True, 72), "leaf_wide_l": leaf(24, False, 73),
@@ -536,7 +609,7 @@ def pieces():
         "door_out": door_out(False), "stairs_s": stairs_s(), "stairs_n": stairs_n(), "stairs_e": e_back,
         "stairs_e_near": e_near, "tower_front": tower_front(), "railing": railing(C), "railing_side": railing_side(),
         "cab_post": cab_post(), "roof": roof(), "beam": beam(), "inner_post": inner_post(), "lantern": lantern(),
-        "tower_floor": planks(C, C, 777, lift=1)})
+        "tower_floor": deck(20), "gate_roof": gate_roof(80, 38), "gate_roof_one": gate_roof(50, 30)})
     return out
 
 

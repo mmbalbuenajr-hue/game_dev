@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/smith_board.tres" id="1_6rugj"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_smith_board.png" id="2_d67dw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_46abl"]
+
+[resource]
+script = ExtResource("3_46abl")
+id = &"home_smith_board"
+display_name = "Board of Tools"
+description = "Hammers, tongs and files."
+icon = ExtResource("2_d67dw")
+max_stack = 999
+furnishing = ExtResource("1_6rugj")

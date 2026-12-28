@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_rwij4"]
+[ext_resource type="Resource" path="res://data/items/wool.tres" id="2_43iof"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_dddwt"]
+[ext_resource type="Resource" path="res://data/items/home_cloth_bales.tres" id="4_0vr7w"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_eh36i"]
+
+[resource]
+script = ExtResource("5_eh36i")
+id = &"home_cloth_bales"
+result = ExtResource("4_0vr7w")
+result_count = 1
+ingredients = Array[ExtResource("1_rwij4")]([ExtResource("2_43iof"), ExtResource("3_dddwt")])
+amounts = PackedInt32Array(4, 8)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

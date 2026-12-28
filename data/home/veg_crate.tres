@@ -7,3 +7,7 @@ script = ExtResource("1_rabpc")
 id = &"veg_crate"
 size = Vector2i(2, 1)
 pics = PackedStringArray("veg_crate")
+slots = 4
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()

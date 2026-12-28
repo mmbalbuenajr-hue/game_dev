@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_7dp3b"]
+
+[resource]
+script = ExtResource("1_7dp3b")
+id = &"shaving_horse"
+size = Vector2i(2, 1)
+pics = PackedStringArray("shaving_horse", "shaving_horse:flip")
+shelf_at = PackedVector2Array()
+use = &"sit"
+words = PackedStringArray()
+places = PackedVector2Array(0, 0)
+seat_height = 3

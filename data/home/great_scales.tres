@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_skbq4"]
+
+[resource]
+script = ExtResource("1_skbq4")
+id = &"great_scales"
+size = Vector2i(2, 1)
+pics = PackedStringArray("great_scales")
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()

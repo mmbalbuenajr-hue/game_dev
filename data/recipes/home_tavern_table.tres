@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_xjfn0"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_riwok"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_ydhqq"]
+[ext_resource type="Resource" path="res://data/items/home_tavern_table.tres" id="4_ifem2"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_tfsut"]
+
+[resource]
+script = ExtResource("5_tfsut")
+id = &"home_tavern_table"
+result = ExtResource("4_ifem2")
+result_count = 1
+ingredients = Array[ExtResource("1_xjfn0")]([ExtResource("2_riwok"), ExtResource("3_ydhqq")])
+amounts = PackedInt32Array(5, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Hall and yard"
+enabled = true
+taught_by = &""

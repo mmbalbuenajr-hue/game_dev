@@ -4246,13 +4246,14 @@ func _fort_checks() -> void:
 	for c: Vector2i in fort.pieces:
 		gates += 1 if fort.kind_at(c) == &"gate" else 0
 		towers += 1 if fort.kind_at(c) == &"tower" else 0
-	_check(fort.pieces.size() == 186 and gates == 5 and towers == 12 and fort.stairs.size() == 4,
+	_check(fort.pieces.size() == 198 and gates == 5 and towers == 16 and fort.stairs.size() == 4,
 		"walls all round the camp: %d pieces, %d gates, %d towers, %d stairs" % [fort.pieces.size(), gates, towers, fort.stairs.size()])
+	_check(TownPlan.wall_cells().all(func(c: Vector2i) -> bool: return fort.kind_at(c) != &""), "with no hole in them")
 	var corner := Vector2i(49, 25)
 	_check(fort.is_joined(corner, Fort.Side.E) and fort.is_joined(corner, Fort.Side.S)
 		and not fort.is_joined(corner, Fort.Side.N) and not fort.is_joined(corner, Fort.Side.W), "a corner joins its two walls")
 	# The wall stops him on the ground.
-	player.global_position = Vector2(58 * 32 + 16, 26 * 32 + 30)
+	player.global_position = Vector2(68 * 32 + 16, 26 * 32 + 30)
 	await _hold([&"move_up"], 0.6)
 	_check(not player.on_boards and player.global_position.y > 26 * 32, "he can't walk into a wall (y %.0f)" % player.global_position.y)
 	# Up the stairs.
@@ -4279,7 +4280,7 @@ func _fort_checks() -> void:
 	var me := player.save_state()
 	fort.load_state(kept)
 	player.load_state(me)
-	_check(fort.pieces.size() == 186 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
+	_check(fort.pieces.size() == 198 and fort.stairs.size() == 4 and player.on_boards and player.lift == Fort.HEIGHT, "saved and loaded, still up there")
 	# Down again by the west stairs.
 	player.global_position = Vector2(49 * 32 + 16, 45 * 32 + 18)
 	await _hold([&"move_right"], 1.6)
@@ -4382,8 +4383,12 @@ func _house_life_checks() -> void:
 	_check(home._panel.move(player.inventory, 20, home._panel.store, 5) == 0 and home._panel.move(player.inventory, 21, home._panel.store, 1) == 1,
 		"it takes books, not stones")
 	home._panel.close()
-	_check(home.pieces[Vector3i(148, 100, thing)]["store"] == null and home.kind(&"barrel").slots == 0, "crates and barrels are only there to look at")
-	home.put(&"crate", Vector2i(148, 100), 0, [["res://data/items/stones.tres", 7, 0, 0.0]])
+	_check(home.kind(&"crate").slots == 8 and home.kind(&"barrel").slots == 6, "crates and barrels hold things")
+	var full: Array = []
+	for i in 9:
+		full.append([])
+	full[8] = ["res://data/items/stones.tres", 7, 0, 0.0]
+	home.put(&"crate", Vector2i(148, 100), 0, full)
 	var chest: Inventory = home.pieces[Vector3i(146, 100, thing)]["store"]
 	var stones := load("res://data/items/stones.tres") as ItemData
 	var had := 0
@@ -4393,7 +4398,7 @@ func _house_life_checks() -> void:
 	var now := 0
 	for key: Vector3i in home.pieces:
 		now += (home.pieces[key]["store"] as Inventory).count_of(stones) if home.pieces[key]["store"] else 0
-	_check(now == had + 7 and chest.count_of(stones) >= 99, "what an old game kept in a crate moves to a chest")
+	_check(now == had + 7 and chest.count_of(stones) >= 99, "what no longer fits in a crate moves to a chest")
 	# Fires.
 	var torch := home.pieces[Vector3i(152, 103, Furnishing.Layer.HUNG)]["lamp"] as Lamp
 	var hearth := home.pieces[Vector3i(152, 92, thing)]["lamp"] as Lamp
@@ -4517,7 +4522,7 @@ func _woodcutter_checks() -> void:
 		t += 2.0
 	_check(w.felled > trees, "the woodcutter fells a tree")
 	_check(kiln.logs + kiln.charcoal > 0, "puts the logs in the kiln (%d logs, %d charcoal)" % [kiln.logs, kiln.charcoal])
-	_check(tam.fed > fed and fires[3].is_lit(), "the lamplighter lights the fire that had gone out (%.0f s)" % t)
+	_check(tam.fed > fed and fires[3].is_lit(), "the lamplighter lights the fire that had gone out (%.0f s, fed %d, lit %s, at %s, he %s doing %s)" % [t, tam.fed - fed, fires[3].is_lit(), fires[3].global_position / 16.0, tam.knight.position / 16.0, tam.get("doing")])
 	await _town_checks(town, clock)
 	Engine.time_scale = 1.0
 	Settlement.at_work = false
@@ -5077,7 +5082,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	var ore_before := town.stored(&"iron_ore")
 	home.load_state(older)
 	await _frames(2)
-	_check(home.wall_at(Vector2i(136, 84)) == &"door", "a game from before the town was laid out anew gets the new one")
+	_check(home.wall_at(Vector2i(135, 83)) == &"door", "a game from before the town was laid out anew gets the new one")
 	_check(town.stored(&"iron_ore") >= mini(ore_before, 1), "with what lay in the old stores (%d)" % town.stored(&"iron_ore"))
 	for key: Vector3i in home.pieces.keys():
 		if home.pieces[key]["id"] == &"single_bed" and TownPlan.rect_of(&"tam").has_point(Vector2i(key.x, key.y)):
@@ -6092,7 +6097,8 @@ func _home_checks() -> void:
 		for r: Roof in h["roofs"]:
 			looks[r.look] = true
 			covers[r.stuff] = true
-	_check(looks.size() == 3 and covers.size() == 3, "walls of logs, stone and plaster, roofs of thatch, shingles and boards")
+	_check(looks.size() >= 6 and covers.size() >= 6, "walls and roofs of many kinds (%d, %d)" % [looks.size(), covers.size()])
+	_town_houses(home)
 	var hut := Vector2i(212, 118)
 	(get_first_node_in_group(&"fort") as Fort).clear_ground(Rect2(hut * 16, Vector2(8, 9) * 16.0))
 	for y in 5:
@@ -6224,6 +6230,66 @@ func _home_checks() -> void:
 	player.global_position = player.respawn_point
 	await _frames(3)
 	_check(home.map_tiles().is_empty() and not home.is_indoor(middle), "and all of it can go")
+
+
+## Every house of the town is its owner's: no two alike, all craftable; what a cover, a loft and the Deeds do.
+func _town_houses(home: Home) -> void:
+	var seen := {}
+	var kinds := {}
+	for id: StringName in TownPlan.BUILDINGS:
+		var b: Dictionary = TownPlan.BUILDINGS[id]
+		seen["%s %s %s" % [b["look"], b["roof"], b["rect"].size]] = true
+		var things := PackedStringArray()
+		for key: Vector3i in home.pieces:
+			if TownPlan.grounds_of(id).has_point(Vector2i(key.x, key.y)) and key.z >= Furnishing.Layer.THING:
+				var kind := String(home.pieces[key]["id"])
+				if not things.has(kind):
+					things.append(kind)
+		things.sort()
+		kinds[",".join(things)] = true
+	_check(seen.size() == TownPlan.BUILDINGS.size() and kinds.size() == seen.size(), "no two houses of the town are alike")
+	var bare := PackedStringArray()
+	for file in ResourceLoader.list_directory("res://data/home"):
+		var d := load("res://data/home/" + file) as Furnishing
+		if d and not (ResourceLoader.exists("res://data/recipes/home_%s.tres" % d.id) and ResourceLoader.exists(Home.ITEM % d.id)):
+			bare.append(String(d.id))
+	_check(bare.is_empty(), "everything in them can be crafted (%s)" % ", ".join(bare))
+	var ring := {}
+	for c in TownPlan.wall_cells():
+		ring[c] = ring.get(c, 0) + 1
+	var open := 0
+	for c: Vector2i in ring:
+		var sides := 0
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			sides += 1 if ring.has(c + step) else 0
+		open += 1 if sides < 2 else 0
+	_check(open == 0 and ring.size() > 100, "the town's wall is closed all round (%d cells)" % ring.size())
+	var shed := Vector3i.ZERO
+	var picked := Vector3i.ZERO
+	for key: Vector3i in home.pieces:
+		if key.z == Furnishing.Layer.COVER and home.pieces[key]["id"] == &"shed_stone":
+			shed = key
+		if (home.pieces[key]["data"] as Furnishing).use == &"pick":
+			picked = key
+	_check(shed != Vector3i.ZERO and Home.sheltered(self, Vector2(shed.x + 2, shed.y + 1) * 16.0) and not home.is_indoor(Vector2i(shed.x + 2, shed.y + 1)), "the smith works under a roof on posts")
+	var player := get_first_node_in_group(&"player") as Player
+	player.whet(5.0)
+	_check(player.equipment.whet.get(&"offense", 0) == 2, "the grindstone puts an edge on his blades")
+	player.whet(0.0)
+	_check(player.equipment.whet.is_empty(), "which wears off")
+	if picked != Vector3i.ZERO:
+		var p: Dictionary = home.pieces[picked]
+		p["picked"] = -1
+		var gives: Dictionary = (p["data"] as Furnishing).gives
+		var item := load("res://data/items/%s.tres" % gives.keys()[0]) as ItemData
+		var had := player.inventory.count_of(item)
+		Deeds.at(home, picked, p)
+		var after := player.inventory.count_of(item)
+		Deeds.at(home, picked, p)
+		_check(after > had and player.inventory.count_of(item) == after, "a rack or a pot gives once a day")
+		player.inventory.take(item, after - had)
+	else:
+		_check(false, "something to pick in the yards")
 
 
 ## The farm's small life: who is out when, sparrows, bees, the mouse and the owl, snails, grasshoppers, crickets, the scarecrow's coat.

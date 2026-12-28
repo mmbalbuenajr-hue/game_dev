@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_dcm4a"]
+
+[resource]
+script = ExtResource("1_dcm4a")
+id = &"box_bed"
+size = Vector2i(3, 2)
+pics = PackedStringArray("box_bed")
+shelf_at = PackedVector2Array()
+use = &"sleep"
+words = PackedStringArray()
+places = PackedVector2Array(17, 26, 29, 26)
+blanket = 29

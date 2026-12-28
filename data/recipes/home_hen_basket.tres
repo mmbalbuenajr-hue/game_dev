@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_0a5xx"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="2_klcp4"]
+[ext_resource type="Resource" path="res://data/items/hay.tres" id="3_8yv16"]
+[ext_resource type="Resource" path="res://data/items/home_hen_basket.tres" id="4_2qsgv"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_nhvs6"]
+
+[resource]
+script = ExtResource("5_nhvs6")
+id = &"home_hen_basket"
+result = ExtResource("4_2qsgv")
+result_count = 1
+ingredients = Array[ExtResource("1_0a5xx")]([ExtResource("2_klcp4"), ExtResource("3_8yv16")])
+amounts = PackedInt32Array(4, 1)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Farmyard"
+enabled = true
+taught_by = &""

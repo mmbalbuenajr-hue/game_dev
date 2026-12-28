@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_shh0q"]
+
+[resource]
+script = ExtResource("1_shh0q")
+id = &"gem_cabinet"
+size = Vector2i(2, 1)
+pics = PackedStringArray("gem_cabinet")
+slots = 12
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()

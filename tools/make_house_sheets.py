@@ -16,7 +16,7 @@ SRC = os.path.join(HERE, "assets/art/home/source")
 _sheets, _cells = {}, {}
 
 # sheet: rows, columns
-GRID = {"furniture": (5, 6), "objects": (5, 6), "works": (4, 4), "parts": (4, 6)}
+GRID = {"furniture": (5, 6), "objects": (5, 6), "works": (4, 4), "parts": (4, 6), "trades": (5, 6), "rooms": (5, 6), "sheds": (3, 3)}
 # name: sheet, cell, width in px, height (0: as it comes), see-through (its gaps stay open)
 PIECES = {
     "single_bed": ("furniture", (0, 0), 28, 43, 0), "double_bed": ("furniture", (0, 1), 46, 44, 0), "straw_bed": ("furniture", (0, 2), 30, 22, 0),
@@ -49,11 +49,33 @@ PIECES = {
     "rain_barrel": ("parts", (2, 4), 15, 20, 0), "clothes_line": ("parts", (3, 0), 47, 31, 1), "cart_wheel": ("parts", (3, 1), 20, 21, 1),
     "crest": ("parts", (3, 2), 15, 20, 0), "yard_tools": ("parts", (3, 4), 22, 25, 1), "tool_board": ("parts", (3, 5), 18, 18, 1),
     "ladder": ("parts", (1, 5), 10, 42, 1),
+    # each trade's own, out of doors
+    "grindstone": ("trades", (0, 0), 30, 0, 1), "quench_trough": ("trades", (0, 1), 36, 0, 0), "iron_rack": ("trades", (0, 2), 30, 0, 1), "smith_stump": ("trades", (0, 3), 26, 0, 0),
+    "ore_barrow": ("trades", (0, 4), 36, 0, 1), "pick_rack": ("trades", (0, 5), 28, 0, 1), "pit_props": ("trades", (1, 0), 34, 0, 0), "sawhorse": ("trades", (1, 1), 32, 0, 1),
+    "shaving_horse": ("trades", (1, 2), 32, 0, 1), "plank_stack": ("trades", (1, 3), 36, 0, 0), "wheelwright": ("trades", (1, 4), 36, 0, 1), "saw_log": ("trades", (1, 5), 36, 0, 0),
+    "net_poles": ("trades", (2, 0), 36, 0, 1), "upturned_boat": ("trades", (2, 1), 50, 0, 1), "eel_baskets": ("trades", (2, 2), 30, 0, 0), "oar_barrel": ("trades", (2, 3), 25, 0, 1),
+    "candle_rack": ("trades", (2, 4), 31, 0, 1), "tallow_kettle": ("trades", (2, 5), 22, 0, 1), "dye_tubs": ("trades", (3, 0), 40, 0, 0), "yarn_frame": ("trades", (3, 1), 36, 0, 1),
+    "saddle_rail": ("trades", (3, 2), 33, 0, 1), "manger": ("trades", (3, 3), 36, 0, 1), "cheese_press": ("trades", (3, 4), 28, 0, 1), "milk_yoke": ("trades", (3, 5), 31, 0, 1),
+    "wool_sacks": ("trades", (4, 0), 34, 0, 0), "notice_board": ("trades", (4, 1), 29, 0, 1), "town_bell": ("trades", (4, 2), 28, 0, 1), "archery_butt": ("trades", (4, 3), 28, 0, 1),
+    "herb_beds": ("trades", (4, 4), 46, 0, 0), "rose_trellis": ("trades", (4, 5), 28, 0, 1),
+    # rooms
+    "small_hearth": ("rooms", (0, 0), 42, 0, 0), "box_bed": ("rooms", (0, 1), 46, 0, 0), "bunk_bed": ("rooms", (0, 2), 42, 0, 1), "high_chair": ("rooms", (0, 3), 17, 0, 0),
+    "lectern": ("rooms", (0, 4), 20, 0, 1), "strongbox": ("rooms", (0, 5), 25, 0, 0), "ale_stand": ("rooms", (1, 0), 42, 0, 1), "tavern_table": ("rooms", (1, 1), 46, 0, 1),
+    "handcart": ("rooms", (1, 2), 44, 0, 1), "cloth_bales": ("rooms", (1, 3), 36, 0, 0), "great_scales": ("rooms", (1, 4), 26, 0, 1), "gem_cabinet": ("rooms", (1, 5), 36, 0, 0),
+    "smoke_rack": ("rooms", (2, 0), 34, 0, 1), "skull_poles": ("rooms", (2, 1), 28, 0, 1), "bow_stand": ("rooms", (2, 2), 27, 0, 1), "dovecote": ("rooms", (2, 3), 23, 0, 1),
+    "loft_stair": ("rooms", (2, 4), 31, 0, 1), "hen_basket": ("rooms", (2, 5), 20, 0, 0),
+    "sword_shield": ("rooms", (3, 0), 27, 0, 1), "boar_head": ("rooms", (3, 1), 17, 0, 0), "bottle_shelf": ("rooms", (3, 2), 27, 0, 1), "wall_lute": ("rooms", (3, 3), 27, 0, 1),
+    "tapestry": ("rooms", (3, 4), 28, 0, 0), "harness": ("rooms", (3, 5), 27, 0, 1), "ore_shelf": ("rooms", (4, 0), 30, 0, 1), "smith_board": ("rooms", (4, 1), 26, 0, 1),
+    "wall_net": ("rooms", (4, 2), 28, 0, 1), "cheese_shelf": ("rooms", (4, 3), 30, 0, 1), "onions": ("rooms", (4, 4), 24, 0, 1), "candle_shelf": ("rooms", (4, 5), 30, 0, 1),
+    # roofs on posts, and cloth on poles, to stand and work under (Furnishing.Layer.COVER)
+    "shed_shingle": ("sheds", (0, 0), 104, 0, 1), "shed_thatch": ("sheds", (0, 1), 106, 0, 1), "shed_stone": ("sheds", (0, 2), 102, 0, 1),
+    "awning_canvas": ("sheds", (1, 0), 88, 0, 1), "awning_red": ("sheds", (1, 1), 76, 0, 1), "awning_blue": ("sheds", (1, 2), 76, 0, 1),
 }
+NEW = ("trades", "rooms", "sheds")  # sheets whose pieces have their dark line already
 # In the sheet's own pixels.
 FIRES = {"nightstand": [(1341, 58)], "table_laid": [(594, 345)], "round_table": [(1136, 344)], "desk": [(1138, 577)], "hearth": [(180, 1048)],
-         "candle_stand": [(440, 869), (484, 838), (528, 869)], "books": [(736, 874)], "wall_torch": [(131, 1152)], "forge": [(190, 236)], "kitchen": [(318, 925)]}
-BEDS = {"single_bed": ([(144, 84)], 124), "double_bed": ([(398, 86), (505, 86)], 112)}  # heads; where the blanket begins
+         "candle_stand": [(440, 869), (484, 838), (528, 869)], "books": [(736, 874)], "wall_torch": [(131, 1152)], "forge": [(190, 236)], "kitchen": [(318, 925)], "small_hearth": [(160, 236)]}
+BEDS = {"box_bed": ([(425, 152), (487, 152)], 168), "bunk_bed": ([(682, 190)], 196), "single_bed": ([(144, 84)], 124), "double_bed": ([(398, 86), (505, 86)], 112)}  # heads; where the blanket begins
 SHELVES = {"bookshelf": ("furniture", [1294, 1330, 1367, 1403], [619, 692, 763], 8), "dresser": ("furniture", [1576, 1614, 1652, 1690], [614, 680], 8)}
 TWIGS = np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in "0f0a08 1a120d 2a1d12 7a5a28 a8823e cda858 e6ca80".split()], float)
 
@@ -117,7 +139,24 @@ def piece(name):
         a[..., 3] = nd.binary_fill_holes(a[..., 3] > 0)
     a = MENDED[name](a, b) if name in MENDED else a
     c, on = fit(a, w, h or round(w * a.shape[0] / a.shape[1]), 0.30 if open_ else 0.42)
-    return picture(c, on)
+    im = picture(c, on)
+    return meshed(im) if name == "net_poles" else im
+
+
+def meshed(im):
+    """The net between its poles, knot by knot (it is too fine to be made small)."""
+    im = im.copy()
+    q = im.load()
+    w, h = im.size
+    for x in range(5, w - 5):
+        sag = 6 + round(5 * (1 - ((x - w / 2) / (w / 2 - 5)) ** 2))
+        for y in range(sag, h - 6 - (x * 7 % 5)):
+            rope = y == sag
+            if rope or (x + y) % 5 == 0 or (x - y) % 5 == 0:
+                q[x, y] = ((150, 122, 84) if rope else (128, 106, 76) if (x + y) % 2 else (98, 80, 58)) + (255,)
+        if x % 7 == 3:
+            q[x, sag + 1] = (186, 120, 78, 255); q[x, sag] = (206, 146, 100, 255)
+    return im
 
 
 def spot(name, x, y, sheet_=None, cell=None, size=None):
@@ -127,6 +166,7 @@ def spot(name, x, y, sheet_=None, cell=None, size=None):
     else:
         w, h = size
     b = boxes(sheet_)[cell][0]
+    h = h or round(w * (b[2] - b[0]) / (b[3] - b[1]))
     return (x - b[1]) * w / (b[3] - b[1]), (y - b[0]) * h / (b[2] - b[0])
 
 
@@ -176,7 +216,13 @@ def barrel_only(a, b):
     return a
 
 
-MENDED = {
+def largest(a, b):
+    lab, n = nd.label(nd.binary_dilation(a[..., 3] > 0, iterations=2))
+    a[..., 3] *= lab == 1 + int(np.argmax(nd.sum(a[..., 3] > 0, lab, range(1, n + 1))))
+    return a
+
+
+MENDED = {"archery_butt": largest, 
     "chicken_coop": emptied((93, 1130, 146, 1201), (180, 1130, 232, 1201), (264, 1130, 313, 1201)),
     "goat_shed": emptied((526, 1128, 686, 1290)),
     "pigsty": emptied((1532, 1158, 1628, 1290)),
@@ -309,6 +355,8 @@ def write_data():
     """Pillows, blankets and shelf boards, from ANCHORS into the pieces' resources."""
     def put(n, key, value):
         p = os.path.join(HERE, "data/home/%s.tres" % n)
+        if not os.path.exists(p):
+            return  # (home_data_builder.gd makes it: run this once more after it)
         s = open(p).read()
         assert re.search(r"^%s = .*$" % key, s, re.M), (n, key)
         open(p, "w").write(re.sub(r"^%s = .*$" % key, lambda _: "%s = %s" % (key, value), s, flags=re.M))
@@ -390,25 +438,30 @@ def few(a, n=40):
     return np.round(F.flat(a, np.ones(a.shape[:2], bool), n)).astype("uint8")
 
 
+def _toned(a, tint, grey):
+    g = (a @ [0.3, 0.59, 0.11])[..., None]
+    return np.clip((g + (a - g) * (1 - grey)) * tint, 0, 255)
+
+
 def stuff():
     """name -> colours: slopes 320 x 208, the boards of a gable 224 x 96, walls 128 x 44, floors 128 x 128, tops of walls 64 x 16."""
     out = {}
     s = shrunk(swatch("roofs", 0, 0, 680), 136, 136) * np.array([0.96, 0.95, 0.88])
-    out["thatch"] = few(sewn(s, 320, 208, (64, 64), 18, 11))
+    out["thatch"] = few(sewn(s, 320, 208, (64, 64), 18, 11) * np.array([1.12, 1.10, 1.06]) + 6)
     s = shrunk(swatch("roofs", 1, 0, 680), 112, 112)
     out["shingle"] = few(sewn(s, 320, 208, (58, 58), 16, 12) * 1.12 + 4)
     s = shrunk(swatch("roofs", 0, 1, 680), 84, 104)
-    out["board"] = few(sewn(s, 320, 208, (104, 40), 10, 13) * np.array([1.0, 0.95, 0.9]))
+    out["board"] = few(sewn(s, 320, 208, (104, 40), 10, 13) * np.array([1.16, 1.06, 0.96]) + 5)
     s = shrunk(swatch("roofs", 1, 1, 680), 62, 96)
-    out["gable"] = few(sewn(s, 224, 96, (96, 34), 7, 14, False) * 1.05)
+    out["gable"] = few(sewn(s, 224, 96, (96, 34), 7, 14, False) * np.array([1.20, 1.08, 0.98]) + 5)
     s = shrunk(swatch("walls", 0, 0, 672), 88, 52)
-    out["wall_log"] = few(sewn(s, 128, 44, (44, 50), 12, 15, False) * np.array([0.92, 0.84, 0.76]))
+    out["wall_log"] = few(sewn(s, 128, 44, (44, 50), 12, 15, False) * np.array([1.04, 0.92, 0.82]) + 4)
     s = shrunk(swatch("walls", 1, 0, 672), 74, 66)[20:]
-    out["wall_stone"] = few(sewn(s, 128, 44, (44, 40), 12, 16, False) * 1.06)
+    out["wall_stone"] = few(sewn(s, 128, 44, (44, 40), 12, 16, False) * np.array([1.16, 1.12, 1.04]) + 4)
     s = shrunk(swatch("walls", 2, 0, 672), 72, 72)
     out["plaster"] = few(sewn(s, 224, 96, (44, 44), 12, 17), 44)
     s = shrunk(swatch("walls", 1, 1, 672), 58, 58)
-    out["floor_stone"] = few(sewn(s, 128, 128, (32, 32), 9, 18) * 0.86, 36)
+    out["floor_stone"] = few(sewn(s, 128, 128, (32, 32), 9, 18) * np.array([1.0, 0.96, 0.9]), 36)
     s = shrunk(swatch("walls", 2, 1, 672), 64, 64)
     out["top_stone"] = few(sewn(s, 64, 16, (16, 24), 6, 19) * 0.72, 24)
     # boards of all lengths, laid by hand
@@ -442,8 +495,20 @@ def stuff():
         f[y + h - 1] = f[y + h - 2] * 0.32
         y += h
         k += 1
-    out["floor_plank"] = few((f * 0.84 + f.mean((0, 1)) * 0.16) * np.array([0.84, 0.80, 0.77]), 36) # quiet, so that what stands on it shows
+    out["floor_plank"] = few((f * 0.84 + f.mean((0, 1)) * 0.16) * np.array([0.98, 0.91, 0.85]), 36) # quiet, so that what stands on it shows
     s = shrunk(swatch("roofs", 0, 1, 680)[120:480], 84, 44)
+    # the nine of oa_stuffs (3 x 3, 453 px each)
+    of = lambda c, r, w, h, tint=1.0, grey=0.0: _toned(shrunk(swatch("stuffs", c, r, 453, 6), w, h), tint, grey)
+    out["grey"] = out["shingle"]
+    tinted = lambda a, r, g, b: np.clip(a * np.array([r, g, b]), 0, 255).astype("uint8")
+    out["shingle"], out["red"], out["grey"] = tinted(out["grey"], 1.20, 1.02, 0.90), tinted(out["grey"], 1.27, 0.99, 0.84), tinted(out["grey"], 1.10, 1.10, 1.08)
+    out["turf"] = few(sewn(of(0, 0, 104, 104, np.array([1.0, 0.98, 0.92]), 0.12), 320, 208, (54, 54), 16, 32), 52)
+    out["slab"] = few(sewn(of(1, 0, 88, 88, np.array([0.96, 0.94, 0.90]), 0.1), 320, 208, (46, 46), 14, 33), 44)
+    out["wall_board"] = few(sewn(of(0, 1, 64, 64, np.array([0.98, 0.93, 0.86]), 0.1), 128, 44, (44, 34), 8, 34, False))
+    out["wall_ochre"] = few(sewn(of(1, 1, 88, 88, np.array([0.90, 0.93, 1.06]), 0.30), 224, 96, (48, 48), 14, 35), 44)
+    out["wall_white"] = few(sewn(of(2, 1, 96, 96, np.array([0.96, 0.94, 0.90]), 0.05), 128, 44, (44, 48), 14, 36, False), 48)
+    out["wall_ashlar"] = few(sewn(of(1, 2, 74, 74, np.array([1.0, 0.97, 0.90]), 0.1), 128, 44, (44, 38), 10, 37, False))
+    out["footing"] = few(sewn(of(2, 2, 62, 62, np.array([1.0, 0.97, 0.9]), 0.15), 128, 32, (32, 30), 9, 38, False))
     out["top_wood"] = few(sewn(s, 64, 16, (16, 24), 6, 21) * 0.62, 20)
     return out
 

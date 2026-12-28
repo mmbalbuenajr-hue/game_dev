@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_42xgd"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_g3y4y"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="3_lmu16"]
+[ext_resource type="Resource" path="res://data/items/home_ashlar_window.tres" id="4_j0hqd"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_rmyy1"]
+
+[resource]
+script = ExtResource("5_rmyy1")
+id = &"home_ashlar_window"
+result = ExtResource("4_j0hqd")
+result_count = 1
+ingredients = Array[ExtResource("1_42xgd")]([ExtResource("2_g3y4y"), ExtResource("3_lmu16")])
+amounts = PackedInt32Array(5, 1)
+cook_seconds = 0.0
+station = &"workbench"
+category = "House"
+enabled = true
+taught_by = &""

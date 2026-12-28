@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/dye_tubs.tres" id="1_y4rqr"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_dye_tubs.png" id="2_klsqn"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_xsrm5"]
+
+[resource]
+script = ExtResource("3_xsrm5")
+id = &"home_dye_tubs"
+display_name = "Dye Tubs"
+description = "Woad, madder and weld. Her hands are never clean."
+icon = ExtResource("2_klsqn")
+max_stack = 999
+furnishing = ExtResource("1_y4rqr")

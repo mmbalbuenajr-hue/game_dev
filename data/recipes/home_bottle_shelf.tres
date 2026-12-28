@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_p3kr2"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_qutwm"]
+[ext_resource type="Resource" path="res://data/items/marshwort.tres" id="3_qtx0q"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="4_0ji82"]
+[ext_resource type="Resource" path="res://data/items/home_bottle_shelf.tres" id="5_rf8vc"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_q14ky"]
+
+[resource]
+script = ExtResource("6_q14ky")
+id = &"home_bottle_shelf"
+result = ExtResource("5_rf8vc")
+result_count = 1
+ingredients = Array[ExtResource("1_p3kr2")]([ExtResource("2_qutwm"), ExtResource("3_qtx0q"), ExtResource("4_0ji82")])
+amounts = PackedInt32Array(1, 1, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "On the wall"
+enabled = true
+taught_by = &""

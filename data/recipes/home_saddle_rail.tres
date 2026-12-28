@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_tdr0w"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_e8wgu"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="3_g8uhw"]
+[ext_resource type="Resource" path="res://data/items/home_saddle_rail.tres" id="4_bv7dy"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_302s1"]
+
+[resource]
+script = ExtResource("5_302s1")
+id = &"home_saddle_rail"
+result = ExtResource("4_bv7dy")
+result_count = 1
+ingredients = Array[ExtResource("1_tdr0w")]([ExtResource("2_e8wgu"), ExtResource("3_g8uhw")])
+amounts = PackedInt32Array(2, 3)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

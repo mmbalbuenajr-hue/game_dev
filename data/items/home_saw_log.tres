@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/saw_log.tres" id="1_4hvp0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_saw_log.png" id="2_3fm6y"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_x0qcd"]
+
+[resource]
+script = ExtResource("3_x0qcd")
+id = &"home_saw_log"
+display_name = "Great Log and Saw"
+description = "It takes two, and they must like each other."
+icon = ExtResource("2_3fm6y")
+max_stack = 999
+furnishing = ExtResource("1_4hvp0")

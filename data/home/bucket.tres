@@ -6,3 +6,7 @@
 script = ExtResource("1_qej26")
 id = &"bucket"
 pics = PackedStringArray("bucket")
+shelf_at = PackedVector2Array()
+use = &"drink"
+words = PackedStringArray()
+places = PackedVector2Array()

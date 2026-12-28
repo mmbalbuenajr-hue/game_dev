@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_damue"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_4p4ao"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_2hkww"]
+[ext_resource type="Resource" path="res://data/items/home_oar_barrel.tres" id="4_4mvmk"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_oea1t"]
+
+[resource]
+script = ExtResource("5_oea1t")
+id = &"home_oar_barrel"
+result = ExtResource("4_4mvmk")
+result_count = 1
+ingredients = Array[ExtResource("1_damue")]([ExtResource("2_4p4ao"), ExtResource("3_2hkww")])
+amounts = PackedInt32Array(3, 4)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

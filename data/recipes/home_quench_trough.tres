@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_oie4s"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_w1lfs"]
+[ext_resource type="Resource" path="res://data/items/home_quench_trough.tres" id="3_p440w"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="4_q60vj"]
+
+[resource]
+script = ExtResource("4_q60vj")
+id = &"home_quench_trough"
+result = ExtResource("3_p440w")
+result_count = 1
+ingredients = Array[ExtResource("1_oie4s")]([ExtResource("2_w1lfs")])
+amounts = PackedInt32Array(5)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

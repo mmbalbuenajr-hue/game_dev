@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/tavern_table.tres" id="1_cs3mv"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_tavern_table.png" id="2_hkon1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_3nnar"]
+
+[resource]
+script = ExtResource("3_3nnar")
+id = &"home_tavern_table"
+display_name = "Tavern Table"
+description = "Out in the sun, with a bench before it."
+icon = ExtResource("2_hkon1")
+max_stack = 999
+furnishing = ExtResource("1_cs3mv")

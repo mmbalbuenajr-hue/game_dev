@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_c7m48"]
+
+[resource]
+script = ExtResource("1_c7m48")
+id = &"board_window"
+layer = 2
+pics = PackedStringArray("wall")
+wall = &"window"
+look = &"board"
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_kdbbj"]
+
+[resource]
+script = ExtResource("1_kdbbj")
+id = &"lectern"
+pics = PackedStringArray("lectern", "lectern:flip")
+shelf_at = PackedVector2Array()
+use = &"read"
+words = PackedStringArray("Boil marshwort till it sinks. Then wait.", "Never pick a mushroom that is prettier than you.", "The Duskwarden walks when the days are gone.", "Iron for wolves. Fire for roots. Running for the rest.", "He who writes with a candle at his sleeve writes once.")
+places = PackedVector2Array()

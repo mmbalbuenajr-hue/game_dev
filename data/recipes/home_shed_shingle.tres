@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_wqw8t"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_u1hyv"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_l58ut"]
+[ext_resource type="Resource" path="res://data/items/home_shed_shingle.tres" id="4_w0yt0"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_f6d00"]
+
+[resource]
+script = ExtResource("5_f6d00")
+id = &"home_shed_shingle"
+result = ExtResource("4_w0yt0")
+result_count = 1
+ingredients = Array[ExtResource("1_wqw8t")]([ExtResource("2_u1hyv"), ExtResource("3_l58ut")])
+amounts = PackedInt32Array(16, 6)
+cook_seconds = 0.0
+station = &"workbench"
+category = "House"
+enabled = true
+taught_by = &""

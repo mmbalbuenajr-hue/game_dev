@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/ale_stand.tres" id="1_my066"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_ale_stand.png" id="2_i337p"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_dvlm7"]
+
+[resource]
+script = ExtResource("3_dvlm7")
+id = &"home_ale_stand"
+display_name = "Barrels on a Stand"
+description = "Three kinds of ale, or one kind three times."
+icon = ExtResource("2_i337p")
+max_stack = 999
+furnishing = ExtResource("1_my066")

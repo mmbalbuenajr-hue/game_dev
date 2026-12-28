@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/wool_sacks.tres" id="1_eio5s"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_wool_sacks.png" id="2_jge2d"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_7cqfa"]
+
+[resource]
+script = ExtResource("3_7cqfa")
+id = &"home_wool_sacks"
+display_name = "Wool Sacks"
+description = "A whole flock, less the sheep."
+icon = ExtResource("2_jge2d")
+max_stack = 999
+furnishing = ExtResource("1_eio5s")

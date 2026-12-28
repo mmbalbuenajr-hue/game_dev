@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/town_bell.tres" id="1_fuhf5"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_town_bell.png" id="2_hl557"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_h8ij2"]
+
+[resource]
+script = ExtResource("3_h8ij2")
+id = &"home_town_bell"
+display_name = "Watch Bell"
+description = "One stroke for trouble. Two for a lot of it."
+icon = ExtResource("2_hl557")
+max_stack = 999
+furnishing = ExtResource("1_fuhf5")

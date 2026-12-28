@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_58u68"]
+
+[resource]
+script = ExtResource("1_58u68")
+id = &"tapestry"
+layer = 4
+size = Vector2i(2, 1)
+pics = PackedStringArray("tapestry")
+solid = false
+shelf_at = PackedVector2Array()
+words = PackedStringArray()
+places = PackedVector2Array()

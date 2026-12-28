@@ -136,6 +136,14 @@ def soil(tile: np.ndarray) -> np.ndarray:
     return base * np.array([0.74, 0.90, 1.0, 1.13, 1.5])[:, None]
 
 
+# Grass and trodden earth, dark to light (Manny: not gloomy; measured beside Stoneshard: olive-tan earth of middle brightness, warm yellowed greens).
+DAYLIGHT = {
+    "spring": ("3a4526 4e5c30 65733c 7f8a48 a0a65e", "4c3e2c 604f39 736147 806e53 97866a"),
+    "summer": ("3f4524 565c2e 6f7139 8a8744 aaa15c", "514130 66543b 7a674a 887557 9f8d6d"),
+    "autumn": ("463a20 625028 7f6834 9c8140 b99c57", "48392b 5b4836 6d5841 7b664d 937d61"),
+}
+
+
 def main() -> None:
     n = np.stack([lattice(256, 64), waves(256, 3, 26, 1.15), tufts(256), 0.2 + 0.8 * waves(256, 1, 5, 0.8)], -1)  # (the importer paints over colours where A is nearly 0)
     Image.fromarray(np.round(n * 255).astype(np.uint8), "RGBA").save(ART / "tilesets/forest/ground_noise.png")
@@ -143,22 +151,22 @@ def main() -> None:
     for season in ("spring", "summer", "autumn", "winter", "long_dusk"):
         t = np.array(Image.open(ART / f"seasons/{season}/forest_grass_dirt_16.png").convert("RGB"))
         green, bare = tones(t[48:64, 0:16], 1.25), soil(t[16:32, 32:48])
-        if season == "spring":  # young grass, not blue
-            green = green * np.array([1.22, 1.02, 0.74])
-        if season == "autumn":
-            green, bare = green * np.array([0.98, 1.04, 0.98]), bare * np.array([0.92, 1.24, 1.20])
+        if season in DAYLIGHT:  # (winter and The Long Dusk keep their own)
+            green, bare = (np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in cs.split()], float) for cs in DAYLIGHT[season])
         calm = 0.45 if season == "winter" else 0.9
         a = along(level(turf, 12, calm), green)
         b = along(level(earth, 12, calm), bare)
         soft = green * np.array({"spring": (0.94, 1.04, 0.84), "summer": (0.98, 0.99, 0.82), "autumn": (0.82, 0.98, 0.72), "winter": (1, 1, 1), "long_dusk": (0.86, 0.96, 1.12)}[season])
         c = along(level(moss, 12, calm), soft)
+        if season in DAYLIGHT:
+            c = (c * 0.8 + c.mean(-1, keepdims=True) * 0.2) * 0.84
         d = litter * {"spring": 0.80, "summer": 0.74, "autumn": 1.12, "winter": 0.8, "long_dusk": 0.62}[season]
         if season == "long_dusk":
             d = d.mean(-1, keepdims=True) * np.array([0.95, 0.82, 1.15])
         if season == "winter":  # only a hint of them under the snow
             d = a * 0.86 + d * 0.14
         elif season != "autumn":  # last year's, going to earth
-            d = d * 0.6 + b * 0.4
+            d = d * 0.34 + b * 0.66 * 0.96
         out = Image.fromarray(np.round(np.concatenate([a, b, c, d], 1)).clip(0, 255).astype(np.uint8))
         out = out.quantize(72, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
         out.save(ART / f"seasons/{season}/ground.png")

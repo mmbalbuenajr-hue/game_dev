@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_48gg3"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_gxfy2"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="3_w2o23"]
+[ext_resource type="Resource" path="res://data/items/home_cheese_press.tres" id="4_0tvxo"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_71qei"]
+
+[resource]
+script = ExtResource("5_71qei")
+id = &"home_cheese_press"
+result = ExtResource("4_0tvxo")
+result_count = 1
+ingredients = Array[ExtResource("1_48gg3")]([ExtResource("2_gxfy2"), ExtResource("3_w2o23")])
+amounts = PackedInt32Array(4, 6)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

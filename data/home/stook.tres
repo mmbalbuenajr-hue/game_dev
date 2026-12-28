@@ -7,4 +7,9 @@ script = ExtResource("1_0yela")
 id = &"stook"
 pics = PackedStringArray("stook", "stook:flip")
 shelf_at = PackedVector2Array()
+use = &"pick"
+gives = {
+"barley": 1
+}
+words = PackedStringArray()
 places = PackedVector2Array()

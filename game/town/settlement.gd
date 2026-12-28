@@ -422,7 +422,7 @@ func store_place(use: StringName) -> Vector2:
 ## The pieces of these kinds in a building or yard.
 func pieces_in(place: StringName, kinds: Array[StringName]) -> Array:
 	var out: Array = []
-	var r := TownPlan.rect_of(place)
+	var r := TownPlan.grounds_of(place)
 	if home:
 		for key: Vector3i in home.pieces:
 			if r.has_point(Vector2i(key.x, key.y)) and home.pieces[key]["id"] in kinds:

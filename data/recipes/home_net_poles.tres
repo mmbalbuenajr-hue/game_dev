@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_7ni3m"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="2_msp4g"]
+[ext_resource type="Resource" path="res://data/items/plant_fiber.tres" id="3_6wipe"]
+[ext_resource type="Resource" path="res://data/items/home_net_poles.tres" id="4_andkv"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_f6ufk"]
+
+[resource]
+script = ExtResource("5_f6ufk")
+id = &"home_net_poles"
+result = ExtResource("4_andkv")
+result_count = 1
+ingredients = Array[ExtResource("1_7ni3m")]([ExtResource("2_msp4g"), ExtResource("3_6wipe")])
+amounts = PackedInt32Array(4, 8)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_bv8b1"]
+
+[resource]
+script = ExtResource("1_bv8b1")
+id = &"tavern_table"
+size = Vector2i(3, 1)
+pics = PackedStringArray("tavern_table")
+shelf_at = PackedVector2Array()
+use = &"sit"
+words = PackedStringArray()
+places = PackedVector2Array(-12, 3, 12, 3)
+seat_height = 5

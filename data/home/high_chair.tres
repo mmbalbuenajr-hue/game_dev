@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_l3so6"]
+
+[resource]
+script = ExtResource("1_l3so6")
+id = &"high_chair"
+pics = PackedStringArray("high_chair")
+shelf_at = PackedVector2Array()
+use = &"sit"
+words = PackedStringArray()
+places = PackedVector2Array(0, 0)
+seat_height = 5

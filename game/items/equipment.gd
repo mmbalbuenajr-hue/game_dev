@@ -20,6 +20,7 @@ var meal: Dictionary = {}
 
 ## What the bard's last song adds while it is in his ears (Player.song).
 var song: Dictionary = {}
+var whet: Dictionary = {} ## what a fresh edge gives (Player.whet)
 
 var _items: Dictionary = {} # ItemData.Slot -> ItemData
 
@@ -90,7 +91,7 @@ func set_bonus_stats() -> Dictionary:
 		var b := armor_set.bonus_for(int(counts[armor_set.id]))
 		for k: StringName in b:
 			total[k] = float(total.get(k, 0.0)) + float(b[k])
-	for gift: Dictionary in [meal, song] + _charms():
+	for gift: Dictionary in [meal, song, whet] + _charms():
 		for k: Variant in gift:
 			total[StringName(k)] = float(total.get(StringName(k), 0.0)) + float(gift[k])
 	return total

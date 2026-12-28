@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/shed_thatch.tres" id="1_axaln"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_shed_thatch.png" id="2_hd3x6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_g6gk6"]
+
+[resource]
+script = ExtResource("3_g6gk6")
+id = &"home_shed_thatch"
+display_name = "Thatched Shed Roof"
+description = "Straw on four posts. A fire under it stays dry."
+icon = ExtResource("2_hd3x6")
+max_stack = 999
+furnishing = ExtResource("1_axaln")

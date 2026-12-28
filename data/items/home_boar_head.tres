@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/boar_head.tres" id="1_rinbj"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_boar_head.png" id="2_upwlv"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_hwoy0"]
+
+[resource]
+script = ExtResource("3_hwoy0")
+id = &"home_boar_head"
+display_name = "Boar's Head"
+description = "He looks as surprised as he was."
+icon = ExtResource("2_upwlv")
+max_stack = 999
+furnishing = ExtResource("1_rinbj")

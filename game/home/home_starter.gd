@@ -19,6 +19,7 @@ const INSIDE: Array = [
 	["chair", Vector2i(153, 100), 2], ["chair", Vector2i(154, 100), 2], ["chair", Vector2i(151, 99), 1], ["chair", Vector2i(156, 99), 3],
 	["candle_stand", Vector2i(149, 98), 0],
 	["potted_herb", Vector2i(161, 98), 0], ["candle_stand", Vector2i(158, 97), 0], ["chest", Vector2i(160, 99), 0], ["chest", Vector2i(160, 101), 0],
+	["chest", Vector2i(146, 95), 0], ["chest", Vector2i(148, 95), 0], ["chest", Vector2i(150, 95), 0], ["chest", Vector2i(155, 102), 0],
 	["chest", Vector2i(149, 100), 0], ["chest", Vector2i(157, 102), 0], ["chest", Vector2i(157, 100), 0], ["keg", Vector2i(150, 102), 0],
 	["wall_torch", Vector2i(152, 103), 1], ["wall_torch", Vector2i(155, 103), 0], ["banner", Vector2i(150, 103), 0], ["banner", Vector2i(156, 103), 0],
 ]
@@ -106,18 +107,28 @@ static func _raise(home: Home, b: Dictionary) -> void:
 	var r: Rect2i = b["rect"]
 	var look: String = b["look"]
 	var parted: int = b.get("inner_x", -1)
-	for y in r.size.y:
-		for x in r.size.x:
+	var whole := r.merge(b["wing"]) if b.has("wing") else r
+	for y in whole.size.y:
+		for x in whole.size.x:
 			var at := Vector2i(x, y)
+			if not TownPlan.covers(b, r.position + at):
+				continue
 			home.put(b["floor_right"] if parted >= 0 and x > parted else b["floor"], r.position + at)
-			if x == 0 or y == 0 or x == r.size.x - 1 or y == r.size.y - 1:
+			if range(9).any(func(k: int) -> bool: return not TownPlan.covers(b, r.position + at + Vector2i(k % 3 - 1, k / 3 - 1))):
 				home.put(StringName(look + ("door" if at in b["doors"] else "window" if at in b["windows"] else "wall")), r.position + at)
 			elif x == parted:
 				home.put(StringName(look + ("door" if y == int(b["inner_door"]) else "wall")), r.position + at)
 	for row: Array in b["things"]:
 		var at: Vector2i = r.position + (row[1] as Vector2i)
-		home.put(StringName(row[0]), at, row[2], (row[3] as Array).map(func(e: Array) -> Array: return ["res://data/items/%s.tres" % e[0], e[1], 0, 0.0] if not e.is_empty() else []) if row.size() > 3 else [])
+		home.put(StringName(row[0]), at, row[2], _contents(row))
 		home.stock_fire(at, home.kind(StringName(row[0])))
+	for row: Array in b.get("out", []):
+		home.put(StringName(row[0]), row[1], row[2], _contents(row))
+		home.stock_fire(row[1], home.kind(StringName(row[0])))
+
+
+static func _contents(row: Array) -> Array:
+	return (row[3] as Array).map(func(e: Array) -> Array: return ["res://data/items/%s.tres" % e[0], e[1], 0, 0.0] if not e.is_empty() else []) if row.size() > 3 else []
 
 
 ## Every piece there is, in the order of the workbench's tabs, as storage slots.

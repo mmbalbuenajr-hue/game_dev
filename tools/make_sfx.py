@@ -911,6 +911,26 @@ def _voice(rng: np.random.Generator, pitch: np.ndarray, env: np.ndarray, breath:
     return x * env
 
 
+def town_bell(seed: int) -> np.ndarray:
+    """The guard's bell: one good stroke that hangs in the air."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(2.4)
+    f = rng.uniform(430, 440)
+    bell = sum(a * np.sin(2 * np.pi * f * m * t + rng.uniform(0, 6)) * np.exp(-t / d) for m, a, d in ((0.5, 0.5, 1.1), (1, 0.7, 0.8), (1.19, 0.35, 0.6), (1.5, 0.25, 0.5), (2.0, 0.4, 0.42), (2.74, 0.22, 0.24), (4.1, 0.12, 0.1)))
+    clap = band(rng.normal(0, 1, t.size), 900, 5000) * np.exp(-t / 0.012) * 0.6
+    return finish((bell + clap) * np.minimum(1.0, t / 0.002) * np.minimum(1.0, (2.4 - t) / 0.4), 0.42)
+
+
+def lute_string(seed: int) -> np.ndarray:
+    """One plucked gut string."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.9)
+    f = 293.7
+    tone = sum(np.sin(2 * np.pi * f * m * (1 + 0.0006 * m) * t) * np.exp(-t * (3.2 + 1.7 * m)) / m ** 1.1 for m in range(1, 9))
+    nail = band(rng.normal(0, 1, t.size), 1200, 6000) * np.exp(-t / 0.006) * 0.35
+    return finish((tone + nail) * np.minimum(1.0, t / 0.002), 0.34)
+
+
 def horse_neigh(seed: int) -> np.ndarray:
     """A whinny: it leaps up high, then shakes its way down into a nicker."""
     rng = np.random.default_rng(seed)
@@ -1129,6 +1149,8 @@ SETS = {
     "sparrow_chirp": (sparrow_chirp, 4),
     "mouse_squeak": (mouse_squeak, 2),
     "owl_screech": (owl_screech, 2),
+    "town_bell": (town_bell, 1),
+    "lute_string": (lute_string, 2),
 }
 
 

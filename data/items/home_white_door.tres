@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/white_door.tres" id="1_7nmdt"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_white_door.png" id="2_a2dpy"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_1ikjr"]
+
+[resource]
+script = ExtResource("3_1ikjr")
+id = &"home_white_door"
+display_name = "Limewashed Doorway"
+description = "For a limewashed wall. Two side by side make a wide one."
+icon = ExtResource("2_a2dpy")
+max_stack = 999
+furnishing = ExtResource("1_7nmdt")

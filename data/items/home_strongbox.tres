@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/strongbox.tres" id="1_ps1s7"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_strongbox.png" id="2_7pf81"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_dl5fc"]
+
+[resource]
+script = ExtResource("3_dl5fc")
+id = &"home_strongbox"
+display_name = "Strongbox"
+description = "Holds 20 things. The lock is mostly for show."
+icon = ExtResource("2_7pf81")
+max_stack = 999
+furnishing = ExtResource("1_ps1s7")

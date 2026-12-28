@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_bgsvd"]
+[ext_resource type="Resource" path="res://data/items/stones.tres" id="2_r3evo"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="3_h2h7l"]
+[ext_resource type="Resource" path="res://data/items/home_small_hearth.tres" id="4_3i7hd"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_s5wow"]
+
+[resource]
+script = ExtResource("5_s5wow")
+id = &"home_small_hearth"
+result = ExtResource("4_3i7hd")
+result_count = 1
+ingredients = Array[ExtResource("1_bgsvd")]([ExtResource("2_r3evo"), ExtResource("3_h2h7l")])
+amounts = PackedInt32Array(12, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Fire and light"
+enabled = true
+taught_by = &""

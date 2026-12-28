@@ -7,5 +7,7 @@ script = ExtResource("1_6bn5e")
 id = &"canvas_pile"
 size = Vector2i(3, 1)
 pics = PackedStringArray("canvas_pile", "canvas_pile:flip")
+slots = 8
 shelf_at = PackedVector2Array()
+words = PackedStringArray()
 places = PackedVector2Array()

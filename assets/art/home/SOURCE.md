@@ -32,4 +32,8 @@ Model `gpt-image-2-5-sunburst`. Walls, roofs, floors, doors, windows and nearly 
 | oa_furniture.png | 5 x 6 furniture | uk5yx51As3XnMobvQXZd |
 | oa_objects.png | 5 x 6 household and yard things | wbWsylA0nywdiEQCOwy4 |
 | oa_works.png | workshops, kitchen, animal houses, well | ywJcW3vaqBvZKYVpSRVC |
+| oa_stuffs.png | turf, stone slabs, weathered boards, limewash, palisade logs, ashlar, footing stones | pxLqxHUJL7MyYBKTM02u |
+| oa_trades.png | 5 x 6 craftsmen's pieces for the yards | UbDHf9GUJqU6yLevZDV2 |
+| oa_rooms.png | 5 x 6 household, shop and wall-hung pieces | JyMw8iNqQWIamIiGBwl0 |
+| oa_sheds.png | open sheds, awnings, tower cabin, gate doors and roof | lpnGETdjV7T4GzMW6fsm |
 | oa_parts.png | doors, windows, chimneys, dormers, ivy, lean-tos, laundry, tools | 0lMACtvq1HpMT2ID3pPX |

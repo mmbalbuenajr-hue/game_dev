@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/shed_shingle.tres" id="1_jauiu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_shed_shingle.png" id="2_kg5dv"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_44e0g"]
+
+[resource]
+script = ExtResource("3_44e0g")
+id = &"home_shed_shingle"
+display_name = "Shingled Shed Roof"
+description = "Four posts and a roof. Work under it in any weather."
+icon = ExtResource("2_kg5dv")
+max_stack = 999
+furnishing = ExtResource("1_jauiu")

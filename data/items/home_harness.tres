@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/harness.tres" id="1_wcv2k"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_harness.png" id="2_b1cl0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_myl1e"]
+
+[resource]
+script = ExtResource("3_myl1e")
+id = &"home_harness"
+display_name = "Harness on Pegs"
+description = "Collar, bridle, and a smell of horse."
+icon = ExtResource("2_b1cl0")
+max_stack = 999
+furnishing = ExtResource("1_wcv2k")

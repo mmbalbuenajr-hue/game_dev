@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/small_hearth.tres" id="1_6bxlp"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_small_hearth.png" id="2_ik3rf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_truw4"]
+
+[resource]
+script = ExtResource("3_truw4")
+id = &"home_small_hearth"
+display_name = "Cottage Hearth"
+description = "Small, smoky, and the best place in the house."
+icon = ExtResource("2_ik3rf")
+max_stack = 999
+furnishing = ExtResource("1_6bxlp")

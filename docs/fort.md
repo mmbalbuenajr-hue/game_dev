@@ -26,8 +26,11 @@ Items `wooden_wall` / `wooden_gate` / `wooden_tower` / `wooden_stairs` (`ItemDat
 - Drawing order: each piece has a `back` node on its north edge (walkway, far stakes) and a `front` node on its south
   edge (log face, near stakes); towers a `roof` too. Gates draw their walkway in front, over whoever passes under,
   unless he is up there himself. What hides him turns see-through (`_fade_over`).
+- The palisade (0.1.152): eight kinds of every wall piece (`_variant`), trunks of uneven thickness, height and lean cut from the OpenArt sheets by `make_house_sheets.py`, weathered,
+  mossy at the foot, on field stones (`FOOT` px before the wall's line), withies round the rail; roofs on towers and gates. In winter snow lies on them (`fort()` in
+  `make_season_art.py`: run it after `make_fort_art.py`).
 - Physics: pieces are solid on layer world; stairs have rails there and a full block on layer 8 `stairs` for monsters.
-- The camp's own walls: `CAMP`, `CAMP_TOWERS`, `CAMP_GATES`, `CAMP_STAIRS` (cells). They are ordinary pieces. A save
+- The camp's own walls: `TownPlan.wall_cells()`, `TOWERS`, `GATES`, `STAIRS` (cells). They are ordinary pieces. A save
   keeps every piece; a save from before the camp was laid out anew (`TOWN_PLAN`) gets the new walls and keeps his own outside. `Fort.starter = false` in tests: open ground.
 - Co-op events: `fort_piece`, `fort_stairs`, `fort_gone`, `fort_gate`; his height goes with his state.
 

@@ -7,4 +7,6 @@ script = ExtResource("1_vtugi")
 id = &"rain_barrel"
 pics = PackedStringArray("rain_barrel")
 shelf_at = PackedVector2Array()
+use = &"drink"
+words = PackedStringArray()
 places = PackedVector2Array()

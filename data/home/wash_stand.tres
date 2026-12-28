@@ -7,3 +7,7 @@ script = ExtResource("1_i024y")
 id = &"wash_stand"
 size = Vector2i(2, 1)
 pics = PackedStringArray("wash_stand")
+shelf_at = PackedVector2Array()
+use = &"wash"
+words = PackedStringArray()
+places = PackedVector2Array()

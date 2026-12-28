@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/pick_rack.tres" id="1_mnhne"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_pick_rack.png" id="2_4r84f"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_jn7dr"]
+
+[resource]
+script = ExtResource("3_jn7dr")
+id = &"home_pick_rack"
+display_name = "Miner's Rack"
+description = "Picks, shovels and a coil of rope."
+icon = ExtResource("2_4r84f")
+max_stack = 999
+furnishing = ExtResource("1_mnhne")

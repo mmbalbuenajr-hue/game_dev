@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/plank_stack.tres" id="1_byyii"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_plank_stack.png" id="2_0avdq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_liebd"]
+
+[resource]
+script = ExtResource("3_liebd")
+id = &"home_plank_stack"
+display_name = "Stacked Planks"
+description = "With sticks between, so they dry straight."
+icon = ExtResource("2_0avdq")
+max_stack = 999
+furnishing = ExtResource("1_byyii")

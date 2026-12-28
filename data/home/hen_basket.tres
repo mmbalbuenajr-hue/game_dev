@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Furnishing" format=3]
+
+[ext_resource type="Script" path="res://game/home/furnishing.gd" id="1_mvl71"]
+
+[resource]
+script = ExtResource("1_mvl71")
+id = &"hen_basket"
+pics = PackedStringArray("hen_basket")
+shelf_at = PackedVector2Array()
+use = &"pick"
+gives = {
+"egg": 1
+}
+words = PackedStringArray()
+places = PackedVector2Array()

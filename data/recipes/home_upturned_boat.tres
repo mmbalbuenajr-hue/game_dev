@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_4yy3t"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_cua0f"]
+[ext_resource type="Resource" path="res://data/items/sticks.tres" id="3_sm5pi"]
+[ext_resource type="Resource" path="res://data/items/home_upturned_boat.tres" id="4_q7cvc"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_436oe"]
+
+[resource]
+script = ExtResource("5_436oe")
+id = &"home_upturned_boat"
+result = ExtResource("4_q7cvc")
+result_count = 1
+ingredients = Array[ExtResource("1_4yy3t")]([ExtResource("2_cua0f"), ExtResource("3_sm5pi")])
+amounts = PackedInt32Array(8, 2)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

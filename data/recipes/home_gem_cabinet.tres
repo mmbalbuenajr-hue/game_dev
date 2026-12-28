@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_5se7h"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_6dncg"]
+[ext_resource type="Resource" path="res://data/items/garnet.tres" id="3_7icrm"]
+[ext_resource type="Resource" path="res://data/items/home_gem_cabinet.tres" id="4_nkgvv"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_6m0na"]
+
+[resource]
+script = ExtResource("5_6m0na")
+id = &"home_gem_cabinet"
+result = ExtResource("4_nkgvv")
+result_count = 1
+ingredients = Array[ExtResource("1_5se7h")]([ExtResource("2_6dncg"), ExtResource("3_7icrm")])
+amounts = PackedInt32Array(6, 1)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""

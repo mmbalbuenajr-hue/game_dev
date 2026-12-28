@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/skull_poles.tres" id="1_hbmtd"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_skull_poles.png" id="2_3aysa"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_njdue"]
+
+[resource]
+script = ExtResource("3_njdue")
+id = &"home_skull_poles"
+display_name = "Skull on Poles"
+description = "It says: a hunter lives here."
+icon = ExtResource("2_3aysa")
+max_stack = 999
+furnishing = ExtResource("1_hbmtd")

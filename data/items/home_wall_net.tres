@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Resource" path="res://data/home/wall_net.tres" id="1_23qid"]
+[ext_resource type="Texture2D" path="res://assets/art/items/home_wall_net.png" id="2_lnvwj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_wob3b"]
+
+[resource]
+script = ExtResource("3_wob3b")
+id = &"home_wall_net"
+display_name = "Net and Dried Pike"
+description = "The one that did not get away."
+icon = ExtResource("2_lnvwj")
+max_stack = 999
+furnishing = ExtResource("1_23qid")

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_d6n6d"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_distd"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="3_jb0dg"]
+[ext_resource type="Resource" path="res://data/items/home_pick_rack.tres" id="4_yu6lf"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_1bkfc"]
+
+[resource]
+script = ExtResource("5_1bkfc")
+id = &"home_pick_rack"
+result = ExtResource("4_yu6lf")
+result_count = 1
+ingredients = Array[ExtResource("1_d6n6d")]([ExtResource("2_distd"), ExtResource("3_jb0dg")])
+amounts = PackedInt32Array(2, 1)
+cook_seconds = 0.0
+station = &"workbench"
+category = "Trades"
+enabled = true
+taught_by = &""
