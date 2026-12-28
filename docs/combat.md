@@ -27,13 +27,11 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
 - **DamageTypes**: physical `slash`, `blunt`, `pierce` (reduced by armor); elemental `fire`, `frost`,
   `lightning`, `earth` (not reduced by armor). Any new type is just a new StringName.
 - **AttackData** (`data/attacks/*.tres`) describes one attack:
-  - its animation and how fast it plays (`speed_scale`, 1.8 for the sword and shield, 1 for the Rising Rampart, whose clip has 60 frames a second), hit frames and
+  - its animation and how fast it plays (`speed_scale`, 1.8 for the sword and shield, 1.5 for the Shield Slam), hit frames and
     named events per frame;
   - delivery (`MELEE`, `MULTI_HIT`, `PROJECTILE`, `AREA`, `ZONE`) and shape (arc / line / circle);
   - damage scale and split by type, flat extras, poise damage, armor penetration, stagger power,
     knockback, crowd control, and status effects with their amounts;
-  - `hit_once` (its hit frames are one long blow: nobody is hit twice) with `reach_steps` (how far it reaches on each of
-    them), `launch` (px a light foe is thrown up; looks only), `impact_kind` and `hit_sound` (its own look and sound on a hit);
   - lunge distance over frames, stamina, buffer and cancel frames, hitstop, camera shake and effect.
 - **WeaponClass** (`data/weapon_classes/*.tres`) holds:
   - the input map;
@@ -147,38 +145,36 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
 | L | 3 | Heavy Cut (until the finisher is made) |
 | H (right click) | 1 | Shield Bash |
 | H | 2 | Shield Swipe |
-| H | 3 | **Rising Rampart** (the HHH finisher) |
+| H | 3 | **Shield Slam** (the HHH finisher) |
 
 - **Shield Bash**: shield 4 blunt; poise 14, stagger 1.5; 6 px lunge.
 - **Shield Swipe**: × 0.9 blunt; poise 10; 85° arc; applies 1 stack of Armor Break (−3 armor, up to
   3 stacks).
 - **Heavy Cut**: × 1.4 slash; poise 16; 30% penetration; stagger 1.8; 40 bleed buildup; 8 px lunge.
 - **Heavy Sweep**: multi-hit on 2 frames, × 0.7 each; 115° arc; 25 bleed buildup each.
-- **Rising Rampart** (finisher HHH: three right clicks; `data/attacks/rising_rampart.tres`, clip `shield_rampart`, 54 frames
-  at 60 a second, 0.9 s; it took the place of the Shield Slam): he sinks onto his rear leg with the shield beside his knee,
-  then drives it up and forward with his whole body, up on his rear toes with the shield above his helm.
-  For breaking a foe's footing, not for damage:
-  - × 1.2 of the shield's power, blunt (below every sword hit); poise 36, the highest of all; stagger 2.6;
-  - a 1 s stun through the crowd-control rules: 1 / 0.6 / 0.3 s, then 6 s immune; `cc_resistance` shortens it; bosses are
-    never stunned: they take only the poise damage;
-  - knockback 130, times what the monster takes (`MonsterData.knockback`, its weight). Light foes hop up (`launch` 11 px,
-    `Monster.throw_up`): a slime flies, a rootling or a boar is barely lifted, bosses not at all. Looks only; co-op
-    guests see it too (`mhop`);
-  - hit area: a short arc in front (32° to either side, 21 px growing to 25), frames 27-29, each foe once; an 8 px step on frames 20-27;
-  - aim locked; Shift or Space cancel it at any point; the next attack is buffered from frame 34, cancels from 44; then the
-    combo starts over.
-  - Looks, each a layer of its own: `RampartFx` (dust under the rear foot and faint lines in the coil; the silver-white
-    band with bright edges, shield copies and lines of air on the way up; dust at the feet), read from the clip's own hand
-    positions so it always lies on the shield's path; seen from behind it is drawn beyond him. On the foe `ImpactFx`
-    `rampart` where the shield meets it: white flash, bursting lines, white and dull gold sparks. Hitstop 0.12 s, shake 3.5.
-  - Sounds: `rampart_step` (the foot), the whoosh, `rising_rampart` (thump, boards, iron; only when it hits).
-  - Clip: `tools/make_rising_rampart.py` (key poses and easing in `KEYS`), then `tools/make_skeleton.py shield_rampart`, an
-    import, `tools/rising_rampart_builder.gd`. Clips of 60 frames keep their hands as posed (`SMOOTH_ANIMS`).
+- **Shield Slam** (finisher HHH, a special: `data/attacks/shield_slam.tres`, clip `shield_slam`, 12
+  frames, about 0.65 s at speed 1.5): a "SHIELD SLAM!" chat bubble pops over his head (`AttackData.callout`,
+  `SpeechBubble`); he lifts the shield high overhead (a golden glint and motes on it, `shield_glint`),
+  holds it at the peak, then drives it into the ground in a deep crouch and rises back to guard. The
+  impact sends out a circular shockwave that staggers everything round him (`ShockwaveEffect`: a
+  white-gold flash, a gold ring racing out to the hit radius and a pale echo ring, glowing cracks that
+  split the ground, a ring of dust, thrown rocks and dirt that bounce, a fountain of sparks; hitstop
+  0.13 s, camera shake 3, the `shield_slam` sound: thud, clang, earth crack, rumble, debris).
+  Built for interrupting and breaking poise, not for damage:
+  - × 1.2 of the shield's power, blunt (below every sword hit);
+  - poise 34, +50% against a foe caught winding up or attacking (`interrupt_poise_bonus`);
+    stagger 2.6 (beats the rootling's interrupt resistance);
+  - a 1 s stun through the crowd-control rules: 1 / 0.6 / 0.3 s, then 6 s immune, so repeated slams
+    never lock a foe; `cc_resistance` shortens it (the Heavy training dummy, 50%: 0.5 s);
+  - bosses (`MonsterData.is_boss`) are never stunned or frozen: they take only the poise damage;
+  - hit area: a circle of 40 px round him (CIRCLE shape), hitting each foe once on frame 6; knockback
+    130 outward; a small 5 px step in.
+  - The aim is locked while it plays; Shift or Space cancel it; after it the combo starts over.
 - **Crushing Slash** (finisher HHL: right, right, left click; `data/attacks/crushing_slash.tres`, clip `crushing_slash`,
   15 frames, 0.88 s at speed 1.25): the shield comes in to the chest, the sword goes up over the far shoulder (held),
   then hips, step and weight bring it down across in a deep lunge; it carries on past his hip and he gathers himself.
   Built to open armor for what follows, not for damage of its own:
-  - × 1.6 of the sword's power, slash, no penetration; poise 26 (heavy cut 16, Rising Rampart 36); stagger 2.2; knockback 115;
+  - × 1.6 of the sword's power, slash, no penetration; poise 26 (heavy cut 16, Shield Slam 34); stagger 2.2; knockback 115;
   - a narrow arc (45° each side, 31 px), one hit on frame 7; 9 px step; 0.40 s of wind-up and a long recovery (the next
     input is taken from frame 9, cancels from 12), so a poorly timed one is punished; Shift and Space cut it short as always;
   - **Sundered Armor** (`data/status/sundered_armor.tres`): 20% of the foe's armor gone for 5 s, after the slash's own
@@ -200,12 +196,12 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - every blocked hit: `ShieldImpact` (a star, a ward of light on the shield's side, sparks thrown back), the
     shield flashes, the `shield_block` sound, shake, and both he and the attacker freeze for a beat;
   - the attacker takes 6 poise;
-  - at 0 the **shield breaks**: he is thrown back (`guard_break_knockback`) onto one knee for `guard_break_time` (1.4 s: the old `shield_slam` clip held on its lowest frame), hits hurt `kneeling_damage` 1.3x and he can do nothing, then no block and no shield attacks for `shield_break_seconds` (5);
+  - at 0 the **shield breaks**: he is thrown back (`guard_break_knockback`) onto one knee for `guard_break_time` (1.4 s: the Shield Slam clip held on its lowest frame), hits hurt `kneeling_damage` 1.3x and he can do nothing, then no block and no shield attacks for `shield_break_seconds` (5);
     the sword still works. After that it is whole again (a glint, `shield_restored`).
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
   (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`
   under its sequence, the chain's standard third attack plays and `Player.finisher_started(sequence,
-  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Rising Rampart; HHL, Crushing Slash.
+  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Shield Slam; HHL, Crushing Slash.
 - **Cancels**: Space (dash) and a fresh Shift press (block) cut any attack short, wind-up included.
 - **Input buffer**: from an attack's `buffer_from_frame` the next input is remembered (earlier presses are ignored, so mashing does nothing). From
   `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on

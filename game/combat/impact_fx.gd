@@ -6,8 +6,6 @@ extends Node2D
 ##                    swing, a short red-orange glint (health damage);
 ##   blunt          — a pale shock ring popping outward round the target and dust (stagger / poise);
 ##   fire           — embers;
-##   rampart        — the Rising Rampart: a hard white flash, lines bursting from the point struck, white and dull
-##                    gold sparks thrown up and on;
 ##   metal          — white-hot sparks bouncing off armor (AttackData.armor_sparks), beside the hit's own;
 ##   sunder         — its armor gives: steel chips flung out and falling, a cracked plate for a beat.
 ## Pixel-drawn, frees itself. ImpactFx.spawn(parent, at, dir, kind, strength).
@@ -37,7 +35,7 @@ static func spawn(parent: Node, at: Vector2, direction: Vector2, damage_kind: St
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if kind in [&"metal", &"sunder", &"rampart"]: # drawn here, on whole pixels
+	if kind in [&"metal", &"sunder"]: # drawn here, on whole pixels
 		_throw()
 		return
 	var p := CPUParticles2D.new()
@@ -81,11 +79,6 @@ func _ready() -> void:
 
 
 func _throw() -> void:
-	if kind == &"rampart":
-		for i in 22:
-			var way := (dir * 0.45 + Vector2(0, -1.0)).normalized().rotated(randf_range(-1.15, 1.15))
-			_bits.append([way * randf_range(2.0, 6.0), way * randf_range(55.0, 190.0), randf_range(0.22, 0.58), i % 5 < 2])
-		return
 	var metal := kind == &"metal"
 	for i in (int(9 + 5 * strength) if metal else 9):
 		var way := (-dir * 0.8 + Vector2(0, -0.9)).normalized() if metal else Vector2.UP
@@ -95,7 +88,7 @@ func _throw() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _t >= (0.6 if kind == &"rampart" else LIFE):
+	if _t >= LIFE:
 		queue_free()
 	queue_redraw()
 
@@ -111,27 +104,6 @@ func _draw() -> void:
 				_ring(r - 1.0, Color(Color.WHITE, a * 0.5))
 			if _t < 0.06:
 				draw_rect(Rect2(-1, -1, 3, 3), Color.WHITE)
-		&"rampart":
-			if _t < 0.1: # the flash: a hard star, gone in a blink
-				var r := int(lerpf(8.0, 3.0, _t / 0.1))
-				for y in range(-r, r + 1):
-					var w := int((r - absi(y)) * (0.75 if absi(y) < r / 2 else 0.4))
-					draw_rect(Rect2(-w, y, w * 2 + 1, 1), Color(1, 1, 1, 0.96 - _t * 3.0))
-			if _t < 0.24: # lines bursting out of it
-				var k := 1.0 - pow(1.0 - _t / 0.24, 3.0)
-				for i in 11:
-					var way := Vector2.from_angle(TAU * i / 11.0 + 0.2) * Vector2(1.0, 0.82)
-					var far := 1.0 if i % 2 == 0 else 0.68
-					_line(way * lerpf(5.0, 24.0, k) * far, way * lerpf(12.0, 27.0, k) * far, Color(Color("eef3f8") if i % 3 else Color("d8bd7a"), 1.0 - _t / 0.24))
-			for b: Array in _bits:
-				var k := _t / float(b[2])
-				if k < 1.0:
-					var slow := (1.0 - exp(-5.0 * _t)) / 5.0
-					var v := (b[1] as Vector2) * exp(-5.0 * _t) + Vector2(0, 260.0 * _t)
-					var at := (b[0] as Vector2) + (b[1] as Vector2) * slow + Vector2(0, 130.0 * _t * _t)
-					var hue := Color("dcb866") if b[3] else Color("f4f7fa")
-					_line(at - v * 0.02, at, Color(hue.darkened(k * 0.45), (1.0 - k * k) * 0.8))
-					draw_rect(Rect2(at.round(), Vector2.ONE), Color(hue.lightened(0.4), 1.0 - k * k))
 		&"metal": # white-hot streaks that cool as they fall
 			for b: Array in _bits:
 				var k := _t / float(b[2])

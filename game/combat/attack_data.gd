@@ -28,10 +28,8 @@ enum Source { PRIMARY, SECONDARY }
 @export var events: Dictionary = {}
 @export var effect: StringName = &"" ## SkillEffect strip shown on the first hit (slash, thrust...)
 @export var sound: StringName = &"" ## SFX set played on the first hit frame
-## SFX set played when it first strikes somebody (a miss stays quiet).
-@export var hit_sound: StringName = &""
 @export var swing_sound: StringName = &"" ## SFX set played as the swing starts
-## Said in a chat bubble over his head as it starts (special skills: "Rising Rampart!"); empty = none.
+## Said in a chat bubble over his head as it starts (special skills: "SHIELD SLAM!"); empty = none.
 @export var callout: String = ""
 ## Frames (first, last) during which the weapon leaves a trail (WeaponTrail); x < 0 = none.
 @export var trail_frames: Vector2i = Vector2i(-1, -1)
@@ -42,8 +40,6 @@ enum Source { PRIMARY, SECONDARY }
 @export var trail_seconds: float = 0.13
 @export var trail_arc: bool = false
 
-## The look of the blow on the target (an ImpactFx kind); empty = by its damage type.
-@export var impact_kind: StringName = &""
 ## Throws metal sparks off a target that wears armor.
 @export var armor_sparks: bool = false
 
@@ -62,8 +58,6 @@ enum Source { PRIMARY, SECONDARY }
 @export var stagger_power: float = 1.0
 ## Push on the target (pixels per second), scaled by its knockback diminishing returns.
 @export var knockback: float = 120.0
-## Px a light foe is thrown up as it is pushed back; heavier ones less, bosses not at all (looks only).
-@export var launch: float = 0.0
 ## Crowd control applied on hit (&"stun", &"root"...; empty = none) and its full duration.
 @export var crowd_control: StringName = &""
 @export var cc_duration: float = 0.0
@@ -78,10 +72,6 @@ enum Source { PRIMARY, SECONDARY }
 ## Frames on which the hit area is active. More than one frame = a multi-hit attack (each target can
 ## be hit once per listed frame).
 @export var hit_frames: PackedInt32Array = PackedInt32Array([3])
-## The listed frames are one long blow (a rising shield): nobody is hit twice by it.
-@export var hit_once: bool = false
-## How far it reaches on each of the hit frames (empty = `reach` on all): the hit area grows with the movement.
-@export var reach_steps: PackedFloat32Array = PackedFloat32Array()
 @export var shape: Shape = Shape.ARC
 ## ARC / CIRCLE radius, LINE length (pixels from his chest).
 @export var reach: float = 26.0

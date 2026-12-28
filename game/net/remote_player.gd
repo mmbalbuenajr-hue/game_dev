@@ -111,7 +111,7 @@ func _pose(anim: StringName, frame: int, speed: float) -> void:
 		var off := absi(s.frame - frame)
 		if s.sprite_frames.get_animation_loop(anim):
 			off = mini(off, count - off)
-		if off > maxi(1, roundi(s.sprite_frames.get_animation_speed(anim) * speed * 0.08)): # (a clip of 60 a second runs ahead further)
+		if off > 1:
 			s.play(anim)
 			s.set_frame_and_progress(frame, 0.0)
 	s.speed_scale = speed

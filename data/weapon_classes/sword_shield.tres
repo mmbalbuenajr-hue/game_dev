@@ -5,8 +5,8 @@
 [ext_resource type="Resource" path="res://data/attacks/sword_heavy_1.tres" id="3_64c0j"]
 [ext_resource type="Resource" path="res://data/attacks/sword_heavy_2.tres" id="4_84rgo"]
 [ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="5_0ayhk"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam.tres" id="5_woclw"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash.tres" id="6_64c0j"]
-[ext_resource type="Resource" path="res://data/attacks/rising_rampart.tres" id="6_84rgo"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -17,7 +17,7 @@ chains = {
 &"light": [ExtResource("3_64c0j"), ExtResource("4_84rgo"), ExtResource("3_64c0j")]
 }
 finishers = {
-"HHH": ExtResource("6_84rgo"),
+"HHH": ExtResource("5_woclw"),
 "HHL": ExtResource("6_64c0j")
 }
 reserved_sequences = PackedStringArray("LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH")

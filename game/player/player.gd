@@ -65,7 +65,7 @@ signal potions_changed(refilled: bool)
 
 ## Tile size, for aiming at the tile in front.
 const TILE := 16
-## The kneel when his shield breaks: the old shield slam clip held on its lowest frame, then played on to its end.
+## The kneel when his shield breaks: the Shield Slam clip held on its lowest frame, then played on to its end.
 const KNEEL_CLIP := "shield_slam"
 const KNEEL_FRAME := 6
 ## His body as it is under a helm (ItemData.hides_hair).
@@ -231,7 +231,6 @@ var _attack_weapon: ItemData = null
 var _attack_aim: Vector2 = Vector2.RIGHT
 var _attack_frames_done: Dictionary = {}
 var _attack_hits: int = 0
-var _attack_struck: Array[Monster] = [] # whom a hit_once attack has hit
 var _attack_fallback: bool = false
 var _buffered: StringName = &"" # next combat input, remembered during an attack
 var _buffered_toward: Vector2 = Vector2.INF
@@ -368,15 +367,11 @@ func _ready_remote() -> void:
 	_refresh_held()
 
 
-var _remote_seen: int = -1 # the last frame of another player's attack shown here
-
-
 ## Plays another player's attack: the trail, sounds and effects, from his clip's frames. The hits are his.
 func remote_attack(attack: AttackData, weapon: ItemData, aim: Vector2) -> void:
 	_attack = attack
 	_attack_weapon = weapon
 	_attack_aim = aim
-	_remote_seen = -1
 	_attack_frames_done.clear()
 	_attack_fallback = not can_play(StringName("%s_%s" % [attack.animation, facing]))
 	if attack.swing_sound != &"":
@@ -390,9 +385,7 @@ func remote_frame() -> void:
 		return
 	var anim := String(sprite.animation)
 	if anim.begins_with(String(_attack.animation)) or anim.begins_with("attack_strike"):
-		while _attack and _remote_seen < sprite.frame: # each frame once, also when the net moves him on by a few
-			_remote_seen += 1
-			_attack_frame(_remote_seen)
+		_attack_frame(sprite.frame)
 	elif not _attack_frames_done.is_empty():
 		_attack = null
 
@@ -712,7 +705,6 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	_kneel = 0
 	_drawing = 0
 	_attack_frames_done.clear()
-	_attack_struck.clear()
 	_attack_hits = 0
 	_buffered = &""
 	_fidgeting = false
@@ -755,11 +747,10 @@ func _attack_frame(f: int) -> void:
 				_kick_dust(9, 0.55)
 			&"impact_burst": # concentrated shards where the shield meets the target
 				_impact_burst(body_position() + Vector2(0, -7) + _attack_aim * 15.0, _attack_aim)
-			&"rampart": # the Rising Rampart's own looks, all the way through
-				RampartFx.follow(self, _attack)
-			&"stomp": # a foot driven into the ground
-				_kick_dust(9, 0.55)
-				_play_sound(&"rampart_step")
+			&"shockwave": # the ground slam's ring, cracks, dust, debris and sparks, out to the hit radius
+				ShockwaveEffect.spawn(get_parent(), body_position() + _attack_aim * 6.0, _attack.reach)
+			&"shield_glint": # the raised shield catches the light
+				_shield_glint()
 			&"whoosh":
 				_play_sound(&"dash_whoosh")
 		attack_event.emit(event, _attack)
@@ -790,25 +781,14 @@ func _deliver_attack(first: bool) -> int:
 		AttackData.Delivery.AREA, AttackData.Delivery.ZONE:
 			hits = DamageZone.place(get_parent(), center, attack, _attack_weapon, self, offense).hit_count
 		_:
-			var reach := -1.0
-			if not attack.reach_steps.is_empty():
-				reach = attack.reach_steps[clampi(sprite.frame - attack.hit_frames[0], 0, attack.reach_steps.size() - 1)]
-			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center, _attack_aim, reach)):
-				if attack.hit_once:
-					if m in _attack_struck:
-						continue
-					_attack_struck.append(m)
+			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center, _attack_aim)):
 				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
 				hits += 1
 				# The hit on the target, as big as the hit: cut sparks for health damage, a shock ring
 				# for blunt (poise) hits.
 				var split := attack.split_for(_attack_weapon)
-				var kind: StringName = attack.impact_kind if attack.impact_kind != &"" else (split.keys()[0] if not split.is_empty() else &"blunt")
-				var struck := _contact_point(m, center)
-				if attack.impact_kind != &"": # where the shield itself meets it
-					var box := m.hurt_box()
-					struck = (body_position() + rig.joint(&"hand_l") + _attack_aim * 5.0).clamp(box.position, box.end)
-				ImpactFx.spawn(get_parent(), struck, _attack_aim, kind,
+				var kind: StringName = split.keys()[0] if not split.is_empty() else &"blunt"
+				ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, kind,
 					h.health_damage / 6.0 + h.poise_damage / 20.0)
 				if attack.armor_sparks and m.data.armor > 0.0:
 					ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, &"metal", h.poise_damage / 20.0)
@@ -823,8 +803,6 @@ func _deliver_attack(first: bool) -> int:
 			360.0 if attack.shape == AttackData.Shape.CIRCLE else attack.arc_degrees,
 			swept_split.keys()[0] if not swept_split.is_empty() else &"blunt")
 	if hits > 0:
-		if _attack_hits == 0 and attack.hit_sound != &"":
-			_play_sound(attack.hit_sound)
 		_attack_hits += hits
 		hitstop(attack.hitstop)
 		shake_camera(attack.camera_shake)
@@ -2300,6 +2278,37 @@ func _layer_sprites() -> Array[AnimatedSprite2D]:
 
 
 ## A puff of dust at his feet (sprint steps, dash take-off).
+## A twinkling star and a swirl of golden motes on the shield in his off hand (a special's wind-up).
+func _shield_glint() -> void:
+	var hand := rig.get_node_or_null(^"HandL") as Node2D
+	if hand == null:
+		return
+	var glint := GlintFx.new()
+	hand.add_child(glint)
+	glint.position = Vector2(0, -3)
+	var p := CPUParticles2D.new()
+	p.amount = 14
+	p.lifetime = 0.45
+	p.one_shot = true
+	p.explosiveness = 0.6
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 6.0
+	p.direction = Vector2(0, -1)
+	p.spread = 180.0
+	p.initial_velocity_min = 6.0
+	p.initial_velocity_max = 18.0
+	p.gravity = Vector2(0, -20)
+	p.color = Color(1.0, 0.86, 0.42)
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.95, 0.7))
+	fade.set_color(1, Color(1.0, 0.7, 0.2, 0.0))
+	p.color_ramp = fade
+	p.z_index = 5
+	p.finished.connect(p.queue_free)
+	hand.add_child(p)
+	p.emitting = true
+
+
 ## A tight, fast spray of bright chips and sparks along `dir` (a heavy shield impact).
 func _impact_burst(at: Vector2, dir: Vector2, big: bool = false) -> void:
 	var parent := get_parent()

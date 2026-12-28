@@ -128,7 +128,7 @@ description PixelLab drew one (those frames were regenerated).
 | weapon_draw | 8 | aa38fb64-ff0f-4595-b063-9e21c12d5798 |
 | hit_react | 6 | a980d11a-2267-4120-80ca-b4560764fe9d |
 | block_walk | 8 | 792bc60a-1bea-4e14-bba4-2e49c1c5ba93 (shield-up shuffle; sheet `blockwalk`) |
-| shield_slam | 12 | 639fbb48-147f-41e6-8adc-6b9c3bc67c25 (the first HHH finisher, no longer an attack; its low frames are the kneel of a broken guard: shield raised overhead, slammed into the ground; sheet `slam`; 24 to generate, 63 to dress. The first, forward-slam version ce2be126-8ea8-4795-8d8c-2fb67eea0415 is unused) |
+| shield_slam | 12 | 639fbb48-147f-41e6-8adc-6b9c3bc67c25 (the HHH finisher: shield raised overhead, slammed into the ground; sheet `slam`; 24 to generate, 63 to dress. The first, forward-slam version ce2be126-8ea8-4795-8d8c-2fb67eea0415 is unused) |
 
 ### Combat animation overhaul (docs/combat.md "Animation quality")
 These replace the first versions of the attacks, block raise, strafes and back-step (old groups:
@@ -157,12 +157,6 @@ torso and head of the heavy cut, heavy sweep and shield bash, lined up by their 
 where none of them holds it; all layers (body, helmless, chest, legs, helm) alike. Its poses follow one OpenArt sheet
 (`source/knight/oa_crushing_slash.png`, GPT Image 2.5 Sunburst, history 44Pn8GhriTjb6ooZDaiW, 10 credits), which is only a
 guide: drawn far finer than he is, so nothing of it is in the game. New clips can be made this way without credits.
-
-**shield_rampart** (54 frames at 60 a second, the HHH finisher Rising Rampart): made the same way by
-`tools/make_rising_rampart.py`, but as a small rig: key poses with easing, every frame between worked out anew (legs with
-rows taken out or put in, torso by lean, head a frame and a half late, shield arm painted). The key poses follow one OpenArt
-sheet (`source/knight/oa_rising_rampart.png`, GPT Image 2.5 Sunburst, history CiO3U5elkkdahEb353N1, made with the Crushing
-Slash sheet as reference, 14 credits), a guide only.
 
 Strafes: a first try with both feet spreading at once (188467e2-…, 92c0a84b-…, unused) had PixelLab
 drop him into the splits on the wide frames: keep the feet within ~0.22 box units and move one foot at a

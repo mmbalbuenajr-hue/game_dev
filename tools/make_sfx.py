@@ -535,34 +535,6 @@ def shield_slam(seed: int) -> np.ndarray:
     return finish(1.3 * thud + 0.8 * punch + 0.3 * clang + 0.5 * crack + 1.1 * rumble + 0.5 * patter, 0.9)
 
 
-def rising_rampart(seed: int) -> np.ndarray:
-    """The Rising Rampart strikes home, in three layers: a full-body thump behind heavy boards, an iron rim and boss
-    clanging on whatever it met, and a short deep push of air going up after it."""
-    rng = np.random.default_rng(seed)
-    dur = 0.9
-    t = t_axis(dur)
-    f0 = rng.uniform(62, 74)
-    thump = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 1.7 * np.exp(-t / 0.018))) / RATE) * np.exp(-t / 0.13)
-    boards = band(rng.normal(0, 1, t.size), 180, 1500) * np.exp(-t / 0.024)
-    knock = np.sin(2 * np.pi * np.cumsum(rng.uniform(185, 215) * (1 + 0.5 * np.exp(-t / 0.01))) / RATE) * np.exp(-t / 0.05)
-    clang = ring(rng, t, (rng.uniform(430, 490), rng.uniform(905, 990), rng.uniform(1510, 1660), rng.uniform(2380, 2620)), (0.07, 0.26))
-    tick = band(rng.normal(0, 1, t.size), 2500, 9000) * np.exp(-t / 0.006)
-    air = band(rng.normal(0, 1, t.size), 220, 900) * np.clip(t / 0.05, 0, 1) * np.exp(-np.clip(t - 0.05, 0, None) / 0.12)
-    return finish(1.4 * thump + 0.85 * boards + 0.8 * knock + 0.34 * clang + 0.5 * tick + 0.3 * air, 0.92)
-
-
-def rampart_step(seed: int) -> np.ndarray:
-    """A booted foot driven hard into the earth: a dull thud, a crunch of grit, a clink of the greave."""
-    rng = np.random.default_rng(seed)
-    t = t_axis(0.34)
-    f0 = rng.uniform(84, 98)
-    thud = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.9 * np.exp(-t / 0.014))) / RATE) * np.exp(-t / 0.055)
-    grit = grains(rng, 0.2, 26, (0.001, 0.005), lambda r: r.uniform(0.15, 0.7), (0.0, 0.12))
-    grit = band(np.pad(grit, (0, max(t.size - grit.size, 0)))[:t.size], 500, 4200)
-    clink = ring(rng, t, (rng.uniform(1900, 2200), rng.uniform(3100, 3500)), (0.02, 0.05))
-    return finish(1.2 * thud + 0.6 * grit + 0.1 * clink, 0.6)
-
-
 def crushing_slash(seed: int) -> np.ndarray:
     """Crushing Slash: a big blade's low rush of air, then steel biting deep: a hard crack, a heavy body under it
     and the blade ringing dully on."""
@@ -1199,8 +1171,6 @@ SETS = {
     "town_bell": (town_bell, 1),
     "lute_string": (lute_string, 2),
     "crushing_slash": (crushing_slash, 3),
-    "rising_rampart": (rising_rampart, 3),
-    "rampart_step": (rampart_step, 3),
 }
 
 

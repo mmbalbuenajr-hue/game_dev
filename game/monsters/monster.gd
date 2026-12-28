@@ -16,8 +16,6 @@ signal died(monster: Monster)
 signal poise_broken(monster: Monster)
 ## Its armor was weakened (or weakened anew) for `seconds`.
 signal armor_weakened(monster: Monster, seconds: float)
-## A blow threw it up by `height` px.
-signal launched(monster: Monster, height: float)
 ## Any damage taken (after mitigation).
 signal damaged(monster: Monster, amount: float)
 
@@ -85,9 +83,6 @@ var _poise_wait: float = 0.0 # seconds before poise regenerates
 var _hitstop: float = 0.0
 var _fx: Node2D # dizzy stars over its head while broken / stunned
 var _fx_time: float = 0.0
-const HOP_TIME := 0.42
-var _hop_high: float = 0.0
-var _hop_left: float = 0.0
 var _weak_left: float = 0.0 # seconds its cracked-armor mark still shows
 
 
@@ -228,10 +223,6 @@ func _fade_marks(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
 		_sprite.modulate = Color(1, 1, 1).lerp(Color(2.2, 0.9, 0.9), _flash)
-	if _hop_left > 0.0:
-		_hop_left = maxf(_hop_left - delta, 0.0)
-		var k := 1.0 - _hop_left / HOP_TIME
-		_sprite.offset = data.sprite_offset - Vector2(0, roundf(_hop_high * 4.0 * k * (1.0 - k)))
 	if _weak_left > 0.0:
 		_weak_left -= delta
 		if _weak_left < 1.1:
@@ -493,7 +484,6 @@ func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 		_flash = 1.0
 		if hit.attack:
 			_hitstop = maxf(_hitstop, hit.attack.hitstop)
-			throw_up(hit.attack.launch)
 		Coop.me.hit_monster(self, hit, from)
 		return hit.health_damage
 	var attack := hit.attack
@@ -510,7 +500,6 @@ func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 			apply_crowd_control(attack.crowd_control, attack.cc_duration, hit.source)
 		if attack.hitstop > 0.0:
 			_hitstop = maxf(_hitstop, attack.hitstop)
-		throw_up(attack.launch)
 	var poise_damage := hit.poise_damage
 	if attack and was_attacking:
 		poise_damage *= 1.0 + attack.interrupt_poise_bonus
@@ -550,26 +539,6 @@ func apply_crowd_control(category: StringName, duration: float, _source: Node = 
 		state = State.STUNNED
 		_timer = got
 	return got
-
-
-## Thrown up by a rising blow, by its weight (what `knockback` it takes): a slime or a spider flies, a boar or a
-## rootling is only lifted off its heels, a boss stays where it is. Looks only: its feet stay on the ground.
-func throw_up(height: float) -> void:
-	if height <= 0.0 or data.is_boss or data.knockback <= 0.0 or state == State.DEAD:
-		return
-	height *= clampf((data.knockback - 40.0) / 80.0, 0.0, 1.2) * (1.0 - data.cc_resistance)
-	if height < 1.0 or _hop_left > 0.0:
-		return
-	_hop_high = height
-	_hop_left = HOP_TIME
-	launched.emit(self, height)
-
-
-## A co-op guest's copy goes up as it did on the host's PC.
-func show_thrown(height: float) -> void:
-	if _hop_left <= 0.0:
-		_hop_high = height
-		_hop_left = HOP_TIME
 
 
 func _on_status(effect: StatusEffectData) -> void:
@@ -748,8 +717,6 @@ func _die() -> void:
 	_sprite.speed_scale = 1.0 # a hitstop or a daze may have left it slow or frozen
 	statuses.clear()
 	_weak_left = 0.0
-	_hop_left = 0.0
-	_sprite.offset = data.sprite_offset
 	_fx.queue_redraw()
 	_play(&"death", true)
 	for drop: Array in data.roll_drops(_rng):
