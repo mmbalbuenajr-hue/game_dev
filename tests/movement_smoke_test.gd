@@ -6200,6 +6200,18 @@ func _test_chat(player: Player) -> void:
 func _test_leaving(player: Player) -> void:
 	var board := ConquestScreen.of(self)
 	board.open_test()
+	for seats: int in [3, 4, 2]: # the test board: three or four, each alone, against the computer
+		board.press("mode")
+		_check(board.game.names.size() == seats and board._is_big() == (seats > 2), "a test game for %d" % seats)
+		if seats > 2:
+			board.press("auto")
+			board.ready_up()
+			board._t = 3.2
+			for i in 3:
+				await process_frame
+			board.skip()
+			_check(board.step == ConquestScreen.Step.DONE and board.game.result.places.size() == seats, "is played to its end")
+			board.again()
 	board.press("auto")
 	await _tap(KEY_ESCAPE)
 	_check(board.visible and board.asking, "Esc asks first")

@@ -27,11 +27,13 @@ const TALL := 10 ## the size of the writing
 const GREEN := Color("8fbf6a")
 const WARM := Color(0.45, 0.29, 0.14, 0.9)
 const ASK := Rect2(210, 122, 220, 92) ## "Leave the game?"
+const TESTS := {ConquestBook.Mode.DUEL: "1 against 1", ConquestBook.Mode.THREE: "3, each alone", ConquestBook.Mode.FOUR: "4, each alone"} ## what the test board offers
 const AGAINST: Array[String] = ["the computer", "both are me", "only watch"]
 
 var kind: Kind = Kind.TEST
 var step: Step = Step.OFF
 var against: Against = Against.COMPUTER
+var test_mode: int = ConquestBook.Mode.DUEL ## the kind of game on the test board (TESTS)
 var game: ConquestMatch
 var side: int = 0 ## who looks at the board now (his seat: in a battle of two against two, two seats are on one side: `team`); while both sides are set up by hand, first 0, then 1
 var speed: int = 1
@@ -114,8 +116,14 @@ func box() -> FigurineBox:
 
 func open_test() -> void:
 	if _sit_down(Kind.TEST):
-		game = ConquestMatch.make("You", "Rival")
-		_begin_setup()
+		_new_test()
+
+
+func _new_test() -> void:
+	game = ConquestMatch.of_many(["You", "Red", "Green", "Yellow"].slice(0, ConquestBook.rules_for(test_mode).teams.size()) if test_mode != ConquestBook.Mode.DUEL else ["You", "Rival"], ConquestBook.rules_for(test_mode))
+	side = 0
+	box().with_band = game.rules.is_big()
+	_begin_setup()
 
 
 ## A game with one of the townsfolk (he has said yes).
@@ -333,7 +341,7 @@ func _ask_buttons() -> Array: # [words, rect, stay]
 func _what_is_lost() -> String:
 	if kind == Kind.WATCH:
 		return "The game goes on without you."
-	if _is_big():
+	if _is_big() and kind == Kind.DUEL:
 		return "The game ends for all of you." if step in [Step.SETUP, Step.WAIT] else "Your army fights on without you."
 	if kind == Kind.DUEL:
 		return "Your game with %s ends." % game.names[1 - side]
@@ -511,8 +519,9 @@ func ready_up() -> void:
 				_say("%s is ready. Now set up the army of %s." % [game.names[0], game.names[1]])
 				return
 			if against != Against.MYSELF:
-				var seed_ := randi() & 0x3fffffff
-				game.ready_up(1, ConquestRecruiter.army(seed_, game.rules, {}, {}, 3), seed_)
+				for i in range(1, game.names.size()):
+					var seed_ := randi() & 0x3fffffff
+					game.ready_up(i, ConquestRecruiter.army(seed_, game.rules, {}, {}, 3), seed_)
 			_reveal()
 		Kind.TOWN:
 			game.ready_up(0, army, dice)
@@ -785,7 +794,7 @@ func _buttons() -> Array: # [what, words, rect, lit]
 	var w := SIDE.size.x
 	match step:
 		Step.SETUP:
-			var out: Array = [["against", "Against: " + AGAINST[against], Rect2(x, 252, w, 16), false]] if kind == Kind.TEST else []
+			var out: Array = [["mode", "Game: " + TESTS[test_mode], Rect2(x, 233, w, 16), false], ["against", "Against: " + AGAINST[against], Rect2(x, 252, w, 16), false]] if kind == Kind.TEST else []
 			out.append_array([["auto", "Choose for me", Rect2(x, 271, w / 2.0 - 2, 17), false], ["clear", "Take all off", Rect2(x + w / 2.0 + 2, 271, w / 2.0 - 2, 17), false],
 				["ready", "Ready", Rect2(x, 291, w, 20), true]])
 			return out
@@ -807,6 +816,14 @@ func press(what: String) -> void:
 		"against":
 			if side == 0:
 				against = ((against + 1) % 3) as Against
+				if _is_big() and against == Against.MYSELF: # (by hand only where two play)
+					against = Against.WATCH
+		"mode":
+			if side == 0:
+				test_mode = TESTS.keys()[(TESTS.keys().find(test_mode) + 1) % TESTS.size()]
+				if test_mode != ConquestBook.Mode.DUEL and against == Against.MYSELF:
+					against = Against.COMPUTER
+				_new_test()
 		"auto":
 			box().set_army(ConquestRecruiter.army(randi() & 0xffffff, game.rules, {}, box().spare(), 3))
 			_army_changed()

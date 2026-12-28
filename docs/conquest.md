@@ -189,6 +189,8 @@ talking.** Every hunter must say yes; the host checks it all again (`ConquestDue
 - In the world all of them stand round the table (`DuelStage.PLACES`); the host brings the townsfolk (`Townsman.stand_at`) and they go back afterwards.
 - In the records each hunter against each of the others who wasn't on his side. Test: `python3 tests/run_duel_many_test.py` (three games).
 
+**To try it alone**: the test board (F9) has a button for the kind of game: 1 against 1, or 3 or 4 each alone, against the computer.
+
 ## Still to come, ready for it
 Figurines from quests, chests, dungeons and bosses (call `add`), tournaments and bets (`ConquestMatch` and `ConquestRecords` serve).
 
