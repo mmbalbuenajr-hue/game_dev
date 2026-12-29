@@ -266,8 +266,8 @@ func _at_the_table(side: int) -> void:
 		var k := stage.knight_of(i)
 		return k.global_position.distance_to(stage.place_of(i)) < 4.0 and k.facing == [&"east", &"west"][i] and k.combat_stance)
 	_check(both, "they face each other on guard")
-	_check(await _until(func() -> bool: return stage.log.size() >= 2 and stage.log[0]["side"] != stage.log[1]["side"], 8.0), "and throw words at each other (%s)" % (stage.log[0]["text"] if stage.log else ""))
-	print("  words %s" % (stage.log[0]["text"] if stage.log else ""))
+	await create_timer(4.0).timeout
+	_check(stage.log.is_empty() and stage._due.is_empty(), "and neither says a word by himself")
 
 
 func _guest() -> void:

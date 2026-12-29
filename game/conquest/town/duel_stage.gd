@@ -1,22 +1,26 @@
 class_name DuelStage
 extends Node2D
 ## What the others see of a match between hunters (docs/conquest.md "Two hunters"): a table with the board appears, the two (or three,
-## or four: `PLACES`; townsfolk among them) stand round it in combat stance, the little figures fight on it, and the two throw words at each other. One on every PC, put
+## or four: `PLACES`; townsfolk among them) stand round it in combat stance, and the little figures fight on it. The townsfolk among them have something to say to it
+## (a hunter never talks by himself: his words are his player's). One on every PC, put
 ## there by the host's word (ConquestDuels "stage"); each plays the same match along, so all see and hear the same.
 ## Whoever stands by talks to one of the two (F, HunterTalk) and looks on.
 
 signal said(side: int, words: String)
 
 const LINES := "res://data/conquest/duel_banter.json"
-const APART := 38.0 ## px from the middle of the table to each of the two
+const APART := 54.0 ## px from the middle of the table to each of the two
 const PLACES := { ## by the kind of game, then by seat: as their places lie on the board
-	ConquestBook.Mode.DUEL: [Vector2(-APART, 2), Vector2(APART, 2)],
-	ConquestBook.Mode.TEAMS: [Vector2(-APART, -12), Vector2(-APART, 16), Vector2(APART, -12), Vector2(APART, 16)],
-	ConquestBook.Mode.THREE: [Vector2(-APART, 6), Vector2(0, -35), Vector2(APART, 6)],
-	ConquestBook.Mode.FOUR: [Vector2(-APART, 16), Vector2(APART, -12), Vector2(APART, 16), Vector2(-APART, -12)]}
+	ConquestBook.Mode.DUEL: [Vector2(-APART, -12), Vector2(APART, -12)],
+	ConquestBook.Mode.TEAMS: [Vector2(-APART, -30), Vector2(-APART, 0), Vector2(APART, -30), Vector2(APART, 0)],
+	ConquestBook.Mode.THREE: [Vector2(-APART, -6), Vector2(0, -58), Vector2(APART, -6)],
+	ConquestBook.Mode.FOUR: [Vector2(-APART, 0), Vector2(APART, -30), Vector2(APART, 0), Vector2(-APART, -30)]}
 const NEAR := 110.0 ## closer than that they walk there, else they appear
-const ROOM := [Vector2(-20, 0), Vector2(20, 0), Vector2(0, 0), Vector2(0, 14)]
-const TABLE := Rect2(246, 232, 48, 34) ## in home.png, without its stools
+const ROOM := [Vector2(-38, 0), Vector2(-20, 0), Vector2(0, 0), Vector2(20, 0), Vector2(38, 0), Vector2(-38, -28), Vector2(-20, -28), Vector2(0, -28), Vector2(20, -28), Vector2(38, -28), Vector2(0, 14)]
+const TABLE := preload("res://assets/art/conquest/duel_table.png") ## tools/make_duel_table.py
+const TABLE_TWO := preload("res://assets/art/conquest/duel_table_two.png") ## one against one: each end in its side's colour
+const CORNER := Vector2(-43, -57) ## of the picture
+const FIELD := Rect2(-36, -51, 72, 37) ## the hexagons on it
 const REVEAL := 3.2 ## s from both armies on the table to the first blow (ConquestScreen._reveal)
 const GAP := 2.4 ## s at least between two who begin to talk
 const ANSWER := 1.9
@@ -74,6 +78,8 @@ func _ready() -> void:
 	_view = ConquestTableView.new()
 	_view.g = run
 	_view.position = Vector2(0, 0.4)
+	_view.mine = mine()
+	_view.field = FIELD
 	add_child(_view)
 	_appear()
 	_take_place()
@@ -93,7 +99,7 @@ func set_up() -> void:
 	_rng.seed = hash([id, "setup", _used.size()])
 	var at := 2.2
 	for i in 4: # not without end
-		at = _talk("setup", _rng.randi_range(0, peers.size() - 1), "", at) + _rng.randf_range(7.0, 11.0)
+		at = _talk("setup", _one_who_talks(), "", at) + _rng.randf_range(7.0, 11.0)
 
 
 ## Both are ready (ConquestDuels "news"): `behind` s ago.
@@ -116,7 +122,7 @@ func fight(armies: Array, dice: Array, behind: float) -> void:
 	_t = -REVEAL
 	_free_at = 0.0
 	_rng.seed = hash(dice.map(func(d: Variant) -> int: return int(d)))
-	_talk("start", _rng.randi_range(0, peers.size() - 1), "", -0.6)
+	_talk("start", _one_who_talks(), "", -0.6)
 	_mute = true
 	if behind > REVEAL:
 		run.begin()
@@ -194,6 +200,12 @@ func _seat_of(side: int) -> int:
 		return side
 	var all := range(peers.size()).filter(func(i: int) -> bool: return team(i) == side)
 	return all[_rng.randi_range(0, all.size() - 1)]
+
+
+## One of the townsfolk at the table; none: anybody (who will say nothing).
+func _one_who_talks() -> int:
+	var all := range(peers.size()).filter(_talks)
+	return all[_rng.randi_range(0, all.size() - 1)] if not all.is_empty() else 0
 
 
 ## This PC's side (-1: he only sees it).
@@ -296,6 +308,11 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- what they say
 
+## Does he talk on his own? The townsfolk do; a hunter only says what his player writes.
+func _talks(seat: int) -> bool:
+	return not peers[seat] is int
+
+
 func _speak(until: float) -> void:
 	while not _due.is_empty() and float(_due[0][0]) <= until:
 		var d: Array = _due.pop_front()
@@ -314,8 +331,10 @@ func _say(side: int, words: String, end: bool) -> void:
 		SpeechBubble.say(p, words, 38.0, 1.6 + words.length() * 0.045).lean = signf((PLACES[mode][side] as Vector2).x)
 
 
-## The one on that seat begins, the other (`foe`; -1: any) may answer. Returns when they are done.
+## The one on that seat begins, the other (`foe`; -1: any) may answer, if they are townsfolk. Returns when they are done.
 func _talk(kind: String, side: int, unit: String, at: float, end: bool = false, foe: int = -1) -> float:
+	if not _talks(side):
+		return at
 	var all: Array = _lines[kind]
 	var fresh := range(all.size()).filter(func(i: int) -> bool: return not _used.has("%s%d" % [kind, i]))
 	if fresh.is_empty():
@@ -329,6 +348,8 @@ func _talk(kind: String, side: int, unit: String, at: float, end: bool = false, 
 		foe = _foe(side)
 	for i in words.size():
 		var who := side if i % 2 == 0 else foe
+		if not _talks(who):
+			break
 		_due.append([at, who, fill(words[i], names[foe if i % 2 == 0 else side], unit), end])
 		at += ANSWER + String(words[i]).length() * 0.012
 	_free_at = at + GAP - ANSWER
@@ -341,6 +362,8 @@ static func fill(words: String, foe: String, unit: String) -> String:
 
 
 func _heard(kind: String, side: int, unit: ConquestUnit, weight: int, foe: int = -1) -> void:
+	if not _talks(side):
+		return
 	if _news.is_empty() or weight > int(_news["weight"]):
 		_news = {"kind": kind, "side": side, "unit": unit.data.display_name if unit else "", "weight": weight, "at": _now(), "foe": foe}
 
@@ -398,7 +421,7 @@ func _on_ticked(what: Array[Array]) -> void:
 			_leads = first
 		if not _was_close and gap < 160 and f.strength(first) < 380:
 			_was_close = true
-			_heard("close", f.tick % peers.size(), null, 8)
+			_heard("close", _one_who_talks(), null, 8)
 	if not _news.is_empty() and now - float(_news["at"]) > 3.0: # old news
 		_news = {}
 	if now >= _free_at and _due.is_empty():
@@ -406,7 +429,7 @@ func _on_ticked(what: Array[Array]) -> void:
 			_talk(_news["kind"], _news["side"], _news["unit"], now, false, _news["foe"])
 			_news = {}
 		elif now >= _free_at + QUIET - GAP:
-			_talk("taunt", _rng.randi_range(0, peers.size() - 1), "", now)
+			_talk("taunt", _one_who_talks(), "", now)
 	if _mute:
 		_speak(now)
 		_t = now
@@ -494,17 +517,20 @@ func _make_solid() -> void:
 	_body.collision_mask = 0
 	var shape := CollisionShape2D.new()
 	var form := RectangleShape2D.new()
-	form.size = Vector2(44, 10)
+	form.size = Vector2(82, 30)
 	shape.shape = form
-	shape.position = Vector2(0, -5)
+	shape.position = Vector2(0, -17)
 	_body.add_child(shape)
 	add_child(_body)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	var off := p.global_position - position
-	if mine() < 0 and absf(off.x) < 28.0 and off.y > -14.0 and off.y < 6.0: # he stood where it is now
+	if mine() < 0 and absf(off.x) < 47.0 and off.y > -38.0 and off.y < 6.0: # he stood where it is now
 		p.step_free(position + Vector2(off.x, 14))
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-23, -3, 46, 4), Color(0.02, 0.015, 0.01, 0.3))
-	draw_texture_rect_region(Cooker.ART, Rect2(Vector2(-24, -34), TABLE.size), TABLE)
+	draw_rect(Rect2(-40, -4, 80, 6), Color(0.02, 0.015, 0.01, 0.3))
+	if mine() == 1: # the blue end is his own
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+	draw_texture(TABLE_TWO if mode == ConquestBook.Mode.DUEL else TABLE, CORNER)
+	draw_set_transform(Vector2.ZERO)

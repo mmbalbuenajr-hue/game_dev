@@ -12,6 +12,8 @@ const THEIRS := Color("d4604a")
 const INKS: Array[Color] = [MINE, THEIRS, Color("6fb35c"), Color("d9b04a")] ## by seat, when more than two play
 
 var g: ConquestTableGame
+var field := Rect2(FIELD, Vector2(40, 20)) ## where the board lies on this table (DuelStage has a larger one)
+var mine: int = -1 ## the seat of whoever looks on, if he plays: his army is blue, as on his board's screen
 var _at: Dictionary = {} # unit id -> where it is drawn
 var _hit: Dictionary = {} # unit id -> s its blow still shows
 var _marks: Array[Dictionary] = [] # {"kind", "at", "to", "t", "for", "color"}
@@ -38,7 +40,14 @@ func _ready() -> void:
 	g.ticked.connect(_on_ticked)
 
 
+## Where a tile of the board lies on the table.
 func spot(c: Vector2i) -> Vector2:
+	if field.size.x > 40.0 and not g.game.rules.is_big(): # large enough that each stands on his own hexagon
+		return field.position + Vector2((7.5 - c.y) / 8.0, (c.x + 0.75 + 0.5 * (c.y & 1)) / 8.5) * field.size
+	return field.position + (_spot(c) - FIELD) * field.size / Vector2(40, 20)
+
+
+func _spot(c: Vector2i) -> Vector2:
 	var by := g.game.rules
 	if by.is_big():
 		var far := FIELD + Vector2(2, 2)
@@ -128,7 +137,7 @@ func _process(delta: float) -> void:
 	if g.game and g.game.fight:
 		for u in g.game.fight.units:
 			var to := spot(u.cell)
-			_at[u.id] = (_at.get(u.id, to) as Vector2).move_toward(to, delta * 14.0)
+			_at[u.id] = (_at.get(u.id, to) as Vector2).move_toward(to, delta * 14.0 * field.size.x / 40.0)
 	_left -= delta
 	if _left <= 0.0: # (ten pictures a second are enough for something so small)
 		_left = 0.1
@@ -154,7 +163,7 @@ func _draw() -> void:
 			draw_rect(Rect2(at + Vector2(-2, -1), Vector2(4, 2)), Color(c, 0.55))
 			draw_rect(Rect2(at + Vector2(-1 + up, -1 - (up if _ground[id][3] == "fire" else 0)), Vector2(1, 1)), c.lightened(0.35))
 	if _dark > 0.0:
-		draw_rect(Rect2(FIELD, Vector2(40, 20)), Color(0.05, 0.02, 0.12, minf(_dark, 1.0) * 0.55))
+		draw_rect(field, Color(0.05, 0.02, 0.12, minf(_dark, 1.0) * 0.55))
 	var units := g.game.fight.units.duplicate()
 	units.sort_custom(func(a: ConquestUnit, b: ConquestUnit) -> bool: return (_at.get(a.id, Vector2.ZERO) as Vector2).y < (_at.get(b.id, Vector2.ZERO) as Vector2).y)
 	for u: ConquestUnit in units:
@@ -196,4 +205,6 @@ func _figure(id: StringName, side: int, at: Vector2, striking: bool, a: float) -
 
 
 func _ink(seat: int) -> Color:
+	if mine >= 0:
+		return ConquestBoardView.palette(g.game.rules, mine)[seat]
 	return MINE if seat == 0 else THEIRS if not g.game.rules.is_big() else INKS[seat] if g.game.rules.sides() > 2 else [MINE, Color("62c4b4"), THEIRS, Color("d9b04a")][seat]

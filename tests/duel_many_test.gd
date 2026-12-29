@@ -149,7 +149,7 @@ func _run() -> void:
 		_check(await _until(func() -> bool: return s.run.game != null and s.run.state == ConquestTableGame.State.FIGHT, 40.0), "the little figures fight")
 		await create_timer(5.0).timeout
 		await _shot("world")
-		_check(s.log.size() >= 2, "they talk: %s" % [s.log.map(func(l: Dictionary) -> String: return "%s: %s" % [s.names[l["side"]], l["text"]])])
+		_check(not s.log.is_empty() and s.log.all(func(l: Dictionary) -> bool: return not s.peers[l["side"]] is int), "only the townsfolk talk: %s" % [s.log.map(func(l: Dictionary) -> String: return "%s: %s" % [s.names[l["side"]], l["text"]])])
 		_check(HunterTalk.of(self)._duels().stage_of(1).how_it_stands(1) != "", "he may ask who is winning")
 		await create_timer(3.0).timeout
 	else:
