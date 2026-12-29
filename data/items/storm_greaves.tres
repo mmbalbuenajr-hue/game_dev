@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/items/storm_greaves.png" id="1_w8we0"]
-[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/sovereign_legs_frames.tres" id="2_w8we0"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3_6vmla"]
 
 [resource]
@@ -15,6 +14,5 @@ slot = 4
 defense = 1
 endurance = 2
 armor_set = &"storm"
-layer_frames = ExtResource("2_w8we0")
 living = &"storm"
 suit = "sovereign"

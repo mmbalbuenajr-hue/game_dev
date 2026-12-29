@@ -327,32 +327,21 @@ func _run() -> void:
 	var base_speed: float = player.max_speed / 1.03
 	_check(Equipment.SLOTS == [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY,
 		ItemData.Slot.SECONDARY, ItemData.Slot.RING, ItemData.Slot.AMULET], "three armour slots: headgear, armor (vest + gauntlets), leggings (+ boots), two weapons, a ring and an amulet")
+	var made := CharacterRig.of(player)
 	var helm_layer := player.get_node("HeadLayer") as AnimatedSprite2D
-	var clips := player.sprite.sprite_frames.get_animation_names()
-	var all_drawn := true
-	for clip in clips:
-		all_drawn = all_drawn and helm_layer.sprite_frames.has_animation(clip) \
-			and helm_layer.sprite_frames.get_frame_count(clip) == player.sprite.sprite_frames.get_frame_count(clip)
-	_check(helm_layer.visible and clips.size() >= 200 and all_drawn, "the helm is drawn for every clip he has (%d)" % clips.size())
-	var under := player.sprite.sprite_frames
-	player.unequip_to_inventory(ItemData.Slot.HEAD)
-	_check(not helm_layer.visible and player.sprite.sprite_frames != under and player.sprite.is_playing(), "taken off, all his hair shows")
-	player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool: return not st.is_empty() and st.item.id == &"knight_helm"))
-	_check(helm_layer.visible and player.sprite.sprite_frames == under, "and is tucked away under it again")
 	var chest_layer_k := player.get_node("ChestLayer") as AnimatedSprite2D
-	_check(chest_layer_k.visible and chest_layer_k.sprite_frames != null
-		and chest_layer_k.sprite_frames.has_animation(&"combat_idle_south"),
-		"the breastplate is drawn as a paperdoll layer (combat clips too)")
-	_check(player.unequip_to_inventory(ItemData.Slot.CHEST) and not chest_layer_k.visible, "taking the breastplate off hides its layer")
-	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
-		return st.item != null and st.item.id == &"knight_breastplate")) and chest_layer_k.visible,
-		"putting it back on (from the bag) shows it again")
-	var legs_layer := player.get_node("LegsLayer") as AnimatedSprite2D
-	_check(legs_layer.visible, "the greaves are drawn on the leggings layer")
-	_check(player.unequip_to_inventory(ItemData.Slot.LEGS) and eq.total(&"mobility") == 0 and not legs_layer.visible
-		and is_equal_approx(player.max_speed, base_speed), "taking the leggings off removes their Mobility speed bonus")
-	_check(player.equip_from_inventory(inv.slots.find_custom(func(st: ItemStack) -> bool:
-		return st.item != null and st.item.id == &"knight_greaves")) and player.max_speed > base_speed,
+	var from := func(id: StringName) -> int: return inv.slots.find_custom(func(st: ItemStack) -> bool: return not st.is_empty() and st.item.id == id)
+	_check(made != null and rig_wears(made, "knight", "knight", "knight"), "he is put together out of pieces: the knight's (%s)" % str(made.worn))
+	_check(helm_layer.visible and chest_layer_k.visible and helm_layer.scale == Vector2.ONE and chest_layer_k.sprite_frames.has_animation(&"combat_idle_south"),
+		"in the world's own pixels, for every clip")
+	player.unequip_to_inventory(ItemData.Slot.HEAD)
+	_check(rig_wears(made, "knight_body", "knight", "knight") and helm_layer.visible, "without the helm: his own head and hair")
+	player.equip_from_inventory(from.call(&"knight_helm"))
+	_check(player.unequip_to_inventory(ItemData.Slot.CHEST) and rig_wears(made, "knight", "knight_body", "knight"), "without the breastplate: his shirt")
+	_check(player.equip_from_inventory(from.call(&"knight_breastplate")) and rig_wears(made, "knight", "knight", "knight"), "putting it back on (from the bag) shows it again")
+	_check(player.unequip_to_inventory(ItemData.Slot.LEGS) and eq.total(&"mobility") == 0 and rig_wears(made, "knight", "knight", "knight_body")
+		and is_equal_approx(player.max_speed, base_speed), "taking the leggings off removes their Mobility speed bonus, and shows his own trousers")
+	_check(player.equip_from_inventory(from.call(&"knight_greaves")) and player.max_speed > base_speed,
 		"putting the leggings back on makes him faster")
 	var rig: SkeletonRig = player.rig
 	var body := player.sprite
@@ -370,9 +359,6 @@ func _run() -> void:
 	_check(hand_a.y > -24 and hand_a.y < -4, "the right hand sits at hand height (%s)" % hand_a)
 	_check((rig.get_node("Head") as Node2D).position.y < (rig.get_node("Hips") as Node2D).position.y,
 		"head above hips")
-	var chest_layer := player.get_node("ChestLayer") as AnimatedSprite2D
-	_check(chest_layer.animation == &"walk_east" and chest_layer.frame == 3, "gear layers follow the body's frame (%s %d)"
-		% [chest_layer.animation, chest_layer.frame])
 	body.play(&"idle_south")
 	player.set_physics_process(true)
 
@@ -1325,7 +1311,7 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
-	_check(craft_panel.categories().slice(0, 2) == ["Storm", "Fort"] and craft_panel.categories().size() == 13 and craft_panel._tab_recipes().size() == 5,
+	_check(craft_panel.categories().slice(0, 3) == ["Raven", "Storm", "Fort"] and craft_panel.categories().size() == 14 and craft_panel._tab_recipes().size() == 5,
 		"the old armour recipes are switched off for now: the storm gear, the fort and the house (%s)" % str(craft_panel.categories()))
 	for id: String in ["cabbage_seeds", "turnip_seeds", "frostbloom"]: # room in the bag
 		var extra := load("res://data/items/%s.tres" % id) as ItemData
@@ -1334,21 +1320,21 @@ func _run() -> void:
 				player.inventory.remove(i, 99)
 	for r: Recipe in craft_panel.recipes:
 		r.enabled = true # the crafting itself still works: test it with the recipes switched on
-	_check(craft_panel.categories().slice(0, 5) == ["Storm", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "four sets to craft (%s)" % str(craft_panel.categories()))
-	craft_panel.tab = 1
+	_check(craft_panel.categories().slice(0, 6) == ["Raven", "Storm", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "five sets to craft (%s)" % str(craft_panel.categories()))
+	craft_panel.tab = 2
 	craft_panel.selected = 0
 	var hood_recipe := craft_panel.selected_recipe()
 	var gel_had := player.inventory.count_of(gel)
 	_check(hood_recipe != null and hood_recipe.result.id == &"gel_hood" and craft_panel.craft_selected()
 		and player.inventory.count_of(gel) == gel_had - 4 and player.inventory.count_of(hood_recipe.result) == 1,
 		"crafting the Gel Hood takes 4 gel and gives the hood")
-	craft_panel.tab = 2
+	craft_panel.tab = 3
 	var pelt := load("res://data/items/wolf_pelt.tres") as ItemData
 	var pelts_had := player.inventory.take(pelt, 99999) # the start kit carries test materials for now
 	_check(not craft_panel.craft_selected(), "can't craft without the materials")
 	player.inventory.add(pelt, pelts_had)
 	await _shot("12_crafting")
-	craft_panel.tab = 4
+	craft_panel.tab = 5
 	craft_panel.selected = 3
 	var log_wall := craft_panel.selected_recipe().result
 	player.inventory.take(log_wall, 9999)
@@ -1376,9 +1362,7 @@ func _run() -> void:
 		piece_mob += piece.mobility
 	_check(equipment.total(&"mobility") == piece_mob + 4 and equipment.total(&"precision") >= prec0 + 5,
 		"set bonuses add up (mobility %d -> %d)" % [mob0, equipment.total(&"mobility")])
-	var set_head_layer := player.get_node("HeadLayer") as AnimatedSprite2D
-	_check(set_head_layer.visible and set_head_layer.sprite_frames == wolf_set.pieces[0].layer_frames,
-		"the Wolfpelt hood is drawn in its own colours")
+	_check(rig_wears(CharacterRig.of(player), "knight_body", "knight_body", "knight_body"), "gear that has no pieces yet leaves him in his own clothes")
 	var health_max0 := player.max_health
 	for piece: ItemData in equipment.get_set(&"rootwarden").pieces:
 		equipment.equip(piece)
@@ -2338,7 +2322,7 @@ func _sprint_dash_checks() -> void:
 	await create_timer(0.1).timeout
 	var ghosts := 0
 	for n in player.get_parent().get_children():
-		if n is Node2D and n.get_child_count() > 0 and n.get_child(0) is Sprite2D and n.modulate.b > n.modulate.r:
+		if String(n.name).begins_with("Afterimage"):
 			ghosts += 1
 	_check(ghosts >= 2, "afterimages trail behind (%d)" % ghosts)
 	await _shot("17_dash")
@@ -4175,12 +4159,7 @@ func _storm_gear_checks() -> void:
 		eq.equip(piece)
 	var body := player.sprite.sprite_frames
 	_check(body.resource_path.ends_with("nobody_frames.tres"), "nothing of him shows under the whole suit")
-	var whole := true
 	var plain := load("res://game/player/peasant_frames.tres") as SpriteFrames
-	for clip in plain.get_animation_names():
-		for f: SpriteFrames in [body, eq.get_item(ItemData.Slot.HEAD).layer_frames, eq.get_item(ItemData.Slot.CHEST).layer_frames, eq.get_item(ItemData.Slot.LEGS).layer_frames]:
-			whole = whole and f.has_animation(clip) and f.get_frame_count(clip) == plain.get_frame_count(clip)
-	_check(whole, "the suit is drawn in every frame of every clip (%d)" % plain.get_animation_names().size())
 	var guarded := player.combat_stance
 	var made := CharacterRig.of(player)
 	_check(made != null and player.rig.source == made and made.joints.size() == 18, "the suit hangs on the shared skeleton, and his hands go by it")
@@ -4191,39 +4170,37 @@ func _storm_gear_checks() -> void:
 		moves = moves and CharacterMoves.has(bare) and is_equal_approx(CharacterMoves.length(bare), plain.get_frame_count(clip))
 	_check(moves, "every clip has its smooth moves, as long as its frames")
 	var pictures := true
-	for view: String in made._book("sovereign")["views"]:
-		for piece: String in made._book("sovereign")["views"][view]:
-			pictures = pictures and ResourceLoader.exists("res://assets/art/rig/sovereign/%s/%s.png" % [view, piece])
-	_check(pictures and made._of.size() == 15, "every piece has its picture from every side (%d pieces)" % made._of.size())
+	for set_: String in ["knight_body", "knight", "raven", "sovereign"]:
+		for view: String in made._book(set_)["views"]:
+			for piece: String in made._book(set_)["views"][view]:
+				pictures = pictures and ResourceLoader.exists("res://assets/art/rig/%s/%s/%s.png" % [set_, view, piece])
+	_check(pictures and made._of.size() == 15 - int(not made._book("sovereign")["views"]["south"].has("helm")), "every piece of every set has its picture from every side (%d pieces)" % made._of.size())
 	var stand := CharacterMoves.pose("walk", 0.0)
 	var mid := CharacterMoves.pose("walk", 2.0)
 	_check(stand[CharacterMoves.FOOT_R].y > mid[CharacterMoves.FOOT_R].y + 0.05 and stand[CharacterMoves.FOOT_L].y < stand[CharacterMoves.FOOT_R].y - 0.1, "he steps out when he walks")
 	var living := LivingArmor.of(player)
-	_check(living != null and is_equal_approx((player.get_node(^"ChestLayer") as Node2D).scale.x, 1.0 / 3.0), "the Sovereign's armor is alive, and drawn at his size")
+	_check(living != null and is_equal_approx((player.get_node(^"ChestLayer") as Node2D).scale.x, 1.0), "the Sovereign's armor is alive, in the world's own pixels")
 	player.set_combat_stance(false, false)
+	var cape := RigCape.of(player)
 	for way: StringName in [&"south", &"north", &"west"]:
 		player.facing = way
 		player.sprite.play(StringName("idle_" + way))
 		await process_frame
 		await process_frame
-		_check(living._cape_back.visible == (way != &"north") and living._cape_front.visible == (way == &"north"), "the cape hangs behind him (%s)" % way)
+		_check(cape._back.visible == (way != &"north") and cape._front.visible == (way == &"north"), "the cape hangs behind him (%s)" % way)
 	var calm := living.charge
 	player.set_combat_stance(true, false)
 	await create_timer(0.4).timeout
 	_check(living.charge > calm + 0.1, "the armor wakes when he is on guard (%.2f, before %.2f)" % [living.charge, calm])
 	player.set_combat_stance(guarded, false)
 	eq.equip(load("res://data/items/knight_breastplate.tres"))
-	_check(player.sprite.sprite_frames.resource_path.ends_with("headless_frames.tres") and not living._parts.has(&"plate"), "with another plate his body is there again, without a head")
-	_check(CharacterRig.of(player) == null and player.rig.source == null, "beside gear without pieces all of him goes by the old frames")
+	_check(rig_wears(made, "sovereign", "knight", "sovereign") and not living._parts.has(&"plate") and (RigCape.of(player) == null), "sets mix freely: another plate, and its cape is gone")
+	eq.equip(load("res://data/items/raven_plate.tres"))
+	_check(rig_wears(made, "sovereign", "raven", "sovereign") and RigCape.of(player).from == "raven", "the Raven Mantle brings its own cloak")
 	eq.equip(load("res://data/items/storm_plate.tres"))
-	for hat: String in ["", "knight_helm", "wolfpelt_hood"]: # his own face over the collar, or another helmet
-		if hat == "":
-			eq.unequip(ItemData.Slot.HEAD)
-		else:
-			eq.equip(load("res://data/items/%s.tres" % hat))
-		var bare_rig := CharacterRig.of(player)
-		_check(bare_rig != null and bare_rig._of.get("helm", "") == ("head_" + (hat if hat != "" else "bare")) and (bare_rig._pieces["helm"] as Sprite2D).z_index > (bare_rig._pieces["torso"] as Sprite2D).z_index,
-			"without its helm his head shows over the Sovereign's plate (%s)" % (hat if hat != "" else "bare"))
+	eq.unequip(ItemData.Slot.HEAD)
+	_check(rig_wears(made, "knight_body", "sovereign", "sovereign") and (made._pieces["helm"] as Sprite2D).z_index > (made._pieces["torso"] as Sprite2D).z_index,
+		"without its helm his own head shows over the Sovereign's plate")
 	eq.equip(load("res://data/items/storm_helm.tres"))
 	_check(int(eq.set_counts().get(&"storm", 0)) == 3 and float(eq.strikes().get(&"lightning", 0.0)) == 2.0, "three pieces: 2 lightning on every hit")
 	var stance := player.combat_stance
@@ -4247,8 +4224,8 @@ func _storm_gear_checks() -> void:
 		eq.equip(before[slot])
 	player.set_combat_stance(stance, false)
 	await process_frame
-	_check(LivingArmor.of(player) == null and (player.get_node(^"ChestLayer") as Node2D).scale == Vector2.ONE and player.sprite.get_parent().get_node_or_null(^"StormCape") == null, "no cape, no halo left")
-	_check(player.rig.main_hand.get_node_or_null(^"Aura") == null and not player.sprite.sprite_frames.resource_path.ends_with("headless_frames.tres"), "taken off, all is as it was")
+	_check(LivingArmor.of(player) == null and (player.get_node(^"ChestLayer") as Node2D).scale == Vector2.ONE and RigCape.of(player) == null, "no cape, no halo left")
+	_check(player.rig.main_hand.get_node_or_null(^"Aura") == null and rig_wears(CharacterRig.of(player), "knight", "knight", "knight"), "taken off, all is as it was")
 
 
 ## Shield Slam, the shield chain's finisher (HHH), against training dummies made from the rootling:
@@ -5005,7 +4982,7 @@ func _quarter_checks(town: Settlement, clock: Node) -> void:
 	p.inventory.take(Settlement.item(&"ring_garnet"), 1)
 	panel.close()
 	panel.open()
-	_check(panel.categories()[1] == "Fort", "the workbench is the workbench")
+	_check(panel.categories()[2] == "Fort", "the workbench is the workbench")
 	panel.close()
 	await _frames(2)
 
@@ -7140,3 +7117,8 @@ func _test_pings(player: Player) -> void:
 	_check(good, "every ping has its picture")
 	_check(Pings.words(Pings.index_of(&"help"), &"hunter", "you") == "You need help!" and Pings.words(Pings.index_of(&"onway"), &"hunter", "Anna") == "I am coming to Anna.", "the words fit")
 	pings.marks.clear()
+
+
+## What he shows on his head, his chest and his legs.
+func rig_wears(on: CharacterRig, head: String, chest: String, legs: String) -> bool:
+	return on._of["helm"] == head and on._of["torso"] == chest and on._of["thigh_r"] == legs

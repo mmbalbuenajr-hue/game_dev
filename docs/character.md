@@ -6,7 +6,7 @@ armor has it; an armor is drawn once and has every animation.
 | Part | Where |
 |---|---|
 | The moves | `tools/make_moves.py` -> `data/player/moves.json`, read by `CharacterMoves` |
-| The pieces | `assets/art/rig/<set>/<view>/<piece>.png`, `data/rig/<set>.json` |
+| The pieces | `tools/make_rig_sets.py` -> `assets/art/rig/<set>/<view>/<piece>.png`, `data/rig/<set>.json` |
 | Their fit by hand | `data/rig/<set>_fit.json`, made by `RigBench` (F10) |
 | Putting it together | `CharacterRig` (a child of the Player) |
 | What wears it | `ItemData.suit` = the set's name |
@@ -19,24 +19,37 @@ from one move into the next he blends for 0.09 s.
 
 To change a move: edit it there, `python3 tools/make_moves.py look walk` draws stick figures (/tmp/moves.png), then look at it on the bench.
 
+## Size and pixels
+**He has the townsfolk's build and the world's own pixels** (Manny, 29 Dec 2026: "player does not have same proportion with npc / player head is too small, and
+they don't follow same pixel style"): 27 px tall, the head nearly half of him, one px of his picture one of the world. Never draw gear finer than that.
+The shading is soft and uneven, as it comes out when a painted picture is brought down ("dynamic and natural"), not flat hand-set colors.
+
 ## Pieces
 15 for a set: `helm`; `torso`, `plate_r/l`, `upper_r/l`, `fore_r/l`; `tabard`, `thigh_r/l`, `shin_r/l`, `boot_r/l` (`CharacterRig.SLOTS`: which slot brings which). Five
-views: south, south_east, east, north_east, north; west is mirrored. 6 px of a piece are one of the world, and it is shown at half that, with the outline
-put round the whole figure afterwards: **draw pieces without an outline**. In the json `a` is where the piece hangs on its joint, `b` where the next joint is.
-`chin`: where the chin is from the root of the neck, for each view.
+views: south, south_east, east, north_east, north; west is mirrored.
+- **Body and limbs** are kept 6 px to one of the world; the game turns them on the bones and only then brings them down, crisper and with an outline
+  (`rig_stage.gdshader`): they turn smoothly and don't shimmer. **Draw pieces without an outline.** In the json `a` is where the piece hangs on its joint, `b` the next joint.
+- **Heads and helms** are in the world's px already, touched up by hand in the tool (`HEADS`: faces, the Sovereign's slit). They are never turned, only moved by whole px.
+  `a` is where the neck is.
+- Per set in the json: `cloth` (shows in a gap: arms, legs), `ink` (its outline), `crisp` (how sharp its shading is), `cape` (`RigCape`: picture, five sides in a row).
 
-**A new armor**: the pictures in a new folder (cut from a turnaround like `tools/make_sovereign_parts.py`, or painted), its json, `suit` on the three
-items, then fit it on the bench. No animation work. A piece that is missing isn't drawn.
+Sets: `knight_body` (himself: shirt, trousers, boots; whatever slot is empty shows it), `knight`, `raven` (Raven Oath), `sovereign` (Storm Sovereign). They mix freely, slot by slot.
+Gear without `suit` (Slimeguard, Wolfpelt, Rootwarden: can't be made now) shows his own clothes until it gets pieces.
 
-His own head, and every old helmet and hood on it, are pieces too (`head_bare`, `head_<item>`, `tools/make_rig_heads.py`, from the old standing
-frames: a head doesn't bend). So the plate and greaves of a suit can be worn with any headgear or none. Body and legs without a suit have no pieces yet: then all
-of him uses the old frames (`ItemData.layer_frames`), so everything can still be worn with everything. There the collar stops short of his face
-(`make_sovereign_armor.py`, `under_face`).
+**A new armor**: a painted turnaround (five sides of the same man in the same pose, `assets/art/rig/source/<set>/`), its outlines and a line in `SETS` (`HEADS` for the helm) in
+`tools/make_rig_sets.py`, run it (`look` shows the heads), import, `suit` on the three items, then look at it on the bench. No animation work.
 
 ## How it is shown
-The pieces lie on a picture of their own (a SubViewport, twice as fine), brought down with an outline (`rig_stage.gdshader`). ChestLayer shows the
-body half of it and HeadLayer the helm half, so capes, water, sitting, riding and reflections work as before. `SkeletonRig.source` gives hands, sword, shield and
-sparks the same joints. It stops while he isn't seen. An arm raised on the near side is drawn before the helm.
+The pieces lie on a picture of their own (a SubViewport), brought down to the world's px on a second one. ChestLayer shows the body half of it and HeadLayer the
+head half, so capes, water, sitting, riding and reflections work on them like on anybody. Where the head's outline falls on the body it is only a shadow. Neck and hips go by whole
+px (`_joints`), so what is painted on him keeps its px while he breathes. `SkeletonRig.source` gives hands, sword, shield and sparks the same joints. It stops while he isn't seen. An arm
+raised on the near side is drawn before the helm. The bag's picture of him is a rig of its own (`CharacterRig.still`), a dash's afterimages are pictures of him (`ghost`). His body sprite is
+empty (`nobody_frames.tres`) and only keeps the clips and their timing. The townsfolk aren't made of pieces (`Player.modular` false).
+
+## Raven Oath
+Manny's choice of five designs: a beaked mask under a hood, black steel, raven feathers, a torn cloth. `raven_helm`, `raven_plate` (with its cloak), `raven_greaves`, `raven_sword` (9 slash),
+`raven_shield`; set `raven` (2 pieces: +1 offense; 3: +2 more and +15 max health); made at the workbench ("Raven"), and in a new hunter's bag to try it. Data: `tools/raven_builder.gd` (once).
+A shield can have its own pictures from the side and from within: `ItemData.held_side`, `held_back`.
 
 ## The bench (F10)
 Pick a piece, drag it, wheel = size, Shift + wheel = turn; watch it stand, walk, run and fight from all sides, slowly or held. Save writes the fit file

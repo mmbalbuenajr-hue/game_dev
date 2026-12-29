@@ -1,7 +1,7 @@
 class_name LivingArmor
 extends Node2D
 ## What lives on the Storm Sovereign's armor (ItemData.living; docs/combat.md "Storm Sovereign"), over sprites that stay as they are.
-## The plate: a cape that is a thundercloud below (storm_cape.gdshader), storm-stones that hang round his shoulders with
+## The plate: storm-stones (its cape is RigCape's) that hang round his shoulders with
 ## sparks between them, the stone in his chest beating like a heart. The helm: two broken arcs of lightning turning slowly
 ## behind it, sparks at the horns. The greaves: sparks at his feet. All of it: light wandering over the metal
 ## (living_metal.gdshader), and every few seconds a discharge. Nothing keeps time with anything else.
@@ -12,9 +12,8 @@ extends Node2D
 const CORE := Color("f6f3ff")
 const EDGE := Color("6a5cf0")
 const GLOW := Color("8f82ff")
-const CAPE := preload("res://assets/art/characters/peasant/paperdoll/sovereign_cape.png")
-const STONES := preload("res://assets/art/characters/peasant/paperdoll/sovereign_stones.png")
-const FINE := 3.0 ## px of its pictures for one of the world, as the armor's
+const STONES := preload("res://assets/art/rig/sovereign/stones.png")
+const FINE := 3.0 ## how thin its lightning is: a third of a px of the world
 ## What he does (how his clip's name begins) -> how awake the armor is.
 const CHARGE := [["sprint", 0.75], ["dash", 1.0], ["combat_dodge", 1.0], ["walk", 0.42], ["sword_", 1.0], ["shield_", 1.0], ["crushing", 1.0],
 	["attack_", 0.9], ["tool_", 0.5], ["block_hit", 1.0], ["block", 0.8], ["weapon_draw", 0.8], ["combat_", 0.6], ["hit_react", 0.9]]
@@ -41,19 +40,15 @@ var _stones: Array[Vector2] = [] # where they are now
 var _near: Array[bool] = []
 var _trail: Array[Vector2] = [] # where his chest was
 var _trail_t: float = 0.0
-var _pull := Vector2.ZERO
 var _low := Vector2.ZERO
 var _was := Vector2.INF
 var _back: Node2D
 var _back_light: Node2D
 var _light_: Node2D
-var _cape_back: Sprite2D
-var _cape_front: Sprite2D
 var _motes: CPUParticles2D
 var _lamp: PointLight2D
 var _clock: Node
 var _metal: Array[ShaderMaterial] = []
-var _cloth: ShaderMaterial
 var _wet: ShaderMaterial
 var _rng := RandomNumberGenerator.new()
 
@@ -93,9 +88,6 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	position = (player.get_node(^"Sprite") as Node2D).position
-	_cloth = ShaderMaterial.new()
-	_cloth.shader = preload("res://game/items/storm_cape.gdshader")
-	_cloth.set_shader_parameter(&"shift", _t)
 	for i in 3:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://game/items/living_metal.gdshader")
@@ -106,10 +98,8 @@ func _ready() -> void:
 	var under := player.get_node(^"BehindBody") as Node2D
 	_back_light = _canvas("StormLight", under, _draw_back_light, glow)
 	under.move_child(_back_light, 0)
-	_cape_back = _cape(under, 1)
 	_back = _canvas("StormStones", under, _draw_back, null)
-	under.move_child(_back, 2)
-	_cape_front = _cape(player, player.get_node(^"HeadLayer").get_index())
+	under.move_child(_back, 1)
 	_light_ = _canvas("Light", self, _draw_light, glow)
 	draw.connect(_draw_front)
 	_motes = CPUParticles2D.new()
@@ -156,24 +146,8 @@ func _canvas(called: String, parent: Node, draws: Callable, stuff: Material) -> 
 	return n
 
 
-func _cape(parent: Node, at: int) -> Sprite2D:
-	var s := Sprite2D.new()
-	s.name = "StormCape"
-	s.texture = CAPE
-	s.hframes = 5
-	s.centered = false
-	s.scale = Vector2.ONE / FINE
-	s.material = _cloth
-	s.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	s.set_instance_shader_parameter(&"fine", FINE)
-	s.visible = false
-	parent.add_child(s)
-	parent.move_child(s, at)
-	return s
-
-
 func _take_off() -> void:
-	for n: Node in [_back, _back_light, _cape_back, _cape_front]:
+	for n: Node in [_back, _back_light]:
 		n.queue_free()
 	for layer in player.worn_layers():
 		if layer.material in _metal:
@@ -202,7 +176,7 @@ static func _softness() -> GradientTexture2D:
 
 ## Soaking's water and wet, for the pieces that have a shader of their own.
 func soak(from: ShaderMaterial, on: bool) -> void:
-	for m: ShaderMaterial in _metal + [_cloth] as Array[ShaderMaterial]:
+	for m: ShaderMaterial in _metal:
 		for what: StringName in [&"water", &"through", &"half_wide", &"wet", &"line"]:
 			m.set_shader_parameter(what, from.get_shader_parameter(what) if on else 0.0)
 
@@ -237,8 +211,6 @@ func _process(delta: float) -> void:
 	_back.visible = seen
 	_back_light.visible = seen
 	if not seen:
-		_cape_back.visible = false
-		_cape_front.visible = false
 		return
 	_t += delta
 	_low = Vector2(0, 2) if player.rest.kind == RestPose.Kind.SIT else Vector2.ZERO # (sitting takes some px out of his hips)
@@ -264,7 +236,8 @@ func _process(delta: float) -> void:
 	_hang(delta)
 	_ring(delta)
 	_fly(delta)
-	for m in _metal + [_cloth] as Array[ShaderMaterial]:
+	var cape := RigCape.of(player)
+	for m: ShaderMaterial in _metal + ([cape.cloth] if cape and cape.from == "sovereign" else []) as Array[ShaderMaterial]:
 		m.set_shader_parameter(&"charge", charge)
 		m.set_shader_parameter(&"flash", _flash)
 	_motes.emitting = charge > 0.35
@@ -325,33 +298,11 @@ func _ring(delta: float) -> void:
 		_halo_light[i] = lerpf(_halo_light[i], 0.72 + 0.28 * sin(_t * (1.1 + i * 0.37) + i * 1.7), 1.0 - exp(-delta * 8.0))
 
 
-## The cape follows him late, and the wind.
 func _fly(delta: float) -> void:
 	var at := player.global_position
-	var speed := (at - _was) / maxf(delta, 0.001) if _was != Vector2.INF else Vector2.ZERO
-	_was = at
-	if speed.length() > 900.0:
-		speed = Vector2.ZERO
+	if _was != Vector2.INF and at.distance_to(_was) > 60.0:
 		_trail.clear()
-	var wind := 0.0
-	var weather := get_tree().get_first_node_in_group(&"weather") as Weather
-	if weather and not Home.sheltered(get_tree(), at):
-		wind = weather.wind
-	var to := Vector2(-speed.x * 0.085 + wind * 5.0, minf(-absf(speed.x) * 0.045 - speed.y * 0.05, 3.0))
-	_pull = _pull.lerp(to.clampf(-14.0, 14.0), 1.0 - exp(-delta * 6.0))
-	_cloth.set_shader_parameter(&"stir", clampf(speed.length() / 130.0 + wind * 0.35, 0.12, 1.0))
-	var facing := player.facing
-	var away := String(facing).begins_with("north")
-	var flip := String(facing).ends_with("west")
-	var on := _parts.has(&"plate") and not player.is_swimming()
-	_cape_back.visible = on and not away
-	_cape_front.visible = on and away
-	var cape := _cape_front if away else _cape_back
-	cape.frame = _side()[0]
-	cape.flip_h = flip
-	cape.offset = Vector2(-54, -10)
-	cape.position = _neck() + Vector2(0, -0.6) + (position if cape == _cape_front else Vector2.ZERO)
-	_cloth.set_shader_parameter(&"pull", _pull * Vector2(-1.0 if flip else 1.0, 1.0))
+	_was = at
 	_trail_t -= delta
 	if _trail_t <= 0.0:
 		_trail_t = 0.03
@@ -452,8 +403,8 @@ func _draw_back_light() -> void:
 
 
 func _stone(on: CanvasItem, i: int) -> void:
-	var at := (_stones[i] * FINE).round() / FINE
-	on.draw_texture_rect_region(STONES, Rect2(at - Vector2(2, 2), Vector2(4, 4)), Rect2([0, 12, 24, 12][i], 0, 12, 12))
+	var at := _stones[i].round()
+	on.draw_texture_rect_region(STONES, Rect2(at - Vector2(2, 2), Vector2(4, 4)), Rect2([0, 4, 8, 4][i], 0, 4, 4))
 
 
 func _draw_back() -> void:
@@ -503,10 +454,8 @@ static func haunt(who: Player, ghost: Node2D) -> void:
 ## Him in the bag's picture (InventoryScreen): what is behind him, then what is before him. `feet` and `size` in the screen's px.
 func portrait(on: CanvasItem, feet: Vector2, size: float, time: float, front: bool) -> void:
 	on.draw_set_transform(feet, 0.0, Vector2(size, size))
-	var neck := Vector2(-1.1, -12.8)
+	var neck := Vector2(-0.5, -12.8)
 	if not front:
-		if _parts.has(&"plate"):
-			on.draw_texture_rect_region(CAPE, Rect2(neck + Vector2(-54, -10) / FINE + Vector2(0, -0.6), Vector2(108, 72) / FINE), Rect2(0, 0, 108, 72))
 		if _parts.has(&"helm"):
 			for i in 4:
 				_bolt(on, _halo_points(i, neck + Vector2(0, -12.5), 1.0, time), _halo_light[i])
@@ -516,7 +465,7 @@ func portrait(on: CanvasItem, feet: Vector2, size: float, time: float, front: bo
 			var a := time * (0.55 + 0.17 * i) * -s + i * 2.1
 			if (sin(a) > 0.0) == front:
 				var at := neck + Vector2(s * (10.5 if i < 2 else 8.0) + cos(a) * 2.6, (-4.0 if i < 2 else -8.5) + sin(a) * 1.3)
-				on.draw_texture_rect_region(STONES, Rect2(at - Vector2(2, 2), Vector2(4, 4)), Rect2([0, 12, 24, 12][i], 0, 12, 12))
+				on.draw_texture_rect_region(STONES, Rect2(at - Vector2(2, 2), Vector2(4, 4)), Rect2([0, 4, 8, 4][i], 0, 4, 4))
 		if front:
 			_glow(on, neck + Vector2(0, 2.4), Vector2(4, 4), Color(GLOW, 0.2 + 0.35 * _pulse()))
 	on.draw_set_transform(Vector2.ZERO)

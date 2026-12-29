@@ -80,6 +80,7 @@ func _ready() -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	knight = (load("res://game/player/player.tscn") as PackedScene).instantiate() as Player
 	knight.remote = true
+	knight.modular = false
 	knight.name = String(data.id).capitalize()
 	knight.start_kit = null
 	knight.get_node(^"Fishing").free()

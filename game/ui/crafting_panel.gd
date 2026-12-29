@@ -10,7 +10,7 @@ extends Control
 signal crafted(recipe: Recipe)
 
 ## Tabs in this order; ones not named here come first.
-const ORDER: Array[String] = ["Storm", "Rings", "Amulets", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "River", "House", "Furniture", "Kitchen", "Storage",
+const ORDER: Array[String] = ["Raven", "Storm", "Rings", "Amulets", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "River", "House", "Furniture", "Kitchen", "Storage",
 	"Fire and light", "On the wall", "Hall and yard", "Farmyard", "Trades", "Books and ware"]
 const RECIPES := "res://data/recipes/"
 const PANEL_SIZE := Vector2(440, 288)

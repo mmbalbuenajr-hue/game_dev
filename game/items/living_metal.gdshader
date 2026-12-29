@@ -33,7 +33,7 @@ void fragment() {
 		float run = fract(t / 5.5) * 74.0 - 48.0;
 		float band = smoothstep(3.2, 0.0, abs(way - run)) + 0.45 * smoothstep(2.0, 0.0, abs(way + 9.0 - run));
 		float metal = smoothstep(0.34, 0.75, low);
-		c.rgb += vec3(0.24, 0.23, 0.30) * band * metal;
+		c.rgb += vec3(0.13, 0.12, 0.18) * band * metal;
 		// the seams
 		float seam = smoothstep(0.02, 0.10, c.b - c.r) * smoothstep(0.62, 0.30, high);
 		float breath = cloud(vec2(at.x * 0.35, at.y * 0.35 + t * 0.9));
@@ -44,7 +44,7 @@ void fragment() {
 		// the slit and the stone
 		float glow = smoothstep(0.10, 0.25, c.b - c.r) * smoothstep(0.45, 0.8, c.b);
 		c.rgb = mix(c.rgb, c.rgb * vec3(0.80, 0.74, 1.20) + storm * (0.12 + 0.10 * sin(t * 2.3) + 0.20 * charge + 0.4 * flash), glow);
-		c.rgb += storm * flash * 0.22 * metal;
+		c.rgb += storm * flash * 0.14 * metal;
 	}
 	COLOR = soaked(c, at, TIME);
 }

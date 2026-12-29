@@ -15,3 +15,4 @@ slot = 2
 defense = 3
 offense = 1
 layer_frames = ExtResource("2_0ymu2")
+suit = "knight"

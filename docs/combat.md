@@ -101,15 +101,9 @@ at the workbench ("Storm": iron ingots, moonstones, leather, linen). Data by `to
 Manny's design ("follow this exactly, as accurate and detailed as possible"): `paperdoll/source/sovereign/oa_design_1.png`. Ivory drake scales, a horned
 helm with a violet slit, a storm-stone in the chest, a cape that ends in a thundercloud. It must read as lightning, never as ice.
 
-- **On the shared skeleton** (docs/character.md): worn whole, it is put together from pieces (`tools/make_sovereign_parts.py`) and moves smoothly. The frames below
-  are for a single piece beside older gear, for his picture in the bag and for the ghosts of a dash.
-- **Sprites**: `tools/make_storm_gear.py` (where his head is, the body without it), `tools/make_sovereign_armor.py` (cuts the design's turnaround into
-  pieces and lays them on his joints in every frame), import, `tools/sovereign_builder.gd` (the SpriteFrames). All three after adding or changing a `body_*` clip.
-- **Finer than he is**: 3 px of the picture for one of the world (SpriteFrames meta `fine`). `Player.fit_layer()` scales the layer; shaders that move
-  or wet him read the instance uniform `fine`. Whoever draws worn frames himself uses the layer's `scale`.
-- Under the whole suit nothing of him is drawn (`nobody_frames.tres`); piece by piece his body shows as usual.
+- **On the shared skeleton** (docs/character.md): pieces cut from the design's turnaround (`tools/make_rig_sets.py`), in the world's own pixels like everybody.
 - **`LivingArmor`** (`game/items/living_armor.gd`; `ItemData.living`) is everything that moves by itself, by the piece: the plate has the cape
-  (`storm_cape.gdshader`, five views), four storm-stones and the beating chest-stone; the helm the turning halo; the greaves sparks at the feet; all of it the
+  (hung by `RigCape`, `storm_cape.gdshader`, five views), four storm-stones and the beating chest-stone; the helm the turning halo; the greaves sparks at the feet; all of it the
   wandering shine (`living_metal.gdshader`) and a discharge every few seconds. `CHARGE` says how awake it is for each clip: quick to wake, slow to settle.
   It goes by the clip, so other players' knights need nothing sent. Sparks run down the arm that strikes and round the arm that guards; a dash leaves a bolt.
 - Cheap: some lines and four little pictures a frame, one light, at night only.

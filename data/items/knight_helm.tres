@@ -16,3 +16,4 @@ precision = 1
 defense = 2
 layer_frames = ExtResource("2_hualb")
 hides_hair = true
+suit = "knight"

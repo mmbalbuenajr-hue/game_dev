@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_v5sjy"]
+[ext_resource type="Resource" path="res://data/items/raven_helm.tres" id="2_swj2r"]
+[ext_resource type="Resource" path="res://data/items/raven_plate.tres" id="3_i57lg"]
+[ext_resource type="Resource" path="res://data/items/raven_greaves.tres" id="4_lpk7n"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_rnvwj"]
+
+[resource]
+script = ExtResource("5_rnvwj")
+id = &"raven"
+display_name = "Raven Oath"
+pieces = Array[ExtResource("1_v5sjy")]([ExtResource("2_swj2r"), ExtResource("3_i57lg"), ExtResource("4_lpk7n")])
+bonuses = {
+2: {
+&"offense": 1
+},
+3: {
+&"max_health": 15,
+&"offense": 2
+}
+}
+bonus_text = {
+2: "+1 offense",
+3: "+2 offense more, +15 max health"
+}

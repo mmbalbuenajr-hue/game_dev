@@ -68,11 +68,7 @@ const TILE := 16
 ## The kneel when his shield breaks: the Shield Slam clip held on its lowest frame, then played on to its end.
 const KNEEL_CLIP := "shield_slam"
 const KNEEL_FRAME := 6
-## His body as it is under a helm (ItemData.hides_hair).
-const HELMLESS := "res://data/player/paperdoll/helmless_frames.tres"
-## And under a closed helm (ItemData.hides_head).
-const HEADLESS := "res://data/player/paperdoll/headless_frames.tres"
-## And under a whole suit of living armor (ItemData.living): nothing, only his clips and their timing.
+## The body sprite of a hunter made of pieces (CharacterRig): nothing, only his clips and their timing.
 const NOBODY := "res://data/player/paperdoll/nobody_frames.tres"
 const DUST_TEXTURE := preload("res://assets/art/environment/forest/fx_dust.png")
 
@@ -253,7 +249,8 @@ var _shield_rest: float = 0.0 # seconds until it starts to recover
 var _shield_flash: float = 0.0
 var _reacting: float = 0.0
 var _kneel: int = 0 # 1 down on one knee (his shield broke), 2 getting up
-var _bareheaded: SpriteFrames # his body with all his hair
+## Put together out of pieces on the shared skeleton (CharacterRig). The townsfolk aren't: they have figures of their own.
+var modular: bool = true
 var _exhausted: bool = false # out of stamina, panting until it is back above sprint_recover_stamina
 ## Monsters the last swing or attack hit (Harvesting: a blow that met one doesn't ring off the tree behind).
 var last_swing_hits: int = 0
@@ -341,6 +338,7 @@ func _ready() -> void:
 				inventory.put(at, start_kit.items[i], n)
 			else:
 				inventory.add(start_kit.items[i], n)
+	_put_together()
 	for i in potions.size():
 		_potion_charges[i] = potions[i].max_charges if potions[i] else 0
 	combo.weapon_class = weapon_class()
@@ -371,6 +369,7 @@ func _ready_remote() -> void:
 	equipment.changed.connect(_on_equipment_changed)
 	set_physics_process(false)
 	set_process_unhandled_input(false)
+	_put_together()
 	_refresh_held()
 
 
@@ -1426,7 +1425,9 @@ func asleep_pictures() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	if has_meta(&"abed"): # one of the townsfolk, his hat on the peg
 		return [get_meta(&"abed") as Texture2D]
-	var body := _bareheaded if _bareheaded else sprite.sprite_frames
+	if modular:
+		return [preload("res://assets/art/rig/asleep.png")]
+	var body := sprite.sprite_frames
 	if has_meta(&"hair"): # one of the townsfolk: his own hair (hair.gdshader, once, into a picture)
 		if not has_meta(&"asleep"):
 			var hair := get_meta(&"hair") as ShaderMaterial
@@ -1445,7 +1446,7 @@ func asleep_pictures() -> Array[Texture2D]:
 	else:
 		out.append(body.get_frame_texture(&"idle_south", 0))
 	var shirt := get_node(^"ChestLayer") as AnimatedSprite2D
-	if shirt.visible and shirt.sprite_frames and shirt.sprite_frames.has_animation(&"idle_south") and not shirt.sprite_frames.has_meta(&"fine"): # (nobody sleeps in the Sovereign's scales)
+	if shirt.visible and shirt.sprite_frames and shirt.sprite_frames.has_animation(&"idle_south"):
 		out.append(shirt.sprite_frames.get_frame_texture(&"idle_south", 0))
 	return out
 
@@ -1664,9 +1665,7 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 		layer.visible = item != null and item.layer_frames != null
 		fit_layer(layer)
 		if rig:
-			CharacterRig.dress(self)
-		if slot == ItemData.Slot.HEAD or _bareheaded or CharacterRig.of(self):
-			_cover_hair(equipment.get_item(ItemData.Slot.HEAD))
+			_put_together()
 		LivingArmor.dress(self)
 		if rig:
 			rig.refresh()
@@ -1683,17 +1682,13 @@ static func fit_layer(layer: AnimatedSprite2D) -> void:
 	layer.set_instance_shader_parameter(&"fine", fine)
 
 
-func _cover_hair(helm: ItemData) -> void:
-	if _bareheaded == null:
-		_bareheaded = sprite.sprite_frames
-	var want: SpriteFrames = _bareheaded
-	if CharacterRig.of(self): # (his head is one of the pieces then)
-		want = load(NOBODY)
-	elif helm and helm.hides_head:
-		want = load(HEADLESS)
-	elif helm and helm.hides_hair:
-		want = load(HELMLESS)
-	if sprite.sprite_frames == want or want == null:
+## A hunter's body is made of pieces (CharacterRig): his sprite only keeps the clips and their timing.
+func _put_together() -> void:
+	if not modular:
+		return
+	CharacterRig.dress(self)
+	var want := load(NOBODY) as SpriteFrames
+	if sprite.sprite_frames == want:
 		return
 	var anim := sprite.animation
 	var at := sprite.frame
@@ -2282,50 +2277,21 @@ func _dodge_recovering() -> bool:
 
 
 ## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
-## His body as the old frames have it, under what he wears on his head (while a suit's pieces stand in for it).
-func still_body() -> SpriteFrames:
-	var helm := equipment.get_item(ItemData.Slot.HEAD)
-	if helm and helm.hides_head:
-		return load(HEADLESS)
-	return load(HELMLESS) if helm and helm.hides_hair else _bareheaded
-
-
-## The frames a worn layer was drawn in, while a suit shows its live picture there (CharacterRig).
-func _still(layer: AnimatedSprite2D) -> SpriteFrames:
-	for slot: ItemData.Slot in LAYER_NODES:
-		if get_node(LAYER_NODES[slot]) == layer:
-			var item := equipment.get_item(slot)
-			return item.layer_frames if item else null
-	return null
-
-
 func _leave_ghost() -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
 	var ghost := Node2D.new()
+	ghost.name = "Afterimage"
 	ghost.position = position
 	ghost.modulate = Color(0.75, 0.85, 1.0, 0.45)
-	for node: AnimatedSprite2D in [sprite] + _layer_sprites():
-		if not node.visible or node.sprite_frames == null or not node.sprite_frames.has_animation(node.animation):
-			continue
-		var copy := Sprite2D.new()
-		var frames := node.sprite_frames
-		if node == sprite and CharacterRig.of(self):
-			frames = still_body()
-		if frames.has_meta(&"live"): # (a suit's own picture goes on moving: the ghost is of its still frames)
-			frames = _still(node)
-			if frames == null:
-				continue
-		copy.texture = frames.get_frame_texture(node.animation, mini(node.frame if frames == node.sprite_frames else sprite.frame, frames.get_frame_count(node.animation) - 1))
-		copy.centered = node.centered
-		copy.offset = node.offset
-		copy.position = node.position
-		copy.scale = node.scale
-		copy.flip_h = node.flip_h
-		ghost.add_child(copy)
+	var pieces := CharacterRig.of(self)
+	if pieces:
+		var body := pieces.ghost()
+		body.position += sprite.position
+		ghost.add_child(body)
 	LivingArmor.haunt(self, ghost)
-	parent.add_child(ghost)
+	parent.add_child(ghost, true)
 	parent.move_child(ghost, get_index()) # behind him when level
 	var t := ghost.create_tween()
 	t.tween_property(ghost, ^"modulate:a", 0.0, 0.25)

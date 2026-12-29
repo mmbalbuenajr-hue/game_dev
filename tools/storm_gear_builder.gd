@@ -1,7 +1,7 @@
 extends SceneTree
 ## The storm knight's gear as items (docs/combat.md "Storm gear"): the sword, the shield, three pieces of armor, their
 ## set, their recipes, a place in the start kit's bag (to try them, for now), and what lightning does to each monster.
-## Data that exists is kept (designer edits). Run after tools/make_storm_gear.py, tools/make_sovereign_armor.py and tools/sovereign_builder.gd:
+## Data that exists is kept (designer edits). Run after tools/make_storm_gear.py and tools/make_rig_sets.py:
 ##   godot --headless --path . --script res://tools/storm_gear_builder.gd
 
 const ART := "res://assets/art/items/%s.png"
@@ -97,28 +97,27 @@ func _item(id: String) -> ItemData:
 			i.stow = &"back"
 			i.aura = &"lightning"
 		"storm_helm":
-			_armor(i, ItemData.Slot.HEAD, "sovereign_helm")
+			_armor(i, ItemData.Slot.HEAD)
 			i.precision = 2
 			i.defense = 2
 			i.hides_hair = true
 			i.hides_head = true
 		"storm_plate":
-			_armor(i, ItemData.Slot.CHEST, "sovereign_chest")
+			_armor(i, ItemData.Slot.CHEST)
 			i.defense = 4
 			i.offense = 1
 			i.mobility = -1
 		"storm_greaves":
-			_armor(i, ItemData.Slot.LEGS, "sovereign_legs")
+			_armor(i, ItemData.Slot.LEGS)
 			i.endurance = 2
 			i.defense = 1
 	return i
 
 
-func _armor(i: ItemData, slot: ItemData.Slot, layer: String) -> void:
+func _armor(i: ItemData, slot: ItemData.Slot) -> void:
 	i.kind = ItemData.Kind.ARMOR
 	i.slot = slot
 	i.armor_set = &"storm"
-	i.layer_frames = load(LAYER % layer)
 	i.living = &"storm"
 	i.suit = "sovereign"
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_helm.png" id="1_t21xg"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_hb4e7"]
+
+[resource]
+script = ExtResource("2_hb4e7")
+id = &"raven_helm"
+display_name = "Raven Hood"
+description = "A beaked steel mask under a heavy hood. Two small lights burn where the eyes should be."
+icon = ExtResource("1_t21xg")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"raven"
+suit = "raven"

@@ -41,6 +41,7 @@ const GEAR_SLOTS := {
 	ItemData.Slot.RING: [Vector2(140, 74), "ring_garnet"],
 }
 
+var _portrait: CharacterRig ## him, for the picture
 var recipes: Array[Recipe] = []
 
 var _player: Player
@@ -333,35 +334,28 @@ func _draw_gear() -> void:
 		x += 33.0
 
 
-## Him as he is dressed now, breathing, twice his size.
+## Him as he is dressed now, breathing, twice his size (a CharacterRig of its own: he himself may be running).
 func _draw_knight(box: Rect2) -> void:
-	var frames := _player.sprite.sprite_frames
-	if not frames.has_animation(&"idle_south"):
+	if _portrait == null or _portrait.player != _player:
+		if _portrait:
+			_portrait.queue_free()
+		_portrait = CharacterRig.still(_player)
+		add_child(_portrait)
 		return
-	var f := int(_time * frames.get_animation_speed(&"idle_south")) % frames.get_frame_count(&"idle_south")
-	var at := Rect2(Vector2(box.get_center().x - 48.0, box.end.y - 90.0).round(), Vector2(96, 96))
+	if _portrait.worn.hash() != CharacterRig.sets_of(_player).hash():
+		_portrait.worn = CharacterRig.sets_of(_player)
+		_portrait._choose()
+	var feet := Vector2(box.get_center().x, box.end.y - 12.0).round()
 	var living := LivingArmor.of(_player)
+	var cape := RigCape.of(_player)
 	if living:
-		at.position.y += 6.0 # (room for horns and halo)
-		living.portrait(self, at.position + Vector2(48, 72), 2.0, _time, false)
-	if CharacterRig.of(_player): # (his own picture shows what he does now: here he stands, in his gear's still frames)
-		var pictures: Array[SpriteFrames] = [_player.still_body()]
-		for slot: ItemData.Slot in [ItemData.Slot.LEGS, ItemData.Slot.CHEST, ItemData.Slot.HEAD]:
-			pictures.append(_player.equipment.get_item(slot).layer_frames if _player.equipment.get_item(slot) else null)
-		for frames_: SpriteFrames in pictures:
-			if frames_:
-				var still := frames_.get_frame_texture(&"idle_south", 0)
-				var big := still.get_size() * 2.0 / float(frames_.get_meta(&"fine", 1.0))
-				draw_texture_rect(still, Rect2(at.get_center() - big / 2.0, big), false)
-	for node: AnimatedSprite2D in [_player.sprite] + _player.worn_layers():
-		if node.visible and node.sprite_frames and node.sprite_frames.has_animation(&"idle_south"):
-			if node.sprite_frames.has_meta(&"live"):
-				continue
-			var picture := node.sprite_frames.get_frame_texture(&"idle_south", f)
-			var size := picture.get_size() * node.scale * 2.0 # (some gear is drawn finer, in a wider frame)
-			draw_texture_rect(picture, Rect2(at.get_center() - size / 2.0, size), false)
+		living.portrait(self, feet, 2.0, _time, false)
+	if cape:
+		cape.portrait(self, feet + Vector2(-0.5, -13.4) * 2.0, 2.0)
+	for picture: Texture2D in _portrait.pictures():
+		draw_texture_rect(picture, Rect2(feet - CharacterRig.ORIGIN * 2.0, Vector2.ONE * CharacterRig.FRAME * 2.0), false)
 	if living:
-		living.portrait(self, at.position + Vector2(48, 72), 2.0, _time, true)
+		living.portrait(self, feet, 2.0, _time, true)
 
 
 func _draw_tooltip() -> void:

@@ -48,7 +48,7 @@ const SHEATH_ANGLES := {
 ## Where the scabbard's grip sits, from the left hip joint (px), per facing: at the belt, the hilt
 ## sticking up past it.
 const SHEATH_OFFSETS := {
-	"south": Vector2(0, -2), "south_east": Vector2(0, -2), "east": Vector2(-1, -2), "north_east": Vector2(-1, -2),
+	"south": Vector2(3, -2), "south_east": Vector2(0, -2), "east": Vector2(-1, -2), "north_east": Vector2(-1, -2),
 	"north": Vector2(0, -2), "north_west": Vector2(1, -2), "west": Vector2(1, -2), "south_west": Vector2(0, -2),
 }
 ## The shield on his back: offset from the chest marker (px) and how wide it looks (edge-on from the
@@ -302,6 +302,9 @@ func _place_light() -> void:
 func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 	if sprite == null:
 		return
+	var item := item_in(sprite)
+	if item and item.held_side and sprite == off_hand:
+		sprite.texture = item.held_back if facing.begins_with("north") else item.held_side if facing in ["east", "west"] else item.held_texture
 	if sprite.texture == null:
 		_set_behind(sprite, false)
 		return

@@ -1202,8 +1202,9 @@ func _draw_sleepers(ci: Node2D, p: Dictionary, corner: Vector2) -> void:
 		var breath := 1.0 if sin(Time.get_ticks_msec() / 1000.0 * 1.9) > 0.35 else 0.0
 		var head := corner + data.places[i]
 		for tex: Texture2D in who.asleep_pictures():
-			ci.draw_texture_rect_region(tex, Rect2(head - Vector2(24, 17), Vector2(48, 30)), Rect2(0, 0, 48, 30))
-		for x: int in [-3, 0]: # shut eyes
+			var fine := tex.get_width() / 48.0 # (a hunter's is drawn finer, his eyes shut in it)
+			ci.draw_texture_rect_region(tex, Rect2(head - Vector2(24, 17), Vector2(48, 30)), Rect2(0, 0, 48 * fine, 30 * fine))
+		for x: int in ([] if who.modular else [-3, 0]): # shut eyes
 			ci.draw_rect(Rect2(head + Vector2(x, 2), Vector2(1, 1)), Color("e9d0b8"))
 		if breath > 0.0:
 			ci.draw_rect(Rect2(head + Vector2(-9, 9), Vector2(18, 1)), Color(1, 1, 1, 0.25))

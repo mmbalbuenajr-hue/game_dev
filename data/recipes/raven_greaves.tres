@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_ksf6h"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="2_l1bta"]
+[ext_resource type="Resource" path="res://data/items/linen_cloth.tres" id="3_dywcl"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="4_08i2s"]
+[ext_resource type="Resource" path="res://data/items/raven_greaves.tres" id="5_lxsvi"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_u7lrk"]
+
+[resource]
+script = ExtResource("6_u7lrk")
+id = &"raven_greaves"
+result = ExtResource("5_lxsvi")
+ingredients = Array[ExtResource("1_ksf6h")]([ExtResource("2_l1bta"), ExtResource("3_dywcl"), ExtResource("4_08i2s")])
+amounts = PackedInt32Array(3, 1, 1)
+category = "Raven"

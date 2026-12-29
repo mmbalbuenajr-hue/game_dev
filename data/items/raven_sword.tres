@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_sword_held.png" id="1_nps1q"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_sword.png" id="2_m80bu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_2m6t3"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_sword_sheathed_held.png" id="4_3ypxr"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_hjafe"]
+
+[resource]
+script = ExtResource("3_2m6t3")
+id = &"raven_sword"
+display_name = "Ravenwing Sword"
+description = "Two gold wings guard the hand. The blade was blackened in the smoke of a burnt chapel."
+icon = ExtResource("2_m80bu")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 9.0
+element = &"slash"
+weapon_class = ExtResource("5_hjafe")
+held_texture = ExtResource("1_nps1q")
+grip = Vector2(5, 14)
+stow = &"hip"
+stowed_texture = ExtResource("4_3ypxr")

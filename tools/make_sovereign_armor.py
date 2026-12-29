@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The Storm Sovereign's armour for every clip the knight has (docs/combat.md "Storm Sovereign").
+"""(Only its outlines, VIEWS, are still used: tools/make_rig_sets.py. The frames it made are gone.)
+The Storm Sovereign's armour for every clip the knight has (docs/combat.md "Storm Sovereign").
 
 Manny chose the design (paperdoll/source/sovereign/oa_design_1.png) and wants it "exactly, as accurate and detailed as possible". So it
 is not redrawn small: OpenArt turned that very design round (oa_turnaround.png: five sides, the other three mirrored), and here its pieces are

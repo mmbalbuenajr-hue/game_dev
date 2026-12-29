@@ -96,6 +96,8 @@ func _show() -> void:
 	var living := LivingArmor.of(player)
 	if living:
 		living.soak(_mat, on)
+	if RigCape.of(player):
+		RigCape.of(player).soak(_mat, on)
 	for path in BODY: # (sitting and riding have a shader of their own: that goes first)
 		var part := player.get_node_or_null(path) as CanvasItem
 		if part and on and part.material == null:

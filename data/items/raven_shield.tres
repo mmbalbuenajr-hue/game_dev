@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_shield_back.png" id="1_u4i6p"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_shield_side.png" id="2_jke2k"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_shield_held.png" id="3_l6b71"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_shield.png" id="4_8y58d"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_5sjst"]
+
+[resource]
+script = ExtResource("5_5sjst")
+id = &"raven_shield"
+display_name = "Raven Shield"
+description = "Tall enough to hide a man. The gold raven has more scars than he has."
+icon = ExtResource("4_8y58d")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_l6b71")
+held_side = ExtResource("2_jke2k")
+held_back = ExtResource("1_u4i6p")
+stow = &"back"

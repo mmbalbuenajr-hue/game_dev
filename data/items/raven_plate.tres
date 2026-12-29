@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_plate.png" id="1_gbdif"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_46o4b"]
+
+[resource]
+script = ExtResource("2_46o4b")
+id = &"raven_plate"
+display_name = "Raven Mantle"
+description = "Black steel under a coat of raven feathers. The oath is written on the ribbon."
+icon = ExtResource("1_gbdif")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"raven"
+suit = "raven"

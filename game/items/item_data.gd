@@ -107,6 +107,9 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var held_texture: Texture2D
 ## Shown instead of the icon when a water carrier is empty.
 @export var icon_empty: Texture2D
+## A shield from its other sides: turned (&"side": he faces east or west) and from within (&"back": he faces away). Empty: held_texture.
+@export var held_side: Texture2D
+@export var held_back: Texture2D
 ## Pixel of held_texture that sits in the hand.
 @export var grip: Vector2 = Vector2(3, 12)
 ## held_texture is drawn straight up (the torch) instead of diagonally up-right like the icons.

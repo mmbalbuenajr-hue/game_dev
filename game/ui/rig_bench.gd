@@ -191,7 +191,7 @@ func _draw() -> void:
 		var points := PackedVector2Array()
 		for q: Vector2 in [Vector2.ZERO, Vector2(c.x, 0), c, Vector2(0, c.y), Vector2.ZERO]:
 			var o := s.transform * q
-			if o.y > CharacterRig.FRAME * CharacterRig.INNER and s.z_index >= 40:
+			if r._lowered.has(piece):
 				o.y -= CharacterRig.FRAME * CharacterRig.INNER
 			points.append(at + o / CharacterRig.INNER * BIG)
 		draw_polyline(points, Color(1, 0.85, 0.4, 0.8), 1.0)
