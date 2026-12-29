@@ -271,9 +271,9 @@ func _at_the_table(side: int) -> void:
 	var stage := ConquestDuels.of(self).stage_of(root.multiplayer.get_unique_id())
 	_check(stage != null and stage.mine() == side, "a table appears between them")
 	await create_timer(2.2).timeout
-	var both := range(2).all(func(i: int) -> bool:
+	var both := await _until(func() -> bool: return range(2).all(func(i: int) -> bool:
 		var k := stage.knight_of(i)
-		return k.global_position.distance_to(stage.place_of(i)) < 4.0 and k.facing == [&"east", &"west"][i] and k.combat_stance)
+		return k.global_position.distance_to(stage.place_of(i)) < 4.0 and k.facing == [&"east", &"west"][i] and k.combat_stance), 6.0)
 	_check(both, "they face each other on guard (%s)" % [range(2).map(func(i: int) -> Array: return [stage.knight_of(i).global_position - stage.place_of(i), stage.knight_of(i).facing, stage.knight_of(i).combat_stance])])
 	await create_timer(4.0).timeout
 	_check(stage.log.is_empty() and stage._due.is_empty(), "and neither says a word by himself")

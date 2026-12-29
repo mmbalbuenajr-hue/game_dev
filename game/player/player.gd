@@ -763,7 +763,6 @@ func _attack_frame(f: int) -> void:
 			&"storm_charge": # the Storm Slam: the raised shield draws lightning out of the ground
 				StormSlam.charge(self, _attack)
 			&"storm_strike": # and the sky answers: the bolt, the quake and the field it leaves
-				ShockwaveEffect.spawn(get_parent(), body_position() + _attack_aim * 6.0, _attack.reach, true)
 				StormSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
 			&"shield_glint": # the raised shield catches the light
 				_shield_glint()
@@ -800,6 +799,8 @@ func _deliver_attack(first: bool) -> int:
 			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center, _attack_aim)):
 				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
 				hits += 1
+				if attack.shape == AttackData.Shape.CIRCLE: # (a slam shows its own: no rings and stars on each of them)
+					continue
 				# The hit on the target, as big as the hit: cut sparks for health damage, a shock ring
 				# for blunt (poise) hits.
 				var split := attack.split_for(_attack_weapon)

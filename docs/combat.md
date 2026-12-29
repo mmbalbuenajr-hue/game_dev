@@ -81,14 +81,19 @@ at the workbench ("Storm": iron ingots, moonstones, leather, linen). Data by `to
   **Storm Slam** (`storm_sword`, HHH; `data/attacks/storm_slam.tres`): the Shield Slam's blow, stun and poise unchanged, and an
   **electric field** left by the quake (`AttackData.field` = `data/attacks/storm_field.tres`, `field_status` =
   `data/status/storm_slow.tres`):
-  - 69 px wide each way, 0.6 as deep; 3 strikes, 0.65 s apart (`zone_tick`, `zone_duration`), each on every foe inside: the
+  - 80 px wide each way, 0.6 as deep; 3 strikes, 0.65 s apart (`zone_tick`, `zone_duration`), each on every foe inside: the
     lightning of the sword and gear and nothing more (3, or 5 with the whole set; x the monster's `lightning`), poise 7;
   - whoever is inside is at half speed (refreshed while he is in it, gone 0.6 s after he leaves);
-  - looks (`StormSlam`, `game/combat/storm_slam.gd`): the world darkens and the shield draws lightning from the ground; a great
-    bolt, a flash, a cold quake (`ShockwaveEffect` `storm`), glowing cracks in a crackling ring that flares before each
-    strike, bolts on everybody inside, the last strike the greatest; burnt cracks and smoke stay a while. Pictures cut from
-    OpenArt sheets (`assets/art/fx/storm_slam/SOURCE.md`, `tools/make_storm_slam_art.py`), sounds `storm_*`, data
-    `tools/storm_slam_builder.gd`;
+  - looks (`StormSlam`, `game/combat/storm_slam.gd`): **as Manny chose them** (`source/oa_moments.png`: "this exact style and vibe"):
+    realistic, natural, with depth, strong but never overwhelming. The world darkens, threads of lightning run from the raised
+    shield into the ground; one great bolt breaks the earth; then a calm field: fine glowing cracks in a thin ring with little
+    flames, slow waves of light and no flicker; a slim bolt on everybody inside at each strike; broken ground and threads of
+    smoke stay a while. Screen flash and shake are small. Pictures `tools/make_storm_slam_art.py` (3 px of them for 1 of the
+    world, smooth), sounds `storm_*`, data `tools/storm_slam_builder.gd`;
+  - **solids** (use these for every new skill, not flat pixel puffs): `Rubble` (stones with twenty faces that turn, are lit by the
+    day and by a `lamp` where the blow fell, cast shadows, bounce, lie), `SmokePuffs` (`ring` of dust, `wisps` of smoke:
+    billows with a lean at every point, lit the same way), `storm_ground.gdshader` (slabs of earth lit by the bolt),
+    `light_fx.gdshader` (light that stays white over grass). The Shield Slam's stones and dust are these, too;
   - co-op: every PC shows it, the one who struck deals the damage, the host slows.
 
 ## Hit areas and monster attacks

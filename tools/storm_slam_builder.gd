@@ -38,7 +38,7 @@ func _initialize() -> void:
 		f.stagger_power = 0.8
 		f.knockback = 0.0
 		f.hitstop = 0.07
-		f.reach = 69.0
+		f.reach = 80.0
 		f.zone_tick = 0.65
 		f.zone_duration = 1.95
 		_save(f, FIELD)
