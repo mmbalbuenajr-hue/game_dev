@@ -9,18 +9,18 @@ extends Node2D
 signal said(side: int, words: String)
 
 const LINES := "res://data/conquest/duel_banter.json"
-const APART := 54.0 ## px from the middle of the table to each of the two
+const APART := 42.0 ## px from the middle of the table to each of the two
 const PLACES := { ## by the kind of game, then by seat: as their places lie on the board
-	ConquestBook.Mode.DUEL: [Vector2(-APART, -12), Vector2(APART, -12)],
-	ConquestBook.Mode.TEAMS: [Vector2(-APART, -30), Vector2(-APART, 0), Vector2(APART, -30), Vector2(APART, 0)],
-	ConquestBook.Mode.THREE: [Vector2(-APART, -6), Vector2(0, -58), Vector2(APART, -6)],
-	ConquestBook.Mode.FOUR: [Vector2(-APART, 0), Vector2(APART, -30), Vector2(APART, 0), Vector2(-APART, -30)]}
+	ConquestBook.Mode.DUEL: [Vector2(-APART, -8), Vector2(APART, -8)],
+	ConquestBook.Mode.TEAMS: [Vector2(-APART, -23), Vector2(-APART, 5), Vector2(APART, -23), Vector2(APART, 5)],
+	ConquestBook.Mode.THREE: [Vector2(-APART, -2), Vector2(0, -45), Vector2(APART, -2)],
+	ConquestBook.Mode.FOUR: [Vector2(-APART, 5), Vector2(APART, -23), Vector2(APART, 5), Vector2(-APART, -23)]}
 const NEAR := 110.0 ## closer than that they walk there, else they appear
-const ROOM := [Vector2(-38, 0), Vector2(-20, 0), Vector2(0, 0), Vector2(20, 0), Vector2(38, 0), Vector2(-38, -28), Vector2(-20, -28), Vector2(0, -28), Vector2(20, -28), Vector2(38, -28), Vector2(0, 14)]
+const ROOM := [Vector2(-28, 0), Vector2(0, 0), Vector2(28, 0), Vector2(-28, -20), Vector2(0, -20), Vector2(28, -20), Vector2(0, 14)]
 const TABLE := preload("res://assets/art/conquest/duel_table.png") ## tools/make_duel_table.py
 const TABLE_TWO := preload("res://assets/art/conquest/duel_table_two.png") ## one against one: each end in its side's colour
-const CORNER := Vector2(-43, -57) ## of the picture
-const FIELD := Rect2(-36, -51, 72, 37) ## the hexagons on it
+const CORNER := Vector2(-31, -43) ## of the picture
+const FIELD := Rect2(-26, -38, 52, 28) ## the hexagons on it
 const REVEAL := 3.2 ## s from both armies on the table to the first blow (ConquestScreen._reveal)
 const GAP := 2.4 ## s at least between two who begin to talk
 const ANSWER := 1.9
@@ -517,19 +517,19 @@ func _make_solid() -> void:
 	_body.collision_mask = 0
 	var shape := CollisionShape2D.new()
 	var form := RectangleShape2D.new()
-	form.size = Vector2(82, 30)
+	form.size = Vector2(58, 20)
 	shape.shape = form
-	shape.position = Vector2(0, -17)
+	shape.position = Vector2(0, -11)
 	_body.add_child(shape)
 	add_child(_body)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	var off := p.global_position - position
-	if mine() < 0 and absf(off.x) < 47.0 and off.y > -38.0 and off.y < 6.0: # he stood where it is now
+	if mine() < 0 and absf(off.x) < 35.0 and off.y > -27.0 and off.y < 6.0: # he stood where it is now
 		p.step_free(position + Vector2(off.x, 14))
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-40, -4, 80, 6), Color(0.02, 0.015, 0.01, 0.3))
+	draw_rect(Rect2(-28, -3, 56, 5), Color(0.02, 0.015, 0.01, 0.3))
 	if mine() == 1: # the blue end is his own
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 	draw_texture(TABLE_TWO if mode == ConquestBook.Mode.DUEL else TABLE, CORNER)

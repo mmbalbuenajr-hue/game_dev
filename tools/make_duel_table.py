@@ -10,8 +10,8 @@ from pathlib import Path
 from PIL import Image
 
 OUT = Path(__file__).resolve().parent.parent / "assets/art/conquest"
-W, H = 86, 58
-FIELD = (7, 6, 72, 37)  # x, y, w, h
+W, H = 62, 44
+FIELD = (5, 5, 52, 28)  # x, y, w, h
 ROWS = COLS = 8
 hx = lambda s: (*(int(s[i:i + 2], 16) for i in (0, 2, 4)), 255)
 INK, DARK, OAK, OAK_L, OAK_H = hx("1c110c"), hx("3a2417"), hx("6b4527"), hx("8a5c34"), hx("ab7a48")
@@ -32,15 +32,14 @@ def table(two: bool) -> Image.Image:
     p = im.putpixel
     box = lambda x, y, w, h, c: [p((x + i, y + j), c) for j in range(h) for i in range(w)]
     # trestles
-    top = 48  # height of the top as it is seen
-    for x in (11, W - 18):
-        box(x, top + 3, 7, 7, INK)
-        box(x + 1, top + 3, 5, 6, OAK)
-        box(x + 1, top + 3, 1, 6, OAK_L)
-    box(18, top + 4, W - 36, 3, INK)
-    box(18, top + 5, W - 36, 1, OAK)
+    top = 37  # height of the top as it is seen
+    for x in (8, W - 14):
+        box(x, top + 2, 6, 5, INK)
+        box(x + 1, top + 2, 4, 4, OAK)
+        box(x + 1, top + 2, 1, 4, OAK_L)
+    box(14, top + 3, W - 28, 2, INK)
     # the top and its front edge
-    box(1, 0, W - 2, top + 5, INK), box(0, 1, W, top + 3, INK)
+    box(1, 0, W - 2, top + 4, INK), box(0, 1, W, top + 2, INK)
     box(1, 1, W - 2, top - 1, OAK)
     for y in range(1, top):
         for x in range(1, W - 1):
@@ -49,7 +48,7 @@ def table(two: bool) -> Image.Image:
                     if x + i < W - 1:
                         p((x + i, y), OAK_L if rng.random() < 0.8 else DARK)
     box(1, 1, W - 2, 1, OAK_H)
-    box(1, top, W - 2, 4, OAK_L), box(1, top, W - 2, 1, OAK_H), box(1, top + 3, W - 2, 1, DARK)
+    box(1, top, W - 2, 3, OAK_L), box(1, top, W - 2, 1, OAK_H), box(1, top + 2, W - 2, 1, DARK)
     fx, fy, fw, fh = FIELD
     box(fx - 2, fy - 2, fw + 4, fh + 4, DARK)
     box(fx - 1, fy - 1, fw + 2, fh + 2, GOLD)
@@ -67,8 +66,8 @@ def table(two: bool) -> Image.Image:
         if owner.get((x, y + 1), q) != q or owner.get((x + 1, y), q) != q:
             col = mix(col, LINE, 0.75)
         p((fx + x, fy + y), col)
-    for x, y in ((1, 1), (W - 5, 1), (1, top - 3), (W - 5, top - 3)):  # iron corners
-        box(x, y, 4, 3, IRON), p((x + 1, y + 1), IRON_L)
+    for x, y in ((1, 1), (W - 4, 1), (1, top - 3), (W - 4, top - 3)):  # iron corners
+        box(x, y, 3, 3, IRON), p((x + 1, y + 1), IRON_L)
     return im
 
 

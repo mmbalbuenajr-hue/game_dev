@@ -95,6 +95,10 @@ func _ready() -> void:
 	_front.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_front.draw.connect(_draw_front)
 	add_child(_front)
+	_make_line()
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			stop_writing())
 	visibility_changed.connect(func() -> void:
 		if not visible and step != Step.OFF:
 			_leave())
@@ -320,6 +324,7 @@ func ask_to_leave() -> void:
 	if step == Step.DONE:
 		close()
 		return
+	stop_writing()
 	asking = true
 	_ask_mouse = _mouse
 	_mouse = Vector2(-100, -100) # (nothing behind it is pointed at)
@@ -672,6 +677,8 @@ func _process(delta: float) -> void:
 		delta = 0.0 # the fight waits for his answer (another hunter doesn't)
 	_t += delta
 	_board.position = _off() + _board_at()
+	_line.position = _off() + Vector2(LINE_AT.position.x, LINE_AT.end.y - _line.size.y) # (its font makes it taller: it grows upward)
+	_emotes.position = _line.position - Vector2(0, 16)
 	match step:
 		Step.REVEAL:
 			_board.cover = clampf(1.0 - (_t - 0.3) / 0.8, 0.0, 1.0)
@@ -1008,6 +1015,11 @@ func _gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb == null:
 		return
+	if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		if can_chat() and _card_is_chat() and CARD.has_point(_mouse):
+			write_line()
+			return
+		stop_writing()
 	if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and step == Step.SETUP:
 		if _hand != &"":
 			_hand = &""
@@ -1125,16 +1137,28 @@ func _drop(dragged: bool = false) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"debug_conquest"):
+	if event.is_action_pressed(&"debug_conquest") and not is_writing():
 		if visible and not asking:
 			ask_to_leave()
 		elif not visible:
 			open_test()
 		get_viewport().set_input_as_handled()
 		return
+	if visible and is_writing() and event is InputEventKey: # the keys are letters now
+		var key := (event as InputEventKey).keycode
+		ChatBox.of(get_tree())._let_go(event)
+		if event.is_action_pressed(&"pause"):
+			stop_writing()
+			get_viewport().set_input_as_handled()
+		elif key == KEY_TAB or (key >= KEY_F1 and key <= KEY_F12) or (event.is_echo() and key in [KEY_ENTER, KEY_KP_ENTER]):
+			get_viewport().set_input_as_handled()
+		return
 	if not visible or not event.is_pressed() or event is InputEventMouse:
 		return
 	get_viewport().set_input_as_handled()
+	if event.is_action_pressed(&"chat") and can_chat() and not asking:
+		write_line()
+		return
 	if asking: # Esc once more: he stays
 		if event.is_action_pressed(&"pause"):
 			stay()
@@ -1240,6 +1264,8 @@ func _big(words: String, y: float, a: float) -> void:
 
 const HAND := preload("res://assets/fonts/grenze_gotisch.woff2")
 var _front := Control.new()
+var _line: LineEdit ## the chat's line on the parchment (co-op)
+var _emotes := Control.new() ## the emotes over it
 
 
 ## A name on its brass plate.
@@ -1282,15 +1308,18 @@ func _draw_band(seat: int) -> void:
 	pen(game.names[seat], at + Vector2(0, 11), 13, c.lightened(0.3))
 	pen(left, at + Vector2(w - FigurineArt.wide(left, 13), 11), 13, LIT)
 	var n := 0
+	var all := game.fight.units.filter(func(u: ConquestUnit) -> bool: return u.seat == seat and not u.called).size()
+	var each := minf(19.5, floorf(w * 2.0 / maxi(all, 1)) / 2.0) # a larger army stands closer
 	for u in game.fight.units:
-		if u.seat != seat or u.called or n >= 8:
+		if u.seat != seat or u.called:
 			continue
-		var r := Rect2(at + Vector2(n * 19.5, 15), Vector2(18, 24))
+		var r := Rect2(at + Vector2(n * each, 15), Vector2(minf(18.0, each - 0.5), 24))
 		plate(r, Color(0.2, 0.17, 0.13, 0.9) if u.id == _board.pointed or r.has_point(_mouse) else Color(0.03, 0.035, 0.045, 0.75), LINE if u.alive else Color(LINE, 0.4))
-		draw_texture_rect_region(_board.picture(u.data.id, true), Rect2(r.position + Vector2(1.5, 1), Vector2(15, 17)), Rect2(14, 5, 30, 34), Color.WHITE if u.alive else Color(0.3, 0.27, 0.26, 0.75))
-		draw_rect(Rect2(r.position + Vector2(2, 19), Vector2(14, 3)), Color("0a0908"))
+		var wide_ := minf(15.0, r.size.x - 1.0)
+		draw_texture_rect_region(_board.picture(u.data.id, true), Rect2(r.position + Vector2((r.size.x - wide_) / 2.0, 1), Vector2(wide_, 17)), Rect2(29 - wide_, 5, wide_ * 2.0, 34), Color.WHITE if u.alive else Color(0.3, 0.27, 0.26, 0.75))
+		draw_rect(Rect2(r.position + Vector2(2, 19), Vector2(r.size.x - 4, 3)), Color("0a0908"))
 		if u.alive:
-			draw_rect(Rect2(r.position + Vector2(2, 19), Vector2(ceilf(14.0 * u.health / u.most), 3)), c)
+			draw_rect(Rect2(r.position + Vector2(2, 19), Vector2(ceilf((r.size.x - 4) * u.health / u.most), 3)), c)
 		n += 1
 	_draw_badges(seat)
 
@@ -1498,7 +1527,7 @@ func _draw_side() -> void:
 		var tip := (r.get_center() + Vector2(-3 if i == 0 else 2, -0.5)).floor()
 		for k in 5:
 			draw_rect(Rect2(tip + Vector2(k if i == 0 else -k, -k), Vector2(1, k * 2 + 1)), GOLD)
-	var called: String = box().armies[box().chosen]["name"] if not _is_big() else "Small army"
+	var called: String = box().armies[box().chosen]["name"] if not _is_big() else "Big battle army"
 	FigurineArt.write_mid(self, called, Vector2(x + w / 2.0, y + 13), fit(called, 15, w - 36.0), LIT)
 	for i in 2: # points and figurines, each with a bar that fills
 		var r := Rect2(x + i * (w / 2.0 + 2), y + 20, w / 2.0 - 2, 23)
@@ -1637,8 +1666,11 @@ func _draw_card(r: Rect2) -> void:
 				d = game.fight.units[_board.pointed].data
 		else:
 			d = ConquestBook.unit(_thought()) if _thought() != &"" else null
-	var words := _stage().last_words(step == Step.DONE) if _stage() and step != Step.SETUP else ([] as Array[Dictionary])
-	if d == null and _over_bonus == null and words.is_empty() and not step in [Step.SETUP, Step.FIGHT]:
+	var words := _all_words()
+	if is_writing():
+		d = null
+	var bonus := _over_bonus if not is_writing() else null
+	if d == null and bonus == null and not can_chat() and words.is_empty() and not step in [Step.SETUP, Step.FIGHT]:
 		return
 	draw_rect(r.grow(1), Color("14100c"))
 	draw_texture_rect_region(FigurineArt.tex("book"), r, Rect2(PAPER, r.size))
@@ -1647,7 +1679,7 @@ func _draw_card(r: Rect2) -> void:
 	for x: float in [r.position.x - 1, r.end.x - 2]:
 		for y: float in [r.position.y - 1, r.end.y - 2]:
 			draw_rect(Rect2(x, y, 3, 3), Color("d9b566"))
-	if _over_bonus:
+	if bonus:
 		var reached := _pairs.step_of(_over_bonus.id) if step == Step.SETUP else -1
 		if step != Step.SETUP:
 			for of_side in game.names.size():
@@ -1660,7 +1692,7 @@ func _draw_card(r: Rect2) -> void:
 		draw_rect(Rect2(r.position + Vector2(6, 6), Vector2(34, 36)), Color(FigurineArt.RARITY[d.rarity].darkened(0.35)), false, 1.0)
 		draw_texture_rect_region(_board.picture(d.id, true), Rect2(r.position + Vector2(8, 7), Vector2(30, 34)), Rect2(14, 5, 30, 34))
 		write_figurine(self, r, d)
-	elif not words.is_empty():
+	elif not words.is_empty() or can_chat():
 		_draw_words(r, words)
 	else:
 		FigurineArt.passage(self, "Click a figurine, then a place in your own rows. Right click takes it off. Green: it is on the board. The same coat of arms: they belong together. If it shines gold, this one brings a bonus now." if step == Step.SETUP \
@@ -1674,27 +1706,134 @@ func _stage() -> DuelStage:
 	return ConquestDuels.of(get_tree()).stage_of(watched["peers"][0]) if not watched.is_empty() else null
 
 
-## What the two have said, the newest at the foot.
-func _draw_words(r: Rect2, words: Array[Dictionary]) -> void:
+# ---------------------------------------------------------------- the chat on the parchment
+
+const LINE_AT := Rect2(16, 292, 154, 16) ## the line to write in, at the card's foot
+const EMOTE := 15.4 ## px from one emote to the next
+
+
+## Together with others he can talk with them while the board is open (Enter).
+func can_chat() -> bool:
+	return Coop.active() and step != Step.OFF and game != null and ChatBox.of(get_tree()) != null
+
+
+func is_writing() -> bool:
+	return _line != null and _line.visible
+
+
+func write_line() -> void:
+	if is_writing():
+		return
+	_hand = &""
+	_line.text = ""
+	_line.visible = true
+	_line.size = LINE_AT.size
+	_emotes.visible = true
+	_line.grab_focus()
+
+
+func stop_writing() -> void:
+	if not is_writing():
+		return
+	_line.release_focus()
+	_line.visible = false
+	_emotes.visible = false
+
+
+func _make_line() -> void:
+	_line = LineEdit.new()
+	_line.size = LINE_AT.size
+	_line.max_length = ChatBox.LONGEST
+	_line.context_menu_enabled = false
+	_line.caret_blink = true
+	_line.visible = false
+	_line.add_theme_font_override(&"font", ChatBox.FONT)
+	_line.add_theme_font_size_override(&"font_size", 12)
+	for c: StringName in [&"font_color", &"caret_color"]:
+		_line.add_theme_color_override(c, FigurineArt.INK)
+	for state: StringName in [&"normal", &"focus"]:
+		var box_ := StyleBoxFlat.new()
+		box_.bg_color = Color("f2e6c4") if state == &"normal" else Color(0, 0, 0, 0)
+		box_.border_color = Color("8a6a38")
+		box_.set_border_width_all(1)
+		box_.content_margin_left = 4
+		box_.content_margin_right = 3
+		box_.content_margin_top = 0
+		box_.content_margin_bottom = 1
+		_line.add_theme_stylebox_override(state, box_)
+	_line.text_submitted.connect(func(words: String) -> void:
+		if ChatBox.of(get_tree()).say_line(words):
+			stop_writing())
+	add_child(_line)
+	_line.size = LINE_AT.size # (only now is its writing small)
+	_emotes.size = Vector2(LINE_AT.size.x, 15)
+	_emotes.visible = false
+	_emotes.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_emotes.draw.connect(func() -> void:
+		for i in ChatBox.EMOTES.size():
+			var r := Rect2(i * EMOTE, 0, EMOTE - 1.0, 15)
+			_emotes.draw_rect(r, Color("f2e6c4"))
+			_emotes.draw_rect(r, Color("8a6a38"), false, 1.0)
+			var rows := SpeechBubble.EMOTES[ChatBox.EMOTES[i][0]] as Array
+			SpeechBubble.picture(_emotes, ChatBox.EMOTES[i][0], (r.get_center() - Vector2(String(rows[0]).length(), rows.size()) / 2.0).floor()))
+	_emotes.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			_emotes.accept_event()
+			if ChatBox.of(get_tree()).say(_line.text, ChatBox.EMOTES[clampi(int(click.position.x / EMOTE), 0, ChatBox.EMOTES.size() - 1)][0]):
+				stop_writing())
+	add_child(_emotes)
+
+
+## Does the card at the lower left show the words now (and not a figurine or a bonus)?
+func _card_is_chat() -> bool:
+	return is_writing() or (_over_bonus == null and _thought() == &"" and not (step in [Step.FIGHT, Step.DONE] and _board.pointed >= 0))
+
+
+## All that was said, oldest first: by the townsfolk at the table, and by the hunters in the chat.
+## {"name", "text", "emote", "t", "color"}
+func _all_words() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	var stage := _stage()
+	var inks := ConquestBoardView.palette(game.rules, side)
+	if stage:
+		for l in stage.last_words(step == Step.DONE):
+			out.append({"name": stage.names[l["side"]], "text": l["text"], "emote": "", "t": l["t"], "color": _word_ink(inks, int(l["side"]))})
+	if can_chat():
+		for l in ChatBox._log:
+			if l["name"] == "" or String(l["emote"]).begins_with("p_"): # (what the chat itself says; marks on the map)
+				continue
+			var seat := stage.peers.find(l["peer"]) if stage else -1
+			var own: bool = int(l["peer"]) == multiplayer.get_unique_id()
+			out.append({"name": "You" if own else l["name"], "text": l["text"] if l["text"] != "" else "(%s)" % ChatBox._does(l["emote"]).trim_suffix("!"), "emote": l["emote"], "t": l["t"],
+				"color": _word_ink(inks, side) if own else _word_ink(inks, seat) if seat >= 0 else FigurineArt.INK})
+		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["t"]) < int(b["t"]))
+	return out
+
+
+func _word_ink(inks: Array[Color], seat: int) -> Color:
+	return Color("2c5478") if seat == side else Color("8a2f20") if not _is_big() else inks[seat].darkened(0.42)
+
+
+## What was said, the newest at the foot, and under it the line to write in.
+func _draw_words(r: Rect2, words: Array[Dictionary]) -> void:
 	var wide := r.size.x - 18.0
-	var rows: Array = [] # [words, colour, does a new one begin]
+	var chats := can_chat()
+	var most := 9 if not chats else 7 if not is_writing() else 5
+	var rows: Array = [] # [words, colour, does a new one begin, emote]
 	for i in range(words.size() - 1, -1, -1):
 		var l := words[i]
-		var own: bool = int(l["side"]) == side
-		var c := Color("2c5478") if own else (Color("8a2f20") if not _is_big() else ConquestBoardView.palette(game.rules, side)[l["side"]].darkened(0.42))
-		var name_ := String("You" if kind == Kind.DUEL and own else stage.names[l["side"]]) + ": "
 		var block: Array = []
 		var row := ""
-		for word: String in (name_ + String(l["text"])).split(" ", false):
+		for word: String in ("%s: %s" % [l["name"], l["text"]]).split(" ", false):
 			var longer := word if row == "" else row + " " + word
-			if FigurineArt.wide(longer, 11) > wide and row != "":
-				block.append([row, c, block.is_empty()])
+			if FigurineArt.wide(longer, 11) > wide - (12.0 if l["emote"] != "" else 0.0) and row != "":
+				block.append([row, l["color"], block.is_empty(), ""])
 				row = word
 			else:
 				row = longer
-		block.append([row, c, block.is_empty()])
-		if rows.size() + block.size() > 9:
+		block.append([row, l["color"], block.is_empty(), l["emote"]])
+		if rows.size() + block.size() > most:
 			break
 		rows = block + rows
 	var y := r.position.y + 16.0
@@ -1702,7 +1841,14 @@ func _draw_words(r: Rect2, words: Array[Dictionary]) -> void:
 		if row[2] and y > r.position.y + 17.0:
 			y += 2.0
 		FigurineArt.write(self, row[0], Vector2(r.position.x + 9, y), 11, row[1])
+		if row[3] != "":
+			SpeechBubble.picture(self, row[3], Vector2(r.position.x + 13 + ceilf(FigurineArt.wide(row[0], 11)), y - 8))
 		y += 11.0
+	if not chats or is_writing():
+		return
+	draw_rect(LINE_AT, Color(0.36, 0.22, 0.12, 0.16 if not LINE_AT.has_point(_mouse) else 0.3))
+	draw_rect(LINE_AT, Color(0.36, 0.22, 0.12, 0.6), false, 1.0)
+	FigurineArt.write(self, "Enter: say something", LINE_AT.position + Vector2(5, 11.5), 11, FigurineArt.INK_SOFT)
 
 
 const PAPER := Vector2(20, 30) ## a clean piece of the book's page
@@ -1868,9 +2014,10 @@ func _draw_hint() -> void:
 	draw_rect(Rect2(hint_.position, Vector2(hint_.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(hint_.position + Vector2(0, hint_.size.y - 1), Vector2(hint_.size.x, 1)), GOLD.darkened(0.55))
 	var words := _note if _note_left > 0.0 else ("Only %s in the box. Click it again to see all." % FigurineArt.kin(_only) if _only and step == Step.SETUP else "") if _note_left > 0.0 or (_only and step == Step.SETUP) else String({Step.SETUP: "Set up your army. It is hidden until %s are ready." % ("all" if _is_big() else "both"), Step.WAIT: "They set up their armies." if kind == Kind.WATCH else "You are ready. Waiting for %s." % (game.names[1 - side] if not _is_big() else "the others"), Step.REVEAL: "", Step.FIGHT: "", Step.DONE: "All figurines go back to their box."}.get(step, ""))
-	var stage := _stage() if step == Step.SETUP and _note_left <= 0.0 and kind == Kind.DUEL else null
-	if stage and not stage.log.is_empty() and Time.get_ticks_msec() - int(stage.log[-1]["t"]) < 4500: # they warm up
-		words = "%s: %s" % ["You" if int(stage.log[-1]["side"]) == side else stage.names[stage.log[-1]["side"]], stage.log[-1]["text"]]
+	if _note_left <= 0.0 and not _card_is_chat(): # something else lies over the words: the newest are seen here
+		var said := _all_words()
+		if not said.is_empty() and Time.get_ticks_msec() - int(said[-1]["t"]) < 4500 and said[-1]["text"] != "":
+			words = "%s: %s" % [said[-1]["name"], said[-1]["text"]]
 	pen(words, hint_.position + Vector2(10, 14), 13, GOLD if _note_left > 0.0 else LIT)
 	var x := hint_.end.x - 10.0
 	for k: Array in [["Esc", "Leave"], ["F", {Step.SETUP: "Ready", Step.DONE: "Leave" if kind == Kind.WATCH else "" if kind == Kind.DUEL and peer == 0 else "Again"}.get(step, "")]]:

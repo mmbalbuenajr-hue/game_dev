@@ -170,6 +170,8 @@ afterwards, and face each other in combat stance. The little figures fight on th
 something (`_talks`; `data/conquest/duel_banter.json`: by what happens in the fight; the first line is the speaker's, the second the
 answer, said only if he who answers is a townsman, too; `{foe}`, `{unit}`). The words follow the match's own clock and dice, so every PC shows
 the same ones; on the board's screen they stand on the parchment at the lower left.
+**The parchment is a chat box, too** (co-op): Enter or a click opens a line and the emotes (`ConquestScreen.write_line`, `can_chat`), it is said through
+`ChatBox`, so it also stands over his head and in the ordinary chat; `_all_words` puts both together. F says "Ready" (Enter only without co-op).
 F beside one of the two: "Let me watch!" (live, and the next match, too) and "Who is winning?". Who joins later is told by `ConquestDuels.welcome`.
 Guests ask the host for matches with townsfolk and for every deal, too (`Coop.ask(&"club")`).
 
@@ -181,7 +183,7 @@ talking.** Every hunter must say yes; the host checks it all again (`ConquestDue
 - **Seats and sides**: a seat is a player (peer, or a townsman's id as String), a side is whoever fights together (`ConquestRules.teams`). In the fight
   `u.side` is friend or foe, `u.seat` whose army. On the screen `side` is his seat, `team(seat)` the side. Two armies on one side: each has its own
   bonuses, and what a side has as a whole (night, prey) is the better step of the two.
-- **Rules**: `ConquestBook.rules_for(mode)`, from the group "Big battles" in `rules.tres`: board 13 x 12, small armies (18 points, 8 figurines, 3 rows of 5). Each
+- **Rules**: `ConquestBook.rules_for(mode)`, from the group "Big battles" in `rules.tres`: board 13 x 12, armies of 25 points and 12 figurines, as in a duel, on 3 rows of 5. Each
   hunter has one small army beside his others (`FigurineBox.band`). `spots`: where each seat stands, turned by sixths of a circle, so whoever stand
   beside each other do so for every seat. One against one is unchanged, blow for blow.
 - **Fair seats**: the dice choose who comes first where two are equal, and each side looks at the tiles in its own order (`ConquestNav`). Four sit in the

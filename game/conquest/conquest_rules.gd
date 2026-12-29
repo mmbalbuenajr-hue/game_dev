@@ -13,8 +13,8 @@ enum TimeUp { STRENGTH, DRAW }
 @export_group("Big battles") # more than two players: ConquestBook.rules_for
 @export var big_board: Vector2i = Vector2i(13, 12)
 @export var big_columns: int = 5
-@export var big_units: int = 8
-@export var big_budget: int = 18
+@export var big_units: int = 12
+@export var big_budget: int = 25
 @export_group("Army")
 @export var max_units: int = 12
 @export var budget: int = 25 ## recruitment points

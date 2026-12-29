@@ -36,6 +36,18 @@ func _until(what: Callable, seconds: float = 25.0) -> bool:
 	return false
 
 
+func _key(code: Key, letter: String = "") -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.unicode = letter.unicode_at(0) if letter != "" and down else 0
+		e.pressed = down
+		Input.parse_input_event(e)
+		await process_frame
+		await process_frame
+
+
 func _shot(file: String) -> void:
 	if shots:
 		await process_frame
@@ -90,7 +102,24 @@ func _run() -> void:
 	board.press("auto")
 	_check(ConquestDeployment.problems(board.box().army(), board.game.rules).is_empty() and board.box().army() == board.box().band, "his small army stands (%d figurines, %d points)" % [board.box().band.units.size(), board.box().band.cost()])
 	_check(board.box().armies[0]["army"].units.size() == 12, "his large one is untouched")
-	await create_timer(0.3).timeout
+	if role == "anna": # she writes in the match (real keys)
+		await _key(KEY_ENTER)
+		_check(board.is_writing() and board.step == ConquestScreen.Step.SETUP and not board.game.is_ready(board.side), "Enter opens the line, it doesn't say Ready")
+		for c in "Go fast":
+			await _key(KEY_SPACE if c == " " else OS.find_keycode_from_string(c.to_upper()), c)
+		_check(board._line.text == "Go fast" and board.step == ConquestScreen.Step.SETUP and board.visible and not board.asking, "the keys are letters: %s" % board._line.text)
+		await _shot("writes")
+		await _key(KEY_ENTER)
+		_check(not board.is_writing() and board._all_words().any(func(l: Dictionary) -> bool: return l["name"] == "You" and l["text"] == "Go fast"), "Enter says it")
+		await _key(KEY_ENTER)
+		await _key(KEY_ESCAPE)
+		_check(not board.is_writing() and not board.asking and board.visible, "Esc only closes the line")
+	else:
+		_check(await _until(func() -> bool: return board._all_words().any(func(l: Dictionary) -> bool: return l["name"] == "Anna" and l["text"] == "Go fast")), "what she writes stands on the parchment")
+		await create_timer(0.5).timeout
+		if role == "host":
+			ChatBox.of(self).say("You will lose this one, my friends. I have a very good plan.", "laugh")
+	await create_timer(1.6).timeout
 	await _shot("setup")
 	var bart := ConquestClub.of(self).town.man(&"bart")
 	_check(bart.knight.global_position.distance_to(stage.place_of(3)) < 4.0, "Bart stands at the table")

@@ -373,7 +373,7 @@ func _draw_about(who: Variant) -> void:
 	var at := r.position + Vector2(8, 15)
 	if who == null:
 		var words := _note if _note != "" else wrong()
-		FigurineArt.passage(self, words if words != "" else "Each brings a small army: up to %d figurines, %d points." % [ConquestBook.rules_for(mode).max_units, ConquestBook.rules_for(mode).budget], at, r.size.x - 16, 12, MenuPage.CREAM if words == "" else Color("f0a070"), 13.0)
+		FigurineArt.passage(self, words if words != "" else "Each brings an army: up to %d figurines, %d points." % [ConquestBook.rules_for(mode).max_units, ConquestBook.rules_for(mode).budget], at, r.size.x - 16, 12, MenuPage.CREAM if words == "" else Color("f0a070"), 13.0)
 		return
 	FigurineArt.write(self, _duels().name_of(who), at, 14, LIT_)
 	if who is int:

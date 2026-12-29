@@ -168,6 +168,12 @@ func _let_go(event: InputEvent) -> void:
 # ---------------------------------------------------------------- saying and hearing
 
 func _submit(words: String) -> void:
+	if say_line(words):
+		close()
+
+
+## A line somebody wrote ("/laugh hello": with an emote). False: too soon after the last, it stays in the line.
+func say_line(words: String) -> bool:
 	var emote := ""
 	words = words.strip_edges()
 	if words.begins_with("/"): # /laugh hello
@@ -175,10 +181,7 @@ func _submit(words: String) -> void:
 		if _does(first) != "":
 			emote = first
 			words = words.substr(first.length() + 1)
-	if words != "" or emote != "":
-		if not say(words, emote):
-			return # too soon after the last: it stays in the line
-	close()
+	return (words == "" and emote == "") or say(words, emote)
 
 
 ## He says it: over his head, in the chat, and to the others.
@@ -216,12 +219,13 @@ func hear(peer: int, words: String, emote: String) -> void:
 		if own:
 			own.play_sound(&"pluck")
 	_note(String(who["name"]).capitalize(), Coop.COLORS[int(who["color"]) % Coop.COLORS.size()], words, emote)
+	_log[-1]["peer"] = peer if peer != 0 else (multiplayer.get_unique_id() if Coop.active() else 0)
 	if knight and not knight.is_knocked_out():
 		SpeechBubble.say(knight, words, (26.0 if knight.is_resting() else 38.0) + knight.head_over(), 2.2 + words.length() * 0.05, emote)
 
 
 func _note(who: String, color: Color, words: String, emote: String) -> void:
-	_log.append({"name": who, "color": color, "text": words, "emote": emote, "age": 0.0})
+	_log.append({"name": who, "color": color, "text": words, "emote": emote, "age": 0.0, "t": Time.get_ticks_msec(), "peer": 0})
 	if _log.size() > KEEP:
 		_log.pop_front()
 
