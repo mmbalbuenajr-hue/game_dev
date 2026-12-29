@@ -109,10 +109,12 @@ func charm(power: StringName) -> float:
 	return sum
 
 
-## Extra damage by type on every hit (strike_fire ...).
+## Extra damage by type on every hit (strike_fire ...), from jewels and armor sets.
 func strikes() -> Dictionary:
 	var out := {}
-	for c: Dictionary in _charms():
+	var counts := set_counts()
+	var worn := armor_sets.filter(func(s: ArmorSet) -> bool: return s != null and counts.has(s.id))
+	for c: Dictionary in _charms() + worn.map(func(s: ArmorSet) -> Dictionary: return s.bonus_for(int(counts[s.id]))):
 		for k: Variant in c:
 			if String(k).begins_with("strike_"):
 				var type := StringName(String(k).trim_prefix("strike_"))

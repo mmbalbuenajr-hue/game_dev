@@ -370,8 +370,8 @@ func _draw_tooltip() -> void:
 	for line in _wrap(item.description, 150.0):
 		lines.append([line, DIM])
 	var stats: Array[String] = []
-	if item.base_damage > 0.0:
-		stats.append("%d %s" % [int(item.base_damage), String(item.element).to_upper()])
+	for line in item.damage_lines():
+		stats.append(line.to_upper())
 	for s: StringName in ItemData.STATS:
 		if item.stat(s) != 0:
 			stats.append("%+d %s" % [item.stat(s), String(s).left(3).to_upper()])

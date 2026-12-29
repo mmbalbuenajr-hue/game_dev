@@ -201,6 +201,8 @@ func refresh() -> void:
 
 ## Shows an item in a hand (null clears it).
 func hold(sprite: Sprite2D, item: ItemData) -> void:
+	sprite.set_meta(&"item", item)
+	WeaponAura.dress(sprite, _behind_copies.get(sprite) as Sprite2D, item)
 	sprite.texture = (item.held_texture if item.held_texture else item.icon) if item else null
 	sprite.set_meta(&"grip", item.grip if item else Vector2.ZERO)
 	sprite.set_meta(&"centered", item != null and item.kind == ItemData.Kind.WEAPON
@@ -211,6 +213,11 @@ func hold(sprite: Sprite2D, item: ItemData) -> void:
 	_place_held(sprite, &"hand_r" if sprite == main_hand else &"hand_l")
 	if sprite == main_hand:
 		_set_light(item)
+
+
+## What that hand holds (null: nothing).
+func item_in(sprite: Sprite2D) -> ItemData:
+	return sprite.get_meta(&"item") as ItemData if sprite.has_meta(&"item") else null
 
 
 ## Shows the put-away weapons: `sword` in its scabbard at the hip, `shield` on the back (null hides

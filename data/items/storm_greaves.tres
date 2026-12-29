@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_greaves.png" id="1_w8we0"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/storm_legs_frames.tres" id="2_n436h"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_6vmla"]
+
+[resource]
+script = ExtResource("3_6vmla")
+id = &"storm_greaves"
+display_name = "Storm Greaves"
+description = "Black greaves with golden knees under a black skirt."
+icon = ExtResource("1_w8we0")
+kind = 3
+slot = 4
+defense = 1
+endurance = 2
+armor_set = &"storm"
+layer_frames = ExtResource("2_n436h")

@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/sets/slimeguard.tres" id="15_wrff0"]
 [ext_resource type="Resource" path="res://data/sets/wolfpelt.tres" id="16_n0jev"]
 [ext_resource type="Resource" path="res://data/sets/rootwarden.tres" id="17_uv21l"]
+[ext_resource type="Resource" path="res://data/sets/storm.tres" id="18_storm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qxyrc"]
 size = Vector2(10, 5)
@@ -87,7 +88,7 @@ script = ExtResource("12_y6drd")
 
 [node name="Equipment" type="Node" parent="." unique_id=705932554]
 script = ExtResource("13_w24bm")
-armor_sets = Array[ExtResource("14_22cju")]([ExtResource("15_wrff0"), ExtResource("16_n0jev"), ExtResource("17_uv21l")])
+armor_sets = Array[ExtResource("14_22cju")]([ExtResource("15_wrff0"), ExtResource("16_n0jev"), ExtResource("17_uv21l"), ExtResource("18_storm")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1163345146]
 position = Vector2(0, -2)

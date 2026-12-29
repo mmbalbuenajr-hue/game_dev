@@ -17,6 +17,7 @@ advice = "It rears before it pounces: that is your moment. Its bite leaves venom
 multipliers = {
 &"blunt": 1.4,
 &"fire": 1.7,
+&"lightning": 1.2,
 &"pierce": 1.0,
 &"slash": 1.0
 }

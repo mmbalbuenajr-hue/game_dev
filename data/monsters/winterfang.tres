@@ -20,6 +20,7 @@ max_health = 42.0
 multipliers = {
 &"blunt": 1.2,
 &"fire": 1.9,
+&"lightning": 1.2,
 &"pierce": 1.2,
 &"slash": 1.0
 }
@@ -48,10 +49,10 @@ drop_items = Array[ExtResource("1_0heh0")]([ExtResource("2_4hcf4"), ExtResource(
 drop_chances = PackedFloat32Array(1, 0.8, 0.5)
 drop_min = PackedInt32Array(1, 1, 1)
 drop_max = PackedInt32Array(2, 1, 2)
+sure_on_ice = true
 frames = ExtResource("5_pnsob")
 sprite_offset = Vector2(0, -17)
 body_radius = 7.0
 shadow_width = 24.0
 bar_height = 30.0
 attack_hit_frame = 4
-sure_on_ice = true

@@ -6,6 +6,7 @@ extends Node2D
 ##                    swing, a short red-orange glint (health damage);
 ##   blunt          — a pale shock ring popping outward round the target and dust (stagger / poise);
 ##   fire           — embers;
+##   lightning      — small crooked bolts jumping off the wound;
 ##   metal          — white-hot sparks bouncing off armor (AttackData.armor_sparks), beside the hit's own;
 ##   sunder         — its armor gives: steel chips flung out and falling, a cracked plate for a beat.
 ## Pixel-drawn, frees itself. ImpactFx.spawn(parent, at, dir, kind, strength).
@@ -35,7 +36,7 @@ static func spawn(parent: Node, at: Vector2, direction: Vector2, damage_kind: St
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if kind in [&"metal", &"sunder"]: # drawn here, on whole pixels
+	if kind in [&"metal", &"sunder", &"lightning"]: # drawn here, on whole pixels
 		_throw()
 		return
 	var p := CPUParticles2D.new()
@@ -79,6 +80,15 @@ func _ready() -> void:
 
 
 func _throw() -> void:
+	if kind == &"lightning": # short bolts jumping off the wound, each a few crooked steps
+		for i in 3 + int(strength * 2.0):
+			var way := Vector2.from_angle(randf() * TAU)
+			var bolt: Array[Vector2] = [Vector2.ZERO]
+			for q in randi_range(3, 5):
+				way = way.rotated(randf_range(-0.9, 0.9))
+				bolt.append(bolt[-1] + way * randf_range(2.5, 5.0))
+			_bits.append([bolt, randf_range(0.0, 0.1), randf_range(0.07, 0.13)])
+		return
 	var metal := kind == &"metal"
 	for i in (int(9 + 5 * strength) if metal else 9):
 		var way := (-dir * 0.8 + Vector2(0, -0.9)).normalized() if metal else Vector2.UP
@@ -112,6 +122,15 @@ func _draw() -> void:
 					var at := (b[0] as Vector2) + (b[1] as Vector2) * _t + Vector2(0, 165.0 * _t * _t)
 					_line(at - v * 0.022, at, Color(HOT.lerp(Color("c2441c"), k), 1.0 - k * 0.6))
 					draw_rect(Rect2(at.round(), Vector2.ONE), Color.WHITE.lerp(HOT, k))
+		&"lightning":
+			for b: Array in _bits:
+				var t := _t - float(b[1])
+				if t >= 0.0 and t < float(b[2]):
+					var bolt: Array[Vector2] = b[0]
+					var a := 1.0 - t / float(b[2]) * 0.5
+					for q in range(1, bolt.size()):
+						_line(bolt[q - 1] + Vector2.DOWN, bolt[q] + Vector2.DOWN, Color(0.25, 0.55, 1.0, a * 0.55))
+						_line(bolt[q - 1], bolt[q], Color(0.86, 0.96, 1.0, a))
 		&"sunder": # a small plate that splits, its chips flung out and falling
 			if _t < 0.18:
 				var gap := int(_t / 0.045)

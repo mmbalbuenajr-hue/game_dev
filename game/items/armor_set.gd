@@ -3,7 +3,7 @@ extends Resource
 ## A matching set of armor (data/sets/<id>.tres): wearing 2, 3 or all 5 of its pieces gives bonuses
 ## on top of the pieces' own stats. Bonus keys: the five gear stats (precision, defense, offense,
 ## endurance, mobility) and max_health, max_stamina, health_regen (per second), stamina_regen
-## (per second).
+## (per second), strike_<type> (extra damage of that type on every hit).
 
 @export var id: StringName
 @export var display_name: String = ""

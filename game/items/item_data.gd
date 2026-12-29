@@ -60,7 +60,7 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var base_damage: float = 0.0
 ## blunt, slash, pierce or fire: monsters take more or less of each (MonsterData.multipliers).
 @export var element: StringName = &"blunt"
-## Flat extra damage by type on every attack with it (elemental weapons later: {&"fire": 2.0}).
+## Flat extra damage by type on every attack with it (elemental weapons: the Storm Sword's {&"lightning": 4.0}).
 @export var extra_damage: Dictionary = {}
 ## How a primary weapon fights (data/weapon_classes/): its combo chains, finishers and block. Empty on
 ## tools and off-hand items.
@@ -113,6 +113,10 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var layer_frames: SpriteFrames
 ## Headgear that covers his hair (a helm): the body is drawn without the hair that would stick out over it.
 @export var hides_hair: bool = false
+## Headgear he can't be seen in at all (a closed helm): the body is drawn with no head under it.
+@export var hides_head: bool = false
+## What plays on it while it is in his hand (WeaponAura): &"lightning" = small bolts and a cold light at night.
+@export var aura: StringName = &""
 ## Weapons out of combat stance (R): where it is carried while put away. &"hip": in its scabbard at
 ## the left hip (stowed_texture); &"back": slung on the back (shields, held_texture). Empty: not shown.
 @export var stow: StringName = &""
@@ -175,6 +179,16 @@ func is_fishing_rod() -> bool:
 ## Used with left click on the tile in front (seeds, the bucket) rather than with a body animation.
 func is_used_on_ground() -> bool:
 	return crop != &"" or water_capacity > 0
+
+
+## Its damage, a type each: ["6 slash", "4 lightning"].
+func damage_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if base_damage > 0.0:
+		out.append("%d %s" % [roundi(base_damage), element])
+	for type: StringName in extra_damage:
+		out.append("%d %s" % [roundi(float(extra_damage[type])), type])
+	return out
 
 
 func is_jewel() -> bool:

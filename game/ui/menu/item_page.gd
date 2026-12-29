@@ -167,7 +167,7 @@ func _facts(item: ItemData) -> Array:
 	var good := Color("8fbf6a")
 	var out: Array = []
 	if item.base_damage > 0.0 and ItemGroups.of(item) == ItemGroups.Group.TOOLS:
-		out.append(["%d %s damage" % [roundi(item.base_damage), item.element], good])
+		out.append([" + ".join(item.damage_lines()) + " damage", good])
 	var stats: Array[String] = []
 	for s: StringName in ItemData.STATS:
 		if item.stat(s) != 0:

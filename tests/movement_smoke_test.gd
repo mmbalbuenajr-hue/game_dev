@@ -1279,6 +1279,8 @@ func _run() -> void:
 	sure.drop_chances = PackedFloat32Array([1.0, 1.0])
 	var gel := load("res://data/items/slime_gel.tres") as ItemData
 	var core := load("res://data/items/slime_core.tres") as ItemData
+	for id: String in ["storm_sword", "storm_shield", "storm_helm", "storm_plate", "storm_greaves"]: # room in the bag for what follows
+		player.inventory.take(load("res://data/items/%s.tres" % id) as ItemData, 1)
 	var gel_before := player.inventory.count_of(gel)
 	var core_before := player.inventory.count_of(core)
 	var goo := spawner.spawn(sure, player.global_position + Vector2(8, 0))
@@ -1323,8 +1325,8 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
-	_check(craft_panel.categories()[0] == "Fort" and craft_panel.categories().size() == 12 and craft_panel._tab_recipes().size() == 4,
-		"the armour recipes are switched off for now: only the fort and the house (%s)" % str(craft_panel.categories()))
+	_check(craft_panel.categories().slice(0, 2) == ["Storm", "Fort"] and craft_panel.categories().size() == 13 and craft_panel._tab_recipes().size() == 5,
+		"the old armour recipes are switched off for now: the storm gear, the fort and the house (%s)" % str(craft_panel.categories()))
 	for id: String in ["cabbage_seeds", "turnip_seeds", "frostbloom"]: # room in the bag
 		var extra := load("res://data/items/%s.tres" % id) as ItemData
 		for i in 40:
@@ -1332,19 +1334,21 @@ func _run() -> void:
 				player.inventory.remove(i, 99)
 	for r: Recipe in craft_panel.recipes:
 		r.enabled = true # the crafting itself still works: test it with the recipes switched on
-	_check(craft_panel.categories().slice(0, 4) == ["Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "three sets to craft (%s)" % str(craft_panel.categories()))
+	_check(craft_panel.categories().slice(0, 5) == ["Storm", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "four sets to craft (%s)" % str(craft_panel.categories()))
+	craft_panel.tab = 1
+	craft_panel.selected = 0
 	var hood_recipe := craft_panel.selected_recipe()
 	var gel_had := player.inventory.count_of(gel)
 	_check(hood_recipe != null and hood_recipe.result.id == &"gel_hood" and craft_panel.craft_selected()
 		and player.inventory.count_of(gel) == gel_had - 4 and player.inventory.count_of(hood_recipe.result) == 1,
 		"crafting the Gel Hood takes 4 gel and gives the hood")
-	craft_panel.tab = 1
+	craft_panel.tab = 2
 	var pelt := load("res://data/items/wolf_pelt.tres") as ItemData
 	var pelts_had := player.inventory.take(pelt, 99999) # the start kit carries test materials for now
 	_check(not craft_panel.craft_selected(), "can't craft without the materials")
 	player.inventory.add(pelt, pelts_had)
 	await _shot("12_crafting")
-	craft_panel.tab = 3
+	craft_panel.tab = 4
 	craft_panel.selected = 3
 	var log_wall := craft_panel.selected_recipe().result
 	player.inventory.take(log_wall, 9999)
@@ -1355,6 +1359,8 @@ func _run() -> void:
 		r.enabled = not r.category in ["Slimeguard", "Wolfpelt", "Rootwarden"]
 	craft_panel.close()
 	_check(not paused and craft_panel.is_in_group(&"esc_closes"), "it closes (Esc too) and the game goes on")
+
+	await _storm_gear_checks()
 
 	# Armour sets: bonuses for pieces of one set worn together; the worn look changes.
 	var equipment := player.equipment
@@ -4155,6 +4161,51 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 	player._dash_cooldown_left = 0.0
 
 
+## The storm knight's gear: a lightning sword and shield and a closed suit, drawn in every clip he has.
+func _storm_gear_checks() -> void:
+	var eq := player.equipment
+	var slots: Array[ItemData.Slot] = [ItemData.Slot.HEAD, ItemData.Slot.CHEST, ItemData.Slot.LEGS, ItemData.Slot.PRIMARY, ItemData.Slot.SECONDARY]
+	var ids: Array[String] = ["storm_helm", "storm_plate", "storm_greaves", "storm_sword", "storm_shield"]
+	var before := {}
+	for i in ids.size():
+		before[slots[i]] = eq.get_item(slots[i])
+		var piece := load("res://data/items/%s.tres" % ids[i]) as ItemData
+		_check(piece.slot == slots[i] and piece.icon != null and piece.description != "" and Settlement.price(piece.id) > 50
+			and player.start_kit.items.has(piece), "the %s is there to put on" % piece.display_name)
+		eq.equip(piece)
+	var body := player.sprite.sprite_frames
+	_check(body.resource_path.ends_with("headless_frames.tres"), "no head shows under the closed helm")
+	var whole := true
+	var plain := load("res://game/player/peasant_frames.tres") as SpriteFrames
+	for clip in plain.get_animation_names():
+		for f: SpriteFrames in [body, eq.get_item(ItemData.Slot.HEAD).layer_frames, eq.get_item(ItemData.Slot.CHEST).layer_frames, eq.get_item(ItemData.Slot.LEGS).layer_frames]:
+			whole = whole and f.has_animation(clip) and f.get_frame_count(clip) == plain.get_frame_count(clip)
+	_check(whole, "the suit is drawn in every frame of every clip (%d)" % plain.get_animation_names().size())
+	_check(int(eq.set_counts().get(&"storm", 0)) == 3 and float(eq.strikes().get(&"lightning", 0.0)) == 2.0, "three pieces: 2 lightning on every hit")
+	var stance := player.combat_stance
+	player.set_combat_stance(true, false)
+	_check(player.rig.main_hand.get_node_or_null(^"Aura") != null and player.rig.off_hand.get_node_or_null(^"Aura") != null, "small bolts play on the sword and the shield")
+	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
+	var sword := eq.get_item(ItemData.Slot.PRIMARY)
+	var old := load("res://data/items/knight_sword.tres") as ItemData
+	var hurt := {}
+	for foe: String in ["slime", "rootling"]:
+		var d := DamageCalc.Defense.new()
+		var data := load("res://data/monsters/%s.tres" % foe) as MonsterData
+		d.multipliers = data.multipliers
+		d.armor = data.armor
+		var rng := RandomNumberGenerator.new()
+		hurt[foe] = [DamageCalc.resolve(cut, sword, d, 0, 0, rng).health_damage, DamageCalc.resolve(cut, old, d, 0, 0, rng).health_damage]
+	_check(hurt["slime"][0] > hurt["slime"][1] and hurt["rootling"][0] < hurt["rootling"][1],
+		"the Storm Sword beats the plain one on a slime, not on a rootling (%s)" % str(hurt))
+	_check(sword.damage_lines() == PackedStringArray(["6 slash", "3 lightning"]), "both kinds of damage are told (%s)" % str(sword.damage_lines()))
+	for slot: ItemData.Slot in slots:
+		eq.equip(before[slot])
+	player.set_combat_stance(stance, false)
+	await process_frame
+	_check(player.rig.main_hand.get_node_or_null(^"Aura") == null and not player.sprite.sprite_frames.resource_path.ends_with("headless_frames.tres"), "taken off, all is as it was")
+
+
 ## Shield Slam, the shield chain's finisher (HHH), against training dummies made from the rootling:
 ## Standard (no resistances), Heavy (half stun resistance, tough poise), Reactive (caught winding up)
 ## and a Boss (never stunned). Stun, diminishing returns, poise, boss resistance, combo damage,
@@ -4851,7 +4902,7 @@ func _quarter_checks(town: Settlement, clock: Node) -> void:
 	p.inventory.take(Settlement.item(&"ring_garnet"), 1)
 	panel.close()
 	panel.open()
-	_check(panel.categories()[0] == "Fort", "the workbench is the workbench")
+	_check(panel.categories()[1] == "Fort", "the workbench is the workbench")
 	panel.close()
 	await _frames(2)
 

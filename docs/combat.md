@@ -55,6 +55,29 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
   - `vulnerable`, `guarded`, `slowed` and `stun` are ready for later attacks.
 - **CrowdControlRules** (`data/combat/crowd_control.tres`) sets diminishing returns per category.
 
+## Storm gear (elemental weapons)
+
+The first elemental set, black steel and blue storm-stones. For now it lies in a new hunter's bag, to try it; it can be made
+at the workbench ("Storm": iron ingots, moonstones, leather, linen). Data by `tools/storm_gear_builder.gd` (made once).
+
+| Piece | Gives |
+|---|---|
+| Storm Sword (`storm_sword`) | 6 slash + 3 lightning on every hit (`ItemData.extra_damage`); class Sword & Shield |
+| Storm Shield | 3 blunt + 2 lightning, +2 Defense (the Round Shield: 4 blunt, +3) |
+| Storm Helm | +2 Precision, +2 Defense |
+| Storm Plate | +4 Defense, +1 Offense, -1 Mobility |
+| Storm Greaves | +2 Endurance, +1 Defense |
+| Set, 2 pieces / 3 pieces | +3 Precision / +2 lightning on every hit (`strike_lightning`), +15 max stamina |
+
+- **Lightning** is elemental: armor does not stop it, each monster's multiplier does (`MonsterData.multipliers`): slimes 1.8-2,
+  Mossback 1.5, goblins 1.3; boars 0.8, rootlings 0.5, wisps 0.4. So it is no better than a plain sword on wood. The Book of
+  Monsters shows it ("STORM").
+- **Looks**: `ItemData.aura` &"lightning" puts a `WeaponAura` on the held sprite (bolts running up the blade or from the stone
+  to the rim; the sword sheds a small cold light at night, group `night_light`), colours the swing's trail, and lightning damage
+  adds the `ImpactFx` `lightning` on the foe. New elemental weapons: a new aura there, `extra_damage` in the item.
+- **Art**: `tools/make_storm_gear.py` (run it after adding or changing any `body_*` clip, like `make_knight_helm.py`).
+- Skills that change with the weapon in hand are not made yet.
+
 ## Hit areas and monster attacks
 
 - **Hitting a monster**: each `MonsterData` has two boxes over its drawn body, relative to its feet:

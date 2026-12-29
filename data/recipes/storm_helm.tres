@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_iwqcf"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="2_w8ycv"]
+[ext_resource type="Resource" path="res://data/items/moonstone.tres" id="3_ew1ic"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="4_48irb"]
+[ext_resource type="Resource" path="res://data/items/storm_helm.tres" id="5_cpvfs"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_42xtl"]
+
+[resource]
+script = ExtResource("6_42xtl")
+id = &"storm_helm"
+result = ExtResource("5_cpvfs")
+ingredients = Array[ExtResource("1_iwqcf")]([ExtResource("2_w8ycv"), ExtResource("3_ew1ic"), ExtResource("4_48irb")])
+amounts = PackedInt32Array(3, 1, 1)
+category = "Storm"

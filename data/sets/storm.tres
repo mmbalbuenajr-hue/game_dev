@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_pnd0v"]
+[ext_resource type="Resource" path="res://data/items/storm_helm.tres" id="2_1w53c"]
+[ext_resource type="Resource" path="res://data/items/storm_plate.tres" id="3_sbwhd"]
+[ext_resource type="Resource" path="res://data/items/storm_greaves.tres" id="4_t1lg0"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_uppmp"]
+
+[resource]
+script = ExtResource("5_uppmp")
+id = &"storm"
+display_name = "Storm"
+pieces = Array[ExtResource("1_pnd0v")]([ExtResource("2_1w53c"), ExtResource("3_sbwhd"), ExtResource("4_t1lg0")])
+bonuses = {
+2: {
+&"precision": 3
+},
+3: {
+&"max_stamina": 15,
+&"strike_lightning": 2.0
+}
+}
+bonus_text = {
+2: "+3 precision",
+3: "+2 lightning on every hit, +15 max stamina"
+}

@@ -70,6 +70,8 @@ const KNEEL_CLIP := "shield_slam"
 const KNEEL_FRAME := 6
 ## His body as it is under a helm (ItemData.hides_hair).
 const HELMLESS := "res://data/player/paperdoll/helmless_frames.tres"
+## And under a closed helm (ItemData.hides_head).
+const HEADLESS := "res://data/player/paperdoll/headless_frames.tres"
 const DUST_TEXTURE := preload("res://assets/art/environment/forest/fx_dust.png")
 
 ## Animation suffixes, indexed by direction: 0 = east, then clockwise in 45° steps (Godot's +y is down).
@@ -790,6 +792,8 @@ func _deliver_attack(first: bool) -> int:
 				var kind: StringName = split.keys()[0] if not split.is_empty() else &"blunt"
 				ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, kind,
 					h.health_damage / 6.0 + h.poise_damage / 20.0)
+				if float(h.by_type.get(&"lightning", 0.0)) > 0.0:
+					ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, &"lightning", float(h.by_type[&"lightning"]) / 4.0)
 				if attack.armor_sparks and m.data.armor > 0.0:
 					ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, &"metal", h.poise_damage / 20.0)
 	last_swing_hits = hits
@@ -1642,17 +1646,21 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 		layer.sprite_frames = item.layer_frames if item else null
 		layer.visible = item != null and item.layer_frames != null
 		if slot == ItemData.Slot.HEAD:
-			_cover_hair(item != null and item.hides_hair)
+			_cover_hair(item)
 		if rig:
 			rig.refresh()
 	_refresh_held()
 
 
 ## Swaps the body's pictures for the ones without the hair a helm covers (or back), in mid-clip.
-func _cover_hair(on: bool) -> void:
+func _cover_hair(helm: ItemData) -> void:
 	if _bareheaded == null:
 		_bareheaded = sprite.sprite_frames
-	var want: SpriteFrames = load(HELMLESS) if on else _bareheaded
+	var want: SpriteFrames = _bareheaded
+	if helm and helm.hides_head:
+		want = load(HEADLESS)
+	elif helm and helm.hides_hair:
+		want = load(HELMLESS)
 	if sprite.sprite_frames == want or want == null:
 		return
 	var anim := sprite.animation
@@ -2058,7 +2066,8 @@ func _feed_trail() -> void:
 		var tip_local := held.offset + (Vector2(1, 1) if held.flip_h else Vector2(size.x - 1, 1))
 		inner = held.global_transform * (tip_local * _attack.trail_inner)
 		outer = held.global_transform * tip_local
-	_trail.feed(inner, outer, _attack.trail_color, _attack.trail_seconds,
+	var item := rig.item_in(held)
+	_trail.feed(inner, outer, _attack.trail_color if item == null or item.aura == &"" else WeaponAura.TRAIL[item.aura], _attack.trail_seconds,
 		held.global_transform.origin if _attack.trail_arc else Vector2.INF)
 
 

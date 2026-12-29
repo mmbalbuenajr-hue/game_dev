@@ -19,6 +19,7 @@ max_health = 34.0
 multipliers = {
 &"blunt": 1.4,
 &"fire": 1.7,
+&"lightning": 1.2,
 &"pierce": 1.0,
 &"slash": 1.0
 }

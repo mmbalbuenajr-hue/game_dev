@@ -197,7 +197,7 @@ def tab(on: bool) -> Image.Image:
 
 # Small pictures. C cream, L light, D shade, K ink, S steel, s dark steel, B wood, R red, O orange, Y yellow,
 # G green.
-COLORS = {"C": CREAM, "L": c("efdcb6"), "D": CREAM_SHADE, "K": INK, "S": c("c6ccd2"), "s": c("7d858e"), "B": c("7a5638"),
+COLORS = {"T": (110, 190, 255, 255), "C": CREAM, "L": c("efdcb6"), "D": CREAM_SHADE, "K": INK, "S": c("c6ccd2"), "s": c("7d858e"), "B": c("7a5638"),
           "R": c("c0392b"), "O": c("e8792a"), "Y": c("ffd65c"), "G": GREEN_LIT}
 ICONS = {
     "audio": ["....C......", "...CC...C..", "..CCC.C..C.", "CCCCC..C.C.", "CCCCC..C.C.", "CCCCC..C.C.", "..CCC.C..C.",
@@ -230,6 +230,7 @@ ICONS = {
               "..BB.......", ".BB........", "BB.........", "B.........."],
     "pierce": [".......SSSS", "........SSS", ".......BSSS", "......BB..S", ".....BB....", "....BB.....", "...BB......",
                "..BB.......", ".BB........", "BB.........", "R.........."],
+    "lightning": ["......TTT..", ".....TTT...", "....TTT....", "...TTT.....", "..TTTTTTT..", "....TTTTT..", ".....TTT...", "....TTT....", "...TTT.....", "...TT......", "..T........"],
     "fire": [".....O.....", ".....OO....", "...O.OO....", "...OOOOO...", "..OOOOOOO..", ".OOOYYOOO..", ".OOYYYYOO..",
              ".OOYLLYOO..", ".OOYLLYOO..", "..OOYYOO...", "...OOOO...."],
     "lmb": ["..CCCCC..", ".RRRCDDC.", "RRRRCDDDC", "RRRRCDDDC", "RRRRCDDDC", "CCCCCCCCC", "CDDDDDDDC", "CDDDDDDDC", "CDDDDDDDC",

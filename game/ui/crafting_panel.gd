@@ -10,7 +10,7 @@ extends Control
 signal crafted(recipe: Recipe)
 
 ## Tabs in this order; ones not named here come first.
-const ORDER: Array[String] = ["Rings", "Amulets", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "River", "House", "Furniture", "Kitchen", "Storage",
+const ORDER: Array[String] = ["Storm", "Rings", "Amulets", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "River", "House", "Furniture", "Kitchen", "Storage",
 	"Fire and light", "On the wall", "Hall and yard", "Farmyard", "Trades", "Books and ware"]
 const RECIPES := "res://data/recipes/"
 const PANEL_SIZE := Vector2(440, 288)
@@ -304,6 +304,8 @@ func _draw_detail(recipe: Recipe, at: Vector2) -> void:
 		var v := item.stat(s)
 		if v != 0:
 			stats.append("%s%d %s" % ["+" if v > 0 else "", v, String(s).to_upper()])
+	if not item.extra_damage.is_empty():
+		stats.append(" + ".join(item.damage_lines()).to_upper())
 	UiFrame.text(self, "   ".join(stats), at + Vector2(40, 32), GOOD)
 	var y := at.y + 50
 	if item.slot == ItemData.Slot.NONE: # no slot, no stats: what it is for

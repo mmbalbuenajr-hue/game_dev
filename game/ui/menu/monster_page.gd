@@ -7,7 +7,8 @@ extends MenuPage
 const LIST_W := 122.0
 const ROW_H := 12.0
 const ROWS := 12 ## kinds the list shows at once
-const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire"]
+const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire", &"lightning"]
+const SHORT := {&"lightning": "STORM"} ## a name that fits
 ## Damage multiplier from -> how many pips (under the last: it shrugs it off).
 const PIPS: Array = [[1.75, 3], [1.15, 2], [0.95, 1]]
 const FACINGS: Array[StringName] = [&"south", &"east", &"north", &"west"]
@@ -121,7 +122,7 @@ func _draw_known(data: MonsterData, page: Rect2) -> void:
 		var n := pips(float(data.multipliers.get(ELEMENTS[i], 1.0)))
 		plate(Rect2(at, Vector2(cell - 4, 27)), Color(0.12, 0.1, 0.08, 0.8), GOLD if n == 3 else LINE)
 		draw_texture(art("icon_" + String(ELEMENTS[i])), at + Vector2(4, 3))
-		text(String(ELEMENTS[i]).to_upper(), at + Vector2(19, 11), CREAM if n > 0 else DIM)
+		text(SHORT.get(ELEMENTS[i], String(ELEMENTS[i]).to_upper()), at + Vector2(19, 11), CREAM if n > 0 else DIM)
 		if n == 0:
 			text("RESISTS", at + Vector2(19, 22), RED)
 		for p in 3 if n > 0 else 0:

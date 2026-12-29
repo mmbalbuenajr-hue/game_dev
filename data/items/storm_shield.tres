@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_shield_held.png" id="1_kyjol"]
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_shield.png" id="2_873dw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_mr07g"]
+
+[resource]
+script = ExtResource("3_mr07g")
+id = &"storm_shield"
+display_name = "Storm Shield"
+description = "Black steel with a storm-stone. Lighter than it looks, but it stops less."
+icon = ExtResource("2_873dw")
+kind = 2
+slot = 7
+defense = 2
+base_damage = 3.0
+extra_damage = {
+&"lightning": 2.0
+}
+held_texture = ExtResource("1_kyjol")
+aura = &"lightning"
+stow = &"back"

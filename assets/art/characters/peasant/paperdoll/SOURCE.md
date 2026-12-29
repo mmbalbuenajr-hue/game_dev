@@ -158,6 +158,13 @@ where none of them holds it; all layers (body, helmless, chest, legs, helm) alik
 (`source/knight/oa_crushing_slash.png`, GPT Image 2.5 Sunburst, history 44Pn8GhriTjb6ooZDaiW, 10 credits), which is only a
 guide: drawn far finer than he is, so nothing of it is in the game. New clips can be made this way without credits.
 
+**storm_helm / storm_chest / storm_legs, headless** (the Storm set): `tools/make_storm_gear.py`. The closed helm is drawn by
+hand from five sides (the others mirrored) and seated like the knight's; plate and greaves take the knight's cut, in black
+steel, with gold laid on each frame by the skeleton's joints, and cover what he leaves bare; `headless_*` is the body with no
+head (a closed helm, `ItemData.hides_head`). The look follows two OpenArt sheets, guides only: `source/storm/oa_storm_turnaround.png`
+(GPT Image 2.5 Sunburst, image2image, 2k, history skBghMGa0jRewbzJDnmm) and `oa_storm_items.png` (text2image, 1k, history
+tMQUzEhQDGNY2rQ88olI).
+
 Strafes: a first try with both feet spreading at once (188467e2-…, 92c0a84b-…, unused) had PixelLab
 drop him into the splits on the wide frames: keep the feet within ~0.22 box units and move one foot at a
 time. New clips are cheapest to try in two directions (south, east) first, then add the other six to the
