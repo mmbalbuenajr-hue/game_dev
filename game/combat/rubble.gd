@@ -10,7 +10,7 @@ const EARTH: Array[Color] = [Color("6e5a45"), Color("82705a"), Color("77787a"), 
 const DAY := Vector3(-0.45, -0.35, 0.82)
 
 var lamp: float = 0.0 ## how strong the light at the middle is just now
-var lamp_color := Color("9cc4ff")
+var lamp_color := Color("b0a6ff")
 var rest: float = 1.6 ## s they lie there
 var _stones: Array[Dictionary] = []
 var _t: float = 0.0

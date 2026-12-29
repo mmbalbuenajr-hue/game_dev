@@ -93,6 +93,9 @@ func _show() -> void:
 		_mat.set_shader_parameter(&"half_wide", 11.0 if player.wading.is_low() else 9.0)
 		_mat.set_shader_parameter(&"wet", minf(amount * 1.15, 1.0))
 		_mat.set_shader_parameter(&"line", line)
+	var living := LivingArmor.of(player)
+	if living:
+		living.soak(_mat, on)
 	for path in BODY: # (sitting and riding have a shader of their own: that goes first)
 		var part := player.get_node_or_null(path) as CanvasItem
 		if part and on and part.material == null:

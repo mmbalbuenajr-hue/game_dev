@@ -129,8 +129,8 @@ func _draw() -> void:
 					var bolt: Array[Vector2] = b[0]
 					var a := 1.0 - t / float(b[2]) * 0.5
 					for q in range(1, bolt.size()):
-						_line(bolt[q - 1] + Vector2.DOWN, bolt[q] + Vector2.DOWN, Color(0.25, 0.55, 1.0, a * 0.55))
-						_line(bolt[q - 1], bolt[q], Color(0.86, 0.96, 1.0, a))
+						_line(bolt[q - 1] + Vector2.DOWN, bolt[q] + Vector2.DOWN, Color(0.38, 0.33, 0.95, a * 0.55))
+						_line(bolt[q - 1], bolt[q], Color(0.96, 0.94, 1.0, a))
 		&"sunder": # a small plate that splits, its chips flung out and falling
 			if _t < 0.18:
 				var gap := int(_t / 0.045)

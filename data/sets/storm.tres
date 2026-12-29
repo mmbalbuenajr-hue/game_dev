@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("5_uppmp")
 id = &"storm"
-display_name = "Storm"
+display_name = "Storm Sovereign"
 pieces = Array[ExtResource("1_pnd0v")]([ExtResource("2_1w53c"), ExtResource("3_sbwhd"), ExtResource("4_t1lg0")])
 bonuses = {
 2: {

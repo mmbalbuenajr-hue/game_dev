@@ -72,6 +72,8 @@ const KNEEL_FRAME := 6
 const HELMLESS := "res://data/player/paperdoll/helmless_frames.tres"
 ## And under a closed helm (ItemData.hides_head).
 const HEADLESS := "res://data/player/paperdoll/headless_frames.tres"
+## And under a whole suit of living armor (ItemData.living): nothing, only his clips and their timing.
+const NOBODY := "res://data/player/paperdoll/nobody_frames.tres"
 const DUST_TEXTURE := preload("res://assets/art/environment/forest/fx_dust.png")
 
 ## Animation suffixes, indexed by direction: 0 = east, then clockwise in 45° steps (Godot's +y is down).
@@ -1443,7 +1445,7 @@ func asleep_pictures() -> Array[Texture2D]:
 	else:
 		out.append(body.get_frame_texture(&"idle_south", 0))
 	var shirt := get_node(^"ChestLayer") as AnimatedSprite2D
-	if shirt.visible and shirt.sprite_frames and shirt.sprite_frames.has_animation(&"idle_south"):
+	if shirt.visible and shirt.sprite_frames and shirt.sprite_frames.has_animation(&"idle_south") and not shirt.sprite_frames.has_meta(&"fine"): # (nobody sleeps in the Sovereign's scales)
 		out.append(shirt.sprite_frames.get_frame_texture(&"idle_south", 0))
 	return out
 
@@ -1660,19 +1662,42 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 		var layer := get_node(LAYER_NODES[slot]) as AnimatedSprite2D
 		layer.sprite_frames = item.layer_frames if item else null
 		layer.visible = item != null and item.layer_frames != null
-		if slot == ItemData.Slot.HEAD:
-			_cover_hair(item)
+		fit_layer(layer)
+		if slot == ItemData.Slot.HEAD or _bareheaded:
+			_cover_hair(equipment.get_item(ItemData.Slot.HEAD))
+		LivingArmor.dress(self)
 		if rig:
 			rig.refresh()
 	_refresh_held()
 
 
 ## Swaps the body's pictures for the ones without the hair a helm covers (or back), in mid-clip.
+func _all_living(kind: StringName) -> bool:
+	if kind == &"":
+		return false
+	for slot: ItemData.Slot in [ItemData.Slot.CHEST, ItemData.Slot.LEGS]:
+		var item := equipment.get_item(slot)
+		if item == null or item.living != kind:
+			return false
+	return true
+
+
+## Some gear is drawn finer than he is (SpriteFrames meta &"fine": px of the picture for one of the world): its layer is
+## shown that much smaller, and the shaders are told.
+static func fit_layer(layer: AnimatedSprite2D) -> void:
+	var fine := float(layer.sprite_frames.get_meta(&"fine", 1.0)) if layer.sprite_frames else 1.0
+	layer.scale = Vector2.ONE / fine
+	layer.offset = Vector2(0, -12) * fine
+	layer.set_instance_shader_parameter(&"fine", fine)
+
+
 func _cover_hair(helm: ItemData) -> void:
 	if _bareheaded == null:
 		_bareheaded = sprite.sprite_frames
 	var want: SpriteFrames = _bareheaded
-	if helm and helm.hides_head:
+	if helm and helm.hides_head and _all_living(helm.living):
+		want = load(NOBODY)
+	elif helm and helm.hides_head:
 		want = load(HEADLESS)
 	elif helm and helm.hides_hair:
 		want = load(HELMLESS)
@@ -2280,8 +2305,10 @@ func _leave_ghost() -> void:
 		copy.centered = node.centered
 		copy.offset = node.offset
 		copy.position = node.position
+		copy.scale = node.scale
 		copy.flip_h = node.flip_h
 		ghost.add_child(copy)
+	LivingArmor.haunt(self, ghost)
 	parent.add_child(ghost)
 	parent.move_child(ghost, get_index()) # behind him when level
 	var t := ghost.create_tween()

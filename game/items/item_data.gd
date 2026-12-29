@@ -119,6 +119,8 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var hides_head: bool = false
 ## What plays on it while it is in his hand (WeaponAura): &"lightning" = small bolts and a cold light at night.
 @export var aura: StringName = &""
+## Armor that lives while he wears it (LivingArmor): &"storm" = cape, halo, storm-stones, sparks, shine.
+@export var living: StringName = &""
 ## Weapons out of combat stance (R): where it is carried while put away. &"hip": in its scabbard at
 ## the left hip (stowed_texture); &"back": slung on the back (shields, held_texture). Empty: not shown.
 @export var stow: StringName = &""

@@ -6,10 +6,10 @@ extends Node2D
 ## that is drawn behind him. Looks only. WeaponAura.dress(sprite, its copy, item) puts it on or takes it off.
 
 ## The trail a swing leaves, by aura.
-const TRAIL := {&"lightning": Color("9fd6ff")}
-const CORE := Color("eefaff")
-const EDGE := Color("4ba3f5")
-const LIGHT := Color("6aa6ff")
+const TRAIL := {&"lightning": Color("b3a8ff")}
+const CORE := Color("f6f3ff")
+const EDGE := Color("6a5cf0")
+const LIGHT := Color("8f82ff")
 const RADIUS := 44.0
 
 var kind: StringName

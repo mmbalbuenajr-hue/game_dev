@@ -1,7 +1,7 @@
 extends SceneTree
 ## The storm knight's gear as items (docs/combat.md "Storm gear"): the sword, the shield, three pieces of armor, their
 ## set, their recipes, a place in the start kit's bag (to try them, for now), and what lightning does to each monster.
-## Data that exists is kept (designer edits). Run after tools/make_storm_gear.py and an import:
+## Data that exists is kept (designer edits). Run after tools/make_storm_gear.py, tools/make_sovereign_armor.py and tools/sovereign_builder.gd:
 ##   godot --headless --path . --script res://tools/storm_gear_builder.gd
 
 const ART := "res://assets/art/items/%s.png"
@@ -13,9 +13,9 @@ const KIT := "res://data/player/start_kit.tres"
 const PIECES := {
 	"storm_sword": ["Storm Sword", "Lightning lives in the blade. Best on wet things, poor on wood.", {"iron_ingot": 4, "moonstone": 3, "leather": 1}],
 	"storm_shield": ["Storm Shield", "Black steel with a storm-stone. Lighter than it looks, but it stops less.", {"iron_ingot": 4, "moonstone": 2, "leather": 2}],
-	"storm_helm": ["Storm Helm", "A closed helm with steel wings. Only a cold light shows in the slit.", {"iron_ingot": 3, "moonstone": 1, "leather": 1}],
-	"storm_plate": ["Storm Plate", "Heavy black plate with a storm-stone on the chest.", {"iron_ingot": 6, "moonstone": 2, "leather": 2}],
-	"storm_greaves": ["Storm Greaves", "Black greaves with golden knees under a black skirt.", {"iron_ingot": 4, "linen_cloth": 2, "leather": 1}],
+	"storm_helm": ["Sovereign Helm", "A drake's horned helm. The slit never goes dark, and lightning circles behind it.", {"iron_ingot": 3, "moonstone": 1, "leather": 1}],
+	"storm_plate": ["Sovereign Plate", "Ivory scales round a storm-stone that beats like a heart. Its cape ends in a thundercloud.", {"iron_ingot": 6, "moonstone": 2, "leather": 2}],
+	"storm_greaves": ["Sovereign Greaves", "Ivory scales over dark cloth. Sparks jump where you step.", {"iron_ingot": 4, "linen_cloth": 2, "leather": 1}],
 }
 ## How lightning takes each kind (MonsterData.multipliers): wet, slimy and iron-clad ones badly, wood hardly.
 const LIGHTNING := {"slime": 1.8, "frost_slime": 2.0, "dusk_slime": 1.8, "wolf": 1.0, "winterfang": 1.2, "dusk_wolf": 1.0, "rootling": 0.5,
@@ -33,7 +33,7 @@ func _initialize() -> void:
 	else:
 		set_ = ArmorSet.new()
 		set_.id = &"storm"
-		set_.display_name = "Storm"
+		set_.display_name = "Storm Sovereign"
 		set_.pieces = [load(ITEM % "storm_helm"), load(ITEM % "storm_plate"), load(ITEM % "storm_greaves")] as Array[ItemData]
 		set_.bonuses = {2: {&"precision": 3}, 3: {&"strike_lightning": 2.0, &"max_stamina": 15}}
 		set_.bonus_text = {2: "+3 precision", 3: "+2 lightning on every hit, +15 max stamina"}
@@ -97,18 +97,18 @@ func _item(id: String) -> ItemData:
 			i.stow = &"back"
 			i.aura = &"lightning"
 		"storm_helm":
-			_armor(i, ItemData.Slot.HEAD, "storm_helm")
+			_armor(i, ItemData.Slot.HEAD, "sovereign_helm")
 			i.precision = 2
 			i.defense = 2
 			i.hides_hair = true
 			i.hides_head = true
 		"storm_plate":
-			_armor(i, ItemData.Slot.CHEST, "storm_chest")
+			_armor(i, ItemData.Slot.CHEST, "sovereign_chest")
 			i.defense = 4
 			i.offense = 1
 			i.mobility = -1
 		"storm_greaves":
-			_armor(i, ItemData.Slot.LEGS, "storm_legs")
+			_armor(i, ItemData.Slot.LEGS, "sovereign_legs")
 			i.endurance = 2
 			i.defense = 1
 	return i
@@ -119,6 +119,7 @@ func _armor(i: ItemData, slot: ItemData.Slot, layer: String) -> void:
 	i.slot = slot
 	i.armor_set = &"storm"
 	i.layer_frames = load(LAYER % layer)
+	i.living = &"storm"
 
 
 func _save(r: Resource, path: String) -> void:

@@ -11,9 +11,9 @@ uniform float broken = 0.0; // how much the broken ground is seen
 uniform float ring = 0.0;
 uniform float time = 0.0;
 
-const vec3 AZURE = vec3(0.13, 0.34, 1.0);
-const vec3 SKY = vec3(0.45, 0.70, 1.0);
-const vec3 PALE = vec3(0.92, 0.97, 1.0);
+const vec3 AZURE = vec3(0.33, 0.28, 0.95);
+const vec3 SKY = vec3(0.63, 0.59, 1.0);
+const vec3 PALE = vec3(0.97, 0.95, 1.0);
 
 void fragment() {
 	vec3 l = texture(TEXTURE, UV).rgb;
@@ -33,7 +33,7 @@ void fragment() {
 	vec2 lean = (r.rg - 0.5) * 2.0;
 	float turned = dot(lean, d > 0.02 ? -to / d : vec2(0.0));
 	float lamp = (glow * 0.32 + flash) * exp(-d * 1.5);
-	light += vec3(0.34, 0.5, 0.86) * max(turned, 0.0) * lamp * there;
+	light += vec3(0.48, 0.44, 0.86) * max(turned, 0.0) * lamp * there;
 	float day = dot(lean, vec2(-0.55, -0.83)); // and the sky's, from the upper left
 	float shade = clamp(max(-day, 0.0) * 0.55 + r.b * 0.8, 0.0, 0.88) * broken * there;
 	light += vec3(0.16, 0.14, 0.11) * max(day, 0.0) * broken * there * 0.55;

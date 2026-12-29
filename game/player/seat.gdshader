@@ -12,16 +12,18 @@ uniform bool dyed = false;  // a townsman: his own hair and skin, as in hair.gds
 uniform vec3 dark = vec3(0.30, 0.17, 0.10);
 uniform vec3 light = vec3(0.36, 0.21, 0.13);
 
+instance uniform float fine = 1.0; // px of the picture for one of the world (Player.fit_layer)
+
 varying vec4 tint;
+varying vec2 local;
 
 void vertex() {
 	tint = COLOR;
+	local = VERTEX;
 }
 
 void fragment() {
-	vec2 px = floor(UV / TEXTURE_PIXEL_SIZE);
-	vec2 cell = floor(px / 48.0) * 48.0;
-	vec2 at = px - cell;
+	vec2 at = floor(local) / fine + vec2(24.0, 36.0);
 	float y = at.y + up;
 	float x = at.x;
 	if (y < hip + cut) {
@@ -32,10 +34,10 @@ void fragment() {
 	} else if (side != 0.0) {
 		x -= side * knee;
 	}
-	if (x < 0.0 || x > 47.0 || y < 0.0 || y > 47.0) {
+	if (fine < 1.5 && (x < 0.0 || x > 47.0 || y < 0.0 || y > 47.0)) {
 		COLOR = vec4(0.0);
 	} else {
-		vec4 c = texture(TEXTURE, (cell + vec2(x, y) + 0.5) * TEXTURE_PIXEL_SIZE);
+		vec4 c = texture(TEXTURE, UV + floor((vec2(x, y) - at) * fine + 0.5) * TEXTURE_PIXEL_SIZE);
 		if (dyed && c.b < c.r * 0.52 && c.g > c.r * 0.55 && c.r > 0.2) {
 			c.rgb = mix(dark, light, smoothstep(0.35, 0.9, c.r));
 		}

@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/items/storm_plate.png" id="1_dxhl4"]
-[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/storm_chest_frames.tres" id="2_lgx3v"]
+[ext_resource type="SpriteFrames" path="res://data/player/paperdoll/sovereign_chest_frames.tres" id="2_dxhl4"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="3_f2wwd"]
 
 [resource]
 script = ExtResource("3_f2wwd")
 id = &"storm_plate"
-display_name = "Storm Plate"
-description = "Heavy black plate with a storm-stone on the chest."
+display_name = "Sovereign Plate"
+description = "Ivory scales round a storm-stone that beats like a heart. Its cape ends in a thundercloud."
 icon = ExtResource("1_dxhl4")
 kind = 3
 slot = 2
@@ -16,4 +16,5 @@ defense = 4
 offense = 1
 mobility = -1
 armor_set = &"storm"
-layer_frames = ExtResource("2_lgx3v")
+layer_frames = ExtResource("2_dxhl4")
+living = &"storm"

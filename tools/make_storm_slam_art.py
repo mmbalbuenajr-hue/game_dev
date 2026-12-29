@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent.parent / "assets/art/fx/storm_slam"
 FINE = 3
 W, H = 184 * FINE, 116 * FINE
 REACH, SQUASH = 80.0, 0.6
-AZURE, SKY, PALE = np.array([42, 96, 255.0]), np.array([120, 184, 255.0]), np.array([240, 248, 255.0])
+AZURE, SKY, PALE = np.array([88, 76, 236.0]), np.array([162, 152, 255.0]), np.array([247, 243, 255.0])  # the storm of the Storm Sovereign
 
 
 def lit(line: np.ndarray, glow: np.ndarray) -> Image.Image:

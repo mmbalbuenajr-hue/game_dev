@@ -340,9 +340,17 @@ func _draw_knight(box: Rect2) -> void:
 		return
 	var f := int(_time * frames.get_animation_speed(&"idle_south")) % frames.get_frame_count(&"idle_south")
 	var at := Rect2(Vector2(box.get_center().x - 48.0, box.end.y - 90.0).round(), Vector2(96, 96))
+	var living := LivingArmor.of(_player)
+	if living:
+		at.position.y += 6.0 # (room for horns and halo)
+		living.portrait(self, at.position + Vector2(48, 72), 2.0, _time, false)
 	for node: AnimatedSprite2D in [_player.sprite] + _player.worn_layers():
 		if node.visible and node.sprite_frames and node.sprite_frames.has_animation(&"idle_south"):
-			draw_texture_rect(node.sprite_frames.get_frame_texture(&"idle_south", f), at, false)
+			var picture := node.sprite_frames.get_frame_texture(&"idle_south", f)
+			var size := picture.get_size() * node.scale * 2.0 # (some gear is drawn finer, in a wider frame)
+			draw_texture_rect(picture, Rect2(at.get_center() - size / 2.0, size), false)
+	if living:
+		living.portrait(self, at.position + Vector2(48, 72), 2.0, _time, true)
 
 
 func _draw_tooltip() -> void:

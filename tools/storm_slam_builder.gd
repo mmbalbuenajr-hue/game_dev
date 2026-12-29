@@ -50,7 +50,7 @@ func _initialize() -> void:
 		a.callout = "Storm Slam!"
 		a.sound = &"shield_slam"
 		a.events = {2: [&"storm_charge"], 3: [&"windup_peak"], 4: [&"whoosh"], 5: [&"impact", &"storm_strike", &"dust"]}
-		a.trail_color = Color("9fd6ff")
+		a.trail_color = Color("b3a8ff")
 		a.hitstop = 0.17
 		a.camera_shake = 0.0 # (StormSlam shakes it, hit or miss)
 		a.field = load(FIELD)

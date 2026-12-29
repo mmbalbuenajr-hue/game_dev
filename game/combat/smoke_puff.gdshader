@@ -14,5 +14,5 @@ void fragment() {
 	float day = 0.62 + 0.42 * dot(normalize(vec3(-0.4, -0.75, 0.55)), vec3(n, up));
 	float lit = max(dot(normalize(vec3(lamp.xy, 0.35)), vec3(n, up)), 0.0) * lamp.z;
 	float hole = smoothstep(0.72 - own.a * 0.8, 1.15 - own.a * 0.7, t.b * 0.5 + t.a * 0.5); // it tears before it is gone
-	COLOR = vec4(own.rgb * day + vec3(0.30, 0.46, 0.85) * lit, t.a * hole * own.a);
+	COLOR = vec4(own.rgb * day + vec3(0.44, 0.40, 0.85) * lit, t.a * hole * own.a);
 }

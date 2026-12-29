@@ -57,16 +57,16 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
 
 ## Storm gear (elemental weapons)
 
-The first elemental set, black steel and blue storm-stones. For now it lies in a new hunter's bag, to try it; it can be made
+The first elemental set: dark steel and bronze with violet storm-stones for the sword and shield, the Storm Sovereign for the armor. For now it lies in a new hunter's bag, to try it; it can be made
 at the workbench ("Storm": iron ingots, moonstones, leather, linen). Data by `tools/storm_gear_builder.gd` (made once).
 
 | Piece | Gives |
 |---|---|
 | Storm Sword (`storm_sword`) | 6 slash + 3 lightning on every hit (`ItemData.extra_damage`); class Sword & Shield |
 | Storm Shield | 3 blunt + 2 lightning, +2 Defense (the Round Shield: 4 blunt, +3) |
-| Storm Helm | +2 Precision, +2 Defense |
-| Storm Plate | +4 Defense, +1 Offense, -1 Mobility |
-| Storm Greaves | +2 Endurance, +1 Defense |
+| Sovereign Helm (`storm_helm`) | +2 Precision, +2 Defense |
+| Sovereign Plate (`storm_plate`) | +4 Defense, +1 Offense, -1 Mobility |
+| Sovereign Greaves (`storm_greaves`) | +2 Endurance, +1 Defense |
 | Set, 2 pieces / 3 pieces | +3 Precision / +2 lightning on every hit (`strike_lightning`), +15 max stamina |
 
 - **Lightning** is elemental: armor does not stop it, each monster's multiplier does (`MonsterData.multipliers`): slimes 1.8-2,
@@ -85,7 +85,7 @@ at the workbench ("Storm": iron ingots, moonstones, leather, linen). Data by `to
     lightning of the sword and gear and nothing more (3, or 5 with the whole set; x the monster's `lightning`), poise 7;
   - whoever is inside is at half speed (refreshed while he is in it, gone 0.6 s after he leaves);
   - looks (`StormSlam`, `game/combat/storm_slam.gd`): **as Manny chose them** (`source/oa_moments.png`: "this exact style and vibe"):
-    realistic, natural, with depth, strong but never overwhelming. The world darkens, threads of lightning run from the raised
+    realistic, natural, with depth, strong but never overwhelming. The world is **not** darkened (he took that out). Threads of lightning run from the raised
     shield into the ground; one great bolt breaks the earth; then a calm field: fine glowing cracks in a thin ring with little
     flames, slow waves of light and no flicker; a slim bolt on everybody inside at each strike; broken ground and threads of
     smoke stay a while. Screen flash and shake are small. Pictures `tools/make_storm_slam_art.py` (3 px of them for 1 of the
@@ -95,6 +95,22 @@ at the workbench ("Storm": iron ingots, moonstones, leather, linen). Data by `to
     billows with a lean at every point, lit the same way), `storm_ground.gdshader` (slabs of earth lit by the bolt),
     `light_fx.gdshader` (light that stays white over grass). The Shield Slam's stones and dust are these, too;
   - co-op: every PC shows it, the one who struck deals the damage, the host slows.
+
+### Storm Sovereign (the armor)
+
+Manny's design ("follow this exactly, as accurate and detailed as possible"): `paperdoll/source/sovereign/oa_design_1.png`. Ivory drake scales, a horned
+helm with a violet slit, a storm-stone in the chest, a cape that ends in a thundercloud. It must read as lightning, never as ice.
+
+- **Sprites**: `tools/make_storm_gear.py` (where his head is, the body without it), `tools/make_sovereign_armor.py` (cuts the design's turnaround into
+  pieces and lays them on his joints in every frame), import, `tools/sovereign_builder.gd` (the SpriteFrames). All three after adding or changing a `body_*` clip.
+- **Finer than he is**: 3 px of the picture for one of the world (SpriteFrames meta `fine`). `Player.fit_layer()` scales the layer; shaders that move
+  or wet him read the instance uniform `fine`. Whoever draws worn frames himself uses the layer's `scale`.
+- Under the whole suit nothing of him is drawn (`nobody_frames.tres`); piece by piece his body shows as usual.
+- **`LivingArmor`** (`game/items/living_armor.gd`; `ItemData.living`) is everything that moves by itself, by the piece: the plate has the cape
+  (`storm_cape.gdshader`, five views), four storm-stones and the beating chest-stone; the helm the turning halo; the greaves sparks at the feet; all of it the
+  wandering shine (`living_metal.gdshader`) and a discharge every few seconds. `CHARGE` says how awake it is for each clip: quick to wake, slow to settle.
+  It goes by the clip, so other players' knights need nothing sent. Sparks run down the arm that strikes and round the arm that guards; a dash leaves a bolt.
+- Cheap: some lines and four little pictures a frame, one light, at night only.
 
 ## Hit areas and monster attacks
 

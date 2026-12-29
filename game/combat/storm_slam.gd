@@ -1,10 +1,10 @@
 class_name StormSlam
 extends Node2D
 ## The Storm Slam (docs/combat.md): the Shield Slam with the Storm Sword in hand. The raised shield draws threads of lightning
-## out of the ground while the world grows darker (`charge`); as it comes down one great bolt hits it, the earth breaks, and an
+## out of the ground (`charge`); as it comes down one great bolt hits it, the earth breaks, and an
 ## electric field stays (`strike`): fine glowing cracks inside a thin ring. Everything in it is slowed, and lightning
 ## strikes into it as often as the attack's `field` says. Broken ground and threads of smoke are left.
-## Manny's word for its looks: realistic, natural, with depth, strong but never overwhelming. So: one great moment, then calm;
+## Manny's word for its looks: realistic, natural, with depth, strong but never overwhelming. So: one great moment, then calm; the world never darkens;
 ## no flicker, hardly a flash; stones (Rubble), smoke (SmokePuffs) and ground (storm_ground.gdshader) are lit as solids.
 ## One on every PC in co-op; only the one whose knight it is deals the damage, only the host slows (guests: looks).
 ## Pictures: assets/art/fx/storm_slam (tools/make_storm_slam_art.py), FINE px of them for one of the world.
@@ -23,15 +23,14 @@ const BURST_MID := Vector2(120, 112)
 const FIELD_PIC := Vector2(552, 348)
 const DRAWN := 80.0 ## how wide (from the middle) the ring is in the picture
 const SQUASH := 0.6
-const PALE := Color("eaf4ff")
-const SKY := Color("78b8ff")
-const AZURE := Color("2a60ff")
+const PALE := Color("f6f3ff")
+const SKY := Color("a298ff")
+const AZURE := Color("584cec")
 const FADE := 0.9 ## s in which the field dies
 const BURNT := 2.4 ## s its broken ground is seen after that
 const BOLT_TIME := 0.34
 const BURST_TIME := 0.5
 const SLOW_EVERY := 0.15
-const DARK := 0.74 ## how dark the world gets by day
 
 var knight: Player
 var attack: AttackData
@@ -50,13 +49,11 @@ var _spikes: Array[Dictionary] = [] # the ring's little flames: {"at", "tall", "
 var _slow_left: float = 0.0
 var _under := Node2D.new() # on the ground, under everybody
 var _stuff := ShaderMaterial.new()
-var _dark := Sprite2D.new()
 var _light := PointLight2D.new()
 var _halo := Sprite2D.new() # round the raised shield
 var _flash := ColorRect.new()
 var _flash_layer := CanvasLayer.new()
-var _dim: float = 1.0 # how dark the world gets: at night it is dark enough
-var _shines: float = 1.0 # and its light tells more
+var _shines: float = 1.0 # at night its light tells more
 var _bright: float = 0.0 # a bolt's light, dying
 var _shield_at := Vector2.ZERO
 var _rubble: Rubble
@@ -125,25 +122,11 @@ func _ready() -> void:
 	under.add_child(_under)
 	if low and low.get_parent():
 		under.move_child(_under, low.get_index() + 1)
-	# the world darkens, least round him
 	var clock := get_node_or_null(^"/root/GameClock")
 	var night := float(clock.call(&"darkness")) if clock else 0.0
-	_dim = 1.0 - 0.8 * night
 	_shines = 1.0 + 0.5 * night
-	var g := Gradient.new()
-	g.set_color(0, Color(0.01, 0.015, 0.05, 0.42))
-	g.add_point(0.2, Color(0.01, 0.015, 0.05, 0.62))
-	g.set_color(g.get_point_count() - 1, Color(0.01, 0.015, 0.05, 1.0))
-	var ring := _round_light(128)
-	ring.gradient = g
-	_dark.texture = ring
-	_dark.scale = Vector2.ONE * 760.0 * maxf(CameraZoom.wide(), 1.0) / 128.0
-	_dark.z_as_relative = false
-	_dark.z_index = 1
-	_dark.modulate.a = 0.0
-	add_child(_dark)
 	_light.texture = _round_light(64)
-	_light.color = Color("86b4ff")
+	_light.color = Color("a79cff")
 	_light.texture_scale = 5.5
 	_light.energy = 0.0
 	_light.range_item_cull_mask = 1 | Roof.LAYER
@@ -155,7 +138,7 @@ func _ready() -> void:
 	_flash_layer.layer = 9 # (as the weather's own lightning)
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flash.color = Color(0.5, 0.68, 1.0, 0.0)
+	_flash.color = Color(0.66, 0.62, 1.0, 0.0)
 	_flash.material = shine
 	_flash_layer.add_child(_flash)
 	add_child(_flash_layer)
@@ -252,7 +235,6 @@ func _charging(delta: float) -> void:
 		_threads.clear()
 	if _gone >= 0.0:
 		_gone += delta
-		_dark.modulate.a = move_toward(_dark.modulate.a, 0.0, delta * 2.5)
 		_halo.modulate.a = move_toward(_halo.modulate.a, 0.0, delta * 4.0)
 		_light.energy = move_toward(_light.energy, 0.0, delta * 4.0)
 		if _gone > 0.5:
@@ -260,7 +242,6 @@ func _charging(delta: float) -> void:
 		return
 	position = knight.drawn_position().round()
 	_under.global_position = global_position
-	_dark.modulate.a = move_toward(_dark.modulate.a, DARK * _dim, delta * 2.6)
 	var k := smoothstep(0.0, 0.35, _t)
 	_light.energy = 0.55 * k * _shines
 	_light.texture_scale = 2.6
@@ -286,7 +267,6 @@ func _field(delta: float) -> void:
 	var alive := is_alive()
 	var left := 1.0 if alive else clampf(1.0 - (struck_at - end - 0.25) / FADE, 0.0, 1.0)
 	left = left * left * (3.0 - 2.0 * left)
-	_dark.modulate.a = move_toward(_dark.modulate.a, DARK * _dim * left, delta * 1.6)
 	# it swells a little before each strike and sinks after
 	var next := when(strikes) - struck_at if strikes < count() else 9.0
 	var swell := smoothstep(0.32, 0.0, next) * 0.3

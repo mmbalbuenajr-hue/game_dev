@@ -4174,13 +4174,31 @@ func _storm_gear_checks() -> void:
 			and player.start_kit.items.has(piece), "the %s is there to put on" % piece.display_name)
 		eq.equip(piece)
 	var body := player.sprite.sprite_frames
-	_check(body.resource_path.ends_with("headless_frames.tres"), "no head shows under the closed helm")
+	_check(body.resource_path.ends_with("nobody_frames.tres"), "nothing of him shows under the whole suit")
 	var whole := true
 	var plain := load("res://game/player/peasant_frames.tres") as SpriteFrames
 	for clip in plain.get_animation_names():
 		for f: SpriteFrames in [body, eq.get_item(ItemData.Slot.HEAD).layer_frames, eq.get_item(ItemData.Slot.CHEST).layer_frames, eq.get_item(ItemData.Slot.LEGS).layer_frames]:
 			whole = whole and f.has_animation(clip) and f.get_frame_count(clip) == plain.get_frame_count(clip)
 	_check(whole, "the suit is drawn in every frame of every clip (%d)" % plain.get_animation_names().size())
+	var guarded := player.combat_stance
+	var living := LivingArmor.of(player)
+	_check(living != null and is_equal_approx((player.get_node(^"ChestLayer") as Node2D).scale.x, 1.0 / 3.0), "the Sovereign's armor is alive, and drawn at his size")
+	player.set_combat_stance(false, false)
+	for way: StringName in [&"south", &"north", &"west"]:
+		player.facing = way
+		player.sprite.play(StringName("idle_" + way))
+		await process_frame
+		await process_frame
+		_check(living._cape_back.visible == (way != &"north") and living._cape_front.visible == (way == &"north"), "the cape hangs behind him (%s)" % way)
+	var calm := living.charge
+	player.set_combat_stance(true, false)
+	await create_timer(0.4).timeout
+	_check(living.charge > calm + 0.1, "the armor wakes when he is on guard (%.2f, before %.2f)" % [living.charge, calm])
+	player.set_combat_stance(guarded, false)
+	eq.equip(load("res://data/items/knight_breastplate.tres"))
+	_check(player.sprite.sprite_frames.resource_path.ends_with("headless_frames.tres") and not living._parts.has(&"plate"), "with another plate his body is there again, without a head")
+	eq.equip(load("res://data/items/storm_plate.tres"))
 	_check(int(eq.set_counts().get(&"storm", 0)) == 3 and float(eq.strikes().get(&"lightning", 0.0)) == 2.0, "three pieces: 2 lightning on every hit")
 	var stance := player.combat_stance
 	player.set_combat_stance(true, false)
@@ -4203,6 +4221,7 @@ func _storm_gear_checks() -> void:
 		eq.equip(before[slot])
 	player.set_combat_stance(stance, false)
 	await process_frame
+	_check(LivingArmor.of(player) == null and (player.get_node(^"ChestLayer") as Node2D).scale == Vector2.ONE and player.sprite.get_parent().get_node_or_null(^"StormCape") == null, "no cape, no halo left")
 	_check(player.rig.main_hand.get_node_or_null(^"Aura") == null and not player.sprite.sprite_frames.resource_path.ends_with("headless_frames.tres"), "taken off, all is as it was")
 
 
