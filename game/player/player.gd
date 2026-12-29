@@ -199,6 +199,8 @@ const LAYER_NODES := {
 
 ## Another player's knight (co-op, RemotePlayer): no input, camera or simulation here, his own PC tells.
 var remote: bool = false
+var _remote_last: int = -1 # the last frame of his attack whose events were played here
+var _remote_seen: bool = false
 var remote_peer: int = 0
 var remote_boat: bool = false
 var talking: bool = false ## with one of the townsfolk (Conversation)
@@ -340,6 +342,7 @@ func _ready() -> void:
 	for i in potions.size():
 		_potion_charges[i] = potions[i].max_charges if potions[i] else 0
 	combo.weapon_class = weapon_class()
+	combo.weapon = equipment.get_item(ItemData.Slot.PRIMARY)
 	aim_indicator = Node2D.new()
 	aim_indicator.name = "AimIndicator"
 	aim_indicator.set_script(load("res://game/player/aim_indicator.gd"))
@@ -375,6 +378,8 @@ func remote_attack(attack: AttackData, weapon: ItemData, aim: Vector2) -> void:
 	_attack_weapon = weapon
 	_attack_aim = aim
 	_attack_frames_done.clear()
+	_remote_last = -1
+	_remote_seen = false
 	_attack_fallback = not can_play(StringName("%s_%s" % [attack.animation, facing]))
 	if attack.swing_sound != &"":
 		_play_sound(attack.swing_sound)
@@ -387,8 +392,11 @@ func remote_frame() -> void:
 		return
 	var anim := String(sprite.animation)
 	if anim.begins_with(String(_attack.animation)) or anim.begins_with("attack_strike"):
-		_attack_frame(sprite.frame)
-	elif not _attack_frames_done.is_empty():
+		_remote_seen = true
+		for f in range(_remote_last + 1, sprite.frame + 1): # (none left out, however few pictures a second this PC makes)
+			_attack_frame(f)
+		_remote_last = maxi(_remote_last, sprite.frame)
+	elif _remote_seen:
 		_attack = null
 
 
@@ -683,8 +691,9 @@ func combat_input(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 
 
 func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
-	if combo.weapon_class != weapon_class():
+	if combo.weapon_class != weapon_class() or combo.weapon != equipment.get_item(ItemData.Slot.PRIMARY):
 		combo.weapon_class = weapon_class()
+		combo.weapon = equipment.get_item(ItemData.Slot.PRIMARY)
 		combo.reset()
 	var before := combo.sequence
 	var step := combo.advance(input)
@@ -727,7 +736,7 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	combo_changed.emit(combo.sequence)
 	if String(step["finisher"]) != "":
 		# The finisher slot: its own attack once made; until then the standard attack plays here.
-		finisher_started.emit(String(step["finisher"]), combo.weapon_class.finisher_for(String(step["finisher"])))
+		finisher_started.emit(String(step["finisher"]), ComboTracker.finisher(combo.weapon_class, combo.weapon, String(step["finisher"])))
 	_refresh_held()
 	return true
 
@@ -751,6 +760,11 @@ func _attack_frame(f: int) -> void:
 				_impact_burst(body_position() + Vector2(0, -7) + _attack_aim * 15.0, _attack_aim)
 			&"shockwave": # the ground slam's ring, cracks, dust, debris and sparks, out to the hit radius
 				ShockwaveEffect.spawn(get_parent(), body_position() + _attack_aim * 6.0, _attack.reach)
+			&"storm_charge": # the Storm Slam: the raised shield draws lightning out of the ground
+				StormSlam.charge(self, _attack)
+			&"storm_strike": # and the sky answers: the bolt, the quake and the field it leaves
+				ShockwaveEffect.spawn(get_parent(), body_position() + _attack_aim * 6.0, _attack.reach, true)
+				StormSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
 			&"shield_glint": # the raised shield catches the light
 				_shield_glint()
 			&"whoosh":

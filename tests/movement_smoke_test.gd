@@ -4210,6 +4210,62 @@ func _storm_gear_checks() -> void:
 ## Standard (no resistances), Heavy (half stun resistance, tough poise), Reactive (caught winding up)
 ## and a Boss (never stunned). Stun, diminishing returns, poise, boss resistance, combo damage,
 ## timing, transitions and the hit area's direction.
+## The Storm Sword changes the slam: an electric field that slows and strikes three times.
+func _storm_slam_checks(spawner: MonsterSpawner, sword: ItemData, ahead: Vector2) -> void:
+	var storm := load("res://data/items/storm_sword.tres") as ItemData
+	var plain := player.weapon_class().finisher_for("HHH")
+	_check(ComboTracker.finisher(player.weapon_class(), sword, "HHH") == plain and ComboTracker.finisher(player.weapon_class(), storm, "HHH").id == &"storm_slam"
+		and ComboTracker.finisher(player.weapon_class(), storm, "HHL") == player.weapon_class().finisher_for("HHL"), "only the Storm Sword changes the slam, and only the slam")
+	var before := player.equipment.get_item(ItemData.Slot.PRIMARY)
+	player.equipment.equip(storm)
+	player.combo.weapon_class = player.weapon_class()
+	player.combo.weapon = storm
+	player.stamina = player.max_stamina
+	player.combo.reset()
+	for i in 2:
+		player.combo.advance(&"heavy")
+		player.combo.attack_finished()
+	var data := (load("res://data/monsters/wolf.tres") as MonsterData).duplicate() as MonsterData
+	data.max_health = 400.0
+	data.aggro_radius = 0.0
+	var near := spawner.spawn(data, player.global_position + Vector2(24, 0))
+	var far := spawner.spawn(data, player.global_position + Vector2(120, 0))
+	near.set_physics_process(false) # (they stand still and don't bite)
+	far.set_physics_process(false)
+	player.combat_input(&"heavy", ahead)
+	_check(player.current_attack() and player.current_attack().id == &"storm_slam" and player.sprite.animation == &"shield_slam_east", "right click x3 with it: the Storm Slam, with the slam's own movement")
+	var field: StormSlam = null
+	var waited := 0.0
+	while waited < 2.0 and (field == null or field.struck_at < 0.0):
+		await create_timer(0.02).timeout
+		waited += 0.02
+		field = get_first_node_in_group(&"storm_slam") as StormSlam
+	_check(field != null and field.struck_at >= 0.0, "a bolt, and the field lies round him")
+	if field == null:
+		return
+	await create_timer(0.35).timeout
+	var after_slam := near.health
+	_check(near.statuses.has(&"storm_slow") and not far.statuses.has(&"storm_slow") and near.statuses.modifier(&"speed") <= -0.5, "in it they are slow, outside not")
+	waited = 0.0
+	while is_instance_valid(field) and field.is_alive() and waited < 6.0:
+		near.global_position = field.global_position + Vector2(24, 0)
+		far.global_position = field.global_position + Vector2(120, 0)
+		await create_timer(0.02).timeout
+		waited += 0.02
+	_check(is_instance_valid(field) and field.strikes == 3 and field.hits == 3, "lightning strikes three times")
+	_check(near.health < after_slam - 8.0 and far.health == 400.0, "each time it hurts who is inside (%.1f)" % (after_slam - near.health))
+	await create_timer(0.8).timeout
+	_check(not near.statuses.has(&"storm_slow"), "then they are free again")
+	near.queue_free()
+	far.queue_free()
+	player.equipment.equip(before)
+	player.combo.weapon = before
+	waited = 0.0
+	while player.is_attacking() and waited < 2.0:
+		await create_timer(0.02).timeout
+		waited += 0.02
+
+
 func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: MonsterData, shield: ItemData,
 		sword: ItemData, ahead: Vector2) -> void:
 	var slam := load("res://data/attacks/shield_slam.tres") as AttackData
@@ -4378,6 +4434,8 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 		"then the combo resets and he is back on guard (%s)" % player.sprite.animation)
 	_check(target.health < hp0, "the whole HHH combo dealt %.1f damage" % (hp0 - target.health))
 	target.take_hit(99999.0, player.global_position)
+
+	await _storm_slam_checks(spawner, sword, ahead)
 
 	# A dash or Shift still cuts the slam short.
 	player.stamina = player.max_stamina

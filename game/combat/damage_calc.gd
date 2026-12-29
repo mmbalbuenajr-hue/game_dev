@@ -37,6 +37,7 @@ class Hit:
 	var by_type: Dictionary = {}
 	var crit: bool = false
 	var attack: AttackData
+	var weapon: ItemData
 	var source: Node
 	var from: Vector2 = Vector2.ZERO
 	var is_tick: bool = false
@@ -102,6 +103,7 @@ static func resolve(attack: AttackData, weapon: ItemData, defense: Defense, offe
 		precision: int = 0, rng: RandomNumberGenerator = null, strikes: Dictionary = {}, poise_more: float = 0.0) -> Hit:
 	var hit := Hit.new()
 	hit.attack = attack
+	hit.weapon = weapon
 	var roll := rng.randf() if rng else randf()
 	hit.crit = roll < CRIT_PER_PRECISION * precision
 	var before := raw(attack, weapon, offense, hit.crit)

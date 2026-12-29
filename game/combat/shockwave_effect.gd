@@ -20,6 +20,10 @@ const CRACK_EDGE := Color("8c6a44")
 const CHUNKS: Array[Color] = [Color("5b4a3a"), Color("7a6550"), Color("6b6f73"), Color("4a3b2e")]
 
 var radius: float = 42.0
+var storm: bool = false ## the Storm Slam's: cold light instead of gold, and more earth thrown higher
+var _flash_c := FLASH
+var _gold := GOLD
+var _amber := AMBER
 var _t: float = 0.0
 var _cracks: Array = [] # each: Array of Vector2 points
 var _chunks: Array = [] # each: {p, v, z, vz, c, s, bounced}
@@ -29,8 +33,13 @@ var _rng := RandomNumberGenerator.new()
 ## The ring, cracks, dust and debris go on the ground layer, under every character (just after the
 ## FarmLand node, which sits between the ground tiles and Entities); the sparks go in `parent` (the
 ## characters' layer), drawn over them.
-static func spawn(parent: Node, at: Vector2, ring_radius: float = 42.0) -> ShockwaveEffect:
+static func spawn(parent: Node, at: Vector2, ring_radius: float = 42.0, storm_: bool = false) -> ShockwaveEffect:
 	var e := ShockwaveEffect.new()
+	e.storm = storm_
+	if storm_:
+		e._flash_c = Color.WHITE
+		e._gold = Color("bfe6ff")
+		e._amber = Color("2166e8")
 	e.radius = ring_radius
 	e.add_to_group(&"shockwave")
 	var ground := parent.get_tree().get_first_node_in_group(&"farm_land") as Node
@@ -66,12 +75,12 @@ func _ready() -> void:
 			pts.append(p)
 		_cracks.append(pts)
 	# Chunks of earth and stone thrown up and out.
-	for i in 26:
+	for i in 26 if not storm else 58:
 		var a := _rng.randf() * TAU
-		var speed := _rng.randf_range(30.0, 95.0)
+		var speed := _rng.randf_range(30.0, 95.0 if not storm else 130.0)
 		_chunks.append({"p": Vector2(cos(a), sin(a) * SQUASH) * _rng.randf_range(2.0, 6.0),
-			"v": Vector2(cos(a), sin(a) * SQUASH) * speed, "z": 0.0, "vz": _rng.randf_range(60.0, 130.0),
-			"c": CHUNKS[_rng.randi() % CHUNKS.size()], "s": 1 + int(_rng.randf() < 0.55), "bounced": false})
+			"v": Vector2(cos(a), sin(a) * SQUASH) * speed, "z": 0.0, "vz": _rng.randf_range(60.0, 130.0 if not storm else 210.0),
+			"c": CHUNKS[_rng.randi() % CHUNKS.size()], "s": 1 + int(_rng.randf() < 0.55) + int(storm and _rng.randf() < 0.3), "bounced": false})
 	_dust_ring()
 
 
@@ -101,7 +110,7 @@ func _draw() -> void:
 	# 1. The flash at the impact.
 	if _t < 0.14:
 		var k := 1.0 - _t / 0.14
-		_ellipse_fill(Vector2.ZERO, 6.0 + 6.0 * (1.0 - k), Color(FLASH, k))
+		_ellipse_fill(Vector2.ZERO, 6.0 + 6.0 * (1.0 - k), Color(_flash_c, k))
 		_ellipse_fill(Vector2.ZERO, 3.0 + 3.0 * (1.0 - k), Color(1, 1, 1, k))
 	# 2. Cracks: grow in fast, stay, fade.
 	var crack_k := clampf(_t / 0.09, 0.0, 1.0)
@@ -113,7 +122,7 @@ func _draw() -> void:
 			_line(pts[s], pts[s + 1], Color(CRACK, crack_a))
 		if _t < 0.25: # glowing seams just after the hit
 			for s in segs:
-				_line(pts[s], pts[s + 1], Color(AMBER, (1.0 - _t / 0.25) * 0.8))
+				_line(pts[s], pts[s + 1], Color(_amber, (1.0 - _t / 0.25) * 0.8))
 	# 3. The main ring: races out, thick and bright, thinning and fading.
 	if _t < RING_TIME + 0.12:
 		var k := clampf(_t / RING_TIME, 0.0, 1.0)
@@ -122,8 +131,8 @@ func _draw() -> void:
 		var a := 1.0 - clampf((_t - RING_TIME * 0.5) / (RING_TIME * 0.5 + 0.12), 0.0, 1.0)
 		var thick := int(round(lerpf(4.0, 1.0, k)))
 		for i in thick:
-			_ellipse(Vector2.ZERO, r - i, (GOLD if i == 0 else AMBER).lerp(FLASH, 0.3 if i == 0 else 0.0) * Color(1, 1, 1, a))
-		_ellipse(Vector2.ZERO, r + 1, Color(FLASH, a * 0.6))
+			_ellipse(Vector2.ZERO, r - i, (_gold if i == 0 else _amber).lerp(_flash_c, 0.3 if i == 0 else 0.0) * Color(1, 1, 1, a))
+		_ellipse(Vector2.ZERO, r + 1, Color(_flash_c, a * 0.6))
 	# 4. The echo ring, a beat behind, pale and wider.
 	var et := _t - 0.09
 	if et > 0.0 and et < RING_TIME + 0.2:
@@ -219,9 +228,9 @@ func _sparks(host: Node2D) -> void:
 	motes.initial_velocity_max = 22.0
 	motes.gravity = Vector2(0, -6)
 	var glow := Gradient.new()
-	glow.set_color(0, Color(1.0, 0.92, 0.55, 0.0))
-	glow.add_point(0.2, Color(1.0, 0.85, 0.4, 0.9))
-	glow.set_color(glow.get_point_count() - 1, Color(1.0, 0.6, 0.2, 0.0))
+	glow.set_color(0, Color(_gold, 0.0))
+	glow.add_point(0.2, Color(_gold, 0.9))
+	glow.set_color(glow.get_point_count() - 1, Color(_amber, 0.0))
 	motes.color_ramp = glow
 	host.add_child(motes)
 	motes.emitting = true
@@ -240,9 +249,9 @@ func _sparks(host: Node2D) -> void:
 	p.scale_amount_min = 1.0
 	p.scale_amount_max = 1.0
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.97, 0.8))
-	ramp.add_point(0.35, Color(1.0, 0.8, 0.3))
-	ramp.set_color(ramp.get_point_count() - 1, Color(0.9, 0.4, 0.1, 0.0))
+	ramp.set_color(0, _flash_c)
+	ramp.add_point(0.35, _gold)
+	ramp.set_color(ramp.get_point_count() - 1, Color(_amber, 0.0))
 	p.color_ramp = ramp
 	p.position = Vector2(0, -2)
 	host.add_child(p)

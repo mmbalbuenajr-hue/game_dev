@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_17ks8"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_uxajf"]
+
+[resource]
+script = ExtResource("1_17ks8")
+id = &"storm_field"
+display_name = "Electric Field"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"lightning": 1.0
+}
+poise_damage = 7.0
+stagger_power = 0.8
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 69.0
+hitstop = 0.07
+zone_duration = 1.95
+zone_tick = 0.65

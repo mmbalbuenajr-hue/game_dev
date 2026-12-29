@@ -1095,6 +1095,67 @@ def pig_grunt(seed: int) -> np.ndarray:
     return finish(x, 0.32)
 
 
+def _crackle(rng, dur: float, n: int, fade: float) -> np.ndarray:
+    """Dry electric snaps, thick at first."""
+    t = t_axis(dur)
+    x = np.zeros(t.size)
+    for _ in range(n):
+        at = int(min(rng.exponential(fade), dur * 0.95) * RATE)
+        m = int(rng.uniform(0.002, 0.012) * RATE)
+        m = min(m, t.size - at)
+        x[at:at + m] += rng.normal(0, 1, m) * np.exp(-np.linspace(0, 6, m)) * rng.uniform(0.3, 1.0)
+    return highpass(x, 1500)
+
+
+def storm_charge(seed: int) -> np.ndarray:
+    """The raised shield gathers the storm: a hum that climbs, thick with snapping sparks."""
+    rng = np.random.default_rng(seed)
+    dur = 0.55
+    t = t_axis(dur)
+    k = t / dur
+    f = 70 + 260 * k ** 2
+    hum = np.sign(np.sin(2 * np.pi * np.cumsum(f) / RATE)) * 0.5 + np.sin(2 * np.pi * np.cumsum(f * 2.01) / RATE)
+    hum = band(hum * (0.7 + 0.3 * np.sin(2 * np.pi * 48 * t)), 90, 2600) * k ** 1.5
+    air = band(rng.normal(0, 1, t.size), 900, 5000) * k ** 3 * 0.5
+    snaps = _crackle(rng, dur, 40, 0.3)[::-1]
+    return finish((0.8 * hum + air + 0.8 * snaps) * np.clip((dur - t) / 0.02, 0, 1), 0.55)
+
+
+def storm_strike(seed: int) -> np.ndarray:
+    """Lightning hits right beside you: a splitting crack, the blow in the chest, thunder that rolls away."""
+    rng = np.random.default_rng(seed)
+    dur = 2.4
+    t = t_axis(dur)
+    crack = band(rng.normal(0, 1, t.size), 700, 9000) * (np.exp(-t / 0.018) + 0.55 * np.exp(-np.abs(t - 0.05) / 0.012) + 0.4 * np.exp(-np.abs(t - 0.1) / 0.03))
+    f0 = rng.uniform(40, 48)
+    boom = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 2.2 * np.exp(-t / 0.03))) / RATE) * np.exp(-t / 0.3)
+    roll = lowpass(rng.normal(0, 1, t.size), 170) * (np.exp(-t / 0.7) * (1 + 0.6 * np.sin(2 * np.pi * (2.3 * t + rng.random()))))
+    return finish(1.2 * crack + 1.4 * boom + 1.6 * roll + 0.5 * _crackle(rng, dur, 60, 0.35), 0.95)
+
+
+def storm_bolt(seed: int) -> np.ndarray:
+    """One of the field's strikes: a sharp crack with a short thump under it and sparks after."""
+    rng = np.random.default_rng(seed)
+    dur = 1.0
+    t = t_axis(dur)
+    crack = band(rng.normal(0, 1, t.size), 900, 9000) * (np.exp(-t / 0.014) + 0.5 * np.exp(-np.abs(t - rng.uniform(0.03, 0.06)) / 0.01))
+    f0 = rng.uniform(58, 74)
+    boom = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 2.0 * np.exp(-t / 0.02))) / RATE) * np.exp(-t / 0.13)
+    roll = lowpass(rng.normal(0, 1, t.size), 260) * np.exp(-t / 0.26)
+    return finish(1.1 * crack + 1.1 * boom + 0.9 * roll + 0.5 * _crackle(rng, dur, 45, 0.2), 0.85)
+
+
+def storm_field(seed: int) -> np.ndarray:
+    """The electric field on the ground: a low buzz that breathes, crackling all the time."""
+    rng = np.random.default_rng(seed)
+    dur = 2.6
+    t = t_axis(dur)
+    buzz = band(np.sign(np.sin(2 * np.pi * 50 * t)) + 0.6 * np.sign(np.sin(2 * np.pi * 100.7 * t)), 90, 1900) * (0.7 + 0.3 * np.sin(2 * np.pi * 5.3 * t))
+    snaps = _crackle(rng, dur, 170, 5.0)
+    env = np.clip(t / 0.08, 0, 1) * np.clip((dur - t) / 0.6, 0, 1)
+    return finish((0.35 * buzz + snaps) * env, 0.4)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -1171,6 +1232,10 @@ SETS = {
     "town_bell": (town_bell, 1),
     "lute_string": (lute_string, 2),
     "crushing_slash": (crushing_slash, 3),
+    "storm_charge": (storm_charge, 2),
+    "storm_strike": (storm_strike, 2),
+    "storm_bolt": (storm_bolt, 4),
+    "storm_field": (storm_field, 1),
 }
 
 

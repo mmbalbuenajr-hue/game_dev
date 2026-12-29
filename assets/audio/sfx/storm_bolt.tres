@@ -1,0 +1,14 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/storm_bolt_1.wav" id="1_vdh82"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/storm_bolt_2.wav" id="2_pxdlb"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/storm_bolt_3.wav" id="3_aq3t7"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/storm_bolt_4.wav" id="4_ummnp"]
+
+[resource]
+random_pitch = 1.06
+streams_count = 4
+stream_0/stream = ExtResource("1_vdh82")
+stream_1/stream = ExtResource("2_pxdlb")
+stream_2/stream = ExtResource("3_aq3t7")
+stream_3/stream = ExtResource("4_ummnp")

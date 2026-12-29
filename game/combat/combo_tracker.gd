@@ -5,6 +5,7 @@ extends RefCounted
 ## out after an attack finishes. The Player asks it which attack comes next.
 
 var weapon_class: WeaponClass
+var weapon: ItemData ## the primary weapon in hand: it may change finishers (ItemData.finishers)
 ## Letters so far, e.g. "LH".
 var sequence: String = ""
 var _grace: float = 0.0
@@ -30,13 +31,19 @@ func advance(input: StringName) -> Dictionary:
 	var pos := sequence.length()
 	sequence += weapon_class.letter(input)
 	var attack := weapon_class.attack_for(input, pos)
-	var finisher := ""
+	var last := ""
 	if pos == weapon_class.combo_length - 1:
-		finisher = sequence
-		var made := weapon_class.finisher_for(sequence)
+		last = sequence
+		var made := finisher(weapon_class, weapon, sequence)
 		if made:
 			attack = made
-	return {"attack": attack, "sequence": sequence, "finisher": finisher}
+	return {"attack": attack, "sequence": sequence, "finisher": last}
+
+
+## The finisher for `sequence` with `item` in hand, or null (not made yet).
+static func finisher(wc: WeaponClass, item: ItemData, sequence_: String) -> AttackData:
+	var own := item.finishers.get(sequence_) as AttackData if item else null
+	return own if own else wc.finisher_for(sequence_)
 
 
 ## The attack finished: the next input continues the combo for combo_grace seconds (or the combo is

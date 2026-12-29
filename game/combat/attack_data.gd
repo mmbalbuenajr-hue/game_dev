@@ -114,6 +114,11 @@ enum Source { PRIMARY, SECONDARY }
 @export var zone_duration: float = 3.0
 @export var zone_tick: float = 0.5
 
+## An attack that goes on by itself round the spot where this one hit (the Storm Slam's electric field): it strikes every
+## zone_tick seconds for zone_duration, out to its `reach`, and everything inside is under `field_status` meanwhile.
+@export var field: AttackData
+@export var field_status: StatusEffectData
+
 @export_group("Combo")
 ## Set on finisher attacks (the 3rd hit of a Sword & Shield combo): the input sequence, e.g. "LLH".
 @export var finisher_sequence: String = ""

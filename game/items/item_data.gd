@@ -65,6 +65,8 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## How a primary weapon fights (data/weapon_classes/): its combo chains, finishers and block. Empty on
 ## tools and off-hand items.
 @export var weapon_class: WeaponClass
+## Finishers this weapon changes ({sequence: AttackData}, e.g. "HHH"): with it in hand they replace the weapon class's own.
+@export var finishers: Dictionary = {}
 ## Seeds: the crop they grow (data/crops/<crop>.tres), planted on tilled soil with left click.
 @export var crop: StringName = &""
 ## Water carriers (the bucket): how many waterings a full one holds. Refilled at a well.

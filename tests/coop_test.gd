@@ -118,6 +118,15 @@ func _host() -> void:
 	var slime := spawner.spawn(load("res://data/monsters/slime.tres") as MonsterData, body.knight.global_position + Vector2(26, 0))
 	await _shot("fight")
 	_check(await _until(func() -> bool: return not is_instance_valid(slime) or slime.state == Monster.State.DEAD, 20.0), "she kills the slime on the host's PC")
+	# her Storm Slam: the field works on the host's monsters
+	var wolf := spawner.spawn(load("res://data/monsters/wolf.tres") as MonsterData, body.knight.global_position + Vector2(22, 0))
+	wolf.set_physics_process(false)
+	wolf.health = 400.0
+	_check(await _until(func() -> bool: return wolf.statuses.has(&"storm_slow"), 25.0), "her Storm Slam: the host slows the wolf in her field")
+	var had := wolf.health
+	await create_timer(2.6).timeout
+	_check(had - wolf.health > 7.0 and had - wolf.health < 40.0, "and her lightning strikes it here (%.1f)" % (had - wolf.health))
+	wolf.queue_free()
 	# one that hits her
 	await create_timer(1.0).timeout
 	var root_m := spawner.spawn(load("res://data/monsters/rootling.tres") as MonsterData, body.knight.global_position + Vector2(24, 0))
@@ -366,6 +375,22 @@ func _guest() -> void:
 			hurt = hurt or not is_instance_valid(slime) or slime.health < full
 	_check(hurt and died[0], "her sword kills it")
 	_check((get_first_node_in_group(&"bestiary") as Bestiary).slain(&"slime") == 1, "it counts in her book")
+	# the Storm Slam
+	_check(await _until(func() -> bool: return get_nodes_in_group(&"monster").any(func(m: Monster) -> bool: return m.data.id == &"wolf" and m.global_position.distance_to(p.global_position) < 60.0), 20.0), "a wolf stands by her")
+	var plain := p.equipment.get_item(ItemData.Slot.PRIMARY)
+	p.equipment.equip(load("res://data/items/storm_sword.tres") as ItemData)
+	p.combo.weapon_class = p.weapon_class()
+	p.combo.weapon = p.equipment.get_item(ItemData.Slot.PRIMARY)
+	await create_timer(1.5).timeout # (the host hears of the sword)
+	p.combo.reset()
+	p.stamina = 100.0
+	for i in 2:
+		p.combo.advance(&"heavy")
+		p.combo.attack_finished()
+	p.combat_input(&"heavy", p.global_position + Vector2(40, 0))
+	_check(await _until(func() -> bool: return get_nodes_in_group(&"storm_slam").any(func(f: StormSlam) -> bool: return f.strikes == 3 and f.hits == 3), 8.0), "her field strikes three times")
+	p.equipment.equip(plain)
+	await create_timer(1.0).timeout
 	# the rootling
 	p.set_combat_stance(false, false)
 	var before := p.health

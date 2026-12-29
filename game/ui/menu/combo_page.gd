@@ -43,7 +43,7 @@ func opened() -> void:
 	var made: Array = []
 	var locked: Array = []
 	for sequence in _class.reserved_sequences:
-		var finisher := _class.finisher_for(sequence)
+		var finisher := ComboTracker.finisher(_class, player.equipment.get_item(ItemData.Slot.PRIMARY), sequence)
 		(made if finisher else locked).append([sequence, finisher, true])
 	_moves.append_array(made)
 	_moves.append_array(locked)

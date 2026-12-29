@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/storm_field.tres" id="1_n5vxv"]
+[ext_resource type="Resource" path="res://data/status/storm_slow.tres" id="2_5in2o"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="3_a7vmk"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="4_s23b0"]
+
+[resource]
+script = ExtResource("3_a7vmk")
+id = &"storm_slam"
+display_name = "Storm Slam"
+description = "With the Storm Sword in hand the slam calls the storm. The quake leaves an electric field: all in it are slow, and lightning strikes them three times."
+input = &"heavy"
+source = 1
+animation = &"shield_slam"
+speed_scale = 1.5
+events = {
+2: [&"storm_charge"],
+3: [&"windup_peak"],
+4: [&"whoosh"],
+5: [&"impact", &"storm_strike", &"dust"]
+}
+sound = &"shield_slam"
+callout = "Storm Slam!"
+trail_frames = Vector2i(4, 5)
+trail_color = Color(0.62352943, 0.8392157, 1, 1)
+damage_scale = 1.2
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 34.0
+stagger_power = 2.6
+knockback = 130.0
+crowd_control = &"stun"
+cc_duration = 1.0
+interrupt_poise_bonus = 0.5
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+shape = 2
+reach = 40.0
+move_distance = 5.0
+move_frames = Vector2i(4, 5)
+stamina_cost = 14.0
+buffer_from_frame = 8
+cancel_from_frame = 10
+hitstop = 0.17
+field = ExtResource("1_n5vxv")
+field_status = ExtResource("2_5in2o")
+finisher_sequence = "HHH"

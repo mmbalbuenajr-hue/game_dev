@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 44
+const PROTOCOL := 45
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -829,7 +829,7 @@ func _monster_news(bytes: PackedByteArray) -> void:
 ## A guest hit a monster: the host works it out with his gear. `attack` is null for a plain tool swing.
 func hit_monster(m: Monster, hit: DamageCalc.Hit, from: Vector2) -> void:
 	var p := _own()
-	var weapon := p._attack_weapon if p._attack else p._using
+	var weapon := hit.weapon if hit.weapon else p._attack_weapon if p._attack else p._using # (a field strikes on when his swing is long over)
 	ask(&"hit", [m.net_id, hit.attack.resource_path if hit.attack else "", weapon.resource_path if weapon else "", from])
 
 

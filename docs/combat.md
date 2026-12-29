@@ -76,7 +76,20 @@ at the workbench ("Storm": iron ingots, moonstones, leather, linen). Data by `to
   to the rim; the sword sheds a small cold light at night, group `night_light`), colours the swing's trail, and lightning damage
   adds the `ImpactFx` `lightning` on the foe. New elemental weapons: a new aura there, `extra_damage` in the item.
 - **Art**: `tools/make_storm_gear.py` (run it after adding or changing any `body_*` clip, like `make_knight_helm.py`).
-- Skills that change with the weapon in hand are not made yet.
+- **Skills that change with the weapon in hand**: `ItemData.finishers` ({sequence: AttackData}) replaces the class's own finisher while
+  that weapon is the primary one (`ComboTracker.finisher`). Same clip, same movement; the menu's Combo Skills shows it. So far:
+  **Storm Slam** (`storm_sword`, HHH; `data/attacks/storm_slam.tres`): the Shield Slam's blow, stun and poise unchanged, and an
+  **electric field** left by the quake (`AttackData.field` = `data/attacks/storm_field.tres`, `field_status` =
+  `data/status/storm_slow.tres`):
+  - 69 px wide each way, 0.6 as deep; 3 strikes, 0.65 s apart (`zone_tick`, `zone_duration`), each on every foe inside: the
+    lightning of the sword and gear and nothing more (3, or 5 with the whole set; x the monster's `lightning`), poise 7;
+  - whoever is inside is at half speed (refreshed while he is in it, gone 0.6 s after he leaves);
+  - looks (`StormSlam`, `game/combat/storm_slam.gd`): the world darkens and the shield draws lightning from the ground; a great
+    bolt, a flash, a cold quake (`ShockwaveEffect` `storm`), glowing cracks in a crackling ring that flares before each
+    strike, bolts on everybody inside, the last strike the greatest; burnt cracks and smoke stay a while. Pictures cut from
+    OpenArt sheets (`assets/art/fx/storm_slam/SOURCE.md`, `tools/make_storm_slam_art.py`), sounds `storm_*`, data
+    `tools/storm_slam_builder.gd`;
+  - co-op: every PC shows it, the one who struck deals the damage, the host slows.
 
 ## Hit areas and monster attacks
 
