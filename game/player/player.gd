@@ -1663,10 +1663,10 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 		layer.sprite_frames = item.layer_frames if item else null
 		layer.visible = item != null and item.layer_frames != null
 		fit_layer(layer)
-		if slot == ItemData.Slot.HEAD or _bareheaded:
-			_cover_hair(equipment.get_item(ItemData.Slot.HEAD))
 		if rig:
 			CharacterRig.dress(self)
+		if slot == ItemData.Slot.HEAD or _bareheaded or CharacterRig.of(self):
+			_cover_hair(equipment.get_item(ItemData.Slot.HEAD))
 		LivingArmor.dress(self)
 		if rig:
 			rig.refresh()
@@ -1674,16 +1674,6 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 
 
 ## Swaps the body's pictures for the ones without the hair a helm covers (or back), in mid-clip.
-func _all_living(kind: StringName) -> bool:
-	if kind == &"":
-		return false
-	for slot: ItemData.Slot in [ItemData.Slot.CHEST, ItemData.Slot.LEGS]:
-		var item := equipment.get_item(slot)
-		if item == null or item.living != kind:
-			return false
-	return true
-
-
 ## Some gear is drawn finer than he is (SpriteFrames meta &"fine": px of the picture for one of the world): its layer is
 ## shown that much smaller, and the shaders are told.
 static func fit_layer(layer: AnimatedSprite2D) -> void:
@@ -1697,7 +1687,7 @@ func _cover_hair(helm: ItemData) -> void:
 	if _bareheaded == null:
 		_bareheaded = sprite.sprite_frames
 	var want: SpriteFrames = _bareheaded
-	if helm and helm.hides_head and _all_living(helm.living):
+	if CharacterRig.of(self): # (his head is one of the pieces then)
 		want = load(NOBODY)
 	elif helm and helm.hides_head:
 		want = load(HEADLESS)
@@ -2292,6 +2282,14 @@ func _dodge_recovering() -> bool:
 
 
 ## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
+## His body as the old frames have it, under what he wears on his head (while a suit's pieces stand in for it).
+func still_body() -> SpriteFrames:
+	var helm := equipment.get_item(ItemData.Slot.HEAD)
+	if helm and helm.hides_head:
+		return load(HEADLESS)
+	return load(HELMLESS) if helm and helm.hides_hair else _bareheaded
+
+
 ## The frames a worn layer was drawn in, while a suit shows its live picture there (CharacterRig).
 func _still(layer: AnimatedSprite2D) -> SpriteFrames:
 	for slot: ItemData.Slot in LAYER_NODES:
@@ -2313,6 +2311,8 @@ func _leave_ghost() -> void:
 			continue
 		var copy := Sprite2D.new()
 		var frames := node.sprite_frames
+		if node == sprite and CharacterRig.of(self):
+			frames = still_body()
 		if frames.has_meta(&"live"): # (a suit's own picture goes on moving: the ghost is of its still frames)
 			frames = _still(node)
 			if frames == null:

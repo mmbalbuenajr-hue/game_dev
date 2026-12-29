@@ -4216,6 +4216,15 @@ func _storm_gear_checks() -> void:
 	_check(player.sprite.sprite_frames.resource_path.ends_with("headless_frames.tres") and not living._parts.has(&"plate"), "with another plate his body is there again, without a head")
 	_check(CharacterRig.of(player) == null and player.rig.source == null, "beside gear without pieces all of him goes by the old frames")
 	eq.equip(load("res://data/items/storm_plate.tres"))
+	for hat: String in ["", "knight_helm", "wolfpelt_hood"]: # his own face over the collar, or another helmet
+		if hat == "":
+			eq.unequip(ItemData.Slot.HEAD)
+		else:
+			eq.equip(load("res://data/items/%s.tres" % hat))
+		var bare_rig := CharacterRig.of(player)
+		_check(bare_rig != null and bare_rig._of.get("helm", "") == ("head_" + (hat if hat != "" else "bare")) and (bare_rig._pieces["helm"] as Sprite2D).z_index > (bare_rig._pieces["torso"] as Sprite2D).z_index,
+			"without its helm his head shows over the Sovereign's plate (%s)" % (hat if hat != "" else "bare"))
+	eq.equip(load("res://data/items/storm_helm.tres"))
 	_check(int(eq.set_counts().get(&"storm", 0)) == 3 and float(eq.strikes().get(&"lightning", 0.0)) == 2.0, "three pieces: 2 lightning on every hit")
 	var stance := player.combat_stance
 	player.set_combat_stance(true, false)

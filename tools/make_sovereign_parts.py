@@ -71,7 +71,7 @@ def spot(p, x0, y0, s) -> list:
     return [round((p[0] * K - x0) * s + 2, 1), round((p[1] * K - y0) * s + 2, 1)]
 
 
-def chins() -> dict:
+def chins(snout: bool = True) -> dict:
     """Where his chin is from the root of his neck, when he stands (px of the world), the two sides made alike."""
     skel = json.loads((ROOT / "data/player/peasant_skeleton.json").read_text())
     heads = json.loads((SRC / "heads.json").read_text())["idle"]
@@ -82,7 +82,8 @@ def chins() -> dict:
         neck = [(j[n.index("shoulder_r")][k] + j[n.index("shoulder_l")][k]) / 2 for k in (0, 1)]
         c = heads[d]["0"]
         out[d] = [c[0] - F / 2 - neck[0], c[1] - (F - 12) - neck[1] - 0.4]
-    out["east"][0], out["west"][0] = 0.7, -0.7  # (his snout reaches far out: seated on the neck, not on the chin)
+    if snout:
+        out["east"][0], out["west"][0] = 0.7, -0.7  # (his snout reaches far out: seated on the neck, not on the chin)
     twin = {"south": "south", "south_east": "south_west", "east": "west", "north_east": "north_west", "north": "north"}
     return {a: [round((out[a][0] - out[b][0]) / 2, 2), round((out[a][1] + out[b][1]) / 2, 2)] for a, b in twin.items()}
 

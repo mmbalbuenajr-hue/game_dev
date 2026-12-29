@@ -181,8 +181,9 @@ def finish(canvas: np.ndarray, line: bool = True) -> np.ndarray:
     return out
 
 
-def frame(parts, joints: dict, d: str, head_at, body: np.ndarray) -> dict:
-    """The three layers of one frame. `head_at`: the middle of his chin."""
+def frame(parts, joints: dict, d: str, head_at, body: np.ndarray, face: np.ndarray) -> dict:
+    """The three layers of one frame. `head_at`: the middle of his chin. `face`: where his own head is (48 x 48): without the
+    helm it shows, so collar and spines stop short of it; an arm before it doesn't."""
     view = parts[VIEW_OF[d]]
     mirror = d in ("north_west", "west", "south_west")
     side = (lambda n: n[:-1] + {"r": "l", "l": "r"}[n[-1]] if mirror and n[-2:] in ("_r", "_l") else n)
@@ -195,6 +196,17 @@ def frame(parts, joints: dict, d: str, head_at, body: np.ndarray) -> dict:
         kind = name.split("_")[0]
         dark = 0.62 if far and name.endswith("_" + far) and d in ("east", "west") else 0.82 if far and name.endswith("_" + far) else 1.0
         lay(on, view[side(name)], a, b, WIDE[kind], stretch, dark, mirror)
+
+    bare_head = np.zeros((F + 2 * PAD, F + 2 * PAD), bool)
+    bare_head[PAD:PAD + F, PAD:PAD + F] = face
+    bare_head = np.kron(bare_head, np.ones((FINE * UP, FINE * UP), bool))
+
+    def under_face(draw) -> None:
+        on = new()
+        draw(on)
+        on[bare_head] = 0
+        al = on[..., 3:] / 255
+        chest[:] = chest * (1 - al) + on
 
     hips, neck = (j("hip_r") + j("hip_l")) / 2, (j("shoulder_r") + j("shoulder_l")) / 2 + [0, -0.4]
     legs, chest, helm = new(), new(), new()
@@ -209,13 +221,13 @@ def frame(parts, joints: dict, d: str, head_at, body: np.ndarray) -> dict:
         s = far
         put(chest, "upper_" + s, j("shoulder_" + s), j("elbow_" + s))
         put(chest, "fore_" + s, j("elbow_" + s), j("hand_" + s) + [0, 0.4])
-        put(chest, "plate_" + s, j("shoulder_" + s), j("shoulder_" + s) + (j("elbow_" + s) - j("shoulder_" + s)) * 0.3 + [0, 3], False)
-    put(chest, "torso", neck, hips + [0, -0.2])
+        under_face(lambda on: put(on, "plate_" + s, j("shoulder_" + s), j("shoulder_" + s) + (j("elbow_" + s) - j("shoulder_" + s)) * 0.3 + [0, 3], False))
+    under_face(lambda on: put(on, "torso", neck, hips + [0, -0.2]))
     for s in ([order[1]] if far else order):
         put(chest, "upper_" + s, j("shoulder_" + s), j("elbow_" + s))
         put(chest, "fore_" + s, j("elbow_" + s), j("hand_" + s) + [0, 0.4])
     for s in ([order[1]] if far else order):
-        put(chest, "plate_" + s, j("shoulder_" + s), j("shoulder_" + s) + (j("elbow_" + s) - j("shoulder_" + s)) * 0.3 + [0, 3], False)
+        under_face(lambda on: put(on, "plate_" + s, j("shoulder_" + s), j("shoulder_" + s) + (j("elbow_" + s) - j("shoulder_" + s)) * 0.3 + [0, 3], False))
     chin = np.round((np.array(head_at, float) + [PAD, PAD - 0.4]) * FINE) / FINE  # (on whole px: few different pictures)
     lay(helm, view["helm"], chin, chin + [0, -8], WIDE["helm"], False, 1.0, mirror)
     out = {"helm": finish(helm), "chest": finish(chest), "legs": finish(legs)}
@@ -325,6 +337,7 @@ def main() -> None:
     pictures = {p: {} for p in ("helm", "chest", "legs")}  # (anim, row, col) -> frame
     for anim in clips:
         bodies = np.asarray(Image.open(DIR / f"headless_{anim}.png").convert("RGBA"))
+        whole = np.asarray(Image.open(DIR / f"helmless_{anim}.png").convert("RGBA"))
         for row, d in enumerate(ROWS):
             seq = skel["anims"][anim][d]
             for col in range(bodies.shape[1] // F):
@@ -334,7 +347,7 @@ def main() -> None:
                     continue
                 if look and col not in ((0, 5) if anim != "shield_slam" else (2, 5)):
                     continue
-                for p, px in frame(parts, dict(zip(names, seq[col])), d, at, body).items():
+                for p, px in frame(parts, dict(zip(names, seq[col])), d, at, body, (whole[row * F:(row + 1) * F, col * F:(col + 1) * F, 3] > 0) & (body[..., 3] == 0)).items():
                     pictures[p][anim, row, col] = px
         print(anim, flush=True)
     if look:

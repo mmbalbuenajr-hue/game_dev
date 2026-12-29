@@ -345,8 +345,10 @@ func _draw_knight(box: Rect2) -> void:
 		at.position.y += 6.0 # (room for horns and halo)
 		living.portrait(self, at.position + Vector2(48, 72), 2.0, _time, false)
 	if CharacterRig.of(_player): # (his own picture shows what he does now: here he stands, in his gear's still frames)
+		var pictures: Array[SpriteFrames] = [_player.still_body()]
 		for slot: ItemData.Slot in [ItemData.Slot.LEGS, ItemData.Slot.CHEST, ItemData.Slot.HEAD]:
-			var frames_ := _player.equipment.get_item(slot).layer_frames if _player.equipment.get_item(slot) else null
+			pictures.append(_player.equipment.get_item(slot).layer_frames if _player.equipment.get_item(slot) else null)
+		for frames_: SpriteFrames in pictures:
 			if frames_:
 				var still := frames_.get_frame_texture(&"idle_south", 0)
 				var big := still.get_size() * 2.0 / float(frames_.get_meta(&"fine", 1.0))

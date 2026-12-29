@@ -28,8 +28,10 @@ put round the whole figure afterwards: **draw pieces without an outline**. In th
 **A new armor**: the pictures in a new folder (cut from a turnaround like `tools/make_sovereign_parts.py`, or painted), its json, `suit` on the three
 items, then fit it on the bench. No animation work. A piece that is missing isn't drawn.
 
-A slot with nothing worn takes the pieces of the set `knight_body`, **which isn't made yet**: until then, and while he wears gear without pieces, all of him
-uses the old frames (`ItemData.layer_frames`), so everything can still be worn with everything.
+His own head, and every old helmet and hood on it, are pieces too (`head_bare`, `head_<item>`, `tools/make_rig_heads.py`, from the old standing
+frames: a head doesn't bend). So the plate and greaves of a suit can be worn with any headgear or none. Body and legs without a suit have no pieces yet: then all
+of him uses the old frames (`ItemData.layer_frames`), so everything can still be worn with everything. There the collar stops short of his face
+(`make_sovereign_armor.py`, `under_face`).
 
 ## How it is shown
 The pieces lie on a picture of their own (a SubViewport, twice as fine), brought down with an outline (`rig_stage.gdshader`). ChestLayer shows the

@@ -23,8 +23,7 @@ const VIEW := {"south": "south", "south_east": "south_east", "east": "east", "no
 	"north_west": "north_east", "west": "east", "south_west": "south_east"}
 const FAR := {"south_east": "l", "east": "l", "north_east": "l", "north_west": "r", "west": "r", "south_west": "r"}
 const M := preload("res://game/character/character_moves.gd")
-## The body's own set, and what each slot's gear brings instead of it.
-const BODY := "knight_body"
+## What each slot's gear brings.
 const SLOTS := {ItemData.Slot.HEAD: ["helm"], ItemData.Slot.CHEST: ["torso", "plate_r", "plate_l", "upper_r", "upper_l", "fore_r", "fore_l"],
 	ItemData.Slot.LEGS: ["tabard", "thigh_r", "thigh_l", "shin_r", "shin_l", "boot_r", "boot_l"]}
 const LIMBS := {"r": [M.SHOULDER_R, M.ELBOW_R, M.HAND_R, M.HIP_R, M.KNEE_R, M.FOOT_R, M.TOE_R],
@@ -33,7 +32,7 @@ const LIMBS := {"r": [M.SHOULDER_R, M.ELBOW_R, M.HAND_R, M.HIP_R, M.KNEE_R, M.FO
 const EARS := {"south": Vector2(0, -5.6), "south_east": Vector2(-1.6, -6.4), "east": Vector2(-2.1, -5.4), "north_east": Vector2(0.4, -4.8), "north": Vector2(0, -4.8)}
 
 var player: Player
-var worn: Dictionary = {} ## slot -> set ("": his own body)
+var worn: Dictionary = {} ## slot -> set
 ## The joints as SkeletonRig wants them (data.names), px from his feet; and the tool in his hand (SkeletonFrames.held_pose).
 var joints := PackedVector2Array()
 ## For RigBench: a clip and facing to show instead of his own, and how fast.
@@ -68,11 +67,12 @@ static func sets_of(who: Player) -> Dictionary:
 	var out := {}
 	for slot: ItemData.Slot in SLOTS:
 		var item := who.equipment.get_item(slot)
-		if item and item.suit == "":
+		var set_ := item.suit if item else ""
+		if set_ == "" and slot == ItemData.Slot.HEAD: # his own head, or an old helmet on it (tools/make_rig_heads.py)
+			set_ = "head_" + (String(item.id) if item else "bare")
+		if set_ == "" or not FileAccess.file_exists("res://data/rig/%s.json" % set_):
 			return {}
-		out[slot] = item.suit if item else ""
-		if item == null and not FileAccess.file_exists("res://data/rig/%s.json" % BODY):
-			return {}
+		out[slot] = set_
 	return out
 
 
@@ -169,11 +169,11 @@ func load_fit(set_: String) -> void:
 	_fits[set_] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
 
-## Which set every piece is from: the gear's, where he wears some; else his own body's; or none.
+## Which set every piece is from.
 func _choose() -> void:
 	_of.clear()
 	for slot: ItemData.Slot in SLOTS:
-		var set_: String = worn[slot] if worn[slot] != "" else BODY
+		var set_: String = worn[slot]
 		for piece: String in SLOTS[slot]:
 			if _book(set_)["views"]["south"].has(piece):
 				_of[piece] = set_
@@ -305,7 +305,7 @@ func _hang(facing: String, delta: float) -> void:
 
 
 func _chin(view: String, mirror: bool, at: PackedVector2Array) -> Vector2:
-	var seat: Array = _book(_of.get("helm", BODY))["chin"][view]
+	var seat: Array = _book(_of["helm"])["chin"][view]
 	var stand := M.pose("idle", 0.0)
 	var look: Vector2 = M.FACINGS[("south_west" if view == "south_east" else "west" if view == "east" else "north_west") if mirror else view]
 	var rest := M.seen(stand[M.HEAD], look) - M.seen(stand[M.NECK], look)
