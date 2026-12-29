@@ -15,6 +15,7 @@ func _ready() -> void:
 	map.move_child(treasure, map.get_node(^"Entities").get_index())
 	add_child(OldGraveyard.new())
 	$HUD.add_child(RelationDebugPanel.new())
+	$HUD.add_child(RigBench.new())
 	var graves := Gravestones.new()
 	graves.name = "Gravestones"
 	map.add_child(graves)

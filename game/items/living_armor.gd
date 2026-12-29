@@ -88,6 +88,7 @@ static func dress(who: Player) -> void:
 func _ready() -> void:
 	_rng.randomize()
 	_t = _rng.randf() * 50.0
+	process_priority = 2 # after the pieces have moved (CharacterRig)
 	_clock = get_node_or_null(^"/root/GameClock")
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

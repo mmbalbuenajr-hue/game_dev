@@ -74,6 +74,7 @@ func _init() -> void:
 	_action("debug_fishing", [KEY_F6]) # debug: the fishing debug panel
 	_action("debug_season", [KEY_F7]) # debug: on to the next season
 	_action("debug_folk", [KEY_F8]) # debug: the relationship panel
+	_action("debug_rig", [KEY_F10]) # debug: the fitting bench (RigBench)
 	_action("debug_conquest", [KEY_F9]) # debug: the test board of Crown & Conquest
 
 	# Retired: the Wide Slash / Piercing Thrust skills (replaced by combat stance combos).

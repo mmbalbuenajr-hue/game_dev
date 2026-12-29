@@ -17,3 +17,4 @@ endurance = 2
 armor_set = &"storm"
 layer_frames = ExtResource("2_w8we0")
 living = &"storm"
+suit = "sovereign"

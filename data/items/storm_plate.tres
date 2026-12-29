@@ -18,3 +18,4 @@ mobility = -1
 armor_set = &"storm"
 layer_frames = ExtResource("2_dxhl4")
 living = &"storm"
+suit = "sovereign"

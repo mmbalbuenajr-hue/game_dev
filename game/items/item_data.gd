@@ -121,6 +121,8 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var aura: StringName = &""
 ## Armor that lives while he wears it (LivingArmor): &"storm" = cape, halo, storm-stones, sparks, shine.
 @export var living: StringName = &""
+## Armor made of pieces on the smooth skeleton (CharacterRig, docs/character.md): the suit's name in data/rig/. The same on all three pieces.
+@export var suit: String = ""
 ## Weapons out of combat stance (R): where it is carried while put away. &"hip": in its scabbard at
 ## the left hip (stowed_texture); &"back": slung on the back (shields, held_texture). Empty: not shown.
 @export var stow: StringName = &""

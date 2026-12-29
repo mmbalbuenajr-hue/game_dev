@@ -28,6 +28,7 @@ func _initialize() -> void:
 		item.description = PIECES[id][2]
 		item.layer_frames = load(OUT % ("sovereign_" + part))
 		item.living = &"storm"
+		item.suit = "sovereign"
 		_save(item, item.resource_path)
 	var blank := Image.create_empty(48, 48, false, Image.FORMAT_RGBA8)
 	var nothing := ImageTexture.create_from_image(blank)

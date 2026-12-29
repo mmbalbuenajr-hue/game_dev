@@ -344,8 +344,17 @@ func _draw_knight(box: Rect2) -> void:
 	if living:
 		at.position.y += 6.0 # (room for horns and halo)
 		living.portrait(self, at.position + Vector2(48, 72), 2.0, _time, false)
+	if CharacterRig.of(_player): # (his own picture shows what he does now: here he stands, in his gear's still frames)
+		for slot: ItemData.Slot in [ItemData.Slot.LEGS, ItemData.Slot.CHEST, ItemData.Slot.HEAD]:
+			var frames_ := _player.equipment.get_item(slot).layer_frames if _player.equipment.get_item(slot) else null
+			if frames_:
+				var still := frames_.get_frame_texture(&"idle_south", 0)
+				var big := still.get_size() * 2.0 / float(frames_.get_meta(&"fine", 1.0))
+				draw_texture_rect(still, Rect2(at.get_center() - big / 2.0, big), false)
 	for node: AnimatedSprite2D in [_player.sprite] + _player.worn_layers():
 		if node.visible and node.sprite_frames and node.sprite_frames.has_animation(&"idle_south"):
+			if node.sprite_frames.has_meta(&"live"):
+				continue
 			var picture := node.sprite_frames.get_frame_texture(&"idle_south", f)
 			var size := picture.get_size() * node.scale * 2.0 # (some gear is drawn finer, in a wider frame)
 			draw_texture_rect(picture, Rect2(at.get_center() - size / 2.0, size), false)

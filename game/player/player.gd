@@ -1665,6 +1665,8 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 		fit_layer(layer)
 		if slot == ItemData.Slot.HEAD or _bareheaded:
 			_cover_hair(equipment.get_item(ItemData.Slot.HEAD))
+		if rig:
+			CharacterRig.dress(self)
 		LivingArmor.dress(self)
 		if rig:
 			rig.refresh()
@@ -2290,6 +2292,15 @@ func _dodge_recovering() -> bool:
 
 
 ## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
+## The frames a worn layer was drawn in, while a suit shows its live picture there (CharacterRig).
+func _still(layer: AnimatedSprite2D) -> SpriteFrames:
+	for slot: ItemData.Slot in LAYER_NODES:
+		if get_node(LAYER_NODES[slot]) == layer:
+			var item := equipment.get_item(slot)
+			return item.layer_frames if item else null
+	return null
+
+
 func _leave_ghost() -> void:
 	var parent := get_parent()
 	if parent == null:
@@ -2301,7 +2312,12 @@ func _leave_ghost() -> void:
 		if not node.visible or node.sprite_frames == null or not node.sprite_frames.has_animation(node.animation):
 			continue
 		var copy := Sprite2D.new()
-		copy.texture = node.sprite_frames.get_frame_texture(node.animation, node.frame)
+		var frames := node.sprite_frames
+		if frames.has_meta(&"live"): # (a suit's own picture goes on moving: the ghost is of its still frames)
+			frames = _still(node)
+			if frames == null:
+				continue
+		copy.texture = frames.get_frame_texture(node.animation, mini(node.frame if frames == node.sprite_frames else sprite.frame, frames.get_frame_count(node.animation) - 1))
 		copy.centered = node.centered
 		copy.offset = node.offset
 		copy.position = node.position

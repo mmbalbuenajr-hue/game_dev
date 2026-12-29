@@ -40,6 +40,7 @@ const LIST: Array = [
 	"TESTING",
 	[[&"time_fast"], "Fast forward", "Hold: time runs 30 times faster."],
 	[[&"debug_skeleton"], "Hit areas", "Show hit areas and your skeleton."],
+	[[&"debug_rig"], "Fitting bench", "See your armor move and fit its pieces."],
 	[[&"debug_conquest"], "Crown & Conquest", "Open the test board."],
 ]
 const ROW_H := 17.0

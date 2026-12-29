@@ -120,6 +120,7 @@ func _armor(i: ItemData, slot: ItemData.Slot, layer: String) -> void:
 	i.armor_set = &"storm"
 	i.layer_frames = load(LAYER % layer)
 	i.living = &"storm"
+	i.suit = "sovereign"
 
 
 func _save(r: Resource, path: String) -> void:

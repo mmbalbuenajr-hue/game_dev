@@ -19,3 +19,4 @@ layer_frames = ExtResource("2_j1cr7")
 hides_hair = true
 hides_head = true
 living = &"storm"
+suit = "sovereign"

@@ -4182,6 +4182,22 @@ func _storm_gear_checks() -> void:
 			whole = whole and f.has_animation(clip) and f.get_frame_count(clip) == plain.get_frame_count(clip)
 	_check(whole, "the suit is drawn in every frame of every clip (%d)" % plain.get_animation_names().size())
 	var guarded := player.combat_stance
+	var made := CharacterRig.of(player)
+	_check(made != null and player.rig.source == made and made.joints.size() == 18, "the suit hangs on the shared skeleton, and his hands go by it")
+	var moves := true
+	for clip in plain.get_animation_names():
+		var side := SkeletonRig.facing_of(String(clip))
+		var bare := String(clip).trim_suffix("_" + side)
+		moves = moves and CharacterMoves.has(bare) and is_equal_approx(CharacterMoves.length(bare), plain.get_frame_count(clip))
+	_check(moves, "every clip has its smooth moves, as long as its frames")
+	var pictures := true
+	for view: String in made._book("sovereign")["views"]:
+		for piece: String in made._book("sovereign")["views"][view]:
+			pictures = pictures and ResourceLoader.exists("res://assets/art/rig/sovereign/%s/%s.png" % [view, piece])
+	_check(pictures and made._of.size() == 15, "every piece has its picture from every side (%d pieces)" % made._of.size())
+	var stand := CharacterMoves.pose("walk", 0.0)
+	var mid := CharacterMoves.pose("walk", 2.0)
+	_check(stand[CharacterMoves.FOOT_R].y > mid[CharacterMoves.FOOT_R].y + 0.05 and stand[CharacterMoves.FOOT_L].y < stand[CharacterMoves.FOOT_R].y - 0.1, "he steps out when he walks")
 	var living := LivingArmor.of(player)
 	_check(living != null and is_equal_approx((player.get_node(^"ChestLayer") as Node2D).scale.x, 1.0 / 3.0), "the Sovereign's armor is alive, and drawn at his size")
 	player.set_combat_stance(false, false)
@@ -4198,6 +4214,7 @@ func _storm_gear_checks() -> void:
 	player.set_combat_stance(guarded, false)
 	eq.equip(load("res://data/items/knight_breastplate.tres"))
 	_check(player.sprite.sprite_frames.resource_path.ends_with("headless_frames.tres") and not living._parts.has(&"plate"), "with another plate his body is there again, without a head")
+	_check(CharacterRig.of(player) == null and player.rig.source == null, "beside gear without pieces all of him goes by the old frames")
 	eq.equip(load("res://data/items/storm_plate.tres"))
 	_check(int(eq.set_counts().get(&"storm", 0)) == 3 and float(eq.strikes().get(&"lightning", 0.0)) == 2.0, "three pieces: 2 lightning on every hit")
 	var stance := player.combat_stance

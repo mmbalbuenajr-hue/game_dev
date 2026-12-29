@@ -101,6 +101,8 @@ at the workbench ("Storm": iron ingots, moonstones, leather, linen). Data by `to
 Manny's design ("follow this exactly, as accurate and detailed as possible"): `paperdoll/source/sovereign/oa_design_1.png`. Ivory drake scales, a horned
 helm with a violet slit, a storm-stone in the chest, a cape that ends in a thundercloud. It must read as lightning, never as ice.
 
+- **On the shared skeleton** (docs/character.md): worn whole, it is put together from pieces (`tools/make_sovereign_parts.py`) and moves smoothly. The frames below
+  are for a single piece beside older gear, for his picture in the bag and for the ghosts of a dash.
 - **Sprites**: `tools/make_storm_gear.py` (where his head is, the body without it), `tools/make_sovereign_armor.py` (cuts the design's turnaround into
   pieces and lays them on his joints in every frame), import, `tools/sovereign_builder.gd` (the SpriteFrames). All three after adding or changing a `body_*` clip.
 - **Finer than he is**: 3 px of the picture for one of the world (SpriteFrames meta `fine`). `Player.fit_layer()` scales the layer; shaders that move

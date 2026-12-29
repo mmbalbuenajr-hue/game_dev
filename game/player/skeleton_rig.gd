@@ -88,6 +88,8 @@ var pose: Vector3 = Vector3.ZERO
 		show_skeleton = value
 		queue_redraw()
 
+## The smooth skeleton of a suit made of pieces (CharacterRig), or null: his joints come from there, every drawn frame.
+var source: CharacterRig
 var facing: String = "south"
 var current: PackedVector2Array = PackedVector2Array()
 
@@ -175,7 +177,7 @@ func refresh() -> void:
 	if data == null or _body == null:
 		return
 	facing = facing_of(String(_body.animation))
-	current = data.joints(_body.animation, _body.frame)
+	current = source.joints if source else data.joints(_body.animation, _body.frame)
 	if current.is_empty():
 		return
 	for marker_name: StringName in MARKERS:
@@ -186,7 +188,7 @@ func refresh() -> void:
 		var joints: Array = MARKERS[marker_name]
 		for j: StringName in joints:
 			sum += joint(j)
-		m.position = (sum / joints.size()).round()
+		m.position = (sum / joints.size()).snappedf(1.0 / 3.0) if source else (sum / joints.size()).round()
 	_place_held(main_hand, &"hand_r")
 	_place_light()
 	_place_held(off_hand, &"hand_l")
@@ -317,7 +319,7 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		_set_behind(sprite, pose.y > 0.5)
 		return
 	if sprite == main_hand and data and data.has_held_pose(_body.animation):
-		var held := data.held_pose(_body.animation, _body.frame)
+		var held := source.held(data, _body.animation) if source else data.held_pose(_body.animation, _body.frame)
 		sprite.transform = swing_transform(held.x, held.z, flip, sprite.get_meta(&"upright", false))
 		_set_behind(sprite, held.y > 0.5)
 		return
