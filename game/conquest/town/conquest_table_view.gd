@@ -18,6 +18,7 @@ var _marks: Array[Dictionary] = [] # {"kind", "at", "to", "t", "for", "color"}
 var _ground: Dictionary = {} # changed ground: its number -> [colour, [spots], s left]
 var _dark: float = 0.0
 var _art: Dictionary = {}
+var _cloth: Dictionary = {}
 var _left: float = 0.0
 var _sound_left: float = 0.0
 
@@ -184,10 +185,13 @@ func _draw() -> void:
 func _figure(id: StringName, side: int, at: Vector2, striking: bool, a: float) -> void:
 	if not _art.has(id):
 		_art[id] = load(ART % id)
+		_cloth[id] = load(ART.replace("_mini", "_team") % id)
 	at = at.round()
 	draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 1)), _ink(side))
 	draw_set_transform(at, 0.0, Vector2(1.0 if (side == 0 if not g.game.rules.is_big() else at.x < 0.0) else -1.0, 1.0))
 	draw_texture_rect_region(_art[id], Rect2(Vector2(-9, -11), MINI), Rect2(Vector2(MINI.x if striking else 0.0, 0), MINI), Color(1, 1, 1, a))
+	draw_texture_rect_region(_cloth[id], Rect2(Vector2(-9, -11), MINI), # his cloth, in his side's colour
+		Rect2(Vector2((ConquestBoardView.CARVED + 1) * ConquestBoardView.FRAME.x + (MINI.x if striking else 0.0), 0), MINI), Color(ConquestBoardView.dyed(_ink(side)), a))
 	draw_set_transform(Vector2.ZERO)
 
 

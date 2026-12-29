@@ -203,6 +203,10 @@ abilities (`LOOKS`) and the ground (`GROUND`).
 ## Pictures
 Our own drawing (`tools/make_conquest_art.py`): small, big heads, thick dark outline, big weapons. `<id>.png` 16 frames of 60 x 40, feet on row
 35, looking right; `<id>_carved.png` light and dark wood; `tiles.png`, `rim.png`, `cloth.png`, `fx.png`, `states.png`.
+  **Team colours**: `<id>_team.png` holds only his cloth in greys (tunic, hood, shield, cape, horse cloth; a back cloth on animals, a
+  band round trunks). The board and the tavern's tables paint it in the side's colour (`ConquestBoardView.paint_of`, `palette`: blue
+  is you, red the other, teal a partner, green and yellow the rest) and lay it over him; in the box and the book he keeps his own
+  clothes. A new body or head needs its cloth named in `BODY_CLOTH` / `HEAD_CLOTH` / `HEAD_BAND` in `make_conquest_art.py`.
 
 ## Leaving, and what is on the board
 Esc (and F9) asks "Leave the game?" (`ConquestScreen.ask_to_leave`): Esc again or the gold button stays, F or "Leave" leaves. Against a

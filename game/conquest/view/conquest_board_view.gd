@@ -15,6 +15,7 @@ const FLIES := {&"frost": 2, &"fire": 3, &"dark": 4, &"holy": 5, &"shock": 9} ##
 const SHOTS := {&"falconer": 12, &"crossbow_recruit": 14, &"witch_hunter": 16, &"field_medic": 15, &"peasant_levy": 0, &"bone_archer": 1, &"goblin_archer": 1, &"slinger": 6, &"siege_brute": 6, &"goblin_trickster": 10, &"trapper": 11, &"giant_spider": 11, &"rootling": 8, &"goblin_netter": 11, &"goblin_alchemist": 10, &"goblin_war_engineer": 6, &"stone_scribe": 6, &"called_ballista": 14, &"mushroom_keeper": 8, &"thorn_matriarch": 8}
 const SIGNS: Array[StringName] = [&"stun", &"freeze", &"root", &"taunt", &"slow", &"poison", &"bleed", &"burn", &"haste", &"might", &"guard", &"broken", &"thirst", &"silence", &"chill", &"plague", &"brittle", &"mark", &"weak", &"blind", &"swift", &"ward", &"mending", &"fury", &"undying", &"cover", &"laid", &"trail", &"prey", &"ember", &"dull", &"defiant", &"clear", &"runed", &"burden", &"bones", &"rally"] ## states.png
 const FIRST: Array[StringName] = [&"mark", &"stun", &"freeze", &"silence", &"undying", &"taunt", &"root", &"weak", &"blind", &"brittle", &"laid", &"ward", &"fury", &"ember", &"trail", &"prey", &"burden", &"bones", &"defiant", &"might", &"haste"] ## shown before the others: there is room for four
+const CARVED := 16 ## where in a `cloth` picture the carved one is; the two small ones follow it
 const MINE := Color("7fb0dc")
 const THEIRS := Color("d4604a")
 const THIRD := Color("6fb35c") ## in a battle of more than two (`palette`)
@@ -113,6 +114,21 @@ func picture(id: StringName, carved: bool = false) -> Texture2D:
 	if not _art.has(file):
 		_art[file] = load(ART + file + ".png")
 	return _art[file]
+
+
+## Only his cloth, in greys, to be painted in his side's colour and laid over his picture: the same 16 frames, then the
+## carved one (tools/make_conquest_art.py, TEAM).
+func cloth(id: StringName) -> Texture2D:
+	return picture(StringName(String(id) + "_team"))
+
+
+## The colour his cloth is painted in: his side's, stronger than in words.
+func paint_of(a: Actor) -> Color:
+	return dyed(_ink_of(a))
+
+
+static func dyed(c: Color) -> Color:
+	return Color.from_hsv(c.h, minf(c.s * 1.35 + 0.06, 0.75), 0.95)
 
 
 ## The board of these rules, as large as it is drawn.
@@ -982,7 +998,9 @@ func _draw_actor(a: Actor) -> void:
 	draw_set_transform(at, 0.0, Vector2(-1.0 if a.left else 1.0, 1.0))
 	var box := Rect2(-STAND, FRAME)
 	if awake < 1.0:
-		draw_texture_rect_region(picture(a.data.id, true), box, Rect2(Vector2(0.0 if _own(a.side) else FRAME.x, 0), FRAME), Color(1, 1, 1, 1.0 - maxf(awake * 2.0 - 1.0, 0.0)))
+		var there := 1.0 - maxf(awake * 2.0 - 1.0, 0.0)
+		draw_texture_rect_region(picture(a.data.id, true), box, Rect2(Vector2(0.0 if _own(a.side) else FRAME.x, 0), FRAME), Color(1, 1, 1, there))
+		draw_texture_rect_region(cloth(a.data.id), box, Rect2(Vector2(CARVED * FRAME.x, 0), FRAME), Color(paint_of(a), there))
 	if awake > 0.0:
 		var clip: Array = CLIPS[a.clip]
 		var held := a.states.has(&"freeze")
@@ -1009,7 +1027,10 @@ func _draw_actor(a: Actor) -> void:
 		if a.states.has(&"fury") or a.states.has(&"haste") and a.states.has(&"might"):
 			tint.r *= 1.25
 		var h := FRAME.y * minf(awake * 1.6, 1.0) # the life rises from the feet
-		draw_texture_rect_region(picture(a.data.id), Rect2(box.position + Vector2(0, FRAME.y - h), Vector2(FRAME.x, h)), Rect2((int(clip[0]) + n) * FRAME.x, FRAME.y - h, FRAME.x, h), tint)
+		var where := Rect2(box.position + Vector2(0, FRAME.y - h), Vector2(FRAME.x, h))
+		var from := Rect2((int(clip[0]) + n) * FRAME.x, FRAME.y - h, FRAME.x, h)
+		draw_texture_rect_region(picture(a.data.id), where, from, tint)
+		draw_texture_rect_region(cloth(a.data.id), where, from, tint * paint_of(a))
 	draw_set_transform(Vector2.ZERO)
 	if a.fallen >= 0.0:
 		return

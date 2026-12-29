@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_powers()
 	_wheel()
 	_shows()
+	_team_colours()
 	_pairs()
 	_sorting()
 	_box()
@@ -810,6 +811,29 @@ func _wheel() -> void:
 
 
 ## The book's little shows: what they are about must happen before they begin again.
+## Every figurine has cloth to be painted, in every frame and on the board of wood, and every player a colour of his own.
+func _team_colours() -> void:
+	var bare: Array[String] = []
+	for d in ConquestBook.units():
+		var path := "res://assets/art/conquest/%s_team.png" % d.id
+		var img := (load(path) as Texture2D).get_image() if ResourceLoader.exists(path) else null
+		if img == null or img.get_width() != 17 * 60 + 40:
+			bare.append(String(d.id))
+			continue
+		for i in 17:
+			if img.get_region(Rect2i(i * 60, 0, 60, 40)).get_used_rect().get_area() < 8:
+				bare.append("%s %d" % [d.id, i])
+	_check(bare.is_empty(), "every figurine wears his side's colour in every frame (%s)" % str(bare))
+	for mode: int in [ConquestBook.Mode.DUEL, ConquestBook.Mode.TEAMS, ConquestBook.Mode.THREE, ConquestBook.Mode.FOUR]:
+		var inks := ConquestBoardView.palette(ConquestBook.rules_for(mode), 0).map(func(c: Color) -> Color: return ConquestBoardView.dyed(c))
+		var apart := true
+		for i in inks.size():
+			for j in i:
+				var turn := absf(inks[i].h - inks[j].h)
+				apart = apart and minf(turn, 1.0 - turn) > 0.07
+		_check(apart, "mode %d: the players' colours are far apart" % mode)
+
+
 func _shows() -> void:
 	print("shown in the book")
 	var demo := ConquestDemo.new()

@@ -3,7 +3,8 @@
 Each is put together from small letter pictures (head, body) and drawn weapons, and moved by a table of poses.
 
 Out, in assets/art/conquest/: <id>.png, 16 frames of 60x40 in a row (idle 2, walk 4, attack 4, work 2, hurt 1, fall 3), looking
-right, feet on row 35; <id>_carved.png, the figurine as it stands in its box, on a turned foot, light then dark: of wood, bone, iron, silver,
+right, feet on row 35; <id>_team.png, the cloth alone in three greys (the same 16 frames, then the carved one, then the mini's two),
+which the board paints in the side's colour and lays over him (TEAM); <id>_carved.png, the figurine as it stands in its box, on a turned foot, light then dark: of wood, bone, iron, silver,
 gold or old green glass by its rarity; <id>_mini.png, idle and striking, as it stands on the table in the town;
 tiles.png (hexagons), rim.png, cloth.png, fx.png, states.png. Run: python3 tools/make_conquest_art.py [--sheet /tmp/x.png]"""
 import math
@@ -31,7 +32,15 @@ P = {  # letter -> colour; three of a kind: dark, middle, light
     "e": (120, 60, 24), "f": (214, 104, 36), "F": (250, 176, 72),
     "u": (104, 92, 62), "U": (156, 142, 92), "T": (200, 186, 126),
     "#": INK, "!": (240, 70, 48), "*": (150, 240, 120),
+    "1": (1, 2, 3), "2": (4, 5, 6), "3": (7, 8, 9),  # what is painted in a side's colour: dark, middle, light (only while TEAM)
 }
+TEAM = [False]  # is the cloth being marked? Every figurine is drawn twice, plain and marked; only colours may differ
+GREYS = {"1": 112, "2": 188, "3": 255}
+
+
+def cloth_of(rows, how):
+    """The letters of `rows` that are cloth, marked ("r>1 R>2 Q>3")."""
+    return dye(rows, how) if TEAM[0] else rows
 
 
 def dye(rows, how):
@@ -334,6 +343,8 @@ def weapon(kind, hx, hy, a, f):
 
 def shield(kind, x, y, how=""):
     d = Pen()
+    plain = d.grid
+    d.grid = lambda rows, *at: plain(cloth_of(rows, {"tower": "b>1 B>2", "round": "r>1 R>2", "kite": "r>1 R>2", "boards": "N>1 M>2"}[kind]), *at)
     if kind == "tower":
         d.grid(["..SSSSS..", ".SBBBBBS.", "SBBBZBBBs", "SBBZZZBBs", "SBBBZBBBs", "SBBBZBBBs", "SBBBZBBBs", "SbBBZBBbs", "SbBBBBBbs", ".sbbbbbs.", "..sssss.."], x - 4, y - 5)
     elif kind == "round":
@@ -578,6 +589,35 @@ CRAWLERS = {  # on four legs or eight: rarity, shape, colours
 SKINS = {"G": "GHg", "W": "VWw"}
 
 
+# what is cloth on each body and head (TEAM)
+RED, BLUE, GREEN, DARK, VIOLET, PALE = "r>1 R>2 Q>3", "b>1 B>2 C>3", "g>1 G>2 H>3", "d>1 D>2 E>3", "p>1 O>2 o>3", "w>1 W>2 V>3"
+BODY_CLOTH = {"mail_red": RED, "mail_blue": BLUE, "green": GREEN, "king": RED, "tabard": RED, "habit": PALE, "robe_blue": BLUE, "apron": "e>1 f>2 F>3 N>2 M>3",
+              "goblin": "R>2 N>2 M>3", "bones_dark": DARK, "robe_dark": VIOLET, "tunic": "N>1 M>2", "dark": DARK + " r>3", "lord": RED, "plate": "", "bones": ""}
+BODY_MARKED = {"plate": [".s22222s.", "aS23222Ss", "as22222sa", ".aNNYNNa.", ".a22222a.", "..s2.2s.."],
+               "bones": ["..22222..", ".w#2#V#w.", ".wWV22Ww.", "..w#V#w..", "..12221..", "..2#.#2.."]}
+HEAD_CLOTH = {"longbowman": GREEN, "lancer": RED, "man_at_arms": "M>2", "standard_bearer": RED, "fire_brewer": RED, "goblin_knife": RED, "bone_archer": DARK, "necromancer": VIOLET,
+              "straw": "R>2 M>2", "feather": "r>1 R>2 M>2", "mask": DARK + " r>2 R>3", "visor": RED, "warlord": "r>2", "hangman": DARK, "hood_skull": BLUE, "witch": GREEN,
+              "horns": DARK, "scale_hood": RED, "coif": PALE, "hunter_hat": DARK, "keeper": DARK, "cowl": "n>1 w>2 W>3", "sentry": RED, "felt_hat": "N>1 M>2", "candle_hood": "e>1 f>2",
+              "exile": "n>1 N>2", "goblin_cloth": "U>2 T>3", "goblin_cap": "n>1 N>2 M>3", "pilgrim": "n>1 N>2", "stone_hood": "a>1 s>2 S>3", "storm_hood": BLUE,
+              "red_mask": DARK + " r>2 R>3 Q>3", "tall_hat": "p>1 O>2", "marshal": RED, "leaf_hood": GREEN, "king": "R>2", "bone_king": "r>2", "sack": "N>2"}
+
+
+# heads with no cloth of their own get a band: {head: {row: letters}}
+HEAD_BAND = {"goblin": {2: "..22222222..", 3: "HG11111111GH"}, "pikeman": {3: "112222222222"}, "guard_skull": {3: "112222222222"}, "man_at_arms": {4: "11222222222."},
+             "sallet": {0: "...S222S....", 1: "..SS222SSS..", 2: ".sSS222SSSs.", 3: ".sSS111SSSs."}, "shield_warden": {0: "..aSS22SSs..", 1: ".aSSS22SSSs.", 2: ".aSSS22YSSs.", 3: ".asSS11YSSs."},
+             "stone_face": {2: ".u22222222u.", 3: ".u11111111u."}, "ice_helm": {2: "..12222221.."}, "bone_soldier": {2: ".122222222.."}, "bare": {2: ".122222222.."}, "boy": {2: ".122222222.."},
+             "long": {2: ".122222222.."}, "monk": {3: ".122222222.."}, "battle": {3: ".122222222.."}, "fur_hat": {3: ".1222222221."}, "fur_girl": {2: ".122222222.."}, "antlers": {5: ".122222222.."},
+             "maiden": {2: "..22222222.."}, "wolf_hood": {8: "..n1k22k1...", 9: "...12222...."}, "orc": {3: ".G22222222G."}, "weeper": {3: ".W22222222.."}, "relic_helm": {3: ".a22222222s."},
+             "crowned_helm": {7: ".aa222222..."}, "called_bones": {2: ".122222222.."}, "thorn_crown": {8: ".G1.222....."}, "two_faced": {3: ".V22222222.."}, "storm_helm": {3: "...2222222.."}}
+
+
+def head_of(name):
+    rows = cloth_of(HEADS[name][0], HEAD_CLOTH.get(name, ""))
+    if TEAM[0] and name in HEAD_BAND:
+        rows = ["".join(n if o not in ". #" and n in "123" else o for o, n in zip(o_, HEAD_BAND[name].get(j, o_))) for j, o_ in enumerate(rows)]
+    return rows
+
+
 def arm(x0, y0, x1, y1, c, hand):
     d = Pen()
     d.line(x0, y0, x1, y1, c, 2)
@@ -615,7 +655,7 @@ def person(who, f):
         a = {100: 95, 118: 100, -8: 50, -35: 60}.get(a, rest)
     shirt = {"mail_red": "s", "mail_blue": "B", "green": "G", "plate": "s", "king": "R", "tabard": "R", "habit": "W", "robe_blue": "B", "apron": "f",
              "goblin": "G", "bones": "W", "bones_dark": "D", "robe_dark": "O", "tunic": "M", "dark": "D", "lord": "s"}[body]
-    shirt = dye([shirt], w_["bc"])[0]
+    shirt = dye(cloth_of([shirt], BODY_CLOTH[body]), w_["bc"])[0]
     hand = {"goblin": "HG", "bones": "VW", "bones_dark": "VW", "robe_dark": "VW", "plate": "Ss", "mail_red": "LK"}.get(body, "LK")
     if w_["head"] in ("goblin", "goblin_knife", "warlord", "orc"):
         hand = "HG"
@@ -637,7 +677,7 @@ def person(who, f):
         out.put(q)
     if body in ("king", "lord"):
         q = Pen()
-        q.grid(dye(["RRRR", "RRRRR", "rRRRR", "rRRRR", "rRRRRR", "rrRRRR", "rrrRRR"], w_["bc"]), x - 7, y)
+        q.grid(dye(cloth_of(["RRRR", "RRRRR", "rRRRR", "rRRRR", "rRRRRR", "rrRRRR", "rrrRRR"], RED), w_["bc"]), x - 7, y)
         out.put(q)
     if more.get("two"):
         out.put(weapon(kind, x - 4 - hx * 0.4, y + 4, 200 if not f.get("hit") else 20, f))
@@ -647,7 +687,7 @@ def person(who, f):
     # legs (a ghost has none: a torn hem)
     if more.get("ghost"):
         q = Pen()
-        q.grid(dye(["pOOOOOp", ".pOOOOp", ".p.OO.p", "...p..."], w_["bc"]), x - 3 - (f.get("legs", (0, 0))[0]) // 2, FOOT - 4 - lift)
+        q.grid(dye(cloth_of(["pOOOOOp", ".pOOOOp", ".p.OO.p", "...p..."], VIOLET), w_["bc"]), x - 3 - (f.get("legs", (0, 0))[0]) // 2, FOOT - 4 - lift)
         out.put(q)
     for k in (0, 1) if legs else ():
         q = Pen()
@@ -655,19 +695,23 @@ def person(who, f):
         up = f.get("up", (0, 0))[k]
         c = legs[k]
         dark = {"a": "a", "N": "n", "n": "n", "b": "b", "G": "g", "W": "w", "w": "w", "p": "p", "g": "g", "d": "d", "x": "x", "B": "b", "K": "k"}[c]
+        if TEAM[0] and c in "NnBbpgd" and w_["head"] not in ("orc",):
+            c = "2" if c in "NB" else "1"  # his hose, not his boots
         q.grid([c * 2, c * 2, dark * 2 + dark], lx, FOOT - 2 - up)
         out.put(q)
     q = Pen()
-    q.grid(dye(BODIES[body], w_["bc"]), x - 4, y)
+    q.grid(dye(BODY_MARKED[body] if TEAM[0] and body in BODY_MARKED else cloth_of(BODIES[body], BODY_CLOTH[body]), w_["bc"]), x - 4, y)
     out.put(q)
     # what he fights with, behind the head when it is raised
     ax, ay = x + 4 + hx, y + 3 + hy
     w = weapon(kind, ax + 1, ay + 0.5, a, f)
     held = arm(x + 2, y + 2, ax, ay, shirt, hand)
+    if TEAM[0] and kind == "banner":
+        w = tint(w, RED)
     if more.get("wc"):
         w = tint(w, more["wc"])
     rows, dx = HEADS[w_["head"]]
-    rows = dye(rows, w_["hc"])
+    rows = dye(head_of(w_["head"]), w_["hc"])
     head = Pen()
     head.grid(rows, MID + lean + dx + 1, y - len(rows) + 2 + (1 if f.get("lift", 0) < 0 else 0))
     if 60 <= a <= 170 and not more.get("thrust"):
@@ -688,7 +732,7 @@ def person(who, f):
         out.put(shield(guard, x - 3 + (2 if f.get("hit") else 0) + (4 if f.get("work") else 0) + (0 if guard in ("tower", "boards") else -1), y + (4 if guard in ("tower", "boards") else 2) - (2 if f.get("work") else 0), w_["sc"]))
     if more.get("drum"): # at his belly
         q = Pen()
-        q.grid([".VVVV.", "VWVWVV", "RYRYRY", "RRRRRR", "YRYRYR", ".rrrr."], x - 1, y + 1 + (1 if f.get("hit") else 0))
+        q.grid(cloth_of([".VVVV.", "VWVWVV", "RYRYRY", "RRRRRR", "YRYRYR", ".rrrr."], RED), x - 1, y + 1 + (1 if f.get("hit") else 0))
         out.put(q)
         out.put(held)
         out.put(w)
@@ -736,20 +780,24 @@ def rider(who, f):
     q.grid(dye(["nn.", "Nnn", ".Nn", ".Nn", "..n"], coat), MID - 14, y + 2)  # tail
     out.put(q)
     q = Pen()
-    q.grid(dye([".BBBBBBBBBBBBBBBBBB.", "BBCBBBBCBBBBCBBBBCBB", "BCZCBBCZCBBCZCBBCZCB", "BBCBBBBCBBBBCBBBBCBB", "bBBBBBBBBBBBBBBBBBBb", "bBBBBBBBBBBBBBBBBBBb", "bYbYbYbYbYbYbYbYbYbY"], cloth_), MID - 10, y + 1)
+    blanket = [".BBBBBBBBBBBBBBBBBB.", "BBCBBBBCBBBBCBBBBCBB", "BCZCBBCZCBBCZCBBCZCB", "BBCBBBBCBBBBCBBBBCBB", "bBBBBBBBBBBBBBBBBBBb", "bBBBBBBBBBBBBBBBBBBb", "bYbYbYbYbYbYbYbYbYbY"]
+    bare_ = who in ("light_cavalry", "bear_rider")  # no cloth to the knees: a blanket under the saddle
+    if bare_ and TEAM[0]:
+        blanket = [row[:4] + ("1" + "2" * 8 + "1" if j < 5 else "1" * 10) + row[14:] if j < 6 else row for j, row in enumerate(blanket)]
+    q.grid(dye(blanket if bare_ else cloth_of(blanket, BLUE), cloth_), MID - 10, y + 1)
     out.put(q)
     q = Pen()  # neck and head
     q.grid(["..NN..NN.....", ".NMMNNMMN....", ".NMMMMMMN....", "nNMMMMMMMN...", "nNMM#MMM#MM..", "nNMMMMMTTT##.", "nNMMMMTTTTTT.", ".nNMMMMrrrr..", ".nNNNNNV.V..."] if who == "bear_rider" else [], MID + 6, y - 5 - hop)
     if who != "bear_rider":
-        q.grid(dye(dye(["....n.n...", "...nBnB...", "..nBBBBB..", ".nBBZBBBBB", ".nBBB#BBMM", "nBBBBBBMMn", "nBBBB..nn.", "BBBBB.....", "BBBBB....."], cloth_), coat), MID + 5, y - 6 - hop)
+        q.grid(dye(dye(cloth_of(["....n.n...", "...nBnB...", "..nBBBBB..", ".nBBZBBBBB", ".nBBB#BBMM", "nBBBBBBMMn", "nBBBB..nn.", "BBBBB.....", "BBBBB....."], "" if bare_ else BLUE), cloth_), coat), MID + 5, y - 6 - hop)
     out.put(q)
     q = Pen()
     x = MID - 3 + lean // 2
-    q.grid(dye(["..sSSSs..", ".sSSSSSs.", ".sBBZBBs.", ".aBBZBBa.", "..nNNNn.."], mail), x - 4, y - 4)
+    q.grid(dye(cloth_of(["..sSSSs..", ".sSSSSSs.", ".sBBZBBs.", ".aBBZBBa.", "..nNNNn.."], "B>2"), mail), x - 4, y - 4)
     q.grid(dye(["ss", "aa", "aa"], mail), x - 1, y + 1)
     out.put(q)
     rows, dx = HEADS[head_]
-    rows = dye(rows, hc)
+    rows = dye(head_of(head_), hc)
     q = Pen()
     q.grid(rows, x + lean // 2 + dx + 1, y - 3 - len(rows))
     a = f.get("arm", 65)
@@ -757,6 +805,8 @@ def rider(who, f):
         a = {100: 35, 118: 20, -8: -8, -35: -4, 60: 50, 80: 75, 90: 88}.get(a, a)
     hx, hy = f.get("hand", (0, 0))
     w = weapon(arms, x + 5 + max(hx, 0), y - 1 + max(hy, -2) * 0.5, a, f)
+    if TEAM[0] and arms == "lance":
+        w = tint(w, RED)
     if who == "tempest_knight":
         w = tint(w, "R>B V>Z")
     out.put(w if a > 45 else q)
@@ -794,9 +844,12 @@ def beast(who, f):
         out.put(q)
     q = Pen()
     if wolf:
-        q.grid(["..NMMMMN...", ".NMMWWWMMN.", "nNMMWVWWMMn", "nNMMWWWWMNn", ".nNMMWWMNn.", ".xBBBBBBBx.", ".xBBBxBBBx.", ".bBB..xBBb.", "..n....n..."], x - 5, top)
+        q.grid(["..NMMMMN...", ".NMMWWWMMN.", "nNMMWVWWMMn", "nNMMWWWWMNn", ".nNMMWWMNn.", *cloth_of([".xBBBBBBBx.", ".xBBBxBBBx.", ".bBB..xBBb."], "x>1 b>1 B>2"), "..n....n..."], x - 5, top)
     else:
-        q.grid(["..UTTTTTTU...", ".UTTTTTTTTTu.", "uUTnTTTTTnTTu", "uUTTTTTTTTTTu", "uUTTTTTuTTTTu", "uUUTTTTTTTTUu", ".nNNNNYYNNNn.", ".nMNNNNNMNNn.", "..nNNMNNNNn..", "..uuU..uUu..."], x - 6, top)
+        chest = ["..UTTTTTTU...", ".UTTTTTTTTTu.", "uUTnTTTTTnTTu", "uUTTTTTTTTTTu", "uUTTTTTuTTTTu", "uUUTTTTTTTTUu"]
+        if TEAM[0]:  # a broad sash from the shoulder to the belt
+            chest = ["..222TTTTU...", ".U222TTTTTTu.", "uUT1222TTnTTu", "uUTTT1222TTTu", "uUTTTTT1222Tu", "uUUTTTTT1222u"]
+        q.grid(chest + cloth_of([".nNNNNYYNNNn.", ".nMNNNNNMNNn.", "..nNNMNNNNn.."], "n>1 N>2 M>3") + ["..uuU..uUu..."], x - 6, top)
     out.put(q)
     rows, dx = HEADS["werewolf" if wolf else "ogre"]
     if kind == "golem" and extra != "old":
@@ -861,6 +914,8 @@ def tree(who, f):
     rows = rows + ["nNMNMMNNN"] * (4 + tall)
     q.grid(rows, x - 4, top + 1)
     q.grid(["GG", "gG"], x - 4, top + 9)
+    if TEAM[0]:  # a cloth tied round the trunk, its end hanging
+        q.grid(["232222232", "222222222", "111111111", "....22...", "....21..."] if size != "small" else ["222222222", "111111111"], x - 4, top + (10 if size != "small" else 8))
     out.put(q)
     wide = {"": 0, "big": 3, "small": -3}[size]
     q = Pen()  # its crown
@@ -901,6 +956,9 @@ def crawler(who, f):
         q.blob(x - 5 * k, y - 2.5 * k, 5.2 * k, 4.4 * k, t)
         q.line(x - 7 * k, y - 4 * k, x - 4 * k, y - 4 * k, "R")
         q.line(x - 6 * k, y - 2.5 * k, x - 4 * k, y - 2.5 * k, "R")
+        if TEAM[0]:  # its back is painted
+            for j, half in ((-5.4, 1.6), (-4.6, 2.8), (-3.8, 3.4), (-3.0, 3.6), (-2.2, 3.4), (-1.4, 2.8)):
+                q.line(x - (5 + half) * k, y + j * k, x - (5 - half) * k, y + j * k, "3" if j < -5 else "2" if j < -1.6 else "1")
         out.put(q)
         q = Pen()
         q.blob(x + 2.5 * k, y - 0.5, 3.4 * k, 2.8 * k, t)
@@ -922,6 +980,8 @@ def crawler(who, f):
         q.blob(x - 2, y, 9.5, 5, "gGH")
         for (dx_, dy_, c) in ((-7, -4, "u"), (-4, -5, "U"), (-1, -5, "u"), (2, -4, "U"), (-5, -1, "u"), (0, 1, "g"), (-8, 1, "u")):
             q.dot(x + dx_, y + dy_, c), q.dot(x + dx_ + 1, y + dy_, c)
+        if TEAM[0]:
+            q.grid(["..33333..", ".2222222.", "222222222", "222222222", "122222221", ".1111111."], x - 7, y - 4)
         out.put(q)
         q = Pen()
         q.grid(["..HH.HH.....", ".GHZ#HZ#G...", ".GHHHHHHHG..", "gGHHHHHHHHG.", "g##########g", "gRQQV.VQQRg.", ".gTTTTTTTT..", "..gggggg...."] if bite else ["..HH.HH.....", ".GHZ#HZ#G...", ".GHHHHHHHG..", "gGHHHHHHHHG.", "g##########.", "gTTTTTTTTTg.", ".gTTTTTTTg..", "..gggggg...."], x + 1 + (2 if bite else 0), y - 5 - (1 if f.get("work") else 0))
@@ -940,6 +1000,8 @@ def crawler(who, f):
         q.grid([".VVVVVVVVVVVV.", "VVVVVVVVVVVVVV", "VVWVVVVVVVVVVV", "WVVVVWVVVVVVVW", "WWVVVVVVVVVVWW", ".wWWWWVVVVWWw."], x, y + 1)
         q.grid(["VV", "WV"], x - 1, y)
         q.dot(x + 5, y + 2, "Z"), q.dot(x + 9, y + 4, "Z"), q.dot(x + 7, y + 3, "H")
+        if TEAM[0]:
+            q.grid(["3333333", "2222222", "2222222", "2222222", "1111111"], x + 3, y + 1)
         out.put(q)
         q = Pen()
         hx, hy = x + 11 + bow_ * 3, y - 6 + bow_ * 5 - (2 if f.get("work") else 0)
@@ -960,7 +1022,7 @@ def crawler(who, f):
         q = Pen()  # a loop behind
         for k in range(15):
             a = math.pi * k / 14
-            q.blob(x - 13 - math.cos(a) * 6, FOOT - 1 - math.sin(a) * (10 + lift), 3.0, 3.0, "nNM")
+            q.blob(x - 13 - math.cos(a) * 6, FOOT - 1 - math.sin(a) * (10 + lift), 3.0, 3.0, "123" if TEAM[0] and k in (5, 6, 7, 8) else "nNM")
         for k in (3, 6, 9, 12):
             a = math.pi * k / 14
             px, py = x - 13 - math.cos(a) * 6, FOOT - 1 - math.sin(a) * (10 + lift)
@@ -972,7 +1034,7 @@ def crawler(who, f):
             u = k / 21
             px = (1 - u) ** 2 * (x + 1) + 2 * u * (1 - u) * (x - 9 - rear) + u * u * (hx - 1)
             py = (1 - u) ** 2 * (FOOT - 1) + 2 * u * (1 - u) * (FOOT - 14) + u * u * (hy + 4)
-            q.blob(px, py, 4.6 - u * 1.2, 4.6 - u * 1.2, "nNM")
+            q.blob(px, py, 4.6 - u * 1.2, 4.6 - u * 1.2, "123" if TEAM[0] and k in (6, 7, 8, 9, 15, 16, 17) else "nNM")
             if k % 4 == 1:
                 q.line(px - 3, py - 1, px - 7, py - 3, "V")
             if k % 5 == 3:
@@ -991,18 +1053,18 @@ def crawler(who, f):
         x, y = MID + (-1 if f.get("hit") else 0), FOOT - 9
         for (x0, x1) in ((-8, -4), (6, 2)):
             q = Pen()
-            q.line(x + x0, FOOT + 1, x + x1, y + 1, "N", 2)
+            q.line(x + x0, FOOT + 1, x + x1, y + 1, "2" if TEAM[0] else "N", 2)
             out.put(q)
         q = Pen()
-        q.line(x - 9, FOOT - 1, x + 8, FOOT - 1, "n", 2)
+        q.line(x - 9, FOOT - 1, x + 8, FOOT - 1, "1" if TEAM[0] else "n", 2)
         out.put(q)
         q = Pen()
-        q.grid(["MMMMMMMMMMMMMMMMMMMM", "NNNNNNNNNNNNNNNNNNNN", "nnnnnnnnnnnnnnnnnnnn"], x - 10, y - 1)
+        q.grid(cloth_of(["MMMMMMMMMMMMMMMMMMMM", "NNNNNNNNNNNNNNNNNNNN", "nnnnnnnnnnnnnnnnnnnn"], "M>3 N>2 n>1"), x - 10, y - 1)
         q.blob(x - 8, y + 1, 2.4, 2.4, "asS")
         out.put(q)
         q = Pen()
         drawn = not f.get("hit")
-        q.line(x + 7, y - 9, x + 9, y - 1, "M", 2), q.line(x + 9, y, x + 7, y + 8, "N", 2)
+        q.line(x + 7, y - 9, x + 9, y - 1, "3" if TEAM[0] else "M", 2), q.line(x + 9, y, x + 7, y + 8, "2" if TEAM[0] else "N", 2)
         q.line(x + 7, y - 9, x + (-3 if drawn else 7), y - 1, "V"), q.line(x + (-3 if drawn else 7), y - 1, x + 7, y + 8, "V")
         out.put(q)
         if drawn:
@@ -1049,6 +1111,11 @@ def crawler(who, f):
     elif kind == "rat":
         for i in (3, 6, 8):
             q.dot(x + i, y + 1, "G"), q.dot(x + i + 1, y + 2, "H")
+    if TEAM[0]:  # a cloth over its back, with a girth under the belly
+        wide_ = {"wolf": 7, "hound": 7, "boar": 8, "rat": 5}[kind]
+        y0 = y - (2 if kind == "boar" else 0)
+        for j in range(min(deep, 5)):
+            q.line(x + 2, y0 + j, x + 1 + wide_, y0 + j, "3" if j == 0 else ("1" if j == min(deep, 5) - 1 else "2"))
     out.put(q)
     q = Pen()  # head
     bite = f.get("hit") or f.get("work")
@@ -1095,6 +1162,31 @@ def rarity_of(who):
         if who in table:
             return table[who][0]
     return WHO[who]["rare"]
+
+
+def marked(a, plain):
+    """Only the cloth, in greys, where the plain picture has something too."""
+    out = np.zeros_like(a)
+    for c, v in GREYS.items():
+        out[(a[..., :3] == P[c]).all(-1) & (a[..., 3] > 0) & (plain[..., 3] > 0)] = (v, v, v, 255)
+    return out
+
+
+def team_sheet(who, frames):
+    TEAM[0] = True
+    marks = [marked(frame(who, i), frames[i]) for i in range(len(FRAMES))]
+    TEAM[0] = False
+    wood = np.roll(marks[0], -3, 0)  # as it stands on its foot
+    wood[-3:] = 0
+    small = np.zeros((H, 2 * (W // 3), 4), np.uint8)
+    for n, i in enumerate((0, 8)):
+        for y in range(H // 3):
+            for x in range(W // 3):
+                cell = marks[i][y * 3 + 1:y * 3 + 4, x * 3:x * 3 + 3].reshape(-1, 4)
+                on = cell[cell[:, 3] > 0]
+                if len(on) >= 3:
+                    small[y, n * (W // 3) + x] = (*[int(on[:, 0].mean())] * 3, 255)
+    return np.concatenate(marks + [wood, small], 1)
 
 
 def mini(frames):
@@ -1417,6 +1509,7 @@ def main():
     for who in ORDER:
         frames = [frame(who, i) for i in range(len(FRAMES))]
         Image.fromarray(np.concatenate(frames, 1), "RGBA").save(OUT / f"{who}.png")
+        Image.fromarray(team_sheet(who, frames), "RGBA").save(OUT / f"{who}_team.png")
         cut = np.concatenate([carved(frames[0], t) for t in (STUFF[rarity_of(who)], theirs(STUFF[rarity_of(who)]))], 1)
         Image.fromarray(cut, "RGBA").save(OUT / f"{who}_carved.png")
         Image.fromarray(mini(frames), "RGBA").save(OUT / f"{who}_mini.png")
