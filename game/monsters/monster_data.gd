@@ -93,6 +93,17 @@ extends Resource
 ## Its own script (a boss), extending Monster; empty: the usual one.
 @export var brain: Script
 
+@export_group("Moves")
+## A monster on a skeleton of pieces (Goblin): which body it has (data/monsters/goblins/<body>.json), and what it knows to do. Empty: one plain attack, as above.
+@export var body: String = ""
+@export var moves: Array[MonsterMove] = []
+## Where it likes to stand from him between two attacks (nearest, farthest); 0: right by him.
+@export var keeps_off: Vector2 = Vector2.ZERO
+## Its shield stops this share of a blow from the front while it is up (a blunt blow opens it).
+@export_range(0.0, 1.0) var guard: float = 0.0
+## Nobody of its kind is at home in the forest any more: it isn't in the book until somebody meets one.
+@export var gone: bool = false
+
 @export_group("Drops")
 ## Each entry is rolled on death: drop_chances[i] (0..1) for drop_items[i], drop_min[i]..drop_max[i] of it.
 @export var drop_items: Array[ItemData] = []

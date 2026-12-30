@@ -1,0 +1,12 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/counter_slash_1.wav" id="1_tsjl5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/counter_slash_2.wav" id="2_5f7ep"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/counter_slash_3.wav" id="3_af4te"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("1_tsjl5")
+stream_1/stream = ExtResource("2_5f7ep")
+stream_2/stream = ExtResource("3_af4te")

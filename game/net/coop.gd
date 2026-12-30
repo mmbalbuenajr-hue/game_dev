@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 55
+const PROTOCOL := 56
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -788,7 +788,8 @@ func _send_monsters() -> void:
 			out.put_float(m._aim.angle())
 			out.put_u8(clampi(roundi(m.health / m.data.max_health * 255.0), 1, 255))
 			out.put_u8(clampi(roundi(m.poise / maxf(m.data.max_poise, 0.1) * 255.0), 0, 255))
-			out.put_u8(m._sprite.frame)
+			out.put_u8(m.net_frame())
+			out.put_u16(m.look_number())
 		if out.get_size() > 0:
 			_monster_news.rpc_id(peer, out.data_array)
 
@@ -800,7 +801,7 @@ func _monster_news(bytes: PackedByteArray) -> void:
 		return
 	var from := StreamPeerBuffer.new()
 	from.data_array = bytes
-	while from.get_available_bytes() >= 22:
+	while from.get_available_bytes() >= 24:
 		var id := from.get_u32()
 		var kind := from.get_u8()
 		var at := Vector2(from.get_float(), from.get_float())
@@ -810,13 +811,15 @@ func _monster_news(bytes: PackedByteArray) -> void:
 		var health := from.get_u8() / 255.0
 		var poise := from.get_u8() / 255.0
 		var frame := from.get_u8()
+		var number := from.get_u16()
 		_kind_index(null)
 		if kind >= _kinds.size():
 			continue
 		var m := _monsters.get(id) as Monster
 		if m == null or not is_instance_valid(m):
-			m = Monster.new()
+			m = _kinds[kind].brain.new() if _kinds[kind].body != "" else Monster.new()
 			m.data = _kinds[kind]
+			m.set_meta(&"number", number)
 			m.puppet = true
 			m.net_id = id
 			m.position = at
@@ -994,6 +997,12 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"roots": # host -> all: [where the Warden drives them up]
 			if sender == 1:
 				RootBurst.erupt(_own().get_parent(), args[0])
+		&"gob": # host -> all: [what is seen of a goblin's blow, its particulars]
+			if sender == 1:
+				GoblinFx.heard(_own().get_parent(), args[0], args[1])
+		&"gcamp": # [chief / fell / loot, its particulars]
+			if sender == 1 or args[0] == &"loot":
+				GoblinCamps.of(tree).callv(&"heard", args)
 		&"camp_cook": # [does the pot hang, what cooks in it]
 			(tree.get_first_node_in_group(&"campfire") as Campfire).take_cook(args[0], args[1])
 		&"kiln": # guest -> host: [logs more, charcoal more]

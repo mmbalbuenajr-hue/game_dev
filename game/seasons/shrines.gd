@@ -11,7 +11,7 @@ signal kindled(count: int)
 const COST := 3
 const WAKE := 4
 const SHARD := "res://data/items/dusk_shard.tres"
-const WARDEN := "res://data/monsters/duskwarden.tres"
+const WARDEN := "res://data/monsters/goblin_warchief.tres"
 const APART := 520.0
 const FROM_CAMP := 560.0
 const REACH := 34.0
@@ -137,7 +137,7 @@ func kindle(i: int, quietly: bool = false) -> void:
 
 
 func _wake(at: Vector2) -> void:
-	SeasonCard.announce(get_tree(), "THE DUSKWARDEN WAKES", "Four shrines burn. It has seen them", Color("b088d8"))
+	SeasonCard.announce(get_tree(), "A Warchief Comes", "Four shrines burn. He has seen them", Color("d86a4a"), null, true)
 	if Coop.guest() or is_instance_valid(warden):
 		return
 	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner

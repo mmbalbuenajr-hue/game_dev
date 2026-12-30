@@ -1214,8 +1214,9 @@ func _run() -> void:
 		var mon := node as Monster
 		monster_kinds[mon.data.id] = int(monster_kinds.get(mon.data.id, 0)) + 1
 		nearest = minf(nearest, mon.global_position.distance_to(player.respawn_point))
-	_check(int(monster_kinds.get(&"slime", 0)) >= 20 and int(monster_kinds.get(&"wolf", 0)) >= 10 and int(monster_kinds.get(&"rootling", 0)) >= 15,
-		"slimes, wolves and rootlings roam the forest (%s)" % str(monster_kinds))
+	_check(int(monster_kinds.get(&"goblin_grunt", 0)) >= 9 and int(monster_kinds.get(&"goblin_archer", 0)) >= 1 and not monster_kinds.has(&"slime") and not monster_kinds.has(&"wolf"),
+		"goblins roam the forest in hordes, the old monsters are gone (%s)" % str(monster_kinds))
+	await _goblin_checks()
 	_check(nearest > 200.0, "none start near the camp (nearest %.0f px)" % nearest)
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var slime_data := load("res://data/monsters/slime.tres") as MonsterData
@@ -1596,13 +1597,8 @@ func _long_dusk_checks(clock: Node, seasons: Seasons, weather: Weather, spawner:
 	await process_frame
 	_check(clock.darkness() > 0.6 and seasons.data.dread and weather._thick >= 1.0, "dark from its first hour, in thick violet fog (%.2f)" % clock.darkness())
 	_check(weather._pick_next(weather.current).weight_in(&"long_dusk") > 0.0 and load("res://data/weather/snow.tres").weight_in(&"long_dusk") == 0.0, "with a sky of its own")
-	for i in 25:
-		spawner._take_season()
-		spawner.turn_over(60)
-		await physics_frame
-	var census := spawner.census()
-	_check(int(census.get(load("res://data/monsters/dusk_wolf.tres"), 0)) >= 8 and int(census.get(load("res://data/monsters/gloom_wisp.tres"), 0)) >= 8
-		and int(census.get(load("res://data/monsters/frost_slime.tres"), 0)) < 8, "the corrupted and the wisps have the forest, but for winter's few in sight (%s)" % str(census.values()))
+	spawner._take_season()
+	_check(spawner.species.is_empty(), "no other monsters come with it")
 	# light and dark
 	var shrines := get_first_node_in_group(&"shrines") as Shrines
 	shrines.refresh()
@@ -1648,19 +1644,9 @@ func _long_dusk_checks(clock: Node, seasons: Seasons, weather: Weather, spawner:
 		shrines.kindle(i)
 	_check(shrines.warden == null, "three shrines: it sleeps")
 	shrines.kindle(3)
-	var warden := shrines.warden as Duskwarden
-	_check(warden != null and warden.data.is_boss, "the fourth wakes the Duskwarden")
+	var warden := shrines.warden
+	_check(warden is Goblin and warden.data.is_boss, "the fourth brings a goblin warchief")
 	player.global_position = warden.global_position + Vector2(0, 60)
-	player._invulnerable = 0.0
-	player.health = player.max_health
-	warden._drive_roots()
-	await create_timer(RootBurst.WARN + 0.25).timeout
-	_check(player.health < player.max_health, "roots come up under whoever stands still")
-	warden._apply_damage(warden.data.max_health * 0.4)
-	warden._anger = 5.0
-	await physics_frame
-	await physics_frame
-	_check(warden._called == 1, "hurt, it calls the wisps")
 	var state := shrines.save_state()
 	warden._apply_damage(9999.0)
 	_check(shrines.warden_slain and state["lit"].size() == 4, "slain, it stays slain")
@@ -1799,15 +1785,6 @@ func _season_checks() -> void:
 	_check(prints.snow() >= 1.0 and prints.look() > 0.8 and prints.print_color().b > prints.print_color().r, "footprints stand blue in the snow")
 	# monsters
 	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
-	for i in 30:
-		spawner._take_season()
-		spawner.turn_over(40)
-		await physics_frame
-	var census := spawner.census()
-	var frost := int(census.get(load("res://data/monsters/frost_slime.tres"), 0))
-	var moss := int(census.get(load("res://data/monsters/mossback.tres"), 0))
-	_check(frost >= 12 and int(census.get(load("res://data/monsters/winterfang.tres"), 0)) >= 6 and moss <= 3,
-		"winter's own monsters came, spring's are gone (%d frost slimes, %d mossbacks)" % [frost, moss])
 	for pair: Array in [["frost_slime", "frozen_gel"], ["winterfang", "frost_fang"], ["autumn_rootling", "amber_bark"],
 			["venomweaver", "toxic_silk"], ["mossback", "mossback_hide"], ["frostbound_goblin", "frostbound_leather"]]:
 		var data := load("res://data/monsters/%s.tres" % pair[0]) as MonsterData
@@ -2026,7 +2003,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	await _shot("08c_combos")
 	menu.show_page(4)
 	var book := get_first_node_in_group(&"bestiary") as Bestiary
-	_check(book.kinds.size() == 20 and book.kinds[0].id == &"slime", "twenty monsters in the book")
+	_check(book.kinds.size() == 26 and book.pages()[0].id == &"goblin_grunt" and book.pages().size() >= 6, "the goblins stand first in the book (%d pages)" % book.pages().size())
 	for data in book.kinds:
 		_check(data.lore != "" and data.advice != "" and data.habitat != "", "%s has its page written" % data.id)
 	_check(MonsterPage.pips(2.5) == 3 and MonsterPage.pips(1.2) == 2 and MonsterPage.pips(1.0) == 1 and MonsterPage.pips(0.6) == 0,
@@ -2037,8 +2014,8 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	var page := menu.current_page() as ItemPage
 	_check(things.items.size() > 120 and things.is_known(&"axe") and not things.is_known(&"dusk_heart"), "the Book of Items: %d things, %d known" % [things.items.size(), things.known_count()])
 	_check(things.items.all(func(it: ItemData) -> bool: return it.icon != null and it.description != "" and not things.sources(it.id).is_empty()), "each with a picture, a line and where it comes from")
-	_check(things.sources(&"wolf_pelt")[0][1] == &"wolf" and things.sources(&"logs")[0][0] == "Trees" and things.recipe_for(&"torch") != null
-		and things.uses(&"sticks").size() > 5, "wolves leave pelts, trees logs; a torch has its recipe and sticks their uses")
+	_check(things.sources(&"wolf_pelt").any(func(q: Array) -> bool: return q[1] == &"goblin_grunt") and things.sources(&"logs")[0][0] == "Trees" and things.recipe_for(&"torch") != null
+		and things.uses(&"sticks").size() > 5, "goblins leave the pelts they hunted, trees logs; a torch has its recipe and sticks their uses")
 	_check(not things.items.any(func(it: ItemData) -> bool: return it.id == &"gel_hood") or things.is_known(&"gel_hood"), "what can't be had isn't listed")
 	for g in ItemPage.TABS.size():
 		page.show_group(g)
@@ -5772,7 +5749,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	var den: Dictionary = town.rumours.marks[0]
 	den["at"] = Vector2(196, 109) * 16.0 # (brought near, where the ground is loaded)
 	town.rumours._fill(den)
-	_check(den.has("beasts") and (den["beasts"] as Array).all(func(b: Monster) -> bool: return b.data.id == den["id"]) and spawner != null, "and the beasts are there (%d)" % (den.get("beasts", []) as Array).size())
+	_check(den.has("beasts") and (den["beasts"] as Array).size() >= 4 and (den["beasts"] as Array).all(func(b: Monster) -> bool: return b is Goblin) and spawner != null, "and the beasts are there (%d)" % (den.get("beasts", []) as Array).size())
 	for b: Monster in den.get("beasts", []):
 		b.queue_free()
 	await create_timer(1.3).timeout
@@ -7622,3 +7599,167 @@ func _test_pings(player: Player) -> void:
 ## What he shows on his head, his chest and his legs.
 func rig_wears(on: CharacterRig, head: String, chest: String, legs: String) -> bool:
 	return on._of["helm"] == head and on._of["torso"] == chest and on._of["thigh_r"] == legs
+
+
+## The goblins (docs/goblins.md): their skeletons, looks and moves, bands, camps, the warchief.
+func _goblin_checks() -> void:
+	var player := get_first_node_in_group(&"player") as Player
+	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var hordes := GoblinHordes.of(self)
+	var camps := GoblinCamps.of(self)
+	var was := player.global_position
+	var looks := {}
+	for i in 40:
+		var l := GoblinLook.of("grunt", i)
+		looks[[l.row, l.arm]] = true
+	_check(looks.size() == 9 and GoblinLook.of("grunt", 5).skin == GoblinLook.of("grunt", 5).skin and GoblinLook.of("grunt", 5).skin != GoblinLook.of("grunt", 6).skin,
+		"nine kinds of grunt by body and weapon, each with a skin of his own")
+	for b in hordes.bands:
+		_check(not b.kinds.is_empty() and b.kinds.size() == b.least.size(), "the band %s" % b.id)
+	var known := []
+	for kind: String in ["grunt", "spearman", "archer", "shaman", "brute", "warchief"]:
+		var d := load("res://data/monsters/goblin_%s.tres" % kind) as MonsterData
+		known.append(d.moves.size())
+		_check(d.moves.all(func(m: MonsterMove) -> bool: return GoblinMoves.has(d.body, m.clip)), "%s: every move has its clip" % kind)
+	_check(known[0] == 2 and known[5] == 6, "the weak know little, the strong a lot %s" % str(known))
+	# --- a fight
+	hordes.set_process(false)
+	for m in get_nodes_in_group(&"monster"):
+		m.queue_free()
+	player.global_position = Vector2(236, 158) * 16.0
+	player.reset_physics_interpolation()
+	for i in 12:
+		await physics_frame
+	var at := player.global_position
+	var health := player.health
+	player.max_health = 5000.0
+	player.health = 5000.0
+	var used := {}
+	var band: Array[Goblin] = []
+	for q: Array in [["grunt", 40, 30], ["grunt", -44, 20], ["spearman", 30, -40], ["archer", 100, 20], ["shaman", -110, -20], ["brute", 80, -50]]:
+		var g := spawner.spawn(load("res://data/monsters/goblin_%s.tres" % q[0]), at + Vector2(q[1], q[2])) as Goblin
+		g.band = 55
+		g.provoke()
+		band.append(g)
+	for i in 1500:
+		await physics_frame
+		for g in band:
+			if g._move and g._clock < 0.05:
+				used[g._move.id] = true
+	_check(used.has(&"chop") and used.has(&"thrust") or used.has(&"thrusts"), "grunts and spearmen strike (%s)" % str(used.keys()))
+	_check(used.has(&"shoot") or used.has(&"volley"), "the archer shoots")
+	_check(used.has(&"bolt") or used.has(&"witchfire"), "the shaman burns")
+	_check(used.has(&"sweep") or used.has(&"slam") or used.has(&"charge"), "the brute swings his tree")
+	_check(player.health < 5000.0, "and some of it hurts (%.0f)" % (5000.0 - player.health))
+	# the shield, the healer, the dead who get up
+	var spear := band[2]
+	spear._interrupt()
+	spear.state = Monster.State.CHASE
+	spear._look_way = Vector2.RIGHT
+	spear._open = 0.0
+	var cut := DamageCalc.Hit.new()
+	cut.health_damage = 10.0
+	cut.by_type = {&"slash": 10.0}
+	var before := spear.health
+	spear.receive_hit(cut, spear.global_position + Vector2(20, 0))
+	_check(before - spear.health < 5.0, "a spearman's shield stops a cut from the front (%.1f of 10)" % (before - spear.health))
+	var blunt := DamageCalc.Hit.new()
+	blunt.health_damage = 4.0
+	blunt.by_type = {&"blunt": 4.0}
+	spear.health = 26.0
+	spear.state = Monster.State.CHASE
+	spear._look_way = Vector2.RIGHT
+	spear.receive_hit(blunt, spear.global_position + Vector2(20, 0))
+	_check(spear._open > 0.0 and is_equal_approx(spear.health, 22.0), "a blunt one goes through and opens it")
+	var shaman := band[4]
+	shaman.global_position = spear.global_position + Vector2(40, 0)
+	spear.health = 5.0
+	_check(shaman._worst_hurt(140.0) == spear, "the shaman looks after the worst hurt")
+	var grunt := band[0]
+	grunt.take_hit(999.0, at)
+	Goblin._dead[-1][4] = float(Goblin._dead[-1][4]) - 5.0
+	_check(shaman._fallen_near(400.0).size() == 1, "and knows where a grunt fell")
+	shaman._raise(shaman._fallen_near(400.0)[0])
+	var risen := get_nodes_in_group(&"monster").filter(func(m: Node) -> bool: return m.has_meta(&"risen"))
+	_check(risen.size() == 1 and (risen[0] as Goblin).number == grunt.number, "he gets up again, the same one")
+	# a charge ends at a tree
+	var brute := band[5]
+	brute._interrupt()
+	brute.state = Monster.State.CHASE
+	for m in get_nodes_in_group(&"monster"):
+		if m != brute:
+			m.queue_free()
+	var tree_ := Vector2.INF
+	for h in _world_objects(player.get_parent()):
+		if h is Harvestable and (h as Harvestable).tool == &"axe" and (h as Node2D).global_position.distance_to(at) < 700.0 and spawner.is_free((h as Node2D).global_position + Vector2(-90, -2)) \
+				and brute._sees((h as Node2D).global_position):
+			tree_ = (h as Node2D).global_position
+			break
+	if tree_ != Vector2.INF:
+		brute.global_position = tree_ + Vector2(-90, -2)
+		player.global_position = tree_ + Vector2(40, 60)
+		brute.reset_physics_interpolation()
+		await physics_frame
+		brute._begin(2)
+		brute._aim = Vector2.RIGHT
+		for i in 200:
+			await physics_frame
+			brute._aim = Vector2.RIGHT if brute._running else brute._aim
+			if brute.state == Monster.State.BROKEN:
+				break
+		_check(brute.state == Monster.State.BROKEN, "a brute who runs into a tree is dazed")
+	brute.queue_free()
+	# --- a camp
+	_check(GoblinCamp.sites().size() > 40, "camps all over the wilds (%d)" % GoblinCamp.sites().size())
+	for site: Dictionary in GoblinCamp.sites():
+		var mid := Vector2(site["at"])
+		if TownPlan.TOWN.grow(60).has_point(site["at"]) or Wilds.of(self).gen.shore(mid) < 10.0 or Wilds.of(self).gen.road(mid) < 10.0:
+			_check(false, "a camp in a bad place %s" % str(site))
+	var s: Dictionary = GoblinCamp.sites()[0]
+	for q: Dictionary in GoblinCamp.sites():
+		if q["plan"] == "large" and Vector2(q["at"]).distance_to(at / 16.0) < Vector2(s["at"]).distance_to(at / 16.0):
+			s = q
+	var mid := GoblinCamp.middle(s)
+	player.global_position = mid + Vector2(0, 400)
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	for i in 400:
+		await process_frame
+		if camps.at_home(s["i"]).size() > 0:
+			break
+	var home := camps.at_home(s["i"])
+	_check(home.size() >= 9 and home.any(func(g: Goblin) -> bool: return g.duty == Goblin.Duty.SIT) and home.any(func(g: Goblin) -> bool: return g.duty == Goblin.Duty.ROUND),
+		"its garrison is at home: some sit, some walk their round (%d)" % home.size())
+	_check(Wilds.of(self).gen.chunk(Wilds.key_at(mid))["props"].any(func(p: Array) -> bool: return String(p[0]).begins_with("goblin_")), "tents and stakes stand in the land")
+	(home[0] as Goblin).call_band()
+	await create_timer(1.0).timeout
+	_check(home.filter(func(g: Goblin) -> bool: return g.state == Monster.State.CHASE).size() >= home.size() - 2, "one yells, and all come")
+	for g: Goblin in home:
+		g.take_hit(9999.0, mid)
+	for i in 120:
+		await process_frame
+		if camps.chief_of(s["i"]):
+			break
+	var chief := camps.chief_of(s["i"])
+	_check(chief != null and chief.data.is_boss and GoblinCamps.called(chief.number) != "", "when they have fallen the warchief comes out (%s)" % (GoblinCamps.called(chief.number) if chief else ""))
+	_check(not camps.interact(Vector2.ZERO), "his plunder isn't free yet")
+	if chief:
+		chief.take_hit(99999.0, mid)
+	await process_frame
+	_check(camps.has_fallen(s["i"]), "with him the camp falls")
+	player.global_position = GoblinCamp.spot(s, "loot") + Vector2(0, 12)
+	await create_timer(1.0).timeout
+	var lying := get_nodes_in_group(&"pickup").size()
+	_check(camps.interact(Vector2.ZERO) and get_nodes_in_group(&"pickup").size() > lying + 10 and not camps.interact(Vector2.ZERO), "F at the heap: the plunder is his, once")
+	var kept := camps.save_state()
+	_check(kept["fell"].has(s["i"]) and kept["looted"].has(s["i"]), "a fallen camp is saved")
+	for m in get_nodes_in_group(&"monster") + get_nodes_in_group(&"pickup"):
+		m.queue_free()
+	player.max_health = 100.0
+	player.health = minf(health, 100.0)
+	player.global_position = was
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	for i in 30:
+		await physics_frame
+	hordes.set_process(true)

@@ -6,13 +6,6 @@
 [ext_resource type="Resource" path="res://data/items/nuts.tres" id="4_ota3w"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/hud/season_autumn.png" id="5_3p3do"]
 [ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_rc8q8"]
-[ext_resource type="Resource" path="res://data/monsters/slime.tres" id="7_gu1d6"]
-[ext_resource type="Resource" path="res://data/monsters/wolf.tres" id="8_v1rbj"]
-[ext_resource type="Resource" path="res://data/monsters/rootling.tres" id="9_w80gp"]
-[ext_resource type="Resource" path="res://data/monsters/autumn_rootling.tres" id="10_020kl"]
-[ext_resource type="Resource" path="res://data/monsters/spider.tres" id="11_0j8ir"]
-[ext_resource type="Resource" path="res://data/monsters/boar.tres" id="12_ceqg1"]
-[ext_resource type="Resource" path="res://data/monsters/goblin.tres" id="13_dvm3o"]
 [ext_resource type="Script" path="res://game/seasons/season_data.gd" id="14_5n6eg"]
 [ext_resource type="Resource" path="res://data/items/turnip_seeds.tres" id="15_na2he"]
 [ext_resource type="Resource" path="res://data/items/cabbage_seeds.tres" id="16_tms7y"]
@@ -25,9 +18,9 @@ display_name = "Autumn"
 omen = "Fog in the morning, wolves at dusk"
 mark = ExtResource("5_3p3do")
 color = Color(0.7529412, 0.47843137, 0.23529412, 1)
-monsters = Array[ExtResource("6_rc8q8")]([ExtResource("7_gu1d6"), ExtResource("8_v1rbj"), ExtResource("9_w80gp"), ExtResource("10_020kl"), ExtResource("11_0j8ir"), ExtResource("12_ceqg1"), ExtResource("13_dvm3o")])
-monster_counts = PackedInt32Array(26, 27, 18, 9, 12, 18, 12)
-monster_packs = PackedInt32Array(2, 3, 1, 1, 1, 2, 3)
+monsters = Array[ExtResource("6_rc8q8")]([])
+monster_counts = PackedInt32Array()
+monster_packs = PackedInt32Array()
 critters = {
 &"duck": 1.3,
 &"heron": 1.0,

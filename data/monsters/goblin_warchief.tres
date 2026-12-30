@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_s1x81"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_0bu4x"]
+[ext_resource type="Resource" path="res://data/items/war_token.tres" id="3_srpjp"]
+[ext_resource type="Resource" path="res://data/items/crude_iron.tres" id="4_4rt34"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="5_si3t3"]
+[ext_resource type="Resource" path="res://data/items/witch_ember.tres" id="6_ck4y8"]
+[ext_resource type="Resource" path="res://data/items/goblin_tooth.tres" id="7_tuhmd"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_2mkhr"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_grunt.tres" id="9_q5xo4"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="10_hg4kg"]
+
+[sub_resource type="Resource" id="Resource_nlydd"]
+script = ExtResource("8_2mkhr")
+id = &"cleave"
+clip = "cleave"
+damage = 13.0
+reach = 56.0
+width = 175.0
+to_range = 50.0
+cooldown = 1.2
+rest = 1.0
+next = Array[StringName]([&"backhand"])
+next_chance = 0.75
+lunge = 90.0
+push = 90.0
+shake = 0.8
+
+[sub_resource type="Resource" id="Resource_1106e"]
+script = ExtResource("8_2mkhr")
+id = &"backhand"
+clip = "backhand"
+damage = 13.0
+reach = 56.0
+width = 175.0
+to_range = 62.0
+rest = 1.1
+next = Array[StringName]([&"split", &"whirl"])
+next_chance = 0.5
+only_next = true
+lunge = 110.0
+push = 110.0
+shake = 0.8
+
+[sub_resource type="Resource" id="Resource_owt0i"]
+script = ExtResource("8_2mkhr")
+id = &"split"
+kind = 1
+clip = "slam"
+speed = 1.05
+damage = 18.0
+reach = 128.0
+width = 11.0
+to_range = 118.0
+cooldown = 6.0
+rest = 1.5
+push = 120.0
+shake = 3.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_u3gng"]
+script = ExtResource("8_2mkhr")
+id = &"leap"
+kind = 3
+clip = "leap"
+damage = 18.0
+reach = 165.0
+width = 36.0
+from_range = 58.0
+to_range = 180.0
+cooldown = 8.0
+weight = 1.6
+rest = 1.5
+push = 170.0
+shake = 3.6
+sign = true
+
+[sub_resource type="Resource" id="Resource_smpp7"]
+script = ExtResource("8_2mkhr")
+id = &"war_cry"
+kind = 10
+clip = "roar"
+to_range = 320.0
+cooldown = 28.0
+weight = 8.0
+rest = 0.6
+below = 0.75
+count = 3
+calls = ExtResource("9_q5xo4")
+shake = 1.6
+
+[sub_resource type="Resource" id="Resource_0vjok"]
+script = ExtResource("8_2mkhr")
+id = &"whirl"
+kind = 9
+clip = "cleave"
+speed = 0.62
+damage = 11.0
+reach = 50.0
+to_range = 90.0
+cooldown = 13.0
+weight = 2.0
+rest = 2.4
+below = 0.5
+late = 2.4
+push = 130.0
+
+[resource]
+script = ExtResource("10_hg4kg")
+id = &"goblin_warchief"
+display_name = "Goblin Warchief"
+book_order = 26
+kind = "Goblin"
+habitat = "The big tent of a camp"
+lore = "Every goblin wants to be chief. This one still is. His armor comes from knights who came to his camp before you."
+advice = "He comes out when his camp has fallen. One swing is followed by the next, so do not step in after the first. At half his health he gets angry and spins. After the spin he is tired: that is your time."
+max_health = 340.0
+multipliers = {
+&"blood": 1.2,
+&"blunt": 1.1,
+&"bone": 1.2,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.2,
+&"frost": 1.1,
+&"holy": 1.2,
+&"lightning": 1.3,
+&"nature": 1.2,
+&"pierce": 1.1,
+&"poison": 1.2,
+&"slash": 0.9,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 10.0
+armor = 6.0
+max_poise = 130.0
+poise_resistance = 0.2
+poise_regen = 7.0
+vulnerable_time = 3.6
+stagger_resistance = 9.0
+interrupt_resistance = 9.0
+cc_resistance = 0.7
+is_boss = true
+hurt_side = Rect2(-12, -46, 24, 46)
+hurt_front = Rect2(-15, -46, 30, 46)
+ground_side = Vector2(12, 7)
+ground_front = Vector2(12, 7)
+damage = 13.0
+chase_speed = 54.0
+aggro_radius = 190.0
+leash_radius = 420.0
+attack_range = 38.0
+brain = ExtResource("1_s1x81")
+body = "chief"
+moves = Array[ExtResource("8_2mkhr")]([SubResource("Resource_nlydd"), SubResource("Resource_1106e"), SubResource("Resource_owt0i"), SubResource("Resource_u3gng"), SubResource("Resource_smpp7"), SubResource("Resource_0vjok")])
+drop_items = Array[ExtResource("2_0bu4x")]([ExtResource("3_srpjp"), ExtResource("4_4rt34"), ExtResource("5_si3t3"), ExtResource("6_ck4y8"), ExtResource("7_tuhmd")])
+drop_chances = PackedFloat32Array(1, 1, 1, 0.6, 1)
+drop_min = PackedInt32Array(1, 3, 25, 1, 2)
+drop_max = PackedInt32Array(1, 5, 45, 2, 4)
+mirror_west = false
+body_radius = 9.0
+shadow_width = 30.0
+bar_height = 56.0

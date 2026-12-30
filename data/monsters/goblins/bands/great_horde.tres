@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_q2qfo"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_grunt.tres" id="2_0y0xa"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_spearman.tres" id="3_xatxj"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_archer.tres" id="4_qnmhy"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_shaman.tres" id="5_yp1qf"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_brute.tres" id="6_111m7"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="7_5ur2a"]
+
+[resource]
+script = ExtResource("7_5ur2a")
+id = &"great_horde"
+kinds = Array[ExtResource("1_q2qfo")]([ExtResource("2_0y0xa"), ExtResource("3_xatxj"), ExtResource("4_qnmhy"), ExtResource("5_yp1qf"), ExtResource("6_111m7")])
+least = PackedInt32Array(5, 2, 2, 1, 1)
+most = PackedInt32Array(7, 3, 3, 1, 1)
+weight = 0.6
+from_town = 90.0

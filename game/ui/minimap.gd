@@ -493,6 +493,8 @@ func _update_name() -> void:
 		_name_label.text = String(pond.get_meta(&"pond_name", "POND"))
 	elif in_yard:
 		_name_label.text = OldGraveyard.NAME
+	elif not GoblinCamp.near(Vector2(_player.current_cell())).is_empty():
+		_name_label.text = "Goblin camp"
 	else:
 		_name_label.text = river if river != "" else region
 	_sub_label.text = region if at_camp or pond or in_yard or river != "" else "WILDS"

@@ -4,12 +4,14 @@ extends CanvasLayer
 ## gold lines, and one line on what it brings.
 
 const FONT := preload("res://assets/fonts/silkscreen.woff2")
+const HAND := preload("res://assets/fonts/grenze_gotisch.woff2")
 const HOLD := 4.2
 
 var title: String = ""
 var line: String = ""
 var tone: Color = Color.WHITE
 var mark: Texture2D
+var plain: bool = false ## in the hand people write here, and never all capitals
 var _time: float = 0.0
 var _view: Control
 
@@ -19,7 +21,7 @@ static func show_for(tree: SceneTree, season: SeasonData) -> void:
 
 
 ## Any great news in the same way.
-static func announce(tree: SceneTree, what: String, about: String, color: Color, sign_: Texture2D = null) -> void:
+static func announce(tree: SceneTree, what: String, about: String, color: Color, sign_: Texture2D = null, plain: bool = false) -> void:
 	for old in tree.get_nodes_in_group(&"season_card"):
 		old.queue_free()
 	var card := SeasonCard.new()
@@ -27,6 +29,7 @@ static func announce(tree: SceneTree, what: String, about: String, color: Color,
 	card.line = about
 	card.tone = color
 	card.mark = sign_
+	card.plain = plain
 	tree.root.add_child(card)
 
 
@@ -48,7 +51,22 @@ func _process(delta: float) -> void:
 	_view.queue_redraw()
 
 
+func _draw_plain() -> void:
+	var a := smoothstep(0.0, 0.5, _time) * (1.0 - smoothstep(2.6, 3.6, _time))
+	var mid := roundf(_view.size.x / 2.0)
+	for i in 5:
+		_view.draw_rect(Rect2(mid - 130 + i * 14, 38 + i, 260 - i * 28, 44 - i * 2), Color(0.03, 0.02, 0.02, 0.07 * a))
+	for q: Array in [[title, 60.0, 24, Color(tone.lightened(0.15), a)], [line, 76.0, 13, Color(0.91, 0.86, 0.75, a)]]:
+		var w := HAND.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, q[2]).x
+		var at := Vector2(roundf(mid - w / 2.0), q[1])
+		_view.draw_string_outline(HAND, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, q[2], 5, Color(0.07, 0.04, 0.03, a))
+		_view.draw_string(HAND, at, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, q[2], q[3])
+
+
 func _draw_card() -> void:
+	if plain:
+		_draw_plain()
+		return
 	var a := smoothstep(0.0, 0.8, _time) * (1.0 - smoothstep(HOLD, HOLD + 1.6, _time))
 	var w := _view.size.x
 	var mid := roundf(w / 2.0)

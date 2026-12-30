@@ -184,19 +184,9 @@ func _physics_process(delta: float) -> void:
 			if to.length() <= 3.0 or _timer <= 0.0:
 				_idle(randf_range(1.0, 3.5))
 		State.CHASE:
-			var to := _player.global_position - global_position
-			if room_to_player() > _from_edge(data.attack_range) * 0.6:
-				want = to.normalized() * data.chase_speed
-			else:
-				_face(to) # close enough: it squares up instead of walking into him
+			want = _chase_way(delta)
 		State.ATTACK:
-			if data.attack_hit_frame < 0 and not _hit_done and _timer <= 0.0:
-				_land_hit()
-			if _hit_done and _timer <= -0.35 and data.attack_hit_frame < 0:
-				_end_attack()
-			elif _timer < -ATTACK_LIMIT:
-				_end_attack()
-			_strike(delta)
+			_attacking(delta)
 		State.HURT, State.STUNNED:
 			if _timer <= 0.0:
 				state = State.CHASE
@@ -214,6 +204,34 @@ func _physics_process(delta: float) -> void:
 	_animate(delta, want.length() > 1.0)
 	_fade_marks(delta)
 	_animate_dazed(delta)
+
+
+## Where it wants to go while it is after him, px a second.
+func _chase_way(_delta: float) -> Vector2:
+	var to := _player.global_position - global_position
+	if room_to_player() > _from_edge(data.attack_range) * 0.6:
+		return to.normalized() * data.chase_speed
+	_face(to) # close enough: it squares up instead of walking into him
+	return Vector2.ZERO
+
+
+func _attacking(delta: float) -> void:
+	if data.attack_hit_frame < 0 and not _hit_done and _timer <= 0.0:
+		_land_hit()
+	if _hit_done and _timer <= -0.35 and data.attack_hit_frame < 0:
+		_end_attack()
+	elif _timer < -ATTACK_LIMIT:
+		_end_attack()
+	_strike(delta)
+
+
+## What a mate's copy has to know of its clip (Coop), and which of its kind it is (its look is drawn from that number).
+func net_frame() -> int:
+	return _sprite.frame
+
+
+func look_number() -> int:
+	return 0
 
 
 ## The bars and the red flash wear off.

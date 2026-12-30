@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/goblin_wall.png" id="1_8mly3"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_wxnft"]
+points = PackedVector2Array(-27, 0, 27, 0, 27, -6, 25, -8, -25, -8, -27, -6)
+
+[node name="GoblinWall" type="Node2D" unique_id=1701289164]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=622608286]
+texture = ExtResource("1_8mly3")
+centered = false
+offset = Vector2(-29, -40)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=687383397]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1708070940]
+shape = SubResource("ConvexPolygonShape2D_wxnft")

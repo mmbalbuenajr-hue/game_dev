@@ -1,0 +1,12 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/guard_clash_1.wav" id="1_mc310"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/guard_clash_2.wav" id="2_xed3h"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/guard_clash_3.wav" id="3_1wbma"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("1_mc310")
+stream_1/stream = ExtResource("2_xed3h")
+stream_2/stream = ExtResource("3_1wbma")

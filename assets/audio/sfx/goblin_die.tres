@@ -1,0 +1,14 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_die_1.wav" id="1_rypor"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_die_2.wav" id="2_nc18l"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_die_3.wav" id="3_hsgwo"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_die_4.wav" id="4_3lrnv"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 4
+stream_0/stream = ExtResource("1_rypor")
+stream_1/stream = ExtResource("2_nc18l")
+stream_2/stream = ExtResource("3_hsgwo")
+stream_3/stream = ExtResource("4_3lrnv")

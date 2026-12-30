@@ -48280,9 +48280,6 @@ script = ExtResource("110_j24os")
 
 [node name="MonsterSpawner" type="Node2D" parent="." unique_id=1228549253]
 script = ExtResource("111_egigs")
-species = Array[ExtResource("112_c3cna")]([ExtResource("113_hmqrk"), ExtResource("114_e0ged"), ExtResource("115_i5kuh")])
-counts = PackedInt32Array(36, 18, 24)
-pack_sizes = PackedInt32Array(2, 3, 1)
 rng_seed = 2026
 
 [node name="CritterSpawner" type="Node2D" parent="." unique_id=1945892136]

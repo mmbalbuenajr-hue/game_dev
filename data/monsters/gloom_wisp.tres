@@ -62,3 +62,4 @@ bouncy = true
 shadow_width = 12.0
 bar_height = 42.0
 attack_hit_frame = 4
+gone = true

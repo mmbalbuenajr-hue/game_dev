@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/crude_iron.png" id="1_mv44m"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_huuwp"]
+
+[resource]
+script = ExtResource("2_huuwp")
+id = &"crude_iron"
+display_name = "Crude Iron"
+description = "Bad iron from a goblin's fire. Melt it again and it is good iron."
+icon = ExtResource("1_mv44m")
+max_stack = 9999

@@ -1,0 +1,10 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/guard_ready_1.wav" id="1_bm3co"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/guard_ready_2.wav" id="2_8l2hl"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 2
+stream_0/stream = ExtResource("1_bm3co")
+stream_1/stream = ExtResource("2_8l2hl")

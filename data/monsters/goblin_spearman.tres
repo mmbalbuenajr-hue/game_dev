@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_ya8bp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ts10e"]
+[ext_resource type="Resource" path="res://data/items/goblin_tooth.tres" id="3_icfhk"]
+[ext_resource type="Resource" path="res://data/items/crude_iron.tres" id="4_uydjx"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="5_8ng7n"]
+[ext_resource type="Resource" path="res://data/items/tattered_leather.tres" id="6_utra4"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="7_u1krr"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_y8rfm"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_43gxb"]
+
+[sub_resource type="Resource" id="Resource_8vo54"]
+script = ExtResource("8_y8rfm")
+id = &"thrust"
+kind = 1
+clip = "thrust"
+damage = 7.0
+reach = 44.0
+width = 5.0
+to_range = 42.0
+cooldown = 1.0
+rest = 1.0
+lunge = 85.0
+
+[sub_resource type="Resource" id="Resource_e3gmy"]
+script = ExtResource("8_y8rfm")
+id = &"thrusts"
+kind = 1
+clip = "thrusts"
+damage = 6.0
+reach = 44.0
+width = 5.0
+to_range = 46.0
+cooldown = 6.0
+weight = 0.8
+rest = 1.4
+lunge = 105.0
+
+[resource]
+script = ExtResource("9_43gxb")
+id = &"goblin_spearman"
+display_name = "Goblin Spearman"
+book_order = 22
+kind = "Goblin"
+habitat = "Hordes and camps"
+lore = "He was a grunt once, and he lived. So they gave him a helmet, a shield and a long stick with something sharp on it."
+advice = "His shield stops cuts from the front. Hit it with something blunt, or get behind him. Some of them stab twice."
+max_health = 26.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 1.4,
+&"bone": 1.2,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.2,
+&"frost": 1.1,
+&"holy": 1.2,
+&"lightning": 1.3,
+&"nature": 1.6,
+&"pierce": 1.0,
+&"poison": 1.7,
+&"slash": 1.0,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 100.0
+armor = 2.0
+max_poise = 24.0
+poise_regen = 7.0
+vulnerable_time = 2.0
+stagger_resistance = 0.8
+interrupt_resistance = 1.3
+hurt_side = Rect2(-8, -25, 16, 25)
+hurt_front = Rect2(-9, -25, 18, 25)
+ground_side = Vector2(7, 4.5)
+ground_front = Vector2(7, 4.5)
+damage = 7.0
+chase_speed = 52.0
+aggro_radius = 125.0
+leash_radius = 340.0
+attack_range = 32.0
+brain = ExtResource("1_ya8bp")
+body = "spear"
+moves = Array[ExtResource("8_y8rfm")]([SubResource("Resource_8vo54"), SubResource("Resource_e3gmy")])
+guard = 0.7
+drop_items = Array[ExtResource("2_ts10e")]([ExtResource("3_icfhk"), ExtResource("4_uydjx"), ExtResource("5_8ng7n"), ExtResource("6_utra4"), ExtResource("7_u1krr")])
+drop_chances = PackedFloat32Array(0.5, 0.4, 0.6, 0.35, 0.08)
+drop_min = PackedInt32Array(1, 1, 2, 1, 1)
+drop_max = PackedInt32Array(1, 1, 4, 1, 1)
+mirror_west = false
+body_radius = 5.5
+shadow_width = 16.0
+bar_height = 32.0

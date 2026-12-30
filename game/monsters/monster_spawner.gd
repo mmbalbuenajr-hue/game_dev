@@ -69,7 +69,7 @@ func _spawn_all() -> void:
 ## Kinds and numbers of the season there is now.
 func _take_season() -> void:
 	var now := Seasons.now(get_tree())
-	if now == null or now.monsters.is_empty():
+	if now == null:
 		return
 	species = now.monsters.duplicate()
 	counts = now.monster_counts.duplicate()
@@ -89,6 +89,9 @@ func _process(delta: float) -> void:
 ## The season's monsters at once (testing: Seasons.jump_to); those in sight stay.
 func renew() -> void:
 	_take_season()
+	var hordes := GoblinHordes.of(get_tree())
+	if hordes:
+		hordes.renew()
 	turn_over(1000) # those that don't belong go
 	turn_over.call_deferred(1000)
 
@@ -217,11 +220,13 @@ func is_free(at: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_point(query, 1).is_empty()
 
 
-func spawn(data: MonsterData, at: Vector2) -> Monster:
+## `number`: which one of its kind (a goblin's look is drawn from it); -1 = any.
+func spawn(data: MonsterData, at: Vector2, number: int = -1) -> Monster:
 	var m := CharacterBody2D.new()
 	m.name = String(data.id).capitalize().replace(" ", "")
 	m.set_script(data.brain if data.brain else MONSTER_SCRIPT)
 	m.set(&"data", data)
+	m.set_meta(&"number", number if number >= 0 else _rng.randi() % 60000)
 	m.position = at
 	_entities.add_child(m, true)
 	(m as Monster).died.connect(_on_died)

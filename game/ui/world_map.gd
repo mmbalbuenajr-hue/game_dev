@@ -238,6 +238,8 @@ func _find_signs() -> void:
 			_signs.append([sign_, at, name_, size_, told])
 	if px >= 0.7:
 		for node in get_tree().get_nodes_in_group(&"map_icon"):
+			if node is GoblinFire:
+				continue # (camps are shown below, near or far)
 			var world := (node as Node2D).global_position
 			if _minimap.is_explored(Vector2i((world / Minimap.TILE).floor())):
 				var kind := String(node.get_meta(&"map_icon", ""))
@@ -255,6 +257,11 @@ func _find_signs() -> void:
 	var yard := OldGraveyard.AT.get_center() # once he has been there
 	if get_tree().get_first_node_in_group(&"old_graveyard") and _minimap.is_explored(yard):
 		add.call(&"graves", Vector2(yard * Minimap.TILE), HudArt.plain(OldGraveyard.NAME), big, true)
+	var camps := GoblinCamps.of(get_tree())
+	if camps:
+		for s: Dictionary in GoblinCamp.sites(): # those he has seen
+			if _minimap.is_explored(s["at"]):
+				add.call(&"den", GoblinCamp.middle(s), "Goblin camp, empty now" if camps.has_fallen(s["i"]) else "Goblin camp", big * (0.75 if camps.has_fallen(s["i"]) else 1.0))
 	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
 	if town:
 		for m in town.rumours.marks: # heard of in the tavern

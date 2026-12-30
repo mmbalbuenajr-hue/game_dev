@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/goblin_loot.png" id="1_841re"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_dol7i"]
+points = PackedVector2Array(-21, 0, 21, 0, 21, -10, 19, -12, -19, -12, -21, -10)
+
+[node name="GoblinLoot" type="Node2D" unique_id=2118813479]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=781874105]
+texture = ExtResource("1_841re")
+centered = false
+offset = Vector2(-26, -28)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=263599912]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=882449259]
+shape = SubResource("ConvexPolygonShape2D_dol7i")

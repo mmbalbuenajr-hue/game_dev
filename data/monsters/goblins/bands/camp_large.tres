@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_thkn2"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_grunt.tres" id="2_yoloe"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_spearman.tres" id="3_w1u35"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_archer.tres" id="4_ywn5o"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_shaman.tres" id="5_48cib"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_brute.tres" id="6_vu5vb"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="7_x1e54"]
+
+[resource]
+script = ExtResource("7_x1e54")
+id = &"camp_large"
+kinds = Array[ExtResource("1_thkn2")]([ExtResource("2_yoloe"), ExtResource("3_w1u35"), ExtResource("4_ywn5o"), ExtResource("5_48cib"), ExtResource("6_vu5vb")])
+least = PackedInt32Array(6, 3, 3, 1, 1)
+most = PackedInt32Array(7, 4, 3, 2, 1)
+camp = true

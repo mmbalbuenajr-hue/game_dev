@@ -1,0 +1,12 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pin_thrust_1.wav" id="1_cy841"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pin_thrust_2.wav" id="2_c2fvj"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pin_thrust_3.wav" id="3_d2dkq"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("1_cy841")
+stream_1/stream = ExtResource("2_c2fvj")
+stream_2/stream = ExtResource("3_d2dkq")

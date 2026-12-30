@@ -1,0 +1,16 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_snarl_1.wav" id="1_nxc3c"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_snarl_2.wav" id="2_laktf"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_snarl_3.wav" id="3_xv2ir"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_snarl_4.wav" id="4_qqkvs"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/goblin_snarl_5.wav" id="5_3q8tf"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 5
+stream_0/stream = ExtResource("1_nxc3c")
+stream_1/stream = ExtResource("2_laktf")
+stream_2/stream = ExtResource("3_xv2ir")
+stream_3/stream = ExtResource("4_qqkvs")
+stream_4/stream = ExtResource("5_3q8tf")

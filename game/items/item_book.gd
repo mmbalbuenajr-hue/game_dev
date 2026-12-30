@@ -114,7 +114,11 @@ func prepare() -> void:
 					if item.food_group == part.any_of:
 						_use(item, r.result)
 	var bestiary := get_parent() as Bestiary
+	for q: Array in GoblinCamps.PLUNDER:
+		_from(_named(all, StringName(q[0])), "Plunder in goblin camps")
 	for m in bestiary.kinds if bestiary else ([] as Array[MonsterData]):
+		if m.gone:
+			continue
 		for i in m.drop_items.size():
 			if m.drop_items[i]:
 				_from(m.drop_items[i], "%s  %d%%" % [m.display_name, roundi(m.drop_chances[i] * 100.0)], m.id)

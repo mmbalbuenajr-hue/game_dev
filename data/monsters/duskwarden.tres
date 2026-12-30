@@ -73,3 +73,4 @@ body_radius = 16.0
 shadow_width = 58.0
 bar_height = 104.0
 attack_hit_frame = 5
+gone = true

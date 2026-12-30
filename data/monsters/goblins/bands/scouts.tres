@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_cp4wk"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_grunt.tres" id="2_dsed6"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_archer.tres" id="3_xvdkh"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="4_aiw7e"]
+
+[resource]
+script = ExtResource("4_aiw7e")
+id = &"scouts"
+kinds = Array[ExtResource("1_cp4wk")]([ExtResource("2_dsed6"), ExtResource("3_xvdkh")])
+least = PackedInt32Array(3, 0)
+most = PackedInt32Array(4, 1)
+weight = 1.2

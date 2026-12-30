@@ -1,0 +1,66 @@
+{
+ "goblin_tent": {
+  "size": [
+   114,
+   98
+  ],
+  "half": 48,
+  "deep": 26
+ },
+ "goblin_lean": {
+  "size": [
+   64,
+   46
+  ],
+  "half": 26,
+  "deep": 14
+ },
+ "goblin_totem": {
+  "size": [
+   46,
+   80
+  ],
+  "half": 9,
+  "deep": 9
+ },
+ "goblin_tower": {
+  "size": [
+   56,
+   78
+  ],
+  "half": 23,
+  "deep": 14
+ },
+ "goblin_wall": {
+  "size": [
+   58,
+   42
+  ],
+  "half": 27,
+  "deep": 8
+ },
+ "goblin_pot": {
+  "size": [
+   44,
+   47
+  ],
+  "half": 18,
+  "deep": 12
+ },
+ "goblin_loot": {
+  "size": [
+   52,
+   30
+  ],
+  "half": 21,
+  "deep": 12
+ },
+ "goblin_cage": {
+  "size": [
+   40,
+   44
+  ],
+  "half": 17,
+  "deep": 14
+ }
+}

@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_asotb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_5ulb6"]
+[ext_resource type="Resource" path="res://data/items/goblin_tooth.tres" id="3_inr6m"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_dc0yq"]
+[ext_resource type="Resource" path="res://data/items/tattered_leather.tres" id="5_si6du"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="6_pw6kb"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="7_tq6ai"]
+[ext_resource type="Resource" path="res://data/items/torch.tres" id="8_r1y3e"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="9_nr7q4"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="10_k3eyh"]
+
+[sub_resource type="Resource" id="Resource_bhayb"]
+script = ExtResource("9_nr7q4")
+id = &"chop"
+reach = 27.0
+width = 100.0
+to_range = 25.0
+cooldown = 1.0
+rest = 1.1
+lunge = 90.0
+
+[sub_resource type="Resource" id="Resource_j6y0i"]
+script = ExtResource("9_nr7q4")
+id = &"leap"
+kind = 3
+clip = "leap"
+damage = 7.0
+reach = 72.0
+width = 15.0
+from_range = 36.0
+to_range = 76.0
+cooldown = 7.0
+weight = 0.7
+rest = 1.4
+push = 40.0
+
+[resource]
+script = ExtResource("10_k3eyh")
+id = &"goblin_grunt"
+display_name = "Goblin Grunt"
+book_order = 21
+kind = "Goblin"
+habitat = "Everywhere in the forest, never alone"
+lore = "Small, hungry and many. A grunt gets the worst food and the oldest knife. He is brave as long as somebody bigger stands behind him."
+advice = "He lifts his blade high before he chops: step to the side. When he bends low, he will jump at you. Kill his leader and he runs."
+max_health = 17.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 1.0,
+&"bone": 1.2,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.2,
+&"frost": 1.1,
+&"holy": 1.2,
+&"lightning": 1.3,
+&"nature": 1.6,
+&"pierce": 1.2,
+&"poison": 1.7,
+&"slash": 1.3,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 135.0
+max_poise = 14.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.5
+hurt_side = Rect2(-7, -23, 14, 23)
+hurt_front = Rect2(-8, -23, 16, 23)
+ground_side = Vector2(6, 4)
+ground_front = Vector2(6, 4)
+wander_speed = 22.0
+chase_speed = 62.0
+aggro_radius = 125.0
+leash_radius = 340.0
+attack_range = 20.0
+brain = ExtResource("1_asotb")
+body = "grunt"
+moves = Array[ExtResource("9_nr7q4")]([SubResource("Resource_bhayb"), SubResource("Resource_j6y0i")])
+drop_items = Array[ExtResource("2_5ulb6")]([ExtResource("3_inr6m"), ExtResource("4_dc0yq"), ExtResource("5_si6du"), ExtResource("6_pw6kb"), ExtResource("7_tq6ai"), ExtResource("8_r1y3e")])
+drop_chances = PackedFloat32Array(0.55, 0.5, 0.3, 0.1, 0.08, 0.05)
+drop_min = PackedInt32Array(1, 1, 1, 1, 1, 1)
+drop_max = PackedInt32Array(1, 3, 1, 1, 1, 1)
+mirror_west = false
+bar_height = 30.0

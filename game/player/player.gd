@@ -1416,7 +1416,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	var dealt := amount * (1.0 - resistance()) * (kneeling_damage if _guard_broken > 0.0 else 1.0)
 	_invulnerable = invulnerable_time
 	_flash = 1.0
-	_knock = (global_position - from).normalized() * hit_knockback
+	_knock = (global_position - from).normalized() * (hit_knockback + (attacker.pushes() if attacker is Goblin else 0.0))
 	hurt.emit(dealt)
 	take_damage(dealt)
 	if mount and _knocked_out <= 0.0 and dealt >= max_health * mount.data.thrown_by:

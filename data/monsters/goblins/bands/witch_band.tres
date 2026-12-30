@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_gae42"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_grunt.tres" id="2_jh8kb"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_spearman.tres" id="3_jev0r"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_archer.tres" id="4_lhj3l"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_shaman.tres" id="5_d8is7"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="6_d8e6r"]
+
+[resource]
+script = ExtResource("6_d8e6r")
+id = &"witch_band"
+kinds = Array[ExtResource("1_gae42")]([ExtResource("2_jh8kb"), ExtResource("3_jev0r"), ExtResource("4_lhj3l"), ExtResource("5_d8is7")])
+least = PackedInt32Array(4, 1, 1, 1)
+most = PackedInt32Array(5, 2, 1, 1)
+from_town = 40.0

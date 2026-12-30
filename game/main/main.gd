@@ -14,6 +14,8 @@ func _ready() -> void:
 	map.add_child(treasure)
 	map.move_child(treasure, map.get_node(^"Entities").get_index())
 	add_child(OldGraveyard.new())
+	add_child(GoblinHordes.new())
+	add_child(GoblinCamps.new())
 	$HUD.add_child(RelationDebugPanel.new())
 	$HUD.add_child(RigBench.new())
 	$HUD.add_child(Armoury.new())

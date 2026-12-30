@@ -129,8 +129,8 @@ func _host() -> void:
 	wolf.queue_free()
 	# one that hits her
 	await create_timer(1.0).timeout
-	var root_m := spawner.spawn(load("res://data/monsters/rootling.tres") as MonsterData, body.knight.global_position + Vector2(24, 0))
-	_check(await _until(func() -> bool: return body.health_share < 0.99, 20.0), "a rootling goes for her and hurts her (%.2f)" % body.health_share)
+	var root_m := spawner.spawn(load("res://data/monsters/goblin_brute.tres") as MonsterData, body.knight.global_position + Vector2(24, 0), 1234)
+	_check(await _until(func() -> bool: return body.health_share < 0.99, 20.0), "a goblin brute goes for her and hurts her (%.2f)" % body.health_share)
 	_check(root_m._player == body.knight, "it minds the nearest hunter")
 	var crush := load("res://data/attacks/crushing_slash.tres") as AttackData
 	AttackResolver.hit(root_m, crush, load("res://data/items/knight_sword.tres") as ItemData, p, p.global_position)
@@ -388,7 +388,9 @@ func _guest() -> void:
 	# the rootling
 	p.set_combat_stance(false, false)
 	var before := p.health
-	_check(await _until(func() -> bool: return p.health < before, 25.0), "a rootling hurts her (%.0f)" % p.health)
+	_check(await _until(func() -> bool: return get_nodes_in_group(&"monster").any(func(m: Monster) -> bool: return m is Goblin and m.puppet and (m as Goblin).number == 1234), 25.0), "a goblin brute comes, the same one the host sees")
+	_check(await _until(func() -> bool: return get_nodes_in_group(&"monster").any(func(m: Monster) -> bool: return m is Goblin and m.puppet and (m as Goblin)._move != null), 25.0), "she sees him swing")
+	_check(await _until(func() -> bool: return p.health < before, 25.0), "he hurts her (%.0f)" % p.health)
 	_check(await _until(func() -> bool: return get_nodes_in_group(&"monster").any(func(m: Monster) -> bool: return m.puppet and m.is_weakened()), 6.0), "she sees that its armor is split")
 	await create_timer(1.2).timeout
 	p.set_combat_stance(true, false)
@@ -567,6 +569,7 @@ func _guest() -> void:
 	_check(not Coop.active(), "she leaves")
 	await create_timer(4.0).timeout
 	p = _player()
+	await _until(func() -> bool: return get_nodes_in_group(&"monster").size() > 40, 25.0)
 	_check(p != null and p.equipment.get_item(ItemData.Slot.PRIMARY) != null and get_nodes_in_group(&"monster").size() > 40,
 		"and plays on alone in a copy of the world, with monsters of its own (%d)" % get_nodes_in_group(&"monster").size())
 	_check((get_first_node_in_group(&"farm_land") as FarmLand).plots.size() == 2 and not paused, "with the same fields")

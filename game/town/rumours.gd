@@ -7,6 +7,7 @@ extends Node
 
 const COST := 3 ## gold for the drink
 const DAYS := 3
+const HORDES: Array[StringName] = [&"war_band", &"witch_band", &"spears"] ## what is behind such tracks
 const DENS := 2 ## at once
 const NEAR := 44.0 * 16.0 ## px from a hunter at which the den's beasts are really there
 const KINDS: Array[String] = ["chest", "den", "fish", "trade", "chest", "den"]
@@ -102,17 +103,14 @@ func _chest() -> String:
 func _den() -> String:
 	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var wilds := Wilds.of(get_tree())
-	if spawner == null or wilds == null or marks.size() >= DENS or spawner.species.is_empty():
+	if spawner == null or wilds == null or marks.size() >= DENS:
 		return ""
-	var by_number: Array = range(spawner.species.size()) # the rarest kinds the season has
-	by_number.sort_custom(func(a: int, b: int) -> bool: return spawner.counts[a] < spawner.counts[b])
-	var kind: MonsterData = spawner.species[by_number[randi() % mini(2, by_number.size())]]
 	for tries in 80:
 		var at := (TownPlan.SQUARE + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(75.0, 170.0)) * 16.0
 		if TownPlan.TOWN.grow(24).has_point(Home.tile_at(at)) or not wilds.is_open(at) or Fort.enclosed(get_tree(), at):
 			continue
-		marks.append({"at": at.round(), "id": kind.id, "until": _day() + DAYS})
-		return "I saw %s tracks to the %s. Be careful!" % [kind.display_name.to_lower(), way_to(at)]
+		marks.append({"at": at.round(), "id": HORDES[randi() % HORDES.size()], "until": _day() + DAYS})
+		return "I saw goblin tracks to the %s. Many feet! Be careful!" % way_to(at)
 	return ""
 
 
@@ -134,7 +132,11 @@ func _trade() -> String:
 	var shop: Settlement.Person = town.folk[&"jocelin"]
 	var best: Array = []
 	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
-	for kind in spawner.species if spawner else []:
+	var kinds: Array[MonsterData] = spawner.species.duplicate() if spawner else [] as Array[MonsterData]
+	var hordes := GoblinHordes.of(get_tree())
+	for b in hordes.bands if hordes else []:
+		kinds.append_array(b.kinds)
+	for kind in kinds:
 		for it: ItemData in kind.drop_items:
 			if it.id != Settlement.COIN and town.offer(it.id) >= 6 and int(shop.wares.get(it.id, 0)) < Settlement.STALL_STACK:
 				best.append(it)
@@ -169,20 +171,12 @@ func _process(delta: float) -> void:
 
 
 func _fill(m: Dictionary) -> void:
-	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
-	var i := -1
-	for k in spawner.species.size():
-		i = k if spawner.species[k].id == m["id"] else i
-	if i < 0: # their season is over
+	var hordes := GoblinHordes.of(get_tree())
+	var band := hordes.band_of(m["id"]) if hordes else null
+	if band == null: # (heard of before the goblins came)
 		marks.erase(m)
 		return
-	var beasts: Array = []
-	for tries in 60:
-		if beasts.size() >= maxi(spawner.pack_sizes[i], 1) + 2:
-			break
-		var at: Vector2 = (m["at"] as Vector2) + Vector2(randf_range(-70, 70), randf_range(-55, 55))
-		if spawner.is_free(at):
-			beasts.append(spawner.spawn(spawner.species[i], at))
+	var beasts: Array = hordes.put(band, m["at"], false)
 	if not beasts.is_empty():
 		m["beasts"] = beasts
 

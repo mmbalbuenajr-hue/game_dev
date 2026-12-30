@@ -2,7 +2,7 @@ class_name BossBar
 extends Control
 ## A boss's name and health across the top of the screen while one is near and awake.
 
-const FONT := preload("res://assets/fonts/silkscreen.woff2")
+const FONT := preload("res://assets/fonts/grenze_gotisch.woff2")
 const WIDE := 220.0
 const NEAR := 420.0
 
@@ -39,14 +39,15 @@ func _draw() -> void:
 	var wide := get_viewport_rect().size.x
 	var x := roundf((wide - WIDE) / 2.0)
 	var y := 24.0
-	var title := _boss.data.display_name.to_upper()
-	var w := FONT.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	draw_string_outline(FONT, Vector2(roundf((wide - w) / 2.0), y - 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color("0a0908"))
-	draw_string(FONT, Vector2(roundf((wide - w) / 2.0), y - 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("d8c0f0"))
+	var chief := _boss as Goblin
+	var title := GoblinCamps.called(chief.number) if chief else _boss.data.display_name
+	var w := FONT.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	draw_string_outline(FONT, Vector2(roundf((wide - w) / 2.0), y - 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color("0a0908"))
+	draw_string(FONT, Vector2(roundf((wide - w) / 2.0), y - 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e8d2a8"))
 	draw_rect(Rect2(x - 2, y - 2, WIDE + 4, 10), Color("0a0908"))
 	draw_rect(Rect2(x - 1, y - 1, WIDE + 2, 8), Color("6e5a34"), false, 1.0)
-	draw_rect(Rect2(x, y, WIDE, 6), Color("1c1424"))
-	draw_rect(Rect2(x, y, roundf(WIDE * _shown), 6), Color("d8a0e8"))
-	draw_rect(Rect2(x, y, roundf(WIDE * clampf(_boss.health / _boss.data.max_health, 0.0, 1.0)), 6), Color("8a3fa8"))
-	draw_rect(Rect2(x, y, roundf(WIDE * clampf(_boss.health / _boss.data.max_health, 0.0, 1.0)), 1), Color("b870d0"))
+	draw_rect(Rect2(x, y, WIDE, 6), Color("1a0e0c"))
+	draw_rect(Rect2(x, y, roundf(WIDE * _shown), 6), Color("e8b088"))
+	draw_rect(Rect2(x, y, roundf(WIDE * clampf(_boss.health / _boss.data.max_health, 0.0, 1.0)), 6), Color("8e1f1a"))
+	draw_rect(Rect2(x, y, roundf(WIDE * clampf(_boss.health / _boss.data.max_health, 0.0, 1.0)), 1), Color("c8483a"))
 	draw_rect(Rect2(x, y + 8, roundf(WIDE * clampf(_boss.poise / maxf(_boss.data.max_poise, 1.0), 0.0, 1.0)), 1), Color("e8d090"))

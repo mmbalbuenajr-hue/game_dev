@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/goblin_pot.png" id="1_dxu7n"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_ub6gm"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_y7en3"]
+points = PackedVector2Array(-18, 0, 18, 0, 18, -10, 16, -12, -16, -12, -18, -10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rpe51"]
+size = Vector2(38, 29)
+
+[node name="GoblinPot" type="Node2D" unique_id=152500265]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=365644376]
+texture = ExtResource("1_dxu7n")
+centered = false
+offset = Vector2(-22, -45)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1063436935]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=2014314240]
+shape = SubResource("ConvexPolygonShape2D_y7en3")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=848777337]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_ub6gm")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=679352191]
+position = Vector2(0, -26.5)
+shape = SubResource("RectangleShape2D_rpe51")

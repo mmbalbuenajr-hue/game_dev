@@ -70,6 +70,10 @@ func _init(tiles: Dictionary) -> void:
 	var stones: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/graveyard_props.json"))
 	for prop: String in stones:
 		_feet[prop] = Vector2(float(stones[prop]["half"]) * 2.0, stones[prop]["deep"])
+	var tents: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/goblin_camp_props.json"))
+	for prop: String in tents:
+		_feet[prop] = Vector2(float(tents[prop]["half"]) * 2.0, tents[prop]["deep"])
+	GoblinCamp.prepare(self)
 
 
 static func region_name(tile: Vector2i) -> String:
@@ -164,7 +168,7 @@ func road(at: Vector2) -> float:
 
 ## Bare dirt at a tile corner? (roads: those near, or null to look)
 func is_dirt(corner: Vector2, near_road: bool = true) -> bool:
-	return (_dirt.get_noise_2dv(corner) > 0.22 and not _kept(corner)) or _pond_shore(corner) < 2.2 or RiverMap.is_bare(corner, RiverMap.bank(corner)) or (near_road and road(corner) < ROAD_HALF) or OldGraveyard.trodden(corner)
+	return (_dirt.get_noise_2dv(corner) > 0.22 and not _kept(corner)) or _pond_shore(corner) < 2.2 or RiverMap.is_bare(corner, RiverMap.bank(corner)) or (near_road and road(corner) < ROAD_HALF) or OldGraveyard.trodden(corner) or GoblinCamp.trodden(corner)
 
 
 ## The graveyard's own ground: only its paths are bare.
@@ -220,7 +224,7 @@ func step(work: Dictionary) -> bool:
 				var w := road(at) if near_road else INF
 				work["bank"][i] = b
 				work["way"][i] = w
-				dirt.append((b < 2.2 and _pond_shore(at) < 2.2) or (b < 3.0 and RiverMap.is_bare(at, RiverMap.bank(at))) or w < ROAD_HALF or (_dirt.get_noise_2dv(at) > 0.22 and not _kept(at)) or OldGraveyard.trodden(at))
+				dirt.append((b < 2.2 and _pond_shore(at) < 2.2) or (b < 3.0 and RiverMap.is_bare(at, RiverMap.bank(at))) or w < ROAD_HALF or (_dirt.get_noise_2dv(at) > 0.22 and not _kept(at)) or OldGraveyard.trodden(at) or GoblinCamp.trodden(at))
 		work["row"] += 5
 		if work["row"] >= side:
 			work["stage"] = 1
@@ -247,7 +251,7 @@ func step(work: Dictionary) -> bool:
 					var i := y * side + x
 					var bits := (0 if dirt[i] else 1) | (0 if dirt[i + 1] else 2) | (0 if dirt[i + side] else 4) | (0 if dirt[i + side + 1] else 8)
 					tiles.append([cell, _wang[bits], alt if bits == 0 or bits == 15 else 0])
-					if not OldGraveyard.holds(cell): # (nothing grows there by chance)
+					if not OldGraveyard.holds(cell) and not GoblinCamp.holds(cell): # (nothing grows there by chance)
 						cells.append(Vector2i(x, y))
 			_graves(from, props, solid, ring, taken, rng)
 		2: # what stands there
@@ -312,9 +316,31 @@ func step(work: Dictionary) -> bool:
 
 ## What of the old graveyard lies in this chunk, and the grass between the stones.
 func _graves(from: Vector2i, props: Array, solid: Dictionary, ring: Dictionary, taken: Dictionary, rng: RandomNumberGenerator) -> void:
-	if not Rect2i(from, Vector2i(CHUNK, CHUNK)).grow(6).intersects(OldGraveyard.AT):
+	var here := Rect2i(from, Vector2i(CHUNK, CHUNK))
+	for corner: Vector2i in [from, from + Vector2i(CHUNK, 0), from + Vector2i(0, CHUNK), from + Vector2i(CHUNK, CHUNK)]: # (a chunk is smaller than a camp)
+		var camp := GoblinCamp.near(Vector2(corner))
+		if not camp.is_empty():
+			_stamp(GoblinCamp.things_of(camp), from, props, solid, ring, taken)
+			break
+	if not here.grow(6).intersects(OldGraveyard.AT):
 		return
-	for t: Array in OldGraveyard.things():
+	_stamp(OldGraveyard.things(), from, props, solid, ring, taken)
+	for y in CHUNK:
+		for x in CHUNK:
+			var cell := from + Vector2i(x, y)
+			if not OldGraveyard.holds(cell) or taken.has(Vector2i(x, y)) or OldGraveyard.trodden(Vector2(cell) + Vector2(0.5, 0.5)):
+				continue
+			var roll := rng.randf()
+			var spot := Vector2(cell * 16) + Vector2(rng.randi_range(3, 13), rng.randi_range(7, 15))
+			if roll < 0.3:
+				props.append(["grass_clump_%d" % rng.randi_range(1, 8), spot, rng.randf() < 0.5])
+			elif roll < 0.4:
+				props.append([["grass_tuft", "fern", "dead_bush", "mushrooms"][rng.randi() % 4], spot, rng.randf() < 0.5])
+
+
+## Puts a landmark's things into this chunk: [prop, foot, turned round, tile].
+func _stamp(things: Array, from: Vector2i, props: Array, solid: Dictionary, ring: Dictionary, taken: Dictionary) -> void:
+	for t: Array in things:
 		var foot: Vector2 = _feet[t[0]]
 		var at: Vector2 = t[1]
 		var under := Rect2i(t[3], Vector2i.ONE)
@@ -331,17 +357,6 @@ func _graves(from: Vector2i, props: Array, solid: Dictionary, ring: Dictionary, 
 						ring[c + Vector2i(k % 3 - 1, k / 3 - 1)] = true
 		if Rect2i(from, Vector2i(CHUNK, CHUNK)).has_point(t[3]):
 			props.append([t[0], at, t[2]])
-	for y in CHUNK:
-		for x in CHUNK:
-			var cell := from + Vector2i(x, y)
-			if not OldGraveyard.holds(cell) or taken.has(Vector2i(x, y)) or OldGraveyard.trodden(Vector2(cell) + Vector2(0.5, 0.5)):
-				continue
-			var roll := rng.randf()
-			var spot := Vector2(cell * 16) + Vector2(rng.randi_range(3, 13), rng.randi_range(7, 15))
-			if roll < 0.3:
-				props.append(["grass_clump_%d" % rng.randi_range(1, 8), spot, rng.randf() < 0.5])
-			elif roll < 0.4:
-				props.append([["grass_tuft", "fern", "dead_bush", "mushrooms"][rng.randi() % 4], spot, rng.randf() < 0.5])
 
 
 static func _base(cell: Vector2i) -> Vector2:

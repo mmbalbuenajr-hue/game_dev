@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_k37qp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_f4bpk"]
+[ext_resource type="Resource" path="res://data/items/crude_iron.tres" id="3_wa45x"]
+[ext_resource type="Resource" path="res://data/items/goblin_tooth.tres" id="4_e0jwx"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="5_a7661"]
+[ext_resource type="Resource" path="res://data/items/boar_hide.tres" id="6_wlah5"]
+[ext_resource type="Resource" path="res://data/items/boar_tusk.tres" id="7_ihokw"]
+[ext_resource type="Resource" path="res://data/items/boar_meat.tres" id="8_lvtva"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="9_ywcox"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="10_hr6tq"]
+
+[sub_resource type="Resource" id="Resource_a8fqw"]
+script = ExtResource("9_ywcox")
+id = &"sweep"
+clip = "sweep"
+damage = 12.0
+reach = 50.0
+width = 190.0
+to_range = 44.0
+cooldown = 2.2
+rest = 1.0
+next = Array[StringName]([&"slam"])
+next_chance = 0.4
+lunge = 60.0
+push = 150.0
+shake = 0.8
+
+[sub_resource type="Resource" id="Resource_p3faj"]
+script = ExtResource("9_ywcox")
+id = &"slam"
+kind = 2
+clip = "slam"
+damage = 16.0
+reach = 34.0
+width = 31.0
+to_range = 54.0
+cooldown = 4.0
+rest = 1.4
+push = 120.0
+shake = 2.6
+sign = true
+
+[sub_resource type="Resource" id="Resource_ibcud"]
+script = ExtResource("9_ywcox")
+id = &"charge"
+kind = 8
+clip = "bellow"
+damage = 15.0
+reach = 200.0
+width = 13.0
+from_range = 72.0
+to_range = 210.0
+cooldown = 10.0
+weight = 1.6
+rest = 1.6
+push = 250.0
+sign = true
+
+[resource]
+script = ExtResource("10_hr6tq")
+id = &"goblin_brute"
+display_name = "Goblin Brute"
+book_order = 25
+kind = "Goblin"
+habitat = "Camps and large hordes"
+lore = "Nobody knows why some goblins do not stop growing. The others give him food and stay out of his way. He carries a tree."
+advice = "The red circle shows where the club lands. When he stamps his feet, he will run at you: stand before a tree and step aside. The tree wins."
+max_health = 115.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 0.7,
+&"bone": 1.2,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.3,
+&"frost": 1.1,
+&"holy": 1.2,
+&"lightning": 1.3,
+&"nature": 1.6,
+&"pierce": 1.3,
+&"poison": 1.7,
+&"slash": 1.3,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 25.0
+armor = 4.0
+max_poise = 70.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.0
+stagger_resistance = 2.5
+interrupt_resistance = 4.0
+cc_resistance = 0.4
+hurt_side = Rect2(-13, -39, 26, 39)
+hurt_front = Rect2(-16, -39, 32, 39)
+ground_side = Vector2(13, 7)
+ground_front = Vector2(13, 7)
+damage = 12.0
+wander_speed = 16.0
+chase_speed = 44.0
+aggro_radius = 130.0
+leash_radius = 340.0
+attack_range = 34.0
+brain = ExtResource("1_k37qp")
+body = "brute"
+moves = Array[ExtResource("9_ywcox")]([SubResource("Resource_a8fqw"), SubResource("Resource_p3faj"), SubResource("Resource_ibcud")])
+drop_items = Array[ExtResource("2_f4bpk")]([ExtResource("3_wa45x"), ExtResource("4_e0jwx"), ExtResource("5_a7661"), ExtResource("6_wlah5"), ExtResource("7_ihokw"), ExtResource("8_lvtva")])
+drop_chances = PackedFloat32Array(0.8, 0.8, 0.9, 0.45, 0.4, 0.5)
+drop_min = PackedInt32Array(1, 1, 5, 1, 1, 1)
+drop_max = PackedInt32Array(3, 2, 11, 1, 2, 2)
+mirror_west = false
+body_radius = 9.0
+shadow_width = 32.0
+bar_height = 48.0

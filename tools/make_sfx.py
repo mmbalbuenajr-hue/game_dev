@@ -1257,6 +1257,225 @@ def storm_field(seed: int) -> np.ndarray:
     return finish((0.35 * buzz + snaps) * env, 0.4)
 
 
+# ------------------------------------------------------------------ the goblins, and Sword & Shield's skills 5 to 10
+
+def _growl(rng, dur, f0, f1, rasp, lo, hi, flutter=26.0):
+    """A throat: a buzzing tone from f0 to f1 Hz, torn by a flutter, through two formants."""
+    t = t_axis(dur)
+    u = t / dur
+    f = f0 + (f1 - f0) * u + f0 * 0.05 * np.sin(2 * np.pi * 7 * t + rng.uniform(0, 6))
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    buzz = np.tanh(2.4 * np.sin(ph)) + 0.5 * np.sign(np.sin(ph * 0.5)) + rng.normal(0, rasp, t.size)
+    tear = 0.62 + 0.38 * np.sign(np.sin(2 * np.pi * flutter * t * (1 + 0.2 * u)))
+    voice = band(buzz * lowpass(tear, 300), lo, lo * 2.2) + 0.7 * band(buzz, hi, hi * 1.6)
+    return voice * np.clip(t / 0.018, 0, 1) * np.clip((dur - t) / (dur * 0.35), 0, 1) ** 1.2
+
+
+def goblin_snarl(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.62 * RATE))
+    f = rng.uniform(150, 200)
+    place(x, _growl(rng, rng.uniform(0.18, 0.26), f, f * 1.35, 0.5, 500, 1700), 0.01)
+    if rng.random() < 0.6:
+        place(x, 0.8 * _growl(rng, 0.2, f * 1.3, f * 0.9, 0.5, 520, 1900), 0.27)
+    return finish(x, 0.42)
+
+
+def goblin_die(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.75 * RATE))
+    f = rng.uniform(230, 290)
+    place(x, _growl(rng, 0.5, f * 1.3, f * 0.5, 0.55, 600, 2000, 19), 0.0)
+    t = t_axis(0.16)
+    place(x, 0.9 * np.sin(2 * np.pi * 74 * t) * np.exp(-t * 26), 0.5)
+    place(x, 0.3 * lowpass(rng.normal(0, 1, t.size), 900) * np.exp(-t * 30), 0.5)
+    return finish(x, 0.45)
+
+
+def goblin_roar(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(1.3 * RATE))
+    f = rng.uniform(92, 110)
+    place(x, _growl(rng, 1.1, f, f * 1.25, 0.7, 260, 1100, 22), 0.02)
+    place(x, 0.7 * _growl(rng, 0.9, f * 0.5, f * 0.62, 0.4, 120, 480, 14), 0.08)
+    return finish(x, 0.6)
+
+
+def bow_shot(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.35 * RATE))
+    t = t_axis(0.2)
+    f = rng.uniform(190, 230)
+    place(x, (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2.7 * t)) * np.exp(-t * 34), 0.0)
+    place(x, 0.7 * band(rng.normal(0, 1, t.size), 1500, 5200) * np.sin(np.pi * np.clip(t / 0.18, 0, 1)) * np.exp(-t * 9), 0.015)
+    return finish(x, 0.42)
+
+
+def arrow_hit(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.28 * RATE))
+    t = t_axis(0.22)
+    f = rng.uniform(310, 380)
+    place(x, np.sin(2 * np.pi * f * t) * np.exp(-t * 55) + 0.8 * lowpass(rng.normal(0, 1, t.size), 1800) * np.exp(-t * 90), 0.0)
+    place(x, 0.25 * np.sin(2 * np.pi * 46 * t) * np.sin(2 * np.pi * f * 1.9 * t) * np.exp(-t * 16), 0.01)  # it quivers
+    return finish(x, 0.38)
+
+
+def club_slam(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.95 * RATE))
+    t = t_axis(0.8)
+    place(x, 1.3 * np.sin(2 * np.pi * np.cumsum(58 * np.exp(-t * 5) + 34) / RATE) * np.exp(-t * 6.5), 0.0)
+    place(x, 0.8 * lowpass(rng.normal(0, 1, t.size), 420) * np.exp(-t * 9), 0.0)
+    place(x, grains(rng, 0.7, 60, (0.004, 0.02), lambda r: 0.03 + r.random() ** 1.6 * 0.55, (0.05, 0.3)), 0.03)
+    return finish(x, 0.7)
+
+
+def goblin_fire(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.6 * RATE))
+    t = t_axis(0.55)
+    n = rng.normal(0, 1, t.size)
+    place(x, band(n, 260, 1500) * np.clip(t / 0.03, 0, 1) * np.exp(-t * 7) * (0.7 + 0.3 * np.sin(2 * np.pi * 21 * t)), 0.0)
+    f = 520 + 260 * np.exp(-t * 9)
+    place(x, 0.28 * np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t * 8), 0.0)
+    return finish(x, 0.42)
+
+
+def goblin_mend(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(1.1 * RATE))
+    t = t_axis(1.0)
+    for k, r in enumerate((1.0, 1.5, 1.19)):
+        f = 196 * r * (1 + 0.012 * np.sin(2 * np.pi * 5 * t + k))
+        place(x, 0.4 * np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.sin(np.pi * t / t[-1]) ** 1.3, 0.02 * k)
+    place(x, 0.12 * band(rng.normal(0, 1, t.size), 1800, 4200) * np.sin(np.pi * t / t[-1]) ** 2, 0.0)
+    return finish(x, 0.36)
+
+
+def _ring(rng, dur, partials, decay, bright=1.0):
+    """Struck steel: partials that don't belong together, the high ones gone first."""
+    t = t_axis(dur)
+    x = np.zeros_like(t)
+    for i, f in enumerate(partials):
+        f *= rng.uniform(0.985, 1.015)
+        x += bright ** i / (1 + 0.5 * i) * np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) * np.exp(-t * decay * (1 + 0.45 * i))
+    return x
+
+
+def charge_rush(seed: int) -> np.ndarray:
+    """A run-up: air torn by the shield, feet drumming."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.9 * RATE))
+    t = t_axis(0.85)
+    u = t / t[-1]
+    place(x, band(rng.normal(0, 1, t.size), 160, 1100) * np.sin(np.pi * u ** 0.6) ** 1.5 * 0.9, 0.0)
+    for k in range(5):
+        s = t_axis(0.09)
+        place(x, 0.7 * np.sin(2 * np.pi * 68 * s) * np.exp(-s * 42) + 0.3 * lowpass(rng.normal(0, 1, s.size), 700) * np.exp(-s * 60), 0.08 + k * 0.105)
+    return finish(x, 0.5)
+
+
+def charge_hit(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.9 * RATE))
+    t = t_axis(0.5)
+    place(x, 1.2 * np.sin(2 * np.pi * np.cumsum(92 * np.exp(-t * 9) + 38) / RATE) * np.exp(-t * 10), 0.0)
+    place(x, 0.5 * _ring(rng, 0.7, (212, 331, 517, 806, 1270), 9), 0.0)
+    place(x, 0.6 * lowpass(rng.normal(0, 1, t.size), 1500) * np.exp(-t * 30), 0.0)
+    return finish(x, 0.68)
+
+
+def pin_thrust(seed: int) -> np.ndarray:
+    """A blade let go like an arrow: a hiss that rises and stops short, a thin high ring."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.6 * RATE))
+    t = t_axis(0.15)
+    place(x, highpass(rng.normal(0, 1, t.size), 2400) * (t / t[-1]) ** 2.2, 0.0)
+    place(x, 0.5 * _ring(rng, 0.42, (1870, 2790, 4130, 6050), 13, 0.8), 0.14)
+    s = t_axis(0.06)
+    place(x, 0.8 * band(rng.normal(0, 1, s.size), 900, 3800) * np.exp(-s * 70), 0.14)
+    return finish(x, 0.5)
+
+
+def bulwark(seed: int) -> np.ndarray:
+    """A shield set down like a door: a deep strike that goes on ringing."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(1.7 * RATE))
+    t = t_axis(0.4)
+    place(x, np.sin(2 * np.pi * 62 * t) * np.exp(-t * 13), 0.0)
+    place(x, 0.8 * _ring(rng, 1.6, (147, 221, 312, 467, 661, 940), 2.6, 0.9), 0.0)
+    place(x, 0.4 * band(rng.normal(0, 1, t.size), 400, 2400) * np.exp(-t * 34), 0.0)
+    return finish(x, 0.6)
+
+
+def bulwark_hit(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.5 * RATE))
+    place(x, _ring(rng, 0.45, (392, 588, 905, 1370, 2100), 13, 0.9), 0.0)
+    return finish(x, 0.42)
+
+
+def execution(seed: int) -> np.ndarray:
+    """All his weight in one blow: the fall, the edge, the ground."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(1.5 * RATE))
+    t = t_axis(0.2)
+    place(x, 0.7 * band(rng.normal(0, 1, t.size), 500, 3600) * (t / t[-1]) ** 1.8, 0.0)
+    s = t_axis(1.1)
+    place(x, 1.5 * np.sin(2 * np.pi * np.cumsum(70 * np.exp(-s * 6) + 29) / RATE) * np.exp(-s * 4.6), 0.19)
+    place(x, 0.8 * lowpass(rng.normal(0, 1, s.size), 520) * np.exp(-s * 8), 0.19)
+    place(x, 0.42 * _ring(rng, 0.9, (268, 402, 655, 1010, 1640, 2570), 7, 0.92), 0.19)
+    place(x, grains(rng, 0.9, 80, (0.004, 0.03), lambda r: 0.04 + r.random() ** 1.8 * 0.7, (0.05, 0.28)), 0.21)
+    return finish(x, 0.8)
+
+
+def guard_ready(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.5 * RATE))
+    t = t_axis(0.09)
+    place(x, 0.4 * band(rng.normal(0, 1, t.size), 1200, 5000) * np.sin(np.pi * t / t[-1]), 0.0)
+    place(x, 0.6 * _ring(rng, 0.42, (733, 1100, 1650, 2480), 9, 0.85), 0.06)
+    return finish(x, 0.34)
+
+
+def guard_clash(seed: int) -> np.ndarray:
+    """The blow is thrown back: two plates of steel, hard and bright."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(1.0 * RATE))
+    t = t_axis(0.12)
+    place(x, highpass(rng.normal(0, 1, t.size), 1800) * np.exp(-t * 60), 0.0)
+    place(x, _ring(rng, 0.9, (523, 787, 1190, 1760, 2690, 3910), 5.5, 0.95), 0.0)
+    place(x, 0.7 * np.sin(2 * np.pi * 88 * t) * np.exp(-t * 26), 0.0)
+    return finish(x, 0.68)
+
+
+def counter_slash(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.8 * RATE))
+    t = t_axis(0.3)
+    u = t / t[-1]
+    sweep_ = rng.normal(0, 1, t.size)
+    place(x, (band(sweep_, 700, 2200) * (1 - u) + band(sweep_, 2200, 6400) * u) * np.sin(np.pi * u) ** 1.6, 0.0)
+    place(x, 0.45 * _ring(rng, 0.55, (640, 1015, 1530, 2380), 10), 0.13)
+    s = t_axis(0.3)
+    place(x, 0.7 * np.sin(2 * np.pi * np.cumsum(110 * np.exp(-s * 12) + 46) / RATE) * np.exp(-s * 14), 0.13)
+    return finish(x, 0.62)
+
+
+def rally(seed: int) -> np.ndarray:
+    """Sword on shield, and the ring goes out over the field; under it a low horn of a tone."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(2.0 * RATE))
+    t = t_axis(0.05)
+    place(x, highpass(rng.normal(0, 1, t.size), 1500) * np.exp(-t * 80), 0.0)
+    place(x, _ring(rng, 1.9, (196, 294, 441, 588, 882, 1323, 1985), 2.1, 0.94), 0.0)
+    s = t_axis(1.5)
+    swell = np.sin(np.pi * np.clip(s / 1.5, 0, 1)) ** 1.2
+    place(x, 0.5 * lowpass(np.tanh(2 * np.sin(2 * np.pi * 98 * s)) + 0.6 * np.sin(2 * np.pi * 147 * s), 700) * swell, 0.16)
+    return finish(x, 0.62)
+
+
 SETS = {
     "grass_rustle": (grass_rustle, 5),
     "leaves_rustle": (leaves_rustle, 4),
@@ -1345,6 +1564,24 @@ SETS = {
     "spell_poison": (spell_poison, 2),
     "spell_blood": (spell_blood, 2),
     "spell_bone": (spell_bone, 2),
+    "goblin_snarl": (goblin_snarl, 5),
+    "goblin_die": (goblin_die, 4),
+    "goblin_roar": (goblin_roar, 3),
+    "bow_shot": (bow_shot, 3),
+    "arrow_hit": (arrow_hit, 3),
+    "club_slam": (club_slam, 3),
+    "goblin_fire": (goblin_fire, 3),
+    "goblin_mend": (goblin_mend, 2),
+    "charge_rush": (charge_rush, 2),
+    "charge_hit": (charge_hit, 3),
+    "pin_thrust": (pin_thrust, 3),
+    "bulwark": (bulwark, 2),
+    "bulwark_hit": (bulwark_hit, 3),
+    "execution": (execution, 2),
+    "guard_ready": (guard_ready, 2),
+    "guard_clash": (guard_clash, 3),
+    "counter_slash": (counter_slash, 3),
+    "rally": (rally, 2),
 }
 
 
