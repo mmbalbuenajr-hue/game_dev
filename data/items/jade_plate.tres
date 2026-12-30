@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_plate.png" id="1_07nut"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_p07dh"]
+
+[resource]
+script = ExtResource("2_p07dh")
+id = &"jade_plate"
+display_name = "Jade Plate"
+description = "Green plates tied with cord. Two drakes sit on the shoulders."
+icon = ExtResource("1_07nut")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"jade"
+suit = "jade"

@@ -22,14 +22,19 @@ max_health = 46.0
 multipliers = {
 &"blood": 1.3,
 &"blunt": 1.3,
+&"bone": 1.2,
 &"dark": 1.0,
 &"earth": 1.5,
 &"fire": 2.0,
 &"frost": 0.3,
 &"holy": 1.2,
 &"lightning": 1.5,
+&"nature": 1.5,
 &"pierce": 1.0,
-&"slash": 1.0
+&"poison": 1.3,
+&"slash": 1.0,
+&"water": 1.6,
+&"wind": 1.0
 }
 armor = 3.0
 max_poise = 34.0

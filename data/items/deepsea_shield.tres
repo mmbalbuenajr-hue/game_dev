@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_shield_back.png" id="1_n6vxo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_shield_side.png" id="2_f60in"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_shield_held.png" id="3_ofemd"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_shield.png" id="4_d84cw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_neq6c"]
+
+[resource]
+script = ExtResource("5_neq6c")
+id = &"deepsea_shield"
+display_name = "Fin Shield"
+description = "It is shaped like the fin of a very big fish."
+icon = ExtResource("4_d84cw")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_ofemd")
+held_side = ExtResource("2_f60in")
+held_back = ExtResource("1_n6vxo")
+stow = &"back"

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/drowned_sword_held.png" id="1_ig2gq"]
+[ext_resource type="Texture2D" path="res://assets/art/items/drowned_sword.png" id="2_hgxt1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_0lago"]
+[ext_resource type="Texture2D" path="res://assets/art/items/drowned_sword_sheathed_held.png" id="4_y214c"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_u10m1"]
+
+[resource]
+script = ExtResource("3_0lago")
+id = &"drowned_sword"
+display_name = "Wreck Blade"
+description = "Rusty, but sea water still runs along the edge."
+icon = ExtResource("2_hgxt1")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"water": 4.0
+}
+weapon_class = ExtResource("5_u10m1")
+held_texture = ExtResource("1_ig2gq")
+grip = Vector2(5, 14)
+aura = &"water"
+aura_tint = Color(0.37254903, 0.84705883, 0.8, 1)
+stow = &"hip"
+stowed_texture = ExtResource("4_y214c")

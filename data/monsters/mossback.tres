@@ -21,14 +21,19 @@ max_health = 70.0
 multipliers = {
 &"blood": 1.0,
 &"blunt": 0.8,
+&"bone": 1.5,
 &"dark": 1.5,
 &"earth": 0.6,
 &"fire": 0.7,
 &"frost": 1.6,
 &"holy": 1.0,
 &"lightning": 1.5,
+&"nature": 0.4,
 &"pierce": 1.6,
-&"slash": 0.9
+&"poison": 1.5,
+&"slash": 0.9,
+&"water": 0.6,
+&"wind": 0.8
 }
 knockback = 60.0
 armor = 7.0

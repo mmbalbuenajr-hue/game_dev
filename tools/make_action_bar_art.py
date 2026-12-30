@@ -4,7 +4,7 @@ assets/art/ui/hud/frame/: FINE (4) px of a picture for one of the screen's 640 x
 frame.png    the iron plate between the two rings, the beast's skull and the stone knight on them; the holes are clear. The plate is made longer in
              its middle (a mirrored piece of itself, nothing is stretched). Places in it, in units: see the numbers this prints (Hotbar has them).
 slot / slot_selected / slot_skill / slot_sealed / socket .png, blood / brew .png (what is in the orbs), glass.png (only its shine),
-skills.png   80 x 80 each: across the skills (HHL, HHH, HLH, HLL), down steel and the seven elements.
+skills.png   80 x 80 each: across the skills (HHL, HHH, HLH, HLL), down steel and the twelve elements.
   python3 tools/make_action_bar_art.py      then import"""
 from pathlib import Path
 
@@ -98,7 +98,7 @@ def main() -> None:
         c = np.clip(c * 1.25 + 0.02, 0, 1)
         save(sized(np.dstack([c, np.ones(c.shape[:2])]), 192, 192), name)
     # the skills
-    sheet = np.zeros((8 * 80, 4 * 80, 4))
+    sheet = np.zeros((13 * 80, 4 * 80, 4))
     for half_, xs_ in enumerate([(122, 382, 645, 903), (124, 382, 642, 897)]):
         a = np.asarray(Image.open(HUD / f"source/oa_skills_{half_ + 1}.png").convert("RGB")).astype(float) / 255
         for r, cy in enumerate((122, 375, 631, 891)):
@@ -107,6 +107,14 @@ def main() -> None:
                 p = np.clip((p - 0.02) * 1.22, 0, 1)
                 y = (half_ * 4 + r) * 80
                 sheet[y:y + 80, c * 80:c * 80 + 80] = sized(np.dstack([p, np.ones(p.shape[:2])]), 80, 80)
+    # nature, wind, bone, poison, water: so far only the Crescent Slash has a form of theirs, the others show steel
+    a = np.asarray(Image.open(HUD / "source/oa_skills_3.png").convert("RGB")).astype(float) / 255
+    for i in range(5):
+        cx, cy = 256 + 512 * (i % 3), 256 + 512 * (i // 3)
+        p = np.clip((a[cy - 236:cy + 236, cx - 236:cx + 236] - 0.02) * 1.3, 0, 1)
+        y = (8 + i) * 80
+        sheet[y:y + 80, :240] = sheet[:80, :240]
+        sheet[y:y + 80, 240:320] = sized(np.dstack([p, np.ones(p.shape[:2])]), 80, 80)
     save(sheet, "skills")
 
 

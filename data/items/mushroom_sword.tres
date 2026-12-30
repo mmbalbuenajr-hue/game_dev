@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_sword_held.png" id="1_nfomn"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_sword.png" id="2_als3j"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_nl6rj"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_sword_sheathed_held.png" id="4_yde4b"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_11tu0"]
+
+[resource]
+script = ExtResource("3_nl6rj")
+id = &"mushroom_sword"
+display_name = "Spore Blade"
+description = "It has a pale shine, like rotten wood at night."
+icon = ExtResource("2_als3j")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"nature": 4.0
+}
+weapon_class = ExtResource("5_11tu0")
+held_texture = ExtResource("1_nfomn")
+grip = Vector2(5, 14)
+aura = &"nature"
+aura_tint = Color(0.8392157, 0.89411765, 0.47843137, 1)
+stow = &"hip"
+stowed_texture = ExtResource("4_yde4b")

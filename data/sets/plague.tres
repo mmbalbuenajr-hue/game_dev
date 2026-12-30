@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_cjoyi"]
+[ext_resource type="Resource" path="res://data/items/plague_helm.tres" id="2_36wnq"]
+[ext_resource type="Resource" path="res://data/items/plague_plate.tres" id="3_bwjw3"]
+[ext_resource type="Resource" path="res://data/items/plague_greaves.tres" id="4_hhykw"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_dnjc0"]
+[ext_resource type="Resource" path="res://data/items/plague_sword.tres" id="6_sgxie"]
+[ext_resource type="Resource" path="res://data/items/plague_shield.tres" id="7_h1y71"]
+
+[resource]
+script = ExtResource("5_dnjc0")
+id = &"plague"
+display_name = "Plague Doctor"
+pieces = Array[ExtResource("1_cjoyi")]([ExtResource("2_36wnq"), ExtResource("3_bwjw3"), ExtResource("4_hhykw")])
+weapons = Array[ExtResource("1_cjoyi")]([ExtResource("6_sgxie"), ExtResource("7_h1y71")])
+element = &"poison"
+about = "He walked from sick house to sick house and was never sick himself."
+order = 20
+bonuses = {
+2: {
+&"precision": 3
+},
+3: {
+&"health_regen": 0.6,
+&"precision": 1,
+&"strike_poison": 2.0
+}
+}
+bonus_text = {
+2: "+3 precision",
+3: "+2 poison on every hit, +0.6 health a second, +1 precision"
+}

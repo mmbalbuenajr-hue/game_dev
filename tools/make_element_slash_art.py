@@ -9,22 +9,56 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_dilation, label
+from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, label
 
 HERE = Path(__file__).resolve().parent.parent / "assets/art/fx/element_slash"
-KINDS = ["fire", "frost", "lightning", "earth", "holy", "dark", "blood"]
-GLOWS = ["fire", "lightning", "holy"]
+KINDS = ["fire", "frost", "lightning", "earth", "holy", "dark", "blood", "nature", "wind", "bone", "poison", "water"]
+GLOWS = ["fire", "lightning", "holy", "wind"]
+PINK = ["nature", "bone", "poison"]  # painted on magenta
 SLASH, MARK, THING = 0.285, 0.232, 0.183
 
 
 def cut_out(name: str) -> np.ndarray:
     """RGBA, 0..1, the color not mixed with what was behind it."""
-    a = np.asarray(Image.open(HERE / f"source/oa_{name}.png").convert("RGBA")).astype(float) / 255
+    im = Image.open(HERE / f"source/oa_{name}.png").convert("RGBA")
+    if im.width < 2016:
+        im = im.resize((2016, 1344), Image.LANCZOS)
+    a = np.asarray(im).astype(float) / 255
     rgb, al = a[..., :3], a[..., 3]
     if name in GLOWS:  # light on black
         rgb = rgb * al[..., None]
         al = np.clip((rgb.max(-1) - 0.035) / 0.965, 0, 1)
         rgb = np.where(al[..., None] > 0, rgb / np.maximum(rgb.max(-1), 1e-3)[..., None], 0)
+    elif name in PINK:
+        pink = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0, 1)
+        al = np.clip(1 - np.clip((pink - 0.08) / 0.62, 0, 1), 0, 1)
+        al = np.where(al < 0.12, 0, al)
+        rgb = np.clip((rgb - (1 - al[..., None]) * np.array([1, 0, 1])) / np.maximum(al[..., None], 0.1), 0, 1)
+        over = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1] - 0.02, 0, 1)
+        rgb = rgb - over[..., None] * np.array([1, 0, 1])
+        thin = np.clip((0.97 - al) / 0.4, 0, 1)[..., None]  # what is half seen through has the magenta in it: dust instead
+        rgb = rgb * (1 - thin) + rgb.mean(-1, keepdims=True) * np.array({"nature": [0.95, 1.0, 0.7], "bone": [1.15, 1.03, 0.82], "poison": [0.9, 1.15, 0.3]}[name]) * thin
+        if name == "nature":  # (it lies on grass: lighter leaves)
+            rgb = np.clip(rgb * np.array([1.55, 1.7, 1.35]), 0, 1)
+    elif name == "water":  # on black, but it is matter: the dark of the deep stays
+        rgb = np.dstack([gaussian_filter(rgb[..., k], 5.5) for k in range(3)]) * 1.15  # (soft foam: fine lines of it look like lightning when small)
+        v = rgb.max(-1)
+        body = gaussian_filter((v > 0.10).astype(float), 5) > 0.55  # inside the water nothing is see-through
+        al = np.clip((v - 0.03) * 3.2, 0, 1)
+        rgb = np.clip(rgb / np.maximum(al[..., None], 0.05) * 1.2, 0, 1)
+        deep = np.array([0.09, 0.27, 0.38])
+        fill = (np.clip(gaussian_filter(body.astype(float), 2.5), 0, 1) * 0.94)[..., None]
+        whole = np.maximum(al[..., None], fill)
+        rgb = np.where(whole > 0, (rgb * al[..., None] + deep * np.clip(whole - al[..., None], 0, 1)) / np.maximum(whole, 1e-3), 0)
+        al = whole[..., 0]
+        into = np.clip((distance_transform_edt(al > 0.5) - 5) / 18, 0, 1)[..., None] * 0.68  # foam on the crest and the rim, clear water within
+        soft = gaussian_filter(rgb.max(-1), 15)[..., None]
+        rgb = np.clip(rgb * (1 - into) + (deep * 0.9 + np.array([0.24, 0.52, 0.60]) * np.clip(soft - 0.25, 0, 1)) * into, 0, 1)
+        mass = gaussian_filter((al > 0.5).astype(float), 3)
+        crest = np.clip(mass - np.roll(mass, 17, 0), 0, 1) * mass  # its upper edges
+        edge = np.clip(mass - np.roll(mass, -15, 1), 0, 1) * mass  # and the side it runs to
+        foam = np.clip(np.maximum(crest, edge * 0.8) * (0.55 + 0.9 * gaussian_filter(v, 3)), 0, 0.92)[..., None]
+        rgb = rgb * (1 - foam) + np.array([0.93, 0.98, 1.0]) * foam
     elif name in ("dark", "blood"):  # on a plain color
         back = np.median(rgb[:40].reshape(-1, 3), 0)
         al = np.clip(((back - rgb) / back).max(-1) * (1.12 if name == "dark" else 1.35) - 0.05, 0, 1)
@@ -69,14 +103,14 @@ def main() -> None:
         b = box(al, 0, 0, 0.42, 0.55, 0.35)
         p, left, top = small(a, b, SLASH)
         put(sheet, p, 200 - (b[2] - b[0]) * SLASH - left, 100 - (b[3] - b[1]) * SLASH / 2 - top, (0, 0, 210, 200))
-        b = box(al, 0.42, 0, 1, 0.385)
+        b = box(al, 0.42, 0, 1, 0.33 if name == "nature" else 0.385)
         p, left, top = small(a, b, MARK)
         put(sheet, p, 132 - (b[2] - b[0]) * MARK / 2 - left, 32 - (b[3] - b[1]) * MARK / 2 - top, (212, 0, 264, 64))
         h, w = al.shape
         low = al.copy()
-        low[:int(0.4 * h)] = 0
+        low[:int((0.345 if name == "nature" else 0.4) * h)] = 0
         low[:int(0.57 * h), :int(0.42 * w)] = 0
-        named, n = label(binary_dilation((low > 0.3).sum(0) > 3, iterations=9))
+        named, n = label(binary_dilation((low > 0.3).sum(0) > (12 if name == "poison" else 3), iterations=2 if name == "poison" else 9))
         runs = sorted(sorted([(int((named == j).sum()), int(np.nonzero(named == j)[0][0]), int(np.nonzero(named == j)[0][-1])) for j in range(1, n + 1)])[-5:], key=lambda r: r[1])
         assert len(runs) == 5, (name, runs)
         for i, (_, x0, x1) in enumerate(runs):
@@ -102,9 +136,9 @@ def main() -> None:
             sheet = Image.fromarray(q.clip(0, 255).astype(np.uint8))
         sheet.save(HERE / f"{name}.png", optimize=True)
     if "look" in sys.argv:
-        s = Image.new("RGBA", (480 * 3, 345 * 3), (112, 96, 74, 255))
+        s = Image.new("RGBA", (480 * 4, 345 * 3), (112, 96, 74, 255))
         for i, name in enumerate(KINDS):
-            s.alpha_composite(Image.open(HERE / f"{name}.png"), (i % 3 * 480, i // 3 * 345))
+            s.alpha_composite(Image.open(HERE / f"{name}.png"), (i % 4 * 480, i // 4 * 345))
         s.save("/tmp/s.png")
 
 

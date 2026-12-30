@@ -7,7 +7,7 @@ extends MenuPage
 const LIST_W := 122.0
 const ROW_H := 12.0
 const ROWS := 12 ## kinds the list shows at once
-const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood"]
+const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood", &"nature", &"wind", &"bone", &"poison", &"water"]
 const SHORT := {&"lightning": "STORM", &"holy": "LIGHT", &"dark": "SHADOW"} ## as Elements calls them
 ## Damage multiplier from -> how many pips (under the last: it shrugs it off).
 const PIPS: Array = [[1.75, 3], [1.15, 2], [0.95, 1]]
@@ -93,7 +93,7 @@ func _draw() -> void:
 		draw_rect(track, LINE)
 		draw_rect(Rect2(8, 27 + track.size.y * _first / _book.kinds.size(), 2, track.size.y * ROWS / _book.kinds.size()), GOLD)
 	var data := _book.kinds[selected]
-	var page := Rect2(LIST_W + 26, 10, size.x - LIST_W - 38, size.y - 20)
+	var page := Rect2(LIST_W + 26, 6, size.x - LIST_W - 38, size.y - 12)
 	plate(page)
 	if not _book.is_known(data.id):
 		_portrait(data, Rect2(page.position + Vector2(page.size.x / 2.0 - 40, 50), Vector2(80, 70)), false)
@@ -110,26 +110,26 @@ func _draw_known(data: MonsterData, page: Rect2) -> void:
 	text(data.display_name.to_upper(), Vector2(x, y), LIT)
 	text_right(data.kind, Vector2(x + w, y), GOLD)
 	draw_rect(Rect2(x, y + 4, w, 1), LINE)
-	_portrait(data, Rect2(x, y + 9, 80, 70), true)
+	_portrait(data, Rect2(x, y + 9, 80, 63), true)
 	paragraph(data.lore, Vector2(x + 88, y + 17), w - 88)
-	y += 92
+	y += 84
 	# weaknesses
 	heading("WEAKNESS", Vector2(x, y), w)
 	y += 5
 	var cell := w / 5.0
 	for i in ELEMENTS.size():
-		var at := Vector2(x + (i % 5) * cell, y + (i / 5) * 23)
+		var at := Vector2(x + (i % 5) * cell, y + (i / 5) * 19)
 		var n := pips(float(data.multipliers.get(ELEMENTS[i], 1.0)))
-		plate(Rect2(at, Vector2(cell - 4, 21)), Color(0.12, 0.1, 0.08, 0.8), GOLD if n == 3 else LINE)
-		draw_texture(art("icon_" + String(ELEMENTS[i])), at + Vector2(3, 5))
-		text(SHORT.get(ELEMENTS[i], String(ELEMENTS[i]).to_upper()), at + Vector2(16, 9), CREAM if n > 0 else DIM)
+		plate(Rect2(at, Vector2(cell - 3, 18)), Color(0.12, 0.1, 0.08, 0.8), GOLD if n == 3 else LINE)
+		draw_texture(art("icon_" + String(ELEMENTS[i])), at + Vector2(2, 3))
+		text(SHORT.get(ELEMENTS[i], String(ELEMENTS[i]).to_upper()), at + Vector2(15, 8), CREAM if n > 0 else DIM)
 		if n == 0:
-			text("RESIST", at + Vector2(16, 18), RED)
+			text("RESIST", at + Vector2(15, 17), RED)
 		for p in 3 if n > 0 else 0:
-			var c := at + Vector2(19 + p * 8, 15)
+			var c := at + Vector2(18 + p * 8, 14)
 			var fill := (GOLD if n < 3 else Color("ff9a3c")) if p < n else Color("2b2824")
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -3), c + Vector2(3, 0), c + Vector2(0, 3), c + Vector2(-3, 0)]), fill)
-	y += 58
+	y += 67
 	# strength
 	var facts: Array = [["HEALTH", str(roundi(data.max_health))], ["ATTACK", str(roundi(data.damage))],
 		["ARMOR", str(roundi(data.armor)) if data.armor > 0.0 else "-"], ["SPEED", _speed(data.chase_speed)],
@@ -138,10 +138,10 @@ func _draw_known(data: MonsterData, page: Rect2) -> void:
 		var at := Vector2(x + (i % 3) * (w / 3.0), y + floorf(i / 3.0) * 12.0)
 		text(facts[i][0], at, DIM)
 		text_right(facts[i][1], at + Vector2(w / 3.0 - 10, 0), LIT)
-	y += 26
+	y += 24
 	text("LIVES IN", Vector2(x, y), DIM)
 	text(data.habitat, Vector2(x + 50, y), CREAM)
-	y += 14
+	y += 13
 	heading("HUNTER'S ADVICE", Vector2(x, y), w)
 	paragraph(data.advice, Vector2(x, y + 12), w)
 
@@ -189,11 +189,12 @@ func _portrait(data: MonsterData, r: Rect2, known: bool) -> void:
 		frame = mini(int((t - 3.0 + attack_time) * frames.get_animation_speed(attack)), frames.get_frame_count(attack) - 1)
 	var texture := frames.get_frame_texture(anim, frame)
 	var feet := Vector2(r.get_center().x, r.position.y + r.size.y * 0.84)
-	var at := (feet + data.sprite_offset - texture.get_size() / 2.0).round()
+	var scaled := 0.5 if data.shadow_width > 40.0 else 1.0 # a boss is too big for the frame
+	var at := (feet + (data.sprite_offset - texture.get_size() / 2.0) * scaled).round()
 	draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, data.shadow_width * 0.6, Color(0, 0, 0, 0.45))
+	draw_circle(Vector2.ZERO, data.shadow_width * 0.6 * scaled, Color(0, 0, 0, 0.45))
 	draw_set_transform(Vector2.ZERO)
-	var box := Rect2(at, texture.get_size())
+	var box := Rect2(at, texture.get_size() * scaled)
 	if flip:
 		box.size.x = -box.size.x
 	draw_texture_rect(texture, box, false, Color.WHITE if known else Color(0.02, 0.02, 0.02))

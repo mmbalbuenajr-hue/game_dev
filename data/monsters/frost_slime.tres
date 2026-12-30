@@ -20,14 +20,19 @@ max_health = 24.0
 multipliers = {
 &"blood": 0.4,
 &"blunt": 1.4,
+&"bone": 1.1,
 &"dark": 1.0,
 &"earth": 1.6,
 &"fire": 2.2,
 &"frost": 0.2,
 &"holy": 1.0,
 &"lightning": 2.0,
+&"nature": 1.0,
 &"pierce": 0.9,
-&"slash": 0.9
+&"poison": 0.5,
+&"slash": 0.9,
+&"water": 1.6,
+&"wind": 1.0
 }
 knockback = 150.0
 max_poise = 18.0

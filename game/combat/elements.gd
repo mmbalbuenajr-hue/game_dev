@@ -1,6 +1,6 @@
 class_name Elements
 extends RefCounted
-## The seven elements (docs/elements.md): what an armor set and its weapon are of, what monsters fear or shrug off. As damage types they
+## The twelve elements (docs/elements.md): what an armor set and its weapon are of, what monsters fear or shrug off. As damage types they
 ## are plain names (DamageTypes): a monster's `multipliers` says how hard each hits it, armor doesn't stop them.
 ## A new one: a line here, icon_<id>.png (assets/art/ui/settings/, 11 x 11) and numbers for the monsters.
 
@@ -11,7 +11,12 @@ const EARTH := &"earth"
 const LIGHT := &"holy"
 const SHADOW := &"dark"
 const BLOOD := &"blood"
-const ALL: Array[StringName] = [FIRE, FROST, STORM, EARTH, LIGHT, SHADOW, BLOOD]
+const NATURE := &"nature"
+const WIND := &"wind"
+const BONE := &"bone"
+const POISON := &"poison"
+const WATER := &"water"
+const ALL: Array[StringName] = [FIRE, FROST, STORM, EARTH, LIGHT, SHADOW, BLOOD, NATURE, WIND, BONE, POISON, WATER]
 ## id -> [name, color, what it is good against]
 const BOOK := {
 	FIRE: ["Fire", Color("ff8a2c"), "Burns wood, webs and frozen things."],
@@ -21,6 +26,11 @@ const BOOK := {
 	LIGHT: ["Light", Color("ffe58a"), "Hurts everything that comes with the Long Dusk."],
 	SHADOW: ["Shadow", Color("9b86e0"), "Eats at living beasts and old roots."],
 	BLOOD: ["Blood", Color("e0404a"), "Wounds warm beasts badly. Slime and roots don't bleed."],
+	NATURE: ["Nature", Color("7fb04a"), "Vines hold those who walk on two legs. Roots don't mind it."],
+	WIND: ["Wind", Color("a8dcd2"), "Tears webs and wisps apart. Heavy beasts stand firm."],
+	BONE: ["Bone", Color("dccba4"), "Goes deep into big beasts. Slime just closes again."],
+	POISON: ["Poison", Color("a6d62e"), "Bad for all warm blood. Spiders and slime don't feel it."],
+	WATER: ["Water", Color("4aa3d8"), "Washes webs away and cracks frozen things. Roots just drink it."],
 }
 
 

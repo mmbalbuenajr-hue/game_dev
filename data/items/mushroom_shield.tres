@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_shield_back.png" id="1_ejjup"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_shield_side.png" id="2_ru1c6"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_shield_held.png" id="3_j22bu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_shield.png" id="4_il7on"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_lwasb"]
+
+[resource]
+script = ExtResource("5_lwasb")
+id = &"mushroom_shield"
+display_name = "Fungus Shield"
+description = "Thick bark. New mushrooms grow over every crack."
+icon = ExtResource("4_il7on")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_j22bu")
+held_side = ExtResource("2_ru1c6")
+held_back = ExtResource("1_ejjup")
+stow = &"back"

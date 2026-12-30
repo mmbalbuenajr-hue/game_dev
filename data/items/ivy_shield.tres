@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_shield_back.png" id="1_5jxt1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_shield_side.png" id="2_mmg25"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_shield_held.png" id="3_y71tl"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_shield.png" id="4_uv02a"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_ma1oa"]
+
+[resource]
+script = ExtResource("5_ma1oa")
+id = &"ivy_shield"
+display_name = "Tree Shield"
+description = "An old tree on black iron. The ivy on it is alive."
+icon = ExtResource("4_uv02a")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_y71tl")
+held_side = ExtResource("2_mmg25")
+held_back = ExtResource("1_5jxt1")
+stow = &"back"

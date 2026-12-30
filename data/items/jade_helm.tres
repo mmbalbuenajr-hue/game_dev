@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_helm.png" id="1_yxvny"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_xclka"]
+
+[resource]
+script = ExtResource("2_xclka")
+id = &"jade_helm"
+display_name = "Drake Helm"
+description = "A wide iron hat with a bronze moon and a horn."
+icon = ExtResource("1_yxvny")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"jade"
+suit = "jade"

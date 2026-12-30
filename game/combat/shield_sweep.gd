@@ -246,7 +246,7 @@ func _stand() -> float:
 
 
 func _thing(i: int) -> void:
-	var s := _put_thing(_angle(i) + _rng.randf_range(-5, 5), attack.reach * _rng.randf_range(0.92, 1.08), [1, 0, 1, 2, 1, 2, 1, 0][i], _rng.randf_range(0.6, 0.78))
+	var s := _put_thing(_angle(i) + _rng.randf_range(-5, 5), attack.reach * _rng.randf_range(0.92, 1.08), [1, 0, 1, 2, 1, 2, 1, 0][i], _rng.randf_range(0.6, 0.78) * (1.25 if attack.look == &"water" else 1.0))
 	if i % 2 == 1 and (_of["dust"] as Color).a > 0.0:
 		SmokePuffs.ring(get_parent(), get_parent().to_global(s.position), 3, 11.0, _of["dust"], 0.36)
 	if i % 3 == 1 and int(_of["stones"]) > 8:
@@ -291,7 +291,7 @@ func _grow(q: Dictionary) -> void:
 	var stand: float = q["stand"]
 	var gone := smoothstep(stand, stand + 0.42, t)
 	s.visible = gone < 1.0
-	var sinks := 0.8 if attack.look in [&"earth", &"blood"] else (0.25 if attack.look == &"frost" else 0.0)
+	var sinks := 0.8 if attack.look in [&"earth", &"blood", &"bone", &"nature"] else (0.6 if attack.look in [&"water", &"poison"] else (0.25 if attack.look == &"frost" else 0.0))
 	s.set_instance_shader_parameter(&"age", _t + float(q["seed"]))
 	s.set_instance_shader_parameter(&"grown", clampf(1.0 - pow(1.0 - clampf(t / 0.12, 0.0, 1.0), 3.0) - sinks * gone * gone, 0.0, 1.0))
 	s.set_instance_shader_parameter(&"left", 1.0 - gone * (0.75 if attack.look == &"earth" else 1.0))

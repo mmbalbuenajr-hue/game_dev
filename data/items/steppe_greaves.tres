@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_greaves.png" id="1_m2854"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_eiarp"]
+
+[resource]
+script = ExtResource("2_eiarp")
+id = &"steppe_greaves"
+display_name = "Rider's Boots"
+description = "Soft boots, made to sit in a saddle all day."
+icon = ExtResource("1_m2854")
+kind = 3
+slot = 4
+defense = 2
+endurance = 1
+armor_set = &"steppe"
+warm = true
+suit = "steppe"

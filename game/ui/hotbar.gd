@@ -30,7 +30,7 @@ const WATER_BG := Color(0.05, 0.05, 0.08, 0.9)
 const ART := "res://assets/art/ui/hud/frame/"
 const HAND := preload("res://assets/fonts/grenze_gotisch.woff2")
 const SKILLS := preload("res://assets/art/ui/hud/frame/skills.png")
-const SKILL_ROWS: Array[StringName] = [&"", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood"]
+const SKILL_ROWS: Array[StringName] = [&"", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood", &"nature", &"wind", &"bone", &"poison", &"water"]
 const SKILL_COLUMNS: Array[String] = ["HHL", "HHH", "HLH", "HLL"]
 
 var _player: Player

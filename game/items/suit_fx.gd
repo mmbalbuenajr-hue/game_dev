@@ -1,11 +1,11 @@
 class_name SuitFx
 extends Node2D
 ## What some suits give off (ItemData.fumes; docs/elements.md): the furnace smokes from its two pipes, the pyre's helm burns on top, and they and
-## the lantern on the witch hunter's shoulder shed a small warm light at night (group night_light). Looks only (and the light).
+## the lantern on the witch hunter's shoulder and the alchemist's flasks (a thin green fume rises from them) shed a small light at night (group night_light). Looks only (and the light).
 ## SuitFx.dress(player) puts them on or takes them off.
 
 ## fumes -> [light's color, its reach]
-const LIGHTS := {&"furnace": [Color("ff8a3c"), 46.0], &"pyre": [Color("ff7a2c"), 52.0], &"lantern": [Color("ffc46a"), 70.0]}
+const LIGHTS := {&"furnace": [Color("ff8a3c"), 46.0], &"pyre": [Color("ff7a2c"), 52.0], &"lantern": [Color("ffc46a"), 70.0], &"alchemist": [Color("9ad83a"), 48.0]}
 
 var player: Player
 var kinds: Array[StringName] = []
@@ -50,6 +50,9 @@ func _ready() -> void:
 			var p := _specks(5, 1.5, Vector2(0, -7), 5.0, [Color(0.55, 0.52, 0.5, 0.0), Color(0.42, 0.40, 0.39, 0.45), Color(0.3, 0.29, 0.29, 0.0)])
 			p.scale_amount_max = 2.0
 			_smoke.append(p)
+	if kinds.has(&"alchemist"):
+		for i in 2:
+			_smoke.append(_specks(4, 1.3, Vector2(0, -9), 4.0, [Color(0.62, 0.85, 0.2, 0.0), Color(0.55, 0.78, 0.2, 0.5), Color(0.35, 0.5, 0.2, 0.0)]))
 	if kinds.has(&"pyre"):
 		_flame = _specks(12, 0.5, Vector2(0, -40), 5.0, [Color("fff0a0"), Color("ff9a2c"), Color(0.75, 0.16, 0.05, 0.0)])
 		_flame.local_coords = true

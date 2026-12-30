@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_helm.png" id="1_qtsps"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ixuxg"]
+
+[resource]
+script = ExtResource("2_ixuxg")
+id = &"turtle_helm"
+display_name = "Beak Helm"
+description = "A turtle's beak in green bronze."
+icon = ExtResource("1_qtsps")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"turtle"
+suit = "turtle"

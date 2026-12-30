@@ -4,7 +4,7 @@ extends CPUParticles2D
 
 ## element -> [how many, pull, how fast they start]
 const HOW := {&"fire": [12, -46.0, 8.0], &"frost": [7, 10.0, 3.0], &"lightning": [6, 0.0, 16.0], &"earth": [6, 90.0, 10.0], &"holy": [7, -14.0, 4.0], &"dark": [9, -18.0, 5.0],
-	&"blood": [6, 150.0, 2.0]}
+	&"blood": [6, 150.0, 2.0], &"nature": [6, 26.0, 5.0], &"wind": [9, -10.0, 22.0], &"bone": [6, 120.0, 10.0], &"poison": [9, -20.0, 4.0], &"water": [9, 130.0, 5.0]}
 
 var left: float = 0.0
 

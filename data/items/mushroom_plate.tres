@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_plate.png" id="1_qcg5v"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_vw70h"]
+
+[resource]
+script = ExtResource("2_vw70h")
+id = &"mushroom_plate"
+display_name = "Bark Plate"
+description = "Old bark, as hard as leather."
+icon = ExtResource("1_qcg5v")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"mushroom"
+suit = "mushroom"

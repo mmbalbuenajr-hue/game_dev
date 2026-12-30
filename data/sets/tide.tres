@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_u7s7x"]
+[ext_resource type="Resource" path="res://data/items/tide_helm.tres" id="2_v3yxb"]
+[ext_resource type="Resource" path="res://data/items/tide_plate.tres" id="3_kixem"]
+[ext_resource type="Resource" path="res://data/items/tide_greaves.tres" id="4_ca746"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_jxssb"]
+[ext_resource type="Resource" path="res://data/items/tide_sword.tres" id="6_3ddmh"]
+[ext_resource type="Resource" path="res://data/items/tide_shield.tres" id="7_jey6b"]
+
+[resource]
+script = ExtResource("5_jxssb")
+id = &"tide"
+display_name = "Tide Priest"
+pieces = Array[ExtResource("1_u7s7x")]([ExtResource("2_v3yxb"), ExtResource("3_kixem"), ExtResource("4_ca746")])
+weapons = Array[ExtResource("1_u7s7x")]([ExtResource("6_3ddmh"), ExtResource("7_jey6b")])
+element = &"water"
+about = "He sings to the sea at night, and the sea comes a little closer."
+order = 25
+bonuses = {
+2: {
+&"endurance": 1,
+&"precision": 2
+},
+3: {
+&"health_regen": 0.5,
+&"stamina_regen": 1.5,
+&"strike_water": 2.0
+}
+}
+bonus_text = {
+2: "+2 precision, +1 endurance",
+3: "+2 water on every hit, +0.5 health a second, +1.5 stamina a second"
+}

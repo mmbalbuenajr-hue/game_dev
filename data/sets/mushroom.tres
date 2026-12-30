@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_iiv78"]
+[ext_resource type="Resource" path="res://data/items/mushroom_helm.tres" id="2_l3x1a"]
+[ext_resource type="Resource" path="res://data/items/mushroom_plate.tres" id="3_ij3v4"]
+[ext_resource type="Resource" path="res://data/items/mushroom_greaves.tres" id="4_nfgys"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_o3o1n"]
+[ext_resource type="Resource" path="res://data/items/mushroom_sword.tres" id="6_xfj8s"]
+[ext_resource type="Resource" path="res://data/items/mushroom_shield.tres" id="7_dogf1"]
+
+[resource]
+script = ExtResource("5_o3o1n")
+id = &"mushroom"
+display_name = "Mushroom Hermit"
+pieces = Array[ExtResource("1_iiv78")]([ExtResource("2_l3x1a"), ExtResource("3_ij3v4"), ExtResource("4_nfgys")])
+weapons = Array[ExtResource("1_iiv78")]([ExtResource("6_xfj8s"), ExtResource("7_dogf1")])
+element = &"nature"
+about = "He lives where the old logs lie. The mushrooms came by themselves."
+order = 14
+bonuses = {
+2: {
+&"endurance": 3
+},
+3: {
+&"max_stamina": 10,
+&"stamina_regen": 2.0,
+&"strike_nature": 2.0
+}
+}
+bonus_text = {
+2: "+3 endurance",
+3: "+2 nature on every hit, +2 stamina a second, +10 max stamina"
+}

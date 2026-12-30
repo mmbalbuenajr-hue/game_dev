@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_0tfih"]
+[ext_resource type="Resource" path="res://data/items/steppe_helm.tres" id="2_l5byo"]
+[ext_resource type="Resource" path="res://data/items/steppe_plate.tres" id="3_cl6s5"]
+[ext_resource type="Resource" path="res://data/items/steppe_greaves.tres" id="4_2d7uj"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_dhusx"]
+[ext_resource type="Resource" path="res://data/items/steppe_sword.tres" id="6_rja27"]
+[ext_resource type="Resource" path="res://data/items/steppe_shield.tres" id="7_myx2a"]
+
+[resource]
+script = ExtResource("5_dhusx")
+id = &"steppe"
+display_name = "Steppe Rider"
+pieces = Array[ExtResource("1_0tfih")]([ExtResource("2_l5byo"), ExtResource("3_cl6s5"), ExtResource("4_2d7uj")])
+weapons = Array[ExtResource("1_0tfih")]([ExtResource("6_rja27"), ExtResource("7_myx2a")])
+element = &"wind"
+about = "His people live on horseback, where there is nothing but grass and wind."
+order = 15
+bonuses = {
+2: {
+&"mobility": 2
+},
+3: {
+&"max_stamina": 15,
+&"mobility": 1,
+&"strike_wind": 2.0
+}
+}
+bonus_text = {
+2: "+2 mobility",
+3: "+2 wind on every hit, +1 mobility, +15 max stamina"
+}

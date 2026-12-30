@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_helm.png" id="1_6ofgs"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_1rpcm"]
+
+[resource]
+script = ExtResource("2_1rpcm")
+id = &"alchemist_helm"
+display_name = "Sunken Helm"
+description = "It sits deep in the collar, so that nothing gets in."
+icon = ExtResource("1_6ofgs")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"alchemist"
+suit = "alchemist"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_shield_back.png" id="1_em7pk"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_shield_side.png" id="2_uvbjc"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_shield_held.png" id="3_fy4o0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_shield.png" id="4_iunrv"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_3wt71"]
+
+[resource]
+script = ExtResource("5_3wt71")
+id = &"jade_shield"
+display_name = "Drake Shield"
+description = "A bronze drake looks at whoever stands before it."
+icon = ExtResource("4_iunrv")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_fy4o0")
+held_side = ExtResource("2_uvbjc")
+held_back = ExtResource("1_em7pk")
+stow = &"back"

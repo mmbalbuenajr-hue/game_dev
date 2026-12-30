@@ -35,6 +35,16 @@ const KINDS := {
 		"light": [Color("6a4fd0"), 0.4], "sound": &"spell_dark", "cold": Color(0, 0, 0, 0)},
 	&"blood": {"solid": 1.0, "sway": 0.0, "stand": 1.15, "go": 0.7, "stones": 8, "tone": Color(0, 0, 0, 0), "dust": Color("6a4a42"), "motes": [Color("b3121e"), 22, 210.0],
 		"light": [Color("d02030"), 0.3], "sound": &"spell_roots", "cold": Color(0, 0, 0, 0)},
+	&"nature": {"solid": 1.0, "sway": 5.0, "stand": 1.2, "go": 0.7, "stones": 9, "tone": Color(0, 0, 0, 0), "dust": Color("6a5a42"), "motes": [Color("8fb653"), 22, 40.0],
+		"light": [Color.BLACK, 0.0], "sound": &"spell_roots", "cold": Color(0, 0, 0, 0)},
+	&"wind": {"solid": 0.25, "sway": 10.0, "stand": 0.9, "go": 0.5, "stones": 4, "tone": Color(0, 0, 0, 0), "dust": Color("b0aa98"), "motes": [Color("d6efe9"), 26, -18.0],
+		"light": [Color("bfe8e0"), 0.2], "sound": &"spell_wind", "cold": Color(0, 0, 0, 0)},
+	&"bone": {"solid": 1.0, "sway": 0.0, "stand": 1.2, "go": 0.6, "stones": 16, "tone": Color("d8c8a4"), "dust": Color("a89c84"), "motes": [Color("e4d7b4"), 18, 170.0],
+		"light": [Color.BLACK, 0.0], "sound": &"spell_bone", "cold": Color(0, 0, 0, 0)},
+	&"poison": {"solid": 1.0, "sway": 4.0, "stand": 1.1, "go": 0.6, "stones": 0, "tone": Color(0, 0, 0, 0), "dust": Color("5f6e2c"), "motes": [Color("b4e034"), 22, 150.0],
+		"light": [Color("9ad02a"), 0.55], "sound": &"spell_poison", "cold": Color(0, 0, 0, 0)},
+	&"water": {"solid": 0.85, "sway": 5.0, "stand": 0.7, "go": 0.5, "stones": 0, "tone": Color(0, 0, 0, 0), "dust": Color(0, 0, 0, 0), "motes": [Color("bfe4f2"), 34, 190.0],
+		"light": [Color("6fc0e6"), 0.25], "sound": &"spell_water", "cold": Color(0, 0, 0, 0)},
 }
 const LASTS := 3.4 ## s till even the mark is gone
 

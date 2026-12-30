@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_14tdo"]
+[ext_resource type="Resource" path="res://data/items/alchemist_helm.tres" id="2_8alva"]
+[ext_resource type="Resource" path="res://data/items/alchemist_plate.tres" id="3_ro3j4"]
+[ext_resource type="Resource" path="res://data/items/alchemist_greaves.tres" id="4_j02tg"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_132ld"]
+[ext_resource type="Resource" path="res://data/items/alchemist_sword.tres" id="6_d23b2"]
+[ext_resource type="Resource" path="res://data/items/alchemist_shield.tres" id="7_ptdp0"]
+
+[resource]
+script = ExtResource("5_132ld")
+id = &"alchemist"
+display_name = "Venom Alchemist"
+pieces = Array[ExtResource("1_14tdo")]([ExtResource("2_8alva"), ExtResource("3_ro3j4"), ExtResource("4_j02tg")])
+weapons = Array[ExtResource("1_14tdo")]([ExtResource("6_d23b2"), ExtResource("7_ptdp0")])
+element = &"poison"
+about = "He looked for a cure for everything. He found something else."
+order = 19
+bonuses = {
+2: {
+&"defense": 3
+},
+3: {
+&"defense": 1,
+&"max_health": 15,
+&"strike_poison": 2.0
+}
+}
+bonus_text = {
+2: "+3 defense",
+3: "+2 poison on every hit, +15 max health, +1 defense"
+}

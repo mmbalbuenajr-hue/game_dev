@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_plate.png" id="1_rl1ut"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_p1hr1"]
+
+[resource]
+script = ExtResource("2_p1hr1")
+id = &"alchemist_plate"
+display_name = "Alchemist's Plate"
+description = "Two big flasks of venom hang on the back."
+icon = ExtResource("1_rl1ut")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"alchemist"
+fumes = &"alchemist"
+suit = "alchemist"

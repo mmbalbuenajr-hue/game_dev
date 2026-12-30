@@ -6,7 +6,8 @@ extends Control
 ## suit looks on him (click: he turns), right its five things, what the element is good against and what the set gives. Doesn't pause. Groups: armoury, esc_closes.
 
 const PLATE := Rect2(0, 13, 520, 276)
-const ROWS := Vector2(150, 21)
+const ROWS := Vector2(147, 21)
+const SHOWS := 12 ## of the sets at once (the wheel moves on)
 const STAGE := Rect2(166, 25, 142, 150)
 const SIDE := 318.0
 const BIG := 4.0
@@ -17,6 +18,7 @@ const DIM := InventoryScreen.DIM
 const GOOD := InventoryScreen.GOOD
 
 var selected: int = 0
+var first: int = 0 ## the topmost set in the list
 var said: String = ""
 var _said_left: float = 0.0
 var _turn: int = 0
@@ -94,6 +96,7 @@ func _open_or_shut() -> void:
 	for i in sets().size():
 		if chest and things(sets()[i]).has(chest):
 			selected = i
+	_in_view()
 	_rig = CharacterRig.still(_player)
 	add_child(_rig)
 	_show()
@@ -163,8 +166,18 @@ func _done(what: String) -> void:
 	_sound.play()
 
 
+## The list moves so that the chosen one is seen.
+func _in_view() -> void:
+	first = clampi(first, maxi(selected - SHOWS + 1, 0), selected)
+	first = clampi(first, 0, maxi(sets().size() - SHOWS, 0))
+
+
+func _shown(i: int) -> bool:
+	return i >= first and i < first + SHOWS
+
+
 func _row(i: int) -> Rect2:
-	return Rect2(Vector2(8, PLATE.position.y + 9 + i * ROWS.y), ROWS - Vector2(0, 1))
+	return Rect2(Vector2(8, PLATE.position.y + 9 + (i - first) * ROWS.y), ROWS - Vector2(0, 1))
 
 
 func _thing(i: int) -> Rect2:
@@ -190,7 +203,7 @@ func _gui_input(event: InputEvent) -> void:
 	if mb.button_index != MOUSE_BUTTON_LEFT and mb.button_index != MOUSE_BUTTON_RIGHT:
 		return
 	for i in sets().size():
-		if _row(i).has_point(mb.position):
+		if _shown(i) and _row(i).has_point(mb.position):
 			choose(i)
 			if mb.double_click:
 				wear_all()
@@ -208,6 +221,7 @@ func _gui_input(event: InputEvent) -> void:
 func choose(i: int) -> void:
 	if i != selected:
 		selected = i
+		_in_view()
 		_show()
 
 
@@ -231,7 +245,14 @@ func _draw() -> void:
 
 
 func _draw_list() -> void:
-	for i in sets().size():
+	var many := sets().size()
+	if many > SHOWS: # how far down the list he is
+		var whole := ROWS.y * SHOWS
+		draw_rect(Rect2(156, PLATE.position.y + 9, 2, whole), Color("0a0908"))
+		draw_rect(Rect2(156, PLATE.position.y + 9 + whole * first / many, 2, whole * SHOWS / many), Color("8a6a38"))
+	for i in many:
+		if not _shown(i):
+			continue
 		var s := sets()[i]
 		var r := _row(i)
 		if i == selected:

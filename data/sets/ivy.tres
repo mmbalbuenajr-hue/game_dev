@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_te1ca"]
+[ext_resource type="Resource" path="res://data/items/ivy_helm.tres" id="2_8wt8u"]
+[ext_resource type="Resource" path="res://data/items/ivy_plate.tres" id="3_hx04k"]
+[ext_resource type="Resource" path="res://data/items/ivy_greaves.tres" id="4_7pikh"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_r6jh8"]
+[ext_resource type="Resource" path="res://data/items/ivy_sword.tres" id="6_5l5gc"]
+[ext_resource type="Resource" path="res://data/items/ivy_shield.tres" id="7_vsfpj"]
+
+[resource]
+script = ExtResource("5_r6jh8")
+id = &"ivy"
+display_name = "Ivy Templar"
+pieces = Array[ExtResource("1_te1ca")]([ExtResource("2_8wt8u"), ExtResource("3_hx04k"), ExtResource("4_7pikh")])
+weapons = Array[ExtResource("1_te1ca")]([ExtResource("6_5l5gc"), ExtResource("7_vsfpj")])
+element = &"nature"
+about = "The forest took his chapel. He stayed, and the forest took him in."
+order = 13
+bonuses = {
+2: {
+&"defense": 2,
+&"endurance": 1
+},
+3: {
+&"health_regen": 0.6,
+&"max_health": 10,
+&"strike_nature": 2.0
+}
+}
+bonus_text = {
+2: "+2 defense, +1 endurance",
+3: "+2 nature on every hit, +0.6 health a second, +10 max health"
+}

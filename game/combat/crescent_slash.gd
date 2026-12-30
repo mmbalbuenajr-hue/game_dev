@@ -4,12 +4,13 @@ extends ShieldSweep
 ## exactly where the blade goes by, from behind his left hip round to behind his right; a fainter one lags inside it; pale after-images of the sword;
 ## the blow itself is the attack's (AttackData.sweep). With an elemental sword the element comes up along the edge of the cut and then, once or twice,
 ## does its own thing (`attack.field`, every zone_tick, `_strike`): flames burn on; ice bursts; the storm leaps from the ones it cut to others; the rock
-## breaks outward; sunlight does good to every hunter near; the shadow comes back the other way; thorns close.
+## breaks outward; sunlight does good to every hunter near; the shadow comes back the other way; thorns close; vines hold; the wind
+## draws them together; bone comes up under each; venom boils on in pools; the wave rolls out.
 ## Realistic, one strong moment, then calm; no flicker, the world doesn't darken (Manny). Only the one whose knight it is deals the damage.
 
 const TRAIL := preload("res://game/combat/crescent_slash.gdshader")
 const STRIPS := preload("res://assets/art/fx/crescent/trails.png")
-const ROWS: Array[StringName] = [&"steel", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood"]
+const ROWS: Array[StringName] = [&"steel", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood", &"nature", &"wind", &"bone", &"poison", &"water"]
 ## The blade's angle from the aim at each frame of the clip (tool_poses.json "crescent_slash"), + his right.
 const BLADE: Array[float] = [0, -60, -100, -122, -134, -134, -104, -52, 4, 56, 98, 122, 126]
 const FROM := -112.0
@@ -147,7 +148,7 @@ func _fling() -> float:
 
 
 func _stand() -> float:
-	return {&"fire": 1.0, &"frost": float(attack.field.zone_tick) + 0.12, &"dark": 0.7}.get(attack.look, 0.55) if attack.field else 0.55
+	return {&"fire": 1.0, &"frost": float(attack.field.zone_tick) + 0.12, &"dark": 0.7, &"poison": 1.15, &"nature": 0.85, &"bone": 0.65, &"water": 0.42, &"wind": 0.5}.get(attack.look, 0.55) if attack.field else 0.55
 
 
 func count() -> int:
@@ -199,6 +200,29 @@ func _strike() -> void:
 			for i in mini(found.size(), 5):
 				_put_thing_at(found[i].global_position + Vector2(_rng.randf_range(-3, 3), 3), _rng.randi_range(0, 1), 0.95, 0.4)
 			_sound(&"spell_roots", -11.0)
+		&"nature": # vines round each of them
+			for i in mini(found.size(), 5):
+				for side: float in [-1.0, 1.0]:
+					_put_thing_at(found[i].global_position + Vector2(side * 5.0, 3 + side), _rng.randi_range(0, 2), 0.62, 0.9)
+			_sound(&"spell_roots", -10.0)
+		&"wind": # whirls run in from outside, and take them along
+			for i in 5:
+				_put_thing(lerpf(-72.0, 80.0, i / 4.0), attack.field.reach * 0.8, [1, 2, 3, 2, 1][i], 0.72)
+			SmokePuffs.ring(get_parent(), global_position + aim * attack.reach * 0.7, 8, 30.0, _of["dust"], 0.26)
+			_sound(&"spell_wind", -8.0)
+		&"bone": # up from under each of them
+			for i in mini(found.size(), 5):
+				_put_thing_at(found[i].global_position + Vector2(_rng.randf_range(-3, 3), 3), _rng.randi_range(2, 4), 0.62, 0.55)
+				Rubble.burst(get_parent(), found[i].global_position, 6, 0.6, 0.9, _of["tone"])
+			_sound(&"spell_bone", -7.0)
+		&"poison": # the pools boil up again
+			for i in 4:
+				_put_thing(lerpf(-62.0, 72.0, i / 3.0) + _rng.randf_range(-8, 8), attack.reach * _rng.randf_range(0.7, 1.0), _rng.randi_range(0, 2), 0.6)
+			_sound(&"spell_poison", -12.0)
+		&"water": # the wave rolls out
+			for i in 7:
+				_put_thing(lerpf(-78.0, 86.0, i / 6.0), attack.field.reach * 0.86, [1, 2, 3, 4, 3, 2, 1][i], 0.78)
+			_sound(&"spell_water", -7.0)
 	for m in found:
 		_hit(m, m.global_position - global_position)
 		if attack.look == &"blood" and _deals:
@@ -209,7 +233,9 @@ func _hit(m: Monster, way: Vector2) -> void:
 	struck.append(m)
 	if not _deals or not is_instance_valid(knight):
 		return
-	var h := AttackResolver.hit(m, attack.field, _weapon, knight, global_position, knight.equipment.total(&"offense"), knight.equipment.total(&"precision"))
+	# (the wind blows toward him: they are pushed from their far side)
+	var from := global_position if attack.look != &"wind" else m.global_position + (m.global_position - global_position - aim * attack.reach * 0.6)
+	var h := AttackResolver.hit(m, attack.field, _weapon, knight, from, knight.equipment.total(&"offense"), knight.equipment.total(&"precision"))
 	ImpactFx.spawn(get_parent(), m.hurt_box().get_center(), way.normalized(), attack.look, h.health_damage / 5.0)
 
 

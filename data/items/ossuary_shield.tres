@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_shield_back.png" id="1_0lrek"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_shield_side.png" id="2_wfkgj"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_shield_held.png" id="3_latl3"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_shield.png" id="4_nidqd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_ird8t"]
+
+[resource]
+script = ExtResource("5_ird8t")
+id = &"ossuary_shield"
+display_name = "Skull Shield"
+description = "The skull of an old bull in a frame of bone."
+icon = ExtResource("4_nidqd")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_latl3")
+held_side = ExtResource("2_wfkgj")
+held_back = ExtResource("1_0lrek")
+stow = &"back"

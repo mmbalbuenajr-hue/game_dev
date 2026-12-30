@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_shield_back.png" id="1_hceiv"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_shield_side.png" id="2_slekw"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_shield_held.png" id="3_tgquv"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_shield.png" id="4_3he1c"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_77yqm"]
+
+[resource]
+script = ExtResource("5_77yqm")
+id = &"plague_shield"
+display_name = "Ring Shield"
+description = "Three rings: hands, breath and water. Keep them clean."
+icon = ExtResource("4_3he1c")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_tgquv")
+held_side = ExtResource("2_slekw")
+held_back = ExtResource("1_hceiv")
+stow = &"back"

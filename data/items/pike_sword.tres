@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_sword_held.png" id="1_k0a1e"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_sword.png" id="2_y8mqu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_fexhu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_sword_sheathed_held.png" id="4_xn6ku"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_tcn0y"]
+
+[resource]
+script = ExtResource("3_fexhu")
+id = &"pike_sword"
+display_name = "Pike's Tooth"
+description = "Long, thin and very fast."
+icon = ExtResource("2_y8mqu")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"water": 4.0
+}
+weapon_class = ExtResource("5_tcn0y")
+held_texture = ExtResource("1_k0a1e")
+grip = Vector2(5, 14)
+aura = &"water"
+aura_tint = Color(0.42352942, 0.76862746, 0.9411765, 1)
+stow = &"hip"
+stowed_texture = ExtResource("4_xn6ku")

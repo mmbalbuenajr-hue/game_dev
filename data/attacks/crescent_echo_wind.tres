@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_obo87"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_d13j5"]
+
+[resource]
+script = ExtResource("1_obo87")
+id = &"crescent_echo_wind"
+display_name = "Gale Crescent"
+delivery = 4
+damage_scale = 0.25
+damage_split = {
+&"wind": 1.0
+}
+poise_damage = 5.0
+stagger_power = 0.8
+knockback = 110.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 64.0
+arc_degrees = 110.0
+sweep = PackedFloat32Array()
+hitstop = 0.04
+zone_duration = 0.3
+zone_tick = 0.3

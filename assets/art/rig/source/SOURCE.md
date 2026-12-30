@@ -27,3 +27,23 @@ OpenArt gpt-image-2-5-sunburst, image to image over `raven/oa_turnaround.png` an
 | beetle | qerPvR4ZPtgBxWKIpwqR | NZKXPvEatHYVBqhsvVoP | J5V03WXuQlDckKq1WxxX |
 | lion | Mb4Q7wurxOFIFE8PlWZY | GHzXxLrMCYgW5XQPYmjP | Fe1eMH5kWWn8U28oujJD |
 | dawn | eqBBSmH50EbP5A9W0nnO | Fq1TlRr8IzEZO3mj5dHF | 7bzYd09ZPYMGisXslHV4 |
+
+## The fourteen later element armors (30 Dec 2026)
+Made the same way, 14 credits a sheet; the designs 10 each.
+
+| Set | turnaround | arms and back | design |
+|---|---|---|---|
+| ivy | OZNFlOLOBaahACWNagiC | W4Uwgn1E55UcgOhpwmNi | YYGsr4mNlCTuoN38TV0t |
+| mushroom | uAJveTAqk0ChGkrmBfPe | 6GmM4ywNt9XpcQfQ26kB | EQe1jxZY3SCPQ0Mxi3Ao |
+| steppe | c6dFUE78voj6FMZFHvjS | FJKIfsIlJD4tRyOl6a3F | HrAuHLz2rAEGCXMS9oru |
+| jade | chzy0cmuvTQpiClqJizR | iXk7kYu4xQkRr2Re7yEH | fn5qnQ2qQXzCWTA0rDSv |
+| ossuary | erDn1w4hsFEog4S9Ajde | fP4mENPFSMcp0NMBE65i | mm3zuGXopw113blDT1YS |
+| ram | AGp2P98BmV5Hmk7C4A3o | UcKNrWsi1q8tL1LlAbdy | OVUTCIWHYf3KZnww4hwg |
+| alchemist | 9lxmUjXV9yH4wApk8ekW | Dqz8YQ0slusvorJFvYj3 | D8vJGUWejtHpgYMtDjTk |
+| plague | SLcvvjtOIZtLdSIJiz2A | d1XvAt1031mYDI5z4KR6 | VZMiE1fNY9sETD2uEDh4 |
+| toad | W5r364BNUtLU0QOcs9Sk | ZUuY93xYH7P7S8pWThya | kjqHFkaOqzqlJZkEnO2q |
+| deepsea | iK3pCVrD1X6xN4VqvcEd | qIDYz6fakWr4YeGIJ9AA | Y6zODTz3x5SnLGuSe8Ih |
+| drowned | hinKsWbyKzrQrlhbjufr | Ajcv7guOtssuVeGkgusT | iULtqj4a91R1bYy2OpMg |
+| turtle | xbqBabhtgyxxcDqwkTUa | CE2ogbeEVm66c51fZqmC | fVdiqv1IlUpCO2gqTljw |
+| tide | sYfe2QRnOToDBmA8qZ3x | mdqy5kNCAWu1uBg7zfby | pSfBGte2QqsD60Ng4xNO |
+| pike | Iqsdz6PBhot1HiDmU41B | LM28SaSIJHBrqktdIMQR | IC2zomtqr0eacZe2LZ3M |

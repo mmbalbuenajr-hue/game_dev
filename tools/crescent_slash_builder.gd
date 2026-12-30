@@ -1,5 +1,5 @@
 extends SceneTree
-## Puts the Crescent Slash (HLL, docs/combat.md) into the game: its clip's timing, his hands and blade in the skeleton, the attack, its seven element
+## Puts the Crescent Slash (HLL, docs/combat.md) into the game: its clip's timing, his hands and blade in the skeleton, the attack, its twelve element
 ## forms with what each does afterwards, and their places in the Sword & Shield class. The movement is in tool_poses.json: run tools/make_skeleton.py
 ## crescent_slash, tools/make_moves.py and tools/make_crescent_art.py first, then an import. The clip has no pictures (hunters are drawn by
 ## CharacterRig): its frames hold the guard's first picture. Data files that exist are kept (designer edits).
@@ -31,10 +31,40 @@ const KINDS := {
 		{"zone_tick": 0.55, "zone_duration": 0.55, "damage_scale": 0.4}],
 	&"blood": ["Thorn Crescent", "Foes bleed. Then thorns close round everyone you cut, and each one gives you a little health.", "deep_wound",
 		{"zone_tick": 0.5, "zone_duration": 0.5, "gives_health": 2.0}],
+	&"nature": ["Ivy Crescent", "Vines grow out of the cut and hold everyone it hit. A moment later they pull tight and hurt them again.", "held",
+		{"zone_tick": 0.5, "zone_duration": 0.5, "damage_scale": 0.3}],
+	&"wind": ["Gale Crescent", "The cut calls the wind back. It hits foes even farther out and blows them all together in front of you.", "windswept",
+		{"zone_tick": 0.3, "zone_duration": 0.3, "reach": 64.0, "damage_scale": 0.25, "knockback": 110.0}],
+	&"bone": ["Bone Crescent", "Splinters stick in their armor and make it weaker. Then sharp bones shoot up from under everyone you cut.", "splintered",
+		{"zone_tick": 0.45, "zone_duration": 0.45, "damage_scale": 0.45, "poise_damage": 10.0}],
+	&"poison": ["Venom Crescent", "Foes are poisoned for a long time. Pools of venom stay on the ground and boil up two more times.", "poisoned",
+		{"zone_tick": 0.5, "zone_duration": 1.0}],
+	&"water": ["Tide Crescent", "The cut turns into a wave. It rolls out farther than the blade, throws foes back and leaves them wet and slow.", "soaked",
+		{"zone_tick": 0.24, "zone_duration": 0.24, "reach": 60.0, "damage_scale": 0.3, "poise_damage": 8.0, "knockback": 120.0}],
+}
+
+
+## Statuses of the later elements: id -> [name, seconds, look, what to set]
+const MARKS := {
+	&"windswept": ["Windswept", 4.0, &"wind", {"stat": &"poise_taken", "strength": 0.3}],
+	&"splintered": ["Splintered", 5.0, &"bone", {"stat": &"armor_weakened", "strength": 0.25}],
+	&"poisoned": ["Poisoned", 7.0, &"poison", {"kind": 1, "strength": 1.0, "damage_type": &"poison", "tick_interval": 1.0}],
+	&"soaked": ["Soaked", 4.0, &"water", {"stat": &"speed", "strength": -0.35}],
 }
 
 
 func _initialize() -> void:
+	for id: StringName in MARKS:
+		var at := "res://data/status/%s.tres" % id
+		if not ResourceLoader.exists(at):
+			var s := StatusEffectData.new()
+			s.id = id
+			s.display_name = MARKS[id][0]
+			s.duration = MARKS[id][1]
+			s.look = MARKS[id][2]
+			for key: String in MARKS[id][3]:
+				s.set(key, MARKS[id][3][key])
+			_save(s, at)
 	for path: String in FRAMES:
 		var frames := load(path) as SpriteFrames
 		for row: String in ROWS:

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_8xbx1"]
+[ext_resource type="Resource" path="res://data/items/toad_helm.tres" id="2_bmt1a"]
+[ext_resource type="Resource" path="res://data/items/toad_plate.tres" id="3_yq0bj"]
+[ext_resource type="Resource" path="res://data/items/toad_greaves.tres" id="4_w4cot"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_umro5"]
+[ext_resource type="Resource" path="res://data/items/toad_sword.tres" id="6_n6rpk"]
+[ext_resource type="Resource" path="res://data/items/toad_shield.tres" id="7_v5shr"]
+
+[resource]
+script = ExtResource("5_umro5")
+id = &"toad"
+display_name = "Toad Lord"
+pieces = Array[ExtResource("1_8xbx1")]([ExtResource("2_bmt1a"), ExtResource("3_yq0bj"), ExtResource("4_w4cot")])
+weapons = Array[ExtResource("1_8xbx1")]([ExtResource("6_n6rpk"), ExtResource("7_v5shr")])
+element = &"poison"
+about = "He rules a swamp. Nobody else wanted it."
+order = 21
+bonuses = {
+2: {
+&"defense": 2,
+&"endurance": 1
+},
+3: {
+&"defense": 1,
+&"max_health": 20,
+&"strike_poison": 2.0
+}
+}
+bonus_text = {
+2: "+2 defense, +1 endurance",
+3: "+2 poison on every hit, +20 max health, +1 defense"
+}

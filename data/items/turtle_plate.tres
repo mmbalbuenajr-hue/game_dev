@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_plate.png" id="1_i53sn"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_dm5yn"]
+
+[resource]
+script = ExtResource("2_dm5yn")
+id = &"turtle_plate"
+display_name = "Turtle Plate"
+description = "A shell in front and a bigger one on the back."
+icon = ExtResource("1_i53sn")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"turtle"
+suit = "turtle"

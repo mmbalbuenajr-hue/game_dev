@@ -4172,7 +4172,8 @@ func _storm_gear_checks() -> void:
 		moves = moves and CharacterMoves.has(bare) and is_equal_approx(CharacterMoves.length(bare), plain.get_frame_count(clip))
 	_check(moves, "every clip has its smooth moves, as long as its frames")
 	var pictures := true
-	for set_: String in ["knight_body", "knight", "raven", "sovereign", "furnace", "pyre", "bear", "beetle", "lantern", "lion", "dawn", "grave", "thorn"]:
+	for set_: String in ["knight_body", "knight", "raven", "sovereign", "furnace", "pyre", "bear", "beetle", "lantern", "lion", "dawn", "grave", "thorn",
+		"ivy", "mushroom", "steppe", "jade", "ossuary", "ram", "alchemist", "plague", "toad", "deepsea", "drowned", "turtle", "tide", "pike"]:
 		for view: String in made._book(set_)["views"]:
 			for piece: String in made._book(set_)["views"][view]:
 				pictures = pictures and ResourceLoader.exists("res://assets/art/rig/%s/%s/%s.png" % [set_, view, piece])
@@ -4450,7 +4451,8 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 			await physics_frame
 			for s: ShieldSweep in get_nodes_in_group(&"shield_sweep"):
 				fx = s if not s.is_over() else fx
-		var mark: StringName = {&"fire": &"burning", &"frost": &"chilled", &"lightning": &"shocked", &"earth": &"off_balance", &"dark": &"cursed", &"blood": &"deep_wound"}.get(element, &"")
+		var mark: StringName = {&"fire": &"burning", &"frost": &"chilled", &"lightning": &"shocked", &"earth": &"off_balance", &"dark": &"cursed", &"blood": &"deep_wound",
+			&"nature": &"root", &"wind": &"windswept", &"bone": &"splintered", &"poison": &"poisoned", &"water": &"soaked"}.get(element, &"")
 		_check(m.health < 999.0 and (mark == &"" or m.statuses.has(mark)) and is_instance_valid(fx) and fx.things == ShieldSweep.THINGS, "%s: it leaves its mark" % e.display_name)
 		_check((player.health > 51.0) == (element in [&"holy", &"blood"]), "health back only from light and thorns (%.1f)" % player.health)
 		m.queue_free()
@@ -4533,7 +4535,7 @@ func _crescent_slash_checks(spawner: MonsterSpawner, standard: MonsterData, plai
 	await create_timer(0.7).timeout
 	player._dash_cooldown_left = 0.0
 	# the elements
-	for set_: String in ["furnace", "bear", "storm", "beetle", "lantern", "grave", "thorn"]:
+	for set_: String in ["furnace", "bear", "storm", "beetle", "lantern", "grave", "thorn", "ivy", "jade", "ossuary", "alchemist", "tide"]:
 		var blade := load("res://data/items/%s_sword.tres" % set_) as ItemData
 		var element := Elements.of_item(blade)
 		var e := ComboTracker.finisher(wc, blade, "HLL")
@@ -4551,7 +4553,8 @@ func _crescent_slash_checks(spawner: MonsterSpawner, standard: MonsterData, plai
 			await physics_frame
 			for s: CrescentSlash in get_nodes_in_group(&"crescent_slash"):
 				fx = s
-		var mark: StringName = {&"fire": &"burning", &"frost": &"chilled", &"lightning": &"shocked", &"earth": &"off_balance", &"dark": &"cursed", &"blood": &"deep_wound"}.get(element, &"")
+		var mark: StringName = {&"fire": &"burning", &"frost": &"chilled", &"lightning": &"shocked", &"earth": &"off_balance", &"dark": &"cursed", &"blood": &"deep_wound",
+			&"nature": &"root", &"wind": &"windswept", &"bone": &"splintered", &"poison": &"poisoned", &"water": &"soaked"}.get(element, &"")
 		var marked: bool = mark == &"" or near.statuses.has(mark) # (some wear off soon)
 		var want := fx.count() if is_instance_valid(fx) else 0
 		var got := 0
@@ -4559,8 +4562,8 @@ func _crescent_slash_checks(spawner: MonsterSpawner, standard: MonsterData, plai
 			await physics_frame
 			if is_instance_valid(fx):
 				got = fx.strikes
-		_check(near.health < 999.0 and marked and want == (2 if element == &"fire" else 1) and got == want, "%s: its mark, and %d more after it" % [e.display_name, got])
-		_check((far.health < 999.0) == (element in [&"earth", &"lightning", &"holy"]), "%s: %s" % [e.display_name, "it reaches the one further off" if far.health < 999.0 else "it stays by the cut"])
+		_check(near.health < 999.0 and marked and want == (2 if element in [&"fire", &"poison"] else 1) and got == want, "%s: its mark, and %d more after it" % [e.display_name, got])
+		_check((far.health < 999.0) == (element in [&"earth", &"lightning", &"holy", &"wind", &"water"]), "%s: %s" % [e.display_name, "it reaches the one further off" if far.health < 999.0 else "it stays by the cut"])
 		_check((player.health > 51.0) == (element in [&"holy", &"blood"]), "health back only from light and thorns (%.1f)" % player.health)
 		near.queue_free()
 		far.queue_free()
@@ -4678,7 +4681,7 @@ func _armoury_checks() -> void:
 			n += player.inventory.get_stack(i).count if not player.inventory.get_stack(i).is_empty() else 0
 		return n
 	var carried: int = bag.call()
-	_check(Armoury.sets().size() == 12 and Armoury.sets()[0].id == &"knight", "twelve suits in the armoury (%d)" % Armoury.sets().size())
+	_check(Armoury.sets().size() == 26 and Armoury.sets()[0].id == &"knight", "twenty-six suits in the armoury (%d)" % Armoury.sets().size())
 	a.toggle()
 	await process_frame
 	await process_frame

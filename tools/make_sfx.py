@@ -791,6 +791,57 @@ def spell_stone(seed: int) -> np.ndarray:
     return finish(grind + hum, 0.34)
 
 
+def spell_wind(seed: int) -> np.ndarray:
+    """A gust called back: air that swells, whistles a little and is gone."""
+    rng = np.random.default_rng(seed)
+    dur = 0.95
+    t = t_axis(dur)
+    env = np.exp(-((t - 0.34) / np.where(t < 0.34, 0.17, 0.24)) ** 2)
+    air = band(rng.normal(0, 1, t.size), 250, 1500) * env + 0.5 * band(rng.normal(0, 1, t.size), 1500, 5200) * env ** 2
+    f = rng.uniform(620, 700) * (1 + 0.35 * env)
+    whistle = band(rng.normal(0, 1, t.size), 500, 1100) * np.sin(2 * np.pi * np.cumsum(f) / RATE) * env ** 2
+    return finish(air + 0.6 * whistle, 0.42)
+
+
+def spell_water(seed: int) -> np.ndarray:
+    """A wave breaks: a deep push, then foam running out over the ground."""
+    rng = np.random.default_rng(seed)
+    dur = 1.1
+    t = t_axis(dur)
+    push = band(rng.normal(0, 1, t.size), 70, 420) * np.exp(-((t - 0.13) / 0.11) ** 2)
+    foam = band(rng.normal(0, 1, t.size), 900, 6500) * np.minimum(1.0, t / 0.12) * np.exp(-np.clip(t - 0.12, 0, None) / 0.26)
+    drops = grains(rng, dur, 40, (0.003, 0.012), lambda r: r.uniform(0.2, 0.8), (0.3, 1.0))
+    drops = np.pad(drops, (0, max(t.size - drops.size, 0)))[:t.size]
+    return finish(push * 1.6 + foam * 0.7 + band(drops, 700, 3200) * 0.5, 0.42)
+
+
+def spell_poison(seed: int) -> np.ndarray:
+    """Thick venom boils up: a hiss, and fat bubbles that burst."""
+    rng = np.random.default_rng(seed)
+    dur = 0.95
+    t = t_axis(dur)
+    out = 0.35 * band(rng.normal(0, 1, t.size), 2200, 7000) * np.minimum(1.0, t / 0.05) * np.exp(-t / 0.3)
+    for _ in range(9):
+        at, f = rng.uniform(0.0, 0.62), rng.uniform(170, 420)
+        s = np.clip(t - at, 0, None)
+        out = out + (t > at) * np.sin(2 * np.pi * f * (s + 2.2 * s * s)) * np.exp(-s / rng.uniform(0.02, 0.05)) * rng.uniform(0.3, 0.8)
+    return finish(out, 0.4)
+
+
+def spell_bone(seed: int) -> np.ndarray:
+    """Bones shoot up out of dry ground: dull cracks and a rattle."""
+    rng = np.random.default_rng(seed)
+    dur = 0.8
+    t = t_axis(dur)
+    out = band(rng.normal(0, 1, t.size), 90, 520) * np.exp(-((t - 0.07) / 0.08) ** 2)
+    for i in range(8):
+        at = 0.03 + 0.05 * i + rng.uniform(-0.015, 0.02)
+        s = np.clip(t - at, 0, None)
+        f = rng.uniform(520, 1250)
+        out = out + (t > at) * (np.sin(2 * np.pi * f * s) + 0.6 * np.sin(2 * np.pi * f * 2.71 * s)) * np.exp(-s / rng.uniform(0.012, 0.03)) * rng.uniform(0.4, 0.9)
+    return finish(out, 0.44)
+
+
 def spell_drum(seed: int) -> np.ndarray:
     """Two beats on a war drum."""
     rng = np.random.default_rng(seed)
@@ -1279,6 +1330,10 @@ SETS = {
     "shield_sweep": (shield_sweep, 3),
     "crescent_slash": (crescent_slash, 3),
     "blade_cut": (blade_cut, 3),
+    "spell_wind": (spell_wind, 2),
+    "spell_water": (spell_water, 2),
+    "spell_poison": (spell_poison, 2),
+    "spell_bone": (spell_bone, 2),
 }
 
 

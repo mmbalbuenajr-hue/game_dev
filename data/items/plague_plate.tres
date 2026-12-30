@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_plate.png" id="1_ackd7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_oajcr"]
+
+[resource]
+script = ExtResource("2_oajcr")
+id = &"plague_plate"
+display_name = "Doctor's Coat"
+description = "Waxed cloth over iron, with a belt full of small bottles."
+icon = ExtResource("1_ackd7")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"plague"
+suit = "plague"

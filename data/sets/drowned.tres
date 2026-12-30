@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_1txsw"]
+[ext_resource type="Resource" path="res://data/items/drowned_helm.tres" id="2_wq5x4"]
+[ext_resource type="Resource" path="res://data/items/drowned_plate.tres" id="3_3n6us"]
+[ext_resource type="Resource" path="res://data/items/drowned_greaves.tres" id="4_52n3o"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_64chx"]
+[ext_resource type="Resource" path="res://data/items/drowned_sword.tres" id="6_pg6k0"]
+[ext_resource type="Resource" path="res://data/items/drowned_shield.tres" id="7_03gcp"]
+
+[resource]
+script = ExtResource("5_64chx")
+id = &"drowned"
+display_name = "Drowned Captain"
+pieces = Array[ExtResource("1_1txsw")]([ExtResource("2_wq5x4"), ExtResource("3_3n6us"), ExtResource("4_52n3o")])
+weapons = Array[ExtResource("1_1txsw")]([ExtResource("6_pg6k0"), ExtResource("7_03gcp")])
+element = &"water"
+about = "His ship went down a hundred years ago. He was late for supper."
+order = 23
+bonuses = {
+2: {
+&"offense": 3
+},
+3: {
+&"max_health": 15,
+&"offense": 1,
+&"strike_water": 2.0
+}
+}
+bonus_text = {
+2: "+3 offense",
+3: "+2 water on every hit, +15 max health, +1 offense"
+}

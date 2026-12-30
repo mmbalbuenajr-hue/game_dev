@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/drowned_greaves.png" id="1_vj6u6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_i6mpi"]
+
+[resource]
+script = ExtResource("2_i6mpi")
+id = &"drowned_greaves"
+display_name = "Wreck Greaves"
+description = "Water runs out with every step."
+icon = ExtResource("1_vj6u6")
+kind = 3
+slot = 4
+defense = 2
+endurance = 1
+armor_set = &"drowned"
+suit = "drowned"

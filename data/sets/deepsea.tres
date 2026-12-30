@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_3ghsn"]
+[ext_resource type="Resource" path="res://data/items/deepsea_helm.tres" id="2_pyiru"]
+[ext_resource type="Resource" path="res://data/items/deepsea_plate.tres" id="3_6rkk4"]
+[ext_resource type="Resource" path="res://data/items/deepsea_greaves.tres" id="4_ayul1"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_60ewd"]
+[ext_resource type="Resource" path="res://data/items/deepsea_sword.tres" id="6_twi25"]
+[ext_resource type="Resource" path="res://data/items/deepsea_shield.tres" id="7_cmgg4"]
+
+[resource]
+script = ExtResource("5_60ewd")
+id = &"deepsea"
+display_name = "Deep Sea Warrior"
+pieces = Array[ExtResource("1_3ghsn")]([ExtResource("2_pyiru"), ExtResource("3_6rkk4"), ExtResource("4_ayul1")])
+weapons = Array[ExtResource("1_3ghsn")]([ExtResource("6_twi25"), ExtResource("7_cmgg4")])
+element = &"water"
+about = "Fishermen pulled the armor up in a net. It was still warm."
+order = 22
+bonuses = {
+2: {
+&"defense": 2,
+&"mobility": 1
+},
+3: {
+&"max_stamina": 10,
+&"offense": 2,
+&"strike_water": 2.0
+}
+}
+bonus_text = {
+2: "+1 mobility, +2 defense",
+3: "+2 water on every hit, +2 offense, +10 max stamina"
+}

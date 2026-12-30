@@ -9,7 +9,9 @@ extends Node2D
 const TRAIL := {&"lightning": Color("b3a8ff")}
 ## Element -> [how many specks, how long they live, where they are drawn to (px/s2), how fast they start]
 const MOTES := {&"fire": [7, 0.7, Vector2(0, -34), 6.0], &"frost": [5, 1.1, Vector2(0, 9), 2.0], &"earth": [4, 0.7, Vector2(0, 40), 6.0],
-	&"holy": [5, 1.2, Vector2(0, -9), 3.0], &"dark": [6, 1.0, Vector2(0, -12), 4.0], &"blood": [3, 0.6, Vector2(0, 90), 0.0]}
+	&"holy": [5, 1.2, Vector2(0, -9), 3.0], &"dark": [6, 1.0, Vector2(0, -12), 4.0], &"blood": [3, 0.6, Vector2(0, 90), 0.0],
+	&"nature": [4, 1.3, Vector2(-5, 10), 4.0], &"wind": [6, 0.8, Vector2(-26, -5), 6.0], &"bone": [3, 0.8, Vector2(0, 30), 3.0], &"poison": [4, 0.7, Vector2(0, 80), 1.0],
+	&"water": [6, 0.6, Vector2(0, 95), 3.0]}
 const CORE := Color("f6f3ff")
 const EDGE := Color("6a5cf0")
 const LIGHT := Color("8f82ff")

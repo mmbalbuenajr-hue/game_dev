@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_sword_held.png" id="1_5c74o"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_sword.png" id="2_5s4cg"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_g4ije"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_sword_sheathed_held.png" id="4_ei8bi"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_r0rkm"]
+
+[resource]
+script = ExtResource("3_g4ije")
+id = &"plague_sword"
+display_name = "Green Lancet"
+description = "A thin blade. It was made to heal."
+icon = ExtResource("2_5s4cg")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"poison": 4.0
+}
+weapon_class = ExtResource("5_r0rkm")
+held_texture = ExtResource("1_5c74o")
+grip = Vector2(5, 14)
+aura = &"poison"
+stow = &"hip"
+stowed_texture = ExtResource("4_ei8bi")

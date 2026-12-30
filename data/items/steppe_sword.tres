@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_sword_held.png" id="1_6gb2w"]
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_sword.png" id="2_ysldi"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_a3onk"]
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_sword_sheathed_held.png" id="4_s36ys"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_uw4xg"]
+
+[resource]
+script = ExtResource("3_a3onk")
+id = &"steppe_sword"
+display_name = "Rider's Sword"
+description = "Light and quick. It hums when the wind blows."
+icon = ExtResource("2_ysldi")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"wind": 4.0
+}
+weapon_class = ExtResource("5_uw4xg")
+held_texture = ExtResource("1_6gb2w")
+grip = Vector2(5, 14)
+aura = &"wind"
+stow = &"hip"
+stowed_texture = ExtResource("4_s36ys")

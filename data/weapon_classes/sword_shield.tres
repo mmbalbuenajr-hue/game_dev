@@ -35,7 +35,12 @@
 [ext_resource type="Resource" path="res://data/attacks/crescent_slash_holy.tres" id="29_d58p8"]
 [ext_resource type="Resource" path="res://data/attacks/crescent_slash_dark.tres" id="30_jhbam"]
 [ext_resource type="Resource" path="res://data/attacks/crescent_slash_blood.tres" id="31_n78qq"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_nature.tres" id="32_jhbam"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_wind.tres" id="33_n78qq"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_bone.tres" id="34_lv4f7"]
 [ext_resource type="Resource" path="res://data/attacks/crescent_slash.tres" id="35_lv4f7"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_poison.tres" id="35_rrehd"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_water.tres" id="36_lvtua"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -56,6 +61,7 @@ element_finishers = {
 "blood/HHL": ExtResource("11_0s0ch"),
 "blood/HLH": ExtResource("24_n5udd"),
 "blood/HLL": ExtResource("31_n78qq"),
+"bone/HLL": ExtResource("34_lv4f7"),
 "dark/HHH": ExtResource("16_ukabl"),
 "dark/HHL": ExtResource("10_4t7wh"),
 "dark/HLH": ExtResource("23_0cc1b"),
@@ -78,7 +84,11 @@ element_finishers = {
 "holy/HLL": ExtResource("29_d58p8"),
 "lightning/HHL": ExtResource("7_5l86k"),
 "lightning/HLH": ExtResource("20_3r1bf"),
-"lightning/HLL": ExtResource("27_g5v4q")
+"lightning/HLL": ExtResource("27_g5v4q"),
+"nature/HLL": ExtResource("32_jhbam"),
+"poison/HLL": ExtResource("35_rrehd"),
+"water/HLL": ExtResource("36_lvtua"),
+"wind/HLL": ExtResource("33_n78qq")
 }
 skills = PackedStringArray("HHL", "HHH", "HLH", "HLL")
 skill_rests = {

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_helm.png" id="1_xldu2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_64cqu"]
+
+[resource]
+script = ExtResource("2_64cqu")
+id = &"plague_helm"
+display_name = "Beak Mask"
+description = "There are herbs in the beak against the bad air."
+icon = ExtResource("1_xldu2")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"plague"
+suit = "plague"

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_sword_held.png" id="1_unxm4"]
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_sword.png" id="2_xtp21"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_0sr2h"]
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_sword_sheathed_held.png" id="4_558m7"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_vfdx3"]
+
+[resource]
+script = ExtResource("3_0sr2h")
+id = &"toad_sword"
+display_name = "Slime Blade"
+description = "It drips. It always drips."
+icon = ExtResource("2_xtp21")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"poison": 4.0
+}
+weapon_class = ExtResource("5_vfdx3")
+held_texture = ExtResource("1_unxm4")
+grip = Vector2(5, 14)
+aura = &"poison"
+stow = &"hip"
+stowed_texture = ExtResource("4_558m7")

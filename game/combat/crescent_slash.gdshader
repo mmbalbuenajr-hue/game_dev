@@ -18,7 +18,7 @@ instance uniform float drift = 0.0; // it goes outward as it thins
 instance uniform float seed = 0.0;
 instance uniform float nudge = 0.0; // the halves are sorted apart by a px: this puts them together again
 
-const float ROWS = 8.0;
+const float ROWS = 13.0;
 
 float noise(vec2 p) {
 	vec2 i = floor(p);

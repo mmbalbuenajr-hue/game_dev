@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_sword_held.png" id="1_p0x0t"]
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_sword.png" id="2_lxa1n"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_svaoo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_sword_sheathed_held.png" id="4_hpodp"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_v14sq"]
+
+[resource]
+script = ExtResource("3_svaoo")
+id = &"tide_sword"
+display_name = "Tide Blade"
+description = "It shines like the moon on the water."
+icon = ExtResource("2_lxa1n")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"water": 4.0
+}
+weapon_class = ExtResource("5_v14sq")
+held_texture = ExtResource("1_p0x0t")
+grip = Vector2(5, 14)
+aura = &"water"
+aura_tint = Color(0.47843137, 0.72156864, 1, 1)
+stow = &"hip"
+stowed_texture = ExtResource("4_hpodp")

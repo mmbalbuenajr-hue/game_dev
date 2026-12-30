@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_mfmkf"]
+[ext_resource type="Resource" path="res://data/items/ossuary_helm.tres" id="2_sv3cc"]
+[ext_resource type="Resource" path="res://data/items/ossuary_plate.tres" id="3_7y7tq"]
+[ext_resource type="Resource" path="res://data/items/ossuary_greaves.tres" id="4_hoxir"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_nfeoa"]
+[ext_resource type="Resource" path="res://data/items/ossuary_sword.tres" id="6_8hmln"]
+[ext_resource type="Resource" path="res://data/items/ossuary_shield.tres" id="7_hrc6m"]
+
+[resource]
+script = ExtResource("5_nfeoa")
+id = &"ossuary"
+display_name = "Ossuary Warrior"
+pieces = Array[ExtResource("1_mfmkf")]([ExtResource("2_sv3cc"), ExtResource("3_7y7tq"), ExtResource("4_hoxir")])
+weapons = Array[ExtResource("1_mfmkf")]([ExtResource("6_8hmln"), ExtResource("7_hrc6m")])
+element = &"bone"
+about = "He guards a house full of old bones. Some of them walk with him."
+order = 17
+bonuses = {
+2: {
+&"offense": 2,
+&"precision": 1
+},
+3: {
+&"max_health": 15,
+&"offense": 1,
+&"strike_bone": 2.0
+}
+}
+bonus_text = {
+2: "+2 offense, +1 precision",
+3: "+2 bone on every hit, +1 offense, +15 max health"
+}

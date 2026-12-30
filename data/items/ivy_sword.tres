@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_sword_held.png" id="1_x52ys"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_sword.png" id="2_dwg81"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ggmx2"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_sword_sheathed_held.png" id="4_3igaj"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_5yx7r"]
+
+[resource]
+script = ExtResource("3_ggmx2")
+id = &"ivy_sword"
+display_name = "Ivy Blade"
+description = "Green light runs through it like sap."
+icon = ExtResource("2_dwg81")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"nature": 4.0
+}
+weapon_class = ExtResource("5_5yx7r")
+held_texture = ExtResource("1_x52ys")
+grip = Vector2(5, 14)
+aura = &"nature"
+stow = &"hip"
+stowed_texture = ExtResource("4_3igaj")

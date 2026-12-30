@@ -1,5 +1,5 @@
 extends SceneTree
-## The nine element armors as data (docs/elements.md): sword, shield, helm, plate, greaves and the set each; the element, words and place in the
+## The element armors as data (docs/elements.md): sword, shield, helm, plate, greaves and the set each; the element, words and place in the
 ## armoury of the three sets there were; and how hard the new elements hit every monster. What is there already is kept (a designer may have
 ## changed it). Run after tools/make_rig_armors.py and an import:
 ##   godot --headless --path . --script res://tools/armor_builder.gd
@@ -47,9 +47,67 @@ const SETS := {
 		["Rose Blade", "Red as the flower, and just as sharp."], ["Thorn Shield", "A red stone inside a ring of thorns."],
 		["Crown of Thorns", "A black helm with a red cross that glows."], ["Thorn Plate", "Thorns grow over the black steel."],
 		["Thorn Greaves", "Black steel under torn red cloth."], {&"offense": 3}, {&"health_regen": 1.0}],
+	"ivy": [&"nature", "Ivy Templar", "The forest took his chapel. He stayed, and the forest took him in.",
+		["Ivy Blade", "Green light runs through it like sap."], ["Tree Shield", "An old tree on black iron. The ivy on it is alive."],
+		["Flower Helm", "A heavy helm with a ring of white flowers. Birds like it."], ["Ivy Plate", "Black steel, held together by ivy."],
+		["Ivy Greaves", "Moss grows where he kneels."], {&"defense": 2, &"endurance": 1}, {&"health_regen": 0.6, &"max_health": 10}],
+	"mushroom": [&"nature", "Mushroom Hermit", "He lives where the old logs lie. The mushrooms came by themselves.",
+		["Spore Blade", "It has a pale shine, like rotten wood at night."], ["Fungus Shield", "Thick bark. New mushrooms grow over every crack."],
+		["Mushroom Hat", "Wide and soft. No rain gets through."], ["Bark Plate", "Old bark, as hard as leather."],
+		["Bark Greaves", "They smell of wet forest."], {&"endurance": 3}, {&"stamina_regen": 2.0, &"max_stamina": 10}],
+	"steppe": [&"wind", "Steppe Rider", "His people live on horseback, where there is nothing but grass and wind.",
+		["Rider's Sword", "Light and quick. It hums when the wind blows."], ["Steppe Shield", "A round iron shield with old animals cut into it."],
+		["Horsetail Helm", "A pointed helm with the long white tail of his first horse."], ["Rider's Coat", "Many small plates of steel, and a wolf's fur on top."],
+		["Rider's Boots", "Soft boots, made to sit in a saddle all day."], {&"mobility": 2}, {&"mobility": 1, &"max_stamina": 15}],
+	"jade": [&"wind", "Jade Drake Rider", "They say he once rode a drake through a storm, and that the storm got tired first.",
+		["Jade Blade", "Green as deep ice, and as thin as wind."], ["Drake Shield", "A bronze drake looks at whoever stands before it."],
+		["Drake Helm", "A wide iron hat with a bronze moon and a horn."], ["Jade Plate", "Green plates tied with cord. Two drakes sit on the shoulders."],
+		["Jade Greaves", "The long green cloth is never still."], {&"precision": 2, &"mobility": 1}, {&"offense": 2, &"max_stamina": 10}],
+	"ossuary": [&"bone", "Ossuary Warrior", "He guards a house full of old bones. Some of them walk with him.",
+		["Bone Blade", "Cut from one long bone, and sharper than steel."], ["Skull Shield", "The skull of an old bull in a frame of bone."],
+		["Skull Helm", "It is only a helm. Most people run before they see that."], ["Rib Plate", "Ribs over black leather."],
+		["Bone Greaves", "They click when he walks."], {&"offense": 2, &"precision": 1}, {&"offense": 1, &"max_health": 15}],
+	"ram": [&"bone", "Ram Skull Lord", "The lord of a cold valley. He won the skull in a fight with bare hands.",
+		["Ram's Tooth", "A broad blade with an edge of bone."], ["Crossed Bones", "Oak, iron and two bones. Simple and strong."],
+		["Ram Skull", "Two great horns. Mind the door."], ["Fur Plate", "Bones tied over leather, and a lot of fur."],
+		["Fur Boots", "Warm and heavy."], {&"defense": 3}, {&"max_health": 25}],
+	"alchemist": [&"poison", "Venom Alchemist", "He looked for a cure for everything. He found something else.",
+		["Venom Blade", "The green never dries. Do not touch the edge."], ["Rust Shield", "What he spills has eaten holes in it."],
+		["Sunken Helm", "It sits deep in the collar, so that nothing gets in."], ["Alchemist's Plate", "Two big flasks of venom hang on the back."],
+		["Alchemist's Greaves", "Thick iron with green stains."], {&"defense": 3}, {&"max_health": 15, &"defense": 1}],
+	"plague": [&"poison", "Plague Doctor", "He walked from sick house to sick house and was never sick himself.",
+		["Green Lancet", "A thin blade. It was made to heal."], ["Ring Shield", "Three rings: hands, breath and water. Keep them clean."],
+		["Beak Mask", "There are herbs in the beak against the bad air."], ["Doctor's Coat", "Waxed cloth over iron, with a belt full of small bottles."],
+		["Doctor's Boots", "They have seen a lot of mud."], {&"precision": 3}, {&"health_regen": 0.6, &"precision": 1}],
+	"toad": [&"poison", "Toad Lord", "He rules a swamp. Nobody else wanted it.",
+		["Slime Blade", "It drips. It always drips."], ["Wart Shield", "Round bumps of bronze. Blades slide off them."],
+		["Toad Helm", "A bronze toad with golden eyes. It looks at you."], ["Wart Plate", "Thick bronze, green from the water."],
+		["Swamp Greaves", "Made for walking through deep mud."], {&"defense": 2, &"endurance": 1}, {&"max_health": 20, &"defense": 1}],
+	"deepsea": [&"water", "Deep Sea Warrior", "Fishermen pulled the armor up in a net. It was still warm.",
+		["Deep Blade", "Blue light moves in it like water in the deep."], ["Fin Shield", "It is shaped like the fin of a very big fish."],
+		["Fin Helm", "Three blue fins. They move when nobody looks."], ["Scale Plate", "Blue scales with a shine of pearl."],
+		["Scale Greaves", "Small fins on the legs. He swims better than he walks."], {&"mobility": 1, &"defense": 2}, {&"offense": 2, &"max_stamina": 10}],
+	"drowned": [&"water", "Drowned Captain", "His ship went down a hundred years ago. He was late for supper.",
+		["Wreck Blade", "Rusty, but sea water still runs along the edge."], ["Trident Shield", "The sign of his ship. Shells live on it now."],
+		["Seaweed Helm", "You can't see a face under it. Better so."], ["Coral Plate", "Red coral grows on the shoulders."],
+		["Wreck Greaves", "Water runs out with every step."], {&"offense": 3}, {&"max_health": 15, &"offense": 1}],
+	"turtle": [&"water", "Turtle Knight", "He is never in a hurry. He has never lost a fight either.",
+		["Shell Blade", "Broad and heavy, green as a warm sea."], ["Turtle Shield", "The shell of a very old turtle. It died in its sleep."],
+		["Beak Helm", "A turtle's beak in green bronze."], ["Turtle Plate", "A shell in front and a bigger one on the back."],
+		["Turtle Greaves", "Slow but safe."], {&"defense": 4}, {&"max_health": 20, &"defense": 1}],
+	"tide": [&"water", "Tide Priest", "He sings to the sea at night, and the sea comes a little closer.",
+		["Tide Blade", "It shines like the moon on the water."], ["Pearl Shield", "Silver, pearls and one big shell."],
+		["Shell Helm", "The shell on top still sounds like the sea."], ["Pearl Plate", "Silver with strings of pearls."],
+		["Wave Greaves", "The cloth ends in white foam."], {&"precision": 2, &"endurance": 1}, {&"health_regen": 0.5, &"stamina_regen": 1.5}],
+	"pike": [&"water", "Pike Lord", "The pike waits in the reeds and strikes once. So does he.",
+		["Pike's Tooth", "Long, thin and very fast."], ["Pike Shield", "Narrow, like a fin. You see little of him behind it."],
+		["Pike Helm", "A long steel snout and a high blue fin."], ["Pike Plate", "Smooth steel. Water runs right off."],
+		["Pike Greaves", "Sharp fins on the edges."], {&"offense": 2, &"mobility": 1}, {&"precision": 2, &"offense": 1}],
 }
-const TINTS := {"pyre": Color("ff6a24"), "furnace": Color("ff9a3a"), "grave": Color("9fe0b4"), "lantern": Color("ffcf7a")}
-const ORDER: Array[String] = ["knight", "furnace", "pyre", "bear", "storm", "beetle", "lantern", "lion", "dawn", "raven", "grave", "thorn"]
+const TINTS := {"pyre": Color("ff6a24"), "furnace": Color("ff9a3a"), "grave": Color("9fe0b4"), "lantern": Color("ffcf7a"),
+	"mushroom": Color("d6e47a"), "jade": Color("8fe0ae"), "drowned": Color("5fd8cc"), "turtle": Color("4fd8d0"), "tide": Color("7ab8ff"), "pike": Color("6cc4f0")}
+const ORDER: Array[String] = ["knight", "furnace", "pyre", "bear", "storm", "beetle", "lantern", "lion", "dawn", "raven", "grave", "thorn", "ivy", "mushroom", "steppe", "jade", "ossuary", "ram",
+	"alchemist", "plague", "toad", "deepsea", "drowned", "turtle", "tide", "pike"]
 const WORDS := {&"max_health": "max health", &"max_stamina": "max stamina", &"health_regen": "health a second", &"stamina_regen": "stamina a second"}
 const STRIKE := 2.0 ## of its element on every hit, all three pieces worn
 ## kind of monster -> frost, earth, light, shadow, blood
@@ -58,6 +116,13 @@ const FOES := {
 	"boar": [1.1, 0.8, 1.0, 1.3, 1.7], "goblin": [1.1, 1.0, 1.2, 1.0, 1.5], "autumn_rootling": [1.4, 0.6, 0.9, 1.5, 0.4], "mossback": [1.6, 0.6, 1.0, 1.5, 1.0],
 	"venomweaver": [1.7, 1.2, 1.2, 0.8, 1.2], "frost_slime": [0.2, 1.6, 1.0, 1.0, 0.4], "frostbound_goblin": [0.3, 1.5, 1.2, 1.0, 1.3], "winterfang": [0.3, 1.5, 1.0, 1.3, 1.6],
 	"gloom_wisp": [1.0, 1.8, 2.6, 0.2, 0.2], "duskwarden": [0.9, 1.1, 2.0, 0.4, 0.7]}
+
+## kind of monster -> nature, wind, bone, poison, water
+const LATER := {
+	"slime": [1.0, 1.2, 0.7, 0.3, 0.6], "wolf": [1.0, 1.0, 1.5, 1.4, 0.9], "rootling": [0.4, 1.2, 1.0, 1.4, 0.4], "spider": [1.0, 1.6, 1.3, 0.3, 1.5],
+	"boar": [1.1, 0.7, 1.7, 1.4, 0.9], "goblin": [1.6, 1.0, 1.2, 1.7, 1.0], "autumn_rootling": [0.5, 1.5, 1.0, 1.3, 0.5], "mossback": [0.4, 0.8, 1.5, 1.5, 0.6],
+	"venomweaver": [1.2, 1.6, 1.3, 0.1, 1.7], "frost_slime": [1.0, 1.0, 1.1, 0.5, 1.6], "frostbound_goblin": [1.5, 1.0, 1.2, 1.3, 1.6], "winterfang": [1.0, 1.0, 1.5, 1.3, 1.5],
+	"gloom_wisp": [1.2, 2.0, 0.5, 0.2, 1.0], "duskwarden": [1.5, 1.0, 0.7, 0.6, 1.0]}
 
 
 func _initialize() -> void:
@@ -88,6 +153,10 @@ func _initialize() -> void:
 	for file in ResourceLoader.list_directory("res://data/monsters/"):
 		var kind := file.get_basename()
 		var data := load("res://data/monsters/" + file) as MonsterData
+		if data and not data.multipliers.has(&"nature"):
+			for i in 5:
+				data.multipliers[[&"nature", &"wind", &"bone", &"poison", &"water"][i]] = float(LATER[kind.trim_prefix("dusk_")][i])
+			_save(data, "res://data/monsters/" + file)
 		if data == null or data.multipliers.has(&"holy"):
 			continue
 		var dusk := kind.begins_with("dusk_")
@@ -143,8 +212,8 @@ func _five(id: String) -> void:
 			i.defense = [2, 4, 2][k - 2]
 			i.offense = 1 if k == 3 else 0
 			i.endurance = 1 if k == 4 else 0
-			i.warm = id == "bear"
-			if (id == "pyre" and k == 2) or (id in ["furnace", "lantern"] and k == 3):
+			i.warm = id in ["bear", "ram", "steppe"]
+			if (id == "pyre" and k == 2) or (id in ["furnace", "lantern", "alchemist"] and k == 3):
 				i.fumes = StringName(id)
 		_save(i, path)
 		made.append(load(path))

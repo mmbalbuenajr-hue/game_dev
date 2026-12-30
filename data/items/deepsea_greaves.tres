@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_greaves.png" id="1_yclfs"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_7t5bm"]
+
+[resource]
+script = ExtResource("2_7t5bm")
+id = &"deepsea_greaves"
+display_name = "Scale Greaves"
+description = "Small fins on the legs. He swims better than he walks."
+icon = ExtResource("1_yclfs")
+kind = 3
+slot = 4
+defense = 2
+endurance = 1
+armor_set = &"deepsea"
+suit = "deepsea"
