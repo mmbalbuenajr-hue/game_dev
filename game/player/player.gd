@@ -767,6 +767,10 @@ func _attack_frame(f: int) -> void:
 				StormSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
 			&"element_slash": # the Crushing Slash with an element in the blade
 				ElementSlash.strike(self, _attack, body_position() + _attack_aim * 3.0, _attack_aim)
+			&"element_charge": # the Shield Slam with an element in the sword: the raised shield draws it in
+				ElementSlam.charge(self, _attack)
+			&"element_slam": # and it breaks loose all round him
+				ElementSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
 			&"shield_glint": # the raised shield catches the light
 				_shield_glint()
 			&"whoosh":

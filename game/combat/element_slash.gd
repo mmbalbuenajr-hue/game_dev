@@ -61,6 +61,13 @@ var _rng := RandomNumberGenerator.new() # (its own: looks must not touch the gam
 static var _stuff: ShaderMaterial
 
 
+static func stuff() -> ShaderMaterial:
+	if _stuff == null:
+		_stuff = ShaderMaterial.new()
+		_stuff.shader = LOOK
+	return _stuff
+
+
 static func strike(p: Player, a: AttackData, at: Vector2, way: Vector2) -> ElementSlash:
 	var s := ElementSlash.new()
 	s.knight = p
@@ -81,9 +88,6 @@ func _ready() -> void:
 	_rng.randomize()
 	_kind = KINDS[element]
 	_sheet = load(ART % element)
-	if _stuff == null:
-		_stuff = ShaderMaterial.new()
-		_stuff.shader = LOOK
 	_deals = not knight.remote and not knight.on_boards
 	_weapon = knight.equipment.get_item(ItemData.Slot.PRIMARY)
 	var clock := get_node_or_null(^"/root/GameClock")
@@ -119,7 +123,7 @@ func _sprite(s: Sprite2D, part: Rect2, at: Vector2, mode: float) -> Sprite2D:
 	s.region_rect = part
 	s.centered = false
 	s.offset = -at
-	s.material = _stuff
+	s.material = stuff()
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	s.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	s.set_instance_shader_parameter(&"part", Vector4(part.position.x, part.position.y, part.size.x, part.size.y))

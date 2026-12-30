@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/slam_field_earth.tres" id="1_2dx2c"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_tgedd"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_ht4t8"]
+
+[resource]
+script = ExtResource("2_tgedd")
+id = &"shield_slam_earth"
+display_name = "Quake Slam"
+description = "The ground breaks open and shakes three times. Every shake pushes foes back and makes them easier to stun."
+input = &"heavy"
+source = 1
+animation = &"shield_slam"
+speed_scale = 1.5
+events = {
+2: [&"element_charge"],
+3: [&"windup_peak"],
+4: [&"whoosh"],
+5: [&"impact", &"element_slam", &"dust"]
+}
+sound = &"shield_slam"
+callout = "Quake Slam!"
+trail_frames = Vector2i(4, 5)
+trail_color = Color(0.8509804, 0.6431373, 0.25490198, 1)
+damage_scale = 1.2
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 34.0
+stagger_power = 2.6
+knockback = 130.0
+crowd_control = &"stun"
+cc_duration = 1.0
+interrupt_poise_bonus = 0.5
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+shape = 2
+reach = 40.0
+move_distance = 5.0
+move_frames = Vector2i(4, 5)
+stamina_cost = 14.0
+buffer_from_frame = 8
+cancel_from_frame = 10
+hitstop = 0.13
+look = &"earth"
+field = ExtResource("1_2dx2c")
+finisher_sequence = "HHH"

@@ -255,6 +255,20 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   Looks: one sheet of paintings an element (`tools/make_element_slash_art.py`: a sweep, a mark on the ground, five things that come up), `KINDS` in the script says how each stands, sways, goes,
   what stones, dust, specks, light and sound it has; `element_slash.gdshader`. The things in the line are sorted among everybody. A status with a `look` shows specks on the foe (`StatusLook`; co-op: `mlook`).
   Data: `tools/element_slash_builder.gd` (once). A new element needs a sheet, a line in `KINDS` and one in the builder.
+- **Elements of the Shield Slam** (`ElementSlam`, `game/combat/element_slam.gd`; `"fire/HHH"` ...; the storm keeps its Storm Slam): the same clip, blow, poise and stun, but the raised shield draws
+  the element in (`element_charge`), and where it lands (`element_slam`) a great burst stands behind him, a ring runs outward (small in front, great behind) and a field stays on the ground, 68 px wide
+  each way, 0.6 as deep (`AttackData.field`, `data/attacks/slam_field_<element>.tres`: the element damage of sword and gear, nothing more, every `zone_tick`):
+
+  | Element | Name | Field |
+  |---|---|---|
+  | Fire | Fire Slam | 3 strikes in 2 s; Burning |
+  | Frost | Frost Slam | 1 strike; frozen 1.5 s (`freeze`, crowd-control rules), then half speed while they stand on the ice (2 s) |
+  | Earth | Quake Slam | 3 shakes, poise 14 and a push each; Off Balance |
+  | Light | Sun Slam | 3 strikes in 2.4 s; each gives 5 health to every hunter in it (each PC heals its own) |
+  | Shadow | Shadow Slam | 2 strikes; draws foes to the middle (`pull`, not bosses); Cursed |
+  | Blood | Thorn Slam | 2 strikes; Held (`root`, 1.8 s); Deep Wound; 2 health for each foe a strike hits |
+
+  Pictures `tools/make_element_slam_art.py` (ground and burst; the ring's things are the slash's), looks in `KINDS`, data `tools/element_slam_builder.gd` (once, after the slash's).
 - **Block**:
   - stops 80% of a hit inside 70° of his facing;
   - wears the shield, not his stamina: `Player.shield` loses the blow's full damage out of

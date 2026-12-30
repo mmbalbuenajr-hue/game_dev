@@ -4272,6 +4272,55 @@ func _element_slash_checks(spawner: MonsterSpawner, plain: ItemData, ahead: Vect
 	player.equipment.equip(had)
 
 
+## The Shield Slam with a sword of each element: its own field round him, and what that does.
+func _element_slam_checks(spawner: MonsterSpawner, plain: ItemData) -> void:
+	var wc := player.weapon_class()
+	var base := wc.finisher_for("HHH")
+	_check(ComboTracker.finisher(wc, plain, "HHH") == base, "plain steel: the plain Shield Slam")
+	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
+	var at := player.global_position
+	for set_: String in ["furnace", "bear", "beetle", "lantern", "grave", "thorn"]:
+		var blade := load("res://data/items/%s_sword.tres" % set_) as ItemData
+		var element := Elements.of_item(blade)
+		var a := ComboTracker.finisher(wc, blade, "HHH")
+		_check(a != null and a != base and a.look == element and a.field != null and a.animation == base.animation and a.damage_scale == base.damage_scale and a.reach == base.reach
+			and a.hit_frames == base.hit_frames and a.cc_duration == base.cc_duration and a.poise_damage == base.poise_damage, "%s: the same movement, blow and stun" % a.display_name)
+		player.equipment.equip(blade)
+		player.health = 50.0
+		var foes: Array[Monster] = []
+		for off: Vector2 in [Vector2(55, 0), Vector2(0, 55), Vector2(-120, 0)]:
+			var d := (load("res://data/monsters/goblin.tres") as MonsterData).duplicate() as MonsterData
+			d.max_health = 500.0
+			d.max_poise = 900.0
+			d.knockback = 0.0
+			var m := spawner.spawn(d, at + off)
+			m.set_physics_process(false)
+			foes.append(m)
+		await process_frame
+		var fx := ElementSlam.strike(player, a, player.body_position())
+		_check(fx.is_inside(at + Vector2(55, 0)) and not fx.is_inside(at + Vector2(0, 55)), "%s: the field lies flat on the ground" % a.display_name)
+		await create_timer(0.35).timeout
+		var first := 500.0 - foes[0].health
+		var there := foes[0].global_position
+		var marks: bool = {&"fire": foes[0].statuses.has(&"burning"), &"frost": foes[0].state == Monster.State.STUNNED and foes[0].statuses.has(&"chilled"),
+			&"earth": foes[0].statuses.has(&"off_balance"), &"holy": true, &"dark": foes[0].statuses.has(&"cursed"),
+			&"blood": foes[0].statuses.has(&"deep_wound") and foes[0].statuses.has(&"root")}[element]
+		_check(first > 2.0 and foes[1].health == 500.0 and foes[2].health == 500.0 and marks, "%s: it takes who stands in it (%.1f), and leaves its mark" % [a.display_name, first])
+		await create_timer(fx.lasts()).timeout
+		_check(fx.strikes == fx.count() and fx.count() == {&"frost": 1, &"dark": 2, &"blood": 2}.get(element, 3), "%s: %d strikes" % [a.display_name, fx.strikes])
+		_check((player.health > 51.5) == (element in [&"holy", &"blood"]), "%s: health back only from light and thorns (%.1f)" % [a.display_name, player.health])
+		var drawn := there.x - foes[0].global_position.x
+		_check((drawn > 8.0) == (element == &"dark"), "%s: only the shadow draws them in (%.0f px)" % [a.display_name, drawn])
+		for m in foes:
+			m.queue_free()
+		fx.struck_at = 90.0
+		await process_frame
+		await process_frame
+		_check(get_nodes_in_group(&"element_slam").is_empty(), "and nothing of it stays")
+	player.health = player.max_health
+	player.equipment.equip(had)
+
+
 ## The armoury (F4): every set with its element, put on and off without touching the bag; the elements in a fight.
 func _armoury_checks() -> void:
 	var a := get_first_node_in_group(&"armoury") as Armoury
@@ -4557,6 +4606,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 
 	await _storm_slam_checks(spawner, sword, ahead)
 	await _element_slash_checks(spawner, sword, ahead)
+	await _element_slam_checks(spawner, sword)
 
 	# A dash or Shift still cuts the slam short.
 	player.stamina = player.max_stamina

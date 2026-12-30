@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_1jmc0"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_wrwdk"]
+[ext_resource type="Resource" path="res://data/status/off_balance.tres" id="3_r2lq2"]
+
+[resource]
+script = ExtResource("1_1jmc0")
+id = &"slam_field_earth"
+display_name = "Quake Slam"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"earth": 1.0
+}
+poise_damage = 14.0
+stagger_power = 2.4
+knockback = 90.0
+status_effects = Array[ExtResource("2_wrwdk")]([ExtResource("3_r2lq2")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 68.0
+zone_duration = 1.8
+zone_tick = 0.6

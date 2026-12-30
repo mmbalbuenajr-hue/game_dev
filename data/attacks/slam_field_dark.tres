@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_wvwmw"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_3k50b"]
+[ext_resource type="Resource" path="res://data/status/cursed.tres" id="3_k58y1"]
+
+[resource]
+script = ExtResource("1_wvwmw")
+id = &"slam_field_dark"
+display_name = "Shadow Slam"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"dark": 1.0
+}
+poise_damage = 6.0
+stagger_power = 0.8
+knockback = 0.0
+status_effects = Array[ExtResource("2_3k50b")]([ExtResource("3_k58y1")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 68.0
+zone_duration = 1.8
+zone_tick = 0.9
+pull = 42.0

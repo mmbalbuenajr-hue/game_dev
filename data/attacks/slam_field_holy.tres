@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_sas57"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_f76ts"]
+
+[resource]
+script = ExtResource("1_sas57")
+id = &"slam_field_holy"
+display_name = "Sun Slam"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"holy": 1.0
+}
+poise_damage = 6.0
+stagger_power = 0.8
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 68.0
+zone_duration = 2.4
+zone_tick = 0.8
+gives_health = 5.0

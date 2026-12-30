@@ -14,6 +14,12 @@
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_holy.tres" id="9_j43ks"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_dark.tres" id="10_4t7wh"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_blood.tres" id="11_0s0ch"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_fire.tres" id="12_0s0ch"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_frost.tres" id="13_2n84q"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_earth.tres" id="14_a8v05"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_holy.tres" id="15_pducx"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_dark.tres" id="16_ukabl"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_blood.tres" id="17_uxj8d"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -28,11 +34,17 @@ finishers = {
 "HHL": ExtResource("6_64c0j")
 }
 element_finishers = {
+"blood/HHH": ExtResource("17_uxj8d"),
 "blood/HHL": ExtResource("11_0s0ch"),
+"dark/HHH": ExtResource("16_ukabl"),
 "dark/HHL": ExtResource("10_4t7wh"),
+"earth/HHH": ExtResource("14_a8v05"),
 "earth/HHL": ExtResource("8_yb6hn"),
+"fire/HHH": ExtResource("12_0s0ch"),
 "fire/HHL": ExtResource("5_ebhy1"),
+"frost/HHH": ExtResource("13_2n84q"),
 "frost/HHL": ExtResource("6_4onvf"),
+"holy/HHH": ExtResource("15_pducx"),
 "holy/HHL": ExtResource("9_j43ks"),
 "lightning/HHL": ExtResource("7_5l86k")
 }

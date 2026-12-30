@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_m50bh"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_jty0j"]
+[ext_resource type="Resource" path="res://data/status/burning.tres" id="3_hns38"]
+
+[resource]
+script = ExtResource("1_m50bh")
+id = &"slam_field_fire"
+display_name = "Fire Slam"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"fire": 1.0
+}
+poise_damage = 6.0
+stagger_power = 0.8
+knockback = 0.0
+status_effects = Array[ExtResource("2_jty0j")]([ExtResource("3_hns38")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 68.0
+zone_duration = 1.95
+zone_tick = 0.65

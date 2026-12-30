@@ -12,7 +12,7 @@ Where a player sees it: the armoury, the picture of him in the bag, tooltips, th
 - `ItemData.aura`: how it looks in hand (`WeaponAura`): storm has its bolts, the others let a few specks go (`MOTES`) and shed a small light at night; `aura_tint` for another color. `ImpactFx` adds specks to a hit.
 - `ItemData.fumes` (`SuitFx`): the furnace smokes from its two pipes, the pyre's helm burns, the inquisitor's lantern shines at night.
 
-The first combo skill (right, right, left) changes with the sword's element: docs/combat.md "Elements of the Crushing Slash".
+Both combo skills change with the sword's element: docs/combat.md "Elements of the Crushing Slash" and "Elements of the Shield Slam".
 
 ## The nine element armors
 Manny's choice of twenty designs (`assets/art/rig/source/ideas/`): Living Furnace and Pyre Knight (fire), White Bear Templar (frost), Amber Beetle (earth), Lantern Inquisitor, White Lion and Dawn Herald

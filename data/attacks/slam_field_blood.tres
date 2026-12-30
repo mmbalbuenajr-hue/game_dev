@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_1lpry"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_thv1w"]
+[ext_resource type="Resource" path="res://data/status/deep_wound.tres" id="3_ayjhb"]
+[ext_resource type="Resource" path="res://data/status/held.tres" id="4_3mnia"]
+
+[resource]
+script = ExtResource("1_1lpry")
+id = &"slam_field_blood"
+display_name = "Thorn Slam"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"blood": 1.0
+}
+poise_damage = 6.0
+stagger_power = 0.8
+knockback = 0.0
+status_effects = Array[ExtResource("2_thv1w")]([ExtResource("3_ayjhb"), ExtResource("4_3mnia")])
+status_amounts = PackedFloat32Array(1, 1)
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 68.0
+zone_duration = 1.6
+zone_tick = 0.8
+gives_health = 2.0
