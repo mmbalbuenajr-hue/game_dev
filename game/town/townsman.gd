@@ -139,7 +139,13 @@ func _process(delta: float) -> void:
 			stand()
 			return
 		at_board = null
-	var now := town.role(person) if table_game == null or not table_game.holds() else role # (he plays to the end)
+	_ask_role -= 1
+	var now := role
+	if table_game == null or not table_game.holds(): # (he plays to the end)
+		if _ask_role <= 0 or role == &"":
+			_ask_role = 8
+			_role_now = town.role(person)
+		now = _role_now
 	if _after > 0.0:
 		_go_after(delta)
 		return
@@ -227,9 +233,17 @@ func _step_round(way: Vector2, others: Array[Vector2]) -> Vector2:
 	return knight.position
 
 
+var _ask_role: int = randi() % 8 ## frames till he asks again what is to be done now
+var _role_now: StringName = &""
+var _room_in: int = randi() % 6 ## frames till he looks again whether he stands in somebody
+
+
 ## He stands in somebody (one got up, a hunter walked into him): he steps aside. At his work he stays; the other goes.
 func _make_room(delta: float) -> void:
 	if not knight.visible or knight.rest.kind != RestPose.Kind.NONE or doing in [Do.WALK, Do.WORK] or not _path.is_empty():
+		return
+	_room_in -= 1
+	if _room_in > 0:
 		return
 	var out := Vector2.ZERO
 	for o in _others():
@@ -238,6 +252,7 @@ func _make_room(delta: float) -> void:
 			var off := (knight.position - o) / BODY
 			out += (off.normalized() if off.length() > 0.05 else Vector2.from_angle(float(absi(hash(data.id)) % 628) / 100.0)) * (1.0 - near + 0.2)
 	if out == Vector2.ZERO:
+		_room_in = 6
 		return
 	for turn: float in [0.0, 0.8, -0.8, 1.5, -1.5]:
 		var to := knight.position + out.normalized().rotated(turn) * 34.0 * delta

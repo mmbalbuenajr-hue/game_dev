@@ -961,18 +961,8 @@ func _pose(anim: StringName, from_frame: int = -1, backwards: bool = false, spee
 
 
 func _sound(set_name: StringName, at: Vector2, volume_db: float = 0.0, pitch: float = 1.0) -> void:
-	var path := "res://assets/audio/sfx/%s.tres" % set_name
-	if not ResourceLoader.exists(path) or _view == null:
-		return
-	var p := AudioStreamPlayer2D.new()
-	p.stream = load(path)
-	p.bus = &"SFX"
-	p.volume_db = volume_db
-	p.pitch_scale = pitch
-	p.position = at
-	p.finished.connect(p.queue_free)
-	_view.add_child(p)
-	p.play()
+	if _view:
+		Sfx.play(self, set_name, (_view as Node2D).to_global(at), volume_db, pitch, 700.0)
 
 
 # ------------------------------------------------------------------ debug

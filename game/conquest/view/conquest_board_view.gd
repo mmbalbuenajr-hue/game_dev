@@ -756,16 +756,18 @@ func _sound(id: StringName, db: float) -> void:
 	if now - int(_last_sound.get(id, -1000)) < 90:
 		return
 	_last_sound[id] = now
-	var path := "res://assets/audio/sfx/%s.tres" % id
-	if not ResourceLoader.exists(path):
-		return
-	var p := AudioStreamPlayer.new()
-	p.stream = load(path)
-	p.bus = &"SFX"
-	p.volume_db = db
-	p.finished.connect(p.queue_free)
-	add_child(p)
-	p.play()
+	if _voices.is_empty():
+		for i in 8:
+			var p := AudioStreamPlayer.new()
+			p.bus = &"SFX"
+			add_child(p)
+			_voices.append(p)
+	_voice = (_voice + 1) % _voices.size()
+	Sfx.again(_voices[_voice], Sfx.of(id), db)
+
+
+var _voices: Array[AudioStreamPlayer] = []
+var _voice: int = 0
 
 
 func _process(delta: float) -> void:

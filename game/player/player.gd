@@ -713,12 +713,20 @@ func combat_input(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 
 ## His weapon's skills in the order of the action bar's slots, as they are with the element in his sword.
 func skills() -> Array[AttackData]:
-	var out: Array[AttackData] = []
 	var wc := weapon_class()
+	var item := equipment.get_item(ItemData.Slot.PRIMARY)
+	if wc == _skills_of[0] and item == _skills_of[1] and (wc == null or wc.skills == _skills_of[2]): # (asked many times a frame)
+		return _skills
+	_skills_of = [wc, item, wc.skills if wc else PackedStringArray()]
+	_skills = []
 	if wc:
 		for sequence in wc.skills:
-			out.append(ComboTracker.finisher(wc, equipment.get_item(ItemData.Slot.PRIMARY), sequence))
-	return out
+			_skills.append(ComboTracker.finisher(wc, item, sequence))
+	return _skills
+
+
+var _skills: Array[AttackData] = []
+var _skills_of: Array = [null, null, PackedStringArray()]
 
 
 ## (seconds till skill `slot` can be used again, seconds it rests in all)
@@ -2735,15 +2743,7 @@ func _kick_dust(amount: int, lifetime: float) -> void:
 
 
 func _play_sound(set_name: StringName) -> void:
-	var path := "res://assets/audio/sfx/%s.tres" % set_name
-	if not ResourceLoader.exists(path):
-		return
-	var player := AudioStreamPlayer2D.new()
-	player.stream = load(path)
-	player.bus = &"SFX"
-	player.finished.connect(player.queue_free)
-	add_child(player)
-	player.play()
+	Sfx.play(self, set_name, global_position, 0.0, 1.0, 700.0)
 
 
 ## He scratches his head, if he stands about with nothing in his way.

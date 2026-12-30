@@ -30,6 +30,7 @@ var _cooldown: Dictionary = {}
 ## if the effect is (now) active.
 func apply(effect: StatusEffectData, amount: float = 1.0, source: Node = null, damage_type: StringName = &"",
 		damage: float = INF) -> bool:
+	set_process(true)
 	if effect == null:
 		return false
 	if effect.requires_damage_type != &"" and damage_type != effect.requires_damage_type:
@@ -141,6 +142,8 @@ func active_ids() -> Array:
 
 func _process(delta: float) -> void:
 	tick(delta)
+	if _active.is_empty() and _buildup.is_empty() and _cooldown.is_empty():
+		set_process(false) # (until something is put on it)
 
 
 ## Advances every effect by `delta` seconds (called each frame; tests call it directly).

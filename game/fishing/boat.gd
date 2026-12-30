@@ -81,9 +81,7 @@ func _ready() -> void:
 	_prompt = WorldHint.attach(self, _draw_prompt) # its own layer: not darkened at night
 	_font = load("res://assets/fonts/silkscreen.woff2") as Font
 	_splash = AudioStreamPlayer2D.new()
-	_splash.stream = load("res://assets/audio/sfx/puddle_step.tres") as AudioStream
 	_splash.bus = &"SFX"
-	_splash.volume_db = -12.0
 	_splash.max_distance = 300.0
 	add_child(_splash)
 	if home == Vector2.INF:
@@ -188,8 +186,7 @@ func _stroke() -> void:
 			if spawner and spawner.has_method(&"ripple"):
 				spawner.call(&"ripple", blade)
 		if _splash.is_inside_tree():
-			_splash.pitch_scale = randf_range(0.65, 0.8)
-			_splash.play()
+			Sfx.again(_splash, Sfx.of(&"puddle_step"), -12.0, randf_range(0.65, 0.8))
 
 
 func _refresh_frame() -> void:

@@ -43,10 +43,16 @@ static func named(id: StringName) -> ArmorSet:
 
 ## The set a piece or a weapon belongs to.
 static func holding(item: ItemData) -> ArmorSet:
-	for s in all():
-		if s.pieces.has(item) or s.weapons.has(item):
-			return s
-	return null
+	if not _holding.has(item):
+		_holding[item] = null
+		for s in all():
+			if s.pieces.has(item) or s.weapons.has(item):
+				_holding[item] = s
+				break
+	return _holding[item]
+
+
+static var _holding: Dictionary = {} # item -> its set (asked every frame)
 
 
 ## The bonus stats for wearing `worn` of its pieces (every tier reached adds up).

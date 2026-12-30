@@ -406,10 +406,10 @@ func _chase_way(delta: float) -> Vector2:
 ## They don't come in one heap: whoever has another right beside him makes room, more so while he waits for his turn.
 func _spread(want: Vector2) -> Vector2:
 	var away := Vector2.ZERO
-	for n in get_tree().get_nodes_in_group(&"monster"):
-		var other := n as Goblin
-		if other == null or other == self or other.state == State.DEAD:
+	for n in awake():
+		if not is_instance_valid(n) or n == self or n.state == State.DEAD or absf(n.global_position.x - global_position.x) > 70.0 or not n is Goblin:
 			continue
+		var other := n as Goblin
 		var d := global_position - other.global_position
 		var room := 24.0 + data.body_radius + other.data.body_radius
 		if absf(d.x) < room and absf(d.y) < room and d.length() < room:

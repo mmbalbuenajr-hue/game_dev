@@ -85,7 +85,6 @@ func _ready() -> void:
 	recipes.sort_custom(func(a: Recipe, b: Recipe) -> bool:
 		return a.id == &"hand_torch" or (b.id != &"hand_torch" and String(a.id) < String(b.id)))
 	_sound = AudioStreamPlayer.new()
-	_sound.stream = load("res://assets/audio/sfx/pluck.tres")
 	_sound.bus = &"SFX"
 	add_child(_sound)
 	_bind.call_deferred()
@@ -196,7 +195,7 @@ func _clicked(thing: Dictionary) -> void:
 		(get_tree().get_first_node_in_group(&"armoury") as Armoury).toggle()
 	elif thing.has("sort"):
 		_player.inventory.sort(thing["sort"], Inventory.HOTBAR_SIZE)
-		_sound.play()
+		Sfx.again(_sound, Sfx.of(&"pluck"))
 
 
 ## Makes something by hand. False without the materials or the room.
@@ -206,7 +205,7 @@ func craft(recipe: Recipe) -> bool:
 		return false
 	_made = recipe
 	_made_left = 0.5
-	_sound.play()
+	Sfx.again(_sound, Sfx.of(&"pluck"))
 	crafted.emit(recipe)
 	return true
 

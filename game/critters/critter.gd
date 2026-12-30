@@ -715,14 +715,4 @@ func _spot(habitat: StringName, radius: float, from: Vector2) -> Vector2:
 
 
 func _play_sound(set_name: StringName) -> void:
-	var path := "res://assets/audio/sfx/%s.tres" % set_name
-	if not ResourceLoader.exists(path):
-		return
-	var p := AudioStreamPlayer2D.new()
-	p.stream = load(path)
-	p.bus = &"SFX"
-	p.max_distance = 360.0
-	p.volume_db = -6.0
-	p.finished.connect(p.queue_free)
-	add_child(p)
-	p.play()
+	Sfx.play(self, set_name, global_position, -6.0, 1.0, 360.0)

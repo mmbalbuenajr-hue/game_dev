@@ -46,12 +46,19 @@ func _process(delta: float) -> void:
 		if _waits[i] <= 0.0:
 			_waits.remove_at(i)
 	_look -= delta
-	if _look > 0.0 or Coop.guest():
+	if Coop.guest():
+		return
+	if not _coming.is_empty(): # a horde that is on its way: one goblin a frame
+		_one(_coming, _coming["at"], _coming["number"], true)
+		if (_coming["kinds"] as Array).is_empty():
+			_coming = {}
+		return
+	if _look > 0.0:
 		return
 	_look = 0.7 if _settled else 0.12 # (at the start they come quickly one after the other)
 	var there := living()
 	if there.size() + _waits.size() < near:
-		come_up()
+		_send()
 	else:
 		_settled = true
 
@@ -66,21 +73,41 @@ func living() -> Dictionary:
 	return out
 
 
-## One more horde, out of sight somewhere round the players. Returns it (empty: no room found this time).
+var _coming: Dictionary = {} ## {"kinds" still to come, "at", "number", "had" how many are there}
+
+
+## One more horde, a goblin a frame.
+func _send() -> void:
+	var found := _find(5)
+	if not found.is_empty():
+		_coming = {"kinds": (found[0] as GoblinBand).roll(_rng), "at": found[1], "number": _next, "had": 0}
+		_next += 1
+
+
+## One more horde at once, out of sight somewhere round the players. Returns it (empty: no room found this time).
 func come_up() -> Array[Goblin]:
-	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var found := _find(24, true)
 	var none: Array[Goblin] = []
+	return none if found.is_empty() else put(found[0], found[1])
+
+
+## [band, place] for one more. Land that isn't known yet is asked for (Wilds works it out beside the game) and passed over this time, unless it is `now`.
+func _find(tries: int, now: bool = false) -> Array:
+	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var players := Coop.players(get_tree())
 	if spawner == null or players.is_empty():
-		return none
+		return []
+	var wilds := Wilds.of(get_tree())
 	var cells := spawner._living_cells()
-	for attempt in 24:
+	for attempt in tries:
 		var cell := Vector2i(_rng.randi_range(cells.position.x + 4, cells.end.x - 5), _rng.randi_range(cells.position.y + 4, cells.end.y - 5))
 		var at := Vector2(cell * 16) + Vector2(8, 8)
 		var off := Vector2(cell).distance_to(Rect2(TownPlan.TOWN).get_center())
-		if TownPlan.TOWN.grow(16).has_point(cell) or Fort.enclosed(get_tree(), at) or not spawner.is_free(at):
+		if TownPlan.TOWN.grow(16).has_point(cell) or players.any(func(p: Player) -> bool: return p.global_position.distance_to(at) < HIDDEN * CameraZoom.wide()) or not GoblinCamp.near(Vector2(cell)).is_empty():
 			continue
-		if players.any(func(p: Player) -> bool: return p.global_position.distance_to(at) < HIDDEN * CameraZoom.wide()) or not GoblinCamp.near(Vector2(cell)).is_empty():
+		if not now and wilds and Wilds.is_wild(at) and not wilds.is_loaded(at) and not wilds.knows(Wilds.key_at(at)):
+			return [] # (ask for one piece of land at a time)
+		if Fort.enclosed(get_tree(), at) or not spawner.is_free(at):
 			continue
 		if get_tree().get_nodes_in_group(&"monster").any(func(m: Node) -> bool: return (m as Node2D).global_position.distance_to(at) < 260.0):
 			continue
@@ -95,28 +122,38 @@ func come_up() -> Array[Goblin]:
 				if not b.camp and b.from_town <= 0.0:
 					fits.append(b)
 					weights.append(b.weight)
-		return put(fits[_rng.rand_weighted(weights)], at)
-	return none
+		return [fits[_rng.rand_weighted(weights)], at]
+	return []
 
 
 ## A band at a place, everybody on free ground round it.
 func put(b: GoblinBand, at: Vector2, wild: bool = true) -> Array[Goblin]:
-	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
 	var out: Array[Goblin] = []
+	var job := {"kinds": b.roll(_rng), "had": 0}
 	var number := _next
 	_next += 1
-	for kind in b.roll(_rng):
-		for tries in 12:
-			var spot := at + Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.75) * _rng.randf_range(4.0, 26.0 + 5.0 * out.size())
-			if spawner.is_free(spot) and spawner.is_free(spot + Vector2(0, -6)):
-				var g := spawner.spawn(kind, spot) as Goblin
-				g.band = number
-				if wild:
-					g.set_meta(&"wild", true)
-				g.died.connect(_fell)
-				out.append(g)
-				break
+	while not (job["kinds"] as Array).is_empty():
+		var g := _one(job, at, number, wild)
+		if g:
+			out.append(g)
 	return out
+
+
+## The next goblin of a band, on free ground near `at` (null: there was none).
+func _one(job: Dictionary, at: Vector2, number: int, wild: bool) -> Goblin:
+	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var kind: MonsterData = (job["kinds"] as Array).pop_front()
+	for tries in 12:
+		var spot := at + Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.75) * _rng.randf_range(4.0, 26.0 + 5.0 * int(job["had"]))
+		if spawner.is_free(spot) and spawner.is_free(spot + Vector2(0, -6)):
+			var g := spawner.spawn(kind, spot) as Goblin
+			g.band = number
+			if wild:
+				g.set_meta(&"wild", true)
+			g.died.connect(_fell)
+			job["had"] = int(job["had"]) + 1
+			return g
+	return null
 
 
 func _fell(m: Monster) -> void:
@@ -131,3 +168,4 @@ func renew() -> void:
 		if n is Goblin and n.has_meta(&"wild"):
 			n.queue_free()
 	_waits.clear()
+	_coming = {}

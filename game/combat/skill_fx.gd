@@ -139,13 +139,7 @@ func bow(far: float, wide: float, half: float, up: float, of: StringName = &"-")
 
 
 func sound(id: StringName, db: float = -6.0) -> void:
-	var p := AudioStreamPlayer2D.new()
-	p.stream = load("res://assets/audio/sfx/%s.tres" % id)
-	p.bus = &"SFX"
-	p.volume_db = db
-	p.max_distance = 520.0
-	add_child(p)
-	p.play()
+	Sfx.play(self, id, global_position, db)
 
 
 func element_sound(db: float = -9.0) -> void:

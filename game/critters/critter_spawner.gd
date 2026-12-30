@@ -88,11 +88,22 @@ func _index_props(node: Node) -> void:
 
 func _process(delta: float) -> void:
 	_wade()
+	if not _to_fill.is_empty() and is_instance_valid(_player): # one kind a frame
+		_fill(_to_fill.pop_back(), _counts)
+		return
 	_wait -= delta
 	if _wait > 0.0 or _player == null or _entities == null:
 		return
 	_wait = interval
-	top_up()
+	if _player is Player and (_player as Player).is_flying():
+		return
+	_crow_visit()
+	_counts = _count()
+	_to_fill = species.duplicate()
+
+
+var _to_fill: Array = []
+var _counts: Dictionary = {}
 
 
 ## A world object put there later (a regrown tree): critters live by it too.
@@ -191,30 +202,39 @@ func top_up() -> void:
 	if _player is Player and (_player as Player).is_flying():
 		return
 	_crow_visit()
+	var counts := _count()
+	for data in species:
+		_fill(data, counts)
+
+
+## How many of each there are.
+func _count() -> Dictionary:
 	var counts := {}
 	for node: Node in get_tree().get_nodes_in_group(&"critter"):
 		var c := node as Critter
 		if c and c.state != Critter.State.LEAVE:
 			counts[c.data] = int(counts.get(c.data, 0)) + 1
-	for data in species:
-		if data == null or not is_out(data):
-			continue
-		var now := Seasons.now(get_tree())
-		var most := roundi(data.max_near * (now.critter_share(data.kind) if now else 1.0))
-		var missing := most - int(counts.get(data, 0))
-		if missing <= 0 or _rng.randf() > data.chance:
-			continue
-		if data.kind in [&"duck", &"heron", &"kingfisher"]:
-			_bird(data)
-			continue
-		var at := find_home(data)
-		if at != Vector2.INF and data.kind == &"crow" and Home.scared(get_tree(), at):
-			continue
-		if at == Vector2.INF:
-			continue
-		for k in mini(data.group_size, missing):
-			var spot := at if k == 0 else at + Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-10, 10))
-			spawn(data, spot)
+	return counts
+
+
+## One kind up to its number.
+func _fill(data: CritterData, counts: Dictionary) -> void:
+	if data == null or not is_out(data):
+		return
+	var now := Seasons.now(get_tree())
+	var most := roundi(data.max_near * (now.critter_share(data.kind) if now else 1.0))
+	var missing := most - int(counts.get(data, 0))
+	if missing <= 0 or _rng.randf() > data.chance:
+		return
+	if data.kind in [&"duck", &"heron", &"kingfisher"]:
+		_bird(data)
+		return
+	var at := find_home(data)
+	if at == Vector2.INF or (data.kind == &"crow" and Home.scared(get_tree(), at)):
+		return
+	for k in mini(data.group_size, missing):
+		var spot := at if k == 0 else at + Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-10, 10))
+		spawn(data, spot)
 
 
 ## Ducks with their family, a heron, a kingfisher: from outside the view.

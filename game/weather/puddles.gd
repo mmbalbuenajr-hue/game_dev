@@ -1094,11 +1094,8 @@ func _play(stream: AudioStream, at: Vector2, volume_db: float) -> void:
 		return
 	var sound := _sounds[_sound_next]
 	_sound_next = (_sound_next + 1) % _sounds.size()
-	sound.stream = stream
 	sound.global_position = at
-	sound.volume_db = volume_db
-	sound.pitch_scale = _rng.randf_range(0.9, 1.1)
-	sound.play()
+	Sfx.again(sound, stream, volume_db, _rng.randf_range(0.9, 1.1))
 
 
 # ---------------------------------------------------------------- steps and digging

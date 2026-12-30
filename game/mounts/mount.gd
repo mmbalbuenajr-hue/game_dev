@@ -569,13 +569,7 @@ func whistle() -> bool:
 	flying = data.flies
 	if global_position.distance_to(owner_knight.global_position) > data.hears or not _open(global_position, owner_knight.global_position):
 		_come_in()
-	var neigh := AudioStreamPlayer2D.new()
-	neigh.stream = load("res://assets/audio/sfx/%s.tres" % data.call_sound)
-	neigh.bus = &"SFX"
-	neigh.max_distance = 900.0
-	neigh.finished.connect(neigh.queue_free)
-	add_child(neigh)
-	neigh.play()
+	Sfx.play(self, data.call_sound, global_position, 0.0, 1.0, 900.0)
 	return true
 
 

@@ -51,7 +51,6 @@ func _ready() -> void:
 	_slot = load(InventoryScreen.ART + "slot.png")
 	_slot_lit = load(InventoryScreen.ART + "slot_selected.png")
 	_sound = AudioStreamPlayer.new()
-	_sound.stream = load("res://assets/audio/sfx/pluck.tres")
 	_sound.bus = &"SFX"
 	add_child(_sound)
 	visibility_changed.connect(_open_or_shut)
@@ -163,7 +162,7 @@ func _from_here(item: ItemData) -> bool:
 func _done(what: String) -> void:
 	said = what
 	_said_left = 2.0
-	_sound.play()
+	Sfx.again(_sound, Sfx.of(&"pluck"))
 
 
 ## The list moves so that the chosen one is seen.

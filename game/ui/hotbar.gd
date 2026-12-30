@@ -149,9 +149,14 @@ func _process(delta: float) -> void:
 		look.set_shader_parameter(&"clock", _time + (0.0 if which == "health" else 40.0))
 		look.set_shader_parameter(&"stir", _stir[which])
 		look.set_shader_parameter(&"pulse", (0.5 + 0.5 * sin(_time * 5.0)) if which == "health" and share < 0.25 else 0.0)
-	queue_redraw()
-	_items.queue_redraw()
-	_glow.queue_redraw()
+	_beat = not _beat
+	if _beat or _refused > 0.0 or (_swap > 0.0 and _swap < whole()): # every other frame is enough for numbers and shadows
+		queue_redraw()
+		_items.queue_redraw()
+		_glow.queue_redraw()
+
+
+var _beat: bool = false
 
 
 func bar_rect() -> Rect2:

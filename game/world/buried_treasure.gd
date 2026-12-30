@@ -219,14 +219,7 @@ func _glitter(at: Vector2) -> void:
 
 
 func _play(set_name: StringName, at: Vector2) -> void:
-	var p := AudioStreamPlayer2D.new()
-	p.stream = load("res://assets/audio/sfx/%s.tres" % set_name)
-	p.bus = &"SFX"
-	p.max_distance = 400.0
-	p.position = at
-	p.finished.connect(p.queue_free)
-	add_child(p)
-	p.play()
+	Sfx.play(self, set_name, to_global(at), 0.0, 1.0, 400.0)
 
 
 # ---------------------------------------------------------------- saving (SaveGame)

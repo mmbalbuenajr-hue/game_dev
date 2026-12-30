@@ -471,12 +471,7 @@ func _appear() -> void:
 	var t := create_tween()
 	t.tween_property(self, ^"scale", Vector2(1.08, 1.08), 0.16).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, ^"scale", Vector2.ONE, 0.08)
-	var p := AudioStreamPlayer2D.new()
-	p.stream = load("res://assets/audio/sfx/trunk_knock.tres")
-	p.bus = &"SFX"
-	p.finished.connect(p.queue_free)
-	add_child(p)
-	p.play()
+	Sfx.play(self, &"trunk_knock", global_position)
 
 
 ## Everybody has gone: so does the table.

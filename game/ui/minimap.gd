@@ -366,12 +366,11 @@ func _solid_objects(area: Rect2i) -> Array[Node2D]:
 			objects.append(node)
 	var out: Array[Node2D] = []
 	for node in objects:
-		if node == _player or not node is Node2D or not node.has_node("Body") or node.is_queued_for_deletion():
+		if node == _player or not node is Node2D or not area.has_point(Vector2i(((node as Node2D).global_position / TILE).floor())):
 			continue
-		if node is Harvestable and (node as Harvestable).is_breaking():
+		if not node.has_node("Body") or node.is_queued_for_deletion() or (node is Harvestable and (node as Harvestable).is_breaking()):
 			continue
-		if area.has_point(Vector2i(((node as Node2D).global_position / TILE).floor())):
-			out.append(node as Node2D)
+		out.append(node as Node2D)
 	return out
 
 

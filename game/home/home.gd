@@ -1299,7 +1299,8 @@ func _process(delta: float) -> void:
 	if near != _near_use:
 		_near_use = near
 		_hint.queue_redraw()
-	_open_doors()
+	if Engine.get_process_frames() % 4 == 0:
+		_open_doors()
 	_cut_walls(player, delta)
 	_fade_tall(player, delta)
 	_turn_seasons()
@@ -1785,19 +1786,7 @@ func map_tiles() -> Dictionary:
 
 
 func _sound(set_name: StringName, at: Vector2, pitch: float = 1.0) -> void:
-	var path := "res://assets/audio/sfx/%s.tres" % set_name
-	if not ResourceLoader.exists(path):
-		return
-	var s := AudioStreamPlayer2D.new()
-	s.stream = load(path)
-	s.bus = &"SFX"
-	s.position = at
-	s.max_distance = 420.0
-	s.volume_db = -5.0
-	s.pitch_scale = pitch
-	s.finished.connect(s.queue_free)
-	_entities.add_child(s)
-	s.play()
+	Sfx.play(self, set_name, (_entities as Node2D).to_global(at), -5.0, pitch, 420.0)
 
 
 func _thump(rect: Rect2) -> void:

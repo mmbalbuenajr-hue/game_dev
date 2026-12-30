@@ -70,7 +70,6 @@ func _ready() -> void:
 		_make_bed(row)
 	_sow_flowers()
 	_rustle = AudioStreamPlayer2D.new()
-	_rustle.stream = load("res://assets/audio/sfx/grass_rustle.tres")
 	_rustle.bus = &"SFX"
 	_rustle.max_distance = 260.0
 	add_child(_rustle)
@@ -597,9 +596,7 @@ func _whisper(player: Player, delta: float) -> void:
 
 func _whisper_at(at: Vector2, loud: float) -> void:
 	_rustle.global_position = at
-	_rustle.volume_db = loud
-	_rustle.pitch_scale = randf_range(1.05, 1.3)
-	_rustle.play()
+	Sfx.again(_rustle, Sfx.of(&"grass_rustle"), loud, randf_range(1.05, 1.3))
 
 
 ## Bits of straw in the wind while grain is ripe or being cut.

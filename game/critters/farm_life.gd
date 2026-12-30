@@ -299,12 +299,4 @@ func _crickets(delta: float, player: Player) -> void:
 	var at := g.position + Vector2(_rng.randf() * g.size.x, _rng.randf() * g.size.y)
 	if at.distance_to(player.global_position) < 44.0 or at.distance_to(player.global_position) > 300.0:
 		return
-	var s := AudioStreamPlayer2D.new()
-	s.stream = load("res://assets/audio/sfx/cricket.tres")
-	s.bus = &"SFX"
-	s.max_distance = 330.0
-	s.volume_db = -9.0
-	s.position = at
-	s.finished.connect(s.queue_free)
-	field.add_child(s)
-	s.play()
+	Sfx.play(field, &"cricket", field.to_global(at), -9.0, 1.0, 330.0)

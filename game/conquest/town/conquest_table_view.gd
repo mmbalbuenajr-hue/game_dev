@@ -108,15 +108,7 @@ func _tap(id: StringName, db: float) -> void:
 	if _sound_left > 0.0:
 		return
 	_sound_left = 0.35
-	var p := AudioStreamPlayer2D.new()
-	p.stream = load("res://assets/audio/sfx/%s.tres" % id)
-	p.bus = &"SFX"
-	p.volume_db = db + 6.0
-	p.max_distance = 180.0
-	p.pitch_scale = 1.6
-	p.finished.connect(p.queue_free)
-	add_child(p)
-	p.play()
+	Sfx.play(self, id, global_position, db + 6.0, 1.6, 180.0)
 
 
 func _process(delta: float) -> void:

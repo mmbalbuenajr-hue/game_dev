@@ -104,16 +104,4 @@ static func spark(world: Node, at: Vector2, dir: Vector2) -> void:
 
 
 static func sound(by: Node, id: StringName, at: Vector2, pitch: float = 1.0) -> void:
-	var path := "res://assets/audio/sfx/%s.tres" % id
-	if not ResourceLoader.exists(path):
-		return
-	var tree := by.get_tree()
-	var a := AudioStreamPlayer2D.new()
-	a.stream = load(path)
-	a.bus = &"SFX"
-	a.pitch_scale = pitch
-	a.max_distance = 420.0
-	a.finished.connect(a.queue_free)
-	(tree.get_first_node_in_group(&"farm_land").get_parent() if tree.get_first_node_in_group(&"farm_land") else tree.current_scene).add_child(a)
-	a.global_position = at
-	a.play()
+	Sfx.play(by, id, at, 0.0, pitch, 420.0)

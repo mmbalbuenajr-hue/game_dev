@@ -216,18 +216,8 @@ func pat(by: Node2D) -> void:
 
 
 func _say() -> void:
-	var path := "res://assets/audio/sfx/%s.tres" % herd.data.call_sound
-	if not visible or herd.data.call_sound == &"" or not ResourceLoader.exists(path):
-		return
-	var p := AudioStreamPlayer2D.new()
-	p.stream = load(path)
-	p.bus = &"SFX"
-	p.max_distance = 340.0
-	p.volume_db = -9.0
-	p.pitch_scale = randf_range(0.94, 1.06) * (1.0 if herd.is_grown(beast()) else 1.5)
-	p.finished.connect(p.queue_free)
-	add_child(p)
-	p.play()
+	if visible and herd.data.call_sound != &"":
+		Sfx.play(self, herd.data.call_sound, global_position, -9.0, randf_range(0.94, 1.06) * (1.0 if herd.is_grown(beast()) else 1.5), 340.0)
 
 
 func _draw() -> void:

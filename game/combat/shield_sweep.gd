@@ -211,10 +211,4 @@ func _exit_tree() -> void:
 
 
 func _sound(id: StringName, db: float) -> void:
-	var p := AudioStreamPlayer2D.new()
-	p.stream = load("res://assets/audio/sfx/%s.tres" % id)
-	p.bus = &"SFX"
-	p.volume_db = db
-	p.max_distance = 420.0
-	add_child(p)
-	p.play()
+	Sfx.play(self, id, global_position, db, 1.0, 420.0)

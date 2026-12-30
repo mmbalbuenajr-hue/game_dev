@@ -190,13 +190,7 @@ func interact(_at: Vector2) -> bool:
 	_words = ["Chained fast.", "The chain is new.", "Cold air comes up from below.", "Something stirred."][randi() % 4]
 	_words_left = 3.0
 	_pen.queue_redraw()
-	var sound := AudioStreamPlayer2D.new()
-	sound.stream = load("res://assets/audio/sfx/tool_clink.tres")
-	sound.bus = &"SFX"
-	sound.pitch_scale = 0.6
-	sound.finished.connect(sound.queue_free)
-	_spot.add_child(sound)
-	sound.play()
+	Sfx.play(_spot, &"tool_clink", (_spot as Node2D).global_position, 0.0, 0.6)
 	return true
 
 

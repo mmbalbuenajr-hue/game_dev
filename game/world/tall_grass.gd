@@ -119,9 +119,7 @@ func _physics_process(delta: float) -> void:
 		if _rustle_left <= 0.0:
 			_rustle_left = _rng.randf_range(0.35, 0.55)
 			_rustle.global_position = player.global_position
-			_rustle.volume_db = -14.0
-			_rustle.pitch_scale = _rng.randf_range(0.95, 1.15)
-			_rustle.play()
+			Sfx.again(_rustle, Sfx.of(&"grass_rustle"), -14.0, _rng.randf_range(0.95, 1.15))
 	else:
 		_rustle_left = 0.0
 
@@ -277,9 +275,7 @@ func cut_arc(origin: Vector2, aim: Vector2, reach: float, arc_degrees: float) ->
 		Coop.tell(&"cut", [cut, origin, mown])
 	if not cut.is_empty() or not mown.is_empty():
 		_rustle.global_position = origin
-		_rustle.volume_db = -4.0
-		_rustle.pitch_scale = _rng.randf_range(1.05, 1.25)
-		_rustle.play()
+		Sfx.again(_rustle, Sfx.of(&"grass_rustle"), -4.0, _rng.randf_range(1.05, 1.25))
 	return cut.size() + mown.size()
 
 

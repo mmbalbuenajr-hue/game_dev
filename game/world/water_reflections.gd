@@ -241,14 +241,12 @@ func _process(delta: float) -> void:
 		holder.visible = r.intersects(view.grow(view_margin - 200.0))
 		if not holder.visible:
 			continue
-		var frozen := 0.0 if _seasons == null or _near_lake(r) else _seasons.ice
-		holder.self_modulate.a = 1.0
-		for c in holder.get_children():
-			(c as CanvasItem).modulate.a = 1.0 - 0.72 * frozen
-	_check_left -= delta
-	if _check_left <= 0.0:
-		_check_left = 0.5
-		_check_static()
+		if _seasons and _seasons.ice > 0.0 or _iced:
+			var frozen := 0.0 if _seasons == null or _near_lake(r) else _seasons.ice
+			for c in holder.get_children():
+				(c as CanvasItem).modulate.a = 1.0 - 0.72 * frozen
+	_iced = _seasons != null and _seasons.ice > 0.0
+	_check_static(ceili(_static.size() * clampf(delta / 0.5, 0.0, 1.0)))
 	_update_movers(view)
 
 
@@ -269,9 +267,13 @@ func _view_rect() -> Rect2:
 
 
 ## Props cut down or changed (a felled tree leaves a stump picture): their reflections follow.
-func _check_static() -> void:
-	var i := 0
-	while i < _static.size():
+## `many` of them, on from where it was the last time (all in half a second).
+func _check_static(many: int = 1 << 30) -> void:
+	for n in mini(many, _static.size()):
+		if _static.is_empty():
+			return
+		_turn = _turn % _static.size()
+		var i := _turn
 		var e := _static[i]
 		var copy := e["copy"] as Sprite2D
 		if not is_instance_valid(e["source"]):
@@ -283,23 +285,30 @@ func _check_static() -> void:
 			copy.visible = s.visible and (s.get_parent() as CanvasItem).visible
 			if copy.visible:
 				_sync(copy, s, float(e["base"]))
-		i += 1
+		_turn += 1
+
+
+var _turn: int = 0
+var _iced: bool = false
 
 
 ## Him, monsters and critters near the camera: reflected wherever their mirror image meets water.
 func _update_movers(view: Rect2) -> void:
 	var near := view.get_center()
 	var live: Dictionary = {}
+	var far := mover_radius * CameraZoom.wide()
 	var candidates: Array[Node] = []
 	candidates.append_array(get_tree().get_nodes_in_group(&"player"))
 	candidates.append_array(get_tree().get_nodes_in_group(&"remote_player"))
 	candidates.append_array(get_tree().get_nodes_in_group(&"townsfolk"))
-	candidates.append_array(get_tree().get_nodes_in_group(&"monster"))
+	for a in Monster.awake():
+		if is_instance_valid(a):
+			candidates.append(a)
 	candidates.append_array(get_tree().get_nodes_in_group(&"critter"))
 	candidates.append_array(get_tree().get_nodes_in_group(&"boat"))
 	for n in candidates:
 		var m := n as Node2D
-		if m == null or not m.is_visible_in_tree() or m.global_position.distance_to(near) > mover_radius * CameraZoom.wide():
+		if m == null or m.global_position.distance_to(near) > far or not m.is_visible_in_tree():
 			continue
 		if m.is_in_group(&"critter") and m.get_parent() and m.get_parent().is_in_group(&"pond_life"):
 			continue # fish swim under the surface: no reflection

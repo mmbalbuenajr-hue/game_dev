@@ -40,9 +40,7 @@ func _ready() -> void:
 	_puffs.z_index = 2
 	add_child(_puffs)
 	_sound = AudioStreamPlayer2D.new()
-	_sound.stream = load("res://assets/audio/sfx/pant.tres")
 	_sound.bus = &"SFX"
-	_sound.volume_db = -7.0
 	add_child(_sound)
 	if _player.remote:
 		return
@@ -79,7 +77,7 @@ func _breathe() -> void:
 	_puffs.direction = Vector2(ahead.x, -0.25)
 	_puffs.visible = ahead.y > -0.9 # his back is turned
 	_puffs.restart()
-	_sound.play()
+	Sfx.again(_sound, Sfx.of(&"pant"), -7.0)
 
 
 ## How strong it shows now (0..1).

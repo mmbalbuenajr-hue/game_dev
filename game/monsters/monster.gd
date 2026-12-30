@@ -158,6 +158,8 @@ func _physics_process(delta: float) -> void:
 		_mirror(delta)
 		return
 	_look_left -= delta
+	if _asleep and _look_left > 0.0 and is_instance_valid(_player):
+		return # (looked a moment ago: nobody near)
 	if _look_left <= 0.0 or not is_instance_valid(_player):
 		_look_left = 0.4
 		_player = _nearest_player()
@@ -165,8 +167,11 @@ func _physics_process(delta: float) -> void:
 	var near := _player != null and global_position.distance_to(_player.global_position) < awake
 	var own := get_tree().get_first_node_in_group(&"player") as Player if Coop.active() else _player
 	visible = near and own != null and global_position.distance_to(own.global_position) < awake and not (Wilds.is_flat(get_tree()) and Wilds.is_wild(global_position))
+	_asleep = not near
 	if not near:
+		_look_left = minf(_look_left, 0.15)
 		return # asleep while far away
+	_awake_now()
 	if _hitstop > 0.0: # frozen for a moment by a heavy hit (weight)
 		_hitstop -= delta
 		_sprite.speed_scale = 0.0
@@ -248,14 +253,35 @@ func _fade_marks(delta: float) -> void:
 			_fx.queue_redraw()
 
 
+var _asleep: bool = false
+static var _awake: Array[Monster] = []
+static var _awake_before: Array[Monster] = []
+static var _awake_step: int = -1
+
+
+func _awake_now() -> void:
+	var step := Engine.get_physics_frames()
+	if step != _awake_step:
+		if step - _awake_step > 1:
+			_awake.clear()
+		_awake_step = step
+		_awake_before = _awake
+		_awake = []
+	_awake.append(self)
+
+
+## Those that were awake a step ago: all that can stand in each other's way. (Looking through every monster of the forest for each one was dear.)
+static func awake() -> Array[Monster]:
+	return _awake_before
+
+
 ## Monsters stand neither inside him nor inside each other: movement into that space slides along its
 ## edge, and one already in it is shoved out (he can walk into them and dash through; they never block him).
 func _keep_apart(v: Vector2, delta: float) -> Vector2:
 	var step := maxf(delta, 0.001)
 	if state != State.ATTACK: # an attacker holds its ground; the others make way
-		for node in get_tree().get_nodes_in_group(&"monster"):
-			var other := node as Monster
-			if other == null or other == self or absf(other.global_position.x - global_position.x) > 60.0 \
+		for other in awake():
+			if not is_instance_valid(other) or other == self or other.state == State.DEAD or absf(other.global_position.x - global_position.x) > 60.0 \
 					or absf(other.global_position.y - global_position.y) > 60.0:
 				continue
 			var size := data.ground(facing) + other.data.ground(other.facing) + Vector2(0, PACK_DEPTH)

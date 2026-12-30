@@ -74,12 +74,10 @@ func play_sound() -> void:
 	if _player == null:
 		_player = AudioStreamPlayer2D.new()
 		_player.name = "Sound"
-		_player.stream = sound
-		_player.volume_db = sound_db
 		_player.bus = &"SFX"
 		_player.max_distance = 400.0
 		add_child(_player)
-	_player.play()
+	Sfx.again(_player, sound, sound_db)
 
 
 

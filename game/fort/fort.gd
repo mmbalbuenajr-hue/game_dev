@@ -1165,17 +1165,7 @@ func map_color(tile: Vector2i) -> Color:
 
 
 func _sound(set_name: StringName, at: Vector2) -> void:
-	var path := "res://assets/audio/sfx/%s.tres" % set_name
-	if not ResourceLoader.exists(path):
-		return
-	var s := AudioStreamPlayer2D.new()
-	s.stream = load(path)
-	s.bus = &"SFX"
-	s.position = at
-	s.max_distance = 420.0
-	s.finished.connect(s.queue_free)
-	_entities.add_child(s)
-	s.play()
+	Sfx.play(self, set_name, (_entities as Node2D).to_global(at), 0.0, 1.0, 420.0)
 
 
 ## Heavy timber set down or falling: a knock and a ring of dust.

@@ -25,7 +25,6 @@ signal harvested(drops: Dictionary)
 
 const ITEM_DIR := "res://data/items/"
 const PROP_DIR := "res://game/world/props/"
-const SFX_DIR := "res://assets/audio/sfx/"
 const PICKUP := preload("res://game/items/item_pickup.gd")
 const LEAF_TEXTURE := preload("res://assets/art/environment/forest/fx_leaf.png")
 const DUST_TEXTURE := preload("res://assets/art/environment/forest/fx_dust.png")
@@ -70,7 +69,6 @@ const CRUSH_PER_PX := 0.24
 const CRUSH_MAX := 30.0
 const CRUSH_HALF := 11.0
 
-static var _streams: Dictionary = {}
 static var _dot: ImageTexture # a 1x1 white pixel: chips and shards are plain squares of it
 
 var _breaking: bool = false
@@ -463,20 +461,6 @@ func _is_dead_tree() -> bool:
 
 ## One-shot sound at the object, left playing even after it is gone.
 func _play(set_name: StringName) -> void:
-	var parent := get_parent()
-	if parent == null:
-		return
-	if not _streams.has(set_name):
-		var path := SFX_DIR + String(set_name) + ".tres"
-		_streams[set_name] = load(path) if ResourceLoader.exists(path) else null
-	var stream := _streams[set_name] as AudioStream
-	if stream == null:
-		return
-	var player := AudioStreamPlayer2D.new()
-	player.stream = stream
-	player.bus = &"SFX"
-	player.max_distance = 500.0
-	player.position = position
-	player.finished.connect(player.queue_free)
-	parent.add_child(player)
-	player.play()
+	var parent := get_parent() as Node2D
+	if parent:
+		Sfx.play(parent, set_name, parent.to_global(position), 0.0, 1.0, 500.0)
