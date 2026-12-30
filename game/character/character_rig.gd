@@ -9,7 +9,7 @@ extends Node
 ## (rig_stage.gdshader), so they turn smoothly and still have the townsfolk's pixels; heads and helms are pictures in the world's px, only ever
 ## moved by whole ones. The ChestLayer and HeadLayer show that picture, so whatever is done to those layers (wet, sitting, riding,
 ## reflections) goes on working. SkeletonRig reads the joints from here too: hands, sword and sparks go along.
-## Every hunter is put together like this (Player.modular); the townsfolk have figures of their own.
+## Every hunter is put together like this, and every one of the townsfolk (meta &"figure" = his set, town_<who>: tools/make_rig_townsfolk.py).
 ## CharacterRig.dress(player) puts on what he wears; of(player) = it, or null. CharacterRig.picture(player) = another one of him that only stands
 ## there, for a screen.
 
@@ -40,6 +40,10 @@ const EARS := {"south": Vector2(0, -5.6), "south_east": Vector2(-1.6, -6.4), "ea
 var player: Player
 var quiet: bool = false ## only a picture of him: his layers and his rig don't know of it
 var worn: Dictionary = {} ## slot -> set
+## Somebody poses him (FieldHand): [clip, frame, the next frame, how far on the way to it 0..1, px he is off the ground]. Empty: his own clip.
+var posed: Array = []
+var folk: bool = false ## one of the townsfolk: drawn less often while he only stands, and not at all out of sight
+var _rested: float = 0.0
 ## The joints as SkeletonRig wants them (data.names), px from his feet; and the tool in his hand (SkeletonFrames.held_pose).
 var joints := PackedVector2Array()
 ## For RigBench: a clip and facing to show instead of his own, and how fast.
@@ -48,6 +52,8 @@ var show_facing: String = "south"
 var show_speed: float = 1.0
 var _books: Dictionary = {} # set -> its json
 var _fits: Dictionary = {}
+var _cuts: Dictionary = {} # view -> piece -> _cut()
+static var _other: Dictionary = {} # plate_r -> plate_l and back: what is on the other side of a mirrored picture
 var _lowered: Dictionary = {} # pieces drawn on the helm's half
 var _of: Dictionary = {} # piece -> the set it is from
 var _pieces: Dictionary = {} # piece -> Sprite2D
@@ -76,6 +82,9 @@ static func of(who: Player) -> CharacterRig:
 static func sets_of(who: Player) -> Dictionary:
 	var out := {}
 	for slot: ItemData.Slot in SLOTS:
+		if who.has_meta(&"figure"):
+			out[slot] = String(who.get_meta(&"figure"))
+			continue
 		var item := who.equipment.get_item(slot)
 		out[slot] = item.suit if item and item.suit != "" else BODY
 	return out
@@ -90,6 +99,7 @@ static func dress(who: Player) -> void:
 		on.name = "CharacterRig"
 		on.player = who
 		on.worn = sets_of(who)
+		on.folk = who.has_meta(&"figure")
 		who.add_child(on)
 	on.worn = sets_of(who)
 	on._choose()
@@ -190,6 +200,12 @@ func load_fit(set_: String) -> void:
 ## Which set every piece is from.
 func _choose() -> void:
 	_of.clear()
+	_cuts.clear()
+	if _other.is_empty():
+		for slot: ItemData.Slot in SLOTS:
+			for piece: String in SLOTS[slot]:
+				if piece[-2] == "_":
+					_other[piece] = piece.left(-1) + ("l" if piece[-1] == "r" else "r")
 	for slot: ItemData.Slot in SLOTS:
 		var set_: String = worn[slot]
 		for piece: String in SLOTS[slot]:
@@ -223,12 +239,28 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	var on := quiet or player.is_visible_in_tree()
+	if on and folk:
+		_rested += delta
+		var calm := posed.is_empty() and _blend <= 0.0 and String(player.sprite.animation).begins_with("idle")
+		on = _in_view() and _rested >= (0.066 if calm else 0.0155) # (breathing is slow; and more than 60 a second nobody sees)
+		if on:
+			delta = _rested
+			_rested = 0.0
+			_inner.render_target_update_mode = SubViewport.UPDATE_ONCE
+			_outer.render_target_update_mode = SubViewport.UPDATE_ONCE
+			pose_now(delta)
+		return
 	var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if _inner.render_target_update_mode != mode:
 		_inner.render_target_update_mode = mode
 		_outer.render_target_update_mode = mode
 	if on:
 		pose_now(delta)
+
+
+func _in_view() -> bool:
+	var at := player.get_global_transform_with_canvas().origin
+	return Rect2(Vector2.ZERO, player.get_viewport_rect().size).grow(90.0).has_point(at)
 
 
 ## How far into his clip he is, in frames.
@@ -247,12 +279,20 @@ func pose_now(delta: float) -> void:
 	if show_clip != "":
 		clip = show_clip
 		facing = show_facing
+	if not posed.is_empty():
+		clip = posed[0]
 	if clip != _clip:
 		_from = _pose
 		_blend = 1.0 if _pose.size() > 0 else 0.0
 		_clip = clip
 	_blend = maxf(_blend - delta / BLEND, 0.0)
-	_pose = M.pose(clip, _moment(clip))
+	if posed.is_empty():
+		_pose = M.pose(clip, _moment(clip))
+	else: # from one stroke's frame into the next, whichever that is
+		_pose = M.pose(clip, float(posed[1]))
+		var next := M.pose(clip, float(posed[2]))
+		for i in _pose.size():
+			_pose[i] = _pose[i].lerp(next[i], float(posed[3]))
 	if _blend > 0.0:
 		for i in _pose.size():
 			_pose[i] = _pose[i].lerp(_from[i], smoothstep(0.0, 1.0, _blend))
@@ -273,6 +313,16 @@ func _joints(look: Vector2) -> PackedVector2Array:
 		at[i] += up
 	for i: int in [M.PELVIS, M.HIP_R, M.HIP_L]:
 		at[i] += low
+	if folk: # stout or lean, tall or short: the same moves on longer or shorter bones
+		var book := _book(worn[ItemData.Slot.CHEST])
+		var broad := float(book.get("broad", 1.0))
+		var tall := float(book.get("tall", 0))
+		for i in at.size():
+			at[i].x = at[M.NECK].x + (at[i].x - at[M.NECK].x) * (broad if i != M.HEAD else 1.0)
+			at[i].y -= tall * (0.0 if i in [M.FOOT_R, M.FOOT_L, M.TOE_R, M.TOE_L] else 0.5 if i in [M.KNEE_R, M.KNEE_L] else 1.0)
+	if not posed.is_empty() and float(posed[4]) != 0.0:
+		for i in at.size():
+			at[i].y += roundf(float(posed[4]))
 	return at
 
 
@@ -326,12 +376,17 @@ func _hang(facing: String, delta: float) -> void:
 	var knees := (at[M.KNEE_R] + at[M.KNEE_L]) / 2.0 - at[M.PELVIS]
 	var go := Vector2.ZERO
 	if _was != Vector2.INF and delta > 0.0:
-		go = ((player.global_position - _was) / delta).limit_length(200.0)
-	_was = player.global_position
+		go = ((player.drawn_ground() - _was) / delta).limit_length(200.0) # (where he is drawn: his physics position stands still between two steps)
+	_was = player.drawn_ground()
 	_skirt = _skirt.lerp(Vector2(-go.x * 0.012 + knees.x * 0.4, -absf(go.x) * 0.006), 1.0 - exp(-delta * 9.0))
 	_put(view, "tabard", mirror, at[M.PELVIS] + Vector2(0, -0.4), Vector2(0, 5.4) + _skirt, -8, 1.0)
 	_sit(view, mirror, _chin(mirror, at, look))
 	_under.queue_redraw()
+
+
+## Where a cape hangs from him, px from his feet: it moves exactly as his torso does.
+func neck() -> Vector2:
+	return _at[M.NECK] if not _at.is_empty() else Vector2(0, -15)
 
 
 ## The side his upper body shows: the one he faces, or in TURNS the next one over once his shoulders have turned that far.
@@ -378,26 +433,33 @@ func _boot_turn(l: Array, look: Vector2) -> Vector2:
 	return Vector2(0, 1.56).rotated(-pitch * look.x * 0.9)
 
 
+## What there is to know of one piece from one side: [picture, where it hangs, its bone, size, turn, moved by] (looked up once: this runs for a whole town).
+func _cut(view: String, from: String, set_: String) -> Array:
+	var side: Dictionary = _cuts.get_or_add(view, {})
+	var had: Array = side.get(from, [])
+	if had.is_empty():
+		var spot: Dictionary = _book(set_)["views"][view][from]
+		var fit: Dictionary = _fits[set_].get(view, {}).get(from, {})
+		var p := Vector2(spot["a"][0], spot["a"][1])
+		had = [load("res://assets/art/rig/%s/%s/%s.png" % [set_, view, from]), p, Vector2(spot["b"][0], spot["b"][1]) - p, float(fit.get("size", 1.0)),
+			deg_to_rad(float(fit.get("turn", 0.0))), Vector2(float(fit.get("x", 0.0)), float(fit.get("y", 0.0)))]
+		side[from] = had
+	return had
+
+
 ## One piece: from `a` along `line`, as wide as it is, a little shorter or longer to fit the bone.
 func _put(view: String, piece: String, mirror: bool, a: Vector2, line: Vector2, order: int, lit: float, lower: float = 0.0) -> void:
 	var s: Sprite2D = _pieces[piece]
 	s.visible = _of.has(piece)
 	if not s.visible:
 		return
-	var set_: String = _of[piece]
-	var from := piece
-	if mirror and piece[-2] == "_":
-		from = piece.left(-1) + ("l" if piece[-1] == "r" else "r")
-	var key := set_ + "/" + view + "/" + from
-	if not _pictures.has(key):
-		_pictures[key] = load("res://assets/art/rig/%s/%s/%s.png" % [set_, view, from])
-	s.texture = _pictures[key]
-	var spot: Dictionary = _book(set_)["views"][view][from]
-	var p := Vector2(spot["a"][0], spot["a"][1])
-	var bone := Vector2(spot["b"][0], spot["b"][1]) - p
-	var fit: Dictionary = _fits[set_].get(view, {}).get(from, {})
-	var size := float(fit.get("size", 1.0))
-	var twist := deg_to_rad(float(fit.get("turn", 0.0)))
+	var cut: Array = _cut(view, _other.get(piece, piece) if mirror else piece, _of[piece])
+	if s.texture != cut[0]:
+		s.texture = cut[0]
+	var p: Vector2 = cut[1]
+	var bone: Vector2 = cut[2]
+	var size: float = cut[3]
+	var twist: float = cut[4]
 	var side := -1.0 if mirror else 1.0
 	# a bone that points at the camera is a dot: it is taken to hang then, so that nothing spins
 	line = line + Vector2(0, maxf(1.2 - line.length(), 0.0))
@@ -406,7 +468,7 @@ func _put(view: String, piece: String, mirror: bool, a: Vector2, line: Vector2, 
 		along = clampf(line.length() * INNER / bone.length(), size * 0.5, size * 1.3)
 	if piece == "tabard": # (as long as it is drawn; shorter when it swings up)
 		along = size * clampf(line.length() / 5.4, 0.7, 1.15)
-	var out := Vector2(float(fit.get("x", 0.0)) * side, float(fit.get("y", 0.0)))
+	var out := Vector2((cut[5] as Vector2).x * side, (cut[5] as Vector2).y)
 	bone.x *= side
 	var t := Transform2D(line.angle() + twist * side, (ORIGIN + a + out) * INNER + Vector2(0, lower)) * Transform2D().scaled(Vector2(along, size)) \
 		* Transform2D(-bone.angle(), Vector2.ZERO) * Transform2D().scaled(Vector2(side, 1.0)) * Transform2D(0.0, -p)

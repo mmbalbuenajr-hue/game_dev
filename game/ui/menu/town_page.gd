@@ -98,11 +98,10 @@ func _draw_one(m: Townsman, at: Vector2) -> void:
 	var p := m.person
 	heading("%s, %s" % [m.data.display_name, _doing(m)], at, LIST_W)
 	var wide := LIST_W
-	if m.data.figure: # the man himself
+	if m.data.still: # the man himself
 		wide -= 48.0
-		var picture := m.data.figure.get_frame_texture(&"idle_south", 0) as AtlasTexture
 		var h := minf(size.y - at.y - 8.0, 68.0)
-		draw_texture_rect_region(picture.atlas, Rect2(at.x + LIST_W - 46.0, at.y + 5.0, 48, h), Rect2(picture.region.position + Vector2(12, 5), Vector2(24, h / 2.0)))
+		draw_texture_rect_region(m.data.still, Rect2(at.x + LIST_W - 46.0, at.y + 5.0, 48, h), Rect2(Vector2(12, 5), Vector2(24, h / 2.0)))
 	var trouble := _town.complaint(p)
 	var y := paragraph("\"%s\"" % trouble if trouble != "" else m.data.say("He makes") + " %s." % ", ".join(_makes(m.data).slice(0, 6)) if not m.data.makes.is_empty() else ("He watches over the town, day and night." if m.data.id == &"garrick" else m.data.say("He buys what the others make, and sells it on.")), at + Vector2(0, 13), wide, RED if trouble != "" else CREAM)
 	var missing: Array[String] = []

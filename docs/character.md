@@ -44,7 +44,20 @@ The pieces lie on a picture of their own (a SubViewport), brought down to the wo
 head half, so capes, water, sitting, riding and reflections work on them like on anybody. Where the head's outline falls on the body it is only a shadow. Neck and hips go by whole
 px (`_joints`), so what is painted on him keeps its px while he breathes. `SkeletonRig.source` gives hands, sword, shield and sparks the same joints. It stops while he isn't seen. An arm
 raised on the near side is drawn before the helm. The bag's picture of him is a rig of its own (`CharacterRig.still`), a dash's afterimages are pictures of him (`ghost`). His body sprite is
-empty (`nobody_frames.tres`) and only keeps the clips and their timing. The townsfolk aren't made of pieces (`Player.modular` false).
+empty (`nobody_frames.tres`) and only keeps the clips and their timing. 
+
+## The townsfolk
+Since 30 Dec 2026 they are made of pieces too, on the same skeleton and the same moves (Manny: "let's implement same skeleton system"). Set `town_<who>` (`Player` meta `figure`):
+bodies cut out of their own painted turnarounds by `tools/make_rig_townsfolk.py` (all eighteen stand in the same pose, 25 px of the painting are one of the world, so one recipe
+cuts them all; `HEM`, `ROBES`, `SIDE` say where somebody differs), heads the ones drawn by hand before (`make_townsfolk_art.drawn`). In the json `broad` and `tall`: the same moves on
+longer or shorter bones. Whoever wears a gown has no legs, only boots. Work in the field goes smoothly from one stroke's frame into the next (`FieldHand.show(knight, style, beats)` ->
+`CharacterRig.posed`). Out of sight they aren't drawn, standing still 15 times a second, moving 60 (`folk`). `<who>_still.png` is a picture of each for the menus, `<who>_abed.png` asleep.
+**A new townsman**: a turnaround sheet like the others', a line in `PEOPLE`, `EY`/`LAST` (`cut_townsfolk.py`), run both tools.
+
+## Capes
+A cape (`RigCape`, `cape_fine.png`: six px to one of the world) hangs on the fine picture like every piece and is brought down with him: it can't move by whole px while his back
+doesn't, which is what made capes shake. A soft spring draws it after him. **Take speeds from `drawn_ground()`**, never `global_position`: that stands still between two physics steps.
+
 
 ## Raven Oath
 Manny's choice of five designs: a beaked mask under a hood, black steel, raven feathers, a torn cloth. `raven_helm`, `raven_plate` (with its cloak), `raven_greaves`, `raven_sword` (9 slash),

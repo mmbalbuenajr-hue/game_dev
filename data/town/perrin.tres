@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
-[ext_resource type="SpriteFrames" path="res://data/town/looks/perrin.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/perrin_still.png" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/perrin_abed.png" id="91_abed"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/perrin_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_mpnpo"]
@@ -77,7 +77,7 @@ evenings = {
 }
 }
 portrait = ExtResource("92_portrait")
-figure = ExtResource("90_figure")
+still = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_mpnpo")]([ExtResource("2_5c21p"), ExtResource("3_msmoh")])
 chest_tint = Color(0.56078434, 0.654902, 0.72156864, 1)

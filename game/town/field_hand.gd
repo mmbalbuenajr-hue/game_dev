@@ -138,7 +138,7 @@ func _stroke(what: StringName, many: int, tool: StringName, on_hit: Callable, de
 	var s: Dictionary = STYLES[what]
 	_t += delta * (0.92 + 0.05 * (absi(hash(m.data.id)) % 4))
 	var at := int(_t / float(s["beat"]))
-	show(m.knight, what, at % (s["frames"] as Array).size())
+	show(m.knight, what, _t / float(s["beat"]))
 	if at >= int(s["hit"]) and not _struck:
 		_struck = true
 		if m.knight.visible:
@@ -157,9 +157,13 @@ func _stroke(what: StringName, many: int, tool: StringName, on_hit: Callable, de
 
 # ---------------------------------------------------------------- how it looks
 
-## One frame of a style on somebody's figure.
-static func show(knight: Player, what: StringName, i: int) -> void:
+## A style on somebody's figure, `beats` into it (2.5 = halfway from its third frame to its fourth: he moves smoothly between them).
+static func show(knight: Player, what: StringName, beats: float) -> void:
 	var s: Dictionary = STYLES[what]
+	var n := (s["frames"] as Array).size()
+	var i := posmod(int(beats), n)
+	var j := (i + 1) % n
+	var part := smoothstep(0.0, 1.0, beats - floorf(beats))
 	var sprite := knight.sprite
 	var clip := StringName("%s_%s" % [s["clip"], knight.facing])
 	if sprite.animation != clip:
@@ -169,17 +173,24 @@ static func show(knight: Player, what: StringName, i: int) -> void:
 	if knight.rig:
 		knight.rig.posed = not angles.is_empty()
 		if knight.rig.posed:
-			knight.rig.pose = tool_pose(knight.facing, float(angles[i]))
+			knight.rig.pose = tool_pose(knight.facing, lerpf(float(angles[i]), float(angles[j]), part))
 	var frame := int((s["frames"] as Array)[i])
 	if sprite.frame != frame:
 		sprite.frame = frame
-	sprite.position.y = float((s["hop"] as Array)[i]) if s.has("hop") else 0.0
+	var hop := lerpf(float((s["hop"] as Array)[i]), float((s["hop"] as Array)[j]), part) if s.has("hop") else 0.0
+	var made := CharacterRig.of(knight)
+	if made:
+		made.posed = [String(s["clip"]), int((s["frames"] as Array)[i]), int((s["frames"] as Array)[j]), part, hop]
+	else:
+		sprite.position.y = hop
 	if knight.rig:
 		knight.rig.refresh()
 
 
 static func rest(knight: Player) -> void:
 	knight.sprite.position.y = 0.0
+	if CharacterRig.of(knight):
+		CharacterRig.of(knight).posed = []
 	if knight.rig:
 		knight.rig.posed = false
 	knight.sprite.play(StringName("idle_%s" % knight.facing))

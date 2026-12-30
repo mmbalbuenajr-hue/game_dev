@@ -351,8 +351,8 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 			return
 		_set_behind(sprite, facing in OFF_HAND_BEHIND and not (raised and facing == &"east"))
 		return
-	# The far hand's item goes behind the body, the near hand's in front.
-	_set_behind(sprite, is_behind(hand))
+	# The far hand's item goes behind the body, the near hand's in front; turned away to the left the sword is before him too (Manny: it must be seen).
+	_set_behind(sprite, is_behind(hand) and facing != "north_west")
 
 
 ## The Shield Sweep: the shield goes round him, so it shows its face, its edge or its back by where the arm points, and passes before and behind him.

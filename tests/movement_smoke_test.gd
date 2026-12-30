@@ -4190,7 +4190,7 @@ func _storm_gear_checks() -> void:
 		player.sprite.play(StringName("idle_" + way))
 		await process_frame
 		await process_frame
-		_check(cape._back.visible == (way != &"north") and cape._front.visible == (way == &"north"), "the cape hangs behind him (%s)" % way)
+		_check(cape.piece.visible and (cape.piece.z_index > 0) == (way == &"north"), "the cape hangs behind him (%s)" % way)
 	var calm := living.charge
 	player.set_combat_stance(true, false)
 	await create_timer(0.4).timeout
@@ -5300,10 +5300,9 @@ func _woodcutter_checks() -> void:
 	_check(not w.knight in Coop.players(self), "the townsfolk are no hunters")
 	var seen_faces := {}
 	for one: Townsman in (get_first_node_in_group(&"settlement") as Settlement).men():
-		var figure := one.data.figure
-		_check(figure != null and one.knight.sprite.sprite_frames == figure and one.data.abed != null, "%s has a figure of his own" % one.data.display_name)
-		_check([&"idle", &"walk", &"tool_chop", &"tool_dig", &"attack_strike"].all(func(c: StringName) -> bool: return ["south", "north", "east", "south_west"].all(func(f: String) -> bool: return figure.has_animation("%s_%s" % [c, f]))), "who can do all his work")
-		seen_faces[(figure.get_frame_texture(&"idle_south", 0) as AtlasTexture).atlas.resource_path] = true
+		var made := CharacterRig.of(one.knight)
+		_check(made != null and made._of.size() >= 9 and made.worn[ItemData.Slot.HEAD] == "town_" + String(one.data.id) and one.data.abed != null, "%s is made of pieces of his own (%d)" % [one.data.display_name, made._of.size() if made else 0])
+		seen_faces[one.data.still.resource_path] = true
 	_check(seen_faces.size() == 18, "no two look the same (%d)" % seen_faces.size())
 	fires[3].burn(99999.0)
 	var trees := w.felled
@@ -6121,7 +6120,7 @@ func _talk_checks(town: Settlement) -> void:
 	var own := town.minds.said_by(&"osric", "talk", "greet")
 	_check(own.size() > 1 and town.folk.keys().all(func(id: StringName) -> bool: return id == &"osric" or not (town.minds.said_by(id, "talk", "greet") as Array).any(func(l: String) -> bool: return l in own or l in town.minds.words["talk"]["greet"])), "everybody speaks with a voice of his own")
 	_check(town.minds.words["voices"].values().all(func(v: Dictionary) -> bool: return v.keys().all(func(g: String) -> bool: return g in ["season", "self"] or (v[g] as Dictionary).keys().all(func(k: String) -> bool: return (town.minds.words[g] as Dictionary).has(k) or (town.minds.words["hunter_news"] as Dictionary).has(k)))), "every voice answers to things that are really asked")
-	_check(town.folk.values().all(func(p: Settlement.Person) -> bool: return p.data.portrait != null and p.data.age > 0 and p.data.epithet != "" and p.data.figure != null), "each has a face, an age and a figure of his own")
+	_check(town.folk.values().all(func(p: Settlement.Person) -> bool: return p.data.portrait != null and p.data.age > 0 and p.data.epithet != "" and p.data.still != null), "each has a face, an age and a figure of his own")
 	_check(town.folk[&"rowan"].data.woman and town.folk[&"rowan"].data.say("He has his bow.") == "She has her bow." and town.minds.fill("{W} is here. Ask {whim}.", {"with": &"rowan"}) == "Rowan is here. Ask her."
 		and town.minds.fill("{S} lost {shis} hat.", {"who": &"hob"}) == "Hob lost his hat.", "he and she are told apart")
 	# old ties

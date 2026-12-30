@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/oswin_abed.png" id="1_omcbw"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_fm4fq"]
-[ext_resource type="SpriteFrames" path="res://data/town/looks/oswin.tres" id="3_hvtgw"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/oswin_still.png" id="3_hvtgw"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/oswin_portrait.png" id="4_8to1f"]
 [ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_ljyte"]
 
@@ -54,6 +54,6 @@ evenings = {
 }
 }
 portrait = ExtResource("4_8to1f")
-figure = ExtResource("3_hvtgw")
+still = ExtResource("3_hvtgw")
 abed = ExtResource("1_omcbw")
 lines = PackedStringArray("The world is much bigger when you have a good horse under you.", "Stop eating my hat!", "What is behind that hill? Has nobody ever looked?", "Horses never lie. They only bite.")

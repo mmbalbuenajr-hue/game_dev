@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="2_x7ijy"]
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="3_0nmxp"]
 [ext_resource type="Script" path="res://game/town/townsman_data.gd" id="4_3vfns"]
-[ext_resource type="SpriteFrames" path="res://data/town/looks/bart.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_still.png" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_abed.png" id="91_abed"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/bart_portrait.png" id="92_portrait"]
 
@@ -104,7 +104,7 @@ starts_with = {
 gold = 35
 outgoing = 0.9
 portrait = ExtResource("92_portrait")
-figure = ExtResource("90_figure")
+still = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_jbsip")]([ExtResource("2_x7ijy"), ExtResource("3_0nmxp")])
 chest_tint = Color(0.84705883, 0.8039216, 0.72156864, 1)

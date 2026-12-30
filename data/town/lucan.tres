@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/lucan_abed.png" id="1_8xvn1"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_1gbfg"]
-[ext_resource type="SpriteFrames" path="res://data/town/looks/lucan.tres" id="3_7ih6x"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/lucan_still.png" id="3_7ih6x"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/lucan_portrait.png" id="4_quw25"]
 [ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_g6rrp"]
 
@@ -38,6 +38,6 @@ starts_with = {
 gold = 12
 outgoing = 1.0
 portrait = ExtResource("4_quw25")
-figure = ExtResource("3_7ih6x")
+still = ExtResource("3_7ih6x")
 abed = ExtResource("1_8xvn1")
 lines = PackedStringArray("Every legend begins with somebody foolish enough to try.", "What rhymes with boar?", "The one about the goat? Again? With pleasure!", "In the song you are taller.")

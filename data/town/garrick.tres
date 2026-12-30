@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/garrick_abed.png" id="1_q735l"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8nrrp"]
-[ext_resource type="SpriteFrames" path="res://data/town/looks/garrick.tres" id="3_etyb2"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/garrick_still.png" id="3_etyb2"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/garrick_portrait.png" id="4_sij6v"]
 [ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_mra6j"]
 [ext_resource type="Resource" path="res://data/items/knight_sword.tres" id="6_6nddg"]
@@ -43,7 +43,7 @@ evenings = {
 }
 }
 portrait = ExtResource("4_sij6v")
-figure = ExtResource("3_etyb2")
+still = ExtResource("3_etyb2")
 abed = ExtResource("1_q735l")
 tool = ExtResource("6_6nddg")
 work_clip = "attack_strike"

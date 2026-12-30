@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ofm7v"]
 [ext_resource type="Resource" path="res://data/items/linen_tunic.tres" id="3_1fs52"]
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_ouvv0"]
-[ext_resource type="SpriteFrames" path="res://data/town/looks/ansel.tres" id="5_knv01"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/ansel_still.png" id="5_knv01"]
 [ext_resource type="Script" path="res://game/town/townsman_data.gd" id="6_kqjh2"]
 
 [resource]
@@ -57,7 +57,7 @@ evenings = {
 }
 }
 portrait = ExtResource("92_portrait")
-figure = ExtResource("5_knv01")
+still = ExtResource("5_knv01")
 abed = ExtResource("1_awhso")
 clothes = Array[ExtResource("2_ofm7v")]([ExtResource("3_1fs52"), ExtResource("4_ouvv0")])
 chest_tint = Color(0.30980393, 0.41568628, 0.44705883, 1)

@@ -126,6 +126,36 @@ def opened(path: str) -> tuple:
     return im, R.solid(im)
 
 
+# Fronts drawn by hand, where the painter turned the head aside: 15 x 16 px, the neck's middle at x 7.
+FRONTS = {"turtle": ("""
+......bHb......
+......BHB......
+.....dBHBd.....
+...dmmbHbmmd...
+..dmlhlBlhlmd..
+.dmlhhlBlhhlmd.
+.dmllmmBmmllmd.
+.dmkkkmBmkkkmd.
+.dmkOkBHBkOkmd.
+dBmmdBHhHBdmmBd
+.dmmmBHHHBmmmd.
+.dmdkBBHBBkdmd.
+..dmkkBHBkkmd..
+..dlmkkBkkmld..
+...dmdkkkdmd...
+....ddkkkdd....""", {"d": "2a453b", "m": "4b7263", "l": "7da68c", "h": "b8d2b0", "b": "7a5632", "B": "bd8f55", "H": "ecd2a2", "k": "0f1214", "O": "f0b850"})}
+
+
+def drawn(rows: str, tones: dict) -> np.ndarray:
+    lines = rows.split()
+    out = np.zeros((len(lines), len(lines[0]), 4), np.uint8)
+    for y, line in enumerate(lines):
+        for x, c in enumerate(line):
+            if c != ".":
+                out[y, x] = [int(tones[c][k:k + 2], 16) for k in (0, 2, 4)] + [255]
+    return out
+
+
 def hooded(set_: str, im: np.ndarray, on: np.ndarray) -> np.ndarray:
     im = im.copy()
     for x0, y0, x1, y1 in HOODS.get(set_, []):  # seen from behind there is his hood, not an open face
@@ -148,12 +178,17 @@ def heads(set_: str, spec: dict):
             c = np.zeros((48, 48, 4), np.uint8)
             R.put(c, R.down(im, only, (x0, y0, x1, y1), w, h, 0.8, spec["head"]),
                   R.NECK[0] - (round((mid[0] - x0) / (x1 - x0) * w) if mid else w // 2) - (1 if w % 2 else 0) + (i == 2), R.NECK[1] - h)
+            if i == 0 and set_ in FRONTS:
+                c[:] = 0
+                px = drawn(*FRONTS[set_])
+                R.put(c, px, R.NECK[0] - 8, R.NECK[1] - len(px))
             yield R.crop(c)
     return make
 
 
 def back(set_: str, im: np.ndarray, on: np.ndarray, boxes: list, spec: dict) -> None:
     sheet = Image.new("RGBA", (40 * 5, 24))
+    fine = []
     for i, (x0, y0, x1, y1) in enumerate(boxes):
         top = np.nonzero(on[y0:y0 + max((y1 - y0) // 14, 6), x0:x1].any(0))[0]
         mid = (int(top.min()) + int(top.max())) / 2 if not spec.get("stiff") else (x1 - x0) / 2
@@ -161,7 +196,10 @@ def back(set_: str, im: np.ndarray, on: np.ndarray, boxes: list, spec: dict) -> 
         if i in spec.get("turn", []):  # painted blowing the wrong way
             px, mid = px[:, ::-1], x1 - x0 - mid
         sheet.alpha_composite(R.edged(px), (max(40 * i + round(20 - mid * spec["wide"]) - 1, 40 * i), 2))
+        whole = np.dstack([np.clip(im * 1.25, 0, 255), on * 255.0])[y0:y1, x0:x1]
+        fine.append([whole[:, ::-1] if i in spec.get("turn", []) else whole, max(20 - mid * spec["wide"], 0), 3, (x1 - x0) * spec["wide"], min((y1 - y0) * spec["tall"], 20)])
     sheet.save(R.ART / set_ / "back.png", optimize=True)
+    R.fine_cape(fine, R.ART / set_ / "cape_fine.png")
 
 
 def arms(set_: str, im: np.ndarray, on: np.ndarray, boxes: list, spec: dict) -> None:

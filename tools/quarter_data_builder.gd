@@ -134,7 +134,7 @@ func _person(id: String, order: int) -> void:
 	d.outgoing = row["outgoing"]
 	d.evenings = row["evenings"]
 	d.portrait = load("res://assets/art/characters/townsfolk/%s_portrait.png" % id)
-	d.figure = load("res://data/town/looks/%s.tres" % id)
+	d.still = load("res://assets/art/characters/townsfolk/%s_still.png" % id)
 	d.abed = load("res://assets/art/characters/townsfolk/%s_abed.png" % id)
 	d.tool = load("res://data/items/%s.tres" % row["tool"]) if row["tool"] != "" else null
 	d.work_clip = row["clip"]

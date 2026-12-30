@@ -168,7 +168,7 @@ func _hodge() -> void:
 	for c: String in ["peasant_hood", "linen_tunic", "patched_trousers"]:
 		d.clothes.append(load(ITEM % c))
 	d.hood_tint = Color("a8745c")
-	d.figure = load("res://data/town/looks/%s.tres" % d.id)
+	d.still = load("res://assets/art/characters/townsfolk/%s_still.png" % d.id)
 	d.abed = load("res://assets/art/characters/townsfolk/%s_abed.png" % d.id)
 	d.chest_tint = Color("8fa06a")
 	d.legs_tint = Color("6b5644")

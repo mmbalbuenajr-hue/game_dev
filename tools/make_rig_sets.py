@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_dilation, binary_fill_holes, gaussian_filter, label
+from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, gaussian_filter, label
 
 sys.path.insert(0, str(Path(__file__).parent))
 from make_sovereign_armor import K, VIEWS as SOVEREIGN_VIEWS  # noqa: E402
@@ -405,15 +405,45 @@ HEADS = {"knight_body": body_heads, "knight": knight_heads, "raven": raven_heads
 CLOAKS = [(15, 500, 265), (512, 955, 778), (965, 1350, 1255), (1395, 1860, 1655), (1880, 2340, 2106)]
 
 
+def fine_cape(cells: list, path: Path) -> None:
+    """A cape FINE px to one of the world, five sides in a row of 40 x 24 (in the world's px): the game moves it smoothly and only then brings it down, as
+    it does with him (CharacterRig). `cells`: [picture (RGBA), px to its left, px above it, wide, tall], in the world's px. A dark line within its edge."""
+    sheet = Image.new("RGBA", (40 * FINE * 5, 24 * FINE))
+    for i, (px, left, up, wide, tall) in enumerate(cells):
+        px = np.asarray(px).astype(np.float32).copy()
+        px[..., :3] *= px[..., 3:] / 255
+        size = (max(round(wide * FINE), 1), max(round(tall * FINE), 1))
+        n = np.dstack([np.asarray(Image.fromarray(px[..., c]).resize(size, Image.BOX if px.shape[1] > size[0] else Image.BILINEAR)) for c in range(4)])
+        a = n[..., 3]
+        rgb = n[..., :3] / np.maximum(a[..., None] / 255, 0.02)
+        soft = np.dstack([gaussian_filter(rgb[..., c], 5) for c in range(3)])
+        rgb = rgb + (rgb - soft) * 0.5
+        on = np.pad(a > 110, 1)
+        deep = np.zeros(on.shape)
+        left_ = on
+        for k in range(5):
+            left_ = binary_erosion(left_)
+            deep += left_
+        rgb *= (0.38 + 0.62 * np.clip(deep[1:-1, 1:-1] / 4.0, 0, 1))[..., None]
+        part = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), (a > 110) * 255.0]).astype(np.uint8))
+        cell = Image.new("RGBA", (40 * FINE, 24 * FINE))
+        cell.paste(part, (round(left * FINE), round(up * FINE)))
+        sheet.paste(cell, (40 * FINE * i, 0))
+    sheet.quantize(96, method=Image.Quantize.FASTOCTREE).convert("RGBA").save(path, optimize=True)
+
+
 def cloak() -> None:
     im = np.asarray(Image.open(ART / "source/raven/oa_cloaks.png").convert("RGB")).astype(float)
     on = solid(im)
     sheet = Image.new("RGBA", (40 * 5, 24))
+    fine = []
     for i, (x0, x1, mid) in enumerate(CLOAKS):
         w, h = 0.0335, 0.0215
+        fine.append([np.dstack([np.clip(im * 1.3, 0, 255), on * 255.0])[192:828, x0:x1], 20 - (mid - x0) * w, 3, (x1 - x0) * w, 636 * h])
         px = down(im, on, (x0, 192, x1, 828), round((x1 - x0) * w), round(636 * h), 0.8, 1.3)
         sheet.alpha_composite(edged(px), (40 * i + round(20 - (mid - x0) * w) - 1, 2))
     sheet.save(ART / "raven/cloak.png", optimize=True)
+    fine_cape(fine, ART / "raven/cape_fine.png")
 
 
 def storm() -> None:
@@ -421,6 +451,9 @@ def storm() -> None:
     old = ROOT / "assets/art/characters/peasant/paperdoll"
     for name, to in (("sovereign_cape", "cape"), ("sovereign_stones", "stones")):
         px = np.asarray(Image.open(old / f"{name}.png").convert("RGBA")).astype(float)
+        if to == "cape":
+            w = px.shape[1] // 5
+            fine_cape([[px[:, w * i:w * (i + 1)], 2, 0, w / 3, px.shape[0] / 3] for i in range(5)], ART / "sovereign/cape_fine.png")
         a = px[..., 3:] / 255
         put_ = lambda z: z.reshape(z.shape[0] // 3, 3, z.shape[1] // 3, 3, -1).mean((1, 3))
         al = put_(a)

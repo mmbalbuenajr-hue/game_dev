@@ -155,9 +155,8 @@ func _pull(player: Player, delta: float) -> void:
 		_busy = 0.0
 		_let_go(player)
 		return
-	var i := clampi(int((TAKES - _busy) / TAKES * 6.0), 0, 5)
 	player.facing = &"east" if (_taking["at"] as Vector2).x > player.global_position.x else &"west"
-	FieldHand.show(player, &"pull", i)
+	FieldHand.show(player, &"pull", clampf((TAKES - _busy) / TAKES * 6.0, 0.0, 5.0))
 	if _busy > 0.0:
 		return
 	_let_go(player)

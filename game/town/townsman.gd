@@ -80,7 +80,7 @@ func _ready() -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	knight = (load("res://game/player/player.tscn") as PackedScene).instantiate() as Player
 	knight.remote = true
-	knight.modular = false
+	knight.set_meta(&"figure", "town_" + String(data.id))
 	knight.name = String(data.id).capitalize()
 	knight.start_kit = null
 	knight.get_node(^"Fishing").free()
@@ -92,13 +92,9 @@ func _ready() -> void:
 	player.get_parent().add_child(knight)
 	knight.remove_from_group(&"remote_player") # not one of the hunters: nothing hunts him
 	knight.add_to_group(&"townsfolk")
-	if data.figure:
-		knight.sprite.sprite_frames = data.figure
-		knight.sprite.play(&"idle_south")
-		if data.abed:
-			knight.set_meta(&"abed", data.abed)
-	else:
-		_dress()
+	knight.sprite.play(&"idle_south")
+	if data.abed:
+		knight.set_meta(&"abed", data.abed)
 	hold(null)
 	_load_sprite = Sprite2D.new()
 	_load_sprite.name = "Load"
@@ -115,21 +111,6 @@ func _ready() -> void:
 	_mug.draw.connect(_draw_mug)
 	knight.add_child(_mug)
 	_hint = WorldHint.attach(knight, _draw_hint)
-
-
-## One with no figure of his own: the knight's body in tinted clothes, with other hair.
-func _dress() -> void:
-	for c in data.clothes:
-		knight.equipment.equip(c)
-	(knight.get_node(^"ChestLayer") as CanvasItem).self_modulate = data.chest_tint
-	(knight.get_node(^"LegsLayer") as CanvasItem).self_modulate = data.legs_tint
-	(knight.get_node(^"HeadLayer") as CanvasItem).self_modulate = data.hood_tint
-	var hair := ShaderMaterial.new()
-	hair.shader = preload("res://game/npc/hair.gdshader")
-	hair.set_shader_parameter(&"dark", Vector3(data.hair_dark.r, data.hair_dark.g, data.hair_dark.b))
-	hair.set_shader_parameter(&"light", Vector3(data.hair_light.r, data.hair_light.g, data.hair_light.b))
-	knight.sprite.material = hair
-	knight.set_meta(&"hair", hair)
 
 
 func _start_place() -> Vector2:
@@ -943,8 +924,7 @@ func _strokes_seen(delta: float) -> void:
 		return
 	_seen_t += delta
 	var s: Dictionary = FieldHand.STYLES[_seen_style]
-	var i := int(_seen_t / float(s["beat"])) % (s["frames"] as Array).size()
-	FieldHand.show(knight, _seen_style, i)
+	FieldHand.show(knight, _seen_style, _seen_t / float(s["beat"]))
 
 
 ## What he carries on his shoulder.
@@ -1010,7 +990,7 @@ func _feel(what: StringName, delta: float) -> void:
 		return
 	_mood_t += delta
 	var s: Dictionary = FieldHand.STYLES[what]
-	FieldHand.show(knight, what, int(_mood_t / float(s["beat"])) % (s["frames"] as Array).size())
+	FieldHand.show(knight, what, _mood_t / float(s["beat"]))
 
 
 func _calm() -> void:

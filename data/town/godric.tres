@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
-[ext_resource type="SpriteFrames" path="res://data/town/looks/godric.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/godric_still.png" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/godric_abed.png" id="91_abed"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/godric_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_61iur"]
@@ -72,7 +72,7 @@ evenings = {
 }
 }
 portrait = ExtResource("92_portrait")
-figure = ExtResource("90_figure")
+still = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_61iur")]([ExtResource("2_c3n40"), ExtResource("3_c17ca")])
 chest_tint = Color(0.42745098, 0.3529412, 0.2901961, 1)

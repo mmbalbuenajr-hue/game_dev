@@ -98,6 +98,7 @@ func change(field: String, by: float) -> void:
 	var r := _rig()
 	if r == null or not r._of.has(piece):
 		return
+	r._cuts.clear()
 	var fits: Dictionary = r._fits[r._of[piece]]
 	var names: Array[String] = [_drawn(piece)]
 	if both and piece[-2] == "_":
@@ -112,6 +113,7 @@ func change(field: String, by: float) -> void:
 func clear_piece() -> void:
 	var r := _rig()
 	if r and r._of.has(piece):
+		r._cuts.clear()
 		var fits: Dictionary = r._fits[r._of[piece]]
 		(fits.get(_view(), {}) as Dictionary).erase(_drawn(piece))
 		_said = "Not saved yet"

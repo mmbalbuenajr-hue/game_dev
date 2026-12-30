@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
-[ext_resource type="SpriteFrames" path="res://data/town/looks/aldous.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/aldous_still.png" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/aldous_abed.png" id="91_abed"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/aldous_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_chcpg"]
@@ -75,7 +75,7 @@ evenings = {
 }
 }
 portrait = ExtResource("92_portrait")
-figure = ExtResource("90_figure")
+still = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_chcpg")]([ExtResource("2_dbpli"), ExtResource("3_1xen6"), ExtResource("4_hmjbx")])
 chest_tint = Color(0.41568628, 0.36078432, 0.53333336, 1)

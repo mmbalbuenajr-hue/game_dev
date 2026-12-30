@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="TownsmanData" format=3]
 
-[ext_resource type="SpriteFrames" path="res://data/town/looks/hodge.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hodge_still.png" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hodge_abed.png" id="91_abed"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hodge_portrait.png" id="92_portrait"]
 [ext_resource type="Script" path="res://game/items/item_data.gd" id="1_j7do2"]
@@ -111,7 +111,7 @@ evenings = {
 }
 }
 portrait = ExtResource("92_portrait")
-figure = ExtResource("90_figure")
+still = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_j7do2")]([ExtResource("2_kvilb"), ExtResource("3_ndfvl"), ExtResource("4_ktdae")])
 chest_tint = Color(0.56078434, 0.627451, 0.41568628, 1)

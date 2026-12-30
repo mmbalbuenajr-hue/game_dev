@@ -559,9 +559,8 @@ func _draw_side() -> void:
 ## His head and shoulders out of his figure (PeoplePage draws the same).
 func _face(r: Rect2, lit: bool) -> void:
 	draw_rect(r, Color("0e0c0b"))
-	if who.data.figure:
-		var picture := who.data.figure.get_frame_texture(&"idle_south", 0) as AtlasTexture
-		draw_texture_rect_region(picture.atlas, r.grow(-1), Rect2(picture.region.position + Vector2(15, 8), Vector2(18, 18)))
+	if who.data.still:
+		draw_texture_rect_region(who.data.still, r.grow(-1), Rect2(Vector2(15, 8), Vector2(18, 18)))
 	draw_rect(r, GOLD if lit else LINE, false, 1.0)
 
 

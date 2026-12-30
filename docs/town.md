@@ -44,7 +44,7 @@ day for nothing, wherever he is (`Rumours.is_free`). The lute (`assets/audio/mus
 Four plots within walls and fences, the barn and its yard: **docs/farm.md**. Scarecrows (`SCARECROWS`; the piece `scarecrow`): crows come down nowhere within `Home.SCARES` px of one (`Home.scared`).
 
 ## What they look like (`tools/make_townsfolk_art.py`)
-Each has a figure of his own: `TownsmanData.figure` (`data/town/looks/<id>.tres`, the knight's clips) and `abed` (asleep, bareheaded), pictures in
+Since 30 Dec 2026 they are made of pieces on the hunters' skeleton (docs/character.md "The townsfolk", `tools/make_rig_townsfolk.py`); what follows is how their heads, faces and beds are drawn. `still` (standing, for screens) and `abed` (asleep, bareheaded), pictures in
 `assets/art/characters/townsfolk/`. The body and its movements are the paperdoll's; head, hair, beard and hat are a small solid model seen from eight
 sides, the clothes the tunic and trousers in cloth of their own. To change someone or add one: a line in `PEOPLE` there (skin, hair, beard, hat, clothes,
 `apron` / `robe` / `vest`, `back`, `wide`, `tall`), run it, then `--import`. Run it again when `body_*`, `chest_*` or `feet_*` change. No PixelLab needed.
@@ -59,7 +59,7 @@ yellow lining, lantern; Wat 39, jolly woodcutter, ginger beard, bear's fur; Hodg
 Edmund 46, patient carpenter, salt-and-pepper hair, trimmed beard, dark apron, mallet; Garrick 44, retired soldier, scar, grey temples, mail and a muted blue tabard, round shield on his back; Edith 34, tailor, a woman, chestnut plait under a kerchief,
 sage gown, embroidered bodice, shears; Oswin 28, stablemaster, wavy brown mop, red neckerchief, mustard tunic, leather jerkin; Isolde 38, jeweler, a woman, black hair with a silver streak, teal gown, gold; Lucan 26, bard, auburn locks, feathered cap,
 burgundy tunic, green cloak over one shoulder, lute on his back.
-`clothes` and the tints are only for someone without a figure. The town page shows the one selected.
+The town page shows the one selected.
 
 ## Old ties ("pairs" in speech.json, `PAIRS` in `tools/town_voices.py`)
 What has always been between two of them, on top of the `bonds` that grow and fade: `keep` is how high or low their bond can ever go, `is` what the one is to the other (the Folk page shows their faces once the player is their friend; point at one to read it), `talks` / `idle` / `deals` what they say to each other,

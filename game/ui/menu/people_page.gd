@@ -117,10 +117,9 @@ func _face(m: Townsman, r: Rect2) -> void:
 	if m.data.portrait and r.size.x > 40.0:
 		draw_rect(r.grow(-1), Color("4a4a38"))
 		draw_texture_rect(m.data.portrait, r.grow(-1), false)
-	elif m.data.figure:
-		var picture := m.data.figure.get_frame_texture(&"idle_south", 0) as AtlasTexture
+	elif m.data.still:
 		var side := 18.0
-		draw_texture_rect_region(picture.atlas, r.grow(-1), Rect2(picture.region.position + Vector2(15, 8), Vector2(side, side)))
+		draw_texture_rect_region(m.data.still, r.grow(-1), Rect2(Vector2(15, 8), Vector2(side, side)))
 	draw_rect(r, LINE, false, 1.0)
 
 

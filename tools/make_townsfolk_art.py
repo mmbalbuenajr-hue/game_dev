@@ -6,8 +6,8 @@ himself is drawn here: his head (skin, hair, beard, hat) is a little solid model
 in every frame; his clothes are the tunic and trousers in cloth of their own, with an apron, a robe, a fleece or a mantle; what he
 carries on his back goes with him; and he is stout, broad, tall or short.
 
-Writes assets/art/characters/townsfolk/<id>_<clip>.png, <id>_abed.png (bareheaded, asleep) and
-data/town/looks/<id>.tres (SpriteFrames, the knight's own clips).  Run: python3 tools/make_townsfolk_art.py [id ...]
+Writes assets/art/characters/townsfolk/<id>_portrait.png and <id>_abed.png (bareheaded, asleep). Since 30 Dec 2026 they are put together out of
+pieces in the world (tools/make_rig_townsfolk.py, which takes their heads from here), no longer drawn clip by clip.  Run: python3 tools/make_townsfolk_art.py [id ...]
 """
 import json
 import re
@@ -23,7 +23,6 @@ from townsfolk_heads import CLOTHES, HEADS as DRAWN, pixels, rgb
 ROOT = Path(__file__).resolve().parent.parent
 DOLL = ROOT / "assets/art/characters/peasant/paperdoll"
 OUT = ROOT / "assets/art/characters/townsfolk"
-LOOKS = ROOT / "data/town/looks"
 CLIPS = ["idle", "walk", "sprint", "dash", "fidget_scratch", "tool_chop", "tool_dig", "attack_strike"]
 ROWS = ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"]
 INK = (24, 14, 14)
@@ -834,23 +833,12 @@ PEOPLE = {
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    LOOKS.mkdir(parents=True, exist_ok=True)
-    frames = (ROOT / "data/player/paperdoll/chest_frames.tres").read_text()
-    frames = re.sub(r' uid="uid://\w+"', "", frames)
     for who in sys.argv[1:] or PEOPLE:
         m = PEOPLE[who]
-        for clip in CLIPS:
-            s = sheet("body_" + clip)
-            out = np.zeros_like(s)
-            for row in range(8):
-                for col in range(s.shape[1] // FRAME):
-                    out[row * FRAME:(row + 1) * FRAME, col * FRAME:(col + 1) * FRAME] = man(m, clip, row, col)
-            Image.fromarray(out).save(OUT / f"{who}_{clip}.png")
         if who in PORTRAITS:
             portrait(who)
         plain = {k: v for k, v in m.items() if k not in ("back", "apron", "robe", "vest", "trim", "cloak", "hem")} | {"top": "linen", "sleeves": "linen", "belt": "linen"}
         Image.fromarray(man(plain, "idle", 0, 0, hat=False, asleep=True)).save(OUT / f"{who}_abed.png")
-        LOOKS.joinpath(f"{who}.tres").write_text(frames.replace("peasant/paperdoll/chest_", f"townsfolk/{who}_"))
 
 
 if __name__ == "__main__":

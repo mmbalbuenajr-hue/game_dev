@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/patched_trousers.tres" id="4_t7l57"]
 [ext_resource type="Script" path="res://game/town/townsman_data.gd" id="5_0us2v"]
 [ext_resource type="Resource" path="res://data/items/pickaxe.tres" id="6_iagrc"]
-[ext_resource type="SpriteFrames" path="res://data/town/looks/hob.tres" id="90_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hob_still.png" id="90_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hob_abed.png" id="91_abed"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/hob_portrait.png" id="92_portrait"]
 
@@ -76,7 +76,7 @@ evenings = {
 }
 }
 portrait = ExtResource("92_portrait")
-figure = ExtResource("90_figure")
+still = ExtResource("90_figure")
 abed = ExtResource("91_abed")
 clothes = Array[ExtResource("1_v74ww")]([ExtResource("2_3rhmw"), ExtResource("3_iou1c"), ExtResource("4_t7l57")])
 chest_tint = Color(0.47843137, 0.4392157, 0.40784314, 1)
