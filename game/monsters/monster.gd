@@ -16,6 +16,7 @@ signal died(monster: Monster)
 signal poise_broken(monster: Monster)
 ## Its armor was weakened (or weakened anew) for `seconds`.
 signal armor_weakened(monster: Monster, seconds: float)
+signal status_shown(monster: Monster, look: StringName, seconds: float)
 ## Any damage taken (after mitigation).
 signal damaged(monster: Monster, amount: float)
 
@@ -545,6 +546,9 @@ func _on_status(effect: StatusEffectData) -> void:
 	if effect.stat == &"armor_weakened" and state != State.DEAD:
 		show_weakened(effect.duration)
 		armor_weakened.emit(self, effect.duration)
+	if effect.look != &"" and state != State.DEAD:
+		show_status(effect.look, effect.duration)
+		status_shown.emit(self, effect.look, effect.duration)
 
 
 ## Shows that its armor is weakened: chips fly, and a cracked shield stands by its health bar for `seconds`. (A
@@ -555,6 +559,11 @@ func show_weakened(seconds: float) -> void:
 	_weak_left = seconds
 	ImpactFx.spawn(get_parent(), hurt_box().get_center(), Vector2.UP, &"sunder", 1.0)
 	_fx.queue_redraw()
+
+
+## Specks of an element play on it while it burns, freezes, bleeds ... (StatusEffectData.look). In co-op a guest's copy is told by the host.
+func show_status(look: StringName, seconds: float) -> void:
+	StatusLook.put(self, look, seconds)
 
 
 func is_weakened() -> bool:

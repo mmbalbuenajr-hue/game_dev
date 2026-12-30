@@ -21,6 +21,8 @@ extends Resource
 @export var chains: Dictionary = {}
 @export var combo_length: int = 3
 @export var finishers: Dictionary = {}
+## What a finisher becomes with a sword of an element in hand: {"fire/HHL": AttackData} (Elements; an item's own `finishers` go first).
+@export var element_finishers: Dictionary = {}
 ## Every sequence that has (or will have) a finisher; others just restart the chain.
 @export var reserved_sequences: PackedStringArray = PackedStringArray()
 ## Seconds after an attack ends during which the next input still continues the combo.

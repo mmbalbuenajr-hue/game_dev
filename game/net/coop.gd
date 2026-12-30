@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 48
+const PROTOCOL := 49
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -750,6 +750,7 @@ func _track_monsters() -> void:
 			_monsters[m.net_id] = m
 			m.damaged.connect(func(who: Monster, amount: float) -> void: tell(&"mhurt", [who.net_id, amount]))
 			m.armor_weakened.connect(func(who: Monster, seconds: float) -> void: tell(&"mweak", [who.net_id, seconds]))
+			m.status_shown.connect(func(who: Monster, look: StringName, seconds: float) -> void: tell(&"mlook", [who.net_id, look, seconds]))
 			m.died.connect(func(who: Monster) -> void:
 				tell(&"mdied", [who.net_id, who.global_position, who.facing])
 				_monsters.erase(who.net_id))
@@ -1046,6 +1047,9 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"mweak": # its armor gave: the mark is shown by everyone
 			if sender == 1 and is_instance_valid(_monsters.get(args[0])):
 				(_monsters[args[0]] as Monster).show_weakened(args[1])
+		&"mlook": # it burns, bleeds, freezes ...
+			if sender == 1 and is_instance_valid(_monsters.get(args[0])):
+				(_monsters[args[0]] as Monster).show_status(args[1], args[2])
 		&"mdied":
 			if sender == 1 and is_instance_valid(_monsters.get(args[0])):
 				var m := _monsters[args[0]] as Monster

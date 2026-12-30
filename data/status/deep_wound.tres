@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_iosbo"]
+
+[resource]
+script = ExtResource("1_iosbo")
+id = &"deep_wound"
+display_name = "Deep Wound"
+kind = 1
+duration = 4.0
+strength = 1.0
+look = &"blood"
+tick_interval = 0.5
+damage_type = &"blood"

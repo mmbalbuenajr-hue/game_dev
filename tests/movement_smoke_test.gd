@@ -4229,6 +4229,49 @@ func _storm_gear_checks() -> void:
 	_check(player.rig.main_hand.get_node_or_null(^"Aura") == null and rig_wears(CharacterRig.of(player), "knight", "knight", "knight"), "taken off, all is as it was")
 
 
+## The Crushing Slash with a sword of each element: its own attack, the line through the ground, what it leaves on a foe.
+func _element_slash_checks(spawner: MonsterSpawner, plain: ItemData, ahead: Vector2) -> void:
+	var wc := player.weapon_class()
+	_check(ComboTracker.finisher(wc, plain, "HHL").id == &"crushing_slash", "plain steel: the plain Crushing Slash")
+	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
+	var leaves := {"furnace": &"burning", "bear": &"chilled", "storm": &"shocked", "beetle": &"off_balance", "lantern": &"", "grave": &"cursed", "thorn": &"deep_wound"}
+	var at := player.global_position
+	for set_: String in leaves:
+		var blade := load("res://data/items/%s_sword.tres" % set_) as ItemData
+		var element := Elements.of_item(blade)
+		var a := ComboTracker.finisher(wc, blade, "HHL")
+		_check(a != null and a.look == element and a.field != null and a.animation == &"crushing_slash" and a.damage_scale == wc.finisher_for("HHL").damage_scale
+			and a.hit_frames == wc.finisher_for("HHL").hit_frames and ElementSlash.KINDS.has(element), "%s: the same movement and blow (%s)" % [a.display_name, element])
+		player.equipment.equip(blade)
+		player.health = 50.0
+		var foes: Array[Monster] = []
+		for off: Vector2 in [Vector2(60, 0), Vector2(60, 45), Vector2(-40, 0)]:
+			var d := (load("res://data/monsters/goblin.tres") as MonsterData).duplicate() as MonsterData
+			d.max_health = 500.0
+			d.max_poise = 500.0
+			d.knockback = 0.0
+			var m := spawner.spawn(d, at + off)
+			m.set_physics_process(false)
+			foes.append(m)
+		await process_frame
+		var fx := ElementSlash.strike(player, a, player.body_position(), Vector2.RIGHT)
+		await create_timer(0.6).timeout
+		var in_line := 500.0 - foes[0].health
+		var wants: StringName = leaves[set_]
+		_check(in_line > 2.0 and (foes[0].statuses.has(wants) if wants != &"" else foes[0].state == Monster.State.STUNNED) and foes[2].health == 500.0
+			and (foes[1].health < 500.0) == (set_ == "storm"), "%s: it runs on to who is ahead (%.1f), not behind%s" % [a.display_name, in_line, "; it leaps to the next" if set_ == "storm" else ""])
+		_check((player.health > 52.5) == (set_ == "thorn"), "%s: health given back only by the thorns (%.1f)" % [a.display_name, player.health])
+		_check(foes[0].get_node_or_null("Look_" + element) != null or wants == &"", "%s: it shows on the foe" % a.display_name)
+		for m in foes:
+			m.queue_free()
+		fx._t = 9.0
+		await process_frame
+		await process_frame
+		_check(not is_instance_valid(fx) and get_nodes_in_group(&"element_slash").is_empty(), "and nothing of it stays")
+	player.health = player.max_health
+	player.equipment.equip(had)
+
+
 ## The armoury (F4): every set with its element, put on and off without touching the bag; the elements in a fight.
 func _armoury_checks() -> void:
 	var a := get_first_node_in_group(&"armoury") as Armoury
@@ -4292,7 +4335,7 @@ func _storm_slam_checks(spawner: MonsterSpawner, sword: ItemData, ahead: Vector2
 	var storm := load("res://data/items/storm_sword.tres") as ItemData
 	var plain := player.weapon_class().finisher_for("HHH")
 	_check(ComboTracker.finisher(player.weapon_class(), sword, "HHH") == plain and ComboTracker.finisher(player.weapon_class(), storm, "HHH").id == &"storm_slam"
-		and ComboTracker.finisher(player.weapon_class(), storm, "HHL") == player.weapon_class().finisher_for("HHL"), "only the Storm Sword changes the slam, and only the slam")
+		and ComboTracker.finisher(player.weapon_class(), storm, "LLL") == null, "only the Storm Sword changes the slam")
 	var before := player.equipment.get_item(ItemData.Slot.PRIMARY)
 	player.equipment.equip(storm)
 	player.combo.weapon_class = player.weapon_class()
@@ -4513,6 +4556,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	target.take_hit(99999.0, player.global_position)
 
 	await _storm_slam_checks(spawner, sword, ahead)
+	await _element_slash_checks(spawner, sword, ahead)
 
 	# A dash or Shift still cuts the slam short.
 	player.stamina = player.max_stamina

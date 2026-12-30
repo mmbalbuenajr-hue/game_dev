@@ -43,6 +43,8 @@ func advance(input: StringName) -> Dictionary:
 ## The finisher for `sequence` with `item` in hand, or null (not made yet).
 static func finisher(wc: WeaponClass, item: ItemData, sequence_: String) -> AttackData:
 	var own := item.finishers.get(sequence_) as AttackData if item else null
+	if own == null and item:
+		own = wc.element_finishers.get("%s/%s" % [Elements.of_item(item), sequence_]) as AttackData
 	return own if own else wc.finisher_for(sequence_)
 
 

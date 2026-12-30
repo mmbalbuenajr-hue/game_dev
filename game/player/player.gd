@@ -765,6 +765,8 @@ func _attack_frame(f: int) -> void:
 				StormSlam.charge(self, _attack)
 			&"storm_strike": # and the sky answers: the bolt, the quake and the field it leaves
 				StormSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
+			&"element_slash": # the Crushing Slash with an element in the blade
+				ElementSlash.strike(self, _attack, body_position() + _attack_aim * 3.0, _attack_aim)
 			&"shield_glint": # the raised shield catches the light
 				_shield_glint()
 			&"whoosh":

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_c11d3"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_2kcal"]
+
+[resource]
+script = ExtResource("1_c11d3")
+id = &"slash_line_holy"
+display_name = "Slash of Dawn"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"holy": 1.0
+}
+poise_damage = 8.0
+stagger_power = 1.2
+knockback = 20.0
+crowd_control = &"stun"
+cc_duration = 0.7
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 78.0
+width = 13.0
+hitstop = 0.04
+zone_duration = 1.0
+zone_tick = 1.0

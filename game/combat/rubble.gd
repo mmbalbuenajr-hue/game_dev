@@ -21,9 +21,12 @@ static var _faces: Array[PackedInt32Array] = []
 static var _corners: PackedVector3Array = PackedVector3Array()
 
 
-static func burst(parent: Node, at: Vector2, count: int, force: float = 1.0, spread: float = 1.0) -> Rubble:
+static func burst(parent: Node, at: Vector2, count: int, force: float = 1.0, spread: float = 1.0, tone: Color = Color(0, 0, 0, 0)) -> Rubble: # `tone`: stones of that color (ice, cinders)
 	var r := Rubble.new()
 	r._throw(count, force, spread)
+	if tone.a > 0.0:
+		for s in r._stones:
+			s["color"] = tone * r._rng.randf_range(0.75, 1.1)
 	parent.add_child(r)
 	r.global_position = at
 	return r

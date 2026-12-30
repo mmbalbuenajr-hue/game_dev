@@ -5,8 +5,15 @@
 [ext_resource type="Resource" path="res://data/attacks/sword_heavy_1.tres" id="3_64c0j"]
 [ext_resource type="Resource" path="res://data/attacks/sword_heavy_2.tres" id="4_84rgo"]
 [ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="5_0ayhk"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_fire.tres" id="5_ebhy1"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam.tres" id="5_woclw"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_frost.tres" id="6_4onvf"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash.tres" id="6_64c0j"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_lightning.tres" id="7_5l86k"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_earth.tres" id="8_yb6hn"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_holy.tres" id="9_j43ks"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_dark.tres" id="10_4t7wh"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_blood.tres" id="11_0s0ch"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -19,5 +26,14 @@ chains = {
 finishers = {
 "HHH": ExtResource("5_woclw"),
 "HHL": ExtResource("6_64c0j")
+}
+element_finishers = {
+"blood/HHL": ExtResource("11_0s0ch"),
+"dark/HHL": ExtResource("10_4t7wh"),
+"earth/HHL": ExtResource("8_yb6hn"),
+"fire/HHL": ExtResource("5_ebhy1"),
+"frost/HHL": ExtResource("6_4onvf"),
+"holy/HHL": ExtResource("9_j43ks"),
+"lightning/HHL": ExtResource("7_5l86k")
 }
 reserved_sequences = PackedStringArray("LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH")

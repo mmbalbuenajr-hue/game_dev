@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_52ptt"]
+
+[resource]
+script = ExtResource("1_52ptt")
+id = &"cursed"
+display_name = "Cursed"
+strength = 0.2
+look = &"dark"
+stat = &"damage_taken"

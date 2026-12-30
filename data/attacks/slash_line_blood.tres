@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_u6v4e"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_8l6jx"]
+[ext_resource type="Resource" path="res://data/status/deep_wound.tres" id="3_7t64s"]
+
+[resource]
+script = ExtResource("1_u6v4e")
+id = &"slash_line_blood"
+display_name = "Thorn Slash"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"blood": 1.0
+}
+poise_damage = 6.0
+stagger_power = 1.2
+knockback = 20.0
+status_effects = Array[ExtResource("2_8l6jx")]([ExtResource("3_7t64s")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 78.0
+width = 13.0
+hitstop = 0.04
+zone_duration = 1.0
+zone_tick = 1.0
+gives_health = 3.0

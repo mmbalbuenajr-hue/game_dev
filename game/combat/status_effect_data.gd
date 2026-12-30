@@ -35,6 +35,9 @@ enum Expire { REMOVE_ALL, REMOVE_STACK }
 @export var refresh: Refresh = Refresh.REFRESH
 @export var expire: Expire = Expire.REMOVE_ALL
 
+## The element whose specks play on whoever has it (Elements; &"": nothing shows).
+@export var look: StringName = &""
+
 @export_group("Modifier")
 ## armor / armor_reduction / armor_weakened / damage_taken / poise_taken / speed (see the kinds above).
 @export var stat: StringName = &""

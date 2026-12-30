@@ -238,6 +238,23 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
     health bar while it lasts (blinks in the last second; not on foes without armor), the `crushing_slash` sound,
     hitstop 0.11 s, camera shake 2.5.
   - All its numbers are in the two .tres files. Clip: `tools/make_crushing_slash.py`, then `tools/crushing_slash_builder.gd`.
+- **Elements of the Crushing Slash** (`ElementSlash`, `game/combat/element_slash.gd`): with a sword of an element in hand (`Elements.of_item`) HHL is another attack
+  (`WeaponClass.element_finishers`, `"fire/HHL"`; an item's own `finishers` go first). Clip, blow, timing and Sundered Armor are the same; where the blade lands the element breaks loose
+  and runs on in a line 78 px ahead (`AttackData.field`, `data/attacks/slash_line_<element>.tres`: a LINE; the element damage of sword and gear, nothing more), and leaves something on who it hits:
+
+  | Element | Name | What it does |
+  |---|---|---|
+  | Fire | Burning Slash | flames stay 1.3 s and strike a second time; Burning: 1 fire a second for 3 s |
+  | Frost | Frost Slash | ice; Chilled: half speed for 3 s |
+  | Storm | Thunder Slash | leaps on to two more foes within 62 px; Shocked: half speed for 1.2 s |
+  | Earth | Earthbreaker | rock; poise 22, a hard push; Off Balance: +35% poise damage for 5 s |
+  | Light | Slash of Dawn | dazzles: a 0.7 s stun (crowd-control rules as always) |
+  | Shadow | Shadow Slash | claws; Cursed: +20% damage from everything for 5 s |
+  | Blood | Thorn Slash | thorns; Deep Wound: 1 blood twice a second for 4 s; 3 health back for each foe |
+
+  Looks: one sheet of paintings an element (`tools/make_element_slash_art.py`: a sweep, a mark on the ground, five things that come up), `KINDS` in the script says how each stands, sways, goes,
+  what stones, dust, specks, light and sound it has; `element_slash.gdshader`. The things in the line are sorted among everybody. A status with a `look` shows specks on the foe (`StatusLook`; co-op: `mlook`).
+  Data: `tools/element_slash_builder.gd` (once). A new element needs a sheet, a line in `KINDS` and one in the builder.
 - **Block**:
   - stops 80% of a hit inside 70° of his facing;
   - wears the shield, not his stamina: `Player.shield` loses the blow's full damage out of

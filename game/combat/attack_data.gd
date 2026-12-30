@@ -114,6 +114,10 @@ enum Source { PRIMARY, SECONDARY }
 @export var zone_duration: float = 3.0
 @export var zone_tick: float = 0.5
 
+## The Elements id whose Crushing Slash this is (ElementSlash; its `field` is the line it runs on through).
+@export var look: StringName = &""
+## Health the attacker gets back for each foe it hits (ElementSlash).
+@export var gives_health: float = 0.0
 ## An attack that goes on by itself round the spot where this one hit (the Storm Slam's electric field): it strikes every
 ## zone_tick seconds for zone_duration, out to its `reach`, and everything inside is under `field_status` meanwhile.
 @export var field: AttackData
