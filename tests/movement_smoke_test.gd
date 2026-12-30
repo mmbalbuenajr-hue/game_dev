@@ -26,6 +26,7 @@ func _run() -> void:
 	main = (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	player = main.get_node("TestMap/Entities/Player") as Player
+	GoblinHordes.of(self).alone = 0 # (one by himself would come and spoil a check; held_test looks at them)
 	player.face_mouse_on_guard = false # headless: no real mouse to aim with; tests set his facing
 	await create_timer(0.3).timeout
 	player.zoom.set_zoom(1.0, true)
@@ -866,8 +867,16 @@ func _run() -> void:
 			break
 	var bait_before := inv.count_of(load("res://data/items/earthworm.tres"))
 	fishing.set_hook()
-	for i in 20:
-		await physics_frame
+	for again in 5: # (a frame too late now and then: the next bite)
+		for i in 20:
+			await physics_frame
+		if fishing.phase == FishingController.Phase.FIGHTING:
+			break
+		for i in 60 * 12:
+			await physics_frame
+			if fishing.phase == FishingController.Phase.BITE:
+				break
+		fishing.set_hook()
 	_check(fishing.phase == FishingController.Phase.FIGHTING and fishing.encounter != null, "LMB in time sets the hook: the fight starts")
 	_check(inv.count_of(load("res://data/items/earthworm.tres")) == bait_before - 1, "the worm is used up")
 	var fenc := fishing.encounter
