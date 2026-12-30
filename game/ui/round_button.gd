@@ -7,6 +7,16 @@ const SWEEP := Color(0.93, 0.8, 0.5, 0.75) # the bright edge of the cooldown swe
 const KEY := Color("c9a35e")
 const TEXT := Color("e8dcc0")
 
+## A layer under `under` for painted pictures (finer than the screen's px, drawn smoothly): `paint` draws on it.
+static func painted(under: Control, paint: Callable) -> Node2D:
+	var layer := Node2D.new()
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	layer.show_behind_parent = true
+	layer.draw.connect(paint.bind(layer))
+	under.add_child(layer)
+	return layer
+
+
 ## size -> [[Vector2i pixel, clockwise angle 0..1 from the top], ...] inside the socket's recess.
 static var _pies: Dictionary = {}
 

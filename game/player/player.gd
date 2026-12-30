@@ -42,6 +42,8 @@ signal dashed(direction: Vector2)
 ## An attack of his weapon class started: the attack and the combo sequence so far ("LH").
 signal attack_started(attack: AttackData, sequence: String)
 ## A named animation event of the current attack reached its frame (AttackData.events).
+signal skill_used(slot: int, attack: AttackData)
+signal skill_refused(slot: int) ## it still rests, or his shield is broken
 signal attack_event(event: StringName, attack: AttackData)
 ## The combo reached its finisher slot with `sequence` (e.g. "LLH"); `finisher` is the finisher made
 ## for it, or null while it isn't made yet (the standard attack plays instead).
@@ -249,6 +251,7 @@ var _shield_broken: float = 0.0 # seconds until a broken shield is whole again
 var _shield_rest: float = 0.0 # seconds until it starts to recover
 var _shield_flash: float = 0.0
 var _reacting: float = 0.0
+var _skill_rest: Dictionary = {} # finisher name -> s till it can be used again
 var _kneel: int = 0 # 1 down on one knee (his shield broke), 2 getting up
 ## Put together out of pieces on the shared skeleton (CharacterRig). The townsfolk aren't: they have figures of their own.
 var modular: bool = true
@@ -418,7 +421,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 	for i in Inventory.HOTBAR_SIZE:
 		if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
-			inventory.select(i)
+			if combat_stance and not skills().is_empty():
+				use_skill(i)
+			else:
+				inventory.select(i)
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed(&"zoom_in", true):
@@ -680,6 +686,8 @@ func combat_input(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	if not combat_stance:
 		set_combat_stance(true, false)
 	if _attack:
+		if String(_buffered).begins_with("skill:"):
+			return true # (a skill he has asked for comes first, however he clicks on)
 		if sprite.frame >= _attack.buffer_from_frame:
 			_buffered = input
 			_buffered_toward = toward
@@ -692,15 +700,69 @@ func combat_input(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	return _start_attack(input, toward)
 
 
+## His weapon's skills in the order of the action bar's slots, as they are with the element in his sword.
+func skills() -> Array[AttackData]:
+	var out: Array[AttackData] = []
+	var wc := weapon_class()
+	if wc:
+		for sequence in wc.skills:
+			out.append(ComboTracker.finisher(wc, equipment.get_item(ItemData.Slot.PRIMARY), sequence))
+	return out
+
+
+## (seconds till skill `slot` can be used again, seconds it rests in all)
+func skill_rest(slot: int) -> Vector2:
+	var wc := weapon_class()
+	if wc == null or slot >= wc.skills.size():
+		return Vector2.ZERO
+	return Vector2(float(_skill_rest.get(wc.skills[slot], 0.0)), float(wc.skill_rests.get(wc.skills[slot], 6.0)))
+
+
+func can_use_skill(slot: int) -> bool:
+	var all := skills()
+	if slot < 0 or slot >= all.size() or all[slot] == null or skill_rest(slot).x > 0.0:
+		return false
+	return all[slot].source != AttackData.Source.SECONDARY or (equipment.get_item(ItemData.Slot.SECONDARY) != null and not is_shield_broken())
+
+
+## Uses the skill in slot `slot` (0 = key 1) toward the mouse. During a plain blow it waits until that has landed; during another skill till that lets go.
+func use_skill(slot: int, toward: Vector2 = Vector2.INF) -> bool:
+	if not combat_stance or slot >= skills().size():
+		return false
+	if not can_use_skill(slot):
+		skill_refused.emit(slot)
+		return false
+	var input := StringName("skill:%d" % slot)
+	if _attack:
+		_buffered = input
+		_buffered_toward = toward
+		_skill_waits()
+		return true
+	return combat_input(input, toward)
+
+
+## A skill that waits for the blow in hand: a plain blow is let go as soon as it has landed.
+func _skill_waits() -> void:
+	if _attack == null or not String(_buffered).begins_with("skill:") or _hitstop_left > 0.0:
+		return
+	var free := _attack.cancel_from_frame
+	if _attack.finisher_sequence == "":
+		var hits := _attack_hit_frames()
+		free = (hits[hits.size() - 1] if not hits.is_empty() else 0) + 1
+	if free >= 0 and sprite.frame >= free:
+		_finish_attack()
+
+
 func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	if combo.weapon_class != weapon_class() or combo.weapon != equipment.get_item(ItemData.Slot.PRIMARY):
 		combo.weapon_class = weapon_class()
 		combo.weapon = equipment.get_item(ItemData.Slot.PRIMARY)
 		combo.reset()
 	var before := combo.sequence
-	var step := combo.advance(input)
+	var slot := int(String(input).trim_prefix("skill:")) if String(input).begins_with("skill:") else -1
+	var step := combo.advance(input) if slot < 0 else {"attack": skills()[slot] if can_use_skill(slot) else null, "sequence": "", "finisher": ""}
 	var attack := step["attack"] as AttackData
-	if attack == null or stamina < attack.stamina_cost:
+	if attack == null or (slot < 0 and stamina < attack.stamina_cost):
 		combo.sequence = before # nothing happened: the combo stays where it was
 		return false
 	var weapon := equipment.get_item(ItemData.Slot.SECONDARY if attack.source == AttackData.Source.SECONDARY \
@@ -708,7 +770,12 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	if weapon == null or (attack.source == AttackData.Source.SECONDARY and is_shield_broken()):
 		combo.sequence = before # nothing in that hand, or a broken shield
 		return false
-	spend_stamina(attack.stamina_cost)
+	if slot < 0:
+		spend_stamina(attack.stamina_cost)
+	else:
+		combo.reset()
+		_skill_rest[weapon_class().skills[slot]] = skill_rest(slot).y
+		skill_used.emit(slot, attack)
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	var to := target - (body_position() + Vector2(0, -6))
 	_attack_aim = to.normalized() if to.length() > 2.0 else facing_vector(facing)
@@ -1257,6 +1324,9 @@ func _combat_move(input: Vector2) -> Dictionary:
 
 func _update_combat_timers(delta: float) -> void:
 	combo.tick(delta, _attack != null)
+	for sequence: String in _skill_rest:
+		_skill_rest[sequence] = maxf(float(_skill_rest[sequence]) - delta, 0.0)
+	_skill_waits()
 	if _reacting > 0.0:
 		_reacting = maxf(_reacting - delta, 0.0)
 		if _reacting <= 0.0 and not _attack and not is_dashing():
@@ -1530,6 +1600,7 @@ func _wake_at_camp() -> void:
 	reset_physics_interpolation() # a jump, not a move: don't slide there
 	health = max_health
 	stamina = max_stamina
+	_skill_rest.clear()
 	restore_shield()
 	_invulnerable = 2.0
 	_restoring.clear()

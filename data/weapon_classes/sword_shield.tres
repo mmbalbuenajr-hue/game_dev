@@ -80,4 +80,11 @@ element_finishers = {
 "lightning/HLH": ExtResource("20_3r1bf"),
 "lightning/HLL": ExtResource("27_g5v4q")
 }
+skills = PackedStringArray("HHL", "HHH", "HLH", "HLL")
+skill_rests = {
+"HHH": 12.0,
+"HHL": 5.0,
+"HLH": 8.0,
+"HLL": 7.0
+}
 reserved_sequences = PackedStringArray("HHL", "HHH", "HLH", "HLL", "LLL", "LLH", "LHL", "LHH")

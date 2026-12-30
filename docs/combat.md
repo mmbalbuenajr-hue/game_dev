@@ -308,6 +308,12 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - **By element** (`"fire/HLL"` ...; what comes after is `AttackData.field` = `crescent_echo_<element>.tres`): fire: the ring burns on, 2 more strikes;
     frost: ice grows and bursts once; storm: a bolt from each foe cut to the nearest other within 72 px; stone: rock comes up further out (54 px); sun: once
     more in a wider arc, 7 health to every hunter within 64 px; shadow: the same cut comes back the other way; thorns: they close, 2 health for each foe.
+- **The action bar: skills on the keys** (Manny, 30 Dec: clicking combos was hard and cost too much stamina). On guard the bottom bar (`Hotbar`) turns over
+  from his things to his weapon's skills: `WeaponClass.skills` (finisher names in the order of the slots: HHL Crushing Slash, HHH Shield Slam, HLH Shield
+  Sweep, HLL Crescent Slash) on keys 1, 2, ... (`Player.use_skill(slot, toward)`, `skills()`, `skill_rest(slot)`, `can_use_skill(slot)`; signals `skill_used`,
+  `skill_refused`). **They cost no stamina; each rests** (`skill_rests`: 5, 12, 8, 7 s). Pressed during a plain blow a skill follows as soon as that has landed,
+  during another skill when that lets go. Clicks are plain blows now, cheap (sword 5, shield 3), three in a row too: `finish_by_clicks` is off (the tests
+  switch it on to reach finishers click by click). A new skill needs a place in `skills`, a rest, and a column in `skills.png` (`Hotbar.SKILL_COLUMNS`).
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
   (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`
   under its sequence, the chain's standard third attack plays and `Player.finisher_started(sequence,

@@ -23,6 +23,12 @@ extends Resource
 @export var finishers: Dictionary = {}
 ## What a finisher becomes with a sword of an element in hand: {"fire/HHL": AttackData} (Elements; an item's own `finishers` go first).
 @export var element_finishers: Dictionary = {}
+## His skills (the action bar in combat stance, keys 1, 2, ...): the finishers' names, in the order of the slots. They cost no stamina; each rests for
+## its `skill_rests` seconds after use.
+@export var skills: PackedStringArray = PackedStringArray()
+@export var skill_rests: Dictionary = {}
+## Do three clicks in the right order do a finisher as well? (Off: skills are on the keys, the third click is a plain blow.)
+@export var finish_by_clicks: bool = false
 ## Every sequence that has (or will have) a finisher; others just restart the chain.
 @export var reserved_sequences: PackedStringArray = PackedStringArray()
 ## Seconds after an attack ends during which the next input still continues the combo.

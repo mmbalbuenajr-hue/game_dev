@@ -32,7 +32,7 @@ func advance(input: StringName) -> Dictionary:
 	sequence += weapon_class.letter(input)
 	var attack := weapon_class.attack_for(input, pos)
 	var last := ""
-	if pos == weapon_class.combo_length - 1:
+	if pos == weapon_class.combo_length - 1 and weapon_class.finish_by_clicks:
 		last = sequence
 		var made := finisher(weapon_class, weapon, sequence)
 		if made:

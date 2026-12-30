@@ -20,6 +20,7 @@ const LIST: Array = [
 	[[&"attack"], "Sword attack", "In combat stance: cut toward the mouse."],
 	[[&"attack_heavy"], "Shield attack", "In combat stance: strike with the shield."],
 	[[&"block"], "Block", "In combat stance: hold the shield up."],
+	[[&"hotbar_1", &"hotbar_4"], "Skills", "In combat stance: the bottom bar shows your weapon's skills."],
 	[[&"potion_health"], "Health potion", "Heals you. Refills at the bonfire."],
 	[[&"potion_stamina"], "Stamina potion", "Gives stamina. Refills at the bonfire."],
 	"TOOLS AND ITEMS",

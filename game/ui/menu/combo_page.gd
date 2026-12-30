@@ -1,21 +1,20 @@
 class_name ComboPage
 extends MenuPage
-## Combo skills: the moves of the weapon he carries (its WeaponClass). Left, the clicks: the plain attacks,
-## then every three-hit combo that has (or will have) a finisher; right, the chosen one: each click's
-## attack, what it does, and its numbers. Combos whose finisher isn't made yet are locked.
+## Skills: the moves of the weapon he carries (its WeaponClass). Left, the plain attacks with their clicks, then its skills with
+## their keys (the action bar in combat stance); right, the chosen one: what it does, and its numbers.
 
 const LIST_W := 158.0
 const ROW_H := 17.0
 const EFFECTS := {&"bleeding": "BLEED", &"armor_break": "ARMOR BREAK", &"stun": "STUN", &"slowed": "SLOW", &"vulnerable": "EXPOSE"}
 
 var selected: int = 0
-## [sequence of letters, its last attack, is it a combo skill]
+## [sequence of letters, its last attack, is it a skill]
 var _moves: Array = []
 var _class: WeaponClass
 
 
 func title() -> String:
-	return "COMBO SKILLS"
+	return "SKILLS"
 
 
 func icon() -> String:
@@ -23,7 +22,7 @@ func icon() -> String:
 
 
 func hint() -> String:
-	return "Press R to draw your weapons, then click in the order shown." if _class else "Equip a sword to see its moves."
+	return "Press R to draw your weapons, then the number of a skill." if _class else "Equip a sword to see its moves."
 
 
 func keys() -> Array:
@@ -40,13 +39,8 @@ func opened() -> void:
 	for input: StringName in [&"light", &"heavy"]:
 		for i in 2:
 			_moves.append([_class.letter(input).repeat(i + 1), _class.attack_for(input, i), false])
-	var made: Array = []
-	var locked: Array = []
-	for sequence in _class.reserved_sequences:
-		var finisher := ComboTracker.finisher(_class, player.equipment.get_item(ItemData.Slot.PRIMARY), sequence)
-		(made if finisher else locked).append([sequence, finisher, true])
-	_moves.append_array(made)
-	_moves.append_array(locked)
+	for sequence in _class.skills:
+		_moves.append([sequence, ComboTracker.finisher(_class, player.equipment.get_item(ItemData.Slot.PRIMARY), sequence), true])
 
 
 func act(what: StringName) -> bool:
@@ -75,7 +69,7 @@ func _draw() -> void:
 	for i in _moves.size():
 		if i == 4:
 			y += 16
-			heading("COMBO SKILLS", Vector2(14, y), LIST_W)
+			heading("SKILLS", Vector2(14, y), LIST_W)
 			y += 6
 		var r := Rect2(14, y, LIST_W, ROW_H)
 		add_row(r)
@@ -83,7 +77,11 @@ func _draw() -> void:
 		if on:
 			lit_bar(r)
 		var attack := _moves[i][1] as AttackData
-		_clicks(_moves[i][0], r.position + Vector2(5, 3), attack != null)
+		if _moves[i][2]:
+			RoundButton.badge(self, get_theme_default_font(), r.position + Vector2(8, 4), str(i - 3))
+			_picture(_moves[i][0], Rect2(r.position + Vector2(24, 1), Vector2(15, 15)))
+		else:
+			_clicks(_moves[i][0], r.position + Vector2(5, 3), attack != null)
 		var x := r.position.x + 46
 		if attack:
 			text(attack.display_name.to_upper(), Vector2(x, y + 11), LIT if on else (GOLD if _moves[i][2] else CREAM))
@@ -101,6 +99,12 @@ func _clicks(sequence: String, at: Vector2, known: bool = true) -> void:
 			Color.WHITE if known else Color(0.55, 0.55, 0.55))
 
 
+## A skill's picture, for the element in his sword.
+func _picture(sequence: String, r: Rect2) -> void:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	draw_texture_rect_region(Hotbar.SKILLS, r, Hotbar.picture_of(sequence, Elements.of_item(player.equipment.get_item(ItemData.Slot.PRIMARY))))
+
+
 func _draw_move(move: Array, r: Rect2) -> void:
 	plate(r)
 	var sequence: String = move[0]
@@ -109,13 +113,20 @@ func _draw_move(move: Array, r: Rect2) -> void:
 	var w := r.size.x - 24
 	var y := r.position.y + 18
 	text((last.display_name if last else "NOT LEARNED YET").to_upper(), Vector2(x, y), LIT if last else DIM)
-	text_right("COMBO SKILL" if move[2] else "ATTACK", Vector2(x + w, y), GOLD if last and move[2] else DIM)
+	text_right("SKILL" if move[2] else "ATTACK", Vector2(x + w, y), GOLD if last and move[2] else DIM)
 	draw_rect(Rect2(x, y + 5, w, 1), LINE)
 	# the clicks, one after another, with the weapon each uses
 	y += 14
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	var step_w := w / 3.0
-	for i in sequence.length():
+	if move[2]:
+		draw_rect(Rect2(x - 1, y - 1, 42, 42), GOLD)
+		_picture(sequence, Rect2(x, y, 40, 40))
+		text("KEY", Vector2(x + 52, y + 14), DIM)
+		RoundButton.badge(self, get_theme_default_font(), Vector2(x + 90, y + 6), str(_class.skills.find(sequence) + 1))
+		text("RESTS", Vector2(x + 52, y + 31), DIM)
+		text("%s SECONDS" % _number(float(_class.skill_rests.get(sequence, 6.0))), Vector2(x + 90, y + 31), LIT)
+	for i in (0 if move[2] else sequence.length()):
 		var input: StringName = &"light" if sequence[i] == "L" else &"heavy"
 		var attack := last if i == sequence.length() - 1 and last else _class.attack_for(input, i)
 		var at := Vector2(x + step_w * i, y)
@@ -146,7 +157,7 @@ func _draw_move(move: Array, r: Rect2) -> void:
 	if not last.damage_split.is_empty():
 		element = last.damage_split.keys()[0]
 	var facts: Array = [["DAMAGE", "%s%s" % [_number(power), " X%d" % hits if hits > 1 else ""]],
-		["STAGGER", _number(last.poise_damage * hits)], ["STAMINA", _number(last.stamina_cost)], ["REACH", _number(last.reach)]]
+		["STAGGER", _number(last.poise_damage * hits)], ["STAMINA", "NONE" if move[2] else _number(last.stamina_cost)], ["REACH", _number(last.reach)]]
 	var effects := PackedStringArray()
 	for effect in last.status_effects:
 		effects.append(EFFECTS.get(effect.id, String(effect.id).to_upper()))

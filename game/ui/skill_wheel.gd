@@ -36,8 +36,13 @@ var _was_cooling: bool = false
 
 
 func _ready() -> void:
-	for n in ["socket_big", "socket_small", "icon_dash", "icon_block"]:
+	for n in ["icon_dash", "icon_block"]:
 		_tex[n] = load(ART + n + ".png")
+	var socket := load("res://assets/art/ui/hud/frame/socket.png") as Texture2D
+	RoundButton.painted(self, func(on: Node2D) -> void:
+		on.draw_texture_rect(socket, big_rect(), false)
+		for i in buttons():
+			on.draw_texture_rect(socket, small_rect(i), false))
 	custom_minimum_size = WHEEL
 	size = WHEEL
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -218,7 +223,6 @@ func _draw() -> void:
 	_font = get_theme_default_font()
 	# the big button: light attack on guard, the item in hand otherwise
 	var big := big_rect()
-	draw_texture(_tex["socket_big"], big.position)
 	var icon := _icon(-1)
 	if icon:
 		draw_texture(icon, big.position + Vector2(13, 13), Color.WHITE if _affordable(-1) else TIRED)
@@ -229,7 +233,6 @@ func _draw() -> void:
 	# small buttons
 	for i in buttons():
 		var r := small_rect(i)
-		draw_texture(_tex["socket_small"], r.position)
 		var small_icon := _icon(i)
 		if small_icon:
 			draw_texture(small_icon, r.position + Vector2(7, 7), Color.WHITE if _affordable(i) else TIRED)
@@ -258,7 +261,7 @@ func _draw() -> void:
 ## Combo pips over the big button: one per combo position, lit with the letter of each hit so far.
 func _draw_combo(big: Rect2) -> void:
 	var wc := _player.weapon_class()
-	if wc == null or not _player.combat_stance:
+	if wc == null or not _player.combat_stance or not wc.finish_by_clicks:
 		return
 	var seq := _player.combo_sequence()
 	var n := wc.combo_length

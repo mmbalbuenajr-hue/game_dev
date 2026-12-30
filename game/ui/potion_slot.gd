@@ -1,18 +1,17 @@
 class_name PotionSlot
 extends Control
-## A potion button beside an orb (Diablo 4 style): the flask in a round socket, its charges ("4/5")
-## and its key (Q / E) on the outer side. Darkened by a sweep while on cooldown, greyed when empty,
+## A potion button beside an orb of the action bar: the flask in a round iron socket, its charges ("4/5") over it and
+## its key (Q / E) under it. Darkened by a sweep while on cooldown, greyed when empty,
 ## flashes when refilled at the bonfire. Hover for its name; click to drink.
-## Art: assets/art/ui/skills/socket_small.png, assets/art/ui/potions/ (tools/make_skill_art.py).
+## Art: assets/art/ui/hud/frame/socket.png, assets/art/ui/potions/ (tools/make_skill_art.py).
 
 const SOCKET := 30
-const INNER := 9
-const TEXT_W := 24
+const INNER := 11
 const EMPTY := Color(0.45, 0.45, 0.45, 0.8)
 
 ## Which of the Player's potions (0 = health, 1 = stamina).
 @export var index: int = 0
-## Charges and key on the right of the socket (the stamina orb's side) instead of the left.
+## On the right side of the bar (kept for the scene).
 @export var text_right: bool = false
 
 var _player: Player
@@ -22,8 +21,9 @@ var _hover: bool = false
 
 
 func _ready() -> void:
-	_socket = load("res://assets/art/ui/skills/socket_small.png")
-	custom_minimum_size = Vector2(SOCKET + TEXT_W, SOCKET + 10)
+	_socket = load("res://assets/art/ui/hud/frame/socket.png")
+	RoundButton.painted(self, func(on: Node2D) -> void: on.draw_texture_rect(_socket, socket_rect(), false))
+	custom_minimum_size = Vector2(SOCKET, SOCKET + 22)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_bind.call_deferred()
@@ -42,7 +42,7 @@ func potion() -> PotionData:
 
 
 func socket_rect() -> Rect2:
-	return Rect2(Vector2(0.0 if text_right else TEXT_W, 10), Vector2(SOCKET, SOCKET))
+	return Rect2(Vector2(0, 11), Vector2(SOCKET, SOCKET))
 
 
 func _has_point(point: Vector2) -> bool:
@@ -72,28 +72,21 @@ func _draw() -> void:
 	var p := potion()
 	if p == null:
 		return
-	var font := get_theme_default_font()
 	var r := socket_rect()
-	draw_texture(_socket, r.position)
 	var charges := _player.potion_charges(index)
 	if p.icon:
 		draw_texture(p.icon, r.position + Vector2(7, 7), Color.WHITE if charges > 0 else EMPTY)
 	if p.cooldown > 0.0:
 		RoundButton.cooldown_sweep(self, r.position, SOCKET, INNER, _player.potion_cooldown_left(index) / p.cooldown)
 	if _flash > 0.0:
-		draw_arc(r.get_center(), INNER + 0.5, 0.0, TAU, 24, Color(1.0, 0.95, 0.8, _flash / 0.5), 1.0)
-	# charges and key on the outer side
-	var count := "%d/%d" % [charges, p.max_charges]
-	var cw := font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		draw_arc(r.get_center(), INNER + 1.5, 0.0, TAU, 32, Color(1.0, 0.95, 0.8, _flash / 0.5), 1.0, true)
 	var key := RoundButton.key_label(p.action)
-	var kw := ceilf(font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) + 4
-	var x_count := r.end.x + 2 if text_right else r.position.x - 2 - cw
-	var x_key := r.end.x + 2 if text_right else r.position.x - 2 - kw
-	RoundButton.text(self, font, Vector2(x_count, r.position.y + 12), count,
-		RoundButton.TEXT if charges > 0 else Color(0.8, 0.4, 0.35))
-	RoundButton.badge(self, font, Vector2(x_key, r.position.y + 16), key)
-	if _hover:
-		var title := p.display_name.to_upper()
-		var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		var x := r.position.x if text_right else r.end.x - tw
-		RoundButton.text(self, font, Vector2(x, 7), title)
+	var font := get_theme_default_font()
+	var kw := ceilf(font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) + 4.0
+	RoundButton.badge(self, font, Vector2(r.get_center().x - kw / 2.0, r.end.y + 1), key)
+	_mid(Vector2(r.get_center().x, r.position.y - 1), p.display_name if _hover else "%d/%d" % [charges, p.max_charges], 11 if _hover else 10,
+		Hotbar.TEXT if charges > 0 else Color(0.85, 0.42, 0.36))
+
+
+func _mid(at: Vector2, words: String, big: int, color: Color) -> void:
+	Hotbar._word(self, Vector2(at.x - Hotbar.HAND.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x / 2.0, at.y), words, big, color)

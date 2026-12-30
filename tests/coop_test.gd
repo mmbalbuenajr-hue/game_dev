@@ -379,15 +379,9 @@ func _guest() -> void:
 	_check(await _until(func() -> bool: return get_nodes_in_group(&"monster").any(func(m: Monster) -> bool: return m.data.id == &"wolf" and m.global_position.distance_to(p.global_position) < 60.0), 20.0), "a wolf stands by her")
 	var plain := p.equipment.get_item(ItemData.Slot.PRIMARY)
 	p.equipment.equip(load("res://data/items/storm_sword.tres") as ItemData)
-	p.combo.weapon_class = p.weapon_class()
-	p.combo.weapon = p.equipment.get_item(ItemData.Slot.PRIMARY)
 	await create_timer(1.5).timeout # (the host hears of the sword)
-	p.combo.reset()
-	p.stamina = 100.0
-	for i in 2:
-		p.combo.advance(&"heavy")
-		p.combo.attack_finished()
-	p.combat_input(&"heavy", p.global_position + Vector2(40, 0))
+	p.set_combat_stance(true, false)
+	_check(p.use_skill(1, p.global_position + Vector2(40, 0)), "key 2: her Storm Slam")
 	_check(await _until(func() -> bool: return get_nodes_in_group(&"storm_slam").any(func(f: StormSlam) -> bool: return f.strikes == 3 and f.hits == 3), 8.0), "her field strikes three times")
 	p.equipment.equip(plain)
 	await create_timer(1.0).timeout

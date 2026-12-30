@@ -1996,7 +1996,7 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "COMBO SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "FOLK", "QUESTS", "CROWN & CONQUEST", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "FOLK", "QUESTS", "CROWN & CONQUEST", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"
@@ -2020,8 +2020,8 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	menu.show_page(3)
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
-	_check(moves.size() == 12 and skills.size() == 8 and skills[0][0] == "HHL" and (skills[0][1] as AttackData).id == &"crushing_slash"
-		and (skills.filter(func(m: Array) -> bool: return m[1] != null).map(func(m: Array) -> String: return m[0])) == ["HHL", "HHH", "HLH", "HLL"] and skills[4][1] == null, "combo skills: four attacks, Crushing Slash, Shield Slam, Shield Sweep, Crescent Slash, four locked (%s)" % str(skills.map(func(m: Array) -> String: return m[0])))
+	_check(moves.size() == 8 and skills.map(func(m: Array) -> String: return m[0]) == ["HHL", "HHH", "HLH", "HLL"]
+		and skills.all(func(m: Array) -> bool: return m[1] != null), "the skills page: four attacks and the four skills, by their keys")
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
 	menu.show_page(4)
@@ -2357,6 +2357,7 @@ func _combat_checks() -> void:
 		"the wheel sits in the lower right (%s)" % hud_rect)
 
 	# --- the damage calculation, step by step
+	player.weapon_class().finish_by_clicks = true # (these checks reach the finishers click by click; in the game they are skills on the keys)
 	var sword := load("res://data/items/knight_sword.tres") as ItemData
 	var shield := load("res://data/items/knight_shield.tres") as ItemData
 	var test_weapon := ItemData.new()
@@ -4572,6 +4573,98 @@ func _crescent_slash_checks(spawner: MonsterSpawner, standard: MonsterData, plai
 	player.global_position = home
 
 
+## The action bar: in combat stance its slots turn over to the weapon's skills, on the number keys, without stamina, each with its rest.
+func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
+	var bar := get_first_node_in_group(&"hotbar") as Hotbar
+	var wc := player.weapon_class()
+	wc.finish_by_clicks = false
+	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
+	var home := player.global_position
+	var ahead := home + Vector2(60, -6)
+	var press := func(key: Key) -> void:
+		var e := InputEventKey.new()
+		e.physical_keycode = key
+		e.keycode = key
+		e.pressed = true
+		player._unhandled_input(e)
+	player.cancel_attack()
+	player._skill_rest.clear()
+	player._reacting = 0.0
+	player.set_combat_stance(false, false)
+	await create_timer(1.0).timeout
+	_check(not bar.shows_skills() and bar.turned(0) == 0.0 and bar.turned(9) == 0.0, "at ease the bar holds his things")
+	press.call(KEY_3)
+	_check(player.inventory.selected == 2 and not player.is_attacking(), "and the keys pick them")
+	player.set_combat_stance(true, false)
+	await create_timer(0.2).timeout
+	_check(bar.shows_skills() and bar.turned(0) > bar.turned(4) and bar.turned(9) == 0.0, "on guard the slots turn over, one after the other")
+	await create_timer(0.7).timeout
+	_check(bar.turned(9) == 1.0, "till all are round")
+	_check(player.skills().map(func(a: AttackData) -> StringName: return a.id) == [&"crushing_slash", &"shield_slam", &"shield_sweep", &"crescent_slash"], "skills 1 to 4 in their order")
+	player.stamina = player.max_stamina
+	press.call(KEY_1)
+	_check(player.current_attack() == player.skills()[0] and player.stamina == player.max_stamina and player.inventory.selected == 2, "key 1 is skill 1: no stamina, and his things stay as they are")
+	_check(player.skill_rest(0).x > 4.5 and player.skill_rest(1).x == 0.0, "it rests now, the others don't")
+	press.call(KEY_4)
+	_check(player.current_attack() == player.skills()[0], "the next one waits for it")
+	for i in 240:
+		await physics_frame
+		if player.current_attack() == player.skills()[3]:
+			break
+	_check(player.current_attack() == player.skills()[3], "and follows by itself")
+	while player.is_attacking():
+		await physics_frame
+	var refused: Array[int] = []
+	var hears := func(i: int) -> void: refused.append(i)
+	player.skill_refused.connect(hears)
+	player._skill_rest["HHL"] = 3.0
+	press.call(KEY_1)
+	_check(not player.is_attacking() and refused == [0], "a skill that rests can't be used")
+	press.call(KEY_7)
+	_check(not player.is_attacking() and player.inventory.selected == 2, "an empty slot does nothing")
+	player.skill_refused.disconnect(hears)
+	# a skill breaks into a plain blow as soon as that has landed
+	player.combat_input(&"light", ahead)
+	var cut := player.current_attack()
+	player.use_skill(2, ahead)
+	player.combat_input(&"light", ahead)
+	for i in 120:
+		await physics_frame
+		if player.current_attack() != cut:
+			break
+	_check(player.current_attack() == player.skills()[2], "a skill comes right after the blow in hand, whatever he clicks")
+	while player.is_attacking():
+		await physics_frame
+	# three clicks are three plain blows
+	player.combo.reset()
+	var last: AttackData
+	for k: StringName in [&"heavy", &"heavy", &"light"]:
+		last = player.combo.advance(k)["attack"]
+		player.combo.attack_finished()
+	_check(last.id == &"sword_heavy_1", "clicking three times is plain fighting")
+	player.combo.reset()
+	# rests end by themselves
+	player._skill_rest["HHH"] = 0.3
+	await create_timer(0.45).timeout
+	_check(player.can_use_skill(1), "and after its rest it is there again")
+	player._shield_broken = 2.0
+	_check(not player.can_use_skill(1) and not player.can_use_skill(2) and (player.skill_rest(3).x > 0.0 or player.can_use_skill(3)), "no shield skills with a broken shield")
+	player.restore_shield()
+	# the element in the sword
+	player.equipment.equip(load("res://data/items/furnace_sword.tres") as ItemData)
+	_check(player.skills()[0].look == &"fire" and bar.skill_region(0) != Hotbar.picture_of("HHL", &""), "with another sword the skills and their pictures change")
+	player.equipment.equip(had)
+	var m := spawner.spawn(standard, home + Vector2(500, 0))
+	m.queue_free()
+	player.set_combat_stance(false, false)
+	await create_timer(1.0).timeout
+	_check(bar.turned(0) == 0.0 and bar._get_drag_data(bar.slot_rect(0).get_center()) != null, "weapons away: his things are back")
+	player.set_combat_stance(true, false)
+	wc.finish_by_clicks = true
+	player._skill_rest.clear()
+	player.global_position = home
+
+
 ## The armoury (F4): every set with its element, put on and off without touching the bag; the elements in a fight.
 func _armoury_checks() -> void:
 	var a := get_first_node_in_group(&"armoury") as Armoury
@@ -4860,6 +4953,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	await _element_slam_checks(spawner, sword)
 	await _shield_sweep_checks(spawner, standard, heavy_d, sword)
 	await _crescent_slash_checks(spawner, standard, sword)
+	await _action_bar_checks(spawner, standard)
 
 	# A dash or Shift still cuts the slam short.
 	player.stamina = player.max_stamina
