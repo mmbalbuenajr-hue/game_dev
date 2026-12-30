@@ -41,8 +41,8 @@ const MOVES := {
 		{"id": &"charge", "kind": MonsterMove.Kind.CHARGE, "clip": "bellow", "damage": 15.0, "reach": 200.0, "width": 13.0, "from_range": 72.0, "to_range": 210.0, "cooldown": 10.0, "weight": 1.6, "rest": 1.6, "push": 250.0, "sign": true, "shake": 0.0},
 	],
 	"warchief": [
-		{"id": &"cleave", "kind": S, "clip": "cleave", "damage": 13.0, "reach": 56.0, "width": 175.0, "to_range": 50.0, "cooldown": 1.2, "rest": 1.0, "push": 90.0, "lunge": 90.0, "next": [&"backhand"], "next_chance": 0.75, "shake": 0.8},
-		{"id": &"backhand", "kind": S, "clip": "backhand", "damage": 13.0, "reach": 56.0, "width": 175.0, "to_range": 62.0, "only_next": true, "rest": 1.1, "push": 110.0, "lunge": 110.0, "next": [&"split", &"whirl"], "next_chance": 0.5, "shake": 0.8},
+		{"id": &"cleave", "kind": S, "clip": "cleave", "damage": 13.0, "reach": 56.0, "width": 175.0, "to_range": 50.0, "cooldown": 1.2, "rest": 1.0, "lunge": 90.0, "next": [&"backhand"], "next_chance": 0.75, "shake": 0.8},
+		{"id": &"backhand", "kind": S, "clip": "backhand", "damage": 13.0, "reach": 56.0, "width": 175.0, "to_range": 62.0, "only_next": true, "rest": 1.1, "lunge": 110.0, "next": [&"split", &"whirl"], "next_chance": 0.5, "shake": 0.8},
 		{"id": &"split", "kind": L, "clip": "slam", "speed": 1.05, "damage": 18.0, "reach": 128.0, "width": 11.0, "to_range": 118.0, "cooldown": 6.0, "rest": 1.5, "push": 120.0, "shake": 3.0, "sign": true},
 		{"id": &"leap", "kind": MonsterMove.Kind.LEAP, "clip": "leap", "damage": 18.0, "reach": 165.0, "width": 36.0, "from_range": 58.0, "to_range": 180.0, "cooldown": 8.0, "weight": 1.6, "rest": 1.5, "push": 170.0, "shake": 3.6, "sign": true},
 		{"id": &"war_cry", "kind": MonsterMove.Kind.CALL, "clip": "roar", "count": 3, "to_range": 320.0, "below": 0.75, "cooldown": 28.0, "weight": 8.0, "rest": 0.6, "shake": 1.6},

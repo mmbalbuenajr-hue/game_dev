@@ -699,9 +699,9 @@ func _hurt(who: Player) -> void:
 	who.take_hit(_move.damage * (1.15 if _raged else 1.0), global_position, self)
 
 
-## How hard his blow throws who it hits (Player.take_hit asks).
-func pushes() -> float:
-	return _move.push if _move and state == State.ATTACK else 0.0
+## How hard his blow throws who it hits (Player asks): only a boss's skills throw anybody, never plain blows and never a common goblin's.
+func throws() -> float:
+	return _move.push if data.is_boss and _move and state == State.ATTACK else 0.0
 
 
 ## A circle under his man, `late` s to leave it, then green fire comes up; `count` of them after each other.

@@ -33,6 +33,8 @@ At most three melee strikes (a brute counts for two) and two shots at one man at
 band (`call_band`). When a shaman, brute or chief falls, grunts and archers run for a moment.
 
 ## Hordes and camps
+Between the hordes goblins go **alone** (`GoblinHordes.alone` 16, now and then two; meta `stray`): grunts, spearmen, archers, far out the odd shaman or brute. They come up 25 to 65 tiles round each hunter, never in sight or in the town, and are let go 95 tiles behind him, so there is always one not far from the gates.
+
 Eleven hordes live round the players (never near the town, a camp or in sight). About 70 camps, one to most 124-tile squares, off roads and water. Within 780 px the garrison is at
 home: some sit at the pot, guards, two spearmen on their round. All fallen: the warchief comes out (a name of his own: `GoblinCamps.called`). He falls: the camp is empty for `days`
 days and the heap can be opened (F), with what goblins hunted and stole (`PLUNDER`: also everything only the old monsters left). Four lit shrines bring a warchief, not the Duskwarden.

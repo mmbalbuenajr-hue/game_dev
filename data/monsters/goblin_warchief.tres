@@ -24,7 +24,6 @@ rest = 1.0
 next = Array[StringName]([&"backhand"])
 next_chance = 0.75
 lunge = 90.0
-push = 90.0
 shake = 0.8
 
 [sub_resource type="Resource" id="Resource_1106e"]
@@ -40,7 +39,6 @@ next = Array[StringName]([&"split", &"whirl"])
 next_chance = 0.5
 only_next = true
 lunge = 110.0
-push = 110.0
 shake = 0.8
 
 [sub_resource type="Resource" id="Resource_owt0i"]

@@ -251,6 +251,7 @@ var _shield_broken: float = 0.0 # seconds until a broken shield is whole again
 var _shield_rest: float = 0.0 # seconds until it starts to recover
 var _shield_flash: float = 0.0
 var _reacting: float = 0.0
+var _use_clip: StringName = &"" # the clip of the tool he swings
 ## What is on him for a while (Iron Bulwark, Rallying Blade): a StatusEffects like the monsters', one of each kind; it only counts, BoonAura shows it.
 var boons: StatusEffects
 const LEAST_THROUGH := 0.25 ## armor and boons together never take more than 75% of a blow, as with monsters (DamageCalc)
@@ -513,6 +514,7 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	if not sprite.sprite_frames.has_animation(anim) or not spend_stamina(tool_stamina_cost):
 		return false
 	_using = item
+	_use_clip = anim
 	_drawing = 0
 	_fidgeting = false
 	reset_idle_timer()
@@ -1187,6 +1189,31 @@ func cancel_attack() -> void:
 		combo_changed.emit(combo.sequence)
 
 
+## The swing of a tool is over, done or not. (A blow in the middle of it once left him holding it for ever: he stood there and could not move.)
+func _stop_using() -> void:
+	if _using:
+		_using = null
+		sprite.speed_scale = 1.0
+
+
+## Whatever holds him in his place has an end: nothing he does takes this long, so something went wrong and he is let go.
+const HELD_AT_MOST := 5.0
+var _held_for: float = 0.0
+
+
+func _let_go_of(delta: float) -> void:
+	_held_for = _held_for + delta if _using or _attack else 0.0
+	if _using and not _attack and _use_clip != &"" and sprite.animation != _use_clip:
+		_stop_using() # something else is played by now: the swing never came to its end
+	if _held_for > HELD_AT_MOST:
+		push_warning("held in his place by %s" % (_attack.id if _attack else _using.id))
+		_held_for = 0.0
+		_stop_using()
+		cancel_attack()
+		sprite.play(idle_animation())
+		_refresh_held()
+
+
 func is_attacking() -> bool:
 	return _attack != null
 
@@ -1326,7 +1353,7 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		_fall_to_knee()
 		var through := amount * (1.0 - wc.block_reduction) * _softened(1.0)
 		_flash = 1.0
-		_knock = (global_position - from).normalized() * hit_knockback * guard_break_knockback
+		_thrown(attacker, from)
 		_kick_dust(16, 0.7)
 		hurt.emit(through)
 		take_damage(through)
@@ -1338,7 +1365,7 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 	_boons_answer(attacker, from)
 	var heavy := amount >= block_heavy_threshold
 	_invulnerable = 0.25
-	_knock = (global_position - from).normalized() * hit_knockback * (0.7 if heavy else 0.35)
+	_thrown(attacker, from, 0.4)
 	blocked.emit(amount)
 	_play_sound(&"shield_block")
 	if heavy:
@@ -1391,6 +1418,7 @@ func _update_block_animation(moving: bool) -> void:
 
 ## A flinch: breaks off what he was doing and plays hit_react (if drawn for what he wears).
 func _react() -> void:
+	_stop_using()
 	cancel_attack()
 	_set_blocking(false)
 	_drawing = 0
@@ -1405,6 +1433,7 @@ func _react() -> void:
 ## His shield broke: thrown back, down on one knee behind it (the low frames of the ground slam, drawn for
 ## all he wears), open to every blow until _guard_broken runs out; then he gets up.
 func _fall_to_knee() -> void:
+	_stop_using()
 	cancel_attack()
 	_set_blocking(false)
 	_drawing = 0
@@ -1589,7 +1618,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	var dealt := _softened(amount) * (kneeling_damage if _guard_broken > 0.0 else 1.0)
 	_invulnerable = invulnerable_time
 	_flash = 1.0
-	_knock = (global_position - from).normalized() * (hit_knockback + (attacker.pushes() if attacker is Goblin else 0.0)) * (1.0 - clampf(boons.modifier(&"stagger"), 0.0, 0.8))
+	_thrown(attacker, from)
 	_boons_answer(attacker, from)
 	hurt.emit(dealt)
 	take_damage(dealt)
@@ -1600,6 +1629,13 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	if _knocked_out <= 0.0 and _guard_broken <= 0.0 and not _shrugs_off(dealt): # (on his knee he just takes it)
 		_react()
 	return dealt
+
+
+## Only a boss's skill throws him off his feet's place (Goblin.throws); every other blow leaves him where he stands (Manny).
+func _thrown(attacker: Node, from: Vector2, share: float = 1.0) -> void:
+	var hard := (attacker as Goblin).throws() if attacker is Goblin else 0.0
+	if hard > 0.0:
+		_knock = (global_position - from).normalized() * (hit_knockback + hard) * share * (1.0 - clampf(boons.modifier(&"stagger"), 0.0, 0.8))
 
 
 ## What a blow leaves behind: the cold in his limbs, or venom.
@@ -1909,6 +1945,7 @@ func _use_on_ground(item: ItemData) -> bool:
 	if result != &"harvested":
 		spend_stamina(ground_use_stamina_cost, true)
 	_using = item
+	_use_clip = &""
 	if result == &"watered" or result == &"poured":
 		rig.pour_once()
 	get_tree().create_timer(ground_use_time).timeout.connect(func() -> void: _using = null)
@@ -2163,6 +2200,7 @@ func _physics_process(delta: float) -> void:
 	if led != Vector2.INF:
 		input = _go_where_led(delta)
 	_update_combat_timers(delta)
+	_let_go_of(delta)
 	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0 or fishing_lock:
 		input = Vector2.ZERO # planted while swinging, staggered or fishing
 	if _blocking and weapon_class() and weapon_class().block_move_scale <= 0.0:

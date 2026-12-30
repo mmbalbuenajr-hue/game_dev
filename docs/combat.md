@@ -302,7 +302,7 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - every blocked hit: `ShieldImpact` (a star, a ward of light on the shield's side, sparks thrown back), the
     shield flashes, the `shield_block` sound, shake, and both he and the attacker freeze for a beat;
   - the attacker takes 6 poise;
-  - at 0 the **shield breaks**: he is thrown back (`guard_break_knockback`) onto one knee for `guard_break_time` (1.4 s: the Shield Slam clip held on its lowest frame), hits hurt `kneeling_damage` 1.3x and he can do nothing, then no block and no shield attacks for `shield_break_seconds` (5);
+  - at 0 the **shield breaks**: he goes down on one knee where he stands for `guard_break_time` (1.4 s: the Shield Slam clip held on its lowest frame), hits hurt `kneeling_damage` 1.3x and he can do nothing, then no block and no shield attacks for `shield_break_seconds` (5);
     the sword still works. After that it is whole again (a glint, `shield_restored`).
 - **Shield Sweep** (finisher HLH: right, left, right click; `data/attacks/shield_sweep.tres`, clip `shield_sweep`, 16 frames, about 0.85 s at speed 1.2):
   out of the sword blow he draws the sword in, winds the shield across his chest, steps to his left and swings it flat all the way round, from his right to
@@ -428,3 +428,8 @@ action games, with original animation): every attack has five phases, all frame-
    bow), and set it on the weapon item.
 3. Generate its clips and add their ANIMS / FRAME_TIMING rows. Nothing in the Player assumes three
    hits, two inputs or a shield.
+
+## Being struck
+**Blows don't move him** (Manny, 31 Dec): he flinches where he stands. Only a boss's *skills* throw him (`MonsterMove.push` of a `MonsterData.is_boss`, `Goblin.throws()`, `Player._thrown`);
+give a boss's plain blows no `push`. Whatever plants him must have an end: every new way to be held goes through `_react` / `_stop_using` / `cancel_attack`, and `Player._let_go_of` frees him after
+5 s if something was forgotten. (Once a blow in the middle of a tool's swing left `_using` set for ever.) Check with `godot --headless --fixed-fps 60 --path . --script res://tests/held_test.gd [-- seconds]`: HELD TEST: PASS.

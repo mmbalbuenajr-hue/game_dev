@@ -3140,7 +3140,7 @@ func _survival_checks() -> void:
 	var stood := player.global_position
 	player.take_hit(10.0, player.global_position + Vector2(20, 0))
 	await create_timer(0.4).timeout
-	_check(player.is_kneeling() and stood.x - player.global_position.x > 15.0, "his shield breaks: thrown back onto one knee (%.0f px)" % (stood.x - player.global_position.x))
+	_check(player.is_kneeling() and absf(stood.x - player.global_position.x) < 3.0, "his shield breaks: down on one knee where he stands (%.0f px)" % (stood.x - player.global_position.x))
 	var before := player.health
 	player._invulnerable = 0.0
 	player.take_hit(10.0, player.global_position + Vector2(20, 0))

@@ -2,6 +2,8 @@ class_name GoblinHordes
 extends Node
 ## The hordes that roam the forest (GoblinBand, data/monsters/goblins/bands): `near` of them live round the players at a time, never close to the town, a camp
 ## or in anybody's sight when they come; those left far behind are let go, and a horde that was killed is followed by another after `after` s, somewhere else.
+## Between them goblins go about alone or by twos (`alone` of them, strays): just past what he sees, all round him, so that whoever leaves the town meets
+## something to fight before long.
 ## Group: goblin_hordes; made by Main. The host's only (a guest sees the host's goblins).
 
 const FOLDER := "res://data/monsters/goblins/bands/"
@@ -9,6 +11,14 @@ const HIDDEN := 30.0 * 16.0 ## px: no horde comes up nearer than this
 
 @export var near: int = 11
 @export var after: float = 110.0
+@export var alone: int = 16
+
+## Strays: how far from a hunter they come up (px, first what he can't see), where they are let go, how far they keep from each other and from hordes.
+const STRAY_RING := Vector2(400.0, 1050.0)
+const STRAY_GONE := 1500.0
+const STRAY_ROOM := 150.0
+## Who goes alone, how readily, and only so many tiles from the town and further.
+const STRAYS: Array[Array] = [["goblin_grunt", 5.0, 0.0], ["goblin_spearman", 2.0, 0.0], ["goblin_archer", 2.0, 0.0], ["goblin_shaman", 0.35, 110.0], ["goblin_brute", 0.45, 130.0]]
 
 var bands: Array[GoblinBand] = []
 var _rng := RandomNumberGenerator.new()
@@ -48,6 +58,10 @@ func _process(delta: float) -> void:
 	_look -= delta
 	if Coop.guest():
 		return
+	_stray_look -= delta
+	if _stray_look <= 0.0:
+		_stray_look = 0.45
+		_look_after_strays()
 	if not _coming.is_empty(): # a horde that is on its way: one goblin a frame
 		_one(_coming, _coming["at"], _coming["number"], true)
 		if (_coming["kinds"] as Array).is_empty():
@@ -63,12 +77,79 @@ func _process(delta: float) -> void:
 		_settled = true
 
 
+var _stray_look: float = 1.0
+
+
+## The goblins that go alone.
+func strays() -> Array[Goblin]:
+	var out: Array[Goblin] = []
+	for n in get_tree().get_nodes_in_group(&"monster"):
+		var g := n as Goblin
+		if g and g.has_meta(&"stray") and g.state != Monster.State.DEAD:
+			out.append(g)
+	return out
+
+
+## Those left behind go, and one (or two) more comes up somewhere round the hunters, if there are too few.
+func _look_after_strays() -> void:
+	var folk := Coop.players(get_tree())
+	var there := strays()
+	for g in there:
+		if folk.all(func(p: Player) -> bool: return p.global_position.distance_to(g.global_position) > STRAY_GONE):
+			g.queue_free()
+	if there.size() < alone + (alone / 2) * maxi(folk.size() - 1, 0):
+		send_stray()
+
+
+## A goblin by himself (now and then two), out of sight and outside the town. Returns them (none: no room there this time).
+func send_stray() -> Array[Goblin]:
+	var none: Array[Goblin] = []
+	var spawner := get_tree().get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var folk := Coop.players(get_tree())
+	if spawner == null or folk.is_empty():
+		return none
+	var wilds := Wilds.of(get_tree())
+	var by := folk[_rng.randi() % folk.size()]
+	var least := maxf(STRAY_RING.x, 400.0 * CameraZoom.wide())
+	for attempt in 4:
+		var at := by.global_position + Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf_range(least * least, maxf(STRAY_RING.y, least * 1.6) ** 2.0))
+		var cell := Vector2i((at / 16.0).floor())
+		if TownPlan.TOWN.grow(7).has_point(cell) or not GoblinCamp.near(Vector2(cell)).is_empty() or folk.any(func(p: Player) -> bool: return p.global_position.distance_to(at) < least):
+			continue
+		if wilds and Wilds.is_wild(at) and not wilds.is_loaded(at) and not wilds.knows(Wilds.key_at(at)):
+			return none # (asked for; another time)
+		if Fort.enclosed(get_tree(), at) or not spawner.is_free(at):
+			continue
+		if get_tree().get_nodes_in_group(&"monster").any(func(m: Node) -> bool: return (m as Node2D).global_position.distance_to(at) < STRAY_ROOM):
+			continue
+		var off := Vector2(cell).distance_to(Rect2(TownPlan.TOWN).get_center())
+		var kinds: Array[MonsterData] = []
+		var weights := PackedFloat32Array()
+		for row: Array in STRAYS:
+			if off >= row[2]:
+				kinds.append(load("res://data/monsters/%s.tres" % row[0]))
+				weights.append(row[1])
+		var job := {"kinds": [kinds[_rng.rand_weighted(weights)]], "had": 0}
+		if _rng.randf() < 0.18:
+			(job["kinds"] as Array).append(kinds[0])
+		var number := _next
+		_next += 1
+		var out: Array[Goblin] = []
+		while not (job["kinds"] as Array).is_empty():
+			var g := _one(job, at, number, true)
+			if g:
+				g.set_meta(&"stray", true)
+				out.append(g)
+		return out
+	return none
+
+
 ## Which hordes there are now: number -> how many of it live.
 func living() -> Dictionary:
 	var out := {}
 	for n in get_tree().get_nodes_in_group(&"monster"):
 		var g := n as Goblin
-		if g and g.has_meta(&"wild"):
+		if g and g.has_meta(&"wild") and not g.has_meta(&"stray"):
 			out[g.band] = int(out.get(g.band, 0)) + 1
 	return out
 
@@ -158,7 +239,7 @@ func _one(job: Dictionary, at: Vector2, number: int, wild: bool) -> Goblin:
 
 func _fell(m: Monster) -> void:
 	var g := m as Goblin
-	if g and g.has_meta(&"wild") and not living().has(g.band):
+	if g and g.has_meta(&"wild") and not g.has_meta(&"stray") and not living().has(g.band):
 		_waits.append(after)
 
 
