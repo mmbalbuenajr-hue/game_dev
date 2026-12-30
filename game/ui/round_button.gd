@@ -50,16 +50,15 @@ static func _pie(size: int, inner: float) -> Array:
 	return _pies[size]
 
 
-## A small dark key plate (8 px tall) whose top-left is `at`; returns its width.
+## A small iron key plate (11 px tall) whose top-left is `at`; returns its width.
 static func badge(canvas: CanvasItem, font: Font, at: Vector2, text: String) -> float:
 	if text.is_empty():
 		return 0.0
+	var plate := Rect2(at.round(), HudArt.plaque_size(font, text))
+	HudArt.plaque(canvas, plate)
 	var w := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x)
-	var plate := Rect2(at.round(), Vector2(w + 4, 8))
-	canvas.draw_rect(plate, Color("0a0908"))
-	canvas.draw_rect(plate.grow(-1), Color("1d1915"))
-	canvas.draw_string(font, plate.position + Vector2(2, 7), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, KEY)
-	return w + 4
+	canvas.draw_string(font, plate.position + Vector2(roundf((plate.size.x - w) / 2.0), 8), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, KEY)
+	return plate.size.x
 
 
 ## Outlined 8 px text with its left end at `at` (baseline).

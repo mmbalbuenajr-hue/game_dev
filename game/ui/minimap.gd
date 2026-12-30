@@ -12,10 +12,14 @@ extends Control
 const TILE := 16
 const PAGE := WildsGen.CHUNK # tiles
 const PX := 3 # minimap pixels per tile
-const VIEW := Vector2(108, 108) # minimap window, in screen pixels (36 x 36 tiles)
+const VIEW := Vector2(90, 90) # the window in the ring, in screen pixels (30 x 30 tiles)
+const EDGE := 38.0 # marks stay this near its middle
+const FRAME := Vector2(128, 145) # the painted ring with its antlers and the name plate under it (HudArt)
+const AT := Vector2(63.4, 69.6) - Vector2(45, 45) # the window in it
+const NAME_PLATE := Rect2(24, 122, 79, 22)
 const REVEAL_RADIUS := 12.0 # tiles
 const START_REVEAL := 15.0
-const BACKDROP := Color(0.03, 0.03, 0.025, 0.4)
+const BACKDROP := Color(0.085, 0.07, 0.052, 0.97) # what he hasn't seen: dark leather
 ## By season: [mossy forest floor, bare dirt (paths and clearings), solid things, tree crowns, ponds].
 const SEASON_LOOK := {
 	&"": [Color("2e2c20"), Color("a8916a"), Color("12110c"), Color("1b1a13"), Color("2a3d3f")],
@@ -55,22 +59,35 @@ var _job: Dictionary = {} # the page being drawn, a little each frame
 var _drawn_at := Vector3i.ZERO
 var _rest: float = 0.0
 var _fire_pos := Vector2.INF
-var _name_label: Label
+var _window := Control.new() # the land, round
+var _marks := Node2D.new() # what is marked on it
+var _ring: Node2D # the painted frame, over them
+var _name_label: Label # (what place it is; the plate shows it in the medieval hand)
 var _sub_label: Label
 
 
 func _ready() -> void:
 	add_to_group(&"minimap")
-	custom_minimum_size = VIEW + Vector2(0, 22)
-	size = custom_minimum_size
+	custom_minimum_size = FRAME
+	size = FRAME
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look := ShaderMaterial.new()
+	look.shader = load("res://game/ui/minimap.gdshader")
+	look.set_shader_parameter(&"rect_size", VIEW)
+	_window.material = look
+	_window.position = AT.round()
+	_window.size = VIEW
+	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_window.draw.connect(_draw_land)
+	add_child(_window)
+	_marks.position = _window.position
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
+	_ring = RoundButton.painted(self, _paint_ring)
+	_ring.show_behind_parent = false
 	_add_maximize_button()
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://game/ui/minimap.gdshader")
-	mat.set_shader_parameter(&"rect_size", VIEW)
-	material = mat
-	_name_label = _make_label(NAME, VIEW.y + 1)
-	_sub_label = _make_label(SUBNAME, VIEW.y + 11)
+	_name_label = _make_label(NAME, 0.0)
+	_sub_label = _make_label(SUBNAME, 0.0)
 	_bind.call_deferred()
 
 
@@ -78,21 +95,16 @@ func _ready() -> void:
 func _add_maximize_button() -> void:
 	var button := Control.new()
 	button.name = "Maximize"
-	button.position = Vector2(VIEW.x - 13, 2)
-	button.size = Vector2(11, 11)
+	button.position = Vector2(98, 92)
+	button.size = Vector2(22, 22)
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.tooltip_text = "World map (M)"
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	button.draw.connect(func() -> void:
 		var hot := button.get_global_rect().has_point(button.get_global_mouse_position())
-		var c := ARROW if hot else NAME.darkened(0.25)
-		button.draw_rect(Rect2(Vector2.ZERO, button.size), Color(0, 0, 0, 0.55))
-		for corner: Vector2 in [Vector2(2, 2), Vector2(8, 2), Vector2(2, 8), Vector2(8, 8)]:
-			var dx := 1.0 if corner.x < 5 else -1.0
-			var dy := 1.0 if corner.y < 5 else -1.0
-			button.draw_rect(Rect2(corner, Vector2(1, 1)), c)
-			button.draw_rect(Rect2(corner + Vector2(dx, 0), Vector2(1, 1)), c)
-			button.draw_rect(Rect2(corner + Vector2(0, dy), Vector2(1, 1)), c))
+		button.draw_texture_rect(HudArt.tex("socket"), Rect2(Vector2.ZERO, button.size), false)
+		HudArt.icon(button, &"map", Rect2(4.5, 4.5, 13, 13), Color(1.6, 1.5, 1.35) if hot else Color(1.15, 1.1, 1.0)))
 	button.gui_input.connect(func(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -160,6 +172,7 @@ func _make_label(color: Color, y: float) -> Label:
 	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
 	label.add_theme_constant_override(&"shadow_offset_x", 1)
 	label.add_theme_constant_override(&"shadow_offset_y", 1)
+	label.visible = false
 	add_child(label)
 	return label
 
@@ -180,6 +193,7 @@ func _bind() -> void:
 			n.connect(&"changed", func() -> void: _built_old = 0.25 if _built_old <= 0.0 else _built_old)
 	_look_at_built()
 	_reveal(Vector2(_player.current_cell()), START_REVEAL)
+	_update_name()
 	var harvesting := get_tree().get_first_node_in_group(&"harvesting")
 	if harvesting and harvesting.has_signal(&"object_broken"):
 		harvesting.connect(&"object_broken", func(at: Vector2, _tree: bool) -> void: refresh_around(at))
@@ -486,7 +500,8 @@ func _process(delta: float) -> void:
 	if where != _drawn_at or _rest <= 0.0:
 		_drawn_at = where
 		_rest = 0.25
-		queue_redraw()
+		_window.queue_redraw()
+		_marks.queue_redraw()
 
 
 ## The pages the window shows.
@@ -516,6 +531,20 @@ func _update_name() -> void:
 	else:
 		_name_label.text = river if river != "" else region
 	_sub_label.text = region if at_camp or pond or in_yard or river != "" else "WILDS"
+	_ring.queue_redraw()
+
+
+## The frame, and the name of the place on its plate.
+func _paint_ring(on: Node2D) -> void:
+	on.draw_texture_rect(HudArt.tex("map"), Rect2(Vector2.ZERO, FRAME), false)
+	var middle := NAME_PLATE.get_center()
+	var name_ := HudArt.plain(_name_label.text)
+	var big := 11
+	while big > 7 and HudArt.width(name_, big) > NAME_PLATE.size.x - 6.0:
+		big -= 1
+	HudArt.words(on, Vector2(middle.x - HudArt.width(name_, big) / 2.0, middle.y + 0.5), name_, big, NAME)
+	var sub := HudArt.plain(_sub_label.text)
+	HudArt.words(on, Vector2(middle.x - HudArt.width(sub, 8) / 2.0, middle.y + 7.5), sub, 8, SUBNAME, 2)
 
 
 ## The name of the place he is at.
@@ -538,10 +567,10 @@ func to_view(world: Vector2) -> Vector2:
 	return (world - _player.global_position) / TILE * PX + VIEW / 2.0
 
 
-func _draw() -> void:
+func _draw_land() -> void:
+	_window.draw_rect(Rect2(Vector2.ZERO, VIEW), BACKDROP)
 	if _player == null or _ground == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, VIEW), BACKDROP)
 	var origin := (_player.global_position / TILE * PX - VIEW / 2.0).round()
 	var side := float(PAGE * PX)
 	for y in range(floori(origin.y / side), floori((origin.y + VIEW.y) / side) + 1):
@@ -550,45 +579,51 @@ func _draw() -> void:
 			if picture:
 				var at := Vector2(x, y) * side - origin
 				var part := Rect2(at, Vector2(side, side)).intersection(Rect2(Vector2.ZERO, VIEW))
-				draw_texture_rect_region(picture, part, Rect2(part.position - at, part.size))
+				_window.draw_texture_rect_region(picture, part, Rect2(part.position - at, part.size))
 	if _farm:
 		for cell: Vector2i in _farm.plots:
 			var p := to_view(Vector2(cell * TILE)).round()
 			if Rect2(Vector2.ZERO, VIEW).has_point(p) and is_explored(cell):
-				draw_rect(Rect2(p, Vector2(PX, PX)), PLOT_WET if _farm.is_watered(cell) else PLOT)
+				_window.draw_rect(Rect2(p, Vector2(PX, PX)), PLOT_WET if _farm.is_watered(cell) else PLOT)
+
+
+func _draw_marks() -> void:
+	if _player == null or _ground == null:
+		return
 	for node in get_tree().get_nodes_in_group(&"map_icon"):
 		var world := (node as Node2D).global_position
 		var cell := Vector2i((world / TILE).floor())
 		if not is_explored(cell):
 			continue
-		draw_map_icon(self, String(node.get_meta(&"map_icon", "")), to_view(world).round())
+		if to_view(world).distance_to(VIEW / 2.0) < EDGE + 3.0:
+			draw_map_icon(_marks, String(node.get_meta(&"map_icon", "")), to_view(world).round())
 	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
 	if treasure:
 		for m in treasure.marks:
 			var x := to_view(m["at"]).round()
-			if x.distance_to(VIEW / 2.0) < 46.0:
-				draw_treasure_x(self, x)
+			if x.distance_to(VIEW / 2.0) < EDGE:
+				draw_treasure_x(_marks, x)
 	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
 	if town:
 		for m in town.rumours.marks:
 			var den := to_view(m["at"]).round()
-			if den.distance_to(VIEW / 2.0) < 44.0:
-				draw_map_icon(self, "den", den)
+			if den.distance_to(VIEW / 2.0) < EDGE:
+				draw_map_icon(_marks, "den", den)
 	if Coop.active():
 		for who: Array in Coop.me.others(): # the others: on the map, or an arrow at its edge toward them
 			var knight := (who[3] as RemotePlayer).knight
 			var at := to_view(knight.global_position)
 			var off := at - VIEW / 2.0
-			if off.length() > 44.0:
-				at = VIEW / 2.0 + off.normalized() * 44.0
-				draw_player_arrow(self, at.round(), off.normalized(), who[1])
+			if off.length() > EDGE:
+				at = VIEW / 2.0 + off.normalized() * EDGE
+				draw_player_arrow(_marks, at.round(), off.normalized(), who[1])
 			else:
-				draw_player_arrow(self, at.round(), Player.facing_vector(knight.facing), who[1])
-	draw_player_arrow(self, VIEW / 2.0, Player.facing_vector(_player.facing))
+				draw_player_arrow(_marks, at.round(), Player.facing_vector(knight.facing), who[1])
+	draw_player_arrow(_marks, VIEW / 2.0, Player.facing_vector(_player.facing))
 	var pings := Pings.of(get_tree())
 	for m: Dictionary in pings.marks if pings else []: # out of the window: at its edge
 		var off := to_view(m["at"]) - VIEW / 2.0
-		Pings.draw_dot(self, (VIEW / 2.0 + off.limit_length(44.0)).round(), m)
+		Pings.draw_dot(_marks, (VIEW / 2.0 + off.limit_length(EDGE)).round(), m)
 
 
 ## A camp icon (fire / tent / well) centred on `at`, drawn on any canvas item (minimap, world map).

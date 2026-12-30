@@ -10,14 +10,14 @@ extends Control
 ## Art: assets/art/ui/skills/ (tools/make_skill_art.py).
 
 const ART := "res://assets/art/ui/skills/"
-const WHEEL := Vector2(80, 100)
-const BIG := 42 # socket picture sizes
+const WHEEL := Vector2(90, 108)
+const BIG := 48 # socket picture sizes
 const SMALL := 30
-const BIG_INNER := 14
-const SMALL_INNER := 9
+const BIG_INNER := 16
+const SMALL_INNER := 11
 ## Small buttons around the big one: distance between centres and angles (degrees, 0 = right,
 ## clockwise since y is down), lowest first: Dash, Heavy, Block.
-const RING := 38.0
+const RING := 41.0
 const ANGLES := [155.0, 210.0, 265.0]
 const DASH := 0
 const HEAVY := 1
@@ -28,7 +28,8 @@ const PIP := Color("c9a35e")
 const PIP_DIM := Color(0.2, 0.17, 0.12, 0.8)
 
 var _player: Player
-var _tex := {}
+var _ring: Texture2D
+var _layer: Node2D # the painted part, under what is drawn here
 var _font: Font
 var _hover: int = -2 # -1 = the big button, 0.. = small buttons; -2 = none
 var _ready_flash: float = 0.0
@@ -36,13 +37,14 @@ var _was_cooling: bool = false
 
 
 func _ready() -> void:
-	for n in ["icon_dash", "icon_block"]:
-		_tex[n] = load(ART + n + ".png")
+	_ring = HudArt.tex("ring")
 	var socket := load("res://assets/art/ui/hud/frame/socket.png") as Texture2D
-	RoundButton.painted(self, func(on: Node2D) -> void:
-		on.draw_texture_rect(socket, big_rect(), false)
+	_layer = RoundButton.painted(self, func(on: Node2D) -> void:
 		for i in buttons():
-			on.draw_texture_rect(socket, small_rect(i), false))
+			on.draw_texture_rect(socket, small_rect(i), false)
+		on.draw_texture_rect(_ring, big_rect().grow(1.0), false)
+		if _player:
+			_paint_icons(on))
 	custom_minimum_size = WHEEL
 	size = WHEEL
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -148,6 +150,7 @@ func _process(delta: float) -> void:
 	_was_cooling = cooling
 	_ready_flash = maxf(_ready_flash - delta, 0.0)
 	queue_redraw()
+	_layer.queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -178,27 +181,23 @@ func _notification(what: int) -> void:
 func _icon(i: int) -> Texture2D:
 	match i:
 		-1:
-			if _player.combat_stance and _attack_icon(&"light"):
-				return _attack_icon(&"light")
+			if _player.combat_stance and next_attack(&"light"):
+				return null # (painted: _paint_icons)
 			var item := _player.main_hand_item()
 			return item.icon if item else null
-		DASH:
-			return _tex["icon_dash"]
-		HEAVY:
-			return _attack_icon(&"heavy")
-		BLOCK:
-			return _tex["icon_block"]
 	return null
 
 
-## The icon of the weapon the next attack for `input` swings (its AttackData.source).
-func _attack_icon(input: StringName) -> Texture2D:
-	var attack := next_attack(input)
-	if attack == null:
-		return null
-	var weapon := _player.equipment.get_item(ItemData.Slot.SECONDARY if attack.source == AttackData.Source.SECONDARY \
-		else ItemData.Slot.PRIMARY)
-	return weapon.icon if weapon else null
+## The painted icons: his sword on guard (the light of its element behind it), the running boot, his shield, the raised shield.
+func _paint_icons(on: Node2D) -> void:
+	var big := big_rect()
+	if _player.combat_stance and next_attack(&"light"):
+		var element := Elements.of_item(_player.equipment.get_item(ItemData.Slot.PRIMARY))
+		if element != &"":
+			on.draw_texture_rect(LivingArmor._softness(), big.grow(-6.0), false, Color(Elements.color(element), 0.55))
+		HudArt.icon(on, &"sword", Rect2(big.get_center() - Vector2(13, 13), Vector2(26, 26)), Color.WHITE if _affordable(-1) else TIRED)
+	for i in buttons():
+		HudArt.icon(on, [&"dash", &"shield", &"block"][i], small_rect(i).grow(-5.0), Color(1.3, 1.27, 1.22) if _affordable(i) else TIRED)
 
 
 func _affordable(i: int) -> bool:
@@ -225,7 +224,7 @@ func _draw() -> void:
 	var big := big_rect()
 	var icon := _icon(-1)
 	if icon:
-		draw_texture(icon, big.position + Vector2(13, 13), Color.WHITE if _affordable(-1) else TIRED)
+		draw_texture(icon, (big.get_center() - icon.get_size() / 2.0).round(), Color.WHITE if _affordable(-1) else TIRED)
 	var current := _player.current_attack()
 	if _player.is_using() and (current == null or current.input == &"light"):
 		draw_arc(big.get_center(), BIG_INNER + 1.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.5, 0.5), 1.0)
@@ -233,9 +232,6 @@ func _draw() -> void:
 	# small buttons
 	for i in buttons():
 		var r := small_rect(i)
-		var small_icon := _icon(i)
-		if small_icon:
-			draw_texture(small_icon, r.position + Vector2(7, 7), Color.WHITE if _affordable(i) else TIRED)
 		var cd := cooldown(i)
 		if cd.x > 0.0 and cd.y > 0.0:
 			RoundButton.cooldown_sweep(self, r.position, SMALL, SMALL_INNER, cd.x / cd.y)
@@ -280,8 +276,7 @@ func _draw_combo(big: Rect2) -> void:
 
 ## A small dark key plate centred on x at `at`.
 func _badge(at: Vector2, text: String) -> void:
-	var w := ceilf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x)
-	RoundButton.badge(self, _font, Vector2(roundf(at.x - w / 2.0) - 2, at.y), text)
+	RoundButton.badge(self, _font, Vector2(at.x - HudArt.plaque_size(_font, text).x / 2.0, at.y), text)
 
 
 func _centred(at: Vector2, text: String, color: Color) -> void:

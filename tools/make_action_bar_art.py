@@ -110,4 +110,5 @@ def main() -> None:
     save(sheet, "skills")
 
 
-main()
+if __name__ == "__main__":
+    main()

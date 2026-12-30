@@ -5,8 +5,10 @@ extends Control
 ## season counts), nor does anyone where there are no seasons.
 
 const SHOWN := true
-const SIZE := Vector2(22, 20)
-const GAP := 2.0
+const SIZE := Vector2(17, 17)
+const GAP := 1.0
+const SLOT := preload("res://assets/art/ui/hud/frame/slot.png")
+const CHOSEN := preload("res://assets/art/ui/hud/frame/slot_selected.png")
 
 var _hover: int = -1
 var _seasons: Array[SeasonData] = []
@@ -17,6 +19,7 @@ func _ready() -> void:
 	for id: String in ["spring", "summer", "autumn", "winter", "long_dusk"]:
 		_seasons.append(load("res://data/seasons/%s.tres" % id) as SeasonData)
 	size = Vector2(5 * SIZE.x + 4 * GAP, SIZE.y)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_exited.connect(func() -> void: _hover = -1)
@@ -34,7 +37,7 @@ func _process(_delta: float) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP if there else Control.MOUSE_FILTER_IGNORE
 	var clock := get_parent().get_node_or_null(^"TopLeft/Clock") as Control
 	if clock:
-		position = (clock.global_position + Vector2(0, clock.size.y + 3)).round()
+		position = (clock.global_position + Vector2(57, 69)).round() # (under the clock's plate)
 	queue_redraw()
 
 
@@ -55,9 +58,5 @@ func _draw() -> void:
 	for i in _seasons.size():
 		var r := button_rect(i)
 		var on := seasons != null and seasons.season == _seasons[i].id
-		draw_rect(r, Color(0.08, 0.07, 0.05, 0.88))
-		if on or i == _hover:
-			draw_rect(r, Color(_seasons[i].color, 0.4 if on else 0.2))
-		draw_rect(r.grow(-0.5), Color("c9a35e") if on else Color("554c38"), false, 1.0)
-		var mark := _seasons[i].mark
-		draw_texture(mark, (r.get_center() - mark.get_size() / 2.0).round(), Color.WHITE if on or i == _hover else Color(0.75, 0.75, 0.75))
+		draw_texture_rect(CHOSEN if on else SLOT, r, false, Color.WHITE if on or i != _hover else Color(1.4, 1.35, 1.25))
+		HudArt.icon(self, _seasons[i].id, r.grow(-3.0), Color.WHITE if on or i == _hover else Color(0.72, 0.72, 0.72))

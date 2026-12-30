@@ -64,8 +64,8 @@ layer = 10
 [node name="TopLeft" type="MarginContainer" parent="HUD" unique_id=2009673019]
 mouse_filter = 2
 theme = SubResource("Theme_alh6f")
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 6
+theme_override_constants/margin_left = 3
+theme_override_constants/margin_top = 2
 
 [node name="Clock" type="PanelContainer" parent="HUD/TopLeft" unique_id=2074321488]
 layout_mode = 2
@@ -215,8 +215,8 @@ anchor_right = 1.0
 grow_horizontal = 0
 mouse_filter = 2
 theme = SubResource("Theme_alh6f")
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 6
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 3
 
 [node name="Minimap" type="Control" parent="HUD/TopRight" unique_id=76233253]
 layout_mode = 2

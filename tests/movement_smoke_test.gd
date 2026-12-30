@@ -202,7 +202,7 @@ func _run() -> void:
 	var phase_label := main.get_node(hud + "Info/PhaseRow/Phase") as Label
 	var season_label := main.get_node(hud + "Info/Season") as Label
 	var day_label := main.get_node(hud + "Dial/DayNumber") as Label
-	var dial := main.get_node(hud + "Dial") as TextureRect
+	var dial := main.get_node("HUD/TopLeft/Clock").get(&"dial") as ColorRect # (by name: the clock needs the autoloads, which this script is compiled before)
 	_check(is_equal_approx(clock.DAY_SECONDS, 1200.0) and clock.SEGMENTS == 16, "a day is 16 segments of 75 s (20 min)")
 	_check(clock.season == &"spring" and clock.day == 1, "the game starts on day 1 of spring")
 	var seg_sum: int = clock.segments.x + clock.segments.y + clock.segments.z
@@ -216,7 +216,7 @@ func _run() -> void:
 	await process_frame
 	_check(phase_label.text == "DAY" and season_label.text == "SPRING 1" and day_label.text == "1",
 		"HUD shows day 1, spring, day phase (got %s / %s / %s)" % [day_label.text, season_label.text, phase_label.text])
-	_check(dial.texture != null and dial.texture.get_width() == 39, "HUD dial is drawn")
+	_check(dial.is_visible_in_tree() and dial.material != null, "HUD dial is drawn")
 	var music := main.get_node("Music")
 	var day_track := music.get_node("Day") as AudioStreamPlayer
 	var night_track := music.get_node("Night") as AudioStreamPlayer

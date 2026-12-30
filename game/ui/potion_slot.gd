@@ -16,13 +16,18 @@ const EMPTY := Color(0.45, 0.45, 0.45, 0.8)
 
 var _player: Player
 var _socket: Texture2D
+var _layer: Node2D
+var _shown: int = -1 # charges as painted
 var _flash: float = 0.0
 var _hover: bool = false
 
 
 func _ready() -> void:
 	_socket = load("res://assets/art/ui/hud/frame/socket.png")
-	RoundButton.painted(self, func(on: Node2D) -> void: on.draw_texture_rect(_socket, socket_rect(), false))
+	_layer = RoundButton.painted(self, func(on: Node2D) -> void:
+		on.draw_texture_rect(_socket, socket_rect(), false)
+		if potion():
+			HudArt.icon(on, StringName(potion().action), socket_rect().grow(-3.5), Color(1.5, 1.45, 1.4) if _player.potion_charges(index) > 0 else EMPTY))
 	custom_minimum_size = Vector2(SOCKET, SOCKET + 22)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -52,6 +57,9 @@ func _has_point(point: Vector2) -> bool:
 func _process(delta: float) -> void:
 	_flash = maxf(_flash - delta, 0.0)
 	queue_redraw()
+	if _player and _shown != _player.potion_charges(index):
+		_shown = _player.potion_charges(index)
+		_layer.queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -74,16 +82,13 @@ func _draw() -> void:
 		return
 	var r := socket_rect()
 	var charges := _player.potion_charges(index)
-	if p.icon:
-		draw_texture(p.icon, r.position + Vector2(7, 7), Color.WHITE if charges > 0 else EMPTY)
 	if p.cooldown > 0.0:
 		RoundButton.cooldown_sweep(self, r.position, SOCKET, INNER, _player.potion_cooldown_left(index) / p.cooldown)
 	if _flash > 0.0:
 		draw_arc(r.get_center(), INNER + 1.5, 0.0, TAU, 32, Color(1.0, 0.95, 0.8, _flash / 0.5), 1.0, true)
 	var key := RoundButton.key_label(p.action)
 	var font := get_theme_default_font()
-	var kw := ceilf(font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) + 4.0
-	RoundButton.badge(self, font, Vector2(r.get_center().x - kw / 2.0, r.end.y + 1), key)
+	RoundButton.badge(self, font, Vector2(r.get_center().x - HudArt.plaque_size(font, key).x / 2.0, r.end.y - 1), key)
 	_mid(Vector2(r.get_center().x, r.position.y - 1), p.display_name if _hover else "%d/%d" % [charges, p.max_charges], 11 if _hover else 10,
 		Hotbar.TEXT if charges > 0 else Color(0.85, 0.42, 0.36))
 

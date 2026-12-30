@@ -1,34 +1,31 @@
+class_name HudClock
 extends PanelContainer
-## Top-left Don't Starve-style clock: a round dial of 16 segments (yellow day, red dusk, blue night,
-## split by today's season), a hand sweeping clockwise from the top over the day, the day number
-## in the middle, and the season and current phase beside it. Below them the weather (Weather,
-## group weather) and the forecast; a pip on the dial's rim marks when the forecast weather arrives.
-## Drawn pixel by pixel into a small texture so it stays crisp at any window scale.
+## The clock in the upper left, painted (OpenArt, HudArt): an iron ring with a stone raven on it round three painted skies: gold for the day, red for
+## dusk, dark and starry for the night, each where its hours are today (GameClock.segments); a brass hand goes round once a day, clockwise from the top, the
+## day's number in its middle; a bright dot on the rim shows when the next weather comes. On the iron plate beside it: the season and its day, the phase,
+## the weather and what comes next (amber when it is close). The labels in `Row` hold the same words, for whoever asks; they aren't shown.
 
-const SIZE := 39
+const SIZE := Vector2(146, 80)
+const MIDDLE := Vector2(29.6, 49.7) ## of the ring
+const RADIUS := 21.2
+const PLATE := Rect2(59, 34.5, 76, 30) ## where the words are
 const DAY_COLOR := Color("c9a24a")
 const DUSK_COLOR := Color("a8443a")
 const NIGHT_COLOR := Color("2c3550")
-const RIM_COLOR := Color("554c38")
-const OUTLINE_COLOR := Color("17130d")
-const HUB_COLOR := Color("1d1912")
-const HAND_COLOR := Color("efe4c6")
-const HAND_SHADE := Color("6d6248")
 const WEATHER_COLOR := Color("b0abb3")
 const FORECAST_COLOR := Color("8b878e")
 ## The forecast turns this colour in its last segment, so the change doesn't come unannounced.
 const FORECAST_SOON := Color("e8b050")
-const PIP_COLOR := Color("efe4c6")
+const WORDS := Color("e8dcc0")
 const SEASON_COLORS := {
-	&"autumn": Color("c07a3c"), &"winter": Color("9fb7c9"),
-	&"long_dusk": Color("a07fd0"), &"spring": Color("7fa35a"), &"summer": Color("d6b14a"),
+	&"autumn": Color("d98d4a"), &"winter": Color("a9c4d8"),
+	&"long_dusk": Color("b08fe0"), &"spring": Color("9cc070"), &"summer": Color("e2bf58"),
 }
 
 @export var sun: Texture2D
 @export var moon: Texture2D
 @export var horizon: Texture2D
 
-@onready var dial: TextureRect = $Row/Dial
 @onready var day_label: Label = $Row/Dial/DayNumber
 @onready var season_label: Label = $Row/Info/Season
 @onready var icon: TextureRect = $Row/Info/PhaseRow/Icon
@@ -39,38 +36,44 @@ const SEASON_COLORS := {
 @onready var next_icon: TextureRect = $Row/Info/ForecastRow/Icon
 @onready var next_name: Label = $Row/Info/ForecastRow/Name
 
-var _face: Image ## the dial without the hand, rebuilt when today's split changes
-var _face_segments: Vector3i = Vector3i(-1, -1, -1)
-var _image: Image
-var _texture: ImageTexture
-var _hand_step: int = -1
+var dial := ColorRect.new() ## the skies
 var _season_shown: StringName = &""
 var _weather: Weather
-var _pip_angle: float = -1.0 ## degrees clockwise from the top where the forecast weather arrives
+var _layer: Node2D
+var _drawn: String = ""
 
 
 func _ready() -> void:
-	_image = Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	_texture = ImageTexture.create_from_image(_image)
-	dial.texture = _texture
+	add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+	custom_minimum_size = SIZE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	($Row as Control).visible = false
+	var sky := Node2D.new() # (not a child the container lays out)
+	sky.show_behind_parent = true
+	add_child(sky)
+	var look := ShaderMaterial.new()
+	look.shader = preload("res://game/ui/sky_dial.gdshader")
+	look.set_shader_parameter(&"skies", HudArt.tex("sky"))
+	dial.material = look
+	dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dial.size = Vector2.ONE * RADIUS * 2.0
+	dial.position = MIDDLE - dial.size / 2.0
+	sky.add_child(dial)
+	_layer = RoundButton.painted(self, _paint)
+	_layer.show_behind_parent = false
 	GameClock.phase_changed.connect(func(_p: StringName) -> void: _refresh_labels())
 	GameClock.day_passed.connect(func(_d: int) -> void: _refresh_labels())
 	GameClock.season_changed.connect(func(_s: StringName) -> void: _refresh_labels())
 	_refresh_labels()
-	_redraw(true)
 	_bind_weather.call_deferred()
 
 
 func _bind_weather() -> void:
 	_weather = get_tree().get_first_node_in_group(&"weather") as Weather
 	if _weather == null:
-		for n: Node in [weather_icon, weather_label, next_label, next_icon, next_name]:
-			(n as CanvasItem).visible = false
 		return
 	_weather.weather_changed.connect(func(_w: WeatherType) -> void: _refresh_weather())
 	_weather.forecast_changed.connect(func(_w: WeatherType) -> void: _refresh_weather())
-	weather_label.add_theme_color_override("font_color", WEATHER_COLOR)
-	next_name.add_theme_color_override("font_color", FORECAST_COLOR)
 	_refresh_weather()
 
 
@@ -78,14 +81,49 @@ func _process(_delta: float) -> void:
 	if GameClock.season != _season_shown:
 		_season_shown = GameClock.season
 		_refresh_labels()
-	if _weather and _weather.current:
-		var soon := _weather.time_left < GameClock.SEGMENT_SECONDS
-		next_label.add_theme_color_override("font_color", FORECAST_SOON if soon else FORECAST_COLOR)
-		var pip := fposmod((GameClock.elapsed + _weather.time_left) / GameClock.DAY_SECONDS * 360.0, 360.0)
-		if absf(pip - _pip_angle) > 0.4:
-			_pip_angle = pip
-			_hand_step = -1 # redraw with the pip moved
-	_redraw(false)
+	var look := dial.material as ShaderMaterial
+	look.set_shader_parameter(&"parts", Vector3(GameClock.segments))
+	look.set_shader_parameter(&"now", GameClock.day_fraction())
+	look.set_shader_parameter(&"pip", fposmod((GameClock.elapsed + _weather.time_left) / GameClock.DAY_SECONDS, 1.0) if _weather and _weather.upcoming else -1.0)
+	var now := "%d %s %s %s %s %s" % [int(hand_angle() * 4.0), day_label.text, season_label.text, phase_label.text, weather_label.text, next_name.text + str(_soon())]
+	if now != _drawn:
+		_drawn = now
+		_layer.queue_redraw()
+
+
+func _soon() -> bool:
+	return _weather != null and _weather.time_left < GameClock.SEGMENT_SECONDS
+
+
+func _paint(on: Node2D) -> void:
+	on.draw_texture_rect(HudArt.tex("clock"), Rect2(Vector2.ZERO, SIZE), false)
+	# the hand, and the day's number on the hub
+	on.draw_set_transform(MIDDLE, deg_to_rad(hand_angle()))
+	on.draw_texture_rect(HudArt.tex("hand"), Rect2(-2.9 + 0.5, -20.4 + 0.5, 5.8, 23.0), false, Color(0, 0, 0, 0.55)) # its shadow
+	on.draw_texture_rect(HudArt.tex("hand"), Rect2(-2.9, -20.4, 5.8, 23.0), false, Color(1.9, 1.75, 1.5))
+	on.draw_set_transform(Vector2.ZERO)
+	on.draw_texture_rect(HudArt.tex("socket"), Rect2(MIDDLE - Vector2(8, 8), Vector2(16, 16)), false)
+	HudArt.words(on, MIDDLE + Vector2(-HudArt.width(day_label.text, 10) / 2.0, 3.4), day_label.text, 10, WORDS)
+	# the plate
+	var x := PLATE.position.x
+	var y := PLATE.position.y + 8.5
+	HudArt.icon(on, GameClock.season, Rect2(x, y - 8.0, 10, 10))
+	var w := HudArt.words(on, Vector2(x + 12, y), HudArt.plain(season_label.text), 10, SEASON_COLORS.get(GameClock.season, WORDS))
+	var phase := HudArt.plain(phase_label.text)
+	var room := PLATE.end.x - 1.0 - HudArt.width(phase, 10)
+	if x + 12 + w + 3.0 < room:
+		HudArt.words(on, Vector2(room, y), phase, 10, {&"day": Color("e3c677"), &"dusk": Color("d97a68")}.get(GameClock.phase(), Color("8fa0cc")))
+	if _weather == null or _weather.current == null:
+		return
+	y += 10.0
+	HudArt.icon(on, _weather.current.id, Rect2(x - 1, y - 9.0, 12, 12), Color(1.5, 1.5, 1.55))
+	HudArt.words(on, Vector2(x + 12, y), _weather.current.display_name, 10, WORDS)
+	if _weather.upcoming:
+		y += 9.5
+		var color := FORECAST_SOON if _soon() else Color("a39c8c")
+		var then := HudArt.words(on, Vector2(x + 1, y), "Then", 9, color)
+		HudArt.icon(on, _weather.upcoming.id, Rect2(x + then + 2, y - 8.5, 11, 11), Color(1.35, 1.35, 1.4))
+		HudArt.words(on, Vector2(x + then + 14, y), _weather.upcoming.display_name, 9, color)
 
 
 func _refresh_weather() -> void:
@@ -96,7 +134,6 @@ func _refresh_weather() -> void:
 	if _weather.upcoming:
 		next_icon.texture = _weather.upcoming.icon
 		next_name.text = _weather.upcoming.display_name.to_upper()
-	_hand_step = -1
 
 
 ## Hand angle in degrees, clockwise from 12 o'clock.
@@ -120,93 +157,3 @@ func _refresh_labels() -> void:
 		_:
 			icon.texture = moon
 			phase_label.add_theme_color_override("font_color", NIGHT_COLOR.lightened(0.45))
-
-
-func _redraw(force: bool) -> void:
-	if GameClock.segments != _face_segments:
-		_build_face(GameClock.segments)
-		force = true
-	var step := int(hand_angle() * 2.0) # redraw every half degree of travel
-	if step == _hand_step and not force:
-		return
-	_hand_step = step
-	_image.copy_from(_face)
-	if _pip_angle >= 0.0:
-		_draw_pip(deg_to_rad(_pip_angle))
-	_draw_hand(deg_to_rad(hand_angle()))
-	_texture.update(_image)
-
-
-func _build_face(segs: Vector3i) -> void:
-	_face_segments = segs
-	_face = Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var c := (SIZE - 1) / 2.0
-	var r_out := c + 0.5
-	for y in SIZE:
-		for x in SIZE:
-			var d := Vector2(x - c, y - c)
-			var r := d.length()
-			if r > r_out:
-				continue
-			var col: Color
-			if r > r_out - 1.0:
-				col = OUTLINE_COLOR
-			elif r > r_out - 2.0:
-				col = RIM_COLOR
-			elif r < 8.5:
-				col = OUTLINE_COLOR if r > 7.5 else HUB_COLOR
-			else:
-				var ang := fposmod(rad_to_deg(atan2(d.x, -d.y)), 360.0) # clockwise from the top
-				var seg := int(ang / (360.0 / GameClock.SEGMENTS))
-				col = _segment_color(seg, segs)
-				if seg % 2 == 1:
-					col = col.darkened(0.12) # alternate shades so single segments read
-				if _on_boundary(ang, r):
-					col = col.darkened(0.45)
-			_face.set_pixel(x, y, col)
-
-
-func _segment_color(seg: int, segs: Vector3i) -> Color:
-	if seg < segs.x:
-		return DAY_COLOR
-	if seg < segs.x + segs.y:
-		return DUSK_COLOR
-	return NIGHT_COLOR
-
-
-## True on the thin dark line between two segments (measured in pixels along the arc).
-func _on_boundary(ang: float, r: float) -> bool:
-	var seg_deg := 360.0 / GameClock.SEGMENTS
-	var off := fposmod(ang, seg_deg)
-	var arc_px := deg_to_rad(minf(off, seg_deg - off)) * r
-	return arc_px < 0.5
-
-
-func _draw_hand(a: float) -> void:
-	var c := (SIZE - 1) / 2.0
-	var dir := Vector2(sin(a), -cos(a))
-	var side := Vector2(-dir.y, dir.x)
-	# shadowed shaft from the hub to the rim, with a wider tip
-	for i in range(0, 34):
-		var t := 7.0 + i * 0.35
-		var p := Vector2(c, c) + dir * t
-		_plot(p + side * 0.6, HAND_SHADE)
-		_plot(p, HAND_COLOR)
-		if t > 13.0:
-			_plot(p - side * 0.8, HAND_COLOR)
-
-
-## Forecast marker: a small bright notch on the rim at the time the next weather arrives.
-func _draw_pip(a: float) -> void:
-	var c := (SIZE - 1) / 2.0
-	var dir := Vector2(sin(a), -cos(a))
-	for t in [c - 1.5, c - 2.5, c - 3.5]:
-		_plot(Vector2(c, c) + dir * t, PIP_COLOR)
-	_plot(Vector2(c, c) + dir * (c - 4.5), OUTLINE_COLOR)
-
-
-func _plot(p: Vector2, col: Color) -> void:
-	var x := roundi(p.x)
-	var y := roundi(p.y)
-	if x >= 0 and y >= 0 and x < SIZE and y < SIZE:
-		_image.set_pixel(x, y, col)
