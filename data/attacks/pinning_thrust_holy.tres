@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_echo_holy.tres" id="1_1mqmm"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_xgvjc"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_2hfni"]
+[ext_resource type="Resource" path="res://data/status/pinned.tres" id="4_h47g0"]
+
+[resource]
+script = ExtResource("2_xgvjc")
+id = &"pinning_thrust_holy"
+display_name = "Sun Needle"
+description = "One quick thrust at the first foe in line. A ray of sunlight falls on the foe you hit and gives you health."
+input = &"skill"
+animation = &"pin_thrust"
+speed_scale = 0.74
+events = {
+1: [&"pin_thrust"],
+3: [&"windup_peak"]
+}
+callout = "Sun Needle!"
+trail_frames = Vector2i(4, 5)
+trail_seconds = 0.12
+armor_sparks = true
+damage_scale = 1.7
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 9.0
+stagger_power = 0.9
+knockback = 20.0
+status_effects = Array[ExtResource("3_2hfni")]([ExtResource("4_h47g0")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(5)
+shape = 1
+reach = 50.0
+width = 6.0
+max_targets = 1
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(4, 5)
+stamina_cost = 0.0
+buffer_from_frame = 6
+cancel_from_frame = 7
+hitstop = 0.07
+camera_shake = 1.4
+look = &"holy"
+field = ExtResource("1_1mqmm")
+finisher_sequence = "pin"

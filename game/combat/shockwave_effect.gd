@@ -18,6 +18,7 @@ const CRACK := Color("2a1a10")
 const CRACK_EDGE := Color("8c6a44")
 
 var radius: float = 42.0
+var throws: float = 1.0
 var _t: float = 0.0
 var _cracks: Array = [] # each: Array of Vector2 points
 var _over: Node # where the characters are
@@ -27,8 +28,9 @@ var _rng := RandomNumberGenerator.new()
 ## The ring, cracks, dust and debris go on the ground layer, under every character (just after the
 ## FarmLand node, which sits between the ground tiles and Entities); the sparks go in `parent` (the
 ## characters' layer), drawn over them.
-static func spawn(parent: Node, at: Vector2, ring_radius: float = 42.0) -> ShockwaveEffect:
+static func spawn(parent: Node, at: Vector2, ring_radius: float = 42.0, throw: float = 1.0) -> ShockwaveEffect: # `throw`: how much dust and stone goes up
 	var e := ShockwaveEffect.new()
+	e.throws = throw
 	e.radius = ring_radius
 	e._over = parent
 	e.position = at.round()
@@ -66,8 +68,8 @@ func _ready() -> void:
 			pts.append(p)
 		_cracks.append(pts)
 	# Stones as solids, and dust with body.
-	Rubble.burst(get_parent() if _over == null else _over, global_position, 24, 0.9)
-	SmokePuffs.ring(get_parent() if _over == null else _over, global_position, 11, radius, Color("a08c74"), 0.6)
+	Rubble.burst(get_parent() if _over == null else _over, global_position, int(24 * throws), 0.9)
+	SmokePuffs.ring(get_parent() if _over == null else _over, global_position, int(4 + 7 * throws), radius, Color("a08c74"), 0.6 * lerpf(0.4, 1.0, throws))
 
 
 func _process(delta: float) -> void:

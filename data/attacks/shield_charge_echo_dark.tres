@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_nin32"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_c8qyd"]
+
+[resource]
+script = ExtResource("1_nin32")
+id = &"shield_charge_echo_dark"
+display_name = "Shadow Charge"
+delivery = 4
+damage_scale = 0.4
+damage_split = {
+&"dark": 1.0
+}
+poise_damage = 8.0
+stagger_power = 0.7
+knockback = 60.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 60.0
+width = 11.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.35
+zone_tick = 0.35

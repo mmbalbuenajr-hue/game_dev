@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_r6wem"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_rn7u7"]
+
+[resource]
+script = ExtResource("1_r6wem")
+id = &"vengeful_guard_echo_lightning"
+display_name = "Vengeful Storm"
+delivery = 4
+damage_scale = 0.4
+damage_split = {
+&"lightning": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 38.0
+arc_degrees = 85.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.14
+zone_tick = 0.14

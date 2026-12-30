@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_y5d6p"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_4n32d"]
+
+[resource]
+script = ExtResource("1_y5d6p")
+id = &"execution_echo_fire"
+display_name = "Burning Verdict"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"fire": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 24.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 1.2
+zone_tick = 0.4

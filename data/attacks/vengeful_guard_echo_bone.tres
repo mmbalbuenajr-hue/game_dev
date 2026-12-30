@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_nwibw"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_yu44e"]
+
+[resource]
+script = ExtResource("1_nwibw")
+id = &"vengeful_guard_echo_bone"
+display_name = "Vengeful Bone"
+delivery = 4
+damage_scale = 0.3
+damage_split = {
+&"bone": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 46.0
+arc_degrees = 85.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.2
+zone_tick = 0.2

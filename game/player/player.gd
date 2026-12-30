@@ -251,6 +251,10 @@ var _shield_broken: float = 0.0 # seconds until a broken shield is whole again
 var _shield_rest: float = 0.0 # seconds until it starts to recover
 var _shield_flash: float = 0.0
 var _reacting: float = 0.0
+## What is on him for a while (Iron Bulwark, Rallying Blade): a StatusEffects like the monsters', one of each kind; it only counts, BoonAura shows it.
+var boons: StatusEffects
+const LEAST_THROUGH := 0.25 ## armor and boons together never take more than 75% of a blow, as with monsters (DamageCalc)
+const LEAST_BLOCKED := 0.08 ## and behind the shield this much always gets through
 var _skill_rest: Dictionary = {} # finisher name -> s till it can be used again
 var _kneel: int = 0 # 1 down on one knee (his shield broke), 2 getting up
 ## Put together out of pieces on the shared skeleton (CharacterRig). The townsfolk aren't: they have figures of their own.
@@ -307,6 +311,11 @@ func _ready() -> void:
 	_ground_layer = collision_layer
 	rest = RestPose.new()
 	add_child(rest)
+	boons = StatusEffects.new()
+	boons.name = "Boons"
+	boons.owner_target = self
+	add_child(boons)
+	add_child(BoonAura.new())
 	child_entered_tree.connect(func(node: Node) -> void:
 		if node is Node2D and _raised != 0.0 and not node is Camera2D:
 			(node as Node2D).position.y -= _raised)
@@ -780,8 +789,21 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 		skill_used.emit(slot, attack)
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	var to := target - (body_position() + Vector2(0, -6))
-	_attack_aim = to.normalized() if to.length() > 2.0 else facing_vector(facing)
+	_begin_attack(attack, weapon, to.normalized() if to.length() > 2.0 else facing_vector(facing), String(step["sequence"]))
+	combo_changed.emit(combo.sequence)
+	if String(step["finisher"]) != "":
+		# The finisher slot: its own attack once made; until then the standard attack plays here.
+		finisher_started.emit(String(step["finisher"]), ComboTracker.finisher(combo.weapon_class, combo.weapon, String(step["finisher"])))
+	_refresh_held()
+	return true
+
+
+## The attack itself begins: by a key, or by itself (a counter-attack).
+func _begin_attack(attack: AttackData, weapon: ItemData, toward: Vector2, sequence: String) -> void:
+	_attack_aim = toward
 	facing = facing_from(_attack_aim)
+	_lunge_left = 0.0
+	_hitstop_left = 0.0
 	_attack = attack
 	_attack_weapon = weapon
 	_kneel = 0
@@ -804,13 +826,7 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 		_play_sound(attack.swing_sound)
 	if attack.callout != "":
 		SpeechBubble.say(self, attack.callout)
-	attack_started.emit(attack, String(step["sequence"]))
-	combo_changed.emit(combo.sequence)
-	if String(step["finisher"]) != "":
-		# The finisher slot: its own attack once made; until then the standard attack plays here.
-		finisher_started.emit(String(step["finisher"]), ComboTracker.finisher(combo.weapon_class, combo.weapon, String(step["finisher"])))
-	_refresh_held()
-	return true
+	attack_started.emit(attack, sequence)
 
 
 ## Frames on which the current attack hits (the old strike clip hits on its impact frame).
@@ -846,6 +862,22 @@ func _attack_frame(f: int) -> void:
 				ShieldSweep.start(self, _attack)
 			&"crescent_slash": # the sword's great flat cut, with whatever element is in it
 				CrescentSlash.start(self, _attack)
+			&"shield_charge":
+				ShieldCharge.start(self, _attack)
+			&"pin_thrust":
+				PinningThrust.start(self, _attack)
+			&"iron_bulwark":
+				IronBulwark.start(self, _attack)
+			&"execution":
+				Execution.start(self, _attack)
+			&"vengeful_guard":
+				VengefulGuard.start(self, _attack)
+			&"counter_slash":
+				CounterSlash.start(self, _attack)
+			&"rally_blade":
+				RallyingBlade.start(self, _attack)
+			&"give": # what the skill gives him, and whoever is near
+				_give(_attack)
 			&"shield_glint": # the raised shield catches the light
 				_shield_glint()
 			&"whoosh":
@@ -955,6 +987,136 @@ func _contact_point(m: Monster, center: Vector2) -> Vector2:
 	var body := m.hurt_box().grow(-3.0)
 	return (center + _attack_aim * minf(_attack.reach * 0.7, m.global_position.distance_to(global_position))) \
 		.clamp(body.position, body.end)
+
+
+# ---------------------------------------------------------------- what the skills 5 to 10 need (docs/combat.md "Skills 5 to 10")
+
+## The charge: whoever comes before the shield is rammed, once; one too heavy to be thrown stops him, and so does a wall.
+func _ram() -> void:
+	if remote or _attack == null or _attack.ram_frames.x < 0 or sprite.frame < _attack.ram_frames.x or sprite.frame > _attack.ram_frames.y or _hitstop_left > 0.0:
+		return
+	var center := body_position() + Vector2(0, -6)
+	var stopped := false
+	for m in ([] as Array[Monster]) if on_boards else AttackResolver.targets(get_tree(), _attack, center, _attack_aim):
+		if m in _swept:
+			continue
+		_swept.append(m)
+		var h := AttackResolver.hit(m, _attack, _attack_weapon, self, global_position - _attack_aim * 16.0, equipment.total(&"offense"), equipment.total(&"precision"), _rng)
+		var at := _contact_point_of(m, center)
+		ImpactFx.spawn(get_parent(), at, _attack_aim, &"blunt", h.health_damage / 6.0 + h.poise_damage / 20.0)
+		ImpactFx.spawn(get_parent(), at, _attack_aim, &"metal", 1.4)
+		if _attack.look != &"":
+			ImpactFx.spawn(get_parent(), at, _attack_aim, _attack.look, 1.2)
+		heal(_attack.gives_health)
+		hitstop(_attack.hitstop if _attack_hits == 0 else _attack.hitstop * 0.4)
+		_attack_hits += 1
+		if _attack_hits <= 3:
+			_play_sound(&"charge_hit")
+		stopped = stopped or m.data.is_boss or m.data.stagger_resistance > _attack.stagger_power
+	if _attack_hits > 0 and last_swing_hits != _attack_hits:
+		last_swing_hits = _attack_hits
+		shake_camera(_attack.camera_shake)
+		struck.emit(_attack_hits)
+	if get_slide_collision_count() > 0 and get_last_slide_collision().get_normal().dot(_attack_aim) < -0.7:
+		stopped = true
+		_play_sound(&"trunk_knock")
+	if stopped and sprite.frame < _attack.ram_frames.y: # straight into the blow: he has run far enough
+		_lunge_left = 0.0
+		sprite.set_frame_and_progress(_attack.ram_frames.y, 0.0)
+		_kick_dust(12, 0.6)
+
+
+## How the charge's step is spread over its time: he bursts away, runs, and slides to a stop. (Its mean is 1.)
+static func _charge_pace(k: float) -> float:
+	return 1.24 * smoothstep(-0.05, 0.14, k) * (1.0 - 0.82 * smoothstep(0.7, 1.0, k))
+
+
+func _give(a: AttackData) -> void:
+	if a.gives == null:
+		return
+	receive_boon(a.gives, self)
+	if a.gives_radius <= 0.0:
+		return
+	for p in Coop.players(get_tree()): # (each PC works it out for all the hunters it sees)
+		if p != self and p.boons and p.global_position.distance_to(global_position) <= a.gives_radius:
+			p.receive_boon(a.gives, self)
+
+
+## A boon on him for its time. The same again (another element's too, or a friend's) begins anew, it never piles up.
+func receive_boon(boon: StatusEffectData, by: Node = null) -> void:
+	if is_knocked_out():
+		return
+	if boons.has(boon.id) and not boon in boons.active():
+		boons.remove(boon.id)
+	boons.apply(boon, 1.0, by)
+	if boon.washes:
+		_chill = 0.0
+		_poison = 0.0
+
+
+## One of his blows has struck `m`: what his boons do then.
+func boon_struck(m: Monster) -> void:
+	for b in boons.active():
+		if b.brings and not m.puppet and m.state != Monster.State.DEAD:
+			m.statuses.apply(b.brings, 1.0, self)
+	if not remote and boons.modifier(&"heal_hit") > 0.0:
+		heal(boons.modifier(&"heal_hit"))
+
+
+## Somebody has struck him: what his boons do to that one.
+func _boons_answer(attacker: Node, from: Vector2) -> void:
+	if boons.active().is_empty():
+		return
+	heal(boons.modifier(&"heal_struck"))
+	for b in boons.active():
+		if attacker is Monster and (b.answers or b.answer_push > 0.0):
+			(attacker as Monster).be_marked(b.answers, b.answer_push, global_position)
+	BoonAura.struck(self, from)
+
+
+## What is left of a blow of `amount` after his armor and his boons.
+func _softened(amount: float) -> float:
+	return amount * maxf((1.0 - resistance()) * maxf(1.0 + boons.modifier(&"damage_taken"), 0.0), LEAST_THROUGH)
+
+
+## Does the shield of the skill he is in the middle of stand between him and this blow? Only a foe's own blow from the front counts: not fire on the
+## ground under him, nor anything without somebody behind it.
+func _guards_from(from: Vector2, attacker: Node) -> bool:
+	if _attack == null or _attack.front_guard <= 0.0 or sprite.frame < _attack.guard_frames.x or sprite.frame > _attack.guard_frames.y or not attacker is Monster:
+		return false
+	var to := from - global_position
+	var wc := weapon_class()
+	return to.length() > 6.0 and rad_to_deg(absf(_attack_aim.angle_to(to))) <= (wc.block_arc if wc else 70.0)
+
+
+## A blow into the skill's guard: part of it gets through, he isn't thrown out of what he does; a Vengeful Guard answers.
+func _take_guarded(amount: float, from: Vector2, attacker: Monster) -> float:
+	var dealt := maxf(amount * (1.0 - _attack.front_guard) * _softened(1.0), amount * LEAST_BLOCKED)
+	var toward := (from - global_position).normalized()
+	var hand := rig.get_node_or_null(^"HandL") as Node2D
+	var at := hand.global_position if hand else global_position + Vector2(0, -10)
+	var answer := _attack.counter
+	_shield_flash = 1.0
+	_impact_burst(at, toward, answer != null)
+	_boons_answer(attacker, from)
+	attacker.take_poise(weapon_class().block_poise_damage if weapon_class() else 6.0)
+	hurt.emit(dealt)
+	take_damage(dealt)
+	if answer and _knocked_out <= 0.0 and equipment.get_item(ItemData.Slot.PRIMARY):
+		_play_sound(&"guard_clash")
+		_begin_attack(answer, equipment.get_item(ItemData.Slot.PRIMARY), toward, "")
+		_refresh_held()
+		hitstop(0.10)
+		attacker.hitstop(0.16)
+		shake_camera(2.4)
+	elif answer == null:
+		_play_sound(&"shield_block")
+	return dealt
+
+
+## A light blow doesn't throw him out of what he does while something steadies him.
+func _shrugs_off(dealt: float) -> bool:
+	return dealt < max_health * 0.4 * boons.modifier(&"stagger")
 
 
 ## The side of a monster that is turned to him, wherever it stands (a sweep).
@@ -1154,7 +1316,7 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		_set_blocking(false)
 		guard_broken.emit()
 		_fall_to_knee()
-		var through := amount * (1.0 - wc.block_reduction) * (1.0 - resistance())
+		var through := amount * (1.0 - wc.block_reduction) * _softened(1.0)
 		_flash = 1.0
 		_knock = (global_position - from).normalized() * hit_knockback * guard_break_knockback
 		_kick_dust(16, 0.7)
@@ -1164,7 +1326,8 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		return through
 	if wc.block_stamina_per_damage > 0.0:
 		spend_stamina(amount * wc.block_stamina_per_damage, true)
-	var dealt := amount * (1.0 - wc.block_reduction) * (1.0 - resistance())
+	var dealt := maxf(amount * (1.0 - wc.block_reduction) * _softened(1.0), amount * minf(LEAST_BLOCKED, 1.0 - wc.block_reduction))
+	_boons_answer(attacker, from)
 	var heavy := amount >= block_heavy_threshold
 	_invulnerable = 0.25
 	_knock = (global_position - from).normalized() * hit_knockback * (0.7 if heavy else 0.35)
@@ -1409,21 +1572,24 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	if is_flying() or _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0 or is_dashing():
 		return 0.0 # a dash goes through hits
 	rest.get_up()
+	if _guards_from(from, attacker):
+		return _take_guarded(amount, from, attacker as Monster)
 	if _blocks_from(from):
 		return _take_blocked(amount, from, attacker)
 	if attacker is Monster and (attacker as Monster).data.corrupted:
 		amount *= 1.0 - clampf(equipment.charm(&"dark"), 0.0, 0.6)
-	var dealt := amount * (1.0 - resistance()) * (kneeling_damage if _guard_broken > 0.0 else 1.0)
+	var dealt := _softened(amount) * (kneeling_damage if _guard_broken > 0.0 else 1.0)
 	_invulnerable = invulnerable_time
 	_flash = 1.0
-	_knock = (global_position - from).normalized() * (hit_knockback + (attacker.pushes() if attacker is Goblin else 0.0))
+	_knock = (global_position - from).normalized() * (hit_knockback + (attacker.pushes() if attacker is Goblin else 0.0)) * (1.0 - clampf(boons.modifier(&"stagger"), 0.0, 0.8))
+	_boons_answer(attacker, from)
 	hurt.emit(dealt)
 	take_damage(dealt)
 	if mount and _knocked_out <= 0.0 and dealt >= max_health * mount.data.thrown_by:
 		mount.throw_off(from)
 	if attacker is Monster:
 		_suffer((attacker as Monster).data)
-	if _knocked_out <= 0.0 and _guard_broken <= 0.0: # (on his knee he just takes it)
+	if _knocked_out <= 0.0 and _guard_broken <= 0.0 and not _shrugs_off(dealt): # (on his knee he just takes it)
 		_react()
 	return dealt
 
@@ -1601,6 +1767,7 @@ func _knock_out() -> void:
 	_reacting = 0.0
 	sprite.speed_scale = 1.0
 	velocity = Vector2.ZERO
+	boons.clear()
 	knocked_out.emit()
 	var t := create_tween()
 	t.tween_property(self, ^"modulate:a", 0.0, 0.8)
@@ -1620,6 +1787,7 @@ func _wake_at_camp() -> void:
 	health = max_health
 	stamina = max_stamina
 	_skill_rest.clear()
+	boons.clear()
 	restore_shield()
 	_invulnerable = 2.0
 	_restoring.clear()
@@ -1975,10 +2143,11 @@ func _physics_process(delta: float) -> void:
 	elif modulate != _ail_color():
 		modulate = _ail_color()
 	if not _using and not _attack and not _blocking and not _sprinting and not is_dashing() and not is_swimming() and stamina < max_stamina:
-		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus) * (0.5 if _in_dread(delta) else 1.0) * delta, max_stamina)
+		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus + boons.modifier(&"stamina_regen")) * (0.5 if _in_dread(delta) else 1.0) * delta, max_stamina)
 		vitals_changed.emit()
-	if _health_regen > 0.0 and health < max_health and health > 0.0:
-		health = minf(health + _health_regen * delta, max_health)
+	var mends := _health_regen + boons.modifier(&"heal")
+	if mends > 0.0 and health < max_health and health > 0.0:
+		health = minf(health + mends * delta, max_health)
 		vitals_changed.emit()
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if is_deaf():
@@ -2067,6 +2236,8 @@ func _physics_process(delta: float) -> void:
 	elif _lunge_left > 0.0:
 		_lunge_left -= delta
 		velocity = _attack_aim.rotated(deg_to_rad(_attack.move_angle if _attack else 0.0)) * _lunge_speed # the attack's step, in time with the clip
+		if _attack and _attack.ram_frames.x >= 0:
+			velocity *= _charge_pace(1.0 - maxf(_lunge_left, 0.0) / maxf(_attack.move_distance / _lunge_speed, 0.01))
 	else:
 		_update_sprint(moving, delta)
 		_ground_scale = _ground_speed_scale()
@@ -2096,6 +2267,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if fort:
 			fort.step_on(self)
+	_ram()
 	_get_unstuck(moving, delta)
 	velocity -= push
 	velocity -= _knock # the push isn't kept as his own speed
@@ -2230,7 +2402,7 @@ func _feed_trail() -> void:
 	var blade := equipment.get_item(ItemData.Slot.PRIMARY)
 	var element := sword_element()
 	_trail.feed(inner, outer, WeaponAura.trail(blade) if element != &"" else _attack.trail_color if item == null or item.aura == &"" else WeaponAura.trail(item),
-		_attack.trail_seconds, held.global_transform.origin if _attack.trail_arc else Vector2.INF)
+		_attack.trail_seconds * (1.5 if boons.has(&"rallied") else 1.0), held.global_transform.origin if _attack.trail_arc else Vector2.INF)
 	if element != &"" and _attack.look == &"":
 		var moved := outer - _rim_was if _rim_was != Vector2.INF else Vector2.ZERO
 		if moved.length() < 60.0:
@@ -2660,7 +2832,7 @@ func _on_frame_changed() -> void:
 
 ## How fast the ground here lets him walk: tall grass (group tall_grass) slows him; 1 elsewhere.
 func _ground_speed_scale() -> float:
-	return _footing() * (chill_speed if _chill > 0.0 else 1.0)
+	return _footing() * (chill_speed if _chill > 0.0 else 1.0) * (1.0 + boons.modifier(&"speed"))
 
 
 func _footing() -> float:

@@ -5,7 +5,9 @@ frame.png    the iron plate between the two rings, the beast's skull and the sto
              its middle (a mirrored piece of itself, nothing is stretched). Places in it, in units: see the numbers this prints (Hotbar has them).
 slot / slot_selected / slot_skill / slot_sealed / socket .png, blood / brew .png (what is in the orbs), glass.png (only its shine),
 skills.png   80 x 80 each: across the skills (HHL, HHH, HLH, HLL), down steel and the twelve elements.
+skills_2.png the same for the skills 5 to 10 (charge, pin, bulwark, execution, guard, rally); only these: `python3 tools/make_action_bar_art.py second`.
   python3 tools/make_action_bar_art.py      then import"""
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -118,5 +120,23 @@ def main() -> None:
     save(sheet, "skills")
 
 
+def second() -> None:
+    """The skills 5 to 10, from two sheets (oa_skills_4: steel to shadow, 5: blood to water); 256 colors, it is a large picture."""
+    rows = [(4, [(0, 216), (221, 434), (440, 655), (662, 886), (894, 1124), (1134, 1371), (1382, 1622)]), (5, [(0, 221), (227, 449), (456, 676), (683, 903), (910, 1130), (1137, 1357)])]
+    cols = {4: [(0, 221), (228, 446), (454, 668), (675, 887), (895, 1115), (1122, 1341)], 5: [(0, 221), (227, 448), (455, 676), (682, 904), (910, 1130), (1137, 1357)]}
+    sheet = Image.new("RGB", (6 * 80, 13 * 80))
+    r = 0
+    for n, spans in rows:
+        a = Image.open(HUD / f"source/oa_skills_{n}.png").convert("RGB")
+        for y0, y1 in spans:
+            for c, (x0, x1) in enumerate(cols[n]):
+                side = min(x1 - x0, y1 - y0) - 10
+                x, y = (x0 + x1 - side) // 2, (y0 + y1 - side) // 2
+                p = a.crop((x, y, x + side, y + side)).resize((80, 80), Image.LANCZOS)
+                sheet.paste(p.point(lambda v: min(255, int(max(v - 5, 0) * 1.18))), (c * 80, r * 80))
+            r += 1
+    sheet.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(HUD / "frame/skills_2.png", optimize=True)
+
+
 if __name__ == "__main__":
-    main()
+    second() if "second" in sys.argv else main()

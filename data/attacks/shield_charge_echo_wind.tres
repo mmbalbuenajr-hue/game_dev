@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_aec34"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_fwxxi"]
+
+[resource]
+script = ExtResource("1_aec34")
+id = &"shield_charge_echo_wind"
+display_name = "Gale Charge"
+delivery = 4
+damage_scale = 0.15
+damage_split = {
+&"wind": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 200.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 66.0
+arc_degrees = 45.0
+width = 11.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.1
+zone_tick = 0.1

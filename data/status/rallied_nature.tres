@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_014h0"]
+
+[resource]
+script = ExtResource("1_014h0")
+id = &"rallied"
+display_name = "Rally of the Woods"
+duration = 6.0
+look = &"nature"
+stats = {
+&"damage_dealt": 0.15,
+&"poise_dealt": 0.1,
+&"stamina_regen": 8.0
+}

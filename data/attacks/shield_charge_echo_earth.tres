@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_77g41"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ts3fv"]
+
+[resource]
+script = ExtResource("1_77g41")
+id = &"shield_charge_echo_earth"
+display_name = "Stone Charge"
+delivery = 4
+damage_scale = 0.3
+damage_split = {
+&"earth": 1.0
+}
+poise_damage = 14.0
+stagger_power = 0.7
+knockback = 60.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 44.0
+arc_degrees = 55.0
+width = 11.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.12
+zone_tick = 0.12

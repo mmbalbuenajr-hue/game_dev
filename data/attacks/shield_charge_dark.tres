@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_echo_dark.tres" id="1_ruig5"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_eso7i"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_7oy6d"]
+[ext_resource type="Resource" path="res://data/status/cursed.tres" id="4_oniyf"]
+
+[resource]
+script = ExtResource("2_eso7i")
+id = &"shield_charge_dark"
+display_name = "Shadow Charge"
+description = "Run behind your shield and ram everyone in front of you. Your shadow runs after you and rams the same foes again. Cursed foes are hurt more by everything."
+input = &"skill"
+source = 1
+animation = &"shield_charge"
+speed_scale = 0.72
+events = {
+1: [&"shield_charge"],
+3: [&"windup_peak", &"dust"]
+}
+callout = "Shadow Charge!"
+damage_scale = 1.2
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 26.0
+stagger_power = 2.2
+knockback = 230.0
+status_effects = Array[ExtResource("3_7oy6d")]([ExtResource("4_oniyf")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array()
+reach = 22.0
+arc_degrees = 70.0
+sweep = PackedFloat32Array()
+knock_category = &"throw"
+move_distance = 46.0
+move_frames = Vector2i(4, 11)
+stamina_cost = 0.0
+buffer_from_frame = 9
+cancel_from_frame = 12
+hitstop = 0.07
+camera_shake = 3.2
+look = &"dark"
+field = ExtResource("1_ruig5")
+guard_frames = Vector2i(3, 10)
+front_guard = 0.3
+ram_frames = Vector2i(4, 9)
+finisher_sequence = "charge"

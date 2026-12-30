@@ -524,6 +524,11 @@ func reach_angle() -> float:
 	return rad_to_deg(atan2(p.x, p.y))
 
 
+## His dark outline becomes lighter, toward `c` (`much` 0..1): BoonAura's shimmer.
+func outline(c: Color, much: float) -> void:
+	_look.set_shader_parameter(&"glow", Color(c, clampf(much, 0.0, 1.0)))
+
+
 ## A picture of him as he is now, for the ghosts of a dash.
 func ghost() -> Node2D:
 	var out := Node2D.new()

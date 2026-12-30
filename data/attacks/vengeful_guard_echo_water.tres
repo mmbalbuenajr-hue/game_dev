@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_2lw8a"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_qdbqr"]
+[ext_resource type="Resource" path="res://data/status/soaked.tres" id="3_rqeqt"]
+
+[resource]
+script = ExtResource("1_2lw8a")
+id = &"vengeful_guard_echo_water"
+display_name = "Vengeful Tide"
+delivery = 4
+damage_scale = 0.2
+damage_split = {
+&"water": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 150.0
+status_effects = Array[ExtResource("2_qdbqr")]([ExtResource("3_rqeqt")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+reach = 54.0
+arc_degrees = 85.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.2
+zone_tick = 0.2

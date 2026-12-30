@@ -81,6 +81,14 @@ func _add(effect: StatusEffectData, stacks: int, duration: float, source: Node) 
 	effect_added.emit(effect)
 
 
+## The active effects themselves (what they bring or answer).
+func active() -> Array[StatusEffectData]:
+	var out: Array[StatusEffectData] = []
+	for e: Dictionary in _active.values():
+		out.append(e["data"])
+	return out
+
+
 func has(id: StringName) -> bool:
 	return _active.has(id)
 
@@ -104,6 +112,7 @@ func modifier(stat: StringName) -> float:
 		var d: StatusEffectData = e["data"]
 		if d.kind == StatusEffectData.Kind.MODIFIER and d.stat == stat:
 			total += d.strength * int(e["stacks"])
+		total += float(d.stats.get(stat, 0.0)) * int(e["stacks"])
 	return total
 
 

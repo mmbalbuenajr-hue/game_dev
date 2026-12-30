@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_odagd"]
+
+[resource]
+script = ExtResource("1_odagd")
+id = &"rallied"
+display_name = "Rally of Blood"
+duration = 6.0
+look = &"blood"
+stats = {
+&"damage_dealt": 0.15,
+&"heal_hit": 1.0,
+&"poise_dealt": 0.1
+}

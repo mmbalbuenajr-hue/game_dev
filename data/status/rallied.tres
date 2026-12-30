@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_fppoo"]
+
+[resource]
+script = ExtResource("1_fppoo")
+id = &"rallied"
+display_name = "Rallied"
+duration = 6.0
+stats = {
+&"damage_dealt": 0.15,
+&"poise_dealt": 0.1
+}

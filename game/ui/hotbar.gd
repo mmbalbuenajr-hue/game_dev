@@ -32,6 +32,8 @@ const HAND := preload("res://assets/fonts/grenze_gotisch.woff2")
 const SKILLS := preload("res://assets/art/ui/hud/frame/skills.png")
 const SKILL_ROWS: Array[StringName] = [&"", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood", &"nature", &"wind", &"bone", &"poison", &"water"]
 const SKILL_COLUMNS: Array[String] = ["HHL", "HHH", "HLH", "HLL"]
+const SKILLS_2 := preload("res://assets/art/ui/hud/frame/skills_2.png") ## the skills 5 to 10
+const COLUMNS_2: Array[String] = ["charge", "pin", "bulwark", "execution", "guard", "rally"]
 
 var _player: Player
 var _name_time: float = 0.0
@@ -291,7 +293,7 @@ func _draw() -> void:
 		var can := _player.can_use_skill(i)
 		var rest := _player.skill_rest(i)
 		var shade := Color(1.18, 1.18, 1.18) if can or rest.x > 0.0 else Color(0.5, 0.38, 0.36)
-		draw_texture_rect_region(SKILLS, face.grow(-0.6) if pressed else face, skill_region(i), shade)
+		draw_texture_rect_region(sheet_of(_player.weapon_class().skills[i]), face.grow(-0.6) if pressed else face, skill_region(i), shade)
 		if rest.x > 0.0:
 			_shadow(face, rest.x / maxf(rest.y, 0.01))
 	draw_set_transform(Vector2.ZERO)
@@ -302,9 +304,14 @@ func skill_region(i: int) -> Rect2:
 	return picture_of(_player.weapon_class().skills[i], Elements.of_item(_player.equipment.get_item(ItemData.Slot.PRIMARY)))
 
 
+## The sheet that picture is on.
+static func sheet_of(sequence: String) -> Texture2D:
+	return SKILLS_2 if sequence in COLUMNS_2 else SKILLS
+
+
 ## The same by the skill's name (HHL ...) and an element.
 static func picture_of(sequence: String, element: StringName) -> Rect2:
-	var column := maxi(SKILL_COLUMNS.find(sequence), 0)
+	var column := maxi(maxi(SKILL_COLUMNS.find(sequence), COLUMNS_2.find(sequence)), 0)
 	var row := maxi(SKILL_ROWS.find(element), 0)
 	return Rect2(column * 80 + 1, row * 80 + 1, 78, 78)
 

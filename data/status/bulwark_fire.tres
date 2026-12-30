@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/burning.tres" id="1_hirfn"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_4jmiv"]
+
+[resource]
+script = ExtResource("2_4jmiv")
+id = &"bulwark"
+display_name = "Bulwark of Embers"
+duration = 4.0
+look = &"fire"
+stats = {
+&"damage_taken": -0.3,
+&"stagger": 0.25
+}
+answers = ExtResource("1_hirfn")

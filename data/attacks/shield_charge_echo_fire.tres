@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_057pq"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_mfcta"]
+
+[resource]
+script = ExtResource("1_057pq")
+id = &"shield_charge_echo_fire"
+display_name = "Fire Charge"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"fire": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 60.0
+width = 11.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 1.2
+zone_tick = 0.4

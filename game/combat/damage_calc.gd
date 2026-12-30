@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## Order, per damage type in the hit:
 ##   1. Base       weapon base_damage x attack damage_scale x that type's share, + flat extra_damage (weapon, attack, jewels).
-##   2. Attacker   x (1 + 5% per Offense); a critical hit (2% per Precision) x1.5. (Not for DOT ticks.)
+##   2. Attacker   x (1 + 5% per Offense); a critical hit (2% per Precision) x1.5; x (1 + damage_dealt of his boons). (Not for DOT ticks.)
 ##   3. Type       x the target's multiplier for the type (resistance < 1 < vulnerability).
 ##   4. Armor      physical types only: effective armor = max(armor x (1 - armor weakened) - armor reduction, 0)
 ##                 x (1 - armor penetration); damage x ARMOR_SCALE / (ARMOR_SCALE + effective armor).
@@ -64,9 +64,9 @@ class Defense:
 
 
 ## Damage split by type before the target's defences (steps 1-2).
-static func raw(attack: AttackData, weapon: ItemData, offense: int = 0, crit: bool = false) -> Dictionary:
+static func raw(attack: AttackData, weapon: ItemData, offense: int = 0, crit: bool = false, broken: bool = false) -> Dictionary:
 	var out := {}
-	var base := (weapon.base_damage if weapon else 0.0) * attack.damage_scale
+	var base := (weapon.base_damage if weapon else 0.0) * (attack.broken_scale if broken and attack.broken_scale > 0.0 else attack.damage_scale)
 	var split := attack.split_for(weapon)
 	var total_share := 0.0
 	for t: StringName in split:
@@ -100,16 +100,18 @@ static func mitigate(by_type: Dictionary, defense: Defense, armor_penetration: f
 
 ## A full hit of `attack` with `weapon` on a target with `defense`.
 static func resolve(attack: AttackData, weapon: ItemData, defense: Defense, offense: int = 0,
-		precision: int = 0, rng: RandomNumberGenerator = null, strikes: Dictionary = {}, poise_more: float = 0.0) -> Hit:
+		precision: int = 0, rng: RandomNumberGenerator = null, strikes: Dictionary = {}, poise_more: float = 0.0, harm_more: float = 0.0, pierce_more: float = 0.0) -> Hit:
 	var hit := Hit.new()
 	hit.attack = attack
 	hit.weapon = weapon
 	var roll := rng.randf() if rng else randf()
 	hit.crit = roll < CRIT_PER_PRECISION * precision
-	var before := raw(attack, weapon, offense, hit.crit)
+	var before := raw(attack, weapon, offense, hit.crit, defense.poise_broken)
 	for t: StringName in strikes: # (what the attacker's jewels add)
 		before[t] = float(before.get(t, 0.0)) + float(strikes[t]) * (1.0 + OFFENSE_BONUS * offense)
-	hit.by_type = mitigate(before, defense, attack.armor_penetration)
+	for t: StringName in before: # (Rallying Blade and its like: a share on top of it all)
+		before[t] = float(before[t]) * (1.0 + harm_more)
+	hit.by_type = mitigate(before, defense, attack.armor_penetration + pierce_more)
 	var any := false
 	for t: StringName in before:
 		any = any or float(before[t]) > 0.0

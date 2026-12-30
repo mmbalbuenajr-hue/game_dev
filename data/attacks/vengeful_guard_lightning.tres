@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_lightning.tres" id="1_fyii2"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_e3otv"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_7bxsh"]
+
+[resource]
+script = ExtResource("2_e3otv")
+id = &"vengeful_guard_lightning"
+display_name = "Vengeful Storm"
+description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. From every foe your answer hits, lightning jumps to another one."
+input = &"skill"
+source = 1
+animation = &"vengeful_guard"
+speed_scale = 0.64
+events = {
+1: [&"vengeful_guard"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+stamina_cost = 0.0
+buffer_from_frame = 4
+cancel_from_frame = 6
+look = &"lightning"
+guard_frames = Vector2i(2, 4)
+front_guard = 0.75
+counter = ExtResource("1_fyii2")
+finisher_sequence = "guard"

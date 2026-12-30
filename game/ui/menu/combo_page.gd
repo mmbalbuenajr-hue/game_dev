@@ -5,7 +5,10 @@ extends MenuPage
 
 const LIST_W := 158.0
 const ROW_H := 17.0
-const EFFECTS := {&"bleeding": "BLEED", &"armor_break": "ARMOR BREAK", &"stun": "STUN", &"slowed": "SLOW", &"vulnerable": "EXPOSE"}
+## What a boon changes, in few words (StatusEffectData.stats)
+const BOONS := {&"damage_taken": "LESS HARM", &"stagger": "STEADIER", &"damage_dealt": "MORE HARM", &"poise_dealt": "MORE STAGGER", &"armor_pierce": "PAST ARMOR", &"speed": "FASTER",
+	&"stamina_regen": "STAMINA", &"heal": "HEALS", &"heal_hit": "PER HIT", &"heal_struck": "WHEN HIT"}
+const EFFECTS := {&"pinned": "SLOW", &"bleeding": "BLEED", &"armor_break": "ARMOR BREAK", &"stun": "STUN", &"slowed": "SLOW", &"vulnerable": "EXPOSE"}
 
 var selected: int = 0
 ## [sequence of letters, its last attack, is it a skill]
@@ -64,6 +67,7 @@ func _draw() -> void:
 		text_mid("NO WEAPON WITH COMBOS IN HAND", size / 2.0, DIM)
 		return
 	var y := 20.0
+	var row := minf(ROW_H, floorf((size.y - 20.0 - 6.0 - 22.0 - 8.0) / maxf(_moves.size(), 1.0))) # (ten skills have to fit)
 	heading("ATTACKS", Vector2(14, y), LIST_W)
 	y += 6
 	for i in _moves.size():
@@ -71,24 +75,24 @@ func _draw() -> void:
 			y += 16
 			heading("SKILLS", Vector2(14, y), LIST_W)
 			y += 6
-		var r := Rect2(14, y, LIST_W, ROW_H)
+		var r := Rect2(14, y, LIST_W, row)
 		add_row(r)
 		var on := i == selected
 		if on:
 			lit_bar(r)
 		var attack := _moves[i][1] as AttackData
 		if _moves[i][2]:
-			RoundButton.badge(self, get_theme_default_font(), r.position + Vector2(8, 4), str(i - 3))
-			_picture(_moves[i][0], Rect2(r.position + Vector2(24, 1), Vector2(15, 15)))
+			RoundButton.badge(self, get_theme_default_font(), r.position + Vector2(8, 4), str((i - 3) % 10))
+			_picture(_moves[i][0], Rect2(r.position + Vector2(24, 1), Vector2(row - 2, row - 2)))
 		else:
 			_clicks(_moves[i][0], r.position + Vector2(5, 3), attack != null)
 		var x := r.position.x + 46
 		if attack:
-			text(attack.display_name.to_upper(), Vector2(x, y + 11), LIT if on else (GOLD if _moves[i][2] else CREAM))
+			text(attack.display_name.to_upper(), Vector2(x, y + row / 2.0 + 3.0), LIT if on else (GOLD if _moves[i][2] else CREAM))
 		else:
 			draw_texture(art("icon_lock"), Vector2(x, y + 4))
 			text("LOCKED", Vector2(x + 11, y + 11), DIM if on else FAINT)
-		y += ROW_H
+		y += row
 	_draw_move(_moves[selected], Rect2(LIST_W + 30, 12, size.x - LIST_W - 44, size.y - 24))
 
 
@@ -102,7 +106,7 @@ func _clicks(sequence: String, at: Vector2, known: bool = true) -> void:
 ## A skill's picture, for the element in his sword.
 func _picture(sequence: String, r: Rect2) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
-	draw_texture_rect_region(Hotbar.SKILLS, r, Hotbar.picture_of(sequence, Elements.of_item(player.equipment.get_item(ItemData.Slot.PRIMARY))))
+	draw_texture_rect_region(Hotbar.sheet_of(sequence), r, Hotbar.picture_of(sequence, Elements.of_item(player.equipment.get_item(ItemData.Slot.PRIMARY))))
 
 
 func _draw_move(move: Array, r: Rect2) -> void:
@@ -123,7 +127,7 @@ func _draw_move(move: Array, r: Rect2) -> void:
 		draw_rect(Rect2(x - 1, y - 1, 42, 42), GOLD)
 		_picture(sequence, Rect2(x, y, 40, 40))
 		text("KEY", Vector2(x + 52, y + 14), DIM)
-		RoundButton.badge(self, get_theme_default_font(), Vector2(x + 90, y + 6), str(_class.skills.find(sequence) + 1))
+		RoundButton.badge(self, get_theme_default_font(), Vector2(x + 90, y + 6), str((_class.skills.find(sequence) + 1) % 10))
 		text("RESTS", Vector2(x + 52, y + 31), DIM)
 		text("%s SECONDS" % _number(float(_class.skill_rests.get(sequence, 6.0))), Vector2(x + 90, y + 31), LIT)
 	for i in (0 if move[2] else sequence.length()):
@@ -150,16 +154,25 @@ func _draw_move(move: Array, r: Rect2) -> void:
 	y = paragraph(last.description, Vector2(x, y), w) + 8
 	heading("STRENGTH", Vector2(x, y), w)
 	y += 15
-	var item := player.equipment.get_item(ItemData.Slot.SECONDARY if last.source == AttackData.Source.SECONDARY else ItemData.Slot.PRIMARY)
-	var hits := last.hit_frames.size()
-	var power := (item.base_damage if item else 0.0) * last.damage_scale
+	var blow := last.counter if last.counter else last # (the Vengeful Guard's strength is that of its answer)
+	var item := player.equipment.get_item(ItemData.Slot.SECONDARY if blow.source == AttackData.Source.SECONDARY else ItemData.Slot.PRIMARY)
+	var hits := maxi(blow.hit_frames.size(), 1) if blow.sweep.is_empty() else 1 # (a sweep goes by each of them once)
+	var power := (item.base_damage if item else 0.0) * blow.damage_scale
 	var element: StringName = item.element if item else &"blunt"
-	if not last.damage_split.is_empty():
-		element = last.damage_split.keys()[0]
+	if not blow.damage_split.is_empty():
+		element = blow.damage_split.keys()[0]
 	var facts: Array = [["DAMAGE", "%s%s" % [_number(power), " X%d" % hits if hits > 1 else ""]],
-		["STAGGER", _number(last.poise_damage * hits)], ["STAMINA", "NONE" if move[2] else _number(last.stamina_cost)], ["REACH", _number(last.reach)]]
+		["STAGGER", _number(blow.poise_damage * hits)], ["STAMINA", "NONE" if move[2] else _number(last.stamina_cost)], ["REACH", _number(blow.reach)]]
+	if last.broken_scale > 0.0:
+		facts.append(["GUARD BROKEN", _number((item.base_damage if item else 0.0) * last.broken_scale)])
+	if last.gives:
+		facts = [["LASTS", "%s SECONDS" % _number(last.gives.duration)], ["STAMINA", "NONE"]]
+		for stat: StringName in BOONS:
+			var much := float(last.gives.stats.get(stat, 0.0))
+			if much != 0.0:
+				facts.append([BOONS[stat], ("%d%%" % roundi(absf(much) * 100.0)) if absf(much) < 1.0 else _number(much)])
 	var effects := PackedStringArray()
-	for effect in last.status_effects:
+	for effect in blow.status_effects:
 		effects.append(EFFECTS.get(effect.id, String(effect.id).to_upper()))
 	if last.crowd_control != &"":
 		effects.append(EFFECTS.get(last.crowd_control, String(last.crowd_control).to_upper()))
@@ -167,9 +180,11 @@ func _draw_move(move: Array, r: Rect2) -> void:
 		var at := Vector2(x + (i % 2) * (w / 2.0), y + floorf(i / 2.0) * 15.0)
 		text(facts[i][0], at, DIM)
 		text_right(facts[i][1], at + Vector2(w / 2.0 - 14, 0), LIT)
-		if i == 0 and ResourceLoader.exists(ART + "icon_%s.png" % element):
+		if i == 0 and last.gives == null and ResourceLoader.exists(ART + "icon_%s.png" % element):
 			draw_texture(art("icon_" + String(element)), at + Vector2(48, -9))
-	y += 34
+	y += 4.0 + 15.0 * ceilf(facts.size() / 2.0)
+	if last.gives:
+		return
 	text("EFFECT", Vector2(x, y), DIM)
 	text(", ".join(effects) if not effects.is_empty() else "NONE", Vector2(x + 48, y), GOLD if not effects.is_empty() else FAINT)
 

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_echo_lightning.tres" id="1_6tpkm"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_cor3c"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_hv8pi"]
+[ext_resource type="Resource" path="res://data/status/shocked.tres" id="4_odrwe"]
+
+[resource]
+script = ExtResource("2_cor3c")
+id = &"vengeful_counter_lightning"
+display_name = "Vengeful Storm"
+animation = &"vengeful_counter"
+speed_scale = 0.85
+events = {
+0: [&"counter_slash"]
+}
+callout = "Vengeance!"
+damage_scale = 1.8
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 30.0
+stagger_power = 2.2
+status_effects = Array[ExtResource("3_hv8pi")]([ExtResource("4_odrwe")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3, 4, 5)
+reach = 36.0
+sweep = PackedFloat32Array(30, -30, -180)
+move_distance = 9.0
+move_frames = Vector2i(3, 4)
+stamina_cost = 0.0
+buffer_from_frame = 6
+cancel_from_frame = 8
+hitstop = 0.11
+camera_shake = 2.8
+look = &"lightning"
+field = ExtResource("1_6tpkm")
+guard_frames = Vector2i(0, 5)
+front_guard = 0.75
+finisher_sequence = "counter"

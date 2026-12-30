@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/bulwark_nature.tres" id="1_upc0i"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_qdapa"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_w8und"]
+
+[resource]
+script = ExtResource("2_qdapa")
+id = &"iron_bulwark_nature"
+display_name = "Bulwark of Ivy"
+description = "For 4 seconds everything hurts you less. Your strength comes back faster, and you heal a little."
+input = &"skill"
+source = 1
+animation = &"iron_bulwark"
+speed_scale = 0.76
+events = {
+1: [&"iron_bulwark"],
+4: [&"give"]
+}
+callout = "Bulwark of Ivy!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 5.0
+move_frames = Vector2i(1, 2)
+move_angle = 180.0
+stamina_cost = 0.0
+buffer_from_frame = 4
+cancel_from_frame = 7
+look = &"nature"
+gives = ExtResource("1_upc0i")
+finisher_sequence = "bulwark"

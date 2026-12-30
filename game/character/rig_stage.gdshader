@@ -5,6 +5,7 @@ render_mode unshaded, blend_disabled;
 // they stay as they are. Two halves, body above and head below: where the head's outline falls on the body it is only a shadow.
 uniform vec4 ink_body : source_color = vec4(0.07, 0.06, 0.09, 1.0);
 uniform vec4 ink_head : source_color = vec4(0.07, 0.06, 0.09, 1.0);
+uniform vec4 glow = vec4(1.0, 1.0, 1.0, 0.0); // his outline shimmers in this color (CharacterRig.outline)
 uniform float crisp_body = 0.9;
 uniform float crisp_head = 0.9;
 const float CELL = 6.0;
@@ -61,7 +62,7 @@ void fragment() {
 				ink = vec4(under.rgb * 0.42 + ink.rgb * 0.35, 1.0);
 			}
 		}
-		COLOR = ink;
+		COLOR = vec4(mix(ink.rgb, glow.rgb, glow.a), 1.0);
 	} else {
 		COLOR = vec4(0.0);
 	}

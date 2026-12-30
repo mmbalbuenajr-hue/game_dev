@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/chilled.tres" id="1_3vosx"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_b71ae"]
+
+[resource]
+script = ExtResource("2_b71ae")
+id = &"rallied"
+display_name = "Rally of Frost"
+duration = 6.0
+look = &"frost"
+stats = {
+&"damage_dealt": 0.15,
+&"poise_dealt": 0.1
+}
+brings = ExtResource("1_3vosx")

@@ -1997,8 +1997,8 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	menu.show_page(3)
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
-	_check(moves.size() == 8 and skills.map(func(m: Array) -> String: return m[0]) == ["HHL", "HHH", "HLH", "HLL"]
-		and skills.all(func(m: Array) -> bool: return m[1] != null), "the skills page: four attacks and the four skills, by their keys")
+	_check(moves.size() == 14 and skills.map(func(m: Array) -> String: return m[0]) == ["HHL", "HHH", "HLH", "HLL", "charge", "pin", "bulwark", "execution", "guard", "rally"]
+		and skills.all(func(m: Array) -> bool: return m[1] != null), "the skills page: four attacks and the ten skills, by their keys")
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
 	menu.show_page(4)
@@ -4582,7 +4582,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	_check(bar.shows_skills() and bar.turned(0) > bar.turned(4) and bar.turned(9) == 0.0, "on guard the slots turn over, one after the other")
 	await create_timer(0.7).timeout
 	_check(bar.turned(9) == 1.0, "till all are round")
-	_check(player.skills().map(func(a: AttackData) -> StringName: return a.id) == [&"crushing_slash", &"shield_slam", &"shield_sweep", &"crescent_slash"], "skills 1 to 4 in their order")
+	_check(player.skills().map(func(a: AttackData) -> StringName: return a.id).slice(0, 4) == [&"crushing_slash", &"shield_slam", &"shield_sweep", &"crescent_slash"], "skills 1 to 4 in their order (5 to 10: tests/skills_test.gd)")
 	player.stamina = player.max_stamina
 	press.call(KEY_1)
 	_check(player.current_attack() == player.skills()[0] and player.stamina == player.max_stamina and player.inventory.selected == 2, "key 1 is skill 1: no stamina, and his things stay as they are")
@@ -4602,8 +4602,11 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	player._skill_rest["HHL"] = 3.0
 	press.call(KEY_1)
 	_check(not player.is_attacking() and refused == [0], "a skill that rests can't be used")
+	var whole := wc.skills
+	wc.skills = whole.slice(0, 4)
 	press.call(KEY_7)
 	_check(not player.is_attacking() and player.inventory.selected == 2, "an empty slot does nothing")
+	wc.skills = whole
 	player.skill_refused.disconnect(hears)
 	# a skill breaks into a plain blow as soon as that has landed
 	player.combat_input(&"light", ahead)

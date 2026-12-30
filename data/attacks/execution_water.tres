@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/execution_echo_water.tres" id="1_wxi4q"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_pi3pl"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_j6ipq"]
+[ext_resource type="Resource" path="res://data/status/soaked.tres" id="4_gfrtd"]
+
+[resource]
+script = ExtResource("2_pi3pl")
+id = &"execution_water"
+display_name = "Tide Verdict"
+description = "A leap and one great blow, very strong against a foe whose guard is broken. The blow throws up a ring of water that pushes foes back and slows them."
+input = &"skill"
+animation = &"execution"
+speed_scale = 0.68
+events = {
+1: [&"execution"],
+3: [&"windup_peak"]
+}
+callout = "Tide Verdict!"
+armor_sparks = true
+damage_scale = 2.2
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 16.0
+stagger_power = 2.0
+knockback = 110.0
+status_effects = Array[ExtResource("3_j6ipq")]([ExtResource("4_gfrtd")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(7)
+reach = 34.0
+arc_degrees = 42.0
+sweep = PackedFloat32Array()
+move_distance = 20.0
+move_frames = Vector2i(4, 6)
+stamina_cost = 0.0
+buffer_from_frame = 9
+cancel_from_frame = 11
+hitstop = 0.13
+camera_shake = 4.0
+look = &"water"
+field = ExtResource("1_wxi4q")
+broken_scale = 3.0
+finisher_sequence = "execution"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_06pn7"]
+
+[resource]
+script = ExtResource("1_06pn7")
+id = &"rallied"
+display_name = "Rally of Bone"
+duration = 6.0
+look = &"bone"
+stats = {
+&"armor_pierce": 0.25,
+&"damage_dealt": 0.15,
+&"poise_dealt": 0.1
+}

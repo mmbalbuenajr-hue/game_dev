@@ -63,8 +63,13 @@ static func _covers(attack: AttackData, to: Vector2, aim: Vector2, reach: float)
 static func hit(target: Monster, attack: AttackData, weapon: ItemData, source: Node, from: Vector2,
 		offense: int = 0, precision: int = 0, rng: RandomNumberGenerator = null) -> DamageCalc.Hit:
 	var gear: Equipment = (source as Player).equipment if source is Player else null
-	var h := DamageCalc.resolve(attack, weapon, target.defense(), offense, precision, rng, gear.strikes() if gear else {}, gear.charm(&"poise") if gear else 0.0)
+	var boons: StatusEffects = (source as Player).boons if source is Player else null
+	var h := DamageCalc.resolve(attack, weapon, target.defense(), offense, precision, rng, gear.strikes() if gear else {},
+		(gear.charm(&"poise") if gear else 0.0) + (boons.modifier(&"poise_dealt") if boons else 0.0),
+		boons.modifier(&"damage_dealt") if boons else 0.0, boons.modifier(&"armor_pierce") if boons else 0.0)
 	h.source = source
 	h.from = from
 	target.receive_hit(h, from)
+	if boons:
+		(source as Player).boon_struck(target)
 	return h

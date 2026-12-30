@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/bulwark_blood.tres" id="1_lfeo4"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_ybg6q"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_w3ch2"]
+
+[resource]
+script = ExtResource("2_ybg6q")
+id = &"iron_bulwark_blood"
+display_name = "Bulwark of Blood"
+description = "For 4 seconds everything hurts you less. Every blow you take gives you a little health back."
+input = &"skill"
+source = 1
+animation = &"iron_bulwark"
+speed_scale = 0.76
+events = {
+1: [&"iron_bulwark"],
+4: [&"give"]
+}
+callout = "Bulwark of Blood!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 5.0
+move_frames = Vector2i(1, 2)
+move_angle = 180.0
+stamina_cost = 0.0
+buffer_from_frame = 4
+cancel_from_frame = 7
+look = &"blood"
+gives = ExtResource("1_lfeo4")
+finisher_sequence = "bulwark"

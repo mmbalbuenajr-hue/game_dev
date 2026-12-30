@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_nuqk4"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ic6h7"]
+[ext_resource type="Resource" path="res://data/status/splintered.tres" id="3_w5k52"]
+
+[resource]
+script = ExtResource("1_nuqk4")
+id = &"shield_charge_echo_bone"
+display_name = "Bone Charge"
+delivery = 4
+damage_scale = 0.35
+damage_split = {
+&"bone": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 0.0
+status_effects = Array[ExtResource("2_ic6h7")]([ExtResource("3_w5k52")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+reach = 58.0
+arc_degrees = 50.0
+width = 11.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.08
+zone_tick = 0.08

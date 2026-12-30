@@ -616,6 +616,19 @@ func take_poise(amount: float) -> void:
 		_take_poise(amount * clampf(1.0 - data.poise_resistance, 0.0, 1.0))
 
 
+## Whoever strikes a hunter under a boon may get something back (Iron Bulwark): `effect` on it, and a push of `push` away from `from`.
+func be_marked(effect: StatusEffectData, push: float, from: Vector2) -> void:
+	if puppet:
+		Coop.ask(&"mark", [net_id, effect.resource_path if effect else "", push, from])
+		return
+	if state == State.DEAD:
+		return
+	if effect:
+		statuses.apply(effect)
+	if push > 0.0:
+		_knockback(from, push * data.knockback / 120.0)
+
+
 func is_broken() -> bool:
 	return state == State.BROKEN
 
@@ -710,7 +723,8 @@ func _interrupt() -> void:
 func _speed_factor() -> float:
 	if state in [State.BROKEN, State.STUNNED] or statuses.has(&"root"):
 		return 0.0
-	return maxf(1.0 + statuses.modifier(&"speed"), 0.1)
+	var more := statuses.modifier(&"speed")
+	return maxf(1.0 + (more * (1.0 - clampf(data.cc_resistance, 0.0, 1.0)) if more < 0.0 else more), 0.1) # (what can't be held can't be slowed much either)
 
 
 func _dominant_type(by_type: Dictionary) -> StringName:

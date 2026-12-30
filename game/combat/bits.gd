@@ -358,6 +358,12 @@ func hole(at: Vector2, z: float, size: float, life: float) -> Bit:
 func _one(element: StringName, at: Vector2, z: float, way: Vector2, p: float) -> void:
 	var r := _rng.randf()
 	match element:
+		&"steel", &"": # no element: white-hot sparks off iron, a fleck of light
+			if r < 0.8:
+				var b := _flung(add(Kind.SPARK, at, z, _rng.randf_range(0.25, 0.6), 1.0, &"steel", 0.0), way, 0.8, 25.0, 120.0 * p, 5.0, 75.0, 230.0, 2.0)
+				b.lands = 1
+			else:
+				add(Kind.TWINKLE, _about(at, 4.0), z + _rng.randf_range(-3.0, 5.0), 0.26, 1.0, &"gold", 0.0)
 		&"fire":
 			if r < 0.62:
 				var b := _flung(add(Kind.SPARK, at, z, _rng.randf_range(0.45, 1.0), 1.0, &"ember", 0.0), way, 0.9, 12.0, 70.0 * p, 18.0, 80.0, 70.0, 1.6)

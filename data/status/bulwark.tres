@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_gx6i8"]
+
+[resource]
+script = ExtResource("1_gx6i8")
+id = &"bulwark"
+display_name = "Iron Bulwark"
+duration = 4.0
+stats = {
+&"damage_taken": -0.3,
+&"stagger": 0.25
+}

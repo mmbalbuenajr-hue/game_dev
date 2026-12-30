@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_td0bj"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_yoqw0"]
+
+[resource]
+script = ExtResource("1_td0bj")
+id = &"pinning_thrust_echo_earth"
+display_name = "Stone Needle"
+delivery = 4
+damage_scale = 0.1
+damage_split = {
+&"earth": 1.0
+}
+poise_damage = 16.0
+stagger_power = 0.7
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 12.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.0
+zone_tick = 0.25

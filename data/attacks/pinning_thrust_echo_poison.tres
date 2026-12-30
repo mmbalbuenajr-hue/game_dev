@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_a4q5s"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_qlgn2"]
+[ext_resource type="Resource" path="res://data/status/poisoned.tres" id="3_yqxgb"]
+
+[resource]
+script = ExtResource("1_a4q5s")
+id = &"pinning_thrust_echo_poison"
+display_name = "Venom Needle"
+delivery = 4
+damage_scale = 0.1
+damage_split = {
+&"poison": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 0.0
+status_effects = Array[ExtResource("2_qlgn2")]([ExtResource("3_yqxgb")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 12.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.0
+zone_tick = 0.6

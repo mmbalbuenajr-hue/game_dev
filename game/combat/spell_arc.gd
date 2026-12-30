@@ -17,6 +17,7 @@ var _grows: float = 0.0 # a wave: px a second
 var _life: float = 0.0
 var _t: float = 0.0
 var _late: float = 0.0
+var most: float = 1.0 ## how much of it is seen at its best
 
 
 static func white() -> ImageTexture:
@@ -91,7 +92,7 @@ func turn(head: float, way: float, tail: float) -> void:
 
 
 func fade(left: float) -> void:
-	tell(&"left", left)
+	tell(&"left", left * most)
 	show_it(left > 0.01)
 
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/soaked.tres" id="1_rpeeo"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_p1c3l"]
+
+[resource]
+script = ExtResource("2_p1c3l")
+id = &"rallied"
+display_name = "Rally of the Tide"
+duration = 6.0
+look = &"water"
+stats = {
+&"damage_dealt": 0.15,
+&"poise_dealt": 0.1
+}
+brings = ExtResource("1_rpeeo")
+washes = true

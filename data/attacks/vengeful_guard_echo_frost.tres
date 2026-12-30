@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_vv88n"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_rmbo2"]
+
+[resource]
+script = ExtResource("1_vv88n")
+id = &"vengeful_guard_echo_frost"
+display_name = "Vengeful Frost"
+delivery = 4
+damage_scale = 0.25
+damage_split = {
+&"frost": 1.0
+}
+poise_damage = 8.0
+stagger_power = 0.7
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 38.0
+arc_degrees = 85.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.45
+zone_tick = 0.45

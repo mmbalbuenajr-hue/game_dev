@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_1urtu"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_yjcfh"]
+[ext_resource type="Resource" path="res://data/status/held.tres" id="3_mn6eb"]
+
+[resource]
+script = ExtResource("1_1urtu")
+id = &"shield_charge_echo_nature"
+display_name = "Ivy Charge"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"nature": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 0.0
+status_effects = Array[ExtResource("2_yjcfh")]([ExtResource("3_mn6eb")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 60.0
+width = 11.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.6
+zone_tick = 0.3

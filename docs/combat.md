@@ -349,6 +349,36 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on
   if the next input comes within `combo_grace` (0.35 s) after an attack.
 
+## Skills 5 to 10
+
+Keys 5 to 0. No stamina, a rest each (`WeaponClass.skill_rests`), his aim is locked from the start; a dash or a fresh press of Shift breaks any of them off. Everything is in data:
+`data/attacks/<skill>.tres` (`AttackData`), the boons in `data/status/`, all made by `tools/skills_builder.gd` (tables `PLAIN`, `COUNTER`, `KINDS`, `BOONS`; files that exist are kept, `-- again` makes them anew).
+
+| Key | Skill (name in the class) | What it does | Rest |
+|---|---|---|---|
+| 5 | Shield Charge (`charge`) | runs ~3 tiles, rams everyone before the shield once: 1.2x shield, blunt, strong push and poise; 30% less from blows from the front while he runs. Stopped by a wall and by who is too heavy (`stagger_resistance` over its `stagger_power`, bosses) | 7 s |
+| 6 | Pinning Thrust (`pin`) | first foe in line only: 1.7x sword, pierce, 35% slower for 2.5 s (`pinned`; less on who resists crowd control) | 5 s |
+| 7 | Iron Bulwark (`bulwark`) | boon for 4 s: 30% less harm, 25% steadier (light blows don't break off what he does) | 10 s |
+| 8 | Execution (`execution`) | 2.2x sword, slash; 3x if its poise is broken as the blade lands (`broken_scale`). Long before and after | 12 s |
+| 9 | Vengeful Guard (`guard`) | for 0.8 s a foe's blow from the front is stopped by 75% and answered by itself, once: 1.8x sword, medium arc, much poise (`counter`). Nobody strikes: nothing | 9 s |
+| 0 | Rallying Blade (`rally`) | boon for 6 s to him and every hunter within 4 tiles: 15% more harm, 10% more to poise | 15 s |
+
+**New in `AttackData`**: `broken_scale`; `guard_frames` + `front_guard` (his shield stands before him on those frames; only a foe's own blow from the front counts: not fire under his feet, venom or a hazard);
+`counter`; `ram_frames` (the hit area goes along with him, each foe once: `Player._ram`); `gives` + `gives_radius` (on the `&"give"` event).
+
+**Boons** (`Player.boons`) are the monsters' `StatusEffects` on a hunter. One of a kind: again, a friend's, or another element's begins anew and never adds up. `StatusEffectData.stats` says what they change
+(damage_taken, stagger, damage_dealt, poise_dealt, armor_pierce, speed, stamina_regen, heal, heal_hit, heal_struck), `brings` what his blows bring with them, `answers` / `answer_push` what whoever strikes him gets, `washes`
+takes cold and venom off. Armor and boons together never take more than 75% of a blow (`LEAST_THROUGH`), 92% behind the shield. In co-op each PC gives the boon to all hunters it sees, from the clip's own event, so a friend's
+Rallying Blade reaches everybody. `BoonAura` shows them (his outline shimmers, the sword glows), `BoonBadge` is their picture by the bar.
+
+**Elements** (`KINDS`): the same skill with the same use, and the element does its own on top. Charge: it stays on the way he ran (fire, frost, venom, roots; his shadow runs after him), goes on ahead (rock, gust, bones, wave)
+or jumps between those he rams. Thrust: works on in the one he hit. Execution: comes up once more where the blade struck. Guard: rides on the answer. Bulwark: what whoever strikes him gets, or what does him good.
+Rally: what his blows bring, or what does the whole party good. The echo is the attack's `field` (`<skill>_echo_<element>.tres`).
+
+**Looks**: one class each, all from `SkillFx`: `ShieldCharge`, `PinningThrust`, `IronBulwark`, `Execution`, `VengefulGuard` + `CounterSlash`, `RallyingBlade`. They only show; rules are the Player's. Movements:
+`tools/make_skill_moves.py` (poses; then `make_skeleton.py <clips>`, `make_moves.py`, the builder). Sounds `make_sfx.py`; pictures for the bar `make_action_bar_art.py second` (two OpenArt sheets).
+Test: `godot --headless --path . --script res://tests/skills_test.gd` (must print SKILLS TEST: PASS).
+
 ## Animation quality
 
 The combat overhaul aims for deliberate, weighty strikes (inspired by the feel of slower monster-hunting

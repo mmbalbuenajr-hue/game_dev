@@ -133,6 +133,21 @@ enum Source { PRIMARY, SECONDARY }
 @export var field: AttackData
 @export var field_status: StatusEffectData
 
+@export_group("Skill")
+## Takes the place of damage_scale against a foe whose poise is broken at the moment it lands (Execution). 0 = no difference.
+@export var broken_scale: float = 0.0
+## Frames (first, last) in which his shield stands before him: a foe's blow from the front loses `front_guard` of its harm and doesn't break the skill
+## off (one from behind does). x < 0 = never.
+@export var guard_frames: Vector2i = Vector2i(-1, -1)
+@export_range(0.0, 0.9) var front_guard: float = 0.0
+## Answers the first blow that meets the guard with this attack, by itself, once (Vengeful Guard).
+@export var counter: AttackData
+## Frames (first, last) in which he rams whoever is in his hit area, each once, all the way (Shield Charge). hit_frames is empty then. x < 0 = never.
+@export var ram_frames: Vector2i = Vector2i(-1, -1)
+## What it gives him (a StatusEffects on him, Player.boons) on the frame of its &"give" event, and every other hunter within `gives_radius` px.
+@export var gives: StatusEffectData
+@export var gives_radius: float = 0.0
+
 @export_group("Combo")
 ## Set on finisher attacks (the 3rd hit of a Sword & Shield combo): the input sequence, e.g. "LLH".
 @export var finisher_sequence: String = ""

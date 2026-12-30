@@ -56,6 +56,84 @@
 [ext_resource type="Resource" path="res://data/attacks/shield_sweep_bone.tres" id="49_usaxc"]
 [ext_resource type="Resource" path="res://data/attacks/shield_sweep_poison.tres" id="50_0yilt"]
 [ext_resource type="Resource" path="res://data/attacks/shield_sweep_water.tres" id="51_q66ml"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_fire.tres" id="52_odbpa"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_frost.tres" id="53_r761p"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_lightning.tres" id="54_hlgvq"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_earth.tres" id="55_qjkt5"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_holy.tres" id="56_luwtd"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_dark.tres" id="57_ywwo2"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_blood.tres" id="58_16qep"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_nature.tres" id="59_7rhev"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_wind.tres" id="60_bdc2y"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_bone.tres" id="61_5pnqy"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_poison.tres" id="62_dkj1f"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge_water.tres" id="63_exry2"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_fire.tres" id="64_agw41"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_frost.tres" id="65_pl1aq"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_lightning.tres" id="66_jp2c8"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_earth.tres" id="67_16awa"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_holy.tres" id="68_t2f2g"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_dark.tres" id="69_epdjk"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_blood.tres" id="70_vp50e"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_nature.tres" id="71_0nbq0"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_wind.tres" id="72_0bnjo"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_bone.tres" id="73_46nr8"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_poison.tres" id="74_7cm8m"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust_water.tres" id="75_en7sp"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_fire.tres" id="76_0gfhg"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_frost.tres" id="77_ksvgo"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_lightning.tres" id="78_44byw"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_earth.tres" id="79_g6q6o"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_holy.tres" id="80_wk1wg"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_dark.tres" id="81_q8amg"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_blood.tres" id="82_lxcsv"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_nature.tres" id="83_ho82v"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_wind.tres" id="84_thjbo"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_bone.tres" id="85_ciis8"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_poison.tres" id="86_5mlwk"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark_water.tres" id="87_8wjd1"]
+[ext_resource type="Resource" path="res://data/attacks/execution_fire.tres" id="88_gk4q3"]
+[ext_resource type="Resource" path="res://data/attacks/execution_frost.tres" id="89_u14l7"]
+[ext_resource type="Resource" path="res://data/attacks/execution_lightning.tres" id="90_hpv0k"]
+[ext_resource type="Resource" path="res://data/attacks/execution_earth.tres" id="91_m06qo"]
+[ext_resource type="Resource" path="res://data/attacks/execution_holy.tres" id="92_wkeii"]
+[ext_resource type="Resource" path="res://data/attacks/execution_dark.tres" id="93_k21fa"]
+[ext_resource type="Resource" path="res://data/attacks/execution_blood.tres" id="94_omfth"]
+[ext_resource type="Resource" path="res://data/attacks/execution_nature.tres" id="95_1x6iu"]
+[ext_resource type="Resource" path="res://data/attacks/execution_wind.tres" id="96_xd7s4"]
+[ext_resource type="Resource" path="res://data/attacks/execution_bone.tres" id="97_4q3r0"]
+[ext_resource type="Resource" path="res://data/attacks/execution_poison.tres" id="98_p8ryt"]
+[ext_resource type="Resource" path="res://data/attacks/execution_water.tres" id="99_wbdtl"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_fire.tres" id="100_2b3d6"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_frost.tres" id="101_3abug"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_lightning.tres" id="102_7uka2"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_earth.tres" id="103_gaemt"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_holy.tres" id="104_ofasa"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_dark.tres" id="105_sftel"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_blood.tres" id="106_f777r"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_nature.tres" id="107_8q5e7"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_wind.tres" id="108_12cs1"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_bone.tres" id="109_tnb34"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_poison.tres" id="110_jvup4"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard_water.tres" id="111_7v3s8"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_fire.tres" id="112_3cko3"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_frost.tres" id="113_0n16k"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_lightning.tres" id="114_wef1q"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_earth.tres" id="115_bbwwb"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_holy.tres" id="116_1sena"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_dark.tres" id="117_1gmj7"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_blood.tres" id="118_u042o"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_nature.tres" id="119_3y3tl"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_wind.tres" id="120_ixge4"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_bone.tres" id="121_gst7d"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_poison.tres" id="122_d3f6j"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade_water.tres" id="123_xvk7s"]
+[ext_resource type="Resource" path="res://data/attacks/shield_charge.tres" id="128_npxqu"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_thrust.tres" id="129_7ww7l"]
+[ext_resource type="Resource" path="res://data/attacks/iron_bulwark.tres" id="130_30gkb"]
+[ext_resource type="Resource" path="res://data/attacks/execution.tres" id="131_27wgg"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_guard.tres" id="132_j00iu"]
+[ext_resource type="Resource" path="res://data/attacks/rallying_blade.tres" id="133_wm7m7"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -69,62 +147,146 @@ finishers = {
 "HHH": ExtResource("5_woclw"),
 "HHL": ExtResource("6_64c0j"),
 "HLH": ExtResource("27_7wslc"),
-"HLL": ExtResource("35_lv4f7")
+"HLL": ExtResource("35_lv4f7"),
+"bulwark": ExtResource("130_30gkb"),
+"charge": ExtResource("128_npxqu"),
+"execution": ExtResource("131_27wgg"),
+"guard": ExtResource("132_j00iu"),
+"pin": ExtResource("129_7ww7l"),
+"rally": ExtResource("133_wm7m7")
 }
 element_finishers = {
 "blood/HHH": ExtResource("17_uxj8d"),
 "blood/HHL": ExtResource("11_0s0ch"),
 "blood/HLH": ExtResource("24_n5udd"),
 "blood/HLL": ExtResource("31_n78qq"),
+"blood/bulwark": ExtResource("82_lxcsv"),
+"blood/charge": ExtResource("58_16qep"),
+"blood/execution": ExtResource("94_omfth"),
+"blood/guard": ExtResource("106_f777r"),
+"blood/pin": ExtResource("70_vp50e"),
+"blood/rally": ExtResource("118_u042o"),
 "bone/HHH": ExtResource("44_5r43c"),
 "bone/HHL": ExtResource("39_87o8y"),
 "bone/HLH": ExtResource("49_usaxc"),
 "bone/HLL": ExtResource("34_lv4f7"),
+"bone/bulwark": ExtResource("85_ciis8"),
+"bone/charge": ExtResource("61_5pnqy"),
+"bone/execution": ExtResource("97_4q3r0"),
+"bone/guard": ExtResource("109_tnb34"),
+"bone/pin": ExtResource("73_46nr8"),
+"bone/rally": ExtResource("121_gst7d"),
 "dark/HHH": ExtResource("16_ukabl"),
 "dark/HHL": ExtResource("10_4t7wh"),
 "dark/HLH": ExtResource("23_0cc1b"),
 "dark/HLL": ExtResource("30_jhbam"),
+"dark/bulwark": ExtResource("81_q8amg"),
+"dark/charge": ExtResource("57_ywwo2"),
+"dark/execution": ExtResource("93_k21fa"),
+"dark/guard": ExtResource("105_sftel"),
+"dark/pin": ExtResource("69_epdjk"),
+"dark/rally": ExtResource("117_1gmj7"),
 "earth/HHH": ExtResource("14_a8v05"),
 "earth/HHL": ExtResource("8_yb6hn"),
 "earth/HLH": ExtResource("21_ea0bc"),
 "earth/HLL": ExtResource("28_w8qfq"),
+"earth/bulwark": ExtResource("79_g6q6o"),
+"earth/charge": ExtResource("55_qjkt5"),
+"earth/execution": ExtResource("91_m06qo"),
+"earth/guard": ExtResource("103_gaemt"),
+"earth/pin": ExtResource("67_16awa"),
+"earth/rally": ExtResource("115_bbwwb"),
 "fire/HHH": ExtResource("12_0s0ch"),
 "fire/HHL": ExtResource("5_ebhy1"),
 "fire/HLH": ExtResource("18_u436g"),
 "fire/HLL": ExtResource("25_i8d8l"),
+"fire/bulwark": ExtResource("76_0gfhg"),
+"fire/charge": ExtResource("52_odbpa"),
+"fire/execution": ExtResource("88_gk4q3"),
+"fire/guard": ExtResource("100_2b3d6"),
+"fire/pin": ExtResource("64_agw41"),
+"fire/rally": ExtResource("112_3cko3"),
 "frost/HHH": ExtResource("13_2n84q"),
 "frost/HHL": ExtResource("6_4onvf"),
 "frost/HLH": ExtResource("19_q3btj"),
 "frost/HLL": ExtResource("26_hf3i1"),
+"frost/bulwark": ExtResource("77_ksvgo"),
+"frost/charge": ExtResource("53_r761p"),
+"frost/execution": ExtResource("89_u14l7"),
+"frost/guard": ExtResource("101_3abug"),
+"frost/pin": ExtResource("65_pl1aq"),
+"frost/rally": ExtResource("113_0n16k"),
 "holy/HHH": ExtResource("15_pducx"),
 "holy/HHL": ExtResource("9_j43ks"),
 "holy/HLH": ExtResource("22_jfv07"),
 "holy/HLL": ExtResource("29_d58p8"),
+"holy/bulwark": ExtResource("80_wk1wg"),
+"holy/charge": ExtResource("56_luwtd"),
+"holy/execution": ExtResource("92_wkeii"),
+"holy/guard": ExtResource("104_ofasa"),
+"holy/pin": ExtResource("68_t2f2g"),
+"holy/rally": ExtResource("116_1sena"),
 "lightning/HHL": ExtResource("7_5l86k"),
 "lightning/HLH": ExtResource("20_3r1bf"),
 "lightning/HLL": ExtResource("27_g5v4q"),
+"lightning/bulwark": ExtResource("78_44byw"),
+"lightning/charge": ExtResource("54_hlgvq"),
+"lightning/execution": ExtResource("90_hpv0k"),
+"lightning/guard": ExtResource("102_7uka2"),
+"lightning/pin": ExtResource("66_jp2c8"),
+"lightning/rally": ExtResource("114_wef1q"),
 "nature/HHH": ExtResource("42_oi3sw"),
 "nature/HHL": ExtResource("37_b4qf2"),
 "nature/HLH": ExtResource("47_ld2u3"),
 "nature/HLL": ExtResource("32_jhbam"),
+"nature/bulwark": ExtResource("83_ho82v"),
+"nature/charge": ExtResource("59_7rhev"),
+"nature/execution": ExtResource("95_1x6iu"),
+"nature/guard": ExtResource("107_8q5e7"),
+"nature/pin": ExtResource("71_0nbq0"),
+"nature/rally": ExtResource("119_3y3tl"),
 "poison/HHH": ExtResource("45_8j5ok"),
 "poison/HHL": ExtResource("40_3wolb"),
 "poison/HLH": ExtResource("50_0yilt"),
 "poison/HLL": ExtResource("35_rrehd"),
+"poison/bulwark": ExtResource("86_5mlwk"),
+"poison/charge": ExtResource("62_dkj1f"),
+"poison/execution": ExtResource("98_p8ryt"),
+"poison/guard": ExtResource("110_jvup4"),
+"poison/pin": ExtResource("74_7cm8m"),
+"poison/rally": ExtResource("122_d3f6j"),
 "water/HHH": ExtResource("46_fvw1s"),
 "water/HHL": ExtResource("41_nv03h"),
 "water/HLH": ExtResource("51_q66ml"),
 "water/HLL": ExtResource("36_lvtua"),
+"water/bulwark": ExtResource("87_8wjd1"),
+"water/charge": ExtResource("63_exry2"),
+"water/execution": ExtResource("99_wbdtl"),
+"water/guard": ExtResource("111_7v3s8"),
+"water/pin": ExtResource("75_en7sp"),
+"water/rally": ExtResource("123_xvk7s"),
 "wind/HHH": ExtResource("43_k2gfh"),
 "wind/HHL": ExtResource("38_27kb5"),
 "wind/HLH": ExtResource("48_2ai6x"),
-"wind/HLL": ExtResource("33_n78qq")
+"wind/HLL": ExtResource("33_n78qq"),
+"wind/bulwark": ExtResource("84_thjbo"),
+"wind/charge": ExtResource("60_bdc2y"),
+"wind/execution": ExtResource("96_xd7s4"),
+"wind/guard": ExtResource("108_12cs1"),
+"wind/pin": ExtResource("72_0bnjo"),
+"wind/rally": ExtResource("120_ixge4")
 }
-skills = PackedStringArray("HHL", "HHH", "HLH", "HLL")
+skills = PackedStringArray("HHL", "HHH", "HLH", "HLL", "charge", "pin", "bulwark", "execution", "guard", "rally")
 skill_rests = {
 "HHH": 12.0,
 "HHL": 5.0,
 "HLH": 8.0,
-"HLL": 7.0
+"HLL": 7.0,
+"bulwark": 10.0,
+"charge": 7.0,
+"execution": 12.0,
+"guard": 9.0,
+"pin": 5.0,
+"rally": 15.0
 }
 reserved_sequences = PackedStringArray("HHL", "HHH", "HLH", "HLL", "LLL", "LLH", "LHL", "LHH")

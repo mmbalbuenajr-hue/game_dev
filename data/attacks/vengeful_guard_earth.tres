@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_earth.tres" id="1_rmi2g"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_qsf5g"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_ihpu4"]
+
+[resource]
+script = ExtResource("2_qsf5g")
+id = &"vengeful_guard_earth"
+display_name = "Vengeful Stone"
+description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Your answer breaks the ground. Rock shoots up behind the blade and knocks foes off balance."
+input = &"skill"
+source = 1
+animation = &"vengeful_guard"
+speed_scale = 0.64
+events = {
+1: [&"vengeful_guard"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+stamina_cost = 0.0
+buffer_from_frame = 4
+cancel_from_frame = 6
+look = &"earth"
+guard_frames = Vector2i(2, 4)
+front_guard = 0.75
+counter = ExtResource("1_rmi2g")
+finisher_sequence = "guard"

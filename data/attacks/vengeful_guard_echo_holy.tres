@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_7oii7"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_raoj0"]
+
+[resource]
+script = ExtResource("1_7oii7")
+id = &"vengeful_guard_echo_holy"
+display_name = "Vengeful Sun"
+delivery = 4
+damage_scale = 0.15
+damage_split = {
+&"holy": 1.0
+}
+poise_damage = 4.0
+stagger_power = 0.7
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 38.0
+arc_degrees = 85.0
+sweep = PackedFloat32Array()
+hitstop = 0.03
+zone_duration = 0.2
+zone_tick = 0.2
+gives_health = 6.0

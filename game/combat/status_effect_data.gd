@@ -42,6 +42,16 @@ enum Expire { REMOVE_ALL, REMOVE_STACK }
 ## armor / armor_reduction / armor_weakened / damage_taken / poise_taken / speed (see the kinds above).
 @export var stat: StringName = &""
 
+## More of them at once, {stat: strength} (a hunter's boons, Player.boons): damage_dealt, poise_dealt, armor_pierce (shares), stagger (share of a
+## stagger he shrugs off), speed, stamina_regen and heal (a second), heal_hit (for each foe he hits), heal_struck (for each blow he takes).
+@export var stats: Dictionary = {}
+## What his own blows bring with them while he has it, and what whoever strikes him gets for it.
+@export var brings: StatusEffectData
+@export var answers: StatusEffectData
+## How hard it pushes back whoever strikes him, px a second.
+@export var answer_push: float = 0.0
+## Washes cold, venom and mud off him as it is given.
+@export var washes: bool = false
 @export_group("Damage over time")
 @export var tick_interval: float = 1.0
 @export var damage_type: StringName = &"slash"
