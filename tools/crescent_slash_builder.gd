@@ -29,7 +29,7 @@ const KINDS := {
 		{"zone_tick": 0.25, "zone_duration": 0.25, "reach": 46.0, "gives_health": 7.0}],
 	&"dark": ["Shadow Crescent", "Your shadow makes the same cut again, the other way round. Cursed foes are hurt more by everything.", "cursed",
 		{"zone_tick": 0.55, "zone_duration": 0.55, "damage_scale": 0.4}],
-	&"blood": ["Thorn Crescent", "Foes bleed. Then thorns close round everyone you cut, and each one gives you a little health.", "deep_wound",
+	&"blood": ["Blood Crescent", "Foes bleed. A moment later the wounds burst open and hurt them again, and each one gives you a little health.", "deep_wound",
 		{"zone_tick": 0.5, "zone_duration": 0.5, "gives_health": 2.0}],
 	&"nature": ["Ivy Crescent", "Vines grow out of the cut and hold everyone it hit. A moment later they pull tight and hurt them again.", "held",
 		{"zone_tick": 0.5, "zone_duration": 0.5, "damage_scale": 0.3}],

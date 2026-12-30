@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/slash_line_water.tres" id="1_k5rh0"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_y4wjd"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_ehx61"]
+[ext_resource type="Resource" path="res://data/status/sundered_armor.tres" id="4_3yp7u"]
+
+[resource]
+script = ExtResource("2_y4wjd")
+id = &"crushing_slash_water"
+display_name = "Tide Slash"
+description = "A wave runs ahead of the blade. It pushes foes back and leaves them wet and slow. Like every Crushing Slash it also splits armor."
+animation = &"crushing_slash"
+speed_scale = 1.25
+events = {
+5: [&"windup_peak"],
+6: [&"whoosh"],
+7: [&"impact", &"dust", &"element_slash"]
+}
+sound = &"crushing_slash"
+callout = "Tide Slash!"
+trail_frames = Vector2i(5, 8)
+trail_color = Color(0.86, 0.93, 1, 1)
+trail_inner = 0.1
+trail_seconds = 0.2
+trail_arc = true
+armor_sparks = true
+damage_scale = 1.6
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 26.0
+stagger_power = 2.2
+knockback = 115.0
+status_effects = Array[ExtResource("3_ehx61")]([ExtResource("4_3yp7u")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(7)
+reach = 31.0
+arc_degrees = 45.0
+sweep = PackedFloat32Array()
+move_distance = 9.0
+move_frames = Vector2i(6, 7)
+stamina_cost = 16.0
+buffer_from_frame = 9
+cancel_from_frame = 12
+hitstop = 0.11
+camera_shake = 2.5
+look = &"water"
+field = ExtResource("1_k5rh0")
+finisher_sequence = "HHL"

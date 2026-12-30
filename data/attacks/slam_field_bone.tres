@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_wwflf"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_vbxut"]
+[ext_resource type="Resource" path="res://data/status/splintered.tres" id="3_fmypx"]
+
+[resource]
+script = ExtResource("1_wwflf")
+id = &"slam_field_bone"
+display_name = "Bone Slam"
+delivery = 4
+damage_scale = 0.3
+damage_split = {
+&"bone": 1.0
+}
+poise_damage = 14.0
+stagger_power = 0.8
+knockback = 0.0
+status_effects = Array[ExtResource("2_vbxut")]([ExtResource("3_fmypx")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 68.0
+sweep = PackedFloat32Array()
+zone_duration = 1.4
+zone_tick = 0.7

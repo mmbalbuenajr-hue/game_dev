@@ -10,10 +10,10 @@ Where a player sees it: the armoury, the picture of him in the bag, tooltips, th
 
 - `ArmorSet.element`: the set's. All three pieces add +2 of it to every hit (`strike_<element>` in `bonuses`).
 - `ItemData.extra_damage`: what a sword adds (6 slash + 4 of its element; the Ravenwing Sword 7 + 3, the Storm Sword 6 + 3).
-- `ItemData.aura`: how it looks in hand (`WeaponAura`): storm has its bolts, the others let a few specks go (`MOTES`) and shed a small light at night; `aura_tint` for another color. `ImpactFx` adds specks to a hit.
+- `ItemData.aura`: how it looks in hand (`WeaponAura`): small things of the element leave the blade all the time (`Bits.idle`, `MOTES` = how many), storm has its bolts besides; and shed a small light at night; `aura_tint` for another color. `ImpactFx` adds specks to a hit.
 - `ItemData.fumes` (`SuitFx`): the furnace smokes from its two pipes, the pyre's helm burns, the inquisitor's lantern shines at night.
 
-The skills change with the sword's element (the five later ones, nature to water, so far only the Crescent Slash; the other three stay steel): docs/combat.md "Elements of the Crushing Slash" and "Elements of the Shield Slam".
+The skills change with the sword's element: docs/combat.md "Elements of the Crushing Slash" and "Elements of the Shield Slam".
 
 ## The nine element armors
 Manny's choice of twenty designs (`assets/art/rig/source/ideas/`): Living Furnace and Pyre Knight (fire), White Bear Templar (frost), Amber Beetle (earth), Lantern Inquisitor, White Lion and Dawn Herald
@@ -30,3 +30,8 @@ lopsided), a back may have `"turn"` (sides painted blowing the wrong way). The a
 ## The armoury
 `Armoury` (`game/ui/armoury.gd`, F4 or the button over the bag; made by `main.gd`): every set in `data/sets/` with an `order`, apart from the bag, for testing for now. Its gear never runs out: what belongs to
 such a set goes back there when it is swapped or taken off in the armoury; anything else goes to the bag (or stays on when that is full).
+
+## Swords (30 Dec 2026)
+Every sword has its own shape (flamberge, cleaver, raven's wing, sickle, trident ...), so one tells them apart in the hand: `tools/make_swords.py` cuts them from two
+OpenArt sheets (`assets/art/rig/source/swords/`: ga5IHWOLcXCayGOOVmTV, vV3GTItJDrWnc1EqCUL0) with a scabbard each; `tools/swords_builder.gd` puts them on the items.
+Run both after `make_rig_armors.py`, which writes plainer ones of the same names. A new sword needs an outline of its own.

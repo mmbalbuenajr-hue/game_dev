@@ -204,6 +204,10 @@ func _land(at: Vector2) -> void:
 	_rubble = Rubble.burst(get_parent(), global_position, 36, 1.05)
 	_dust = SmokePuffs.ring(get_parent(), global_position, 14, 52.0, Color("93806a"), 0.5)
 	_embers(false)
+	var fx := Bits.of(self)
+	fx.burst(&"lightning", global_position + Vector2(0, 2), 4.0, Vector2.ZERO, 1.8)
+	SpellArc.wave(get_parent(), &"lightning", position, 14.0, reach() + 4.0, 0.45, 10.0)
+	fx.source(&"lightning", global_position, reach() * 0.75, when(count() - 1), 0.7, 0.2)
 
 
 func _process(delta: float) -> void:
@@ -319,6 +323,8 @@ func _pulse() -> void:
 		if i < 5: # (a crowd isn't hidden behind lightning)
 			_bolt(at, _rng.randi_range(2, 3), 1.0 if last else 0.85, 0.035 * i)
 		_burst(at, 1.0 if last else 0.8, 0.035 * mini(i, 5))
+		if i < 6:
+			Bits.of(self).burst(&"lightning", m.global_position + Vector2(0, 1), 5.0, Vector2.ZERO, 0.8)
 		if _deals and is_instance_valid(knight):
 			AttackResolver.hit(m, attack.field, _weapon, knight, global_position, knight.equipment.total(&"offense"), knight.equipment.total(&"precision"))
 			hits += 1

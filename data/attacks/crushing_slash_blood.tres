@@ -8,8 +8,8 @@
 [resource]
 script = ExtResource("2_rqatm")
 id = &"crushing_slash_blood"
-display_name = "Thorn Slash"
-description = "Thorns break out of the ground. Foes they hit keep bleeding, and each one gives you back a little health. Like every Crushing Slash it also splits armor."
+display_name = "Blood Slash"
+description = "The cut opens the ground red. Foes in its way keep bleeding, and each one gives you back a little health. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
 speed_scale = 1.25
 events = {
@@ -18,7 +18,7 @@ events = {
 7: [&"impact", &"dust", &"element_slash"]
 }
 sound = &"crushing_slash"
-callout = "Thorn Slash!"
+callout = "Blood Slash!"
 trail_frames = Vector2i(5, 8)
 trail_color = Color(0.86, 0.93, 1, 1)
 trail_inner = 0.1

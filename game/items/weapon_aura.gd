@@ -1,17 +1,15 @@
 class_name WeaponAura
 extends Node2D
-## What plays on an elemental weapon while it is in his hand (ItemData.aura). &"lightning": now and then a crooked
-## bolt runs up the blade (over a shield: from the stone to the rim), a spark leaps off it, and at night it sheds a
-## small cold light (group night_light). A child of the held sprite, so it turns with it; one more hangs on the copy
-## that is drawn behind him. The other elements (MOTES) let a few specks go from the blade: embers rise, frost sinks, blood drips. Looks only. WeaponAura.dress(sprite, its copy, item) puts it on or takes it off.
+## What plays on an elemental weapon while it is in his hand (ItemData.aura), so that one sees at a glance what it is of: small things go from the blade
+## all the time (Bits.idle: tongues of flame, snow, sparks, drops of blood, leaves, lines of wind ...). &"lightning" besides: now and then a crooked bolt
+## runs up the blade (over a shield: from the stone to the rim). At night it sheds a small light (group night_light). A child of the held sprite, so it
+## turns with it; one more hangs on the copy that is drawn behind him. Looks only. WeaponAura.dress(sprite, its copy, item) puts it on or takes it off.
 
 ## The trail a swing leaves, by aura.
 const TRAIL := {&"lightning": Color("b3a8ff")}
-## Element -> [how many specks, how long they live, where they are drawn to (px/s2), how fast they start]
-const MOTES := {&"fire": [7, 0.7, Vector2(0, -34), 6.0], &"frost": [5, 1.1, Vector2(0, 9), 2.0], &"earth": [4, 0.7, Vector2(0, 40), 6.0],
-	&"holy": [5, 1.2, Vector2(0, -9), 3.0], &"dark": [6, 1.0, Vector2(0, -12), 4.0], &"blood": [3, 0.6, Vector2(0, 90), 0.0],
-	&"nature": [4, 1.3, Vector2(-5, 10), 4.0], &"wind": [6, 0.8, Vector2(-26, -5), 6.0], &"bone": [3, 0.8, Vector2(0, 30), 3.0], &"poison": [4, 0.7, Vector2(0, 80), 1.0],
-	&"water": [6, 0.6, Vector2(0, 95), 3.0]}
+## How many small things leave the blade in a second.
+const MOTES := {&"fire": 30.0, &"frost": 20.0, &"lightning": 26.0, &"earth": 16.0, &"holy": 18.0, &"dark": 22.0, &"blood": 11.0, &"nature": 15.0, &"wind": 11.0, &"bone": 14.0,
+	&"poison": 14.0, &"water": 20.0}
 const CORE := Color("f6f3ff")
 const EDGE := Color("6a5cf0")
 const LIGHT := Color("8f82ff")
@@ -26,6 +24,7 @@ var _next: float = 0.0 # when the next bolt comes
 var _bolt: PackedVector2Array = PackedVector2Array()
 var _bolt_left: float = 0.0
 var _redraw: float = 0.0
+var _owed: float = 0.0
 var _rng := RandomNumberGenerator.new() # (its own: looks must not touch the game's dice)
 
 
@@ -80,35 +79,25 @@ func _ready() -> void:
 	_light.range_item_cull_mask = 1 | Roof.LAYER
 	_light.enabled = false
 	add_child(_light)
-	if MOTES.has(kind) and _item.slot != ItemData.Slot.SECONDARY:
-		_let_go()
 
 
-## Specks off the blade, in the world's px.
-func _let_go() -> void:
-	var how: Array = MOTES[kind]
+## Specks off the blade, into the world.
+func _let_go(delta: float) -> void:
+	_owed += delta * float(MOTES.get(kind, 0.0))
+	if _owed < 1.0:
+		return
 	var s := get_parent() as Sprite2D
-	var tip := s.offset + Vector2(_item.held_texture.get_width() - 2, 1)
-	var p := CPUParticles2D.new()
-	p.name = "Motes"
-	p.amount = how[0]
-	p.lifetime = how[1]
-	p.lifetime_randomness = 0.5
-	p.local_coords = false
-	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_POINTS
-	var along := PackedVector2Array()
-	for i in 8:
-		along.append(tip * lerpf(0.35, 1.0, i / 7.0))
-	p.emission_points = along
-	p.gravity = how[2]
-	p.spread = 180.0
-	p.initial_velocity_max = how[3]
-	var c := tint(_item)
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
-	ramp.colors = PackedColorArray([Color(c.lightened(0.5), 0.0), Color(c.lightened(0.25), 0.9), Color(c.darkened(0.3), 0.0)])
-	p.color_ramp = ramp
-	add_child(p)
+	var tip := s.offset + (Vector2(1, 1) if s.flip_h else Vector2(s.texture.get_width() - 2, 1))
+	var man := s.get_parent()
+	while man and not man is Player:
+		man = man.get_parent()
+	var foot := (man as Player).global_position.y if man else s.global_position.y + 10.0
+	foot += -3.5 if String(s.get_parent().name).begins_with("Behind") else 3.5 # (before him, or behind him as the blade is: Bits sorts by the ground)
+	var fx := Bits.of(man if man else self)
+	_owed = minf(_owed, 5.0)
+	while _owed >= 1.0:
+		_owed -= 1.0
+		fx.idle(kind, s.global_transform * (tip * _rng.randf_range(0.3, 1.0)), foot)
 
 
 func _dark() -> float:
@@ -137,6 +126,8 @@ func _process(delta: float) -> void:
 	var dark := _dark()
 	_light.enabled = dark > 0.05 and _item.slot != ItemData.Slot.SECONDARY
 	_light.energy = (0.6 if kind in [&"lightning", &"fire", &"holy"] else 0.35) * dark * (1.0 + 0.12 * sin(_t * 23.0) + (0.5 if _bolt_left > 0.0 else 0.0))
+	if _item.slot != ItemData.Slot.SECONDARY:
+		_let_go(delta)
 	if kind != &"lightning":
 		return
 	_next -= delta

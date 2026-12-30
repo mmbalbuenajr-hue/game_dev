@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("2_g21b7")
 id = &"shield_slam_blood"
-display_name = "Thorn Slam"
-description = "Thorns grow all around you. They hold foes in place and make them bleed, and each one they hit gives you back a little health."
+display_name = "Blood Slam"
+description = "A pool of blood spreads all around you. It holds foes in place and makes them bleed, and each one it hits gives you back a little health."
 input = &"heavy"
 source = 1
 animation = &"shield_slam"
@@ -20,7 +20,7 @@ events = {
 5: [&"impact", &"element_slam", &"dust"]
 }
 sound = &"shield_slam"
-callout = "Thorn Slam!"
+callout = "Blood Slam!"
 trail_frames = Vector2i(4, 5)
 trail_color = Color(0.8784314, 0.2509804, 0.2901961, 1)
 damage_scale = 1.2

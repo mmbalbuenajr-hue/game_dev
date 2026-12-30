@@ -238,6 +238,18 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
     health bar while it lasts (blinks in the last second; not on foes without armor), the `crushing_slash` sound,
     hitstop 0.11 s, camera shake 2.5.
   - All its numbers are in the two .tres files. Clip: `tools/make_crushing_slash.py`, then `tools/crushing_slash_builder.gd`.
+- **Bits** (30 Dec 2026; Manny: "clean, detailed, not overwhelming, 60 fps, very smooth, with particles", pixelfx as the example): all that spells, elemental
+  blows and elemental swords show is made of three things, all in the world's px and moved every drawn frame:
+  - `Bits` (`game/combat/bits.gd`, one per world, `Bits.of(node)`): the particles, sorted among the fighters by where they stand on the ground. `burst` (something
+    breaks loose), `puff` (off a moving blade), `source` (it goes on at a place), `idle` (a sword at rest). Each element has its own movement: fire tongues of
+    flame and sparks that glow up once more and go out; frost snow, a few big flakes, cold mist; storm jerking sparks and crooked bolts; earth stones that
+    bounce, dust; light rays, motes and stars; shadow a small black hole that swallows threads of light, black smoke; blood drops that burst into splats;
+    nature leaves that whirl, pollen, sprouts; wind lines that circle; bone bones and chalk; poison bubbles, gas and a skull that comes and goes (never more
+    than four); water drops, rings, foam. Pictures: `tools/make_bits_art.py`.
+  - `SpellArc` (`spell_arc.gdshader`): what a blade or rim draws through the air, and rings that run outward (`SpellArc.wave`).
+  - `SpellGround` (`spell_ground.gdshader`): what lies on the ground, a field or a line; strongest at once, then thin: the ground must stay to be seen.
+  Colors of both: `spell_tones.gdshaderinc`. Never big solid pictures over the fighters, no thorns or spikes for blood and shadow. The Storm Slam keeps its bolts.
+  The plain heavy cuts and shield blows carry the sword's element too: particles off the edge, their flash and ring in its color (`Player.sword_element`).
 - **Elements of the Crushing Slash** (`ElementSlash`, `game/combat/element_slash.gd`): with a sword of an element in hand (`Elements.of_item`) HHL is another attack
   (`WeaponClass.element_finishers`, `"fire/HHL"`; an item's own `finishers` go first). Clip, blow, timing and Sundered Armor are the same; where the blade lands the element breaks loose
   and runs on in a line 78 px ahead (`AttackData.field`, `data/attacks/slash_line_<element>.tres`: a LINE; the element damage of sword and gear, nothing more), and leaves something on who it hits:
@@ -250,7 +262,12 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   | Earth | Earthbreaker | rock; poise 22, a hard push; Off Balance: +35% poise damage for 5 s |
   | Light | Slash of Dawn | dazzles: a 0.7 s stun (crowd-control rules as always) |
   | Shadow | Shadow Slash | claws; Cursed: +20% damage from everything for 5 s |
-  | Blood | Thorn Slash | thorns; Deep Wound: 1 blood twice a second for 4 s; 3 health back for each foe |
+  | Nature | Ivy Slash | Held 1.8 s |
+  | Wind | Gale Slash | far throw; Windswept |
+  | Bone | Bone Slash | harder; Splintered |
+  | Poison | Venom Slash | 3 strikes; Poisoned |
+  | Water | Tide Slash | throws back; Soaked |
+  | Blood | Blood Slash | Deep Wound: 1 blood twice a second for 4 s; 3 health back for each foe |
 
   Looks: one sheet of paintings an element (`tools/make_element_slash_art.py`: a sweep, a mark on the ground, five things that come up), `KINDS` in the script says how each stands, sways, goes,
   what stones, dust, specks, light and sound it has; `element_slash.gdshader`. The things in the line are sorted among everybody. A status with a `look` shows specks on the foe (`StatusLook`; co-op: `mlook`).
@@ -266,7 +283,12 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   | Earth | Quake Slam | 3 shakes, poise 14 and a push each; Off Balance |
   | Light | Sun Slam | 3 strikes in 2.4 s; each gives 5 health to every hunter in it (each PC heals its own) |
   | Shadow | Shadow Slam | 2 strikes; draws foes to the middle (`pull`, not bosses); Cursed |
-  | Blood | Thorn Slam | 2 strikes; Held (`root`, 1.8 s); Deep Wound; 2 health for each foe a strike hits |
+  | Nature | Ivy Slam | 2 strikes; Held; 3 health to every hunter in it |
+  | Wind | Gale Slam | 3 strikes; draws foes in; Windswept |
+  | Bone | Bone Slam | 2 strikes, harder; Splintered (armor 25% weaker) |
+  | Poison | Venom Slam | 4 strikes; Poisoned |
+  | Water | Tide Slam | 2 strikes that throw back; Soaked (slow) |
+  | Blood | Blood Slam | 2 strikes; Held (`root`, 1.8 s); Deep Wound; 2 health for each foe a strike hits |
 
   Pictures `tools/make_element_slam_art.py` (ground and burst; the ring's things are the slash's), looks in `KINDS`, data `tools/element_slam_builder.gd` (once, after the slash's).
 - **Block**:
@@ -294,7 +316,8 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
     goes before and behind him by where the arm points (`SkeletonRig._turn_shield`, `CharacterRig.reaching()`).
   - Look: `ShieldSweep` (`game/combat/shield_sweep.gd`): the band of air bound to his real arm, pressure lines, after-images, dust, sparks on each foe.
   - **By element** (`"fire/HLH"` ...): the same movement; +2 damage of the element, a small arc of it where the shield passed, and: fire burning, frost
-    chilled, storm shocked, stone off balance and thrown farther (350), sun 3 health for each foe hit, shadow cursed, thorns bleeding and 1.5 health.
+    chilled, storm shocked, stone off balance and thrown farther (350), sun 3 health for each foe hit, shadow cursed, blood bleeding and 1.5 health,
+    ivy held, gale windswept and farther (380), bone splintered, venom poisoned, tide soaked and farther (320).
 - **Crescent Slash** (finisher HLL: right, left, left click; `data/attacks/crescent_slash.tres`, clip `crescent_slash`, 18 frames, about 0.93 s at speed 1.2):
   the sword blow before it ends at his left; he lets it run on, crosses his right foot over, coils low with the shield at his breast, and unwinds: hips, chest,
   arm, one flat cut from behind his left hip to behind his right, the left foot swinging round. For groups:
@@ -303,11 +326,11 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - Aim locked; Shift and Space cut it short; next input from frame 12.
   - No pictures (`tools/crescent_slash_builder.gd`). `CharacterRig.TURNS`: in this clip his upper body is seen from the next side over once his shoulders
     have turned 27°, so the whole body turns.
-  - Look: `CrescentSlash` (extends `ShieldSweep`): painted crescents (`tools/make_crescent_art.py`, `assets/art/fx/crescent/trails.png`) uncovered by the
+  - Look: `CrescentSlash` (extends `ShieldSweep`): a crescent (`SpellArc`) drawn by the
     blade's own angle (`BLADE`: change it with tool_poses.json), a second one lagging inside, after-images of the sword; a cut and a flash on each foe.
   - **By element** (`"fire/HLL"` ...; what comes after is `AttackData.field` = `crescent_echo_<element>.tres`): fire: the ring burns on, 2 more strikes;
     frost: ice grows and bursts once; storm: a bolt from each foe cut to the nearest other within 72 px; stone: rock comes up further out (54 px); sun: once
-    more in a wider arc, 7 health to every hunter within 64 px; shadow: the same cut comes back the other way; thorns: they close, 2 health for each foe;
+    more in a wider arc, 7 health to every hunter within 64 px; shadow: the same cut comes back the other way; blood: the wounds burst open, 2 health for each foe;
     nature: vines hold who was cut (root), then pull tight; wind: a second gust out to 64 px that blows them together (they are pushed from their far side),
     `windswept`; bone: `splintered` (armor 25% weaker), then bones shoot up under each; poison: `poisoned` 7 s, the pools boil twice more; water: a wave out
     to 60 px that throws back, `soaked` (slow).

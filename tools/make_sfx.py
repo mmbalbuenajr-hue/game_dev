@@ -815,6 +815,16 @@ def spell_water(seed: int) -> np.ndarray:
     return finish(push * 1.6 + foam * 0.7 + band(drops, 700, 3200) * 0.5, 0.42)
 
 
+def spell_blood(seed: int) -> np.ndarray:
+    """Wet: a heavy splash, drops after it."""
+    out = spell_water(seed + 70)
+    n = len(out)
+    t = np.arange(n) / RATE
+    low = np.sin(2 * np.pi * np.cumsum(95 * np.exp(-t * 9) + 42) / RATE) * np.exp(-t * 13)
+    soft = np.convolve(out, np.ones(9) / 9, "same")
+    return finish(soft * 0.9 + low * 0.35, 0.42)
+
+
 def spell_poison(seed: int) -> np.ndarray:
     """Thick venom boils up: a hiss, and fat bubbles that burst."""
     rng = np.random.default_rng(seed)
@@ -1333,6 +1343,7 @@ SETS = {
     "spell_wind": (spell_wind, 2),
     "spell_water": (spell_water, 2),
     "spell_poison": (spell_poison, 2),
+    "spell_blood": (spell_blood, 2),
     "spell_bone": (spell_bone, 2),
 }
 

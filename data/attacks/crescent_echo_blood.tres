@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_sepsm")
 id = &"crescent_echo_blood"
-display_name = "Thorn Crescent"
+display_name = "Blood Crescent"
 delivery = 4
 damage_scale = 0.0
 damage_split = {

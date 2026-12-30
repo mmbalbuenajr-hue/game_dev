@@ -17,8 +17,18 @@ const KINDS := {
 		[], "", {"zone_tick": 0.8, "zone_duration": 2.4, "poise_damage": 6.0, "gives_health": 5.0}],
 	&"dark": ["Shadow Slam", "A black pit opens. It pulls foes to the middle and leaves a curse: everything hurts them more.",
 		["cursed"], "", {"zone_tick": 0.9, "zone_duration": 1.8, "poise_damage": 6.0, "pull": 42.0}],
-	&"blood": ["Thorn Slam", "Thorns grow all around you. They hold foes in place and make them bleed, and each one they hit gives you back a little health.",
+	&"blood": ["Blood Slam", "A pool of blood spreads all around you. It holds foes in place and makes them bleed, and each one it hits gives you back a little health.",
 		["deep_wound", "held"], "", {"zone_tick": 0.8, "zone_duration": 1.6, "poise_damage": 6.0, "gives_health": 2.0}],
+	&"nature": ["Ivy Slam", "Moss and leaves run out all around you. They hold foes in place, and you get a little health back while you stand in them.",
+		["held"], "", {"zone_tick": 0.9, "zone_duration": 1.8, "poise_damage": 6.0, "gives_health": 3.0}],
+	&"wind": ["Gale Slam", "A whirlwind turns around you. It pulls foes in and hits them three times. They are easier to stun.",
+		["windswept"], "", {"zone_tick": 0.55, "zone_duration": 1.65, "poise_damage": 8.0, "pull": 55.0}],
+	&"bone": ["Bone Slam", "The ground cracks and bones burst out of it two times. Splinters make the armor of foes weaker.",
+		["splintered"], "", {"zone_tick": 0.7, "zone_duration": 1.4, "poise_damage": 14.0, "damage_scale": 0.3}],
+	&"poison": ["Venom Slam", "A pool of venom boils around you. It poisons everyone in it, again and again.",
+		["poisoned"], "", {"zone_tick": 0.7, "zone_duration": 2.8, "poise_damage": 4.0}],
+	&"water": ["Tide Slam", "Water breaks out of the ground and washes foes back two times. Foes are slow while they stand in it.",
+		["soaked"], "soaked", {"zone_tick": 0.8, "zone_duration": 1.6, "poise_damage": 8.0, "knockback": 120.0}],
 }
 
 

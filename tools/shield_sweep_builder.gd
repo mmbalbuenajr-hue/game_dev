@@ -22,7 +22,12 @@ const KINDS := {
 	&"earth": ["Stone Sweep", "The shield tears up the ground. Throws foes back the farthest and leaves them easy to stun.", "off_balance", {"knockback": 350.0, "poise_damage": 36.0}],
 	&"holy": ["Sun Sweep", "Bright sunlight follows the shield. Throws foes back, and each one it hits gives you health.", "", {"gives_health": 3.0}],
 	&"dark": ["Shadow Sweep", "Shadows follow the shield. Foes are thrown back cursed: everything hurts them more.", "cursed", {}],
-	&"blood": ["Thorn Sweep", "Thorns tear at everyone the shield passes. They bleed, and each one gives you a little health.", "deep_wound", {"gives_health": 1.5}],
+	&"blood": ["Blood Sweep", "The shield tears wounds open all around you. Foes bleed, and each one gives you a little health.", "deep_wound", {"gives_health": 1.5}],
+	&"nature": ["Ivy Sweep", "Leaves whirl after the shield. Foes are thrown back and held where they land.", "held", {}],
+	&"wind": ["Gale Sweep", "The wind goes round with the shield. Throws foes back very far and leaves them easy to stun.", "windswept", {"knockback": 380.0}],
+	&"bone": ["Bone Sweep", "Splinters of bone fly off the shield. Foes are thrown back and their armor is weaker.", "splintered", {}],
+	&"poison": ["Venom Sweep", "Venom flies off the shield. Foes are thrown back poisoned.", "poisoned", {}],
+	&"water": ["Tide Sweep", "A wave follows the shield. Foes are thrown back wet and slow.", "soaked", {"knockback": 320.0}],
 }
 
 

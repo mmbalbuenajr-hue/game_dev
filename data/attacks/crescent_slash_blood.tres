@@ -8,8 +8,8 @@
 [resource]
 script = ExtResource("2_o74ss")
 id = &"crescent_slash_blood"
-display_name = "Thorn Crescent"
-description = "Foes bleed. Then thorns close round everyone you cut, and each one gives you a little health."
+display_name = "Blood Crescent"
+description = "Foes bleed. A moment later the wounds burst open and hurt them again, and each one gives you a little health."
 animation = &"crescent_slash"
 speed_scale = 1.2
 events = {
@@ -18,7 +18,7 @@ events = {
 7: [&"dust"],
 9: [&"dust"]
 }
-callout = "Thorn Crescent!"
+callout = "Blood Crescent!"
 damage_scale = 1.8
 damage_split = {
 &"slash": 1.0

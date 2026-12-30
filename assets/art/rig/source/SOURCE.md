@@ -47,3 +47,6 @@ Made the same way, 14 credits a sheet; the designs 10 each.
 | turtle | xbqBabhtgyxxcDqwkTUa | CE2ogbeEVm66c51fZqmC | fVdiqv1IlUpCO2gqTljw |
 | tide | sYfe2QRnOToDBmA8qZ3x | mdqy5kNCAWu1uBg7zfby | pSfBGte2QqsD60Ng4xNO |
 | pike | Iqsdz6PBhot1HiDmU41B | LM28SaSIJHBrqktdIMQR | IC2zomtqr0eacZe2LZ3M |
+
+## The swords (30 Dec 2026)
+`swords/oa_swords_1.png` (OpenArt ga5IHWOLcXCayGOOVmTV) and `oa_swords_2.png` (vV3GTItJDrWnc1EqCUL0), text2image, 10 credits each; cut by `tools/make_swords.py`.

@@ -312,7 +312,7 @@ func _run() -> void:
 	stance_key.pressed = true
 	Input.parse_input_event(stance_key)
 	await create_timer(0.9).timeout # weapon_draw plays: the sword comes out on its grip frame
-	_check(player.combat_stance and main_hand.texture == sword.icon and player.rig.off_hand.texture == shield.held_texture
+	_check(player.combat_stance and main_hand.texture == sword.held_texture and player.rig.off_hand.texture == shield.held_texture
 		and player.rig.sheath.texture == null and player.rig.back_shield.texture == null,
 		"R draws the sword and the shield (combat stance)")
 	_check(String(player.sprite.animation).begins_with("combat_idle_"), "and he stands on guard (%s)" % player.sprite.animation)
@@ -4236,7 +4236,8 @@ func _element_slash_checks(spawner: MonsterSpawner, plain: ItemData, ahead: Vect
 	var wc := player.weapon_class()
 	_check(ComboTracker.finisher(wc, plain, "HHL").id == &"crushing_slash", "plain steel: the plain Crushing Slash")
 	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
-	var leaves := {"furnace": &"burning", "bear": &"chilled", "storm": &"shocked", "beetle": &"off_balance", "lantern": &"", "grave": &"cursed", "thorn": &"deep_wound"}
+	var leaves := {"furnace": &"burning", "bear": &"chilled", "storm": &"shocked", "beetle": &"off_balance", "lantern": &"", "grave": &"cursed", "thorn": &"deep_wound",
+		"ivy": &"root", "jade": &"windswept", "ossuary": &"splintered", "alchemist": &"poisoned", "tide": &"soaked"}
 	var at := player.global_position
 	for set_: String in leaves:
 		var blade := load("res://data/items/%s_sword.tres" % set_) as ItemData
@@ -4263,7 +4264,7 @@ func _element_slash_checks(spawner: MonsterSpawner, plain: ItemData, ahead: Vect
 		_check(in_line > 2.0 and (foes[0].statuses.has(wants) if wants != &"" else foes[0].state == Monster.State.STUNNED) and foes[2].health == 500.0
 			and (foes[1].health < 500.0) == (set_ == "storm"), "%s: it runs on to who is ahead (%.1f), not behind%s" % [a.display_name, in_line, "; it leaps to the next" if set_ == "storm" else ""])
 		_check((player.health > 52.5) == (set_ == "thorn"), "%s: health given back only by the thorns (%.1f)" % [a.display_name, player.health])
-		_check(foes[0].get_node_or_null("Look_" + element) != null or wants == &"", "%s: it shows on the foe" % a.display_name)
+		_check(foes[0].get_node_or_null("Look_" + element) != null or wants in [&"", &"root"], "%s: it shows on the foe" % a.display_name)
 		for m in foes:
 			m.queue_free()
 		fx._t = 9.0
@@ -4281,7 +4282,7 @@ func _element_slam_checks(spawner: MonsterSpawner, plain: ItemData) -> void:
 	_check(ComboTracker.finisher(wc, plain, "HHH") == base, "plain steel: the plain Shield Slam")
 	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
 	var at := player.global_position
-	for set_: String in ["furnace", "bear", "beetle", "lantern", "grave", "thorn"]:
+	for set_: String in ["furnace", "bear", "beetle", "lantern", "grave", "thorn", "ivy", "jade", "ossuary", "alchemist", "tide"]:
 		var blade := load("res://data/items/%s_sword.tres" % set_) as ItemData
 		var element := Elements.of_item(blade)
 		var a := ComboTracker.finisher(wc, blade, "HHH")
@@ -4306,13 +4307,14 @@ func _element_slam_checks(spawner: MonsterSpawner, plain: ItemData) -> void:
 		var there := foes[0].global_position
 		var marks: bool = {&"fire": foes[0].statuses.has(&"burning"), &"frost": foes[0].state == Monster.State.STUNNED and foes[0].statuses.has(&"chilled"),
 			&"earth": foes[0].statuses.has(&"off_balance"), &"holy": true, &"dark": foes[0].statuses.has(&"cursed"),
-			&"blood": foes[0].statuses.has(&"deep_wound") and foes[0].statuses.has(&"root")}[element]
+			&"blood": foes[0].statuses.has(&"deep_wound") and foes[0].statuses.has(&"root"), &"nature": foes[0].statuses.has(&"root"), &"wind": foes[0].statuses.has(&"windswept"),
+			&"bone": foes[0].statuses.has(&"splintered"), &"poison": foes[0].statuses.has(&"poisoned"), &"water": foes[0].statuses.has(&"soaked")}[element]
 		_check(first > 2.0 and foes[1].health == 500.0 and foes[2].health == 500.0 and marks, "%s: it takes who stands in it (%.1f), and leaves its mark" % [a.display_name, first])
 		await create_timer(fx.lasts()).timeout
-		_check(fx.strikes == fx.count() and fx.count() == {&"frost": 1, &"dark": 2, &"blood": 2}.get(element, 3), "%s: %d strikes" % [a.display_name, fx.strikes])
-		_check((player.health > 51.5) == (element in [&"holy", &"blood"]), "%s: health back only from light and thorns (%.1f)" % [a.display_name, player.health])
+		_check(fx.strikes == fx.count() and fx.count() == {&"frost": 1, &"dark": 2, &"blood": 2, &"nature": 2, &"bone": 2, &"poison": 4, &"water": 2}.get(element, 3), "%s: %d strikes" % [a.display_name, fx.strikes])
+		_check((player.health > 51.5) == (element in [&"holy", &"blood", &"nature"]), "%s: health back only from light and thorns (%.1f)" % [a.display_name, player.health])
 		var drawn := there.x - foes[0].global_position.x
-		_check((drawn > 8.0) == (element == &"dark"), "%s: only the shadow draws them in (%.0f px)" % [a.display_name, drawn])
+		_check((drawn > 8.0) == (element in [&"dark", &"wind"]), "%s: only the shadow and the wind draw them in (%.0f px)" % [a.display_name, drawn])
 		for m in foes:
 			m.queue_free()
 		fx.struck_at = 90.0
@@ -4429,7 +4431,7 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 	await create_timer(0.6).timeout
 	player._dash_cooldown_left = 0.0
 	# the elements: the same movement, each with its own mark
-	for set_: String in ["furnace", "bear", "storm", "beetle", "lantern", "grave", "thorn"]:
+	for set_: String in ["furnace", "bear", "storm", "beetle", "lantern", "grave", "thorn", "ivy", "jade", "ossuary", "alchemist", "tide"]:
 		var blade := load("res://data/items/%s_sword.tres" % set_) as ItemData
 		var element := Elements.of_item(blade)
 		var e := ComboTracker.finisher(wc, blade, "HLH")

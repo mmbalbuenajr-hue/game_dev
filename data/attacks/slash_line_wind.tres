@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_b5rgk"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_w6xwm"]
+[ext_resource type="Resource" path="res://data/status/windswept.tres" id="3_m11t6"]
+
+[resource]
+script = ExtResource("1_b5rgk")
+id = &"slash_line_wind"
+display_name = "Gale Slash"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"wind": 1.0
+}
+stagger_power = 2.0
+knockback = 230.0
+status_effects = Array[ExtResource("2_w6xwm")]([ExtResource("3_m11t6")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 92.0
+width = 13.0
+sweep = PackedFloat32Array()
+hitstop = 0.04
+zone_duration = 1.0
+zone_tick = 1.0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_uy7dg"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_j10ps"]
+[ext_resource type="Resource" path="res://data/status/windswept.tres" id="3_c3jce"]
+
+[resource]
+script = ExtResource("1_uy7dg")
+id = &"slam_field_wind"
+display_name = "Gale Slam"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"wind": 1.0
+}
+poise_damage = 8.0
+stagger_power = 0.8
+knockback = 0.0
+status_effects = Array[ExtResource("2_j10ps")]([ExtResource("3_c3jce")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 2
+reach = 68.0
+sweep = PackedFloat32Array()
+zone_duration = 1.65
+zone_tick = 0.55
+pull = 55.0

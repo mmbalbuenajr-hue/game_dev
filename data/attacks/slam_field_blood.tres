@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1_1lpry")
 id = &"slam_field_blood"
-display_name = "Thorn Slam"
+display_name = "Blood Slam"
 delivery = 4
 damage_scale = 0.0
 damage_split = {

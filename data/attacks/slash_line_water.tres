@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_w4urq"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ytb57"]
+[ext_resource type="Resource" path="res://data/status/soaked.tres" id="3_36skf"]
+
+[resource]
+script = ExtResource("1_w4urq")
+id = &"slash_line_water"
+display_name = "Tide Slash"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"water": 1.0
+}
+poise_damage = 9.0
+stagger_power = 1.2
+knockback = 160.0
+status_effects = Array[ExtResource("2_ytb57")]([ExtResource("3_36skf")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 86.0
+width = 13.0
+sweep = PackedFloat32Array()
+hitstop = 0.04
+zone_duration = 1.0
+zone_tick = 1.0

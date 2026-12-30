@@ -19,8 +19,18 @@ const KINDS := {
 		[], 8.0, {"crowd_control": &"stun", "cc_duration": 0.7}],
 	&"dark": ["Shadow Slash", "Black claws grab at foes and leave a curse. Everything hurts them more for five seconds.",
 		["cursed", "Cursed", &"stat", &"damage_taken", 0.2, 5.0, 1.0], 6.0, {}],
-	&"blood": ["Thorn Slash", "Thorns break out of the ground. Foes they hit keep bleeding, and each one gives you back a little health.",
+	&"blood": ["Blood Slash", "The cut opens the ground red. Foes in its way keep bleeding, and each one gives you back a little health.",
 		["deep_wound", "Deep Wound", &"dot", &"blood", 1.0, 4.0, 0.5], 6.0, {"gives_health": 3.0}],
+	&"nature": ["Ivy Slash", "Green things shoot up out of the ground in a line and hold foes in place.",
+		["held", "Held", &"stat", &"speed", 0.0, 1.8, 1.0], 8.0, {}],
+	&"wind": ["Gale Slash", "A hard wind runs ahead of the blade. It throws foes far back and leaves them easy to stun.",
+		["windswept", "Windswept", &"stat", &"poise_taken", 0.3, 4.0, 1.0], 10.0, {"knockback": 230.0, "stagger_power": 2.0, "reach": 92.0}],
+	&"bone": ["Bone Slash", "Bones burst out of the ground. Splinters stick in the armor of foes and make it weaker.",
+		["splintered", "Splintered", &"stat", &"armor_weakened", 0.25, 5.0, 1.0], 14.0, {"damage_scale": 0.25}],
+	&"poison": ["Venom Slash", "Venom boils up in a line and stays for a while. Foes in it are poisoned.",
+		["poisoned", "Poisoned", &"dot", &"poison", 1.0, 7.0, 1.0], 5.0, {"zone_tick": 0.6, "zone_duration": 1.8}],
+	&"water": ["Tide Slash", "A wave runs ahead of the blade. It pushes foes back and leaves them wet and slow.",
+		["soaked", "Soaked", &"stat", &"speed", -0.35, 4.0, 1.0], 9.0, {"knockback": 160.0, "reach": 86.0}],
 }
 
 

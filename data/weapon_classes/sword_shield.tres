@@ -41,6 +41,21 @@
 [ext_resource type="Resource" path="res://data/attacks/crescent_slash.tres" id="35_lv4f7"]
 [ext_resource type="Resource" path="res://data/attacks/crescent_slash_poison.tres" id="35_rrehd"]
 [ext_resource type="Resource" path="res://data/attacks/crescent_slash_water.tres" id="36_lvtua"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_nature.tres" id="37_b4qf2"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_wind.tres" id="38_27kb5"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_bone.tres" id="39_87o8y"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_poison.tres" id="40_3wolb"]
+[ext_resource type="Resource" path="res://data/attacks/crushing_slash_water.tres" id="41_nv03h"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_nature.tres" id="42_oi3sw"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_wind.tres" id="43_k2gfh"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_bone.tres" id="44_5r43c"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_poison.tres" id="45_8j5ok"]
+[ext_resource type="Resource" path="res://data/attacks/shield_slam_water.tres" id="46_fvw1s"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_nature.tres" id="47_ld2u3"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_wind.tres" id="48_2ai6x"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_bone.tres" id="49_usaxc"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_poison.tres" id="50_0yilt"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_water.tres" id="51_q66ml"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -61,6 +76,9 @@ element_finishers = {
 "blood/HHL": ExtResource("11_0s0ch"),
 "blood/HLH": ExtResource("24_n5udd"),
 "blood/HLL": ExtResource("31_n78qq"),
+"bone/HHH": ExtResource("44_5r43c"),
+"bone/HHL": ExtResource("39_87o8y"),
+"bone/HLH": ExtResource("49_usaxc"),
 "bone/HLL": ExtResource("34_lv4f7"),
 "dark/HHH": ExtResource("16_ukabl"),
 "dark/HHL": ExtResource("10_4t7wh"),
@@ -85,9 +103,21 @@ element_finishers = {
 "lightning/HHL": ExtResource("7_5l86k"),
 "lightning/HLH": ExtResource("20_3r1bf"),
 "lightning/HLL": ExtResource("27_g5v4q"),
+"nature/HHH": ExtResource("42_oi3sw"),
+"nature/HHL": ExtResource("37_b4qf2"),
+"nature/HLH": ExtResource("47_ld2u3"),
 "nature/HLL": ExtResource("32_jhbam"),
+"poison/HHH": ExtResource("45_8j5ok"),
+"poison/HHL": ExtResource("40_3wolb"),
+"poison/HLH": ExtResource("50_0yilt"),
 "poison/HLL": ExtResource("35_rrehd"),
+"water/HHH": ExtResource("46_fvw1s"),
+"water/HHL": ExtResource("41_nv03h"),
+"water/HLH": ExtResource("51_q66ml"),
 "water/HLL": ExtResource("36_lvtua"),
+"wind/HHH": ExtResource("43_k2gfh"),
+"wind/HHL": ExtResource("38_27kb5"),
+"wind/HLH": ExtResource("48_2ai6x"),
 "wind/HLL": ExtResource("33_n78qq")
 }
 skills = PackedStringArray("HHL", "HHH", "HLH", "HLL")

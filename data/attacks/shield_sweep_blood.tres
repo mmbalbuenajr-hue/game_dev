@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1_bcq1i")
 id = &"shield_sweep_blood"
-display_name = "Thorn Sweep"
-description = "Thorns tear at everyone the shield passes. They bleed, and each one gives you a little health."
+display_name = "Blood Sweep"
+description = "The shield tears wounds open all around you. Foes bleed, and each one gives you a little health."
 input = &"heavy"
 source = 1
 animation = &"shield_sweep"
@@ -21,7 +21,7 @@ events = {
 8: [&"dust"],
 10: [&"dust"]
 }
-callout = "Thorn Sweep!"
+callout = "Blood Sweep!"
 damage_scale = 0.8
 damage_split = {
 &"blunt": 1.0

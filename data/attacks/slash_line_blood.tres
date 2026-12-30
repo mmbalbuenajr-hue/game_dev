@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_u6v4e")
 id = &"slash_line_blood"
-display_name = "Thorn Slash"
+display_name = "Blood Slash"
 delivery = 4
 damage_scale = 0.0
 damage_split = {

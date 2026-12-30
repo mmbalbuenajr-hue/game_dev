@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_q6dl3"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_sd4t5"]
+[ext_resource type="Resource" path="res://data/status/poisoned.tres" id="3_2uskn"]
+
+[resource]
+script = ExtResource("1_q6dl3")
+id = &"slash_line_poison"
+display_name = "Venom Slash"
+delivery = 4
+damage_scale = 0.0
+damage_split = {
+&"poison": 1.0
+}
+poise_damage = 5.0
+stagger_power = 1.2
+knockback = 20.0
+status_effects = Array[ExtResource("2_sd4t5")]([ExtResource("3_2uskn")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 78.0
+width = 13.0
+sweep = PackedFloat32Array()
+hitstop = 0.04
+zone_duration = 1.8
+zone_tick = 0.6

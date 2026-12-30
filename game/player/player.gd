@@ -280,6 +280,8 @@ var boat: Boat = null
 @onready var camera: Camera2D = $Camera2D
 var _cam_follow: Vector2 # where the camera's smooth follow has got to (world)
 var _cam_offset: Vector2 = Vector2.ZERO # whole-pixel trail of the camera behind him
+var _rim_was := Vector2.INF # where the blade's point (the rim) was in the last frame of its trail
+var _looks := RandomNumberGenerator.new() # (dice for looks only)
 var _trail: WeaponTrail # the weapon's smear while an attack's trail window is open
 var _block_held: bool = false # Shift was down last step (a fresh press cancels an attack)
 ## On a fort's walkway or stairs (Fort): how high he stands. His position stays the ground below him; only
@@ -853,6 +855,19 @@ func _attack_frame(f: int) -> void:
 		_start_lunge()
 
 
+## The element that shows on the sword he wears (&"": plain steel). His shield's blows carry it too.
+func sword_element() -> StringName:
+	var blade := equipment.get_item(ItemData.Slot.PRIMARY)
+	return Elements.of_item(blade) if blade and blade.aura != &"" else &""
+
+
+## The blow's flash before him, in the color of his sword's element.
+func _flash_of(attack: AttackData, center: Vector2) -> void:
+	var fx := AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
+	if fx and sword_element() != &"":
+		fx.modulate = Color(Elements.color(sword_element()).lerp(Color.WHITE, 0.1), 0.85)
+
+
 ## The hit area of the current attack is active: deals its hits (or launches its projectile / places
 ## its zone), shows its effect, and gives the hit its weight (hitstop, shake). Returns targets hit.
 func _deliver_attack(first: bool) -> int:
@@ -860,7 +875,7 @@ func _deliver_attack(first: bool) -> int:
 	var center := body_position() + Vector2(0, -6)
 	if remote: # another player's swing: only its look and sound
 		if first:
-			AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
+			_flash_of(attack, center)
 			if attack.sound != &"":
 				_play_sound(attack.sound)
 		return 0
@@ -904,16 +919,20 @@ func _deliver_attack(first: bool) -> int:
 				# for blunt (poise) hits.
 				var split := attack.split_for(_attack_weapon)
 				var kind: StringName = split.keys()[0] if not split.is_empty() else &"blunt"
-				ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, kind,
-					h.health_damage / 6.0 + h.poise_damage / 20.0)
+				var mark := ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, kind, h.health_damage / 6.0 + h.poise_damage / 20.0)
+				if sword_element() != &"":
+					mark.tint = Elements.color(sword_element())
 				for type in Elements.ALL:
 					if type != kind and float(h.by_type.get(type, 0.0)) > 0.0:
 						ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, type, float(h.by_type[type]) / 4.0)
+				if attack.source == AttackData.Source.SECONDARY: # the shield carries what is in the sword
+					if sword_element() != &"":
+						ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, sword_element(), 0.8)
 				if attack.armor_sparks and m.data.armor > 0.0:
 					ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, &"metal", h.poise_damage / 20.0)
 	last_swing_hits = hits
 	if first:
-		AttackEffect.spawn(attack.effect, get_parent(), center + _attack_aim * 4.0, _attack_aim, _attack_aim.x < 0.0)
+		_flash_of(attack, center)
 		if attack.sound != &"":
 			_play_sound(attack.sound)
 		tool_used.emit(_attack_weapon, front_point()) # sweeps through shrubs and grass like any swing
@@ -2187,6 +2206,7 @@ func _feed_trail() -> void:
 		return
 	if _attack == null or _attack.trail_frames.x < 0 or sprite.frame < _attack.trail_frames.x \
 			or sprite.frame > _attack.trail_frames.y:
+		_rim_was = Vector2.INF
 		return
 	var shield := _attack.source == AttackData.Source.SECONDARY
 	var held := rig.off_hand if shield else rig.main_hand
@@ -2206,8 +2226,18 @@ func _feed_trail() -> void:
 		inner = held.global_transform * (tip_local * _attack.trail_inner)
 		outer = held.global_transform * tip_local
 	var item := rig.item_in(held)
-	_trail.feed(inner, outer, _attack.trail_color if item == null or item.aura == &"" else WeaponAura.trail(item), _attack.trail_seconds,
-		held.global_transform.origin if _attack.trail_arc else Vector2.INF)
+	# the element of his sword, on the blade and on the shield's rim as well: its color, and small things of it that fly off as it goes by
+	var blade := equipment.get_item(ItemData.Slot.PRIMARY)
+	var element := sword_element()
+	_trail.feed(inner, outer, WeaponAura.trail(blade) if element != &"" else _attack.trail_color if item == null or item.aura == &"" else WeaponAura.trail(item),
+		_attack.trail_seconds, held.global_transform.origin if _attack.trail_arc else Vector2.INF)
+	if element != &"" and _attack.look == &"":
+		var moved := outer - _rim_was if _rim_was != Vector2.INF else Vector2.ZERO
+		if moved.length() < 60.0:
+			var many := clampf(moved.length() / 4.5, 0.35, 5.0) * minf(get_process_delta_time() * 60.0, 2.0)
+			var at := outer - moved * _looks.randf()
+			Bits.of(self).puff(element, Vector2(at.x, global_position.y + 3.5), global_position.y + 3.5 - at.y, moved.normalized() if moved.length() > 0.5 else _attack_aim, 0.55, many)
+		_rim_was = outer
 
 
 ## Puts the camera straight on him (after a jump such as waking at camp), with no catching up.

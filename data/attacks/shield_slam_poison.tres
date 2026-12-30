@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/slam_field_poison.tres" id="1_6qyc5"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_rfyw5"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_s5m0y"]
+
+[resource]
+script = ExtResource("2_rfyw5")
+id = &"shield_slam_poison"
+display_name = "Venom Slam"
+description = "A pool of venom boils around you. It poisons everyone in it, again and again."
+input = &"heavy"
+source = 1
+animation = &"shield_slam"
+speed_scale = 1.5
+events = {
+2: [&"element_charge"],
+3: [&"windup_peak"],
+4: [&"whoosh"],
+5: [&"impact", &"element_slam", &"dust"]
+}
+sound = &"shield_slam"
+callout = "Venom Slam!"
+trail_frames = Vector2i(4, 5)
+trail_color = Color(0.6509804, 0.8392157, 0.18039216, 1)
+damage_scale = 1.2
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 34.0
+stagger_power = 2.6
+knockback = 130.0
+crowd_control = &"stun"
+cc_duration = 1.0
+interrupt_poise_bonus = 0.5
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+shape = 2
+reach = 40.0
+sweep = PackedFloat32Array()
+move_distance = 5.0
+move_frames = Vector2i(4, 5)
+stamina_cost = 14.0
+buffer_from_frame = 8
+cancel_from_frame = 10
+hitstop = 0.13
+look = &"poison"
+field = ExtResource("1_6qyc5")
+finisher_sequence = "HHH"
