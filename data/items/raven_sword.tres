@@ -15,10 +15,14 @@ icon = ExtResource("2_m80bu")
 kind = 2
 slot = 6
 use_animation = &"attack_strike"
-base_damage = 9.0
+base_damage = 7.0
 element = &"slash"
+extra_damage = {
+&"dark": 3.0
+}
 weapon_class = ExtResource("5_hjafe")
 held_texture = ExtResource("1_nps1q")
 grip = Vector2(5, 14)
+aura = &"dark"
 stow = &"hip"
 stowed_texture = ExtResource("4_3ypxr")

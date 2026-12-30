@@ -12,6 +12,7 @@ uniform float flash = 0.0;
 uniform float shift = 0.0;
 uniform float top = 4.0; // px of the picture where it begins to swing
 uniform float drop = 15.0; // and how far down it goes
+uniform float soft = 1.0; // 0: it doesn't move at all
 uniform float storm = 1.0; // the thundercloud below; 0: plain cloth
 
 varying vec2 at;
@@ -38,7 +39,7 @@ void fragment() {
 	float wave = sin(t * 1.7 - k * 3.2 + q.x * 0.045) * 1.5 + sin(t * 2.9 - k * 5.5 - q.x * 0.09) * 0.9;
 	wave += sin(t * 7.5 - k * 9.0 + q.x * 0.12) * 1.6 * stir;
 	vec2 off = vec2(wave * hem * (0.8 + stir) + pull.x * hem, (sin(t * 2.1 + q.x * 0.11) * 0.9 * (1.0 + 2.0 * stir) + pull.y) * hem);
-	p -= floor(off * fine / 3.0 + 0.5);
+	p -= floor(off * soft * fine / 3.0 + 0.5);
 	vec4 c = vec4(0.0);
 	if (p.x >= 0.0 && p.x < cell.x && p.y >= 0.0 && p.y < cell.y) {
 		c = texture(TEXTURE, (vec2(from, 0.0) + p + 0.5) * TEXTURE_PIXEL_SIZE);

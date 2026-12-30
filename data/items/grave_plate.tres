@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_plate.png" id="1_guad1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_3i1ub"]
+
+[resource]
+script = ExtResource("2_3i1ub")
+id = &"grave_plate"
+display_name = "Grave Plate"
+description = "Old steel with skulls on the shoulders."
+icon = ExtResource("1_guad1")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"grave"
+suit = "grave"

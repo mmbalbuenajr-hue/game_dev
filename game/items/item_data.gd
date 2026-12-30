@@ -124,6 +124,10 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 @export var aura: StringName = &""
 ## Armor that lives while he wears it (LivingArmor): &"storm" = cape, halo, storm-stones, sparks, shine.
 @export var living: StringName = &""
+## What a suit gives off (SuitFx): &"furnace" smoke, &"pyre" a flame on the helm, &"lantern" light at night.
+@export var fumes: StringName = &""
+## Another color for its aura than the element's (transparent: the element's own).
+@export var aura_tint: Color = Color(0, 0, 0, 0)
 ## Armor made of pieces on the smooth skeleton (CharacterRig, docs/character.md): the suit's name in data/rig/. The same on all three pieces.
 @export var suit: String = ""
 ## Weapons out of combat stance (R): where it is carried while put away. &"hip": in its scabbard at
@@ -190,13 +194,13 @@ func is_used_on_ground() -> bool:
 	return crop != &"" or water_capacity > 0
 
 
-## Its damage, a type each: ["6 slash", "4 lightning"].
+## Its damage, a type each: ["6 slash", "4 storm"].
 func damage_lines() -> PackedStringArray:
 	var out: PackedStringArray = []
 	if base_damage > 0.0:
-		out.append("%d %s" % [roundi(base_damage), element])
+		out.append("%d %s" % [roundi(base_damage), Elements.title(element).to_lower()])
 	for type: StringName in extra_damage:
-		out.append("%d %s" % [roundi(float(extra_damage[type])), type])
+		out.append("%d %s" % [roundi(float(extra_damage[type])), Elements.title(type).to_lower()])
 	return out
 
 

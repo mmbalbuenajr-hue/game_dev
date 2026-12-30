@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_plate.png" id="1_fpnyk"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_blodo"]
+
+[resource]
+script = ExtResource("2_blodo")
+id = &"bear_plate"
+display_name = "Templar Plate"
+description = "Heavy steel with white fur on the shoulders."
+icon = ExtResource("1_fpnyk")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"bear"
+warm = true
+suit = "bear"

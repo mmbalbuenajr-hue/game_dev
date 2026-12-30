@@ -35,6 +35,7 @@ const LIST: Array = [
 	"SCREENS",
 	[[&"zoom_in"], "Zoom", "Scroll up to look closer, down to see more."],
 	[[&"inventory"], "Inventory", "Gear, bag and things made by hand. Drag to move."],
+	[[&"armoury"], "Armoury", "Every armor in the game, to try on."],
 	[[&"map"], "World map", "All the ground you have explored."],
 	[[&"pause"], "Menu", "This screen. Closes open panels first."],
 	"TESTING",

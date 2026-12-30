@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pyre_sword_held.png" id="1_74l04"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pyre_sword.png" id="2_q6gqx"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_q2bw7"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pyre_sword_sheathed_held.png" id="4_ywx14"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_c7g2l"]
+
+[resource]
+script = ExtResource("3_q2bw7")
+id = &"pyre_sword"
+display_name = "Pyre Sword"
+description = "Burnt black, and still glowing in the cracks."
+icon = ExtResource("2_q6gqx")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"fire": 4.0
+}
+weapon_class = ExtResource("5_c7g2l")
+held_texture = ExtResource("1_74l04")
+grip = Vector2(5, 14)
+aura = &"fire"
+aura_tint = Color(1, 0.41568628, 0.14117648, 1)
+stow = &"hip"
+stowed_texture = ExtResource("4_ywx14")

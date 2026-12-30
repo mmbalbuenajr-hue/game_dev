@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_helm.png" id="1_ibavj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_sc7fo"]
+
+[resource]
+script = ExtResource("2_sc7fo")
+id = &"furnace_helm"
+display_name = "Furnace Helm"
+description = "You can see the fire through the bars."
+icon = ExtResource("1_ibavj")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"furnace"
+suit = "furnace"

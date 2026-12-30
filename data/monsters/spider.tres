@@ -15,8 +15,13 @@ habitat = "DARK THICKETS"
 lore = "It spins no web worth the name. It waits under roots with its legs folded, and what walks past does not walk far."
 advice = "It rears before it pounces: that is your moment. Its bite leaves venom, so take it on the shield."
 multipliers = {
+&"blood": 1.2,
 &"blunt": 1.4,
+&"dark": 0.8,
+&"earth": 1.2,
 &"fire": 1.7,
+&"frost": 1.7,
+&"holy": 1.2,
 &"lightning": 1.2,
 &"pierce": 1.0,
 &"slash": 1.0

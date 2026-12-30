@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_helm.png" id="1_5tnvt"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_6os4m"]
+
+[resource]
+script = ExtResource("2_6os4m")
+id = &"beetle_helm"
+display_name = "Horned Helm"
+description = "Two great amber horns."
+icon = ExtResource("1_5tnvt")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"beetle"
+suit = "beetle"

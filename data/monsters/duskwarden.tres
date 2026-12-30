@@ -20,8 +20,13 @@ lore = "Before there was a town there was a wood, and the wood had a keeper. It 
 advice = "Leave the violet rings before the roots come up. Fight by the shrine's light, bring fire, and don't be greedy: it has more time than you."
 max_health = 520.0
 multipliers = {
+&"blood": 0.7,
 &"blunt": 0.8,
+&"dark": 0.4,
+&"earth": 1.1,
 &"fire": 1.8,
+&"frost": 0.9,
+&"holy": 2.0,
 &"lightning": 0.8,
 &"pierce": 0.7,
 &"slash": 1.2

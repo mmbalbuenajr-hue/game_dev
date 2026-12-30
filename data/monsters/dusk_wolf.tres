@@ -18,8 +18,13 @@ lore = "The pack that didn't come home in autumn. They have come home now."
 advice = "They hit hardest where you can't see them. Carry a torch, and keep it lit."
 max_health = 44.0
 multipliers = {
+&"blood": 1.6,
 &"blunt": 1.2,
+&"dark": 0.4,
+&"earth": 1.0,
 &"fire": 1.6,
+&"frost": 0.9,
+&"holy": 2.0,
 &"lightning": 1.0,
 &"pierce": 1.3,
 &"slash": 1.0

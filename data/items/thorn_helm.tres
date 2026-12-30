@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_helm.png" id="1_vtule"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_snbqm"]
+
+[resource]
+script = ExtResource("2_snbqm")
+id = &"thorn_helm"
+display_name = "Crown of Thorns"
+description = "A black helm with a red cross that glows."
+icon = ExtResource("1_vtule")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"thorn"
+suit = "thorn"

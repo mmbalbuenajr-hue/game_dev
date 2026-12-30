@@ -19,8 +19,13 @@ lore = "Old boars sleep out the winter under the leaves. By spring the forest ha
 advice = "The moss drinks fire and dulls the edge. Points get through. Let it charge itself tired."
 max_health = 70.0
 multipliers = {
+&"blood": 1.0,
 &"blunt": 0.8,
+&"dark": 1.5,
+&"earth": 0.6,
 &"fire": 0.7,
+&"frost": 1.6,
+&"holy": 1.0,
 &"lightning": 1.5,
 &"pierce": 1.6,
 &"slash": 0.9

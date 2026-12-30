@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_sword_held.png" id="1_8m3ox"]
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_sword.png" id="2_1dj2r"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_6nbot"]
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_sword_sheathed_held.png" id="4_rhcdi"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_dvi68"]
+
+[resource]
+script = ExtResource("3_6nbot")
+id = &"beetle_sword"
+display_name = "Amber Blade"
+description = "Old tree sap, hard as steel. There is a fly in it."
+icon = ExtResource("2_1dj2r")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"earth": 4.0
+}
+weapon_class = ExtResource("5_dvi68")
+held_texture = ExtResource("1_8m3ox")
+grip = Vector2(5, 14)
+aura = &"earth"
+stow = &"hip"
+stowed_texture = ExtResource("4_rhcdi")

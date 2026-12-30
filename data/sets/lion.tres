@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_2v6pj"]
+[ext_resource type="Resource" path="res://data/items/lion_helm.tres" id="2_3jqi4"]
+[ext_resource type="Resource" path="res://data/items/lion_plate.tres" id="3_0aahf"]
+[ext_resource type="Resource" path="res://data/items/lion_greaves.tres" id="4_a25k5"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_y33gl"]
+[ext_resource type="Resource" path="res://data/items/lion_sword.tres" id="6_6ecmu"]
+[ext_resource type="Resource" path="res://data/items/lion_shield.tres" id="7_yl1fl"]
+
+[resource]
+script = ExtResource("5_y33gl")
+id = &"lion"
+display_name = "White Lion"
+pieces = Array[ExtResource("1_2v6pj")]([ExtResource("2_3jqi4"), ExtResource("3_0aahf"), ExtResource("4_a25k5")])
+weapons = Array[ExtResource("1_2v6pj")]([ExtResource("6_6ecmu"), ExtResource("7_yl1fl")])
+element = &"holy"
+about = "The king's own guard. Nobody has ever seen them run away."
+order = 8
+bonuses = {
+2: {
+&"defense": 1,
+&"offense": 2
+},
+3: {
+&"max_health": 15,
+&"offense": 1,
+&"strike_holy": 2.0
+}
+}
+bonus_text = {
+2: "+2 offense, +1 defense",
+3: "+2 light on every hit, +15 max health, +1 offense"
+}

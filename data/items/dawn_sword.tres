@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_sword_held.png" id="1_vjfa1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_sword.png" id="2_ayt70"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_l7q8g"]
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_sword_sheathed_held.png" id="4_j7dbi"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_h5h3s"]
+
+[resource]
+script = ExtResource("3_l7q8g")
+id = &"dawn_sword"
+display_name = "Dawn Blade"
+description = "It shines like the first light of the day."
+icon = ExtResource("2_ayt70")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"holy": 4.0
+}
+weapon_class = ExtResource("5_h5h3s")
+held_texture = ExtResource("1_vjfa1")
+grip = Vector2(5, 14)
+aura = &"holy"
+stow = &"hip"
+stowed_texture = ExtResource("4_j7dbi")

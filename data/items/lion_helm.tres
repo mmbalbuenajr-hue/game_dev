@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lion_helm.png" id="1_4xkqk"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_gxcql"]
+
+[resource]
+script = ExtResource("2_gxcql")
+id = &"lion_helm"
+display_name = "Lion Helm"
+description = "A white mask inside a gold mane."
+icon = ExtResource("1_4xkqk")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"lion"
+suit = "lion"

@@ -808,8 +808,9 @@ func _deliver_attack(first: bool) -> int:
 				var kind: StringName = split.keys()[0] if not split.is_empty() else &"blunt"
 				ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, kind,
 					h.health_damage / 6.0 + h.poise_damage / 20.0)
-				if float(h.by_type.get(&"lightning", 0.0)) > 0.0:
-					ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, &"lightning", float(h.by_type[&"lightning"]) / 4.0)
+				for type in Elements.ALL:
+					if type != kind and float(h.by_type.get(type, 0.0)) > 0.0:
+						ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, type, float(h.by_type[type]) / 4.0)
 				if attack.armor_sparks and m.data.armor > 0.0:
 					ImpactFx.spawn(get_parent(), _contact_point(m, center), _attack_aim, &"metal", h.poise_damage / 20.0)
 	last_swing_hits = hits
@@ -1667,6 +1668,7 @@ func _on_equipment_changed(slot: ItemData.Slot, item: ItemData) -> void:
 		if rig:
 			_put_together()
 		LivingArmor.dress(self)
+		SuitFx.dress(self)
 		if rig:
 			rig.refresh()
 	_refresh_held()
@@ -2094,7 +2096,7 @@ func _feed_trail() -> void:
 		inner = held.global_transform * (tip_local * _attack.trail_inner)
 		outer = held.global_transform * tip_local
 	var item := rig.item_in(held)
-	_trail.feed(inner, outer, _attack.trail_color if item == null or item.aura == &"" else WeaponAura.TRAIL[item.aura], _attack.trail_seconds,
+	_trail.feed(inner, outer, _attack.trail_color if item == null or item.aura == &"" else WeaponAura.trail(item), _attack.trail_seconds,
 		held.global_transform.origin if _attack.trail_arc else Vector2.INF)
 
 

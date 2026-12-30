@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_wak1h"]
+[ext_resource type="Resource" path="res://data/items/furnace_helm.tres" id="2_df4bp"]
+[ext_resource type="Resource" path="res://data/items/furnace_plate.tres" id="3_cox3h"]
+[ext_resource type="Resource" path="res://data/items/furnace_greaves.tres" id="4_kalsh"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_3majy"]
+[ext_resource type="Resource" path="res://data/items/furnace_sword.tres" id="6_hh58g"]
+[ext_resource type="Resource" path="res://data/items/furnace_shield.tres" id="7_ojqee"]
+
+[resource]
+script = ExtResource("5_3majy")
+id = &"furnace"
+display_name = "Living Furnace"
+pieces = Array[ExtResource("1_wak1h")]([ExtResource("2_df4bp"), ExtResource("3_cox3h"), ExtResource("4_kalsh")])
+weapons = Array[ExtResource("1_wak1h")]([ExtResource("6_hh58g"), ExtResource("7_ojqee")])
+element = &"fire"
+about = "A smith walked into his own fire and came out in iron."
+order = 2
+bonuses = {
+2: {
+&"defense": 3
+},
+3: {
+&"max_health": 20,
+&"strike_fire": 2.0
+}
+}
+bonus_text = {
+2: "+3 defense",
+3: "+2 fire on every hit, +20 max health"
+}

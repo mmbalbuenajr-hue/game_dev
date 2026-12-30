@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_sword_held.png" id="1_kn6or"]
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_sword.png" id="2_tv4en"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_qfyue"]
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_sword_sheathed_held.png" id="4_lwnjn"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_17yax"]
+
+[resource]
+script = ExtResource("3_qfyue")
+id = &"lantern_sword"
+display_name = "Candle Sword"
+description = "A thin blade with a warm shine."
+icon = ExtResource("2_tv4en")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"holy": 4.0
+}
+weapon_class = ExtResource("5_17yax")
+held_texture = ExtResource("1_kn6or")
+grip = Vector2(5, 14)
+aura = &"holy"
+aura_tint = Color(1, 0.8117647, 0.47843137, 1)
+stow = &"hip"
+stowed_texture = ExtResource("4_lwnjn")

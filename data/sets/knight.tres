@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_jdnpc"]
+[ext_resource type="Resource" path="res://data/items/knight_helm.tres" id="2_0vq6t"]
+[ext_resource type="Resource" path="res://data/items/knight_breastplate.tres" id="3_a80k4"]
+[ext_resource type="Resource" path="res://data/items/knight_greaves.tres" id="4_ms7r0"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_rlydx"]
+[ext_resource type="Resource" path="res://data/items/knight_sword.tres" id="6_m1i64"]
+[ext_resource type="Resource" path="res://data/items/knight_shield.tres" id="7_qc5jt"]
+
+[resource]
+script = ExtResource("5_rlydx")
+id = &"knight"
+display_name = "Knight"
+pieces = Array[ExtResource("1_jdnpc")]([ExtResource("2_0vq6t"), ExtResource("3_a80k4"), ExtResource("4_ms7r0")])
+weapons = Array[ExtResource("1_jdnpc")]([ExtResource("6_m1i64"), ExtResource("7_qc5jt")])
+about = "Plain good steel. It is what you started with."
+order = 1

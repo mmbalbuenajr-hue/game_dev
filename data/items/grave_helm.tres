@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_helm.png" id="1_cevgb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_eaynp"]
+
+[resource]
+script = ExtResource("2_eaynp")
+id = &"grave_helm"
+display_name = "Grave Hood"
+description = "A bone mask under a dusty hood."
+icon = ExtResource("1_cevgb")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"grave"
+suit = "grave"

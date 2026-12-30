@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_greaves.png" id="1_f8jbd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_bupei"]
+
+[resource]
+script = ExtResource("2_bupei")
+id = &"dawn_greaves"
+display_name = "Dawn Greaves"
+description = "Light and quick."
+icon = ExtResource("1_f8jbd")
+kind = 3
+slot = 4
+defense = 2
+endurance = 1
+armor_set = &"dawn"
+suit = "dawn"

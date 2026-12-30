@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_85ndq"]
+[ext_resource type="Resource" path="res://data/items/lantern_helm.tres" id="2_0dou5"]
+[ext_resource type="Resource" path="res://data/items/lantern_plate.tres" id="3_0b3op"]
+[ext_resource type="Resource" path="res://data/items/lantern_greaves.tres" id="4_v50xx"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_buxmh"]
+[ext_resource type="Resource" path="res://data/items/lantern_sword.tres" id="6_4alrx"]
+[ext_resource type="Resource" path="res://data/items/lantern_shield.tres" id="7_su3lb"]
+
+[resource]
+script = ExtResource("5_buxmh")
+id = &"lantern"
+display_name = "Lantern Inquisitor"
+pieces = Array[ExtResource("1_85ndq")]([ExtResource("2_0dou5"), ExtResource("3_0b3op"), ExtResource("4_v50xx")])
+weapons = Array[ExtResource("1_85ndq")]([ExtResource("6_4alrx"), ExtResource("7_su3lb")])
+element = &"holy"
+about = "He goes where it is dark, and he looks under everything."
+order = 7
+bonuses = {
+2: {
+&"precision": 3
+},
+3: {
+&"max_stamina": 15,
+&"strike_holy": 2.0
+}
+}
+bonus_text = {
+2: "+3 precision",
+3: "+2 light on every hit, +15 max stamina"
+}

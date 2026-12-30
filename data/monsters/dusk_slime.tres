@@ -18,8 +18,13 @@ lore = "It has drunk the fog, and the fog is still moving about in it."
 advice = "Stand by a light: it can't bear one. Out in the dark it is another matter."
 max_health = 24.0
 multipliers = {
+&"blood": 0.4,
 &"blunt": 0.8,
+&"dark": 0.4,
+&"earth": 0.8,
 &"fire": 1.6,
+&"frost": 1.5,
+&"holy": 2.0,
 &"lightning": 1.8,
 &"pierce": 1.0,
 &"slash": 1.3

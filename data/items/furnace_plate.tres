@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_plate.png" id="1_ln63y"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_r5cb1"]
+
+[resource]
+script = ExtResource("2_r5cb1")
+id = &"furnace_plate"
+display_name = "Furnace Plate"
+description = "Hot coals behind an iron door. Two pipes let the smoke out."
+icon = ExtResource("1_ln63y")
+kind = 3
+slot = 2
+defense = 4
+offense = 1
+armor_set = &"furnace"
+fumes = &"furnace"
+suit = "furnace"

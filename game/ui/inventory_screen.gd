@@ -22,6 +22,7 @@ const CRAFT := Rect2(0, TAB_H, 94, 128)
 const GEAR := Rect2(98, TAB_H, 180, 128)
 const BAG := Rect2(0, TAB_H + 128 + GAP + TAB_H, 278, 90)
 const PORTRAIT := Rect2(52, 10, 76, 80) ## inside the gear plate
+const ARMOURY := Rect2(200, 0, 72, 14) ## the button to the armoury, over the gear
 const ART := "res://assets/art/ui/hud/"
 const RECIPES := "res://data/recipes/"
 const FONT := StationPanel.FONT
@@ -121,7 +122,7 @@ func _place() -> void:
 
 ## Only the plates take the mouse, not the gaps between them.
 func _has_point(at: Vector2) -> bool:
-	return sort_buttons.at(at) >= 0 or CRAFT.grow(3).has_point(at) or GEAR.grow(3).has_point(at) or BAG.grow(3).has_point(at)
+	return sort_buttons.at(at) >= 0 or ARMOURY.has_point(at) or CRAFT.grow(3).has_point(at) or GEAR.grow(3).has_point(at) or BAG.grow(3).has_point(at)
 
 
 # ---------------------------------------------------------------- where things are
@@ -144,10 +145,12 @@ func recipe_rect(i: int) -> Rect2:
 	return Rect2(CRAFT.position + Vector2(9 + (i % CRAFT_COLUMNS) * STEP, 10 + (i / CRAFT_COLUMNS) * STEP), Vector2(SLOT, SLOT))
 
 
-## What is at a point: {"bag": index}, {"gear": slot}, {"recipe": i}, {"sort": by} or {}.
+## What is at a point: {"bag": index}, {"gear": slot}, {"recipe": i}, {"sort": by}, {"armoury": true} or {}.
 func thing_at(at: Vector2) -> Dictionary:
 	if sort_buttons.at(at) >= 0:
 		return {"sort": sort_buttons.at(at)}
+	if ARMOURY.has_point(at):
+		return {"armoury": true}
 	for i in bag_count():
 		if bag_rect(Inventory.HOTBAR_SIZE + i).has_point(at):
 			return {"bag": Inventory.HOTBAR_SIZE + i}
@@ -189,6 +192,8 @@ func _clicked(thing: Dictionary) -> void:
 		_player.inventory.swap(thing["bag"], _player.inventory.selected)
 	elif thing.has("recipe"):
 		craft(recipes[thing["recipe"]])
+	elif thing.has("armoury"):
+		(get_tree().get_first_node_in_group(&"armoury") as Armoury).toggle()
 	elif thing.has("sort"):
 		_player.inventory.sort(thing["sort"], Inventory.HOTBAR_SIZE)
 		_sound.play()
@@ -277,6 +282,11 @@ func _draw() -> void:
 	_draw_plate(GEAR, "KNIGHT")
 	_draw_plate(BAG, "BAG")
 	sort_buttons.draw(self, _mouse)
+	var lit := ARMOURY.has_point(_mouse)
+	draw_rect(ARMOURY, SortButtons.DARK)
+	draw_rect(ARMOURY.grow(-1), SortButtons.EDGE_LIT if lit else SortButtons.EDGE)
+	draw_rect(ARMOURY.grow(-2), SortButtons.FACE_LIT if lit else SortButtons.FACE)
+	_text("ARMOURY", ARMOURY.position + Vector2((ARMOURY.size.x - _width("ARMOURY")) / 2.0, 10), TITLE if lit else TEXT)
 	_draw_recipes()
 	_draw_gear()
 	for i in bag_count():
@@ -318,6 +328,9 @@ func _draw_gear() -> void:
 	draw_rect(box, Color("0a0908"))
 	draw_rect(box.grow(-1), Color("1f1910"))
 	draw_rect(Rect2(box.position + Vector2(1, box.size.y - 19), Vector2(box.size.x - 2, 18)), Color("2c2416"))
+	var element := Elements.of_player(_player) # what he is dressed in
+	if element != &"":
+		draw_texture(Elements.icon(element), box.position + Vector2(4, 4))
 	draw_rect(Rect2(box.get_center() + Vector2(-17, 26), Vector2(34, 4)), Color(0, 0, 0, 0.35))
 	_draw_knight(box)
 	for slot: ItemData.Slot in GEAR_SLOTS:
@@ -363,6 +376,9 @@ func _draw_tooltip() -> void:
 	if thing.has("sort"):
 		_box([[SortButtons.NAMES[thing["sort"]], TITLE]], null)
 		return
+	if thing.has("armoury"):
+		_box([["EVERY ARMOR IN THE GAME", TITLE]], null)
+		return
 	var item: ItemData = null
 	var recipe: Recipe = null
 	var stack: ItemStack = null
@@ -390,6 +406,9 @@ func _draw_tooltip() -> void:
 			stats.append("%+d %s" % [item.stat(s), String(s).left(3).to_upper()])
 	if not stats.is_empty():
 		lines.append(["   ".join(stats), GOOD])
+	var element := Elements.of_item(item)
+	if element != &"":
+		lines.append(["ELEMENT: " + Elements.title(element).to_upper(), Elements.color(element)])
 	for power in item.charm_lines():
 		lines.append([power.to_upper(), TITLE])
 	if item.eat_health > 0.0 or item.eat_stamina > 0.0:

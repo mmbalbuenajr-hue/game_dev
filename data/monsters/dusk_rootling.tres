@@ -19,8 +19,13 @@ lore = "The grudge has got into the heartwood."
 advice = "Fire, always fire. In the light its bark goes soft."
 max_health = 58.0
 multipliers = {
+&"blood": 0.4,
 &"blunt": 0.7,
+&"dark": 0.4,
+&"earth": 0.6,
 &"fire": 2.5,
+&"frost": 1.5,
+&"holy": 2.0,
 &"lightning": 0.5,
 &"pierce": 0.6,
 &"slash": 2.0

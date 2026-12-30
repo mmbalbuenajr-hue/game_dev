@@ -3,10 +3,13 @@ extends Node2D
 ## What plays on an elemental weapon while it is in his hand (ItemData.aura). &"lightning": now and then a crooked
 ## bolt runs up the blade (over a shield: from the stone to the rim), a spark leaps off it, and at night it sheds a
 ## small cold light (group night_light). A child of the held sprite, so it turns with it; one more hangs on the copy
-## that is drawn behind him. Looks only. WeaponAura.dress(sprite, its copy, item) puts it on or takes it off.
+## that is drawn behind him. The other elements (MOTES) let a few specks go from the blade: embers rise, frost sinks, blood drips. Looks only. WeaponAura.dress(sprite, its copy, item) puts it on or takes it off.
 
 ## The trail a swing leaves, by aura.
 const TRAIL := {&"lightning": Color("b3a8ff")}
+## Element -> [how many specks, how long they live, where they are drawn to (px/s2), how fast they start]
+const MOTES := {&"fire": [7, 0.7, Vector2(0, -34), 6.0], &"frost": [5, 1.1, Vector2(0, 9), 2.0], &"earth": [4, 0.7, Vector2(0, 40), 6.0],
+	&"holy": [5, 1.2, Vector2(0, -9), 3.0], &"dark": [6, 1.0, Vector2(0, -12), 4.0], &"blood": [3, 0.6, Vector2(0, 90), 0.0]}
 const CORE := Color("f6f3ff")
 const EDGE := Color("6a5cf0")
 const LIGHT := Color("8f82ff")
@@ -22,6 +25,15 @@ var _bolt: PackedVector2Array = PackedVector2Array()
 var _bolt_left: float = 0.0
 var _redraw: float = 0.0
 var _rng := RandomNumberGenerator.new() # (its own: looks must not touch the game's dice)
+
+
+## The color of an aura, and of the trail a swing leaves.
+static func tint(item: ItemData) -> Color:
+	return item.aura_tint if item.aura_tint.a > 0.0 else Elements.color(item.aura)
+
+
+static func trail(item: ItemData) -> Color:
+	return TRAIL.get(item.aura, tint(item).lerp(Color.WHITE, 0.25))
 
 
 static func dress(sprite: Sprite2D, copy: Sprite2D, item: ItemData) -> void:
@@ -62,10 +74,39 @@ func _ready() -> void:
 	_light = PointLight2D.new()
 	_light.texture = glow
 	_light.texture_scale = RADIUS / 32.0
-	_light.color = LIGHT
+	_light.color = LIGHT if kind == &"lightning" else tint(_item)
 	_light.range_item_cull_mask = 1 | Roof.LAYER
 	_light.enabled = false
 	add_child(_light)
+	if MOTES.has(kind) and _item.slot != ItemData.Slot.SECONDARY:
+		_let_go()
+
+
+## Specks off the blade, in the world's px.
+func _let_go() -> void:
+	var how: Array = MOTES[kind]
+	var s := get_parent() as Sprite2D
+	var tip := s.offset + Vector2(_item.held_texture.get_width() - 2, 1)
+	var p := CPUParticles2D.new()
+	p.name = "Motes"
+	p.amount = how[0]
+	p.lifetime = how[1]
+	p.lifetime_randomness = 0.5
+	p.local_coords = false
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_POINTS
+	var along := PackedVector2Array()
+	for i in 8:
+		along.append(tip * lerpf(0.35, 1.0, i / 7.0))
+	p.emission_points = along
+	p.gravity = how[2]
+	p.spread = 180.0
+	p.initial_velocity_max = how[3]
+	var c := tint(_item)
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	ramp.colors = PackedColorArray([Color(c.lightened(0.5), 0.0), Color(c.lightened(0.25), 0.9), Color(c.darkened(0.3), 0.0)])
+	p.color_ramp = ramp
+	add_child(p)
 
 
 func _dark() -> float:
@@ -93,7 +134,9 @@ func _process(delta: float) -> void:
 	_t += delta
 	var dark := _dark()
 	_light.enabled = dark > 0.05 and _item.slot != ItemData.Slot.SECONDARY
-	_light.energy = 0.6 * dark * (1.0 + 0.12 * sin(_t * 23.0) + (0.5 if _bolt_left > 0.0 else 0.0))
+	_light.energy = (0.6 if kind in [&"lightning", &"fire", &"holy"] else 0.35) * dark * (1.0 + 0.12 * sin(_t * 23.0) + (0.5 if _bolt_left > 0.0 else 0.0))
+	if kind != &"lightning":
+		return
 	_next -= delta
 	if _next <= 0.0:
 		_next = _rng.randf_range(0.35, 1.3)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_yv2uh"]
+[ext_resource type="Resource" path="res://data/items/thorn_helm.tres" id="2_vcsib"]
+[ext_resource type="Resource" path="res://data/items/thorn_plate.tres" id="3_iqhdd"]
+[ext_resource type="Resource" path="res://data/items/thorn_greaves.tres" id="4_oewi8"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_q3ead"]
+[ext_resource type="Resource" path="res://data/items/thorn_sword.tres" id="6_j7jfa"]
+[ext_resource type="Resource" path="res://data/items/thorn_shield.tres" id="7_j881a"]
+
+[resource]
+script = ExtResource("5_q3ead")
+id = &"thorn"
+display_name = "Blood Thorn"
+pieces = Array[ExtResource("1_yv2uh")]([ExtResource("2_vcsib"), ExtResource("3_iqhdd"), ExtResource("4_oewi8")])
+weapons = Array[ExtResource("1_yv2uh")]([ExtResource("6_j7jfa"), ExtResource("7_j881a")])
+element = &"blood"
+about = "The thorns drink what the sword spills."
+order = 12
+bonuses = {
+2: {
+&"offense": 3
+},
+3: {
+&"health_regen": 1.0,
+&"strike_blood": 2.0
+}
+}
+bonus_text = {
+2: "+3 offense",
+3: "+2 blood on every hit, +1 health a second"
+}

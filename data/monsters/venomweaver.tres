@@ -17,8 +17,13 @@ lore = "In the long heat a few of the brood turn purple and mean. Birds stop sin
 advice = "Its venom runs long. Don't trade blows: block or dodge the pounce, then strike while it gathers its legs."
 max_health = 36.0
 multipliers = {
+&"blood": 1.2,
 &"blunt": 1.4,
+&"dark": 0.8,
+&"earth": 1.2,
 &"fire": 1.7,
+&"frost": 1.7,
+&"holy": 1.2,
 &"lightning": 1.2,
 &"pierce": 1.0,
 &"slash": 1.0

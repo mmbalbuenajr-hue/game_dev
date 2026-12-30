@@ -18,8 +18,13 @@ lore = "When the ponds freeze, some slimes freeze with them, and go on moving."
 advice = "Its touch chills to the bone and slows you. Bring fire: ice has no answer to it."
 max_health = 24.0
 multipliers = {
+&"blood": 0.4,
 &"blunt": 1.4,
+&"dark": 1.0,
+&"earth": 1.6,
 &"fire": 2.2,
+&"frost": 0.2,
+&"holy": 1.0,
 &"lightning": 2.0,
 &"pierce": 0.9,
 &"slash": 0.9

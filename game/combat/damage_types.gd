@@ -12,9 +12,12 @@ const FIRE := &"fire"
 const FROST := &"frost"
 const LIGHTNING := &"lightning"
 const EARTH := &"earth"
+const HOLY := &"holy" ## Light
+const DARK := &"dark" ## Shadow
+const BLOOD := &"blood"
 
 const PHYSICAL: Array[StringName] = [SLASH, BLUNT, PIERCE]
-const ELEMENTAL: Array[StringName] = [FIRE, FROST, LIGHTNING, EARTH]
+const ELEMENTAL: Array[StringName] = [FIRE, FROST, LIGHTNING, EARTH, HOLY, DARK, BLOOD]
 
 
 static func is_physical(type: StringName) -> bool:

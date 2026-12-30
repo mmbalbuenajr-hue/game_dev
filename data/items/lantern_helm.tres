@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_helm.png" id="1_dn808"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_kvd3o"]
+
+[resource]
+script = ExtResource("2_kvd3o")
+id = &"lantern_helm"
+display_name = "Witch Hunter Hat"
+description = "A wide hat over an iron mask."
+icon = ExtResource("1_dn808")
+kind = 3
+slot = 1
+precision = 2
+defense = 2
+armor_set = &"lantern"
+suit = "lantern"

@@ -438,25 +438,33 @@ def edged(px: np.ndarray, least: int = 105) -> Image.Image:
     return Image.fromarray(out)
 
 
+GRIP = np.array([4.5, 13.5])  # where the hand is in a small picture of a blade; one more both ways with its outline
+
+
+def turned(im: np.ndarray, on: np.ndarray, box: tuple, hand: tuple, long_: float, wide: float) -> np.ndarray:
+    """A blade painted point down, brought down to the world's px, `long_` px long, point up right, the hand at GRIP. (Colors as they are, and how much is covered.)"""
+    x0, y0, x1, y1 = box
+    px = np.dstack([im, on * 255.0])[y0:y1, x0:x1].copy()
+    px[..., :3] *= px[..., 3:] / 255
+    s = long_ / (y1 - y0)
+    side, up = 18, 16
+    ang = np.radians(135)
+    inv = np.linalg.inv(np.array([[np.cos(ang), np.sin(ang)], [-np.sin(ang), np.cos(ang)]]) @ np.diag([s * wide, s]) * up)
+    off = np.array([hand[0] - x0, hand[1] - y0], float) - inv @ (GRIP * up)
+    got = np.dstack([np.asarray(Image.fromarray(px[..., k].astype(np.float32)).transform((side * up, side * up), Image.AFFINE,
+                     (inv[0, 0], inv[0, 1], off[0], inv[1, 0], inv[1, 1], off[1]), Image.BILINEAR)) for k in range(4)])
+    small = got.reshape(side, up, side, up, 4).mean((1, 3))
+    return np.dstack([np.clip(small[..., :3] / np.maximum(small[..., 3:] / 255, 0.02), 0, 255), small[..., 3]])
+
+
 def arms() -> None:
     """Sword, scabbard and shield: as the other weapons are, the world's px, grip below left and point up right."""
     im = np.asarray(Image.open(ART / "source/raven/oa_arms.png").convert("RGB")).astype(float)
     on = solid(im)
     for name, (x0, y0, x1, y1), hand, long_, wide in (("raven_sword", (30, 88, 246, 930), (138, 215), 19.0, 1.15), ("raven_sword_sheathed", (256, 88, 452, 930), (354, 300), 18.0, 1.0)):
-        px = np.dstack([im, on * 255.0])[y0:y1, x0:x1].copy()
-        px[..., :3] *= px[..., 3:] / 255
-        s = long_ / (y1 - y0)
-        side, up = 18, 16
-        want = np.array([4.5, 13.5])  # the grip in the small picture
-        ang = np.radians(135)  # the point is below in the source: turned to up right
-        inv = np.linalg.inv(np.array([[np.cos(ang), np.sin(ang)], [-np.sin(ang), np.cos(ang)]]) @ np.diag([s * wide, s]) * up)
-        off = np.array([hand[0] - x0, hand[1] - y0], float) - inv @ (want * up)
-        got = np.dstack([np.asarray(Image.fromarray(px[..., k].astype(np.float32)).transform((side * up, side * up), Image.AFFINE,
-                         (inv[0, 0], inv[0, 1], off[0], inv[1, 0], inv[1, 1], off[1]), Image.BILINEAR)) for k in range(4)])
-        small = got.reshape(side, up, side, up, 4).mean((1, 3))
-        al = np.maximum(small[..., 3:] / 255, 0.02)
+        small = turned(im, on, (x0, y0, x1, y1), hand, long_, wide)
+        al = 1.0
         edged(np.dstack([np.clip(small[..., :3] / al * 1.3, 0, 255), small[..., 3]]).astype(np.uint8), 90).save(ITEMS / f"{name}_held.png")
-        print(name, "grip", (want + 1).tolist())
         if name == "raven_sword":
             icon(np.dstack([np.clip(small[..., :3] / al, 0, 255), small[..., 3]]).astype(np.uint8), name)
     for name, box, w in (("raven_shield_held", (505, 182, 858, 910), 9), ("raven_shield_side", (906, 182, 1104, 910), 5), ("raven_shield_back", (1155, 192, 1510, 910), 9)):

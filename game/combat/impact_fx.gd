@@ -7,6 +7,7 @@ extends Node2D
 ##   blunt          — a pale shock ring popping outward round the target and dust (stagger / poise);
 ##   fire           — embers;
 ##   lightning      — small crooked bolts jumping off the wound;
+##   frost, earth, holy, dark, blood — a few specks of that element (Elements): ice chips and drops fall, light and shadow drift up;
 ##   metal          — white-hot sparks bouncing off armor (AttackData.armor_sparks), beside the hit's own;
 ##   sunder         — its armor gives: steel chips flung out and falling, a cracked plate for a beat.
 ## Pixel-drawn, frees itself. ImpactFx.spawn(parent, at, dir, kind, strength).
@@ -64,6 +65,25 @@ func _ready() -> void:
 			p.initial_velocity_max = 55.0
 			p.gravity = Vector2(0, -30)
 			p.color_ramp = _ramp(Color(1.0, 0.85, 0.3), Color(0.9, 0.2, 0.05, 0.0))
+		&"frost", &"earth", &"blood":
+			p.lifetime = 0.45
+			p.direction = Vector2(dir.x, -0.8)
+			p.spread = 50.0
+			p.initial_velocity_min = 25.0
+			p.initial_velocity_max = 60.0 + 15.0 * strength
+			p.gravity = Vector2(0, 210)
+			var c := Elements.color(kind)
+			p.color_ramp = _ramp(c.lightened(0.45) if kind == &"frost" else c.darkened(0.1), Color(c.darkened(0.45), 0.2))
+		&"holy", &"dark":
+			p.lifetime = 0.6
+			p.direction = Vector2(0, -1)
+			p.spread = 120.0
+			p.initial_velocity_min = 10.0
+			p.initial_velocity_max = 38.0
+			p.damping_min = 30.0
+			p.damping_max = 60.0
+			p.gravity = Vector2(0, -22)
+			p.color_ramp = _ramp(Elements.color(kind).lightened(0.3), Color(Elements.color(kind).darkened(0.35), 0.0))
 		_:
 			p.lifetime = 0.3
 			p.direction = dir

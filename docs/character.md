@@ -33,7 +33,7 @@ views: south, south_east, east, north_east, north; west is mirrored.
   `a` is where the neck is.
 - Per set in the json: `cloth` (shows in a gap: arms, legs), `ink` (its outline), `crisp` (how sharp its shading is), `cape` (`RigCape`: picture, five sides in a row).
 
-Sets: `knight_body` (himself: shirt, trousers, boots; whatever slot is empty shows it), `knight`, `raven` (Raven Oath), `sovereign` (Storm Sovereign). They mix freely, slot by slot.
+Sets: `knight_body` (himself: shirt, trousers, boots; whatever slot is empty shows it), `knight`, `raven` (Raven Oath), `sovereign` (Storm Sovereign), and nine element armors (docs/elements.md). They mix freely, slot by slot.
 Gear without `suit` (Slimeguard, Wolfpelt, Rootwarden: can't be made now) shows his own clothes until it gets pieces.
 
 **A new armor**: a painted turnaround (five sides of the same man in the same pose, `assets/art/rig/source/<set>/`), its outlines and a line in `SETS` (`HEADS` for the helm) in

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_shield_back.png" id="1_gbwfs"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_shield_side.png" id="2_la8sh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_shield_held.png" id="3_0x2kp"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_shield.png" id="4_kftt2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_drysg"]
+
+[resource]
+script = ExtResource("5_drysg")
+id = &"furnace_shield"
+display_name = "Oven Door"
+description = "The door of an old forge. It still burns inside."
+icon = ExtResource("4_kftt2")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_0x2kp")
+held_side = ExtResource("2_la8sh")
+held_back = ExtResource("1_gbwfs")
+stow = &"back"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_greaves.png" id="1_7m2lr"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_h2cnj"]
+
+[resource]
+script = ExtResource("2_h2cnj")
+id = &"beetle_greaves"
+display_name = "Shell Greaves"
+description = "Smooth plates that slide over each other."
+icon = ExtResource("1_7m2lr")
+kind = 3
+slot = 4
+defense = 2
+endurance = 1
+armor_set = &"beetle"
+suit = "beetle"

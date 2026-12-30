@@ -1347,6 +1347,7 @@ func _run() -> void:
 	_check(not paused and craft_panel.is_in_group(&"esc_closes"), "it closes (Esc too) and the game goes on")
 
 	await _storm_gear_checks()
+	await _armoury_checks()
 
 	# Armour sets: bonuses for pieces of one set worn together; the worn look changes.
 	var equipment := player.equipment
@@ -4170,7 +4171,7 @@ func _storm_gear_checks() -> void:
 		moves = moves and CharacterMoves.has(bare) and is_equal_approx(CharacterMoves.length(bare), plain.get_frame_count(clip))
 	_check(moves, "every clip has its smooth moves, as long as its frames")
 	var pictures := true
-	for set_: String in ["knight_body", "knight", "raven", "sovereign"]:
+	for set_: String in ["knight_body", "knight", "raven", "sovereign", "furnace", "pyre", "bear", "beetle", "lantern", "lion", "dawn", "grave", "thorn"]:
 		for view: String in made._book(set_)["views"]:
 			for piece: String in made._book(set_)["views"][view]:
 				pictures = pictures and ResourceLoader.exists("res://assets/art/rig/%s/%s/%s.png" % [set_, view, piece])
@@ -4219,13 +4220,67 @@ func _storm_gear_checks() -> void:
 		hurt[foe] = [DamageCalc.resolve(cut, sword, d, 0, 0, rng).health_damage, DamageCalc.resolve(cut, old, d, 0, 0, rng).health_damage]
 	_check(hurt["slime"][0] > hurt["slime"][1] and hurt["rootling"][0] < hurt["rootling"][1],
 		"the Storm Sword beats the plain one on a slime, not on a rootling (%s)" % str(hurt))
-	_check(sword.damage_lines() == PackedStringArray(["6 slash", "3 lightning"]), "both kinds of damage are told (%s)" % str(sword.damage_lines()))
+	_check(sword.damage_lines() == PackedStringArray(["6 slash", "3 storm"]), "both kinds of damage are told (%s)" % str(sword.damage_lines()))
 	for slot: ItemData.Slot in slots:
 		eq.equip(before[slot])
 	player.set_combat_stance(stance, false)
 	await process_frame
 	_check(LivingArmor.of(player) == null and (player.get_node(^"ChestLayer") as Node2D).scale == Vector2.ONE and RigCape.of(player) == null, "no cape, no halo left")
 	_check(player.rig.main_hand.get_node_or_null(^"Aura") == null and rig_wears(CharacterRig.of(player), "knight", "knight", "knight"), "taken off, all is as it was")
+
+
+## The armoury (F4): every set with its element, put on and off without touching the bag; the elements in a fight.
+func _armoury_checks() -> void:
+	var a := get_first_node_in_group(&"armoury") as Armoury
+	var eq := player.equipment
+	var before := {}
+	for slot: ItemData.Slot in Equipment.SLOTS:
+		before[slot] = eq.get_item(slot)
+	var bag := func() -> int:
+		var n := 0
+		for i in player.inventory.size:
+			n += player.inventory.get_stack(i).count if not player.inventory.get_stack(i).is_empty() else 0
+		return n
+	var carried: int = bag.call()
+	_check(Armoury.sets().size() == 12 and Armoury.sets()[0].id == &"knight", "twelve suits in the armoury (%d)" % Armoury.sets().size())
+	a.toggle()
+	await process_frame
+	await process_frame
+	_check(a.visible and a.is_in_group(&"esc_closes") and a.current().id == &"knight", "it opens on what he wears")
+	for i in Armoury.sets().size():
+		var s := Armoury.sets()[i]
+		a.choose(i)
+		a.wear_all()
+		await process_frame
+		await process_frame
+		var whole := Armoury.things(s).size() == 5 and a.wears_all() and Armoury.things(s).all(func(t: ItemData) -> bool: return t.icon != null and t.description != "")
+		if s.id == &"knight":
+			whole = whole and s.element == &""
+		else:
+			whole = whole and Elements.of_player(player) == s.element and float(eq.strikes().get(s.element, 0.0)) == 2.0 \
+				and s.weapons[0].extra_damage.has(s.element) and s.weapons[0].aura == s.element and Elements.icon(s.element) != null and s.bonus_text.size() == 2
+		whole = whole and CharacterRig.of(player).worn[ItemData.Slot.CHEST] == s.pieces[1].suit and a._rig.worn[ItemData.Slot.HEAD] == s.pieces[0].suit
+		_check(whole, "%s: five things, worn and shown, element %s" % [s.display_name, s.element])
+		if s.id == &"furnace":
+			_check(SuitFx.of(player) != null and SuitFx.of(player)._smoke.size() == 2, "the furnace smokes")
+	_check(SuitFx.of(player) == null and bag.call() == carried, "nothing of it ends up in the bag (%d, before %d)" % [bag.call(), carried])
+	a.wear(a.current().pieces[0])
+	_check(eq.get_item(ItemData.Slot.HEAD) == null, "a second click takes it off")
+	eq.equip(load("res://data/items/gel_hood.tres"))
+	a.wear(a.current().pieces[0])
+	_check(bag.call() == carried + 1, "what isn't the armoury's goes to his bag")
+	player.inventory.take(load("res://data/items/gel_hood.tres"), 1)
+	a.toggle()
+	_check(not a.visible, "and it shuts")
+	for file in ResourceLoader.list_directory("res://data/monsters/"):
+		var m := load("res://data/monsters/" + file) as MonsterData
+		_check(m == null or Elements.ALL.all(func(e: StringName) -> bool: return m.multipliers.has(e)), "%s has a number for every element" % file)
+	_check(Armoury.best_against(&"holy").size() >= 7 and Armoury.best_against(&"blood").has("Wild Boar"), "light is for the Long Dusk, blood for beasts")
+	for slot: ItemData.Slot in before:
+		eq.unequip(slot)
+		if before[slot]:
+			eq.equip(before[slot])
+	await process_frame
 
 
 ## Shield Slam, the shield chain's finisher (HHH), against training dummies made from the rootling:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pyre_greaves.png" id="1_a23uh"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_pxrgs"]
+
+[resource]
+script = ExtResource("2_pxrgs")
+id = &"pyre_greaves"
+display_name = "Charred Greaves"
+description = "The cloth burns, but never burns away."
+icon = ExtResource("1_a23uh")
+kind = 3
+slot = 4
+defense = 2
+endurance = 1
+armor_set = &"pyre"
+suit = "pyre"

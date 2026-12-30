@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_bg4q1"]
+[ext_resource type="Resource" path="res://data/items/pyre_helm.tres" id="2_ak8qc"]
+[ext_resource type="Resource" path="res://data/items/pyre_plate.tres" id="3_wmv7x"]
+[ext_resource type="Resource" path="res://data/items/pyre_greaves.tres" id="4_gjf02"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_f4iow"]
+[ext_resource type="Resource" path="res://data/items/pyre_sword.tres" id="6_i0hyw"]
+[ext_resource type="Resource" path="res://data/items/pyre_shield.tres" id="7_58p5q"]
+
+[resource]
+script = ExtResource("5_f4iow")
+id = &"pyre"
+display_name = "Pyre Knight"
+pieces = Array[ExtResource("1_bg4q1")]([ExtResource("2_ak8qc"), ExtResource("3_wmv7x"), ExtResource("4_gjf02")])
+weapons = Array[ExtResource("1_bg4q1")]([ExtResource("6_i0hyw"), ExtResource("7_58p5q")])
+element = &"fire"
+about = "They burned him for a crime he did not do. He stood up again."
+order = 3
+bonuses = {
+2: {
+&"offense": 2
+},
+3: {
+&"max_health": 10,
+&"offense": 2,
+&"strike_fire": 2.0
+}
+}
+bonus_text = {
+2: "+2 offense",
+3: "+2 fire on every hit, +2 offense, +10 max health"
+}

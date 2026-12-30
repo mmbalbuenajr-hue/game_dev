@@ -5,12 +5,18 @@
 [ext_resource type="Resource" path="res://data/items/storm_plate.tres" id="3_sbwhd"]
 [ext_resource type="Resource" path="res://data/items/storm_greaves.tres" id="4_t1lg0"]
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_uppmp"]
+[ext_resource type="Resource" path="res://data/items/storm_sword.tres" id="6_sbwhd"]
+[ext_resource type="Resource" path="res://data/items/storm_shield.tres" id="7_t1lg0"]
 
 [resource]
 script = ExtResource("5_uppmp")
 id = &"storm"
 display_name = "Storm Sovereign"
 pieces = Array[ExtResource("1_pnd0v")]([ExtResource("2_1w53c"), ExtResource("3_sbwhd"), ExtResource("4_t1lg0")])
+weapons = Array[ExtResource("1_pnd0v")]([ExtResource("6_sbwhd"), ExtResource("7_t1lg0")])
+element = &"lightning"
+about = "The king of storms wore this. The clouds still follow it."
+order = 5
 bonuses = {
 2: {
 &"precision": 3
@@ -22,5 +28,5 @@ bonuses = {
 }
 bonus_text = {
 2: "+3 precision",
-3: "+2 lightning on every hit, +15 max stamina"
+3: "+2 storm on every hit, +15 max stamina"
 }

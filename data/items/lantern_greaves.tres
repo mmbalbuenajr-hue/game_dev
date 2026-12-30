@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_greaves.png" id="1_b61kk"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_xbjgy"]
+
+[resource]
+script = ExtResource("2_xbjgy")
+id = &"lantern_greaves"
+display_name = "Inquisitor Boots"
+description = "Good boots for long roads."
+icon = ExtResource("1_b61kk")
+kind = 3
+slot = 4
+defense = 2
+endurance = 1
+armor_set = &"lantern"
+suit = "lantern"

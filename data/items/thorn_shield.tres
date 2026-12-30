@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_shield_back.png" id="1_ae0r0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_shield_side.png" id="2_1fg8x"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_shield_held.png" id="3_c3uft"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_shield.png" id="4_i1rys"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_xtgem"]
+
+[resource]
+script = ExtResource("5_xtgem")
+id = &"thorn_shield"
+display_name = "Thorn Shield"
+description = "A red stone inside a ring of thorns."
+icon = ExtResource("4_i1rys")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_c3uft")
+held_side = ExtResource("2_1fg8x")
+held_back = ExtResource("1_ae0r0")
+stow = &"back"

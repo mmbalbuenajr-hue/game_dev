@@ -8,10 +8,45 @@ extends Resource
 @export var id: StringName
 @export var display_name: String = ""
 @export var pieces: Array[ItemData] = []
+## The sword and the shield that go with it (they don't count as pieces).
+@export var weapons: Array[ItemData] = []
+## Its element (Elements), &"" = none; a line about it; its place in the armoury (Armoury; 0: not in it).
+@export var element: StringName = &""
+@export_multiline var about: String = ""
+@export var order: int = 0
 ## Pieces worn -> {stat: amount}, e.g. {2: {&"defense": 2}, 3: {...}, 5: {...}}.
 @export var bonuses: Dictionary = {}
 ## One line per tier for the crafting panel, e.g. {2: "+2 Defense"}.
 @export var bonus_text: Dictionary = {}
+
+
+static var _all: Array[ArmorSet] = []
+
+
+## Every set there is (data/sets/), in the armoury's order.
+static func all() -> Array[ArmorSet]:
+	if _all.is_empty():
+		for file in ResourceLoader.list_directory("res://data/sets/"):
+			var s := load("res://data/sets/" + file) as ArmorSet
+			if s:
+				_all.append(s)
+		_all.sort_custom(func(a: ArmorSet, b: ArmorSet) -> bool: return a.order < b.order)
+	return _all
+
+
+static func named(id: StringName) -> ArmorSet:
+	for s in all():
+		if s.id == id:
+			return s
+	return null
+
+
+## The set a piece or a weapon belongs to.
+static func holding(item: ItemData) -> ArmorSet:
+	for s in all():
+		if s.pieces.has(item) or s.weapons.has(item):
+			return s
+	return null
 
 
 ## The bonus stats for wearing `worn` of its pieces (every tier reached adds up).

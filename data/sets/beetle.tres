@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_iydcu"]
+[ext_resource type="Resource" path="res://data/items/beetle_helm.tres" id="2_7paue"]
+[ext_resource type="Resource" path="res://data/items/beetle_plate.tres" id="3_ocayu"]
+[ext_resource type="Resource" path="res://data/items/beetle_greaves.tres" id="4_8lkle"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_lwxig"]
+[ext_resource type="Resource" path="res://data/items/beetle_sword.tres" id="6_pmtpl"]
+[ext_resource type="Resource" path="res://data/items/beetle_shield.tres" id="7_wod7e"]
+
+[resource]
+script = ExtResource("5_lwxig")
+id = &"beetle"
+display_name = "Amber Beetle"
+pieces = Array[ExtResource("1_iydcu")]([ExtResource("2_7paue"), ExtResource("3_ocayu"), ExtResource("4_8lkle")])
+weapons = Array[ExtResource("1_iydcu")]([ExtResource("6_pmtpl"), ExtResource("7_wod7e")])
+element = &"earth"
+about = "Made from the shell of a beetle as big as a house."
+order = 6
+bonuses = {
+2: {
+&"defense": 2,
+&"mobility": 1
+},
+3: {
+&"defense": 2,
+&"max_stamina": 10,
+&"strike_earth": 2.0
+}
+}
+bonus_text = {
+2: "+2 defense, +1 mobility",
+3: "+2 earth on every hit, +2 defense, +10 max stamina"
+}

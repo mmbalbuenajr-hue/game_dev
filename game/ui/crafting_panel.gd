@@ -298,7 +298,13 @@ func _draw_detail(recipe: Recipe, at: Vector2) -> void:
 		var twice := item.icon.get_size() * 2.0
 		draw_texture_rect(item.icon, Rect2((at + Vector2(16, 16) - twice / 2.0).round(), twice), false)
 	UiFrame.text(self, item.display_name.to_upper() + ("  x%d" % recipe.result_count if recipe.result_count > 1 else ""), at + Vector2(40, 10), UiFrame.CREAM_LIT)
-	UiFrame.text(self, String(ItemData.SLOT_NAMES.get(item.slot, "")).to_upper(), at + Vector2(40, 21), UiFrame.DIM)
+	var element := Elements.of_item(item)
+	var place := String(ItemData.SLOT_NAMES.get(item.slot, "")).to_upper()
+	UiFrame.text(self, place, at + Vector2(40, 21), UiFrame.DIM)
+	if element != &"":
+		var x := at.x + 48 + UiFrame.FONT.get_string_size(place, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFrame.FONT_SIZE).x
+		draw_texture(Elements.icon(element), Vector2(x, at.y + 12))
+		UiFrame.text(self, Elements.title(element).to_upper(), Vector2(x + 14, at.y + 21), Elements.color(element))
 	var stats: Array[String] = []
 	for s: StringName in ItemData.STATS:
 		var v := item.stat(s)

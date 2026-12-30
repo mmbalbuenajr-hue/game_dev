@@ -7,8 +7,8 @@ extends MenuPage
 const LIST_W := 122.0
 const ROW_H := 12.0
 const ROWS := 12 ## kinds the list shows at once
-const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire", &"lightning"]
-const SHORT := {&"lightning": "STORM"} ## a name that fits
+const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood"]
+const SHORT := {&"lightning": "STORM", &"holy": "LIGHT", &"dark": "SHADOW"} ## as Elements calls them
 ## Damage multiplier from -> how many pips (under the last: it shrugs it off).
 const PIPS: Array = [[1.75, 3], [1.15, 2], [0.95, 1]]
 const FACINGS: Array[StringName] = [&"south", &"east", &"north", &"west"]
@@ -116,20 +116,20 @@ func _draw_known(data: MonsterData, page: Rect2) -> void:
 	# weaknesses
 	heading("WEAKNESS", Vector2(x, y), w)
 	y += 5
-	var cell := w / ELEMENTS.size()
+	var cell := w / 5.0
 	for i in ELEMENTS.size():
-		var at := Vector2(x + i * cell, y)
+		var at := Vector2(x + (i % 5) * cell, y + (i / 5) * 23)
 		var n := pips(float(data.multipliers.get(ELEMENTS[i], 1.0)))
-		plate(Rect2(at, Vector2(cell - 4, 27)), Color(0.12, 0.1, 0.08, 0.8), GOLD if n == 3 else LINE)
-		draw_texture(art("icon_" + String(ELEMENTS[i])), at + Vector2(4, 3))
-		text(SHORT.get(ELEMENTS[i], String(ELEMENTS[i]).to_upper()), at + Vector2(19, 11), CREAM if n > 0 else DIM)
+		plate(Rect2(at, Vector2(cell - 4, 21)), Color(0.12, 0.1, 0.08, 0.8), GOLD if n == 3 else LINE)
+		draw_texture(art("icon_" + String(ELEMENTS[i])), at + Vector2(3, 5))
+		text(SHORT.get(ELEMENTS[i], String(ELEMENTS[i]).to_upper()), at + Vector2(16, 9), CREAM if n > 0 else DIM)
 		if n == 0:
-			text("RESISTS", at + Vector2(19, 22), RED)
+			text("RESIST", at + Vector2(16, 18), RED)
 		for p in 3 if n > 0 else 0:
-			var c := at + Vector2(22 + p * 9, 19)
+			var c := at + Vector2(19 + p * 8, 15)
 			var fill := (GOLD if n < 3 else Color("ff9a3c")) if p < n else Color("2b2824")
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(4, 0), c + Vector2(0, 4), c + Vector2(-4, 0)]), fill)
-	y += 41
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -3), c + Vector2(3, 0), c + Vector2(0, 3), c + Vector2(-3, 0)]), fill)
+	y += 58
 	# strength
 	var facts: Array = [["HEALTH", str(roundi(data.max_health))], ["ATTACK", str(roundi(data.damage))],
 		["ARMOR", str(roundi(data.armor)) if data.armor > 0.0 else "-"], ["SPEED", _speed(data.chase_speed)],

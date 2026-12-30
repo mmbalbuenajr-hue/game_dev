@@ -17,8 +17,13 @@ lore = "You feel the thread across your face before you see it."
 advice = "Its venom is as bad as ever. Fight it at a shrine or by a lantern."
 max_health = 34.0
 multipliers = {
+&"blood": 1.2,
 &"blunt": 1.4,
+&"dark": 0.4,
+&"earth": 1.2,
 &"fire": 1.7,
+&"frost": 1.7,
+&"holy": 2.0,
 &"lightning": 1.2,
 &"pierce": 1.0,
 &"slash": 1.0

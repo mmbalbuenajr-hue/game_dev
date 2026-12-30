@@ -16,6 +16,7 @@ func _ready() -> void:
 	add_child(OldGraveyard.new())
 	$HUD.add_child(RelationDebugPanel.new())
 	$HUD.add_child(RigBench.new())
+	$HUD.add_child(Armoury.new())
 	var graves := Gravestones.new()
 	graves.name = "Gravestones"
 	map.add_child(graves)

@@ -17,8 +17,13 @@ lore = "The Whisperwood packs once kept clear of men. Since the camp was left, t
 advice = "It bites where it aimed: step aside, then strike. Points and fire hurt it most. Don't let the pack get round you."
 max_health = 26.0
 multipliers = {
+&"blood": 1.6,
 &"blunt": 1.2,
+&"dark": 1.3,
+&"earth": 1.0,
 &"fire": 1.4,
+&"frost": 0.9,
+&"holy": 1.0,
 &"lightning": 1.0,
 &"pierce": 1.3,
 &"slash": 1.0

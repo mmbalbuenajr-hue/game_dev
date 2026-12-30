@@ -47,6 +47,7 @@ func _ready() -> void:
 	cloth.set_shader_parameter(&"top", float(_data["top"]))
 	cloth.set_shader_parameter(&"drop", float(_data["long"]))
 	cloth.set_shader_parameter(&"storm", float(_data["storm"]))
+	cloth.set_shader_parameter(&"soft", 0.0 if _data.get("stiff", false) else 1.0)
 	_back = _hang(player.get_node(^"BehindBody"), 0)
 	_front = _hang(player, player.get_node(^"HeadLayer").get_index())
 
@@ -85,9 +86,11 @@ func _process(delta: float) -> void:
 	if weather and not Home.sheltered(get_tree(), at):
 		wind = weather.wind
 	var to := Vector2(-speed.x * 0.085 + wind * 5.0, minf(-absf(speed.x) * 0.045 - speed.y * 0.05, 3.0))
+	if _data.get("stiff", false): # (a shell, iron: it doesn't wave)
+		to = Vector2.ZERO
 	_pull = _pull.lerp(to.clampf(-14.0, 14.0), 1.0 - exp(-delta * 6.0))
 	var flip := String(player.facing).ends_with("west")
-	cloth.set_shader_parameter(&"stir", clampf(speed.length() / 130.0 + wind * 0.35, 0.12, 1.0))
+	cloth.set_shader_parameter(&"stir", 0.0 if _data.get("stiff", false) else clampf(speed.length() / 130.0 + wind * 0.35, 0.12, 1.0))
 	cloth.set_shader_parameter(&"pull", _pull * Vector2(-1.0 if flip else 1.0, 1.0))
 	var cape := _front if away else _back
 	cape.frame = SIDES.get(String(player.facing), 0)

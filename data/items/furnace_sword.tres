@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_sword_held.png" id="1_888e0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_sword.png" id="2_eb1pl"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_402wm"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_sword_sheathed_held.png" id="4_jpmgt"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_2hjxt"]
+
+[resource]
+script = ExtResource("3_402wm")
+id = &"furnace_sword"
+display_name = "Hearth Blade"
+description = "It never cooled after it was made."
+icon = ExtResource("2_eb1pl")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"fire": 4.0
+}
+weapon_class = ExtResource("5_2hjxt")
+held_texture = ExtResource("1_888e0")
+grip = Vector2(5, 14)
+aura = &"fire"
+aura_tint = Color(1, 0.6039216, 0.22745098, 1)
+stow = &"hip"
+stowed_texture = ExtResource("4_jpmgt")

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_sword_held.png" id="1_5n73b"]
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_sword.png" id="2_i4u5f"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_547w4"]
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_sword_sheathed_held.png" id="4_44cs7"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_2u7ft"]
+
+[resource]
+script = ExtResource("3_547w4")
+id = &"grave_sword"
+display_name = "Tomb Blade"
+description = "A pale green light sits on the edge."
+icon = ExtResource("2_i4u5f")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"dark": 4.0
+}
+weapon_class = ExtResource("5_2u7ft")
+held_texture = ExtResource("1_5n73b")
+grip = Vector2(5, 14)
+aura = &"dark"
+aura_tint = Color(0.62352943, 0.8784314, 0.7058824, 1)
+stow = &"hip"
+stowed_texture = ExtResource("4_44cs7")

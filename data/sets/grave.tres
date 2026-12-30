@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ArmorSet" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_xh8j8"]
+[ext_resource type="Resource" path="res://data/items/grave_helm.tres" id="2_5uwbr"]
+[ext_resource type="Resource" path="res://data/items/grave_plate.tres" id="3_a0dtq"]
+[ext_resource type="Resource" path="res://data/items/grave_greaves.tres" id="4_cj0xe"]
+[ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_ae78c"]
+[ext_resource type="Resource" path="res://data/items/grave_sword.tres" id="6_whrvg"]
+[ext_resource type="Resource" path="res://data/items/grave_shield.tres" id="7_5ljck"]
+
+[resource]
+script = ExtResource("5_ae78c")
+id = &"grave"
+display_name = "Grave Keeper"
+pieces = Array[ExtResource("1_xh8j8")]([ExtResource("2_5uwbr"), ExtResource("3_a0dtq"), ExtResource("4_cj0xe")])
+weapons = Array[ExtResource("1_xh8j8")]([ExtResource("6_whrvg"), ExtResource("7_5ljck")])
+element = &"dark"
+about = "He keeps the dead in their graves. Most of them."
+order = 11
+bonuses = {
+2: {
+&"precision": 2
+},
+3: {
+&"health_regen": 0.5,
+&"offense": 1,
+&"strike_dark": 2.0
+}
+}
+bonus_text = {
+2: "+2 precision",
+3: "+2 shadow on every hit, +0.5 health a second, +1 offense"
+}

@@ -12,7 +12,7 @@ const SLOTS: Array[ItemData.Slot] = [
 	ItemData.Slot.RING, ItemData.Slot.AMULET,
 ]
 
-## Sets whose bonuses count (data/sets/), given by the build.
+## Sets whose bonuses count: every one in data/sets/ (ArmorSet.all).
 @export var armor_sets: Array[ArmorSet] = []
 
 ## What a good meal adds while it lasts (Player.meal): counted like a set bonus.
@@ -23,6 +23,12 @@ var song: Dictionary = {}
 var whet: Dictionary = {} ## what a fresh edge gives (Player.whet)
 
 var _items: Dictionary = {} # ItemData.Slot -> ItemData
+
+
+func _ready() -> void:
+	for s in ArmorSet.all():
+		if not armor_sets.has(s):
+			armor_sets.append(s)
 
 
 func get_item(slot: ItemData.Slot) -> ItemData:

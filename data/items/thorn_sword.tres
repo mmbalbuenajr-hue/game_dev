@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_sword_held.png" id="1_viyl5"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_sword.png" id="2_mmqm2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_q754y"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_sword_sheathed_held.png" id="4_rju7b"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_ack3q"]
+
+[resource]
+script = ExtResource("3_q754y")
+id = &"thorn_sword"
+display_name = "Rose Blade"
+description = "Red as the flower, and just as sharp."
+icon = ExtResource("2_mmqm2")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"slash"
+extra_damage = {
+&"blood": 4.0
+}
+weapon_class = ExtResource("5_ack3q")
+held_texture = ExtResource("1_viyl5")
+grip = Vector2(5, 14)
+aura = &"blood"
+stow = &"hip"
+stowed_texture = ExtResource("4_rju7b")
