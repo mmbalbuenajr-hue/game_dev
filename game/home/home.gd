@@ -1774,13 +1774,13 @@ func room_of(tile: Vector2i) -> Dictionary:
 	return {"tiles": tiles, "pieces": keys.keys(), "doors": doors.size()}
 
 
-## On the maps: tile -> colour.
+## On the maps: tile -> what is there (Minimap.FLOOR, WALL, DOOR).
 func map_tiles() -> Dictionary:
 	var out := {}
 	for t: Vector2i in _at[Furnishing.Layer.FLOOR]:
-		out[t] = Color("5a3d28")
+		out[t] = Minimap.FLOOR
 	for t: Vector2i in _at[Furnishing.Layer.WALL]:
-		out[t] = Color("c99a5f") if wall_at(t) != &"door" else Color("6d4a2c")
+		out[t] = Minimap.WALL if wall_at(t) != &"door" else Minimap.DOOR
 	return out
 
 

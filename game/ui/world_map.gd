@@ -1,37 +1,34 @@
 class_name WorldMap
 extends Control
-## Full world map (M, or the button on the minimap's corner), in the
-## settings screen's dark medieval frame. Shows everything explored so far (the minimap's picture,
-## group minimap), tilled plots, the camp icons with the camp's name, and the player's arrow;
-## unexplored land stays dark. The wheel (or = / -) looks closer or shows more, up to the whole land; drag it, or
-## W A S D, to look elsewhere. The game pauses while it is open. M or Esc closes it (Esc via the
+## Full world map (M, or the button on the minimap's ring) in a frame of forged iron. Everything he has seen so far, painted on old parchment
+## (MapLand, the minimap's squares), dark leather where he hasn't been; painted signs (MapArt) for the bonfire, the boat, dens he heard of and, closer
+## up, each house of the town by its trade; what the mouse is on is named on the lower plate. The wheel (or = / -) looks closer or shows more, up to
+## the whole land; drag it, or W A S D, to look elsewhere. The game pauses while it is open. M or Esc closes it (Esc via the
 ## SettingsMenu, which first closes anything in group esc_closes). Group: world_map.
 
-const RIBBON := preload("res://assets/art/ui/settings/ribbon.png")
 ## Pixels a tile, from the whole land to up close (at the usual 2x window 1.5 is 3 screen pixels a tile).
-const SCALES: Array[float] = [0.4, 0.75, 1.5, 3.0]
-const FRAME_PAD := Vector2(8, 22) # map inside the panel: left/right, top (under the banner)
-const FOOTER := 14.0
-const MARGIN := Vector2(14, 14) # panel to the edge of the screen
+const SCALES: Array[float] = [0.42, 0.75, 1.5, 3.0, 5.0]
+## The hole in the frame, and its two plates (MapArt.FRAME, 640 x 360); the skull hangs in the middle of the upper one.
+const HOLE := Rect2(22, 41, 596, 291)
+const PLATES: Array[Rect2] = [Rect2(214, 21, 94, 25), Rect2(332, 21, 94, 25), Rect2(272, 326, 96, 19)]
 const DRAW_MS := 6.0 # a frame, for squares of the map not drawn yet
-const BACKDROP := Color(0.02, 0.03, 0.04, 0.72)
-const PANEL := Color("182029")
-const PANEL_LIT := Color("242e3a")
-const PANEL_DARK := Color("10151b")
-const INK := Color("0c1014")
-const CREAM := Color("caa982")
-const DIM := Color("6f6455")
-const UNEXPLORED := Color("0e1115")
-const PLOT := Color("6a3f24")
-const PLOT_WET := Color("3c2414")
-const FONT_SIZE := 8
+const BACKDROP := Color(0.02, 0.017, 0.013, 0.93)
+const BONE := Color("e2d3ae")
+const DIM := Color("a08d68")
+const PIN := 28.0 # a sign's height, with the room round it
+const HOUSES_FROM := 2.5 ## px a tile: from here on the houses are marked
+const NAMES_FROM := 4.0 ## and named
 
-var _font: Font
 var _minimap: Minimap
 var _paused_by_me: bool = false
 var _zoom: int = 2
 var _middle := Vector2.ZERO # the spot of the land in the middle, in tiles
 var _dragging := false
+var _land: MapLand
+var _marks: Node2D
+var _frame: Node2D
+var _signs: Array = [] # [sign, where on the screen, its name], as last drawn
+var _under: String = "" # what the mouse is on
 
 
 func _ready() -> void:
@@ -40,7 +37,6 @@ func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_font = get_theme_font(&"font", &"Label")
 	visibility_changed.connect(_on_visibility_changed)
 
 
@@ -50,9 +46,20 @@ func open() -> void:
 	_minimap = get_tree().get_first_node_in_group(&"minimap") as Minimap
 	if _minimap == null or _minimap.known_pages().is_empty():
 		return
-	_middle = _minimap.player().global_position / Minimap.TILE
+	if _land == null:
+		_land = MapLand.new(_minimap, false)
+		_land.position = HOLE.position
+		_land.size = HOLE.size
+		_land.clip_contents = true
+		add_child(_land)
+		_marks = RoundButton.painted(self, _draw_marks)
+		_frame = RoundButton.painted(self, _draw_frame)
+		_marks.show_behind_parent = false
+		_frame.show_behind_parent = false
 	_zoom = 2
 	visible = true
+	look(_minimap.player().global_position / Minimap.TILE)
+	_name_under(to_map(_minimap.player().global_position))
 
 
 func close() -> void:
@@ -89,7 +96,7 @@ func _gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb and mb.pressed and mb.is_action(&"ping", true) and map_rect().has_point(mb.position): # Alt + click on the map
 		Pings.of(get_tree()).send(&"look", to_tile(mb.position) * Minimap.TILE)
-		queue_redraw()
+		_marks.queue_redraw()
 		return
 	if mb and mb.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = mb.pressed
@@ -98,6 +105,8 @@ func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion and _dragging:
 		look(_middle - motion.relative / tile_px())
+	elif motion:
+		_name_under(motion.position)
 
 
 ## Looks `step` closer (or further) keeping what is under `at` where it is.
@@ -113,7 +122,14 @@ func look(middle: Vector2) -> void:
 	var half := map_rect().size / tile_px() / 2.0
 	for k in 2:
 		_middle[k] = land.get_center()[k] if half[k] * 2.0 >= land.size[k] else clampf(middle[k], land.position[k] + half[k], land.end[k] - half[k])
-	queue_redraw()
+	_show()
+
+
+## Paints it anew.
+func _show() -> void:
+	_land.look(_middle, tile_px())
+	_marks.queue_redraw()
+	_frame.queue_redraw()
 
 
 func tile_px() -> float:
@@ -131,26 +147,21 @@ func _process(delta: float) -> void:
 			zoom(step[1])
 	var pings := Pings.of(get_tree())
 	if pings and not pings.marks.is_empty():
-		queue_redraw()
+		_marks.queue_redraw()
 	# squares he knows that have no picture yet get one, a few a frame
 	var until := Time.get_ticks_usec() + int(DRAW_MS * 1000.0)
 	var seen := map_rect()
 	for page: Vector2i in _minimap.known_pages():
 		if _minimap.page_texture(page, false) == null and seen.intersects(_page_rect(page)):
 			_minimap.page_texture(page)
-			queue_redraw()
+			_show()
 			if Time.get_ticks_usec() > until:
 				return
 
 
 ## The map's rectangle on screen.
 func map_rect() -> Rect2:
-	var panel := _panel_rect()
-	return Rect2((panel.position + FRAME_PAD).floor(), (panel.size - Vector2(FRAME_PAD.x * 2.0, FRAME_PAD.y + FOOTER)).floor())
-
-
-func _panel_rect() -> Rect2:
-	return Rect2(MARGIN, size - MARGIN * 2.0)
+	return HOLE
 
 
 func _page_rect(page: Vector2i) -> Rect2:
@@ -174,92 +185,113 @@ func _in_frame(at: Vector2) -> bool:
 
 
 func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
+
+
+func _draw_marks(on: Node2D) -> void:
 	if _minimap == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
-	var panel := _panel_rect()
-	UiFrame.panel(self, panel)
-	var r := map_rect()
-	draw_rect(r, UNEXPLORED)
-	for page: Vector2i in _minimap.known_pages():
-		var picture := _minimap.page_texture(page, false)
-		var whole := _page_rect(page)
-		if picture == null or not whole.intersects(r):
-			continue
-		var part := whole.intersection(r)
-		var k := picture.get_width() / whole.size.x
-		draw_texture_rect_region(picture, part, Rect2((part.position - whole.position) * k, part.size * k))
-	draw_rect(r.grow(1.0), INK, false, 1.0)
-	var dot := Vector2.ONE * maxf(ceilf(tile_px()), 1.0)
-	# Plots, camp icons, the camp's name, the player.
+	var px := tile_px()
+	var tile := Vector2.ONE * maxf(px, 1.0)
 	var farm := _minimap.farm()
 	if farm:
 		for cell: Vector2i in farm.plots:
-			if _minimap.is_explored(cell):
-				_dot(cell, dot,
-					PLOT_WET if farm.is_watered(cell) else PLOT)
-	var home := get_tree().get_first_node_in_group(&"home") as Home
-	if home:
-		var rooms := home.map_tiles()
-		for tile: Vector2i in rooms:
-			if _minimap.is_explored(tile):
-				_dot(tile, dot, rooms[tile])
-	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
-	if fort:
-		for tile: Vector2i in fort.map_tiles():
-			if _minimap.is_explored(tile):
-				_dot(tile, dot, fort.map_color(tile))
-	for node in get_tree().get_nodes_in_group(&"map_icon"):
-		var world := (node as Node2D).global_position
-		if _minimap.is_explored(Vector2i((world / Minimap.TILE).floor())) and _in_frame(to_map(world)) and tile_px() >= 0.7:
-			Minimap.draw_map_icon(self, String(node.get_meta(&"map_icon", "")), to_map(world).round())
+			var at := to_map(Vector2(cell * Minimap.TILE))
+			if _minimap.is_explored(cell) and _in_frame(at):
+				on.draw_rect(Rect2(at, tile), Minimap.PLOT_WET if farm.is_watered(cell) else Minimap.PLOT)
+	_find_signs()
+	for mark: Array in _signs:
+		MapArt.pin(on, mark[0], mark[1], mark[3])
+	# names on the land itself
 	var camp := _minimap.camp_position()
-	if camp != Vector2.INF and _in_frame(to_map(camp)):
-		_text_centered("THE TOWN", to_map(camp) + Vector2(0, -9), CREAM)
-	var yard := OldGraveyard.AT.get_center() # once he has been there
-	if get_tree().get_first_node_in_group(&"old_graveyard") and _minimap.is_explored(yard) and _in_frame(to_map(Vector2(yard * 16))):
-		Minimap.draw_map_icon(self, "graves", to_map(Vector2(yard * 16)).round())
-		if tile_px() >= 0.7:
-			_text_centered(OldGraveyard.NAME, to_map(Vector2(yard * 16)) + Vector2(0, -7), CREAM)
-	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
-	if town:
-		for m in town.rumours.marks: # heard of in the tavern
-			if _in_frame(to_map(m["at"])):
-				Minimap.draw_map_icon(self, "den", to_map(m["at"]).round())
-	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
-	if treasure:
-		for m in treasure.marks: # shown on unexplored ground too: that is what a treasure map is for
-			if _in_frame(to_map(m["at"])):
-				Minimap.draw_treasure_x(self, to_map(m["at"]).round())
+	if camp != Vector2.INF and _in_frame(to_map(camp)) and px < NAMES_FROM:
+		var gate := to_map(Vector2(TownPlan.TOWN.get_center().x, TownPlan.TOWN.position.y) * Minimap.TILE)
+		_words(on, "The Town", gate + Vector2(0, -4), 14 if px >= 0.7 else 11, BONE)
+	if px >= 0.7:
+		for mark: Array in _signs:
+			if mark[4]:
+				_words(on, mark[2], mark[1] + Vector2(0, 9), 9, BONE)
 	var player := _minimap.player()
-	if player and _in_frame(to_map(player.global_position)):
-		Minimap.draw_player_arrow(self, to_map(player.global_position).round(), Player.facing_vector(player.facing))
 	if Coop.active():
 		for who: Array in Coop.me.others():
 			var knight := (who[3] as RemotePlayer).knight
-			if not _in_frame(to_map(knight.global_position)):
-				continue
-			Minimap.draw_player_arrow(self, to_map(knight.global_position).round(), Player.facing_vector(knight.facing), who[1])
-			_text_centered(who[0], to_map(knight.global_position) + Vector2(0, -7), who[1])
+			var at := to_map(knight.global_position)
+			if _in_frame(at):
+				MapArt.arrow(on, at, Player.facing_vector(knight.facing), 17.0, who[1])
+				_words(on, who[0], at + Vector2(0, -9), 10, who[1])
+	if player and _in_frame(to_map(player.global_position)):
+		MapArt.arrow(on, to_map(player.global_position), Player.facing_vector(player.facing), 26.0, Color(1.25, 1.1, 0.8))
 	var pings := Pings.of(get_tree())
 	for m: Dictionary in pings.marks if pings else []:
 		if _in_frame(to_map(m["at"])):
-			Pings.draw_dot(self, to_map(m["at"]).round(), m)
-	# Banner and footer.
-	var ribbon_pos := Vector2(panel.position.x + (panel.size.x - RIBBON.get_width()) / 2.0, panel.position.y - 7).floor()
-	draw_texture(RIBBON, ribbon_pos)
-	_text_centered("WHISPERWOOD", Vector2(ribbon_pos.x + RIBBON.get_width() / 2.0, ribbon_pos.y + 11), INK)
-	_text_centered("WHEEL  ZOOM     DRAG  MOVE     M / ESC  CLOSE", Vector2(panel.get_center().x, panel.end.y - 4), DIM)
+			Pings.draw_dot(on, to_map(m["at"]).round(), m)
 
 
-func _dot(tile: Vector2i, dot: Vector2, color: Color) -> void:
-	var at := to_map(Vector2(tile * Minimap.TILE)).floor()
-	if map_rect().has_point(at):
-		draw_rect(Rect2(at, dot), color)
+## What is marked in the part he looks at: [sign, where, its name, how big, is its name written].
+func _find_signs() -> void:
+	_signs.clear()
+	var px := tile_px()
+	var big := PIN if px >= 1.0 else PIN * 0.8
+	var add := func(sign_: StringName, world: Vector2, name_: String, size_: float, told := false) -> void:
+		var at := to_map(world)
+		if _in_frame(at) and _in_frame(at - Vector2(0, size_ * 0.5)):
+			_signs.append([sign_, at, name_, size_, told])
+	if px >= 0.7:
+		for node in get_tree().get_nodes_in_group(&"map_icon"):
+			var world := (node as Node2D).global_position
+			if _minimap.is_explored(Vector2i((world / Minimap.TILE).floor())):
+				var kind := String(node.get_meta(&"map_icon", ""))
+				var name_ := String(Pings.PLACES.get(kind, kind)).trim_prefix("the ")
+				add.call(StringName(kind), world, name_.left(1).to_upper() + name_.substr(1), big * (0.8 if px < 2.0 else 1.0))
+	if px >= HOUSES_FROM:
+		for house: StringName in TownPlan.BUILDINGS:
+			var rect: Rect2i = TownPlan.BUILDINGS[house]["rect"]
+			var middle := Vector2(rect.position) + Vector2(rect.size) / 2.0
+			if _minimap.is_explored(Vector2i(middle)):
+				add.call(house, middle * Minimap.TILE, String(TownPlan.BUILDINGS[house]["name"]), big * 0.9, px >= NAMES_FROM)
+		var own := Rect2(HomeStarter.HOUSE).get_center()
+		if get_tree().get_first_node_in_group(&"home") and _minimap.is_explored(Vector2i(own)):
+			add.call(&"home", own * Minimap.TILE, "Your House", big, px >= NAMES_FROM)
+	var yard := OldGraveyard.AT.get_center() # once he has been there
+	if get_tree().get_first_node_in_group(&"old_graveyard") and _minimap.is_explored(yard):
+		add.call(&"graves", Vector2(yard * Minimap.TILE), HudArt.plain(OldGraveyard.NAME), big, true)
+	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
+	if town:
+		for m in town.rumours.marks: # heard of in the tavern
+			add.call(&"den", m["at"], "A den of beasts", big)
+	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
+	if treasure:
+		for m in treasure.marks: # shown on unexplored ground too: that is what a treasure map is for
+			add.call(&"treasure", m["at"], "Buried treasure", big * 0.75)
+	_signs.sort_custom(func(a: Array, b: Array) -> bool: return a[1].y < b[1].y)
 
 
-func _text_centered(t: String, center: Vector2, colour: Color) -> void:
-	var w := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var at := Vector2(center.x - w / 2.0, center.y).floor()
-	draw_string(_font, at + Vector2(1, 1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(0, 0, 0, 0.7))
-	draw_string(_font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, colour)
+## The name of the sign under the mouse, else of that part of the land.
+func _name_under(at: Vector2) -> void:
+	var now := ""
+	for mark: Array in _signs:
+		var middle: Vector2 = mark[1] - (Vector2(0, mark[3] * 0.4) if mark[0] != &"treasure" else Vector2.ZERO)
+		if at.distance_to(middle) < mark[3] * 0.42:
+			now = mark[2]
+	if now == "" and map_rect().has_point(at):
+		var tile := Vector2i(to_tile(at).floor())
+		if _minimap.is_explored(tile):
+			now = "The Town" if TownPlan.TOWN.has_point(tile) else HudArt.plain(WildsGen.region_name(tile))
+	if now != _under:
+		_under = now
+		_frame.queue_redraw()
+
+
+func _draw_frame(on: Node2D) -> void:
+	on.draw_texture_rect(MapArt.FRAME, Rect2(Vector2.ZERO, size), false)
+	MapArt.pin(on, &"rose", HOLE.end - Vector2(34, 32), 48.0, Color(1, 1, 1, 0.92))
+	_words(on, "Whisperwood", PLATES[0].get_center() + Vector2(0, 5), 15, BONE)
+	var clock := get_node(^"/root/GameClock") # (by its path: tests load this script before the autoloads are there)
+	_words(on, "%s, day %d" % [HudArt.plain(String(clock.get(&"season")).replace("_", " ")), int(clock.get(&"day_in_season"))], PLATES[1].get_center() + Vector2(0, 5), 15, BONE)
+	_words(on, _under if _under != "" else "Unknown land", PLATES[2].get_center() + Vector2(0, 4), 12, BONE if _under != "" else DIM)
+	_words(on, "Wheel: closer     Drag: move", Vector2(150, 351), 9, DIM)
+	_words(on, "M or Esc: close", Vector2(490, 351), 9, DIM)
+
+
+func _words(on: Node2D, text: String, middle: Vector2, big: int, color: Color) -> void:
+	HudArt.words(on, middle - Vector2(HudArt.width(text, big) / 2.0, 0), text, big, color)

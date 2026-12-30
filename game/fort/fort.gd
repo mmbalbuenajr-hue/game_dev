@@ -1154,21 +1154,14 @@ func climbed() -> void:
 			_redraw(cell)
 
 
-## On the maps: [tile, colour] of every built tile.
+## On the maps (Minimap.FORT, DOOR): every built tile.
 func map_tiles() -> Dictionary:
 	return _tiles
 
 
 func map_color(tile: Vector2i) -> Color:
 	var key: Vector3i = _tiles[tile]
-	if key.z >= 0:
-		return Color("8a6a45")
-	match kind_at(Vector2i(key.x, key.y)):
-		&"tower":
-			return Color("d9b478")
-		&"gate":
-			return Color("6d4a2c")
-	return Color("b08a57")
+	return Minimap.DOOR if key.z < 0 and kind_at(Vector2i(key.x, key.y)) == &"gate" else Minimap.FORT
 
 
 func _sound(set_name: StringName, at: Vector2) -> void:

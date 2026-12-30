@@ -5,3 +5,5 @@ pictures (50 credits): bar XYKvPzZi3fCisrTi6NKb, slots ebFDAbAcUS0rOoA5S8P7, ski
 
 Clock, map frame, skies / hand / big ring / key plate and the small icons: `tools/make_hud_paintings.py` from `../source/oa_clock`, `oa_map`, `oa_dial`, `oa_icons`
 (same model and day, 40 credits): M66CI0mcUcsUZZjxX0oI, eMCblbEnSxwbmhti8IFj, sVJVTd3UYWqjoOSks8Q0, sUwkB6EkJhmQvbFRZLoY. Drawn through `HudArt` (`game/ui/hud_art.gd`).
+
+Later on 30 Dec 2026: clock.png and map.png made small and plain on Manny's wish (no raven, no antlers, no spikes): `slim_ring` in `tools/make_hud_paintings.py` lays a clean quarter of the painted ring round a smaller hole.

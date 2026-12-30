@@ -5,7 +5,7 @@ extends Control
 ## season counts), nor does anyone where there are no seasons.
 
 const SHOWN := true
-const SIZE := Vector2(17, 17)
+const SIZE := Vector2(13, 13)
 const GAP := 1.0
 const SLOT := preload("res://assets/art/ui/hud/frame/slot.png")
 const CHOSEN := preload("res://assets/art/ui/hud/frame/slot_selected.png")
@@ -16,6 +16,7 @@ var _seasons: Array[SeasonData] = []
 
 func _ready() -> void:
 	name = "SeasonButtons"
+	process_mode = Node.PROCESS_MODE_ALWAYS # (the map stops the game: it must see that it is open)
 	for id: String in ["spring", "summer", "autumn", "winter", "long_dusk"]:
 		_seasons.append(load("res://data/seasons/%s.tres" % id) as SeasonData)
 	size = Vector2(5 * SIZE.x + 4 * GAP, SIZE.y)
@@ -37,7 +38,7 @@ func _process(_delta: float) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP if there else Control.MOUSE_FILTER_IGNORE
 	var clock := get_parent().get_node_or_null(^"TopLeft/Clock") as Control
 	if clock:
-		position = (clock.global_position + Vector2(57, 69)).round() # (under the clock's plate)
+		position = (clock.global_position + Vector2(42, 35)).round() # (under the clock's plate)
 	queue_redraw()
 
 
@@ -59,4 +60,4 @@ func _draw() -> void:
 		var r := button_rect(i)
 		var on := seasons != null and seasons.season == _seasons[i].id
 		draw_texture_rect(CHOSEN if on else SLOT, r, false, Color.WHITE if on or i != _hover else Color(1.4, 1.35, 1.25))
-		HudArt.icon(self, _seasons[i].id, r.grow(-3.0), Color.WHITE if on or i == _hover else Color(0.72, 0.72, 0.72))
+		HudArt.icon(self, _seasons[i].id, r.grow(-2.0), Color.WHITE if on or i == _hover else Color(0.72, 0.72, 0.72))

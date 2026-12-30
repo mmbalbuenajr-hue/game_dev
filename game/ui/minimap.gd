@@ -1,42 +1,32 @@
 class_name Minimap
 extends Control
-## Top-right minimap, Diablo 4 style: a borderless, softly fading window on the land around the
-## player. Only explored ground shows (it is revealed in a circle around him as he walks): forest
-## floor dark, worn dirt paths lighter, trees and rocks as dark spots, tilled plots brown, ponds
-## slate (group "world_water"). Icons for the camp (tent, bonfire, well) and an arrow for the player;
-## the area's name underneath (a pond's name on its shore, group "pond").
-## The world is found through groups: "world_ground" (TileMapLayer), "player", "map_icon"
-## (meta map_icon = tent / fire / well / bench / boat / kiln), "farm_land". The button in its corner (or M) opens the
-## full WorldMap, which draws the same explored picture. Group: minimap.
+## Top-right minimap: a round window in a painted iron ring on the land round the player, painted like an old map on parchment
+## (MapLand). Only what he has seen shows (uncovered in a circle round him as he walks), the rest is dark leather. Painted signs
+## (MapArt) for the bonfire, the well and so on, an arrowhead for the player; the name of the place on the plate under it.
+## It also keeps what is known of the land, square by square, for both maps: page_texture() says what is where, not colours.
+## The world is found through groups: "world_ground" (TileMapLayer), "player", "map_icon" (meta map_icon = a name of
+## MapArt.PINS), "farm_land". The button in its corner (or M) opens the full WorldMap. Group: minimap.
 
 const TILE := 16
 const PAGE := WildsGen.CHUNK # tiles
-const PX := 3 # minimap pixels per tile
-const VIEW := Vector2(90, 90) # the window in the ring, in screen pixels (30 x 30 tiles)
-const EDGE := 38.0 # marks stay this near its middle
-const FRAME := Vector2(128, 145) # the painted ring with its antlers and the name plate under it (HudArt)
-const AT := Vector2(63.4, 69.6) - Vector2(45, 45) # the window in it
-const NAME_PLATE := Rect2(24, 122, 79, 22)
+const PX := 3 # pixels per tile in the squares
+const SHOWN := 2.5 # screen px a tile
+const VIEW := Vector2(73, 73) # the window in the ring, in screen pixels (29 x 29 tiles)
+const EDGE := 32.0 # marks stay this near its middle
+const FRAME := Vector2(84, 95) # the slim painted ring and the name plate under it (HudArt)
+const AT := Vector2(42, 42) - VIEW / 2.0 # the window in it
+const NAME_PLATE := Rect2(9, 79, 66, 16)
 const REVEAL_RADIUS := 12.0 # tiles
 const START_REVEAL := 15.0
-const BACKDROP := Color(0.085, 0.07, 0.052, 0.97) # what he hasn't seen: dark leather
-## By season: [mossy forest floor, bare dirt (paths and clearings), solid things, tree crowns, ponds].
-const SEASON_LOOK := {
-	&"": [Color("2e2c20"), Color("a8916a"), Color("12110c"), Color("1b1a13"), Color("2a3d3f")],
-	&"spring": [Color("2f4a34"), Color("a08a66"), Color("12170f"), Color("1b2b1e"), Color("2a464a")],
-	&"summer": [Color("36481f"), Color("b0966a"), Color("13160c"), Color("1e2a12"), Color("2a464a")],
-	&"autumn": [Color("4a3a1c"), Color("a87f56"), Color("170f0a"), Color("6a3418"), Color("2a3d3f")],
-	&"long_dusk": [Color("322a48"), Color("5c4c5e"), Color("0e0b14"), Color("1c1530"), Color("23283a")],
-	&"winter": [Color("a9b9ca"), Color("6d7c92"), Color("2a3340"), Color("55677e"), Color("7fa0b8")],
-}
-const PLOT := Color("6a3f24")
-const PLOT_WET := Color("3c2414")
-const WATER := Color("2a3d3f") # ponds
-const WATER_EDGE := Color("3a3828") # half-water bank tiles
-const ARROW := Color("f2e3b8")
-const ARROW_EDGE := Color("1a1206")
+const PIN := 18.0 # a sign's height, with the room round it
+## What the squares hold: red = bare earth, green = trees (rocks: half), blue = water. Red and blue together is something built, green says what.
+const FLOOR := Color(1.0, 0.1, 1.0)
+const WALL := Color(1.0, 0.46, 1.0)
+const DOOR := Color(1.0, 0.72, 1.0)
+const FORT := Color(1.0, 1.0, 1.0)
+const PLOT := Color(0.33, 0.2, 0.11, 0.8)
+const PLOT_WET := Color(0.17, 0.1, 0.06, 0.85)
 const NAME := Color("e8dcc0")
-const SUBNAME := Color("9a8a68")
 ## Area names: within this many tiles of the bonfire it's the camp.
 const CAMP_RADIUS := 25.0
 
@@ -59,8 +49,8 @@ var _job: Dictionary = {} # the page being drawn, a little each frame
 var _drawn_at := Vector3i.ZERO
 var _rest: float = 0.0
 var _fire_pos := Vector2.INF
-var _window := Control.new() # the land, round
-var _marks := Node2D.new() # what is marked on it
+var _window: MapLand # the land, round
+var _marks: Node2D # what is marked on it
 var _ring: Node2D # the painted frame, over them
 var _name_label: Label # (what place it is; the plate shows it in the medieval hand)
 var _sub_label: Label
@@ -71,23 +61,18 @@ func _ready() -> void:
 	custom_minimum_size = FRAME
 	size = FRAME
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var look := ShaderMaterial.new()
-	look.shader = load("res://game/ui/minimap.gdshader")
-	look.set_shader_parameter(&"rect_size", VIEW)
-	_window.material = look
-	_window.position = AT.round()
+	_window = MapLand.new(self, true)
+	_window.position = AT
 	_window.size = VIEW
-	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_window.draw.connect(_draw_land)
 	add_child(_window)
+	_marks = RoundButton.painted(self, _draw_marks)
+	_marks.show_behind_parent = false
 	_marks.position = _window.position
-	_marks.draw.connect(_draw_marks)
-	add_child(_marks)
 	_ring = RoundButton.painted(self, _paint_ring)
 	_ring.show_behind_parent = false
 	_add_maximize_button()
 	_name_label = _make_label(NAME, 0.0)
-	_sub_label = _make_label(SUBNAME, 0.0)
+	_sub_label = _make_label(NAME, 0.0)
 	_bind.call_deferred()
 
 
@@ -95,8 +80,8 @@ func _ready() -> void:
 func _add_maximize_button() -> void:
 	var button := Control.new()
 	button.name = "Maximize"
-	button.position = Vector2(98, 92)
-	button.size = Vector2(22, 22)
+	button.position = Vector2(66, 62)
+	button.size = Vector2(16, 16)
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.tooltip_text = "World map (M)"
@@ -104,7 +89,7 @@ func _add_maximize_button() -> void:
 	button.draw.connect(func() -> void:
 		var hot := button.get_global_rect().has_point(button.get_global_mouse_position())
 		button.draw_texture_rect(HudArt.tex("socket"), Rect2(Vector2.ZERO, button.size), false)
-		HudArt.icon(button, &"map", Rect2(4.5, 4.5, 13, 13), Color(1.6, 1.5, 1.35) if hot else Color(1.15, 1.1, 1.0)))
+		HudArt.icon(button, &"map", Rect2(3, 3, 10, 10), Color(1.6, 1.5, 1.35) if hot else Color(1.15, 1.1, 1.0)))
 	button.gui_input.connect(func(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -127,7 +112,7 @@ func known_pages() -> Array:
 	return _explored.keys()
 
 
-## The picture of a square (PX pixels a tile; unexplored ground is transparent). With `make` false: null if it
+## What is where in a square (PX pixels a tile, see FLOOR; what he doesn't know is transparent). With `make` false: null if it
 ## hasn't been drawn yet.
 func page_texture(page: Vector2i, make: bool = true) -> Texture2D:
 	if make and _explored.has(page) and (not _pages.has(page) or _stale.has(page)):
@@ -199,25 +184,14 @@ func _bind() -> void:
 		harvesting.connect(&"object_broken", func(at: Vector2, _tree: bool) -> void: refresh_around(at))
 
 
-func _colors() -> Array:
-	return SEASON_LOOK.get(_season, SEASON_LOOK[&""])
-
-
-## Ponds pale under ice, the lake always open.
-func _water_color(cell: Vector2i) -> Color:
-	var seasons := Seasons.of(get_tree())
-	if _season == &"winter" and seasons and seasons._is_lake(Vector2(cell * TILE) + Vector2(8, 8)):
-		return WATER
-	return _colors()[4]
+func season() -> StringName:
+	return _season
 
 
 ## The land in the new season's colours (Seasons).
-func set_season(season: StringName) -> void:
-	if season == _season:
-		return
-	_season = season
-	for page: Vector2i in _pages:
-		_stale[page] = true # drawn anew when they are looked at
+func set_season(season_: StringName) -> void:
+	_season = season_
+	_rest = 0.0
 
 
 ## How much each ground tile's picture looks like bare dirt, spread over the darkest to the lightest.
@@ -281,24 +255,24 @@ func _work_on(job: Dictionary) -> bool:
 			var picture := wilds.atlas(cell) if wilds else _ground.get_cell_atlas_coords(cell)
 			if picture.x < 0:
 				continue
-			var color := (_colors()[0] as Color).lerp(_colors()[1], float(_warmth.get(picture, 0.0)))
+			var color := Color(float(_warmth.get(picture, 0.0)), 0.0, 0.0)
 			var data := water.get_cell_tile_data(cell) if water else null
 			var share := float(data.get_custom_data("water")) if data else 0.0
-			if share >= 0.5:
-				color = _water_color(cell) if share >= 0.75 else _water_color(cell).lerp(WATER_EDGE, 0.5)
+			if share > 0.0:
+				color = Color(color.r * (1.0 - share) if share < 0.5 else 0.0, 0.0, share)
 			base.fill_rect(Rect2i(Vector2i(x, row) * PX, Vector2i(PX, PX)), color)
 		return false
 	if row == PAGE:
 		job["solids"] = _solids(Rect2i(from, Vector2i(PAGE, PAGE)).grow(3))
 		return false
 	var solids: Array = job["solids"]
-	if not solids.is_empty(): # Trees as round dark crowns, rocks / logs / stumps (anything else solid) as dark spots.
+	if not solids.is_empty(): # Trees as round crowns, rocks / logs / stumps (anything else solid) as spots.
 		for thing: Array in solids.slice(0, 12):
 			var foot := Vector2((thing[0] / TILE).floor()) - Vector2(from)
 			if thing[1]:
-				_disc(base, foot + Vector2(0.5, -1.5), 1.9, _colors()[3])
+				_disc(base, foot + Vector2(0.5, -1.5), 1.9)
 			if Rect2(0, 0, PAGE, PAGE).has_point(foot):
-				base.fill_rect(Rect2i(Vector2i(foot) * PX, Vector2i(PX, PX)), _colors()[2])
+				_disc(base, foot + Vector2(0.5, 0.5), 0.6, 0.75)
 		job["solids"] = solids.slice(12)
 		return false
 	var shown := base.duplicate() as Image
@@ -408,15 +382,16 @@ func refresh_around(world: Vector2) -> void:
 		_stale[_page_of(cell + corner)] = true
 
 
-## A filled circle on the base map (radius in tiles, centre in tiles).
-func _disc(img: Image, center: Vector2, radius: float, color: Color) -> void:
+## Something that stands there, round (radius in tiles, centre in tiles).
+func _disc(img: Image, center: Vector2, radius: float, much: float = 1.0) -> void:
 	var c := center * PX
 	var r := radius * PX
 	for y in range(floori(c.y - r), ceili(c.y + r) + 1):
 		for x in range(floori(c.x - r), ceili(c.x + r) + 1):
 			if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height() \
 					and Vector2(x + 0.5, y + 0.5).distance_to(c) <= r:
-				img.set_pixel(x, y, color)
+				var was := img.get_pixel(x, y)
+				img.set_pixel(x, y, Color(was.r, maxf(was.g, much), was.b))
 
 
 ## How much a ground tile looks like bare dirt (redder and brighter than the mossy grass).
@@ -486,7 +461,7 @@ func _process(delta: float) -> void:
 			_look_at_built()
 	var until := Time.get_ticks_usec() + BUDGET_US
 	if _job.is_empty():
-		for page in _in_view():
+		for page in _window.pages():
 			if _explored.has(page) and (not _pages.has(page) or _stale.has(page)):
 				_job = _new_job(page)
 				break
@@ -494,25 +469,15 @@ func _process(delta: float) -> void:
 	while known and not _job.is_empty() and Time.get_ticks_usec() < until:
 		if _work_on(_job):
 			_job = {}
-	# redrawn when the picture would move by a pixel, else a few times a second
+	# redrawn when the picture would move by half a pixel, else a few times a second
 	_rest -= delta
-	var where := Vector3i(Vector2i((_player.global_position / TILE * PX).round()).x, Vector2i((_player.global_position / TILE * PX).round()).y, hash(_player.facing))
+	var at := (_player.global_position / TILE * SHOWN * 2.0).round()
+	var where := Vector3i(int(at.x), int(at.y), hash(_player.facing))
 	if where != _drawn_at or _rest <= 0.0:
 		_drawn_at = where
 		_rest = 0.25
-		_window.queue_redraw()
+		_window.look(at / SHOWN / 2.0, SHOWN)
 		_marks.queue_redraw()
-
-
-## The pages the window shows.
-func _in_view() -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	var origin := _player.global_position / TILE * PX - VIEW / 2.0
-	var side := float(PAGE * PX)
-	for y in range(floori(origin.y / side), floori((origin.y + VIEW.y) / side) + 1):
-		for x in range(floori(origin.x / side), floori((origin.x + VIEW.x) / side) + 1):
-			out.append(Vector2i(x, y))
-	return out
 
 
 func _update_name() -> void:
@@ -539,12 +504,10 @@ func _paint_ring(on: Node2D) -> void:
 	on.draw_texture_rect(HudArt.tex("map"), Rect2(Vector2.ZERO, FRAME), false)
 	var middle := NAME_PLATE.get_center()
 	var name_ := HudArt.plain(_name_label.text)
-	var big := 11
-	while big > 7 and HudArt.width(name_, big) > NAME_PLATE.size.x - 6.0:
+	var big := 10
+	while big > 7 and HudArt.width(name_, big) > NAME_PLATE.size.x - 8.0:
 		big -= 1
-	HudArt.words(on, Vector2(middle.x - HudArt.width(name_, big) / 2.0, middle.y + 0.5), name_, big, NAME)
-	var sub := HudArt.plain(_sub_label.text)
-	HudArt.words(on, Vector2(middle.x - HudArt.width(sub, 8) / 2.0, middle.y + 7.5), sub, 8, SUBNAME, 2)
+	HudArt.words(on, Vector2(middle.x - HudArt.width(name_, big) / 2.0, middle.y + 3.0), name_, big, NAME)
 
 
 ## The name of the place he is at.
@@ -564,143 +527,49 @@ func pond_near(at: Vector2) -> Node2D:
 
 ## Where a world position lands in the minimap window (the player is in the middle).
 func to_view(world: Vector2) -> Vector2:
-	return (world - _player.global_position) / TILE * PX + VIEW / 2.0
+	return _window.to_view(world)
 
 
-func _draw_land() -> void:
-	_window.draw_rect(Rect2(Vector2.ZERO, VIEW), BACKDROP)
+func _draw_marks(on: Node2D) -> void:
 	if _player == null or _ground == null:
 		return
-	var origin := (_player.global_position / TILE * PX - VIEW / 2.0).round()
-	var side := float(PAGE * PX)
-	for y in range(floori(origin.y / side), floori((origin.y + VIEW.y) / side) + 1):
-		for x in range(floori(origin.x / side), floori((origin.x + VIEW.x) / side) + 1):
-			var picture := page_texture(Vector2i(x, y), false)
-			if picture:
-				var at := Vector2(x, y) * side - origin
-				var part := Rect2(at, Vector2(side, side)).intersection(Rect2(Vector2.ZERO, VIEW))
-				_window.draw_texture_rect_region(picture, part, Rect2(part.position - at, part.size))
 	if _farm:
 		for cell: Vector2i in _farm.plots:
-			var p := to_view(Vector2(cell * TILE)).round()
-			if Rect2(Vector2.ZERO, VIEW).has_point(p) and is_explored(cell):
-				_window.draw_rect(Rect2(p, Vector2(PX, PX)), PLOT_WET if _farm.is_watered(cell) else PLOT)
-
-
-func _draw_marks() -> void:
-	if _player == null or _ground == null:
-		return
+			var p := to_view(Vector2(cell * TILE))
+			if p.distance_to(VIEW / 2.0) < EDGE + 2.0 and is_explored(cell):
+				on.draw_rect(Rect2(p, Vector2(SHOWN, SHOWN)), PLOT_WET if _farm.is_watered(cell) else PLOT)
+	var signs: Array = [] # [kind, where on it], those further down over the others
 	for node in get_tree().get_nodes_in_group(&"map_icon"):
 		var world := (node as Node2D).global_position
-		var cell := Vector2i((world / TILE).floor())
-		if not is_explored(cell):
-			continue
-		if to_view(world).distance_to(VIEW / 2.0) < EDGE + 3.0:
-			draw_map_icon(_marks, String(node.get_meta(&"map_icon", "")), to_view(world).round())
-	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
-	if treasure:
-		for m in treasure.marks:
-			var x := to_view(m["at"]).round()
-			if x.distance_to(VIEW / 2.0) < EDGE:
-				draw_treasure_x(_marks, x)
+		if is_explored(Vector2i((world / TILE).floor())):
+			signs.append([StringName(node.get_meta(&"map_icon", "")), to_view(world)])
 	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
 	if town:
 		for m in town.rumours.marks:
-			var den := to_view(m["at"]).round()
-			if den.distance_to(VIEW / 2.0) < EDGE:
-				draw_map_icon(_marks, "den", den)
+			signs.append([&"den", to_view(m["at"])])
+	signs.sort_custom(func(a: Array, b: Array) -> bool: return a[1].y < b[1].y)
+	for mark: Array in signs:
+		if (mark[1] - Vector2(0, PIN * 0.4)).distance_to(VIEW / 2.0) < EDGE:
+			MapArt.pin(on, mark[0], mark[1], PIN)
+	var treasure := get_tree().get_first_node_in_group(&"treasure") as BuriedTreasure
+	if treasure:
+		for m in treasure.marks:
+			if to_view(m["at"]).distance_to(VIEW / 2.0) < EDGE:
+				MapArt.pin(on, &"treasure", to_view(m["at"]), 13.0)
 	if Coop.active():
 		for who: Array in Coop.me.others(): # the others: on the map, or an arrow at its edge toward them
 			var knight := (who[3] as RemotePlayer).knight
 			var at := to_view(knight.global_position)
 			var off := at - VIEW / 2.0
 			if off.length() > EDGE:
-				at = VIEW / 2.0 + off.normalized() * EDGE
-				draw_player_arrow(_marks, at.round(), off.normalized(), who[1])
+				MapArt.arrow(on, VIEW / 2.0 + off.normalized() * EDGE, off.normalized(), 13.0, who[1])
 			else:
-				draw_player_arrow(_marks, at.round(), Player.facing_vector(knight.facing), who[1])
-	draw_player_arrow(_marks, VIEW / 2.0, Player.facing_vector(_player.facing))
+				MapArt.arrow(on, at, Player.facing_vector(knight.facing), 14.0, who[1])
+	MapArt.arrow(on, VIEW / 2.0, Player.facing_vector(_player.facing), 19.0, Color(1.25, 1.1, 0.8))
 	var pings := Pings.of(get_tree())
 	for m: Dictionary in pings.marks if pings else []: # out of the window: at its edge
 		var off := to_view(m["at"]) - VIEW / 2.0
-		Pings.draw_dot(_marks, (VIEW / 2.0 + off.limit_length(EDGE)).round(), m)
-
-
-## A camp icon (fire / tent / well) centred on `at`, drawn on any canvas item (minimap, world map).
-static func draw_map_icon(ci: CanvasItem, kind: String, at: Vector2) -> void:
-	match kind:
-		"fire":
-			ci.draw_rect(Rect2(at + Vector2(-2, -2), Vector2(5, 5)), Color(0, 0, 0, 0.7))
-			ci.draw_rect(Rect2(at + Vector2(-1, -1), Vector2(3, 3)), Color("e0702a"))
-			ci.draw_rect(Rect2(at + Vector2(0, -2), Vector2(1, 2)), Color("ffd26a"))
-		"tent":
-			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1)]),
-				Color("c2a873"))
-			ci.draw_polyline(PackedVector2Array([at + Vector2(-4, 1), at + Vector2(0, -4), at + Vector2(4, 1),
-				at + Vector2(-4, 1)]), Color(0, 0, 0, 0.8), 1.0)
-		"graves": # a headstone
-			ci.draw_rect(Rect2(at + Vector2(-3, -4), Vector2(7, 8)), Color(0, 0, 0, 0.75))
-			ci.draw_rect(Rect2(at + Vector2(-2, -2), Vector2(5, 5)), Color("a5a19a"))
-			ci.draw_rect(Rect2(at + Vector2(-1, -3), Vector2(3, 1)), Color("a5a19a"))
-			ci.draw_rect(Rect2(at + Vector2(0, -2), Vector2(1, 4)), Color("3b3a3e"))
-			ci.draw_rect(Rect2(at + Vector2(-1, -1), Vector2(3, 1)), Color("3b3a3e"))
-		"well":
-			ci.draw_rect(Rect2(at + Vector2(-3, -4), Vector2(6, 5)), Color(0, 0, 0, 0.75))
-			ci.draw_rect(Rect2(at + Vector2(-2, -3), Vector2(4, 3)), Color("6f9cc8"))
-		"kiln": # the charcoal kiln: a grey dome with a chimney
-			ci.draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 6)), Color(0, 0, 0, 0.75))
-			ci.draw_rect(Rect2(at + Vector2(-2, -2), Vector2(5, 4)), Color("8b878e"))
-			ci.draw_rect(Rect2(at + Vector2(1, -5), Vector2(2, 3)), Color("79747a"))
-			ci.draw_rect(Rect2(at + Vector2(-1, 1), Vector2(3, 1)), Color("e8792a"))
-		"boat": # the rowboat: a small brown hull
-			ci.draw_rect(Rect2(at + Vector2(-4, -2), Vector2(9, 4)), Color(0, 0, 0, 0.75))
-			ci.draw_rect(Rect2(at + Vector2(-3, -1), Vector2(7, 2)), Color("8a5a36"))
-			ci.draw_rect(Rect2(at + Vector2(4, -1), Vector2(1, 1)), Color("8a5a36"))
-		"horse": # his horse: a horseshoe
-			ci.draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 7)), Color(0, 0, 0, 0.75))
-			for r: Rect2 in [Rect2(-2, -1, 1, 4), Rect2(2, -1, 1, 4), Rect2(-1, -2, 3, 1)]:
-				ci.draw_rect(Rect2(at + r.position, r.size), Color("d8c49a"))
-		"griffin": # two wings
-			for side: float in [-1.0, 1.0]:
-				ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, 2), at + Vector2(side * 6, -4), at + Vector2(side * 5, 0), at + Vector2(side * 2, 3)]), Color("e8dcbc"))
-			ci.draw_rect(Rect2(at + Vector2(-1, -2), Vector2(2, 5)), Color("cf9428"))
-		"den": # beasts' den: a skull
-			ci.draw_rect(Rect2(at + Vector2(-4, -4), Vector2(9, 9)), Color(0, 0, 0, 0.8))
-			ci.draw_rect(Rect2(at + Vector2(-3, -3), Vector2(7, 4)), Color("e0604a"))
-			ci.draw_rect(Rect2(at + Vector2(-2, 1), Vector2(5, 2)), Color("e0604a"))
-			for eye: float in [-2.0, 1.0]:
-				ci.draw_rect(Rect2(at + Vector2(eye, -2), Vector2(2, 2)), Color(0, 0, 0, 0.9))
-			ci.draw_rect(Rect2(at + Vector2(0, 2), Vector2(1, 1)), Color(0, 0, 0, 0.9))
-		"shrine": # an old shrine: a standing stone
-			ci.draw_rect(Rect2(at + Vector2(-2, -5), Vector2(5, 8)), Color(0, 0, 0, 0.8))
-			ci.draw_rect(Rect2(at + Vector2(-1, -4), Vector2(3, 6)), Color("9a7ad8"))
-			ci.draw_rect(Rect2(at + Vector2(0, -3), Vector2(1, 2)), Color("e8d8ff"))
-		"bench": # the workbench: a plank on two legs
-			ci.draw_rect(Rect2(at + Vector2(-4, -3), Vector2(9, 6)), Color(0, 0, 0, 0.75))
-			ci.draw_rect(Rect2(at + Vector2(-3, -2), Vector2(7, 2)), Color("b08a5a"))
-			ci.draw_rect(Rect2(at + Vector2(-3, 0), Vector2(1, 2)), Color("7a5a3a"))
-			ci.draw_rect(Rect2(at + Vector2(3, 0), Vector2(1, 2)), Color("7a5a3a"))
-
-
-## The player's arrow at `at`, pointing along `dir`.
-## The X of a buried chest.
-static func draw_treasure_x(ci: CanvasItem, at: Vector2) -> void:
-	for pass_no in 2:
-		for i in range(-2, 3):
-			for s: int in [1, -1]:
-				if pass_no == 0:
-					ci.draw_rect(Rect2(at + Vector2(i - 1, i * s - 1), Vector2(3, 3)), Color("141210"))
-				else:
-					ci.draw_rect(Rect2(at + Vector2(i, i * s), Vector2.ONE), Color("e0604a"))
-
-
-static func draw_player_arrow(ci: CanvasItem, at: Vector2, dir: Vector2, color: Color = ARROW) -> void:
-	var side := Vector2(-dir.y, dir.x)
-	var tip := at + dir * 5.0
-	var points := PackedVector2Array([tip, at - dir * 3.0 + side * 3.5, at - dir * 1.0, at - dir * 3.0 - side * 3.5])
-	ci.draw_colored_polygon(points, color)
-	points.append(tip)
-	ci.draw_polyline(points, ARROW_EDGE, 1.0)
+		Pings.draw_dot(on, (VIEW / 2.0 + off.limit_length(EDGE)).round(), m)
 
 
 # ---------------------------------------------------------------- saving (SaveGame)

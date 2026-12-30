@@ -1,14 +1,14 @@
 class_name HudClock
 extends PanelContainer
-## The clock in the upper left, painted (OpenArt, HudArt): an iron ring with a stone raven on it round three painted skies: gold for the day, red for
+## The clock in the upper left, painted (OpenArt, HudArt): a slim iron ring round three painted skies: gold for the day, red for
 ## dusk, dark and starry for the night, each where its hours are today (GameClock.segments); a brass hand goes round once a day, clockwise from the top, the
 ## day's number in its middle; a bright dot on the rim shows when the next weather comes. On the iron plate beside it: the season and its day, the phase,
-## the weather and what comes next (amber when it is close). The labels in `Row` hold the same words, for whoever asks; they aren't shown.
+## the weather and a little picture of what comes next (amber when it is close). Kept small: he wants to see the game. The labels in `Row` hold the same words, for whoever asks; they aren't shown.
 
-const SIZE := Vector2(146, 80)
-const MIDDLE := Vector2(29.6, 49.7) ## of the ring
-const RADIUS := 21.2
-const PLATE := Rect2(59, 34.5, 76, 30) ## where the words are
+const SIZE := Vector2(126.75, 44)
+const MIDDLE := Vector2(22, 22) ## of the ring
+const RADIUS := 15.8
+const PLATE := Rect2(45, 13, 64, 18) ## where the words are
 const DAY_COLOR := Color("c9a24a")
 const DUSK_COLOR := Color("a8443a")
 const NIGHT_COLOR := Color("2c3550")
@@ -99,31 +99,31 @@ func _paint(on: Node2D) -> void:
 	on.draw_texture_rect(HudArt.tex("clock"), Rect2(Vector2.ZERO, SIZE), false)
 	# the hand, and the day's number on the hub
 	on.draw_set_transform(MIDDLE, deg_to_rad(hand_angle()))
-	on.draw_texture_rect(HudArt.tex("hand"), Rect2(-2.9 + 0.5, -20.4 + 0.5, 5.8, 23.0), false, Color(0, 0, 0, 0.55)) # its shadow
-	on.draw_texture_rect(HudArt.tex("hand"), Rect2(-2.9, -20.4, 5.8, 23.0), false, Color(1.9, 1.75, 1.5))
+	on.draw_texture_rect(HudArt.tex("hand"), Rect2(-2.2 + 0.4, -15.4 + 0.4, 4.4, 17.4), false, Color(0, 0, 0, 0.55)) # its shadow
+	on.draw_texture_rect(HudArt.tex("hand"), Rect2(-2.2, -15.4, 4.4, 17.4), false, Color(1.9, 1.75, 1.5))
 	on.draw_set_transform(Vector2.ZERO)
-	on.draw_texture_rect(HudArt.tex("socket"), Rect2(MIDDLE - Vector2(8, 8), Vector2(16, 16)), false)
-	HudArt.words(on, MIDDLE + Vector2(-HudArt.width(day_label.text, 10) / 2.0, 3.4), day_label.text, 10, WORDS)
+	on.draw_texture_rect(HudArt.tex("socket"), Rect2(MIDDLE - Vector2(6.5, 6.5), Vector2(13, 13)), false)
+	HudArt.words(on, MIDDLE + Vector2(-HudArt.width(day_label.text, 9) / 2.0, 3.0), day_label.text, 9, WORDS)
 	# the plate
 	var x := PLATE.position.x
-	var y := PLATE.position.y + 8.5
-	HudArt.icon(on, GameClock.season, Rect2(x, y - 8.0, 10, 10))
-	var w := HudArt.words(on, Vector2(x + 12, y), HudArt.plain(season_label.text), 10, SEASON_COLORS.get(GameClock.season, WORDS))
+	var y := PLATE.position.y + 7.5
+	HudArt.icon(on, GameClock.season, Rect2(x, y - 7.5, 9, 9))
+	var w := HudArt.words(on, Vector2(x + 11, y), HudArt.plain(season_label.text), 9, SEASON_COLORS.get(GameClock.season, WORDS))
 	var phase := HudArt.plain(phase_label.text)
-	var room := PLATE.end.x - 1.0 - HudArt.width(phase, 10)
-	if x + 12 + w + 3.0 < room:
-		HudArt.words(on, Vector2(room, y), phase, 10, {&"day": Color("e3c677"), &"dusk": Color("d97a68")}.get(GameClock.phase(), Color("8fa0cc")))
+	var room := PLATE.end.x - HudArt.width(phase, 9)
+	if x + 11 + w + 3.0 < room:
+		HudArt.words(on, Vector2(room, y), phase, 9, {&"day": Color("e3c677"), &"dusk": Color("d97a68")}.get(GameClock.phase(), Color("8fa0cc")))
 	if _weather == null or _weather.current == null:
 		return
-	y += 10.0
-	HudArt.icon(on, _weather.current.id, Rect2(x - 1, y - 9.0, 12, 12), Color(1.5, 1.5, 1.55))
-	HudArt.words(on, Vector2(x + 12, y), _weather.current.display_name, 10, WORDS)
+	y += 9.0
+	HudArt.icon(on, _weather.current.id, Rect2(x - 1, y - 8.0, 11, 11), Color(1.5, 1.5, 1.55))
+	HudArt.words(on, Vector2(x + 11, y), _weather.current.display_name, 9, WORDS)
 	if _weather.upcoming:
-		y += 9.5
 		var color := FORECAST_SOON if _soon() else Color("a39c8c")
-		var then := HudArt.words(on, Vector2(x + 1, y), "Then", 9, color)
-		HudArt.icon(on, _weather.upcoming.id, Rect2(x + then + 2, y - 8.5, 11, 11), Color(1.35, 1.35, 1.4))
-		HudArt.words(on, Vector2(x + then + 14, y), _weather.upcoming.display_name, 9, color)
+		var then := HudArt.width("then", 8)
+		if x + 11 + HudArt.width(_weather.current.display_name, 9) + 2.0 < PLATE.end.x - 11.0 - then:
+			HudArt.words(on, Vector2(PLATE.end.x - 11.0 - then, y), "then", 8, color, 2)
+		HudArt.icon(on, _weather.upcoming.id, Rect2(PLATE.end.x - 10.0, y - 8.0, 11, 11), Color(1.7, 1.45, 1.0) if _soon() else Color(1.35, 1.35, 1.4))
 
 
 func _refresh_weather() -> void:

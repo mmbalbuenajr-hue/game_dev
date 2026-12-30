@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """The painted clock, map frame, buttons and small icons of the HUD, cut from OpenArt sheets (assets/art/ui/hud/source/oa_clock, oa_map, oa_dial, oa_icons)
 into assets/art/ui/hud/frame/, FINE (4) px for one of the screen's 640 x 360, as the action bar's (tools/make_action_bar_art.py).
-clock.png    the ring (hole clear), the raven, the plate for the words (made higher in its middle, nothing is stretched but its point)
+clock.png    a slim ring (hole clear) and the plate for two lines of words (he found the raven and the big frames too much: slim_ring)
 sky.png      three round skies side by side, 176 px each: day, dusk, night        hand.png  the clock's hand, its pivot is the ring at its foot
-map.png      the map's ring, antlers, chains and the name plate                    ring.png  the big button's ring      plaque.png  a key's little plate
+map.png      the map's slim ring and the name plate                                ring.png  the big button's ring      plaque.png  a key's little plate
 icons.png    96 x 96 each, 5 x 5: HudArt.ICONS has their names
 Prints where things are, in units.   python3 tools/make_hud_paintings.py      then import"""
 import numpy as np
 from PIL import Image
-from scipy.ndimage import label
+from scipy.ndimage import label, map_coordinates
 
 import make_action_bar_art as bar
 
@@ -40,6 +40,32 @@ def hole(a: np.ndarray, what: str) -> None:
           "radius", (xx.max() - xx.min()) / 2 / FINE)
 
 
+def slim_ring(a: np.ndarray, middle: tuple, inner: float, outer: float, hole_: float, much: float, parts: int, turn: float) -> np.ndarray:
+    """A plain, thinner ring round a hole of `hole_` units, made of a clean quarter of a painted one (its lower left), laid round `parts` times, every
+    other one mirrored: no antlers, no raven, no spikes. All in units; `much`: how much smaller the iron is."""
+    side = int(np.ceil((hole_ + (outer - inner) * much) + 1)) * 2 * FINE
+    yy, xx = (np.mgrid[:side, :side] + 0.5 - side / 2) / FINE
+    r, way = np.hypot(xx, yy), (np.degrees(np.arctan2(yy, xx)) - 90 + turn) % 360
+    each = 360 / parts
+    k = np.floor(way / each)
+    f = way / each - k
+    f = np.where(k % 2 == 1, 1 - f, f)
+    src = np.radians(90 + 90 * f)
+    rr = inner + (r - hole_) / much
+    at = [(middle[1] + rr * np.sin(src)) * FINE - 0.5, (middle[0] + rr * np.cos(src)) * FINE - 0.5]
+    out = np.dstack([map_coordinates(a[..., i], at, order=1, mode="nearest") for i in range(4)])
+    rim = np.clip((r - hole_ + 0.3) * FINE, 0, 1) * np.clip((hole_ + (outer - inner) * much - r) * FINE, 0, 1)
+    out[..., 3] = np.maximum(out[..., 3], rim * 0.0) * rim
+    return out
+
+
+def over(under: np.ndarray, top: np.ndarray, x: int, y: int) -> None:
+    spot = under[y:y + top.shape[0], x:x + top.shape[1]]
+    al, was = top[..., 3:], spot[..., 3:]
+    whole = al + was * (1 - al)
+    spot[:] = np.dstack([(top[..., :3] * al + spot[..., :3] * was * (1 - al)) / np.maximum(whole, 1e-4), whole])
+
+
 def main() -> None:
     # the clock
     a = bar.keyed("oa_clock")
@@ -52,8 +78,10 @@ def main() -> None:
     plate[:436] = 0  # (the ring's own rim beside it)
     plate[671:] = 0
     row = plate[mid - more // 2:mid]
+    small = plate[436:671].copy()  # as it was painted: two lines of words
     plate = np.concatenate([plate[:mid], row[::-1], row, plate[mid:]], 0)
     point = a[430:680, tip:]
+    end = a[436:671, tip:]
     point = bar.sized(point, point.shape[1], 250 + more)
     tall = np.zeros((a.shape[0] + more, a.shape[1], 4))
     tall[:, ring_edge - 40:tip] = plate
@@ -63,10 +91,15 @@ def main() -> None:
     al = whole[..., 3:]
     out = np.dstack([whole[..., :3] * al + tall[..., :3] * (1 - al), al + tall[..., 3:] * (1 - al)])
     c = fitted(out, unit)
-    bar.save(c, "clock")
-    hole(c, "clock")
-    col = c[:, int(c.shape[1] * 0.75), 3] > 0.5
-    print("  plate y", np.nonzero(col)[0].min() / FINE, np.nonzero(col)[0].max() / FINE)
+    ring = slim_ring(c, (29.6, 49.7), 21.2, 29.2, 15.5, 0.6, 6, 0.0)
+    small = np.concatenate([small[:, :500], small[:, 620:], end], 1)  # shorter
+    unit = 9.4
+    small = bar.sized(small, round(small.shape[1] / unit * FINE), 25 * FINE)
+    out = np.zeros((ring.shape[0], ring.shape[1] - 7 * FINE + small.shape[1], 4))
+    over(out, small, ring.shape[1] - 7 * FINE, (ring.shape[0] - small.shape[0]) // 2)
+    over(out, ring, 0, 0)
+    bar.save(out, "clock")
+    print("clock", out.shape[1] / FINE, out.shape[0] / FINE, "ring", ring.shape[0] / FINE, "plate from", ring.shape[1] / FINE - 7)
     # the skies, the hand, the ring, the plaque
     d = rgba("oa_dial")
     skies = [d[29:435, 58:468], d[27:433, 562:975], d[29:436, 1067:1480]]
@@ -91,10 +124,14 @@ def main() -> None:
     spot = out[y:y + lower.shape[0], x:x + lower.shape[1]]
     spot[:] = np.dstack([lower[..., :3] * al + spot[..., :3] * (1 - al), al + spot[..., 3:] * (1 - al)])
     m = fitted(out, 6.5)
-    bar.save(m, "map")
-    hole(m, "map")
-    ys, _ = np.nonzero(a[..., 3] > 0.5)
-    print("  name plate y", (y - ys.min() + 3) / 6.5, (y + lower.shape[0] - ys.min() + 3) / 6.5)
+    ring = slim_ring(m, (63.4, 69.6), 44.4, 52.3, 36.0, 0.6, 6, 30.0)
+    name = m[int(121.5 * FINE):int(144.5 * FINE), 20 * FINE:107 * FINE]
+    name = bar.sized(name, 66 * FINE, 16 * FINE)
+    out = np.zeros((ring.shape[0] + 11 * FINE, ring.shape[1], 4))
+    over(out, ring, 0, 0)
+    over(out, name, (ring.shape[1] - name.shape[1]) // 2, out.shape[0] - name.shape[0])
+    bar.save(out, "map")
+    print("map", out.shape[1] / FINE, out.shape[0] / FINE, "ring", ring.shape[0] / FINE)
     # the small icons: painted on black, the black taken out
     a = np.asarray(Image.open(bar.HUD / "source/oa_icons.png").convert("RGB")).astype(float) / 255
     sheet = np.zeros((5 * 96, 5 * 96, 4))
