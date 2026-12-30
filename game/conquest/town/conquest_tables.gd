@@ -5,7 +5,6 @@ extends Node
 ## tavern only (`place_for`); a hunter can play with anybody, wherever they meet (ConquestClub.answer).
 
 const NEAR := 420.0 ## px: nearer than that to a player the figures are drawn and every step is played one by one
-const FAR_STEP := 1.0 ## s between two bundles of steps where nobody sees them
 const FREE: Array[StringName] = [&"tavern", &"social", &"home", &"stroll", &"shop"]
 
 var club: ConquestClub
@@ -13,7 +12,6 @@ var games: Array[ConquestTableGame] = []
 var played: int = 0 ## matches finished
 var _left: Dictionary = {} # townsman's id -> s till he thinks of playing
 var _view: Dictionary = {} # game -> ConquestTableView
-var _late: Dictionary = {} # game -> s not yet played (nobody near)
 var _tell_left: float = 0.0
 
 
@@ -69,14 +67,8 @@ func _process(delta: float) -> void:
 	for g: ConquestTableGame in games.duplicate():
 		var near := _seen(g)
 		_show(g, near)
-		if near or g.state != ConquestTableGame.State.FIGHT:
-			g.go_on(delta + float(_late.get(g, 0.0)))
-			_late.erase(g)
-		else:
-			_late[g] = float(_late.get(g, 0.0)) + delta
-			if _late[g] >= FAR_STEP:
-				g.go_on(_late[g])
-				_late.erase(g)
+		g.go_on(delta if near or g.state != ConquestTableGame.State.FIGHT else delta * 0.5) # (they take their time when nobody looks on;
+		# a whole second at once for games nobody sees made the picture stop once a second)
 		if g.state != ConquestTableGame.State.GONE and not town.home.pieces.has(g.key): # somebody took the table away
 			g.stop()
 		elif not g.copy:
@@ -215,7 +207,6 @@ func stopped(g: ConquestTableGame) -> void:
 
 func gone(g: ConquestTableGame) -> void:
 	games.erase(g)
-	_late.erase(g)
 	if _view.has(g):
 		(_view[g] as Node).queue_free()
 		_view.erase(g)

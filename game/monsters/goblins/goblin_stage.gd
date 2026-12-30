@@ -6,8 +6,8 @@ extends Node
 
 const UNIT := 80 ## px of the world, a square; the big ones have two by two
 const FINE := 4.0
-const COLS := 10
-const MOST := 12 ## rows
+const COLS := 5
+const MOST := 24 ## rows
 
 var _inner: SubViewport
 var _outer: SubViewport
@@ -43,7 +43,7 @@ func _ready() -> void:
 	look.shader = preload("res://game/monsters/goblins/goblin_stage.gdshader")
 	_down.material = look
 	_outer.add_child(_down)
-	_grow(2)
+	_grow(1)
 
 
 func _stage() -> SubViewport:
@@ -101,6 +101,10 @@ func leave(rig: GoblinRig) -> void:
 	rig.get_parent().queue_free()
 	_count -= 1
 	_dirty = true
+	var last := _taken.rfind(true) # it gets smaller again when the horde does
+	var needed := last / COLS + 1
+	if needed <= _rows - 2:
+		_grow(maxi(needed, 1))
 
 
 func picture(rig: GoblinRig) -> AtlasTexture:

@@ -246,7 +246,7 @@ func _process(delta: float) -> void:
 			for c in holder.get_children():
 				(c as CanvasItem).modulate.a = 1.0 - 0.72 * frozen
 	_iced = _seasons != null and _seasons.ice > 0.0
-	_check_static(ceili(_static.size() * clampf(delta / 0.5, 0.0, 1.0)))
+	_check_static(ceili(_static.size() * clampf(delta / 2.0, 0.0, 1.0)))
 	_update_movers(view)
 
 

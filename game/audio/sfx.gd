@@ -8,6 +8,9 @@ extends Node2D
 ## A player that stays with a thing (rustling plants): `Sfx.again(player, set)`.
 
 const FOLDER := "res://assets/audio/sfx/"
+## The long ones too: a browser unpacks a recording the first time it is heard, and for these that takes long enough to be felt.
+const LONG: Array[String] = ["music/forest_night.ogg", "weather/rain_light.ogg", "weather/rain_heavy.ogg", "weather/wind.ogg", "water/river.ogg", "water/rapids.ogg",
+	"weather/thunder_1.ogg", "weather/thunder_2.ogg", "weather/thunder_3.ogg", "weather/thunder_4.ogg", "music/lute_merry.ogg", "music/lute_slow.ogg"]
 const VOICES := 22
 const OF_ONE := 4 ## of one sound at a time
 const APART := 30 ## ms between two starts of the same sound
@@ -63,6 +66,8 @@ func _ready() -> void:
 			if from:
 				for i in from.streams_count:
 					_to_tell.append(from.get_stream(i))
+		for path in LONG: # (last in, first told: while the game is still starting)
+			_to_tell.append(load(FOLDER.get_base_dir().get_base_dir().path_join(path)))
 	set_process(not _to_tell.is_empty())
 
 

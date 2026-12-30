@@ -163,15 +163,19 @@ func _physics_process(delta: float) -> void:
 	if _look_left <= 0.0 or not is_instance_valid(_player):
 		_look_left = 0.4
 		_player = _nearest_player()
-	var awake := ACTIVE_RANGE * (1.0 / CameraZoom.FARTHEST if Coop.active() else CameraZoom.wide()) # a mate may have zoomed out
-	var near := _player != null and global_position.distance_to(_player.global_position) < awake
-	var own := get_tree().get_first_node_in_group(&"player") as Player if Coop.active() else _player
-	visible = near and own != null and global_position.distance_to(own.global_position) < awake and not (Wilds.is_flat(get_tree()) and Wilds.is_wild(global_position))
-	_asleep = not near
-	if not near:
-		_look_left = minf(_look_left, 0.15)
-		return # asleep while far away
+	_step += 1
+	if _asleep or _step % 4 == 0: # (every step would be a waste)
+		var awake := ACTIVE_RANGE * (1.0 / CameraZoom.FARTHEST if Coop.active() else CameraZoom.wide()) # a mate may have zoomed out
+		var near := _player != null and global_position.distance_to(_player.global_position) < awake
+		var own := get_tree().get_first_node_in_group(&"player") as Player if Coop.active() else _player
+		visible = near and own != null and global_position.distance_to(own.global_position) < awake and not (Wilds.is_flat(get_tree()) and Wilds.is_wild(global_position))
+		_asleep = not near
+		if not near:
+			_look_left = minf(_look_left, 0.15)
+			return # asleep while far away
 	_awake_now()
+	if state in [State.IDLE, State.WANDER] and _knock == Vector2.ZERO and _step % 4 != 0 and not _on_screen(40.0):
+		return # (about its own business, and nobody sees it)
 	if _hitstop > 0.0: # frozen for a moment by a heavy hit (weight)
 		_hitstop -= delta
 		_sprite.speed_scale = 0.0
@@ -203,12 +207,65 @@ func _physics_process(delta: float) -> void:
 	_going = _going.move_toward(want, 110.0 * delta) if ice else want # on ice it slides past him
 	velocity = _keep_apart(_going + _knock, delta)
 	_knock = _knock.move_toward(Vector2.ZERO, (260.0 if ice else 700.0) * delta)
-	move_and_slide()
+	_go(delta)
 	if want.length() > 1.0 and state != State.ATTACK:
 		_face(want)
 	_animate(delta, want.length() > 1.0)
 	_fade_marks(delta)
 	_animate_dazed(delta)
+
+
+## One step of the way. On open ground (nothing solid near: looked at a few times a second) it just goes there; feeling its way along things
+## (move_and_slide) is by far the dearest part of a monster, and a horde has twenty of them.
+func _go(delta: float) -> void:
+	if velocity.length_squared() < 0.04:
+		_went = Vector2.ZERO
+		return
+	_open_left -= delta
+	if _open_left <= 0.0:
+		_open_left = 0.18
+		var q := PhysicsShapeQueryParameters2D.new()
+		if _feeler == null:
+			_feeler = CircleShape2D.new()
+		_feeler.radius = data.body_radius + 8.0 + maxf(velocity.length(), data.chase_speed) * 0.2
+		q.shape = _feeler
+		q.transform = Transform2D(0.0, global_position)
+		q.collision_mask = collision_mask
+		q.exclude = [get_rid()]
+		_open_ground = get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
+	if _open_ground and velocity.length() < 260.0:
+		global_position += velocity * delta
+		_went = velocity
+	else:
+		move_and_slide()
+		_went = get_real_velocity()
+
+
+var _step: int = randi() % 4
+var _open_ground: bool = false
+var _open_left: float = 0.0
+var _feeler: CircleShape2D
+var _went := Vector2.ZERO ## how fast it really got on
+
+
+func _on_screen(more: float) -> bool:
+	return visible and Rect2(Vector2.ZERO, get_viewport_rect().size).grow(more * CameraZoom.now).has_point(get_global_transform_with_canvas().origin)
+
+
+## Those that stand within 80 px of it (looked up a few times a second).
+func close_ones() -> Array[Monster]:
+	var step := Engine.get_physics_frames()
+	if step - _close_at >= 6:
+		_close_at = step
+		_close.clear()
+		for other in awake():
+			if is_instance_valid(other) and other != self and absf(other.global_position.x - global_position.x) < 80.0 and absf(other.global_position.y - global_position.y) < 80.0:
+				_close.append(other)
+	return _close
+
+
+var _close: Array[Monster] = []
+var _close_at: int = -100 + randi() % 6
 
 
 ## Where it wants to go while it is after him, px a second.
@@ -280,8 +337,8 @@ static func awake() -> Array[Monster]:
 func _keep_apart(v: Vector2, delta: float) -> Vector2:
 	var step := maxf(delta, 0.001)
 	if state != State.ATTACK: # an attacker holds its ground; the others make way
-		for other in awake():
-			if not is_instance_valid(other) or other == self or other.state == State.DEAD or absf(other.global_position.x - global_position.x) > 60.0 \
+		for other in close_ones():
+			if not is_instance_valid(other) or other.state == State.DEAD or absf(other.global_position.x - global_position.x) > 60.0 \
 					or absf(other.global_position.y - global_position.y) > 60.0:
 				continue
 			var size := data.ground(facing) + other.data.ground(other.facing) + Vector2(0, PACK_DEPTH)

@@ -130,6 +130,16 @@ func can_play(b: FigurineBox, less: Dictionary = {}) -> bool:
 
 ## The army he takes. `against`: a hunter's key or a townsman's id; those who play well remember what he liked to play.
 func army_for(npc: StringName, against: String, seed_: int, by: ConquestRules = rules) -> ConquestArmy:
+	var t: Variant = thought_for(npc, against, seed_, by)
+	if t is ConquestArmy:
+		return t
+	while not (t as ConquestRecruiter.Thought).go_on():
+		pass
+	return checked(npc, (t as ConquestRecruiter.Thought).army, seed_, by)
+
+
+## The same a bit at a time: an army he knows already, or the thought that will find one (then `checked`).
+func thought_for(npc: StringName, against: String, seed_: int, by: ConquestRules = rules) -> Variant:
 	var p := profile(npc)
 	var likes := p.likes()
 	if p.skill >= ConquestRecruiter.Skill.EXPERIENCED: # what will he bring this time? The same as last time, or not?
@@ -142,7 +152,10 @@ func army_for(npc: StringName, against: String, seed_: int, by: ConquestRules = 
 		var known: ConquestArmy = tried[seed_ / 5 % tried.size()]
 		if ConquestDeployment.problems(known, by, box(npc).owned).is_empty():
 			return known.copy()
-	var out := ConquestRecruiter.army(seed_, by, likes, box(npc).owned, p.skill)
+	return ConquestRecruiter.Thought.new(seed_, by, likes, box(npc).owned, p.skill)
+
+
+func checked(npc: StringName, out: ConquestArmy, seed_: int, by: ConquestRules = rules) -> ConquestArmy:
 	return out if ConquestDeployment.problems(out, by, box(npc).owned).is_empty() else ConquestRecruiter.army(seed_, by, {}, box(npc).owned, 1)
 
 

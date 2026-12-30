@@ -1,29 +1,23 @@
 class_name BoonBadge
 extends Control
-## What is on him for a while (Player.boons: Iron Bulwark, Rallying Blade), right of the stamina potion: the skill's picture for the element it was made
-## with, a shadow that goes round as it runs out, and the seconds left. Hidden when there is nothing. Hover for what it gives.
+## What is on him for a while (Player.boons: Iron Bulwark, Rallying Blade): top left, under the clock and its buttons. A row for each: the skill's picture
+## for the element it was made with, its name, the seconds left and a line that runs out. A new one swells for a moment, in its last seconds it blinks.
 
-const HAND := preload("res://assets/fonts/grenze_gotisch.woff2")
 const SKILL := {&"bulwark": "bulwark", &"rallied": "rally"}
-const EACH := 24
+const ROW := 29.0
+const PIC := 26.0
+const LINE := 62.0
 
 var _player: Player
-var _hover: int = -1
+var _since: Dictionary = {} ## id -> s it has been there
 
 
 func _ready() -> void:
 	name = "BoonBadge"
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	size = Vector2(20, 48)
-	anchor_left = 0.5
-	anchor_right = 0.5
-	anchor_top = 1.0
-	anchor_bottom = 1.0
-	offset_left = 210.0
-	offset_right = 230.0
-	offset_top = -110.0
-	offset_bottom = -62.0
-	mouse_exited.connect(func() -> void: _hover = -1)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	position = Vector2(9, 62)
+	size = Vector2(PIC + LINE + 10.0, ROW * 2.0)
 
 
 func shown() -> Array[StatusEffectData]:
@@ -35,13 +29,19 @@ func shown() -> Array[StatusEffectData]:
 	return out
 
 
-func _process(_delta: float) -> void:
-	if _player == null:
+func _process(delta: float) -> void:
+	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Player
-	var n := shown().size()
-	mouse_filter = Control.MOUSE_FILTER_PASS if n > 0 else Control.MOUSE_FILTER_IGNORE
-	if n > 0 and get_rect().has_point(get_parent_control().get_local_mouse_position() if get_parent_control() else get_global_mouse_position()):
-		_hover = int((size.y - get_local_mouse_position().y) / EACH)
+	var list := shown()
+	var there := {}
+	for b in list:
+		there[b.id] = float(_since.get(b.id, 0.0)) + delta
+	if there.is_empty() and _since.is_empty():
+		return
+	_since = there
+	var under := get_parent().get_node_or_null(^"SeasonButtons") as Control
+	if under:
+		position = Vector2(9, under.position.y + under.size.y + 6.0).round()
 	queue_redraw()
 
 
@@ -50,23 +50,21 @@ func _draw() -> void:
 	for i in list.size():
 		var b := list[i]
 		var left := _player.boons.time_left(b.id)
-		var r := Rect2(0, size.y - 20 - EACH * i, 20, 20)
-		draw_rect(r, Color("0a0908"))
-		draw_texture_rect_region(Hotbar.sheet_of(SKILL[b.id]), r.grow(-1.5), Hotbar.picture_of(SKILL[b.id], b.look))
-		var gone := 1.0 - clampf(left / maxf(b.duration, 0.01), 0.0, 1.0)
-		if gone > 0.01:
-			var was := r.get_center() + Vector2(0, -8.5)
-			for j in range(1, 25): # (triangle by triangle: a thin fan can't be cut up as one shape)
-				var way := Vector2.from_angle(-PI / 2.0 + TAU * gone * j / 24.0)
-				var to := r.get_center() + way * 8.5 / maxf(absf(way.x), absf(way.y))
-				draw_primitive(PackedVector2Array([r.get_center(), was, to]), PackedColorArray([Color(0, 0, 0, 0.6), Color(0, 0, 0, 0.6), Color(0, 0, 0, 0.6)]), PackedVector2Array())
-				was = to
-		draw_rect(r.grow(-0.75), Color("c9a35e") if left > 1.0 or fmod(left, 0.3) > 0.15 else Color("fff0c8"), false, 1.0)
-		var words := str(ceili(left))
-		var w := HAND.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		draw_string_outline(HAND, r.position + Vector2(10 - w / 2, 14), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0.03, 0.02, 0.02, 0.95))
-		draw_string(HAND, r.position + Vector2(10 - w / 2, 14), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ecd08f"))
-		if i == _hover:
-			var wide := HAND.get_string_size(b.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			draw_rect(Rect2(r.position.x + 20 - wide - 8, r.position.y - 15, wide + 8, 14), Color(0.04, 0.035, 0.03, 0.92))
-			draw_string(HAND, r.position + Vector2(16 - wide, -4), b.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ecd08f"))
+		var share := clampf(left / maxf(b.duration, 0.01), 0.0, 1.0)
+		var at := Vector2(0, ROW * i)
+		var swell := 1.0 + 0.28 * maxf(1.0 - float(_since.get(b.id, 1.0)) / 0.22, 0.0)
+		var bright := 1.0 if left > 1.2 or fmod(left, 0.3) > 0.14 else 0.62
+		var tone := BoonAura.COLORS[b.id] as Color if b.look == &"" else (Elements.color(b.look) as Color).lightened(0.3)
+		# its plate: dark, thinner toward the right
+		for j in 12:
+			draw_rect(Rect2(at + Vector2(PIC - 6.0 + j * (LINE + 6.0) / 12.0, 3.0), Vector2((LINE + 6.0) / 12.0, PIC - 6.0)), Color(0.035, 0.03, 0.026, 0.8 * (1.0 - j / 13.0)))
+		var mid := at + Vector2(PIC, PIC) / 2.0
+		draw_set_transform(mid, 0.0, Vector2.ONE * swell)
+		draw_texture_rect(HudArt.tex("slot_skill"), Rect2(-13, -13, 26, 26), false)
+		draw_texture_rect_region(Hotbar.sheet_of(SKILL[b.id]), Rect2(-10.2, -10.2, 20.4, 20.4), Hotbar.picture_of(SKILL[b.id], b.look), Color(1.15 * bright, 1.15 * bright, 1.15 * bright))
+		draw_set_transform(Vector2.ZERO)
+		HudArt.words(self, at + Vector2(PIC + 2.0, 13.0), b.display_name, 10, Color("ecd9ae") * Color(bright, bright, bright))
+		var secs := str(ceili(left))
+		draw_rect(Rect2(at + Vector2(PIC + 2.0, 17.0), Vector2(LINE - 14.0, 3.0)), Color(0.0, 0.0, 0.0, 0.75))
+		draw_rect(Rect2(at + Vector2(PIC + 2.5, 17.5), Vector2((LINE - 15.0) * share, 2.0)), tone * Color(bright, bright, bright))
+		HudArt.words(self, at + Vector2(PIC + LINE - 9.0, 21.5), secs, 10, tone.lightened(0.3))

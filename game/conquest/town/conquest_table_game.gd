@@ -61,12 +61,35 @@ func are_seated() -> bool:
 func think() -> void:
 	dice = [randi() & 0x3fffffff, randi() & 0x3fffffff]
 	var club := tables.club
+	if not OS.has_feature("threads") or OS.has_feature("web"): # no threads: a little between the frames (_think_on)
+		for i in 2:
+			_thoughts.append(club.thought_for(who[i], String(who[1 - i]), dice[i]))
+		return
 	_task = WorkerThreadPool.add_task(func() -> void:
 		for i in 2:
 			armies[i] = club.army_for(who[i], String(who[1 - i]), dice[i]))
 
 
+var _thoughts: Array = [] ## each one's army, or the thought that will find it (no threads)
+
+
+## A little more of it. True when both know.
+func _think_on() -> bool:
+	for i in _thoughts.size():
+		if armies[i] != null:
+			continue
+		if _thoughts[i] is ConquestRecruiter.Thought:
+			if (_thoughts[i] as ConquestRecruiter.Thought).go_on():
+				armies[i] = tables.club.checked(who[i], (_thoughts[i] as ConquestRecruiter.Thought).army, dice[i])
+			return false
+		armies[i] = _thoughts[i]
+	_thoughts.clear()
+	return true
+
+
 func _wait_for_armies() -> void:
+	while not _think_on():
+		pass
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
@@ -93,6 +116,8 @@ func begin() -> void:
 ## On by `delta`: every step when somebody can see it, else many at once now and then (ConquestTables). The match is the same.
 func go_on(delta: float) -> void:
 	t += delta
+	if not _thoughts.is_empty():
+		_think_on()
 	match state:
 		State.COMING:
 			if copy:

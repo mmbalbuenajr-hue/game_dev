@@ -4,7 +4,8 @@ extends Node
 ## tiles a physics frame (walls go up, trees fall). Doors and gates count as open: they open them. Child of Settlement.
 
 const ROUND := 26 ## tiles round the town
-const SCAN := 520
+const SCAN := 520 ## tiles a step the first time
+const SCAN_ON := 110 ## and later
 
 var region: Rect2i = TownPlan.TOWN.grow(ROUND)
 var _grid := AStarGrid2D.new()
@@ -53,7 +54,7 @@ func _physics_process(delta: float) -> void:
 		_again = 20.0
 	var total := region.get_area()
 	var space := get_viewport().get_world_2d().direct_space_state
-	for n in SCAN:
+	for n in (SCAN_ON if ready_once else SCAN):
 		var t := region.position + Vector2i(_at % region.size.x, _at / region.size.x)
 		_grid.set_point_solid(t, _blocked(t, space))
 		_at += 1

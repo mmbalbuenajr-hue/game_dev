@@ -18,30 +18,57 @@ const WORTH: Array[float] = [1.0, 1.75, 2.6, 3.5, 4.6, 6.6] ## what a figurine o
 
 ## `taste`: faction, class or figurine -> how much more he likes it. `owned`: what he may take ({}: anything).
 static func army(seed_: int, rules: ConquestRules, taste: Dictionary = {}, owned: Dictionary = {}, skill: int = Skill.INTERMEDIATE) -> ConquestArmy:
-	var dice := RandomNumberGenerator.new()
-	dice.seed = seed_
-	var best: Array[FigurineData] = []
-	var most := -INF
-	for i in TRIES[skill]:
-		var one := _pick(dice, rules, taste, owned, skill)
-		var n := worth(one, taste, skill)
-		if n > most:
-			most = n
-			best = one
-	if PLACES[skill] == 0:
-		return _anywhere(best, rules, dice)
-	var out: ConquestArmy = null
-	most = -INF
-	for i in PLACES[skill]:
-		var one := place(best, rules, dice, i)
-		var n := 0.0
-		for b in ConquestSynergies.of(one):
-			if (b["synergy"] as FigurineSynergy).kind == FigurineSynergy.Kind.FORMATION and int(b["step"]) >= 0:
-				n += (int(b["step"]) + 1) * (b["who"] as Array).size()
-		if n > most:
-			most = n
-			out = one
-	return out
+	var t := Thought.new(seed_, rules, taste, owned, skill)
+	while not t.go_on():
+		pass
+	return t.army
+
+
+## The same, a bit at a time: one army a call, until go_on() says true. (A browser has no threads: there a townsman thinks between the frames.)
+class Thought:
+	var army: ConquestArmy
+	var _rules: ConquestRules
+	var _taste: Dictionary
+	var _skill: int
+	var _dice := RandomNumberGenerator.new()
+	var _shelf: Shelf
+	var _best: Array[FigurineData] = []
+	var _most := -INF
+	var _tries: int = 0
+	var _places: int = 0
+
+	func _init(seed_: int, rules: ConquestRules, taste: Dictionary, owned: Dictionary, skill: int) -> void:
+		_dice.seed = seed_
+		_rules = rules
+		_taste = taste
+		_skill = skill
+		_shelf = Shelf.new(taste, owned)
+
+	func go_on() -> bool:
+		if _tries < TRIES[_skill]:
+			_tries += 1
+			var one := ConquestRecruiter._pick(_dice, _rules, _shelf, _taste.has("mix"), _skill)
+			var n := ConquestRecruiter.worth(one, _taste, _skill)
+			if n > _most:
+				_most = n
+				_best = one
+			if _tries == TRIES[_skill]:
+				_most = -INF
+			return false
+		if PLACES[_skill] == 0:
+			army = ConquestRecruiter._anywhere(_best, _rules, _dice)
+			return true
+		if _places < PLACES[_skill]:
+			var one := ConquestRecruiter.place(_best, _rules, _dice, _places)
+			_places += 1
+			var n := 0.0
+			for b in ConquestSynergies.of(one):
+				if (b["synergy"] as FigurineSynergy).kind == FigurineSynergy.Kind.FORMATION and int(b["step"]) >= 0:
+					n += (int(b["step"]) + 1) * (b["who"] as Array).size()
+			if n > _most:
+				_most = n
+				army = one
+		return _places >= PLACES[_skill]
 
 
 ## Who plays really well tries his armies out at home, against others he has made up himself, and keeps the best (from his own box,
@@ -64,43 +91,77 @@ static func practised(seed_: int, rules: ConquestRules, taste: Dictionary, owned
 	return best
 
 
-static func _pick(dice: RandomNumberGenerator, rules: ConquestRules, taste: Dictionary, owned: Dictionary, skill: int) -> Array[FigurineData]:
-	var out: Array[FigurineData] = []
-	var points := rules.budget
-	while out.size() < rules.max_units:
-		var can: Array[FigurineData] = []
-		var weights := PackedFloat32Array()
-		var front := out.filter(func(d: FigurineData) -> bool: return not behind(d)).size()
-		for d in ConquestBook.units():
-			var n := out.count(d)
-			if d.cost > points or (d.most_in_army > 0 and n >= d.most_in_army) or (not owned.is_empty() and n >= int(owned.get(d.id, 0))):
-				continue
+## What _pick needs of every figurine, worked out once for all the armies he thinks of (by its place in ConquestBook.units()).
+class Shelf:
+	var units: Array[FigurineData]
+	var cost := PackedInt32Array()
+	var back: Array[bool] = []
+	var peoples: Array[Array] = []
+	var liked := PackedFloat64Array()
+	var have := PackedInt32Array() ## how many of it he may take
+
+	func _init(taste: Dictionary, owned: Dictionary) -> void:
+		units = ConquestBook.units()
+		for d in units:
+			cost.append(d.cost)
+			back.append(ConquestRecruiter.behind(d))
+			peoples.append(d.factions())
 			var w := 1.0 + float(taste.get(d.role_name().to_lower(), 0.0)) + float(taste.get(String(d.id), 0.0))
 			for f in d.factions():
 				w += float(taste.get(String(f), 0.0))
+			liked.append(w)
+			have.append(mini(d.most_in_army if d.most_in_army > 0 else 99, int(owned.get(d.id, 0)) if not owned.is_empty() else 99))
+
+
+static func _pick(dice: RandomNumberGenerator, rules: ConquestRules, shelf: Shelf, mixed: bool, skill: int) -> Array[FigurineData]:
+	var out: Array[FigurineData] = []
+	var points := rules.budget
+	var taken := {} # which -> how many
+	var roles := {}
+	var peoples := {}
+	var front := 0
+	var together := 1.0 + 0.4 * skill
+	while out.size() < rules.max_units:
+		var can := PackedInt32Array()
+		var weights := PackedFloat32Array()
+		var wants_back := front * 2 < out.size() + 1 # somebody must stand in front
+		for i in shelf.units.size():
+			if shelf.cost[i] > points:
+				continue
+			var n := int(taken.get(i, 0))
+			if n >= shelf.have[i]:
+				continue
+			var w := shelf.liked[i]
 			if skill > 0:
-				if out.filter(func(o: FigurineData) -> bool: return o.role == d.role).size() >= int(MOST.get(d.role, 99)):
+				var role: int = shelf.units[i].role
+				if int(roles.get(role, 0)) >= int(MOST.get(role, 99)):
 					continue
-				w *= 0.6 + d.cost * 0.4 # (many small ones fill the rows too soon)
+				w *= 0.6 + shelf.cost[i] * 0.4 # (many small ones fill the rows too soon)
 				w *= 0.5 if n > 0 else 1.0
-				if taste.has("mix"): # a free company: somebody new, and no more than three of a people
-					var most := 0
-					for f in d.factions():
-						most = maxi(most, out.filter(func(o: FigurineData) -> bool: return f in o.factions()).size())
+				var most := 0
+				for f: StringName in shelf.peoples[i]:
+					most = maxi(most, int(peoples.get(f, 0)))
+				if mixed: # a free company: somebody new, and no more than three of a people
 					if most >= ConquestSynergies.MOST_OF_ONE:
 						continue
 					w *= 3.0 if most == 0 else 1.0
-				elif out.any(func(o: FigurineData) -> bool: return o.factions().any(func(f: StringName) -> bool: return f in d.factions())):
-					w *= 1.0 + 0.4 * skill # they belong together
-				if behind(d) == (front * 2 < out.size() + 1): # somebody must stand in front
+				elif most > 0:
+					w *= together # they belong together
+				if shelf.back[i] == wants_back:
 					w *= 0.25
-			can.append(d)
+			can.append(i)
 			weights.append(maxf(w, 0.02))
 		if can.is_empty():
 			break
 		var got := can[dice.rand_weighted(weights)]
-		out.append(got)
-		points -= got.cost
+		var d := shelf.units[got]
+		out.append(d)
+		points -= shelf.cost[got]
+		taken[got] = int(taken.get(got, 0)) + 1
+		roles[d.role] = int(roles.get(d.role, 0)) + 1
+		for f: StringName in shelf.peoples[got]:
+			peoples[f] = int(peoples.get(f, 0)) + 1
+		front += 0 if shelf.back[got] else 1
 	return out
 
 

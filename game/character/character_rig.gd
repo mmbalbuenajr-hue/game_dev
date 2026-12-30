@@ -242,13 +242,16 @@ func _process(delta: float) -> void:
 	if on and folk:
 		_rested += delta
 		var calm := posed.is_empty() and _blend <= 0.0 and String(player.sprite.animation).begins_with("idle")
-		on = _in_view() and _rested >= (0.066 if calm else 0.0155) # (breathing is slow; and more than 60 a second nobody sees)
+		on = _in_view() and _rested >= (0.08 if calm else 0.028) # (breathing is slow, and nobody sees more than 30 steps of a walk a second)
 		if on:
 			delta = _rested
 			_rested = 0.0
 			_inner.render_target_update_mode = SubViewport.UPDATE_ONCE
 			_outer.render_target_update_mode = SubViewport.UPDATE_ONCE
 			pose_now(delta)
+		elif _inner.render_target_update_mode == SubViewport.UPDATE_ALWAYS: # (it began so: those out of sight were painted for nobody)
+			_inner.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			_outer.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	var mode := SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if _inner.render_target_update_mode != mode:

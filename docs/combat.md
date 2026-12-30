@@ -369,7 +369,7 @@ Keys 5 to 0. No stamina, a rest each (`WeaponClass.skill_rests`), his aim is loc
 **Boons** (`Player.boons`) are the monsters' `StatusEffects` on a hunter. One of a kind: again, a friend's, or another element's begins anew and never adds up. `StatusEffectData.stats` says what they change
 (damage_taken, stagger, damage_dealt, poise_dealt, armor_pierce, speed, stamina_regen, heal, heal_hit, heal_struck), `brings` what his blows bring with them, `answers` / `answer_push` what whoever strikes him gets, `washes`
 takes cold and venom off. Armor and boons together never take more than 75% of a blow (`LEAST_THROUGH`), 92% behind the shield. In co-op each PC gives the boon to all hunters it sees, from the clip's own event, so a friend's
-Rallying Blade reaches everybody. `BoonAura` shows them (his outline shimmers, the sword glows), `BoonBadge` is their picture by the bar.
+Rallying Blade reaches everybody. `BoonAura` shows them: Iron Bulwark = four small copies of his own shield going round him, before and behind (the nearest flashes when he is struck); Rallying Blade = light rising from the ground at his feet and a glowing sword; both in the element's colour. `BoonBadge` lists them at the top left under the clock: picture, name, a line that runs out, seconds.
 
 **Elements** (`KINDS`): the same skill with the same use, and the element does its own on top. Charge: it stays on the way he ran (fire, frost, venom, roots; his shadow runs after him), goes on ahead (rock, gust, bones, wave)
 or jumps between those he rams. Thrust: works on in the one he hit. Execution: comes up once more where the blade struck. Guard: rides on the answer. Bulwark: what whoever strikes him gets, or what does him good.

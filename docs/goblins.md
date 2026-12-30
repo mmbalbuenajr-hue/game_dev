@@ -22,6 +22,12 @@ Grunt (chop; leap) - Spearman (thrust; two thrusts; shield stops 70% from the fr
 Warchief, boss (cleave -> backhand -> splitting blow or whirl; leap; war cry with three grunts below 75%; below half: faster, and the whirl, after which he stands open).
 Tells: weak ones by their pose only, everything heavy also by a sign on the ground (`MonsterMove.sign`).
 
+## Dying
+He turns to the blow, slides back a little and falls (the `death` clip; `_gait` must go on while DEAD or the fall never plays). `GoblinBlood.spill`: about twenty small drops, gone after some seconds, at most fourteen spills at a time. Keep it small.
+
+## Speed
+Goblins on open ground are moved without `move_and_slide` (`Monster._go`, a feeler asks now and then), far ones think one step in four, neighbours are kept for six steps (`close_ones`), poses are made as often as the clip needs (attacks every frame, walking 33 a second, standing 12), and `GoblinStage` has only as many rows as there are goblins in view.
+
 ## Together
 At most three melee strikes (a brute counts for two) and two shots at one man at a time (`_may`); the others go round him and keep apart (`_spread`). One who sees him wakes his
 band (`call_band`). When a shaman, brute or chief falls, grunts and archers run for a moment.

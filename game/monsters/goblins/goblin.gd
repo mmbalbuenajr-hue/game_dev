@@ -48,7 +48,6 @@ var _notice: float = -1.0
 var _stuck_for: float = 0.0
 var _dodge: float = 0.0
 var _trail: WeaponTrail
-var _skip: bool = false
 var _voice_in: float = 0.0
 static var _dead: Array = [] # [data, number, where, band, when]
 
@@ -101,14 +100,21 @@ func _process(delta: float) -> void:
 		_sprite.animation = &"walk"
 		_sprite.offset = -rig.feet()
 		_sprite.visible = true
-	_skip = not _skip
-	if _skip and state not in [State.ATTACK, State.DEAD, State.HURT]: # half as often is enough for walking
-		_gait_left += delta
+	if state == State.DEAD:
+		_gait += delta # (he thinks no more, so nobody else moves him on)
+	_gait_left += delta
+	# how often he is put together anew: a blow 60 times a second, a step 30, standing about 12; a little less for everybody in a crowd
+	var often := 0.0
+	if state != State.ATTACK and state != State.HURT:
+		often = 0.08 if _doing in ["idle", "sit"] else 0.03
+		if GoblinStage.of(get_tree()).count() > 12:
+			often *= 1.4
+	if _gait_left < often:
 		return
 	rig.clip = _doing
 	rig.time = _gait
 	rig.facing = _way
-	rig.pose_now(delta + _gait_left)
+	rig.pose_now(_gait_left)
 	_gait_left = 0.0
 	GoblinStage.of(get_tree()).touch()
 	if state == State.ATTACK and _swinging():
@@ -326,6 +332,7 @@ func _pick(d: float) -> int:
 		weights.append(m.weight)
 	if fits.is_empty():
 		return -1
+	_may_step = -1 # (whoever began in this very step counts too)
 	if not _may():
 		_attack_cd = 0.25
 		return -1
@@ -337,12 +344,27 @@ func _may() -> bool:
 	if data.is_boss:
 		return true
 	var far := data.keeps_off.y > 0.0
+	var step := Engine.get_physics_frames()
+	if step != _may_step: # (one count serves everybody who asks in the same step)
+		_may_step = step
+		_may_now.clear()
+	var who := [_player.get_instance_id(), far]
+	if not _may_now.has(who):
+		_may_now[who] = _strikers(far)
+	return int(_may_now[who]) < (2 if far else 3)
+
+
+static var _may_step: int = -1
+static var _may_now: Dictionary = {}
+
+
+func _strikers(far: bool) -> int:
 	var busy := 0
 	for n in get_tree().get_nodes_in_group(&"monster"):
 		var g := n as Goblin
 		if g and g != self and g.state == State.ATTACK and g._player == _player and (g.data.keeps_off.y > 0.0) == far and not g.data.is_boss:
 			busy += 2 if g._big else 1
-	return busy < (2 if far else 3)
+	return busy
 
 
 func _sees(at: Vector2) -> bool:
@@ -406,8 +428,8 @@ func _chase_way(delta: float) -> Vector2:
 ## They don't come in one heap: whoever has another right beside him makes room, more so while he waits for his turn.
 func _spread(want: Vector2) -> Vector2:
 	var away := Vector2.ZERO
-	for n in awake():
-		if not is_instance_valid(n) or n == self or n.state == State.DEAD or absf(n.global_position.x - global_position.x) > 70.0 or not n is Goblin:
+	for n in close_ones():
+		if not is_instance_valid(n) or n.state == State.DEAD or absf(n.global_position.x - global_position.x) > 70.0 or not n is Goblin:
 			continue
 		var other := n as Goblin
 		var d := global_position - other.global_position
@@ -426,7 +448,7 @@ func _round_things(want: Vector2, delta: float) -> Vector2:
 	if _dodge > 0.0:
 		_dodge -= delta
 		return want.rotated(1.25 * _turn)
-	if get_real_velocity().length() < want.length() * 0.35:
+	if _went.length() < want.length() * 0.35:
 		_stuck_for += delta
 		if _stuck_for > 0.28:
 			_stuck_for = 0.0
@@ -776,7 +798,11 @@ func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 	if not puppet and state in [State.IDLE, State.WANDER]:
 		_wake()
 		call_band()
+	_struck_from = from
 	return super(hit, from)
+
+
+var _struck_from := Vector2.INF
 
 
 func _die() -> void:
@@ -793,6 +819,15 @@ func _die() -> void:
 	_move = null
 	_running = false
 	_sitting = false
+	var way := _look_way * -1.0
+	if _struck_from != Vector2.INF and _struck_from.distance_to(global_position) > 1.0:
+		way = _struck_from.direction_to(global_position)
+	elif _player and is_instance_valid(_player):
+		way = _player.global_position.direction_to(global_position)
+	_face(-way) # (he falls on his back, away from the blow)
+	GoblinFx.blood(get_parent(), global_position, way, 1.35 if _big else 1.0)
+	var push := create_tween()
+	push.tween_property(self, ^"position", position + way * (5.0 if _big else 11.0), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	GoblinFx.sound(self, &"goblin_die", global_position, {"grunt": 1.2, "spear": 1.0, "archer": 1.1, "shaman": 0.9, "brute": 0.6, "chief": 0.5}[data.body])
 	super()
 

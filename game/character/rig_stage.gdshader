@@ -33,37 +33,46 @@ void fragment() {
 	vec2 one = TEXTURE_PIXEL_SIZE;
 	vec2 middle = (floor(UV / one / CELL) + 0.5) * CELL * one;
 	bool head = UV.y > 0.5;
-	float flat_;
-	vec4 c = cell(TEXTURE, one, middle, flat_);
-	vec4 soft = vec4(c.rgb, 1.0) * c.a;
-	float near = 0.0;
-	for (int x = -1; x <= 1; x++) {
-		for (int y = -1; y <= 1; y++) {
-			if (x != 0 || y != 0) {
-				float f;
-				vec4 n = cell(TEXTURE, one, middle + vec2(float(x), float(y)) * CELL * one, f);
-				float far = (x == 0 || y == 0) ? 0.66 : 0.44;
-				soft += vec4(n.rgb, 1.0) * n.a * far;
-				if (x == 0 || y == 0) {
-					near = max(near, n.a);
+	// most of the picture is empty: eight looks tell (4 cover this px, 4 the ones beside it)
+	float any = texture(TEXTURE, middle + vec2(-1.5, -1.5) * one).a + texture(TEXTURE, middle + vec2(1.5, -1.5) * one).a
+		+ texture(TEXTURE, middle + vec2(-1.5, 1.5) * one).a + texture(TEXTURE, middle + vec2(1.5, 1.5) * one).a
+		+ texture(TEXTURE, middle + vec2(-CELL, 0.0) * one).a + texture(TEXTURE, middle + vec2(CELL, 0.0) * one).a
+		+ texture(TEXTURE, middle + vec2(0.0, -CELL) * one).a + texture(TEXTURE, middle + vec2(0.0, CELL) * one).a;
+	if (any < 0.01) {
+		COLOR = vec4(0.0);
+	} else {
+		float flat_;
+		vec4 c = cell(TEXTURE, one, middle, flat_);
+		vec4 soft = vec4(c.rgb, 1.0) * c.a;
+		float near = 0.0;
+		for (int x = -1; x <= 1; x++) {
+			for (int y = -1; y <= 1; y++) {
+				if (x != 0 || y != 0) {
+					float f;
+					vec4 n = cell(TEXTURE, one, middle + vec2(float(x), float(y)) * CELL * one, f);
+					float far = (x == 0 || y == 0) ? 0.66 : 0.44;
+					soft += vec4(n.rgb, 1.0) * n.a * far;
+					if (x == 0 || y == 0) {
+						near = max(near, n.a);
+					}
 				}
 			}
 		}
-	}
-	if (c.a > 0.5) {
-		float crisp = (head ? crisp_head : crisp_body) * (1.0 - flat_);
-		COLOR = vec4(clamp(c.rgb + (c.rgb - soft.rgb / max(soft.a, 0.01)) * crisp, 0.0, 1.0), 1.0);
-	} else if (near > 0.5) {
-		vec4 ink = head ? ink_head : ink_body;
-		if (head) {
-			float f;
-			vec4 under = cell(TEXTURE, one, middle - vec2(0.0, 0.5), f);
-			if (under.a > 0.5) {
-				ink = vec4(under.rgb * 0.42 + ink.rgb * 0.35, 1.0);
+		if (c.a > 0.5) {
+			float crisp = (head ? crisp_head : crisp_body) * (1.0 - flat_);
+			COLOR = vec4(clamp(c.rgb + (c.rgb - soft.rgb / max(soft.a, 0.01)) * crisp, 0.0, 1.0), 1.0);
+		} else if (near > 0.5) {
+			vec4 ink = head ? ink_head : ink_body;
+			if (head) {
+				float f;
+				vec4 under = cell(TEXTURE, one, middle - vec2(0.0, 0.5), f);
+				if (under.a > 0.5) {
+					ink = vec4(under.rgb * 0.42 + ink.rgb * 0.35, 1.0);
+				}
 			}
+			COLOR = vec4(mix(ink.rgb, glow.rgb, glow.a), 1.0);
+		} else {
+			COLOR = vec4(0.0);
 		}
-		COLOR = vec4(mix(ink.rgb, glow.rgb, glow.a), 1.0);
-	} else {
-		COLOR = vec4(0.0);
 	}
 }
