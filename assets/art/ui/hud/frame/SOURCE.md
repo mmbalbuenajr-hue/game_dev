@@ -9,3 +9,5 @@ Clock, map frame, skies / hand / big ring / key plate and the small icons: `tool
 Later on 30 Dec 2026: clock.png and map.png made small and plain on Manny's wish (no raven, no antlers, no spikes): `slim_ring` in `tools/make_hud_paintings.py` lays a clean quarter of the painted ring round a smaller hole.
 
 `skills_2.png` (skills 5 to 10): two OpenArt sheets (gpt-image-2-5-sunburst, 2k medium, 31 Dec 2026), `../source/oa_skills_4.png` (steel to shadow) and `oa_skills_5.png` (blood to water); cut by `tools/make_action_bar_art.py second`.
+
+`skills.png`, nature to water, skills 1 to 3: `../source/oa_skills_6.png` (OpenArt gpt-image-2-5-sunburst, 2k medium, 31 Dec 2026).

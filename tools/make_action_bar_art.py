@@ -109,13 +109,19 @@ def main() -> None:
                 p = np.clip((p - 0.02) * 1.22, 0, 1)
                 y = (half_ * 4 + r) * 80
                 sheet[y:y + 80, c * 80:c * 80 + 80] = sized(np.dstack([p, np.ones(p.shape[:2])]), 80, 80)
-    # nature, wind, bone, poison, water: so far only the Crescent Slash has a form of theirs, the others show steel
+    # nature, wind, bone, poison, water: the Crescent Slash from oa_skills_3, the first three from oa_skills_6 (across the elements, down the skills)
     a = np.asarray(Image.open(HUD / "source/oa_skills_3.png").convert("RGB")).astype(float) / 255
+    b = np.asarray(Image.open(HUD / "source/oa_skills_6.png").convert("RGB")).astype(float) / 255
+    across = [(4, 450), (466, 912), (929, 1374), (1391, 1836), (1853, 2299)]
+    down = [(3, 424), (440, 853), (870, 1268)]
     for i in range(5):
         cx, cy = 256 + 512 * (i % 3), 256 + 512 * (i // 3)
-        p = np.clip((a[cy - 236:cy + 236, cx - 236:cx + 236] - 0.02) * 1.3, 0, 1)
+        light = 0.72 if i == 0 else 0.9  # (leaves are dark)
         y = (8 + i) * 80
-        sheet[y:y + 80, :240] = sheet[:80, :240]
+        for j, (y0, y1) in enumerate(down):
+            p = np.clip((b[y0:y1, across[i][0]:across[i][1]] - 0.02) * 1.18, 0, 1) ** light
+            sheet[y:y + 80, j * 80:j * 80 + 80] = sized(np.dstack([p, np.ones(p.shape[:2])]), 80, 80)
+        p = np.clip((a[cy - 236:cy + 236, cx - 236:cx + 236] - 0.02) * 1.3, 0, 1) ** (0.72 if i == 0 else 1.0)
         sheet[y:y + 80, 240:320] = sized(np.dstack([p, np.ones(p.shape[:2])]), 80, 80)
     save(sheet, "skills")
 
@@ -133,7 +139,14 @@ def second() -> None:
                 side = min(x1 - x0, y1 - y0) - 10
                 x, y = (x0 + x1 - side) // 2, (y0 + y1 - side) // 2
                 p = a.crop((x, y, x + side, y + side)).resize((80, 80), Image.LANCZOS)
-                sheet.paste(p.point(lambda v: min(255, int(max(v - 5, 0) * 1.18))), (c * 80, r * 80))
+                p = p.point(lambda v: min(255, int(max(v - 5, 0) * 1.18)))
+                if r == 9:  # the wind came out blue as lightning: pale teal, like its first four (wood and iron keep their color)
+                    q = np.asarray(p).astype(float) / 255
+                    blue = np.clip((q[..., 2] - q[..., 0]) * 5, 0, 1)[..., None]
+                    light = q.max(-1, keepdims=True)
+                    teal = light * (np.array([0.50, 0.78, 0.76]) * (1 - light) + np.array([0.90, 1.0, 0.98]) * light)
+                    p = Image.fromarray((np.clip(q * (1 - blue) + teal * blue, 0, 1) * 255).astype(np.uint8))
+                sheet.paste(p, (c * 80, r * 80))
             r += 1
     sheet.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(HUD / "frame/skills_2.png", optimize=True)
 
