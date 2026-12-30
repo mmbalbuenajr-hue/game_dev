@@ -775,6 +775,8 @@ func _attack_frame(f: int) -> void:
 				ElementSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
 			&"shield_sweep": # the shield's great flat stroke, with whatever element is in the sword
 				ShieldSweep.start(self, _attack)
+			&"crescent_slash": # the sword's great flat cut, with whatever element is in it
+				CrescentSlash.start(self, _attack)
 			&"shield_glint": # the raised shield catches the light
 				_shield_glint()
 			&"whoosh":
@@ -810,13 +812,20 @@ func _deliver_attack(first: bool) -> int:
 			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center, _attack_aim)):
 				if not attack.sweep.is_empty():
 					var stage := mini(_attack_frames_done.size(), attack.sweep.size()) - 1
-					if m in _swept or not AttackResolver.passed(m, center, _attack_aim, attack.sweep[stage]):
+					if m in _swept or not AttackResolver.passed(m, center, _attack_aim, attack.sweep[stage], attack.sweep[0] < attack.sweep[-1]):
 						continue
 					_swept.append(m)
 				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
 				hits += 1
 				if not attack.sweep.is_empty(): # iron on each of them, flung the way the shield goes
 					var out := (m.hurt_box().get_center() - center).normalized()
+					if attack.source == AttackData.Source.PRIMARY: # a blade: a cut along its way, a flash, a few sparks
+						ImpactFx.spawn(get_parent(), _contact_point_of(m, center), out.orthogonal(), &"slash", 1.7)
+						ImpactFx.spawn(get_parent(), _contact_point_of(m, center), out.rotated(PI + 0.6), &"metal", 1.2 if m.data.armor > 0.0 else 0.3)
+						if attack.look != &"":
+							ImpactFx.spawn(get_parent(), _contact_point_of(m, center), out, attack.look, 1.1)
+						heal(attack.gives_health)
+						continue
 					ImpactFx.spawn(get_parent(), _contact_point_of(m, center), out.rotated(-0.5), &"metal", 2.0)
 					if attack.look != &"":
 						ImpactFx.spawn(get_parent(), _contact_point_of(m, center), out, attack.look, 1.2)
@@ -847,7 +856,7 @@ func _deliver_attack(first: bool) -> int:
 			swept_split.keys()[0] if not swept_split.is_empty() else &"blunt")
 	if hits > 0:
 		if not attack.sweep.is_empty():
-			_play_sound(&"shield_block")
+			_play_sound(&"shield_block" if attack.source == AttackData.Source.SECONDARY else &"blade_cut")
 		hitstop(attack.hitstop if _attack_hits == 0 or attack.sweep.is_empty() else attack.hitstop * 0.3) # (a sweep stops for the first of them)
 		_attack_hits += hits
 		shake_camera(attack.camera_shake)

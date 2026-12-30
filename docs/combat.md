@@ -295,10 +295,23 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - Look: `ShieldSweep` (`game/combat/shield_sweep.gd`): the band of air bound to his real arm, pressure lines, after-images, dust, sparks on each foe.
   - **By element** (`"fire/HLH"` ...): the same movement; +2 damage of the element, a small arc of it where the shield passed, and: fire burning, frost
     chilled, storm shocked, stone off balance and thrown farther (350), sun 3 health for each foe hit, shadow cursed, thorns bleeding and 1.5 health.
+- **Crescent Slash** (finisher HLL: right, left, left click; `data/attacks/crescent_slash.tres`, clip `crescent_slash`, 18 frames, about 0.93 s at speed 1.2):
+  the sword blow before it ends at his left; he lets it run on, crosses his right foot over, coils low with the shield at his breast, and unwinds: hips, chest,
+  arm, one flat cut from behind his left hip to behind his right, the left foot swinging round. For groups:
+  - × 1.8 of the sword's power, slash, no penetration, no status, no stun; poise 18; stagger 1.8; knockback 35: they stay close for the next blow.
+  - 210°, 36 px (a cut has 28). It travels the other way than the Shield Sweep: rising `AttackData.sweep`; each foe is hit once, as the blade gets to it.
+  - Aim locked; Shift and Space cut it short; next input from frame 12.
+  - No pictures (`tools/crescent_slash_builder.gd`). `CharacterRig.TURNS`: in this clip his upper body is seen from the next side over once his shoulders
+    have turned 27°, so the whole body turns.
+  - Look: `CrescentSlash` (extends `ShieldSweep`): painted crescents (`tools/make_crescent_art.py`, `assets/art/fx/crescent/trails.png`) uncovered by the
+    blade's own angle (`BLADE`: change it with tool_poses.json), a second one lagging inside, after-images of the sword; a cut and a flash on each foe.
+  - **By element** (`"fire/HLL"` ...; what comes after is `AttackData.field` = `crescent_echo_<element>.tres`): fire: the ring burns on, 2 more strikes;
+    frost: ice grows and bursts once; storm: a bolt from each foe cut to the nearest other within 72 px; stone: rock comes up further out (54 px); sun: once
+    more in a wider arc, 7 health to every hunter within 64 px; shadow: the same cut comes back the other way; thorns: they close, 2 health for each foe.
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
   (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`
   under its sequence, the chain's standard third attack plays and `Player.finisher_started(sequence,
-  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Shield Slam; HHL, Crushing Slash; HLH, Shield Sweep.
+  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Shield Slam; HHL, Crushing Slash; HLH, Shield Sweep; HLL, Crescent Slash.
 - **Cancels**: Space (dash) and a fresh Shift press (block) cut any attack short, wind-up included.
 - **Input buffer**: from an attack's `buffer_from_frame` the next input is remembered (earlier presses are ignored, so mashing does nothing). From
   `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on

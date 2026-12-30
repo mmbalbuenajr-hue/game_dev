@@ -12,6 +12,7 @@ instance uniform float half_ = 1.0; // 1 the near half, -1 the far one
 instance uniform float grown = 0.0; // it drifts outward as it thins
 instance uniform vec4 tint : source_color = vec4(0.86, 0.91, 0.98, 1.0);
 instance uniform float seed = 0.0;
+instance uniform float nudge = 0.0; // the halves are sorted apart by a px: this puts them together again
 
 float noise(vec2 p) {
 	vec2 i = floor(p);
@@ -21,7 +22,7 @@ float noise(vec2 p) {
 }
 
 void fragment() {
-	vec2 o = (UV - 0.5) * 2.0;
+	vec2 o = (UV - 0.5) * 2.0 + vec2(0.0, nudge);
 	float r = length(o) - 0.07 * grown;
 	float a = atan(o.y, o.x) - toward;
 	a = mod(a + 3.14159, 6.28318) - 3.14159;

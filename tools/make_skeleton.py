@@ -166,7 +166,7 @@ def main() -> None:
 
 # ---------------------------------------------------------------- tool-use clips (projected poses)
 
-TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "crushing_slash", "shield_sweep", "weapon_draw"]
+TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "crushing_slash", "shield_sweep", "crescent_slash", "weapon_draw"]
 ## Combat clips where the shield moves (per-frame hands) but the sword only rests raised (no "held").
 PLAIN_ANIMS = ["shield_bash", "shield_swipe", "shield_slam", "block_raise", "hit_react", "block_hit_light",
                "block_hit_heavy", "combat_dodge"]

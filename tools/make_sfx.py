@@ -567,6 +567,33 @@ def shield_sweep(seed: int) -> np.ndarray:
     return finish(1.5 * low + 0.7 * air + 0.16 * hiss, 0.8)
 
 
+def crescent_slash(seed: int) -> np.ndarray:
+    """Crescent Slash: a long blade drawn fast through a wide arc: a rush that climbs, sings past and falls away."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.66)
+    peak = rng.uniform(0.15, 0.17)
+    swell = np.exp(-((t - peak) / np.where(t < peak, 0.07, 0.13)) ** 2)
+    noise = rng.normal(0, 1, t.size)
+    k = np.clip(t / 0.3, 0, 1)
+    rush = (band(noise, 300, 1100) * (1 - k) + band(noise, 900, 3200) * k) * swell
+    air = band(rng.normal(0, 1, t.size), 3000, 8200) * np.exp(-((t - peak) / 0.055) ** 2)
+    low = band(rng.normal(0, 1, t.size), 80, 300) * swell
+    s = np.clip(t - 0.05, 0, None)
+    sing = ring(rng, s, (rng.uniform(2300, 2600), rng.uniform(3500, 3900), rng.uniform(5200, 5700)), (0.12, 0.3)) * np.clip(s / 0.08, 0, 1)
+    return finish(1.1 * rush + 0.4 * air + 0.7 * low + 0.10 * sing, 0.82)
+
+
+def blade_cut(seed: int) -> np.ndarray:
+    """A keen blade going through one of them: a dry snick with a dull body under it."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.26)
+    snick = band(rng.normal(0, 1, t.size), 1500, 6800) * np.exp(-t / 0.018)
+    tear = band(rng.normal(0, 1, t.size), 500, 2200) * np.exp(-((t - 0.035) / 0.03) ** 2)
+    f0 = rng.uniform(95, 120)
+    body = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.9 * np.exp(-t / 0.014))) / RATE) * np.exp(-t / 0.045)
+    return finish(0.8 * snick + 0.7 * tear + 0.9 * body, 0.75)
+
+
 def shield_block(seed: int) -> np.ndarray:
     """A blow on the raised shield: a hard knock on the boards and a short dull ring off the iron boss."""
     rng = np.random.default_rng(seed)
@@ -1250,6 +1277,8 @@ SETS = {
     "storm_bolt": (storm_bolt, 4),
     "storm_field": (storm_field, 1),
     "shield_sweep": (shield_sweep, 3),
+    "crescent_slash": (crescent_slash, 3),
+    "blade_cut": (blade_cut, 3),
 }
 
 

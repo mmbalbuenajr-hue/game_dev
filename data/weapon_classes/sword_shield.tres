@@ -27,7 +27,15 @@
 [ext_resource type="Resource" path="res://data/attacks/shield_sweep_holy.tres" id="22_jfv07"]
 [ext_resource type="Resource" path="res://data/attacks/shield_sweep_dark.tres" id="23_0cc1b"]
 [ext_resource type="Resource" path="res://data/attacks/shield_sweep_blood.tres" id="24_n5udd"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_fire.tres" id="25_i8d8l"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_frost.tres" id="26_hf3i1"]
 [ext_resource type="Resource" path="res://data/attacks/shield_sweep.tres" id="27_7wslc"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_lightning.tres" id="27_g5v4q"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_earth.tres" id="28_w8qfq"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_holy.tres" id="29_d58p8"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_dark.tres" id="30_jhbam"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash_blood.tres" id="31_n78qq"]
+[ext_resource type="Resource" path="res://data/attacks/crescent_slash.tres" id="35_lv4f7"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -40,28 +48,36 @@ chains = {
 finishers = {
 "HHH": ExtResource("5_woclw"),
 "HHL": ExtResource("6_64c0j"),
-"HLH": ExtResource("27_7wslc")
+"HLH": ExtResource("27_7wslc"),
+"HLL": ExtResource("35_lv4f7")
 }
 element_finishers = {
 "blood/HHH": ExtResource("17_uxj8d"),
 "blood/HHL": ExtResource("11_0s0ch"),
 "blood/HLH": ExtResource("24_n5udd"),
+"blood/HLL": ExtResource("31_n78qq"),
 "dark/HHH": ExtResource("16_ukabl"),
 "dark/HHL": ExtResource("10_4t7wh"),
 "dark/HLH": ExtResource("23_0cc1b"),
+"dark/HLL": ExtResource("30_jhbam"),
 "earth/HHH": ExtResource("14_a8v05"),
 "earth/HHL": ExtResource("8_yb6hn"),
 "earth/HLH": ExtResource("21_ea0bc"),
+"earth/HLL": ExtResource("28_w8qfq"),
 "fire/HHH": ExtResource("12_0s0ch"),
 "fire/HHL": ExtResource("5_ebhy1"),
 "fire/HLH": ExtResource("18_u436g"),
+"fire/HLL": ExtResource("25_i8d8l"),
 "frost/HHH": ExtResource("13_2n84q"),
 "frost/HHL": ExtResource("6_4onvf"),
 "frost/HLH": ExtResource("19_q3btj"),
+"frost/HLL": ExtResource("26_hf3i1"),
 "holy/HHH": ExtResource("15_pducx"),
 "holy/HHL": ExtResource("9_j43ks"),
 "holy/HLH": ExtResource("22_jfv07"),
+"holy/HLL": ExtResource("29_d58p8"),
 "lightning/HHL": ExtResource("7_5l86k"),
-"lightning/HLH": ExtResource("20_3r1bf")
+"lightning/HLH": ExtResource("20_3r1bf"),
+"lightning/HLL": ExtResource("27_g5v4q")
 }
-reserved_sequences = PackedStringArray("HHL", "HHH", "HLH", "LLL", "LLH", "LHL", "LHH", "HLL")
+reserved_sequences = PackedStringArray("HHL", "HHH", "HLH", "HLL", "LLL", "LLH", "LHL", "LHH")

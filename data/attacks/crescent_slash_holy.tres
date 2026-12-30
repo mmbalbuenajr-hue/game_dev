@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/crescent_echo_holy.tres" id="1_nhvt6"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_b173o"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_xy2w1"]
+
+[resource]
+script = ExtResource("2_b173o")
+id = &"crescent_slash_holy"
+display_name = "Sun Crescent"
+description = "A wide arc of sunlight. It hits foes again and gives health to you and every hunter close to you."
+animation = &"crescent_slash"
+speed_scale = 1.2
+events = {
+4: [&"windup_peak", &"dust"],
+5: [&"crescent_slash"],
+7: [&"dust"],
+9: [&"dust"]
+}
+callout = "Sun Crescent!"
+damage_scale = 1.8
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 18.0
+stagger_power = 1.8
+knockback = 35.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(7, 8, 9, 10)
+reach = 36.0
+arc_degrees = 105.0
+sweep = PackedFloat32Array(-50, 6, 58, 180)
+move_distance = 7.0
+move_frames = Vector2i(6, 8)
+move_angle = 20.0
+stamina_cost = 16.0
+buffer_from_frame = 12
+cancel_from_frame = 14
+hitstop = 0.09
+camera_shake = 1.6
+look = &"holy"
+field = ExtResource("1_nhvt6")
+finisher_sequence = "HLL"

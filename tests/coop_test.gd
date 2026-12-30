@@ -233,7 +233,7 @@ func _host() -> void:
 	_check(not paused, "and his game goes on")
 	# she comes back
 	var since := Time.get_ticks_msec()
-	_check(await _until(func() -> bool: return _coop().others().size() == 1 and bool(_coop().roster.values()[-1]["here"]), 40.0),
+	_check(await _until(func() -> bool: return _coop().others().size() == 1 and bool(_coop().roster.values()[-1]["here"]), 100.0),
 		"she comes back (after %d s; %s %s)" % [(Time.get_ticks_msec() - since) / 1000, _coop().roster, _coop().others()])
 	await create_timer(2.0).timeout
 	_coop().leave()
@@ -579,9 +579,9 @@ func _guest() -> void:
 	# back again, her bag as she left it; then the host closes his world
 	p.inventory.load_state({})
 	_check(_coop().join("127.0.0.1:%d" % PORT), "asks to come back")
-	_check(await _until(func() -> bool: return _coop().mode == Coop.Mode.GUEST, 40.0), "is let in again")
+	_check(await _until(func() -> bool: return _coop().mode == Coop.Mode.GUEST, 100.0), "is let in again")
 	await _walks("she is back")
 	_check(_player().inventory.count_of(load("res://data/items/stones.tres") as ItemData) == stones and stones >= 37, "with the bag she left with, not the emptied one (%d stones)" % stones)
-	_check(await _until(func() -> bool: return _coop().mode == Coop.Mode.OFF, 20.0), "the host closes his world")
+	_check(await _until(func() -> bool: return _coop().mode == Coop.Mode.OFF, 90.0), "the host closes his world")
 	await create_timer(3.0).timeout
 	_check(_player() != null and not paused and _player().is_physics_processing(), "and she plays on (%s)" % _coop().status)

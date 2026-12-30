@@ -25,6 +25,9 @@ const VIEW := {"south": "south", "south_east": "south_east", "east": "east", "no
 ## His own body: what a slot shows with nothing on it, or with gear that has no pieces.
 const BODY := "knight_body"
 const FAR := {"south_east": "l", "east": "l", "north_east": "l", "north_west": "r", "west": "r", "south_west": "r"}
+## Clips in which he turns so far that his upper body is seen from the next side over: his shoulders decide which.
+const TURNS := ["crescent_slash"]
+const ROUND := ["south", "south_east", "east", "north_east", "north", "north_west", "west", "south_west"] ## each a quarter-half to his left
 const M := preload("res://game/character/character_moves.gd")
 ## What each slot's gear brings.
 const SLOTS := {ItemData.Slot.HEAD: ["helm"], ItemData.Slot.CHEST: ["torso", "plate_r", "plate_l", "upper_r", "upper_l", "fore_r", "fore_l"],
@@ -280,6 +283,10 @@ func _hang(facing: String, delta: float) -> void:
 	_at = _joints(look)
 	var at := _at
 	var far: String = FAR.get(facing, "")
+	var upper := _turned(facing)
+	var view_up: String = VIEW[upper]
+	var mirror_up := upper.ends_with("west")
+	var far_up: String = FAR.get(upper, "")
 	_bones.clear()
 	var arms := Color(String(_book(worn[ItemData.Slot.CHEST])["cloth"][0]))
 	var legs := Color(String(_book(worn[ItemData.Slot.LEGS])["cloth"][1]))
@@ -294,12 +301,12 @@ func _hang(facing: String, delta: float) -> void:
 		_put(view, "thigh_" + s, mirror, at[l[3]] + Vector2(0, -0.6), at[l[4]] - at[l[3]] + Vector2(0, 0.6), leg + 1, lit)
 		var arm := M.near((_pose[l[1]] + _pose[l[2]]) / 2.0, look) - middle
 		var order := 10 if arm > -0.6 else -12
-		if s == far:
+		if s == far_up:
 			order = 10 if arm > 2.2 else -12
-		elif far != "":
+		elif far_up != "":
 			order = 10
 		var up := at[l[1]] - at[l[0]]
-		var over := FRAME * INNER if view.begins_with("north") else 0.0 # seen from behind his cape hangs under arms and shoulders
+		var over := FRAME * INNER if view_up.begins_with("north") else 0.0 # seen from behind his cape hangs under arms and shoulders
 		# an arm raised on the near side goes before the helm: onto its picture
 		var above := FRAME * INNER if order > 0 and at[l[2]].y < at[l[0]].y - 2.0 else 0.0
 		if above > 0.0:
@@ -307,12 +314,13 @@ func _hang(facing: String, delta: float) -> void:
 		elif over > 0.0:
 			above = over
 			order += 10
-		_put(view, "upper_" + s, mirror, at[l[0]], up, order, lit, above)
-		_put(view, "fore_" + s, mirror, at[l[1]], at[l[2]] - at[l[1]], order + 1, lit, above)
-		_put(view, "plate_" + s, mirror, at[l[0]], Vector2(0, 3) + up * 0.35, 14 if s != far else -10, lit, over)
+		lit = 1.0 if s != far_up else (0.64 if view_up == "east" else 0.84)
+		_put(view_up, "upper_" + s, mirror_up, at[l[0]], up, order, lit, above)
+		_put(view_up, "fore_" + s, mirror_up, at[l[1]], at[l[2]] - at[l[1]], order + 1, lit, above)
+		_put(view_up, "plate_" + s, mirror_up, at[l[0]], Vector2(0, 3) + up * 0.35, 14 if s != far_up else -10, lit, over)
 		_bones.append([at[l[0]], at[l[1]], at[l[2]], 1.9, arms])
 		_bones.append([at[l[3]], at[l[4]], at[l[5]], 2.1, legs])
-	_put(view, "torso", mirror, at[M.NECK] + Vector2(0, -0.4), at[M.PELVIS] - at[M.NECK] + Vector2(0, 0.4), 0, 1.0)
+	_put(view_up, "torso", mirror_up, at[M.NECK] + Vector2(0, -0.4), at[M.PELVIS] - at[M.NECK] + Vector2(0, 0.4), 0, 1.0)
 	_bones.append([at[M.NECK] + Vector2(0, 1), (at[M.NECK] + at[M.PELVIS]) / 2.0, at[M.PELVIS], 5.0, arms])
 	# the cloth before his legs hangs down, is pushed by the knees and comes along late
 	var knees := (at[M.KNEE_R] + at[M.KNEE_L]) / 2.0 - at[M.PELVIS]
@@ -324,6 +332,15 @@ func _hang(facing: String, delta: float) -> void:
 	_put(view, "tabard", mirror, at[M.PELVIS] + Vector2(0, -0.4), Vector2(0, 5.4) + _skirt, -8, 1.0)
 	_sit(view, mirror, _chin(mirror, at, look))
 	_under.queue_redraw()
+
+
+## The side his upper body shows: the one he faces, or in TURNS the next one over once his shoulders have turned that far.
+func _turned(facing: String) -> String:
+	if _clip not in TURNS:
+		return facing
+	var line := _pose[M.SHOULDER_R] - _pose[M.SHOULDER_L]
+	var yaw := rad_to_deg(atan2(line.y, line.x)) # + to his left
+	return ROUND[posmod(ROUND.find(facing) + (1 if yaw > 27.0 else -1 if yaw < -27.0 else 0), 8)]
 
 
 ## Where his neck ends, in whole px: it goes with his head.

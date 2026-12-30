@@ -78,12 +78,16 @@ func _ready() -> void:
 		s.set_instance_shader_parameter(&"begin", deg_to_rad(START + 5.0))
 		get_parent().add_child(s)
 		_halves.append(s)
-	knight.play_sound(&"shield_sweep")
+	knight.play_sound(_swing_sound())
 	if not _of.is_empty():
 		_specks()
 		_shine()
 		_sound(_of["sound"], -11.0)
 	_follow()
+
+
+func _swing_sound() -> StringName:
+	return &"shield_sweep"
 
 
 func is_over() -> bool:
@@ -101,7 +105,8 @@ func _follow() -> void:
 	for i in 2: # the far half is sorted before him, the near one after him
 		var s := _halves[i]
 		s.position = position + Vector2(0, -1.0 if i == 0 else 1.0)
-		s.offset = Vector2(0, (-UP + (1.0 if i == 0 else -1.0)) / s.scale.y)
+		s.offset = Vector2(0, -UP / s.scale.y)
+		s.set_instance_shader_parameter(&"nudge", (-1.0 if i == 0 else 1.0) / (64.0 * s.scale.y))
 
 
 func _process(delta: float) -> void:
@@ -210,12 +215,12 @@ func night_light() -> Vector2:
 func _element(left: float) -> void:
 	var at := spot(head, attack.reach * 0.72) + Vector2(0, -UP)
 	_motes.position = at
-	_motes.direction = aim.rotated(deg_to_rad(head - 65.0))
+	_motes.direction = aim.rotated(deg_to_rad(_fling()))
 	if _light:
 		_light.position = at
 		_light.energy = float(_of["light"][1]) * (0.5 - 0.15 * _night) * left * smoothstep(0.0, 0.08, _t)
 	# where the shield has passed, it comes up
-	while _next < THINGS and head < _angle(_next) - 14.0:
+	while _next < THINGS and _passed(_next):
 		_thing(_next)
 		_next += 1
 	for q in _up:
@@ -226,8 +231,33 @@ func _angle(i: int) -> float:
 	return lerpf(78.0, -96.0, float(i) / (THINGS - 1))
 
 
+func _passed(i: int) -> bool:
+	return head < _angle(i) - 14.0
+
+
+## Which way the specks fly, degrees from the aim.
+func _fling() -> float:
+	return head - 65.0
+
+
+## How long a thing stands.
+func _stand() -> float:
+	return minf(float(_of["stand"]), 0.5)
+
+
 func _thing(i: int) -> void:
-	var kind: int = [1, 0, 1, 2, 1, 2, 1, 0][i]
+	var s := _put_thing(_angle(i) + _rng.randf_range(-5, 5), attack.reach * _rng.randf_range(0.92, 1.08), [1, 0, 1, 2, 1, 2, 1, 0][i], _rng.randf_range(0.6, 0.78))
+	if i % 2 == 1 and (_of["dust"] as Color).a > 0.0:
+		SmokePuffs.ring(get_parent(), get_parent().to_global(s.position), 3, 11.0, _of["dust"], 0.36)
+	if i % 3 == 1 and int(_of["stones"]) > 8:
+		Rubble.burst(get_parent(), get_parent().to_global(s.position), 5 if attack.look != &"earth" else 9, 0.5, 0.8, _of["tone"])
+
+
+func _put_thing(degrees: float, far: float, kind: int, big: float) -> Sprite2D:
+	return _put_thing_at(global_position + spot(degrees, far), kind, big, _stand() * _rng.randf_range(0.8, 1.1))
+
+
+func _put_thing_at(where: Vector2, kind: int, big: float, stand: float) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load(ART % attack.look)
 	var part := Rect2(Vector2(ElementSlash.THING.x * kind, 200), ElementSlash.THING)
@@ -244,18 +274,15 @@ func _thing(i: int) -> void:
 	s.set_instance_shader_parameter(&"sway", _of["sway"])
 	s.set_instance_shader_parameter(&"dim", lerpf(1.0, 0.42, _night) if attack.look != &"fire" else 1.0)
 	s.set_instance_shader_parameter(&"grown", 0.0)
-	var size := _rng.randf_range(0.6, 0.78) / ElementSlash.FINE
-	var out := spot(_angle(i) + _rng.randf_range(-5, 5), attack.reach * _rng.randf_range(0.92, 1.08))
+	var size := big / ElementSlash.FINE
+	var out := where - global_position
 	s.scale = Vector2(-1.0 if out.x < 0.0 else 1.0, 1.0) * size
 	s.skew = clampf(out.x / attack.reach, -1.0, 1.0) * 0.32 # flung outward
 	get_parent().add_child(s)
-	s.position = (position + out).round()
+	s.global_position = where.round()
 	things += 1
-	_up.append({"node": s, "from": _t, "size": size, "seed": _rng.randf() * 20.0, "stand": minf(float(_of["stand"]), 0.5) * _rng.randf_range(0.8, 1.1)})
-	if i % 2 == 1 and (_of["dust"] as Color).a > 0.0:
-		SmokePuffs.ring(get_parent(), get_parent().to_global(s.position), 3, 11.0, _of["dust"], 0.36)
-	if i % 3 == 1 and int(_of["stones"]) > 8:
-		Rubble.burst(get_parent(), get_parent().to_global(s.position), 5 if attack.look != &"earth" else 9, 0.5, 0.8, _of["tone"])
+	_up.append({"node": s, "from": _t, "size": size, "seed": _rng.randf() * 20.0, "stand": stand})
+	return s
 
 
 func _grow(q: Dictionary) -> void:

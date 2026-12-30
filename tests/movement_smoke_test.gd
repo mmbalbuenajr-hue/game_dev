@@ -2021,7 +2021,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
 	_check(moves.size() == 12 and skills.size() == 8 and skills[0][0] == "HHL" and (skills[0][1] as AttackData).id == &"crushing_slash"
-		and (skills.filter(func(m: Array) -> bool: return m[1] != null).map(func(m: Array) -> String: return m[0])) == ["HHL", "HHH", "HLH"] and skills[3][1] == null, "combo skills: four attacks, Crushing Slash, Shield Slam, Shield Sweep, five locked (%s)" % str(skills.map(func(m: Array) -> String: return m[0])))
+		and (skills.filter(func(m: Array) -> bool: return m[1] != null).map(func(m: Array) -> String: return m[0])) == ["HHL", "HHH", "HLH", "HLL"] and skills[4][1] == null, "combo skills: four attacks, Crushing Slash, Shield Slam, Shield Sweep, Crescent Slash, four locked (%s)" % str(skills.map(func(m: Array) -> String: return m[0])))
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
 	menu.show_page(4)
@@ -4005,8 +4005,8 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 			tracker.attack_finished()
 		third[seq] = last.id
 	_check(third["HHL"] == &"crushing_slash" and third["HHH"] == &"shield_slam", "shield, shield, sword ends in the Crushing Slash; three shield blows in the Shield Slam")
-	_check(["LLL", "LHL", "HLL"].all(func(q: String) -> bool: return third[q] == &"sword_heavy_1")
-		and ["LLH", "LHH"].all(func(q: String) -> bool: return third[q] == &"shield_bash") and third["HLH"] == &"shield_sweep", "shield, sword, shield in the Shield Sweep; the other five combos are as they were (%s)" % str(third))
+	_check(third["HLL"] == &"crescent_slash" and ["LLL", "LHL"].all(func(q: String) -> bool: return third[q] == &"sword_heavy_1")
+		and ["LLH", "LHH"].all(func(q: String) -> bool: return third[q] == &"shield_bash") and third["HLH"] == &"shield_sweep", "shield, sword, shield in the Shield Sweep, shield, sword, sword in the Crescent Slash; the other four combos are as they were (%s)" % str(third))
 	# 12: the clip.
 	var frames := player.sprite.sprite_frames
 	var whole := true
@@ -4462,6 +4462,116 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 	player.global_position = home
 
 
+## Puts the combo at its third blow and strikes it.
+func _third_blow(first: Array[StringName], input: StringName, toward: Vector2) -> bool:
+	player.combo.weapon_class = player.weapon_class()
+	player.combo.weapon = player.equipment.get_item(ItemData.Slot.PRIMARY)
+	player.combo.reset()
+	for k in first:
+		player.combo.advance(k)
+		player.combo.attack_finished()
+	player.stamina = player.max_stamina
+	player._reacting = 0.0
+	return player.combat_input(input, toward)
+
+
+## The Crescent Slash (right, left, left): one wide cut from his left to his right, much harm to everybody in it, hardly any push; each element does something after it.
+func _crescent_slash_checks(spawner: MonsterSpawner, standard: MonsterData, plain: ItemData) -> void:
+	var wc := player.weapon_class()
+	var a := wc.finisher_for("HLL")
+	var sweep := wc.finisher_for("HLH")
+	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
+	_check(a != null and a.id == &"crescent_slash" and is_equal_approx(a.damage_scale, 1.8) and a.split_for(plain).keys() == [&"slash"] and a.source == AttackData.Source.PRIMARY,
+		"Crescent Slash: 1.8x the sword's power, slash")
+	_check(a.arc_degrees * 2.0 >= 180.0 and a.arc_degrees * 2.0 <= 220.0 and a.reach > cut.reach and a.hit_frames.size() == a.sweep.size() and a.crowd_control == &""
+		and a.status_effects.is_empty() and a.armor_penetration == 0.0 and a.poise_damage < sweep.poise_damage and a.knockback < sweep.knockback * 0.2, "wide, a little longer than a cut, no stun, no broken armor, no push to speak of")
+	var n := player.sprite.sprite_frames.get_frame_count(&"crescent_slash_east")
+	var secs := player._frames_seconds(&"crescent_slash_east", 0, n - 1) / a.speed_scale
+	_check(secs >= 0.85 and secs <= 1.0 and CharacterMoves.has("crescent_slash"), "it takes %.2f s" % secs)
+	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
+	player.equipment.equip(plain)
+	var home := player.global_position
+	var d := standard.duplicate() as MonsterData
+	d.knockback = 120.0
+	d.damage = 0.0
+	d.max_health = 999.0
+	d.max_poise = 900.0
+	var foes: Array[Monster] = []
+	for q: Array in [[0.0, 30.0], [-75.0, 28.0], [75.0, 28.0], [180.0, 34.0], [0.0, 90.0]]:
+		var m := spawner.spawn(d, home + Vector2.RIGHT.rotated(deg_to_rad(q[0])) * float(q[1]))
+		m.set_physics_process(false)
+		foes.append(m)
+	await create_timer(0.1).timeout
+	var order: Array[int] = []
+	for i in 5:
+		foes[i].damaged.connect(func(_m: Monster, _x: float) -> void: order.append(i))
+	_check(_third_blow([&"heavy", &"light"], &"light", home + Vector2(60, -6)) and player.current_attack() == a, "right, left, left: the Crescent Slash")
+	var head := -200.0
+	var turned := false
+	var sides := {}
+	while player.is_attacking():
+		await physics_frame
+		turned = turned or player.facing != &"east"
+		sides[CharacterRig.of(player)._turned("east")] = true
+		for s: CrescentSlash in get_nodes_in_group(&"crescent_slash"):
+			head = maxf(head, s.head)
+	_check(order == [1, 0, 2], "from his left to his right, each once; nobody behind him or far off (%s)" % str(order))
+	_check(head > 100.0 and not turned and sides.has("north_east") and sides.has("south_east"), "the trail goes with the blade to the end (%.0f), his aim is locked, his body turns to both sides (%s)" % [head, str(sides.keys())])
+	_check(player.combo.sequence == "" and String(player.sprite.animation).begins_with("combat_idle"), "then back on guard, the combo over")
+	var hurt := 999.0 - foes[0].health
+	var swept := DamageCalc.resolve(sweep, player.equipment.get_item(ItemData.Slot.SECONDARY), foes[4].defense()).health_damage
+	_check(hurt > swept * 2.0 and (player.global_position - home).length() < 12.0, "far more harm than the Shield Sweep (%.1f against %.1f)" % [hurt, swept])
+	for m in foes:
+		m.queue_free()
+	player.global_position = home
+	player._dash_cooldown_left = 0.0
+	var started := _third_blow([&"heavy", &"light"], &"light", home + Vector2(60, -6))
+	await create_timer(0.3).timeout
+	var going := player.is_attacking()
+	_check(started and going and player.dash(Vector2.DOWN) and not player.is_attacking(), "a dash cuts it short")
+	await create_timer(0.7).timeout
+	player._dash_cooldown_left = 0.0
+	# the elements
+	for set_: String in ["furnace", "bear", "storm", "beetle", "lantern", "grave", "thorn"]:
+		var blade := load("res://data/items/%s_sword.tres" % set_) as ItemData
+		var element := Elements.of_item(blade)
+		var e := ComboTracker.finisher(wc, blade, "HLL")
+		_check(e != null and e.look == element and e.field != null and e.animation == a.animation and e.hit_frames == a.hit_frames and e.damage_scale == a.damage_scale, "%s: the same cut" % (e.display_name if e else set_))
+		player.equipment.equip(blade)
+		player.global_position = home
+		player.health = 50.0
+		var near := spawner.spawn(d, home + Vector2(28, 0)) # cut
+		var far := spawner.spawn(d, home + Vector2(62, 0)) # out of the blade's reach
+		for m: Monster in [near, far]:
+			m.set_physics_process(false)
+		_third_blow([&"heavy", &"light"], &"light", home + Vector2(60, -6))
+		var fx: CrescentSlash
+		while player.is_attacking():
+			await physics_frame
+			for s: CrescentSlash in get_nodes_in_group(&"crescent_slash"):
+				fx = s
+		var mark: StringName = {&"fire": &"burning", &"frost": &"chilled", &"lightning": &"shocked", &"earth": &"off_balance", &"dark": &"cursed", &"blood": &"deep_wound"}.get(element, &"")
+		var marked: bool = mark == &"" or near.statuses.has(mark) # (some wear off soon)
+		var want := fx.count() if is_instance_valid(fx) else 0
+		var got := 0
+		for i in 90:
+			await physics_frame
+			if is_instance_valid(fx):
+				got = fx.strikes
+		_check(near.health < 999.0 and marked and want == (2 if element == &"fire" else 1) and got == want, "%s: its mark, and %d more after it" % [e.display_name, got])
+		_check((far.health < 999.0) == (element in [&"earth", &"lightning", &"holy"]), "%s: %s" % [e.display_name, "it reaches the one further off" if far.health < 999.0 else "it stays by the cut"])
+		_check((player.health > 51.0) == (element in [&"holy", &"blood"]), "health back only from light and thorns (%.1f)" % player.health)
+		near.queue_free()
+		far.queue_free()
+	await create_timer(1.6).timeout
+	_check(get_nodes_in_group(&"crescent_slash").is_empty(), "and nothing of it stays")
+	player.health = player.max_health
+	player.equipment.equip(had)
+	player.combo.weapon = had
+	player.combo.reset()
+	player.global_position = home
+
+
 ## The armoury (F4): every set with its element, put on and off without touching the bag; the elements in a fight.
 func _armoury_checks() -> void:
 	var a := get_first_node_in_group(&"armoury") as Armoury
@@ -4749,6 +4859,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	await _element_slash_checks(spawner, sword, ahead)
 	await _element_slam_checks(spawner, sword)
 	await _shield_sweep_checks(spawner, standard, heavy_d, sword)
+	await _crescent_slash_checks(spawner, standard, sword)
 
 	# A dash or Shift still cuts the slam short.
 	player.stamina = player.max_stamina

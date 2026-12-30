@@ -82,7 +82,7 @@ enum Source { PRIMARY, SECONDARY }
 ## Most targets one hit frame can damage (0 = all in the area).
 @export var max_targets: int = 0
 
-## A blow that travels from his right to his left (the Shield Sweep): how far it has come on each of the hit_frames, in degrees from
+## A blow that travels: from his right to his left (the Shield Sweep: falling numbers) or the other way (the Crescent Slash: rising). How far it has come on each of the hit_frames, in degrees from
 ## the aim (+ = his right). Whoever it passes is hit then, and only once. Empty = the whole area is struck at every hit frame.
 @export var sweep: PackedFloat32Array = PackedFloat32Array()
 ## What its push counts as for CrowdControlRules: &"throw" doesn't grow weaker by the small pushes of the blows before it.

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_xmv3a"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_faghv"]
+
+[resource]
+script = ExtResource("1_xmv3a")
+id = &"crescent_slash"
+display_name = "Crescent Slash"
+description = "Coil low, then let your whole body unwind into one wide cut. It hits everyone round you hard but hardly moves them. Weak against thick armor."
+animation = &"crescent_slash"
+speed_scale = 1.2
+events = {
+4: [&"windup_peak", &"dust"],
+5: [&"crescent_slash"],
+7: [&"dust"],
+9: [&"dust"]
+}
+callout = "Crescent Slash!"
+damage_scale = 1.8
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 18.0
+stagger_power = 1.8
+knockback = 35.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(7, 8, 9, 10)
+reach = 36.0
+arc_degrees = 105.0
+sweep = PackedFloat32Array(-50, 6, 58, 180)
+move_distance = 7.0
+move_frames = Vector2i(6, 8)
+move_angle = 20.0
+stamina_cost = 16.0
+buffer_from_frame = 12
+cancel_from_frame = 14
+hitstop = 0.09
+camera_shake = 1.6
+finisher_sequence = "HLL"

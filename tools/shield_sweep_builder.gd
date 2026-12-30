@@ -44,7 +44,7 @@ func _initialize() -> void:
 		_save(_attack(), ATTACK)
 	var wc := load(CLASS) as WeaponClass
 	wc.finishers["HLH"] = load(ATTACK)
-	wc.reserved_sequences = PackedStringArray(["HHL", "HHH", "HLH", "LLL", "LLH", "LHL", "LHH", "HLL"]) # (the made ones first, as the Combo Skills page shows them)
+	wc.reserved_sequences = PackedStringArray(["HHL", "HHH", "HLH", "HLL", "LLL", "LLH", "LHL", "LHH"]) # (the made ones first, as the Combo Skills page shows them)
 	for element: StringName in KINDS:
 		var path := "res://data/attacks/shield_sweep_%s.tres" % element
 		if not ResourceLoader.exists(path):
