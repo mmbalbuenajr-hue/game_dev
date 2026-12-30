@@ -425,6 +425,26 @@ func _tell(facing: String) -> void:
 		player.rig.refresh()
 
 
+## Which way his shield arm points on the ground (x right, y toward the camera), as long as 1.
+func reaching() -> Vector2:
+	if _pose.is_empty():
+		return Vector2.DOWN
+	var look: Vector2 = M.FACINGS[SkeletonRig.facing_of(String(player.sprite.animation))]
+	var p := _pose[M.HAND_L] - Vector3(_pose[M.PELVIS].x, _pose[M.PELVIS].y, 0)
+	return Vector2(p.y * look.x - p.x * look.y, p.x * look.x + p.y * look.y).normalized()
+
+
+## How far it is stretched out, 0..1 (the shield is held beyond the hand).
+func reached() -> float:
+	return smoothstep(0.16, 0.3, Vector2(_pose[M.HAND_L].x - _pose[M.PELVIS].x, _pose[M.HAND_L].y - _pose[M.PELVIS].y).length()) if not _pose.is_empty() else 0.0
+
+
+## The same from where he looks: degrees, + to his right.
+func reach_angle() -> float:
+	var p := _pose[M.HAND_L] - _pose[M.PELVIS] if not _pose.is_empty() else Vector3(0, 1, 0)
+	return rad_to_deg(atan2(p.x, p.y))
+
+
 ## A picture of him as he is now, for the ghosts of a dash.
 func ghost() -> Node2D:
 	var out := Node2D.new()

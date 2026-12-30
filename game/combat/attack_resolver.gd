@@ -45,6 +45,11 @@ static func touches(attack: AttackData, origin: Vector2, aim: Vector2, reach: fl
 	return false
 
 
+## Has a sweeping blow (AttackData.sweep) that has come as far as `to_degrees` passed this one yet?
+static func passed(m: Monster, origin: Vector2, aim: Vector2, to_degrees: float) -> bool:
+	return rad_to_deg(aim.angle_to(m.hurt_box().get_center() - origin)) >= to_degrees
+
+
 static func _covers(attack: AttackData, to: Vector2, aim: Vector2, reach: float) -> bool:
 	if attack.shape == AttackData.Shape.LINE:
 		var along := to.dot(aim)

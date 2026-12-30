@@ -238,6 +238,7 @@ var _buffered: StringName = &"" # next combat input, remembered during an attack
 var _buffered_toward: Vector2 = Vector2.INF
 var _lunge_left: float = 0.0
 var _lunge_speed: float = 0.0
+var _swept: Array[Monster] = [] # whom the sweep that is under way has struck already
 var _hitstop_left: float = 0.0
 var _shake: float = 0.0
 var _blocking: bool = false
@@ -718,6 +719,7 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	_drawing = 0
 	_attack_frames_done.clear()
 	_attack_hits = 0
+	_swept.clear()
 	_buffered = &""
 	_fidgeting = false
 	reset_idle_timer()
@@ -771,6 +773,8 @@ func _attack_frame(f: int) -> void:
 				ElementSlam.charge(self, _attack)
 			&"element_slam": # and it breaks loose all round him
 				ElementSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
+			&"shield_sweep": # the shield's great flat stroke, with whatever element is in the sword
+				ShieldSweep.start(self, _attack)
 			&"shield_glint": # the raised shield catches the light
 				_shield_glint()
 			&"whoosh":
@@ -804,8 +808,20 @@ func _deliver_attack(first: bool) -> int:
 			hits = DamageZone.place(get_parent(), center, attack, _attack_weapon, self, offense).hit_count
 		_:
 			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center, _attack_aim)):
+				if not attack.sweep.is_empty():
+					var stage := mini(_attack_frames_done.size(), attack.sweep.size()) - 1
+					if m in _swept or not AttackResolver.passed(m, center, _attack_aim, attack.sweep[stage]):
+						continue
+					_swept.append(m)
 				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
 				hits += 1
+				if not attack.sweep.is_empty(): # iron on each of them, flung the way the shield goes
+					var out := (m.hurt_box().get_center() - center).normalized()
+					ImpactFx.spawn(get_parent(), _contact_point_of(m, center), out.rotated(-0.5), &"metal", 2.0)
+					if attack.look != &"":
+						ImpactFx.spawn(get_parent(), _contact_point_of(m, center), out, attack.look, 1.2)
+					heal(attack.gives_health)
+					continue
 				if attack.shape == AttackData.Shape.CIRCLE: # (a slam shows its own: no rings and stars on each of them)
 					continue
 				# The hit on the target, as big as the hit: cut sparks for health damage, a shock ring
@@ -830,8 +846,10 @@ func _deliver_attack(first: bool) -> int:
 			360.0 if attack.shape == AttackData.Shape.CIRCLE else attack.arc_degrees,
 			swept_split.keys()[0] if not swept_split.is_empty() else &"blunt")
 	if hits > 0:
+		if not attack.sweep.is_empty():
+			_play_sound(&"shield_block")
+		hitstop(attack.hitstop if _attack_hits == 0 or attack.sweep.is_empty() else attack.hitstop * 0.3) # (a sweep stops for the first of them)
 		_attack_hits += hits
-		hitstop(attack.hitstop)
 		shake_camera(attack.camera_shake)
 		struck.emit(hits)
 	return hits
@@ -842,6 +860,12 @@ func _contact_point(m: Monster, center: Vector2) -> Vector2:
 	var body := m.hurt_box().grow(-3.0)
 	return (center + _attack_aim * minf(_attack.reach * 0.7, m.global_position.distance_to(global_position))) \
 		.clamp(body.position, body.end)
+
+
+## The side of a monster that is turned to him, wherever it stands (a sweep).
+func _contact_point_of(m: Monster, center: Vector2) -> Vector2:
+	var body := m.hurt_box().grow(-3.0)
+	return center.clamp(body.position, body.end)
 
 
 ## The attack's step forward: move_distance over its move_frames, in time with the drawn lunge.
@@ -1943,7 +1967,7 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO # frozen for the hit's weight
 	elif _lunge_left > 0.0:
 		_lunge_left -= delta
-		velocity = _attack_aim * _lunge_speed # the attack's step, in time with the clip
+		velocity = _attack_aim.rotated(deg_to_rad(_attack.move_angle if _attack else 0.0)) * _lunge_speed # the attack's step, in time with the clip
 	else:
 		_update_sprint(moving, delta)
 		_ground_scale = _ground_speed_scale()

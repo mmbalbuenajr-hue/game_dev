@@ -2021,7 +2021,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
 	_check(moves.size() == 12 and skills.size() == 8 and skills[0][0] == "HHL" and (skills[0][1] as AttackData).id == &"crushing_slash"
-		and skills[1][0] == "HHH" and (skills[1][1] as AttackData).id == &"shield_slam" and skills[2][1] == null, "combo skills: four attacks, Crushing Slash, Shield Slam, six locked")
+		and (skills.filter(func(m: Array) -> bool: return m[1] != null).map(func(m: Array) -> String: return m[0])) == ["HHL", "HHH", "HLH"] and skills[3][1] == null, "combo skills: four attacks, Crushing Slash, Shield Slam, Shield Sweep, five locked (%s)" % str(skills.map(func(m: Array) -> String: return m[0])))
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
 	menu.show_page(4)
@@ -4006,7 +4006,7 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 		third[seq] = last.id
 	_check(third["HHL"] == &"crushing_slash" and third["HHH"] == &"shield_slam", "shield, shield, sword ends in the Crushing Slash; three shield blows in the Shield Slam")
 	_check(["LLL", "LHL", "HLL"].all(func(q: String) -> bool: return third[q] == &"sword_heavy_1")
-		and ["LLH", "LHH", "HLH"].all(func(q: String) -> bool: return third[q] == &"shield_bash"), "the other six combos are as they were (%s)" % str(third))
+		and ["LLH", "LHH"].all(func(q: String) -> bool: return third[q] == &"shield_bash") and third["HLH"] == &"shield_sweep", "shield, sword, shield in the Shield Sweep; the other five combos are as they were (%s)" % str(third))
 	# 12: the clip.
 	var frames := player.sprite.sprite_frames
 	var whole := true
@@ -4321,6 +4321,147 @@ func _element_slam_checks(spawner: MonsterSpawner, plain: ItemData) -> void:
 	player.equipment.equip(had)
 
 
+## The Shield Sweep (right, left, right): one great turn that strikes everybody in front of him once, as the shield passes, and throws them back.
+func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy: MonsterData, plain: ItemData) -> void:
+	var wc := player.weapon_class()
+	var a := wc.finisher_for("HLH")
+	var slam := wc.finisher_for("HHH")
+	_check(a != null and a.id == &"shield_sweep" and is_equal_approx(a.damage_scale, 0.8) and a.split_for(null).keys() == [&"blunt"] and a.source == AttackData.Source.SECONDARY,
+		"Shield Sweep: 0.8x the shield's power, blunt")
+	_check(a.arc_degrees * 2.0 >= 180.0 and a.arc_degrees * 2.0 <= 220.0 and a.hit_frames.size() == a.sweep.size() and a.crowd_control == &"" and a.poise_damage >= 26.0, "a wide arc, much poise, no stun")
+	var n := player.sprite.sprite_frames.get_frame_count(&"shield_sweep_east")
+	var secs := player._frames_seconds(&"shield_sweep_east", 0, n - 1) / a.speed_scale
+	_check(secs >= 0.75 and secs <= 0.95 and CharacterMoves.has("shield_sweep"), "it takes %.2f s" % secs)
+	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
+	player.equipment.equip(plain)
+	var home := player.global_position
+	var light := standard.duplicate() as MonsterData
+	var weighty := heavy.duplicate() as MonsterData
+	var rock := standard.duplicate() as MonsterData
+	light.knockback = 120.0
+	weighty.knockback = 60.0
+	weighty.cc_resistance = 0.5
+	rock.knockback = 0.0
+	for d: MonsterData in [light, weighty, rock]:
+		d.damage = 0.0
+		d.max_health = 999.0
+	# ahead a light one, a heavy one to his right, a rock and one before a wall to his left, one behind him
+	var foes: Array[Monster] = []
+	for q: Array in [[light, 0.0], [weighty, 60.0], [rock, -40.0], [light, -85.0], [light, 180.0]]:
+		var m := spawner.spawn(q[0], home + Vector2.RIGHT.rotated(deg_to_rad(q[1])) * 30.0)
+		foes.append(m)
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(80, 10)
+	shape.shape = box
+	wall.add_child(shape)
+	player.get_parent().add_child(wall)
+	wall.global_position = home + Vector2(0, -52)
+	player.combo.reset()
+	for k: StringName in [&"heavy", &"light"]:
+		player.combo.advance(k)
+		player.combo.attack_finished()
+	player.stamina = player.max_stamina
+	var was := foes.map(func(m: Monster) -> Vector2: return m.global_position)
+	_check(player.combat_input(&"heavy", home + Vector2(60, -6)) and player.current_attack() == a, "right, left, right: the Shield Sweep")
+	var order: Array[int] = []
+	var swings := {}
+	for i in 5:
+		foes[i].damaged.connect(func(_m: Monster, _x: float) -> void:
+			order.append(i)
+			swings[i] = int(swings.get(i, 0)) + 1)
+	var seen := 0
+	var head := 200.0
+	var turned := false
+	while player.is_attacking():
+		await physics_frame
+		turned = turned or player.facing != &"east"
+		for s: ShieldSweep in get_nodes_in_group(&"shield_sweep"):
+			seen += 1
+			head = minf(head, s.head)
+	_check(order == [1, 0, 2, 3], "from his right to his left, each once, and nobody behind him (%s)" % str(order))
+	_check(seen > 5 and head < -95.0 and not turned, "the trail follows his arm all the way round (%.0f), and his aim is locked" % head)
+	_check(player.combo.sequence == "" and String(player.sprite.animation).begins_with("combat_idle"), "then back on guard, the combo over")
+	var step := player.global_position - home
+	_check(step.y < -4.0 and step.length() < 16.0, "he steps to his left (%s)" % str(step.round()))
+	await create_timer(0.3).timeout
+	var thrown := func(i: int) -> float: return ((foes[i].global_position - (was[i] as Vector2)) as Vector2).length()
+	_check(thrown.call(0) > 35.0 and (foes[0].global_position - was[0]).normalized().dot(Vector2.RIGHT) > 0.7, "the light one flies away from him (%.0f px)" % thrown.call(0))
+	_check(thrown.call(1) < thrown.call(0) * 0.6 and foes[2].global_position.distance_to(was[2]) < 14.0, "a heavy one much less (%.0f px), a rock not (%.0f)" % [thrown.call(1), thrown.call(2)])
+	_check(foes[3].global_position.y > wall.global_position.y, "nobody goes through a wall")
+	var hurt := 999.0 - foes[0].health
+	_check(hurt < 999.0 * 0.01 and a.damage_scale < slam.damage_scale and a.knockback > slam.knockback * 2.0 and a.stamina_cost <= slam.stamina_cost,
+		"little harm (%.1f): it makes room, the Shield Slam stuns" % hurt)
+	for m in foes:
+		m.queue_free()
+	# a wall at his left: he can't step through it
+	player.global_position = home
+	wall.global_position = home + Vector2(0, -14)
+	await physics_frame
+	await physics_frame
+	var near := player.global_position.y
+	await create_timer(0.8).timeout # (one of them may just have struck him: he can't swing while he flinches)
+	player._reacting = 0.0
+	for k: StringName in [&"heavy", &"light"]:
+		player.combo.advance(k)
+		player.combo.attack_finished()
+	player.stamina = player.max_stamina
+	_check(player.combat_input(&"heavy", player.global_position + Vector2(60, -6)), "again, by a wall")
+	while player.is_attacking():
+		await physics_frame
+	_check(player.global_position.y > wall.global_position.y and near - player.global_position.y < 9.0, "a wall stops his step (%.1f px)" % (near - player.global_position.y))
+	wall.queue_free()
+	player.global_position = home
+	# cut short by a dash
+	for k: StringName in [&"heavy", &"light"]:
+		player.combo.advance(k)
+		player.combo.attack_finished()
+	player.stamina = player.max_stamina
+	player._dash_cooldown_left = 0.0
+	var started := player.combat_input(&"heavy", player.global_position + Vector2(60, -6))
+	await create_timer(0.35).timeout
+	var going := player.is_attacking()
+	var dashed := player.dash(Vector2.DOWN)
+	_check(started and going and dashed and not player.is_attacking(), "a dash cuts it short (%s %s %s, stamina %.0f, %s)" % [started, going, dashed, player.stamina, player.sprite.animation])
+	await create_timer(0.6).timeout
+	player._dash_cooldown_left = 0.0
+	# the elements: the same movement, each with its own mark
+	for set_: String in ["furnace", "bear", "storm", "beetle", "lantern", "grave", "thorn"]:
+		var blade := load("res://data/items/%s_sword.tres" % set_) as ItemData
+		var element := Elements.of_item(blade)
+		var e := ComboTracker.finisher(wc, blade, "HLH")
+		_check(e != null and e != a and e.look == element and e.animation == a.animation and e.hit_frames == a.hit_frames and e.damage_scale == a.damage_scale and e.callout != a.callout,
+			"%s: the same movement and blow" % (e.display_name if e else set_))
+		player.equipment.equip(blade)
+		player.global_position = home
+		player.health = 50.0
+		var m := spawner.spawn(light, home + Vector2(30, 0))
+		player.combo.weapon = blade
+		player.combo.reset()
+		for k: StringName in [&"heavy", &"light"]:
+			player.combo.advance(k)
+			player.combo.attack_finished()
+		player.stamina = player.max_stamina
+		player.combat_input(&"heavy", home + Vector2(60, -6))
+		var fx: ShieldSweep
+		while player.is_attacking():
+			await physics_frame
+			for s: ShieldSweep in get_nodes_in_group(&"shield_sweep"):
+				fx = s if not s.is_over() else fx
+		var mark: StringName = {&"fire": &"burning", &"frost": &"chilled", &"lightning": &"shocked", &"earth": &"off_balance", &"dark": &"cursed", &"blood": &"deep_wound"}.get(element, &"")
+		_check(m.health < 999.0 and (mark == &"" or m.statuses.has(mark)) and is_instance_valid(fx) and fx.things == ShieldSweep.THINGS, "%s: it leaves its mark" % e.display_name)
+		_check((player.health > 51.0) == (element in [&"holy", &"blood"]), "health back only from light and thorns (%.1f)" % player.health)
+		m.queue_free()
+	await create_timer(1.6).timeout
+	_check(get_nodes_in_group(&"shield_sweep").is_empty(), "and nothing of it stays")
+	player.health = player.max_health
+	player.equipment.equip(had)
+	player.combo.weapon = had
+	player.combo.reset()
+	player.global_position = home
+
+
 ## The armoury (F4): every set with its element, put on and off without touching the bag; the elements in a fight.
 func _armoury_checks() -> void:
 	var a := get_first_node_in_group(&"armoury") as Armoury
@@ -4607,6 +4748,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	await _storm_slam_checks(spawner, sword, ahead)
 	await _element_slash_checks(spawner, sword, ahead)
 	await _element_slam_checks(spawner, sword)
+	await _shield_sweep_checks(spawner, standard, heavy_d, sword)
 
 	# A dash or Shift still cuts the slam short.
 	player.stamina = player.max_stamina

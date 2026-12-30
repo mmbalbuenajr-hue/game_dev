@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_kryh2"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_hma6r"]
+
+[resource]
+script = ExtResource("1_kryh2")
+id = &"shield_sweep"
+display_name = "Shield Sweep"
+description = "Turn out of the sword blow and sweep the shield all the way round in front of you. Little harm, but it throws everyone back: use it when they crowd you."
+input = &"heavy"
+source = 1
+animation = &"shield_sweep"
+speed_scale = 1.2
+events = {
+3: [&"dust"],
+4: [&"windup_peak"],
+5: [&"shield_sweep"],
+6: [&"dust"],
+8: [&"dust"],
+10: [&"dust"]
+}
+callout = "Shield Sweep!"
+damage_scale = 0.8
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 30.0
+stagger_power = 2.4
+knockback = 290.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(6, 7, 8, 9, 10)
+reach = 34.0
+arc_degrees = 100.0
+sweep = PackedFloat32Array(18, -12, -48, -85, -180)
+knock_category = &"throw"
+move_distance = 8.0
+move_frames = Vector2i(5, 7)
+move_angle = -65.0
+stamina_cost = 14.0
+buffer_from_frame = 11
+cancel_from_frame = 13
+hitstop = 0.07
+camera_shake = 2.2
+finisher_sequence = "HLH"

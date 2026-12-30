@@ -282,10 +282,23 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - the attacker takes 6 poise;
   - at 0 the **shield breaks**: he is thrown back (`guard_break_knockback`) onto one knee for `guard_break_time` (1.4 s: the Shield Slam clip held on its lowest frame), hits hurt `kneeling_damage` 1.3x and he can do nothing, then no block and no shield attacks for `shield_break_seconds` (5);
     the sword still works. After that it is whole again (a glint, `shield_restored`).
+- **Shield Sweep** (finisher HLH: right, left, right click; `data/attacks/shield_sweep.tres`, clip `shield_sweep`, 16 frames, about 0.85 s at speed 1.2):
+  out of the sword blow he draws the sword in, winds the shield across his chest, steps to his left and swings it flat all the way round, from his right to
+  behind his left. For making room, not for harm: × 0.8 of the shield's power, blunt; poise 30; stagger 2.4; no stun; knockback 290 (the most there is).
+  - The blow travels: `AttackData.sweep` says how far round it has come on each hit frame; `AttackResolver.passed`; each foe is hit once, when the shield
+    gets to it (`Player._swept`). 200° in all, 34 px. Everybody is pushed straight away from him, by their weight (`MonsterData.knockback`: slime ~85 px,
+    wolf ~50, rootling ~13, bosses 0) and `cc_resistance`; walls stop them. `knock_category` &"throw": the two blows before it don't weaken it.
+  - `move_angle` -65: 8 px to his left, stopped by walls. Aim locked; Shift and Space cut it short; next input from frame 11.
+  - The clip has **no pictures**: written in tool_poses.json for the shared skeleton (`make_skeleton.py shield_sweep`, `make_moves.py`,
+    `tools/shield_sweep_builder.gd`), so it is smooth at any frame rate, in all 8 directions and every armor. The shield shows its face, edge or back and
+    goes before and behind him by where the arm points (`SkeletonRig._turn_shield`, `CharacterRig.reaching()`).
+  - Look: `ShieldSweep` (`game/combat/shield_sweep.gd`): the band of air bound to his real arm, pressure lines, after-images, dust, sparks on each foe.
+  - **By element** (`"fire/HLH"` ...): the same movement; +2 damage of the element, a small arc of it where the shield passed, and: fire burning, frost
+    chilled, storm shocked, stone off balance and thrown farther (350), sun 3 health for each foe hit, shadow cursed, thorns bleeding and 1.5 health.
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
   (`WeaponClass.reserved_sequences`). Until a finisher resource is put in `WeaponClass.finishers`
   under its sequence, the chain's standard third attack plays and `Player.finisher_started(sequence,
-  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Shield Slam; HHL, Crushing Slash.
+  null)` is emitted. Finishers have no cooldowns. Made so far: HHH, Shield Slam; HHL, Crushing Slash; HLH, Shield Sweep.
 - **Cancels**: Space (dash) and a fresh Shift press (block) cut any attack short, wind-up included.
 - **Input buffer**: from an attack's `buffer_from_frame` the next input is remembered (earlier presses are ignored, so mashing does nothing). From
   `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on

@@ -345,11 +345,29 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		var anim_name := String(_body.animation)
 		var raised := anim_name.begins_with("block") or anim_name.begins_with("shield_")
 		# Facing the camera the shield sits off to his left (screen right) so it doesn't hide his face.
-		sprite.transform.origin += OFF_HAND_NUDGE.get(facing, Vector2.ZERO)
+		sprite.transform.origin += OFF_HAND_NUDGE.get(facing, Vector2.ZERO) * (1.0 - source.reached() if anim_name.begins_with("shield_sweep") and source else 1.0)
+		if anim_name.begins_with("shield_sweep") and source:
+			_turn_shield(sprite, item, size)
+			return
 		_set_behind(sprite, facing in OFF_HAND_BEHIND and not (raised and facing == &"east"))
 		return
 	# The far hand's item goes behind the body, the near hand's in front.
 	_set_behind(sprite, is_behind(hand))
+
+
+## The Shield Sweep: the shield goes round him, so it shows its face, its edge or its back by where the arm points, and passes before and behind him.
+func _turn_shield(sprite: Sprite2D, item: ItemData, size: Vector2) -> void:
+	var way := source.reaching()
+	var edge := absf(way.x)
+	var thin := 1.0
+	if item and item.held_side:
+		sprite.texture = item.held_side if edge > 0.72 else item.held_back if way.y < 0.0 else item.held_texture
+		sprite.flip_h = way.x < 0.0
+	else:
+		thin = lerpf(1.0, 0.5, smoothstep(0.45, 1.0, edge))
+	sprite.offset = (-size / 2.0).round() if sprite.get_meta(&"centered", false) else sprite.offset
+	sprite.transform = Transform2D(Vector2(thin, 0), Vector2(0, 1), sprite.transform.origin + way * Vector2(3.5, 2.5) * source.reached())
+	_set_behind(sprite, way.y < -0.2)
 
 
 ## Shows a held item in front of the body (the sprite itself, drawn after the body) or behind it

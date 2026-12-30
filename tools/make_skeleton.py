@@ -166,7 +166,7 @@ def main() -> None:
 
 # ---------------------------------------------------------------- tool-use clips (projected poses)
 
-TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "crushing_slash", "weapon_draw"]
+TOOL_ANIMS = ["tool_chop", "tool_dig", "attack_strike", "sword_heavy_1", "sword_heavy_2", "crushing_slash", "shield_sweep", "weapon_draw"]
 ## Combat clips where the shield moves (per-frame hands) but the sword only rests raised (no "held").
 PLAIN_ANIMS = ["shield_bash", "shield_swipe", "shield_slam", "block_raise", "hit_react", "block_hit_light",
                "block_hit_heavy", "combat_dodge"]
@@ -237,8 +237,11 @@ def add_tool_anims(data: dict, which: list) -> list:
         return (p[0] * right + p[1] * fwd)[1]
 
     for anim in which:
-        dressed = Image.open(ART / f"body_{anim}.png").convert("RGBA")
-        layers = TRACK_LAYERS if (ART / f"chest_{anim}.png").exists() else TRACK_LAYERS_KNIGHT
+        if (ART / f"body_{anim}.png").exists():
+            dressed = Image.open(ART / f"body_{anim}.png").convert("RGBA")
+            layers = TRACK_LAYERS if (ART / f"chest_{anim}.png").exists() else TRACK_LAYERS_KNIGHT
+        else:  # written for the shared skeleton only (no pictures): the poses alone
+            dressed, layers = Image.new("RGBA", (FRAME * len(poses[anim]["frames"]), FRAME * 8)), []
         for layer in layers:
             dressed.alpha_composite(Image.open(ART / f"{layer}_{anim}.png").convert("RGBA"))
         sheet = np.array(dressed).astype(int)

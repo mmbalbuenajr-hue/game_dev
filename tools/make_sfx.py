@@ -554,6 +554,19 @@ def crushing_slash(seed: int) -> np.ndarray:
     return finish(0.8 * rush + 1.25 * body + 0.9 * crack + 0.42 * steel + 0.28 * scrape, 0.85)
 
 
+def shield_sweep(seed: int) -> np.ndarray:
+    """Shield Sweep: a broad heavy board dragged fast through the air: a low push of wind that swells, passes and trails off."""
+    rng = np.random.default_rng(seed)
+    dur = 0.62
+    t = t_axis(dur)
+    peak = rng.uniform(0.15, 0.18)
+    swell = np.exp(-((t - peak) / np.where(t < peak, 0.075, 0.15)) ** 2)
+    low = band(rng.normal(0, 1, t.size), 70, 420) * swell
+    air = band(rng.normal(0, 1, t.size), 420, 1500) * np.exp(-((t - peak) / 0.07) ** 2)
+    hiss = band(rng.normal(0, 1, t.size), 1800, 4200) * np.exp(-((t - peak - 0.02) / 0.05) ** 2)
+    return finish(1.5 * low + 0.7 * air + 0.16 * hiss, 0.8)
+
+
 def shield_block(seed: int) -> np.ndarray:
     """A blow on the raised shield: a hard knock on the boards and a short dull ring off the iron boss."""
     rng = np.random.default_rng(seed)
@@ -1236,6 +1249,7 @@ SETS = {
     "storm_strike": (storm_strike, 2),
     "storm_bolt": (storm_bolt, 4),
     "storm_field": (storm_field, 1),
+    "shield_sweep": (shield_sweep, 3),
 }
 
 

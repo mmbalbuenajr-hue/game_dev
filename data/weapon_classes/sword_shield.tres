@@ -20,6 +20,14 @@
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_holy.tres" id="15_pducx"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_dark.tres" id="16_ukabl"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_blood.tres" id="17_uxj8d"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_fire.tres" id="18_u436g"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_frost.tres" id="19_q3btj"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_lightning.tres" id="20_3r1bf"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_earth.tres" id="21_ea0bc"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_holy.tres" id="22_jfv07"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_dark.tres" id="23_0cc1b"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep_blood.tres" id="24_n5udd"]
+[ext_resource type="Resource" path="res://data/attacks/shield_sweep.tres" id="27_7wslc"]
 
 [resource]
 script = ExtResource("5_0ayhk")
@@ -31,21 +39,29 @@ chains = {
 }
 finishers = {
 "HHH": ExtResource("5_woclw"),
-"HHL": ExtResource("6_64c0j")
+"HHL": ExtResource("6_64c0j"),
+"HLH": ExtResource("27_7wslc")
 }
 element_finishers = {
 "blood/HHH": ExtResource("17_uxj8d"),
 "blood/HHL": ExtResource("11_0s0ch"),
+"blood/HLH": ExtResource("24_n5udd"),
 "dark/HHH": ExtResource("16_ukabl"),
 "dark/HHL": ExtResource("10_4t7wh"),
+"dark/HLH": ExtResource("23_0cc1b"),
 "earth/HHH": ExtResource("14_a8v05"),
 "earth/HHL": ExtResource("8_yb6hn"),
+"earth/HLH": ExtResource("21_ea0bc"),
 "fire/HHH": ExtResource("12_0s0ch"),
 "fire/HHL": ExtResource("5_ebhy1"),
+"fire/HLH": ExtResource("18_u436g"),
 "frost/HHH": ExtResource("13_2n84q"),
 "frost/HHL": ExtResource("6_4onvf"),
+"frost/HLH": ExtResource("19_q3btj"),
 "holy/HHH": ExtResource("15_pducx"),
 "holy/HHL": ExtResource("9_j43ks"),
-"lightning/HHL": ExtResource("7_5l86k")
+"holy/HLH": ExtResource("22_jfv07"),
+"lightning/HHL": ExtResource("7_5l86k"),
+"lightning/HLH": ExtResource("20_3r1bf")
 }
-reserved_sequences = PackedStringArray("LLL", "LLH", "LHL", "LHH", "HLL", "HLH", "HHL", "HHH")
+reserved_sequences = PackedStringArray("HHL", "HHH", "HLH", "LLL", "LLH", "LHL", "LHH", "HLL")

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_642ma"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ep0o7"]
+[ext_resource type="Resource" path="res://data/status/off_balance.tres" id="3_a0c2j"]
+
+[resource]
+script = ExtResource("1_642ma")
+id = &"shield_sweep_earth"
+display_name = "Stone Sweep"
+description = "The shield tears up the ground. Throws foes back the farthest and leaves them easy to stun."
+input = &"heavy"
+source = 1
+animation = &"shield_sweep"
+speed_scale = 1.2
+events = {
+3: [&"dust"],
+4: [&"windup_peak"],
+5: [&"shield_sweep"],
+6: [&"dust"],
+8: [&"dust"],
+10: [&"dust"]
+}
+callout = "Stone Sweep!"
+damage_scale = 0.8
+damage_split = {
+&"blunt": 1.0
+}
+extra_damage = {
+&"earth": 2.0
+}
+poise_damage = 36.0
+stagger_power = 2.4
+knockback = 350.0
+status_effects = Array[ExtResource("2_ep0o7")]([ExtResource("3_a0c2j")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(6, 7, 8, 9, 10)
+reach = 34.0
+arc_degrees = 100.0
+sweep = PackedFloat32Array(18, -12, -48, -85, -180)
+knock_category = &"throw"
+move_distance = 8.0
+move_frames = Vector2i(5, 7)
+move_angle = -65.0
+stamina_cost = 14.0
+buffer_from_frame = 11
+cancel_from_frame = 13
+hitstop = 0.07
+camera_shake = 2.2
+look = &"earth"
+finisher_sequence = "HLH"

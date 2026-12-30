@@ -493,7 +493,7 @@ func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 	if state == State.DEAD:
 		return hit.health_damage
 	if attack:
-		_knockback(from, attack.knockback * data.knockback / 120.0)
+		_knockback(from, attack.knockback * data.knockback / 120.0, attack.knock_category)
 		var dominant := _dominant_type(hit.by_type)
 		for i in attack.status_effects.size():
 			statuses.apply(attack.status_effects[i], attack.status_amount(i), hit.source, dominant, hit.health_damage)
@@ -621,8 +621,8 @@ func _apply_damage(amount: float, crit: bool = false) -> void:
 		_die()
 
 
-func _knockback(from: Vector2, strength: float) -> void:
-	var k := _cc.apply(&"knockback", strength, _now(), data.cc_resistance)
+func _knockback(from: Vector2, strength: float, category: StringName = &"knockback") -> void:
+	var k := _cc.apply(category, strength, _now(), data.cc_resistance)
 	if k > 0.0:
 		_knock = (global_position - from).normalized() * k
 

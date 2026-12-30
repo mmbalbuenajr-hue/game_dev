@@ -15,6 +15,7 @@ extends Resource
 @export var rules: Dictionary = {
 	&"stun": {"steps": [1.0, 0.6, 0.3], "window": 8.0, "immunity": 6.0},
 	&"stagger": {"steps": [1.0, 0.6, 0.3], "window": 3.0, "immunity": 2.0},
+	&"throw": {"steps": [1.0, 0.7, 0.45, 0.3], "window": 3.0, "immunity": 0.0},
 	&"knockback": {"steps": [1.0, 0.75, 0.5, 0.3], "window": 2.5, "immunity": 0.0},
 	&"slow": {"steps": [1.0, 0.75, 0.5], "window": 8.0, "immunity": 0.0},
 	&"root": {"steps": [1.0, 0.5], "window": 10.0, "immunity": 8.0},
