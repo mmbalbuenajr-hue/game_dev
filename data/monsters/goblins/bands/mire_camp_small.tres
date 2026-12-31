@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_6kble"]
+[ext_resource type="Resource" path="res://data/monsters/mire_spearman.tres" id="2_lcmso"]
+[ext_resource type="Resource" path="res://data/monsters/mire_hopper.tres" id="3_o6sy0"]
+[ext_resource type="Resource" path="res://data/monsters/mire_shaman.tres" id="4_qtnlb"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="5_36om2"]
+
+[resource]
+script = ExtResource("5_36om2")
+id = &"mire_camp_small"
+kinds = Array[ExtResource("1_6kble")]([ExtResource("2_lcmso"), ExtResource("3_o6sy0"), ExtResource("4_qtnlb")])
+least = PackedInt32Array(4, 3, 1)
+most = PackedInt32Array(6, 4, 1)
+camp = true
+faction = &"mire"

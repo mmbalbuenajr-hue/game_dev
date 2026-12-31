@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_p1vbx"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton.tres" id="2_54ueo"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton_archer.tres" id="3_jg7n0"]
+[ext_resource type="Resource" path="res://data/monsters/rotting_corpse.tres" id="4_8m26t"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="5_hnoo2"]
+
+[resource]
+script = ExtResource("5_hnoo2")
+id = &"dead_company"
+kinds = Array[ExtResource("1_p1vbx")]([ExtResource("2_54ueo"), ExtResource("3_jg7n0"), ExtResource("4_8m26t")])
+least = PackedInt32Array(5, 2, 1)
+most = PackedInt32Array(7, 3, 3)
+weight = 1.2
+faction = &"dead"
+zones = Vector2i(2, 4)
+night = 2.0

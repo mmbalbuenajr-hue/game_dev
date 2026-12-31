@@ -97,6 +97,23 @@ func hit_at(at: Vector2, used_tool: StringName) -> bool:
 	return broke
 
 
+## A giant goes through here: at most `most` trees, bushes and stones within `radius` px break before him (they leave nothing, and the trunks hurt nobody).
+func trample(at: Vector2, radius: float, from: Vector2, most: int = 2) -> void:
+	for h in _query(at, radius):
+		if most <= 0:
+			return
+		if h.is_breaking() or h.tool not in [&"axe", &"pickaxe", &"any"]:
+			continue
+		most -= 1
+		h.hits = 1
+		h.loot = false
+		h.crushes = false
+		var pos := h.global_position
+		var used: StringName = h.tool if h.tool != &"any" else &"axe"
+		var broke := _strike(h, used, from)
+		Coop.tell(&"broke", [pos, used, from, broke])
+
+
 ## Strikes it and, if it broke, remembers it (and lets a felled tree grow back).
 func _strike(target: Harvestable, used_tool: StringName, from: Vector2) -> bool:
 	var pos := target.global_position

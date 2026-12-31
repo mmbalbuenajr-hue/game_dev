@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_bp1m4"]
+[ext_resource type="Resource" path="res://data/items/orc_iron.tres" id="2_jauyf"]
+[ext_resource type="Resource" path="res://data/items/charcoal.tres" id="3_l6s8q"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="4_1l0qy"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="5_5l1fw"]
+
+[resource]
+script = ExtResource("5_5l1fw")
+id = &"trade_orc_iron"
+result = ExtResource("4_1l0qy")
+ingredients = Array[ExtResource("1_bp1m4")]([ExtResource("2_jauyf"), ExtResource("3_l6s8q")])
+amounts = PackedInt32Array(2, 1)
+category = "Trades"

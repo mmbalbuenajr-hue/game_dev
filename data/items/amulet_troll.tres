@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_troll.png" id="1_6iiks"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_yq4ri"]
+
+[resource]
+script = ExtResource("2_yq4ri")
+id = &"amulet_troll"
+display_name = "Troll-Blood Amulet"
+description = "Small cuts close while you look at them."
+icon = ExtResource("1_6iiks")
+kind = 3
+slot = 9
+precision = -1
+charm = {
+&"health_regen": 0.6
+}

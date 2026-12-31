@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_scale.png" id="1_2sgvc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ah2aw"]
+
+[resource]
+script = ExtResource("2_ah2aw")
+id = &"amulet_scale"
+display_name = "Mire-Scale Amulet"
+description = "It shines like deep water."
+icon = ExtResource("1_2sgvc")
+kind = 3
+slot = 9
+charm = {
+&"stamina_regen": 1.0,
+&"strike_water": 2.0
+}

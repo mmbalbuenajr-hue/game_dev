@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/den_cage.png" id="1_k1ar6"]
+
+[node name="DenCage" type="Node2D" unique_id=1180133360]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1579959536]
+texture = ExtResource("1_k1ar6")
+centered = false
+offset = Vector2(-32, -2)

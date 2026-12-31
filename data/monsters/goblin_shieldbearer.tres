@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_3o4um"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_wpfxw"]
+[ext_resource type="Resource" path="res://data/items/crude_iron.tres" id="3_cklum"]
+[ext_resource type="Resource" path="res://data/items/goblin_tooth.tres" id="4_6td1b"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="5_im3im"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="6_4p87f"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_lsapb"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="8_x5t30"]
+
+[sub_resource type="Resource" id="Resource_2ajio"]
+script = ExtResource("7_lsapb")
+id = &"shove"
+clip = "shove"
+damage = 6.0
+width = 90.0
+to_range = 26.0
+cooldown = 2.6
+rest = 1.2
+next = Array[StringName]([&"chop"])
+next_chance = 0.5
+lunge = 150.0
+shake = 0.6
+
+[sub_resource type="Resource" id="Resource_y13id"]
+script = ExtResource("7_lsapb")
+id = &"chop"
+speed = 0.95
+damage = 7.0
+reach = 27.0
+width = 100.0
+to_range = 25.0
+cooldown = 1.2
+rest = 1.4
+lunge = 70.0
+
+[resource]
+script = ExtResource("8_x5t30")
+id = &"goblin_shieldbearer"
+display_name = "Goblin Shieldbearer"
+book_order = 28
+kind = "Goblin"
+habitat = "Camps and war bands"
+lore = "He found a knight's shield, and he sleeps under it. The others stand behind him, and he likes that."
+advice = "From the front you hit only the shield. One heavy blow opens it. Or walk around him: he turns slowly."
+max_health = 46.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 1.4,
+&"bone": 1.2,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.2,
+&"frost": 1.1,
+&"holy": 1.2,
+&"lightning": 1.3,
+&"nature": 1.6,
+&"pierce": 0.9,
+&"poison": 1.7,
+&"slash": 0.9,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 55.0
+armor = 6.0
+max_poise = 46.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 2.6
+stagger_resistance = 1.4
+interrupt_resistance = 2.0
+hurt_side = Rect2(-9, -26, 18, 26)
+hurt_front = Rect2(-10, -26, 20, 26)
+ground_side = Vector2(8, 5)
+ground_front = Vector2(8, 5)
+damage = 6.0
+wander_speed = 16.0
+aggro_radius = 125.0
+leash_radius = 340.0
+attack_range = 22.0
+brain = ExtResource("1_3o4um")
+body = "special"
+moves = Array[ExtResource("7_lsapb")]([SubResource("Resource_2ajio"), SubResource("Resource_y13id")])
+stance = "shieldbearer"
+carries = "grunt"
+carries_long = 11.0
+shields = "old_shield"
+rows = PackedInt32Array(1)
+sizes = Vector2(1.04, 1.14)
+skins = Vector2(-0.03, 0.03)
+pitch = 0.85
+guard = 0.88
+drop_items = Array[ExtResource("2_wpfxw")]([ExtResource("3_cklum"), ExtResource("4_6td1b"), ExtResource("5_im3im"), ExtResource("6_4p87f")])
+drop_chances = PackedFloat32Array(0.7, 0.5, 0.7, 0.25)
+drop_min = PackedInt32Array(1, 1, 3, 1)
+drop_max = PackedInt32Array(2, 1, 6, 1)
+mirror_west = false
+body_radius = 6.0
+shadow_width = 18.0
+bar_height = 34.0

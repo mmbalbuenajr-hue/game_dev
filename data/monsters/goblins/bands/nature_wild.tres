@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_0kcaq"]
+[ext_resource type="Resource" path="res://data/monsters/bramble_beast.tres" id="2_eaoif"]
+[ext_resource type="Resource" path="res://data/monsters/rootling_wild.tres" id="3_j4irq"]
+[ext_resource type="Resource" path="res://data/monsters/thornling.tres" id="4_pvkwo"]
+[ext_resource type="Resource" path="res://data/monsters/spore_crawler.tres" id="5_hjuhh"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="6_yk1yq"]
+
+[resource]
+script = ExtResource("6_yk1yq")
+id = &"nature_wild"
+kinds = Array[ExtResource("1_0kcaq")]([ExtResource("2_eaoif"), ExtResource("3_j4irq"), ExtResource("4_pvkwo"), ExtResource("5_hjuhh")])
+least = PackedInt32Array(1, 5, 3, 2)
+most = PackedInt32Array(2, 8, 4, 4)
+weight = 0.9
+faction = &"nature"
+zones = Vector2i(3, 4)
+rain = 1.4

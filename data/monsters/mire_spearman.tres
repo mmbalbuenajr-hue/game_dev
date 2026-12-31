@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_xbytr"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_gy6ng"]
+[ext_resource type="Resource" path="res://data/items/mire_scale.tres" id="3_e0x1e"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_dtp76"]
+[ext_resource type="Resource" path="res://data/items/bog_pearl.tres" id="5_ugear"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="6_3e2qu"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="7_binqj"]
+
+[sub_resource type="Resource" id="Resource_81i4g"]
+script = ExtResource("6_3e2qu")
+id = &"thrust"
+kind = 1
+clip = "thrust"
+damage = 10.0
+reach = 50.0
+width = 5.0
+to_range = 48.0
+cooldown = 1.2
+rest = 1.1
+lunge = 90.0
+
+[sub_resource type="Resource" id="Resource_kmi2y"]
+script = ExtResource("6_3e2qu")
+id = &"thrusts"
+kind = 1
+clip = "thrusts"
+damage = 9.0
+reach = 50.0
+width = 5.0
+to_range = 52.0
+cooldown = 6.0
+weight = 0.8
+rest = 1.4
+lunge = 105.0
+
+[sub_resource type="Resource" id="Resource_2nu4k"]
+script = ExtResource("6_3e2qu")
+id = &"leap"
+kind = 3
+clip = "leap"
+damage = 11.0
+reach = 100.0
+width = 18.0
+from_range = 48.0
+to_range = 108.0
+cooldown = 9.0
+weight = 0.8
+rest = 1.4
+tone = &"water"
+
+[resource]
+script = ExtResource("7_binqj")
+id = &"mire_spearman"
+display_name = "Mireborn Spearman"
+book_order = 47
+kind = "Mireborn"
+habitat = "Rivers, ponds and wet ground"
+lore = "They lived in the river before there was a word for river. They don't fish. They hunt."
+advice = "His spear is long. In the water he is quick, on dry land he isn't. Lead him away from the bank. Lightning is best."
+max_health = 40.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.2,
+&"fire": 0.7,
+&"frost": 1.6,
+&"holy": 1.0,
+&"lightning": 2.0,
+&"nature": 1.2,
+&"pierce": 1.2,
+&"poison": 0.6,
+&"slash": 1.2,
+&"water": 0.2,
+&"wind": 1.0
+}
+knockback = 135.0
+max_poise = 26.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.4
+interrupt_resistance = 0.9
+hurt_side = Rect2(-7, -24, 14, 24)
+hurt_front = Rect2(-8, -24, 16, 24)
+ground_side = Vector2(6, 4)
+ground_front = Vector2(6, 4)
+damage = 10.0
+chase_speed = 56.0
+aggro_radius = 125.0
+leash_radius = 340.0
+attack_range = 38.0
+brain = ExtResource("1_xbytr")
+body = "mireman"
+moves = Array[ExtResource("6_3e2qu")]([SubResource("Resource_81i4g"), SubResource("Resource_kmi2y"), SubResource("Resource_2nu4k")])
+faction = &"mire"
+stance = "mireman"
+carries = "mire_spear"
+carries_long = 22.0
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.95, 1.06)
+skins = Vector2(-0.04, 0.04)
+follows = true
+sounds = "mire"
+bleeds = &"murk"
+swims = true
+drop_items = Array[ExtResource("2_gy6ng")]([ExtResource("3_e0x1e"), ExtResource("4_dtp76"), ExtResource("5_ugear")])
+drop_chances = PackedFloat32Array(0.6, 0.5, 0.05)
+drop_min = PackedInt32Array(1, 2, 1)
+drop_max = PackedInt32Array(2, 6, 1)
+mirror_west = false
+bar_height = 36.0

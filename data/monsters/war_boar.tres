@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_ygnq5"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_gf7or"]
+[ext_resource type="Resource" path="res://data/items/boar_tusk.tres" id="3_oi33k"]
+[ext_resource type="Resource" path="res://data/items/boar_hide.tres" id="4_mk4qx"]
+[ext_resource type="Resource" path="res://data/items/orc_iron.tres" id="5_dkx6q"]
+[ext_resource type="Resource" path="res://data/items/boar_meat.tres" id="6_dtnpy"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_0teuw"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="8_1so2a"]
+
+[sub_resource type="Resource" id="Resource_bphj4"]
+script = ExtResource("7_0teuw")
+id = &"gore"
+clip = "gore"
+damage = 14.0
+reach = 38.0
+width = 90.0
+to_range = 36.0
+cooldown = 1.7
+rest = 1.3
+lunge = 120.0
+shake = 0.6
+
+[sub_resource type="Resource" id="Resource_wbvfd"]
+script = ExtResource("7_0teuw")
+id = &"rush"
+kind = 8
+clip = "ready"
+damage = 21.0
+reach = 230.0
+width = 13.0
+from_range = 60.0
+to_range = 240.0
+cooldown = 6.5
+weight = 2.0
+rest = 1.9
+shake = 1.6
+
+[resource]
+script = ExtResource("8_1so2a")
+id = &"war_boar"
+display_name = "War Boar"
+book_order = 69
+kind = "Beast"
+habitat = "Orc war bands"
+lore = "The orcs put iron on it. Nobody asked the boar. It was angry before, so it is hard to say if it minds."
+advice = "Its head is all iron. Let it run into a tree, then it stands there and wonders. That is your time."
+max_health = 130.0
+multipliers = {
+&"blood": 1.3,
+&"blunt": 0.8,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.4,
+&"frost": 1.4,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 1.0,
+&"pierce": 1.3,
+&"poison": 1.4,
+&"slash": 1.2,
+&"water": 1.1,
+&"wind": 1.0
+}
+knockback = 24.0
+armor = 7.0
+max_poise = 62.0
+poise_regen = 7.0
+vulnerable_time = 2.4
+stagger_resistance = 1.0
+interrupt_resistance = 1.7
+hurt_side = Rect2(-23, -31, 46, 31)
+hurt_front = Rect2(-12, -33, 24, 33)
+ground_side = Vector2(19, 7.5)
+ground_front = Vector2(19, 7.5)
+damage = 14.0
+wander_speed = 18.0
+chase_speed = 66.0
+aggro_radius = 110.0
+leash_radius = 360.0
+attack_range = 32.0
+brain = ExtResource("1_ygnq5")
+body = "warboar"
+moves = Array[ExtResource("7_0teuw")]([SubResource("Resource_bphj4"), SubResource("Resource_wbvfd")])
+faction = &"orcs"
+stance = "warboar"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.95, 1.06)
+skins = Vector2(0, 0)
+bulk = 1
+sounds = "boar"
+pitch = 0.7
+drop_items = Array[ExtResource("2_gf7or")]([ExtResource("3_oi33k"), ExtResource("4_mk4qx"), ExtResource("5_dkx6q"), ExtResource("6_dtnpy")])
+drop_chances = PackedFloat32Array(0.9, 1, 0.4, 0.8)
+drop_min = PackedInt32Array(1, 1, 1, 1)
+drop_max = PackedInt32Array(2, 2, 2, 3)
+mirror_west = false
+body_radius = 7.0
+shadow_width = 40.0
+bar_height = 42.0

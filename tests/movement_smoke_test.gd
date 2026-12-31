@@ -2012,8 +2012,10 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	await _shot("08c_combos")
 	menu.show_page(4)
 	var book := get_first_node_in_group(&"bestiary") as Bestiary
-	_check(book.kinds.size() == 26 and book.pages()[0].id == &"goblin_grunt" and book.pages().size() >= 6, "the goblins stand first in the book (%d pages)" % book.pages().size())
+	_check(book.kinds.size() == 80 and book.pages()[0].id == &"goblin_grunt" and book.pages().size() >= 6, "the goblins stand first in the book (%d pages)" % book.pages().size())
 	for data in book.kinds:
+		if data.id == &"spider_egg":
+			continue
 		_check(data.lore != "" and data.advice != "" and data.habitat != "", "%s has its page written" % data.id)
 	_check(MonsterPage.pips(2.5) == 3 and MonsterPage.pips(1.2) == 2 and MonsterPage.pips(1.0) == 1 and MonsterPage.pips(0.6) == 0,
 		"weakness pips: 3 weak, 1 normal, 0 resists")
@@ -5461,7 +5463,7 @@ func _quarter_checks(town: Settlement, clock: Node) -> void:
 	# Isolde's bench.
 	var panel := get_first_node_in_group(&"crafting_panel") as CraftingPanel
 	panel.open_station(&"jeweller")
-	_check(panel.visible and panel.categories() == (["Rings", "Amulets"] as Array[String]) and panel._tab_recipes().size() == 4, "Isolde makes rings and amulets")
+	_check(panel.visible and panel.categories() == (["Rings", "Amulets"] as Array[String]) and panel._tab_recipes().size() == 13, "Isolde makes rings and amulets")
 	var gold: int = town.folk[&"isolde"].gold
 	p.inventory.add(Settlement.item(&"garnet"), 1)
 	p.inventory.add(Settlement.item(&"iron_ingot"), 1)
@@ -7726,12 +7728,14 @@ func _goblin_checks() -> void:
 	# --- a camp
 	_check(GoblinCamp.sites().size() > 40, "camps all over the wilds (%d)" % GoblinCamp.sites().size())
 	for site: Dictionary in GoblinCamp.sites():
+		if site["plan"] == "none": # (the knight in the old graveyard)
+			continue
 		var mid := Vector2(site["at"])
 		if TownPlan.TOWN.grow(60).has_point(site["at"]) or Wilds.of(self).gen.shore(mid) < 10.0 or Wilds.of(self).gen.road(mid) < 10.0:
 			_check(false, "a camp in a bad place %s" % str(site))
-	var s: Dictionary = GoblinCamp.sites()[0]
+	var s: Dictionary = {}
 	for q: Dictionary in GoblinCamp.sites():
-		if q["plan"] == "large" and Vector2(q["at"]).distance_to(at / 16.0) < Vector2(s["at"]).distance_to(at / 16.0):
+		if q["plan"] == "large" and q["of"] == &"goblins" and (s.is_empty() or Vector2(q["at"]).distance_to(at / 16.0) < Vector2(s["at"]).distance_to(at / 16.0)):
 			s = q
 	var mid := GoblinCamp.middle(s)
 	player.global_position = mid + Vector2(0, 400)
@@ -7750,8 +7754,10 @@ func _goblin_checks() -> void:
 	_check(home.filter(func(g: Goblin) -> bool: return g.state == Monster.State.CHASE).size() >= home.size() - 2, "one yells, and all come")
 	for g: Goblin in home:
 		g.take_hit(9999.0, mid)
-	for i in 120:
+	for i in 240:
 		await process_frame
+		for g: Goblin in camps.at_home(s["i"]): # (more came running)
+			g.take_hit(9999.0, mid)
 		if camps.chief_of(s["i"]):
 			break
 	var chief := camps.chief_of(s["i"])

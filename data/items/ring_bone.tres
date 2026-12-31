@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_bone.png" id="1_o5728"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_3bi57"]
+
+[resource]
+script = ExtResource("2_3bi57")
+id = &"ring_bone"
+display_name = "Knuckle Ring"
+description = "It used to be a finger. Now it is around one."
+icon = ExtResource("1_o5728")
+kind = 3
+slot = 8
+mobility = -1
+charm = {
+&"strike_bone": 2.0
+}

@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_0utts"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_k2o7r"]
+[ext_resource type="Resource" path="res://data/items/goblin_tooth.tres" id="3_3b2aq"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_ydsnp"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="5_n86td"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="6_owjoe"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_rrxts"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_grunt.tres" id="8_hlvj0"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_2s4d2"]
+
+[sub_resource type="Resource" id="Resource_24v11"]
+script = ExtResource("7_rrxts")
+id = &"horn"
+kind = 10
+clip = "horn"
+from_range = 40.0
+to_range = 300.0
+cooldown = 45.0
+weight = 12.0
+rest = 0.8
+count = 3
+calls = ExtResource("8_hlvj0")
+
+[sub_resource type="Resource" id="Resource_di1qc"]
+script = ExtResource("7_rrxts")
+id = &"chop"
+speed = 1.15
+damage = 4.0
+width = 100.0
+to_range = 25.0
+cooldown = 1.0
+rest = 1.1
+lunge = 90.0
+
+[sub_resource type="Resource" id="Resource_tj7dx"]
+script = ExtResource("7_rrxts")
+id = &"hop"
+kind = 11
+clip = "hop"
+cooldown = 5.0
+weight = 1.5
+rest = 0.6
+
+[resource]
+script = ExtResource("9_2s4d2")
+id = &"goblin_scout"
+display_name = "Goblin Scout"
+book_order = 27
+kind = "Goblin"
+habitat = "Ahead of the others"
+lore = "He runs in front and looks. He wears a wolf so that the wolves think he is one. So far only one wolf believed it."
+advice = "Stop him before he blows the horn. When he does, more goblins come, and they come running."
+max_health = 15.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 1.0,
+&"bone": 1.2,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.2,
+&"frost": 1.1,
+&"holy": 1.2,
+&"lightning": 1.3,
+&"nature": 1.6,
+&"pierce": 1.2,
+&"poison": 1.7,
+&"slash": 1.3,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 145.0
+max_poise = 10.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.3
+interrupt_resistance = 0.8
+hurt_side = Rect2(-7, -23, 14, 23)
+hurt_front = Rect2(-8, -23, 16, 23)
+ground_side = Vector2(6, 4)
+ground_front = Vector2(6, 4)
+wander_speed = 30.0
+chase_speed = 70.0
+aggro_radius = 190.0
+leash_radius = 420.0
+attack_range = 20.0
+brain = ExtResource("1_0utts")
+body = "special"
+moves = Array[ExtResource("7_rrxts")]([SubResource("Resource_24v11"), SubResource("Resource_di1qc"), SubResource("Resource_tj7dx")])
+stance = "scout"
+carries = "grunt"
+carries_long = 11.0
+rows = PackedInt32Array(0)
+sizes = Vector2(0.9, 1)
+skins = Vector2(-0.02, 0.05)
+follows = true
+pitch = 1.25
+drop_items = Array[ExtResource("2_k2o7r")]([ExtResource("3_3b2aq"), ExtResource("4_ydsnp"), ExtResource("5_n86td"), ExtResource("6_owjoe")])
+drop_chances = PackedFloat32Array(0.5, 0.6, 0.35, 0.25)
+drop_min = PackedInt32Array(1, 2, 1, 1)
+drop_max = PackedInt32Array(1, 5, 1, 2)
+mirror_west = false
+bar_height = 30.0

@@ -1,0 +1,196 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/bosses/ancient_treant.gd" id="1_6vlbb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_rjvj4"]
+[ext_resource type="Resource" path="res://data/items/treant_heart.tres" id="3_01426"]
+[ext_resource type="Resource" path="res://data/items/heartwood.tres" id="4_6cy8x"]
+[ext_resource type="Resource" path="res://data/items/weeping_sap.tres" id="5_xs1ff"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="6_klios"]
+[ext_resource type="Resource" path="res://data/items/amber_bark.tres" id="7_bhj7j"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="8_uox6j"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="9_fi7cm"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="10_ngkgr"]
+
+[sub_resource type="Resource" id="Resource_po0n3"]
+script = ExtResource("9_fi7cm")
+id = &"swat"
+clip = "swat"
+damage = 20.0
+reach = 120.0
+width = 210.0
+to_range = 110.0
+cooldown = 3.0
+rest = 1.0
+next = Array[StringName]([&"mow"])
+next_chance = 0.5
+push = 160.0
+shake = 1.6
+turns = 60.0
+
+[sub_resource type="Resource" id="Resource_wa67p"]
+script = ExtResource("9_fi7cm")
+id = &"mow"
+clip = "swat"
+speed = 1.15
+damage = 20.0
+reach = 120.0
+width = 210.0
+to_range = 150.0
+rest = 1.2
+only_next = true
+lunge = 90.0
+push = 160.0
+shake = 1.6
+turns = 60.0
+
+[sub_resource type="Resource" id="Resource_yavkk"]
+script = ExtResource("9_fi7cm")
+id = &"hammer"
+kind = 2
+clip = "hammer"
+damage = 34.0
+reach = 70.0
+width = 62.0
+to_range = 130.0
+cooldown = 9.0
+weight = 1.3
+rest = 0.8
+tone = &"thorn"
+push = 220.0
+shake = 5.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_m586s"]
+script = ExtResource("9_fi7cm")
+id = &"stomp"
+kind = 2
+clip = "stomp"
+damage = 19.0
+width = 60.0
+to_range = 70.0
+cooldown = 6.0
+weight = 1.4
+rest = 0.9
+tone = &"earth"
+push = 240.0
+shake = 4.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_v6dgl"]
+script = ExtResource("9_fi7cm")
+id = &"roots"
+kind = 5
+clip = "summon"
+damage = 18.0
+width = 24.0
+from_range = 50.0
+to_range = 420.0
+cooldown = 11.0
+weight = 1.5
+rest = 1.0
+count = 5
+late = 0.95
+tone = &"thorn"
+shake = 1.0
+
+[sub_resource type="Resource" id="Resource_r0e4f"]
+script = ExtResource("9_fi7cm")
+id = &"shed"
+kind = 5
+clip = "shed"
+damage = 16.0
+width = 20.0
+to_range = 420.0
+cooldown = 24.0
+weight = 8.0
+rest = 1.2
+below = 0.66
+count = 4
+late = 0.9
+tone = &"thorn"
+
+[sub_resource type="Resource" id="Resource_nqo3x"]
+script = ExtResource("9_fi7cm")
+id = &"ring"
+kind = 10
+clip = "wake"
+speed = 1.6
+damage = 26.0
+to_range = 420.0
+cooldown = 26.0
+weight = 8.0
+rest = 1.4
+below = 0.33
+count = 0
+shake = 3.0
+
+[resource]
+script = ExtResource("10_ngkgr")
+id = &"ancient_treant"
+display_name = "The Ancient Treant"
+book_order = 62
+kind = "Corrupted"
+habitat = "The heart of the sick forest"
+lore = "He counts winters, not years. He has counted a thousand. Every axe you see in him belonged to somebody who thought he was only a tree."
+advice = "After both fists come down he can't lift them for a while. When thorns close in, find the gap and run through it. Fire hurts him, and he knows it."
+max_health = 1750.0
+multipliers = {
+&"blood": 0.4,
+&"blunt": 0.7,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 0.8,
+&"fire": 2.3,
+&"frost": 1.3,
+&"holy": 1.5,
+&"lightning": 1.0,
+&"nature": 0.2,
+&"pierce": 0.6,
+&"poison": 0.6,
+&"slash": 1.5,
+&"water": 0.5,
+&"wind": 1.0
+}
+knockback = 0.0
+armor = 10.0
+max_poise = 260.0
+poise_resistance = 0.2
+poise_regen = 7.0
+vulnerable_time = 5.0
+stagger_resistance = 9.0
+interrupt_resistance = 9.0
+cc_resistance = 0.95
+is_boss = true
+hurt_side = Rect2(-28, -170, 56, 170)
+hurt_front = Rect2(-36, -170, 72, 170)
+ground_side = Vector2(30, 15)
+ground_front = Vector2(30, 15)
+damage = 20.0
+wander_speed = 24.0
+chase_speed = 36.0
+aggro_radius = 260.0
+leash_radius = 460.0
+attack_range = 80.0
+brain = ExtResource("1_6vlbb")
+body = "ancient"
+moves = Array[ExtResource("9_fi7cm")]([SubResource("Resource_po0n3"), SubResource("Resource_wa67p"), SubResource("Resource_yavkk"), SubResource("Resource_m586s"), SubResource("Resource_v6dgl"), SubResource("Resource_r0e4f"), SubResource("Resource_nqo3x")])
+faction = &"nature"
+stance = "ancient"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(1, 1)
+skins = Vector2(0, 0)
+bulk = 2
+leads = true
+sounds = "treant"
+pitch = 0.6
+bleeds = &"sap"
+drop_items = Array[ExtResource("2_rjvj4")]([ExtResource("3_01426"), ExtResource("4_6cy8x"), ExtResource("5_xs1ff"), ExtResource("6_klios"), ExtResource("7_bhj7j"), ExtResource("8_uox6j")])
+drop_chances = PackedFloat32Array(1, 1, 1, 1, 1, 1)
+drop_min = PackedInt32Array(1, 5, 4, 6, 2, 60)
+drop_max = PackedInt32Array(1, 9, 7, 10, 4, 100)
+mirror_west = false
+body_radius = 22.0
+shadow_width = 96.0
+bar_height = 180.0

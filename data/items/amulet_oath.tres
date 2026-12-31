@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_oath.png" id="1_hal41"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_sa7pa"]
+
+[resource]
+script = ExtResource("2_sa7pa")
+id = &"amulet_oath"
+display_name = "Oathkeeper's Amulet"
+description = "Stand here until I come back. This time somebody did."
+icon = ExtResource("1_hal41")
+kind = 3
+slot = 9
+defense = 3
+charm = {
+&"dark": 0.2,
+&"strike_holy": 2.0
+}

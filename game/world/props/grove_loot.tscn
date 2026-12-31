@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/grove_loot.png" id="1_jfmvb"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_31iog"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_qtq8j"]
+points = PackedVector2Array(-25, 0, 25, 0, 25, -11, 23, -13, -23, -13, -25, -11)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r4vor"]
+size = Vector2(56, 26)
+
+[node name="GroveLoot" type="Node2D" unique_id=1570953690]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2070308274]
+texture = ExtResource("1_jfmvb")
+centered = false
+offset = Vector2(-31, -43)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1968418442]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=919204542]
+shape = SubResource("ConvexPolygonShape2D_qtq8j")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=1944999495]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_31iog")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=183509006]
+position = Vector2(0, -26)
+shape = SubResource("RectangleShape2D_r4vor")

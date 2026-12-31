@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_qitj5"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_dfkx4"]
+[ext_resource type="Resource" path="res://data/items/ghost_dust.tres" id="3_mw7yb"]
+[ext_resource type="Resource" path="res://data/items/witch_ember.tres" id="4_hhahq"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="5_t4kp6"]
+[ext_resource type="Resource" path="res://data/items/dusk_shard.tres" id="6_1kqy2"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_3xkbt"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton.tres" id="8_bctsy"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_87xjo"]
+
+[sub_resource type="Resource" id="Resource_tnmk6"]
+script = ExtResource("7_3xkbt")
+id = &"bolt"
+kind = 4
+clip = "bolt"
+damage = 9.0
+from_range = 30.0
+to_range = 210.0
+cooldown = 1.8
+rest = 1.2
+shot = &"fire"
+shot_speed = 130.0
+tone = &"violet"
+
+[sub_resource type="Resource" id="Resource_jugp4"]
+script = ExtResource("7_3xkbt")
+id = &"bones"
+kind = 14
+clip = "plant"
+damage = 13.0
+reach = 150.0
+width = 9.0
+to_range = 160.0
+cooldown = 7.0
+weight = 1.3
+rest = 1.3
+count = 3
+spread = 24.0
+late = 0.85
+tone = &"violet"
+
+[sub_resource type="Resource" id="Resource_mc0lg"]
+script = ExtResource("7_3xkbt")
+id = &"raise"
+kind = 7
+clip = "pray"
+speed = 0.9
+reach = 170.0
+to_range = 280.0
+cooldown = 14.0
+weight = 5.0
+rest = 1.0
+count = 3
+calls = ExtResource("8_bctsy")
+
+[sub_resource type="Resource" id="Resource_2tikr"]
+script = ExtResource("7_3xkbt")
+id = &"mend"
+kind = 6
+clip = "pray"
+damage = 22.0
+reach = 150.0
+to_range = 280.0
+cooldown = 11.0
+weight = 1.5
+rest = 0.8
+
+[resource]
+script = ExtResource("9_87xjo")
+id = &"necromancer"
+display_name = "Necromancer"
+book_order = 35
+kind = "Man"
+habitat = "Old graveyards, with company"
+lore = "He is alive. He only likes the dead better: they come when he calls, and they never talk back."
+advice = "Kill him first, or the others never end. When his hands go up, they climb out of the ground. Violet lines on the ground: bones come up there."
+max_health = 58.0
+multipliers = {
+&"blood": 1.3,
+&"blunt": 1.1,
+&"bone": 0.8,
+&"dark": 0.3,
+&"earth": 1.2,
+&"fire": 1.3,
+&"frost": 0.7,
+&"holy": 1.9,
+&"lightning": 1.0,
+&"nature": 1.0,
+&"pierce": 1.3,
+&"poison": 1.0,
+&"slash": 1.3,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 90.0
+poise_regen = 7.0
+vulnerable_time = 2.6
+stagger_resistance = 1.0
+interrupt_resistance = 1.4
+hurt_side = Rect2(-8, -30, 16, 30)
+hurt_front = Rect2(-9, -30, 18, 30)
+ground_side = Vector2(7, 4.5)
+ground_front = Vector2(7, 4.5)
+damage = 9.0
+wander_speed = 14.0
+aggro_radius = 175.0
+leash_radius = 340.0
+attack_range = 120.0
+brain = ExtResource("1_qitj5")
+body = "necro"
+moves = Array[ExtResource("7_3xkbt")]([SubResource("Resource_tnmk6"), SubResource("Resource_jugp4"), SubResource("Resource_mc0lg"), SubResource("Resource_2tikr")])
+faction = &"dead"
+stance = "necro"
+carries = "dark_staff"
+carries_long = 15.0
+rows = PackedInt32Array()
+sizes = Vector2(0.98, 1.06)
+bulk = 1
+leads = true
+sounds = "necro"
+keeps_off = Vector2(92, 160)
+drop_items = Array[ExtResource("2_dfkx4")]([ExtResource("3_mw7yb"), ExtResource("4_hhahq"), ExtResource("5_t4kp6"), ExtResource("6_1kqy2")])
+drop_chances = PackedFloat32Array(0.8, 0.35, 1, 0.15)
+drop_min = PackedInt32Array(1, 1, 5, 1)
+drop_max = PackedInt32Array(2, 1, 12, 1)
+mirror_west = false
+body_radius = 5.5
+shadow_width = 18.0
+bar_height = 42.0

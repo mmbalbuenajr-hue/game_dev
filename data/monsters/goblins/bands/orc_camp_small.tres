@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_8km87"]
+[ext_resource type="Resource" path="res://data/monsters/orc_warrior.tres" id="2_rv4p5"]
+[ext_resource type="Resource" path="res://data/monsters/orc_shaman.tres" id="3_scpnu"]
+[ext_resource type="Resource" path="res://data/monsters/orc_shieldguard.tres" id="4_ihxkn"]
+[ext_resource type="Resource" path="res://data/monsters/war_boar.tres" id="5_d4kjs"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="6_cehel"]
+
+[resource]
+script = ExtResource("6_cehel")
+id = &"orc_camp_small"
+kinds = Array[ExtResource("1_8km87")]([ExtResource("2_rv4p5"), ExtResource("3_scpnu"), ExtResource("4_ihxkn"), ExtResource("5_d4kjs")])
+least = PackedInt32Array(5, 1, 1, 0)
+most = PackedInt32Array(7, 1, 1, 1)
+camp = true
+faction = &"orcs"

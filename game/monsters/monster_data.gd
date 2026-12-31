@@ -97,6 +97,43 @@ extends Resource
 ## A monster on a skeleton of pieces (Goblin): which body it has (data/monsters/goblins/<body>.json), and what it knows to do. Empty: one plain attack, as above.
 @export var body: String = ""
 @export var moves: Array[MonsterMove] = []
+## Whose people it belongs to (docs/factions.md): goblins, dead, spiders, nature, beasts, orcs, mire. Different peoples fight each other.
+@export var faction: StringName = &"goblins"
+## How it holds itself and which clips it knows (data/monsters/<family>/moves.json); empty: the body's own.
+@export var stance: String = ""
+## What it has in its hand (a column of arms.json; "-": nothing; empty: the body's own), and how far its end is from the hand, px.
+@export var carries: String = ""
+@export var carries_long: float = 0.0
+## Which shields it may have (arms.json), and how many out of a hundred do.
+@export var shields: String = ""
+@export_range(0, 100) var shield_chance: int = 100
+## Which of the body's painted individuals it can be (empty: any), how small and how big they get, and how far their skin's hue goes either way.
+@export var rows: PackedInt32Array = PackedInt32Array()
+## Which of the column it may have (empty: any).
+@export var arms: PackedInt32Array = PackedInt32Array()
+@export var sizes: Vector2 = Vector2(0.93, 1.10)
+@export var skins: Vector2 = Vector2(-0.02, 0.02)
+## 0: a small one, 1: a big one (counts for two in a fight), 2: a giant, taller than the trees (a stage of its own).
+@export_range(0, 2) var bulk: int = 0
+## Whoever leads: when it falls the small ones around it lose heart for a moment.
+@export var leads: bool = false
+@export var follows: bool = false
+## A dead one can be woken again (Kind.RAISE).
+@export var wakes_again: bool = false
+## Its voice: "<sounds>_snarl", "_roar", "_die" (Sfx), and how high. What flies when it falls (GoblinBlood.KINDS).
+@export var sounds: String = "goblin"
+@export var pitch: float = 1.0
+@export var bleeds: StringName = &"blood"
+## It floats: no footsteps, half see-through, and what it passes over doesn't matter to it.
+@export var ghost: bool = false
+## It comes out of the ground (clip "rise") when it appears near a hunter.
+@export var rises: bool = false
+## This share of its health comes back every second (fire stops that for some seconds).
+@export var regrows: float = 0.0
+## Water is nothing to it: it goes through ponds and rivers, faster than on land, and hides in them (docs/factions.md "In the water").
+@export var swims: bool = false
+## Bursts when it falls: poison all round for a moment, this far (px).
+@export var bursts: float = 0.0
 ## Where it likes to stand from him between two attacks (nearest, farthest); 0: right by him.
 @export var keeps_off: Vector2 = Vector2.ZERO
 ## Its shield stops this share of a blow from the front while it is up (a blunt blow opens it).

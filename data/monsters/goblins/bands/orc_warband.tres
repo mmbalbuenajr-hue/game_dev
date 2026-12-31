@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_kwft3"]
+[ext_resource type="Resource" path="res://data/monsters/orc_warrior.tres" id="2_pjukb"]
+[ext_resource type="Resource" path="res://data/monsters/orc_berserker.tres" id="3_mowj5"]
+[ext_resource type="Resource" path="res://data/monsters/orc_shieldguard.tres" id="4_xd2bc"]
+[ext_resource type="Resource" path="res://data/monsters/orc_shaman.tres" id="5_bxi2e"]
+[ext_resource type="Resource" path="res://data/monsters/war_boar.tres" id="6_ursah"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="7_4bhn8"]
+
+[resource]
+script = ExtResource("7_4bhn8")
+id = &"orc_warband"
+kinds = Array[ExtResource("1_kwft3")]([ExtResource("2_pjukb"), ExtResource("3_mowj5"), ExtResource("4_xd2bc"), ExtResource("5_bxi2e"), ExtResource("6_ursah")])
+least = PackedInt32Array(4, 1, 1, 1, 1)
+most = PackedInt32Array(6, 2, 2, 1, 2)
+weight = 1.2
+faction = &"orcs"
+zones = Vector2i(3, 4)
+night = 0.8

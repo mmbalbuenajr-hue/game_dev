@@ -1654,10 +1654,20 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	if mount and _knocked_out <= 0.0 and dealt >= max_health * mount.data.thrown_by:
 		mount.throw_off(from)
 	if attacker is Monster:
-		_suffer((attacker as Monster).data)
+		_suffer((attacker as Monster).data, (attacker as Goblin).leaves() if attacker is Goblin else Vector3.ZERO)
 	if _knocked_out <= 0.0 and _guard_broken <= 0.0 and not _shrugs_off(dealt): # (on his knee he just takes it)
 		_react()
 	return dealt
+
+
+## Something foul he stands in: poison for so many seconds, and cold.
+func taint(poison: float, rate: float, cold: float = 0.0) -> void:
+	if _knocked_out > 0.0:
+		return
+	_chill = maxf(_chill, cold)
+	if poison > 0.0:
+		_poison = maxf(_poison, poison * (1.0 - clampf(equipment.charm(&"venom"), 0.0, 0.9)))
+		_poison_rate = maxf(_poison_rate if _poison > 0.0 else 0.0, rate)
 
 
 ## Only a boss's skill throws him off his feet's place (Goblin.throws); every other blow leaves him where he stands (Manny).
@@ -1668,14 +1678,14 @@ func _thrown(attacker: Node, from: Vector2, share: float = 1.0) -> void:
 
 
 ## What a blow leaves behind: the cold in his limbs, or venom.
-func _suffer(from: MonsterData) -> void:
+func _suffer(from: MonsterData, more: Vector3 = Vector3.ZERO) -> void:
 	if _knocked_out > 0.0 or from == null:
 		return
 	if not equipment.meal.has(&"warm") and not equipment.is_warm() and not (mount and mount.data.warm):
-		_chill = maxf(_chill, from.hit_chill)
-	if from.hit_poison > 0.0:
-		_poison = maxf(_poison, from.hit_poison_time * (1.0 - clampf(equipment.charm(&"venom"), 0.0, 0.9)))
-		_poison_rate = from.hit_poison
+		_chill = maxf(_chill, maxf(from.hit_chill, more.x))
+	if from.hit_poison > 0.0 or more.y > 0.0:
+		_poison = maxf(_poison, maxf(from.hit_poison_time, more.y) * (1.0 - clampf(equipment.charm(&"venom"), 0.0, 0.9)))
+		_poison_rate = maxf(from.hit_poison, more.z)
 
 
 ## The dark of The Long Dusk weighs on him where no light reaches (looked up now and then).
@@ -2389,7 +2399,7 @@ func _follow_camera(delta: float) -> void:
 ## speeds, like walking with the shield up, that read as the whole screen shaking.)
 func _place_camera() -> void:
 	if camera:
-		camera.global_position = drawn_position() + _cam_offset + view_shift
+		camera.global_position = drawn_position() + _cam_offset + view_shift + CameraZoom.toward_giant(drawn_position(), get_process_delta_time())
 
 
 ## His drawn position between the last two physics steps (what physics interpolation draws).

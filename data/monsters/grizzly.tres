@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_dvdc2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_7lv3u"]
+[ext_resource type="Resource" path="res://data/items/bear_pelt.tres" id="3_ggb36"]
+[ext_resource type="Resource" path="res://data/items/bear_claw.tres" id="4_jryww"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="5_0wytx"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_wfpbo"]
+
+[sub_resource type="Resource" id="Resource_j5w34"]
+script = ExtResource("5_0wytx")
+id = &"swipe"
+clip = "swipe"
+damage = 16.0
+reach = 42.0
+width = 120.0
+to_range = 40.0
+rest = 1.1
+next = Array[StringName]([&"maul"])
+next_chance = 0.4
+lunge = 90.0
+
+[sub_resource type="Resource" id="Resource_cw5is"]
+script = ExtResource("5_0wytx")
+id = &"maul"
+clip = "maul"
+damage = 13.0
+reach = 42.0
+width = 120.0
+to_range = 44.0
+cooldown = 5.0
+rest = 1.5
+lunge = 90.0
+
+[sub_resource type="Resource" id="Resource_j5sfg"]
+script = ExtResource("5_0wytx")
+id = &"rear"
+kind = 2
+clip = "rear"
+damage = 22.0
+width = 34.0
+to_range = 56.0
+cooldown = 8.0
+weight = 1.2
+rest = 1.6
+shake = 2.4
+sign = true
+
+[sub_resource type="Resource" id="Resource_vsocb"]
+script = ExtResource("5_0wytx")
+id = &"rush"
+kind = 8
+clip = "ready"
+damage = 18.0
+reach = 170.0
+width = 13.0
+from_range = 70.0
+to_range = 190.0
+cooldown = 9.0
+weight = 1.3
+rest = 1.5
+
+[resource]
+script = ExtResource("6_wfpbo")
+id = &"grizzly"
+display_name = "Grizzly"
+book_order = 70
+kind = "Beast"
+habitat = "Deep forest, near water"
+lore = "It eats berries, mostly. Mostly."
+advice = "Walk around it. If it is too late for that: when it stands up, get out from under it."
+max_health = 190.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.4,
+&"frost": 0.9,
+&"holy": 1.0,
+&"lightning": 1.0,
+&"nature": 0.6,
+&"pierce": 1.4,
+&"poison": 1.4,
+&"slash": 1.3,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 12.0
+max_poise = 85.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.2
+stagger_resistance = 3.0
+interrupt_resistance = 5.0
+cc_resistance = 0.5
+hurt_side = Rect2(-25, -34, 50, 34)
+hurt_front = Rect2(-15, -36, 30, 36)
+ground_side = Vector2(21, 9)
+ground_front = Vector2(21, 9)
+damage = 16.0
+wander_speed = 15.0
+chase_speed = 72.0
+aggro_radius = 60.0
+leash_radius = 300.0
+attack_range = 36.0
+brain = ExtResource("1_dvdc2")
+body = "grizzly"
+moves = Array[ExtResource("5_0wytx")]([SubResource("Resource_j5w34"), SubResource("Resource_cw5is"), SubResource("Resource_j5sfg"), SubResource("Resource_vsocb")])
+faction = &"beasts"
+stance = "grizzly"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.96, 1.08)
+skins = Vector2(0, 0)
+bulk = 1
+sounds = "bear"
+drop_items = Array[ExtResource("2_7lv3u")]([ExtResource("3_ggb36"), ExtResource("4_jryww")])
+drop_chances = PackedFloat32Array(1, 0.8)
+drop_min = PackedInt32Array(1, 1)
+drop_max = PackedInt32Array(1, 3)
+mirror_west = false
+body_radius = 11.0
+shadow_width = 46.0
+bar_height = 48.0

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_22osh"]
+[ext_resource type="Resource" path="res://data/monsters/woodland_spider.tres" id="2_ouca0"]
+[ext_resource type="Resource" path="res://data/monsters/spiderling.tres" id="3_igqii"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="4_r0fdb"]
+
+[resource]
+script = ExtResource("4_r0fdb")
+id = &"spider_brood"
+kinds = Array[ExtResource("1_22osh")]([ExtResource("2_ouca0"), ExtResource("3_igqii")])
+least = PackedInt32Array(1, 5)
+most = PackedInt32Array(1, 8)
+weight = 1.4
+faction = &"spiders"
+night = 1.6
+rain = 0.8

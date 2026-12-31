@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_chitin.png" id="1_matah"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_4rl88"]
+
+[resource]
+script = ExtResource("2_4rl88")
+id = &"ring_chitin"
+display_name = "Shell Ring"
+description = "Light as wood, hard as iron."
+icon = ExtResource("1_matah")
+kind = 3
+slot = 8
+defense = 3
+mobility = -1

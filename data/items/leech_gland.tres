@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/leech_gland.png" id="1_wm6bp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_bvyi8"]
+
+[resource]
+script = ExtResource("2_bvyi8")
+id = &"leech_gland"
+display_name = "Leech Gland"
+description = "Blood that stays thin for years. Healers pay well and don't say why."
+icon = ExtResource("1_wm6bp")
+max_stack = 9999

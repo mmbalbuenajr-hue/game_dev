@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_yipqd"]
+[ext_resource type="Resource" path="res://data/monsters/forest_wraith.tres" id="2_1gl5t"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="3_ymeeb"]
+
+[resource]
+script = ExtResource("3_ymeeb")
+id = &"dead_wraiths"
+kinds = Array[ExtResource("1_yipqd")]([ExtResource("2_1gl5t")])
+least = PackedInt32Array(2)
+most = PackedInt32Array(3)
+weight = 0.35
+faction = &"dead"
+zones = Vector2i(2, 4)
+night = 5.0

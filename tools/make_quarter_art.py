@@ -149,6 +149,25 @@ JEWELS = {
     "garnet": _gem(RED, FACET), "moonstone": _gem(PALE, PEBBLE), "toadstone": _gem(TOAD, PEBBLE),
     "ring_garnet": _ring(GOLD, RED), "ring_moonstone": _ring(SILVER, PALE), "ring_boar_tusk": _ring(BONE, BARK), "ring_wolf_eye": _ring(SILVER, EYE),
     "amulet_amber": _amulet(GOLD, AMBER), "amulet_toadstone": _amulet(SILVER, TOAD), "amulet_heartwood": _amulet(BARK, GREEN), "amulet_dusk": _amulet(SILVER, DUSK),
+    # from what the peoples of the forest and their giants leave (docs/factions.md)
+    "ring_captain": _ring(GOLD, TOAD),
+    "ring_bone": _ring(BONE, PALE),
+    "ring_ghost": _ring(SILVER, DUSK),
+    "ring_alpha": _ring(BONE, EYE),
+    "ring_ogre": _ring(BONE, AMBER),
+    "ring_leech": _ring(SILVER, RED),
+    "ring_brood": _ring(GOLD, GREEN),
+    "ring_chitin": _ring(SILVER, TOAD),
+    "ring_blood": _ring(GOLD, RED),
+    "amulet_bear": _amulet(BARK, BONE),
+    "amulet_sap": _amulet(BARK, AMBER),
+    "amulet_troll": _amulet(SILVER, GREEN),
+    "amulet_scale": _amulet(SILVER, PALE),
+    "amulet_shell": _amulet(BARK, TOAD),
+    "amulet_oath": _amulet(SILVER, PALE),
+    "amulet_treant": _amulet(BARK, RED),
+    "amulet_overlord": _amulet(GOLD, RED),
+    "amulet_drowned": _amulet(GOLD, PALE),
 }
 
 

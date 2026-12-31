@@ -1,0 +1,175 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/bosses/ancient_grizzly.gd" id="1_5etrk"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_bwfe1"]
+[ext_resource type="Resource" path="res://data/items/bear_pelt.tres" id="3_aiyju"]
+[ext_resource type="Resource" path="res://data/items/bear_claw.tres" id="4_h8lrj"]
+[ext_resource type="Resource" path="res://data/items/blood_shard.tres" id="5_7t4dj"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="6_bgwi8"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_jeey1"]
+[ext_resource type="Resource" path="res://data/monsters/grizzly.tres" id="8_2ybeh"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_1kcp4"]
+
+[sub_resource type="Resource" id="Resource_2vyg5"]
+script = ExtResource("7_jeey1")
+id = &"swipe"
+clip = "swipe"
+damage = 24.0
+reach = 144.0
+width = 130.0
+to_range = 134.0
+cooldown = 2.4
+rest = 0.9
+next = Array[StringName]([&"maul"])
+next_chance = 0.5
+lunge = 120.0
+push = 200.0
+shake = 2.0
+turns = 80.0
+
+[sub_resource type="Resource" id="Resource_64b4y"]
+script = ExtResource("7_jeey1")
+id = &"maul"
+clip = "maul"
+damage = 19.0
+reach = 142.0
+width = 140.0
+to_range = 140.0
+cooldown = 7.0
+rest = 1.4
+lunge = 130.0
+push = 150.0
+shake = 2.0
+turns = 80.0
+
+[sub_resource type="Resource" id="Resource_m77kd"]
+script = ExtResource("7_jeey1")
+id = &"rear"
+kind = 2
+clip = "rear"
+damage = 34.0
+reach = 64.0
+width = 72.0
+to_range = 130.0
+cooldown = 9.0
+weight = 1.4
+rest = 1.5
+tone = &"earth"
+push = 260.0
+shake = 6.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_r7wiu"]
+script = ExtResource("7_jeey1")
+id = &"rush"
+kind = 8
+clip = "ready"
+damage = 27.0
+reach = 340.0
+width = 36.0
+from_range = 110.0
+to_range = 380.0
+cooldown = 11.0
+weight = 1.8
+rest = 1.5
+push = 280.0
+shake = 4.0
+
+[sub_resource type="Resource" id="Resource_pdpe1"]
+script = ExtResource("7_jeey1")
+id = &"quake"
+kind = 2
+clip = "quake"
+damage = 20.0
+reach = 0.0
+width = 60.0
+to_range = 260.0
+cooldown = 13.0
+weight = 3.0
+rest = 1.3
+below = 0.66
+tone = &"earth"
+shake = 5.0
+
+[sub_resource type="Resource" id="Resource_an7of"]
+script = ExtResource("7_jeey1")
+id = &"roar"
+kind = 10
+clip = "howl"
+to_range = 420.0
+cooldown = 40.0
+weight = 9.0
+rest = 0.7
+below = 0.33
+count = 2
+calls = ExtResource("8_2ybeh")
+
+[resource]
+script = ExtResource("9_1kcp4")
+id = &"ancient_grizzly"
+display_name = "The Ancient Grizzly"
+book_order = 71
+kind = "Beast"
+habitat = "Its own valley"
+lore = "Trees grow on its back. It lay down for a sleep once, and there was a hill for sixty years."
+advice = "Get under it. It can't see you there. When it stands up, all of that comes down again: run. Trees don't stop it, but big rocks do."
+max_health = 1250.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.6,
+&"frost": 0.9,
+&"holy": 1.0,
+&"lightning": 1.0,
+&"nature": 0.6,
+&"pierce": 1.4,
+&"poison": 1.4,
+&"slash": 1.3,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 0.0
+armor = 5.0
+max_poise = 260.0
+poise_resistance = 0.2
+poise_regen = 7.0
+vulnerable_time = 5.0
+stagger_resistance = 9.0
+interrupt_resistance = 9.0
+cc_resistance = 0.95
+is_boss = true
+hurt_side = Rect2(-84, -128, 168, 128)
+hurt_front = Rect2(-56, -138, 112, 138)
+ground_side = Vector2(70, 29)
+ground_front = Vector2(70, 29)
+damage = 24.0
+wander_speed = 28.0
+chase_speed = 84.0
+aggro_radius = 260.0
+leash_radius = 460.0
+attack_range = 110.0
+brain = ExtResource("1_5etrk")
+body = "ancientbear"
+moves = Array[ExtResource("7_jeey1")]([SubResource("Resource_2vyg5"), SubResource("Resource_64b4y"), SubResource("Resource_m77kd"), SubResource("Resource_r7wiu"), SubResource("Resource_pdpe1"), SubResource("Resource_an7of")])
+faction = &"beasts"
+stance = "ancientbear"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(1.28, 1.28)
+skins = Vector2(0, 0)
+bulk = 2
+leads = true
+sounds = "bear"
+pitch = 0.42
+drop_items = Array[ExtResource("2_bwfe1")]([ExtResource("3_aiyju"), ExtResource("4_h8lrj"), ExtResource("5_7t4dj"), ExtResource("6_bgwi8")])
+drop_chances = PackedFloat32Array(1, 1, 1, 1)
+drop_min = PackedInt32Array(5, 6, 2, 3)
+drop_max = PackedInt32Array(8, 10, 3, 6)
+mirror_west = false
+body_radius = 22.0
+shadow_width = 168.0
+bar_height = 154.0

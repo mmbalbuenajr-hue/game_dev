@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_6sb3j"]
+[ext_resource type="Resource" path="res://data/items/bear_claw.tres" id="2_mydq7"]
+[ext_resource type="Resource" path="res://data/items/bear_pelt.tres" id="3_cpy5r"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_r7xg5"]
+[ext_resource type="Resource" path="res://data/items/amulet_bear.tres" id="5_hd4uy"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_887uf"]
+
+[resource]
+script = ExtResource("6_887uf")
+id = &"jewel_amulet_bear"
+result = ExtResource("5_hd4uy")
+ingredients = Array[ExtResource("1_6sb3j")]([ExtResource("2_mydq7"), ExtResource("3_cpy5r"), ExtResource("4_r7xg5")])
+amounts = PackedInt32Array(6, 1, 35)
+station = &"jeweller"
+category = "Amulets"

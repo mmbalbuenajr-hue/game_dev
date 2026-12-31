@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_hxhp3"]
+[ext_resource type="Resource" path="res://data/monsters/woodland_spider.tres" id="2_pcdx3"]
+[ext_resource type="Resource" path="res://data/monsters/webspinner.tres" id="3_oe5as"]
+[ext_resource type="Resource" path="res://data/monsters/venom_spider.tres" id="4_8ils3"]
+[ext_resource type="Resource" path="res://data/monsters/armored_spider.tres" id="5_y8ro4"]
+[ext_resource type="Resource" path="res://data/monsters/spiderling.tres" id="6_vbmym"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="7_dbisu"]
+
+[resource]
+script = ExtResource("7_dbisu")
+id = &"spider_camp_large"
+kinds = Array[ExtResource("1_hxhp3")]([ExtResource("2_pcdx3"), ExtResource("3_oe5as"), ExtResource("4_8ils3"), ExtResource("5_y8ro4"), ExtResource("6_vbmym")])
+least = PackedInt32Array(4, 1, 2, 1, 8)
+most = PackedInt32Array(6, 2, 3, 2, 12)
+camp = true
+faction = &"spiders"

@@ -4,7 +4,7 @@ render_mode unshaded, blend_disabled;
 // than it averages out to, with a dark outline. Heads are in the world's px already (flat cells): they stay as they are. (As rig_stage.gdshader for people.)
 uniform vec4 ink : source_color = vec4(0.07, 0.06, 0.07, 1.0);
 uniform float crisp = 0.75;
-const float CELL = 4.0;
+uniform float cell_size = 4.0; // px of the fine picture to one of the world
 
 vec4 cell(sampler2D pic, vec2 one, vec2 middle, out float flat_) {
 	vec4 sum = vec4(0.0);
@@ -12,7 +12,7 @@ vec4 cell(sampler2D pic, vec2 one, vec2 middle, out float flat_) {
 	vec3 high = vec3(-9.0);
 	for (int x = -1; x <= 1; x++) {
 		for (int y = -1; y <= 1; y++) {
-			vec4 c = texture(pic, middle + vec2(float(x), float(y)) * one * 1.3);
+			vec4 c = texture(pic, middle + vec2(float(x), float(y)) * one * 0.325 * cell_size);
 			sum += c;
 			low = min(low, c.rgb);
 			high = max(high, c.rgb);
@@ -26,12 +26,12 @@ vec4 cell(sampler2D pic, vec2 one, vec2 middle, out float flat_) {
 
 void fragment() {
 	vec2 one = TEXTURE_PIXEL_SIZE;
-	vec2 middle = (floor(UV / one / CELL) + 0.5) * CELL * one;
+	vec2 middle = (floor(UV / one / cell_size) + 0.5) * cell_size * one;
 	// most of the sheet is empty: eight looks tell (4 cover this px, 4 the ones beside it)
 	float any = texture(TEXTURE, middle + vec2(-1.0, -1.0) * one).a + texture(TEXTURE, middle + vec2(1.0, -1.0) * one).a
 		+ texture(TEXTURE, middle + vec2(-1.0, 1.0) * one).a + texture(TEXTURE, middle + vec2(1.0, 1.0) * one).a
-		+ texture(TEXTURE, middle + vec2(-CELL, 0.0) * one).a + texture(TEXTURE, middle + vec2(CELL, 0.0) * one).a
-		+ texture(TEXTURE, middle + vec2(0.0, -CELL) * one).a + texture(TEXTURE, middle + vec2(0.0, CELL) * one).a;
+		+ texture(TEXTURE, middle + vec2(-cell_size, 0.0) * one).a + texture(TEXTURE, middle + vec2(cell_size, 0.0) * one).a
+		+ texture(TEXTURE, middle + vec2(0.0, -cell_size) * one).a + texture(TEXTURE, middle + vec2(0.0, cell_size) * one).a;
 	if (any < 0.01) {
 		COLOR = vec4(0.0);
 	} else {
@@ -43,7 +43,7 @@ void fragment() {
 			for (int y = -1; y <= 1; y++) {
 				if (x != 0 || y != 0) {
 					float f;
-					vec4 n = cell(TEXTURE, one, middle + vec2(float(x), float(y)) * CELL * one, f);
+					vec4 n = cell(TEXTURE, one, middle + vec2(float(x), float(y)) * cell_size * one, f);
 					soft += vec4(n.rgb, 1.0) * n.a * ((x == 0 || y == 0) ? 0.66 : 0.44);
 					if (x == 0 || y == 0) {
 						near = max(near, n.a);

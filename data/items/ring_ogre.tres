@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_ogre.png" id="1_gu4ao"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_jmmxy"]
+
+[resource]
+script = ExtResource("2_jmmxy")
+id = &"ring_ogre"
+display_name = "Ogre-Tooth Ring"
+description = "Too big for any finger. Isolde made it fit."
+icon = ExtResource("1_gu4ao")
+kind = 3
+slot = 8
+mobility = -2
+charm = {
+&"poise": 0.3
+}

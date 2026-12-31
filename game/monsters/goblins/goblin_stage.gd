@@ -4,10 +4,11 @@ extends Node
 ## (claim), his GoblinRig hangs his pieces there FINE times as fine as the world, and a second picture brings it down to the world's px (goblin_stage.gdshader);
 ## he shows his square of that (`picture`). It grows with the horde and rests when there is nobody. docs/goblins.md
 
-const UNIT := 80 ## px of the world, a square; the big ones have two by two
 const FINE := 4.0
-const COLS := 5
-const MOST := 24 ## rows
+var UNIT := 80 ## px of the world, a square; the big ones have two by two
+var COLS := 5
+var MOST := 24 ## rows
+var fine: float = FINE
 
 var _inner: SubViewport
 var _outer: SubViewport
@@ -28,6 +29,25 @@ static func of(tree: SceneTree) -> GoblinStage:
 	return s
 
 
+## The giants' (MonsterData.bulk 2): squares of 400 px, their pieces twice as fine as the world. It is there only while one of them is near.
+static func giants(tree: SceneTree) -> GoblinStage:
+	var s := tree.get_first_node_in_group(&"giant_stage") as GoblinStage
+	if s == null:
+		s = GoblinStage.new()
+		s.name = "GiantStage"
+		s.UNIT = 400
+		s.COLS = 1
+		s.MOST = 3
+		s.fine = 2.0
+		s.add_to_group(&"giant_stage")
+		(tree.current_scene if tree.current_scene else tree.root).add_child(s)
+	return s
+
+
+static func fitting(tree: SceneTree, bulk: int) -> GoblinStage:
+	return giants(tree) if bulk == 2 else of(tree)
+
+
 func _ready() -> void:
 	process_priority = 5 # after everybody has moved
 	process_mode = Node.PROCESS_MODE_ALWAYS # (the Book of Monsters is read while the game stands still)
@@ -37,10 +57,11 @@ func _ready() -> void:
 	_down = Sprite2D.new()
 	_down.texture = _inner.get_texture()
 	_down.centered = false
-	_down.scale = Vector2.ONE / FINE
+	_down.scale = Vector2.ONE / fine
 	_down.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var look := ShaderMaterial.new()
 	look.shader = preload("res://game/monsters/goblins/goblin_stage.gdshader")
+	look.set_shader_parameter("cell_size", fine)
 	_down.material = look
 	_outer.add_child(_down)
 	_grow(1)
@@ -61,11 +82,11 @@ func _stage() -> SubViewport:
 func _grow(rows: int) -> void:
 	_rows = mini(rows, MOST)
 	_outer.size = Vector2i(COLS, _rows) * UNIT
-	_inner.size = _outer.size * int(FINE)
+	_inner.size = _outer.size * int(fine)
 
 
 ## A square for one more; null when even this stage is full.
-func claim(big: bool) -> GoblinRig:
+func claim(big: bool, body: String = "") -> GoblinRig:
 	var wide := 2 if big else 1
 	for y in MOST - wide + 1:
 		for x in COLS - wide + 1:
@@ -81,12 +102,13 @@ func claim(big: bool) -> GoblinRig:
 			var frame := Control.new() # (nobody's axe reaches into the next one's square)
 			frame.clip_contents = true
 			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			frame.position = Vector2(x, y) * UNIT * FINE
-			frame.size = Vector2.ONE * wide * UNIT * FINE
+			frame.position = Vector2(x, y) * UNIT * fine
+			frame.size = Vector2.ONE * wide * UNIT * fine
 			_inner.add_child(frame)
-			var rig := GoblinRig.new()
+			var rig := WildMoves.rig_of(body)
+			rig.F = fine
 			rig.square = Rect2(Vector2(x, y) * UNIT, Vector2.ONE * wide * UNIT)
-			rig.position = rig.feet() * FINE
+			rig.position = rig.feet() * fine
 			frame.add_child(rig)
 			_count += 1
 			return rig

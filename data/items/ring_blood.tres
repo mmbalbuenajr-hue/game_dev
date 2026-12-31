@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_blood.png" id="1_iii6q"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_4od31"]
+
+[resource]
+script = ExtResource("2_4od31")
+id = &"ring_blood"
+display_name = "Bloodbound Ring"
+description = "It is warm. It beats, if you hold it to your ear. Don't."
+icon = ExtResource("1_iii6q")
+kind = 3
+slot = 8
+offense = 3
+charm = {
+&"max_health": -15.0
+}

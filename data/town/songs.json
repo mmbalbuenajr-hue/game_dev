@@ -12,5 +12,19 @@
 	"goblin_king": {"name": "King of the Goblins", "of": "goblin", "n": 12, "gives": {"offense": 1}, "says": "+1 offense",
 		"words": ["He wore a pot upon his head, he sat upon a pail.", "The hunter took his kingdom, and he only took one nail!"]},
 	"last_light": {"name": "The Last Light", "of": "duskwarden", "n": 1, "boss": true, "gives": {"health_regen": 0.6, "dark": 0.2}, "says": "you heal slowly",
-		"words": ["The sun went out. The bells went still. The Warden closed the door.", "One hunter lit one little flame, and there was night no more."]}
+		"words": ["The sun went out. The bells went still. The Warden closed the door.", "One hunter lit one little flame, and there was night no more."]},
+	"broken_oath": {"name": "The Knight Who Waited", "of": "forgotten_knight", "n": 1, "boss": true, "gives": {"defense": 2, "dark": 0.1}, "says": "+2 defense",
+		"words": ["His king said: Wait until I come! And so he stood and stayed.", "Three hundred years. Then someone came, and that was not who he had prayed."]},
+	"nine_hundred": {"name": "Nine Hundred Children", "of": "spider_broodmother", "n": 1, "boss": true, "gives": {"venom": 0.4}, "says": "poison is weaker",
+		"words": ["She had nine hundred little ones, and every one had eight.", "One hunter came for dinner, and she did not have to wait."]},
+	"heart_of_oak": {"name": "The Heart of the Old Tree", "of": "ancient_treant", "n": 1, "boss": true, "gives": {"max_health": 15.0}, "says": "+15 health",
+		"words": ["The oldest tree in all the wood had never learned to run.", "It walked, it fell, and where it fell the flowers see the sun!"]},
+	"clan_breaker": {"name": "Ten Clans, One Crown", "of": "orc_overlord", "n": 1, "boss": true, "gives": {"offense": 2}, "says": "+2 offense",
+		"words": ["Ten clans he beat, ten spikes he wore, his axe was long and red.", "The hunter had to climb a chair to take it off his head!"]},
+	"drowned_crown": {"name": "The King Who Told the River", "of": "drowned_king", "n": 1, "boss": true, "gives": {"stamina_regen": 1.4}, "says": "stamina comes back",
+		"words": ["He told the river: Stop right there! The river did not hear.", "And now he tells it every night. The fishes disappear."]},
+	"hill_that_woke": {"name": "The Hill That Woke", "of": "ancient_grizzly", "n": 1, "boss": true, "gives": {"offense": 1, "max_health": 8.0}, "says": "+1 offense, +8 health",
+		"words": ["We had a picnic on the hill, with cheese and bread and ale.", "The hill stood up. It looked at us. And that is my whole tale!"]},
+	"slow_song": {"name": "The Slowest Song", "of": "ancient_shellback", "n": 1, "boss": true, "gives": {"defense": 3}, "says": "+3 defense",
+		"words": ["It takes a year to turn around, it takes a day to frown.", "It took one hunter half a night to turn it upside down!"]}
 }

@@ -74,6 +74,8 @@ static var _dot: ImageTexture # a 1x1 white pixel: chips and shards are plain sq
 var _breaking: bool = false
 ## False while another player strikes it (co-op): what it drops is his.
 var loot: bool = true
+## The trunk hurts whoever is under it as it falls.
+var crushes: bool = true
 
 @onready var sprite: Node2D = $Sprite
 
@@ -282,6 +284,8 @@ func _land(away: float, drops: Dictionary) -> void:
 
 ## The trunk comes down on whoever stands under it: him (dashing clear saves him) and monsters.
 func _crush(start: float, away: float, length: float) -> void:
+	if not crushes:
+		return
 	var harm := clampf(height * CRUSH_PER_PX, 8.0, CRUSH_MAX)
 	var from := global_position
 	var under := func(at: Vector2) -> bool:

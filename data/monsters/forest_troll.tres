@@ -1,0 +1,136 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_iq1x2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_17uka"]
+[ext_resource type="Resource" path="res://data/items/troll_blood.tres" id="3_rqs4v"]
+[ext_resource type="Resource" path="res://data/items/heartwood.tres" id="4_etdhy"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="5_pup3p"]
+[ext_resource type="Resource" path="res://data/items/amber_bark.tres" id="6_d8w12"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_6t1an"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="8_0it0p"]
+
+[sub_resource type="Resource" id="Resource_k53va"]
+script = ExtResource("7_6t1an")
+id = &"claws"
+clip = "claws"
+damage = 17.0
+reach = 62.0
+width = 170.0
+to_range = 56.0
+cooldown = 1.8
+rest = 1.2
+lunge = 90.0
+shake = 0.9
+
+[sub_resource type="Resource" id="Resource_n1wy4"]
+script = ExtResource("7_6t1an")
+id = &"grab"
+kind = 2
+clip = "grab"
+damage = 24.0
+reach = 40.0
+width = 34.0
+to_range = 62.0
+cooldown = 5.0
+rest = 1.5
+shake = 2.6
+sign = true
+
+[sub_resource type="Resource" id="Resource_r5omy"]
+script = ExtResource("7_6t1an")
+id = &"charge"
+kind = 8
+clip = "bellow"
+damage = 22.0
+reach = 230.0
+width = 16.0
+from_range = 80.0
+to_range = 240.0
+cooldown = 10.0
+weight = 1.5
+rest = 1.7
+sign = true
+
+[sub_resource type="Resource" id="Resource_ua7re"]
+script = ExtResource("7_6t1an")
+id = &"rock"
+kind = 5
+clip = "hurl"
+damage = 18.0
+width = 26.0
+from_range = 100.0
+to_range = 240.0
+cooldown = 9.0
+rest = 1.3
+late = 0.55
+tone = &"earth"
+shake = 1.0
+
+[resource]
+script = ExtResource("8_0it0p")
+id = &"forest_troll"
+display_name = "Forest Troll"
+book_order = 56
+kind = "Troll"
+habitat = "Old, wet parts of the deep forest"
+lore = "Cut him, and it closes. Cut him again, and he laughs. The moss on his back is older than you are."
+advice = "His wounds close by themselves. Fire stops that for a while. Don't let him rest."
+max_health = 300.0
+multipliers = {
+&"blood": 1.3,
+&"blunt": 0.7,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 2.0,
+&"frost": 1.1,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 1.0,
+&"pierce": 1.2,
+&"poison": 1.3,
+&"slash": 0.9,
+&"water": 1.1,
+&"wind": 1.0
+}
+knockback = 12.0
+max_poise = 85.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.2
+stagger_resistance = 3.0
+interrupt_resistance = 5.0
+cc_resistance = 0.5
+hurt_side = Rect2(-16, -56, 32, 56)
+hurt_front = Rect2(-21, -56, 42, 56)
+ground_side = Vector2(17, 9)
+ground_front = Vector2(17, 9)
+damage = 17.0
+wander_speed = 15.0
+chase_speed = 42.0
+aggro_radius = 140.0
+leash_radius = 360.0
+attack_range = 38.0
+brain = ExtResource("1_iq1x2")
+body = "troll"
+moves = Array[ExtResource("7_6t1an")]([SubResource("Resource_k53va"), SubResource("Resource_n1wy4"), SubResource("Resource_r5omy"), SubResource("Resource_ua7re")])
+faction = &"orcs"
+stance = "troll"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.98, 1.08)
+skins = Vector2(-0.02, 0.03)
+bulk = 1
+leads = true
+sounds = "troll"
+bleeds = &"troll"
+regrows = 0.012
+drop_items = Array[ExtResource("2_17uka")]([ExtResource("3_rqs4v"), ExtResource("4_etdhy"), ExtResource("5_pup3p"), ExtResource("6_d8w12")])
+drop_chances = PackedFloat32Array(1, 0.5, 0.9, 0.3)
+drop_min = PackedInt32Array(1, 1, 10, 1)
+drop_max = PackedInt32Array(2, 2, 20, 1)
+mirror_west = false
+body_radius = 11.0
+shadow_width = 42.0
+bar_height = 68.0

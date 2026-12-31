@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_xkn05"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_captain.tres" id="2_qr7n1"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_grunt.tres" id="3_a5hdf"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_shieldbearer.tres" id="4_gstgw"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_spearman.tres" id="5_1inyi"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_archer.tres" id="6_3ydwg"]
+[ext_resource type="Resource" path="res://data/monsters/goblin_shaman.tres" id="7_1ohf7"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="8_22cjr"]
+
+[resource]
+script = ExtResource("8_22cjr")
+id = &"goblin_captains"
+kinds = Array[ExtResource("1_xkn05")]([ExtResource("2_qr7n1"), ExtResource("3_a5hdf"), ExtResource("4_gstgw"), ExtResource("5_1inyi"), ExtResource("6_3ydwg"), ExtResource("7_1ohf7")])
+least = PackedInt32Array(1, 6, 2, 2, 3, 1)
+most = PackedInt32Array(1, 9, 3, 3, 4, 1)
+weight = 0.6
+zones = Vector2i(3, 4)

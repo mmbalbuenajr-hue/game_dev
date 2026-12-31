@@ -5,15 +5,15 @@
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_dol7i"]
 points = PackedVector2Array(-21, 0, 21, 0, 21, -10, 19, -12, -19, -12, -21, -10)
 
-[node name="GoblinLoot" type="Node2D" unique_id=2118813479]
+[node name="GoblinLoot" type="Node2D" unique_id=5346937]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=781874105]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=794924395]
 texture = ExtResource("1_841re")
 centered = false
 offset = Vector2(-26, -28)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=263599912]
+[node name="Body" type="StaticBody2D" parent="." unique_id=562323773]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=882449259]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=180380160]
 shape = SubResource("ConvexPolygonShape2D_dol7i")

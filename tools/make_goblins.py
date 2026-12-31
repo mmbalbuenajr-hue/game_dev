@@ -21,6 +21,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets/art/monsters/goblins/source"
 ART = ROOT / "assets/art/monsters/goblins"
 DATA = ROOT / "data/monsters/goblins"
+
+
+def family(name: str) -> None:
+    """Whose folder is worked in (tools/make_bodies.py: the other peoples of the forest)."""
+    global SRC, ART, DATA
+    SRC, ART, DATA = ROOT / f"assets/art/monsters/{name}/source", ROOT / f"assets/art/monsters/{name}", ROOT / f"data/monsters/{name}"
+
+
 FINE = 4  # px of a piece to one of the world
 DEEP, HIGH = 0.4, 0.88  # how much of depth and height is seen from up here
 VIEWS = {"south": (0, 1), "south_east": (0.7071, 0.7071), "east": (1, 0), "north_east": (0.7071, -0.7071), "north": (0, -1)}
@@ -40,8 +48,11 @@ KINDS = {
 
 def figures(kind: str):
     """-> rgb, what isn't background, [[box of row, side]]"""
-    im = Image.open(SRC / f"{kind}.png").convert("RGB")
+    im = Image.open(SRC / f"{KINDS[kind].get('src', kind)}.png").convert("RGB")
     a = np.asarray(im).astype(float)
+    if KINDS[kind].get("rows", 3) == 1:  # (a giant fills the paper to its edge)
+        paper = np.median(a[:12].reshape(-1, 3), 0)
+        a = np.stack([np.pad(a[..., c], 40, constant_values=paper[c]) for c in range(3)], 2)
     H, W = a.shape[:2]
     yy, xx = np.mgrid[0:H, 0:W]
     X = np.stack([np.ones(H * W), xx.ravel() / W, yy.ravel() / H, (xx.ravel() / W) ** 2, (yy.ravel() / H) ** 2, (xx * yy).ravel() / W / H], 1)
@@ -54,18 +65,21 @@ def figures(kind: str):
     keep[0] = False
     fg = binary_opening(~keep[lab], iterations=1)
     holes, n = label(~fg)  # steel as grey as the paper isn't a hole
-    small = np.bincount(holes.ravel()) < 420
+    small = np.bincount(holes.ravel()) < (420 if kind == "chief" else KINDS[kind].get("holes", 0))
     small[0] = False
-    if kind == "chief":
+    if kind == "chief" or KINDS[kind].get("holes"):
         fg |= small[holes]
-    lab, n = label(binary_dilation(fg, iterations=7))
+    lab, n = label(binary_dilation(fg, iterations=KINDS[kind].get("apart", 7)))
     boxes = []
     for i, s in enumerate(find_objects(lab)):
         ys, xs = np.nonzero(fg[s] & (lab[s] == i + 1))
         if len(ys) > 6000:
             boxes.append((s[0].start + ys.min(), s[0].start + ys.max() + 1, s[1].start + xs.min(), s[1].start + xs.max() + 1, i + 1))
-    rows = [sorted([b for b in boxes if r * H / 3 <= (b[0] + b[1]) / 2 < (r + 1) * H / 3], key=lambda b: b[2]) for r in range(3)]
+    n = KINDS[kind].get("rows", 3)
+    rows = [sorted([b for b in boxes if r * H / n <= (b[0] + b[1]) / 2 < (r + 1) * H / n], key=lambda b: b[2]) for r in range(n)]
     assert all(len(r) == 5 for r in rows), [len(r) for r in rows]
+    if "only" in KINDS[kind]:  # (the others on the sheet are other kinds)
+        rows = [rows[i] for i in KINDS[kind]["only"]]
     return a, fg, lab, rows
 
 
@@ -92,6 +106,14 @@ def from_line(x, y, a, b):
 def is_head(kind: str, row: int, view: str, x, h):
     """What of him is his head: x from the middle of his feet, h over the ground."""
     side = {"south": 0, "south_east": 1, "east": 2, "north_east": 1, "north": 0}[view]
+    if "head" in KINDS[kind]:  # [over the ground, half as wide, how far before him from the side], one for all rows or one each
+        q = KINDS[kind]["head"]
+        q = q[row] if isinstance(q[0], (tuple, list)) else q
+        up, wide, far = q[:3]
+        out = (h > up) & (np.abs(x - far * [0, 0.6, 1][side]) < wide)
+        if len(q) > 3:  # antlers, branches: from here on all of it
+            out |= (h > q[3]) & (np.abs(x) < q[4])
+        return out
     fwd = [0, 10, 14][side]
     c = np.abs(x - fwd)
     if kind == "grunt":
@@ -158,6 +180,9 @@ def head(rgb, on, step, mid, base, whole, kind, row=0, view=""):
     blur = cv2.GaussianBlur(c.astype(np.float32), (0, 0), 1.0)
     c = c + (c - blur) * 0.8
     lit = A > 0.45
+    own = KINDS[kind].get("eyes")
+    if isinstance(own, list):
+        own = own[row]
     R, G, B = big[..., 0], big[..., 1], big[..., 2]
     eye = m & ((R > 160) & (G > 128) & (B < 120) & (R - B > 88) & (G > R * 0.72) if kind == "grunt" else (R > 205) & (G > 150) & (B < 100) & (R - B > 120) if kind == "archer" else (R > 168) & (G > 138) & (B < 112) & (R - B > 92))
     tusk = m & (R > 185) & (G > 172) & (B > 140) & (np.abs(R - G) < 34)
@@ -170,8 +195,21 @@ def head(rgb, on, step, mid, base, whole, kind, row=0, view=""):
             continue
         cy, cx = int(yy.mean() / H * c.shape[0]), int(xx.mean() / W * c.shape[1])
         got.append((float((R - B)[yy, xx].mean()) + min(len(yy), 40), cy, cx))
+    if own:  # sparks of light in dark sockets: "blue", "violet", "pale"
+        glow = {"blue": (B > 150) & (B - R > 45), "violet": (B > 120) & (B - G > 50) & (R > 70), "pale": (big.min(2) > 205), "red": (R > 170) & (R - G > 90) & (R - B > 90), "amber": (R > 190) & (G > 110) & (B < 90), "green": (G > 150) & (G - R > 45)}[own[0]] & m
+        lab, n = label(binary_dilation(glow, iterations=2))
+        got = []
+        for i in range(1, n + 1):
+            yy, xx = np.nonzero(glow & (lab == i))
+            up = base + padt - yy.mean() if len(yy) else 0
+            if 3 <= len(yy) < own[1] and up > own[2]:
+                got.append((float(len(yy)), int(yy.mean() / H * c.shape[0]), int(xx.mean() / W * c.shape[1])))
+        got.sort(reverse=True)
+        for _n, cy, cx in got[:2]:
+            c[cy, cx] = own[3]
+        got = []
     got.sort(reverse=True)
-    if kind != "shaman" and view == "south" and got:  # both eyes or none
+    if not own and kind != "shaman" and view == "south" and got:  # both eyes or none
         _n, cy, cx = got[0]
         other = int(round(2 * (mid + padl) / step - 1 - cx))
         got = [got[0], got[1] if len(got) > 1 and got[1][1] == cy else (0, cy, other)]
@@ -193,7 +231,7 @@ def head(rgb, on, step, mid, base, whole, kind, row=0, view=""):
             c[max(cy - 1, 0), cx] = (30, 26, 26)
             c[cy, cx] = (132, 226, 96)
     E = cv2.resize(tusk.astype(np.float32), (c.shape[1], c.shape[0]), interpolation=cv2.INTER_AREA)
-    if kind != "shaman":
+    if kind != "shaman" and not own:
         c[(E > 0.3) & lit] = (232, 222, 196)
     out = np.zeros((c.shape[0] + 2, c.shape[1] + 2, 4))
     out[1:-1, 1:-1, :3] = np.clip(c, 0, 255)
@@ -211,6 +249,8 @@ def head(rgb, on, step, mid, base, whole, kind, row=0, view=""):
         many += q
     soft = ink & (body > 0.45)
     out[soft, :3] = (near / np.maximum(many, 1)[..., None])[soft] * 0.42
+    if "peel" in KINDS[kind]:  # (the game puts the line round the outside itself)
+        out[ink & ~soft] = 0
     return out, ((mid + padl) / step + 1, (base + padt) / step + 1)
 
 
@@ -273,13 +313,16 @@ def hood(view: str):
 def cut(kind: str) -> None:
     k = KINDS[kind]
     a, fg, lab, rows = figures(kind)
-    a = bright(a, 0.74 if kind in ("brute", "chief") else 0.68, 1.4 if kind in ("brute", "chief") else 1.65)
+    u = k.get("u", 1.0)  # how much larger than the goblins he is painted
+    fine = k.get("fine", FINE)
+    a = bright(a, *k["bright"]) if "bright" in k else bright(a, 0.74 if kind in ("brute", "chief") else 0.68, 1.4 if kind in ("brute", "chief") else 1.65)
     rest = bones(k)
     sheet = Sheet()
     looks = []
     borrowed = {}
-    for row in range(3):
+    for row in range(len(rows)):
         views = {}
+        whole_arm = {}
         cloth = {}
         for i, view in enumerate(VIEWS):
             y0, y1, x0, x1, who = rows[row][i]
@@ -287,10 +330,12 @@ def cut(kind: str) -> None:
             box = (slice(y0 - pad, y1 + pad), slice(x0 - pad, x1 + pad))
             on = fg[box] & (lab[box] == who)
             rgb = a[box]
-            foot = pad + (y1 - y0) - (6 if kind != "shaman" else 2)
-            low = on[foot - 34:foot].any(0)
+            foot = pad + (y1 - y0) - (k.get("sole", 6) if kind != "shaman" else 2)
+            low = on[int(foot - 34 * u):foot].any(0)
             xs = np.nonzero(low)[0]
             mid = xs.min() + (xs.max() - xs.min()) * {"east": 0.42, "south_east": 0.47, "north_east": 0.47}.get(view, 0.5)
+            if "mid" in k:
+                mid = pad + (x1 - x0) * k["mid"][view]
             yy, xx = np.mgrid[0:on.shape[0], 0:on.shape[1]]
             X, Y = xx - mid, yy - foot
             up = -Y
@@ -298,6 +343,9 @@ def cut(kind: str) -> None:
             at = {n: seen(p, look) for n, p in rest.items()}
             body = binary_erosion(on, iterations=3)  # (its ink line goes: the game puts one round him)
             hd = is_head(kind, row, view, X, up)
+            if "not" in k:  # what is painted there but not used
+                on = on & ~k["not"](view, X, up)
+                body &= on
             left = on & ~hd
             # --- whose is it: arm, leg or trunk
             r = k["r"]
@@ -311,17 +359,18 @@ def cut(kind: str) -> None:
                 d1, t1 = from_line(X, Y, at["shoulder_" + s], at["elbow_" + s])
                 d2, t2 = from_line(X, Y, at["elbow_" + s], at["hand_" + s])
                 q = np.minimum(d1 / r[0], d2 / r[1])
-                mine = left & (q < 1.25) & ((q < trunk * 1.0) | (view == "east")) & (up > k["hand"][1] - 34)
+                mine = left & (q < 1.25) & ((q < trunk * 1.0) | (view == "east")) & (up > k["hand"][1] - 34 * u)
                 if view != "east":  # away from the middle he is all arm
-                    out_ = (X * np.sign(at["elbow_" + s][0]) > np.abs(at["shoulder_" + s][0]) * 1.0) & left & (up > k["hand"][1] - 36) & (up < k["shoulder"][1] + 34)
+                    out_ = (X * np.sign(at["elbow_" + s][0]) > np.abs(at["shoulder_" + s][0]) * 1.0) & left & (up > k["hand"][1] - 36 * u) & (up < k["shoulder"][1] + 34 * u)
                     mine |= out_ & (q < 2.2)
-                fore = mine & ((d2 / r[1] < d1 / r[0]) | (up < k["elbow"][1] - 4))
+                fore = mine & ((d2 / r[1] < d1 / r[0]) | (up < k["elbow"][1] - 4 * u))
                 part["upper_" + s], part["fore_" + s] = mine & ~fore, fore
                 arm |= mine
-            hem = np.where(np.abs(X) < k["hem"][2], k["hem"][1], k["hem"][0])
-            belt = k["hip"][1] + 22
+            hm = k.get("hem_side", k["hem"]) if view == "east" else k["hem"]
+            hem = np.where(np.abs(X) < hm[2], hm[1], hm[0])
+            belt = k["hip"][1] + 22 * u
             skirt = left & ~arm & (up <= belt) & (up > hem)
-            torso = left & ~arm & (up > belt - 14)
+            torso = left & ~arm & (up > belt - 14 * u)
             legs = left & ~arm & (up <= hem)
             pieces = {}
 
@@ -330,21 +379,41 @@ def cut(kind: str) -> None:
                 m = mask & body
                 if grow:
                     m = m | (binary_dilation(m, iterations=grow) & body)
-                if m.sum() < 60:
+                if u > 1:  # (no crumbs of other pieces)
+                    lb, many = label(m)
+                    if many > 1:
+                        sizes = np.bincount(lb.ravel())
+                        sizes[0] = 0
+                        m = m & (sizes >= sizes.max() * 0.12)[lb]
+                if m.sum() < 60 * u:
                     return
                 ys, xs = np.nonzero(m)
                 t, b, l, r_ = ys.min() - 2, ys.max() + 3, xs.min() - 2, xs.max() + 3
                 t, l = max(t, 0), max(l, 0)
-                c, A = down(src[t:b, l:r_], m[t:b, l:r_], k["px"] / FINE)
+                c, A = down(src[t:b, l:r_], m[t:b, l:r_], k["px"] / fine)
                 px = np.dstack([c, np.clip(A * 1.15, 0, 1) * 255])
-                step = k["px"] / FINE
+                step = k["px"] / fine
                 f = lambda v: [round((v[0] + mid - l) / step, 1), round((v[1] + foot - t) / step, 1)]
                 pieces[name] = {"at": sheet.add(px), "a": f(p), "b": f(q)}
 
             # --- the head, whole px
-            if hd.any():
+            if k.get("whole_head"):  # a giant's is a piece like the others, and nods
+                src = rgb
+                if k.get("eyes"):  # (they must be seen)
+                    e = k["eyes"][row] if isinstance(k["eyes"], list) else k["eyes"]
+                    R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+                    glow = hd & {"blue": (B > 150) & (B - R > 45), "violet": (B > 120) & (B - G > 50) & (R > 70), "amber": (R > 190) & (G > 110) & (B < 90), "red": (R > 170) & (R - G > 90)}[e[0]]
+                    lb, many = label(binary_dilation(glow, iterations=2))
+                    src = rgb.copy()
+                    for i in range(1, many + 1):
+                        n = (glow & (lb == i)).sum()
+                        if 3 <= n < e[1] and view != "north" and view != "north_east":
+                            yy_, xx_ = np.nonzero(glow & (lb == i))
+                            src[(np.abs(yy - yy_.mean()) < k["px"] * 0.7) & (np.abs(xx - xx_.mean()) < k["px"] * 0.7)] = e[3]
+                put("head", hd, src, at["neck"], at["neck"] - np.array([0, 60.0 * u]))
+            elif hd.any():
                 m = hd & on
-                m = binary_erosion(m, iterations=2) & on
+                m = binary_erosion(m, iterations=k.get("peel", 2)) & on
                 ys, xs = np.nonzero(m)
                 t, b, l, r_ = max(ys.min() - 30, 0), ys.max() + 31, max(xs.min() - 30, 0), xs.max() + 31
                 if kind == "shaman" and row == 2:  # an old one under a hood: the archers' face
@@ -352,20 +421,30 @@ def cut(kind: str) -> None:
                 else:
                     pic, neck = head(rgb[t:b, l:r_], m[t:b, l:r_], k["px"], mid + at["neck"][0] - l, foot + at["neck"][1] - t, on[t:b, l:r_], kind, row, view)
                 got = trim(pic)
-                pieces["head"] = {"at": sheet.add(np.kron(got[0], np.ones((FINE, FINE, 1)))), "a": [round(neck[0] - got[1][0]) * FINE, round(neck[1] - got[1][1]) * FINE]}
+                pieces["head"] = {"at": sheet.add(np.kron(got[0], np.ones((fine, fine, 1)))), "a": [round(neck[0] - got[1][0]) * fine, round(neck[1] - got[1][1]) * fine]}
             # --- arms (what is under them is painted in)
             for s in near:
                 put("upper_" + s, part["upper_" + s], rgb, at["shoulder_" + s], at["elbow_" + s], 5)
                 put("fore_" + s, part["fore_" + s], rgb, at["elbow_" + s], at["hand_" + s], 5)
             under = fill(rgb, arm | hd, on)
+            if u > 1:  # a giant is seen too well for that: from the side, what his arm hid is his breastplate from before, narrower; else what is beside it, turned over
+                if view == "south":
+                    front = (rgb.copy(), mid, foot)
+                hide = (arm | hd) & (trunk < 1.0)
+                if view == "east":
+                    sx = np.clip(front[1] + X * 1.15 + 6, 0, front[0].shape[1] - 1).astype(int)
+                    sy = np.clip(front[2] + Y, 0, front[0].shape[0] - 1).astype(int)
+                    under[hide] = front[0][sy, sx][hide] * 0.92
+                    paper = np.abs(under - np.median(a[:20].reshape(-1, 3), 0)).max(2) < 24
+                    under[paper & hide] = (40, 38, 38)
             keep = body.copy()
             if view == "east":
                 body |= binary_erosion(on, iterations=2) & arm & (trunk < 0.95)
-                torso = torso | (arm & (up > belt - 14) & (trunk < 0.95))
+                torso = torso | (arm & (up > belt - 14 * u) & (trunk < 0.95))
                 skirt = skirt | (arm & (up <= belt) & (up > hem) & (trunk < 0.95))
-            neckline = torso | (hd & (up < k["neck"] + 8) & (up > k["neck"] - 30) & (trunk < 0.6))
+            neckline = torso | (hd & (up < k["neck"] + 8 * u) & (up > k["neck"] - 30 * u) & (trunk < 0.6))
             put("torso", neckline, under, at["neck"], at["pelvis"], 0)
-            hang = np.array([at["pelvis"][0], at["pelvis"][1] + 60.0])
+            hang = np.array([at["pelvis"][0], at["pelvis"][1] + 60.0 * u])
             if k.get("robe"):
                 skirt = left & ~arm & (up <= belt) | (arm & (up <= belt) & (trunk < 0.95))
                 hang = np.array([at["pelvis"][0], -8.0])
@@ -383,30 +462,47 @@ def cut(kind: str) -> None:
                     else:
                         side = (X * at["ankle_" + s][0] > 0)
                     vis = legs & side & body
-                    whole = side & (np.minimum(d1 / r[2], d2 / r[3]) < 0.86) & (up > 14) & (up < k["hip"][1] + 6)
-                    src = fill(rgb, whole & ~vis, vis | whole)
+                    whole = side & (np.minimum(d1 / r[2], d2 / r[3]) < 0.86) & (up > 14 * u) & (up < k["hip"][1] + 6 * u)
+                    if u > 1:
+                        whole &= up > hem - 8 * u
+                        src = rgb.copy()
+                        ys, xs = np.nonzero(whole & ~vis)
+                        for y, x in zip(ys, xs):  # the mail over his knees goes on up under the skirt
+                            top = int(foot - k["knee"][1] - 6 * u)
+                            q = (top - y) % (16 * u)
+                            src[y, x] = rgb[min(int(top - (q if q < 8 * u else 16 * u - q)), rgb.shape[0] - 1), x]
+                        bad = np.abs(src - np.median(a[:20].reshape(-1, 3), 0)).max(2) < 22
+                        cloth_ = (src[..., 2] > src[..., 0] * 1.12) & (src[..., 2] > 46)
+                        src[(bad | cloth_) & whole & ~vis] = (38, 36, 38)
+                    else:
+                        src = fill(rgb, whole & ~vis, vis | whole)
                     body = keep | whole
                     ank = k["ankle"][1]
                     knee = k["knee"][1]
-                    allv = (vis | whole) & (up <= k["hip"][1] + 6)
-                    put("thigh_" + s, allv & (up > knee - 8), src, at["hip_" + s], at["knee_" + s])
-                    put("shin_" + s, allv & (up <= knee + 8) & (up > ank - 4), src, at["knee_" + s], at["ankle_" + s])
-                    put("boot_" + s, legs & side & (up <= ank + 6), rgb, at["ankle_" + s], at["ankle_" + s] + np.array([0, 20.0]))
+                    allv = (vis | whole) & (up <= k["hip"][1] + 6 * u)
+                    put("thigh_" + s, allv & (up > knee - 8 * u), src, at["hip_" + s], at["knee_" + s])
+                    put("shin_" + s, allv & (up <= knee + 8 * u) & (up > ank - 4 * u), src, at["knee_" + s], at["ankle_" + s])
+                    put("boot_" + s, legs & side & (up <= ank + 6 * u), rgb, at["ankle_" + s], at["ankle_" + s] + np.array([0, 20.0 * u]))
                     body = keep
+            if u > 1 and view in ("south_east", "north_east"):  # his far arm is half behind him there: the whole one from before (behind) serves
+                whole_arm[view] = pieces
             views[view] = pieces
             if view == "south":
                 for name, m in (("arm", part["upper_r"] & body), ("leg", legs & body if legs.any() else skirt & body)):
                     cloth[name] = "%02x%02x%02x" % tuple(int(v) for v in np.median(rgb[m], 0) * 0.86)
-                skin = rgb[(hd if kind in ("chief", "spear") else part["fore_r"]) & body]
+                skin = rgb[(hd if kind in ("chief", "spear") or k.get("skin_head") else part["fore_r"]) & body]
                 q = np.median(skin[(skin.max(1) - skin.min(1)) > 24], 0) / 255 if ((skin.max(1) - skin.min(1)) > 24).sum() > 40 else np.array([0.5, 0.6, 0.4])
                 hue = __import__("colorsys").rgb_to_hsv(*q)[0]
+        for v, q in whole_arm.items():
+            for n in ("upper_l", "fore_l"):
+                q[n] = views["south" if v == "south_east" else "north"][n]
         looks.append({"views": views, "cloth": [cloth["arm"], cloth["leg"]], "skin": round(float(hue), 3)})
     ART.mkdir(parents=True, exist_ok=True)
     DATA.mkdir(parents=True, exist_ok=True)
     sheet.save(ART / f"{kind}.png")
     size = lambda v: [round(float(c) / k["px"], 3) for c in v]
-    data = {"_about": "Made by tools/make_goblins.py", "fine": FINE, "rest": {n: size(p) for n, p in rest.items()},
-            "thick": [round(v / k["px"], 2) for v in k["r"]], "robe": bool(k.get("robe")), "looks": looks}
+    data = {"_about": "Made by tools/make_goblins.py", "fine": fine, "rest": {n: size(p) for n, p in rest.items()},
+            "thick": [round(v / k["px"], 2) for v in k["r"]], "robe": bool(k.get("robe")), **({"whole_head": True} if k.get("whole_head") else {}), "looks": looks}
     (DATA / f"{kind}.json").write_text(json.dumps(data, separators=(",", ":")))
     print(kind, sheet.y + sheet.high, (ART / f"{kind}.png").stat().st_size // 1024, "KB")
 

@@ -46,6 +46,7 @@ const MASK := WaterRules.SOLID | 128 # world, stairs (monsters keep off each oth
 const CC_RULES_PATH := "res://data/combat/crowd_control.tres"
 
 @export var data: MonsterData
+var kin: MonsterData ## its kind (an elite's `data` is his own: Elites.lift)
 
 var health: float = 1.0
 var home: Vector2
@@ -88,6 +89,8 @@ var _weak_left: float = 0.0 # seconds its cracked-armor mark still shows
 
 
 func _ready() -> void:
+	if kin == null:
+		kin = data
 	add_to_group(&"monster")
 	# Moves in the physics step: interpolated so it doesn't shake against the smooth camera on screens
 	# faster than 60 Hz (the rest of the world has interpolation off, see the build script).
@@ -853,9 +856,14 @@ func _die() -> void:
 			_drop(drop[0] as ItemData)
 	died.emit(self)
 	var t := create_tween()
-	t.tween_interval(1.6)
+	t.tween_interval(_stays())
 	t.tween_property(_sprite, ^"modulate:a", 0.0, 0.6)
 	t.tween_callback(queue_free)
+
+
+## Seconds it lies there before it fades.
+func _stays() -> float:
+	return 1.6
 
 
 func _drop(item: ItemData) -> void:

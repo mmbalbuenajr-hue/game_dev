@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/dead_lean.png" id="1_542je"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_7o2tr"]
+points = PackedVector2Array(-28, 0, 28, 0, 28, -13, 26, -15, -26, -15, -28, -13)
+
+[node name="DeadLean" type="Node2D" unique_id=773619527]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1893137095]
+texture = ExtResource("1_542je")
+centered = false
+offset = Vector2(-34, -38)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1561964767]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=514242221]
+shape = SubResource("ConvexPolygonShape2D_7o2tr")

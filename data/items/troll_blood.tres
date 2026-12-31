@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/troll_blood.png" id="1_ie2ot"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_lmbgf"]
+
+[resource]
+script = ExtResource("2_lmbgf")
+id = &"troll_blood"
+display_name = "Troll Blood"
+description = "Shake the glass. In a while it is still again, and there is a little more of it."
+icon = ExtResource("1_ie2ot")
+max_stack = 9999

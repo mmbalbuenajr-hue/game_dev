@@ -19,6 +19,7 @@ var _time: float = 0.0
 var _pages: Array[MonsterData] = []
 var _rig: GoblinRig
 var _worn: Array = []
+var _on: GoblinStage ## the stage it stands on
 var _book: Bestiary
 
 
@@ -210,18 +211,23 @@ func _portrait(data: MonsterData, r: Rect2, known: bool) -> void:
 
 ## One made of pieces: another of his kind each time he turns round, and each shows another thing he can do.
 func _goblin(data: MonsterData, r: Rect2, known: bool) -> void:
-	var stage := GoblinStage.of(get_tree())
+	if not GoblinMoves.fetch(data):
+		return # (its pictures are on their way)
+	var stage := GoblinStage.fitting(get_tree(), data.bulk)
+	if _worn.size() == 2 and _worn[0] != data.id:
+		_let_rig_go() # (another kind may have another rig)
 	if _rig == null or not is_instance_valid(_rig):
-		_rig = stage.claim(true)
+		_rig = stage.claim(data.bulk < 2, data.body)
+		_on = stage
 		if _rig == null:
 			return
 	var turn := int(_time / 3.4)
 	if _worn != [data.id, turn]:
 		_worn = [data.id, turn]
-		_rig.wear(GoblinLook.of(data.body, turn * 7 + 3 if known else 3))
+		_rig.wear(GoblinLook.of(data.body, turn * 7 + 3 if known else 3, data))
 	var t := fmod(_time, 3.4)
 	var move: MonsterMove = data.moves[turn % data.moves.size()]
-	var clip := GoblinMoves.clip(data.body, move.clip)
+	var clip := GoblinMoves.clip(data.stance if data.stance != "" else data.body, move.clip)
 	var from := maxf(3.4 - clip.long, 0.8)
 	_rig.clip = "walk" if t < from or not known else move.clip
 	_rig.time = t * 0.9 if _rig.clip == "walk" else t - from
@@ -233,8 +239,11 @@ func _goblin(data: MonsterData, r: Rect2, known: bool) -> void:
 	draw_circle(Vector2.ZERO, data.shadow_width * 0.55, Color(0, 0, 0, 0.45))
 	draw_set_transform(Vector2.ZERO)
 	var half := Vector2(r.size.x / 2.0 - 1.0, r.size.y * 0.86 - 1.0)
-	var part := Rect2(_rig.square.position + _rig.feet() - half, Vector2(half.x * 2.0, r.size.y - 2.0))
-	draw_texture_rect_region(stage.picture(_rig).atlas, Rect2(feet - half, part.size), part, Color.WHITE if known else Color(0.02, 0.02, 0.02))
+	var k := maxf(ceilf(maxf(data.bar_height * 1.12 / half.y, data.shadow_width * 0.62 / half.x) * 4.0) / 4.0, 1.0) # (a giant has to fit)
+	var part := Rect2(_rig.feet() - half * k, Vector2(half.x * 2.0, r.size.y - 2.0) * k).intersection(Rect2(Vector2.ZERO, _rig.square.size))
+	var there := Rect2(feet + (part.position - _rig.feet()) / k, part.size / k)
+	part.position += _rig.square.position
+	draw_texture_rect_region(stage.picture(_rig).atlas, there, part, Color.WHITE if known else Color(0.02, 0.02, 0.02))
 
 
 func _exit_tree() -> void:
@@ -248,9 +257,8 @@ func _notification(what: int) -> void:
 
 func _let_rig_go() -> void:
 	if _rig and is_instance_valid(_rig):
-		var stage := get_tree().get_first_node_in_group(&"goblin_stage") as GoblinStage if is_inside_tree() else null
-		if stage:
-			stage.leave(_rig)
+		if is_instance_valid(_on):
+			_on.leave(_rig)
 	_rig = null
 	_worn = []
 

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/grove_wall.png" id="1_jpdy7"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_uwnak"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_fralp"]
+points = PackedVector2Array(-36, 0, 36, 0, 36, -8, 34, -10, -34, -10, -36, -8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wmbdg"]
+size = Vector2(74, 40)
+
+[node name="GroveWall" type="Node2D" unique_id=37494865]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2045232784]
+texture = ExtResource("1_jpdy7")
+centered = false
+offset = Vector2(-40, -54)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=2024651324]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=345721029]
+shape = SubResource("ConvexPolygonShape2D_fralp")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=277345556]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_uwnak")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1180463095]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_wmbdg")

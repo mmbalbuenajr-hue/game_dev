@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_q1pb4"]
+[ext_resource type="Resource" path="res://data/monsters/wild_boar.tres" id="2_oo66n"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="3_tad4t"]
+
+[resource]
+script = ExtResource("3_tad4t")
+id = &"beast_boars"
+kinds = Array[ExtResource("1_q1pb4")]([ExtResource("2_oo66n")])
+least = PackedInt32Array(2)
+most = PackedInt32Array(4)
+weight = 1.2
+faction = &"beasts"
+night = 0.5

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_453aj"]
+[ext_resource type="Resource" path="res://data/items/blood_shard.tres" id="2_ugdqy"]
+[ext_resource type="Resource" path="res://data/items/orc_iron.tres" id="3_wt5am"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_inbpl"]
+[ext_resource type="Resource" path="res://data/items/ring_blood.tres" id="5_u2hp4"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_wutmp"]
+
+[resource]
+script = ExtResource("6_wutmp")
+id = &"jewel_ring_blood"
+result = ExtResource("5_u2hp4")
+ingredients = Array[ExtResource("1_453aj")]([ExtResource("2_ugdqy"), ExtResource("3_wt5am"), ExtResource("4_inbpl")])
+amounts = PackedInt32Array(5, 2, 80)
+station = &"jeweller"
+category = "Rings"

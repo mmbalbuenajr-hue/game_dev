@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/orc_iron.png" id="1_7857s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_47arn"]
+
+[resource]
+script = ExtResource("2_47arn")
+id = &"orc_iron"
+display_name = "Orc Iron"
+description = "Black, heavy, and beaten well. Orcs do few things well. This is one."
+icon = ExtResource("1_7857s")
+max_stack = 9999

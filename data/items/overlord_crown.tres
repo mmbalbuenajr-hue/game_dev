@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/overlord_crown.png" id="1_4v1sc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_126ad"]
+
+[resource]
+script = ExtResource("2_126ad")
+id = &"overlord_crown"
+display_name = "Overlord's Crown"
+description = "Every spike is for a clan that he beat."
+icon = ExtResource("1_4v1sc")
+max_stack = 9999

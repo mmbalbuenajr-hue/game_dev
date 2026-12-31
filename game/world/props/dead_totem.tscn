@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/dead_totem.png" id="1_vhw1r"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_3doi1"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_rsnq3"]
+points = PackedVector2Array(-16, 0, 16, 0, 16, -10, 14, -12, -14, -12, -16, -10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ccfuc"]
+size = Vector2(40, 78)
+
+[node name="DeadTotem" type="Node2D" unique_id=2097584000]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1501610108]
+texture = ExtResource("1_vhw1r")
+centered = false
+offset = Vector2(-23, -94)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=37560753]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=460380765]
+shape = SubResource("ConvexPolygonShape2D_rsnq3")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=1712413218]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_3doi1")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=314990266]
+position = Vector2(0, -51)
+shape = SubResource("RectangleShape2D_ccfuc")

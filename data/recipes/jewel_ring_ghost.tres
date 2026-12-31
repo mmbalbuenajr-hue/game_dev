@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_t5cjd"]
+[ext_resource type="Resource" path="res://data/items/ghost_dust.tres" id="2_0yybo"]
+[ext_resource type="Resource" path="res://data/items/moonstone.tres" id="3_6oxs5"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_bd655"]
+[ext_resource type="Resource" path="res://data/items/ring_ghost.tres" id="5_xa7gi"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_m5f0t"]
+
+[resource]
+script = ExtResource("6_m5f0t")
+id = &"jewel_ring_ghost"
+result = ExtResource("5_xa7gi")
+ingredients = Array[ExtResource("1_t5cjd")]([ExtResource("2_0yybo"), ExtResource("3_6oxs5"), ExtResource("4_bd655")])
+amounts = PackedInt32Array(5, 1, 45)
+station = &"jeweller"
+category = "Rings"

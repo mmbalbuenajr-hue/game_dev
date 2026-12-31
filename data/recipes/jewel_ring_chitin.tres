@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_rc1f1"]
+[ext_resource type="Resource" path="res://data/items/chitin_plate.tres" id="2_cwfg7"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="3_gjwcu"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_ldb8v"]
+[ext_resource type="Resource" path="res://data/items/ring_chitin.tres" id="5_xrw13"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_abo1j"]
+
+[resource]
+script = ExtResource("6_abo1j")
+id = &"jewel_ring_chitin"
+result = ExtResource("5_xrw13")
+ingredients = Array[ExtResource("1_rc1f1")]([ExtResource("2_cwfg7"), ExtResource("3_gjwcu"), ExtResource("4_ldb8v")])
+amounts = PackedInt32Array(4, 3, 30)
+station = &"jeweller"
+category = "Rings"

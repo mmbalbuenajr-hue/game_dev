@@ -3,7 +3,6 @@ extends Node2D
 ## One goblin put together out of his pieces on his bones (GoblinMoves), on GoblinStage's picture. Goblin says what he does (`clip`, `time`, `facing`) and
 ## calls pose_now(). Which body, weapon and shield, how big and what skin: GoblinLook, drawn by lot for each.
 
-const F := GoblinStage.FINE
 const M := preload("res://game/monsters/goblins/goblin_moves.gd")
 const VIEW := {"south": "south", "south_east": "south_east", "east": "east", "north_east": "north_east", "north": "north",
 	"north_west": "north_east", "west": "east", "south_west": "south_east"}
@@ -13,6 +12,7 @@ const NAMES := {"r": ["upper_r", "fore_r", "thigh_r", "shin_r", "boot_r"], "l": 
 const BLEND := 0.11 ## s from one move into the next
 const LAYERS := 10
 
+var F: float = GoblinStage.FINE ## px of the stage to one of the world
 var square: Rect2 ## his place on the stage, px of the world
 var look: GoblinLook
 var clip: String = "idle"
@@ -42,7 +42,7 @@ func _init() -> void:
 
 ## His feet in his square, px of the world.
 func feet() -> Vector2:
-	return square.size * Vector2(0.5, 0.66)
+	return square.size * Vector2(0.5, 0.66 if square.size.x < 200.0 else 0.70)
 
 
 func wear(l: GoblinLook) -> void:
@@ -58,7 +58,7 @@ func wear(l: GoblinLook) -> void:
 
 
 func pose_now(delta: float) -> void:
-	var c := M.clip(look.body, clip)
+	var c := M.clip(look.stance, clip)
 	if clip != _clip:
 		_from = _pose
 		_blend = 1.0 if not _pose.is_empty() else 0.0
@@ -131,7 +131,7 @@ func _hang() -> void:
 		var hem := (at[M.FOOT_R] + at[M.FOOT_L]) / 2.0 - at[M.PELVIS]
 		_put(3, pieces, "skirt", mirror, at[M.PELVIS], Vector2(hem.x * 0.7, maxf(hem.y, 1.0)), 1.0)
 	else:
-		_put(4, pieces, "skirt", mirror, at[M.PELVIS], Vector2(knees.x * 0.5, 4.0 + absf(knees.y) * 0.12), 1.0)
+		_put(4, pieces, "skirt", mirror, at[M.PELVIS], Vector2(knees.x * (0.5 if not _book.whole_head else 0.32), 4.0 + absf(knees.y) * 0.12), 1.0)
 	_held(way, view, mirror, at, middle, size)
 	_seat(pieces, mirror, at)
 
@@ -147,7 +147,7 @@ func _put(layer: int, pieces: Dictionary, piece: String, mirror: bool, a: Vector
 			return
 	var bone: Vector2 = cut[2]
 	var along := look.size
-	if piece[0] != "b" and piece != "skirt" or _book.robe and piece == "skirt":
+	if piece[0] != "b" and piece not in ["skirt", "head"] or _book.robe and piece == "skirt":
 		along = clampf(line.length() * F / maxf(bone.length(), 0.1), look.size * 0.45, look.size * 1.25)
 	if line.length() < 1.0:
 		line = line + Vector2(0, 1.0)
@@ -159,7 +159,14 @@ func _put(layer: int, pieces: Dictionary, piece: String, mirror: bool, a: Vector
 
 ## The head is in the world's px: it goes by whole ones, and when he lies it lies too, a quarter round.
 func _seat(pieces: Dictionary, mirror: bool, at: PackedVector2Array) -> void:
-	var cut: Array = pieces["head"]
+	var cut: Array = pieces.get("head", [])
+	if cut.is_empty():
+		return
+	if _book.whole_head:
+		var neck := at[M.NECK]
+		var line := at[M.HEAD] - neck
+		_put(7, pieces, "head", mirror, neck + line * 0.6, Vector2(line.x * 0.8 + 0.01, minf(line.y, 0.0) - 12.0), 1.0)
+		return
 	var spine := at[M.NECK] - at[M.PELVIS]
 	var over := 0.0
 	if absf(spine.angle_to(Vector2.UP)) > deg_to_rad(58.0):
@@ -172,7 +179,7 @@ func _seat(pieces: Dictionary, mirror: bool, at: PackedVector2Array) -> void:
 ## What he holds. It is painted standing up: it turns to where its end points, shorter the more it points at us.
 func _held(way: Vector2, view: String, mirror: bool, at: PackedVector2Array, middle: float, size: float) -> void:
 	var sort: Array = M.arms(look.sort)
-	var bow := look.sort == "archer"
+	var bow := look.sort in ["archer", "old_bow"]
 	var by := M.HAND_L if bow else M.HAND_R
 	hand = at[by]
 	var points := M.seen(_pose[M.WEAPON], way) / 10.0
@@ -191,16 +198,16 @@ func _held(way: Vector2, view: String, mirror: bool, at: PackedVector2Array, mid
 			layer = 8
 		if view == "east" and bow:
 			layer = 5
-		_layers[layer].append([M.arms_sheet(), cut[0], t, 1.0])
+		_layers[layer].append([M.arms_sheet(look.sort), cut[0], t, 1.0])
 		var pull := _pose[M.MORE].z * 10.0
 		if bow and pull > 0.04:
 			_string = [hand + points * 10.0 * size, hand - points * 10.0 * size, at[M.HAND_R], hand + (hand - at[M.HAND_R]).normalized() * 5.0]
 	if look.shield >= 0:
-		var cut: Array = M.arms("shield")[look.shield]
+		var cut: Array = M.arms(look.shield_sort)[look.shield]
 		var on := at[M.HAND_L]
 		var ahead := _near(_pose[M.HAND_L], way) - middle
 		var face := maxf(absf(way.y), 0.42) if view != "south_east" and view != "north_east" else 0.86
-		_layers[6 if ahead > -0.4 else 0].append([M.arms_sheet(), cut[0], Transform2D(0.0, on * F) * Transform2D().scaled(Vector2(size * face * (-1.0 if mirror else 1.0), size))
+		_layers[6 if ahead > -0.4 else 0].append([M.arms_sheet(look.shield_sort), cut[0], Transform2D(0.0, on * F) * Transform2D().scaled(Vector2(size * face * (-1.0 if mirror else 1.0), size))
 			* Transform2D(0.0, -(cut[1] as Vector2)), 1.0 if not view.begins_with("north") else 0.62])
 
 

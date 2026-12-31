@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_5jb1f"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_kwgfs"]
+[ext_resource type="Resource" path="res://data/items/old_bone.tres" id="3_237b8"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_tebb6"]
+[ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="5_oqi3j"]
+[ext_resource type="Resource" path="res://data/items/toxic_silk.tres" id="6_gpk2d"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_g044q"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="8_bjkhu"]
+
+[sub_resource type="Resource" id="Resource_l5scf"]
+script = ExtResource("7_g044q")
+id = &"grab"
+clip = "grab"
+damage = 12.0
+reach = 32.0
+width = 90.0
+cooldown = 1.6
+rest = 1.4
+lunge = 70.0
+shake = 0.8
+
+[sub_resource type="Resource" id="Resource_b7ghi"]
+script = ExtResource("7_g044q")
+id = &"spew"
+kind = 12
+clip = "spew"
+reach = 40.0
+width = 26.0
+from_range = 20.0
+to_range = 72.0
+cooldown = 9.0
+weight = 1.2
+rest = 1.5
+late = 5.0
+tone = &"venom"
+
+[resource]
+script = ExtResource("8_bjkhu")
+id = &"rotting_corpse"
+display_name = "Rotting Corpse"
+book_order = 33
+kind = "Undead"
+habitat = "Wet graves"
+lore = "He was a big man, and he was buried in a wet place. Now he is bigger. You smell him long before you see him."
+advice = "He is slow: walk away from him and he never gets you. Don't stand beside him when he falls. He bursts. Fire is best."
+max_health = 70.0
+multipliers = {
+&"blood": 0.5,
+&"blunt": 0.9,
+&"bone": 0.8,
+&"dark": 0.5,
+&"earth": 1.2,
+&"fire": 1.8,
+&"frost": 0.7,
+&"holy": 1.9,
+&"lightning": 1.0,
+&"nature": 1.0,
+&"pierce": 0.7,
+&"poison": 0.3,
+&"slash": 1.4,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 45.0
+max_poise = 40.0
+poise_regen = 7.0
+vulnerable_time = 2.6
+stagger_resistance = 1.6
+interrupt_resistance = 2.4
+hurt_side = Rect2(-10, -32, 20, 32)
+hurt_front = Rect2(-12, -32, 24, 32)
+ground_side = Vector2(10, 6)
+ground_front = Vector2(10, 6)
+damage = 7.0
+wander_speed = 11.0
+chase_speed = 27.0
+aggro_radius = 115.0
+leash_radius = 300.0
+attack_range = 26.0
+brain = ExtResource("1_5jb1f")
+body = "corpse"
+moves = Array[ExtResource("7_g044q")]([SubResource("Resource_l5scf"), SubResource("Resource_b7ghi")])
+faction = &"dead"
+stance = "corpse"
+carries = "-"
+rows = PackedInt32Array()
+sizes = Vector2(0.92, 1.08)
+bulk = 1
+sounds = "corpse"
+bleeds = &"rot"
+rises = true
+bursts = 27.0
+drop_items = Array[ExtResource("2_kwgfs")]([ExtResource("3_237b8"), ExtResource("4_tebb6"), ExtResource("5_oqi3j"), ExtResource("6_gpk2d")])
+drop_chances = PackedFloat32Array(0.5, 0.5, 0.3, 0.06)
+drop_min = PackedInt32Array(1, 1, 1, 1)
+drop_max = PackedInt32Array(2, 4, 2, 1)
+mirror_west = false
+body_radius = 8.0
+shadow_width = 26.0
+bar_height = 40.0

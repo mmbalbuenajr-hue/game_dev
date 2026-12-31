@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_sap.png" id="1_yq03l"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_saj3d"]
+
+[resource]
+script = ExtResource("2_saj3d")
+id = &"amulet_sap"
+display_name = "Weeping Amulet"
+description = "The sick forest left you something: it knows you now."
+icon = ExtResource("1_yq03l")
+kind = 3
+slot = 9
+charm = {
+&"strike_nature": 2.0,
+&"venom": 0.35
+}

@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_ss5lq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_v65ps"]
+[ext_resource type="Resource" path="res://data/items/heartwood.tres" id="3_17305"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="4_qdrgx"]
+[ext_resource type="Resource" path="res://data/items/weeping_sap.tres" id="5_ji2hp"]
+[ext_resource type="Resource" path="res://data/items/amber_bark.tres" id="6_wqcmo"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="7_vo6nt"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_88r12"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_2hih2"]
+
+[sub_resource type="Resource" id="Resource_xg6t0"]
+script = ExtResource("8_88r12")
+id = &"swat"
+clip = "swat"
+speed = 1.25
+damage = 19.0
+reach = 66.0
+width = 200.0
+to_range = 60.0
+cooldown = 2.6
+rest = 1.2
+shake = 1.2
+
+[sub_resource type="Resource" id="Resource_b14q1"]
+script = ExtResource("8_88r12")
+id = &"hammer"
+kind = 2
+clip = "hammer"
+speed = 1.2
+damage = 26.0
+reach = 46.0
+width = 42.0
+to_range = 72.0
+cooldown = 6.0
+rest = 1.2
+tone = &"thorn"
+shake = 3.4
+sign = true
+
+[sub_resource type="Resource" id="Resource_0523f"]
+script = ExtResource("8_88r12")
+id = &"roots"
+kind = 14
+clip = "plant"
+damage = 18.0
+reach = 190.0
+width = 9.0
+from_range = 40.0
+to_range = 200.0
+cooldown = 8.0
+weight = 1.6
+rest = 1.3
+count = 4
+spread = 22.0
+late = 0.8
+tone = &"thorn"
+
+[resource]
+script = ExtResource("9_2hih2")
+id = &"corrupted_treant"
+display_name = "Corrupted Treant"
+book_order = 45
+kind = "Corrupted"
+habitat = "The middle of a sick grove"
+lore = "It stood here before the town. It gave shade and asked for nothing. Then something got into its roots."
+advice = "Its fists stay on the ground after a big blow. Roots come up in lines: step between them. Fire, always fire."
+max_health = 280.0
+multipliers = {
+&"blood": 0.4,
+&"blunt": 0.7,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 0.8,
+&"fire": 2.3,
+&"frost": 1.3,
+&"holy": 1.5,
+&"lightning": 1.0,
+&"nature": 0.2,
+&"pierce": 0.6,
+&"poison": 0.6,
+&"slash": 1.5,
+&"water": 0.5,
+&"wind": 1.0
+}
+knockback = 12.0
+max_poise = 85.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.2
+stagger_resistance = 3.0
+interrupt_resistance = 5.0
+cc_resistance = 0.5
+hurt_side = Rect2(-16, -56, 32, 56)
+hurt_front = Rect2(-21, -56, 42, 56)
+ground_side = Vector2(17, 9)
+ground_front = Vector2(17, 9)
+damage = 19.0
+wander_speed = 15.0
+chase_speed = 32.0
+aggro_radius = 140.0
+leash_radius = 360.0
+attack_range = 38.0
+brain = ExtResource("1_ss5lq")
+body = "treant"
+moves = Array[ExtResource("8_88r12")]([SubResource("Resource_xg6t0"), SubResource("Resource_b14q1"), SubResource("Resource_0523f")])
+faction = &"nature"
+stance = "treant"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.98, 1.08)
+bulk = 1
+leads = true
+sounds = "treant"
+bleeds = &"sap"
+drop_items = Array[ExtResource("2_v65ps")]([ExtResource("3_17305"), ExtResource("4_qdrgx"), ExtResource("5_ji2hp"), ExtResource("6_wqcmo"), ExtResource("7_vo6nt")])
+drop_chances = PackedFloat32Array(1, 0.9, 0.7, 0.5, 0.5)
+drop_min = PackedInt32Array(1, 2, 1, 1, 6)
+drop_max = PackedInt32Array(3, 4, 2, 1, 14)
+mirror_west = false
+body_radius = 11.0
+shadow_width = 42.0
+bar_height = 68.0

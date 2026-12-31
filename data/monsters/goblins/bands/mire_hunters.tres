@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_5qwxp"]
+[ext_resource type="Resource" path="res://data/monsters/mire_spearman.tres" id="2_y48bp"]
+[ext_resource type="Resource" path="res://data/monsters/mire_hopper.tres" id="3_ps41j"]
+[ext_resource type="Resource" path="res://data/monsters/river_stalker.tres" id="4_f6s2x"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="5_3i2vd"]
+
+[resource]
+script = ExtResource("5_3i2vd")
+id = &"mire_hunters"
+kinds = Array[ExtResource("1_5qwxp")]([ExtResource("2_y48bp"), ExtResource("3_ps41j"), ExtResource("4_f6s2x")])
+least = PackedInt32Array(3, 2, 0)
+most = PackedInt32Array(5, 3, 1)
+weight = 1.2
+faction = &"mire"
+zones = Vector2i(2, 4)
+night = 1.2
+rain = 2.2

@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_qbmbl"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8dlmg"]
+[ext_resource type="Resource" path="res://data/items/mire_scale.tres" id="3_b2urc"]
+[ext_resource type="Resource" path="res://data/items/bog_pearl.tres" id="4_j7jhp"]
+[ext_resource type="Resource" path="res://data/items/leech_gland.tres" id="5_q6ul4"]
+[ext_resource type="Resource" path="res://data/items/blood_shard.tres" id="6_fxgma"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="7_t6mcd"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_5rjkp"]
+[ext_resource type="Resource" path="res://data/monsters/mire_spearman.tres" id="9_ussra"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="10_ws5gh"]
+
+[sub_resource type="Resource" id="Resource_e4ghm"]
+script = ExtResource("8_5rjkp")
+id = &"thrusts"
+kind = 1
+clip = "thrusts"
+damage = 15.0
+reach = 78.0
+width = 8.0
+to_range = 74.0
+cooldown = 1.6
+rest = 0.9
+next = Array[StringName]([&"leap"])
+next_chance = 0.4
+lunge = 150.0
+push = 70.0
+
+[sub_resource type="Resource" id="Resource_atukb"]
+script = ExtResource("8_5rjkp")
+id = &"leap"
+kind = 3
+clip = "leap"
+damage = 20.0
+reach = 170.0
+width = 34.0
+from_range = 50.0
+to_range = 190.0
+cooldown = 6.0
+weight = 1.4
+rest = 1.2
+tone = &"water"
+push = 150.0
+shake = 2.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_5rjs1"]
+script = ExtResource("8_5rjkp")
+id = &"spouts"
+kind = 5
+clip = "horn"
+damage = 15.0
+width = 26.0
+from_range = 40.0
+to_range = 260.0
+cooldown = 10.0
+weight = 1.6
+rest = 1.0
+count = 4
+late = 0.95
+tone = &"water"
+
+[sub_resource type="Resource" id="Resource_5j3p5"]
+script = ExtResource("8_5rjkp")
+id = &"call"
+kind = 10
+clip = "horn"
+to_range = 320.0
+cooldown = 40.0
+weight = 9.0
+rest = 0.8
+below = 0.55
+count = 3
+calls = ExtResource("9_ussra")
+
+[resource]
+script = ExtResource("10_ws5gh")
+id = &"mireborn_chieftain"
+display_name = "Mireborn Chieftain"
+book_order = 50
+kind = "Mireborn"
+habitat = "The biggest hut of a swamp village"
+lore = "He speaks for the river. The river has never said that it wants that."
+advice = "Three thrusts, then a leap. Keep away from the bank, or his people pull themselves out of the water behind you."
+max_health = 460.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.2,
+&"fire": 0.7,
+&"frost": 1.6,
+&"holy": 1.0,
+&"lightning": 2.0,
+&"nature": 1.2,
+&"pierce": 1.2,
+&"poison": 0.6,
+&"slash": 1.2,
+&"water": 0.2,
+&"wind": 1.0
+}
+knockback = 12.0
+armor = 6.0
+max_poise = 85.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.2
+stagger_resistance = 3.0
+interrupt_resistance = 5.0
+cc_resistance = 0.5
+is_boss = true
+hurt_side = Rect2(-13, -46, 26, 46)
+hurt_front = Rect2(-16, -46, 32, 46)
+ground_side = Vector2(17, 9)
+ground_front = Vector2(17, 9)
+damage = 17.0
+wander_speed = 15.0
+chase_speed = 54.0
+aggro_radius = 140.0
+leash_radius = 360.0
+attack_range = 38.0
+brain = ExtResource("1_qbmbl")
+body = "mireman"
+moves = Array[ExtResource("8_5rjkp")]([SubResource("Resource_e4ghm"), SubResource("Resource_atukb"), SubResource("Resource_5rjs1"), SubResource("Resource_5j3p5")])
+faction = &"mire"
+stance = "mireman"
+carries = "mire_spear"
+carries_long = 22.0
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(1.62, 1.62)
+skins = Vector2(0.03, 0.06)
+bulk = 1
+leads = true
+sounds = "mire"
+pitch = 0.6
+bleeds = &"murk"
+swims = true
+drop_items = Array[ExtResource("2_8dlmg")]([ExtResource("3_b2urc"), ExtResource("4_j7jhp"), ExtResource("5_q6ul4"), ExtResource("6_fxgma"), ExtResource("7_t6mcd")])
+drop_chances = PackedFloat32Array(1, 1, 0.6, 0.7, 1)
+drop_min = PackedInt32Array(4, 1, 1, 1, 20)
+drop_max = PackedInt32Array(8, 1, 2, 1, 40)
+mirror_west = false
+body_radius = 11.0
+shadow_width = 32.0
+bar_height = 58.0

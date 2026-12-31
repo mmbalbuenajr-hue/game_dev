@@ -125,7 +125,7 @@ func census() -> Dictionary:
 	for node in get_tree().get_nodes_in_group(&"monster"):
 		var m := node as Monster
 		if m and m.state != Monster.State.DEAD:
-			out[m.data] = int(out.get(m.data, 0)) + 1
+			out[m.kin] = int(out.get(m.kin, 0)) + 1
 	return out
 
 
@@ -144,10 +144,10 @@ func turn_over(steps: int) -> void:
 		var m := node as Monster
 		if m == null or m.state == Monster.State.DEAD or not m.has_meta(&"wild"):
 			continue
-		var i := species.find(m.data)
+		var i := species.find(m.kin)
 		var most := counts[i] if i >= 0 else 0
-		if int(there.get(m.data, 0)) > most and not _seen(m.global_position):
-			there[m.data] = int(there[m.data]) - 1
+		if int(there.get(m.kin, 0)) > most and not _seen(m.global_position):
+			there[m.kin] = int(there[m.kin]) - 1
 			total -= 1
 			steps -= 1
 			m.queue_free()
@@ -220,13 +220,15 @@ func is_free(at: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_point(query, 1).is_empty()
 
 
-## `number`: which one of its kind (a goblin's look is drawn from it); -1 = any.
-func spawn(data: MonsterData, at: Vector2, number: int = -1) -> Monster:
+## `number`: which one of its kind (a goblin's look is drawn from it); -1 = any. `elite`: Elites.ALL.
+func spawn(data: MonsterData, at: Vector2, number: int = -1, elite: int = 0) -> Monster:
 	var m := CharacterBody2D.new()
 	m.name = String(data.id).capitalize().replace(" ", "")
 	m.set_script(data.brain if data.brain else MONSTER_SCRIPT)
 	m.set(&"data", data)
 	m.set_meta(&"number", number if number >= 0 else _rng.randi() % 60000)
+	if elite > 0:
+		m.set_meta(&"elite", elite)
 	m.position = at
 	_entities.add_child(m, true)
 	(m as Monster).died.connect(_on_died)
@@ -237,7 +239,7 @@ func _on_died(monster: Monster) -> void:
 	if not monster.has_meta(&"wild"):
 		return
 	_pending += 1
-	var data := monster.data
+	var data := monster.kin
 	get_tree().create_timer(respawn_seconds, false).timeout.connect(func() -> void:
 		_pending -= 1
 		var there := census()

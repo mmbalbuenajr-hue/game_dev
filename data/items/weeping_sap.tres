@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/weeping_sap.png" id="1_hl20c"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_7ov57"]
+
+[resource]
+script = ExtResource("2_7ov57")
+id = &"weeping_sap"
+display_name = "Weeping Sap"
+description = "Sap from a sick tree. It is warm, and it runs slowly toward you."
+icon = ExtResource("1_hl20c")
+max_stack = 9999

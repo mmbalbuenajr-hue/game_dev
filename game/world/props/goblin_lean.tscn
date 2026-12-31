@@ -9,25 +9,25 @@ points = PackedVector2Array(-26, 0, 26, 0, 26, -12, 24, -14, -24, -14, -26, -12)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h7o12"]
 size = Vector2(58, 26)
 
-[node name="GoblinLean" type="Node2D" unique_id=823293746]
+[node name="GoblinLean" type="Node2D" unique_id=1904260337]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=767871417]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2048465860]
 texture = ExtResource("1_fxpoa")
 centered = false
 offset = Vector2(-32, -44)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1619891238]
+[node name="Body" type="StaticBody2D" parent="." unique_id=872052538]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1207512078]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=2120909067]
 shape = SubResource("ConvexPolygonShape2D_w6iim")
 
-[node name="Canopy" type="Area2D" parent="." unique_id=2108947594]
+[node name="Canopy" type="Area2D" parent="." unique_id=11525803]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("2_fvyj2")
 
-[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1635332698]
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1409230392]
 position = Vector2(0, -27)
 shape = SubResource("RectangleShape2D_h7o12")

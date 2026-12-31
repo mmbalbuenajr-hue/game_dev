@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_2gi72"]
+[ext_resource type="Resource" path="res://data/monsters/woodland_spider.tres" id="2_o7bk2"]
+[ext_resource type="Resource" path="res://data/monsters/venom_spider.tres" id="3_cy8tu"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="4_sn4ey"]
+
+[resource]
+script = ExtResource("4_sn4ey")
+id = &"spider_hunters"
+kinds = Array[ExtResource("1_2gi72")]([ExtResource("2_o7bk2"), ExtResource("3_cy8tu")])
+least = PackedInt32Array(3, 1)
+most = PackedInt32Array(5, 2)
+weight = 1.2
+faction = &"spiders"
+zones = Vector2i(2, 4)
+night = 1.6
+rain = 0.8

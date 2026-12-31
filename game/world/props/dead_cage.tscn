@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/dead_cage.png" id="1_pmenj"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_gnnig"]
+points = PackedVector2Array(-25, 0, 25, 0, 25, -11, 23, -13, -23, -13, -25, -11)
+
+[node name="DeadCage" type="Node2D" unique_id=909292192]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=26849252]
+texture = ExtResource("1_pmenj")
+centered = false
+offset = Vector2(-30, -42)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=564536933]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=246526907]
+shape = SubResource("ConvexPolygonShape2D_gnnig")

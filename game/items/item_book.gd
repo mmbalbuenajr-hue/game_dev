@@ -115,7 +115,11 @@ func prepare() -> void:
 						_use(item, r.result)
 	var bestiary := get_parent() as Bestiary
 	for q: Array in GoblinCamps.PLUNDER:
-		_from(_named(all, StringName(q[0])), "Plunder in goblin camps")
+		_from(_named(all, StringName(q[0])), "Plunder in camps")
+	for whose: StringName in GoblinCamps.OWN:
+		for q: Array in GoblinCamps.OWN[whose]:
+			_from(_named(all, StringName(q[0])), "%s, plunder" % GoblinCamps.TITLES[whose])
+	_from(_named(all, &"blood_shard"), "Elites, and the plunder of large camps")
 	for m in bestiary.kinds if bestiary else ([] as Array[MonsterData]):
 		if m.gone:
 			continue

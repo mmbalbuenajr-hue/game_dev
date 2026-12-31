@@ -1,0 +1,193 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/bosses/drowned_king.gd" id="1_bapi0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_s5isw"]
+[ext_resource type="Resource" path="res://data/items/drowned_crown.tres" id="3_pljwu"]
+[ext_resource type="Resource" path="res://data/items/bog_pearl.tres" id="4_t6025"]
+[ext_resource type="Resource" path="res://data/items/mire_scale.tres" id="5_bixjm"]
+[ext_resource type="Resource" path="res://data/items/leech_gland.tres" id="6_rm1rp"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="7_edmru"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_twkw5"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_81uk4"]
+
+[sub_resource type="Resource" id="Resource_xpgch"]
+script = ExtResource("8_twkw5")
+id = &"mow"
+clip = "mow"
+damage = 21.0
+reach = 120.0
+width = 200.0
+to_range = 110.0
+cooldown = 3.0
+rest = 1.0
+next = Array[StringName]([&"unmow"])
+next_chance = 0.7
+lunge = 90.0
+push = 160.0
+shake = 1.6
+turns = 60.0
+
+[sub_resource type="Resource" id="Resource_r0e44"]
+script = ExtResource("8_twkw5")
+id = &"unmow"
+clip = "unmow"
+damage = 21.0
+reach = 120.0
+width = 200.0
+to_range = 145.0
+rest = 1.2
+next = Array[StringName]([&"stomp"])
+next_chance = 0.4
+only_next = true
+lunge = 110.0
+push = 160.0
+shake = 1.6
+turns = 60.0
+
+[sub_resource type="Resource" id="Resource_ccorx"]
+script = ExtResource("8_twkw5")
+id = &"split"
+kind = 1
+clip = "fell"
+damage = 34.0
+reach = 190.0
+width = 16.0
+to_range = 170.0
+cooldown = 9.0
+weight = 1.3
+rest = 0.8
+tone = &"water"
+push = 220.0
+shake = 5.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_hceko"]
+script = ExtResource("8_twkw5")
+id = &"stomp"
+kind = 2
+clip = "stomp"
+damage = 19.0
+width = 60.0
+to_range = 70.0
+cooldown = 6.0
+weight = 1.4
+rest = 0.9
+tone = &"water"
+push = 240.0
+shake = 4.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_x6wb8"]
+script = ExtResource("8_twkw5")
+id = &"tide"
+kind = 10
+clip = "tide"
+damage = 17.0
+from_range = 40.0
+to_range = 420.0
+cooldown = 11.0
+weight = 1.8
+rest = 1.0
+count = 0
+shake = 2.0
+
+[sub_resource type="Resource" id="Resource_b18l0"]
+script = ExtResource("8_twkw5")
+id = &"dive"
+kind = 10
+clip = "tide"
+speed = 1.3
+damage = 26.0
+to_range = 460.0
+cooldown = 22.0
+weight = 6.0
+rest = 1.0
+below = 0.66
+count = 0
+
+[sub_resource type="Resource" id="Resource_w34ad"]
+script = ExtResource("8_twkw5")
+id = &"flood"
+kind = 10
+clip = "tide"
+speed = 1.1
+damage = 18.0
+to_range = 460.0
+cooldown = 17.0
+weight = 7.0
+rest = 1.2
+below = 0.33
+count = 0
+shake = 3.0
+
+[resource]
+script = ExtResource("9_81uk4")
+id = &"drowned_king"
+display_name = "The Drowned King"
+book_order = 64
+kind = "Mireborn"
+habitat = "Deep water"
+lore = "He wanted the river to stop at his feet. It didn't. He is still wearing the crown."
+advice = "Waves can be dashed through, and they have ends. When he sinks, a ring shows where he comes up: run. He is wet to the bones, so lightning hurts him most."
+max_health = 1800.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.2,
+&"fire": 0.7,
+&"frost": 1.6,
+&"holy": 1.0,
+&"lightning": 2.0,
+&"nature": 1.2,
+&"pierce": 1.2,
+&"poison": 0.6,
+&"slash": 1.2,
+&"water": 0.2,
+&"wind": 1.0
+}
+knockback = 0.0
+armor = 10.0
+max_poise = 260.0
+poise_resistance = 0.2
+poise_regen = 7.0
+vulnerable_time = 5.0
+stagger_resistance = 9.0
+interrupt_resistance = 9.0
+cc_resistance = 0.95
+is_boss = true
+hurt_side = Rect2(-28, -150, 56, 150)
+hurt_front = Rect2(-36, -150, 72, 150)
+ground_side = Vector2(30, 15)
+ground_front = Vector2(30, 15)
+damage = 21.0
+wander_speed = 24.0
+chase_speed = 46.0
+aggro_radius = 260.0
+leash_radius = 460.0
+attack_range = 80.0
+brain = ExtResource("1_bapi0")
+body = "drowned"
+moves = Array[ExtResource("8_twkw5")]([SubResource("Resource_xpgch"), SubResource("Resource_r0e44"), SubResource("Resource_ccorx"), SubResource("Resource_hceko"), SubResource("Resource_x6wb8"), SubResource("Resource_b18l0"), SubResource("Resource_w34ad")])
+faction = &"mire"
+stance = "drowned"
+carries = "giant_anchor"
+carries_long = 92.0
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(1, 1)
+skins = Vector2(0, 0)
+bulk = 2
+leads = true
+sounds = "drowned"
+bleeds = &"murk"
+swims = true
+drop_items = Array[ExtResource("2_s5isw")]([ExtResource("3_pljwu"), ExtResource("4_t6025"), ExtResource("5_bixjm"), ExtResource("6_rm1rp"), ExtResource("7_edmru")])
+drop_chances = PackedFloat32Array(1, 1, 1, 1, 1)
+drop_min = PackedInt32Array(1, 2, 6, 2, 100)
+drop_max = PackedInt32Array(1, 4, 12, 3, 160)
+mirror_west = false
+body_radius = 22.0
+shadow_width = 96.0
+bar_height = 180.0

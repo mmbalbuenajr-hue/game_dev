@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/drowned_crown.png" id="1_r52dn"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_p8q2h"]
+
+[resource]
+script = ExtResource("2_p8q2h")
+id = &"drowned_crown"
+display_name = "Drowned Crown"
+description = "The gold is still good. The king was not."
+icon = ExtResource("1_r52dn")
+max_stack = 9999

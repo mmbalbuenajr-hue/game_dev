@@ -260,8 +260,8 @@ func _find_signs() -> void:
 	var camps := GoblinCamps.of(get_tree())
 	if camps:
 		for s: Dictionary in GoblinCamp.sites(): # those he has seen
-			if _minimap.is_explored(s["at"]):
-				add.call(&"den", GoblinCamp.middle(s), "Goblin camp, empty now" if camps.has_fallen(s["i"]) else "Goblin camp", big * (0.75 if camps.has_fallen(s["i"]) else 1.0))
+			if _minimap.is_explored(s["at"]) or camps.heard_of.has(s["i"]):
+				add.call(&"den" if s["plan"] != "none" else &"graves", GoblinCamp.middle(s), GoblinCamps.title_of(s) + (", empty now" if camps.has_fallen(s["i"]) else ""), big * (0.75 if camps.has_fallen(s["i"]) else 1.3 if s.has("boss") else 1.0))
 	var town := get_tree().get_first_node_in_group(&"settlement") as Settlement
 	if town:
 		for m in town.rumours.marks: # heard of in the tavern

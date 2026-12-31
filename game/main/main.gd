@@ -18,6 +18,7 @@ func _ready() -> void:
 	add_child(GoblinHordes.new())
 	add_child(GoblinCamps.new())
 	$HUD.add_child(RelationDebugPanel.new())
+	$HUD.add_child(FactionDebugPanel.new())
 	$HUD.add_child(RigBench.new())
 	$HUD.add_child(Armoury.new())
 	var graves := Gravestones.new()

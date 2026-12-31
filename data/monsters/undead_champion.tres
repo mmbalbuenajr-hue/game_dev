@@ -1,0 +1,180 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_d37x5"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_qvowx"]
+[ext_resource type="Resource" path="res://data/items/grave_iron.tres" id="3_x5p0i"]
+[ext_resource type="Resource" path="res://data/items/old_bone.tres" id="4_m5jqw"]
+[ext_resource type="Resource" path="res://data/items/ghost_dust.tres" id="5_v55wu"]
+[ext_resource type="Resource" path="res://data/items/blood_shard.tres" id="6_r815v"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="7_oqt80"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_evbfq"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton.tres" id="9_g04ce"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="10_wln3a"]
+
+[sub_resource type="Resource" id="Resource_csu5p"]
+script = ExtResource("8_evbfq")
+id = &"cleave"
+clip = "cleave"
+damage = 19.0
+reach = 64.0
+width = 175.0
+to_range = 58.0
+cooldown = 1.6
+rest = 0.8
+next = Array[StringName]([&"backhand"])
+next_chance = 0.85
+lunge = 100.0
+push = 90.0
+shake = 1.0
+
+[sub_resource type="Resource" id="Resource_tjq2q"]
+script = ExtResource("8_evbfq")
+id = &"backhand"
+clip = "backhand"
+damage = 19.0
+reach = 64.0
+width = 175.0
+to_range = 72.0
+rest = 1.0
+next = Array[StringName]([&"slam", &"pierce"])
+next_chance = 0.6
+only_next = true
+lunge = 110.0
+push = 90.0
+shake = 1.0
+
+[sub_resource type="Resource" id="Resource_tmnwv"]
+script = ExtResource("8_evbfq")
+id = &"slam"
+kind = 1
+clip = "slam"
+damage = 26.0
+reach = 120.0
+width = 13.0
+to_range = 110.0
+cooldown = 7.0
+rest = 1.7
+tone = &"grave"
+push = 150.0
+shake = 3.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_dbn15"]
+script = ExtResource("8_evbfq")
+id = &"pierce"
+kind = 1
+clip = "pierce"
+damage = 20.0
+reach = 82.0
+width = 9.0
+from_range = 40.0
+to_range = 110.0
+cooldown = 6.0
+rest = 1.3
+lunge = 230.0
+push = 120.0
+
+[sub_resource type="Resource" id="Resource_bairj"]
+script = ExtResource("8_evbfq")
+id = &"rift"
+kind = 14
+clip = "slam"
+damage = 18.0
+reach = 170.0
+width = 10.0
+from_range = 40.0
+to_range = 220.0
+cooldown = 12.0
+weight = 2.4
+rest = 1.5
+below = 0.6
+count = 5
+spread = 34.0
+late = 0.8
+tone = &"grave"
+shake = 2.0
+
+[sub_resource type="Resource" id="Resource_eli3k"]
+script = ExtResource("8_evbfq")
+id = &"rise"
+kind = 7
+clip = "salute"
+reach = 200.0
+to_range = 320.0
+cooldown = 28.0
+weight = 5.0
+rest = 1.0
+below = 0.7
+count = 3
+calls = ExtResource("9_g04ce")
+
+[resource]
+script = ExtResource("10_wln3a")
+id = &"undead_champion"
+display_name = "The Undead Champion"
+book_order = 37
+kind = "Undead"
+habitat = "Bone camps and old ruins"
+lore = "He won every fight of his life, and then one more: he fought death. Nobody won that one."
+advice = "Every row ends with the great blow. Go to his side then, and hit him while the sword is in the ground."
+max_health = 520.0
+multipliers = {
+&"blood": 0.5,
+&"blunt": 1.4,
+&"bone": 0.8,
+&"dark": 0.5,
+&"earth": 1.2,
+&"fire": 1.3,
+&"frost": 0.7,
+&"holy": 1.9,
+&"lightning": 1.0,
+&"nature": 1.0,
+&"pierce": 0.6,
+&"poison": 0.3,
+&"slash": 0.8,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 12.0
+armor = 12.0
+max_poise = 85.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.2
+stagger_resistance = 3.0
+interrupt_resistance = 5.0
+cc_resistance = 0.5
+is_boss = true
+hurt_side = Rect2(-15, -52, 30, 52)
+hurt_front = Rect2(-18, -52, 36, 52)
+ground_side = Vector2(17, 9)
+ground_front = Vector2(17, 9)
+damage = 19.0
+wander_speed = 15.0
+chase_speed = 46.0
+aggro_radius = 140.0
+leash_radius = 360.0
+attack_range = 38.0
+brain = ExtResource("1_d37x5")
+body = "dknight"
+moves = Array[ExtResource("8_evbfq")]([SubResource("Resource_csu5p"), SubResource("Resource_tjq2q"), SubResource("Resource_tmnwv"), SubResource("Resource_dbn15"), SubResource("Resource_bairj"), SubResource("Resource_eli3k")])
+faction = &"dead"
+stance = "dknight"
+carries = "great"
+carries_long = 27.0
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(1.34, 1.34)
+bulk = 1
+leads = true
+sounds = "bone"
+pitch = 0.6
+bleeds = &"bone"
+drop_items = Array[ExtResource("2_qvowx")]([ExtResource("3_x5p0i"), ExtResource("4_m5jqw"), ExtResource("5_v55wu"), ExtResource("6_r815v"), ExtResource("7_oqt80")])
+drop_chances = PackedFloat32Array(1, 1, 0.8, 1, 1)
+drop_min = PackedInt32Array(3, 3, 1, 1, 30)
+drop_max = PackedInt32Array(6, 6, 2, 2, 55)
+mirror_west = false
+body_radius = 11.0
+shadow_width = 42.0
+bar_height = 68.0

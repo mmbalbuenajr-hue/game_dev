@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/orc_loot.png" id="1_5i8p8"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_0ooxd"]
+points = PackedVector2Array(-26, 0, 26, 0, 26, -12, 24, -14, -24, -14, -26, -12)
+
+[node name="OrcLoot" type="Node2D" unique_id=2132662906]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=824108988]
+texture = ExtResource("1_5i8p8")
+centered = false
+offset = Vector2(-32, -42)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1405735984]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1960725830]
+shape = SubResource("ConvexPolygonShape2D_0ooxd")

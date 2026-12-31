@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_xrito"]
+[ext_resource type="Resource" path="res://data/items/drowned_crown.tres" id="2_rnf7b"]
+[ext_resource type="Resource" path="res://data/items/bog_pearl.tres" id="3_mxm56"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_i240n"]
+[ext_resource type="Resource" path="res://data/items/amulet_drowned.tres" id="5_iyb46"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_gfyep"]
+
+[resource]
+script = ExtResource("6_gfyep")
+id = &"jewel_amulet_drowned"
+result = ExtResource("5_iyb46")
+ingredients = Array[ExtResource("1_xrito")]([ExtResource("2_rnf7b"), ExtResource("3_mxm56"), ExtResource("4_i240n")])
+amounts = PackedInt32Array(1, 2, 100)
+station = &"jeweller"
+category = "Amulets"

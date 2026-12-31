@@ -6,6 +6,10 @@ extends Node2D
 const STAYS := 6.0
 const FADES := 2.5
 const TONES: Array[Color] = [Color("8f1a17"), Color("6e1210"), Color("b02a22"), Color("4c0c0c")]
+## What others have in them instead: bones have splinters, spiders something pale green, trees sap, ghosts nothing but light.
+const KINDS := {&"blood": TONES, &"bone": [Color("e2d6b4"), Color("c2b48e"), Color("8f8262"), Color("5a5040")], &"rot": [Color("5a5a34"), Color("40452a"), Color("6a4a40"), Color("2c2a20")],
+	&"ichor": [Color("b8c85a"), Color("8a9a3c"), Color("d8e08a"), Color("4c5a24")], &"sap": [Color("c88a30"), Color("8a5a24"), Color("6a7a34"), Color("3c2a18")],
+	&"light": [Color("d8f0ff"), Color("9cd0f0"), Color("6aa0d0"), Color("a8e0ff")], &"troll": [Color("5a7a34"), Color("3c5a28"), Color("7a9a44"), Color("243818")], &"murk": [Color("3a5a50"), Color("274038"), Color("5a7a5c"), Color("8f2a22")]}
 const MOST := 14 ## spots of so many goblins at a time
 
 static var _all: Array[GoblinBlood] = []
@@ -15,7 +19,7 @@ var _t: float = 0.0
 var _flying: bool = true
 
 
-static func spill(world: Node, at: Vector2, way: Vector2, much: float = 1.0) -> void:
+static func spill(world: Node, at: Vector2, way: Vector2, much: float = 1.0, kind: StringName = &"blood") -> void:
 	if world == null or not world.is_inside_tree():
 		return
 	var b := GoblinBlood.new()
@@ -23,10 +27,11 @@ static func spill(world: Node, at: Vector2, way: Vector2, much: float = 1.0) -> 
 	b.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var dice := RandomNumberGenerator.new() # (its own: looks must not touch the game's dice)
 	dice.randomize()
+	var tones: Array = KINDS.get(kind, TONES)
 	for i in int(20 * much):
 		var to := way.rotated(dice.randfn(0.0, 0.55)) * dice.randf_range(14.0, 74.0) if i % 4 else Vector2.from_angle(dice.randf() * TAU) * dice.randf_range(8.0, 34.0)
 		b._drops.append([Vector2(dice.randf_range(-3, 3), dice.randf_range(-1, 1)), to * Vector2(1.0, 0.65), dice.randf_range(8.0, 15.0) * much, dice.randf_range(12.0, 62.0),
-			2 if dice.randf() < 0.4 * much else 1, TONES[dice.randi() % TONES.size()], false])
+			2 if dice.randf() < 0.4 * much else 1, tones[dice.randi() % tones.size()], false])
 	world.add_child(b)
 	_all = _all.filter(func(o: Variant) -> bool: return is_instance_valid(o))
 	_all.append(b)

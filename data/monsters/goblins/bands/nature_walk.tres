@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_45txf"]
+[ext_resource type="Resource" path="res://data/monsters/corrupted_treant.tres" id="2_134vx"]
+[ext_resource type="Resource" path="res://data/monsters/rootling_wild.tres" id="3_ktgu1"]
+[ext_resource type="Resource" path="res://data/monsters/thornling.tres" id="4_5y7kq"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="5_lncnp"]
+
+[resource]
+script = ExtResource("5_lncnp")
+id = &"nature_walk"
+kinds = Array[ExtResource("1_45txf")]([ExtResource("2_134vx"), ExtResource("3_ktgu1"), ExtResource("4_5y7kq")])
+least = PackedInt32Array(1, 6, 2)
+most = PackedInt32Array(1, 9, 3)
+weight = 0.5
+faction = &"nature"
+zones = Vector2i(3, 4)
+rain = 1.4

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/dead_tower.png" id="1_p31jh"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_cwdn2"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_xw8td"]
+points = PackedVector2Array(-13, 0, 13, 0, 13, -8, 11, -10, -11, -10, -13, -8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lye4v"]
+size = Vector2(78, 82)
+
+[node name="DeadTower" type="Node2D" unique_id=1307988451]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=127421428]
+texture = ExtResource("1_p31jh")
+centered = false
+offset = Vector2(-42, -96)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1748480462]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1778549122]
+shape = SubResource("ConvexPolygonShape2D_xw8td")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=1296309426]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_cwdn2")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=918071093]
+position = Vector2(0, -51)
+shape = SubResource("RectangleShape2D_lye4v")

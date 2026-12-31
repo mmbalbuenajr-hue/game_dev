@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_njbtd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_m05xi"]
+[ext_resource type="Resource" path="res://data/items/mire_scale.tres" id="3_0f2p2"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="4_km2sh"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_2wwnq"]
+
+[sub_resource type="Resource" id="Resource_8ecdk"]
+script = ExtResource("4_km2sh")
+id = &"bite"
+clip = "bite"
+damage = 15.0
+reach = 42.0
+width = 70.0
+to_range = 40.0
+cooldown = 1.6
+rest = 1.2
+lunge = 160.0
+
+[sub_resource type="Resource" id="Resource_61a5a"]
+script = ExtResource("4_km2sh")
+id = &"tail"
+clip = "tail"
+damage = 11.0
+reach = 40.0
+width = 300.0
+to_range = 36.0
+cooldown = 5.0
+weight = 1.2
+rest = 1.3
+
+[sub_resource type="Resource" id="Resource_8p8fh"]
+script = ExtResource("4_km2sh")
+id = &"pounce"
+kind = 3
+clip = "pounce"
+damage = 17.0
+reach = 120.0
+width = 18.0
+from_range = 50.0
+to_range = 130.0
+cooldown = 7.0
+weight = 1.3
+rest = 1.5
+tone = &"water"
+
+[resource]
+script = ExtResource("5_2wwnq")
+id = &"river_stalker"
+display_name = "River Stalker"
+book_order = 74
+kind = "Mireborn"
+habitat = "Under the water"
+lore = "You saw two bubbles. That was all you were going to get."
+advice = "Rings on the water that move against the river: that is one. On land it is slow to turn. Its tail isn't."
+max_health = 95.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.2,
+&"fire": 0.7,
+&"frost": 1.6,
+&"holy": 1.0,
+&"lightning": 2.0,
+&"nature": 1.2,
+&"pierce": 1.2,
+&"poison": 0.6,
+&"slash": 1.2,
+&"water": 0.2,
+&"wind": 1.0
+}
+knockback = 70.0
+armor = 4.0
+max_poise = 36.0
+poise_regen = 7.0
+vulnerable_time = 2.4
+stagger_resistance = 1.0
+interrupt_resistance = 1.7
+hurt_side = Rect2(-26, -19, 52, 19)
+hurt_front = Rect2(-12, -24, 24, 24)
+ground_side = Vector2(22, 6)
+ground_front = Vector2(22, 6)
+damage = 15.0
+wander_speed = 18.0
+chase_speed = 58.0
+aggro_radius = 135.0
+leash_radius = 360.0
+attack_range = 36.0
+brain = ExtResource("1_njbtd")
+body = "stalker"
+moves = Array[ExtResource("4_km2sh")]([SubResource("Resource_8ecdk"), SubResource("Resource_61a5a"), SubResource("Resource_8p8fh")])
+faction = &"mire"
+stance = "stalker"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.94, 1.08)
+skins = Vector2(0, 0)
+bulk = 1
+sounds = "stalker"
+bleeds = &"murk"
+swims = true
+drop_items = Array[ExtResource("2_m05xi")]([ExtResource("3_0f2p2")])
+drop_chances = PackedFloat32Array(0.9)
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(3)
+mirror_west = false
+body_radius = 7.0
+shadow_width = 44.0
+bar_height = 32.0

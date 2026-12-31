@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/broken_oath.png" id="1_u0j5y"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_v2uhp"]
+
+[resource]
+script = ExtResource("2_v2uhp")
+id = &"broken_oath"
+display_name = "Broken Oath"
+description = "A piece of the Forgotten Knight's breastplate. The blue light in the crack is still alive."
+icon = ExtResource("1_u0j5y")
+max_stack = 9999

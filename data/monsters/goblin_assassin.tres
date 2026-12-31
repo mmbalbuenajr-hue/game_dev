@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_1yn80"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_bd0pb"]
+[ext_resource type="Resource" path="res://data/items/goblin_tooth.tres" id="3_qf3wo"]
+[ext_resource type="Resource" path="res://data/items/toxic_silk.tres" id="4_7l5ii"]
+[ext_resource type="Resource" path="res://data/items/venom_gland.tres" id="5_bjqck"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="6_6tuei"]
+[ext_resource type="Resource" path="res://data/items/dusk_shard.tres" id="7_k6h4a"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_bnvwy"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_0b0kf"]
+
+[sub_resource type="Resource" id="Resource_rq0lp"]
+script = ExtResource("8_bnvwy")
+id = &"flurry"
+clip = "flurry"
+damage = 4.5
+width = 100.0
+to_range = 26.0
+cooldown = 2.0
+rest = 1.5
+next = Array[StringName]([&"hop"])
+next_chance = 0.7
+poison = 4.0
+lunge = 70.0
+
+[sub_resource type="Resource" id="Resource_63jl3"]
+script = ExtResource("8_bnvwy")
+id = &"vanish"
+kind = 13
+clip = "leap"
+damage = 6.0
+reach = 130.0
+width = 18.0
+from_range = 50.0
+to_range = 135.0
+cooldown = 7.0
+weight = 1.6
+rest = 1.0
+poison = 5.0
+tone = &"earth"
+
+[sub_resource type="Resource" id="Resource_870lw"]
+script = ExtResource("8_bnvwy")
+id = &"hop"
+kind = 11
+clip = "hop"
+cooldown = 4.0
+weight = 0.6
+rest = 0.8
+
+[resource]
+script = ExtResource("9_0b0kf")
+id = &"goblin_assassin"
+display_name = "Goblin Assassin"
+book_order = 29
+kind = "Goblin"
+habitat = "Far from the town, by night most of all"
+lore = "He doesn't talk, and the others don't talk to him. He is paid for every man. Nobody has seen what he buys."
+advice = "He waits until you look at somebody else. Then he is behind you, with three quick cuts and poison on them. He can't take much himself."
+max_health = 28.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 1.0,
+&"bone": 1.2,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.2,
+&"frost": 1.1,
+&"holy": 1.4,
+&"lightning": 1.3,
+&"nature": 1.6,
+&"pierce": 1.2,
+&"poison": 1.7,
+&"slash": 1.3,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 130.0
+max_poise = 18.0
+poise_regen = 7.0
+vulnerable_time = 2.0
+stagger_resistance = 0.6
+hurt_side = Rect2(-7, -23, 14, 23)
+hurt_front = Rect2(-8, -23, 16, 23)
+ground_side = Vector2(6, 4)
+ground_front = Vector2(6, 4)
+damage = 4.5
+wander_speed = 26.0
+chase_speed = 78.0
+aggro_radius = 150.0
+leash_radius = 420.0
+attack_range = 22.0
+brain = ExtResource("1_1yn80")
+body = "special"
+moves = Array[ExtResource("8_bnvwy")]([SubResource("Resource_rq0lp"), SubResource("Resource_63jl3"), SubResource("Resource_870lw")])
+stance = "assassin"
+carries = "grunt"
+carries_long = 11.0
+rows = PackedInt32Array(2)
+sizes = Vector2(0.96, 1.04)
+pitch = 1.1
+drop_items = Array[ExtResource("2_bd0pb")]([ExtResource("3_qf3wo"), ExtResource("4_7l5ii"), ExtResource("5_bjqck"), ExtResource("6_6tuei"), ExtResource("7_k6h4a")])
+drop_chances = PackedFloat32Array(0.5, 0.3, 0.25, 0.9, 0.1)
+drop_min = PackedInt32Array(1, 1, 1, 4, 1)
+drop_max = PackedInt32Array(1, 1, 1, 10, 1)
+mirror_west = false
+bar_height = 30.0

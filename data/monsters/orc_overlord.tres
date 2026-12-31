@@ -1,0 +1,215 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/bosses/orc_overlord.gd" id="1_b61y6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_0ixgt"]
+[ext_resource type="Resource" path="res://data/items/overlord_crown.tres" id="3_drmcp"]
+[ext_resource type="Resource" path="res://data/items/orc_iron.tres" id="4_7bblw"]
+[ext_resource type="Resource" path="res://data/items/blood_shard.tres" id="5_2ax4q"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="6_jpg5u"]
+[ext_resource type="Resource" path="res://data/items/ogre_tooth.tres" id="7_e8l06"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="8_yaovc"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="9_h7qva"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="10_2m5tg"]
+
+[sub_resource type="Resource" id="Resource_8sbxl"]
+script = ExtResource("9_h7qva")
+id = &"mow"
+clip = "mow"
+damage = 22.0
+reach = 126.0
+width = 200.0
+to_range = 116.0
+cooldown = 3.0
+rest = 1.0
+next = Array[StringName]([&"unmow"])
+next_chance = 0.7
+lunge = 100.0
+push = 160.0
+shake = 1.6
+turns = 60.0
+
+[sub_resource type="Resource" id="Resource_ep76i"]
+script = ExtResource("9_h7qva")
+id = &"unmow"
+clip = "unmow"
+damage = 22.0
+reach = 126.0
+width = 200.0
+to_range = 150.0
+rest = 1.1
+next = Array[StringName]([&"stomp", &"split"])
+next_chance = 0.5
+only_next = true
+lunge = 130.0
+push = 160.0
+shake = 1.6
+turns = 60.0
+
+[sub_resource type="Resource" id="Resource_0l4gu"]
+script = ExtResource("9_h7qva")
+id = &"split"
+kind = 1
+clip = "fell"
+damage = 36.0
+reach = 200.0
+width = 16.0
+to_range = 180.0
+cooldown = 9.0
+weight = 1.3
+rest = 0.8
+tone = &"ember"
+push = 220.0
+shake = 5.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_sdusk"]
+script = ExtResource("9_h7qva")
+id = &"stomp"
+kind = 2
+clip = "stomp"
+damage = 20.0
+width = 62.0
+to_range = 72.0
+cooldown = 6.0
+weight = 1.5
+rest = 0.9
+tone = &"earth"
+push = 240.0
+shake = 4.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_vtoka"]
+script = ExtResource("9_h7qva")
+id = &"rock"
+kind = 5
+clip = "summon"
+damage = 20.0
+width = 28.0
+from_range = 110.0
+to_range = 420.0
+cooldown = 11.0
+weight = 1.4
+rest = 1.0
+count = 3
+late = 0.95
+tone = &"ember"
+shake = 1.4
+
+[sub_resource type="Resource" id="Resource_odyyd"]
+script = ExtResource("9_h7qva")
+id = &"drums"
+kind = 10
+clip = "warcry"
+damage = 20.0
+to_range = 420.0
+cooldown = 34.0
+weight = 9.0
+rest = 1.4
+below = 0.66
+count = 0
+shake = 3.0
+
+[sub_resource type="Resource" id="Resource_qvu2s"]
+script = ExtResource("9_h7qva")
+id = &"whirl"
+kind = 9
+clip = "mow"
+speed = 0.8
+damage = 18.0
+reach = 112.0
+to_range = 260.0
+cooldown = 18.0
+weight = 5.0
+rest = 1.0
+below = 0.33
+late = 3.6
+push = 180.0
+
+[sub_resource type="Resource" id="Resource_x2hdd"]
+script = ExtResource("9_h7qva")
+id = &"pounce"
+kind = 3
+clip = "pounce"
+damage = 38.0
+reach = 280.0
+width = 60.0
+from_range = 80.0
+to_range = 320.0
+cooldown = 12.0
+weight = 2.4
+rest = 1.0
+below = 0.5
+tone = &"ember"
+push = 260.0
+shake = 6.0
+sign = true
+
+[resource]
+script = ExtResource("10_2m5tg")
+id = &"orc_overlord"
+display_name = "The Orc Overlord"
+book_order = 63
+kind = "Orc"
+habitat = "The great war camp, far out"
+lore = "Every clan had a chief. Now every clan has him. The plates on his chest were knights once, and he remembers all their names."
+advice = "Go in under the axe. When the drums begin, look for the gap in the fire. After he spins or leaps he has to breathe: hit him then. Cold hurts him."
+max_health = 1900.0
+multipliers = {
+&"blood": 1.3,
+&"blunt": 0.8,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 0.8,
+&"frost": 1.5,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 1.0,
+&"pierce": 1.2,
+&"poison": 1.3,
+&"slash": 1.0,
+&"water": 1.1,
+&"wind": 1.0
+}
+knockback = 0.0
+armor = 10.0
+max_poise = 260.0
+poise_resistance = 0.2
+poise_regen = 7.0
+vulnerable_time = 5.0
+stagger_resistance = 9.0
+interrupt_resistance = 9.0
+cc_resistance = 0.95
+is_boss = true
+hurt_side = Rect2(-28, -150, 56, 150)
+hurt_front = Rect2(-36, -150, 72, 150)
+ground_side = Vector2(30, 15)
+ground_front = Vector2(30, 15)
+damage = 22.0
+wander_speed = 24.0
+chase_speed = 46.0
+aggro_radius = 260.0
+leash_radius = 460.0
+attack_range = 80.0
+brain = ExtResource("1_b61y6")
+body = "overlord"
+moves = Array[ExtResource("9_h7qva")]([SubResource("Resource_8sbxl"), SubResource("Resource_ep76i"), SubResource("Resource_0l4gu"), SubResource("Resource_sdusk"), SubResource("Resource_vtoka"), SubResource("Resource_odyyd"), SubResource("Resource_qvu2s"), SubResource("Resource_x2hdd")])
+faction = &"orcs"
+stance = "overlord"
+carries = "giant_axe"
+carries_long = 100.0
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(1, 1)
+skins = Vector2(0, 0)
+bulk = 2
+leads = true
+sounds = "overlord"
+drop_items = Array[ExtResource("2_0ixgt")]([ExtResource("3_drmcp"), ExtResource("4_7bblw"), ExtResource("5_2ax4q"), ExtResource("6_jpg5u"), ExtResource("7_e8l06"), ExtResource("8_yaovc")])
+drop_chances = PackedFloat32Array(1, 1, 1, 1, 1, 1)
+drop_min = PackedInt32Array(1, 8, 1, 90, 2, 4)
+drop_max = PackedInt32Array(1, 14, 2, 140, 4, 8)
+mirror_west = false
+body_radius = 22.0
+shadow_width = 96.0
+bar_height = 180.0

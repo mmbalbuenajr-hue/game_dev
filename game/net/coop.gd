@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 61
+const PROTOCOL := 62
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -776,7 +776,7 @@ func _send_monsters() -> void:
 				_monsters.erase(id)
 				continue
 			var m := _monsters[id] as Monster
-			var kind := _kind_index(m.data)
+			var kind := _kind_index(m.kin)
 			if kind < 0 or m.state == Monster.State.DEAD or m.global_position.distance_to(b.knight.global_position) > MONSTER_REACH:
 				continue
 			out.put_u32(id)
@@ -788,8 +788,9 @@ func _send_monsters() -> void:
 			out.put_float(m._aim.angle())
 			out.put_u8(clampi(roundi(m.health / m.data.max_health * 255.0), 1, 255))
 			out.put_u8(clampi(roundi(m.poise / maxf(m.data.max_poise, 0.1) * 255.0), 0, 255))
-			out.put_u8(m.net_frame())
+			out.put_u16(m.net_frame())
 			out.put_u16(m.look_number())
+			out.put_u8(int(m.get_meta(&"elite", 0)))
 		if out.get_size() > 0:
 			_monster_news.rpc_id(peer, out.data_array)
 
@@ -801,7 +802,7 @@ func _monster_news(bytes: PackedByteArray) -> void:
 		return
 	var from := StreamPeerBuffer.new()
 	from.data_array = bytes
-	while from.get_available_bytes() >= 24:
+	while from.get_available_bytes() >= 26:
 		var id := from.get_u32()
 		var kind := from.get_u8()
 		var at := Vector2(from.get_float(), from.get_float())
@@ -810,8 +811,9 @@ func _monster_news(bytes: PackedByteArray) -> void:
 		var aim := Vector2.RIGHT.rotated(from.get_float())
 		var health := from.get_u8() / 255.0
 		var poise := from.get_u8() / 255.0
-		var frame := from.get_u8()
+		var frame := from.get_u16()
 		var number := from.get_u16()
+		var elite := from.get_u8()
 		_kind_index(null)
 		if kind >= _kinds.size():
 			continue
@@ -820,6 +822,8 @@ func _monster_news(bytes: PackedByteArray) -> void:
 			m = _kinds[kind].brain.new() if _kinds[kind].body != "" else Monster.new()
 			m.data = _kinds[kind]
 			m.set_meta(&"number", number)
+			if elite > 0:
+				m.set_meta(&"elite", elite)
 			m.puppet = true
 			m.net_id = id
 			m.position = at

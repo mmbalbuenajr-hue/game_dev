@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_leech.png" id="1_tnlog"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8ehhc"]
+
+[resource]
+script = ExtResource("2_8ehhc")
+id = &"ring_leech"
+display_name = "Leech Ring"
+description = "It drinks a little with every blow."
+icon = ExtResource("1_tnlog")
+kind = 3
+slot = 8
+endurance = -1
+charm = {
+&"strike_blood": 2.0
+}

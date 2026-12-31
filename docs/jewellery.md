@@ -25,6 +25,7 @@ A jewel is an ARMOR item with `slot`, stats, and `charm`: a dictionary of what i
 | Toadstone Amulet | 75% less poison, +5 health | | toadstone, 2 spider silk, 30 gold |
 | Heartwood Amulet | +20 health, slow healing | -1 Mobility | 3 heartwood, 4 root fiber, 30 gold |
 | Dusk Amulet | 35% less harm from corrupted monsters, +2 Offense | -10 health | the Duskwarden's heart, moonstone, 80 gold |
+| From the peoples of the forest and their giants | eighteen more: `tools/trophy_builder.gd` | | their materials (docs/factions.md) |
 
 No jewel is best everywhere: it follows the hunt he prepares for. **Gems** (garnet, moonstone, toadstone): one rock in twenty broken with a pickaxe has one
 (`Harvestable.GEM_CHANCE`), buried chests, and Hob, who digs them for Isolde and sells some. **A new boss should leave something for her.** Data once from

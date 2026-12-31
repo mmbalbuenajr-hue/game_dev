@@ -1,0 +1,17 @@
+{
+"_about": "Who lives where in the great forest (game/world/territory.gd, docs/factions.md). Zones: 0 the town, 1 the outskirts, 2 the wilderness, 3 the deep forest, 4 the deadly parts. 'zones': tiles from the town where each begins; 'bend': how far the borders wander. 'cell': tiles, how wide one people's land is about. 'who': in each zone, how readily a people has it. 'water': the Mireborn have the banks from this zone on, 'banks' tiles wide, along this share of the waters. 'lairs': the giants: [people, the zone from which on, about so many tiles from the town].",
+"zones": [64, 150, 290, 450],
+"bend": 0.34,
+"cell": 104,
+"who": {
+	"1": {"goblins": 9, "beasts": 2.5},
+	"2": {"goblins": 6, "beasts": 2, "dead": 1.8, "spiders": 2.2, "nature": 2},
+	"3": {"goblins": 5, "beasts": 1.5, "dead": 2.2, "spiders": 2, "nature": 2.4, "orcs": 3},
+	"4": {"goblins": 3.6, "beasts": 1.2, "dead": 2.4, "spiders": 2, "nature": 2.2, "orcs": 4.4}
+},
+"water": {"zone": 1, "banks": 9, "share": 0.6},
+"hates": {"goblins": ["dead", "spiders", "nature"], "orcs": ["dead", "nature", "mire", "beasts"], "dead": ["goblins", "orcs", "beasts", "mire"], "spiders": ["goblins", "beasts"], "nature": ["goblins", "orcs"], "beasts": ["dead", "orcs", "spiders"], "mire": ["orcs", "dead"]},
+"lairs": {
+	"spider_broodmother": ["spiders", 3, 330], "ancient_treant": ["nature", 3, 360], "ancient_grizzly": ["beasts", 3, 390], "ancient_shellback": ["mire", 2, 250], "drowned_king": ["mire", 3, 420], "orc_overlord": ["orcs", 4, 520]
+}
+}

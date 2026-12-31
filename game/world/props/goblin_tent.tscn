@@ -4,30 +4,30 @@
 [ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_s87ee"]
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_5uyqi"]
-points = PackedVector2Array(-48, 0, 48, 0, 48, -8, 30, -26, -30, -26, -48, -8)
+points = PackedVector2Array(-48, 0, 48, 0, 48, -10.4, 32.4, -26, -32.4, -26, -48, -10.4)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4bdgk"]
 size = Vector2(108, 66)
 
-[node name="GoblinTent" type="Node2D" unique_id=623852503]
+[node name="GoblinTent" type="Node2D" unique_id=74478159]
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1723904072]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1357719441]
 texture = ExtResource("1_rnsij")
 centered = false
 offset = Vector2(-57, -96)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=395690940]
+[node name="Body" type="StaticBody2D" parent="." unique_id=462971627]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=340401225]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1788329096]
 shape = SubResource("ConvexPolygonShape2D_5uyqi")
 
-[node name="Canopy" type="Area2D" parent="." unique_id=931633368]
+[node name="Canopy" type="Area2D" parent="." unique_id=1008865574]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("2_s87ee")
 
-[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=804557919]
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1353501876]
 position = Vector2(0, -59)
 shape = SubResource("RectangleShape2D_4bdgk")

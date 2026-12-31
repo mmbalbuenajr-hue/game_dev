@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_cmvsm"]
+[ext_resource type="Resource" path="res://data/items/weeping_sap.tres" id="2_r5tjd"]
+[ext_resource type="Resource" path="res://data/items/foul_spore.tres" id="3_ocb1i"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_mmeuc"]
+[ext_resource type="Resource" path="res://data/items/amulet_sap.tres" id="5_wfhrx"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_0h1rs"]
+
+[resource]
+script = ExtResource("6_0h1rs")
+id = &"jewel_amulet_sap"
+result = ExtResource("5_wfhrx")
+ingredients = Array[ExtResource("1_cmvsm")]([ExtResource("2_r5tjd"), ExtResource("3_ocb1i"), ExtResource("4_mmeuc")])
+amounts = PackedInt32Array(5, 3, 40)
+station = &"jeweller"
+category = "Amulets"

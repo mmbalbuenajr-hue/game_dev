@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_8fnxf"]
+[ext_resource type="Resource" path="res://data/items/troll_blood.tres" id="2_dmaoy"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="3_iw26i"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_obwf7"]
+[ext_resource type="Resource" path="res://data/items/amulet_troll.tres" id="5_fmjq7"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_72b4m"]
+
+[resource]
+script = ExtResource("6_72b4m")
+id = &"jewel_amulet_troll"
+result = ExtResource("5_fmjq7")
+ingredients = Array[ExtResource("1_8fnxf")]([ExtResource("2_dmaoy"), ExtResource("3_iw26i"), ExtResource("4_obwf7")])
+amounts = PackedInt32Array(3, 1, 50)
+station = &"jeweller"
+category = "Amulets"

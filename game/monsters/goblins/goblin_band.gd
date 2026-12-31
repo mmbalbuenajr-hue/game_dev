@@ -11,6 +11,11 @@ extends Resource
 @export var from_town: float = 0.0
 ## A camp's.
 @export var camp: bool = false
+## Which people it is of (Territory), in which zones it is met (first, last), and how much more often by night and in the rain.
+@export var faction: StringName = &"goblins"
+@export var zones: Vector2i = Vector2i(1, 4)
+@export var night: float = 1.0
+@export var rain: float = 1.0
 
 
 func roll(rng: RandomNumberGenerator) -> Array[MonsterData]:

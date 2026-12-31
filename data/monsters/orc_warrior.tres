@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_2ny1u"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_mqi1t"]
+[ext_resource type="Resource" path="res://data/items/orc_iron.tres" id="3_8udbg"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_1i5b5"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="5_pc4ti"]
+[ext_resource type="Resource" path="res://data/items/boar_tusk.tres" id="6_2v5kt"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_btg6v"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="8_iass5"]
+
+[sub_resource type="Resource" id="Resource_10abt"]
+script = ExtResource("7_btg6v")
+id = &"chop"
+damage = 13.0
+reach = 34.0
+width = 110.0
+to_range = 32.0
+cooldown = 1.2
+rest = 1.2
+lunge = 90.0
+shake = 0.4
+
+[sub_resource type="Resource" id="Resource_yy4g2"]
+script = ExtResource("7_btg6v")
+id = &"slashes"
+clip = "slashes"
+damage = 11.0
+reach = 34.0
+width = 130.0
+to_range = 36.0
+cooldown = 5.0
+weight = 0.9
+rest = 1.5
+lunge = 95.0
+shake = 0.4
+
+[resource]
+script = ExtResource("8_iass5")
+id = &"orc_warrior"
+display_name = "Orc Warrior"
+book_order = 51
+kind = "Orc"
+habitat = "Far from the town, in war bands"
+lore = "He learned to fight before he learned to talk. He is still not good at talking."
+advice = "Three hits kill you, so don't take one. He swings twice when you stay close. After the second swing he is open."
+max_health = 78.0
+multipliers = {
+&"blood": 1.3,
+&"blunt": 0.8,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 0.8,
+&"frost": 1.4,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 1.0,
+&"pierce": 1.2,
+&"poison": 1.3,
+&"slash": 1.0,
+&"water": 1.1,
+&"wind": 1.0
+}
+knockback = 70.0
+armor = 5.0
+max_poise = 36.0
+poise_regen = 7.0
+vulnerable_time = 2.4
+stagger_resistance = 1.0
+interrupt_resistance = 1.7
+hurt_side = Rect2(-10, -36, 20, 36)
+hurt_front = Rect2(-12, -36, 24, 36)
+ground_side = Vector2(9, 5.5)
+ground_front = Vector2(9, 5.5)
+damage = 13.0
+wander_speed = 18.0
+chase_speed = 50.0
+aggro_radius = 135.0
+leash_radius = 360.0
+attack_range = 28.0
+brain = ExtResource("1_2ny1u")
+body = "orc"
+moves = Array[ExtResource("7_btg6v")]([SubResource("Resource_10abt"), SubResource("Resource_yy4g2")])
+faction = &"orcs"
+stance = "orc"
+carries = "orc_arm"
+carries_long = 16.0
+shields = "orc_shield"
+shield_chance = 25
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.95, 1.06)
+skins = Vector2(-0.01, 0.02)
+bulk = 1
+sounds = "orc"
+drop_items = Array[ExtResource("2_mqi1t")]([ExtResource("3_8udbg"), ExtResource("4_1i5b5"), ExtResource("5_pc4ti"), ExtResource("6_2v5kt")])
+drop_chances = PackedFloat32Array(0.6, 0.8, 0.35, 0.2)
+drop_min = PackedInt32Array(1, 4, 1, 1)
+drop_max = PackedInt32Array(2, 9, 2, 1)
+mirror_west = false
+body_radius = 7.0
+shadow_width = 22.0
+bar_height = 46.0

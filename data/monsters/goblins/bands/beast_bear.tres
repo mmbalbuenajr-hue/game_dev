@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_j7mb3"]
+[ext_resource type="Resource" path="res://data/monsters/grizzly.tres" id="2_tcql3"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="3_vr5os"]
+
+[resource]
+script = ExtResource("3_vr5os")
+id = &"beast_bear"
+kinds = Array[ExtResource("1_j7mb3")]([ExtResource("2_tcql3")])
+least = PackedInt32Array(1)
+most = PackedInt32Array(2)
+weight = 0.8
+faction = &"beasts"
+zones = Vector2i(2, 4)
+night = 0.7

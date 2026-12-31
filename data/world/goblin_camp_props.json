@@ -62,5 +62,389 @@
   ],
   "half": 17,
   "deep": 14
+ },
+ "dead_tent": {
+  "size": [
+   106,
+   97
+  ],
+  "half": 42,
+  "deep": 30
+ },
+ "dead_lean": {
+  "size": [
+   68,
+   40
+  ],
+  "half": 28,
+  "deep": 15
+ },
+ "dead_totem": {
+  "size": [
+   46,
+   96
+  ],
+  "half": 16,
+  "deep": 12
+ },
+ "dead_tower": {
+  "size": [
+   84,
+   98
+  ],
+  "half": 13,
+  "deep": 10
+ },
+ "dead_wall": {
+  "size": [
+   78,
+   54
+  ],
+  "half": 34,
+  "deep": 9
+ },
+ "dead_pot": {
+  "size": [
+   42,
+   50
+  ],
+  "half": 14,
+  "deep": 10
+ },
+ "dead_loot": {
+  "size": [
+   68,
+   39
+  ],
+  "half": 28,
+  "deep": 14
+ },
+ "dead_cage": {
+  "size": [
+   60,
+   44
+  ],
+  "half": 25,
+  "deep": 13
+ },
+ "orc_tent": {
+  "size": [
+   152,
+   126
+  ],
+  "half": 64,
+  "deep": 34
+ },
+ "orc_lean": {
+  "size": [
+   76,
+   61
+  ],
+  "half": 32,
+  "deep": 14
+ },
+ "orc_totem": {
+  "size": [
+   56,
+   106
+  ],
+  "half": 13,
+  "deep": 11
+ },
+ "orc_tower": {
+  "size": [
+   76,
+   109
+  ],
+  "half": 30,
+  "deep": 18
+ },
+ "orc_wall": {
+  "size": [
+   82,
+   60
+  ],
+  "half": 38,
+  "deep": 9
+ },
+ "orc_pot": {
+  "size": [
+   60,
+   42
+  ],
+  "half": 25,
+  "deep": 14
+ },
+ "orc_loot": {
+  "size": [
+   64,
+   44
+  ],
+  "half": 26,
+  "deep": 14
+ },
+ "orc_cage": {
+  "size": [
+   58,
+   57
+  ],
+  "half": 24,
+  "deep": 16
+ },
+ "grove_tent": {
+  "size": [
+   148,
+   122
+  ],
+  "half": 50,
+  "deep": 28
+ },
+ "grove_lean": {
+  "size": [
+   76,
+   53
+  ],
+  "half": 30,
+  "deep": 14
+ },
+ "grove_totem": {
+  "size": [
+   46,
+   83
+  ],
+  "half": 14,
+  "deep": 10
+ },
+ "grove_tower": {
+  "size": [
+   86,
+   111
+  ],
+  "half": 18,
+  "deep": 13
+ },
+ "grove_wall": {
+  "size": [
+   80,
+   56
+  ],
+  "half": 36,
+  "deep": 10
+ },
+ "grove_pot": {
+  "size": [
+   64,
+   55
+  ],
+  "half": 24,
+  "deep": 14
+ },
+ "grove_loot": {
+  "size": [
+   62,
+   45
+  ],
+  "half": 25,
+  "deep": 13
+ },
+ "grove_cage": {
+  "size": [
+   54,
+   52
+  ],
+  "half": 18,
+  "deep": 12
+ },
+ "mire_tent": {
+  "size": [
+   118,
+   108
+  ],
+  "half": 50,
+  "deep": 28
+ },
+ "mire_lean": {
+  "size": [
+   74,
+   51
+  ],
+  "half": 30,
+  "deep": 16
+ },
+ "mire_totem": {
+  "size": [
+   52,
+   87
+  ],
+  "half": 12,
+  "deep": 9
+ },
+ "mire_tower": {
+  "size": [
+   68,
+   93
+  ],
+  "half": 27,
+  "deep": 14
+ },
+ "mire_wall": {
+  "size": [
+   76,
+   57
+  ],
+  "half": 35,
+  "deep": 8
+ },
+ "mire_pot": {
+  "size": [
+   54,
+   53
+  ],
+  "half": 21,
+  "deep": 13
+ },
+ "mire_loot": {
+  "size": [
+   58,
+   38
+  ],
+  "half": 23,
+  "deep": 13
+ },
+ "mire_cage": {
+  "size": [
+   48,
+   50
+  ],
+  "half": 20,
+  "deep": 14
+ },
+ "den_tent": {
+  "size": [
+   152,
+   130
+  ],
+  "half": 62,
+  "deep": 34
+ },
+ "den_lean": {
+  "size": [
+   80,
+   53
+  ],
+  "half": 32,
+  "deep": 15
+ },
+ "den_totem": {
+  "size": [
+   42,
+   52
+  ],
+  "half": 15,
+  "deep": 11
+ },
+ "den_tower": {
+  "size": [
+   64,
+   101
+  ],
+  "half": 16,
+  "deep": 12
+ },
+ "den_wall": {
+  "size": [
+   94,
+   46
+  ],
+  "half": 40,
+  "deep": 12
+ },
+ "den_pot": {
+  "size": [
+   60,
+   46
+  ],
+  "half": 0,
+  "deep": 0
+ },
+ "den_loot": {
+  "size": [
+   52,
+   27
+  ],
+  "half": 21,
+  "deep": 10
+ },
+ "den_cage": {
+  "size": [
+   64,
+   44
+  ],
+  "half": 0,
+  "deep": 0
+ },
+ "web_tent": {
+  "size": [
+   130,
+   107
+  ],
+  "half": 54,
+  "deep": 30
+ },
+ "web_lean": {
+  "size": [
+   74,
+   53
+  ],
+  "half": 30,
+  "deep": 14
+ },
+ "web_totem": {
+  "size": [
+   54,
+   98
+  ],
+  "half": 10,
+  "deep": 8
+ },
+ "web_tower": {
+  "size": [
+   74,
+   105
+  ],
+  "half": 13,
+  "deep": 10
+ },
+ "web_wall": {
+  "size": [
+   80,
+   58
+  ],
+  "half": 34,
+  "deep": 9
+ },
+ "web_pot": {
+  "size": [
+   60,
+   55
+  ],
+  "half": 24,
+  "deep": 15
+ },
+ "web_loot": {
+  "size": [
+   58,
+   45
+  ],
+  "half": 23,
+  "deep": 13
+ },
+ "web_cage": {
+  "size": [
+   68,
+   49
+  ],
+  "half": 28,
+  "deep": 13
  }
 }

@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_m8rw0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_t1ar0"]
+[ext_resource type="Resource" path="res://data/items/orc_iron.tres" id="3_apesp"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_5w6i0"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="5_nu87q"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="6_gbkc0"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="7_djmpy"]
+
+[sub_resource type="Resource" id="Resource_p3lt5"]
+script = ExtResource("6_gbkc0")
+id = &"shove"
+clip = "shove"
+damage = 12.0
+reach = 30.0
+width = 100.0
+cooldown = 2.6
+rest = 1.2
+next = Array[StringName]([&"chop"])
+next_chance = 0.6
+lunge = 160.0
+shake = 0.8
+
+[sub_resource type="Resource" id="Resource_aynpg"]
+script = ExtResource("6_gbkc0")
+id = &"chop"
+damage = 13.0
+reach = 34.0
+width = 100.0
+to_range = 32.0
+cooldown = 1.4
+rest = 1.5
+lunge = 70.0
+shake = 0.4
+
+[resource]
+script = ExtResource("7_djmpy")
+id = &"orc_shieldguard"
+display_name = "Orc Shieldguard"
+book_order = 53
+kind = "Orc"
+habitat = "War camps, before the shaman"
+lore = "The others call him the door. He doesn't mind. Nobody goes through this door."
+advice = "Blades do nothing to his shield. Hit it with something heavy, or let him shove and miss, and go round him."
+max_health = 120.0
+multipliers = {
+&"blood": 1.3,
+&"blunt": 1.3,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 0.8,
+&"frost": 1.4,
+&"holy": 1.1,
+&"lightning": 1.4,
+&"nature": 1.0,
+&"pierce": 0.8,
+&"poison": 1.3,
+&"slash": 0.7,
+&"water": 1.1,
+&"wind": 1.0
+}
+knockback = 30.0
+armor = 12.0
+max_poise = 36.0
+poise_regen = 7.0
+vulnerable_time = 2.4
+stagger_resistance = 1.0
+interrupt_resistance = 1.7
+hurt_side = Rect2(-10, -36, 20, 36)
+hurt_front = Rect2(-12, -36, 24, 36)
+ground_side = Vector2(9, 5.5)
+ground_front = Vector2(9, 5.5)
+damage = 12.0
+wander_speed = 18.0
+chase_speed = 36.0
+aggro_radius = 135.0
+leash_radius = 360.0
+attack_range = 28.0
+brain = ExtResource("1_m8rw0")
+body = "orcspecial"
+moves = Array[ExtResource("6_gbkc0")]([SubResource("Resource_p3lt5"), SubResource("Resource_aynpg")])
+faction = &"orcs"
+stance = "shieldguard"
+carries = "orc_arm"
+carries_long = 16.0
+shields = "orc_shield"
+rows = PackedInt32Array(1)
+arms = PackedInt32Array()
+sizes = Vector2(1, 1.08)
+bulk = 1
+sounds = "orc"
+pitch = 0.85
+guard = 0.9
+drop_items = Array[ExtResource("2_t1ar0")]([ExtResource("3_apesp"), ExtResource("4_5w6i0"), ExtResource("5_nu87q")])
+drop_chances = PackedFloat32Array(0.9, 0.8, 0.3)
+drop_min = PackedInt32Array(2, 4, 1)
+drop_max = PackedInt32Array(3, 9, 1)
+mirror_west = false
+body_radius = 7.0
+shadow_width = 22.0
+bar_height = 46.0

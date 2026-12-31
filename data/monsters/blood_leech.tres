@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_scdb6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_f6ygn"]
+[ext_resource type="Resource" path="res://data/items/leech_gland.tres" id="3_qj833"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="4_kxtby"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_2n8jy"]
+
+[sub_resource type="Resource" id="Resource_v01x0"]
+script = ExtResource("4_kxtby")
+id = &"bite"
+clip = "bite"
+reach = 20.0
+width = 90.0
+to_range = 18.0
+cooldown = 1.0
+rest = 1.1
+poison = 2.0
+lunge = 80.0
+
+[sub_resource type="Resource" id="Resource_lbeox"]
+script = ExtResource("4_kxtby")
+id = &"pounce"
+kind = 3
+clip = "pounce"
+damage = 6.0
+reach = 60.0
+width = 9.0
+from_range = 22.0
+to_range = 64.0
+cooldown = 4.0
+rest = 1.4
+poison = 2.0
+
+[resource]
+script = ExtResource("5_2n8jy")
+id = &"blood_leech"
+display_name = "Blood Leech"
+book_order = 76
+kind = "Mireborn"
+habitat = "Still water"
+lore = "The healer would pay for one. A small one."
+advice = "Don't swim where the water is dark. If one bites, you bleed for a while. Step on dry land and fight it there."
+max_health = 12.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.2,
+&"fire": 0.7,
+&"frost": 1.6,
+&"holy": 1.0,
+&"lightning": 2.0,
+&"nature": 1.2,
+&"pierce": 1.2,
+&"poison": 0.6,
+&"slash": 1.2,
+&"water": 0.2,
+&"wind": 1.0
+}
+knockback = 135.0
+max_poise = 14.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.4
+interrupt_resistance = 0.9
+hurt_side = Rect2(-10, -9, 20, 9)
+hurt_front = Rect2(-6, -11, 12, 11)
+ground_side = Vector2(8, 3.5)
+ground_front = Vector2(8, 3.5)
+chase_speed = 44.0
+aggro_radius = 125.0
+leash_radius = 340.0
+brain = ExtResource("1_scdb6")
+body = "leech"
+moves = Array[ExtResource("4_kxtby")]([SubResource("Resource_v01x0"), SubResource("Resource_lbeox")])
+faction = &"mire"
+stance = "leech"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.85, 1.15)
+skins = Vector2(0, 0)
+follows = true
+sounds = "toad"
+pitch = 1.9
+swims = true
+drop_items = Array[ExtResource("2_f6ygn")]([ExtResource("3_qj833")])
+drop_chances = PackedFloat32Array(0.35)
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(1)
+mirror_west = false
+shadow_width = 16.0
+bar_height = 16.0

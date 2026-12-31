@@ -37,8 +37,9 @@ var _ball: Texture2D
 static func book(id: StringName) -> Dictionary:
 	if _books.has(id):
 		return _books[id]
-	var d: Dictionary = (load("res://data/mounts/beasts/%s.json" % id) as JSON).data
-	var b := {"sheet": load("res://assets/art/mounts/beasts/%s.png" % id), "views": {}}
+	var wild := WildMoves.BODIES.has(String(id).trim_suffix("_leap"))
+	var d: Dictionary = (load(("res://data/monsters/wild/%s.json" if wild else "res://data/mounts/beasts/%s.json") % id) as JSON).data
+	var b := {"sheet": load(("res://assets/art/monsters/wild/%s.png" if wild else "res://assets/art/mounts/beasts/%s.png") % id), "views": {}}
 	for v: String in d["views"]:
 		var q: Dictionary = d["views"][v]
 		var o := {"legs": {}, "neck": _v(q["neck"]), "poll": _v(q["poll"]), "seat": _v(q["seat"]) / FINE, "tail": [], "shift": Vector2.ZERO}
@@ -90,12 +91,12 @@ static func _net(parts: Dictionary, order: Array, sheet: Texture2D) -> ArrayMesh
 func _init(id: StringName) -> void:
 	name = "Rig"
 	_book = book(id)
-	if ResourceLoader.exists("res://data/mounts/beasts/%s_leap.json" % id):
+	if ResourceLoader.exists("res://data/mounts/beasts/%s_leap.json" % id) or ResourceLoader.exists("res://data/monsters/wild/%s_leap.json" % id):
 		_leap = book(StringName("%s_leap" % id))
 	if ResourceLoader.exists("res://assets/art/mounts/beasts/%s_ball.png" % id):
 		_ball = load("res://assets/art/mounts/beasts/%s_ball.png" % id)
 	var legs: Dictionary = _book["views"][&"east"]["legs"]
-	gait = BeastGait.new(id, -float(legs["fn"][0].y) / FINE if legs.has("fn") else 12.0)
+	gait = BeastGait.new(id if BeastGait.KINDS.has(id) else &"wolf", -float(legs["fn"][0].y) / FINE if legs.has("fn") else 12.0)
 	_bx.resize(18)
 	_by.resize(18)
 
@@ -245,6 +246,8 @@ func _pose() -> void:
 		var off := _seen(g.tail)
 		_bone(4, _along(r, m, r + rump, m + rump + off * 0.36))
 		_bone(5, _along(m, t, m + rump + off * 0.36, t + rump + off))
+	if not _view["legs"].has("hn"): # (what stands on the ground)
+		_bone(12, Transform2D.IDENTITY)
 	for l: String in _view["legs"]:
 		_leg(l, _view["legs"][l], chest if l[0] == "f" else rump)
 

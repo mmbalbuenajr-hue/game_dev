@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_claw.png" id="1_8awq7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_dnckr"]
+
+[resource]
+script = ExtResource("2_dnckr")
+id = &"bear_claw"
+display_name = "Bear Claw"
+description = "One of ten. You met the other nine."
+icon = ExtResource("1_8awq7")
+max_stack = 9999

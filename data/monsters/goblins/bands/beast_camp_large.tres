@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_1ka7f"]
+[ext_resource type="Resource" path="res://data/monsters/wild_wolf.tres" id="2_m6roq"]
+[ext_resource type="Resource" path="res://data/monsters/dire_wolf.tres" id="3_perx8"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="4_hu6wt"]
+
+[resource]
+script = ExtResource("4_hu6wt")
+id = &"beast_camp_large"
+kinds = Array[ExtResource("1_1ka7f")]([ExtResource("2_m6roq"), ExtResource("3_perx8")])
+least = PackedInt32Array(6, 2)
+most = PackedInt32Array(8, 3)
+camp = true
+faction = &"beasts"

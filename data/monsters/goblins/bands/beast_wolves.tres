@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_qcyts"]
+[ext_resource type="Resource" path="res://data/monsters/wild_wolf.tres" id="2_1r55h"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="3_271dm"]
+
+[resource]
+script = ExtResource("3_271dm")
+id = &"beast_wolves"
+kinds = Array[ExtResource("1_qcyts")]([ExtResource("2_1r55h")])
+least = PackedInt32Array(3)
+most = PackedInt32Array(5)
+weight = 1.6
+faction = &"beasts"
+night = 1.8

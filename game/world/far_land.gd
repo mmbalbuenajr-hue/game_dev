@@ -37,7 +37,9 @@ func setup(ground: TileMapLayer, gen_: WildsGen) -> void:
 				_names.append(prop)
 	_names.append_array(WildsGen.REEDS)
 	_names.append_array(OldGraveyard.PROPS)
-	_names.append_array(GoblinCamp.PROPS)
+	for prefix: String in GoblinCamp.PREFIX.values():
+		for piece in GoblinCamp.PIECES:
+			_names.append(prefix + "_" + piece)
 	for few: Array in [["grass_clump_%d", 8], ["lily_flower_%d", 2], ["lily_pad_%d", 5], ["marshwort_%d", 3], ["pond_stone_%d", 2], ["sedge_%d", 2]]:
 		for i in few[1]:
 			_names.append(few[0] % (i + 1))

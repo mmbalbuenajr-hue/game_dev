@@ -35,6 +35,10 @@ static func known(tree: SceneTree) -> Array[StringName]:
 	return out
 
 
-## How many of a kind, its cousins of the other seasons too (dusk_wolf is a wolf to a bard).
+## How many of a kind, its cousins too (a dusk_wolf and a wild_wolf are wolves to a bard).
 static func slain(book: Bestiary, kind: StringName) -> int:
-	return book.slain(kind) + book.slain(StringName("dusk_" + String(kind))) + book.slain(StringName("frostbound_" + String(kind))) + book.slain(StringName("autumn_" + String(kind)))
+	var many := 0
+	for d in book.kinds:
+		if String(d.id).contains(kind):
+			many += book.slain(d.id)
+	return many

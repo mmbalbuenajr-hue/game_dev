@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mire_scale.png" id="1_djgsn"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_wiipy"]
+
+[resource]
+script = ExtResource("2_wiipy")
+id = &"mire_scale"
+display_name = "Mire Scale"
+description = "It shines like deep water. It never gets dry."
+icon = ExtResource("1_djgsn")
+max_stack = 9999

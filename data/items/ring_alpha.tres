@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_alpha.png" id="1_mdalj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_2l083"]
+
+[resource]
+script = ExtResource("2_2l083")
+id = &"ring_alpha"
+display_name = "Alpha's Ring"
+description = "Dogs step aside. Wolves think about it."
+icon = ExtResource("1_mdalj")
+kind = 3
+slot = 8
+defense = -1
+mobility = 3

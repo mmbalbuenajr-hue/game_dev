@@ -24,7 +24,7 @@ func _initialize() -> void:
 			var shape := CollisionShape2D.new()
 			shape.name = "Footprint"
 			var poly := ConvexPolygonShape2D.new()
-			var cut := minf(2.0, deep / 3.0) if prop != "goblin_tent" else 18.0
+			var cut := minf(2.0, deep / 3.0) if not prop.ends_with("_tent") else deep * 0.6
 			poly.points = PackedVector2Array([Vector2(-half, 0), Vector2(half, 0), Vector2(half, -deep + cut), Vector2(half - cut, -deep), Vector2(-half + cut, -deep), Vector2(-half, -deep + cut)])
 			shape.shape = poly
 			_own(root, body, shape)

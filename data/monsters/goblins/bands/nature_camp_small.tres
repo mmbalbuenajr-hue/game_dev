@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_gm0ox"]
+[ext_resource type="Resource" path="res://data/monsters/rootling_wild.tres" id="2_jo06o"]
+[ext_resource type="Resource" path="res://data/monsters/thornling.tres" id="3_xcaq2"]
+[ext_resource type="Resource" path="res://data/monsters/corrupted_bloom.tres" id="4_gjw8t"]
+[ext_resource type="Resource" path="res://data/monsters/spore_crawler.tres" id="5_175c4"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="6_mgdi1"]
+
+[resource]
+script = ExtResource("6_mgdi1")
+id = &"nature_camp_small"
+kinds = Array[ExtResource("1_gm0ox")]([ExtResource("2_jo06o"), ExtResource("3_xcaq2"), ExtResource("4_gjw8t"), ExtResource("5_175c4")])
+least = PackedInt32Array(5, 2, 2, 1)
+most = PackedInt32Array(7, 3, 2, 2)
+camp = true
+faction = &"nature"

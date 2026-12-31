@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/shell_plate.png" id="1_ymown"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_xgod8"]
+
+[resource]
+script = ExtResource("2_xgod8")
+id = &"shell_plate"
+display_name = "Shell Plate"
+description = "A piece of a shell as old as the river. Moss grows on it."
+icon = ExtResource("1_ymown")
+max_stack = 9999

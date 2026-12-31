@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/bosses/spider_egg.gd" id="1_bpvmm"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_722pa"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="3_5m4if"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="4_kf7c7"]
+
+[resource]
+script = ExtResource("4_kf7c7")
+id = &"spider_egg"
+display_name = "Spider Egg"
+max_health = 30.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.4,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.8,
+&"frost": 1.5,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 0.8,
+&"pierce": 1.0,
+&"poison": 0.1,
+&"slash": 1.1,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 0.0
+max_poise = 999.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.4
+interrupt_resistance = 0.9
+hurt_side = Rect2(-12, -26, 24, 26)
+hurt_front = Rect2(-12, -26, 24, 26)
+ground_side = Vector2(10, 5)
+ground_front = Vector2(10, 5)
+damage = 0.0
+wander_speed = 0.0
+chase_speed = 0.0
+aggro_radius = 125.0
+leash_radius = 340.0
+attack_range = 20.0
+brain = ExtResource("1_bpvmm")
+body = "egg"
+faction = &"spiders"
+stance = "egg"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.95, 1.1)
+skins = Vector2(0, 0)
+bulk = 1
+sounds = "spider"
+pitch = 1.5
+bleeds = &"ichor"
+drop_chances = PackedFloat32Array()
+drop_min = PackedInt32Array()
+drop_max = PackedInt32Array()
+mirror_west = false
+shadow_width = 26.0
+bar_height = 32.0

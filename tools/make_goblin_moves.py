@@ -35,11 +35,17 @@ READY = {
 }
 KINDS = list(READY)
 _rest = {}
+FROM = {}  # stance -> (family, body, whose way of going it has): the other peoples' (make_moves_of.py)
+
+
+def like(kind):
+    return FROM[kind][2] if kind in FROM else kind
 
 
 def rest(kind):
     if kind not in _rest:
-        d = json.loads((DATA / f"{kind}.json").read_text())["rest"]
+        fam, body, _l = FROM.get(kind, ("goblins", kind, kind))
+        d = json.loads((ROOT / f"data/monsters/{fam}/{body}.json").read_text())["rest"]
         _rest[kind] = {n: np.array(v) for n, v in d.items()}
     return _rest[kind]
 
@@ -69,7 +75,7 @@ def solve(kind, k) -> list:
         sh = mid + tip(turn([r["shoulder_" + s][0], 0, 0], k["chest"][0]), 0, k["lean"][1])
         to = mid + k["hand_" + s] * arm
         if s == "l" and k["two"][0] > 0:
-            on = j["hand_r"] + w * GRIP.get(kind, 0.5) * arm
+            on = j["hand_r"] + w * GRIP.get(like(kind), 0.5) * arm
             to = to * (1 - k["two"][0]) + on * k["two"][0]
         el, hand = bend(sh, to, up1, fore, turn([sign * 0.6, -0.9, -0.45], k["chest"][0]))
         hip = pel + turn(r["hip_" + s] - r["pelvis"], k["hips"][0])
@@ -92,12 +98,12 @@ def play(kind, keys, base=None):
 # ------------------------------------------------------------------ what they all do
 
 def idle(kind):
-    slow = {"brute": 0.7, "chief": 0.8}.get(kind, 1.0)
+    slow = {"brute": 0.7, "chief": 0.8}.get(like(kind), 1.0)
 
     def at(u):
         k = ready(kind)
         b, late, sway = 0.5 - 0.5 * math.cos(2 * math.pi * u), 0.5 - 0.5 * math.cos(2 * math.pi * (u - 0.1)), math.sin(2 * math.pi * u)
-        big = {"grunt": 1.4, "brute": 1.5}.get(kind, 1.0)
+        big = {"grunt": 1.4, "brute": 1.5}.get(like(kind), 1.0)
         k["pelvis"] = k["pelvis"] + [0.03 * sway * big, 0, 0.02 * b]
         k["lean"] = k["lean"] + [-3 * b * big, 1.5 * sway]
         k["chest"] = k["chest"] + 3 * sway
@@ -125,8 +131,8 @@ def gait(kind, stride, stance, lift, lean, swing, bob, long):
         k["pelvis"] = k["pelvis"] + [0.05 * math.sin(2 * math.pi * u), 0, -bob * math.cos(4 * math.pi * (u - 0.07)) - bob]
         k["lean"] = np.array([READY[kind]["lean"][0] + lean, 2.5 * math.sin(2 * math.pi * u)])
         # (the leg in front, the arm behind; what is held in both hands or ready swings less)
-        free_r = {"grunt": 1, "archer": 0.8, "brute": 0.5}.get(kind, 0.16)
-        free_l = {"grunt": 1, "archer": 0.4, "brute": 1, "shaman": 0.8}.get(kind, 0.12)
+        free_r = {"grunt": 1, "archer": 0.8, "brute": 0.5}.get(like(kind), 0.16)
+        free_l = {"grunt": 1, "archer": 0.4, "brute": 1, "shaman": 0.8}.get(like(kind), 0.12)
         k["hand_r"] = k["hand_r"] + np.array([0, -swing * a, swing * 0.25 * abs(a)]) * free_r
         k["hand_l"] = k["hand_l"] + np.array([0, swing * a, swing * 0.25 * abs(a)]) * free_l
         return k
@@ -135,13 +141,13 @@ def gait(kind, stride, stance, lift, lean, swing, bob, long):
 
 def walk(kind):
     v = {"grunt": (0.42, 0.6, 0.16, 2, 0.34, 0.045, 0.62), "spear": (0.38, 0.62, 0.14, 1, 0.2, 0.035, 0.66), "archer": (0.42, 0.6, 0.15, 1, 0.3, 0.035, 0.64), "shaman": (0.26, 0.62, 0.10, 3, 0.2, 0.05, 0.7),
-         "brute": (0.36, 0.64, 0.16, 3, 0.3, 0.05, 1.05), "chief": (0.38, 0.62, 0.15, 2, 0.2, 0.035, 0.95)}[kind]
+         "brute": (0.36, 0.64, 0.16, 3, 0.3, 0.05, 1.05), "chief": (0.38, 0.62, 0.15, 2, 0.2, 0.035, 0.95)}[like(kind)]
     return gait(kind, *v)
 
 
 def run(kind):
     v = {"grunt": (0.62, 0.44, 0.36, 12, 0.6, 0.09, 0.44), "spear": (0.58, 0.46, 0.32, 9, 0.3, 0.07, 0.48), "archer": (0.60, 0.46, 0.32, 9, 0.5, 0.07, 0.48), "shaman": (0.40, 0.5, 0.2, 9, 0.3, 0.08, 0.5),
-         "brute": (0.56, 0.48, 0.30, 16, 0.6, 0.09, 0.62), "chief": (0.54, 0.48, 0.30, 11, 0.3, 0.07, 0.64)}[kind]
+         "brute": (0.56, 0.48, 0.30, 16, 0.6, 0.09, 0.62), "chief": (0.54, 0.48, 0.30, 11, 0.3, 0.07, 0.64)}[like(kind)]
     return gait(kind, *v)
 
 
@@ -154,8 +160,8 @@ def hurt(kind):
 def death(kind):
     """The knees give, he goes over backwards and lies."""
     r = READY[kind]
-    slow = {"brute": 1.5, "chief": 1.6}.get(kind, 1.0)
-    big = kind in ("brute", "chief")
+    slow = {"brute": 1.5, "chief": 1.6}.get(like(kind), 1.0)
+    big = like(kind) in ("brute", "chief")
     # (lying: the hips a hand over the ground)
     low = -(rest(kind)["pelvis"][2] - (5.5 if big else 3.0)) / (rest(kind)["hip_r"][2] - rest(kind)["ankle_r"][2])
     lie = dict(pelvis=(0, -0.7, low), lean=(-88, 4), nod=6, chest=6, hand_r=(1.0, -0.12, -0.05), hand_l=(-1.0, -0.3, -0.02), foot_r=(0.25, 0.55, 0.02), foot_l=(-0.2, 0.42, 0.02), pitch_r=70, pitch_l=70, w=(0.8, -0.5, -0.06), two=0)
@@ -168,7 +174,7 @@ def death(kind):
 def sit(kind):
     """By the fire: on the ground, knees up, warming a hand."""
     leg = rest(kind)["hip_r"][2] - rest(kind)["ankle_r"][2]
-    low = -(rest(kind)["pelvis"][2] - (7.0 if kind in ("brute", "chief") else 4.0)) / leg
+    low = -(rest(kind)["pelvis"][2] - (7.0 if like(kind) in ("brute", "chief") else 4.0)) / leg
 
     def at(u):
         k = ready(kind, pelvis=(0, -0.25, low), hips=0, chest=0, lean=(12, 0), nod=0, hand_r=(0.62, 0.62, -0.5), hand_l=(-0.42, 0.86, -0.34), foot_r=(0.1, 0.55, 0), foot_l=(-0.1, 0.6, 0), w=(0.75, 0.45, -0.15), two=0)
@@ -201,7 +207,7 @@ def leap(kind):
     crouch = dict(pelvis=(0, -0.1, -0.52), lean=(34, 0), nod=-30, hand_r=(0.7, -0.4, 0.10), hand_l=(-0.7, -0.4, 0.0), w=(0.2, -0.7, 0.66), foot_r=(0.12, -0.2, 0), foot_l=(-0.12, 0.2, 0))
     fly = dict(pelvis=(0, 0.1, 0.02), lean=(4, 0), nod=-14, chest=20, hand_r=(0.40, -0.10, 0.98), hand_l=(-0.8, 0.5, 0.2), w=(0.0, -0.5, 0.87), foot_r=(0.1, -0.36, 0.45), foot_l=(-0.1, 0.42, 0.5), pitch_r=-30, pitch_l=10)
     land = dict(pelvis=(0, 0.2, -0.48), lean=(42, 0), nod=-22, chest=-20, hand_r=(0.10, 0.92, -0.46), hand_l=(-0.9, -0.1, 0.0), w=(-0.05, 0.86, -0.5), foot_r=(0.1, -0.3, 0), foot_l=(-0.1, 0.5, 0))
-    if kind == "chief":
+    if like(kind) == "chief":
         for k in (crouch, fly, land):
             k["two"] = 1
         crouch |= dict(hand_r=(0.7, -0.1, -0.2), w=(-0.1, -0.7, 0.7))
@@ -326,27 +332,31 @@ CLIPS = {"grunt": {"chop": chop, "leap": leap, "cheer": cheer}, "spear": {"thrus
 LOOPS = {"idle", "walk", "run", "sit", "dazed", "spin"}
 
 
-def main() -> None:
-    out = {}
-    for kind in KINDS:
+def write(family: str, kinds: dict) -> None:
+    """kinds: stance -> its clips. The poses lie one behind the other in moves.poses (32 bit numbers, px), moves.json says where whose begin."""
+    out, flat = {}, []
+    for kind, clips in kinds.items():
         out[kind] = {}
-        for clip, f in (COMMON | CLIPS[kind]).items():
+        for clip, f in (COMMON | clips).items():
             at, long, more = f(kind)
             loop = clip in LOOPS
             n = max(round(long * RATE), 4)
             poses = [solve(kind, at(i / n if loop else i / RATE)) for i in range(n if loop else n + 1)]
-            entry = {"long": round(long, 3), "loop": loop, "poses": [int(round(float(v) * 10)) for p in poses for q in p for v in q]}
+            entry = {"long": round(long, 3), "loop": loop, "from": len(flat) // 3, "poses": len(poses)}
+            flat += [round(float(v), 1) for p in poses for q in p for v in q]
             if loop and more:
                 entry["carries"] = round(float(more), 2)
             elif more:
                 entry |= more
             out[kind][clip] = entry
-    data = {"_about": "Made by tools/make_goblin_moves.py: kind -> clip -> one pose after another, x y z of each joint in 1/10 px (right, forward, up); after the joints: "
-            "how far each foot is tipped, how far the bow is drawn (x 100)", "rate": RATE, "joints": JOINTS, "clips": out}
-    path = DATA / "moves.json"
-    path.write_text(json.dumps(data, separators=(",", ":")))
-    print(path.stat().st_size // 1024, "KB")
+    where = ROOT / f"data/monsters/{family}"
+    np.array(flat, "<f4").tofile(where / "moves.poses")
+    data = {"_about": "Made by tools/make_goblin_moves.py (make_moves_of.py): stance -> clip -> where its poses are in moves.poses: x y z of each joint in px (right, forward, up); "
+            "after the joints: how far each foot is tipped, how far the bow is drawn (/ 10)", "rate": RATE, "joints": JOINTS, "clips": out}
+    (where / "moves.json").write_text(json.dumps(data, separators=(",", ":")))
+    print(family, (where / "moves.poses").stat().st_size // 1024, "KB")
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == "__main__":  # (three goblins have their stances there)
+    import make_moves_of
+    make_moves_of.m.write("goblins", make_moves_of.GOBLINS)

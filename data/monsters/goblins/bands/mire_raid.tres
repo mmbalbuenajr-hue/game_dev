@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_4g5yx"]
+[ext_resource type="Resource" path="res://data/monsters/mire_spearman.tres" id="2_tpxx7"]
+[ext_resource type="Resource" path="res://data/monsters/mire_shaman.tres" id="3_prfkk"]
+[ext_resource type="Resource" path="res://data/monsters/venom_toad.tres" id="4_42qie"]
+[ext_resource type="Resource" path="res://data/monsters/mire_brute.tres" id="5_e0p0x"]
+[ext_resource type="Resource" path="res://data/monsters/mire_hopper.tres" id="6_5bv2p"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="7_4gpkf"]
+
+[resource]
+script = ExtResource("7_4gpkf")
+id = &"mire_raid"
+kinds = Array[ExtResource("1_4g5yx")]([ExtResource("2_tpxx7"), ExtResource("3_prfkk"), ExtResource("4_42qie"), ExtResource("5_e0p0x"), ExtResource("6_5bv2p")])
+least = PackedInt32Array(4, 1, 1, 0, 2)
+most = PackedInt32Array(6, 1, 2, 1, 4)
+weight = 0.9
+faction = &"mire"
+zones = Vector2i(3, 4)
+night = 1.2
+rain = 2.2

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_wdext"]
+[ext_resource type="Resource" path="res://data/monsters/mire_hopper.tres" id="2_j7cef"]
+[ext_resource type="Resource" path="res://data/monsters/blood_leech.tres" id="3_b0erp"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="4_umiog"]
+
+[resource]
+script = ExtResource("4_umiog")
+id = &"mire_hoppers"
+kinds = Array[ExtResource("1_wdext")]([ExtResource("2_j7cef"), ExtResource("3_b0erp")])
+least = PackedInt32Array(3, 0)
+most = PackedInt32Array(6, 3)
+weight = 1.5
+faction = &"mire"
+night = 1.2
+rain = 2.2

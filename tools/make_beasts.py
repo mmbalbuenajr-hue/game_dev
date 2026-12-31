@@ -377,7 +377,7 @@ def make(name):
     data = {"_about": "Made by tools/make_beasts.py", "fine": FINE, "px": b["px"], "views": {}}
     east = b["views"]["east"]
     high = east["at"][1] - east["seat"][1]
-    frog = name.startswith("frog")
+    frog = name.startswith(("frog", "hopper", "toad"))
     for i, view in enumerate(VIEWS):
         v = dict(b["views"][view])
         x0, x1 = max(int(W * (i - 0.35) / 5), 0), min(int(W * (i + 1.35) / 5), W)
@@ -531,5 +531,6 @@ def make_small():
     Image.fromarray(t).save(ROOT / "assets/art/items/truffle.png")
 
 
-for n in sys.argv[1:] or [*BEASTS, "ball", "small"]:
-    make_ball() if n == "ball" else make_small() if n == "small" else make(n)
+if __name__ == "__main__":
+    for n in sys.argv[1:] or [*BEASTS, "ball", "small"]:
+        make_ball() if n == "ball" else make_small() if n == "small" else make(n)

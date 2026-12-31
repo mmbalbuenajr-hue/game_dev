@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_bibg0"]
+[ext_resource type="Resource" path="res://data/monsters/rootling_wild.tres" id="2_ibqmb"]
+[ext_resource type="Resource" path="res://data/monsters/spore_crawler.tres" id="3_2ywix"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="4_nt5lg"]
+
+[resource]
+script = ExtResource("4_nt5lg")
+id = &"nature_sprouts"
+kinds = Array[ExtResource("1_bibg0")]([ExtResource("2_ibqmb"), ExtResource("3_2ywix")])
+least = PackedInt32Array(4, 0)
+most = PackedInt32Array(6, 2)
+weight = 1.4
+faction = &"nature"
+rain = 1.4

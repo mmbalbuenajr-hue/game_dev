@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_ayl0r"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_6ukkd"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="3_yhydo"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="4_03fuv"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="5_qovsw"]
+
+[sub_resource type="Resource" id="Resource_m4npm"]
+script = ExtResource("4_03fuv")
+id = &"bite"
+clip = "bite"
+speed = 1.2
+damage = 4.0
+reach = 20.0
+width = 90.0
+to_range = 18.0
+cooldown = 0.8
+rest = 1.0
+lunge = 100.0
+
+[resource]
+script = ExtResource("5_qovsw")
+id = &"spiderling"
+display_name = "Spiderling"
+book_order = 78
+kind = "Spider"
+habitat = "Where the trees are white"
+lore = "It is only small. The other two hundred are small, too."
+advice = "One sweep kills many. Just don't stand still."
+max_health = 8.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.4,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.8,
+&"frost": 1.5,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 0.8,
+&"pierce": 1.0,
+&"poison": 0.1,
+&"slash": 1.1,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 135.0
+max_poise = 5.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.4
+interrupt_resistance = 0.9
+hurt_side = Rect2(-10, -11, 20, 11)
+hurt_front = Rect2(-9, -12, 18, 12)
+ground_side = Vector2(8, 4)
+ground_front = Vector2(8, 4)
+damage = 4.0
+chase_speed = 72.0
+aggro_radius = 125.0
+leash_radius = 340.0
+brain = ExtResource("1_ayl0r")
+body = "woodland"
+moves = Array[ExtResource("4_03fuv")]([SubResource("Resource_m4npm")])
+faction = &"spiders"
+stance = "woodland"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.42, 0.54)
+skins = Vector2(0, 0)
+bulk = 1
+sounds = "spider"
+pitch = 1.6
+bleeds = &"ichor"
+drop_items = Array[ExtResource("2_6ukkd")]([ExtResource("3_yhydo")])
+drop_chances = PackedFloat32Array(0.15)
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(1)
+mirror_west = false
+shadow_width = 18.0
+bar_height = 16.0

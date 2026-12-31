@@ -17,6 +17,9 @@ enum Kind {
 	SPIN, ## round and round for `late` s, coming nearer
 	CALL, ## a roar: `count` of `calls` come running
 	HOP, ## a jump back
+	CLOUD, ## something foul stays on the ground `reach` px before him: a circle of `width` px for `late` s, `damage` a second
+	GLIDE, ## he is suddenly beside his man (a ghost's leap: nothing is in its way), then strikes a circle of `width` px
+	RIFT, ## the ground opens along `count` lines, `spread` degrees apart, one after the other, `reach` long
 }
 
 @export var id: StringName
@@ -47,6 +50,11 @@ enum Kind {
 @export var shot: StringName = &"arrow"
 @export var shot_speed: float = 190.0
 @export var late: float = 1.0
+## What the blow leaves on him unless he blocks it: s of cold (slower), s of poison (`damage` / 4 a second).
+@export var chill: float = 0.0
+@export var poison: float = 0.0
+## The colors of what it does (GoblinFx.TONES): ember, witch, grave, venom, thorn, water, blood.
+@export var tone: StringName = &""
 @export var calls: MonsterData
 ## Px a second he goes forward as it lands; how hard it throws his man back; how much the ground shakes.
 @export var lunge: float = 0.0

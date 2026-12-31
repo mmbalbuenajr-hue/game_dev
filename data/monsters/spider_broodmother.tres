@@ -1,0 +1,176 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/bosses/spider_broodmother.gd" id="1_21ru0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_xew2l"]
+[ext_resource type="Resource" path="res://data/items/brood_fang.tres" id="3_i5vg2"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="4_pvxo6"]
+[ext_resource type="Resource" path="res://data/items/chitin_plate.tres" id="5_sw68f"]
+[ext_resource type="Resource" path="res://data/items/venom_gland.tres" id="6_a1j3g"]
+[ext_resource type="Resource" path="res://data/items/blood_shard.tres" id="7_xa4hi"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_lbm5x"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_ynluh"]
+
+[sub_resource type="Resource" id="Resource_wf2np"]
+script = ExtResource("8_lbm5x")
+id = &"spear"
+kind = 1
+clip = "spear"
+damage = 25.0
+reach = 150.0
+width = 14.0
+to_range = 145.0
+cooldown = 3.0
+rest = 0.9
+tone = &"venom"
+push = 150.0
+shake = 2.6
+sign = true
+
+[sub_resource type="Resource" id="Resource_04yjk"]
+script = ExtResource("8_lbm5x")
+id = &"rake"
+clip = "rake"
+damage = 19.0
+reach = 130.0
+width = 150.0
+to_range = 120.0
+cooldown = 4.0
+weight = 1.3
+rest = 1.0
+lunge = 90.0
+push = 160.0
+shake = 1.6
+
+[sub_resource type="Resource" id="Resource_etvip"]
+script = ExtResource("8_lbm5x")
+id = &"webs"
+kind = 4
+clip = "web"
+damage = 8.0
+from_range = 40.0
+to_range = 400.0
+cooldown = 9.0
+weight = 1.4
+rest = 0.8
+count = 7
+spread = 17.0
+shot = &"fire"
+shot_speed = 150.0
+chill = 3.0
+tone = &"web"
+
+[sub_resource type="Resource" id="Resource_gj5j6"]
+script = ExtResource("8_lbm5x")
+id = &"rain"
+kind = 5
+clip = "rain"
+damage = 17.0
+width = 27.0
+from_range = 40.0
+to_range = 420.0
+cooldown = 11.0
+weight = 1.5
+rest = 1.0
+count = 4
+late = 1.05
+tone = &"venom"
+
+[sub_resource type="Resource" id="Resource_g3ukc"]
+script = ExtResource("8_lbm5x")
+id = &"lay"
+kind = 10
+clip = "lay"
+to_range = 420.0
+cooldown = 21.0
+weight = 7.0
+rest = 1.0
+below = 0.66
+count = 0
+
+[sub_resource type="Resource" id="Resource_rnpl2"]
+script = ExtResource("8_lbm5x")
+id = &"crush"
+kind = 3
+clip = "crush"
+damage = 36.0
+reach = 300.0
+width = 66.0
+from_range = 50.0
+to_range = 360.0
+cooldown = 12.0
+weight = 5.0
+rest = 1.6
+below = 0.33
+tone = &"venom"
+push = 270.0
+shake = 7.0
+sign = true
+
+[resource]
+script = ExtResource("9_ynluh")
+id = &"spider_broodmother"
+display_name = "The Broodmother"
+book_order = 61
+kind = "Spider"
+habitat = "Her nest, in the whitest part of the wood"
+lore = "She has nine hundred children and loves all of them. Then she is hungry again."
+advice = "Between her legs there is room to stand. Burst the eggs before they open. She climbs up out of sight: watch the shadow, not the sky. Fire is best."
+max_health = 1600.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.4,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.8,
+&"frost": 1.5,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 0.8,
+&"pierce": 1.0,
+&"poison": 0.1,
+&"slash": 1.1,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 0.0
+armor = 12.0
+max_poise = 260.0
+poise_resistance = 0.2
+poise_regen = 7.0
+vulnerable_time = 5.0
+stagger_resistance = 9.0
+interrupt_resistance = 9.0
+cc_resistance = 0.95
+is_boss = true
+hurt_side = Rect2(-60, -128, 120, 110)
+hurt_front = Rect2(-54, -128, 108, 110)
+ground_side = Vector2(44, 20)
+ground_front = Vector2(44, 20)
+damage = 25.0
+chase_speed = 60.0
+aggro_radius = 260.0
+leash_radius = 460.0
+attack_range = 100.0
+brain = ExtResource("1_21ru0")
+body = "brood"
+moves = Array[ExtResource("8_lbm5x")]([SubResource("Resource_wf2np"), SubResource("Resource_04yjk"), SubResource("Resource_etvip"), SubResource("Resource_gj5j6"), SubResource("Resource_g3ukc"), SubResource("Resource_rnpl2")])
+faction = &"spiders"
+stance = "brood"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(1, 1)
+skins = Vector2(0, 0)
+bulk = 2
+leads = true
+sounds = "brood"
+bleeds = &"ichor"
+drop_items = Array[ExtResource("2_xew2l")]([ExtResource("3_i5vg2"), ExtResource("4_pvxo6"), ExtResource("5_sw68f"), ExtResource("6_a1j3g"), ExtResource("7_xa4hi")])
+drop_chances = PackedFloat32Array(1, 1, 1, 1, 1)
+drop_min = PackedInt32Array(1, 8, 5, 3, 2)
+drop_max = PackedInt32Array(2, 14, 8, 5, 3)
+mirror_west = false
+body_radius = 22.0
+shadow_width = 190.0
+bar_height = 150.0

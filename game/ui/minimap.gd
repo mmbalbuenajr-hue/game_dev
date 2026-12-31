@@ -493,10 +493,10 @@ func _update_name() -> void:
 	elif in_yard:
 		_name_label.text = OldGraveyard.NAME
 	elif not GoblinCamp.near(Vector2(_player.current_cell())).is_empty():
-		_name_label.text = "Goblin camp"
+		_name_label.text = GoblinCamps.title_of(GoblinCamp.near(Vector2(_player.current_cell())))
 	else:
 		_name_label.text = river if river != "" else region
-	_sub_label.text = region if at_camp or pond or in_yard or river != "" else "WILDS"
+	_sub_label.text = region if at_camp or pond or in_yard or river != "" else Territory.NAMES[Territory.people(Vector2(_player.current_cell()))] if Territory.zone(Vector2(_player.current_cell())) > 0 else "WILDS"
 	_ring.queue_redraw()
 
 

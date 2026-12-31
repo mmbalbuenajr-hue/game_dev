@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_7unhf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8xqfc"]
+[ext_resource type="Resource" path="res://data/items/mire_scale.tres" id="3_vj8g6"]
+[ext_resource type="Resource" path="res://data/items/leech_gland.tres" id="4_ijqn3"]
+[ext_resource type="Resource" path="res://data/items/bog_pearl.tres" id="5_b5r8x"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="6_03wp5"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_jw32b"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="8_r5a1u"]
+
+[sub_resource type="Resource" id="Resource_dlhju"]
+script = ExtResource("7_jw32b")
+id = &"sweep"
+clip = "sweep"
+damage = 17.0
+reach = 60.0
+width = 190.0
+to_range = 54.0
+cooldown = 2.4
+rest = 1.1
+next = Array[StringName]([&"slam"])
+next_chance = 0.4
+lunge = 60.0
+shake = 1.0
+
+[sub_resource type="Resource" id="Resource_d2fki"]
+script = ExtResource("7_jw32b")
+id = &"slam"
+kind = 2
+clip = "slam"
+damage = 22.0
+reach = 42.0
+width = 36.0
+to_range = 64.0
+cooldown = 4.5
+rest = 1.5
+tone = &"water"
+shake = 3.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_24pev"]
+script = ExtResource("7_jw32b")
+id = &"spit"
+kind = 12
+clip = "spew"
+damage = 6.0
+reach = 60.0
+width = 30.0
+from_range = 30.0
+to_range = 100.0
+cooldown = 9.0
+weight = 1.2
+rest = 1.4
+late = 6.0
+tone = &"water"
+
+[sub_resource type="Resource" id="Resource_yjd8u"]
+script = ExtResource("7_jw32b")
+id = &"leap"
+kind = 3
+clip = "leap"
+damage = 20.0
+reach = 160.0
+width = 36.0
+from_range = 70.0
+to_range = 175.0
+cooldown = 11.0
+rest = 1.6
+tone = &"water"
+shake = 3.0
+sign = true
+
+[resource]
+script = ExtResource("8_r5a1u")
+id = &"mire_brute"
+display_name = "Mireborn Brute"
+book_order = 49
+kind = "Mireborn"
+habitat = "Swamp villages"
+lore = "A ship lost its anchor in the river. He found it. He sleeps with it."
+advice = "The anchor is slow, and it is heavy. When he fills his cheeks, go to the side: what he spits stays on the ground."
+max_health = 210.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.2,
+&"fire": 0.7,
+&"frost": 1.6,
+&"holy": 1.0,
+&"lightning": 2.0,
+&"nature": 1.2,
+&"pierce": 1.2,
+&"poison": 0.6,
+&"slash": 1.2,
+&"water": 0.2,
+&"wind": 1.0
+}
+knockback = 12.0
+max_poise = 85.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.2
+stagger_resistance = 3.0
+interrupt_resistance = 5.0
+cc_resistance = 0.5
+hurt_side = Rect2(-16, -56, 32, 56)
+hurt_front = Rect2(-21, -56, 42, 56)
+ground_side = Vector2(17, 9)
+ground_front = Vector2(17, 9)
+damage = 17.0
+wander_speed = 15.0
+chase_speed = 42.0
+aggro_radius = 140.0
+leash_radius = 360.0
+attack_range = 38.0
+brain = ExtResource("1_7unhf")
+body = "mirebrute"
+moves = Array[ExtResource("7_jw32b")]([SubResource("Resource_dlhju"), SubResource("Resource_d2fki"), SubResource("Resource_24pev"), SubResource("Resource_yjd8u")])
+faction = &"mire"
+stance = "mirebrute"
+carries = "wild_club"
+carries_long = 32.0
+rows = PackedInt32Array()
+arms = PackedInt32Array(1)
+sizes = Vector2(0.96, 1.06)
+skins = Vector2(-0.02, 0.04)
+bulk = 1
+leads = true
+sounds = "toad"
+pitch = 0.6
+bleeds = &"murk"
+swims = true
+drop_items = Array[ExtResource("2_8xqfc")]([ExtResource("3_vj8g6"), ExtResource("4_ijqn3"), ExtResource("5_b5r8x"), ExtResource("6_03wp5")])
+drop_chances = PackedFloat32Array(0.9, 0.4, 0.2, 0.8)
+drop_min = PackedInt32Array(2, 1, 1, 6)
+drop_max = PackedInt32Array(4, 1, 1, 14)
+mirror_west = false
+body_radius = 11.0
+shadow_width = 42.0
+bar_height = 68.0

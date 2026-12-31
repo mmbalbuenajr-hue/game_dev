@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_shell.png" id="1_2rywo"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_tvxn4"]
+
+[resource]
+script = ExtResource("2_tvxn4")
+id = &"amulet_shell"
+display_name = "Shellback Amulet"
+description = "As old as the river. It will be here after you, too."
+icon = ExtResource("1_2rywo")
+kind = 3
+slot = 9
+defense = 5
+mobility = -2
+charm = {
+&"max_health": 10.0
+}

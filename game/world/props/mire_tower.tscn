@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/mire_tower.png" id="1_ekfu8"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_ge2oe"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_bc38o"]
+points = PackedVector2Array(-27, 0, 27, 0, 27, -12, 25, -14, -25, -14, -27, -12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_widda"]
+size = Vector2(62, 73)
+
+[node name="MireTower" type="Node2D" unique_id=598885682]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=915323748]
+texture = ExtResource("1_ekfu8")
+centered = false
+offset = Vector2(-34, -91)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=201815327]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=442862782]
+shape = SubResource("ConvexPolygonShape2D_bc38o")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=1796458499]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_ge2oe")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1647510388]
+position = Vector2(0, -50.5)
+shape = SubResource("RectangleShape2D_widda")

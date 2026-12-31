@@ -1,0 +1,163 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_uwp8s"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_i1h4v"]
+[ext_resource type="Resource" path="res://data/items/venom_gland.tres" id="3_qm2k1"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="4_w2asp"]
+[ext_resource type="Resource" path="res://data/items/chitin_plate.tres" id="5_xe0yl"]
+[ext_resource type="Resource" path="res://data/items/blood_shard.tres" id="6_a8lm7"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_cbeu0"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="8_ja5nb"]
+
+[sub_resource type="Resource" id="Resource_jv26d"]
+script = ExtResource("7_cbeu0")
+id = &"stab"
+clip = "stab"
+damage = 17.0
+reach = 66.0
+width = 90.0
+to_range = 62.0
+cooldown = 1.7
+rest = 0.9
+next = Array[StringName]([&"bite"])
+next_chance = 0.5
+poison = 2.0
+lunge = 100.0
+push = 60.0
+shake = 0.8
+
+[sub_resource type="Resource" id="Resource_lqx7f"]
+script = ExtResource("7_cbeu0")
+id = &"bite"
+clip = "bite"
+damage = 17.0
+reach = 60.0
+to_range = 62.0
+cooldown = 4.0
+rest = 1.3
+poison = 5.0
+lunge = 180.0
+
+[sub_resource type="Resource" id="Resource_y8337"]
+script = ExtResource("7_cbeu0")
+id = &"spit"
+kind = 4
+clip = "spit"
+damage = 12.0
+from_range = 50.0
+to_range = 260.0
+cooldown = 3.5
+rest = 0.9
+count = 5
+spread = 15.0
+shot = &"fire"
+shot_speed = 160.0
+poison = 3.0
+tone = &"venom"
+
+[sub_resource type="Resource" id="Resource_wuk40"]
+script = ExtResource("7_cbeu0")
+id = &"pools"
+kind = 5
+clip = "spit"
+damage = 14.0
+width = 28.0
+from_range = 40.0
+to_range = 300.0
+cooldown = 10.0
+weight = 2.0
+rest = 1.0
+below = 0.65
+count = 5
+late = 0.95
+tone = &"venom"
+
+[sub_resource type="Resource" id="Resource_ir20e"]
+script = ExtResource("7_cbeu0")
+id = &"pounce"
+kind = 3
+clip = "pounce"
+damage = 23.0
+reach = 190.0
+width = 38.0
+from_range = 70.0
+to_range = 210.0
+cooldown = 8.0
+weight = 1.3
+rest = 1.3
+tone = &"venom"
+push = 170.0
+shake = 3.0
+sign = true
+
+[resource]
+script = ExtResource("8_ja5nb")
+id = &"giant_venom_spider"
+display_name = "Giant Venom Spider"
+book_order = 83
+kind = "Spider"
+habitat = "White groves"
+lore = "The small ones bring it food. If there isn't any, they are the food."
+advice = "Three spits, one after the other: walk to the side, all the time. And don't be near when it dies."
+max_health = 460.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.4,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.8,
+&"frost": 1.5,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 0.8,
+&"pierce": 1.0,
+&"poison": 0.1,
+&"slash": 1.1,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 12.0
+armor = 5.0
+max_poise = 85.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.2
+stagger_resistance = 3.0
+interrupt_resistance = 5.0
+cc_resistance = 0.5
+is_boss = true
+hurt_side = Rect2(-36, -48, 72, 48)
+hurt_front = Rect2(-32, -50, 64, 50)
+ground_side = Vector2(27, 12)
+ground_front = Vector2(27, 12)
+damage = 17.0
+wander_speed = 15.0
+chase_speed = 62.0
+aggro_radius = 140.0
+leash_radius = 360.0
+attack_range = 60.0
+brain = ExtResource("1_uwp8s")
+body = "venom"
+moves = Array[ExtResource("7_cbeu0")]([SubResource("Resource_jv26d"), SubResource("Resource_lqx7f"), SubResource("Resource_y8337"), SubResource("Resource_wuk40"), SubResource("Resource_ir20e")])
+faction = &"spiders"
+stance = "venom"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(1.72, 1.72)
+skins = Vector2(0, 0)
+bulk = 1
+leads = true
+sounds = "spider"
+pitch = 0.5
+bleeds = &"ichor"
+bursts = 46.0
+drop_items = Array[ExtResource("2_i1h4v")]([ExtResource("3_qm2k1"), ExtResource("4_w2asp"), ExtResource("5_xe0yl"), ExtResource("6_a8lm7")])
+drop_chances = PackedFloat32Array(1, 1, 0.8, 0.7)
+drop_min = PackedInt32Array(3, 3, 1, 1)
+drop_max = PackedInt32Array(5, 6, 2, 1)
+mirror_west = false
+body_radius = 11.0
+shadow_width = 72.0
+bar_height = 64.0

@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_c1hrj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_75fjt"]
+[ext_resource type="Resource" path="res://data/items/grave_iron.tres" id="3_s5vvk"]
+[ext_resource type="Resource" path="res://data/items/old_bone.tres" id="4_250xw"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="5_yd3qd"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="6_bucxx"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="7_c0qok"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton.tres" id="8_vgvyi"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="9_dk3bo"]
+
+[sub_resource type="Resource" id="Resource_ek51x"]
+script = ExtResource("7_c0qok")
+id = &"cleave"
+clip = "cleave"
+speed = 0.95
+damage = 13.0
+reach = 46.0
+width = 170.0
+to_range = 42.0
+cooldown = 1.4
+rest = 1.2
+next = Array[StringName]([&"backhand"])
+next_chance = 0.7
+lunge = 80.0
+shake = 0.6
+
+[sub_resource type="Resource" id="Resource_suhpo"]
+script = ExtResource("7_c0qok")
+id = &"backhand"
+clip = "backhand"
+damage = 13.0
+reach = 46.0
+width = 170.0
+to_range = 54.0
+rest = 1.3
+next = Array[StringName]([&"pierce"])
+next_chance = 0.5
+only_next = true
+lunge = 95.0
+shake = 0.6
+
+[sub_resource type="Resource" id="Resource_0c56f"]
+script = ExtResource("7_c0qok")
+id = &"pierce"
+kind = 1
+clip = "pierce"
+damage = 15.0
+reach = 66.0
+width = 7.0
+from_range = 30.0
+to_range = 70.0
+cooldown = 6.0
+rest = 1.5
+tone = &"grave"
+lunge = 150.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_lma2q"]
+script = ExtResource("7_c0qok")
+id = &"salute"
+kind = 10
+clip = "salute"
+to_range = 260.0
+cooldown = 40.0
+weight = 6.0
+rest = 0.6
+below = 0.6
+count = 2
+calls = ExtResource("8_vgvyi")
+
+[resource]
+script = ExtResource("9_dk3bo")
+id = &"skeleton_knight"
+display_name = "Skeleton Knight"
+book_order = 34
+kind = "Undead"
+habitat = "Where knights were buried"
+lore = "He swore to serve until death. Nobody told him that he may stop now. His sword is older than your town."
+advice = "Two swings, then often a third one straight at you: don't step in after the second. His armor stops blades. When he lifts his sword high, more come out of the ground."
+max_health = 135.0
+multipliers = {
+&"blood": 0.5,
+&"blunt": 1.3,
+&"bone": 0.8,
+&"dark": 0.5,
+&"earth": 1.2,
+&"fire": 1.3,
+&"frost": 0.7,
+&"holy": 1.9,
+&"lightning": 1.3,
+&"nature": 1.0,
+&"pierce": 0.6,
+&"poison": 0.3,
+&"slash": 0.7,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 22.0
+armor = 9.0
+max_poise = 80.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.0
+stagger_resistance = 2.6
+interrupt_resistance = 4.0
+cc_resistance = 0.4
+hurt_side = Rect2(-11, -35, 22, 35)
+hurt_front = Rect2(-13, -35, 26, 35)
+ground_side = Vector2(11, 6.5)
+ground_front = Vector2(11, 6.5)
+damage = 13.0
+wander_speed = 15.0
+chase_speed = 42.0
+aggro_radius = 135.0
+leash_radius = 360.0
+attack_range = 34.0
+brain = ExtResource("1_c1hrj")
+body = "dknight"
+moves = Array[ExtResource("7_c0qok")]([SubResource("Resource_ek51x"), SubResource("Resource_suhpo"), SubResource("Resource_0c56f"), SubResource("Resource_lma2q")])
+faction = &"dead"
+stance = "dknight"
+carries = "great"
+carries_long = 27.0
+rows = PackedInt32Array()
+sizes = Vector2(0.98, 1.08)
+bulk = 1
+leads = true
+sounds = "bone"
+pitch = 0.7
+bleeds = &"bone"
+rises = true
+drop_items = Array[ExtResource("2_75fjt")]([ExtResource("3_s5vvk"), ExtResource("4_250xw"), ExtResource("5_yd3qd"), ExtResource("6_bucxx")])
+drop_chances = PackedFloat32Array(1, 0.8, 1, 0.35)
+drop_min = PackedInt32Array(1, 1, 6, 1)
+drop_max = PackedInt32Array(3, 3, 14, 1)
+mirror_west = false
+body_radius = 8.0
+shadow_width = 26.0
+bar_height = 46.0

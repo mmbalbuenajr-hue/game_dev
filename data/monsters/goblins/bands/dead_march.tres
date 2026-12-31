@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_o4wv6"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton_knight.tres" id="2_swg4x"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton.tres" id="3_lb2wp"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton_archer.tres" id="4_ttn8a"]
+[ext_resource type="Resource" path="res://data/monsters/rotting_corpse.tres" id="5_3dj8r"]
+[ext_resource type="Resource" path="res://data/monsters/necromancer.tres" id="6_eixee"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="7_js7er"]
+
+[resource]
+script = ExtResource("7_js7er")
+id = &"dead_march"
+kinds = Array[ExtResource("1_o4wv6")]([ExtResource("2_swg4x"), ExtResource("3_lb2wp"), ExtResource("4_ttn8a"), ExtResource("5_3dj8r"), ExtResource("6_eixee")])
+least = PackedInt32Array(1, 7, 3, 2, 1)
+most = PackedInt32Array(2, 11, 5, 4, 1)
+weight = 0.9
+faction = &"dead"
+zones = Vector2i(3, 4)
+night = 2.0

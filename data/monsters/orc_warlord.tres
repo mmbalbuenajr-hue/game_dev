@@ -1,0 +1,161 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_v1fsq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_f6gen"]
+[ext_resource type="Resource" path="res://data/items/orc_iron.tres" id="3_gvgrb"]
+[ext_resource type="Resource" path="res://data/items/ogre_tooth.tres" id="4_u3ryw"]
+[ext_resource type="Resource" path="res://data/items/blood_shard.tres" id="5_hvb3w"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="6_05qb6"]
+[ext_resource type="Resource" path="res://data/items/bear_claw.tres" id="7_55jks"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="8_rg25h"]
+[ext_resource type="Resource" path="res://data/monsters/orc_berserker.tres" id="9_8k6rf"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="10_scl5y"]
+
+[sub_resource type="Resource" id="Resource_sb0qt"]
+script = ExtResource("8_rg25h")
+id = &"cleave"
+clip = "cleave"
+damage = 20.0
+reach = 66.0
+width = 180.0
+to_range = 60.0
+cooldown = 1.2
+rest = 0.7
+next = Array[StringName]([&"backhand"])
+next_chance = 0.9
+lunge = 130.0
+push = 90.0
+shake = 1.0
+
+[sub_resource type="Resource" id="Resource_8ikrj"]
+script = ExtResource("8_rg25h")
+id = &"backhand"
+clip = "backhand"
+damage = 20.0
+reach = 66.0
+width = 180.0
+to_range = 80.0
+rest = 0.9
+next = Array[StringName]([&"leap", &"whirl"])
+next_chance = 0.5
+only_next = true
+lunge = 140.0
+push = 90.0
+shake = 1.0
+
+[sub_resource type="Resource" id="Resource_tenfw"]
+script = ExtResource("8_rg25h")
+id = &"leap"
+kind = 3
+clip = "leap"
+damage = 26.0
+reach = 190.0
+width = 42.0
+from_range = 60.0
+to_range = 210.0
+cooldown = 8.0
+weight = 1.5
+rest = 1.3
+push = 200.0
+shake = 4.0
+sign = true
+
+[sub_resource type="Resource" id="Resource_vpitb"]
+script = ExtResource("8_rg25h")
+id = &"whirl"
+kind = 9
+clip = "cleave"
+speed = 0.8
+damage = 14.0
+reach = 60.0
+to_range = 100.0
+cooldown = 13.0
+weight = 2.2
+rest = 3.0
+below = 0.65
+late = 3.2
+push = 80.0
+
+[sub_resource type="Resource" id="Resource_g1rh2"]
+script = ExtResource("8_rg25h")
+id = &"warcry"
+kind = 10
+clip = "roar"
+to_range = 320.0
+cooldown = 45.0
+weight = 9.0
+rest = 0.8
+below = 0.5
+count = 3
+calls = ExtResource("9_8k6rf")
+
+[resource]
+script = ExtResource("10_scl5y")
+id = &"orc_warlord"
+display_name = "Orc Warlord"
+book_order = 57
+kind = "Orc"
+habitat = "War camps, in the biggest tent"
+lore = "Every scar has a name, and he can say them all. He would like to add yours."
+advice = "He doesn't stop, so you must. Wait for the whirl to end: then he is out of breath, and open."
+max_health = 620.0
+multipliers = {
+&"blood": 1.3,
+&"blunt": 0.8,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 0.8,
+&"frost": 1.4,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 1.0,
+&"pierce": 1.2,
+&"poison": 1.3,
+&"slash": 1.0,
+&"water": 1.1,
+&"wind": 1.0
+}
+knockback = 12.0
+armor = 9.0
+max_poise = 85.0
+poise_resistance = 0.1
+poise_regen = 7.0
+vulnerable_time = 3.2
+stagger_resistance = 3.0
+interrupt_resistance = 5.0
+cc_resistance = 0.5
+is_boss = true
+hurt_side = Rect2(-17, -56, 34, 56)
+hurt_front = Rect2(-21, -56, 42, 56)
+ground_side = Vector2(17, 9)
+ground_front = Vector2(17, 9)
+damage = 20.0
+wander_speed = 15.0
+chase_speed = 52.0
+aggro_radius = 140.0
+leash_radius = 360.0
+attack_range = 38.0
+brain = ExtResource("1_v1fsq")
+body = "orcspecial"
+moves = Array[ExtResource("8_rg25h")]([SubResource("Resource_sb0qt"), SubResource("Resource_8ikrj"), SubResource("Resource_tenfw"), SubResource("Resource_vpitb"), SubResource("Resource_g1rh2")])
+faction = &"orcs"
+stance = "berserker"
+carries = "orc_great"
+carries_long = 30.0
+rows = PackedInt32Array(0)
+arms = PackedInt32Array()
+sizes = Vector2(1.36, 1.36)
+skins = Vector2(-0.03, -0.01)
+bulk = 1
+leads = true
+sounds = "orc"
+pitch = 0.7
+drop_items = Array[ExtResource("2_f6gen")]([ExtResource("3_gvgrb"), ExtResource("4_u3ryw"), ExtResource("5_hvb3w"), ExtResource("6_05qb6"), ExtResource("7_55jks")])
+drop_chances = PackedFloat32Array(1, 0.5, 1, 1, 0.6)
+drop_min = PackedInt32Array(5, 1, 1, 40, 1)
+drop_max = PackedInt32Array(9, 1, 2, 70, 2)
+mirror_west = false
+body_radius = 11.0
+shadow_width = 42.0
+bar_height = 68.0

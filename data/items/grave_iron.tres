@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_iron.png" id="1_b7ixh"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_7yyba"]
+
+[resource]
+script = ExtResource("2_7yyba")
+id = &"grave_iron"
+display_name = "Grave Iron"
+description = "Old iron from a dead man's hand. It is cold, even by the fire."
+icon = ExtResource("1_b7ixh")
+max_stack = 9999

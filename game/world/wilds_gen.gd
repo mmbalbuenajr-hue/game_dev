@@ -272,6 +272,7 @@ func step(work: Dictionary) -> bool:
 				if bank[i] > 3.0 and way[i] > ROAD_HALF + 1.2:
 					_any(_pick(ROCKY if rocky and rng.randf() < 0.75 else LARGE, rng), c, from, props, solid, ring, taken, rng)
 		4:
+			_traces(cells, from, bank, way, props, solid, ring, taken, rng)
 			_shuffle(cells, rng)
 			var left := roundi(170.0 * here)
 			for c in cells:
@@ -312,6 +313,33 @@ func step(work: Dictionary) -> bool:
 			return true
 	work["stage"] += 1
 	return false
+
+
+## Whose land it is shows before anybody is seen: webs and cocoons, stones of the dead, sick mushrooms, a carcass, a totem (docs/factions.md "Traces").
+const TRACES := {&"goblins": {"totem": 1.0, "cage": 0.5}, &"dead": {"wall": 2.0, "lean": 1.0, "tower": 0.7, "cage": 0.5}, &"orcs": {"totem": 1.2, "wall": 0.4, "cage": 0.4}, &"nature": {"pot": 2.2, "wall": 1.0, "lean": 1.0, "cage": 0.8},
+	&"mire": {"totem": 1.0, "cage": 1.0}, &"beasts": {"pot": 1.4, "totem": 1.4, "tower": 1.0, "cage": 0.5}, &"spiders": {"tower": 2.0, "totem": 1.6, "cage": 1.4, "wall": 1.0}}
+const TRACE_COUNT := {&"goblins": 0.25, &"dead": 0.9, &"orcs": 0.4, &"nature": 1.8, &"mire": 0.6, &"beasts": 0.8, &"spiders": 2.2} ## a chunk
+
+
+func _traces(cells: Array[Vector2i], from: Vector2i, bank: PackedFloat32Array, way: PackedFloat32Array, props: Array, solid: Dictionary, ring: Dictionary, taken: Dictionary, rng: RandomNumberGenerator) -> void:
+	if cells.size() < 60:
+		return
+	var mid := Vector2(from) + Vector2(12, 12)
+	var zone := Territory.zone(mid)
+	if zone == 0:
+		return
+	var who := Territory.people(mid)
+	var left := float(TRACE_COUNT[who]) * (0.6 if zone == 1 else 1.0)
+	while left > 0.0:
+		if left < 1.0 and rng.randf() > left:
+			return
+		left -= 1.0
+		var piece := String(GoblinCamp.PREFIX[who]) + "_" + _pick(TRACES[who], rng)
+		for n in 12:
+			var c := cells[rng.randi() % cells.size()]
+			var i := c.y * (CHUNK + 1) + c.x
+			if bank[i] > 2.6 and way[i] > ROAD_HALF + 2.0 and _any(piece, c, from, props, solid, ring, taken, rng):
+				break
 
 
 ## What of the old graveyard lies in this chunk, and the grass between the stones.

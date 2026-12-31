@@ -128,7 +128,7 @@ func _host() -> void:
 	var blocked := had - body.health_share
 	_check(await _until(func() -> bool: return not body.knight._blocking, 10.0), "she lowers her shield")
 	had = body.health_share
-	p.combat_input(&"light", _spot() + Vector2(30, 0))
+	p.combat_input(&"light", body.knight.global_position + (body.knight.global_position - p.global_position).normalized() * 20.0) # (his first cut may have carried him past her)
 	await create_timer(0.9).timeout
 	var open := had - body.health_share
 	_check(open > 0.02 and open < 0.3 and blocked < open * 0.6, "a cut costs her %.0f%%, into her shield %.0f%%" % [open * 100.0, blocked * 100.0])

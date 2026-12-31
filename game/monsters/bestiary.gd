@@ -31,7 +31,7 @@ func _ready() -> void:
 
 ## The pages of the book: what lives in the forest now, and after it what he met in former days.
 func pages() -> Array[MonsterData]:
-	var out := kinds.filter(func(d: MonsterData) -> bool: return not d.gone)
+	var out := kinds.filter(func(d: MonsterData) -> bool: return not d.gone and (d.body == "" or not d.moves.is_empty()))
 	out.append_array(kinds.filter(func(d: MonsterData) -> bool: return d.gone and _seen.has(d.id)))
 	return out
 
@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 		var m := node as Monster
 		if m == null or m.data == null or m.global_position.distance_to(player.global_position) > meet_radius:
 			continue
-		meet(m.data)
+		meet(m.kin)
 		if not _watched.has(m.get_instance_id()):
 			_watched[m.get_instance_id()] = true
 			m.died.connect(_on_died)
@@ -80,7 +80,9 @@ func _process(delta: float) -> void:
 
 func _on_died(monster: Monster) -> void:
 	_watched.erase(monster.get_instance_id())
-	meet(monster.data)
+	if monster.has_meta(&"feud"):
+		return # (another monster killed it)
+	meet(monster.kin)
 	_slain[monster.data.id] = slain(monster.data.id) + 1
 
 

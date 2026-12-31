@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/old_bone.png" id="1_5pt7f"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_hcmxn"]
+
+[resource]
+script = ExtResource("2_hcmxn")
+id = &"old_bone"
+display_name = "Old Bone"
+description = "A dead man had it. He has two hundred more."
+icon = ExtResource("1_5pt7f")
+max_stack = 9999

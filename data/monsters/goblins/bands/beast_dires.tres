@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_hw0s7"]
+[ext_resource type="Resource" path="res://data/monsters/dire_wolf.tres" id="2_3ycyf"]
+[ext_resource type="Resource" path="res://data/monsters/wild_wolf.tres" id="3_kil4i"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="4_xeqg3"]
+
+[resource]
+script = ExtResource("4_xeqg3")
+id = &"beast_dires"
+kinds = Array[ExtResource("1_hw0s7")]([ExtResource("2_3ycyf"), ExtResource("3_kil4i")])
+least = PackedInt32Array(1, 4)
+most = PackedInt32Array(2, 6)
+faction = &"beasts"
+zones = Vector2i(3, 4)
+night = 1.8

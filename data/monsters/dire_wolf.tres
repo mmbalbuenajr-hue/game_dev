@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_64d8q"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_ra7fb"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="3_h3tc4"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="4_7gjxu"]
+[ext_resource type="Resource" path="res://data/items/alpha_fang.tres" id="5_3x1a2"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="6_weybt"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="7_4kgg7"]
+
+[sub_resource type="Resource" id="Resource_sud2r"]
+script = ExtResource("6_weybt")
+id = &"bite"
+clip = "bite"
+damage = 13.0
+reach = 42.0
+to_range = 42.0
+cooldown = 1.4
+rest = 1.1
+next = Array[StringName]([&"maul"])
+next_chance = 0.35
+lunge = 150.0
+
+[sub_resource type="Resource" id="Resource_a1ot6"]
+script = ExtResource("6_weybt")
+id = &"maul"
+clip = "maul"
+damage = 11.0
+reach = 40.0
+width = 110.0
+to_range = 40.0
+cooldown = 5.0
+rest = 1.4
+lunge = 90.0
+
+[sub_resource type="Resource" id="Resource_38ojb"]
+script = ExtResource("6_weybt")
+id = &"pounce"
+kind = 3
+clip = "pounce"
+damage = 16.0
+reach = 150.0
+width = 22.0
+from_range = 56.0
+to_range = 160.0
+cooldown = 6.5
+weight = 1.5
+rest = 1.5
+shake = 1.0
+
+[resource]
+script = ExtResource("7_4kgg7")
+id = &"dire_wolf"
+display_name = "Dire Wolf"
+book_order = 66
+kind = "Beast"
+habitat = "Deep forest"
+lore = "It is as high as a horse. The horse knew that, and ran in time."
+advice = "It circles, then it jumps. When it lands beside you, it needs a moment. So don't step back: hit."
+max_health = 88.0
+multipliers = {
+&"blood": 1.5,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.4,
+&"frost": 0.9,
+&"holy": 1.0,
+&"lightning": 1.0,
+&"nature": 0.6,
+&"pierce": 1.4,
+&"poison": 1.4,
+&"slash": 1.3,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 70.0
+max_poise = 36.0
+poise_regen = 7.0
+vulnerable_time = 2.4
+stagger_resistance = 1.0
+interrupt_resistance = 1.7
+hurt_side = Rect2(-25, -34, 50, 33)
+hurt_front = Rect2(-11, -38, 22, 38)
+ground_side = Vector2(20, 7)
+ground_front = Vector2(20, 7)
+damage = 13.0
+wander_speed = 24.0
+chase_speed = 92.0
+aggro_radius = 140.0
+leash_radius = 360.0
+attack_range = 34.0
+brain = ExtResource("1_64d8q")
+body = "direwolf"
+moves = Array[ExtResource("6_weybt")]([SubResource("Resource_sud2r"), SubResource("Resource_a1ot6"), SubResource("Resource_38ojb")])
+faction = &"beasts"
+stance = "direwolf"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.94, 1.06)
+skins = Vector2(0, 0)
+bulk = 1
+leads = true
+sounds = "wolf"
+pitch = 0.75
+drop_items = Array[ExtResource("2_ra7fb")]([ExtResource("3_h3tc4"), ExtResource("4_7gjxu"), ExtResource("5_3x1a2")])
+drop_chances = PackedFloat32Array(1, 0.8, 0.04)
+drop_min = PackedInt32Array(1, 1, 1)
+drop_max = PackedInt32Array(2, 3, 1)
+mirror_west = false
+body_radius = 7.0
+shadow_width = 42.0
+bar_height = 46.0

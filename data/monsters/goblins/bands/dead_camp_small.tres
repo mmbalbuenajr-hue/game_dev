@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_nn5a0"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton.tres" id="2_hp3s4"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton_archer.tres" id="3_5ukl3"]
+[ext_resource type="Resource" path="res://data/monsters/rotting_corpse.tres" id="4_x18ms"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton_knight.tres" id="5_bubhh"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="6_krek2"]
+
+[resource]
+script = ExtResource("6_krek2")
+id = &"dead_camp_small"
+kinds = Array[ExtResource("1_nn5a0")]([ExtResource("2_hp3s4"), ExtResource("3_5ukl3"), ExtResource("4_x18ms"), ExtResource("5_bubhh")])
+least = PackedInt32Array(5, 2, 2, 0)
+most = PackedInt32Array(7, 3, 3, 1)
+camp = true
+faction = &"dead"

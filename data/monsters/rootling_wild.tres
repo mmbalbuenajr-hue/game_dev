@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_tuauo"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_8had5"]
+[ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="3_maeyj"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="4_kryq6"]
+[ext_resource type="Resource" path="res://data/items/foul_spore.tres" id="5_y7qdv"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="6_wap7y"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="7_4l57v"]
+
+[sub_resource type="Resource" id="Resource_tjwu0"]
+script = ExtResource("6_wap7y")
+id = &"claws"
+clip = "claws"
+damage = 6.0
+width = 110.0
+to_range = 24.0
+cooldown = 1.4
+rest = 1.3
+lunge = 70.0
+
+[sub_resource type="Resource" id="Resource_jl2yf"]
+script = ExtResource("6_wap7y")
+id = &"leap"
+kind = 3
+clip = "leap"
+damage = 7.0
+reach = 70.0
+width = 15.0
+from_range = 34.0
+to_range = 74.0
+cooldown = 7.0
+weight = 0.7
+rest = 1.4
+
+[resource]
+script = ExtResource("7_4l57v")
+id = &"rootling_wild"
+display_name = "Rootling"
+book_order = 41
+kind = "Corrupted"
+habitat = "Sick parts of the forest"
+lore = "A root that got tired of waiting for the rain."
+advice = "It comes out of the ground when you walk past. Fire and blades are best. Many of them come at once."
+max_health = 24.0
+multipliers = {
+&"blood": 0.4,
+&"blunt": 0.7,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 0.8,
+&"fire": 2.3,
+&"frost": 1.3,
+&"holy": 1.5,
+&"lightning": 1.0,
+&"nature": 0.2,
+&"pierce": 0.6,
+&"poison": 0.6,
+&"slash": 1.5,
+&"water": 0.5,
+&"wind": 1.0
+}
+knockback = 135.0
+max_poise = 14.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.4
+interrupt_resistance = 0.9
+hurt_side = Rect2(-7, -24, 14, 24)
+hurt_front = Rect2(-8, -24, 16, 24)
+ground_side = Vector2(6, 4)
+ground_front = Vector2(6, 4)
+damage = 6.0
+chase_speed = 46.0
+aggro_radius = 125.0
+leash_radius = 340.0
+attack_range = 20.0
+brain = ExtResource("1_tuauo")
+body = "rootling"
+moves = Array[ExtResource("6_wap7y")]([SubResource("Resource_tjwu0"), SubResource("Resource_jl2yf")])
+faction = &"nature"
+stance = "rootling"
+carries = "-"
+rows = PackedInt32Array(0, 1)
+arms = PackedInt32Array()
+sizes = Vector2(0.9, 1.08)
+skins = Vector2(-0.02, 0.03)
+follows = true
+sounds = "root"
+bleeds = &"sap"
+rises = true
+drop_items = Array[ExtResource("2_8had5")]([ExtResource("3_maeyj"), ExtResource("4_kryq6"), ExtResource("5_y7qdv")])
+drop_chances = PackedFloat32Array(0.6, 0.25, 0.12)
+drop_min = PackedInt32Array(1, 1, 1)
+drop_max = PackedInt32Array(2, 1, 1)
+mirror_west = false
+bar_height = 32.0

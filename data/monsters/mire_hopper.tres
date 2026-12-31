@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_msu1k"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_02bjd"]
+[ext_resource type="Resource" path="res://data/items/mire_scale.tres" id="3_stqhy"]
+[ext_resource type="Resource" path="res://data/items/leech_gland.tres" id="4_b1lqj"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="5_law2r"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_ihyo5"]
+
+[sub_resource type="Resource" id="Resource_hpox0"]
+script = ExtResource("5_law2r")
+id = &"pounce"
+kind = 3
+clip = "pounce"
+damage = 7.0
+reach = 110.0
+width = 14.0
+from_range = 16.0
+to_range = 112.0
+cooldown = 2.2
+rest = 1.2
+tone = &"water"
+
+[sub_resource type="Resource" id="Resource_yv0p4"]
+script = ExtResource("5_law2r")
+id = &"tongue"
+kind = 1
+clip = "tongue"
+reach = 48.0
+width = 4.0
+to_range = 46.0
+cooldown = 3.0
+rest = 1.0
+
+[resource]
+script = ExtResource("6_ihyo5")
+id = &"mire_hopper"
+display_name = "Mire Hopper"
+book_order = 72
+kind = "Mireborn"
+habitat = "Every wet place"
+lore = "A frog with teeth. Somebody should say sorry for that."
+advice = "It sits, it jumps, it sits. Hit it while it sits."
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.0,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.2,
+&"fire": 0.7,
+&"frost": 1.6,
+&"holy": 1.0,
+&"lightning": 2.0,
+&"nature": 1.2,
+&"pierce": 1.2,
+&"poison": 0.6,
+&"slash": 1.2,
+&"water": 0.2,
+&"wind": 1.0
+}
+knockback = 135.0
+max_poise = 14.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.4
+interrupt_resistance = 0.9
+hurt_side = Rect2(-10, -16, 20, 16)
+hurt_front = Rect2(-10, -17, 20, 17)
+ground_side = Vector2(9, 5)
+ground_front = Vector2(9, 5)
+damage = 7.0
+chase_speed = 60.0
+aggro_radius = 125.0
+leash_radius = 340.0
+attack_range = 24.0
+brain = ExtResource("1_msu1k")
+body = "hopper"
+moves = Array[ExtResource("5_law2r")]([SubResource("Resource_hpox0"), SubResource("Resource_yv0p4")])
+faction = &"mire"
+stance = "hopper"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.9, 1.08)
+skins = Vector2(0, 0)
+bulk = 1
+follows = true
+sounds = "toad"
+pitch = 1.4
+bleeds = &"murk"
+swims = true
+drop_items = Array[ExtResource("2_02bjd")]([ExtResource("3_stqhy"), ExtResource("4_b1lqj")])
+drop_chances = PackedFloat32Array(0.3, 0.12)
+drop_min = PackedInt32Array(1, 1)
+drop_max = PackedInt32Array(1, 1)
+mirror_west = false
+shadow_width = 20.0
+bar_height = 24.0

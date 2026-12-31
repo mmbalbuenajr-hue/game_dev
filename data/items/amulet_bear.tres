@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/amulet_bear.png" id="1_p22ce"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_7iqpw"]
+
+[resource]
+script = ExtResource("2_7iqpw")
+id = &"amulet_bear"
+display_name = "Bear-Claw Amulet"
+description = "Six claws on a string. Winter keeps away."
+icon = ExtResource("1_p22ce")
+kind = 3
+slot = 9
+warm = true
+charm = {
+&"max_health": 10.0
+}

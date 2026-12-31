@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/den_tent.png" id="1_mw6br"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_0ncfs"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_be5sr"]
+points = PackedVector2Array(-62, 0, 62, 0, 62, -13.6, 41.6, -34, -41.6, -34, -62, -13.6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7cqdp"]
+size = Vector2(146, 90)
+
+[node name="DenTent" type="Node2D" unique_id=1358742206]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=74882558]
+texture = ExtResource("1_mw6br")
+centered = false
+offset = Vector2(-76, -128)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=71239953]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1907547254]
+shape = SubResource("ConvexPolygonShape2D_be5sr")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=1854637424]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_0ncfs")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=783230096]
+position = Vector2(0, -79)
+shape = SubResource("RectangleShape2D_7cqdp")

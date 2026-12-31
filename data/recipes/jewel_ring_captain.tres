@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_wn7nl"]
+[ext_resource type="Resource" path="res://data/items/hobgoblin_badge.tres" id="2_pj87v"]
+[ext_resource type="Resource" path="res://data/items/crude_iron.tres" id="3_noo0i"]
+[ext_resource type="Resource" path="res://data/items/coin.tres" id="4_sq5it"]
+[ext_resource type="Resource" path="res://data/items/ring_captain.tres" id="5_rsoet"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_e5gfc"]
+
+[resource]
+script = ExtResource("6_e5gfc")
+id = &"jewel_ring_captain"
+result = ExtResource("5_rsoet")
+ingredients = Array[ExtResource("1_wn7nl")]([ExtResource("2_pj87v"), ExtResource("3_noo0i"), ExtResource("4_sq5it")])
+amounts = PackedInt32Array(1, 4, 20)
+station = &"jeweller"
+category = "Rings"

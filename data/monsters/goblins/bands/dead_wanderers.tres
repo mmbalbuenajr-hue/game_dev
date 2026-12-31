@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_dfa6a"]
+[ext_resource type="Resource" path="res://data/monsters/skeleton.tres" id="2_nd2hl"]
+[ext_resource type="Resource" path="res://data/monsters/rotting_corpse.tres" id="3_434a3"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="4_18gpu"]
+
+[resource]
+script = ExtResource("4_18gpu")
+id = &"dead_wanderers"
+kinds = Array[ExtResource("1_dfa6a")]([ExtResource("2_nd2hl"), ExtResource("3_434a3")])
+least = PackedInt32Array(3, 1)
+most = PackedInt32Array(5, 2)
+weight = 1.4
+faction = &"dead"
+night = 2.5

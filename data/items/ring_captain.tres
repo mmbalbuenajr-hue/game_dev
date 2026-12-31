@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_captain.png" id="1_kofrf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_4d0ve"]
+
+[resource]
+script = ExtResource("2_4d0ve")
+id = &"ring_captain"
+display_name = "Captain's Band"
+description = "He counted to a hundred. You counted one more."
+icon = ExtResource("1_kofrf")
+kind = 3
+slot = 8
+offense = 1
+charm = {
+&"poise": 0.15
+}

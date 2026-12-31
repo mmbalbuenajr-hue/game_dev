@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/orc_tower.png" id="1_7jlra"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_ndwv8"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_62wka"]
+points = PackedVector2Array(-30, 0, 30, 0, 30, -16, 28, -18, -28, -18, -30, -16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_257pu"]
+size = Vector2(70, 85)
+
+[node name="OrcTower" type="Node2D" unique_id=2141688121]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2140870725]
+texture = ExtResource("1_7jlra")
+centered = false
+offset = Vector2(-38, -107)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1219864814]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=630109516]
+shape = SubResource("ConvexPolygonShape2D_62wka")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=1092880294]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_ndwv8")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=1862053191]
+position = Vector2(0, -60.5)
+shape = SubResource("RectangleShape2D_257pu")

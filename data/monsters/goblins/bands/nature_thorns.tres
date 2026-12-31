@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GoblinBand" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="1_btj2p"]
+[ext_resource type="Resource" path="res://data/monsters/rootling_wild.tres" id="2_v84va"]
+[ext_resource type="Resource" path="res://data/monsters/thornling.tres" id="3_f72cp"]
+[ext_resource type="Resource" path="res://data/monsters/spore_crawler.tres" id="4_rxi77"]
+[ext_resource type="Resource" path="res://data/monsters/corrupted_bloom.tres" id="5_qg2f2"]
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin_band.gd" id="6_xtti2"]
+
+[resource]
+script = ExtResource("6_xtti2")
+id = &"nature_thorns"
+kinds = Array[ExtResource("1_btj2p")]([ExtResource("2_v84va"), ExtResource("3_f72cp"), ExtResource("4_rxi77"), ExtResource("5_qg2f2")])
+least = PackedInt32Array(3, 2, 2, 0)
+most = PackedInt32Array(5, 4, 3, 1)
+weight = 1.2
+faction = &"nature"
+zones = Vector2i(2, 4)
+rain = 1.4

@@ -1,7 +1,7 @@
 class_name GoblinHordes
 extends Node
-## The hordes that roam the forest (GoblinBand, data/monsters/goblins/bands): `near` of them live round the players at a time, never close to the town, a camp
-## or in anybody's sight when they come; those left far behind are let go, and a horde that was killed is followed by another after `after` s, somewhere else.
+## The hordes that roam the forest (GoblinBand, data/monsters/goblins/bands), every people's: whose land it is (Territory) says who comes, how dangerous it is
+## there says how strong they are. `near` of them live round the players at a time, never close to the town, a camp or in anybody's sight when they come; those left far behind are let go, and a horde that was killed is followed by another after `after` s, somewhere else.
 ## Between them goblins go about alone or by twos (`alone` of them, strays): just past what he sees, all round him, so that whoever leaves the town meets
 ## something to fight before long.
 ## Group: goblin_hordes; made by Main. The host's only (a guest sees the host's goblins).
@@ -17,8 +17,19 @@ const HIDDEN := 30.0 * 16.0 ## px: no horde comes up nearer than this
 const STRAY_RING := Vector2(400.0, 1050.0)
 const STRAY_GONE := 1500.0
 const STRAY_ROOM := 150.0
-## Who goes alone, how readily, and only so many tiles from the town and further.
-const STRAYS: Array[Array] = [["goblin_grunt", 5.0, 0.0], ["goblin_spearman", 2.0, 0.0], ["goblin_archer", 2.0, 0.0], ["goblin_shaman", 0.35, 110.0], ["goblin_brute", 0.45, 130.0]]
+## Who goes alone on whose land: [kind, how readily, from which zone on]. ANIMALS live everywhere.
+const STRAYS := {
+	&"goblins": [["goblin_grunt", 5.0, 1], ["goblin_spearman", 2.0, 1], ["goblin_archer", 2.0, 1], ["goblin_scout", 1.5, 1], ["goblin_shieldbearer", 1.2, 2], ["goblin_shaman", 0.4, 2], ["goblin_assassin", 0.6, 2], ["goblin_brute", 0.5, 3]],
+	&"dead": [["skeleton", 5.0, 1], ["skeleton_archer", 2.0, 1], ["rotting_corpse", 2.5, 1], ["forest_wraith", 0.6, 2], ["skeleton_knight", 0.7, 3]],
+	&"spiders": [["spiderling", 4.0, 1], ["woodland_spider", 4.0, 1], ["venom_spider", 1.0, 2], ["webspinner", 0.7, 3], ["armored_spider", 0.6, 3]],
+	&"nature": [["rootling_wild", 4.0, 1], ["thornling", 2.0, 1], ["spore_crawler", 2.4, 1], ["corrupted_bloom", 2.0, 2], ["bramble_beast", 0.5, 3], ["corrupted_treant", 0.3, 4]],
+	&"orcs": [["orc_warrior", 4.0, 1], ["war_boar", 1.0, 2], ["orc_berserker", 1.0, 3], ["ogre", 0.5, 4], ["forest_troll", 0.5, 3]],
+	&"mire": [["mire_hopper", 4.0, 1], ["blood_leech", 2.0, 1], ["mire_spearman", 2.0, 1], ["venom_toad", 1.0, 2], ["river_stalker", 1.2, 2]],
+	&"beasts": [["wild_boar", 3.0, 1], ["wild_wolf", 3.0, 1], ["grizzly", 0.8, 2], ["dire_wolf", 0.8, 3]],
+}
+## How likely the next of a band is an elite, by zone (until there is one).
+const ELITES := [0.0, 0.01, 0.035, 0.06, 0.10]
+const ANIMALS := 0.2 ## of all who go alone are animals, whose land it may be
 
 var bands: Array[GoblinBand] = []
 var _rng := RandomNumberGenerator.new()
@@ -122,16 +133,18 @@ func send_stray() -> Array[Goblin]:
 			continue
 		if get_tree().get_nodes_in_group(&"monster").any(func(m: Node) -> bool: return (m as Node2D).global_position.distance_to(at) < STRAY_ROOM):
 			continue
-		var off := Vector2(cell).distance_to(Rect2(TownPlan.TOWN).get_center())
+		var zone := maxi(Territory.zone(Vector2(cell)), 1)
 		var kinds: Array[MonsterData] = []
 		var weights := PackedFloat32Array()
-		for row: Array in STRAYS:
-			if off >= row[2]:
+		for row: Array in STRAYS[&"beasts" if _rng.randf() < ANIMALS else Territory.people(Vector2(cell))]:
+			if zone >= int(row[2]):
 				kinds.append(load("res://data/monsters/%s.tres" % row[0]))
 				weights.append(row[1])
 		var job := {"kinds": [kinds[_rng.rand_weighted(weights)]], "had": 0}
-		if _rng.randf() < 0.18:
+		if _rng.randf() < 0.18 or job["kinds"][0].id == &"spiderling":
 			(job["kinds"] as Array).append(kinds[0])
+		if not GoblinMoves.fetch(job["kinds"][0]):
+			return none # (its pictures first; another time)
 		var number := _next
 		_next += 1
 		var out: Array[Goblin] = []
@@ -161,6 +174,10 @@ var _coming: Dictionary = {} ## {"kinds" still to come, "at", "number", "had" ho
 func _send() -> void:
 	var found := _find(5)
 	if not found.is_empty():
+		for kind in (found[0] as GoblinBand).kinds: # (their pictures first, one a time: a big sheet takes a moment to load)
+			if not GoblinMoves.fetch(kind):
+				_look = 0.1
+				return
 		_coming = {"kinds": (found[0] as GoblinBand).roll(_rng), "at": found[1], "number": _next, "had": 0}
 		_next += 1
 
@@ -192,19 +209,34 @@ func _find(tries: int, now: bool = false) -> Array:
 			continue
 		if get_tree().get_nodes_in_group(&"monster").any(func(m: Node) -> bool: return (m as Node2D).global_position.distance_to(at) < 260.0):
 			continue
-		var fits: Array[GoblinBand] = []
-		var weights := PackedFloat32Array()
-		for b in bands:
-			if not b.camp and off >= b.from_town + 60.0:
-				fits.append(b)
-				weights.append(b.weight)
+		var fits := fitting(Vector2(cell))
 		if fits.is_empty():
-			for b in bands:
-				if not b.camp and b.from_town <= 0.0:
-					fits.append(b)
-					weights.append(b.weight)
+			continue
+		var weights := PackedFloat32Array()
+		for b in fits:
+			weights.append(b.weight * _hour(b))
 		return [fits[_rng.rand_weighted(weights)], at]
 	return []
+
+
+## The bands that live at a tile.
+func fitting(tile: Vector2) -> Array[GoblinBand]:
+	var who := Territory.people(tile)
+	var zone := Territory.zone(tile)
+	var off := tile.distance_to(Rect2(TownPlan.TOWN).get_center())
+	var out: Array[GoblinBand] = []
+	for b in bands:
+		if not b.camp and b.faction == who and zone >= b.zones.x and zone <= b.zones.y and off >= b.from_town + (60.0 if b.from_town > 0.0 else 0.0):
+			out.append(b)
+	return out
+
+
+## Some like the night, some the rain.
+func _hour(b: GoblinBand) -> float:
+	var clock := get_node_or_null(^"/root/GameClock")
+	var dark := float(clock.call(&"darkness")) if clock else 0.0
+	var w := get_tree().get_first_node_in_group(&"weather") as Weather
+	return lerpf(1.0, b.night, dark) * lerpf(1.0, b.rain, clampf(w.rain, 0.0, 1.0) if w else 0.0)
 
 
 ## A band at a place, everybody on free ground round it.
@@ -227,7 +259,12 @@ func _one(job: Dictionary, at: Vector2, number: int, wild: bool) -> Goblin:
 	for tries in 12:
 		var spot := at + Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.75) * _rng.randf_range(4.0, 26.0 + 5.0 * int(job["had"]))
 		if spawner.is_free(spot) and spawner.is_free(spot + Vector2(0, -6)):
-			var g := spawner.spawn(kind, spot) as Goblin
+			var zone := Territory.zone(spot / 16.0) if wild else 0
+			var elite := 0
+			if wild and not kind.is_boss and kind.id != &"spiderling" and not job.has("elite") and _rng.randf() < float(ELITES[zone]):
+				elite = Elites.any(_rng, zone)
+				job["elite"] = true # (one in a band)
+			var g := spawner.spawn(kind, spot, -1, elite) as Goblin
 			g.band = number
 			if wild:
 				g.set_meta(&"wild", true)

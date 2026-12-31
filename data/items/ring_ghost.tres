@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ring_ghost.png" id="1_sb2vj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_h2hgl"]
+
+[resource]
+script = ExtResource("2_h2hgl")
+id = &"ring_ghost"
+display_name = "Wraith Ring"
+description = "It is only there when you look at it."
+icon = ExtResource("1_sb2vj")
+kind = 3
+slot = 8
+endurance = -1
+charm = {
+&"strike_dark": 2.0
+}

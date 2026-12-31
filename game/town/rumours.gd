@@ -7,10 +7,15 @@ extends Node
 
 const COST := 3 ## gold for the drink
 const DAYS := 3
-const HORDES: Array[StringName] = [&"war_band", &"witch_band", &"spears"] ## what is behind such tracks
+## What is seen of each people by somebody who came back.
+const TRACKS := {&"goblins": "goblin tracks", &"dead": "bones that walk", &"orcs": "orc tracks", &"nature": "purple mushrooms, as big as a dog,", &"mire": "wet tracks with long toes", &"beasts": "wolf tracks", &"spiders": "white webs in every tree"}
+## And of the giants.
+const GIANTS := {&"forgotten_knight": "A knight as high as a tree stands in the old graveyard. Don't wake him!", &"spider_broodmother": "There is a spider in the %s, bigger than my house. I am not joking!", &"ancient_treant": "A tree in the %s is walking. An old one. A very big one.",
+	&"ancient_grizzly": "You know that hill in the %s? It is not a hill. It is a bear.", &"ancient_shellback": "There is a turtle by the river, in the %s. Trees grow on its back!", &"drowned_king": "A king came out of the water in the %s. He has been dead a long time.",
+	&"orc_overlord": "All the orcs in the %s have one master now. He is as big as a tower."}
 const DENS := 2 ## at once
 const NEAR := 44.0 * 16.0 ## px from a hunter at which the den's beasts are really there
-const KINDS: Array[String] = ["chest", "den", "fish", "trade", "chest", "den"]
+const KINDS: Array[String] = ["chest", "den", "fish", "trade", "chest", "den", "giant"]
 const COMPASS: Array[String] = ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"]
 
 var town: Settlement
@@ -78,6 +83,8 @@ func make(only: String = "") -> String:
 				words = _chest()
 			"den":
 				words = _den()
+			"giant":
+				words = _giant()
 			"fish":
 				words = _fish()
 			"trade":
@@ -109,9 +116,30 @@ func _den() -> String:
 		var at := (TownPlan.SQUARE + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(75.0, 170.0)) * 16.0
 		if TownPlan.TOWN.grow(24).has_point(Home.tile_at(at)) or not wilds.is_open(at) or Fort.enclosed(get_tree(), at):
 			continue
-		marks.append({"at": at.round(), "id": HORDES[randi() % HORDES.size()], "until": _day() + DAYS})
-		return "I saw goblin tracks to the %s. Many feet! Be careful!" % way_to(at)
+		var hordes := GoblinHordes.of(get_tree())
+		var fits := hordes.fitting(at / 16.0).filter(func(b: GoblinBand) -> bool: return b.kinds.size() > 1) if hordes else []
+		if fits.is_empty():
+			continue
+		var band := fits[randi() % fits.size()] as GoblinBand
+		marks.append({"at": at.round(), "id": band.id, "until": _day() + DAYS})
+		return "I saw %s to the %s. Many of them! Be careful!" % [TRACKS[band.faction], way_to(at)]
 	return ""
+
+
+## Where one of the great ones is: it is on his map from then on.
+func _giant() -> String:
+	var camps := GoblinCamps.of(get_tree())
+	if camps == null:
+		return ""
+	var left := GoblinCamp.sites().filter(func(s: Dictionary) -> bool: return s.has("boss") and not camps.heard_of.has(s["i"]))
+	if left.is_empty():
+		return ""
+	left.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Vector2(a["at"]).distance_to(TownPlan.SQUARE) < Vector2(b["at"]).distance_to(TownPlan.SQUARE)) # (the nearest first)
+	var s: Dictionary = left[0]
+	camps.heard_of[s["i"]] = true
+	Coop.tell(&"gcamp", [&"heard", s["i"]])
+	var words: String = GIANTS[s["boss"]]
+	return words % way_to(GoblinCamp.middle(s)) if "%s" in words else words
 
 
 func _fish() -> String:

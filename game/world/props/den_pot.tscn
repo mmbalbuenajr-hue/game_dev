@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/den_pot.png" id="1_ca2kh"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_gc047"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vxk1k"]
+size = Vector2(54, 40)
+
+[node name="DenPot" type="Node2D" unique_id=1167546704]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1302105944]
+texture = ExtResource("1_ca2kh")
+centered = false
+offset = Vector2(-30, -2)
+
+[node name="Canopy" type="Area2D" parent="." unique_id=1232038354]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_gc047")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=599506030]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_vxk1k")

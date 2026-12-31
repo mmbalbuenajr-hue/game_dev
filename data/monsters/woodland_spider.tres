@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://game/monsters/goblins/goblin.gd" id="1_3pai0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_xxp7v"]
+[ext_resource type="Resource" path="res://data/items/spider_silk.tres" id="3_qgidf"]
+[ext_resource type="Resource" path="res://data/items/venom_gland.tres" id="4_cdh7g"]
+[ext_resource type="Script" path="res://game/monsters/monster_move.gd" id="5_tycji"]
+[ext_resource type="Script" path="res://game/monsters/monster_data.gd" id="6_yxfbu"]
+
+[sub_resource type="Resource" id="Resource_l0ey1"]
+script = ExtResource("5_tycji")
+id = &"bite"
+clip = "bite"
+damage = 8.0
+reach = 32.0
+cooldown = 1.2
+rest = 1.2
+poison = 1.5
+lunge = 120.0
+
+[sub_resource type="Resource" id="Resource_e5syt"]
+script = ExtResource("5_tycji")
+id = &"pounce"
+kind = 3
+clip = "pounce"
+damage = 10.0
+reach = 110.0
+width = 16.0
+from_range = 44.0
+to_range = 115.0
+cooldown = 6.0
+weight = 1.2
+rest = 1.4
+
+[resource]
+script = ExtResource("6_yxfbu")
+id = &"woodland_spider"
+display_name = "Woodland Spider"
+book_order = 79
+kind = "Spider"
+habitat = "Deep, dark wood"
+lore = "It built a very beautiful web. It would like you to come and look at it."
+advice = "When its front legs go up, it will jump. Fire is good against all of them."
+max_health = 34.0
+multipliers = {
+&"blood": 1.0,
+&"blunt": 1.4,
+&"bone": 1.0,
+&"dark": 1.0,
+&"earth": 1.0,
+&"fire": 1.8,
+&"frost": 1.5,
+&"holy": 1.1,
+&"lightning": 1.0,
+&"nature": 0.8,
+&"pierce": 1.0,
+&"poison": 0.1,
+&"slash": 1.1,
+&"water": 1.0,
+&"wind": 1.0
+}
+knockback = 135.0
+max_poise = 20.0
+poise_regen = 7.0
+vulnerable_time = 1.8
+stagger_resistance = 0.4
+interrupt_resistance = 0.9
+hurt_side = Rect2(-19, -22, 38, 22)
+hurt_front = Rect2(-17, -24, 34, 24)
+ground_side = Vector2(14, 6.5)
+ground_front = Vector2(14, 6.5)
+damage = 8.0
+chase_speed = 66.0
+aggro_radius = 125.0
+leash_radius = 340.0
+attack_range = 26.0
+brain = ExtResource("1_3pai0")
+body = "woodland"
+moves = Array[ExtResource("5_tycji")]([SubResource("Resource_l0ey1"), SubResource("Resource_e5syt")])
+faction = &"spiders"
+stance = "woodland"
+carries = "-"
+rows = PackedInt32Array()
+arms = PackedInt32Array()
+sizes = Vector2(0.92, 1.08)
+skins = Vector2(0, 0)
+bulk = 1
+sounds = "spider"
+bleeds = &"ichor"
+drop_items = Array[ExtResource("2_xxp7v")]([ExtResource("3_qgidf"), ExtResource("4_cdh7g")])
+drop_chances = PackedFloat32Array(0.7, 0.15)
+drop_min = PackedInt32Array(1, 1)
+drop_max = PackedInt32Array(2, 1)
+mirror_west = false
+shadow_width = 36.0
+bar_height = 32.0

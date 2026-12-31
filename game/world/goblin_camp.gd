@@ -1,12 +1,16 @@
 class_name GoblinCamp
 extends RefCounted
-## Where the goblins' camps are and what stands in them, the same for everyone (docs/goblins.md "Camps"). The wilds are cut into squares; most have one camp
-## somewhere dry, off the roads and well away from the town. WildsGen stamps them into the land (things, trodden, holds: asked from any thread, so `prepare`
+## Where the camps are and what stands in them, the same for everyone (docs/factions.md "Camps"): every people of the forest has its own (`of`), each with the
+## same eight sorts of pieces (`PREFIX`_tent, _lean, ...). The wilds are cut into squares; most have one camp somewhere dry, off the roads and well away from
+## the town; the Mireborn's stand on the banks. A few are the lair of a giant (`boss`). WildsGen stamps them into the land (things, trodden, holds: asked from any thread, so `prepare`
 ## works everything out once before); GoblinCamps is what goes on there.
 
 const SQUARE := 124 ## tiles
 const HALF := Vector2(17.0, 10.5) ## tiles: the clearing, half as wide and as deep
-const PROPS: Array[String] = ["goblin_tent", "goblin_lean", "goblin_totem", "goblin_tower", "goblin_wall", "goblin_pot", "goblin_loot", "goblin_cage"]
+const PIECES: Array[String] = ["tent", "lean", "totem", "tower", "wall", "pot", "loot", "cage"]
+const PREFIX := {&"goblins": "goblin", &"dead": "dead", &"orcs": "orc", &"nature": "grove", &"mire": "mire", &"beasts": "den", &"spiders": "web"}
+## Which plans a people builds after: small, middling, large.
+const BUILD := {&"goblins": ["glade", "ford", "large"], &"orcs": ["glade", "ford", "large"], &"mire": ["glade", "ford", "large"], &"dead": ["yard", "yard", "yard_large"], &"nature": ["grove", "grove", "grove_large"], &"beasts": ["den", "den", "den"], &"spiders": ["nest", "nest", "nest_large"]}
 ## What stands there: [piece, px from the middle, turned round]. The pot is where they sit, the first tent (or lean-to) the chief's.
 const PLANS := {
 	"large": [["tent", 4, -52, false], ["lean", -126, -46, false], ["lean", 128, -44, true], ["totem", 82, -58, false], ["loot", -74, -50, false], ["tower", -206, 14, false], ["cage", 196, 6, false], ["pot", 8, 4, false],
@@ -16,6 +20,22 @@ const PLANS := {
 		["wall", -132, -72, false], ["wall", -76, -100, true], ["wall", -20, -108, false], ["wall", 36, -104, true], ["wall", 92, -90, false], ["wall", -170, 24, true]],
 	"ford": [["tent", -40, -46, true], ["lean", 78, -52, true], ["totem", 34, -44, false], ["loot", 124, -34, false], ["pot", -6, 16, false], ["tower", 176, 20, true], ["cage", -150, 0, false],
 		["wall", -140, -84, false], ["wall", 60, -100, true], ["wall", 116, -92, false], ["wall", -196, 40, true], ["wall", 60, 110, false], ["wall", 4, 116, true]],
+	"yard": [["tent", 0, -62, false], ["lean", -98, -32, false], ["lean", 104, -40, true], ["totem", 66, -72, false], ["loot", -66, -70, false], ["pot", 0, 12, false], ["tower", -156, -58, false], ["cage", 158, 22, false],
+		["wall", -110, 52, false], ["wall", 98, 62, true], ["wall", -30, 104, true], ["wall", 170, -44, false]],
+	"yard_large": [["tent", -6, -70, false], ["lean", -88, -26, false], ["lean", 92, -30, true], ["lean", 30, 84, false], ["totem", 74, -80, false], ["totem", -84, -84, true], ["loot", -150, -56, false], ["pot", 0, 10, false], ["tower", -208, -20, false], ["tower", 204, -36, true], ["cage", 160, 50, false],
+		["wall", -128, 58, false], ["wall", 104, 92, true], ["wall", -56, 112, true], ["wall", 146, -88, false], ["wall", -216, 58, true], ["wall", 224, 34, false]],
+	"grove": [["tent", 0, -60, false], ["totem", -98, -50, false], ["lean", 104, -36, false], ["loot", 70, -78, true], ["pot", -44, 26, false], ["pot", 120, 38, true], ["cage", 48, 34, false], ["cage", -128, 26, true],
+		["wall", -150, -62, false], ["wall", 158, -48, true], ["wall", 0, 104, false], ["wall", -88, 92, true]],
+	"grove_large": [["tent", 6, -66, false], ["totem", -92, -62, false], ["totem", 100, -70, true], ["tower", -190, -10, false], ["lean", 170, -28, false], ["lean", -64, 74, true], ["loot", 148, -78, true], ["pot", -40, 20, false], ["pot", 126, 48, true], ["pot", -138, 60, false], ["cage", 54, 30, false], ["cage", -120, 8, true], ["cage", 20, 96, false],
+		["wall", -160, -72, false], ["wall", 214, 6, true], ["wall", 84, 108, false], ["wall", -196, 64, true]],
+	"den": [["tent", 0, -64, false], ["lean", -118, -24, false], ["totem", 96, -52, false], ["tower", 158, -22, true], ["loot", 62, -30, false], ["pot", -52, 26, false], ["pot", 104, 50, true], ["cage", 22, 34, false], ["cage", -112, 52, true],
+		["wall", -160, -60, false], ["wall", 128, -86, true], ["wall", -30, 108, false]],
+	"nest": [["tent", 0, -62, false], ["totem", -96, -44, false], ["tower", 104, -44, false], ["lean", -138, 18, false], ["loot", 66, -30, true], ["pot", -46, 24, false], ["pot", 118, 34, true], ["cage", 38, 44, false], ["cage", -86, 72, true],
+		["wall", -150, -66, false], ["wall", 162, -60, true], ["wall", 0, 106, false]],
+	"nest_large": [["tent", 0, -68, false], ["totem", -92, -58, false], ["totem", 190, 24, true], ["tower", 100, -62, false], ["tower", -186, -14, true], ["lean", -140, 48, false], ["lean", 160, -44, true], ["loot", 58, -34, true], ["pot", -46, 18, false], ["pot", 116, 36, true], ["pot", -10, 84, false], ["pot", -110, 8, true], ["cage", 44, 40, false], ["cage", -78, 86, true], ["cage", 150, 84, false],
+		["wall", -150, -80, false], ["wall", 214, -30, true], ["wall", 64, 112, false], ["wall", -210, 50, true]],
+	"none": [],
+	"lair": [["totem", -196, -58, false], ["totem", 200, -56, true], ["tower", -120, -98, false], ["tower", 128, -100, true], ["loot", 0, -108, false], ["lean", -212, 40, false], ["cage", 214, 46, true], ["wall", -60, -112, false], ["wall", 62, -114, true], ["wall", -170, 92, true], ["wall", 172, 96, false]],
 }
 
 static var _sites: Dictionary = {} # square -> {at: Vector2i, plan, i}
@@ -25,6 +45,7 @@ static var _edge := FastNoiseLite.new()
 
 
 static func prepare(gen: WildsGen) -> void:
+	Territory.prepare(gen)
 	if not _list.is_empty():
 		return
 	_edge.seed = 77
@@ -35,25 +56,62 @@ static func prepare(gen: WildsGen) -> void:
 		for x in range(floori(float(land.position.x) / SQUARE), ceili(float(land.end.x) / SQUARE)):
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash([WildsGen.SEED, "goblins", x, y])
-			if rng.randf() > 0.86:
+			if rng.randf() > 0.9:
 				continue
-			for n in 18:
+			var by_water := rng.randf() < 0.3
+			for n in 96:
 				var at := Vector2i(rng.randi_range(x * SQUARE + 20, (x + 1) * SQUARE - 20), rng.randi_range(y * SQUARE + 14, (y + 1) * SQUARE - 14))
-				if not land.grow(-26).has_point(at) or WildsGen.CORE.grow(20).has_point(at) or Vector2(at).distance_to(OldGraveyard.AT.get_center()) < 46.0:
+				if not land.grow(-26).has_point(at) or WildsGen.CORE.grow(20).has_point(at) or TownPlan.TOWN.grow(60).has_point(at) or Vector2(at).distance_to(OldGraveyard.AT.get_center()) < 46.0:
+					continue
+				var bank := INF # tiles from the clearing's edge to the water
+				for k in 16:
+					bank = minf(bank, gen.shore(Vector2(at) + Vector2.from_angle(TAU * k / 16.0) * (HALF + Vector2(3.5, 3.5))))
+				if by_water and n < 70 and bank > 5.0: # (first of all somewhere on a bank, if there is one)
 					continue
 				var dry := gen.shore(Vector2(at)) > 13.0 and gen.road(Vector2(at)) > 13.0
 				for k in 10:
 					var p := Vector2(at) + Vector2.from_angle(TAU * k / 10.0) * (HALF + Vector2(1.5, 1.5))
-					dry = dry and gen.shore(p) > 2.5 and gen.road(p) > 4.0
+					dry = dry and gen.shore(p) > (0.9 if by_water else 2.5) and gen.road(p) > 4.0
 				if not dry:
 					continue
-				var far := Vector2(at).distance_to(town)
-				var plan: String = "large" if rng.randf() < (0.25 if far < 260.0 else 0.6) else ["glade", "ford"][rng.randi() % 2]
-				_sites[Vector2i(x, y)] = {"at": at, "plan": plan, "turned": rng.randf() < 0.5, "i": _list.size()}
+				var zone := maxi(Territory.zone(Vector2(at)), 1)
+				var who := &"mire" if by_water and bank < 5.0 else Territory.dry_people(Vector2(at))
+				var size := 2 if rng.randf() < [0.0, 0.1, 0.3, 0.55, 0.75][zone] else rng.randi() % 2
+				_sites[Vector2i(x, y)] = {"at": at, "plan": BUILD[who][size], "turned": rng.randf() < 0.5, "i": _list.size(), "of": who, "zone": zone, "size": size,
+					"tier": clampi(zone + size - 1, 1, 5), "bank": bank}
 				_list.append(_sites[Vector2i(x, y)])
 				break
+	_give_lairs(town)
+	_list.append({"at": Vector2i(-42, 92), "plan": "none", "turned": false, "i": _list.size(), "of": &"dead", "zone": 3, "size": 2, "tier": 5, "bank": 99.0, "boss": &"forgotten_knight"}) # (he stands in the old graveyard: nothing of his own there)
 	for s: Dictionary in _list:
 		_things[s["i"]] = _lay(s)
+
+
+## The giants get the places that suit them best: of their own people, about as far out as they should be, away from each other.
+static func _give_lairs(town: Vector2) -> void:
+	var wanted := Territory.lairs()
+	var given: Array = [OldGraveyard.AT.get_center()]
+	for boss: String in wanted:
+		var q: Array = wanted[boss]
+		var best := -INF
+		var got := {}
+		for s: Dictionary in _list:
+			if s.has("boss") or (q[0] == "mire") != (s["of"] == &"mire"):
+				continue
+			var at := Vector2(s["at"])
+			var fits := -absf(at.distance_to(town) - float(q[2])) - (0.0 if String(s["of"]) == q[0] else 130.0) - maxf(float(q[1]) - float(s["zone"]), 0.0) * 160.0
+			for g: Vector2 in given:
+				fits -= maxf(170.0 - g.distance_to(at), 0.0) * 2.0
+			if fits > best:
+				best = fits
+				got = s
+		if not got.is_empty():
+			got["of"] = StringName(String(q[0]))
+			got["boss"] = StringName(boss)
+			got["plan"] = "lair" if boss != "orc_overlord" else "large"
+			got["tier"] = 5
+			got["size"] = 2
+			given.append(Vector2(got["at"]))
 
 
 static func sites() -> Array:
@@ -93,7 +151,7 @@ static func middle(s: Dictionary) -> Vector2:
 ## Where a piece of it stands (the first of its sort); INF: it has none.
 static func spot(s: Dictionary, piece: String) -> Vector2:
 	for t: Array in _things[s["i"]]:
-		if t[0] == "goblin_" + piece:
+		if t[0] == PREFIX[s["of"]] + "_" + piece:
 			return t[1]
 	return Vector2.INF
 
@@ -107,5 +165,5 @@ static func _lay(s: Dictionary) -> Array:
 	var side := -1.0 if s["turned"] else 1.0
 	for q: Array in PLANS[s["plan"]]:
 		var at := middle(s) + Vector2(q[1] * side, q[2])
-		out.append(["goblin_" + String(q[0]), at, bool(q[3]) != bool(s["turned"]), Vector2i((at / 16.0).floor())])
+		out.append([PREFIX[s["of"]] + "_" + String(q[0]), at, bool(q[3]) != bool(s["turned"]), Vector2i((at / 16.0).floor())])
 	return out

@@ -17,6 +17,9 @@ static var goal: float = 1.0 ## the step it is heading for
 static var close: bool = false ## he talks to somebody: the view goes in (Conversation)
 static var aloft: bool = false ## he flies: the land lies far below (Mount), whatever step he chose
 
+static var giant: Node2D ## something as high as a tree is after him: the view goes a step or two out, and up toward it (`toward_giant`)
+static var _lean := Vector2.ZERO
+
 var camera: Camera2D
 var _wait: float = 0.0
 var _save_left: float = 0.0
@@ -61,10 +64,29 @@ static func fill(p: CPUParticles2D, amount: int, shrink: bool = false) -> void:
 		p.emitting = on
 
 
+static func faces_giant() -> bool:
+	return is_instance_valid(giant) and giant.is_inside_tree()
+
+
+## How far the view is moved so that he and the giant's head are both in it (whole px, gliding).
+static func toward_giant(from: Vector2, delta: float) -> Vector2:
+	var to := Vector2.ZERO
+	if faces_giant():
+		to = ((giant.global_position + Vector2(0, -115) - from) * 0.5).limit_length(125.0)
+	if _lean == to:
+		return to
+	_lean = _lean.lerp(to, 1.0 - exp(-2.6 * delta))
+	if _lean.distance_to(to) < 0.6:
+		_lean = to
+	return _lean.round()
+
+
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	aloft = false
 	close = false
+	giant = null
+	_lean = Vector2.ZERO
 	goal = _nearest(GameSettings.zoom())
 	now = goal
 	_apply()
@@ -98,7 +120,7 @@ func _process(delta: float) -> void:
 		_save_left -= delta
 		if _save_left <= 0.0:
 			GameSettings.set_zoom(goal)
-	var to := minf(goal, sky(get_viewport().get_stretch_transform().get_scale().x)) if aloft else (_nearest(NEAREST) if close else goal)
+	var to := minf(goal, sky(get_viewport().get_stretch_transform().get_scale().x)) if aloft else (_nearest(NEAREST) if close else (minf(goal, _nearest(0.72)) if faces_giant() else goal))
 	if now == to:
 		_soaring = aloft or close
 		return

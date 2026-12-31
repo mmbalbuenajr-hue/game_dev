@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/goblin_camp/web_loot.png" id="1_s4qn7"]
+[ext_resource type="Script" path="res://game/world/canopy_fader.gd" id="2_w1ek4"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_e455y"]
+points = PackedVector2Array(-23, 0, 23, 0, 23, -11, 21, -13, -21, -13, -23, -11)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n2o1v"]
+size = Vector2(52, 26)
+
+[node name="WebLoot" type="Node2D" unique_id=1415384596]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1712340383]
+texture = ExtResource("1_s4qn7")
+centered = false
+offset = Vector2(-29, -43)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=688816574]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1477353295]
+shape = SubResource("ConvexPolygonShape2D_e455y")
+
+[node name="Canopy" type="Area2D" parent="." unique_id=209019114]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_w1ek4")
+
+[node name="Cover" type="CollisionShape2D" parent="Canopy" unique_id=507977618]
+position = Vector2(0, -26)
+shape = SubResource("RectangleShape2D_n2o1v")
