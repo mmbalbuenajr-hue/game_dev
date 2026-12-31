@@ -527,6 +527,8 @@ static func meadow(key: Vector2i, data: Dictionary, rules: Dictionary, wet: Dict
 			continue
 		if _ragged(cell, noise.get_noise_2d(cell.x, cell.y) - float(rules["threshold"]), int(Puddles.DIRT_CORNERS.get(t[1], 4))):
 			continue
+		if Lairland.bare(Vector2(cell)):
+			continue
 		var base := (Vector2(cell * 16) + Vector2(8, 8) + Vector2(rng.randf_range(-6, 6), rng.randf_range(-1, 9))).round()
 		var flip := rng.randf() < 0.5
 		var dry := true
@@ -577,6 +579,7 @@ func _plant(chunk: Node2D, cell: Vector2i, base: Vector2, flip: bool) -> void:
 	s.flip_h = flip
 	s.material = _material
 	s.position = base
+	s.self_modulate = Lairland.tinted(Vector2(cell))
 	chunk.add_child(s)
 	_cells[cell] = s
 

@@ -57,6 +57,9 @@ static func zone(at: Vector2) -> int:
 static func people(at: Vector2) -> StringName:
 	if _book.is_empty() or _gen == null:
 		return &"goblins"
+	var here := Lairland.at(at)
+	if here[1] > 0.22: # a giant's land
+		return StringName(String(_book["lairs"].get(String(here[0]), ["dead"])[0]))
 	if zone(at) >= int(_book["water"]["zone"]) and wet(at):
 		return &"mire"
 	return dry_people(at)

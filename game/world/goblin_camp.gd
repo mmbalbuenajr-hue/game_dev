@@ -83,6 +83,15 @@ static func prepare(gen: WildsGen) -> void:
 				break
 	_give_lairs(town)
 	_list.append({"at": Vector2i(-42, 92), "plan": "none", "turned": false, "i": _list.size(), "of": &"dead", "zone": 3, "size": 2, "tier": 5, "bank": 99.0, "boss": &"forgotten_knight"}) # (he stands in the old graveyard: nothing of his own there)
+	Lairland.prepare(_list)
+	for s: Dictionary in _list: # whoever camps in a giant's land is of his people (the Mireborn only by the water)
+		var here := Lairland.at(Vector2(s["at"]))
+		if s.has("boss") or here[1] < 0.2:
+			continue
+		var who := Territory.people(Vector2(s["at"]))
+		if who != &"mire" and s["of"] != &"mire":
+			s["of"] = who
+			s["plan"] = BUILD[who][s["size"]]
 	for s: Dictionary in _list:
 		_things[s["i"]] = _lay(s)
 

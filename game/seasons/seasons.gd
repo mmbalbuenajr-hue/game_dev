@@ -16,6 +16,7 @@ const FOLDER := "res://data/seasons/%s.tres"
 const ART := "res://assets/art/seasons/%s/%s.png"
 const GROUND_ART := "ground"
 const GROUND_NOISE := preload("res://assets/art/tilesets/forest/ground_noise.png")
+const LAIR_GROUNDS := preload("res://assets/art/environment/lairs/grounds.png")
 const GROUND_SHADER := preload("res://game/seasons/ground.gdshader")
 const DECOR := {&"spring": 1, &"summer": 2, &"autumn": 3, &"winter": 4, &"long_dusk": 5}
 const PARTS_DIR := "res://assets/art/"
@@ -86,6 +87,8 @@ func _start() -> void:
 		var source := ground.tile_set.get_source(ground.tile_set.get_source_id(0)) as TileSetAtlasSource
 		_ground.set_shader_parameter(&"stride", 18.0 if source.use_texture_padding else 16.0)
 		_ground.set_shader_parameter(&"noise", GROUND_NOISE)
+		_ground.set_shader_parameter(&"lair_floor", LAIR_GROUNDS)
+		_ground.set_shader_parameter(&"lairs", Lairland.for_shader())
 		ground.material = _ground
 	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	_waters = get_tree().get_first_node_in_group(&"fishing_waters") as FishingWaters
@@ -210,7 +213,7 @@ static func kinds_of(usual: Texture2D) -> Array[Texture2D]:
 	var path := usual.resource_path
 	if not _kinds.has(path):
 		var out: Array[Texture2D] = [usual]
-		if path.contains("/environment/forest/"):
+		if path.contains("/environment/forest/") or path.contains("/environment/lairs/"):
 			for tail: String in ["_b", "_c"]:
 				var more := path.get_basename() + tail + ".png"
 				if not ResourceLoader.exists(more):

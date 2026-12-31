@@ -581,6 +581,10 @@ func _make(p: Array) -> Node2D:
 		var sprite := node.get_node(^"Sprite") as Sprite2D
 		sprite.flip_h = true
 		sprite.offset.x = -(sprite.texture.get_width() + sprite.offset.x)
+	if WildsGen.is_plant(prop):
+		var light := Lairland.tinted((p[1] as Vector2) / 16.0)
+		if light != Color.WHITE:
+			(node.get_node(^"Sprite") as Sprite2D).self_modulate = light
 	if prop.begins_with("grass_clump"):
 		node.add_to_group(&"ground_cover")
 	return node

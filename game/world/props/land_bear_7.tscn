@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_3tuq7"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_bear_7.png" id="2_wawbn"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_w7xvw"]
+points = PackedVector2Array(-18, -10, 19, -10, 23, -7, 16, -1, 9, 0, -12, 0, -15, -1, -21, -6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fy3hi"]
+size = Vector2(50, 16)
+
+[node name="LandBear7" type="Node2D" unique_id=882397736]
+script = ExtResource("1_3tuq7")
+tool = &"pickaxe"
+hits = 4
+drop_items = Array[StringName]([&"stones"])
+drop_min = PackedInt32Array(3)
+drop_max = PackedInt32Array(5)
+fx = &"stone"
+height = 29.0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1149728921]
+texture = ExtResource("2_wawbn")
+centered = false
+offset = Vector2(-25, -29)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=474740420]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=397821834]
+shape = SubResource("ConvexPolygonShape2D_w7xvw")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=493733984]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=381060518]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_fy3hi")

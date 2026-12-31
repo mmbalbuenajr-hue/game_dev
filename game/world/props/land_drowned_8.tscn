@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_m4dp5"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_drowned_8.png" id="2_8bqtu"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_w2lma"]
+points = PackedVector2Array(-20, -4, -17, -7, 17, -7, 21, 0, -20, 0)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fjhot"]
+size = Vector2(46, 13)
+
+[node name="LandDrowned8" type="Node2D" unique_id=1782483875]
+script = ExtResource("1_m4dp5")
+tool = &"axe"
+hits = 3
+drop_items = Array[StringName]([&"logs"])
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(3)
+height = 22.0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=274930098]
+texture = ExtResource("2_8bqtu")
+centered = false
+offset = Vector2(-25, -22)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1847665315]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=765868611]
+shape = SubResource("ConvexPolygonShape2D_w2lma")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1561343886]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=40251529]
+position = Vector2(0, -6.5)
+shape = SubResource("RectangleShape2D_fjhot")

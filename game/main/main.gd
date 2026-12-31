@@ -17,6 +17,7 @@ func _ready() -> void:
 	add_child(OldGraveyard.new())
 	add_child(GoblinHordes.new())
 	add_child(GoblinCamps.new())
+	add_child(LairAir.new())
 	$HUD.add_child(RelationDebugPanel.new())
 	$HUD.add_child(FactionDebugPanel.new())
 	$HUD.add_child(RigBench.new())

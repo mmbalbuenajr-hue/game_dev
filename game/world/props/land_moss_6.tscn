@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_77mg6"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_hix35"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_moss_6.png" id="3_xiiit"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="4_dbxm4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/leaves_rustle.tres" id="5_ie4s7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ti75x"]
+shader = ExtResource("2_hix35")
+shader_parameter/strength = 1.5
+shader_parameter/speed = 1.3
+shader_parameter/rigid = 0.15
+shader_parameter/rustle = 0.6
+shader_parameter/give = 1.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5abm1"]
+size = Vector2(23, 21)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s0bwa"]
+size = Vector2(22, 8)
+
+[node name="LandMoss6" type="Node2D" unique_id=1337755506]
+script = ExtResource("1_77mg6")
+tool = &"any"
+drop_items = Array[StringName]([&"plant_fiber"])
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(2)
+fx = &"leaf"
+height = 28.0
+metadata/habitat = "plant"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1578159268]
+material = SubResource("ShaderMaterial_ti75x")
+texture = ExtResource("3_xiiit")
+centered = false
+offset = Vector2(-17, -28)
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1548533075]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1668085005]
+position = Vector2(0, -10.5)
+shape = SubResource("RectangleShape2D_5abm1")
+
+[node name="Reactor" type="Area2D" parent="." unique_id=825861365]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_dbxm4")
+bend = 0.32
+kick = 2.2
+sound = ExtResource("5_ie4s7")
+sound_db = -3.0
+
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=844679948]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_s0bwa")

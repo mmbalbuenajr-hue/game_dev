@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_gn3ee"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_moss_8.png" id="2_xdtfc"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_a6p1m"]
+points = PackedVector2Array(-17, -5, -13, -9, 16, -9, 17, -3, 16, -1, 12, 0, -11, 0, -15, -1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_36gh1"]
+size = Vector2(38, 15)
+
+[node name="LandMoss8" type="Node2D" unique_id=2109483238]
+script = ExtResource("1_gn3ee")
+tool = &"axe"
+hits = 3
+drop_items = Array[StringName]([&"logs"])
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(3)
+height = 26.0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1476801214]
+texture = ExtResource("2_xdtfc")
+centered = false
+offset = Vector2(-21, -26)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1805428275]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1524916385]
+shape = SubResource("ConvexPolygonShape2D_a6p1m")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1738815166]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=737350308]
+position = Vector2(0, -7.5)
+shape = SubResource("RectangleShape2D_36gh1")

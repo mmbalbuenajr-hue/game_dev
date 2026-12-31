@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_12814"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_ash_3.png" id="2_htvm4"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_7a6b6"]
+points = PackedVector2Array(-9, -7, -3, -10, 10, -10, 14, 0, -12, 0)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ojhcr"]
+size = Vector2(32, 16)
+
+[node name="LandAsh3" type="Node2D" unique_id=2045268170]
+script = ExtResource("1_12814")
+tool = &"any"
+hits = 2
+drop_items = Array[StringName]([&"sticks"])
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(2)
+fx = &"twig"
+height = 29.0
+metadata/habitat = "plant"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1879813357]
+texture = ExtResource("2_htvm4")
+centered = false
+offset = Vector2(-20, -29)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=857117245]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1828569292]
+shape = SubResource("ConvexPolygonShape2D_7a6b6")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1960510186]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1222004098]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_ojhcr")

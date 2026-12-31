@@ -28,4 +28,7 @@ func _process(_delta: float) -> void:
 	if _weather:
 		color *= _weather.tint() # dimmer, bluer light under clouds and rain
 		color = color.lerp(lightning_color, _weather.flash() * GameClock.darkness()) # a stroke lights the night
+	var air := LairAir.of(get_tree())
+	if air:
+		color *= air.tint() # near a giant's lair
 	color.a = 1.0

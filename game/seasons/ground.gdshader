@@ -11,6 +11,8 @@ uniform sampler2D noise : filter_linear, repeat_enable; // R blobs, G how an edg
 uniform int decor_a = 0; // 0 nothing, 1 spring, 2 summer, 3 autumn, 4 winter, 5 The Long Dusk
 uniform int decor_b = 0;
 uniform float turn = 1.0;
+uniform sampler2D lair_floor : filter_nearest, repeat_disable; // the grounds of the giants' lands (Lairland), 128 px each
+uniform vec4 lairs[7]; // middle, how far, which ground
 uniform float stride = 18.0; // px a tile takes up in TEXTURE (16 and its padding)
 
 varying vec2 world;
@@ -170,6 +172,34 @@ vec3 ground(sampler2D look, int kind, vec2 px, float g, vec4 rock) {
 	return rock.a > 0.0 ? c : decorate(c, kind, px, grass ? 1.0 : 0.0);
 }
 
+// Round a giant's lair the ground turns into his, in ragged patches, more of them the nearer (Lairland.at says the same for what grows).
+vec3 lairland(vec3 c, vec2 px, float g, vec4 rock) {
+	for (int i = 0; i < 7; i++) {
+		float d = distance(px, lairs[i].xy);
+		if (d > lairs[i].z) {
+			continue;
+		}
+		float s = clamp(1.0 - (d - 208.0) / (lairs[i].z - 208.0), 0.0, 1.0);
+		float n = blobs(px / 58.0 + 21.0) * 0.52 + texture(noise, px / 520.0 + 0.3).g * 0.34 + hash(px + 11.0) * 0.14;
+		float lies = s * 1.05 - n * 0.86;
+		if (lies < 0.0 || rock.a > 0.0) {
+			return c;
+		}
+		vec3 his = texture(lair_floor, (mod(px, 128.0) + 0.5 + vec2(128.0 * lairs[i].w, 0.0)) / vec2(896.0, 128.0)).rgb;
+		float tone = texture(noise, px / 1100.0).a - 0.5;
+		his *= 1.0 + tone * 0.30;
+		if (g < 0.5) { // the trodden earth keeps some of its own color
+			his = mix(his, c, 0.45);
+		}
+		if (lies < 0.03) {
+			his *= 0.86;
+		}
+		bool snowy = decor_b == 4 && turn > 0.5;
+		return snowy ? mix(his, c, 0.62) : mix(c, his, 0.92);
+	}
+	return c;
+}
+
 void fragment() {
 	vec2 px = floor(world);
 	vec2 local = px - floor(px / 16.0) * 16.0;
@@ -186,5 +216,5 @@ void fragment() {
 		float n = blobs(px / 46.0) * 0.6 + blobs(px / 17.0 + 3.0) * 0.28 + hash(px) * 0.12;
 		turned = n * 0.98 + 0.01 < turn;
 	}
-	COLOR = vec4(turned ? ground(look_b, decor_b, px, g, rock) : ground(look_a, decor_a, px, g, rock), 1.0);
+	COLOR = vec4(lairland(turned ? ground(look_b, decor_b, px, g, rock) : ground(look_a, decor_a, px, g, rock), px, g, rock), 1.0);
 }

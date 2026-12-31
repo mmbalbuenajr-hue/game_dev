@@ -47,6 +47,29 @@ OCCUPIED -> ALERTED (one saw him) -> ENGAGED (from tier 4 on more run out, once)
 Plunder: the common heap (`PLUNDER`), the people's own things (`OWN`), blood shards from tier 4.
 A giant's lair is such a camp with `boss`; a rumour in the tavern puts it on the map (`heard_of`).
 
+## Lairlands
+
+The forest round a giant's lair is his, and says so long before he is seen (`Lairland`, `game/world/lairland.gd`): from 68 tiles away (the Forgotten Knight's
+42) it turns, a little at first, all of it by the lair. `Lairland.at(tile)` gives `[giant, 0..1]`, worked out from the seed, from any thread.
+
+| Giant | Land | Trees and things | In the air |
+|---|---|---|---|
+| Broodmother | The White Wood | cobwebs, then cocoons, then whole trees spun in | threads |
+| Ancient Treant | The Weeping Grove | leaves turn purple, trunks split, roots | spores |
+| Ancient Grizzly | The Old Valley | old pines with claw marks, snapped giants, torn logs | needles |
+| Shellback | The Mossback Fen | willows, moss curtains, stilt roots | midges |
+| Drowned King | The Drowned Shore | waterweed, bleached and barnacled trees, wrecks | mist |
+| Orc Overlord | The Black Field | scorched, burnt, hung with shields and skulls | ash, embers |
+| Forgotten Knight | The Silent Rows | yews, silver birches, crows, a tree grown round a statue | cold lights |
+
+- `WildsGen` puts his trees (four stages, `land_<id>_tree_1..4`) and things (`land_<id>_1..8`) instead of common ones; common grass gives way (`bare`), and what
+  still grows takes on his color (`tinted`). Trees can be felled and grow back, rocks mined, bushes cut like all others.
+- The ground: `lairland()` in `ground.gdshader`, patches of `lairs/grounds.png`; under snow only a hint of it.
+- `LairAir` (made by Main): what is in the air, sounds far off (louder and oftener nearer), the light's color (`DayNight`), the land's name when he comes in.
+- His people go there (`Territory.people`) and any camp there is theirs. The maps show the land's name (`Lairland.name_at`).
+- Pictures: `tools/make_lair_art.py` (OpenArt sheets, `assets/art/environment/lairs/SOURCE.md`), then `make_forest_catalog.py` and `forest_props_builder.gd`.
+- A new giant: a line in `Lairland.LANDS`, a sheet, one more ground (and `lairs[7]` in the shader).
+
 ## Elites
 `Elites.ALL`: Armored, Frenzied, Venomous, Frozen, Burning, Regenerating, Commander, Explosive, Vampiric, Electrified, Shielded, Bloodbound, Summoner, Corrupted. At most one a band, more often further out (`GoblinHordes.ELITES`). A ring at his
 feet, bits that rise, his name over the bar. `Monster.data` is then his own numbers; **the kind is `Monster.kin`** (use it wherever kinds are compared).

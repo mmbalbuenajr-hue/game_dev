@@ -30,6 +30,7 @@ func _go() -> void:
 	player.health = 1e7
 	_data()
 	_land()
+	_lairland()
 	await _clear()
 	await _every_kind()
 	await _elites()
@@ -40,6 +41,48 @@ func _go() -> void:
 	await _camps()
 	print("FACTIONS TEST: ", "PASS" if _failed == 0 else "%d FAILED" % _failed)
 	quit(1 if _failed else 0)
+
+
+## The land turns toward a giant's lair (Lairland): more of it the nearer, his people in it, every picture there.
+func _lairland() -> void:
+	for prop in Lairland.props():
+		if not ResourceLoader.exists("res://game/world/props/%s.tscn" % prop):
+			_check(false, "%s has a scene" % prop)
+	var gen := Wilds.of(self).gen
+	var lairs := 0
+	for s: Dictionary in GoblinCamp.sites():
+		if not s.has("boss"):
+			continue
+		lairs += 1
+		var mid := Vector2(s["at"])
+		var id := "land_%s_" % Lairland.LANDS[s["boss"]]["id"]
+		var share: Array = []
+		var stage: Array = []
+		for ring: Vector2 in [Vector2(14, 28), Vector2(28, 42), Vector2(42, 68)]:
+			ring *= float(Lairland.REACH.get(s["boss"], Lairland.FAR)) / Lairland.FAR
+			var his := 0.0
+			var all := 0.0
+			var how := 0.0
+			for y in range(floori((mid.y - ring.y) / 24.0), ceili((mid.y + ring.y) / 24.0)):
+				for x in range(floori((mid.x - ring.y) / 24.0), ceili((mid.x + ring.y) / 24.0)):
+					if not Wilds._has_wild(Vector2i(x, y)):
+						continue
+					for q: Array in Wilds.of(self).data(Vector2i(x, y))["props"]:
+						var d := (q[1] as Vector2 / 16.0).distance_to(mid)
+						if d > ring.x and d < ring.y and WildsGen.is_tree(q[0]):
+							all += 1.0
+							if (q[0] as String).begins_with(id):
+								his += 1.0
+								how += float((q[0] as String).right(1))
+			share.append(his / maxf(all, 1.0))
+			stage.append(how / maxf(his, 1.0))
+		_check((share[0] > 0.75 and share[0] > share[1] or s["boss"] == &"forgotten_knight") and share[1] > share[2] and share[2] > 0.03, "%s: its trees grow thicker toward the lair (%.2f %.2f %.2f)" % [s["boss"], share[2], share[1], share[0]])
+		# (the old graveyard keeps the trees it has)
+		_check(stage[0] > stage[1] and stage[1] > stage[2], "and stranger (%.1f %.1f %.1f)" % [stage[2], stage[1], stage[0]])
+		_check(Lairland.strength(mid) > 0.99 and Territory.people(mid + Vector2(16, 0)) == s["of"], "all of it is his there")
+	_check(lairs == 7 and Lairland.for_shader().size() == 7, "seven lairs have a land")
+	_check(Lairland.strength(Vector2(136, 108)) == 0.0 and Lairland.tinted(Vector2(136, 108)) == Color.WHITE, "the town is as it always was")
+	_check(gen.chunk(Vector2i(9, 21))["props"].size() == gen.chunk(Vector2i(9, 21))["props"].size(), "and it is the same each time")
 
 
 func _clear(at: Vector2 = Vector2(236, 158) * 16.0) -> void:

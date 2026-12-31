@@ -179,7 +179,7 @@ func _broke_unseen(pos: Vector2, broke: bool) -> void:
 	if not broke or wilds == null or wilds.is_loaded(pos):
 		return
 	var prop := wilds.prop_at(pos)
-	if not prop.is_empty() and not regrowth.broke(pos, prop[0], prop[2], (prop[0] as String) in WildsGen.TREES):
+	if not prop.is_empty() and not regrowth.broke(pos, prop[0], prop[2], WildsGen.is_tree(prop[0])):
 		_broken.append(pos)
 
 

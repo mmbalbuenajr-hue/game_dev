@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_1eym7"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_drowned_3.png" id="2_3h8cs"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_sk58s"]
+points = PackedVector2Array(-19, -2, -2, -9, 4, -9, 17, -1, 17, 0, -15, 0)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kof3l"]
+size = Vector2(42, 15)
+
+[node name="LandDrowned3" type="Node2D" unique_id=277868635]
+script = ExtResource("1_1eym7")
+tool = &"any"
+hits = 2
+drop_items = Array[StringName]([&"sticks"])
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(2)
+fx = &"twig"
+height = 27.0
+metadata/habitat = "plant"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=872076999]
+texture = ExtResource("2_3h8cs")
+centered = false
+offset = Vector2(-23, -27)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1092511251]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1868583076]
+shape = SubResource("ConvexPolygonShape2D_sk58s")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=240690560]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1681397582]
+position = Vector2(0, -7.5)
+shape = SubResource("RectangleShape2D_kof3l")

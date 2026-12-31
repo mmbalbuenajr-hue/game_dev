@@ -92,6 +92,27 @@ for _n in ('stump_oak', 'stump_birch', 'stump_birches', 'stump_elm', 'stump_dead
     SPEC[_n] = ('prop', None, (8, 5), (12, 12), 'axe', 'logs', 2, 0)
 
 
+# The lands round the giants' lairs (tools/make_lair_art.py): land_<id>_tree_1..4 and land_<id>_1..8. Art in environment/lairs/.
+LAIRS = json.loads((ART_ROOT / 'lairs/source/bases.json').read_text())
+MADE.update(LAIRS)
+LAIR_SPEC = {}  # what: tool, drops, fx, sway, sound
+for _n, _b in LAIRS.items():
+    _land = _n.split('_')[1]
+    if '_tree_' in _n:
+        _i = int(_n[-1])
+        _bare = _i >= 3 and not (_land == 'bear' and _i == 3 or _land == 'moss')
+        LAIR_SPEC[_n] = ('lair_tree', (8, 5), 'axe', 5, 1 if _bare else 2, [['logs', 3, 5], ['sticks', 1, 2]], 'wood',
+                         'stump_dead' if _i >= 3 else 'stump_elm', 'trunk_knock' if _bare else 'tree_bump')
+    else:
+        _w = _b['what']
+        LAIR_SPEC[_n] = {'r': ('lair', (8, 5), 'pickaxe', 4, 0, [['stones', 3, 5]], 'stone', '', ''),
+                         'w': ('lair', (8, 5), 'axe', 3, 0, [['logs', 1, 3]], 'wood', '', ''),
+                         'b': ('lair', (8, 5), 'any', 2, 0, [['sticks', 1, 2]], 'twig', '', ''),
+                         't': ('lair', (8, 5), 'any', 1, 1, [['sticks', 1, 2]], 'twig', '', 'twig_snap'),
+                         'p': ('lair', None, 'any', 1, 1, [['plant_fiber', 1, 2]], 'leaf', '', 'leaves_rustle'),
+                         'l': ('lair', None, 'any', 1, 0, [['plant_fiber', 1, 1]], 'shroom', '', '')}[_w]
+
+
 def measured_base(a):
     h = a.shape[0]
     band = max(3, int(h * 0.12))
@@ -247,9 +268,13 @@ def footprint_poly(img, bx, by, shape):
     return [[int(x - bx), int(y - by)] for x, y in _simplify(_convex_hull(pts))]
 
 
+for _n, (_k, _foot, _tool, _hits, _sway, _drops, _fx, _leaves, _sound) in LAIR_SPEC.items():
+    SPEC[_n] = ('tree' if _k == 'lair_tree' else 'prop', None, _foot, (12, 34) if _k == 'lair_tree' else None, _tool, _drops[0][0], _hits, _sway)
+    HARVEST[_n] = _h(_drops, _fx, _leaves, _k == 'lair_tree', 9 if _k == 'lair_tree' else 0)
+    SOUND[_n] = _sound
 entries = []
 for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
-    folder = {'camp': 'camp', 'pond': 'pond', 'lily': 'pond'}.get(kind, 'forest')
+    folder = 'lairs' if name.startswith('land_') else {'camp': 'camp', 'pond': 'pond', 'lily': 'pond'}.get(kind, 'forest')
     path = ART_ROOT / folder / f'{name}.png'
     img = np.array(Image.open(path).convert('RGBA'))
     padded = img[:, :PAD, 3].max() == 0 and img[:, -PAD:, 3].max() == 0 and img.shape[1] > 2 * PAD + 2

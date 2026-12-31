@@ -37,6 +37,7 @@ func setup(ground: TileMapLayer, gen_: WildsGen) -> void:
 				_names.append(prop)
 	_names.append_array(WildsGen.REEDS)
 	_names.append_array(OldGraveyard.PROPS)
+	_names.append_array(Lairland.props())
 	for prefix: String in GoblinCamp.PREFIX.values():
 		for piece in GoblinCamp.PIECES:
 			_names.append(prefix + "_" + piece)

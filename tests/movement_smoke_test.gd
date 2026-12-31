@@ -5296,6 +5296,7 @@ func _woodcutter_checks() -> void:
 		seen_faces[one.data.still.resource_path] = true
 	_check(seen_faces.size() == 20, "no two look the same (%d)" % seen_faces.size())
 	fires[3].burn(99999.0)
+	town.store(&"charcoal", 12) # (the checks before this one may have emptied the stores)
 	var trees := w.felled
 	var fed := tam.fed
 	Settlement.at_work = true

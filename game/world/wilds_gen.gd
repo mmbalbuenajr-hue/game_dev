@@ -31,6 +31,21 @@ const SMALL := {"bramble": 1.0, "branch": 1.0, "bush_round": 1.0, "dead_bush": 1
 const ROCKY := {"boulder_large": 1.0, "rock_small": 1.4, "iron_rock": 1.6, "stones": 0.8}
 const REEDS: Array[String] = ["reeds_1", "reeds_2", "reeds_3", "reeds_4", "cattails_1", "cattails_2", "cattails_3", "cattails_4"]
 
+
+static func is_tree(prop: String) -> bool:
+	return TREES.has(prop) or prop.begins_with("land_") and prop.contains("_tree_")
+
+
+## Something common that grows (it takes on the color of a giant's land).
+static func is_plant(prop: String) -> bool:
+	if TREES.has(prop):
+		return true
+	for kind: String in ["bramble", "bush", "fern", "grass", "shrub", "sapling", "sedge", "reeds", "cattails", "twig", "dead_bush"]:
+		if prop.begins_with(kind):
+			return true
+	return false
+
+
 var _dirt := FastNoiseLite.new()
 var _thick := FastNoiseLite.new()
 var _broad := FastNoiseLite.new()
@@ -262,7 +277,8 @@ func step(work: Dictionary) -> bool:
 				var wood := _broad.get_noise_2dv(Vector2(from + c))
 				var chance := clampf(((_thick.get_noise_2dv(at) + 1.0) * 0.5 - 0.55 + wood * 0.13) * 1.25, 0.0, 0.5)
 				if rng.randf() < chance and bank[i] > 3.4 and way[i] > ROAD_HALF + 1.4:
-					_solid(_pick(TREES, rng), c, from, props, solid, ring, taken, rng)
+					var his := Lairland.tree(Lairland.at(Vector2(from + c)), rng)
+					_solid(his if his != "" else _pick(TREES, rng), c, from, props, solid, ring, taken, rng)
 		3:
 			var rocky := _rock.get_noise_2dv(Vector2(from) + Vector2(12, 12)) > 0.42
 			_shuffle(cells, rng)
@@ -270,7 +286,8 @@ func step(work: Dictionary) -> bool:
 				var c := cells[n]
 				var i := c.y * side + c.x
 				if bank[i] > 3.0 and way[i] > ROAD_HALF + 1.2:
-					_any(_pick(ROCKY if rocky and rng.randf() < 0.75 else LARGE, rng), c, from, props, solid, ring, taken, rng)
+					var his := Lairland.thing(Lairland.at(Vector2(from + c)), rng)
+					_any(his if his != "" else _pick(ROCKY if rocky and rng.randf() < 0.75 else LARGE, rng), c, from, props, solid, ring, taken, rng)
 		4:
 			_traces(cells, from, bank, way, props, solid, ring, taken, rng)
 			_shuffle(cells, rng)
@@ -279,12 +296,16 @@ func step(work: Dictionary) -> bool:
 				if left <= 0:
 					break
 				var i := c.y * side + c.x
-				if bank[i] > 2.6 and way[i] > ROAD_HALF + 0.6 and _any(_pick(SMALL, rng), c, from, props, solid, ring, taken, rng):
-					left -= 1
+				if bank[i] > 2.6 and way[i] > ROAD_HALF + 0.6:
+					var his := Lairland.thing(Lairland.at(Vector2(from + c)), rng) if rng.randf() < 0.55 else ""
+					if his == "" and Lairland.bare(Vector2(from + c)):
+						left -= 1
+					elif _any(his if his != "" else _pick(SMALL, rng), c, from, props, solid, ring, taken, rng):
+						left -= 1
 			for n in roundi(450.0 * here):
 				var c := cells[rng.randi() % cells.size()]
 				var i := c.y * side + c.x
-				if not solid.has(c) and bank[i] > 2.4 and way[i] > ROAD_HALF:
+				if not solid.has(c) and bank[i] > 2.4 and way[i] > ROAD_HALF and not Lairland.bare(Vector2(from + c)):
 					props.append(["grass_clump_%d" % rng.randi_range(1, 8), Vector2((from + c) * 16) + Vector2(rng.randi_range(2, 14), rng.randi_range(6, 15)), rng.randf() < 0.5])
 		_: # the banks: reeds, sedge, marshwort, stones; lilies on the water near them
 			for c in cells:

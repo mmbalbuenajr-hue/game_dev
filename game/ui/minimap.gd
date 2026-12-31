@@ -349,7 +349,7 @@ func _solids(area: Rect2i) -> Array:
 			for p: Array in wilds.data(Vector2i(x, y))["props"]:
 				if area.has_point(Vector2i(((p[1] as Vector2) / TILE).floor())) and not gone.has(Vector2i((p[1] as Vector2).round())) \
 						and (wilds.gen._feet[p[0]] as Vector2).x > 0.0:
-					out.append([p[1], WildsGen.TREES.has(p[0])])
+					out.append([p[1], WildsGen.is_tree(p[0])])
 	return out
 
 
@@ -485,6 +485,8 @@ func _update_name() -> void:
 	var river := Rivers.name_near(_player.global_position) if Rivers.of(get_tree()) else ""
 	var in_yard := OldGraveyard.holds(_player.current_cell())
 	var region := WildsGen.region_name(_player.current_cell())
+	if Lairland.strength(Vector2(_player.current_cell())) > 0.12:
+		region = Lairland.name_at(Vector2(_player.current_cell()))
 	if at_camp:
 		var house := TownPlan.building_at(_player.current_cell())
 		_name_label.text = String(TownPlan.BUILDINGS[house]["name"]) if house != &"" else "THE TOWN"
@@ -496,7 +498,7 @@ func _update_name() -> void:
 		_name_label.text = GoblinCamps.title_of(GoblinCamp.near(Vector2(_player.current_cell())))
 	else:
 		_name_label.text = river if river != "" else region
-	_sub_label.text = region if at_camp or pond or in_yard or river != "" else Territory.NAMES[Territory.people(Vector2(_player.current_cell()))] if Territory.zone(Vector2(_player.current_cell())) > 0 else "WILDS"
+	_sub_label.text = region if at_camp or pond or in_yard or river != "" else Lairland.name_at(Vector2(_player.current_cell())) if Territory.zone(Vector2(_player.current_cell())) > 0 else "WILDS"
 	_ring.queue_redraw()
 
 

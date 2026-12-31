@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_y4swt"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_web_5.png" id="2_pn4vi"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wi36q"]
+size = Vector2(39, 19)
+
+[node name="LandWeb5" type="Node2D" unique_id=1379831644]
+script = ExtResource("1_y4swt")
+tool = &"any"
+drop_items = Array[StringName]([&"plant_fiber"])
+drop_min = PackedInt32Array(1)
+drop_max = PackedInt32Array(1)
+fx = &"shroom"
+height = 25.0
+metadata/habitat = "plant"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1503061628]
+texture = ExtResource("2_pn4vi")
+centered = false
+offset = Vector2(-25, -25)
+
+[node name="HitArea" type="Area2D" parent="." unique_id=625907282]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=784943692]
+position = Vector2(0, -9.5)
+shape = SubResource("RectangleShape2D_wi36q")
