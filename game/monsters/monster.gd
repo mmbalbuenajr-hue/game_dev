@@ -174,7 +174,7 @@ func _physics_process(delta: float) -> void:
 			_look_left = minf(_look_left, 0.15)
 			return # asleep while far away
 	_awake_now()
-	if state in [State.IDLE, State.WANDER] and _knock == Vector2.ZERO and _step % 4 != 0 and not _on_screen(40.0):
+	if state in [State.IDLE, State.WANDER] and _knock == Vector2.ZERO and _step % 4 != 0 and not _heeds() and not _on_screen(40.0):
 		return # (about its own business, and nobody sees it)
 	if _hitstop > 0.0: # frozen for a moment by a heavy hit (weight)
 		_hitstop -= delta
@@ -246,6 +246,11 @@ var _open_ground: bool = false
 var _open_left: float = 0.0
 var _feeler: CircleShape2D
 var _went := Vector2.ZERO ## how fast it really got on
+
+
+## It has just noticed something and needs every step, seen or not.
+func _heeds() -> bool:
+	return false
 
 
 func _on_screen(more: float) -> bool:

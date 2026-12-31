@@ -264,6 +264,10 @@ func _give_up() -> void:
 		_idle(0.1)
 
 
+func _heeds() -> bool:
+	return _notice >= 0.0
+
+
 func _wake() -> void:
 	if _player == null or not is_instance_valid(_player):
 		_player = _nearest_player()

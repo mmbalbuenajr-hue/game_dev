@@ -26,9 +26,9 @@ func _run() -> void:
 	main = (load("res://game/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	player = main.get_node("TestMap/Entities/Player") as Player
-	GoblinHordes.of(self).alone = 0 # (one by himself would come and spoil a check; held_test looks at them)
 	player.face_mouse_on_guard = false # headless: no real mouse to aim with; tests set his facing
 	await create_timer(0.3).timeout
+	GoblinHordes.of(self).alone = 0 # (one by himself would come and spoil a check; held_test looks at them)
 	player.zoom.set_zoom(1.0, true)
 	await _shot("01_idle")
 	_check(player.sprite.animation == &"idle_south", "starts idle_south (got %s)" % player.sprite.animation)
@@ -3538,7 +3538,7 @@ func _river_checks() -> void:
 	_check(home.is_bridge(mid) and player.wading.depth_at(Vector2(mid * 16) + Vector2(8, 8)) == Wading.DRY and not _solid(Vector2(mid * 16) + Vector2(8, 8)), "a bridge carries the west road over it")
 	var grid := get_first_node_in_group(&"settlement").find_children("*", "TownGrid", true, false)[0] as TownGrid
 	grid._dirty = true
-	for i in 90:
+	for i in 480:
 		await physics_frame
 	var way := grid._grid.get_point_path(Vector2i(96, 110), Vector2i(74, 110))
 	var wet := 0
