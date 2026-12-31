@@ -1288,7 +1288,7 @@ func _die() -> void:
 	elif _player and is_instance_valid(_player):
 		way = _player.global_position.direction_to(global_position)
 	_face(-way) # (he falls on his back, away from the blow)
-	GoblinFx.blood(get_parent(), global_position, way, 1.35 if _big else 1.0, data.bleeds)
+	GoblinFx.blood(get_parent(), global_position, way, 2.2 if self is Giant else 1.45 if _big else 1.0, data.bleeds)
 	if elite > 0 and not puppet:
 		_last_gift()
 	if data.bursts > 0.0 and not puppet:

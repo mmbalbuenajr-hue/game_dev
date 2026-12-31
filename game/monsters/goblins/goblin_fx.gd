@@ -164,7 +164,7 @@ static func spark(world: Node, at: Vector2, dir: Vector2) -> void:
 	_tell(&"spark", [at, dir])
 
 
-## He is dead: a short burst of blood the way the blow went, and a few drops that stay on the ground a while. (Everybody sees his own.)
+## He is dead: a burst of blood the way the blow went, and a pool that stays on the ground a while. (Everybody sees his own.)
 static func blood(world: Node, at: Vector2, way: Vector2, much: float = 1.0, kind: StringName = &"blood") -> void:
 	GoblinBlood.spill(world, at, way, much, kind)
 

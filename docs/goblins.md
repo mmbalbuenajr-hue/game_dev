@@ -23,7 +23,7 @@ Warchief, boss (cleave -> backhand -> splitting blow or whirl; leap; war cry wit
 Tells: weak ones by their pose only, everything heavy also by a sign on the ground (`MonsterMove.sign`).
 
 ## Dying
-He turns to the blow, slides back a little and falls (the `death` clip; `_gait` must go on while DEAD or the fall never plays). `GoblinBlood.spill`: about twenty small drops, gone after some seconds, at most fourteen spills at a time. Keep it small.
+He turns to the blow, slides back a little and falls (the `death` clip; `_gait` must go on while DEAD or the fall never plays). `GoblinBlood.spill`: a burst in three spurts (some hundred and twenty drops, a fine mist), out of the air within a second; splashes and a spreading pool stay on the ground for a minute (`STAYS`; sooner in rain), at most forty at a time, one picture each, flat under everybody (Manny: more, and longer).
 
 ## Speed
 Goblins on open ground are moved without `move_and_slide` (`Monster._go`, a feeler asks now and then), far ones think one step in four, neighbours are kept for six steps (`close_ones`), poses are made as often as the clip needs (attacks every frame, walking 33 a second, standing 12), and `GoblinStage` has only as many rows as there are goblins in view.

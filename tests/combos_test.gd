@@ -35,6 +35,7 @@ func _go() -> void:
 	await _pace()
 	_keys()
 	await _trees()
+	await _blood()
 	KeyMap.reset()
 	print("COMBOS TEST: ", "PASS" if _failed == 0 else "%d FAILED" % _failed)
 	quit(1 if _failed else 0)
@@ -172,4 +173,29 @@ func _trees() -> void:
 	m.global_position = crown.global_position + Vector2(8, 26)
 	await create_timer(1.2).timeout
 	_check(sprite.self_modulate.a > 0.95, "in front of it the tree is whole again")
+	m.queue_free()
+
+
+func _blood() -> void:
+	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var had := GoblinBlood.marks()
+	var m := spawner.spawn(load("res://data/monsters/orc_warrior.tres"), player.global_position + Vector2(30, 0))
+	await create_timer(0.3).timeout
+	GoblinFx.blood(m.get_parent(), m.global_position, Vector2.RIGHT)
+	GoblinFx.blood(m.get_parent(), m.global_position, Vector2.RIGHT, 1.0, &"bone")
+	_check(GoblinBlood.marks() == had + 2, "a burst leaves its mark")
+	var pool := GoblinBlood._all[-2]
+	await create_timer(3.5).timeout
+	_check(pool.spread == 1.0 and pool._seen.size() > 150 and pool._done == pool.RINGS and GoblinBlood._all[-1]._seen.is_empty(), "a pool spreads, but not under bones")
+	_check(GoblinBlood._air == 0, "nothing is left in the air")
+	pool._t = 40.0
+	await create_timer(0.2).timeout
+	_check(is_instance_valid(pool) and pool.modulate.a == 1.0, "after forty seconds it still lies there")
+	pool._t = GoblinBlood.STAYS + GoblinBlood.FADES
+	await create_timer(0.2).timeout
+	_check(not is_instance_valid(pool), "in the end it goes")
+	for i in GoblinBlood.MOST + 6:
+		GoblinFx.blood(m.get_parent(), m.global_position, Vector2.LEFT)
+	await create_timer(GoblinBlood.FADES + 1.0).timeout
+	_check(GoblinBlood.marks() <= GoblinBlood.MOST, "never too many (%d)" % GoblinBlood.marks())
 	m.queue_free()
