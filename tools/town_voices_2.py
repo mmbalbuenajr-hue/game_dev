@@ -568,6 +568,89 @@ self.player_dusk: Back already? I kept the gate shut. And my eyes.
 self.answer: Mm, {1}. | Yes, yes, {1}. In a moment.
 self.work: Five more minutes. | I am not asleep. I am listening. With my eyes shut. | Zzz... Halt! ...Oh. A bird. | Somebody should close that gate. Somebody else.
 """,
+"wilkin": """
+# 50. The drunkard. Once a fine cooper. Cheerful, polite to trees, clever in flashes, never mean. He made the wheels for the seven carts, and four carts were lost: he thinks it was his fault. He sleeps wherever he falls. He laughs first at himself.
+talk.greet: Hic! Good day! Both of you! | Ah, a hunter! Hold still. You are moving. ...Or is it me? | Good morning! ...Evening? Good something!
+talk.greet_friend: My friend! My best friend! What was your name again? No, no, I know it. I know it! | You! Come, sit. The ground is free today. | I told a barrel about you. It was very impressed. Hic!
+talk.greet_cold: Hm. I am busy. I am holding this wall. | You again. I liked you more when there were two of you.
+talk.greet_hostile: Go away. Even the ground is nicer than you. | Hic. No.
+talk.greet_night: Shh! Not so loud! The moon is sleeping! | You do not have a bed? Me neither! It is a big room, this one. With stars.
+talk.greet_wet: You are wet! On the OUTSIDE! That is the wrong side!
+talk.woken: Hm? Is it my round? | I was not sleeping. I was listening to the ground. | Where am I? ...Ah. Outside. Good, good. | Five more barrels, mother. ...Oh. You are not my mother.
+talk.asleep: ...no, no, that is my cup... | ...four each... four each... | ...goodnight, moon... | ...it is round, sir, it is round... | ...one more, Bart...
+talk.greet_ready: Is that {item}? For me? Do not play with an old man's heart.
+talk.else: More? There is always more. That is my trouble. Hic!
+talk.later: Later, yes. I will be here. Or there. Or under there. | That is fine. I will forget it, and then it is a surprise!
+talk.remind: {Goods}. {Left} more. I counted twice, and it was not the same. | Still {left}! Or I see double. Then it is less!
+talk.gift: A gift? For ME? What did I do? | Can I drink it? ...I am only asking!
+talk.about_done: That is all there is in the barrel. You have heard it to the bottom.
+talk.about_cold: Buy me a cup, and I tell you all of it. Buy me two, and I tell you less.
+talk.news_none: News! Yes! Somebody told me something! It was very important! ...It is gone. | The ground was very near today. That is all.
+talk.bye: Goodbye! Goodbye, both of you! | Go well! Mind the ground! It jumps! | Hic! Farewell!
+talk.bye_cold: Hm. Hic.
+hunter.stranger: Wilkin! Cooper! Barrels, tubs and buckets! ...Well. Once. Now mostly the inside of them. | Are you new? You look new. All your shoes are on.
+hunter.liked: This is where I woke up today. Not bad. Yesterday it was the cabbages. | Knock on a barrel, and it tells you how full it is. People should have that. | I had two shoes when I came here. I think a goat has the other one. She never looks me in the eye.
+hunter.loved: You always stop to talk to me. Most people step over. | I drank only water yesterday. Until noon. It was a long, long morning. | If I had a son, I would say to him: be like the hunter. And drink like the hunter's horse.
+hunter.disliked: You stepped on my hand. It was my good hand. Hic.
+hunter.slew: {Goods}? You hit {goods}? I cannot even hit the door!
+hunter.boss: You beat {goods}! That calls for a drink! ...For once I really mean it!
+hunter.fell: They said you fell. I fall every day. But you must not! That is MY job!
+hunter.kind: {Item}! You gave me that. I did not sell it. I want you to know that.
+hunter.struck: Ow! What did I do? ...Did I do something? I am sorry, if I did something.
+hunter.hungry: When did I eat? What day is it? ...Then it was a long time ago.
+hunter.poor: My purse has a hole. Under the hole is Bart.
+hunter.tired: My head is a smithy today. Godric is in there. With all his hammers.
+hunter.low: Some nights it is too quiet. Then I hear wheels. ...Never mind. Hic.
+hunter.idle: Nothing to do, and all day to do it! Hic!
+hunter.dream: I am saving for {dream}! {Left} coins to go! ...It was less yesterday. I do not understand it.
+hunter.friend: {W} put a blanket over me last night. In the rain. It was a wet blanket, but still.
+hunter.rival: {W} walked over me today. OVER me. Not even round.
+hunter.plan: Tonight, the tavern! {W} is coming too! I asked three times, and it was yes every time!
+hunter.wish: I would like {goods}. I have {pay} coins! Somewhere. Take them quickly, before Bart does.
+hunter.thanks: You are a good person. Here, {pay} coins. Count them. I would not trust me.
+hunter.present: This is for you. {Goods}. It was under me when I woke up.
+hunter.approach: I walked to you in a straight line! Did you see? Did you SEE?
+hunter.night: Listen. An owl. She says WHO. Every night she asks me, and I still do not know.
+season.spring: The grass is soft again! My favourite bed is back! | Flowers! They are drunk too, look at them. All that falling over.
+season.summer: Warm ground, warm beer. One of them is wrong. | It does not get dark for so long! When is a man to sleep? Now? All right.
+season.autumn: Leaves on me this morning. The trees put me to bed. | New ale! It is the season of new ale! Hic! Best season there is!
+season.winter: I sleep by Bart's fire now. I am a fool, but I am not THAT fool. | Snow. I do not like snow. ...Is there a cup somewhere?
+season.long_dusk: Is it night? Still? I thought it was only me. | I stay near the fire. There are things out there, and I am sober enough to see them.
+alone.hungry: Soup. There was soup. Where did the soup go?
+alone.tired: Lie down, Wilkin. Yes, Wilkin.
+alone.dream: {Left} coins. One, two, hic. One.
+alone.sale: {Pay} coins! We are rich, feet! Both of you!
+alone.tiff: {w} called me a drunk. I said: thank you, I practise every day.
+bond.loved: Oh. OH. {Goods}! Come here, you beautiful thing. ...I meant the {item}. You too! | For me? I could cry. I will! Give me a moment. Hic.
+bond.liked: That is kind! That is very kind! I will not lose it! ...Where did I put it? | Oh, nice! Thank you, both of you!
+bond.neutral: Thank you! What is it? No, do not tell me. It is a surprise for tomorrow.
+bond.disliked: {Item}. Hm. Can you get ale out of it? No? Hm.
+bond.hated: Take it away! It is WET, and it is not ale! What do you want from me, a BATH?
+bond.food: {Item}! Hot! Oh, you sweet, sweet hunter. My belly says it loves you.
+bond.fear: What am I afraid of? ...{Dream}. Do not ask me why today. Ask me on a good day.
+bond.hobby: I like {dream}. An empty one says: come in. A full one says: hm.
+bond.promise: You will? For me? I will stay awake until you are back! ...I will try.
+bond.broken: You forgot. I am not angry. I forget everything. But I remembered this one.
+bond.level_up: Somebody told me I should drink less. It was you. No? Then it was a voice that sounds like you. I listened. For a day.
+bond.rare: I kept this from the old home. {Goods}. The best wood I ever held. I never dared to cut it. You will know what it is for.
+how.well: a: You look well today, Wilkin! / b: Do I? Both of me? / a: ...Both of you. / b: He is a good man, the other one! ~laugh || a: Where did you sleep? / b: On my back! / a: I mean where. / b: Under it! ~laugh
+how.low: a: You are very quiet, Wilkin. / b: I heard a cart go by. / a: ...Come. I will walk you home. / b: Which one is home? / a: The warm one. ~heart
+conquest.yes: Little men! I love little men! Do they drink? | Yes! Which ones are mine? The ones that stand up?
+conquest.won: I WON? Are you sure? Look again! ...I WON! Bart! BART!
+conquest.lost: Good men, all of them. They fell like I do. With style.
+conquest.t_setup: You go there. No, there. No... yes. Stay. | They are moving. ...Are they moving?
+self.tavern_self: To the barrel! To the tree! To the man who... hic! ...to the man! | It is never quiet here. That is why I like it.
+self.home_self: Home is where the keg is. | One for the way to bed. And one for the bed.
+self.meal_self: Bread. The solid ale. | Eat, Wilkin. Yes, mother.
+self.stroll_self: Left foot. Other left foot. | Good evening, wall. Good evening, other wall.
+self.greet_morning: Not so loud, {1}! Not so loud!
+self.greet_day: {1}! {1} and {1}! Both of you! Good day!
+self.greet_dusk: {1}! Is it time? It is TIME!
+self.player: A hunter! Two hunters! | You there! Have you seen a shoe? | Mind the ground, friend! It is loose!
+self.player_dusk: Come and drink with me! You look like a man who can pay!
+self.answer: Hic! Yes! What? | The same to you, {1}!
+self.work: I am looking for my shoe. It is a big job. | Hic! Who said that? | One, two, three... why is there always one more? | That barrel is badly made. I should know. I made it.
+""",
 }
 
 PAIRS = [
@@ -732,4 +815,32 @@ a: HA! Get up! The sun is up! / b: The sun is paid for it. ~laugh
 b: Could you do that more quietly? / a: It is an AXE! / b: Yes, but gently. ~sweat""",
   "says": ["Barnaby leaned on my tree. I said it is going to fall! He said: tell it to wait! HA! | I do not understand that man. But I left a stump for him. A flat one. For sitting.",
            "Wat gets up before the birds. On purpose. I worry about him. | He made me a stump to sit on. It is the nicest thing that anybody ever cut down for me."]},
+ {"who": ["bart", "wilkin"], "is": ["Drinks on his slate", "Pours him less than he asks for"], "keep": [62, 94], "does": "tavern",
+  "talks": """b: One more, Bart! / a: You said that an HOUR ago! / b: And I was right! ~laugh
+a: This cup is half water! / b: Which half? / a: You did not even TASTE it? / b: I thought it was the rain. ~laugh
+a: You slept under my table again! / b: It is a good table! / a: You BIT it! ~anger
+b: Who made this barrel? / a: You did! Twelve years ago! / b: ...It does not leak. / a: Not one drop, Wilkin. Not one. ~heart
+a: Your slate is full! BOTH sides! / b: Then buy a bigger slate! ~laugh""",
+  "says": ["Wilkin made every barrel in my cellar. Not one of them leaks. That man had GOLD in his hands! | I put water in his cup. He knows. I know that he knows. We do not talk about it!",
+           "Bart shouts at me, and then he puts soup in front of me. I pay him in empty cups. | He never throws me out. He says: mind the step. Every night: mind the step."]},
+ {"who": ["barnaby", "wilkin"], "is": ["Finds the best places to sleep with him", "Finds the best places to sleep with him"], "keep": [70, 96], "does": "tales",
+  "talks": """b: The place behind the barn is good. / a: Too windy. / b: Under the cart? / a: Now you are talking. ~laugh
+a: You sleep on STONES? / b: I do not notice them. / a: That is talent. ~heart
+b: Was it the wheels? / a: It was the snow, Wilkin. / b: You were there. / a: I was there. It was the snow. ~heart
+a: You snore like a saw. / b: You snore like the tree! ~laugh""",
+  "says": ["Wilkin asks me about the wheels when it is late. I tell him the same thing each time. I will tell him as often as he asks. | We both sleep out of doors. But I do it on purpose.",
+           "Barnaby walked behind those carts for nine nights. If he says it was the snow... then maybe. | He knows every soft place in this town. I only know the hard ones."]},
+ {"who": ["edmund", "wilkin"], "is": ["Learned to bend wood from him", "Taught him how to bend wood"], "keep": [66, 92], "does": "lesson",
+  "talks": """a: How long do you steam it? / b: Until it stops arguing. / a: ...An hour? / b: An hour and a cup. ~laugh
+b: That joint is good. / a: You taught me that one. / b: Did I? / a: You did, Wilkin. ~heart
+a: Come and work with me. One day. / b: One day, yes. / a: I mean a day this week. / b: ...Oh. ~sweat
+b: Why is that stave crooked? / a: It is not. You are. / b: So I am! ~laugh""",
+  "says": ["Wilkin can bend a board with his eyes shut. I still learn from him. On the days when he can stand. | I leave the shop door open for him. The tools are his size.",
+           "Edmund was my best boy. He never said a bad word about the wheels. He never said a word about them at all. That is how I know. | He asks me things he knows already. He thinks I do not see it."]},
+ {"who": ["hodge", "wilkin"], "is": ["Lifts him out of the trough", "Wakes up among his sheep"], "keep": [58, 90], "does": "quarrel",
+  "talks": """a: You are in the trough again. / b: It has a pillow! / a: That is a goat. ~laugh
+b: Your goat ate my shoe! / a: She did not. / b: Look at her FACE! / a: ...I will talk to her. ~laugh
+a: The sheep walked round you all night. / b: They are polite. / a: They were counting you. ~laugh""",
+  "says": ["I found Wilkin with the lambs again. They were all asleep on him. I had not the heart to wake them. | He is a sad man who laughs a lot. My cows go to him. Cows know.",
+           "Hodge pulled me out of the water trough. Twice. The third time he put hay in it first. | His goat has my shoe. I cannot prove it."]},
 ]

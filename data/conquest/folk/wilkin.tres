@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_fr1vy"]
+
+[resource]
+script = ExtResource("1_fr1vy")
+npc_id = &"wilkin"
+skill = 0
+interest = 0.75
+taste = {
+"forsaken": 0.8,
+"goblinkin": 1.6,
+"wildfolk": 1.0
+}
+favourites = Array[StringName]([&"recruit_knight", &"wraith"])
+bold = 1.0
+careful = 0.0
+risk = 1.0

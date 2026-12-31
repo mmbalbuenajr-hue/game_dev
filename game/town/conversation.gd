@@ -72,8 +72,7 @@ func open(man: Townsman) -> void:
 			c.queue_free()
 	visible = true
 	town.relations.happen(man.data.id, &"talk")
-	var idler := man as Idler
-	if idler and idler.wake():
+	if man.wake():
 		_reply(town.minds.talk_line(man, "woken"))
 	else:
 		_reply(town.minds.greeting(man))

@@ -48,7 +48,7 @@ empty (`nobody_frames.tres`) and only keeps the clips and their timing.
 
 ## The townsfolk
 Since 30 Dec 2026 they are made of pieces too, on the same skeleton and the same moves (Manny: "let's implement same skeleton system"). Set `town_<who>` (`Player` meta `figure`):
-bodies cut out of their own painted turnarounds by `tools/make_rig_townsfolk.py` (all nineteen stand in the same pose, 25 px of the painting are one of the world, so one recipe
+bodies cut out of their own painted turnarounds by `tools/make_rig_townsfolk.py` (all twenty stand in the same pose, 25 px of the painting are one of the world, so one recipe
 cuts them all; `HEM`, `ROBES`, `SIDE` say where somebody differs), heads the ones drawn by hand before (`make_townsfolk_art.drawn`). In the json `broad` and `tall`: the same moves on
 longer or shorter bones. Whoever wears a gown has no legs, only boots. Work in the field goes smoothly from one stroke's frame into the next (`FieldHand.show(knight, style, beats)` ->
 `CharacterRig.posed`). Out of sight they aren't drawn, standing still 15 times a second, moving 60 (`folk`). `<who>_still.png` is a picture of each for the menus, `<who>_abed.png` asleep.

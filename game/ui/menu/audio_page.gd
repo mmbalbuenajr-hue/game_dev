@@ -101,7 +101,7 @@ func _set_volume(row: int, steps: int) -> void:
 	elif bus == &"Voices" and steps > 0:
 		var bank := Gibberish._bank_of([&"hob", &"edith", &"bart", &"lucan", &"barnaby"].pick_random())
 		if bank:
-			_voice.stream = bank.sound(["ba", "lo", "mi", "da"].pick_random())
+			_voice.stream = bank.sound(["0", "3", "5", "8"].pick_random())
 			_voice.play()
 
 

@@ -5292,7 +5292,7 @@ func _woodcutter_checks() -> void:
 		var made := CharacterRig.of(one.knight)
 		_check(made != null and made._of.size() >= 9 and made.worn[ItemData.Slot.HEAD] == "town_" + String(one.data.id) and one.data.abed != null, "%s is made of pieces of his own (%d)" % [one.data.display_name, made._of.size() if made else 0])
 		seen_faces[one.data.still.resource_path] = true
-	_check(seen_faces.size() == 19, "no two look the same (%d)" % seen_faces.size())
+	_check(seen_faces.size() == 20, "no two look the same (%d)" % seen_faces.size())
 	fires[3].burn(99999.0)
 	var trees := w.felled
 	var fed := tam.fed
@@ -5486,7 +5486,7 @@ func _relation_checks(town: Settlement) -> void:
 	rel.books.clear()
 	var at := {-100: "hostile", -76: "hostile", -75: "disliked", -26: "disliked", -25: "neutral", 19: "neutral", 20: "acquaintance", 39: "acquaintance", 40: "friendly", 59: "friendly", 60: "trusted", 79: "trusted", 80: "close", 100: "close"}
 	_check(at.keys().all(func(v: int) -> bool: return String(rel.rules.levels[rel.rules.level_of(v)][1]) == at[v]), "every level begins and ends at its number")
-	_check(rel.profiles.size() == 19 and town.folk.keys().all(func(npc: StringName) -> bool: return rel.profiles.has(npc)), "everybody has a nature of his own")
+	_check(rel.profiles.size() == 20 and town.folk.keys().all(func(npc: StringName) -> bool: return rel.profiles.has(npc)), "everybody has a nature of his own")
 	var unknown := 0
 	for npc: StringName in rel.profiles:
 		var who := rel.profile(npc)
@@ -5601,7 +5601,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	(get_first_node_in_group(&"fort") as Fort)._raise_starter()
 	await _frames(4)
 	town.survey()
-	_check(town.folk.size() == 19, "nineteen people live there")
+	_check(town.folk.size() == 20, "twenty people live there")
 	# The plan: every house clear of the walls and of each other, nothing standing in anything else.
 	var inner := Rect2i(TownPlan.TOWN.position + Vector2i(2, 2), TownPlan.TOWN.size - Vector2i(4, 4))
 	var rects: Array[Rect2i] = [HomeStarter.HOUSE]
@@ -5696,7 +5696,7 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 	var by_hour := true
 	for h in 16:
 		for id: StringName in town.folk:
-			if id == &"barnaby": # (he sleeps in: tests/folk_test.gd)
+			if id in [&"barnaby", &"wilkin"]: # (they sleep in: tests/folk_test.gd)
 				continue
 			by_hour = by_hour and (town.role(town.folk[id], h) in [&"sleep", &"watch"]) == (h >= town._night_from())
 	_check(by_hour, "they sleep at night and only then")
@@ -5775,12 +5775,12 @@ func _town_checks(town: Settlement, clock: Node) -> void:
 		_check(words != "" and words.length() <= 62, words)
 	t = 0.0
 	var abed := 0
-	while t < 180.0 and abed < 19:
+	while t < 180.0 and abed < 20:
 		clock.call(&"set_phase", &"night", 100.0)
 		await create_timer(4.0).timeout
 		t += 4.0
-		abed = town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind == RestPose.Kind.LIE).size()
-	_check(abed == 19, "at night all are in bed (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
+		abed = town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind == RestPose.Kind.LIE or m is Drunkard and m.is_dozing()).size()
+	_check(abed == 20, "at night all are asleep (%d, %.0f s %s)" % [abed, t, town.men().filter(func(m: Townsman) -> bool: return m.knight.rest.kind != RestPose.Kind.LIE).map(func(m: Townsman) -> String: return "%s %d %s lost %d" % [m.data.id, m.doing, m.knight.position / 16.0, m._lost])])
 	# Shares: what he keeps, what the town gets, what he sells.
 	var osric: Settlement.Person = town.folk[&"osric"]
 	var had := town.stored(&"barley")
@@ -6527,7 +6527,7 @@ func _conquest_town_checks() -> void:
 	await _frames(4)
 	town.survey()
 	club.tables.clear()
-	_check(club.profiles.size() == 19 and club.profiles.keys().all(func(id: StringName) -> bool: return club.profile(id).interest <= 0.0 or club.can_play(club.box(id))), "all the townsfolk have a nature and a box of their own")
+	_check(club.profiles.size() == 20 and club.profiles.keys().all(func(id: StringName) -> bool: return club.profile(id).interest <= 0.0 or club.can_play(club.box(id))), "all the townsfolk have a nature and a box of their own")
 	_check(club.stock.size() >= club.rules.stock_size - 3, "the carver has %d kinds" % club.stock.size())
 	_check(club.tables.all_tables().size() == 3 and club.tables.all_tables().all(func(k: Vector3i) -> bool: return TownPlan.building_at(Vector2i(k.x, k.y)) == &"tavern"), "three tables in the tavern (%d)" % club.tables.all_tables().size())
 	_check(p.figurines.has_starter and p.figurines.problems().is_empty(), "the hunter has his free figurines")

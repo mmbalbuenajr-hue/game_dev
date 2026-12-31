@@ -83,7 +83,7 @@ func witnesses(thief: Player) -> Array[Townsman]:
 	if field._weather:
 		far *= 1.0 - 0.3 * clampf(maxf(field._weather.rain, field._weather.fog), 0.0, 1.0)
 	for m in town.men():
-		if m.knight == null or m.knight.rest.kind == RestPose.Kind.LIE:
+		if m.knight == null or m.knight.rest.kind == RestPose.Kind.LIE or m.is_dozing():
 			continue
 		var way := at - m.knight.position
 		var d := way.length()

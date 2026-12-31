@@ -600,6 +600,7 @@ D = {
   "oswin": ["Stop eating my hat!", "Who is a good girl? You are!", "One day, to the sea!"],
   "isolde": ["Do not breathe. ...There.", "Quartz. Quartz. Oh!", "Forty years old, and one crack."],
   "barnaby": ["Zzz... Halt! ...Oh. A cat.", "I am guarding. Quietly.", "Is it evening yet? ...No. Hm."],
+  "wilkin": ["Hic! Pardon me, tree.", "One shoe is enough. I have one good foot.", "Stand still, ground!"],
   "lucan": ["What rhymes with goat? Boat! Coat!", "Terrible. ...No! Brilliant!", "La, la, la... lower. La."],
  },
  "answer": ["And you, {1}!", "Yes, yes.", "I must hurry!", "I am very well!", "Hmph.", "Hello, hello!"],

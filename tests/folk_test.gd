@@ -44,25 +44,20 @@ func _run() -> void:
 	weather.set_weather(&"clear", true, 40)
 	# --- voices
 	check(AudioServer.get_bus_index(&"Voices") > 0 and &"Voices" in GameSettings.VOLUME_BUSES, "voices have a volume of their own")
-	check(Gibberish.syllables("hunter") == PackedStringArray(["ho", "me"]) and Gibberish.syllables("bake") == PackedStringArray(["ba"]) and Gibberish.syllables("Zz") == PackedStringArray(["se"]), "words come apart into syllables %s" % [Gibberish.syllables("hunter")])
+	check(Gibberish.sentences("Good day. Did you see the great big wolf? ...I saw it, and it saw me!").size() == 3 and Gibberish.sentences("Stone. Stone. Gold!").size() == 1, "words come apart into sentences")
 	var seen := {}
 	var whole := true
 	for m in town.men():
 		var v := Gibberish.voice_of(m.data.id)
 		var bank := Gibberish._bank_of(m.data.id)
-		seen["%s %s %s" % [v.get("f0"), v.get("speed"), v.get("way")]] = true
-		var said := Gibberish.beats_of("Good day, hunter! Did you see it? I saw the big one.", v, m.data.id, "laugh", bank.sounds) if bank else []
-		whole = whole and said.size() > 12 and said.all(func(b: Dictionary) -> bool: return bank.sound(b["s"]) != null and float(b["pitch"]) > 0.5 and float(b["pitch"]) < 2.0)
-	check(whole and seen.size() == town.men().size(), "everybody has a voice, and no two the same (%d)" % seen.size())
-	var how_long := func(id: StringName) -> float:
-		var t := 0.0
-		for b: Dictionary in Gibberish.beats_of("one two three four five", Gibberish.voice_of(id), id, "", {}):
-			t += float(b["wait"])
-		return t
-	check(how_long.call(&"barnaby") > 2.0 * how_long.call(&"oswin"), "Barnaby is slow, Oswin quick (%.1f s, %.1f s)" % [how_long.call(&"barnaby"), how_long.call(&"oswin")])
-	var asked := Gibberish.beats_of("Is it you?", Gibberish.voice_of(&"garrick"), &"garrick", "", {})
-	var told := Gibberish.beats_of("It is you.", Gibberish.voice_of(&"garrick"), &"garrick", "", {})
-	check(float(asked[-1]["pitch"]) > float(told[-1]["pitch"]) + 0.15, "a question goes up at its end")
+		seen[str(v.get("voice"))] = true
+		var said := Gibberish.lines_of("Good day to you, my friend, and welcome! Did you see it there in the forest? I saw the big one behind the old oak.", m.data.id, "laugh", bank) if bank else []
+		whole = whole and said.size() == 4 and bank.end(said[0]["s"]) == "!" and bank.end(said[1]["s"]) == "?" and bank.end(said[2]["s"]) == "." and bank.end(said[3]["s"]) == "laugh" and said.all(func(b: Dictionary) -> bool: return bank.sound(b["s"]) != null)
+	check(whole and seen.size() == town.men().size(), "everybody has a voice of his own, asks, calls and tells (%d)" % seen.size())
+	var words_ := "I have been out in the fields all day long and now I am tired."
+	var a1 := Gibberish.lines_of(words_, &"garrick", "", Gibberish._bank_of(&"garrick"))
+	check(a1 == Gibberish.lines_of(words_, &"garrick", "", Gibberish._bank_of(&"garrick")) and a1.size() == 1 and Gibberish._bank_of(&"garrick").long(a1[0]["s"]) > 2.0, "the same words sound the same, long ones are long")
+	check(Gibberish._bank_of(&"garrick").long(Gibberish.lines_of("Halt!", &"garrick", "", Gibberish._bank_of(&"garrick"), 1.6)[0]["s"]) < 2.2, "  and a short one is short")
 	Settlement.at_work = false
 	var hob := town.man(&"hob")
 	hob.knight.global_position = p.global_position + Vector2(30, 0)
@@ -70,7 +65,7 @@ func _run() -> void:
 	SpeechBubble.say(hob.knight, "Stone. Stone. Stone. Gold!", 36.0, 2.0)
 	await create_timer(0.3).timeout
 	check(Gibberish.is_speaking(hob.knight), "what stands over his head is said aloud")
-	await create_timer(3.5).timeout
+	await create_timer(5.0).timeout
 	check(not Gibberish.is_speaking(hob.knight) and not hob.knight.has_node(^"Voice"), "  and he comes to an end")
 	SpeechBubble.say(p, "Hello!")
 	await process_frame
@@ -119,6 +114,41 @@ func _run() -> void:
 	b.talk_with()
 	await create_timer(0.2).timeout
 	check(b.said in town.minds.said_by(&"barnaby", "talk", "woken") and not b.asleep, "woken, he says so (%s)" % b.said)
+	(get_first_node_in_group(&"conversation") as Conversation).close()
+	# --- Wilkin
+	var w := town.man(&"wilkin") as Drunkard
+	check(w != null and town.relations.profiles.has(&"wilkin"), "Wilkin is there")
+	clk.call("set_phase", &"day", 75.0 * 4.1)
+	var fell := 0
+	var places := {}
+	var was_down := false
+	for i in 260:
+		clk.set("elapsed", 75.0 * 4.1) if clk.get("elapsed") > 75.0 * 6.0 else null
+		await create_timer(1.0).timeout
+		if w.is_dozing() and not was_down:
+			fell += 1
+			places[Home.tile_at(w.knight.position)] = true
+		was_down = w.is_dozing()
+	check(fell >= 1 and fell < 8, "by day his legs give in now and then (%d times, %s)" % [fell, places.keys()])
+	var beds: Array[Vector2i] = []
+	for night in 4:
+		w.get_up()
+		clk.call("set_phase", &"night", 5.0)
+		w.role = &""
+		for i in 90:
+			clk.call("set_phase", &"night", 5.0) if i % 30 == 29 else null
+			await create_timer(1.0).timeout
+			if w.is_dozing():
+				break
+		check(w.is_dozing() and w._lying.visible and w.knight.rest.kind == RestPose.Kind.NONE and (w.knight.get_node(^"Sprite") as CanvasItem).self_modulate.a == 0.0, "  at night he lies on the ground")
+		beds.append(Home.tile_at(w.knight.position))
+	check(beds.size() == 4 and beds.any(func(t: Vector2i) -> bool: return t.distance_to(beds[0]) > 5.0), "  every night somewhere else %s" % [beds])
+	var told := w.tell_state()
+	check(told.size() == 7 and int(told[6]) == w.down and not w.free_to_talk(), "  guests are told, neighbours let him sleep")
+	_go(w.knight.global_position + Vector2(20, 4))
+	w.talk_with()
+	await create_timer(0.2).timeout
+	check(w.said in town.minds.said_by(&"wilkin", "talk", "woken") and not w.is_dozing() and (w.knight.get_node(^"Sprite") as CanvasItem).self_modulate.a == 1.0, "  F wakes him (%s)" % w.said)
 	(get_first_node_in_group(&"conversation") as Conversation).close()
 	await create_timer(0.3).timeout
 	# --- rain

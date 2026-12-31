@@ -751,10 +751,11 @@ EYES |= {
     "isolde": ("7a98ae", "e2bda4", "b08a78", [(18, 13, "KKKKK"), (19, 13, "WPLPW"), (20, 13, "WIPIW"), (21, 13, "tIIIt"), (18, 25, "KKKKK"), (19, 25, "WPLPW"), (20, 25, "WIPIW"), (21, 25, "tIIIt")]),
     "lucan": ("6c9450", "d0a084", "9c6c52", [(18, 16, "KKKK"), (19, 16, "WPLW"), (20, 16, "WIIW"), (21, 16, "tttt"), (18, 26, "KKKK"), (19, 26, "WPLW"), (20, 26, "WIIW"), (21, 26, "tttt")]),
     "barnaby": ("7e6a34", "cf9c7c", "a06a50", [(15, 14, "uttttu"), (16, 14, "tuuuut"), (17, 14, "KKKKKK"), (18, 14, "uWPIWt"), (19, 14, "uttttu"), (15, 24, "uttttu"), (16, 24, "tuuuut"), (17, 24, "KKKKKK"), (18, 24, "tWIPWu"), (19, 24, "uttttu")]),
+    "wilkin": ("5a86a8", "c08a68", "94604a", [(12, 15, "uttttu"), (13, 15, "KKKKK"), (14, 15, "uWPIWt"), (15, 15, "tttttu"), (12, 24, "uttttu"), (13, 24, "KKKKK"), (14, 24, "tWIPWu"), (15, 24, "uttttt")]),
 }
 PORTRAITS = {"osric": (191, 37, 8.84), "perrin": (200, 22, 8.3), "godric": (184, 28, 8.3), "hob": (178, 16, 8.5), "rowan": (180, 24, 8.3), "aldous": (172, 14, 8.6),
     "bart": (190, 40, 8.5), "jocelin": (176, 24, 8.3), "ansel": (186, 24, 8.3), "tam": (188, 16, 8.4), "wat": (194, 28, 8.4), "hodge": (178, 8, 8.5),
-    "edmund": (190, 30, 8.4), "garrick": (196, 22, 8.4), "edith": (184, 24, 8.3), "oswin": (186, 28, 8.3), "isolde": (188, 14, 8.3), "lucan": (176, 14, 8.7), "barnaby": (182, 22, 8.4)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
+    "edmund": (190, 30, 8.4), "garrick": (196, 22, 8.4), "edith": (184, 24, 8.3), "oswin": (186, 28, 8.3), "isolde": (188, 14, 8.3), "lucan": (176, 14, 8.7), "barnaby": (182, 22, 8.4), "wilkin": (176, 22, 8.5)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
 
 
 def portrait(who: str) -> None:
@@ -832,6 +833,8 @@ PEOPLE = {
     "lucan": dict(drawn="lucan", skin="fair", hair="long", hair_color="auburn", beard="point", top="madder", legs="ochre", shirt="madder", back="lute"),
     # the watchman who sleeps: sandy hair with straw in it, heavy lids, a round belly in a quilted jacket laced wrong, the keys of all four gates
     "barnaby": dict(drawn="barnaby", skin="fair", hair="mop", hair_color="sandy", top="linen", legs="moss", shirt="linen", wide=2),
+    # the drunkard: bald on top, long grey strings of hair with a leaf in them, a red nose, a stained plum tunic, a cup and a flask at his belt, one shoe
+    "wilkin": dict(drawn="wilkin", skin="ruddy", hair="fringe", hair_color="grey", beard="full", top="violet", legs="umber", shirt="violet"),
 }
 
 

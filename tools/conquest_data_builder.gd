@@ -443,6 +443,7 @@ const FOLK := { # skill, interest, temper, taste, favourites, bold, careful, ris
 	"isolde": [SK.MASTER, 0.35, P.PROUD, {"ancient": 1.2, "elemental": 1.0, "controller": 0.8}, [&"stone_golem", &"frost_revenant"], 0.3, 0.8, 0.6],
 	"lucan": [SK.CASUAL, 0.8, P.RIVAL, {"forsaken": 1.0, "undead": 0.8, "assassin": 0.8}, [&"black_knight", &"wraith", &"duelist"], 0.9, 0.2, 0.9],
 	"barnaby": [SK.INTERMEDIATE, 0.55, P.FRIENDLY, {"guardian": 1.8, "ancient": 0.8, "kingdom": 0.5}, [&"shield_captain", &"stone_golem"], 0.0, 0.9, 0.1],
+	"wilkin": [SK.BEGINNER, 0.75, P.FRIENDLY, {"goblinkin": 1.6, "wildfolk": 1.0, "forsaken": 0.8}, [&"recruit_knight", &"wraith"], 1.0, 0.0, 1.0],
 }
 
 var _force := false

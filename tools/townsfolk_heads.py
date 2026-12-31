@@ -1315,6 +1315,66 @@ CLOTHES["barnaby"] = {
 .bskBCBCBb.
 .bskBCBCbb.
 """}}
+CLOTHES["wilkin"] = {
+    "arms": [(1.35, ["3c2832", "5a3f4b", "745363", "8b6878"]), (9, ["8a5a48", "bd8468", "cf9a7a", "dcb090"])],
+    "legs": ["1e1713", "382b23", "4c3b30", "5f4b3d"], "patch": "4c3b30", "boots": ["1c120c", "44301f", "5a402b", "6e5138"],
+    "ink": {"p": "5a3f4b", "P": "745363", "Q": "8b6878", "y": "8a6430", "Y": "b0863f", "Z": "c89c50", "r": "5c1f28", "R": "722832", "s": "5e4128", "c": "7a5230", "C": "9a6c3e", "f": "9c6246", "v": "cf9a7a"},
+    "views": {"south": """
+..yYZvZYy..
+.pyYYvYYyp.
+.pPPyPyPPp.
+.pPQrRrPPp.
+.pPPRRRQPp.
+.pPQPrPPPp.
+.pPPPRPPPp.
+.sssssssss.
+.pCcQPPPfp.
+.pccPPrPfp.
+""", "south_east": """
+..yYYZvZYy.
+.pyYYYvYYp.
+.pPPyYPyPp.
+.pPPQrRrPp.
+.pPPPRRRPp.
+.pPPQPrPPp.
+.pPPPPRPPp.
+.sssssssss.
+.pPCcQPPfp.
+.pPccPPrpp.
+""", "east": """
+..yYYZv....
+..yYYYYy...
+...yYyPP...
+...pPPrR...
+...pPQRr...
+...pPPPr...
+...pPPPP...
+...sssss...
+...pCcPP...
+...pccPp...
+""", "north_east": """
+..yYYZYYy..
+.pyYYZYYyp.
+.pPyYYYyPp.
+.pPPyYyPPp.
+.pPQPyPQPp.
+.pPPPPPPPp.
+.pPPQPPPPp.
+.sssssssss.
+.pfPPPQCcp.
+.pfPPPPccp.
+""", "north": """
+..yYYZYYy..
+.pyYYZYYyp.
+.pPyYYYyPp.
+.pPPyYyPPp.
+.pPQPyPQPp.
+.pPPPPPPPp.
+.pPPQPPPPp.
+.sssssssss.
+.pfPPPQCcp.
+.pfPPPPccp.
+"""}}
 CLOTHES["garrick"]["mantle"] = CLOTHES["lucan"]["mantle"] = 3
 
 

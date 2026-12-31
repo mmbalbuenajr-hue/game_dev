@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/wilkin_abed.png" id="1_yimp8"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_iwg1q"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/wilkin_portrait.png" id="3_pyrwl"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="4_ayggy"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/wilkin_still.png" id="5_rat3s"]
+
+[resource]
+script = ExtResource("4_ayggy")
+id = &"wilkin"
+display_name = "Wilkin"
+trade = "Cooper"
+epithet = "The thirsty barrel maker"
+age = 50
+order = 19
+home = &"tavern"
+workplace = &"yard"
+spots = PackedVector2Array(150, 114, 141, 106)
+outdoors = true
+makes = Array[Dictionary]([{
+"count": 0.6,
+"item": &"sticks",
+"needs": {}
+}, {
+"count": 0.4,
+"item": &"mushrooms",
+"needs": {},
+"seasons": [&"spring", &"autumn"]
+}])
+commons_share = 0.0
+likes = Array[StringName]([&"ale", &"boar_pottage"])
+starts_with = {
+&"ale": 1,
+&"barley_bread": 2
+}
+gold = 6
+outgoing = 0.95
+portrait = ExtResource("3_pyrwl")
+still = ExtResource("5_rat3s")
+abed = ExtResource("1_yimp8")
+lines = PackedStringArray("Who moved the ground?", "One more. Only one. Then one more.", "I made that barrel. And that one. And I emptied that one.", "Has anybody seen my other shoe?")

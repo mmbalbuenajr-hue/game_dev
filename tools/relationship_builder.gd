@@ -210,6 +210,16 @@ const FOLK := {
 		"quests": [{"at": 40, "item": &"feathers", "n": 5, "words": "I want to make a pillow. That is work, I know. I do not know what came over me. Five feathers would be enough.", "thanks": "Oh. Oh, that is soft. If anybody looks for me, I am in here.", "reward": &"cheese_tart", "reward_n": 2},
 			{"at": 60, "item": &"spider_silk", "n": 3, "words": "My string is old. The one from the gate to my toe. If it breaks, nobody wakes me. I need something that does not break. Spider silk, three rolls.", "thanks": "Pull on it. Ow. Good. Now you can all sleep.", "reward": &"moonstone", "reward_n": 1, "points": 6}],
 		"benefits": [{"at": 40, "kind": "present"}, {"at": 60, "kind": "secret"}, {"at": 80, "kind": "rare", "item": &"dusk_shard", "n": 2}]},
+	&"wilkin": {"about": "He made the best barrels. Now he empties them. He sleeps where he falls.",
+		"wants": "Something to drink, and something hot to eat.", "avoids": "Anything that smells of a bath.",
+		"pace": 1.15, "traits": [&"generous", &"gentle"], "interests": [&"gentle", &"generous", &"patient"],
+		"hobby": "knocking on barrels to hear what they say", "fear": "wheels", "food": &"boar_pottage",
+		"loved": [&"ale", &"boar_pottage", &"clay_jug"], "liked": [&"barley_bread", &"fish_soup", &"pewter_cup", &"logs", &"peasant_hood"], "disliked": [&"carrot", &"salve", &"scrolls"], "hated": [&"milk", &"wooden_bucket"],
+		"stories": ["I was a cooper. Barrels! Round ones! It is not easy, making round things out of straight wood. My barrels never lost a drop. I lost it all myself, later. Hic.", "When we left the old home they needed wheels. A wheel is only a barrel with nothing in it, I said. So I made them. Wheels for seven carts. Four each. That is... many.", "You know how many carts arrived. Three. In the snow, on the fourth night, I heard a wheel break. You never forget that sound. Crack. And then another cart, and another.", "Everybody says it was the snow, and the stones, and the wolves. Garrick says it. Barnaby says it. But they were MY wheels. ...So. When it is quiet, I hear it. In the tavern it is never quiet."],
+		"close": ["Edmund came with a wheel yesterday. He said: Wilkin, is this one good? I knocked on it. My hand did not shake. It was a good wheel."],
+		"quests": [{"at": 40, "item": &"logs", "n": 6, "words": "Do not laugh. I want to make a barrel. A small one. I want to know if my hands still can. Six logs. And do not tell Bart, he will cry.", "thanks": "Look at that. They still smell the same. ...I will start tomorrow. In the morning. A real morning, I mean, with a sun in it.", "reward": &"ale", "reward_n": 3},
+			{"at": 60, "item": &"iron_ingot", "n": 2, "words": "The barrel is done. It stands up! It needs two rings of iron now, or it is only a bunch of sticks that like each other. Two ingots. Godric will bend them for me.", "thanks": "Knock on it. Go on. ...Did you hear? Not one crack. Not ONE. I am going to sit here and look at it for a while. Without a cup.", "reward": &"moonstone", "reward_n": 1, "points": 6}],
+		"benefits": [{"at": 40, "kind": "secret"}, {"at": 60, "kind": "present"}, {"at": 80, "kind": "rare", "item": &"heartwood", "n": 1}]},
 }
 ## Recipes only a friend teaches: id -> [result, how many, {item: count}, by whom, tab].
 const RECIPES := {

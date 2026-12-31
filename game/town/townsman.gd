@@ -541,7 +541,7 @@ const BUSINESS := {
 	&"edmund": {&"wat": &"", &"ansel": &"sticks", &"jocelin": &"home_stool"}, &"garrick": {&"tam": &"", &"godric": &"knight_shield", &"rowan": &""},
 	&"edith": {&"jocelin": &"linen_tunic", &"hodge": &"", &"isolde": &"spider_silk"}, &"oswin": {&"osric": &"", &"hodge": &"hay", &"rowan": &""},
 	&"isolde": {&"hob": &"", &"godric": &"iron_ingot", &"aldous": &"toadstone"}, &"lucan": {&"bart": &"", &"rowan": &"scrolls", &"wat": &""},
-	&"barnaby": {&"bart": &"", &"hodge": &""},
+	&"barnaby": {&"bart": &"", &"hodge": &""}, &"wilkin": {&"bart": &"", &"edmund": &"", &"barnaby": &""},
 }
 
 
@@ -638,6 +638,21 @@ func _linger_at(at: Vector2) -> bool:
 	carry(null)
 	hold(null)
 	return go(at, 44.0, Do.REST)
+
+
+## Is he asleep where he sits, stands or lies (not in his bed)?
+func is_dozing() -> bool:
+	return false
+
+
+## Somebody wakes him. True when he was asleep.
+func wake() -> bool:
+	return false
+
+
+## How high over his feet his words stand.
+func head_up() -> float:
+	return 24.0 if is_seated() else 36.0
 
 
 func is_seated() -> bool:
@@ -1108,7 +1123,7 @@ func interact(_at: Vector2) -> bool:
 func answer() -> void:
 	said = words() if randf() < 0.2 and town.relations.level(data.id) > 0 else town.minds.to_hunter(self)
 	town.relations.happen(data.id, &"talk")
-	SpeechBubble.say(knight, said, 24.0 if is_seated() else 36.0, 2.0 + said.length() * 0.04)
+	SpeechBubble.say(knight, said, head_up(), 2.0 + said.length() * 0.04)
 
 
 ## To a table of hunters, wherever it stands: he is there at once. Returns where he was.

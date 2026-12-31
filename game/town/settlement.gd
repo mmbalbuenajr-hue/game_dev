@@ -163,6 +163,8 @@ func _ready() -> void:
 				man = Bard.new()
 			&"barnaby":
 				man = Idler.new()
+			&"wilkin":
+				man = Drunkard.new()
 			_:
 				man = Townsman.new()
 		man.setup(self, p)
@@ -262,6 +264,8 @@ func role(p: Person, at: int = -1) -> StringName:
 		return &"watch"
 	if p.data.id == &"barnaby" and Idler.sleeps_in(now, hour, season()):
 		return &"sleep"
+	if p.data.id == &"wilkin" and hour < Drunkard.LATE and now in [&"home", &"work", &"together"]:
+		return &"sleep"
 	if now == &"sleep" and TownField.now and hour == int(_clock.call(&"segment")) and not _storm() and TownField.now.theft.keeps_watch(p.data.id, hour): # up again, to look after the crops
 		return &"crops"
 	if _storm() and (now == &"together" or (now == &"work" and Routine.outdoors(p.data, season()))):
@@ -282,7 +286,7 @@ func is_evening(at: int = -1) -> bool:
 ## What he does with an hour of his evening: thrown once an hour by his odds. The merchant keeps his stall open for
 ## the first.
 func choice(p: Person, hour: int) -> StringName:
-	if p.data.id == &"lucan" and has_workplace(folk[&"bart"]): # he sings there every evening
+	if p.data.id in [&"lucan", &"wilkin"] and has_workplace(folk[&"bart"]): # the one sings there every evening, the other drinks
 		return &"tavern"
 	if p.data.id == &"jocelin" and hour == Routine.evening(season(), _night_from()):
 		return &"work"

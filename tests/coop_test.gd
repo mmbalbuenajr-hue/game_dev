@@ -469,7 +469,7 @@ func _guest() -> void:
 	p.inventory.remove(37, 999)
 	p.inventory.add(Settlement.item(&"coin"), 200)
 	var purse := shop.gold
-	_check(town.men().size() == 19 and town.sell_to(p, shop, &"sickle", 1) == 1 and shop.gold == purse + Settlement.price(&"sickle"), "she buys a sickle from the merchant")
+	_check(town.men().size() == 20 and town.sell_to(p, shop, &"sickle", 1) == 1 and shop.gold == purse + Settlement.price(&"sickle"), "she buys a sickle from the merchant")
 	var rel := town.relations
 	rel.gift(&"hob", &"iron_ore")
 	rel.happen(&"hob", &"protect")

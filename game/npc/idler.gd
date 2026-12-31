@@ -81,6 +81,10 @@ func _arrived() -> void:
 			hold(Settlement.item(&"torch"))
 
 
+func is_dozing() -> bool:
+	return asleep
+
+
 ## Somebody wakes him. True when he was asleep.
 func wake() -> bool:
 	var was := asleep

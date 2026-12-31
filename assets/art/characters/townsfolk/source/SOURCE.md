@@ -40,3 +40,5 @@ The six of the new quarter (28 Dec 2026, `gpt-image-2-5-sunburst` image2image, 1
 edmund 2LnFbJeoHncMqnK8Qoi8, garrick cJVmVD3cny2S1o20EjYW, edith szBiwmTRJnK1BnEBpYcf, oswin uuX74rPKPYcdh4keuw6S, isolde w8UVhtxBqbYL07gUdjkq, lucan wA1ghiFxdwBjkdlgxcZA.
 
 barnaby (31 Dec 2026, the same way, 12 credits, from Garrick's sheet as the template): 0W8NvUxtBJbVfQkNG8iS.
+
+wilkin (31 Dec 2026, the same way, 12 credits, from Barnaby's sheet as the template): yCU4HZtfzpk6c2zm1AZB. `wilkin_poses.png`: his own figure out of the game in four poses, for `tools/make_asleep_art.py`.

@@ -11,8 +11,8 @@ from PIL import Image
 from scipy import ndimage as N
 from pathlib import Path
 S=str(Path(__file__).resolve().parent.parent/"assets/art/characters/townsfolk/source")+"/"
-EY=dict(perrin=(167,802),godric=(160,783),hob=(193,826),rowan=(187,817),aldous=(193,823),bart=(169,773),jocelin=(183,814),ansel=(197,823),tam=(169,807),wat=(159,775),hodge=(200,831),edmund=(179,793),garrick=(171,789),edith=(193,814),oswin=(187,813),isolde=(180,817),lucan=(187,814),barnaby=(171,792),osric=(216,841))
-LAST=dict(perrin=31,godric=32,hob=30,rowan=29,aldous=31,bart=31,jocelin=29,ansel=29,tam=31,wat=33,hodge=30,osric=30,edmund=31,garrick=31,edith=30,oswin=30,isolde=30,lucan=32,barnaby=30)  # the row of his chin
+EY=dict(perrin=(167,802),godric=(160,783),hob=(193,826),rowan=(187,817),aldous=(193,823),bart=(169,773),jocelin=(183,814),ansel=(197,823),tam=(169,807),wat=(159,775),hodge=(200,831),edmund=(179,793),garrick=(171,789),edith=(193,814),oswin=(187,813),isolde=(180,817),lucan=(187,814),barnaby=(171,792),wilkin=(136,770),osric=(216,841))
+LAST=dict(perrin=31,godric=32,hob=30,rowan=29,aldous=31,bart=31,jocelin=29,ansel=29,tam=31,wat=33,hodge=30,osric=30,edmund=31,garrick=31,edith=30,oswin=30,isolde=30,lucan=32,barnaby=30,wilkin=32)  # the row of his chin
 def fgmask(w):
     a=np.array(Image.open(S+w+"_turnaround.png").convert("RGB")).astype(float)
     bg=np.median(a[:, :30].reshape(-1,3),0)
@@ -68,13 +68,13 @@ SKINS=dict(  # t u v V r: shade to light, and red
     jocelin="94684e c89478 dcaa8a e6b898 cc8070",ansel="986c58 cc9c84 e0b298 e8bea6 dc9c88",tam="7c5a48 a87e64 c49a7a d0a888 b8846c",
     wat="946048 c08a70 d09c84 daaa92 c87c68",hodge="84583f b88668 cc9c7c d8ac8c c8846e",
     edmund="885f46 b5876a c79a79 d3a98a be8068",garrick="8a604a b88a70 c99d82 d6ac92 c08068",edith="94684e cc9c7c deb192 e8bfa2 d0887a",
-    oswin="74503a a0744f b88a62 c89c74 b0704e",isolde="9c7868 d4b098 e6c8b0 f0d6c2 cc8a80",lucan="90604a c8987c dab094 e4bea4 c87c68",barnaby="96664c c8927a d8ab8e e4bca0 cf7f6c")
+    oswin="74503a a0744f b88a62 c89c74 b0704e",isolde="9c7868 d4b098 e6c8b0 f0d6c2 cc8a80",lucan="90604a c8987c dab094 e4bea4 c87c68",barnaby="96664c c8927a d8ab8e e4bca0 cf7f6c",wilkin="8a5a48 bd8468 cf9a7a dcb090 b8614f")
 MORE=dict(  # E his eyes, b his brows; m a moustache, W teeth, k the gap, g G gold, i iron, h a hood
     perrin="E5c6670 b8c8880 h5a5b62",godric="E4a2e22 b2a201c i9a9c9c",hob="E5a3c24 b8c5232 m7a4628 We6dac4 k3a2018",
     rowan="E44523a b38201a",aldous="E5a4030 b8e8478",bart="E94644e b5a4030 m4a3224",jocelin="E5a3a22 b4a3024 ga4804c Gd0ac6c",
     ansel="E4c5668 b86683e",tam="E6e5230 b4c4640",wat="E4c6470 b9c5430",hodge="E5a4426 b5c3c28 h6c6446 wd8ccb0 ya08468",
     edmund="E5a3c24 b6a5844 ca04434",garrick="E52647a b2c2420",edith="E5e5c30 b6a4228",oswin="E7a4e20 b2e1e16 We6dac4",
-    isolde="E5c7486 b1c1818 sc8c6c2 ga88844",lucan="E4c6e3c b7a3c1c m7a3c1c We6dac4",barnaby="E4e4224 ba07c48 yd0ac58")
+    isolde="E5c7486 b1c1818 sc8c6c2 ga88844",lucan="E4c6e3c b7a3c1c m7a3c1c We6dac4",barnaby="E4e4224 ba07c48 yd0ac58",wilkin="E4c7a94 b84807a m968f86 Wc4b8a0 k3a1c18 la87a30 d6e685f")
 FACE={  # his eyes as the knight has them: a dark dash, the iris under it; brows a row higher
     0:[(22,21,"bb...bb"),(23,21,"vvvvvvv"),(24,21,"KKvVvKK"),(25,21,"uEvuvEu")],
     1:[(22,25,"bb..b"),(23,25,"vvvvv"),(24,24,"vKKvvK"),(25,24,"vuEvvE")],
@@ -83,6 +83,7 @@ FACE={  # his eyes as the knight has them: a dark dash, the iris under it; brows
     7:[(22,19,"b..bb"),(23,19,"vvvvv"),(24,19,"KvvKKv"),(25,19,"EvvEuv")]}
 # KEEP: who -> eight views: "row:from-to" what of that row is his head (the rest is his shoulders); rows after the last named go
 KEEP=dict(
+    wilkin="28:12-39 29:21-27 30:22-26 31:23-25|28:12-39 29:24-30 30:24-30 31:26-29|28:12-39 29:25-28 30:25-29 31:27-28|28:12-39|28:12-39|28:12-39 29:20-23 30:19-22|28:12-39 29:17-22 30:18-21 31:19-20|28:12-39 29:18-25 30:20-25 31:21-23",
     barnaby="28:19-29 29:21-27|28:20-29 29:22-29|28:23-29 29:25-28|27:12-39|27:12-39|27:12-39 28:17-21|28:18-24 29:19-22|28:18-27 29:18-25",
     perrin="27:17-30 28:18-30 29:18-29 30:19-29|28:18-28 29:19-28 30:19-28|28:19-28 29:20-28 30:20-27|28:18-28 29:18-27|28:17-30|28:18-28 29:18-27|28:18-28 29:18-28 30:19-28|28:18-28 29:18-28 30:18-27",
     godric="28:19-28 29:20-28 30:21-27 31:22-26 32:23-25|28:17-29 29:22-29 30:24-29 31:25-28 32:26-28|28:17-30 29:26-30 30:27-30 31:28-30 32:28-29|28:18-28 29:18-21 30:19-20|28:21-25 29:21-25 30:22-24|28:26-30 29:26-30 30:28-30|28:17-25 29:17-20 30:17-20 31:17-19 32:18-19|28:17-24 29:17-23 30:18-22 31:18-21 32:19-20",
@@ -112,6 +113,8 @@ TOUCH=dict(
     jocelin={0:[(18,19,"gGgGgGgGgG"),(26,20,"G.......G"),(27,23,"rrr"),(29,12,"")],1:[(18,23,"gGgGgG"),(19,20,"gGg"),(20,18,"Gg"),(27,26,"rr")],2:[(18,23,"GgGgGg"),(19,20,"gGg"),(20,19,"G"),(27,28,"r")],
         5:[(18,20,"GgG"),(19,22,"GgGg"),(20,25,"gGgGg")],6:[(18,19,"GgGg"),(19,23,"gGgG"),(20,27,"gG"),(27,19,"r")],7:[(18,20,"GgGgGg"),(19,26,"gGg"),(20,28,"G"),(27,20,"rr")]},
     ansel={0:[(27,24,"r")]},
+    wilkin={0:[(25,23,"rrr"),(26,23,"rrr"),(27,20,"mmmmmmmmm"),(28,21,"mWWkWWm"),(30,23,"mmm"),(31,23,"mm")],1:[(25,27,"rr"),(26,27,"rrr"),(27,24,"mmmmmmm"),(28,25,"mWkWm"),(31,27,"mm")],2:[(25,29,"rr"),(26,29,"rr"),(27,25,"mmmmm"),(28,27,"WW")],
+        3:[(23,27,"l"),(24,26,"lll"),(25,27,"l")],4:[(23,28,"l"),(24,27,"lll"),(25,28,"l")],5:[(23,28,"l"),(24,27,"lll")],6:[(25,17,"rr"),(26,17,"rr"),(27,17,"mmmmm"),(28,18,"WW")],7:[(25,20,"rr"),(26,19,"rrr"),(27,18,"mmmmmmm"),(28,19,"mWkWm"),(31,21,"mm")]},
     tam={}, wat={}, barnaby={  # heavy lids over a thin dash; straw in his hair
         0:[(23,21,"tt...tt"),(24,21,"KKvVvKK"),(25,21,"uuvuvuu"),(27,23,"rrr"),(14,20,"y"),(15,21,"y"),(16,22,"y"),(17,26,"yy")],1:[(23,25,"tt..t"),(25,24,"vuuvvu"),(27,26,"rr"),(15,19,"y"),(16,20,"y"),(17,21,"y"),(16,24,"yy")],
         2:[(23,27,"tt"),(25,27,"uu"),(27,28,"r"),(16,20,"yy"),(18,17,"y"),(17,18,"y")],3:[(16,20,"y"),(17,21,"y"),(18,22,"y"),(19,26,"yy")],4:[(15,25,"y"),(16,24,"y"),(17,23,"y"),(20,20,"yy")],5:[(16,26,"y"),(17,27,"y"),(18,28,"y"),(20,22,"yy")],
@@ -157,6 +160,7 @@ def touch(w,H):
             near=on[:-2,1:-1].astype(int)+on[2:,1:-1]+on[1:-1,:-2]+on[1:-1,2:]
             c=H[i]; lum=c[...,:3]@[.3,.59,.11]
             grey=(c[...,2]>c[...,0]+3)&(lum>110)&(lum<180)&(near<4)&(w!="perrin")
+            grey|=(w=="wilkin")&(np.ptp(c[...,:3],axis=-1)<12)&(lum>122)&(near<4)  # (what shows between his hairs)
             H[i][grey|(near==0)]=0
 
 

@@ -868,6 +868,8 @@ A gift? Show me! Show me!"""),
  "woken": one("""
 Mm? What? I am awake!
 Oh! You woke me up."""),
+ "asleep": one("""
+Mmm. No. Mine."""),
  "about_done": one("""
 Now you know everything about me! Almost.
 That is all for today. My life is not that long!"""),
@@ -930,6 +932,7 @@ M = {  # friends (0-100, 50 when not named), what they dream of [words, cost], w
  "oswin": {"bonds": {"hodge": 90, "rowan": 76, "osric": 68, "garrick": 42}, "dreams": [["a new saddle", 110], ["a map of the whole world", 240], ["a ship with room for horses", 540]], "asks": ["carrot", "leather", "hay"]},
  "isolde": {"bonds": {"aldous": 84, "godric": 68, "hob": 56, "jocelin": 54, "edith": 58}, "dreams": [["a better glass for my eye", 160], ["a pearl from the south", 320], ["a crown to work on", 620]], "asks": ["slime_core", "spider_silk", "wolf_fang", "boar_tusk"]},
  "barnaby": {"bonds": {"hodge": 84, "bart": 78, "garrick": 66, "perrin": 60, "wat": 54}, "dreams": [["a pillow of goose feathers", 90], ["a bell that rings by itself", 180], ["a bed right next to the gate", 380]], "asks": ["feathers", "hay", "wool"]},
+ "wilkin": {"bonds": {"bart": 76, "barnaby": 80, "edmund": 72, "lucan": 70, "hob": 66}, "dreams": [["a left shoe", 60], ["a barrel of my own, full", 160], ["my old tools back", 340]], "asks": ["ale", "barley_bread", "boar_pottage"]},
  "lucan": {"bonds": {"bart": 86, "hob": 82, "wat": 80, "rowan": 62, "edith": 62}, "dreams": [["new strings for my lute", 90], ["a hat with two feathers", 170], ["a song that the king knows", 400]], "asks": ["feathers", "scrolls", "nuts"]},
 }
 S["folk"] = M

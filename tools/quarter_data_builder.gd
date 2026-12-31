@@ -61,6 +61,11 @@ const FOLK := {
 		"makes": [{"item": &"nuts", "count": 0.5, "needs": {}, "seasons": [&"autumn", &"summer"]}, {"item": &"feathers", "count": 0.3, "needs": {}}], "keeps": {}, "share": 0.0, "likes": [&"ale", &"wool"], "starts": {&"barley_bread": 3, &"hay": 2}, "gold": 9, "outgoing": 0.55,
 		"evenings": {&"winter": {&"home": 1.6, &"stroll": 0.0}, &"spring": {&"stroll": 0.2}, &"summer": {&"stroll": 0.2, &"social": 1.4}, &"autumn": {&"stroll": 0.2}}, "tool": "", "clip": "",
 		"lines": ["Zzz... Halt! Who goes there? ...Oh.", "I am not lazy. I am resting before I get tired.", "Later.", "The gate is fine. I looked at it yesterday."]},
+	"wilkin": {"name": "Wilkin", "trade": "Cooper", "epithet": "The thirsty barrel maker", "age": 50, "home": &"tavern", "workplace": &"yard", "works_at": [], "needs": [], "outdoors": true,
+		"spots": [Vector2(150, 114), Vector2(141, 106)],
+		"makes": [{"item": &"sticks", "count": 0.6, "needs": {}}, {"item": &"mushrooms", "count": 0.4, "needs": {}, "seasons": [&"spring", &"autumn"]}], "keeps": {}, "share": 0.0, "likes": [&"ale", &"boar_pottage"], "starts": {&"barley_bread": 2, &"ale": 1}, "gold": 6, "outgoing": 0.95,
+		"evenings": {}, "tool": "", "clip": "",
+		"lines": ["Who moved the ground?", "One more. Only one. Then one more.", "I made that barrel. And that one. And I emptied that one.", "Has anybody seen my other shoe?"]},
 }
 
 
