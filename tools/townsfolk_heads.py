@@ -1255,6 +1255,66 @@ ggGGgRRTRr.
 .gGggRRTrr.
 """}},
 }
+CLOTHES["barnaby"] = {
+    "arms": [(1.6, ["4a4234", "7c725e", "9e937c", "b8ad94"]), (9, ["96664c", "c8927a", "d8ab8e", "e4bca0"])],
+    "legs": ["22281c", "3c4430", "4e583e", "5e694c"], "patch": "56623e", "boots": ["1c120c", "44301f", "5a402b", "6e5138"],
+    "ink": {"b": "7c725e", "B": "9e937c", "C": "b8ad94", "w": "d8ceb8", "v": "d8ab8e", "k": "5a402b", "s": "6a4c30", "i": "4a4a4c", "g": "56623e"},
+    "views": {"south": """
+...CwvwC...
+.bCBCkCBCb.
+.bCBCkCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.sssssssss.
+.biBCBCgCb.
+.biBCBCgBb.
+""", "south_east": """
+....CwvwC..
+.bCBCBkCBb.
+.bCBCBkCBb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.sssssssss.
+.bCiBCBCgb.
+.bCiBCBCbb.
+""", "east": """
+....CCw....
+...bCBk....
+...bCBCB...
+...bCBCB...
+...bCBCB...
+...bCBCBb..
+...bCBCBb..
+...sssss...
+...bCiCB...
+...bCiCb...
+""", "north_east": """
+...bCCCb...
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.sssssssss.
+.bskBCBCBb.
+.bskBCBCbb.
+""", "north": """
+...bCCCb...
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.bCBCBCBCb.
+.sssssssss.
+.bskBCBCBb.
+.bskBCBCbb.
+"""}}
 CLOTHES["garrick"]["mantle"] = CLOTHES["lucan"]["mantle"] = 3
 
 

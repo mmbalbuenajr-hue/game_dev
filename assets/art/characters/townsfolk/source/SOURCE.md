@@ -38,3 +38,5 @@ what is head and what is shoulder, the eyes, brows, beards, gold, the feather). 
 
 The six of the new quarter (28 Dec 2026, `gpt-image-2-5-sunburst` image2image, 16:9, 2k, medium, 12 credits each, from Manny's design sheets 13-18; saved with 256 colours):
 edmund 2LnFbJeoHncMqnK8Qoi8, garrick cJVmVD3cny2S1o20EjYW, edith szBiwmTRJnK1BnEBpYcf, oswin uuX74rPKPYcdh4keuw6S, isolde w8UVhtxBqbYL07gUdjkq, lucan wA1ghiFxdwBjkdlgxcZA.
+
+barnaby (31 Dec 2026, the same way, 12 credits, from Garrick's sheet as the template): 0W8NvUxtBJbVfQkNG8iS.

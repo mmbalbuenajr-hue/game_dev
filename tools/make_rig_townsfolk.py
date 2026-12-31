@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The townsfolk as pieces for the shared skeleton, like the hunters (docs/character.md "The townsfolk"): assets/art/rig/town_<who>/<view>/<piece>.png and
-data/rig/town_<who>.json. Bodies are cut out of their own painted turnarounds (assets/art/characters/townsfolk/source/<who>_turnaround.png: all eighteen in
+data/rig/town_<who>.json. Bodies are cut out of their own painted turnarounds (assets/art/characters/townsfolk/source/<who>_turnaround.png: all nineteen in
 the same pose, 25 px to one of the world), heads are the ones drawn before (make_townsfolk_art.drawn).
   python3 tools/make_rig_townsfolk.py [who ...]      then import, then tools/town_rig_builder.gd
 """
@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parent.parent
 FINE = 6
 STEP = 25.0  # px of the painting for one of the world
 VIEWS = ["south", "south_east", "east", "north_east", "north"]
-HEM = {"aldous": 26, "jocelin": 24, "edith": 24, "isolde": 18, "rowan": 84, "godric": 78, "bart": 88}  # how high over the ground his coat ends (else 94)
+HEM = {"aldous": 26, "jocelin": 24, "edith": 24, "isolde": 18, "rowan": 84, "godric": 78, "bart": 88, "barnaby": 90}  # how high over the ground his coat ends (else 94)
 ROBES = {"aldous", "jocelin", "edith", "isolde"}  # no legs are seen under it
 # where the near arm is, seen from the side: from .. to, as a part of his width
-SIDE = {"bart": (0.18, 0.56), "lucan": (0.18, 0.60), "perrin": (0.30, 0.66), "garrick": (0.17, 0.60), "rowan": (0.28, 0.66), "jocelin": (0.15, 0.52), "aldous": (0.27, 0.60), "tam": (-0.02, 0.47), "edith": (-0.02, 0.42)}
+SIDE = {"bart": (0.18, 0.56), "lucan": (0.18, 0.60), "perrin": (0.30, 0.66), "garrick": (0.17, 0.60), "rowan": (0.28, 0.66), "jocelin": (0.15, 0.52), "aldous": (0.27, 0.60), "tam": (-0.02, 0.47), "edith": (-0.02, 0.42), "barnaby": (0.02, 0.52)}
 WIDE = {who: 1.0 + 0.07 * m["wide"] for who, m in T.PEOPLE.items() if m.get("wide")}  # who -> his body so much broader than painted
 CLOTH = {}  # who -> [sleeves, legs] where the ones taken from the picture are wrong
 

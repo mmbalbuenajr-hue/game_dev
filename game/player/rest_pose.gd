@@ -99,6 +99,8 @@ func _pose(to: Kind, at: Vector3i, spot: int) -> void:
 				_seat.set_shader_parameter(part, hair.get_shader_parameter(part))
 	for n: String in ["Sprite", "LegsLayer", "ChestLayer", "HeadLayer"]:
 		(who.get_node(n) as CanvasItem).material = sat
+		if who.has_meta(&"figure"): # one of the townsfolk in bed: only what the bed draws of him (Home), his bubble stays
+			(who.get_node(n) as CanvasItem).self_modulate.a = 0.0 if kind == Kind.LIE else 1.0
 	(who.get_node(^"Shadow") as CanvasItem).visible = kind == Kind.NONE
 	if kind == Kind.LIE:
 		who.facing = &"south"

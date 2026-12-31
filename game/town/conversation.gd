@@ -31,6 +31,7 @@ var _folded: PackedStringArray = PackedStringArray()
 var _letters: float = 0.0
 var _list: Array[Dictionary] = []
 var _at: int = 0
+var _pace: float = 1.0 ## a slow talker's words come slower
 var _in: float = 0.0 # 0 .. 1: the screen has come in
 var _bye: float = 0.0
 var _hidden: Array[CanvasItem] = []
@@ -71,7 +72,11 @@ func open(man: Townsman) -> void:
 			c.queue_free()
 	visible = true
 	town.relations.happen(man.data.id, &"talk")
-	_reply(town.minds.greeting(man))
+	var idler := man as Idler
+	if idler and idler.wake():
+		_reply(town.minds.talk_line(man, "woken"))
+	else:
+		_reply(town.minds.greeting(man))
 
 
 ## The view goes close to the two, and the rest of the screen steps aside.
@@ -102,6 +107,8 @@ func _leave() -> void:
 		return
 	if town:
 		town.close_shop()
+	if _partner():
+		Gibberish.hush(_partner())
 	for item in _hidden:
 		if is_instance_valid(item):
 			item.visible = true
@@ -127,6 +134,8 @@ func _hear() -> void:
 	_line = who.said
 	_folded = _fold(_line, 470.0)
 	_letters = 0.0
+	_pace = clampf(float(Gibberish.voice_of(who.data.id).get("speed", 5.5)) / 5.5, 0.62, 1.3)
+	Gibberish.speak(who.knight, _line, 30.0, "", true)
 	_list = choices()
 	_at = 0
 
@@ -381,7 +390,7 @@ func _process(delta: float) -> void:
 		close()
 		return
 	_in = minf(_in + delta * 3.5, 1.0)
-	_letters += delta * SPEED
+	_letters += delta * SPEED * _pace
 	_go_on(delta)
 	queue_redraw()
 

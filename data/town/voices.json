@@ -1,0 +1,22 @@
+{
+ "_about": "How each of the town's people sounds when he talks (docs/town.md \"Gibberish\"). f0, tract, breath, rough, shake, length are baked into assets/audio/voices/<id>.res by tools/make_voices.py (run it after changing them); the rest is read by the game (Gibberish): speed: syllables a second. lilt: how far his voice goes up and down. way: plain, flat, bouncy, sing, drawl, mutter, dear. pause: x the length of his pauses. unsure: chance that he stops before a word. loud: dB. last: how his sentences end, share of the pitch.",
+ "osric": {"f0": 112, "tract": 0.97, "breath": 0.28, "rough": 0.06, "shake": 0.05, "length": 1.05, "speed": 5.0, "lilt": 0.1, "way": "plain", "pause": 1.1, "unsure": 0, "loud": 0, "last": -0.12},
+ "perrin": {"f0": 104, "tract": 0.98, "breath": 0.7, "rough": 0.04, "shake": 0.12, "length": 1.15, "speed": 3.9, "lilt": 0.05, "way": "flat", "pause": 1.9, "unsure": 0.1, "loud": -5, "last": -0.14},
+ "godric": {"f0": 82, "tract": 0.9, "breath": 0.12, "rough": 0.7, "shake": 0, "length": 0.85, "speed": 5.2, "lilt": 0.07, "way": "flat", "pause": 0.9, "unsure": 0, "loud": 2, "last": -0.2},
+ "hob": {"f0": 152, "tract": 1.08, "breath": 0.1, "rough": 0.12, "shake": 0, "length": 0.85, "speed": 7.0, "lilt": 0.22, "way": "bouncy", "pause": 0.7, "unsure": 0, "loud": 2, "last": 0.1},
+ "rowan": {"f0": 186, "tract": 1.12, "breath": 0.3, "rough": 0, "shake": 0, "length": 0.8, "speed": 5.4, "lilt": 0.05, "way": "flat", "pause": 1.5, "unsure": 0, "loud": -2, "last": -0.1},
+ "aldous": {"f0": 160, "tract": 1.02, "breath": 0.3, "rough": 0.25, "shake": 0.75, "length": 0.8, "speed": 8.0, "lilt": 0.3, "way": "bouncy", "pause": 0.6, "unsure": 0.05, "loud": 0, "last": 0.14},
+ "bart": {"f0": 98, "tract": 0.88, "breath": 0.12, "rough": 0.22, "shake": 0, "length": 1.0, "speed": 6.0, "lilt": 0.2, "way": "bouncy", "pause": 0.8, "unsure": 0, "loud": 2, "last": -0.06},
+ "jocelin": {"f0": 206, "tract": 1.13, "breath": 0.35, "rough": 0, "shake": 0, "length": 1.1, "speed": 5.6, "lilt": 0.17, "way": "dear", "pause": 1.0, "unsure": 0, "loud": 0, "last": -0.1},
+ "ansel": {"f0": 146, "tract": 1.07, "breath": 0.55, "rough": 0, "shake": 0.22, "length": 0.95, "speed": 5.8, "lilt": 0.1, "way": "mutter", "pause": 1.2, "unsure": 0.24, "loud": -4, "last": 0.1},
+ "tam": {"f0": 122, "tract": 1.0, "breath": 0.35, "rough": 0.1, "shake": 0.6, "length": 0.85, "speed": 7.2, "lilt": 0.12, "way": "mutter", "pause": 1.0, "unsure": 0.1, "loud": -1, "last": 0.08},
+ "wat": {"f0": 88, "tract": 0.87, "breath": 0.15, "rough": 0.42, "shake": 0, "length": 1.1, "speed": 4.6, "lilt": 0.19, "way": "bouncy", "pause": 1.1, "unsure": 0, "loud": 3, "last": -0.08},
+ "hodge": {"f0": 120, "tract": 0.98, "breath": 0.5, "rough": 0, "shake": 0.05, "length": 1.2, "speed": 4.2, "lilt": 0.1, "way": "dear", "pause": 1.3, "unsure": 0.05, "loud": -2, "last": -0.06},
+ "edmund": {"f0": 101, "tract": 0.94, "breath": 0.25, "rough": 0.1, "shake": 0, "length": 1.15, "speed": 3.9, "lilt": 0.06, "way": "plain", "pause": 1.6, "unsure": 0, "loud": -1, "last": -0.12},
+ "garrick": {"f0": 92, "tract": 0.93, "breath": 0.18, "rough": 0.45, "shake": 0, "length": 0.8, "speed": 5.4, "lilt": 0.02, "way": "flat", "pause": 1.4, "unsure": 0, "loud": 0, "last": -0.12},
+ "edith": {"f0": 222, "tract": 1.16, "breath": 0.32, "rough": 0, "shake": 0, "length": 0.95, "speed": 6.2, "lilt": 0.2, "way": "dear", "pause": 0.9, "unsure": 0, "loud": 0, "last": 0.06},
+ "oswin": {"f0": 150, "tract": 1.05, "breath": 0.18, "rough": 0, "shake": 0, "length": 0.8, "speed": 8.2, "lilt": 0.24, "way": "bouncy", "pause": 0.5, "unsure": 0, "loud": 1, "last": 0.12},
+ "isolde": {"f0": 178, "tract": 1.09, "breath": 0.2, "rough": 0, "shake": 0, "length": 1.0, "speed": 4.8, "lilt": 0.06, "way": "plain", "pause": 1.6, "unsure": 0, "loud": -1, "last": -0.16},
+ "lucan": {"f0": 140, "tract": 1.02, "breath": 0.22, "rough": 0, "shake": 0.1, "length": 1.1, "speed": 6.0, "lilt": 0.34, "way": "sing", "pause": 0.9, "unsure": 0, "loud": 1, "last": 0.05},
+ "barnaby": {"f0": 106, "tract": 0.96, "breath": 0.55, "rough": 0.1, "shake": 0, "length": 1.75, "speed": 3.0, "lilt": 0.12, "way": "drawl", "pause": 2.0, "unsure": 0.1, "loud": -2, "last": -0.28}
+}

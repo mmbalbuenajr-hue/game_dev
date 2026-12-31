@@ -4,7 +4,8 @@ extends MenuPage
 
 ## [label, audio bus, what it is]
 const ROWS := [["MUSIC", &"Music", "The forest's music, by day and by night."],
-	["SOUNDS", &"SFX", "Footsteps, blades, beasts, rain and fire."]]
+	["SOUNDS", &"SFX", "Footsteps, blades, beasts, rain and fire."],
+	["VOICES", &"Voices", "How the people of the town talk."]]
 const ROW_H := 26.0
 const TOP := 34.0
 const TRACK_W := 130.0
@@ -14,9 +15,13 @@ const SAMPLE := "res://assets/audio/sfx/leaves_rustle.tres"
 var selected: int = 0
 var _dragging: int = -1
 var _sample: AudioStreamPlayer
+var _voice: AudioStreamPlayer
 
 
 func _ready() -> void:
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = &"Voices"
+	add_child(_voice)
 	if ResourceLoader.exists(SAMPLE):
 		_sample = AudioStreamPlayer.new()
 		_sample.stream = load(SAMPLE)
@@ -93,6 +98,11 @@ func _set_volume(row: int, steps: int) -> void:
 	GameSettings.set_volume(bus, steps)
 	if bus == &"SFX" and _sample and steps > 0:
 		_sample.play()
+	elif bus == &"Voices" and steps > 0:
+		var bank := Gibberish._bank_of([&"hob", &"edith", &"bart", &"lucan", &"barnaby"].pick_random())
+		if bank:
+			_voice.stream = bank.sound(["ba", "lo", "mi", "da"].pick_random())
+			_voice.play()
 
 
 func _track(row: int) -> Rect2:

@@ -73,3 +73,9 @@ Saved (`SaveGame.PARTS`) and told (`boat_new`, `boat_gone`, `boat_left`; the sta
 
 ## Art and sound
 Our own: `tools/make_water_art.py` (decks, leaves, icons), `tools/make_water_sfx.py` (river loop, rapids, swim strokes, the birds' voices), `tools/make_river_art.py` (rocks, logs, twigs, birds, the frog), `tools/river_life_builder.gd`. Data once: `tools/water_data_builder.gd`, `home_data_builder.gd`.
+
+## Getting soaked (`Soaking`, 31 Dec 2026)
+- Swimming soaks at once; pouring rain in `rain_soaks` 26 s, light rain to about two thirds in a minute; not under a roof. The townsfolk get wet, too (their `Wading` is there only for that).
+- It shows: dark clothes with runs of water, drops, wet footprints, and "Soaked" with how wet he is at the top left (`BoonBadge`).
+- Wet clothes are heavy: on foot up to 10% slower (`soaked_speed`, `Soaking.speed_scale`); a mount isn't.
+- Dry again in half a minute; sooner running, riding, under a roof, in summer, and at once by a lit fire.

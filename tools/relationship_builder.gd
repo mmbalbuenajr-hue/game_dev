@@ -200,6 +200,16 @@ const FOLK := {
 		"quests": [{"at": 40, "item": &"feathers", "n": 6, "words": "My quill is dead! It died in the middle of a verse! Six feathers, I beg you, the hero was hanging from a cliff!", "thanks": "Saved! He is saved! In verse fifty-two! Because of you!", "reward": &"scrolls", "reward_n": 2},
 			{"at": 60, "item": &"dusk_shard", "n": 3, "words": "The oldest song says that the shards of the dark hum at night, and that the hum is a tune. Three of them, and I will know if it is true!", "thanks": "Shh. Listen. ...Low, low, high, low. Oh. Oh, I know this one. My mother sang it.", "reward": &"ale", "reward_n": 6, "points": 6}],
 		"benefits": [{"at": 40, "kind": "secret"}, {"at": 60, "kind": "present"}, {"at": 80, "kind": "rare", "item": &"lute", "n": 1}]},
+	&"barnaby": {"about": "The gate watchman. He can sleep standing up. Once he stayed awake for nine nights.",
+		"wants": "Soft things to lie on, and food that comes to him.", "avoids": "No tools! Somebody might ask him to help.",
+		"pace": 0.9, "traits": [&"patient", &"gentle"], "interests": [&"patient", &"gentle", &"generous"],
+		"hobby": "looking at clouds until they look like bread", "fear": "that somebody calls at the gate, and I do not wake up", "food": &"cheese_tart",
+		"loved": [&"feathers", &"wool", &"cheese_tart"], "liked": [&"hay", &"ale", &"milk", &"mushroom_pie", &"peasant_hood"], "disliked": [&"sticks", &"iron_tools", &"torch"], "hated": [&"pickaxe", &"hoe"],
+		"stories": ["I am from a mill. A mill never stops. Clack, clack, clack, all night. I did not sleep until I was sixteen. I am still catching up.", "There are four gates. Garrick walks to all of them. I sit at one and think about the others.", "You have heard that seven carts left the old home, and three arrived. I was on the third. There was nobody else left to keep watch. So I stayed awake. Nine nights.", "On the tenth morning I saw the smoke of this town. I said: we are here. And I fell over. I slept for four days. When I woke up, Garrick was sitting there. He said: your watch is over. ...Nobody ever told me when to begin again."],
+		"close": ["I am awake, you know. When you come home at night. I wait for the gate, and then I sleep."],
+		"quests": [{"at": 40, "item": &"feathers", "n": 5, "words": "I want to make a pillow. That is work, I know. I do not know what came over me. Five feathers would be enough.", "thanks": "Oh. Oh, that is soft. If anybody looks for me, I am in here.", "reward": &"cheese_tart", "reward_n": 2},
+			{"at": 60, "item": &"spider_silk", "n": 3, "words": "My string is old. The one from the gate to my toe. If it breaks, nobody wakes me. I need something that does not break. Spider silk, three rolls.", "thanks": "Pull on it. Ow. Good. Now you can all sleep.", "reward": &"moonstone", "reward_n": 1, "points": 6}],
+		"benefits": [{"at": 40, "kind": "present"}, {"at": 60, "kind": "secret"}, {"at": 80, "kind": "rare", "item": &"dusk_shard", "n": 2}]},
 }
 ## Recipes only a friend teaches: id -> [result, how many, {item: count}, by whom, tab].
 const RECIPES := {

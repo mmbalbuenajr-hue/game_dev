@@ -1201,13 +1201,18 @@ func _draw_sleepers(ci: Node2D, p: Dictionary, corner: Vector2) -> void:
 		anyone = true
 		var breath := 1.0 if sin(Time.get_ticks_msec() / 1000.0 * 1.9) > 0.35 else 0.0
 		var head := corner + data.places[i]
+		var above := data.places.size() > i and data.places[i].y < data.blanket - 10.0 # the upper one of two bunks: a blanket of his own, and nothing of him hangs down
+		var tall := 25.0 if data.id == &"bunk_bed" else 30.0
 		for tex: Texture2D in who.asleep_pictures():
 			var fine := tex.get_width() / 48.0 # (a hunter's is drawn finer, his eyes shut in it)
-			ci.draw_texture_rect_region(tex, Rect2(head - Vector2(24, 17), Vector2(48, 30)), Rect2(0, 0, 48 * fine, 30 * fine))
+			ci.draw_texture_rect_region(tex, Rect2(head - Vector2(24, 17), Vector2(48, tall)), Rect2(0, 0, 48 * fine, tall * fine))
 		for x: int in ([-3, 0] if who.has_meta(&"abed") else []): # shut eyes
 			ci.draw_rect(Rect2(head + Vector2(x, 2), Vector2(1, 1)), Color("e9d0b8"))
 		if breath > 0.0:
 			ci.draw_rect(Rect2(head + Vector2(-9, 9), Vector2(18, 1)), Color(1, 1, 1, 0.25))
+		if above:
+			var up := pic_rect(data, p["turn"])
+			ci.draw_texture_rect_region(_art, Rect2(corner + Vector2(0, data.places[i].y + 1.0), Vector2(up.size.x, 9)), Rect2(up.position + Vector2(0, data.places[i].y + 1.0), Vector2(up.size.x, 9)))
 	if anyone:
 		var r := pic_rect(data, p["turn"])
 		ci.draw_texture_rect_region(_art, Rect2(corner + Vector2(0, data.blanket), Vector2(r.size.x, r.size.y - data.blanket)),

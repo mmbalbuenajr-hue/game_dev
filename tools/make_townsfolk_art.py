@@ -46,6 +46,7 @@ R = {
     "brown": ramp("1e120e", "38211a", "553324", "744a32", "946444"),
     "ginger": ramp("35110c", "6a2413", "9c3f1c", "c8622a", "e88c44"),
     "auburn": ramp("260e0c", "4a1c14", "712e1c", "97452a", "bb6640"),
+    "sandy": ramp("3a2a18", "6b5232", "94784c", "b79a68", "d2b988"),
     "straw_hair": ramp("3a2410", "6e4a1e", "a27632", "cfa24c", "ecca78"),
     "grey": ramp("26262c", "46464e", "6c6c74", "96969a", "bebeba"),
     "white": ramp("4a4a56", "7c7c86", "aaaaae", "d2d0ca", "f0ece0"),
@@ -749,10 +750,11 @@ EYES |= {
     "oswin": ("a86c2c", "b27c56", "7e5238", [(17, 15, "KKKKK"), (18, 15, "WPLPW"), (19, 15, "tIIIt"), (17, 25, "KKKKK"), (18, 25, "WPLPW"), (19, 25, "tIIIt")]),
     "isolde": ("7a98ae", "e2bda4", "b08a78", [(18, 13, "KKKKK"), (19, 13, "WPLPW"), (20, 13, "WIPIW"), (21, 13, "tIIIt"), (18, 25, "KKKKK"), (19, 25, "WPLPW"), (20, 25, "WIPIW"), (21, 25, "tIIIt")]),
     "lucan": ("6c9450", "d0a084", "9c6c52", [(18, 16, "KKKK"), (19, 16, "WPLW"), (20, 16, "WIIW"), (21, 16, "tttt"), (18, 26, "KKKK"), (19, 26, "WPLW"), (20, 26, "WIIW"), (21, 26, "tttt")]),
+    "barnaby": ("7e6a34", "cf9c7c", "a06a50", [(15, 14, "uttttu"), (16, 14, "tuuuut"), (17, 14, "KKKKKK"), (18, 14, "uWPIWt"), (19, 14, "uttttu"), (15, 24, "uttttu"), (16, 24, "tuuuut"), (17, 24, "KKKKKK"), (18, 24, "tWIPWu"), (19, 24, "uttttu")]),
 }
 PORTRAITS = {"osric": (191, 37, 8.84), "perrin": (200, 22, 8.3), "godric": (184, 28, 8.3), "hob": (178, 16, 8.5), "rowan": (180, 24, 8.3), "aldous": (172, 14, 8.6),
     "bart": (190, 40, 8.5), "jocelin": (176, 24, 8.3), "ansel": (186, 24, 8.3), "tam": (188, 16, 8.4), "wat": (194, 28, 8.4), "hodge": (178, 8, 8.5),
-    "edmund": (190, 30, 8.4), "garrick": (196, 22, 8.4), "edith": (184, 24, 8.3), "oswin": (186, 28, 8.3), "isolde": (188, 14, 8.3), "lucan": (176, 14, 8.7)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
+    "edmund": (190, 30, 8.4), "garrick": (196, 22, 8.4), "edith": (184, 24, 8.3), "oswin": (186, 28, 8.3), "isolde": (188, 14, 8.3), "lucan": (176, 14, 8.7), "barnaby": (182, 22, 8.4)}  # his turnaround sheet: where the head begins (x, y), how many of its pixels are one of ours
 
 
 def portrait(who: str) -> None:
@@ -828,6 +830,8 @@ PEOPLE = {
     "isolde": dict(drawn="isolde", skin="pale", hair="long", hair_color="black", top="slate", robe="isoldes", hem="gold", legs="slate", shirt="slate", tall=1),
     # the bard: auburn hair to the shoulders, a red cap with a pheasant's feather, a green cloak on one shoulder, a lute
     "lucan": dict(drawn="lucan", skin="fair", hair="long", hair_color="auburn", beard="point", top="madder", legs="ochre", shirt="madder", back="lute"),
+    # the watchman who sleeps: sandy hair with straw in it, heavy lids, a round belly in a quilted jacket laced wrong, the keys of all four gates
+    "barnaby": dict(drawn="barnaby", skin="fair", hair="mop", hair_color="sandy", top="linen", legs="moss", shirt="linen", wide=2),
 }
 
 

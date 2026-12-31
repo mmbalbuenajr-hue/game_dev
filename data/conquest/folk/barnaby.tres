@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ConquestProfile" format=3]
+
+[ext_resource type="Script" path="res://game/conquest/town/conquest_profile.gd" id="1_23g56"]
+
+[resource]
+script = ExtResource("1_23g56")
+npc_id = &"barnaby"
+skill = 2
+interest = 0.55
+taste = {
+"ancient": 0.8,
+"guardian": 1.8,
+"kingdom": 0.5
+}
+favourites = Array[StringName]([&"shield_captain", &"stone_golem"])
+bold = 0.0
+careful = 0.9
+risk = 0.1

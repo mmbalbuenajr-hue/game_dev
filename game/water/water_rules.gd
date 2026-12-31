@@ -22,6 +22,8 @@ const SOLID := 1 | LAYER
 @export var swim_acceleration: float = 170.0
 @export_group("Getting wet")
 @export var drying: float = 0.033 ## a second, of 1 dripping wet: half a minute; faster on the move or by a fire (Soaking)
+@export var rain_soaks: float = 26.0 ## s of pouring rain till he is soaked through
+@export var soaked_speed: float = 0.9 ## x his speed on foot when he is
 @export_group("Current")
 @export var current: float = 15.0 ## px/s in the middle of a river; less toward the banks
 @export var ford_current: float = 0.35 ## x that at a ford

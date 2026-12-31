@@ -92,14 +92,19 @@ func _look_round() -> void:
 func _alone(m: Townsman) -> void:
 	if m.sour > 0.0: # (he has just caught a thief: no friendly words)
 		return
+	var dozing := m is Idler and (m as Idler).asleep
 	for p in Coop.players(get_tree()):
 		if p.global_position.distance_to(m.knight.position) < 36.0 and _rested("hunter " + m.data.id) and not town.is_talking(m):
 			_hush("hunter " + m.data.id, randf_range(80.0, 160.0))
 			_hush("self " + m.data.id, 12.0)
+			if dozing: # (he hardly opens an eye)
+				if randf() < 0.5:
+					return
+				(m as Idler).wake()
 			m.greet(p.global_position)
 			say(m, town.minds.to_hunter(m) if randf() < 0.6 else _one("player_dusk" if time_of_day() in ["dusk", "night"] and randf() < 0.4 else "player", m), "", 2.6)
 			return
-	if m.role != &"sleep" and _rested("self " + m.data.id) and _busy_bubbles(m) == 0:
+	if m.role != &"sleep" and not dozing and _rested("self " + m.data.id) and _busy_bubbles(m) == 0:
 		var first := not _quiet.has("self " + m.data.id)
 		_hush("self " + m.data.id, randf_range(28.0, 75.0))
 		if not first:

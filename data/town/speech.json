@@ -2251,6 +2251,10 @@
    "For me? What is it?",
    "A gift? Show me! Show me!"
   ],
+  "woken": [
+   "Mm? What? I am awake!",
+   "Oh! You woke me up."
+  ],
   "about_done": [
    "Now you know everything about me! Almost.",
    "That is all for today. My life is not that long!"
@@ -3252,6 +3256,34 @@
     "spider_silk",
     "wolf_fang",
     "boar_tusk"
+   ]
+  },
+  "barnaby": {
+   "bonds": {
+    "hodge": 84,
+    "bart": 78,
+    "garrick": 66,
+    "perrin": 60,
+    "wat": 54
+   },
+   "dreams": [
+    [
+     "a pillow of goose feathers",
+     90
+    ],
+    [
+     "a bell that rings by itself",
+     180
+    ],
+    [
+     "a bed right next to the gate",
+     380
+    ]
+   ],
+   "asks": [
+    "feathers",
+    "hay",
+    "wool"
    ]
   },
   "lucan": {
@@ -10267,6 +10299,350 @@
      "Forty-one verses. We are nearly halfway."
     ]
    }
+  },
+  "barnaby": {
+   "talk": {
+    "greet": [
+     "Mm? Oh. Hello. Were you there long?",
+     "Good day. Sit down. Standing makes me tired.",
+     "Halt. Who goes... ah, you. Go on, go on."
+    ],
+    "greet_friend": [
+     "You! Good. I wanted to wake up anyway.",
+     "My friend. Come, there is room on this side of the wall. The warm side.",
+     "Oh, it is you. For you I open both eyes."
+    ],
+    "greet_cold": [
+     "Mm. Can this wait?",
+     "I am working. This is what it looks like."
+    ],
+    "greet_hostile": [
+     "I am asleep.",
+     "You are standing in my sun."
+    ],
+    "greet_night": [
+     "Why are you awake? You do not have to be. It is allowed to sleep.",
+     "Shh. The whole town is asleep. It is my favourite sound."
+    ],
+    "greet_wet": [
+     "You are wet. That is what happens when you go places.",
+     "You swam? On purpose?"
+    ],
+    "woken": [
+     "Zzz... I was not asleep! I was looking inwards.",
+     "Mm? What? Is it soup? ...Oh. You.",
+     "Halt! Who... oh. Did you have to? It was such a good dream.",
+     "Five more minutes. ...No? All right. One eye."
+    ],
+    "greet_ready": [
+     "Is that {item}? And you carried it all the way here? I get tired just from looking."
+    ],
+    "else": [
+     "Is there more?",
+     "Mm. Go on. I listen with my eyes closed."
+    ],
+    "later": [
+     "Later. Now that is a good word.",
+     "Later is fine. Later is always fine."
+    ],
+    "remind": [
+     "{Goods}. {Left} more. No hurry. Really. No hurry at all.",
+     "Still {left}. I would get them myself, but... you see."
+    ],
+    "gift": [
+     "For me? Do I have to stand up?",
+     "A gift? Put it here, next to my hand. Thank you."
+    ],
+    "about_done": [
+     "That was everything. I need to lie down now.",
+     "You know it all. It was a short life. I slept through half of it."
+    ],
+    "about_cold": [
+     "I watch the gate. The gate does not move. We get along."
+    ],
+    "news_none": [
+     "News? I was asleep. It was good.",
+     "Nothing happened. I made sure of it."
+    ],
+    "bye": [
+     "Goodbye. Close the gate, will you? I just sat down.",
+     "Go slowly. Everything is still there tomorrow.",
+     "Mm. Bye. ...Zzz."
+    ],
+    "bye_cold": [
+     "Mm."
+    ]
+   },
+   "hunter": {
+    "stranger": [
+     "Barnaby. I watch the gates. Garrick watches me.",
+     "You are new. Or I was asleep when you came. One of the two."
+    ],
+    "liked": [
+     "Do you know which wall gets the sun first? The west one, inside, by the third post. I tested all of them.",
+     "I tied a string from the gate to my toe. If somebody opens it, I wake up. Garrick calls that lazy. I call it clever.",
+     "You run a lot. I saw you today. Twice. I had to sit down."
+    ],
+    "loved": [
+     "People laugh at me, and I laugh too. But the string is always on my toe. Every night. I check it three times.",
+     "When you are out there I sleep on the side that looks at the road.",
+     "I kept some of my bread for you. All right, half. All right, the smaller half."
+    ],
+    "disliked": [
+     "You slammed the gate. I had just found the right position."
+    ],
+    "slew": [
+     "{Goods}? All of them? In one day? I washed a cup today."
+    ],
+    "boss": [
+     "You beat {goods}. Now everybody can sleep. Thank you. I mean it. I will start."
+    ],
+    "fell": [
+     "They told me you fell. I did not sleep. ME. Do not do that again."
+    ],
+    "kind": [
+     "{Item}. I sleep next to it now."
+    ],
+    "struck": [
+     "Ow. What was that for? I was not even doing anything. I never do."
+    ],
+    "hungry": [
+     "I am hungry. But the tavern is all the way over there."
+    ],
+    "poor": [
+     "No coins this week. It turns out they want you to work for them."
+    ],
+    "tired": [
+     "I had a hard day. I walked to the well. And back."
+    ],
+    "low": [
+     "I could not sleep. Three nights. Something is not right."
+    ],
+    "idle": [
+     "There is nothing for me to do. Finally."
+    ],
+    "dream": [
+     "I am saving for {dream}. {Left} coins. It will take a while. That is all right."
+    ],
+    "friend": [
+     "{W} brought me soup, so I did not have to get up. That is a true friend."
+    ],
+    "rival": [
+     "{W} says I am lazy. {W} said it very loudly. I nearly woke up."
+    ],
+    "plan": [
+     "Tonight {W} wants to go to the tavern. It is a long way. Forty steps. I may do it."
+    ],
+    "wish": [
+     "Could you bring me {goods}? I pay {pay} coins. And I do not have to walk. That is the best part."
+    ],
+    "thanks": [
+     "Oh, soft hands and good legs. {Pay} coins. They are in my left pocket. You must reach in yourself."
+    ],
+    "present": [
+     "Here, {goods}. I found it. I was lying on it."
+    ],
+    "approach": [
+     "Do not get used to this. I stood up only for you."
+    ],
+    "night": [
+     "Go home. Sleep. It is the one thing I know a lot about."
+    ]
+   },
+   "season": {
+    "spring": [
+     "Everything grows. Without any help from me. Wonderful.",
+     "The grass is soft again. I have tested it."
+    ],
+    "summer": [
+     "Too hot to work. Too hot to stand. Just right for lying down.",
+     "The shade moves, so I have to move too. Three times a day! It never ends."
+    ],
+    "autumn": [
+     "Leaves fall down and stay there. They understand life.",
+     "They need help with the harvest. I hid behind the barn. It was very nice behind the barn."
+    ],
+    "winter": [
+     "Bears sleep all winter, and nobody shouts at a bear.",
+     "My bed and I have decided to stay together until spring."
+    ],
+    "long_dusk": [
+     "I do not sleep much now. Do not tell anybody.",
+     "It is always night, and I am always awake. That is not a good joke."
+    ]
+   },
+   "alone": {
+    "hungry": [
+     "Bread. Come here, bread. ...No? Fine."
+    ],
+    "tired": [
+     "Today was long. It had a morning AND an afternoon."
+    ],
+    "dream": [
+     "{Left} coins. Goose feathers. Mmm."
+    ],
+    "sale": [
+     "{Pay} coins for {goods}. That was nearly work."
+    ],
+    "tiff": [
+     "{w} shouted at me. It was very loud for that time of day."
+    ]
+   },
+   "bond": {
+    "loved": [
+     "Ohhh. {Goods}. So soft. I am never getting up again.",
+     "For me? Now I am awake. Look. Both eyes."
+    ],
+    "liked": [
+     "Oh, nice. Thank you. Very kind.",
+     "Mm. Good. That goes under my head."
+    ],
+    "neutral": [
+     "Thank you. I will look at it later. Lying down."
+    ],
+    "disliked": [
+     "{Item}. That looks like work."
+    ],
+    "hated": [
+     "No. No, no. That is a tool. People will see me with it. They will ask me to help."
+    ],
+    "food": [
+     "{Item}! And I did not have to stand up! You are the best of all people."
+    ],
+    "fear": [
+     "You want to know what I am afraid of? ...{Dream}. That is why there is a string."
+    ],
+    "hobby": [
+     "I like {dream}. It costs nothing, and you can do it lying down."
+    ],
+    "promise": [
+     "You will do it? And I just wait? We are a good team."
+    ],
+    "broken": [
+     "You forgot. It happens. I forgot to wake up once. ...It still hurts a bit."
+    ],
+    "level_up": [
+     "I tied a second string. It goes to your house. If you call, I come. I run, even."
+    ],
+    "rare": [
+     "Take this, {goods}. I guarded it for nine nights once. I was awake for all of them. Now you know why I am tired."
+    ]
+   },
+   "how": {
+    "well": [
+     [
+      [
+       0,
+       "You look well today, Barnaby."
+      ],
+      [
+       1,
+       "I slept nine hours!"
+      ],
+      [
+       0,
+       "At night?"
+      ],
+      [
+       1,
+       "Also at night.",
+       "laugh"
+      ]
+     ],
+     [
+      [
+       0,
+       "Are you AWAKE?"
+      ],
+      [
+       1,
+       "Only by accident.",
+       "laugh"
+      ]
+     ]
+    ],
+    "low": [
+     [
+      [
+       0,
+       "You are standing up. What is wrong?"
+      ],
+      [
+       1,
+       "I cannot sleep."
+      ],
+      [
+       0,
+       "Oh. That IS bad."
+      ],
+      [
+       1,
+       "Sit with me a while.",
+       "heart"
+      ]
+     ]
+    ]
+   },
+   "conquest": {
+    "yes": [
+     "A game you play sitting down? Yes.",
+     "Good. My little men do the running."
+    ],
+    "won": [
+     "I won? I closed my eyes for a moment. Good men."
+    ],
+    "lost": [
+     "Mm. You win. It was a nice sit."
+    ],
+    "t_setup": [
+     "You stand there. You lean on him. Good.",
+     "Everybody comfortable?"
+    ]
+   },
+   "self": {
+    "tavern_self": [
+     "This bench. This is a good bench.",
+     "Wake me when the soup comes."
+    ],
+    "home_self": [
+     "Hello, bed. I missed you too.",
+     "Upper bunk. So many steps. Two."
+    ],
+    "meal_self": [
+     "I chew slowly. It is not a race.",
+     "Soup is good. You do not have to bite it."
+    ],
+    "stroll_self": [
+     "Why am I walking? Who said that?",
+     "Is there a bench? There was a bench here."
+    ],
+    "greet_morning": [
+     "Is it morning ALREADY, {1}?"
+    ],
+    "greet_day": [
+     "Mm. {1}. Hello."
+    ],
+    "greet_dusk": [
+     "Good night, {1}. ...Not yet? Pity."
+    ],
+    "player": [
+     "You are running again. Why?",
+     "Halt. Or do not halt. You choose."
+    ],
+    "player_dusk": [
+     "Back already? I kept the gate shut. And my eyes."
+    ],
+    "answer": [
+     "Mm, {1}.",
+     "Yes, yes, {1}. In a moment."
+    ],
+    "work": [
+     "Five more minutes.",
+     "I am not asleep. I am listening. With my eyes shut.",
+     "Zzz... Halt! ...Oh. A bird.",
+     "Somebody should close that gate. Somebody else."
+    ]
+   }
   }
  },
  "pairs": [
@@ -13214,6 +13590,354 @@
     [
      "Rowan gives me nine words for a whole wolf! Nine! But they are the RIGHT nine!",
      "I followed her once, for a song. She said good morning without turning round."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "garrick",
+    "barnaby"
+   ],
+   "is": [
+    "Sleeps under him, and wakes him every day",
+    "Shouts at him, and puts a blanket on him"
+   ],
+   "keep": [
+    50,
+    88
+   ],
+   "does": "quarrel",
+   "talks": [
+    [
+     [
+      0,
+      "Barnaby. The gate."
+     ],
+     [
+      1,
+      "It is still there."
+     ],
+     [
+      0,
+      "You are LYING on it."
+     ],
+     [
+      1,
+      "So nobody can steal it.",
+      "anger"
+     ]
+    ],
+    [
+     [
+      0,
+      "What did you see last night?"
+     ],
+     [
+      1,
+      "Sheep."
+     ],
+     [
+      0,
+      "How many?"
+     ],
+     [
+      1,
+      "I never get past nine.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "Stand up."
+     ],
+     [
+      1,
+      "Why?"
+     ],
+     [
+      0,
+      "You are a guard."
+     ],
+     [
+      1,
+      "I guard lying down. It is harder to push me over.",
+      "dots"
+     ]
+    ],
+    [
+     [
+      1,
+      "Somebody put a blanket on me."
+     ],
+     [
+      0,
+      "Hm."
+     ],
+     [
+      1,
+      "It smells of your coat."
+     ],
+     [
+      0,
+      "It was the wind.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      0,
+      "Up at dawn. Every day."
+     ],
+     [
+      1,
+      "Dawn comes to me too, Garrick. I just do not greet it.",
+      "laugh"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Barnaby sleeps at his post. In any army I would have to report it. ...He held a gate alone once. Nine nights. So I do not.",
+     "I wake him at dawn. I wake him again at nine. At ten I give up."
+    ],
+    [
+     "Garrick shouts at me every morning. When he stops, I worry about him.",
+     "He thinks I do not know who puts the blanket on me at night. I know. I am awake for that part."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "bart",
+    "barnaby"
+   ],
+   "is": [
+    "Eats what he leaves over",
+    "Sends soup to the gate for him"
+   ],
+   "keep": [
+    68,
+    96
+   ],
+   "does": "tavern",
+   "talks": [
+    [
+     [
+      0,
+      "You owe me for eleven soups!"
+     ],
+     [
+      1,
+      "Eleven? I must have been hungry."
+     ],
+     [
+      0,
+      "That was THIS WEEK!",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "Bart. Can you bring it to the table?"
+     ],
+     [
+      0,
+      "You are AT the table!"
+     ],
+     [
+      1,
+      "To the other side.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "One day I will make you wash the pots!"
+     ],
+     [
+      1,
+      "One day. That is a nice, far word.",
+      "sweat"
+     ]
+    ],
+    [
+     [
+      1,
+      "This is the best soup of my life."
+     ],
+     [
+      0,
+      "You say that with your eyes shut!"
+     ],
+     [
+      1,
+      "So I can see it better.",
+      "heart"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Barnaby is my best guest! He never leaves! NEVER!",
+     "I send a bowl to the gate every day. He says he will pay. He also says he will get up."
+    ],
+    [
+     "Bart shouts, and then there is soup. I like people like that.",
+     "I would marry his soup. But then there is a feast, and one has to dance."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hodge",
+    "barnaby"
+   ],
+   "is": [
+    "Finds him in the hay",
+    "Sleeps in his hay"
+   ],
+   "keep": [
+    74,
+    98
+   ],
+   "does": "tales",
+   "talks": [
+    [
+     [
+      0,
+      "There is a man in my hay."
+     ],
+     [
+      1,
+      "Good morning, Hodge."
+     ],
+     [
+      0,
+      "The calf thought you were her mother."
+     ],
+     [
+      1,
+      "She was very warm.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "Your cows have the right idea."
+     ],
+     [
+      0,
+      "Which one?"
+     ],
+     [
+      1,
+      "Eat, lie down, look at things.",
+      "heart"
+     ]
+    ],
+    [
+     [
+      0,
+      "You could help me with the hay."
+     ],
+     [
+      1,
+      "I do help. I keep it from flying away.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "How do sheep sleep standing?"
+     ],
+     [
+      0,
+      "They lock their knees."
+     ],
+     [
+      1,
+      "...I must practise.",
+      "dots"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Barnaby sleeps in my barn when it rains. The animals like him. He is so quiet.",
+     "He knows all my cows by the way they breathe. In the dark. I tested him."
+    ],
+    [
+     "Hodge never wakes me. He just puts the hay round me. A gentleman.",
+     "His hay is the best bed in town. Second best. The best one is mine, when Garrick is out."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "wat",
+    "barnaby"
+   ],
+   "is": [
+    "Cannot believe he is awake",
+    "Gets tired from looking at him"
+   ],
+   "keep": [
+    44,
+    78
+   ],
+   "does": "quarrel",
+   "talks": [
+    [
+     [
+      0,
+      "I cut nine trees today! What did YOU do?"
+     ],
+     [
+      1,
+      "I saw you cut nine trees. I am worn out.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      0,
+      "HA! Get up! The sun is up!"
+     ],
+     [
+      1,
+      "The sun is paid for it.",
+      "laugh"
+     ]
+    ],
+    [
+     [
+      1,
+      "Could you do that more quietly?"
+     ],
+     [
+      0,
+      "It is an AXE!"
+     ],
+     [
+      1,
+      "Yes, but gently.",
+      "sweat"
+     ]
+    ]
+   ],
+   "says": [
+    [
+     "Barnaby leaned on my tree. I said it is going to fall! He said: tell it to wait! HA!",
+     "I do not understand that man. But I left a stump for him. A flat one. For sitting."
+    ],
+    [
+     "Wat gets up before the birds. On purpose. I worry about him.",
+     "He made me a stump to sit on. It is the nicest thing that anybody ever cut down for me."
     ]
    ]
   }

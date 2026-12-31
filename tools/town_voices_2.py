@@ -486,6 +486,88 @@ self.player_dusk: Out of the darkness he came... and he wanted soup!
 self.answer: {1}! My favourite audience! | Good day, dear {1}!
 self.work: What rhymes with boar? Door. Floor. ...Snore! | Terrible. Terrible. ...Brilliant! | "And the hunter laughed." No. "Roared." No. "Sneezed!" | Forty-one verses. We are nearly halfway.
 """,
+"barnaby": """
+# 30. The gate watchman. The laziest man in town, warm, clever about not working, never angry. Speaks slowly, stops to yawn. He once stayed awake nine nights to guard the last cart, and he has been tired since. He fears that one day somebody will call, and he will not wake.
+talk.greet: Mm? Oh. Hello. Were you there long? | Good day. Sit down. Standing makes me tired. | Halt. Who goes... ah, you. Go on, go on.
+talk.greet_friend: You! Good. I wanted to wake up anyway. | My friend. Come, there is room on this side of the wall. The warm side. | Oh, it is you. For you I open both eyes.
+talk.greet_cold: Mm. Can this wait? | I am working. This is what it looks like.
+talk.greet_hostile: I am asleep. | You are standing in my sun.
+talk.greet_night: Why are you awake? You do not have to be. It is allowed to sleep. | Shh. The whole town is asleep. It is my favourite sound.
+talk.greet_wet: You are wet. That is what happens when you go places. | You swam? On purpose?
+talk.woken: Zzz... I was not asleep! I was looking inwards. | Mm? What? Is it soup? ...Oh. You. | Halt! Who... oh. Did you have to? It was such a good dream. | Five more minutes. ...No? All right. One eye.
+talk.greet_ready: Is that {item}? And you carried it all the way here? I get tired just from looking.
+talk.else: Is there more? | Mm. Go on. I listen with my eyes closed.
+talk.later: Later. Now that is a good word. | Later is fine. Later is always fine.
+talk.remind: {Goods}. {Left} more. No hurry. Really. No hurry at all. | Still {left}. I would get them myself, but... you see.
+talk.gift: For me? Do I have to stand up? | A gift? Put it here, next to my hand. Thank you.
+talk.about_done: That was everything. I need to lie down now. | You know it all. It was a short life. I slept through half of it.
+talk.about_cold: I watch the gate. The gate does not move. We get along.
+talk.news_none: News? I was asleep. It was good. | Nothing happened. I made sure of it.
+talk.bye: Goodbye. Close the gate, will you? I just sat down. | Go slowly. Everything is still there tomorrow. | Mm. Bye. ...Zzz.
+talk.bye_cold: Mm.
+hunter.stranger: Barnaby. I watch the gates. Garrick watches me. | You are new. Or I was asleep when you came. One of the two.
+hunter.liked: Do you know which wall gets the sun first? The west one, inside, by the third post. I tested all of them. | I tied a string from the gate to my toe. If somebody opens it, I wake up. Garrick calls that lazy. I call it clever. | You run a lot. I saw you today. Twice. I had to sit down.
+hunter.loved: People laugh at me, and I laugh too. But the string is always on my toe. Every night. I check it three times. | When you are out there I sleep on the side that looks at the road. | I kept some of my bread for you. All right, half. All right, the smaller half.
+hunter.disliked: You slammed the gate. I had just found the right position.
+hunter.slew: {Goods}? All of them? In one day? I washed a cup today.
+hunter.boss: You beat {goods}. Now everybody can sleep. Thank you. I mean it. I will start.
+hunter.fell: They told me you fell. I did not sleep. ME. Do not do that again.
+hunter.kind: {Item}. I sleep next to it now.
+hunter.struck: Ow. What was that for? I was not even doing anything. I never do.
+hunter.hungry: I am hungry. But the tavern is all the way over there.
+hunter.poor: No coins this week. It turns out they want you to work for them.
+hunter.tired: I had a hard day. I walked to the well. And back.
+hunter.low: I could not sleep. Three nights. Something is not right.
+hunter.idle: There is nothing for me to do. Finally.
+hunter.dream: I am saving for {dream}. {Left} coins. It will take a while. That is all right.
+hunter.friend: {W} brought me soup, so I did not have to get up. That is a true friend.
+hunter.rival: {W} says I am lazy. {W} said it very loudly. I nearly woke up.
+hunter.plan: Tonight {W} wants to go to the tavern. It is a long way. Forty steps. I may do it.
+hunter.wish: Could you bring me {goods}? I pay {pay} coins. And I do not have to walk. That is the best part.
+hunter.thanks: Oh, soft hands and good legs. {Pay} coins. They are in my left pocket. You must reach in yourself.
+hunter.present: Here, {goods}. I found it. I was lying on it.
+hunter.approach: Do not get used to this. I stood up only for you.
+hunter.night: Go home. Sleep. It is the one thing I know a lot about.
+season.spring: Everything grows. Without any help from me. Wonderful. | The grass is soft again. I have tested it.
+season.summer: Too hot to work. Too hot to stand. Just right for lying down. | The shade moves, so I have to move too. Three times a day! It never ends.
+season.autumn: Leaves fall down and stay there. They understand life. | They need help with the harvest. I hid behind the barn. It was very nice behind the barn.
+season.winter: Bears sleep all winter, and nobody shouts at a bear. | My bed and I have decided to stay together until spring.
+season.long_dusk: I do not sleep much now. Do not tell anybody. | It is always night, and I am always awake. That is not a good joke.
+alone.hungry: Bread. Come here, bread. ...No? Fine.
+alone.tired: Today was long. It had a morning AND an afternoon.
+alone.dream: {Left} coins. Goose feathers. Mmm.
+alone.sale: {Pay} coins for {goods}. That was nearly work.
+alone.tiff: {w} shouted at me. It was very loud for that time of day.
+bond.loved: Ohhh. {Goods}. So soft. I am never getting up again. | For me? Now I am awake. Look. Both eyes.
+bond.liked: Oh, nice. Thank you. Very kind. | Mm. Good. That goes under my head.
+bond.neutral: Thank you. I will look at it later. Lying down.
+bond.disliked: {Item}. That looks like work.
+bond.hated: No. No, no. That is a tool. People will see me with it. They will ask me to help.
+bond.food: {Item}! And I did not have to stand up! You are the best of all people.
+bond.fear: You want to know what I am afraid of? ...{Dream}. That is why there is a string.
+bond.hobby: I like {dream}. It costs nothing, and you can do it lying down.
+bond.promise: You will do it? And I just wait? We are a good team.
+bond.broken: You forgot. It happens. I forgot to wake up once. ...It still hurts a bit.
+bond.level_up: I tied a second string. It goes to your house. If you call, I come. I run, even.
+bond.rare: Take this, {goods}. I guarded it for nine nights once. I was awake for all of them. Now you know why I am tired.
+how.well: a: You look well today, Barnaby. / b: I slept nine hours! / a: At night? / b: Also at night. ~laugh || a: Are you AWAKE? / b: Only by accident. ~laugh
+how.low: a: You are standing up. What is wrong? / b: I cannot sleep. / a: Oh. That IS bad. / b: Sit with me a while. ~heart
+conquest.yes: A game you play sitting down? Yes. | Good. My little men do the running.
+conquest.won: I won? I closed my eyes for a moment. Good men.
+conquest.lost: Mm. You win. It was a nice sit.
+conquest.t_setup: You stand there. You lean on him. Good. | Everybody comfortable?
+self.tavern_self: This bench. This is a good bench. | Wake me when the soup comes.
+self.home_self: Hello, bed. I missed you too. | Upper bunk. So many steps. Two.
+self.meal_self: I chew slowly. It is not a race. | Soup is good. You do not have to bite it.
+self.stroll_self: Why am I walking? Who said that? | Is there a bench? There was a bench here.
+self.greet_morning: Is it morning ALREADY, {1}?
+self.greet_day: Mm. {1}. Hello.
+self.greet_dusk: Good night, {1}. ...Not yet? Pity.
+self.player: You are running again. Why? | Halt. Or do not halt. You choose.
+self.player_dusk: Back already? I kept the gate shut. And my eyes.
+self.answer: Mm, {1}. | Yes, yes, {1}. In a moment.
+self.work: Five more minutes. | I am not asleep. I am listening. With my eyes shut. | Zzz... Halt! ...Oh. A bird. | Somebody should close that gate. Somebody else.
+""",
 }
 
 PAIRS = [
@@ -622,4 +704,32 @@ a: I did not wrestle it. / b: In the song you did. / a: I shot it. From a tree. 
 b: Is there anything you fear? / a: Your lute. In the forest. / b: I only played softly! / a: Everything heard you. EVERYTHING. ~sweat""",
   "says": ["Lucan asks what the monster felt. I say: my arrow. He writes a page. | In his songs I am loud. It is strange to hear.",
            "Rowan gives me nine words for a whole wolf! Nine! But they are the RIGHT nine! | I followed her once, for a song. She said good morning without turning round."]},
+ {"who": ["garrick", "barnaby"], "is": ["Sleeps under him, and wakes him every day", "Shouts at him, and puts a blanket on him"], "keep": [50, 88], "does": "quarrel",
+  "talks": """a: Barnaby. The gate. / b: It is still there. / a: You are LYING on it. / b: So nobody can steal it. ~anger
+a: What did you see last night? / b: Sheep. / a: How many? / b: I never get past nine. ~laugh
+a: Stand up. / b: Why? / a: You are a guard. / b: I guard lying down. It is harder to push me over. ~dots
+b: Somebody put a blanket on me. / a: Hm. / b: It smells of your coat. / a: It was the wind. ~heart
+a: Up at dawn. Every day. / b: Dawn comes to me too, Garrick. I just do not greet it. ~laugh""",
+  "says": ["Barnaby sleeps at his post. In any army I would have to report it. ...He held a gate alone once. Nine nights. So I do not. | I wake him at dawn. I wake him again at nine. At ten I give up.",
+           "Garrick shouts at me every morning. When he stops, I worry about him. | He thinks I do not know who puts the blanket on me at night. I know. I am awake for that part."]},
+ {"who": ["bart", "barnaby"], "is": ["Eats what he leaves over", "Sends soup to the gate for him"], "keep": [68, 96], "does": "tavern",
+  "talks": """a: You owe me for eleven soups! / b: Eleven? I must have been hungry. / a: That was THIS WEEK! ~laugh
+b: Bart. Can you bring it to the table? / a: You are AT the table! / b: To the other side. ~laugh
+a: One day I will make you wash the pots! / b: One day. That is a nice, far word. ~sweat
+b: This is the best soup of my life. / a: You say that with your eyes shut! / b: So I can see it better. ~heart""",
+  "says": ["Barnaby is my best guest! He never leaves! NEVER! | I send a bowl to the gate every day. He says he will pay. He also says he will get up.",
+           "Bart shouts, and then there is soup. I like people like that. | I would marry his soup. But then there is a feast, and one has to dance."]},
+ {"who": ["hodge", "barnaby"], "is": ["Finds him in the hay", "Sleeps in his hay"], "keep": [74, 98], "does": "tales",
+  "talks": """a: There is a man in my hay. / b: Good morning, Hodge. / a: The calf thought you were her mother. / b: She was very warm. ~laugh
+b: Your cows have the right idea. / a: Which one? / b: Eat, lie down, look at things. ~heart
+a: You could help me with the hay. / b: I do help. I keep it from flying away. ~laugh
+b: How do sheep sleep standing? / a: They lock their knees. / b: ...I must practise. ~dots""",
+  "says": ["Barnaby sleeps in my barn when it rains. The animals like him. He is so quiet. | He knows all my cows by the way they breathe. In the dark. I tested him.",
+           "Hodge never wakes me. He just puts the hay round me. A gentleman. | His hay is the best bed in town. Second best. The best one is mine, when Garrick is out."]},
+ {"who": ["wat", "barnaby"], "is": ["Cannot believe he is awake", "Gets tired from looking at him"], "keep": [44, 78], "does": "quarrel",
+  "talks": """a: I cut nine trees today! What did YOU do? / b: I saw you cut nine trees. I am worn out. ~laugh
+a: HA! Get up! The sun is up! / b: The sun is paid for it. ~laugh
+b: Could you do that more quietly? / a: It is an AXE! / b: Yes, but gently. ~sweat""",
+  "says": ["Barnaby leaned on my tree. I said it is going to fall! He said: tell it to wait! HA! | I do not understand that man. But I left a stump for him. A flat one. For sitting.",
+           "Wat gets up before the birds. On purpose. I worry about him. | He made me a stump to sit on. It is the nicest thing that anybody ever cut down for me."]},
 ]

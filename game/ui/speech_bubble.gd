@@ -70,6 +70,8 @@ static func say(parent: Node2D, text: String, height: float = 38.0, hold_seconds
 	b.z_as_relative = false
 	b.name = "SpeechBubble"
 	parent.add_child(b)
+	if parent.has_meta(&"figure"): # one of the townsfolk: aloud
+		Gibberish.speak(parent, text, hold_seconds + 0.5, emote_)
 	return b
 
 

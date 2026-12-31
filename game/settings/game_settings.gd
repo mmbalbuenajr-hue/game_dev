@@ -5,7 +5,7 @@ extends RefCounted
 
 const PATH := "user://settings.cfg"
 const VOLUME_STEPS := 10
-const VOLUME_BUSES: Array[StringName] = [&"Music", &"SFX"]
+const VOLUME_BUSES: Array[StringName] = [&"Music", &"SFX", &"Voices"]
 
 
 ## Reads the saved settings and applies them to the audio buses.

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="TownsmanData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/barnaby_abed.png" id="1_kq3sd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_u080s"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/barnaby_portrait.png" id="3_iegp2"]
+[ext_resource type="Script" path="res://game/town/townsman_data.gd" id="4_poob3"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/townsfolk/barnaby_still.png" id="5_tw5do"]
+
+[resource]
+script = ExtResource("4_poob3")
+id = &"barnaby"
+display_name = "Barnaby"
+trade = "Watchman"
+epithet = "The sleepy gatekeeper"
+age = 30
+order = 18
+home = &"garrick"
+workplace = &"yard"
+spots = PackedVector2Array(152, 161, 155, 160, 101, 112, 166, 112)
+outdoors = true
+makes = Array[Dictionary]([{
+"count": 0.5,
+"item": &"nuts",
+"needs": {},
+"seasons": [&"autumn", &"summer"]
+}, {
+"count": 0.3,
+"item": &"feathers",
+"needs": {}
+}])
+commons_share = 0.0
+likes = Array[StringName]([&"ale", &"wool"])
+starts_with = {
+&"barley_bread": 3,
+&"hay": 2
+}
+gold = 9
+outgoing = 0.55
+evenings = {
+&"autumn": {
+&"stroll": 0.2
+},
+&"spring": {
+&"stroll": 0.2
+},
+&"summer": {
+&"social": 1.4,
+&"stroll": 0.2
+},
+&"winter": {
+&"home": 1.6,
+&"stroll": 0.0
+}
+}
+portrait = ExtResource("3_iegp2")
+still = ExtResource("5_tw5do")
+abed = ExtResource("1_kq3sd")
+lines = PackedStringArray("Zzz... Halt! Who goes there? ...Oh.", "I am not lazy. I am resting before I get tired.", "Later.", "The gate is fine. I looked at it yesterday.")

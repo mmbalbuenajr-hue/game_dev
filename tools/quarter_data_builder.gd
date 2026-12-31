@@ -56,6 +56,11 @@ const FOLK := {
 		"keeps": {&"plant_fiber": 4}, "share": 0.0, "likes": [&"ale", &"feathers"], "starts": {&"plant_fiber": 6, &"scrolls": 1}, "gold": 12, "outgoing": 1.0,
 		"evenings": {}, "tool": "", "clip": "",
 		"lines": ["Every legend begins with somebody foolish enough to try.", "What rhymes with boar?", "The one about the goat? Again? With pleasure!", "In the song you are taller."]},
+	"barnaby": {"name": "Barnaby", "trade": "Watchman", "epithet": "The sleepy gatekeeper", "age": 30, "home": &"garrick", "workplace": &"yard", "works_at": [], "needs": [], "outdoors": true,
+		"spots": [Vector2(152, 161), Vector2(155, 160), Vector2(101, 112), Vector2(166, 112)],
+		"makes": [{"item": &"nuts", "count": 0.5, "needs": {}, "seasons": [&"autumn", &"summer"]}, {"item": &"feathers", "count": 0.3, "needs": {}}], "keeps": {}, "share": 0.0, "likes": [&"ale", &"wool"], "starts": {&"barley_bread": 3, &"hay": 2}, "gold": 9, "outgoing": 0.55,
+		"evenings": {&"winter": {&"home": 1.6, &"stroll": 0.0}, &"spring": {&"stroll": 0.2}, &"summer": {&"stroll": 0.2, &"social": 1.4}, &"autumn": {&"stroll": 0.2}}, "tool": "", "clip": "",
+		"lines": ["Zzz... Halt! Who goes there? ...Oh.", "I am not lazy. I am resting before I get tired.", "Later.", "The gate is fine. I looked at it yesterday."]},
 }
 
 

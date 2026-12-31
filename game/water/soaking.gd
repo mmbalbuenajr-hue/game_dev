@@ -1,8 +1,9 @@
 class_name Soaking
 extends Node
 ## How wet somebody is (docs/rivers.md): made with his Wading, for every player on every PC. Shallow water leaves
-## him dry, running through it too; swimming soaks him through; rain wets him slowly. It shows: darker clothes up to `line`, drops, and wet
-## footprints. He dries by himself in half a minute, sooner by a lit fire,
+## him dry, running through it too; swimming soaks him through; rain does it in half a minute when it pours (WaterRules.rain_soaks), light rain less and slower. It shows: darker clothes
+## up to `line`, drops, wet footprints, and "Soaked" at the top left (BoonBadge). Wet clothes are heavy: he is a little slower on his feet (`speed_scale`), the townsfolk too.
+## He dries by himself in half a minute, sooner by a lit fire,
 ## the faster he goes the sooner (running, galloping, flying: `wind`), in summer and under a roof, not at all in the rain.
 
 const BODY: Array[NodePath] = [^"Sprite", ^"LegsLayer", ^"ChestLayer", ^"HeadLayer"]
@@ -20,6 +21,7 @@ var _by_fire: bool = false
 var _rained: float = 0.0
 var wind: float = 1.0 ## x drying, from how fast he goes
 var _was := Vector2.INF
+var _shown: bool = false
 
 
 func _ready() -> void:
@@ -35,11 +37,21 @@ static func from_water(state: int, deep: bool) -> Array:
 	return [0.0, 0.0, 0.0]
 
 
+## How wet rain can make him: light rain (0.35) about two thirds, pouring rain all through.
+static func from_rain(rain: float) -> float:
+	return clampf(0.40 + 0.65 * rain, 0.0, 1.0) if rain > 0.02 else 0.0
+
+
+## x his speed on foot: wet clothes are heavy.
+func speed_scale() -> float:
+	return 1.0 - (1.0 - Rivers.rules.soaked_speed) * smoothstep(0.1, 1.0, amount)
+
+
 func _process(delta: float) -> void:
 	_look -= delta
 	if _look <= 0.0:
 		_feel(0.5 - _look)
-		_look = 0.5
+		_look = randf_range(0.45, 0.55)
 	var got := from_water(player.wading.state if player.boat == null and not player.remote_boat else Wading.DRY, player.wading.deep)
 	if float(got[2]) > 0.0:
 		var high: float = got[1] if player.mount == null else 0.0
@@ -47,9 +59,10 @@ func _process(delta: float) -> void:
 			line = maxf(line, move_toward(line, high, delta * 60.0))
 			amount = maxf(amount, minf(amount + float(got[2]) * delta, got[0]))
 	elif _rained > 0.0:
-		if amount < _rained * 0.6:
-			amount = minf(amount + delta * _rained / 40.0, _rained * 0.6)
-			line = move_toward(line, ALL, delta * 1.2)
+		var most := from_rain(_rained)
+		if amount < most:
+			amount = minf(amount + delta * maxf(_rained, 0.25) / Rivers.rules.rain_soaks, most)
+		line = move_toward(line, ALL, delta * ALL * maxf(_rained, 0.25) / Rivers.rules.rain_soaks * 1.4) # (from the shoulders down it all runs together soon)
 	elif amount > 0.0:
 		amount = maxf(amount - delta * maxf(_dry * wind, 6.0 if _by_fire else 0.0) * Rivers.rules.drying, 0.0)
 		line = minf(line, ALL * minf(amount * 2.2, 1.0)) if line > KNEES else line # (the head first)
@@ -87,6 +100,9 @@ func _feel(seconds: float) -> void:
 func _show() -> void:
 	var under := player.wading.waterline()
 	var on := amount > 0.03 or under > 0.0
+	if not on and not _shown or not player.visible:
+		return
+	_shown = on
 	if on:
 		_mat.set_shader_parameter(&"water", under)
 		_mat.set_shader_parameter(&"through", 0.0 if player.wading.is_low() else 0.38)

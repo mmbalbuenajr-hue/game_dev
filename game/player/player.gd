@@ -2910,7 +2910,7 @@ func _on_frame_changed() -> void:
 
 ## How fast the ground here lets him walk: tall grass (group tall_grass) slows him; 1 elsewhere.
 func _ground_speed_scale() -> float:
-	return _footing() * (chill_speed if _chill > 0.0 else 1.0) * (1.0 + boons.modifier(&"speed"))
+	return _footing() * (wading.soaking.speed_scale() if wading else 1.0) * (chill_speed if _chill > 0.0 else 1.0) * (1.0 + boons.modifier(&"speed"))
 
 
 func _footing() -> float:

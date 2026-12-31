@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="RelationshipProfile" format=3]
+
+[ext_resource type="Script" path="res://game/town/relations/relationship_profile.gd" id="1_7k6ev"]
+
+[resource]
+script = ExtResource("1_7k6ev")
+npc_id = &"barnaby"
+pace = 0.9
+about = "The gate watchman. He can sleep standing up. Once he stayed awake for nine nights."
+wants = "Soft things to lie on, and food that comes to him."
+avoids = "No tools! Somebody might ask him to help."
+traits = Array[StringName]([&"patient", &"gentle"])
+interests = Array[StringName]([&"patient", &"gentle", &"generous"])
+hobby = "looking at clouds until they look like bread"
+fear = "that somebody calls at the gate, and I do not wake up"
+food = &"cheese_tart"
+loved = Array[StringName]([&"feathers", &"wool", &"cheese_tart"])
+liked = Array[StringName]([&"hay", &"ale", &"milk", &"mushroom_pie", &"peasant_hood"])
+disliked = Array[StringName]([&"sticks", &"iron_tools", &"torch"])
+hated = Array[StringName]([&"pickaxe", &"hoe"])
+stories = PackedStringArray("I am from a mill. A mill never stops. Clack, clack, clack, all night. I did not sleep until I was sixteen. I am still catching up.", "There are four gates. Garrick walks to all of them. I sit at one and think about the others.", "You have heard that seven carts left the old home, and three arrived. I was on the third. There was nobody else left to keep watch. So I stayed awake. Nine nights.", "On the tenth morning I saw the smoke of this town. I said: we are here. And I fell over. I slept for four days. When I woke up, Garrick was sitting there. He said: your watch is over. ...Nobody ever told me when to begin again.")
+lines = {
+"close": PackedStringArray("I am awake, you know. When you come home at night. I wait for the gate, and then I sleep.")
+}
+quests = Array[Dictionary]([{
+"at": 40,
+"item": &"feathers",
+"n": 5,
+"reward": &"cheese_tart",
+"reward_n": 2,
+"thanks": "Oh. Oh, that is soft. If anybody looks for me, I am in here.",
+"words": "I want to make a pillow. That is work, I know. I do not know what came over me. Five feathers would be enough."
+}, {
+"at": 60,
+"item": &"spider_silk",
+"n": 3,
+"points": 6,
+"reward": &"moonstone",
+"reward_n": 1,
+"thanks": "Pull on it. Ow. Good. Now you can all sleep.",
+"words": "My string is old. The one from the gate to my toe. If it breaks, nobody wakes me. I need something that does not break. Spider silk, three rolls."
+}])
+benefits = Array[Dictionary]([{
+"at": 40,
+"kind": "present"
+}, {
+"at": 60,
+"kind": "secret"
+}, {
+"at": 80,
+"item": &"dusk_shard",
+"kind": "rare",
+"n": 2
+}])

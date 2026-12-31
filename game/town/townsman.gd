@@ -95,6 +95,7 @@ func _ready() -> void:
 	knight.sprite.play(&"idle_south")
 	if data.abed:
 		knight.set_meta(&"abed", data.abed)
+	knight.wading = Wading.make(knight) # (only for the rain: he never goes into the water)
 	hold(null)
 	_load_sprite = Sprite2D.new()
 	_load_sprite.name = "Load"
@@ -540,6 +541,7 @@ const BUSINESS := {
 	&"edmund": {&"wat": &"", &"ansel": &"sticks", &"jocelin": &"home_stool"}, &"garrick": {&"tam": &"", &"godric": &"knight_shield", &"rowan": &""},
 	&"edith": {&"jocelin": &"linen_tunic", &"hodge": &"", &"isolde": &"spider_silk"}, &"oswin": {&"osric": &"", &"hodge": &"hay", &"rowan": &""},
 	&"isolde": {&"hob": &"", &"godric": &"iron_ingot", &"aldous": &"toadstone"}, &"lucan": {&"bart": &"", &"rowan": &"scrolls", &"wat": &""},
+	&"barnaby": {&"bart": &"", &"hodge": &""},
 }
 
 
@@ -739,6 +741,11 @@ func _get_up() -> void:
 
 # ---------------------------------------------------------------- getting there
 
+## px/s he walks; in wet clothes a little less.
+func pace() -> float:
+	return SPEED * (knight.wading.soaking.speed_scale() if knight.wading and knight.wading.soaking else 1.0)
+
+
 ## Sets off for `to`; when there he does `then`. False when there is no way.
 func go(to: Vector2, reach: float, then: int, sides: bool = false) -> bool:
 	var taken := _taken()
@@ -792,7 +799,7 @@ func _walk(delta: float) -> void:
 		_path.remove_at(0)
 		next = _path[0]
 	var step := next - knight.position
-	var far := SPEED * delta
+	var far := pace() * delta
 	_ghost = maxf(_ghost - delta, 0.0)
 	if knight.visible and _ghost <= 0.0 and step.length() > 0.01:
 		var others := _others()
