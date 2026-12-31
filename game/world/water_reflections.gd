@@ -235,17 +235,21 @@ func _process(delta: float) -> void:
 		return
 	_seasons = Seasons.of(get_tree())
 	var view := _view_rect()
+	var any := false
 	for b: Vector2i in _blocks:
 		var holder := _blocks[b] as Sprite2D
 		var r := Rect2(holder.global_position, Vector2(BLOCK, BLOCK))
 		holder.visible = r.intersects(view.grow(view_margin - 200.0))
 		if not holder.visible:
 			continue
+		any = true
 		if _seasons and _seasons.ice > 0.0 or _iced:
 			var frozen := 0.0 if _seasons == null or _near_lake(r) else _seasons.ice
 			for c in holder.get_children():
 				(c as CanvasItem).modulate.a = 1.0 - 0.72 * frozen
 	_iced = _seasons != null and _seasons.ice > 0.0
+	if not any and _movers.is_empty(): # no water in view: nothing to mirror
+		return
 	_check_static(ceili(_static.size() * clampf(delta / 2.0, 0.0, 1.0)))
 	_update_movers(view)
 

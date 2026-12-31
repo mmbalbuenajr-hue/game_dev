@@ -1304,8 +1304,7 @@ func _process(delta: float) -> void:
 	if near != _near_use:
 		_near_use = near
 		_hint.queue_redraw()
-	if Engine.get_process_frames() % 4 == 0:
-		_open_doors()
+	_open_doors(int(Engine.get_process_frames() % 4))
 	_cut_walls(player, delta)
 	_fade_tall(player, delta)
 	_turn_seasons()
@@ -1333,10 +1332,12 @@ func _fade_tall(player: Player, delta: float) -> void:
 			n.modulate.a = move_toward(n.modulate.a, maxf(want, 0.0) if not n.has_meta(&"cover") or want == 1.0 else 0.3, delta * 3.0)
 
 
-## Doors stand open while someone is by them.
-func _open_doors() -> void:
+## Doors stand open while someone is by them. Every fourth of them a frame (all at once was a hitch), or all (-1).
+func _open_doors(turn: int = -1) -> void:
+	var n := 0
 	for t: Vector2i in _doors:
-		if wall_at(t) != &"door":
+		n += 1
+		if turn >= 0 and n % 4 != turn or wall_at(t) != &"door":
 			continue
 		var p := piece_at(t, Furnishing.Layer.WALL)
 		var middle := Vector2(t * TILE) + Vector2(8, 8)

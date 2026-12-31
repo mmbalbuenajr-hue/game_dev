@@ -147,17 +147,30 @@ func _stone(on: Node2D, s: Dictionary, a: float) -> void:
 		now.append(turn * c)
 	var home := Vector3(-p.x, -p.y, 9.0 - z).normalized() # toward the light at the middle
 	var near := lamp / (1.0 + (p.length() + z) * 0.025)
+	var points := PackedVector2Array() # (all its faces in one go: each drawn by itself took half a millisecond for a burst)
+	var colors := PackedColorArray()
 	for f in _faces:
 		var v0 := now[f[0]]
 		var v1 := now[f[1]]
 		var v2 := now[f[2]]
 		# x right, y toward us, z up; seen at a slant from the front and above
-		var q := PackedVector2Array([at + Vector2(v0.x, v0.y * SQUASH - v0.z * 0.8), at + Vector2(v1.x, v1.y * SQUASH - v1.z * 0.8), at + Vector2(v2.x, v2.y * SQUASH - v2.z * 0.8)])
 		var n := (v1 - v0).cross(v2 - v0).normalized()
 		if n.dot(v0 + v1 + v2) < 0.0:
 			n = -n
-		if n.dot(Vector3(0, 0.8, 0.6)) <= 0.02 or absf((q[1] - q[0]).cross(q[2] - q[0])) < 0.02: # turned away
+		if n.dot(Vector3(0, 0.8, 0.6)) <= 0.02: # turned away
+			continue
+		var q0 := at + Vector2(v0.x, v0.y * SQUASH - v0.z * 0.8)
+		var q1 := at + Vector2(v1.x, v1.y * SQUASH - v1.z * 0.8)
+		var q2 := at + Vector2(v2.x, v2.y * SQUASH - v2.z * 0.8)
+		if absf((q1 - q0).cross(q2 - q0)) < 0.02:
 			continue
 		var c := color * (0.58 + 0.72 * maxf(n.dot(DAY), 0.0)) + lamp_color * maxf(n.dot(home), 0.0) * near
 		c.a = a
-		on.draw_colored_polygon(q, c)
+		points.append(q0)
+		points.append(q1)
+		points.append(q2)
+		for i in 3:
+			colors.append(c)
+	if points.size() > 0:
+		var order := PackedInt32Array(range(points.size()))
+		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), order, points, colors)

@@ -152,6 +152,20 @@ func is_night() -> bool:
 ## How much of each phase's light is showing right now (x = day, y = dusk, z = night),
 ## easing over TRANSITION seconds after each phase begins. Sums to 1.
 func phase_weights() -> Vector3:
+	if _weighed_at == elapsed and _weighed_by == segments: # (everything that shines asks, many times a frame)
+		return _weights
+	_weighed_at = elapsed
+	_weighed_by = segments
+	_weights = _weigh()
+	return _weights
+
+
+var _weighed_at: float = -1.0
+var _weighed_by := Vector3i.ZERO
+var _weights := Vector3.ZERO
+
+
+func _weigh() -> Vector3:
 	var cur := phase()
 	var prev: StringName = {&"day": &"night", &"dusk": &"day" if segments.x > 0 else &"night", &"night": &"dusk"}[cur]
 	var t := smoothstep(0.0, TRANSITION, elapsed - phase_start(cur))

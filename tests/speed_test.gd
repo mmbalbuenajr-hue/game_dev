@@ -1,76 +1,93 @@
 extends SceneTree
-## How long the scripts take per frame, in four situations (not a pass / fail test). Say which: town, forest, fight.
-##   godot --headless --path . --script res://tests/speed_test.gd -- town forest fight
-## With `-d --profiling` before `--path` the engine lists every function after "@@ACC": the way to find what is dear.
-var times: Array[float] = []
-var last := 0
-var rec := false
+## The frame rate he chooses, and what was made cheaper: the ground's picture, board games nobody sees, water out of sight.
+##   godot --headless --fixed-fps 60 --path . --script res://tests/speed_test.gd      (must print SPEED TEST: PASS)
+
+var bad: int = 0
+
+
+func check(ok: bool, what: String) -> void:
+	print("  %s   %s" % ["ok  " if ok else "FAIL", what])
+	bad += 0 if ok else 1
+
+
 func _initialize() -> void:
 	change_scene_to_file("res://game/main/main.tscn")
-	_go.call_deferred()
-func _process(_d: float) -> bool:
-	return false
-func _measure(name_: String, secs: float, each: Callable = Callable()) -> void:
-	times.clear()
-	var until := Time.get_ticks_msec() + int(secs * 1000.0)
-	var pt := 0.0
-	var ph := 0.0
-	print("@@BEGIN ", name_)
-	if EngineDebugger.is_active() and EngineDebugger.has_profiler(&"scripts"):
-		EngineDebugger.profiler_enable(&"scripts", false)
-		EngineDebugger.profiler_enable(&"scripts", true)
-	while Time.get_ticks_msec() < until:
-		if each.is_valid(): each.call()
-		var t := Time.get_ticks_usec()
-		await process_frame
-		times.append((Time.get_ticks_usec() - t) / 1000.0)
-		pt += Performance.get_monitor(Performance.TIME_PROCESS)
-		ph += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
-	print("@@ACC ", name_)
-	if EngineDebugger.is_active() and EngineDebugger.has_profiler(&"scripts"):
-		EngineDebugger.profiler_enable(&"scripts", false)
-	var s := times.duplicate(); s.sort()
-	var sum := 0.0
-	for x: float in s: sum += x
-	print("@@%-22s frames %d avg %.2f med %.2f p95 %.2f p99 %.2f max %.1f | process %.2f physics %.2f nodes %d mobs %d" % [name_, s.size(), sum / s.size(), s[s.size() / 2], s[int(s.size() * 0.95)], s[int(s.size() * 0.99)], s[-1], pt / s.size() * 1000.0, ph / s.size() * 1000.0, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), get_nodes_in_group(&"monster").size()])
-func _go() -> void:
-	Engine.max_fps = 0
-	OS.low_processor_usage_mode = false
-	OS.low_processor_usage_mode_sleep_usec = 1
+	_run.call_deferred()
+
+
+func _run() -> void:
 	await create_timer(4.0).timeout
-	var p := get_first_node_in_group(&"player") as Player
-	p.face_mouse_on_guard = false
-	p.max_health = 99999.0
-	p.health = 99999.0
-	var which := OS.get_cmdline_user_args()
-	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
-	(root.get_node("GameClock") as Node).call("set_phase", &"day", 200.0)
-	(get_first_node_in_group(&"weather") as Weather).set_weather(&"clear", true, 20)
-	if "town" in which:
-		await _measure("town", 8.0)
-	if "forest" in which:
-		p.global_position = Vector2(60, 60) * 16.0; p.reset_physics_interpolation(); p.snap_camera()
-		await create_timer(3.0).timeout
-		Input.action_press(&"move_right")
-		await _measure("forest running", 8.0, func() -> void: p.stamina = p.max_stamina; p.velocity = p.velocity)
-		Input.action_release(&"move_right")
-	if "fight" in which:
-		var at := Vector2(120, 185) * 16.0
-		p.global_position = at; p.reset_physics_interpolation(); p.snap_camera()
-		await create_timer(3.0).timeout
-		p.set_combat_stance(true, false)
-		var kinds := ["goblin_grunt", "goblin_spearman", "goblin_archer", "goblin_shaman", "goblin_brute"]
-		for i in 14:
-			var d := (load("res://data/monsters/%s.tres" % kinds[i % 5]) as MonsterData).duplicate() as MonsterData
-			d.max_health = 99999.0
-			spawner.spawn(d, at + Vector2.from_angle(TAU * i / 14.0) * 90.0)
-		await create_timer(1.0).timeout
-		await _measure("goblin fight", 8.0, func() -> void: p.health = 99999.0)
-		var n := [0]
-		await _measure("fight with skills", 12.0, func() -> void:
-			p.health = 99999.0
-			if not p.is_attacking() and p.is_on_floor() == p.is_on_floor():
-				p._skill_rest.clear()
-				p._reacting = 0.0
-				if p.use_skill(n[0] % 10, p.body_position() + Vector2.from_angle(n[0]) * 60.0): n[0] += 1)
+	var was := GameSettings.frame_rate()
+	var number := GameSettings.shows_rate()
+	check(FrameRate.limit(60, 60.0) == 0 and FrameRate.limit(60, 59.94) == 0 and FrameRate.limit(60, 144.0) == 60 and FrameRate.limit(30, 60.0) == 30 and FrameRate.limit(120, 60.0) == 0 and FrameRate.limit(120, -1.0) == 120, "the engine is held back only where the screen is quicker")
+	for rate in FrameRate.CHOICES:
+		FrameRate.set_to(rate)
+		GameSettings._frame_rate = -1 # (as after a new start)
+		check(FrameRate.now() == rate and Engine.max_fps == FrameRate.limit(rate, DisplayServer.screen_get_refresh_rate()), "%d is kept and told to the engine" % rate)
+	FrameRate.set_to(77)
+	check(FrameRate.now() == 60, "nothing else is taken")
+	var page := DisplayPage.new()
+	root.add_child(page)
+	page.opened()
+	page.act(&"right")
+	page.act(&"right")
+	check(FrameRate.now() == 120, "the menu's page: right, and no further")
+	page.act(&"left")
+	page.act(&"left")
+	check(FrameRate.now() == 30, "  left")
+	page.act(&"accept")
+	check(FrameRate.now() == 60, "  Enter goes round")
+	page.act(&"down")
+	GameSettings.set_shows_rate(false)
+	page.act(&"accept")
+	check(GameSettings.shows_rate() and page.hint().contains("FPS"), "  the number on")
+	await create_timer(1.2).timeout
+	check((current_scene.get_node(^"HUD/RateCounter") as RateCounter).visible and int((current_scene.get_node(^"HUD/RateCounter") as RateCounter)._said) > 0, "  it stands at the top")
+	page.queue_free()
+	FrameRate.set_to(was)
+	GameSettings.set_shows_rate(number)
+	# --- the ground's picture
+	var gp := current_scene.find_child("GroundPicture", true, false) as GroundPicture
+	var player := get_first_node_in_group(&"player") as Player
+	root.content_scale_size = Vector2i(640, 360)
+	root.size = Vector2i(1920, 1080)
+	CameraZoom.goal = 1.0
+	await create_timer(1.0).timeout
+	gp._before()
+	var up: Node = gp.ground.get_parent()
+	check(gp.on and gp._shown.visible and gp.ground.visibility_layer == GroundPicture.LAYER and root.canvas_cull_mask & GroundPicture.LAYER == 0 and (up as CanvasItem).visibility_layer & GroundPicture.LAYER != 0, "the ground is painted once an art pixel")
+	var view := root.get_canvas_transform().affine_inverse() * root.get_visible_rect()
+	check(Rect2(gp._shown.position, Vector2(gp._port.size)).encloses(view) and gp._shown.position == gp._shown.position.floor(), "  all that is in view, on whole pixels")
+	check(gp._shown.get_index() == gp.ground.get_index() + 1, "  and lies where the ground lies")
+	gp.ground.visible = false
+	gp._before()
+	check(not gp.on and gp.ground.visibility_layer == 1 and root.canvas_cull_mask & GroundPicture.LAYER != 0, "  not when there is none to see")
+	gp.ground.visible = true
+	gp._before()
+	# --- board games nobody sees
+	var town := get_first_node_in_group(&"settlement") as Settlement
+	var tables := ConquestClub.of(self).tables
+	player.global_position = Vector2(60, 260) * 16.0
+	var keys := tables.all_tables().filter(func(k: Vector3i) -> bool: return tables.is_free(k))
+	var games: Array[ConquestTableGame] = []
+	var men := town.men()
+	for i in mini(keys.size(), 2):
+		var g := tables.sit_down(men[i * 2], men[i * 2 + 1], keys[i])
+		if g and g.set_up():
+			g.begin()
+			games.append(g)
+	check(games.size() > 0, "games are on (%d)" % games.size())
+	var steps := [0]
+	for g in games:
+		g.ticked.connect(func(_what: Array) -> void: steps[0] += 1)
+	for i in 120:
+		await process_frame
+	check(steps[0] >= 40 and steps[0] <= 64, "  and all of them together take %d steps in two seconds" % steps[0])
+	# --- the clock
+	var clk := root.get_node("GameClock")
+	clk.call("set_phase", &"night", 60.0)
+	check(float(clk.call("darkness")) > 0.99, "dark at night")
+	clk.call("set_phase", &"day", 60.0)
+	check(float(clk.call("darkness")) < 0.01, "  light by day, at once")
+	print("SPEED TEST: %s" % ("PASS" if bad == 0 else "FAIL (%d)" % bad))
 	quit()

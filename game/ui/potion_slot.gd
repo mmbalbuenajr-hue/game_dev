@@ -54,9 +54,15 @@ func _has_point(point: Vector2) -> bool:
 	return point.distance_to(socket_rect().get_center()) <= SOCKET / 2.0
 
 
+var _beat: float = 0.0
+
+
 func _process(delta: float) -> void:
 	_flash = maxf(_flash - delta, 0.0)
-	queue_redraw()
+	_beat -= delta
+	if _beat <= 0.0: # (its cooldown: 30 times a second is enough)
+		_beat = maxf(_beat + 1.0 / 30.0, 0.0)
+		queue_redraw()
 	if _player and _shown != _player.potion_charges(index):
 		_shown = _player.potion_charges(index)
 		_layer.queue_redraw()

@@ -14,6 +14,7 @@ static func load_and_apply() -> void:
 	cfg.load(PATH) # a missing file just leaves the defaults
 	for bus in VOLUME_BUSES:
 		_apply_volume(bus, int(cfg.get_value("audio", String(bus), VOLUME_STEPS)))
+	FrameRate.apply()
 
 
 static func volume(bus: StringName) -> int:
@@ -77,4 +78,45 @@ static func set_tired_vignette(on: bool) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(PATH)
 	cfg.set_value("display", "tired_vignette", on)
+	cfg.save(PATH)
+
+
+static var _frame_rate: int = -1 # not read yet
+static var _shows_rate: int = -1
+
+
+## Pictures a second (FrameRate).
+static func frame_rate() -> int:
+	if _frame_rate < 0:
+		var cfg := ConfigFile.new()
+		cfg.load(PATH)
+		_frame_rate = int(cfg.get_value("display", "frame_rate", FrameRate.USUAL))
+		if not _frame_rate in FrameRate.CHOICES:
+			_frame_rate = FrameRate.USUAL
+	return _frame_rate
+
+
+static func set_frame_rate(to: int) -> void:
+	_frame_rate = to
+	_keep("frame_rate", to)
+
+
+## Does a small number in the corner say how many there really are (RateCounter)?
+static func shows_rate() -> bool:
+	if _shows_rate < 0:
+		var cfg := ConfigFile.new()
+		cfg.load(PATH)
+		_shows_rate = int(bool(cfg.get_value("display", "show_rate", false)))
+	return _shows_rate == 1
+
+
+static func set_shows_rate(on: bool) -> void:
+	_shows_rate = int(on)
+	_keep("show_rate", on)
+
+
+static func _keep(what: String, value: Variant) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	cfg.set_value("display", what, value)
 	cfg.save(PATH)

@@ -5,6 +5,7 @@ extends Node
 ## tavern only (`place_for`); a hunter can play with anybody, wherever they meet (ConquestClub.answer).
 
 const NEAR := 420.0 ## px: nearer than that to a player the figures are drawn and every step is played one by one
+const UNSEEN := 30.0 ## steps a second for all the games that nobody sees
 const FREE: Array[StringName] = [&"tavern", &"social", &"home", &"stroll", &"shop"]
 
 var club: ConquestClub
@@ -13,6 +14,8 @@ var played: int = 0 ## matches finished
 var _left: Dictionary = {} # townsman's id -> s till he thinks of playing
 var _view: Dictionary = {} # game -> ConquestTableView
 var _tell_left: float = 0.0
+var _owed: float = 0.0
+var _whose: int = 0
 
 
 func _ready() -> void:
@@ -64,15 +67,26 @@ func place_for(a: Townsman, b: Townsman) -> Vector3i:
 
 func _process(delta: float) -> void:
 	var town := club.town
+	var unseen: Array[ConquestTableGame] = []
 	for g: ConquestTableGame in games.duplicate():
 		var near := _seen(g)
 		_show(g, near)
-		g.go_on(delta if near or g.state != ConquestTableGame.State.FIGHT else delta * 0.5) # (they take their time when nobody looks on;
-		# a whole second at once for games nobody sees made the picture stop once a second)
+		if near or g.state != ConquestTableGame.State.FIGHT:
+			g.go_on(delta)
+		else:
+			unseen.append(g)
 		if g.state != ConquestTableGame.State.GONE and not town.home.pieces.has(g.key): # somebody took the table away
 			g.stop()
 		elif not g.copy:
 			_chat(g, delta)
+	if not unseen.is_empty(): # games nobody sees: UNSEEN steps a second for all of them together, by turns (a step costs as much as the whole town)
+		_owed = minf(_owed + delta * UNSEEN, 2.0)
+		while _owed >= 1.0:
+			_owed -= 1.0
+			_whose += 1
+			var g := unseen[_whose % unseen.size()]
+			if g.state == ConquestTableGame.State.FIGHT:
+				g.step()
 	if Coop.guest() or not Settlement.at_work:
 		return
 	if Coop.hosting():

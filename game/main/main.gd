@@ -49,6 +49,7 @@ func _ready() -> void:
 	get_node(^"HUD").add_child(Pings.new())
 	get_node(^"HUD").add_child(MountWheel.new())
 	get_node(^"HUD").add_child(BossBar.new())
+	get_node(^"HUD").add_child(RateCounter.new())
 	var field := TownField.new()
 	map.add_child(field)
 	map.move_child(field, map.get_node(^"Entities").get_index())

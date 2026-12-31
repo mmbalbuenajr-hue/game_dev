@@ -29,6 +29,7 @@ func _ready() -> void:
 	add_child(rivers)
 	move_child(rivers, $WaterReflections.get_index() + 1)
 	wilds.note_water($Water as TileMapLayer)
+	add_child(GroundPicture.new(ground))
 	var land := Rect2(WildsGen.RECT.position * 16, WildsGen.RECT.size * 16)
 	player.set_camera_limits(land)
 	_move_bounds(land)

@@ -5,7 +5,7 @@ extends Node
 
 const ROUND := 26 ## tiles round the town
 const SCAN := 520 ## tiles a step the first time
-const SCAN_ON := 110 ## and later
+const SCAN_ON := 60 ## and later
 
 var region: Rect2i = TownPlan.TOWN.grow(ROUND)
 var _grid := AStarGrid2D.new()

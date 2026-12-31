@@ -152,8 +152,14 @@ func _process(delta: float) -> void:
 		_ready_flash = 0.35
 	_was_cooling = cooling
 	_ready_flash = maxf(_ready_flash - delta, 0.0)
-	queue_redraw()
-	_layer.queue_redraw()
+	_beat -= delta
+	if _beat <= 0.0: # (30 times a second is enough)
+		_beat = maxf(_beat + 1.0 / 30.0, 0.0)
+		queue_redraw()
+		_layer.queue_redraw()
+
+
+var _beat: float = 0.0
 
 
 func _gui_input(event: InputEvent) -> void:
