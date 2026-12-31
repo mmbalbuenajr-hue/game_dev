@@ -8,11 +8,11 @@ extends Node
 const COST := 3 ## gold for the drink
 const DAYS := 3
 ## What is seen of each people by somebody who came back.
-const TRACKS := {&"goblins": "goblin tracks", &"dead": "bones that walk", &"orcs": "orc tracks", &"nature": "purple mushrooms, as big as a dog,", &"mire": "wet tracks with long toes", &"beasts": "wolf tracks", &"spiders": "white webs in every tree"}
-## And of the giants.
-const GIANTS := {&"forgotten_knight": "A knight as high as a tree stands in the old graveyard. Don't wake him!", &"spider_broodmother": "There is a spider in the %s, bigger than my house. I am not joking!", &"ancient_treant": "A tree in the %s is walking. An old one. A very big one.",
-	&"ancient_grizzly": "You know that hill in the %s? It is not a hill. It is a bear.", &"ancient_shellback": "There is a turtle by the river, in the %s. Trees grow on its back!", &"drowned_king": "A king came out of the water in the %s. He has been dead a long time.",
-	&"orc_overlord": "All the orcs in the %s have one master now. He is as big as a tower."}
+const TRACKS := {&"goblins": "goblin tracks", &"dead": "bones that walk", &"orcs": "orc tracks", &"nature": "purple mushrooms", &"mire": "wet, long toes", &"beasts": "wolf tracks", &"spiders": "white webs"}
+## And of the giants (short: it has to fit over his head).
+const GIANTS := {&"forgotten_knight": "A huge knight stands in the old graveyard. Don't wake him!", &"spider_broodmother": "A spider in the %s is bigger than my house!", &"ancient_treant": "A very old, very big tree in the %s walks!",
+	&"ancient_grizzly": "That hill in the %s? It is not a hill. It is a bear!", &"ancient_shellback": "A turtle in the %s has trees on its back!", &"drowned_king": "A dead king came out of the water in the %s!",
+	&"orc_overlord": "An orc in the %s is as big as a tower!"}
 const DENS := 2 ## at once
 const NEAR := 44.0 * 16.0 ## px from a hunter at which the den's beasts are really there
 const KINDS: Array[String] = ["chest", "den", "fish", "trade", "chest", "den", "giant"]
@@ -122,7 +122,7 @@ func _den() -> String:
 			continue
 		var band := fits[randi() % fits.size()] as GoblinBand
 		marks.append({"at": at.round(), "id": band.id, "until": _day() + DAYS})
-		return "I saw %s to the %s. Many of them! Be careful!" % [TRACKS[band.faction], way_to(at)]
+		return "I saw %s to the %s. Many! Be careful!" % [TRACKS[band.faction], way_to(at)]
 	return ""
 
 
