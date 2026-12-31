@@ -110,7 +110,7 @@ func hold_back(v: Vector2, delta: float) -> Vector2:
 	if player.mount == null:
 		return v
 	var at := player.global_position
-	var limit := WADING
+	var limit := SWIMMING if player.mount.data.swims else WADING
 	var here := depth_at(at)
 	if here > limit: # he is in it already (a loaded game, a push): anywhere shallower is fine
 		return v

@@ -75,7 +75,7 @@ var _prints: Footprints
 
 
 static func make(kind: MountData, knight: Player, at: Vector2) -> Mount:
-	var m := Mount.new()
+	var m: Mount = Beast.new() if kind.beast else Mount.new()
 	m.data = kind
 	m.owner_knight = knight
 	m.remote = knight.remote
@@ -91,8 +91,10 @@ func _ready() -> void:
 	if not remote:
 		add_to_group(&"mount")
 		add_to_group(StringName("mount_%s" % data.id))
+		if not data.flies:
+			add_to_group(&"mount_ground") # the one he chose at the stable
 		add_to_group(&"map_icon")
-		set_meta(&"map_icon", String(data.id))
+		set_meta(&"map_icon", "griffin" if data.flies else "horse")
 	collision_layer = 0
 	collision_mask = WaterRules.SOLID
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -102,12 +104,7 @@ func _ready() -> void:
 	foot.shape = round_
 	add_child(foot)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if remote else Node.PHYSICS_INTERPOLATION_MODE_ON
-	_sheet = JSON.parse_string(FileAccess.get_file_as_string(data.sheet))
-	for c: String in _sheet["clips"]:
-		_clips.append(StringName(c))
-		_art[StringName(c)] = [load("%s/%s.png" % [data.art, c]), load("%s/%s_front.png" % [data.art, c])]
-		if data.flies:
-			_art[StringName(c)].append(load("%s/%s_shadow.png" % [data.art, c]))
+	_load_looks()
 	y_sort_enabled = true
 	_back = _layer("Back", -1.0)
 	_front = _layer("Front", 1.0)
@@ -117,6 +114,15 @@ func _ready() -> void:
 	_grass = get_tree().get_first_node_in_group(&"tall_grass") as TallGrass
 	_prints = get_tree().get_first_node_in_group(&"footprints") as Footprints
 	_show()
+
+
+func _load_looks() -> void:
+	_sheet = JSON.parse_string(FileAccess.get_file_as_string(data.sheet))
+	for c: String in _sheet["clips"]:
+		_clips.append(StringName(c))
+		_art[StringName(c)] = [load("%s/%s.png" % [data.art, c]), load("%s/%s_front.png" % [data.art, c])]
+		if data.flies:
+			_art[StringName(c)].append(load("%s/%s_shadow.png" % [data.art, c]))
 
 
 func _layer(called: String, sort: float) -> Sprite2D:
@@ -132,7 +138,7 @@ func _layer(called: String, sort: float) -> Sprite2D:
 			if data.flies:
 				_draw_shadow(shadow)
 				return
-			var wide := 11.0 if facing in [&"south", &"north"] else 18.0
+			var wide := _shadow_wide()
 			shadow.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.36))
 			shadow.draw_circle(Vector2.ZERO, wide, Color(0, 0, 0, 0.28)))
 		holder.add_child(shadow)
@@ -143,6 +149,10 @@ func _layer(called: String, sort: float) -> Sprite2D:
 	s.position.y = -sort
 	holder.add_child(s)
 	return s
+
+
+func _shadow_wide() -> float:
+	return 11.0 if facing in [&"south", &"north"] else 18.0
 
 
 # ---------------------------------------------------------------- up and down
@@ -270,13 +280,17 @@ func ride(input: Vector2, hurry: bool, delta: float) -> Vector2:
 		velocity = velocity.move_toward(input.normalized() * top, (data.acceleration if velocity.length() <= top + 4.0 else data.braking) * grip * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, data.braking * grip * delta)
+	_keep_out(delta)
+	if velocity.length() > 14.0:
+		facing = Player.facing_from(velocity)
+	return velocity
+
+
+func _keep_out(delta: float) -> void:
 	if _forbidden(rider.global_position + Vector2(velocity.x * delta + signf(velocity.x) * 7.0, 0)):
 		velocity.x = 0.0
 	if _forbidden(rider.global_position + Vector2(0, velocity.y * delta + signf(velocity.y) * 6.0)):
 		velocity.y = 0.0
-	if velocity.length() > 14.0:
-		facing = Player.facing_from(velocity)
-	return velocity
 
 
 ## Not into houses.
@@ -314,6 +328,11 @@ func _seat_him() -> void:
 func seat() -> Vector2:
 	var s: Array = _sheet["clips"][String(clip)]["seat"][_sheet["views"][VIEW[facing]]][frame]
 	return Vector2(-float(s[0]) if facing in LEFT else float(s[0]), float(s[1]))
+
+
+## The share of a blow that reaches him in the saddle.
+func shelters() -> float:
+	return data.harm
 
 
 # ---------------------------------------------------------------- in the air

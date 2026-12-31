@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/beast_roar.tres" id="1_ft4q0"]
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="2_2ns6r"]
+
+[resource]
+script = ExtResource("2_2ns6r")
+id = &"bear"
+display_name = "Grizzly Bear"
+trot_speed = 104.0
+gallop_speed = 184.0
+shoved = 0.1
+acceleration = 230.0
+gallop_cost = 9.0
+thrown_by = 0.3
+beast = true
+role = "Carrying"
+about = "Slow to start, hard to stop, and always a little hungry."
+trait_text = "Its saddlebags have room for 20 more things. Press V."
+skill = &"roar"
+skill_name = "Mighty Roar"
+skill_text = "Monsters all around stand frozen with fear for a moment."
+skill_time = 1.5
+skill_rest = 12.0
+blow = ExtResource("1_ft4q0")
+bags = 20
+hooves = false
+art = ""
+sheet = ""
+hoof_sound = &"paw_step"
+call_sound = &"bear_roar"
+rest_sound = &"wolf_growl"

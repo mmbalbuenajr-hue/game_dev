@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/beast_rampage.tres" id="1_s5u7l"]
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="2_kdt8e"]
+
+[resource]
+script = ExtResource("2_kdt8e")
+id = &"boar"
+display_name = "War Boar"
+trot_speed = 112.0
+gallop_speed = 204.0
+shoved = 0.0
+thrown_by = 0.6
+beast = true
+role = "Charging"
+about = "Iron on its brow, and very little behind it."
+trait_text = "Nothing can push it back or throw you off."
+skill = &"rampage"
+skill_name = "Rampage"
+skill_text = "It storms on for three seconds and runs down whoever is in the way."
+skill_time = 3.0
+skill_rest = 11.0
+skill_speed = 262.0
+blow = ExtResource("1_s5u7l")
+art = ""
+sheet = ""
+call_sound = &"pig_grunt"
+rest_sound = &"pig_grunt"

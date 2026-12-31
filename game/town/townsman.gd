@@ -602,7 +602,7 @@ func _do(what: String) -> bool:
 			var sights: Array[Vector2] = [Vector2(137, 59) * 16.0]
 			for pen: Dictionary in TownPlan.PENS.values():
 				sights.append((Vector2(pen["gate"] as Vector2i) + Vector2(1.5, 1.6)) * 16.0)
-			for group: StringName in [&"mount_horse", &"mount_griffin"]:
+			for group: StringName in [&"mount_ground", &"mount_griffin"]:
 				var beast := get_tree().get_first_node_in_group(group) as Node2D
 				if beast:
 					sights.append(beast.global_position + Vector2(0, 20))

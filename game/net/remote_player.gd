@@ -82,9 +82,14 @@ func heard(state: Array) -> void:
 	knight.on_boards = float(state[9]) > 0.0
 	knight.set_lift(float(state[9]))
 	knight.rest.follow(state[10])
+	for id: StringName in beasts.keys(): # he has taken another one out of the stable
+		if not (state[11] as Array).any(func(b: Array) -> bool: return b[0] == id):
+			if is_instance_valid(beasts[id]) and knight.mount != beasts[id]:
+				(beasts[id] as Mount).queue_free()
+				beasts.erase(id)
 	for b: Array in state[11]:
 		if not beasts.has(b[0]):
-			beasts[b[0]] = Mount.make(Stable.KINDS[b[0]], knight, b[1][0])
+			beasts[b[0]] = Mount.make(Stable.kind(b[0]), knight, b[1][0])
 			knight.get_parent().add_child(beasts[b[0]])
 		(beasts[b[0]] as Mount).follow(b[1])
 	if state.size() >= 15:

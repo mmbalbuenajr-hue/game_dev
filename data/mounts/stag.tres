@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="1_2vu82"]
+
+[resource]
+script = ExtResource("1_2vu82")
+id = &"stag"
+display_name = "Stag"
+trot_speed = 124.0
+gallop_speed = 224.0
+shoved = 0.3
+gallop_cost = 4.0
+recovery = 16.0
+beast = true
+role = "Long journeys"
+about = "Proud, and light on its feet. It could run all day."
+trait_text = "Needs only half the stamina to gallop."
+skill = &"sprint"
+skill_name = "Graceful Sprint"
+skill_text = "For four seconds it runs as fast as the wind and does not tire."
+skill_time = 4.0
+skill_rest = 9.0
+skill_speed = 300.0
+art = ""
+sheet = ""
+call_sound = &"stag_bell"

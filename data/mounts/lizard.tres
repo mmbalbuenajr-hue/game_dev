@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="1_a82c1"]
+
+[resource]
+script = ExtResource("1_a82c1")
+id = &"lizard"
+display_name = "Giant Lizard"
+trot_speed = 114.0
+gallop_speed = 206.0
+beast = true
+role = "Speed"
+about = "It likes warm stones, wet mud and nobody at all."
+trait_text = "Faster on mud, wet ground and in shallow water."
+skill = &"dash"
+skill_name = "Quick Dash"
+skill_text = "It shoots forward, low over the ground."
+skill_time = 0.5
+skill_rest = 4.0
+skill_speed = 430.0
+in_mud = 1.3
+hooves = false
+art = ""
+sheet = ""
+hoof_sound = &"paw_step"
+call_sound = &"lizard_hiss"
+rest_sound = &"lizard_hiss"

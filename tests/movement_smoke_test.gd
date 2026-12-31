@@ -7514,8 +7514,8 @@ func _test_leaving(player: Player) -> void:
 	await _tap(KEY_ESCAPE)
 	_check(board.visible and not board.asking and board.step == ConquestScreen.Step.SETUP and not board.box().army().units.is_empty(), "Esc again: he stays, his army too")
 	board.ready_up()
-	for i in 1200:
-		await process_frame
+	for i in 600: # (by time: frames run by faster than the countdown on a quiet machine)
+		await create_timer(0.03).timeout
 		if board.step == ConquestScreen.Step.FIGHT and board.game.fight.tick > 5:
 			break
 	await _tap(KEY_ESCAPE)
@@ -7528,8 +7528,8 @@ func _test_leaving(player: Player) -> void:
 	board.open_test()
 	board.press("auto")
 	board.ready_up()
-	for i in 1200:
-		await process_frame
+	for i in 600: # (by time: frames run by faster than the countdown on a quiet machine)
+		await create_timer(0.03).timeout
 		if board.step == ConquestScreen.Step.FIGHT:
 			break
 	board.skip()

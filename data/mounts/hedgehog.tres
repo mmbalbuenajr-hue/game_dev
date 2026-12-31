@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/beast_roll.tres" id="1_jk6g1"]
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="2_djkvi"]
+
+[resource]
+script = ExtResource("2_djkvi")
+id = &"hedgehog"
+display_name = "Giant Hedgehog"
+trot_speed = 106.0
+gallop_speed = 182.0
+gallop_cost = 7.5
+thrown_by = 0.3
+beast = true
+role = "Safe journeys"
+about = "Shy, round, and nobody ever bit it twice."
+trait_text = "Blows hurt you 40 percent less while you ride it."
+skill = &"roll"
+skill_name = "Spike Roll"
+skill_text = "It rolls up and rolls on, spikes first. Keep running on top!"
+skill_time = 2.4
+skill_rest = 9.0
+skill_speed = 250.0
+blow = ExtResource("1_jk6g1")
+harm = 0.6
+hooves = false
+art = ""
+sheet = ""
+hoof_sound = &"paw_step"
+call_sound = &"hedgehog_snuffle"
+rest_sound = &"hedgehog_snuffle"

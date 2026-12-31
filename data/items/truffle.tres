@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/truffle.png" id="1_ae4fk"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="2_43108"]
+
+[resource]
+script = ExtResource("2_43108")
+id = &"truffle"
+display_name = "Truffle"
+description = "Black, ugly and worth a lot. Only a pig can find one."
+icon = ExtResource("1_ae4fk")
+kind = 4
+max_stack = 99
+eat_health = 14.0
+eat_stamina = 14.0

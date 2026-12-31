@@ -23,7 +23,8 @@ func _ready() -> void:
 			var was := key
 			key = Vector3i.MAX
 			store = null
-			home.store_closed(was))
+			if home:
+				home.store_closed(was))
 
 
 func open_store(at: Vector3i, node: Node2D, slots: Inventory, name_: String) -> void:

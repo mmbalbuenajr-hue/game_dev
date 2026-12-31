@@ -41,3 +41,18 @@ Its nest lies west of the stable (`Stable.NEST`, `TownPlan.NEST` keeps the groun
 
 A blow in the saddle pushes the mount by `MountData.shoved` of what a man on foot would feel. The push is added to the step only, never kept as the mount's own
 speed (`Player._physics_process`): kept, it grew every step and the horse bolted.
+
+## Beasts (Manny's ten)
+Lizard, pig, frog, wolf, ram, boar, stag, goat, bear, hedgehog: `Beast` (`game/mounts/beast.gd`, a `Mount`), numbers and words in `data/mounts/<id>.tres` (made once by
+`tools/beast_builder.gd`; `-- again` overwrites). F at the board by the stable opens `MountPanel`: every mount alive, its skill and trait; the one chosen is his (`Stable.choose`, `Stable.mine`), H calls it.
+For now all of them are free to take (testing); how they are earned isn't decided.
+
+- **Space** is the beast's skill (rests are shown on the Dash button), its trait works by itself:
+  lizard Quick Dash / fast in mud; pig Treasure Sniff / digs truffles (`Truffles`) and shows buried chests; frog Leap / swims (never deep water); wolf Predator's Sense / monsters and tracks
+  (`BeastSense`); ram Headbutt / warmth; boar Rampage / hardly pushed; stag Graceful Sprint / tires slowly; goat Cliff Jump / no ground slows it; bear Mighty Roar / saddlebags (**V**, `SaddlebagPanel`,
+  `Player.saddlebags`, saved with him); hedgehog Spike Roll / less harm while riding.
+- **One skeleton for all**: `BeastRig` bends one painted side of the beast over 18 bones as a mesh, in the world's own pixels (cell 104x96, feet at 52, 78), `BeastGait` works out walk, trot, gallop, hop and what the skills do.
+  No frames are drawn. Left half of the picture = the whole beast, right half = what stands before the rider. Posing costs about 0.04 ms.
+- **Another beast**: a painted sheet with side, front, back and the two slants (`assets/art/mounts/beasts/source/`), its joints measured by hand in `BEASTS` of `tools/make_beasts.py`, a line in `tools/beast_builder.gd`.
+  Mind its size beside the knight.
+- Riding isn't stopped by a hit. Test: `tests/beasts_test.gd` (must print BEASTS TEST: PASS).

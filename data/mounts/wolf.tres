@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="1_i7312"]
+
+[resource]
+script = ExtResource("1_i7312")
+id = &"wolf"
+display_name = "Dire Wolf"
+trot_speed = 122.0
+gallop_speed = 228.0
+shoved = 0.3
+beast = true
+role = "Hunting"
+about = "It has a scar on its ear and does not talk about it."
+trait_text = "Finds monsters and their tracks, even at night."
+skill = &"sense"
+skill_name = "Predator's Sense"
+skill_text = "It smells every monster far around and shows you the tracks to them."
+skill_time = 1.2
+skill_rest = 10.0
+hooves = false
+art = ""
+sheet = ""
+hoof_sound = &"paw_step"
+call_sound = &"wolf_howl"
+rest_sound = &"wolf_growl"

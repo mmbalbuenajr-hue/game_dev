@@ -208,6 +208,7 @@ var view_shift := Vector2.ZERO ## px the camera looks past him (Conversation)
 var figurines := FigurineBox.fresh() ## his figurines and armies for Crown & Conquest, his for good (docs/conquest.md)
 var wading: Wading ## him in the water: how deep, how fast, what is seen of him
 var mount: Mount ## the horse under him
+var saddlebags: Inventory ## on the bear (bags())
 var _saddle := Vector2.ZERO ## how far his figure is moved onto it
 var _astride: ShaderMaterial
 var facing: StringName = &"south"
@@ -461,7 +462,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if drink_potion(_potion_index_for(event)):
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"whistle"):
-		_whistle_for(&"mount_horse")
+		_whistle_for(&"mount_ground")
+	elif event.is_action_pressed(&"saddlebags"):
+		SaddlebagPanel.toggle(self)
 	elif event.is_action_pressed(&"whistle_griffin"):
 		_whistle_for(&"mount_griffin")
 	elif event.is_action_pressed(&"interact"):
@@ -1640,7 +1643,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 		return _take_blocked(amount, from, attacker)
 	if attacker is Monster and (attacker as Monster).data.corrupted:
 		amount *= 1.0 - clampf(equipment.charm(&"dark"), 0.0, 0.6)
-	var dealt := _softened(amount) * (kneeling_damage if _guard_broken > 0.0 else 1.0)
+	var dealt := _softened(amount) * (kneeling_damage if _guard_broken > 0.0 else 1.0) * (mount.shelters() if mount else 1.0)
 	_invulnerable = invulnerable_time
 	_flash = 1.0
 	_thrown(attacker, from)
@@ -1667,7 +1670,7 @@ func _thrown(attacker: Node, from: Vector2, share: float = 1.0) -> void:
 func _suffer(from: MonsterData) -> void:
 	if _knocked_out > 0.0 or from == null:
 		return
-	if not equipment.meal.has(&"warm") and not equipment.is_warm():
+	if not equipment.meal.has(&"warm") and not equipment.is_warm() and not (mount and mount.data.warm):
 		_chill = maxf(_chill, from.hit_chill)
 	if from.hit_poison > 0.0:
 		_poison = maxf(_poison, from.hit_poison_time * (1.0 - clampf(equipment.charm(&"venom"), 0.0, 0.9)))
@@ -1748,6 +1751,17 @@ func stop_for_water() -> void:
 
 func in_boat() -> bool:
 	return boat != null or remote_boat
+
+
+## What the bear carries for him (MountData.bags), made when first asked for.
+func bags() -> Inventory:
+	if saddlebags == null:
+		saddlebags = Inventory.new()
+		saddlebags.name = "Saddlebags"
+		saddlebags.size = 20
+		saddlebags.slots.resize(20)
+		add_child(saddlebags)
+	return saddlebags
 
 
 func is_riding() -> bool:
@@ -2226,7 +2240,7 @@ func _physics_process(delta: float) -> void:
 		input = _go_where_led(delta)
 	_update_combat_timers(delta)
 	_let_go_of(delta)
-	if _using or _attack or _reacting > 0.0 or _guard_broken > 0.0 or fishing_lock:
+	if _using or _attack or (_reacting > 0.0 and mount == null) or _guard_broken > 0.0 or fishing_lock: # (his mount runs on)
 		input = Vector2.ZERO # planted while swinging, staggered or fishing
 	if _blocking and weapon_class() and weapon_class().block_move_scale <= 0.0:
 		input = Vector2.ZERO # a weapon class that roots its block
@@ -3004,7 +3018,7 @@ func save_state() -> Dictionary:
 	for i in potions.size():
 		charges.append(potion_charges(i))
 	return {"figurines": figurines.save_state(), "position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
-		"soaked": [wading.soaking.amount, wading.soaking.line] if wading else [0.0, 0.0], "meal": [meal.resource_path if meal else "", meal_left], "song": [song, song_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state()}
+		"soaked": [wading.soaking.amount, wading.soaking.line] if wading else [0.0, 0.0], "meal": [meal.resource_path if meal else "", meal_left], "song": [song, song_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state(), "saddlebags": saddlebags.save_state() if saddlebags else {}}
 
 
 func load_state(state: Dictionary) -> void:
@@ -3014,6 +3028,8 @@ func load_state(state: Dictionary) -> void:
 	set_combat_stance(false, false)
 	figurines.load_state(state.get("figurines", {}))
 	inventory.load_state(state.get("inventory", {}))
+	if not (state.get("saddlebags", {}) as Dictionary).is_empty():
+		bags().load_state(state["saddlebags"])
 	equipment.load_state(state.get("equipment", {}))
 	var heard: Array = state.get("song", [&"", 0.0])
 	hear_song(heard[0], float(heard[1]))

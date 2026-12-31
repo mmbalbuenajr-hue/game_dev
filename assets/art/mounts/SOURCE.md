@@ -14,3 +14,7 @@ flat steps (`RAMPS`) and outlined. Change the model or the poses there and run i
   `_front` sheets, `stable.png`, `straw.png`, `trough.png`, the hoof print and `data/mounts/horse_sheet.json`.
 - **The front and back views are not PixelLab's** (those stand a little turned, so the rider sat beside the middle): they are drawn in
   `make_horse_art.py` as mirrored halves (`FACE`, `CHEST`, `RUMP`, `LEG`, `TAIL_ROWS`; `straight()`), dead straight, in the same colours.
+
+## beasts (OpenArt, 2026-12-31; 12 pictures, 120 credits)
+`beasts/source/<id>.png`: painted sheets by `gpt-image-2-5-sunburst` (2k, medium), one a beast, plus `frog_leap` and `hedgehog_ball`. `tools/make_beasts.py` cuts, shrinks and colours them and writes
+`beasts/<id>.png`, `beasts/hedgehog_ball.png`, `board.png`, the truffle's icon and `data/mounts/beasts/<id>.json` (the bones).

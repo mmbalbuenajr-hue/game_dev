@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_yuemv"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_elvk6"]
+
+[resource]
+script = ExtResource("1_yuemv")
+id = &"beast_roar"
+display_name = "Mighty Roar"
+damage_scale = 0.0
+extra_damage = {
+&"blunt": 1.0
+}
+poise_damage = 18.0
+stagger_power = 3.0
+knockback = 60.0
+crowd_control = &"stun"
+cc_duration = 1.8
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+sweep = PackedFloat32Array()

@@ -92,6 +92,9 @@ func cooldown(i: int) -> Vector2:
 		return Vector2(_player.shield_broken_left(), wc.shield_break_seconds if wc else 5.0)
 	if i != DASH:
 		return Vector2.ZERO
+	var beast := _player.mount as Beast # in the saddle Space is what his beast can do
+	if beast:
+		return Vector2(beast.rests, beast.data.skill_time + beast.data.skill_rest)
 	return Vector2(_player.dash_cooldown_left(), _player.dash_cooldown)
 
 
@@ -119,7 +122,7 @@ func button_name(i: int) -> String:
 			var item := _player.main_hand_item()
 			return "USE" + ("  " + item.display_name.to_upper() if item else "")
 		DASH:
-			return "DASH"
+			return (_player.mount as Beast).data.skill_name.to_upper() if _player.mount is Beast else "DASH"
 		HEAVY:
 			var heavy := next_attack(&"heavy")
 			return heavy.display_name.to_upper() if heavy else ""
@@ -166,6 +169,8 @@ func _gui_input(event: InputEvent) -> void:
 			else:
 				# Used from the wheel, he acts toward where he faces (the mouse is down here on the HUD).
 				_player.use_held_item(_player.global_position + Player.facing_vector(_player.facing) * 24.0)
+		DASH when _player.mount is Beast:
+			(_player.mount as Beast).leap()
 		DASH:
 			_player.dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 		HEAVY:
@@ -206,7 +211,7 @@ func _affordable(i: int) -> bool:
 			var light := next_attack(&"light")
 			return not _player.combat_stance or light == null or _player.stamina >= light.stamina_cost
 		DASH:
-			return _player.stamina >= _player.dash_stamina_cost
+			return _player.mount is Beast or _player.stamina >= _player.dash_stamina_cost
 		HEAVY:
 			var heavy := next_attack(&"heavy")
 			return heavy != null and _player.stamina >= heavy.stamina_cost \

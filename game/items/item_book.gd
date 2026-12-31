@@ -21,7 +21,7 @@ const OBJECTS := {
 	"mushrooms": "Forest floor", "sticks": "Forest floor", "branch": "Forest floor", "grass": "Tall grass", "fern": "Ferns",
 }
 ## What only code hands out.
-const ELSEWHERE := {&"charcoal": "Charcoal kiln", &"earthworm": "Mud after rain, with a shovel", &"nuts": "Squirrels drop them", &"garnet": "In rocks, now and then", &"moonstone": "In rocks, now and then", &"toadstone": "In rocks, now and then", &"lute": "Lucan gives it to a good friend"}
+const ELSEWHERE := {&"charcoal": "Charcoal kiln", &"earthworm": "Mud after rain, with a shovel", &"truffle": "In the ground: a pig smells them", &"nuts": "Squirrels drop them", &"garnet": "In rocks, now and then", &"moonstone": "In rocks, now and then", &"toadstone": "In rocks, now and then", &"lute": "Lucan gives it to a good friend"}
 
 ## Everything the book lists, in order.
 var items: Array[ItemData] = []

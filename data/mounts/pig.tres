@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="1_0ccxn"]
+
+[resource]
+script = ExtResource("1_0ccxn")
+id = &"pig"
+display_name = "Chubby Pig"
+trot_speed = 104.0
+gallop_speed = 172.0
+gallop_cost = 7.0
+beast = true
+role = "Finding things"
+about = "Too small for you. It does not know that."
+trait_text = "Digs up what is buried when it walks over it. No shovel needed."
+skill = &"sniff"
+skill_name = "Treasure Sniff"
+skill_text = "It smells where a truffle or a chest is buried and shows you the way."
+skill_time = 1.5
+skill_rest = 5.0
+art = ""
+sheet = ""
+hoof_sound = &"paw_step"
+call_sound = &"pig_grunt"
+rest_sound = &"pig_grunt"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="1_xoy4r"]
+
+[resource]
+script = ExtResource("1_xoy4r")
+id = &"goat"
+display_name = "Mountain Goat"
+trot_speed = 112.0
+gallop_speed = 200.0
+in_grass = 1.0
+gallop_cost = 7.5
+beast = true
+role = "Rough ground"
+about = "It looks at every wall as if it were a stair."
+trait_text = "High grass and ice do not slow it."
+skill = &"cliff_jump"
+skill_name = "Cliff Jump"
+skill_text = "One great leap over rocks, fences and streams."
+skill_time = 0.62
+skill_rest = 3.0
+skill_speed = 178.0
+art = ""
+sheet = ""
+call_sound = &"goat_bleat"
+rest_sound = &"goat_bleat"

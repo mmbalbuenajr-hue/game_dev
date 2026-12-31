@@ -28,6 +28,23 @@ extends Resource
 @export var flight_turn: float = 420.0 ## px/s²: how fast it comes about
 @export var rise_time: float = 0.9 ## s from the ground to its height, and down again
 @export var altitude: float = 34.0 ## px on the screen (as on the ground) that it hangs over its shadow
+@export_group("Beast")
+@export var beast: bool = false ## painted layers on a skeleton (Beast, BeastRig), with a skill of its own
+@export var role: String = "" ## what it is good for, in two words
+@export var about: String = ""
+@export var trait_text: String = "" ## what it is always like
+@export var skill: StringName ## what Space does (Beast.use_skill)
+@export var skill_name: String = ""
+@export var skill_text: String = ""
+@export var skill_time: float = 1.0
+@export var skill_rest: float = 6.0 ## s until it can do it again
+@export var skill_speed: float = 0.0 ## px/s while it lasts
+@export var blow: AttackData ## what it does to whoever is in the way of it
+@export var in_mud: float = 1.0 ## of its speed on soaked ground and in shallow water
+@export var swims: bool = false ## in water that is not too deep
+@export var warm: bool = false ## the cold does nothing to who sits on it
+@export var harm: float = 1.0 ## share of a blow that reaches the rider
+@export var bags: int = 0 ## slots in its saddlebags
 @export_group("Look")
 @export var hooves: bool = true ## leaves hoof prints
 @export_dir var art: String = "res://assets/art/mounts/horse" ## idle, walk, gallop .png and _front.png

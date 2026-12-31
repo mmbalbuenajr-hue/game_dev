@@ -1196,6 +1196,74 @@ def pig_grunt(seed: int) -> np.ndarray:
     return finish(x, 0.32)
 
 
+def stag_bell(seed: int) -> np.ndarray:
+    """A red deer's bell: a deep hollow call that sinks."""
+    rng = np.random.default_rng(seed)
+    dur = rng.uniform(1.0, 1.25)
+    return finish(_lowing(rng, dur, rng.uniform(150, 172), ([0, 0.18, 0.6, 1], [0.8, 1.12, 1.0, 0.7]), 0.02, 9, 130, 1500), 0.34)
+
+
+def wolf_howl(seed: int) -> np.ndarray:
+    """One short howl: up, held, and down again."""
+    rng = np.random.default_rng(seed)
+    dur = rng.uniform(1.3, 1.55)
+    t = t_axis(dur)
+    u = t / dur
+    f = np.interp(u, [0, 0.18, 0.62, 1], [300, 520, 500, 350]) * rng.uniform(0.95, 1.05) * (1 + 0.008 * np.sin(2 * np.pi * 5.5 * t))
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    x = np.sin(ph) + 0.42 * np.sin(2 * ph + 0.4) + 0.14 * np.sin(3 * ph)
+    x = x + band(rng.normal(0, 1, t.size), 400, 1600) * 0.10
+    return finish(x * np.interp(u, [0, 0.12, 0.6, 1], [0, 0.9, 1, 0]), 0.26)
+
+
+def wolf_growl(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.9 * RATE))
+    f = rng.uniform(62, 74)
+    place(x, _growl(rng, 0.75, f, f * 1.1, 0.5, 120, 700, 26), 0.02)
+    return finish(x, 0.3)
+
+
+def bear_roar(seed: int) -> np.ndarray:
+    """From deep in the chest, wide open, and rolling away."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(1.7 * RATE))
+    f = rng.uniform(66, 78)
+    place(x, _growl(rng, 1.4, f, f * 1.45, 0.75, 160, 900, 19), 0.02)
+    place(x, 0.8 * _growl(rng, 1.3, f * 0.5, f * 0.72, 0.5, 60, 340, 12), 0.05)
+    t = t_axis(1.3)
+    place(x, 0.35 * band(rng.normal(0, 1, t.size), 500, 2200) * np.interp(t / 1.3, [0, 0.15, 0.6, 1], [0, 1, 0.6, 0]), 0.06)
+    return finish(x, 0.62)
+
+
+def lizard_hiss(seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    dur = rng.uniform(0.5, 0.7)
+    t = t_axis(dur)
+    return finish(band(rng.normal(0, 1, t.size), 2200, 6500) * np.interp(t / dur, [0, 0.15, 0.5, 1], [0, 1, 0.7, 0]) * (0.8 + 0.2 * np.sin(2 * np.pi * 23 * t)), 0.16)
+
+
+def hedgehog_snuffle(seed: int) -> np.ndarray:
+    """Quick little breaths through a wet nose."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(0.8 * RATE))
+    at = 0.02
+    for k in range(rng.integers(4, 6)):
+        n = int(rng.uniform(0.06, 0.1) * RATE)
+        u = np.linspace(0, 1, n)
+        place(x, band(rng.normal(0, 1, n), 700, 3200) * np.sin(np.pi * u) ** 1.5, at)
+        at += n / RATE + rng.uniform(0.03, 0.06)
+    return finish(x, 0.2)
+
+
+def paw_step(seed: int) -> np.ndarray:
+    """A soft foot on earth."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.13)
+    thud = np.sin(2 * np.pi * rng.uniform(70, 95) * t) * np.exp(-t / 0.022)
+    return finish(thud + lowpass(rng.normal(0, 1, t.size), 1100) * np.exp(-t / 0.02) * 0.8, 0.16)
+
+
 def _crackle(rng, dur: float, n: int, fade: float) -> np.ndarray:
     """Dry electric snaps, thick at first."""
     t = t_axis(dur)
@@ -1582,6 +1650,13 @@ SETS = {
     "guard_clash": (guard_clash, 3),
     "counter_slash": (counter_slash, 3),
     "rally": (rally, 2),
+    "stag_bell": (stag_bell, 2),
+    "wolf_howl": (wolf_howl, 2),
+    "wolf_growl": (wolf_growl, 2),
+    "bear_roar": (bear_roar, 2),
+    "lizard_hiss": (lizard_hiss, 2),
+    "hedgehog_snuffle": (hedgehog_snuffle, 3),
+    "paw_step": (paw_step, 5),
 }
 
 

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="1_layqq"]
+
+[resource]
+script = ExtResource("1_layqq")
+id = &"frog"
+display_name = "Giant Frog"
+trot_speed = 108.0
+gallop_speed = 188.0
+beast = true
+role = "Crossing water"
+about = "Hold on to the saddle. Then hold on tighter."
+trait_text = "Swims where other mounts turn back. Only the deep stops it."
+skill = &"leap"
+skill_name = "Leap"
+skill_text = "A long jump, from land into water or out of it again."
+skill_time = 0.7
+skill_rest = 3.0
+skill_speed = 190.0
+in_mud = 1.1
+swims = true
+hooves = false
+art = ""
+sheet = ""
+hoof_sound = &"paw_step"
+call_sound = &"frog_croak"
+rest_sound = &"frog_croak"

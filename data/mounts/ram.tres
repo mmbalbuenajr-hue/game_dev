@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MountData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/beast_headbutt.tres" id="1_2grw0"]
+[ext_resource type="Script" path="res://game/mounts/mount_data.gd" id="2_62y53"]
+
+[resource]
+script = ExtResource("2_62y53")
+id = &"ram"
+display_name = "Woolly Ram"
+trot_speed = 110.0
+gallop_speed = 196.0
+in_grass = 0.9
+gallop_cost = 7.5
+beast = true
+role = "Winter journeys"
+about = "Warm to sit on. Stubborn to talk to."
+trait_text = "The cold can not slow you while you ride it."
+skill = &"headbutt"
+skill_name = "Headbutt"
+skill_text = "Head down, and one hard blow that knocks a monster off its feet."
+skill_time = 0.7
+skill_speed = 330.0
+blow = ExtResource("1_2grw0")
+warm = true
+art = ""
+sheet = ""
+call_sound = &"sheep_baa"
+rest_sound = &"sheep_baa"

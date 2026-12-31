@@ -7,7 +7,23 @@ const TILE := Vector2i(145, 115) ## the north-west corner of its wall: 6 tiles w
 const PLACES: Array[Vector2] = [Vector2(30, 34), Vector2(66, 40), Vector2(20, 50), Vector2(84, 54)] ## from that corner
 const NEST := Vector2(138.5, 113.8) ## tiles: the griffin's, on the green west of the stable
 const NESTS: Array[Vector2] = [Vector2(0, 0), Vector2(-56, 14), Vector2(6, 44), Vector2(-50, -30)] ## from there
-const KINDS := {&"horse": preload("res://data/mounts/horse.tres"), &"griffin": preload("res://data/mounts/griffin.tres")}
+## What he can choose from (MountPanel); the griffin keeps to its nest.
+const CHOICE: Array[StringName] = [&"horse", &"stag", &"wolf", &"bear", &"boar", &"ram", &"goat", &"lizard", &"frog", &"hedgehog", &"pig"]
+const BOARD := Vector2(-64, 5) ## where the board with the horseshoe stands, from the stable's middle
+
+var chosen: StringName = &"horse"
+var _hint: Node2D
+var _by: bool = false
+
+
+static func kind(id: StringName) -> MountData:
+	return load("res://data/mounts/%s.tres" % id) as MountData
+
+
+static func of(tree: SceneTree) -> Stable:
+	return tree.get_first_node_in_group(&"stable") as Stable
+
+
 
 
 ## Puts it up in the map and brings the player's horse to it.
@@ -17,8 +33,10 @@ static func found(tree: SceneTree) -> void:
 	stable.name = "Stable"
 	stable.position = Vector2(TILE * 16) + Vector2(48, 16)
 	player.get_parent().add_child(stable)
-	for id: StringName in KINDS:
-		player.get_parent().add_child(Mount.make(KINDS[id], player, place(0, id)))
+	for id: StringName in [&"horse", &"griffin"]:
+		player.get_parent().add_child(Mount.make(kind(id), player, place(0, id)))
+	tree.get_first_node_in_group(&"world_map").get_parent().add_child(MountPanel.new())
+	tree.get_first_node_in_group(&"world_map").get_parent().add_child(SaddlebagPanel.new())
 	var nest := Sprite2D.new()
 	nest.name = "Nest"
 	nest.texture = load("res://assets/art/mounts/griffin/nest.png")
@@ -36,6 +54,11 @@ static func place(n: int, id: StringName = &"horse") -> Vector2:
 
 func _ready() -> void:
 	add_to_group(&"stable")
+	add_to_group(&"item_use_handler")
+	_picture("board", BOARD, Vector2(-10, -25))
+	_hint = WorldHint.attach(self, func() -> void:
+		if _by:
+			WorldHint.draw_key(_hint, BOARD + Vector2(0, -28)))
 	y_sort_enabled = true
 	_picture("straw", Vector2(0, -20), Vector2(-52, 16))
 	_picture("stable", Vector2.ZERO, Vector2(-48, -62))
@@ -67,8 +90,51 @@ func _solid(rect: Rect2) -> void:
 	add_child(body)
 
 
+## The one he rides on the ground.
+func mine() -> Mount:
+	return get_tree().get_first_node_in_group(&"mount_ground") as Mount
+
+
+## Another one is brought out, the one before it goes to its box. False when he sits on it, or it is that one already.
+func choose(id: StringName) -> bool:
+	var was := mine()
+	if id == chosen and was or (was and was.rider) or not id in CHOICE:
+		return false
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	var at := was.home if was else place(0)
+	if was:
+		was.remove_from_group(&"mount")
+		was.remove_from_group(&"mount_ground")
+		was.queue_free()
+	chosen = id
+	player.get_parent().add_child(Mount.make(kind(id), player, at))
+	return true
+
+
+func interact(at: Vector2) -> bool:
+	if at.distance_to(position + BOARD) > 22.0:
+		return false
+	MountPanel.of(get_tree()).open_for(self)
+	return true
+
+
+func save_state() -> Dictionary:
+	return {"chosen": chosen, "mount": mine().save_state()}
+
+
+func load_state(state: Dictionary) -> void:
+	if state.has("chosen"):
+		choose(StringName(state["chosen"]))
+	mine().load_state(state.get("mount", state)) # (before there was a choice it was the horse's own)
+
+
 ## Whoever goes behind it can still be seen.
 func _process(_delta: float) -> void:
+	var him := get_tree().get_first_node_in_group(&"player") as Player
+	var by := him != null and not him.is_riding() and not him.combat_stance and him.global_position.distance_to(position + BOARD) < 24.0
+	if by != _by:
+		_by = by
+		_hint.queue_redraw()
 	var hidden_one := false
 	for p in Coop.players(get_tree()):
 		var at := p.global_position - position
