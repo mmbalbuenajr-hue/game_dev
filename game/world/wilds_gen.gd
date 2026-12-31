@@ -5,17 +5,17 @@ extends RefCounted
 ## test_map.tscn) lies in the middle; its ground goes on seamlessly out here. Tiles; nothing is kept in files.
 ## Wilds puts it on the screen.
 
-const RECT := Rect2i(-528, -360, 1368, 912) ## the whole land, 20 times the old map
+const RECT := Rect2i(-720, -504, 1752, 1200) ## the whole land, 34 times the old map
 const CORE := Rect2i(0, 0, 304, 202)
 const CHUNK := 24
 const SEED := 2026
 const WATER_CELL := 88 ## tiles: at most one pond or lake in each square of this size
 ## Roads of beaten earth from the town's gates to the ends of the land.
 const ROADS: Array = [
-	[Vector2(129, 51), Vector2(128, 40), Vector2(128, 20), Vector2(122, -40), Vector2(150, -150), Vector2(138, -260), Vector2(150, -360)],
-	[Vector2(101, 109), Vector2(84, 111), Vector2(50, 108), Vector2(0, 104), Vector2(-90, 118), Vector2(-240, 84), Vector2(-380, 110), Vector2(-528, 92)],
-	[Vector2(171, 109), Vector2(180, 113), Vector2(206, 115), Vector2(250, 106), Vector2(304, 104), Vector2(400, 128), Vector2(560, 90), Vector2(700, 122), Vector2(840, 106)],
-	[Vector2(154, 165), Vector2(150, 180), Vector2(152, 202), Vector2(170, 280), Vector2(140, 380), Vector2(166, 470), Vector2(150, 552)],
+	[Vector2(129, 51), Vector2(128, 40), Vector2(128, 20), Vector2(122, -40), Vector2(150, -150), Vector2(138, -260), Vector2(150, -360), Vector2(134, -436), Vector2(146, -504)],
+	[Vector2(101, 109), Vector2(84, 111), Vector2(50, 108), Vector2(0, 104), Vector2(-90, 118), Vector2(-240, 84), Vector2(-380, 110), Vector2(-528, 92), Vector2(-630, 118), Vector2(-720, 104)],
+	[Vector2(171, 109), Vector2(180, 113), Vector2(206, 115), Vector2(250, 106), Vector2(304, 104), Vector2(400, 128), Vector2(560, 90), Vector2(700, 122), Vector2(840, 106), Vector2(940, 82), Vector2(1032, 98)],
+	[Vector2(154, 165), Vector2(150, 180), Vector2(152, 202), Vector2(170, 280), Vector2(140, 380), Vector2(166, 470), Vector2(150, 552), Vector2(170, 632), Vector2(158, 696)],
 ]
 const ROAD_HALF := 1.5
 const NAMES_A: Array[String] = ["OTTER", "HERON", "WITCH", "CROW", "ELDER", "HAG'S", "PIKE", "ASHEN", "MOSS", "ROOK", "DEER", "WOLF", "HOLLOW",
@@ -277,7 +277,7 @@ func step(work: Dictionary) -> bool:
 				var wood := _broad.get_noise_2dv(Vector2(from + c))
 				var chance := clampf(((_thick.get_noise_2dv(at) + 1.0) * 0.5 - 0.55 + wood * 0.13) * 1.25, 0.0, 0.5)
 				if rng.randf() < chance and bank[i] > 3.4 and way[i] > ROAD_HALF + 1.4:
-					var his := Lairland.tree(Lairland.at(Vector2(from + c)), rng)
+					var his := Lairland.tree(Vector2(from + c), rng)
 					_solid(his if his != "" else _pick(TREES, rng), c, from, props, solid, ring, taken, rng)
 		3:
 			var rocky := _rock.get_noise_2dv(Vector2(from) + Vector2(12, 12)) > 0.42
@@ -286,7 +286,7 @@ func step(work: Dictionary) -> bool:
 				var c := cells[n]
 				var i := c.y * side + c.x
 				if bank[i] > 3.0 and way[i] > ROAD_HALF + 1.2:
-					var his := Lairland.thing(Lairland.at(Vector2(from + c)), rng)
+					var his := Lairland.thing(Vector2(from + c), rng)
 					_any(his if his != "" else _pick(ROCKY if rocky and rng.randf() < 0.75 else LARGE, rng), c, from, props, solid, ring, taken, rng)
 		4:
 			_traces(cells, from, bank, way, props, solid, ring, taken, rng)
@@ -297,7 +297,7 @@ func step(work: Dictionary) -> bool:
 					break
 				var i := c.y * side + c.x
 				if bank[i] > 2.6 and way[i] > ROAD_HALF + 0.6:
-					var his := Lairland.thing(Lairland.at(Vector2(from + c)), rng) if rng.randf() < 0.55 else ""
+					var his := Lairland.thing(Vector2(from + c), rng) if rng.randf() < 0.55 else ""
 					if his == "" and Lairland.bare(Vector2(from + c)):
 						left -= 1
 					elif _any(his if his != "" else _pick(SMALL, rng), c, from, props, solid, ring, taken, rng):

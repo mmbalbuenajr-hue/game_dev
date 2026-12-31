@@ -12,7 +12,7 @@ description = "Leaves whirl after the shield. Foes are thrown back and held wher
 input = &"heavy"
 source = 1
 animation = &"shield_sweep"
-speed_scale = 1.2
+speed_scale = 1.5
 events = {
 3: [&"dust"],
 4: [&"windup_peak"],

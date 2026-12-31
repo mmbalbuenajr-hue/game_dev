@@ -11,7 +11,7 @@ display_name = "Rallying Blade"
 description = "Strike your shield and raise your sword. For 6 seconds your blows are stronger, and so are those of every hunter close to you."
 input = &"skill"
 animation = &"rally_blade"
-speed_scale = 0.7
+speed_scale = 0.875
 events = {
 1: [&"rally_blade"],
 6: [&"give"]

@@ -1,6 +1,6 @@
 # The great forest
 
-The land is `WildsGen.RECT` (1368×912 tiles, 20× the first map). The first map (`WildsGen.CORE`, 304×202, `test_map.tscn`, painted by
+The land is `WildsGen.RECT` (1752×1200 tiles, 34× the first map; it was 1368×912 before the giants' lands: rivers got an "up" part and roads longer ends, nothing within moved). The first map (`WildsGen.CORE`, 304×202, `test_map.tscn`, painted by
 hand and by the build) stands in the middle at its old place and is always there; everything round it, at negative coordinates
 too, is made from a seed as someone comes near and goes again behind him.
 

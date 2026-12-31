@@ -88,7 +88,10 @@ func _start() -> void:
 		_ground.set_shader_parameter(&"stride", 18.0 if source.use_texture_padding else 16.0)
 		_ground.set_shader_parameter(&"noise", GROUND_NOISE)
 		_ground.set_shader_parameter(&"lair_floor", LAIR_GROUNDS)
-		_ground.set_shader_parameter(&"lairs", Lairland.for_shader())
+		if Wilds.of(get_tree()) and ResourceLoader.exists(Lairland.MAP):
+			_ground.set_shader_parameter(&"lair_map", Lairland.picture())
+			_ground.set_shader_parameter(&"wither", Lairland.withers())
+			_ground.set_shader_parameter(&"land", Vector4(WildsGen.RECT.position.x, WildsGen.RECT.position.y, WildsGen.RECT.size.x, WildsGen.RECT.size.y) * 16.0)
 		ground.material = _ground
 	_water = get_tree().get_first_node_in_group(&"world_water") as TileMapLayer
 	_waters = get_tree().get_first_node_in_group(&"fishing_waters") as FishingWaters

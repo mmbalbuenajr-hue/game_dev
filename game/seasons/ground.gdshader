@@ -12,7 +12,9 @@ uniform int decor_a = 0; // 0 nothing, 1 spring, 2 summer, 3 autumn, 4 winter, 5
 uniform int decor_b = 0;
 uniform float turn = 1.0;
 uniform sampler2D lair_floor : filter_nearest, repeat_disable; // the grounds of the giants' lands (Lairland), 128 px each
-uniform vec4 lairs[7]; // middle, how far, which ground
+uniform sampler2D lair_map : filter_linear, repeat_disable; // Lairland.MAP: which land, how much of it, in what clumps
+uniform vec4 land = vec4(0.0, 0.0, 1.0, 1.0); // where that map lies, px
+uniform vec4 wither[7]; // what each land does to the green
 uniform float stride = 18.0; // px a tile takes up in TEXTURE (16 and its padding)
 
 varying vec2 world;
@@ -172,32 +174,36 @@ vec3 ground(sampler2D look, int kind, vec2 px, float g, vec4 rock) {
 	return rock.a > 0.0 ? c : decorate(c, kind, px, grass ? 1.0 : 0.0);
 }
 
-// Round a giant's lair the ground turns into his, in ragged patches, more of them the nearer (Lairland.at says the same for what grows).
+// Round a giant's lair the ground turns into his (Lairland): first the green goes pale, then patches of his ground come through, more and more, and grow
+// together. The patches are the clumps in which the trees turn; their edges fray out grain by grain.
 vec3 lairland(vec3 c, vec2 px, float g, vec4 rock) {
-	for (int i = 0; i < 7; i++) {
-		float d = distance(px, lairs[i].xy);
-		if (d > lairs[i].z) {
-			continue;
-		}
-		float s = clamp(1.0 - (d - 208.0) / (lairs[i].z - 208.0), 0.0, 1.0);
-		float n = blobs(px / 58.0 + 21.0) * 0.52 + texture(noise, px / 520.0 + 0.3).g * 0.34 + hash(px + 11.0) * 0.14;
-		float lies = s * 1.05 - n * 0.86;
-		if (lies < 0.0 || rock.a > 0.0) {
-			return c;
-		}
-		vec3 his = texture(lair_floor, (mod(px, 128.0) + 0.5 + vec2(128.0 * lairs[i].w, 0.0)) / vec2(896.0, 128.0)).rgb;
-		float tone = texture(noise, px / 1100.0).a - 0.5;
-		his *= 1.0 + tone * 0.30;
-		if (g < 0.5) { // the trodden earth keeps some of its own color
-			his = mix(his, c, 0.45);
-		}
-		if (lies < 0.03) {
-			his *= 0.86;
-		}
-		bool snowy = decor_b == 4 && turn > 0.5;
-		return snowy ? mix(his, c, 0.62) : mix(c, his, 0.92);
+	vec2 at = (px + 0.5 - land.xy) / land.zw;
+	if (at.x <= 0.0 || at.y <= 0.0 || at.x >= 1.0 || at.y >= 1.0) {
+		return c;
 	}
-	return c;
+	ivec2 size = textureSize(lair_map, 0);
+	int who = int(texelFetch(lair_map, ivec2(at * vec2(size)), 0).r * 255.0 + 0.5) / 30 - 1;
+	if (who < 0) {
+		return c;
+	}
+	vec2 how = texture(lair_map, at).gb;
+	float s = how.x;
+	bool snowy = decor_b == 4 && turn > 0.5;
+	if (g > 0.5 && !snowy) { // the grass sickens first, unevenly
+		float ill = clamp(s * 1.7 - 0.35 * blobs(px / 33.0 + 4.0), 0.0, 1.0);
+		c *= mix(vec3(1.0), wither[who].rgb, floor(ill * 5.0 + hash(px + 1.0) * 0.9) / 5.0);
+	}
+	float n = how.y * 0.62 + blobs(px / 40.0 + 21.0) * 0.20 + blobs(px / 13.0 + 7.0) * 0.12;
+	float lies = s * 1.25 - 0.1 - n;
+	if (rock.a > 0.0 || lies < hash(px + 11.0) * 0.16 * (1.0 - smoothstep(0.7, 0.95, s))) {
+		return c;
+	}
+	vec3 his = texture(lair_floor, (mod(px, 128.0) + 0.5 + vec2(128.0 * float(who), 0.0)) / vec2(896.0, 128.0)).rgb;
+	his *= 1.0 + (texture(noise, px / 1100.0).a - 0.5) * 0.34 + (blobs(px / 90.0 + 50.0) - 0.5) * 0.16; // never one even floor
+	if (g < 0.5) { // the trodden earth keeps some of its own color
+		his = mix(his, c, 0.45);
+	}
+	return mix(c, his, snowy ? 0.38 : 0.92);
 }
 
 void fragment() {

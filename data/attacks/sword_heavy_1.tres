@@ -10,7 +10,7 @@ id = &"sword_heavy_1"
 display_name = "Heavy Cut"
 description = "A slow, heavy diagonal cut. Bites through armor and starts a bleed."
 animation = &"sword_heavy_1"
-speed_scale = 1.8
+speed_scale = 2.43
 events = {
 4: [&"windup_peak"],
 6: [&"impact"]
@@ -33,6 +33,6 @@ move_distance = 8.0
 move_frames = Vector2i(5, 6)
 stamina_cost = 5.0
 buffer_from_frame = 4
-cancel_from_frame = 10
+cancel_from_frame = 9
 hitstop = 0.09
 camera_shake = 2.0

@@ -13,7 +13,7 @@ description = "The ground freezes all around you. Foes turn to ice and can't mov
 input = &"heavy"
 source = 1
 animation = &"shield_slam"
-speed_scale = 1.5
+speed_scale = 1.875
 events = {
 2: [&"element_charge"],
 3: [&"windup_peak"],

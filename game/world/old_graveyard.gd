@@ -41,6 +41,8 @@ const SIGNS := {"P": ["ruin_pillar", false], "p": ["ruin_pillar_broken", false],
 const PROPS: Array[String] = ["ruin_wall_1", "ruin_wall_2", "ruin_wall_3", "ruin_end", "ruin_side_1", "ruin_side_2", "ruin_side_3", "ruin_pillar",
 	"ruin_pillar_broken", "ruin_tomb", "ruin_tomb_open", "ruin_ledger_1", "ruin_ledger_2", "ruin_pit", "ruin_mourner", "ruin_crypt",
 	"ruin_grave_1", "ruin_grave_2", "ruin_grave_3", "ruin_grave_4", "ruin_grave_5", "ruin_grave_6", "ruin_grave_7", "ruin_grave_8", "ruin_grave_9", "ruin_grave_10"]
+## Before the crypt no stones stand any more: the Forgotten Knight has room to swing his sword (tiles).
+const COURT := Rect2i(-52, 92, 20, 11)
 ## Trodden ways: from the road through the gap in the wall to the crypt, and one off to each side.
 const PATHS: Array = [
 	[Vector2(-41, 111), Vector2(-42.5, 106), Vector2(-41.5, 102), Vector2(-42.6, 97), Vector2(-42, 91)],
@@ -104,6 +106,8 @@ static func things() -> Array:
 			var what: Array = []
 			match c:
 				" ", "-":
+					continue
+				_ when COURT.has_point(cell):
 					continue
 				"W":
 					what = ["ruin_wall_%d" % (h % 3 + 1), h % 2 == 0]

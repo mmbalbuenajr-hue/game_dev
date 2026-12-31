@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_t2mv2"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_78400"]
+[ext_resource type="Resource" path="res://data/status/armor_break.tres" id="3_7jqhu"]
+
+[resource]
+script = ExtResource("1_t2mv2")
+id = &"shield_breaker"
+display_name = "Shield Ram"
+description = "The last blow of the row: shoulder and shield with all your weight. Throws foes back and cracks their armor."
+input = &"heavy"
+source = 1
+animation = &"shield_breaker"
+speed_scale = 0.74
+events = {
+2: [&"dust"],
+3: [&"impact_burst"]
+}
+effect = &"shield_impact"
+sound = &"trunk_knock"
+trail_frames = Vector2i(2, 4)
+trail_color = Color(1, 0.84, 0.5, 1)
+armor_sparks = true
+damage_scale = 1.8
+poise_damage = 40.0
+stagger_power = 2.6
+knockback = 240.0
+status_effects = Array[ExtResource("2_78400")]([ExtResource("3_7jqhu")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(3)
+reach = 28.0
+arc_degrees = 62.0
+sweep = PackedFloat32Array()
+move_distance = 16.0
+move_frames = Vector2i(2, 3)
+stamina_cost = 3.0
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.12
+camera_shake = 2.8

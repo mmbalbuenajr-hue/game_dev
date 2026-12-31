@@ -9,7 +9,7 @@ id = &"crescent_slash"
 display_name = "Crescent Slash"
 description = "Coil low, then let your whole body unwind into one wide cut. It hits everyone round you hard but hardly moves them. Weak against thick armor."
 animation = &"crescent_slash"
-speed_scale = 1.2
+speed_scale = 1.5
 events = {
 4: [&"windup_peak", &"dust"],
 5: [&"crescent_slash"],

@@ -11,7 +11,7 @@ display_name = "Rally of Stone"
 description = "For 6 seconds you and hunters near you strike harder. Your blows shake foes much more: their guard breaks sooner."
 input = &"skill"
 animation = &"rally_blade"
-speed_scale = 0.7
+speed_scale = 0.875
 events = {
 1: [&"rally_blade"],
 6: [&"give"]

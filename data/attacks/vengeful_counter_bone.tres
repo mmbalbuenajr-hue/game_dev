@@ -10,7 +10,7 @@ script = ExtResource("2_rymtf")
 id = &"vengeful_counter_bone"
 display_name = "Vengeful Bone"
 animation = &"vengeful_counter"
-speed_scale = 0.85
+speed_scale = 1.062
 events = {
 0: [&"counter_slash"]
 }

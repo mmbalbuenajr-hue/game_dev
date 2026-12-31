@@ -88,7 +88,7 @@ func _attack() -> AttackData:
 	a.finisher_sequence = "HLH"
 	a.callout = "Shield Sweep!"
 	a.animation = &"shield_sweep"
-	a.speed_scale = 1.2
+	a.speed_scale = 1.5
 	a.events = {3: [&"dust"], 4: [&"windup_peak"], 5: [&"shield_sweep"], 6: [&"dust"], 8: [&"dust"], 10: [&"dust"]}
 	a.damage_scale = 0.8
 	a.damage_split = {&"blunt": 1.0}

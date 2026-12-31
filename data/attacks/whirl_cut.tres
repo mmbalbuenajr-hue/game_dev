@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_u3q34"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_4c7d6"]
+
+[resource]
+script = ExtResource("1_u3q34")
+id = &"whirl_cut"
+display_name = "Whirl Cut"
+description = "The last blow of the row: once right round with the sword at arm's length. Hits everyone about you."
+animation = &"whirl_cut"
+speed_scale = 0.78
+events = {
+2: [&"dust"],
+6: [&"dust"]
+}
+sound = &"skill_slash"
+trail_frames = Vector2i(2, 7)
+trail_color = Color(0.9, 0.95, 1, 1)
+trail_inner = 0.3
+trail_seconds = 0.2
+trail_arc = true
+armor_sparks = true
+damage_scale = 2.0
+poise_damage = 20.0
+stagger_power = 2.0
+knockback = 150.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 2
+reach = 33.0
+arc_degrees = 180.0
+sweep = PackedFloat32Array()
+move_distance = 6.0
+move_frames = Vector2i(2, 5)
+stamina_cost = 5.0
+buffer_from_frame = 1
+cancel_from_frame = 8
+hitstop = 0.08
+camera_shake = 2.2

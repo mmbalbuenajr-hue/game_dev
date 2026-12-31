@@ -433,3 +433,14 @@ action games, with original animation): every attack has five phases, all frame-
 **Blows don't move him** (Manny, 31 Dec): he flinches where he stands. Only a boss's *skills* throw him (`MonsterMove.push` of a `MonsterData.is_boss`, `Goblin.throws()`, `Player._thrown`);
 give a boss's plain blows no `push`. Whatever plants him must have an end: every new way to be held goes through `_react` / `_stop_using` / `cancel_attack`, and `Player._let_go_of` frees him after
 5 s if something was forgotten. (Once a blow in the middle of a tool's swing left `_using` set for ever.) Check with `godot --headless --fixed-fps 60 --path . --script res://tests/held_test.gd [-- seconds]`: HELD TEST: PASS.
+
+## Four-blow combos
+
+Plain blows come in rows of up to four (`WeaponClass.combo_length` 4). What a click does depends on all the clicks before it: `WeaponClass.blows` has a blow for
+each row of letters ("L", "LH", "LHL", "LHLL"...: thirty), `blow_for(row)`; rows without one fall back to the chains. The fourth is the strongest: Whirl Cut (round him),
+Great Cut (one deep blow), Long Lunge (a line), Cross Cut (two cuts, bleeding), Shield Ram (throws back, cracks armor), Shield Whirl (stuns). The menu's Skills page
+shows all rows (A / D). Clips are poses for the shared skeleton only (`tools/make_combo_moves.py`, `make_skeleton.py`, `make_moves.py`), data and the table of rows in
+`tools/combo_builder.gd`. A blow that turns him right round: `CharacterRig.SPIN`. On guard he walks as fast as at ease. Test: `tests/combos_test.gd` (COMBOS TEST: PASS).
+
+**Keys** (`KeyMap`, `game/settings/key_map.gd`, the menu's page `KeysPage`): skills 1 to 5 are on 1-5, 6 to 10 on Alt + 1-5, the ping on the wheel's click; the player may
+choose others. Ask `KeyMap.skill_of(event)` and `KeyMap.label(action)`, never a key.

@@ -11,7 +11,7 @@ display_name = "Pinning Thrust"
 description = "One quick, straight thrust. It hits only the first foe in line, goes deep, and makes it slow for a short time."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

@@ -121,7 +121,7 @@ func _attack() -> AttackData:
 	a.finisher_sequence = "HLL"
 	a.callout = "Crescent Slash!"
 	a.animation = &"crescent_slash"
-	a.speed_scale = 1.2
+	a.speed_scale = 1.5
 	a.events = {4: [&"windup_peak", &"dust"], 5: [&"crescent_slash"], 7: [&"dust"], 9: [&"dust"]}
 	a.damage_scale = 1.8
 	a.damage_split = {&"slash": 1.0}

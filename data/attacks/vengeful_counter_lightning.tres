@@ -10,7 +10,7 @@ script = ExtResource("2_cor3c")
 id = &"vengeful_counter_lightning"
 display_name = "Vengeful Storm"
 animation = &"vengeful_counter"
-speed_scale = 0.85
+speed_scale = 1.062
 events = {
 0: [&"counter_slash"]
 }

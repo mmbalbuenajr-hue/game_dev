@@ -11,7 +11,7 @@ id = &"crushing_slash_lightning"
 display_name = "Thunder Slash"
 description = "Lightning runs along the ground and jumps to two more foes nearby. They are slow for a moment. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

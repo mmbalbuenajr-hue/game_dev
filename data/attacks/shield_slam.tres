@@ -11,7 +11,7 @@ description = "Raise the shield high and drive it into the ground. The shockwave
 input = &"heavy"
 source = 1
 animation = &"shield_slam"
-speed_scale = 1.5
+speed_scale = 1.875
 events = {
 2: [&"shield_glint"],
 3: [&"windup_peak"],

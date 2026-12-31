@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_dsj8w"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_71f3j"]
+[ext_resource type="Resource" path="res://data/status/bleeding.tres" id="3_hc6nr"]
+
+[resource]
+script = ExtResource("1_dsj8w")
+id = &"cross_cut"
+display_name = "Cross Cut"
+description = "The last blow of the row: two cuts, one across the other. Foes bleed."
+animation = &"cross_cut"
+speed_scale = 0.74
+effect = &"sword_sweep"
+sound = &"skill_slash"
+trail_frames = Vector2i(2, 6)
+trail_color = Color(0.9, 0.95, 1, 1)
+trail_seconds = 0.17
+armor_sparks = true
+delivery = 2
+damage_scale = 1.15
+poise_damage = 12.0
+stagger_power = 1.8
+knockback = 90.0
+status_effects = Array[ExtResource("2_71f3j")]([ExtResource("3_hc6nr")])
+status_amounts = PackedFloat32Array(40)
+hit_frames = PackedInt32Array(2, 5)
+reach = 30.0
+arc_degrees = 80.0
+sweep = PackedFloat32Array()
+move_distance = 9.0
+move_frames = Vector2i(2, 4)
+stamina_cost = 5.0
+buffer_from_frame = 1
+cancel_from_frame = 7
+hitstop = 0.06
+camera_shake = 1.8

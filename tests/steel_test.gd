@@ -121,6 +121,7 @@ func _host() -> void:
 	_check(await _until(_phase(KnightDuels.Phase.FIGHT), 5.0), "they fight")
 	_check(p.drink_potion(0) == false, "no potions")
 	# he strikes until she is down to a half; her shield is up at first
+	await _until(func() -> bool: return body.knight._blocking, 5.0)
 	await create_timer(0.3).timeout
 	var had := body.health_share
 	p.combat_input(&"light", _spot() + Vector2(30, 0))

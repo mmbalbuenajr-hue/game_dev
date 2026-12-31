@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_qrbkq"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_24wfq"]
+
+[resource]
+script = ExtResource("1_qrbkq")
+id = &"high_cut"
+display_name = "High Cut"
+description = "Straight down from over the head. Narrow, but it bites deep."
+animation = &"high_cut"
+speed_scale = 0.76
+events = {
+4: [&"dust"]
+}
+effect = &"sword_arc"
+sound = &"skill_slash"
+trail_frames = Vector2i(3, 5)
+trail_color = Color(0.9, 0.95, 1, 1)
+armor_sparks = true
+damage_scale = 1.7
+poise_damage = 20.0
+armor_penetration = 0.2
+stagger_power = 1.9
+knockback = 100.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 29.0
+arc_degrees = 45.0
+sweep = PackedFloat32Array()
+move_distance = 7.0
+move_frames = Vector2i(3, 4)
+stamina_cost = 5.0
+buffer_from_frame = 1
+cancel_from_frame = 6
+hitstop = 0.08
+camera_shake = 1.8

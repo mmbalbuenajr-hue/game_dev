@@ -19,21 +19,21 @@ const RESTS := {"charge": 7.0, "pin": 5.0, "bulwark": 10.0, "execution": 12.0, "
 
 ## The six as they are with plain steel. (P = the sword, S = the shield supplies the harm.)
 const PLAIN := {
-	"charge": {"id": "shield_charge", "display_name": "Shield Charge", "source": 1, "callout": "Shield Charge!", "animation": &"shield_charge", "speed_scale": 0.72,
+	"charge": {"id": "shield_charge", "display_name": "Shield Charge", "source": 1, "callout": "Shield Charge!", "animation": &"shield_charge", "speed_scale": 0.9,
 		"description": "Run a short way behind your shield and ram everyone in front of you. Weak foes are thrown back, very heavy ones stop you. Blows from the front hurt less while you run.",
 		"events": {1: [&"shield_charge"], 3: [&"windup_peak", &"dust"]}, "hit_frames": [], "ram_frames": Vector2i(4, 9), "guard_frames": Vector2i(3, 10), "front_guard": 0.3,
 		"damage_scale": 1.2, "damage_split": {&"blunt": 1.0}, "poise_damage": 26.0, "stagger_power": 2.2, "knockback": 230.0, "knock_category": &"throw",
 		"shape": 0, "reach": 22.0, "arc_degrees": 70.0, "move_distance": 46.0, "move_frames": Vector2i(4, 11), "buffer_from_frame": 9, "cancel_from_frame": 12, "hitstop": 0.07, "camera_shake": 3.2},
-	"pin": {"id": "pinning_thrust", "display_name": "Pinning Thrust", "source": 0, "callout": "Pinning Thrust!", "animation": &"pin_thrust", "speed_scale": 0.74,
+	"pin": {"id": "pinning_thrust", "display_name": "Pinning Thrust", "source": 0, "callout": "Pinning Thrust!", "animation": &"pin_thrust", "speed_scale": 0.925,
 		"description": "One quick, straight thrust. It hits only the first foe in line, goes deep, and makes it slow for a short time.",
 		"events": {1: [&"pin_thrust"], 3: [&"windup_peak"]}, "hit_frames": [5], "damage_scale": 1.7, "damage_split": {&"pierce": 1.0}, "poise_damage": 9.0, "stagger_power": 0.9,
 		"knockback": 20.0, "shape": 1, "reach": 50.0, "width": 6.0, "max_targets": 1, "move_distance": 8.0, "move_frames": Vector2i(4, 5), "buffer_from_frame": 6, "cancel_from_frame": 7,
 		"hitstop": 0.07, "camera_shake": 1.4, "armor_sparks": true, "trail_frames": Vector2i(4, 5), "trail_seconds": 0.12},
-	"bulwark": {"id": "iron_bulwark", "display_name": "Iron Bulwark", "source": 1, "callout": "Iron Bulwark!", "animation": &"iron_bulwark", "speed_scale": 0.76,
+	"bulwark": {"id": "iron_bulwark", "display_name": "Iron Bulwark", "source": 1, "callout": "Iron Bulwark!", "animation": &"iron_bulwark", "speed_scale": 0.95,
 		"description": "Stand like a wall. For 4 seconds everything hurts you less, and light blows no longer stop you. It deals no harm.",
 		"events": {1: [&"iron_bulwark"], 4: [&"give"]}, "hit_frames": [], "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "move_distance": 5.0, "move_angle": 180.0, "move_frames": Vector2i(1, 2),
 		"buffer_from_frame": 4, "cancel_from_frame": 7},
-	"execution": {"id": "execution", "display_name": "Execution", "source": 0, "callout": "Execution!", "animation": &"execution", "speed_scale": 0.68,
+	"execution": {"id": "execution", "display_name": "Execution", "source": 0, "callout": "Execution!", "animation": &"execution", "speed_scale": 0.85,
 		"description": "Leap and bring the sword down with all your weight. Very strong against a foe whose guard is broken. Slow: you stand open before and after it.",
 		"events": {1: [&"execution"], 3: [&"windup_peak"]}, "hit_frames": [7], "damage_scale": 2.2, "broken_scale": 3.0, "damage_split": {&"slash": 1.0}, "poise_damage": 16.0, "stagger_power": 2.0,
 		"knockback": 110.0, "shape": 0, "reach": 34.0, "arc_degrees": 42.0, "move_distance": 20.0, "move_frames": Vector2i(4, 6), "buffer_from_frame": 9, "cancel_from_frame": 11,
@@ -42,13 +42,13 @@ const PLAIN := {
 		"description": "Raise your shield and wait. If a foe strikes you from the front in that short time, most of the blow is stopped and you cut back at once. If nobody strikes, nothing happens.",
 		"events": {1: [&"vengeful_guard"]}, "hit_frames": [], "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "guard_frames": Vector2i(2, 4), "front_guard": 0.75,
 		"buffer_from_frame": 4, "cancel_from_frame": 6},
-	"rally": {"id": "rallying_blade", "display_name": "Rallying Blade", "source": 0, "callout": "To arms!", "animation": &"rally_blade", "speed_scale": 0.7,
+	"rally": {"id": "rallying_blade", "display_name": "Rallying Blade", "source": 0, "callout": "To arms!", "animation": &"rally_blade", "speed_scale": 0.875,
 		"description": "Strike your shield and raise your sword. For 6 seconds your blows are stronger, and so are those of every hunter close to you.",
 		"events": {1: [&"rally_blade"], 6: [&"give"]}, "hit_frames": [], "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "gives_radius": 64.0, "move_distance": 4.0, "move_frames": Vector2i(1, 2),
 		"buffer_from_frame": 6, "cancel_from_frame": 8},
 }
 ## The cut that answers a blow into the Vengeful Guard.
-const COUNTER := {"id": "vengeful_counter", "display_name": "Vengeful Guard", "source": 0, "callout": "Vengeance!", "animation": &"vengeful_counter", "speed_scale": 0.85,
+const COUNTER := {"id": "vengeful_counter", "display_name": "Vengeful Guard", "source": 0, "callout": "Vengeance!", "animation": &"vengeful_counter", "speed_scale": 1.062,
 	"events": {0: [&"counter_slash"]}, "hit_frames": [3, 4, 5], "sweep": [30.0, -30.0, -180.0], "guard_frames": Vector2i(0, 5), "front_guard": 0.75, "damage_scale": 1.8, "damage_split": {&"slash": 1.0}, "poise_damage": 30.0,
 	"stagger_power": 2.2, "knockback": 120.0, "shape": 0, "reach": 36.0, "arc_degrees": 75.0, "move_distance": 9.0, "move_frames": Vector2i(3, 4), "buffer_from_frame": 6, "cancel_from_frame": 8,
 	"hitstop": 0.11, "camera_shake": 2.8, "finisher_sequence": "counter"}

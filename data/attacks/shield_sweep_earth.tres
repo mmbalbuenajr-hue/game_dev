@@ -12,7 +12,7 @@ description = "The shield tears up the ground. Throws foes back the farthest and
 input = &"heavy"
 source = 1
 animation = &"shield_sweep"
-speed_scale = 1.2
+speed_scale = 1.5
 events = {
 3: [&"dust"],
 4: [&"windup_peak"],

@@ -13,7 +13,7 @@ display_name = "Ice Needle"
 description = "One quick thrust at the first foe in line. Ice spreads from the wound. The foe is slowed much more, and the ice breaks a moment later."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

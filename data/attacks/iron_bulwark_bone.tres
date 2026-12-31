@@ -12,7 +12,7 @@ description = "For 4 seconds everything hurts you less. Splinters fly at whoever
 input = &"skill"
 source = 1
 animation = &"iron_bulwark"
-speed_scale = 0.76
+speed_scale = 0.95
 events = {
 1: [&"iron_bulwark"],
 4: [&"give"]

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ljlvr"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_tl33v"]
+
+[resource]
+script = ExtResource("1_ljlvr")
+id = &"back_cut"
+display_name = "Back Cut"
+description = "The sword comes back the way it went, up from the left. Wide and quick."
+animation = &"back_cut"
+speed_scale = 0.74
+effect = &"sword_sweep"
+sound = &"skill_slash"
+trail_frames = Vector2i(3, 5)
+trail_color = Color(0.9, 0.95, 1, 1)
+armor_sparks = true
+damage_scale = 1.2
+poise_damage = 12.0
+stagger_power = 1.5
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 29.0
+arc_degrees = 85.0
+sweep = PackedFloat32Array()
+move_distance = 6.0
+move_frames = Vector2i(3, 4)
+stamina_cost = 5.0
+buffer_from_frame = 1
+cancel_from_frame = 6
+hitstop = 0.06
+camera_shake = 1.2

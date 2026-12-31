@@ -11,7 +11,7 @@ id = &"crushing_slash_frost"
 display_name = "Frost Slash"
 description = "Ice breaks out of the ground in a line. Foes it hits are cold and slow for three seconds. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

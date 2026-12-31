@@ -200,7 +200,7 @@ static func keys_of(action: StringName) -> PackedStringArray:
 		var mouse := event as InputEventMouseButton
 		if key:
 			var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
-			out.append(OS.get_keycode_string(code).to_upper().replace("ESCAPE", "ESC"))
+			out.append(("ALT+" if key.alt_pressed else "") + ("CTRL+" if key.ctrl_pressed else "") + OS.get_keycode_string(code).to_upper().replace("ESCAPE", "ESC"))
 		elif mouse:
 			buttons.append(("ALT+" if mouse.alt_pressed else "") + {MOUSE_BUTTON_LEFT: "LMB", MOUSE_BUTTON_RIGHT: "RMB"}.get(mouse.button_index, "WHEEL"))
 	buttons.append_array(out)

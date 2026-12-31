@@ -275,10 +275,30 @@ func _moment(clip: String) -> float:
 	return player.sprite.frame + player.sprite.frame_progress
 
 
+## Clips in which he turns once right round: from which frame to which, and which way (1: to his left, as a cut from the right carries him).
+const SPIN := {"whirl_cut": [1.8, 6.2, 1], "shield_whirl": [1.6, 5.2, 1]}
+## His clip with the way he is turned in it (SkeletonRig asks).
+var shown: StringName:
+	get:
+		var facing := SkeletonRig.facing_of(String(player.sprite.animation))
+		var clip := String(player.sprite.animation).trim_suffix("_" + facing)
+		return StringName(clip + "_" + spun(clip, facing, player.sprite.frame + player.sprite.frame_progress)) if SPIN.has(clip) else player.sprite.animation
+
+
+## The clip's name with the side he shows at this moment of it.
+static func spun(clip: String, facing: String, moment: float) -> String:
+	if not SPIN.has(clip):
+		return facing
+	var s: Array = SPIN[clip]
+	var step := roundi(clampf((moment - float(s[0])) / (float(s[1]) - float(s[0])), 0.0, 1.0) * 8.0) * int(s[2])
+	return Player.FACINGS[posmod(Player.FACINGS.find(StringName(facing)) - step, 8)]
+
+
 func pose_now(delta: float) -> void:
 	_t += delta
 	var facing := SkeletonRig.facing_of(String(player.sprite.animation))
 	var clip := String(player.sprite.animation).trim_suffix("_" + facing)
+	facing = spun(clip, facing, player.sprite.frame + player.sprite.frame_progress)
 	if show_clip != "":
 		clip = show_clip
 		facing = show_facing
@@ -511,7 +531,7 @@ func _tell(facing: String) -> void:
 func reaching() -> Vector2:
 	if _pose.is_empty():
 		return Vector2.DOWN
-	var look: Vector2 = M.FACINGS[SkeletonRig.facing_of(String(player.sprite.animation))]
+	var look: Vector2 = M.FACINGS[SkeletonRig.facing_of(String(shown))]
 	var p := _pose[M.HAND_L] - Vector3(_pose[M.PELVIS].x, _pose[M.PELVIS].y, 0)
 	return Vector2(p.y * look.x - p.x * look.y, p.x * look.x + p.y * look.y).normalized()
 

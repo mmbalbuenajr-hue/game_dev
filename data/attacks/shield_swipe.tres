@@ -12,7 +12,7 @@ description = "The shield swept across in a wide arc. Hits all in front and crac
 input = &"heavy"
 source = 1
 animation = &"shield_swipe"
-speed_scale = 1.8
+speed_scale = 2.43
 events = {
 5: [&"impact"]
 }
@@ -32,5 +32,5 @@ move_distance = 4.0
 move_frames = Vector2i(4, 5)
 stamina_cost = 3.0
 buffer_from_frame = 3
-cancel_from_frame = 9
+cancel_from_frame = 8
 camera_shake = 0.8

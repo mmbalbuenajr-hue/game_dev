@@ -12,7 +12,7 @@ description = "Sunlight breaks out of the ground. It hurts foes, and every hunte
 input = &"heavy"
 source = 1
 animation = &"shield_slam"
-speed_scale = 1.5
+speed_scale = 1.875
 events = {
 2: [&"element_charge"],
 3: [&"windup_peak"],

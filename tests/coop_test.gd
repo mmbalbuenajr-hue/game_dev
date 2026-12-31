@@ -410,7 +410,7 @@ func _guest() -> void:
 	var menu := current_scene.get_node("HUD/SettingsMenu") as SettingsMenu
 	menu.open()
 	_check(not paused and Coop.busy, "the menu doesn't stop the world")
-	menu.show_page(7)
+	menu.show_page(8)
 	await create_timer(0.4).timeout
 	await _shot("menu")
 	menu.close()

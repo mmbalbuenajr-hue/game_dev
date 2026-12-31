@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_eell1"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_8400r"]
+
+[resource]
+script = ExtResource("1_eell1")
+id = &"shield_lift"
+display_name = "Shield Lift"
+description = "The rim comes up from below, under the chin. Shakes a foe hard."
+input = &"heavy"
+source = 1
+animation = &"shield_lift"
+speed_scale = 0.76
+effect = &"shield_impact"
+sound = &"trunk_knock"
+trail_frames = Vector2i(3, 5)
+trail_color = Color(1, 0.84, 0.5, 1)
+armor_sparks = true
+damage_scale = 1.1
+poise_damage = 20.0
+stagger_power = 2.0
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 24.0
+arc_degrees = 60.0
+sweep = PackedFloat32Array()
+move_distance = 6.0
+move_frames = Vector2i(3, 4)
+stamina_cost = 3.0
+buffer_from_frame = 1
+cancel_from_frame = 6
+hitstop = 0.07
+camera_shake = 1.4

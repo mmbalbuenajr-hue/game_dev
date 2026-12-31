@@ -13,7 +13,7 @@ display_name = "Bone Needle"
 description = "One quick thrust at the first foe in line. The point goes through half of the armor, and a splinter stays in it and makes it weaker."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

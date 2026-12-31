@@ -1125,7 +1125,7 @@ ping={
 "resource_name": "",
 "device": -1,
 "window_id": 0,
-"alt_pressed": true,
+"alt_pressed": false,
 "shift_pressed": false,
 "ctrl_pressed": false,
 "meta_pressed": false,
@@ -1133,7 +1133,7 @@ ping={
 "position": Vector2(0, 0),
 "global_position": Vector2(0, 0),
 "factor": 1.0,
-"button_index": 1,
+"button_index": 3,
 "canceled": false,
 "pressed": false,
 "double_click": false,
@@ -1173,6 +1173,7 @@ armoury={
 2d_physics/layer_7="interactables"
 2d_physics/layer_8="stairs"
 2d_physics/layer_9="water"
+2d_physics/layer_10="canopy"
 
 [physics]
 

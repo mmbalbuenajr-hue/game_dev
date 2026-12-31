@@ -1,7 +1,8 @@
 class_name ComboPage
 extends MenuPage
 ## Skills: the moves of the weapon he carries (its WeaponClass). Left, the plain attacks with their clicks, then its skills with
-## their keys (the action bar in combat stance); right, the chosen one: what it does, and its numbers.
+## their keys (the action bar in combat stance); right, the chosen one: what it does, and its numbers. A / D: the other side of the page, all the rows of four
+## clicks (WeaponClass.blows), what each click of them does and how it ends.
 
 const LIST_W := 158.0
 const ROW_H := 17.0
@@ -14,6 +15,7 @@ var selected: int = 0
 ## [sequence of letters, its last attack, is it a skill]
 var _moves: Array = []
 var _class: WeaponClass
+var rows_of_four: bool = false ## the other side
 
 
 func title() -> String:
@@ -25,28 +27,46 @@ func icon() -> String:
 
 
 func hint() -> String:
-	return "Press R to draw your weapons, then the number of a skill." if _class else "Equip a sword to see its moves."
+	if _class == null:
+		return "Equip a sword to see its moves."
+	return "Click four times, one after another. What each blow does depends on the ones before it." if rows_of_four else "Press R to draw your weapons, then the key of a skill."
 
 
 func keys() -> Array:
-	return [["W", ""], ["S", "CHOOSE"]]
+	return [["W", ""], ["S", "CHOOSE"], ["A", ""], ["D", "SKILLS" if rows_of_four else "COMBOS"]]
 
 
 func opened() -> void:
+	rows_of_four = false
+	_list()
+
+
+func _list() -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	_class = player.weapon_class() if player else null
 	_moves.clear()
 	selected = 0
 	if _class == null:
 		return
+	if rows_of_four:
+		for n in 1 << _class.combo_length:
+			var row := ""
+			for i in _class.combo_length:
+				row += "H" if n & (1 << (_class.combo_length - 1 - i)) else "L"
+			_moves.append([row, _class.blow_for(row), false])
+		return
 	for input: StringName in [&"light", &"heavy"]:
 		for i in 2:
-			_moves.append([_class.letter(input).repeat(i + 1), _class.attack_for(input, i), false])
+			_moves.append([_class.letter(input).repeat(i + 1), _class.blow_for(_class.letter(input).repeat(i + 1)), false])
 	for sequence in _class.skills:
 		_moves.append([sequence, ComboTracker.finisher(_class, player.equipment.get_item(ItemData.Slot.PRIMARY), sequence), true])
 
 
 func act(what: StringName) -> bool:
+	if what in [&"left", &"right", &"accept"] and _class:
+		rows_of_four = not rows_of_four
+		_list()
+		return true
 	if _moves.is_empty() or (what != &"up" and what != &"down"):
 		return false
 	selected = posmod(selected + (1 if what == &"down" else -1), _moves.size())
@@ -67,11 +87,11 @@ func _draw() -> void:
 		text_mid("NO WEAPON WITH COMBOS IN HAND", size / 2.0, DIM)
 		return
 	var y := 20.0
-	var row := minf(ROW_H, floorf((size.y - 20.0 - 6.0 - 22.0 - 8.0) / maxf(_moves.size(), 1.0))) # (ten skills have to fit)
-	heading("ATTACKS", Vector2(14, y), LIST_W)
+	var row := minf(ROW_H, floorf((size.y - 20.0 - 6.0 - (0.0 if rows_of_four else 22.0) - 8.0) / maxf(_moves.size(), 1.0))) # (ten skills have to fit)
+	heading("FOUR BLOWS IN A ROW" if rows_of_four else "ATTACKS", Vector2(14, y), LIST_W)
 	y += 6
 	for i in _moves.size():
-		if i == 4:
+		if i == 4 and not rows_of_four:
 			y += 16
 			heading("SKILLS", Vector2(14, y), LIST_W)
 			y += 6
@@ -85,8 +105,8 @@ func _draw() -> void:
 			RoundButton.badge(self, get_theme_default_font(), r.position + Vector2(8, 4), str((i - 3) % 10))
 			_picture(_moves[i][0], Rect2(r.position + Vector2(24, 1), Vector2(row - 2, row - 2)))
 		else:
-			_clicks(_moves[i][0], r.position + Vector2(5, 3), attack != null)
-		var x := r.position.x + 46
+			_clicks(_moves[i][0], r.position + Vector2(5, 3 if row > 15.0 else 1), attack != null)
+		var x := r.position.x + (62 if rows_of_four else 46)
 		if attack:
 			text(attack.display_name.to_upper(), Vector2(x, y + row / 2.0 + 3.0), LIT if on else (GOLD if _moves[i][2] else CREAM))
 		else:
@@ -122,17 +142,17 @@ func _draw_move(move: Array, r: Rect2) -> void:
 	# the clicks, one after another, with the weapon each uses
 	y += 14
 	var player := get_tree().get_first_node_in_group(&"player") as Player
-	var step_w := w / 3.0
+	var step_w := w / 4.0
 	if move[2]:
 		draw_rect(Rect2(x - 1, y - 1, 42, 42), GOLD)
 		_picture(sequence, Rect2(x, y, 40, 40))
 		text("KEY", Vector2(x + 52, y + 14), DIM)
-		RoundButton.badge(self, get_theme_default_font(), Vector2(x + 90, y + 6), str((_class.skills.find(sequence) + 1) % 10))
+		RoundButton.badge(self, get_theme_default_font(), Vector2(x + 90, y + 6), KeyMap.label(StringName("skill_%d" % (_class.skills.find(sequence) + 1))))
 		text("RESTS", Vector2(x + 52, y + 31), DIM)
 		text("%s SECONDS" % _number(float(_class.skill_rests.get(sequence, 6.0))), Vector2(x + 90, y + 31), LIT)
 	for i in (0 if move[2] else sequence.length()):
 		var input: StringName = &"light" if sequence[i] == "L" else &"heavy"
-		var attack := last if i == sequence.length() - 1 and last else _class.attack_for(input, i)
+		var attack := last if i == sequence.length() - 1 and last else _class.blow_for(sequence.left(i + 1))
 		var at := Vector2(x + step_w * i, y)
 		var final := i == sequence.length() - 1 and bool(move[2])
 		plate(Rect2(at, Vector2(step_w - 6, 38)), Color(0.12, 0.1, 0.08, 0.8), GOLD if final and last else LINE)
@@ -144,7 +164,7 @@ func _draw_move(move: Array, r: Rect2) -> void:
 			draw_texture(weapon.icon, at + Vector2(21, 5))
 		if i > 0:
 			text(">", at + Vector2(-6, 16), DIM)
-		text(attack.display_name.get_slice(" ", 1).to_upper() if not (final and last == null) else "?",
+		text(_short(attack.display_name) if not (final and last == null) else "?",
 			at + Vector2(6, 32), CREAM if not final else GOLD)
 	y += 56
 	if last == null:
@@ -187,6 +207,11 @@ func _draw_move(move: Array, r: Rect2) -> void:
 		return
 	text("EFFECT", Vector2(x, y), DIM)
 	text(", ".join(effects) if not effects.is_empty() else "NONE", Vector2(x + 48, y), GOLD if not effects.is_empty() else FAINT)
+
+
+## The word of a blow's name that tells it from the others.
+static func _short(blow: String) -> String:
+	return blow.get_slice(" ", 0 if blow.get_slice(" ", 1) in ["Cut", "Thrust", "Lunge"] and not blow.begins_with("Heavy") else 1).to_upper()
 
 
 static func _number(v: float) -> String:

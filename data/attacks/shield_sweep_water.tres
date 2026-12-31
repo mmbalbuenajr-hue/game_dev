@@ -12,7 +12,7 @@ description = "A wave follows the shield. Foes are thrown back wet and slow."
 input = &"heavy"
 source = 1
 animation = &"shield_sweep"
-speed_scale = 1.2
+speed_scale = 1.5
 events = {
 3: [&"dust"],
 4: [&"windup_peak"],

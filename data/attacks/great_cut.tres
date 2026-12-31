@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_riktw"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_2ejr8"]
+
+[resource]
+script = ExtResource("1_riktw")
+id = &"great_cut"
+display_name = "Great Cut"
+description = "The last blow of the row: a leap, and the sword comes down with all your weight. The strongest of them."
+animation = &"great_cut"
+speed_scale = 0.74
+events = {
+2: [&"dust"],
+4: [&"dust", &"impact_burst"]
+}
+effect = &"sword_arc"
+sound = &"skill_slash"
+trail_frames = Vector2i(2, 5)
+trail_color = Color(0.9, 0.95, 1, 1)
+trail_seconds = 0.17
+trail_arc = true
+armor_sparks = true
+damage_scale = 2.6
+poise_damage = 32.0
+armor_penetration = 0.35
+stagger_power = 2.4
+knockback = 130.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 31.0
+arc_degrees = 48.0
+sweep = PackedFloat32Array()
+move_distance = 14.0
+move_frames = Vector2i(2, 4)
+stamina_cost = 5.0
+buffer_from_frame = 1
+cancel_from_frame = 6
+hitstop = 0.12
+camera_shake = 3.0

@@ -95,7 +95,7 @@ func _attack() -> AttackData:
 	a.finisher_sequence = "HHL"
 	a.callout = "Crushing Slash!"
 	a.animation = &"crushing_slash"
-	a.speed_scale = 1.25
+	a.speed_scale = 1.5625
 	a.events = {5: [&"windup_peak"], 6: [&"whoosh"], 7: [&"impact", &"dust"]}
 	a.sound = &"crushing_slash"
 	a.trail_frames = Vector2i(5, 8)

@@ -12,7 +12,7 @@ display_name = "Bone Verdict"
 description = "A leap and one great blow, very strong against a foe whose guard is broken. Sharp bones come up round the blow. They go through armor and leave it weaker."
 input = &"skill"
 animation = &"execution"
-speed_scale = 0.68
+speed_scale = 0.85
 events = {
 1: [&"execution"],
 3: [&"windup_peak"]

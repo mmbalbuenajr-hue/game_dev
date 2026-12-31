@@ -7,6 +7,7 @@ extends RefCounted
 
 const SQUARE := 124 ## tiles
 const HALF := Vector2(17.0, 10.5) ## tiles: the clearing, half as wide and as deep
+const ARENA := Vector2(30.0, 20.0) ## a giant's: there must be room to fight him
 const PIECES: Array[String] = ["tent", "lean", "totem", "tower", "wall", "pot", "loot", "cage"]
 const PREFIX := {&"goblins": "goblin", &"dead": "dead", &"orcs": "orc", &"nature": "grove", &"mire": "mire", &"beasts": "den", &"spiders": "web"}
 ## Which plans a people builds after: small, middling, large.
@@ -35,9 +36,9 @@ const PLANS := {
 	"nest_large": [["tent", 0, -68, false], ["totem", -92, -58, false], ["totem", 190, 24, true], ["tower", 100, -62, false], ["tower", -186, -14, true], ["lean", -140, 48, false], ["lean", 160, -44, true], ["loot", 58, -34, true], ["pot", -46, 18, false], ["pot", 116, 36, true], ["pot", -10, 84, false], ["pot", -110, 8, true], ["cage", 44, 40, false], ["cage", -78, 86, true], ["cage", 150, 84, false],
 		["wall", -150, -80, false], ["wall", 214, -30, true], ["wall", 64, 112, false], ["wall", -210, 50, true]],
 	"none": [],
-	"lair": [["totem", -196, -58, false], ["totem", 200, -56, true], ["tower", -120, -98, false], ["tower", 128, -100, true], ["loot", 0, -108, false], ["lean", -212, 40, false], ["cage", 214, 46, true], ["wall", -60, -112, false], ["wall", 62, -114, true], ["wall", -170, 92, true], ["wall", 172, 96, false]],
 }
 
+static var _big: Array = [] # the giants' own, whose clearings reach over the squares' edges
 static var _sites: Dictionary = {} # square -> {at: Vector2i, plan, i}
 static var _list: Array = []
 static var _things: Dictionary = {}
@@ -81,12 +82,12 @@ static func prepare(gen: WildsGen) -> void:
 					"tier": clampi(zone + size - 1, 1, 5), "bank": bank}
 				_list.append(_sites[Vector2i(x, y)])
 				break
-	_give_lairs(town)
+	_give_lairs(town, gen)
 	_list.append({"at": Vector2i(-42, 92), "plan": "none", "turned": false, "i": _list.size(), "of": &"dead", "zone": 3, "size": 2, "tier": 5, "bank": 99.0, "boss": &"forgotten_knight"}) # (he stands in the old graveyard: nothing of his own there)
 	Lairland.prepare(_list)
 	for s: Dictionary in _list: # whoever camps in a giant's land is of his people (the Mireborn only by the water)
 		var here := Lairland.at(Vector2(s["at"]))
-		if s.has("boss") or here[1] < 0.2:
+		if s.has("boss") or here[1] < 0.12:
 			continue
 		var who := Territory.people(Vector2(s["at"]))
 		if who != &"mire" and s["of"] != &"mire":
@@ -97,8 +98,9 @@ static func prepare(gen: WildsGen) -> void:
 
 
 ## The giants get the places that suit them best: of their own people, about as far out as they should be, away from each other.
-static func _give_lairs(town: Vector2) -> void:
+static func _give_lairs(town: Vector2, gen: WildsGen) -> void:
 	var wanted := Territory.lairs()
+	var land := Rect2(WildsGen.RECT)
 	var given: Array = [OldGraveyard.AT.get_center()]
 	for boss: String in wanted:
 		var q: Array = wanted[boss]
@@ -108,19 +110,51 @@ static func _give_lairs(town: Vector2) -> void:
 			if s.has("boss") or (q[0] == "mire") != (s["of"] == &"mire"):
 				continue
 			var at := Vector2(s["at"])
-			var fits := -absf(at.distance_to(town) - float(q[2])) - (0.0 if String(s["of"]) == q[0] else 130.0) - maxf(float(q[1]) - float(s["zone"]), 0.0) * 160.0
+			var fits := -_wet_or_road(gen, at) * 26.0 - absf(at.distance_to(town) - float(q[2])) - (0.0 if String(s["of"]) == q[0] else 130.0) - maxf(float(q[1]) - float(s["zone"]), 0.0) * 160.0
+			for k: float in [at.x - land.position.x, land.end.x - at.x, at.y - land.position.y, land.end.y - at.y]: # (his land shouldn't be cut off by the end of the world)
+				fits -= maxf(120.0 - k, 0.0) * 1.5
 			for g: Vector2 in given:
-				fits -= maxf(170.0 - g.distance_to(at), 0.0) * 2.0
+				fits -= maxf(285.0 - g.distance_to(at), 0.0) * 2.0
 			if fits > best:
 				best = fits
 				got = s
 		if not got.is_empty():
 			got["of"] = StringName(String(q[0]))
 			got["boss"] = StringName(boss)
-			got["plan"] = "lair" if boss != "orc_overlord" else "large"
+			got["plan"] = "lair" if boss != "orc_overlord" else "warcamp"
+			got["half"] = ARENA
+			_big.append(got)
 			got["tier"] = 5
 			got["size"] = 2
 			given.append(Vector2(got["at"]))
+
+
+## How much of a giant's clearing would be under water or road there, 0..40.
+static func _wet_or_road(gen: WildsGen, at: Vector2) -> float:
+	var out := 0.0
+	for k in 40:
+		var p := at + Vector2.from_angle(TAU * k / 20.0) * (ARENA + Vector2(1, 1)) * (0.62 if k >= 20 else 1.0)
+		out += 1.0 if gen.shore(p) < 1.5 or gen.road(p) < 3.0 or not WildsGen.RECT.grow(-20).has_point(Vector2i(p)) or WildsGen.CORE.grow(12).has_point(Vector2i(p)) else 0.0
+	return out
+
+
+## What stands round a giant: a broken ring of walls, open to the south, everything else at its edge.
+static func _ring(war: bool) -> Array:
+	var out: Array = [["totem", -262, -158, false], ["totem", 266, -152, true], ["tower", -356, -120, false], ["tower", 360, -112, true], ["loot", -96, -226, false], ["cage", 372, 66, true]]
+	if war:
+		out.append_array([["tent", 10, -196, false], ["lean", -188, -186, false], ["lean", 196, -180, true], ["pot", -236, 10, false], ["lean", -380, 40, false]])
+	else:
+		out.append(["lean", -374, 62, false])
+	var r := Vector2(428, 282)
+	for part: Vector2 in ([Vector2(198, 342), Vector2(18, 52), Vector2(128, 162)] if war else [Vector2(214, 256), Vector2(284, 326), Vector2(24, 44), Vector2(136, 156)]):
+		var a := part.x
+		var n := 0
+		while a <= part.y:
+			var at := Vector2.from_angle(deg_to_rad(a)) * r
+			out.append(["wall", roundi(at.x), roundi(at.y), n % 2 == 1])
+			a += rad_to_deg(54.0 / (Vector2(sin(deg_to_rad(a)), cos(deg_to_rad(a))) * r).length())
+			n += 1
+	return out
 
 
 static func sites() -> Array:
@@ -129,15 +163,19 @@ static func sites() -> Array:
 
 ## The camp whose clearing this tile corner may lie in ({}: none).
 static func near(corner: Vector2) -> Dictionary:
+	for b: Dictionary in _big:
+		var off := (corner - Vector2(b["at"])).abs()
+		if off.x < ARENA.x * 1.5 and off.y < ARENA.y * 1.5:
+			return b
 	var s: Dictionary = _sites.get(Vector2i((corner / SQUARE).floor()), {})
-	if s.is_empty():
-		return s
+	if s.is_empty() or s.has("half"):
+		return {}
 	var d := (corner - Vector2(s["at"])).abs()
 	return s if d.x < HALF.x * 1.5 and d.y < HALF.y * 1.5 else {}
 
 
 static func _in(corner: Vector2, s: Dictionary) -> float:
-	return ((corner - Vector2(s["at"])) / HALF).length() + _edge.get_noise_2dv(corner) * 0.4
+	return ((corner - Vector2(s["at"])) / (s.get("half", HALF) as Vector2)).length() + _edge.get_noise_2dv(corner) * 0.4
 
 
 ## Trodden bare at a tile corner?
@@ -172,7 +210,7 @@ static func things_of(s: Dictionary) -> Array:
 static func _lay(s: Dictionary) -> Array:
 	var out: Array = []
 	var side := -1.0 if s["turned"] else 1.0
-	for q: Array in PLANS[s["plan"]]:
+	for q: Array in (_ring(s["plan"] == "warcamp") if s["plan"] in ["lair", "warcamp"] else PLANS[s["plan"]]):
 		var at := middle(s) + Vector2(q[1] * side, q[2])
 		out.append([PREFIX[s["of"]] + "_" + String(q[0]), at, bool(q[3]) != bool(s["turned"]), Vector2i((at / 16.0).floor())])
 	return out

@@ -176,7 +176,7 @@ func is_behind(joint_name: StringName) -> bool:
 func refresh() -> void:
 	if data == null or _body == null:
 		return
-	facing = facing_of(String(_body.animation))
+	facing = facing_of(String(source.shown if source and source.shown != &"" else _body.animation))
 	current = source.joints if source else data.joints(_body.animation, _body.frame)
 	if current.is_empty():
 		return
@@ -322,7 +322,7 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		_set_behind(sprite, pose.y > 0.5)
 		return
 	if sprite == main_hand and data and data.has_held_pose(_body.animation):
-		var held := source.held(data, _body.animation) if source else data.held_pose(_body.animation, _body.frame)
+		var held := source.held(data, source.shown if data.has_held_pose(source.shown) else _body.animation) if source else data.held_pose(_body.animation, _body.frame)
 		sprite.transform = swing_transform(held.x, held.z, flip, sprite.get_meta(&"upright", false))
 		_set_behind(sprite, held.y > 0.5)
 		return
@@ -345,8 +345,8 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		var anim_name := String(_body.animation)
 		var raised := anim_name.begins_with("block") or anim_name.begins_with("shield_")
 		# Facing the camera the shield sits off to his left (screen right) so it doesn't hide his face.
-		sprite.transform.origin += OFF_HAND_NUDGE.get(facing, Vector2.ZERO) * (1.0 - source.reached() if anim_name.begins_with("shield_sweep") and source else 1.0)
-		if anim_name.begins_with("shield_sweep") and source:
+		sprite.transform.origin += OFF_HAND_NUDGE.get(facing, Vector2.ZERO) * (1.0 - source.reached() if (anim_name.begins_with("shield_sweep") or anim_name.begins_with("shield_whirl")) and source else 1.0)
+		if (anim_name.begins_with("shield_sweep") or anim_name.begins_with("shield_whirl")) and source:
 			_turn_shield(sprite, item, size)
 			return
 		_set_behind(sprite, facing in OFF_HAND_BEHIND and not (raised and facing == &"east"))

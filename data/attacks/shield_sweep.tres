@@ -11,7 +11,7 @@ description = "Turn out of the sword blow and sweep the shield all the way round
 input = &"heavy"
 source = 1
 animation = &"shield_sweep"
-speed_scale = 1.2
+speed_scale = 1.5
 events = {
 3: [&"dust"],
 4: [&"windup_peak"],

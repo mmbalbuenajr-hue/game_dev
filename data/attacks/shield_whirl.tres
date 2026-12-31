@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_3wj0j"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_y3wda"]
+
+[resource]
+script = ExtResource("1_3wj0j")
+id = &"shield_whirl"
+display_name = "Shield Whirl"
+description = "The last blow of the row: you turn right round and the rim comes flying after. Stuns for a moment."
+input = &"heavy"
+source = 1
+animation = &"shield_whirl"
+speed_scale = 0.76
+events = {
+2: [&"dust"],
+5: [&"impact"]
+}
+effect = &"shield_impact"
+sound = &"trunk_knock"
+trail_frames = Vector2i(3, 6)
+trail_color = Color(1, 0.84, 0.5, 1)
+trail_seconds = 0.17
+trail_arc = true
+armor_sparks = true
+damage_scale = 1.3
+poise_damage = 26.0
+stagger_power = 2.2
+knockback = 140.0
+crowd_control = &"stun"
+cc_duration = 0.7
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 29.0
+arc_degrees = 105.0
+sweep = PackedFloat32Array()
+move_distance = 9.0
+move_frames = Vector2i(3, 5)
+stamina_cost = 3.0
+buffer_from_frame = 1
+cancel_from_frame = 7
+hitstop = 0.09
+camera_shake = 2.2

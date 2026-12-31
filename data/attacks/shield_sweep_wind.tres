@@ -12,7 +12,7 @@ description = "The wind goes round with the shield. Throws foes back very far an
 input = &"heavy"
 source = 1
 animation = &"shield_sweep"
-speed_scale = 1.2
+speed_scale = 1.5
 events = {
 3: [&"dust"],
 4: [&"windup_peak"],

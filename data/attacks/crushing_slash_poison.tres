@@ -11,7 +11,7 @@ id = &"crushing_slash_poison"
 display_name = "Venom Slash"
 description = "Venom boils up in a line and stays for a while. Foes in it are poisoned. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

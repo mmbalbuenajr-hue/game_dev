@@ -13,7 +13,7 @@ display_name = "Shadow Needle"
 description = "One quick thrust at the first foe in line. The shadow pulls the foe to your sword and curses it: everything hurts it more."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

@@ -4,7 +4,7 @@ extends Control
 ## knight). Its ten slots hold two things:
 ## - normally the first 10 inventory slots (keys 1-0, with counts). The selected one glows, its item's name shows for a moment; left-click selects,
 ##   right-click equips; a slot can be dragged (to the bag, to the bonfire's panel). A water carrier shows how full it is as a blue bar.
-## - in combat stance his weapon's skills (WeaponClass.skills, Player.use_skill): key 1 is skill 1, and so on; painted for the element in his sword; a
+## - in combat stance his weapon's skills (WeaponClass.skills, Player.use_skill): their keys are KeyMap's (1 to 5, Alt + 1 to 5, or what he chose); painted for the element in his sword; a
 ##   shadow and a number while one rests; hover for what it does. Slots without a skill are behind iron bars.
 ## Going from one to the other the slots turn over, one after the other, and the skull's eyes begin to glow.
 ## Art: assets/art/ui/hud/frame/ (tools/make_action_bar_art.py), FINE px for one of the screen's, drawn smoothly; items keep their own pixels (_items).
@@ -353,7 +353,11 @@ func _draw_items() -> void:
 			if rest > 0.0:
 				var words := str(ceili(rest)) if rest >= 1.0 else "%.1f" % rest
 				_word(_items, Vector2(-HAND.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0, 5), words, 14, Color("f3e3c0"))
-			_word(_items, at + Vector2(1.5, 7.5), str((i + 1) % 10), 9, COUNT)
+			var key := KeyMap.label(StringName("skill_%d" % (i + 1)))
+			var big := 9 if key.length() < 3 else 7
+			while big > 5 and HAND.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > SLOT + 1.0:
+				big -= 1
+			_word(_items, at + Vector2(1.5, 7.5) if big == 9 else at + Vector2(0.5, 6.0), key, big, COUNT)
 	_items.draw_set_transform(Vector2.ZERO)
 	_draw_words()
 

@@ -66,10 +66,10 @@ static var _dead: Array = [] # [data, number, where, band, when]
 
 func _ready() -> void:
 	number = int(get_meta(&"number", randi() % 60000))
-	elite = int(get_meta(&"elite", 0))
+	elite = int(get_meta(&"elite", 0)) & 31
 	kin = data
+	data = Elites.lift(data, elite, int(get_meta(&"elite", 0)) >> 5)
 	if elite > 0:
-		data = Elites.lift(data, elite)
 		_gift = Elites.ALL[elite]
 	look = GoblinLook.of(data.body, number, data)
 	_big = data.bulk > 0 or data.body in ["brute", "chief"]

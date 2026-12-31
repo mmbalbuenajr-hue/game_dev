@@ -49,8 +49,11 @@ A giant's lair is such a camp with `boss`; a rumour in the tavern puts it on the
 
 ## Lairlands
 
-The forest round a giant's lair is his, and says so long before he is seen (`Lairland`, `game/world/lairland.gd`): from 68 tiles away (the Forgotten Knight's
-42) it turns, a little at first, all of it by the lair. `Lairland.at(tile)` gives `[giant, 0..1]`, worked out from the seed, from any thread.
+The forest round a giant's lair is his, and says so long before he is seen (`Lairland`, `game/world/lairland.gd`): from about 130 tiles away (the
+Forgotten Knight's 62) it turns, a little at first; from 40 tiles on all of it is his. How far each spot has turned is worked out once by
+`tools/lair_map_builder.gd` into `data/world/lairlands.res` (an Image: which land, how much, in what clumps): bays and tongues, patches that have run ahead, more
+along the water, less along roads, nothing in the old map round the town. **Run it again after changing where lairs or rivers are.** `Lairland.at(tile)` gives
+`[giant, 0..1]`, `depth(tile)` 0..3, from any thread. Trees and ground turn in the same clumps; the green goes pale before the ground does.
 
 | Giant | Land | Trees and things | In the air |
 |---|---|---|---|
@@ -66,6 +69,9 @@ The forest round a giant's lair is his, and says so long before he is seen (`Lai
   still grows takes on his color (`tinted`). Trees can be felled and grow back, rocks mined, bushes cut like all others.
 - The ground: `lairland()` in `ground.gdshader`, patches of `lairs/grounds.png`; under snow only a hint of it.
 - `LairAir` (made by Main): what is in the air, sounds far off (louder and oftener nearer), the light's color (`DayNight`), the land's name when he comes in.
+- **The deeper, the more and the stronger** (`GoblinHordes.deep`, `danger`, `more`): more hordes, bigger and closer together, kinds that elsewhere live farther out,
+  more elites, everybody harder (`Elites.lift(data, elite, depth)`: "Hardened", "Dread"; elite and depth travel as one number, `Elites.code`).
+- His place is an arena (`GoblinCamp.ARENA`, 60 x 40 tiles, `_ring`), found where neither water nor road crosses it; the graveyard has its `COURT`.
 - His people go there (`Territory.people`) and any camp there is theirs. The maps show the land's name (`Lairland.name_at`).
 - Pictures: `tools/make_lair_art.py` (OpenArt sheets, `assets/art/environment/lairs/SOURCE.md`), then `make_forest_catalog.py` and `forest_props_builder.gd`.
 - A new giant: a line in `Lairland.LANDS`, a sheet, one more ground (and `lairs[7]` in the shader).
@@ -90,3 +96,8 @@ By people (`WEAK` in the builder): dead: holy, blunt; not poison. Spiders: fire,
 ## A new kind
 Data in the builder (moves with a tell, lore, advice, drops, every element), a stance or body, a place in `BANDS` and `STRAYS`, a voice; then the strip, then the test. A new giant: a script on `Giant`, a line in `lairs` of the
 json, in `GoblinCamps.LAIRS`, `Rumours.GIANTS`, `FactionDebugPanel`, a song for Lucan, a jewel for Isolde.
+
+## Seen through the trees
+
+`SeeThrough` (`game/world/see_through.gd`, made by Main) looks ten times a second for monsters in view behind a crown (`CanopyFader`, physics layer 10 "canopy"): the
+crown goes thin and the monster's outline is drawn over everything, red while it is after somebody, pale otherwise. A new tall prop needs a `Canopy` to take part.

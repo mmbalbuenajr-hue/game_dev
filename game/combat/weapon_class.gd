@@ -19,6 +19,9 @@ extends Resource
 ## Letter used for each input in combo sequences ("L", "H").
 @export var input_letters: Dictionary = {&"light": "L", &"heavy": "H"}
 @export var chains: Dictionary = {}
+## The plain blows by the whole sequence of clicks so far ({"L": .., "LH": .., "LHLL": AttackData}): what a click does depends on those before it.
+## What isn't here falls back to the chains.
+@export var blows: Dictionary = {}
 @export var combo_length: int = 3
 @export var finishers: Dictionary = {}
 ## What a finisher becomes with a sword of an element in hand: {"fire/HHL": AttackData} (Elements; an item's own `finishers` go first).
@@ -71,6 +74,17 @@ func attack_for(input: StringName, position: int) -> AttackData:
 	if chain.is_empty():
 		return null
 	return chain[mini(position, chain.size() - 1)] as AttackData
+
+
+## The blow at the end of a sequence of letters.
+func blow_for(sequence: String) -> AttackData:
+	var own := blows.get(sequence) as AttackData
+	if own:
+		return own
+	for input: StringName in input_letters:
+		if sequence.ends_with(input_letters[input]):
+			return attack_for(input, sequence.length() - 1)
+	return null
 
 
 func letter(input: StringName) -> String:

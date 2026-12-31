@@ -7,7 +7,7 @@ extends Control
 ## SettingsMenu, which first closes anything in group esc_closes). Group: world_map.
 
 ## Pixels a tile, from the whole land to up close (at the usual 2x window 1.5 is 3 screen pixels a tile).
-const SCALES: Array[float] = [0.42, 0.75, 1.5, 3.0, 5.0]
+const SCALES: Array[float] = [0.33, 0.75, 1.5, 3.0, 5.0]
 ## The hole in the frame, and its two plates (MapArt.FRAME, 640 x 360); the skull hangs in the middle of the upper one.
 const HOLE := Rect2(22, 41, 596, 291)
 const PLATES: Array[Rect2] = [Rect2(214, 21, 94, 25), Rect2(332, 21, 94, 25), Rect2(272, 326, 96, 19)]
@@ -94,7 +94,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	accept_event() # clicks on the map don't reach the game
 	var mb := event as InputEventMouseButton
-	if mb and mb.pressed and mb.is_action(&"ping", true) and map_rect().has_point(mb.position): # Alt + click on the map
+	if mb and mb.pressed and mb.is_action(&"ping", true) and map_rect().has_point(mb.position): # a click with the wheel on the map
 		Pings.of(get_tree()).send(&"look", to_tile(mb.position) * Minimap.TILE)
 		_marks.queue_redraw()
 		return

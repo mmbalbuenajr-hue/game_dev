@@ -13,7 +13,7 @@ description = "With the Storm Sword in hand the slam calls the storm. The quake 
 input = &"heavy"
 source = 1
 animation = &"shield_slam"
-speed_scale = 1.5
+speed_scale = 1.875
 events = {
 2: [&"storm_charge"],
 3: [&"windup_peak"],

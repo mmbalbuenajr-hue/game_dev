@@ -1979,10 +1979,25 @@ func _monster_fight_checks(spawner: MonsterSpawner, start: Vector2) -> void:
 	await create_timer(1.0).timeout
 
 
+## Three clicks and the chains of old for the checks of the finishers; the four blows of the game itself: tests/combos_test.gd.
+func _old_clicks(on: bool) -> void:
+	var wc := player.weapon_class()
+	if on and not wc.blows.is_empty():
+		_blows = wc.blows
+		wc.blows = {}
+		wc.combo_length = 3
+	elif not on:
+		wc.blows = _blows
+		wc.combo_length = 4
+
+
+var _blows: Dictionary = {}
+
+
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "FOLK", "QUESTS", "CROWN & CONQUEST", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "KEYS", "SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "FOLK", "QUESTS", "CROWN & CONQUEST", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"
@@ -2003,14 +2018,14 @@ func _menu_checks(menu: SettingsMenu) -> void:
 		menu.current_page().act(&"down")
 	_check(menu.current_page().hint() != "", "the key list scrolls to its end")
 	await _shot("08b_controls")
-	menu.show_page(3)
+	menu.show_page(4)
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
 	_check(moves.size() == 14 and skills.map(func(m: Array) -> String: return m[0]) == ["HHL", "HHH", "HLH", "HLL", "charge", "pin", "bulwark", "execution", "guard", "rally"]
 		and skills.all(func(m: Array) -> bool: return m[1] != null), "the skills page: four attacks and the ten skills, by their keys")
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
-	menu.show_page(4)
+	menu.show_page(5)
 	var book := get_first_node_in_group(&"bestiary") as Bestiary
 	_check(book.kinds.size() == 80 and book.pages()[0].id == &"goblin_grunt" and book.pages().size() >= 6, "the goblins stand first in the book (%d pages)" % book.pages().size())
 	for data in book.kinds:
@@ -2020,7 +2035,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	_check(MonsterPage.pips(2.5) == 3 and MonsterPage.pips(1.2) == 2 and MonsterPage.pips(1.0) == 1 and MonsterPage.pips(0.6) == 0,
 		"weakness pips: 3 weak, 1 normal, 0 resists")
 	await _shot("08d_monsters")
-	menu.show_page(5)
+	menu.show_page(6)
 	var things := get_first_node_in_group(&"item_book") as ItemBook
 	var page := menu.current_page() as ItemPage
 	_check(things.items.size() > 120 and things.is_known(&"axe") and not things.is_known(&"dusk_heart"), "the Book of Items: %d things, %d known" % [things.items.size(), things.known_count()])
@@ -2039,7 +2054,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	things.learn(load("res://data/items/axe.tres") as ItemData)
 	_check(things.is_known(&"axe") and &"axe" in things.save_state(), "what he picks up is written down and saved")
 	await _shot("08d_items")
-	menu.show_page(6)
+	menu.show_page(7)
 	await _shot("08e_quests")
 	menu.show_page(0)
 	await process_frame
@@ -2335,8 +2350,8 @@ func _combat_checks() -> void:
 	_check(_has_mouse(&"attack", MOUSE_BUTTON_LEFT) and _has_mouse(&"attack_heavy", MOUSE_BUTTON_RIGHT)
 		and _has_key(&"block", KEY_SHIFT) and _has_key(&"stance", KEY_R) and _has_key(&"dash", KEY_SPACE)
 		and _has_key(&"interact", KEY_F) and _has_key(&"potion_health", KEY_Q) and _has_key(&"potion_stamina", KEY_E)
-		and not InputMap.has_action(&"skill_1") and not InputMap.has_action(&"skill_2"),
-		"LMB sword, RMB shield, Shift block, R stance, Space dash; the old skills are gone")
+		and InputMap.has_action(&"skill_1") and InputMap.has_action(&"skill_10"),
+		"LMB sword, RMB shield, Shift block, R stance, Space dash; his skills have keys of their own (KeyMap)")
 	var wheel := main.find_child("SkillWheel", true, false) as SkillWheel
 	_check(wheel != null and wheel.buttons() == 3 and wheel.key_label(-1) == "LMB" and wheel.key_label(0) == "SPC"
 		and wheel.key_label(1) == "RMB" and wheel.key_label(2) == "SHIFT", "the combat wheel shows LMB, SPC, RMB and SHIFT")
@@ -2345,6 +2360,7 @@ func _combat_checks() -> void:
 		"the wheel sits in the lower right (%s)" % hud_rect)
 
 	# --- the damage calculation, step by step
+	_old_clicks(true)
 	player.weapon_class().finish_by_clicks = true # (these checks reach the finishers click by click; in the game they are skills on the keys)
 	var sword := load("res://data/items/knight_sword.tres") as ItemData
 	var shield := load("res://data/items/knight_shield.tres") as ItemData
@@ -2527,7 +2543,7 @@ func _combat_checks() -> void:
 	await create_timer(0.1).timeout
 	_check(player.combo_sequence() == "", "after the finisher the combo starts over")
 	target.take_hit(9999.0, player.global_position)
-	_check(is_equal_approx(heavy.speed_scale, 1.8), "attacks play faster than the clips' own timing (x%.1f)" % heavy.speed_scale)
+	_check(is_equal_approx(heavy.speed_scale, 2.43), "attacks play faster than the clips' own timing (x%.1f)" % heavy.speed_scale)
 	player.stamina = player.max_stamina
 	player.combat_input(&"light", ahead)
 	await create_timer(0.03).timeout
@@ -2574,7 +2590,7 @@ func _combat_checks() -> void:
 	Input.action_press(&"move_right")
 	await create_timer(0.4).timeout
 	var guard_speed := player.velocity.length()
-	_check(absf(guard_speed - player.max_speed * 0.6) < 1.0, "on guard he walks at 60%% speed (%.1f of %.1f)" % [guard_speed, player.max_speed])
+	_check(absf(guard_speed - player.max_speed) < 1.0, "on guard he walks as fast as ever (%.1f of %.1f)" % [guard_speed, player.max_speed])
 	Input.action_release(&"move_right")
 	Input.action_press(&"block")
 	await create_timer(0.15).timeout
@@ -4007,7 +4023,7 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 	_check(whole, "drawn in all 8 directions, 15 frames, sword and shield in hand, ending on the guard")
 	var secs := player._frames_seconds(&"crushing_slash_east", 0, 14) / crush.speed_scale
 	var up := player._frames_seconds(&"crushing_slash_east", 0, 6) / crush.speed_scale
-	_check(secs >= 0.75 and secs <= 0.95 and up > 0.3, "it takes %.2f s (0.75-0.95), %.2f s of it winding up" % [secs, up])
+	_check(secs >= 0.6 and secs <= 0.76 and up > 0.24, "it takes %.2f s (0.60-0.76), %.2f s of it winding up" % [secs, up])
 	_check(crush.hit_frames.size() == 1 and &"impact" in crush.events.get(crush.hit_frames[0], []) and crush.sound == &"crushing_slash"
 		and crush.trail_frames.x < crush.hit_frames[0] and crush.trail_frames.y >= crush.hit_frames[0]
 		and ResourceLoader.exists("res://assets/audio/sfx/crushing_slash.tres"), "one hit; sound, trail and sparks on its frame")
@@ -4323,7 +4339,7 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 	_check(a.arc_degrees * 2.0 >= 180.0 and a.arc_degrees * 2.0 <= 220.0 and a.hit_frames.size() == a.sweep.size() and a.crowd_control == &"" and a.poise_damage >= 26.0, "a wide arc, much poise, no stun")
 	var n := player.sprite.sprite_frames.get_frame_count(&"shield_sweep_east")
 	var secs := player._frames_seconds(&"shield_sweep_east", 0, n - 1) / a.speed_scale
-	_check(secs >= 0.75 and secs <= 0.95 and CharacterMoves.has("shield_sweep"), "it takes %.2f s" % secs)
+	_check(secs >= 0.6 and secs <= 0.76 and CharacterMoves.has("shield_sweep"), "it takes %.2f s" % secs)
 	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
 	player.equipment.equip(plain)
 	var home := player.global_position
@@ -4480,7 +4496,7 @@ func _crescent_slash_checks(spawner: MonsterSpawner, standard: MonsterData, plai
 		and a.status_effects.is_empty() and a.armor_penetration == 0.0 and a.poise_damage < sweep.poise_damage and a.knockback < sweep.knockback * 0.2, "wide, a little longer than a cut, no stun, no broken armor, no push to speak of")
 	var n := player.sprite.sprite_frames.get_frame_count(&"crescent_slash_east")
 	var secs := player._frames_seconds(&"crescent_slash_east", 0, n - 1) / a.speed_scale
-	_check(secs >= 0.85 and secs <= 1.0 and CharacterMoves.has("crescent_slash"), "it takes %.2f s" % secs)
+	_check(secs >= 0.68 and secs <= 0.8 and CharacterMoves.has("crescent_slash"), "it takes %.2f s" % secs)
 	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
 	player.equipment.equip(plain)
 	var home := player.global_position
@@ -4571,6 +4587,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	var bar := get_first_node_in_group(&"hotbar") as Hotbar
 	var wc := player.weapon_class()
 	wc.finish_by_clicks = false
+	_old_clicks(false)
 	var had := player.equipment.get_item(ItemData.Slot.PRIMARY)
 	var home := player.global_position
 	var ahead := home + Vector2(60, -6)
@@ -4637,7 +4654,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	for k: StringName in [&"heavy", &"heavy", &"light"]:
 		last = player.combo.advance(k)["attack"]
 		player.combo.attack_finished()
-	_check(last.id == &"sword_heavy_1", "clicking three times is plain fighting")
+	_check(last.id == &"quick_thrust", "clicking three times is plain fighting")
 	player.combo.reset()
 	# rests end by themselves
 	player._skill_rest["HHH"] = 0.3
@@ -4657,6 +4674,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	_check(bar.turned(0) == 0.0 and bar._get_drag_data(bar.slot_rect(0).get_center()) != null, "weapons away: his things are back")
 	player.set_combat_stance(true, false)
 	wc.finish_by_clicks = true
+	_old_clicks(true)
 	player._skill_rest.clear()
 	player.global_position = home
 
@@ -4797,10 +4815,10 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 			and a.trail_frames.x <= a.hit_frames[0] and a.trail_frames.y >= a.hit_frames[a.hit_frames.size() - 1],
 			"%s: hits on frame %s of %d, its trail spans the contact" % [id, str(a.hit_frames), n])
 	_check(lengths["shield_bash"] < lengths["sword_heavy_1"] and lengths["shield_bash"] <= 0.5
-		and lengths["sword_heavy_1"] >= 0.5 and lengths["sword_heavy_1"] <= 0.6,
+		and lengths["sword_heavy_1"] >= 0.37 and lengths["sword_heavy_1"] <= 0.45,
 		"shield strikes are quicker than the committed sword strikes (%s)" % str(lengths))
 	var secs := player._frames_seconds(StringName("shield_slam_east"), 0, 11) / slam.speed_scale
-	_check(secs >= 0.55 and secs <= 0.75, "the slam takes %.2f s (0.55-0.75)" % secs)
+	_check(secs >= 0.44 and secs <= 0.6, "the slam takes %.2f s (0.44-0.60)" % secs)
 	_check(slam.callout == "Shield Slam!" and &"shockwave" in slam.events.get(slam.hit_frames[0], [])
 		and &"shield_glint" in slam.events.get(2, []), "it calls out its name, glints on the way up and shockwaves on impact")
 	_check(player.sprite.sprite_frames.has_animation(&"shield_slam_south_west")
@@ -7546,19 +7564,18 @@ func _test_leaving(player: Player) -> void:
 			b.set_army(ConquestArmy.new())
 
 
-func _alt_click(at: Vector2, down: bool, pull: Vector2 = Vector2.ZERO) -> void:
+func _wheel_click(at: Vector2, down: bool, pull: Vector2 = Vector2.ZERO) -> void:
 	if pull != Vector2.ZERO:
 		var motion := InputEventMouseMotion.new()
 		motion.position = root.get_final_transform() * (at + pull)
 		motion.global_position = motion.position
-		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		motion.button_mask = MOUSE_BUTTON_MASK_MIDDLE
 		Input.parse_input_event(motion)
 		await process_frame
 		await process_frame
 	var mb := InputEventMouseButton.new()
-	mb.button_index = MOUSE_BUTTON_LEFT
+	mb.button_index = MOUSE_BUTTON_MIDDLE
 	mb.pressed = down
-	mb.alt_pressed = true
 	mb.position = root.get_final_transform() * (at + pull)
 	mb.global_position = mb.position
 	Input.parse_input_event(mb)
@@ -7572,19 +7589,19 @@ func _test_pings(player: Player) -> void:
 	pings.marks.clear()
 	var middle := root.get_visible_rect().size / 2.0 + Vector2(70, -40)
 	var stance := player.combat_stance
-	await _alt_click(middle, true)
-	_check(pings.picking and not Input.is_action_pressed(&"attack") and not player.is_using(), "Alt + click: he doesn't swing")
-	await _alt_click(middle, false)
+	await _wheel_click(middle, true)
+	_check(pings.picking and not Input.is_action_pressed(&"attack") and not player.is_using(), "a click on the wheel: he doesn't swing")
+	await _wheel_click(middle, false)
 	_check(pings.marks.size() == 1 and Pings.KINDS[pings.marks[0]["kind"]][0] == &"look" and (pings.marks[0]["at"] as Vector2).distance_to(pings._to_world(middle)) < 40.0, "a click marks the spot")
 	_check(ChatBox._log[-1]["emote"] == "p_look", "and the chat says so (%s)" % ChatBox._log[-1]["text"])
-	await _alt_click(middle, true)
+	await _wheel_click(middle, true)
 	await create_timer(0.3).timeout
 	_check(pings._wheel.visible, "held, the wheel opens")
-	await _alt_click(middle, false, Vector2(45, 0))
+	await _wheel_click(middle, false, Vector2(45, 0))
 	_check(not pings._wheel.visible and pings.marks.size() == 2 and Pings.KINDS[pings.marks[1]["kind"]][0] == &"onway" and ChatBox._log[-1]["text"].begins_with("I am on my way"), "pulled to the right: on my way")
-	await _alt_click(middle, true)
+	await _wheel_click(middle, true)
 	await _tap(KEY_ESCAPE)
-	await _alt_click(middle, false)
+	await _wheel_click(middle, false)
 	_check(pings.marks.size() == 2 and not paused and not pings.picking, "Esc takes it back")
 	_check(player.combat_stance == stance, "his sword stays where it is")
 	var wolf := (get_first_node_in_group(&"monster_spawner") as MonsterSpawner).spawn(load("res://data/monsters/wolf.tres") as MonsterData, player.global_position + Vector2(-60, 0))

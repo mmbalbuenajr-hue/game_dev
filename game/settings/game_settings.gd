@@ -15,6 +15,7 @@ static func load_and_apply() -> void:
 	for bus in VOLUME_BUSES:
 		_apply_volume(bus, int(cfg.get_value("audio", String(bus), VOLUME_STEPS)))
 	FrameRate.apply()
+	KeyMap.load_and_apply()
 
 
 static func volume(bus: StringName) -> int:

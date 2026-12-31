@@ -11,7 +11,7 @@ id = &"crushing_slash_nature"
 display_name = "Ivy Slash"
 description = "Green things shoot up out of the ground in a line and hold foes in place. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

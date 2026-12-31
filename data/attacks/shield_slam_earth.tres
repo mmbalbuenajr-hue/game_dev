@@ -12,7 +12,7 @@ description = "The ground breaks open and shakes three times. Every shake pushes
 input = &"heavy"
 source = 1
 animation = &"shield_slam"
-speed_scale = 1.5
+speed_scale = 1.875
 events = {
 2: [&"element_charge"],
 3: [&"windup_peak"],

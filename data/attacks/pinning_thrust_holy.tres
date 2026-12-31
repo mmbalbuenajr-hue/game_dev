@@ -12,7 +12,7 @@ display_name = "Sun Needle"
 description = "One quick thrust at the first foe in line. A ray of sunlight falls on the foe you hit and gives you health."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

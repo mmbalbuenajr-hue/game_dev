@@ -13,7 +13,7 @@ display_name = "Thicket Needle"
 description = "One quick thrust at the first foe in line. Vines hold the foe where it stands for a moment. After that it is still slow."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

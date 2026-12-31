@@ -4,6 +4,8 @@ extends Node
 ## there says how strong they are. `near` of them live round the players at a time, never close to the town, a camp or in anybody's sight when they come; those left far behind are let go, and a horde that was killed is followed by another after `after` s, somewhere else.
 ## Between them goblins go about alone or by twos (`alone` of them, strays): just past what he sees, all round him, so that whoever leaves the town meets
 ## something to fight before long.
+## In a giant's land (Lairland) there are more of them and stronger ones the nearer his lair (`deep`): `more` hordes, closer together, bigger, of the kinds that
+## elsewhere live farther out, hardened, with more elites.
 ## Group: goblin_hordes; made by Main. The host's only (a guest sees the host's goblins).
 
 const FOLDER := "res://data/monsters/goblins/bands/"
@@ -12,6 +14,7 @@ const HIDDEN := 30.0 * 16.0 ## px: no horde comes up nearer than this
 @export var near: int = 11
 @export var after: float = 110.0
 @export var alone: int = 16
+@export var more: Vector2i = Vector2i(7, 8) ## by the lair: so many more hordes, so many more alone
 
 ## Strays: how far from a hunter they come up (px, first what he can't see), where they are let go, how far they keep from each other and from hordes.
 const STRAY_RING := Vector2(400.0, 1050.0)
@@ -54,6 +57,20 @@ func _init() -> void:
 	GoblinMoves.prepare()
 
 
+## How much of the land where the hunters are is a giant's, 0..1 (the deepest of them counts).
+func deep() -> float:
+	var out := 0.0
+	for p in Coop.players(get_tree()):
+		if not p.is_flying():
+			out = maxf(out, Lairland.strength(p.global_position / 16.0))
+	return out
+
+
+## As dangerous as a spot really is: a giant's land counts for more.
+static func danger(tile: Vector2) -> int:
+	return clampi(Territory.zone(tile) + Lairland.depth(tile), 1, 4)
+
+
 func band_of(id: StringName) -> GoblinBand:
 	for b in bands:
 		if b.id == id:
@@ -82,7 +99,7 @@ func _process(delta: float) -> void:
 		return
 	_look = 0.7 if _settled else 0.12 # (at the start they come quickly one after the other)
 	var there := living()
-	if there.size() + _waits.size() < near:
+	if there.size() + _waits.size() < near + roundi(more.x * deep()):
 		_send()
 	else:
 		_settled = true
@@ -108,7 +125,7 @@ func _look_after_strays() -> void:
 	for g in there:
 		if folk.all(func(p: Player) -> bool: return p.global_position.distance_to(g.global_position) > STRAY_GONE):
 			g.queue_free()
-	if there.size() < alone + (alone / 2) * maxi(folk.size() - 1, 0):
+	if there.size() < alone + roundi(more.y * deep()) + (alone / 2) * maxi(folk.size() - 1, 0):
 		send_stray()
 
 
@@ -131,9 +148,9 @@ func send_stray() -> Array[Goblin]:
 			return none # (asked for; another time)
 		if Fort.enclosed(get_tree(), at) or not spawner.is_free(at):
 			continue
-		if get_tree().get_nodes_in_group(&"monster").any(func(m: Node) -> bool: return (m as Node2D).global_position.distance_to(at) < STRAY_ROOM):
+		if get_tree().get_nodes_in_group(&"monster").any(func(m: Node) -> bool: return (m as Node2D).global_position.distance_to(at) < STRAY_ROOM * lerpf(1.0, 0.65, Lairland.strength(at / 16.0))):
 			continue
-		var zone := maxi(Territory.zone(Vector2(cell)), 1)
+		var zone := danger(Vector2(cell))
 		var kinds: Array[MonsterData] = []
 		var weights := PackedFloat32Array()
 		for row: Array in STRAYS[&"beasts" if _rng.randf() < ANIMALS else Territory.people(Vector2(cell))]:
@@ -178,7 +195,7 @@ func _send() -> void:
 			if not GoblinMoves.fetch(kind):
 				_look = 0.1
 				return
-		_coming = {"kinds": (found[0] as GoblinBand).roll(_rng), "at": found[1], "number": _next, "had": 0}
+		_coming = {"kinds": _rolled(found[0], found[1]), "at": found[1], "number": _next, "had": 0}
 		_next += 1
 
 
@@ -197,6 +214,11 @@ func _find(tries: int, now: bool = false) -> Array:
 		return []
 	var wilds := Wilds.of(get_tree())
 	var cells := spawner._living_cells()
+	if _rng.randf() < deep(): # (his own are never far)
+		var by := Vector2i(players[_rng.randi() % players.size()].global_position / 16.0)
+		cells = Rect2i(by - Vector2i(88, 62), Vector2i(176, 124)).intersection(cells)
+		if cells.size.x < 20 or cells.size.y < 20:
+			return []
 	for attempt in tries:
 		var cell := Vector2i(_rng.randi_range(cells.position.x + 4, cells.end.x - 5), _rng.randi_range(cells.position.y + 4, cells.end.y - 5))
 		var at := Vector2(cell * 16) + Vector2(8, 8)
@@ -207,7 +229,7 @@ func _find(tries: int, now: bool = false) -> Array:
 			return [] # (ask for one piece of land at a time)
 		if Fort.enclosed(get_tree(), at) or not spawner.is_free(at):
 			continue
-		if get_tree().get_nodes_in_group(&"monster").any(func(m: Node) -> bool: return (m as Node2D).global_position.distance_to(at) < 260.0):
+		if get_tree().get_nodes_in_group(&"monster").any(func(m: Node) -> bool: return (m as Node2D).global_position.distance_to(at) < lerpf(260.0, 190.0, Lairland.strength(at / 16.0))):
 			continue
 		var fits := fitting(Vector2(cell))
 		if fits.is_empty():
@@ -222,7 +244,7 @@ func _find(tries: int, now: bool = false) -> Array:
 ## The bands that live at a tile.
 func fitting(tile: Vector2) -> Array[GoblinBand]:
 	var who := Territory.people(tile)
-	var zone := Territory.zone(tile)
+	var zone := danger(tile) if Territory.zone(tile) > 0 else 0
 	var off := tile.distance_to(Rect2(TownPlan.TOWN).get_center())
 	var out: Array[GoblinBand] = []
 	for b in bands:
@@ -242,13 +264,25 @@ func _hour(b: GoblinBand) -> float:
 ## A band at a place, everybody on free ground round it.
 func put(b: GoblinBand, at: Vector2, wild: bool = true) -> Array[Goblin]:
 	var out: Array[Goblin] = []
-	var job := {"kinds": b.roll(_rng), "had": 0}
+	var job := {"kinds": _rolled(b, at) if wild else b.roll(_rng), "had": 0}
 	var number := _next
 	_next += 1
 	while not (job["kinds"] as Array).is_empty():
 		var g := _one(job, at, number, wild)
 		if g:
 			out.append(g)
+	return out
+
+
+## Who comes: one more of its commonest for each step into a giant's land.
+func _rolled(b: GoblinBand, at: Vector2) -> Array[MonsterData]:
+	var out := b.roll(_rng)
+	var most := 0
+	for i in b.kinds.size():
+		if b.most[i] > b.most[most]:
+			most = i
+	for n in Lairland.depth(at / 16.0):
+		out.append(b.kinds[most])
 	return out
 
 
@@ -259,12 +293,13 @@ func _one(job: Dictionary, at: Vector2, number: int, wild: bool) -> Goblin:
 	for tries in 12:
 		var spot := at + Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.75) * _rng.randf_range(4.0, 26.0 + 5.0 * int(job["had"]))
 		if spawner.is_free(spot) and spawner.is_free(spot + Vector2(0, -6)):
-			var zone := Territory.zone(spot / 16.0) if wild else 0
+			var zone := danger(spot / 16.0) if wild else 0
+			var steps := Lairland.depth(spot / 16.0) if wild and not kind.is_boss else 0
 			var elite := 0
-			if wild and not kind.is_boss and kind.id != &"spiderling" and not job.has("elite") and _rng.randf() < float(ELITES[zone]):
+			if wild and not kind.is_boss and kind.id != &"spiderling" and not job.has("elite") and _rng.randf() < float(ELITES[zone]) * (1.0 + 0.6 * steps):
 				elite = Elites.any(_rng, zone)
 				job["elite"] = true # (one in a band)
-			var g := spawner.spawn(kind, spot, -1, elite) as Goblin
+			var g := spawner.spawn(kind, spot, -1, Elites.code(elite, steps)) as Goblin
 			g.band = number
 			if wild:
 				g.set_meta(&"wild", true)

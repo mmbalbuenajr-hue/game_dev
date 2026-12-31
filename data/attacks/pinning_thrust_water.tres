@@ -13,7 +13,7 @@ display_name = "Tide Needle"
 description = "One quick thrust at the first foe in line. A thin, hard jet of water. The foe is wet and slowed much more."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

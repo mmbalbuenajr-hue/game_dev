@@ -12,6 +12,6 @@
 "water": {"zone": 1, "banks": 9, "share": 0.6},
 "hates": {"goblins": ["dead", "spiders", "nature"], "orcs": ["dead", "nature", "mire", "beasts"], "dead": ["goblins", "orcs", "beasts", "mire"], "spiders": ["goblins", "beasts"], "nature": ["goblins", "orcs"], "beasts": ["dead", "orcs", "spiders"], "mire": ["orcs", "dead"]},
 "lairs": {
-	"spider_broodmother": ["spiders", 3, 330], "ancient_treant": ["nature", 3, 360], "ancient_grizzly": ["beasts", 3, 390], "ancient_shellback": ["mire", 2, 250], "drowned_king": ["mire", 3, 420], "orc_overlord": ["orcs", 4, 520]
+	"spider_broodmother": ["spiders", 3, 420], "ancient_treant": ["nature", 3, 470], "ancient_grizzly": ["beasts", 3, 480], "ancient_shellback": ["mire", 2, 320], "drowned_king": ["mire", 3, 540], "orc_overlord": ["orcs", 4, 680]
 }
 }

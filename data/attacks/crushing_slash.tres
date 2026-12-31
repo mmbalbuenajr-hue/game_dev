@@ -10,7 +10,7 @@ id = &"crushing_slash"
 display_name = "Crushing Slash"
 description = "Draw the sword over the far shoulder and bring it down with your whole weight. It splits armor: for a few seconds every blow bites deeper."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

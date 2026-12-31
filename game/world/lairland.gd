@@ -1,11 +1,13 @@
 class_name Lairland
 extends RefCounted
-## The land round a giant's lair is his (docs/factions.md "Lairlands"): from `far` tiles away on the forest turns, a little at first, all of it at the end.
+## The land round a giant's lair is his (docs/factions.md "Lairlands"): from 130 tiles away on the forest turns, a little at first, all of it at the end.
 ## Trees get stranger (four stages a land, `tree`), other things lie about, the ground (ground.gdshader), the air and the sounds change (LairAir), his people go
 ## there. `at(tile)` says how far it has turned: worked out from the seed, asked from any thread once WildsGen is ready. Pictures: tools/make_lair_art.py.
 
-const FAR := 68.0 ## tiles
-const HEART := 13.0 ## from here on all of it is his
+const FAR := 128.0 ## tiles, about (the border wanders)
+const HEART := 40.0 ## from here on all of it is his
+const MAP := "res://data/world/lairlands.res" ## an Image, CELL tiles to a pixel: which land (R, x 30), how much (G), in what clumps things turn (B). tools/lair_map_builder.gd
+const CELL := 2
 ## giant -> which land: id (its pictures are land_<id>_*), which of the grounds (0..), its name, what is said of it, the color of its light and of the common plants in it, what is in the air, what is heard
 const LANDS := {
 	&"spider_broodmother": {"id": "web", "grass": Color(1.02, 0.80, 0.86), "ground": 0, "name": "The White Wood", "words": "Something has been spinning here", "tint": Color(0.94, 0.93, 0.90), "air": &"thread", "voice": &"spider_snarl", "deep": &"brood_snarl"},
@@ -16,37 +18,69 @@ const LANDS := {
 	&"orc_overlord": {"id": "ash", "grass": Color(1.02, 0.64, 0.48), "ground": 5, "name": "The Black Field", "words": "An army has burnt this forest", "tint": Color(1.0, 0.93, 0.87), "air": &"ash", "voice": &"war_drum", "deep": &"war_drum"},
 	&"forgotten_knight": {"id": "silent", "grass": Color(0.84, 0.88, 1.12), "ground": 6, "name": "The Silent Rows", "words": "Somebody still stands guard here", "tint": Color(0.90, 0.94, 1.0), "air": &"wisp", "voice": &"crow_caw", "deep": &"bell_toll"},
 }
-const REACH := {&"forgotten_knight": 42.0} ## tiles, where it isn't FAR (the graveyard lies near the town)
+const REACH := {&"forgotten_knight": Vector2(62.0, 18.0)} ## tiles, where it isn't FAR and HEART (the graveyard lies near the town)
 const TREES := 4
 const THINGS := 8
 
-static var _lairs: Array = [] # [middle, giant, far]
-static var _edge := FastNoiseLite.new()
+static var _lairs: Array = [] # [middle, giant, far, heart]
+static var _map := PackedByteArray()
+static var _wide: int = 0
+static var _high: int = 0
 
 
 ## Once, when the lairs have their places (GoblinCamp.prepare).
 static func prepare(sites: Array) -> void:
 	if not _lairs.is_empty():
 		return
-	_edge.seed = WildsGen.SEED + 31
-	_edge.frequency = 0.045
 	var out: Array = []
 	for s: Dictionary in sites:
 		if s.has("boss"):
-			out.append([Vector2(s["at"]), s["boss"], float(REACH.get(s["boss"], FAR))])
+			var how: Vector2 = REACH.get(s["boss"], Vector2(FAR, HEART))
+			out.append([Vector2(s["at"]), s["boss"], how.x, how.y])
+	if ResourceLoader.exists(MAP):
+		var image := load(MAP) as Image
+		_wide = image.get_width()
+		_high = image.get_height()
+		_map = image.get_data()
 	_lairs = out
+
+
+static func _g(x: int, y: int) -> float:
+	return _map[(clampi(y, 0, _high - 1) * _wide + clampi(x, 0, _wide - 1)) * 3 + 1] / 255.0
 
 
 ## [giant, 0..1 how much of it is his] at a tile; [&"", 0.0] in the common forest.
 static func at(tile: Vector2) -> Array:
-	for l: Array in _lairs:
-		var d := tile.distance_to(l[0])
-		if d < float(l[2]) * 1.2:
-			var s := clampf(1.0 - (d - HEART) / (float(l[2]) - HEART), 0.0, 1.0)
-			if s < 1.0:
-				s = clampf(s + _edge.get_noise_2dv(tile) * 0.22 * minf(1.0, s * 6.0), 0.0, 1.0)
-			return [l[1], s]
-	return [&"", 0.0]
+	if _wide == 0:
+		return NOBODY
+	var p := (tile - Vector2(WildsGen.RECT.position)) / CELL
+	var x := floori(p.x)
+	var y := floori(p.y)
+	if x < 0 or y < 0 or x >= _wide or y >= _high:
+		return NOBODY
+	var who := _map[(y * _wide + x) * 3] / 30 - 1
+	if who < 0:
+		return NOBODY
+	var fx := p.x - 0.5 - floorf(p.x - 0.5)
+	var fy := p.y - 0.5 - floorf(p.y - 0.5)
+	x = floori(p.x - 0.5)
+	y = floori(p.y - 0.5)
+	return [LANDS.keys()[who], lerpf(lerpf(_g(x, y), _g(x + 1, y), fx), lerpf(_g(x, y + 1), _g(x + 1, y + 1), fx), fy)]
+
+
+const NOBODY := [&"", 0.0]
+
+
+## 0..1: where it is low, things turn first. Whole clumps turn together, and with them the ground under them.
+static func clump(tile: Vector2) -> float:
+	var p := ((tile - Vector2(WildsGen.RECT.position)) / CELL).floor()
+	return _map[(clampi(int(p.y), 0, _high - 1) * _wide + clampi(int(p.x), 0, _wide - 1)) * 3 + 2] / 255.0 if _wide > 0 else 0.5
+
+
+## How deep in a giant's land, 0..3: the deeper, the more there are of his people and the stronger (GoblinHordes, Elites).
+static func depth(tile: Vector2) -> int:
+	var s := strength(tile)
+	return 0 if s < 0.2 else 1 if s < 0.5 else 2 if s < 0.82 else 3
 
 
 ## What the land is called there.
@@ -59,13 +93,21 @@ static func strength(tile: Vector2) -> float:
 	return at(tile)[1]
 
 
-## For ground.gdshader: middle x, y, how far (px), which ground.
-static func for_shader() -> PackedVector4Array:
-	var out := PackedVector4Array()
-	for l: Array in _lairs:
-		out.append(Vector4(l[0].x * 16.0, l[0].y * 16.0, float(l[2]) * 16.0, LANDS[l[1]]["ground"]))
-	while out.size() < 7:
-		out.append(Vector4(1e7, 1e7, 1.0, 0.0))
+static var _picture: ImageTexture
+
+
+## The map for ground.gdshader.
+static func picture() -> Texture2D:
+	if _picture == null:
+		_picture = ImageTexture.create_from_image(load(MAP) as Image)
+	return _picture
+
+
+## What each land does to the green things in it, for ground.gdshader, in the order of LANDS.
+static func withers() -> PackedColorArray:
+	var out := PackedColorArray()
+	for l: StringName in LANDS:
+		out.append(LANDS[l]["grass"])
 	return out
 
 
@@ -84,18 +126,25 @@ static func nearest(tile: Vector2) -> Array:
 	return best
 
 
+## Is this spot turned? The same clumps as on the ground, with a little chance at their edges.
+static func _turned(tile: Vector2, s: float, rng: RandomNumberGenerator) -> bool:
+	return s * 1.25 + rng.randf_range(-0.13, 0.13) > clump(tile) * 0.85 + 0.1
+
+
 ## The tree that stands there instead of a common one ("": the common one stays).
-static func tree(here: Array, rng: RandomNumberGenerator) -> String:
+static func tree(tile: Vector2, rng: RandomNumberGenerator) -> String:
+	var here := at(tile)
 	var s: float = here[1]
-	if s <= 0.0 or rng.randf() > s * 1.7:
+	if s <= 0.0 or not _turned(tile, s, rng):
 		return ""
-	return "land_%s_tree_%d" % [LANDS[here[0]]["id"], clampi(ceili(s * 3.7 + rng.randf_range(-0.8, 0.45)), 1, TREES)]
+	return "land_%s_tree_%d" % [LANDS[here[0]]["id"], clampi(ceili((s + (0.5 - clump(tile)) * 0.3) * 3.9 + rng.randf_range(-0.6, 0.35)), 1, TREES)]
 
 
 ## And what lies there.
-static func thing(here: Array, rng: RandomNumberGenerator) -> String:
+static func thing(tile: Vector2, rng: RandomNumberGenerator) -> String:
+	var here := at(tile)
 	var s: float = here[1]
-	if s <= 0.04 or rng.randf() > 0.08 + s * 0.8:
+	if s <= 0.03 or rng.randf() > 0.1 + s * 0.75 or not _turned(tile, s, rng):
 		return ""
 	return "land_%s_%d" % [LANDS[here[0]]["id"], rng.randi_range(1, THINGS)]
 

@@ -11,7 +11,7 @@ display_name = "Rally of the Tide"
 description = "For 6 seconds you and hunters near you strike harder. Cold and venom are washed off you and your friends. Your blows leave foes wet and slow."
 input = &"skill"
 animation = &"rally_blade"
-speed_scale = 0.7
+speed_scale = 0.875
 events = {
 1: [&"rally_blade"],
 6: [&"give"]

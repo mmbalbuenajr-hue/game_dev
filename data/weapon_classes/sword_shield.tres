@@ -3,20 +3,31 @@
 [ext_resource type="Resource" path="res://data/attacks/shield_bash.tres" id="1_pg6sl"]
 [ext_resource type="Resource" path="res://data/attacks/shield_swipe.tres" id="2_woclw"]
 [ext_resource type="Resource" path="res://data/attacks/sword_heavy_1.tres" id="3_64c0j"]
+[ext_resource type="Resource" path="res://data/attacks/back_cut.tres" id="3_exry2"]
 [ext_resource type="Resource" path="res://data/attacks/sword_heavy_2.tres" id="4_84rgo"]
 [ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="5_0ayhk"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_fire.tres" id="5_ebhy1"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam.tres" id="5_woclw"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_frost.tres" id="6_4onvf"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash.tres" id="6_64c0j"]
+[ext_resource type="Resource" path="res://data/attacks/high_cut.tres" id="6_agw41"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_lightning.tres" id="7_5l86k"]
+[ext_resource type="Resource" path="res://data/attacks/shield_lift.tres" id="7_pl1aq"]
+[ext_resource type="Resource" path="res://data/attacks/low_cut.tres" id="8_jp2c8"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_earth.tres" id="8_yb6hn"]
+[ext_resource type="Resource" path="res://data/attacks/quick_thrust.tres" id="9_16awa"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_holy.tres" id="9_j43ks"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_dark.tres" id="10_4t7wh"]
+[ext_resource type="Resource" path="res://data/attacks/whirl_cut.tres" id="10_t2f2g"]
 [ext_resource type="Resource" path="res://data/attacks/crushing_slash_blood.tres" id="11_0s0ch"]
+[ext_resource type="Resource" path="res://data/attacks/shield_breaker.tres" id="11_epdjk"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_fire.tres" id="12_0s0ch"]
+[ext_resource type="Resource" path="res://data/attacks/great_cut.tres" id="12_vp50e"]
+[ext_resource type="Resource" path="res://data/attacks/shield_whirl.tres" id="13_0nbq0"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_frost.tres" id="13_2n84q"]
+[ext_resource type="Resource" path="res://data/attacks/cross_cut.tres" id="14_0bnjo"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_earth.tres" id="14_a8v05"]
+[ext_resource type="Resource" path="res://data/attacks/lunge_cut.tres" id="15_46nr8"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_holy.tres" id="15_pducx"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_dark.tres" id="16_ukabl"]
 [ext_resource type="Resource" path="res://data/attacks/shield_slam_blood.tres" id="17_uxj8d"]
@@ -143,6 +154,39 @@ chains = {
 &"heavy": [ExtResource("1_pg6sl"), ExtResource("2_woclw"), ExtResource("1_pg6sl")],
 &"light": [ExtResource("3_64c0j"), ExtResource("4_84rgo"), ExtResource("3_64c0j")]
 }
+blows = {
+"H": ExtResource("1_pg6sl"),
+"HH": ExtResource("2_woclw"),
+"HHH": ExtResource("7_pl1aq"),
+"HHHH": ExtResource("11_epdjk"),
+"HHHL": ExtResource("12_vp50e"),
+"HHL": ExtResource("9_16awa"),
+"HHLH": ExtResource("13_0nbq0"),
+"HHLL": ExtResource("10_t2f2g"),
+"HL": ExtResource("4_84rgo"),
+"HLH": ExtResource("7_pl1aq"),
+"HLHH": ExtResource("11_epdjk"),
+"HLHL": ExtResource("15_46nr8"),
+"HLL": ExtResource("3_exry2"),
+"HLLH": ExtResource("13_0nbq0"),
+"HLLL": ExtResource("14_0bnjo"),
+"L": ExtResource("3_64c0j"),
+"LH": ExtResource("2_woclw"),
+"LHH": ExtResource("1_pg6sl"),
+"LHHH": ExtResource("13_0nbq0"),
+"LHHL": ExtResource("15_46nr8"),
+"LHL": ExtResource("8_jp2c8"),
+"LHLH": ExtResource("11_epdjk"),
+"LHLL": ExtResource("14_0bnjo"),
+"LL": ExtResource("3_exry2"),
+"LLH": ExtResource("7_pl1aq"),
+"LLHH": ExtResource("13_0nbq0"),
+"LLHL": ExtResource("12_vp50e"),
+"LLL": ExtResource("6_agw41"),
+"LLLH": ExtResource("11_epdjk"),
+"LLLL": ExtResource("10_t2f2g")
+}
+combo_length = 4
 finishers = {
 "HHH": ExtResource("5_woclw"),
 "HHL": ExtResource("6_64c0j"),
@@ -290,3 +334,7 @@ skill_rests = {
 "rally": 15.0
 }
 reserved_sequences = PackedStringArray("HHL", "HHH", "HLH", "HLL", "LLL", "LLH", "LHL", "LHH")
+combo_grace = 0.55
+combat_speed_forward = 1.0
+combat_speed_strafe = 1.0
+combat_speed_back = 1.0

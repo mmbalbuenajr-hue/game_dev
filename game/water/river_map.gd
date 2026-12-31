@@ -10,11 +10,11 @@ extends RefCounted
 ## wilds the river winds round them by itself (MEANDER). It must keep clear of the town (TownPlan.TOWN), the ponds of
 ## the old map and the lake.
 const RIVERS: Array[Dictionary] = [
-	{"name": "WITHYWATER", "half": 5.3, "points": [Vector2(20, -362), Vector2(-20, -290), Vector2(30, -210), Vector2(-10, -130), Vector2(48, -60), Vector2(64, -18), Vector2(74, 14), Vector2(70, 42),
+	{"name": "WITHYWATER", "half": 5.3, "up": [Vector2(-34, -430), Vector2(8, -508)], "points": [Vector2(20, -362), Vector2(-20, -290), Vector2(30, -210), Vector2(-10, -130), Vector2(48, -60), Vector2(64, -18), Vector2(74, 14), Vector2(70, 42),
 		Vector2(85, 70), Vector2(88.6, 93), Vector2(84, 110), Vector2(72, 124), Vector2(68, 142), Vector2(75, 163), Vector2(102, 182), Vector2(142, 192), Vector2(176, 191), Vector2(214, 178), Vector2(252, 184),
-		Vector2(300, 206), Vector2(360, 250), Vector2(450, 262), Vector2(520, 330), Vector2(610, 360), Vector2(660, 450), Vector2(640, 556)]},
-	{"name": "BLACKRUN", "half": 4.4, "points": [Vector2(560, -362), Vector2(520, -280), Vector2(580, -190), Vector2(500, -100), Vector2(530, -10), Vector2(470, 80), Vector2(520, 170), Vector2(480, 240), Vector2(486, 288)]},
-	{"name": "HAGSWATER", "half": 4.8, "points": [Vector2(-250, -362), Vector2(-300, -270), Vector2(-210, -180), Vector2(-290, -80), Vector2(-230, 20), Vector2(-300, 110), Vector2(-220, 200), Vector2(-290, 300), Vector2(-200, 390), Vector2(-250, 556)]},
+		Vector2(300, 206), Vector2(360, 250), Vector2(450, 262), Vector2(520, 330), Vector2(610, 360), Vector2(660, 450), Vector2(640, 556), Vector2(690, 630), Vector2(664, 700)]},
+	{"name": "BLACKRUN", "half": 4.4, "up": [Vector2(612, -436), Vector2(570, -508)], "points": [Vector2(560, -362), Vector2(520, -280), Vector2(580, -190), Vector2(500, -100), Vector2(530, -10), Vector2(470, 80), Vector2(520, 170), Vector2(480, 240), Vector2(486, 288)]},
+	{"name": "HAGSWATER", "half": 4.8, "up": [Vector2(-206, -438), Vector2(-262, -508)], "points": [Vector2(-250, -362), Vector2(-300, -270), Vector2(-210, -180), Vector2(-290, -80), Vector2(-230, 20), Vector2(-300, 110), Vector2(-220, 200), Vector2(-290, 300), Vector2(-200, 390), Vector2(-250, 556), Vector2(-204, 628), Vector2(-240, 700)]},
 ]
 const START := 100.0
 const STEP := 3.0 ## tiles between two worked-out points
@@ -82,6 +82,7 @@ static func _lay(r: int, bend: FastNoiseLite, breadth: FastNoiseLite) -> void:
 		for k in n:
 			line.append(b.cubic_interpolate(c, a, d, float(k) / n))
 	line.append(points[-1])
+	_lay_head(r, points, bend, breadth)
 	var s := START
 	for i in line.size():
 		var on := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
@@ -93,6 +94,35 @@ static func _lay(r: int, bend: FastNoiseLite, breadth: FastNoiseLite) -> void:
 		_at.append(at)
 		_along.append(s)
 		_wide.append(float(RIVERS[r]["half"]) + breadth.get_noise_2d(s, r * 900.0) * 3.2)
+		_of.append(r)
+
+
+## The river above the first of its points ("up", from there outward): measured backward from START, so that nothing below it moves.
+static func _lay_head(r: int, points: Array, bend: FastNoiseLite, breadth: FastNoiseLite) -> void:
+	var up: Array = [points[1], points[0]] + (RIVERS[r].get("up", []) as Array)
+	var line := PackedVector2Array()
+	for i in range(1, up.size() - 1):
+		var d: Vector2 = up[mini(i + 2, up.size() - 1)]
+		var n := maxi(ceili((up[i] as Vector2).distance_to(up[i + 1]) / STEP), 1)
+		for k in n:
+			line.append((up[i] as Vector2).cubic_interpolate(up[i + 1], up[i - 1], d, float(k) / n))
+	if line.is_empty():
+		return
+	line.append(up[-1])
+	var at := PackedVector2Array()
+	var along := PackedFloat32Array()
+	var s := START
+	for i in line.size():
+		var on := (line[maxi(i - 1, 0)] - line[mini(i + 1, line.size() - 1)]).normalized() # (the way it flows)
+		var p := line[i] + on.orthogonal() * bend.get_noise_2d(s, r * 500.0) * MEANDER * 2.0
+		if i > 0:
+			s -= p.distance_to(at[-1])
+		at.append(p)
+		along.append(s)
+	for i in range(at.size() - 1, 0, -1): # (the last of them is the river's old first point)
+		_at.append(at[i])
+		_along.append(along[i])
+		_wide.append(float(RIVERS[r]["half"]) + breadth.get_noise_2d(along[i], r * 900.0) * 3.2)
 		_of.append(r)
 
 

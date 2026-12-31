@@ -1,6 +1,6 @@
 class_name Pings
 extends Control
-## Marks for the other hunters (docs/coop.md). Alt + left click: "look here"; held or pulled away: a wheel of eight. A mark
+## Marks for the other hunters (docs/coop.md). A click on the wheel (or the key he chose, KeyMap): "look here"; held or pulled away: a wheel of eight. A mark
 ## lies on the ground, follows whom it was put on, points from the edge of the screen when it is out of view, and shows on both
 ## maps and in the chat. Made by Main in the HUD (under its other parts; the wheel over them). Group pings.
 
@@ -75,12 +75,12 @@ static func index_of(kind: StringName) -> int:
 func _input(event: InputEvent) -> void:
 	if not picking:
 		if event.is_action_pressed(&"ping", false, true) and _may():
-			_begin((make_input_local(event) as InputEventMouseButton).position)
+			_begin(get_local_mouse_position())
 			_swallow(event)
 		return
 	var motion := event as InputEventMouseMotion
 	if motion:
-		if not motion.button_mask & MOUSE_BUTTON_MASK_LEFT: # let go outside the window
+		if KeyMap.now(KeyMap.PING) is InputEventMouseButton and not motion.button_mask & (1 << ((KeyMap.now(KeyMap.PING) as InputEventMouseButton).button_index - 1)): # let go outside the window
 			_end()
 			return
 		_pull = (make_input_local(motion) as InputEventMouseMotion).position - _pressed_at
@@ -90,10 +90,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var mb := event as InputEventMouseButton
-	if mb == null:
+	var let_go := event.is_action_released(&"ping")
+	if mb == null and not let_go:
 		return
-	if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
-		_pull = (make_input_local(mb) as InputEventMouseButton).position - _pressed_at
+	if let_go:
+		_pull = get_local_mouse_position() - _pressed_at
 		var i := chosen()
 		var kind: StringName = KINDS[i][0] if i >= 0 else &""
 		var at := _target
@@ -101,7 +102,7 @@ func _input(event: InputEvent) -> void:
 		if kind == &"": # a plain click, or let go in the middle
 			kind = &"attack" if at["what"] == &"monster" else &"look"
 		send(kind, at["at"], at)
-	elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+	elif mb and mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 		_end()
 	_swallow(event)
 

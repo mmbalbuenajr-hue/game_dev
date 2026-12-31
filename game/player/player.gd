@@ -433,11 +433,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				rest.get_up()
 				get_viewport().set_input_as_handled()
 				return
+	var on_skills := combat_stance and not skills().is_empty()
+	if on_skills and KeyMap.skill_of(event) >= 0: # (the keys he chose himself)
+		use_skill(KeyMap.skill_of(event))
+		get_viewport().set_input_as_handled()
+		return
 	for i in Inventory.HOTBAR_SIZE:
 		if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
-			if combat_stance and not skills().is_empty():
-				use_skill(i)
-			else:
+			if not on_skills: # (on guard the bar holds his skills: the other numbers do nothing)
 				inventory.select(i)
 			get_viewport().set_input_as_handled()
 			return
@@ -2334,6 +2337,8 @@ func _physics_process(delta: float) -> void:
 		velocity = _attack_aim.rotated(deg_to_rad(_attack.move_angle if _attack else 0.0)) * _lunge_speed # the attack's step, in time with the clip
 		if _attack and _attack.ram_frames.x >= 0:
 			velocity *= _charge_pace(1.0 - maxf(_lunge_left, 0.0) / maxf(_attack.move_distance / _lunge_speed, 0.01))
+		elif _lunge_left <= 0.0:
+			velocity = velocity.limit_length(max_speed * 0.35) # (the step ends where it was drawn: quick blows must not slide him past his foe)
 	else:
 		_update_sprint(moving, delta)
 		_ground_scale = _ground_speed_scale()
@@ -2570,6 +2575,7 @@ func _update_animation(moving: bool, delta: float) -> void:
 		sprite.speed_scale *= _ground_scale # wading through tall grass: shorter, slower steps
 	var anim := StringName(gait + "_" + facing) if moving else idle_animation()
 	if moving and combat_stance and not _sprinting:
+		sprite.speed_scale *= 1.0 + 0.45 * clampf((float(_combat_move(velocity if velocity.length() > 1.0 else facing_vector(facing))["speed"]) - 0.6) / 0.4, 0.0, 1.0) # (his feet keep up)
 		anim = _combat_move(velocity if velocity.length() > 1.0 else facing_vector(facing))["anim"]
 		gait = String(anim).trim_suffix("_" + String(facing))
 	if sprite.animation == anim:

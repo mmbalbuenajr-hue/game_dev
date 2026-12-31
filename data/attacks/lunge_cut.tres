@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_mcun0"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_pj8m2"]
+
+[resource]
+script = ExtResource("1_mcun0")
+id = &"lunge_cut"
+display_name = "Long Lunge"
+description = "The last blow of the row: a long step, and the point goes through everyone in line."
+animation = &"lunge_cut"
+speed_scale = 0.72
+events = {
+2: [&"dust"],
+3: [&"whoosh"]
+}
+sound = &"skill_thrust"
+trail_frames = Vector2i(2, 4)
+trail_color = Color(0.9, 0.95, 1, 1)
+armor_sparks = true
+damage_scale = 2.1
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 22.0
+armor_penetration = 0.5
+stagger_power = 2.0
+knockback = 160.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 50.0
+width = 9.0
+sweep = PackedFloat32Array()
+move_distance = 20.0
+move_frames = Vector2i(2, 3)
+stamina_cost = 5.0
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.1
+camera_shake = 2.2

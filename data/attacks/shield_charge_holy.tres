@@ -12,7 +12,7 @@ description = "Run behind your shield and ram everyone in front of you. Every fo
 input = &"skill"
 source = 1
 animation = &"shield_charge"
-speed_scale = 0.72
+speed_scale = 0.9
 events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]

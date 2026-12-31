@@ -32,6 +32,11 @@ static func any(rng: RandomNumberGenerator, zone: int = 2) -> int:
 	return fits[rng.randi() % fits.size()] if not fits.is_empty() else 0
 
 
+## Both in one number, as it travels (Goblin's meta "elite", co-op).
+static func code(i: int, deep: int) -> int:
+	return i | (deep << 5)
+
+
 static func named(name_: String) -> int:
 	for i in range(1, ALL.size()):
 		if ALL[i]["name"] == name_:
@@ -40,7 +45,20 @@ static func named(name_: String) -> int:
 
 
 ## The kind's data with what being this elite changes (made once each).
-static func lift(d: MonsterData, i: int) -> MonsterData:
+## `deep` 0..3: how deep in a giant's land he lives (Lairland.depth): harder and stronger, whoever he is.
+static func lift(d: MonsterData, i: int, deep: int = 0) -> MonsterData:
+	if deep > 0:
+		var own := [d, -deep]
+		if not _lifted.has(own):
+			var h := d.duplicate() as MonsterData
+			h.max_health = d.max_health * (1.0 + 0.3 * deep)
+			h.damage = d.damage * (1.0 + 0.14 * deep)
+			h.max_poise = d.max_poise * (1.0 + 0.12 * deep)
+			h.sizes = d.sizes * (1.0 + 0.03 * deep)
+			if deep >= 2:
+				h.display_name = "%s %s" % [["Hardened", "Dread"][deep - 2], d.display_name]
+			_lifted[own] = h
+		d = _lifted[own]
 	if i <= 0 or i >= ALL.size():
 		return d
 	var key := [d, i]

@@ -58,8 +58,8 @@ func _lairland() -> void:
 		var id := "land_%s_" % Lairland.LANDS[s["boss"]]["id"]
 		var share: Array = []
 		var stage: Array = []
-		for ring: Vector2 in [Vector2(14, 28), Vector2(28, 42), Vector2(42, 68)]:
-			ring *= float(Lairland.REACH.get(s["boss"], Lairland.FAR)) / Lairland.FAR
+		for ring: Vector2 in [Vector2(32, 52), Vector2(60, 84), Vector2(96, 124)]:
+			ring *= (Lairland.REACH.get(s["boss"], Vector2(Lairland.FAR, 0)) as Vector2).x / Lairland.FAR
 			var his := 0.0
 			var all := 0.0
 			var how := 0.0
@@ -76,11 +76,21 @@ func _lairland() -> void:
 								how += float((q[0] as String).right(1))
 			share.append(his / maxf(all, 1.0))
 			stage.append(how / maxf(his, 1.0))
-		_check((share[0] > 0.75 and share[0] > share[1] or s["boss"] == &"forgotten_knight") and share[1] > share[2] and share[2] > 0.03, "%s: its trees grow thicker toward the lair (%.2f %.2f %.2f)" % [s["boss"], share[2], share[1], share[0]])
+		_check((share[0] > 0.75 and share[0] > share[1] or s["boss"] == &"forgotten_knight") and share[1] > share[2] and share[2] > 0.01, "%s: its trees grow thicker toward the lair (%.2f %.2f %.2f)" % [s["boss"], share[2], share[1], share[0]])
 		# (the old graveyard keeps the trees it has)
 		_check(stage[0] > stage[1] and stage[1] > stage[2], "and stranger (%.1f %.1f %.1f)" % [stage[2], stage[1], stage[0]])
 		_check(Lairland.strength(mid) > 0.99 and Territory.people(mid + Vector2(16, 0)) == s["of"], "all of it is his there")
-	_check(lairs == 7 and Lairland.for_shader().size() == 7, "seven lairs have a land")
+	_check(lairs == 7 and Lairland.withers().size() == 7, "seven lairs have a land")
+	for b: Dictionary in GoblinCamp._big:
+		var free := 0
+		for k in 60: # there is room to fight him
+			var spot := Vector2(b["at"]) + Vector2.from_angle(TAU * k / 20.0) * GoblinCamp.ARENA * (0.25 + 0.27 * (k / 20))
+			free += 1 if gen.shore(spot) > 0.0 and not GoblinCamp.things_of(b).any(func(t: Array) -> bool: return (t[1] as Vector2 / 16.0).distance_to(spot) < 1.5) else 0
+		_check(free >= 54, "%s has a wide place of his own (%d of 60)" % [b["boss"], free])
+		_check(Lairland.depth(Vector2(b["at"])) == 3 and GoblinHordes.danger(Vector2(b["at"])) == 4, "the middle of it is the most dangerous")
+	var weak := load("res://data/monsters/skeleton.tres") as MonsterData
+	_check(Elites.lift(weak, 0, 3).max_health > weak.max_health * 1.8 and Elites.lift(weak, 0, 3).display_name.begins_with("Dread") and Elites.lift(weak, 0, 0) == weak, "deep in it they are harder")
+	_check(Elites.code(6, 3) & 31 == 6 and Elites.code(6, 3) >> 5 == 3, "both travel in one number")
 	_check(Lairland.strength(Vector2(136, 108)) == 0.0 and Lairland.tinted(Vector2(136, 108)) == Color.WHITE, "the town is as it always was")
 	_check(gen.chunk(Vector2i(9, 21))["props"].size() == gen.chunk(Vector2i(9, 21))["props"].size(), "and it is the same each time")
 

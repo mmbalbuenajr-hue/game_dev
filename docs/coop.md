@@ -52,9 +52,9 @@ other code polls (T would speed time up). New emote: its picture in `SpeechBubbl
 
 ## Pings
 
-**Alt + left click** marks the spot ("Look here"; on a monster "Attack the wolf!"). Held, or pulled away, it opens a wheel of eight:
+**A click on the wheel** (or the key chosen on the menu's Keys page) marks the spot ("Look here"; on a monster "Attack the wolf!"). Held, or pulled away, it opens a wheel of eight:
 danger, attack, on my way, meet here, help, go back, what is this, look here. Letting go in the middle says "look here"; right click or
-Esc takes it back. Alt + click on the open world map marks a spot there. A mark lies on the ground for 7 s, follows a monster, a hunter or
+Esc takes it back. A click with the wheel on the open world map marks a spot there. A mark lies on the ground for 7 s, follows a monster, a hunter or
 one of the townsfolk, shows at the edge of the screen when it is out of view, on the minimap and the world map, and as a line in the chat.
 Three quickly, then one every 1.5 s; each hunter has at most three marks.
 

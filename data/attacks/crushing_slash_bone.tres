@@ -11,7 +11,7 @@ id = &"crushing_slash_bone"
 display_name = "Bone Slash"
 description = "Bones burst out of the ground. Splinters stick in the armor of foes and make it weaker. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

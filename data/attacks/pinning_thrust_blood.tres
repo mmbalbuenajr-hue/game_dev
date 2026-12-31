@@ -13,7 +13,7 @@ display_name = "Blood Needle"
 description = "One quick thrust at the first foe in line. A deep wound. The foe bleeds, and the thrust gives you some health."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

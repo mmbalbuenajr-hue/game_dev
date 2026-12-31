@@ -10,7 +10,7 @@ script = ExtResource("2_3t4vo")
 id = &"vengeful_counter_water"
 display_name = "Vengeful Tide"
 animation = &"vengeful_counter"
-speed_scale = 0.85
+speed_scale = 1.062
 events = {
 0: [&"counter_slash"]
 }

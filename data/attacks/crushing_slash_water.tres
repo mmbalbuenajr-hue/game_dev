@@ -11,7 +11,7 @@ id = &"crushing_slash_water"
 display_name = "Tide Slash"
 description = "A wave runs ahead of the blade. It pushes foes back and leaves them wet and slow. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

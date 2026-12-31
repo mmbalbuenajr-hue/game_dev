@@ -11,7 +11,7 @@ id = &"crushing_slash_holy"
 display_name = "Slash of Dawn"
 description = "Light breaks out of the ground. Foes it hits can't see for a moment, and stop. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

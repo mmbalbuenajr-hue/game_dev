@@ -11,7 +11,7 @@ id = &"crushing_slash_blood"
 display_name = "Blood Slash"
 description = "The cut opens the ground red. Foes in its way keep bleeding, and each one gives you back a little health. Like every Crushing Slash it also splits armor."
 animation = &"crushing_slash"
-speed_scale = 1.25
+speed_scale = 1.562
 events = {
 5: [&"windup_peak"],
 6: [&"whoosh"],

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_yc8be"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_sgtuv"]
+
+[resource]
+script = ExtResource("1_yc8be")
+id = &"quick_thrust"
+display_name = "Quick Thrust"
+description = "The point goes out past the shield's edge. Far, narrow, and through armor."
+animation = &"quick_thrust"
+speed_scale = 0.74
+sound = &"skill_thrust"
+trail_frames = Vector2i(3, 4)
+trail_color = Color(0.9, 0.95, 1, 1)
+armor_sparks = true
+damage_scale = 1.25
+damage_split = {
+&"pierce": 1.0
+}
+armor_penetration = 0.4
+stagger_power = 1.4
+knockback = 80.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 1
+reach = 38.0
+width = 8.0
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(3, 4)
+stamina_cost = 5.0
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.06
+camera_shake = 1.0

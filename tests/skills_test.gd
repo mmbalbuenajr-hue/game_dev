@@ -124,7 +124,7 @@ func _general() -> void:
 	var all := player.skills()
 	_check(all.size() == 10 and all.map(func(a: AttackData) -> StringName: return a.id).slice(4) == [&"shield_charge", &"pinning_thrust", &"iron_bulwark", &"execution", &"vengeful_guard", &"rallying_blade"], "they stand on the keys 5 to 0")
 	var rests := [7.0, 5.0, 10.0, 12.0, 9.0, 15.0]
-	var times := [[0.9, 1.2], [0.65, 0.85], [0.7, 0.9], [1.1, 1.4], [0.8, 1.6], [0.8, 1.0]]
+	var times := [[0.72, 0.96], [0.52, 0.68], [0.56, 0.72], [0.88, 1.12], [0.8, 1.6], [0.64, 0.8]]
 	for i in 6:
 		var a := all[4 + i]
 		await _fresh()
@@ -301,7 +301,7 @@ func _execution() -> void:
 	await _fresh()
 	a = _foe(0, 32)
 	_use(EXECUTION)
-	await create_timer(0.4).timeout
+	await create_timer(0.3).timeout
 	player.take_hit(10.0, player.global_position + Vector2(30, 0), a)
 	_check(not player.is_attacking() and _harm(a) == 0.0, "a blow in his long wind-up stops it")
 	await create_timer(1.2).timeout

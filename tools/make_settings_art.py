@@ -204,6 +204,7 @@ ICONS = {
               "...CC...C..", "....C......"],
     "controls": [".CCCCCCCCC.", "C.........C", "C.C.C.C.C.C", "C.........C", "C..C.C.C..C", "C.........C", "C..CCCCC..C",
                  "C.........C", ".CCCCCCCCC."],
+    "keys": ["CCCCCCCCCCC", "CDDDDDDDDDC", "CDCCCCCCCDC", "CDCKKCKKCDC", "CDCKKKKCCDC", "CDCKKCKKCDC", "CDCCCCCCCDC", "CDDDDDDDDDC", "CCCCCCCCCCC"],
     "combos": ["S.........S", "SS.......SS", ".SS.....SS.", "..SS...SS..", "...SS.SS...", "....SSS....", "...SS.SS...",
                "D.SS...SS.D", ".DS.....SD.", ".BD.....DB.", "B..D...D..B"],
     "monsters": ["CC.......CC", "CDC.....CDC", "CDDCCCCCDDC", ".CDDDDDDDC.", ".CDDDDDDDC.", ".CRDDDDDRC.", "..CDDDDDC..",

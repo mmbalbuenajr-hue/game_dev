@@ -13,7 +13,7 @@ display_name = "Venom Needle"
 description = "One quick thrust at the first foe in line. Venom goes straight into the wound. The foe is poisoned for a long time."
 input = &"skill"
 animation = &"pin_thrust"
-speed_scale = 0.74
+speed_scale = 0.925
 events = {
 1: [&"pin_thrust"],
 3: [&"windup_peak"]

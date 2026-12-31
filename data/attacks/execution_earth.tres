@@ -12,7 +12,7 @@ display_name = "Stone Verdict"
 description = "A leap and one great blow, very strong against a foe whose guard is broken. The earth breaks open round the blow. Foes near it lose their balance."
 input = &"skill"
 animation = &"execution"
-speed_scale = 0.68
+speed_scale = 0.85
 events = {
 1: [&"execution"],
 3: [&"windup_peak"]

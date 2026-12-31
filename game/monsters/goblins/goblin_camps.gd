@@ -214,7 +214,7 @@ func _move_in(s: Dictionary) -> void:
 				if spawner.is_free(spot):
 					break
 		var special := Elites.any(_rng, s["zone"]) if out.size() < 6 and _rng.randf() < 0.05 * float(s["tier"]) and not out.any(func(o: Goblin) -> bool: return o.elite > 0) else 0
-		var g := spawner.spawn(kind, spot, -1, special) as Goblin
+		var g := spawner.spawn(kind, spot, -1, Elites.code(special, Lairland.depth(spot / 16.0))) as Goblin
 		g.band = 100000 + i
 		g.duty = duty
 		g.post = spot
@@ -251,7 +251,7 @@ static func _place(kind: MonsterData) -> StringName:
 ## A lair's giant: there before anybody comes, waiting.
 func _lord(s: Dictionary, d: MonsterData, spawner: MonsterSpawner) -> void:
 	var i: int = s["i"]
-	var at := GoblinCamp.middle(s) + Vector2(0, 70 if s["plan"] == "large" else 6 if s["plan"] == "lair" else 0)
+	var at := GoblinCamp.middle(s) + Vector2(0, 20 if s["plan"] == "warcamp" else 6 if s["plan"] == "lair" else 0)
 	var g := spawner.spawn(d, at) as Goblin
 	g.band = 100000 + i
 	g.home = at
@@ -289,7 +289,7 @@ func _come_out(s: Dictionary) -> void:
 	var kind := load(KIND % LEADERS[s["of"]][1 if int(s["size"]) == 2 else 0]) as MonsterData
 	if not GoblinMoves.fetch(kind):
 		return
-	var g := spawner.spawn(kind, tent + Vector2(0, 12), -1, 0 if kind.is_boss else Elites.any(_rng)) as Goblin
+	var g := spawner.spawn(kind, tent + Vector2(0, 12), -1, 0 if kind.is_boss else Elites.code(Elites.any(_rng), Lairland.depth(tent / 16.0))) as Goblin
 	g.band = 100000 + i
 	g.home = GoblinCamp.middle(s) + Vector2(0, 20)
 	_chief[i] = g
