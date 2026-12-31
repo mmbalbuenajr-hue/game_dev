@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 57
+const PROTOCOL := 58
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -899,6 +899,9 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 				club.remote(sender, String(args[0]), args[1])
 		&"duel": # [what, more]: a match between two hunters (ConquestDuels)
 			ConquestDuels.of(tree).hear(sender, String(args[0]), args[1])
+		&"spar": # [what, more]: a duel with steel between two hunters (KnightDuels)
+			if KnightDuels.now and args.size() == 2 and args[0] is String and args[1] is Array:
+				KnightDuels.now.hear(sender, args[0], args[1])
 		# --- the world
 		&"broke": # [place, tool, from, did it break]
 			(tree.get_first_node_in_group(&"harvesting") as Harvesting).remote_hit(args[0], args[1], args[2], args[3])

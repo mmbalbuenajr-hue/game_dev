@@ -42,6 +42,8 @@ func _process(delta: float) -> void:
 	var under := get_parent().get_node_or_null(^"SeasonButtons") as Control
 	if under:
 		position = Vector2(9, under.position.y + under.size.y + 6.0).round()
+	if Coop.active(): # under the other hunters' names
+		position.y = maxf(position.y, 78.0 + 20.0 * Coop.me.others().size())
 	queue_redraw()
 
 

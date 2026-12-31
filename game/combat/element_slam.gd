@@ -115,7 +115,7 @@ func is_inside(at: Vector2, more: float = 5.0) -> bool:
 
 func foes() -> Array[Monster]:
 	var out: Array[Monster] = []
-	for n in get_tree().get_nodes_in_group(&"monster"):
+	for n in AttackResolver.foes(get_tree()):
 		var m := n as Monster
 		if m and m.state != Monster.State.DEAD and is_inside(m.global_position):
 			out.append(m)

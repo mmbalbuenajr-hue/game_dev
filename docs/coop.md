@@ -88,3 +88,12 @@ Connections are given `Coop.PATIENCE` (40 s) without a word before they count as
 ## Crown & Conquest
 `&"club"` carries the townsfolk's boxes, records, stock, tables, and a guest's matches and deals (`ConquestClub.remote`); `&"duel"` hunter against hunter (`ConquestDuels.hear`).
 `Coop.tell_to(peer, kind, args)` tells one hunter only: armies stay secret until both are ready.
+
+## Duels (steel)
+One against one, asked for like a game of Crown & Conquest: F beside another hunter (`HunterTalk`), "Let's fight a duel"; the other says yes there or on the plate at the top (`DuelInvite`, Enter).
+- `KnightDuels` (`game/net/knight_duels.gd`, `KnightDuels.now`): asking, the count of three, the fight, the end, the score since they met. Messages `&"spar"` go straight between the two PCs.
+- A ring of 150 px (`DuelRing`) with their colours; who is outside for 4 s loses. Who is down to nothing gives up on one knee (`Player.take_damage` stops at 1): nobody dies, both get back the health they came with. No potions, no food. All skills are ready at the start.
+- Each PC puts a `KnightFoe` (a `Monster` that is never seen, group `foe_knight`, not `monster`) where the other stands; `AttackResolver.foes()` gives it to every attack, skill and field. What it receives goes to the other PC, where `Player.take_hit` decides (dash, shield, guard, armor) and says what it did. **New attacks must look for foes with `AttackResolver.foes(tree)`**, never through group `monster`.
+- Balance: `HARM` 1.2, a flinch at most every 1.5 s, a stun (Shield Slam) is 0.7 s on one knee, at most every 7 s, slows chill him for a moment.
+- Screen: `DuelBars`. Others near see the ring and are told who won.
+- Test: `python3 tests/run_coop_test.py steel` (STEEL TEST: PASS; `shots` for pictures).

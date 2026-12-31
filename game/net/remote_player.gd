@@ -170,7 +170,7 @@ func _draw_label() -> void:
 	_label.draw_string_outline(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0, 0, 0, 0.8))
 	_label.draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color())
 	var me := get_tree().get_first_node_in_group(&"player") as Player
-	if me and not me.talking and HunterTalk.beside(me) == self:
+	if me and not me.talking and KnightDuels.now.phase == KnightDuels.Phase.NONE and HunterTalk.beside(me) == self:
 		WorldHint.draw_key(_label, Vector2(0, -46))
 	if health_share < 0.995:
 		_label.draw_rect(Rect2(-11, -35, 22, 4), Color(0.05, 0.04, 0.03, 0.9))

@@ -1,13 +1,14 @@
 class_name HunterTalk
 extends Conversation
 ## F beside another hunter (co-op): the same close view as with the townsfolk (Conversation), with what one hunter may ask another:
-## a game of Crown & Conquest, wherever they stand, or to look on at his. The answer comes from the other PC (ConquestDuels).
+## a duel with steel (KnightDuels), a game of Crown & Conquest, wherever they stand, or to look on at his. The answer comes from the other PC (ConquestDuels).
 ## In the HUD, made by Main; group hunter_talk.
 
 const REACH := 26.0 ## px
 
 var peer: int = 0
 var _waiting: bool = false
+var _steel_waits: bool = false
 
 
 static func of(tree: SceneTree) -> HunterTalk:
@@ -28,7 +29,7 @@ func _duels() -> ConquestDuels:
 ## The hunter within reach of him, null: none.
 static func beside(player: Player) -> RemotePlayer:
 	var best: RemotePlayer = null
-	if not Coop.active() or player == null or player.on_boards or player.is_riding() or player.in_boat():
+	if not Coop.active() or player == null or player.on_boards or player.is_riding() or player.in_boat() or KnightDuels.fights(player):
 		return null
 	for row: Array in Coop.me.others():
 		var b := row[3] as RemotePlayer
@@ -54,6 +55,7 @@ func interact(player: Player) -> bool:
 	_player = player
 	peer = other.peer
 	_waiting = false
+	_steel_waits = false
 	_step_in(other.knight)
 	visible = true
 	_open_words()
@@ -61,6 +63,9 @@ func interact(player: Player) -> bool:
 
 
 func _open_words() -> void:
+	if KnightDuels.now.asked_by == peer:
+		_say("%s wants to fight a duel with you. Nobody dies: who is down first gives up." % _name_of())
+		return
 	var stage := _duels().stage_of(peer)
 	if stage and _duels().asked_by != peer:
 		_say(("%s is in the middle of a fight with %s!" if stage.is_fighting() else "%s and %s stand at the board.") % [_name_of(), _others_there(stage)])
@@ -105,7 +110,13 @@ func choices() -> Array[Dictionary]:
 	var d := _duels()
 	if step == "bye":
 		return out
-	if d.asked_by == peer:
+	var steel := KnightDuels.now
+	if steel.asked_by == peer:
+		out.append(_say_this("fight_yes", "Yes, let's fight!", "sword", true))
+		out.append(_say_this("fight_no", "Not now, sorry.", "cross"))
+	elif steel.asking == peer:
+		out.append(_say_this("fight_cancel", "Never mind.", "cross"))
+	elif d.asked_by == peer:
 		out.append(_say_this("accept", "Yes, let's play!", "crown", true))
 		out.append(_say_this("refuse", "Not now, sorry.", "cross"))
 	elif d.asking == peer:
@@ -117,6 +128,8 @@ func choices() -> Array[Dictionary]:
 		if stage:
 			out.append(_say_this("score", "Who is winning?", "book"))
 		elif d.asking == 0 and d.asked_by == 0:
+			if steel.is_free(_player) and steel.asking == 0 and steel.asked_by == 0:
+				out.append(_say_this("fight", "Let's fight a duel, one against one.", "sword"))
 			out.append(_say_this("play", "Let's play Crown & Conquest.", "crown"))
 			out.append(_say_this("more", "Let's play it with more people.", "crown"))
 		if stage == null and not _his_match().is_empty():
@@ -135,7 +148,22 @@ func _his_match() -> Dictionary:
 
 func choose(id: String) -> void:
 	var d := _duels()
+	var steel := KnightDuels.now
 	match id:
+		"fight":
+			steel.challenge(peer)
+			_steel_waits = steel.asking == peer
+			_say("You ask %s for a duel. Wait for the answer." % _name_of())
+		"fight_yes":
+			steel.reply(true)
+			close()
+		"fight_no":
+			steel.reply(false)
+			_say("Another time, then.")
+		"fight_cancel":
+			_steel_waits = false
+			steel.cancel()
+			_say("Another time, then.")
 		"play":
 			d.challenge(peer)
 			_waiting = d.asking == peer
@@ -171,9 +199,12 @@ func _go_on(_delta: float) -> void:
 	if _waiting and d.asking != peer: # (a yes opens the board, and that closes this)
 		_waiting = false
 		_say("%s can't play now." % _name_of())
+	if _steel_waits and KnightDuels.now.asking != peer: # (a yes starts the duel, and that closes this)
+		_steel_waits = false
+		_say("%s does not want to fight now." % _name_of())
 	var now := choices()
 	if now.size() != _list.size() or now[0]["id"] != _list[0]["id"]: # he has asked, or is playing
-		if _duels().asked_by == peer:
+		if _duels().asked_by == peer or KnightDuels.now.asked_by == peer:
 			_open_words()
 		_list = now
 		_at = 0

@@ -532,7 +532,7 @@ func _potion_index_for(event: InputEvent) -> int:
 ## Drinks potion `index`: one charge, then it restores its vital over its seconds (sparkles, a gulp).
 ## Not with no charges left, on its cooldown, knocked out, or when that vital is already full.
 func drink_potion(index: int) -> bool:
-	if index < 0 or index >= potions.size() or potions[index] == null or _knocked_out > 0.0:
+	if index < 0 or index >= potions.size() or potions[index] == null or _knocked_out > 0.0 or KnightDuels.fights(self):
 		return false
 	var potion := potions[index]
 	if potion_charges(index) <= 0 or potion_cooldown_left(index) > 0.0 or _vital_full(potion.stat):
@@ -553,7 +553,7 @@ func drink_potion(index: int) -> bool:
 
 ## Eats one of `item` from the bag: health and stamina back over EAT_SECONDS. Not when he needs neither.
 func eat(item: ItemData) -> bool:
-	if item == null or not item.is_food() or _eating > 0.0 or _knocked_out > 0.0:
+	if item == null or not item.is_food() or _eating > 0.0 or _knocked_out > 0.0 or KnightDuels.fights(self):
 		return false
 	var hungry := (item.eat_health > 0.0 and not _vital_full(&"health")) or (item.eat_stamina > 0.0 and not _vital_full(&"stamina"))
 	if not hungry and item.meal.is_empty():
@@ -1126,7 +1126,27 @@ func _take_guarded(amount: float, from: Vector2, attacker: Monster) -> float:
 
 ## A light blow doesn't throw him out of what he does while something steadies him.
 func _shrugs_off(dealt: float) -> bool:
-	return dealt < max_health * 0.4 * boons.modifier(&"stagger")
+	return dealt < max_health * 0.4 * boons.modifier(&"stagger") or (KnightDuels.fights(self) and not KnightDuels.now.flinches())
+
+
+## A push from outside (a duel's hard blow).
+func shove(way: Vector2) -> void:
+	_knock = way
+
+
+## Down on one knee for `seconds`.
+func fall_to_knee(seconds: float) -> void:
+	_guard_broken = seconds
+	_fall_to_knee()
+
+
+func chill(seconds: float) -> void:
+	_chill = maxf(_chill, seconds)
+
+
+## All his skills can be used again.
+func rest_skills() -> void:
+	_skill_rest.clear()
 
 
 ## The side of a monster that is turned to him, wherever it stands (a sweep).
@@ -1591,6 +1611,11 @@ func spend_stamina(amount: float, force: bool = false) -> bool:
 
 ## Takes damage straight (no armor, no knockback). Health doesn't go below 0.
 func take_damage(amount: float) -> void:
+	if health - amount < 1.0 and KnightDuels.fights(self): # nobody dies in a duel
+		health = 1.0
+		vitals_changed.emit()
+		KnightDuels.now.yield_up("down")
+		return
 	health = clampf(health - amount, 0.0, max_health)
 	vitals_changed.emit()
 	if health <= 0.0 and _knocked_out <= 0.0:

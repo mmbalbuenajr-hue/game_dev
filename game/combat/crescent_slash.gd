@@ -229,7 +229,7 @@ func _leap() -> void:
 	var had: Array[Monster] = cut.duplicate()
 	for from in cut:
 		var next: Monster = null
-		for n in get_tree().get_nodes_in_group(&"monster"):
+		for n in AttackResolver.foes(get_tree()):
 			var m := n as Monster
 			if m and m.state != Monster.State.DEAD and not had.has(m) and m.global_position.distance_to(from.global_position) < LEAP \
 					and (next == null or m.global_position.distance_squared_to(from.global_position) < next.global_position.distance_squared_to(from.global_position)):

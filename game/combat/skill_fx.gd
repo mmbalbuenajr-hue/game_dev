@@ -209,7 +209,7 @@ func strike_one(m: Monster, from: Vector2) -> void:
 ## The storm goes on from `from` to the nearest others it hasn't had.
 func leap(from: Monster, many: int, far: float = 66.0) -> void:
 	var near: Array[Monster] = []
-	for n in get_tree().get_nodes_in_group(&"monster"):
+	for n in AttackResolver.foes(get_tree()):
 		var m := n as Monster
 		if m and m != from and m.state != Monster.State.DEAD and not m in struck and m.global_position.distance_to(from.global_position) < far:
 			near.append(m)

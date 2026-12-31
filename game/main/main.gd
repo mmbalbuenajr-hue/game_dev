@@ -41,6 +41,8 @@ func _ready() -> void:
 	get_node(^"HUD").add_child(DuelInvite.new())
 	get_node(^"HUD").add_child(DuelLobby.new())
 	add_child(ConquestDuels.new())
+	add_child(KnightDuels.new())
+	get_node(^"HUD").add_child(DuelBars.new())
 	get_node(^"HUD").add_child(MealBadge.new())
 	get_node(^"HUD").add_child(BoonBadge.new())
 	get_node(^"HUD").add_child(ChatBox.new())

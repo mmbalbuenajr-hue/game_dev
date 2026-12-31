@@ -5,7 +5,15 @@ extends RefCounted
 ## that reached a target, an area burst and every tick of a persistent zone. Targets are nodes in group
 ## `monster` with defense() and receive_hit() (Monster); damage always goes through DamageCalc.
 
+const KNIGHTS := &"foe_knight" ## the hunter he has a duel with (KnightFoe)
 const SAMPLES := 6 ## points per side tried over a hit area
+
+
+## Everybody a hunter's blow can meet: the monsters, and in a duel the other hunter.
+static func foes(tree: SceneTree) -> Array[Node]:
+	var out := tree.get_nodes_in_group(&"monster")
+	out.append_array(tree.get_nodes_in_group(KNIGHTS))
+	return out
 
 
 ## Monsters inside `attack`'s shape from `origin` along `aim` (unit vector). For CIRCLE the origin is
@@ -14,7 +22,7 @@ static func targets(tree: SceneTree, attack: AttackData, origin: Vector2, aim: V
 		radius_override: float = -1.0) -> Array[Monster]:
 	var found: Array[Monster] = []
 	var reach := attack.reach if radius_override < 0.0 else radius_override
-	for node: Node in tree.get_nodes_in_group(&"monster"):
+	for node: Node in foes(tree):
 		var m := node as Monster
 		if m == null or m.state == Monster.State.DEAD:
 			continue
