@@ -220,7 +220,7 @@ func _troll() -> void:
 
 
 func _giants() -> void:
-	for id: String in ["forgotten_knight", "orc_overlord", "ancient_treant", "spider_broodmother", "ancient_grizzly", "ancient_shellback", "drowned_king"]:
+	for id: String in OS.get_cmdline_user_args() if not OS.get_cmdline_user_args().is_empty() else ["forgotten_knight", "orc_overlord", "ancient_treant", "spider_broodmother", "ancient_grizzly", "ancient_shellback", "drowned_king"]:
 		await _clear()
 		var d := load("res://data/monsters/%s.tres" % id) as MonsterData
 		var at := player.global_position
@@ -242,7 +242,7 @@ func _giants() -> void:
 			if i % 200 == 199: # (he is thrown about, and comes back)
 				player.global_position = at + Vector2.from_angle(i) * 60.0
 		_check(phases.size() == 3 and used.has(g.opens[2]) and used.has(g.opens[3]) and used.size() >= d.moves.size() - 2, "%s: three phases, %d of %d moves %s" % [d.display_name, used.size(), d.moves.size(), str(used.keys())])
-		_check(g.global_position.distance_to(at) < 760.0, "it stays about (%.0f)" % g.global_position.distance_to(at))
+		_check(g.global_position.distance_to(g.home) < 760.0, "it stays about (%.0f from its place, he is %.0f away from it, state %d)" % [g.global_position.distance_to(g.home), g.global_position.distance_to(player.global_position), g.state])
 		g.take_hit(1e8, at)
 		for i in 10:
 			await physics_frame

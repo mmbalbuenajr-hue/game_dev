@@ -54,6 +54,7 @@ var _open: float = 0.0 ## s his shield is down
 var _turn: int = 1
 var _wait: float = 0.0
 var _leg: int = 0
+var _flew: bool = false
 var _raged: bool = false
 var _notice: float = -1.0
 var _stuck_for: float = 0.0
@@ -654,9 +655,14 @@ func _attacking(delta: float) -> void:
 		var keep := _aim
 		_face(_aim)
 		_aim = keep
-	if _move.kind in [MonsterMove.Kind.LEAP, MonsterMove.Kind.GLIDE] and _clip.air.size() == 2 and _clock >= float(_clip.air[0]) and _clock <= float(_clip.air[1]):
-		var left := maxf((float(_clip.air[1]) - _clock) / _pace(), 0.02)
-		_knock = (_spot - global_position) / left
+	if _move.kind in [MonsterMove.Kind.LEAP, MonsterMove.Kind.GLIDE] and _clip.air.size() == 2 and _clock >= float(_clip.air[0]):
+		if _clock <= float(_clip.air[1]):
+			var left := maxf((float(_clip.air[1]) - _clock) / _pace(), 0.02)
+			_knock = ((_spot - global_position) / left).limit_length(900.0)
+			_flew = true
+		elif _flew: # (down: he stands where he came down, whatever held him up on the way)
+			_flew = false
+			_knock = Vector2.ZERO
 	while _landed < hits.size() and _clock >= hits[_landed]:
 		_landed += 1
 		_cue()

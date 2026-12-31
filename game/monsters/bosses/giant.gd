@@ -20,11 +20,50 @@ var _step_was: int = 0
 
 func _ready() -> void:
 	super()
+	add_to_group(&"night_light")
 	_still = "vigil"
 	_do("vigil")
 	watch = Vector2(0, 1)
 	_face(watch)
 	duty = Duty.GUARD
+
+
+var _glow: PointLight2D ## by night, and only while it is seen
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	var clock := get_node_or_null(^"/root/GameClock")
+	var dark := float(clock.call(&"darkness")) if clock and rig else 0.0
+	if dark < 0.05:
+		if _glow:
+			_glow.enabled = false
+		return
+	if _glow == null:
+		_glow = PointLight2D.new()
+		var g := GradientTexture2D.new()
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(0.5, 0.0)
+		g.width = 128
+		g.height = 128
+		var c := Gradient.new()
+		c.set_color(0, Color.WHITE)
+		c.set_color(1, Color(1, 1, 1, 0))
+		g.gradient = c
+		_glow.texture = g
+		_glow.texture_scale = 4.6
+		_glow.color = Color("c8d4f0").lerp(name_color, 0.35)
+		_glow.position = Vector2(0, -60)
+		add_child(_glow)
+	_glow.enabled = true
+	var want := 0.0 if state == State.DEAD else (0.5 if _sleeping else 1.15)
+	_glow.energy = move_toward(_glow.energy, want * dark, delta * 0.8)
+
+
+## By night there is a glimmer round it, more once it is awake: nobody can fight what he can't see.
+func night_light() -> Vector2:
+	return Vector2.ZERO if state == State.DEAD else Vector2(120.0, 0.45) if _sleeping else Vector2(215.0, 0.85)
 
 
 ## It is there whether anybody looks or not: it doesn't look about.
