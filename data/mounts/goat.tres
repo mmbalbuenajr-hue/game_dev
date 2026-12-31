@@ -24,3 +24,4 @@ art = ""
 sheet = ""
 call_sound = &"goat_bleat"
 rest_sound = &"goat_bleat"
+glow = Color(0.8118, 0.8941, 0.9333, 1)

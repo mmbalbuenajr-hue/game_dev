@@ -236,6 +236,66 @@ func _run() -> void:
 	check(smelt and BeastSense.of(p)._left <= 0.0, "  on another beast he smells nothing any more")
 	chests.marks.clear()
 	b = await _up(&"pig")
+	# --- H: there at once, home again, another one while he rides
+	p.mount.set_down()
+	_go(open)
+	await create_timer(0.5).timeout
+	st.mine().global_position = open + Vector2(900, 0)
+	MountWheel.of(self).press() # (tapped: H isn't down any more)
+	await create_timer(0.15).timeout
+	check(p.beckoning, "H: he whistles")
+	await create_timer(0.9).timeout
+	check(p.is_riding() and p.mount.data.id == &"pig" and not p.beckoning and p.global_position.distance_to(open) < 4.0, "  and sits on it, from far off")
+	check(p.mount.formed == 1.0 and p.mount._back.material == null and get_nodes_in_group(&"mount_ground").size() == 1, "  all of it is there, once")
+	p.mount.stamina = 41.0
+	(p.mount as Beast).rests = 5.0
+	Input.action_press("move_right")
+	Input.action_press("sprint")
+	await create_timer(0.7).timeout
+	var fast := p.velocity.length()
+	check(MountCall.go(p, &"stag") and p.mount.data.id == &"stag" and p.velocity.length() > fast * 0.95, "another one in the middle of a gallop (%d px/s)" % fast)
+	await create_timer(0.7).timeout
+	check(MountCall.go(p, &"griffin") and p.mount.data.id == &"griffin" and st.called == &"griffin", "  the griffin too")
+	check(not MountCall.go(p, &"griffin"), "  not the one he sits on")
+	await create_timer(0.7).timeout
+	MountCall.go(p, &"pig")
+	check(p.mount.stamina < 80.0 and (p.mount as Beast).rests > 2.0, "changing about doesn't rest them (%d, %.1f s)" % [p.mount.stamina, (p.mount as Beast).rests])
+	Input.action_release("move_right")
+	Input.action_release("sprint")
+	await create_timer(1.2).timeout
+	check(get_nodes_in_group(&"mount_griffin").size() == 1 and (get_first_node_in_group(&"mount_griffin") as Mount).global_position.distance_to(Stable.place(0, &"griffin")) < 60.0, "  the griffin is back at its nest")
+	MountCall.go(p)
+	await create_timer(1.1).timeout
+	check(not p.is_riding() and st.mine().global_position.distance_to(st.mine().home) < 60.0, "H in the saddle: down, and it goes home")
+	MountCall.go(p, &"wolf")
+	await create_timer(0.15).timeout
+	p._invulnerable = 0.0
+	p.take_hit(6.0, p.global_position + Vector2(20, 0))
+	await create_timer(0.8).timeout
+	check(not p.is_riding() and not p.beckoning, "a blow breaks the call off")
+	p.health = p.max_health
+	p._reacting = 0.0
+	var shore := p.global_position
+	_go(wet)
+	await create_timer(0.4).timeout
+	check(not MountCall.go(p, &"wolf") and MountCall.go(p, &"frog"), "in the water only the frog comes")
+	await create_timer(1.0).timeout
+	check(p.is_riding() and p.mount.data.id == &"frog", "  and carries him")
+	check(not MountCall.go(p, &"bear") and p.is_riding(), "  no bear there")
+	p.mount.set_down()
+	_go(Vector2(HomeStarter.DOORS[0]) * 16.0 + Vector2(16, -40))
+	await create_timer(0.3).timeout
+	check(not MountCall.go(p, &"wolf"), "not in a house")
+	_go(shore)
+	Input.action_press("whistle")
+	MountWheel.of(self).press()
+	await create_timer(0.35).timeout
+	var wheel := MountWheel.of(self)
+	check(wheel.open and MountWheel.all().size() == 12, "H held: the wheel, all twelve")
+	wheel.on = MountWheel.all().find(&"pig")
+	Input.action_release("whistle")
+	await create_timer(1.2).timeout
+	check(not wheel.open and p.is_riding() and p.mount.data.id == &"pig", "  let go on the pig: there it is")
 	# --- called, saved
 	p.mount.set_down()
 	b = st.mine() as Beast

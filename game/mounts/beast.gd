@@ -473,8 +473,9 @@ func follow(state: Array) -> void:
 			rider = owner_knight
 			rider.mount = self
 		else:
-			rider.mount = null
-			rider.sit_at(Vector2.INF)
+			if rider.mount == self:
+				rider.mount = null
+				rider.sit_at(Vector2.INF)
 			rider = null
 			_front.visible = false
 		owner_knight.refresh_held()

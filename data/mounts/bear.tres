@@ -30,3 +30,4 @@ sheet = ""
 hoof_sound = &"paw_step"
 call_sound = &"bear_roar"
 rest_sound = &"wolf_growl"
+glow = Color(1.0000, 0.6157, 0.2902, 1)

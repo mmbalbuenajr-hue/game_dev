@@ -12,6 +12,8 @@ const CHOICE: Array[StringName] = [&"horse", &"stag", &"wolf", &"bear", &"boar",
 const BOARD := Vector2(-64, 5) ## where the board with the horseshoe stands, from the stable's middle
 
 var chosen: StringName = &"horse"
+var called: StringName = &"horse" ## what H brings: the last he had, the griffin too
+var _tired: Dictionary = {} ## id -> [share of its breath, when its skill is ready, when it left], of those that are away
 var _hint: Node2D
 var _by: bool = false
 
@@ -103,12 +105,63 @@ func choose(id: StringName) -> bool:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	var at := was.home if was else place(0)
 	if was:
-		was.remove_from_group(&"mount")
-		was.remove_from_group(&"mount_ground")
+		_remember(was)
+		was.leave_groups()
 		was.queue_free()
 	chosen = id
-	player.get_parent().add_child(Mount.make(kind(id), player, at))
+	called = id
+	_make(id, player, at)
 	return true
+
+
+func _make(id: StringName, player: Player, at: Vector2) -> Mount:
+	var m := Mount.make(kind(id), player, at)
+	player.get_parent().add_child(m)
+	if _tired.has(id): # changing about doesn't rest them
+		var was: Array = _tired[id]
+		m.stamina = minf(m.data.max_stamina, float(was[0]) + (_now() - float(was[2])) * m.data.recovery)
+		if m is Beast:
+			(m as Beast).rests = maxf(0.0, float(was[1]) - _now())
+	return m
+
+
+## Seconds of play.
+func _now() -> float:
+	return Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
+
+
+func _remember(m: Mount) -> void:
+	var now := _now()
+	_tired[m.data.id] = [m.stamina, now + (m as Beast).rests if m is Beast else now, now]
+
+
+## `id` comes to be under him at once, wherever it was (MountCall). What he rode goes: a griffin or a ground mount whose place is not needed home, else for good.
+func bring(p: Player, id: StringName) -> Mount:
+	var rode := p.mount
+	var speed := p.velocity
+	var way := p.facing
+	var from := p._saddle
+	if rode:
+		rode._let_go()
+	var flies := kind(id).flies
+	var was := get_tree().get_first_node_in_group(&"mount_griffin") as Mount if flies else mine()
+	var home := was.home if was else place(0, id)
+	if was:
+		_remember(was)
+		was.vanish()
+	var m := _make(id, p, home)
+	m.global_position = p.global_position
+	m.facing = way
+	called = id
+	if not flies:
+		chosen = id
+	m.take_up(p, rode != null)
+	p.velocity = speed if rode else Vector2.ZERO
+	m.velocity = p.velocity
+	m.appear(from)
+	if rode and rode != was:
+		rode.vanish(true)
+	return m
 
 
 func interact(at: Vector2) -> bool:
@@ -119,12 +172,13 @@ func interact(at: Vector2) -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"chosen": chosen, "mount": mine().save_state()}
+	return {"chosen": chosen, "called": called, "mount": mine().save_state()}
 
 
 func load_state(state: Dictionary) -> void:
 	if state.has("chosen"):
 		choose(StringName(state["chosen"]))
+	called = StringName(state.get("called", chosen))
 	mine().load_state(state.get("mount", state)) # (before there was a choice it was the horse's own)
 
 

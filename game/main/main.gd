@@ -47,6 +47,7 @@ func _ready() -> void:
 	get_node(^"HUD").add_child(BoonBadge.new())
 	get_node(^"HUD").add_child(ChatBox.new())
 	get_node(^"HUD").add_child(Pings.new())
+	get_node(^"HUD").add_child(MountWheel.new())
 	get_node(^"HUD").add_child(BossBar.new())
 	var field := TownField.new()
 	map.add_child(field)

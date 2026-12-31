@@ -277,6 +277,7 @@ var combat_stance: bool = false
 ## Set by the fishing (Fishing node, game/fishing/fishing_controller.gd) while a cast is out: he stays
 ## planted, ignores walking, dashing and interacting, and leaves his body animation to it.
 var fishing_lock: bool = false
+var beckoning: bool = false ## he whistles for a mount: planted (MountCall)
 ## The boat he is standing in (Boat, game/fishing/boat.gd), or null. Aboard, WASD rows it (Boat.row
 ## moves the hull and he stands on its seat): no walking, sprint, dash, combat stance or tool use;
 ## he may fish (deep water only from it). F takes him ashore.
@@ -462,13 +463,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if drink_potion(_potion_index_for(event)):
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"whistle"):
-		_whistle_for(&"mount_ground")
+		MountWheel.of(get_tree()).press()
 	elif event.is_action_pressed(&"saddlebags"):
 		SaddlebagPanel.toggle(self)
 	elif event.is_action_pressed(&"whistle_griffin"):
 		_whistle_for(&"mount_griffin")
 	elif event.is_action_pressed(&"interact"):
-		if not _using and not fishing_lock and interact_ahead():
+		if not _using and not fishing_lock and not beckoning and interact_ahead():
 			get_viewport().set_input_as_handled()
 
 
@@ -481,7 +482,7 @@ func _whistle_for(who: StringName) -> void:
 ## A left click on something in the world that answers clicks (group clickable, `click_at(world)`:
 ## the bonfire opens its fuel panel, the kiln does what F does). True when one took the click.
 func click_world(at: Vector2) -> bool:
-	if _knocked_out > 0.0 or fishing_lock or _using or _attack or is_flying():
+	if _knocked_out > 0.0 or fishing_lock or beckoning or _using or _attack or is_flying():
 		return false
 	for node: Node in get_tree().get_nodes_in_group(&"clickable"):
 		if node.has_method(&"click_at") and bool(node.call(&"click_at", at)):
@@ -2240,7 +2241,7 @@ func _physics_process(delta: float) -> void:
 		input = _go_where_led(delta)
 	_update_combat_timers(delta)
 	_let_go_of(delta)
-	if _using or _attack or (_reacting > 0.0 and mount == null) or _guard_broken > 0.0 or fishing_lock: # (his mount runs on)
+	if _using or _attack or (_reacting > 0.0 and mount == null) or _guard_broken > 0.0 or fishing_lock or beckoning: # (his mount runs on)
 		input = Vector2.ZERO # planted while swinging, staggered or fishing
 	if _blocking and weapon_class() and weapon_class().block_move_scale <= 0.0:
 		input = Vector2.ZERO # a weapon class that roots its block
@@ -2296,7 +2297,7 @@ func _physics_process(delta: float) -> void:
 		_follow_camera(delta)
 		_update_animation(false, delta)
 		return
-	if Input.is_action_just_pressed(&"dash") and not fishing_lock and not is_deaf():
+	if Input.is_action_just_pressed(&"dash") and not fishing_lock and not beckoning and not is_deaf():
 		dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 	if combat_stance and face_mouse_on_guard and not is_deaf() and not _attack and not is_dashing() and _reacting <= 0.0:
 		var to_mouse := get_global_mouse_position() - body_position()
@@ -2521,7 +2522,7 @@ func reset_idle_timer() -> void:
 
 
 func _update_animation(moving: bool, delta: float) -> void:
-	if fishing_lock:
+	if fishing_lock or beckoning:
 		return # the fishing poses him
 	if _kneel == 1 or (_kneel == 2 and not moving):
 		return # on his knee, or getting up from it (moving on cuts that short)

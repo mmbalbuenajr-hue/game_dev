@@ -12,7 +12,7 @@ const LIST: Array = [
 	"RIDING",
 	[[&"interact"], "Mount", "Beside your mount or griffin: up, and down again."],
 	[[&"sprint"], "Gallop", "Hold in the saddle, or in flight. Uses its stamina."],
-	[[&"whistle"], "Call your mount", "A whistle, and it comes to you."],
+	[[&"whistle"], "Call your mount", "Tap: it appears under you, or goes home. Hold: choose any mount, also while you ride."],
 	[[&"whistle_griffin"], "Call the griffin", "It comes flying."],
 	[[&"dash"], "Mount skill", "In the saddle: what your mount can do. On the griffin: fly, land."],
 	[[&"saddlebags"], "Saddlebags", "On the bear, or beside it: its bags."],

@@ -46,6 +46,7 @@ extends Resource
 @export var harm: float = 1.0 ## share of a blow that reaches the rider
 @export var bags: int = 0 ## slots in its saddlebags
 @export_group("Look")
+@export var glow: Color = Color("ffc46a") ## the light it comes out of when he calls it (MountCall)
 @export var hooves: bool = true ## leaves hoof prints
 @export_dir var art: String = "res://assets/art/mounts/horse" ## idle, walk, gallop .png and _front.png
 @export_file("*.json") var sheet: String = "res://data/mounts/horse_sheet.json" ## the saddle in every frame

@@ -42,6 +42,16 @@ Its nest lies west of the stable (`Stable.NEST`, `TownPlan.NEST` keeps the groun
 A blow in the saddle pushes the mount by `MountData.shoved` of what a man on foot would feel. The push is added to the step only, never kept as the mount's own
 speed (`Player._physics_process`): kept, it grew every step and the horse bolted.
 
+## Calling (31 Dec 2026)
+- **H tapped** (`whistle`): the last mount he had (`Stable.called`, saved) comes to be under him, from wherever it was; in the saddle: he gets down and it goes home.
+  **H held**: `MountWheel`, all twelve in a wheel (mouse, mouse wheel, a click or letting go of H). In the saddle the new one takes over at once, at the same speed.
+- `MountCall.go(player, id)` is the whole of it: `why_not` (duel, boat, walls, indoors, water unless it `swims`), then on foot CAST 0.46 s with two fingers at his mouth (`Player.beckoning`, planted;
+  a blow breaks it off) while glowing hoof or paw prints run in to him; then a ring, motes in its color (`MountData.glow`), and it rises from the hooves up (`form.gdshader`, `Mount.formed`).
+- `Stable.bring`: a new node each time; the old one fades where it stands (`vanish()`), one of the other sort (griffin / ground) goes home (`vanish(true)`). Breath and skill rests are kept (`_tired`), so changing about rests nobody.
+- G still calls the griffin the old way: it comes flying.
+- Co-op: `mount_called`, `mount_comes` (`RemotePlayer.beast_comes`).
+- The wheel's pictures: `tools/mount_wheel_pictures.gd` (needs a screen; run after a beast's looks change).
+
 ## Beasts (Manny's ten)
 Lizard, pig, frog, wolf, ram, boar, stag, goat, bear, hedgehog: `Beast` (`game/mounts/beast.gd`, a `Mount`), numbers and words in `data/mounts/<id>.tres` (made once by
 `tools/beast_builder.gd`; `-- again` overwrites). F at the board by the stable opens `MountPanel`: every mount alive, its skill and trait; the one chosen is his (`Stable.choose`, `Stable.mine`), H calls it.

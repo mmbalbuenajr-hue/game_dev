@@ -24,3 +24,4 @@ skill_speed = 300.0
 art = ""
 sheet = ""
 call_sound = &"stag_bell"
+glow = Color(0.7843, 0.8784, 0.4784, 1)

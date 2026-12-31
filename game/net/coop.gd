@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 59
+const PROTOCOL := 60
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -1022,6 +1022,13 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 				if weather.current == null or weather.current.id != args[0]["current"]:
 					weather.set_weather(args[0]["current"])
 				weather.foretell(args[0]["upcoming"], args[0]["time_left"])
+		&"mount_called", &"mount_comes": # [which, where] (MountCall)
+			var b := _body_of(sender)
+			if b and args.size() == 2 and args[0] is StringName and args[1] is Vector2 and args[0] in MountWheel.all():
+				if kind == &"mount_comes":
+					b.beast_comes(args[0], args[1])
+				if kind == &"mount_called" or b.knight.mount:
+					MountCall.show_for(b.knight, args[0], kind == &"mount_comes")
 		&"boat_left": # [place, heading]
 			var boat := Boats.find(tree, args[2])
 			if boat:

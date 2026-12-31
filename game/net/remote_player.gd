@@ -84,8 +84,8 @@ func heard(state: Array) -> void:
 	knight.rest.follow(state[10])
 	for id: StringName in beasts.keys(): # he has taken another one out of the stable
 		if not (state[11] as Array).any(func(b: Array) -> bool: return b[0] == id):
-			if is_instance_valid(beasts[id]) and knight.mount != beasts[id]:
-				(beasts[id] as Mount).queue_free()
+			if is_instance_valid(beasts[id]) and knight.mount != beasts[id] and (beasts[id] as Mount).formed >= 1.0:
+				(beasts[id] as Mount).vanish()
 				beasts.erase(id)
 	for b: Array in state[11]:
 		if not beasts.has(b[0]):
@@ -101,6 +101,17 @@ func heard(state: Array) -> void:
 			boat_id = boat.id
 	elif aboard:
 		aboard = false
+
+
+## He has called one: it rises under him (MountCall). It may be news before his state tells of it.
+func beast_comes(id: StringName, at: Vector2) -> void:
+	if not beasts.has(id) or not is_instance_valid(beasts[id]):
+		beasts[id] = Mount.make(Stable.kind(id), knight, at)
+		knight.get_parent().add_child(beasts[id])
+	var m := beasts[id] as Mount
+	m.global_position = knight.global_position
+	m._goal = Vector2.INF
+	m.appear(knight._saddle)
 
 
 ## Plays his clip here, only stepping in when it has drifted from his by more than a frame.

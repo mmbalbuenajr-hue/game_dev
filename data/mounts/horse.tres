@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1")
+glow = Color(1.0000, 0.7686, 0.4157, 1)

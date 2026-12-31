@@ -176,6 +176,9 @@ func _host() -> void:
 	_check(await _until(func() -> bool: return get_nodes_in_group(&"boat").size() == 2, 12.0), "her new boat lies on the river here too")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.lift == Fort.HEIGHT, 8.0), "she is seen up on the wall")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_riding(), 40.0), "she is seen on her horse")
+	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_riding() and (_coop().others()[0][3] as RemotePlayer).knight.mount.data.id == &"wolf", 40.0), "then on the wolf she called")
+	_check((_coop().others()[0][3] as RemotePlayer).knight.mount.formed < 1.0, "  it rises under her here too")
+	_check(await _until(func() -> bool: return (_coop().others()[0][3] as RemotePlayer).beasts.size() == 2 and get_nodes_in_group(&"mounts").size() == 4, 6.0), "  and the horse she had is gone")
 	_check(await _until(func() -> bool: return _coop().others().size() > 0 and (_coop().others()[0][3] as RemotePlayer).knight.is_flying(), 40.0), "and in the air on her griffin")
 	# she rows the boat
 	var boat := get_first_node_in_group(&"boat") as Boat
@@ -491,6 +494,11 @@ func _guest() -> void:
 	await create_timer(2.0).timeout
 	horse.set_down()
 	_check(get_nodes_in_group(&"mounts").size() == 4, "both horses and both griffins are in the world")
+	_check(MountCall.go(p, &"wolf"), "she calls the wolf")
+	await create_timer(3.0).timeout
+	_check(p.is_riding() and p.mount.data.id == &"wolf", "it comes")
+	MountCall.go(p)
+	await create_timer(1.0).timeout
 	var griffin := get_first_node_in_group(&"mount_griffin") as Mount
 	p.global_position = griffin.global_position
 	_check(griffin.take_up(p) and griffin.leap(), "she flies off on hers")

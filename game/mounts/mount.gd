@@ -32,6 +32,7 @@ const BEATS: Array[StringName] = [&"fly", &"hover"]
 const LEVEL: Array[int] = [4, 5] ## frames of a beat on which the wings pass the glide's
 const HANGS := 85.0 ## px/s: slower than this it hangs in the air, reared
 const FALLS := {&"walk": [1, 3, 5, 7], &"gallop": [2, 4, 5]}
+const HOP := 0.3 ## s from the ground into the saddle of one he called
 const HIP := 8.0 ## from his feet up to his seat
 
 var data: MountData
@@ -70,6 +71,11 @@ var _stuck: float = 0.0
 var _whistled: float = 0.0
 var _goal := Vector2.INF
 var _home_node: Home
+var formed: float = 1.0 ## how much of it is there (form.gdshader)
+var _forming: float = 0.0 ## a second: > 0 it comes, < 0 it goes
+var _goes_home: bool = false
+var _mounting: float = 0.0 ## s he is still on his way up into the saddle
+var _mounting_from := Vector2.ZERO
 var _grass: TallGrass
 var _prints: Footprints
 
@@ -162,12 +168,13 @@ func is_near(p: Player) -> bool:
 
 
 func why_not(p: Player) -> String:
-	if rider != null or p.mount != null or p.in_boat() or p.on_boards or p.is_resting() or p.is_knocked_out() or p.fishing_lock or p.is_using():
+	if _forming < 0.0 or rider != null or p.mount != null or p.in_boat() or p.on_boards or p.is_resting() or p.is_knocked_out() or p.fishing_lock or p.is_using():
 		return "BUSY"
 	return ""
 
 
-func take_up(p: Player) -> bool:
+## `on_the_run`: from the back of another one (nothing jumps).
+func take_up(p: Player, on_the_run: bool = false) -> bool:
 	if why_not(p) != "":
 		return false
 	p.set_combat_stance(false, false)
@@ -181,8 +188,11 @@ func take_up(p: Player) -> bool:
 	p.velocity = Vector2.ZERO
 	p.global_position = global_position
 	p.facing = facing
-	p.reset_physics_interpolation()
-	p.snap_camera()
+	if on_the_run:
+		_told_space = 0.0
+	else:
+		p.reset_physics_interpolation()
+		p.snap_camera()
 	_seat_him()
 	p.refresh_held()
 	p.play_sound(&"grass_rustle")
@@ -312,6 +322,7 @@ func _rest(delta: float) -> void:
 ## The rider has moved: under him again.
 func keep_up(went: Vector2, delta: float) -> void:
 	velocity = went # (what a wall left of it)
+	_mounting = maxf(_mounting - delta, 0.0)
 	global_position = rider.global_position
 	_step_on(delta)
 	_rise(rider)
@@ -320,7 +331,11 @@ func keep_up(went: Vector2, delta: float) -> void:
 
 func _seat_him() -> void:
 	rider.facing = facing
-	rider.sit_at(seat() + Vector2(0, HIP - height()), float(SPLAY.get(facing, 0.0)))
+	var at := seat() + Vector2(0, HIP - height())
+	var k := 1.0 - _mounting / HOP
+	if _mounting > 0.0:
+		at = _mounting_from.lerp(at, smoothstep(0.0, 1.0, k)) + Vector2(0, -11.0 * sin(k * PI))
+	rider.sit_at(at, float(SPLAY.get(facing, 0.0)) * clampf(k * 1.5 - 0.5, 0.0, 1.0))
 	_front.visible = true
 
 
@@ -690,13 +705,81 @@ func _show() -> void:
 	(_back.get_parent().get_child(0) as Node2D).queue_redraw()
 
 
+# ---------------------------------------------------------------- called and sent away
+
+## It rises out of the light under him, and he, `from` where his figure is, goes up with it (MountCall).
+func appear(from: Vector2 = Vector2.INF) -> void:
+	formed = 0.0
+	_forming = 1.0 / 0.42
+	if from != Vector2.INF:
+		_mounting = HOP
+		_mounting_from = from
+		if rider:
+			_seat_him()
+	_form(0.0)
+
+
+## Back into the light where it stands: for good, or `to_home` to its place at the stable.
+func vanish(to_home: bool = false) -> void:
+	_forming = -1.0 / 0.34
+	_goes_home = to_home
+	velocity = Vector2.ZERO
+	_mind(Mind.STAND, 6.0)
+	_near = false
+	_hint.queue_redraw()
+	if to_home:
+		return
+	rider = null
+	_front.visible = false
+	leave_groups()
+	set_physics_process(false)
+
+
+func leave_groups() -> void:
+	for g in get_groups():
+		if not String(g).begins_with("_"):
+			remove_from_group(g)
+
+
+func _form(delta: float) -> void:
+	if _forming == 0.0:
+		return
+	formed = clampf(formed + _forming * delta, 0.0, 1.0)
+	if _forming < 0.0 and formed <= 0.0:
+		if not _goes_home:
+			queue_free()
+			_forming = 0.0
+			visible = false
+			return
+		global_position = home
+		facing = &"east"
+		reset_physics_interpolation()
+		_forming = 1.0 / 0.42
+	for s: Sprite2D in [_back, _front]:
+		var m := s.material as ShaderMaterial
+		if m == null:
+			m = ShaderMaterial.new()
+			m.shader = preload("res://game/mounts/form.gdshader")
+			m.set_shader_parameter(&"glow", data.glow)
+			s.material = m
+		m.set_shader_parameter(&"formed", formed)
+		m.set_shader_parameter(&"ground", s.region_rect.position.y - s.offset.y)
+	_shadow.modulate.a = formed
+	if _forming > 0.0 and formed >= 1.0:
+		_forming = 0.0
+		_back.material = null
+		_front.material = null
+
+
 func _process(delta: float) -> void:
+	_form(delta)
 	if remote:
 		if not is_instance_valid(owner_knight):
 			queue_free()
 			return
 		if rider:
 			global_position = rider.global_position
+			_mounting = maxf(_mounting - delta, 0.0)
 			_seat_him()
 		elif _goal != Vector2.INF:
 			global_position = global_position.lerp(_goal, 1.0 - exp(-14.0 * delta)) if global_position.distance_to(_goal) < 90.0 else _goal
@@ -706,7 +789,7 @@ func _process(delta: float) -> void:
 
 
 func _look() -> void:
-	var near := rider == null and owner_knight.mount == null and is_near(owner_knight) and why_not(owner_knight) == "" and not owner_knight.combat_stance
+	var near := _forming >= 0.0 and rider == null and owner_knight.mount == null and is_near(owner_knight) and why_not(owner_knight) == "" and not owner_knight.combat_stance
 	if near != _near or _space_shown() != _space:
 		_near = near
 		_space = _space_shown()
@@ -744,9 +827,10 @@ func follow(state: Array) -> void:
 			rider = owner_knight
 			rider.mount = self
 		else:
-			rider.mount = null
 			_ground(rider)
-			rider.sit_at(Vector2.INF)
+			if rider.mount == self: # (else he sits on another already)
+				rider.mount = null
+				rider.sit_at(Vector2.INF)
 			rider = null
 			_front.visible = false
 		owner_knight.refresh_held()

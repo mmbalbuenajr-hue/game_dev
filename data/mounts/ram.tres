@@ -26,3 +26,4 @@ art = ""
 sheet = ""
 call_sound = &"sheep_baa"
 rest_sound = &"sheep_baa"
+glow = Color(0.9569, 0.9020, 0.7843, 1)

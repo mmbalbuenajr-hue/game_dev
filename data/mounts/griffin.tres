@@ -21,3 +21,4 @@ call_sound = &"griffin_cry"
 rest_sound = &"griffin_cry"
 hooves = false
 flies = true
+glow = Color(1.0000, 0.8784, 0.4784, 1)
