@@ -49,6 +49,15 @@ func pose_now(_delta: float) -> void:
 	queue_redraw()
 
 
+func eyes() -> PackedVector2Array:
+	var way: Vector2 = M.FACINGS[facing]
+	if _rings.is_empty() or way.y < -0.1:
+		return PackedVector2Array()
+	var side := Vector2(-way.y, way.x * 0.6) * 1.8
+	var at := hand + Vector2(0, -4.5)
+	return PackedVector2Array([at + side, at - side]) if way.y > 0.1 else PackedVector2Array([at])
+
+
 func _draw() -> void:
 	for q: Array in _rings:
 		var p: Vector2 = (q[0] as Vector2) * F + Vector2(0, -float(q[1]) * F)

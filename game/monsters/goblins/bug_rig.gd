@@ -178,6 +178,17 @@ func _leg(l: Array) -> void:
 	_bit(_legs[0]["at"], l[0] * F, l[1] * F, thick, light)
 
 
+func eyes() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if look == null or _set.is_empty() or VIEW[facing].begins_with("north"):
+		return out
+	var from: Array = _bodies[VIEW[facing]]["a"]
+	var t := Transform2D(_tilt * _side, _to * F) * Transform2D().scaled(Vector2(_side, 1.0) * look.size * _big) * Transform2D(0.0, -Vector2(from[0], from[1]))
+	for e: Array in eye_spots(look.body, 0, VIEW[facing]):
+		out.append(t * Vector2(e[0], e[1]) / F)
+	return out
+
+
 func _draw() -> void:
 	if look == null or _set.is_empty():
 		return

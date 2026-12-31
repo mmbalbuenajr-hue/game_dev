@@ -6,7 +6,7 @@ extends RefCounted
 ## name, color (GoblinFx.TONES), how it changes him: health x, damage x, speed x, armor +, how fast he strikes x; from which zone on
 const ALL: Array[Dictionary] = [{},
 	{"name": "Armored", "tone": &"bone", "health": 1.6, "armor": 12.0, "poise": 2.2, "zone": 1},
-	{"name": "Frenzied", "tone": &"ember", "health": 1.5, "speed": 1.22, "pace": 1.3, "zone": 1},
+	{"name": "Savage", "tone": &"ember", "health": 1.5, "speed": 1.22, "pace": 1.3, "zone": 1},
 	{"name": "Venomous", "tone": &"venom", "health": 1.6, "poison": 3.0, "zone": 1},
 	{"name": "Frozen", "tone": &"grave", "health": 1.7, "chill": 3.0, "zone": 1},
 	{"name": "Burning", "tone": &"ember", "health": 1.6, "damage": 1.1, "zone": 2},

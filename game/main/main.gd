@@ -19,6 +19,7 @@ func _ready() -> void:
 	add_child(GoblinCamps.new())
 	add_child(LairAir.new())
 	add_child(SeeThrough.new())
+	add_child(Frenzy.new())
 	$HUD.add_child(RelationDebugPanel.new())
 	$HUD.add_child(FactionDebugPanel.new())
 	$HUD.add_child(RigBench.new())

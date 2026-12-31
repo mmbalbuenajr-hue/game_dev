@@ -40,6 +40,26 @@ func _init() -> void:
 		_layers.append([])
 
 
+static var _eyes: Dictionary = {} # body -> [each look: {view: [[x, y, ..], ..]}] (tools/make_eyes.py)
+
+
+static func eye_spots(body: String, row: int, view: String) -> Array:
+	if _eyes.is_empty():
+		_eyes = JSON.parse_string(FileAccess.get_file_as_string("res://data/monsters/eyes.json"))
+	var looks: Array = _eyes.get(body, [])
+	return [] if looks.is_empty() else (looks[row % looks.size()] as Dictionary).get(view, [])
+
+
+## Where his eyes are now, px from his feet on the screen; none when he looks away (FrenzyEyes).
+func eyes() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if look and not _layers[7].is_empty():
+		var t: Transform2D = _layers[7][-1][2]
+		for e: Array in eye_spots(look.body, look.row, VIEW[facing]):
+			out.append(t * Vector2(e[0], e[1]) / F)
+	return out
+
+
 ## His feet in his square, px of the world.
 func feet() -> Vector2:
 	return square.size * Vector2(0.5, 0.66 if square.size.x < 200.0 else 0.70)

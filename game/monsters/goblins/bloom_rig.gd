@@ -73,6 +73,13 @@ func pose_now(_delta: float) -> void:
 	queue_redraw()
 
 
+func eyes() -> PackedVector2Array: # (it has none: something glows in its bud)
+	var way: Vector2 = M.FACINGS[facing]
+	if _gone > 0.3 or way.y < -0.1 or _bones.is_empty():
+		return PackedVector2Array()
+	return PackedVector2Array([hand + Vector2(-3.0 + way.x * 3.0, 3.0), hand + Vector2(3.0 + way.x * 3.0, 3.0)])
+
+
 func _piece(id: String, at: Vector2, turn: float, size: Vector2, pin: Vector2) -> void:
 	var r: Rect2 = _art[id]
 	draw_set_transform_matrix(Transform2D(turn, at * F) * Transform2D().scaled(size) * Transform2D(0.0, -r.size * pin))

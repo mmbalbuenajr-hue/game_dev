@@ -1638,6 +1638,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 		if Coop.active():
 			Coop.me.strike_player(remote_peer, amount, from, attacker as Monster)
 		return 0.0
+	amount *= Frenzy.harm(attacker)
 	if is_flying() or _invulnerable > 0.0 or _knocked_out > 0.0 or health <= 0.0 or is_dashing():
 		return 0.0 # a dash goes through hits
 	rest.get_up()

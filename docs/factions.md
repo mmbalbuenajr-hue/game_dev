@@ -77,8 +77,15 @@ along the water, less along roads, nothing in the old map round the town. **Run 
 - A new giant: a line in `Lairland.LANDS`, a sheet, one more ground (and `lairs[7]` in the shader).
 
 ## Elites
-`Elites.ALL`: Armored, Frenzied, Venomous, Frozen, Burning, Regenerating, Commander, Explosive, Vampiric, Electrified, Shielded, Bloodbound, Summoner, Corrupted. At most one a band, more often further out (`GoblinHordes.ELITES`). A ring at his
+`Elites.ALL`: Armored, Savage, Venomous, Frozen, Burning, Regenerating, Commander, Explosive, Vampiric, Electrified, Shielded, Bloodbound, Summoner, Corrupted. At most one a band, more often further out (`GoblinHordes.ELITES`). A ring at his
 feet, bits that rise, his name over the bar. `Monster.data` is then his own numbers; **the kind is `Monster.kin`** (use it wherever kinds are compared).
+
+## Frenzy
+By night (`GameClock.is_night`) every monster goes into a frenzy until dawn (`Frenzy`, made by Main; numbers at its top): 1.3 x health, 1.25 x harm (`Frenzy.harm`, asked in `Player.take_hit`), 1.12 x speed, 1.15 x as quick to
+strike (`Frenzy.pace`), sees 1.35 x as far; bosses half of that. They turn one after the other within 7 s. `Monster.data` is then its numbers by night (`Frenzy.lift`), `Monster.calm` those by day, wounds stay in proportion.
+Each PC works it out from the clock; nothing travels in co-op.
+Their red eyes are one drawing over the dark (`FrenzyEyes`, layer NightFX): `GoblinRig.eyes()` says where they are, from `data/monsters/eyes.json` (`tools/make_eyes.py`: **add every new body there**, run it after making one anew).
+Test: `tests/frenzy_test.gd` (FRENZY TEST: PASS).
 
 ## In the water
 `MonsterData.swims`: he goes in, 1.35 x as fast, sunk to the hips; over deep water and not yet close he is under it (rings show where) and comes up before he strikes. On land he is a little slower. Others stop at the bank (`WaterRules.SOLID`),

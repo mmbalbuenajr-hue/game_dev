@@ -77,6 +77,9 @@ var _look_left: float = 0.0
 var net_id: int = 0
 var puppet: bool = false
 var _goal: Vector2
+var frenzied: bool = false ## it is night (Frenzy); `calm`: its numbers by day
+var calm: MonsterData
+var _rage_look: float = 0.0
 ## Poise left (refills to data.max_poise after a break).
 var poise: float = 1.0
 var statuses: StatusEffects
@@ -157,6 +160,11 @@ func _physics_process(delta: float) -> void:
 		_fx.queue_redraw()
 	if state == State.DEAD:
 		return
+	_rage_look -= delta
+	if _rage_look <= 0.0:
+		_rage_look = 0.5
+		if visible or frenzied:
+			Frenzy.mind(self)
 	if puppet:
 		_mirror(delta)
 		return

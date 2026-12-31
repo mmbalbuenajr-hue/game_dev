@@ -240,6 +240,20 @@ func _draw() -> void:
 	draw_mesh(core._view["all"], core._sheet())
 
 
+func eyes() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if core == null or core._view.is_empty() or clip in ["hide", "spin"]:
+		return out
+	var side := -1.0 if facing.ends_with("west") else 1.0
+	var t := Transform2D(0.0, _off * F) * Transform2D().scaled(Vector2(side, 1.0) * look.size) * _bent
+	for e: Array in eye_spots(look.body + ("_leap" if _air and not core._leap.is_empty() else ""), 0, VIEW[facing]):
+		var p := Vector3(e[0], e[1], 1.0)
+		var a := int(e[2])
+		var b := int(e[3])
+		out.append(t * Vector2(core._bx[a].dot(p), core._by[a].dot(p)).lerp(Vector2(core._bx[b].dot(p), core._by[b].dot(p)), e[4]) / F)
+	return out
+
+
 ## What the shader of the net can't draw: the toad's tongue (Goblin draws it over the picture).
 func extra() -> Array:
 	return [hand, tip] if _tongue > 2.0 else []

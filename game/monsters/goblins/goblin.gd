@@ -624,7 +624,7 @@ func _begin(i: int) -> void:
 
 
 func _pace() -> float:
-	return _move.speed * (1.18 if _raged else 1.0) * float(_gift.get("pace", 1.0))
+	return _move.speed * Frenzy.pace(self) * (1.18 if _raged else 1.0) * float(_gift.get("pace", 1.0))
 
 
 ## A spot on the ground so many px before him.
@@ -954,7 +954,7 @@ func _end_attack() -> void:
 	_move = null
 	_move_at = -1
 	_running = false
-	_attack_cd = (m.rest if m else 0.4) / float(_gift.get("pace", 1.0)) * _rng.randf_range(0.85, 1.25) * (0.7 if _raged else 1.0)
+	_attack_cd = (m.rest if m else 0.4) / Frenzy.pace(self) / float(_gift.get("pace", 1.0)) * _rng.randf_range(0.85, 1.25) * (0.7 if _raged else 1.0)
 	state = State.CHASE if _foe == null else State.IDLE
 	_do("idle")
 
@@ -1274,7 +1274,7 @@ func _die() -> void:
 	var leads := data.leads or data.body in ["shaman", "brute", "chief"]
 	if not puppet:
 		if (data.wakes_again or data.body in ["grunt", "spear"]) and not has_meta(&"risen"):
-			_dead.append([data, number, global_position, band, _now()])
+			_dead.append([calm if frenzied else data, number, global_position, band, _now()])
 		if leads:
 			for g in mates():
 				if g.data.follows or g.data.body in ["grunt", "archer"]:
