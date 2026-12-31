@@ -585,52 +585,53 @@ func _cue() -> void:
 
 func _land(which: int) -> void:
 	var world := get_parent()
-	if _move.lunge > 0.0:
-		_knock = _aim * _move.lunge
-	match _move.kind:
+	var m := _move # (a blow answered by a counter ends his move while it still lands)
+	if m.lunge > 0.0:
+		_knock = _aim * m.lunge
+	match m.kind:
 		MonsterMove.Kind.STRIKE:
 			for who in Coop.players(get_tree()):
 				var to := (who.global_position - global_position) * Vector2(1.0, 1.25)
-				if to.length() < _move.reach + 5.0 and (to.length() < data.body_radius + 6.0 or rad_to_deg(absf(_aim.angle_to(to))) < _move.width * 0.5):
+				if to.length() < m.reach + 5.0 and (to.length() < data.body_radius + 6.0 or rad_to_deg(absf(_aim.angle_to(to))) < m.width * 0.5):
 					_hurt(who)
 		MonsterMove.Kind.LINE:
-			_along(_before(4.0), _before(_move.reach), _move.width + 5.0)
-			if _move.sign:
-				GoblinFx.crack(world, _before(18.0), _before(_move.reach))
+			_along(_before(4.0), _before(m.reach), m.width + 5.0)
+			if m.sign:
+				GoblinFx.crack(world, _before(18.0), _before(m.reach))
 		MonsterMove.Kind.RING:
-			_round(_before(_move.reach), _move.width)
-			GoblinFx.slam(world, _before(_move.reach), _move.width)
+			_round(_before(m.reach), m.width)
+			GoblinFx.slam(world, _before(m.reach), m.width)
 		MonsterMove.Kind.LEAP:
-			_round(global_position, _move.width)
-			if _move.width > 20.0:
-				GoblinFx.slam(world, global_position, _move.width)
+			_round(global_position, m.width)
+			if m.width > 20.0:
+				GoblinFx.slam(world, global_position, m.width)
 		MonsterMove.Kind.SHOT:
-			for i in _move.count:
+			for i in m.count:
 				var way := (_player.global_position - global_position if which == 0 and _aim.angle_to(_player.global_position - global_position) < 0.35 and _aim.angle_to(_player.global_position - global_position) > -0.35 else _aim).normalized()
-				way = way.rotated(deg_to_rad(_move.spread) * (i - (_move.count - 1) / 2.0))
-				GoblinFx.shot(world, global_position + way * 12.0, way, _move.shot, _move.shot_speed, _move.damage, self)
+				way = way.rotated(deg_to_rad(m.spread) * (i - (m.count - 1) / 2.0))
+				GoblinFx.shot(world, global_position + way * 12.0, way, m.shot, m.shot_speed, m.damage, self)
 		MonsterMove.Kind.GROUND:
-			_burn_under(_move, _player)
+			_burn_under(m, _player)
 		MonsterMove.Kind.MEND:
-			var who := _worst_hurt(_move.reach)
+			var who := _worst_hurt(m.reach)
 			if who:
-				who.health = minf(who.health + _move.damage, who.data.max_health)
+				who.health = minf(who.health + m.damage, who.data.max_health)
 				who._bar_left = BAR_TIME
 				who._bar.queue_redraw()
 				GoblinFx.mend(world, who.global_position)
 		MonsterMove.Kind.RAISE:
-			var fallen := _fallen_near(_move.reach)
-			for i in mini(_move.count, fallen.size()):
+			var fallen := _fallen_near(m.reach)
+			for i in mini(m.count, fallen.size()):
 				_dead.erase(fallen[i])
 				_raise(fallen[i])
 		MonsterMove.Kind.CALL:
 			_call()
 		MonsterMove.Kind.HOP:
 			_knock = -_aim * 215.0
-	if _move.shake > 0.0:
+	if m.shake > 0.0:
 		for who in Coop.players(get_tree()):
 			if who.global_position.distance_to(global_position) < 150.0:
-				who.shake_camera(_move.shake)
+				who.shake_camera(m.shake)
 
 
 ## The second half of a charge, or of a whirl.
