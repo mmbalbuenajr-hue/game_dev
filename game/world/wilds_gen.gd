@@ -219,7 +219,7 @@ func begin(key: Vector2i) -> Dictionary:
 	var way := PackedFloat32Array()
 	way.resize(side * side)
 	return {"key": key, "rng": rng, "stage": 0, "row": 0, "near_road": _road_at(Vector2(key * CHUNK) + Vector2(12, 12)) < 26.0,
-		"bank": bank, "way": way, "dirt": [], "cells": [] as Array[Vector2i], "taken": {}, "ring": {},
+		"bank": bank, "way": way, "trees": [], "round": [], "dirt": [], "cells": [] as Array[Vector2i], "taken": {}, "ring": {},
 		"out": {"tiles": [], "props": [], "lilies": [], "solid": {}}}
 
 
@@ -275,10 +275,25 @@ func step(work: Dictionary) -> bool:
 				var at := _base(from + c)
 				var i := c.y * side + c.x
 				var wood := _broad.get_noise_2dv(Vector2(from + c))
-				var chance := clampf(((_thick.get_noise_2dv(at) + 1.0) * 0.5 - 0.55 + wood * 0.13) * 1.25, 0.0, 0.5)
+				var deep := Lairland.wild(Vector2(from + c))
+				var chance := clampf(((_thick.get_noise_2dv(at) + 1.0) * 0.5 - 0.55 + wood * 0.13 + deep * 0.05) * 1.25, 0.0, 0.5)
 				if rng.randf() < chance and bank[i] > 3.4 and way[i] > ROAD_HALF + 1.4:
 					var his := Lairland.tree(Vector2(from + c), rng)
-					_solid(his if his != "" else _pick(TREES, rng), c, from, props, solid, ring, taken, rng)
+					if his == "":
+						his = _pick(DEEP_TREES if rng.randf() < deep * 1.1 - 0.1 else TREES, rng)
+						if his in ["tree_young", "birch", "birch_pair"] and rng.randf() < deep * 1.3: # (blossoms and birches are for the edge of the forest)
+							his = "oak_large" if rng.randf() < 0.5 else "tree_tall"
+					if his.begins_with("land_"):
+						if _crowded(Vector2(c), work["trees"], rng):
+							continue
+						for k in 3: # (never two alike side by side)
+							if not (work["trees"] as Array).any(func(t: Array) -> bool: return t[1] == his and (t[0] as Vector2).distance_to(Vector2(c)) < 9.0):
+								break
+							var else_ := Lairland.tree(Vector2(from + c), rng) if not his.begins_with("land_deep") else _pick(DEEP_TREES, rng)
+							his = else_ if else_ != "" else his
+					if _solid(his, c, from, props, solid, ring, taken, rng):
+						work["trees"].append([Vector2(c), his])
+						work["round"].append([c, his])
 		3:
 			var rocky := _rock.get_noise_2dv(Vector2(from) + Vector2(12, 12)) > 0.42
 			_shuffle(cells, rng)
@@ -287,7 +302,10 @@ func step(work: Dictionary) -> bool:
 				var i := c.y * side + c.x
 				if bank[i] > 3.0 and way[i] > ROAD_HALF + 1.2:
 					var his := Lairland.thing(Vector2(from + c), rng)
-					_any(his if his != "" else _pick(ROCKY if rocky and rng.randf() < 0.75 else LARGE, rng), c, from, props, solid, ring, taken, rng)
+					var what := his if his != "" else _pick(ROCKY if rocky and rng.randf() < 0.75 else LARGE, rng)
+					if _any(what, c, from, props, solid, ring, taken, rng) and (_feet[what] as Vector2).x > 0.0:
+						work["round"].append([c, what])
+			_warn(cells, from, bank, way, props, solid, ring, taken, work["round"], rng)
 		4:
 			_traces(cells, from, bank, way, props, solid, ring, taken, rng)
 			_shuffle(cells, rng)
@@ -302,10 +320,20 @@ func step(work: Dictionary) -> bool:
 						left -= 1
 					elif _any(his if his != "" else _pick(SMALL, rng), c, from, props, solid, ring, taken, rng):
 						left -= 1
+			_undergrowth(work["round"], from, bank, way, props, lilies, solid, rng)
 			for n in roundi(450.0 * here):
 				var c := cells[rng.randi() % cells.size()]
 				var i := c.y * side + c.x
-				if not solid.has(c) and bank[i] > 2.4 and way[i] > ROAD_HALF and not Lairland.bare(Vector2(from + c)):
+				if solid.has(c) or bank[i] <= 2.4 or way[i] <= ROAD_HALF:
+					continue
+				var who := Lairland.growth(Vector2(from + c), rng)
+				if who != "" and rng.randf() < 0.42: # (each land has low plants of its own)
+					var spot := Vector2((from + c) * 16) + Vector2(rng.randi_range(2, 14), rng.randi_range(6, 15))
+					if rng.randf() < 0.24:
+						lilies.append(["land_%s_flat_%d" % [who, _flat(rng)], spot, rng.randf() < 0.5])
+					else:
+						props.append(["land_%s_low_%d" % [who, rng.randi_range(1, Lairland.LOWS)], spot, rng.randf() < 0.5])
+				elif not Lairland.bare(Vector2(from + c)):
 					props.append(["grass_clump_%d" % rng.randi_range(1, 8), Vector2((from + c) * 16) + Vector2(rng.randi_range(2, 14), rng.randi_range(6, 15)), rng.randf() < 0.5])
 		_: # the banks: reeds, sedge, marshwort, stones; lilies on the water near them
 			for c in cells:
@@ -331,9 +359,67 @@ func step(work: Dictionary) -> bool:
 				elif b < 2.0 and roll < 0.4:
 					props.append([("marshwort_%d" % rng.randi_range(1, 3)) if roll < 0.08 else ("pond_stone_%d" % rng.randi_range(1, 2) if roll < 0.14 else "sedge_%d" % rng.randi_range(1, 2)),
 						mid + Vector2(rng.randi_range(-3, 3), 4), rng.randf() < 0.5])
+			for n in range(props.size() - 1, -1, -1): # (a camp's patches lie flat, too)
+				if String(props[n][0]).contains("_flat_"):
+					lilies.append(props.pop_at(n))
 			return true
 	work["stage"] += 1
 	return false
+
+
+## Deeper in, old trees take the place of blossoms and birches.
+const DEEP_TREES := {"land_deep_tree_5": 1.3, "land_deep_tree_6": 1.6, "land_deep_tree_7": 1.1, "land_deep_tree_8": 0.7, "oak_large": 0.5, "tree_tall": 0.5, "dead_tree": 0.5, "dead_trunk_broken": 0.3}
+const CREEPERS := {"fern": 1.2, "mushrooms": 0.5, "grass_clump_1": 1.0, "grass_clump_3": 1.0, "grass_clump_5": 1.0, "grass_clump_7": 1.0, "sticks": 0.5, "stones": 0.35, "sapling": 0.5}
+
+
+## These stand in each other's way more than the slim common ones: never a row of them one over the other.
+static func _crowded(c: Vector2, trees: Array, rng: RandomNumberGenerator) -> bool:
+	var room := rng.randf_range(0.75, 1.25)
+	for t: Array in trees:
+		var d := ((t[0] as Vector2) - c).abs()
+		if d.x < 2.6 * room and d.y < 4.0 * room:
+			return true
+	return false
+
+
+static func _flat(rng: RandomNumberGenerator) -> int:
+	return rng.randi_range(1, Lairland.FLATS)
+
+
+## What grows and lies round the foot of every tree and rock, as in a real wood: thick on one side, thin on the other, litter under it.
+func _undergrowth(round_: Array, from: Vector2i, bank: PackedFloat32Array, way: PackedFloat32Array, props: Array, lilies: Array, solid: Dictionary, rng: RandomNumberGenerator) -> void:
+	for q: Array in round_:
+		var c: Vector2i = q[0]
+		var foot := _base(from + c)
+		var who := Lairland.growth(Vector2(from + c), rng)
+		var his := String(q[1]).begins_with("land_")
+		if who == "" and rng.randf() < 0.45:
+			continue # (round the town it stays airy)
+		var half := maxf((_feet[q[1]] as Vector2).x / 2.0, 8.0)
+		var side := rng.randf() * TAU # where most of it grows
+		for n in rng.randi_range(1, 3) + (1 if his else 0):
+			var a := side + rng.randfn(0.0, 0.9)
+			var at := foot + Vector2(cos(a) * (half + rng.randf_range(4.0, 15.0)), sin(a) * (half * 0.35 + rng.randf_range(3.0, 11.0)) - 2.0)
+			var cell := Vector2i((at / 16.0).floor()) - from
+			if cell.x < 0 or cell.y < 0 or cell.x >= CHUNK or cell.y >= CHUNK or solid.has(cell) and absf(at.x - foot.x) < half or bank[cell.y * (CHUNK + 1) + cell.x] < 2.2 or way[cell.y * (CHUNK + 1) + cell.x] < ROAD_HALF:
+				continue
+			props.append(["land_%s_low_%d" % [who, rng.randi_range(1, Lairland.LOWS)] if who != "" and rng.randf() < 0.85 else _pick(CREEPERS, rng), at.round(), rng.randf() < 0.5])
+		if who != "" and rng.randf() < 0.55:
+			lilies.append(["land_%s_flat_%d" % [who, _flat(rng)], (foot + Vector2(rng.randf_range(-1, 1) * (half + 10.0), rng.randf_range(0.0, 12.0))).round(), rng.randf() < 0.5])
+
+
+## What warns whoever goes on: claw marks, an overturned cart, old bones, a skull on a post; more of it the deeper he is.
+func _warn(cells: Array[Vector2i], from: Vector2i, bank: PackedFloat32Array, way: PackedFloat32Array, props: Array, solid: Dictionary, ring: Dictionary, taken: Dictionary, round_: Array, rng: RandomNumberGenerator) -> void:
+	if cells.size() < 100 or rng.randf() > Lairland.wild(Vector2(from) + Vector2(12, 12)) * 0.75:
+		return
+	var what := "land_deep_edge_%d" % rng.randi_range(1, 4)
+	var near := what.ends_with("2") or what.ends_with("4") # (a cart and a post are found by the road, if there is one)
+	for n in 16:
+		var c := cells[rng.randi() % cells.size()]
+		var i := c.y * (CHUNK + 1) + c.x
+		if bank[i] > 3.0 and way[i] > ROAD_HALF + 1.6 and (not near or n > 9 or way[i] < 6.0) and _solid(what, c, from, props, solid, ring, taken, rng):
+			round_.append([c, what])
+			return
 
 
 ## Whose land it is shows before anybody is seen: webs and cocoons, stones of the dead, sick mushrooms, a carcass, a totem (docs/factions.md "Traces").
@@ -392,6 +478,10 @@ func _stamp(things: Array, from: Vector2i, props: Array, solid: Dictionary, ring
 	for t: Array in things:
 		var foot: Vector2 = _feet[t[0]]
 		var at: Vector2 = t[1]
+		if foot.x <= 0.0 and String(t[0]).begins_with("land_"): # (low growth, litter)
+			if Rect2i(from, Vector2i(CHUNK, CHUNK)).has_point(t[3]):
+				props.append([t[0], at, t[2]])
+			continue
 		var under := Rect2i(t[3], Vector2i.ONE)
 		if foot.x > 0.0:
 			var a := Vector2i(((at + Vector2(-foot.x / 2.0 + 2.0, -foot.y + 2.0)) / 16.0).floor())

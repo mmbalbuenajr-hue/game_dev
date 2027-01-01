@@ -8358,5 +8358,8213 @@
   "leaves": "",
   "falls": false,
   "cut": 0
+ },
+ {
+  "name": "land_web_tree_5",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_web_tree_5.png",
+  "size": [
+   138,
+   130
+  ],
+  "base": [
+   71,
+   121
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_web_tree_6",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_web_tree_6.png",
+  "size": [
+   148,
+   129
+  ],
+  "base": [
+   73,
+   120
+  ],
+  "footprint": [
+   32,
+   12
+  ],
+  "footprint_poly": [
+   [
+    -9.0,
+    -12
+   ],
+   [
+    9.0,
+    -12
+   ],
+   [
+    16.0,
+    -8
+   ],
+   [
+    16.0,
+    -4
+   ],
+   [
+    9.0,
+    0
+   ],
+   [
+    -9.0,
+    0
+   ],
+   [
+    -16.0,
+    -4
+   ],
+   [
+    -16.0,
+    -8
+   ]
+  ],
+  "hit": [
+   36,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 41
+ },
+ {
+  "name": "land_web_tree_7",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_web_tree_7.png",
+  "size": [
+   219,
+   115
+  ],
+  "base": [
+   109,
+   106
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_web_tree_8",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_web_tree_8.png",
+  "size": [
+   77,
+   131
+  ],
+  "base": [
+   42,
+   122
+  ],
+  "footprint": [
+   20,
+   7
+  ],
+  "footprint_poly": [
+   [
+    -6.0,
+    -7
+   ],
+   [
+    6.0,
+    -7
+   ],
+   [
+    10.0,
+    -5
+   ],
+   [
+    10.0,
+    -2
+   ],
+   [
+    6.0,
+    0
+   ],
+   [
+    -6.0,
+    0
+   ],
+   [
+    -10.0,
+    -2
+   ],
+   [
+    -10.0,
+    -5
+   ]
+  ],
+  "hit": [
+   24,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 25
+ },
+ {
+  "name": "land_web_edge_1",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_web_edge_1.png",
+  "size": [
+   102,
+   54
+  ],
+  "base": [
+   51,
+   49
+  ],
+  "footprint": [
+   94,
+   14
+  ],
+  "footprint_poly": [
+   [
+    -47,
+    -5
+   ],
+   [
+    -42,
+    -14
+   ],
+   [
+    40,
+    -14
+   ],
+   [
+    43,
+    -11
+   ],
+   [
+    47,
+    -5
+   ],
+   [
+    47,
+    -3
+   ],
+   [
+    37,
+    -1
+   ],
+   [
+    -2,
+    0
+   ],
+   [
+    -17,
+    0
+   ],
+   [
+    -45,
+    -1
+   ]
+  ],
+  "hit": [
+   98,
+   20
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_edge_2",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_web_edge_2.png",
+  "size": [
+   114,
+   65
+  ],
+  "base": [
+   57,
+   60
+  ],
+  "footprint": [
+   106,
+   15
+  ],
+  "footprint_poly": [
+   [
+    -47,
+    -12
+   ],
+   [
+    -43,
+    -15
+   ],
+   [
+    43,
+    -15
+   ],
+   [
+    49,
+    -12
+   ],
+   [
+    53,
+    -5
+   ],
+   [
+    48,
+    -2
+   ],
+   [
+    44,
+    -1
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    -5,
+    0
+   ],
+   [
+    -47,
+    -1
+   ],
+   [
+    -51,
+    -3
+   ]
+  ],
+  "hit": [
+   110,
+   21
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_edge_3",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_web_edge_3.png",
+  "size": [
+   78,
+   49
+  ],
+  "base": [
+   39,
+   44
+  ],
+  "footprint": [
+   70,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -33,
+    -10
+   ],
+   [
+    -30,
+    -13
+   ],
+   [
+    29,
+    -13
+   ],
+   [
+    34,
+    -7
+   ],
+   [
+    34,
+    -3
+   ],
+   [
+    27,
+    -1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    -13,
+    0
+   ],
+   [
+    -33,
+    -2
+   ],
+   [
+    -35,
+    -5
+   ]
+  ],
+  "hit": [
+   74,
+   19
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_edge_4",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_web_edge_4.png",
+  "size": [
+   81,
+   68
+  ],
+  "base": [
+   37,
+   63
+  ],
+  "footprint": [
+   54,
+   15
+  ],
+  "footprint_poly": [
+   [
+    -27,
+    -3
+   ],
+   [
+    -20,
+    -15
+   ],
+   [
+    8,
+    -15
+   ],
+   [
+    22,
+    -8
+   ],
+   [
+    27,
+    -2
+   ],
+   [
+    16,
+    -1
+   ],
+   [
+    -5,
+    0
+   ],
+   [
+    -23,
+    -1
+   ]
+  ],
+  "hit": [
+   58,
+   21
+  ],
+  "tool": "any",
+  "drop": "sticks",
+  "hits": 3,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "sticks",
+    2,
+    3
+   ]
+  ],
+  "fx": "twig",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_low_1",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_web_low_1.png",
+  "size": [
+   32,
+   23
+  ],
+  "base": [
+   16,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   20,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_low_2",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_web_low_2.png",
+  "size": [
+   37,
+   25
+  ],
+  "base": [
+   19,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   25,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_low_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_web_low_3.png",
+  "size": [
+   34,
+   25
+  ],
+  "base": [
+   15,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   19,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_low_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_web_low_4.png",
+  "size": [
+   30,
+   20
+  ],
+  "base": [
+   15,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   18,
+   10
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_low_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_web_low_5.png",
+  "size": [
+   32,
+   20
+  ],
+  "base": [
+   16,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   20,
+   11
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_low_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_web_low_6.png",
+  "size": [
+   38,
+   18
+  ],
+  "base": [
+   19,
+   13
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   27,
+   9
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_flat_1",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_web_flat_1.png",
+  "size": [
+   51,
+   32
+  ],
+  "base": [
+   25,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   46,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_flat_2",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_web_flat_2.png",
+  "size": [
+   48,
+   31
+  ],
+  "base": [
+   24,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   44,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_flat_3",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_web_flat_3.png",
+  "size": [
+   53,
+   32
+  ],
+  "base": [
+   26,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   48,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_flat_4",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_web_flat_4.png",
+  "size": [
+   53,
+   31
+  ],
+  "base": [
+   26,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   49,
+   11
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_flat_5",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_web_flat_5.png",
+  "size": [
+   47,
+   32
+  ],
+  "base": [
+   23,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   42,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_web_flat_6",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_web_flat_6.png",
+  "size": [
+   48,
+   32
+  ],
+  "base": [
+   24,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   45,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_tree_5",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_grove_tree_5.png",
+  "size": [
+   125,
+   122
+  ],
+  "base": [
+   63,
+   113
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_grove_tree_6",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_grove_tree_6.png",
+  "size": [
+   96,
+   146
+  ],
+  "base": [
+   48,
+   137
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_grove_tree_7",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_grove_tree_7.png",
+  "size": [
+   103,
+   146
+  ],
+  "base": [
+   47,
+   137
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_grove_tree_8",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_grove_tree_8.png",
+  "size": [
+   182,
+   109
+  ],
+  "base": [
+   90,
+   100
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_grove_edge_1",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_grove_edge_1.png",
+  "size": [
+   109,
+   49
+  ],
+  "base": [
+   53,
+   44
+  ],
+  "footprint": [
+   98,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -46,
+    -11
+   ],
+   [
+    -44,
+    -13
+   ],
+   [
+    46,
+    -13
+   ],
+   [
+    47,
+    -12
+   ],
+   [
+    49,
+    -3
+   ],
+   [
+    19,
+    0
+   ],
+   [
+    13,
+    0
+   ],
+   [
+    -9,
+    -1
+   ],
+   [
+    -44,
+    -3
+   ],
+   [
+    -47,
+    -7
+   ]
+  ],
+  "hit": [
+   102,
+   19
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_edge_2",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_grove_edge_2.png",
+  "size": [
+   82,
+   52
+  ],
+  "base": [
+   41,
+   47
+  ],
+  "footprint": [
+   72,
+   14
+  ],
+  "footprint_poly": [
+   [
+    2,
+    -3
+   ],
+   [
+    9,
+    -14
+   ],
+   [
+    32,
+    -14
+   ],
+   [
+    36,
+    -3
+   ],
+   [
+    10,
+    0
+   ],
+   [
+    2,
+    -2
+   ]
+  ],
+  "hit": [
+   76,
+   20
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_edge_3",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_grove_edge_3.png",
+  "size": [
+   100,
+   51
+  ],
+  "base": [
+   50,
+   46
+  ],
+  "footprint": [
+   92,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -46,
+    -4
+   ],
+   [
+    -43,
+    -10
+   ],
+   [
+    -37,
+    -13
+   ],
+   [
+    36,
+    -13
+   ],
+   [
+    40,
+    -10
+   ],
+   [
+    46,
+    -3
+   ],
+   [
+    46,
+    -2
+   ],
+   [
+    -10,
+    0
+   ],
+   [
+    -46,
+    -2
+   ]
+  ],
+  "hit": [
+   96,
+   19
+  ],
+  "tool": "any",
+  "drop": "sticks",
+  "hits": 3,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "sticks",
+    2,
+    3
+   ]
+  ],
+  "fx": "twig",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_edge_4",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_grove_edge_4.png",
+  "size": [
+   87,
+   53
+  ],
+  "base": [
+   43,
+   48
+  ],
+  "footprint": [
+   80,
+   14
+  ],
+  "footprint_poly": [
+   [
+    -39,
+    -4
+   ],
+   [
+    -35,
+    -14
+   ],
+   [
+    36,
+    -14
+   ],
+   [
+    37,
+    -13
+   ],
+   [
+    40,
+    -3
+   ],
+   [
+    37,
+    -2
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    -2,
+    0
+   ],
+   [
+    -38,
+    -2
+   ]
+  ],
+  "hit": [
+   84,
+   20
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_low_1",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_grove_low_1.png",
+  "size": [
+   33,
+   24
+  ],
+  "base": [
+   17,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   21,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_low_2",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_grove_low_2.png",
+  "size": [
+   37,
+   25
+  ],
+  "base": [
+   17,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   23,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_low_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_grove_low_3.png",
+  "size": [
+   33,
+   26
+  ],
+  "base": [
+   17,
+   21
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   21,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_low_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_grove_low_4.png",
+  "size": [
+   32,
+   22
+  ],
+  "base": [
+   17,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   19,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_low_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_grove_low_5.png",
+  "size": [
+   40,
+   25
+  ],
+  "base": [
+   19,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   26,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_low_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_grove_low_6.png",
+  "size": [
+   22,
+   26
+  ],
+  "base": [
+   11,
+   21
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   11,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_flat_1",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_grove_flat_1.png",
+  "size": [
+   53,
+   33
+  ],
+  "base": [
+   26,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   50,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_flat_2",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_grove_flat_2.png",
+  "size": [
+   48,
+   32
+  ],
+  "base": [
+   24,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   45,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_flat_3",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_grove_flat_3.png",
+  "size": [
+   49,
+   31
+  ],
+  "base": [
+   24,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   43,
+   11
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_flat_4",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_grove_flat_4.png",
+  "size": [
+   47,
+   31
+  ],
+  "base": [
+   23,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   44,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_flat_5",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_grove_flat_5.png",
+  "size": [
+   50,
+   32
+  ],
+  "base": [
+   25,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   43,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_grove_flat_6",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_grove_flat_6.png",
+  "size": [
+   46,
+   33
+  ],
+  "base": [
+   23,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   43,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_tree_5",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_bear_tree_5.png",
+  "size": [
+   151,
+   137
+  ],
+  "base": [
+   80,
+   128
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_bear_tree_6",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_bear_tree_6.png",
+  "size": [
+   76,
+   154
+  ],
+  "base": [
+   38,
+   145
+  ],
+  "footprint": [
+   14,
+   6
+  ],
+  "footprint_poly": [
+   [
+    -4.0,
+    -6
+   ],
+   [
+    4.0,
+    -6
+   ],
+   [
+    7.0,
+    -4
+   ],
+   [
+    7.0,
+    -2
+   ],
+   [
+    4.0,
+    0
+   ],
+   [
+    -4.0,
+    0
+   ],
+   [
+    -7.0,
+    -2
+   ],
+   [
+    -7.0,
+    -4
+   ]
+  ],
+  "hit": [
+   18,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 18
+ },
+ {
+  "name": "land_bear_tree_7",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_bear_tree_7.png",
+  "size": [
+   181,
+   147
+  ],
+  "base": [
+   92,
+   138
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_bear_tree_8",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_bear_tree_8.png",
+  "size": [
+   72,
+   151
+  ],
+  "base": [
+   33,
+   142
+  ],
+  "footprint": [
+   32,
+   12
+  ],
+  "footprint_poly": [
+   [
+    -9.0,
+    -12
+   ],
+   [
+    9.0,
+    -12
+   ],
+   [
+    16.0,
+    -8
+   ],
+   [
+    16.0,
+    -4
+   ],
+   [
+    9.0,
+    0
+   ],
+   [
+    -9.0,
+    0
+   ],
+   [
+    -16.0,
+    -4
+   ],
+   [
+    -16.0,
+    -8
+   ]
+  ],
+  "hit": [
+   36,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 41
+ },
+ {
+  "name": "land_bear_edge_1",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_bear_edge_1.png",
+  "size": [
+   93,
+   41
+  ],
+  "base": [
+   46,
+   36
+  ],
+  "footprint": [
+   84,
+   10
+  ],
+  "footprint_poly": [
+   [
+    -41,
+    -10
+   ],
+   [
+    40,
+    -10
+   ],
+   [
+    41,
+    -3
+   ],
+   [
+    34,
+    -1
+   ],
+   [
+    20,
+    0
+   ],
+   [
+    -25,
+    0
+   ],
+   [
+    -39,
+    -2
+   ],
+   [
+    -42,
+    -3
+   ]
+  ],
+  "hit": [
+   88,
+   16
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_edge_2",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_bear_edge_2.png",
+  "size": [
+   115,
+   57
+  ],
+  "base": [
+   60,
+   52
+  ],
+  "footprint": [
+   100,
+   15
+  ],
+  "footprint_poly": [
+   [
+    -48,
+    -15
+   ],
+   [
+    42,
+    -15
+   ],
+   [
+    50,
+    -13
+   ],
+   [
+    50,
+    -7
+   ],
+   [
+    48,
+    -5
+   ],
+   [
+    31,
+    0
+   ],
+   [
+    16,
+    -1
+   ],
+   [
+    -6,
+    -3
+   ],
+   [
+    -46,
+    -8
+   ],
+   [
+    -48,
+    -11
+   ]
+  ],
+  "hit": [
+   104,
+   21
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_edge_3",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_bear_edge_3.png",
+  "size": [
+   85,
+   43
+  ],
+  "base": [
+   42,
+   38
+  ],
+  "footprint": [
+   78,
+   11
+  ],
+  "footprint_poly": [
+   [
+    -37,
+    -11
+   ],
+   [
+    39,
+    -11
+   ],
+   [
+    39,
+    -4
+   ],
+   [
+    36,
+    -2
+   ],
+   [
+    29,
+    -1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    -29,
+    -1
+   ],
+   [
+    -38,
+    -4
+   ]
+  ],
+  "hit": [
+   82,
+   17
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_edge_4",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_bear_edge_4.png",
+  "size": [
+   89,
+   55
+  ],
+  "base": [
+   45,
+   50
+  ],
+  "footprint": [
+   82,
+   15
+  ],
+  "footprint_poly": [
+   [
+    -39,
+    -13
+   ],
+   [
+    -37,
+    -15
+   ],
+   [
+    34,
+    -15
+   ],
+   [
+    39,
+    -11
+   ],
+   [
+    40,
+    -2
+   ],
+   [
+    34,
+    0
+   ],
+   [
+    17,
+    0
+   ],
+   [
+    -33,
+    -2
+   ],
+   [
+    -41,
+    -3
+   ]
+  ],
+  "hit": [
+   86,
+   21
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_low_1",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_bear_low_1.png",
+  "size": [
+   39,
+   23
+  ],
+  "base": [
+   19,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   27,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_low_2",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_bear_low_2.png",
+  "size": [
+   40,
+   25
+  ],
+  "base": [
+   20,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   28,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_low_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_bear_low_3.png",
+  "size": [
+   37,
+   23
+  ],
+  "base": [
+   18,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   26,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_low_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_bear_low_4.png",
+  "size": [
+   41,
+   20
+  ],
+  "base": [
+   21,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   28,
+   11
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_low_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_bear_low_5.png",
+  "size": [
+   33,
+   22
+  ],
+  "base": [
+   16,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   21,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_low_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_bear_low_6.png",
+  "size": [
+   37,
+   24
+  ],
+  "base": [
+   19,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   25,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_flat_1",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_bear_flat_1.png",
+  "size": [
+   53,
+   37
+  ],
+  "base": [
+   26,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   48,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_flat_2",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_bear_flat_2.png",
+  "size": [
+   66,
+   52
+  ],
+  "base": [
+   33,
+   26
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   60,
+   20
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_flat_3",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_bear_flat_3.png",
+  "size": [
+   46,
+   39
+  ],
+  "base": [
+   23,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   42,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_flat_4",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_bear_flat_4.png",
+  "size": [
+   51,
+   37
+  ],
+  "base": [
+   25,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   47,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_flat_5",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_bear_flat_5.png",
+  "size": [
+   53,
+   35
+  ],
+  "base": [
+   26,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   49,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_bear_flat_6",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_bear_flat_6.png",
+  "size": [
+   53,
+   38
+  ],
+  "base": [
+   26,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   50,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_tree_5",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_moss_tree_5.png",
+  "size": [
+   119,
+   114
+  ],
+  "base": [
+   58,
+   105
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_moss_tree_6",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_moss_tree_6.png",
+  "size": [
+   81,
+   144
+  ],
+  "base": [
+   40,
+   135
+  ],
+  "footprint": [
+   28,
+   10
+  ],
+  "footprint_poly": [
+   [
+    -8.0,
+    -10
+   ],
+   [
+    8.0,
+    -10
+   ],
+   [
+    14.0,
+    -6
+   ],
+   [
+    14.0,
+    -4
+   ],
+   [
+    8.0,
+    0
+   ],
+   [
+    -8.0,
+    0
+   ],
+   [
+    -14.0,
+    -4
+   ],
+   [
+    -14.0,
+    -6
+   ]
+  ],
+  "hit": [
+   32,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 35
+ },
+ {
+  "name": "land_moss_tree_7",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_moss_tree_7.png",
+  "size": [
+   276,
+   138
+  ],
+  "base": [
+   138,
+   129
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_moss_tree_8",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_moss_tree_8.png",
+  "size": [
+   97,
+   131
+  ],
+  "base": [
+   45,
+   122
+  ],
+  "footprint": [
+   28,
+   11
+  ],
+  "footprint_poly": [
+   [
+    -8.0,
+    -11
+   ],
+   [
+    8.0,
+    -11
+   ],
+   [
+    14.0,
+    -7
+   ],
+   [
+    14.0,
+    -4
+   ],
+   [
+    8.0,
+    0
+   ],
+   [
+    -8.0,
+    0
+   ],
+   [
+    -14.0,
+    -4
+   ],
+   [
+    -14.0,
+    -7
+   ]
+  ],
+  "hit": [
+   32,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 36
+ },
+ {
+  "name": "land_moss_edge_1",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_moss_edge_1.png",
+  "size": [
+   104,
+   46
+  ],
+  "base": [
+   51,
+   41
+  ],
+  "footprint": [
+   90,
+   12
+  ],
+  "footprint_poly": [
+   [
+    -45,
+    -10
+   ],
+   [
+    -44,
+    -12
+   ],
+   [
+    44,
+    -12
+   ],
+   [
+    45,
+    -11
+   ],
+   [
+    45,
+    -3
+   ],
+   [
+    -6,
+    0
+   ],
+   [
+    -17,
+    0
+   ],
+   [
+    -39,
+    -1
+   ],
+   [
+    -44,
+    -2
+   ],
+   [
+    -45,
+    -4
+   ]
+  ],
+  "hit": [
+   94,
+   18
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_edge_2",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_moss_edge_2.png",
+  "size": [
+   98,
+   54
+  ],
+  "base": [
+   49,
+   49
+  ],
+  "footprint": [
+   90,
+   14
+  ],
+  "footprint_poly": [
+   [
+    -44,
+    -14
+   ],
+   [
+    42,
+    -14
+   ],
+   [
+    43,
+    -13
+   ],
+   [
+    45,
+    -3
+   ],
+   [
+    18,
+    0
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    -27,
+    -1
+   ],
+   [
+    -39,
+    -3
+   ],
+   [
+    -45,
+    -6
+   ]
+  ],
+  "hit": [
+   94,
+   20
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_edge_3",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_moss_edge_3.png",
+  "size": [
+   110,
+   51
+  ],
+  "base": [
+   59,
+   46
+  ],
+  "footprint": [
+   92,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -3,
+    -13
+   ],
+   [
+    38,
+    -13
+   ],
+   [
+    46,
+    -3
+   ],
+   [
+    46,
+    -2
+   ],
+   [
+    17,
+    0
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    -2,
+    -6
+   ]
+  ],
+  "hit": [
+   96,
+   19
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_edge_4",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_moss_edge_4.png",
+  "size": [
+   73,
+   51
+  ],
+  "base": [
+   36,
+   46
+  ],
+  "footprint": [
+   66,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -32,
+    -13
+   ],
+   [
+    32,
+    -13
+   ],
+   [
+    33,
+    -5
+   ],
+   [
+    30,
+    -3
+   ],
+   [
+    5,
+    0
+   ],
+   [
+    -6,
+    0
+   ],
+   [
+    -26,
+    -3
+   ],
+   [
+    -32,
+    -6
+   ]
+  ],
+  "hit": [
+   70,
+   19
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_low_1",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_moss_low_1.png",
+  "size": [
+   28,
+   27
+  ],
+  "base": [
+   14,
+   22
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   17,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_low_2",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_moss_low_2.png",
+  "size": [
+   39,
+   25
+  ],
+  "base": [
+   21,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   25,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_low_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_moss_low_3.png",
+  "size": [
+   39,
+   27
+  ],
+  "base": [
+   18,
+   22
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   26,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_low_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_moss_low_4.png",
+  "size": [
+   36,
+   26
+  ],
+  "base": [
+   18,
+   21
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   25,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_low_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_moss_low_5.png",
+  "size": [
+   37,
+   25
+  ],
+  "base": [
+   17,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   24,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_low_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_moss_low_6.png",
+  "size": [
+   41,
+   24
+  ],
+  "base": [
+   21,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   29,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_flat_1",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_moss_flat_1.png",
+  "size": [
+   50,
+   38
+  ],
+  "base": [
+   25,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   46,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_flat_2",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_moss_flat_2.png",
+  "size": [
+   50,
+   38
+  ],
+  "base": [
+   25,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   45,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_flat_3",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_moss_flat_3.png",
+  "size": [
+   72,
+   50
+  ],
+  "base": [
+   36,
+   25
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   69,
+   20
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_flat_4",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_moss_flat_4.png",
+  "size": [
+   52,
+   38
+  ],
+  "base": [
+   26,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   49,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_flat_5",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_moss_flat_5.png",
+  "size": [
+   49,
+   39
+  ],
+  "base": [
+   24,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   45,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_moss_flat_6",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_moss_flat_6.png",
+  "size": [
+   48,
+   39
+  ],
+  "base": [
+   24,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   44,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_tree_5",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_drowned_tree_5.png",
+  "size": [
+   118,
+   124
+  ],
+  "base": [
+   59,
+   115
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_drowned_tree_6",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_drowned_tree_6.png",
+  "size": [
+   170,
+   137
+  ],
+  "base": [
+   84,
+   128
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_drowned_tree_7",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_drowned_tree_7.png",
+  "size": [
+   107,
+   137
+  ],
+  "base": [
+   54,
+   128
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_drowned_tree_8",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_drowned_tree_8.png",
+  "size": [
+   85,
+   132
+  ],
+  "base": [
+   43,
+   123
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_drowned_edge_1",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_drowned_edge_1.png",
+  "size": [
+   120,
+   44
+  ],
+  "base": [
+   60,
+   39
+  ],
+  "footprint": [
+   112,
+   11
+  ],
+  "footprint_poly": [
+   [
+    -55,
+    -7
+   ],
+   [
+    -49,
+    -11
+   ],
+   [
+    56,
+    -11
+   ],
+   [
+    54,
+    -3
+   ],
+   [
+    12,
+    0
+   ],
+   [
+    8,
+    0
+   ],
+   [
+    -50,
+    -5
+   ]
+  ],
+  "hit": [
+   116,
+   17
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_edge_2",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_drowned_edge_2.png",
+  "size": [
+   76,
+   59
+  ],
+  "base": [
+   38,
+   54
+  ],
+  "footprint": [
+   68,
+   15
+  ],
+  "footprint_poly": [
+   [
+    -34,
+    -5
+   ],
+   [
+    -28,
+    -15
+   ],
+   [
+    31,
+    -15
+   ],
+   [
+    32,
+    -14
+   ],
+   [
+    34,
+    -5
+   ],
+   [
+    33,
+    -3
+   ],
+   [
+    18,
+    -1
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    -7,
+    0
+   ],
+   [
+    -31,
+    -1
+   ]
+  ],
+  "hit": [
+   72,
+   21
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_edge_3",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_drowned_edge_3.png",
+  "size": [
+   88,
+   42
+  ],
+  "base": [
+   44,
+   37
+  ],
+  "footprint": [
+   80,
+   11
+  ],
+  "footprint_poly": [
+   [
+    -37,
+    -11
+   ],
+   [
+    36,
+    -11
+   ],
+   [
+    40,
+    -5
+   ],
+   [
+    27,
+    -2
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    -8,
+    0
+   ],
+   [
+    -26,
+    -4
+   ],
+   [
+    -37,
+    -10
+   ]
+  ],
+  "hit": [
+   84,
+   17
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_edge_4",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_drowned_edge_4.png",
+  "size": [
+   81,
+   60
+  ],
+  "base": [
+   40,
+   55
+  ],
+  "footprint": [
+   74,
+   15
+  ],
+  "footprint_poly": [
+   [
+    -36,
+    -6
+   ],
+   [
+    -30,
+    -15
+   ],
+   [
+    35,
+    -15
+   ],
+   [
+    37,
+    -13
+   ],
+   [
+    36,
+    -3
+   ],
+   [
+    -1,
+    0
+   ],
+   [
+    -9,
+    0
+   ],
+   [
+    -34,
+    -2
+   ]
+  ],
+  "hit": [
+   78,
+   21
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_low_1",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_drowned_low_1.png",
+  "size": [
+   29,
+   29
+  ],
+  "base": [
+   14,
+   24
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   16,
+   18
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_low_2",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_drowned_low_2.png",
+  "size": [
+   42,
+   23
+  ],
+  "base": [
+   21,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   31,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_low_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_drowned_low_3.png",
+  "size": [
+   38,
+   24
+  ],
+  "base": [
+   19,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   26,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_low_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_drowned_low_4.png",
+  "size": [
+   38,
+   25
+  ],
+  "base": [
+   20,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   25,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_low_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_drowned_low_5.png",
+  "size": [
+   36,
+   24
+  ],
+  "base": [
+   18,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   25,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_low_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_drowned_low_6.png",
+  "size": [
+   36,
+   23
+  ],
+  "base": [
+   18,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   23,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_flat_1",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_drowned_flat_1.png",
+  "size": [
+   54,
+   32
+  ],
+  "base": [
+   27,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   51,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_flat_2",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_drowned_flat_2.png",
+  "size": [
+   51,
+   32
+  ],
+  "base": [
+   25,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   48,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_flat_3",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_drowned_flat_3.png",
+  "size": [
+   53,
+   32
+  ],
+  "base": [
+   26,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   49,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_flat_4",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_drowned_flat_4.png",
+  "size": [
+   46,
+   31
+  ],
+  "base": [
+   23,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   39,
+   11
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_flat_5",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_drowned_flat_5.png",
+  "size": [
+   53,
+   32
+  ],
+  "base": [
+   26,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   49,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_drowned_flat_6",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_drowned_flat_6.png",
+  "size": [
+   51,
+   32
+  ],
+  "base": [
+   25,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   47,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_tree_5",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_ash_tree_5.png",
+  "size": [
+   116,
+   128
+  ],
+  "base": [
+   57,
+   119
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_ash_tree_6",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_ash_tree_6.png",
+  "size": [
+   127,
+   132
+  ],
+  "base": [
+   62,
+   123
+  ],
+  "footprint": [
+   29,
+   11
+  ],
+  "footprint_poly": [
+   [
+    -8.5,
+    -11
+   ],
+   [
+    8.5,
+    -11
+   ],
+   [
+    14.5,
+    -7
+   ],
+   [
+    14.5,
+    -4
+   ],
+   [
+    8.5,
+    0
+   ],
+   [
+    -8.5,
+    0
+   ],
+   [
+    -14.5,
+    -4
+   ],
+   [
+    -14.5,
+    -7
+   ]
+  ],
+  "hit": [
+   33,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 37
+ },
+ {
+  "name": "land_ash_tree_7",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_ash_tree_7.png",
+  "size": [
+   233,
+   118
+  ],
+  "base": [
+   118,
+   109
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_ash_tree_8",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_ash_tree_8.png",
+  "size": [
+   91,
+   125
+  ],
+  "base": [
+   47,
+   116
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_ash_edge_1",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_ash_edge_1.png",
+  "size": [
+   123,
+   57
+  ],
+  "base": [
+   62,
+   52
+  ],
+  "footprint": [
+   116,
+   15
+  ],
+  "footprint_poly": [
+   [
+    -58,
+    -3
+   ],
+   [
+    -54,
+    -15
+   ],
+   [
+    19,
+    -15
+   ],
+   [
+    54,
+    -12
+   ],
+   [
+    57,
+    -2
+   ],
+   [
+    54,
+    -1
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    -55,
+    -1
+   ]
+  ],
+  "hit": [
+   120,
+   21
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_edge_2",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_ash_edge_2.png",
+  "size": [
+   59,
+   54
+  ],
+  "base": [
+   31,
+   49
+  ],
+  "footprint": [
+   48,
+   14
+  ],
+  "footprint_poly": [
+   [
+    -24,
+    -3
+   ],
+   [
+    -17,
+    -14
+   ],
+   [
+    19,
+    -14
+   ],
+   [
+    23,
+    -3
+   ],
+   [
+    20,
+    -1
+   ],
+   [
+    -2,
+    0
+   ],
+   [
+    -20,
+    -1
+   ]
+  ],
+  "hit": [
+   52,
+   20
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_edge_3",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_ash_edge_3.png",
+  "size": [
+   89,
+   50
+  ],
+  "base": [
+   44,
+   45
+  ],
+  "footprint": [
+   82,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -39,
+    -7
+   ],
+   [
+    -32,
+    -12
+   ],
+   [
+    -29,
+    -13
+   ],
+   [
+    29,
+    -13
+   ],
+   [
+    33,
+    -11
+   ],
+   [
+    41,
+    -5
+   ],
+   [
+    39,
+    -2
+   ],
+   [
+    30,
+    -1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    -7,
+    0
+   ],
+   [
+    -37,
+    -2
+   ],
+   [
+    -40,
+    -5
+   ]
+  ],
+  "hit": [
+   86,
+   19
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_edge_4",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_ash_edge_4.png",
+  "size": [
+   94,
+   40
+  ],
+  "base": [
+   47,
+   35
+  ],
+  "footprint": [
+   86,
+   10
+  ],
+  "footprint_poly": [
+   [
+    -40,
+    -10
+   ],
+   [
+    39,
+    -10
+   ],
+   [
+    43,
+    -5
+   ],
+   [
+    39,
+    -2
+   ],
+   [
+    29,
+    -1
+   ],
+   [
+    -3,
+    0
+   ],
+   [
+    -11,
+    0
+   ],
+   [
+    -32,
+    -1
+   ],
+   [
+    -39,
+    -2
+   ],
+   [
+    -43,
+    -5
+   ]
+  ],
+  "hit": [
+   90,
+   16
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_low_1",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_ash_low_1.png",
+  "size": [
+   34,
+   19
+  ],
+  "base": [
+   17,
+   14
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   23,
+   10
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_low_2",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_ash_low_2.png",
+  "size": [
+   32,
+   22
+  ],
+  "base": [
+   17,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   20,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_low_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_ash_low_3.png",
+  "size": [
+   34,
+   20
+  ],
+  "base": [
+   16,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   20,
+   10
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_low_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_ash_low_4.png",
+  "size": [
+   30,
+   24
+  ],
+  "base": [
+   13,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   16,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_low_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_ash_low_5.png",
+  "size": [
+   35,
+   23
+  ],
+  "base": [
+   17,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   24,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_low_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_ash_low_6.png",
+  "size": [
+   29,
+   16
+  ],
+  "base": [
+   15,
+   11
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   18,
+   8
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_flat_1",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_ash_flat_1.png",
+  "size": [
+   48,
+   32
+  ],
+  "base": [
+   24,
+   16
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   44,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_flat_2",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_ash_flat_2.png",
+  "size": [
+   50,
+   29
+  ],
+  "base": [
+   25,
+   14
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   42,
+   10
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_flat_3",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_ash_flat_3.png",
+  "size": [
+   59,
+   36
+  ],
+  "base": [
+   29,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   55,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_flat_4",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_ash_flat_4.png",
+  "size": [
+   48,
+   35
+  ],
+  "base": [
+   24,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   44,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_flat_5",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_ash_flat_5.png",
+  "size": [
+   46,
+   29
+  ],
+  "base": [
+   23,
+   14
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   42,
+   11
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_ash_flat_6",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_ash_flat_6.png",
+  "size": [
+   55,
+   30
+  ],
+  "base": [
+   27,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   45,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_tree_5",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_silent_tree_5.png",
+  "size": [
+   141,
+   130
+  ],
+  "base": [
+   70,
+   121
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_silent_tree_6",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_silent_tree_6.png",
+  "size": [
+   124,
+   146
+  ],
+  "base": [
+   63,
+   137
+  ],
+  "footprint": [
+   17,
+   6
+  ],
+  "footprint_poly": [
+   [
+    -4.5,
+    -6
+   ],
+   [
+    4.5,
+    -6
+   ],
+   [
+    8.5,
+    -4
+   ],
+   [
+    8.5,
+    -2
+   ],
+   [
+    4.5,
+    0
+   ],
+   [
+    -4.5,
+    0
+   ],
+   [
+    -8.5,
+    -2
+   ],
+   [
+    -8.5,
+    -4
+   ]
+  ],
+  "hit": [
+   21,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 22
+ },
+ {
+  "name": "land_silent_tree_7",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_silent_tree_7.png",
+  "size": [
+   106,
+   148
+  ],
+  "base": [
+   53,
+   139
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_silent_tree_8",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_silent_tree_8.png",
+  "size": [
+   145,
+   145
+  ],
+  "base": [
+   73,
+   136
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_silent_edge_1",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_silent_edge_1.png",
+  "size": [
+   113,
+   44
+  ],
+  "base": [
+   57,
+   39
+  ],
+  "footprint": [
+   106,
+   11
+  ],
+  "footprint_poly": [
+   [
+    -52,
+    -10
+   ],
+   [
+    -50,
+    -11
+   ],
+   [
+    3,
+    -11
+   ],
+   [
+    50,
+    -10
+   ],
+   [
+    52,
+    -3
+   ],
+   [
+    46,
+    -1
+   ],
+   [
+    -6,
+    0
+   ],
+   [
+    -50,
+    -1
+   ],
+   [
+    -53,
+    -2
+   ]
+  ],
+  "hit": [
+   110,
+   17
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_edge_2",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_silent_edge_2.png",
+  "size": [
+   84,
+   47
+  ],
+  "base": [
+   42,
+   42
+  ],
+  "footprint": [
+   76,
+   12
+  ],
+  "footprint_poly": [
+   [
+    -36,
+    -12
+   ],
+   [
+    36,
+    -12
+   ],
+   [
+    38,
+    -4
+   ],
+   [
+    34,
+    -1
+   ],
+   [
+    27,
+    0
+   ],
+   [
+    3,
+    0
+   ],
+   [
+    -30,
+    -2
+   ],
+   [
+    -35,
+    -3
+   ],
+   [
+    -38,
+    -5
+   ]
+  ],
+  "hit": [
+   80,
+   18
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_edge_3",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_silent_edge_3.png",
+  "size": [
+   83,
+   52
+  ],
+  "base": [
+   41,
+   47
+  ],
+  "footprint": [
+   76,
+   14
+  ],
+  "footprint_poly": [
+   [
+    -36,
+    -12
+   ],
+   [
+    -33,
+    -14
+   ],
+   [
+    34,
+    -14
+   ],
+   [
+    38,
+    -3
+   ],
+   [
+    35,
+    -1
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    -28,
+    -1
+   ],
+   [
+    -37,
+    -3
+   ]
+  ],
+  "hit": [
+   80,
+   20
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_edge_4",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_silent_edge_4.png",
+  "size": [
+   90,
+   49
+  ],
+  "base": [
+   45,
+   44
+  ],
+  "footprint": [
+   82,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -40,
+    -10
+   ],
+   [
+    -34,
+    -13
+   ],
+   [
+    36,
+    -13
+   ],
+   [
+    38,
+    -11
+   ],
+   [
+    41,
+    -5
+   ],
+   [
+    41,
+    -3
+   ],
+   [
+    38,
+    -2
+   ],
+   [
+    10,
+    0
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    -29,
+    -1
+   ],
+   [
+    -38,
+    -2
+   ],
+   [
+    -41,
+    -4
+   ]
+  ],
+  "hit": [
+   86,
+   19
+  ],
+  "tool": "pickaxe",
+  "drop": "stones",
+  "hits": 6,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "stones",
+    4,
+    7
+   ]
+  ],
+  "fx": "stone",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_low_1",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_silent_low_1.png",
+  "size": [
+   32,
+   24
+  ],
+  "base": [
+   18,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   17,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_low_2",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_silent_low_2.png",
+  "size": [
+   32,
+   22
+  ],
+  "base": [
+   17,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   18,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_low_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_silent_low_3.png",
+  "size": [
+   36,
+   24
+  ],
+  "base": [
+   18,
+   19
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   24,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_low_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_silent_low_4.png",
+  "size": [
+   32,
+   25
+  ],
+  "base": [
+   16,
+   20
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   20,
+   15
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_low_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_silent_low_5.png",
+  "size": [
+   38,
+   22
+  ],
+  "base": [
+   20,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   26,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_low_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_silent_low_6.png",
+  "size": [
+   38,
+   23
+  ],
+  "base": [
+   19,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   26,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_flat_1",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_silent_flat_1.png",
+  "size": [
+   45,
+   36
+  ],
+  "base": [
+   22,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   41,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_flat_2",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_silent_flat_2.png",
+  "size": [
+   54,
+   36
+  ],
+  "base": [
+   27,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   50,
+   14
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_flat_3",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_silent_flat_3.png",
+  "size": [
+   47,
+   35
+  ],
+  "base": [
+   23,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   42,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_flat_4",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_silent_flat_4.png",
+  "size": [
+   50,
+   36
+  ],
+  "base": [
+   25,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   45,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_flat_5",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_silent_flat_5.png",
+  "size": [
+   45,
+   34
+  ],
+  "base": [
+   22,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   41,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_silent_flat_6",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_silent_flat_6.png",
+  "size": [
+   47,
+   35
+  ],
+  "base": [
+   23,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   44,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_tree_5",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_deep_tree_5.png",
+  "size": [
+   158,
+   155
+  ],
+  "base": [
+   78,
+   146
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_deep_tree_6",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_deep_tree_6.png",
+  "size": [
+   84,
+   155
+  ],
+  "base": [
+   42,
+   146
+  ],
+  "footprint": [
+   12,
+   6
+  ],
+  "footprint_poly": [
+   [
+    -3.0,
+    -6
+   ],
+   [
+    3.0,
+    -6
+   ],
+   [
+    6.0,
+    -4
+   ],
+   [
+    6.0,
+    -2
+   ],
+   [
+    3.0,
+    0
+   ],
+   [
+    -3.0,
+    0
+   ],
+   [
+    -6.0,
+    -2
+   ],
+   [
+    -6.0,
+    -4
+   ]
+  ],
+  "hit": [
+   16,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 16
+ },
+ {
+  "name": "land_deep_tree_7",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_deep_tree_7.png",
+  "size": [
+   149,
+   154
+  ],
+  "base": [
+   77,
+   145
+  ],
+  "footprint": [
+   25,
+   9
+  ],
+  "footprint_poly": [
+   [
+    -6.5,
+    -9
+   ],
+   [
+    6.5,
+    -9
+   ],
+   [
+    12.5,
+    -6
+   ],
+   [
+    12.5,
+    -3
+   ],
+   [
+    6.5,
+    0
+   ],
+   [
+    -6.5,
+    0
+   ],
+   [
+    -12.5,
+    -3
+   ],
+   [
+    -12.5,
+    -6
+   ]
+  ],
+  "hit": [
+   29,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 2,
+  "sound": "tree_bump",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 32
+ },
+ {
+  "name": "land_deep_tree_8",
+  "kind": "tree",
+  "art": "res://assets/art/environment/lairs/land_deep_tree_8.png",
+  "size": [
+   157,
+   145
+  ],
+  "base": [
+   75,
+   136
+  ],
+  "footprint": [
+   33,
+   13
+  ],
+  "footprint_poly": [
+   [
+    -9.5,
+    -13
+   ],
+   [
+    9.5,
+    -13
+   ],
+   [
+    16.5,
+    -8
+   ],
+   [
+    16.5,
+    -5
+   ],
+   [
+    9.5,
+    0
+   ],
+   [
+    -9.5,
+    0
+   ],
+   [
+    -16.5,
+    -5
+   ],
+   [
+    -16.5,
+    -8
+   ]
+  ],
+  "hit": [
+   37,
+   34
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 1,
+  "sound": "trunk_knock",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ],
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "stump_dead",
+  "falls": true,
+  "cut": 9,
+  "wide": 42
+ },
+ {
+  "name": "land_deep_edge_1",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_deep_edge_1.png",
+  "size": [
+   61,
+   45
+  ],
+  "base": [
+   31,
+   40
+  ],
+  "footprint": [
+   54,
+   12
+  ],
+  "footprint_poly": [
+   [
+    -27,
+    -5
+   ],
+   [
+    -20,
+    -12
+   ],
+   [
+    19,
+    -12
+   ],
+   [
+    23,
+    -11
+   ],
+   [
+    26,
+    -3
+   ],
+   [
+    17,
+    -1
+   ],
+   [
+    -1,
+    0
+   ],
+   [
+    -27,
+    -4
+   ]
+  ],
+  "hit": [
+   58,
+   18
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_edge_2",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_deep_edge_2.png",
+  "size": [
+   88,
+   48
+  ],
+  "base": [
+   44,
+   43
+  ],
+  "footprint": [
+   80,
+   12
+  ],
+  "footprint_poly": [
+   [
+    -37,
+    -12
+   ],
+   [
+    37,
+    -12
+   ],
+   [
+    39,
+    -10
+   ],
+   [
+    37,
+    -5
+   ],
+   [
+    16,
+    0
+   ],
+   [
+    12,
+    0
+   ],
+   [
+    -32,
+    -4
+   ],
+   [
+    -40,
+    -9
+   ]
+  ],
+  "hit": [
+   84,
+   18
+  ],
+  "tool": "axe",
+  "drop": "logs",
+  "hits": 5,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "logs",
+    3,
+    5
+   ]
+  ],
+  "fx": "wood",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_edge_3",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_deep_edge_3.png",
+  "size": [
+   73,
+   46
+  ],
+  "base": [
+   36,
+   41
+  ],
+  "footprint": [
+   64,
+   12
+  ],
+  "footprint_poly": [
+   [
+    -29,
+    -12
+   ],
+   [
+    25,
+    -12
+   ],
+   [
+    30,
+    -9
+   ],
+   [
+    31,
+    -5
+   ],
+   [
+    20,
+    0
+   ],
+   [
+    -2,
+    -1
+   ],
+   [
+    -21,
+    -3
+   ],
+   [
+    -31,
+    -6
+   ],
+   [
+    -32,
+    -8
+   ]
+  ],
+  "hit": [
+   68,
+   18
+  ],
+  "tool": "any",
+  "drop": "sticks",
+  "hits": 2,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "twig",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_edge_4",
+  "kind": "prop",
+  "art": "res://assets/art/environment/lairs/land_deep_edge_4.png",
+  "size": [
+   39,
+   58
+  ],
+  "base": [
+   19,
+   53
+  ],
+  "footprint": [
+   30,
+   15
+  ],
+  "footprint_poly": [
+   [
+    -15,
+    -3
+   ],
+   [
+    -6,
+    -15
+   ],
+   [
+    3,
+    -15
+   ],
+   [
+    8,
+    -9
+   ],
+   [
+    9,
+    -2
+   ],
+   [
+    6,
+    0
+   ],
+   [
+    -10,
+    0
+   ]
+  ],
+  "hit": [
+   34,
+   21
+  ],
+  "tool": "any",
+  "drop": "sticks",
+  "hits": 2,
+  "sway": 1,
+  "sound": "twig_snap",
+  "drops": [
+   [
+    "sticks",
+    1,
+    2
+   ]
+  ],
+  "fx": "twig",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_low_1",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_deep_low_1.png",
+  "size": [
+   39,
+   26
+  ],
+  "base": [
+   19,
+   21
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   26,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_low_2",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_deep_low_2.png",
+  "size": [
+   39,
+   26
+  ],
+  "base": [
+   19,
+   21
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   26,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_low_3",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_deep_low_3.png",
+  "size": [
+   30,
+   22
+  ],
+  "base": [
+   14,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   17,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_low_4",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_deep_low_4.png",
+  "size": [
+   31,
+   27
+  ],
+  "base": [
+   15,
+   22
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   20,
+   16
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 1,
+  "sound": "grass_rustle",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_low_5",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_deep_low_5.png",
+  "size": [
+   38,
+   23
+  ],
+  "base": [
+   20,
+   18
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   25,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_low_6",
+  "kind": "ground_cover",
+  "art": "res://assets/art/environment/lairs/land_deep_low_6.png",
+  "size": [
+   45,
+   22
+  ],
+  "base": [
+   23,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   34,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_flat_1",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_deep_flat_1.png",
+  "size": [
+   48,
+   34
+  ],
+  "base": [
+   24,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   45,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_flat_2",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_deep_flat_2.png",
+  "size": [
+   51,
+   34
+  ],
+  "base": [
+   25,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   47,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_flat_3",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_deep_flat_3.png",
+  "size": [
+   48,
+   34
+  ],
+  "base": [
+   24,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   45,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_flat_4",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_deep_flat_4.png",
+  "size": [
+   51,
+   34
+  ],
+  "base": [
+   25,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   46,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_flat_5",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_deep_flat_5.png",
+  "size": [
+   48,
+   31
+  ],
+  "base": [
+   24,
+   15
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   42,
+   12
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
+ },
+ {
+  "name": "land_deep_flat_6",
+  "kind": "flat",
+  "art": "res://assets/art/environment/lairs/land_deep_flat_6.png",
+  "size": [
+   52,
+   34
+  ],
+  "base": [
+   26,
+   17
+  ],
+  "footprint": null,
+  "footprint_poly": null,
+  "hit": [
+   48,
+   13
+  ],
+  "tool": "",
+  "drop": "",
+  "hits": 0,
+  "sway": 0,
+  "sound": "",
+  "drops": [
+   [
+    "",
+    0,
+    0
+   ]
+  ],
+  "fx": "",
+  "leaves": "",
+  "falls": false,
+  "cut": 0
  }
 ]

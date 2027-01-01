@@ -9,7 +9,7 @@ points = PackedVector2Array(-22, -7, 20, -7, 22, -5, 23, -1, 20, 0, -22, 0, -23,
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dlx0q"]
 size = Vector2(50, 13)
 
-[node name="LandBear2" type="Node2D" unique_id=1878699093]
+[node name="LandBear2" type="Node2D" unique_id=910041970]
 script = ExtResource("1_nwlh2")
 tool = &"axe"
 hits = 3
@@ -18,22 +18,22 @@ drop_min = PackedInt32Array(1)
 drop_max = PackedInt32Array(3)
 height = 21.0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1191722439]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=596003060]
 texture = ExtResource("2_408q4")
 centered = false
 offset = Vector2(-27, -21)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1931949906]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1962517475]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1156074130]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1181392740]
 shape = SubResource("ConvexPolygonShape2D_qloo6")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1274756381]
+[node name="HitArea" type="Area2D" parent="." unique_id=1369799459]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1410698780]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=173967880]
 position = Vector2(0, -6.5)
 shape = SubResource("RectangleShape2D_dlx0q")

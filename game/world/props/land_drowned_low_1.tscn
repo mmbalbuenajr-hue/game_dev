@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="1_2823l"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_drowned_low_1.png" id="2_bcj14"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="3_nqous"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle.tres" id="4_wnfgs"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jc2tb"]
+shader = ExtResource("1_2823l")
+shader_parameter/strength = 1.5
+shader_parameter/speed = 1.3
+shader_parameter/rigid = 0.05
+shader_parameter/rustle = 0.6
+shader_parameter/give = 1.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g65pv"]
+size = Vector2(22, 8)
+
+[node name="LandDrownedLow1" type="Node2D" unique_id=501533723]
+metadata/habitat = "plant"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1392022726]
+material = SubResource("ShaderMaterial_jc2tb")
+texture = ExtResource("2_bcj14")
+centered = false
+offset = Vector2(-14, -24)
+
+[node name="Reactor" type="Area2D" parent="." unique_id=367744980]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_nqous")
+bend = 0.45
+kick = 2.8
+sound = ExtResource("4_wnfgs")
+sound_db = -5.0
+
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1307595180]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_g65pv")

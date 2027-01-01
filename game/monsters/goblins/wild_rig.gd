@@ -88,6 +88,16 @@ func _act(k: float, now: float) -> void:
 				_squash(1.0 + 0.10 * low, 1.0 - 0.16 * low)
 		"idle":
 			g.tail.x += sin(now * 2.6) * 1.0
+		"graze": # its head down in the grass, tearing at it; now and then it chews and looks up
+			var down := 1.0 - _ease(k, 0.72, 0.80) * (1.0 - _ease(k, 0.94, 1.0))
+			g.neck -= (2.05 + 0.05 * sin(now * 7.0)) * down
+			g.chest.z -= leg * 0.16 * down
+			g.head += 0.75 * down + 0.04 * sin(now * 9.0)
+			g.tail.x += maxf(sin(now * 2.3) - 0.6, 0.0) * 5.0
+		"alert": # it stands stock still and listens
+			g.neck += 0.16
+			g.head -= 0.05
+			g.tail.x += maxf(sin(now * 5.0) - 0.9, 0.0) * 9.0
 		"sit": # it lies, and breathes
 			_lie(1.0, now)
 		"vigil": # it sleeps

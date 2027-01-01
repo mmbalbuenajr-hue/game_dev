@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_ash_flat_1.png" id="1_kicvp"]
+
+[node name="LandAshFlat1" type="Node2D" unique_id=220530514]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=520751283]
+texture = ExtResource("1_kicvp")
+centered = false
+offset = Vector2(-24, -16)

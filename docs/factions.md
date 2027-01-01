@@ -65,16 +65,28 @@ along the water, less along roads, nothing in the old map round the town. **Run 
 | Orc Overlord | The Black Field | scorched, burnt, hung with shields and skulls | ash, embers |
 | Forgotten Knight | The Silent Rows | yews, silver birches, crows, a tree grown round a statue | cold lights |
 
-- `WildsGen` puts his trees (four stages, `land_<id>_tree_1..4`) and things (`land_<id>_1..8`) instead of common ones; common grass gives way (`bare`), and what
+- `WildsGen` puts his trees (eight, `land_<id>_tree_1..8`, each at home at a stage: `Lairland.STAGES`; memorable ones seldom, `RARE`) and things (`land_<id>_1..8`) instead of common ones; common grass gives way (`bare`), and what
   still grows takes on his color (`tinted`). Trees can be felled and grow back, rocks mined, bushes cut like all others.
 - The ground: `lairland()` in `ground.gdshader`, patches of `lairs/grounds.png`; under snow only a hint of it.
 - `LairAir` (made by Main): what is in the air, sounds far off (louder and oftener nearer), the light's color (`DayNight`), the land's name when he comes in.
 - **The deeper, the more and the stronger** (`GoblinHordes.deep`, `danger`, `more`): more hordes, bigger and closer together, kinds that elsewhere live farther out,
   more elites, everybody harder (`Elites.lift(data, elite, depth)`: "Hardened", "Dread"; elite and depth travel as one number, `Elites.code`).
-- His place is an arena (`GoblinCamp.ARENA`, 60 x 40 tiles, `_ring`), found where neither water nor road crosses it; the graveyard has its `COURT`.
+- Each land also has low growth (`_low_1..6`), patches that lie on the ground (`_flat_1..6`, webs, pools, ash, bones: no footprint) and what closes off a clearing
+  (`_edge_1..4`). Most pictures have a second look (`_b`); camp pieces have `_b` and `_c` (`tools/make_camp_variants.py`, `Seasons.kinds_of`).
+- **Nothing in rows** (Manny): a camp's fence and an arena's rim never repeat one picture at even steps. `GoblinCamp._ring` lets the rim wander, mixes edges, trees, things and
+  low growth, leaves gaps and lets the forest go on behind it; `_lay` turns and drops pieces. `tests/factions_test.gd` looks for stairs.
+- **The old forest** ("deep", `Lairland.wild(tile)` 0..1, the alpha of `lairlands.res`): also where no giant lives the forest gets older, darker and closer the farther out: old trees
+  (`land_deep_tree_5..8`), undergrowth, litter, less blossom. `WildsGen._warn` leaves signs of what is ahead on the way.
+- His place is an arena (`GoblinCamp.ARENA`, 60 x 40 tiles), found where neither water nor road crosses it; the graveyard has its `COURT`.
 - His people go there (`Territory.people`) and any camp there is theirs. The maps show the land's name (`Lairland.name_at`).
 - Pictures: `tools/make_lair_art.py` (OpenArt sheets, `assets/art/environment/lairs/SOURCE.md`), then `make_forest_catalog.py` and `forest_props_builder.gd`.
 - A new giant: a line in `Lairland.LANDS`, a sheet, one more ground (and `lairs[7]` in the shader).
+
+### Life in the lands
+`LandLife` (`game/world/land_life.gd`, made by Main, each player his own, never hurt or saved): what runs, hops, creeps and flies in a land, at most `LandLife.MOST`: `LIVES` says what lives where (spiderlings,
+beetles, rats, crabs, a snake, toads, moths, flies over bones, bats at night, a bird circling), small pictures by `tools/make_small_life.py`. It also lets mushrooms puff, eggs hatch as he comes by,
+ash and water stir under his feet, pools bubble, something rustle in a bush, eyes watch from the dark and go out when he comes, and far cries be heard; more of it the wilder it is.
+`LandLife.tint(tree)` takes a little light and warmth away deep in the woods (`DayNight`), never much. Deer and foxes: docs/critters.md.
 
 ## Elites
 `Elites.ALL`: Armored, Savage, Venomous, Frozen, Burning, Regenerating, Commander, Explosive, Vampiric, Electrified, Shielded, Bloodbound, Summoner, Corrupted. At most one a band, more often further out (`GoblinHordes.ELITES`). A ring at his

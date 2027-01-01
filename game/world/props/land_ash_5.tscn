@@ -9,7 +9,7 @@ points = PackedVector2Array(-7, -11, 11, -11, 13, -10, 15, -3, 11, 0, 6, 0, -5, 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_t54od"]
 size = Vector2(34, 17)
 
-[node name="LandAsh5" type="Node2D" unique_id=1163056104]
+[node name="LandAsh5" type="Node2D" unique_id=563116890]
 script = ExtResource("1_b1wta")
 tool = &"any"
 hits = 2
@@ -20,22 +20,22 @@ fx = &"twig"
 height = 32.0
 metadata/habitat = "plant"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1738943930]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=615073675]
 texture = ExtResource("2_pn8rj")
 centered = false
 offset = Vector2(-19, -32)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=856375068]
+[node name="Body" type="StaticBody2D" parent="." unique_id=593688767]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=171617888]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1178126284]
 shape = SubResource("ConvexPolygonShape2D_kmidl")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1401088331]
+[node name="HitArea" type="Area2D" parent="." unique_id=1440919377]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1533379665]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1681947427]
 position = Vector2(0, -8.5)
 shape = SubResource("RectangleShape2D_t54od")

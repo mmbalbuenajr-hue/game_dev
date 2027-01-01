@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_v56v3"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_deep_edge_2.png" id="2_ru7hp"]
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_155x2"]
+points = PackedVector2Array(-37, -12, 37, -12, 39, -10, 37, -5, 16, 0, 12, 0, -32, -4, -40, -9)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w0oae"]
+size = Vector2(84, 18)
+
+[node name="LandDeepEdge2" type="Node2D" unique_id=1275355644]
+script = ExtResource("1_v56v3")
+tool = &"axe"
+hits = 5
+drop_items = Array[StringName]([&"logs"])
+drop_min = PackedInt32Array(3)
+drop_max = PackedInt32Array(5)
+height = 43.0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1121802449]
+texture = ExtResource("2_ru7hp")
+centered = false
+offset = Vector2(-44, -43)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=940619484]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1025955508]
+shape = SubResource("ConvexPolygonShape2D_155x2")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1112751192]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1093512609]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_w0oae")

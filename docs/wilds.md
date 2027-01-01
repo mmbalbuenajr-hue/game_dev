@@ -19,6 +19,8 @@ too, is made from a seed as someone comes near and goes again behind him.
 - **Beside the game** (`LandWorker`): what grows where is worked out on a thread of its own, one job at a time (the web build has no
   threads: 3 ms a frame). Ask `wilds.knows(key)` before `wilds.data(key)` in anything that runs every frame. The worker must not touch the scene.
 
+- **The farther out, the older and darker** (`Lairland.wild`, docs/factions.md "Lairlands"): old trees close together, undergrowth, litter, fewer flowers, signs of what lives there.
+
 Rules for new code:
 - New props out here: add them to a pool of `WildsGen` or to `FarLand.setup`'s names, or they are missing from the air.
 - Size of the land: `Wilds.land(tree)`, never `get_used_rect()`. Tiles may be negative.

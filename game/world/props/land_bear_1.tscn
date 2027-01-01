@@ -9,7 +9,7 @@ points = PackedVector2Array(-21, -5, -19, -9, 20, -9, 21, -8, 21, -1, 19, 0, -20
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wwtd5"]
 size = Vector2(46, 15)
 
-[node name="LandBear1" type="Node2D" unique_id=561730930]
+[node name="LandBear1" type="Node2D" unique_id=1965230510]
 script = ExtResource("1_ty0t3")
 tool = &"pickaxe"
 hits = 4
@@ -19,22 +19,22 @@ drop_max = PackedInt32Array(5)
 fx = &"stone"
 height = 25.0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1720269446]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1574650294]
 texture = ExtResource("2_f7lvq")
 centered = false
 offset = Vector2(-25, -25)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=414933275]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1823960103]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1662566606]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=515182901]
 shape = SubResource("ConvexPolygonShape2D_h10vv")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1827767077]
+[node name="HitArea" type="Area2D" parent="." unique_id=928925246]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1564055912]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1713475970]
 position = Vector2(0, -7.5)
 shape = SubResource("RectangleShape2D_wwtd5")

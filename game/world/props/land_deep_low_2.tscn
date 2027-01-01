@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="1_kysta"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_deep_low_2.png" id="2_w5xy8"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="3_4c73g"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grass_rustle.tres" id="4_bodsw"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_74i5g"]
+shader = ExtResource("1_kysta")
+shader_parameter/strength = 1.5
+shader_parameter/speed = 1.3
+shader_parameter/rigid = 0.05
+shader_parameter/rustle = 0.6
+shader_parameter/give = 1.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yf4et"]
+size = Vector2(22, 8)
+
+[node name="LandDeepLow2" type="Node2D" unique_id=1753548838]
+metadata/habitat = "plant"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1405219474]
+material = SubResource("ShaderMaterial_74i5g")
+texture = ExtResource("2_w5xy8")
+centered = false
+offset = Vector2(-19, -21)
+
+[node name="Reactor" type="Area2D" parent="." unique_id=1233084732]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_4c73g")
+bend = 0.45
+kick = 2.8
+sound = ExtResource("4_bodsw")
+sound_db = -5.0
+
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1329754529]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_yf4et")

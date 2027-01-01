@@ -14,6 +14,9 @@ func _ready() -> void:
 	treasure.name = "BuriedTreasure"
 	map.add_child(treasure)
 	map.move_child(treasure, map.get_node(^"Entities").get_index())
+	var life := LandLife.new() # the small life of the wild: on the ground, under everybody
+	map.add_child(life)
+	map.move_child(life, map.get_node(^"Entities").get_index())
 	add_child(OldGraveyard.new())
 	add_child(GoblinHordes.new())
 	add_child(GoblinCamps.new())

@@ -782,5 +782,1573 @@
   ],
   "hull": 9,
   "what": "p"
+ },
+ "land_web_tree_5": {
+  "base": [
+   71,
+   121
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_web_tree_6": {
+  "base": [
+   73,
+   120
+  ],
+  "oval": [
+   32,
+   12
+  ],
+  "cut": 9,
+  "wide": 41
+ },
+ "land_web_tree_7": {
+  "base": [
+   109,
+   106
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_web_tree_8": {
+  "base": [
+   42,
+   122
+  ],
+  "oval": [
+   20,
+   7
+  ],
+  "cut": 9,
+  "wide": 25
+ },
+ "land_web_edge_1": {
+  "base": [
+   51,
+   49
+  ],
+  "hull": 14,
+  "what": "w",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_web_edge_2": {
+  "base": [
+   57,
+   60
+  ],
+  "hull": 15,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_web_edge_3": {
+  "base": [
+   39,
+   44
+  ],
+  "hull": 13,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_web_edge_4": {
+  "base": [
+   37,
+   63
+  ],
+  "hull": 15,
+  "what": "t",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_web_low_1": {
+  "base": [
+   16,
+   18
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_web_low_2": {
+  "base": [
+   19,
+   20
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_web_low_3": {
+  "base": [
+   15,
+   20
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_web_low_4": {
+  "base": [
+   15,
+   15
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_web_low_5": {
+  "base": [
+   16,
+   15
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_web_low_6": {
+  "base": [
+   19,
+   13
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_web_flat_1": {
+  "base": [
+   25,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_web_flat_2": {
+  "base": [
+   24,
+   15
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_web_flat_3": {
+  "base": [
+   26,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_web_flat_4": {
+  "base": [
+   26,
+   15
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_web_flat_5": {
+  "base": [
+   23,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_web_flat_6": {
+  "base": [
+   24,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_grove_tree_5": {
+  "base": [
+   63,
+   113
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_grove_tree_6": {
+  "base": [
+   48,
+   137
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_grove_tree_7": {
+  "base": [
+   47,
+   137
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_grove_tree_8": {
+  "base": [
+   90,
+   100
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_grove_edge_1": {
+  "base": [
+   53,
+   44
+  ],
+  "hull": 13,
+  "what": "w",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_grove_edge_2": {
+  "base": [
+   41,
+   47
+  ],
+  "hull": 14,
+  "what": "w",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_grove_edge_3": {
+  "base": [
+   50,
+   46
+  ],
+  "hull": 13,
+  "what": "t",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_grove_edge_4": {
+  "base": [
+   43,
+   48
+  ],
+  "hull": 14,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_grove_low_1": {
+  "base": [
+   17,
+   19
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_grove_low_2": {
+  "base": [
+   17,
+   20
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_grove_low_3": {
+  "base": [
+   17,
+   21
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_grove_low_4": {
+  "base": [
+   17,
+   17
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_grove_low_5": {
+  "base": [
+   19,
+   20
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_grove_low_6": {
+  "base": [
+   11,
+   21
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_grove_flat_1": {
+  "base": [
+   26,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_grove_flat_2": {
+  "base": [
+   24,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_grove_flat_3": {
+  "base": [
+   24,
+   15
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_grove_flat_4": {
+  "base": [
+   23,
+   15
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_grove_flat_5": {
+  "base": [
+   25,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_grove_flat_6": {
+  "base": [
+   23,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_bear_tree_5": {
+  "base": [
+   80,
+   128
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_bear_tree_6": {
+  "base": [
+   38,
+   145
+  ],
+  "oval": [
+   14,
+   6
+  ],
+  "cut": 9,
+  "wide": 18
+ },
+ "land_bear_tree_7": {
+  "base": [
+   92,
+   138
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_bear_tree_8": {
+  "base": [
+   33,
+   142
+  ],
+  "oval": [
+   32,
+   12
+  ],
+  "cut": 9,
+  "wide": 41
+ },
+ "land_bear_edge_1": {
+  "base": [
+   46,
+   36
+  ],
+  "hull": 10,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_bear_edge_2": {
+  "base": [
+   60,
+   52
+  ],
+  "hull": 15,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_bear_edge_3": {
+  "base": [
+   42,
+   38
+  ],
+  "hull": 11,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_bear_edge_4": {
+  "base": [
+   45,
+   50
+  ],
+  "hull": 15,
+  "what": "r",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_bear_low_1": {
+  "base": [
+   19,
+   18
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_bear_low_2": {
+  "base": [
+   20,
+   20
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_bear_low_3": {
+  "base": [
+   18,
+   18
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_bear_low_4": {
+  "base": [
+   21,
+   15
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_bear_low_5": {
+  "base": [
+   16,
+   17
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_bear_low_6": {
+  "base": [
+   19,
+   19
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_bear_flat_1": {
+  "base": [
+   26,
+   18
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_bear_flat_2": {
+  "base": [
+   33,
+   26
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_bear_flat_3": {
+  "base": [
+   23,
+   19
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_bear_flat_4": {
+  "base": [
+   25,
+   18
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_bear_flat_5": {
+  "base": [
+   26,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_bear_flat_6": {
+  "base": [
+   26,
+   19
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_moss_tree_5": {
+  "base": [
+   58,
+   105
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_moss_tree_6": {
+  "base": [
+   40,
+   135
+  ],
+  "oval": [
+   28,
+   10
+  ],
+  "cut": 9,
+  "wide": 35
+ },
+ "land_moss_tree_7": {
+  "base": [
+   138,
+   129
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_moss_tree_8": {
+  "base": [
+   45,
+   122
+  ],
+  "oval": [
+   28,
+   11
+  ],
+  "cut": 9,
+  "wide": 36
+ },
+ "land_moss_edge_1": {
+  "base": [
+   51,
+   41
+  ],
+  "hull": 12,
+  "what": "w",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_moss_edge_2": {
+  "base": [
+   49,
+   49
+  ],
+  "hull": 14,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_moss_edge_3": {
+  "base": [
+   59,
+   46
+  ],
+  "hull": 13,
+  "what": "w",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_moss_edge_4": {
+  "base": [
+   36,
+   46
+  ],
+  "hull": 13,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_moss_low_1": {
+  "base": [
+   14,
+   22
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_moss_low_2": {
+  "base": [
+   21,
+   20
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_moss_low_3": {
+  "base": [
+   18,
+   22
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_moss_low_4": {
+  "base": [
+   18,
+   21
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_moss_low_5": {
+  "base": [
+   17,
+   20
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_moss_low_6": {
+  "base": [
+   21,
+   19
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_moss_flat_1": {
+  "base": [
+   25,
+   19
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_moss_flat_2": {
+  "base": [
+   25,
+   19
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_moss_flat_3": {
+  "base": [
+   36,
+   25
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_moss_flat_4": {
+  "base": [
+   26,
+   19
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_moss_flat_5": {
+  "base": [
+   24,
+   19
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_moss_flat_6": {
+  "base": [
+   24,
+   19
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_drowned_tree_5": {
+  "base": [
+   59,
+   115
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_drowned_tree_6": {
+  "base": [
+   84,
+   128
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_drowned_tree_7": {
+  "base": [
+   54,
+   128
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_drowned_tree_8": {
+  "base": [
+   43,
+   123
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_drowned_edge_1": {
+  "base": [
+   60,
+   39
+  ],
+  "hull": 11,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_drowned_edge_2": {
+  "base": [
+   38,
+   54
+  ],
+  "hull": 15,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_drowned_edge_3": {
+  "base": [
+   44,
+   37
+  ],
+  "hull": 11,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_drowned_edge_4": {
+  "base": [
+   40,
+   55
+  ],
+  "hull": 15,
+  "what": "r",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_drowned_low_1": {
+  "base": [
+   14,
+   24
+  ],
+  "hull": 7,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_drowned_low_2": {
+  "base": [
+   21,
+   18
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_drowned_low_3": {
+  "base": [
+   19,
+   19
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_drowned_low_4": {
+  "base": [
+   20,
+   20
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_drowned_low_5": {
+  "base": [
+   18,
+   19
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_drowned_low_6": {
+  "base": [
+   18,
+   18
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_drowned_flat_1": {
+  "base": [
+   27,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_drowned_flat_2": {
+  "base": [
+   25,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_drowned_flat_3": {
+  "base": [
+   26,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_drowned_flat_4": {
+  "base": [
+   23,
+   15
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_drowned_flat_5": {
+  "base": [
+   26,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_drowned_flat_6": {
+  "base": [
+   25,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_ash_tree_5": {
+  "base": [
+   57,
+   119
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_ash_tree_6": {
+  "base": [
+   62,
+   123
+  ],
+  "oval": [
+   29,
+   11
+  ],
+  "cut": 9,
+  "wide": 37
+ },
+ "land_ash_tree_7": {
+  "base": [
+   118,
+   109
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_ash_tree_8": {
+  "base": [
+   47,
+   116
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_ash_edge_1": {
+  "base": [
+   62,
+   52
+  ],
+  "hull": 15,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_ash_edge_2": {
+  "base": [
+   31,
+   49
+  ],
+  "hull": 14,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_ash_edge_3": {
+  "base": [
+   44,
+   45
+  ],
+  "hull": 13,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_ash_edge_4": {
+  "base": [
+   47,
+   35
+  ],
+  "hull": 10,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_ash_low_1": {
+  "base": [
+   17,
+   14
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_ash_low_2": {
+  "base": [
+   17,
+   17
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_ash_low_3": {
+  "base": [
+   16,
+   15
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_ash_low_4": {
+  "base": [
+   13,
+   19
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_ash_low_5": {
+  "base": [
+   17,
+   18
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_ash_low_6": {
+  "base": [
+   15,
+   11
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_ash_flat_1": {
+  "base": [
+   24,
+   16
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_ash_flat_2": {
+  "base": [
+   25,
+   14
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_ash_flat_3": {
+  "base": [
+   29,
+   18
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_ash_flat_4": {
+  "base": [
+   24,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_ash_flat_5": {
+  "base": [
+   23,
+   14
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_ash_flat_6": {
+  "base": [
+   27,
+   15
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_silent_tree_5": {
+  "base": [
+   70,
+   121
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_silent_tree_6": {
+  "base": [
+   63,
+   137
+  ],
+  "oval": [
+   17,
+   6
+  ],
+  "cut": 9,
+  "wide": 22
+ },
+ "land_silent_tree_7": {
+  "base": [
+   53,
+   139
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_silent_tree_8": {
+  "base": [
+   73,
+   136
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_silent_edge_1": {
+  "base": [
+   57,
+   39
+  ],
+  "hull": 11,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_silent_edge_2": {
+  "base": [
+   42,
+   42
+  ],
+  "hull": 12,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_silent_edge_3": {
+  "base": [
+   41,
+   47
+  ],
+  "hull": 14,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_silent_edge_4": {
+  "base": [
+   45,
+   44
+  ],
+  "hull": 13,
+  "what": "r",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_silent_low_1": {
+  "base": [
+   18,
+   19
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_silent_low_2": {
+  "base": [
+   17,
+   17
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_silent_low_3": {
+  "base": [
+   18,
+   19
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_silent_low_4": {
+  "base": [
+   16,
+   20
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_silent_low_5": {
+  "base": [
+   20,
+   17
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_silent_low_6": {
+  "base": [
+   19,
+   18
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_silent_flat_1": {
+  "base": [
+   22,
+   18
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_silent_flat_2": {
+  "base": [
+   27,
+   18
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_silent_flat_3": {
+  "base": [
+   23,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_silent_flat_4": {
+  "base": [
+   25,
+   18
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_silent_flat_5": {
+  "base": [
+   22,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_silent_flat_6": {
+  "base": [
+   23,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_deep_tree_5": {
+  "base": [
+   78,
+   146
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_deep_tree_6": {
+  "base": [
+   42,
+   146
+  ],
+  "oval": [
+   12,
+   6
+  ],
+  "cut": 9,
+  "wide": 16
+ },
+ "land_deep_tree_7": {
+  "base": [
+   77,
+   145
+  ],
+  "oval": [
+   25,
+   9
+  ],
+  "cut": 9,
+  "wide": 32
+ },
+ "land_deep_tree_8": {
+  "base": [
+   75,
+   136
+  ],
+  "oval": [
+   33,
+   13
+  ],
+  "cut": 9,
+  "wide": 42
+ },
+ "land_deep_edge_1": {
+  "base": [
+   31,
+   40
+  ],
+  "hull": 12,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_deep_edge_2": {
+  "base": [
+   44,
+   43
+  ],
+  "hull": 12,
+  "what": "w",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_deep_edge_3": {
+  "base": [
+   36,
+   41
+  ],
+  "hull": 12,
+  "what": "b",
+  "kind": "edge",
+  "hangs": false
+ },
+ "land_deep_edge_4": {
+  "base": [
+   19,
+   53
+  ],
+  "hull": 15,
+  "what": "b",
+  "kind": "edge",
+  "hangs": true
+ },
+ "land_deep_low_1": {
+  "base": [
+   19,
+   21
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_deep_low_2": {
+  "base": [
+   19,
+   21
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_deep_low_3": {
+  "base": [
+   14,
+   17
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_deep_low_4": {
+  "base": [
+   15,
+   22
+  ],
+  "hull": 6,
+  "what": "p",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_deep_low_5": {
+  "base": [
+   20,
+   18
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_deep_low_6": {
+  "base": [
+   23,
+   17
+  ],
+  "hull": 6,
+  "what": "l",
+  "kind": "low",
+  "hangs": false
+ },
+ "land_deep_flat_1": {
+  "base": [
+   24,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_deep_flat_2": {
+  "base": [
+   25,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_deep_flat_3": {
+  "base": [
+   24,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_deep_flat_4": {
+  "base": [
+   25,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_deep_flat_5": {
+  "base": [
+   24,
+   15
+  ],
+  "what": "f",
+  "kind": "flat"
+ },
+ "land_deep_flat_6": {
+  "base": [
+   26,
+   17
+  ],
+  "what": "f",
+  "kind": "flat"
  }
 }

@@ -20,7 +20,7 @@ size = Vector2(34, 17)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wtwkx"]
 size = Vector2(22, 8)
 
-[node name="LandGrove2" type="Node2D" unique_id=1943268042]
+[node name="LandGrove2" type="Node2D" unique_id=1567468570]
 script = ExtResource("1_y4qq8")
 tool = &"any"
 drop_items = Array[StringName]([&"plant_fiber"])
@@ -30,22 +30,22 @@ fx = &"leaf"
 height = 23.0
 metadata/habitat = "plant"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=459650432]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=424426980]
 material = SubResource("ShaderMaterial_y72qn")
 texture = ExtResource("3_fswfq")
 centered = false
 offset = Vector2(-22, -23)
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1168668869]
+[node name="HitArea" type="Area2D" parent="." unique_id=2086745026]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1153557644]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1164244580]
 position = Vector2(0, -8.5)
 shape = SubResource("RectangleShape2D_d4s5v")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=2011935563]
+[node name="Reactor" type="Area2D" parent="." unique_id=31934219]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -55,6 +55,6 @@ kick = 2.2
 sound = ExtResource("5_c5iw6")
 sound_db = -3.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1866223956]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=570740847]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_wtwkx")

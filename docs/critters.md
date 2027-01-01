@@ -20,3 +20,8 @@ Scenery that lives: it can't be hurt, isn't saved, and each player sees his own.
 | Crickets | heard at night round the fields; the nearest falls silent when he comes close |
 
 The scarecrows' tunics flap with the wind (`ScarecrowCloth`, 12 baked pictures).
+
+## Of the forest
+Red deer (a stag with one to three hinds) and foxes: `WildBeast` (`game/critters/wild_beast.gd`, group `wild_beast`), painted pictures on the mounts' and wolves' skeleton (`WildRig`, bodies `stag`, `hind`, `fox`
+by `tools/make_wild.py`). They graze, move on, lift their heads when somebody is near, and bound away together long before he is there. `LandLife.herd(at, fox)` brings them just out of sight; deer not by
+night, neither in a giant's land: **where the animals are gone, something worse lives**. The smallest ones of the lairlands: docs/factions.md "Life in the lands".

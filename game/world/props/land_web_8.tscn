@@ -23,7 +23,7 @@ size = Vector2(18, 14)
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_0w8rg"]
 points = PackedVector2Array(11.35037, 1.53509, -2.32359, 3.05442, -9.04177, 0.81502, -3.97819, -11, 5.97819, -11)
 
-[node name="LandWeb8" type="Node2D" unique_id=1352927287]
+[node name="LandWeb8" type="Node2D" unique_id=369961151]
 script = ExtResource("1_d3h8v")
 tool = &"any"
 drop_items = Array[StringName]([&"sticks"])
@@ -33,28 +33,28 @@ fx = &"twig"
 height = 26.0
 metadata/habitat = "plant"
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=987746637]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1396150063]
 material = SubResource("ShaderMaterial_gejn7")
 texture = ExtResource("3_sbu70")
 centered = false
 offset = Vector2(-12, -26)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=246164980]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1257853012]
 collision_mask = 0
 
-[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=1118831876]
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=226436059]
 shape = SubResource("ConvexPolygonShape2D_nfdv6")
 
-[node name="HitArea" type="Area2D" parent="." unique_id=1082736154]
+[node name="HitArea" type="Area2D" parent="." unique_id=1694260937]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
 
-[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1656381585]
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1799556784]
 position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_exkid")
 
-[node name="Reactor" type="Area2D" parent="." unique_id=828580550]
+[node name="Reactor" type="Area2D" parent="." unique_id=1087205342]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -66,5 +66,5 @@ damping = 5.0
 sound = ExtResource("5_bg85q")
 sound_db = -1.0
 
-[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=2145283846]
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=580123612]
 shape = SubResource("ConvexPolygonShape2D_0w8rg")

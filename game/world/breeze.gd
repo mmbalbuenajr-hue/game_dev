@@ -8,7 +8,7 @@ const MOST := 8
 const LOOK := 0.3 ## s between two looks at who is near
 const REACH := 420.0
 ## group -> how wide a swath they cut, px
-const WHO := {&"player": 14.0, &"townsfolk": 13.0, &"monster": 14.0, &"farm_animal": 13.0, &"mounts": 20.0, &"critter": 7.0}
+const WHO := {&"player": 14.0, &"townsfolk": 13.0, &"monster": 14.0, &"farm_animal": 13.0, &"mounts": 20.0, &"critter": 7.0, &"wild_beast": 12.0}
 
 var blow: float = 0.12
 var near: Array[Dictionary] = [] # {"node", "wide", "was", "fast"}

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_grove_flat_3.png" id="1_r8418"]
+
+[node name="LandGroveFlat3" type="Node2D" unique_id=2035933629]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1905048290]
+texture = ExtResource("1_r8418")
+centered = false
+offset = Vector2(-24, -15)

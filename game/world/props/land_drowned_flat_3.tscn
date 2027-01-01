@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_drowned_flat_3.png" id="1_xqafw"]
+
+[node name="LandDrownedFlat3" type="Node2D" unique_id=1120120102]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=709961787]
+texture = ExtResource("1_xqafw")
+centered = false
+offset = Vector2(-26, -16)

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_silent_flat_3.png" id="1_ntx1k"]
+
+[node name="LandSilentFlat3" type="Node2D" unique_id=1337376691]
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1675788333]
+texture = ExtResource("1_ntx1k")
+centered = false
+offset = Vector2(-23, -17)

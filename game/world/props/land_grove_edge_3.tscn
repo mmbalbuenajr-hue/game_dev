@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/world/harvestable.gd" id="1_64q8j"]
+[ext_resource type="Shader" path="res://game/world/sway.gdshader" id="2_exhus"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_grove_edge_3.png" id="3_h23mq"]
+[ext_resource type="Script" path="res://game/world/plant_reactor.gd" id="4_2r0e1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/twig_snap.tres" id="5_7pidv"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u3njx"]
+shader = ExtResource("2_exhus")
+shader_parameter/strength = 1.5
+shader_parameter/speed = 1.3
+shader_parameter/rigid = 0.15
+shader_parameter/rustle = 0.6
+shader_parameter/give = 1.0
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_v2btx"]
+points = PackedVector2Array(-46, -4, -43, -10, -37, -13, 36, -13, 40, -10, 46, -3, 46, -2, -10, 0, -46, -2)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fhbnf"]
+size = Vector2(96, 19)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_m15jc"]
+points = PackedVector2Array(42.06345, -12.20241, 49, -4.10977, 49, 0.89477, -10.02973, 3.00297, -49, 0.83796, -49, -4.7082, -45.23607, -12.23607, -37.7082, -16, 37, -16)
+
+[node name="LandGroveEdge3" type="Node2D" unique_id=165535267]
+script = ExtResource("1_64q8j")
+tool = &"any"
+hits = 3
+drop_items = Array[StringName]([&"sticks"])
+drop_min = PackedInt32Array(2)
+drop_max = PackedInt32Array(3)
+fx = &"twig"
+height = 46.0
+metadata/habitat = "plant"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1916667001]
+material = SubResource("ShaderMaterial_u3njx")
+texture = ExtResource("3_h23mq")
+centered = false
+offset = Vector2(-50, -46)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1802658747]
+collision_mask = 0
+
+[node name="Footprint" type="CollisionShape2D" parent="Body" unique_id=319436254]
+shape = SubResource("ConvexPolygonShape2D_v2btx")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=482566094]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+
+[node name="Hit" type="CollisionShape2D" parent="HitArea" unique_id=1606360627]
+position = Vector2(0, -9.5)
+shape = SubResource("RectangleShape2D_fhbnf")
+
+[node name="Reactor" type="Area2D" parent="." unique_id=793748922]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_2r0e1")
+bend = 0.0
+kick = 0.8
+stiffness = 160.0
+damping = 5.0
+sound = ExtResource("5_7pidv")
+sound_db = -1.0
+
+[node name="Touch" type="CollisionShape2D" parent="Reactor" unique_id=1621392305]
+shape = SubResource("ConvexPolygonShape2D_m15jc")

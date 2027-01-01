@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/lairs/land_deep_low_3.png" id="1_a1bh3"]
+
+[node name="LandDeepLow3" type="Node2D" unique_id=639223051]
+metadata/habitat = "plant"
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=128623265]
+texture = ExtResource("1_a1bh3")
+centered = false
+offset = Vector2(-14, -17)

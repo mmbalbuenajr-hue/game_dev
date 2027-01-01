@@ -31,6 +31,7 @@ func _go() -> void:
 	_data()
 	_land()
 	_lairland()
+	await _life()
 	await _clear()
 	await _every_kind()
 	await _elites()
@@ -41,6 +42,41 @@ func _go() -> void:
 	await _camps()
 	print("FACTIONS TEST: ", "PASS" if _failed == 0 else "%d FAILED" % _failed)
 	quit(1 if _failed else 0)
+
+
+## Nothing in rows round an arena, the old forest wilder the farther out, and animals at home in all of it.
+func _life() -> void:
+	for b: Dictionary in GoblinCamp._big:
+		var rows := 0
+		var rim: Array = GoblinCamp.things_of(b)
+		rim = rim.filter(func(t: Array) -> bool: return not ("_low_" in t[0] or "_flat_" in t[0]))
+		for a: Array in rim: # the same picture three times over at the same step: that is a stair
+			for c: Array in rim:
+				var step := (c[1] as Vector2) - (a[1] as Vector2)
+				if a[0] == c[0] and step.length() > 8.0 and step.length() < 90.0:
+					rows += 1 if rim.any(func(t: Array) -> bool: return t[0] == a[0] and (t[1] as Vector2).distance_to((c[1] as Vector2) + step) < 3.0) else 0
+		_check(rim.size() > 30 and rows <= 2, "%s: what stands round him is not in rows (%d of %d)" % [b["boss"], rows, rim.size()])
+	_check(Lairland.wild(Vector2(150, 110)) < 0.05, "the forest at the town is tame")
+	var far := 0.0
+	for k in 24:
+		far = maxf(far, Lairland.wild(Vector2(150, 110) + Vector2.from_angle(TAU * k / 24.0) * 480.0))
+	_check(far > 0.6, "far out it is old and wild (%.2f)" % far)
+	var life := LandLife.of(self)
+	_check(life != null, "the lands have their small animals")
+	for kind: StringName in [&"spiderling", &"beetle", &"rat", &"crab", &"snake", &"toad", &"moth", &"fly", &"bat"]:
+		life._add(kind, player.global_position + Vector2(40, 10), player.global_position)
+	_check(life.small.size() >= 9 and life.small.size() <= LandLife.MOST, "every kind of them can be there")
+	var deer: Array[WildBeast] = life.herd(player.global_position + Vector2(90, 0), false)
+	_check(deer.size() >= 1, "deer come as a herd (%d)" % deer.size())
+	if not deer.is_empty():
+		deer[0].startle(player.global_position)
+		for i in 40:
+			await physics_frame
+		_check(deer.all(func(d: WildBeast) -> bool: return not is_instance_valid(d) or d.state == WildBeast.State.FLEE), "one is startled, all of them know")
+		for d in deer:
+			if is_instance_valid(d):
+				d.queue_free()
+	life.small.clear()
 
 
 ## The land turns toward a giant's lair (Lairland): more of it the nearer, his people in it, every picture there.
@@ -73,7 +109,7 @@ func _lairland() -> void:
 							all += 1.0
 							if (q[0] as String).begins_with(id):
 								his += 1.0
-								how += float((q[0] as String).right(1))
+								how += float(Lairland.STAGES[Lairland.LANDS[s["boss"]]["id"]][int((q[0] as String).trim_suffix("_b").right(1)) - 1])
 			share.append(his / maxf(all, 1.0))
 			stage.append(how / maxf(his, 1.0))
 		_check((share[0] > 0.75 and share[0] > share[1] or s["boss"] == &"forgotten_knight") and share[1] > share[2] and share[2] > 0.01, "%s: its trees grow thicker toward the lair (%.2f %.2f %.2f)" % [s["boss"], share[2], share[1], share[0]])
@@ -85,7 +121,7 @@ func _lairland() -> void:
 		var free := 0
 		for k in 60: # there is room to fight him
 			var spot := Vector2(b["at"]) + Vector2.from_angle(TAU * k / 20.0) * GoblinCamp.ARENA * (0.25 + 0.27 * (k / 20))
-			free += 1 if gen.shore(spot) > 0.0 and not GoblinCamp.things_of(b).any(func(t: Array) -> bool: return (t[1] as Vector2 / 16.0).distance_to(spot) < 1.5) else 0
+			free += 1 if gen.shore(spot) > 0.0 and not GoblinCamp.things_of(b).any(func(t: Array) -> bool: return not ("_low_" in t[0] or "_flat_" in t[0]) and (t[1] as Vector2 / 16.0).distance_to(spot) < 1.5) else 0
 		_check(free >= 54, "%s has a wide place of his own (%d of 60)" % [b["boss"], free])
 		_check(Lairland.depth(Vector2(b["at"])) == 3 and GoblinHordes.danger(Vector2(b["at"])) == 4, "the middle of it is the most dangerous")
 	var weak := load("res://data/monsters/skeleton.tres") as MonsterData

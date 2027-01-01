@@ -31,4 +31,5 @@ func _process(_delta: float) -> void:
 	var air := LairAir.of(get_tree())
 	if air:
 		color *= air.tint() # near a giant's lair
+	color *= LandLife.tint(get_tree()) # under the old trees
 	color.a = 1.0

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Works out once how far each spot of the land has turned into a giant's (Lairland, docs/factions.md "Lairlands") -> data/world/lairlands.res, an Image of one
-## pixel for 2 x 2 tiles: R which land, G how much of it, B in what clumps things turn. Run it again whenever the lairs' places or the rivers change (factions_test says so):
+## pixel for 2 x 2 tiles: R which land, G how much of it, B in what clumps things turn, A how deep in the old forest (Lairland.wild). Run it again whenever the lairs' places or the rivers change (factions_test says so):
 ##   godot --headless --path . --script res://tools/lair_map_builder.gd        (a picture to look at: /tmp/lairlands.png)
 
 const C := Lairland.CELL
@@ -17,7 +17,7 @@ func _go() -> void:
 	var gen := Wilds.of(self).gen
 	var land := WildsGen.RECT
 	var size := land.size / C
-	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGB8)
+	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var n := FastNoiseLite.new()
 	n.seed = WildsGen.SEED + 31
 	n.frequency = 1.0
@@ -60,7 +60,10 @@ func _go() -> void:
 			s *= smoothstep(0.0, 26.0, off)
 			s = clampf(s, 0.0, 1.0)
 			var clump := clampf(0.5 + 0.62 * n.get_noise_2dv(p * 0.075 + Vector2(0, 7000)) + 0.38 * n.get_noise_2dv(p * 0.21), 0.0, 1.0)
-			image.set_pixel(x, y, Color8((who + 1) * 30 if s > 0.0 else 0, roundi(s * 255.0), roundi(clump * 255.0)))
+			# how deep in the old forest (Lairland.wild): by distance from the town, its border wanders; the roads keep a strip of it open
+			var out := ((p - Rect2(TownPlan.TOWN).get_center()) * Vector2(1.0, 1.2)).length() + 90.0 * n.get_noise_2dv(p * 0.012 + Vector2(300, 2000)) + 30.0 * n.get_noise_2dv(p * 0.05 + Vector2(900, 0))
+			var wild := smoothstep(125.0, 470.0, out) * (1.0 - 0.75 * exp(-maxf(gen.road(p), 0.0) / 6.0)) * smoothstep(0.0, 30.0, off)
+			image.set_pixel(x, y, Color8((who + 1) * 30 if s > 0.0 else 0, roundi(s * 255.0), roundi(clump * 255.0), roundi(clampf(wild, 0.0, 1.0) * 255.0)))
 	# (a pixel beside a land has none of it: the nearest one's number, so that nothing is cut off at the edge)
 	ResourceSaver.save(image, Lairland.MAP)
 	var look := Image.create(size.x, size.y, false, Image.FORMAT_RGB8)

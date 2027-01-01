@@ -98,9 +98,23 @@ MADE.update(LAIRS)
 LAIR_SPEC = {}  # what: tool, drops, fx, sway, sound
 for _n, _b in LAIRS.items():
     _land = _n.split('_')[1]
+    if _b.get('kind') in ('edge', 'low', 'flat'):  # the second sheets: borders of a clearing, low growth, patches on the ground
+        _w = _b['what']
+        _big = _b['kind'] == 'edge'
+        if _w == 'f':
+            LAIR_SPEC[_n] = ('flat', None, '', 0, 0, [['', 0, 0]], '', '', '')
+        elif _big:
+            LAIR_SPEC[_n] = ('lair', (8, 5), {'r': 'pickaxe', 'w': 'axe', 't': 'any', 'b': 'any'}[_w], {'r': 6, 'w': 5, 't': 3, 'b': 2}[_w], 1 if _b['hangs'] else 0,
+                             {'r': [['stones', 4, 7]], 'w': [['logs', 3, 5]], 't': [['sticks', 2, 3]], 'b': [['sticks', 1, 2]]}[_w], {'r': 'stone', 'w': 'wood', 't': 'twig', 'b': 'twig'}[_w], '',
+                             'twig_snap' if _b['hangs'] else '')
+        else:
+            LAIR_SPEC[_n] = ('ground_cover', None, '', 0, 1 if _w == 'p' else 0, [['', 0, 0]], '', '', 'grass_rustle' if _w == 'p' else '')
+        continue
     if '_tree_' in _n:
         _i = int(_n[-1])
-        _bare = _i >= 3 and not (_land == 'bear' and _i == 3 or _land == 'moss')
+        _bare = _i >= 3 and not (_land == 'bear' and _i == 3 or _land == 'moss') if _i < 5 else \
+            _n in ('land_web_tree_5', 'land_web_tree_6', 'land_web_tree_7', 'land_grove_tree_6', 'land_grove_tree_7', 'land_bear_tree_8', 'land_drowned_tree_6', 'land_drowned_tree_7',
+                   'land_drowned_tree_8', 'land_ash_tree_5', 'land_ash_tree_6', 'land_ash_tree_8', 'land_silent_tree_7', 'land_silent_tree_8', 'land_deep_tree_8')
         LAIR_SPEC[_n] = ('lair_tree', (8, 5), 'axe', 5, 1 if _bare else 2, [['logs', 3, 5], ['sticks', 1, 2]], 'wood',
                          'stump_dead' if _i >= 3 else 'stump_elm', 'trunk_knock' if _bare else 'tree_bump')
     else:
@@ -269,7 +283,7 @@ def footprint_poly(img, bx, by, shape):
 
 
 for _n, (_k, _foot, _tool, _hits, _sway, _drops, _fx, _leaves, _sound) in LAIR_SPEC.items():
-    SPEC[_n] = ('tree' if _k == 'lair_tree' else 'prop', None, _foot, (12, 34) if _k == 'lair_tree' else None, _tool, _drops[0][0], _hits, _sway)
+    SPEC[_n] = ('tree' if _k == 'lair_tree' else _k if _k in ('flat', 'ground_cover') else 'prop', None, _foot, (12, 34) if _k == 'lair_tree' else None, _tool, _drops[0][0], _hits, _sway)
     HARVEST[_n] = _h(_drops, _fx, _leaves, _k == 'lair_tree', 9 if _k == 'lair_tree' else 0)
     SOUND[_n] = _sound
 entries = []
@@ -282,7 +296,8 @@ for name, (kind, base, foot, hit, tool, drop, hits, sway) in SPEC.items():
     if made:
         base, padded = made['base'], False
         img = img.copy()
-        img[img[..., 3] < 200] = 0  # its shadow is no part of it
+        if kind != 'flat':
+            img[img[..., 3] < 200] = 0  # its shadow is no part of it
     elif sway and not padded:
         img = np.pad(img, ((0, 0), (PAD, PAD), (0, 0)))
         Image.fromarray(img).save(path)

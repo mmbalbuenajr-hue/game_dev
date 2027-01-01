@@ -46,6 +46,7 @@ static var _edge := FastNoiseLite.new()
 
 
 static func prepare(gen: WildsGen) -> void:
+	_gen = gen
 	Territory.prepare(gen)
 	if not _list.is_empty():
 		return
@@ -138,22 +139,93 @@ static func _wet_or_road(gen: WildsGen, at: Vector2) -> float:
 	return out
 
 
-## What stands round a giant: a broken ring of walls, open to the south, everything else at its edge.
-static func _ring(war: bool) -> Array:
-	var out: Array = [["totem", -262, -158, false], ["totem", 266, -152, true], ["tower", -356, -120, false], ["tower", 360, -112, true], ["loot", -96, -226, false], ["cage", 372, 66, true]]
+static var _gen: WildsGen
+const GROWN := {&"nature": "grove", &"beasts": "bear", &"spiders": "web"} ## they build no fences: what grows and lies in their land closes them in
+
+
+## Is a spot dry and off the road?
+static func _dry(px: Vector2) -> bool:
+	var tile := px / 16.0
+	return _gen == null or (_gen.shore(tile) > 2.0 and _gen.road(tile) > 2.5)
+
+
+## What stands round a giant. Nobody built it: the wood closes in by itself, old trunks, rocks, thickets of his land, each of another size, here two together,
+## there a gap one looks through; trees crowd behind them; plants and litter reach in from the rim and thin out toward the middle, where he has trodden all
+## down. Only the orcs have put up a palisade, and that only to the north, crooked and with holes. [prop, where, turned round]
+static func _ring(s: Dictionary) -> Array:
+	var war: bool = s["plan"] == "warcamp"
+	var id: String = Lairland.LANDS[s["boss"]]["id"]
+	var own: String = PREFIX[s["of"]]
+	var mid := middle(s)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([WildsGen.SEED, "arena", s["at"]])
+	var out: Array = []
+	var feet: Array = [] # [where, how wide] of what is solid
+	var put := func(prop: String, at: Vector2, wide: float) -> bool:
+		if not _dry(mid + at):
+			return false
+		for f: Array in feet:
+			var d := (at - (f[0] as Vector2)).abs()
+			if d.x < (wide + float(f[1])) * 0.5 and d.y < 15.0:
+				return false
+		feet.append([at, wide])
+		out.append([prop, at.round(), rng.randf() < 0.5])
+		return true
+	# what is his own, each somewhere else every time
+	var things: Array = [["totem", -148.0, 250.0], ["totem", -32.0, 262.0], ["tower", -162.0, 352.0], ["tower", -17.0, 356.0], ["loot", -112.0, 236.0], ["cage", 12.0, 356.0], ["lean", 168.0, 350.0]]
 	if war:
-		out.append_array([["tent", 10, -196, false], ["lean", -188, -186, false], ["lean", 196, -180, true], ["pot", -236, 10, false], ["lean", -380, 40, false]])
-	else:
-		out.append(["lean", -374, 62, false])
-	var r := Vector2(428, 282)
-	for part: Vector2 in ([Vector2(198, 342), Vector2(18, 52), Vector2(128, 162)] if war else [Vector2(214, 256), Vector2(284, 326), Vector2(24, 44), Vector2(136, 156)]):
-		var a := part.x
-		var n := 0
-		while a <= part.y:
-			var at := Vector2.from_angle(deg_to_rad(a)) * r
-			out.append(["wall", roundi(at.x), roundi(at.y), n % 2 == 1])
-			a += rad_to_deg(54.0 / (Vector2(sin(deg_to_rad(a)), cos(deg_to_rad(a))) * r).length())
-			n += 1
+		things.append_array([["tent", -90.0, 196.0], ["lean", -132.0, 252.0], ["lean", -46.0, 254.0], ["pot", 178.0, 226.0]])
+	for t: Array in things:
+		var a := deg_to_rad(float(t[1]) + rng.randf_range(-9.0, 9.0))
+		var r := float(t[2]) * rng.randf_range(0.93, 1.07)
+		for n in 5:
+			if put.call(own + "_" + String(t[0]), Vector2(cos(a) * r, sin(a) * r * 0.78), 96.0 if t[0] == "tent" else 56.0):
+				break
+			a += 0.16
+	# the rim
+	var wide := [86.0, 92.0, 66.0, 70.0] if not war else [106.0, 42.0, 74.0, 78.0]
+	var open := [PI * 0.5 + rng.randf_range(-0.2, 0.2), rng.randf_range(-0.5, 0.35), PI - rng.randf_range(-0.5, 0.35)] # ways in: from the south, and two small ones
+	var a := rng.randf() * TAU
+	var from := a
+	while a < from + TAU:
+		var north := sin(a) < -0.45
+		var odds := [1.0, 1.0, 1.1, 0.9] if not war else ([2.4, 1.6, 0.5, 0.2] if north else [0.0, 0.25, 1.3, 1.2])
+		var i := rng.rand_weighted(PackedFloat32Array(odds))
+		var r := rng.randf_range(0.97, 1.13) if not (war and north) else rng.randf_range(1.0, 1.035)
+		var at := Vector2(cos(a) * 436.0, sin(a) * 288.0) * r
+		var gap := false
+		for k in 3:
+			gap = gap or absf(angle_difference(a, open[k])) < (0.34 if k == 0 else 0.13)
+		if not gap and rng.randf() < 0.86:
+			put.call("land_%s_edge_%d" % [id, i + 1], at, wide[i] * 0.86)
+			if rng.randf() < 0.3: # a smaller thing leans against it
+				put.call("land_%s_%d" % [id, rng.randi_range(1, Lairland.THINGS)], at * rng.randf_range(0.93, 1.08) + Vector2(rng.randf_range(-0.6, 0.6) * wide[i], rng.randf_range(12.0, 26.0)), 34.0)
+		# along the sides they stand one behind the other, so there must be more room between them
+		a += (float(wide[i]) * rng.randf_range(0.8, 1.25)) / (Vector2(sin(a) * 436.0, cos(a) * 288.0).length() + 90.0)
+	# trees crowd behind it
+	for n in 46:
+		var b := rng.randf() * TAU
+		var at := Vector2(cos(b) * 436.0, sin(b) * 288.0) * rng.randf_range(1.17, 1.42)
+		if absf(angle_difference(b, open[0])) < 0.3:
+			continue
+		var one := Lairland.tree_of(id, rng.randf_range(2.6, 4.0), rng)
+		for k in 4: # (never two alike side by side)
+			if not out.any(func(q: Array) -> bool: return q[0] == one and (q[1] as Vector2).distance_to(at) < 190.0):
+				break
+			one = Lairland.tree_of(id, rng.randf_range(1.6, 4.0), rng)
+		put.call(one, at, 54.0)
+	# low growth and litter, thick at the rim, thin toward the middle
+	for n in 190:
+		var b := rng.randf() * TAU
+		var k := 1.16 - pow(rng.randf(), 1.7) * 0.74
+		var at := Vector2(cos(b) * 436.0, sin(b) * 288.0) * k + Vector2(rng.randf_range(-12, 12), rng.randf_range(-9, 9))
+		if not _dry(mid + at):
+			continue
+		if n % 3 == 0 or k < 0.62:
+			out.append(["land_%s_flat_%d" % [id, rng.randi_range(1, Lairland.FLATS)], at.round(), rng.randf() < 0.5])
+		elif k > 0.66:
+			for m in rng.randi_range(1, 3): # they grow in little groups
+				out.append(["land_%s_low_%d" % [id, rng.randi_range(1, Lairland.LOWS)], (at + Vector2(rng.randf_range(-15, 15), rng.randf_range(-10, 10))).round(), rng.randf() < 0.5])
 	return out
 
 
@@ -181,7 +253,7 @@ static func _in(corner: Vector2, s: Dictionary) -> float:
 ## Trodden bare at a tile corner?
 static func trodden(corner: Vector2) -> bool:
 	var s := near(corner)
-	return not s.is_empty() and _in(corner, s) < 0.92
+	return not s.is_empty() and _in(corner, s) < (0.92 if not s.has("half") else 0.60) # (a giant's is trodden only in the middle; his own ground round that)
 
 
 ## Nothing grows there by chance?
@@ -209,8 +281,32 @@ static func things_of(s: Dictionary) -> Array:
 
 static func _lay(s: Dictionary) -> Array:
 	var out: Array = []
+	if s["plan"] in ["lair", "warcamp"]:
+		for q: Array in _ring(s):
+			var at := middle(s) + (q[1] as Vector2)
+			out.append([q[0], at, q[2], Vector2i((at / 16.0).floor())])
+		return out
+	# a plan is only how they mean to build: nothing stands quite where it should, some of the fence has fallen, things lie about
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([WildsGen.SEED, "camp", s["at"]])
 	var side := -1.0 if s["turned"] else 1.0
-	for q: Array in (_ring(s["plan"] == "warcamp") if s["plan"] in ["lair", "warcamp"] else PLANS[s["plan"]]):
-		var at := middle(s) + Vector2(q[1] * side, q[2])
-		out.append([PREFIX[s["of"]] + "_" + String(q[0]), at, bool(q[3]) != bool(s["turned"]), Vector2i((at / 16.0).floor())])
+	for q: Array in PLANS[s["plan"]]:
+		var wall: bool = q[0] == "wall"
+		if wall and rng.randf() < 0.2:
+			continue
+		var at := middle(s) + Vector2(q[1] * side, q[2]) + (Vector2(rng.randf_range(-13, 13), rng.randf_range(-11, 11)) if wall else Vector2(rng.randf_range(-6, 6), rng.randf_range(-4, 4))).round()
+		if not _dry(at):
+			continue
+		if wall and GROWN.has(s["of"]) and rng.randf() < 0.8:
+			out.append(["land_%s_edge_%d" % [GROWN[s["of"]], rng.randi_range(1, Lairland.EDGES)], at, rng.randf() < 0.5, Vector2i((at / 16.0).floor())])
+			continue
+		out.append([PREFIX[s["of"]] + "_" + String(q[0]), at, bool(q[3]) != bool(s["turned"]) if not wall else rng.randf() < 0.5, Vector2i((at / 16.0).floor())])
+	if PLANS[s["plan"]].is_empty():
+		return out
+	for n in 44: # what grows and lies at its rim
+		var b := rng.randf() * TAU
+		var k := rng.randf_range(0.62, 1.12)
+		var at := (middle(s) + Vector2(cos(b) * HALF.x, sin(b) * HALF.y) * 16.0 * k).round()
+		if _dry(at):
+			out.append(["land_deep_%s_%d" % (["flat", rng.randi_range(1, Lairland.FLATS)] if n % 3 == 0 else ["low", rng.randi_range(1, Lairland.LOWS)]), at, rng.randf() < 0.5, Vector2i((at / 16.0).floor())])
 	return out

@@ -223,6 +223,7 @@ func _fill(data: CritterData, counts: Dictionary) -> void:
 		return
 	var now := Seasons.now(get_tree())
 	var most := roundi(data.max_near * (now.critter_share(data.kind) if now else 1.0))
+	most = roundi(most * _at_home(data.kind))
 	var missing := most - int(counts.get(data, 0))
 	if missing <= 0 or _rng.randf() > data.chance:
 		return
@@ -235,6 +236,18 @@ func _fill(data: CritterData, counts: Dictionary) -> void:
 	for k in mini(data.group_size, missing):
 		var spot := at if k == 0 else at + Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-10, 10))
 		spawn(data, spot)
+
+
+## The deeper in the old forest or in a giant's land, the fewer of the gentle ones are left; the crows like it there.
+func _at_home(kind: StringName) -> float:
+	var tile := _player.global_position / 16.0
+	var wild := maxf(Lairland.wild(tile) * 0.85, Lairland.strength(tile))
+	match kind:
+		&"butterfly", &"rabbit", &"squirrel":
+			return 1.0 - wild * 0.95
+		&"crow":
+			return 1.0 + wild * 0.8
+	return 1.0
 
 
 ## Ducks with their family, a heron, a kingfisher: from outside the view.

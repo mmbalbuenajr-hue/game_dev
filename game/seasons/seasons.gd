@@ -216,7 +216,7 @@ static func kinds_of(usual: Texture2D) -> Array[Texture2D]:
 	var path := usual.resource_path
 	if not _kinds.has(path):
 		var out: Array[Texture2D] = [usual]
-		if path.contains("/environment/forest/") or path.contains("/environment/lairs/"):
+		if path.contains("/environment/forest/") or path.contains("/environment/lairs/") or path.contains("/environment/goblin_camp/"):
 			for tail: String in ["_b", "_c"]:
 				var more := path.get_basename() + tail + ".png"
 				if not ResourceLoader.exists(more):

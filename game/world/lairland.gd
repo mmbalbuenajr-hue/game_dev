@@ -19,8 +19,18 @@ const LANDS := {
 	&"forgotten_knight": {"id": "silent", "grass": Color(0.84, 0.88, 1.12), "ground": 6, "name": "The Silent Rows", "words": "Somebody still stands guard here", "tint": Color(0.90, 0.94, 1.0), "air": &"wisp", "voice": &"crow_caw", "deep": &"bell_toll"},
 }
 const REACH := {&"forgotten_knight": Vector2(62.0, 18.0)} ## tiles, where it isn't FAR and HEART (the graveyard lies near the town)
-const TREES := 4
+const TREES := 8
 const THINGS := 8
+const LOWS := 6 ## low growth and small things (land_<id>_low_*), EDGES: what closes off a clearing, FLATS: patches on the ground (land_<id>_flat_*)
+const EDGES := 4
+const FLATS := 6
+## At which stage (1 a little his .. 4 wholly) each of the eight trees is at home.
+const STAGES := {"web": [1.0, 2.0, 3.2, 4.0, 3.8, 2.8, 4.0, 1.4], "grove": [1.0, 2.0, 3.0, 4.0, 2.4, 3.4, 4.0, 2.6], "bear": [1.0, 1.6, 2.8, 3.8, 2.6, 1.4, 3.0, 3.8], "moss": [1.0, 1.8, 2.8, 3.8, 2.4, 2.6, 3.8, 1.2],
+	"drowned": [1.0, 2.0, 3.0, 4.0, 1.8, 2.8, 3.8, 3.6], "ash": [1.0, 2.0, 3.0, 4.0, 3.6, 2.8, 1.8, 3.6], "silent": [1.0, 1.8, 2.8, 4.0, 2.2, 1.4, 3.4, 3.8]}
+## Trees one remembers: seen once in a while, never two near each other.
+const RARE := {"land_drowned_tree_8": 0.16, "land_bear_tree_8": 0.3, "land_silent_tree_7": 0.3, "land_silent_tree_4": 0.4, "land_web_tree_7": 0.7, "land_grove_tree_8": 0.6, "land_ash_tree_7": 0.6, "land_ash_tree_4": 0.6, "land_moss_tree_7": 0.6}
+## Which of its flat patches are wet (bubbles rise, LandLife), which of its things hold carrion or eggs.
+const WET := ["land_moss_flat_1", "land_drowned_flat_1", "land_grove_flat_2"]
 
 static var _lairs: Array = [] # [middle, giant, far, heart]
 static var _map := PackedByteArray()
@@ -41,12 +51,24 @@ static func prepare(sites: Array) -> void:
 		var image := load(MAP) as Image
 		_wide = image.get_width()
 		_high = image.get_height()
+		_step = 4 if image.get_format() == Image.FORMAT_RGBA8 else 3
 		_map = image.get_data()
 	_lairs = out
 
 
+static var _step: int = 3 ## bytes a pixel
+
+
 static func _g(x: int, y: int) -> float:
-	return _map[(clampi(y, 0, _high - 1) * _wide + clampi(x, 0, _wide - 1)) * 3 + 1] / 255.0
+	return _map[(clampi(y, 0, _high - 1) * _wide + clampi(x, 0, _wide - 1)) * _step + 1] / 255.0
+
+
+## How deep in the old forest a tile is, 0 (round the town, on roads) .. 1: older trees, fewer flowers, darker ground, signs of danger.
+static func wild(tile: Vector2) -> float:
+	if _wide == 0 or _step < 4:
+		return 0.0
+	var p := ((tile - Vector2(WildsGen.RECT.position)) / CELL).floor()
+	return _map[(clampi(int(p.y), 0, _high - 1) * _wide + clampi(int(p.x), 0, _wide - 1)) * 4 + 3] / 255.0
 
 
 ## [giant, 0..1 how much of it is his] at a tile; [&"", 0.0] in the common forest.
@@ -58,7 +80,7 @@ static func at(tile: Vector2) -> Array:
 	var y := floori(p.y)
 	if x < 0 or y < 0 or x >= _wide or y >= _high:
 		return NOBODY
-	var who := _map[(y * _wide + x) * 3] / 30 - 1
+	var who := _map[(y * _wide + x) * _step] / 30 - 1
 	if who < 0:
 		return NOBODY
 	var fx := p.x - 0.5 - floorf(p.x - 0.5)
@@ -74,7 +96,7 @@ const NOBODY := [&"", 0.0]
 ## 0..1: where it is low, things turn first. Whole clumps turn together, and with them the ground under them.
 static func clump(tile: Vector2) -> float:
 	var p := ((tile - Vector2(WildsGen.RECT.position)) / CELL).floor()
-	return _map[(clampi(int(p.y), 0, _high - 1) * _wide + clampi(int(p.x), 0, _wide - 1)) * 3 + 2] / 255.0 if _wide > 0 else 0.5
+	return _map[(clampi(int(p.y), 0, _high - 1) * _wide + clampi(int(p.x), 0, _wide - 1)) * _step + 2] / 255.0 if _wide > 0 else 0.5
 
 
 ## How deep in a giant's land, 0..3: the deeper, the more there are of his people and the stronger (GoblinHordes, Elites).
@@ -137,7 +159,16 @@ static func tree(tile: Vector2, rng: RandomNumberGenerator) -> String:
 	var s: float = here[1]
 	if s <= 0.0 or not _turned(tile, s, rng):
 		return ""
-	return "land_%s_tree_%d" % [LANDS[here[0]]["id"], clampi(ceili((s + (0.5 - clump(tile)) * 0.3) * 3.9 + rng.randf_range(-0.6, 0.35)), 1, TREES)]
+	var id: String = LANDS[here[0]]["id"]
+	return tree_of(id, clampf((s + (0.5 - clump(tile)) * 0.3) * 4.0 + 0.3, 1.0, 4.0), rng)
+
+
+## One of the land's trees, at home about at that stage (1..4).
+static func tree_of(id: String, want: float, rng: RandomNumberGenerator) -> String:
+	var odds := PackedFloat32Array()
+	for i in TREES:
+		odds.append(exp(-pow(float(STAGES[id][i]) - want, 2.0) * 1.3) * float(RARE.get("land_%s_tree_%d" % [id, i + 1], 1.0)))
+	return "land_%s_tree_%d" % [id, rng.rand_weighted(odds) + 1]
 
 
 ## And what lies there.
@@ -146,7 +177,18 @@ static func thing(tile: Vector2, rng: RandomNumberGenerator) -> String:
 	var s: float = here[1]
 	if s <= 0.03 or rng.randf() > 0.1 + s * 0.75 or not _turned(tile, s, rng):
 		return ""
+	if s > 0.35 and rng.randf() < 0.22:
+		return "land_%s_edge_%d" % [LANDS[here[0]]["id"], rng.randi_range(1 if here[0] != &"orc_overlord" else 3, EDGES)] # (palisades only where they camp)
 	return "land_%s_%d" % [LANDS[here[0]]["id"], rng.randi_range(1, THINGS)]
+
+
+## The low growth of a spot: whose it is there ("deep" in the old forest); "" where the common plants grow.
+static func growth(tile: Vector2, rng: RandomNumberGenerator) -> String:
+	var here := at(tile)
+	var s: float = here[1]
+	if s > 0.0 and _turned(tile, s, rng):
+		return LANDS[here[0]]["id"]
+	return "deep" if rng.randf() < wild(tile) * 0.9 else ""
 
 
 static func props() -> Array[String]:
@@ -156,6 +198,14 @@ static func props() -> Array[String]:
 			out.append("land_%s_tree_%d" % [LANDS[l]["id"], i + 1])
 		for i in THINGS:
 			out.append("land_%s_%d" % [LANDS[l]["id"], i + 1])
+	var ids: Array = LANDS.values().map(func(l: Dictionary) -> String: return l["id"])
+	ids.append("deep")
+	for i in 4:
+		out.append("land_deep_tree_%d" % (i + 5))
+	for id: String in ids:
+		for what: Array in [["edge", EDGES], ["low", LOWS], ["flat", FLATS]]:
+			for i in int(what[1]):
+				out.append("land_%s_%s_%d" % [id, what[0], i + 1])
 	return out
 
 

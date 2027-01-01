@@ -22,6 +22,9 @@ varying vec2 world;
 // The tileset's 4x4 tiles: which corners are grass (1 top left, 2 top right, 4 bottom left, 8 bottom right).
 const int CORNERS[16] = int[16](11, 5, 2, 3, 6, 1, 0, 8, 13, 12, 4, 10, 15, 7, 9, 14);
 
+// What lies in drifts on each land's ground: which of the forest's own (0 turf, 128 earth, 256 moss, 384 old leaves), and its color there.
+const vec4 SECOND[7] = vec4[7](vec4(384.0, 0.78, 0.72, 0.72), vec4(384.0, 0.74, 0.56, 0.72), vec4(256.0, 0.72, 0.72, 0.62), vec4(256.0, 0.92, 1.0, 0.72), vec4(128.0, 0.50, 0.56, 0.58), vec4(128.0, 0.46, 0.44, 0.46), vec4(256.0, 0.66, 0.78, 1.05));
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
@@ -182,6 +185,18 @@ vec3 lairland(vec3 c, vec2 px, float g, vec4 rock) {
 		return c;
 	}
 	ivec2 size = textureSize(lair_map, 0);
+	float deep = texture(lair_map, at).a; // the old forest: dark mossy turf, old leaves drifted together, damp black earth
+	if (deep > 0.02 && !(decor_b == 4 && turn > 0.5) && rock.a <= 0.0) {
+		float low = blobs(px / 52.0 + 31.0) * 0.55 + blobs(px / 17.0 + 9.0) * 0.30 + hash(px + 2.0) * 0.15;
+		if (low < deep * 0.42) {
+			vec3 litter = texture(look_b, (mod(px, 128.0) + 0.5 + vec2(384.0, 0.0)) / vec2(512.0, 128.0)).rgb;
+			c = mix(c, litter * vec3(0.86, 0.80, 0.78), 0.9);
+		} else if (g > 0.5) {
+			c *= mix(vec3(1.0), vec3(0.74, 0.84, 0.80), floor(clamp(deep * 1.15 + (low - 0.5) * 0.5, 0.0, 1.0) * 5.0 + hash(px + 6.0) * 0.8) / 5.0);
+		} else {
+			c *= mix(vec3(1.0), vec3(0.80, 0.78, 0.82), deep);
+		}
+	}
 	int who = int(texelFetch(lair_map, ivec2(at * vec2(size)), 0).r * 255.0 + 0.5) / 30 - 1;
 	if (who < 0) {
 		return c;
@@ -200,8 +215,16 @@ vec3 lairland(vec3 c, vec2 px, float g, vec4 rock) {
 	}
 	vec3 his = texture(lair_floor, (mod(px, 128.0) + 0.5 + vec2(128.0 * float(who), 0.0)) / vec2(896.0, 128.0)).rgb;
 	his *= 1.0 + (texture(noise, px / 1100.0).a - 0.5) * 0.34 + (blobs(px / 90.0 + 50.0) - 0.5) * 0.16; // never one even floor
+	// another ground of the forest comes through in drifts: needles and moss, wet black earth, old leaves
+	float drift = blobs(px / 61.0 + 70.0) * 0.52 + blobs(px / 21.0 + 13.0) * 0.33 + hash(px + 17.0) * 0.15;
+	if (drift > 0.585) {
+		vec3 other = texture(look_b, (mod(px, 128.0) + 0.5 + vec2(SECOND[who].x, 0.0)) / vec2(512.0, 128.0)).rgb * SECOND[who].yzw;
+		his = mix(his, other, drift > 0.63 ? 0.82 : 0.5);
+	} else if (drift < 0.36) {
+		his *= 0.84;
+	}
 	if (g < 0.5) { // the trodden earth keeps some of its own color
-		his = mix(his, c, 0.45);
+		his = mix(his, c, 0.22);
 	}
 	return mix(c, his, snowy ? 0.38 : 0.92);
 }
