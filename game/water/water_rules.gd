@@ -12,10 +12,10 @@ const SOLID := 1 | LAYER
 @export var wade_sprint: bool = true ## may he run in it (x wade_speed too)
 @export_group("Swimming")
 @export var swim_speed: float = 0.56 ## x his walk
-@export var swim_stamina: float = 5.0 ## a second, while he swims
+@export var swim_stamina: float = 0.0 ## a second, while he swims (0: only running takes stamina, Manny)
 @export var deep_speed: float = 0.6 ## x the swimming speed over the deep: cold, and the current pulls
 @export var deep_stamina: float = 1.4 ## x the strength it costs there
-@export var float_stamina: float = 1.5 ## a second, while he only keeps afloat
+@export var float_stamina: float = 0.0 ## a second, while he only keeps afloat
 @export var tired_speed: float = 0.45 ## x the swimming speed with no strength left
 @export var drown_after: float = 4.0 ## s without strength before the water gets the better of him
 @export var drown_damage: float = 5.0 ## health a second then

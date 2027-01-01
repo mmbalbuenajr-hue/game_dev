@@ -360,6 +360,19 @@ skill_rests = {
 "rally": 20.0,
 "step": 8.0
 }
+skill_mana = {
+"HHH": 20.0,
+"HHL": 18.0,
+"HLH": 16.0,
+"HLL": 18.0,
+"bulwark": 25.0,
+"charge": 15.0,
+"execution": 35.0,
+"guard": 20.0,
+"pin": 15.0,
+"rally": 30.0,
+"step": 15.0
+}
 reserved_sequences = PackedStringArray("HHL", "HHH", "HLH", "HLL", "LLL", "LLH", "LHL", "LHH")
 combo_grace = 0.55
 combat_speed_forward = 1.0

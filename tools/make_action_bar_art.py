@@ -100,6 +100,9 @@ def main() -> None:
         c = a[yy.min():yy.max() + 1, xx.min():xx.max() + 1]
         c = np.clip(c * 1.25 + 0.02, 0, 1)
         save(sized(np.dstack([c, np.ones(c.shape[:2])]), 192, 192), name)
+    from make_mana_art import blue  # it was painted green, for stamina; the right orb holds mana now
+    blue(Image.open(OUT / "brew.png")).save(OUT / "mana.png")
+    (OUT / "brew.png").unlink()
     # the skills
     sheet = np.zeros((13 * 80, 4 * 80, 4))
     for half_, xs_ in enumerate([(122, 382, 645, 903), (124, 382, 642, 897)]):

@@ -148,7 +148,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled() # nothing behind the menu hears the keys
 	if _pressed(event, [&"potion_health"]):
 		show_page(tab - 1)
-	elif _pressed(event, [&"potion_stamina"]):
+	elif _pressed(event, [&"potion_mana"]):
 		show_page(tab + 1)
 	else:
 		for what: Array in [[&"up", [&"move_up", &"ui_up"]], [&"down", [&"move_down", &"ui_down"]], [&"left", [&"move_left", &"ui_left"]],
@@ -217,7 +217,7 @@ func _paint(on: CanvasItem) -> void:
 		var near := 1.3 if i == tab or i == _hover_tab else 1.05
 		MenuArt.icon(on, "resume" if i == pages.size() else pages[i].icon(), Rect2(r.position + Vector2(4, 1), Vector2(14.5, 14.5)), Color(near, near, near))
 	MenuPage.cap_on(on, _key(&"potion_health"), Vector2(NAME.x - 110.0, 23.5))
-	MenuPage.cap_on(on, _key(&"potion_stamina"), Vector2(NAME.x + 97.0, 23.5))
+	MenuPage.cap_on(on, _key(&"potion_mana"), Vector2(NAME.x + 97.0, 23.5))
 	var x := KEYS_AT.x - _keys_width()
 	for k: Array in _keys():
 		MenuPage.cap_on(on, k[0], Vector2(x, KEYS_AT.y))

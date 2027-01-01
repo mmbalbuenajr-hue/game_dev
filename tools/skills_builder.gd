@@ -18,6 +18,8 @@ const BRINGS := {&"fire": "burning", &"frost": "chilled", &"lightning": "shocked
 ## The ten in the order of the bar, and how long each rests. ("pin", the Pinning Thrust, is made and kept for another weapon or a later choice, but isn't on the bar.)
 const ORDER_OF_SKILLS := ["HHH", "HHL", "HLH", "HLL", "execution", "charge", "step", "bulwark", "guard", "rally"]
 const RESTS := {"HHH": 5.0, "HHL": 6.0, "HLH": 5.0, "HLL": 6.0, "execution": 12.0, "charge": 7.0, "step": 8.0, "bulwark": 15.0, "guard": 10.0, "rally": 20.0, "pin": 5.0}
+## And the mana each takes.
+const MANA := {"HHH": 20.0, "HHL": 18.0, "HLH": 16.0, "HLL": 18.0, "execution": 35.0, "charge": 15.0, "step": 15.0, "bulwark": 25.0, "guard": 20.0, "rally": 30.0, "pin": 15.0}
 ## The words of the first four, which have builders of their own.
 const WORDS := {
 	"shield_slam": "Deliver a powerful shield strike that interrupts enemies, inflicts significant poise damage, and briefly stuns susceptible targets.",
@@ -149,7 +151,7 @@ const KINDS := {
 		&"holy": ["Bulwark of the Sun", "The light heals you slowly while it lasts.", {}, {"stats": {&"damage_taken": -0.3, &"stagger": 0.25, &"heal": 3.0}}],
 		&"dark": ["Bulwark of Shadow", "Whoever strikes you is cursed: everything hurts it more.", {}, {"answer": "cursed"}],
 		&"blood": ["Bulwark of Blood", "Every blow you take gives you a little health back.", {}, {"stats": {&"damage_taken": -0.3, &"stagger": 0.25, &"heal_struck": 2.5}}],
-		&"nature": ["Bulwark of Ivy", "Your strength comes back faster, and you heal a little.", {}, {"stats": {&"damage_taken": -0.3, &"stagger": 0.25, &"heal": 1.5, &"stamina_regen": 8.0}}],
+		&"nature": ["Bulwark of Ivy", "Your mana comes back faster, and you heal a little.", {}, {"stats": {&"damage_taken": -0.3, &"stagger": 0.25, &"heal": 1.5, &"mana_regen": 6.0}}],
 		&"wind": ["Bulwark of Gales", "You move faster, and whoever strikes you is blown back.", {}, {"stats": {&"damage_taken": -0.3, &"stagger": 0.25, &"speed": 0.15}, "answer_push": 170.0}],
 		&"bone": ["Bulwark of Bone", "Splinters fly at whoever strikes you and make its armor weaker.", {}, {"answer": "splintered"}],
 		&"poison": ["Bulwark of Venom", "Whoever strikes you is poisoned.", {}, {"answer": "poisoned"}],
@@ -163,7 +165,7 @@ const KINDS := {
 		&"holy": ["Rally of the Sun", "It also heals you and your friends slowly.", {}, {"stats": {&"damage_dealt": 0.15, &"poise_dealt": 0.1, &"heal": 2.0}}],
 		&"dark": ["Rally of Shadow", "Your blows curse foes: everything hurts them more.", {}, {"stats": {&"damage_dealt": 0.1, &"poise_dealt": 0.1}, "brings": "cursed"}],
 		&"blood": ["Rally of Blood", "Every foe you hit gives you a little health.", {}, {"stats": {&"damage_dealt": 0.15, &"poise_dealt": 0.1, &"heal_hit": 1.0}}],
-		&"nature": ["Rally of the Woods", "Your strength comes back faster.", {}, {"stats": {&"damage_dealt": 0.15, &"poise_dealt": 0.1, &"stamina_regen": 8.0}}],
+		&"nature": ["Rally of the Woods", "Your mana comes back faster.", {}, {"stats": {&"damage_dealt": 0.15, &"poise_dealt": 0.1, &"mana_regen": 6.0}}],
 		&"wind": ["Rally of Gales", "You and your friends move faster.", {}, {"stats": {&"damage_dealt": 0.15, &"poise_dealt": 0.1, &"speed": 0.15}}],
 		&"bone": ["Rally of Bone", "Your blows go through a part of the armor.", {}, {"stats": {&"damage_dealt": 0.15, &"poise_dealt": 0.1, &"armor_pierce": 0.25}}],
 		&"poison": ["Rally of Venom", "Your blows poison foes while it lasts.", {}, {"brings": "poisoned"}],
@@ -196,6 +198,7 @@ func _initialize() -> void:
 	_first_four(wc)
 	for skill: String in RESTS:
 		wc.skill_rests[skill] = RESTS[skill] if again else wc.skill_rests.get(skill, RESTS[skill])
+		wc.skill_mana[skill] = MANA[skill] if again else wc.skill_mana.get(skill, MANA[skill])
 	for skill: String in PLAIN:
 		var path := "res://data/attacks/%s.tres" % PLAIN[skill]["id"]
 		if _wants(path):
@@ -249,7 +252,6 @@ func _put(a: Resource, what: Dictionary) -> void:
 func _plain(skill: String) -> AttackData:
 	var a := AttackData.new()
 	a.input = &"skill"
-	a.stamina_cost = 0.0
 	a.finisher_sequence = skill
 	_put(a, PLAIN[skill])
 	if skill == "pin":
@@ -266,7 +268,6 @@ func _ready(element: StringName, more: Dictionary) -> AttackData:
 	var path := "res://data/attacks/vengeful_ready%s.tres" % ("_" + element if element != &"" else "")
 	if _wants(path):
 		var c := AttackData.new()
-		c.stamina_cost = 0.0
 		_put(c, READY)
 		c.look = element
 		if element != &"":

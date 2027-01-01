@@ -24,7 +24,7 @@ const LIST: Array = [
 	[[&"skill_1", &"skill_5"], "Skills 1 to 5", "In combat stance. Change them on the Keys page."],
 	[[&"skill_6", &"skill_10"], "Skills 6 to 10", "In combat stance. Change them on the Keys page."],
 	[[&"potion_health"], "Health potion", "Heals you. Refills at the bonfire."],
-	[[&"potion_stamina"], "Stamina potion", "Gives stamina. Refills at the bonfire."],
+	[[&"potion_mana"], "Mana potion", "Gives mana for your skills. Refills at the bonfire."],
 	"Tools and items",
 	[[&"attack"], "Use item", "Chop, dig, plant, water, cast, build or eat."],
 	[[&"interact"], "Interact", "Pick up, open, sit, sleep, feed a fire, talk."],

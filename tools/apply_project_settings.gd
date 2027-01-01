@@ -48,7 +48,7 @@ func _init() -> void:
 	_action("block", [KEY_SHIFT]) # combat stance: hold to raise the shield
 	_action("interact", [KEY_F]) # pick up, harvest, open the workbench (E is the stamina potion)
 	_action("potion_health", [KEY_Q]) # drink a health potion
-	_action("potion_stamina", [KEY_E]) # drink a stamina potion
+	_action("potion_mana", [KEY_E]) # drink a stamina potion
 	_action("stance", [KEY_R]) # combat stance (weapons drawn) / normal stance
 	_action("whistle", [KEY_H]) # calls the horse
 	_action("whistle_griffin", [KEY_G]) # calls the griffin

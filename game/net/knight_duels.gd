@@ -180,6 +180,7 @@ func _begin(who: int, at: Vector2) -> void:
 	_before = p.health
 	p.health = p.max_health
 	p.stamina = p.max_stamina
+	p.mana = p.max_mana
 	p.restore_shield()
 	p.boons.clear()
 	p._restoring.clear()

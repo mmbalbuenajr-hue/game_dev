@@ -27,7 +27,7 @@ signal tool_used(item: ItemData, at: Vector2)
 signal swept(item: ItemData, origin: Vector2, aim: Vector2, reach: float, arc_degrees: float, kind: StringName)
 ## Emitted after seeds / a bucket were used: what happened (&"planted", &"watered", &"filled"...).
 signal item_used(item: ItemData, result: StringName)
-## Health or stamina changed (the HUD orbs).
+## Health, mana or stamina changed (the HUD).
 signal vitals_changed
 ## A monster hit him (after armor): how much.
 signal hurt(amount: float)
@@ -87,7 +87,7 @@ const FACINGS: Array[StringName] = [
 @export var ice_acceleration: float = 150.0
 @export var ice_friction: float = 75.0
 @export_group("Sprint and dash")
-## Holding sprint (Shift) while moving: speed x this, the sprint_* run cycle, stamina drains.
+## Holding sprint (Shift) while moving: speed x this, the sprint_* run cycle. Running (on foot or in the saddle) is all that takes stamina.
 @export var sprint_multiplier: float = 1.6
 @export var sprint_stamina_per_second: float = 9.0
 ## Out of stamina, he can't sprint again until it is back above this.
@@ -95,13 +95,12 @@ const FACINGS: Array[StringName] = [
 ## Dash (Space): a burst toward the move direction (or where he faces), dodging hits on the way.
 @export var dash_speed: float = 300.0
 @export var dash_time: float = 0.22
-@export var dash_stamina_cost: float = 15.0
 ## Seconds after a dash before the next (the skill wheel shows it counting down).
 @export var dash_cooldown: float = 4.0
 ## Seconds between afterimages left behind during a dash.
 @export var dash_ghost_interval: float = 0.035
 @export_group("Potions")
-## Flasks beside the orbs: the health potion (Q) and the stamina potion (E). Refilled at the bonfire.
+## Flasks beside the orbs: the health potion (Q) and the mana potion (E). Refilled at the bonfire.
 @export var potions: Array[PotionData] = []
 @export_group("Camera")
 ## How quickly the camera catches up with him (higher = tighter).
@@ -123,11 +122,11 @@ const FACINGS: Array[StringName] = [
 @export_group("Vitals")
 @export var max_health: float = 100.0
 ## Stamina: swinging a tool or using seeds / the bucket spends it; it comes back while not working.
-## A tool can't be used without enough stamina for it.
 @export var max_stamina: float = 100.0
 @export var stamina_regen: float = 6.0 # per second
-@export var tool_stamina_cost: float = 4.0 # each swing (axe, hoe, pickaxe, shovel)
-@export var ground_use_stamina_cost: float = 1.0 # planting, watering, filling the bucket
+## Mana: what his skills take (WeaponClass.skill_mana). It comes back all the time.
+@export var max_mana: float = 100.0
+@export var mana_regen: float = 6.0 # per second
 @export_group("Combat")
 ## On guard he turns to face the mouse (the aim). Tests switch it off to set his facing themselves.
 @export var face_mouse_on_guard: bool = true
@@ -167,6 +166,7 @@ const FACINGS: Array[StringName] = [
 
 var health: float = 100.0
 var stamina: float = 100.0
+var mana: float = 100.0
 ## Where he wakes after being knocked out (his start position: the camp).
 var respawn_point: Vector2
 var led := Vector2.INF ## he walks there by himself (lead_to)
@@ -176,6 +176,8 @@ var _base_max_health: float = 100.0
 var _base_max_stamina: float = 100.0
 var _health_regen: float = 0.0
 var _stamina_regen_bonus: float = 0.0
+var _base_max_mana: float = 100.0
+var _mana_regen_bonus: float = 0.0
 var _invulnerable: float = 0.0
 var meal: ItemData # the good meal in him, and how long it lasts yet
 var meal_left: float = 0.0
@@ -338,6 +340,8 @@ func _ready() -> void:
 	_phys_prev = global_position
 	_base_max_health = max_health
 	_base_max_stamina = max_stamina
+	_base_max_mana = max_mana
+	mana = max_mana
 	health = max_health
 	stamina = max_stamina
 	respawn_point = global_position
@@ -519,7 +523,7 @@ func use_held_item(toward: Vector2 = Vector2.INF) -> bool:
 	if not combat_stance and item == equipment.get_item(ItemData.Slot.PRIMARY):
 		set_combat_stance(true, false) # swinging a primary weapon draws it
 	var anim := StringName("%s_%s" % [item.use_animation, facing])
-	if not sprite.sprite_frames.has_animation(anim) or not spend_stamina(tool_stamina_cost):
+	if not sprite.sprite_frames.has_animation(anim):
 		return false
 	_using = item
 	_use_clip = anim
@@ -622,12 +626,15 @@ func refill_potions() -> void:
 
 
 func _vital_full(stat: StringName) -> bool:
-	return health >= max_health if stat == &"health" else stamina >= max_stamina
+	return health >= max_health if stat == &"health" else mana >= max_mana if stat == &"mana" else stamina >= max_stamina
 
 
 func _restore(stat: StringName, amount: float) -> void:
 	if stat == &"health":
 		heal(amount)
+	elif stat == &"mana":
+		mana = minf(mana + amount, max_mana)
+		vitals_changed.emit()
 	else:
 		stamina = minf(stamina + amount, max_stamina)
 		vitals_changed.emit()
@@ -747,9 +754,15 @@ func skill_rest(slot: int) -> Vector2:
 	return Vector2(float(_skill_rest.get(wc.skills[slot], 0.0)), float(wc.skill_rests.get(wc.skills[slot], 6.0)))
 
 
+## The mana skill `slot` takes.
+func skill_mana(slot: int) -> float:
+	var wc := weapon_class()
+	return float(wc.skill_mana.get(wc.skills[slot], 0.0)) if wc and slot < wc.skills.size() else 0.0
+
+
 func can_use_skill(slot: int) -> bool:
 	var all := skills()
-	if slot < 0 or slot >= all.size() or all[slot] == null or skill_rest(slot).x > 0.0:
+	if slot < 0 or slot >= all.size() or all[slot] == null or skill_rest(slot).x > 0.0 or mana < skill_mana(slot):
 		return false
 	return all[slot].source != AttackData.Source.SECONDARY or (equipment.get_item(ItemData.Slot.SECONDARY) != null and not is_shield_broken())
 
@@ -791,7 +804,7 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	var slot := int(String(input).trim_prefix("skill:")) if String(input).begins_with("skill:") else -1
 	var step := combo.advance(input) if slot < 0 else {"attack": skills()[slot] if can_use_skill(slot) else null, "sequence": "", "finisher": ""}
 	var attack := step["attack"] as AttackData
-	if attack == null or (slot < 0 and stamina < attack.stamina_cost):
+	if attack == null:
 		combo.sequence = before # nothing happened: the combo stays where it was
 		return false
 	var weapon := equipment.get_item(ItemData.Slot.SECONDARY if attack.source == AttackData.Source.SECONDARY \
@@ -799,9 +812,9 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 	if weapon == null or (attack.source == AttackData.Source.SECONDARY and is_shield_broken()):
 		combo.sequence = before # nothing in that hand, or a broken shield
 		return false
-	if slot < 0:
-		spend_stamina(attack.stamina_cost)
-	else:
+	if slot >= 0:
+		mana = maxf(mana - skill_mana(slot), 0.0)
+		vitals_changed.emit()
 		combo.reset()
 		_skill_rest[weapon_class().skills[slot]] = skill_rest(slot).y
 		skill_used.emit(slot, attack)
@@ -1458,8 +1471,6 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 		take_damage(through)
 		shake_camera(4.0)
 		return through
-	if wc.block_stamina_per_damage > 0.0:
-		spend_stamina(amount * wc.block_stamina_per_damage, true)
 	var dealt := maxf(amount * (1.0 - wc.block_reduction) * _softened(1.0), amount * minf(LEAST_BLOCKED, 1.0 - wc.block_reduction))
 	_boons_answer(attacker, from)
 	var heavy := amount >= block_heavy_threshold
@@ -1562,6 +1573,11 @@ func bounce_off(item: ItemData, clank: bool = false) -> void:
 	if clank:
 		_play_sound(&"tool_clink")
 		_impact_burst(body_position() + Vector2(0, -8) + facing_vector(facing) * 12.0, -facing_vector(facing))
+
+
+## He ran till he had no breath left: no running until it is back above sprint_recover_stamina.
+func is_winded() -> bool:
+	return _winded
 
 
 ## Out of stamina, panting.
@@ -1956,6 +1972,7 @@ func _wake_at_camp() -> void:
 	reset_physics_interpolation() # a jump, not a move: don't slide there
 	health = max_health
 	stamina = max_stamina
+	mana = max_mana
 	_skill_rest.clear()
 	boons.clear()
 	restore_shield()
@@ -2068,8 +2085,6 @@ func _use_on_ground(item: ItemData) -> bool:
 	_play_idle()
 	if result == &"":
 		return false
-	if result != &"harvested":
-		spend_stamina(ground_use_stamina_cost, true)
 	_using = item
 	_use_clip = &""
 	if result == &"watered" or result == &"poured":
@@ -2288,6 +2303,9 @@ func _apply_gear_vitals() -> void:
 	max_health = _base_max_health + float(bonus.get(&"max_health", 0.0))
 	max_stamina = _base_max_stamina + float(bonus.get(&"max_stamina", 0.0)) \
 		+ stamina_per_endurance * equipment.total(&"endurance")
+	max_mana = _base_max_mana + float(bonus.get(&"max_mana", 0.0))
+	_mana_regen_bonus = float(bonus.get(&"mana_regen", 0.0))
+	mana = minf(mana, max_mana)
 	_health_regen = float(bonus.get(&"health_regen", 0.0))
 	_stamina_regen_bonus = float(bonus.get(&"stamina_regen", 0.0))
 	health = minf(health, max_health)
@@ -2313,7 +2331,10 @@ func _physics_process(delta: float) -> void:
 		modulate = Color(1, 1, 1, 0.55 if int(_invulnerable * 12.0) % 2 == 0 else 1.0) # blink while protected
 	elif modulate != _ail_color():
 		modulate = _ail_color()
-	if not _using and not _attack and not _blocking and not _sprinting and not is_dashing() and not is_swimming() and stamina < max_stamina:
+	if mana < max_mana:
+		mana = minf(mana + (mana_regen + _mana_regen_bonus + boons.modifier(&"mana_regen")) * (0.5 if _in_dread(delta) else 1.0) * delta, max_mana)
+		vitals_changed.emit()
+	if not _sprinting and not (is_swimming() and Rivers.rules.swim_stamina > 0.0) and stamina < max_stamina:
 		stamina = minf(stamina + (stamina_regen + _stamina_regen_bonus + boons.modifier(&"stamina_regen")) * (0.5 if _in_dread(delta) else 1.0) * delta, max_stamina)
 		vitals_changed.emit()
 	var mends := _health_regen + boons.modifier(&"heal")
@@ -2710,13 +2731,12 @@ func _update_sprint_state(moving: bool, delta: float) -> void:
 		_sprinting = false
 
 
-## A quick burst toward `direction` (zero: where he faces). Costs stamina; not while swinging, knocked
+## A quick burst toward `direction` (zero: where he faces). Not while swinging, knocked
 ## out or cooling down. True if he dashed.
 func dash(direction: Vector2 = Vector2.ZERO) -> bool:
 	if boat or mount or is_swimming():
 		return false
-	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or stamina < dash_stamina_cost \
-			or _guard_broken > 0.0:
+	if _using or _knocked_out > 0.0 or is_dashing() or _dash_cooldown_left > 0.0 or _guard_broken > 0.0:
 		return false
 	if _attack: # a dash cuts any attack short, wind-up included (its hits that haven't landed are lost)
 		cancel_attack()
@@ -2725,8 +2745,6 @@ func dash(direction: Vector2 = Vector2.ZERO) -> bool:
 	_reacting = 0.0
 	_dash_dir = direction.normalized() if direction != Vector2.ZERO else facing_vector(facing)
 	facing = facing_from(_dash_dir)
-	stamina -= dash_stamina_cost
-	vitals_changed.emit()
 	_dash_left = dash_time
 	_kneel = 0
 	_ghost_left = 0.0
@@ -3107,7 +3125,7 @@ func save_state() -> Dictionary:
 	var charges: Array[int] = []
 	for i in potions.size():
 		charges.append(potion_charges(i))
-	return {"figurines": figurines.save_state(), "position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "shield": shield,
+	return {"figurines": figurines.save_state(), "position": rest._from if is_resting() else global_position, "on_boards": on_boards, "facing": facing, "health": health, "stamina": stamina, "mana": mana, "shield": shield,
 		"soaked": [wading.soaking.amount, wading.soaking.line] if wading else [0.0, 0.0], "meal": [meal.resource_path if meal else "", meal_left], "song": [song, song_left], "potions": charges, "inventory": inventory.save_state(), "equipment": equipment.save_state(), "saddlebags": saddlebags.save_state() if saddlebags else {}}
 
 
@@ -3130,6 +3148,7 @@ func load_state(state: Dictionary) -> void:
 		_potion_charges[i] = clampi(int(charges[i]), 0, potions[i].max_charges)
 	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
 	stamina = clampf(float(state.get("stamina", max_stamina)), 0.0, max_stamina)
+	mana = clampf(float(state.get("mana", max_mana)), 0.0, max_mana)
 	restore_shield()
 	shield = clampf(float(state.get("shield", shield_max())), 1.0, shield_max())
 	facing = state.get("facing", &"south")

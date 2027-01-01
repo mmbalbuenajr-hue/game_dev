@@ -136,7 +136,6 @@ func _attack() -> AttackData:
 	a.move_distance = 7.0
 	a.move_frames = Vector2i(6, 8)
 	a.move_angle = 20.0
-	a.stamina_cost = 16.0
 	a.buffer_from_frame = 12
 	a.cancel_from_frame = 14
 	a.hitstop = 0.09

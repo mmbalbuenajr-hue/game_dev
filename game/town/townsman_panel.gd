@@ -328,7 +328,7 @@ func _input(event: InputEvent) -> void:
 		close()
 	elif event.is_action_pressed(&"potion_health"):
 		turn(false)
-	elif event.is_action_pressed(&"potion_stamina"):
+	elif event.is_action_pressed(&"potion_mana"):
 		turn(true)
 	elif take and _at < _goods.size():
 		pick(_goods[_at]["id"])
@@ -532,7 +532,7 @@ func _draw_side() -> void:
 	var top := UiFrame.TAB_AT
 	var x := top.x + 16.0
 	x += PanelPage.key_cap(self, _key(&"potion_health"), Vector2(x, top.y - 20)) + 3
-	x += PanelPage.key_cap(self, _key(&"potion_stamina"), Vector2(x, top.y - 20)) + 5
+	x += PanelPage.key_cap(self, _key(&"potion_mana"), Vector2(x, top.y - 20)) + 5
 	text("BUY / SELL", Vector2(x, top.y - 11), DIM)
 	var kinds := _groups()
 	for i in kinds.size():

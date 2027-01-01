@@ -43,7 +43,7 @@ enum Expire { REMOVE_ALL, REMOVE_STACK }
 @export var stat: StringName = &""
 
 ## More of them at once, {stat: strength} (a hunter's boons, Player.boons): damage_dealt, poise_dealt, armor_pierce (shares), stagger (share of a
-## stagger he shrugs off), speed, stamina_regen and heal (a second), heal_hit (for each foe he hits), heal_struck (for each blow he takes),
+## stagger he shrugs off), speed, stamina_regen, mana_regen and heal (a second), heal_hit (for each foe he hits), heal_struck (for each blow he takes),
 ## next_blow (a share more harm for the next blow or skill that hits, then it is used up: Vengeance).
 @export var stats: Dictionary = {}
 ## What his own blows bring with them while he has it, and what whoever strikes him gets for it.

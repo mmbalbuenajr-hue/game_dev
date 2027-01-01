@@ -29,7 +29,6 @@ reach = 22.0
 arc_degrees = 60.0
 move_distance = 6.0
 move_frames = Vector2i(4, 5)
-stamina_cost = 3.0
 buffer_from_frame = 3
 cancel_from_frame = 8
 hitstop = 0.06

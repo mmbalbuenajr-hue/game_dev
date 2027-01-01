@@ -36,7 +36,6 @@ arc_degrees = 105.0
 sweep = PackedFloat32Array()
 move_distance = 9.0
 move_frames = Vector2i(3, 5)
-stamina_cost = 3.0
 buffer_from_frame = 1
 cancel_from_frame = 7
 hitstop = 0.09

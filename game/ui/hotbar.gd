@@ -1,7 +1,7 @@
 class_name Hotbar
 extends Control
-## The action bar at the bottom: an iron plate between two orbs, health (left, held by the skull of a horned beast) and stamina (right, under a stone
-## knight). Its ten slots hold two things:
+## The action bar at the bottom: an iron plate between two orbs, health (left, held by the skull of a horned beast) and mana (right, under a stone
+## knight; stamina is the StaminaRing beside him). Its ten slots hold two things:
 ## - normally the first 10 inventory slots (keys 1-0, with counts). The selected one glows, its item's name shows for a moment; left-click selects,
 ##   right-click equips; a slot can be dragged (to the bag, to the bonfire's panel). A water carrier shows how full it is as a blue bar.
 ## - in combat stance his weapon's skills (WeaponClass.skills, Player.use_skill): their keys are KeyMap's (1 to 5, Alt + 1 to 5, or what he chose); painted for the element in his sword; a
@@ -16,7 +16,7 @@ const FRAME := Vector2(385, 101) ## the picture, in units
 const FIRST := Vector2(66, 60) ## the first slot in it
 const PLATE := Rect2(64, 54, 263, 36)
 const RADIUS := 19.6 ## of an orb
-const CENTRES := {"health": Vector2(35.1, 70.6), "stamina": Vector2(356.2, 70.6)}
+const CENTRES := {"health": Vector2(35.1, 70.6), "mana": Vector2(356.2, 70.6)}
 const EYES: Array[Vector2] = [Vector2(27.2, 37.6), Vector2(42.8, 37.6)]
 const NAME_SECONDS := 2.0
 const TURN := 0.24 ## s one slot takes to turn over
@@ -44,8 +44,8 @@ var _hover: int = -1
 var _time: float = 0.0
 var _tex := {}
 var _orbs := {}
-var _stir := {"health": 0.0, "stamina": 0.0}
-var _last := {"health": -1.0, "stamina": -1.0}
+var _stir := {"health": 0.0, "mana": 0.0}
+var _last := {"health": -1.0, "mana": -1.0}
 var _items := Control.new() # what is drawn in the world's px, over the plate
 var _glow := Node2D.new() # light: the eyes, the slots' edges as they turn
 var _swap: float = 0.0 # s into turning over: 0 items, whole() skills
@@ -53,11 +53,12 @@ var _ready_flash: Array[float] = []
 var _was_resting: Array[bool] = []
 var _refused: float = 0.0
 var _refused_slot: int = -1
+var _short: bool = false ## it was mana that lacked
 var _bag: Control
 
 
 func _ready() -> void:
-	for n in ["frame", "slot", "slot_selected", "slot_skill", "slot_sealed", "blood", "brew", "glass"]:
+	for n in ["frame", "slot", "slot_selected", "slot_skill", "slot_sealed", "blood", "mana", "glass"]:
 		_tex[n] = load(ART + n + ".png")
 	custom_minimum_size = FRAME
 	size = FRAME
@@ -67,10 +68,10 @@ func _ready() -> void:
 		var orb := ColorRect.new()
 		var look := ShaderMaterial.new()
 		look.shader = preload("res://game/ui/orb_liquid.gdshader")
-		look.set_shader_parameter(&"liquid", _tex["blood" if which == "health" else "brew"])
+		look.set_shader_parameter(&"liquid", _tex["blood" if which == "health" else "mana"])
 		look.set_shader_parameter(&"glass", _tex["glass"])
-		look.set_shader_parameter(&"foam", Color("ff9a78") if which == "health" else Color("b8e08a"))
-		look.set_shader_parameter(&"body", Color("8a1714") if which == "health" else Color("3f6420"))
+		look.set_shader_parameter(&"foam", Color("ff9a78") if which == "health" else Color("a6d4ff"))
+		look.set_shader_parameter(&"body", Color("8a1714") if which == "health" else Color("17397e"))
 		orb.material = look
 		orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		orb.show_behind_parent = true
@@ -103,6 +104,7 @@ func _bind() -> void:
 	_player.inventory.selected_changed.connect(func(_i: int) -> void: _name_time = NAME_SECONDS)
 	_player.skill_refused.connect(func(i: int) -> void:
 		_refused_slot = i
+		_short = _player.skill_rest(i).x <= 0.0 and _player.mana < _player.skill_mana(i)
 		_refused = 0.25)
 	if shows_skills():
 		_swap = whole()
@@ -140,7 +142,7 @@ func _process(delta: float) -> void:
 			_ready_flash[i] = 0.4
 		_was_resting[i] = resting
 	for which: String in CENTRES:
-		var has := Vector2(_player.health, _player.max_health) if which == "health" else _breath()
+		var has := Vector2(_player.health, _player.max_health) if which == "health" else Vector2(_player.mana, _player.max_mana)
 		var share := clampf(has.x / maxf(has.y, 1.0), 0.0, 1.0)
 		if _last[which] >= 0.0 and absf(share - float(_last[which])) > 0.03:
 			_stir[which] = 1.0
@@ -150,7 +152,7 @@ func _process(delta: float) -> void:
 		look.set_shader_parameter(&"fill", share)
 		look.set_shader_parameter(&"clock", _time + (0.0 if which == "health" else 40.0))
 		look.set_shader_parameter(&"stir", _stir[which])
-		look.set_shader_parameter(&"pulse", (0.5 + 0.5 * sin(_time * 5.0)) if which == "health" and share < 0.25 else 0.0)
+		look.set_shader_parameter(&"pulse", (0.5 + 0.5 * sin(_time * 5.0)) if which == "health" and share < 0.25 else _refused / 0.25 if which == "mana" and _short else 0.0)
 	_beat -= delta
 	if _beat <= 0.0 or _refused > 0.0 or (_swap > 0.0 and _swap < whole()): # 30 times a second is enough for numbers and shadows
 		_beat = maxf(_beat + 1.0 / 30.0, 0.0)
@@ -300,7 +302,7 @@ func _draw() -> void:
 		var face := Rect2(-10.2, -10.2, 20.4, 20.4)
 		var can := _player.can_use_skill(i)
 		var rest := _player.skill_rest(i)
-		var shade := Color(1.18, 1.18, 1.18) if can or rest.x > 0.0 else Color(0.5, 0.38, 0.36)
+		var shade := Color(1.18, 1.18, 1.18) if can or rest.x > 0.0 else Color(0.4, 0.45, 0.68) if _player.mana < _player.skill_mana(i) else Color(0.5, 0.38, 0.36)
 		draw_texture_rect_region(sheet_of(_player.weapon_class().skills[i]), face.grow(-0.6) if pressed else face, skill_region(i), shade)
 		if rest.x > 0.0:
 			_shadow(face, rest.x / maxf(rest.y, 0.01))
@@ -404,7 +406,7 @@ func _color() -> Color:
 func _draw_words() -> void:
 	var top := bar_rect().position.y - 3.0
 	if _hover_orb != "":
-		var has := Vector2(_player.health, _player.max_health) if _hover_orb == "health" else _breath()
+		var has := Vector2(_player.health, _player.max_health) if _hover_orb == "health" else Vector2(_player.mana, _player.max_mana)
 		_middle(Vector2(orb_rect(_hover_orb).get_center().x, orb_rect(_hover_orb).get_center().y + 4), "%d / %d" % [ceili(has.x), roundi(has.y)], 11, TEXT)
 		return
 	if shows_skills():
@@ -432,7 +434,7 @@ func _skill_words(i: int, bottom: float) -> void:
 	_items.draw_rect(r, Color("0c0a09", 0.95))
 	_items.draw_rect(r.grow(-1.5), Color("7a5f34"), false, 0.5)
 	_word(_items, r.position + Vector2(7, 13), skills[i].display_name, 13, COUNT)
-	var rest := "Rests %d seconds" % roundi(_player.skill_rest(i).y)
+	var rest := "%d mana, rests %d seconds" % [roundi(_player.skill_mana(i)), roundi(_player.skill_rest(i).y)]
 	_word(_items, Vector2(r.end.x - 7 - HAND.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x, r.position.y + 12), rest, 9, DIM)
 	_items.draw_multiline_string(HAND, r.position + Vector2(7, 25), skills[i].description, HORIZONTAL_ALIGNMENT_LEFT, w - 14, 10, -1, TEXT)
 
@@ -474,10 +476,3 @@ static func draw_stack(canvas: CanvasItem, r: Rect2, stack: ItemStack, font: Fon
 		var full := float(stack.water) / float(item.water_capacity)
 		if full > 0.0:
 			canvas.draw_rect(Rect2(bar.position, Vector2(maxf(1.0, roundf(bar.size.x * full)), bar.size.y)), WATER)
-
-
-## His stamina and its most: in the saddle, the horse's.
-func _breath() -> Vector2:
-	if _player.mount:
-		return Vector2(_player.mount.stamina, _player.mount.data.max_stamina)
-	return Vector2(_player.stamina, _player.max_stamina)

@@ -40,7 +40,6 @@ knock_category = &"throw"
 move_distance = 8.0
 move_frames = Vector2i(5, 7)
 move_angle = -65.0
-stamina_cost = 14.0
 buffer_from_frame = 11
 cancel_from_frame = 13
 hitstop = 0.07

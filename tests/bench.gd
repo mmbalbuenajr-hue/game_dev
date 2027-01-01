@@ -48,6 +48,7 @@ func _wild() -> void:
 	await create_timer(3.0).timeout
 	await _measure(9.0, func(t: float) -> void:
 		player.stamina = player.max_stamina
+		player.mana = player.max_mana
 		Input.action_press("sprint")
 		_run_way(Vector2.RIGHT if fmod(t, 6.0) < 3.0 else Vector2(1, 1).normalized()))
 	Input.action_release("sprint")

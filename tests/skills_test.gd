@@ -82,6 +82,7 @@ func _fresh(at: Vector2 = home) -> void:
 	player.velocity = Vector2.ZERO
 	player.health = player.max_health
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.restore_shield()
 	player.global_position = at
 	player.reset_physics_interpolation()
@@ -96,6 +97,7 @@ func _foe(degrees: float, far: float, of: MonsterData = kind) -> Monster:
 
 
 func _use(slot: int) -> bool:
+	player.mana = player.max_mana # (what skills cost: movement_smoke_test.gd)
 	return player.use_skill(slot, player.body_position() + Vector2(100, -6))
 
 

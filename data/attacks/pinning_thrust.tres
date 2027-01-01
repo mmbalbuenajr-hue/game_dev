@@ -37,7 +37,6 @@ max_targets = 1
 sweep = PackedFloat32Array()
 move_distance = 8.0
 move_frames = Vector2i(4, 5)
-stamina_cost = 0.0
 buffer_from_frame = 6
 cancel_from_frame = 7
 hitstop = 0.07

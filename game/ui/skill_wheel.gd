@@ -215,13 +215,12 @@ func _affordable(i: int) -> bool:
 	match i:
 		-1:
 			var light := next_attack(&"light")
-			return not _player.combat_stance or light == null or _player.stamina >= light.stamina_cost
+			return not _player.combat_stance or light != null
 		DASH:
-			return _player.mount is Beast or _player.stamina >= _player.dash_stamina_cost
+			return true
 		HEAVY:
 			var heavy := next_attack(&"heavy")
-			return heavy != null and _player.stamina >= heavy.stamina_cost \
-				and not (heavy.source == AttackData.Source.SECONDARY and _player.is_shield_broken())
+			return heavy != null and not (heavy.source == AttackData.Source.SECONDARY and _player.is_shield_broken())
 		BLOCK:
 			return _player.combat_stance and not _player.is_shield_broken()
 	return true

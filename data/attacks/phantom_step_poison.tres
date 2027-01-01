@@ -29,7 +29,6 @@ sweep = PackedFloat32Array()
 move_distance = 32.0
 move_frames = Vector2i(3, 6)
 move_angle = 180.0
-stamina_cost = 0.0
 buffer_from_frame = 4
 cancel_from_frame = 7
 look = &"poison"

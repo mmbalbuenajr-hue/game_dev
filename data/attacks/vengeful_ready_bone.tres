@@ -22,7 +22,6 @@ status_amounts = PackedFloat32Array()
 hit_frames = PackedInt32Array()
 reach = 0.0
 sweep = PackedFloat32Array()
-stamina_cost = 0.0
 buffer_from_frame = 0
 cancel_from_frame = 2
 look = &"bone"

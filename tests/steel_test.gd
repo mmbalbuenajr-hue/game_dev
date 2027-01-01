@@ -147,10 +147,12 @@ func _host() -> void:
 		await create_timer(0.4).timeout
 		print("host       skill %d: %.0f%%, she is at %s" % [slot + 1, (had - body.health_share) * 100.0, (body.knight.global_position - her).round()])
 		p.stamina = p.max_stamina
+		p.mana = p.max_mana
 		p.velocity = Vector2.ZERO
 	var t0 := Time.get_ticks_msec()
 	while d.phase == KnightDuels.Phase.FIGHT and Time.get_ticks_msec() - t0 < 40000:
 		p.stamina = p.max_stamina
+		p.mana = p.max_mana
 		p.combat_input(&"light", body.knight.global_position)
 		await create_timer(0.2).timeout
 	_check(d.phase == KnightDuels.Phase.OVER and d.won, "she gives up: he has won (%s)" % d.said)

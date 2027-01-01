@@ -22,8 +22,10 @@ colours. `river.tres`: shallow to 1.4 tiles, medium to 3.1, then deep; fords are
 | | On foot | Riding | Boat |
 |---|---|---|---|
 | Shallow | wades, slower; may run (`wade_sprint`), throwing up water at every step; may fight, fish, use tools | slower | slow (`boat_shallows`) |
-| Medium | swims: strength goes, no fighting, tools, gathering, dash | no | yes |
-| Deep | swims, slower and more tiring (`deep_speed`, `deep_stamina`) | no | yes |
+| Medium | swims: no fighting, tools, gathering, dash | no | yes |
+| Deep | swims, slower (`deep_speed`) | no | yes |
+
+Swimming takes no stamina (Manny: only running does). `swim_stamina` / `float_stamina` above 0 bring that back, and with it drowning when he has none left.
 
 `Wading` (child of every Player) does it: `state` DRY / WADING / SWIMMING, `Player.is_swimming()`. Without strength he swims slowly, after `drown_after` s he loses
 health. He sinks by a negative `Player.lift`; what of him is under the water is left out of his picture (`wet.gdshader`, `Wading.waterline()`; in the shallows it shows through). Never paint water over him: that wiped out the lily pads he swam past. Other players only get the lift.

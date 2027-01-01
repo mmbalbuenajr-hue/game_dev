@@ -115,6 +115,7 @@ func interact(_at: Vector2) -> bool:
 	player.inventory.take(shard, COST)
 	player.heal(player.max_health)
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.refill_potions()
 	kindle(i)
 	Coop.tell(&"shrine", [i])

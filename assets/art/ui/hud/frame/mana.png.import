@@ -2,29 +2,29 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmsepaoj0jl80"
-path="res://.godot/imported/brew.png-52aab5ea9149a9ec630ef8ad541980e9.ctex"
+uid="uid://cmvv4guvn20ua"
+path="res://.godot/imported/mana.png-0ffde21451999570a6aef8b6f8946127.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/ui/hud/frame/brew.png"
-dest_files=["res://.godot/imported/brew.png-52aab5ea9149a9ec630ef8ad541980e9.ctex"]
+source_file="res://assets/art/ui/hud/frame/mana.png"
+dest_files=["res://.godot/imported/mana.png-0ffde21451999570a6aef8b6f8946127.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.9
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

@@ -175,7 +175,7 @@ offset_bottom = -4.0
 theme = SubResource("Theme_alh6f")
 script = ExtResource("10_kxcex")
 
-[node name="StaminaPotion" type="Control" parent="HUD" unique_id=1412327518]
+[node name="ManaPotion" type="Control" parent="HUD" unique_id=1412327518]
 layout_mode = 3
 anchors_preset = 7
 anchor_left = 0.5

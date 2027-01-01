@@ -8,7 +8,7 @@ A jewel is an ARMOR item with `slot`, stats, and `charm`: a dictionary of what i
 
 | key | what |
 |---|---|
-| `max_health`, `max_stamina`, `health_regen`, `stamina_regen` | like a set bonus |
+| `max_health`, `max_stamina`, `max_mana`, `health_regen`, `stamina_regen`, `mana_regen` | like a set bonus |
 | `strike_<damage type>` | flat extra damage of that type on every hit (through `DamageCalc`: Offense raises it, the monster's multiplier counts) |
 | `poise` | that share more poise damage |
 | `venom` | poison lasts that share less long |

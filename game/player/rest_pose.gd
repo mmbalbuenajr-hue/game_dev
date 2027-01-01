@@ -155,6 +155,7 @@ func sleep() -> void:
 			pass_night(get_tree())
 		who.health = who.max_health
 		who.stamina = who.max_stamina
+		who.mana = who.max_mana
 		who.vitals_changed.emit())
 	t.tween_interval(0.7)
 	t.tween_property(black, ^"modulate:a", 0.0, 1.2)

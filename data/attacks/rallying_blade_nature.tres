@@ -8,7 +8,7 @@
 script = ExtResource("2_cjq6q")
 id = &"rallying_blade_nature"
 display_name = "Rally of the Woods"
-description = "For 6 seconds you and hunters near you strike harder. Your strength comes back faster."
+description = "For 6 seconds you and hunters near you strike harder. Your mana comes back faster."
 input = &"skill"
 animation = &"rally_blade"
 speed_scale = 0.875
@@ -25,7 +25,6 @@ reach = 0.0
 sweep = PackedFloat32Array()
 move_distance = 4.0
 move_frames = Vector2i(1, 2)
-stamina_cost = 0.0
 buffer_from_frame = 6
 cancel_from_frame = 8
 look = &"nature"

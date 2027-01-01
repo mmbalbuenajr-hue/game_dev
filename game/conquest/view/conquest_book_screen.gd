@@ -433,7 +433,7 @@ func _input(event: InputEvent) -> void:
 		leaf(1)
 	elif event.is_action_pressed(&"move_left"):
 		leaf(-1)
-	elif event.is_action_pressed(&"potion_stamina"):
+	elif event.is_action_pressed(&"potion_mana"):
 		turn_to((section + 1) % SECTIONS.size())
 	elif event.is_action_pressed(&"potion_health"):
 		turn_to(posmod(section - 1, SECTIONS.size()))

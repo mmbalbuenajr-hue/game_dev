@@ -99,7 +99,6 @@ enum Source { PRIMARY, SECONDARY }
 @export var move_angle: float = 0.0
 
 @export_group("Flow")
-@export var stamina_cost: float = 8.0
 ## Frame from which the next attack input is remembered (buffered), and frame from which the next
 ## attack may start (the rest of this one is cancelled). -1 = only after it ends.
 @export var buffer_from_frame: int = 2

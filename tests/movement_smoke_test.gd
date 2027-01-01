@@ -455,7 +455,7 @@ func _run() -> void:
 	inv.select(2) # hoe
 	var stamina_before := player.stamina
 	player.use_held_item(player.global_position + Vector2(0, 60))
-	_check(player.stamina < stamina_before, "swinging a tool spends stamina (%.1f -> %.1f)" % [stamina_before, player.stamina])
+	_check(player.stamina == stamina_before, "swinging a tool takes no stamina")
 	await create_timer(1.0).timeout
 	_check(farm.is_tilled(plot), "the hoe turns the empty tile in front of him into tilled soil")
 	inv.select(5) # seeds
@@ -491,10 +491,11 @@ func _run() -> void:
 	await create_timer(0.5).timeout
 	inv.select(0)
 	player.stamina = 1.0
-	_check(not player.use_held_item(player.global_position + Vector2(60, 0)), "too tired to swing with no stamina left")
-	await create_timer(0.5).timeout
+	_check(player.use_held_item(player.global_position + Vector2(60, 0)), "he swings a tool out of breath, too")
+	await create_timer(1.0).timeout
 	_check(player.stamina > 1.0, "stamina comes back while resting (%.1f)" % player.stamina)
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	# The sword held facing the camera leans away from his face (up and to the left of the screen).
 	inv.select(9)
 	player.facing = &"south"
@@ -698,6 +699,7 @@ func _run() -> void:
 	player.snap_camera()
 	await physics_frame
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	inv.select(3) # the shovel
 	await process_frame
 	_check(player.use_held_item(mud), "he digs the mud with the shovel")
@@ -1152,6 +1154,7 @@ func _run() -> void:
 	await create_timer(0.3).timeout
 	player.global_position = meadow
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	inv.select(7)
 	await process_frame
 	var cut_before := grass.cut_count()
@@ -1163,6 +1166,7 @@ func _run() -> void:
 	grass.regrow_all()
 	_check(grass.cut_count() == 0, "cut grass can grow back")
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.set_combat_stance(true, false)
 	await process_frame
 	_check(player.combat_input(&"light", meadow + Vector2(40, 0)), "a sword cut into the grass")
@@ -1176,6 +1180,7 @@ func _run() -> void:
 	_check(grass.cut_count() == 0, "and grows back after %d days" % grass.regrow_days)
 	await create_timer(0.5).timeout
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	_check(player.combat_input(&"heavy", meadow + Vector2(40, 0)), "a shield bash into the grass")
 	await create_timer(0.9).timeout
 	_check(grass.cut_count() == 0, "the shield doesn't cut grass")
@@ -2000,7 +2005,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	_check(names == ["Audio", "Display", "Controls", "Keys", "Skills", "Book of Monsters", "Book of Items", "The Town", "Folk", "Quests", "Crown & Conquest", "Play Together", "Save Data"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
-	turn.action = &"potion_stamina"
+	turn.action = &"potion_mana"
 	turn.pressed = true
 	var charges := player.potion_charges(1)
 	Input.parse_input_event(turn)
@@ -2158,6 +2163,7 @@ func _harvesting_checks() -> void:
 	var hits0 := tree.hits
 	while is_instance_valid(tree) and not tree.is_breaking() and swings < 12:
 		player.stamina = player.max_stamina
+		player.mana = player.max_mana
 		if player.use_held_item(base + Vector2(0, -10)):
 			swings += 1
 		await create_timer(0.1).timeout
@@ -2282,12 +2288,14 @@ func _sprint_dash_checks() -> void:
 	player.global_position = start
 	player.velocity = Vector2.ZERO
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	await physics_frame
 	await _hold([&"move_right"], 0.5)
 	var walked := player.global_position.x - start.x
 	await create_timer(0.3).timeout
 	player.global_position = start
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	await physics_frame
 	Input.action_press(&"sprint")
 	Input.action_press(&"move_right")
@@ -2316,10 +2324,11 @@ func _sprint_dash_checks() -> void:
 	player.global_position = start
 	player.velocity = Vector2.ZERO
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	await physics_frame
 	_check(player.dash(Vector2.RIGHT), "Space dashes")
 	_check(player.sprite.animation == &"dash_east", "with the dash clip (%s)" % player.sprite.animation)
-	_check(is_equal_approx(player.stamina, player.max_stamina - player.dash_stamina_cost), "a dash costs stamina")
+	_check(player.stamina == player.max_stamina, "a dash takes no stamina")
 	var hp := player.health
 	_check(player.take_hit(10.0, player.global_position + Vector2(10, 0)) == 0.0 and player.health == hp,
 		"hits go through him mid-dash")
@@ -2334,9 +2343,8 @@ func _sprint_dash_checks() -> void:
 	var dashed := player.global_position.x - start.x
 	_check(dashed > 45.0 and not player.is_dashing(), "the dash carries him forward (%.0f px)" % dashed)
 	await create_timer(0.5).timeout
-	player.stamina = 5.0
-	_check(not player.dash(Vector2.LEFT), "no dash without the stamina")
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	_check(is_equal_approx(player.dash_cooldown, 4.0) and player.dash_cooldown_left() > 2.0
 		and not player.dash(Vector2.LEFT), "the dash then cools down for 4 s (%.1f s left)" % player.dash_cooldown_left())
 	player._dash_cooldown_left = 0.0
@@ -2349,7 +2357,7 @@ func _combat_checks() -> void:
 	_release_all()
 	_check(_has_mouse(&"attack", MOUSE_BUTTON_LEFT) and _has_mouse(&"attack_heavy", MOUSE_BUTTON_RIGHT)
 		and _has_key(&"block", KEY_SHIFT) and _has_key(&"stance", KEY_R) and _has_key(&"dash", KEY_SPACE)
-		and _has_key(&"interact", KEY_F) and _has_key(&"potion_health", KEY_Q) and _has_key(&"potion_stamina", KEY_E)
+		and _has_key(&"interact", KEY_F) and _has_key(&"potion_health", KEY_Q) and _has_key(&"potion_mana", KEY_E)
 		and InputMap.has_action(&"skill_1") and InputMap.has_action(&"skill_10"),
 		"LMB sword, RMB shield, Shift block, R stance, Space dash; his skills have keys of their own (KeyMap)")
 	var wheel := main.find_child("SkillWheel", true, false) as SkillWheel
@@ -2428,6 +2436,7 @@ func _combat_checks() -> void:
 	player.velocity = Vector2.ZERO
 	player.facing = &"east"
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.set_combat_stance(true, false)
 	await create_timer(0.2).timeout
 	_check(player.weapon_class() != null and player.weapon_class().id == &"sword_shield"
@@ -2501,6 +2510,7 @@ func _combat_checks() -> void:
 	# live combo with buffering
 	await create_timer(0.3).timeout
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	var target := spawner.spawn(root_data, start + Vector2(18, -2))
 	await process_frame
 	target.set_physics_process(false)
@@ -2545,6 +2555,7 @@ func _combat_checks() -> void:
 	target.take_hit(9999.0, player.global_position)
 	_check(is_equal_approx(heavy.speed_scale, 2.43), "attacks play faster than the clips' own timing (x%.1f)" % heavy.speed_scale)
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.combat_input(&"light", ahead)
 	await create_timer(0.03).timeout
 	_check(player.is_attacking() and player.dash(Vector2.DOWN) and not player.is_attacking() and player.is_dashing(),
@@ -2553,6 +2564,7 @@ func _combat_checks() -> void:
 	player._dash_cooldown_left = 0.0
 	# Shift cancels an attack too (a fresh press; clicking while already holding it still attacks).
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.combat_input(&"light", ahead)
 	await create_timer(0.03).timeout
 	var was := player.is_attacking()
@@ -2567,6 +2579,7 @@ func _combat_checks() -> void:
 
 	# --- block
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.global_position = start
 	player.reset_physics_interpolation()
 	await create_timer(0.8).timeout
@@ -2629,6 +2642,7 @@ func _combat_checks() -> void:
 	await create_timer(0.5).timeout
 	player._invulnerable = 0.0
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.shield = 5.0
 	player.take_hit(20.0, front)
 	_check(player.is_guard_broken() and player.is_shield_broken() and not player.is_blocking(), "worn out, the shield breaks")
@@ -2636,6 +2650,7 @@ func _combat_checks() -> void:
 	await create_timer(1.5).timeout
 	_check(not player.is_guard_broken() and not player.is_blocking(), "holding Shift doesn't raise a broken shield")
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	_check(not player.combat_input(&"heavy", ahead) and not player.is_attacking(), "nor can he bash with it")
 	_check(player.combat_input(&"light", ahead) and player.is_attacking(), "but the sword still cuts")
 	await create_timer(1.0).timeout
@@ -2651,6 +2666,7 @@ func _combat_checks() -> void:
 	player.restore_shield()
 	player._invulnerable = 0.0
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	Input.action_press(&"block")
 	await create_timer(0.1).timeout
 	behind = player.global_position - Player.facing_vector(player.facing) * 20.0 # the blocked blows pushed him back
@@ -2720,25 +2736,27 @@ func _combat_checks() -> void:
 	player.set_combat_stance(false, false)
 	player.stamina = 5.0
 	await create_timer(0.3).timeout
-	_check(not player.combat_input(&"light") or player.stamina <= 5.0, "no sword swing without the stamina for it")
+	var breath_ := player.stamina
+	_check(player.combat_input(&"light") and player.stamina == breath_, "a sword swing takes no stamina")
 	player.cancel_attack()
 	player.set_combat_stance(false, false)
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	await _potion_checks(start)
 
 
 func _potion_checks(away: Vector2) -> void:
-	_check(player.potions.size() == 2 and player.potions[0].stat == &"health" and player.potions[1].stat == &"stamina"
-		and player.potions[0].action == &"potion_health" and player.potions[1].action == &"potion_stamina",
-		"a health potion (Q) and a stamina potion (E)")
+	_check(player.potions.size() == 2 and player.potions[0].stat == &"health" and player.potions[1].stat == &"mana"
+		and player.potions[0].action == &"potion_health" and player.potions[1].action == &"potion_mana",
+		"a health potion (Q) and a mana potion (E)")
 	var hp_slot := main.find_child("HealthPotion", true, false) as PotionSlot
-	var st_slot := main.find_child("StaminaPotion", true, false) as PotionSlot
+	var st_slot := main.find_child("ManaPotion", true, false) as PotionSlot
 	_check(hp_slot != null and st_slot != null and hp_slot.potion() == player.potions[0] and st_slot.potion() == player.potions[1],
 		"their buttons are on the HUD")
 	if hp_slot and st_slot:
 		var bar := (main.find_child("Hotbar", true, false) as Control).get_global_rect()
 		_check(hp_slot.get_global_rect().get_center().x < bar.position.x + 60.0 and st_slot.get_global_rect().get_center().x > bar.end.x - 60.0,
-			"health potion by the health orb (left), stamina potion by the stamina orb (right)")
+			"health potion by the health orb (left), mana potion by the mana orb (right)")
 	player.global_position = away # far from the bonfire, which refills them
 	player.reset_physics_interpolation()
 	await create_timer(0.6).timeout
@@ -2755,10 +2773,10 @@ func _potion_checks(away: Vector2) -> void:
 	await create_timer(player.potions[0].seconds + 0.3).timeout
 	_check(player.health >= minf(hp + player.potions[0].amount - 0.5, player.max_health),
 		"it heals %.0f over %.1f s (%.0f -> %.0f)" % [player.potions[0].amount, player.potions[0].seconds, hp, player.health])
-	player.stamina = 10.0
-	_check(player.drink_potion(1), "E drinks a stamina potion")
+	player.mana = 10.0
+	_check(player.drink_potion(1), "E drinks a mana potion")
 	await create_timer(player.potions[1].seconds + 0.2).timeout
-	_check(player.stamina >= 10.0 + player.potions[1].amount - 1.0, "it restores stamina (%.0f)" % player.stamina)
+	_check(player.mana >= 10.0 + player.potions[1].amount - 1.0, "it restores mana (%.0f)" % player.mana)
 	for i in full:
 		await create_timer(player.potions[0].cooldown + 0.05).timeout
 		player.take_damage(5.0)
@@ -2773,6 +2791,7 @@ func _potion_checks(away: Vector2) -> void:
 	await _charcoal_checks()
 	player.heal(999.0)
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 
 
 ## A left-button drag with real mouse events (press, moves, release), in window pixels.
@@ -3153,6 +3172,7 @@ func _survival_checks() -> void:
 			tired = c
 	_check(player.is_exhausted() and tired.level() > 0.5 and player.sprite.speed_scale > 2.0, "out of stamina he pants")
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	await create_timer(1.6).timeout
 	_check(not player.is_exhausted() and tired.level() < 0.1, "until he has his breath back")
 	# --- the kneel
@@ -3430,6 +3450,7 @@ func _river_checks() -> void:
 	player.global_position = Vector2(x - 0.6, y) * 16.0
 	player.reset_physics_interpolation()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	Wilds.of(self).settle()
 	for i in 4:
 		await physics_frame
@@ -3459,7 +3480,7 @@ func _river_checks() -> void:
 	_check(seen.get("legs", Vector2.ONE) == Vector2.ZERO, "wading leaves him dry")
 	_check(player.get_node_or_null(^"WaterCover") == null and player.wading.waterline() > 10.0, "what is under water isn't drawn, and nothing is painted over it (%d px)" % player.wading.waterline())
 	_check(soaking.amount > 0.9 and soaking.line > 30.0 and player.sprite.material == soaking._mat, "swimming soaks him through (%.2f)" % soaking.amount)
-	_check(player.stamina < player.max_stamina - 3.0, "swimming costs strength (%.0f)" % player.stamina)
+	_check(player.stamina == player.max_stamina, "swimming takes no stamina: only running does")
 	player.set_combat_stance(true, false)
 	_check(not player.combat_stance and not player.use_held_item(player.global_position + Vector2(20, 0)) and not player.combat_input(&"light") and not player.dash(Vector2.RIGHT), "no fighting, no tools, no dash while he swims")
 	var before := player.global_position
@@ -3467,14 +3488,19 @@ func _river_checks() -> void:
 		await physics_frame
 	var flow := rivers.flow_at(before)
 	_check(flow.length() > 2.0 and (player.global_position - before).dot(flow) > 0.0 and player.global_position.distance_to(before) > 2.0, "the current carries him down (%s)" % (player.global_position - before))
+	Rivers.rules.float_stamina = 1.5 # (were it to cost strength again)
+	Rivers.rules.swim_stamina = 5.0
 	player.stamina = 0.0
 	player.wading.tired = Rivers.rules.drown_after
 	var health := player.health
 	for i in 30:
 		await physics_frame
 	_check(player.health < health, "without strength the water gets the better of him")
+	Rivers.rules.float_stamina = 0.0
+	Rivers.rules.swim_stamina = 0.0
 	player.health = player.max_health
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	Input.action_press(&"move_left")
 	for i in 900:
 		await physics_frame
@@ -3544,6 +3570,7 @@ func _river_checks() -> void:
 	player.global_position = Vector2(x - 1.6, y) * 16.0
 	player.reset_physics_interpolation()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	soaking.amount = 0.0
 	for i in 20:
 		await physics_frame
@@ -4097,6 +4124,7 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 	player.global_position = start
 	player.reset_physics_interpolation()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.combo.reset()
 	await create_timer(0.3).timeout
 	var target: Monster = make.call(armored, start + Vector2(20, -2))
@@ -4138,6 +4166,7 @@ func _crushing_slash_checks(start: Vector2, spawner: MonsterSpawner, root_data: 
 	target.take_hit(99999.0, player.global_position)
 	# 14: Shift and Space cut it short, as any attack.
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player._dash_cooldown_left = 0.0
 	player.combo.reset()
 	for i in 2:
@@ -4371,6 +4400,7 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 		player.combo.advance(k)
 		player.combo.attack_finished()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	var was := foes.map(func(m: Monster) -> Vector2: return m.global_position)
 	_check(player.combat_input(&"heavy", home + Vector2(60, -6)) and player.current_attack() == a, "right, left, right: the Shield Sweep")
 	var order: Array[int] = []
@@ -4399,7 +4429,7 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 	_check(thrown.call(1) < thrown.call(0) * 0.6 and foes[2].global_position.distance_to(was[2]) < 14.0, "a heavy one much less (%.0f px), a rock not (%.0f)" % [thrown.call(1), thrown.call(2)])
 	_check(foes[3].global_position.y > wall.global_position.y, "nobody goes through a wall")
 	var hurt := 999.0 - foes[0].health
-	_check(hurt < 999.0 * 0.01 and a.damage_scale < slam.damage_scale and a.knockback > slam.knockback * 2.0 and a.stamina_cost <= slam.stamina_cost,
+	_check(hurt < 999.0 * 0.01 and a.damage_scale < slam.damage_scale and a.knockback > slam.knockback * 2.0,
 		"little harm (%.1f): it makes room, the Shield Slam stuns" % hurt)
 	for m in foes:
 		m.queue_free()
@@ -4415,6 +4445,7 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 		player.combo.advance(k)
 		player.combo.attack_finished()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	_check(player.combat_input(&"heavy", player.global_position + Vector2(60, -6)), "again, by a wall")
 	while player.is_attacking():
 		await physics_frame
@@ -4426,6 +4457,7 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 		player.combo.advance(k)
 		player.combo.attack_finished()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player._dash_cooldown_left = 0.0
 	var started := player.combat_input(&"heavy", player.global_position + Vector2(60, -6))
 	await create_timer(0.35).timeout
@@ -4451,6 +4483,7 @@ func _shield_sweep_checks(spawner: MonsterSpawner, standard: MonsterData, heavy:
 			player.combo.advance(k)
 			player.combo.attack_finished()
 		player.stamina = player.max_stamina
+		player.mana = player.max_mana
 		player.combat_input(&"heavy", home + Vector2(60, -6))
 		var fx: ShieldSweep
 		while player.is_attacking():
@@ -4480,6 +4513,7 @@ func _third_blow(first: Array[StringName], input: StringName, toward: Vector2) -
 		player.combo.advance(k)
 		player.combo.attack_finished()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player._reacting = 0.0
 	return player.combat_input(input, toward)
 
@@ -4612,8 +4646,10 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	_check(bar.turned(9) == 1.0, "till all are round")
 	_check(player.skills().map(func(a: AttackData) -> StringName: return a.id).slice(0, 4) == [&"shield_slam", &"crushing_slash", &"shield_sweep", &"crescent_slash"], "skills 1 to 4 in their order (5 to 10: tests/skills_test.gd)")
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	press.call(KEY_1)
 	_check(player.current_attack() == player.skills()[0] and player.stamina == player.max_stamina and player.inventory.selected == 2, "key 1 is skill 1: no stamina, and his things stay as they are")
+	_check(player.mana <= player.max_mana - 19.0 and player.skill_mana(0) == 20.0, "it takes mana (%.0f left)" % player.mana)
 	_check(player.skill_rest(0).x > 4.0 and player.skill_rest(1).x == 0.0, "it rests now, the others don't")
 	press.call(KEY_4)
 	_check(player.current_attack() == player.skills()[0], "the next one waits for it")
@@ -4630,6 +4666,13 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	player._skill_rest["HHH"] = 3.0
 	press.call(KEY_1)
 	_check(not player.is_attacking() and refused == [0], "a skill that rests can't be used")
+	player._skill_rest.clear()
+	player.mana = 5.0
+	press.call(KEY_1)
+	_check(not player.is_attacking() and refused == [0, 0] and bar._short, "nor one he hasn't the mana for")
+	await create_timer(0.5).timeout
+	_check(player.mana > 7.0 and player.mana < 10.0, "mana comes back by itself (%.1f)" % player.mana)
+	player.mana = player.max_mana
 	var whole := wc.skills
 	wc.skills = whole.slice(0, 4)
 	press.call(KEY_7)
@@ -4748,6 +4791,7 @@ func _storm_slam_checks(spawner: MonsterSpawner, sword: ItemData, ahead: Vector2
 	player.combo.weapon_class = player.weapon_class()
 	player.combo.weapon = storm
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player.combo.reset()
 	for i in 2:
 		player.combo.advance(&"heavy")
@@ -4916,6 +4960,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 	player.global_position = start
 	player.reset_physics_interpolation()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	await create_timer(0.3).timeout
 	var target: Monster = make.call(standard, start + Vector2(18, -2))
 	await physics_frame
@@ -4971,6 +5016,7 @@ func _shield_slam_checks(start: Vector2, spawner: MonsterSpawner, root_data: Mon
 
 	# A dash or Shift still cuts the slam short.
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	player._dash_cooldown_left = 0.0
 	player.combo.reset()
 	for i in 2:
@@ -6088,6 +6134,7 @@ func _river_life(rivers: Rivers, waters: FishingWaters) -> void:
 	player.reset_physics_interpolation()
 	player.snap_camera()
 	player.stamina = player.max_stamina
+	player.mana = player.max_mana
 	Wilds.of(self).settle()
 	for i in 10:
 		await physics_frame

@@ -8,7 +8,7 @@ const SHEET := preload("res://assets/art/ui/hud/frame/icons.png")
 const PLAQUE := preload("res://assets/art/ui/hud/frame/plaque.png")
 const HAND := preload("res://assets/fonts/grenze_gotisch.woff2")
 const ICONS: Array[StringName] = [&"sword", &"shield", &"dash", &"block", &"potion_health",
-	&"potion_stamina", &"day", &"dusk", &"night", &"clear",
+	&"potion_mana", &"day", &"dusk", &"night", &"clear",
 	&"overcast", &"light_rain", &"heavy_rain", &"thunderstorm", &"fog",
 	&"snow", &"blizzard", &"gloom", &"spring", &"summer",
 	&"autumn", &"winter", &"long_dusk", &"skull", &"map"]

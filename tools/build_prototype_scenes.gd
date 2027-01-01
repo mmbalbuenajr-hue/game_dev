@@ -397,21 +397,21 @@ const ATTACKS := [
 		"description": "A quick punch with the shield. Knocks the foe back and wears down its poise.", "input": &"heavy", "source": AttackData.Source.SECONDARY,
 		"animation": &"shield_bash", "speed_scale": ATTACK_SPEED, "damage_scale": 1.0, "poise_damage": 14.0, "stagger_power": 1.5, "knockback": 150.0,
 		"hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 22.0, "arc_degrees": 60.0,
-		"move_distance": 6.0, "move_frames": Vector2i(4, 5), "stamina_cost": 7.0, "buffer_from_frame": 3,
+		"move_distance": 6.0, "move_frames": Vector2i(4, 5), "buffer_from_frame": 3,
 		"cancel_from_frame": 9, "hitstop": 0.06, "camera_shake": 1.0, "effect": &"shield_impact", "sound": &"trunk_knock",
 		"events": {4: [&"lunge"], 5: [&"impact"]}, "trail_frames": Vector2i(4, 6), "trail_color": SHIELD_TRAIL},
 	{"id": "shield_swipe", "display_name": "Shield Swipe",
 		"description": "The shield swept across in a wide arc. Hits all in front and cracks their armor.", "input": &"heavy", "source": AttackData.Source.SECONDARY,
 		"animation": &"shield_swipe", "speed_scale": ATTACK_SPEED, "damage_scale": 0.9, "poise_damage": 10.0, "stagger_power": 1.2, "knockback": 110.0,
 		"hit_frames": [5], "shape": AttackData.Shape.ARC, "reach": 24.0, "arc_degrees": 85.0,
-		"move_distance": 4.0, "move_frames": Vector2i(4, 5), "stamina_cost": 7.0, "buffer_from_frame": 3,
+		"move_distance": 4.0, "move_frames": Vector2i(4, 5), "buffer_from_frame": 3,
 		"cancel_from_frame": 9, "hitstop": 0.05, "camera_shake": 0.8, "effect": &"shield_impact", "sound": &"trunk_knock",
 		"status": [["armor_break", 1.0]], "events": {5: [&"impact"]}, "trail_frames": Vector2i(4, 7), "trail_color": SHIELD_TRAIL},
 	{"id": "sword_heavy_1", "display_name": "Heavy Cut",
 		"description": "A slow, heavy diagonal cut. Bites through armor and starts a bleed.", "input": &"light", "source": AttackData.Source.PRIMARY,
 		"animation": &"sword_heavy_1", "speed_scale": ATTACK_SPEED, "damage_scale": 1.4, "poise_damage": 16.0, "armor_penetration": 0.3,
 		"stagger_power": 1.8, "knockback": 140.0, "hit_frames": [6], "shape": AttackData.Shape.ARC, "reach": 28.0,
-		"arc_degrees": 70.0, "move_distance": 8.0, "move_frames": Vector2i(5, 6), "stamina_cost": 14.0,
+		"arc_degrees": 70.0, "move_distance": 8.0, "move_frames": Vector2i(5, 6),
 		"buffer_from_frame": 4, "cancel_from_frame": 10, "hitstop": 0.09, "camera_shake": 2.0, "effect": &"sword_arc",
 		"sound": &"skill_slash", "status": [["bleeding", 40.0]], "events": {4: [&"windup_peak"], 6: [&"impact"]},
 		"trail_frames": Vector2i(5, 8), "trail_color": SWORD_TRAIL},
@@ -419,7 +419,7 @@ const ATTACKS := [
 		"description": "A wide sweep that hits everything in front of you twice.", "input": &"light", "source": AttackData.Source.PRIMARY,
 		"animation": &"sword_heavy_2", "speed_scale": ATTACK_SPEED, "delivery": AttackData.Delivery.MULTI_HIT, "damage_scale": 0.7, "poise_damage": 7.0,
 		"stagger_power": 1.4, "knockback": 90.0, "hit_frames": [6, 7], "shape": AttackData.Shape.ARC, "reach": 30.0,
-		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(5, 6), "stamina_cost": 14.0,
+		"arc_degrees": 115.0, "move_distance": 6.0, "move_frames": Vector2i(5, 6),
 		"buffer_from_frame": 4, "cancel_from_frame": 10, "hitstop": 0.06, "camera_shake": 1.5, "effect": &"sword_sweep",
 		"sound": &"skill_slash", "status": [["bleeding", 25.0]], "events": {6: [&"impact"], 7: [&"impact"]},
 		"trail_frames": Vector2i(5, 9), "trail_color": SWORD_TRAIL},
@@ -435,7 +435,7 @@ const ATTACKS := [
 		"damage_scale": 1.2, "damage_split": {&"blunt": 1.0}, "poise_damage": 34.0, "interrupt_poise_bonus": 0.5,
 		"stagger_power": 2.6, "knockback": 130.0, "crowd_control": &"stun", "cc_duration": 1.0,
 		"hit_frames": [5], "shape": AttackData.Shape.CIRCLE, "reach": 40.0, "max_targets": 0,
-		"move_distance": 5.0, "move_frames": Vector2i(4, 5), "stamina_cost": 14.0, "buffer_from_frame": 8,
+		"move_distance": 5.0, "move_frames": Vector2i(4, 5), "buffer_from_frame": 8,
 		"cancel_from_frame": 10, "hitstop": 0.13, "camera_shake": 3.0, "effect": &"",
 		"sound": &"shield_slam", "events": {2: [&"shield_glint"], 3: [&"windup_peak"], 4: [&"whoosh"],
 			5: [&"impact", &"shockwave", &"dust"]}, "trail_frames": Vector2i(4, 5), "trail_color": SHIELD_TRAIL},
@@ -455,7 +455,7 @@ const POTION_DIR := "res://data/potions/"
 const POTIONS := [
 	{"id": "potion_health", "name": "Health Potion", "action": "potion_health", "stat": "health", "amount": 40.0,
 		"seconds": 1.2, "max_charges": 5, "cooldown": 1.5, "color": Color(1.0, 0.38, 0.32)},
-	{"id": "potion_stamina", "name": "Stamina Potion", "action": "potion_stamina", "stat": "stamina", "amount": 60.0,
+	{"id": "potion_mana", "name": "Mana Potion", "action": "potion_mana", "stat": "mana", "amount": 50.0,
 		"seconds": 0.8, "max_charges": 5, "cooldown": 1.5, "color": Color(0.55, 1.0, 0.45)},
 ]
 ## Ambient critters (data/critters/<id>.tres, made once; designer edits kept). Art: assets/art/critters/
@@ -2863,7 +2863,7 @@ func _build_hud() -> CanvasLayer:
 	bottom.add_child(hotbar)
 	# Potions beside the orbs: health (Q) up-left of the health orb, stamina (E) up-right of the stamina
 	# orb; positions from the bottom centre of the screen.
-	for flask: Array in [["HealthPotion", 0, false, Vector2(-220, -83)], ["StaminaPotion", 1, true, Vector2(166, -83)]]:
+	for flask: Array in [["HealthPotion", 0, false, Vector2(-220, -83)], ["ManaPotion", 1, true, Vector2(166, -83)]]:
 		var slot := Control.new()
 		slot.name = flask[0]
 		slot.theme = theme

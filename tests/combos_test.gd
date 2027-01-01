@@ -63,6 +63,7 @@ func _rows() -> void:
 	for row: String in ["LLLL", "LLHL", "HHHH", "LHHL", "HLLL", "HHLH"]:
 		await create_timer(0.8).timeout
 		player.stamina = player.max_stamina
+		player.mana = player.max_mana
 		var d := (load("res://data/monsters/orc_warrior.tres") as MonsterData).duplicate() as MonsterData
 		d.max_health = 1e5
 		var foe := spawner.spawn(d, player.global_position + Vector2(24, 2))

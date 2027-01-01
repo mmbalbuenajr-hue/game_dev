@@ -9,7 +9,7 @@ assets/art/fx/skills/
 - sword_arc.png      6 frames of 64x64: a thick diagonal cut (centre 32,32, aimed right)
 - shield_impact.png  5 frames of 40x40: a short shock crescent from a shield hit (origin 8,20, aimed right)
 assets/art/ui/potions/
-- potion_health.png, potion_stamina.png   16x16 flasks for the potion buttons beside the orbs
+- potion_health.png, potion_mana.png   16x16 flasks for the potion buttons beside the orbs
 
 Same iron / brass as the HUD bar (tools/make_hud_art.py), lit from the top-left. The effects are
 drawn on black-free transparency and shown with additive blending in the game.
@@ -142,7 +142,7 @@ def icon_dash() -> Image.Image:
 
 POTION_LIQUIDS = {
     "health": [c("4a0707"), c("8e1515"), c("c02a22"), c("ee5a40")],
-    "stamina": [c("12401a"), c("23692a"), c("3f9a3a"), c("8fd679")],
+    "mana": [c("0c1f4a"), c("1c3f8e"), c("2f6cc8"), c("8ec4f6")],
 }
 GLASS = [c("3b4a52"), c("6e8790"), c("b9ced2")]
 CORK = [c("4a2e17"), c("7a5230"), c("a87a4c")]

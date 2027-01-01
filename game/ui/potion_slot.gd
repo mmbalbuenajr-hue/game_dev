@@ -9,7 +9,7 @@ const SOCKET := 30
 const INNER := 11
 const EMPTY := Color(0.45, 0.45, 0.45, 0.8)
 
-## Which of the Player's potions (0 = health, 1 = stamina).
+## Which of the Player's potions (0 = health, 1 = mana).
 @export var index: int = 0
 ## On the right side of the bar (kept for the scene).
 @export var text_right: bool = false

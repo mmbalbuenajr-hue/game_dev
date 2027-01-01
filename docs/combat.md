@@ -32,7 +32,7 @@ On guard he walks forward, backward (`combat_walk_back`) or sideways (`combat_st
   - delivery (`MELEE`, `MULTI_HIT`, `PROJECTILE`, `AREA`, `ZONE`) and shape (arc / line / circle);
   - damage scale and split by type, flat extras, poise damage, armor penetration, stagger power,
     knockback, crowd control, and status effects with their amounts;
-  - lunge distance over frames, stamina, buffer and cancel frames, hitstop, camera shake and effect.
+  - lunge distance over frames, buffer and cancel frames, hitstop, camera shake and effect.
 - **WeaponClass** (`data/weapon_classes/*.tres`) holds:
   - the input map;
   - chains per input by combo position, and the combo length and grace;
@@ -336,7 +336,7 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
     to 60 px that throws back, `soaked` (slow).
 - **The action bar: skills on the keys** (Manny, 30 Dec: clicking combos was hard and cost too much stamina). On guard the bottom bar (`Hotbar`) turns over
   from his things to his weapon's skills: `WeaponClass.skills` (finisher names in the order of the slots, see "The ten skills") on keys 1, 2, ... (`Player.use_skill(slot, toward)`, `skills()`, `skill_rest(slot)`, `can_use_skill(slot)`; signals `skill_used`,
-  `skill_refused`). **They cost no stamina; each rests** (`skill_rests`). Pressed during a plain blow a skill follows as soon as that has landed,
+  `skill_refused`). **Each takes mana** (`skill_mana`: Slam 20, Crushing 18, Sweep 16, Crescent 18, Execution 35, Charge 15, Step 15, Bulwark 25, Guard 20, Rally 30; 100 in all, 6 a second come back, Mana Potion +50) **and rests** (`skill_rests`); too dear for him now it is dim blue, and the orb flares when he tries. Plain blows, blocking and dashes cost nothing: stamina is for running only (Manny, 1 Jan). Pressed during a plain blow a skill follows as soon as that has landed,
   during another skill when that lets go. Clicks are plain blows now, cheap (sword 5, shield 3), three in a row too: `finish_by_clicks` is off (the tests
   switch it on to reach finishers click by click). A new skill needs a place in `skills`, a rest, and a column in `skills.png` (`Hotbar.SKILL_COLUMNS`).
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
@@ -351,7 +351,7 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
 ## The ten skills
 
 Sword & Shield is the **balanced weapon** the others (bow, dagger, greatsword, staff: not made) will be measured by: good at everything, best at nothing. Keys 1 to 5 **strike**, Alt + 1 to 5 (slots 6 to 10) **help**:
-they move, guard or strengthen him and do no harm of their own, whatever element is in the sword. No stamina, a rest each (`WeaponClass.skill_rests`); order `WeaponClass.skills`. His aim is locked from the start; a dash or a
+they move, guard or strengthen him and do no harm of their own, whatever element is in the sword. Mana (`WeaponClass.skill_mana`) and a rest each (`skill_rests`); order `WeaponClass.skills`. His aim is locked from the start; a dash or a
 fresh press of Shift breaks any of them off. Everything is in data: `data/attacks/<skill>.tres` (`AttackData`), the boons in `data/status/`. `tools/skills_builder.gd` makes 5 to 10 and sets the order, rests and words of all ten
 (tables `ORDER_OF_SKILLS`, `RESTS`, `WORDS`, `SLAM`, `PLAIN`, `READY`, `KINDS`, `BOONS`; files that exist are kept, `-- again` makes them anew).
 
@@ -379,7 +379,7 @@ afterwards (fields, echoes). It adds to the Rallying Blade (15 + 40%), never mor
 `counter` (what he goes on with when a blow met the guard); `ahead`; `ram_frames` (the hit area goes along with him, each foe once: `Player._ram`); `gives` + `gives_radius` (on the `&"give"` event).
 
 **Boons** (`Player.boons`) are the monsters' `StatusEffects` on a hunter. One of a kind: again, a friend's, or another element's begins anew and never adds up. `StatusEffectData.stats` says what they change
-(damage_taken, stagger, damage_dealt, poise_dealt, armor_pierce, speed, stamina_regen, heal, heal_hit, heal_struck), `brings` what his blows bring with them, `answers` / `answer_push` what whoever strikes him gets, `washes`
+(damage_taken, stagger, damage_dealt, poise_dealt, armor_pierce, speed, stamina_regen, mana_regen, heal, heal_hit, heal_struck), `brings` what his blows bring with them, `answers` / `answer_push` what whoever strikes him gets, `washes`
 takes cold and venom off. Armor and boons together never take more than 75% of a blow (`LEAST_THROUGH`), 92% behind the shield. In co-op each PC gives the boon to all hunters it sees, from the clip's own event, so a friend's
 Rallying Blade reaches everybody. `BoonAura` shows them: Iron Bulwark = four small copies of his own shield going round him, before and behind (the nearest flashes when he is struck); Rallying Blade = light rising from the ground at his feet and a glowing sword; both in the element's colour. `BoonBadge` lists them at the top left under the clock: picture, name, a line that runs out, seconds.
 

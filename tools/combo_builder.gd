@@ -86,7 +86,6 @@ func _blow(id: String) -> AttackData:
 	a.input = &"heavy" if shield else &"light"
 	a.trail_color = BRASS if shield else STEEL
 	a.sound = &"skill_slash"
-	a.stamina_cost = 3.0 if shield else 5.0
 	a.buffer_from_frame = 1
 	a.armor_sparks = true
 	for key: String in of:

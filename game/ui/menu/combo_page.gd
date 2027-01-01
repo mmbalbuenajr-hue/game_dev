@@ -8,7 +8,7 @@ const LIST_W := 158.0
 const ROW_H := 17.0
 ## What a boon changes, in few words (StatusEffectData.stats)
 const BOONS := {&"damage_taken": "Less harm", &"stagger": "Steadier", &"damage_dealt": "More harm", &"poise_dealt": "More stagger", &"armor_pierce": "Past armor", &"speed": "Faster",
-	&"stamina_regen": "Stamina", &"heal": "Heals", &"heal_hit": "Per hit", &"heal_struck": "When hit", &"next_blow": "Next blow", &"revenge_heal": "Heals"}
+	&"stamina_regen": "Stamina", &"mana_regen": "Mana", &"heal": "Heals", &"heal_hit": "Per hit", &"heal_struck": "When hit", &"next_blow": "Next blow", &"revenge_heal": "Heals"}
 const EFFECTS := {&"pinned": "Slow", &"bleeding": "Bleed", &"armor_break": "Armor break", &"stun": "Stun", &"slowed": "Slow", &"vulnerable": "Expose"}
 
 var selected: int = 0
@@ -182,11 +182,11 @@ func _draw_move(move: Array, r: Rect2) -> void:
 	if not blow.damage_split.is_empty():
 		element = blow.damage_split.keys()[0]
 	var facts: Array = [["Damage", "%s%s" % [_number(power), " x%d" % hits if hits > 1 else ""]],
-		["Stagger", _number(blow.poise_damage * hits)], ["Stamina", "None" if move[2] else _number(last.stamina_cost)], ["Reach", _number(blow.reach)]]
+		["Stagger", _number(blow.poise_damage * hits)], ["Mana", _number(float(_class.skill_mana.get(sequence, 0.0))) if move[2] else "None"], ["Reach", _number(blow.reach)]]
 	if last.broken_scale > 0.0:
 		facts.append(["Guard broken", _number((item.base_damage if item else 0.0) * last.broken_scale)])
 	if last.damage_scale <= 0.0:
-		facts = [["Stamina", "None"]]
+		facts = [["Mana", _number(float(_class.skill_mana.get(sequence, 0.0)))]]
 		if last.move_distance > 12.0:
 			facts.append(["Distance", "%s tiles" % _number(last.move_distance / 16.0)])
 		if last.front_guard > 0.0:

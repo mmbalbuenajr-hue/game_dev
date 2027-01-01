@@ -11,5 +11,5 @@ look = &"nature"
 stats = {
 &"damage_dealt": 0.15,
 &"poise_dealt": 0.1,
-&"stamina_regen": 8.0
+&"mana_regen": 6.0
 }

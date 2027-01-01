@@ -12,5 +12,5 @@ stats = {
 &"damage_taken": -0.3,
 &"heal": 1.5,
 &"stagger": 0.25,
-&"stamina_regen": 8.0
+&"mana_regen": 6.0
 }

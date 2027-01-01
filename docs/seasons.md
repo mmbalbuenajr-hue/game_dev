@@ -30,7 +30,7 @@ the new season gives way when it comes. Critter shares are by `CritterData.kind`
 The first year has its winter; every later year The Long Dusk stands there instead (`GameClock.year()`, `_season_after()`).
 - **No day**: 10 segments of dusk, 6 of night; `SeasonData.dusk_darkness` / `dusk_light` / `night_light`. Its weather is
   `gloom` (thick violet fog, `WeatherType.fog_color`, `thick`), with overcast, fog and storms between.
-- **Light matters** (`SeasonData.dread`, `Seasons.in_dread(at)`): away from any light he regains stamina at half speed.
+- **Light matters** (`SeasonData.dread`, `Seasons.in_dread(at)`): away from any light he regains stamina and mana at half speed.
   Corrupted monsters (`MonsterData.corrupted`) hit ×1.3 out of the light and take 30% more in it (`NightVision.lit(tree, at)`:
   every `night_light`). Fire Torch, or the **Horn Lantern** (workbench: stones, sticks, charcoal, plant fiber), which doesn't burn down.
 - **Monsters**: the six kinds of the forest, corrupted (`dusk_*`, leave dusk shards; duskwood from the rootlings), and the

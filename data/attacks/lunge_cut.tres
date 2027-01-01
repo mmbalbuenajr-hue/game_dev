@@ -34,7 +34,6 @@ width = 9.0
 sweep = PackedFloat32Array()
 move_distance = 20.0
 move_frames = Vector2i(2, 3)
-stamina_cost = 5.0
 buffer_from_frame = 1
 cancel_from_frame = 5
 hitstop = 0.1

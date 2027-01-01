@@ -6,7 +6,7 @@ Data `data/mounts/horse.tres` (speeds, stamina, designer-editable) and `horse_sh
 Art `assets/art/mounts/` (SOURCE.md), `tools/make_horse_art.py`.
 
 - **F** beside the horse: up. **WASD** rides (118 px/s; he walks 90, runs 144), **Shift** gallops (214) on the horse's own stamina, which
-  the stamina orb shows meanwhile; spent, it only trots until it has `fresh_again`. It gathers speed and turns wide at a gallop. **F**: down again
+  the ring beside him shows meanwhile (`StaminaRing`); spent, it only trots until it has `fresh_again`. It gathers speed and turns wide at a gallop. **F**: down again
   (at a gate F opens the gate). **H** (`whistle`): it comes running, from just out of sight if it is far away or shut in.
 - He fights on foot: R (combat stance) jumps down and draws; tools, dodging, fishing, building and eating wait. A torch in hand stays lit.
   A blow of 14% of his health (`thrown_by`) throws him and the horse shies. Knocked out, it goes home to the stable by itself.

@@ -26,10 +26,11 @@ extends Resource
 @export var finishers: Dictionary = {}
 ## What a finisher becomes with a sword of an element in hand: {"fire/HHL": AttackData} (Elements; an item's own `finishers` go first).
 @export var element_finishers: Dictionary = {}
-## His skills (the action bar in combat stance, keys 1, 2, ...): the finishers' names, in the order of the slots. They cost no stamina; each rests for
-## its `skill_rests` seconds after use.
+## His skills (the action bar in combat stance, keys 1, 2, ...): the finishers' names, in the order of the slots. Each takes its `skill_mana` from his
+## mana and rests for its `skill_rests` seconds after use. (Plain blows cost nothing.)
 @export var skills: PackedStringArray = PackedStringArray()
 @export var skill_rests: Dictionary = {}
+@export var skill_mana: Dictionary = {}
 ## Do three clicks in the right order do a finisher as well? (Off: skills are on the keys, the third click is a plain blow.)
 @export var finish_by_clicks: bool = false
 ## Every sequence that has (or will have) a finisher; others just restart the chain.
@@ -52,8 +53,6 @@ extends Resource
 ## (half as fast while it is held up).
 @export var shield_regen: float = 10.0
 @export var shield_regen_delay: float = 2.5
-## Stamina lost per point of damage blocked (0: the shield pays for it, not his stamina).
-@export var block_stamina_per_damage: float = 0.0
 ## Poise damage the attacker takes when its hit is blocked (the shield turns the blow).
 @export var block_poise_damage: float = 6.0
 ## Seconds he is down on one knee, open to everything, when his shield breaks.

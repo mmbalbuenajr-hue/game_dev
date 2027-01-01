@@ -72,6 +72,7 @@ func _run() -> void:
 			p.inventory.select(i)
 	p._invulnerable = 0.0
 	p.stamina = p.max_stamina
+	p.mana = p.max_mana
 	check(p.use_held_item(home + Vector2(20, 0)), "he swings the axe")
 	await create_timer(0.1).timeout
 	p.take_hit(1.0, home + Vector2(20, 0))
