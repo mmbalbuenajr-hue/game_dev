@@ -125,7 +125,7 @@ const FACINGS: Array[StringName] = [
 @export var max_stamina: float = 100.0
 @export var stamina_regen: float = 6.0 # per second
 ## Mana: what his skills take (WeaponClass.skill_mana). It comes back all the time.
-@export var max_mana: float = 100.0
+@export var max_mana: float = 220.0 # enough for all ten skills once, one after the other
 @export var mana_regen: float = 6.0 # per second
 @export_group("Combat")
 ## On guard he turns to face the mouse (the aim). Tests switch it off to set his facing themselves.

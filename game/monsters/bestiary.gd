@@ -29,11 +29,9 @@ func _ready() -> void:
 	kinds.sort_custom(func(a: MonsterData, b: MonsterData) -> bool: return a.book_order < b.book_order)
 
 
-## The pages of the book: what lives in the forest now, and after it what he met in former days.
+## The pages of the book: every kind that lives in the forest now.
 func pages() -> Array[MonsterData]:
-	var out := kinds.filter(func(d: MonsterData) -> bool: return not d.gone and (d.body == "" or not d.moves.is_empty()))
-	out.append_array(kinds.filter(func(d: MonsterData) -> bool: return d.gone and _seen.has(d.id)))
-	return out
+	return kinds.filter(func(d: MonsterData) -> bool: return not d.gone and (d.body == "" or not d.moves.is_empty()))
 
 
 func is_known(id: StringName) -> bool:

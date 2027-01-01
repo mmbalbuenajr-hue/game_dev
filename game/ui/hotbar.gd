@@ -1,7 +1,7 @@
 class_name Hotbar
 extends Control
 ## The action bar at the bottom: an iron plate between two orbs, health (left, held by the skull of a horned beast) and mana (right, under a stone
-## knight; stamina is the StaminaRing beside him). Its ten slots hold two things:
+## knight), and under the plate the long thin gauge of his stamina (in the saddle the animal's): green, ember red while he is winded. Its ten slots hold two things:
 ## - normally the first 10 inventory slots (keys 1-0, with counts). The selected one glows, its item's name shows for a moment; left-click selects,
 ##   right-click equips; a slot can be dragged (to the bag, to the bonfire's panel). A water carrier shows how full it is as a blue bar.
 ## - in combat stance his weapon's skills (WeaponClass.skills, Player.use_skill): their keys are KeyMap's (1 to 5, Alt + 1 to 5, or what he chose); painted for the element in his sword; a
@@ -17,6 +17,8 @@ const FIRST := Vector2(66, 60) ## the first slot in it
 const PLATE := Rect2(64, 54, 263, 36)
 const RADIUS := 19.6 ## of an orb
 const CENTRES := {"health": Vector2(35.1, 70.6), "mana": Vector2(356.2, 70.6)}
+const GAUGE := Rect2(77.5, 91.0, 236, 9) ## the stamina gauge
+const HOLLOW := Rect2(89.5, 92.9, 212, 5.2) ## what is filled of it
 const EYES: Array[Vector2] = [Vector2(27.2, 37.6), Vector2(42.8, 37.6)]
 const NAME_SECONDS := 2.0
 const TURN := 0.24 ## s one slot takes to turn over
@@ -40,6 +42,7 @@ const COLUMNS_3: Array[String] = ["step"]
 var _player: Player
 var _name_time: float = 0.0
 var _hover_orb: String = ""
+var _breath: float = 1.0 ## how full the gauge looks
 var _hover: int = -1
 var _time: float = 0.0
 var _tex := {}
@@ -58,7 +61,7 @@ var _bag: Control
 
 
 func _ready() -> void:
-	for n in ["frame", "slot", "slot_selected", "slot_skill", "slot_sealed", "blood", "mana", "glass"]:
+	for n in ["frame", "slot", "slot_selected", "slot_skill", "slot_sealed", "blood", "mana", "glass", "stamina", "stamina_full", "stamina_spent"]:
 		_tex[n] = load(ART + n + ".png")
 	custom_minimum_size = FRAME
 	size = FRAME
@@ -133,6 +136,8 @@ func _process(delta: float) -> void:
 	_refused = maxf(_refused - delta, 0.0)
 	if _player == null:
 		return
+	var breath := stamina_of(_player)
+	_breath = lerpf(_breath, clampf(breath.x / maxf(breath.y, 1.0), 0.0, 1.0), 1.0 - exp(-delta * 14.0))
 	_swap = move_toward(_swap, whole() if shows_skills() else 0.0, delta)
 	var n := _player.skills().size()
 	for i in SLOTS:
@@ -164,6 +169,19 @@ func _process(delta: float) -> void:
 var _beat: float = 0.0 ## s till it is drawn again
 
 
+## Stamina and the most of it: his own, or in the saddle the animal's.
+static func stamina_of(who: Player) -> Vector2:
+	return Vector2(who.mount.stamina, who.mount.data.max_stamina) if who.mount else Vector2(who.stamina, who.max_stamina)
+
+
+func is_spent() -> bool:
+	return _player != null and (_player.mount.spent if _player.mount else _player.is_winded())
+
+
+func gauge_rect() -> Rect2:
+	return Rect2(GAUGE.position + Vector2(0, size.y - FRAME.y), GAUGE.size)
+
+
 func bar_rect() -> Rect2:
 	return Rect2(PLATE.position + Vector2(0, size.y - FRAME.y), PLATE.size)
 
@@ -185,7 +203,7 @@ func slot_at(pos: Vector2) -> int:
 
 ## Only the plate and the orbs take the mouse: past the horns he clicks on the world.
 func _has_point(point: Vector2) -> bool:
-	return bar_rect().has_point(point) or CENTRES.keys().any(func(which: String) -> bool:
+	return bar_rect().has_point(point) or gauge_rect().has_point(point) or CENTRES.keys().any(func(which: String) -> bool:
 		return point.distance_to(orb_rect(which).get_center()) < 28.0)
 
 
@@ -196,6 +214,8 @@ func _gui_input(event: InputEvent) -> void:
 		for which: String in CENTRES:
 			if orb_rect(which).get_center().distance_to(motion.position) < 28.0:
 				_hover_orb = which
+		if _hover_orb == "" and gauge_rect().has_point(motion.position) and not bar_rect().has_point(motion.position):
+			_hover_orb = "stamina"
 		_hover = slot_at(motion.position)
 		return
 	var mb := event as InputEventMouseButton
@@ -286,6 +306,7 @@ func _draw() -> void:
 		return
 	var up := Vector2(0, size.y - FRAME.y)
 	draw_texture_rect(_tex["frame"], Rect2(up, FRAME), false)
+	_draw_gauge(up)
 	var skills := _player.skills()
 	var half := Vector2(SLOT, SLOT) / 2.0
 	for i in SLOTS:
@@ -307,6 +328,24 @@ func _draw() -> void:
 		if rest.x > 0.0:
 			_shadow(face, rest.x / maxf(rest.y, 0.01))
 	draw_set_transform(Vector2.ZERO)
+
+
+## The stamina gauge: its iron, the filling in the hollow, and a glint where the filling ends.
+func _draw_gauge(up: Vector2) -> void:
+	draw_texture_rect(_tex["stamina"], Rect2(GAUGE.position + up, GAUGE.size), false)
+	var spent := is_spent()
+	if _breath > 0.004:
+		var full := _tex["stamina_spent" if spent else "stamina_full"] as Texture2D
+		var wide := HOLLOW.size.x * _breath
+		var shade := Color.WHITE
+		if spent:
+			shade = Color.WHITE * (1.1 + 0.3 * sin(_time * 8.0))
+		elif _breath < 0.3: # little left
+			shade = Color(1.5, 0.95, 0.5)
+		shade.a = 1.0
+		draw_texture_rect_region(full, Rect2(HOLLOW.position + up, Vector2(wide, HOLLOW.size.y)), Rect2(0, 0, full.get_width() * _breath, full.get_height()), shade)
+		if _breath < 0.995:
+			draw_rect(Rect2(HOLLOW.position + up + Vector2(wide - 0.8, 0.2), Vector2(0.9, HOLLOW.size.y - 0.4)), Color("ffb070") if spent else Color("dcf59a"))
 
 
 ## Where the picture of skill `i` is, for the element in his sword.
@@ -405,6 +444,10 @@ func _color() -> Color:
 ## Over the plate: the hovered orb's value, what the hovered skill does, or the newly chosen item's name.
 func _draw_words() -> void:
 	var top := bar_rect().position.y - 3.0
+	if _hover_orb == "stamina":
+		var left := stamina_of(_player)
+		_middle(Vector2(gauge_rect().get_center().x, top), "Stamina  %d / %d" % [ceili(left.x), roundi(left.y)], 12, TEXT)
+		return
 	if _hover_orb != "":
 		var has := Vector2(_player.health, _player.max_health) if _hover_orb == "health" else Vector2(_player.mana, _player.max_mana)
 		_middle(Vector2(orb_rect(_hover_orb).get_center().x, orb_rect(_hover_orb).get_center().y + 4), "%d / %d" % [ceili(has.x), roundi(has.y)], 11, TEXT)

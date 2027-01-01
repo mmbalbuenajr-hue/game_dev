@@ -2039,6 +2039,20 @@ func _menu_checks(menu: SettingsMenu) -> void:
 		_check(data.lore != "" and data.advice != "" and data.habitat != "", "%s has its page written" % data.id)
 	_check(MonsterPage.pips(2.5) == 3 and MonsterPage.pips(1.2) == 2 and MonsterPage.pips(1.0) == 1 and MonsterPage.pips(0.6) == 0,
 		"weakness pips: 3 weak, 1 normal, 0 resists")
+	var beasts := menu.current_page() as MonsterPage
+	var counted := 0
+	for g in range(MonsterPage.KINDS.size()):
+		beasts.show_kind(g)
+		if g > 1 and g < 9:
+			counted += beasts.shown.size()
+		_check(not beasts.shown.is_empty() or g == 9, "%s: %d kinds" % [beasts.kind_name(), beasts.shown.size()])
+	_check(counted == book.pages().size(), "every kind has its people (%d of %d)" % [counted, book.pages().size()])
+	beasts.show_kind(1)
+	_check(beasts.shown.size() == 16 and beasts.shown.all(func(d: MonsterData) -> bool: return d.lore.length() > 200), "the sixteen leaders and giants have long stories")
+	beasts.act(&"accept")
+	_check(beasts.fighting, "the page turns over")
+	beasts.act(&"accept")
+	beasts.show_kind(0)
 	await _shot("08d_monsters")
 	menu.show_page(6)
 	var things := get_first_node_in_group(&"item_book") as ItemBook
@@ -4649,6 +4663,10 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	player.mana = player.max_mana
 	press.call(KEY_1)
 	_check(player.current_attack() == player.skills()[0] and player.stamina == player.max_stamina and player.inventory.selected == 2, "key 1 is skill 1: no stamina, and his things stay as they are")
+	var all_ten := 0.0
+	for i in player.skills().size():
+		all_ten += player.skill_mana(i)
+	_check(player.skills().size() == 10 and player.max_mana >= all_ten, "his mana is enough for all ten skills once (%.0f of %.0f)" % [all_ten, player.max_mana])
 	_check(player.mana <= player.max_mana - 19.0 and player.skill_mana(0) == 20.0, "it takes mana (%.0f left)" % player.mana)
 	_check(player.skill_rest(0).x > 4.0 and player.skill_rest(1).x == 0.0, "it rests now, the others don't")
 	press.call(KEY_4)

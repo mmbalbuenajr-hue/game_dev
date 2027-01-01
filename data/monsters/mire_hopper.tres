@@ -39,7 +39,7 @@ display_name = "Mire Hopper"
 book_order = 72
 kind = "Mireborn"
 habitat = "Every wet place"
-lore = "A frog with teeth. Somebody should say sorry for that."
+lore = "A frog with teeth. Somebody should say sorry for that. It grows as long as it eats, and it eats as long as something walks past. At night a whole pond of them sings. When they stop, they have seen you."
 advice = "It sits, it jumps, it sits. Hit it while it sits."
 multipliers = {
 &"blood": 1.0,

@@ -39,7 +39,7 @@ display_name = "Thornling"
 book_order = 42
 kind = "Corrupted"
 habitat = "Between the brambles"
-lore = "The blackberries were good last year. This year they walk."
+lore = "The blackberries were good last year. This year they walk. Children from the town went to pick them in August and came home very fast, without the basket."
 advice = "It throws thorns in a fan. Go close and it jumps back. Go round, not straight at it."
 multipliers = {
 &"blood": 0.4,
