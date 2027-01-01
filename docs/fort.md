@@ -15,7 +15,7 @@ Items `wooden_wall` / `wooden_gate` / `wooden_tower` / `wooden_stairs` (`ItemDat
 - **Land closed in by walls** (gates count, open or shut; the house's walls too) stays as he left it: no monsters appear there, no
   trees, tufts, tall grass or wild plants grow back. What stands there already stays till he removes it. `Fort.enclosed(tree, at)`:
   ask it before anything new grows or spawns.
-- An axe takes a piece down in three strokes, back into the bag (not while someone stands on it).
+- A pickaxe takes a piece down in three strokes, back into the bag (not while someone stands on it).
 
 ## How it works
 - A piece is one cell: 32x32 px (2x2 tiles). The walkway is `HEIGHT` 36 px up, stairs take `RUN` 48 px.

@@ -5131,7 +5131,7 @@ func _fort_checks() -> void:
 	for i in Fort.HITS:
 		fort.strike(Fort.cell_center(a + Vector2i(1, 0)))
 	_check(not fort.pieces.has(a + Vector2i(1, 0)) and fort.stairs.size() == 4 and player.inventory.count_of(stair_item) == flights + 1,
-		"three axe strokes take a wall and its stairs down, back into the bag")
+		"three strokes take a wall and its stairs down, back into the bag")
 	player.inventory.select(9)
 	player.inventory.take(player.inventory.get_stack(9).item, 9999) if not player.inventory.get_stack(9).is_empty() else 0
 	player.inventory.put(9, wall, 5)
@@ -6915,10 +6915,12 @@ func _home_checks() -> void:
 	_check(home.houses.size() == TownPlan.BUILDINGS.size() + 2 and home._house_of.has(hut), "four walls and a door he builds get a roof by themselves")
 	home.take_away(Vector3i(hut.x, hut.y + 2, Furnishing.Layer.WALL), false)
 	await _frames(3)
-	_check(home.houses.size() == TownPlan.BUILDINGS.size() + 1, "a hole in the wall and it is gone")
+	_check(home.houses.size() == TownPlan.BUILDINGS.size() + 2, "with a hole in the wall it stays up")
 	for key: Vector3i in home.pieces.keys():
 		if Rect2i(hut, Vector2i(6, 5)).has_point(Vector2i(key.x, key.y)):
 			home.take_away(key, false)
+	await _frames(3)
+	_check(home.houses.size() == TownPlan.BUILDINGS.size() + 1 and home._holes.is_empty(), "and goes with the last of the walls")
 	_check(HomeStarter.dressed(&"wall", Vector2i(132, 80)) == &"stone_wall" and HomeStarter.dressed(&"door", Vector2i(300, 80)) == &"door", "an older game's houses get their new walls")
 	mine = home.houses[home._house_of[middle]]
 	# A single door is as wide as a pair, and he gets through well off its middle.
@@ -7018,17 +7020,17 @@ func _home_checks() -> void:
 	var walls := player.inventory.count_of(load(Home.ITEM % &"wall") as ItemData)
 	_check(not home.take_away(Vector3i(a.x + 1, a.y, Furnishing.Layer.WALL)), "a wall with something on it stays")
 	home._settle()
-	home.strike(a, [Furnishing.Layer.WALL])
-	home.strike(a, [Furnishing.Layer.WALL])
-	_check(home.wall_at(a) == &"wall", "from outside a closed house's wall holds")
-	player.global_position = Vector2(a * 16) + Vector2(40, 40)
 	for i in Home.HITS:
 		home.strike(a, [Furnishing.Layer.THING, Furnishing.Layer.HUNG, Furnishing.Layer.WALL])
 	await _frames(2)
-	_check(home.wall_at(a) == &"" and player.inventory.count_of(load(Home.ITEM % &"wall") as ItemData) == walls + 1, "an axe takes a wall down, back into the bag")
+	_check(home.wall_at(a) == &"" and player.inventory.count_of(load(Home.ITEM % &"wall") as ItemData) == walls + 1, "a wall comes down, back into the bag")
 	_check(home.is_indoor(a + Vector2i(2, 2)), "a missing corner doesn't open the room")
 	home.take_away(Vector3i(a.x + 2, a.y, Furnishing.Layer.WALL))
-	_check(not home.is_indoor(a + Vector2i(2, 2)), "a hole in the wall does")
+	_check(home.is_indoor(a + Vector2i(2, 2)), "nor a hole in the wall: the roof holds")
+	for y in range(1, 5):
+		home.take_away(Vector3i(a.x, a.y + y, Furnishing.Layer.WALL))
+		home.take_away(Vector3i(a.x + 4, a.y + y, Furnishing.Layer.WALL))
+	_check(not home.is_indoor(a + Vector2i(2, 2)), "with more than half of the walls gone it falls in")
 	# Saving.
 	var count := home.pieces.size()
 	var kept := home.save_state()

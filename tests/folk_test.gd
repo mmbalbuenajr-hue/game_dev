@@ -181,40 +181,66 @@ func _run() -> void:
 	weather.set_weather(&"clear", true, 40)
 	await create_timer(50.0).timeout
 	check(wet.amount == 0.0 and badge._wet == 0.0 and wet.speed_scale() == 1.0, "dry again after a while (%.2f)" % wet.amount)
-	# --- houses don't come apart under a tool
+	# --- a pickaxe breaks any wall, from outside too; the roof holds till half of them are gone
 	var home := get_first_node_in_group(&"home") as Home
 	var fort := get_first_node_in_group(&"fort") as Fort
 	var axe := load("res://data/items/axe.tres") as ItemData
-	var shovel := load("res://data/items/shovel.tres") as ItemData
+	var pick := load("res://data/items/pickaxe.tres") as ItemData
+	var hit := func(tool_: ItemData, t: Vector2i, n: int) -> void:
+		for i in n:
+			home._on_tool_used(tool_, Vector2(t) * 16.0 + Vector2(8, 8))
 	var r: Rect2i = TownPlan.BUILDINGS[&"smithy"]["rect"]
-	var many := home.pieces.size()
-	for y in r.size.y:
-		for x in r.size.x:
-			for i in Home.HITS + 2:
-				home._on_tool_used(axe, Vector2(r.position + Vector2i(x, y)) * 16.0 + Vector2(8, 8))
-				home._on_tool_used(shovel, Vector2(r.position + Vector2i(x, y)) * 16.0 + Vector2(8, 8))
-	check(home.pieces.size() == many and home.is_roofed(r.get_center()), "the smith's house stands whatever he hits it with")
-	check(home.why_not(home.kind(&"daub_wall"), r.position) == "NOT YOURS", "  and isn't his to change")
-	var cell: Vector2i = TownPlan.wall_cells()[3]
-	for i in Fort.HITS + 2:
-		fort.strike(Fort.cell_center(cell))
-	check(fort.kind_at(cell) != &"", "so does the town's wall")
-	var kept := home.save_state()
-	kept["pieces"] = (kept["pieces"] as Array).filter(func(row: Array) -> bool: return not (r.has_point(row[1]) and String(row[0]).ends_with("wall")))
-	home.load_state(kept)
-	check(home.pieces.size() == many and home.is_roofed(r.get_center()), "an older game's broken houses stand again")
-	var h := HomeStarter.HOUSE
-	var gap := h.position + Vector2i(0, 7)
+	var gap := r.position + Vector2i(0, 3)
+	var walls: Array = home._at[Furnishing.Layer.WALL].keys().filter(func(t: Vector2i) -> bool: return r.has_point(t))
 	_go(Vector2(gap + Vector2i(-1, 0)) * 16.0 + Vector2(8, 8))
-	for i in Home.HITS + 2:
-		home._on_tool_used(axe, Vector2(gap) * 16.0 + Vector2(8, 8))
-	check(home.wall_at(gap) != &"", "his own house holds from outside")
-	_go(Vector2(gap + Vector2i(1, 0)) * 16.0 + Vector2(8, 8))
-	for i in Home.HITS:
-		home._on_tool_used(axe, Vector2(gap) * 16.0 + Vector2(8, 8))
+	hit.call(axe, gap, Home.HITS + 2)
+	check(home.wall_at(gap) != &"", "an axe does nothing to a wall")
+	hit.call(pick, gap, Home.HITS)
+	await create_timer(0.3).timeout
+	check(home.wall_at(gap) == &"" and home.is_roofed(r.get_center()) and home.is_roofed(gap), "a pickaxe breaks it from outside, in any house; the roof stays")
+	check(home.pieces.values().any(func(q: Dictionary) -> bool: return r.has_point(Vector2i(q["key"].x, q["key"].y)) and q["node"] != null and not (q["node"] as Node2D).visible), "  and hides what is in there")
+	_go(Vector2(gap) * 16.0 + Vector2(8, 8))
 	await create_timer(0.5).timeout
-	_go(Vector2(154, 106) * 16.0)
+	check(home.house_cut(gap) > 0.9, "through the hole he walks in, and the roof opens for him")
+	_go(Vector2(154, 113) * 16.0)
 	await create_timer(0.5).timeout
-	check(home.wall_at(gap) == &"" and not home.is_roofed(h.get_center()) and home.pieces.values().all(func(q: Dictionary) -> bool: return q["node"] == null or not h.has_point(Vector2i(q["key"].x, q["key"].y)) or (q["node"] as Node2D).visible), "from inside a wall comes down; the roof goes, and all that is in the house is seen")
+	var kept := home.save_state()
+	home.load_state(kept)
+	check(home.wall_at(gap) == &"" and home.is_roofed(r.get_center()), "the same after loading")
+	check(home.build(&"daub_wall", gap) or home.why_not(home.kind(&"daub_wall"), gap) == "", "a new wall fits into the hole")
+	var n := 0
+	for t: Vector2i in walls:
+		if home.is_roofed(r.get_center()):
+			hit.call(pick, t, Home.HITS + 1)
+			n += 1
+	check(n > walls.size() / 2 and n < walls.size() * 0.75 and not home.is_roofed(r.get_center()), "the roof falls in once more than half are gone (%d of %d)" % [n, walls.size()])
+	check(home.pieces.values().all(func(q: Dictionary) -> bool: return q["node"] == null or not r.has_point(Vector2i(q["key"].x, q["key"].y)) or (q["node"] as Node2D).visible), "  then all that is in the house is seen")
+	kept = home.save_state()
+	kept.erase("holes")
+	home.load_state(kept)
+	check(home.is_roofed(r.get_center()), "the houses broken in older games are mended once")
+	var cell: Vector2i = TownPlan.wall_cells()[3]
+	_go(Fort.cell_center(cell) + Vector2(0, 60))
+	for i in Fort.HITS:
+		fort._on_tool_used(axe, Fort.cell_center(cell))
+	check(fort.kind_at(cell) != &"", "the town's wall: not with an axe")
+	for i in Fort.HITS:
+		fort._on_tool_used(pick, Fort.cell_center(cell))
+	check(fort.kind_at(cell) == &"", "  with a pickaxe")
+	# --- what he carries on his back sits still on him
+	var him := get_first_node_in_group(&"player") as Player
+	_go(Vector2(154, 113) * 16.0)
+	him.set_combat_stance(false, false)
+	him.stamina = him.max_stamina
+	Input.action_press(&"move_down")
+	Input.action_press(&"sprint")
+	await create_timer(0.3).timeout
+	var spots := {}
+	for i in 50:
+		await process_frame
+		spots[(him.rig.back_shield.transform.origin - CharacterRig.of(him).neck()).snappedf(0.01)] = true
+	Input.action_release(&"move_down")
+	Input.action_release(&"sprint")
+	check(him.rig.back_shield.texture != null and spots.size() == 1, "the shield doesn't shake on his back while he runs (%d places)" % spots.size())
 	print("FOLK TEST: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
 	quit(bad)

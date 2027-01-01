@@ -13,7 +13,7 @@ extends Node
 ## keeps him on the boards and lets him off at the foot of the stairs.
 ##
 ## Building: the selected item's `ItemData.structure` (wall / gate / tower / stairs) shows a ghost under the
-## mouse, a click puts it down (held down: a whole row). An axe takes a piece down again in HITS strokes.
+## mouse, a click puts it down (held down: a whole row). A pickaxe takes a piece down again in HITS strokes.
 ## F opens and shuts a gate.
 
 signal changed
@@ -53,8 +53,6 @@ const BAD := Color(1.0, 0.42, 0.36, 0.5)
 var pieces: Dictionary = {}
 ## Vector3i(cell x, cell y, side of that piece they lean on) -> {"hits", "nodes", "body"}
 var stairs: Dictionary = {}
-## The town's own walls, gates, towers and stairs (as the keys of `pieces` and `stairs`): his axe doesn't take them down.
-var towns: Dictionary = {}
 ## The camp's own walls, up from the first day (the tests start without them).
 static var starter: bool = true
 
@@ -116,9 +114,7 @@ func _raise_starter() -> void:
 	for cell in TownPlan.wall_cells():
 		_set_piece(cell, &"tower" if cell in CAMP_TOWERS else &"gate" if cell in CAMP_GATES else &"wall", true)
 		_stock(cell)
-		towns[cell] = pieces[cell]["kind"]
 	for s in CAMP_STAIRS:
-		towns[s] = &"stairs"
 		clear_ground(stairs_rect(s).grow(18), false) # room to walk up
 		_set_stairs(s)
 	batch(false)
@@ -808,28 +804,30 @@ func _plan_at(kind: StringName, world: Vector2) -> Dictionary:
 	return {"kind": kind, "cell": cell, "side": side, "why": why}
 
 
-## An axe takes pieces down.
+## Is there a piece that this tool takes down?
+func takes(tool_: StringName, at: Vector2) -> bool:
+	return tool_ == &"pickaxe" and _tiles.has(Vector2i((at / TILE).floor()))
+
+
+## A pickaxe takes pieces down.
 func _on_tool_used(item: ItemData, at: Vector2) -> void:
-	if item.tool != &"axe":
+	if item.tool != &"pickaxe":
 		return
 	var player := _player()
 	var harvesting := get_tree().get_first_node_in_group(&"harvesting") as Harvesting
-	if harvesting and player.lift <= 0.0 and harvesting.target_at(at, &"axe"):
-		return # a tree stands there: that is what he means
+	if harvesting and player.lift <= 0.0 and harvesting.target_at(at, &"pickaxe"):
+		return # a rock lies there: that is what he means
 	strike(at)
 
 
-## One axe stroke at a spot on the ground. True if it hit a piece.
+## One stroke at a spot on the ground. True if it hit a piece.
 func strike(at: Vector2) -> bool:
 	var key: Vector3i = _tiles.get(Vector2i((at / TILE).floor()), Vector3i(0, 0, -2))
 	if key.z == -2:
 		return false
 	var p: Dictionary = stairs[key] if key.z >= 0 else pieces[Vector2i(key.x, key.y)]
-	if towns.has(key if key.z >= 0 else Vector2i(key.x, key.y)):
-		_sound(&"tool_clink", at)
-		return true
 	p["hits"] = int(p["hits"]) - 1
-	_sound(&"axe_chop", at)
+	_sound(&"trunk_knock", at)
 	for n: Node2D in (p["nodes"] as Dictionary).values():
 		var x: float = n.get_meta(&"x", n.position.x)
 		n.set_meta(&"x", x)
@@ -1249,11 +1247,4 @@ func load_state(state: Dictionary) -> void:
 			_stock(row[0])
 	for key: Vector3i in state.get("stairs", []):
 		_set_stairs(key)
-	for key: Variant in towns: # what was cut out of the town's wall in an older game
-		if key is Vector2i and not pieces.has(key):
-			_set_piece(key, towns[key], true)
-			_stock(key)
-	for key: Variant in towns:
-		if key is Vector3i and not stairs.has(key):
-			_set_stairs(key)
 	batch(false)

@@ -8,7 +8,7 @@ extends Node
 ## burn as if it were dry. The walls on our side are cut down while he is inside, so he always shows.
 ##
 ## Building works as with the fort: the item in hand (ItemData.furnishing) shows a ghost, a click puts it
-## down, right click turns it, an axe takes it away again (a shovel lifts floors and rugs). Chests, crates
+## down, right click turns it, an axe takes it away again (a pickaxe breaks walls, windows and doors, a shovel lifts floors and rugs). Chests, crates
 ## and cupboards store things: F or a click opens them; what stands on a shelf is what is in it. F also sits
 ## him on a chair, lays him in a bed (RestPose), prepares food at the counter (KitchenPanel) and feeds a fire
 ## (every torch, candle and hearth is a Lamp that burns charcoal or logs). Doors open for whoever comes near.
@@ -46,8 +46,9 @@ var _roofed: Dictionary = {}
 var _front: Dictionary = {} # wall tiles between us and a room
 var _dirty: bool = false
 var _cut: float = 0.0 # of the house he is in: 0 its near walls and roof stand, 1 they are cut down
-## What stands in the town since the first day and isn't his: key -> [id, turn]. No tool of his takes it down (strike), and what an older game
-## lacks of it stands again when it is loaded.
+## Where a wall of a closed house was broken out: tile -> [its look, what it was ("wall", "door"...), which half of a door (_door_half)]. The roof stays on over such holes until more than half of the walls are gone.
+var _holes: Dictionary = {}
+## What stands in the town since the first day: key -> [id, turn]. Only to mend the houses of games from before a broken house kept its roof.
 var towns: Dictionary = {}
 var noting: bool = false ## what is put down now is the town's (HomeStarter.raise_town)
 var houses: Array[Dictionary] = [] ## every closed house: {tiles, fronts: [wall tiles], roofs: [Roof], cut}
@@ -223,9 +224,15 @@ func _settle() -> void:
 	_roofed.clear()
 	_front.clear()
 	var walls: Dictionary = _at[Furnishing.Layer.WALL]
-	if not walls.is_empty():
-		var box := Rect2i(walls.keys()[0], Vector2i.ONE)
-		for t: Vector2i in walls:
+	var shut := walls.duplicate() # a hole in a house counts as its wall, as long as the roof holds
+	for t: Vector2i in _holes.keys():
+		if walls.has(t):
+			_holes.erase(t)
+		else:
+			shut[t] = true
+	if not shut.is_empty():
+		var box := Rect2i(shut.keys()[0], Vector2i.ONE)
+		for t: Vector2i in shut:
 			box = box.expand(t).expand(t + Vector2i.ONE)
 		box = box.grow(1)
 		var out := {box.position: true}
@@ -234,23 +241,31 @@ func _settle() -> void:
 			var t: Vector2i = queue.pop_back()
 			for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 				var n := t + d
-				if box.has_point(n) and not out.has(n) and not walls.has(n):
+				if box.has_point(n) and not out.has(n) and not shut.has(n):
 					out[n] = true
 					queue.append(n)
 		for y in range(box.position.y, box.end.y):
 			for x in range(box.position.x, box.end.x):
 				var t := Vector2i(x, y)
-				if not out.has(t) and not walls.has(t):
+				if not out.has(t) and not shut.has(t):
 					_indoor[t] = true
+		for t: Vector2i in _holes.keys(): # one in the middle of a house is only more room
+			if not SIDES.any(func(d: Vector2i) -> bool: return out.has(t + d)):
+				_holes.erase(t)
+				_indoor[t] = true
 		for t: Vector2i in _indoor:
 			for y in range(-1, 2):
 				for x in range(-1, 2):
 					_roofed[t + Vector2i(x, y)] = true
 		for t: Vector2i in walls:
 			var above := t + Vector2i.UP
-			if _indoor.has(above) or (not _indoor.has(t + Vector2i.DOWN) and not walls.has(t + Vector2i.DOWN)
+			if _indoor.has(above) or (not _indoor.has(t + Vector2i.DOWN) and not shut.has(t + Vector2i.DOWN)
 					and (_indoor.has(above + Vector2i.LEFT) or _indoor.has(above + Vector2i.RIGHT))):
 				_front[t] = true
+	if _too_weak():
+		_dirty = true
+		_settle()
+		return
 	_raise_roofs()
 	_update_roof()
 	_doors.clear()
@@ -261,6 +276,54 @@ func _settle() -> void:
 	for key: Vector3i in pieces:
 		if key.z == Furnishing.Layer.WALL or key.z == Furnishing.Layer.HUNG:
 			(pieces[key]["node"] as Node2D).queue_redraw()
+
+
+const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+
+
+## Does a roof come down? It does when more than half of its house's walls are broken out: then their holes are forgotten, and it is open to the sky.
+func _too_weak() -> bool:
+	var fell := false
+	var seen := {}
+	for hole: Vector2i in _holes.keys():
+		if not _roofed.has(hole): # (its house is gone)
+			_holes.erase(hole)
+			continue
+		if seen.has(hole):
+			continue
+		var queue: Array[Vector2i] = [hole]
+		seen[hole] = true
+		var gone: Array[Vector2i] = []
+		var stand := 0
+		var box := Rect2i(hole, Vector2i.ONE)
+		while not queue.is_empty():
+			var t: Vector2i = queue.pop_back()
+			box = box.merge(Rect2i(t, Vector2i.ONE))
+			if _holes.has(t):
+				gone.append(t)
+			elif _at[Furnishing.Layer.WALL].has(t):
+				stand += 1
+			for d in SIDES:
+				if _roofed.has(t + d) and not seen.has(t + d):
+					seen[t + d] = true
+					queue.append(t + d)
+		if gone.size() > stand:
+			fell = true
+			for t in gone:
+				_holes.erase(t)
+			_crash(Rect2(box.position * TILE, box.size * TILE))
+	return fell
+
+
+## A roof falls in.
+func _crash(rect: Rect2) -> void:
+	_sound(&"tree_crash", rect.get_center())
+	for i in clampi(int(rect.get_area() / 2600.0), 4, 14):
+		var at := rect.position + Vector2(randf(), randf()) * rect.size
+		_thump(Rect2(at - Vector2(22, 6), Vector2(44, 12)), i == 0, 1.5)
+	for who in Coop.players(get_tree()):
+		if who == _player() and rect.grow(120.0).has_point(who.global_position):
+			who.shake_camera(3.0)
 
 
 # ---------------------------------------------------------------- roofs
@@ -313,6 +376,13 @@ func _show_inside(h: Dictionary) -> void:
 		for layer: int in [Furnishing.Layer.WALL, Furnishing.Layer.THING, Furnishing.Layer.HUNG]:
 			if _at[layer].has(t):
 				(pieces[_at[layer][t]]["node"] as Node2D).visible = float(h["cut"]) > 0.0 or (_front.has(t) and layer != Furnishing.Layer.THING)
+	for hole: Vector2i in _holes: # and what is seen through a hole in them
+		if h["tiles"].has(hole):
+			for up in range(1, 4):
+				var t := hole + Vector2i(0, -up)
+				for layer: int in [Furnishing.Layer.WALL, Furnishing.Layer.THING, Furnishing.Layer.HUNG]:
+					if h["tiles"].has(t) and _at[layer].has(t):
+						(pieces[_at[layer][t]]["node"] as Node2D).visible = true
 
 
 ## The largest rectangles that fill a house's plan, the biggest first.
@@ -385,7 +455,22 @@ func _cover(h: Dictionary) -> void:
 ## The look of the wall there (Furnishing.look).
 func _look_of(t: Vector2i) -> StringName:
 	var p := piece_at(t, Furnishing.Layer.WALL)
-	return (p["data"] as Furnishing).look if not p.is_empty() else &"log"
+	return (p["data"] as Furnishing).look if not p.is_empty() else StringName(_holes[t][0]) if _holes.has(t) else &"log"
+
+
+## What stands there, or stood there before it was broken out (the roof keeps its shape).
+func _stood(t: Vector2i) -> StringName:
+	return StringName(_holes[t][1]) if _holes.has(t) else wall_at(t)
+
+
+func _half_stood(t: Vector2i) -> int:
+	if _holes.has(t):
+		return int(_holes[t][2])
+	if _holes.has(t + Vector2i.RIGHT) and int(_holes[t + Vector2i.RIGHT][2]) == 1:
+		return 0
+	if _holes.has(t + Vector2i.LEFT) and int(_holes[t + Vector2i.LEFT][2]) == 0:
+		return 1
+	return _door_half(t)
 
 
 func _roof(h: Dictionary, r: Rect2i, stuff: StringName, gable: bool, windows: bool, west: bool, east: bool) -> void:
@@ -398,14 +483,16 @@ func _roof(h: Dictionary, r: Rect2i, stuff: StringName, gable: bool, windows: bo
 	roof.upper = _upper if not _upper_wing or gable else &""
 	roof.glow = window_light
 	var south := r.end.y - 1
-	roof.look = _look_of(Vector2i(r.position.x, south)) if wall_at(Vector2i(r.position.x, south)) != &"" else &""
+	roof.look = _look_of(Vector2i(r.position.x, south)) if wall_at(Vector2i(r.position.x, south)) != &"" or _holes.has(Vector2i(r.position.x, south)) else &""
 	var doors: Array[float] = []
 	var plain: Array[int] = []
 	for x in range(r.position.x, r.end.x):
 		var t := Vector2i(x, south)
-		if wall_at(t) == &"door" and _door_half(t) != 1:
-			doors.append((x - r.position.x) * 16.0 + (16.0 if _door_half(t) == 0 else 8.0))
-		elif wall_at(t) == &"wall" and not _at[Furnishing.Layer.HUNG].has(t) and wall_at(t + Vector2i.LEFT) != &"door" and wall_at(t + Vector2i.RIGHT) != &"door":
+		if _holes.has(t):
+			roof.gaps.append(x - r.position.x)
+		if _stood(t) == &"door" and _half_stood(t) != 1:
+			doors.append((x - r.position.x) * 16.0 + (16.0 if _half_stood(t) == 0 else 8.0))
+		elif _stood(t) == &"wall" and not _at[Furnishing.Layer.HUNG].has(t) and _stood(t + Vector2i.LEFT) != &"door" and _stood(t + Vector2i.RIGHT) != &"door":
 			plain.append(x - r.position.x)
 	var w := r.size.x * 16.0
 	if not gable and r.size.y >= 6 and roof.upper == &"":
@@ -424,6 +511,10 @@ func _roof(h: Dictionary, r: Rect2i, stuff: StringName, gable: bool, windows: bo
 				break
 	if dice < 3 and not plain.is_empty() and roof.look != &"raised": # ivy where the wall is bare
 		roof.ivy = Vector2(maxf(plain[-1 if dice == 1 else 0] * 16.0 - 9.0, 0.0), dice % 2)
+		var under := Vector2(roof.ivy.x, roof.ivy.x + Roof.pic("ivy_%d" % int(roof.ivy.y)).size.x)
+		for x in roof.gaps: # (it fell with its wall)
+			if x * 16.0 < under.y - 4.0 and x * 16.0 + 16.0 > under.x + 4.0:
+				roof.ivy.x = -1.0
 	for key: Vector3i in pieces:
 		if key.z == Furnishing.Layer.THING and pieces[key]["lamp"] and (pieces[key]["data"] as Furnishing).flame == &"hearth" and r.has_point(Vector2i(key.x, key.y)):
 			roof.hearths.append(pieces[key]["lamp"])
@@ -506,8 +597,6 @@ func why_not(data: Furnishing, origin: Vector2i) -> String:
 	for t in tiles:
 		if _at[layer].has(t):
 			var old: Dictionary = pieces[_at[layer][t]]
-			if towns.has(_at[layer][t]):
-				return "NOT YOURS"
 			var swap: bool = layer in [Furnishing.Layer.FLOOR, Furnishing.Layer.WALL] and old["id"] != data.id
 			if not swap:
 				return "TAKEN"
@@ -851,6 +940,9 @@ func take_away(key: Vector3i, give: bool = true) -> bool:
 
 func _erase(key: Vector3i) -> void:
 	var p: Dictionary = pieces[key]
+	if key.z == Furnishing.Layer.WALL and _roofed.has(Vector2i(key.x, key.y)):
+		var t := Vector2i(key.x, key.y)
+		_holes[t] = [(p["data"] as Furnishing).look, wall_at(t), _half_stood(t) if wall_at(t) == &"door" else -1]
 	pieces.erase(key)
 	for t in tiles_of(p["data"], Vector2i(key.x, key.y)):
 		_at[key.z].erase(t)
@@ -985,6 +1077,7 @@ func _draw_field_wall(ci: Node2D, id: StringName, t: Vector2i, foot: float, side
 func clear() -> void:
 	for key: Vector3i in pieces.keys():
 		_erase(key)
+	_holes.clear()
 
 
 func _give(id: StringName, tile: Vector2i) -> void:
@@ -1080,17 +1173,31 @@ func _plan_at(data: Furnishing, world: Vector2) -> Dictionary:
 
 
 func _on_tool_used(item: ItemData, at: Vector2) -> void:
-	if item.tool == &"axe":
-		if not strike(tile_at(at), [Furnishing.Layer.THING, Furnishing.Layer.HUNG, Furnishing.Layer.WALL, Furnishing.Layer.COVER]) and is_bridge(tile_at(at)):
-			strike(tile_at(at), [Furnishing.Layer.FLOOR])
-	elif item.tool == &"shovel":
-		strike(tile_at(at), [Furnishing.Layer.RUG, Furnishing.Layer.FLOOR])
+	var tile := tile_at(at)
+	var layers := _layers_for(item.tool, tile)
+	if not layers.is_empty():
+		strike(tile, layers)
+	elif item.tool == &"axe" and (wall_at(tile) != &"" or takes(&"pickaxe", tile)):
+		_refuse(tile, "I need a pickaxe for walls.")
 
 
-## The walls and doors of a closed house come down only from inside: a stray blow from the yard must not open its roof.
-func _holds(tile: Vector2i) -> bool:
-	var him := _player()
-	return wall_at(tile) != &"" and _roofed.has(tile) and him != null and _house_of.get(tile, -1) != _house_of.get(tile_at(him.global_position), -2)
+## What on the tile each tool takes down: the pickaxe walls, windows and doors (the fields' stone walls, too), the shovel floors and rugs, the axe all else.
+func _layers_for(tool_: StringName, tile: Vector2i) -> Array[int]:
+	var out: Array[int] = []
+	match tool_:
+		&"axe":
+			out = [Furnishing.Layer.THING, Furnishing.Layer.HUNG, Furnishing.Layer.COVER]
+			if is_bridge(tile):
+				out.append(Furnishing.Layer.FLOOR)
+		&"pickaxe":
+			out = [Furnishing.Layer.THING, Furnishing.Layer.WALL]
+		&"shovel":
+			out = [Furnishing.Layer.RUG, Furnishing.Layer.FLOOR]
+	return out.filter(func(layer: int) -> bool: return _at[layer].has(tile) and (layer != Furnishing.Layer.THING or (pieces[_at[layer][tile]]["id"] == &"field_wall") == (tool_ == &"pickaxe")))
+
+
+func takes(tool_: StringName, tile: Vector2i) -> bool:
+	return not _layers_for(tool_, tile).is_empty()
 
 
 var _said_at: int = -10000
@@ -1111,12 +1218,6 @@ func strike(tile: Vector2i, layers: Array) -> bool:
 			continue
 		var key: Vector3i = _at[layer][tile]
 		var p: Dictionary = pieces[key]
-		if towns.has(key):
-			_refuse(tile, "This is not mine.")
-			return true
-		if layer == Furnishing.Layer.WALL and _holds(tile):
-			_refuse(tile, "I can only take this down from inside.")
-			return true
 		p["hits"] = int(p["hits"]) - 1
 		var at := Vector2(tile * TILE) + Vector2(8, 8)
 		var node := p["node"] as Node2D
@@ -1127,9 +1228,18 @@ func strike(tile: Vector2i, layers: Array) -> bool:
 			t.tween_property(node, ^"position:x", x + 1.0, 0.04)
 			t.tween_property(node, ^"position:x", x - 1.0, 0.05)
 			t.tween_property(node, ^"position:x", x, 0.05)
+		var wall: bool = layer == Furnishing.Layer.WALL or p["id"] == &"field_wall"
+		var hard: bool = wall and ((p["data"] as Furnishing).look in [&"stone", &"ashlar"] or p["id"] == &"field_wall")
+		if wall:
+			_chips(at, hard)
+		if int(p["hits"]) <= 0 and wall and _at[Furnishing.Layer.HUNG].has(tile):
+			take_away(_at[Furnishing.Layer.HUNG][tile]) # what hangs on it comes off first
 		if int(p["hits"]) > 0:
-			_sound(&"axe_chop", at)
-		elif not take_away(key):
+			_sound(&"pick_hit" if hard else &"trunk_knock" if wall else &"axe_chop", at)
+		elif take_away(key):
+			if wall:
+				_sound(&"rock_break" if hard else &"wood_break", at)
+		else:
 			p["hits"] = 1
 			_sound(&"tool_clink", at) # it isn't empty
 		return true
@@ -1440,6 +1550,8 @@ func _cut_walls(player: Player, delta: float) -> void:
 	var here := tile_at(player.global_position)
 	var inside: int = -1
 	if not player.on_boards and not player.is_flying() and (_indoor.has(here) or _front.has(here)):
+		inside = _house_of.get(here, -1)
+	elif not player.on_boards and not player.is_flying() and _holes.has(here):
 		inside = _house_of.get(here, -1)
 	_cut = 0.0
 	for i in houses.size():
@@ -1873,15 +1985,16 @@ func _sound(set_name: StringName, at: Vector2, pitch: float = 1.0) -> void:
 	Sfx.play(self, set_name, (_entities as Node2D).to_global(at), -5.0, pitch, 420.0)
 
 
-func _thump(rect: Rect2) -> void:
-	_sound(&"trunk_knock", rect.get_center())
+func _thump(rect: Rect2, heard: bool = true, much: float = 1.0) -> void:
+	if heard:
+		_sound(&"trunk_knock", rect.get_center())
 	var p := CPUParticles2D.new()
 	p.position = Vector2(rect.get_center().x, rect.end.y + 1)
 	p.texture = preload("res://assets/art/environment/forest/fx_dust.png")
 	p.one_shot = true
 	p.explosiveness = 0.9
-	p.amount = 8
-	p.lifetime = 0.5
+	p.amount = roundi(8 * much)
+	p.lifetime = 0.5 * much
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	p.emission_rect_extents = Vector2(rect.size.x / 2.0, 2)
 	p.direction = Vector2.UP
@@ -1890,6 +2003,29 @@ func _thump(rect: Rect2) -> void:
 	p.initial_velocity_max = 16.0
 	p.gravity = Vector2.ZERO
 	p.color = Color(0.62, 0.53, 0.40, 0.5)
+	p.finished.connect(p.queue_free)
+	_entities.add_child(p)
+	p.emitting = true
+
+
+## Bits of a wall fly.
+func _chips(at: Vector2, stone: bool) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at + Vector2(0, 6)
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = 7
+	p.lifetime = 0.45
+	p.direction = Vector2.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 25.0
+	p.initial_velocity_max = 60.0
+	p.gravity = Vector2(0, 190)
+	p.scale_amount_max = 2.0
+	var colors := Gradient.new()
+	colors.set_color(0, Color("8b857a") if stone else Color("8a6238"))
+	colors.set_color(1, Color("5d584f") if stone else Color("4c3420"))
+	p.color_initial_ramp = colors
 	p.finished.connect(p.queue_free)
 	_entities.add_child(p)
 	p.emitting = true
@@ -1931,7 +2067,7 @@ func save_state() -> Dictionary:
 		var p: Dictionary = pieces[key]
 		list.append([p["id"], Vector2i(key.x, key.y), p["turn"], _contents(p["store"]),
 			(p["lamp"] as Lamp).save_state() if p["lamp"] else null, p.get("picked", -1)])
-	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true, "no_dead_plot": true, "rivers": true}
+	return {"pieces": list, "town": TownPlan.VERSION, "looks": true, "doorways": true, "fields": true, "no_dead_plot": true, "rivers": true, "holes": _holes.duplicate()}
 
 
 func load_state(state: Dictionary) -> void:
@@ -1979,11 +2115,12 @@ func load_state(state: Dictionary) -> void:
 		Bridge.raise_first(self)
 	if not state.has("fields") and state.has("town"): # from before the fields had a fence
 		HomeStarter.fence_fields(self)
-	for key: Vector3i in towns: # what was knocked out of the town's houses in an older game
+	for key: Vector3i in ({} if state.has("holes") else towns): # from before a house with a hole in it kept its roof: the town's are mended
 		var data := kind(towns[key][0])
 		if not tiles_of(data, Vector2i(key.x, key.y)).any(func(t: Vector2i) -> bool: return _at[key.z].has(t)):
 			put(towns[key][0], Vector2i(key.x, key.y), towns[key][1])
 			stock_fire(Vector2i(key.x, key.y), data)
+	_holes = (state.get("holes", {}) as Dictionary).duplicate()
 	_find_places()
 	_move_in(left)
 	fort.batch(false)

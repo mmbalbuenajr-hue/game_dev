@@ -10,7 +10,7 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 **Medieval only** (Manny): no glass, no framed pictures, nothing later than about 1500.
 
 ## Playing
-- A piece in hand shows a ghost: click puts it down, right click turns it, hold for a row of walls or floors. An axe takes it
+- A piece in hand shows a ghost: click puts it down, right click turns it, hold for a row of walls or floors. A pickaxe (walls, doors), axe or shovel takes it
   away in two strokes (a shovel lifts floors and rugs), back into the bag. Chests must be empty, walls bare.
 - Space closed in by walls and doors gets a **roof by itself**, seen from outside, open for whoever is in that house. In it: no rain, splashes, leaves, fog or puddles, hand torches and
   wall torches burn as in the dry, the rain sounds far off.
@@ -83,7 +83,9 @@ Walls of field stone, wattle, the barn, carts, lantern posts and the rest: docs/
 
 ## What a tool can take down
 
-- The town's pieces (`Home.towns`, `Fort.towns`: whatever `HomeStarter.raise_town`, the first bridges and `Fort._raise_starter` put down) stay: the axe rings off
-  ("This is not mine."), nothing of his replaces them, and what an older game lacks of them stands again when it is loaded.
-- His own: walls and doors of a closed house only from inside (`_holds`), everything else as before. A house with a hole in it loses its roof, and then
-  everything in it is drawn (`_raise_roofs`).
+- **Any** house, the town's too, from inside or outside (Manny: players will build them all one day). The **pickaxe** breaks walls, windows, doors and the
+  fields' stone walls (what hangs on a wall comes off first), the **axe** takes furniture, hung things, fences and roofs on posts, the **shovel** floors and
+  rugs (`Home._layers_for`). An axe on a wall only rings: "I need a pickaxe for walls."
+- **The roof stays** over a house with holes in its walls (`_holes`, saved): a hole counts as the wall it was, one can walk in through it, and what stands right
+  behind it is seen. When more than half of the walls are gone the roof falls in (`_too_weak`, `_crash`), and then everything in the house is drawn.
+- Games saved before the roofs held have the town's broken houses mended once (`towns`).

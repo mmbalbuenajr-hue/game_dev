@@ -33,6 +33,7 @@ var porches: Array[Vector2] = [] ## [middle x, half width] of the little gables 
 var dormers: PackedFloat32Array = PackedFloat32Array() ## their middles
 var hearths: Array[Lamp] = [] ## a chimney over each, smoking while it burns
 var ivy: Vector2 = Vector2(-1, 0) ## [x, which] where some climbs the wall (x < 0: none)
+var gaps: Array[int] = [] ## tiles of its front wall that are broken out: it is dim behind them
 var ladder: float = -1.0 ## where one lies on the slope (x; < 0: none)
 var joined_west: bool = false ## another roof goes on there
 var joined_east: bool = false
@@ -160,6 +161,9 @@ func _draw() -> void:
 		if _baked.size() > 60:
 			_baked.clear()
 		_bake(key)
+	for x in gaps:
+		var l := x * 16.0
+		draw_polygon(PackedVector2Array([Vector2(l, -Home.WALL), Vector2(l + 16, -Home.WALL), Vector2(l + 16, 0), Vector2(l, 0)]), PackedColorArray([Color(0.03, 0.02, 0.02, 0.85), Color(0.03, 0.02, 0.02, 0.85), Color(0.03, 0.02, 0.02, 0.3), Color(0.03, 0.02, 0.02, 0.3)]))
 	draw_texture(_baked[key][0], _baked[key][1])
 	if glow > 0.0:
 		var r := pic("upwin_lit")

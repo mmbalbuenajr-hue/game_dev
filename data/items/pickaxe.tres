@@ -8,7 +8,7 @@
 script = ExtResource("2_yrfcx")
 id = &"pickaxe"
 display_name = "Pickaxe"
-description = "Breaks rocks and stone."
+description = "Breaks rocks, and the walls and doors of houses and forts."
 icon = ExtResource("1_xe13y")
 kind = 1
 tool = &"pickaxe"

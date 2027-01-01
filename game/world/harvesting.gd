@@ -68,8 +68,15 @@ func _on_tool_used(item: ItemData, at: Vector2) -> void:
 		hit_at(at, used)
 		if hard:
 			_player.bounce_off(item)
-	elif _solid_at(at):
+	elif _solid_at(at) and not _is_taken_down(at, used):
 		_player.bounce_off(item, true)
+
+
+## A piece of a house or a fort that this tool takes down: no bouncing off it.
+func _is_taken_down(at: Vector2, used: StringName) -> bool:
+	var home := get_tree().get_first_node_in_group(&"home") as Home
+	var fort := get_tree().get_first_node_in_group(&"fort") as Fort
+	return (home != null and home.takes(used, Home.tile_at(at))) or (fort != null and fort.takes(used, at))
 
 
 ## A solid thing that isn't a Harvestable (the workbench, the kiln, the well)?

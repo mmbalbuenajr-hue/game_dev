@@ -1,7 +1,7 @@
 class_name HomeStarter
 extends RefCounted
 ## His house as it stands on the first day, and with it the whole town of TownPlan. All ordinary pieces: he can
-## take his own down, move them, and craft more; the town's stay (Home.towns). Tiles.
+## take any of it down, move it, and craft more. Tiles.
 
 const HOUSE := Rect2i(145, 91, 18, 13) ## its walls included
 const DOORS: Array[Vector2i] = [Vector2i(153, 103), Vector2i(154, 103)]
