@@ -116,6 +116,21 @@ static func set_shows_rate(on: bool) -> void:
 	_keep("show_rate", on)
 
 
+## One of the graphics' settings (Graphics).
+static func graphics(what: String, usual: int) -> int:
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	return int(cfg.get_value("graphics", what, usual))
+
+
+static func keep_graphics(all: Dictionary) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	for what: String in all:
+		cfg.set_value("graphics", what, int(all[what]))
+	cfg.save(PATH)
+
+
 static func _keep(what: String, value: Variant) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(PATH)

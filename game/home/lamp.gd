@@ -139,8 +139,9 @@ func _process(delta: float) -> void:
 		_look = 0.4
 		var player := get_tree().get_first_node_in_group(&"player") as Node2D
 		_seen = player != null and player.global_position.distance_to(global_position) < NEAR * CameraZoom.wide()
+		var near := player != null and player.global_position.distance_to(global_position) < NEAR * CameraZoom.wide() * (0.25 + 0.75 * Graphics.share(&"lights"))
 		_by_day = day if Home.sheltered(get_tree(), stands_at if stands_at != Vector2.INF else global_position) else 0.0
-		_light.enabled = _seen and is_lit() and (_dark > 0.02 or _by_day > 0.0) and not (_dark < 0.4 and _shut_away())
+		_light.enabled = near and is_lit() and (_dark > 0.02 or _by_day > 0.0) and not (_dark < 0.4 and _shut_away())
 		if _sparks:
 			_sparks.emitting = _seen and is_lit()
 		_light.range_item_cull_mask = 1 if Home.sheltered(get_tree(), stands_at if stands_at != Vector2.INF else global_position) else 1 | Roof.LAYER

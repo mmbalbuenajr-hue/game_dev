@@ -6,10 +6,10 @@ extends Node2D
 ## ground's own shader. Water, plots and floors aren't painted, they show through.
 ## `flat`: he flies high and everything in view is painted: the real chunks are hidden (Wilds).
 
-const PICTURES := 84 ## kept at most
+const PICTURES := 44 ## kept at most
 const EARLY := 230.0 ## px past the edge of the screen
 const LEAD := 1.6 ## s ahead of where he is going
-const STAY := 20.0 ## s after landing they are let go
+const STAY := 4.0 ## s after landing they are let go
 
 var flat: bool = false
 var gen: WildsGen
@@ -126,7 +126,7 @@ func _keys(r: Rect2) -> Array[Vector2i]:
 
 ## What he sees once the view has gone all the way out.
 func wide() -> Rect2:
-	var out := CameraZoom.now / minf(CameraZoom.now, CameraZoom.sky(get_viewport().get_stretch_transform().get_scale().x)) # the view goes far out when he rises
+	var out := CameraZoom.now / CameraZoom.sky(Graphics.pixels(get_viewport())) # the view goes far out when he rises
 	return Rect2(_view.get_center() - _view.size * out / 2.0, _view.size * out)
 
 

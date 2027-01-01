@@ -22,3 +22,10 @@
 		});
 	};
 }());
+// The strong graphics card, please, where a PC has two.
+(function () {
+	const real = HTMLCanvasElement.prototype.getContext;
+	HTMLCanvasElement.prototype.getContext = function (kind, how) {
+		return real.call(this, kind, String(kind).indexOf('webgl') === 0 ? Object.assign({}, how, { powerPreference: 'high-performance' }) : how);
+	};
+}());

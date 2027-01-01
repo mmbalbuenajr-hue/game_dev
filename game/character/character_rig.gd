@@ -242,7 +242,7 @@ func _process(delta: float) -> void:
 	if on and folk:
 		_rested += delta
 		var calm := posed.is_empty() and _blend <= 0.0 and String(player.sprite.animation).begins_with("idle")
-		on = _in_view() and _rested >= (0.08 if calm else 0.028) # (breathing is slow, and nobody sees more than 30 steps of a walk a second)
+		on = _in_view() and _rested >= (0.08 if calm else 1.0 / Graphics.poses()) # (breathing is slow, and nobody sees more than 30 steps of a walk a second)
 		if on:
 			delta = _rested
 			_rested = 0.0

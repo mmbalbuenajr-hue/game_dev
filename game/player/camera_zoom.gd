@@ -8,6 +8,7 @@ extends Node
 
 const FARTHEST := 0.5
 const NEAREST := 2.0
+const SKY := 0.64
 const SOAR := 3.2 ## the same, on the way up into the air and down
 const GLIDE := 14.0 ## how fast the view reaches the chosen step
 const NOTCH := 0.05 ## seconds between two steps (touchpads send a flood of wheel events)
@@ -31,10 +32,13 @@ static func wide() -> float:
 	return maxf(1.0, 1.0 / minf(now, goal))
 
 
-## The view from up there: half of the usual one or less, in whole screen pixels.
+## The view from up there, always the same one (Manny: one height, one view): a step further out than usual, in whole screen pixels. Drawn in few
+## pixels for a slow PC (Graphics) it stays as it is on the ground: a step out would be four times the land.
 static func sky(pixels: float) -> float:
 	var whole := maxi(roundi(pixels), 1)
-	return maxf(floorf(whole * FARTHEST), 1.0) / whole if whole > 1 else FARTHEST
+	if whole <= 2 and Graphics.level() == Graphics.Level.LOW:
+		return 1.0
+	return maxf(roundf(whole * SKY), 1.0) / whole if whole > 1 else SKY
 
 
 ## The zooms on offer when one art pixel is `pixels` screen pixels at the usual view.
@@ -56,7 +60,7 @@ static func steps(pixels: float) -> PackedFloat32Array:
 ## Emitters that fill the view: `amount` of them at the usual view, more when more of the world shows.
 static func fill(p: CPUParticles2D, amount: int, shrink: bool = false) -> void:
 	var area := 1.0 / (goal * goal)
-	var want := maxi(roundi(amount * clampf(area, 0.25 if shrink else 1.0, 2.5)), 1)
+	var want := maxi(roundi(amount * clampf(area, 0.25 if shrink else 1.0, 2.5) * Graphics.share(&"effects")), 1)
 	if p.amount != want:
 		var on := p.emitting
 		p.amount = want
@@ -120,7 +124,7 @@ func _process(delta: float) -> void:
 		_save_left -= delta
 		if _save_left <= 0.0:
 			GameSettings.set_zoom(goal)
-	var to := minf(goal, sky(get_viewport().get_stretch_transform().get_scale().x)) if aloft else (_nearest(NEAREST) if close else (minf(goal, _nearest(0.72)) if faces_giant() else goal))
+	var to := sky(Graphics.pixels(get_viewport())) if aloft else (_nearest(NEAREST) if close else (minf(goal, _nearest(0.72)) if faces_giant() else goal))
 	if now == to:
 		_soaring = aloft or close
 		return
@@ -137,7 +141,7 @@ func _apply() -> void:
 
 
 func _steps_now() -> PackedFloat32Array:
-	return steps(get_viewport().get_stretch_transform().get_scale().x)
+	return steps(Graphics.pixels(get_viewport()))
 
 
 func _nearest(to: float) -> float:

@@ -69,7 +69,7 @@ func _before() -> void:
 		return
 	var root := get_viewport()
 	var look := root.get_canvas_transform()
-	var worth := ground.is_visible_in_tree() and look.get_scale().x * root.get_final_transform().get_scale().x >= WORTH
+	var worth := ground.is_visible_in_tree() and look.get_scale().x * Graphics.pixels(root) >= WORTH
 	if worth != on:
 		on = worth
 		ground.visibility_layer = LAYER if on else 1

@@ -438,7 +438,7 @@ func _update_visuals(delta: float) -> void:
 	for rect: ColorRect in [_clouds_rect, _fog_rect]:
 		rect.position = cover.position.floor()
 		rect.size = cover.size.ceil()
-	_set_overlay(_clouds_rect, clouds)
+	_set_overlay(_clouds_rect, clouds if Graphics.of(&"effects") > 0 else 0.0)
 	_set_overlay(_fog_rect, fog)
 	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"tint", _fog_color.lerp(DRIFT_COLOR, snow)) # blown snow is white
 	(_fog_rect.material as ShaderMaterial).set_shader_parameter(&"coverage", lerpf(0.36, 0.66, maxf(wind if snow > 0.5 else 0.0, _thick)))

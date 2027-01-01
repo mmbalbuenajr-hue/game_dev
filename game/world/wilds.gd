@@ -587,6 +587,7 @@ func _make(p: Array) -> Node2D:
 			(node.get_node(^"Sprite") as Sprite2D).self_modulate = light
 	if prop.begins_with("grass_clump"):
 		node.add_to_group(&"ground_cover")
+		Graphics.thin(node)
 	return node
 
 

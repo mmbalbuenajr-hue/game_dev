@@ -6,6 +6,7 @@ extends Node2D
 func _ready() -> void:
 	print("Game booted on Godot %s" % Engine.get_version_info().string)
 	Sfx.prepare(get_tree())
+	add_child(Graphics.new())
 	var bestiary := Bestiary.new()
 	bestiary.name = "Bestiary"
 	add_child(bestiary)

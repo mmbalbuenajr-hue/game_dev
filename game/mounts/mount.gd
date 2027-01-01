@@ -358,7 +358,7 @@ func is_airborne() -> bool:
 
 ## How far over its shadow it hangs now, in its own px.
 func height() -> float:
-	return roundf(data.altitude * smoothstep(0.0, 1.0, air) + (1.4 * sin(Time.get_ticks_msec() / 900.0) if air >= 1.0 and clip == &"glide" else 0.0)) if data.flies else 0.0
+	return roundf(data.altitude * smoothstep(0.0, 1.0, air)) if data.flies else 0.0
 
 
 ## Space: up, or down on the nearest open ground. False when it can't.
@@ -466,9 +466,9 @@ func _rise(who: Player) -> void:
 	var up := air > 0.02
 	if who and not who.remote:
 		CameraZoom.aloft = flying
-		_size = lerpf(1.0, maxf(CameraZoom.goal / CameraZoom.now, 1.0), 1.0 if up else 0.0)
+		_size = _as_large(1.0 if up and CameraZoom.goal >= 1.0 else smoothstep(0.0, 1.0, air))
 	else: # someone else's (or riderless): as large as this player's own when he is up there too
-		_size = lerpf(1.0, maxf(CameraZoom.goal / CameraZoom.now, 1.0), air)
+		_size = _as_large(air if CameraZoom.aloft else 0.0)
 	scale = Vector2(_size, _size)
 	z_index = ALOFT if up else 0
 	_shadow.z_as_relative = not up
@@ -481,6 +481,11 @@ func _rise(who: Player) -> void:
 		_sky = FlightSky.new()
 		_sky.mount = self
 		get_parent().add_child(_sky)
+
+
+## Up there it stays as large on the screen as at the usual view.
+static func _as_large(by: float) -> float:
+	return lerpf(1.0, maxf(1.0 / CameraZoom.now, 1.0), by)
 
 
 ## Feet on the ground, at once.

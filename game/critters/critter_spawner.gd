@@ -223,7 +223,7 @@ func _fill(data: CritterData, counts: Dictionary) -> void:
 		return
 	var now := Seasons.now(get_tree())
 	var most := roundi(data.max_near * (now.critter_share(data.kind) if now else 1.0))
-	most = roundi(most * _at_home(data.kind))
+	most = ceili(most * _at_home(data.kind) * Graphics.share(&"life"))
 	var missing := most - int(counts.get(data, 0))
 	if missing <= 0 or _rng.randf() > data.chance:
 		return

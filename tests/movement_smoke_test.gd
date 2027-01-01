@@ -6191,7 +6191,7 @@ func _griffin_checks() -> void:
 	var zoom := CameraZoom.now
 	_check(not griffin.is_airborne() and griffin.leap(), "Space: it takes off")
 	await create_timer(3.2).timeout
-	_check(player.is_flying() and griffin.air == 1.0 and CameraZoom.now <= 0.51 and CameraZoom.goal == zoom, "up there the view is far out (%.2f)" % CameraZoom.now)
+	_check(player.is_flying() and griffin.air == 1.0 and is_equal_approx(CameraZoom.now, CameraZoom.sky(Graphics.pixels(root))) and CameraZoom.now < 0.7 and CameraZoom.goal == zoom, "up there the view is a step out, always the same (%.2f)" % CameraZoom.now)
 	_check(griffin.clip == &"hover", "standing in the air it hangs there on beating wings (%s)" % griffin.clip)
 	_check(absf(griffin.scale.x * CameraZoom.now - zoom) < 0.02 and player.scale == griffin.scale, "but he stays as large on the screen")
 	_check(griffin.z_index == Mount.ALOFT and player.z_index == Mount.ALOFT, "over every treetop")

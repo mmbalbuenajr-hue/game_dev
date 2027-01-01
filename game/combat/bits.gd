@@ -271,7 +271,8 @@ func add(kind: int, at: Vector2, z: float, life: float, size: float, tones: Stri
 	b.tones = TONES[tones]
 	b.cover = cover
 	b.luck = _rng.randf()
-	if bits.size() < MOST:
+	var all := Graphics.share(&"effects")
+	if bits.size() < MOST * all and (all >= 1.0 or kind in [Kind.SPLAT, Kind.BOLT, Kind.SKULL, Kind.RAY, Kind.VOID] or b.luck < 0.3 + all * 0.7):
 		bits.append(b)
 	return b
 

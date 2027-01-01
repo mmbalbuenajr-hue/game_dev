@@ -140,7 +140,7 @@ func _take_stock(me: Player) -> void:
 	var dark := _phase() != &"day"
 	var lives: Dictionary = LIVES[_land]
 	for kind: StringName in lives:
-		if small.size() >= MOST or cold and kind in [&"moth", &"toad", &"snake", &"beetle", &"fly"]:
+		if small.size() >= MOST * Graphics.share(&"life") or cold and kind in [&"moth", &"toad", &"snake", &"beetle", &"fly"]:
 			continue
 		var most := roundi(float(lives[kind]) * clampf(_deep * 1.5, 0.3, 1.0))
 		if kind == &"moth" and not dark:
