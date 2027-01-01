@@ -15,6 +15,7 @@ const NOTCH := 0.05 ## seconds between two steps (touchpads send a flood of whee
 
 static var now: float = 1.0 ## the zoom drawn at this moment
 static var goal: float = 1.0 ## the step it is heading for
+static var spread: float = 1.0 ## how much more than 640 x 360 the window shows (its shape: the longer side)
 static var close: bool = false ## he talks to somebody: the view goes in (Conversation)
 static var aloft: bool = false ## he flies: the land lies far below (Mount), whatever step he chose
 
@@ -29,7 +30,7 @@ var _soaring: bool = false
 
 ## How much further than usual the view reaches (1 .. 1 / FARTHEST).
 static func wide() -> float:
-	return maxf(1.0, 1.0 / minf(now, goal))
+	return maxf(1.0, 1.0 / minf(now, goal)) * spread
 
 
 ## The view from up there, always the same one (Manny: one height, one view): a step further out than usual, in whole screen pixels. Drawn in few
@@ -59,7 +60,7 @@ static func steps(pixels: float) -> PackedFloat32Array:
 
 ## Emitters that fill the view: `amount` of them at the usual view, more when more of the world shows.
 static func fill(p: CPUParticles2D, amount: int, shrink: bool = false) -> void:
-	var area := 1.0 / (goal * goal)
+	var area := spread / (goal * goal)
 	var want := maxi(roundi(amount * clampf(area, 0.25 if shrink else 1.0, 2.5) * Graphics.share(&"effects")), 1)
 	if p.amount != want:
 		var on := p.emitting
@@ -124,6 +125,8 @@ func set_zoom(to: float, at_once: bool = false) -> void:
 
 
 func _process(delta: float) -> void:
+	var shown := get_viewport().get_visible_rect().size
+	spread = maxf(maxf(shown.x / 640.0, shown.y / 360.0), 1.0)
 	_wait = maxf(_wait - delta, 0.0)
 	if _save_left > 0.0:
 		_save_left -= delta

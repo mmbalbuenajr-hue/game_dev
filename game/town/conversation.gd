@@ -373,13 +373,22 @@ func give(slot: int) -> void:
 
 # ---------------------------------------------------------------- every frame
 
+## It is laid out for 640 x 360: on a larger view the two and the choices stay round the middle.
+func _spare() -> Vector2:
+	return ((size - SettingsMenu.SCREEN) / 2.0).floor().max(Vector2.ZERO)
+
+
+func _list_x() -> float:
+	return LIST_AT.x + _spare().x
+
+
 func _process(delta: float) -> void:
 	if _player:
 		var shift := Vector2.ZERO
 		var partner := _partner() if visible else null
 		if partner:
 			var pair := (_player.body_position() + partner.global_position) / 2.0 - Vector2(0, 12)
-			shift = pair - _player.drawn_position() + (size / 2.0 - PAIR_AT) / CameraZoom.now
+			shift = pair - _player.drawn_position() + (size / 2.0 - PAIR_AT - _spare()) / CameraZoom.now
 		_player.view_shift = _player.view_shift.lerp(shift, 1.0 - exp(-5.0 * delta))
 		if not visible and _player.view_shift.length() < 0.6:
 			_player.view_shift = Vector2.ZERO
@@ -496,11 +505,11 @@ func _under(at: Vector2) -> int:
 ## Where a choice (or a thing of the bag) stands.
 func rect_of(i: int) -> Rect2:
 	if step == "give":
-		var from := Vector2(LIST_AT.x, 96)
+		var from := Vector2(_list_x(), 96 + _spare().y)
 		if i < _slots.size():
 			return Rect2(from + Vector2(i % COLUMNS, i / COLUMNS) * CELL, Vector2(CELL - 1, CELL - 1))
 		return Rect2(from + Vector2(0, ceilf(_slots.size() / float(COLUMNS)) * CELL + 6.0), Vector2(200, ROW))
-	return Rect2(Vector2(LIST_AT.x, 252.0 - _list.size() * ROW + i * ROW), Vector2(size.x - LIST_AT.x, ROW))
+	return Rect2(Vector2(_list_x(), 252.0 + _spare().y - _list.size() * ROW + i * ROW), Vector2(size.x - _list_x(), ROW))
 
 
 # ---------------------------------------------------------------- drawing
@@ -512,7 +521,7 @@ func _draw() -> void:
 	# dark above, below and behind the choices, clear where the two stand
 	_shade(Rect2(0, size.y - 128, size.x, 128), Color(0, 0, 0, 0), Color(0, 0, 0, 0.88 * a), true)
 	if step != "shop" and step != "bye":
-		_shade(Rect2(LIST_AT.x - 90, 0, size.x - LIST_AT.x + 90, size.y), Color(0, 0, 0, 0), Color(0, 0, 0, 0.62 * a), false)
+		_shade(Rect2(_list_x() - 90, 0, size.x - _list_x() + 90, size.y), Color(0, 0, 0, 0), Color(0, 0, 0, 0.62 * a), false)
 	draw_rect(Rect2(0, 0, size.x, 22 * a), Color.BLACK)
 	draw_rect(Rect2(0, size.y - 18 * a, size.x, 18 * a), Color.BLACK)
 	if step == "shop":
@@ -575,11 +584,11 @@ func _draw_choice(c: Dictionary, r: Rect2, on: bool) -> void:
 
 ## A word about what he likes, over the bag.
 func _draw_hint() -> void:
-	var rows := PeoplePage.fold(town.relations.profile(who.data.id).wants, size.x - LIST_AT.x - 42.0)
-	draw_rect(Rect2(LIST_AT.x - 6, 25, size.x - LIST_AT.x, rows.size() * 13 + 8), Color(0.05, 0.04, 0.03, 0.78))
-	PeoplePage.draw_sign(self, "gift", Vector2(LIST_AT.x, 31))
+	var rows := PeoplePage.fold(town.relations.profile(who.data.id).wants, size.x - _list_x() - 42.0)
+	draw_rect(Rect2(_list_x() - 6, 25, size.x - _list_x(), rows.size() * 13 + 8), Color(0.05, 0.04, 0.03, 0.78))
+	PeoplePage.draw_sign(self, "gift", Vector2(_list_x(), 31))
 	for i in rows.size():
-		draw_string(FONT, Vector2(LIST_AT.x + 12, 38 + i * 13), rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, PALE)
+		draw_string(FONT, Vector2(_list_x() + 12, 38 + i * 13), rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, PALE)
 
 
 func _draw_bag() -> void:
@@ -593,7 +602,7 @@ func _draw_bag() -> void:
 			continue
 		draw_texture_rect(s.item.icon, Rect2(r.position + Vector2(3, 3), Vector2(18, 18)), false)
 		if i == _at:
-			_write(s.item.display_name, Vector2(LIST_AT.x, 88), SAY, GOLD)
+			_write(s.item.display_name, Vector2(_list_x(), 88 + _spare().y), SAY, GOLD)
 
 
 func _write(t: String, at: Vector2, tall: int, c: Color) -> void:

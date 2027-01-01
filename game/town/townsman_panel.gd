@@ -474,7 +474,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.025, 0.03, 0.55))
 	draw_set_transform(_off())
 	var band := FRAME.position.x + 10.0 # darker behind the plates, as in the menu
-	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(band, 0), Vector2(band, 360), Vector2(0, 360)]),
+	var far := -_off() # (to the very edge of a larger view)
+	draw_polygon(PackedVector2Array([far, Vector2(band, far.y), Vector2(band, far.y + size.y), Vector2(far.x, far.y + size.y)]),
 		PackedColorArray([Color(0, 0, 0, 0.6), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.6)]))
 	UiFrame.gilded(self, FRAME)
 	_draw_cards()

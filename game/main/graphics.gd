@@ -157,6 +157,7 @@ func _ready() -> void:
 	_one = self
 	if _may_choose() and (is_software(chip()) or is_small(chip())):
 		set_level(Level.LOW, false)
+	_fill_window()
 	get_viewport().size_changed.connect(_fit.call_deferred)
 	apply.call_deferred()
 
@@ -194,6 +195,19 @@ static func thin(plant: Node2D) -> void:
 		s.visible = grows(plant.global_position if plant.is_inside_tree() else plant.position)
 
 
+var _window: Vector2i
+
+## The whole window is the game's, whatever its shape: an art pixel is as many whole screen pixels as 640 x 360 fit into it, and what is left shows more land.
+func _fill_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var root := get_tree().root
+	var many := maxi(mini(root.size.x / 640, root.size.y / 360), 1)
+	var shows := Vector2i(maxi(root.size.x / many, 640), maxi(root.size.y / many, 360))
+	if root.content_scale_size != shows:
+		root.content_scale_size = shows
+
+
 ## Draws everything in fewer pixels and lays it large over the window (the window, the mouse and every place in the game stay as they are).
 func _fit() -> void:
 	var root := get_tree().root
@@ -229,6 +243,10 @@ static func pixels(view: Viewport) -> float:
 
 func _process(delta: float) -> void:
 	var root := get_tree().root
+	if root.size != _window: # (looked at, not told: Godot says nothing when only the shape of the window changes)
+		_window = root.size
+		_fill_window()
+		_fit.call_deferred()
 	if bool(root.canvas_cull_mask & TUFTS) == CameraZoom.aloft:
 		root.canvas_cull_mask ^= TUFTS
 	if _level == Level.LOW or not _may_choose_now:

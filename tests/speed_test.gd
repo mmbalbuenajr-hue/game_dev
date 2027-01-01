@@ -28,8 +28,10 @@ func _run() -> void:
 	check(FrameRate.now() == 60, "nothing else is taken")
 	var page := DisplayPage.new()
 	root.add_child(page)
+	check(DisplayPage._all().slice(0, 3) == ([&"mode", &"size", &"vsync"] as Array[StringName]) and ScreenMode.names().size() == 3 and ScreenMode.now() == 0, "window, borderless, full screen; its size; V-Sync")
 	page.opened()
-	page.act(&"down")
+	for i in 4:
+		page.act(&"down")
 	page.act(&"right")
 	page.act(&"right")
 	check(FrameRate.now() == 120, "the menu's page: right, and no further")
@@ -47,6 +49,8 @@ func _run() -> void:
 	check((current_scene.get_node(^"HUD/RateCounter") as RateCounter).visible and int((current_scene.get_node(^"HUD/RateCounter") as RateCounter)._said) > 0, "  it stands at the top")
 	# --- Low, Medium, High
 	page.opened()
+	for i in 3:
+		page.act(&"down")
 	Graphics.set_level(Graphics.Level.HIGH)
 	page.act(&"left")
 	page.act(&"left")

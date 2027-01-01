@@ -27,8 +27,15 @@ var _glow_at: float = 0.0 ## which name the ember lies on; it slides to the chos
 var _rise: float = 1.0 ## the page comes up softly
 
 
+const SCREEN := Vector2(640, 360) ## it is drawn for this; on a larger view it lies in the middle
+
+
 func _ready() -> void:
 	visible = false
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	size = SCREEN
+	get_viewport().size_changed.connect(_settle)
+	_settle()
 	process_mode = Node.PROCESS_MODE_ALWAYS # works while the game is paused
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	GameSettings.load_and_apply()
@@ -44,6 +51,13 @@ func _ready() -> void:
 		page.draw.connect(queue_redraw) # the help line follows what the page does
 		pages.append(page)
 		add_child(page)
+
+
+func _settle() -> void:
+	position = ((get_viewport().get_visible_rect().size - SCREEN) / 2.0).floor()
+	size = SCREEN
+	if _iron:
+		_iron.queue_redraw()
 
 
 func open() -> void:
@@ -118,6 +132,10 @@ func _close_panels() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"full_screen"):
+		ScreenMode.toggle()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"pause"):
 		if visible:
 			close()
@@ -179,7 +197,7 @@ func _gui_input(event: InputEvent) -> void:
 
 ## The leather, the iron and the glowing name's bar, smooth, under the words.
 func _paint(on: CanvasItem) -> void:
-	on.draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
+	on.draw_rect(Rect2(-position, get_viewport().get_visible_rect().size + Vector2(2, 2)), BACKDROP)
 	for hole: Rect2 in [LEFT, RIGHT]:
 		MenuArt.leather(on, hole, Color(0.5, 0.48, 0.47))
 		for k in 5: # darker toward its edges, as if the iron lay deep on it

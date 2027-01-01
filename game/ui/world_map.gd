@@ -38,6 +38,16 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visibility_changed.connect(_on_visibility_changed)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	get_viewport().size_changed.connect(_settle)
+	_settle()
+
+
+## It is drawn for 640 x 360; on a larger view it lies in the middle.
+func _settle() -> void:
+	size = SettingsMenu.SCREEN
+	position = ((get_viewport().get_visible_rect().size - size) / 2.0).floor()
+	queue_redraw()
 
 
 func open() -> void:
@@ -185,7 +195,7 @@ func _in_frame(at: Vector2) -> bool:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
+	draw_rect(Rect2(-position, get_viewport().get_visible_rect().size + Vector2(2, 2)), BACKDROP)
 
 
 func _draw_marks(on: Node2D) -> void:

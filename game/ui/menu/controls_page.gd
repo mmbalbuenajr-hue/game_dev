@@ -40,6 +40,7 @@ const LIST: Array = [
 	[[&"inventory"], "Inventory", "Gear, bag and things made by hand. Drag to move."],
 	[[&"armoury"], "Armoury", "Every armor in the game, to try on."],
 	[[&"map"], "World map", "All the ground you have explored."],
+	[[&"full_screen"], "Full screen", "Full screen, and back to the window."],
 	[[&"pause"], "Menu", "This screen. Closes open panels first."],
 	"Testing",
 	[[&"time_fast"], "Fast forward", "Hold: time runs 30 times faster."],

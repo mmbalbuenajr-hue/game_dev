@@ -14,6 +14,7 @@ static func load_and_apply() -> void:
 	cfg.load(PATH) # a missing file just leaves the defaults
 	for bus in VOLUME_BUSES:
 		_apply_volume(bus, int(cfg.get_value("audio", String(bus), VOLUME_STEPS)))
+	ScreenMode.apply()
 	FrameRate.apply()
 	KeyMap.load_and_apply()
 
@@ -129,6 +130,13 @@ static func keep_graphics(all: Dictionary) -> void:
 	for what: String in all:
 		cfg.set_value("graphics", what, int(all[what]))
 	cfg.save(PATH)
+
+
+## Any other setting of the screen (ScreenMode).
+static func display(what: String, usual: Variant) -> Variant:
+	var cfg := ConfigFile.new()
+	cfg.load(PATH)
+	return cfg.get_value("display", what, usual)
 
 
 static func _keep(what: String, value: Variant) -> void:

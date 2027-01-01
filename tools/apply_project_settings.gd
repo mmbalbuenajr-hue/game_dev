@@ -53,11 +53,11 @@ func _init() -> void:
 	_action("whistle", [KEY_H]) # calls the horse
 	_action("whistle_griffin", [KEY_G]) # calls the griffin
 	_action("chat", [KEY_ENTER, KEY_KP_ENTER]) # say something to the others
+	_action("full_screen", [KEY_F11])
 	_action("emotes", [KEY_B]) # the row of emotes
-	var alt := InputEventMouseButton.new() # Alt + left click: a ping for the others
+	var alt := InputEventMouseButton.new() # a click on the wheel: a ping for the others
+	alt.button_index = MOUSE_BUTTON_MIDDLE
 	alt.device = -1
-	alt.button_index = MOUSE_BUTTON_LEFT
-	alt.alt_pressed = true
 	ProjectSettings.set_setting("input/ping", {"deadzone": 0.2, "events": [alt]})
 	_action("inventory", [KEY_TAB, KEY_I])
 	_action("pause", [KEY_ESCAPE])
