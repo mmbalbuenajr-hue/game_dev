@@ -412,6 +412,17 @@ func neck() -> Vector2:
 	return _at[M.NECK] if not _at.is_empty() else Vector2(0, -15)
 
 
+## Where the scabbard hangs from: his left hip as he stands, moving only as his trunk does, not with every step.
+func hip(facing: String) -> Vector2:
+	if not _hips.has(facing):
+		var stand := M.pose("idle", 0.0)
+		_hips[facing] = M.seen(stand[M.HIP_L], M.FACINGS[facing]) - M.seen(stand[M.PELVIS], M.FACINGS[facing])
+	return _at[M.PELVIS] + _hips[facing] if not _at.is_empty() else Vector2(0, -9)
+
+
+var _hips: Dictionary = {}
+
+
 ## The side his upper body shows: the one he faces, or in TURNS the next one over once his shoulders have turned that far.
 func _turned(facing: String) -> String:
 	if _clip not in TURNS:

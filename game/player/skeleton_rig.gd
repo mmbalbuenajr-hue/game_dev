@@ -188,7 +188,11 @@ func refresh() -> void:
 		var joints: Array = MARKERS[marker_name]
 		for j: StringName in joints:
 			sum += joint(j)
-		m.position = (sum / joints.size()).snappedf(1.0 / 3.0) if source else (sum / joints.size()).round()
+		var at := sum / joints.size()
+		if source: # by thirds of a px, and only once it is clearly nearer to the next one: a hand that stands on the edge between two would shake
+			m.position = Vector2(m.position.x if absf(at.x - m.position.x) < 0.26 else snappedf(at.x, 1.0 / 3.0), m.position.y if absf(at.y - m.position.y) < 0.26 else snappedf(at.y, 1.0 / 3.0))
+		else:
+			m.position = at.round()
 	_place_held(main_hand, &"hand_r")
 	_place_light()
 	_place_held(off_hand, &"hand_l")
@@ -246,7 +250,7 @@ func _place_stowed() -> void:
 		sheath.flip_h = flip
 		sheath.offset = Vector2(-(size.x - grip.x) if flip else -grip.x, -grip.y)
 		var a: Array = SHEATH_ANGLES.get(facing, [90.0, 0.8])
-		sheath.transform = Transform2D(0.0, (joint(&"hip_l") + SHEATH_OFFSETS.get(facing, Vector2.ZERO)).round()) \
+		sheath.transform = Transform2D(0.0, ((source.hip(facing) if source else joint(&"hip_l")) + SHEATH_OFFSETS.get(facing, Vector2.ZERO)).round()) \
 			* swing_transform(float(a[0]), float(a[1]), flip)
 		# The left hip is on the far side facing east (and north-east, south-east): behind the body.
 		_set_behind(sheath, is_behind(&"hip_l") or facing in ["east", "north_east", "south_east"])
@@ -256,7 +260,7 @@ func _place_stowed() -> void:
 	if back_shield.texture:
 		var size := back_shield.texture.get_size()
 		var b: Array = BACK_SHIELD.get(facing, [Vector2.ZERO, 1.0])
-		var chest := (get_node(^"Chest") as Node2D).position
+		var chest := source.neck().round() if source else (get_node(^"Chest") as Node2D).position # (as his torso goes: by whole px, or it shakes on his back)
 		back_shield.flip_h = false
 		back_shield.offset = (-size / 2.0).round()
 		back_shield.transform = Transform2D(Vector2(float(b[1]), 0), Vector2(0, 1), chest + (b[0] as Vector2))
