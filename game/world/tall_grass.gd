@@ -26,7 +26,6 @@ const PLAIN_CLUMPS := 6
 const STUBBLES := 4
 ## Chunk size in tiles (culling).
 const CHUNK := 16
-const CHUNK_MARGIN := 48.0
 ## Dirt corners of each ground tile by atlas coords (the build script's WANG table): grass grows where
 ## a tile is at most this dirty.
 const MAX_DIRT := 1
@@ -173,7 +172,7 @@ func _process(_delta: float) -> void:
 	if view.position.distance_to(_last_view.position) < 8.0 and view.size.is_equal_approx(_last_view.size):
 		return
 	_last_view = view
-	var reach := view.grow(CHUNK_MARGIN)
+	var reach := Wilds.seen_ground(view)
 	for chunk in _chunks:
 		chunk.visible = reach.intersects(chunk.get_meta(&"chunk_rect"))
 

@@ -174,7 +174,7 @@ func is_behind(joint_name: StringName) -> bool:
 
 
 func refresh() -> void:
-	if data == null or _body == null:
+	if data == null or _body == null or not is_visible_in_tree():
 		return
 	facing = facing_of(String(source.shown if source and source.shown != &"" else _body.animation))
 	current = source.joints if source else data.joints(_body.animation, _body.frame)

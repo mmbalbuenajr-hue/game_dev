@@ -210,6 +210,18 @@ func _fit() -> void:
 	RenderingServer.viewport_attach_to_screen(rid, Rect2(Vector2.ZERO, root.size), root.get_window_id())
 
 
+## How much more than the viewport's own rectangle is seen on each side, in its px: in the browser the picture goes on into the margins of a window
+## that isn't a whole number of times 640 x 360.
+static func margin(view: Viewport) -> Vector2:
+	return ((Vector2(view.get_window().size) / view.get_stretch_transform().get_scale().x - view.get_visible_rect().size) / 2.0).max(Vector2.ZERO).min(Vector2(400, 400))
+
+
+## All that is seen of the world.
+static func whole(view: Viewport) -> Rect2:
+	var m := margin(view)
+	return view.get_canvas_transform().affine_inverse() * view.get_visible_rect().grow_individual(m.x, m.y, m.x, m.y)
+
+
 ## Screen pixels to an art pixel as it is drawn now.
 static func pixels(view: Viewport) -> float:
 	return view.get_stretch_transform().get_scale().x * (_one._scaled if is_instance_valid(_one) else 1.0)

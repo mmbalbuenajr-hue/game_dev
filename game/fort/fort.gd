@@ -53,6 +53,8 @@ const BAD := Color(1.0, 0.42, 0.36, 0.5)
 var pieces: Dictionary = {}
 ## Vector3i(cell x, cell y, side of that piece they lean on) -> {"hits", "nodes", "body"}
 var stairs: Dictionary = {}
+## The town's own walls, gates, towers and stairs (as the keys of `pieces` and `stairs`): his axe doesn't take them down.
+var towns: Dictionary = {}
 ## The camp's own walls, up from the first day (the tests start without them).
 static var starter: bool = true
 
@@ -114,7 +116,9 @@ func _raise_starter() -> void:
 	for cell in TownPlan.wall_cells():
 		_set_piece(cell, &"tower" if cell in CAMP_TOWERS else &"gate" if cell in CAMP_GATES else &"wall", true)
 		_stock(cell)
+		towns[cell] = pieces[cell]["kind"]
 	for s in CAMP_STAIRS:
+		towns[s] = &"stairs"
 		clear_ground(stairs_rect(s).grow(18), false) # room to walk up
 		_set_stairs(s)
 	batch(false)
@@ -659,6 +663,7 @@ func _make_body(cell: Vector2i) -> void:
 	else:
 		_add_shape(body, r)
 	p["body"] = body
+	body.visible = false # (nothing to paint)
 	_entities.add_child(body)
 
 
@@ -820,6 +825,9 @@ func strike(at: Vector2) -> bool:
 	if key.z == -2:
 		return false
 	var p: Dictionary = stairs[key] if key.z >= 0 else pieces[Vector2i(key.x, key.y)]
+	if towns.has(key if key.z >= 0 else Vector2i(key.x, key.y)):
+		_sound(&"tool_clink", at)
+		return true
 	p["hits"] = int(p["hits"]) - 1
 	_sound(&"axe_chop", at)
 	for n: Node2D in (p["nodes"] as Dictionary).values():
@@ -1241,4 +1249,11 @@ func load_state(state: Dictionary) -> void:
 			_stock(row[0])
 	for key: Vector3i in state.get("stairs", []):
 		_set_stairs(key)
+	for key: Variant in towns: # what was cut out of the town's wall in an older game
+		if key is Vector2i and not pieces.has(key):
+			_set_piece(key, towns[key], true)
+			_stock(key)
+	for key: Variant in towns:
+		if key is Vector3i and not stairs.has(key):
+			_set_stairs(key)
 	batch(false)

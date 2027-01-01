@@ -324,6 +324,10 @@ static func picture_of(sequence: String, element: StringName) -> Rect2:
 	return Rect2(column * 80 + 1, row * 80 + 1, 78, 78)
 
 
+var SHADE := PackedColorArray([Color(0.02, 0.015, 0.015, 0.74)])
+var NO_UV := PackedVector2Array()
+
+
 ## The part of a skill that still rests, going round with the clock.
 func _shadow(r: Rect2, left: float) -> void:
 	var from := -PI / 2.0 + TAU * (1.0 - clampf(left, 0.0, 1.0))
@@ -333,8 +337,9 @@ func _shadow(r: Rect2, left: float) -> void:
 	for k in steps + 1:
 		var way := Vector2.from_angle(lerpf(from, PI * 1.5, float(k) / steps))
 		points.append(way * half / maxf(absf(way.x), absf(way.y)))
-	if left > 0.004:
-		draw_colored_polygon(points, Color(0.02, 0.015, 0.015, 0.74))
+	if left > 0.02:
+		for k in range(1, points.size() - 1): # (piece by piece: as one shape it couldn't be cut into triangles once it went right round)
+			draw_primitive(PackedVector2Array([Vector2.ZERO, points[k], points[k + 1]]), SHADE, NO_UV)
 		draw_line(Vector2.ZERO, points[1], Color(0.95, 0.75, 0.45, 0.7), 0.5, true)
 
 

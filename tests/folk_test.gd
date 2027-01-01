@@ -181,5 +181,40 @@ func _run() -> void:
 	weather.set_weather(&"clear", true, 40)
 	await create_timer(50.0).timeout
 	check(wet.amount == 0.0 and badge._wet == 0.0 and wet.speed_scale() == 1.0, "dry again after a while (%.2f)" % wet.amount)
+	# --- houses don't come apart under a tool
+	var home := get_first_node_in_group(&"home") as Home
+	var fort := get_first_node_in_group(&"fort") as Fort
+	var axe := load("res://data/items/axe.tres") as ItemData
+	var shovel := load("res://data/items/shovel.tres") as ItemData
+	var r: Rect2i = TownPlan.BUILDINGS[&"smithy"]["rect"]
+	var many := home.pieces.size()
+	for y in r.size.y:
+		for x in r.size.x:
+			for i in Home.HITS + 2:
+				home._on_tool_used(axe, Vector2(r.position + Vector2i(x, y)) * 16.0 + Vector2(8, 8))
+				home._on_tool_used(shovel, Vector2(r.position + Vector2i(x, y)) * 16.0 + Vector2(8, 8))
+	check(home.pieces.size() == many and home.is_roofed(r.get_center()), "the smith's house stands whatever he hits it with")
+	check(home.why_not(home.kind(&"daub_wall"), r.position) == "NOT YOURS", "  and isn't his to change")
+	var cell: Vector2i = TownPlan.wall_cells()[3]
+	for i in Fort.HITS + 2:
+		fort.strike(Fort.cell_center(cell))
+	check(fort.kind_at(cell) != &"", "so does the town's wall")
+	var kept := home.save_state()
+	kept["pieces"] = (kept["pieces"] as Array).filter(func(row: Array) -> bool: return not (r.has_point(row[1]) and String(row[0]).ends_with("wall")))
+	home.load_state(kept)
+	check(home.pieces.size() == many and home.is_roofed(r.get_center()), "an older game's broken houses stand again")
+	var h := HomeStarter.HOUSE
+	var gap := h.position + Vector2i(0, 7)
+	_go(Vector2(gap + Vector2i(-1, 0)) * 16.0 + Vector2(8, 8))
+	for i in Home.HITS + 2:
+		home._on_tool_used(axe, Vector2(gap) * 16.0 + Vector2(8, 8))
+	check(home.wall_at(gap) != &"", "his own house holds from outside")
+	_go(Vector2(gap + Vector2i(1, 0)) * 16.0 + Vector2(8, 8))
+	for i in Home.HITS:
+		home._on_tool_used(axe, Vector2(gap) * 16.0 + Vector2(8, 8))
+	await create_timer(0.5).timeout
+	_go(Vector2(154, 106) * 16.0)
+	await create_timer(0.5).timeout
+	check(home.wall_at(gap) == &"" and not home.is_roofed(h.get_center()) and home.pieces.values().all(func(q: Dictionary) -> bool: return q["node"] == null or not h.has_point(Vector2i(q["key"].x, q["key"].y)) or (q["node"] as Node2D).visible), "from inside a wall comes down; the roof goes, and all that is in the house is seen")
 	print("FOLK TEST: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
 	quit(bad)

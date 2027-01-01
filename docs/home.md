@@ -80,3 +80,10 @@ PixelLab, `assets/art/home/SOURCE.md`; walls, floors, doors and rugs drawn there
 ## The farm's pieces
 
 Walls of field stone, wattle, the barn, carts, lantern posts and the rest: docs/farm.md. The old `fence` is called Rail Fence now.
+
+## What a tool can take down
+
+- The town's pieces (`Home.towns`, `Fort.towns`: whatever `HomeStarter.raise_town`, the first bridges and `Fort._raise_starter` put down) stay: the axe rings off
+  ("This is not mine."), nothing of his replaces them, and what an older game lacks of them stands again when it is loaded.
+- His own: walls and doors of a closed house only from inside (`_holds`), everything else as before. A house with a hole in it loses its roof, and then
+  everything in it is drawn (`_raise_roofs`).

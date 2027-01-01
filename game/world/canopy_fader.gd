@@ -16,6 +16,7 @@ var _asked: float = 0.0 # s it stays thin for somebody else
 
 
 func _ready() -> void:
+	visible = false # (nothing of it is to be painted)
 	body_entered.connect(func(b: Node2D) -> void: _bodies.append(b); set_physics_process(true))
 	body_exited.connect(func(b: Node2D) -> void: _bodies.erase(b))
 	collision_layer = SeeThrough.CANOPY

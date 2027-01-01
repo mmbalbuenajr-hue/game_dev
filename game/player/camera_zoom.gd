@@ -72,6 +72,11 @@ static func faces_giant() -> bool:
 	return is_instance_valid(giant) and giant.is_inside_tree()
 
 
+## The view while a giant is after him: one step out, where a step is a small one and the PC can do it (on a small window it would be four times the land).
+func _before_giant() -> float:
+	return _nearest(0.72) if roundi(Graphics.pixels(get_viewport())) > 2 and Graphics.level() != Graphics.Level.LOW else goal
+
+
 ## How far the view is moved so that he and the giant's head are both in it (whole px, gliding).
 static func toward_giant(from: Vector2, delta: float) -> Vector2:
 	var to := Vector2.ZERO
@@ -124,7 +129,7 @@ func _process(delta: float) -> void:
 		_save_left -= delta
 		if _save_left <= 0.0:
 			GameSettings.set_zoom(goal)
-	var to := sky(Graphics.pixels(get_viewport())) if aloft else (_nearest(NEAREST) if close else (minf(goal, _nearest(0.72)) if faces_giant() else goal))
+	var to := sky(Graphics.pixels(get_viewport())) if aloft else (_nearest(NEAREST) if close else (minf(goal, _before_giant()) if faces_giant() else goal))
 	if now == to:
 		_soaring = aloft or close
 		return

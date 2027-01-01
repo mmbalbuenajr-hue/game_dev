@@ -32,3 +32,5 @@ func _process(delta: float) -> void:
 func _apply() -> void:
 	_day.volume_db = volume_db + linear_to_db(maxf(1.0 - night_mix, 0.0001))
 	_night.volume_db = volume_db + linear_to_db(maxf(night_mix, 0.0001))
+	_day.stream_paused = night_mix >= 1.0 # (nobody hears it, and unpacking it costs)
+	_night.stream_paused = night_mix <= 0.0

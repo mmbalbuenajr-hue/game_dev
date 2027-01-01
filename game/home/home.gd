@@ -46,6 +46,10 @@ var _roofed: Dictionary = {}
 var _front: Dictionary = {} # wall tiles between us and a room
 var _dirty: bool = false
 var _cut: float = 0.0 # of the house he is in: 0 its near walls and roof stand, 1 they are cut down
+## What stands in the town since the first day and isn't his: key -> [id, turn]. No tool of his takes it down (strike), and what an older game
+## lacks of it stands again when it is loaded.
+var towns: Dictionary = {}
+var noting: bool = false ## what is put down now is the town's (HomeStarter.raise_town)
 var houses: Array[Dictionary] = [] ## every closed house: {tiles, fronts: [wall tiles], roofs: [Roof], cut}
 var _house_of: Dictionary = {} # tile -> its place in `houses`
 var _rained: int = -1 # the house the weather was last kept out of
@@ -110,7 +114,9 @@ func _ready() -> void:
 		var fort := get_tree().get_first_node_in_group(&"fort") as Fort
 		fort.batch(true)
 		HomeStarter.furnish(self)
+		noting = true
 		Bridge.raise_first(self)
+		noting = false
 		fort.batch(false)
 
 
@@ -265,6 +271,12 @@ func _raise_roofs() -> void:
 	for h in houses:
 		for r: Roof in h["roofs"]:
 			r.queue_free()
+		for t: Vector2i in h["tiles"]: # (if it is open to the sky now, all that is in it must be seen)
+			for layer: int in [Furnishing.Layer.WALL, Furnishing.Layer.THING, Furnishing.Layer.HUNG]:
+				if _at[layer].has(t):
+					(pieces[_at[layer][t]]["node"] as Node2D).visible = true
+					if not _roofed.has(t) and layer == Furnishing.Layer.HUNG:
+						(pieces[_at[layer][t]]["node"] as Node2D).modulate.a = 1.0
 		if float(h["cut"]) > 0.0:
 			open[(h["tiles"] as Dictionary).keys()[0]] = h["cut"]
 	houses.clear()
@@ -494,6 +506,8 @@ func why_not(data: Furnishing, origin: Vector2i) -> String:
 	for t in tiles:
 		if _at[layer].has(t):
 			var old: Dictionary = pieces[_at[layer][t]]
+			if towns.has(_at[layer][t]):
+				return "NOT YOURS"
 			var swap: bool = layer in [Furnishing.Layer.FLOOR, Furnishing.Layer.WALL] and old["id"] != data.id
 			if not swap:
 				return "TAKEN"
@@ -575,6 +589,38 @@ func build(id: StringName, origin: Vector2i, turn: int = 0) -> bool:
 	return true
 
 
+const YARD := 16 ## tiles
+var _yards: Dictionary = {} # block of tiles -> the Node2D its pieces stand in, hidden while it is out of sight
+var _sees: bool = true ## one of them is in sight
+var _seen_from := Rect2()
+var _due: float = 0.0
+
+
+## Where a piece of that tile stands in the tree: by blocks, so that what is far away can be passed over as a whole.
+func _yard(tile: Vector2i) -> Node2D:
+	var key := Vector2i(floori(float(tile.x) / YARD), floori(float(tile.y) / YARD))
+	if not _yards.has(key):
+		var n := Node2D.new()
+		n.name = "Yard_%d_%d" % [key.x, key.y]
+		n.y_sort_enabled = true
+		_entities.add_child(n)
+		_yards[key] = n
+		_seen_from = Rect2()
+	return _yards[key]
+
+
+func _look_over(view: Rect2) -> void:
+	if view.position.distance_to(_seen_from.position) < 8.0 and view.size.is_equal_approx(_seen_from.size):
+		return
+	_seen_from = view
+	var reach := Wilds.seen_ground(view)
+	_sees = false
+	for key: Vector2i in _yards:
+		var on := reach.intersects(Rect2(Vector2(key * YARD * TILE), Vector2(YARD, YARD) * TILE))
+		(_yards[key] as Node2D).visible = on
+		_sees = _sees or on
+
+
 ## Sets a piece without asking (the town's house, loading, co-op).
 ## `fuel`: a Lamp's save_state, or null for a fire nobody has fed yet.
 func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], fuel: Variant = null) -> void:
@@ -591,6 +637,8 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 	var p := {"id": id, "data": data, "turn": posmod(turn, maxi(data.pics.size(), 1)), "hits": HITS, "node": null, "body": null,
 		"lamp": null, "store": null, "open": false, "key": key}
 	pieces[key] = p
+	if noting:
+		towns[key] = [id, turn]
 	for t in tiles_of(data, origin):
 		_at[layer][t] = key
 	var rect := _rect_of(data, origin)
@@ -617,7 +665,7 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 		Furnishing.Layer.WALL:
 			node.position = rect.position + Vector2(0, TILE - (0.46 if data.wall == &"window" else 0.5)) # (a window's shutters lie over the wall beside it)
 			node.draw.connect(func() -> void: _draw_wall(node, origin))
-			_entities.add_child(node)
+			_yard(origin).add_child(node)
 			p["body"] = _make_body(rect)
 			_dirty = true
 			for t: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
@@ -627,7 +675,7 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 		Furnishing.Layer.THING:
 			node.position = Vector2(rect.get_center().x, rect.end.y - 1.5 if data.solid or data.use == &"pen_gate" else rect.position.y)
 			node.draw.connect(func() -> void: _draw_thing(node, p, rect))
-			_entities.add_child(node)
+			_yard(origin).add_child(node)
 			if data.use == &"scarecrow":
 				var cloth := ScarecrowCloth.new()
 				cloth.position = Vector2(-18, rect.end.y - node.position.y - 34.0)
@@ -653,11 +701,11 @@ func put(id: StringName, origin: Vector2i, turn: int = 0, contents: Array = [], 
 		Furnishing.Layer.HUNG:
 			node.position = Vector2(rect.get_center().x, rect.end.y + 0.3)
 			node.draw.connect(func() -> void: _draw_hung(node, p))
-			_entities.add_child(node)
+			_yard(origin).add_child(node)
 		Furnishing.Layer.COVER:
 			node.position = Vector2(rect.get_center().x, rect.end.y - 0.7)
 			node.draw.connect(func() -> void: _draw_cover(node, p, rect))
-			_entities.add_child(node)
+			_yard(origin).add_child(node)
 			var half := rect.size.x / 2.0 - 5.0
 			p["body"] = _make_body(Rect2(rect.get_center() + Vector2(-half - 3, rect.size.y / 2.0 - 5), Vector2(6, 4)))
 			var other := ((p["body"] as Node).get_child(0) as CollisionShape2D).duplicate() as CollisionShape2D
@@ -970,6 +1018,7 @@ func _make_body(rect: Rect2) -> StaticBody2D:
 	shape.shape = box
 	shape.position = rect.get_center()
 	body.add_child(shape)
+	body.visible = false # (nothing to paint)
 	_entities.add_child(body)
 	return body
 
@@ -1038,6 +1087,23 @@ func _on_tool_used(item: ItemData, at: Vector2) -> void:
 		strike(tile_at(at), [Furnishing.Layer.RUG, Furnishing.Layer.FLOOR])
 
 
+## The walls and doors of a closed house come down only from inside: a stray blow from the yard must not open its roof.
+func _holds(tile: Vector2i) -> bool:
+	var him := _player()
+	return wall_at(tile) != &"" and _roofed.has(tile) and him != null and _house_of.get(tile, -1) != _house_of.get(tile_at(him.global_position), -2)
+
+
+var _said_at: int = -10000
+
+
+## It rings and stays; he says why, now and then.
+func _refuse(tile: Vector2i, why: String) -> void:
+	_sound(&"tool_clink", Vector2(tile * TILE) + Vector2(8, 8))
+	if Time.get_ticks_msec() - _said_at > 6000:
+		_said_at = Time.get_ticks_msec()
+		SpeechBubble.say(_player(), why, 60.0, 2.0)
+
+
 ## A stroke at a tile: the first of the layers that has something there. True if it hit.
 func strike(tile: Vector2i, layers: Array) -> bool:
 	for layer: int in layers:
@@ -1045,6 +1111,12 @@ func strike(tile: Vector2i, layers: Array) -> bool:
 			continue
 		var key: Vector3i = _at[layer][tile]
 		var p: Dictionary = pieces[key]
+		if towns.has(key):
+			_refuse(tile, "This is not mine.")
+			return true
+		if layer == Furnishing.Layer.WALL and _holds(tile):
+			_refuse(tile, "I can only take this down from inside.")
+			return true
 		p["hits"] = int(p["hits"]) - 1
 		var at := Vector2(tile * TILE) + Vector2(8, 8)
 		var node := p["node"] as Node2D
@@ -1280,7 +1352,13 @@ func _process(delta: float) -> void:
 	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	for m in _clips:
 		m.set_shader_parameter(&"view", Vector4(view.position.x, view.position.y, view.size.x, view.size.y))
+	_look_over(view)
 	var data := _held()
+	_due += delta
+	if not _sees and data == null and _due < 0.25: # no house anywhere near
+		return
+	delta = _due
+	_due = 0.0
 	var before := _plan
 	if data == null or Coop.is_paused(get_tree()):
 		_plan = {}
@@ -1901,6 +1979,11 @@ func load_state(state: Dictionary) -> void:
 		Bridge.raise_first(self)
 	if not state.has("fields") and state.has("town"): # from before the fields had a fence
 		HomeStarter.fence_fields(self)
+	for key: Vector3i in towns: # what was knocked out of the town's houses in an older game
+		var data := kind(towns[key][0])
+		if not tiles_of(data, Vector2i(key.x, key.y)).any(func(t: Vector2i) -> bool: return _at[key.z].has(t)):
+			put(towns[key][0], Vector2i(key.x, key.y), towns[key][1])
+			stock_fire(Vector2i(key.x, key.y), data)
 	_find_places()
 	_move_in(left)
 	fort.batch(false)

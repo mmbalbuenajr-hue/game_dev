@@ -81,9 +81,18 @@ var crushes: bool = true
 
 
 func _ready() -> void:
+	hide_shapes(self)
 	var seasons := Seasons.of(get_tree())
 	if seasons and seasons.is_node_ready(): # put there later (a stump, a young tree): in the season's colours
 		seasons.dress(sprite as Sprite2D)
+
+
+## What only the physics needs isn't there for the painter: every picture he would go past thousands of shapes that show nothing. (They work all the same.)
+static func hide_shapes(of: Node) -> void:
+	for c in of.get_children():
+		if c is CollisionObject2D or c is CPUParticles2D and not (c as CPUParticles2D).emitting:
+			(c as CanvasItem).visible = false
+			c.set_process_internal(false) # (or it would wait for ever to be seen)
 
 
 ## True if `used_tool` can break it: &"axe" / &"pickaxe" / &"hoe" / &"shovel" for tools,

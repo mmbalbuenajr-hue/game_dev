@@ -78,7 +78,7 @@ func _before() -> void:
 		_shown.visible = on
 	if not on:
 		return
-	var view := look.affine_inverse() * root.get_visible_rect()
+	var view := Graphics.whole(root)
 	var from := (view.position - Vector2(EDGE, EDGE)).floor()
 	var size := ((view.size + Vector2(EDGE, EDGE) * 2.0) / 32.0).ceil() * 32.0 # (in steps, or it would be made anew all the time while the view glides closer)
 	if _port.size != Vector2i(size):

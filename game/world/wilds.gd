@@ -45,6 +45,7 @@ var _dying: Array = [] # [node, chunk, row]: chunks let go, a little each frame
 var _bare: Dictionary = {} # cells out here somebody built or dug on
 var _bare_old: float = 0.0
 var _was_flat := false
+var _seen_from := Rect2()
 
 
 static func of(tree: SceneTree) -> Wilds:
@@ -299,6 +300,11 @@ func _process(delta: float) -> void:
 	var winged := him != null and him.mount != null and him.mount.data.flies # (the first pictures are painted before he takes off)
 	_serve(winged)
 	_see(high, winged, delta)
+	var view := _view()
+	if view.position.distance_to(_seen_from.position) > 8.0 or not view.size.is_equal_approx(_seen_from.size):
+		_seen_from = view
+		for key: Vector2i in _chunks:
+			_hide(key)
 	_bury()
 	var until := Time.get_ticks_usec() + int((7.0 if _rush > 0.0 else FRAME_MS) * clampf(delta * 60.0, 1.0, 4.0) * 1000.0) # (more at a time on a slow PC, and when he wants to land)
 	for i in range(_ripe.size() - 1, -1, -1):
@@ -409,8 +415,15 @@ func _see(high: bool, winged: bool, delta: float) -> void:
 		_hide_creatures()
 
 
+## The ground whose things may show in a view: trees stand up into it from below, little hangs in from the sides, nothing from above.
+static func seen_ground(view: Rect2) -> Rect2:
+	var tree := Engine.get_main_loop() as SceneTree
+	var more := Graphics.margin(tree.root) / CameraZoom.now
+	return view.grow_individual(80.0 + more.x, 24.0 + more.y, 80.0 + more.x, 175.0 + more.y)
+
+
 func _hide(key: Vector2i) -> void:
-	(_chunks[key] as Node2D).visible = not far.flat
+	(_chunks[key] as Node2D).visible = not far.flat and seen_ground(_view()).intersects(chunk_rect(key))
 	if _lilies.has(key):
 		(_lilies[key] as Node2D).visible = not far.flat
 

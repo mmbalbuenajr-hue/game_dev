@@ -32,6 +32,7 @@ var _bodies: Array[Node2D] = []
 
 
 func _ready() -> void:
+	visible = false # (nothing of it is to be painted)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	set_physics_process(false)
@@ -46,6 +47,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if not burst_path.is_empty():
 		var burst := get_node_or_null(burst_path) as CPUParticles2D
 		if burst:
+			burst.visible = true
 			burst.restart()
 	play_sound()
 	if bend > 0.0 or kick > 0.0:
@@ -61,6 +63,7 @@ func nudge(direction: float, strength: float = 1.0) -> void:
 	if not burst_path.is_empty():
 		var burst := get_node_or_null(burst_path) as CPUParticles2D
 		if burst:
+			burst.visible = true
 			burst.restart()
 	set_physics_process(true)
 

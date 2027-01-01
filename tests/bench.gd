@@ -1,7 +1,9 @@
 extends SceneTree
 ## Where the time goes: runs through town, forest and a goblin fight and prints the frame times and the dearest scripts. Best without a picture:
-##   godot --headless --fixed-fps 60 --path . --script res://tests/bench.gd [-- town|wild|fight]
+##   godot --headless --fixed-fps 60 --path . --script res://tests/bench.gd [-- town|wild|fight|boss]
 ## Each script's _process / _physics_process is called once more by hand (with no time passed) and timed, so the numbers are close, not exact.
+
+const BOSS := "res://data/monsters/orc_overlord.tres"
 
 var player: Player
 var where: String = ""
@@ -19,7 +21,7 @@ func _run() -> void:
 	player.max_health = 99999.0
 	player.health = 99999.0
 	var want := OS.get_cmdline_user_args()
-	for place: String in ["town", "wild", "fight"]:
+	for place: String in ["town", "wild", "fight", "boss"]:
 		if want.is_empty() or want[0] == "plain" or place in want:
 			where = place
 			await call("_" + place)
@@ -49,6 +51,32 @@ func _wild() -> void:
 		Input.action_press("sprint")
 		_run_way(Vector2.RIGHT if fmod(t, 6.0) < 3.0 else Vector2(1, 1).normalized()))
 	Input.action_release("sprint")
+	_run_way(Vector2.ZERO)
+
+
+## A giant in its lair, he cuts at it and uses his skills.
+func _boss() -> void:
+	player.global_position = Vector2(100, 232) * 16.0 + Vector2(-60, 200)
+	player.reset_physics_interpolation()
+	player.snap_camera()
+	await create_timer(3.0).timeout
+	player.set_combat_stance(true, false)
+	var spawner := get_first_node_in_group(&"monster_spawner") as MonsterSpawner
+	var giant: Monster = spawner.spawn(load(BOSS), player.global_position + Vector2(90, -40))
+	var swings := [0]
+	await _measure(25.0, func(_t: float) -> void:
+		if not is_instance_valid(giant) or giant.state == Monster.State.DEAD:
+			return
+		giant.health = maxf(giant.health, giant.data.max_health * 0.3)
+		var to := giant.global_position - player.global_position
+		_run_way(to.normalized() if to.length() > 50.0 else Vector2.ZERO)
+		if to.length() < 70.0 and not player.is_attacking():
+			swings[0] += 1
+			if swings[0] % 3 == 0:
+				player._skill_rest.clear()
+				player.use_skill(swings[0] / 3 % 10, giant.global_position)
+			else:
+				player.combat_input(&"light", giant.global_position))
 	_run_way(Vector2.ZERO)
 
 

@@ -3,9 +3,6 @@ extends Node2D
 ## The scattered props sit in chunks (group map_chunk, meta chunk_rect, made by the build script);
 ## only the chunks near the camera are visible, which keeps the big map cheap to draw.
 
-## How far past the screen edge chunks stay visible (tall trees reach above their chunk).
-const CHUNK_MARGIN := 160.0
-
 const LIT_BLOCK := 8 ## tiles: the ground is drawn in blocks of so many, and a light costs time on every block it touches
 
 @onready var ground: TileMapLayer = $Ground
@@ -57,6 +54,6 @@ func _process(_delta: float) -> void:
 	if view.position.distance_to(_last_view.position) < 8.0 and view.size.is_equal_approx(_last_view.size):
 		return
 	_last_view = view
-	var reach := view.grow(CHUNK_MARGIN)
+	var reach := Wilds.seen_ground(view)
 	for chunk in _chunks:
 		chunk.visible = reach.intersects(chunk.get_meta(&"chunk_rect"))

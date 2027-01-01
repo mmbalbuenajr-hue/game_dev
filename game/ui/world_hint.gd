@@ -30,9 +30,11 @@ static func attach(owner_node: Node2D, draw_callback: Callable) -> Node2D:
 
 func _process(_delta: float) -> void:
 	if anchor and is_instance_valid(anchor):
-		if not anchor is Player:
-			var him := get_tree().get_first_node_in_group(&"player") as Player
-			visible = him == null or not him.is_flying() # (from up there nothing is in reach)
+		var him := get_tree().get_first_node_in_group(&"player") as Player
+		if him and him != anchor: # (from up there nothing is in reach; and each one in sight is a canvas of its own to paint)
+			visible = not him.is_flying() and (anchor.global_position == Vector2.ZERO or him.global_position.distance_to(anchor.global_position) < 560.0 * CameraZoom.wide())
+			if not visible:
+				return
 		pen.position = (anchor.global_position - Vector2(0, (anchor as Player).lift if anchor is Player else 0.0)).round()
 
 

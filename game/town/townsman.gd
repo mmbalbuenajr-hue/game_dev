@@ -121,13 +121,36 @@ func _start_place() -> Vector2:
 
 # ---------------------------------------------------------------- his day
 
+var _due: float = randf() * 0.05
+var _unasked: bool = true
+
+
+## What is only for the eye stands still while nobody is near: his body's pieces, the water on him.
+func _rest_looks(on: bool) -> void:
+	for n in knight.find_children("*", "", true, false):
+		if n is CharacterRig or n is Wading or n is Soaking:
+			n.set_process(on)
+	knight.set_process(on)
+	if on:
+		knight.rig.refresh()
+
+
 func _process(delta: float) -> void:
+	_due += delta
+	if not knight.visible and _due < 0.05: # far from everybody his day goes on in longer steps
+		return
+	delta = _due
+	_due = 0.0
 	cross = maxf(cross - delta, 0.0)
 	sour = maxf(sour - delta, 0.0)
 	_talk_hint()
 	_drink()
 	_place_load()
+	var was_seen := knight.visible
 	knight.visible = Coop.players(get_tree()).any(func(p: Player) -> bool: return p.global_position.distance_to(knight.position) < FAR * CameraZoom.wide())
+	if was_seen != knight.visible or _unasked:
+		_unasked = false
+		_rest_looks(knight.visible)
 	if Coop.guest():
 		if _goal != Vector2.INF:
 			knight.position = knight.position.lerp(_goal, 1.0 - exp(-12.0 * delta))

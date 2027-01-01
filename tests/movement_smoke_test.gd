@@ -7017,6 +7017,11 @@ func _home_checks() -> void:
 	_check(fort.why_not(&"wall", Vector2i(55, 67)) != "", "a log wall can't go through the house")
 	var walls := player.inventory.count_of(load(Home.ITEM % &"wall") as ItemData)
 	_check(not home.take_away(Vector3i(a.x + 1, a.y, Furnishing.Layer.WALL)), "a wall with something on it stays")
+	home._settle()
+	home.strike(a, [Furnishing.Layer.WALL])
+	home.strike(a, [Furnishing.Layer.WALL])
+	_check(home.wall_at(a) == &"wall", "from outside a closed house's wall holds")
+	player.global_position = Vector2(a * 16) + Vector2(40, 40)
 	for i in Home.HITS:
 		home.strike(a, [Furnishing.Layer.THING, Furnishing.Layer.HUNG, Furnishing.Layer.WALL])
 	await _frames(2)

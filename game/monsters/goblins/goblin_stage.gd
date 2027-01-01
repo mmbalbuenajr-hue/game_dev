@@ -8,6 +8,7 @@ const FINE := 4.0
 var UNIT := 80 ## px of the world, a square; the big ones have two by two
 var COLS := 5
 var MOST := 24 ## rows
+const STEP: Array[float] = [0.03, 0.015, 0.0] ## s between two paintings of them all (Graphics: the whole sheet is painted for one who moves)
 var fine: float = FINE
 
 var _inner: SubViewport
@@ -144,8 +145,13 @@ func count() -> int:
 	return _count
 
 
-func _process(_delta: float) -> void:
-	if _dirty:
+var _rested: float = 0.0
+
+
+func _process(delta: float) -> void:
+	_rested += delta
+	if _dirty and _rested >= STEP[Graphics.of(&"life")]:
+		_rested = 0.0
 		_dirty = false
 		_inner.render_target_update_mode = SubViewport.UPDATE_ONCE
 		_outer.render_target_update_mode = SubViewport.UPDATE_ONCE
