@@ -1,5 +1,5 @@
 class_name DuelLobby
-extends MenuPage
+extends PanelPage
 ## "What shall we play?" (co-op, docs/conquest.md "More than two"): the hunter chooses the kind of game (ConquestBook.Mode) and who sits
 ## on each seat, other hunters or townsfolk, then asks the hunters (ConquestDuels.invite). At least two hunters play. Opened from the
 ## talk with another hunter (HunterTalk) and from the co-op page; in the HUD, made by Main; group duel_lobby.
@@ -277,8 +277,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.025, 0.03, 0.62))
 	draw_set_transform(_off())
 	UiFrame.gilded(self, FRAME)
-	var ribbon := Vector2(320 - SettingsMenu.RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
-	draw_texture(SettingsMenu.RIBBON, ribbon)
+	var ribbon := Vector2(320 - UiFrame.WIDE_RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
+	draw_texture(UiFrame.WIDE_RIBBON, ribbon)
 	FigurineArt.write_mid(self, "Crown & Conquest", Vector2(320, ribbon.y + 12), 14, UiFrame.INK)
 	for i in 4:
 		_draw_kind(i)
@@ -301,7 +301,7 @@ func _draw() -> void:
 		var tex: Texture2D = ConquestClub.of(get_tree()).town.man(StringName(f[0])).data.portrait
 		draw_texture_rect(tex, Rect2(r.position + Vector2(0.33, 0.33), Vector2(FACE, FACE)), false, Color.WHITE if can else Color(0.3, 0.28, 0.28))
 		draw_rect(r, Color("f0d28a") if sits or hot else Color("6b5230"), false, 1.0)
-	FigurineArt.write(self, "Who plays here?", Vector2(74, 204), 12, MenuPage.GOLD)
+	FigurineArt.write(self, "Who plays here?", Vector2(74, 204), 12, PanelPage.GOLD)
 	_draw_about(over)
 	for b: Array in _buttons():
 		var on: bool = b[0] == "ask" and wrong() == ""
@@ -331,7 +331,7 @@ func _draw_kind(i: int) -> void:
 		for x in rules.board.x:
 			var c := Vector2i(x, y)
 			draw_rect(Rect2((from + Vector2(x + 0.5 * (y & 1), y) * step).floor(), step - Vector2(1, 1)), inks[whose[c]] if whose.has(c) else Color(0.55, 0.47, 0.36, 0.28))
-	FigurineArt.write_mid(self, KINDS[i], Vector2(r.get_center().x, r.end.y - 6), 12, LIT_ if on or hot else MenuPage.CREAM)
+	FigurineArt.write_mid(self, KINDS[i], Vector2(r.get_center().x, r.end.y - 6), 12, LIT_ if on or hot else PanelPage.CREAM)
 
 
 func _draw_seat(i: int) -> void:
@@ -360,9 +360,9 @@ func _draw_seat(i: int) -> void:
 	var called := "Nobody yet" if who == null else "You" if i == 0 else _duels().name_of(who)
 	FigurineArt.write(self, called, Vector2(x, r.position.y + 24), ConquestScreen.fit(called, 14, room), ink.lightened(0.35))
 	var part := "" if i == 0 else ("With you" if rules.teams[i] == rules.teams[0] else "Against you")
-	FigurineArt.write(self, part, Vector2(x, r.position.y + 37), ConquestScreen.fit(part, 11, room), MenuPage.DIM)
+	FigurineArt.write(self, part, Vector2(x, r.position.y + 37), ConquestScreen.fit(part, 11, room), PanelPage.DIM)
 	if i == chosen:
-		FigurineArt.write(self, "Choose below", Vector2(x, r.position.y + 49), ConquestScreen.fit("Choose below", 11, room), MenuPage.GOLD)
+		FigurineArt.write(self, "Choose below", Vector2(x, r.position.y + 49), ConquestScreen.fit("Choose below", 11, room), PanelPage.GOLD)
 
 
 ## The one he points at, or what is wrong.
@@ -373,13 +373,13 @@ func _draw_about(who: Variant) -> void:
 	var at := r.position + Vector2(8, 15)
 	if who == null:
 		var words := _note if _note != "" else wrong()
-		FigurineArt.passage(self, words if words != "" else "Each brings an army: up to %d figurines, %d points." % [ConquestBook.rules_for(mode).max_units, ConquestBook.rules_for(mode).budget], at, r.size.x - 16, 12, MenuPage.CREAM if words == "" else Color("f0a070"), 13.0)
+		FigurineArt.passage(self, words if words != "" else "Each brings an army: up to %d figurines, %d points." % [ConquestBook.rules_for(mode).max_units, ConquestBook.rules_for(mode).budget], at, r.size.x - 16, 12, PanelPage.CREAM if words == "" else Color("f0a070"), 13.0)
 		return
 	FigurineArt.write(self, _duels().name_of(who), at, 14, LIT_)
 	if who is int:
-		FigurineArt.write(self, "A hunter like you", at + Vector2(0, 14), 12, MenuPage.CREAM)
+		FigurineArt.write(self, "A hunter like you", at + Vector2(0, 14), 12, PanelPage.CREAM)
 		return
 	var m := ConquestClub.of(get_tree()).town.man(StringName(who))
-	FigurineArt.write(self, m.data.trade, at + Vector2(0, 14), 12, MenuPage.CREAM)
+	FigurineArt.write(self, m.data.trade, at + Vector2(0, 14), 12, PanelPage.CREAM)
 	var why := why_not(who)
-	FigurineArt.passage(self, why if why != "" else PLAYS[ConquestClub.of(get_tree()).profile(StringName(who)).skill], at + Vector2(0, 28), r.size.x - 16, 12, Color("f0a070") if why != "" else MenuPage.GOLD, 13.0)
+	FigurineArt.passage(self, why if why != "" else PLAYS[ConquestClub.of(get_tree()).profile(StringName(who)).skill], at + Vector2(0, 28), r.size.x - 16, 12, Color("f0a070") if why != "" else PanelPage.GOLD, 13.0)

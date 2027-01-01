@@ -16,7 +16,7 @@ var _saves: SaveGame
 
 
 func title() -> String:
-	return "SAVE DATA"
+	return "Save Data"
 
 
 func icon() -> String:
@@ -35,7 +35,7 @@ func hint() -> String:
 
 
 func keys() -> Array:
-	return [["W", ""], ["S", "SLOT"], ["A", ""], ["D", "SAVE / LOAD"], ["F", "CONFIRM"]]
+	return [["W", ""], ["S", "Slot"], ["A", ""], ["D", "Save / load"], ["F", "Confirm"]]
 
 
 func opened() -> void:
@@ -118,19 +118,19 @@ func _draw() -> void:
 	for i in SaveGame.SLOTS:
 		var r := Rect2(16, TOP + i * ROW_H, size.x - 32, ROW_H - 7)
 		var on := i + 1 == slot
-		plate(r, Color(0.03, 0.035, 0.045, 0.75), GOLD if on else LINE)
+		plate(r, Color(0.03, 0.027, 0.024, 0.72), GOLD if on else LINE)
 		if on:
-			lit_bar(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 16)))
-		text("SLOT %d" % (i + 1), r.position + Vector2(9, 12), LIT if on else CREAM)
+			lit_bar(Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, 15)))
+		text("Slot %d" % (i + 1), r.position + Vector2(10, 14.5), LIT if on else CREAM, 14)
 		var s := _slots[i] if i < _slots.size() else {}
 		if s.is_empty():
-			text("EMPTY", r.position + Vector2(9, 40), FAINT)
+			text("Empty", r.position + Vector2(9, 40), FAINT)
 		else:
-			text_right(String(s["saved_at"]).left(16), Vector2(r.end.x - 9, r.position.y + 12), CREAM if on else DIM)
-			text("DAY %d" % int(s["day"]), r.position + Vector2(9, 31), LIT)
-			text("%s, %s" % [String(s["season"]).replace("_", " ").to_upper(), String(s["phase"]).to_upper()], r.position + Vector2(56, 31), CREAM)
+			text_right(String(s["saved_at"]).left(16), Vector2(r.end.x - 10, r.position.y + 14), CREAM if on else DIM)
+			text("Day %d" % int(s["day"]), r.position + Vector2(10, 32), LIT, 14)
+			text("%s, %s" % [HudArt.plain(String(s["season"]).replace("_", " ")), s["phase"]], r.position + Vector2(56, 32), CREAM)
 			text(String(s["place"]), r.position + Vector2(9, 44), CREAM)
-			text("PLAYED %s" % _time(float(s["play_seconds"])), r.position + Vector2(9, 57), DIM)
+			text("Played %s" % _time(float(s["play_seconds"])), r.position + Vector2(9, 57), DIM)
 			var gear: Array = s.get("gear", [])
 			for g in gear.size():
 				var item := SaveGame.resource(String(gear[g])) as ItemData
@@ -141,13 +141,11 @@ func _draw() -> void:
 		for b in 2:
 			var box := Rect2(Vector2(r.end.x - BUTTON.x - 9, r.position.y + 21 + b * 21), BUTTON)
 			add_row(box)
-			_button(box, "LOAD" if b == 1 else "SAVE", on and loading == (b == 1), b == 0 or not s.is_empty())
+			_button(box, "Load" if b == 1 else "Save", on and loading == (b == 1), b == 0 or not s.is_empty())
 
 
 func _button(r: Rect2, label: String, on: bool, usable: bool) -> void:
-	plate(r, Color(0.5, 0.33, 0.16, 0.95) if on else Color(0.09, 0.09, 0.1, 0.9), GOLD if on else LINE)
-	text_mid("SURE?" if on and _ask else label, Vector2(r.get_center().x, r.position.y + 11),
-		(LIT if on else CREAM) if usable else FAINT)
+	button(r, "Sure?" if on and _ask else label, on, usable)
 
 
 static func _time(seconds: float) -> String:

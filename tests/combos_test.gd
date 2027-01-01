@@ -146,7 +146,7 @@ func _keys() -> void:
 	for p in (root.find_child("SettingsMenu", true, false) as SettingsMenu).pages:
 		if p is KeysPage:
 			page = p
-	_check(page != null and page.title() == "KEYS", "a page of the menu for them")
+	_check(page != null and page.title() == "Keys", "a page of the menu for them")
 
 
 func _trees() -> void:

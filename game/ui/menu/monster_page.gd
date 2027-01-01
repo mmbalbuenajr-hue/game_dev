@@ -8,7 +8,7 @@ const LIST_W := 122.0
 const ROW_H := 12.0
 const ROWS := 12 ## kinds the list shows at once
 const ELEMENTS: Array[StringName] = [&"slash", &"blunt", &"pierce", &"fire", &"frost", &"lightning", &"earth", &"holy", &"dark", &"blood", &"nature", &"wind", &"bone", &"poison", &"water"]
-const SHORT := {&"lightning": "STORM", &"holy": "LIGHT", &"dark": "SHADOW"} ## as Elements calls them
+const SHORT := {&"lightning": "Storm", &"holy": "Light", &"dark": "Shadow"} ## as Elements calls them
 ## Damage multiplier from -> how many pips (under the last: it shrugs it off).
 const PIPS: Array = [[1.75, 3], [1.15, 2], [0.95, 1]]
 const FACINGS: Array[StringName] = [&"south", &"east", &"north", &"west"]
@@ -24,7 +24,7 @@ var _book: Bestiary
 
 
 func title() -> String:
-	return "BOOK OF MONSTERS"
+	return "Book of Monsters"
 
 
 func icon() -> String:
@@ -38,7 +38,7 @@ func hint() -> String:
 
 
 func keys() -> Array:
-	return [["W", ""], ["S", "TURN PAGE"]]
+	return [["W", ""], ["S", "Turn page"]]
 
 
 func opened() -> void:
@@ -82,7 +82,7 @@ func _draw() -> void:
 	_rows.clear()
 	if _book == null:
 		return
-	heading("WHISPERWOOD", Vector2(14, 20), LIST_W)
+	heading("Whisperwood", Vector2(14, 20), LIST_W)
 	for i in range(_first, mini(_first + ROWS, _pages.size())):
 		var data := _pages[i]
 		var r := Rect2(14, 27 + (i - _first) * ROW_H, LIST_W, ROW_H - 1)
@@ -93,17 +93,15 @@ func _draw() -> void:
 		else:
 			dashes(Vector2(r.position.x, r.end.y), r.size.x)
 		var known := _book.is_known(data.id)
-		text(data.display_name.to_upper() if known else "? ? ?", r.position + Vector2(8, 9), (LIT if on else CREAM) if known else (CREAM if on else FAINT))
+		text(data.display_name if known else "? ? ?", r.position + Vector2(8, 9), (LIT if on else CREAM) if known else (CREAM if on else FAINT))
 	if _pages.size() > ROWS: # how far down the list is
-		var track := Rect2(8, 27, 2, ROWS * ROW_H)
-		draw_rect(track, LINE)
-		draw_rect(Rect2(8, 27 + track.size.y * _first / _pages.size(), 2, track.size.y * ROWS / _pages.size()), GOLD)
+		scroll_bar(Rect2(7, 27, 3, ROWS * ROW_H), float(_first) / _pages.size(), float(ROWS) / _pages.size())
 	var data := _pages[selected]
-	var page := Rect2(LIST_W + 26, 6, size.x - LIST_W - 38, size.y - 12)
+	var page := Rect2(LIST_W + 26, 11, size.x - LIST_W - 38, size.y - 17)
 	plate(page)
 	if not _book.is_known(data.id):
 		_portrait(data, Rect2(page.position + Vector2(page.size.x / 2.0 - 40, 50), Vector2(80, 70)), false)
-		text_mid("NOT MET YET", Vector2(page.get_center().x, page.position.y + 142), DIM)
+		text_mid("Not met yet", Vector2(page.get_center().x, page.position.y + 142), DIM)
 		return
 	_draw_known(data, page)
 	_draw_drops(data, Vector2(14, size.y - 74))
@@ -113,50 +111,50 @@ func _draw_known(data: MonsterData, page: Rect2) -> void:
 	var x := page.position.x + 10
 	var w := page.size.x - 20
 	var y := page.position.y + 15
-	text(data.display_name.to_upper(), Vector2(x, y), LIT)
+	text(data.display_name, Vector2(x, y + 1), LIT, 16)
 	text_right(data.kind, Vector2(x + w, y), GOLD)
-	draw_rect(Rect2(x, y + 4, w, 1), LINE)
-	_portrait(data, Rect2(x, y + 9, 80, 63), true)
+	dashes(Vector2(x, y + 5), w, Color("8a6a3c"))
+	_portrait(data, Rect2(x, y + 9, 80, 51), true)
 	paragraph(data.lore, Vector2(x + 88, y + 17), w - 88)
-	y += 84
+	y += 72
 	# weaknesses
-	heading("WEAKNESS", Vector2(x, y), w)
+	heading("Weakness", Vector2(x, y), w)
 	y += 5
 	var cell := w / 5.0
 	for i in ELEMENTS.size():
 		var at := Vector2(x + (i % 5) * cell, y + (i / 5) * 19)
 		var n := pips(float(data.multipliers.get(ELEMENTS[i], 1.0)))
 		plate(Rect2(at, Vector2(cell - 3, 18)), Color(0.12, 0.1, 0.08, 0.8), GOLD if n == 3 else LINE)
-		draw_texture(art("icon_" + String(ELEMENTS[i])), at + Vector2(2, 3))
-		text(SHORT.get(ELEMENTS[i], String(ELEMENTS[i]).to_upper()), at + Vector2(15, 8), CREAM if n > 0 else DIM)
+		sign_of(ELEMENTS[i], Rect2(at + Vector2(1.5, 2), Vector2(14, 14)))
+		text(SHORT.get(ELEMENTS[i], String(ELEMENTS[i]).capitalize()), at + Vector2(17, 9.5), CREAM if n > 0 else DIM, 11)
 		if n == 0:
-			text("RESIST", at + Vector2(15, 17), RED)
+			text("Resist", at + Vector2(18, 16.5), RED)
 		for p in 3 if n > 0 else 0:
-			var c := at + Vector2(18 + p * 8, 14)
+			var c := at + Vector2(21 + p * 8, 13.5)
 			var fill := (GOLD if n < 3 else Color("ff9a3c")) if p < n else Color("2b2824")
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -3), c + Vector2(3, 0), c + Vector2(0, 3), c + Vector2(-3, 0)]), fill)
 	y += 67
 	# strength
-	var facts: Array = [["HEALTH", str(roundi(data.max_health))], ["ATTACK", str(roundi(data.damage))],
-		["ARMOR", str(roundi(data.armor)) if data.armor > 0.0 else "-"], ["SPEED", _speed(data.chase_speed)],
-		["STAGGER AT", str(roundi(data.max_poise))], ["SLAIN", str(_book.slain(data.id))]]
+	var facts: Array = [["Health", str(roundi(data.max_health))], ["Attack", str(roundi(data.damage))],
+		["Armor", str(roundi(data.armor)) if data.armor > 0.0 else "-"], ["Speed", _speed(data.chase_speed)],
+		["Stagger at", str(roundi(data.max_poise))], ["Slain", str(_book.slain(data.id))]]
 	for i in facts.size():
 		var at := Vector2(x + (i % 3) * (w / 3.0), y + floorf(i / 3.0) * 12.0)
 		text(facts[i][0], at, DIM)
 		text_right(facts[i][1], at + Vector2(w / 3.0 - 10, 0), LIT)
 	y += 24
-	text("LIVES IN", Vector2(x, y), DIM)
+	text("Lives in", Vector2(x, y), DIM)
 	text(data.habitat, Vector2(x + 50, y), CREAM)
 	y += 13
-	heading("HUNTER'S ADVICE", Vector2(x, y), w)
+	heading("Hunter's advice", Vector2(x, y), w)
 	paragraph(data.advice, Vector2(x, y + 12), w)
 
 
 ## What it leaves behind, under the list: known once he has slain one.
 func _draw_drops(data: MonsterData, at: Vector2) -> void:
-	heading("DROPS", at, LIST_W)
+	heading("Drops", at, LIST_W)
 	if _book.slain(data.id) == 0:
-		text("SLAY ONE TO LEARN", at + Vector2(0, 16), FAINT)
+		text("Slay one to learn", at + Vector2(0, 16), FAINT)
 		return
 	var y := at.y + 5
 	for i in data.drop_items.size():
@@ -164,13 +162,13 @@ func _draw_drops(data: MonsterData, at: Vector2) -> void:
 		if item == null:
 			continue
 		draw_texture(item.icon, Vector2(at.x, y))
-		text(item.display_name.to_upper(), Vector2(at.x + 20, y + 11), CREAM)
+		text(item.display_name, Vector2(at.x + 20, y + 11), CREAM)
 		text_right("%d%%" % roundi(data.drop_chances[i] * 100.0), Vector2(at.x + LIST_W, y + 11), LIT)
 		y += 16
 
 
 static func _speed(px: float) -> String:
-	return "FAST" if px >= 55.0 else ("STEADY" if px >= 35.0 else "SLOW")
+	return "Fast" if px >= 55.0 else ("Steady" if px >= 35.0 else "Slow")
 
 
 ## The monster in a dark frame, walking on the spot and now and then attacking, turning round; unmet, only

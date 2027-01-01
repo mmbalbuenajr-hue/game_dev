@@ -5,7 +5,7 @@ extends MenuPage
 
 const ROW_H := 15.0
 const LIST_W := 268.0
-const ROLES := {&"sleep": "ASLEEP", &"home": "AT HOME", &"work": "AT WORK", &"market": "AT THE MARKET", &"tavern": "AT THE TAVERN", &"social": "BY THE FIRE WITH THE OTHERS", &"shop": "AT THE MERCHANT'S", &"stroll": "OUT FOR A WALK", &"lend_hand": "HELPING ON THE FARM", &"crops": "CHECKING THE CROPS", &"meal": "AT HIS NOON MEAL", &"feast": "AT THE FEAST", &"watch": "ON THE LAST ROUND"}
+const ROLES := {&"sleep": "asleep", &"home": "at home", &"work": "at work", &"market": "at the market", &"tavern": "at the tavern", &"social": "by the fire with the others", &"shop": "at the merchant's", &"stroll": "out for a walk", &"lend_hand": "helping on the farm", &"crops": "checking the crops", &"meal": "at his noon meal", &"feast": "at the feast", &"watch": "on the last round"}
 const SHOWN := 10 ## how many of them fit; the list moves with the one chosen
 ## The town's year.
 const YEAR := {&"spring": "Spring: seeds go into the ground and the stores fill again.", &"summer": "Summer: the fields and the lake give plenty.",
@@ -19,7 +19,7 @@ var _marks: Dictionary = {}
 
 
 func title() -> String:
-	return "THE TOWN"
+	return "The Town"
 
 
 func icon() -> String:
@@ -38,7 +38,7 @@ func hint() -> String:
 
 
 func keys() -> Array:
-	return [["W", ""], ["S", "CHOOSE"]]
+	return [["W", ""], ["S", "Choose"]]
 
 
 func opened() -> void:
@@ -66,13 +66,13 @@ func hover_row(row: int) -> void:
 func _draw() -> void:
 	_rows.clear()
 	if _town == null:
-		text_mid("NO TOWN HERE", size / 2.0, DIM)
+		text_mid("No town here", size / 2.0, DIM)
 		return
 	var x := 14.0
-	heading("TOWNSFOLK", Vector2(x, 20), LIST_W)
+	heading("Townsfolk", Vector2(x, 20), LIST_W)
 	_top = clampi(_top, selected - SHOWN + 1, selected)
 	var last := mini(_top + SHOWN, _town.men().size())
-	more_marks(Vector2(x + LIST_W - 5, 20), _top > 0, last < _town.men().size())
+	more_marks(Vector2(x + LIST_W - 15, 16), _top > 0, last < _town.men().size())
 	for i in range(_top, last):
 		var m := _town.men()[i]
 		var p := m.person
@@ -83,15 +83,15 @@ func _draw() -> void:
 		else:
 			dashes(Vector2(r.position.x, r.end.y), r.size.x)
 		draw_texture(_marks["happy" if p.happy >= 65.0 else ("fair" if p.happy >= 40.0 else "sad")], r.position + Vector2(3, 1))
-		text(m.data.display_name, r.position + Vector2(18, 10), LIT if i == selected else CREAM)
-		text(m.data.trade.to_upper(), r.position + Vector2(66, 10), DIM if i != selected else GOLD)
+		text(m.data.display_name, r.position + Vector2(18, 11), LIT if i == selected else CREAM)
+		text(m.data.trade, r.position + Vector2(66, 11), DIM if i != selected else GOLD)
 		for k in Settlement.NEEDS.size():
 			var need := Settlement.NEEDS[k]
 			draw_texture(_marks[need], r.position + Vector2(140 + k * 13, 1), Color.WHITE if p.needs[need] else Color(0.32, 0.29, 0.27, 0.6))
-		text_right(str(p.gold), r.position + Vector2(LIST_W - 3, 10), GOLD)
+		text_right(str(p.gold), r.position + Vector2(LIST_W - 3, 11), GOLD)
 	_draw_one(_town.men()[selected], Vector2(x, 31 + SHOWN * ROW_H + 9))
-	_draw_store(&"granary", "GRANARY", Vector2(x + LIST_W + 14, 20), 4)
-	_draw_store(&"stockpile", "STOCKPILE", Vector2(x + LIST_W + 14, 140), 4)
+	_draw_store(&"granary", "Granary", Vector2(x + LIST_W + 14, 20), 4)
+	_draw_store(&"stockpile", "Stockpile", Vector2(x + LIST_W + 14, 140), 4)
 
 
 func _draw_one(m: Townsman, at: Vector2) -> void:
@@ -136,10 +136,10 @@ func _draw_store(use: StringName, called: String, at: Vector2, columns: int) -> 
 	var ids := all.keys()
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return int(all[a]) > int(all[b]))
 	if ids.is_empty():
-		text("EMPTY", at + Vector2(0, 16), RED)
+		text("Empty", at + Vector2(0, 16), RED)
 	for i in mini(ids.size(), columns * 4):
 		var c := at + Vector2((i % columns) * (w / columns), 6 + (i / columns) * 24)
 		var picture := Settlement.item(ids[i]).icon
 		draw_texture(picture, c + Vector2(0, (18 - picture.get_height()) / 2.0).floor())
 		var n := int(all[ids[i]])
-		text(str(n) if n < 1000 else "%dK" % (n / 1000), c + Vector2(18, 14), LIT if n > 5 else RED)
+		text(str(n) if n < 1000 else "%dk" % (n / 1000), c + Vector2(18, 14), LIT if n > 5 else RED)

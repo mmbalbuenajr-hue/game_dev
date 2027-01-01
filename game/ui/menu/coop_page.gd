@@ -3,7 +3,7 @@ extends MenuPage
 ## Playing together (Coop): his name, opening his world to others or joining someone's, and while together
 ## who is here and the addresses the others need. A click on an address copies it.
 
-const FIELD := Vector2(180, 17)
+const FIELD := Vector2(180, 19)
 
 var selected: int = 0
 var _name: LineEdit
@@ -13,8 +13,8 @@ var _copied: String = ""
 
 
 func _ready() -> void:
-	_name = _field("YOUR NAME", 12)
-	_address = _field("HOST'S ADDRESS", 64)
+	_name = _field("Your name", 12)
+	_address = _field("Host's address", 64)
 	_name.text_changed.connect(func(t: String) -> void: Coop.me.set_player_name(t))
 	_name.focus_entered.connect(_select.bind(0))
 	_address.focus_entered.connect(_select.bind(2))
@@ -33,20 +33,20 @@ func _field(hint_text: String, longest: int) -> LineEdit:
 	f.placeholder_text = hint_text
 	f.context_menu_enabled = false
 	f.caret_blink = true
-	f.add_theme_font_override(&"font", UiFrame.FONT)
-	f.add_theme_font_size_override(&"font_size", UiFrame.FONT_SIZE)
+	f.add_theme_font_override(&"font", HudArt.HAND)
+	f.add_theme_font_size_override(&"font_size", 12)
 	f.add_theme_color_override(&"font_color", LIT)
 	f.add_theme_color_override(&"font_placeholder_color", FAINT)
 	f.add_theme_color_override(&"caret_color", GOLD)
-	for state: Array in [[&"normal", LINE], [&"focus", GOLD]]:
+	for state: Array in [[&"normal", Color("6e5230")], [&"focus", GOLD]]:
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.02, 0.022, 0.028, 0.95) if state[0] == &"normal" else Color(0, 0, 0, 0)
+		box.bg_color = Color(0.02, 0.017, 0.014, 0.95) if state[0] == &"normal" else Color(0, 0, 0, 0)
 		box.border_color = state[1]
 		box.set_border_width_all(1)
 		box.content_margin_left = 6
 		box.content_margin_right = 4
-		box.content_margin_top = 1
-		box.content_margin_bottom = 1
+		box.content_margin_top = 0
+		box.content_margin_bottom = 0
 		f.add_theme_stylebox_override(state[0], box)
 	add_child(f)
 	return f
@@ -58,7 +58,7 @@ func _select(i: int) -> void:
 
 
 func title() -> String:
-	return "PLAY TOGETHER"
+	return "Play Together"
 
 
 func icon() -> String:
@@ -76,7 +76,7 @@ func hint() -> String:
 
 
 func keys() -> Array:
-	return [["W", ""], ["S", "CHOOSE"], ["F", "CONFIRM"]] if Coop.available() else []
+	return [["W", ""], ["S", "Choose"], ["F", "Confirm"]] if Coop.available() else []
 
 
 func opened() -> void:
@@ -94,7 +94,7 @@ func _refresh() -> void:
 	_addresses.clear()
 	if Coop.hosting():
 		if Coop.me.public_address.count(".") == 3:
-			_addresses.append([Coop.me.public_address, "OVER THE INTERNET"])
+			_addresses.append([Coop.me.public_address, "Over the internet"])
 		_addresses.append_array(Coop.local_addresses())
 	queue_redraw()
 
@@ -173,7 +173,7 @@ func _join() -> void:
 func _draw() -> void:
 	_rows.clear()
 	if not Coop.available():
-		text_mid("CO-OP NEEDS THE WINDOWS VERSION", Vector2(size.x / 2.0, 104), LIT)
+		text_mid("Co-op needs the Windows version", Vector2(size.x / 2.0, 104), LIT)
 		paragraph("A game in the browser can't open its world to others or join one.", Vector2(84, 124), size.x - 168, DIM)
 		return
 	if Coop.me.mode == Coop.Mode.OFF:
@@ -183,44 +183,44 @@ func _draw() -> void:
 
 
 func _draw_idle() -> void:
-	heading("YOUR NAME", Vector2(16, 20), size.x - 32)
+	heading("Your name", Vector2(16, 20), size.x - 32)
 	_name.position = Vector2(18, 30)
 	_name.size = FIELD
-	add_row(Rect2(16, 28, 200, 21))
+	add_row(Rect2(16, 28, 200, 23))
 	_mark(0, Rect2(_name.position, FIELD))
 	var w := (size.x - 44) / 2.0
 	for i in 2:
 		var box := Rect2(16 + i * (w + 12), 64, w, 128)
 		plate(box)
-		text(["HOST", "JOIN"][i], box.position + Vector2(10, 16), GOLD)
-		draw_rect(Rect2(box.position + Vector2(10, 21), Vector2(w - 20, 1)), LINE)
+		text(["Host", "Join"][i], box.position + Vector2(10, 17), GOLD, 15)
+		dashes(box.position + Vector2(10, 22), w - 20)
 	paragraph("Open the world you are playing. Your friends come to your camp.", Vector2(26, 100), w - 20, CREAM)
-	_button(1, Rect2(26, 164, w - 20, 18), "OPEN MY WORLD")
+	_button(1, Rect2(26, 164, w - 20, 18), "Open my world")
 	var x := 16 + w + 12 + 10
 	paragraph("Enter a friend's world. Type or paste the address they give you.", Vector2(x, 100), w - 20, CREAM)
-	_address.position = Vector2(x, 138)
+	_address.position = Vector2(x, 136)
 	_address.size = Vector2(w - 20, FIELD.y)
 	add_row(Rect2(_address.position, _address.size))
 	_mark(2, Rect2(_address.position, _address.size))
-	_button(3, Rect2(x, 164, w - 20, 18), "JOIN")
+	_button(3, Rect2(x, 164, w - 20, 18), "Join")
 	paragraph("The host saves the world. Each hunter keeps their own gear and gets their own loot.", Vector2(16, 214), size.x - 32, DIM)
 
 
 func _draw_together() -> void:
-	heading("HUNTERS", Vector2(16, 20), size.x - 32)
+	heading("Hunters", Vector2(16, 20), size.x - 32)
 	var y := 36.0
 	for peer: int in Coop.me.roster:
 		var who: Dictionary = Coop.me.roster[peer]
 		draw_rect(Rect2(24, y - 7, 3, 9), Coop.COLORS[int(who["color"]) % Coop.COLORS.size()])
 		text(who["name"], Vector2(33, y), LIT)
-		text("HOST" if peer == 1 else ("" if who["here"] else "ENTERING..."), Vector2(130, y), DIM)
+		text("Host" if peer == 1 else ("" if who["here"] else "Entering..."), Vector2(130, y), DIM)
 		var version := String(who.get("version", "?")) # red: another build than this one
 		text(version, Vector2(192, y), GOLD if version == GameVersion.NUMBER else RED)
 		y += 14
 	if Coop.me.is_joining():
 		text(Coop.me.status, Vector2(24, y), CREAM)
 	if Coop.hosting():
-		heading("GIVE ONE OF THESE TO YOUR FRIENDS", Vector2(16, 108), size.x - 32)
+		heading("Give one of these to your friends", Vector2(16, 108), size.x - 32)
 		y = 114
 		for i in _addresses.size():
 			var r := Rect2(16, y, size.x - 32, 16)
@@ -229,32 +229,30 @@ func _draw_together() -> void:
 				lit_bar(r)
 			text(_addresses[i][0], Vector2(26, y + 11), LIT)
 			text(_addresses[i][1], Vector2(170, y + 11), CREAM)
-			text_right("COPY", Vector2(size.x - 24, y + 11), GOLD if selected == i else FAINT)
+			text_right("Copy", Vector2(size.x - 24, y + 11), GOLD if selected == i else FAINT)
 			y += 17
 		if Coop.me.public_address.begins_with("ASKING"):
 			text(Coop.me.public_address, Vector2(26, y + 12), DIM)
 		elif Coop.me.public_address == "":
 			paragraph("For friends elsewhere: install Tailscale on both PCs.", Vector2(26, y + 12), size.x - 52, DIM)
 	_button(_addresses.size(), Rect2(size.x / 2.0 - 70, size.y - 30, 140, 18),
-		"CLOSE MY WORLD" if Coop.hosting() else ("CANCEL" if Coop.me.is_joining() else "LEAVE"))
+		"Close my world" if Coop.hosting() else ("Cancel" if Coop.me.is_joining() else "Leave"))
 	var row := _addresses.size() + 1
 	y = 36.0
 	for peer: int in Coop.me.roster:
 		if peer in _others():
-			_button(row, Rect2(size.x - 176, y - 10, 160, 13), "PLAY CROWN & CONQUEST")
+			_button(row, Rect2(size.x - 176, y - 10, 160, 13), "Play Crown & Conquest")
 			row += 1
 		y += 14
 	for d in ConquestDuels.of(get_tree()).running:
-		_button(row, Rect2(size.x - 176, y - 10, 160, 13), ("WATCH " + " - ".join(d["names"])).to_upper().left(26))
+		_button(row, Rect2(size.x - 176, y - 10, 160, 13), cut("Watch " + " - ".join(d["names"]), 148.0))
 		row += 1
 		y += 14
 
 
 func _button(row: int, r: Rect2, label: String) -> void:
 	add_row(r)
-	var on := selected == row
-	plate(r, Color(0.5, 0.33, 0.16, 0.95) if on else Color(0.09, 0.09, 0.1, 0.9), GOLD if on else LINE)
-	text_mid(label, Vector2(r.get_center().x, r.position.y + 12), LIT if on else CREAM)
+	button(r, label, selected == row)
 
 
 func _mark(row: int, r: Rect2) -> void:

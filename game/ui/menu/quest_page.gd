@@ -4,7 +4,7 @@ extends MenuPage
 
 
 func title() -> String:
-	return "QUESTS"
+	return "Quests"
 
 
 func icon() -> String:
@@ -28,37 +28,33 @@ func _asked() -> Array:
 
 func _draw() -> void:
 	_rows.clear()
-	var board := Rect2((size.x - (190 if _asked().is_empty() else 286)) / 2.0, 44, 190 if _asked().is_empty() else 286, 118 if _asked().is_empty() else 144).abs()
-	board.position = board.position.floor()
-	for x in [board.position.x + 18, board.end.x - 24]: # posts
-		draw_rect(Rect2(x, board.end.y, 6, 26), Color("2e2118"))
-		draw_rect(Rect2(x, board.end.y, 2, 26), Color("4a3524"))
-	draw_rect(board, Color("14100c"))
-	for i in 7 if _asked().is_empty() else 8: # planks
-		var y := board.position.y + 4 + i * 17
-		draw_rect(Rect2(board.position.x + 4, y, board.size.x - 8, 15), Color("3a2a1c") if i % 2 == 0 else Color("33251a"))
-		draw_rect(Rect2(board.position.x + 4, y, board.size.x - 8, 1), Color("4d3826"))
-	draw_rect(board.grow(-2), Color("6b4e31"), false, 2.0)
-	for at: Vector2 in [Vector2(24, 26), Vector2(150, 22), Vector2(40, 84), Vector2(164, 80), Vector2(96, 18)]: # old nails
-		draw_rect(Rect2(board.position + at, Vector2(2, 2)), Color("8d8a86"))
-	var scrap := Rect2(board.position + Vector2(141, 24), Vector2(20, 13)) # a torn corner left on a nail
-	draw_rect(scrap, Color("b59d72"))
-	draw_rect(Rect2(scrap.position + Vector2(0, 11), Vector2(7, 2)), Color("33251a"))
-	draw_rect(Rect2(scrap.position + Vector2(12, 12), Vector2(5, 1)), Color("33251a"))
+	var board := MenuArt.tex("board")
+	var wide_ := 418.0
+	var at := Vector2((size.x - wide_) / 2.0, 12.0)
+	paint(func(on: CanvasItem) -> void: on.draw_texture_rect(board, Rect2(at, Vector2(wide_, wide_ * board.get_height() / board.get_width())), false))
+	var planks := Rect2(at + Vector2(57, 59), Vector2(307, 134)) # where notes can hang
 	var notes := _asked()
-	if notes.is_empty():
-		text_mid("NO QUESTS YET", board.get_center() + Vector2(0, 3), CREAM)
+	if notes.is_empty(): # one old scrap nobody took down
+		var r := Rect2(planks.get_center() - Vector2(62, 42), Vector2(124, 84))
+		paint(func(on: CanvasItem) -> void: on.draw_texture_rect(MenuArt.tex("note_2"), r, false))
+		_ink("No quests yet", r.get_center() + Vector2(0, 0), 16, true)
+		_ink("Talk to the townsfolk", r.get_center() + Vector2(0, 15), 12, true)
 	for i in mini(notes.size(), 6): # a scrap of parchment each
 		var m: Townsman = notes[i][0]
 		var ask: Dictionary = notes[i][1]
-		var r := Rect2(board.position + Vector2(9 + (i % 3) * 92, 9 + (i / 3) * 66), Vector2(86, 60))
-		draw_rect(Rect2(r.position + Vector2(1, 2), r.size), Color(0, 0, 0, 0.4))
-		draw_rect(r, Color("e6d5ac") if i % 2 == 0 else Color("dccb9f"))
-		draw_rect(Rect2(r.position + Vector2(41, 2), Vector2(3, 3)), Color("8d3a2c"))
-		var it := Settlement.item(ask["item"])
-		draw_texture(it.icon, r.position + Vector2(6, 22))
-		text(String(ask["state"]).trim_suffix(" LEFT"), r.position + Vector2(6, 55), Color("8a2a14"))
-		draw_string(PeoplePage.HAND, r.position + Vector2(6, 15), m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("3a2415"))
-		var words := SpeechBubble.fold(ask["short"], 54.0)
-		for k in mini(words.size(), 3):
-			draw_string(PeoplePage.HAND, r.position + Vector2(26, 27 + k * 9), words[k], HORIZONTAL_ALIGNMENT_LEFT, 60, 11, Color("5a3a24"))
+		var r := Rect2(planks.position + Vector2(5 + (i % 3) * 101 + [0, 2, -2][(i * 2 + i / 3) % 3], (i / 3) * 66 + [1, -1, 2][i % 3]), Vector2(96, 65))
+		paint(func(on: CanvasItem) -> void:
+			on.draw_texture_rect(MenuArt.tex("note_%d" % (i % 3 + 1)), Rect2(r.position + Vector2(1, 2), r.size), false, Color(0, 0, 0, 0.45))
+			on.draw_texture_rect(MenuArt.tex("note_%d" % (i % 3 + 1)), r, false)
+			on.draw_texture_rect(MenuArt.tex("seal"), Rect2(r.end - Vector2(20, 21), Vector2(13, 13)), false))
+		_ink(m.data.display_name, r.position + Vector2(10, 19), 14)
+		draw_texture(Settlement.item(ask["item"]).icon, (r.position + Vector2(8, 24)).floor())
+		var words := SpeechBubble.fold(ask["short"], 62.0)
+		for k in mini(words.size(), 2):
+			_ink(words[k], r.position + Vector2(27, 31 + k * 9), 11)
+		_ink(String(ask["state"]).trim_suffix(" left"), r.position + Vector2(10, 55), 12)
+
+
+## Written with a quill: dark, no edge.
+func _ink(t: String, at: Vector2, big: int, mid: bool = false) -> void:
+	draw_string(HudArt.HAND, at - Vector2(wide(t, big) / 2.0 if mid else 0.0, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color("3a2415"))

@@ -5,18 +5,18 @@ extends MenuPage
 
 ## Headings, and [input actions, name, use].
 const LIST: Array = [
-	"MOVING",
+	"Moving",
 	[[&"move_up", &"move_left", &"move_down", &"move_right"], "Walk", "Move around."],
 	[[&"sprint"], "Sprint", "Hold while walking. Uses stamina."],
 	[[&"dash"], "Dash", "A quick burst that goes through attacks."],
-	"RIDING",
+	"Riding",
 	[[&"interact"], "Mount", "Beside your mount or griffin: up, and down again."],
 	[[&"sprint"], "Gallop", "Hold in the saddle, or in flight. Uses its stamina."],
 	[[&"whistle"], "Call your mount", "Tap: it appears under you, or goes home. Hold: choose any mount, also while you ride."],
 	[[&"whistle_griffin"], "Call the griffin", "It comes flying."],
 	[[&"dash"], "Mount skill", "In the saddle: what your mount can do. On the griffin: fly, land."],
 	[[&"saddlebags"], "Saddlebags", "On the bear, or beside it: its bags."],
-	"FIGHTING",
+	"Fighting",
 	[[&"stance"], "Combat stance", "Draw or put away sword and shield."],
 	[[&"attack"], "Sword attack", "In combat stance: cut toward the mouse. Four blows make a combo."],
 	[[&"attack_heavy"], "Shield attack", "In combat stance: strike with the shield."],
@@ -25,23 +25,23 @@ const LIST: Array = [
 	[[&"skill_6", &"skill_10"], "Skills 6 to 10", "In combat stance. Change them on the Keys page."],
 	[[&"potion_health"], "Health potion", "Heals you. Refills at the bonfire."],
 	[[&"potion_stamina"], "Stamina potion", "Gives stamina. Refills at the bonfire."],
-	"TOOLS AND ITEMS",
+	"Tools and items",
 	[[&"attack"], "Use item", "Chop, dig, plant, water, cast, build or eat."],
 	[[&"interact"], "Interact", "Pick up, open, sit, sleep, feed a fire, talk."],
 	[[&"hotbar_1", &"hotbar_10"], "Pick a slot", "Or scroll with the mouse over the bottom bar."],
 	[[&"attack_heavy"], "Turn a piece", "While placing furniture: turn it."],
 	[[&"attack_heavy"], "Equip", "On an item in the bar or bag: put it on."],
-	"TALKING TO OTHER HUNTERS",
+	"Talking to other hunters",
 	[[&"chat"], "Chat", "Write, then Enter again to say it."],
 	[[&"emotes"], "Emotes", "Show a feeling: press its number or click it."],
 	[[&"ping"], "Ping", "Click the wheel: look here. Hold and pull: choose from eight."],
-	"SCREENS",
+	"Screens",
 	[[&"zoom_in"], "Zoom", "Scroll up to look closer, down to see more."],
 	[[&"inventory"], "Inventory", "Gear, bag and things made by hand. Drag to move."],
 	[[&"armoury"], "Armoury", "Every armor in the game, to try on."],
 	[[&"map"], "World map", "All the ground you have explored."],
 	[[&"pause"], "Menu", "This screen. Closes open panels first."],
-	"TESTING",
+	"Testing",
 	[[&"time_fast"], "Fast forward", "Hold: time runs 30 times faster."],
 	[[&"debug_skeleton"], "Hit areas", "Show hit areas and your skeleton."],
 	[[&"debug_rig"], "Fitting bench", "See your armor move and fit its pieces."],
@@ -57,7 +57,7 @@ var _scroll: int = 0
 
 
 func title() -> String:
-	return "CONTROLS"
+	return "Controls"
 
 
 func icon() -> String:
@@ -69,7 +69,7 @@ func hint() -> String:
 
 
 func keys() -> Array:
-	return [["W", ""], ["S", "SCROLL"]]
+	return [["W", ""], ["S", "Scroll"]]
 
 
 func opened() -> void:
@@ -113,7 +113,7 @@ func _draw() -> void:
 		var r := Rect2(16, TOP + n * ROW_H, size.x - 40, ROW_H)
 		add_row(r)
 		if LIST[i] is String:
-			heading(LIST[i], r.position + Vector2(0, 12), r.size.x)
+			heading(LIST[i], r.position + Vector2(0, 13), r.size.x)
 			continue
 		var on := i == selected
 		if on:
@@ -125,23 +125,10 @@ func _draw() -> void:
 			if names.is_empty():
 				continue
 			if a > 0 and actions.size() == 2: # a range: 1 - 0
-				text("-", Vector2(x, r.position.y + 11), DIM)
-				x += 6
-			x += key_cap(self, names[0], Vector2(x, r.position.y + 2)) + 2
-		text(String(LIST[i][1]).to_upper(), r.position + Vector2(KEYS_W, 11), LIT if on else CREAM)
-		text(_fit(String(LIST[i][2]).to_upper(), r.size.x - KEYS_W - NAME_W - 4), r.position + Vector2(KEYS_W + NAME_W, 11),
+				text("to", Vector2(x + 1, r.position.y + 12), DIM)
+				x += 13
+			x += cap(names[0], Vector2(x, r.position.y + 2.5)) + 2
+		text(LIST[i][1], r.position + Vector2(KEYS_W, 12), LIT if on else CREAM)
+		text(cut(LIST[i][2], r.size.x - KEYS_W - NAME_W - 4), r.position + Vector2(KEYS_W + NAME_W, 12),
 			CREAM if on else DIM)
-	# scroll bar
-	var track := Rect2(size.x - 16, TOP + 2, 3, shown * ROW_H - 4)
-	draw_rect(track, UiFrame.INK)
-	var share := minf(float(shown) / LIST.size(), 1.0)
-	draw_rect(Rect2(track.position + Vector2(0, track.size.y * _scroll / LIST.size()), Vector2(3, track.size.y * share)), DIM)
-
-
-## The line cut to fit (the whole of it is in the hint below when chosen).
-static func _fit(t: String, width: float) -> String:
-	if UiFrame.width(t) <= width:
-		return t
-	while t.length() > 1 and UiFrame.width(t + "...") > width:
-		t = t.left(-1)
-	return t.strip_edges() + "..."
+	scroll_bar(Rect2(size.x - 15, TOP + 2, 3, shown * ROW_H - 4), float(_scroll) / LIST.size(), float(shown) / LIST.size())

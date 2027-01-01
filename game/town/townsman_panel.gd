@@ -1,5 +1,5 @@
 class_name TownsmanPanel
-extends MenuPage
+extends PanelPage
 ## The market (docs/town.md): what one of the townsfolk sells, over the whole screen, from the talk screen (Conversation).
 ## Left: a word to look for, the kinds of things, and what he thinks of the hunter. Middle: a card for each thing. Below: Buy,
 ## Sell (only the merchant buys) and the order they lie in. A click on a card opens the trade box: how many, and the button; a
@@ -9,7 +9,7 @@ extends MenuPage
 const UI := "res://assets/art/ui/town/" ## the marks of needs and faces (TownPage)
 const HAND := preload("res://assets/fonts/grenze_gotisch.woff2") ## for people's names and what is their own
 const SCREEN := Vector2(640, 360)
-const FRAME := SettingsMenu.FRAME
+const FRAME := UiFrame.FRAME
 const LIST := Rect2(172, 63, 444, 200) ## the cards, seen through this
 const CARD := Vector2(214, 44)
 const BETWEEN := Vector2(8, 6)
@@ -56,7 +56,7 @@ func _ready() -> void:
 	_coin = load("res://assets/art/items/coin.png")
 	for i in ItemPage.TABS.size():
 		if ItemPage.TABS[i][1] != "":
-			_icons[ItemPage.TABS[i][0]] = MenuPage.art("icon_town") if ItemPage.TABS[i][0] == ItemGroups.Group.HOUSE else (load("res://data/items/%s.tres" % ItemPage.TABS[i][1]) as ItemData).icon
+			_icons[ItemPage.TABS[i][0]] = PanelPage.art("icon_town") if ItemPage.TABS[i][0] == ItemGroups.Group.HOUSE else (load("res://data/items/%s.tres" % ItemPage.TABS[i][1]) as ItemData).icon
 	_search = LineEdit.new()
 	_search.placeholder_text = "SEARCH"
 	_search.max_length = 20
@@ -255,19 +255,19 @@ func _longest() -> float:
 
 
 func kind_rect(i: int) -> Rect2:
-	return Rect2(SettingsMenu.TAB_AT + Vector2(0, i * SettingsMenu.TAB_STEP), SettingsMenu.TAB.get_size())
+	return Rect2(UiFrame.TAB_AT + Vector2(0, i * UiFrame.TAB_STEP), UiFrame.TAB.get_size())
 
 
 func close_rect() -> Rect2:
-	return Rect2(SettingsMenu.TAB_AT + Vector2(0, 252), SettingsMenu.TAB.get_size())
+	return Rect2(UiFrame.TAB_AT + Vector2(0, 252), UiFrame.TAB.get_size())
 
 
 func buy_rect() -> Rect2:
-	return Rect2(Vector2(256, 271), SettingsMenu.TAB.get_size())
+	return Rect2(Vector2(256, 271), UiFrame.TAB.get_size())
 
 
 func sell_rect() -> Rect2:
-	return Rect2(Vector2(402, 271), SettingsMenu.TAB.get_size())
+	return Rect2(Vector2(402, 271), UiFrame.TAB.get_size())
 
 
 func order_rect() -> Rect2:
@@ -291,7 +291,7 @@ func _whole() -> Rect2:
 
 
 func _deal() -> Rect2:
-	return Rect2(BOX.position + Vector2(roundf((BOX.size.x - SettingsMenu.TAB.get_width()) / 2.0), 146), SettingsMenu.TAB.get_size())
+	return Rect2(BOX.position + Vector2(roundf((BOX.size.x - UiFrame.TAB.get_width()) / 2.0), 146), UiFrame.TAB.get_size())
 
 
 func _groups() -> Array[int]:
@@ -491,8 +491,8 @@ func _over(r: Rect2) -> bool:
 
 
 func _draw_head() -> void:
-	var ribbon := Vector2(FRAME.get_center().x - SettingsMenu.RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
-	draw_texture(SettingsMenu.RIBBON, ribbon)
+	var ribbon := Vector2(FRAME.get_center().x - UiFrame.WIDE_RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
+	draw_texture(UiFrame.WIDE_RIBBON, ribbon)
 	text_mid_plain("%s THE %s" % [who.data.display_name.to_upper(), who.data.trade.to_upper()], Vector2(FRAME.get_center().x, ribbon.y + 11), UiFrame.INK)
 	var o := order_rect()
 	plate(o, WARM if _over(o) else BOARD, LINE)
@@ -518,7 +518,7 @@ func _purse(of: String, gold: int, right: float) -> float:
 
 ## A pointed plate, as in the menu.
 func _plate_at(r: Rect2, label: String, on: bool, picture: Texture2D = null, faint: bool = false) -> void:
-	draw_texture(SettingsMenu.TAB_ON if on else SettingsMenu.TAB, r.position, Color(1.35, 1.3, 1.2) if _over(r) and not on and not faint else (Color(0.7, 0.7, 0.7) if faint else Color.WHITE))
+	draw_texture(UiFrame.TAB_ON if on else UiFrame.TAB, r.position, Color(1.35, 1.3, 1.2) if _over(r) and not on and not faint else (Color(0.7, 0.7, 0.7) if faint else Color.WHITE))
 	var c := Color("241509") if on else (FAINT if faint else CREAM)
 	if picture == null:
 		UiFrame.text_centered(self, label, r.get_center() + Vector2(0, 3), c, not on)
@@ -528,10 +528,10 @@ func _plate_at(r: Rect2, label: String, on: bool, picture: Texture2D = null, fai
 
 
 func _draw_side() -> void:
-	var top := SettingsMenu.TAB_AT
+	var top := UiFrame.TAB_AT
 	var x := top.x + 16.0
-	x += MenuPage.key_cap(self, _key(&"potion_health"), Vector2(x, top.y - 20)) + 3
-	x += MenuPage.key_cap(self, _key(&"potion_stamina"), Vector2(x, top.y - 20)) + 5
+	x += PanelPage.key_cap(self, _key(&"potion_health"), Vector2(x, top.y - 20)) + 3
+	x += PanelPage.key_cap(self, _key(&"potion_stamina"), Vector2(x, top.y - 20)) + 5
 	text("BUY / SELL", Vector2(x, top.y - 11), DIM)
 	var kinds := _groups()
 	for i in kinds.size():
@@ -542,7 +542,7 @@ func _draw_side() -> void:
 			n += int(_kinds[k]) if kinds[i] == -1 or k == kinds[i] else 0
 		if on:
 			r.position.x += 6
-		_plate_at(r, "EVERYTHING" if kinds[i] == -1 else String(ItemGroups.NAMES[kinds[i]]).to_upper().replace("WEAPONS AND", "WEAPONS &"), on, MenuPage.art("icon_items") if kinds[i] == -1 else _icons.get(kinds[i]) as Texture2D, n == 0 and not on)
+		_plate_at(r, "EVERYTHING" if kinds[i] == -1 else String(ItemGroups.NAMES[kinds[i]]).to_upper().replace("WEAPONS AND", "WEAPONS &"), on, PanelPage.art("icon_items") if kinds[i] == -1 else _icons.get(kinds[i]) as Texture2D, n == 0 and not on)
 	# himself: what he thinks of the hunter, what he saves for
 	var h := hearts_rect()
 	var lit := _over(h)
@@ -553,7 +553,7 @@ func _draw_side() -> void:
 	for i in 5:
 		_heart(h.position + Vector2(44 + i * 9, 18), clampf(absf(liking) / 20.0 - i, 0.0, 1.0), liking < 0.0)
 	draw_string(HAND, h.position + Vector2(44, 37), town.relations.level_name(npc), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GOLD if lit else CREAM)
-	_plate_at(close_rect(), "LEAVE", false, MenuPage.art("icon_resume"))
+	_plate_at(close_rect(), "LEAVE", false, PanelPage.art("icon_resume"))
 
 
 ## His head and shoulders out of his figure (PeoplePage draws the same).
@@ -612,13 +612,13 @@ func _draw_foot() -> void:
 		wide += UiFrame.width(k[0]) + 7.0 + (UiFrame.width(k[1]) + 14.0 if k[1] != "" else 2.0)
 	var x := FRAME.end.x - wide + 8.0
 	for k: Array in list:
-		x += MenuPage.key_cap(self, k[0], Vector2(x, FRAME.end.y + 5))
+		x += PanelPage.key_cap(self, k[0], Vector2(x, FRAME.end.y + 5))
 		if k[1] == "":
 			x += 2.0
 			continue
 		text(k[1], Vector2(x + 4, FRAME.end.y + 14), DIM)
 		x += UiFrame.width(k[1]) + 14.0
-	var hint := SettingsMenu.HINT
+	var hint := UiFrame.HINT
 	draw_rect(hint, Color(0.02, 0.025, 0.03, 0.9))
 	draw_rect(Rect2(hint.position, Vector2(hint.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(hint.position + Vector2(0, hint.size.y - 1), Vector2(hint.size.x, 1)), GOLD.darkened(0.55))
@@ -640,7 +640,7 @@ func _draw_box() -> void:
 	var o := BOX.position
 	UiFrame.gilded(self, BOX)
 	draw_rect(BOX.grow(-6), Color("0b0c0f"))
-	draw_texture(UiFrame.RIBBON, Vector2(BOX.get_center().x - UiFrame.RIBBON.get_width() / 2.0, o.y - 9).floor())
+	draw_texture(UiFrame.WIDE_RIBBON, Vector2(BOX.get_center().x - UiFrame.WIDE_RIBBON.get_width() / 2.0, o.y - 9).floor())
 	text_mid_plain("SELL" if selling else "BUY", Vector2(BOX.get_center().x, o.y + 2), UiFrame.INK)
 	var pic := Rect2(o + Vector2(16, 20), Vector2(54, 54))
 	draw_rect(pic, Color("2a2419"))
@@ -666,7 +666,7 @@ func _draw_box() -> void:
 	draw_texture(_coin, Vector2(BOX.end.x - 34 - UiFrame.width(sum), o.y + 116))
 	var d := _deal()
 	if top > 0:
-		draw_texture(SettingsMenu.TAB_ON, d.position, Color(1.15, 1.12, 1.05) if d.has_point(_mouse) else Color.WHITE)
+		draw_texture(UiFrame.TAB_ON, d.position, Color(1.15, 1.12, 1.05) if d.has_point(_mouse) else Color.WHITE)
 		text_mid_plain("SELL" if selling else "BUY", d.get_center() + Vector2(0, 3), Color("241509"))
 	else:
 		text_mid(String(row["why"]).to_upper(), d.get_center() + Vector2(0, 3), RED)
@@ -693,7 +693,7 @@ func _short_count(n: int) -> String:
 
 
 func _key(action: StringName) -> String:
-	var names := MenuPage.keys_of(action)
+	var names := PanelPage.keys_of(action)
 	return names[0] if not names.is_empty() else "?"
 
 

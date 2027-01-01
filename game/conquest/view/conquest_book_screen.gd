@@ -522,11 +522,11 @@ func _draw() -> void:
 	var x := 606.0
 	for k: Array in [["Esc", "Close"], ["Q E", "Ribbons"]]:
 		x -= FigurineArt.wide(k[1], 12)
-		FigurineArt.lined(self, k[1], Vector2(x, 356), 12, MenuPage.CREAM)
+		FigurineArt.lined(self, k[1], Vector2(x, 356), 12, PanelPage.CREAM)
 		var cap := FigurineArt.wide(k[0], 11) + 9.0
 		x = floorf(x - cap - 4.0)
 		ConquestScreen.brass(self, Rect2(x, 346, cap, 13))
-		FigurineArt.write_mid(self, k[0], Vector2(x + cap / 2.0, 356), 11, MenuPage.LIT)
+		FigurineArt.write_mid(self, k[0], Vector2(x + cap / 2.0, 356), 11, PanelPage.LIT)
 		x -= 10.0
 
 

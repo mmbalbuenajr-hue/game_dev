@@ -14,7 +14,7 @@ var _time: float = 0.0
 
 
 func title() -> String:
-	return "KEYS"
+	return "Keys"
 
 
 func icon() -> String:
@@ -30,7 +30,7 @@ func hint() -> String:
 
 
 func keys() -> Array:
-	return [["W", ""], ["S", "CHOOSE"], ["F", "CHANGE"]]
+	return [["W", ""], ["S", "Choose"], ["F", "Change"]]
 
 
 func opened() -> void:
@@ -107,7 +107,7 @@ func _name(i: int) -> String:
 
 func _draw() -> void:
 	_rows.clear()
-	heading("YOUR KEYS", Vector2(16, 17), size.x - 32)
+	heading("Your keys", Vector2(16, 17), size.x - 32)
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	var wc := player.weapon_class() if player else null
 	var skills := player.skills() if player else ([] as Array[AttackData])
@@ -120,18 +120,20 @@ func _draw() -> void:
 			lit_bar(r)
 		var y := r.position.y + 12.0
 		if i == RESET:
-			text("USUAL KEYS", Vector2(r.position.x + 34, y), LIT if on else GOLD)
+			text("Usual keys", Vector2(r.position.x + 34, y), LIT if on else GOLD)
 			continue
-		text(_name(i).to_upper(), Vector2(r.position.x + 34, y), LIT if on else CREAM)
+		text(_name(i), Vector2(r.position.x + 34, y), LIT if on else CREAM)
+		if not on:
+			dashes(Vector2(r.position.x, r.end.y), r.size.x)
 		if i < skills.size() and skills[i]:
 			draw_texture_rect_region(Hotbar.sheet_of(wc.skills[i]), Rect2(r.position + Vector2(10, 1), Vector2(16, 16)), Hotbar.picture_of(wc.skills[i], element))
-			text(skills[i].display_name.to_upper(), Vector2(r.position.x + 98, y), LIT if on else DIM)
+			text(skills[i].display_name, Vector2(r.position.x + 98, y), LIT if on else DIM)
 		elif i == KeyMap.SKILLS:
-			text("LOOK HERE, FOR OTHER HUNTERS", Vector2(r.position.x + 98, y), LIT if on else DIM)
-		var words := KeyMap.label(KeyMap.actions()[i]).to_upper()
+			text("Look here, for other hunters", Vector2(r.position.x + 98, y), LIT if on else DIM)
+		var words := KeyMap.label(KeyMap.actions()[i])
 		if on and listening:
-			words = "PRESS A KEY" if fmod(_time, 0.8) < 0.5 else ""
+			words = "Press a key" if fmod(_time, 0.8) < 0.5 else ""
 			if words != "":
 				text_right(words, Vector2(r.end.x - 10, y), GOLD)
 			continue
-		key_cap(self, words, Vector2(r.end.x - 17 - UiFrame.width(words), r.position.y + 3))
+		cap(words, Vector2(r.end.x - 10 - cap_width(words), r.position.y + 3))

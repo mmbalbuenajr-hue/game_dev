@@ -1997,7 +1997,7 @@ var _blows: Dictionary = {}
 ## The menu's pages: turning them, the key list, the combo list, the book of monsters, quests.
 func _menu_checks(menu: SettingsMenu) -> void:
 	var names: Array = menu.pages.map(func(p: MenuPage) -> String: return p.title())
-	_check(names == ["AUDIO", "DISPLAY", "CONTROLS", "KEYS", "SKILLS", "BOOK OF MONSTERS", "BOOK OF ITEMS", "THE TOWN", "FOLK", "QUESTS", "CROWN & CONQUEST", "PLAY TOGETHER", "SAVE DATA"], "the menu's pages (%s)" % str(names))
+	_check(names == ["Audio", "Display", "Controls", "Keys", "Skills", "Book of Monsters", "Book of Items", "The Town", "Folk", "Quests", "Crown & Conquest", "Play Together", "Save Data"], "the menu's pages (%s)" % str(names))
 	_check(not (main.get_node("HUD/BottomRight") as Control).visible, "the rest of the HUD steps aside for it")
 	var turn := InputEventAction.new()
 	turn.action = &"potion_stamina"

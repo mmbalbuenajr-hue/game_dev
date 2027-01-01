@@ -26,7 +26,7 @@ var _icons: Array[Texture2D] = []
 
 
 func title() -> String:
-	return "BOOK OF ITEMS"
+	return "Book of Items"
 
 
 func icon() -> String:
@@ -40,7 +40,7 @@ func hint() -> String:
 
 
 func keys() -> Array:
-	return [["W", ""], ["A", ""], ["S", ""], ["D", "CHOOSE"], ["F", "NEXT SHELF"]]
+	return [["W", ""], ["A", ""], ["S", ""], ["D", "Choose"], ["F", "Next shelf"]]
 
 
 func opened() -> void:
@@ -110,7 +110,7 @@ func _draw() -> void:
 		if _icons[i]:
 			draw_texture(_icons[i], (r.get_center() - _icons[i].get_size() / 2.0).floor())
 		else:
-			text_mid("ALL", r.get_center() + Vector2(0, 3), LIT)
+			text_mid("All", r.get_center() + Vector2(0, 3), LIT)
 	for i in range(_first * COLUMNS, mini((_first + ROWS) * COLUMNS, shown.size())):
 		var n := i - _first * COLUMNS
 		var r := Rect2(SHELVES + Vector2(n % COLUMNS, n / COLUMNS) * CELL, Vector2(CELL - 2, CELL - 2))
@@ -120,9 +120,7 @@ func _draw() -> void:
 		_picture(shown[i], r)
 	var shelves := ceili(shown.size() / float(COLUMNS))
 	if shelves > ROWS: # how far down the shelves are
-		var track := Rect2(9, SHELVES.y, 2, ROWS * CELL - 2)
-		draw_rect(track, LINE)
-		draw_rect(Rect2(9, track.position.y + track.size.y * _first / shelves, 2, track.size.y * ROWS / shelves), GOLD)
+		scroll_bar(Rect2(8, SHELVES.y, 3, ROWS * CELL - 2), float(_first) / shelves, float(ROWS) / shelves)
 	if selected < shown.size():
 		_draw_item(shown[selected], Rect2(SHELVES.x + LIST_W + 10, 14, size.x - SHELVES.x - LIST_W - 24, size.y - 26))
 
@@ -142,14 +140,14 @@ func _draw_item(item: ItemData, page: Rect2) -> void:
 	var x := page.position.x + 9
 	var w := page.size.x - 18
 	var y := page.position.y + 14
-	text(item.display_name.to_upper() if known else "? ? ?", Vector2(x, y), LIT)
-	draw_rect(Rect2(x, y + 4, w, 1), LINE)
+	text(item.display_name if known else "? ? ?", Vector2(x, y + 1), LIT, 16)
+	dashes(Vector2(x, y + 5), w, Color("8a6a3c"))
 	var box := Rect2(x, y + 9, 54, 54)
 	draw_rect(box, Color("2a2419"))
 	draw_rect(box, GOLD if known else LINE, false, 1.0)
 	_picture(item, box, 3.0)
 	var beside := Vector2(x + 62, y + 16)
-	text(ItemGroups.NAMES[ItemGroups.of(item)].to_upper(), beside, GOLD)
+	text(ItemGroups.NAMES[ItemGroups.of(item)], beside, GOLD)
 	var below := paragraph(item.description if known else "Not found yet.", beside + Vector2(0, 13), w - 62, CREAM if known else DIM)
 	if known:
 		for fact: Array in _facts(item):
@@ -193,7 +191,7 @@ func _facts(item: ItemData) -> Array:
 
 
 func _draw_sources(item: ItemData, at: Vector2, w: float, bottom: float, known: bool) -> float:
-	heading("HOW TO GET IT" if known else "WHERE TO LOOK", at, w)
+	heading("How to get it" if known else "Where to look", at, w)
 	var y := at.y + 5
 	var recipe := _book.recipe_for(item.id)
 	if recipe and known:
@@ -209,19 +207,19 @@ func _draw_sources(item: ItemData, at: Vector2, w: float, bottom: float, known: 
 		if s[1] != &"" and bestiary and not bestiary.is_known(s[1]):
 			unmet = true
 		else:
-			list.append(String(s[0]).to_upper())
+			list.append(String(s[0]))
 	if unmet:
-		list.append("MONSTERS NOT MET YET")
+		list.append("Monsters not met yet")
 	var column := 0
 	for i in list.size():
 		var line := list[i]
-		if column == 1 and maxf(UiFrame.width(line), UiFrame.width(list[i - 1])) > w / 2.0 - 12: # too long for two side by side
+		if column == 1 and maxf(wide(line), wide(list[i - 1])) > w / 2.0 - 12: # too long for two side by side
 			column = 0
 			y += 11
 		if y + 11 > bottom - (52 if known and not _book.uses(item.id).is_empty() else 6):
 			break
 		var from := Vector2(at.x + column * w / 2.0, y + 10)
-		draw_texture(art("bullet"), from + Vector2(0, -5))
+		paint(func(on: CanvasItem) -> void: MenuArt.small(on, "star", from + Vector2(3, -3.5), 7.0))
 		text(line, from + Vector2(9, 0), CREAM)
 		column += 1
 		if column > 1:
@@ -234,7 +232,7 @@ func _draw_uses(item: ItemData, at: Vector2, w: float, bottom: float) -> void:
 	var list := _book.uses(item.id)
 	if list.is_empty() or at.y + 24 > bottom:
 		return
-	heading("USED FOR", at, w)
+	heading("Used for", at, w)
 	var across := int(w / 20.0)
 	var most := across * maxi(int((bottom - at.y - 7) / 20.0), 1)
 	for i in mini(list.size(), most):

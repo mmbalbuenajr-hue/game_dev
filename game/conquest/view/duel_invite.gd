@@ -77,5 +77,5 @@ func _draw() -> void:
 		var r := _button(i)
 		var on := r.has_point(get_local_mouse_position())
 		draw_rect(r, Color(0.45, 0.29, 0.14) if i == 0 and d.asked_by else Color("1a1b1f"))
-		draw_rect(r, MenuPage.GOLD if on or i == 0 else MenuPage.LINE, false, 1.0)
+		draw_rect(r, PanelPage.GOLD if on or i == 0 else PanelPage.LINE, false, 1.0)
 		UiFrame.text_centered(self, (["FIGHT (ENTER)" if d is KnightDuels else "PLAY (ENTER)", "NOT NOW"] if d.asked_by else ["NEVER MIND"])[i], r.get_center() + Vector2(0, 3), UiFrame.CREAM_LIT)

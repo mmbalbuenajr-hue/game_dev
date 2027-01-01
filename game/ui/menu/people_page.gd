@@ -22,12 +22,12 @@ const SIGNS := {
 	"crown": ["Y..Y..Y", "Y..Y..Y", "YY.Y.YY", "YYYYYYY", "YYRYRYY", "YYYYYYY"], "coin_stack": ["..DDD..", ".DOOOD.", "..DOD..", ".DOOOD.", ".DOOOD.", "DDDDDDD"],
 	"note": ["..CCCC.", "..C..C.", "..C..C.", ".CC.CC.", "CCC.CCC", ".C...C."]}
 const TINT := {"C": Color("e4cfa4"), "K": Color("1c1410"), "R": Color("c8483a"), "Y": Color("e8b341"), "O": Color("b5764a"), "S": Color("cfd4d6"), "D": Color("8a6a44"), "B": Color("5a86a8"), "W": Color("e8efef")}
-const EVENTS := {&"talk": ["mouth", "TALKED"], &"trade": ["coin", "TRADED"], &"drink": ["ale", "A DRINK TOGETHER"], &"company": ["note", "KEPT COMPANY"], &"feast": ["star", "FEASTED TOGETHER"],
-	&"gift_loved": ["", "A GIFT, MUCH LOVED"], &"gift_liked": ["", "A GIFT, WELL LIKED"], &"gift_neutral": ["", "A GIFT"], &"gift_disliked": ["", "A GIFT, NOT LIKED"], &"gift_hated": ["", "A GIFT, HATED"],
-	&"relief": ["", "HELP IN NEED"], &"request": ["", "BROUGHT WHAT WAS ASKED"], &"quest": ["", "DID A FAVOUR"], &"housing": ["house", "PUT THE HOUSE RIGHT"], &"protect": ["shield", "KEPT SAFE FROM BEASTS"],
-	&"supply": ["barley", "FILLED THE STORES"], &"hunt": ["sword", "HUNTED THE BEASTS"], &"great_hunt": ["sword", "FELLED A GREAT BEAST"], &"struck": ["cross", "A BLOW"], &"theft": ["cross", "A THEFT"], &"crop_theft": ["cross", "STOLE FROM THE FIELD"], &"saw_theft": ["cross", "SEEN STEALING"],
-	&"broken_promise": ["hand", "BROKE A PROMISE"], &"neglect": ["cross", "LEFT IN NEED"], &"level": ["star", ""], &"match": ["crown", "PLAYED CROWN & CONQUEST"], &"match_won": ["crown", "A GOOD MATCH"], &"match_first": ["crown", "THE FIRST VICTORY"], &"match_first_master": ["crown", "BEAT A MASTER"],
-	&"swap": ["coin", "TRADED FIGURINES"]}
+const EVENTS := {&"talk": ["mouth", "Talked"], &"trade": ["coin", "Traded"], &"drink": ["ale", "A drink together"], &"company": ["note", "Kept company"], &"feast": ["star", "Feasted together"],
+	&"gift_loved": ["", "A gift, much loved"], &"gift_liked": ["", "A gift, well liked"], &"gift_neutral": ["", "A gift"], &"gift_disliked": ["", "A gift, not liked"], &"gift_hated": ["", "A gift, hated"],
+	&"relief": ["", "Help in need"], &"request": ["", "Brought what was asked"], &"quest": ["", "Did a favour"], &"housing": ["house", "Put the house right"], &"protect": ["shield", "Kept safe from beasts"],
+	&"supply": ["barley", "Filled the stores"], &"hunt": ["sword", "Hunted the beasts"], &"great_hunt": ["sword", "Felled a great beast"], &"struck": ["cross", "A blow"], &"theft": ["cross", "A theft"], &"crop_theft": ["cross", "Stole from the field"], &"saw_theft": ["cross", "Seen stealing"],
+	&"broken_promise": ["hand", "Broke a promise"], &"neglect": ["cross", "Left in need"], &"level": ["star", ""], &"match": ["crown", "Played Crown & Conquest"], &"match_won": ["crown", "A good match"], &"match_first": ["crown", "The first victory"], &"match_first_master": ["crown", "Beat a master"],
+	&"swap": ["coin", "Traded figurines"]}
 
 const LINE_H := 11
 const SHOWN := 12 ## how many of them fit; the list moves with the one chosen
@@ -41,7 +41,7 @@ var _over: String = ""
 
 
 func title() -> String:
-	return "FOLK"
+	return "Folk"
 
 
 func icon() -> String:
@@ -53,7 +53,7 @@ func hint() -> String:
 
 
 func keys() -> Array:
-	return [["W", ""], ["S", "CHOOSE"]]
+	return [["W", ""], ["S", "Choose"]]
 
 
 func opened() -> void:
@@ -83,7 +83,7 @@ func _draw() -> void:
 	_rows.clear()
 	_over = ""
 	if _town == null or _rel == null:
-		text_mid("NO TOWN HERE", size / 2.0, DIM)
+		text_mid("No town here", size / 2.0, DIM)
 		return
 	_top = clampi(_top, selected - SHOWN + 1, selected)
 	var last := mini(_top + SHOWN, _town.men().size())
@@ -92,9 +92,10 @@ func _draw() -> void:
 	more_marks(Vector2(10 + LIST_W / 2.0, 6), _top > 0, last < _town.men().size(), 10 + SHOWN * (ROW_H + 1) + 3)
 	_draw_one(_town.men()[selected], Rect2(LIST_W + 20, 10, size.x - LIST_W - 32, size.y - 18))
 	if _over != "":
-		var w := UiFrame.width(_over)
+		var w := wide(_over)
 		var at := Vector2(clampf(_mouse.x - w / 2.0, 4, size.x - w - 6), maxf(_mouse.y - 9.0, 12.0)).floor()
-		draw_rect(Rect2(at + Vector2(-3, -8), Vector2(w + 6, 11)), Color("0a0908"))
+		draw_rect(Rect2(at + Vector2(-5, -10), Vector2(w + 10, 14)), Color("6e5230"))
+		draw_rect(Rect2(at + Vector2(-4, -9), Vector2(w + 8, 12)), Color("0c0a08"))
 		text(_over, at, LIT)
 
 
@@ -126,7 +127,8 @@ func _face(m: Townsman, r: Rect2) -> void:
 ## The scale from -100 to 100, filled from the middle, a tick at each level.
 func _bar(r: Rect2, npc: StringName) -> void:
 	var at := _rel.score(npc)
-	draw_rect(r, Color("0a0908"))
+	draw_rect(r.grow(0.7), Color("5c4526"))
+	draw_rect(r, Color("17120d"))
 	var mid := r.position.x + r.size.x / 2.0
 	var x := roundf(r.size.x / 2.0 * at / 100.0)
 	draw_rect(Rect2(mid, r.position.y, x, r.size.y).abs(), SCALE[_rel.level_id(npc)])
@@ -147,8 +149,8 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 	_face(m, Rect2(x, y, 46, 46))
 	draw_string(HAND, Vector2(x + 54, y + 13), m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, LIT)
 	var after := x + 54 + HAND.get_string_size(m.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 8
-	var line := m.data.trade.to_upper() + (", %d" % m.data.age if m.data.age > 0 else "") + (" - %s" % m.data.epithet.to_upper() if m.data.epithet != "" else "")
-	text(line if after + UiFrame.width(line) < page.end.x - 4 else line.replace("- THE ", "- "), Vector2(after, y + 12), DIM)
+	var line := m.data.trade + (", %d" % m.data.age if m.data.age > 0 else "") + (" - %s" % m.data.epithet if m.data.epithet != "" else "")
+	text(line if after + wide(line) < page.end.x - 4 else line.replace("- the ", "- ").replace("- The ", "- "), Vector2(after, y + 12), DIM)
 	draw_string(HAND, Vector2(x + 54, y + 28), _rel.level_name(npc), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SCALE[_rel.level_id(npc)])
 	var bar := Rect2(x + 54, y + 34, w - 56, 6)
 	_bar(bar, npc)
@@ -162,7 +164,7 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 		draw_rect(Rect2(r.position + Vector2(10, 4), Vector2(24, 3)), Color("0a0908"))
 		draw_rect(Rect2(r.position + Vector2(10, 4), Vector2(roundf(24 * share), 3)), [Color("8fbf6a"), Color("d6b14a"), Color("7fb0c8")][k])
 		if r.grow(2).has_point(_mouse):
-			_over = ["HAPPINESS", "MORALE", "YOUR NAME IN THE TOWN"][k]
+			_over = ["Happiness", "Morale", "Your name in the town"][k]
 	y += 52
 	var friend := _rel.level(npc) >= 3
 	var knows: Array = card["knows"]
@@ -177,7 +179,7 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 	for t: Array in tells:
 		rest += (t[1] as PackedStringArray).size() * LINE_H + 2
 	if not asks.is_empty():
-		rest += 11 + asks.size() * 21
+		rest += 13 + asks.size() * 21
 	while not tells.is_empty() and y + rest > page.end.y + 3: # (much is known of him already, and he asks for much)
 		rest -= ((tells.pop_back() as Array)[1] as PackedStringArray).size() * LINE_H + 2
 	if y + about.size() * LINE_H + 3 + rest <= page.end.y + 3:
@@ -209,7 +211,7 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 			draw_string(HAND, Vector2(cx + 24, y + 11), called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, CREAM)
 			wide = 30.0 + HAND.get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		if Rect2(cx, y - 2, wide, 20).has_point(_mouse):
-			_over = "%s: %s" % [called.to_upper(), String(tie[1]).to_upper()]
+			_over = "%s: %s" % [called, tie[1]]
 		cx += wide + 4
 	if cx > x:
 		y += 21
@@ -221,7 +223,7 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 		var known: bool = StringName(row[0]) in knows
 		draw_string(HAND, Vector2(cx + 12, ay + 8), _capital(row[2]) if known else "?", HORIZONTAL_ALIGNMENT_LEFT, w - 14, 12, CREAM if known else FAINT)
 		if Rect2(cx, ay, w if both else 24.0, 10).has_point(_mouse):
-			_over = String(row[0]).to_upper()
+			_over = String(row[0]).capitalize()
 		if both:
 			y += 12
 			ay = y
@@ -243,8 +245,8 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 	y += 38
 	# what he asks
 	if not asks.is_empty():
-		heading("ASKS", Vector2(x, y + 6), w)
-		y += 11
+		heading("Asks", Vector2(x, y + 9), w)
+		y += 13
 		for ask: Dictionary in asks:
 			_thing(ask["item"], Rect2(x, y, 18, 18), true, int(ask["n"]))
 			draw_string(HAND, Vector2(x + 24, y + 12), ask["short"], HORIZONTAL_ALIGNMENT_LEFT, w - 90, 12, CREAM)
@@ -253,8 +255,8 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 	# what happened lately
 	if y + 30.0 > page.end.y:
 		return
-	heading("LATELY", Vector2(x, y + 6), w)
-	y += 11
+	heading("Lately", Vector2(x, y + 9), w)
+	y += 14
 	cx = x
 	for n: Dictionary in card["log"]:
 		if cx > x + w - 20:
@@ -270,7 +272,7 @@ func _draw_one(m: Townsman, page: Rect2) -> void:
 		else:
 			sign_at(e[0] if SIGNS.has(e[0]) else "note", r.get_center() - Vector2(4, 4))
 		if r.has_point(_mouse):
-			_over = "%s   DAY %d%s" % [e[1] if e[1] != "" else (_rel.rules.levels[int(n["level"])][2] as String).to_upper(), int(n["day"]), "   %+.0f" % points if absf(points) >= 0.5 else ""]
+			_over = "%s   Day %d%s" % [e[1] if e[1] != "" else _rel.rules.levels[int(n["level"])][2], int(n["day"]), "   %+.0f" % points if absf(points) >= 0.5 else ""]
 		cx += 23
 
 
@@ -282,16 +284,16 @@ static func asked(town: Settlement, rel: Relations, npc: StringName) -> Array[Di
 	if not p.wish.is_empty():
 		var word: Dictionary = rel.card(npc)["promise"]
 		out.append({"item": p.wish["item"], "n": p.wish["n"], "short": town.minds.fill("{Goods}", p.wish), "given": not word.is_empty(),
-			"state": "%s%s" % [_count(bag, p.wish), "   %d DAYS LEFT" % maxi(int(word["until"]) - rel.day(), 0) if not word.is_empty() else ""]})
+			"state": "%s%s" % [_count(bag, p.wish), "   %d days left" % maxi(int(word["until"]) - rel.day(), 0) if not word.is_empty() else ""]})
 	var q := rel.quest(npc)
 	if not q.is_empty():
 		out.append({"item": q["item"], "n": q["n"], "short": town.minds.fill("{Goods}", q) if rel.card(npc)["on_quest"] else town.folk[npc].data.say("Talk to him. He needs help."), "given": rel.card(npc)["on_quest"],
-			"state": _count(bag, q) if rel.card(npc)["on_quest"] else "NOT YET ACCEPTED"})
+			"state": _count(bag, q) if rel.card(npc)["on_quest"] else "Not yet accepted"})
 	return out
 
 
 static func _count(bag: Inventory, ask: Dictionary) -> String:
-	return "%d OF %d" % [mini(bag.count_of(Settlement.item(ask["item"])), int(ask["n"])), int(ask["n"])]
+	return "%d of %d" % [mini(bag.count_of(Settlement.item(ask["item"])), int(ask["n"])), int(ask["n"])]
 
 
 ## Words of the medieval hand broken into lines.
@@ -327,14 +329,14 @@ func _thing(id: StringName, r: Rect2, known: bool, n: int = 1) -> void:
 	if not known:
 		text_mid("?", r.get_center() + Vector2(0, 3), FAINT)
 		if r.has_point(_mouse):
-			_over = "GIVE ONE, OR KEEP TALKING, TO FIND OUT"
+			_over = "Give one, or keep talking, to find out"
 		return
 	var it := Settlement.item(id)
 	draw_texture_rect(it.icon, Rect2(r.get_center() - Vector2(8, 8), Vector2(16, 16)), false)
 	if n > 1:
 		text_right(str(n), r.end - Vector2(0, 1), LIT)
 	if r.has_point(_mouse):
-		_over = it.display_name.to_upper()
+		_over = it.display_name
 
 
 func sign_at(which: String, at: Vector2, a: float = 1.0) -> void:

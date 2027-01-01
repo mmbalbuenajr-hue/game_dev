@@ -1,5 +1,5 @@
 class_name FigurineTradeScreen
-extends MenuPage
+extends PanelPage
 ## Figurines for coin or for figurines (docs/conquest.md): the carver's shelf (buy), the hunter's box (sell), or two boxes side by side
 ## (swap) with any of the townsfolk who plays. In the menu's style, like the market screen. The deals themselves are ConquestClub's:
 ## this only asks, and hears by `dealt` what came of it. Opened from the talk; group figurine_trade.
@@ -239,7 +239,7 @@ func _input(event: InputEvent) -> void:
 
 func _plate_at(r: Rect2, label: String, on: bool, what: Callable, dead: bool = false) -> void:
 	var over := not dead and _spot(r, what)
-	draw_texture(SettingsMenu.TAB_ON if on and not dead else SettingsMenu.TAB, r.position, Color(0.55, 0.52, 0.5) if dead else (Color(1.3, 1.25, 1.15) if over else Color.WHITE))
+	draw_texture(UiFrame.TAB_ON if on and not dead else UiFrame.TAB, r.position, Color(0.55, 0.52, 0.5) if dead else (Color(1.3, 1.25, 1.15) if over else Color.WHITE))
 	UiFrame.text_centered(self, label, r.get_center() + Vector2(0, 3), Color("241509") if on and not dead else (FAINT if dead else CREAM), not on or dead)
 
 
@@ -250,8 +250,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.025, 0.03, 0.62))
 	draw_set_transform(_off())
 	UiFrame.gilded(self, FRAME)
-	var ribbon := Vector2(320 - SettingsMenu.RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
-	draw_texture(SettingsMenu.RIBBON, ribbon)
+	var ribbon := Vector2(320 - UiFrame.WIDE_RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
+	draw_texture(UiFrame.WIDE_RIBBON, ribbon)
 	UiFrame.text_centered(self, {&"buy": "FIGURINES", &"sell": "SELL FIGURINES", &"swap": "TRADE FIGURINES"}[mode], Vector2(320, ribbon.y + 11), UiFrame.INK, false)
 	var coin := Settlement.item(Settlement.COIN)
 	draw_texture_rect(coin.icon, Rect2(576, 34, 12, 12), false)
@@ -444,7 +444,7 @@ func _draw_swap() -> void:
 
 
 func _draw_hint() -> void:
-	var h := SettingsMenu.HINT
+	var h := UiFrame.HINT
 	draw_rect(h, Color(0.02, 0.025, 0.03, 0.9))
 	draw_rect(Rect2(h.position, Vector2(h.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(h.position + Vector2(0, h.size.y - 1), Vector2(h.size.x, 1)), GOLD.darkened(0.55))
@@ -454,5 +454,5 @@ func _draw_hint() -> void:
 		x -= UiFrame.width(k[1])
 		text(k[1], Vector2(x, h.position.y + 13), DIM)
 		x -= UiFrame.width(k[0]) + 11.0
-		MenuPage.key_cap(self, k[0], Vector2(x, h.position.y + 4))
+		PanelPage.key_cap(self, k[0], Vector2(x, h.position.y + 4))
 		x -= 10.0

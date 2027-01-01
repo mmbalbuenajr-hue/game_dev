@@ -13,6 +13,14 @@ const INK := Color("0c1014")
 const CREAM := Color("caa982")
 const CREAM_LIT := Color("efdcb6")
 const DIM := Color("6f6455")
+## How the market and the board game's screens stand (the menu's old measures)
+const TAB := preload("res://assets/art/ui/settings/tab.png")
+const TAB_ON := preload("res://assets/art/ui/settings/tab_on.png")
+const WIDE_RIBBON := preload("res://assets/art/ui/settings/ribbon_wide.png")
+const TAB_AT := Vector2(14, 48)
+const TAB_STEP := 17.5
+const FRAME := Rect2(162, 26, 464, 272)
+const HINT := Rect2(14, 322, 612, 20)
 
 
 static func panel(ci: CanvasItem, r: Rect2) -> void:

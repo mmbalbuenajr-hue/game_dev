@@ -1,5 +1,5 @@
 class_name ConquestScreen
-extends MenuPage
+extends PanelPage
 ## Crown & Conquest on the screen (docs/conquest.md), in the menu's style: the box of figurines on the left, the board in the middle,
 ## the army's points and bonuses on the right. Setting up, the reveal, the fight, the result.
 ## Whom he plays (Kind): a townsman (Conversation), another hunter (ConquestDuels), nobody (he looks on at a table in the town or
@@ -1195,8 +1195,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.025, 0.03, 0.62))
 	draw_set_transform(_off())
 	UiFrame.gilded(self, FRAME)
-	var ribbon := Vector2(320 - SettingsMenu.RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
-	draw_texture(SettingsMenu.RIBBON, ribbon)
+	var ribbon := Vector2(320 - UiFrame.WIDE_RIBBON.get_width() / 2.0, FRAME.position.y - 9).floor()
+	draw_texture(UiFrame.WIDE_RIBBON, ribbon)
 	FigurineArt.write_mid(self, "Crown & Conquest", Vector2(320, ribbon.y + 12), 14, UiFrame.INK)
 	for x: float in [177.0, 462.0]: # three parts, with brass between them
 		draw_rect(Rect2(x, FRAME.position.y + 6, 1, FRAME.size.y - 12), Color("5c4526"))
@@ -2009,7 +2009,7 @@ func _write_places(r: ConquestResult) -> void:
 
 
 func _draw_hint() -> void:
-	var hint_ := SettingsMenu.HINT
+	var hint_ := UiFrame.HINT
 	draw_rect(hint_, Color(0.02, 0.025, 0.03, 0.9))
 	draw_rect(Rect2(hint_.position, Vector2(hint_.size.x, 1)), GOLD.darkened(0.35))
 	draw_rect(Rect2(hint_.position + Vector2(0, hint_.size.y - 1), Vector2(hint_.size.x, 1)), GOLD.darkened(0.55))
