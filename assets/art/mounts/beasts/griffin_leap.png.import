@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5gqdsfgpg4he"
-path="res://.godot/imported/fly_shadow.png-5ffb0321b32c39bd8dccacff6519eb46.ctex"
+uid="uid://c0w7r7os1ngqi"
+path="res://.godot/imported/griffin_leap.png-9e9aad285d93d0e612a6348f3b2f3083.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/mounts/griffin/fly_shadow.png"
-dest_files=["res://.godot/imported/fly_shadow.png-5ffb0321b32c39bd8dccacff6519eb46.ctex"]
+source_file="res://assets/art/mounts/beasts/griffin_leap.png"
+dest_files=["res://.godot/imported/griffin_leap.png-9e9aad285d93d0e612a6348f3b2f3083.ctex"]
 
 [params]
 

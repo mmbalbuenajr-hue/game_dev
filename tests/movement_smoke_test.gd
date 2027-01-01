@@ -6217,7 +6217,7 @@ func _talk_checks(town: Settlement) -> void:
 ## The forest beyond the first map (docs/wilds.md): made from its seed as he comes near, gone behind him.
 ## Flying (docs/mounts.md).
 func _griffin_checks() -> void:
-	var griffin := get_first_node_in_group(&"mount_griffin") as Mount
+	var griffin := get_first_node_in_group(&"mount_griffin") as Griffin
 	var home := get_first_node_in_group(&"home") as Home
 	griffin.load_state({})
 	griffin._mind(Mount.Mind.STAND, 90.0)
@@ -6227,19 +6227,40 @@ func _griffin_checks() -> void:
 	_check(griffin.home.distance_to(Stable.NEST * 16.0) < 1.0 and player.interact_ahead() and griffin.rider == player, "the griffin lets him up at its nest")
 	for f in Player.FACINGS:
 		griffin.facing = f
-		for c in griffin._clips:
-			griffin.clip = c
-			for i in int(griffin._sheet["clips"][String(c)]["frames"]):
-				griffin.frame = i
-				if griffin.seat().y > -14.0 or griffin.seat().y < -36.0 or absf(griffin.seat().x) > 6.0:
-					_check(false, "the saddle is on its back (%s %s %d: %s)" % [c, f, i, griffin.seat()])
-	griffin.clip = &"idle"
-	griffin.frame = 0
+		for high: float in [0.0, 1.0]:
+			griffin.air = high
+			for i in 12:
+				griffin._step_on(0.06)
+				griffin._paint(1.0)
+				if griffin.seat().y > -24.0 or griffin.seat().y < -38.0 or absf(griffin.seat().x) > 6.0:
+					_check(false, "the saddle is on its back (%s %.0f: %s)" % [f, high, griffin.seat()])
+		griffin.air = 0.0
+	_check(griffin.rig.spread > 0.0, "in the air its wings are open")
+	for i in 60:
+		griffin._step_on(0.05)
+	griffin._ruffle = 0.0
+	griffin._ruffle_in = 9.0
+	for i in 12:
+		griffin._step_on(0.05)
+	_check(griffin.rig.spread == 0.0, "on the ground they are folded")
+	griffin._ruffle_in = 0.0
+	for i in 12:
+		griffin._step_on(0.05)
+	_check(griffin.rig.spread > 0.5, "but standing there it opens them now and then")
 	var zoom := CameraZoom.now
 	_check(not griffin.is_airborne() and griffin.leap(), "Space: it takes off")
 	await create_timer(3.2).timeout
 	_check(player.is_flying() and griffin.air == 1.0 and is_equal_approx(CameraZoom.now, CameraZoom.sky(Graphics.pixels(root))) and CameraZoom.now < 0.7 and CameraZoom.goal == zoom, "up there the view is a step out, always the same (%.2f)" % CameraZoom.now)
 	_check(griffin.clip == &"hover", "standing in the air it hangs there on beating wings (%s)" % griffin.clip)
+	var highest := -9.0
+	var lowest := 9.0
+	for i in 200: # ten seconds in one place
+		griffin._step_on(0.05)
+		highest = maxf(highest, griffin.rig.arm)
+		lowest = minf(lowest, griffin.rig.arm)
+		if griffin._carried > 0.0:
+			lowest = 9.0
+	_check(highest > 0.9 and lowest < -0.5, "and never stops beating while it doesn't move (%.1f to %.1f)" % [highest, lowest])
 	_check(absf(griffin.scale.x * CameraZoom.now - zoom) < 0.02 and player.scale == griffin.scale, "but he stays as large on the screen")
 	_check(griffin.z_index == Mount.ALOFT and player.z_index == Mount.ALOFT, "over every treetop")
 	var health := player.health

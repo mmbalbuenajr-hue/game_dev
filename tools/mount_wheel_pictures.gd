@@ -15,16 +15,16 @@ func _run() -> void:
 		var kind := Stable.kind(ids[i])
 		var im: Image
 		var at: Vector2i
-		if kind.beast:
-			var rig := BeastRig.new(ids[i])
+		if kind.beast or kind.flies:
+			var rig := GriffinRig.new() if kind.flies else BeastRig.new(ids[i])
 			root.add_child(rig)
 			rig.gait.hold(1.0, 0.1, 0.0, kind.trot_speed, kind.gallop_speed, &"", 0.0)
 			rig.show_now(&"south_east")
 			for n in 4:
 				await process_frame
 			im = rig.picture().get_image()
-			at = Vector2i(BeastRig.FEET)
-			im = im.get_region(Rect2i(Vector2i.ZERO, Vector2i(BeastRig.CELL)))
+			at = Vector2i(rig.feet_at)
+			im = im.get_region(Rect2i(Vector2i.ZERO, rig.cell))
 			rig.queue_free()
 		else:
 			var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(kind.sheet))

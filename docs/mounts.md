@@ -35,9 +35,12 @@ Its nest lies west of the stable (`Stable.NEST`, `TownPlan.NEST` keeps the groun
 - Landing: `landing_near()`, the nearest open ground within 150 px: nothing solid, no water, no house or wall. None: NO PLACE TO LAND.
 - From up there he explores twice as far on the map.
 - Landing out in the wilds waits until the real trees stand there (`Wilds.ready_for`, docs/wilds.md).
-- Clips in the air: `fly` and `hover` (16 frames each, the same beat, so they change over in mid beat), `glide` (8). `hover` below `HANGS` px/s and while rising or coming down (reared, legs
-  hanging); after some beats `glide`, entered and left where the wings lie level (`LEVEL`). `stroke()` in the art tool is the beat: down stretched, up with the wrist first and the hand drawn in.
-- Art: `tools/make_griffin_art.py` (a model of balls turned to five views and drawn in our flat outlined way; its `_shadow` sheets are its true shadow; `nest.png`, `clouds.png`). Not PixelLab.
+- **Look and moves** (`Griffin`, `GriffinRig`, `wing.gdshader`; Manny, 1 Jan: realistic, its wings beat even when it doesn't move). A beast like the others (`BeastRig`, `BeastGait`), painted
+  twice: `griffin` (on the ground, wings folded) and `griffin_leap` (in the air, without wings). In the air it gets two wings, one painted wing seen from its back and from its belly side,
+  bent in space by the shader: arm, hand (turns at the wrist, lags behind), sweep, fold, pitch, tips bent by the air. `GriffinRig.flap(turn, strong, about)` is the beat.
+  Hanging in one place it always beats; only in full flight (`_speed` > 190) it glides for a moment now and then. Each beat lifts body and rider a little.
+  On the ground it opens its wings every few seconds for a beat or two (`_ruffle`). The near wing goes behind the rider while it is raised (`EDGE_ON`), so he is always seen.
+- Art: OpenArt, `assets/art/mounts/beasts/source/griffin.png`, `griffin_leap.png`, `griffin_wing.png` (ids in SOURCE.md), cut by `tools/make_beasts.py griffin griffin_leap wing`. `nest.png`, `clouds.png`: `tools/make_nest_art.py`.
 
 A blow in the saddle pushes the mount by `MountData.shoved` of what a man on foot would feel. The push is added to the step only, never kept as the mount's own
 speed (`Player._physics_process`): kept, it grew every step and the horse bolted.

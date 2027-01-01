@@ -1,8 +1,8 @@
 # Mounts
 
-## griffin
-Drawn by `tools/make_griffin_art.py` (no PixelLab): a small model of balls (`griffin()`: body, neck, wings feather by feather, legs, tail, saddle), turned to five views, shaded in
-flat steps (`RAMPS`) and outlined. Change the model or the poses there and run it again.
+## griffin (OpenArt, 2027-01-01; 3 pictures, 30 credits)
+`gpt-image-2-5-sunburst`, 2k, medium. `beasts/source/griffin.png` (`jY16MMinLyLcnpSCZHEd`, made from the wolf's sheet: five views, wings folded), `griffin_leap.png` (`mdnZ3UdTDWbFqSqI733q`:
+the same without wings), `griffin_wing.png` (`bXYn1kkzYVzL1sSyaLh3`: one wing from above and from below). `tools/make_beasts.py`. Nest and clouds: `tools/make_nest_art.py`.
 
 ## horse (PixelLab, 2026-12-25; 5 generations)
 - `source/first_picture.png`: `create_image_pixen`, 64x64, seed 11, "full body bay horse ... medieval bridle ... saddle" (image `7006ddc0-5904-4de9-9342-4ef7e2f5c799`). Made 0.69x as large by script to fit the knight.

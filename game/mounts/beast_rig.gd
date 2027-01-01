@@ -15,6 +15,8 @@ const STAGE := preload("res://game/mounts/beast_stage.gdshader")
 
 static var _books: Dictionary = {} ## id -> {"sheet", "views": {view: {"all": ArrayMesh, "front": ArrayMesh, "shift", ...joints}}}
 
+var cell := CELL ## its picture (GriffinRig: larger, for the wings)
+var feet_at := FEET
 var gait: BeastGait
 var seat := Vector2.ZERO ## where the saddle is now, px from its feet on the screen
 var ball: float = 0.0 ## rad: rolled up (the hedgehog), so far round; `balled` 0..1
@@ -102,15 +104,15 @@ func _init(id: StringName) -> void:
 
 
 func _ready() -> void:
-	_inner = _stage(CELL * Vector2i(2, 1) * int(FINE))
-	_outer = _stage(CELL * Vector2i(2, 1))
+	_inner = _stage(cell * Vector2i(2, 1) * int(FINE))
+	_outer = _stage(cell * Vector2i(2, 1))
 	for i in 2:
 		var skin := ShaderMaterial.new()
 		skin.shader = SKIN
 		_skins.append(skin)
 		var n := Node2D.new()
 		n.material = skin
-		n.position = (FEET + Vector2(CELL.x * i, 0)) * FINE
+		n.position = (feet_at + Vector2(cell.x * i, 0)) * FINE
 		n.draw.connect(_draw_part.bind(n, i))
 		_inner.add_child(n)
 		if i == 0:
@@ -124,7 +126,7 @@ func _ready() -> void:
 	down.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var look := ShaderMaterial.new()
 	look.shader = STAGE
-	look.set_shader_parameter("half_wide", CELL.x * FINE)
+	look.set_shader_parameter("half_wide", cell.x * FINE)
 	down.material = look
 	_outer.add_child(down)
 

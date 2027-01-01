@@ -151,6 +151,21 @@ BEASTS = {
 }
 
 
+GRIFFIN = dict(px=17.0, rich=1.1, wf=(66, 44, 34, 62), wh=(54, 30, 28, 44), tail=34, views=dict(
+    south=dict(fn=L(115, 640, 112, 770, 115, 880, 105, 935), ff=L(232, 640, 230, 770, 232, 880, 240, 935), hn=["fn", -6, -40], hf=["ff", 6, -40], cut=705, at=(174, 915), neck=(174, 540), poll=(174, 350),
+               head=[(60, 250), (290, 250), (290, 480), (240, 620), (110, 620), (60, 480)]),
+    south_east=dict(fn=L(560, 660, 560, 770, 560, 880, 565, 940), ff=L(655, 660, 650, 770, 655, 880, 690, 930), hn=L(425, 620, 405, 760, 412, 860, 410, 905), hf=L(490, 680, 488, 790, 492, 870, 510, 895), cut=715, at=(540, 915),
+                    seat=(505, 405), neck=(640, 520), poll=(670, 340), tail=((395, 600), (345, 850)), head=[(560, 250), (770, 250), (770, 560), (660, 660), (560, 560), (535, 460), (555, 400)]),
+    east=dict(fn=L(1320, 640, 1325, 770, 1325, 880, 1355, 932), ff=["fn", 26, -22], hn=L(980, 620, 890, 790, 900, 895, 945, 935), hf=L(1050, 640, 965, 800, 1000, 880, 1040, 915), cut=735, at=(1130, 925), seat=(1190, 418),
+              neck=(1320, 520), poll=(1390, 330), tail=((930, 540), (785, 880)), head=[(1240, 250), (1520, 250), (1520, 600), (1400, 700), (1300, 640), (1250, 500), (1262, 400)]),
+    north_east=dict(hn=L(1740, 640, 1680, 810, 1700, 890, 1725, 935), hf=L(1610, 640, 1600, 800, 1595, 890, 1600, 935), fn=L(1840, 700, 1835, 800, 1840, 870, 1865, 900), ff=L(1755, 760, 1745, 820, 1745, 870, 1760, 895), cut=735,
+                    at=(1700, 915), seat=(1735, 400), neck=(1800, 450), poll=(1820, 330), tail=((1640, 520), (1555, 870))),
+    north=dict(hn=L(2195, 640, 2210, 800, 2205, 890, 2215, 935), hf=L(2070, 640, 2060, 800, 2055, 890, 2045, 935), fn=["hn", -8, -36], ff=["hf", 8, -36], cut=735, at=(2134, 915), neck=(2134, 440), poll=(2134, 320),
+               tail=((2134, 560), (2134, 890)))))
+BEASTS["griffin"] = GRIFFIN  # on the ground, its wings folded
+BEASTS["griffin_leap"] = GRIFFIN  # the same without wings: in the air GriffinRig gives it the painted ones (make_wing)
+
+
 # eyes are too small to come through: put there a little larger than painted. Color, and where in each side
 EYES = {
     "stag": ((24, 16, 12), dict(south=[(180, 465), (250, 465)], south_east=[(695, 455)], east=[(1408, 450)])),
@@ -163,6 +178,7 @@ EYES = {
     "bear": ((18, 12, 10), dict(south=[(157, 558), (211, 558)], south_east=[(716, 553)], east=[(1426, 545)])),
     "hedgehog": ((16, 12, 12), dict(south=[(152, 652), (240, 652)], south_east=[(714, 650)], east=[(1384, 636)])),
 }
+EYES["griffin"] = EYES["griffin_leap"] = ((250, 180, 44), dict(south=[(145, 314), (206, 314)], south_east=[(673, 314)], east=[(1427, 314)]))
 
 
 def paper(name):
@@ -191,14 +207,14 @@ def bright(a, k, rich):
     return np.clip(g + (a - g) * rich, 0, 255)
 
 
-def lively(a):
+def lively(a, rich=1.34):
     """So much of a painting is lost on the way down: darker darks, richer colors, and the large shapes set off from each other."""
     a = a.astype(np.float32)
     a = a + (a - cv2.GaussianBlur(a, (0, 0), 26)) * 0.45
     t = np.clip(a, 0, 255) / 255
     t = t ** 0.86
     t = t * 0.62 + (t * t * (3 - 2 * t)) * 0.38
-    return bright(t * 255.0, 1.0, 1.34)
+    return bright(t * 255.0, 1.0, rich)
 
 
 def along(x, y, pts):
@@ -362,7 +378,7 @@ def make(name):
     b = BEASTS[name]
     step = b["px"] / FINE
     a, fg = paper(name)
-    a = lively(a)
+    a = lively(a, b.get("rich", 1.34))
     H, W = fg.shape
     if name in EYES:
         ink, where = EYES[name]
@@ -482,6 +498,26 @@ def make(name):
     print(name, im.size, sum(len(p["a"]) for q in data["views"].values() for p in q["parts"].values()), "knots")
 
 
+def make_wing():
+    """The griffin's right wing, root at the left, front edge up: above from its back, below from its belly side, each WING px of the finest picture."""
+    W, H = 256, 112
+    a, fg = paper("griffin_wing")
+    a = lively(a * 1.06 * np.array([1.05, 0.98, 0.86]), 1.3)
+    out = Image.new("RGBA", (W, H * 2))
+    for i, (y0, y1) in enumerate(((20, 595), (640, 1220))):
+        ys, xs = np.nonzero(fg[y0:y1])
+        box = (slice(y0 + ys.min(), y0 + ys.max() + 1), slice(xs.min(), xs.max() + 1))
+        rgb, on = a[box], fg[box].astype(float)
+        if i == 1:  # the light lies on its back
+            rgb = rgb * 0.84
+        k = rgb.shape[1] / W / 2.2
+        al = gaussian_filter(on, k)
+        rgb = np.dstack([gaussian_filter(rgb[..., c] * on, k) / np.maximum(al, 0.02) for c in range(3)])
+        px = np.dstack([np.clip(rgb, 0, 255), np.clip((al - 0.25) / 0.4, 0, 1) * 255]).astype(np.uint8)
+        out.paste(Image.fromarray(px).resize((W - 4, H - 4), Image.BOX), (2, H * i + 2))
+    out.save(ART / "griffin_wing.png", optimize=True)
+
+
 def make_ball():
     """The hedgehog rolled up: from the side (it is turned as it rolls) and from before."""
     a, fg = paper("hedgehog_ball")
@@ -532,5 +568,5 @@ def make_small():
 
 
 if __name__ == "__main__":
-    for n in sys.argv[1:] or [*BEASTS, "ball", "small"]:
-        make_ball() if n == "ball" else make_small() if n == "small" else make(n)
+    for n in sys.argv[1:] or [*BEASTS, "wing", "ball", "small"]:
+        make_ball() if n == "ball" else make_wing() if n == "wing" else make_small() if n == "small" else make(n)

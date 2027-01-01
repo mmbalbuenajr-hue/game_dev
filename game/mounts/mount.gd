@@ -28,9 +28,6 @@ const ALOFT := 60 ## z of whatever flies: over every treetop
 const LAND_REACH := 150.0 ## px round him it looks for open ground
 const SPLAY := {&"south": 3.0, &"north": 3.0}
 ## The frames in which hooves come down.
-const BEATS: Array[StringName] = [&"fly", &"hover"]
-const LEVEL: Array[int] = [4, 5] ## frames of a beat on which the wings pass the glide's
-const HANGS := 85.0 ## px/s: slower than this it hangs in the air, reared
 const FALLS := {&"walk": [1, 3, 5, 7], &"gallop": [2, 4, 5]}
 const HOP := 0.3 ## s from the ground into the saddle of one he called
 const HIP := 8.0 ## from his feet up to his seat
@@ -51,7 +48,6 @@ var flying: bool = false
 
 var _clips: Array[StringName] = [] ## those its sheet has
 var _spot := Vector2.INF ## where it is coming down
-var _coast: float = 0.0
 var _come_down: float = 0.0 ## s: he wants to land, the land isn't up yet
 var _size: float = 1.0 ## how much larger than the land below it is drawn
 var _shadow: Node2D
@@ -81,7 +77,7 @@ var _prints: Footprints
 
 
 static func make(kind: MountData, knight: Player, at: Vector2) -> Mount:
-	var m: Mount = Beast.new() if kind.beast else Mount.new()
+	var m: Mount = Beast.new() if kind.beast else Griffin.new() if kind.flies else Mount.new()
 	m.data = kind
 	m.owner_knight = knight
 	m.remote = knight.remote
@@ -127,8 +123,6 @@ func _load_looks() -> void:
 	for c: String in _sheet["clips"]:
 		_clips.append(StringName(c))
 		_art[StringName(c)] = [load("%s/%s.png" % [data.art, c]), load("%s/%s_front.png" % [data.art, c])]
-		if data.flies:
-			_art[StringName(c)].append(load("%s/%s_shadow.png" % [data.art, c]))
 
 
 func _layer(called: String, sort: float) -> Sprite2D:
@@ -498,19 +492,8 @@ func _ground(who: Player) -> void:
 		CameraZoom.aloft = false
 
 
-func _beat(speed: float) -> float:
-	if clip == &"glide":
-		return 5.0
-	return 25.0 if air < 1.0 and flying else (21.0 if clip == &"hover" else (23.0 if speed > data.flight_speed + 30.0 else 17.0))
-
-
-func _draw_shadow(on: Node2D) -> void:
-	var cell := float(_sheet["cell"])
-	var flip := facing in LEFT
-	var less := 1.0 - 0.35 * air
-	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2(-less if flip else less, less))
-	on.draw_texture_rect_region(_art[clip][2], Rect2(-float(_sheet["foot"][0]), -float(_sheet["foot"][1]), cell, cell),
-		Rect2(frame * cell, int(VIEW[facing]) * cell, cell, cell), Color(1, 1, 1, 0.28 - 0.06 * air))
+func _draw_shadow(_on: Node2D) -> void:
+	pass # (Griffin)
 
 
 ## Riderless: it comes flying and settles beside him.
@@ -654,27 +637,11 @@ func _open(at: Vector2, him: Vector2) -> bool:
 func _step_on(delta: float) -> void:
 	var speed := velocity.length()
 	var now: StringName = &"idle" if speed < 8.0 else (&"gallop" if _clips.has(&"gallop") and speed > (data.trot_speed + data.gallop_speed) / 2.0 else &"walk")
-	if air > 0.02:
-		_coast = _coast + delta if speed > 150.0 and air >= 1.0 and speed < data.flight_speed + 30.0 else 0.0
-		now = &"hover" if speed < (HANGS if clip == &"hover" else HANGS - 30.0) or air < 0.6 else &"fly"
-		if clip == &"glide":
-			if _coast > 0.0 and _coast < 5.4:
-				now = &"glide"
-			else:
-				_coast = 0.0
-		elif now == &"fly" and _coast > 2.8 and frame in LEVEL: # some beats, then it lets the air carry it: from where the wings lie level
-			now = &"glide"
 	if now != clip:
-		var was := clip
 		clip = now
-		if now == &"glide":
-			_phase = 0.0
-		elif was == &"glide":
-			_phase = LEVEL[0] # and beats on downward from there
-		elif not (now in BEATS and was in BEATS): # (hovering and flying go over into each other in mid beat)
-			_phase = 0.0
+		_phase = 0.0
 	var count := int(_sheet["clips"][String(clip)]["frames"])
-	_phase = fposmod(_phase + delta * (4.5 if clip == &"idle" else (3.0 + speed / 11.0 if clip == &"walk" else speed / 14.5)) if air <= 0.02 else delta * _beat(speed), count)
+	_phase = fposmod(_phase + delta * (4.5 if clip == &"idle" else (3.0 + speed / 11.0 if clip == &"walk" else speed / 14.5)), count)
 	if int(_phase) != frame:
 		frame = int(_phase)
 		_on_frame()
@@ -682,8 +649,6 @@ func _step_on(delta: float) -> void:
 
 
 func _on_frame() -> void:
-	if clip in BEATS and frame == 3 and (is_near(owner_knight) or rider):
-		owner_knight.play_sound(&"wing_beat")
 	if remote or not frame in FALLS.get(clip, []):
 		return
 	if _prints and data.hooves:
@@ -706,7 +671,7 @@ func _show() -> void:
 		s.texture = _art[clip][i]
 		s.region_rect = region
 		s.flip_h = flip
-		s.offset = Vector2(-(cell - 1 - foot.x + (1.0 if data.flies else 0.0)) if flip else -foot.x, -foot.y - height())
+		s.offset = Vector2(-(cell - 1 - foot.x) if flip else -foot.x, -foot.y - height())
 	(_back.get_parent().get_child(0) as Node2D).queue_redraw()
 
 
@@ -819,12 +784,17 @@ func tell_state() -> Array:
 	return [global_position.round(), facing, _clips.find(clip), frame, rider != null, air]
 
 
-func follow(state: Array) -> void:
-	facing = state[1]
+## Which picture the other one's PC shows.
+func _hear(state: Array) -> void:
 	if clip != _clips[state[2]] or frame != int(state[3]):
 		clip = _clips[state[2]]
 		frame = state[3]
 		_on_frame()
+
+
+func follow(state: Array) -> void:
+	facing = state[1]
+	_hear(state)
 	air = state[5]
 	_rise(rider)
 	if bool(state[4]) != (rider != null):

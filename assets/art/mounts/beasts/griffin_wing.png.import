@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bae8huwawwy2p"
-path="res://.godot/imported/glide.png-c3abad30b4014806101b93cea63f8e28.ctex"
+uid="uid://ccgn44kc10vve"
+path="res://.godot/imported/griffin_wing.png-28364caade3d62cb5982471d96275563.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/mounts/griffin/glide.png"
-dest_files=["res://.godot/imported/glide.png-c3abad30b4014806101b93cea63f8e28.ctex"]
+source_file="res://assets/art/mounts/beasts/griffin_wing.png"
+dest_files=["res://.godot/imported/griffin_wing.png-28364caade3d62cb5982471d96275563.ctex"]
 
 [params]
 

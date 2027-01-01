@@ -19,6 +19,7 @@ const KINDS := {
 	&"goat": {"step": 0.64, "lift": 0.28, "bounce": 1.0, "heave": 2.8, "nod": 0.10, "wag": 1.0, "pace": 1.05},
 	&"bear": {"step": 0.72, "lift": 0.24, "bounce": 0.8, "heave": 2.8, "nod": 0.10, "wag": 0.0, "pace": 0.92, "rolls": 1.1},
 	&"hedgehog": {"step": 0.95, "lift": 0.36, "bounce": 0.8, "heave": 1.6, "nod": 0.08, "wag": 0.0, "pace": 1.6, "rolls": 0.7},
+	&"griffin": {"step": 0.60, "lift": 0.22, "bounce": 0.8, "heave": 2.2, "nod": 0.08, "wag": 2.2, "pace": 0.85},
 	&"frog": {"step": 0.0, "lift": 0.0, "bounce": 0.0, "heave": 0.0, "nod": 0.0, "wag": 0.0, "pace": 0.8},
 }
 
