@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_water.tres" id="1_25lt3"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_water.tres" id="1_25lt3"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_2x24r"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_4148a"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_2x24r")
 id = &"vengeful_guard_water"
 display_name = "Vengeful Tide"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. A wave follows your answer, pushes foes back and leaves them wet and slow."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike leaves foes wet and slow."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

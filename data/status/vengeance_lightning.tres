@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/shocked.tres" id="1_2l55w"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ftkk2"]
+
+[resource]
+script = ExtResource("2_ftkk2")
+id = &"vengeance"
+display_name = "Vengeful Storm"
+duration = 4.0
+look = &"lightning"
+stats = {
+&"next_blow": 0.4
+}
+brings = ExtResource("1_2l55w")

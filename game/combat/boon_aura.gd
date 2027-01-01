@@ -4,11 +4,13 @@ extends Node2D
 ##   Iron Bulwark: four small shields, his own, go round him like a wall, behind him and before him, in the color of his element; the one that is
 ##     nearest flashes when he is struck; his outline shimmers.
 ##   Rallying Blade: a glow on the ground, tongues of light that rise round him, two bows of light at his feet, the sword shines, motes go up.
+##   Vengeance: the sword glows and beats like a heart, sparks fall off it, and a ring at his feet runs out: so long the blow waits.
+##   Phantom Step: thin lines of air at his heels while he runs.
 ## It comes softly and goes softly (the last second it flickers). One on every hunter (made by the Player), asleep without boons. What goes on before him
 ## is drawn by `_front`.
 
 const SQUASH := 0.6
-const COLORS := {&"bulwark": Color("c9d8ea"), &"rallied": Color("ffcf6a")}
+const COLORS := {&"bulwark": Color("c9d8ea"), &"rallied": Color("ffcf6a"), &"vengeance": Color("ff9450"), &"swift": Color("cfe6e2")}
 const SHIELDS := 4
 const ROUND := 18.0 ## px from him
 const TURNS := 2.5 ## radians a second
@@ -18,8 +20,8 @@ static var _small: Dictionary = {} ## a shield's icon -> [it, small, turned more
 static var _soft: GradientTexture2D
 
 var knight: Player
-var _on := {&"bulwark": 0.0, &"rallied": 0.0} ## 0..1 how much of it is seen
-var _look := {&"bulwark": &"", &"rallied": &""}
+var _on := {&"bulwark": 0.0, &"rallied": 0.0, &"vengeance": 0.0, &"swift": 0.0} ## 0..1 how much of it is seen
+var _look := {&"bulwark": &"", &"rallied": &"", &"vengeance": &"", &"swift": &""}
 var _front := Node2D.new()
 var _light := Node2D.new() ## the glow and the tongues: light, added to what is there
 var _t: float = 0.0
@@ -112,6 +114,10 @@ func _process(delta: float) -> void:
 	var sword := knight.equipment.get_item(ItemData.Slot.PRIMARY)
 	var lit: float = _on[&"rallied"] * (1.0 if knight.rig.item_in(blade) == sword else 0.0)
 	blade.self_modulate = Color.WHITE.lerp(color_of(&"rallied") * 1.9, lit * (0.6 + 0.18 * sin(_t * 7.0)))
+	var wrath: float = _on[&"vengeance"] * (1.0 if knight.rig.item_in(blade) == sword else 0.0)
+	if wrath > 0.0: # (two beats and a rest)
+		var beat := maxf(pow(maxf(sin(_t * 9.0), 0.0), 3.0), 0.7 * pow(maxf(sin(_t * 9.0 + 1.2), 0.0), 3.0))
+		blade.self_modulate = blade.self_modulate.lerp(color_of(&"vengeance") * 2.1, wrath * (0.5 + 0.4 * beat))
 	_next -= delta
 	if _next <= 0.0 and any > 0.3:
 		_next = 0.08
@@ -137,6 +143,14 @@ func _motes(iron: float, lit: float, blade: Sprite2D) -> void:
 	if iron > 0.3 and _look[&"bulwark"] != &"" and _rng.randf() < 0.6:
 		var a := Vector2.from_angle(_angle(_rng.randi() % SHIELDS)) * Vector2(1, SQUASH) * ROUND
 		b.puff(_look[&"bulwark"], foot + a, 9.0, Vector2.ZERO, 0.25, 1.0)
+	if _on[&"vengeance"] > 0.3 and blade.texture: # sparks off the sword
+		var tip := blade.global_transform * (blade.offset + blade.texture.get_size() * (Vector2(0.75, 0.25) if not blade.flip_h else Vector2(0.25, 0.25)))
+		b.puff(_look[&"vengeance"] if _look[&"vengeance"] != &"" else &"steel", Vector2(tip.x, foot.y + 2), foot.y + 2 - tip.y, Vector2.ZERO, 0.45, 1.0)
+	if _on[&"swift"] > 0.3 and knight.velocity.length() > 30.0:
+		var way := knight.velocity.normalized()
+		b.gust(foot - way * 7.0 + way.orthogonal() * _rng.randf_range(-6.0, 6.0), _rng.randf_range(1.0, 7.0), -way * 18.0, 0.22, _rng.randf_range(7.0, 13.0))
+		if _look[&"swift"] != &"" and _rng.randf() < 0.6:
+			b.puff(_look[&"swift"], foot - way * 6.0, 3.0, -way, 0.35, 1.0)
 	if lit <= 0.3:
 		return
 	var tone: StringName = &"gold" if _look[&"rallied"] == &"" else Bits.GLINT.get(_look[&"rallied"], &"gold")
@@ -165,6 +179,7 @@ func _strength(id: StringName) -> float:
 func _draw() -> void:
 	_draw_shields(self, false)
 	_draw_bows()
+	_draw_wait()
 
 
 ## Those that are before him now, or those behind him.
@@ -249,6 +264,20 @@ func _draw_bows() -> void:
 			var a := from + j * 0.06
 			var p := Vector2(cos(a), sin(a) * SQUASH) * 16.0
 			draw_rect(Rect2(p.round(), Vector2(2 if j > 14 else 1, 1)), Color(c.lightened(0.4 * j / 26.0), on * float(j) / 26.0))
+
+
+## The ring at his feet that runs out while his next blow is a stronger one.
+func _draw_wait() -> void:
+	var on := _strength(&"vengeance")
+	if on <= 0.02:
+		return
+	var c := color_of(&"vengeance")
+	var left := clampf(knight.boons.time_left(&"vengeance") / 4.0, 0.0, 1.0)
+	for j in 64:
+		var a := -PI / 2.0 + TAU * j / 64.0
+		var p := (Vector2(cos(a), sin(a) * SQUASH) * 13.0).round()
+		var lit := j / 64.0 <= left
+		draw_rect(Rect2(p, Vector2(1, 1) if not lit else Vector2(2, 1)), Color(c.lightened(0.25) if lit else Color(0.1, 0.07, 0.05), on * (0.9 if lit else 0.35)))
 
 
 ## The glow on the ground, and tongues of light that rise round him, higher and lower like a fire's.

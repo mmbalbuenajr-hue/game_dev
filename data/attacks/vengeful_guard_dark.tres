@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_dark.tres" id="1_4clul"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_dark.tres" id="1_4clul"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_0s6od"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_dcobr"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_0s6od")
 id = &"vengeful_guard_dark"
 display_name = "Vengeful Shadow"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Your answer curses foes: everything hurts them more for a while."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike curses foes: everything hurts them more."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

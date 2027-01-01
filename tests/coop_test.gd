@@ -384,7 +384,7 @@ func _guest() -> void:
 	p.equipment.equip(load("res://data/items/storm_sword.tres") as ItemData)
 	await create_timer(1.5).timeout # (the host hears of the sword)
 	p.set_combat_stance(true, false)
-	_check(p.use_skill(1, p.global_position + Vector2(40, 0)), "key 2: her Storm Slam")
+	_check(p.use_skill(0, p.global_position + Vector2(40, 0)), "key 1: her Storm Slam")
 	_check(await _until(func() -> bool: return get_nodes_in_group(&"storm_slam").any(func(f: StormSlam) -> bool: return f.strikes == 3 and f.hits == 3), 8.0), "her field strikes three times")
 	p.equipment.equip(plain)
 	await create_timer(1.0).timeout

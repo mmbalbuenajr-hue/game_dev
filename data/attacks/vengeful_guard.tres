@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter.tres" id="1_m3bqt"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready.tres" id="1_m3bqt"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_mwvap"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_4f4gl"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_mwvap")
 id = &"vengeful_guard"
 display_name = "Vengeful Guard"
-description = "Raise your shield and wait. If a foe strikes you from the front in that short time, most of the blow is stopped and you cut back at once. If nobody strikes, nothing happens."
+description = "Enter a brief enhanced guarding stance. Successfully defending against an incoming attack empowers your next offensive strike."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

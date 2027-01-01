@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/swift_bone.tres" id="1_4kgoh"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_dvinb"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_ocumh"]
+[ext_resource type="Resource" path="res://data/status/splintered.tres" id="4_gpeg8"]
+
+[resource]
+script = ExtResource("2_dvinb")
+id = &"phantom_step_bone"
+display_name = "Bone Step"
+description = "Leap back, still facing your foe, then move faster for 3 seconds. You leave splinters behind. They make the armor of foes close to you weaker."
+input = &"skill"
+animation = &"phantom_step"
+speed_scale = 0.9
+events = {
+1: [&"phantom_step"],
+3: [&"mark"],
+6: [&"give"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_effects = Array[ExtResource("3_ocumh")]([ExtResource("4_gpeg8")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array()
+shape = 2
+reach = 34.0
+sweep = PackedFloat32Array()
+move_distance = 32.0
+move_frames = Vector2i(3, 6)
+move_angle = 180.0
+stamina_cost = 0.0
+buffer_from_frame = 4
+cancel_from_frame = 7
+look = &"bone"
+gives = ExtResource("1_4kgoh")
+finisher_sequence = "step"

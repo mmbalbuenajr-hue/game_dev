@@ -34,6 +34,8 @@ const SKILL_ROWS: Array[StringName] = [&"", &"fire", &"frost", &"lightning", &"e
 const SKILL_COLUMNS: Array[String] = ["HHL", "HHH", "HLH", "HLL"]
 const SKILLS_2 := preload("res://assets/art/ui/hud/frame/skills_2.png") ## the skills 5 to 10
 const COLUMNS_2: Array[String] = ["charge", "pin", "bulwark", "execution", "guard", "rally"]
+const SKILLS_3 := preload("res://assets/art/ui/hud/frame/skills_3.png") ## Phantom Step
+const COLUMNS_3: Array[String] = ["step"]
 
 var _player: Player
 var _name_time: float = 0.0
@@ -312,7 +314,7 @@ func skill_region(i: int) -> Rect2:
 
 ## The sheet that picture is on.
 static func sheet_of(sequence: String) -> Texture2D:
-	return SKILLS_2 if sequence in COLUMNS_2 else SKILLS
+	return SKILLS_3 if sequence in COLUMNS_3 else SKILLS_2 if sequence in COLUMNS_2 else SKILLS
 
 
 ## The same by the skill's name (HHL ...) and an element.

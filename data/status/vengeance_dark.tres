@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/cursed.tres" id="1_3txdq"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ybjmy"]
+
+[resource]
+script = ExtResource("2_ybjmy")
+id = &"vengeance"
+display_name = "Vengeful Shadow"
+duration = 4.0
+look = &"dark"
+stats = {
+&"next_blow": 0.4
+}
+brings = ExtResource("1_3txdq")

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/vengeance_water.tres" id="1_fp0sj"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_nrg1n"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_j6t78"]
+
+[resource]
+script = ExtResource("2_nrg1n")
+id = &"vengeful_ready_water"
+display_name = "Vengeful Tide"
+input = &"skill"
+source = 1
+animation = &"vengeful_ready"
+speed_scale = 0.95
+events = {
+0: [&"vengeful_ready", &"give"]
+}
+callout = "Vengeance!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+stamina_cost = 0.0
+buffer_from_frame = 0
+cancel_from_frame = 2
+look = &"water"
+guard_frames = Vector2i(0, 1)
+front_guard = 0.75
+gives = ExtResource("1_fp0sj")
+finisher_sequence = "counter"

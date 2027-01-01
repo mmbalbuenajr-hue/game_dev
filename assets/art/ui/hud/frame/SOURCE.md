@@ -11,3 +11,5 @@ Later on 30 Dec 2026: clock.png and map.png made small and plain on Manny's wish
 `skills_2.png` (skills 5 to 10): two OpenArt sheets (gpt-image-2-5-sunburst, 2k medium, 31 Dec 2026), `../source/oa_skills_4.png` (steel to shadow) and `oa_skills_5.png` (blood to water); cut by `tools/make_action_bar_art.py second`.
 
 `skills.png`, nature to water, skills 1 to 3: `../source/oa_skills_6.png` (OpenArt gpt-image-2-5-sunburst, 2k medium, 31 Dec 2026).
+
+`skills_3.png` (Phantom Step): `../source/oa_skills_7.png`, OpenArt gpt-image-2-5-sunburst, 2k medium, text to image, 1 Jan 2027, OLq7CTgMY0SxAoAGshUD; cut by `tools/make_action_bar_art.py third`.

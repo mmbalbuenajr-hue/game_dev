@@ -1,9 +1,9 @@
 extends SceneTree
-## Sword & Shield's skills 5 to 10 against standing foes (docs/combat.md "Skills 5 to 10"): what each deals, guards, gives and takes, and that nothing of it stays.
+## Sword & Shield's ten skills against standing foes (docs/combat.md "The ten skills"): what each deals, guards, gives and takes, and that nothing of it stays.
 ##   godot --headless --path . --script res://tests/skills_test.gd     (must print SKILLS TEST: PASS)
 
 const SWORDS := ["furnace", "bear", "storm", "beetle", "lantern", "grave", "thorn", "ivy", "jade", "ossuary", "alchemist", "tide"]
-enum {CHARGE = 4, PIN, BULWARK, EXECUTION, GUARD, RALLY}
+enum {SLAM, CRUSH, SWEEP, CRESCENT, EXECUTION, CHARGE, STEP, BULWARK, GUARD, RALLY, PIN}
 
 var fails: int = 0
 var player: Player
@@ -52,12 +52,15 @@ func _run() -> void:
 	before.seed = 3
 	player.set_combat_stance(true, false)
 	await _general()
+	await _first_four()
 	await _charge()
+	await _step()
 	await _pin()
 	await _bulwark()
 	await _execution()
 	await _guard()
 	await _rally()
+	await _together()
 	await _elements()
 	print("SKILLS TEST: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(0 if fails == 0 else 1)
@@ -122,9 +125,14 @@ func _gone() -> bool:
 func _general() -> void:
 	print("== skills 5 to 10")
 	var all := player.skills()
-	_check(all.size() == 10 and all.map(func(a: AttackData) -> StringName: return a.id).slice(4) == [&"shield_charge", &"pinning_thrust", &"iron_bulwark", &"execution", &"vengeful_guard", &"rallying_blade"], "they stand on the keys 5 to 0")
-	var rests := [7.0, 5.0, 10.0, 12.0, 9.0, 15.0]
-	var times := [[0.72, 0.96], [0.52, 0.68], [0.56, 0.72], [0.88, 1.12], [0.8, 1.6], [0.64, 0.8]]
+	_check(all.map(func(a: AttackData) -> StringName: return a.id) == [&"shield_slam", &"crushing_slash", &"shield_sweep", &"crescent_slash", &"execution", &"shield_charge", &"phantom_step", &"iron_bulwark", &"vengeful_guard", &"rallying_blade"], "ten of them, five to strike and five to help")
+	_check(all.slice(0, 5).all(func(a: AttackData) -> bool: return a.damage_scale > 0.0) and all.slice(5).all(func(a: AttackData) -> bool: return a.damage_scale == 0.0 and a.poise_damage == 0.0 and a.hit_frames.is_empty() and a.field == null), "1 to 5 do harm, 6 to 10 none")
+	_check(player.weapon_class().finisher_for("pin") != null and not "pin" in player.weapon_class().skills, "the Pinning Thrust is kept, but not on the bar")
+	var all_rests := [5.0, 6.0, 5.0, 6.0, 12.0, 7.0, 8.0, 15.0, 10.0, 20.0]
+	for i in 10:
+		_check(is_equal_approx(player.skill_rest(i).y, all_rests[i]) and all[i].description != "", "%s rests %d s" % [all[i].display_name, all_rests[i]])
+	var rests := all_rests.slice(4)
+	var times := [[1.1, 1.4], [0.7, 1.0], [0.35, 0.6], [0.56, 0.72], [0.8, 1.6], [0.64, 0.8]]
 	for i in 6:
 		var a := all[4 + i]
 		await _fresh()
@@ -142,8 +150,27 @@ func _general() -> void:
 	_check(not _use(CHARGE), "not without his weapons in hand")
 	player.set_combat_stance(true, false)
 	player._shield_broken = 2.0
-	_check(not player.can_use_skill(CHARGE) and not player.can_use_skill(BULWARK) and not player.can_use_skill(GUARD) and player.can_use_skill(PIN) and player.can_use_skill(EXECUTION), "no shield skills with a broken shield")
+	_check(not player.can_use_skill(CHARGE) and not player.can_use_skill(BULWARK) and not player.can_use_skill(GUARD) and player.can_use_skill(STEP) and player.can_use_skill(EXECUTION), "no shield skills with a broken shield")
 	player.restore_shield()
+
+
+func _first_four() -> void:
+	print("== skills 1 to 4")
+	for slot: int in [SLAM, CRUSH, SWEEP, CRESCENT]:
+		await _fresh()
+		var front := _foe(0, 28)
+		var back := _foe(180, 36)
+		_use(slot)
+		await _out()
+		_check(_harm(front) > 0.0 and _harm(back) == 0.0 and player.stamina == player.max_stamina, "%s: harm before him (%.1f), none behind" % [player.skills()[slot].display_name, _harm(front)])
+		if slot == CRUSH:
+			_check(is_equal_approx(front.defense().armor_weakened, 0.2) and absf(front.statuses.time_left(&"sundered_armor") - 5.0) < 1.0, "its armor is a fifth weaker for 5 s")
+			player._skill_rest.clear()
+			front.global_position = player.global_position + Vector2(28, 0)
+			_use(slot)
+			await _out()
+			_check(is_equal_approx(front.defense().armor_weakened, 0.2), "again: no more than that")
+	await create_timer(1.0).timeout
 
 
 func _charge() -> void:
@@ -152,19 +179,16 @@ func _charge() -> void:
 	var a := _foe(0, 40)
 	var b := _foe(12, 62)
 	var behind := _foe(180, 30)
-	var times := [0]
-	a.damaged.connect(func(_m: Monster, _x: float) -> void: times[0] += 1)
 	a.set_physics_process(true)
 	b.set_physics_process(true)
 	var turned := [false]
 	_use(CHARGE)
 	await _out(func() -> void: turned[0] = turned[0] or player.facing != &"east")
 	var went := player.global_position.x - home.x
-	_check(went >= 32.0 and went <= 56.0, "it carries him %.0f px" % went)
-	_check(times[0] == 1 and _harm(b) > 0.0 and _harm(behind) == 0.0, "whoever is in the way is hit once, nobody behind him")
-	var shield := player.equipment.get_item(ItemData.Slot.SECONDARY)
-	_check(absf(_harm(a) - DamageCalc.resolve(player.skills()[CHARGE], shield, DamageCalc.Defense.new(), player.equipment.total(&"offense")).health_damage) < 0.1 or _harm(a) > shield.base_damage * 1.2, "1.2x the shield (%.1f)" % _harm(a))
-	_check(a.global_position.x - home.x - 40.0 > 20.0 and not turned[0], "weak ones are thrown on ahead (%.0f px), his aim stays" % (a.global_position.x - home.x - 40.0))
+	_check(went >= 30.0 and went <= 52.0, "it carries him %.0f px" % went)
+	await create_timer(0.3).timeout
+	_check(_harm(a) + _harm(b) + _harm(behind) == 0.0 and a.poise == a.data.max_poise, "it harms nobody")
+	_check(a.global_position.x - home.x - 40.0 > 12.0 and not turned[0], "weak ones are pushed on ahead (%.0f px), his aim stays" % (a.global_position.x - home.x - 40.0))
 	await _fresh()
 	var big := kind.duplicate() as MonsterData
 	big.stagger_resistance = 9.0
@@ -209,8 +233,57 @@ func _charge() -> void:
 	_check(_gone(), "nothing stays")
 
 
+func _step() -> void:
+	print("== Phantom Step")
+	await _fresh()
+	var m := _foe(0, 24)
+	var turned := [false]
+	_use(STEP)
+	await _out(func() -> void: turned[0] = turned[0] or player.facing != &"east")
+	var went := home.x - player.global_position.x
+	_check(went >= 24.0 and went <= 40.0 and not turned[0] and absf(player.global_position.y - home.y) < 2.0, "back %.0f px, his face to the foe" % went)
+	_check(_harm(m) == 0.0 and player.boons.has(&"swift") and is_equal_approx(player.boons.modifier(&"speed"), 0.25) and player.boons.time_left(&"swift") > 2.4, "no harm, and a quarter faster for 3 s")
+	await create_timer(3.0).timeout
+	_check(not player.boons.has(&"swift"), "then it is over")
+	await _fresh()
+	m = _foe(0, 24)
+	_use(STEP)
+	await _until(4)
+	_check(player.take_hit(5.0, player.global_position + Vector2(20, 0), m) > 0.0, "it doesn't make him safe by itself")
+	await _fresh()
+	var wall := _wall(home + Vector2(-22, 0))
+	await physics_frame
+	await physics_frame
+	_use(STEP)
+	await _out()
+	_check(home.x - player.global_position.x < 18.0, "a wall behind him stops him (%.0f px)" % (home.x - player.global_position.x))
+	wall.queue_free()
+	await create_timer(0.8).timeout
+	_check(_gone(), "nothing stays")
+
+
+func _wall(at: Vector2) -> StaticBody2D:
+	var wall := StaticBody2D.new()
+	var box := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(10, 80)
+	box.shape = shape
+	wall.add_child(box)
+	wall.collision_layer = 1
+	player.get_parent().add_child(wall)
+	wall.global_position = at
+	return wall
+
+
 func _pin() -> void:
-	print("== Pinning Thrust")
+	print("== Pinning Thrust (kept for later)")
+	var wc := player.weapon_class()
+	wc.skills = PackedStringArray(Array(wc.skills) + ["pin"])
+	await _pin_itself()
+	wc.skills = wc.skills.slice(0, 10)
+
+
+func _pin_itself() -> void:
 	await _fresh()
 	var a := _foe(0, 34)
 	var b := _foe(0, 48)
@@ -321,15 +394,36 @@ func _guard() -> void:
 	_use(GUARD)
 	await _until(3)
 	var got := player.take_hit(12.0, a.global_position, a)
-	_check(absf(got - 3.0 * (1.0 - player.resistance())) < 0.05 and player.current_attack() == guard.counter, "a blow from the front: 75%% less (%.2f of 12), and he answers" % got)
-	var got2 := player.take_hit(12.0, b.global_position, b)
-	_check(player.current_attack() == guard.counter and got2 < 4.0, "another at the same moment changes nothing")
-	var count := [0]
-	a.damaged.connect(func(_m: Monster, _x: float) -> void: count[0] += 1)
+	_check(absf(got - 3.0 * (1.0 - player.resistance())) < 0.05 and player.current_attack() == guard.counter, "a blow from the front: 75%% less (%.2f of 12), and he comes up ready" % got)
+	_check(player.boons.has(&"vengeance") and player.boons.time_left(&"vengeance") > 3.8, "his next blow is a stronger one, for 4 s")
+	await _until(3)
+	got = player.take_hit(12.0, b.global_position, b)
+	_check(got > 3.5, "the guard is used up: the next one hurts in full")
 	await _out()
-	var off := 1.0 + 0.05 * player.equipment.total(&"offense")
-	_check(count[0] == 1 and _harm(b) > 0.0 and is_zero_approx(fmod(snappedf(_harm(a) / (plain.base_damage * 1.8 * off), 0.01), 0.5)), "one cut, 1.8x the sword (%.1f)" % _harm(a))
-	_check(not player.is_attacking() and String(player.sprite.animation).begins_with("combat_idle"), "then back on guard")
+	_check(_harm(a) + _harm(b) == 0.0 and String(player.sprite.animation).begins_with("combat_idle") or player._reacting > 0.0, "he doesn't strike by himself")
+	# what the blow is worth
+	var worth: Array[float] = []
+	for angry: bool in [false, true]:
+		await _fresh()
+		a = _foe(0, 28)
+		b = _foe(40, 30)
+		if angry:
+			player.receive_boon(guard.counter.gives)
+		player._rng.seed = 11
+		_use(CRESCENT)
+		await _out()
+		worth.append_array([_harm(a), _harm(b)])
+		if angry:
+			_check(not player.boons.has(&"vengeance"), "one blow uses it up")
+			player._skill_rest.clear()
+	_check(absf(worth[2] / worth[0] - 1.4) < 0.01 and absf(worth[3] / worth[1] - 1.4) < 0.01, "40%% more, on each it goes through (%.1f to %.1f)" % [worth[0], worth[2]])
+	await _fresh()
+	player.receive_boon(guard.counter.gives)
+	_use(CRESCENT)
+	await _out()
+	_check(player.boons.has(&"vengeance"), "a blow into the air doesn't use it up")
+	await create_timer(3.6).timeout
+	_check(not player.boons.has(&"vengeance"), "after 4 s it is gone")
 	var ways := {"from behind": [Vector2(-30, 0), true], "fire on the ground under him": [Vector2(1, 0), true], "a hazard nobody made": [Vector2(30, 0), false]}
 	for what: String in ways:
 		await _fresh()
@@ -337,7 +431,7 @@ func _guard() -> void:
 		_use(GUARD)
 		await _until(3)
 		player.take_hit(5.0, player.global_position + (ways[what][0] as Vector2), a if ways[what][1] else null)
-		_check(player.current_attack() != guard.counter, "%s: no answer" % what)
+		_check(player.current_attack() != guard.counter and not player.boons.has(&"vengeance"), "%s: nothing" % what)
 		await create_timer(0.5).timeout
 	await _fresh()
 	a = _foe(0, 100)
@@ -378,6 +472,43 @@ func _rally() -> void:
 	await create_timer(1.0).timeout
 
 
+## What he has on him together is never too much.
+func _together() -> void:
+	print("== together")
+	await _fresh()
+	var a := _foe(0, 28)
+	player.receive_boon(load("res://data/status/rallied.tres"))
+	player.receive_boon(load("res://data/status/vengeance.tres"))
+	player.receive_boon(load("res://data/status/bulwark.tres"))
+	player.receive_boon(load("res://data/status/swift.tres"))
+	player._attack = player.skills()[CRUSH]
+	_check(is_equal_approx(player.harm_more(player.skills()[CRUSH], a), 0.55) and 0.55 <= Player.MOST_MORE, "a rally and vengeance add up, they don't multiply")
+	player._attack = null
+	_check((root.find_children("*", "BoonBadge", true, false)[0] as BoonBadge).shown().size() >= 3, "each has its picture")
+	player.max_resist = 0.9
+	player.resist_per_defense = 1.0
+	var guard := player.skills()[GUARD]
+	_use(GUARD)
+	await _until(3)
+	var got := player.take_hit(50.0, a.global_position, a)
+	_check(got >= 50.0 * Player.LEAST_BLOCKED - 0.01 and player.current_attack() == guard.counter, "something always gets through (%.1f of 50)" % got)
+	player.max_resist = 0.75
+	player.resist_per_defense = 0.02
+	await _out()
+	# an arrow while he charges, and a boss before him
+	await _fresh()
+	var boss := kind.duplicate() as MonsterData
+	boss.is_boss = true
+	var b := _foe(0, 34, boss)
+	_use(CHARGE)
+	await _out()
+	_check(_harm(b) == 0.0 and player.global_position.x - home.x < 34.0, "a boss stops the charge")
+	_use(SLAM)
+	await _out()
+	_check(_harm(b) > 0.0 and b.state != Monster.State.STUNNED, "and isn't stunned by the slam")
+	await create_timer(1.0).timeout
+
+
 func _elements() -> void:
 	print("== the elements")
 	var seen := {}
@@ -390,7 +521,7 @@ func _elements() -> void:
 		for i in range(4, 10):
 			var a := all[i]
 			var base := player.weapon_class().finisher_for(player.weapon_class().skills[i])
-			good = good and a.look == element and a.animation == base.animation and a.damage_scale == base.damage_scale and a.description != base.description and a.hit_frames == base.hit_frames
+			good = good and a.look == element and a.animation == base.animation and a.damage_scale == base.damage_scale and (i < 5 or a.field == null) and a.description != base.description and a.hit_frames == base.hit_frames
 			good = good and Hotbar.picture_of(player.weapon_class().skills[i], element) != Hotbar.picture_of(player.weapon_class().skills[i], &"")
 			good = good and (a.gives != null) == (base.gives != null) and (a.counter != null) == (base.counter != null)
 			seen[a.display_name] = true
@@ -399,17 +530,21 @@ func _elements() -> void:
 		var n := _foe(25, 44)
 		_use(CHARGE)
 		await _out()
-		await create_timer(1.0).timeout
-		var one := _harm(m)
-		_use(PIN)
+		_use(STEP)
 		await _out()
-		_use(EXECUTION)
-		await _out()
+		await create_timer(1.6).timeout
+		var one := _harm(m) + _harm(n)
+		if one > 0.0:
+			print("    ", element, " harm of the helpers: ", one)
+		player.global_position = m.global_position + Vector2(-30, 0)
 		_use(GUARD)
 		await _until(3)
 		player.take_hit(4.0, player.global_position + Vector2(20, 0), m)
-		var answered := player.current_attack() != null and player.current_attack().look == element and player.current_attack().hit_frames.size() == 3
+		var answered := player.boons.has(&"vengeance") and player.boons.active().any(func(x: StatusEffectData) -> bool: return x.id == &"vengeance" and x.look == element)
 		await _out()
+		_use(EXECUTION)
+		await _out()
+		answered = answered and not player.boons.has(&"vengeance") and _harm(m) > 0.0
 		_use(BULWARK)
 		await _out()
 		player._invulnerable = 0.0
@@ -421,6 +556,6 @@ func _elements() -> void:
 		player.combat_input(&"light", player.body_position() + Vector2(60, -6))
 		await _out()
 		await create_timer(1.8).timeout
-		_check(good and one > 0.0 and answered and two and _gone(), "%s: %s" % [element, ", ".join(all.slice(4).map(func(a: AttackData) -> String: return a.display_name))])
+		_check(good and one == 0.0 and answered and two and _gone(), "%s: %s" % [element, ", ".join(all.slice(4).map(func(a: AttackData) -> String: return a.display_name))])
 		await create_timer(2.5).timeout
 	_check(seen.size() == 72, "seventy-two different ones (%d)" % seen.size())

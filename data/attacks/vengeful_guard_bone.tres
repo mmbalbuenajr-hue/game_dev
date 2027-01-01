@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_bone.tres" id="1_jlerw"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_bone.tres" id="1_jlerw"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_g70ib"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_5ncim"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_g70ib")
 id = &"vengeful_guard_bone"
 display_name = "Vengeful Bone"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Splinters fly with your answer. They stick in armor and make it weaker."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike leaves splinters in armor and makes it weaker."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 	for p in Coop.players(get_tree()):
 		var d := p.global_position - global_position
 		if Vector2(d.x, d.y / SQUASH).length() < wide * 0.95 and p.lift <= Monster.CLIMB and not p.is_flying() and not p.is_knocked_out():
-			p.take_hit(harm * EVERY, global_position, by if is_instance_valid(by) else null)
+			p.take_hit(harm * EVERY, p.global_position + Vector2(0, 3), by if is_instance_valid(by) else null)
 
 
 func _draw() -> void:

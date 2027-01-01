@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/off_balance.tres" id="1_sgce5"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_c2y6a"]
+
+[resource]
+script = ExtResource("2_c2y6a")
+id = &"vengeance"
+display_name = "Vengeful Stone"
+duration = 4.0
+look = &"earth"
+stats = {
+&"next_blow": 0.4
+}
+brings = ExtResource("1_sgce5")

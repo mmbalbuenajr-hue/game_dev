@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/vengeance_blood.tres" id="1_50bku"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_r2rh3"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_ja068"]
+
+[resource]
+script = ExtResource("2_r2rh3")
+id = &"vengeful_ready_blood"
+display_name = "Vengeful Blood"
+input = &"skill"
+source = 1
+animation = &"vengeful_ready"
+speed_scale = 0.95
+events = {
+0: [&"vengeful_ready", &"give"]
+}
+callout = "Vengeance!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+stamina_cost = 0.0
+buffer_from_frame = 0
+cancel_from_frame = 2
+look = &"blood"
+guard_frames = Vector2i(0, 1)
+front_guard = 0.75
+gives = ExtResource("1_50bku")
+finisher_sequence = "counter"

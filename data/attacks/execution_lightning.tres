@@ -9,10 +9,10 @@
 script = ExtResource("2_ll1gl")
 id = &"execution_lightning"
 display_name = "Storm Verdict"
-description = "A leap and one great blow, very strong against a foe whose guard is broken. The lightning follows the sword down and strikes the same place again."
+description = "One great blow from above, much stronger against a foe whose guard is broken. The lightning follows the sword down and strikes the same place again."
 input = &"skill"
 animation = &"execution"
-speed_scale = 0.85
+speed_scale = 0.71
 events = {
 1: [&"execution"],
 3: [&"windup_peak"]

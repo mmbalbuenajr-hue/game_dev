@@ -220,7 +220,7 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   - a 1 s stun through the crowd-control rules: 1 / 0.6 / 0.3 s, then 6 s immune, so repeated slams
     never lock a foe; `cc_resistance` shortens it (the Heavy training dummy, 50%: 0.5 s);
   - bosses (`MonsterData.is_boss`) are never stunned or frozen: they take only the poise damage;
-  - hit area: a circle of 40 px round him (CIRCLE shape), hitting each foe once on frame 6; knockback
+  - hit area: a circle of 34 px whose middle lies 13 px before him (CIRCLE shape, `ahead`), hitting each foe once on frame 6; knockback
     130 outward; a small 5 px step in.
   - The aim is locked while it plays; Shift or Space cancel it; after it the combo starts over.
 - **Crushing Slash** (finisher HHL: right, right, left click; `data/attacks/crushing_slash.tres`, clip `crushing_slash`,
@@ -335,9 +335,8 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
     `windswept`; bone: `splintered` (armor 25% weaker), then bones shoot up under each; poison: `poisoned` 7 s, the pools boil twice more; water: a wave out
     to 60 px that throws back, `soaked` (slow).
 - **The action bar: skills on the keys** (Manny, 30 Dec: clicking combos was hard and cost too much stamina). On guard the bottom bar (`Hotbar`) turns over
-  from his things to his weapon's skills: `WeaponClass.skills` (finisher names in the order of the slots: HHL Crushing Slash, HHH Shield Slam, HLH Shield
-  Sweep, HLL Crescent Slash) on keys 1, 2, ... (`Player.use_skill(slot, toward)`, `skills()`, `skill_rest(slot)`, `can_use_skill(slot)`; signals `skill_used`,
-  `skill_refused`). **They cost no stamina; each rests** (`skill_rests`: 5, 12, 8, 7 s). Pressed during a plain blow a skill follows as soon as that has landed,
+  from his things to his weapon's skills: `WeaponClass.skills` (finisher names in the order of the slots, see "The ten skills") on keys 1, 2, ... (`Player.use_skill(slot, toward)`, `skills()`, `skill_rest(slot)`, `can_use_skill(slot)`; signals `skill_used`,
+  `skill_refused`). **They cost no stamina; each rests** (`skill_rests`). Pressed during a plain blow a skill follows as soon as that has landed,
   during another skill when that lets go. Clicks are plain blows now, cheap (sword 5, shield 3), three in a row too: `finish_by_clicks` is off (the tests
   switch it on to reach finishers click by click). A new skill needs a place in `skills`, a rest, and a column in `skills.png` (`Hotbar.SKILL_COLUMNS`).
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
@@ -349,34 +348,47 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on
   if the next input comes within `combo_grace` (0.35 s) after an attack.
 
-## Skills 5 to 10
+## The ten skills
 
-Keys 5 to 0. No stamina, a rest each (`WeaponClass.skill_rests`), his aim is locked from the start; a dash or a fresh press of Shift breaks any of them off. Everything is in data:
-`data/attacks/<skill>.tres` (`AttackData`), the boons in `data/status/`, all made by `tools/skills_builder.gd` (tables `PLAIN`, `COUNTER`, `KINDS`, `BOONS`; files that exist are kept, `-- again` makes them anew).
+Sword & Shield is the **balanced weapon** the others (bow, dagger, greatsword, staff: not made) will be measured by: good at everything, best at nothing. Keys 1 to 5 **strike**, Alt + 1 to 5 (slots 6 to 10) **help**:
+they move, guard or strengthen him and do no harm of their own, whatever element is in the sword. No stamina, a rest each (`WeaponClass.skill_rests`); order `WeaponClass.skills`. His aim is locked from the start; a dash or a
+fresh press of Shift breaks any of them off. Everything is in data: `data/attacks/<skill>.tres` (`AttackData`), the boons in `data/status/`. `tools/skills_builder.gd` makes 5 to 10 and sets the order, rests and words of all ten
+(tables `ORDER_OF_SKILLS`, `RESTS`, `WORDS`, `SLAM`, `PLAIN`, `READY`, `KINDS`, `BOONS`; files that exist are kept, `-- again` makes them anew).
 
-| Key | Skill (name in the class) | What it does | Rest |
+| Slot | Skill (name in the class) | What it is for | Rest |
 |---|---|---|---|
-| 5 | Shield Charge (`charge`) | runs ~3 tiles, rams everyone before the shield once: 1.2x shield, blunt, strong push and poise; 30% less from blows from the front while he runs. Stopped by a wall and by who is too heavy (`stagger_resistance` over its `stagger_power`, bosses) | 7 s |
-| 6 | Pinning Thrust (`pin`) | first foe in line only: 1.7x sword, pierce, 35% slower for 2.5 s (`pinned`; less on who resists crowd control) | 5 s |
-| 7 | Iron Bulwark (`bulwark`) | boon for 4 s: 30% less harm, 25% steadier (light blows don't break off what he does) | 10 s |
-| 8 | Execution (`execution`) | 2.2x sword, slash; 3x if its poise is broken as the blade lands (`broken_scale`). Long before and after | 12 s |
-| 9 | Vengeful Guard (`guard`) | for 0.8 s a foe's blow from the front is stopped by 75% and answered by itself, once: 1.8x sword, medium arc, much poise (`counter`). Nobody strikes: nothing | 9 s |
-| 0 | Rallying Blade (`rally`) | boon for 6 s to him and every hunter within 4 tiles: 15% more harm, 10% more to poise | 15 s |
+| 1 | Shield Slam (`HHH`) | stops whoever attacks: 1.2x shield, blunt, poise 34, 1 s stun. It strikes the ground before him (`ahead` 13, `reach` 34) | 5 s |
+| 2 | Crushing Slash (`HHL`) | opens armor: 1.6x sword, 20% weaker for 5 s | 6 s |
+| 3 | Shield Sweep (`HLH`) | makes room: 0.8x shield, half round him, throws everybody back | 5 s |
+| 4 | Crescent Slash (`HLL`) | harm to many: 1.8x sword, 210 degrees, hardly pushes | 6 s |
+| 5 | Execution (`execution`) | 2.2x sword; 3x if its poise is broken as the blade lands (`broken_scale`). 1.2 s, long before and after | 12 s |
+| 6 | Shield Charge (`charge`) | ~3 tiles forward, weak foes pushed aside, **no harm**; 30% less from blows from the front. Stopped by a wall and by who is too heavy (`stagger_resistance` over its `stagger_power`, bosses) | 7 s |
+| 7 | Phantom Step (`step`) | leaps 2 tiles back, his face to the foe; then 25% faster for 3 s (boon `swift`). Walls stop him, blows still hit him: the dash (Space) is what goes through blows | 8 s |
+| 8 | Iron Bulwark (`bulwark`) | boon for 4 s: 30% less harm, 25% steadier (light blows don't break off what he does) | 15 s |
+| 9 | Vengeful Guard (`guard`) | for 0.8 s a foe's blow from the front is stopped by 75%; the first gives him **Vengeance**: his next blow or skill that hits is 40% harder, for 4 s. He doesn't strike by himself. Nobody strikes: nothing | 10 s |
+| 10 | Rallying Blade (`rally`) | boon for 6 s to him and every hunter within 4 tiles: 15% more harm, 10% more to poise | 20 s |
+
+The Pinning Thrust (`pin`: first foe in line, 1.7x sword, pierce, slower for 2.5 s) is made in all elements and kept in `finishers`, but not on the bar. So is the Vengeful Guard's old answer (`vengeful_counter*.tres`, `CounterSlash`).
+
+**Vengeance** (`StatusEffectData.stats.next_blow`, `Player.harm_more` / `boon_struck`): used up by the first of his blows that hits somebody; that one blow is harder on each foe once, not on each of its hits, nor in what an element does
+afterwards (fields, echoes). It adds to the Rallying Blade (15 + 40%), never more than `MOST_MORE` 75%. In co-op the guest tells the host with the hit. Looks: `VengefulReady`, the beating sword and the ring at his feet that runs out (`BoonAura`).
+
+**Without harm** (`damage_scale` 0): `Player._ram` pushes (`Monster.be_marked`) and gives `status_effects`; the `&"mark"` event gives them to all within `reach` (Phantom Step).
 
 **New in `AttackData`**: `broken_scale`; `guard_frames` + `front_guard` (his shield stands before him on those frames; only a foe's own blow from the front counts: not fire under his feet, venom or a hazard);
-`counter`; `ram_frames` (the hit area goes along with him, each foe once: `Player._ram`); `gives` + `gives_radius` (on the `&"give"` event).
+`counter` (what he goes on with when a blow met the guard); `ahead`; `ram_frames` (the hit area goes along with him, each foe once: `Player._ram`); `gives` + `gives_radius` (on the `&"give"` event).
 
 **Boons** (`Player.boons`) are the monsters' `StatusEffects` on a hunter. One of a kind: again, a friend's, or another element's begins anew and never adds up. `StatusEffectData.stats` says what they change
 (damage_taken, stagger, damage_dealt, poise_dealt, armor_pierce, speed, stamina_regen, heal, heal_hit, heal_struck), `brings` what his blows bring with them, `answers` / `answer_push` what whoever strikes him gets, `washes`
 takes cold and venom off. Armor and boons together never take more than 75% of a blow (`LEAST_THROUGH`), 92% behind the shield. In co-op each PC gives the boon to all hunters it sees, from the clip's own event, so a friend's
 Rallying Blade reaches everybody. `BoonAura` shows them: Iron Bulwark = four small copies of his own shield going round him, before and behind (the nearest flashes when he is struck); Rallying Blade = light rising from the ground at his feet and a glowing sword; both in the element's colour. `BoonBadge` lists them at the top left under the clock: picture, name, a line that runs out, seconds.
 
-**Elements** (`KINDS`): the same skill with the same use, and the element does its own on top. Charge: it stays on the way he ran (fire, frost, venom, roots; his shadow runs after him), goes on ahead (rock, gust, bones, wave)
-or jumps between those he rams. Thrust: works on in the one he hit. Execution: comes up once more where the blade struck. Guard: rides on the answer. Bulwark: what whoever strikes him gets, or what does him good.
-Rally: what his blows bring, or what does the whole party good. The echo is the attack's `field` (`<skill>_echo_<element>.tres`).
+**Elements** (`KINDS`): the same skill with the same use, and the element does its own on top. Execution: comes up once more where the blade struck (`field`, `execution_echo_<element>.tres`). Charge: what those he pushes get (chilled, shocked, held,
+cursed, slow, weaker armor ...) or what does him good; Step: the same round the spot he leaves, or in the boon. Never fire, venom or bleeding there: those are harm. Guard: what the one strike brings. Bulwark: what whoever strikes him gets, or what
+does him good. Rally: what his blows bring, or what does the whole party good.
 
-**Looks**: one class each, all from `SkillFx`: `ShieldCharge`, `PinningThrust`, `IronBulwark`, `Execution`, `VengefulGuard` + `CounterSlash`, `RallyingBlade`. They only show; rules are the Player's. Movements:
-`tools/make_skill_moves.py` (poses; then `make_skeleton.py <clips>`, `make_moves.py`, the builder). Sounds `make_sfx.py`; pictures for the bar `make_action_bar_art.py second` (two OpenArt sheets).
+**Looks**: one class each, all from `SkillFx`: `ShieldCharge`, `PinningThrust`, `IronBulwark`, `Execution`, `PhantomStep`, `VengefulGuard` + `VengefulReady`, `RallyingBlade`. They only show; rules are the Player's. Movements:
+`tools/make_skill_moves.py` (poses; then `make_skeleton.py <clips>`, `make_moves.py`, the builder). Sounds `make_sfx.py`; pictures for the bar `make_action_bar_art.py second` (two OpenArt sheets), `third` (Phantom Step).
 Test: `godot --headless --path . --script res://tests/skills_test.gd` (must print SKILLS TEST: PASS).
 
 ## Animation quality

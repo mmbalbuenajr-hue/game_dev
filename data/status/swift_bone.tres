@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_a3rfy"]
+
+[resource]
+script = ExtResource("1_a3rfy")
+id = &"swift"
+display_name = "Bone Step"
+duration = 3.0
+look = &"bone"
+stats = {
+&"speed": 0.25
+}

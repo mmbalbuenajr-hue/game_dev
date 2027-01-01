@@ -110,6 +110,28 @@ CLIPS = {
         g(1.0, pelvis=[0, 0.01, -0.052], hips=-6, chest=2, lean=[7, 0], left_hand=[-0.13, 0.12, 0.16], right_hand=[0.13, 0.15, 0.12], tool=[0.2, 0.45, 0.85], right_foot=[0.06, -0.04, 0.012]),
         g(0.8),
     ]),
+    # the blow ran into the shield: he gives, pushes it off, and stands coiled with the sword drawn back, ready for whatever he chooses
+    "vengeful_ready": ("the blow jolts the shield, he gives with the knees, shoves it off with the shield and comes up coiled, the sword drawn back at the shoulder, and eases into the guard without a swing", [
+        g(0.5, pelvis=[0, -0.06, -0.10], hips=-30, chest=-40, lean=[-5, 0], head=[-4, 14], left_hand=[0.0, 0.155, 0.205], right_hand=[0.21, -0.10, 0.135], tool=[0.65, -0.74, 0.2], right_foot=[0.08, -0.13, 0]),
+        g(0.7, pelvis=[0, -0.045, -0.10], hips=-30, chest=-46, lean=[3, 2], head=[-6, 15], left_hand=[-0.02, 0.19, 0.215], right_hand=[0.21, -0.12, 0.16], tool=[0.55, -0.8, 0.25], right_foot=[0.08, -0.13, 0]),
+        g(0.7, pelvis=[0, 0.0, -0.075], hips=-24, chest=-38, lean=[10, 2], head=[-8, 11], left_hand=[-0.05, 0.255, 0.215], right_hand=[0.215, -0.12, 0.22], tool=[0.45, -0.75, 0.5], right_foot=[0.08, -0.11, 0]),
+        g(1.5, pelvis=[0, -0.005, -0.066], hips=-26, chest=-42, lean=[6, 2], head=[-8, 13], left_hand=[-0.06, 0.20, 0.20], right_hand=[0.21, -0.125, 0.26], tool=[0.35, -0.6, 0.72], right_foot=[0.08, -0.10, 0], right_elbow=[0.9, -0.5, 0.1]),
+        g(1.1, pelvis=[0, 0, -0.05], hips=-20, chest=-24, lean=[6, 0], head=[-8, 6], left_hand=[-0.09, 0.18, 0.18], right_hand=[0.20, 0.0, 0.17], tool=[0.42, -0.1, 0.9], right_foot=[0.075, -0.085, 0]),
+        g(0.8),
+    ]),
+    # down behind the shield, the front foot shoves, a low flat leap backward, the rear foot first, and straight into the guard
+    "phantom_step": ("he sinks behind the raised shield, shoves off with the leading foot and leaps low backward, eyes and shield to the front; the rear foot lands first, the knees take it, and he is back on guard", [
+        g(0.3),
+        g(0.6, pelvis=[0, 0.01, -0.085], hips=-18, chest=-24, lean=[12, 0], head=[-12, 5], left_hand=[-0.04, 0.20, 0.215], right_hand=[0.205, 0.01, 0.09], tool=[0.6, -0.2, 0.75]),
+        g(0.65, pelvis=[0, 0.03, -0.108], hips=-20, chest=-30, lean=[15, 0], head=[-14, 7], left_hand=[-0.025, 0.20, 0.235], right_hand=[0.21, -0.03, 0.08], tool=[0.7, -0.45, 0.5], left_foot=[-0.06, 0.12, 0]),
+        g(0.5, pelvis=[0, -0.04, -0.03], hips=-16, chest=-24, lean=[3, 0], head=[-6, 5], left_hand=[-0.03, 0.235, 0.225], right_hand=[0.215, 0.0, 0.10], tool=[0.75, 0.1, 0.6], right_foot=[0.07, -0.13, 0.045], left_foot=[-0.055, 0.15, 0.008]),
+        g(0.6, pelvis=[0, -0.05, 0.035], hips=-15, chest=-22, lean=[8, 0], head=[-8, 4], left_hand=[-0.03, 0.24, 0.215], right_hand=[0.22, 0.05, 0.13], tool=[0.75, 0.35, 0.5], right_foot=[0.07, -0.10, 0.085], left_foot=[-0.055, 0.12, 0.07]),
+        g(0.6, pelvis=[0, -0.045, 0.02], hips=-15, chest=-22, lean=[11, 0], head=[-10, 4], left_hand=[-0.035, 0.235, 0.205], right_hand=[0.22, 0.05, 0.13], tool=[0.75, 0.3, 0.55], right_foot=[0.075, -0.14, 0.035], left_foot=[-0.06, 0.10, 0.075]),
+        g(0.5, pelvis=[0, -0.045, -0.075], hips=-18, chest=-22, lean=[14, 0], head=[-12, 5], left_hand=[-0.05, 0.205, 0.185], right_hand=[0.21, 0.03, 0.10], tool=[0.65, 0.1, 0.72], right_foot=[0.08, -0.15, 0], left_foot=[-0.06, 0.09, 0.03]),
+        g(0.9, pelvis=[0, -0.02, -0.10], hips=-18, chest=-20, lean=[13, 0], head=[-12, 4], left_hand=[-0.06, 0.195, 0.18], right_hand=[0.205, 0.04, 0.095], tool=[0.55, 0.1, 0.8], right_foot=[0.08, -0.13, 0], left_foot=[-0.06, 0.10, 0]),
+        g(0.8, pelvis=[0, 0, -0.065], hips=-16, chest=-14, lean=[8, 0], left_hand=[-0.09, 0.175, 0.17], right_hand=[0.195, 0.07, 0.10], tool=[0.42, 0.2, 0.87], right_foot=[0.075, -0.09, 0]),
+        g(0.7),
+    ]),
     # a step up, sword struck on shield, and the blade goes up over everybody
     "rally_blade": ("a step forward into a tall stand, the shield to the breast, the sword drawn back and struck hard against its rim; it springs off and goes up over his head at arm's length; he holds it there, then lowers it", [
         g(0.35),

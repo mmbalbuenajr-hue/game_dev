@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_fire.tres" id="1_7qk58"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_fire.tres" id="1_7qk58"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_dntu3"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_fq3qr"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_dntu3")
 id = &"vengeful_guard_fire"
 display_name = "Vengeful Flame"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Your answer sets everyone it hits on fire."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike sets foes on fire."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

@@ -9,10 +9,10 @@
 script = ExtResource("2_d2rv0")
 id = &"execution_fire"
 display_name = "Burning Verdict"
-description = "A leap and one great blow, very strong against a foe whose guard is broken. The ground burns where the sword came down and hurts everyone who stays there."
+description = "One great blow from above, much stronger against a foe whose guard is broken. The ground burns where the sword came down and hurts everyone who stays there."
 input = &"skill"
 animation = &"execution"
-speed_scale = 0.85
+speed_scale = 0.71
 events = {
 1: [&"execution"],
 3: [&"windup_peak"]

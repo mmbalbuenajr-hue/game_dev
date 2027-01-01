@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_lightning.tres" id="1_fyii2"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_lightning.tres" id="1_fyii2"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_e3otv"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_7bxsh"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_e3otv")
 id = &"vengeful_guard_lightning"
 display_name = "Vengeful Storm"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. From every foe your answer hits, lightning jumps to another one."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike gives foes a shock: they can hardly move for a moment."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

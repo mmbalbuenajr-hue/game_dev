@@ -8,10 +8,10 @@
 script = ExtResource("2_8gi0g")
 id = &"execution_holy"
 display_name = "Verdict of the Sun"
-description = "A leap and one great blow, very strong against a foe whose guard is broken. Sunlight falls on the place. It hits foes once more and gives you health for each."
+description = "One great blow from above, much stronger against a foe whose guard is broken. Sunlight falls on the place. It hits foes once more and gives you health for each."
 input = &"skill"
 animation = &"execution"
-speed_scale = 0.85
+speed_scale = 0.71
 events = {
 1: [&"execution"],
 3: [&"windup_peak"]

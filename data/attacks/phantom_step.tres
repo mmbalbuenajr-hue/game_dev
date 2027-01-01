@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/swift.tres" id="1_2hnnb"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_0j4s7"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_4njux"]
+
+[resource]
+script = ExtResource("2_0j4s7")
+id = &"phantom_step"
+display_name = "Phantom Step"
+description = "Quickly retreat from danger while maintaining your combat posture, gaining a temporary movement speed increase after landing."
+input = &"skill"
+animation = &"phantom_step"
+speed_scale = 0.9
+events = {
+1: [&"phantom_step"],
+3: [&"mark"],
+6: [&"give"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+shape = 2
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 32.0
+move_frames = Vector2i(3, 6)
+move_angle = 180.0
+stamina_cost = 0.0
+buffer_from_frame = 4
+cancel_from_frame = 7
+gives = ExtResource("1_2hnnb")
+finisher_sequence = "step"

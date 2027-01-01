@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_1s3f7"]
+
+[resource]
+script = ExtResource("1_1s3f7")
+id = &"swift"
+display_name = "Blood Step"
+duration = 3.0
+look = &"blood"
+stats = {
+&"heal_hit": 1.5,
+&"speed": 0.25
+}

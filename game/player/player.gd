@@ -256,6 +256,7 @@ var _use_clip: StringName = &"" # the clip of the tool he swings
 ## What is on him for a while (Iron Bulwark, Rallying Blade): a StatusEffects like the monsters', one of each kind; it only counts, BoonAura shows it.
 var boons: StatusEffects
 const LEAST_THROUGH := 0.25 ## armor and boons together never take more than 75% of a blow, as with monsters (DamageCalc)
+const MOST_MORE := 0.75 ## boons together never give a blow more than this on top
 const LEAST_BLOCKED := 0.08 ## and behind the shield this much always gets through
 var _skill_rest: Dictionary = {} # finisher name -> s till it can be used again
 var _kneel: int = 0 # 1 down on one knee (his shield broke), 2 getting up
@@ -827,6 +828,8 @@ func _begin_attack(attack: AttackData, weapon: ItemData, toward: Vector2, sequen
 	_drawing = 0
 	_attack_frames_done.clear()
 	_attack_hits = 0
+	_revenge = null
+	_revenge_had.clear()
 	_swept.clear()
 	_buffered = &""
 	_fidgeting = false
@@ -864,17 +867,17 @@ func _attack_frame(f: int) -> void:
 			&"impact_burst": # concentrated shards where the shield meets the target
 				_impact_burst(body_position() + Vector2(0, -7) + _attack_aim * 15.0, _attack_aim)
 			&"shockwave": # the ground slam's ring, cracks, dust, debris and sparks, out to the hit radius
-				ShockwaveEffect.spawn(get_parent(), body_position() + _attack_aim * 6.0, _attack.reach)
+				ShockwaveEffect.spawn(get_parent(), body_position() + _attack_aim * maxf(6.0, _attack.ahead), _attack.reach)
 			&"storm_charge": # the Storm Slam: the raised shield draws lightning out of the ground
 				StormSlam.charge(self, _attack)
 			&"storm_strike": # and the sky answers: the bolt, the quake and the field it leaves
-				StormSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
+				StormSlam.strike(self, _attack, body_position() + _attack_aim * maxf(6.0, _attack.ahead))
 			&"element_slash": # the Crushing Slash with an element in the blade
 				ElementSlash.strike(self, _attack, body_position() + _attack_aim * 3.0, _attack_aim)
 			&"element_charge": # the Shield Slam with an element in the sword: the raised shield draws it in
 				ElementSlam.charge(self, _attack)
 			&"element_slam": # and it breaks loose all round him
-				ElementSlam.strike(self, _attack, body_position() + _attack_aim * 6.0)
+				ElementSlam.strike(self, _attack, body_position() + _attack_aim * maxf(6.0, _attack.ahead))
 			&"shield_sweep": # the shield's great flat stroke, with whatever element is in the sword
 				ShieldSweep.start(self, _attack)
 			&"crescent_slash": # the sword's great flat cut, with whatever element is in it
@@ -887,6 +890,12 @@ func _attack_frame(f: int) -> void:
 				IronBulwark.start(self, _attack)
 			&"execution":
 				Execution.start(self, _attack)
+			&"phantom_step":
+				PhantomStep.start(self, _attack)
+			&"mark": # whoever stands about him gets its status, no harm
+				_mark_near(_attack)
+			&"vengeful_ready":
+				VengefulReady.start(self, _attack)
 			&"vengeful_guard":
 				VengefulGuard.start(self, _attack)
 			&"counter_slash":
@@ -923,6 +932,8 @@ func _deliver_attack(first: bool) -> int:
 	var attack := _attack
 	var center := body_position() + Vector2(0, -6)
 	if remote: # another player's swing: only its look and sound
+		if first and attack.damage_scale > 0.0 and attack.finisher_sequence != "counter":
+			boons.remove(&"vengeance") # (his own PC knows whether it hit)
 		if first:
 			_flash_of(attack, center)
 			if attack.sound != &"":
@@ -940,7 +951,7 @@ func _deliver_attack(first: bool) -> int:
 		AttackData.Delivery.AREA, AttackData.Delivery.ZONE:
 			hits = DamageZone.place(get_parent(), center, attack, _attack_weapon, self, offense).hit_count
 		_:
-			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center, _attack_aim)):
+			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center + _attack_aim * attack.ahead, _attack_aim)):
 				if not attack.sweep.is_empty():
 					var stage := mini(_attack_frames_done.size(), attack.sweep.size()) - 1
 					if m in _swept or not AttackResolver.passed(m, center, _attack_aim, attack.sweep[stage], attack.sweep[0] < attack.sweep[-1]):
@@ -1018,6 +1029,10 @@ func _ram() -> void:
 		if m in _swept:
 			continue
 		_swept.append(m)
+		stopped = stopped or m.data.is_boss or m.data.stagger_resistance > _attack.stagger_power
+		if _attack.damage_scale <= 0.0: # out of his way: a push, and what the element does to them, no harm
+			_push_aside(m, center)
+			continue
 		var h := AttackResolver.hit(m, _attack, _attack_weapon, self, global_position - _attack_aim * 16.0, equipment.total(&"offense"), equipment.total(&"precision"), _rng)
 		var at := _contact_point_of(m, center)
 		ImpactFx.spawn(get_parent(), at, _attack_aim, &"blunt", h.health_damage / 6.0 + h.poise_damage / 20.0)
@@ -1029,11 +1044,11 @@ func _ram() -> void:
 		_attack_hits += 1
 		if _attack_hits <= 3:
 			_play_sound(&"charge_hit")
-		stopped = stopped or m.data.is_boss or m.data.stagger_resistance > _attack.stagger_power
 	if _attack_hits > 0 and last_swing_hits != _attack_hits:
 		last_swing_hits = _attack_hits
 		shake_camera(_attack.camera_shake)
-		struck.emit(_attack_hits)
+		if _attack.damage_scale > 0.0:
+			struck.emit(_attack_hits)
 	if get_slide_collision_count() > 0 and get_last_slide_collision().get_normal().dot(_attack_aim) < -0.7:
 		stopped = true
 		_play_sound(&"trunk_knock")
@@ -1041,6 +1056,56 @@ func _ram() -> void:
 		_lunge_left = 0.0
 		sprite.set_frame_and_progress(_attack.ram_frames.y, 0.0)
 		_kick_dust(12, 0.6)
+
+
+func _push_aside(m: Monster, center: Vector2) -> void:
+	m.be_marked(null, _attack.knockback, global_position - _attack_aim * 9.0)
+	for s in _attack.status_effects:
+		m.be_marked(s, 0.0, global_position)
+	heal(_attack.gives_health)
+	_attack_hits += 1
+	hitstop(_attack.hitstop if _attack_hits == 1 else 0.0)
+	_impact_burst(_contact_point_of(m, center), _attack_aim)
+	if _attack_hits <= 2:
+		_play_sound(&"shield_block")
+
+
+## Everybody within the attack's reach gets its status effects, no harm (Phantom Step leaves its element where he stood).
+func _mark_near(a: AttackData) -> void:
+	if remote or on_boards or a.status_effects.is_empty():
+		return
+	for m in AttackResolver.targets(get_tree(), a, body_position() + Vector2(0, -6), _attack_aim):
+		for s in a.status_effects:
+			m.be_marked(s, 0.0, global_position)
+
+
+## Vengeance (StatusEffectData.stats next_blow): the next blow or skill of his that hits somebody uses it up; that one blow is harder on each foe once,
+## not on every one of its hits, nor in what an element does afterwards.
+var _revenge: StatusEffectData
+var _revenge_had: Array[Monster] = []
+var _revenge_now: bool = false
+var _revenge_told: StatusEffectData
+
+
+func harm_more(a: AttackData, m: Monster) -> float:
+	_revenge_now = false
+	var more := boons.modifier(&"damage_dealt")
+	if not remote and a == _attack and a.damage_scale > 0.0 and not a.hit_frames.is_empty():
+		if _revenge == null:
+			for b in boons.active():
+				if b.stats.has(&"next_blow"):
+					_revenge = b
+			if _revenge:
+				boons.remove(_revenge.id)
+		if _revenge and not m in _revenge_had:
+			_revenge_had.append(m)
+			_revenge_now = true
+			more += float(_revenge.stats[&"next_blow"])
+	elif remote and _revenge_told and m not in _revenge_had: # (a guest's blow, worked out here: he has said so)
+		_revenge = _revenge_told
+		_revenge_now = true
+		more += float(_revenge.stats.get(&"next_blow", 0.0))
+	return minf(more, MOST_MORE)
 
 
 ## How the charge's step is spread over its time: he bursts away, runs, and slides to a stop. (Its mean is 1.)
@@ -1074,8 +1139,15 @@ func receive_boon(boon: StatusEffectData, by: Node = null) -> void:
 ## One of his blows has struck `m`: what his boons do then.
 func boon_struck(m: Monster) -> void:
 	for b in boons.active():
-		if b.brings and not m.puppet and m.state != Monster.State.DEAD:
+		if b.brings and not b.stats.has(&"next_blow") and not m.puppet and m.state != Monster.State.DEAD:
 			m.statuses.apply(b.brings, 1.0, self)
+	if _revenge_now:
+		_revenge_now = false
+		if _revenge.brings and not m.puppet and m.state != Monster.State.DEAD:
+			m.statuses.apply(_revenge.brings, 1.0, self)
+		if not remote:
+			heal(float(_revenge.stats.get(&"revenge_heal", 0.0)))
+		VengefulReady.paid(self, m, _revenge.look)
 	if not remote and boons.modifier(&"heal_hit") > 0.0:
 		heal(boons.modifier(&"heal_hit"))
 
@@ -1106,7 +1178,7 @@ func _guards_from(from: Vector2, attacker: Node) -> bool:
 	return to.length() > 6.0 and rad_to_deg(absf(_attack_aim.angle_to(to))) <= (wc.block_arc if wc else 70.0)
 
 
-## A blow into the skill's guard: part of it gets through, he isn't thrown out of what he does; a Vengeful Guard answers.
+## A blow into the skill's guard: part of it gets through, he isn't thrown out of what he does; a Vengeful Guard gives him Vengeance.
 func _take_guarded(amount: float, from: Vector2, attacker: Monster) -> float:
 	var dealt := maxf(amount * (1.0 - _attack.front_guard) * _softened(1.0), amount * LEAST_BLOCKED)
 	var toward := (from - global_position).normalized()
@@ -1121,7 +1193,7 @@ func _take_guarded(amount: float, from: Vector2, attacker: Monster) -> float:
 	take_damage(dealt)
 	if answer and _knocked_out <= 0.0 and equipment.get_item(ItemData.Slot.PRIMARY):
 		_play_sound(&"guard_clash")
-		_begin_attack(answer, equipment.get_item(ItemData.Slot.PRIMARY), toward, "")
+		_begin_attack(answer, equipment.get_item(ItemData.Slot.PRIMARY), _attack_aim, "")
 		_refresh_held()
 		hitstop(0.10)
 		attacker.hitstop(0.16)

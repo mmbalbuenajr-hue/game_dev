@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_earth.tres" id="1_rmi2g"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_earth.tres" id="1_rmi2g"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_qsf5g"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_ihpu4"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_qsf5g")
 id = &"vengeful_guard_earth"
 display_name = "Vengeful Stone"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Your answer breaks the ground. Rock shoots up behind the blade and knocks foes off balance."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike knocks foes off balance: their guard breaks sooner."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

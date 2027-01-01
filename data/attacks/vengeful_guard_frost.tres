@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_frost.tres" id="1_q1c26"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_frost.tres" id="1_q1c26"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_dyr4c"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_vp3w8"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_dyr4c")
 id = &"vengeful_guard_frost"
 display_name = "Vengeful Frost"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Your answer covers foes in ice. They are slowed, and the ice breaks a moment later."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike chills foes and makes them slow."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

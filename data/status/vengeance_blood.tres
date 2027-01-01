@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/deep_wound.tres" id="1_qpism"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_7tci3"]
+
+[resource]
+script = ExtResource("2_7tci3")
+id = &"vengeance"
+display_name = "Vengeful Blood"
+duration = 4.0
+look = &"blood"
+stats = {
+&"next_blow": 0.4,
+&"revenge_heal": 3.0
+}
+brings = ExtResource("1_qpism")

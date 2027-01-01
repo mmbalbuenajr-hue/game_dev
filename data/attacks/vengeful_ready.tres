@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/vengeance.tres" id="1_5p8uj"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_cfn3l"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_w1dqj"]
+
+[resource]
+script = ExtResource("2_cfn3l")
+id = &"vengeful_ready"
+display_name = "Vengeful Guard"
+input = &"skill"
+source = 1
+animation = &"vengeful_ready"
+speed_scale = 0.95
+events = {
+0: [&"vengeful_ready", &"give"]
+}
+callout = "Vengeance!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+stamina_cost = 0.0
+buffer_from_frame = 0
+cancel_from_frame = 2
+guard_frames = Vector2i(0, 1)
+front_guard = 0.75
+gives = ExtResource("1_5p8uj")
+finisher_sequence = "counter"

@@ -1,10 +1,11 @@
 class_name ShieldCharge
 extends SkillFx
 ## Shield Charge (key 5, docs/combat.md): what is seen of it. The air is pushed up into a bow before the shield, lines of speed run back past him, pale
-## after-images of him and the shield, dust off his boots; he brakes in a spray of dirt. The blow (Player._ram) belongs to the attack.
+## after-images of him and the shield, dust off his boots; he brakes in a spray of dirt. He harms nobody (Player._ram pushes them aside), so nothing of it
+## looks like a blow: an attack with a `field` would still strike with it, as the first version did.
 ## With an element the bow is made of it, and it stays behind him or goes on ahead:
-##   on his way (`WAY`): flames, frozen ground, venom, moss with roots, and his shadow that runs after him and rams once more;
-##   ahead when he stops (`AHEAD`): rock, a gust, bones, the wave he rode on;  the storm jumps on from everyone he rams; light and blood do him good.
+##   on his way (`WAY`): flames, frozen ground, venom, moss with roots, and his shadow that runs after him;
+##   ahead when he stops (`AHEAD`): rock, a gust, bones, the wave he rode on;  sparks of the storm jump about him.
 
 const WAY: Array[StringName] = [&"fire", &"frost", &"poison", &"nature", &"dark"]
 const AHEAD: Array[StringName] = [&"earth", &"wind", &"bone", &"water", &"holy", &"blood"]
@@ -74,7 +75,7 @@ func _step(delta: float) -> void:
 	if is_instance_valid(_ground):
 		_ground.tell(&"grown", clampf(_long / (attack.move_distance + 6.0), 0.0, 1.0))
 		_ground.tell(&"left", 1.0 - smoothstep(_burns(), _burns() + 0.5, _t_since_stop()))
-	if element == &"lightning" and _deals:
+	if element == &"lightning" and attack.field and _deals:
 		var rammed := knight._swept if not is_over() else ([] as Array[Monster])
 		while _had < rammed.size():
 			if not rammed[_had] in struck:
@@ -112,6 +113,9 @@ func _rush(delta: float) -> void:
 		dust(global_position - aim * 4.0 + side * _rng.randf_range(-4.0, 4.0), 2, 7.0, -aim)
 	if element != &"":
 		fx().puff(element, global_position + aim * 12.0 + side * _rng.randf_range(-9.0, 9.0), 9.0, -aim, 0.7, 26.0 * delta)
+		if element == &"lightning" and _rng.randf() < delta * 16.0:
+			var a := Vector2.from_angle(_rng.randf() * TAU) * 15.0
+			fx().bolt(global_position + aim * 10.0, 9.0, global_position + a * Vector2(1, SQUASH), 1.0, 0.1)
 		if element in WAY and _long > _next_thing:
 			_next_thing += 11.0
 			if element != &"dark":
@@ -126,9 +130,13 @@ func _stop() -> void:
 	wave(position + Vector2(aim.x, aim.y * SQUASH) * 6.0, 10.0, 42.0, 0.42, 5.0, 0.8, 0.05, &"steel")
 	fx().burst(stuff(), front, 9.0, aim, 1.1)
 	dust(global_position + aim * 6.0, 8, 13.0, aim)
-	stones(global_position + aim * 9.0, 6, 0.45)
+	stones(global_position + aim * 9.0, 4, 0.35)
 	shine(aim * 16.0 + Vector2(0, -8), 1.0)
 	if attack.field == null:
+		if element == &"dark":
+			_shadow_runs(0.35)
+		elif element in AHEAD:
+			later(0.05, _strike_ahead)
 		return
 	if element in WAY:
 		var ticks := maxi(roundi(attack.field.zone_duration / attack.field.zone_tick), 1)
@@ -166,7 +174,7 @@ func _shadow_runs(ends: float) -> void:
 
 func _strike_ahead() -> void:
 	var at := global_position
-	var far := attack.field.reach
+	var far := attack.field.reach if attack.field else 34.0
 	element_sound(-8.0)
 	match element:
 		&"earth":
@@ -174,7 +182,7 @@ func _strike_ahead() -> void:
 				var p := at + spot(lerpf(-46.0, 46.0, i / 4.0), far * 0.85)
 				fx().source(&"earth", p.round(), 3.0, 0.22, 0.6)
 				stones(p, 2, 0.5)
-			knight.shake_camera(2.0)
+			knight.shake_camera(1.2)
 		&"wind":
 			for i in 3:
 				fx().source(&"wind", (at + spot(-26.0 + 26.0 * i, far * 0.6)).round(), 5.0, 0.35, 0.9)
@@ -190,9 +198,9 @@ func _strike_ahead() -> void:
 			for i in 6:
 				fx().burst(&"water", at + spot(lerpf(-44.0, 44.0, i / 5.0), far * 0.6), 2.0, aim, 0.4)
 		&"holy", &"blood":
-			for m in AttackResolver.targets(get_tree(), attack.field, at + Vector2(0, -6), aim):
-				fx().burst(element, m.global_position, 7.0, -aim, 0.8)
-	strike(at, aim)
+			fx().burst(element, at + aim * 10.0, 8.0, -aim, 0.8)
+	if attack.field:
+		strike(at, aim)
 
 
 func _exit_tree() -> void:

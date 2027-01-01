@@ -7,7 +7,7 @@
 script = ExtResource("1_y835s")
 id = &"shield_charge"
 display_name = "Shield Charge"
-description = "Run a short way behind your shield and ram everyone in front of you. Weak foes are thrown back, very heavy ones stop you. Blows from the front hurt less while you run."
+description = "Rush forward behind your raised shield, pushing aside weaker enemies and reducing incoming frontal damage during the charge."
 input = &"skill"
 source = 1
 animation = &"shield_charge"
@@ -17,26 +17,22 @@ events = {
 3: [&"windup_peak", &"dust"]
 }
 callout = "Shield Charge!"
-damage_scale = 1.2
-damage_split = {
-&"blunt": 1.0
-}
-poise_damage = 26.0
+damage_scale = 0.0
+poise_damage = 0.0
 stagger_power = 2.2
-knockback = 230.0
+knockback = 280.0
 status_amounts = PackedFloat32Array()
 hit_frames = PackedInt32Array()
 reach = 22.0
 arc_degrees = 70.0
 sweep = PackedFloat32Array()
-knock_category = &"throw"
 move_distance = 46.0
 move_frames = Vector2i(4, 11)
 stamina_cost = 0.0
 buffer_from_frame = 9
 cancel_from_frame = 12
-hitstop = 0.07
-camera_shake = 3.2
+hitstop = 0.03
+camera_shake = 1.6
 guard_frames = Vector2i(3, 10)
 front_guard = 0.3
 ram_frames = Vector2i(4, 9)

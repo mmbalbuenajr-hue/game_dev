@@ -7,7 +7,7 @@
 script = ExtResource("1_xmv3a")
 id = &"crescent_slash"
 display_name = "Crescent Slash"
-description = "Coil low, then let your whole body unwind into one wide cut. It hits everyone round you hard but hardly moves them. Weak against thick armor."
+description = "Unleash a powerful sweeping sword attack that damages multiple enemies across a wide arc."
 animation = &"crescent_slash"
 speed_scale = 1.5
 events = {

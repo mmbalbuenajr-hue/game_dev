@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/vengeance_frost.tres" id="1_abkbx"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_5oocc"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_ck3eb"]
+
+[resource]
+script = ExtResource("2_5oocc")
+id = &"vengeful_ready_frost"
+display_name = "Vengeful Frost"
+input = &"skill"
+source = 1
+animation = &"vengeful_ready"
+speed_scale = 0.95
+events = {
+0: [&"vengeful_ready", &"give"]
+}
+callout = "Vengeance!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+stamina_cost = 0.0
+buffer_from_frame = 0
+cancel_from_frame = 2
+look = &"frost"
+guard_frames = Vector2i(0, 1)
+front_guard = 0.75
+gives = ExtResource("1_abkbx")
+finisher_sequence = "counter"

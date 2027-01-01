@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_nature.tres" id="1_3f2vv"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_nature.tres" id="1_3f2vv"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_xvokd"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_tarvd"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_xvokd")
 id = &"vengeful_guard_nature"
 display_name = "Vengeful Thorn"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Vines follow your blade and hold every foe it hits."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. Vines follow that strike and hold foes for a moment."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_lhscn"]
+
+[resource]
+script = ExtResource("1_lhscn")
+id = &"swift"
+display_name = "Ember Step"
+duration = 3.0
+look = &"fire"
+stats = {
+&"speed": 0.25
+}
+washes = true

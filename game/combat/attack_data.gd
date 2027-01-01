@@ -77,6 +77,8 @@ enum Source { PRIMARY, SECONDARY }
 @export var reach: float = 26.0
 ## ARC: degrees each side of the aim.
 @export var arc_degrees: float = 75.0
+## How far before him its middle lies, px (a slam that strikes the ground in front of him).
+@export var ahead: float = 0.0
 ## LINE: half width.
 @export var width: float = 7.0
 ## Most targets one hit frame can damage (0 = all in the area).
@@ -140,9 +142,10 @@ enum Source { PRIMARY, SECONDARY }
 ## off (one from behind does). x < 0 = never.
 @export var guard_frames: Vector2i = Vector2i(-1, -1)
 @export_range(0.0, 0.9) var front_guard: float = 0.0
-## Answers the first blow that meets the guard with this attack, by itself, once (Vengeful Guard).
+## What he goes on with when a blow has met the guard, once (Vengeful Guard: an attack without a blow, which gives him the boon Vengeance).
 @export var counter: AttackData
-## Frames (first, last) in which he rams whoever is in his hit area, each once, all the way (Shield Charge). hit_frames is empty then. x < 0 = never.
+## Frames (first, last) in which he rams whoever is in his hit area, each once, all the way (Shield Charge). hit_frames is empty then. x < 0 = never. With a
+## damage_scale of 0 they are only pushed aside and marked with its status_effects.
 @export var ram_frames: Vector2i = Vector2i(-1, -1)
 ## What it gives him (a StatusEffects on him, Player.boons) on the frame of its &"give" event, and every other hunter within `gives_radius` px.
 @export var gives: StatusEffectData

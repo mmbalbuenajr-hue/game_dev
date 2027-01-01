@@ -8,7 +8,7 @@ const LIST_W := 158.0
 const ROW_H := 17.0
 ## What a boon changes, in few words (StatusEffectData.stats)
 const BOONS := {&"damage_taken": "LESS HARM", &"stagger": "STEADIER", &"damage_dealt": "MORE HARM", &"poise_dealt": "MORE STAGGER", &"armor_pierce": "PAST ARMOR", &"speed": "FASTER",
-	&"stamina_regen": "STAMINA", &"heal": "HEALS", &"heal_hit": "PER HIT", &"heal_struck": "WHEN HIT"}
+	&"stamina_regen": "STAMINA", &"heal": "HEALS", &"heal_hit": "PER HIT", &"heal_struck": "WHEN HIT", &"next_blow": "NEXT BLOW", &"revenge_heal": "HEALS"}
 const EFFECTS := {&"pinned": "SLOW", &"bleeding": "BLEED", &"armor_break": "ARMOR BREAK", &"stun": "STUN", &"slowed": "SLOW", &"vulnerable": "EXPOSE"}
 
 var selected: int = 0
@@ -174,7 +174,8 @@ func _draw_move(move: Array, r: Rect2) -> void:
 	y = paragraph(last.description, Vector2(x, y), w) + 8
 	heading("STRENGTH", Vector2(x, y), w)
 	y += 15
-	var blow := last.counter if last.counter else last # (the Vengeful Guard's strength is that of its answer)
+	var blow := last
+	var boon := last.gives if last.gives else last.counter.gives if last.counter else null # (the Vengeful Guard gives it once a blow has met the shield)
 	var item := player.equipment.get_item(ItemData.Slot.SECONDARY if blow.source == AttackData.Source.SECONDARY else ItemData.Slot.PRIMARY)
 	var hits := maxi(blow.hit_frames.size(), 1) if blow.sweep.is_empty() else 1 # (a sweep goes by each of them once)
 	var power := (item.base_damage if item else 0.0) * blow.damage_scale
@@ -185,10 +186,16 @@ func _draw_move(move: Array, r: Rect2) -> void:
 		["STAGGER", _number(blow.poise_damage * hits)], ["STAMINA", "NONE" if move[2] else _number(last.stamina_cost)], ["REACH", _number(blow.reach)]]
 	if last.broken_scale > 0.0:
 		facts.append(["GUARD BROKEN", _number((item.base_damage if item else 0.0) * last.broken_scale)])
-	if last.gives:
-		facts = [["LASTS", "%s SECONDS" % _number(last.gives.duration)], ["STAMINA", "NONE"]]
+	if last.damage_scale <= 0.0:
+		facts = [["STAMINA", "NONE"]]
+		if last.move_distance > 12.0:
+			facts.append(["DISTANCE", "%s TILES" % _number(last.move_distance / 16.0)])
+		if last.front_guard > 0.0:
+			facts.append(["IN FRONT", "-%d%%" % roundi(last.front_guard * 100.0)])
+	if boon:
+		facts.append(["LASTS", "%s SECONDS" % _number(boon.duration)])
 		for stat: StringName in BOONS:
-			var much := float(last.gives.stats.get(stat, 0.0))
+			var much := float(boon.stats.get(stat, 0.0))
 			if much != 0.0:
 				facts.append([BOONS[stat], ("%d%%" % roundi(absf(much) * 100.0)) if absf(much) < 1.0 else _number(much)])
 	var effects := PackedStringArray()
@@ -200,10 +207,10 @@ func _draw_move(move: Array, r: Rect2) -> void:
 		var at := Vector2(x + (i % 2) * (w / 2.0), y + floorf(i / 2.0) * 15.0)
 		text(facts[i][0], at, DIM)
 		text_right(facts[i][1], at + Vector2(w / 2.0 - 14, 0), LIT)
-		if i == 0 and last.gives == null and ResourceLoader.exists(ART + "icon_%s.png" % element):
+		if i == 0 and last.damage_scale > 0.0 and ResourceLoader.exists(ART + "icon_%s.png" % element):
 			draw_texture(art("icon_" + String(element)), at + Vector2(48, -9))
 	y += 4.0 + 15.0 * ceilf(facts.size() / 2.0)
-	if last.gives:
+	if boon:
 		return
 	text("EFFECT", Vector2(x, y), DIM)
 	text(", ".join(effects) if not effects.is_empty() else "NONE", Vector2(x + 48, y), GOLD if not effects.is_empty() else FAINT)

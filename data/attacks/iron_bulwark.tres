@@ -8,7 +8,7 @@
 script = ExtResource("2_y63w5")
 id = &"iron_bulwark"
 display_name = "Iron Bulwark"
-description = "Stand like a wall. For 4 seconds everything hurts you less, and light blows no longer stop you. It deals no harm."
+description = "Reinforce your defenses, temporarily reducing incoming damage and increasing resistance to stagger."
 input = &"skill"
 source = 1
 animation = &"iron_bulwark"

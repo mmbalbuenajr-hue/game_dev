@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_blood.tres" id="1_8632p"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_blood.tres" id="1_8632p"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_a3i2w"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_7tbjv"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_a3i2w")
 id = &"vengeful_guard_blood"
 display_name = "Vengeful Blood"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Blood for blood. Foes bleed, and each one you hit gives you health."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike makes foes bleed and gives you a little health."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

@@ -5,6 +5,7 @@ frame.png    the iron plate between the two rings, the beast's skull and the sto
              its middle (a mirrored piece of itself, nothing is stretched). Places in it, in units: see the numbers this prints (Hotbar has them).
 slot / slot_selected / slot_skill / slot_sealed / socket .png, blood / brew .png (what is in the orbs), glass.png (only its shine),
 skills.png   80 x 80 each: across the skills (HHL, HHH, HLH, HLL), down steel and the twelve elements.
+skills_3.png one column: Phantom Step, down steel and the twelve elements: `python3 tools/make_action_bar_art.py third`.
 skills_2.png the same for the skills 5 to 10 (charge, pin, bulwark, execution, guard, rally); only these: `python3 tools/make_action_bar_art.py second`.
   python3 tools/make_action_bar_art.py      then import"""
 import sys
@@ -151,5 +152,16 @@ def second() -> None:
     sheet.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(HUD / "frame/skills_2.png", optimize=True)
 
 
+def third() -> None:
+    """Phantom Step (oa_skills_7: 4 x 4, steel and the twelve elements, the rest left)."""
+    a = Image.open(HUD / "source/oa_skills_7.png").convert("RGB")
+    sheet = Image.new("RGB", (80, 13 * 80))
+    for i in range(13):
+        x, y = 6 + 341 * (i % 4), 6 + 342 * (i // 4)
+        p = a.crop((x, y + 14, x + 306, y + 320)).resize((80, 80), Image.LANCZOS)
+        sheet.paste(p.point(lambda v: min(255, int(max(v - 5, 0) * 1.32))), (0, i * 80))
+    sheet.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(HUD / "frame/skills_3.png", optimize=True)
+
+
 if __name__ == "__main__":
-    second() if "second" in sys.argv else main()
+    third() if "third" in sys.argv else second() if "second" in sys.argv else main()

@@ -1,10 +1,10 @@
 class_name BoonBadge
 extends Control
-## What is on him for a while (Player.boons: Iron Bulwark, Rallying Blade): top left, under the clock and its buttons. A row for each: the skill's picture
+## What is on him for a while (Player.boons: Iron Bulwark, Rallying Blade, Vengeance, Phantom Step): top left, under the clock and its buttons. A row for each: the skill's picture
 ## for the element it was made with, its name, the seconds left and a line that runs out. A new one swells for a moment, in its last seconds it blinks.
 ## Under them "Soaked", when his clothes are wet (Soaking): how wet, and how much slower he is for it.
 
-const SKILL := {&"bulwark": "bulwark", &"rallied": "rally"}
+const SKILL := {&"bulwark": "bulwark", &"rallied": "rally", &"vengeance": "guard", &"swift": "step"}
 const ROW := 29.0
 const PIC := 26.0
 const LINE := 62.0
@@ -19,7 +19,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2(9, 62)
-	size = Vector2(PIC + LINE + 10.0, ROW * 3.0)
+	size = Vector2(PIC + LINE + 10.0, ROW * 5.0)
 
 
 func shown() -> Array[StatusEffectData]:

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/vengeance_lightning.tres" id="1_fx07f"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_hk7wt"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_rq8lf"]
+
+[resource]
+script = ExtResource("2_hk7wt")
+id = &"vengeful_ready_lightning"
+display_name = "Vengeful Storm"
+input = &"skill"
+source = 1
+animation = &"vengeful_ready"
+speed_scale = 0.95
+events = {
+0: [&"vengeful_ready", &"give"]
+}
+callout = "Vengeance!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+stamina_cost = 0.0
+buffer_from_frame = 0
+cancel_from_frame = 2
+look = &"lightning"
+guard_frames = Vector2i(0, 1)
+front_guard = 0.75
+gives = ExtResource("1_fx07f")
+finisher_sequence = "counter"

@@ -74,7 +74,7 @@ static func hit(target: Monster, attack: AttackData, weapon: ItemData, source: N
 	var boons: StatusEffects = (source as Player).boons if source is Player else null
 	var h := DamageCalc.resolve(attack, weapon, target.defense(), offense, precision, rng, gear.strikes() if gear else {},
 		(gear.charm(&"poise") if gear else 0.0) + (boons.modifier(&"poise_dealt") if boons else 0.0),
-		boons.modifier(&"damage_dealt") if boons else 0.0, boons.modifier(&"armor_pierce") if boons else 0.0)
+		(source as Player).harm_more(attack, target) if boons else 0.0, boons.modifier(&"armor_pierce") if boons else 0.0)
 	h.source = source
 	h.from = from
 	target.receive_hit(h, from)

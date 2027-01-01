@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/burning.tres" id="1_ns4qw"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_pdstn"]
+
+[resource]
+script = ExtResource("2_pdstn")
+id = &"vengeance"
+display_name = "Vengeful Flame"
+duration = 4.0
+look = &"fire"
+stats = {
+&"next_blow": 0.4
+}
+brings = ExtResource("1_ns4qw")

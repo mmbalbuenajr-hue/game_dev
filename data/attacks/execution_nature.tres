@@ -9,10 +9,10 @@
 script = ExtResource("2_48n4y")
 id = &"execution_nature"
 display_name = "Verdict of the Woods"
-description = "A leap and one great blow, very strong against a foe whose guard is broken. Roots come up round the blow and hold everyone near it."
+description = "One great blow from above, much stronger against a foe whose guard is broken. Roots come up round the blow and hold everyone near it."
 input = &"skill"
 animation = &"execution"
-speed_scale = 0.85
+speed_scale = 0.71
 events = {
 1: [&"execution"],
 3: [&"windup_peak"]

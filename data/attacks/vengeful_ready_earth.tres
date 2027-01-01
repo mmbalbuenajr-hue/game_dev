@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/vengeance_earth.tres" id="1_uub52"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_8e1ua"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_6xeia"]
+
+[resource]
+script = ExtResource("2_8e1ua")
+id = &"vengeful_ready_earth"
+display_name = "Vengeful Stone"
+input = &"skill"
+source = 1
+animation = &"vengeful_ready"
+speed_scale = 0.95
+events = {
+0: [&"vengeful_ready", &"give"]
+}
+callout = "Vengeance!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+stamina_cost = 0.0
+buffer_from_frame = 0
+cancel_from_frame = 2
+look = &"earth"
+guard_frames = Vector2i(0, 1)
+front_guard = 0.75
+gives = ExtResource("1_uub52")
+finisher_sequence = "counter"

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AttackData" format=3]
 
-[ext_resource type="Resource" path="res://data/attacks/vengeful_counter_holy.tres" id="1_hw78w"]
+[ext_resource type="Resource" path="res://data/attacks/vengeful_ready_holy.tres" id="1_hw78w"]
 [ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_ddcrd"]
 [ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_bgbul"]
 
@@ -8,7 +8,7 @@
 script = ExtResource("2_ddcrd")
 id = &"vengeful_guard_holy"
 display_name = "Vengeful Sun"
-description = "Wait behind your shield. If a foe strikes you from the front, you cut back at once. Your answer is a bow of sunlight. Each foe it hits gives you back some of the health you lost."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is 40% stronger. That strike gives you back some health for each foe it hits."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

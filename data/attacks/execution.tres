@@ -7,10 +7,10 @@
 script = ExtResource("1_mq5m6")
 id = &"execution"
 display_name = "Execution"
-description = "Leap and bring the sword down with all your weight. Very strong against a foe whose guard is broken. Slow: you stand open before and after it."
+description = "Deliver a devastating overhead sword strike that inflicts significantly increased damage against vulnerable and poise-broken enemies."
 input = &"skill"
 animation = &"execution"
-speed_scale = 0.85
+speed_scale = 0.71
 events = {
 1: [&"execution"],
 3: [&"windup_peak"]

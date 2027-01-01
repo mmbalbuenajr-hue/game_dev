@@ -9,10 +9,10 @@
 script = ExtResource("2_honwj")
 id = &"execution_wind"
 display_name = "Gale Verdict"
-description = "A leap and one great blow, very strong against a foe whose guard is broken. The air you pushed down comes back up and throws the others away from you."
+description = "One great blow from above, much stronger against a foe whose guard is broken. The air you pushed down comes back up and throws the others away from you."
 input = &"skill"
 animation = &"execution"
-speed_scale = 0.85
+speed_scale = 0.71
 events = {
 1: [&"execution"],
 3: [&"windup_peak"]

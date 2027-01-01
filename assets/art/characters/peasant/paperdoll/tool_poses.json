@@ -18555,5 +18555,849 @@
     ]
    }
   ]
+ },
+ "vengeful_ready": {
+  "group": "none: written for the shared skeleton (tools/make_skill_moves.py), no pictures",
+  "action_description": "the blow jolts the shield, he gives with the knees, shoves it off with the shield and comes up coiled, the sword drawn back at the shoulder, and eases into the guard without a swing",
+  "frames": [
+   {
+    "pelvis": [
+     0,
+     -0.06,
+     -0.1
+    ],
+    "hips": -30,
+    "chest": -40,
+    "lean": [
+     -5,
+     0
+    ],
+    "head": [
+     -4,
+     14
+    ],
+    "right_foot": [
+     0.08,
+     -0.13,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.21,
+     -0.1,
+     0.135
+    ],
+    "left_hand": [
+     0.0,
+     0.155,
+     0.205
+    ],
+    "tool": [
+     0.65,
+     -0.74,
+     0.2
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     -0.045,
+     -0.1
+    ],
+    "hips": -30,
+    "chest": -46,
+    "lean": [
+     3,
+     2
+    ],
+    "head": [
+     -6,
+     15
+    ],
+    "right_foot": [
+     0.08,
+     -0.13,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.21,
+     -0.12,
+     0.16
+    ],
+    "left_hand": [
+     -0.02,
+     0.19,
+     0.215
+    ],
+    "tool": [
+     0.55,
+     -0.8,
+     0.25
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     0.0,
+     -0.075
+    ],
+    "hips": -24,
+    "chest": -38,
+    "lean": [
+     10,
+     2
+    ],
+    "head": [
+     -8,
+     11
+    ],
+    "right_foot": [
+     0.08,
+     -0.11,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.215,
+     -0.12,
+     0.22
+    ],
+    "left_hand": [
+     -0.05,
+     0.255,
+     0.215
+    ],
+    "tool": [
+     0.45,
+     -0.75,
+     0.5
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     -0.005,
+     -0.066
+    ],
+    "hips": -26,
+    "chest": -42,
+    "lean": [
+     6,
+     2
+    ],
+    "head": [
+     -8,
+     13
+    ],
+    "right_foot": [
+     0.08,
+     -0.1,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.21,
+     -0.125,
+     0.26
+    ],
+    "left_hand": [
+     -0.06,
+     0.2,
+     0.2
+    ],
+    "tool": [
+     0.35,
+     -0.6,
+     0.72
+    ],
+    "right_elbow": [
+     0.9,
+     -0.5,
+     0.1
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     0,
+     -0.05
+    ],
+    "hips": -20,
+    "chest": -24,
+    "lean": [
+     6,
+     0
+    ],
+    "head": [
+     -8,
+     6
+    ],
+    "right_foot": [
+     0.075,
+     -0.085,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.2,
+     0.0,
+     0.17
+    ],
+    "left_hand": [
+     -0.09,
+     0.18,
+     0.18
+    ],
+    "tool": [
+     0.42,
+     -0.1,
+     0.9
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     0,
+     -0.04
+    ],
+    "hips": -15,
+    "chest": -10,
+    "lean": [
+     6,
+     0
+    ],
+    "head": [
+     -8,
+     0
+    ],
+    "right_foot": [
+     0.07,
+     -0.07,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.185,
+     0.09,
+     0.105
+    ],
+    "left_hand": [
+     -0.11,
+     0.16,
+     0.165
+    ],
+    "tool": [
+     0.35,
+     0.3,
+     0.9
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   }
+  ]
+ },
+ "phantom_step": {
+  "group": "none: written for the shared skeleton (tools/make_skill_moves.py), no pictures",
+  "action_description": "he sinks behind the raised shield, shoves off with the leading foot and leaps low backward, eyes and shield to the front; the rear foot lands first, the knees take it, and he is back on guard",
+  "frames": [
+   {
+    "pelvis": [
+     0,
+     0,
+     -0.04
+    ],
+    "hips": -15,
+    "chest": -10,
+    "lean": [
+     6,
+     0
+    ],
+    "head": [
+     -8,
+     0
+    ],
+    "right_foot": [
+     0.07,
+     -0.07,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.185,
+     0.09,
+     0.105
+    ],
+    "left_hand": [
+     -0.11,
+     0.16,
+     0.165
+    ],
+    "tool": [
+     0.35,
+     0.3,
+     0.9
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     0.01,
+     -0.085
+    ],
+    "hips": -18,
+    "chest": -24,
+    "lean": [
+     12,
+     0
+    ],
+    "head": [
+     -12,
+     5
+    ],
+    "right_foot": [
+     0.07,
+     -0.07,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.205,
+     0.01,
+     0.09
+    ],
+    "left_hand": [
+     -0.04,
+     0.2,
+     0.215
+    ],
+    "tool": [
+     0.6,
+     -0.2,
+     0.75
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     0.03,
+     -0.108
+    ],
+    "hips": -20,
+    "chest": -30,
+    "lean": [
+     15,
+     0
+    ],
+    "head": [
+     -14,
+     7
+    ],
+    "right_foot": [
+     0.07,
+     -0.07,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.12,
+     0
+    ],
+    "right_hand": [
+     0.21,
+     -0.03,
+     0.08
+    ],
+    "left_hand": [
+     -0.025,
+     0.2,
+     0.235
+    ],
+    "tool": [
+     0.7,
+     -0.45,
+     0.5
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     -0.04,
+     -0.03
+    ],
+    "hips": -16,
+    "chest": -24,
+    "lean": [
+     3,
+     0
+    ],
+    "head": [
+     -6,
+     5
+    ],
+    "right_foot": [
+     0.07,
+     -0.13,
+     0.045
+    ],
+    "left_foot": [
+     -0.055,
+     0.15,
+     0.008
+    ],
+    "right_hand": [
+     0.215,
+     0.0,
+     0.1
+    ],
+    "left_hand": [
+     -0.03,
+     0.235,
+     0.225
+    ],
+    "tool": [
+     0.75,
+     0.1,
+     0.6
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     -0.05,
+     0.035
+    ],
+    "hips": -15,
+    "chest": -22,
+    "lean": [
+     8,
+     0
+    ],
+    "head": [
+     -8,
+     4
+    ],
+    "right_foot": [
+     0.07,
+     -0.1,
+     0.085
+    ],
+    "left_foot": [
+     -0.055,
+     0.12,
+     0.07
+    ],
+    "right_hand": [
+     0.22,
+     0.05,
+     0.13
+    ],
+    "left_hand": [
+     -0.03,
+     0.24,
+     0.215
+    ],
+    "tool": [
+     0.75,
+     0.35,
+     0.5
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     -0.045,
+     0.02
+    ],
+    "hips": -15,
+    "chest": -22,
+    "lean": [
+     11,
+     0
+    ],
+    "head": [
+     -10,
+     4
+    ],
+    "right_foot": [
+     0.075,
+     -0.14,
+     0.035
+    ],
+    "left_foot": [
+     -0.06,
+     0.1,
+     0.075
+    ],
+    "right_hand": [
+     0.22,
+     0.05,
+     0.13
+    ],
+    "left_hand": [
+     -0.035,
+     0.235,
+     0.205
+    ],
+    "tool": [
+     0.75,
+     0.3,
+     0.55
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     -0.045,
+     -0.075
+    ],
+    "hips": -18,
+    "chest": -22,
+    "lean": [
+     14,
+     0
+    ],
+    "head": [
+     -12,
+     5
+    ],
+    "right_foot": [
+     0.08,
+     -0.15,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0.03
+    ],
+    "right_hand": [
+     0.21,
+     0.03,
+     0.1
+    ],
+    "left_hand": [
+     -0.05,
+     0.205,
+     0.185
+    ],
+    "tool": [
+     0.65,
+     0.1,
+     0.72
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     -0.02,
+     -0.1
+    ],
+    "hips": -18,
+    "chest": -20,
+    "lean": [
+     13,
+     0
+    ],
+    "head": [
+     -12,
+     4
+    ],
+    "right_foot": [
+     0.08,
+     -0.13,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.1,
+     0
+    ],
+    "right_hand": [
+     0.205,
+     0.04,
+     0.095
+    ],
+    "left_hand": [
+     -0.06,
+     0.195,
+     0.18
+    ],
+    "tool": [
+     0.55,
+     0.1,
+     0.8
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     0,
+     -0.065
+    ],
+    "hips": -16,
+    "chest": -14,
+    "lean": [
+     8,
+     0
+    ],
+    "head": [
+     -8,
+     0
+    ],
+    "right_foot": [
+     0.075,
+     -0.09,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.195,
+     0.07,
+     0.1
+    ],
+    "left_hand": [
+     -0.09,
+     0.175,
+     0.17
+    ],
+    "tool": [
+     0.42,
+     0.2,
+     0.87
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   },
+   {
+    "pelvis": [
+     0,
+     0,
+     -0.04
+    ],
+    "hips": -15,
+    "chest": -10,
+    "lean": [
+     6,
+     0
+    ],
+    "head": [
+     -8,
+     0
+    ],
+    "right_foot": [
+     0.07,
+     -0.07,
+     0
+    ],
+    "left_foot": [
+     -0.06,
+     0.09,
+     0
+    ],
+    "right_hand": [
+     0.185,
+     0.09,
+     0.105
+    ],
+    "left_hand": [
+     -0.11,
+     0.16,
+     0.165
+    ],
+    "tool": [
+     0.35,
+     0.3,
+     0.9
+    ],
+    "right_elbow": [
+     0.5,
+     -0.4,
+     -0.7
+    ],
+    "left_elbow": [
+     -0.6,
+     -0.3,
+     -0.8
+    ]
+   }
+  ]
  }
 }

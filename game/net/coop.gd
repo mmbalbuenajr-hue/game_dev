@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 63
+const PROTOCOL := 64
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -838,7 +838,7 @@ func _monster_news(bytes: PackedByteArray) -> void:
 func hit_monster(m: Monster, hit: DamageCalc.Hit, from: Vector2) -> void:
 	var p := _own()
 	var weapon := hit.weapon if hit.weapon else p._attack_weapon if p._attack else p._using # (a field strikes on when his swing is long over)
-	ask(&"hit", [m.net_id, hit.attack.resource_path if hit.attack else "", weapon.resource_path if weapon else "", from])
+	ask(&"hit", [m.net_id, hit.attack.resource_path if hit.attack else "", weapon.resource_path if weapon else "", from, p._revenge.resource_path if p._revenge_now else ""])
 
 
 # ---------------------------------------------------------------- events
@@ -1097,6 +1097,7 @@ func _take_hit(sender: int, args: Array) -> void:
 		if weapon == null:
 			return
 		attack = b.knight._basic_attack(weapon)
+	b.knight._revenge_told = SaveGame.resource(args[4]) as StatusEffectData if String(args[4]).begins_with("res://data/status/vengeance") else null
 	AttackResolver.hit(m as Monster, attack, weapon, b.knight, args[3], b.knight.equipment.total(&"offense"),
 		b.knight.equipment.total(&"precision"))
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/poisoned.tres" id="1_iunol"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ey4ad"]
+
+[resource]
+script = ExtResource("2_ey4ad")
+id = &"vengeance"
+display_name = "Vengeful Venom"
+duration = 4.0
+look = &"poison"
+stats = {
+&"next_blow": 0.4
+}
+brings = ExtResource("1_iunol")

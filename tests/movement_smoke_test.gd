@@ -2021,7 +2021,7 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	menu.show_page(4)
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
-	_check(moves.size() == 14 and skills.map(func(m: Array) -> String: return m[0]) == ["HHL", "HHH", "HLH", "HLL", "charge", "pin", "bulwark", "execution", "guard", "rally"]
+	_check(moves.size() == 14 and skills.map(func(m: Array) -> String: return m[0]) == ["HHH", "HHL", "HLH", "HLL", "execution", "charge", "step", "bulwark", "guard", "rally"]
 		and skills.all(func(m: Array) -> bool: return m[1] != null), "the skills page: four attacks and the ten skills, by their keys")
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
@@ -4610,11 +4610,11 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	_check(bar.shows_skills() and bar.turned(0) > bar.turned(4) and bar.turned(9) == 0.0, "on guard the slots turn over, one after the other")
 	await create_timer(0.7).timeout
 	_check(bar.turned(9) == 1.0, "till all are round")
-	_check(player.skills().map(func(a: AttackData) -> StringName: return a.id).slice(0, 4) == [&"crushing_slash", &"shield_slam", &"shield_sweep", &"crescent_slash"], "skills 1 to 4 in their order (5 to 10: tests/skills_test.gd)")
+	_check(player.skills().map(func(a: AttackData) -> StringName: return a.id).slice(0, 4) == [&"shield_slam", &"crushing_slash", &"shield_sweep", &"crescent_slash"], "skills 1 to 4 in their order (5 to 10: tests/skills_test.gd)")
 	player.stamina = player.max_stamina
 	press.call(KEY_1)
 	_check(player.current_attack() == player.skills()[0] and player.stamina == player.max_stamina and player.inventory.selected == 2, "key 1 is skill 1: no stamina, and his things stay as they are")
-	_check(player.skill_rest(0).x > 4.5 and player.skill_rest(1).x == 0.0, "it rests now, the others don't")
+	_check(player.skill_rest(0).x > 4.0 and player.skill_rest(1).x == 0.0, "it rests now, the others don't")
 	press.call(KEY_4)
 	_check(player.current_attack() == player.skills()[0], "the next one waits for it")
 	for i in 240:
@@ -4627,7 +4627,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	var refused: Array[int] = []
 	var hears := func(i: int) -> void: refused.append(i)
 	player.skill_refused.connect(hears)
-	player._skill_rest["HHL"] = 3.0
+	player._skill_rest["HHH"] = 3.0
 	press.call(KEY_1)
 	_check(not player.is_attacking() and refused == [0], "a skill that rests can't be used")
 	var whole := wc.skills
@@ -4659,13 +4659,13 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	# rests end by themselves
 	player._skill_rest["HHH"] = 0.3
 	await create_timer(0.45).timeout
-	_check(player.can_use_skill(1), "and after its rest it is there again")
+	_check(player.can_use_skill(0), "and after its rest it is there again")
 	player._shield_broken = 2.0
-	_check(not player.can_use_skill(1) and not player.can_use_skill(2) and (player.skill_rest(3).x > 0.0 or player.can_use_skill(3)), "no shield skills with a broken shield")
+	_check(not player.can_use_skill(0) and not player.can_use_skill(2) and (player.skill_rest(3).x > 0.0 or player.can_use_skill(3)), "no shield skills with a broken shield")
 	player.restore_shield()
 	# the element in the sword
 	player.equipment.equip(load("res://data/items/furnace_sword.tres") as ItemData)
-	_check(player.skills()[0].look == &"fire" and bar.skill_region(0) != Hotbar.picture_of("HHL", &""), "with another sword the skills and their pictures change")
+	_check(player.skills()[0].look == &"fire" and bar.skill_region(0) != Hotbar.picture_of("HHH", &""), "with another sword the skills and their pictures change")
 	player.equipment.equip(had)
 	var m := spawner.spawn(standard, home + Vector2(500, 0))
 	m.queue_free()
