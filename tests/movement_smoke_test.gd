@@ -383,9 +383,9 @@ func _run() -> void:
 	_check(hits.size() == 1 and hits[0][0].id == &"axe" and hits[0][1].x > player.global_position.x,
 		"the chop lands once, in front of him (%s)" % str(hits))
 	_check(not player.is_using() and body.animation == &"idle_east", "back to idle after the chop (%s)" % body.animation)
-	var made := CharacterRig.of(player)
-	var level := made.points("east", SkeletonRig.TRAIL)
-	_check(made.grip == &"trail" and absf(level.x) < 35.0 and main_hand.transform.is_equal_approx(SkeletonRig.swing_transform(level.x, level.z, false)),
+	var in_hand := CharacterRig.of(player)
+	var level := in_hand.points("east", SkeletonRig.TRAIL)
+	_check(in_hand.grip == &"trail" and absf(level.x) < 35.0 and main_hand.transform.is_equal_approx(SkeletonRig.swing_transform(level.x, level.z, false)),
 		"between swings he carries the axe level at his side, its head before him (%.0f degrees)" % level.x)
 	var some: Townsman = (get_first_node_in_group(&"settlement") as Settlement).man(&"osric")
 	for id: StringName in [&"ale", &"logs", &"wooden_bucket"]:
