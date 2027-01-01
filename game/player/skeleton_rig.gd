@@ -36,6 +36,9 @@ const WEAPON_ANGLES := {
 	"south": -120.0, "south_east": -115.0, "south_west": -120.0, "west": -150.0,
 	"east": -30.0, "north_east": -60.0, "north": -60.0, "north_west": -70.0,
 }
+## Which way a tool points that he only carries (x to his right, y ahead, z up): a long one level at his side, its head before him; a sickle down.
+const TRAIL := Vector3(0.12, 0.95, -0.28)
+const SHORT_TOOL := Vector3(0.1, 0.45, -0.88)
 ## How long a carried tool looks (fraction of its full length).
 const CARRY_LENGTH := 0.8
 ## Put-away weapons (out of combat stance). The sword hangs in its scabbard at the left hip, pointing
@@ -218,6 +221,8 @@ func hold(sprite: Sprite2D, item: ItemData) -> void:
 	sprite.set_meta(&"upright", item != null and item.held_upright)
 	_place_held(sprite, &"hand_r" if sprite == main_hand else &"hand_l")
 	if sprite == main_hand:
+		if source:
+			source.grip = &"" if item == null else &"raise" if item.gives_light() else &"trail" if item.is_swung() else &""
 		_set_light(item)
 
 
@@ -329,6 +334,15 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		var held := source.held(data, source.shown if data.has_held_pose(source.shown) else _body.animation) if source else data.held_pose(_body.animation, _body.frame)
 		sprite.transform = swing_transform(held.x, held.z, flip, sprite.get_meta(&"upright", false))
 		_set_behind(sprite, held.y > 0.5)
+		return
+	if sprite.get_meta(&"carry_down", false) and source:
+		var short := size.x < 12.0
+		var how := source.points(facing, SHORT_TOOL if short else TRAIL)
+		if not short: # held in the middle (on his far side nearer its end: its head shows before him; seen from before or behind the rest of the shaft is hidden by him)
+			var up := roundf((size.x - grip.x) * (0.26 if how.y > 0.5 else 0.2 if facing in ["south", "north"] else 0.34 if facing.contains("_") else 0.42))
+			sprite.offset += Vector2(up if flip else -up, up)
+		sprite.transform = swing_transform(how.x, how.z, flip)
+		_set_behind(sprite, how.y > 0.5)
 		return
 	if sprite.get_meta(&"carry_down", false):
 		sprite.transform = swing_transform(CARRY_ANGLES.get(facing, 90.0), CARRY_LENGTH, flip)

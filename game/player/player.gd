@@ -2211,7 +2211,7 @@ func _refresh_held() -> void:
 		rig.hold(rig.off_hand, null)
 		rig.stow(null, null)
 		return
-	var main := main_hand_item()
+	var main := main_hand_item() if not has_meta(&"laden") else null # (Townsman.carry: his hands are full)
 	var selected := inventory.selected_item()
 	var primary := equipment.get_item(ItemData.Slot.PRIMARY)
 	var secondary := equipment.get_item(ItemData.Slot.SECONDARY)

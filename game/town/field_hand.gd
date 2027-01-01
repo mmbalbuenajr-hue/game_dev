@@ -97,6 +97,9 @@ func stop() -> void:
 	next()
 	_going = false
 	trip = false
+	var made := CharacterRig.of(m.knight)
+	if made and made.grip == &"push" and m._held_id == "": # (he lets go of the plough)
+		made.grip = &""
 
 
 func _go(to: Vector2, reach: float, delta: float) -> void:

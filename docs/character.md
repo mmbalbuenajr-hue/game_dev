@@ -67,3 +67,14 @@ A shield can have its own pictures from the side and from within: `ItemData.held
 ## The bench (F10)
 Pick a piece, drag it, wheel = size, Shift + wheel = turn; watch it stand, walk, run and fight from all sides, slowly or held. Save writes the fit file
 (an exported game: `user://rig/`, to be copied into `data/rig/`).
+
+## What he holds while he stands and walks
+
+`CharacterRig.GRIPS`: where his hands are for each way to hold something (from the middle of his hips, in his own directions), on top of idle, walk and sprint (`LOOSE`); both
+bones of the arm are bent to it (`_take_hold`). `SkeletonRig.hold` chooses it for what is in the hand: work tools `trail` (level at his side, held in the middle, the head before
+him: `SkeletonRig.TRAIL`; a sickle points down), torches `raise`. Never lay a tool across him: where it points is a direction of his (`points`), so it is right from all eight sides,
+and it is behind him when his right hand is beyond him (`beyond`).
+
+Townsfolk: `Townsman.carry(item)` puts an item in their hands: `Carried` says how (a mug in one hand, a pail hanging, all else in both arms before the belly) and makes the bag's
+picture smaller (it is as big as a head). `carry_load` is for the fields: in both arms too, or `push` for the handcart (`FieldWork.SHAFTS`) and the plough. With full hands the tool
+is put away (meta `laden`).

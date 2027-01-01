@@ -42,6 +42,15 @@ var quiet: bool = false ## only a picture of him: his layers and his rig don't k
 var worn: Dictionary = {} ## slot -> set
 ## Somebody poses him (FieldHand): [clip, frame, the next frame, how far on the way to it 0..1, px he is off the ground]. Empty: his own clip.
 var posed: Array = []
+## How he holds what he has in his hands while he stands, walks or runs (GRIPS; &"": his arms swing). SkeletonRig and Townsman set it.
+var grip: StringName = &"":
+	set(value):
+		if value != grip:
+			if value != &"":
+				_grip_was = value
+			grip = value
+var _grip_was: StringName = &""
+var _gripped: float = 0.0 ## 0..1: how far his arms have gone there
 var folk: bool = false ## one of the townsfolk: drawn less often while he only stands, and not at all out of sight
 var _rested: float = 0.0
 ## The joints as SkeletonRig wants them (data.names), px from his feet; and the tool in his hand (SkeletonFrames.held_pose).
@@ -319,8 +328,61 @@ func pose_now(delta: float) -> void:
 	if _blend > 0.0:
 		for i in _pose.size():
 			_pose[i] = _pose[i].lerp(_from[i], smoothstep(0.0, 1.0, _blend))
+	var loose := posed.is_empty() and clip in LOOSE
+	_gripped = move_toward(_gripped, 1.0 if grip != &"" and loose else 0.0, delta / 0.14) if loose else 0.0
+	if _gripped > 0.0:
+		_take_hold(GRIPS[_grip_was], smoothstep(0.0, 1.0, _gripped))
 	_hang(facing, delta)
 	_tell(facing)
+
+
+# ------------------------------------------------------------------ his hands
+
+## Clips in which his arms are free to hold something.
+const LOOSE := ["idle", "walk", "sprint", "fidget_scratch"]
+## Where his hands are for it: [right, left], from the middle of his hips (x to his right, y ahead, z up; 1 = 30 px), null: that arm swings on.
+const GRIPS := {
+	&"trail": [Vector3(0.2, 0.05, 0.05), null], # a long tool carried at his side, held in the middle
+	&"raise": [Vector3(0.2, 0.13, 0.15), null], # a torch, a lantern
+	&"cup": [Vector3(0.1, 0.16, 0.13), null], # a mug
+	&"arms": [Vector3(0.15, 0.14, 0.09), Vector3(-0.15, 0.14, 0.09)], # before his belly
+	&"push": [Vector3(0.12, 0.16, 0.06), Vector3(-0.12, 0.16, 0.06)], # the handles of a cart
+}
+
+
+## Both bones of an arm to where the hand should be, the elbow down and out.
+func _take_hold(hands: Array, much: float) -> void:
+	for side in 2:
+		if hands[side] == null:
+			continue
+		var s: int = M.SHOULDER_R if side == 0 else M.SHOULDER_L
+		var upper := _pose[s].distance_to(_pose[s + 1])
+		var fore := _pose[s + 1].distance_to(_pose[s + 2])
+		var to := _pose[s + 2].lerp(_pose[M.PELVIS] + (hands[side] as Vector3), much) - _pose[s]
+		var far := clampf(to.length(), 0.05, (upper + fore) * 0.995)
+		var way := to.normalized()
+		var out := Vector3(0.45 if side == 0 else -0.45, -0.5, -0.8)
+		out = (out - way * out.dot(way)).normalized()
+		var along := (upper * upper - fore * fore + far * far) / (2.0 * far)
+		_pose[s + 1] = _pose[s] + way * along + out * sqrt(maxf(upper * upper - along * along, 0.0))
+		_pose[s + 2] = _pose[s] + way * far
+
+
+## Something long in his hand that points `way` (x to his right, y ahead, z up): Vector3(angle on the screen, 1 if it is beyond him, how long it looks).
+func points(facing: String, way: Vector3) -> Vector3:
+	var v := M.seen(way, M.FACINGS[facing]) - M.FEET
+	v /= M.ACROSS
+	return Vector3(rad_to_deg(v.angle()), 1.0 if beyond(facing) else 0.0, clampf(v.length(), 0.4, 1.0))
+
+
+## Is his right hand on the far side of him?
+func beyond(facing: String) -> bool:
+	return not _pose.is_empty() and M.near(_pose[M.HAND_R] - _pose[M.PELVIS], M.FACINGS[facing]) < -0.6
+
+
+## Where a point of him (as in GRIPS) is on the screen, px from his feet.
+func spot(facing: String, at: Vector3) -> Vector2:
+	return M.seen(_pose[M.PELVIS] + at, M.FACINGS[facing]) if not _pose.is_empty() else Vector2(0, -8)
 
 
 # ------------------------------------------------------------------ the pieces

@@ -11,6 +11,7 @@ const CARTS := preload("res://assets/art/farming/handcart.png")
 const OX := preload("res://assets/art/farming/ox.png")
 const LOAD_MAP := "res://data/town/field_loads.json"
 const CART := 48 ## px of one picture of the cart
+const SHAFTS := 21.0 ## px from him to the middle of the cart he pushes: its shafts end in his hands
 const WHEEL_STEP := 1.7 ## px the cart goes between two pictures of its wheels (6.4 px high at the axle, a sixth of a turn in four)
 static var _carts: Dictionary = {}
 const CART_LOADS := {"": 0, "sheaves": 1, "sacks": 2, "pumpkins": 3, "roots": 4}
@@ -625,7 +626,7 @@ func _leave_cart(h: FieldHand, load_: String, n: int = 0) -> void:
 	h.m.carry_load("")
 	h.trip = false
 	var turn := TURNS.find(h.m.knight.facing)
-	var k := _pile("cart", load_, n, h.m.knight.position + _ahead(h.m.knight.facing) * 18.0)
+	var k := _pile("cart", load_, n, h.m.knight.position + _ahead(h.m.knight.facing) * SHAFTS)
 	piles[k]["turn"] = turn
 	_show(k)
 
@@ -651,7 +652,7 @@ func _haul(h: FieldHand) -> Array:
 	var mine: Array = (full if falling else ready_).filter(func(k: int) -> bool: return piles[k]["crop"] == first["crop"])
 	mine.sort_custom(func(a: int, b: int) -> bool: return (piles[a]["at"] as Vector2).x < (piles[b]["at"] as Vector2).x)
 	var on := {"n": 0, "crop": first["crop"]}
-	var acts: Array = [["go", (c["p"]["at"] as Vector2) - _ahead(TURNS[int(c["p"].get("turn", 2))]) * 18.0, 6.0], ["face", TURNS[int(c["p"].get("turn", 2))]], ["call", _take_cart.bind(h, "")]]
+	var acts: Array = [["go", (c["p"]["at"] as Vector2) - _ahead(TURNS[int(c["p"].get("turn", 2))]) * SHAFTS, 6.0], ["face", TURNS[int(c["p"].get("turn", 2))]], ["call", _take_cart.bind(h, "")]]
 	var room := CART_ROOM
 	for k: int in mine:
 		var many := int(piles[k]["n"])
@@ -706,7 +707,7 @@ func _cut_pumpkins(h: FieldHand, bed: Dictionary, row: int) -> Array:
 	var each := all / (bed["strips"] as Array).size() * step
 	h.basket = {"crop": "pumpkin", "n": 0.0}
 	var turn := TURNS[int(c["p"].get("turn", 2))]
-	var acts: Array = [["go", (c["p"]["at"] as Vector2) - _ahead(turn) * 18.0, 6.0], ["face", turn], ["call", _take_cart.bind(h, "")], ["go", stand, 10.0], ["face", &"east"], ["call", func() -> void: _leave_cart(h, "")]]
+	var acts: Array = [["go", (c["p"]["at"] as Vector2) - _ahead(turn) * SHAFTS, 6.0], ["face", turn], ["call", _take_cart.bind(h, "")], ["go", stand, 10.0], ["face", &"east"], ["call", func() -> void: _leave_cart(h, "")]]
 	var at := float(bed["done"][row])
 	var line := row
 	for i in 6:
@@ -918,6 +919,8 @@ func _furrow(delta: float, h: FieldHand, bed: Dictionary, nth: int, phase: int) 
 	man.position = man.position.move_toward(stand, 38.0 * delta)
 	man.facing = &"east" if east else &"west"
 	h.m.play("walk")
+	if CharacterRig.of(man): # both hands on the plough
+		CharacterRig.of(man).grip = &"push" if not over else &""
 	if randf() < delta * 5.0 and man.visible:
 		_chips(Vector2(share, y), Color("4a3324"))
 	return over

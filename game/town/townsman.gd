@@ -414,11 +414,7 @@ func _drink() -> void:
 
 
 func _draw_mug() -> void:
-	_mug.draw_rect(Rect2(-3, -5, 6, 6), Color("1c110b"))
-	_mug.draw_rect(Rect2(-2, -3, 4, 3), Color("8a5a36"))
-	_mug.draw_rect(Rect2(-2, -4, 4, 1), Color("ece2c4"))
-	_mug.draw_rect(Rect2(-2, -1, 4, 1), Color("8a8478"))
-	_mug.draw_rect(Rect2(3, -3, 1, 3), Color("1c110b"))
+	_mug.draw_texture(Carried.picture(Settlement.item(&"ale")), Vector2(-3, -6))
 
 
 ## Round the bonfire: on a bench, or on his feet in the ring.
@@ -930,20 +926,19 @@ func carry_load(what: String) -> void:
 		return
 	_held_id = "load:" + what
 	_place_load()
+	_lay_by.call_deferred()
 
 
-const IN_ARMS := {&"south": Vector2(0, -5), &"south_east": Vector2(5, -5), &"east": Vector2(8, -5), &"north_east": Vector2(5, -7), &"north": Vector2(0, -7), &"north_west": Vector2(-5, -7), &"west": Vector2(-8, -5), &"south_west": Vector2(-5, -5)}
-const ON_SHOULDER := {&"south": Vector2(-6, -17), &"south_east": Vector2(-5, -17), &"east": Vector2(-3, -18), &"north_east": Vector2(3, -18), &"north": Vector2(6, -17), &"north_west": Vector2(5, -17), &"west": Vector2(3, -18), &"south_west": Vector2(-3, -17)}
-
-
-## Baskets and pumpkins before his belly, sheaves and sacks on his shoulder, the cart in front of him; behind him what is on the far side.
+## What he has in both arms is before his belly, the cart in front of him; behind him what is on the far side.
 func _place_load() -> void:
+	var made := CharacterRig.of(knight)
 	if not _held_id.begins_with("load:"):
 		_load_back.visible = false
-		_load_sprite.centered = true
-		_load_sprite.offset = Vector2.ZERO
-		_load_sprite.position = Vector2({&"west": 8.0, &"north_west": 8.0, &"south_west": 8.0}.get(knight.facing, -8.0), -14)
+		if _carried:
+			_place_carried(made)
 		return
+	if made:
+		made.grip = &"push" if _held_id.begins_with("load:cart") else &"arms"
 	var what := _held_id.trim_prefix("load:")
 	var away := String(knight.facing).begins_with("north")
 	var at: Vector2
@@ -954,17 +949,10 @@ func _place_load() -> void:
 		_rolled = fposmod(_rolled + (gone if gone < 20.0 else 0.0), 1000.0 * FieldWork.WHEEL_STEP * 4.0)
 		_rolled_at = knight.global_position
 		tex = FieldWork.cart_picture(what.trim_prefix("cart:"), turn, _rolled)
-		at = FieldWork._ahead(knight.facing) * 18.0 + Vector2(-24, -31)
+		at = FieldWork._ahead(knight.facing) * FieldWork.SHAFTS + Vector2(-24, -31)
 	else:
 		tex = TownField.now.work.load_picture(what)
-		var size := tex.get_size()
-		var bob := -1.0 if String(knight.sprite.animation).begins_with("walk") and knight.sprite.frame % 4 in [1, 2] else 0.0
-		if what in ["sheaf", "sack"]:
-			at = (ON_SHOULDER[knight.facing] as Vector2) - Vector2(size.x / 2.0, size.y - 2.0)
-			away = not away and what == "sack"
-		else:
-			at = (IN_ARMS[knight.facing] as Vector2) - Vector2(size.x / 2.0, size.y - 1.0)
-		at.y += bob
+		at = _in_arms(made, tex.get_size())
 	var sprite := _load_back if away else _load_sprite
 	_load_back.visible = away
 	_load_sprite.visible = not away
@@ -987,13 +975,59 @@ func _strokes_seen(delta: float) -> void:
 	FieldHand.show(knight, _seen_style, _seen_t / float(s["beat"]))
 
 
-## What he carries on his shoulder.
+var _carried: ItemData ## what he carries in his hands (`carry`), and how: Carried.how
+
+
+## What he carries in his hands: a mug in one, a pail hanging from it, all else before him in both. His tool is put away meanwhile.
 func carry(item: ItemData) -> void:
 	if _load_back:
 		_load_back.visible = false
+	_carried = item
 	_load_sprite.visible = item != null
-	_load_sprite.texture = item.icon if item else null
+	_load_sprite.texture = Carried.picture(item) if item else null
 	_held_id = String(item.id) if item else ""
+	_lay_by.call_deferred()
+
+
+## With his hands full he holds no tool.
+func _lay_by() -> void:
+	var full := _held_id != "" and _load_sprite.texture != null
+	if full != knight.has_meta(&"laden"):
+		if full:
+			knight.set_meta(&"laden", true)
+		else:
+			knight.remove_meta(&"laden")
+		knight.refresh_held()
+
+
+## Where a picture of that size is when he has it in his arms: its near side at his belly, his hands under it.
+func _in_arms(made: CharacterRig, size: Vector2) -> Vector2:
+	var out := made.spot(knight.facing, Vector3(0, 0.1 + size.x / 2.0 / 30.0 * 0.7, 0.07)) if made else Vector2(0, -8)
+	return out - Vector2(size.x / 2.0, size.y - 4.0)
+
+
+func _place_carried(made: CharacterRig) -> void:
+	var tex := _load_sprite.texture
+	if made == null or tex == null:
+		return
+	var how := Carried.how(_carried)
+	made.grip = how
+	var size := tex.get_size()
+	var at: Vector2
+	var away := String(knight.facing).begins_with("north")
+	if how == &"arms":
+		at = _in_arms(made, size)
+	else:
+		var hand_ := (knight.rig.get_node(^"HandR") as Node2D).position
+		at = hand_ - (_carried.grip if how == &"" else Vector2(size.x / 2.0, size.y - 2.0))
+		away = made.beyond(knight.facing)
+	var sprite := _load_back if away else _load_sprite
+	_load_back.visible = away
+	_load_sprite.visible = not away
+	sprite.texture = tex
+	sprite.centered = false
+	sprite.offset = Vector2.ZERO
+	sprite.position = at.round()
 
 
 # ---------------------------------------------------------------- a word with him

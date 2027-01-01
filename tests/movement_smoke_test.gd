@@ -383,8 +383,23 @@ func _run() -> void:
 	_check(hits.size() == 1 and hits[0][0].id == &"axe" and hits[0][1].x > player.global_position.x,
 		"the chop lands once, in front of him (%s)" % str(hits))
 	_check(not player.is_using() and body.animation == &"idle_east", "back to idle after the chop (%s)" % body.animation)
-	_check(main_hand.transform.is_equal_approx(SkeletonRig.swing_transform(SkeletonRig.CARRY_ANGLES["east"],
-		SkeletonRig.CARRY_LENGTH, false)), "between swings the axe hangs head-down at his side")
+	var made := CharacterRig.of(player)
+	var level := made.points("east", SkeletonRig.TRAIL)
+	_check(made.grip == &"trail" and absf(level.x) < 35.0 and main_hand.transform.is_equal_approx(SkeletonRig.swing_transform(level.x, level.z, false)),
+		"between swings he carries the axe level at his side, its head before him (%.0f degrees)" % level.x)
+	var some: Townsman = (get_first_node_in_group(&"settlement") as Settlement).man(&"osric")
+	for id: StringName in [&"ale", &"logs", &"wooden_bucket"]:
+		var load_ := Settlement.item(id)
+		some.carry(load_)
+		some._lay_by()
+		some._place_load()
+		var pic := some._load_back if some._load_back.visible else some._load_sprite
+		var far := (pic.position + pic.texture.get_size() / 2.0).distance_to(Vector2(0, -9))
+		_check(pic.visible and far < 16.0 and pic.texture.get_width() <= 15 and CharacterRig.of(some.knight).grip == Carried.how(load_) and some.knight.rig.main_hand.texture == null,
+			"what a townsman carries is in his hands, in proportion to him (%s: %.0f px off, %s)" % [id, far, pic.texture.get_size()])
+	some.carry(null)
+	some._lay_by()
+	_check(not some.knight.has_meta(&"laden") and not some._load_sprite.visible, "and his hands are free again")
 	inv.select(2) # hoe
 	_check(player.use_held_item(player.global_position + Vector2(0, -60)) and body.animation == &"tool_chop_north",
 		"the hoe uses the same chop (%s)" % body.animation)
