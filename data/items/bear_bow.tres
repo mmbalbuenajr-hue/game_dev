@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_bow_held.png" id="1_qjj0w"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_bow.png" id="2_k1sjw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_wjp6h"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_bow_stowed.png" id="4_ok5d5"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_gciss"]
+
+[resource]
+script = ExtResource("3_wjp6h")
+id = &"bear_bow"
+display_name = "White Bear Bow"
+description = "Two icicles that don't melt, tied with white fur."
+icon = ExtResource("2_k1sjw")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"frost": 4.0
+}
+weapon_class = ExtResource("5_gciss")
+held_texture = ExtResource("1_qjj0w")
+grip = Vector2(9, 15)
+bow = true
+string_at = Vector4(1, 1, 1, 26)
+aura = &"frost"
+stow = &"back"
+stowed_texture = ExtResource("4_ok5d5")

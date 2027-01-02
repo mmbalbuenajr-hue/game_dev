@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_bow_held.png" id="1_7syss"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_bow.png" id="2_h6abb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_fsn66"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_bow_stowed.png" id="4_yiy6t"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_xxaea"]
+
+[resource]
+script = ExtResource("3_fsn66")
+id = &"pike_bow"
+display_name = "Pike Bow"
+description = "Teeth down both limbs. Mind your fingers."
+icon = ExtResource("2_h6abb")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"water": 4.0
+}
+weapon_class = ExtResource("5_xxaea")
+held_texture = ExtResource("1_7syss")
+grip = Vector2(9, 15)
+bow = true
+string_at = Vector4(1, 1, 1, 27)
+aura = &"water"
+aura_tint = Color(0.42352942, 0.76862746, 0.9411765, 1)
+stow = &"back"
+stowed_texture = ExtResource("4_yiy6t")

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/ward.tres" id="1_sdlhh"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_4y5d8"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_oov2j"]
+
+[resource]
+script = ExtResource("2_4y5d8")
+id = &"arcane_ward"
+display_name = "Arcane Ward"
+description = "A shell of light that takes the next blows for you: thirty points of harm, or six seconds."
+input = &"skill"
+animation = &"arcane_ward"
+speed_scale = 0.371
+events = {
+1: [&"weapon"],
+3: [&"give"]
+}
+callout = "Arcane Ward!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 5
+gives = ExtResource("1_sdlhh")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "arcane_ward"

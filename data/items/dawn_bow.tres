@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_bow_held.png" id="1_w6mc7"]
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_bow.png" id="2_2o4jd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_fo1iu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_bow_stowed.png" id="4_60dyy"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_plyv5"]
+
+[resource]
+script = ExtResource("3_fo1iu")
+id = &"dawn_bow"
+display_name = "Dawn Bow"
+description = "Shoot it at first light, and you can follow the arrow with your eyes."
+icon = ExtResource("2_2o4jd")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"holy": 4.0
+}
+weapon_class = ExtResource("5_plyv5")
+held_texture = ExtResource("1_w6mc7")
+grip = Vector2(10, 15)
+bow = true
+string_at = Vector4(2, 1, 1, 27)
+aura = &"holy"
+stow = &"back"
+stowed_texture = ExtResource("4_60dyy")

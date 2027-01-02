@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_staff_held.png" id="1_1h3ga"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_staff.png" id="2_jpbfn"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_qv2ib"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_aqbdg"]
+
+[resource]
+script = ExtResource("3_qv2ib")
+id = &"plague_staff"
+display_name = "Plague Doctor's Staff"
+description = "The smoke keeps the sickness away. Or brings it."
+icon = ExtResource("2_jpbfn")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"poison": 4.5
+}
+weapon_class = ExtResource("4_aqbdg")
+held_texture = ExtResource("1_1h3ga")
+grip = Vector2(9, 19)
+aura = &"poison"
+stow = &"back"

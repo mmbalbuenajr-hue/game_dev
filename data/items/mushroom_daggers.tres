@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_daggers_held.png" id="1_t5a4y"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_daggers.png" id="2_y5mbu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_2aeib"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_eubtv"]
+
+[resource]
+script = ExtResource("3_2aeib")
+id = &"mushroom_daggers"
+display_name = "Mushroom Daggers"
+description = "For picking mushrooms. That is what he told the guard."
+icon = ExtResource("2_y5mbu")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"nature": 2.5
+}
+weapon_class = ExtResource("4_eubtv")
+held_texture = ExtResource("1_t5a4y")
+grip = Vector2(3, 9)
+pair = true
+aura = &"nature"
+aura_tint = Color(0.8392157, 0.89411765, 0.47843137, 1)
+stow = &"hip"

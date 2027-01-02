@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_vidu1"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_nx0tx"]
+
+[resource]
+script = ExtResource("1_vidu1")
+id = &"cyclone_fists"
+display_name = "Cyclone Fists"
+description = "Turn with your arms out. Everyone round you is hit up to four times."
+input = &"skill"
+animation = &"cyclone_fists"
+speed_scale = 0.314
+events = {
+0: [&"weapon"],
+1: [&"dust"],
+2: [&"whoosh"],
+4: [&"whoosh"]
+}
+sound = &"charge_hit"
+callout = "Cyclone Fists!"
+damage_scale = 1.5
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 34.0
+stagger_power = 2.2
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(2, 3, 5, 6)
+shape = 2
+reach = 30.0
+arc_degrees = 48.0
+sweep = PackedFloat32Array()
+move_distance = 14.0
+move_frames = Vector2i(2, 6)
+buffer_from_frame = 6
+cancel_from_frame = 8
+hitstop = 0.04
+camera_shake = 1.4
+show = &"flurry"
+show_size = 1.2
+extra_share = -1.0
+again_share = 0.75
+first_only = true
+finisher_sequence = "cyclone_fists"

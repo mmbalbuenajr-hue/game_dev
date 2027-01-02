@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_omoqj"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ltkxd"]
+
+[resource]
+script = ExtResource("1_omoqj")
+id = &"windstep"
+display_name = "Windstep"
+description = "One light step to where you walk, or to the side if you stand."
+input = &"skill"
+animation = &"windstep"
+speed_scale = 0.485
+events = {
+1: [&"weapon"],
+2: [&"whoosh"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 60.0
+move_frames = Vector2i(2, 4)
+move_angle = 90.0
+buffer_from_frame = 4
+cancel_from_frame = 6
+show = &"rush"
+extra_share = -1.0
+move_by_keys = true
+finisher_sequence = "windstep"

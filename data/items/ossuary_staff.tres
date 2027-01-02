@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_staff_held.png" id="1_va5o3"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_staff.png" id="2_mul0x"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_7lrih"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_mh8x7"]
+
+[resource]
+script = ExtResource("3_7lrih")
+id = &"ossuary_staff"
+display_name = "Ossuary Staff"
+description = "There are two skulls on it. They don't agree."
+icon = ExtResource("2_mul0x")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"bone": 4.5
+}
+weapon_class = ExtResource("4_mh8x7")
+held_texture = ExtResource("1_va5o3")
+grip = Vector2(9, 19)
+aura = &"bone"
+stow = &"back"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_cmblg"]
+
+[resource]
+script = ExtResource("1_cmblg")
+id = &"reach"
+display_name = "Reach Discipline"
+duration = 8.0
+shows = &"rallied"
+stats = {
+&"reach": 0.18
+}

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_spear_held.png" id="1_xf4s3"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_spear.png" id="2_hf2vq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_omc3q"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_gslqv"]
+
+[resource]
+script = ExtResource("3_omc3q")
+id = &"bear_spear"
+display_name = "White Bear Spear"
+description = "Cold all the way down the shaft. Keep your gloves on."
+icon = ExtResource("2_hf2vq")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"frost": 4.3
+}
+weapon_class = ExtResource("4_gslqv")
+held_texture = ExtResource("1_xf4s3")
+grip = Vector2(7, 22)
+aura = &"frost"
+stow = &"back"

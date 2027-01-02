@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_rdynv"]
+
+[resource]
+script = ExtResource("1_rdynv")
+id = &"ward"
+display_name = "Arcane Ward"
+duration = 6.0
+shows = &"ward"
+stats = {
+&"barrier": 30.0
+}

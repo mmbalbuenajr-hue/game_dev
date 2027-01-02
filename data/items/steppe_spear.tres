@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_spear_held.png" id="1_lwy7g"]
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_spear.png" id="2_ii7jp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_6eoof"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_lbk1p"]
+
+[resource]
+script = ExtResource("3_6eoof")
+id = &"steppe_spear"
+display_name = "Steppe Spear"
+description = "The white hair keeps the blood off your hands."
+icon = ExtResource("2_ii7jp")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"wind": 4.3
+}
+weapon_class = ExtResource("4_lbk1p")
+held_texture = ExtResource("1_lwy7g")
+grip = Vector2(8, 22)
+aura = &"wind"
+stow = &"back"

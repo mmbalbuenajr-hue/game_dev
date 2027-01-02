@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_daggers_held.png" id="1_ipor0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_daggers.png" id="2_bgg3d"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_w6enp"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_xlig4"]
+
+[resource]
+script = ExtResource("3_w6enp")
+id = &"jade_daggers"
+display_name = "Jade Drake Daggers"
+description = "Milk teeth. The drake has grown since then."
+icon = ExtResource("2_bgg3d")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"wind": 2.5
+}
+weapon_class = ExtResource("4_xlig4")
+held_texture = ExtResource("1_ipor0")
+grip = Vector2(3, 9)
+pair = true
+aura = &"wind"
+aura_tint = Color(0.56078434, 0.8784314, 0.68235296, 1)
+stow = &"hip"

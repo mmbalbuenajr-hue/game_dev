@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_daggers_held.png" id="1_1s548"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_daggers.png" id="2_via2r"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_0eldg"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_wn6hs"]
+
+[resource]
+script = ExtResource("3_0eldg")
+id = &"furnace_daggers"
+display_name = "Furnace Daggers"
+description = "For scraping the slag out. They do it very well."
+icon = ExtResource("2_via2r")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"fire": 2.5
+}
+weapon_class = ExtResource("4_wn6hs")
+held_texture = ExtResource("1_1s548")
+grip = Vector2(3, 10)
+pair = true
+aura = &"fire"
+aura_tint = Color(1, 0.6039216, 0.22745098, 1)
+stow = &"hip"

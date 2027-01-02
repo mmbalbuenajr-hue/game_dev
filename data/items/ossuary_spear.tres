@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_spear_held.png" id="1_kfndu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_spear.png" id="2_v27ic"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ipy21"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_1yvce"]
+
+[resource]
+script = ExtResource("3_ipy21")
+id = &"ossuary_spear"
+display_name = "Ossuary Spear"
+description = "One back, put in order."
+icon = ExtResource("2_v27ic")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"bone": 4.3
+}
+weapon_class = ExtResource("4_1yvce")
+held_texture = ExtResource("1_kfndu")
+grip = Vector2(8, 22)
+aura = &"bone"
+stow = &"back"

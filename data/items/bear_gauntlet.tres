@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_gauntlet_held.png" id="1_ctfko"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_gauntlet.png" id="2_r6oqg"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ipqfj"]
+[ext_resource type="Resource" path="res://data/weapon_classes/gauntlet.tres" id="4_d0v1j"]
+
+[resource]
+script = ExtResource("3_ipqfj")
+id = &"bear_gauntlet"
+display_name = "White Bear Gauntlets"
+description = "Somewhere there is a bear that wants them back."
+icon = ExtResource("2_r6oqg")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+extra_damage = {
+&"frost": 2.5
+}
+weapon_class = ExtResource("4_d0v1j")
+held_texture = ExtResource("1_ctfko")
+grip = Vector2(6, 3)
+pair = true
+on_fists = true
+aura = &"frost"

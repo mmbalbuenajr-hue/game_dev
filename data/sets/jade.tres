@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/jade_sword.tres" id="6_cod6o"]
 [ext_resource type="Resource" path="res://data/items/jade_shield.tres" id="7_3rmj0"]
 [ext_resource type="Resource" path="res://data/items/jade_greatsword.tres" id="8_xflsr"]
+[ext_resource type="Resource" path="res://data/items/jade_bow.tres" id="9_oirhk"]
+[ext_resource type="Resource" path="res://data/items/jade_staff.tres" id="10_fufk4"]
+[ext_resource type="Resource" path="res://data/items/jade_gauntlet.tres" id="11_uofkp"]
+[ext_resource type="Resource" path="res://data/items/jade_daggers.tres" id="12_cod6o"]
+[ext_resource type="Resource" path="res://data/items/jade_spear.tres" id="13_3rmj0"]
+[ext_resource type="Resource" path="res://data/items/jade_battleaxe.tres" id="14_th5la"]
 
 [resource]
 script = ExtResource("5_uofkp")
 id = &"jade"
 display_name = "Jade Drake Rider"
 pieces = Array[ExtResource("1_tmnrp")]([ExtResource("2_xflsr"), ExtResource("3_oirhk"), ExtResource("4_fufk4")])
-weapons = Array[ExtResource("1_tmnrp")]([ExtResource("6_cod6o"), ExtResource("7_3rmj0"), ExtResource("8_xflsr")])
+weapons = Array[ExtResource("1_tmnrp")]([ExtResource("6_cod6o"), ExtResource("7_3rmj0"), ExtResource("8_xflsr"), ExtResource("9_oirhk"), ExtResource("10_fufk4"), ExtResource("11_uofkp"), ExtResource("12_cod6o"), ExtResource("13_3rmj0"), ExtResource("14_th5la")])
 element = &"wind"
 about = "They say he once rode a drake through a storm, and that the storm got tired first."
 order = 16

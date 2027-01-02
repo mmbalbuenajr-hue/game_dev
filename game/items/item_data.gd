@@ -113,6 +113,12 @@ const STATS: Array[StringName] = [&"precision", &"defense", &"offense", &"endura
 ## Pixel of held_texture that sits in the hand.
 @export var grip: Vector2 = Vector2(3, 12)
 ## held_texture is drawn straight up (the torch) instead of diagonally up-right like the icons.
+## A weapon for each hand: the same again in his left. `on_fists`: it sits on his hands and goes with his forearms, also at ease (gauntlets).
+## `bow`: it is in his left hand, upright, tips toward him; `string_at` = where its string is tied, px of its picture (upper end x, y, lower end x, y).
+@export var pair: bool = false
+@export var on_fists: bool = false
+@export var bow: bool = false
+@export var string_at: Vector4 = Vector4.ZERO
 @export var held_upright: bool = false
 ## Paperdoll layer: the same animations as the body ("walk_east"...), drawn over it while worn.
 @export var layer_frames: SpriteFrames

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_gauntlet_held.png" id="1_cn4lp"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_gauntlet.png" id="2_s7hhu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_iyw5i"]
+[ext_resource type="Resource" path="res://data/weapon_classes/gauntlet.tres" id="4_87hje"]
+
+[resource]
+script = ExtResource("3_iyw5i")
+id = &"wolfpelt_gauntlet"
+display_name = "Wolfpelt Gauntlets"
+description = "Warm in winter. Teeth all year."
+icon = ExtResource("2_s7hhu")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 5.0
+weapon_class = ExtResource("4_87hje")
+held_texture = ExtResource("1_cn4lp")
+grip = Vector2(7, 3)
+pair = true
+on_fists = true

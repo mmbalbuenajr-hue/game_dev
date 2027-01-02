@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_lphw6"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_or5m3"]
+
+[resource]
+script = ExtResource("1_lphw6")
+id = &"fist_hook"
+display_name = "Hook"
+description = "Round and short. It hits all who stand close."
+animation = &"fist_hook"
+speed_scale = 0.296
+sound = &"charge_hit"
+damage_scale = 2.7
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 28.0
+stagger_power = 1.9
+knockback = 100.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 23.0
+arc_degrees = 85.0
+sweep = PackedFloat32Array()
+move_distance = 4.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.07
+camera_shake = 1.5
+extra_share = -1.0

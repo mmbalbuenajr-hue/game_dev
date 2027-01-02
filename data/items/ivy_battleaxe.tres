@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_battleaxe_held.png" id="1_20rrh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_battleaxe.png" id="2_mfnpd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ass7f"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_yoyix"]
+
+[resource]
+script = ExtResource("3_ass7f")
+id = &"ivy_battleaxe"
+display_name = "Ivy Battleaxe"
+description = "An axe out of wood. The trees find it funny."
+icon = ExtResource("2_mfnpd")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"nature": 5.5
+}
+weapon_class = ExtResource("4_yoyix")
+held_texture = ExtResource("1_20rrh")
+grip = Vector2(8, 16)
+aura = &"nature"
+stow = &"back"

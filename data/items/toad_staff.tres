@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_staff_held.png" id="1_hvd4e"]
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_staff.png" id="2_pivtk"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ketip"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_tth62"]
+
+[resource]
+script = ExtResource("3_ketip")
+id = &"toad_staff"
+display_name = "Toad Staff"
+description = "The toad isn't carved. It is only patient."
+icon = ExtResource("2_pivtk")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"poison": 4.5
+}
+weapon_class = ExtResource("4_tth62")
+held_texture = ExtResource("1_hvd4e")
+grip = Vector2(10, 20)
+aura = &"poison"
+stow = &"back"

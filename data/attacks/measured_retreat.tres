@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_4wrrl"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_l6siy"]
+
+[resource]
+script = ExtResource("1_4wrrl")
+id = &"measured_retreat"
+display_name = "Measured Retreat"
+description = "Two quick steps back. The point stays on the foe."
+input = &"skill"
+animation = &"measured_retreat"
+speed_scale = 0.374
+events = {
+1: [&"weapon", &"whoosh"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 50.0
+move_frames = Vector2i(2, 4)
+move_angle = 180.0
+buffer_from_frame = 4
+cancel_from_frame = 5
+show = &"rush"
+extra_share = -1.0
+finisher_sequence = "measured_retreat"

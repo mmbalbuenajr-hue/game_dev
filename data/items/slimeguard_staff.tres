@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_staff_held.png" id="1_ldc57"]
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_staff.png" id="2_x2oxe"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_p8pcr"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_kb5xj"]
+
+[resource]
+script = ExtResource("3_p8pcr")
+id = &"slimeguard_staff"
+display_name = "Slimeguard Staff"
+description = "Something moves in there. It looks happy."
+icon = ExtResource("2_x2oxe")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 9.0
+weapon_class = ExtResource("4_kb5xj")
+held_texture = ExtResource("1_ldc57")
+grip = Vector2(10, 19)
+stow = &"back"

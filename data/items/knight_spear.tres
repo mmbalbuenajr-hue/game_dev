@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_spear_held.png" id="1_u2c45"]
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_spear.png" id="2_j7440"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_x8pgb"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_p08rl"]
+
+[resource]
+script = ExtResource("3_x8pgb")
+id = &"knight_spear"
+display_name = "Knight's Spear"
+description = "For boars, they say. It was never only for boars."
+icon = ExtResource("2_j7440")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.5
+element = &"pierce"
+weapon_class = ExtResource("4_p08rl")
+held_texture = ExtResource("1_u2c45")
+grip = Vector2(8, 22)
+stow = &"back"

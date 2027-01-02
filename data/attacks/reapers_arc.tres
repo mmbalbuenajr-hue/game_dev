@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_3pwmc"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_dbwsh"]
+
+[resource]
+script = ExtResource("1_3pwmc")
+id = &"reapers_arc"
+display_name = "Reaper's Arc"
+description = "The axe flies out as far as the haft is long and goes through everyone before you."
+input = &"skill"
+animation = &"reapers_arc"
+speed_scale = 0.384
+events = {
+1: [&"weapon"],
+2: [&"dust", &"glint"],
+3: [&"whoosh"]
+}
+sound = &"execution"
+callout = "Reaper's Arc!"
+trail_frames = Vector2i(3, 8)
+trail_inner = 0.45
+armor_sparks = true
+damage_scale = 2.2
+poise_damage = 36.0
+stagger_power = 2.4
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4, 5, 6, 7)
+reach = 41.0
+arc_degrees = 115.0
+sweep = PackedFloat32Array(1.4, -52.7, -105.4, -142.6)
+move_distance = 12.0
+move_frames = Vector2i(3, 6)
+buffer_from_frame = 7
+cancel_from_frame = 9
+hitstop = 0.09
+camera_shake = 2.8
+show = &"arc"
+show_size = 1.1
+extra_share = -1.0
+finisher_sequence = "reapers_arc"

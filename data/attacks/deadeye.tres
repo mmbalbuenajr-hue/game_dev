@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_bio7e"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_42h4u"]
+
+[resource]
+script = ExtResource("1_bio7e")
+id = &"deadeye"
+display_name = "Deadeye"
+description = "Kneel, draw, hold your breath. One arrow that hits terribly hard. You stand still for a long time before it flies."
+input = &"skill"
+animation = &"deadeye"
+speed_scale = 0.338
+events = {
+1: [&"weapon"],
+3: [&"glint", &"windup_peak"]
+}
+sound = &"bow_shot"
+callout = "Deadeye!"
+armor_sparks = true
+delivery = 1
+damage_scale = 5.2
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 46.0
+armor_penetration = 0.5
+stagger_power = 3.0
+knockback = 150.0
+status_amounts = PackedFloat32Array()
+hunters_harm = 0.85
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(4, 5)
+move_angle = 180.0
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.1
+camera_shake = 3.0
+projectile_speed = 560.0
+projectile_range = 400.0
+show = &"arrow"
+show_size = 2.0
+extra_share = -1.0
+finisher_sequence = "deadeye"

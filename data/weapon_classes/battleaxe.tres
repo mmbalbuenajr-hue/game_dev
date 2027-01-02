@@ -1,0 +1,285 @@
+[gd_resource type="Resource" script_class="WeaponClass" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ht2jo"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_xi04q"]
+[ext_resource type="Resource" path="res://data/attacks/hooking_hew.tres" id="3_lu5gn"]
+[ext_resource type="Resource" path="res://data/attacks/rend.tres" id="4_qcf0d"]
+[ext_resource type="Resource" path="res://data/attacks/reapers_arc.tres" id="5_0ld4x"]
+[ext_resource type="Resource" path="res://data/attacks/headsmans_fall.tres" id="6_8uydy"]
+[ext_resource type="Resource" path="res://data/attacks/warstride.tres" id="7_uhdwp"]
+[ext_resource type="Resource" path="res://data/attacks/reavers_pivot.tres" id="8_oqr3l"]
+[ext_resource type="Resource" path="res://data/attacks/berserkers_resolve.tres" id="9_5rj11"]
+[ext_resource type="Resource" path="res://data/attacks/battle_temper.tres" id="10_vwwwg"]
+[ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_sed8a"]
+
+[sub_resource type="Resource" id="Resource_5e4kh"]
+script = ExtResource("1_ht2jo")
+id = &"axe_hew_1"
+display_name = "Hew"
+description = "From your shoulder down across, through all of them."
+animation = &"axe_hew_1"
+speed_scale = 0.434
+events = {
+3: [&"whoosh"]
+}
+sound = &"execution"
+trail_frames = Vector2i(3, 6)
+trail_inner = 0.45
+armor_sparks = true
+damage_scale = 1.75
+poise_damage = 23.0
+stagger_power = 1.8
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3, 4, 5)
+reach = 36.0
+arc_degrees = 90.0
+sweep = PackedFloat32Array(14.1, -44.7, -90.3)
+move_distance = 8.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 4
+cancel_from_frame = 7
+hitstop = 0.08
+camera_shake = 1.9
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_uvu8y"]
+script = ExtResource("1_ht2jo")
+id = &"axe_hew_2"
+display_name = "Back Hew"
+description = "Torn up again from below."
+animation = &"axe_hew_2"
+speed_scale = 0.436
+events = {
+3: [&"whoosh"]
+}
+sound = &"execution"
+trail_frames = Vector2i(3, 6)
+trail_inner = 0.45
+armor_sparks = true
+damage_scale = 1.75
+poise_damage = 23.0
+stagger_power = 1.8
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3, 4, 5)
+reach = 36.0
+arc_degrees = 90.0
+sweep = PackedFloat32Array(-1.8, 51.1, 96.2)
+move_distance = 8.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 4
+cancel_from_frame = 7
+hitstop = 0.08
+camera_shake = 1.9
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_kluvv"]
+script = ExtResource("1_ht2jo")
+id = &"axe_hew_3"
+display_name = "Leaping Hew"
+description = "Once over your head and down with a hop. It bites into armor."
+animation = &"axe_hew_3"
+speed_scale = 0.325
+events = {
+3: [&"whoosh"]
+}
+sound = &"club_slam"
+trail_frames = Vector2i(3, 5)
+trail_seconds = 0.16
+trail_arc = true
+armor_sparks = true
+damage_scale = 2.6
+poise_damage = 38.0
+armor_penetration = 0.35
+stagger_power = 2.3
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 37.0
+arc_degrees = 40.0
+sweep = PackedFloat32Array()
+move_distance = 15.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 5
+cancel_from_frame = 7
+hitstop = 0.11
+camera_shake = 2.8
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_7kotm"]
+script = ExtResource("1_ht2jo")
+id = &"axe_chop"
+display_name = "Chop"
+description = "Like wood. It bites into armor."
+input = &"heavy"
+animation = &"axe_chop"
+speed_scale = 0.367
+events = {
+3: [&"whoosh"]
+}
+sound = &"club_slam"
+trail_frames = Vector2i(3, 5)
+trail_seconds = 0.16
+trail_arc = true
+armor_sparks = true
+damage_scale = 2.4
+poise_damage = 32.0
+armor_penetration = 0.4
+stagger_power = 2.1
+knockback = 70.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 37.0
+arc_degrees = 40.0
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 5
+cancel_from_frame = 7
+hitstop = 0.1
+camera_shake = 2.4
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_qqrqd"]
+script = ExtResource("1_ht2jo")
+id = &"axe_reap"
+display_name = "Low Reap"
+description = "Flat over the ground, wide and low."
+input = &"heavy"
+animation = &"axe_reap"
+speed_scale = 0.397
+events = {
+3: [&"whoosh"]
+}
+sound = &"execution"
+trail_frames = Vector2i(3, 6)
+trail_inner = 0.45
+armor_sparks = true
+damage_scale = 1.9
+poise_damage = 26.0
+stagger_power = 1.9
+knockback = 110.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3, 4, 5)
+reach = 36.0
+arc_degrees = 105.0
+sweep = PackedFloat32Array(10.8, -55.8, -113.7)
+move_distance = 7.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 4
+cancel_from_frame = 7
+hitstop = 0.08
+camera_shake = 2.0
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_5wiyj"]
+script = ExtResource("1_ht2jo")
+id = &"axe_hew_3"
+display_name = "Leaping Hew"
+description = "Once over your head and down with a hop. It bites into armor."
+animation = &"axe_hew_3"
+speed_scale = 0.325
+events = {
+3: [&"whoosh"]
+}
+sound = &"club_slam"
+trail_frames = Vector2i(3, 5)
+trail_seconds = 0.16
+trail_arc = true
+armor_sparks = true
+damage_scale = 2.6
+poise_damage = 38.0
+armor_penetration = 0.35
+stagger_power = 2.3
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 37.0
+arc_degrees = 40.0
+sweep = PackedFloat32Array()
+move_distance = 15.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 5
+cancel_from_frame = 7
+hitstop = 0.11
+camera_shake = 2.8
+extra_share = -1.0
+
+[resource]
+script = ExtResource("11_sed8a")
+id = &"battleaxe"
+display_name = "Battleaxe"
+identity = "Blow after blow: open wounds, and don't stop."
+strengths = PackedStringArray("Cuts through many", "Wounds that go on bleeding", "Gets stronger in a long fight")
+weaknesses = PackedStringArray("Every blow can be seen coming", "Open after each swing")
+aims = {
+&"control": 3,
+&"damage": 4,
+&"defense": 3,
+&"mobility": 3,
+&"reach": 3,
+&"speed": 2
+}
+two_handed = true
+clips = {
+&"back": &"axe_back",
+&"dodge": &"axe_dodge",
+&"draw": &"axe_draw",
+&"hit_heavy": &"axe_hit_heavy",
+&"hit_light": &"axe_hit_light",
+&"hold": &"axe_hold",
+&"hold_walk": &"axe_hold_walk",
+&"idle": &"axe_idle",
+&"left": &"axe_left",
+&"raise": &"axe_raise",
+&"right": &"axe_right",
+&"walk": &"axe_walk"
+}
+chains = {
+&"heavy": Array[ExtResource("1_ht2jo")]([SubResource("Resource_7kotm"), SubResource("Resource_qqrqd"), SubResource("Resource_5wiyj")]),
+&"light": Array[ExtResource("1_ht2jo")]([SubResource("Resource_5e4kh"), SubResource("Resource_uvu8y"), SubResource("Resource_kluvv")])
+}
+finishers = {
+"battle_temper": ExtResource("10_vwwwg"),
+"berserkers_resolve": ExtResource("9_5rj11"),
+"headsmans_fall": ExtResource("6_8uydy"),
+"hooking_hew": ExtResource("3_lu5gn"),
+"reapers_arc": ExtResource("5_0ld4x"),
+"reavers_pivot": ExtResource("8_oqr3l"),
+"rend": ExtResource("4_qcf0d"),
+"warstride": ExtResource("7_uhdwp")
+}
+skills = PackedStringArray("hooking_hew", "rend", "reapers_arc", "headsmans_fall", "warstride", "reavers_pivot", "berserkers_resolve", "battle_temper")
+skill_rests = {
+"battle_temper": 18.0,
+"berserkers_resolve": 16.0,
+"headsmans_fall": 12.0,
+"hooking_hew": 6.0,
+"reapers_arc": 8.0,
+"reavers_pivot": 9.0,
+"rend": 7.0,
+"warstride": 9.0
+}
+skill_mana = {
+"battle_temper": 24.0,
+"berserkers_resolve": 24.0,
+"headsmans_fall": 36.0,
+"hooking_hew": 19.0,
+"reapers_arc": 25.0,
+"reavers_pivot": 15.0,
+"rend": 20.0,
+"warstride": 15.0
+}
+spare_skills = PackedStringArray()
+reserved_sequences = PackedStringArray()
+combo_grace = 0.6
+weapon_guard = true
+block_reduction = 0.62
+block_arc = 58.0
+shield_strength = 38.0
+shield_regen = 8.0
+block_poise_damage = 8.0
+combat_speed_forward = 0.95
+combat_speed_strafe = 0.9
+combat_speed_back = 0.82

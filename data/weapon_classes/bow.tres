@@ -1,0 +1,293 @@
+[gd_resource type="Resource" script_class="WeaponClass" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ts4ps"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_maity"]
+[ext_resource type="Resource" path="res://data/attacks/piercing_arrow.tres" id="3_55usw"]
+[ext_resource type="Resource" path="res://data/attacks/splinter_volley.tres" id="4_wwvk1"]
+[ext_resource type="Resource" path="res://data/attacks/pinning_shot.tres" id="5_u4pmk"]
+[ext_resource type="Resource" path="res://data/attacks/deadeye.tres" id="6_2h14i"]
+[ext_resource type="Resource" path="res://data/attacks/vaulting_retreat.tres" id="7_jvjxw"]
+[ext_resource type="Resource" path="res://data/attacks/windstep.tres" id="8_tshog"]
+[ext_resource type="Resource" path="res://data/attacks/hunters_focus.tres" id="9_vokbv"]
+[ext_resource type="Resource" path="res://data/attacks/trailwise.tres" id="10_iov2r"]
+[ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_i8n7u"]
+
+[sub_resource type="Resource" id="Resource_71nv2"]
+script = ExtResource("1_ts4ps")
+id = &"bow_quick"
+display_name = "Quick Shot"
+description = "One arrow, fast."
+animation = &"bow_quick"
+speed_scale = 0.269
+sound = &"bow_shot"
+armor_sparks = true
+delivery = 1
+damage_scale = 1.3
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 8.0
+stagger_power = 1.1
+knockback = 50.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+projectile_speed = 330.0
+projectile_range = 260.0
+show = &"arrow"
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_gd643"]
+script = ExtResource("1_ts4ps")
+id = &"bow_quick"
+display_name = "Quick Shot"
+description = "One arrow, fast."
+animation = &"bow_quick"
+speed_scale = 0.269
+sound = &"bow_shot"
+armor_sparks = true
+delivery = 1
+damage_scale = 1.3
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 8.0
+stagger_power = 1.1
+knockback = 50.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+projectile_speed = 330.0
+projectile_range = 260.0
+show = &"arrow"
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_wc3d2"]
+script = ExtResource("1_ts4ps")
+id = &"bow_double"
+display_name = "Two Arrows"
+description = "Two arrows side by side. Up close both can hit the same foe."
+animation = &"bow_double"
+speed_scale = 0.232
+sound = &"bow_shot"
+armor_sparks = true
+delivery = 1
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 12.0
+stagger_power = 1.3
+knockback = 60.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+projectile_speed = 330.0
+projectile_range = 260.0
+projectile_count = 2
+projectile_spread = 5.0
+show = &"arrow"
+extra_share = -1.0
+again_share = 0.8
+first_only = true
+
+[sub_resource type="Resource" id="Resource_iturm"]
+script = ExtResource("1_ts4ps")
+id = &"bow_aimed"
+display_name = "Aimed Shot"
+description = "Draw the bow to your cheek. Slower, but it flies faster and goes deep into armor."
+input = &"heavy"
+animation = &"bow_aimed"
+speed_scale = 0.259
+events = {
+2: [&"draw"]
+}
+sound = &"bow_shot"
+armor_sparks = true
+delivery = 1
+damage_scale = 2.7
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 20.0
+armor_penetration = 0.35
+stagger_power = 1.9
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+camera_shake = 1.2
+projectile_speed = 430.0
+projectile_range = 320.0
+show = &"arrow"
+show_size = 1.2
+extra_share = -1.0
+can_haste = true
+
+[sub_resource type="Resource" id="Resource_rn7ss"]
+script = ExtResource("1_ts4ps")
+id = &"bow_aimed"
+display_name = "Aimed Shot"
+description = "Draw the bow to your cheek. Slower, but it flies faster and goes deep into armor."
+input = &"heavy"
+animation = &"bow_aimed"
+speed_scale = 0.259
+events = {
+2: [&"draw"]
+}
+sound = &"bow_shot"
+armor_sparks = true
+delivery = 1
+damage_scale = 2.7
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 20.0
+armor_penetration = 0.35
+stagger_power = 1.9
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+camera_shake = 1.2
+projectile_speed = 430.0
+projectile_range = 320.0
+show = &"arrow"
+show_size = 1.2
+extra_share = -1.0
+can_haste = true
+
+[sub_resource type="Resource" id="Resource_dx8hr"]
+script = ExtResource("1_ts4ps")
+id = &"bow_aimed"
+display_name = "Aimed Shot"
+description = "Draw the bow to your cheek. Slower, but it flies faster and goes deep into armor."
+input = &"heavy"
+animation = &"bow_aimed"
+speed_scale = 0.259
+events = {
+2: [&"draw"]
+}
+sound = &"bow_shot"
+armor_sparks = true
+delivery = 1
+damage_scale = 2.7
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 20.0
+armor_penetration = 0.35
+stagger_power = 1.9
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+camera_shake = 1.2
+projectile_speed = 430.0
+projectile_range = 320.0
+show = &"arrow"
+show_size = 1.2
+extra_share = -1.0
+can_haste = true
+
+[resource]
+script = ExtResource("11_i8n7u")
+id = &"bow"
+display_name = "Bow"
+identity = "Far and exact: keep your distance, and lead your shots."
+strengths = PackedStringArray("Hits from far away", "Quick on your feet", "Arrows that go through a whole row")
+weaknesses = PackedStringArray("Weak when foes are close", "Arrows need time to arrive", "A poor guard")
+aims = {
+&"control": 3,
+&"damage": 3,
+&"defense": 2,
+&"mobility": 4,
+&"reach": 5,
+&"speed": 3
+}
+two_handed = true
+clips = {
+&"back": &"bow_back",
+&"dodge": &"bow_dodge",
+&"draw": &"bow_draw",
+&"hit_heavy": &"bow_hit_heavy",
+&"hit_light": &"bow_hit_light",
+&"hold": &"bow_hold",
+&"hold_walk": &"bow_hold_walk",
+&"idle": &"bow_idle",
+&"left": &"bow_left",
+&"raise": &"bow_raise",
+&"right": &"bow_right",
+&"walk": &"bow_walk"
+}
+chains = {
+&"heavy": Array[ExtResource("1_ts4ps")]([SubResource("Resource_iturm"), SubResource("Resource_rn7ss"), SubResource("Resource_dx8hr")]),
+&"light": Array[ExtResource("1_ts4ps")]([SubResource("Resource_71nv2"), SubResource("Resource_gd643"), SubResource("Resource_wc3d2")])
+}
+finishers = {
+"deadeye": ExtResource("6_2h14i"),
+"hunters_focus": ExtResource("9_vokbv"),
+"piercing_arrow": ExtResource("3_55usw"),
+"pinning_shot": ExtResource("5_u4pmk"),
+"splinter_volley": ExtResource("4_wwvk1"),
+"trailwise": ExtResource("10_iov2r"),
+"vaulting_retreat": ExtResource("7_jvjxw"),
+"windstep": ExtResource("8_tshog")
+}
+skills = PackedStringArray("piercing_arrow", "splinter_volley", "pinning_shot", "deadeye", "vaulting_retreat", "windstep", "hunters_focus", "trailwise")
+skill_rests = {
+"deadeye": 12.0,
+"hunters_focus": 16.0,
+"piercing_arrow": 6.0,
+"pinning_shot": 8.0,
+"splinter_volley": 7.0,
+"trailwise": 15.0,
+"vaulting_retreat": 8.0,
+"windstep": 10.0
+}
+skill_mana = {
+"deadeye": 36.0,
+"hunters_focus": 24.0,
+"piercing_arrow": 20.0,
+"pinning_shot": 18.0,
+"splinter_volley": 24.0,
+"trailwise": 18.0,
+"vaulting_retreat": 15.0,
+"windstep": 15.0
+}
+spare_skills = PackedStringArray()
+reserved_sequences = PackedStringArray()
+combo_grace = 0.6
+weapon_guard = true
+block_reduction = 0.45
+block_arc = 50.0
+shield_strength = 20.0
+shield_regen = 6.0
+block_poise_damage = 3.0
+block_move_scale = 0.35
+combat_speed_forward = 1.0
+combat_speed_strafe = 1.0
+combat_speed_back = 0.92

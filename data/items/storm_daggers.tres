@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_daggers_held.png" id="1_w8xdf"]
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_daggers.png" id="2_py6lc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_58und"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_ep3l0"]
+
+[resource]
+script = ExtResource("3_58und")
+id = &"storm_daggers"
+display_name = "Storm Daggers"
+description = "First the flash. They never hear the rest."
+icon = ExtResource("2_py6lc")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"lightning": 1.9000000000000001
+}
+weapon_class = ExtResource("4_ep3l0")
+held_texture = ExtResource("1_w8xdf")
+grip = Vector2(3, 9)
+pair = true
+aura = &"lightning"
+stow = &"hip"

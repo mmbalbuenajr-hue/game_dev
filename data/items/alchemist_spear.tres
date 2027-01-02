@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_spear_held.png" id="1_m5sqh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_spear.png" id="2_1ia0w"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_e2i1x"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_3065n"]
+
+[resource]
+script = ExtResource("3_e2i1x")
+id = &"alchemist_spear"
+display_name = "Alchemist's Spear"
+description = "Keep the flask away from your own feet."
+icon = ExtResource("2_1ia0w")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"poison": 4.3
+}
+weapon_class = ExtResource("4_3065n")
+held_texture = ExtResource("1_m5sqh")
+grip = Vector2(8, 22)
+aura = &"poison"
+stow = &"back"

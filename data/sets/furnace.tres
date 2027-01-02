@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/furnace_sword.tres" id="6_hh58g"]
 [ext_resource type="Resource" path="res://data/items/furnace_shield.tres" id="7_ojqee"]
 [ext_resource type="Resource" path="res://data/items/furnace_greatsword.tres" id="8_df4bp"]
+[ext_resource type="Resource" path="res://data/items/furnace_bow.tres" id="9_cox3h"]
+[ext_resource type="Resource" path="res://data/items/furnace_staff.tres" id="10_kalsh"]
+[ext_resource type="Resource" path="res://data/items/furnace_gauntlet.tres" id="11_3majy"]
+[ext_resource type="Resource" path="res://data/items/furnace_daggers.tres" id="12_hh58g"]
+[ext_resource type="Resource" path="res://data/items/furnace_spear.tres" id="13_ojqee"]
+[ext_resource type="Resource" path="res://data/items/furnace_battleaxe.tres" id="14_fd1f7"]
 
 [resource]
 script = ExtResource("5_3majy")
 id = &"furnace"
 display_name = "Living Furnace"
 pieces = Array[ExtResource("1_wak1h")]([ExtResource("2_df4bp"), ExtResource("3_cox3h"), ExtResource("4_kalsh")])
-weapons = Array[ExtResource("1_wak1h")]([ExtResource("6_hh58g"), ExtResource("7_ojqee"), ExtResource("8_df4bp")])
+weapons = Array[ExtResource("1_wak1h")]([ExtResource("6_hh58g"), ExtResource("7_ojqee"), ExtResource("8_df4bp"), ExtResource("9_cox3h"), ExtResource("10_kalsh"), ExtResource("11_3majy"), ExtResource("12_hh58g"), ExtResource("13_ojqee"), ExtResource("14_fd1f7")])
 element = &"fire"
 about = "A smith walked into his own fire and came out in iron."
 order = 2

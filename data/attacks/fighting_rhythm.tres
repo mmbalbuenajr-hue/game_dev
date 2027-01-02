@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/rhythm.tres" id="1_4nutq"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_ja2vw"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_45bq4"]
+
+[resource]
+script = ExtResource("2_ja2vw")
+id = &"fighting_rhythm"
+display_name = "Fighting Rhythm"
+description = "Fist on fist, and you find the beat. For seven seconds your plain blows are a good deal faster."
+input = &"skill"
+animation = &"fighting_rhythm"
+speed_scale = 0.264
+events = {
+1: [&"weapon"],
+4: [&"give"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 4
+cancel_from_frame = 6
+gives = ExtResource("1_4nutq")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "fighting_rhythm"

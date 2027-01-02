@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_daggers_held.png" id="1_8l8do"]
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_daggers.png" id="2_ns6vu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_86qn8"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_fw273"]
+
+[resource]
+script = ExtResource("3_86qn8")
+id = &"grave_daggers"
+display_name = "Gravekeeper's Daggers"
+description = "For the grass on small graves."
+icon = ExtResource("2_ns6vu")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"dark": 2.5
+}
+weapon_class = ExtResource("4_fw273")
+held_texture = ExtResource("1_8l8do")
+grip = Vector2(3, 11)
+pair = true
+aura = &"dark"
+aura_tint = Color(0.62352943, 0.8784314, 0.7058824, 1)
+stow = &"hip"

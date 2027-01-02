@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_bow_held.png" id="1_hmh1p"]
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_bow.png" id="2_mt4o6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_q4bv6"]
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_bow_stowed.png" id="4_7jdlt"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_coqil"]
+
+[resource]
+script = ExtResource("3_q4bv6")
+id = &"knight_bow"
+display_name = "Knight's Bow"
+description = "Yew from the king's own forest, and a grip worn smooth by a better archer."
+icon = ExtResource("2_mt4o6")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.0
+element = &"pierce"
+weapon_class = ExtResource("5_coqil")
+held_texture = ExtResource("1_hmh1p")
+grip = Vector2(8, 15)
+bow = true
+string_at = Vector4(1, 1, 1, 25)
+stow = &"back"
+stowed_texture = ExtResource("4_7jdlt")

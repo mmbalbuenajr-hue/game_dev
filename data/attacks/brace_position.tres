@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/braced.tres" id="1_og57o"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_da1bw"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_63frb"]
+
+[resource]
+script = ExtResource("2_da1bw")
+id = &"brace_position"
+display_name = "Brace Position"
+description = "For six seconds blows from the front can hardly stop you or push you away."
+input = &"skill"
+animation = &"brace_position"
+speed_scale = 0.429
+events = {
+1: [&"weapon"],
+2: [&"give", &"dust"]
+}
+callout = "Hold!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 5
+gives = ExtResource("1_og57o")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "brace_position"

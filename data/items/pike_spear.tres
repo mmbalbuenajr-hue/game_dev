@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_spear_held.png" id="1_41jbc"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_spear.png" id="2_uuiv8"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ac7wx"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_1vmh3"]
+
+[resource]
+script = ExtResource("3_ac7wx")
+id = &"pike_spear"
+display_name = "Pike Spear"
+description = "A pike on a pike. The smith laughed for a week."
+icon = ExtResource("2_uuiv8")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"water": 4.3
+}
+weapon_class = ExtResource("4_1vmh3")
+held_texture = ExtResource("1_41jbc")
+grip = Vector2(8, 22)
+aura = &"water"
+aura_tint = Color(0.42352942, 0.76862746, 0.9411765, 1)
+stow = &"back"

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_15i61"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_gcerh"]
+
+[resource]
+script = ExtResource("1_15i61")
+id = &"reavers_pivot"
+display_name = "Reaver's Pivot"
+description = "Swing round with the axe and stand beside them, or where you walk."
+input = &"skill"
+animation = &"reavers_pivot"
+speed_scale = 0.386
+events = {
+1: [&"weapon"],
+2: [&"whoosh"],
+5: [&"step"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 48.0
+move_frames = Vector2i(1, 4)
+move_angle = -48.0
+buffer_from_frame = 4
+cancel_from_frame = 6
+show = &"rush"
+extra_share = -1.0
+move_by_keys = true
+finisher_sequence = "reavers_pivot"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lion_spear_held.png" id="1_jmkon"]
+[ext_resource type="Texture2D" path="res://assets/art/items/lion_spear.png" id="2_1e0r0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_tl468"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_0hbwx"]
+
+[resource]
+script = ExtResource("3_tl468")
+id = &"lion_spear"
+display_name = "White Lion Spear"
+description = "The flag is gone. People still step aside."
+icon = ExtResource("2_1e0r0")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"holy": 4.3
+}
+weapon_class = ExtResource("4_0hbwx")
+held_texture = ExtResource("1_jmkon")
+grip = Vector2(7, 22)
+aura = &"holy"
+stow = &"back"

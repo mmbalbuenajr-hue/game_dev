@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/lantern_sword.tres" id="6_4alrx"]
 [ext_resource type="Resource" path="res://data/items/lantern_shield.tres" id="7_su3lb"]
 [ext_resource type="Resource" path="res://data/items/lantern_greatsword.tres" id="8_0dou5"]
+[ext_resource type="Resource" path="res://data/items/lantern_bow.tres" id="9_0b3op"]
+[ext_resource type="Resource" path="res://data/items/lantern_staff.tres" id="10_v50xx"]
+[ext_resource type="Resource" path="res://data/items/lantern_gauntlet.tres" id="11_buxmh"]
+[ext_resource type="Resource" path="res://data/items/lantern_daggers.tres" id="12_4alrx"]
+[ext_resource type="Resource" path="res://data/items/lantern_spear.tres" id="13_su3lb"]
+[ext_resource type="Resource" path="res://data/items/lantern_battleaxe.tres" id="14_lker6"]
 
 [resource]
 script = ExtResource("5_buxmh")
 id = &"lantern"
 display_name = "Lantern Inquisitor"
 pieces = Array[ExtResource("1_85ndq")]([ExtResource("2_0dou5"), ExtResource("3_0b3op"), ExtResource("4_v50xx")])
-weapons = Array[ExtResource("1_85ndq")]([ExtResource("6_4alrx"), ExtResource("7_su3lb"), ExtResource("8_0dou5")])
+weapons = Array[ExtResource("1_85ndq")]([ExtResource("6_4alrx"), ExtResource("7_su3lb"), ExtResource("8_0dou5"), ExtResource("9_0b3op"), ExtResource("10_v50xx"), ExtResource("11_buxmh"), ExtResource("12_4alrx"), ExtResource("13_su3lb"), ExtResource("14_lker6")])
 element = &"holy"
 about = "He goes where it is dark, and he looks under everything."
 order = 7

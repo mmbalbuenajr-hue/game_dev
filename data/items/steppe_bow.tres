@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_bow_held.png" id="1_ucxdd"]
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_bow.png" id="2_qt5eq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_i2x32"]
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_bow_stowed.png" id="4_cwnpy"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_bni7e"]
+
+[resource]
+script = ExtResource("3_i2x32")
+id = &"steppe_bow"
+display_name = "Steppe Bow"
+description = "Made for a rider: short, hard and quick."
+icon = ExtResource("2_qt5eq")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"wind": 4.0
+}
+weapon_class = ExtResource("5_bni7e")
+held_texture = ExtResource("1_ucxdd")
+grip = Vector2(8, 16)
+bow = true
+string_at = Vector4(1, 4, 1, 27)
+aura = &"wind"
+stow = &"back"
+stowed_texture = ExtResource("4_cwnpy")

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_kfw1g"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_lev82"]
+
+[resource]
+script = ExtResource("1_kfw1g")
+id = &"shadowstep"
+display_name = "Shadowstep"
+description = "So fast that only your shadow is seen: to where you walk, or where you point."
+input = &"skill"
+animation = &"shadowstep"
+speed_scale = 0.357
+events = {
+1: [&"weapon", &"whoosh"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 68.0
+move_frames = Vector2i(2, 4)
+buffer_from_frame = 3
+cancel_from_frame = 5
+show = &"rush"
+extra_share = -1.0
+move_by_keys = true
+finisher_sequence = "shadowstep"

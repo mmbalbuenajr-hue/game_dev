@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_spear_held.png" id="1_dobnb"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_spear.png" id="2_d6h8q"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ngobw"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_cjc1a"]
+
+[resource]
+script = ExtResource("3_ngobw")
+id = &"deepsea_spear"
+display_name = "Deep Sea Spear"
+description = "It held the gate of a city that is under the sea now."
+icon = ExtResource("2_d6h8q")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"water": 4.3
+}
+weapon_class = ExtResource("4_cjc1a")
+held_texture = ExtResource("1_dobnb")
+grip = Vector2(8, 23)
+aura = &"water"
+stow = &"back"

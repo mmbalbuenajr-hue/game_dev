@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_kan2m"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_eeh5o"]
+
+[resource]
+script = ExtResource("1_kan2m")
+id = &"impaling_line"
+display_name = "Impaling Line"
+description = "Aim, then go with the spear through the whole row. Each foe behind the first is hurt a little less."
+input = &"skill"
+animation = &"impaling_line"
+speed_scale = 0.299
+events = {
+1: [&"weapon"],
+2: [&"glint", &"windup_peak"],
+3: [&"whoosh"]
+}
+sound = &"skill_thrust"
+callout = "Impaling Line!"
+trail_frames = Vector2i(3, 5)
+trail_inner = 0.6
+trail_seconds = 0.1
+armor_sparks = true
+damage_scale = 3.2
+poise_damage = 34.0
+armor_penetration = 0.35
+stagger_power = 2.5
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 1
+reach = 84.0
+width = 9.0
+sweep = PackedFloat32Array()
+move_distance = 20.0
+move_frames = Vector2i(3, 4)
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.11
+camera_shake = 3.0
+show = &"thrust"
+show_size = 1.6
+extra_share = -1.0
+through_share = 0.82
+tip_from = 32.0
+finisher_sequence = "impaling_line"

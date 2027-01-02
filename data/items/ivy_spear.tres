@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_spear_held.png" id="1_kdnxa"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_spear.png" id="2_xpqkd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_a7ghr"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_a6k8a"]
+
+[resource]
+script = ExtResource("3_a7ghr")
+id = &"ivy_spear"
+display_name = "Ivy Spear"
+description = "The shaft grows a hand's width a year. Cut it in autumn."
+icon = ExtResource("2_xpqkd")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"nature": 4.3
+}
+weapon_class = ExtResource("4_a6k8a")
+held_texture = ExtResource("1_kdnxa")
+grip = Vector2(7, 22)
+aura = &"nature"
+stow = &"back"

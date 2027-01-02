@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ar3ud"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_5tt52"]
+
+[resource]
+script = ExtResource("1_ar3ud")
+id = &"dagger_scissors"
+display_name = "Scissors"
+description = "Both blades at once, from outside in."
+animation = &"dagger_scissors"
+speed_scale = 0.218
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 4)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 2.9
+poise_damage = 12.0
+stagger_power = 1.3
+knockback = 60.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 25.0
+arc_degrees = 60.0
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 4
+camera_shake = 1.0
+extra_share = -1.0

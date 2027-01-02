@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_bow_held.png" id="1_4tx8q"]
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_bow.png" id="2_ewalw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_waq72"]
+[ext_resource type="Texture2D" path="res://assets/art/items/grave_bow_stowed.png" id="4_c18qr"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_a6vcu"]
+
+[resource]
+script = ExtResource("3_waq72")
+id = &"grave_bow"
+display_name = "Gravekeeper's Bow"
+description = "Two old scythes, back to back."
+icon = ExtResource("2_ewalw")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"dark": 4.0
+}
+weapon_class = ExtResource("5_a6vcu")
+held_texture = ExtResource("1_4tx8q")
+grip = Vector2(9, 15)
+bow = true
+string_at = Vector4(2, 1, 1, 25)
+aura = &"dark"
+aura_tint = Color(0.62352943, 0.8784314, 0.7058824, 1)
+stow = &"back"
+stowed_texture = ExtResource("4_c18qr")

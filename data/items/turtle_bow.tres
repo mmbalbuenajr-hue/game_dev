@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_bow_held.png" id="1_nub7n"]
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_bow.png" id="2_00cqm"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ns3vh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_bow_stowed.png" id="4_dfdjk"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_nnfl2"]
+
+[resource]
+script = ExtResource("3_ns3vh")
+id = &"turtle_bow"
+display_name = "Turtle Bow"
+description = "Plates of shell. Slow to bend, hard to break."
+icon = ExtResource("2_00cqm")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"water": 4.0
+}
+weapon_class = ExtResource("5_nnfl2")
+held_texture = ExtResource("1_nub7n")
+grip = Vector2(9, 15)
+bow = true
+string_at = Vector4(1, 1, 1, 26)
+aura = &"water"
+aura_tint = Color(0.30980393, 0.84705883, 0.8156863, 1)
+stow = &"back"
+stowed_texture = ExtResource("4_dfdjk")

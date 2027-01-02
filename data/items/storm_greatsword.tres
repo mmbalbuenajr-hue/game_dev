@@ -21,6 +21,6 @@ extra_damage = {
 }
 weapon_class = ExtResource("4_nfcd3")
 held_texture = ExtResource("1_oq8p6")
-grip = Vector2(6, 19)
+grip = Vector2(5, 19)
 aura = &"lightning"
 stow = &"back"

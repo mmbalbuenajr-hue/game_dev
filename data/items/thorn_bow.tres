@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_bow_held.png" id="1_ssqlo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_bow.png" id="2_415s7"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_jc8gj"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_bow_stowed.png" id="4_w0lvd"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_ghr5t"]
+
+[resource]
+script = ExtResource("3_jc8gj")
+id = &"thorn_bow"
+display_name = "Blood Thorn Bow"
+description = "Rose stems, twisted and dried. Wear gloves."
+icon = ExtResource("2_415s7")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"blood": 4.0
+}
+weapon_class = ExtResource("5_ghr5t")
+held_texture = ExtResource("1_ssqlo")
+grip = Vector2(9, 15)
+bow = true
+string_at = Vector4(1, 1, 1, 26)
+aura = &"blood"
+stow = &"back"
+stowed_texture = ExtResource("4_w0lvd")

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_va8cm"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_0r736"]
+
+[resource]
+script = ExtResource("1_va8cm")
+id = &"dagger_stab"
+display_name = "Stab"
+description = "Point first. It finds the gaps in armor, and hurts more from behind."
+input = &"heavy"
+animation = &"dagger_stab"
+speed_scale = 0.235
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 4)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 2.4
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 8.0
+armor_penetration = 0.5
+stagger_power = 1.1
+knockback = 30.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 31.0
+arc_degrees = 60.0
+width = 6.0
+sweep = PackedFloat32Array()
+move_distance = 10.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 4
+camera_shake = 0.8
+extra_share = -1.0
+rear_scale = 1.3

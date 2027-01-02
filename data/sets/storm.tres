@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/storm_sword.tres" id="6_sbwhd"]
 [ext_resource type="Resource" path="res://data/items/storm_shield.tres" id="7_t1lg0"]
 [ext_resource type="Resource" path="res://data/items/storm_greatsword.tres" id="8_t1lg0"]
+[ext_resource type="Resource" path="res://data/items/storm_bow.tres" id="9_uppmp"]
+[ext_resource type="Resource" path="res://data/items/storm_staff.tres" id="10_ik237"]
+[ext_resource type="Resource" path="res://data/items/storm_gauntlet.tres" id="11_77ocw"]
+[ext_resource type="Resource" path="res://data/items/storm_daggers.tres" id="12_w5att"]
+[ext_resource type="Resource" path="res://data/items/storm_spear.tres" id="13_uvnkf"]
+[ext_resource type="Resource" path="res://data/items/storm_battleaxe.tres" id="14_bcqic"]
 
 [resource]
 script = ExtResource("5_uppmp")
 id = &"storm"
 display_name = "Storm Sovereign"
 pieces = Array[ExtResource("1_pnd0v")]([ExtResource("2_1w53c"), ExtResource("3_sbwhd"), ExtResource("4_t1lg0")])
-weapons = Array[ExtResource("1_pnd0v")]([ExtResource("6_sbwhd"), ExtResource("7_t1lg0"), ExtResource("8_t1lg0")])
+weapons = Array[ExtResource("1_pnd0v")]([ExtResource("6_sbwhd"), ExtResource("7_t1lg0"), ExtResource("8_t1lg0"), ExtResource("9_uppmp"), ExtResource("10_ik237"), ExtResource("11_77ocw"), ExtResource("12_w5att"), ExtResource("13_uvnkf"), ExtResource("14_bcqic")])
 element = &"lightning"
 about = "The king of storms wore this. The clouds still follow it."
 order = 5

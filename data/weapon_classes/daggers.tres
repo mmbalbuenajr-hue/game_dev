@@ -1,0 +1,273 @@
+[gd_resource type="Resource" script_class="WeaponClass" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_kc8b0"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_cyi1c"]
+[ext_resource type="Resource" path="res://data/attacks/crosscut.tres" id="3_cuq5f"]
+[ext_resource type="Resource" path="res://data/attacks/tendon_slash.tres" id="4_bixoo"]
+[ext_resource type="Resource" path="res://data/attacks/whirling_blades.tres" id="5_n66fi"]
+[ext_resource type="Resource" path="res://data/attacks/silent_execution.tres" id="6_xtkhy"]
+[ext_resource type="Resource" path="res://data/attacks/shadowstep.tres" id="7_lifvf"]
+[ext_resource type="Resource" path="res://data/attacks/acrobats_escape.tres" id="8_05qu2"]
+[ext_resource type="Resource" path="res://data/attacks/elusive_guard.tres" id="9_4rv1x"]
+[ext_resource type="Resource" path="res://data/attacks/assassins_focus.tres" id="10_s5q5d"]
+[ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_uxo0w"]
+
+[sub_resource type="Resource" id="Resource_xdils"]
+script = ExtResource("1_kc8b0")
+id = &"dagger_cut_r"
+display_name = "Right Cut"
+description = "Quick, across."
+animation = &"dagger_cut_r"
+speed_scale = 0.296
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 4)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 1.6
+poise_damage = 6.0
+stagger_power = 0.9
+knockback = 25.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 25.0
+arc_degrees = 60.0
+sweep = PackedFloat32Array()
+move_distance = 5.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 4
+hitstop = 0.03
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_7xerp"]
+script = ExtResource("1_kc8b0")
+id = &"dagger_cut_l"
+display_name = "Left Cut"
+description = "And back."
+animation = &"dagger_cut_l"
+speed_scale = 0.296
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 4)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 1.6
+poise_damage = 6.0
+stagger_power = 0.9
+knockback = 25.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 25.0
+arc_degrees = 60.0
+sweep = PackedFloat32Array()
+move_distance = 5.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 4
+hitstop = 0.03
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_44vwj"]
+script = ExtResource("1_kc8b0")
+id = &"dagger_scissors"
+display_name = "Scissors"
+description = "Both blades at once, from outside in."
+animation = &"dagger_scissors"
+speed_scale = 0.218
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 4)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 2.9
+poise_damage = 12.0
+stagger_power = 1.3
+knockback = 60.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 25.0
+arc_degrees = 60.0
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 4
+camera_shake = 1.0
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_y72m3"]
+script = ExtResource("1_kc8b0")
+id = &"dagger_stab"
+display_name = "Stab"
+description = "Point first. It finds the gaps in armor, and hurts more from behind."
+animation = &"dagger_stab"
+speed_scale = 0.235
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 4)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 2.4
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 8.0
+armor_penetration = 0.5
+stagger_power = 1.1
+knockback = 30.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+shape = 1
+reach = 31.0
+arc_degrees = 60.0
+width = 6.0
+sweep = PackedFloat32Array()
+move_distance = 10.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 4
+camera_shake = 0.8
+extra_share = -1.0
+rear_scale = 1.3
+
+[sub_resource type="Resource" id="Resource_bfcs2"]
+script = ExtResource("1_kc8b0")
+id = &"dagger_twin"
+display_name = "Two Fangs"
+description = "Both from above. It hurts more from behind."
+animation = &"dagger_twin"
+speed_scale = 0.192
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 4)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 3.2
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 14.0
+armor_penetration = 0.3
+stagger_power = 1.5
+knockback = 40.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 25.0
+arc_degrees = 45.0
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 4
+hitstop = 0.07
+camera_shake = 1.3
+extra_share = -1.0
+rear_scale = 1.3
+
+[sub_resource type="Resource" id="Resource_abw83"]
+script = ExtResource("1_kc8b0")
+id = &"dagger_twin"
+display_name = "Two Fangs"
+description = "Both from above. It hurts more from behind."
+animation = &"dagger_twin"
+speed_scale = 0.192
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 4)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 3.2
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 14.0
+armor_penetration = 0.3
+stagger_power = 1.5
+knockback = 40.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 25.0
+arc_degrees = 45.0
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 4
+hitstop = 0.07
+camera_shake = 1.3
+extra_share = -1.0
+rear_scale = 1.3
+
+[resource]
+script = ExtResource("11_uxo0w")
+id = &"daggers"
+display_name = "Dual Daggers"
+identity = "Two quick blades: in from behind, and gone again."
+strengths = PackedStringArray("The fastest of all", "Hard to catch", "Terrible from behind")
+weaknesses = PackedStringArray("Very short", "You can\'t take many blows", "Hardly shakes a guard")
+aims = {
+&"control": 2,
+&"damage": 2,
+&"defense": 1,
+&"mobility": 5,
+&"reach": 1,
+&"speed": 5
+}
+two_handed = true
+clips = {
+&"back": &"dagger_back",
+&"dodge": &"dagger_dodge",
+&"draw": &"dagger_draw",
+&"hit_heavy": &"dagger_hit_heavy",
+&"hit_light": &"dagger_hit_light",
+&"hold": &"dagger_hold",
+&"hold_walk": &"dagger_hold_walk",
+&"idle": &"dagger_idle",
+&"left": &"dagger_left",
+&"raise": &"dagger_raise",
+&"right": &"dagger_right",
+&"walk": &"dagger_walk"
+}
+chains = {
+&"heavy": Array[ExtResource("1_kc8b0")]([SubResource("Resource_y72m3"), SubResource("Resource_bfcs2"), SubResource("Resource_abw83")]),
+&"light": Array[ExtResource("1_kc8b0")]([SubResource("Resource_xdils"), SubResource("Resource_7xerp"), SubResource("Resource_44vwj")])
+}
+finishers = {
+"acrobats_escape": ExtResource("8_05qu2"),
+"assassins_focus": ExtResource("10_s5q5d"),
+"crosscut": ExtResource("3_cuq5f"),
+"elusive_guard": ExtResource("9_4rv1x"),
+"shadowstep": ExtResource("7_lifvf"),
+"silent_execution": ExtResource("6_xtkhy"),
+"tendon_slash": ExtResource("4_bixoo"),
+"whirling_blades": ExtResource("5_n66fi")
+}
+skills = PackedStringArray("crosscut", "tendon_slash", "whirling_blades", "silent_execution", "shadowstep", "acrobats_escape", "elusive_guard", "assassins_focus")
+skill_rests = {
+"acrobats_escape": 8.0,
+"assassins_focus": 16.0,
+"crosscut": 5.0,
+"elusive_guard": 14.0,
+"shadowstep": 7.0,
+"silent_execution": 12.0,
+"tendon_slash": 7.0,
+"whirling_blades": 8.0
+}
+skill_mana = {
+"acrobats_escape": 14.0,
+"assassins_focus": 24.0,
+"crosscut": 16.0,
+"elusive_guard": 18.0,
+"shadowstep": 14.0,
+"silent_execution": 34.0,
+"tendon_slash": 18.0,
+"whirling_blades": 24.0
+}
+spare_skills = PackedStringArray()
+reserved_sequences = PackedStringArray()
+combo_grace = 0.45
+weapon_guard = true
+block_reduction = 0.45
+block_arc = 50.0
+shield_strength = 18.0
+shield_regen = 8.0
+block_poise_damage = 3.0
+block_move_scale = 0.45
+combat_speed_forward = 1.15
+combat_speed_strafe = 1.12
+combat_speed_back = 1.05

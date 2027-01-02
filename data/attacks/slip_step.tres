@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ttlkr"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_aohq6"]
+
+[resource]
+script = ExtResource("1_ttlkr")
+id = &"slip_step"
+display_name = "Slip Step"
+description = "A quick step out of the way: back, or to where you walk. Your fists stay up."
+input = &"skill"
+animation = &"slip_step"
+speed_scale = 0.357
+events = {
+1: [&"weapon", &"whoosh"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 42.0
+move_frames = Vector2i(2, 4)
+move_angle = 180.0
+buffer_from_frame = 3
+cancel_from_frame = 5
+show = &"rush"
+extra_share = -1.0
+move_by_keys = true
+finisher_sequence = "slip_step"

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_bow_held.png" id="1_tagoo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_bow.png" id="2_qg7tf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_6gjuf"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_bow_stowed.png" id="4_h5wo0"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_x6hgp"]
+
+[resource]
+script = ExtResource("3_6gjuf")
+id = &"mushroom_bow"
+display_name = "Mushroom Bow"
+description = "Soft to hold, and it smells of the forest floor."
+icon = ExtResource("2_qg7tf")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"nature": 4.0
+}
+weapon_class = ExtResource("5_x6hgp")
+held_texture = ExtResource("1_tagoo")
+grip = Vector2(9, 16)
+bow = true
+string_at = Vector4(1, 2, 1, 26)
+aura = &"nature"
+aura_tint = Color(0.8392157, 0.89411765, 0.47843137, 1)
+stow = &"back"
+stowed_texture = ExtResource("4_h5wo0")

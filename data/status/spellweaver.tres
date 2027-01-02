@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_y1nya"]
+
+[resource]
+script = ExtResource("1_y1nya")
+id = &"spellweaver"
+display_name = "Spellweaver's Focus"
+duration = 10.0
+shows = &"rallied"
+stats = {
+&"haste": 0.45
+}
+uses = 3

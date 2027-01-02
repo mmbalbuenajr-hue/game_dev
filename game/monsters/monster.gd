@@ -1093,8 +1093,8 @@ func _spawn_number(amount: float, crit: bool = false) -> void:
 	var life := [0.0]
 	n.draw.connect(func() -> void:
 		var a := clampf(1.4 - life[0] * 1.6, 0.0, 1.0)
-		n.draw_string_outline(FONT, Vector2(-8, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 16, 8, 2, Color(0.1, 0.05, 0.04, a))
-		n.draw_string(FONT, Vector2(-8, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 16, 8, Color(1.0, 0.88, 0.55, a)))
+		n.draw_string_outline(FONT, Vector2(-20, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 40, 8, 2, Color(0.1, 0.05, 0.04, a))
+		n.draw_string(FONT, Vector2(-20, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 40, 8, Color(1.0, 0.88, 0.55, a)))
 	get_parent().add_child(n)
 	var t := n.create_tween()
 	t.tween_method(func(v: float) -> void:

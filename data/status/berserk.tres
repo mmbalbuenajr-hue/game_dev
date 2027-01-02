@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_x8rfm"]
+
+[resource]
+script = ExtResource("1_x8rfm")
+id = &"berserk"
+display_name = "Berserker's Resolve"
+duration = 6.0
+shows = &"firm"
+stats = {
+&"damage_taken": -0.18,
+&"stagger": 0.45
+}

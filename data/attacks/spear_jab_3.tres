@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_gxiby"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_jd4l6"]
+
+[resource]
+script = ExtResource("1_gxiby")
+id = &"spear_jab_3"
+display_name = "Long Thrust"
+description = "With a long step behind it. It pushes them back to where you want them."
+animation = &"spear_jab_3"
+speed_scale = 0.34500000000000003
+sound = &"skill_thrust"
+trail_frames = Vector2i(3, 5)
+trail_inner = 0.6
+trail_seconds = 0.1
+armor_sparks = true
+damage_scale = 2.2
+poise_damage = 24.0
+armor_penetration = 0.2
+stagger_power = 1.9
+knockback = 150.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 1
+reach = 60.0
+width = 6.0
+sweep = PackedFloat32Array()
+move_distance = 12.0
+move_frames = Vector2i(3, 4)
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.08
+camera_shake = 1.6
+extra_share = -1.0
+tip_from = 36.0
+tip_scale = 1.2

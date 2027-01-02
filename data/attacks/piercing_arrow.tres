@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_18se2"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_4cei0"]
+
+[resource]
+script = ExtResource("1_18se2")
+id = &"piercing_arrow"
+display_name = "Piercing Arrow"
+description = "One hard arrow that goes through everyone in its way. Each foe behind the first is hurt a little less."
+input = &"skill"
+animation = &"piercing_arrow"
+speed_scale = 0.32
+events = {
+1: [&"weapon"],
+3: [&"glint"]
+}
+sound = &"bow_shot"
+callout = "Piercing Arrow!"
+armor_sparks = true
+delivery = 1
+damage_scale = 2.5
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 22.0
+armor_penetration = 0.3
+stagger_power = 1.8
+knockback = 70.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+move_distance = 5.0
+move_frames = Vector2i(4, 5)
+move_angle = 180.0
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+camera_shake = 1.4
+projectile_speed = 420.0
+projectile_range = 320.0
+projectile_pierce = 9
+show = &"arrow"
+show_size = 1.5
+extra_share = -1.0
+through_share = 0.8
+can_haste = true
+finisher_sequence = "piercing_arrow"

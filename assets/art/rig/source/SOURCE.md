@@ -52,6 +52,24 @@ Made the same way, 14 credits a sheet; the designs 10 each.
 `swords/oa_swords_1.png` (OpenArt ga5IHWOLcXCayGOOVmTV) and `oa_swords_2.png` (vV3GTItJDrWnc1EqCUL0), text2image, 10 credits each; cut by `tools/make_swords.py`.
 
 ## The greatswords (2 Jan 2027)
-`greatswords/oa_greatswords_1.png` (OpenArt zq8L9Lnz6tgAeQ9drv6o, resource lY02ZgydYq0Ii9Fh99cS) and `oa_greatswords_2.png` (D6uOEqdNOedX3CiuFIen, resource yjfFLm71n7gl5OFUrOfi),
-image2image after the two sword sheets (resources r4zmsHJa8dxISv0OjEno, 0gf7VSIT7fhNK0LDwt1O), 10 credits each; one for each of the 29 armor sets; cut by `tools/make_greatswords.py`.
+`greatsword/oa_greatsword_1.png` (OpenArt zq8L9Lnz6tgAeQ9drv6o, resource lY02ZgydYq0Ii9Fh99cS) and `oa_greatswords_2.png` (D6uOEqdNOedX3CiuFIen, resource yjfFLm71n7gl5OFUrOfi),
+image2image after the two sword sheets (resources r4zmsHJa8dxISv0OjEno, 0gf7VSIT7fhNK0LDwt1O), 10 credits each; one for each of the 29 armor sets; cut by `tools/make_weapons.py`.
 Pictures only so far: no items use them yet.
+
+## The six other classes (2 Jan 2027)
+`<class>/oa_<class>_1.png` (14) and `_2.png` (15), same order of sets as the greatswords; OpenArt image2image after the greatsword sheets, 10 credits each; cut by `tools/make_weapons.py`.
+
+| Sheet | history | resource |
+|---|---|---|
+| bow 1 | bj6rtvANNQvn7K96uDt2 | hK7QaGk0HolmOwMAL8O2 |
+| bow 2 | vDr9CGLERiXyvBW4ZyTT | UK45ODgN0DtObNz3cfHJ |
+| staff 1 | 1rH2V7lQQdwUgTtpM3wH | tJ5gIuxnF4JhhjruvbeJ |
+| staff 2 | 3GpLMMMMAoVqQzMs6GWc | rW3UWuMbbqN7XCR3wc1N |
+| gauntlet 1 | LROry9JcVIJI6VOnaLpC | aDb8CtIxRtyCftyOdcpl |
+| gauntlet 2 | F9F6uLidoOKsLtjCSK4i | BH8u1FErAWtcBXlBrTxo |
+| daggers 1 | m4NOJIaSQAQCg1lPoNyd | zgIfYpRjrA6K0Fg6pFKG |
+| daggers 2 | CC7UxmBy85TtLp9nMNQp | W5HsKjupCRU3ha3t3eLL |
+| spear 1 | qRZTuz3jWg5qqkOEYBW0 | jG0scFtx79iJfkpF94B0 |
+| spear 2 | 7jMSPEibfguV5cPIJjiB | OK63Pt2FxqixrzCDiIE8 |
+| battleaxe 1 | 9UhcxVYfhSmwmAmmTwnb | ePYpR3KesKhY6hhjWxz8 |
+| battleaxe 2 | CiHBCS9iiz2pvJgj981T | h8A9wDHarobIL3W7aqIb |

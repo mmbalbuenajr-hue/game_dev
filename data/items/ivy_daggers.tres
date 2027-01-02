@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_daggers_held.png" id="1_cecsq"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ivy_daggers.png" id="2_q30jb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_tdtxh"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_o4gra"]
+
+[resource]
+script = ExtResource("3_tdtxh")
+id = &"ivy_daggers"
+display_name = "Ivy Daggers"
+description = "They look like leaves. That is the point."
+icon = ExtResource("2_q30jb")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"nature": 2.5
+}
+weapon_class = ExtResource("4_o4gra")
+held_texture = ExtResource("1_cecsq")
+grip = Vector2(3, 9)
+pair = true
+aura = &"nature"
+stow = &"hip"

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/focus.tres" id="1_kr0ef"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_tq8ok"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_pjtck"]
+
+[resource]
+script = ExtResource("2_tq8ok")
+id = &"hunters_focus"
+display_name = "Hunter's Focus"
+description = "Your next four drawn shots are ready sooner, and your arrows fly faster for eight seconds."
+input = &"skill"
+animation = &"hunters_focus"
+speed_scale = 0.495
+events = {
+1: [&"weapon"],
+3: [&"give"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 5
+gives = ExtResource("1_kr0ef")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "hunters_focus"

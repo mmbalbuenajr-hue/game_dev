@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_daggers_held.png" id="1_fefsp"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_daggers.png" id="2_ty0wm"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_l50e1"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_vfajd"]
+
+[resource]
+script = ExtResource("3_l50e1")
+id = &"rootwarden_daggers"
+display_name = "Rootwarden Daggers"
+description = "Splinters of a tree that lightning hit."
+icon = ExtResource("2_ty0wm")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 5.0
+element = &"slash"
+weapon_class = ExtResource("4_vfajd")
+held_texture = ExtResource("1_fefsp")
+grip = Vector2(3, 9)
+pair = true
+stow = &"hip"

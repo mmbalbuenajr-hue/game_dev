@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/pyre_sword.tres" id="6_i0hyw"]
 [ext_resource type="Resource" path="res://data/items/pyre_shield.tres" id="7_58p5q"]
 [ext_resource type="Resource" path="res://data/items/pyre_greatsword.tres" id="8_ak8qc"]
+[ext_resource type="Resource" path="res://data/items/pyre_bow.tres" id="9_wmv7x"]
+[ext_resource type="Resource" path="res://data/items/pyre_staff.tres" id="10_gjf02"]
+[ext_resource type="Resource" path="res://data/items/pyre_gauntlet.tres" id="11_f4iow"]
+[ext_resource type="Resource" path="res://data/items/pyre_daggers.tres" id="12_i0hyw"]
+[ext_resource type="Resource" path="res://data/items/pyre_spear.tres" id="13_58p5q"]
+[ext_resource type="Resource" path="res://data/items/pyre_battleaxe.tres" id="14_8x1fe"]
 
 [resource]
 script = ExtResource("5_f4iow")
 id = &"pyre"
 display_name = "Pyre Knight"
 pieces = Array[ExtResource("1_bg4q1")]([ExtResource("2_ak8qc"), ExtResource("3_wmv7x"), ExtResource("4_gjf02")])
-weapons = Array[ExtResource("1_bg4q1")]([ExtResource("6_i0hyw"), ExtResource("7_58p5q"), ExtResource("8_ak8qc")])
+weapons = Array[ExtResource("1_bg4q1")]([ExtResource("6_i0hyw"), ExtResource("7_58p5q"), ExtResource("8_ak8qc"), ExtResource("9_wmv7x"), ExtResource("10_gjf02"), ExtResource("11_f4iow"), ExtResource("12_i0hyw"), ExtResource("13_58p5q"), ExtResource("14_8x1fe")])
 element = &"fire"
 about = "They burned him for a crime he did not do. He stood up again."
 order = 3

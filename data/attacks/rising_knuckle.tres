@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_xp4yw"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_khmnp"]
+
+[resource]
+script = ExtResource("1_xp4yw")
+id = &"rising_knuckle"
+display_name = "Rising Knuckle"
+description = "From your heels up under the chin. It makes foes stagger, and throws small ones into the air."
+input = &"skill"
+animation = &"rising_knuckle"
+speed_scale = 0.27
+events = {
+0: [&"weapon"],
+1: [&"dust"],
+2: [&"whoosh"]
+}
+sound = &"charge_hit"
+callout = "Rising Knuckle!"
+damage_scale = 3.4
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 40.0
+stagger_power = 3.0
+knockback = 30.0
+crowd_control = &"stun"
+cc_duration = 0.35
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 25.0
+arc_degrees = 45.0
+sweep = PackedFloat32Array()
+move_distance = 9.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.1
+camera_shake = 2.4
+show = &"rise"
+show_size = 0.85
+extra_share = -1.0
+launch = 24.0
+finisher_sequence = "rising_knuckle"

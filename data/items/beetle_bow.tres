@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_bow_held.png" id="1_an40q"]
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_bow.png" id="2_b8qmy"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_80hig"]
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_bow_stowed.png" id="4_g612y"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_weqia"]
+
+[resource]
+script = ExtResource("3_80hig")
+id = &"beetle_bow"
+display_name = "Amber Beetle Bow"
+description = "Beetle horn bends, but it never forgets its shape."
+icon = ExtResource("2_b8qmy")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"earth": 4.0
+}
+weapon_class = ExtResource("5_weqia")
+held_texture = ExtResource("1_an40q")
+grip = Vector2(8, 16)
+bow = true
+string_at = Vector4(1, 4, 1, 27)
+aura = &"earth"
+stow = &"back"
+stowed_texture = ExtResource("4_g612y")

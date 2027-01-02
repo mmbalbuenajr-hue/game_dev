@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_gauntlet_held.png" id="1_k8itq"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_gauntlet.png" id="2_ksexb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_y8lnu"]
+[ext_resource type="Resource" path="res://data/weapon_classes/gauntlet.tres" id="4_sns0a"]
+
+[resource]
+script = ExtResource("3_y8lnu")
+id = &"pike_gauntlet"
+display_name = "Pike Gauntlets"
+description = "They bite. That is all they do."
+icon = ExtResource("2_ksexb")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+extra_damage = {
+&"water": 2.5
+}
+weapon_class = ExtResource("4_sns0a")
+held_texture = ExtResource("1_k8itq")
+grip = Vector2(7, 3)
+pair = true
+on_fists = true
+aura = &"water"
+aura_tint = Color(0.42352942, 0.76862746, 0.9411765, 1)

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_daggers_held.png" id="1_yylbk"]
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_daggers.png" id="2_utaar"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_xth06"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_17l6f"]
+
+[resource]
+script = ExtResource("3_xth06")
+id = &"lantern_daggers"
+display_name = "Lantern Daggers"
+description = "Enough light to find the heart."
+icon = ExtResource("2_utaar")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"holy": 2.5
+}
+weapon_class = ExtResource("4_17l6f")
+held_texture = ExtResource("1_yylbk")
+grip = Vector2(3, 9)
+pair = true
+aura = &"holy"
+aura_tint = Color(1, 0.8117647, 0.47843137, 1)
+stow = &"hip"

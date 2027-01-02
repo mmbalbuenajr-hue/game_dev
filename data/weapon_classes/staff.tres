@@ -1,0 +1,256 @@
+[gd_resource type="Resource" script_class="WeaponClass" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_c7m3n"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_bi8xa"]
+[ext_resource type="Resource" path="res://data/attacks/arcane_lance.tres" id="3_xms0e"]
+[ext_resource type="Resource" path="res://data/attacks/runic_eruption.tres" id="4_m6awc"]
+[ext_resource type="Resource" path="res://data/attacks/binding_sigil.tres" id="5_is2be"]
+[ext_resource type="Resource" path="res://data/attacks/astral_descent.tres" id="6_p4e5y"]
+[ext_resource type="Resource" path="res://data/attacks/rift_step.tres" id="7_amypm"]
+[ext_resource type="Resource" path="res://data/attacks/arcane_drift.tres" id="8_h0c4a"]
+[ext_resource type="Resource" path="res://data/attacks/arcane_ward.tres" id="9_mlv4m"]
+[ext_resource type="Resource" path="res://data/attacks/spellweavers_focus.tres" id="10_ru8x0"]
+[ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_geg8f"]
+
+[sub_resource type="Resource" id="Resource_y5dfi"]
+script = ExtResource("1_c7m3n")
+id = &"staff_bolt_1"
+display_name = "Bolt"
+description = "A small bolt of what sleeps in the staff."
+animation = &"staff_bolt_1"
+speed_scale = 0.27
+sound = &"dash_whoosh"
+delivery = 1
+damage_scale = 1.3
+poise_damage = 9.0
+stagger_power = 1.2
+knockback = 50.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 5.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+projectile_speed = 235.0
+projectile_range = 210.0
+show = &"bolt"
+extra_share = -1.0
+can_haste = true
+
+[sub_resource type="Resource" id="Resource_a3al5"]
+script = ExtResource("1_c7m3n")
+id = &"staff_bolt_2"
+display_name = "Second Bolt"
+description = "Another one, from the other side."
+animation = &"staff_bolt_2"
+speed_scale = 0.267
+sound = &"dash_whoosh"
+delivery = 1
+damage_scale = 1.3
+poise_damage = 9.0
+stagger_power = 1.2
+knockback = 50.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 5.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+projectile_speed = 235.0
+projectile_range = 210.0
+show = &"bolt"
+extra_share = -1.0
+can_haste = true
+
+[sub_resource type="Resource" id="Resource_fvj50"]
+script = ExtResource("1_c7m3n")
+id = &"staff_bolt_3"
+display_name = "Heavy Bolt"
+description = "From high over your head: bigger, and it goes through the first foe."
+animation = &"staff_bolt_3"
+speed_scale = 0.241
+sound = &"dash_whoosh"
+delivery = 1
+damage_scale = 2.0
+poise_damage = 18.0
+stagger_power = 1.7
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 5.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+camera_shake = 1.0
+projectile_speed = 235.0
+projectile_range = 210.0
+projectile_pierce = 1
+show = &"bolt"
+show_size = 1.5
+extra_share = -1.0
+can_haste = true
+
+[sub_resource type="Resource" id="Resource_8ejh2"]
+script = ExtResource("1_c7m3n")
+id = &"staff_sweep"
+display_name = "Wooden Sweep"
+description = "The staff itself, round before you. It gives you room."
+input = &"heavy"
+animation = &"staff_sweep"
+speed_scale = 0.423
+sound = &"trunk_knock"
+trail_frames = Vector2i(3, 6)
+trail_inner = 0.5
+damage_scale = 1.1
+poise_damage = 18.0
+stagger_power = 1.8
+knockback = 190.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3, 4, 5)
+reach = 34.0
+arc_degrees = 95.0
+sweep = PackedFloat32Array(7.6, -47.2, -86.5)
+buffer_from_frame = 4
+cancel_from_frame = 7
+hitstop = 0.06
+camera_shake = 1.4
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_pkeyx"]
+script = ExtResource("1_c7m3n")
+id = &"staff_knock"
+display_name = "Ground Knock"
+description = "Knock on the ground: it breaks out all round you."
+input = &"heavy"
+animation = &"staff_knock"
+speed_scale = 0.248
+events = {
+1: [&"weapon"]
+}
+sound = &"trunk_knock"
+damage_scale = 1.5
+poise_damage = 24.0
+stagger_power = 2.0
+knockback = 150.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 2
+reach = 34.0
+ahead = 9.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 4
+cancel_from_frame = 6
+camera_shake = 1.8
+show = &"slam"
+show_size = 0.95
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_spam2"]
+script = ExtResource("1_c7m3n")
+id = &"staff_knock"
+display_name = "Ground Knock"
+description = "Knock on the ground: it breaks out all round you."
+input = &"heavy"
+animation = &"staff_knock"
+speed_scale = 0.248
+events = {
+1: [&"weapon"]
+}
+sound = &"trunk_knock"
+damage_scale = 1.5
+poise_damage = 24.0
+stagger_power = 2.0
+knockback = 150.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 2
+reach = 34.0
+ahead = 9.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 4
+cancel_from_frame = 6
+camera_shake = 1.8
+show = &"slam"
+show_size = 0.95
+extra_share = -1.0
+
+[resource]
+script = ExtResource("11_geg8f")
+id = &"staff"
+display_name = "Staff"
+identity = "Magic that needs a moment: think ahead, and choose the ground."
+strengths = PackedStringArray("Spells from far away", "Holds and slows many at once", "Shows what the element can do")
+weaknesses = PackedStringArray("A blow can break your spell", "Spells can be seen coming", "Little armor behind it")
+aims = {
+&"control": 5,
+&"damage": 4,
+&"defense": 2,
+&"mobility": 3,
+&"reach": 5,
+&"speed": 2
+}
+two_handed = true
+clips = {
+&"back": &"staff_back",
+&"dodge": &"staff_dodge",
+&"draw": &"staff_draw",
+&"hit_heavy": &"staff_hit_heavy",
+&"hit_light": &"staff_hit_light",
+&"hold": &"staff_hold",
+&"hold_walk": &"staff_hold_walk",
+&"idle": &"staff_idle",
+&"left": &"staff_left",
+&"raise": &"staff_raise",
+&"right": &"staff_right",
+&"walk": &"staff_walk"
+}
+chains = {
+&"heavy": Array[ExtResource("1_c7m3n")]([SubResource("Resource_8ejh2"), SubResource("Resource_pkeyx"), SubResource("Resource_spam2")]),
+&"light": Array[ExtResource("1_c7m3n")]([SubResource("Resource_y5dfi"), SubResource("Resource_a3al5"), SubResource("Resource_fvj50")])
+}
+finishers = {
+"arcane_drift": ExtResource("8_h0c4a"),
+"arcane_lance": ExtResource("3_xms0e"),
+"arcane_ward": ExtResource("9_mlv4m"),
+"astral_descent": ExtResource("6_p4e5y"),
+"binding_sigil": ExtResource("5_is2be"),
+"rift_step": ExtResource("7_amypm"),
+"runic_eruption": ExtResource("4_m6awc"),
+"spellweavers_focus": ExtResource("10_ru8x0")
+}
+skills = PackedStringArray("arcane_lance", "runic_eruption", "binding_sigil", "astral_descent", "rift_step", "arcane_drift", "arcane_ward", "spellweavers_focus")
+skill_rests = {
+"arcane_drift": 9.0,
+"arcane_lance": 5.0,
+"arcane_ward": 16.0,
+"astral_descent": 14.0,
+"binding_sigil": 10.0,
+"rift_step": 10.0,
+"runic_eruption": 8.0,
+"spellweavers_focus": 18.0
+}
+skill_mana = {
+"arcane_drift": 15.0,
+"arcane_lance": 20.0,
+"arcane_ward": 26.0,
+"astral_descent": 42.0,
+"binding_sigil": 26.0,
+"rift_step": 16.0,
+"runic_eruption": 26.0,
+"spellweavers_focus": 26.0
+}
+spare_skills = PackedStringArray()
+reserved_sequences = PackedStringArray()
+combo_grace = 0.6
+weapon_guard = true
+block_reduction = 0.5
+block_arc = 55.0
+shield_strength = 24.0
+shield_regen = 7.0
+block_poise_damage = 4.0
+combat_speed_forward = 0.9
+combat_speed_strafe = 0.9
+combat_speed_back = 0.85

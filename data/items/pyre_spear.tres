@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pyre_spear_held.png" id="1_l6idn"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pyre_spear.png" id="2_fp2lr"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_75wnp"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_fymsf"]
+
+[resource]
+script = ExtResource("3_75wnp")
+id = &"pyre_spear"
+display_name = "Pyre Spear"
+description = "Carried at the head of the line, so that the others saw the way."
+icon = ExtResource("2_fp2lr")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"fire": 4.3
+}
+weapon_class = ExtResource("4_fymsf")
+held_texture = ExtResource("1_l6idn")
+grip = Vector2(7, 22)
+aura = &"fire"
+aura_tint = Color(1, 0.41568628, 0.14117648, 1)
+stow = &"back"

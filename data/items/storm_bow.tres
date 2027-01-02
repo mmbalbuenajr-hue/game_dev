@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_bow_held.png" id="1_r0rx4"]
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_bow.png" id="2_n47gq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_j6hdk"]
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_bow_stowed.png" id="4_j0o3b"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_v646i"]
+
+[resource]
+script = ExtResource("3_j6hdk")
+id = &"storm_bow"
+display_name = "Storm Bow"
+description = "It hums when the sky gets dark."
+icon = ExtResource("2_n47gq")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"lightning": 3.0
+}
+weapon_class = ExtResource("5_v646i")
+held_texture = ExtResource("1_r0rx4")
+grip = Vector2(9, 15)
+bow = true
+string_at = Vector4(1, 2, 1, 25)
+aura = &"lightning"
+stow = &"back"
+stowed_texture = ExtResource("4_j0o3b")

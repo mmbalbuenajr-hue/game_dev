@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_6is8d"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_62q5r"]
+
+[resource]
+script = ExtResource("1_6is8d")
+id = &"fist_cross"
+display_name = "Cross"
+description = "The right, with your hip behind it."
+animation = &"fist_cross"
+speed_scale = 0.326
+sound = &"charge_hit"
+damage_scale = 2.0
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 17.0
+stagger_power = 1.5
+knockback = 50.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 23.0
+arc_degrees = 48.0
+sweep = PackedFloat32Array()
+move_distance = 5.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+camera_shake = 0.9
+extra_share = -1.0

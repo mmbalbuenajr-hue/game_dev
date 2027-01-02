@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_bow_held.png" id="1_jaur8"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_bow.png" id="2_0dfl0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_kfy55"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_bow_stowed.png" id="4_o46i5"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_x6y86"]
+
+[resource]
+script = ExtResource("3_kfy55")
+id = &"wolfpelt_bow"
+display_name = "Wolfpelt Bow"
+description = "Hunts in silence, like the one it was made from."
+icon = ExtResource("2_0dfl0")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.0
+element = &"pierce"
+weapon_class = ExtResource("5_x6y86")
+held_texture = ExtResource("1_jaur8")
+grip = Vector2(9, 16)
+bow = true
+string_at = Vector4(1, 3, 1, 27)
+stow = &"back"
+stowed_texture = ExtResource("4_o46i5")

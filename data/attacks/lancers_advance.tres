@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_lfmoa"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ib13i"]
+
+[resource]
+script = ExtResource("1_lfmoa")
+id = &"lancers_advance"
+display_name = "Lancer's Advance"
+description = "Two quick steps forward, the point before you."
+input = &"skill"
+animation = &"lancers_advance"
+speed_scale = 0.374
+events = {
+1: [&"weapon", &"whoosh"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 50.0
+move_frames = Vector2i(2, 4)
+buffer_from_frame = 4
+cancel_from_frame = 5
+show = &"rush"
+extra_share = -1.0
+finisher_sequence = "lancers_advance"

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_staff_held.png" id="1_dg3je"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_staff.png" id="2_xpa2k"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_1t0hv"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_214m0"]
+
+[resource]
+script = ExtResource("3_1t0hv")
+id = &"deepsea_staff"
+display_name = "Deep Sea Staff"
+description = "The pearl shines like the moon seen from below."
+icon = ExtResource("2_xpa2k")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"water": 4.5
+}
+weapon_class = ExtResource("4_214m0")
+held_texture = ExtResource("1_dg3je")
+grip = Vector2(9, 22)
+aura = &"water"
+stow = &"back"

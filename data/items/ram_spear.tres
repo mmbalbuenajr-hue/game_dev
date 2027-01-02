@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ram_spear_held.png" id="1_kvhhc"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ram_spear.png" id="2_ufuqb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_gbluq"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_f5ien"]
+
+[resource]
+script = ExtResource("3_gbluq")
+id = &"ram_spear"
+display_name = "Ram Skull Spear"
+description = "He never ran round anything."
+icon = ExtResource("2_ufuqb")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"bone": 4.3
+}
+weapon_class = ExtResource("4_f5ien")
+held_texture = ExtResource("1_kvhhc")
+grip = Vector2(8, 22)
+aura = &"bone"
+stow = &"back"

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_battleaxe_held.png" id="1_fss67"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_battleaxe.png" id="2_q4vsm"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_w1qyf"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_wjvb7"]
+
+[resource]
+script = ExtResource("3_w1qyf")
+id = &"pike_battleaxe"
+display_name = "Pike Battleaxe"
+description = "Open wide."
+icon = ExtResource("2_q4vsm")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"water": 5.5
+}
+weapon_class = ExtResource("4_wjvb7")
+held_texture = ExtResource("1_fss67")
+grip = Vector2(10, 13)
+aura = &"water"
+aura_tint = Color(0.42352942, 0.76862746, 0.9411765, 1)
+stow = &"back"

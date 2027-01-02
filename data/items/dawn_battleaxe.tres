@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_battleaxe_held.png" id="1_ju34m"]
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_battleaxe.png" id="2_irshg"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_3d0ye"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_xggf5"]
+
+[resource]
+script = ExtResource("3_3d0ye")
+id = &"dawn_battleaxe"
+display_name = "Dawn Battleaxe"
+description = "A piece of the sun, cut off at the horizon."
+icon = ExtResource("2_irshg")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"holy": 5.5
+}
+weapon_class = ExtResource("4_xggf5")
+held_texture = ExtResource("1_ju34m")
+grip = Vector2(8, 14)
+aura = &"holy"
+stow = &"back"

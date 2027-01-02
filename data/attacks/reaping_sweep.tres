@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ffw27"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_dco0f"]
+
+[resource]
+script = ExtResource("1_ffw27")
+id = &"reaping_sweep"
+display_name = "Reaping Sweep"
+description = "A wide half circle with the point. It throws everyone back to where you want them."
+input = &"skill"
+animation = &"reaping_sweep"
+speed_scale = 0.378
+events = {
+1: [&"weapon"],
+2: [&"dust"],
+3: [&"whoosh"]
+}
+sound = &"skill_slash"
+callout = "Reaping Sweep!"
+trail_frames = Vector2i(3, 8)
+trail_inner = 0.6
+trail_seconds = 0.11
+armor_sparks = true
+damage_scale = 2.0
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 32.0
+stagger_power = 2.3
+knockback = 240.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4, 5, 6, 7)
+reach = 52.0
+arc_degrees = 115.0
+sweep = PackedFloat32Array(-12.4, -68.7, -118.6, -137.5)
+knock_category = &"throw"
+move_distance = 8.0
+move_frames = Vector2i(3, 6)
+buffer_from_frame = 7
+cancel_from_frame = 9
+hitstop = 0.09
+camera_shake = 2.4
+show = &"arc"
+show_size = 0.9
+extra_share = -1.0
+finisher_sequence = "reaping_sweep"

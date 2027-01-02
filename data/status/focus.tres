@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_t0s1a"]
+
+[resource]
+script = ExtResource("1_t0s1a")
+id = &"focus"
+display_name = "Hunter's Focus"
+duration = 8.0
+shows = &"rallied"
+stats = {
+&"haste": 0.35,
+&"shot_speed": 0.3
+}
+uses = 4

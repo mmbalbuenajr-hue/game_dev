@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_daggers_held.png" id="1_qspnd"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_daggers.png" id="2_bmnmm"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_1bgl2"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_hdn4f"]
+
+[resource]
+script = ExtResource("3_1bgl2")
+id = &"deepsea_daggers"
+display_name = "Deep Sea Daggers"
+description = "Snip, snip."
+icon = ExtResource("2_bmnmm")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"water": 2.5
+}
+weapon_class = ExtResource("4_hdn4f")
+held_texture = ExtResource("1_qspnd")
+grip = Vector2(3, 9)
+pair = true
+aura = &"water"
+stow = &"hip"

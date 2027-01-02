@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/spellweaver.tres" id="1_v5cbq"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_tvd7w"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_2po2h"]
+
+[resource]
+script = ExtResource("2_tvd7w")
+id = &"spellweavers_focus"
+display_name = "Spellweaver's Focus"
+description = "Your next three spells are ready much sooner. It is gone after ten seconds."
+input = &"skill"
+animation = &"spellweavers_focus"
+speed_scale = 0.491
+events = {
+1: [&"weapon"],
+3: [&"give"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 5
+gives = ExtResource("1_v5cbq")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "spellweavers_focus"

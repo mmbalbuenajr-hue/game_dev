@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_wqotq"]
+
+[resource]
+script = ExtResource("1_wqotq")
+id = &"trailwise"
+display_name = "Trailwise"
+duration = 7.0
+shows = &"swift"
+stats = {
+&"push_resist": 0.6,
+&"slow_resist": 0.7,
+&"speed": 0.1
+}

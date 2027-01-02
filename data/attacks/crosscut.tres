@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_0miog"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_58448"]
+
+[resource]
+script = ExtResource("1_0miog")
+id = &"crosscut"
+display_name = "Crosscut"
+description = "Right, left: two cuts that cross in the foe."
+input = &"skill"
+animation = &"crosscut"
+speed_scale = 0.4
+events = {
+1: [&"weapon"],
+2: [&"whoosh"]
+}
+sound = &"blade_cut"
+trail_frames = Vector2i(2, 7)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 1.9
+poise_damage = 14.0
+stagger_power = 1.4
+knockback = 40.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3, 6)
+reach = 28.0
+arc_degrees = 65.0
+sweep = PackedFloat32Array()
+move_distance = 12.0
+move_frames = Vector2i(1, 6)
+buffer_from_frame = 5
+cancel_from_frame = 8
+camera_shake = 1.2
+show = &"cross"
+extra_share = -1.0
+first_only = true
+finisher_sequence = "crosscut"

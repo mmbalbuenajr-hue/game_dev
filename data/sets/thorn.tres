@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/thorn_sword.tres" id="6_j7jfa"]
 [ext_resource type="Resource" path="res://data/items/thorn_shield.tres" id="7_j881a"]
 [ext_resource type="Resource" path="res://data/items/thorn_greatsword.tres" id="8_vcsib"]
+[ext_resource type="Resource" path="res://data/items/thorn_bow.tres" id="9_iqhdd"]
+[ext_resource type="Resource" path="res://data/items/thorn_staff.tres" id="10_oewi8"]
+[ext_resource type="Resource" path="res://data/items/thorn_gauntlet.tres" id="11_q3ead"]
+[ext_resource type="Resource" path="res://data/items/thorn_daggers.tres" id="12_j7jfa"]
+[ext_resource type="Resource" path="res://data/items/thorn_spear.tres" id="13_j881a"]
+[ext_resource type="Resource" path="res://data/items/thorn_battleaxe.tres" id="14_iiqh1"]
 
 [resource]
 script = ExtResource("5_q3ead")
 id = &"thorn"
 display_name = "Blood Thorn"
 pieces = Array[ExtResource("1_yv2uh")]([ExtResource("2_vcsib"), ExtResource("3_iqhdd"), ExtResource("4_oewi8")])
-weapons = Array[ExtResource("1_yv2uh")]([ExtResource("6_j7jfa"), ExtResource("7_j881a"), ExtResource("8_vcsib")])
+weapons = Array[ExtResource("1_yv2uh")]([ExtResource("6_j7jfa"), ExtResource("7_j881a"), ExtResource("8_vcsib"), ExtResource("9_iqhdd"), ExtResource("10_oewi8"), ExtResource("11_q3ead"), ExtResource("12_j7jfa"), ExtResource("13_j881a"), ExtResource("14_iiqh1")])
 element = &"blood"
 about = "The thorns drink what the sword spills."
 order = 12

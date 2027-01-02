@@ -5,6 +5,10 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/weapon_classes_builder.gd [-- again [class]]
 
 const CLASSES: Array[String] = ["greatsword", "bow", "staff", "gauntlet", "daggers", "spear", "battleaxe"]
+const NAMES := {"knight": "Knight's", "pyre": "Pyre", "furnace": "Furnace", "bear": "White Bear", "storm": "Storm", "beetle": "Amber Beetle", "lion": "White Lion", "dawn": "Dawn", "lantern": "Lantern",
+	"grave": "Gravekeeper's", "raven": "Raven", "thorn": "Blood Thorn", "ivy": "Ivy", "mushroom": "Mushroom", "ossuary": "Ossuary", "ram": "Ram Skull", "alchemist": "Alchemist's", "plague": "Plague Doctor's",
+	"toad": "Toad", "deepsea": "Deep Sea", "drowned": "Drowned Captain's", "turtle": "Turtle", "tide": "Tide", "pike": "Pike", "jade": "Jade Drake", "steppe": "Steppe", "rootwarden": "Rootwarden",
+	"slimeguard": "Slimeguard", "wolfpelt": "Wolfpelt"}
 ## Every armor set (and the three old ones without an element): element, what its sword adds, tint of the aura
 const SETS := "res://data/sets/%s.tres"
 
@@ -72,7 +76,7 @@ func _attack(id: String, of: Dictionary, skill: bool) -> AttackData:
 		a.finisher_sequence = id if skill else ""
 		a.extra_share = -1.0
 		var more := of.duplicate()
-		for key: String in ["gives", "status", "swept"]:
+		for key: String in ["gives", "status", "swept", "lasts"]:
 			more.erase(key)
 		_put(a, more)
 		if of.has("gives"):
@@ -86,10 +90,26 @@ func _attack(id: String, of: Dictionary, skill: bool) -> AttackData:
 			for i in all.size():
 				amounts.append(float(all[i].buildup_threshold) if all[i].buildup_threshold > 0.0 else 1.0)
 			a.status_amounts = amounts
+		if of.has("lasts"): # so many seconds till the next may begin
+			var times: Array = JSON.parse_string(FileAccess.get_file_as_string(WeaponMoves.PATH))["clips"][String(a.animation)]["times"]
+			var sum := 0.0
+			for i in mini(a.cancel_from_frame if a.cancel_from_frame > 0 else 99, times.size()):
+				sum += float(times[i])
+			a.speed_scale = snappedf(sum / 14.0 / float(of["lasts"]), 0.001)
 		if of.get("swept", false):
 			a.sweep = _sweep(String(a.animation), a.hit_frames)
 		_save(a, path)
 	return load(path)
+
+
+## What an attack has in common with others of its kind ("like": the name of a const in the class's file) goes under its own.
+func _whole(data: Dictionary, of: Dictionary) -> Dictionary:
+	if not of.has("like"):
+		return of.duplicate()
+	var out := (data[of["like"]] as Dictionary).duplicate()
+	out.merge(of, true)
+	out.erase("like")
+	return out
 
 
 func _class(c: GDScript) -> void:
@@ -107,17 +127,17 @@ func _class(c: GDScript) -> void:
 	for input: StringName in data["CHAINS"]:
 		var row: Array[AttackData] = []
 		for blow: String in data["CHAINS"][input]:
-			row.append(_attack(blow, data["BLOWS"][blow], false))
+			row.append(_attack(blow, _whole(data, data["BLOWS"][blow]), false))
 		wc.chains[input] = row
 	for blow: String in data["BLOWS"]: # (which click it hangs on)
-		var a := _attack(blow, data["BLOWS"][blow], false)
+		var a := _attack(blow, _whole(data, data["BLOWS"][blow]), false)
 		if blow in data["CHAINS"][&"heavy"] and not blow in data["CHAINS"][&"light"] and a.input != &"heavy":
 			a.input = &"heavy"
 			_save(a, a.resource_path)
 	var names := PackedStringArray()
 	wc.finishers = {}
 	for skill: String in data["SKILLS"]:
-		var of: Dictionary = (data["SKILLS"][skill] as Dictionary).duplicate()
+		var of: Dictionary = _whole(data, data["SKILLS"][skill])
 		wc.skill_rests[skill] = of["rests"] if again else wc.skill_rests.get(skill, of["rests"])
 		wc.skill_mana[skill] = of["mana"] if again else wc.skill_mana.get(skill, of["mana"])
 		of.erase("rests")
@@ -132,10 +152,12 @@ func _class(c: GDScript) -> void:
 
 ## Its weapons, one for every armor set: what the set's sword is, in this shape.
 func _weapons(data: Dictionary, wc: WeaponClass) -> int:
-	var words: Dictionary = data["WEAPONS"]
-	var grips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rig/%ss.json" % data["ID"])) if FileAccess.file_exists("res://data/rig/%ss.json" % data["ID"]) else {}
+	var words: Dictionary = (data["WEAPONS"] as Dictionary).duplicate()
+	var grips: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rig/weapon_grips.json"))[data["ID"]]
 	var n := 0
 	for set_: String in words:
+		if words[set_] is String: # (the set's name goes before the class's)
+			words[set_] = ["%s %s" % [NAMES[set_], data["NOUN"]], words[set_]]
 		var path := "res://data/items/%s_%s.tres" % [set_, data["ID"]]
 		n += 1
 		if not _wants(path):
@@ -164,6 +186,9 @@ func _weapons(data: Dictionary, wc: WeaponClass) -> int:
 		item.icon = load("res://assets/art/items/%s_%s.png" % [set_, data["ID"]])
 		if grips.has(set_):
 			item.grip = Vector2(grips[set_][0], grips[set_][1])
+		if item.bow:
+			item.string_at = Vector4(grips[set_][2], grips[set_][3], grips[set_][4], grips[set_][5])
+			item.stowed_texture = load("res://assets/art/items/%s_%s_stowed.png" % [set_, data["ID"]])
 		_save(item, path)
 		var set_path := SETS % set_
 		if ResourceLoader.exists(set_path): # (so that it has the set's element, and lies with it in the armoury)

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_spear_held.png" id="1_oade5"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_spear.png" id="2_staj1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_wcu5r"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_r48nx"]
+
+[resource]
+script = ExtResource("3_wcu5r")
+id = &"furnace_spear"
+display_name = "Furnace Spear"
+description = "They used it to stir the iron. The iron stirred back."
+icon = ExtResource("2_staj1")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"fire": 4.3
+}
+weapon_class = ExtResource("4_r48nx")
+held_texture = ExtResource("1_oade5")
+grip = Vector2(7, 22)
+aura = &"fire"
+aura_tint = Color(1, 0.6039216, 0.22745098, 1)
+stow = &"back"

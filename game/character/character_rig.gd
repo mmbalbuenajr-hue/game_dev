@@ -403,6 +403,31 @@ func wielded(facing: String, left: bool, long: float) -> Vector3:
 	return Vector3(rad_to_deg(v.angle()), 1.0 if deep < -0.8 else 0.0, clampf(v.length() / 28.5, 0.3, 1.08))
 
 
+## The same for what sits on his fist: it points where the forearm does.
+func fist(facing: String, left: bool) -> Vector3:
+	var look: Vector2 = M.FACINGS[facing]
+	var hand := _pose[M.HAND_L if left else M.HAND_R]
+	var w := (hand - _pose[M.ELBOW_L if left else M.ELBOW_R]).normalized()
+	var v := M.seen(w, look) - M.FEET
+	var deep := M.near(hand, look) - M.near(_pose[M.PELVIS].lerp(_pose[M.NECK], 0.5), look)
+	return Vector3(rad_to_deg(v.angle()), 1.0 if deep < -0.8 else 0.0, clampf(v.length() / 28.5, 0.55, 1.0))
+
+
+## A bow in his left hand: its picture's x (where it aims) and y (down) on the screen, how deep it is, and whether he has the string (0..1).
+func bow_way(facing: String) -> Array:
+	var look: Vector2 = M.FACINGS[facing]
+	var w := weapon_way(true)
+	var flat := Vector3(w.x, w.y, 0.0).normalized()
+	var up := Vector3(0, 0, 1).cross(flat).normalized() * -0.42 # leaning a little to his right
+	up = (Vector3(0, 0, 1) * Vector2(w.x, w.y).length() - flat * w.z + up).normalized()
+	var x := (M.seen(w, look) - M.FEET) / M.ACROSS
+	var y := (M.seen(up, look) - M.FEET) / -28.0
+	if absf(x.cross(y)) < 0.6: # from before and behind one would only see its edge
+		x.x += (0.6 - absf(x.cross(y))) * (1.0 if not look.y < 0.0 else -1.0)
+	var deep := M.near(_pose[M.HAND_L] + w * 0.08, look) - M.near(_pose[M.PELVIS].lerp(_pose[M.NECK], 0.5), look)
+	return [x, y, deep < -0.8, smoothstep(0.3, 0.85, weapon_way().z)]
+
+
 ## Something long in his hand that points `way` (x to his right, y ahead, z up): Vector3(angle on the screen, 1 if it is beyond him, how long it looks).
 func points(facing: String, way: Vector3) -> Vector3:
 	var v := M.seen(way, M.FACINGS[facing]) - M.FEET

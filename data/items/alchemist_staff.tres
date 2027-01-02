@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_staff_held.png" id="1_f77u0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_staff.png" id="2_eodcc"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_qnwwg"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_elcal"]
+
+[resource]
+script = ExtResource("3_qnwwg")
+id = &"alchemist_staff"
+display_name = "Alchemist's Staff"
+description = "All his life's work in one flask. He won't say what it is."
+icon = ExtResource("2_eodcc")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"poison": 4.5
+}
+weapon_class = ExtResource("4_elcal")
+held_texture = ExtResource("1_f77u0")
+grip = Vector2(10, 18)
+aura = &"poison"
+stow = &"back"

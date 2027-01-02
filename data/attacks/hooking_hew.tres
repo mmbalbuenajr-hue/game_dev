@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_56cyw"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_o215o"]
+
+[resource]
+script = ExtResource("1_56cyw")
+id = &"hooking_hew"
+display_name = "Hooking Hew"
+description = "Hook the axe behind them and pull. Foes that aren't too heavy land right before you."
+input = &"skill"
+animation = &"hooking_hew"
+speed_scale = 0.406
+events = {
+1: [&"weapon"],
+3: [&"whoosh"]
+}
+sound = &"club_slam"
+callout = "Come here!"
+trail_frames = Vector2i(3, 7)
+trail_seconds = 0.16
+trail_arc = true
+armor_sparks = true
+damage_scale = 1.9
+poise_damage = 26.0
+stagger_power = 2.2
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 47.0
+arc_degrees = 38.0
+sweep = PackedFloat32Array()
+move_distance = 6.0
+move_frames = Vector2i(3, 4)
+buffer_from_frame = 6
+cancel_from_frame = 8
+hitstop = 0.08
+camera_shake = 2.0
+show = &"arc"
+show_size = 0.8
+extra_share = -1.0
+draws = 260.0
+finisher_sequence = "hooking_hew"

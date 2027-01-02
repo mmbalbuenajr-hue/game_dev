@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_gauntlet_held.png" id="1_v1jy7"]
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_gauntlet.png" id="2_3pste"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_po6fy"]
+[ext_resource type="Resource" path="res://data/weapon_classes/gauntlet.tres" id="4_4i6bk"]
+
+[resource]
+script = ExtResource("3_po6fy")
+id = &"steppe_gauntlet"
+display_name = "Steppe Gauntlets"
+description = "Wrapped the way wrestlers do it where the grass has no end."
+icon = ExtResource("2_3pste")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+extra_damage = {
+&"wind": 2.5
+}
+weapon_class = ExtResource("4_4i6bk")
+held_texture = ExtResource("1_v1jy7")
+grip = Vector2(6, 3)
+pair = true
+on_fists = true
+aura = &"wind"

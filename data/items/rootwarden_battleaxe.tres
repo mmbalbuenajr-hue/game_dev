@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_battleaxe_held.png" id="1_ubnw0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_battleaxe.png" id="2_sf3w4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_o8mt1"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_c0yqe"]
+
+[resource]
+script = ExtResource("3_o8mt1")
+id = &"rootwarden_battleaxe"
+display_name = "Rootwarden Battleaxe"
+description = "It doesn't cut trees. Ask it, and it says no."
+icon = ExtResource("2_sf3w4")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 11.0
+element = &"slash"
+weapon_class = ExtResource("4_c0yqe")
+held_texture = ExtResource("1_ubnw0")
+grip = Vector2(9, 13)
+stow = &"back"

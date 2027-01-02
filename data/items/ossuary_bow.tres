@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_bow_held.png" id="1_r2lav"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_bow.png" id="2_sm6fp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_a15sk"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_bow_stowed.png" id="4_62qvb"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_n3eyt"]
+
+[resource]
+script = ExtResource("3_a15sk")
+id = &"ossuary_bow"
+display_name = "Ossuary Bow"
+description = "Ribs bend better than one would think."
+icon = ExtResource("2_sm6fp")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"bone": 4.0
+}
+weapon_class = ExtResource("5_n3eyt")
+held_texture = ExtResource("1_r2lav")
+grip = Vector2(7, 16)
+bow = true
+string_at = Vector4(1, 2, 1, 27)
+aura = &"bone"
+stow = &"back"
+stowed_texture = ExtResource("4_62qvb")

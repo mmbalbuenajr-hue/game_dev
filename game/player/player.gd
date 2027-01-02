@@ -1009,7 +1009,7 @@ func _deliver_attack(first: bool) -> int:
 					if m in _swept or not AttackResolver.passed(m, center, _attack_aim, attack.sweep[stage], attack.sweep[0] < attack.sweep[-1]):
 						continue
 					_swept.append(m)
-				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng, {"had": _struck_by, "nth": nth})
+				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng, {"had": _struck_by, "nth": nth, "more": attack.last_scale - 1.0 if _attack_frames_done.size() == attack.hit_frames.size() else 0.0})
 				hits += 1
 				if not attack.sweep.is_empty(): # iron on each of them, flung the way the shield goes
 					var out := (m.hurt_box().get_center() - center).normalized()
@@ -2384,11 +2384,13 @@ func _refresh_held() -> void:
 	# Out of combat stance the sword stays in its scabbard: the hand holds only a selected tool.
 	var shown := main if drawn or main != primary else null
 	# A fishing rod is drawn by the fishing itself (it bends and carries the line): not as a held sprite.
-	rig.hold(rig.main_hand, shown if not (shown and shown.fishing_rod) else null)
+	if primary and primary.on_fists and main == primary: # (he wears them)
+		shown = primary
+	rig.hold(rig.main_hand, shown if not (shown and (shown.fishing_rod or shown.bow)) else null)
 	# Work tools (and seeds) take both hands: the weapons are put away meanwhile.
 	var farming := (shown and shown.is_tool()) or (selected and selected.kind == ItemData.Kind.SEED)
 	var shield := secondary if drawn and not farming and not is_two_handed() else null
-	rig.hold(rig.off_hand, shield)
+	rig.hold(rig.off_hand, primary if shown and shown == primary and (primary.pair or primary.bow) else shield)
 	# What isn't in hand is carried: the sword at the hip, the shield on the back.
 	var sword_away := primary if primary and shown != primary and primary.stow in [&"hip", &"back"] else null
 	var shield_away := secondary if secondary and shield == null and secondary.stow == &"back" and not (sword_away and sword_away.stow == &"back") else null

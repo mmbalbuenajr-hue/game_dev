@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_battleaxe_held.png" id="1_t8wf6"]
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_battleaxe.png" id="2_df7iy"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_a2cjn"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_0kuxa"]
+
+[resource]
+script = ExtResource("3_a2cjn")
+id = &"tide_battleaxe"
+display_name = "Tide Battleaxe"
+description = "It rises, it stands, it falls."
+icon = ExtResource("2_df7iy")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"water": 5.5
+}
+weapon_class = ExtResource("4_0kuxa")
+held_texture = ExtResource("1_t8wf6")
+grip = Vector2(8, 14)
+aura = &"water"
+aura_tint = Color(0.47843137, 0.72156864, 1, 1)
+stow = &"back"

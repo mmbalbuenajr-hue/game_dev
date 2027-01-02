@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_bow_held.png" id="1_dggh1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_bow.png" id="2_68ito"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_5irow"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_bow_stowed.png" id="4_nec53"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_j0jhm"]
+
+[resource]
+script = ExtResource("3_5irow")
+id = &"jade_bow"
+display_name = "Jade Drake Bow"
+description = "Young drake wings. In strong wind hold on tight."
+icon = ExtResource("2_68ito")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"wind": 4.0
+}
+weapon_class = ExtResource("5_j0jhm")
+held_texture = ExtResource("1_dggh1")
+grip = Vector2(7, 15)
+bow = true
+string_at = Vector4(1, 2, 1, 25)
+aura = &"wind"
+aura_tint = Color(0.56078434, 0.8784314, 0.68235296, 1)
+stow = &"back"
+stowed_texture = ExtResource("4_nec53")

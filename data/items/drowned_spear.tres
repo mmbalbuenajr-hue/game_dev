@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/drowned_spear_held.png" id="1_02kgo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/drowned_spear.png" id="2_idbna"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_4s3sm"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_13f1e"]
+
+[resource]
+script = ExtResource("3_4s3sm")
+id = &"drowned_spear"
+display_name = "Drowned Captain's Spear"
+description = "He threw it at the whale. They went down together."
+icon = ExtResource("2_idbna")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"water": 4.3
+}
+weapon_class = ExtResource("4_13f1e")
+held_texture = ExtResource("1_02kgo")
+grip = Vector2(8, 22)
+aura = &"water"
+aura_tint = Color(0.37254903, 0.84705883, 0.8, 1)
+stow = &"back"

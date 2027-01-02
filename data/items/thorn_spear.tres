@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_spear_held.png" id="1_hmnjq"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_spear.png" id="2_gi51q"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_wxkdv"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_hd67g"]
+
+[resource]
+script = ExtResource("3_wxkdv")
+id = &"thorn_spear"
+display_name = "Blood Thorn Spear"
+description = "Long stem, one flower, no mercy."
+icon = ExtResource("2_gi51q")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"blood": 4.3
+}
+weapon_class = ExtResource("4_hd67g")
+held_texture = ExtResource("1_hmnjq")
+grip = Vector2(7, 22)
+aura = &"blood"
+stow = &"back"

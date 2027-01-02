@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_v2iih"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_gams5"]
+
+[resource]
+script = ExtResource("1_v2iih")
+id = &"hammer_fist"
+display_name = "Hammer Fist"
+description = "One step and all of you behind one fist. It shakes a foe's guard, most of all one that is about to strike."
+input = &"skill"
+animation = &"hammer_fist"
+speed_scale = 0.295
+events = {
+0: [&"weapon"],
+1: [&"glint"],
+2: [&"whoosh"]
+}
+sound = &"charge_hit"
+callout = "Hammer Fist!"
+damage_scale = 3.8
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 52.0
+stagger_power = 2.8
+knockback = 180.0
+interrupt_poise_bonus = 0.6
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 27.0
+arc_degrees = 42.0
+sweep = PackedFloat32Array()
+knock_category = &"throw"
+move_distance = 15.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.11
+camera_shake = 2.8
+show = &"flurry"
+show_size = 1.4
+extra_share = -1.0
+finisher_sequence = "hammer_fist"

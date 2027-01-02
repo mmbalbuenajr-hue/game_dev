@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_spear_held.png" id="1_cyqes"]
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_spear.png" id="2_qg4yn"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_1u8l8"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_er1ar"]
+
+[resource]
+script = ExtResource("3_1u8l8")
+id = &"slimeguard_spear"
+display_name = "Slimeguard Spear"
+description = "It goes in easily. Getting it back is the work."
+icon = ExtResource("2_qg4yn")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.5
+element = &"pierce"
+weapon_class = ExtResource("4_er1ar")
+held_texture = ExtResource("1_cyqes")
+grip = Vector2(8, 22)
+stow = &"back"

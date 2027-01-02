@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ram_battleaxe_held.png" id="1_awgrn"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ram_battleaxe.png" id="2_6gn6c"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_g1ejw"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_qu8qr"]
+
+[resource]
+script = ExtResource("3_g1ejw")
+id = &"ram_battleaxe"
+display_name = "Ram Skull Battleaxe"
+description = "Head first, as always."
+icon = ExtResource("2_6gn6c")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"bone": 5.5
+}
+weapon_class = ExtResource("4_qu8qr")
+held_texture = ExtResource("1_awgrn")
+grip = Vector2(8, 14)
+aura = &"bone"
+stow = &"back"

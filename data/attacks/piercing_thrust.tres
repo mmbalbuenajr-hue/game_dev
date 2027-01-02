@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_cqvju"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_avjto"]
+
+[resource]
+script = ExtResource("1_cqvju")
+id = &"piercing_thrust"
+display_name = "Piercing Thrust"
+description = "One long thrust. If only the point hits, it hurts much more."
+input = &"skill"
+animation = &"piercing_thrust"
+speed_scale = 0.334
+events = {
+1: [&"weapon"],
+2: [&"glint"],
+3: [&"whoosh"]
+}
+sound = &"skill_thrust"
+callout = "Piercing Thrust!"
+trail_frames = Vector2i(3, 5)
+trail_inner = 0.6
+trail_seconds = 0.1
+armor_sparks = true
+damage_scale = 2.5
+poise_damage = 22.0
+armor_penetration = 0.3
+stagger_power = 1.9
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 1
+reach = 66.0
+width = 6.0
+sweep = PackedFloat32Array()
+move_distance = 11.0
+move_frames = Vector2i(3, 4)
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.09
+camera_shake = 2.0
+show = &"thrust"
+show_size = 1.1
+extra_share = -1.0
+tip_from = 38.0
+tip_scale = 1.35
+finisher_sequence = "piercing_thrust"

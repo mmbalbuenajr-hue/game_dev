@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_staff_held.png" id="1_p0mw0"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_staff.png" id="2_htpgq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_eq4uy"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_l12aj"]
+
+[resource]
+script = ExtResource("3_eq4uy")
+id = &"jade_staff"
+display_name = "Jade Drake Staff"
+description = "The little drake on it sleeps with one eye open."
+icon = ExtResource("2_htpgq")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"wind": 4.5
+}
+weapon_class = ExtResource("4_l12aj")
+held_texture = ExtResource("1_p0mw0")
+grip = Vector2(10, 19)
+aura = &"wind"
+aura_tint = Color(0.56078434, 0.8784314, 0.68235296, 1)
+stow = &"back"

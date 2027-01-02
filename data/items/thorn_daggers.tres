@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_daggers_held.png" id="1_2sqiq"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_daggers.png" id="2_wh8pd"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ndfdp"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_7m4e4"]
+
+[resource]
+script = ExtResource("3_ndfdp")
+id = &"thorn_daggers"
+display_name = "Blood Thorn Daggers"
+description = "A rose has more than one."
+icon = ExtResource("2_wh8pd")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"blood": 2.5
+}
+weapon_class = ExtResource("4_7m4e4")
+held_texture = ExtResource("1_2sqiq")
+grip = Vector2(3, 9)
+pair = true
+aura = &"blood"
+stow = &"hip"

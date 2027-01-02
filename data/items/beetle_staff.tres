@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_staff_held.png" id="1_6xlne"]
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_staff.png" id="2_gd2qs"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_3al7q"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_gr40d"]
+
+[resource]
+script = ExtResource("3_3al7q")
+id = &"beetle_staff"
+display_name = "Amber Beetle Staff"
+description = "The amber has been warm since the day it was found."
+icon = ExtResource("2_gd2qs")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"earth": 4.5
+}
+weapon_class = ExtResource("4_gr40d")
+held_texture = ExtResource("1_6xlne")
+grip = Vector2(9, 20)
+aura = &"earth"
+stow = &"back"

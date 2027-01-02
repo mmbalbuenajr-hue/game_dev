@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_spear_held.png" id="1_twi1o"]
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_spear.png" id="2_e5whw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_4f1pm"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_awelh"]
+
+[resource]
+script = ExtResource("3_4f1pm")
+id = &"tide_spear"
+display_name = "Tide Spear"
+description = "It goes out far, and it always comes back."
+icon = ExtResource("2_e5whw")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"water": 4.3
+}
+weapon_class = ExtResource("4_awelh")
+held_texture = ExtResource("1_twi1o")
+grip = Vector2(8, 23)
+aura = &"water"
+aura_tint = Color(0.47843137, 0.72156864, 1, 1)
+stow = &"back"

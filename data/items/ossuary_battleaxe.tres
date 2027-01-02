@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_battleaxe_held.png" id="1_i7xfn"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_battleaxe.png" id="2_o4ioq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ajsof"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_0bfvo"]
+
+[resource]
+script = ExtResource("3_ajsof")
+id = &"ossuary_battleaxe"
+display_name = "Ossuary Battleaxe"
+description = "The shoulder of a giant. He swung an axe himself."
+icon = ExtResource("2_o4ioq")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"bone": 5.5
+}
+weapon_class = ExtResource("4_0bfvo")
+held_texture = ExtResource("1_i7xfn")
+grip = Vector2(8, 13)
+aura = &"bone"
+stow = &"back"

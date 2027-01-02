@@ -167,6 +167,8 @@ enum Source { PRIMARY, SECONDARY }
 ## crowd control or status.
 @export var again_share: float = 1.0
 @export var first_only: bool = false
+## x the harm on its last hit frame (Hundred Fists: the last one counts).
+@export var last_scale: float = 1.0
 ## x the harm of each one it goes through after the first (a thrust down a line, an arrow that pierces).
 @export var through_share: float = 1.0
 ## Farther from him than tip_from px it does tip_scale x the harm (a spear's point).

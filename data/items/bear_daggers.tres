@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_daggers_held.png" id="1_n6fgm"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_daggers.png" id="2_y13fq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_82ark"]
+[ext_resource type="Resource" path="res://data/weapon_classes/daggers.tres" id="4_tjoo7"]
+
+[resource]
+script = ExtResource("3_82ark")
+id = &"bear_daggers"
+display_name = "White Bear Daggers"
+description = "The bear had twenty of them. He won't miss two."
+icon = ExtResource("2_y13fq")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+element = &"slash"
+extra_damage = {
+&"frost": 2.5
+}
+weapon_class = ExtResource("4_tjoo7")
+held_texture = ExtResource("1_n6fgm")
+grip = Vector2(3, 9)
+pair = true
+aura = &"frost"
+stow = &"hip"

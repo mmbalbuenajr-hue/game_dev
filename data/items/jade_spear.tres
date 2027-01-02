@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_spear_held.png" id="1_ylysh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_spear.png" id="2_e0icf"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_nrodk"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_bewuq"]
+
+[resource]
+script = ExtResource("3_nrodk")
+id = &"jade_spear"
+display_name = "Jade Drake Spear"
+description = "From horseback it takes off a helmet. From a drake, more."
+icon = ExtResource("2_e0icf")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"wind": 4.3
+}
+weapon_class = ExtResource("4_bewuq")
+held_texture = ExtResource("1_ylysh")
+grip = Vector2(8, 22)
+aura = &"wind"
+aura_tint = Color(0.56078434, 0.8784314, 0.68235296, 1)
+stow = &"back"

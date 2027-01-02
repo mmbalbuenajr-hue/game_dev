@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ppgo7"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_o8yd6"]
+
+[resource]
+script = ExtResource("1_ppgo7")
+id = &"arcane_lance"
+display_name = "Arcane Lance"
+description = "A long spear of magic, straight where you point. It goes through two foes."
+input = &"skill"
+animation = &"arcane_lance"
+speed_scale = 0.32
+events = {
+1: [&"weapon"],
+2: [&"glint"]
+}
+sound = &"skill_thrust"
+callout = "Arcane Lance!"
+delivery = 1
+damage_scale = 2.5
+poise_damage = 24.0
+stagger_power = 1.9
+knockback = 100.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 5.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+camera_shake = 1.6
+projectile_speed = 330.0
+projectile_range = 260.0
+projectile_pierce = 2
+show = &"lance"
+show_size = 1.3
+extra_share = -1.0
+through_share = 0.85
+can_haste = true
+finisher_sequence = "arcane_lance"

@@ -6,13 +6,19 @@
 [ext_resource type="Resource" path="res://data/items/gel_leggings.tres" id="4_gjsv3"]
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_875i6"]
 [ext_resource type="Resource" path="res://data/items/slimeguard_greatsword.tres" id="6_fa52v"]
+[ext_resource type="Resource" path="res://data/items/slimeguard_bow.tres" id="7_uf0g2"]
+[ext_resource type="Resource" path="res://data/items/slimeguard_staff.tres" id="8_gjsv3"]
+[ext_resource type="Resource" path="res://data/items/slimeguard_gauntlet.tres" id="9_875i6"]
+[ext_resource type="Resource" path="res://data/items/slimeguard_daggers.tres" id="10_hyeju"]
+[ext_resource type="Resource" path="res://data/items/slimeguard_spear.tres" id="11_rem0v"]
+[ext_resource type="Resource" path="res://data/items/slimeguard_battleaxe.tres" id="12_srq1f"]
 
 [resource]
 script = ExtResource("5_875i6")
 id = &"slimeguard"
 display_name = "Slimeguard"
 pieces = Array[ExtResource("1_vdguc")]([ExtResource("2_fa52v"), ExtResource("3_uf0g2"), ExtResource("4_gjsv3")])
-weapons = Array[ExtResource("1_vdguc")]([ExtResource("6_fa52v")])
+weapons = Array[ExtResource("1_vdguc")]([ExtResource("6_fa52v"), ExtResource("7_uf0g2"), ExtResource("8_gjsv3"), ExtResource("9_875i6"), ExtResource("10_hyeju"), ExtResource("11_rem0v"), ExtResource("12_srq1f")])
 bonuses = {
 2: {
 "health_regen": 0.5,

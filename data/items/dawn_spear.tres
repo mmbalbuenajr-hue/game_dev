@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_spear_held.png" id="1_4y7kt"]
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_spear.png" id="2_8sskv"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_tluv1"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_jljt1"]
+
+[resource]
+script = ExtResource("3_tluv1")
+id = &"dawn_spear"
+display_name = "Dawn Spear"
+description = "First light is always a thin line."
+icon = ExtResource("2_8sskv")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"holy": 4.3
+}
+weapon_class = ExtResource("4_jljt1")
+held_texture = ExtResource("1_4y7kt")
+grip = Vector2(7, 22)
+aura = &"holy"
+stow = &"back"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_spear_held.png" id="1_i3x67"]
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_spear.png" id="2_f27bp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_2tp4x"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_t635w"]
+
+[resource]
+script = ExtResource("3_2tp4x")
+id = &"toad_spear"
+display_name = "Toad Spear"
+description = "A wide tongue on a long stick."
+icon = ExtResource("2_f27bp")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"poison": 4.3
+}
+weapon_class = ExtResource("4_t635w")
+held_texture = ExtResource("1_i3x67")
+grip = Vector2(8, 22)
+aura = &"poison"
+stow = &"back"

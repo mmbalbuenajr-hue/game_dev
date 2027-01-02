@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lion_gauntlet_held.png" id="1_yns0m"]
+[ext_resource type="Texture2D" path="res://assets/art/items/lion_gauntlet.png" id="2_pr56t"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_wrt5r"]
+[ext_resource type="Resource" path="res://data/weapon_classes/gauntlet.tres" id="4_te36t"]
+
+[resource]
+script = ExtResource("3_wrt5r")
+id = &"lion_gauntlet"
+display_name = "White Lion Gauntlets"
+description = "Two lions. They roar best together."
+icon = ExtResource("2_pr56t")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+extra_damage = {
+&"holy": 2.5
+}
+weapon_class = ExtResource("4_te36t")
+held_texture = ExtResource("1_yns0m")
+grip = Vector2(7, 3)
+pair = true
+on_fists = true
+aura = &"holy"

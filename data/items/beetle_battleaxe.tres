@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_battleaxe_held.png" id="1_788it"]
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_battleaxe.png" id="2_wwb3t"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_cu0hm"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_kkhab"]
+
+[resource]
+script = ExtResource("3_cu0hm")
+id = &"beetle_battleaxe"
+display_name = "Amber Beetle Battleaxe"
+description = "It closes on things."
+icon = ExtResource("2_wwb3t")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"earth": 5.5
+}
+weapon_class = ExtResource("4_kkhab")
+held_texture = ExtResource("1_788it")
+grip = Vector2(8, 15)
+aura = &"earth"
+stow = &"back"

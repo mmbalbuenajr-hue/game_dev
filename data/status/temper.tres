@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_r7pxf"]
+
+[resource]
+script = ExtResource("1_r7pxf")
+id = &"temper"
+display_name = "Battle Temper"
+duration = 9.0
+shows = &"vengeance"
+stats = {
+&"temper": 1.0
+}

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_spear_held.png" id="1_jmv3y"]
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_spear.png" id="2_f22ta"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_gw81k"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_uxe55"]
+
+[resource]
+script = ExtResource("3_gw81k")
+id = &"turtle_spear"
+display_name = "Turtle Spear"
+description = "Shell in front, patience behind."
+icon = ExtResource("2_f22ta")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"water": 4.3
+}
+weapon_class = ExtResource("4_uxe55")
+held_texture = ExtResource("1_jmv3y")
+grip = Vector2(8, 22)
+aura = &"water"
+aura_tint = Color(0.30980393, 0.84705883, 0.8156863, 1)
+stow = &"back"

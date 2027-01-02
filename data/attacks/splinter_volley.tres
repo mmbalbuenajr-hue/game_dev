@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_415bm"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_i1qb8"]
+
+[resource]
+script = ExtResource("1_415bm")
+id = &"splinter_volley"
+display_name = "Splinter Volley"
+description = "A fan of seven arrows before you. Good against many. One foe alone isn't hurt by all of them in full."
+input = &"skill"
+animation = &"splinter_volley"
+speed_scale = 0.292
+events = {
+1: [&"weapon"]
+}
+sound = &"bow_shot"
+callout = "Splinter Volley!"
+armor_sparks = true
+delivery = 1
+damage_scale = 1.05
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 16.0
+stagger_power = 1.5
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+camera_shake = 1.2
+projectile_speed = 330.0
+projectile_range = 165.0
+projectile_count = 7
+projectile_spread = 9.0
+show = &"arrow"
+extra_share = -1.0
+again_share = 0.3
+first_only = true
+can_haste = true
+finisher_sequence = "splinter_volley"

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_bow_held.png" id="1_q5qia"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_bow.png" id="2_odmlj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ifw17"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_bow_stowed.png" id="4_mhlt3"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_eobgt"]
+
+[resource]
+script = ExtResource("3_ifw17")
+id = &"furnace_bow"
+display_name = "Furnace Bow"
+description = "Iron plates and rivets. It takes a smith's arms to bend it."
+icon = ExtResource("2_odmlj")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"fire": 4.0
+}
+weapon_class = ExtResource("5_eobgt")
+held_texture = ExtResource("1_q5qia")
+grip = Vector2(9, 16)
+bow = true
+string_at = Vector4(1, 2, 1, 27)
+aura = &"fire"
+aura_tint = Color(1, 0.6039216, 0.22745098, 1)
+stow = &"back"
+stowed_texture = ExtResource("4_mhlt3")

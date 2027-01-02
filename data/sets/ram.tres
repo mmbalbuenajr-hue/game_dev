@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/ram_sword.tres" id="6_20ans"]
 [ext_resource type="Resource" path="res://data/items/ram_shield.tres" id="7_bb5mg"]
 [ext_resource type="Resource" path="res://data/items/ram_greatsword.tres" id="8_l7y3g"]
+[ext_resource type="Resource" path="res://data/items/ram_bow.tres" id="9_hkb0y"]
+[ext_resource type="Resource" path="res://data/items/ram_staff.tres" id="10_tul6h"]
+[ext_resource type="Resource" path="res://data/items/ram_gauntlet.tres" id="11_3te10"]
+[ext_resource type="Resource" path="res://data/items/ram_daggers.tres" id="12_20ans"]
+[ext_resource type="Resource" path="res://data/items/ram_spear.tres" id="13_bb5mg"]
+[ext_resource type="Resource" path="res://data/items/ram_battleaxe.tres" id="14_ne4q5"]
 
 [resource]
 script = ExtResource("5_3te10")
 id = &"ram"
 display_name = "Ram Skull Lord"
 pieces = Array[ExtResource("1_m4sdn")]([ExtResource("2_l7y3g"), ExtResource("3_hkb0y"), ExtResource("4_tul6h")])
-weapons = Array[ExtResource("1_m4sdn")]([ExtResource("6_20ans"), ExtResource("7_bb5mg"), ExtResource("8_l7y3g")])
+weapons = Array[ExtResource("1_m4sdn")]([ExtResource("6_20ans"), ExtResource("7_bb5mg"), ExtResource("8_l7y3g"), ExtResource("9_hkb0y"), ExtResource("10_tul6h"), ExtResource("11_3te10"), ExtResource("12_20ans"), ExtResource("13_bb5mg"), ExtResource("14_ne4q5")])
 element = &"bone"
 about = "The lord of a cold valley. He won the skull in a fight with bare hands."
 order = 18

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_spear_held.png" id="1_dupoo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_spear.png" id="2_drqgb"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_2s3hx"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_bdy2s"]
+
+[resource]
+script = ExtResource("3_2s3hx")
+id = &"rootwarden_spear"
+display_name = "Rootwarden Spear"
+description = "It was a fence post, and proud of it."
+icon = ExtResource("2_drqgb")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.5
+element = &"pierce"
+weapon_class = ExtResource("4_bdy2s")
+held_texture = ExtResource("1_dupoo")
+grip = Vector2(8, 22)
+stow = &"back"

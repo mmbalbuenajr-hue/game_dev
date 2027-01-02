@@ -1,0 +1,262 @@
+[gd_resource type="Resource" script_class="WeaponClass" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_t7782"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_6w2jr"]
+[ext_resource type="Resource" path="res://data/attacks/hammer_fist.tres" id="3_ojbkg"]
+[ext_resource type="Resource" path="res://data/attacks/rising_knuckle.tres" id="4_1xswv"]
+[ext_resource type="Resource" path="res://data/attacks/cyclone_fists.tres" id="5_yb4cn"]
+[ext_resource type="Resource" path="res://data/attacks/hundred_fists.tres" id="6_q141h"]
+[ext_resource type="Resource" path="res://data/attacks/rush_step.tres" id="7_fsx5a"]
+[ext_resource type="Resource" path="res://data/attacks/slip_step.tres" id="8_22m3o"]
+[ext_resource type="Resource" path="res://data/attacks/iron_body.tres" id="9_6amun"]
+[ext_resource type="Resource" path="res://data/attacks/fighting_rhythm.tres" id="10_monme"]
+[ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_bum6i"]
+
+[sub_resource type="Resource" id="Resource_nj1lu"]
+script = ExtResource("1_t7782")
+id = &"fist_jab"
+display_name = "Jab"
+description = "The left, straight out."
+animation = &"fist_jab"
+speed_scale = 0.35100000000000003
+sound = &"charge_hit"
+damage_scale = 1.65
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 13.0
+stagger_power = 1.2
+knockback = 40.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 23.0
+arc_degrees = 48.0
+sweep = PackedFloat32Array()
+move_distance = 4.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.04
+camera_shake = 0.6
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_6p4tc"]
+script = ExtResource("1_t7782")
+id = &"fist_cross"
+display_name = "Cross"
+description = "The right, with your hip behind it."
+animation = &"fist_cross"
+speed_scale = 0.326
+sound = &"charge_hit"
+damage_scale = 2.0
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 17.0
+stagger_power = 1.5
+knockback = 50.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 23.0
+arc_degrees = 48.0
+sweep = PackedFloat32Array()
+move_distance = 5.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+camera_shake = 0.9
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_8r3es"]
+script = ExtResource("1_t7782")
+id = &"fist_hook"
+display_name = "Hook"
+description = "Round and short. It hits all who stand close."
+animation = &"fist_hook"
+speed_scale = 0.296
+sound = &"charge_hit"
+damage_scale = 2.7
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 28.0
+stagger_power = 1.9
+knockback = 100.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 23.0
+arc_degrees = 85.0
+sweep = PackedFloat32Array()
+move_distance = 4.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.07
+camera_shake = 1.5
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_mv8h4"]
+script = ExtResource("1_t7782")
+id = &"fist_body"
+display_name = "Body Blow"
+description = "Low, into the ribs, where the armor is thin."
+animation = &"fist_body"
+speed_scale = 0.28
+sound = &"charge_hit"
+damage_scale = 2.5
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 24.0
+armor_penetration = 0.4
+stagger_power = 1.8
+knockback = 40.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 23.0
+arc_degrees = 48.0
+sweep = PackedFloat32Array()
+move_distance = 7.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.06
+camera_shake = 1.2
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_dyltv"]
+script = ExtResource("1_t7782")
+id = &"fist_hammer"
+display_name = "Anvil Blow"
+description = "From above, like on an anvil."
+animation = &"fist_hammer"
+speed_scale = 0.292
+sound = &"charge_hit"
+damage_scale = 3.3
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 40.0
+stagger_power = 2.3
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 23.0
+arc_degrees = 48.0
+sweep = PackedFloat32Array()
+move_distance = 7.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.09
+camera_shake = 2.0
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_xwuyh"]
+script = ExtResource("1_t7782")
+id = &"fist_hammer"
+display_name = "Anvil Blow"
+description = "From above, like on an anvil."
+animation = &"fist_hammer"
+speed_scale = 0.292
+sound = &"charge_hit"
+damage_scale = 3.3
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 40.0
+stagger_power = 2.3
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 23.0
+arc_degrees = 48.0
+sweep = PackedFloat32Array()
+move_distance = 7.0
+move_frames = Vector2i(1, 3)
+buffer_from_frame = 1
+cancel_from_frame = 5
+hitstop = 0.09
+camera_shake = 2.0
+extra_share = -1.0
+
+[resource]
+script = ExtResource("11_bum6i")
+id = &"gauntlet"
+display_name = "Gauntlets"
+identity = "Fast fists: stay close, stop their blows, give them no rest."
+strengths = PackedStringArray("Very fast", "Stops foes that are about to strike", "Breaks a guard by many small blows")
+weaknesses = PackedStringArray("You have to be very close", "Arrows and spells find you on the way")
+aims = {
+&"control": 4,
+&"damage": 2,
+&"defense": 3,
+&"mobility": 4,
+&"reach": 1,
+&"speed": 5
+}
+two_handed = true
+clips = {
+&"back": &"fist_back",
+&"dodge": &"fist_dodge",
+&"draw": &"fist_draw",
+&"hit_heavy": &"fist_hit_heavy",
+&"hit_light": &"fist_hit_light",
+&"hold": &"fist_hold",
+&"hold_walk": &"fist_hold_walk",
+&"idle": &"fist_idle",
+&"left": &"fist_left",
+&"raise": &"fist_raise",
+&"right": &"fist_right",
+&"walk": &"fist_walk"
+}
+chains = {
+&"heavy": Array[ExtResource("1_t7782")]([SubResource("Resource_mv8h4"), SubResource("Resource_dyltv"), SubResource("Resource_xwuyh")]),
+&"light": Array[ExtResource("1_t7782")]([SubResource("Resource_nj1lu"), SubResource("Resource_6p4tc"), SubResource("Resource_8r3es")])
+}
+finishers = {
+"cyclone_fists": ExtResource("5_yb4cn"),
+"fighting_rhythm": ExtResource("10_monme"),
+"hammer_fist": ExtResource("3_ojbkg"),
+"hundred_fists": ExtResource("6_q141h"),
+"iron_body": ExtResource("9_6amun"),
+"rising_knuckle": ExtResource("4_1xswv"),
+"rush_step": ExtResource("7_fsx5a"),
+"slip_step": ExtResource("8_22m3o")
+}
+skills = PackedStringArray("hammer_fist", "rising_knuckle", "cyclone_fists", "hundred_fists", "rush_step", "slip_step", "iron_body", "fighting_rhythm")
+skill_rests = {
+"cyclone_fists": 8.0,
+"fighting_rhythm": 16.0,
+"hammer_fist": 5.0,
+"hundred_fists": 12.0,
+"iron_body": 15.0,
+"rising_knuckle": 7.0,
+"rush_step": 7.0,
+"slip_step": 7.0
+}
+skill_mana = {
+"cyclone_fists": 24.0,
+"fighting_rhythm": 24.0,
+"hammer_fist": 18.0,
+"hundred_fists": 34.0,
+"iron_body": 20.0,
+"rising_knuckle": 20.0,
+"rush_step": 15.0,
+"slip_step": 14.0
+}
+spare_skills = PackedStringArray()
+reserved_sequences = PackedStringArray()
+combo_grace = 0.45
+weapon_guard = true
+block_reduction = 0.6
+block_arc = 65.0
+shield_strength = 32.0
+shield_break_seconds = 4.0
+shield_regen = 12.0
+shield_regen_delay = 1.8
+block_poise_damage = 7.0
+block_move_scale = 0.45
+combat_speed_forward = 1.08
+combat_speed_strafe = 1.04
+combat_speed_back = 1.0

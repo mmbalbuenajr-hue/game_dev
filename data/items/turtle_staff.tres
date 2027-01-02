@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_staff_held.png" id="1_c0nrc"]
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_staff.png" id="2_0uqor"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_3y0ew"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_7xbn5"]
+
+[resource]
+script = ExtResource("3_3y0ew")
+id = &"turtle_staff"
+display_name = "Turtle Staff"
+description = "Very old, very calm, and never in a hurry."
+icon = ExtResource("2_0uqor")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"water": 4.5
+}
+weapon_class = ExtResource("4_7xbn5")
+held_texture = ExtResource("1_c0nrc")
+grip = Vector2(10, 18)
+aura = &"water"
+aura_tint = Color(0.30980393, 0.84705883, 0.8156863, 1)
+stow = &"back"

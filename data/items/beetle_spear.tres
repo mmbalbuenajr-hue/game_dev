@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_spear_held.png" id="1_wki10"]
+[ext_resource type="Texture2D" path="res://assets/art/items/beetle_spear.png" id="2_4npjo"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_qidtc"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_uuso1"]
+
+[resource]
+script = ExtResource("3_qidtc")
+id = &"beetle_spear"
+display_name = "Amber Beetle Spear"
+description = "The jaws close once they are in."
+icon = ExtResource("2_4npjo")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.4
+element = &"pierce"
+extra_damage = {
+&"earth": 4.3
+}
+weapon_class = ExtResource("4_uuso1")
+held_texture = ExtResource("1_wki10")
+grip = Vector2(7, 23)
+aura = &"earth"
+stow = &"back"

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_battleaxe_held.png" id="1_w1nnv"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jade_battleaxe.png" id="2_ogop6"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_8v3vv"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_xm4c2"]
+
+[resource]
+script = ExtResource("3_8v3vv")
+id = &"jade_battleaxe"
+display_name = "Jade Drake Battleaxe"
+description = "It fans you on the way up."
+icon = ExtResource("2_ogop6")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"wind": 5.5
+}
+weapon_class = ExtResource("4_xm4c2")
+held_texture = ExtResource("1_w1nnv")
+grip = Vector2(9, 12)
+aura = &"wind"
+aura_tint = Color(0.56078434, 0.8784314, 0.68235296, 1)
+stow = &"back"

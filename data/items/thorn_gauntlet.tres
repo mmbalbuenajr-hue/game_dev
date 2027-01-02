@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_gauntlet_held.png" id="1_pa1cy"]
+[ext_resource type="Texture2D" path="res://assets/art/items/thorn_gauntlet.png" id="2_6yikl"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_8ojrh"]
+[ext_resource type="Resource" path="res://data/weapon_classes/gauntlet.tres" id="4_xtlv0"]
+
+[resource]
+script = ExtResource("3_8ojrh")
+id = &"thorn_gauntlet"
+display_name = "Blood Thorn Gauntlets"
+description = "They hurt both ways. Only one way shows."
+icon = ExtResource("2_6yikl")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+extra_damage = {
+&"blood": 2.5
+}
+weapon_class = ExtResource("4_xtlv0")
+held_texture = ExtResource("1_pa1cy")
+grip = Vector2(6, 3)
+pair = true
+on_fists = true
+aura = &"blood"

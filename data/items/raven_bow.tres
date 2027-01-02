@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_bow_held.png" id="1_mnnup"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_bow.png" id="2_auyuq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_f8ioy"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_bow_stowed.png" id="4_lcxga"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_ti0vy"]
+
+[resource]
+script = ExtResource("3_f8ioy")
+id = &"raven_bow"
+display_name = "Raven Bow"
+description = "Two wings. It wants to follow the arrow."
+icon = ExtResource("2_auyuq")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 7.0
+element = &"pierce"
+extra_damage = {
+&"dark": 3.0
+}
+weapon_class = ExtResource("5_ti0vy")
+held_texture = ExtResource("1_mnnup")
+grip = Vector2(8, 15)
+bow = true
+string_at = Vector4(1, 1, 1, 25)
+aura = &"dark"
+stow = &"back"
+stowed_texture = ExtResource("4_lcxga")

@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/dawn_sword.tres" id="6_12aqj"]
 [ext_resource type="Resource" path="res://data/items/dawn_shield.tres" id="7_4jv3q"]
 [ext_resource type="Resource" path="res://data/items/dawn_greatsword.tres" id="8_ub6nx"]
+[ext_resource type="Resource" path="res://data/items/dawn_bow.tres" id="9_nleob"]
+[ext_resource type="Resource" path="res://data/items/dawn_staff.tres" id="10_v7h5m"]
+[ext_resource type="Resource" path="res://data/items/dawn_gauntlet.tres" id="11_6vx1m"]
+[ext_resource type="Resource" path="res://data/items/dawn_daggers.tres" id="12_12aqj"]
+[ext_resource type="Resource" path="res://data/items/dawn_spear.tres" id="13_4jv3q"]
+[ext_resource type="Resource" path="res://data/items/dawn_battleaxe.tres" id="14_7abw1"]
 
 [resource]
 script = ExtResource("5_6vx1m")
 id = &"dawn"
 display_name = "Dawn Herald"
 pieces = Array[ExtResource("1_vme3f")]([ExtResource("2_ub6nx"), ExtResource("3_nleob"), ExtResource("4_v7h5m")])
-weapons = Array[ExtResource("1_vme3f")]([ExtResource("6_12aqj"), ExtResource("7_4jv3q"), ExtResource("8_ub6nx")])
+weapons = Array[ExtResource("1_vme3f")]([ExtResource("6_12aqj"), ExtResource("7_4jv3q"), ExtResource("8_ub6nx"), ExtResource("9_nleob"), ExtResource("10_v7h5m"), ExtResource("11_6vx1m"), ExtResource("12_12aqj"), ExtResource("13_4jv3q"), ExtResource("14_7abw1")])
 element = &"holy"
 about = "She rides ahead of the sun, and the night runs from her."
 order = 9

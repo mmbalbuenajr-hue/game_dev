@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_battleaxe_held.png" id="1_8irlw"]
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_battleaxe.png" id="2_snksj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_lkcdt"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_kaslo"]
+
+[resource]
+script = ExtResource("3_lkcdt")
+id = &"turtle_battleaxe"
+display_name = "Turtle Battleaxe"
+description = "Half a shell. The other half is the shield."
+icon = ExtResource("2_snksj")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"water": 5.5
+}
+weapon_class = ExtResource("4_kaslo")
+held_texture = ExtResource("1_8irlw")
+grip = Vector2(8, 13)
+aura = &"water"
+aura_tint = Color(0.30980393, 0.84705883, 0.8156863, 1)
+stow = &"back"

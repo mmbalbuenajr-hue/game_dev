@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/reach.tres" id="1_scvx7"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_eq35t"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_adi7m"]
+
+[resource]
+script = ExtResource("2_eq35t")
+id = &"reach_discipline"
+display_name = "Reach Discipline"
+description = "Hold the spear farther back. For eight seconds your thrusts reach a little farther."
+input = &"skill"
+animation = &"reach_discipline"
+speed_scale = 0.381
+events = {
+1: [&"weapon"],
+5: [&"give"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 5
+cancel_from_frame = 6
+gives = ExtResource("1_scvx7")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "reach_discipline"

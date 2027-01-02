@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_spear_held.png" id="1_t0vkw"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_spear.png" id="2_aj0r0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_vj5t7"]
+[ext_resource type="Resource" path="res://data/weapon_classes/spear.tres" id="4_v1w4p"]
+
+[resource]
+script = ExtResource("3_vj5t7")
+id = &"raven_spear"
+display_name = "Raven Spear"
+description = "One wing, and a long way to fly."
+icon = ExtResource("2_aj0r0")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 7.4
+element = &"pierce"
+extra_damage = {
+&"dark": 3.2
+}
+weapon_class = ExtResource("4_v1w4p")
+held_texture = ExtResource("1_t0vkw")
+grip = Vector2(7, 23)
+aura = &"dark"
+stow = &"back"

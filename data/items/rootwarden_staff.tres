@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_staff_held.png" id="1_mlsi2"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_staff.png" id="2_wt6js"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_oprgs"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_fk8dt"]
+
+[resource]
+script = ExtResource("3_oprgs")
+id = &"rootwarden_staff"
+display_name = "Rootwarden Staff"
+description = "Put it in the ground overnight, and you have to pull hard in the morning."
+icon = ExtResource("2_wt6js")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 9.0
+weapon_class = ExtResource("4_fk8dt")
+held_texture = ExtResource("1_mlsi2")
+grip = Vector2(9, 19)
+stow = &"back"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_battleaxe_held.png" id="1_jfw4b"]
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_battleaxe.png" id="2_yxc3r"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_msf1g"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_40vml"]
+
+[resource]
+script = ExtResource("3_msf1g")
+id = &"alchemist_battleaxe"
+display_name = "Alchemist's Battleaxe"
+description = "It leaks a little. Aim away from friends."
+icon = ExtResource("2_yxc3r")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"poison": 5.5
+}
+weapon_class = ExtResource("4_40vml")
+held_texture = ExtResource("1_jfw4b")
+grip = Vector2(9, 15)
+aura = &"poison"
+stow = &"back"

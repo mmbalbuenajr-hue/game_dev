@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_battleaxe_held.png" id="1_3hisr"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_battleaxe.png" id="2_3e81a"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_dig8e"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_bdvy0"]
+
+[resource]
+script = ExtResource("3_dig8e")
+id = &"mushroom_battleaxe"
+display_name = "Mushroom Battleaxe"
+description = "It spreads."
+icon = ExtResource("2_3e81a")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"nature": 5.5
+}
+weapon_class = ExtResource("4_bdvy0")
+held_texture = ExtResource("1_3hisr")
+grip = Vector2(8, 15)
+aura = &"nature"
+aura_tint = Color(0.8392157, 0.89411765, 0.47843137, 1)
+stow = &"back"

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ram_bow_held.png" id="1_px3tn"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ram_bow.png" id="2_ll2sj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_8ivhg"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ram_bow_stowed.png" id="4_ibfkl"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_h7uvd"]
+
+[resource]
+script = ExtResource("3_8ivhg")
+id = &"ram_bow"
+display_name = "Ram Skull Bow"
+description = "Two horns of the same old ram, still angry."
+icon = ExtResource("2_ll2sj")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"bone": 4.0
+}
+weapon_class = ExtResource("5_h7uvd")
+held_texture = ExtResource("1_px3tn")
+grip = Vector2(10, 16)
+bow = true
+string_at = Vector4(1, 3, 1, 27)
+aura = &"bone"
+stow = &"back"
+stowed_texture = ExtResource("4_ibfkl")

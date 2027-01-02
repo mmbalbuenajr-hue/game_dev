@@ -8,13 +8,19 @@
 [ext_resource type="Resource" path="res://data/items/alchemist_sword.tres" id="6_d23b2"]
 [ext_resource type="Resource" path="res://data/items/alchemist_shield.tres" id="7_ptdp0"]
 [ext_resource type="Resource" path="res://data/items/alchemist_greatsword.tres" id="8_8alva"]
+[ext_resource type="Resource" path="res://data/items/alchemist_bow.tres" id="9_ro3j4"]
+[ext_resource type="Resource" path="res://data/items/alchemist_staff.tres" id="10_j02tg"]
+[ext_resource type="Resource" path="res://data/items/alchemist_gauntlet.tres" id="11_132ld"]
+[ext_resource type="Resource" path="res://data/items/alchemist_daggers.tres" id="12_d23b2"]
+[ext_resource type="Resource" path="res://data/items/alchemist_spear.tres" id="13_ptdp0"]
+[ext_resource type="Resource" path="res://data/items/alchemist_battleaxe.tres" id="14_rcriu"]
 
 [resource]
 script = ExtResource("5_132ld")
 id = &"alchemist"
 display_name = "Venom Alchemist"
 pieces = Array[ExtResource("1_14tdo")]([ExtResource("2_8alva"), ExtResource("3_ro3j4"), ExtResource("4_j02tg")])
-weapons = Array[ExtResource("1_14tdo")]([ExtResource("6_d23b2"), ExtResource("7_ptdp0"), ExtResource("8_8alva")])
+weapons = Array[ExtResource("1_14tdo")]([ExtResource("6_d23b2"), ExtResource("7_ptdp0"), ExtResource("8_8alva"), ExtResource("9_ro3j4"), ExtResource("10_j02tg"), ExtResource("11_132ld"), ExtResource("12_d23b2"), ExtResource("13_ptdp0"), ExtResource("14_rcriu")])
 element = &"poison"
 about = "He looked for a cure for everything. He found something else."
 order = 19

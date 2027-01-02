@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_whloe"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_efgxs"]
+
+[resource]
+script = ExtResource("1_whloe")
+id = &"astral_descent"
+display_name = "Astral Descent"
+description = "Call something down from the sky. It takes its time, and everybody sees where it will fall; but nothing stands up where it does."
+input = &"skill"
+animation = &"astral_descent"
+speed_scale = 0.35000000000000003
+events = {
+1: [&"weapon"],
+3: [&"glint", &"windup_peak"]
+}
+callout = "Astral Descent!"
+delivery = 3
+damage_scale = 5.2
+poise_damage = 72.0
+stagger_power = 3.4
+knockback = 170.0
+status_amounts = PackedFloat32Array()
+hunters_harm = 0.85
+hit_frames = PackedInt32Array(5)
+shape = 2
+reach = 36.0
+sweep = PackedFloat32Array()
+knock_category = &"throw"
+buffer_from_frame = 6
+cancel_from_frame = 7
+camera_shake = 4.5
+show = &"descent"
+extra_share = -1.0
+place_range = 180.0
+place_delay = 0.55
+can_haste = true
+finisher_sequence = "astral_descent"

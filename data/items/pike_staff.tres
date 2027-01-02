@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_staff_held.png" id="1_uwub6"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_staff.png" id="2_yt16d"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_d8bo8"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_jjfri"]
+
+[resource]
+script = ExtResource("3_d8bo8")
+id = &"pike_staff"
+display_name = "Pike Staff"
+description = "The river gave it teeth."
+icon = ExtResource("2_yt16d")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"water": 4.5
+}
+weapon_class = ExtResource("4_jjfri")
+held_texture = ExtResource("1_uwub6")
+grip = Vector2(9, 18)
+aura = &"water"
+aura_tint = Color(0.42352942, 0.76862746, 0.9411765, 1)
+stow = &"back"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_battleaxe_held.png" id="1_sug7l"]
+[ext_resource type="Texture2D" path="res://assets/art/items/steppe_battleaxe.png" id="2_df64n"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_vsn1n"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_27tr7"]
+
+[resource]
+script = ExtResource("3_vsn1n")
+id = &"steppe_battleaxe"
+display_name = "Steppe Battleaxe"
+description = "A long beard and a short temper."
+icon = ExtResource("2_df64n")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"wind": 5.5
+}
+weapon_class = ExtResource("4_27tr7")
+held_texture = ExtResource("1_sug7l")
+grip = Vector2(8, 15)
+aura = &"wind"
+stow = &"back"

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_yx58t"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_otnlm"]
+
+[resource]
+script = ExtResource("1_yx58t")
+id = &"whirling_blades"
+display_name = "Whirling Blades"
+description = "Arms out, and round. Everyone near you is cut up to five times."
+input = &"skill"
+animation = &"whirling_blades"
+speed_scale = 0.28300000000000003
+events = {
+1: [&"weapon"],
+2: [&"whoosh"],
+5: [&"whoosh"]
+}
+sound = &"blade_cut"
+callout = "Whirling Blades!"
+trail_frames = Vector2i(2, 7)
+trail_inner = 0.3
+trail_seconds = 0.1
+damage_scale = 1.2
+poise_damage = 20.0
+stagger_power = 1.6
+knockback = 50.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(2, 3, 4, 5, 6)
+shape = 2
+reach = 30.0
+arc_degrees = 60.0
+sweep = PackedFloat32Array()
+move_distance = 16.0
+move_frames = Vector2i(2, 7)
+buffer_from_frame = 7
+cancel_from_frame = 9
+hitstop = 0.02
+camera_shake = 0.8
+show = &"spin"
+show_size = 0.8
+extra_share = -1.0
+again_share = 0.8
+first_only = true
+finisher_sequence = "whirling_blades"

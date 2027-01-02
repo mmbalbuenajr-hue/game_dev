@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_jt1f8"]
+
+[resource]
+script = ExtResource("1_jt1f8")
+id = &"rhythm"
+display_name = "Fighting Rhythm"
+duration = 7.0
+shows = &"rallied"
+stats = {
+&"blow_haste": 0.25
+}

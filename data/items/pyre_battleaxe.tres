@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pyre_battleaxe_held.png" id="1_lkn2h"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pyre_battleaxe.png" id="2_ig3qx"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_aef8d"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_vcp7s"]
+
+[resource]
+script = ExtResource("3_aef8d")
+id = &"pyre_battleaxe"
+display_name = "Pyre Battleaxe"
+description = "It cut the wood for the fire they put him on."
+icon = ExtResource("2_ig3qx")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.3
+element = &"slash"
+extra_damage = {
+&"fire": 5.5
+}
+weapon_class = ExtResource("4_vcp7s")
+held_texture = ExtResource("1_lkn2h")
+grip = Vector2(8, 15)
+aura = &"fire"
+aura_tint = Color(1, 0.41568628, 0.14117648, 1)
+stow = &"back"

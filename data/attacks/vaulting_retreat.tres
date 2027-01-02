@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_t31ta"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_pb16s"]
+
+[resource]
+script = ExtResource("1_t31ta")
+id = &"vaulting_retreat"
+display_name = "Vaulting Retreat"
+description = "A high leap back. Your eyes stay on the foe."
+input = &"skill"
+animation = &"vaulting_retreat"
+speed_scale = 0.481
+events = {
+1: [&"weapon"],
+2: [&"whoosh"],
+5: [&"land"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 54.0
+move_frames = Vector2i(2, 4)
+move_angle = 180.0
+buffer_from_frame = 4
+cancel_from_frame = 6
+show = &"rush"
+extra_share = -1.0
+finisher_sequence = "vaulting_retreat"

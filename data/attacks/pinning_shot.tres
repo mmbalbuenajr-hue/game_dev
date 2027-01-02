@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_k4mmb"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_u45sb"]
+[ext_resource type="Resource" path="res://data/status/pinned.tres" id="3_brxdq"]
+
+[resource]
+script = ExtResource("1_k4mmb")
+id = &"pinning_shot"
+display_name = "Pinning Shot"
+description = "Low at their feet. The foe you hit is slow for a few seconds."
+input = &"skill"
+animation = &"pinning_shot"
+speed_scale = 0.28400000000000003
+events = {
+1: [&"weapon"]
+}
+sound = &"bow_shot"
+callout = "Stay there!"
+armor_sparks = true
+delivery = 1
+damage_scale = 1.6
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 16.0
+stagger_power = 1.6
+knockback = 10.0
+status_effects = Array[ExtResource("2_u45sb")]([ExtResource("3_brxdq")])
+status_amounts = PackedFloat32Array(1)
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+projectile_speed = 330.0
+projectile_range = 280.0
+show = &"arrow"
+show_size = 1.2
+extra_share = -1.0
+can_haste = true
+finisher_sequence = "pinning_shot"

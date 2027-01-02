@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/iron_body.tres" id="1_nh0dt"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_1pv7n"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_0ogtl"]
+
+[resource]
+script = ExtResource("2_1pv7n")
+id = &"iron_body"
+display_name = "Iron Body"
+description = "For five seconds most blows don't stop your fists, and they hurt a little less."
+input = &"skill"
+animation = &"iron_body"
+speed_scale = 0.423
+events = {
+1: [&"weapon"],
+2: [&"give", &"dust"]
+}
+callout = "Hit me!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+cancel_from_frame = 4
+gives = ExtResource("1_nh0dt")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "iron_body"

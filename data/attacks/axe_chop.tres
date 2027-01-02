@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ulvnb"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_xmj7h"]
+
+[resource]
+script = ExtResource("1_ulvnb")
+id = &"axe_chop"
+display_name = "Chop"
+description = "Like wood. It bites into armor."
+input = &"heavy"
+animation = &"axe_chop"
+speed_scale = 0.367
+events = {
+3: [&"whoosh"]
+}
+sound = &"club_slam"
+trail_frames = Vector2i(3, 5)
+trail_seconds = 0.16
+trail_arc = true
+armor_sparks = true
+damage_scale = 2.4
+poise_damage = 32.0
+armor_penetration = 0.4
+stagger_power = 2.1
+knockback = 70.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 37.0
+arc_degrees = 40.0
+sweep = PackedFloat32Array()
+move_distance = 8.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 5
+cancel_from_frame = 7
+hitstop = 0.1
+camera_shake = 2.4
+extra_share = -1.0

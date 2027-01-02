@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_c41l2"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_g5mp2"]
+
+[resource]
+script = ExtResource("1_c41l2")
+id = &"bow_aimed"
+display_name = "Aimed Shot"
+description = "Draw the bow to your cheek. Slower, but it flies faster and goes deep into armor."
+input = &"heavy"
+animation = &"bow_aimed"
+speed_scale = 0.259
+events = {
+2: [&"draw"]
+}
+sound = &"bow_shot"
+armor_sparks = true
+delivery = 1
+damage_scale = 2.7
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 20.0
+armor_penetration = 0.35
+stagger_power = 1.9
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+reach = 4.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 6
+hitstop = 0.03
+camera_shake = 1.2
+projectile_speed = 430.0
+projectile_range = 320.0
+show = &"arrow"
+show_size = 1.2
+extra_share = -1.0
+can_haste = true

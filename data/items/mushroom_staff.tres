@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_staff_held.png" id="1_avlip"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_staff.png" id="2_bx5yu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_a7kg6"]
+[ext_resource type="Resource" path="res://data/weapon_classes/staff.tres" id="4_s6m0s"]
+
+[resource]
+script = ExtResource("3_a7kg6")
+id = &"mushroom_staff"
+display_name = "Mushroom Staff"
+description = "It doesn't do magic. It just knows things under the ground."
+icon = ExtResource("2_bx5yu")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.800000000000001
+extra_damage = {
+&"nature": 4.5
+}
+weapon_class = ExtResource("4_s6m0s")
+held_texture = ExtResource("1_avlip")
+grip = Vector2(9, 21)
+aura = &"nature"
+aura_tint = Color(0.8392157, 0.89411765, 0.47843137, 1)
+stow = &"back"

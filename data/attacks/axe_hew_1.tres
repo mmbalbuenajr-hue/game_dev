@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_klf2s"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_k3neb"]
+
+[resource]
+script = ExtResource("1_klf2s")
+id = &"axe_hew_1"
+display_name = "Hew"
+description = "From your shoulder down across, through all of them."
+animation = &"axe_hew_1"
+speed_scale = 0.434
+events = {
+3: [&"whoosh"]
+}
+sound = &"execution"
+trail_frames = Vector2i(3, 6)
+trail_inner = 0.45
+armor_sparks = true
+damage_scale = 1.75
+poise_damage = 23.0
+stagger_power = 1.8
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3, 4, 5)
+reach = 36.0
+arc_degrees = 90.0
+sweep = PackedFloat32Array(14.1, -44.7, -90.3)
+move_distance = 8.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 4
+cancel_from_frame = 7
+hitstop = 0.08
+camera_shake = 1.9
+extra_share = -1.0

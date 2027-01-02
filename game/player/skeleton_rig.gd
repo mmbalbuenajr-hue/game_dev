@@ -221,6 +221,9 @@ func refresh() -> void:
 ## Shows an item in a hand (null clears it).
 func hold(sprite: Sprite2D, item: ItemData) -> void:
 	sprite.set_meta(&"item", item)
+	if _string and sprite == off_hand and (item == null or not item.bow):
+		_string.visible = false
+		_string_behind.visible = false
 	WeaponAura.dress(sprite, _behind_copies.get(sprite) as Sprite2D, item)
 	sprite.texture = (item.held_texture if item.held_texture else item.icon) if item else null
 	sprite.set_meta(&"grip", item.grip if item else Vector2.ZERO)
@@ -251,6 +254,8 @@ func stow(sword: ItemData, shield: ItemData) -> void:
 			(sword.held_texture if sword.held_texture else sword.icon)
 		sheath.set_meta(&"grip", sword.grip)
 		sheath.set_meta(&"back", sword.stow == &"back")
+		if sword.bow:
+			sheath.set_meta(&"grip", sheath.texture.get_size() * Vector2(0.3, 0.7))
 	if shield:
 		back_shield.texture = shield.held_texture if shield.held_texture else shield.icon
 	_place_stowed()
@@ -357,6 +362,14 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		sprite.transform = swing_transform(pose.x, pose.z, flip, sprite.get_meta(&"upright", false))
 		_set_behind(sprite, pose.y > 0.5)
 		return
+	if item and item.on_fists and source:
+		var how := source.fist(facing, sprite == off_hand)
+		sprite.transform = swing_transform(how.x, how.z, flip)
+		_set_behind(sprite, how.y > 0.5)
+		return
+	if item and item.bow and source and source.has_way():
+		_place_bow(sprite, grip)
+		return
 	if source and source.has_way() and item and item.kind == ItemData.Kind.WEAPON and not sprite.get_meta(&"centered", false):
 		var how := source.wielded(facing, sprite == off_hand, Vector2(size.x - grip.x, grip.y).length())
 		sprite.transform = swing_transform(how.x, how.z, flip)
@@ -403,6 +416,30 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 		return
 	# The far hand's item goes behind the body, the near hand's in front; turned away to the left the sword is before him too (Manny: it must be seen).
 	_set_behind(sprite, is_behind(hand) and facing != "north_west")
+
+
+var _string: BowString
+var _string_behind: BowString
+
+
+## The bow stands upright before him, or is seen from its edge; string and arrow are drawn (BowString).
+func _place_bow(sprite: Sprite2D, grip: Vector2) -> void:
+	var how := source.bow_way(facing)
+	sprite.flip_h = false
+	sprite.offset = -grip
+	sprite.transform = Transform2D(how[0], how[1], Vector2.ZERO)
+	_set_behind(sprite, how[2])
+	if _string == null:
+		_string = BowString.new()
+		add_child(_string)
+		_string_behind = BowString.new()
+		(get_node(behind_path) as Node2D).add_child(_string_behind)
+	var item := item_in(sprite)
+	var at := (sprite.get_parent() as Node2D).position
+	var ends := [at + sprite.transform * (Vector2(item.string_at.x, item.string_at.y) - grip), at + sprite.transform * (Vector2(item.string_at.z, item.string_at.w) - grip)]
+	for s: BowString in [_string, _string_behind]:
+		s.show_it((s == _string_behind) == bool(how[2]), ends[0], ends[1], (get_node(^"HandR") as Node2D).position, float(how[3]), at, item)
+	_string_behind.position = position - (get_node(behind_path) as Node2D).position
 
 
 ## The Shield Sweep: the shield goes round him, so it shows its face, its edge or its back by where the arm points, and passes before and behind him.

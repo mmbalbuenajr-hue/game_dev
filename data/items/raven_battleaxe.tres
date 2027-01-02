@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_battleaxe_held.png" id="1_y7pcy"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_battleaxe.png" id="2_peldo"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_jubxe"]
+[ext_resource type="Resource" path="res://data/weapon_classes/battleaxe.tres" id="4_qlhvb"]
+
+[resource]
+script = ExtResource("3_jubxe")
+id = &"raven_battleaxe"
+display_name = "Raven Battleaxe"
+description = "It comes down out of the sky, and it knows where."
+icon = ExtResource("2_peldo")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 9.600000000000001
+element = &"slash"
+extra_damage = {
+&"dark": 4.1000000000000005
+}
+weapon_class = ExtResource("4_qlhvb")
+held_texture = ExtResource("1_y7pcy")
+grip = Vector2(8, 14)
+aura = &"dark"
+stow = &"back"

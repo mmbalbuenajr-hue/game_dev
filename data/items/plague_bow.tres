@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_bow_held.png" id="1_svjpx"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_bow.png" id="2_ushqu"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_jh3nj"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_bow_stowed.png" id="4_8r460"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_dm0j2"]
+
+[resource]
+script = ExtResource("3_jh3nj")
+id = &"plague_bow"
+display_name = "Plague Doctor's Bow"
+description = "Thin and black. One hears nothing when it lets go."
+icon = ExtResource("2_ushqu")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"poison": 4.0
+}
+weapon_class = ExtResource("5_dm0j2")
+held_texture = ExtResource("1_svjpx")
+grip = Vector2(9, 15)
+bow = true
+string_at = Vector4(1, 1, 1, 26)
+aura = &"poison"
+stow = &"back"
+stowed_texture = ExtResource("4_8r460")

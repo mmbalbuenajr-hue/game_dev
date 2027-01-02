@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_gauntlet_held.png" id="1_a5lfp"]
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_gauntlet.png" id="2_ax61w"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ixl41"]
+[ext_resource type="Resource" path="res://data/weapon_classes/gauntlet.tres" id="4_0v2mm"]
+
+[resource]
+script = ExtResource("3_ixl41")
+id = &"storm_gauntlet"
+display_name = "Storm Gauntlets"
+description = "Clap once, and everybody is awake."
+icon = ExtResource("2_ax61w")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 3.8000000000000003
+extra_damage = {
+&"lightning": 1.9000000000000001
+}
+weapon_class = ExtResource("4_0v2mm")
+held_texture = ExtResource("1_a5lfp")
+grip = Vector2(6, 3)
+pair = true
+on_fists = true
+aura = &"lightning"

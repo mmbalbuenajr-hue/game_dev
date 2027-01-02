@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_bow_held.png" id="1_mown4"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_bow.png" id="2_4ck0i"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_n87ts"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_bow_stowed.png" id="4_uj83f"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_2syb3"]
+
+[resource]
+script = ExtResource("3_n87ts")
+id = &"rootwarden_bow"
+display_name = "Rootwarden Bow"
+description = "The tree gave this branch by itself."
+icon = ExtResource("2_4ck0i")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.0
+element = &"pierce"
+weapon_class = ExtResource("5_2syb3")
+held_texture = ExtResource("1_mown4")
+grip = Vector2(10, 15)
+bow = true
+string_at = Vector4(1, 1, 1, 27)
+stow = &"back"
+stowed_texture = ExtResource("4_uj83f")

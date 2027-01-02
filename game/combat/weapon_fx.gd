@@ -24,6 +24,9 @@ var _streak: float = -1.0
 var _mark: SpellGround
 var _mark_t: float = -1.0
 var _reach: float = 40.0
+var _gathers: bool = false ## the bow or the staff: something gathers until it flies
+var _from := Vector2.ZERO
+var _cross: Array[Array] = [] ## [angle, s since] of the daggers' thin cuts
 
 
 static func start(p: Player, a: AttackData) -> SkillFx:
@@ -35,6 +38,9 @@ func _begin() -> void:
 	z_index = 2
 	_reach = attack.reach * (1.0 + knight.boons.modifier(&"reach") if attack.shape == AttackData.Shape.LINE else 1.0)
 	_arcs = attack.show in [&"arc", &"spin"]
+	_gathers = attack.show in [&"arrow", &"bolt", &"lance", &"rune", &"sigil", &"descent"]
+	if attack.show == &"rift":
+		_from = global_position
 	if attack.show in [&"rush"]:
 		sound(&"dash_whoosh", -3.0)
 		dust(global_position - _way() * 4.0, 8, 13.0, -_way())
@@ -82,6 +88,10 @@ func _at_frame(f: int) -> void:
 				_thrust()
 			&"rise":
 				_rise()
+			&"cross":
+				_slit(attack.hit_frames.find(f))
+		if _gathers:
+			_lets_go()
 	if f == _last_hit() and attack.damage_scale > 0.0:
 		match attack.show:
 			&"slam":
@@ -103,6 +113,8 @@ func _at_frame(f: int) -> void:
 			&"give":
 				if attack.show == &"boon":
 					_call()
+			&"blink":
+				_vanish()
 			&"land":
 				_come_down()
 			&"step":
@@ -155,6 +167,54 @@ func _rise() -> void:
 		stones(at, 7, 0.9)
 	shine(aim * 14.0 + Vector2(0, -16), 1.0)
 	element_sound(-8.0)
+
+
+## A thin white cut across the foe, the second one crosses the first.
+func _slit(i: int) -> void:
+	_cross.append([-0.75 if i % 2 == 0 else 0.75, 0.0])
+	var at := global_position + aim * 18.0
+	fx().burst(stuff(), at + Vector2(0, 2), 9.0, aim.rotated(0.9 if i % 2 else -0.9), 0.55)
+	shine(aim * 16.0 + Vector2(0, -8), 0.6)
+	if i == attack.hit_frames.size() - 1:
+		element_sound(-11.0)
+
+
+## The arrow or the spell leaves him.
+func _lets_go() -> void:
+	var at := global_position + aim * 12.0
+	if attack.show == &"arrow":
+		var b := bow(13.0, 5.0, 0.9, 9.0, &"steel" if element == &"" else element)
+		b.place(position)
+		var tw := create_tween()
+		tw.tween_method(func(v: float) -> void:
+			if is_instance_valid(b):
+				b.fade(1.0 - v)
+				b.tell(&"outer", 13.0 + 12.0 * v), 0.0, 1.0, 0.16)
+		tw.tween_callback(b.queue_free)
+		for i in 4:
+			fx().gust(at + aim.orthogonal() * _rng.randf_range(-4, 4) + Vector2(0, 3), _rng.randf_range(6, 12), aim * _rng.randf_range(120.0, 200.0), 0.14, 12.0)
+		if element != &"":
+			fx().burst(element, at + Vector2(0, 3), 9.0, aim, 0.4 * attack.show_size)
+		dust(global_position - aim * 4.0, 3, 7.0, -aim)
+		return
+	var t := tip()
+	fx().burst(stuff() if element != &"" else &"holy", t[0], t[1], aim, 0.6)
+	wave(position, 5.0, 19.0, 0.3, 5.0)
+	shine(Vector2(0, -16), 1.0)
+	element_sound(-13.0)
+
+
+func _vanish() -> void:
+	for spot_: Vector2 in [_from, knight.global_position]:
+		fx().burst(stuff() if element != &"" else &"holy", spot_, 8.0, Vector2.ZERO, 1.0)
+		for i in 5:
+			var g := fx().gust(spot_ + Vector2((i - 2) * 3.0, 1), 2.0 + 2.0 * i, Vector2.ZERO, 0.3, 10.0)
+			g.vz = 90.0
+		SpellArc.wave(get_parent(), element if element != &"" else &"holy", position + spot_ - global_position, 4.0, 20.0, 0.32, 5.0)
+	for i in 6: # a few lights along the way he didn't walk
+		fx().puff(stuff() if element != &"" else &"holy", _from.lerp(knight.global_position, i / 6.0), 8.0, Vector2.ZERO, 0.4, 2.0)
+	sound(&"storm_field", -12.0)
+	element_sound(-11.0)
 
 
 func _where() -> Vector2:
@@ -251,11 +311,14 @@ func _step(delta: float) -> void:
 			&"heavy":
 				if now() < _first() - 1.0:
 					_draws_in(delta, 1.0 + now() / maxf(_first(), 1.0))
-			&"cast", &"loose":
-				if now() < _first():
-					_draws_in(delta, 0.8)
 			&"rush":
 				_flies(delta)
+		if _gathers and now() < _first() and now() > 1.0:
+			_draws_in(delta, 0.5 + 0.9 * now() / maxf(_first(), 1.0))
+	for c in _cross:
+		c[1] = float(c[1]) + delta
+	if not _cross.is_empty():
+		queue_redraw()
 	if _arcs:
 		_follow(delta)
 	if _streak >= 0.0:
@@ -274,6 +337,9 @@ func _draws_in(delta: float, much: float) -> void:
 		return
 	_line = 0.04 / much
 	var at := tip()
+	if attack.show == &"arrow":
+		var h := knight.rig.get_node(^"HandL") as Node2D
+		at = [Vector2(h.global_position.x, global_position.y + 2), global_position.y + 2 - h.global_position.y]
 	var a := Vector2.from_angle(_rng.randf() * TAU)
 	fx().gust(Vector2(at[0].x, at[0].y) + Vector2(a.x, 0) * 15.0, float(at[1]) - a.y * 15.0, -a * Vector2(70, 0), 0.18, 5.0)
 	fx().puff(stuff(), at[0], at[1], Vector2.ZERO, 0.3, 0.8 * much)
@@ -347,6 +413,8 @@ func _exit_tree() -> void:
 
 ## The thrust's streak: fine lines that run to the point and thin out from behind.
 func _draw() -> void:
+	for c in _cross:
+		_draw_slit(float(c[0]), float(c[1]) / 0.24)
 	if _streak < 0.0 or _streak > 0.26:
 		return
 	var k := _streak / 0.26
@@ -366,3 +434,22 @@ func _draw() -> void:
 			var p := aim * d + side * wide * (1.0 - 0.75 * on) + Vector2(0, -9)
 			draw_rect(Rect2(p.round(), Vector2.ONE), Color(tone, (1.0 - k) * (0.25 + 0.75 * on) * (1.0 - 0.6 * out)))
 			d += 1.0
+
+
+func _draw_slit(turn: float, k: float) -> void:
+	if k >= 1.0:
+		return
+	var c: Color = Elements.color(element) if element != &"" else Color("bcd0ea")
+	var middle := aim * 17.0 + Vector2(0, -9)
+	var way := Vector2(aim.orthogonal().x, aim.orthogonal().y * 0.75).rotated(turn)
+	var grown := minf(k * 6.0, 1.0)
+	for i in range(-15, 16):
+		var u := i / 15.0
+		if (u + 1.0) / 2.0 > grown or (u + 1.0) / 2.0 < smoothstep(0.35, 1.0, k):
+			continue
+		var wide := (1.0 - u * u) * 1.6 * (1.0 - k)
+		var p := middle + way * i * 1.05 + way.orthogonal() * (1.0 - u * u) * 2.5
+		draw_rect(Rect2(p.round(), Vector2.ONE), Color(Color.WHITE, 1.0 - 0.6 * k))
+		if wide > 0.6:
+			draw_rect(Rect2((p + way.orthogonal()).round(), Vector2.ONE), Color(c, 0.9 - 0.7 * k))
+			draw_rect(Rect2((p - way.orthogonal()).round(), Vector2.ONE), Color(c, 0.5 - 0.4 * k))

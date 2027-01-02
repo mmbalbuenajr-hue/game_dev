@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_bow_held.png" id="1_bm8gh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_bow.png" id="2_fo4dp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_6qv3b"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_bow_stowed.png" id="4_0h2td"]
+[ext_resource type="Resource" path="res://data/weapon_classes/bow.tres" id="5_prnt8"]
+
+[resource]
+script = ExtResource("3_6qv3b")
+id = &"deepsea_bow"
+display_name = "Deep Sea Bow"
+description = "The arms of something that lived deep down. They still pull."
+icon = ExtResource("2_fo4dp")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 6.0
+element = &"pierce"
+extra_damage = {
+&"water": 4.0
+}
+weapon_class = ExtResource("5_prnt8")
+held_texture = ExtResource("1_bm8gh")
+grip = Vector2(9, 16)
+bow = true
+string_at = Vector4(1, 3, 1, 27)
+aura = &"water"
+stow = &"back"
+stowed_texture = ExtResource("4_0h2td")
