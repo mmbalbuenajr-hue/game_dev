@@ -2,5 +2,5 @@ class_name GameVersion
 extends RefCounted
 ## Which build this is. Written by tools/set_version.py before a build goes out; the same in the Windows game, the web version and the project.
 
-const NUMBER := "0.1.230"
-const MADE := "01 JAN 2027 23:17" ## day and time, Singapore
+const NUMBER := "0.1.233"
+const MADE := "02 JAN 2027 14:42" ## day and time, Singapore
