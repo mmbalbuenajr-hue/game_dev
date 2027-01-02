@@ -7,7 +7,7 @@
 script = ExtResource("1_pof0p")
 id = &"shield_slam"
 display_name = "Shield Slam"
-description = "Deliver a powerful shield strike that interrupts enemies, inflicts significant poise damage, and briefly stuns susceptible targets."
+description = "Slam your shield down before you. It stops a foe that is about to strike, shakes its guard and stuns it for a moment."
 input = &"heavy"
 source = 1
 animation = &"shield_slam"

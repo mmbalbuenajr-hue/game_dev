@@ -1,11 +1,11 @@
 class_name KeysPage
 extends MenuPage
-## The keys he chooses himself (KeyMap): his ten skills and the ping. Enter or a click on a row, then the new key, alone or with Alt or Ctrl; the wheel's
+## The keys he chooses himself (KeyMap): his eight skills and the ping. Enter or a click on a row, then the new key, alone or with Alt or Ctrl; the wheel's
 ## click and the mouse's side buttons do as well. Two never share one: the other takes what is free. The last row brings the usual keys back.
 
 const ROW_H := 18.5
 const TOP := 26.0
-const RESET := 11
+const RESET := KeyMap.SKILLS + 1
 
 var selected: int = 0
 var listening: bool = false

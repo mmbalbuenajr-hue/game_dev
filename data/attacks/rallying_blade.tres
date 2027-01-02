@@ -8,7 +8,7 @@
 script = ExtResource("2_e3trw")
 id = &"rallying_blade"
 display_name = "Rallying Blade"
-description = "Rally yourself and nearby allies, temporarily increasing weapon damage and poise damage."
+description = "Strike your shield and raise your sword. For six seconds you and the hunters near you strike harder."
 input = &"skill"
 animation = &"rally_blade"
 speed_scale = 0.875

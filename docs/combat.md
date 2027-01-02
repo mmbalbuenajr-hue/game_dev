@@ -335,8 +335,8 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
     `windswept`; bone: `splintered` (armor 25% weaker), then bones shoot up under each; poison: `poisoned` 7 s, the pools boil twice more; water: a wave out
     to 60 px that throws back, `soaked` (slow).
 - **The action bar: skills on the keys** (Manny, 30 Dec: clicking combos was hard and cost too much stamina). On guard the bottom bar (`Hotbar`) turns over
-  from his things to his weapon's skills: `WeaponClass.skills` (finisher names in the order of the slots, see "The ten skills") on keys 1, 2, ... (`Player.use_skill(slot, toward)`, `skills()`, `skill_rest(slot)`, `can_use_skill(slot)`; signals `skill_used`,
-  `skill_refused`). **Each takes mana** (`skill_mana`: Slam 20, Crushing 18, Sweep 16, Crescent 18, Execution 35, Charge 15, Step 15, Bulwark 25, Guard 20, Rally 30; 100 in all, 6 a second come back, Mana Potion +50) **and rests** (`skill_rests`); too dear for him now it is dim blue, and the orb flares when he tries. Plain blows, blocking and dashes cost nothing: stamina is for running only (Manny, 1 Jan). Pressed during a plain blow a skill follows as soon as that has landed,
+  from his things to his weapon's skills: `WeaponClass.skills` (finisher names in the order of the slots, see "The eight skills") on keys 1, 2, ... (`Player.use_skill(slot, toward)`, `skills()`, `skill_rest(slot)`, `can_use_skill(slot)`; signals `skill_used`,
+  `skill_refused`). **Each takes mana** (`skill_mana`: Slam 20, Crushing 18, Crescent 18, Execution 35, Advance 15, Retreat 15, Bulwark 25, Rally 30: 176 of his 220; 6 a second come back, Mana Potion +50) **and rests** (`skill_rests`); too dear for him now it is dim blue, and the orb flares when he tries. Plain blows, blocking and dashes cost nothing: stamina is for running only (Manny, 1 Jan). Pressed during a plain blow a skill follows as soon as that has landed,
   during another skill when that lets go. Clicks are plain blows now, cheap (sword 5, shield 3), three in a row too: `finish_by_clicks` is off (the tests
   switch it on to reach finishers click by click). A new skill needs a place in `skills`, a rest, and a column in `skills.png` (`Hotbar.SKILL_COLUMNS`).
 - **Finishers**: the third input of each sequence `LLL LLH LHL LHH HLL HLH HHL HHH` is reserved
@@ -348,27 +348,26 @@ monster. `cc_resistance` cuts every duration first. Health and poise damage are 
   `cancel_from_frame` it starts at once. Otherwise it starts when the attack ends. The combo goes on
   if the next input comes within `combo_grace` (0.35 s) after an attack.
 
-## The ten skills
+## The eight skills
 
-Sword & Shield is the **balanced weapon** the others (bow, dagger, greatsword, staff: not made) will be measured by: good at everything, best at nothing. Keys 1 to 5 **strike**, Alt + 1 to 5 (slots 6 to 10) **help**:
-they move, guard or strengthen him and do no harm of their own, whatever element is in the sword. Mana (`WeaponClass.skill_mana`) and a rest each (`skill_rests`); order `WeaponClass.skills`. His aim is locked from the start; a dash or a
-fresh press of Shift breaks any of them off. Everything is in data: `data/attacks/<skill>.tres` (`AttackData`), the boons in `data/status/`. `tools/skills_builder.gd` makes 5 to 10 and sets the order, rests and words of all ten
-(tables `ORDER_OF_SKILLS`, `RESTS`, `WORDS`, `SLAM`, `PLAIN`, `READY`, `KINDS`, `BOONS`; files that exist are kept, `-- again` makes them anew).
+Sword & Shield is the **balanced weapon** the others are measured by (docs/weapons.md): good at everything, best at nothing but guarding. Keys 1 to 4 **attack**; Alt + 1 and 2 **move** him, Alt + 3 and 4 **strengthen** him, and
+those four do no harm of their own, whatever element is in the sword. Mana (`WeaponClass.skill_mana`) and a rest each (`skill_rests`); order `WeaponClass.skills`. His aim is locked from the start; a dash or a
+fresh press of Shift breaks any of them off. Everything is in data: `data/attacks/<skill>.tres` (`AttackData`), the boons in `data/status/`. `tools/skills_builder.gd` makes the later ones and sets the order, rests and words of all
+(tables `ORDER_OF_SKILLS`, `SPARE`, `RESTS`, `WORDS`, `SLAM`, `PLAIN`, `READY`, `KINDS`, `BOONS`; files that exist are kept, `-- again` makes them anew). File names and ids are the old ones (`crescent_slash`, `shield_charge`, `phantom_step`).
 
 | Slot | Skill (name in the class) | What it is for | Rest |
 |---|---|---|---|
 | 1 | Shield Slam (`HHH`) | stops whoever attacks: 1.2x shield, blunt, poise 34, 1 s stun. It strikes the ground before him (`ahead` 13, `reach` 34) | 5 s |
-| 2 | Crushing Slash (`HHL`) | opens armor: 1.6x sword, 20% weaker for 5 s | 6 s |
-| 3 | Shield Sweep (`HLH`) | makes room: 0.8x shield, half round him, throws everybody back | 5 s |
-| 4 | Crescent Slash (`HLL`) | harm to many: 1.8x sword, 210 degrees, hardly pushes | 6 s |
-| 5 | Execution (`execution`) | 2.2x sword; 3x if its poise is broken as the blade lands (`broken_scale`). 1.2 s, long before and after | 12 s |
-| 6 | Shield Charge (`charge`) | ~3 tiles forward, weak foes pushed aside, **no harm**; 30% less from blows from the front. Stopped by a wall and by who is too heavy (`stagger_resistance` over its `stagger_power`, bosses) | 7 s |
-| 7 | Phantom Step (`step`) | leaps 2 tiles back, his face to the foe; then 25% faster for 3 s (boon `swift`). Walls stop him, blows still hit him: the dash (Space) is what goes through blows | 8 s |
-| 8 | Iron Bulwark (`bulwark`) | boon for 4 s: 30% less harm, 25% steadier (light blows don't break off what he does) | 15 s |
-| 9 | Vengeful Guard (`guard`) | for 0.8 s a foe's blow from the front is stopped by 75%; the first gives him **Vengeance**: his next blow or skill that hits is 40% harder, for 4 s. He doesn't strike by himself. Nobody strikes: nothing | 10 s |
-| 10 | Rallying Blade (`rally`) | boon for 6 s to him and every hunter within 4 tiles: 15% more harm, 10% more to poise | 20 s |
+| 2 | Crushing Slash (`HHL`) | opens armor: 1.6x sword, 20% weaker for 5 s | 7 s |
+| 3 | Crescent Cleave (`HLL`) | harm to many: 1.8x sword, 210 degrees, pushes them off a little (105) | 6 s |
+| 4 | Execution (`execution`) | 2.2x sword; 3x if its poise is broken as the blade lands (`broken_scale`). 1.2 s, long before and after | 12 s |
+| 5 | Guardian's Advance (`charge`) | ~3 tiles forward, weak foes pushed aside, **no harm**; 30% less from blows from the front. Stopped by a wall and by who is too heavy (`stagger_resistance` over its `stagger_power`, bosses) | 8 s |
+| 6 | Tactical Retreat (`step`) | leaps 2 tiles back, his face to the foe; then 25% faster for 3 s (boon `swift`). Walls stop him, blows still hit him: the dash (Space) is what goes through blows | 8 s |
+| 7 | Iron Bulwark (`bulwark`) | boon for 4 s: 30% less harm, 25% steadier (light blows don't break off what he does) | 15 s |
+| 8 | Rallying Blade (`rally`) | boon for 6 s to him and every hunter within 4 tiles (not the one he duels with): 15% more harm, 10% more to poise | 20 s |
 
-The Pinning Thrust (`pin`: first foe in line, 1.7x sword, pierce, slower for 2.5 s) is made in all elements and kept in `finishers`, but not on the bar. So is the Vengeful Guard's old answer (`vengeful_counter*.tres`, `CounterSlash`).
+Made in all elements and kept, but not on the bar (`spare_skills`): **Shield Sweep** (`HLH`: 0.8x shield, throws everybody back), **Vengeful Guard** (`guard`: for 0.8 s a blow from the front is stopped by 75%; the first gives him
+**Vengeance**, his next blow that hits is 40% harder, for 4 s) and the **Pinning Thrust** (`pin`: first foe in line, 1.7x sword, pierce, slower for 2.5 s). So is the Vengeful Guard's old answer (`vengeful_counter*.tres`, `CounterSlash`).
 
 **Vengeance** (`StatusEffectData.stats.next_blow`, `Player.harm_more` / `boon_struck`): used up by the first of his blows that hits somebody; that one blow is harder on each foe once, not on each of its hits, nor in what an element does
 afterwards (fields, echoes). It adds to the Rallying Blade (15 + 40%), never more than `MOST_MORE` 75%. In co-op the guest tells the host with the hit. Looks: `VengefulReady`, the beating sword and the ring at his feet that runs out (`BoonAura`).

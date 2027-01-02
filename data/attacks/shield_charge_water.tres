@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_kgfdw")
 id = &"shield_charge_water"
-display_name = "Tide Charge"
+display_name = "Tide Advance"
 description = "Rush forward behind your shield and push weaker foes aside. You ride a wave. Foes you push are left wet and slow."
 input = &"skill"
 source = 1
@@ -17,7 +17,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Tide Charge!"
+callout = "Tide Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

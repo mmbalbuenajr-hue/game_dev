@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("2_dngxl")
 id = &"phantom_step_dark"
-display_name = "Shadow Step"
+display_name = "Shadow Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. You leave a shadow behind. Foes close to you are cursed: everything hurts them more."
 input = &"skill"
 animation = &"phantom_step"

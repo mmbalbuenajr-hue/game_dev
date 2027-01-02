@@ -649,7 +649,7 @@ func apply_crowd_control(category: StringName, duration: float, _source: Node = 
 		return 0.0
 	if data.is_boss and category in [&"stun", &"freeze"]:
 		return 0.0 # bosses are never stunned outright: they only take the hit's poise damage
-	var got := _cc.apply(category, duration, _now(), data.cc_resistance)
+	var got := _cc.apply(category, duration, _now(), data.resists(category))
 	if got <= 0.0:
 		return 0.0
 	if category in [&"stun", &"freeze"] and state != State.BROKEN:
@@ -752,7 +752,7 @@ func _apply_damage(amount: float, crit: bool = false) -> void:
 
 
 func _knockback(from: Vector2, strength: float, category: StringName = &"knockback") -> void:
-	var k := _cc.apply(category, strength, _now(), data.cc_resistance)
+	var k := _cc.apply(category, strength, _now(), data.resists(category))
 	if k > 0.0:
 		_knock = (global_position - from).normalized() * k
 
@@ -765,7 +765,7 @@ func _try_stagger(power: float) -> void:
 	var need := data.interrupt_resistance if state == State.ATTACK else data.stagger_resistance
 	if power < need:
 		return
-	var t := _cc.apply(&"stagger", data.stagger_time, _now(), data.cc_resistance)
+	var t := _cc.apply(&"stagger", data.stagger_time, _now(), data.resists(&"stagger"))
 	if t <= 0.0:
 		return
 	_interrupt()
@@ -823,7 +823,7 @@ func _speed_factor() -> float:
 	if state in [State.BROKEN, State.STUNNED] or statuses.has(&"root"):
 		return 0.0
 	var more := statuses.modifier(&"speed")
-	return maxf(1.0 + (more * (1.0 - clampf(data.cc_resistance, 0.0, 1.0)) if more < 0.0 else more), 0.1) # (what can't be held can't be slowed much either)
+	return maxf(1.0 + (more * (1.0 - data.resists(&"slow")) if more < 0.0 else more), 0.1) # (what can't be held can't be slowed much either)
 
 
 func _dominant_type(by_type: Dictionary) -> StringName:

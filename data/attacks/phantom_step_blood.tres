@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_yvhs7")
 id = &"phantom_step_blood"
-display_name = "Blood Step"
+display_name = "Blood Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. While you run, every foe you hit gives you a little health."
 input = &"skill"
 animation = &"phantom_step"

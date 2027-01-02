@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_48yl1")
 id = &"shield_charge_fire"
-display_name = "Fire Charge"
+display_name = "Fire Advance"
 description = "Rush forward behind your shield and push weaker foes aside. The heat drives foes farther away, bigger ones too."
 input = &"skill"
 source = 1
@@ -16,7 +16,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Fire Charge!"
+callout = "Fire Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.6

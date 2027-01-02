@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_3pey7")
 id = &"phantom_step_holy"
-display_name = "Sun Step"
+display_name = "Sun Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. The light heals you a little while you run."
 input = &"skill"
 animation = &"phantom_step"

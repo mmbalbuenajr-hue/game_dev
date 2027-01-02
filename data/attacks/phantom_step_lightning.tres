@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("2_sgu44")
 id = &"phantom_step_lightning"
-display_name = "Storm Step"
+display_name = "Storm Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. You leave sparks behind. Foes close to you get a shock and can hardly move for a moment."
 input = &"skill"
 animation = &"phantom_step"

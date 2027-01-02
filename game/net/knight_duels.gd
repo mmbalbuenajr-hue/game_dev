@@ -18,8 +18,9 @@ const FAR := 60.0 ## px: so near they stand when one asks the other to fight
 const HARM := 1.2 ## of what the blow would do to a monster
 const AFTER := 0.22 ## s nothing more gets through after a blow (monsters: Player.invulnerable_time)
 const FLINCH_REST := 1.5 ## s: he isn't thrown out of what he does more often than this
-const STUN := 0.7
-const STUN_REST := 7.0
+const STUN := 0.7 ## how long a full stun keeps him on his knee; again and again it gets shorter, then he is free of it for a while (Player.control)
+const SLOW := 1.2
+const STUN_REST := 1.8 ## s at least from one to the next, so he can always get up and away
 const HARD := 220.0 ## a blow with so much knockback (Shield Sweep) moves him a little
 
 static var now: KnightDuels
@@ -70,6 +71,14 @@ func rival() -> RemotePlayer:
 ## Is this knight in the middle of a duel (the count included)?
 static func fights(p: Player) -> bool:
 	return now != null and p != null and not p.remote and now.phase in [Phase.COUNT, Phase.FIGHT] and p == now._me()
+
+
+## Do these two fight each other now?
+func against(a: Player, b: Player) -> bool:
+	if not phase in [Phase.COUNT, Phase.FIGHT] or rival() == null or a == b:
+		return false
+	var two: Array[Player] = [_me(), rival().knight]
+	return a in two and b in two
 
 
 func is_free(p: Player) -> bool:
@@ -274,9 +283,11 @@ func _struck(harm: float, from: Vector2, how: Dictionary) -> void:
 		return
 	if bool(how.get("stun", false)) and _stun <= 0.0:
 		_stun = STUN_REST
-		p.fall_to_knee(STUN)
+		var down := p.control.apply(&"stun", STUN * float(how.get("much", 1.0)), Time.get_ticks_msec() / 1000.0)
+		if down > 0.0:
+			p.fall_to_knee(down)
 	if bool(how.get("slow", false)):
-		p.chill(1.2)
+		p.chill(p.control.apply(&"slow", SLOW * float(how.get("much", 1.0)), Time.get_ticks_msec() / 1000.0))
 
 
 ## Does a blow throw him out of what he does? Not every one: two blades would take turns at holding each other still.

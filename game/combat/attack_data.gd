@@ -68,6 +68,11 @@ enum Source { PRIMARY, SECONDARY }
 @export var status_effects: Array[StatusEffectData] = []
 @export var status_amounts: PackedFloat32Array = PackedFloat32Array()
 
+## x its harm, its poise damage and the time of its crowd control against another hunter, and x its harm against monsters (fine tuning: docs/weapons.md).
+@export_range(0.0, 3.0) var hunters_harm: float = 1.0
+@export_range(0.0, 3.0) var hunters_control: float = 1.0
+@export_range(0.0, 3.0) var monsters_harm: float = 1.0
+
 @export_group("Hit area")
 ## Frames on which the hit area is active. More than one frame = a multi-hit attack (each target can
 ## be hit once per listed frame).

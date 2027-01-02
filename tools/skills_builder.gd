@@ -1,5 +1,5 @@
 extends SceneTree
-## Puts Sword & Shield's skills 5 to 10 into the game, and the order, words and rests of all ten (docs/combat.md "Skills 5 to 10"): the clips' timing, his hands and blade in the skeleton, the
+## Puts Sword & Shield's later skills into the game, and the order, words and rests of all eight on the bar (docs/combat.md "Skills 5 to 10"): the clips' timing, his hands and blade in the skeleton, the
 ## attacks, what they give (boons), their twelve element forms and what the element does, and their places in the class. Run tools/make_skill_moves.py,
 ## tools/make_skeleton.py <clips> and tools/make_moves.py first, then an import. The clips have no pictures (CharacterRig draws him): their frames hold
 ## the guard's first picture. Data files that exist are kept (designer edits); `-- again` makes them all anew.
@@ -15,30 +15,33 @@ const ORDER: Array[StringName] = [&"fire", &"frost", &"lightning", &"earth", &"h
 ## The status an element's blows bring
 const BRINGS := {&"fire": "burning", &"frost": "chilled", &"lightning": "shocked", &"earth": "off_balance", &"holy": "", &"dark": "cursed", &"blood": "deep_wound",
 	&"nature": "held", &"wind": "windswept", &"bone": "splintered", &"poison": "poisoned", &"water": "soaked"}
-## The ten in the order of the bar, and how long each rests. ("pin", the Pinning Thrust, is made and kept for another weapon or a later choice, but isn't on the bar.)
-const ORDER_OF_SKILLS := ["HHH", "HHL", "HLH", "HLL", "execution", "charge", "step", "bulwark", "guard", "rally"]
-const RESTS := {"HHH": 5.0, "HHL": 6.0, "HLH": 5.0, "HLL": 6.0, "execution": 12.0, "charge": 7.0, "step": 8.0, "bulwark": 15.0, "guard": 10.0, "rally": 20.0, "pin": 5.0}
+## The eight in the order of the bar, and how long each rests. (SPARE: made and kept for a later choice, but not on the bar.)
+const ORDER_OF_SKILLS := ["HHH", "HHL", "HLL", "execution", "charge", "step", "bulwark", "rally"]
+const SPARE: Array[String] = ["HLH", "guard", "pin"]
+const RESTS := {"HHH": 5.0, "HHL": 7.0, "HLH": 5.0, "HLL": 6.0, "execution": 12.0, "charge": 8.0, "step": 8.0, "bulwark": 15.0, "guard": 10.0, "rally": 20.0, "pin": 5.0}
 ## And the mana each takes.
 const MANA := {"HHH": 20.0, "HHL": 18.0, "HLH": 16.0, "HLL": 18.0, "execution": 35.0, "charge": 15.0, "step": 15.0, "bulwark": 25.0, "guard": 20.0, "rally": 30.0, "pin": 15.0}
 ## The words of the first four, which have builders of their own.
 const WORDS := {
-	"shield_slam": "Deliver a powerful shield strike that interrupts enemies, inflicts significant poise damage, and briefly stuns susceptible targets.",
-	"crushing_slash": "Deliver a devastating sword slash that damages enemies and temporarily weakens their armor, increasing their vulnerability to subsequent attacks.",
-	"shield_sweep": "Sweep the shield across a wide frontal area, damaging and knocking back surrounding enemies to create breathing room.",
-	"crescent_slash": "Unleash a powerful sweeping sword attack that damages multiple enemies across a wide arc.",
+	"shield_slam": "Slam your shield down before you. It stops a foe that is about to strike, shakes its guard and stuns it for a moment.",
+	"crushing_slash": "A hard slanting cut that opens armor. For five seconds the foe's armor is weaker, whoever strikes it.",
+	"shield_sweep": "Sweep your shield round before you and throw everyone back.",
+	"crescent_slash": "Turn into the blow and sweep your sword in a wide arc. It hits every foe in front of you and pushes them back a little.",
 }
 ## The slam strikes the ground before him: how far its middle lies in front, and how far it reaches from there.
 const SLAM := Vector2(13.0, 34.0)
 
+const CLEAVE_PUSH := 105.0
+
 ## The six as they are with plain steel. (P = the sword, S = the shield supplies the harm.)
 const PLAIN := {
-	"charge": {"id": "shield_charge", "display_name": "Shield Charge", "source": 1, "callout": "Shield Charge!", "animation": &"shield_charge", "speed_scale": 0.9,
-		"description": "Rush forward behind your raised shield, pushing aside weaker enemies and reducing incoming frontal damage during the charge.",
+	"charge": {"id": "shield_charge", "display_name": "Guardian's Advance", "source": 1, "callout": "Make way!", "animation": &"shield_charge", "speed_scale": 0.9,
+		"description": "Rush forward behind your shield. Weaker foes are pushed aside, and blows from the front hurt you less. It does no harm.",
 		"events": {1: [&"shield_charge"], 3: [&"windup_peak", &"dust"]}, "hit_frames": [], "ram_frames": Vector2i(4, 9), "guard_frames": Vector2i(3, 10), "front_guard": 0.3,
 		"damage_scale": 0.0, "poise_damage": 0.0, "stagger_power": 2.2, "knockback": 280.0,
 		"shape": 0, "reach": 22.0, "arc_degrees": 70.0, "move_distance": 46.0, "move_frames": Vector2i(4, 11), "buffer_from_frame": 9, "cancel_from_frame": 12, "hitstop": 0.03, "camera_shake": 1.6},
-	"step": {"id": "phantom_step", "display_name": "Phantom Step", "source": 0, "callout": "", "animation": &"phantom_step", "speed_scale": 0.9,
-		"description": "Quickly retreat from danger while maintaining your combat posture, gaining a temporary movement speed increase after landing.",
+	"step": {"id": "phantom_step", "display_name": "Tactical Retreat", "source": 0, "callout": "", "animation": &"phantom_step", "speed_scale": 0.9,
+		"description": "Leap back with your eyes on the foe. After you land you move faster for three seconds.",
 		"events": {1: [&"phantom_step"], 3: [&"mark"], 6: [&"give"]}, "hit_frames": [], "damage_scale": 0.0, "poise_damage": 0.0, "shape": 2, "reach": 0.0,
 		"move_distance": 32.0, "move_angle": 180.0, "move_frames": Vector2i(3, 6), "buffer_from_frame": 4, "cancel_from_frame": 7},
 	"pin": {"id": "pinning_thrust", "display_name": "Pinning Thrust", "source": 0, "callout": "Pinning Thrust!", "animation": &"pin_thrust", "speed_scale": 0.925,
@@ -47,20 +50,20 @@ const PLAIN := {
 		"knockback": 20.0, "shape": 1, "reach": 50.0, "width": 6.0, "max_targets": 1, "move_distance": 8.0, "move_frames": Vector2i(4, 5), "buffer_from_frame": 6, "cancel_from_frame": 7,
 		"hitstop": 0.07, "camera_shake": 1.4, "armor_sparks": true, "trail_frames": Vector2i(4, 5), "trail_seconds": 0.12},
 	"bulwark": {"id": "iron_bulwark", "display_name": "Iron Bulwark", "source": 1, "callout": "Iron Bulwark!", "animation": &"iron_bulwark", "speed_scale": 0.95,
-		"description": "Reinforce your defenses, temporarily reducing incoming damage and increasing resistance to stagger.",
+		"description": "Stand like a wall. For four seconds everything hurts you less, and light blows don't stop what you do.",
 		"events": {1: [&"iron_bulwark"], 4: [&"give"]}, "hit_frames": [], "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "move_distance": 5.0, "move_angle": 180.0, "move_frames": Vector2i(1, 2),
 		"buffer_from_frame": 4, "cancel_from_frame": 7},
 	"execution": {"id": "execution", "display_name": "Execution", "source": 0, "callout": "Execution!", "animation": &"execution", "speed_scale": 0.71,
-		"description": "Deliver a devastating overhead sword strike that inflicts significantly increased damage against vulnerable and poise-broken enemies.",
+		"description": "One step and one great blow from above. It hits much harder when the foe's guard is broken. Take your time: it is slow.",
 		"events": {1: [&"execution"], 3: [&"windup_peak"]}, "hit_frames": [7], "damage_scale": 2.2, "broken_scale": 3.0, "damage_split": {&"slash": 1.0}, "poise_damage": 16.0, "stagger_power": 2.0,
 		"knockback": 110.0, "shape": 0, "reach": 34.0, "arc_degrees": 42.0, "move_distance": 20.0, "move_frames": Vector2i(4, 6), "buffer_from_frame": 9, "cancel_from_frame": 11,
 		"hitstop": 0.13, "camera_shake": 4.0, "armor_sparks": true},
 	"guard": {"id": "vengeful_guard", "display_name": "Vengeful Guard", "source": 1, "callout": "", "animation": &"vengeful_guard", "speed_scale": 0.64,
-		"description": "Enter a brief enhanced guarding stance. Successfully defending against an incoming attack empowers your next offensive strike.",
+		"description": "Guard for a moment. If a foe strikes you from the front, your next strike is stronger.",
 		"events": {1: [&"vengeful_guard"]}, "hit_frames": [], "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "guard_frames": Vector2i(2, 4), "front_guard": 0.75,
 		"buffer_from_frame": 4, "cancel_from_frame": 6},
 	"rally": {"id": "rallying_blade", "display_name": "Rallying Blade", "source": 0, "callout": "To arms!", "animation": &"rally_blade", "speed_scale": 0.875,
-		"description": "Rally yourself and nearby allies, temporarily increasing weapon damage and poise damage.",
+		"description": "Strike your shield and raise your sword. For six seconds you and the hunters near you strike harder.",
 		"events": {1: [&"rally_blade"], 6: [&"give"]}, "hit_frames": [], "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "gives_radius": 64.0, "move_distance": 4.0, "move_frames": Vector2i(1, 2),
 		"buffer_from_frame": 6, "cancel_from_frame": 8},
 }
@@ -73,32 +76,32 @@ const READY := {"id": "vengeful_ready", "display_name": "Vengeful Guard", "sourc
 ## skill -> element -> [name, words, what the attack has besides, the echo of the element (its `field`) or {}]
 const KINDS := {
 	"charge": { # (no harm: what the element does to those he pushes, or for him)
-		&"fire": ["Fire Charge", "The heat drives foes farther away, bigger ones too.", {"knockback": 300.0, "stagger_power": 2.6}, {}],
-		&"frost": ["Frost Charge", "Foes you push are chilled and slow.", {}, {"mark": "chilled"}],
-		&"lightning": ["Storm Charge", "Foes you push get a shock and can hardly move for a moment.", {}, {"mark": "shocked"}],
-		&"earth": ["Stone Charge", "You are as heavy as a rock: you push bigger foes too, and they lose their balance.", {"stagger_power": 3.2}, {"mark": "off_balance"}],
-		&"holy": ["Sun Charge", "The light blinds foes: blows from the front hurt you only half as much.", {"front_guard": 0.5}, {}],
-		&"dark": ["Shadow Charge", "Your shadow runs after you. Foes you push are cursed: everything hurts them more.", {}, {"mark": "cursed"}],
-		&"blood": ["Blood Charge", "Every foe you push gives you a little health.", {"gives_health": 3.0}, {}],
-		&"nature": ["Ivy Charge", "Roots hold the foes you push for a moment.", {"knockback": 200.0}, {"mark": "held"}],
-		&"wind": ["Gale Charge", "The wind carries you a little farther.", {"move_distance": 54.0}, {}],
-		&"bone": ["Bone Charge", "Splinters stick in the armor of foes you push and make it weaker.", {}, {"mark": "splintered"}],
-		&"poison": ["Venom Charge", "The bad air makes foes you push sick and slow.", {}, {"mark": "slowed"}],
-		&"water": ["Tide Charge", "You ride a wave. Foes you push are left wet and slow.", {"knockback": 300.0}, {"mark": "soaked"}],
+		&"fire": ["Fire Advance", "The heat drives foes farther away, bigger ones too.", {"knockback": 300.0, "stagger_power": 2.6}, {}],
+		&"frost": ["Frost Advance", "Foes you push are chilled and slow.", {}, {"mark": "chilled"}],
+		&"lightning": ["Storm Advance", "Foes you push get a shock and can hardly move for a moment.", {}, {"mark": "shocked"}],
+		&"earth": ["Stone Advance", "You are as heavy as a rock: you push bigger foes too, and they lose their balance.", {"stagger_power": 3.2}, {"mark": "off_balance"}],
+		&"holy": ["Sun Advance", "The light blinds foes: blows from the front hurt you only half as much.", {"front_guard": 0.5}, {}],
+		&"dark": ["Shadow Advance", "Your shadow runs after you. Foes you push are cursed: everything hurts them more.", {}, {"mark": "cursed"}],
+		&"blood": ["Blood Advance", "Every foe you push gives you a little health.", {"gives_health": 3.0}, {}],
+		&"nature": ["Ivy Advance", "Roots hold the foes you push for a moment.", {"knockback": 200.0}, {"mark": "held"}],
+		&"wind": ["Gale Advance", "The wind carries you a little farther.", {"move_distance": 54.0}, {}],
+		&"bone": ["Bone Advance", "Splinters stick in the armor of foes you push and make it weaker.", {}, {"mark": "splintered"}],
+		&"poison": ["Venom Advance", "The bad air makes foes you push sick and slow.", {}, {"mark": "slowed"}],
+		&"water": ["Tide Advance", "You ride a wave. Foes you push are left wet and slow.", {"knockback": 300.0}, {"mark": "soaked"}],
 	},
 	"step": { # (what it leaves where he stood, or what the boon has besides)
-		&"fire": ["Ember Step", "The heat takes cold and venom off you.", {}, {"washes": true}],
-		&"frost": ["Frost Step", "You leave frost behind. Foes close to you are chilled and slow.", {}, {"mark": "chilled"}],
-		&"lightning": ["Storm Step", "You leave sparks behind. Foes close to you get a shock and can hardly move for a moment.", {}, {"mark": "shocked"}],
-		&"earth": ["Stone Step", "The ground shakes where you stood. Foes close to you lose their balance.", {}, {"mark": "off_balance"}],
-		&"holy": ["Sun Step", "The light heals you a little while you run.", {}, {"stats": {&"speed": 0.25, &"heal": 2.5}}],
-		&"dark": ["Shadow Step", "You leave a shadow behind. Foes close to you are cursed: everything hurts them more.", {}, {"mark": "cursed"}],
-		&"blood": ["Blood Step", "While you run, every foe you hit gives you a little health.", {}, {"stats": {&"speed": 0.25, &"heal_hit": 1.5}}],
-		&"nature": ["Ivy Step", "Roots grow where you stood and hold foes close to you for a moment.", {}, {"mark": "held"}],
-		&"wind": ["Gale Step", "The wind carries you: you leap a little farther.", {"move_distance": 39.0}, {}],
-		&"bone": ["Bone Step", "You leave splinters behind. They make the armor of foes close to you weaker.", {}, {"mark": "splintered"}],
-		&"poison": ["Venom Step", "You leave bad air behind. Foes close to you become slow.", {}, {"mark": "slowed"}],
-		&"water": ["Tide Step", "You leave a splash behind. Foes close to you are wet and slow.", {}, {"mark": "soaked"}],
+		&"fire": ["Ember Retreat", "The heat takes cold and venom off you.", {}, {"washes": true}],
+		&"frost": ["Frost Retreat", "You leave frost behind. Foes close to you are chilled and slow.", {}, {"mark": "chilled"}],
+		&"lightning": ["Storm Retreat", "You leave sparks behind. Foes close to you get a shock and can hardly move for a moment.", {}, {"mark": "shocked"}],
+		&"earth": ["Stone Retreat", "The ground shakes where you stood. Foes close to you lose their balance.", {}, {"mark": "off_balance"}],
+		&"holy": ["Sun Retreat", "The light heals you a little while you run.", {}, {"stats": {&"speed": 0.25, &"heal": 2.5}}],
+		&"dark": ["Shadow Retreat", "You leave a shadow behind. Foes close to you are cursed: everything hurts them more.", {}, {"mark": "cursed"}],
+		&"blood": ["Blood Retreat", "While you run, every foe you hit gives you a little health.", {}, {"stats": {&"speed": 0.25, &"heal_hit": 1.5}}],
+		&"nature": ["Ivy Retreat", "Roots grow where you stood and hold foes close to you for a moment.", {}, {"mark": "held"}],
+		&"wind": ["Gale Retreat", "The wind carries you: you leap a little farther.", {"move_distance": 39.0}, {}],
+		&"bone": ["Bone Retreat", "You leave splinters behind. They make the armor of foes close to you weaker.", {}, {"mark": "splintered"}],
+		&"poison": ["Venom Retreat", "You leave bad air behind. Foes close to you become slow.", {}, {"mark": "slowed"}],
+		&"water": ["Tide Retreat", "You leave a splash behind. Foes close to you are wet and slow.", {}, {"mark": "soaked"}],
 	},
 	"pin": {
 		&"fire": ["Burning Needle", "The blade is so hot that the foe burns from inside. A moment later the fire breaks out.", {}, {"zone_tick": 0.5, "damage_scale": 0.35}],
@@ -173,7 +176,7 @@ const KINDS := {
 	},
 }
 const BOONS := {"bulwark": [&"bulwark", "Iron Bulwark", 4.0, {&"damage_taken": -0.3, &"stagger": 0.25}], "rally": [&"rallied", "Rallied", 6.0, {&"damage_dealt": 0.15, &"poise_dealt": 0.1}],
-	"guard": [&"vengeance", "Vengeance", 4.0, {&"next_blow": 0.4}], "step": [&"swift", "Phantom Step", 3.0, {&"speed": 0.25}]}
+	"guard": [&"vengeance", "Vengeance", 4.0, {&"next_blow": 0.4}], "step": [&"swift", "Tactical Retreat", 3.0, {&"speed": 0.25}]}
 ## The echo's first shape by skill
 const ECHO := {"pin": {"shape": 2, "reach": 12.0}, "execution": {"shape": 2, "reach": 26.0}}
 ## How far the Phantom Step's element reaches round the spot he leaves
@@ -210,6 +213,11 @@ func _initialize() -> void:
 				_form(skill, element, path, at)
 			wc.element_finishers["%s/%s" % [element, skill]] = load(at)
 	wc.skills = PackedStringArray(ORDER_OF_SKILLS)
+	wc.spare_skills = PackedStringArray(SPARE)
+	wc.identity = "Balanced: good at everything, best at nothing but standing firm."
+	wc.strengths = PackedStringArray(["The best guard of all", "Stops and stuns foes", "An answer to everything"])
+	wc.weaknesses = PackedStringArray(["Short reach", "Others hit harder"])
+	wc.aims = {&"damage": 3, &"speed": 3, &"defense": 5, &"mobility": 3, &"reach": 2, &"control": 4}
 	_save(wc, CLASS)
 	print("skills built")
 	quit()
@@ -227,6 +235,10 @@ func _first_four(wc: WeaponClass) -> void:
 		if sequence == "HHH":
 			all.append(load("res://data/attacks/storm_slam.tres") as AttackData)
 		for a in all:
+			if sequence == "HLL": # the Crescent Cleave: what it cuts is pushed off a little
+				a.display_name = a.display_name.replace("Crescent Slash", "Crescent Cleave")
+				a.callout = a.callout.replace("Crescent Slash", "Crescent Cleave")
+				a.knockback = maxf(a.knockback, CLEAVE_PUSH)
 			if sequence == "HHH":
 				a.ahead = SLAM.x
 				a.reach = SLAM.y

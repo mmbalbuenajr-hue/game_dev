@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_6edve")
 id = &"phantom_step_fire"
-display_name = "Ember Step"
+display_name = "Ember Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. The heat takes cold and venom off you."
 input = &"skill"
 animation = &"phantom_step"

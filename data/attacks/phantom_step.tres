@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("2_0j4s7")
 id = &"phantom_step"
-display_name = "Phantom Step"
-description = "Quickly retreat from danger while maintaining your combat posture, gaining a temporary movement speed increase after landing."
+display_name = "Tactical Retreat"
+description = "Leap back with your eyes on the foe. After you land you move faster for three seconds."
 input = &"skill"
 animation = &"phantom_step"
 speed_scale = 0.9

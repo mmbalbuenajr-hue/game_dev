@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_p6pra")
 id = &"shield_charge_earth"
-display_name = "Stone Charge"
+display_name = "Stone Advance"
 description = "Rush forward behind your shield and push weaker foes aside. You are as heavy as a rock: you push bigger foes too, and they lose their balance."
 input = &"skill"
 source = 1
@@ -17,7 +17,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Stone Charge!"
+callout = "Stone Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 3.2

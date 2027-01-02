@@ -1,10 +1,10 @@
 class_name KeyMap
 extends RefCounted
-## The keys the player may choose himself (the menu's Keys page): one for each of his ten skills, and the ping. Kept in GameSettings' file; what he never
+## The keys the player may choose himself (the menu's Keys page): one for each of his eight skills, and the ping. Kept in GameSettings' file; what he never
 ## touched keeps its usual key. Skills are asked for with `skill_of(event)`: Alt and Ctrl count (Alt + 1 isn't 1), Shift doesn't, for with it he blocks.
-## They are input actions too (skill_1 .. skill_10, ping), so everything that shows a key reads the right one.
+## They are input actions too (skill_1 .. skill_8, ping), so everything that shows a key reads the right one.
 
-const SKILLS := 10
+const SKILLS := 8
 const PING := &"ping"
 ## Alt and Ctrl by themselves can't be a key: they go with one. Esc leaves the menu and F-keys test.
 const NEVER: Array[Key] = [KEY_ALT, KEY_CTRL, KEY_SHIFT, KEY_META, KEY_ESCAPE, KEY_ENTER]
@@ -20,7 +20,7 @@ static func actions() -> Array[StringName]:
 	return out
 
 
-## 1 to 5, Alt + 1 to Alt + 5; the ping is a click on the wheel.
+## 1 to 4 for the attacks, Alt + 1 to Alt + 4 for the rest; the ping is a click on the wheel.
 static func usual(action: StringName) -> InputEvent:
 	if action == PING:
 		var click := InputEventMouseButton.new()
@@ -28,8 +28,8 @@ static func usual(action: StringName) -> InputEvent:
 		return click
 	var i := int(String(action).trim_prefix("skill_")) - 1
 	var key := InputEventKey.new()
-	key.physical_keycode = (KEY_1 + i % 5) as Key
-	key.alt_pressed = i >= 5
+	key.physical_keycode = (KEY_1 + i % 4) as Key
+	key.alt_pressed = i >= 4
 	return key
 
 

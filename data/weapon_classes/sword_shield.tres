@@ -163,6 +163,17 @@
 script = ExtResource("5_0ayhk")
 id = &"sword_shield"
 display_name = "Sword & Shield"
+identity = "Balanced: good at everything, best at nothing but standing firm."
+strengths = PackedStringArray("The best guard of all", "Stops and stuns foes", "An answer to everything")
+weaknesses = PackedStringArray("Short reach", "Others hit harder")
+aims = {
+&"control": 4,
+&"damage": 3,
+&"defense": 5,
+&"mobility": 3,
+&"reach": 2,
+&"speed": 3
+}
 chains = {
 &"heavy": [ExtResource("1_pg6sl"), ExtResource("2_woclw"), ExtResource("1_pg6sl")],
 &"light": [ExtResource("3_64c0j"), ExtResource("4_84rgo"), ExtResource("3_64c0j")]
@@ -346,14 +357,14 @@ element_finishers = {
 "wind/rally": ExtResource("120_ixge4"),
 "wind/step": ExtResource("143_thjbo")
 }
-skills = PackedStringArray("HHH", "HHL", "HLH", "HLL", "execution", "charge", "step", "bulwark", "guard", "rally")
+skills = PackedStringArray("HHH", "HHL", "HLL", "execution", "charge", "step", "bulwark", "rally")
 skill_rests = {
 "HHH": 5.0,
-"HHL": 6.0,
+"HHL": 7.0,
 "HLH": 5.0,
 "HLL": 6.0,
 "bulwark": 15.0,
-"charge": 7.0,
+"charge": 8.0,
 "execution": 12.0,
 "guard": 10.0,
 "pin": 5.0,
@@ -373,6 +384,7 @@ skill_mana = {
 "rally": 30.0,
 "step": 15.0
 }
+spare_skills = PackedStringArray("HLH", "guard", "pin")
 reserved_sequences = PackedStringArray("HHL", "HHH", "HLH", "HLL", "LLL", "LLH", "LHL", "LHH")
 combo_grace = 0.55
 combat_speed_forward = 1.0

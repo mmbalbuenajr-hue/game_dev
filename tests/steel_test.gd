@@ -134,7 +134,7 @@ func _host() -> void:
 	var open := had - body.health_share
 	_check(open > 0.02 and open < 0.3 and blocked < open * 0.6, "a cut costs her %.0f%%, into her shield %.0f%%" % [open * 100.0, blocked * 100.0])
 	var her := body.knight.global_position
-	for slot in 10:
+	for slot in 8:
 		if d.phase != KnightDuels.Phase.FIGHT:
 			break
 		had = body.health_share

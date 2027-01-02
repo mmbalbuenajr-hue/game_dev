@@ -59,13 +59,20 @@ func total_stats() -> Dictionary:
 	var totals := {}
 	for s: StringName in ItemData.STATS:
 		totals[s] = 0
-	for item: ItemData in _items.values():
+	for item: ItemData in _counting():
 		for s: StringName in ItemData.STATS:
 			totals[s] += item.stat(s)
 	var bonus := set_bonus_stats()
 	for s: StringName in ItemData.STATS:
 		totals[s] += int(bonus.get(s, 0))
 	return totals
+
+
+## What he wears that counts: a shield on his back behind a weapon for both hands doesn't.
+func _counting() -> Array:
+	var primary := get_item(ItemData.Slot.PRIMARY)
+	var both := primary and primary.weapon_class and primary.weapon_class.two_handed
+	return _items.values().filter(func(i: ItemData) -> bool: return not (both and i.slot == ItemData.Slot.SECONDARY))
 
 
 ## Does something he wears keep the cold out?

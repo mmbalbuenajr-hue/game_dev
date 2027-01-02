@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("2_25o7q")
 id = &"phantom_step_water"
-display_name = "Tide Step"
+display_name = "Tide Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. You leave a splash behind. Foes close to you are wet and slow."
 input = &"skill"
 animation = &"phantom_step"

@@ -48,6 +48,13 @@ extends Resource
 @export var stagger_time: float = 0.22
 ## Fraction (0..1) cut from every crowd control on it (stun, root, slow, knockback...). Bosses: high.
 @export_range(0.0, 1.0) var cc_resistance: float = 0.0
+## On top of that against one kind: {&"stun": 0.5, &"stagger", &"knockback", &"throw", &"pull", &"launch", &"slow", &"root", &"freeze"} (shares, 1 = can't be done to it).
+@export var control_resists: Dictionary = {}
+
+
+## The share of crowd control of `category` that it takes no harm from.
+func resists(category: StringName) -> float:
+	return 1.0 - (1.0 - clampf(cc_resistance, 0.0, 1.0)) * (1.0 - clampf(float(control_resists.get(category, 0.0)), 0.0, 1.0))
 ## Effect id -> resistance (0..1, 1 = immune), e.g. {&"bleeding": 0.5}.
 @export var status_resistances: Dictionary = {}
 ## Bosses ignore normal staggers (only a poise break interrupts them).

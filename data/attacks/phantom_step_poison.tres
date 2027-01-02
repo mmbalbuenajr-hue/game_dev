@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("2_4cljt")
 id = &"phantom_step_poison"
-display_name = "Venom Step"
+display_name = "Venom Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. You leave bad air behind. Foes close to you become slow."
 input = &"skill"
 animation = &"phantom_step"

@@ -7,7 +7,7 @@
 script = ExtResource("1_mq5m6")
 id = &"execution"
 display_name = "Execution"
-description = "Deliver a devastating overhead sword strike that inflicts significantly increased damage against vulnerable and poise-broken enemies."
+description = "One step and one great blow from above. It hits much harder when the foe's guard is broken. Take your time: it is slow."
 input = &"skill"
 animation = &"execution"
 speed_scale = 0.71

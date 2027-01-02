@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("2_dvinb")
 id = &"phantom_step_bone"
-display_name = "Bone Step"
+display_name = "Bone Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. You leave splinters behind. They make the armor of foes close to you weaker."
 input = &"skill"
 animation = &"phantom_step"

@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("2_0ybw4")
 id = &"phantom_step_frost"
-display_name = "Frost Step"
+display_name = "Frost Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. You leave frost behind. Foes close to you are chilled and slow."
 input = &"skill"
 animation = &"phantom_step"

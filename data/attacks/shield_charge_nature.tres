@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_fmt4t")
 id = &"shield_charge_nature"
-display_name = "Ivy Charge"
+display_name = "Ivy Advance"
 description = "Rush forward behind your shield and push weaker foes aside. Roots hold the foes you push for a moment."
 input = &"skill"
 source = 1
@@ -17,7 +17,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Ivy Charge!"
+callout = "Ivy Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

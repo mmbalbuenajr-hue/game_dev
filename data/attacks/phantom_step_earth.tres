@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("2_oiph0")
 id = &"phantom_step_earth"
-display_name = "Stone Step"
+display_name = "Stone Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. The ground shakes where you stood. Foes close to you lose their balance."
 input = &"skill"
 animation = &"phantom_step"

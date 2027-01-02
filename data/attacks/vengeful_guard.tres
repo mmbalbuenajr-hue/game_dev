@@ -8,7 +8,7 @@
 script = ExtResource("2_mwvap")
 id = &"vengeful_guard"
 display_name = "Vengeful Guard"
-description = "Enter a brief enhanced guarding stance. Successfully defending against an incoming attack empowers your next offensive strike."
+description = "Guard for a moment. If a foe strikes you from the front, your next strike is stronger."
 input = &"skill"
 source = 1
 animation = &"vengeful_guard"

@@ -10,6 +10,7 @@ extends Resource
 ##   "window": 8.0,             seconds after the last application before the count resets
 ##   "immunity": 6.0,           seconds of immunity once the steps run out (0 = keep the last step)
 ## }
+## Hunters in a duel have a tracker too (Player.control), so all weapons share one count on everybody.
 ## Categories not listed apply at full strength every time.
 
 @export var rules: Dictionary = {
@@ -17,6 +18,8 @@ extends Resource
 	&"stagger": {"steps": [1.0, 0.6, 0.3], "window": 3.0, "immunity": 2.0},
 	&"throw": {"steps": [1.0, 0.7, 0.45, 0.3], "window": 3.0, "immunity": 0.0},
 	&"knockback": {"steps": [1.0, 0.75, 0.5, 0.3], "window": 2.5, "immunity": 0.0},
+	&"pull": {"steps": [1.0, 0.7, 0.4, 0.2], "window": 4.0, "immunity": 0.0},
+	&"launch": {"steps": [1.0, 0.5], "window": 6.0, "immunity": 5.0},
 	&"slow": {"steps": [1.0, 0.75, 0.5], "window": 8.0, "immunity": 0.0},
 	&"root": {"steps": [1.0, 0.5], "window": 10.0, "immunity": 8.0},
 	&"freeze": {"steps": [1.0, 0.5], "window": 12.0, "immunity": 10.0},

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_xmv3a")
 id = &"crescent_slash"
-display_name = "Crescent Slash"
-description = "Unleash a powerful sweeping sword attack that damages multiple enemies across a wide arc."
+display_name = "Crescent Cleave"
+description = "Turn into the blow and sweep your sword in a wide arc. It hits every foe in front of you and pushes them back a little."
 animation = &"crescent_slash"
 speed_scale = 1.5
 events = {
@@ -16,14 +16,14 @@ events = {
 7: [&"dust"],
 9: [&"dust"]
 }
-callout = "Crescent Slash!"
+callout = "Crescent Cleave!"
 damage_scale = 1.8
 damage_split = {
 &"slash": 1.0
 }
 poise_damage = 18.0
 stagger_power = 1.8
-knockback = 35.0
+knockback = 105.0
 status_amounts = PackedFloat32Array()
 hit_frames = PackedInt32Array(7, 8, 9, 10)
 reach = 36.0

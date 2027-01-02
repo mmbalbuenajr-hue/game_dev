@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("2_sdpek")
 id = &"phantom_step_nature"
-display_name = "Ivy Step"
+display_name = "Ivy Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. Roots grow where you stood and hold foes close to you for a moment."
 input = &"skill"
 animation = &"phantom_step"

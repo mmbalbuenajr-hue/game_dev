@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_ibwje")
 id = &"swift"
-display_name = "Shadow Step"
+display_name = "Shadow Retreat"
 duration = 3.0
 look = &"dark"
 stats = {

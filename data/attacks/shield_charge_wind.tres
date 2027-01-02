@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_anvgy")
 id = &"shield_charge_wind"
-display_name = "Gale Charge"
+display_name = "Gale Advance"
 description = "Rush forward behind your shield and push weaker foes aside. The wind carries you a little farther."
 input = &"skill"
 source = 1
@@ -16,7 +16,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Gale Charge!"
+callout = "Gale Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

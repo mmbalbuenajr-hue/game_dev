@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_eso7i")
 id = &"shield_charge_dark"
-display_name = "Shadow Charge"
+display_name = "Shadow Advance"
 description = "Rush forward behind your shield and push weaker foes aside. Your shadow runs after you. Foes you push are cursed: everything hurts them more."
 input = &"skill"
 source = 1
@@ -17,7 +17,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Shadow Charge!"
+callout = "Shadow Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

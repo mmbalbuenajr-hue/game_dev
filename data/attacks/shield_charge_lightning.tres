@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_cuboj")
 id = &"shield_charge_lightning"
-display_name = "Storm Charge"
+display_name = "Storm Advance"
 description = "Rush forward behind your shield and push weaker foes aside. Foes you push get a shock and can hardly move for a moment."
 input = &"skill"
 source = 1
@@ -17,7 +17,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Storm Charge!"
+callout = "Storm Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

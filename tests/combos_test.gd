@@ -126,14 +126,14 @@ func _press(key: Key, alt: bool = false, shift: bool = false) -> InputEventKey:
 
 func _keys() -> void:
 	KeyMap.reset()
-	_check(KeyMap.skill_of(_press(KEY_1)) == 0 and KeyMap.skill_of(_press(KEY_5)) == 4 and KeyMap.skill_of(_press(KEY_1, true)) == 5 and KeyMap.skill_of(_press(KEY_5, true)) == 9, "1 to 5, Alt + 1 to 5")
-	_check(KeyMap.skill_of(_press(KEY_6)) == -1 and KeyMap.skill_of(_press(KEY_0)) == -1, "6 to 0 are no skills any more")
+	_check(KeyMap.skill_of(_press(KEY_1)) == 0 and KeyMap.skill_of(_press(KEY_4)) == 3 and KeyMap.skill_of(_press(KEY_1, true)) == 4 and KeyMap.skill_of(_press(KEY_4, true)) == 7, "1 to 4, Alt + 1 to 4")
+	_check(KeyMap.skill_of(_press(KEY_5)) == -1 and KeyMap.skill_of(_press(KEY_5, true)) == -1 and KeyMap.skill_of(_press(KEY_0)) == -1, "5 to 0 are no skills any more")
 	_check(KeyMap.skill_of(_press(KEY_2, false, true)) == 1, "also while he holds Shift to block")
-	_check(KeyMap.label(&"skill_7") == "Alt+2" and KeyMap.label(&"ping") == "Wheel", "their names")
-	_check(KeyMap.bind(&"skill_6", _press(KEY_Z)) == &"" and KeyMap.skill_of(_press(KEY_Z)) == 5 and KeyMap.skill_of(_press(KEY_1, true)) == -1, "a key he chose")
+	_check(KeyMap.label(&"skill_6") == "Alt+2" and KeyMap.label(&"ping") == "Wheel", "their names")
+	_check(KeyMap.bind(&"skill_5", _press(KEY_Z)) == &"" and KeyMap.skill_of(_press(KEY_Z)) == 4 and KeyMap.skill_of(_press(KEY_1, true)) == -1, "a key he chose")
 	_check(KeyMap.bind(&"skill_1", _press(KEY_2)) == &"skill_2" and KeyMap.skill_of(_press(KEY_2)) == 0 and KeyMap.skill_of(_press(KEY_1)) == 1, "two change places")
 	KeyMap.load_and_apply()
-	_check(KeyMap.skill_of(_press(KEY_Z)) == 5, "kept for the next time")
+	_check(KeyMap.skill_of(_press(KEY_Z)) == 4, "kept for the next time")
 	_check(not KeyMap.fits(_press(KEY_ALT)) and not KeyMap.fits(_press(KEY_ESCAPE)) and KeyMap.fits(_press(KEY_G)), "not every key will do")
 	KeyMap.reset()
 	player.set_combat_stance(true, false)
@@ -141,7 +141,7 @@ func _keys() -> void:
 	player.rest_skills()
 	player._reacting = 0.0
 	player._unhandled_input(_press(KEY_1, true))
-	_check(player.current_attack() == player.skills()[5], "Alt + 1 on guard: skill 6")
+	_check(player.current_attack() == player.skills()[4], "Alt + 1 on guard: skill 5")
 	player.cancel_attack()
 	var page: KeysPage = null
 	for p in (root.find_child("SettingsMenu", true, false) as SettingsMenu).pages:

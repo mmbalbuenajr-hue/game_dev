@@ -1,7 +1,7 @@
 class_name WeaponClass
 extends Resource
 ## How a weapon class fights (designer-editable .tres in data/weapon_classes/): Sword & Shield now,
-## Bow and Dagger later. The Player reads it from the primary weapon (ItemData.weapon_class) and maps
+## seven more planned (docs/weapons.md). The Player reads it from the primary weapon (ItemData.weapon_class) and maps
 ## the combat inputs to it, so a new class only needs a new resource (and, where its rules differ, a
 ## ComboController / attack delivery of its own); nothing assumes three hits or two inputs.
 ##
@@ -15,6 +15,17 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String = ""
+## What it is good for, and what not, for the menu (easy English, one line each).
+@export var identity: String = ""
+@export var strengths: PackedStringArray = PackedStringArray()
+@export var weaknesses: PackedStringArray = PackedStringArray()
+## What it aims at beside the others, 1 to 5 (docs/weapons.md; words for the menu and a measure for testing, no rule reads them).
+@export var aims: Dictionary = {&"damage": 3, &"speed": 3, &"defense": 3, &"mobility": 3, &"reach": 3, &"control": 3}
+## Both hands are on it: no shield in the other (it stays on his back and gives him nothing meanwhile).
+@export var two_handed: bool = false
+## Clips of its own for what every hunter does on guard: {&"idle": &"great_idle", &"walk": .., &"back", &"left", &"right", &"raise", &"hold",
+## &"hold_walk", &"hit_light", &"hit_heavy", &"dodge", &"draw"}. What isn't here is the Sword & Shield's (STANCE).
+@export var clips: Dictionary = {}
 @export var inputs: Dictionary = {&"attack": &"light", &"attack_heavy": &"heavy"}
 ## Letter used for each input in combo sequences ("L", "H").
 @export var input_letters: Dictionary = {&"light": "L", &"heavy": "H"}
@@ -31,6 +42,8 @@ extends Resource
 @export var skills: PackedStringArray = PackedStringArray()
 @export var skill_rests: Dictionary = {}
 @export var skill_mana: Dictionary = {}
+## Skills made for it that aren't on the bar (names in `finishers`): kept for a later choice.
+@export var spare_skills: PackedStringArray = PackedStringArray()
 ## Do three clicks in the right order do a finisher as well? (Off: skills are on the keys, the third click is a plain blow.)
 @export var finish_by_clicks: bool = false
 ## Every sequence that has (or will have) a finisher; others just restart the chain.
@@ -38,8 +51,16 @@ extends Resource
 ## Seconds after an attack ends during which the next input still continues the combo.
 @export var combo_grace: float = 0.35
 
+@export_group("Balance")
+## x the harm of everything it does: to another hunter (KnightFoe), to monsters, to bosses. For fine tuning only; a single attack has its own (AttackData).
+@export_range(0.1, 3.0) var against_hunters: float = 1.0
+@export_range(0.1, 3.0) var against_monsters: float = 1.0
+@export_range(0.1, 3.0) var against_bosses: float = 1.0
+
 @export_group("Defense")
 @export var can_block: bool = true
+## He guards with the weapon itself: no shield needed, and a broken guard leaves him all his skills that need none.
+@export var weapon_guard: bool = false
 ## Fraction of a blocked hit's damage the block stops.
 @export_range(0.0, 1.0) var block_reduction: float = 0.8
 ## Degrees each side of his facing that the shield covers.
@@ -65,6 +86,30 @@ extends Resource
 @export var combat_speed_forward: float = 0.6
 @export var combat_speed_strafe: float = 0.6
 @export var combat_speed_back: float = 0.6
+
+
+## The eight skills by what they are for (docs/weapons.md): 1 to 4 strike, 5 and 6 move him and 7 and 8 strengthen him, without harm.
+enum Role { STRIKE, MOVE, AID }
+const ROLES: Array[Role] = [Role.STRIKE, Role.STRIKE, Role.STRIKE, Role.STRIKE, Role.MOVE, Role.MOVE, Role.AID, Role.AID]
+const ROLE_NAMES := {Role.STRIKE: "Attack", Role.MOVE: "Movement", Role.AID: "Strength"}
+## What every hunter does on guard, as the Sword & Shield does it.
+const STANCE := {&"idle": &"combat_idle", &"walk": &"combat_walk", &"back": &"combat_walk_back", &"left": &"combat_strafe_left", &"right": &"combat_strafe_right",
+	&"raise": &"block_raise", &"hold": &"block_hold", &"hold_walk": &"block_walk", &"hit_light": &"block_hit_light", &"hit_heavy": &"block_hit_heavy", &"dodge": &"combat_dodge", &"draw": &"weapon_draw"}
+
+
+static func role_of(slot: int) -> Role:
+	return ROLES[clampi(slot, 0, ROLES.size() - 1)]
+
+
+## The name of its clip for `what` (STANCE), without the facing.
+func clip(what: StringName) -> String:
+	return String(clips.get(what, STANCE[what]))
+
+
+## x the harm of an attack of it against `target`.
+func against(target: Node) -> float:
+	var m := target as Monster
+	return 1.0 if m == null else against_hunters if m is KnightFoe else against_bosses if m.data.is_boss else against_monsters
 
 
 ## The attack for `input` at combo `position` (wraps to the chain's last entry).

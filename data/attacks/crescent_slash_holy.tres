@@ -24,7 +24,7 @@ damage_split = {
 }
 poise_damage = 18.0
 stagger_power = 1.8
-knockback = 35.0
+knockback = 105.0
 status_amounts = PackedFloat32Array()
 hit_frames = PackedInt32Array(7, 8, 9, 10)
 reach = 36.0

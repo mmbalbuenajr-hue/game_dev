@@ -77,6 +77,11 @@ static func hit(target: Monster, attack: AttackData, weapon: ItemData, source: N
 		(source as Player).harm_more(attack, target) if boons else 0.0, boons.modifier(&"armor_pierce") if boons else 0.0)
 	h.source = source
 	h.from = from
+	var fine := attack.hunters_harm if target is KnightFoe else attack.monsters_harm
+	if weapon and source is Player and (source as Player).weapon_class():
+		fine *= (source as Player).weapon_class().against(target)
+	if fine != 1.0:
+		h.scale_by(fine)
 	target.receive_hit(h, from)
 	if boons:
 		(source as Player).boon_struck(target)

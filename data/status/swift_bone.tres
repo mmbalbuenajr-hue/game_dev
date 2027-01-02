@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_a3rfy")
 id = &"swift"
-display_name = "Bone Step"
+display_name = "Bone Retreat"
 duration = 3.0
 look = &"bone"
 stats = {

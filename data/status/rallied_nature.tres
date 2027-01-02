@@ -10,6 +10,6 @@ duration = 6.0
 look = &"nature"
 stats = {
 &"damage_dealt": 0.15,
-&"poise_dealt": 0.1,
-&"mana_regen": 6.0
+&"mana_regen": 6.0,
+&"poise_dealt": 0.1
 }

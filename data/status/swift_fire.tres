@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_lhscn")
 id = &"swift"
-display_name = "Ember Step"
+display_name = "Ember Retreat"
 duration = 3.0
 look = &"fire"
 stats = {

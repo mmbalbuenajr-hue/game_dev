@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_xs2jk")
 id = &"shield_charge_blood"
-display_name = "Blood Charge"
+display_name = "Blood Advance"
 description = "Rush forward behind your shield and push weaker foes aside. Every foe you push gives you a little health."
 input = &"skill"
 source = 1
@@ -16,7 +16,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Blood Charge!"
+callout = "Blood Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

@@ -115,7 +115,7 @@ func _run() -> void:
 			match randi() % 9:
 				0, 1: p.combat_input(&"light", aim)
 				2: p.combat_input(&"heavy", aim)
-				3, 4: p.use_skill(randi() % 10, aim)
+				3, 4: p.use_skill(randi() % 8, aim)
 				5: p.dash(way)
 				6: p.set_combat_stance(randf() < 0.75, randf() < 0.5)
 				7, 8:

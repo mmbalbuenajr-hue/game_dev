@@ -7,7 +7,7 @@
 script = ExtResource("1_kryh2")
 id = &"shield_sweep"
 display_name = "Shield Sweep"
-description = "Sweep the shield across a wide frontal area, damaging and knocking back surrounding enemies to create breathing room."
+description = "Sweep your shield round before you and throw everyone back."
 input = &"heavy"
 source = 1
 animation = &"shield_sweep"

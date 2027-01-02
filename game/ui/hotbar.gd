@@ -4,7 +4,7 @@ extends Control
 ## knight), and under the plate the long thin gauge of his stamina (in the saddle the animal's): green, ember red while he is winded. Its ten slots hold two things:
 ## - normally the first 10 inventory slots (keys 1-0, with counts). The selected one glows, its item's name shows for a moment; left-click selects,
 ##   right-click equips; a slot can be dragged (to the bag, to the bonfire's panel). A water carrier shows how full it is as a blue bar.
-## - in combat stance his weapon's skills (WeaponClass.skills, Player.use_skill): their keys are KeyMap's (1 to 5, Alt + 1 to 5, or what he chose); painted for the element in his sword; a
+## - in combat stance his weapon's skills (WeaponClass.skills, Player.use_skill): four attacks, two to move, two that strengthen him, a plain plate between the groups (SKILL_SLOTS); their keys are KeyMap's (1 to 4, Alt + 1 to 4, or what he chose); painted for the element in his sword; a
 ##   shadow and a number while one rests; hover for what it does. Slots without a skill are behind iron bars.
 ## Going from one to the other the slots turn over, one after the other, and the skull's eyes begin to glow.
 ## Art: assets/art/ui/hud/frame/ (tools/make_action_bar_art.py), FINE px for one of the screen's, drawn smoothly; items keep their own pixels (_items).
@@ -20,6 +20,7 @@ const CENTRES := {"health": Vector2(35.1, 70.6), "mana": Vector2(356.2, 70.6)}
 const GAUGE := Rect2(77.5, 91.0, 236, 9) ## the stamina gauge
 const HOLLOW := Rect2(89.5, 92.9, 212, 5.2) ## what is filled of it
 const EYES: Array[Vector2] = [Vector2(27.2, 37.6), Vector2(42.8, 37.6)]
+const SKILL_SLOTS: Array[int] = [0, 1, 2, 3, 5, 6, 8, 9] ## the slot of each of the eight skills
 const NAME_SECONDS := 2.0
 const TURN := 0.24 ## s one slot takes to turn over
 const LATE := 0.035 ## s each begins after the one before
@@ -106,7 +107,7 @@ func _bind() -> void:
 		return
 	_player.inventory.selected_changed.connect(func(_i: int) -> void: _name_time = NAME_SECONDS)
 	_player.skill_refused.connect(func(i: int) -> void:
-		_refused_slot = i
+		_refused_slot = slot_of(i)
 		_short = _player.skill_rest(i).x <= 0.0 and _player.mana < _player.skill_mana(i)
 		_refused = 0.25)
 	if shows_skills():
@@ -118,6 +119,15 @@ func shows_skills() -> bool:
 	if _bag == null:
 		_bag = get_tree().get_first_node_in_group(&"inventory_screen") as Control
 	return _player != null and _player.combat_stance and not _player.skills().is_empty() and not (_bag and _bag.is_visible_in_tree())
+
+
+## The skill in slot `slot` (-1: none), and the slot of a skill.
+static func skill_in(slot: int) -> int:
+	return SKILL_SLOTS.find(slot)
+
+
+static func slot_of(skill: int) -> int:
+	return SKILL_SLOTS[skill] if skill >= 0 and skill < SKILL_SLOTS.size() else -1
 
 
 ## s till the last slot has turned.
@@ -142,7 +152,8 @@ func _process(delta: float) -> void:
 	var n := _player.skills().size()
 	for i in SLOTS:
 		_ready_flash[i] = maxf(_ready_flash[i] - delta, 0.0)
-		var resting := i < n and _player.skill_rest(i).x > 0.0
+		var k := skill_in(i)
+		var resting := k >= 0 and k < n and _player.skill_rest(k).x > 0.0
 		if _was_resting[i] and not resting:
 			_ready_flash[i] = 0.4
 		_was_resting[i] = resting
@@ -231,7 +242,8 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if shows_skills():
 		if mb.button_index == MOUSE_BUTTON_LEFT: # (the mouse is down here: he strikes the way he faces)
-			_player.use_skill(i, _player.global_position + Player.facing_vector(_player.facing) * 60.0)
+			if skill_in(i) >= 0:
+				_player.use_skill(skill_in(i), _player.global_position + Player.facing_vector(_player.facing) * 60.0)
 			accept_event()
 	elif mb.button_index == MOUSE_BUTTON_LEFT:
 		_player.inventory.select(i)
@@ -315,16 +327,17 @@ func _draw() -> void:
 			draw_texture_rect(_tex["slot_selected" if i == _player.inventory.selected else "slot"], Rect2(-half, half * 2.0), false)
 			continue
 		var box := Rect2(-half - Vector2.ONE, half * 2.0 + Vector2(2, 2))
-		if i >= skills.size() or skills[i] == null:
+		var k := skill_in(i)
+		if k < 0 or k >= skills.size() or skills[k] == null:
 			draw_texture_rect(_tex["slot_sealed"], box, false, Color(0.72, 0.7, 0.68))
 			continue
-		var pressed := _player.current_attack() == skills[i]
+		var pressed := _player.current_attack() == skills[k]
 		draw_texture_rect(_tex["slot_skill"], box, false, Color(1.25, 1.15, 1.0) if pressed or i == _hover else Color.WHITE)
 		var face := Rect2(-10.2, -10.2, 20.4, 20.4)
-		var can := _player.can_use_skill(i)
-		var rest := _player.skill_rest(i)
-		var shade := Color(1.18, 1.18, 1.18) if can or rest.x > 0.0 else Color(0.4, 0.45, 0.68) if _player.mana < _player.skill_mana(i) else Color(0.5, 0.38, 0.36)
-		draw_texture_rect_region(sheet_of(_player.weapon_class().skills[i]), face.grow(-0.6) if pressed else face, skill_region(i), shade)
+		var can := _player.can_use_skill(k)
+		var rest := _player.skill_rest(k)
+		var shade := Color(1.18, 1.18, 1.18) if can or rest.x > 0.0 else Color(0.4, 0.45, 0.68) if _player.mana < _player.skill_mana(k) else Color(0.5, 0.38, 0.36)
+		draw_texture_rect_region(sheet_of(_player.weapon_class().skills[k]), face.grow(-0.6) if pressed else face, skill_region(k), shade)
 		if rest.x > 0.0:
 			_shadow(face, rest.x / maxf(rest.y, 0.01))
 	draw_set_transform(Vector2.ZERO)
@@ -396,12 +409,13 @@ func _draw_items() -> void:
 		if not _side(i)[1]:
 			draw_stack(_items, Rect2(at, Vector2(SLOT, SLOT)), inv.get_stack(i), get_theme_font(&"font", &"Label"))
 			_word(_items, at + Vector2(3, 9), str((i + 1) % 10), 9, COUNT if chosen else NUMBER)
-		elif i < skills.size() and skills[i]:
-			var rest := _player.skill_rest(i).x
+		elif skill_in(i) >= 0 and skill_in(i) < skills.size() and skills[skill_in(i)]:
+			var k := skill_in(i)
+			var rest := _player.skill_rest(k).x
 			if rest > 0.0:
 				var words := str(ceili(rest)) if rest >= 1.0 else "%.1f" % rest
 				_word(_items, Vector2(-HAND.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0, 5), words, 14, Color("f3e3c0"))
-			var key := KeyMap.label(StringName("skill_%d" % (i + 1)))
+			var key := KeyMap.label(StringName("skill_%d" % (k + 1)))
 			var big := 9 if key.length() < 3 else 7
 			while big > 5 and HAND.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > SLOT + 1.0:
 				big -= 1
@@ -429,10 +443,11 @@ func _draw_glow() -> void:
 		var turning := sin(t * PI)
 		if turning > 0.01:
 			_glow.draw_texture_rect(soft, r.grow(7.0), false, Color(color, 0.32 * turning))
-		if t >= 1.0 and i < _player.skills().size():
+		var k := skill_in(i)
+		if t >= 1.0 and k >= 0 and k < _player.skills().size():
 			if _ready_flash[i] > 0.0:
 				_glow.draw_texture_rect(soft, r.grow(6.0), false, Color(color.lightened(0.3), _ready_flash[i] / 0.4 * 0.7))
-			if _player.current_attack() == _player.skills()[i]:
+			if _player.current_attack() == _player.skills()[k]:
 				_glow.draw_texture_rect(soft, r.grow(8.0), false, Color(color, 0.2))
 
 
@@ -453,8 +468,8 @@ func _draw_words() -> void:
 		_middle(Vector2(orb_rect(_hover_orb).get_center().x, orb_rect(_hover_orb).get_center().y + 4), "%d / %d" % [ceili(has.x), roundi(has.y)], 11, TEXT)
 		return
 	if shows_skills():
-		if _hover >= 0:
-			_skill_words(_hover, top)
+		if skill_in(_hover) >= 0:
+			_skill_words(skill_in(_hover), top)
 		return
 	var item := _player.inventory.selected_item()
 	if item and _name_time > 0.0:
@@ -467,12 +482,12 @@ func _draw_words() -> void:
 func _skill_words(i: int, bottom: float) -> void:
 	var skills := _player.skills()
 	if i >= skills.size() or skills[i] == null:
-		_middle(Vector2(slot_rect(i).get_center().x, bottom), "Not learned yet", 11, DIM)
+		_middle(Vector2(slot_rect(slot_of(i)).get_center().x, bottom), "Not learned yet", 11, DIM)
 		return
 	var w := 176.0
 	var words := HAND.get_multiline_string_size(skills[i].description, HORIZONTAL_ALIGNMENT_LEFT, w - 14, 10)
 	var h := words.y + 23.0
-	var x := clampf(slot_rect(i).get_center().x - w / 2.0, 60.0, size.x - w - 60.0)
+	var x := clampf(slot_rect(slot_of(i)).get_center().x - w / 2.0, 60.0, size.x - w - 60.0)
 	var r := Rect2(x, bottom - h - 2.0, w, h)
 	_items.draw_rect(r, Color("0c0a09", 0.95))
 	_items.draw_rect(r.grow(-1.5), Color("7a5f34"), false, 0.5)

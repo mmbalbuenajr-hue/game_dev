@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("2_r5388")
 id = &"shield_charge_holy"
-display_name = "Sun Charge"
+display_name = "Sun Advance"
 description = "Rush forward behind your shield and push weaker foes aside. The light blinds foes: blows from the front hurt you only half as much."
 input = &"skill"
 source = 1
@@ -16,7 +16,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Sun Charge!"
+callout = "Sun Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

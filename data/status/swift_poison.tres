@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_r78pk")
 id = &"swift"
-display_name = "Venom Step"
+display_name = "Venom Retreat"
 duration = 3.0
 look = &"poison"
 stats = {

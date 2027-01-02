@@ -2041,8 +2041,8 @@ func _menu_checks(menu: SettingsMenu) -> void:
 	menu.show_page(4)
 	var moves := (menu.current_page() as ComboPage).moves()
 	var skills := moves.filter(func(m: Array) -> bool: return m[2])
-	_check(moves.size() == 14 and skills.map(func(m: Array) -> String: return m[0]) == ["HHH", "HHL", "HLH", "HLL", "execution", "charge", "step", "bulwark", "guard", "rally"]
-		and skills.all(func(m: Array) -> bool: return m[1] != null), "the skills page: four attacks and the ten skills, by their keys")
+	_check(moves.size() == 12 and skills.map(func(m: Array) -> String: return m[0]) == ["HHH", "HHL", "HLL", "execution", "charge", "step", "bulwark", "rally"]
+		and skills.all(func(m: Array) -> bool: return m[1] != null), "the skills page: four attacks and the eight skills, by their keys")
 	_check((moves[0][1] as AttackData).description != "" and (skills[0][1] as AttackData).description != "", "each with a description")
 	await _shot("08c_combos")
 	menu.show_page(5)
@@ -4673,7 +4673,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	_check(bar.shows_skills() and bar.turned(0) > bar.turned(4) and bar.turned(9) == 0.0, "on guard the slots turn over, one after the other")
 	await create_timer(0.7).timeout
 	_check(bar.turned(9) == 1.0, "till all are round")
-	_check(player.skills().map(func(a: AttackData) -> StringName: return a.id).slice(0, 4) == [&"shield_slam", &"crushing_slash", &"shield_sweep", &"crescent_slash"], "skills 1 to 4 in their order (5 to 10: tests/skills_test.gd)")
+	_check(player.skills().map(func(a: AttackData) -> StringName: return a.id).slice(0, 4) == [&"shield_slam", &"crushing_slash", &"crescent_slash", &"execution"], "skills 1 to 4 in their order (5 to 8: tests/skills_test.gd)")
 	player.stamina = player.max_stamina
 	player.mana = player.max_mana
 	press.call(KEY_1)
@@ -4681,7 +4681,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	var all_ten := 0.0
 	for i in player.skills().size():
 		all_ten += player.skill_mana(i)
-	_check(player.skills().size() == 10 and player.max_mana >= all_ten, "his mana is enough for all ten skills once (%.0f of %.0f)" % [all_ten, player.max_mana])
+	_check(player.skills().size() == 8 and player.max_mana >= all_ten, "his mana is enough for all eight skills once (%.0f of %.0f)" % [all_ten, player.max_mana])
 	_check(player.mana <= player.max_mana - 19.0 and player.skill_mana(0) == 20.0, "it takes mana (%.0f left)" % player.mana)
 	_check(player.skill_rest(0).x > 4.0 and player.skill_rest(1).x == 0.0, "it rests now, the others don't")
 	press.call(KEY_4)
@@ -4707,8 +4707,9 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	_check(player.mana > 7.0 and player.mana < 10.0, "mana comes back by itself (%.1f)" % player.mana)
 	player.mana = player.max_mana
 	var whole := wc.skills
-	wc.skills = whole.slice(0, 4)
-	press.call(KEY_7)
+	_check(Hotbar.skill_in(4) == -1 and Hotbar.skill_in(7) == -1 and Hotbar.skill_in(9) == 7, "a plain plate stands between attacks, movement and strength")
+	wc.skills = whole.slice(0, 3)
+	press.call(KEY_4)
 	_check(not player.is_attacking() and player.inventory.selected == 2, "an empty slot does nothing")
 	wc.skills = whole
 	player.skill_refused.disconnect(hears)
@@ -4737,7 +4738,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	await create_timer(0.45).timeout
 	_check(player.can_use_skill(0), "and after its rest it is there again")
 	player._shield_broken = 2.0
-	_check(not player.can_use_skill(0) and not player.can_use_skill(2) and (player.skill_rest(3).x > 0.0 or player.can_use_skill(3)), "no shield skills with a broken shield")
+	_check(not player.can_use_skill(0) and not player.can_use_skill(4) and (player.skill_rest(3).x > 0.0 or player.can_use_skill(3)), "no shield skills with a broken shield")
 	player.restore_shield()
 	# the element in the sword
 	player.equipment.equip(load("res://data/items/furnace_sword.tres") as ItemData)

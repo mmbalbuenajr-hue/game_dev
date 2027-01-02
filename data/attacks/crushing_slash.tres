@@ -8,7 +8,7 @@
 script = ExtResource("1_pmvj5")
 id = &"crushing_slash"
 display_name = "Crushing Slash"
-description = "Deliver a devastating sword slash that damages enemies and temporarily weakens their armor, increasing their vulnerability to subsequent attacks."
+description = "A hard slanting cut that opens armor. For five seconds the foe's armor is weaker, whoever strikes it."
 animation = &"crushing_slash"
 speed_scale = 1.562
 events = {

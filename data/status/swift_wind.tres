@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_q4uaw")
 id = &"swift"
-display_name = "Gale Step"
+display_name = "Gale Retreat"
 duration = 3.0
 look = &"wind"
 stats = {

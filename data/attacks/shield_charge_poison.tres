@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_4wl3b")
 id = &"shield_charge_poison"
-display_name = "Venom Charge"
+display_name = "Venom Advance"
 description = "Rush forward behind your shield and push weaker foes aside. The bad air makes foes you push sick and slow."
 input = &"skill"
 source = 1
@@ -17,7 +17,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Venom Charge!"
+callout = "Venom Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

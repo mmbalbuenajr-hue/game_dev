@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_y835s")
 id = &"shield_charge"
-display_name = "Shield Charge"
-description = "Rush forward behind your raised shield, pushing aside weaker enemies and reducing incoming frontal damage during the charge."
+display_name = "Guardian's Advance"
+description = "Rush forward behind your shield. Weaker foes are pushed aside, and blows from the front hurt you less. It does no harm."
 input = &"skill"
 source = 1
 animation = &"shield_charge"
@@ -16,7 +16,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Shield Charge!"
+callout = "Make way!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

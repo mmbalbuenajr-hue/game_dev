@@ -29,7 +29,7 @@ func icon() -> String:
 func hint() -> String:
 	if _class == null:
 		return "Equip a sword to see its moves."
-	return "Click four times, one after another. What each blow does depends on the ones before it." if rows_of_four else "Press R to draw your weapons, then the key of a skill."
+	return "Click four times, one after another. What each blow does depends on the ones before it." if rows_of_four else _class.identity if _class.identity != "" else "Press R to draw your weapons, then the key of a skill."
 
 
 func keys() -> Array:
@@ -87,7 +87,7 @@ func _draw() -> void:
 		text_mid("No weapon with combos in hand", size / 2.0, DIM)
 		return
 	var y := 20.0
-	var row := minf(ROW_H, floorf((size.y - 20.0 - 6.0 - (0.0 if rows_of_four else 22.0) - 8.0) / maxf(_moves.size(), 1.0))) # (ten skills have to fit)
+	var row := minf(ROW_H, floorf((size.y - 20.0 - 6.0 - (0.0 if rows_of_four else 22.0) - 8.0) / maxf(_moves.size(), 1.0))) # (eight skills have to fit)
 	heading("Four blows in a row" if rows_of_four else "Attacks", Vector2(14, y), LIST_W)
 	y += 6
 	for i in _moves.size():
@@ -102,7 +102,7 @@ func _draw() -> void:
 			lit_bar(r)
 		var attack := _moves[i][1] as AttackData
 		if _moves[i][2]:
-			cap(str((i - 3) % 10), r.position + Vector2(7, (row - 12.0) / 2.0))
+			cap(str(i - 3), r.position + Vector2(7, (row - 12.0) / 2.0))
 			_picture(_moves[i][0], Rect2(r.position + Vector2(24, 1), Vector2(row - 2, row - 2)))
 		else:
 			_clicks(_moves[i][0], r.position + Vector2(5, 3 if row > 15.0 else 1), attack != null)
@@ -136,7 +136,7 @@ func _draw_move(move: Array, r: Rect2) -> void:
 	var w := r.size.x - 24
 	var y := r.position.y + 18
 	text(last.display_name if last else "Not learned yet", Vector2(x, y + 1), LIT if last else DIM, 16)
-	text_right("Skill" if move[2] else "Attack", Vector2(x + w, y), GOLD if last and move[2] else DIM)
+	text_right("%s skill" % WeaponClass.ROLE_NAMES[WeaponClass.role_of(_class.skills.find(sequence))] if move[2] else "Blow", Vector2(x + w, y), GOLD if last and move[2] else DIM)
 	dashes(Vector2(x, y + 6), w, Color("8a6a3c"))
 	# the clicks, one after another, with the weapon each uses
 	y += 14

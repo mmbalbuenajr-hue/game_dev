@@ -42,6 +42,12 @@ class Hit:
 	var from: Vector2 = Vector2.ZERO
 	var is_tick: bool = false
 
+	## Fine tuning against hunters, monsters or bosses (WeaponClass.against, AttackData).
+	func scale_by(share: float) -> void:
+		health_damage *= share
+		for t: StringName in by_type:
+			by_type[t] = float(by_type[t]) * share
+
 
 ## Everything about the target the calculation needs (a Monster fills it from its MonsterData and
 ## status effects; tests can build one directly).

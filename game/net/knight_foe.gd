@@ -66,7 +66,7 @@ func defense() -> DamageCalc.Defense:
 func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 	var a := hit.attack
 	KnightDuels.now.strike(hit.health_damage, from, {"crit": hit.crit, "stun": a != null and a.crowd_control in [&"stun", &"freeze"], "slow": a != null and a.crowd_control in [&"slow", &"root"],
-		"push": a.knockback if a else 0.0})
+		"push": a.knockback if a else 0.0, "much": a.hunters_control if a else 1.0})
 	if a:
 		var dominant := _dominant_type(hit.by_type)
 		for i in a.status_effects.size():

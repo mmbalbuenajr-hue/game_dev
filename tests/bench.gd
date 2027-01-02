@@ -75,7 +75,7 @@ func _boss() -> void:
 			swings[0] += 1
 			if swings[0] % 3 == 0:
 				player._skill_rest.clear()
-				player.use_skill(swings[0] / 3 % 10, giant.global_position)
+				player.use_skill(swings[0] / 3 % 8, giant.global_position)
 			else:
 				player.combat_input(&"light", giant.global_position))
 	_run_way(Vector2.ZERO)
@@ -106,7 +106,7 @@ func _fight() -> void:
 			swings[0] += 1
 			if swings[0] % 3 == 0:
 				player._skill_rest.clear()
-				player.use_skill(swings[0] / 3 % 10, best.global_position)
+				player.use_skill(swings[0] / 3 % 8, best.global_position)
 			else:
 				player.combat_input(&"light", best.global_position))
 	_run_way(Vector2.ZERO)

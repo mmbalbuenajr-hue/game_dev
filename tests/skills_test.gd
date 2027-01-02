@@ -1,9 +1,9 @@
 extends SceneTree
-## Sword & Shield's ten skills against standing foes (docs/combat.md "The ten skills"): what each deals, guards, gives and takes, and that nothing of it stays.
+## Sword & Shield's eight skills, and the three kept for later, against standing foes (docs/combat.md "The eight skills"): what each deals, guards, gives and takes, and that nothing of it stays.
 ##   godot --headless --path . --script res://tests/skills_test.gd     (must print SKILLS TEST: PASS)
 
 const SWORDS := ["furnace", "bear", "storm", "beetle", "lantern", "grave", "thorn", "ivy", "jade", "ossuary", "alchemist", "tide"]
-enum {SLAM, CRUSH, SWEEP, CRESCENT, EXECUTION, CHARGE, STEP, BULWARK, GUARD, RALLY, PIN}
+enum {SLAM, CRUSH, CRESCENT, EXECUTION, CHARGE, STEP, BULWARK, RALLY, SWEEP, GUARD, PIN}
 
 var fails: int = 0
 var player: Player
@@ -125,23 +125,24 @@ func _gone() -> bool:
 # ---------------------------------------------------------------- the checks
 
 func _general() -> void:
-	print("== skills 5 to 10")
+	print("== all of them")
 	var all := player.skills()
-	_check(all.map(func(a: AttackData) -> StringName: return a.id) == [&"shield_slam", &"crushing_slash", &"shield_sweep", &"crescent_slash", &"execution", &"shield_charge", &"phantom_step", &"iron_bulwark", &"vengeful_guard", &"rallying_blade"], "ten of them, five to strike and five to help")
-	_check(all.slice(0, 5).all(func(a: AttackData) -> bool: return a.damage_scale > 0.0) and all.slice(5).all(func(a: AttackData) -> bool: return a.damage_scale == 0.0 and a.poise_damage == 0.0 and a.hit_frames.is_empty() and a.field == null), "1 to 5 do harm, 6 to 10 none")
-	_check(player.weapon_class().finisher_for("pin") != null and not "pin" in player.weapon_class().skills, "the Pinning Thrust is kept, but not on the bar")
-	var all_rests := [5.0, 6.0, 5.0, 6.0, 12.0, 7.0, 8.0, 15.0, 10.0, 20.0]
-	for i in 10:
+	_check(all.map(func(a: AttackData) -> StringName: return a.id) == [&"shield_slam", &"crushing_slash", &"crescent_slash", &"execution", &"shield_charge", &"phantom_step", &"iron_bulwark", &"rallying_blade"], "eight on the bar: %s" % ", ".join(all.map(func(a: AttackData) -> String: return a.display_name)))
+	_check(all.slice(0, 4).all(func(a: AttackData) -> bool: return a.damage_scale > 0.0) and all.slice(4).all(func(a: AttackData) -> bool: return a.damage_scale == 0.0 and a.poise_damage == 0.0 and a.hit_frames.is_empty() and a.field == null), "1 to 4 do harm, 5 to 8 none")
+	var wc := player.weapon_class()
+	_check(Array(wc.spare_skills) == ["HLH", "guard", "pin"] and Array(wc.spare_skills).all(func(s: String) -> bool: return wc.finisher_for(s) != null and not s in wc.skills), "Shield Sweep, Vengeful Guard and Pinning Thrust are kept, but not on the bar")
+	var all_rests := [5.0, 7.0, 6.0, 12.0, 8.0, 8.0, 15.0, 20.0]
+	for i in 8:
 		_check(is_equal_approx(player.skill_rest(i).y, all_rests[i]) and all[i].description != "", "%s rests %d s" % [all[i].display_name, all_rests[i]])
-	var rests := all_rests.slice(4)
-	var times := [[1.1, 1.4], [0.7, 1.0], [0.35, 0.6], [0.56, 0.72], [0.8, 1.6], [0.64, 0.8]]
-	for i in 6:
-		var a := all[4 + i]
+	var rests := all_rests.slice(3)
+	var times := [[1.1, 1.4], [0.7, 1.0], [0.35, 0.6], [0.56, 0.72], [0.64, 0.8]]
+	for i in 5:
+		var a := all[3 + i]
 		await _fresh()
 		var secs := player._frames_seconds(StringName("%s_east" % a.animation), 0, 99) / a.speed_scale
-		_check(_use(4 + i) and player.current_attack() == a and player.stamina == player.max_stamina and is_equal_approx(player.skill_rest(4 + i).y, rests[i])
-			and player.skill_rest(4 + i).x > rests[i] - 0.2 and secs >= times[i][0] - 0.01 and secs <= times[i][1] + 0.01 and CharacterMoves.has(a.animation), "%s: no stamina, rests %d s, takes %.2f s" % [a.display_name, rests[i], secs])
-		_check(not player.can_use_skill(4 + i) and player.can_use_skill(4 + (i + 1) % 6), "only it rests")
+		_check(_use(3 + i) and player.current_attack() == a and player.stamina == player.max_stamina and is_equal_approx(player.skill_rest(3 + i).y, rests[i])
+			and player.skill_rest(3 + i).x > rests[i] - 0.2 and secs >= times[i][0] - 0.01 and secs <= times[i][1] + 0.01 and CharacterMoves.has(a.animation), "%s: no stamina, rests %d s, takes %.2f s" % [a.display_name, rests[i], secs])
+		_check(not player.can_use_skill(3 + i) and player.can_use_skill(3 + (i + 1) % 5), "only it rests")
 		await _until(1)
 		await create_timer(0.1).timeout
 		player._dash_cooldown_left = 0.0
@@ -151,6 +152,7 @@ func _general() -> void:
 	player.set_combat_stance(false, false)
 	_check(not _use(CHARGE), "not without his weapons in hand")
 	player.set_combat_stance(true, false)
+	wc.skills = PackedStringArray(Array(wc.skills) + Array(wc.spare_skills)) # from here on with the three that are kept
 	player._shield_broken = 2.0
 	_check(not player.can_use_skill(CHARGE) and not player.can_use_skill(BULWARK) and not player.can_use_skill(GUARD) and player.can_use_skill(STEP) and player.can_use_skill(EXECUTION), "no shield skills with a broken shield")
 	player.restore_shield()
@@ -280,9 +282,7 @@ func _wall(at: Vector2) -> StaticBody2D:
 func _pin() -> void:
 	print("== Pinning Thrust (kept for later)")
 	var wc := player.weapon_class()
-	wc.skills = PackedStringArray(Array(wc.skills) + ["pin"])
 	await _pin_itself()
-	wc.skills = wc.skills.slice(0, 10)
 
 
 func _pin_itself() -> void:
@@ -520,10 +520,10 @@ func _elements() -> void:
 		player.equipment.equip(blade)
 		var all := player.skills()
 		var good := true
-		for i in range(4, 10):
+		for i: int in [EXECUTION, CHARGE, STEP, BULWARK, RALLY, GUARD]:
 			var a := all[i]
 			var base := player.weapon_class().finisher_for(player.weapon_class().skills[i])
-			good = good and a.look == element and a.animation == base.animation and a.damage_scale == base.damage_scale and (i < 5 or a.field == null) and a.description != base.description and a.hit_frames == base.hit_frames
+			good = good and a.look == element and a.animation == base.animation and a.damage_scale == base.damage_scale and (i == EXECUTION or a.field == null) and a.description != base.description and a.hit_frames == base.hit_frames
 			good = good and Hotbar.picture_of(player.weapon_class().skills[i], element) != Hotbar.picture_of(player.weapon_class().skills[i], &"")
 			good = good and (a.gives != null) == (base.gives != null) and (a.counter != null) == (base.counter != null)
 			seen[a.display_name] = true
@@ -558,6 +558,6 @@ func _elements() -> void:
 		player.combat_input(&"light", player.body_position() + Vector2(60, -6))
 		await _out()
 		await create_timer(1.8).timeout
-		_check(good and one == 0.0 and answered and two and _gone(), "%s: %s" % [element, ", ".join(all.slice(4).map(func(a: AttackData) -> String: return a.display_name))])
+		_check(good and one == 0.0 and answered and two and _gone(), "%s: %s" % [element, ", ".join(all.slice(3).map(func(a: AttackData) -> String: return a.display_name))])
 		await create_timer(2.5).timeout
 	_check(seen.size() == 72, "seventy-two different ones (%d)" % seen.size())

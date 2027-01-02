@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_p8ju6")
 id = &"shield_charge_bone"
-display_name = "Bone Charge"
+display_name = "Bone Advance"
 description = "Rush forward behind your shield and push weaker foes aside. Splinters stick in the armor of foes you push and make it weaker."
 input = &"skill"
 source = 1
@@ -17,7 +17,7 @@ events = {
 1: [&"shield_charge"],
 3: [&"windup_peak", &"dust"]
 }
-callout = "Bone Charge!"
+callout = "Bone Advance!"
 damage_scale = 0.0
 poise_damage = 0.0
 stagger_power = 2.2

@@ -125,7 +125,7 @@ const FACINGS: Array[StringName] = [
 @export var max_stamina: float = 100.0
 @export var stamina_regen: float = 6.0 # per second
 ## Mana: what his skills take (WeaponClass.skill_mana). It comes back all the time.
-@export var max_mana: float = 220.0 # enough for all ten skills once, one after the other
+@export var max_mana: float = 220.0 # enough for all eight skills of a weapon once, one after the other
 @export var mana_regen: float = 6.0 # per second
 @export_group("Combat")
 ## On guard he turns to face the mouse (the aim). Tests switch it off to set his facing themselves.
@@ -257,6 +257,8 @@ var _reacting: float = 0.0
 var _use_clip: StringName = &"" # the clip of the tool he swings
 ## What is on him for a while (Iron Bulwark, Rallying Blade): a StatusEffects like the monsters', one of each kind; it only counts, BoonAura shows it.
 var boons: StatusEffects
+## What was done to him lately in a duel: the same rules as for monsters, whoever does it and with what (CrowdControlRules).
+var control := CrowdControlRules.Tracker.new(load("res://data/combat/crowd_control.tres") as CrowdControlRules)
 const LEAST_THROUGH := 0.25 ## armor and boons together never take more than 75% of a blow, as with monsters (DamageCalc)
 const MOST_MORE := 0.75 ## boons together never give a blow more than this on top
 const LEAST_BLOCKED := 0.08 ## and behind the shield this much always gets through
@@ -700,6 +702,22 @@ func weapon_class() -> WeaponClass:
 	return primary.weapon_class if primary else null
 
 
+## Does he hold a weapon that takes both hands?
+func is_two_handed() -> bool:
+	var wc := weapon_class()
+	return wc != null and wc.two_handed
+
+
+## The clip his weapon has for `what` on guard (WeaponClass.STANCE), with his facing.
+func stance_clip(what: StringName) -> StringName:
+	var wc := weapon_class()
+	return StringName("%s_%s" % [wc.clip(what) if wc else String(WeaponClass.STANCE[what]), facing])
+
+
+func _plays(what: StringName) -> bool:
+	return String(sprite.animation) == String(stance_clip(what))
+
+
 ## A combat input (&"light" on left click: the sword, &"heavy" on right click: the shield): starts the
 ## next attack of the combo, or is remembered (buffered) if an attack is playing and past its
 ## buffer_from_frame; from its cancel_from_frame the remembered attack starts at once. Out of combat
@@ -1133,6 +1151,8 @@ func _give(a: AttackData) -> void:
 	if a.gives_radius <= 0.0:
 		return
 	for p in Coop.players(get_tree()): # (each PC works it out for all the hunters it sees)
+		if KnightDuels.now and KnightDuels.now.against(self, p): # (not the one he fights)
+			continue
 		if p != self and p.boons and p.global_position.distance_to(global_position) <= a.gives_radius:
 			p.receive_boon(a.gives, self)
 
@@ -1415,7 +1435,7 @@ func _set_blocking(on: bool) -> void:
 		var wc := weapon_class()
 		if not combat_stance or wc == null or not wc.can_block or _attack or is_dashing() or _using \
 				or _guard_broken > 0.0 or is_shield_broken() or _reacting > 0.0 or _knocked_out > 0.0 \
-				or equipment.get_item(ItemData.Slot.SECONDARY) == null:
+				or (equipment.get_item(ItemData.Slot.SECONDARY) == null and not wc.weapon_guard):
 			on = false
 	if on == _blocking:
 		return
@@ -1423,7 +1443,7 @@ func _set_blocking(on: bool) -> void:
 	_fidgeting = false
 	if on:
 		_drawing = 0
-		var raise := StringName("block_raise_" + facing)
+		var raise := stance_clip(&"raise")
 		sprite.play(raise if can_play(raise) else idle_animation())
 	elif not _attack and not is_dashing() and _knocked_out <= 0.0:
 		sprite.play(idle_animation())
@@ -1485,7 +1505,7 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 	if attacker is Monster:
 		(attacker as Monster).hitstop(0.09 if heavy else 0.05) # both stop dead for a beat
 	# The guard takes it: a light hit jolts the shield, a heavy one rocks him back on his heels.
-	var react := StringName(("block_hit_heavy_" if heavy else "block_hit_light_") + facing)
+	var react := stance_clip(&"hit_heavy" if heavy else &"hit_light")
 	if can_play(react):
 		sprite.play(react)
 	ShieldImpact.spawn(self, at, toward, 1.5 if heavy else 0.8, shield_share())
@@ -1503,16 +1523,17 @@ func _take_blocked(amount: float, from: Vector2, attacker: Node) -> float:
 ## with it). Turning keeps the clip's frame, so the guard doesn't restart.
 func _update_block_animation(moving: bool) -> void:
 	var current := String(sprite.animation)
-	for one_shot: String in ["block_raise_", "block_hit_light_", "block_hit_heavy_"]:
+	for what: StringName in [&"raise", &"hit_light", &"hit_heavy"]:
+		var one_shot := String(stance_clip(what)).trim_suffix(facing)
 		if current.begins_with(one_shot) and sprite.is_playing():
 			if current != one_shot + String(facing):
 				var f := sprite.frame
 				sprite.play(StringName(one_shot + facing)) # turned mid-clip: same frame, new facing
 				sprite.frame = f
 			return
-	var want := StringName(("block_walk_" if moving else "block_hold_") + facing)
+	var want := stance_clip(&"hold_walk" if moving else &"hold")
 	if not can_play(want):
-		want = StringName("block_hold_" + facing)
+		want = stance_clip(&"hold")
 	if not can_play(want):
 		want = idle_animation()
 	if sprite.animation == want:
@@ -1640,17 +1661,17 @@ func _combat_move(input: Vector2) -> Dictionary:
 	var wc := weapon_class()
 	var ahead := facing_vector(facing)
 	var angle := rad_to_deg(ahead.angle_to(input))
-	var base := "combat_walk"
+	var base := &"walk"
 	var speed := wc.combat_speed_forward if wc else 1.0
 	if absf(angle) > 125.0:
-		base = "combat_walk_back"
+		base = &"back"
 		speed = wc.combat_speed_back if wc else 1.0
 	elif absf(angle) > 55.0:
-		base = "combat_strafe_right" if angle > 0.0 else "combat_strafe_left"
+		base = &"right" if angle > 0.0 else &"left"
 		speed = wc.combat_speed_strafe if wc else 1.0
-	var anim := StringName(base + "_" + facing)
+	var anim := stance_clip(base)
 	if not can_play(anim):
-		anim = StringName("combat_walk_" + facing)
+		anim = stance_clip(&"walk")
 		if not can_play(anim):
 			anim = StringName("walk_" + facing)
 	return {"anim": anim, "speed": speed}
@@ -2222,7 +2243,7 @@ func _refresh_held() -> void:
 	rig.hold(rig.main_hand, shown if not (shown and shown.fishing_rod) else null)
 	# Work tools (and seeds) take both hands: the weapons are put away meanwhile.
 	var farming := (shown and shown.is_tool()) or (selected and selected.kind == ItemData.Kind.SEED)
-	var shield := secondary if drawn and not farming else null
+	var shield := secondary if drawn and not farming and not is_two_handed() else null
 	rig.hold(rig.off_hand, shield)
 	# What isn't in hand is carried: the sword at the hip, the shield on the back.
 	var sword_away := primary if primary and shown != primary and primary.stow == &"hip" else null
@@ -2263,7 +2284,7 @@ func set_combat_stance(on: bool, animate: bool = true) -> void:
 	_drawing = 0
 	if not _using and not _attack and not is_dashing():
 		var moving := velocity.length() > 5.0
-		var draw := StringName("weapon_draw_" + facing)
+		var draw := stance_clip(&"draw")
 		if animate and not moving and can_play(draw):
 			_drawing = 1 if on else -1
 			if on:
@@ -2284,8 +2305,8 @@ func idle_animation() -> StringName:
 ## Animation base name for standing (moving false) or walking in the current stance.
 func _gait(moving: bool) -> String:
 	var base := "walk" if moving else "idle"
-	if combat_stance and not _sprinting and can_play(StringName("combat_%s_%s" % [base, facing])):
-		return "combat_" + base
+	if combat_stance and not _sprinting and can_play(stance_clip(StringName(base))):
+		return String(stance_clip(StringName(base))).trim_suffix("_" + facing)
 	return base
 
 
@@ -2751,7 +2772,7 @@ func dash(direction: Vector2 = Vector2.ZERO) -> bool:
 	_fidgeting = false
 	reset_idle_timer()
 	var anim := StringName("dash_" + facing)
-	var dodge := StringName("combat_dodge_" + facing)
+	var dodge := stance_clip(&"dodge")
 	sprite.speed_scale = 1.0
 	if can_play(dodge) and (combat_stance or not can_play(anim)):
 		# The knight's dodge: weapons kept ready; frame 0 is the crouch, so start on the push-off.
@@ -2780,7 +2801,7 @@ func _end_dash() -> void:
 
 ## The combat dodge's landing and recovery frames still playing (after the burst).
 func _dodge_recovering() -> bool:
-	return String(sprite.animation).begins_with("combat_dodge_") and sprite.is_playing()
+	return String(sprite.animation).begins_with(String(stance_clip(&"dodge")).trim_suffix(facing)) and sprite.is_playing()
 
 
 ## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
@@ -2970,11 +2991,10 @@ func _on_animation_finished() -> void:
 		sprite.play(idle_animation())
 		return
 	if _blocking:
-		var a := String(sprite.animation)
-		if a.begins_with("block_raise_") or a.begins_with("block_hit_"):
-			sprite.play(StringName("block_hold_" + facing)) # _update_block_animation keeps it after this
+		if _plays(&"raise") or _plays(&"hit_light") or _plays(&"hit_heavy"):
+			sprite.play(stance_clip(&"hold")) # _update_block_animation keeps it after this
 		return
-	if String(sprite.animation).begins_with("combat_dodge_"):
+	if _plays(&"dodge"):
 		sprite.play(idle_animation())
 		return
 	if _reacting > 0.0:

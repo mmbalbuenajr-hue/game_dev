@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_cayg6")
 id = &"swift"
-display_name = "Phantom Step"
+display_name = "Tactical Retreat"
 duration = 3.0
 stats = {
 &"speed": 0.25

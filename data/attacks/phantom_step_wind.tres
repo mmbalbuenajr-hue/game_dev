@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("2_daa2x")
 id = &"phantom_step_wind"
-display_name = "Gale Step"
+display_name = "Gale Retreat"
 description = "Leap back, still facing your foe, then move faster for 3 seconds. The wind carries you: you leap a little farther."
 input = &"skill"
 animation = &"phantom_step"
