@@ -60,7 +60,16 @@ extends Resource
 @export_range(0.1, 3.0) var skills_harm: float = 1.0
 @export_range(0.1, 3.0) var blows_harm: float = 1.0
 
+@export_group("Pace")
+## How fast he may walk while he strikes, a share of his pace (0: planted).
+@export_range(0.0, 1.0) var strike_move: float = 0.0
+## Seconds between two dashes on guard (< 0: as everybody).
+@export var dash_rest: float = -1.0
+## His blows leave marks on a foe, so many at most, that his skills feed on (Marks); 0: none.
+@export var marks: int = 0
+
 @export_group("Defense")
+## Without it Shift makes him run on guard, weapons in hand.
 @export var can_block: bool = true
 ## He guards with the weapon itself: no shield needed, and a broken guard leaves him all his skills that need none.
 @export var weapon_guard: bool = false

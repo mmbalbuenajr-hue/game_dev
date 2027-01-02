@@ -114,6 +114,9 @@ static func hit(target: Monster, attack: AttackData, weapon: ItemData, source: N
 	if h.again:
 		h.poise_damage = 0.0
 	target.receive_hit(h, from)
+	if source is Player and not (source as Player).remote and h.health_damage > 0.0:
+		Marks.leave(source as Player, target, attack)
+		(source as Player).struck_foe.emit(target, attack, h.health_damage)
 	if boons and not h.again:
 		(source as Player).boon_struck(target)
 	if attack.show != &"" and attack.gives_health > 0.0 and not h.again and source is Player and not (source as Player).remote:

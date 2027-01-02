@@ -758,13 +758,65 @@ func skills() -> Array[AttackData]:
 	var wc := weapon_class()
 	var item := equipment.get_item(ItemData.Slot.PRIMARY)
 	if wc == _skills_of[0] and item == _skills_of[1] and (wc == null or wc.skills == _skills_of[2]): # (asked many times a frame)
-		return _skills
+		return _skills if _chains.is_empty() else _with_chains()
+	_chains.clear()
 	_skills_of = [wc, item, wc.skills if wc else PackedStringArray()]
 	_skills = []
 	if wc:
 		for sequence in wc.skills:
 			_skills.append(ComboTracker.finisher(wc, item, sequence))
 	return _skills
+
+
+## Skills that go on when their key is pressed again: slot -> [what it does then, seconds left].
+var _chains: Dictionary = {}
+## What he has learnt about a skill (the skill tree, later): {skill id: {name of a number: how much more}}. Asked by WeaponArt.n.
+var skill_mods: Dictionary = {}
+var unseen: float = 0.0 ## s the monsters can't find him (smoke)
+var marks: Marks
+var _art_begun: bool = false
+
+
+func _with_chains() -> Array[AttackData]:
+	var out := _skills.duplicate()
+	for slot: int in _chains:
+		if slot < out.size():
+			out[slot] = _chains[slot][0]
+	return out
+
+
+## Is the skill in this slot one that goes on now, and for how long still?
+func chain_left(slot: int) -> float:
+	return float(_chains[slot][1]) if _chains.has(slot) else 0.0
+
+
+func chain_long(slot: int) -> float:
+	return float(_chains[slot][2]) if _chains.has(slot) else 0.0
+
+
+func end_chain(next: AttackData) -> void:
+	for slot: int in _chains.keys():
+		if (_chains[slot][0] as AttackData).id == next.id:
+			_chains.erase(slot)
+
+
+func _tick_arts(delta: float) -> void:
+	unseen = maxf(unseen - delta, 0.0)
+	for slot: int in _chains.keys():
+		_chains[slot][1] = float(_chains[slot][1]) - delta
+		if float(_chains[slot][1]) <= 0.0:
+			_chains.erase(slot)
+
+
+## A weapon for quick feet: he runs on guard, weapons in hand.
+func is_light() -> bool:
+	var wc := weapon_class()
+	return wc != null and not wc.can_block
+
+
+func dash_rest() -> float:
+	var wc := weapon_class()
+	return wc.dash_rest if wc and combat_stance and wc.dash_rest >= 0.0 else dash_cooldown
 
 
 var _skills: Array[AttackData] = []
@@ -776,12 +828,16 @@ func skill_rest(slot: int) -> Vector2:
 	var wc := weapon_class()
 	if wc == null or slot >= wc.skills.size():
 		return Vector2.ZERO
+	if _chains.has(slot):
+		return Vector2(0.0, 1.0)
 	return Vector2(float(_skill_rest.get(wc.skills[slot], 0.0)), float(wc.skill_rests.get(wc.skills[slot], 6.0)))
 
 
 ## The mana skill `slot` takes.
 func skill_mana(slot: int) -> float:
 	var wc := weapon_class()
+	if _chains.has(slot):
+		return 0.0
 	return float(wc.skill_mana.get(wc.skills[slot], 0.0)) if wc and slot < wc.skills.size() else 0.0
 
 
@@ -841,7 +897,12 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 		mana = maxf(mana - skill_mana(slot), 0.0)
 		vitals_changed.emit()
 		combo.reset()
-		_skill_rest[weapon_class().skills[slot]] = skill_rest(slot).y
+		if _chains.has(slot):
+			_chains.erase(slot)
+		else:
+			_skill_rest[weapon_class().skills[slot]] = skill_rest(slot).y
+		if attack.next_skill:
+			_chains[slot] = [WeaponForms.of(attack.next_skill, attack.look), attack.next_for, attack.next_for]
 		skill_used.emit(slot, attack)
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	var to := target - (body_position() + Vector2(0, -6))
@@ -866,6 +927,7 @@ func _begin_attack(attack: AttackData, weapon: ItemData, toward: Vector2, sequen
 	_kneel = 0
 	_drawing = 0
 	_attack_frames_done.clear()
+	_art_begun = false
 	_attack_hits = 0
 	_revenge = null
 	_revenge_had.clear()
@@ -946,6 +1008,10 @@ func _attack_frame(f: int) -> void:
 				RallyingBlade.start(self, _attack)
 			&"weapon": # the later weapon classes: what is seen of it
 				WeaponFx.start(self, _attack)
+			&"art": # a skill with a mind of its own
+				if not _art_begun: # (it may turn him round, and his clip with him)
+					_art_begun = true
+					WeaponArt.begin_art(self, _attack)
 			&"blink": # there at once
 				_blink(_attack.move_distance)
 			&"give": # what the skill gives him, and whoever is near
@@ -1143,7 +1209,7 @@ var _revenge_told: StatusEffectData
 func harm_more(a: AttackData, m: Monster) -> float:
 	_revenge_now = false
 	var more := boons.modifier(&"damage_dealt")
-	if not remote and a == _attack and a.damage_scale > 0.0 and not a.hit_frames.is_empty():
+	if not remote and a == _attack and a.damage_scale > 0.0 and (not a.hit_frames.is_empty() or a.art != &""):
 		if _revenge == null:
 			for b in boons.active():
 				if b.stats.has(&"next_blow"):
@@ -1196,6 +1262,9 @@ func receive_boon(boon: StatusEffectData, by: Node = null) -> void:
 
 
 ## One of his blows has struck `m`: what his boons do then.
+signal struck_foe(m: Monster, attack: AttackData, harm: float) ## one of his own blows has met somebody
+
+
 func boon_struck(m: Monster) -> void:
 	for b in boons.active():
 		if b.brings and not b.stats.has(&"next_blow") and not m.puppet and m.state != Monster.State.DEAD:
@@ -1838,7 +1907,7 @@ func _update_combat_timers(delta: float) -> void:
 		_hitstop_left -= delta
 		if _hitstop_left <= 0.0:
 			sprite.speed_scale = _attack.speed_scale * _pace if _attack else (0.0 if _kneel == 1 else 1.0)
-	var want_block := combat_stance and _held(&"block")
+	var want_block := combat_stance and not is_light() and _held(&"block")
 	if want_block and not _block_held and _attack:
 		cancel_attack() # pressing Shift cuts an attack short, like a dash (clicking while holding it still attacks)
 	_block_held = want_block
@@ -2393,7 +2462,7 @@ func _refresh_held() -> void:
 	rig.hold(rig.off_hand, primary if shown and shown == primary and (primary.pair or primary.bow) else shield)
 	# What isn't in hand is carried: the sword at the hip, the shield on the back.
 	var sword_away := primary if primary and shown != primary and primary.stow in [&"hip", &"back"] else null
-	var shield_away := secondary if secondary and shield == null and secondary.stow == &"back" and not (sword_away and sword_away.stow == &"back") else null
+	var shield_away := secondary if secondary and not (drawn and is_two_handed()) and shield == null and secondary.stow == &"back" and not (sword_away and sword_away.stow == &"back") else null
 	rig.stow(sword_away, shield_away)
 
 
@@ -2402,7 +2471,7 @@ func _refresh_held() -> void:
 func weapons_drawn() -> bool:
 	if _drawing != 0:
 		return sprite.frame >= draw_grip_frame
-	return combat_stance and not _sprinting
+	return combat_stance and (not _sprinting or is_light())
 
 
 ## Switches between combat stance (weapons drawn, guarded idle and walk) and normal stance. With
@@ -2451,7 +2520,7 @@ func idle_animation() -> StringName:
 ## Animation base name for standing (moving false) or walking in the current stance.
 func _gait(moving: bool) -> String:
 	var base := "walk" if moving else "idle"
-	if combat_stance and not _sprinting and can_play(stance_clip(StringName(base))):
+	if combat_stance and (not _sprinting or is_light()) and can_play(stance_clip(StringName(base))):
 		return String(stance_clip(StringName(base))).trim_suffix("_" + facing)
 	return base
 
@@ -2514,7 +2583,11 @@ func _physics_process(delta: float) -> void:
 	if led != Vector2.INF:
 		input = _go_where_led(delta)
 	_update_combat_timers(delta)
+	_tick_arts(delta)
 	_let_go_of(delta)
+	var stray := input if _attack and _reacting <= 0.0 and weapon_class() and not _using else Vector2.ZERO # (quick weapons: he keeps his feet moving while he strikes)
+	if stray != Vector2.ZERO:
+		stray *= weapon_class().strike_move if _attack.art == &"" else 0.0
 	if _using or _attack or (_reacting > 0.0 and mount == null) or _guard_broken > 0.0 or fishing_lock or beckoning: # (his mount runs on)
 		input = Vector2.ZERO # planted while swinging, staggered or fishing
 	if _blocking and weapon_class() and weapon_class().block_move_scale <= 0.0:
@@ -2573,7 +2646,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed(&"dash") and not fishing_lock and not beckoning and not is_deaf():
 		dash(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
-	if combat_stance and face_mouse_on_guard and not is_deaf() and not _attack and not is_dashing() and _reacting <= 0.0:
+	if combat_stance and not _sprinting and face_mouse_on_guard and not is_deaf() and not _attack and not is_dashing() and _reacting <= 0.0:
 		var to_mouse := get_global_mouse_position() - body_position()
 		if to_mouse.length() > 4.0:
 			facing = facing_from(to_mouse) # on guard he faces his aim
@@ -2595,7 +2668,7 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO # frozen for the hit's weight
 	elif _lunge_left > 0.0:
 		_lunge_left -= delta
-		velocity = _move_way * _lunge_speed # the attack's step, in time with the clip
+		velocity = _move_way * _lunge_speed + stray * max_speed * 0.5 # the attack's step, in time with the clip
 		if _attack and _attack.ram_frames.x >= 0:
 			velocity *= _charge_pace(1.0 - maxf(_lunge_left, 0.0) / maxf(_attack.move_distance / _lunge_speed, 0.01))
 		elif _lunge_left <= 0.0:
@@ -2610,8 +2683,10 @@ func _physics_process(delta: float) -> void:
 			speed *= float(_combat_move(input)["speed"])
 		if moving:
 			velocity = velocity.move_toward(input * speed, (ice_acceleration if _on_ice else acceleration) * (1.5 if _sprinting else 1.0) * delta)
-			if not combat_stance:
+			if not combat_stance or _sprinting:
 				facing = facing_from(input)
+		elif stray != Vector2.ZERO:
+			velocity = velocity.move_toward(stray * speed * weapon_class().combat_speed_forward, acceleration * delta)
 		else:
 			velocity = velocity.move_toward(Vector2.ZERO, (ice_friction if _on_ice else friction) * delta)
 	_skid(input, delta)
@@ -2825,7 +2900,7 @@ func _update_animation(moving: bool, delta: float) -> void:
 		return # landing from the dodge (moving on cuts it short)
 	var gait := _gait(true)
 	sprite.speed_scale = 1.0
-	if moving and _sprinting:
+	if moving and _sprinting and not (combat_stance and is_light()):
 		if can_play(StringName("sprint_" + facing)):
 			gait = "sprint"
 		else:
@@ -2835,7 +2910,7 @@ func _update_animation(moving: bool, delta: float) -> void:
 	if moving:
 		sprite.speed_scale *= _ground_scale # wading through tall grass: shorter, slower steps
 	var anim := StringName(gait + "_" + facing) if moving else idle_animation()
-	if moving and combat_stance and not _sprinting:
+	if moving and combat_stance and (not _sprinting or is_light()):
 		sprite.speed_scale *= 1.0 + 0.45 * clampf((float(_combat_move(velocity if velocity.length() > 1.0 else facing_vector(facing))["speed"]) - 0.6) / 0.4, 0.0, 1.0) # (his feet keep up)
 		anim = _combat_move(velocity if velocity.length() > 1.0 else facing_vector(facing))["anim"]
 		gait = String(anim).trim_suffix("_" + String(facing))
@@ -2882,7 +2957,7 @@ func _update_sprint_state(moving: bool, delta: float) -> void:
 	if _winded and stamina >= sprint_recover_stamina:
 		_winded = false
 	# No sprinting on guard: in combat stance Shift raises the shield instead.
-	var want := moving and not _using and not _winded and not combat_stance and _held(&"sprint") and (wading == null or wading.state == Wading.DRY or (Rivers.rules.wade_sprint and not is_swimming()))
+	var want := moving and not _using and not _winded and (not combat_stance or is_light()) and _held(&"sprint") and (wading == null or wading.state == Wading.DRY or (Rivers.rules.wade_sprint and not is_swimming()))
 	if want and stamina > 0.0:
 		_sprinting = true
 		stamina = maxf(stamina - sprint_stamina_per_second * delta, 0.0)
@@ -2937,7 +3012,7 @@ func dash(direction: Vector2 = Vector2.ZERO) -> bool:
 
 func _end_dash() -> void:
 	_dash_left = 0.0
-	_dash_cooldown_left = dash_cooldown
+	_dash_cooldown_left = dash_rest()
 	velocity = _dash_dir * max_speed * (1.7 if _on_ice else 1.0) # (on ice it carries him on)
 	if not _dodge_recovering(): # the dodge lands and recovers on its own frames
 		sprite.play(idle_animation())
@@ -2951,14 +3026,14 @@ func _dodge_recovering() -> bool:
 
 
 ## An afterimage: the body and worn layers as they are drawn right now, fading where he was.
-func _leave_ghost() -> void:
+func _leave_ghost(tint: Color = Color(0.75, 0.85, 1.0, 0.45), seconds: float = 0.25) -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
 	var ghost := Node2D.new()
 	ghost.name = "Afterimage"
 	ghost.position = position
-	ghost.modulate = Color(0.75, 0.85, 1.0, 0.45)
+	ghost.modulate = tint
 	var pieces := CharacterRig.of(self)
 	if pieces:
 		var body := pieces.ghost()
@@ -2968,7 +3043,7 @@ func _leave_ghost() -> void:
 	parent.add_child(ghost, true)
 	parent.move_child(ghost, get_index()) # behind him when level
 	var t := ghost.create_tween()
-	t.tween_property(ghost, ^"modulate:a", 0.0, 0.25)
+	t.tween_property(ghost, ^"modulate:a", 0.0, seconds)
 	t.tween_callback(ghost.queue_free)
 
 

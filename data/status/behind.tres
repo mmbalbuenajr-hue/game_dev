@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="1_3doek"]
+
+[resource]
+script = ExtResource("1_3doek")
+id = &"behind"
+display_name = "At Your Back"
+duration = 2.0
+shows = &"none"
+stats = {
+&"next_blow": 0.6
+}

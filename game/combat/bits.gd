@@ -18,6 +18,7 @@ enum Kind {DOT, SPARK, DISC, PUFF, SNOW, TWINKLE, BUBBLE, LEAF, BONE, STONE, SKU
 
 ## Colors from birth to end, by name. (A color's alpha counts.)
 const TONES := {
+	&"shade": [Color(0.13, 0.09, 0.2, 0.0), Color(0.13, 0.09, 0.2, 0.62), Color(0.2, 0.15, 0.29, 0.4), Color(0.25, 0.2, 0.34, 0.0)],
 	&"flame": [Color("ffe68a"), Color("ffa636"), Color("ee5a1a"), Color(0.7, 0.16, 0.07, 0.8), Color(0.28, 0.06, 0.05, 0.0)],
 	&"ember": [Color("fffbe2"), Color("ffc860"), Color("ff7a22"), Color(0.75, 0.16, 0.05, 0.9), Color(0.3, 0.05, 0.03, 0.0)],
 	&"smoke": [Color(0.16, 0.13, 0.12, 0.0), Color(0.16, 0.13, 0.12, 0.26), Color(0.2, 0.17, 0.16, 0.0)],

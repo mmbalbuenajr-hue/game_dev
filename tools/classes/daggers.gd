@@ -4,47 +4,55 @@ extends RefCounted
 const ID := "daggers"
 const PRE := "dagger"
 const NOUN := "Daggers"
-const CLASS := {"against_hunters": 0.8, "skills_harm": 1.65, "blows_harm": 1.0, "display_name": "Dual Daggers", "identity": "Two quick blades: in from behind, and gone again.",
-	"strengths": ["The fastest of all", "Hard to catch", "Terrible from behind"], "weaknesses": ["Very short", "You can't take many blows", "Hardly shakes a guard"],
-	"aims": {&"damage": 2, &"speed": 5, &"defense": 1, &"mobility": 5, &"reach": 1, &"control": 2},
-	"two_handed": true, "weapon_guard": true, "combo_length": 3, "combo_grace": 0.45, "block_reduction": 0.45, "block_arc": 50.0, "shield_strength": 18.0, "shield_break_seconds": 5.0,
-	"shield_regen": 8.0, "block_poise_damage": 3.0, "block_move_scale": 0.45, "combat_speed_forward": 1.15, "combat_speed_strafe": 1.12, "combat_speed_back": 1.05}
+const CLASS := {"against_hunters": 0.8, "skills_harm": 1.0, "blows_harm": 1.0, "display_name": "Dual Daggers", "identity": "Mark them, vanish, and let every mark open at once.",
+	"strengths": ["The fastest feet of all", "Gone before they turn round", "A whole horde at one snap"], "weaknesses": ["Very short", "You can't take many blows", "Without marks your blades are small"],
+	"aims": {&"damage": 4, &"speed": 5, &"defense": 1, &"mobility": 5, &"reach": 1, &"control": 2},
+	"two_handed": true, "weapon_guard": true, "can_block": false, "marks": 5, "strike_move": 0.55, "dash_rest": 1.1, "combo_length": 3, "combo_grace": 0.5, "block_reduction": 0.45, "block_arc": 50.0, "shield_strength": 18.0,
+	"shield_break_seconds": 5.0, "shield_regen": 8.0, "block_poise_damage": 3.0, "block_move_scale": 0.45, "combat_speed_forward": 1.42, "combat_speed_strafe": 1.2, "combat_speed_back": 1.1}
 const CHAINS := {&"light": ["dagger_cut_r", "dagger_cut_l", "dagger_scissors"], &"heavy": ["dagger_stab", "dagger_twin", "dagger_twin"]}
 const ITEM := {"base_damage": 5.0, "element": &"slash", "pair": true, "stow": &"hip"}
 const CUT := {"sound": &"blade_cut", "reach": 25.0, "arc_degrees": 60.0, "move_frames": Vector2i(1, 3), "buffer_from_frame": 1, "cancel_from_frame": 4, "hit_frames": [3], "trail_frames": Vector2i(2, 4), "trail_inner": 0.3, "trail_seconds": 0.1}
 
 const BLOWS := {
-	"dagger_cut_r": {"like": "CUT", "display_name": "Right Cut", "description": "Quick, across.", "lasts": 0.27, "damage_scale": 1.6, "poise_damage": 6.0, "stagger_power": 0.9, "knockback": 25.0, "move_distance": 5.0, "hitstop": 0.03},
-	"dagger_cut_l": {"like": "CUT", "display_name": "Left Cut", "description": "And back.", "lasts": 0.27, "damage_scale": 1.6, "poise_damage": 6.0, "stagger_power": 0.9, "knockback": 25.0, "move_distance": 5.0, "hitstop": 0.03},
-	"dagger_scissors": {"like": "CUT", "display_name": "Scissors", "description": "Both blades at once, from outside in.", "lasts": 0.42, "damage_scale": 2.9, "poise_damage": 12.0, "stagger_power": 1.3, "knockback": 60.0, "move_distance": 8.0, "hitstop": 0.05, "camera_shake": 1.0},
-	"dagger_stab": {"like": "CUT", "display_name": "Stab", "description": "Point first. It finds the gaps in armor, and hurts more from behind.", "lasts": 0.42, "damage_scale": 2.4, "damage_split": {&"pierce": 1.0}, "armor_penetration": 0.5, "rear_scale": 1.3, "poise_damage": 8.0,
-		"stagger_power": 1.1, "knockback": 30.0, "shape": 1, "reach": 31.0, "width": 6.0, "move_distance": 10.0, "hitstop": 0.05, "camera_shake": 0.8},
-	"dagger_twin": {"like": "CUT", "display_name": "Two Fangs", "description": "Both from above. It hurts more from behind.", "lasts": 0.55, "damage_scale": 3.2, "damage_split": {&"pierce": 1.0}, "armor_penetration": 0.3, "rear_scale": 1.3, "poise_damage": 14.0, "stagger_power": 1.5,
-		"knockback": 40.0, "arc_degrees": 45.0, "move_distance": 8.0, "hitstop": 0.07, "camera_shake": 1.3},
+	"dagger_cut_r": {"like": "CUT", "display_name": "Hook", "description": "From behind his back, across. Every cut leaves a mark.", "lasts": 0.2, "damage_scale": 1.25, "poise_damage": 5.0, "stagger_power": 0.9, "knockback": 15.0, "move_distance": 7.0, "hitstop": 0.025},
+	"dagger_cut_l": {"like": "CUT", "display_name": "Back Hook", "description": "And out of the same turn with the other hand.", "lasts": 0.2, "damage_scale": 1.25, "poise_damage": 5.0, "stagger_power": 0.9, "knockback": 15.0, "move_distance": 7.0, "hitstop": 0.025},
+	"dagger_scissors": {"like": "CUT", "display_name": "Full Turn", "description": "Once round, both blades out, and everyone near you is cut.", "hit_frames": [4], "lasts": 0.36, "cancel_from_frame": 6, "buffer_from_frame": 3, "damage_scale": 1.9, "poise_damage": 10.0, "stagger_power": 1.3, "knockback": 40.0,
+		"shape": 2, "reach": 27.0, "move_distance": 10.0, "move_frames": Vector2i(1, 4), "hitstop": 0.04, "camera_shake": 0.9, "trail_frames": Vector2i(2, 5)},
+	"dagger_stab": {"like": "CUT", "display_name": "Two Fangs", "description": "A hop, and both points come down. Two marks.", "hit_frames": [3], "leaves": 2, "lasts": 0.36, "damage_scale": 2.2, "damage_split": {&"pierce": 1.0}, "armor_penetration": 0.4, "rear_scale": 1.3, "poise_damage": 9.0,
+		"stagger_power": 1.2, "knockback": 10.0, "reach": 27.0, "arc_degrees": 50.0, "move_distance": 16.0, "hitstop": 0.05, "camera_shake": 1.0},
+	"dagger_twin": {"like": "CUT", "display_name": "Tear", "description": "And out again to both sides. Two more marks.", "hit_frames": [3], "leaves": 2, "lasts": 0.34, "damage_scale": 2.2, "rear_scale": 1.3, "poise_damage": 9.0, "stagger_power": 1.3,
+		"knockback": 35.0, "arc_degrees": 70.0, "move_distance": 4.0, "hitstop": 0.05, "camera_shake": 1.1},
+}
+
+## What a skill becomes when its key is pressed again.
+const AFTER := {
+	"ravens_home": {"art": &"dagger/home", "numbers": {"home_share": 1.0, "wide": 9.0}, "display_name": "Come Home", "description": "All your knives fly back to you, through everyone on the way.", "events": {1: [&"art"]}, "hit_frames": [], "leaves": 1,
+		"lasts": 0.3, "damage_scale": 1.5, "poise_damage": 6.0, "stagger_power": 1.1, "knockback": 0.0, "reach": 0.0, "show": &"art", "buffer_from_frame": 2, "cancel_from_frame": 4},
+	"trade_places": {"art": &"dagger/trade", "numbers": {"round": 34.0}, "display_name": "Trade Places", "description": "You are where your shadow stood, and it is where you were. Foes there are slow for a moment.", "events": {1: [&"art"]}, "hit_frames": [],
+		"lasts": 0.2, "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "show": &"art", "buffer_from_frame": 1, "cancel_from_frame": 3},
 }
 
 const SKILLS := {
-	"crosscut": {"like": "CUT", "rests": 5.0, "mana": 16.0, "display_name": "Crosscut", "callout": "", "max_targets": 1, "description": "Right, left: two cuts that cross in one foe.", "events": {1: [&"weapon"], 2: [&"whoosh"]}, "hit_frames": [3, 6], "lasts": 0.55, "cancel_from_frame": 8,
-		"buffer_from_frame": 5, "damage_scale": 1.9, "first_only": true, "poise_damage": 14.0, "stagger_power": 1.4, "knockback": 40.0, "reach": 28.0, "arc_degrees": 65.0, "move_distance": 12.0, "move_frames": Vector2i(1, 6), "show": &"cross", "hitstop": 0.05,
-		"camera_shake": 1.2, "trail_frames": Vector2i(2, 7)},
-	"tendon_slash": {"like": "CUT", "rests": 7.0, "mana": 18.0, "display_name": "Tendon Slash", "callout": "", "max_targets": 1, "description": "Low, behind the knee. The foe can hardly walk for a few seconds.", "events": {1: [&"weapon"]}, "lasts": 0.62, "damage_scale": 2.5, "poise_damage": 12.0,
-		"stagger_power": 1.5, "knockback": 0.0, "status": ["pinned"], "reach": 28.0, "arc_degrees": 55.0, "move_distance": 11.0, "show": &"cross", "hitstop": 0.06, "camera_shake": 1.2},
-	"whirling_blades": {"like": "CUT", "rests": 8.0, "mana": 24.0, "display_name": "Whirling Blades", "callout": "Whirling Blades!", "description": "Arms out, and round. Everyone near you is cut up to five times.", "events": {1: [&"weapon"], 2: [&"whoosh"], 5: [&"whoosh"]},
-		"hit_frames": [2, 3, 4, 5, 6], "lasts": 0.9, "cancel_from_frame": 9, "buffer_from_frame": 7, "damage_scale": 1.2, "again_share": 0.8, "first_only": true, "poise_damage": 20.0, "stagger_power": 1.6, "knockback": 50.0, "shape": 2, "reach": 30.0,
-		"move_distance": 16.0, "move_frames": Vector2i(2, 7), "show": &"spin", "show_size": 0.8, "hitstop": 0.02, "camera_shake": 0.8, "trail_frames": Vector2i(2, 7)},
-	"silent_execution": {"like": "CUT", "rests": 12.0, "mana": 34.0, "display_name": "Silent Execution", "callout": "", "description": "One thrust where the life is. From behind it hurts almost twice as much.", "events": {1: [&"weapon"], 2: [&"glint", &"windup_peak"]}, "hit_frames": [4],
-		"lasts": 1.05, "cancel_from_frame": 6, "buffer_from_frame": 4, "damage_scale": 4.4, "damage_split": {&"pierce": 1.0}, "rear_scale": 1.8, "armor_penetration": 0.5, "poise_damage": 22.0, "stagger_power": 2.2, "knockback": 30.0, "shape": 1, "reach": 35.0,
-		"width": 7.0, "max_targets": 1, "move_distance": 17.0, "move_frames": Vector2i(3, 4), "show": &"thrust", "show_size": 0.9, "hitstop": 0.12, "camera_shake": 2.4, "trail_frames": Vector2i(3, 5)},
-	"shadowstep": {"rests": 7.0, "mana": 14.0, "display_name": "Shadowstep", "description": "So fast that only your shadow is seen: to where you walk, or where you point.", "events": {1: [&"weapon", &"whoosh"]}, "hit_frames": [], "damage_scale": 0.0,
-		"poise_damage": 0.0, "reach": 0.0, "move_distance": 68.0, "move_by_keys": true, "move_frames": Vector2i(2, 4), "lasts": 0.32, "show": &"rush", "buffer_from_frame": 3, "cancel_from_frame": 5},
-	"acrobats_escape": {"rests": 8.0, "mana": 14.0, "display_name": "Acrobat's Escape", "description": "A high leap back, or to where you walk, and you land on your feet.", "events": {1: [&"weapon"], 2: [&"whoosh"], 5: [&"land"]}, "hit_frames": [],
-		"damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "move_distance": 58.0, "move_angle": 180.0, "move_by_keys": true, "move_frames": Vector2i(2, 4), "lasts": 0.5, "show": &"rush", "buffer_from_frame": 4, "cancel_from_frame": 6},
-	"elusive_guard": {"rests": 14.0, "mana": 18.0, "display_name": "Elusive Guard", "description": "The next blow within five seconds only half hits you. You also move faster until then.", "events": {1: [&"weapon"], 3: [&"give"]}, "hit_frames": [],
-		"damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "lasts": 0.55, "show": &"boon", "buffer_from_frame": 3, "cancel_from_frame": 5,
-		"gives": {"id": "elusive", "display_name": "Elusive Guard", "duration": 5.0, "stats": {&"soften_next": 0.55, &"speed": 0.12}, "shows": &"swift"}},
-	"assassins_focus": {"rests": 16.0, "mana": 24.0, "display_name": "Assassin's Focus", "description": "Look for the one right spot. Your next attack within five seconds hits much harder.", "events": {1: [&"weapon"], 3: [&"give"]}, "hit_frames": [],
-		"damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "lasts": 0.6, "show": &"boon", "buffer_from_frame": 3, "cancel_from_frame": 4,
-		"gives": {"id": "assassin", "display_name": "Assassin's Focus", "duration": 5.0, "stats": {&"next_blow": 0.5}, "shows": &"vengeance"}},
+	"seven_ravens": {"art": &"dagger/ravens", "numbers": {"knives": 7, "spread": 72.0, "far": 150.0, "stay": 6.0}, "next": "ravens_home", "next_for": 6.0, "rests": 6.0, "mana": 20.0, "display_name": "Seven Ravens", "description": "Throw seven knives. They stick where they land. Press the key again and they all fly home, through everyone.",
+		"events": {1: [&"art"]}, "hit_frames": [], "lasts": 0.3, "damage_scale": 1.6, "poise_damage": 6.0, "stagger_power": 1.2, "knockback": 10.0, "reach": 0.0, "show": &"art", "buffer_from_frame": 3, "cancel_from_frame": 4},
+	"between_heartbeats": {"art": &"dagger/heartbeats", "numbers": {"cuts": 8, "cuts_alone": 5, "range": 120.0, "round": 78.0, "beat": 0.05, "silence": 0.13, "alone": 0.9}, "place_range": 120.0, "rests": 9.0, "mana": 30.0, "display_name": "Between Heartbeats",
+		"description": "You are gone. A cut runs from foe to foe, eight of them, and nobody feels a thing. Then all of them do.", "events": {1: [&"art"]}, "hit_frames": [], "lasts": 0.72, "damage_scale": 2.7, "poise_damage": 12.0, "stagger_power": 1.8, "knockback": 20.0, "leaves": 2,
+		"reach": 0.0, "show": &"art", "buffer_from_frame": 5, "cancel_from_frame": 7},
+	"razor_wheel": {"art": &"dagger/wheel", "numbers": {"wide": 17.0, "turn": 0.105, "drags": 190.0}, "rests": 7.0, "mana": 24.0, "display_name": "Razor Wheel", "description": "Head over heels through the middle of them, blades out, like a saw. It takes them along.", "events": {1: [&"art"]},
+		"hit_frames": [], "lasts": 0.62, "damage_scale": 1.8, "poise_damage": 14.0, "stagger_power": 1.6, "knockback": 0.0, "reach": 0.0, "move_distance": 118.0, "move_frames": Vector2i(2, 9), "show": &"art", "camera_shake": 1.0, "buffer_from_frame": 7, "cancel_from_frame": 10},
+	"last_breath": {"art": &"dagger/last_breath", "numbers": {"range": 230.0, "round": 70.0, "hush": 0.55, "spill": 30.0, "spill_share": 0.9, "breath": 1.5}, "rests": 11.0, "mana": 32.0, "display_name": "Last Breath",
+		"description": "Stand up. Snap your fingers. Every mark you left opens at once. Five on one foe also tear at those beside it. Each one that falls gives you this back sooner.", "events": {1: [&"art"]}, "hit_frames": [], "lasts": 0.66, "damage_scale": 2.4, "poise_damage": 18.0,
+		"stagger_power": 2.4, "knockback": 0.0, "leaves": 0, "reach": 0.0, "show": &"art", "can_haste": true, "buffer_from_frame": 4, "cancel_from_frame": 5},
+	"shadow_left": {"art": &"dagger/left_behind", "numbers": {"stay": 5.0}, "next": "trade_places", "next_for": 5.0, "rests": 7.0, "mana": 14.0, "display_name": "Shadow Left Behind", "description": "Dash to where you walk, or back. Your shadow stays where you stood. Press the key again to trade places with it.",
+		"events": {1: [&"art"]}, "hit_frames": [], "lasts": 0.26, "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "move_distance": 84.0, "move_angle": 180.0, "move_by_keys": true, "move_frames": Vector2i(1, 3), "show": &"art", "buffer_from_frame": 2, "cancel_from_frame": 4},
+	"at_your_back": {"art": &"dagger/back", "numbers": {"range": 170.0, "marks": 2}, "place_range": 170.0, "rests": 6.0, "mana": 16.0, "display_name": "At Your Back", "description": "Point at a foe and stand behind it. It gets two marks, and your next attack hurts far more.",
+		"events": {1: [&"art"]}, "hit_frames": [], "lasts": 0.26, "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "show": &"art", "buffer_from_frame": 1, "cancel_from_frame": 3,
+		"gives": {"id": "behind", "display_name": "At Your Back", "duration": 2.0, "stats": {&"next_blow": 0.6}, "shows": &"none"}},
+	"night_jar": {"art": &"dagger/jar", "numbers": {"range": 120.0, "round": 50.0, "stay": 5.0}, "place_range": 120.0, "rests": 15.0, "mana": 22.0, "display_name": "Night in a Jar", "description": "Break a jar full of night. In the smoke nobody can find you, foes are slow, and all you do hurts more.",
+		"events": {1: [&"art"]}, "hit_frames": [], "lasts": 0.34, "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "status": ["pinned"], "show": &"art", "buffer_from_frame": 2, "cancel_from_frame": 4,
+		"gives": {"id": "in_the_dark", "display_name": "Night in a Jar", "duration": 0.6, "stats": {&"damage_dealt": 0.25, &"speed": 0.15}, "shows": &"none"}},
+	"three_of_me": {"art": &"dagger/three", "numbers": {"stay": 8.0, "share": 0.3}, "rests": 18.0, "mana": 26.0, "display_name": "Three of Me", "description": "For eight seconds two shadows stand beside you and strike whatever you strike.",
+		"events": {1: [&"art"]}, "hit_frames": [], "lasts": 0.4, "damage_scale": 0.0, "poise_damage": 0.0, "reach": 0.0, "show": &"art", "buffer_from_frame": 3, "cancel_from_frame": 5},
 }
 
 const WEAPONS := {

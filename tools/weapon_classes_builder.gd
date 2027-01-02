@@ -76,11 +76,13 @@ func _attack(id: String, of: Dictionary, skill: bool) -> AttackData:
 		a.finisher_sequence = id if skill else ""
 		a.extra_share = -1.0
 		var more := of.duplicate()
-		for key: String in ["gives", "status", "swept", "lasts"]:
+		for key: String in ["gives", "status", "swept", "lasts", "next"]:
 			more.erase(key)
 		_put(a, more)
 		if of.has("gives"):
 			a.gives = _boon(of["gives"])
+		if of.has("next"): # (made before it)
+			a.next_skill = load("res://data/attacks/%s.tres" % of["next"])
 		if of.has("status"):
 			var all: Array[StatusEffectData] = []
 			for s: Variant in of["status"]:
@@ -136,6 +138,10 @@ func _class(c: GDScript) -> void:
 			_save(a, a.resource_path)
 	var names := PackedStringArray()
 	wc.finishers = {}
+	wc.skill_rests = {} if again else wc.skill_rests
+	wc.skill_mana = {} if again else wc.skill_mana
+	for after: String in data.get("AFTER", {}):
+		_attack(after, _whole(data, data["AFTER"][after]), true)
 	for skill: String in data["SKILLS"]:
 		var of: Dictionary = _whole(data, data["SKILLS"][skill])
 		wc.skill_rests[skill] = of["rests"] if again else wc.skill_rests.get(skill, of["rests"])

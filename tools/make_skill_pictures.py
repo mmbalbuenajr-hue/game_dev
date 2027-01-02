@@ -15,6 +15,9 @@ TONES = [("23262c", "aab2bd", "ffffff"), ("5a1002", "ff6a12", "fff0b0"), ("123a5
          ("3a3222", "cdbb92", "fffcee"), ("2a3404", "a8c820", "f6ffa0"), ("06205c", "1f78d8", "d4f2ff")]
 
 
+GRID = {"daggers": 5}  # pictures in a row, where it isn't four (what a skill becomes at the second press comes last)
+
+
 def rgb(h: str) -> np.ndarray:
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255
 
@@ -34,11 +37,16 @@ def spans(line: np.ndarray, n: int) -> list:
 def make(name: str) -> None:
     a = np.asarray(Image.open(HUD / f"source/oa_skills_{name}.png").convert("RGB")).astype(float) / 255
     light = a.max(-1)
-    across, down = spans(np.percentile(light, 80, axis=0), 4), spans(np.percentile(light, 80, axis=1), 2)
-    sheet = Image.new("RGB", (8 * 80, 13 * 80))
-    for i in range(8):
-        (x0, x1), (y0, y1) = across[i % 4], down[i // 4]
-        side = int(min(x1 - x0, y1 - y0) * 0.93)
+    wide = GRID.get(name, 4)
+    down = spans(np.percentile(light, 80, axis=1), 2)
+    rows = [spans(np.percentile(light[y0 + 40:y1 - 40], 85, axis=0), wide) for y0, y1 in down]
+    sheet = Image.new("RGB", (wide * 2 * 80, 13 * 80))
+    for i in range(wide * 2):
+        (x0, x1), (y0, y1) = rows[i // wide][i % wide], down[i // wide]
+        lit = light[y0:y1, x0:x1] > 0.03  # (without the black round it)
+        ys, xs = np.nonzero(lit.mean(1) > 0.3)[0], np.nonzero(lit.mean(0) > 0.3)[0]
+        x0, x1, y0, y1 = x0 + xs[0], x0 + xs[-1], y0 + ys[0], y0 + ys[-1]
+        side = int(min(x1 - x0, y1 - y0) * 0.97)
         x, y = (x0 + x1 - side) // 2, (y0 + y1 - side) // 2
         p = Image.fromarray((a[y:y + side, x:x + side] * 255).astype(np.uint8)).resize((80, 80), Image.LANCZOS)
         p = np.clip((np.asarray(p).astype(float) / 255 - 0.02) * 1.2, 0, 1)
@@ -55,7 +63,7 @@ def make(name: str) -> None:
             c = c * np.clip(t * 5, 0, 1)
             sheet.paste(Image.fromarray((np.clip(p * (1 - magic) + c * magic, 0, 1) * 255).astype(np.uint8)), (i * 80, r * 80))
     sheet.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(HUD / f"frame/skills_{name}.png", optimize=True)
-    print(name, across, down)
+    print(name, rows, down)
 
 
 if __name__ == "__main__":

@@ -4715,7 +4715,7 @@ func _action_bar_checks(spawner: MonsterSpawner, standard: MonsterData) -> void:
 	_check(player.mana > 7.0 and player.mana < 10.0, "mana comes back by itself (%.1f)" % player.mana)
 	player.mana = player.max_mana
 	var whole := wc.skills
-	_check(Hotbar.skill_in(4) == -1 and Hotbar.skill_in(7) == -1 and Hotbar.skill_in(9) == 7, "a plain plate stands between attacks, movement and strength")
+	_check(Hotbar.skill_in(0) == 0 and Hotbar.skill_in(7) == 7 and Hotbar.skill_in(8) == -1, "the eight skills lie side by side")
 	wc.skills = whole.slice(0, 3)
 	press.call(KEY_4)
 	_check(not player.is_attacking() and player.inventory.selected == 2, "an empty slot does nothing")

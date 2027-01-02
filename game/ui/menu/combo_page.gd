@@ -183,6 +183,8 @@ func _draw_move(move: Array, r: Rect2) -> void:
 		element = blow.damage_split.keys()[0]
 	var facts: Array = [["Damage", "%s%s" % [_number(power), " x%d" % hits if hits > 1 else ""]],
 		["Stagger", _number(blow.poise_damage * hits)], ["Mana", _number(float(_class.skill_mana.get(sequence, 0.0))) if move[2] else "None"], ["Reach", _number(blow.reach)]]
+	if blow.reach <= 0.0: # (an art: how far it goes is in its words)
+		facts.pop_back()
 	if last.broken_scale > 0.0:
 		facts.append(["Guard broken", _number((item.base_damage if item else 0.0) * last.broken_scale)])
 	if last.damage_scale <= 0.0:

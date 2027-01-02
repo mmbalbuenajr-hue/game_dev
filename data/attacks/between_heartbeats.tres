@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_2yb5o"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_upm4c"]
+
+[resource]
+script = ExtResource("1_2yb5o")
+id = &"between_heartbeats"
+display_name = "Between Heartbeats"
+description = "You are gone. A cut runs from foe to foe, eight of them, and nobody feels a thing. Then all of them do."
+input = &"skill"
+animation = &"between_heartbeats"
+speed_scale = 0.734
+events = {
+1: [&"art"]
+}
+damage_scale = 2.7
+poise_damage = 12.0
+stagger_power = 1.8
+knockback = 20.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 5
+cancel_from_frame = 7
+show = &"art"
+extra_share = -1.0
+place_range = 120.0
+art = &"dagger/heartbeats"
+numbers = {
+"alone": 0.9,
+"beat": 0.05,
+"cuts": 8,
+"cuts_alone": 5,
+"range": 120.0,
+"round": 78.0,
+"silence": 0.13
+}
+leaves = 2
+finisher_sequence = "between_heartbeats"

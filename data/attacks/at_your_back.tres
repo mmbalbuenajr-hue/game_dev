@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/behind.tres" id="1_b6ynl"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_sj6nq"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_46cnd"]
+
+[resource]
+script = ExtResource("2_sj6nq")
+id = &"at_your_back"
+display_name = "At Your Back"
+description = "Point at a foe and stand behind it. It gets two marks, and your next attack hurts far more."
+input = &"skill"
+animation = &"at_your_back"
+speed_scale = 0.247
+events = {
+1: [&"art"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 1
+cancel_from_frame = 3
+gives = ExtResource("1_b6ynl")
+show = &"art"
+extra_share = -1.0
+place_range = 170.0
+art = &"dagger/back"
+numbers = {
+"marks": 2,
+"range": 170.0
+}
+finisher_sequence = "at_your_back"

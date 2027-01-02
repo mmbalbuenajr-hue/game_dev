@@ -254,7 +254,7 @@ def main() -> None:
     import weapon_moves as W  # the later weapon classes: poses that also say where the weapon points
     ways, lasts, loops = {}, {}, set(LOOPS)
     for clip, c in W.all_clips().items():
-        clips[clip], way, _off = W.smooth(clip, c, poses[c["like"]]["frames"] if c["like"] else None, sys.modules[__name__])
+        clips[clip], way, _off = W.smooth(clip, c, poses[c["like"]]["frames"] if c["like"] and c["like"] not in GAITS else None, sys.modules[__name__])
         ways[clip] = [int(round(float(v) * 1000)) for w in way for v in w]
         lasts[clip] = {"times": c["times"], "loop": c["loop"]} | ({"turns": True} if c["turns"] else {}) | ({"spin": c["spin"]} if c["spin"] else {})
         if c["loop"]:

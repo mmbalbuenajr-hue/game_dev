@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_ce52u"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_xh7ax"]
+
+[resource]
+script = ExtResource("1_ce52u")
+id = &"trade_places"
+display_name = "Trade Places"
+description = "You are where your shadow stood, and it is where you were. Foes there are slow for a moment."
+input = &"skill"
+animation = &"trade_places"
+speed_scale = 0.28600000000000003
+events = {
+1: [&"art"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 1
+cancel_from_frame = 3
+show = &"art"
+extra_share = -1.0
+art = &"dagger/trade"
+numbers = {
+"round": 34.0
+}
+finisher_sequence = "trade_places"

@@ -253,7 +253,7 @@ func _think() -> void:
 		return
 	if _feuds():
 		return
-	var alive := _player.health > 0.0 and not _player.is_knocked_out() and not _player.is_flying()
+	var alive := _player.health > 0.0 and not _player.is_knocked_out() and not _player.is_flying() and _player.unseen <= 0.0
 	var d := global_position.distance_to(_player.global_position)
 	var from_home := global_position.distance_to(home)
 	if state == State.CHASE:

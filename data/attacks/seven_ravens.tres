@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/ravens_home.tres" id="1_xijll"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_7h718"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_csvrq"]
+
+[resource]
+script = ExtResource("2_7h718")
+id = &"seven_ravens"
+display_name = "Seven Ravens"
+description = "Throw seven knives. They stick where they land. Press the key again and they all fly home, through everyone."
+input = &"skill"
+animation = &"seven_ravens"
+speed_scale = 0.298
+events = {
+1: [&"art"]
+}
+damage_scale = 1.6
+poise_damage = 6.0
+stagger_power = 1.2
+knockback = 10.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 4
+show = &"art"
+extra_share = -1.0
+art = &"dagger/ravens"
+numbers = {
+"far": 150.0,
+"knives": 7,
+"spread": 72.0,
+"stay": 6.0
+}
+next_skill = ExtResource("1_xijll")
+next_for = 6.0
+finisher_sequence = "seven_ravens"

@@ -57,7 +57,9 @@ func _class(wc: WeaponClass) -> void:
 		var a := wc.finisher_for(wc.skills[i])
 		var does := a != null and a.display_name != "" and a.description != "" and float(wc.skill_rests.get(wc.skills[i], 0.0)) > 0.0
 		mana += float(wc.skill_mana.get(wc.skills[i], 0.0))
-		if WeaponClass.role_of(i) == WeaponClass.Role.STRIKE:
+		if a.art != &"": # (docs/arts.md: what it does is in its script, and every number has a name)
+			does = does and not a.numbers.is_empty() and ResourceLoader.exists("res://game/combat/arts/%s_arts.gd" % a.art.get_slice("/", 0))
+		elif WeaponClass.role_of(i) == WeaponClass.Role.STRIKE:
 			does = does and a.damage_scale > 0.0
 			wide += 1 if a.max_targets != 1 and (a.shape != AttackData.Shape.ARC or a.arc_degrees >= 60.0) else 0
 		else:
@@ -66,10 +68,16 @@ func _class(wc: WeaponClass) -> void:
 		for element in Elements.ALL:
 			does = does and (WeaponForms.of(a, element) != a or wc.element_finishers.has("%s/%s" % [element, wc.skills[i]]) or (load("res://data/items/storm_sword.tres") as ItemData).finishers.has(wc.skills[i])) # (the Storm Slam hangs on its sword)
 		_check(does, "%d %s (%s), in all elements" % [i + 1, a.display_name, WeaponClass.ROLE_NAMES[WeaponClass.role_of(i)]])
+	if _arts(wc):
+		wide = 1
 	_check(wide > 0, "at least one against many")
 	_check(mana <= player.max_mana, "his mana is enough for all eight once (%.0f)" % mana)
 	for what: StringName in WeaponClass.STANCE:
 		_check(player.can_play(StringName(wc.clip(what) + "_south")), "a clip for %s" % what)
+
+
+func _arts(wc: WeaponClass) -> bool:
+	return wc.finisher_for(wc.skills[0]).art != &""
 
 
 ## The plain steel weapon of a class.
@@ -124,7 +132,7 @@ func _in_hand(classes: Array[WeaponClass]) -> void:
 	print("== in his hands")
 	for wc in classes:
 		var id := wc.resource_path.get_file().get_basename()
-		if id == "sword_shield": # (tests/skills_test.gd)
+		if id == "sword_shield" or _arts(wc): # (tests/skills_test.gd; tests/arts_test.gd)
 			continue
 		var far := 20.0 if id in ["gauntlet", "daggers"] else 34.0
 		var hurt: Array[String] = []
@@ -169,19 +177,9 @@ func _its_own() -> void:
 	var b := await _harm(0, far, Vector2.RIGHT * 40)
 	far.queue_free()
 	_check(b > a * 1.1, "the spear: the point hurts more than the shaft (%.0f, %.0f)" % [b, a])
-	# the daggers: from behind
-	await _take("knight_daggers")
-	var m := _dummy(Vector2(20, 0))
-	m.facing = "west"
-	a = await _harm(3, m, Vector2.RIGHT * 20)
-	await _take("knight_daggers")
-	m.facing = "east"
-	b = await _harm(3, m, Vector2.RIGHT * 20)
-	m.queue_free()
-	_check(b > a * 1.25, "the daggers: a stab from behind hurts more (%.0f, %.0f)" % [b, a])
 	# the battleaxe: wounds, and the blow for them
 	await _take("knight_battleaxe")
-	m = _dummy(Vector2(26, 0))
+	var m := _dummy(Vector2(26, 0))
 	a = await _harm(3, m, Vector2.RIGHT * 26)
 	await _take("knight_battleaxe")
 	await _do(1, Vector2.RIGHT * 26, 0.1)

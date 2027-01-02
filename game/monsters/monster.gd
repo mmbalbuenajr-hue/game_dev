@@ -437,7 +437,7 @@ func _nearest_player() -> Player:
 	var best_d := INF
 	for who in Coop.players(get_tree()):
 		var d := global_position.distance_to(who.global_position)
-		if who.is_knocked_out() or who.health <= 0.0 or who.is_flying():
+		if who.is_knocked_out() or who.health <= 0.0 or who.is_flying() or who.unseen > 0.0:
 			d += 5000.0
 		elif who == _player and state in [State.CHASE, State.ATTACK]:
 			d -= 30.0

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_80m2t"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_1erbm"]
+
+[resource]
+script = ExtResource("1_80m2t")
+id = &"three_of_me"
+display_name = "Three of Me"
+description = "For eight seconds two shadows stand beside you and strike whatever you strike."
+input = &"skill"
+animation = &"three_of_me"
+speed_scale = 0.47300000000000003
+events = {
+1: [&"art"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 3
+cancel_from_frame = 5
+show = &"art"
+extra_share = -1.0
+art = &"dagger/three"
+numbers = {
+"share": 0.3,
+"stay": 8.0
+}
+finisher_sequence = "three_of_me"

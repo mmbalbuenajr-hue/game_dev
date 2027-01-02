@@ -4,7 +4,7 @@ extends Control
 ## knight), and under the plate the long thin gauge of his stamina (in the saddle the animal's): green, ember red while he is winded. Its ten slots hold two things:
 ## - normally the first 10 inventory slots (keys 1-0, with counts). The selected one glows, its item's name shows for a moment; left-click selects,
 ##   right-click equips; a slot can be dragged (to the bag, to the bonfire's panel). A water carrier shows how full it is as a blue bar.
-## - in combat stance his weapon's skills (WeaponClass.skills, Player.use_skill): four attacks, two to move, two that strengthen him, a plain plate between the groups (SKILL_SLOTS); their keys are KeyMap's (1 to 4, Alt + 1 to 4, or what he chose); painted for the element in his sword; a
+## - in combat stance his weapon's skills (WeaponClass.skills, Player.use_skill): four attacks, two to move, two that strengthen him, side by side in the first eight slots; their keys are KeyMap's (1 to 8, or what he chose); painted for the element in his sword; a
 ##   shadow and a number while one rests; hover for what it does. Slots without a skill are behind iron bars.
 ## Going from one to the other the slots turn over, one after the other, and the skull's eyes begin to glow.
 ## Art: assets/art/ui/hud/frame/ (tools/make_action_bar_art.py), FINE px for one of the screen's, drawn smoothly; items keep their own pixels (_items).
@@ -20,7 +20,7 @@ const CENTRES := {"health": Vector2(35.1, 70.6), "mana": Vector2(356.2, 70.6)}
 const GAUGE := Rect2(77.5, 91.0, 236, 9) ## the stamina gauge
 const HOLLOW := Rect2(89.5, 92.9, 212, 5.2) ## what is filled of it
 const EYES: Array[Vector2] = [Vector2(27.2, 37.6), Vector2(42.8, 37.6)]
-const SKILL_SLOTS: Array[int] = [0, 1, 2, 3, 5, 6, 8, 9] ## the slot of each of the eight skills
+const SKILL_SLOTS: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7] ## the slot of each of the eight skills: the first eight, side by side
 const NAME_SECONDS := 2.0
 const TURN := 0.24 ## s one slot takes to turn over
 const LATE := 0.035 ## s each begins after the one before
@@ -45,7 +45,7 @@ const COLUMNS_LATER := {
 	"bow": ["piercing_arrow", "splinter_volley", "pinning_shot", "deadeye", "vaulting_retreat", "windstep", "hunters_focus", "trailwise"],
 	"staff": ["arcane_lance", "runic_eruption", "binding_sigil", "astral_descent", "rift_step", "arcane_drift", "arcane_ward", "spellweavers_focus"],
 	"gauntlet": ["hammer_fist", "rising_knuckle", "cyclone_fists", "hundred_fists", "rush_step", "slip_step", "iron_body", "fighting_rhythm"],
-	"daggers": ["crosscut", "tendon_slash", "whirling_blades", "silent_execution", "shadowstep", "acrobats_escape", "elusive_guard", "assassins_focus"],
+	"daggers": ["seven_ravens", "between_heartbeats", "razor_wheel", "last_breath", "shadow_left", "at_your_back", "night_jar", "three_of_me", "ravens_home", "trade_places"],
 	"spear": ["piercing_thrust", "reaping_sweep", "impaling_line", "punishing_pike", "lancers_advance", "measured_retreat", "brace_position", "reach_discipline"],
 	"battleaxe": ["hooking_hew", "rend", "reapers_arc", "headsmans_fall", "warstride", "reavers_pivot", "berserkers_resolve", "battle_temper"],
 }
@@ -348,7 +348,16 @@ func _draw() -> void:
 		var can := _player.can_use_skill(k)
 		var rest := _player.skill_rest(k)
 		var shade := Color(1.18, 1.18, 1.18) if can or rest.x > 0.0 else Color(0.4, 0.45, 0.68) if _player.mana < _player.skill_mana(k) else Color(0.5, 0.38, 0.36)
-		draw_texture_rect_region(sheet_of(_player.weapon_class().skills[k]), face.grow(-0.6) if pressed else face, skill_region(k), shade)
+		var art := skills[k].finisher_sequence if _player.chain_left(k) > 0.0 else String(_player.weapon_class().skills[k])
+		draw_texture_rect_region(sheet_of(art), face.grow(-0.6) if pressed else face, picture_of(art, Elements.of_item(_player.equipment.get_item(ItemData.Slot.PRIMARY))), shade)
+		if _player.chain_left(k) > 0.0: # it goes on: a light runs round it till it is too late
+			var left := clampf(_player.chain_left(k) / maxf(_player.chain_long(k), 0.1), 0.0, 1.0)
+			var glow := Color(1.0, 0.86, 0.5, 0.75 + 0.25 * sin(_time * 9.0))
+			for e in int(40 * left):
+				var u := e / 10.0
+				var side := int(u)
+				var f := (u - side) * 20.4 - 10.2
+				draw_rect(Rect2([Vector2(f, -10.7), Vector2(9.7, f), Vector2(-f - 2.0, 9.7), Vector2(-10.7, -f - 2.0)][side], Vector2(2.1, 1.0) if side % 2 == 0 else Vector2(1.0, 2.1)), glow)
 		if rest.x > 0.0:
 			_shadow(face, rest.x / maxf(rest.y, 0.01))
 	draw_set_transform(Vector2.ZERO)
@@ -510,15 +519,17 @@ func _skill_words(i: int, bottom: float) -> void:
 		return
 	var w := 176.0
 	var words := HAND.get_multiline_string_size(skills[i].description, HORIZONTAL_ALIGNMENT_LEFT, w - 14, 10)
-	var h := words.y + 23.0
+	var cost := "%d mana, rests %d seconds" % [roundi(_player.skill_mana(i)), roundi(_player.skill_rest(i).y)] if _player.chain_left(i) <= 0.0 else "Press it again"
+	var wide_cost := HAND.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+	var below := 11.0 if HAND.get_string_size(skills[i].display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + wide_cost > w - 20.0 else 0.0 # (a long name: what it costs stands under it)
+	var h := words.y + 23.0 + below
 	var x := clampf(slot_rect(slot_of(i)).get_center().x - w / 2.0, 60.0, size.x - w - 60.0)
 	var r := Rect2(x, bottom - h - 2.0, w, h)
 	_items.draw_rect(r, Color("0c0a09", 0.95))
 	_items.draw_rect(r.grow(-1.5), Color("7a5f34"), false, 0.5)
 	_word(_items, r.position + Vector2(7, 13), skills[i].display_name, 13, COUNT)
-	var rest := "%d mana, rests %d seconds" % [roundi(_player.skill_mana(i)), roundi(_player.skill_rest(i).y)]
-	_word(_items, Vector2(r.end.x - 7 - HAND.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x, r.position.y + 12), rest, 9, DIM)
-	_items.draw_multiline_string(HAND, r.position + Vector2(7, 25), skills[i].description, HORIZONTAL_ALIGNMENT_LEFT, w - 14, 10, -1, TEXT)
+	_word(_items, Vector2(r.end.x - 7 - wide_cost, r.position.y + 12) if below == 0.0 else r.position + Vector2(7, 24), cost, 9, DIM)
+	_items.draw_multiline_string(HAND, r.position + Vector2(7, 25 + below), skills[i].description, HORIZONTAL_ALIGNMENT_LEFT, w - 14, 10, -1, TEXT)
 
 
 func _middle(at: Vector2, words: String, big: int, color: Color) -> void:

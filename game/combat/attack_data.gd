@@ -191,6 +191,17 @@ enum Source { PRIMARY, SECONDARY }
 ## A boon that hastens (StatusEffectData.stats haste) works on it.
 @export var can_haste: bool = false
 
+@export_group("Arts")
+## A skill with a mind of its own (docs/arts.md): what it does is a WeaponArt (its script by weapon: DaggerArts ...), which asks for its numbers by name. The skill tree
+## changes those numbers, never the script (Player.skill_mods).
+@export var art: StringName = &""
+@export var numbers: Dictionary = {}
+## Pressed again within `next_for` seconds the same key does this instead, free and at once (the knives come home).
+@export var next_skill: AttackData
+@export var next_for: float = 0.0
+## How many marks each blow of it leaves (WeaponClass.marks).
+@export var leaves: int = 1
+
 @export_group("Combo")
 ## Set on finisher attacks (the 3rd hit of a Sword & Shield combo): the input sequence, e.g. "LLH".
 @export var finisher_sequence: String = ""

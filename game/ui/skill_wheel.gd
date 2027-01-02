@@ -97,7 +97,7 @@ func cooldown(i: int) -> Vector2:
 	var beast := _player.mount as Beast # in the saddle Space is what his beast can do
 	if beast:
 		return Vector2(beast.rests, beast.data.skill_time + beast.data.skill_rest)
-	return Vector2(_player.dash_cooldown_left(), _player.dash_cooldown)
+	return Vector2(_player.dash_cooldown_left(), _player.dash_rest())
 
 
 ## The attack the light / heavy input would do next (null when out of combat or no weapon class).

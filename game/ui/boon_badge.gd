@@ -6,7 +6,7 @@ extends Control
 
 const SKILL := {&"bulwark": "bulwark", &"rallied": "rally", &"vengeance": "guard", &"swift": "step",
 	&"unyielding": "unyielding_stance", &"might": "focused_might", &"focus": "hunters_focus", &"trailwise": "trailwise", &"ward": "arcane_ward", &"spellweaver": "spellweavers_focus",
-	&"iron_body": "iron_body", &"rhythm": "fighting_rhythm", &"elusive": "elusive_guard", &"assassin": "assassins_focus", &"braced": "brace_position", &"reach": "reach_discipline",
+	&"iron_body": "iron_body", &"rhythm": "fighting_rhythm", &"three": "three_of_me", &"braced": "brace_position", &"reach": "reach_discipline",
 	&"berserk": "berserkers_resolve", &"temper": "battle_temper"}
 const ROW := 29.0
 const PIC := 26.0

@@ -183,7 +183,11 @@ def smooth(name, c, base_frames, M):
     frames = [dict(f) for f in c["frames"]]
     n = len(frames)
     rest = {"right": np.array([0.088, 0, M.ANKLE]), "left": np.array([-0.088, 0, M.ANKLE])}
-    if c["like"]:
+    gait = M.GAITS.get(c["like"])
+    if gait:
+        for f in frames:
+            f["pelvis"], f["hips"], f["right_foot"], f["left_foot"] = [0, 0, 0], 0, [0, 0, 0], [0, 0, 0]
+    elif c["like"]:
         m = len(base_frames)
         for i, f in enumerate(frames):
             b = base_frames[i * m // n]
@@ -213,6 +217,10 @@ def smooth(name, c, base_frames, M):
         v = curve(t if loop else min(t, n - 1))
         az, el, az_l, el_l, two = v[27:32]
         k = dict(pelvis=v[0:3] + [0, 0, -0.012], hips=v[3], chest=v[4], lean=v[5:7], head=v[7:9], hand_r=v[9:12], hand_l=v[12:15], foot_r=v[15:18], foot_l=v[18:21], elbow_r=v[21:24], elbow_l=v[24:27])
+        if gait: # (the legs of a run or a walk, under these arms)
+            of = gait(t / n)
+            k |= {j: of[j] for j in ("foot_r", "foot_l", "pitch_r", "pitch_l", "hips")}
+            k["pelvis"] = np.array(of["pelvis"], float) + [0, 0, -0.03]
         # the point stays out of the ground: the weapon tips up instead
         floor = -(M.PELVIS + k["pelvis"][2] + k["hand_r"][2]) + 0.01
         low = math.degrees(math.asin(max(min(floor / c["long"], 1), -1)))
@@ -229,7 +237,7 @@ def smooth(name, c, base_frames, M):
                 y, up, roll = M.step(t / n + sh, 0.075, 0.6, 0.022, 0.04, 10, -26)
                 k["foot_" + s] = v[a:a + 3] * [1, 0.3, 1] + [0, y, up]
                 k["pitch_" + s] = roll
-        else:
+        elif not gait:
             for s, a in (("r", 15), ("l", 18)):
                 k["pitch_" + s] = -min(max(v[a + 2] - M.ANKLE, 0) * 420, 40)
         ps = M.pose(k)

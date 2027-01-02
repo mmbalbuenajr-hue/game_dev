@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_6uddt"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_jsomf"]
+
+[resource]
+script = ExtResource("1_6uddt")
+id = &"razor_wheel"
+display_name = "Razor Wheel"
+description = "Head over heels through the middle of them, blades out, like a saw. It takes them along."
+input = &"skill"
+animation = &"razor_wheel"
+speed_scale = 0.876
+events = {
+1: [&"art"]
+}
+damage_scale = 1.8
+poise_damage = 14.0
+stagger_power = 1.6
+knockback = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 118.0
+move_frames = Vector2i(2, 9)
+buffer_from_frame = 7
+cancel_from_frame = 10
+camera_shake = 1.0
+show = &"art"
+extra_share = -1.0
+art = &"dagger/wheel"
+numbers = {
+"drags": 190.0,
+"turn": 0.105,
+"wide": 17.0
+}
+finisher_sequence = "razor_wheel"

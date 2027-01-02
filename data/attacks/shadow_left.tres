@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/trade_places.tres" id="1_txmh5"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_kftw1"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_2dhid"]
+
+[resource]
+script = ExtResource("2_kftw1")
+id = &"shadow_left"
+display_name = "Shadow Left Behind"
+description = "Dash to where you walk, or back. Your shadow stays where you stood. Press the key again to trade places with it."
+input = &"skill"
+animation = &"shadow_left"
+speed_scale = 0.385
+events = {
+1: [&"art"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 84.0
+move_frames = Vector2i(1, 3)
+move_angle = 180.0
+cancel_from_frame = 4
+show = &"art"
+extra_share = -1.0
+move_by_keys = true
+art = &"dagger/left_behind"
+numbers = {
+"stay": 5.0
+}
+next_skill = ExtResource("1_txmh5")
+next_for = 5.0
+finisher_sequence = "shadow_left"
