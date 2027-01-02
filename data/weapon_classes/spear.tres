@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/attacks/reach_discipline.tres" id="10_d2uxp"]
 [ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_kblks"]
 
-[sub_resource type="Resource" id="Resource_gm4g0"]
+[sub_resource type="Resource" id="Resource_cbus2"]
 script = ExtResource("1_cbus2")
 id = &"spear_jab_1"
 display_name = "Jab"
@@ -43,7 +43,7 @@ extra_share = -1.0
 tip_from = 32.0
 tip_scale = 1.2
 
-[sub_resource type="Resource" id="Resource_r2gi2"]
+[sub_resource type="Resource" id="Resource_bgg08"]
 script = ExtResource("1_cbus2")
 id = &"spear_jab_2"
 display_name = "High Jab"
@@ -74,7 +74,7 @@ extra_share = -1.0
 tip_from = 32.0
 tip_scale = 1.2
 
-[sub_resource type="Resource" id="Resource_gb04r"]
+[sub_resource type="Resource" id="Resource_4nnbo"]
 script = ExtResource("1_cbus2")
 id = &"spear_jab_3"
 display_name = "Long Thrust"
@@ -107,7 +107,7 @@ extra_share = -1.0
 tip_from = 36.0
 tip_scale = 1.2
 
-[sub_resource type="Resource" id="Resource_dfrfq"]
+[sub_resource type="Resource" id="Resource_hudqy"]
 script = ExtResource("1_cbus2")
 id = &"spear_swing"
 display_name = "Swing"
@@ -140,7 +140,7 @@ hitstop = 0.07
 camera_shake = 1.4
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_x0qkf"]
+[sub_resource type="Resource" id="Resource_tn8v4"]
 script = ExtResource("1_cbus2")
 id = &"spear_butt"
 display_name = "Back Swing"
@@ -173,7 +173,7 @@ hitstop = 0.07
 camera_shake = 1.4
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_dsq05"]
+[sub_resource type="Resource" id="Resource_y227r"]
 script = ExtResource("1_cbus2")
 id = &"spear_jab_3"
 display_name = "Long Thrust"
@@ -237,8 +237,8 @@ clips = {
 &"walk": &"spear_walk"
 }
 chains = {
-&"heavy": Array[ExtResource("1_cbus2")]([SubResource("Resource_dfrfq"), SubResource("Resource_x0qkf"), SubResource("Resource_dsq05")]),
-&"light": Array[ExtResource("1_cbus2")]([SubResource("Resource_gm4g0"), SubResource("Resource_r2gi2"), SubResource("Resource_gb04r")])
+&"heavy": Array[ExtResource("1_cbus2")]([SubResource("Resource_hudqy"), SubResource("Resource_tn8v4"), SubResource("Resource_y227r")]),
+&"light": Array[ExtResource("1_cbus2")]([SubResource("Resource_cbus2"), SubResource("Resource_bgg08"), SubResource("Resource_4nnbo")])
 }
 finishers = {
 "brace_position": ExtResource("9_fw00h"),
@@ -274,6 +274,7 @@ skill_mana = {
 spare_skills = PackedStringArray()
 reserved_sequences = PackedStringArray()
 combo_grace = 0.55
+skills_harm = 1.6
 weapon_guard = true
 block_reduction = 0.55
 block_arc = 52.0

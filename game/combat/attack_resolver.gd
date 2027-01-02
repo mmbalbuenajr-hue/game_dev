@@ -108,7 +108,7 @@ static func hit(target: Monster, attack: AttackData, weapon: ItemData, source: N
 			h.share *= _place(attack, target, source as Player)
 	var fine := (attack.hunters_harm if target is KnightFoe else attack.monsters_harm) * h.share
 	if weapon and source is Player and (source as Player).weapon_class():
-		fine *= (source as Player).weapon_class().against(target)
+		fine *= (source as Player).weapon_class().against(target) * (source as Player).weapon_class().share_of(attack)
 	if fine != 1.0:
 		h.scale_by(fine)
 	if h.again:

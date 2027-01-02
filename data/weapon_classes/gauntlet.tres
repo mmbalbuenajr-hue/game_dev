@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/attacks/fighting_rhythm.tres" id="10_monme"]
 [ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_bum6i"]
 
-[sub_resource type="Resource" id="Resource_nj1lu"]
+[sub_resource type="Resource" id="Resource_t7782"]
 script = ExtResource("1_t7782")
 id = &"fist_jab"
 display_name = "Jab"
@@ -40,7 +40,7 @@ hitstop = 0.04
 camera_shake = 0.6
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_6p4tc"]
+[sub_resource type="Resource" id="Resource_6w2jr"]
 script = ExtResource("1_t7782")
 id = &"fist_cross"
 display_name = "Cross"
@@ -67,7 +67,7 @@ cancel_from_frame = 5
 camera_shake = 0.9
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_8r3es"]
+[sub_resource type="Resource" id="Resource_ojbkg"]
 script = ExtResource("1_t7782")
 id = &"fist_hook"
 display_name = "Hook"
@@ -95,7 +95,7 @@ hitstop = 0.07
 camera_shake = 1.5
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_mv8h4"]
+[sub_resource type="Resource" id="Resource_1xswv"]
 script = ExtResource("1_t7782")
 id = &"fist_body"
 display_name = "Body Blow"
@@ -124,7 +124,7 @@ hitstop = 0.06
 camera_shake = 1.2
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_dyltv"]
+[sub_resource type="Resource" id="Resource_yb4cn"]
 script = ExtResource("1_t7782")
 id = &"fist_hammer"
 display_name = "Anvil Blow"
@@ -152,7 +152,7 @@ hitstop = 0.09
 camera_shake = 2.0
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_xwuyh"]
+[sub_resource type="Resource" id="Resource_q141h"]
 script = ExtResource("1_t7782")
 id = &"fist_hammer"
 display_name = "Anvil Blow"
@@ -211,8 +211,8 @@ clips = {
 &"walk": &"fist_walk"
 }
 chains = {
-&"heavy": Array[ExtResource("1_t7782")]([SubResource("Resource_mv8h4"), SubResource("Resource_dyltv"), SubResource("Resource_xwuyh")]),
-&"light": Array[ExtResource("1_t7782")]([SubResource("Resource_nj1lu"), SubResource("Resource_6p4tc"), SubResource("Resource_8r3es")])
+&"heavy": Array[ExtResource("1_t7782")]([SubResource("Resource_1xswv"), SubResource("Resource_yb4cn"), SubResource("Resource_q141h")]),
+&"light": Array[ExtResource("1_t7782")]([SubResource("Resource_t7782"), SubResource("Resource_6w2jr"), SubResource("Resource_ojbkg")])
 }
 finishers = {
 "cyclone_fists": ExtResource("5_yb4cn"),
@@ -248,6 +248,8 @@ skill_mana = {
 spare_skills = PackedStringArray()
 reserved_sequences = PackedStringArray()
 combo_grace = 0.45
+skills_harm = 1.75
+blows_harm = 1.05
 weapon_guard = true
 block_reduction = 0.6
 block_arc = 65.0

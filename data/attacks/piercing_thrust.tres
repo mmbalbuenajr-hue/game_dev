@@ -42,6 +42,6 @@ camera_shake = 2.0
 show = &"thrust"
 show_size = 1.1
 extra_share = -1.0
-tip_from = 38.0
+tip_from = 34.0
 tip_scale = 1.35
 finisher_sequence = "piercing_thrust"

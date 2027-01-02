@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/attacks/spellweavers_focus.tres" id="10_ru8x0"]
 [ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_geg8f"]
 
-[sub_resource type="Resource" id="Resource_y5dfi"]
+[sub_resource type="Resource" id="Resource_c7m3n"]
 script = ExtResource("1_c7m3n")
 id = &"staff_bolt_1"
 display_name = "Bolt"
@@ -38,7 +38,7 @@ show = &"bolt"
 extra_share = -1.0
 can_haste = true
 
-[sub_resource type="Resource" id="Resource_a3al5"]
+[sub_resource type="Resource" id="Resource_bi8xa"]
 script = ExtResource("1_c7m3n")
 id = &"staff_bolt_2"
 display_name = "Second Bolt"
@@ -64,7 +64,7 @@ show = &"bolt"
 extra_share = -1.0
 can_haste = true
 
-[sub_resource type="Resource" id="Resource_fvj50"]
+[sub_resource type="Resource" id="Resource_xms0e"]
 script = ExtResource("1_c7m3n")
 id = &"staff_bolt_3"
 display_name = "Heavy Bolt"
@@ -93,7 +93,7 @@ show_size = 1.5
 extra_share = -1.0
 can_haste = true
 
-[sub_resource type="Resource" id="Resource_8ejh2"]
+[sub_resource type="Resource" id="Resource_m6awc"]
 script = ExtResource("1_c7m3n")
 id = &"staff_sweep"
 display_name = "Wooden Sweep"
@@ -119,7 +119,7 @@ hitstop = 0.06
 camera_shake = 1.4
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_pkeyx"]
+[sub_resource type="Resource" id="Resource_is2be"]
 script = ExtResource("1_c7m3n")
 id = &"staff_knock"
 display_name = "Ground Knock"
@@ -148,7 +148,7 @@ show = &"slam"
 show_size = 0.95
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_spam2"]
+[sub_resource type="Resource" id="Resource_p4e5y"]
 script = ExtResource("1_c7m3n")
 id = &"staff_knock"
 display_name = "Ground Knock"
@@ -208,8 +208,8 @@ clips = {
 &"walk": &"staff_walk"
 }
 chains = {
-&"heavy": Array[ExtResource("1_c7m3n")]([SubResource("Resource_8ejh2"), SubResource("Resource_pkeyx"), SubResource("Resource_spam2")]),
-&"light": Array[ExtResource("1_c7m3n")]([SubResource("Resource_y5dfi"), SubResource("Resource_a3al5"), SubResource("Resource_fvj50")])
+&"heavy": Array[ExtResource("1_c7m3n")]([SubResource("Resource_m6awc"), SubResource("Resource_is2be"), SubResource("Resource_p4e5y")]),
+&"light": Array[ExtResource("1_c7m3n")]([SubResource("Resource_c7m3n"), SubResource("Resource_bi8xa"), SubResource("Resource_xms0e")])
 }
 finishers = {
 "arcane_drift": ExtResource("8_h0c4a"),
@@ -245,6 +245,7 @@ skill_mana = {
 spare_skills = PackedStringArray()
 reserved_sequences = PackedStringArray()
 combo_grace = 0.6
+skills_harm = 1.35
 weapon_guard = true
 block_reduction = 0.5
 block_arc = 55.0

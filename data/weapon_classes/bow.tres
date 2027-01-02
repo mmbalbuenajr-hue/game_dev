@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/attacks/trailwise.tres" id="10_iov2r"]
 [ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_i8n7u"]
 
-[sub_resource type="Resource" id="Resource_71nv2"]
+[sub_resource type="Resource" id="Resource_ts4ps"]
 script = ExtResource("1_ts4ps")
 id = &"bow_quick"
 display_name = "Quick Shot"
@@ -41,7 +41,7 @@ projectile_range = 260.0
 show = &"arrow"
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_gd643"]
+[sub_resource type="Resource" id="Resource_maity"]
 script = ExtResource("1_ts4ps")
 id = &"bow_quick"
 display_name = "Quick Shot"
@@ -70,7 +70,7 @@ projectile_range = 260.0
 show = &"arrow"
 extra_share = -1.0
 
-[sub_resource type="Resource" id="Resource_wc3d2"]
+[sub_resource type="Resource" id="Resource_55usw"]
 script = ExtResource("1_ts4ps")
 id = &"bow_double"
 display_name = "Two Arrows"
@@ -102,7 +102,7 @@ extra_share = -1.0
 again_share = 0.8
 first_only = true
 
-[sub_resource type="Resource" id="Resource_iturm"]
+[sub_resource type="Resource" id="Resource_wwvk1"]
 script = ExtResource("1_ts4ps")
 id = &"bow_aimed"
 display_name = "Aimed Shot"
@@ -139,7 +139,7 @@ show_size = 1.2
 extra_share = -1.0
 can_haste = true
 
-[sub_resource type="Resource" id="Resource_rn7ss"]
+[sub_resource type="Resource" id="Resource_u4pmk"]
 script = ExtResource("1_ts4ps")
 id = &"bow_aimed"
 display_name = "Aimed Shot"
@@ -176,7 +176,7 @@ show_size = 1.2
 extra_share = -1.0
 can_haste = true
 
-[sub_resource type="Resource" id="Resource_dx8hr"]
+[sub_resource type="Resource" id="Resource_2h14i"]
 script = ExtResource("1_ts4ps")
 id = &"bow_aimed"
 display_name = "Aimed Shot"
@@ -244,8 +244,8 @@ clips = {
 &"walk": &"bow_walk"
 }
 chains = {
-&"heavy": Array[ExtResource("1_ts4ps")]([SubResource("Resource_iturm"), SubResource("Resource_rn7ss"), SubResource("Resource_dx8hr")]),
-&"light": Array[ExtResource("1_ts4ps")]([SubResource("Resource_71nv2"), SubResource("Resource_gd643"), SubResource("Resource_wc3d2")])
+&"heavy": Array[ExtResource("1_ts4ps")]([SubResource("Resource_wwvk1"), SubResource("Resource_u4pmk"), SubResource("Resource_2h14i")]),
+&"light": Array[ExtResource("1_ts4ps")]([SubResource("Resource_ts4ps"), SubResource("Resource_maity"), SubResource("Resource_55usw")])
 }
 finishers = {
 "deadeye": ExtResource("6_2h14i"),
@@ -281,6 +281,8 @@ skill_mana = {
 spare_skills = PackedStringArray()
 reserved_sequences = PackedStringArray()
 combo_grace = 0.6
+skills_harm = 1.45
+blows_harm = 1.12
 weapon_guard = true
 block_reduction = 0.45
 block_arc = 50.0

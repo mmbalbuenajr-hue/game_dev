@@ -20,7 +20,7 @@ script = ExtResource("5_3m6na")
 id = &"rootwarden"
 display_name = "Rootwarden"
 pieces = Array[ExtResource("1_no40l")]([ExtResource("2_nxd42"), ExtResource("3_gmqvi"), ExtResource("4_4ef0u")])
-weapons = Array[ExtResource("1_no40l")]([ExtResource("6_virle"), ExtResource("7_oc4ww"), ExtResource("6_nxd42"), ExtResource("7_gmqvi"), ExtResource("8_4ef0u"), ExtResource("9_3m6na"), ExtResource("11_po1uy"), ExtResource("12_kkti5"), ExtResource("10_3qfci")])
+weapons = Array[ExtResource("1_no40l")]([ExtResource("6_virle"), ExtResource("7_oc4ww"), ExtResource("7_gmqvi"), ExtResource("8_4ef0u"), ExtResource("9_3m6na"), ExtResource("10_3qfci"), ExtResource("12_kkti5"), ExtResource("6_nxd42"), ExtResource("11_po1uy")])
 bonuses = {
 2: {
 "defense": 2,

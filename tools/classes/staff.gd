@@ -4,7 +4,7 @@ extends RefCounted
 const ID := "staff"
 const PRE := "staff"
 const NOUN := "Staff"
-const CLASS := {"display_name": "Staff", "identity": "Magic that needs a moment: think ahead, and choose the ground.",
+const CLASS := {"skills_harm": 1.35, "blows_harm": 1.0, "display_name": "Staff", "identity": "Magic that needs a moment: think ahead, and choose the ground.",
 	"strengths": ["Spells from far away", "Holds and slows many at once", "Shows what the element can do"], "weaknesses": ["A blow can break your spell", "Spells can be seen coming", "Little armor behind it"],
 	"aims": {&"damage": 4, &"speed": 2, &"defense": 2, &"mobility": 3, &"reach": 5, &"control": 5},
 	"two_handed": true, "weapon_guard": true, "combo_length": 3, "combo_grace": 0.6, "block_reduction": 0.5, "block_arc": 55.0, "shield_strength": 24.0, "shield_break_seconds": 5.0,

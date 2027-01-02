@@ -177,7 +177,7 @@ func _draw_move(move: Array, r: Rect2) -> void:
 	var boon := last.gives if last.gives else last.counter.gives if last.counter else null # (the Vengeful Guard gives it once a blow has met the shield)
 	var item := player.equipment.get_item(ItemData.Slot.SECONDARY if blow.source == AttackData.Source.SECONDARY else ItemData.Slot.PRIMARY)
 	var hits := maxi(blow.hit_frames.size(), 1) if blow.sweep.is_empty() else 1 # (a sweep goes by each of them once)
-	var power := (item.base_damage if item else 0.0) * blow.damage_scale
+	var power := (item.base_damage if item else 0.0) * blow.damage_scale * _class.share_of(blow)
 	var element: StringName = item.element if item else &"blunt"
 	if not blow.damage_split.is_empty():
 		element = blow.damage_split.keys()[0]

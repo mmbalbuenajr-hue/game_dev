@@ -20,7 +20,7 @@ script = ExtResource("5_875i6")
 id = &"slimeguard"
 display_name = "Slimeguard"
 pieces = Array[ExtResource("1_vdguc")]([ExtResource("2_fa52v"), ExtResource("3_uf0g2"), ExtResource("4_gjsv3")])
-weapons = Array[ExtResource("1_vdguc")]([ExtResource("6_3t00b"), ExtResource("7_igicq"), ExtResource("6_fa52v"), ExtResource("7_uf0g2"), ExtResource("8_gjsv3"), ExtResource("9_875i6"), ExtResource("11_rem0v"), ExtResource("12_srq1f"), ExtResource("10_hyeju")])
+weapons = Array[ExtResource("1_vdguc")]([ExtResource("6_3t00b"), ExtResource("7_igicq"), ExtResource("7_uf0g2"), ExtResource("8_gjsv3"), ExtResource("9_875i6"), ExtResource("10_hyeju"), ExtResource("12_srq1f"), ExtResource("6_fa52v"), ExtResource("11_rem0v")])
 bonuses = {
 2: {
 "health_regen": 0.5,

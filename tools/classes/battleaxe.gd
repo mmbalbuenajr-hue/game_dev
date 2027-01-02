@@ -4,7 +4,7 @@ extends RefCounted
 const ID := "battleaxe"
 const PRE := "axe"
 const NOUN := "Battleaxe"
-const CLASS := {"display_name": "Battleaxe", "identity": "Blow after blow: open wounds, and don't stop.",
+const CLASS := {"skills_harm": 1.4, "blows_harm": 0.97, "display_name": "Battleaxe", "identity": "Blow after blow: open wounds, and don't stop.",
 	"strengths": ["Cuts through many", "Wounds that go on bleeding", "Gets stronger in a long fight"], "weaknesses": ["Every blow can be seen coming", "Open after each swing"],
 	"aims": {&"damage": 4, &"speed": 2, &"defense": 3, &"mobility": 3, &"reach": 3, &"control": 3},
 	"two_handed": true, "weapon_guard": true, "combo_length": 3, "combo_grace": 0.6, "block_reduction": 0.62, "block_arc": 58.0, "shield_strength": 38.0, "shield_break_seconds": 5.0,

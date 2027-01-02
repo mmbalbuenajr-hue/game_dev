@@ -4,7 +4,7 @@ extends RefCounted
 const ID := "spear"
 const PRE := "spear"
 const NOUN := "Spear"
-const CLASS := {"display_name": "Spear", "identity": "Long and exact: keep them at the point.",
+const CLASS := {"skills_harm": 1.6, "blows_harm": 1.0, "display_name": "Spear", "identity": "Long and exact: keep them at the point.",
 	"strengths": ["Reaches farther than any other blade", "The point hurts most", "Stops those who run at you"], "weaknesses": ["Weaker when foes get past the point", "You strike in one line only"],
 	"aims": {&"damage": 3, &"speed": 3, &"defense": 2, &"mobility": 3, &"reach": 4, &"control": 4},
 	"two_handed": true, "weapon_guard": true, "combo_length": 3, "combo_grace": 0.55, "block_reduction": 0.55, "block_arc": 52.0, "shield_strength": 30.0, "shield_break_seconds": 5.0,
@@ -27,7 +27,7 @@ const BLOWS := {
 
 const SKILLS := {
 	"piercing_thrust": {"like": "JAB", "rests": 5.0, "mana": 18.0, "display_name": "Piercing Thrust", "callout": "Piercing Thrust!", "description": "One long thrust. If only the point hits, it hurts much more.", "events": {1: [&"weapon"], 2: [&"glint"], 3: [&"whoosh"]}, "lasts": 0.85,
-		"damage_scale": 2.5, "tip_scale": 1.35, "tip_from": 38.0, "armor_penetration": 0.3, "poise_damage": 22.0, "stagger_power": 1.9, "knockback": 90.0, "reach": 66.0, "move_distance": 11.0, "show": &"thrust", "show_size": 1.1, "hitstop": 0.09, "camera_shake": 2.0},
+		"damage_scale": 2.5, "tip_scale": 1.35, "tip_from": 34.0, "armor_penetration": 0.3, "poise_damage": 22.0, "stagger_power": 1.9, "knockback": 90.0, "reach": 66.0, "move_distance": 11.0, "show": &"thrust", "show_size": 1.1, "hitstop": 0.09, "camera_shake": 2.0},
 	"reaping_sweep": {"like": "SWING", "rests": 7.0, "mana": 22.0, "display_name": "Reaping Sweep", "callout": "Reaping Sweep!", "description": "A wide half circle with the point. It throws everyone back to where you want them.", "events": {1: [&"weapon"], 2: [&"dust"], 3: [&"whoosh"]},
 		"hit_frames": [4, 5, 6, 7], "lasts": 0.95, "cancel_from_frame": 9, "buffer_from_frame": 7, "damage_scale": 2.0, "poise_damage": 32.0, "stagger_power": 2.3, "knockback": 240.0, "knock_category": &"throw", "reach": 52.0, "arc_degrees": 115.0,
 		"move_distance": 8.0, "move_frames": Vector2i(3, 6), "show": &"arc", "show_size": 0.9, "hitstop": 0.09, "camera_shake": 2.4, "trail_frames": Vector2i(3, 8)},

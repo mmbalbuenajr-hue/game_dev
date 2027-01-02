@@ -56,6 +56,9 @@ extends Resource
 @export_range(0.1, 3.0) var against_hunters: float = 1.0
 @export_range(0.1, 3.0) var against_monsters: float = 1.0
 @export_range(0.1, 3.0) var against_bosses: float = 1.0
+## x the harm of its skills, and of its plain blows, whoever they strike (tests/weapon_balance.gd measures what comes out).
+@export_range(0.1, 3.0) var skills_harm: float = 1.0
+@export_range(0.1, 3.0) var blows_harm: float = 1.0
 
 @export_group("Defense")
 @export var can_block: bool = true
@@ -110,6 +113,11 @@ func clip(what: StringName) -> String:
 func against(target: Node) -> float:
 	var m := target as Monster
 	return 1.0 if m == null else against_hunters if m is KnightFoe else against_bosses if m.data.is_boss else against_monsters
+
+
+## x the harm of this attack of it: a skill or a plain blow.
+func share_of(attack: AttackData) -> float:
+	return skills_harm if attack.finisher_sequence != "" else blows_harm
 
 
 ## The attack for `input` at combo `position` (wraps to the chain's last entry).

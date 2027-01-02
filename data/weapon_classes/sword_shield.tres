@@ -161,6 +161,7 @@
 
 [resource]
 script = ExtResource("5_0ayhk")
+skills_harm = 1.35
 id = &"sword_shield"
 display_name = "Sword & Shield"
 identity = "Balanced: good at everything, best at nothing but standing firm."

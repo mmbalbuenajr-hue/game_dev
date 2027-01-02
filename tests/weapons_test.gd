@@ -36,9 +36,12 @@ func _run() -> void:
 		classes.append(load("res://data/weapon_classes/" + file.trim_suffix(".remap")))
 	for wc in classes:
 		_class(wc)
+	await _in_hand(classes)
+	await _its_own()
 	await _both_hands()
 	await _control()
 	_tuning()
+	player.equipment.equip(load("res://data/items/knight_helm.tres"))
 	_table(classes)
 	print("WEAPONS TEST: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(0 if fails == 0 else 1)
@@ -61,12 +64,196 @@ func _class(wc: WeaponClass) -> void:
 			does = does and a.damage_scale == 0.0 and a.poise_damage == 0.0 and a.field == null and a.extra_damage.is_empty()
 			does = does and (a.gives != null if WeaponClass.role_of(i) == WeaponClass.Role.AID else a.move_distance > 12.0)
 		for element in Elements.ALL:
-			does = does and (wc.element_finishers.has("%s/%s" % [element, wc.skills[i]]) or (load("res://data/items/storm_sword.tres") as ItemData).finishers.has(wc.skills[i])) # (the Storm Slam hangs on its sword)
+			does = does and (WeaponForms.of(a, element) != a or wc.element_finishers.has("%s/%s" % [element, wc.skills[i]]) or (load("res://data/items/storm_sword.tres") as ItemData).finishers.has(wc.skills[i])) # (the Storm Slam hangs on its sword)
 		_check(does, "%d %s (%s), in all elements" % [i + 1, a.display_name, WeaponClass.ROLE_NAMES[WeaponClass.role_of(i)]])
 	_check(wide > 0, "at least one against many")
 	_check(mana <= player.max_mana, "his mana is enough for all eight once (%.0f)" % mana)
 	for what: StringName in WeaponClass.STANCE:
 		_check(player.can_play(StringName(wc.clip(what) + "_south")), "a clip for %s" % what)
+
+
+## The plain steel weapon of a class.
+func _steel(wc: WeaponClass) -> ItemData:
+	var id := wc.resource_path.get_file().get_basename()
+	return load("res://data/items/knight_%s.tres" % ("sword" if id == "sword_shield" else id))
+
+
+func _take(id: String) -> void:
+	while player.current_attack():
+		await physics_frame
+	player.boons.clear()
+	player.rest_skills()
+	player.health = player.max_health
+	player.mana = player.max_mana
+	player.equipment.equip(load("res://data/items/%s.tres" % id))
+	player.equipment.unequip(ItemData.Slot.HEAD) # (no lucky blows: they would spoil the measures)
+	player.set_combat_stance(false, false)
+	player.set_combat_stance(true, false)
+	player.global_position = Vector2(153.5, 120.0) * 16.0
+	player.reset_physics_interpolation()
+	await physics_frame
+
+
+func _dummy(off: Vector2, moving: bool = false) -> Monster:
+	var kind := (load("res://data/monsters/slime.tres") as MonsterData).duplicate() as MonsterData
+	kind.max_health = 9000.0
+	kind.max_poise = 9000.0
+	kind.armor = 0.0
+	kind.multipliers = {}
+	var m := spawner.spawn(kind, player.global_position + off)
+	m.set_physics_process(moving)
+	return m
+
+
+## He does skill `slot` toward `way`; waits till it is over, and a little more (arrows, spells).
+func _do(slot: int, way: Vector2, more: float = 0.7) -> bool:
+	player.mana = player.max_mana
+	var did := player.use_skill(slot, player.global_position + way)
+	await physics_frame
+	while player.current_attack():
+		await physics_frame
+	var t := 0.0
+	while t < more:
+		await physics_frame
+		t += 1.0 / 60.0
+	return did
+
+
+## Every skill of every later class, done for real: the four attacks hurt the one before him, the other four hurt nobody.
+func _in_hand(classes: Array[WeaponClass]) -> void:
+	print("== in his hands")
+	for wc in classes:
+		var id := wc.resource_path.get_file().get_basename()
+		if id == "sword_shield": # (tests/skills_test.gd)
+			continue
+		var far := 20.0 if id in ["gauntlet", "daggers"] else 34.0
+		var hurt: Array[String] = []
+		for i in 8:
+			await _take("storm_" + id)
+			var m := _dummy(Vector2(far, 0))
+			var did := await _do(i, Vector2(far, 0), 1.2 if i < 4 else 0.3)
+			var harm := m.data.max_health - m.health
+			var right := did and (harm > 0.0 if i < 4 else harm == 0.0)
+			if i in [4, 5]:
+				right = right and player.global_position.distance_to(Vector2(153.5, 120.0) * 16.0) > 16.0
+			if i >= 6:
+				right = right and player.boons.active().size() > 0
+			if not right:
+				hurt.append("%s (%.0f harm)" % [wc.skills[i], harm])
+			m.queue_free()
+		_check(hurt.is_empty(), "%s: four strike, two move, two strengthen %s" % [wc.display_name, "" if hurt.is_empty() else str(hurt)])
+		await _take("storm_" + id)
+		var m := _dummy(Vector2(far, 0))
+		player.combat_input(&"light", m.global_position)
+		await _do(-1, Vector2.RIGHT, 0.9)
+		_check(m.health < m.data.max_health, "%s: a click strikes" % wc.display_name)
+		m.queue_free()
+
+
+func _harm(slot: int, m: Monster, way: Vector2, more: float = 0.7) -> float:
+	var had := m.health
+	await _do(slot, way, more)
+	return had - m.health
+
+
+## What only one class can do.
+func _its_own() -> void:
+	print("== what is each one's own")
+	# the spear: its point
+	await _take("knight_spear")
+	var near := _dummy(Vector2(14, 0))
+	var a := await _harm(0, near, Vector2.RIGHT * 40)
+	near.queue_free()
+	await _take("knight_spear")
+	var far := _dummy(Vector2(60, 0))
+	var b := await _harm(0, far, Vector2.RIGHT * 40)
+	far.queue_free()
+	_check(b > a * 1.1, "the spear: the point hurts more than the shaft (%.0f, %.0f)" % [b, a])
+	# the daggers: from behind
+	await _take("knight_daggers")
+	var m := _dummy(Vector2(20, 0))
+	m.facing = "west"
+	a = await _harm(3, m, Vector2.RIGHT * 20)
+	await _take("knight_daggers")
+	m.facing = "east"
+	b = await _harm(3, m, Vector2.RIGHT * 20)
+	m.queue_free()
+	_check(b > a * 1.25, "the daggers: a stab from behind hurts more (%.0f, %.0f)" % [b, a])
+	# the battleaxe: wounds, and the blow for them
+	await _take("knight_battleaxe")
+	m = _dummy(Vector2(26, 0))
+	a = await _harm(3, m, Vector2.RIGHT * 26)
+	await _take("knight_battleaxe")
+	await _do(1, Vector2.RIGHT * 26, 0.1)
+	_check(m.statuses.has(&"rend"), "the battleaxe: Rend leaves a wound")
+	b = await _harm(3, m, Vector2.RIGHT * 26, 0.1)
+	_check(b > a * 1.2, "and Headsman's Fall asks for it (%.0f, %.0f)" % [b, a])
+	m.queue_free()
+	# the staff: the ward takes blows, the spell finds its place, Rift Step keeps to free ground
+	await _take("knight_staff")
+	await _do(6, Vector2.RIGHT * 20, 0.1)
+	player._invulnerable = 0.0
+	var had := player.health
+	player.take_hit(10.0, player.global_position + Vector2(-20, 0))
+	_check(player.health == had, "the staff: the ward takes the blow (%.1f)" % (had - player.health))
+	await create_timer(1.0).timeout
+	await _take("knight_staff")
+	m = _dummy(Vector2(88, 0))
+	var other := _dummy(Vector2(30, 0))
+	await _do(1, Vector2(88, 0), 1.4)
+	_check(m.health < m.data.max_health and other.health == other.data.max_health, "a rune bursts where he points, not on the way there (%.0f, %.0f, %s)" % [m.data.max_health - m.health, other.data.max_health - other.health, m.global_position - player.global_position])
+	m.queue_free()
+	other.queue_free()
+	# the bow: through a row, each a little less; nailed down
+	await _take("knight_bow")
+	var row: Array[Monster] = [_dummy(Vector2(40, 0)), _dummy(Vector2(66, 0)), _dummy(Vector2(92, 0))]
+	await _do(0, Vector2.RIGHT * 90, 1.0)
+	var harms := row.map(func(n: Monster) -> float: return n.data.max_health - n.health)
+	_check(harms[0] > harms[1] and harms[1] > harms[2] and harms[2] > 0.0, "the bow: one arrow through three, each time weaker %s" % str(harms.map(func(h: float) -> int: return roundi(h))))
+	await _take("knight_bow")
+	await _do(2, Vector2.RIGHT * 90, 0.5)
+	_check(row[0].statuses.has(&"pinned") and not row[1].statuses.has(&"pinned"), "and one that nails the first to the ground")
+	for n in row:
+		n.queue_free()
+	# the gauntlets: a flurry, and quicker fists
+	await _take("knight_gauntlet")
+	m = _dummy(Vector2(18, 0))
+	var blows := [0]
+	m.damaged.connect(func(_who: Monster, _much: float) -> void: blows[0] += 1)
+	a = await _harm(3, m, Vector2.RIGHT * 18, 0.1)
+	_check(a > 20.0 and blows[0] >= 8, "the gauntlets: a hundred fists (%d blows, %.0f harm)" % [blows[0], a])
+	var speed: float = player._hastened(player.weapon_class().attack_for(&"light", 0))
+	await _do(7, Vector2.RIGHT, 0.05)
+	_check(player._hastened(player.weapon_class().attack_for(&"light", 0)) > speed, "and the rhythm makes the next blows quicker")
+	m.queue_free()
+	# the greatsword: might in the next blow alone
+	await _take("knight_greatsword")
+	m = _dummy(Vector2(34, 0))
+	a = await _harm(0, m, Vector2.RIGHT * 34, 0.1)
+	await _take("knight_greatsword")
+	await _do(7, Vector2.RIGHT * 34, 0.0)
+	b = await _harm(0, m, Vector2.RIGHT * 34, 0.1)
+	_check(b > a * 1.25 and not player.boons.has(&"might"), "the greatsword: Focused Might is in the next blow, then it is spent (%.0f, %.0f)" % [b, a])
+	m.queue_free()
+	# thrown up and pulled: only what isn't too heavy
+	await _take("knight_gauntlet")
+	m = _dummy(Vector2(18, 0))
+	m.data.cc_resistance = 0.0
+	player.use_skill(1, m.global_position)
+	var high := 0.0
+	var stood := {}
+	for n in m.get_children():
+		if n is Node2D:
+			stood[n] = (n as Node2D).position.y
+	for i in 70:
+		await physics_frame
+		for n: Node2D in stood:
+			if n.has_meta(&"up"):
+				high = maxf(high, float(stood[n]) - n.position.y)
+	_check(high > 3.0, "Rising Knuckle throws it up (%.0f px, %.0f harm)" % [high, m.data.max_health - m.health])
+	m.queue_free()
+	await _take("knight_sword")
+	player.equipment.equip(load("res://data/items/knight_shield.tres"))
 
 
 ## A made-up class for both hands on a made-up sword.
@@ -147,18 +334,21 @@ func _seconds(a: AttackData) -> float:
 
 ## Harm a second of plain blows, the harm of all four attacks at once, and how long before each lands.
 func _table(classes: Array[WeaponClass]) -> void:
-	print("== on paper (base damage 8, the shield 4; no armor)")
+	print("== on paper (plain steel, the shield 4; no armor)")
 	for wc in classes:
+		var base := _steel(wc).base_damage
 		var best := 0.0
 		var poise := 0.0
 		for row: String in ["LLLL", "HHHH", "LHLH", "HLHL", "LLHH", "HHLL"]:
 			var harm := 0.0
 			var shaken := 0.0
 			var secs := 0.0
-			for i in 4:
+			for i in 4 if wc.blows.size() > 0 else wc.combo_length:
 				var a := wc.blow_for(row.left(i + 1))
-				var n := maxi(a.hit_frames.size(), 1)
-				harm += a.damage_scale * n * (4.0 if a.source == AttackData.Source.SECONDARY else 8.0)
+				if a == null: # (a class whose blows go by their place in the row)
+					a = wc.attack_for(&"light" if row[i] == "L" else &"heavy", i)
+				var n := maxi(a.hit_frames.size(), 1) if a.sweep.is_empty() else 1
+				harm += a.damage_scale * n * (4.0 if a.source == AttackData.Source.SECONDARY else base) * wc.share_of(a)
 				shaken += a.poise_damage * n
 				secs += _seconds(a)
 			best = maxf(best, harm / secs)
@@ -168,7 +358,7 @@ func _table(classes: Array[WeaponClass]) -> void:
 		var over := 0.0
 		for i in 4:
 			var a := wc.finisher_for(wc.skills[i])
-			var harm := a.damage_scale * (4.0 if a.source == AttackData.Source.SECONDARY else 8.0)
+			var harm := a.damage_scale * (4.0 if a.source == AttackData.Source.SECONDARY else base) * wc.share_of(a)
 			burst += harm
 			burst_s += _seconds(a)
 			over += harm / float(wc.skill_rests[wc.skills[i]])
