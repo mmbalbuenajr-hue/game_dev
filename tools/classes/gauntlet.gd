@@ -4,7 +4,7 @@ extends RefCounted
 const ID := "gauntlet"
 const PRE := "fist"
 const NOUN := "Gauntlets"
-const CLASS := {"skills_harm": 1.75, "blows_harm": 1.05, "display_name": "Gauntlets", "identity": "Fast fists: stay close, stop their blows, give them no rest.",
+const CLASS := {"against_hunters": 0.62, "skills_harm": 1.75, "blows_harm": 1.05, "display_name": "Gauntlets", "identity": "Fast fists: stay close, stop their blows, give them no rest.",
 	"strengths": ["Very fast", "Stops foes that are about to strike", "Breaks a guard by many small blows"], "weaknesses": ["You have to be very close", "Arrows and spells find you on the way"],
 	"aims": {&"damage": 2, &"speed": 5, &"defense": 3, &"mobility": 4, &"reach": 1, &"control": 4},
 	"two_handed": true, "weapon_guard": true, "combo_length": 3, "combo_grace": 0.45, "block_reduction": 0.6, "block_arc": 65.0, "shield_strength": 32.0, "shield_break_seconds": 4.0,

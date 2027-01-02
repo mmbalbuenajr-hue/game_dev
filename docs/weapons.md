@@ -130,3 +130,6 @@ Manny decides how those sets are earned.
 | Battleaxe | 27 / 35 (with temper and wounds more) | 30 / 29 | 163 / 154 |
 
 Who stands far away does less; who must stay close or wait does more. Turn one number first: `WeaponClass.skills_harm` and `blows_harm` (x all its skills, x all its plain blows), then `against_hunters / _monsters / _bosses`.
+
+Against another hunter (`tests/steel_test.gd` tries every attack of every class on a guest in plain steel, with the storm weapons): the later classes' skills struck two to three times as hard as Sword & Shield's (its four together take
+71 percent of her health), so `against_hunters` is 0.55 (Greatsword) to 0.8 (Bow, Daggers). No skill may take more than 70 percent at once.

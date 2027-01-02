@@ -4,7 +4,7 @@ extends RefCounted
 const ID := "bow"
 const PRE := "bow"
 const NOUN := "Bow"
-const CLASS := {"skills_harm": 1.45, "blows_harm": 1.12, "display_name": "Bow", "identity": "Far and exact: keep your distance, and lead your shots.",
+const CLASS := {"against_hunters": 0.8, "skills_harm": 1.45, "blows_harm": 1.12, "display_name": "Bow", "identity": "Far and exact: keep your distance, and lead your shots.",
 	"strengths": ["Hits from far away", "Quick on your feet", "Arrows that go through a whole row"], "weaknesses": ["Weak when foes are close", "Arrows need time to arrive", "A poor guard"],
 	"aims": {&"damage": 3, &"speed": 3, &"defense": 2, &"mobility": 4, &"reach": 5, &"control": 3},
 	"two_handed": true, "weapon_guard": true, "combo_length": 3, "combo_grace": 0.6, "block_reduction": 0.45, "block_arc": 50.0, "shield_strength": 20.0, "shield_break_seconds": 5.0,

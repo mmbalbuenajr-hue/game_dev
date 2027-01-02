@@ -4,7 +4,7 @@ extends RefCounted
 const ID := "daggers"
 const PRE := "dagger"
 const NOUN := "Daggers"
-const CLASS := {"skills_harm": 1.65, "blows_harm": 1.0, "display_name": "Dual Daggers", "identity": "Two quick blades: in from behind, and gone again.",
+const CLASS := {"against_hunters": 0.8, "skills_harm": 1.65, "blows_harm": 1.0, "display_name": "Dual Daggers", "identity": "Two quick blades: in from behind, and gone again.",
 	"strengths": ["The fastest of all", "Hard to catch", "Terrible from behind"], "weaknesses": ["Very short", "You can't take many blows", "Hardly shakes a guard"],
 	"aims": {&"damage": 2, &"speed": 5, &"defense": 1, &"mobility": 5, &"reach": 1, &"control": 2},
 	"two_handed": true, "weapon_guard": true, "combo_length": 3, "combo_grace": 0.45, "block_reduction": 0.45, "block_arc": 50.0, "shield_strength": 18.0, "shield_break_seconds": 5.0,

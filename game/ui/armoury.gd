@@ -425,7 +425,8 @@ func _draw_things() -> void:
 	y += 4.0
 	_text("Who it hurts most", Vector2(SIDE, y), TITLE)
 	y += 12.0
-	var lines := _wrap(", ".join(best_against(s.element)), 190.0)
+	var who := best_against(s.element)
+	var lines := _wrap(", ".join(who) if not who.is_empty() else "Everyone about the same.", 190.0)
 	for i in mini(lines.size(), 4):
 		_text(lines[i].trim_suffix(",") if i == 3 else lines[i], Vector2(SIDE, y), TEXT)
 		y += 10.0
@@ -441,11 +442,13 @@ static func best_against(element: StringName) -> PackedStringArray:
 			if not file.ends_with(".tres"):
 				continue
 			var m := load("res://data/monsters/" + folder + file) as MonsterData
-			if m and not m.gone and float(m.multipliers.get(element, 1.0)) >= 1.45:
+			if m and not m.gone and float(m.multipliers.get(element, 1.0)) > 1.05:
 				all.append(m)
 	all.sort_custom(func(a: MonsterData, b: MonsterData) -> bool: return float(a.multipliers[element]) > float(b.multipliers[element]))
 	var out: PackedStringArray = []
 	for m in all:
+		if out.size() >= 8 and float(m.multipliers[element]) < 1.45: # (the rest are hurt only a little more)
+			break
 		if not out.has(m.display_name):
 			out.append(m.display_name)
 	_best[element] = out

@@ -4,7 +4,7 @@ extends RefCounted
 const ID := "greatsword"
 const PRE := "great"
 const NOUN := "Greatsword"
-const CLASS := {"skills_harm": 1.2, "blows_harm": 0.78, "display_name": "Greatsword", "identity": "Heavy: few blows, and every one counts. Wait for your moment.",
+const CLASS := {"against_hunters": 0.55, "skills_harm": 1.2, "blows_harm": 0.78, "display_name": "Greatsword", "identity": "Heavy: few blows, and every one counts. Wait for your moment.",
 	"strengths": ["Hits harder than any other weapon", "Breaks a foe's guard fast", "Wide swings against many"],
 	"weaknesses": ["Slow: a miss leaves you open", "You move slowly on guard"],
 	"aims": {&"damage": 5, &"speed": 1, &"defense": 3, &"mobility": 2, &"reach": 3, &"control": 4},

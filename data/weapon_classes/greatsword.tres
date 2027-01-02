@@ -282,6 +282,7 @@ skill_mana = {
 spare_skills = PackedStringArray()
 reserved_sequences = PackedStringArray()
 combo_grace = 0.6
+against_hunters = 0.55
 skills_harm = 1.2
 blows_harm = 0.78
 weapon_guard = true

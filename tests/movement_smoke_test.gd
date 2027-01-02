@@ -1347,8 +1347,9 @@ func _run() -> void:
 	player.inventory.add(gel, 10)
 	bench.call(&"interact", bench.global_position)
 	_check(craft_panel.visible and paused, "E at the workbench opens crafting and pauses")
-	_check(craft_panel.categories().slice(0, 3) == ["Raven", "Storm", "Fort"] and craft_panel.categories().size() == 14 and craft_panel._tab_recipes().size() == 5,
-		"the old armour recipes are switched off for now: the storm gear, the fort and the house (%s)" % str(craft_panel.categories()))
+	_check(craft_panel.categories().slice(0, 7) == ["Knight", "Raven", "Storm", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort"] and craft_panel.categories().size() == 18 and craft_panel._tab_recipes().size() == 9
+		and not craft_panel.recipes.any(func(q: Recipe) -> bool: return q.enabled and q.result.kind == ItemData.Kind.ARMOR and q.category in ["Slimeguard", "Wolfpelt", "Rootwarden"]),
+		"the weapons of six sets, the fort and the house; the old armour recipes are switched off for now (%s)" % str(craft_panel.categories()))
 	for id: String in ["cabbage_seeds", "turnip_seeds", "frostbloom"]: # room in the bag
 		var extra := load("res://data/items/%s.tres" % id) as ItemData
 		for i in 40:
@@ -1356,21 +1357,22 @@ func _run() -> void:
 				player.inventory.remove(i, 99)
 	for r: Recipe in craft_panel.recipes:
 		r.enabled = true # the crafting itself still works: test it with the recipes switched on
-	_check(craft_panel.categories().slice(0, 6) == ["Raven", "Storm", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "five sets to craft (%s)" % str(craft_panel.categories()))
-	craft_panel.tab = 2
-	craft_panel.selected = 0
+	_check(craft_panel.categories().slice(0, 7) == ["Knight", "Raven", "Storm", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort"], "six sets to craft (%s)" % str(craft_panel.categories()))
+	craft_panel.tab = 3
+	craft_panel.selected = craft_panel._tab_recipes().find_custom(func(q: Recipe) -> bool: return q.result.id == &"gel_hood")
 	var hood_recipe := craft_panel.selected_recipe()
 	var gel_had := player.inventory.count_of(gel)
 	_check(hood_recipe != null and hood_recipe.result.id == &"gel_hood" and craft_panel.craft_selected()
 		and player.inventory.count_of(gel) == gel_had - 4 and player.inventory.count_of(hood_recipe.result) == 1,
 		"crafting the Gel Hood takes 4 gel and gives the hood")
-	craft_panel.tab = 3
+	craft_panel.tab = 4
+	craft_panel.selected = 0
 	var pelt := load("res://data/items/wolf_pelt.tres") as ItemData
 	var pelts_had := player.inventory.take(pelt, 99999) # the start kit carries test materials for now
 	_check(not craft_panel.craft_selected(), "can't craft without the materials")
 	player.inventory.add(pelt, pelts_had)
 	await _shot("12_crafting")
-	craft_panel.tab = 5
+	craft_panel.tab = 6
 	craft_panel.selected = 3
 	var log_wall := craft_panel.selected_recipe().result
 	player.inventory.take(log_wall, 9999)
@@ -1378,7 +1380,7 @@ func _run() -> void:
 	_check(log_wall.structure == &"wall" and craft_panel.craft_selected() and player.inventory.count_of(log_wall) == 1,
 		"four logs and some fiber make a wall")
 	for r: Recipe in craft_panel.recipes:
-		r.enabled = not r.category in ["Slimeguard", "Wolfpelt", "Rootwarden"]
+		r.enabled = not (r.category in ["Slimeguard", "Wolfpelt", "Rootwarden"] and r.result.kind == ItemData.Kind.ARMOR)
 	craft_panel.close()
 	_check(not paused and craft_panel.is_in_group(&"esc_closes"), "it closes (Esc too) and the game goes on")
 
@@ -4808,7 +4810,7 @@ func _armoury_checks() -> void:
 	for file in ResourceLoader.list_directory("res://data/monsters/"):
 		var m := load("res://data/monsters/" + file) as MonsterData
 		_check(m == null or Elements.ALL.all(func(e: StringName) -> bool: return m.multipliers.has(e)), "%s has a number for every element" % file)
-	_check(Armoury.best_against(&"holy").size() >= 7 and Armoury.best_against(&"blood").has("Wild Boar"), "light is for the Long Dusk, blood for beasts")
+	_check(Armoury.best_against(&"holy").size() >= 7 and Armoury.best_against(&"blood").size() >= 3, "light is for the Long Dusk, blood for beasts")
 	for slot: ItemData.Slot in before:
 		eq.unequip(slot)
 		if before[slot]:

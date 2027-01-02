@@ -4,7 +4,7 @@ extends RefCounted
 const ID := "spear"
 const PRE := "spear"
 const NOUN := "Spear"
-const CLASS := {"skills_harm": 1.6, "blows_harm": 1.0, "display_name": "Spear", "identity": "Long and exact: keep them at the point.",
+const CLASS := {"against_hunters": 0.6, "skills_harm": 1.6, "blows_harm": 1.0, "display_name": "Spear", "identity": "Long and exact: keep them at the point.",
 	"strengths": ["Reaches farther than any other blade", "The point hurts most", "Stops those who run at you"], "weaknesses": ["Weaker when foes get past the point", "You strike in one line only"],
 	"aims": {&"damage": 3, &"speed": 3, &"defense": 2, &"mobility": 3, &"reach": 4, &"control": 4},
 	"two_handed": true, "weapon_guard": true, "combo_length": 3, "combo_grace": 0.55, "block_reduction": 0.55, "block_arc": 52.0, "shield_strength": 30.0, "shield_break_seconds": 5.0,

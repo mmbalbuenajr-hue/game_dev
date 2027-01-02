@@ -361,7 +361,7 @@ func _execution() -> void:
 	await _out()
 	var one := _harm(a)
 	var off := 1.0 + 0.05 * player.equipment.total(&"offense")
-	_check(_harm(c) == 0.0 and is_zero_approx(fmod(snappedf(one / (plain.base_damage * 2.2 * off), 0.01), 0.5)), "2.2x the sword (%.1f), only before him" % one)
+	_check(_harm(c) == 0.0 and is_zero_approx(fmod(snappedf(one / (plain.base_damage * 2.2 * off * player.weapon_class().skills_harm), 0.01), 0.5)), "2.2x the sword (%.1f), only before him" % one)
 	await _fresh()
 	a = _foe(0, 32)
 	_use(EXECUTION)
@@ -372,7 +372,7 @@ func _execution() -> void:
 	await _out()
 	var open := _harm(a)
 	var bonus := 1.0 + a.data.vulnerable_damage_bonus
-	_check(is_zero_approx(fmod(snappedf(open / (plain.base_damage * 3.0 * off * bonus), 0.01), 0.5)) and open < 900.0, "3x against broken poise, looked at as it lands (%.1f)" % open)
+	_check(is_zero_approx(fmod(snappedf(open / (plain.base_damage * 3.0 * off * bonus * player.weapon_class().skills_harm), 0.01), 0.5)) and open < 900.0, "3x against broken poise, looked at as it lands (%.1f)" % open)
 	await _fresh()
 	a = _foe(0, 32)
 	_use(EXECUTION)
