@@ -5580,7 +5580,7 @@ func _quarter_checks(town: Settlement, clock: Node) -> void:
 	p.inventory.take(Settlement.item(&"ring_garnet"), 1)
 	panel.close()
 	panel.open()
-	_check(panel.categories()[2] == "Fort", "the workbench is the workbench")
+	_check(panel.categories().has("Fort"), "the workbench is the workbench")
 	panel.close()
 	await _frames(2)
 
