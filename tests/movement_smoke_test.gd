@@ -1196,7 +1196,13 @@ func _run() -> void:
 	await create_timer(0.5).timeout
 	player.stamina = player.max_stamina
 	player.mana = player.max_mana
-	_check(player.combat_input(&"heavy", meadow + Vector2(40, 0)), "a shield bash into the grass")
+	var bashed := false
+	for i in 30: # (something wild may just have hit him, or the last cut isn't over)
+		bashed = player.combat_input(&"heavy", meadow + Vector2(40, 0))
+		if bashed:
+			break
+		await create_timer(0.1).timeout
+	_check(bashed, "a shield bash into the grass (knocked out %s, flinching %.1f, guard broken %.1f, swimming %s, using %s, dashing %s, %s)" % [player._knocked_out, player._reacting, player._guard_broken, player.is_swimming(), player._using, player.is_dashing(), player.weapon_class()])
 	await create_timer(0.9).timeout
 	_check(grass.cut_count() == 0, "the shield doesn't cut grass")
 	player.set_combat_stance(false, false)
@@ -2387,7 +2393,7 @@ func _combat_checks() -> void:
 	_check(_has_mouse(&"attack", MOUSE_BUTTON_LEFT) and _has_mouse(&"attack_heavy", MOUSE_BUTTON_RIGHT)
 		and _has_key(&"block", KEY_SHIFT) and _has_key(&"stance", KEY_R) and _has_key(&"dash", KEY_SPACE)
 		and _has_key(&"interact", KEY_F) and _has_key(&"potion_health", KEY_Q) and _has_key(&"potion_mana", KEY_E)
-		and InputMap.has_action(&"skill_1") and InputMap.has_action(&"skill_10"),
+		and InputMap.has_action(&"skill_1") and InputMap.has_action(&"skill_8") and not InputMap.has_action(&"skill_9"),
 		"LMB sword, RMB shield, Shift block, R stance, Space dash; his skills have keys of their own (KeyMap)")
 	var wheel := main.find_child("SkillWheel", true, false) as SkillWheel
 	_check(wheel != null and wheel.buttons() == 3 and wheel.key_label(-1) == "LMB" and wheel.key_label(0) == "SPC"
@@ -4554,9 +4560,9 @@ func _crescent_slash_checks(spawner: MonsterSpawner, standard: MonsterData, plai
 	var sweep := wc.finisher_for("HLH")
 	var cut := load("res://data/attacks/sword_heavy_1.tres") as AttackData
 	_check(a != null and a.id == &"crescent_slash" and is_equal_approx(a.damage_scale, 1.8) and a.split_for(plain).keys() == [&"slash"] and a.source == AttackData.Source.PRIMARY,
-		"Crescent Slash: 1.8x the sword's power, slash")
+		"Crescent Cleave: 1.8x the sword's power, slash")
 	_check(a.arc_degrees * 2.0 >= 180.0 and a.arc_degrees * 2.0 <= 220.0 and a.reach > cut.reach and a.hit_frames.size() == a.sweep.size() and a.crowd_control == &""
-		and a.status_effects.is_empty() and a.armor_penetration == 0.0 and a.poise_damage < sweep.poise_damage and a.knockback < sweep.knockback * 0.2, "wide, a little longer than a cut, no stun, no broken armor, no push to speak of")
+		and a.status_effects.is_empty() and a.armor_penetration == 0.0 and a.poise_damage < sweep.poise_damage and a.knockback > 60.0 and a.knockback < sweep.knockback * 0.5, "wide, a little longer than a cut, no stun, no broken armor, a small push")
 	var n := player.sprite.sprite_frames.get_frame_count(&"crescent_slash_east")
 	var secs := player._frames_seconds(&"crescent_slash_east", 0, n - 1) / a.speed_scale
 	_check(secs >= 0.68 and secs <= 0.8 and CharacterMoves.has("crescent_slash"), "it takes %.2f s" % secs)

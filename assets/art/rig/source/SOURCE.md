@@ -50,3 +50,8 @@ Made the same way, 14 credits a sheet; the designs 10 each.
 
 ## The swords (30 Dec 2026)
 `swords/oa_swords_1.png` (OpenArt ga5IHWOLcXCayGOOVmTV) and `oa_swords_2.png` (vV3GTItJDrWnc1EqCUL0), text2image, 10 credits each; cut by `tools/make_swords.py`.
+
+## The greatswords (2 Jan 2027)
+`greatswords/oa_greatswords_1.png` (OpenArt zq8L9Lnz6tgAeQ9drv6o, resource lY02ZgydYq0Ii9Fh99cS) and `oa_greatswords_2.png` (D6uOEqdNOedX3CiuFIen, resource yjfFLm71n7gl5OFUrOfi),
+image2image after the two sword sheets (resources r4zmsHJa8dxISv0OjEno, 0gf7VSIT7fhNK0LDwt1O), 10 credits each; one for each of the 29 armor sets; cut by `tools/make_greatswords.py`.
+Pictures only so far: no items use them yet.
