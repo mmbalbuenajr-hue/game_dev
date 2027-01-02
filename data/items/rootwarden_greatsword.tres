@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_greatsword_held.png" id="1_swljs"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_greatsword.png" id="2_5edt4"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_xqbsb"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_mkyud"]
+
+[resource]
+script = ExtResource("3_xqbsb")
+id = &"rootwarden_greatsword"
+display_name = "Rootwarden Greatsword"
+description = "Old wood bound with iron. Sap still runs in the crack."
+icon = ExtResource("2_5edt4")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 14.0
+element = &"slash"
+weapon_class = ExtResource("4_mkyud")
+held_texture = ExtResource("1_swljs")
+grip = Vector2(6, 19)
+stow = &"back"

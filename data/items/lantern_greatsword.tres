@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_greatsword_held.png" id="1_xvi31"]
+[ext_resource type="Texture2D" path="res://assets/art/items/lantern_greatsword.png" id="2_6s6c1"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_fh2j0"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_2cigx"]
+
+[resource]
+script = ExtResource("3_fh2j0")
+id = &"lantern_greatsword"
+display_name = "Lantern Greatsword"
+description = "Three candles burn in its cage. No wind has put them out yet."
+icon = ExtResource("2_6s6c1")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"holy": 7.0
+}
+weapon_class = ExtResource("4_2cigx")
+held_texture = ExtResource("1_xvi31")
+grip = Vector2(6, 20)
+aura = &"holy"
+aura_tint = Color(1, 0.8117647, 0.47843137, 1)
+stow = &"back"

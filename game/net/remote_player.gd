@@ -143,8 +143,8 @@ func wear(look: Dictionary) -> void:
 
 
 ## He started an attack: its trail, effect, sounds and callout are played here from the clip's frames.
-func attack(data: AttackData, weapon: ItemData, aim: Vector2) -> void:
-	knight.remote_attack(data, weapon, aim)
+func attack(data: AttackData, weapon: ItemData, aim: Vector2, at: float = 0.0) -> void:
+	knight.remote_attack(data, weapon, aim, at)
 
 
 func blocked(toward: Vector2, power: float, share: float, broken: bool) -> void:

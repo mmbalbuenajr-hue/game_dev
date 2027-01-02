@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_r6jh8"]
 [ext_resource type="Resource" path="res://data/items/ivy_sword.tres" id="6_5l5gc"]
 [ext_resource type="Resource" path="res://data/items/ivy_shield.tres" id="7_vsfpj"]
+[ext_resource type="Resource" path="res://data/items/ivy_greatsword.tres" id="8_8wt8u"]
 
 [resource]
 script = ExtResource("5_r6jh8")
 id = &"ivy"
 display_name = "Ivy Templar"
 pieces = Array[ExtResource("1_te1ca")]([ExtResource("2_8wt8u"), ExtResource("3_hx04k"), ExtResource("4_7pikh")])
-weapons = Array[ExtResource("1_te1ca")]([ExtResource("6_5l5gc"), ExtResource("7_vsfpj")])
+weapons = Array[ExtResource("1_te1ca")]([ExtResource("6_5l5gc"), ExtResource("7_vsfpj"), ExtResource("8_8wt8u")])
 element = &"nature"
 about = "The forest took his chapel. He stayed, and the forest took him in."
 order = 13

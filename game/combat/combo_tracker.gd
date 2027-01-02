@@ -45,7 +45,7 @@ static func finisher(wc: WeaponClass, item: ItemData, sequence_: String) -> Atta
 	var own := item.finishers.get(sequence_) as AttackData if item else null
 	if own == null and item:
 		own = wc.element_finishers.get("%s/%s" % [Elements.of_item(item), sequence_]) as AttackData
-	return own if own else wc.finisher_for(sequence_)
+	return own if own else WeaponForms.of(wc.finisher_for(sequence_), Elements.of_item(item))
 
 
 ## The attack finished: the next input continues the combo for combo_grace seconds (or the combo is

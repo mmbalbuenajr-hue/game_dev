@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_chpi8"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_msn0t"]
+
+[resource]
+script = ExtResource("1_chpi8")
+id = &"great_cut_1"
+display_name = "Wide Cut"
+description = "The whole blade comes round before you, from right to left."
+animation = &"great_cut_1"
+speed_scale = 0.66
+events = {
+1: [&"weapon"],
+2: [&"dust"],
+3: [&"whoosh"]
+}
+sound = &"giant_swing"
+trail_frames = Vector2i(3, 7)
+trail_inner = 0.45
+trail_seconds = 0.12
+armor_sparks = true
+damage_scale = 1.65
+poise_damage = 30.0
+stagger_power = 2.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3, 4, 5)
+reach = 39.0
+arc_degrees = 100.0
+sweep = PackedFloat32Array(21.8, -48.6, -101.5)
+move_distance = 9.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 4
+cancel_from_frame = 8
+hitstop = 0.09
+camera_shake = 2.2
+extra_share = -1.0

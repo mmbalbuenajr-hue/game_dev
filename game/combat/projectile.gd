@@ -15,6 +15,11 @@ var offense: int = 0
 var precision: int = 0
 ## Signal-free report for tests and owners: every target hit, in order.
 var hits: Array[Monster] = []
+var had: Dictionary = {} ## who was struck by any arrow of the same volley (shared)
+var more: float = 0.0 ## a share more harm (a boon that was used up on it)
+var mute: bool = false ## another player's: only its flight
+var pace: float = 1.0
+var _shot: ShotFx
 var _travelled: float = 0.0
 var _pierced: int = 0
 var _sprite: Sprite2D
@@ -40,6 +45,8 @@ func _ready() -> void:
 		_sprite = Sprite2D.new()
 		_sprite.texture = attack.projectile_texture
 		add_child(_sprite)
+	if attack and attack.show != &"":
+		_shot = ShotFx.put(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -51,11 +58,13 @@ func step(delta: float) -> void:
 	if attack == null:
 		queue_free()
 		return
-	var move := attack.projectile_speed * delta
+	var move := attack.projectile_speed * pace * delta
 	var next := global_position + direction * move
 	if is_inside_tree() and get_world_2d():
 		var q := PhysicsRayQueryParameters2D.create(global_position, next, WORLD_MASK)
 		if not get_world_2d().direct_space_state.intersect_ray(q).is_empty():
+			if _shot:
+				_shot.stuck(global_position)
 			queue_free()
 			return
 	global_position = next
@@ -63,11 +72,18 @@ func step(delta: float) -> void:
 	for m in AttackResolver.targets(get_tree(), attack, global_position, direction, 4.0):
 		if m in hits:
 			continue
-		AttackResolver.hit(m, attack, weapon, source, global_position - direction * 8.0, offense, precision)
 		hits.append(m)
+		if not mute:
+			AttackResolver.hit(m, attack, weapon, source, global_position - direction * 8.0, offense, precision, null, {"had": had, "nth": _pierced, "more": more})
+			if source is Player:
+				(source as Player).shot_hit(attack, m)
+		if _shot:
+			_shot.struck(m)
 		if _pierced >= attack.projectile_pierce:
 			queue_free()
 			return
 		_pierced += 1
 	if _travelled >= attack.projectile_range:
+		if _shot:
+			_shot.spent()
 		queue_free()

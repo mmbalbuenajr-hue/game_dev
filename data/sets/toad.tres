@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_umro5"]
 [ext_resource type="Resource" path="res://data/items/toad_sword.tres" id="6_n6rpk"]
 [ext_resource type="Resource" path="res://data/items/toad_shield.tres" id="7_v5shr"]
+[ext_resource type="Resource" path="res://data/items/toad_greatsword.tres" id="8_bmt1a"]
 
 [resource]
 script = ExtResource("5_umro5")
 id = &"toad"
 display_name = "Toad Lord"
 pieces = Array[ExtResource("1_8xbx1")]([ExtResource("2_bmt1a"), ExtResource("3_yq0bj"), ExtResource("4_w4cot")])
-weapons = Array[ExtResource("1_8xbx1")]([ExtResource("6_n6rpk"), ExtResource("7_v5shr")])
+weapons = Array[ExtResource("1_8xbx1")]([ExtResource("6_n6rpk"), ExtResource("7_v5shr"), ExtResource("8_bmt1a")])
 element = &"poison"
 about = "He rules a swamp. Nobody else wanted it."
 order = 21

@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_dnjc0"]
 [ext_resource type="Resource" path="res://data/items/plague_sword.tres" id="6_sgxie"]
 [ext_resource type="Resource" path="res://data/items/plague_shield.tres" id="7_h1y71"]
+[ext_resource type="Resource" path="res://data/items/plague_greatsword.tres" id="8_36wnq"]
 
 [resource]
 script = ExtResource("5_dnjc0")
 id = &"plague"
 display_name = "Plague Doctor"
 pieces = Array[ExtResource("1_cjoyi")]([ExtResource("2_36wnq"), ExtResource("3_bwjw3"), ExtResource("4_hhykw")])
-weapons = Array[ExtResource("1_cjoyi")]([ExtResource("6_sgxie"), ExtResource("7_h1y71")])
+weapons = Array[ExtResource("1_cjoyi")]([ExtResource("6_sgxie"), ExtResource("7_h1y71"), ExtResource("8_36wnq")])
 element = &"poison"
 about = "He walked from sick house to sick house and was never sick himself."
 order = 20

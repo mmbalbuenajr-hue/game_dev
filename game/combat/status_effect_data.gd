@@ -38,6 +38,9 @@ enum Expire { REMOVE_ALL, REMOVE_STACK }
 ## The element whose specks play on whoever has it (Elements; &"": nothing shows).
 @export var look: StringName = &""
 
+## Which of BoonAura's looks a boon has (bulwark, rallied, vengeance, swift, firm, ward); &"" = the one named like it.
+@export var shows: StringName = &""
+
 @export_group("Modifier")
 ## armor / armor_reduction / armor_weakened / damage_taken / poise_taken / speed (see the kinds above).
 @export var stat: StringName = &""
@@ -46,6 +49,11 @@ enum Expire { REMOVE_ALL, REMOVE_STACK }
 ## stagger he shrugs off), speed, stamina_regen, mana_regen and heal (a second), heal_hit (for each foe he hits), heal_struck (for each blow he takes),
 ## next_blow (a share more harm for the next blow or skill that hits, then it is used up: Vengeance).
 @export var stats: Dictionary = {}
+## haste (attacks with can_haste play that much faster; `uses` of them), blow_haste (plain blows), reach (thrusts go that much farther), barrier (so much harm is
+## taken by it before he feels any), soften_next (a share less of the next blow, then it is used up), push_resist / slow_resist (shares), temper (each attack of his that
+## hits makes the next ones a little harder: TEMPER in Player), stagger_front (as stagger, only from the front).
+## How many of his attacks it is good for (0 = as long as it lasts).
+@export var uses: int = 0
 ## What his own blows bring with them while he has it, and what whoever strikes him gets for it.
 @export var brings: StatusEffectData
 @export var answers: StatusEffectData

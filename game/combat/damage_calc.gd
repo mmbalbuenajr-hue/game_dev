@@ -41,6 +41,8 @@ class Hit:
 	var source: Node
 	var from: Vector2 = Vector2.ZERO
 	var is_tick: bool = false
+	var share: float = 1.0 ## x what the attack does by itself (AttackResolver: by place, from behind, struck again ...)
+	var again: bool = false ## the same foe once more by the same attack: harm alone
 
 	## Fine tuning against hunters, monsters or bosses (WeaponClass.against, AttackData).
 	func scale_by(share: float) -> void:
@@ -83,7 +85,7 @@ static func raw(attack: AttackData, weapon: ItemData, offense: int = 0, crit: bo
 		out[t] = float(out.get(t, 0.0)) + float(attack.extra_damage[t])
 	if weapon:
 		for t: StringName in weapon.extra_damage:
-			out[t] = float(out.get(t, 0.0)) + float(weapon.extra_damage[t])
+			out[t] = float(out.get(t, 0.0)) + float(weapon.extra_damage[t]) * (attack.extra_share if attack.extra_share >= 0.0 else attack.damage_scale)
 	var mult := (1.0 + OFFENSE_BONUS * offense) * (CRIT_MULTIPLIER if crit else 1.0)
 	for t: StringName in out:
 		out[t] = float(out[t]) * mult

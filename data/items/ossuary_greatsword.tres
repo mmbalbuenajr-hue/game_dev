@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_greatsword_held.png" id="1_q746v"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ossuary_greatsword.png" id="2_rxs70"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_1ua24"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_l5133"]
+
+[resource]
+script = ExtResource("3_1ua24")
+id = &"ossuary_greatsword"
+display_name = "Ossuary Greatsword"
+description = "The back of something big. Better not to ask what."
+icon = ExtResource("2_rxs70")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"bone": 7.0
+}
+weapon_class = ExtResource("4_l5133")
+held_texture = ExtResource("1_q746v")
+grip = Vector2(5, 20)
+aura = &"bone"
+stow = &"back"

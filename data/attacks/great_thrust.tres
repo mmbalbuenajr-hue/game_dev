@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_vh6q6"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_bpc8p"]
+
+[resource]
+script = ExtResource("1_vh6q6")
+id = &"great_thrust"
+display_name = "Long Thrust"
+description = "Your whole weight behind the point. It reaches far, in a narrow line."
+input = &"heavy"
+animation = &"great_thrust"
+speed_scale = 0.66
+events = {
+3: [&"whoosh"]
+}
+sound = &"skill_thrust"
+trail_frames = Vector2i(3, 5)
+trail_inner = 0.5
+trail_seconds = 0.1
+armor_sparks = true
+damage_scale = 1.5
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 26.0
+armor_penetration = 0.25
+stagger_power = 1.8
+knockback = 80.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 1
+reach = 50.0
+sweep = PackedFloat32Array()
+move_distance = 13.0
+move_frames = Vector2i(3, 4)
+buffer_from_frame = 4
+cancel_from_frame = 6
+hitstop = 0.08
+camera_shake = 1.8
+extra_share = -1.0

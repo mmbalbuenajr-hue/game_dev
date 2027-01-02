@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_greatsword_held.png" id="1_jbmly"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mushroom_greatsword.png" id="2_mkerh"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_nfw2h"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_xkqdq"]
+
+[resource]
+script = ExtResource("3_nfw2h")
+id = &"mushroom_greatsword"
+display_name = "Mushroom Greatsword"
+description = "It was a good sword once. Now it is a good home as well."
+icon = ExtResource("2_mkerh")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"nature": 7.0
+}
+weapon_class = ExtResource("4_xkqdq")
+held_texture = ExtResource("1_jbmly")
+grip = Vector2(6, 20)
+aura = &"nature"
+aura_tint = Color(0.8392157, 0.89411765, 0.47843137, 1)
+stow = &"back"

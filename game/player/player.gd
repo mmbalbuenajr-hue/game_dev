@@ -243,6 +243,12 @@ var _buffered: StringName = &"" # next combat input, remembered during an attack
 var _buffered_toward: Vector2 = Vector2.INF
 var _lunge_left: float = 0.0
 var _lunge_speed: float = 0.0
+var _move_way := Vector2.RIGHT ## where the attack's step goes
+var _attack_at: float = 0.0 ## how far from him it was pointed, px (spells that are placed)
+var _pace: float = 1.0 ## x the attack's own speed (a boon that hastens him)
+var _struck_by: Dictionary = {} ## whom the attack in hand has struck, and how often
+var _barrier: float = 0.0
+var _uses: Dictionary = {} ## boon id -> attacks left
 var _swept: Array[Monster] = [] # whom the sweep that is under way has struck already
 var _hitstop_left: float = 0.0
 var _shake: float = 0.0
@@ -399,10 +405,11 @@ func _ready_remote() -> void:
 
 
 ## Plays another player's attack: the trail, sounds and effects, from his clip's frames. The hits are his.
-func remote_attack(attack: AttackData, weapon: ItemData, aim: Vector2) -> void:
+func remote_attack(attack: AttackData, weapon: ItemData, aim: Vector2, at: float = 0.0) -> void:
 	_attack = attack
 	_attack_weapon = weapon
 	_attack_aim = aim
+	_attack_at = at
 	_attack_frames_done.clear()
 	_remote_last = -1
 	_remote_seen = false
@@ -838,6 +845,7 @@ func _start_attack(input: StringName, toward: Vector2 = Vector2.INF) -> bool:
 		skill_used.emit(slot, attack)
 	var target := get_global_mouse_position() if toward == Vector2.INF else toward
 	var to := target - (body_position() + Vector2(0, -6))
+	_attack_at = clampf(to.length(), 0.0, attack.place_range)
 	_begin_attack(attack, weapon, to.normalized() if to.length() > 2.0 else facing_vector(facing), String(step["sequence"]))
 	combo_changed.emit(combo.sequence)
 	if String(step["finisher"]) != "":
@@ -862,16 +870,19 @@ func _begin_attack(attack: AttackData, weapon: ItemData, toward: Vector2, sequen
 	_revenge = null
 	_revenge_had.clear()
 	_swept.clear()
+	_struck_by = {}
 	_buffered = &""
 	_fidgeting = false
+	_move_way = attack_way(attack)
 	reset_idle_timer()
 	var anim := StringName("%s_%s" % [attack.animation, facing])
 	_attack_fallback = not can_play(anim)
 	if _attack_fallback:
 		anim = StringName("attack_strike_" + facing) # clip not imported yet: the old strike
 	sprite.play(anim)
-	sprite.speed_scale = attack.speed_scale
-	if attack.move_distance > 0.0 and attack.move_frames.x <= 0:
+	_pace = _hastened(attack)
+	sprite.speed_scale = attack.speed_scale * _pace
+	if attack.move_distance > 0.0 and not attack.blink and attack.move_frames.x <= 0:
 		_start_lunge()
 	if attack.swing_sound != &"":
 		_play_sound(attack.swing_sound)
@@ -933,6 +944,10 @@ func _attack_frame(f: int) -> void:
 				CounterSlash.start(self, _attack)
 			&"rally_blade":
 				RallyingBlade.start(self, _attack)
+			&"weapon": # the later weapon classes: what is seen of it
+				WeaponFx.start(self, _attack)
+			&"blink": # there at once
+				_blink(_attack.move_distance)
 			&"give": # what the skill gives him, and whoever is near
 				_give(_attack)
 			&"shield_glint": # the raised shield catches the light
@@ -940,7 +955,7 @@ func _attack_frame(f: int) -> void:
 			&"whoosh":
 				_play_sound(&"dash_whoosh")
 		attack_event.emit(event, _attack)
-	if _attack.move_distance > 0.0 and f == _attack.move_frames.x and f > 0:
+	if _attack and _attack.move_distance > 0.0 and not _attack.blink and f == _attack.move_frames.x and f > 0:
 		_start_lunge()
 
 
@@ -965,6 +980,8 @@ func _deliver_attack(first: bool) -> int:
 	if remote: # another player's swing: only its look and sound
 		if first and attack.damage_scale > 0.0 and attack.finisher_sequence != "counter":
 			boons.remove(&"vengeance") # (his own PC knows whether it hit)
+		if attack.delivery != AttackData.Delivery.MELEE and attack.show != &"":
+			_let_fly(attack, center, 0, 0) # (the same flight, without harm)
 		if first:
 			_flash_of(attack, center)
 			if attack.sound != &"":
@@ -974,6 +991,8 @@ func _deliver_attack(first: bool) -> int:
 	var precision := equipment.total(&"precision")
 	var hits := 0
 	match attack.delivery:
+		_ when attack.delivery != AttackData.Delivery.MELEE and attack.show != &"":
+			_let_fly(attack, center, offense, precision)
 		AttackData.Delivery.PROJECTILE:
 			for i in attack.projectile_count:
 				var spread := deg_to_rad(attack.projectile_spread * (i - (attack.projectile_count - 1) / 2.0))
@@ -982,13 +1001,15 @@ func _deliver_attack(first: bool) -> int:
 		AttackData.Delivery.AREA, AttackData.Delivery.ZONE:
 			hits = DamageZone.place(get_parent(), center, attack, _attack_weapon, self, offense).hit_count
 		_:
-			for m: Monster in ([] if on_boards else AttackResolver.targets(get_tree(), attack, center + _attack_aim * attack.ahead, _attack_aim)):
+			var nth := -1
+			for m: Monster in ([] if on_boards else _in_reach(attack, center)):
+				nth += 1
 				if not attack.sweep.is_empty():
 					var stage := mini(_attack_frames_done.size(), attack.sweep.size()) - 1
 					if m in _swept or not AttackResolver.passed(m, center, _attack_aim, attack.sweep[stage], attack.sweep[0] < attack.sweep[-1]):
 						continue
 					_swept.append(m)
-				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng)
+				var h := AttackResolver.hit(m, attack, _attack_weapon, self, global_position, offense, precision, _rng, {"had": _struck_by, "nth": nth})
 				hits += 1
 				if not attack.sweep.is_empty(): # iron on each of them, flung the way the shield goes
 					var out := (m.hurt_box().get_center() - center).normalized()
@@ -1032,6 +1053,7 @@ func _deliver_attack(first: bool) -> int:
 			360.0 if attack.shape == AttackData.Shape.CIRCLE else attack.arc_degrees,
 			swept_split.keys()[0] if not swept_split.is_empty() else &"blunt")
 	if hits > 0:
+		_tempered(attack)
 		if not attack.sweep.is_empty():
 			_play_sound(&"shield_block" if attack.source == AttackData.Source.SECONDARY else &"blade_cut")
 		hitstop(attack.hitstop if _attack_hits == 0 or attack.sweep.is_empty() else attack.hitstop * 0.3) # (a sweep stops for the first of them)
@@ -1164,6 +1186,10 @@ func receive_boon(boon: StatusEffectData, by: Node = null) -> void:
 	if boons.has(boon.id) and not boon in boons.active():
 		boons.remove(boon.id)
 	boons.apply(boon, 1.0, by)
+	if boon.uses > 0:
+		_uses[boon.id] = boon.uses
+	if boon.stats.has(&"barrier"):
+		_barrier = float(boon.stats[&"barrier"])
 	if boon.washes:
 		_chill = 0.0
 		_poison = 0.0
@@ -1237,13 +1263,129 @@ func _take_guarded(amount: float, from: Vector2, attacker: Monster) -> float:
 
 
 ## A light blow doesn't throw him out of what he does while something steadies him.
-func _shrugs_off(dealt: float) -> bool:
-	return dealt < max_health * 0.4 * boons.modifier(&"stagger") or (KnightDuels.fights(self) and not KnightDuels.now.flinches())
+func _shrugs_off(dealt: float, from: Vector2 = Vector2.INF) -> bool:
+	var firm := boons.modifier(&"stagger")
+	if from != Vector2.INF and rad_to_deg(absf(facing_vector(facing).angle_to(from - global_position))) < 75.0:
+		firm = maxf(firm, boons.modifier(&"stagger_front"))
+	return dealt < max_health * 0.4 * firm or (KnightDuels.fights(self) and not KnightDuels.now.flinches())
+
+
+# ---------------------------------------------------------------- what the later weapon classes need (docs/weapons.md)
+
+const TEMPER := "res://data/status/tempered.tres" ## what each attack that hits adds while Battle Temper is on him
+
+## Where an attack's step takes him: where his keys point, or by its own angle from the aim.
+func attack_way(a: AttackData) -> Vector2:
+	if a.move_by_keys and not remote:
+		var keys := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down") if not is_deaf() else Vector2.ZERO
+		if keys.length() > 0.2:
+			return keys.normalized()
+	return _attack_aim.rotated(deg_to_rad(a.move_angle))
+
+
+## x its speed by his boons; one that is good for so many attacks is a step nearer its end.
+func _hastened(a: AttackData) -> float:
+	var more := boons.modifier(&"blow_haste") if a.finisher_sequence == "" and a.damage_scale > 0.0 else 0.0
+	if a.can_haste:
+		more += boons.modifier(&"haste")
+		_use_up(&"haste")
+	return 1.0 + minf(more, 0.5)
+
+
+func _use_up(stat: StringName) -> void:
+	for b in boons.active():
+		if b.stats.has(stat) and _uses.has(b.id):
+			_uses[b.id] = int(_uses[b.id]) - 1
+			if int(_uses[b.id]) <= 0:
+				_uses.erase(b.id)
+				boons.remove(b.id)
+
+
+## Who is in the attack's reach (a thrust's is longer under Reach Discipline), those nearest first if it weakens from one to the next.
+func _in_reach(a: AttackData, center: Vector2) -> Array[Monster]:
+	var far := a.reach * (1.0 + boons.modifier(&"reach")) if a.shape == AttackData.Shape.LINE else -1.0
+	var found := AttackResolver.targets(get_tree(), a, center + _attack_aim * a.ahead, _attack_aim, far)
+	if a.through_share != 1.0:
+		found.sort_custom(func(m: Monster, n: Monster) -> bool: return m.global_position.distance_squared_to(center) < n.global_position.distance_squared_to(center))
+	return found
+
+
+## Arrows, bolts and spells leave him (on every PC; only his own deals harm).
+func _let_fly(a: AttackData, center: Vector2, offense: int, precision: int) -> void:
+	if a.place_range > 0.0 or a.delivery in [AttackData.Delivery.AREA, AttackData.Delivery.ZONE]:
+		SpellSpot.place(self, a, _attack_weapon, global_position + _attack_aim * (_attack_at if a.place_range > 0.0 else a.ahead))
+		return
+	var had := {}
+	var more := 0.0
+	if not remote:
+		for b in boons.active(): # the next shot is the one that counts
+			if b.stats.has(&"next_blow"):
+				more += float(b.stats[&"next_blow"])
+				boons.remove(b.id)
+	for i in a.projectile_count:
+		var spread := deg_to_rad(a.projectile_spread * (i - (a.projectile_count - 1) / 2.0))
+		var p := Projectile.launch(get_parent(), center + _attack_aim * 9.0, _attack_aim.rotated(spread), a, _attack_weapon, self, offense, precision)
+		p.had = had
+		p.more = more
+		p.mute = remote
+		p.pace = 1.0 + boons.modifier(&"shot_speed")
+
+
+## An arrow or bolt of his has hit somebody (his swing is long over by then).
+func shot_hit(a: AttackData, _m: Monster) -> void:
+	_tempered(a)
+	shake_camera(a.camera_shake)
+	struck.emit(1)
+
+
+## Battle Temper: one step for an attack that has hit, however many it hit and how often.
+func _tempered(a: AttackData) -> void:
+	if remote or not boons.has(&"temper") or _attack_hits > 0 or a.damage_scale <= 0.0:
+		return
+	boons.apply(load(TEMPER) as StatusEffectData, 1.0, self)
+
+
+## What a barrier or a light foot takes off a blow.
+func _taken_off(dealt: float, from: Vector2) -> float:
+	var soft := boons.modifier(&"soften_next")
+	if soft > 0.0:
+		dealt *= 1.0 - minf(soft, 0.75)
+		for b in boons.active():
+			if b.stats.has(&"soften_next"):
+				boons.remove(b.id)
+				_play_sound(&"dash_whoosh")
+				_leave_ghost()
+				break
+	if _barrier > 0.0 and boons.modifier(&"barrier") > 0.0:
+		var took := minf(_barrier, dealt)
+		_barrier -= took
+		dealt -= took
+		BoonAura.struck(self, from)
+		if _barrier <= 0.0:
+			for b in boons.active():
+				if b.stats.has(&"barrier"):
+					boons.remove(b.id)
+	return dealt
+
+
+## To the farthest spot on his way that is free, and that he could have walked to in a straight line.
+func _blink(far: float) -> void:
+	if remote:
+		return
+	var at := global_position
+	var step := _move_way * 4.0
+	for i in int(far / 4.0):
+		if test_move(Transform2D(0.0, at), step):
+			break
+		at += step
+		if has_room(at):
+			global_position = at
+	reset_physics_interpolation()
 
 
 ## A push from outside (a duel's hard blow).
 func shove(way: Vector2) -> void:
-	_knock = way
+	_knock = way * (1.0 - clampf(boons.modifier(&"push_resist"), 0.0, 0.8))
 
 
 ## Down on one knee for `seconds`.
@@ -1253,7 +1395,7 @@ func fall_to_knee(seconds: float) -> void:
 
 
 func chill(seconds: float) -> void:
-	_chill = maxf(_chill, seconds)
+	_chill = maxf(_chill, seconds * (1.0 - clampf(boons.modifier(&"slow_resist"), 0.0, 0.8)))
 
 
 ## All his skills can be used again.
@@ -1270,7 +1412,7 @@ func _contact_point_of(m: Monster, center: Vector2) -> Vector2:
 ## The attack's step forward: move_distance over its move_frames, in time with the drawn lunge.
 func _start_lunge() -> void:
 	var seconds := _frames_seconds(sprite.animation, _attack.move_frames.x, _attack.move_frames.y) \
-		/ maxf(_attack.speed_scale, 0.01)
+		/ maxf(_attack.speed_scale * _pace, 0.01)
 	_lunge_left = maxf(seconds, 0.05)
 	_lunge_speed = _attack.move_distance / _lunge_left
 
@@ -1695,7 +1837,7 @@ func _update_combat_timers(delta: float) -> void:
 	if _hitstop_left > 0.0:
 		_hitstop_left -= delta
 		if _hitstop_left <= 0.0:
-			sprite.speed_scale = _attack.speed_scale if _attack else (0.0 if _kneel == 1 else 1.0)
+			sprite.speed_scale = _attack.speed_scale * _pace if _attack else (0.0 if _kneel == 1 else 1.0)
 	var want_block := combat_stance and _held(&"block")
 	if want_block and not _block_held and _attack:
 		cancel_attack() # pressing Shift cuts an attack short, like a dash (clicking while holding it still attacks)
@@ -1758,6 +1900,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 	if attacker is Monster and (attacker as Monster).data.corrupted:
 		amount *= 1.0 - clampf(equipment.charm(&"dark"), 0.0, 0.6)
 	var dealt := _softened(amount) * (kneeling_damage if _guard_broken > 0.0 else 1.0) * (mount.shelters() if mount else 1.0)
+	dealt = _taken_off(dealt, from)
 	_invulnerable = invulnerable_time
 	_flash = 1.0
 	_thrown(attacker, from)
@@ -1768,7 +1911,7 @@ func take_hit(amount: float, from: Vector2, attacker: Node = null) -> float:
 		mount.throw_off(from)
 	if attacker is Monster:
 		_suffer((attacker as Monster).data, (attacker as Goblin).leaves() if attacker is Goblin else Vector3.ZERO)
-	if _knocked_out <= 0.0 and _guard_broken <= 0.0 and not _shrugs_off(dealt): # (on his knee he just takes it)
+	if _knocked_out <= 0.0 and _guard_broken <= 0.0 and not _shrugs_off(dealt, from): # (on his knee he just takes it)
 		_react()
 	return dealt
 
@@ -1787,7 +1930,7 @@ func taint(poison: float, rate: float, cold: float = 0.0) -> void:
 func _thrown(attacker: Node, from: Vector2, share: float = 1.0) -> void:
 	var hard := (attacker as Goblin).throws() if attacker is Goblin else 0.0
 	if hard > 0.0:
-		_knock = (global_position - from).normalized() * (hit_knockback + hard) * share * (1.0 - clampf(boons.modifier(&"stagger"), 0.0, 0.8))
+		_knock = (global_position - from).normalized() * (hit_knockback + hard) * share * (1.0 - clampf(maxf(boons.modifier(&"stagger"), boons.modifier(&"push_resist")), 0.0, 0.8))
 
 
 ## What a blow leaves behind: the cold in his limbs, or venom.
@@ -2192,6 +2335,7 @@ static func fit_layer(layer: AnimatedSprite2D) -> void:
 func _put_together() -> void:
 	if not modular:
 		return
+	WeaponMoves.teach(load(NOBODY) as SpriteFrames)
 	CharacterRig.dress(self)
 	var want := load(NOBODY) as SpriteFrames
 	if sprite.sprite_frames == want:
@@ -2246,8 +2390,8 @@ func _refresh_held() -> void:
 	var shield := secondary if drawn and not farming and not is_two_handed() else null
 	rig.hold(rig.off_hand, shield)
 	# What isn't in hand is carried: the sword at the hip, the shield on the back.
-	var sword_away := primary if primary and shown != primary and primary.stow == &"hip" else null
-	var shield_away := secondary if secondary and shield == null and secondary.stow == &"back" else null
+	var sword_away := primary if primary and shown != primary and primary.stow in [&"hip", &"back"] else null
+	var shield_away := secondary if secondary and shield == null and secondary.stow == &"back" and not (sword_away and sword_away.stow == &"back") else null
 	rig.stow(sword_away, shield_away)
 
 
@@ -2449,7 +2593,7 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO # frozen for the hit's weight
 	elif _lunge_left > 0.0:
 		_lunge_left -= delta
-		velocity = _attack_aim.rotated(deg_to_rad(_attack.move_angle if _attack else 0.0)) * _lunge_speed # the attack's step, in time with the clip
+		velocity = _move_way * _lunge_speed # the attack's step, in time with the clip
 		if _attack and _attack.ram_frames.x >= 0:
 			velocity *= _charge_pace(1.0 - maxf(_lunge_left, 0.0) / maxf(_attack.move_distance / _lunge_speed, 0.01))
 		elif _lunge_left <= 0.0:

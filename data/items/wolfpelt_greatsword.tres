@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_greatsword_held.png" id="1_cu7yw"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_greatsword.png" id="2_v8e5m"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_eyw5n"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_w4tbm"]
+
+[resource]
+script = ExtResource("3_eyw5n")
+id = &"wolfpelt_greatsword"
+display_name = "Wolfpelt Greatsword"
+description = "Teeth down both sides, and a wolf that never liked anybody."
+icon = ExtResource("2_v8e5m")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 14.0
+element = &"slash"
+weapon_class = ExtResource("4_w4tbm")
+held_texture = ExtResource("1_cu7yw")
+grip = Vector2(6, 20)
+stow = &"back"

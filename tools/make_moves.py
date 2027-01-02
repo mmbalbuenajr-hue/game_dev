@@ -251,9 +251,19 @@ def main() -> None:
         else:
             clips[clip] = from_poses(clip, poses[clip]["frames"], poses)
         assert len(clips[clip]) == n * STEPS, clip
+    import weapon_moves as W  # the later weapon classes: poses that also say where the weapon points
+    ways, lasts, loops = {}, {}, set(LOOPS)
+    for clip, c in W.all_clips().items():
+        clips[clip], way, _off = W.smooth(clip, c, poses[c["like"]]["frames"] if c["like"] else None, sys.modules[__name__])
+        ways[clip] = [int(round(float(v) * 1000)) for w in way for v in w]
+        lasts[clip] = {"times": c["times"], "loop": c["loop"]} | ({"turns": True} if c["turns"] else {}) | ({"spin": c["spin"]} if c["spin"] else {})
+        if c["loop"]:
+            loops.add(clip)
+    (ROOT / "data/player/weapon_clips.json").write_text(json.dumps({"_about": "Made by tools/make_moves.py out of tools/moves_*.py: how long each frame of a weapon's clip lasts, in 1/fps s.",
+        "fps": W.FPS, "clips": lasts}, separators=(",", ":")))
     data = {"_about": "Made by tools/make_moves.py. clip -> joints (x, y, z of each, in 1/10000 of his box: right, forward, up), one pose after another.",
-            "steps": STEPS, "joints": JOINTS, "loops": sorted(LOOPS),
-            "clips": {c: [int(round(float(v) * 10000)) for p in ps for j in p for v in j] for c, ps in clips.items()}}
+            "steps": STEPS, "joints": JOINTS, "loops": sorted(loops),
+            "clips": {c: [int(round(float(v) * 10000)) for p in ps for j in p for v in j] for c, ps in clips.items()}, "ways": ways}
     OUT.write_text(json.dumps(data, separators=(",", ":")))
     print(OUT.relative_to(ROOT), OUT.stat().st_size // 1024, "KB")
     if "look" in sys.argv:

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_64j34"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_tkxfr"]
+
+[resource]
+script = ExtResource("1_64j34")
+id = &"rising_judgment"
+display_name = "Rising Judgment"
+description = "A hard blow from below. It stops a foe that is about to strike, and throws small ones into the air."
+input = &"skill"
+animation = &"rising_judgment"
+speed_scale = 0.76
+events = {
+1: [&"weapon"],
+2: [&"windup_peak"],
+3: [&"whoosh"]
+}
+sound = &"giant_swing"
+callout = "Rising Judgment!"
+trail_frames = Vector2i(3, 7)
+trail_inner = 0.3
+trail_seconds = 0.18
+trail_arc = true
+armor_sparks = true
+damage_scale = 1.8
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 44.0
+stagger_power = 3.4
+knockback = 40.0
+crowd_control = &"stun"
+cc_duration = 0.5
+interrupt_poise_bonus = 0.5
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 40.0
+arc_degrees = 46.0
+sweep = PackedFloat32Array()
+move_distance = 12.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 7
+cancel_from_frame = 9
+hitstop = 0.11
+camera_shake = 3.0
+show = &"rise"
+extra_share = -1.0
+launch = 26.0
+finisher_sequence = "rising_judgment"

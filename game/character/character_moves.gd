@@ -15,6 +15,7 @@ enum { PELVIS, NECK, HEAD, SHOULDER_R, ELBOW_R, HAND_R, SHOULDER_L, ELBOW_L, HAN
 
 static var _clips: Dictionary = {} # clip -> PackedVector3Array
 static var _loops: Dictionary = {}
+static var _ways: Dictionary = {} # clip -> where the weapons in his right and left hand point, two Vector3 a pose (the later weapon classes)
 static var _steps: int = 4
 
 
@@ -30,6 +31,13 @@ static func _load() -> void:
 		for i in out.size():
 			out[i] = Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]) / 10000.0
 		_clips[clip] = out
+	for clip: String in data.get("ways", {}):
+		var flat: Array = data["ways"][clip]
+		var out := PackedVector3Array()
+		out.resize(flat.size() / 3)
+		for i in out.size():
+			out[i] = Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]) / 1000.0
+		_ways[clip] = out
 
 
 static func has(clip: String) -> bool:
@@ -59,6 +67,23 @@ static func pose(clip: String, at: float) -> PackedVector3Array:
 	for j in COUNT:
 		out[j] = all[a * COUNT + j].lerp(all[b * COUNT + j], k)
 	return out
+
+
+static func has_way(clip: String) -> bool:
+	return has(clip) and _ways.has(clip)
+
+
+## Where the weapon in his hand points `at` frames into the clip (x to his right, y ahead, z up); `left`: the one in his left hand.
+static func way(clip: String, at: float, left: bool = false) -> Vector3:
+	if not has_way(clip):
+		return Vector3.FORWARD
+	var all: PackedVector3Array = _ways[clip]
+	var n := all.size() / 2
+	var t := at * _steps
+	var i := int(floorf(t))
+	var a := posmod(i, n) if _loops.has(clip) else clampi(i, 0, n - 1)
+	var b := posmod(i + 1, n) if _loops.has(clip) else clampi(i + 1, 0, n - 1)
+	return all[a * 2 + int(left)].lerp(all[b * 2 + int(left)], t - i).normalized()
 
 
 ## Where that is on the screen, from his feet, seen from `facing`.

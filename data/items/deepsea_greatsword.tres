@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_greatsword_held.png" id="1_jjfho"]
+[ext_resource type="Texture2D" path="res://assets/art/items/deepsea_greatsword.png" id="2_q0d84"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_s583k"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_xeu4y"]
+
+[resource]
+script = ExtResource("3_s583k")
+id = &"deepsea_greatsword"
+display_name = "Deep Sea Greatsword"
+description = "The claw of a crab nobody has seen whole."
+icon = ExtResource("2_q0d84")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"water": 7.0
+}
+weapon_class = ExtResource("4_xeu4y")
+held_texture = ExtResource("1_jjfho")
+grip = Vector2(5, 20)
+aura = &"water"
+stow = &"back"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_greatsword_held.png" id="1_oq8p6"]
+[ext_resource type="Texture2D" path="res://assets/art/items/storm_greatsword.png" id="2_bud20"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_p2ln3"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_nfcd3"]
+
+[resource]
+script = ExtResource("3_p2ln3")
+id = &"storm_greatsword"
+display_name = "Storm Greatsword"
+description = "The blade is broken in four places. The lightning holds it together."
+icon = ExtResource("2_bud20")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"lightning": 5.300000000000001
+}
+weapon_class = ExtResource("4_nfcd3")
+held_texture = ExtResource("1_oq8p6")
+grip = Vector2(6, 19)
+aura = &"lightning"
+stow = &"back"

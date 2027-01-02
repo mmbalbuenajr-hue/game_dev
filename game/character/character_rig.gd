@@ -163,7 +163,9 @@ func _ready() -> void:
 		part.region = Rect2(0, i * FRAME * OUTER, FRAME * OUTER, FRAME * OUTER)
 		var f := SpriteFrames.new()
 		f.remove_animation(&"default")
-		for clip in player.sprite.sprite_frames.get_animation_names():
+		for clip in (load(Player.NOBODY) as SpriteFrames).get_animation_names(): # (the sprite may still have its first frames)
+			if folk and WeaponMoves.knows(SkeletonRig.trunk_of(clip)):
+				continue # (they have a sword at most)
 			f.add_animation(clip)
 			f.add_frame(clip, part)
 		f.set_meta(&"fine", OUTER)
@@ -277,10 +279,10 @@ func _in_view() -> bool:
 
 ## How far into his clip he is, in frames.
 func _moment(clip: String) -> float:
-	if show_clip != "" and not (quiet or (SLOW.has(clip) and show_speed == 1.0)):
+	if show_clip != "" and not (quiet or ((SLOW.has(clip) or WeaponMoves.stands(clip)) and show_speed == 1.0)):
 		return _t * show_speed * 10.0
-	if SLOW.has(clip):
-		return _t / float(SLOW[clip]) * M.length(clip)
+	if SLOW.has(clip) or WeaponMoves.stands(clip):
+		return _t / float(SLOW.get(clip, 2.5)) * M.length(clip)
 	return player.sprite.frame + player.sprite.frame_progress
 
 
@@ -291,14 +293,14 @@ var shown: StringName:
 	get:
 		var facing := SkeletonRig.facing_of(String(player.sprite.animation))
 		var clip := String(player.sprite.animation).trim_suffix("_" + facing)
-		return StringName(clip + "_" + spun(clip, facing, player.sprite.frame + player.sprite.frame_progress)) if SPIN.has(clip) else player.sprite.animation
+		return StringName(clip + "_" + spun(clip, facing, player.sprite.frame + player.sprite.frame_progress)) if SPIN.has(clip) or not WeaponMoves.spin(clip).is_empty() else player.sprite.animation
 
 
 ## The clip's name with the side he shows at this moment of it.
 static func spun(clip: String, facing: String, moment: float) -> String:
-	if not SPIN.has(clip):
+	var s: Array = SPIN.get(clip, WeaponMoves.spin(clip))
+	if s.is_empty():
 		return facing
-	var s: Array = SPIN[clip]
 	var step := roundi(clampf((moment - float(s[0])) / (float(s[1]) - float(s[0])), 0.0, 1.0) * 8.0) * int(s[2])
 	return Player.FACINGS[posmod(Player.FACINGS.find(StringName(facing)) - step, 8)]
 
@@ -314,6 +316,7 @@ func pose_now(delta: float) -> void:
 	if not posed.is_empty():
 		clip = posed[0]
 	if clip != _clip:
+		_ways_from = _ways.duplicate()
 		_from = _pose
 		_blend = 1.0 if _pose.size() > 0 else 0.0
 		_clip = clip
@@ -328,6 +331,15 @@ func pose_now(delta: float) -> void:
 	if _blend > 0.0:
 		for i in _pose.size():
 			_pose[i] = _pose[i].lerp(_from[i], smoothstep(0.0, 1.0, _blend))
+	_ways = []
+	if M.has_way(clip):
+		var at := _moment(clip)
+		for side in 2:
+			var w := M.way(clip, at, side == 1)
+			if _blend > 0.0 and _ways_from.size() == 2:
+				var was: Vector3 = _ways_from[side]
+				w = w.lerp(was, smoothstep(0.0, 1.0, _blend)).normalized() if was.dot(w) > -0.9 else w
+			_ways.append(w)
 	var loose := posed.is_empty() and clip in LOOSE
 	_gripped = move_toward(_gripped, 1.0 if grip != &"" and loose else 0.0, delta / 0.14) if loose else 0.0
 	if _gripped > 0.0:
@@ -366,6 +378,29 @@ func _take_hold(hands: Array, much: float) -> void:
 		var along := (upper * upper - fore * fore + far * far) / (2.0 * far)
 		_pose[s + 1] = _pose[s] + way * along + out * sqrt(maxf(upper * upper - along * along, 0.0))
 		_pose[s + 2] = _pose[s] + way * far
+
+
+var _ways: Array = [] # where his weapons point now (right, left), or []
+var _ways_from: Array = []
+
+
+func has_way() -> bool:
+	return not _ways.is_empty()
+
+
+## Where the weapon in his right (or left) hand points now: x to his right, y ahead, z up.
+func weapon_way(left: bool = false) -> Vector3:
+	return _ways[1 if left else 0]
+
+
+## Him with a weapon `long` px from the hand to its point, seen from `facing`: Vector3(angle on the screen, 1 if it is beyond him, how long it looks).
+func wielded(facing: String, left: bool, long: float) -> Vector3:
+	var w := weapon_way(left)
+	var look: Vector2 = M.FACINGS[facing]
+	var v := M.seen(w, look) - M.FEET
+	var hand := _pose[M.HAND_L if left else M.HAND_R]
+	var deep := M.near(hand + w * long / M.ACROSS * 0.45, look) - M.near(_pose[M.PELVIS].lerp(_pose[M.NECK], 0.5), look)
+	return Vector3(rad_to_deg(v.angle()), 1.0 if deep < -0.8 else 0.0, clampf(v.length() / 28.5, 0.3, 1.08))
 
 
 ## Something long in his hand that points `way` (x to his right, y ahead, z up): Vector3(angle on the screen, 1 if it is beyond him, how long it looks).
@@ -487,7 +522,7 @@ var _hips: Dictionary = {}
 
 ## The side his upper body shows: the one he faces, or in TURNS the next one over once his shoulders have turned that far.
 func _turned(facing: String) -> String:
-	if _clip not in TURNS:
+	if _clip not in TURNS and not WeaponMoves.turns(_clip):
 		return facing
 	var line := _pose[M.SHOULDER_R] - _pose[M.SHOULDER_L]
 	var yaw := rad_to_deg(atan2(line.y, line.x)) # + to his left

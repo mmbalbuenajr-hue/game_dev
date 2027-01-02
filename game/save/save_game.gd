@@ -189,6 +189,8 @@ func _start_loaded() -> void:
 
 ## A resource a save names by path (null if it is gone; only game data can be named).
 static func resource(res_path: String) -> Resource:
+	if res_path.contains("@"): # (an attack's form for an element has no file: WeaponForms)
+		return WeaponForms.named(res_path)
 	if not res_path.begins_with("res://data/") or not ResourceLoader.exists(res_path):
 		return null
 	return load(res_path)

@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_uofkp"]
 [ext_resource type="Resource" path="res://data/items/jade_sword.tres" id="6_cod6o"]
 [ext_resource type="Resource" path="res://data/items/jade_shield.tres" id="7_3rmj0"]
+[ext_resource type="Resource" path="res://data/items/jade_greatsword.tres" id="8_xflsr"]
 
 [resource]
 script = ExtResource("5_uofkp")
 id = &"jade"
 display_name = "Jade Drake Rider"
 pieces = Array[ExtResource("1_tmnrp")]([ExtResource("2_xflsr"), ExtResource("3_oirhk"), ExtResource("4_fufk4")])
-weapons = Array[ExtResource("1_tmnrp")]([ExtResource("6_cod6o"), ExtResource("7_3rmj0")])
+weapons = Array[ExtResource("1_tmnrp")]([ExtResource("6_cod6o"), ExtResource("7_3rmj0"), ExtResource("8_xflsr")])
 element = &"wind"
 about = "They say he once rode a drake through a storm, and that the storm got tired first."
 order = 16

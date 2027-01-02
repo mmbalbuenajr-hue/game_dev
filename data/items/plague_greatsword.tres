@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_greatsword_held.png" id="1_i4gae"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plague_greatsword.png" id="2_srg2j"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_a604m"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_7rrre"]
+
+[resource]
+script = ExtResource("3_a604m")
+id = &"plague_greatsword"
+display_name = "Plague Doctor's Greatsword"
+description = "Small holes along the blade let the bad air out."
+icon = ExtResource("2_srg2j")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"poison": 7.0
+}
+weapon_class = ExtResource("4_7rrre")
+held_texture = ExtResource("1_i4gae")
+grip = Vector2(6, 20)
+aura = &"poison"
+stow = &"back"

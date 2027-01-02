@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_q3ead"]
 [ext_resource type="Resource" path="res://data/items/thorn_sword.tres" id="6_j7jfa"]
 [ext_resource type="Resource" path="res://data/items/thorn_shield.tres" id="7_j881a"]
+[ext_resource type="Resource" path="res://data/items/thorn_greatsword.tres" id="8_vcsib"]
 
 [resource]
 script = ExtResource("5_q3ead")
 id = &"thorn"
 display_name = "Blood Thorn"
 pieces = Array[ExtResource("1_yv2uh")]([ExtResource("2_vcsib"), ExtResource("3_iqhdd"), ExtResource("4_oewi8")])
-weapons = Array[ExtResource("1_yv2uh")]([ExtResource("6_j7jfa"), ExtResource("7_j881a")])
+weapons = Array[ExtResource("1_yv2uh")]([ExtResource("6_j7jfa"), ExtResource("7_j881a"), ExtResource("8_vcsib")])
 element = &"blood"
 about = "The thorns drink what the sword spills."
 order = 12

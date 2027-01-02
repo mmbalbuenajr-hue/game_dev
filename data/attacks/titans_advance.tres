@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_onr5g"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_qifss"]
+
+[resource]
+script = ExtResource("1_onr5g")
+id = &"titans_advance"
+display_name = "Titan's Advance"
+description = "One long leap forward with the sword on your shoulder. It does no harm."
+input = &"skill"
+animation = &"titans_advance"
+speed_scale = 0.8
+events = {
+1: [&"weapon"],
+2: [&"whoosh"],
+5: [&"land"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+move_distance = 58.0
+move_frames = Vector2i(2, 4)
+buffer_from_frame = 4
+cancel_from_frame = 6
+show = &"rush"
+extra_share = -1.0
+finisher_sequence = "titans_advance"

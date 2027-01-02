@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_greatsword_held.png" id="1_p4cvy"]
+[ext_resource type="Texture2D" path="res://assets/art/items/knight_greatsword.png" id="2_qnhtw"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_fgixd"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_b73c5"]
+
+[resource]
+script = ExtResource("3_fgixd")
+id = &"knight_greatsword"
+display_name = "Knight's Greatsword"
+description = "Good steel, as long as you are tall. Nothing on it that it doesn't need."
+icon = ExtResource("2_qnhtw")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 14.0
+element = &"slash"
+weapon_class = ExtResource("4_b73c5")
+held_texture = ExtResource("1_p4cvy")
+grip = Vector2(6, 20)
+stow = &"back"

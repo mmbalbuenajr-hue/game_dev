@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_ae78c"]
 [ext_resource type="Resource" path="res://data/items/grave_sword.tres" id="6_whrvg"]
 [ext_resource type="Resource" path="res://data/items/grave_shield.tres" id="7_5ljck"]
+[ext_resource type="Resource" path="res://data/items/grave_greatsword.tres" id="8_5uwbr"]
 
 [resource]
 script = ExtResource("5_ae78c")
 id = &"grave"
 display_name = "Grave Keeper"
 pieces = Array[ExtResource("1_xh8j8")]([ExtResource("2_5uwbr"), ExtResource("3_a0dtq"), ExtResource("4_cj0xe")])
-weapons = Array[ExtResource("1_xh8j8")]([ExtResource("6_whrvg"), ExtResource("7_5ljck")])
+weapons = Array[ExtResource("1_xh8j8")]([ExtResource("6_whrvg"), ExtResource("7_5ljck"), ExtResource("8_5uwbr")])
 element = &"dark"
 about = "He keeps the dead in their graves. Most of them."
 order = 11

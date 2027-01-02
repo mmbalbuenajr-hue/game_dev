@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_greatsword_held.png" id="1_mktau"]
+[ext_resource type="Texture2D" path="res://assets/art/items/tide_greatsword.png" id="2_4suvp"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_xkedg"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_n35df"]
+
+[resource]
+script = ExtResource("3_xkedg")
+id = &"tide_greatsword"
+display_name = "Tide Greatsword"
+description = "A wave that forgot to break."
+icon = ExtResource("2_4suvp")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"water": 7.0
+}
+weapon_class = ExtResource("4_n35df")
+held_texture = ExtResource("1_mktau")
+grip = Vector2(6, 21)
+aura = &"water"
+aura_tint = Color(0.47843137, 0.72156864, 1, 1)
+stow = &"back"

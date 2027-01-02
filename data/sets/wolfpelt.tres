@@ -5,12 +5,14 @@
 [ext_resource type="Resource" path="res://data/items/wolfpelt_armor.tres" id="3_qn7gu"]
 [ext_resource type="Resource" path="res://data/items/wolfpelt_leggings.tres" id="4_8qqtg"]
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_qncsg"]
+[ext_resource type="Resource" path="res://data/items/wolfpelt_greatsword.tres" id="6_3fppu"]
 
 [resource]
 script = ExtResource("5_qncsg")
 id = &"wolfpelt"
 display_name = "Wolfpelt"
 pieces = Array[ExtResource("1_ec7kn")]([ExtResource("2_3fppu"), ExtResource("3_qn7gu"), ExtResource("4_8qqtg")])
+weapons = Array[ExtResource("1_ec7kn")]([ExtResource("6_3fppu")])
 bonuses = {
 2: {
 "mobility": 2,

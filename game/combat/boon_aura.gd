@@ -10,7 +10,7 @@ extends Node2D
 ## is drawn by `_front`.
 
 const SQUASH := 0.6
-const COLORS := {&"bulwark": Color("c9d8ea"), &"rallied": Color("ffcf6a"), &"vengeance": Color("ff9450"), &"swift": Color("cfe6e2")}
+const COLORS := {&"bulwark": Color("c9d8ea"), &"rallied": Color("ffcf6a"), &"vengeance": Color("ff9450"), &"swift": Color("cfe6e2"), &"firm": Color("d9c9a4"), &"ward": Color("a9c6ff")}
 const SHIELDS := 4
 const ROUND := 18.0 ## px from him
 const TURNS := 2.5 ## radians a second
@@ -20,8 +20,9 @@ static var _small: Dictionary = {} ## a shield's icon -> [it, small, turned more
 static var _soft: GradientTexture2D
 
 var knight: Player
-var _on := {&"bulwark": 0.0, &"rallied": 0.0, &"vengeance": 0.0, &"swift": 0.0} ## 0..1 how much of it is seen
-var _look := {&"bulwark": &"", &"rallied": &"", &"vengeance": &"", &"swift": &""}
+var _on := {&"bulwark": 0.0, &"rallied": 0.0, &"vengeance": 0.0, &"swift": 0.0, &"firm": 0.0, &"ward": 0.0} ## 0..1 how much of it is seen
+var _look := {&"bulwark": &"", &"rallied": &"", &"vengeance": &"", &"swift": &"", &"firm": &"", &"ward": &""}
+var _ids := {&"bulwark": &"bulwark", &"rallied": &"rallied", &"vengeance": &"vengeance", &"swift": &"swift", &"firm": &"firm", &"ward": &"ward"} ## the boon that is shown that way (StatusEffectData.shows)
 var _front := Node2D.new()
 var _light := Node2D.new() ## the glow and the tongues: light, added to what is there
 var _t: float = 0.0
@@ -47,11 +48,14 @@ func _ready() -> void:
 	_front.name = "BoonFront"
 	_front.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_front.draw.connect(_draw_shields.bind(_front, true))
+	_front.draw.connect(_draw_ward)
 	knight.add_child.call_deferred(_front)
 	tree_exiting.connect(_front.queue_free)
 	knight.boons.effect_added.connect(func(e: StatusEffectData) -> void:
-		if _look.has(e.id):
-			_look[e.id] = e.look
+		var way := e.shows if e.shows != &"" else e.id
+		if _look.has(way):
+			_look[way] = e.look
+			_ids[way] = e.id
 		set_process(true))
 	knight.boons.effect_removed.connect(_gone)
 	set_process(false)
@@ -64,7 +68,12 @@ func color_of(id: StringName) -> Color:
 ## He was struck while the bulwark was on him.
 static func struck(who: Player, from: Vector2) -> void:
 	var it := who.get_node_or_null(^"BoonAura") as BoonAura
-	if it == null or not who.boons.has(&"bulwark"):
+	if it == null:
+		return
+	if who.boons.has(it._ids[&"ward"]):
+		it._hurt = 1.0
+		Bits.of(who).burst(&"steel", who.global_position + (from - who.global_position).normalized() * 12.0, 9.0, (from - who.global_position).normalized(), 0.6)
+	if not who.boons.has(&"bulwark"):
 		return
 	var way := (from - who.global_position).normalized() if from != who.global_position else Vector2.DOWN
 	it._hurt = 1.0
@@ -91,7 +100,7 @@ func _nearest(way: Vector2) -> int:
 
 
 func _gone(e: StatusEffectData) -> void:
-	if not _look.has(e.id) or knight.is_knocked_out():
+	if not _look.has(e.shows if e.shows != &"" else e.id) or knight.is_knocked_out():
 		return
 	for i in 10:
 		var a := Vector2.from_angle(TAU * i / 10.0)
@@ -103,13 +112,14 @@ func _process(delta: float) -> void:
 	_hurt = move_toward(_hurt, 0.0, delta * 3.0)
 	var any := 0.0
 	for id: StringName in _on:
-		var left := knight.boons.time_left(id)
+		var left := knight.boons.time_left(_ids[id])
 		_on[id] = move_toward(_on[id], 1.0 if left > 0.3 else 0.0, delta * 3.4)
 		any = maxf(any, _on[id])
 	var iron: float = _on[&"bulwark"]
 	var rig := CharacterRig.of(knight)
 	if rig:
-		rig.outline(color_of(&"bulwark"), iron * (0.6 + 0.2 * sin(_t * 5.0)) + _hurt * 0.3)
+		var firm: float = _on[&"firm"]
+		rig.outline(color_of(&"bulwark" if firm <= iron else &"firm"), maxf(iron, firm) * (0.6 + 0.2 * sin(_t * 5.0)) + _hurt * 0.3)
 	var blade: Sprite2D = knight.rig.main_hand
 	var sword := knight.equipment.get_item(ItemData.Slot.PRIMARY)
 	var lit: float = _on[&"rallied"] * (1.0 if knight.rig.item_in(blade) == sword else 0.0)
@@ -170,7 +180,7 @@ func _motes(iron: float, lit: float, blade: Sprite2D) -> void:
 
 ## In its last second it flickers.
 func _strength(id: StringName) -> float:
-	var left := knight.boons.time_left(id)
+	var left := knight.boons.time_left(_ids[id])
 	return float(_on[id]) * (0.45 if left < 1.0 and fmod(left, 0.24) > 0.12 else 1.0)
 
 
@@ -180,6 +190,7 @@ func _draw() -> void:
 	_draw_shields(self, false)
 	_draw_bows()
 	_draw_wait()
+	_draw_firm()
 
 
 ## Those that are before him now, or those behind him.
@@ -272,12 +283,44 @@ func _draw_wait() -> void:
 	if on <= 0.02:
 		return
 	var c := color_of(&"vengeance")
-	var left := clampf(knight.boons.time_left(&"vengeance") / 4.0, 0.0, 1.0)
+	var left := clampf(knight.boons.time_left(_ids[&"vengeance"]) / 4.0, 0.0, 1.0)
 	for j in 64:
 		var a := -PI / 2.0 + TAU * j / 64.0
 		var p := (Vector2(cos(a), sin(a) * SQUASH) * 13.0).round()
 		var lit := j / 64.0 <= left
 		draw_rect(Rect2(p, Vector2(1, 1) if not lit else Vector2(2, 1)), Color(c.lightened(0.25) if lit else Color(0.1, 0.07, 0.05), on * (0.9 if lit else 0.35)))
+
+
+## Short marks that stand round his feet like stakes: he isn't to be moved.
+func _draw_firm() -> void:
+	var on := _strength(&"firm")
+	if on <= 0.02:
+		return
+	var c := color_of(&"firm")
+	for i in 10:
+		var a := TAU * i / 10.0 + _t * 0.35
+		var p := Vector2(cos(a), sin(a) * SQUASH) * 15.0
+		var high := 3 + int(3.0 * (0.5 + 0.5 * sin(_t * 2.2 + i * 1.9)))
+		for y in high:
+			draw_rect(Rect2((p - Vector2(0, y)).round(), Vector2.ONE), Color(c.lightened(0.3 * y / high), on * (0.9 - 0.5 * y / high)))
+		draw_rect(Rect2((p + Vector2(-1, 1)).round(), Vector2(3, 1)), Color(c.darkened(0.4), on * 0.6))
+
+
+## The ward: a thin shell of light round him, fainter as it is used up; where it was struck it flashes.
+func _draw_ward() -> void:
+	var on := _strength(&"ward")
+	if on <= 0.02:
+		return
+	var c := color_of(&"ward")
+	var left := clampf(knight._barrier / 30.0, 0.3, 1.0) if not knight.remote else 0.8
+	for j in 110:
+		var a := TAU * j / 110.0
+		var p := (Vector2(cos(a) * 13.0, sin(a) * 18.0) + Vector2(0, -13)).round()
+		var wave := 0.45 + 0.55 * sin(a * 3.0 + _t * 3.0)
+		_front.draw_rect(Rect2(p, Vector2.ONE), Color(c.lightened(0.5 * _hurt), on * left * (0.35 + 0.5 * wave + 0.5 * _hurt)))
+	for j in 5:
+		var a := _t * 1.1 + TAU * j / 5.0
+		_front.draw_rect(Rect2((Vector2(cos(a) * 11.0, sin(a * 1.3) * 14.0) + Vector2(0, -13)).round(), Vector2(1, 2)), Color(Color.WHITE, 0.6 * on * left))
 
 
 ## The glow on the ground, and tongues of light that rise round him, higher and lower like a fire's.

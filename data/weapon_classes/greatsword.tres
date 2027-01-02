@@ -1,0 +1,294 @@
+[gd_resource type="Resource" script_class="WeaponClass" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_cevii"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_ttbn3"]
+[ext_resource type="Resource" path="res://data/attacks/titans_cleave.tres" id="3_uyfln"]
+[ext_resource type="Resource" path="res://data/attacks/earthsplitter.tres" id="4_0py8d"]
+[ext_resource type="Resource" path="res://data/attacks/rising_judgment.tres" id="5_rulx3"]
+[ext_resource type="Resource" path="res://data/attacks/colossus_breaker.tres" id="6_t8rh2"]
+[ext_resource type="Resource" path="res://data/attacks/titans_advance.tres" id="7_via5k"]
+[ext_resource type="Resource" path="res://data/attacks/recoil_step.tres" id="8_3lu1x"]
+[ext_resource type="Resource" path="res://data/attacks/unyielding_stance.tres" id="9_gdyp7"]
+[ext_resource type="Resource" path="res://data/attacks/focused_might.tres" id="10_1ycnx"]
+[ext_resource type="Script" path="res://game/combat/weapon_class.gd" id="11_hw6et"]
+
+[sub_resource type="Resource" id="Resource_cevii"]
+script = ExtResource("1_cevii")
+id = &"great_cut_1"
+display_name = "Wide Cut"
+description = "The whole blade comes round before you, from right to left."
+animation = &"great_cut_1"
+speed_scale = 0.66
+events = {
+1: [&"weapon"],
+2: [&"dust"],
+3: [&"whoosh"]
+}
+sound = &"giant_swing"
+trail_frames = Vector2i(3, 7)
+trail_inner = 0.45
+trail_seconds = 0.12
+armor_sparks = true
+damage_scale = 1.65
+poise_damage = 30.0
+stagger_power = 2.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3, 4, 5)
+reach = 39.0
+arc_degrees = 100.0
+sweep = PackedFloat32Array(21.8, -48.6, -101.5)
+move_distance = 9.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 4
+cancel_from_frame = 8
+hitstop = 0.09
+camera_shake = 2.2
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_ttbn3"]
+script = ExtResource("1_cevii")
+id = &"great_cut_2"
+display_name = "Back Swing"
+description = "Out of the first cut, back the other way."
+animation = &"great_cut_2"
+speed_scale = 0.66
+events = {
+2: [&"whoosh"]
+}
+sound = &"giant_swing"
+trail_frames = Vector2i(2, 6)
+trail_inner = 0.45
+trail_seconds = 0.12
+armor_sparks = true
+damage_scale = 1.65
+poise_damage = 30.0
+stagger_power = 2.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(2, 3, 4)
+reach = 39.0
+arc_degrees = 100.0
+sweep = PackedFloat32Array(-26.9, 43.6, 96.5)
+move_distance = 8.0
+move_frames = Vector2i(2, 4)
+buffer_from_frame = 3
+cancel_from_frame = 7
+hitstop = 0.09
+camera_shake = 2.2
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_uyfln"]
+script = ExtResource("1_cevii")
+id = &"great_cut_3"
+display_name = "Splitting Blow"
+description = "Up over your head and straight down. It goes deep into armor."
+animation = &"great_cut_3"
+speed_scale = 0.66
+events = {
+1: [&"weapon"],
+3: [&"whoosh"]
+}
+sound = &"club_slam"
+trail_frames = Vector2i(3, 6)
+trail_inner = 0.3
+trail_seconds = 0.17
+trail_arc = true
+armor_sparks = true
+damage_scale = 2.5
+poise_damage = 46.0
+armor_penetration = 0.3
+stagger_power = 2.6
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 41.0
+arc_degrees = 34.0
+sweep = PackedFloat32Array()
+move_distance = 12.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 5
+cancel_from_frame = 8
+hitstop = 0.13
+camera_shake = 3.2
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_0py8d"]
+script = ExtResource("1_cevii")
+id = &"great_thrust"
+display_name = "Long Thrust"
+description = "Your whole weight behind the point. It reaches far, in a narrow line."
+animation = &"great_thrust"
+speed_scale = 0.66
+events = {
+3: [&"whoosh"]
+}
+sound = &"skill_thrust"
+trail_frames = Vector2i(3, 5)
+trail_inner = 0.5
+trail_seconds = 0.1
+armor_sparks = true
+damage_scale = 1.5
+damage_split = {
+&"pierce": 1.0
+}
+poise_damage = 26.0
+armor_penetration = 0.25
+stagger_power = 1.8
+knockback = 80.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(4)
+shape = 1
+reach = 50.0
+sweep = PackedFloat32Array()
+move_distance = 13.0
+move_frames = Vector2i(3, 4)
+buffer_from_frame = 4
+cancel_from_frame = 6
+hitstop = 0.08
+camera_shake = 1.8
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_rulx3"]
+script = ExtResource("1_cevii")
+id = &"great_rise"
+display_name = "Heave"
+description = "From low beside your foot up across to the left."
+animation = &"great_rise"
+speed_scale = 0.66
+events = {
+2: [&"whoosh"]
+}
+sound = &"giant_swing"
+trail_frames = Vector2i(2, 5)
+trail_seconds = 0.15
+trail_arc = true
+armor_sparks = true
+damage_scale = 1.75
+poise_damage = 36.0
+stagger_power = 2.3
+knockback = 130.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 39.0
+arc_degrees = 62.0
+sweep = PackedFloat32Array()
+move_distance = 9.0
+move_frames = Vector2i(2, 3)
+buffer_from_frame = 3
+cancel_from_frame = 7
+hitstop = 0.1
+camera_shake = 2.4
+extra_share = -1.0
+
+[sub_resource type="Resource" id="Resource_t8rh2"]
+script = ExtResource("1_cevii")
+id = &"great_cut_3"
+display_name = "Splitting Blow"
+description = "Up over your head and straight down. It goes deep into armor."
+animation = &"great_cut_3"
+speed_scale = 0.66
+events = {
+1: [&"weapon"],
+3: [&"whoosh"]
+}
+sound = &"club_slam"
+trail_frames = Vector2i(3, 6)
+trail_inner = 0.3
+trail_seconds = 0.17
+trail_arc = true
+armor_sparks = true
+damage_scale = 2.5
+poise_damage = 46.0
+armor_penetration = 0.3
+stagger_power = 2.6
+knockback = 90.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5)
+reach = 41.0
+arc_degrees = 34.0
+sweep = PackedFloat32Array()
+move_distance = 12.0
+move_frames = Vector2i(3, 5)
+buffer_from_frame = 5
+cancel_from_frame = 8
+hitstop = 0.13
+camera_shake = 3.2
+extra_share = -1.0
+
+[resource]
+script = ExtResource("11_hw6et")
+id = &"greatsword"
+display_name = "Greatsword"
+identity = "Heavy: few blows, and every one counts. Wait for your moment."
+strengths = PackedStringArray("Hits harder than any other weapon", "Breaks a foe\'s guard fast", "Wide swings against many")
+weaknesses = PackedStringArray("Slow: a miss leaves you open", "You move slowly on guard")
+aims = {
+&"control": 4,
+&"damage": 5,
+&"defense": 3,
+&"mobility": 2,
+&"reach": 3,
+&"speed": 1
+}
+two_handed = true
+clips = {
+&"back": &"great_back",
+&"dodge": &"great_dodge",
+&"draw": &"great_draw",
+&"hit_heavy": &"great_hit_heavy",
+&"hit_light": &"great_hit_light",
+&"hold": &"great_hold",
+&"hold_walk": &"great_hold_walk",
+&"idle": &"great_idle",
+&"left": &"great_left",
+&"raise": &"great_raise",
+&"right": &"great_right",
+&"walk": &"great_walk"
+}
+chains = {
+&"heavy": Array[ExtResource("1_cevii")]([SubResource("Resource_0py8d"), SubResource("Resource_rulx3"), SubResource("Resource_t8rh2")]),
+&"light": Array[ExtResource("1_cevii")]([SubResource("Resource_cevii"), SubResource("Resource_ttbn3"), SubResource("Resource_uyfln")])
+}
+finishers = {
+"colossus_breaker": ExtResource("6_t8rh2"),
+"earthsplitter": ExtResource("4_0py8d"),
+"focused_might": ExtResource("10_1ycnx"),
+"recoil_step": ExtResource("8_3lu1x"),
+"rising_judgment": ExtResource("5_rulx3"),
+"titans_advance": ExtResource("7_via5k"),
+"titans_cleave": ExtResource("3_uyfln"),
+"unyielding_stance": ExtResource("9_gdyp7")
+}
+skills = PackedStringArray("titans_cleave", "earthsplitter", "rising_judgment", "colossus_breaker", "titans_advance", "recoil_step", "unyielding_stance", "focused_might")
+skill_rests = {
+"colossus_breaker": 14.0,
+"earthsplitter": 9.0,
+"focused_might": 18.0,
+"recoil_step": 9.0,
+"rising_judgment": 10.0,
+"titans_advance": 10.0,
+"titans_cleave": 8.0,
+"unyielding_stance": 16.0
+}
+skill_mana = {
+"colossus_breaker": 40.0,
+"earthsplitter": 26.0,
+"focused_might": 25.0,
+"recoil_step": 15.0,
+"rising_judgment": 24.0,
+"titans_advance": 15.0,
+"titans_cleave": 25.0,
+"unyielding_stance": 22.0
+}
+spare_skills = PackedStringArray()
+reserved_sequences = PackedStringArray()
+combo_grace = 0.6
+weapon_guard = true
+block_reduction = 0.68
+block_arc = 60.0
+shield_strength = 46.0
+shield_regen = 8.0
+block_poise_damage = 9.0
+block_move_scale = 0.25
+combat_speed_forward = 0.82
+combat_speed_strafe = 0.78
+combat_speed_back = 0.72

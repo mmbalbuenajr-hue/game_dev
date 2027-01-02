@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_jl8r7"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_oxbjg"]
+
+[resource]
+script = ExtResource("1_jl8r7")
+id = &"earthsplitter"
+display_name = "Earthsplitter"
+description = "Drive the sword into the ground. The earth breaks open in a line before you and hits everyone standing in it."
+input = &"skill"
+animation = &"earthsplitter"
+speed_scale = 0.74
+events = {
+1: [&"weapon"],
+3: [&"glint", &"windup_peak"],
+5: [&"whoosh"],
+7: [&"dust"]
+}
+sound = &"club_slam"
+callout = "Earthsplitter!"
+trail_frames = Vector2i(5, 7)
+trail_inner = 0.3
+trail_seconds = 0.17
+trail_arc = true
+damage_scale = 2.2
+damage_split = {
+&"blunt": 1.0
+}
+poise_damage = 42.0
+stagger_power = 2.6
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(7)
+shape = 1
+reach = 92.0
+width = 12.0
+sweep = PackedFloat32Array()
+move_distance = 10.0
+move_frames = Vector2i(4, 6)
+buffer_from_frame = 8
+cancel_from_frame = 10
+hitstop = 0.12
+camera_shake = 4.0
+show = &"line"
+extra_share = -1.0
+through_share = 0.94
+finisher_sequence = "earthsplitter"

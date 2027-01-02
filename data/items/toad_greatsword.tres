@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_greatsword_held.png" id="1_h4nbr"]
+[ext_resource type="Texture2D" path="res://assets/art/items/toad_greatsword.png" id="2_l7fs3"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_cf3mp"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_jtfur"]
+
+[resource]
+script = ExtResource("3_cf3mp")
+id = &"toad_greatsword"
+display_name = "Toad Greatsword"
+description = "Wide, heavy and covered with warts. It looks at you."
+icon = ExtResource("2_l7fs3")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"poison": 7.0
+}
+weapon_class = ExtResource("4_jtfur")
+held_texture = ExtResource("1_h4nbr")
+grip = Vector2(6, 20)
+aura = &"poison"
+stow = &"back"

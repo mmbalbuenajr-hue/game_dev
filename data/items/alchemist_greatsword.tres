@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_greatsword_held.png" id="1_wduoc"]
+[ext_resource type="Texture2D" path="res://assets/art/items/alchemist_greatsword.png" id="2_dvtxk"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_k5kmi"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_l74e8"]
+
+[resource]
+script = ExtResource("3_k5kmi")
+id = &"alchemist_greatsword"
+display_name = "Alchemist's Greatsword"
+description = "Three flasks of venom and a lot of pipes. Keep it upright."
+icon = ExtResource("2_dvtxk")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"poison": 7.0
+}
+weapon_class = ExtResource("4_l74e8")
+held_texture = ExtResource("1_wduoc")
+grip = Vector2(6, 20)
+aura = &"poison"
+stow = &"back"

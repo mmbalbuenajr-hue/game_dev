@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/unyielding.tres" id="1_wnwqv"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_372jt"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_l7qpb"]
+
+[resource]
+script = ExtResource("2_372jt")
+id = &"unyielding_stance"
+display_name = "Unyielding Stance"
+description = "Plant your feet. For five seconds most blows can't stop you or push you away. They still hurt."
+input = &"skill"
+animation = &"unyielding_stance"
+speed_scale = 0.95
+events = {
+1: [&"weapon"],
+4: [&"give", &"dust"]
+}
+callout = "I stand here!"
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 4
+cancel_from_frame = 6
+gives = ExtResource("1_wnwqv")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "unyielding_stance"

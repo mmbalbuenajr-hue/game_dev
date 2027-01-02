@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_mf72k"]
 [ext_resource type="Resource" path="res://data/items/pike_sword.tres" id="6_fkmkw"]
 [ext_resource type="Resource" path="res://data/items/pike_shield.tres" id="7_hqt58"]
+[ext_resource type="Resource" path="res://data/items/pike_greatsword.tres" id="8_wybir"]
 
 [resource]
 script = ExtResource("5_mf72k")
 id = &"pike"
 display_name = "Pike Lord"
 pieces = Array[ExtResource("1_ti6b1")]([ExtResource("2_wybir"), ExtResource("3_eu84d"), ExtResource("4_nyu4x")])
-weapons = Array[ExtResource("1_ti6b1")]([ExtResource("6_fkmkw"), ExtResource("7_hqt58")])
+weapons = Array[ExtResource("1_ti6b1")]([ExtResource("6_fkmkw"), ExtResource("7_hqt58"), ExtResource("8_wybir")])
 element = &"water"
 about = "The pike waits in the reeds and strikes once. So does he."
 order = 26

@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_y33gl"]
 [ext_resource type="Resource" path="res://data/items/lion_sword.tres" id="6_6ecmu"]
 [ext_resource type="Resource" path="res://data/items/lion_shield.tres" id="7_yl1fl"]
+[ext_resource type="Resource" path="res://data/items/lion_greatsword.tres" id="8_3jqi4"]
 
 [resource]
 script = ExtResource("5_y33gl")
 id = &"lion"
 display_name = "White Lion"
 pieces = Array[ExtResource("1_2v6pj")]([ExtResource("2_3jqi4"), ExtResource("3_0aahf"), ExtResource("4_a25k5")])
-weapons = Array[ExtResource("1_2v6pj")]([ExtResource("6_6ecmu"), ExtResource("7_yl1fl")])
+weapons = Array[ExtResource("1_2v6pj")]([ExtResource("6_6ecmu"), ExtResource("7_yl1fl"), ExtResource("8_3jqi4")])
 element = &"holy"
 about = "The king's own guard. Nobody has ever seen them run away."
 order = 8

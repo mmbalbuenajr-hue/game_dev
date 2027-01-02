@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_greatsword_held.png" id="1_fs0mx"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pike_greatsword.png" id="2_x81df"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_wcj23"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_fep4i"]
+
+[resource]
+script = ExtResource("3_wcj23")
+id = &"pike_greatsword"
+display_name = "Pike Greatsword"
+description = "Long jaws, a hundred teeth, and never full."
+icon = ExtResource("2_x81df")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"water": 7.0
+}
+weapon_class = ExtResource("4_fep4i")
+held_texture = ExtResource("1_fs0mx")
+grip = Vector2(7, 20)
+aura = &"water"
+aura_tint = Color(0.42352942, 0.76862746, 0.9411765, 1)
+stow = &"back"

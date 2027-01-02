@@ -5,12 +5,14 @@
 [ext_resource type="Resource" path="res://data/items/barkplate.tres" id="3_gmqvi"]
 [ext_resource type="Resource" path="res://data/items/bark_greaves.tres" id="4_4ef0u"]
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_3m6na"]
+[ext_resource type="Resource" path="res://data/items/rootwarden_greatsword.tres" id="6_nxd42"]
 
 [resource]
 script = ExtResource("5_3m6na")
 id = &"rootwarden"
 display_name = "Rootwarden"
 pieces = Array[ExtResource("1_no40l")]([ExtResource("2_nxd42"), ExtResource("3_gmqvi"), ExtResource("4_4ef0u")])
+weapons = Array[ExtResource("1_no40l")]([ExtResource("6_nxd42")])
 bonuses = {
 2: {
 "defense": 2,

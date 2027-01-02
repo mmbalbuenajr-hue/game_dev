@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_m553h"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_fcjgy"]
+
+[resource]
+script = ExtResource("1_m553h")
+id = &"colossus_breaker"
+display_name = "Colossus Breaker"
+description = "Raise the sword high, then bring it down with all you have. Nothing hits harder. A foe can stop you before it falls, and if you miss you stand open."
+input = &"skill"
+animation = &"colossus_breaker"
+speed_scale = 0.74
+events = {
+1: [&"weapon"],
+3: [&"windup_peak"],
+4: [&"glint"],
+5: [&"dust"],
+6: [&"whoosh"],
+8: [&"dust"]
+}
+sound = &"execution"
+callout = "Colossus Breaker!"
+trail_frames = Vector2i(6, 8)
+trail_inner = 0.25
+trail_seconds = 0.2
+trail_arc = true
+armor_sparks = true
+damage_scale = 4.6
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 80.0
+armor_penetration = 0.35
+stagger_power = 3.6
+knockback = 150.0
+status_amounts = PackedFloat32Array()
+hunters_harm = 0.85
+hit_frames = PackedInt32Array(8)
+reach = 44.0
+arc_degrees = 40.0
+sweep = PackedFloat32Array()
+move_distance = 20.0
+move_frames = Vector2i(5, 7)
+buffer_from_frame = 10
+cancel_from_frame = 12
+hitstop = 0.17
+camera_shake = 5.0
+show = &"heavy"
+show_size = 1.15
+extra_share = -1.0
+finisher_sequence = "colossus_breaker"

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Resource" path="res://data/status/might.tres" id="1_g1esf"]
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="2_nqchb"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="3_qggwh"]
+
+[resource]
+script = ExtResource("2_nqchb")
+id = &"focused_might"
+display_name = "Focused Might"
+description = "Gather your strength. Your next attack within six seconds hits much harder."
+input = &"skill"
+animation = &"focused_might"
+speed_scale = 0.95
+events = {
+1: [&"weapon"],
+4: [&"give"]
+}
+damage_scale = 0.0
+poise_damage = 0.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array()
+reach = 0.0
+sweep = PackedFloat32Array()
+buffer_from_frame = 4
+cancel_from_frame = 6
+gives = ExtResource("1_g1esf")
+show = &"boon"
+extra_share = -1.0
+finisher_sequence = "focused_might"

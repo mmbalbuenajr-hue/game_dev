@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_buxmh"]
 [ext_resource type="Resource" path="res://data/items/lantern_sword.tres" id="6_4alrx"]
 [ext_resource type="Resource" path="res://data/items/lantern_shield.tres" id="7_su3lb"]
+[ext_resource type="Resource" path="res://data/items/lantern_greatsword.tres" id="8_0dou5"]
 
 [resource]
 script = ExtResource("5_buxmh")
 id = &"lantern"
 display_name = "Lantern Inquisitor"
 pieces = Array[ExtResource("1_85ndq")]([ExtResource("2_0dou5"), ExtResource("3_0b3op"), ExtResource("4_v50xx")])
-weapons = Array[ExtResource("1_85ndq")]([ExtResource("6_4alrx"), ExtResource("7_su3lb")])
+weapons = Array[ExtResource("1_85ndq")]([ExtResource("6_4alrx"), ExtResource("7_su3lb"), ExtResource("8_0dou5")])
 element = &"holy"
 about = "He goes where it is dark, and he looks under everything."
 order = 7

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_greatsword_held.png" id="1_8rmnv"]
+[ext_resource type="Texture2D" path="res://assets/art/items/raven_greatsword.png" id="2_31yds"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_ksv7a"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_m4k8t"]
+
+[resource]
+script = ExtResource("3_ksv7a")
+id = &"raven_greatsword"
+display_name = "Raven Greatsword"
+description = "Two black wings that close over whoever stands in their way."
+icon = ExtResource("2_31yds")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 12.3
+element = &"slash"
+extra_damage = {
+&"dark": 5.300000000000001
+}
+weapon_class = ExtResource("4_m4k8t")
+held_texture = ExtResource("1_8rmnv")
+grip = Vector2(5, 20)
+aura = &"dark"
+stow = &"back"

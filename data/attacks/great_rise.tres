@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_3uqyy"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_5ojei"]
+
+[resource]
+script = ExtResource("1_3uqyy")
+id = &"great_rise"
+display_name = "Heave"
+description = "From low beside your foot up across to the left."
+input = &"heavy"
+animation = &"great_rise"
+speed_scale = 0.66
+events = {
+2: [&"whoosh"]
+}
+sound = &"giant_swing"
+trail_frames = Vector2i(2, 5)
+trail_seconds = 0.15
+trail_arc = true
+armor_sparks = true
+damage_scale = 1.75
+poise_damage = 36.0
+stagger_power = 2.3
+knockback = 130.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(3)
+reach = 39.0
+arc_degrees = 62.0
+sweep = PackedFloat32Array()
+move_distance = 9.0
+move_frames = Vector2i(2, 3)
+buffer_from_frame = 3
+cancel_from_frame = 7
+hitstop = 0.1
+camera_shake = 2.4
+extra_share = -1.0

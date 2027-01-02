@@ -155,6 +155,40 @@ enum Source { PRIMARY, SECONDARY }
 @export var gives: StatusEffectData
 @export var gives_radius: float = 0.0
 
+@export_group("Weapon classes")
+## What is seen of it (WeaponFx: &"arc", &"slam", &"line", &"rise", &"thrust", &"flurry", &"rush", &"boon" ...; a projectile's own look: ShotFx). Attacks with one
+## have a form for every element that is worked out from what the element does (WeaponForms), no file of their own.
+@export var show: StringName = &""
+## What its blow looks like by size (1 = as large as it reaches).
+@export var show_size: float = 1.0
+## How much of the extra harm in the weapon (its element) goes along: with many small blows each has its share. < 0 = as much as damage_scale.
+@export var extra_share: float = 1.0
+## The same foe struck again by the same attack (its next hit frame, the next arrow of a volley): x the harm, and with `first_only` no more poise damage, push,
+## crowd control or status.
+@export var again_share: float = 1.0
+@export var first_only: bool = false
+## x the harm of each one it goes through after the first (a thrust down a line, an arrow that pierces).
+@export var through_share: float = 1.0
+## Farther from him than tip_from px it does tip_scale x the harm (a spear's point).
+@export var tip_from: float = 0.0
+@export var tip_scale: float = 1.0
+## x the harm from behind, against one that comes at him, and against one that has the status `if_status`.
+@export var rear_scale: float = 1.0
+@export var coming_scale: float = 1.0
+@export var if_status: StringName = &""
+@export var status_scale: float = 1.0
+## Throws those who can be thrown this high (px), and how hard it drags them toward him, px a second.
+@export var launch: float = 0.0
+@export var draws: float = 0.0
+## It happens where he points, at most this far away (0 = before him), and so long after he let it go.
+@export var place_range: float = 0.0
+@export var place_delay: float = 0.0
+## His step goes where his keys point (else by move_angle); with `blink` he is there at once, never through anything solid.
+@export var move_by_keys: bool = false
+@export var blink: bool = false
+## A boon that hastens (StatusEffectData.stats haste) works on it.
+@export var can_haste: bool = false
+
 @export_group("Combo")
 ## Set on finisher attacks (the 3rd hit of a Sword & Shield combo): the input sequence, e.g. "LLH".
 @export var finisher_sequence: String = ""

@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_132ld"]
 [ext_resource type="Resource" path="res://data/items/alchemist_sword.tres" id="6_d23b2"]
 [ext_resource type="Resource" path="res://data/items/alchemist_shield.tres" id="7_ptdp0"]
+[ext_resource type="Resource" path="res://data/items/alchemist_greatsword.tres" id="8_8alva"]
 
 [resource]
 script = ExtResource("5_132ld")
 id = &"alchemist"
 display_name = "Venom Alchemist"
 pieces = Array[ExtResource("1_14tdo")]([ExtResource("2_8alva"), ExtResource("3_ro3j4"), ExtResource("4_j02tg")])
-weapons = Array[ExtResource("1_14tdo")]([ExtResource("6_d23b2"), ExtResource("7_ptdp0")])
+weapons = Array[ExtResource("1_14tdo")]([ExtResource("6_d23b2"), ExtResource("7_ptdp0"), ExtResource("8_8alva")])
 element = &"poison"
 about = "He looked for a cure for everything. He found something else."
 order = 19

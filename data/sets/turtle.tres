@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_53pon"]
 [ext_resource type="Resource" path="res://data/items/turtle_sword.tres" id="6_2fifi"]
 [ext_resource type="Resource" path="res://data/items/turtle_shield.tres" id="7_0mryh"]
+[ext_resource type="Resource" path="res://data/items/turtle_greatsword.tres" id="8_aw2d7"]
 
 [resource]
 script = ExtResource("5_53pon")
 id = &"turtle"
 display_name = "Turtle Knight"
 pieces = Array[ExtResource("1_pjebq")]([ExtResource("2_aw2d7"), ExtResource("3_wiiwd"), ExtResource("4_n5v6k")])
-weapons = Array[ExtResource("1_pjebq")]([ExtResource("6_2fifi"), ExtResource("7_0mryh")])
+weapons = Array[ExtResource("1_pjebq")]([ExtResource("6_2fifi"), ExtResource("7_0mryh"), ExtResource("8_aw2d7")])
 element = &"water"
 about = "He is never in a hurry. He has never lost a fight either."
 order = 24

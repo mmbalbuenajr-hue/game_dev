@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_kutj2"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_sdwif"]
+
+[resource]
+script = ExtResource("1_kutj2")
+id = &"great_cut_2"
+display_name = "Back Swing"
+description = "Out of the first cut, back the other way."
+animation = &"great_cut_2"
+speed_scale = 0.66
+events = {
+2: [&"whoosh"]
+}
+sound = &"giant_swing"
+trail_frames = Vector2i(2, 6)
+trail_inner = 0.45
+trail_seconds = 0.12
+armor_sparks = true
+damage_scale = 1.65
+poise_damage = 30.0
+stagger_power = 2.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(2, 3, 4)
+reach = 39.0
+arc_degrees = 100.0
+sweep = PackedFloat32Array(-26.9, 43.6, 96.5)
+move_distance = 8.0
+move_frames = Vector2i(2, 4)
+buffer_from_frame = 3
+cancel_from_frame = 7
+hitstop = 0.09
+camera_shake = 2.2
+extra_share = -1.0

@@ -25,7 +25,7 @@ enum Mode { OFF, HOST, JOINING, GUEST }
 const PORT := 24565
 const MAX_PLAYERS := 4
 ## Raise it whenever what is sent changes: only equal versions play together.
-const PROTOCOL := 66
+const PROTOCOL := 67
 const COLORS: Array[Color] = [Color("f2e3b8"), Color("7fc4ff"), Color("8fe07a"), Color("ff9ac2")]
 const SETTINGS := "user://settings.cfg"
 const JOIN_TIMEOUT := 25.0
@@ -736,7 +736,7 @@ func _struck(amount: float, from: Vector2, monster_id: int) -> void:
 
 func _on_attack(attack: AttackData, _sequence: String) -> void:
 	var p := _own()
-	tell(&"attack", [attack.resource_path, p._attack_weapon.resource_path if p._attack_weapon else "", p._attack_aim])
+	tell(&"attack", [attack.resource_path, p._attack_weapon.resource_path if p._attack_weapon else "", p._attack_aim, p._attack_at])
 
 
 # ---------------------------------------------------------------- monsters
@@ -751,6 +751,7 @@ func _track_monsters() -> void:
 			m.damaged.connect(func(who: Monster, amount: float) -> void: tell(&"mhurt", [who.net_id, amount]))
 			m.armor_weakened.connect(func(who: Monster, seconds: float) -> void: tell(&"mweak", [who.net_id, seconds]))
 			m.status_shown.connect(func(who: Monster, look: StringName, seconds: float) -> void: tell(&"mlook", [who.net_id, look, seconds]))
+			m.thrown_up.connect(func(who: Monster, high: float, up: float) -> void: tell(&"mup", [who.net_id, high, up]))
 			m.died.connect(func(who: Monster) -> void:
 				tell(&"mdied", [who.net_id, who.global_position, who.facing])
 				_monsters.erase(who.net_id))
@@ -838,7 +839,7 @@ func _monster_news(bytes: PackedByteArray) -> void:
 func hit_monster(m: Monster, hit: DamageCalc.Hit, from: Vector2) -> void:
 	var p := _own()
 	var weapon := hit.weapon if hit.weapon else p._attack_weapon if p._attack else p._using # (a field strikes on when his swing is long over)
-	ask(&"hit", [m.net_id, hit.attack.resource_path if hit.attack else "", weapon.resource_path if weapon else "", from, p._revenge.resource_path if p._revenge_now else ""])
+	ask(&"hit", [m.net_id, hit.attack.resource_path if hit.attack else "", weapon.resource_path if weapon else "", from, p._revenge.resource_path if p._revenge_now else "", hit.share, hit.again])
 
 
 # ---------------------------------------------------------------- events
@@ -1045,7 +1046,7 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 			var b := _body_of(sender)
 			var attack := SaveGame.resource(args[0]) as AttackData
 			if b and attack:
-				b.attack(attack, SaveGame.resource(args[1]) as ItemData, args[2])
+				b.attack(attack, SaveGame.resource(args[1]) as ItemData, args[2], float(args[3]))
 		&"hurt":
 			var b := _body_of(sender)
 			if b:
@@ -1076,6 +1077,9 @@ func _apply_event(kind: StringName, args: Array, sender: int) -> void:
 		&"mlook": # it burns, bleeds, freezes ...
 			if sender == 1 and is_instance_valid(_monsters.get(args[0])):
 				(_monsters[args[0]] as Monster).show_status(args[1], args[2])
+		&"mup": # thrown into the air
+			if sender == 1 and is_instance_valid(_monsters.get(args[0])):
+				(_monsters[args[0]] as Monster).rise(args[1], args[2])
 		&"mdied":
 			if sender == 1 and is_instance_valid(_monsters.get(args[0])):
 				var m := _monsters[args[0]] as Monster
@@ -1099,7 +1103,7 @@ func _take_hit(sender: int, args: Array) -> void:
 		attack = b.knight._basic_attack(weapon)
 	b.knight._revenge_told = SaveGame.resource(args[4]) as StatusEffectData if String(args[4]).begins_with("res://data/status/vengeance") else null
 	AttackResolver.hit(m as Monster, attack, weapon, b.knight, args[3], b.knight.equipment.total(&"offense"),
-		b.knight.equipment.total(&"precision"))
+		b.knight.equipment.total(&"precision"), null, {"told": [clampf(float(args[5]), 0.0, 6.0), args[6]]})
 
 
 # ---------------------------------------------------------------- the shared world

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://game/combat/attack_data.gd" id="1_og1n1"]
+[ext_resource type="Script" path="res://game/combat/status_effect_data.gd" id="2_myu87"]
+
+[resource]
+script = ExtResource("1_og1n1")
+id = &"titans_cleave"
+display_name = "Titan's Cleave"
+description = "Turn away, then swing the whole blade round before you. It hits everyone there and shakes their guard."
+input = &"skill"
+animation = &"titans_cleave"
+speed_scale = 0.72
+events = {
+1: [&"weapon"],
+2: [&"dust"],
+3: [&"glint", &"windup_peak"],
+4: [&"dust"],
+5: [&"whoosh"]
+}
+sound = &"giant_swing"
+callout = "Titan's Cleave!"
+trail_frames = Vector2i(4, 9)
+trail_inner = 0.5
+armor_sparks = true
+damage_scale = 2.1
+damage_split = {
+&"slash": 1.0
+}
+poise_damage = 52.0
+stagger_power = 2.8
+knockback = 170.0
+status_amounts = PackedFloat32Array()
+hit_frames = PackedInt32Array(5, 6, 7, 8)
+reach = 43.0
+arc_degrees = 120.0
+sweep = PackedFloat32Array(10.7, -46.4, -100.3, -139.6)
+knock_category = &"throw"
+move_distance = 12.0
+move_frames = Vector2i(4, 7)
+buffer_from_frame = 9
+cancel_from_frame = 11
+hitstop = 0.11
+camera_shake = 3.4
+show = &"arc"
+show_size = 1.15
+extra_share = -1.0
+finisher_sequence = "titans_cleave"

@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_8yr22"]
 [ext_resource type="Resource" path="res://data/items/bear_sword.tres" id="6_agmdc"]
 [ext_resource type="Resource" path="res://data/items/bear_shield.tres" id="7_jyqi0"]
+[ext_resource type="Resource" path="res://data/items/bear_greatsword.tres" id="8_x37w0"]
 
 [resource]
 script = ExtResource("5_8yr22")
 id = &"bear"
 display_name = "White Bear Templar"
 pieces = Array[ExtResource("1_nnq3d")]([ExtResource("2_x37w0"), ExtResource("3_0vbd3"), ExtResource("4_x72t7")])
-weapons = Array[ExtResource("1_nnq3d")]([ExtResource("6_agmdc"), ExtResource("7_jyqi0")])
+weapons = Array[ExtResource("1_nnq3d")]([ExtResource("6_agmdc"), ExtResource("7_jyqi0"), ExtResource("8_x37w0")])
 element = &"frost"
 about = "They hold the snow roads in the far north, alone, all winter."
 order = 4

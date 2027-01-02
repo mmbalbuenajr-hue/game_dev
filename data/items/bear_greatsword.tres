@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_greatsword_held.png" id="1_g2plh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bear_greatsword.png" id="2_j00vj"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_eu468"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_oefir"]
+
+[resource]
+script = ExtResource("3_eu468")
+id = &"bear_greatsword"
+display_name = "White Bear Greatsword"
+description = "Ice from the far north, held by two white paws."
+icon = ExtResource("2_j00vj")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"frost": 7.0
+}
+weapon_class = ExtResource("4_oefir")
+held_texture = ExtResource("1_g2plh")
+grip = Vector2(5, 20)
+aura = &"frost"
+stow = &"back"

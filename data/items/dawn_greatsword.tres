@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_greatsword_held.png" id="1_14ibp"]
+[ext_resource type="Texture2D" path="res://assets/art/items/dawn_greatsword.png" id="2_60vsa"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_55nw3"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_uneso"]
+
+[resource]
+script = ExtResource("3_55nw3")
+id = &"dawn_greatsword"
+display_name = "Dawn Greatsword"
+description = "Light falls through the slit in the blade, also at night."
+icon = ExtResource("2_60vsa")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"holy": 7.0
+}
+weapon_class = ExtResource("4_uneso")
+held_texture = ExtResource("1_14ibp")
+grip = Vector2(6, 20)
+aura = &"holy"
+stow = &"back"

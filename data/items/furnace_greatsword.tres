@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_greatsword_held.png" id="1_o0w2n"]
+[ext_resource type="Texture2D" path="res://assets/art/items/furnace_greatsword.png" id="2_h50h2"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_r1n41"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_1khqi"]
+
+[resource]
+script = ExtResource("3_r1n41")
+id = &"furnace_greatsword"
+display_name = "Furnace Greatsword"
+description = "A slab out of the smelter's oven. They never got it cold again."
+icon = ExtResource("2_h50h2")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"fire": 7.0
+}
+weapon_class = ExtResource("4_1khqi")
+held_texture = ExtResource("1_o0w2n")
+grip = Vector2(6, 22)
+aura = &"fire"
+aura_tint = Color(1, 0.6039216, 0.22745098, 1)
+stow = &"back"

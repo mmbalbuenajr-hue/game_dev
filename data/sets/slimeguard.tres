@@ -5,12 +5,14 @@
 [ext_resource type="Resource" path="res://data/items/gel_armor.tres" id="3_uf0g2"]
 [ext_resource type="Resource" path="res://data/items/gel_leggings.tres" id="4_gjsv3"]
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_875i6"]
+[ext_resource type="Resource" path="res://data/items/slimeguard_greatsword.tres" id="6_fa52v"]
 
 [resource]
 script = ExtResource("5_875i6")
 id = &"slimeguard"
 display_name = "Slimeguard"
 pieces = Array[ExtResource("1_vdguc")]([ExtResource("2_fa52v"), ExtResource("3_uf0g2"), ExtResource("4_gjsv3")])
+weapons = Array[ExtResource("1_vdguc")]([ExtResource("6_fa52v")])
 bonuses = {
 2: {
 "health_regen": 0.5,

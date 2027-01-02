@@ -610,14 +610,21 @@ func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 	if state == State.DEAD:
 		return hit.health_damage
 	if attack:
-		_knockback(from, attack.knockback * data.knockback / 120.0, attack.knock_category)
+		if attack.hitstop > 0.0:
+			_hitstop = maxf(_hitstop, attack.hitstop * (0.4 if hit.again else 1.0))
+		if hit.again:
+			return hit.health_damage
+		if attack.draws > 0.0:
+			_drag(from, attack.draws)
+		else:
+			_knockback(from, attack.knockback * data.knockback / 120.0, attack.knock_category)
+		if attack.launch > 0.0:
+			throw_up(attack.launch)
 		var dominant := _dominant_type(hit.by_type)
 		for i in attack.status_effects.size():
 			statuses.apply(attack.status_effects[i], attack.status_amount(i), hit.source, dominant, hit.health_damage)
 		if attack.crowd_control != &"" and attack.cc_duration > 0.0:
 			apply_crowd_control(attack.crowd_control, attack.cc_duration, hit.source)
-		if attack.hitstop > 0.0:
-			_hitstop = maxf(_hitstop, attack.hitstop)
 	var poise_damage := hit.poise_damage
 	if attack and was_attacking:
 		poise_damage *= 1.0 + attack.interrupt_poise_bonus
@@ -755,6 +762,56 @@ func _knockback(from: Vector2, strength: float, category: StringName = &"knockba
 	var k := _cc.apply(category, strength, _now(), data.resists(category))
 	if k > 0.0:
 		_knock = (global_position - from).normalized() * k
+
+
+## Dragged toward him (a hooked axe), never past him; the heavy ones hardly move.
+func _drag(to: Vector2, strength: float) -> void:
+	if data.is_boss:
+		return
+	var k := _cc.apply(&"pull", strength, _now(), data.resists(&"pull")) * clampf(data.knockback / 120.0, 0.0, 1.0)
+	if k > 0.0 and global_position.distance_to(to) > 20.0:
+		_knock = (to - global_position).normalized() * k
+
+
+## Off its feet and down again (Rising Judgment, Rising Knuckle): only what is light enough; the others just take the blow.
+func throw_up(height: float) -> void:
+	if data.is_boss or data.stagger_resistance > 2.0:
+		return
+	var s := _cc.apply(&"launch", 1.0, _now(), data.resists(&"launch"))
+	if s <= 0.0:
+		return
+	var high := height * s * clampf(1.6 - data.max_health / 90.0, 0.35, 1.0)
+	var up := 0.11 + high * 0.006
+	apply_crowd_control(&"stun", up * 2.0 + 0.15)
+	rise(high, up)
+	thrown_up.emit(self, high, up)
+
+
+## Only how it looks (told to the others in co-op).
+func rise(high: float, up: float) -> void:
+	for node in get_children():
+		if node is CanvasItem and not node is CollisionShape2D and (node is Sprite2D or node is AnimatedSprite2D or node.has_meta(&"body")):
+			var n := node as Node2D
+			if n.has_meta(&"up"):
+				continue
+			n.set_meta(&"up", true)
+			var at := n.position.y
+			var tw := n.create_tween()
+			tw.tween_property(n, "position:y", at - high, up).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			tw.tween_property(n, "position:y", at, up * 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			tw.tween_callback(func() -> void: n.remove_meta(&"up"))
+
+
+signal thrown_up(who: Monster, high: float, up: float)
+
+
+## Which way it looks, and how it moves, px a second (attacks from behind, or against one that comes).
+func looks() -> Vector2:
+	return _aim if state == State.ATTACK else Player.facing_vector(facing)
+
+
+func going() -> Vector2:
+	return velocity
 
 
 ## A hit interrupts it only if strong enough (bosses only by poise breaks); diminishing returns

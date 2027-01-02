@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_3majy"]
 [ext_resource type="Resource" path="res://data/items/furnace_sword.tres" id="6_hh58g"]
 [ext_resource type="Resource" path="res://data/items/furnace_shield.tres" id="7_ojqee"]
+[ext_resource type="Resource" path="res://data/items/furnace_greatsword.tres" id="8_df4bp"]
 
 [resource]
 script = ExtResource("5_3majy")
 id = &"furnace"
 display_name = "Living Furnace"
 pieces = Array[ExtResource("1_wak1h")]([ExtResource("2_df4bp"), ExtResource("3_cox3h"), ExtResource("4_kalsh")])
-weapons = Array[ExtResource("1_wak1h")]([ExtResource("6_hh58g"), ExtResource("7_ojqee")])
+weapons = Array[ExtResource("1_wak1h")]([ExtResource("6_hh58g"), ExtResource("7_ojqee"), ExtResource("8_df4bp")])
 element = &"fire"
 about = "A smith walked into his own fire and came out in iron."
 order = 2

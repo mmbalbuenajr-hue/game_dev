@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_dhusx"]
 [ext_resource type="Resource" path="res://data/items/steppe_sword.tres" id="6_rja27"]
 [ext_resource type="Resource" path="res://data/items/steppe_shield.tres" id="7_myx2a"]
+[ext_resource type="Resource" path="res://data/items/steppe_greatsword.tres" id="8_l5byo"]
 
 [resource]
 script = ExtResource("5_dhusx")
 id = &"steppe"
 display_name = "Steppe Rider"
 pieces = Array[ExtResource("1_0tfih")]([ExtResource("2_l5byo"), ExtResource("3_cl6s5"), ExtResource("4_2d7uj")])
-weapons = Array[ExtResource("1_0tfih")]([ExtResource("6_rja27"), ExtResource("7_myx2a")])
+weapons = Array[ExtResource("1_0tfih")]([ExtResource("6_rja27"), ExtResource("7_myx2a"), ExtResource("8_l5byo")])
 element = &"wind"
 about = "His people live on horseback, where there is nothing but grass and wind."
 order = 15

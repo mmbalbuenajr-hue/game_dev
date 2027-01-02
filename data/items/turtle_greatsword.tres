@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_greatsword_held.png" id="1_1hft1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_greatsword.png" id="2_i8r65"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_jbl44"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_a330c"]
+
+[resource]
+script = ExtResource("3_jbl44")
+id = &"turtle_greatsword"
+display_name = "Turtle Greatsword"
+description = "Shell on shell. It has time."
+icon = ExtResource("2_i8r65")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"water": 7.0
+}
+weapon_class = ExtResource("4_a330c")
+held_texture = ExtResource("1_1hft1")
+grip = Vector2(6, 20)
+aura = &"water"
+aura_tint = Color(0.30980393, 0.84705883, 0.8156863, 1)
+stow = &"back"

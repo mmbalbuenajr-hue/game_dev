@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_nfeoa"]
 [ext_resource type="Resource" path="res://data/items/ossuary_sword.tres" id="6_8hmln"]
 [ext_resource type="Resource" path="res://data/items/ossuary_shield.tres" id="7_hrc6m"]
+[ext_resource type="Resource" path="res://data/items/ossuary_greatsword.tres" id="8_sv3cc"]
 
 [resource]
 script = ExtResource("5_nfeoa")
 id = &"ossuary"
 display_name = "Ossuary Warrior"
 pieces = Array[ExtResource("1_mfmkf")]([ExtResource("2_sv3cc"), ExtResource("3_7y7tq"), ExtResource("4_hoxir")])
-weapons = Array[ExtResource("1_mfmkf")]([ExtResource("6_8hmln"), ExtResource("7_hrc6m")])
+weapons = Array[ExtResource("1_mfmkf")]([ExtResource("6_8hmln"), ExtResource("7_hrc6m"), ExtResource("8_sv3cc")])
 element = &"bone"
 about = "He guards a house full of old bones. Some of them walk with him."
 order = 17

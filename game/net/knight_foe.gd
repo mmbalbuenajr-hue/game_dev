@@ -7,6 +7,8 @@ extends Monster
 const BOX := Rect2(-8, -31, 16, 33)
 
 var body: RemotePlayer
+var _was: Vector2 = Vector2.INF
+var _goes: Vector2 = Vector2.ZERO
 
 
 static func make(of: RemotePlayer) -> KnightFoe:
@@ -40,8 +42,11 @@ func _ready() -> void:
 	global_position = body.knight.global_position
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if is_instance_valid(body):
+		if _was != Vector2.INF:
+			_goes = _goes.lerp((body.knight.global_position - _was) / maxf(delta, 0.001), 0.25)
+		_was = body.knight.global_position
 		global_position = body.knight.global_position
 
 
@@ -57,6 +62,14 @@ func hurt_box() -> Rect2:
 	return Rect2(global_position + BOX.position - Vector2(0, body.knight.lift if is_instance_valid(body) else 0.0), BOX.size)
 
 
+func looks() -> Vector2:
+	return Player.facing_vector(body.knight.facing) if is_instance_valid(body) else Vector2.DOWN
+
+
+func going() -> Vector2:
+	return _goes
+
+
 func defense() -> DamageCalc.Defense:
 	var d := DamageCalc.Defense.new()
 	d.damage_taken = statuses.modifier(&"damage_taken")
@@ -65,9 +78,12 @@ func defense() -> DamageCalc.Defense:
 
 func receive_hit(hit: DamageCalc.Hit, from: Vector2) -> float:
 	var a := hit.attack
+	if hit.again:
+		KnightDuels.now.strike(hit.health_damage, from, {"crit": hit.crit, "again": true})
+		return hit.health_damage
 	KnightDuels.now.strike(hit.health_damage, from, {"crit": hit.crit, "stun": a != null and a.crowd_control in [&"stun", &"freeze"], "slow": a != null and a.crowd_control in [&"slow", &"root"],
-		"push": a.knockback if a else 0.0, "much": a.hunters_control if a else 1.0})
-	if a:
+		"push": a.knockback if a else 0.0, "draw": a.draws if a else 0.0, "much": a.hunters_control if a else 1.0})
+	if a and not hit.again:
 		var dominant := _dominant_type(hit.by_type)
 		for i in a.status_effects.size():
 			statuses.apply(a.status_effects[i], a.status_amount(i), hit.source, dominant, hit.health_damage)

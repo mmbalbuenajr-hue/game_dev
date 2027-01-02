@@ -61,6 +61,11 @@ const BACK_SHIELD := {
 	"north_east": [Vector2(-2, 0), 0.75], "north": [Vector2(0, 0), 1.0], "north_west": [Vector2(2, 0), 0.75],
 	"west": [Vector2(4, 0), 0.45], "south_west": [Vector2(2, -1), 0.7],
 }
+## A big weapon on his back, hilt up behind his right shoulder: screen angle of its point, how long it looks, and where its middle hangs from his neck (px), per facing.
+const BACK_WEAPON := {
+	"south": [122.0, 1.0, Vector2(0, 2)], "south_east": [112.0, 0.95, Vector2(-3, 3)], "east": [98.0, 0.95, Vector2(-5, 3)], "north_east": [76.0, 0.95, Vector2(-3, 3)],
+	"north": [58.0, 1.0, Vector2(0, 3)], "north_west": [104.0, 0.95, Vector2(3, 3)], "west": [82.0, 0.95, Vector2(5, 3)], "south_west": [68.0, 0.95, Vector2(3, 3)],
+}
 ## Facings in which the off-hand item (the shield) is drawn behind the body.
 const OFF_HAND_BEHIND: Array[StringName] = [&"north", &"north_east", &"north_west", &"east"]
 ## Px the off-hand shield is moved, per facing, so his face shows past it.
@@ -147,6 +152,11 @@ static func facing_of(animation: String) -> String:
 		if animation.ends_with("_" + s):
 			return s
 	return "south"
+
+
+## A clip's name without the facing.
+static func trunk_of(animation: String) -> String:
+	return animation.trim_suffix("_" + facing_of(animation))
 
 
 ## Position of a joint on the current frame (local to the player).
@@ -240,6 +250,7 @@ func stow(sword: ItemData, shield: ItemData) -> void:
 		sheath.texture = sword.stowed_texture if sword.stowed_texture else \
 			(sword.held_texture if sword.held_texture else sword.icon)
 		sheath.set_meta(&"grip", sword.grip)
+		sheath.set_meta(&"back", sword.stow == &"back")
 	if shield:
 		back_shield.texture = shield.held_texture if shield.held_texture else shield.icon
 	_place_stowed()
@@ -254,14 +265,30 @@ func _place_stowed() -> void:
 		var grip: Vector2 = sheath.get_meta(&"grip", Vector2(3, 12))
 		sheath.flip_h = flip
 		sheath.offset = Vector2(-(size.x - grip.x) if flip else -grip.x, -grip.y)
-		var a: Array = SHEATH_ANGLES.get(facing, [90.0, 0.8])
-		sheath.transform = Transform2D(0.0, ((source.hip(facing) if source else joint(&"hip_l")) + SHEATH_OFFSETS.get(facing, Vector2.ZERO)).round()) \
-			* swing_transform(float(a[0]), float(a[1]), flip)
-		# The left hip is on the far side facing east (and north-east, south-east): behind the body.
-		_set_behind(sheath, is_behind(&"hip_l") or facing in ["east", "north_east", "south_east"])
+		if sheath.get_meta(&"back", false):
+			var how: Array = BACK_WEAPON[facing]
+			var neck := source.neck().round() if source else (get_node(^"Chest") as Node2D).position
+			var way := Vector2.from_angle(deg_to_rad(how[0]))
+			var long := Vector2(size.x - grip.x, grip.y).length()
+			sheath.transform = Transform2D(0.0, (neck + (how[2] as Vector2) - way * long * 0.36).round()) * swing_transform(how[0], how[1], flip)
+			_set_behind(sheath, not facing.begins_with("north"))
+		else:
+			_place_at_hip(flip)
 	else:
 		_set_behind(sheath, false)
 		sheath.visible = false
+	_place_back_shield()
+
+
+func _place_at_hip(flip: bool) -> void:
+	var a: Array = SHEATH_ANGLES.get(facing, [90.0, 0.8])
+	sheath.transform = Transform2D(0.0, ((source.hip(facing) if source else joint(&"hip_l")) + SHEATH_OFFSETS.get(facing, Vector2.ZERO)).round()) \
+		* swing_transform(float(a[0]), float(a[1]), flip)
+	# The left hip is on the far side facing east (and north-east, south-east): behind the body.
+	_set_behind(sheath, is_behind(&"hip_l") or facing in ["east", "north_east", "south_east"])
+
+
+func _place_back_shield() -> void:
 	if back_shield.texture:
 		var size := back_shield.texture.get_size()
 		var b: Array = BACK_SHIELD.get(facing, [Vector2.ZERO, 1.0])
@@ -329,6 +356,11 @@ func _place_held(sprite: Sprite2D, hand: StringName) -> void:
 	if sprite == main_hand and posed:
 		sprite.transform = swing_transform(pose.x, pose.z, flip, sprite.get_meta(&"upright", false))
 		_set_behind(sprite, pose.y > 0.5)
+		return
+	if source and source.has_way() and item and item.kind == ItemData.Kind.WEAPON and not sprite.get_meta(&"centered", false):
+		var how := source.wielded(facing, sprite == off_hand, Vector2(size.x - grip.x, grip.y).length())
+		sprite.transform = swing_transform(how.x, how.z, flip)
+		_set_behind(sprite, how.y > 0.5)
 		return
 	if sprite == main_hand and data and data.has_held_pose(_body.animation):
 		var held := source.held(data, source.shown if data.has_held_pose(source.shown) else _body.animation) if source else data.held_pose(_body.animation, _body.frame)

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/lion_greatsword_held.png" id="1_wysrb"]
+[ext_resource type="Texture2D" path="res://assets/art/items/lion_greatsword.png" id="2_peywq"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_rgrvj"]
+[ext_resource type="Resource" path="res://data/weapon_classes/greatsword.tres" id="4_phgi7"]
+
+[resource]
+script = ExtResource("3_rgrvj")
+id = &"lion_greatsword"
+display_name = "White Lion Greatsword"
+description = "The king's own judge once carried it. The lion still looks at you."
+icon = ExtResource("2_peywq")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 10.5
+element = &"slash"
+extra_damage = {
+&"holy": 7.0
+}
+weapon_class = ExtResource("4_phgi7")
+held_texture = ExtResource("1_wysrb")
+grip = Vector2(6, 20)
+aura = &"holy"
+stow = &"back"

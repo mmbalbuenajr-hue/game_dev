@@ -7,13 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_3te10"]
 [ext_resource type="Resource" path="res://data/items/ram_sword.tres" id="6_20ans"]
 [ext_resource type="Resource" path="res://data/items/ram_shield.tres" id="7_bb5mg"]
+[ext_resource type="Resource" path="res://data/items/ram_greatsword.tres" id="8_l7y3g"]
 
 [resource]
 script = ExtResource("5_3te10")
 id = &"ram"
 display_name = "Ram Skull Lord"
 pieces = Array[ExtResource("1_m4sdn")]([ExtResource("2_l7y3g"), ExtResource("3_hkb0y"), ExtResource("4_tul6h")])
-weapons = Array[ExtResource("1_m4sdn")]([ExtResource("6_20ans"), ExtResource("7_bb5mg")])
+weapons = Array[ExtResource("1_m4sdn")]([ExtResource("6_20ans"), ExtResource("7_bb5mg"), ExtResource("8_l7y3g")])
 element = &"bone"
 about = "The lord of a cold valley. He won the skull in a fight with bare hands."
 order = 18
