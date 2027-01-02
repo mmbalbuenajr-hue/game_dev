@@ -10,13 +10,14 @@ extends Control
 signal crafted(recipe: Recipe)
 
 ## Tabs in this order; ones not named here come first.
-const ORDER: Array[String] = ["Raven", "Storm", "Rings", "Amulets", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "River", "House", "Furniture", "Kitchen", "Storage",
+const ORDER: Array[String] = ["Knight", "Raven", "Storm", "Rings", "Amulets", "Slimeguard", "Wolfpelt", "Rootwarden", "Fort", "River", "House", "Furniture", "Kitchen", "Storage",
 	"Fire and light", "On the wall", "Hall and yard", "Farmyard", "Trades", "Books and ware"]
 const RECIPES := "res://data/recipes/"
 const PANEL_SIZE := Vector2(440, 288)
 const LIST_W := 150.0
 const ROW_H := 20.0
 const TAB_H := 12.0
+const TABS := 9 ## that many tabs at once; more of them move with the chosen one
 const GOOD := Color("8fbf6a")
 const BAD := Color("d0644a")
 const BACKDROP := Color(0.02, 0.03, 0.04, 0.6)
@@ -191,7 +192,7 @@ func _gui_input(event: InputEvent) -> void:
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
 		return
 	for i in categories().size():
-		if _tab_rect(i).has_point(mb.position):
+		if _tab_shown(i) and _tab_rect(i).has_point(mb.position):
 			tab = i
 			selected = 0
 			queue_redraw()
@@ -216,17 +217,29 @@ func _panel_rect() -> Rect2:
 
 func _tab_rect(i: int) -> Rect2:
 	var p := _panel_rect().position + Vector2(10, 20)
-	return Rect2(p + Vector2(0, i * (TAB_H + 1)), Vector2(LIST_W, TAB_H))
+	return Rect2(p + Vector2(0, (i - _first_tab()) * (TAB_H + 1)), Vector2(LIST_W, TAB_H))
+
+
+func _first_tab() -> int:
+	return clampi(tab - TABS / 2, 0, maxi(categories().size() - TABS, 0))
+
+
+func _tab_shown(i: int) -> bool:
+	return i >= _first_tab() and i < _first_tab() + TABS
+
+
+func _tabs_end() -> float:
+	return _tab_rect(_first_tab() + mini(categories().size(), TABS) - 1).end.y
 
 
 func _row_rect(i: int) -> Rect2:
-	var top := _tab_rect(categories().size() - 1).end.y + 8.0
+	var top := _tabs_end() + 8.0
 	return Rect2(Vector2(_panel_rect().position.x + 10, top + (i - _first_row()) * ROW_H), Vector2(LIST_W, ROW_H - 2))
 
 
 ## Long lists scroll with the chosen piece: how many rows fit, and the first one shown.
 func _rows_shown() -> int:
-	return maxi(floori((_panel_rect().end.y - 20.0 - _tab_rect(categories().size() - 1).end.y - 8.0) / ROW_H), 1)
+	return maxi(floori((_panel_rect().end.y - 20.0 - _tabs_end() - 8.0) / ROW_H), 1)
 
 
 func _first_row() -> int:
@@ -253,7 +266,10 @@ func _draw() -> void:
 	UiFrame.banner(self, p, "WORKBENCH" if _station == &"workbench" else "JEWELS")
 	var cats := categories()
 	var worn := _player.equipment.set_counts()
+	_bar(_tab_rect(_first_tab()).position, TABS * (TAB_H + 1) - 1, _first_tab(), TABS, cats.size())
 	for i in cats.size():
+		if not _tab_shown(i):
+			continue
 		var r := _tab_rect(i)
 		var on := i == tab
 		draw_rect(r, Color("2b4a30") if on else Color("1f2832"))
@@ -278,15 +294,21 @@ func _draw() -> void:
 			UiFrame.CREAM_LIT if i == selected else (UiFrame.CREAM if ok else UiFrame.DIM))
 		if ok:
 			draw_rect(Rect2(r.end - Vector2(6, 11), Vector2(3, 3)), GOOD)
-	if list.size() > _rows_shown(): # where in the list he is
-		var track := Rect2(_row_rect(_first_row()).position + Vector2(LIST_W + 3, 0), Vector2(2, _rows_shown() * ROW_H - 2))
-		draw_rect(track, Color("1f2832"))
-		draw_rect(Rect2(track.position + Vector2(0, track.size.y * _first_row() / list.size()), Vector2(2, track.size.y * _rows_shown() / list.size())), UiFrame.CREAM)
+	_bar(_row_rect(_first_row()).position, _rows_shown() * ROW_H - 2, _first_row(), _rows_shown(), list.size())
 	draw_rect(Rect2(Vector2(p.position.x + LIST_W + 18, p.position.y + 18), Vector2(1, p.size.y - 30)), UiFrame.PANEL_LIT)
 	_draw_detail(selected_recipe(), Vector2(p.position.x + LIST_W + 28, p.position.y + 22))
 	UiFrame.text(self, "A/D SET   W/S PIECE   F CRAFT   ESC CLOSE", Vector2(p.position.x + 10, p.end.y - 8), UiFrame.DIM, false)
 	if _message_left > 0.0:
 		UiFrame.text(self, _message, Vector2(p.position.x + LIST_W + 28, p.end.y - 35), GOOD if _message_ok else BAD)
+
+
+## Where in a list he is: a thin line beside it.
+func _bar(at: Vector2, long: float, from: int, seen: int, all: int) -> void:
+	if all <= seen:
+		return
+	var track := Rect2(at + Vector2(LIST_W + 3, 0), Vector2(2, long))
+	draw_rect(track, Color("1f2832"))
+	draw_rect(Rect2(track.position + Vector2(0, long * from / all), Vector2(2, long * seen / all)), UiFrame.CREAM)
 
 
 func _draw_detail(recipe: Recipe, at: Vector2) -> void:

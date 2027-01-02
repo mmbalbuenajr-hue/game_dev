@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import label
+from scipy.ndimage import binary_closing, label
 
 sys.path.insert(0, str(Path(__file__).parent))
 import make_rig_sets as R  # noqa: E402
@@ -29,6 +29,8 @@ SWORDS = {
     "ram": (2, 1061, 0, 512, 318, 420, 1.0, 1.15, "4c3a30"), "alchemist": (2, 1363, 0, 512, 350, 420, 1.15, 1.35, "4a4626"), "plague": (2, 1676, 0, 512, 305, 420, 1.35, 1.5, "26262a"),
     "toad": (2, 138, 512, 1022, 798, 895, 1.0, 1.35, "4d5226"), "deepsea": (2, 440, 512, 1022, 818, 893, 1.1, 1.3, "1f3f5c"), "drowned": (2, 742, 512, 1022, 840, 895, 1.0, 1.4, "4e4030"),
     "turtle": (2, 1061, 512, 1022, 798, 895, 1.0, 1.35, "2f4b42"), "tide": (2, 1369, 512, 1022, 808, 895, 1.05, 1.05, "31507f"), "pike": (2, 1673, 512, 1022, 838, 912, 1.35, 1.35, "2c3c4e"),
+    # (sheet 3, 2 Jan 2027: the three old sets made of what monsters leave)
+    "rootwarden": (3, 126, 60, 910, 575, 705, 1.05, 1.25, "4e3a22"), "slimeguard": (3, 388, 60, 910, 575, 715, 1.05, 1.15, "35502a"), "wolfpelt": (3, 652, 60, 910, 575, 715, 1.05, 1.1, "55504a"),
 }
 
 
@@ -63,17 +65,18 @@ def kept(px: np.ndarray, name: str) -> list:
 
 
 def main() -> None:
-    sheets = {i: np.asarray(Image.open(R.ART / f"source/swords/oa_swords_{i}.png").convert("RGB")).astype(float) for i in (1, 2)}
+    sheets = {i: np.asarray(Image.open(R.ART / f"source/swords/oa_swords_{i}.png").convert("RGB")).astype(float) for i in (1, 2, 3)}
     solid = {i: R.solid(im, 16.0) for i, im in sheets.items()}
     grips = {}
     for set_, (sheet, mid, top, bottom, blade, hand, wide, light, sheath) in SWORDS.items():
         im, on = sheets[sheet], solid[sheet]
         x0, x1, y0, y1 = (round(v * SEEN) for v in (mid - 122, mid + 122, top, bottom))
         x0, x1 = max(x0, 0), min(x1, im.shape[1])
-        named, n = label(on[y0:y1, x0:x1])
+        part = on[y0:y1, x0:x1]
+        named, n = label(binary_closing(part, iterations=4) if sheet == 3 else part)  # (dark gaps in the hilts)
         size = np.bincount(named.ravel())
         size[0] = 0
-        mask = named == int(size.argmax())  # (its neighbours' tips, drops of blood and such are left out)
+        mask = (named == int(size.argmax())) & part  # (its neighbours' tips, drops of blood and such are left out)
         px = np.dstack([im[y0:y1, x0:x1] * mask[..., None], mask * 255.0])
         ys, xs = np.nonzero(mask)
         tall = ys.max() - ys.min()
@@ -111,17 +114,35 @@ def main() -> None:
             new.paste(old, (grip[0] - g[0], grip[1] - g[1]))
             new.save(path)
         grips[set_] = grip
+    shields()
     (R.ROOT / "data/rig/swords.json").write_text(json.dumps(grips, indent=1))
     look()
 
 
+def shields() -> None:
+    """Theirs, seen from the front; the side is the front pressed flat, the back dark wood with a strap."""
+    im = np.asarray(Image.open(R.ART / "source/swords/oa_swords_3.png").convert("RGB")).astype(float)
+    on = R.solid(im, 16.0)
+    for set_, x0, x1 in (("rootwarden", 470, 672), ("slimeguard", 676, 878), ("wolfpelt", 880, 1086)):
+        x0, x1, y0, y1 = (round(v * 2304 / 1100) for v in (x0, x1, 300, 535))
+        ys, xs = np.nonzero(on[y0:y1, x0:x1])
+        box = (x0 + xs.min(), y0 + ys.min(), x0 + xs.max(), y0 + ys.max())
+        R.edged(R.down(im, on, box, 11, 11, 1.0, 1.25)).save(R.ITEMS / f"{set_}_shield_held.png")
+        R.edged(R.down(im, on, box, 5, 11, 1.0, 1.1)).save(R.ITEMS / f"{set_}_shield_side.png")
+        back = im.mean(-1, keepdims=True) * 0.25 + np.array([62, 47, 33.0])
+        mid = (box[1] + box[3]) // 2
+        back[mid - 26:mid + 26] = [96, 74, 50]
+        R.edged(R.down(back, on, box, 11, 11, 1.0, 1.0)).save(R.ITEMS / f"{set_}_shield_back.png")
+        R.icon(np.dstack([im, on * 255.0])[box[1]:box[3], box[0]:box[2]].astype(np.uint8), f"{set_}_shield")
+
+
 def look() -> None:
-    out = Image.new("RGB", (13 * 120, 2 * 330), (92, 78, 58))
+    out = Image.new("RGB", (15 * 120, 2 * 330), (92, 78, 58))
     for i, set_ in enumerate(SWORDS):
         for k, n in enumerate(("sword_held", "sword_sheathed_held", "sword")):
             p = Image.open(R.ITEMS / f"{set_}_{n}.png").convert("RGBA")
             p = p.resize((p.width * 4, p.height * 4), 0)
-            out.paste(p, (i % 13 * 120 + 6, i // 13 * 330 + 6 + k * 108), p)
+            out.paste(p, (i % 15 * 120 + 6, i // 15 * 330 + 6 + k * 108), p)
     out.save("/tmp/l.png")
 
 

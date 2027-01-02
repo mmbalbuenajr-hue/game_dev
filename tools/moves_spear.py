@@ -2,7 +2,7 @@
 from weapon_moves import clip, dashes, p, stance, swing, thrust
 
 TWO, LONG = 0.22, 1.0  # (the left hand is the front one)
-G = p(1.0, az=-3, el=9, out=0.075, up=0.115, hz=88, yaw=-42, hips=-28, lean=(7, 1), head=(-7, 14), pel=(0, 0, -0.065), rf=(0.08, -0.10, 0), lf=(-0.06, 0.12, 0))
+G = p(1.0, az=-20, el=1, out=0.075, up=0.135, hz=88, yaw=-42, hips=-28, lean=(7, 1), head=(-7, 14), pel=(0, 0, -0.065), rf=(0.08, -0.10, 0), lf=(-0.06, 0.12, 0))
 H = p(1.0, az=-56, el=40, out=0.12, up=0.12, hz=66, yaw=-36, hips=-22, lean=(6, 0), head=(-6, 10), pel=(0, -0.01, -0.08), rf=(0.085, -0.11, 0), lf=(-0.07, 0.12, 0))
 BACK = p(1.0, az=150, el=60, out=0.10, up=0.26, hz=60, yaw=-30, hips=-12, lean=(2, 3), pel=(0, 0, -0.03))
 c = lambda frames, words="", **k: clip(frames, words, two=TWO, long=LONG, **k)

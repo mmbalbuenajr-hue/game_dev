@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_028l5"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="2_luqru"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="3_ak8em"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="4_tmj8x"]
+[ext_resource type="Resource" path="res://data/items/wolf_fang.tres" id="5_n37on"]
+[ext_resource type="Resource" path="res://data/items/wolf_pelt.tres" id="6_p7q22"]
+[ext_resource type="Resource" path="res://data/items/wolfpelt_battleaxe.tres" id="7_gsyyh"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="8_vtyj8"]
+
+[resource]
+script = ExtResource("8_vtyj8")
+id = &"wolfpelt_battleaxe"
+result = ExtResource("7_gsyyh")
+ingredients = Array[ExtResource("1_028l5")]([ExtResource("2_luqru"), ExtResource("3_ak8em"), ExtResource("4_tmj8x"), ExtResource("5_n37on"), ExtResource("6_p7q22")])
+amounts = PackedInt32Array(3, 2, 1, 8, 3)
+category = "Wolfpelt"

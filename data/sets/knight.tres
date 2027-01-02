@@ -20,6 +20,6 @@ script = ExtResource("5_rlydx")
 id = &"knight"
 display_name = "Knight"
 pieces = Array[ExtResource("1_jdnpc")]([ExtResource("2_0vq6t"), ExtResource("3_a80k4"), ExtResource("4_ms7r0")])
-weapons = Array[ExtResource("1_jdnpc")]([ExtResource("6_m1i64"), ExtResource("7_qc5jt"), ExtResource("8_0vq6t"), ExtResource("9_a80k4"), ExtResource("10_ms7r0"), ExtResource("11_rlydx"), ExtResource("12_m1i64"), ExtResource("13_qc5jt"), ExtResource("14_e4274")])
+weapons = Array[ExtResource("1_jdnpc")]([ExtResource("6_m1i64"), ExtResource("7_qc5jt"), ExtResource("8_0vq6t"), ExtResource("9_a80k4"), ExtResource("10_ms7r0"), ExtResource("11_rlydx"), ExtResource("13_qc5jt"), ExtResource("14_e4274"), ExtResource("12_m1i64")])
 about = "Plain good steel. It is what you started with."
 order = 1

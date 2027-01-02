@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_sword_held.png" id="1_8vkc1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_sword.png" id="2_l8e4x"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_oc14u"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_sword_sheathed_held.png" id="4_6epxs"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_jh4oi"]
+
+[resource]
+script = ExtResource("3_oc14u")
+id = &"rootwarden_sword"
+display_name = "Rootwarden Sword"
+description = "Old heartwood, hard as iron. Sometimes it grows a leaf."
+icon = ExtResource("2_l8e4x")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.0
+element = &"slash"
+weapon_class = ExtResource("5_jh4oi")
+held_texture = ExtResource("1_8vkc1")
+grip = Vector2(4, 13)
+stow = &"hip"
+stowed_texture = ExtResource("4_6epxs")

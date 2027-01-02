@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_g870n"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="2_kex1x"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="3_jclwn"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="4_e4g3b"]
+[ext_resource type="Resource" path="res://data/items/knight_spear.tres" id="5_nf2j0"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="6_0tpbc"]
+
+[resource]
+script = ExtResource("6_0tpbc")
+id = &"knight_spear"
+result = ExtResource("5_nf2j0")
+ingredients = Array[ExtResource("1_g870n")]([ExtResource("2_kex1x"), ExtResource("3_jclwn"), ExtResource("4_e4g3b")])
+amounts = PackedInt32Array(2, 4, 1)
+category = "Knight"

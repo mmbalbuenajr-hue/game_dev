@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_e6sbl"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="2_8hxgo"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="3_opl6c"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="4_6w0m0"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="5_6mh7h"]
+[ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="6_7qwuy"]
+[ext_resource type="Resource" path="res://data/items/rootwarden_shield.tres" id="7_58x5v"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="8_3lcdm"]
+
+[resource]
+script = ExtResource("8_3lcdm")
+id = &"rootwarden_shield"
+result = ExtResource("7_58x5v")
+ingredients = Array[ExtResource("1_e6sbl")]([ExtResource("2_8hxgo"), ExtResource("3_opl6c"), ExtResource("4_6w0m0"), ExtResource("5_6mh7h"), ExtResource("6_7qwuy")])
+amounts = PackedInt32Array(1, 3, 1, 5, 4)
+category = "Rootwarden"

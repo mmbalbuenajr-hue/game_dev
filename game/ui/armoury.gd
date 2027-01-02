@@ -3,7 +3,7 @@ extends Control
 ## The armoury (F4, `armoury`, or the button over the bag; docs/elements.md): every suit of armor in the game with its sword and shield, apart from his
 ## bag, to look at and put on freely. For now, for testing: the gear here never runs out and costs nothing; what belongs to a set (data/sets/ with
 ## an `order`) goes back here when he takes it off, anything else he had on goes to his bag. Left the sets with their elements, in the middle how the
-## suit looks on him (click: he turns), right its five things, what the element is good against and what the set gives. Doesn't pause. Groups: armoury, esc_closes.
+## suit looks on him (click: he turns), right its eight weapons (one for each weapon class), the shield and the suit, what the element is good against and what the set gives. Doesn't pause. Groups: armoury, esc_closes.
 
 const PLATE := Rect2(0, 13, 520, 276)
 const ROWS := Vector2(147, 21)
@@ -17,7 +17,10 @@ const TEXT := InventoryScreen.TEXT
 const DIM := InventoryScreen.DIM
 const GOOD := InventoryScreen.GOOD
 
+static var _best: Dictionary = {} ## element -> names (best_against)
+
 var selected: int = 0
+var kind: int = 0 ## the weapon class chosen, by its place in `arms`
 var first: int = 0 ## the topmost set in the list
 var said: String = ""
 var _said_left: float = 0.0
@@ -61,9 +64,17 @@ static func sets() -> Array[ArmorSet]:
 	return ArmorSet.all().filter(func(s: ArmorSet) -> bool: return s.order > 0)
 
 
-## Sword, shield, helm, plate, greaves of a set.
-static func things(of: ArmorSet) -> Array[ItemData]:
-	return of.weapons + of.pieces
+## The weapons of a set, one for each weapon class (the shield goes with the sword).
+static func arms(of: ArmorSet) -> Array[ItemData]:
+	return of.weapons.filter(func(w: ItemData) -> bool: return w.slot == ItemData.Slot.PRIMARY)
+
+
+## The chosen weapon (the sword: with its shield), helm, plate, greaves of a set.
+static func things(of: ArmorSet, k: int = 0) -> Array[ItemData]:
+	var out: Array[ItemData] = [arms(of)[clampi(k, 0, arms(of).size() - 1)]]
+	if k == 0:
+		out.append_array(of.weapons.filter(func(w: ItemData) -> bool: return w.slot == ItemData.Slot.SECONDARY))
+	return out + of.pieces
 
 
 func current() -> ArmorSet:
@@ -92,9 +103,12 @@ func _open_or_shut() -> void:
 	for n: Node in get_tree().get_nodes_in_group(&"inventory_screen"):
 		(n as Control).visible = false
 	var chest := _player.equipment.get_item(ItemData.Slot.CHEST) # opens on what he wears
+	var hand := _player.equipment.get_item(ItemData.Slot.PRIMARY)
 	for i in sets().size():
-		if chest and things(sets()[i]).has(chest):
+		if chest and sets()[i].pieces.has(chest):
 			selected = i
+		if hand and arms(sets()[i]).has(hand):
+			kind = arms(sets()[i]).find(hand)
 	_in_view()
 	_rig = CharacterRig.still(_player)
 	add_child(_rig)
@@ -144,14 +158,14 @@ func wear(item: ItemData, take_off: bool = true) -> bool:
 
 
 func wear_all() -> void:
-	for item in things(current()):
+	for item in things(current(), kind):
 		if not wear(item, false):
 			return
 	_done("You put it all on.")
 
 
 func wears_all() -> bool:
-	return things(current()).all(is_worn)
+	return things(current(), kind).all(is_worn)
 
 
 func _from_here(item: ItemData) -> bool:
@@ -179,8 +193,18 @@ func _row(i: int) -> Rect2:
 	return Rect2(Vector2(8, PLATE.position.y + 9 + (i - first) * ROWS.y), ROWS - Vector2(0, 1))
 
 
+## The chosen weapon's line (0), the shield (1), helm, plate, greaves.
 func _thing(i: int) -> Rect2:
-	return Rect2(Vector2(SIDE, 23 + i * 26), Vector2(192, 25))
+	return Rect2(Vector2(SIDE, 48), Vector2(192, 21)) if i == 0 else Rect2(Vector2(SIDE, 44 + i * 26), Vector2(192, 25))
+
+
+## Where a thing stands on the right.
+static func _place(item: ItemData) -> int:
+	return 0 if item.slot == ItemData.Slot.PRIMARY else 1 if item.slot == ItemData.Slot.SECONDARY else 2 if item.slot == ItemData.Slot.HEAD else 3 if item.slot == ItemData.Slot.CHEST else 4
+
+
+func _arm(i: int) -> Rect2:
+	return Rect2(Vector2(SIDE + i * 24, 22), Vector2(24, 24))
 
 
 func _button() -> Rect2:
@@ -212,9 +236,14 @@ func _gui_input(event: InputEvent) -> void:
 		_show()
 	elif _button().has_point(mb.position):
 		wear_all()
-	for i in 5:
-		if _thing(i).has_point(mb.position):
-			wear(things(current())[i])
+	for i in arms(current()).size():
+		if _arm(i).has_point(mb.position):
+			kind = i
+			wear(arms(current())[i])
+			return
+	for item in things(current(), kind):
+		if _thing(_place(item)).has_point(mb.position):
+			wear(item)
 
 
 func choose(i: int) -> void:
@@ -265,7 +294,7 @@ func _draw_list() -> void:
 		var icon := Elements.icon(s.element)
 		if icon:
 			draw_texture(icon, r.position + Vector2(r.size.x - 15, 4))
-		var on := things(s).filter(is_worn).size()
+		var on := things(s, kind).filter(is_worn).size()
 		for k in on: # a brass stud for each thing of it he wears
 			draw_rect(Rect2(r.position + Vector2(25 + k * 4, 16), Vector2(2, 2)), GOOD)
 
@@ -332,26 +361,40 @@ func _draw_back(feet: Vector2) -> void:
 
 func _draw_things() -> void:
 	var s := current()
-	for i in 5:
-		var item := things(s)[i]
+	for i in arms(s).size(): # the eight weapons
+		var w := arms(s)[i]
+		var box := _arm(i)
+		if i == kind or box.has_point(_mouse):
+			draw_rect(box.grow(0.5), TITLE if i == kind else Color("8a6a38"))
+		draw_texture(_slot_lit if is_worn(w) else _slot, box.position)
+		draw_texture(w.icon, (box.position + (Vector2(24, 24) - w.icon.get_size()) / 2.0).floor())
+	for item in things(s, kind):
+		var i := _place(item)
 		var r := _thing(i)
 		var on := is_worn(item)
 		if r.has_point(_mouse):
 			draw_rect(r, Color("33291c"))
-		draw_texture(_slot_lit if on else _slot, r.position)
-		draw_texture(item.icon, (r.position + (Vector2(24, 24) - item.icon.get_size()) / 2.0).floor())
-		_text(item.display_name, r.position + Vector2(29, 10), TITLE if on else TEXT)
+		var x := 2.0 if i == 0 else 29.0 # (its picture is in the row above)
+		if i > 0:
+			draw_texture(_slot_lit if on else _slot, r.position)
+			draw_texture(item.icon, (r.position + (Vector2(24, 24) - item.icon.get_size()) / 2.0).floor())
+		_text(item.display_name if i > 0 else "%s (%s)" % [item.display_name, item.weapon_class.display_name], r.position + Vector2(x, 9 + signi(i)), TITLE if on else TEXT)
 		var stats: PackedStringArray = item.damage_lines() if i == 0 else PackedStringArray()
 		for k: StringName in ItemData.STATS:
 			if item.stat(k) != 0:
 				stats.append("%+d %s" % [item.stat(k), k])
-		if _width("  ".join(stats)) > r.size.x - 29.0: # too much for the line: in short
+		if _width("  ".join(stats)) > r.size.x - x: # too much for the line: in short
 			for q in stats.size():
 				stats[q] = stats[q].left(6)
-		_text("  ".join(stats), r.position + Vector2(29, 20), GOOD if on else DIM)
+		_text("  ".join(stats), r.position + Vector2(x, 19 + signi(i)), GOOD if on else DIM)
 		if on:
 			_text("On", Vector2(r.end.x - _width("On") - 2, r.position.y + 10), GOOD)
-	var y := 170.0
+	if kind > 0: # no shield: what the weapon is good for
+		var row := 0
+		for l in _wrap(arms(s)[kind].weapon_class.identity, 188.0).slice(0, 2):
+			_text(l, Vector2(SIDE + 2, 80 + row * 10), DIM)
+			row += 1
+	var y := 185.0
 	var worn := int(_player.equipment.set_counts().get(s.id, 0))
 	if not s.bonus_text.is_empty():
 		_text("Helm, plate and greaves together", Vector2(SIDE, y), TITLE)
@@ -377,16 +420,22 @@ func _draw_things() -> void:
 
 ## The monsters an element hurts most, worst off first.
 static func best_against(element: StringName) -> PackedStringArray:
+	if _best.has(element):
+		return _best[element]
 	var all: Array[MonsterData] = []
-	for file in ResourceLoader.list_directory("res://data/monsters/"):
-		var m := load("res://data/monsters/" + file) as MonsterData
-		if m and float(m.multipliers.get(element, 1.0)) >= 1.45:
-			all.append(m)
+	for folder: String in ["", "dead/", "goblins/", "mire/", "nature/", "orcs/", "spiders/", "wild/"]:
+		for file in ResourceLoader.list_directory("res://data/monsters/" + folder):
+			if not file.ends_with(".tres"):
+				continue
+			var m := load("res://data/monsters/" + folder + file) as MonsterData
+			if m and not m.gone and float(m.multipliers.get(element, 1.0)) >= 1.45:
+				all.append(m)
 	all.sort_custom(func(a: MonsterData, b: MonsterData) -> bool: return float(a.multipliers[element]) > float(b.multipliers[element]))
 	var out: PackedStringArray = []
 	for m in all:
 		if not out.has(m.display_name):
 			out.append(m.display_name)
+	_best[element] = out
 	return out
 
 

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_sword_held.png" id="1_6qhff"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_sword.png" id="2_acq0i"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_rj7cu"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wolfpelt_sword_sheathed_held.png" id="4_oku5y"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_74jo6"]
+
+[resource]
+script = ExtResource("3_rj7cu")
+id = &"wolfpelt_sword"
+display_name = "Wolfpelt Sword"
+description = "Every fang on it came from a wolf that came too close."
+icon = ExtResource("2_acq0i")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.0
+element = &"slash"
+weapon_class = ExtResource("5_74jo6")
+held_texture = ExtResource("1_6qhff")
+grip = Vector2(4, 13)
+stow = &"hip"
+stowed_texture = ExtResource("4_oku5y")

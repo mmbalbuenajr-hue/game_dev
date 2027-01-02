@@ -7,7 +7,7 @@
 script = ExtResource("1_0miog")
 id = &"crosscut"
 display_name = "Crosscut"
-description = "Right, left: two cuts that cross in the foe."
+description = "Right, left: two cuts that cross in one foe."
 input = &"skill"
 animation = &"crosscut"
 speed_scale = 0.4
@@ -27,6 +27,7 @@ status_amounts = PackedFloat32Array()
 hit_frames = PackedInt32Array(3, 6)
 reach = 28.0
 arc_degrees = 65.0
+max_targets = 1
 sweep = PackedFloat32Array()
 move_distance = 12.0
 move_frames = Vector2i(1, 6)

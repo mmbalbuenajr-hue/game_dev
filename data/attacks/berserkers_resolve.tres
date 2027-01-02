@@ -16,7 +16,7 @@ events = {
 1: [&"weapon"],
 4: [&"give", &"dust"]
 }
-callout = "RAAAH!"
+callout = "Raaah!"
 damage_scale = 0.0
 poise_damage = 0.0
 status_amounts = PackedFloat32Array()

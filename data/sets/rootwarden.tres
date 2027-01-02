@@ -6,7 +6,9 @@
 [ext_resource type="Resource" path="res://data/items/bark_greaves.tres" id="4_4ef0u"]
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_3m6na"]
 [ext_resource type="Resource" path="res://data/items/rootwarden_greatsword.tres" id="6_nxd42"]
+[ext_resource type="Resource" path="res://data/items/rootwarden_sword.tres" id="6_virle"]
 [ext_resource type="Resource" path="res://data/items/rootwarden_bow.tres" id="7_gmqvi"]
+[ext_resource type="Resource" path="res://data/items/rootwarden_shield.tres" id="7_oc4ww"]
 [ext_resource type="Resource" path="res://data/items/rootwarden_staff.tres" id="8_4ef0u"]
 [ext_resource type="Resource" path="res://data/items/rootwarden_gauntlet.tres" id="9_3m6na"]
 [ext_resource type="Resource" path="res://data/items/rootwarden_daggers.tres" id="10_3qfci"]
@@ -18,7 +20,7 @@ script = ExtResource("5_3m6na")
 id = &"rootwarden"
 display_name = "Rootwarden"
 pieces = Array[ExtResource("1_no40l")]([ExtResource("2_nxd42"), ExtResource("3_gmqvi"), ExtResource("4_4ef0u")])
-weapons = Array[ExtResource("1_no40l")]([ExtResource("6_nxd42"), ExtResource("7_gmqvi"), ExtResource("8_4ef0u"), ExtResource("9_3m6na"), ExtResource("10_3qfci"), ExtResource("11_po1uy"), ExtResource("12_kkti5")])
+weapons = Array[ExtResource("1_no40l")]([ExtResource("6_virle"), ExtResource("7_oc4ww"), ExtResource("6_nxd42"), ExtResource("7_gmqvi"), ExtResource("8_4ef0u"), ExtResource("9_3m6na"), ExtResource("11_po1uy"), ExtResource("12_kkti5"), ExtResource("10_3qfci")])
 bonuses = {
 2: {
 "defense": 2,

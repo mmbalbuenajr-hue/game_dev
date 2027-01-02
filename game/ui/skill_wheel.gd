@@ -31,6 +31,8 @@ var _player: Player
 var _ring: Texture2D
 var _layer: Node2D # the painted part, under what is drawn here
 var _font: Font
+const WEAPONS: Array[String] = ["greatsword", "bow", "staff", "gauntlet", "daggers", "spear", "battleaxe"] ## as they stand in weapons.png
+
 var _hover: int = -2 # -1 = the big button, 0.. = small buttons; -2 = none
 var _ready_flash: float = 0.0
 var _was_cooling: bool = false
@@ -206,9 +208,24 @@ func _paint_icons(on: Node2D) -> void:
 		var element := Elements.of_item(_player.equipment.get_item(ItemData.Slot.PRIMARY))
 		if element != &"":
 			on.draw_texture_rect(LivingArmor._softness(), big.grow(-6.0), false, Color(Elements.color(element), 0.55))
-		HudArt.icon(on, &"sword", Rect2(big.get_center() - Vector2(13, 13), Vector2(26, 26)), Color.WHITE if _affordable(-1) else TIRED)
+		if not _weapon(on, big.get_center(), 27.0, Color.WHITE if _affordable(-1) else TIRED):
+			HudArt.icon(on, &"sword", Rect2(big.get_center() - Vector2(13, 13), Vector2(26, 26)), Color.WHITE if _affordable(-1) else TIRED)
 	for i in buttons():
+		if i != DASH and _weapon(on, small_rect(i).get_center(), small_rect(i).size.x - 10.0, Color(1.2, 1.17, 1.12) if _affordable(i) else TIRED, i == HEAVY, i == BLOCK):
+			continue
 		HudArt.icon(on, [&"dash", &"shield", &"block"][i], small_rect(i).grow(-5.0), Color(1.3, 1.27, 1.22) if _affordable(i) else TIRED)
+
+
+## A later class's weapon, painted (tools/make_wheel_weapons.py); `over`: the other way round, `across`: held across, to guard. False: he has sword and shield.
+func _weapon(on: Node2D, at: Vector2, big: float, tint: Color, over: bool = false, across: bool = false) -> bool:
+	var wc := _player.weapon_class()
+	var k := WEAPONS.find(wc.resource_path.get_file().get_basename()) if wc else -1
+	if k < 0:
+		return false
+	on.draw_set_transform(at, deg_to_rad(45.0) if across else 0.0, Vector2(-1.0 if over else 1.0, 1.0))
+	on.draw_texture_rect_region(HudArt.tex("weapons"), Rect2(-big / 2.0, -big / 2.0, big, big), Rect2(k * 96, 0, 96, 96), tint)
+	on.draw_set_transform(Vector2.ZERO)
+	return true
 
 
 func _affordable(i: int) -> bool:

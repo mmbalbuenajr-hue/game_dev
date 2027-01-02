@@ -50,38 +50,38 @@ Files are named `<set>_<class>.tres` (sword and shield together count as one). T
 <!-- matrix -->
 | Armor set | Element | Sword & Shield | Greatsword | Bow | Staff | Gauntlet | Dual Daggers | Spear | Battleaxe |
 |---|---|---|---|---|---|---|---|---|---|
-| Blood Thorn | blood | yes | - | - | - | - | - | - | - |
-| Ossuary Warrior | bone | yes | - | - | - | - | - | - | - |
-| Ram Skull Lord | bone | yes | - | - | - | - | - | - | - |
-| Grave Keeper | dark | yes | - | - | - | - | - | - | - |
-| Raven Oath | dark | yes | - | - | - | - | - | - | - |
-| Amber Beetle | earth | yes | - | - | - | - | - | - | - |
-| Living Furnace | fire | yes | - | - | - | - | - | - | - |
-| Pyre Knight | fire | yes | - | - | - | - | - | - | - |
-| White Bear Templar | frost | yes | - | - | - | - | - | - | - |
-| Dawn Herald | holy | yes | - | - | - | - | - | - | - |
-| Lantern Inquisitor | holy | yes | - | - | - | - | - | - | - |
-| White Lion | holy | yes | - | - | - | - | - | - | - |
-| Storm Sovereign | lightning | yes | - | - | - | - | - | - | - |
-| Ivy Templar | nature | yes | - | - | - | - | - | - | - |
-| Mushroom Hermit | nature | yes | - | - | - | - | - | - | - |
-| Knight | none (steel) | yes | - | - | - | - | - | - | - |
-| Rootwarden | none (steel) | - | - | - | - | - | - | - | - |
-| Slimeguard | none (steel) | - | - | - | - | - | - | - | - |
-| Wolfpelt | none (steel) | - | - | - | - | - | - | - | - |
-| Plague Doctor | poison | yes | - | - | - | - | - | - | - |
-| Toad Lord | poison | yes | - | - | - | - | - | - | - |
-| Venom Alchemist | poison | yes | - | - | - | - | - | - | - |
-| Deep Sea Warrior | water | yes | - | - | - | - | - | - | - |
-| Drowned Captain | water | yes | - | - | - | - | - | - | - |
-| Pike Lord | water | yes | - | - | - | - | - | - | - |
-| Tide Priest | water | yes | - | - | - | - | - | - | - |
-| Turtle Knight | water | yes | - | - | - | - | - | - | - |
-| Jade Drake Rider | wind | yes | - | - | - | - | - | - | - |
-| Steppe Rider | wind | yes | - | - | - | - | - | - | - |
-| **Missing** | | 3 | 29 | 29 | 29 | 29 | 29 | 29 | 29 |
+| Blood Thorn | blood | yes | yes | yes | yes | yes | yes | yes | yes |
+| Ossuary Warrior | bone | yes | yes | yes | yes | yes | yes | yes | yes |
+| Ram Skull Lord | bone | yes | yes | yes | yes | yes | yes | yes | yes |
+| Grave Keeper | dark | yes | yes | yes | yes | yes | yes | yes | yes |
+| Raven Oath | dark | yes | yes | yes | yes | yes | yes | yes | yes |
+| Amber Beetle | earth | yes | yes | yes | yes | yes | yes | yes | yes |
+| Living Furnace | fire | yes | yes | yes | yes | yes | yes | yes | yes |
+| Pyre Knight | fire | yes | yes | yes | yes | yes | yes | yes | yes |
+| White Bear Templar | frost | yes | yes | yes | yes | yes | yes | yes | yes |
+| Dawn Herald | holy | yes | yes | yes | yes | yes | yes | yes | yes |
+| Lantern Inquisitor | holy | yes | yes | yes | yes | yes | yes | yes | yes |
+| White Lion | holy | yes | yes | yes | yes | yes | yes | yes | yes |
+| Storm Sovereign | lightning | yes | yes | yes | yes | yes | yes | yes | yes |
+| Ivy Templar | nature | yes | yes | yes | yes | yes | yes | yes | yes |
+| Mushroom Hermit | nature | yes | yes | yes | yes | yes | yes | yes | yes |
+| Knight | none (steel) | yes | yes | yes | yes | yes | yes | yes | yes |
+| Rootwarden | none (steel) | yes | yes | yes | yes | yes | yes | yes | yes |
+| Slimeguard | none (steel) | yes | yes | yes | yes | yes | yes | yes | yes |
+| Wolfpelt | none (steel) | yes | yes | yes | yes | yes | yes | yes | yes |
+| Plague Doctor | poison | yes | yes | yes | yes | yes | yes | yes | yes |
+| Toad Lord | poison | yes | yes | yes | yes | yes | yes | yes | yes |
+| Venom Alchemist | poison | yes | yes | yes | yes | yes | yes | yes | yes |
+| Deep Sea Warrior | water | yes | yes | yes | yes | yes | yes | yes | yes |
+| Drowned Captain | water | yes | yes | yes | yes | yes | yes | yes | yes |
+| Pike Lord | water | yes | yes | yes | yes | yes | yes | yes | yes |
+| Tide Priest | water | yes | yes | yes | yes | yes | yes | yes | yes |
+| Turtle Knight | water | yes | yes | yes | yes | yes | yes | yes | yes |
+| Jade Drake Rider | wind | yes | yes | yes | yes | yes | yes | yes | yes |
+| Steppe Rider | wind | yes | yes | yes | yes | yes | yes | yes | yes |
+| **Missing** | | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-29 sets x 8 classes = 232: 26 are made, 206 are missing.
+29 sets x 8 classes = 232: 232 are made, 0 are missing.
 <!-- /matrix -->
 
 For each missing weapon: a picture in the hand and one for the bag (both cut from one painted sheet), its name, words and price, a recipe. Its element's looks come with the class, not with the weapon.

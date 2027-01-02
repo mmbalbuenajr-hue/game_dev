@@ -4,7 +4,10 @@ extends Control
 ## for the element it was made with, its name, the seconds left and a line that runs out. A new one swells for a moment, in its last seconds it blinks.
 ## Under them "Soaked", when his clothes are wet (Soaking): how wet, and how much slower he is for it.
 
-const SKILL := {&"bulwark": "bulwark", &"rallied": "rally", &"vengeance": "guard", &"swift": "step"}
+const SKILL := {&"bulwark": "bulwark", &"rallied": "rally", &"vengeance": "guard", &"swift": "step",
+	&"unyielding": "unyielding_stance", &"might": "focused_might", &"focus": "hunters_focus", &"trailwise": "trailwise", &"ward": "arcane_ward", &"spellweaver": "spellweavers_focus",
+	&"iron_body": "iron_body", &"rhythm": "fighting_rhythm", &"elusive": "elusive_guard", &"assassin": "assassins_focus", &"braced": "brace_position", &"reach": "reach_discipline",
+	&"berserk": "berserkers_resolve", &"temper": "battle_temper"}
 const ROW := 29.0
 const PIC := 26.0
 const LINE := 62.0
@@ -88,7 +91,7 @@ func _draw() -> void:
 		var at := Vector2(0, ROW * i)
 		var swell := 1.0 + 0.28 * maxf(1.0 - float(_since.get(b.id, 1.0)) / 0.22, 0.0)
 		var bright := 1.0 if left > 1.2 or fmod(left, 0.3) > 0.14 else 0.62
-		var tone := BoonAura.COLORS[b.id] as Color if b.look == &"" else (Elements.color(b.look) as Color).lightened(0.3)
+		var tone := BoonAura.COLORS.get(b.id if b.shows == &"" else b.shows, Color("ffcf6a")) as Color if b.look == &"" else (Elements.color(b.look) as Color).lightened(0.3)
 		# its plate: dark, thinner toward the right
 		for j in 12:
 			draw_rect(Rect2(at + Vector2(PIC - 6.0 + j * (LINE + 6.0) / 12.0, 3.0), Vector2((LINE + 6.0) / 12.0, PIC - 6.0)), Color(0.035, 0.03, 0.026, 0.8 * (1.0 - j / 13.0)))

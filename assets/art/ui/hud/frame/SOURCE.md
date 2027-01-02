@@ -16,3 +16,5 @@ Later on 30 Dec 2026: clock.png and map.png made small and plain on Manny's wish
 
 `stamina.png`, `stamina_full.png`, `stamina_spent.png` and `../../menu/kinds.png`: `../source/oa_stamina.png` (wlJpNXZboSWo5r4PDHx1) and `oa_monster_kinds.png` (7u9DUblqNbdDJZej4uyP), OpenArt
 gpt-image-2-5-sunburst, 2k medium, image to image after the menu's parts (lJNoJwxmlsyYIypsOHwv), 1 Jan 2027, 20 credits; cut by `tools/make_stamina_art.py`.
+
+`skills_<class>.png` (greatsword, bow, staff, gauntlet, daggers, spear, battleaxe): one OpenArt sheet each, `../source/oa_skills_<class>.png` (gpt-image-2-5-sunburst, image to image after Phantom Step's sheet, 16:9, 2k medium, 10 credits each, 2 Jan 2027): OzKZs7LyODMLflNXKDHH, ea59TOfGl9RVXS1bnJg3, UfLdSMHkNVFTsksjLEZy, xRn6mE3Bgg9Y7LrWlmRZ, D2L1dVDIcjN29xwWwCC1, LzYYLhcWeq5XZ8GOHuyD, vWYXEjJgegfEWA1b076N. Their magic is painted in one blue, `tools/make_skill_pictures.py` turns it into each element's color.

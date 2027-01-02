@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_sword_held.png" id="1_wn1mg"]
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_sword.png" id="2_5b7w0"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="3_e2vpe"]
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_sword_sheathed_held.png" id="4_tm3eh"]
+[ext_resource type="Resource" path="res://data/weapon_classes/sword_shield.tres" id="5_cqt4h"]
+
+[resource]
+script = ExtResource("3_e2vpe")
+id = &"slimeguard_sword"
+display_name = "Slimeguard Sword"
+description = "Slime, dried until it cuts. The middle is still wet."
+icon = ExtResource("2_5b7w0")
+kind = 2
+slot = 6
+use_animation = &"attack_strike"
+base_damage = 8.0
+element = &"slash"
+weapon_class = ExtResource("5_cqt4h")
+held_texture = ExtResource("1_wn1mg")
+grip = Vector2(4, 13)
+stow = &"hip"
+stowed_texture = ExtResource("4_tm3eh")

@@ -39,6 +39,17 @@ const SKILLS_2 := preload("res://assets/art/ui/hud/frame/skills_2.png") ## the s
 const COLUMNS_2: Array[String] = ["charge", "pin", "bulwark", "execution", "guard", "rally"]
 const SKILLS_3 := preload("res://assets/art/ui/hud/frame/skills_3.png") ## Phantom Step
 const COLUMNS_3: Array[String] = ["step"]
+## The skills of the later weapon classes, each class a sheet of its own (skills_<class>.png, tools/make_skill_pictures.py), loaded when it is first shown.
+const COLUMNS_LATER := {
+	"greatsword": ["titans_cleave", "earthsplitter", "rising_judgment", "colossus_breaker", "titans_advance", "recoil_step", "unyielding_stance", "focused_might"],
+	"bow": ["piercing_arrow", "splinter_volley", "pinning_shot", "deadeye", "vaulting_retreat", "windstep", "hunters_focus", "trailwise"],
+	"staff": ["arcane_lance", "runic_eruption", "binding_sigil", "astral_descent", "rift_step", "arcane_drift", "arcane_ward", "spellweavers_focus"],
+	"gauntlet": ["hammer_fist", "rising_knuckle", "cyclone_fists", "hundred_fists", "rush_step", "slip_step", "iron_body", "fighting_rhythm"],
+	"daggers": ["crosscut", "tendon_slash", "whirling_blades", "silent_execution", "shadowstep", "acrobats_escape", "elusive_guard", "assassins_focus"],
+	"spear": ["piercing_thrust", "reaping_sweep", "impaling_line", "punishing_pike", "lancers_advance", "measured_retreat", "brace_position", "reach_discipline"],
+	"battleaxe": ["hooking_hew", "rend", "reapers_arc", "headsmans_fall", "warstride", "reavers_pivot", "berserkers_resolve", "battle_temper"],
+}
+static var _sheets: Dictionary = {} ## class -> its sheet
 
 var _player: Player
 var _name_time: float = 0.0
@@ -368,14 +379,27 @@ func skill_region(i: int) -> Rect2:
 
 ## The sheet that picture is on.
 static func sheet_of(sequence: String) -> Texture2D:
+	var later := _class_of(sequence)
+	if later != "":
+		if not _sheets.has(later):
+			_sheets[later] = load(ART + "skills_%s.png" % later)
+		return _sheets[later]
 	return SKILLS_3 if sequence in COLUMNS_3 else SKILLS_2 if sequence in COLUMNS_2 else SKILLS
 
 
-## The same by the skill's name (HHL ...) and an element.
+## The same by the skill's name (HHL, rend ...) and an element.
 static func picture_of(sequence: String, element: StringName) -> Rect2:
-	var column := maxi(maxi(SKILL_COLUMNS.find(sequence), COLUMNS_2.find(sequence)), 0)
+	var later := _class_of(sequence)
+	var column: int = COLUMNS_LATER[later].find(sequence) if later != "" else maxi(maxi(SKILL_COLUMNS.find(sequence), COLUMNS_2.find(sequence)), 0)
 	var row := maxi(SKILL_ROWS.find(element), 0)
 	return Rect2(column * 80 + 1, row * 80 + 1, 78, 78)
+
+
+static func _class_of(sequence: String) -> String:
+	for c: String in COLUMNS_LATER:
+		if sequence in COLUMNS_LATER[c]:
+			return c
+	return ""
 
 
 var SHADE := PackedColorArray([Color(0.02, 0.015, 0.015, 0.74)])

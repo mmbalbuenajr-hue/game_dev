@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_tcvhx"]
+[ext_resource type="Resource" path="res://data/items/iron_ingot.tres" id="2_vx0ap"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="3_iw1la"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="4_t6qs8"]
+[ext_resource type="Resource" path="res://data/items/slime_gel.tres" id="5_62pac"]
+[ext_resource type="Resource" path="res://data/items/slime_core.tres" id="6_1yn4i"]
+[ext_resource type="Resource" path="res://data/items/slimeguard_battleaxe.tres" id="7_hmwdp"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="8_6ywi3"]
+
+[resource]
+script = ExtResource("8_6ywi3")
+id = &"slimeguard_battleaxe"
+result = ExtResource("7_hmwdp")
+ingredients = Array[ExtResource("1_tcvhx")]([ExtResource("2_vx0ap"), ExtResource("3_iw1la"), ExtResource("4_t6qs8"), ExtResource("5_62pac"), ExtResource("6_1yn4i")])
+amounts = PackedInt32Array(2, 2, 1, 10, 3)
+category = "Slimeguard"

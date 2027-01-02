@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="1_wuy2y"]
+[ext_resource type="Resource" path="res://data/items/logs.tres" id="2_jqyhb"]
+[ext_resource type="Resource" path="res://data/items/leather.tres" id="3_2uo4a"]
+[ext_resource type="Resource" path="res://data/items/living_bark.tres" id="4_vdxwx"]
+[ext_resource type="Resource" path="res://data/items/root_fiber.tres" id="5_lvwdr"]
+[ext_resource type="Resource" path="res://data/items/rootwarden_staff.tres" id="6_vb16e"]
+[ext_resource type="Script" path="res://game/crafting/recipe.gd" id="7_j5ekc"]
+
+[resource]
+script = ExtResource("7_j5ekc")
+id = &"rootwarden_staff"
+result = ExtResource("6_vb16e")
+ingredients = Array[ExtResource("1_wuy2y")]([ExtResource("2_jqyhb"), ExtResource("3_2uo4a"), ExtResource("4_vdxwx"), ExtResource("5_lvwdr")])
+amounts = PackedInt32Array(4, 1, 8, 6)
+category = "Rootwarden"

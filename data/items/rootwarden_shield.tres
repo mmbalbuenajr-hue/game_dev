@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_shield_back.png" id="1_7fsif"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_shield_side.png" id="2_ip6qt"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_shield_held.png" id="3_wpm6r"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rootwarden_shield.png" id="4_gqu23"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_dfnnq"]
+
+[resource]
+script = ExtResource("5_dfnnq")
+id = &"rootwarden_shield"
+display_name = "Rootwarden Shield"
+description = "Bark and roots, bound while they were still alive."
+icon = ExtResource("4_gqu23")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_wpm6r")
+held_side = ExtResource("2_ip6qt")
+held_back = ExtResource("1_7fsif")
+stow = &"back"

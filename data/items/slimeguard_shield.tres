@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_shield_back.png" id="1_si0g7"]
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_shield_side.png" id="2_qm5u5"]
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_shield_held.png" id="3_b4nuh"]
+[ext_resource type="Texture2D" path="res://assets/art/items/slimeguard_shield.png" id="4_nxirr"]
+[ext_resource type="Script" path="res://game/items/item_data.gd" id="5_hv6mp"]
+
+[resource]
+script = ExtResource("5_hv6mp")
+id = &"slimeguard_shield"
+display_name = "Slimeguard Shield"
+description = "Blows sink into it and stop."
+icon = ExtResource("4_nxirr")
+kind = 2
+slot = 7
+defense = 3
+base_damage = 5.0
+held_texture = ExtResource("3_b4nuh")
+held_side = ExtResource("2_qm5u5")
+held_back = ExtResource("1_si0g7")
+stow = &"back"
