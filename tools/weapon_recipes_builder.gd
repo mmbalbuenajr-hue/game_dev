@@ -37,8 +37,7 @@ func _initialize() -> void:
 		shield.held_back = load(ART % (id + "_shield_back"))
 		_save(shield, ITEM % (id + "_shield"))
 		var of := load("res://data/sets/%s.tres" % id) as ArmorSet
-		var rest := of.weapons.filter(func(w: ItemData) -> bool: return not String(w.id) in [id + "_sword", id + "_shield"])
-		of.weapons.assign([load(ITEM % (id + "_sword")), load(ITEM % (id + "_shield"))] + rest)
+		of.weapons.assign([load(ITEM % (id + "_sword")), load(ITEM % (id + "_shield"))])
 		ResourceSaver.save(of, of.resource_path)
 	var n := 0
 	for id: String in SETS:

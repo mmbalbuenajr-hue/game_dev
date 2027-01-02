@@ -49,7 +49,7 @@ Made the same way, 14 credits a sheet; the designs 10 each.
 | pike | Iqsdz6PBhot1HiDmU41B | LM28SaSIJHBrqktdIMQR | IC2zomtqr0eacZe2LZ3M |
 
 ## The swords (30 Dec 2026)
-`swords/oa_swords_1.png` (OpenArt ga5IHWOLcXCayGOOVmTV) and `oa_swords_2.png` (vV3GTItJDrWnc1EqCUL0), text2image, 10 credits each; cut by `tools/make_swords.py`.
+`swords/oa_swords_1.png` (OpenArt ga5IHWOLcXCayGOOVmTV) and `oa_swords_2.png` (vV3GTItJDrWnc1EqCUL0), `oa_swords_3.png` (pfQKpIuJqZs9QSEVpGcI, 2 Jan 2027: swords and shields of Rootwarden, Slimeguard, Wolfpelt), text2image, 10 credits each; cut by `tools/make_swords.py`.
 
 ## The greatswords (2 Jan 2027)
 `greatsword/oa_greatsword_1.png` (OpenArt zq8L9Lnz6tgAeQ9drv6o, resource lY02ZgydYq0Ii9Fh99cS) and `oa_greatswords_2.png` (D6uOEqdNOedX3CiuFIen, resource yjfFLm71n7gl5OFUrOfi),

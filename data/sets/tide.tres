@@ -7,20 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_jxssb"]
 [ext_resource type="Resource" path="res://data/items/tide_sword.tres" id="6_3ddmh"]
 [ext_resource type="Resource" path="res://data/items/tide_shield.tres" id="7_jey6b"]
-[ext_resource type="Resource" path="res://data/items/tide_greatsword.tres" id="8_v3yxb"]
-[ext_resource type="Resource" path="res://data/items/tide_bow.tres" id="9_kixem"]
-[ext_resource type="Resource" path="res://data/items/tide_staff.tres" id="10_ca746"]
-[ext_resource type="Resource" path="res://data/items/tide_gauntlet.tres" id="11_jxssb"]
-[ext_resource type="Resource" path="res://data/items/tide_daggers.tres" id="12_3ddmh"]
-[ext_resource type="Resource" path="res://data/items/tide_spear.tres" id="13_jey6b"]
-[ext_resource type="Resource" path="res://data/items/tide_battleaxe.tres" id="14_ur7qj"]
 
 [resource]
 script = ExtResource("5_jxssb")
 id = &"tide"
 display_name = "Tide Priest"
 pieces = Array[ExtResource("1_u7s7x")]([ExtResource("2_v3yxb"), ExtResource("3_kixem"), ExtResource("4_ca746")])
-weapons = Array[ExtResource("1_u7s7x")]([ExtResource("6_3ddmh"), ExtResource("7_jey6b"), ExtResource("9_kixem"), ExtResource("10_ca746"), ExtResource("11_jxssb"), ExtResource("12_3ddmh"), ExtResource("14_ur7qj"), ExtResource("8_v3yxb"), ExtResource("13_jey6b")])
+weapons = Array[ExtResource("1_u7s7x")]([ExtResource("6_3ddmh"), ExtResource("7_jey6b")])
+more_weapons = PackedStringArray("tide_greatsword", "tide_bow", "tide_staff", "tide_gauntlet", "tide_daggers", "tide_spear", "tide_battleaxe")
 element = &"water"
 about = "He sings to the sea at night, and the sea comes a little closer."
 order = 25

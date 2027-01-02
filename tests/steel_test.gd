@@ -165,6 +165,7 @@ func _host() -> void:
 	_check(await _until(_phase(KnightDuels.Phase.NONE), 8.0), "it is over")
 	d.challenge(body.peer)
 	_check(await _until(_phase(KnightDuels.Phase.FIGHT), 20.0), "once more")
+	await _all_weapons(p, body)
 	_go(_spot() + Vector2(0, 190))
 	await create_timer(1.5).timeout
 	await _shot("outside")
@@ -172,6 +173,31 @@ func _host() -> void:
 	_check(d.score[body.peer] == [1, 1], "one each")
 	_check(p._using == null and not p.is_knocked_out(), "he is on his feet")
 	await create_timer(3.0).timeout
+
+
+## Every later weapon class, its four attacks: each must reach her, none may end it in one blow. (She is healed between them.)
+func _all_weapons(p: Player, body: RemotePlayer) -> void:
+	for c: String in ["greatsword", "bow", "staff", "gauntlet", "daggers", "spear", "battleaxe"]:
+		p.equipment.equip(load("res://data/items/storm_%s.tres" % c))
+		p.set_combat_stance(true, false)
+		var far := 70.0 if c in ["bow", "staff"] else 20.0 if c in ["gauntlet", "daggers"] else 30.0
+		var words := ""
+		var good := true
+		for slot in 4:
+			await _until(func() -> bool: return body.health_share > 0.97, 4.0)
+			p.rest_skills()
+			p.mana = p.max_mana
+			p.health = p.max_health
+			_go(_spot() + Vector2(22.0 - far, 0))
+			await create_timer(0.25).timeout
+			p.use_skill(slot, body.knight.global_position)
+			var low := [1.0]
+			await _until(func() -> bool:
+				low[0] = minf(low[0], body.health_share)
+				return false, 2.3)
+			words += " %.0f%%" % ((1.0 - low[0]) * 100.0)
+			good = good and low[0] < 0.985 and low[0] > 0.3
+		_check(good, "%s:%s of her health" % [c, words])
 
 
 func _guest() -> void:
@@ -221,7 +247,14 @@ func _guest() -> void:
 	_check(await _until(func() -> bool: return d.asked_by != 0, 20.0), "once more")
 	_go(_spot() + Vector2(22, 0))
 	d.reply(true)
-	_check(await _until(func() -> bool: return d.phase == KnightDuels.Phase.OVER, 20.0) and d.won, "he left the ring: she has won")
+	var hurt_for := [0.0]
+	_check(await _until(func() -> bool:
+		if d.phase == KnightDuels.Phase.FIGHT: # (his weapons are tried on her: she is healed again and again, and stands still)
+			hurt_for[0] = hurt_for[0] + 0.05 if p.health < p.max_health else 0.0
+			if hurt_for[0] > 2.2:
+				p.health = p.max_health
+				_go(_spot() + Vector2(22, 0))
+		return d.phase == KnightDuels.Phase.OVER, 180.0) and d.won, "he left the ring: she has won")
 	await create_timer(1.0).timeout
 	Input.action_press(&"move_right")
 	var x := p.global_position.x

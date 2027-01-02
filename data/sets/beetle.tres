@@ -7,20 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_lwxig"]
 [ext_resource type="Resource" path="res://data/items/beetle_sword.tres" id="6_pmtpl"]
 [ext_resource type="Resource" path="res://data/items/beetle_shield.tres" id="7_wod7e"]
-[ext_resource type="Resource" path="res://data/items/beetle_greatsword.tres" id="8_7paue"]
-[ext_resource type="Resource" path="res://data/items/beetle_bow.tres" id="9_ocayu"]
-[ext_resource type="Resource" path="res://data/items/beetle_staff.tres" id="10_8lkle"]
-[ext_resource type="Resource" path="res://data/items/beetle_gauntlet.tres" id="11_lwxig"]
-[ext_resource type="Resource" path="res://data/items/beetle_daggers.tres" id="12_pmtpl"]
-[ext_resource type="Resource" path="res://data/items/beetle_spear.tres" id="13_wod7e"]
-[ext_resource type="Resource" path="res://data/items/beetle_battleaxe.tres" id="14_agm4d"]
 
 [resource]
 script = ExtResource("5_lwxig")
 id = &"beetle"
 display_name = "Amber Beetle"
 pieces = Array[ExtResource("1_iydcu")]([ExtResource("2_7paue"), ExtResource("3_ocayu"), ExtResource("4_8lkle")])
-weapons = Array[ExtResource("1_iydcu")]([ExtResource("6_pmtpl"), ExtResource("7_wod7e"), ExtResource("9_ocayu"), ExtResource("10_8lkle"), ExtResource("11_lwxig"), ExtResource("12_pmtpl"), ExtResource("14_agm4d"), ExtResource("8_7paue"), ExtResource("13_wod7e")])
+weapons = Array[ExtResource("1_iydcu")]([ExtResource("6_pmtpl"), ExtResource("7_wod7e")])
+more_weapons = PackedStringArray("beetle_greatsword", "beetle_bow", "beetle_staff", "beetle_gauntlet", "beetle_daggers", "beetle_spear", "beetle_battleaxe")
 element = &"earth"
 about = "Made from the shell of a beetle as big as a house."
 order = 6

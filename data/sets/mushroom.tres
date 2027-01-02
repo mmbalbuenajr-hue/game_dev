@@ -7,20 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_o3o1n"]
 [ext_resource type="Resource" path="res://data/items/mushroom_sword.tres" id="6_xfj8s"]
 [ext_resource type="Resource" path="res://data/items/mushroom_shield.tres" id="7_dogf1"]
-[ext_resource type="Resource" path="res://data/items/mushroom_greatsword.tres" id="8_l3x1a"]
-[ext_resource type="Resource" path="res://data/items/mushroom_bow.tres" id="9_ij3v4"]
-[ext_resource type="Resource" path="res://data/items/mushroom_staff.tres" id="10_nfgys"]
-[ext_resource type="Resource" path="res://data/items/mushroom_gauntlet.tres" id="11_o3o1n"]
-[ext_resource type="Resource" path="res://data/items/mushroom_daggers.tres" id="12_xfj8s"]
-[ext_resource type="Resource" path="res://data/items/mushroom_spear.tres" id="13_dogf1"]
-[ext_resource type="Resource" path="res://data/items/mushroom_battleaxe.tres" id="14_5nqac"]
 
 [resource]
 script = ExtResource("5_o3o1n")
 id = &"mushroom"
 display_name = "Mushroom Hermit"
 pieces = Array[ExtResource("1_iiv78")]([ExtResource("2_l3x1a"), ExtResource("3_ij3v4"), ExtResource("4_nfgys")])
-weapons = Array[ExtResource("1_iiv78")]([ExtResource("6_xfj8s"), ExtResource("7_dogf1"), ExtResource("9_ij3v4"), ExtResource("10_nfgys"), ExtResource("11_o3o1n"), ExtResource("12_xfj8s"), ExtResource("14_5nqac"), ExtResource("8_l3x1a"), ExtResource("13_dogf1")])
+weapons = Array[ExtResource("1_iiv78")]([ExtResource("6_xfj8s"), ExtResource("7_dogf1")])
+more_weapons = PackedStringArray("mushroom_greatsword", "mushroom_bow", "mushroom_staff", "mushroom_gauntlet", "mushroom_daggers", "mushroom_spear", "mushroom_battleaxe")
 element = &"nature"
 about = "He lives where the old logs lie. The mushrooms came by themselves."
 order = 14

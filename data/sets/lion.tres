@@ -7,20 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_y33gl"]
 [ext_resource type="Resource" path="res://data/items/lion_sword.tres" id="6_6ecmu"]
 [ext_resource type="Resource" path="res://data/items/lion_shield.tres" id="7_yl1fl"]
-[ext_resource type="Resource" path="res://data/items/lion_greatsword.tres" id="8_3jqi4"]
-[ext_resource type="Resource" path="res://data/items/lion_bow.tres" id="9_0aahf"]
-[ext_resource type="Resource" path="res://data/items/lion_staff.tres" id="10_a25k5"]
-[ext_resource type="Resource" path="res://data/items/lion_gauntlet.tres" id="11_y33gl"]
-[ext_resource type="Resource" path="res://data/items/lion_daggers.tres" id="12_6ecmu"]
-[ext_resource type="Resource" path="res://data/items/lion_spear.tres" id="13_yl1fl"]
-[ext_resource type="Resource" path="res://data/items/lion_battleaxe.tres" id="14_8hum6"]
 
 [resource]
 script = ExtResource("5_y33gl")
 id = &"lion"
 display_name = "White Lion"
 pieces = Array[ExtResource("1_2v6pj")]([ExtResource("2_3jqi4"), ExtResource("3_0aahf"), ExtResource("4_a25k5")])
-weapons = Array[ExtResource("1_2v6pj")]([ExtResource("6_6ecmu"), ExtResource("7_yl1fl"), ExtResource("9_0aahf"), ExtResource("10_a25k5"), ExtResource("11_y33gl"), ExtResource("12_6ecmu"), ExtResource("14_8hum6"), ExtResource("8_3jqi4"), ExtResource("13_yl1fl")])
+weapons = Array[ExtResource("1_2v6pj")]([ExtResource("6_6ecmu"), ExtResource("7_yl1fl")])
+more_weapons = PackedStringArray("lion_greatsword", "lion_bow", "lion_staff", "lion_gauntlet", "lion_daggers", "lion_spear", "lion_battleaxe")
 element = &"holy"
 about = "The king's own guard. Nobody has ever seen them run away."
 order = 8

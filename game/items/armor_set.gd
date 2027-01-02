@@ -10,6 +10,8 @@ extends Resource
 @export var pieces: Array[ItemData] = []
 ## The sword and the shield that go with it (they don't count as pieces).
 @export var weapons: Array[ItemData] = []
+## Its weapons of the later classes by id (data/items/<id>.tres): loaded only when somebody asks (`arms`), there are more than two hundred.
+@export var more_weapons: PackedStringArray = PackedStringArray()
 ## Its element (Elements), &"" = none; a line about it; its place in the armoury (Armoury; 0: not in it).
 @export var element: StringName = &""
 @export_multiline var about: String = ""
@@ -41,12 +43,20 @@ static func named(id: StringName) -> ArmorSet:
 	return null
 
 
+## Its weapons, one for each weapon class: the sword first (its shield is in `weapons`).
+func arms() -> Array[ItemData]:
+	var out: Array[ItemData] = weapons.filter(func(w: ItemData) -> bool: return w.slot == ItemData.Slot.PRIMARY)
+	for id_ in more_weapons:
+		out.append(load("res://data/items/%s.tres" % id_) as ItemData)
+	return out
+
+
 ## The set a piece or a weapon belongs to.
 static func holding(item: ItemData) -> ArmorSet:
 	if not _holding.has(item):
 		_holding[item] = null
 		for s in all():
-			if s.pieces.has(item) or s.weapons.has(item):
+			if s.pieces.has(item) or s.weapons.has(item) or s.more_weapons.has(String(item.id) if item else ""):
 				_holding[item] = s
 				break
 	return _holding[item]

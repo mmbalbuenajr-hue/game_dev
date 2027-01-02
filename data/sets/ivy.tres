@@ -7,20 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_r6jh8"]
 [ext_resource type="Resource" path="res://data/items/ivy_sword.tres" id="6_5l5gc"]
 [ext_resource type="Resource" path="res://data/items/ivy_shield.tres" id="7_vsfpj"]
-[ext_resource type="Resource" path="res://data/items/ivy_greatsword.tres" id="8_8wt8u"]
-[ext_resource type="Resource" path="res://data/items/ivy_bow.tres" id="9_hx04k"]
-[ext_resource type="Resource" path="res://data/items/ivy_staff.tres" id="10_7pikh"]
-[ext_resource type="Resource" path="res://data/items/ivy_gauntlet.tres" id="11_r6jh8"]
-[ext_resource type="Resource" path="res://data/items/ivy_daggers.tres" id="12_5l5gc"]
-[ext_resource type="Resource" path="res://data/items/ivy_spear.tres" id="13_vsfpj"]
-[ext_resource type="Resource" path="res://data/items/ivy_battleaxe.tres" id="14_n8gyf"]
 
 [resource]
 script = ExtResource("5_r6jh8")
 id = &"ivy"
 display_name = "Ivy Templar"
 pieces = Array[ExtResource("1_te1ca")]([ExtResource("2_8wt8u"), ExtResource("3_hx04k"), ExtResource("4_7pikh")])
-weapons = Array[ExtResource("1_te1ca")]([ExtResource("6_5l5gc"), ExtResource("7_vsfpj"), ExtResource("9_hx04k"), ExtResource("10_7pikh"), ExtResource("11_r6jh8"), ExtResource("12_5l5gc"), ExtResource("14_n8gyf"), ExtResource("8_8wt8u"), ExtResource("13_vsfpj")])
+weapons = Array[ExtResource("1_te1ca")]([ExtResource("6_5l5gc"), ExtResource("7_vsfpj")])
+more_weapons = PackedStringArray("ivy_greatsword", "ivy_bow", "ivy_staff", "ivy_gauntlet", "ivy_daggers", "ivy_spear", "ivy_battleaxe")
 element = &"nature"
 about = "The forest took his chapel. He stayed, and the forest took him in."
 order = 13

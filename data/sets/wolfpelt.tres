@@ -6,21 +6,15 @@
 [ext_resource type="Resource" path="res://data/items/wolfpelt_leggings.tres" id="4_8qqtg"]
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_qncsg"]
 [ext_resource type="Resource" path="res://data/items/wolfpelt_sword.tres" id="6_0fdo4"]
-[ext_resource type="Resource" path="res://data/items/wolfpelt_greatsword.tres" id="6_3fppu"]
-[ext_resource type="Resource" path="res://data/items/wolfpelt_bow.tres" id="7_qn7gu"]
 [ext_resource type="Resource" path="res://data/items/wolfpelt_shield.tres" id="7_ywihf"]
-[ext_resource type="Resource" path="res://data/items/wolfpelt_staff.tres" id="8_8qqtg"]
-[ext_resource type="Resource" path="res://data/items/wolfpelt_gauntlet.tres" id="9_qncsg"]
-[ext_resource type="Resource" path="res://data/items/wolfpelt_daggers.tres" id="10_0p8jl"]
-[ext_resource type="Resource" path="res://data/items/wolfpelt_spear.tres" id="11_robrw"]
-[ext_resource type="Resource" path="res://data/items/wolfpelt_battleaxe.tres" id="12_hbdlf"]
 
 [resource]
 script = ExtResource("5_qncsg")
 id = &"wolfpelt"
 display_name = "Wolfpelt"
 pieces = Array[ExtResource("1_ec7kn")]([ExtResource("2_3fppu"), ExtResource("3_qn7gu"), ExtResource("4_8qqtg")])
-weapons = Array[ExtResource("1_ec7kn")]([ExtResource("6_0fdo4"), ExtResource("7_ywihf"), ExtResource("7_qn7gu"), ExtResource("8_8qqtg"), ExtResource("9_qncsg"), ExtResource("10_0p8jl"), ExtResource("12_hbdlf"), ExtResource("6_3fppu"), ExtResource("11_robrw")])
+weapons = Array[ExtResource("1_ec7kn")]([ExtResource("6_0fdo4"), ExtResource("7_ywihf")])
+more_weapons = PackedStringArray("wolfpelt_greatsword", "wolfpelt_bow", "wolfpelt_staff", "wolfpelt_gauntlet", "wolfpelt_daggers", "wolfpelt_spear", "wolfpelt_battleaxe")
 bonuses = {
 2: {
 "mobility": 2,

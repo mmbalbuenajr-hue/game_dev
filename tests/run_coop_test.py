@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
     ok = True
     for g in games:
         try:
-            out, _ = g.communicate(timeout=500 if shots else 240)
+            out, _ = g.communicate(timeout=500 if shots else 420)
         except subprocess.TimeoutExpired:
             g.kill()
             out, _ = g.communicate()

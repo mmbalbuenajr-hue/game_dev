@@ -7,20 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_nfeoa"]
 [ext_resource type="Resource" path="res://data/items/ossuary_sword.tres" id="6_8hmln"]
 [ext_resource type="Resource" path="res://data/items/ossuary_shield.tres" id="7_hrc6m"]
-[ext_resource type="Resource" path="res://data/items/ossuary_greatsword.tres" id="8_sv3cc"]
-[ext_resource type="Resource" path="res://data/items/ossuary_bow.tres" id="9_7y7tq"]
-[ext_resource type="Resource" path="res://data/items/ossuary_staff.tres" id="10_hoxir"]
-[ext_resource type="Resource" path="res://data/items/ossuary_gauntlet.tres" id="11_nfeoa"]
-[ext_resource type="Resource" path="res://data/items/ossuary_daggers.tres" id="12_8hmln"]
-[ext_resource type="Resource" path="res://data/items/ossuary_spear.tres" id="13_hrc6m"]
-[ext_resource type="Resource" path="res://data/items/ossuary_battleaxe.tres" id="14_etvus"]
 
 [resource]
 script = ExtResource("5_nfeoa")
 id = &"ossuary"
 display_name = "Ossuary Warrior"
 pieces = Array[ExtResource("1_mfmkf")]([ExtResource("2_sv3cc"), ExtResource("3_7y7tq"), ExtResource("4_hoxir")])
-weapons = Array[ExtResource("1_mfmkf")]([ExtResource("6_8hmln"), ExtResource("7_hrc6m"), ExtResource("9_7y7tq"), ExtResource("10_hoxir"), ExtResource("11_nfeoa"), ExtResource("12_8hmln"), ExtResource("14_etvus"), ExtResource("8_sv3cc"), ExtResource("13_hrc6m")])
+weapons = Array[ExtResource("1_mfmkf")]([ExtResource("6_8hmln"), ExtResource("7_hrc6m")])
+more_weapons = PackedStringArray("ossuary_greatsword", "ossuary_bow", "ossuary_staff", "ossuary_gauntlet", "ossuary_daggers", "ossuary_spear", "ossuary_battleaxe")
 element = &"bone"
 about = "He guards a house full of old bones. Some of them walk with him."
 order = 17

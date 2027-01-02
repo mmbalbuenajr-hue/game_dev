@@ -7,19 +7,13 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_rlydx"]
 [ext_resource type="Resource" path="res://data/items/knight_sword.tres" id="6_m1i64"]
 [ext_resource type="Resource" path="res://data/items/knight_shield.tres" id="7_qc5jt"]
-[ext_resource type="Resource" path="res://data/items/knight_greatsword.tres" id="8_0vq6t"]
-[ext_resource type="Resource" path="res://data/items/knight_bow.tres" id="9_a80k4"]
-[ext_resource type="Resource" path="res://data/items/knight_staff.tres" id="10_ms7r0"]
-[ext_resource type="Resource" path="res://data/items/knight_gauntlet.tres" id="11_rlydx"]
-[ext_resource type="Resource" path="res://data/items/knight_daggers.tres" id="12_m1i64"]
-[ext_resource type="Resource" path="res://data/items/knight_spear.tres" id="13_qc5jt"]
-[ext_resource type="Resource" path="res://data/items/knight_battleaxe.tres" id="14_e4274"]
 
 [resource]
 script = ExtResource("5_rlydx")
 id = &"knight"
 display_name = "Knight"
 pieces = Array[ExtResource("1_jdnpc")]([ExtResource("2_0vq6t"), ExtResource("3_a80k4"), ExtResource("4_ms7r0")])
-weapons = Array[ExtResource("1_jdnpc")]([ExtResource("6_m1i64"), ExtResource("7_qc5jt"), ExtResource("9_a80k4"), ExtResource("10_ms7r0"), ExtResource("11_rlydx"), ExtResource("12_m1i64"), ExtResource("14_e4274"), ExtResource("8_0vq6t"), ExtResource("13_qc5jt")])
+weapons = Array[ExtResource("1_jdnpc")]([ExtResource("6_m1i64"), ExtResource("7_qc5jt")])
+more_weapons = PackedStringArray("knight_greatsword", "knight_bow", "knight_staff", "knight_gauntlet", "knight_daggers", "knight_spear", "knight_battleaxe")
 about = "Plain good steel. It is what you started with."
 order = 1

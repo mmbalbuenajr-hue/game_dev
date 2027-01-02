@@ -64,9 +64,16 @@ static func sets() -> Array[ArmorSet]:
 	return ArmorSet.all().filter(func(s: ArmorSet) -> bool: return s.order > 0)
 
 
-## The weapons of a set, one for each weapon class (the shield goes with the sword).
+## The weapons of a set, one for each weapon class (the shield goes with the sword). Kept for the set shown.
 static func arms(of: ArmorSet) -> Array[ItemData]:
-	return of.weapons.filter(func(w: ItemData) -> bool: return w.slot == ItemData.Slot.PRIMARY)
+	if _arms_of != of:
+		_arms_of = of
+		_arms = of.arms()
+	return _arms
+
+
+static var _arms_of: ArmorSet
+static var _arms: Array[ItemData] = []
 
 
 ## The chosen weapon (the sword: with its shield), helm, plate, greaves of a set.
@@ -107,8 +114,8 @@ func _open_or_shut() -> void:
 	for i in sets().size():
 		if chest and sets()[i].pieces.has(chest):
 			selected = i
-		if hand and arms(sets()[i]).has(hand):
-			kind = arms(sets()[i]).find(hand)
+	if hand and ArmorSet.holding(hand):
+		kind = maxi(ArmorSet.holding(hand).arms().find(hand), 0)
 	_in_view()
 	_rig = CharacterRig.still(_player)
 	add_child(_rig)
@@ -294,9 +301,15 @@ func _draw_list() -> void:
 		var icon := Elements.icon(s.element)
 		if icon:
 			draw_texture(icon, r.position + Vector2(r.size.x - 15, 4))
-		var on := things(s, kind).filter(is_worn).size()
+		var on := (s.pieces + s.weapons).filter(is_worn).size() + int(_holds_more(s))
 		for k in on: # a brass stud for each thing of it he wears
 			draw_rect(Rect2(r.position + Vector2(25 + k * 4, 16), Vector2(2, 2)), GOOD)
+
+
+## Does he hold one of its later weapons?
+func _holds_more(s: ArmorSet) -> bool:
+	var hand := _player.equipment.get_item(ItemData.Slot.PRIMARY)
+	return hand != null and s.more_weapons.has(String(hand.id))
 
 
 func _draw_figure() -> void:

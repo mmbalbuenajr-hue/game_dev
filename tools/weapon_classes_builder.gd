@@ -193,9 +193,9 @@ func _weapons(data: Dictionary, wc: WeaponClass) -> int:
 		var set_path := SETS % set_
 		if ResourceLoader.exists(set_path): # (so that it has the set's element, and lies with it in the armoury)
 			var of := load(set_path) as ArmorSet
-			var all := of.weapons.filter(func(w: ItemData) -> bool: return w != null and w.id != item.id)
-			all.append(load(path))
-			of.weapons.assign(all)
+			of.weapons.assign(of.weapons.filter(func(w: ItemData) -> bool: return w != null and w.id != item.id))
+			if not of.more_weapons.has(String(item.id)):
+				of.more_weapons.append(String(item.id))
 			_save(of, set_path)
 	return n
 

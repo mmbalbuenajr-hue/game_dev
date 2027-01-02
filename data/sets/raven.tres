@@ -7,20 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_rnvwj"]
 [ext_resource type="Resource" path="res://data/items/raven_sword.tres" id="6_i57lg"]
 [ext_resource type="Resource" path="res://data/items/raven_shield.tres" id="7_lpk7n"]
-[ext_resource type="Resource" path="res://data/items/raven_greatsword.tres" id="8_lpk7n"]
-[ext_resource type="Resource" path="res://data/items/raven_bow.tres" id="9_rnvwj"]
-[ext_resource type="Resource" path="res://data/items/raven_staff.tres" id="10_2xd8o"]
-[ext_resource type="Resource" path="res://data/items/raven_gauntlet.tres" id="11_yb4dr"]
-[ext_resource type="Resource" path="res://data/items/raven_daggers.tres" id="12_gvmmk"]
-[ext_resource type="Resource" path="res://data/items/raven_spear.tres" id="13_h6kin"]
-[ext_resource type="Resource" path="res://data/items/raven_battleaxe.tres" id="14_pce48"]
 
 [resource]
 script = ExtResource("5_rnvwj")
 id = &"raven"
 display_name = "Raven Oath"
 pieces = Array[ExtResource("1_v5sjy")]([ExtResource("2_swj2r"), ExtResource("3_i57lg"), ExtResource("4_lpk7n")])
-weapons = Array[ExtResource("1_v5sjy")]([ExtResource("6_i57lg"), ExtResource("7_lpk7n"), ExtResource("9_rnvwj"), ExtResource("10_2xd8o"), ExtResource("11_yb4dr"), ExtResource("12_gvmmk"), ExtResource("14_pce48"), ExtResource("8_lpk7n"), ExtResource("13_h6kin")])
+weapons = Array[ExtResource("1_v5sjy")]([ExtResource("6_i57lg"), ExtResource("7_lpk7n")])
+more_weapons = PackedStringArray("raven_greatsword", "raven_bow", "raven_staff", "raven_gauntlet", "raven_daggers", "raven_spear", "raven_battleaxe")
 element = &"dark"
 about = "Black knights with an old oath. None of them will talk about it."
 order = 10

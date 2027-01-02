@@ -7,20 +7,14 @@
 [ext_resource type="Script" path="res://game/items/armor_set.gd" id="5_dnjc0"]
 [ext_resource type="Resource" path="res://data/items/plague_sword.tres" id="6_sgxie"]
 [ext_resource type="Resource" path="res://data/items/plague_shield.tres" id="7_h1y71"]
-[ext_resource type="Resource" path="res://data/items/plague_greatsword.tres" id="8_36wnq"]
-[ext_resource type="Resource" path="res://data/items/plague_bow.tres" id="9_bwjw3"]
-[ext_resource type="Resource" path="res://data/items/plague_staff.tres" id="10_hhykw"]
-[ext_resource type="Resource" path="res://data/items/plague_gauntlet.tres" id="11_dnjc0"]
-[ext_resource type="Resource" path="res://data/items/plague_daggers.tres" id="12_sgxie"]
-[ext_resource type="Resource" path="res://data/items/plague_spear.tres" id="13_h1y71"]
-[ext_resource type="Resource" path="res://data/items/plague_battleaxe.tres" id="14_gp01t"]
 
 [resource]
 script = ExtResource("5_dnjc0")
 id = &"plague"
 display_name = "Plague Doctor"
 pieces = Array[ExtResource("1_cjoyi")]([ExtResource("2_36wnq"), ExtResource("3_bwjw3"), ExtResource("4_hhykw")])
-weapons = Array[ExtResource("1_cjoyi")]([ExtResource("6_sgxie"), ExtResource("7_h1y71"), ExtResource("9_bwjw3"), ExtResource("10_hhykw"), ExtResource("11_dnjc0"), ExtResource("12_sgxie"), ExtResource("14_gp01t"), ExtResource("8_36wnq"), ExtResource("13_h1y71")])
+weapons = Array[ExtResource("1_cjoyi")]([ExtResource("6_sgxie"), ExtResource("7_h1y71")])
+more_weapons = PackedStringArray("plague_greatsword", "plague_bow", "plague_staff", "plague_gauntlet", "plague_daggers", "plague_spear", "plague_battleaxe")
 element = &"poison"
 about = "He walked from sick house to sick house and was never sick himself."
 order = 20
