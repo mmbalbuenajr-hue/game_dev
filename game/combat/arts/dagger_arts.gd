@@ -2,7 +2,7 @@ class_name DaggerArts
 extends WeaponArt
 ## The two daggers' eight skills (docs/arts.md "Dual Daggers"): his blades leave marks, he is never where he was, and when he snaps his fingers the marks open.
 
-const SHADE := Color(0.34, 0.22, 0.58, 0.74)
+const SHADE := Color(0.46, 0.32, 0.78, 0.6)
 
 
 class Knife:

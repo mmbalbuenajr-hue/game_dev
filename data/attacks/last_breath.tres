@@ -19,6 +19,7 @@ poise_damage = 18.0
 stagger_power = 2.4
 knockback = 0.0
 status_amounts = PackedFloat32Array()
+hunters_harm = 0.6
 hit_frames = PackedInt32Array()
 reach = 0.0
 sweep = PackedFloat32Array()
